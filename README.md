@@ -3,144 +3,152 @@
 [![Web](https://img.shields.io/badge/web-structai.online-0ea5e9)](https://www.structai.online)
 [![Versión](https://img.shields.io/github/v/release/wilmerjoseperezorozco-dev/structai?label=versi%C3%B3n&color=0ea5e9)](https://github.com/wilmerjoseperezorozco-dev/structai/releases)
 [![CI](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml)
+[![Secretos](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/secretos.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/secretos.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 [![Estado en vivo](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fstructai-api-235651108862.us-east1.run.app%2Fdata-status&query=%24.corpus_normativo.nsr10_chunks.chunks&label=chunks%20NSR-10%20en%20vivo&color=16a34a)](https://structai-api-235651108862.us-east1.run.app/data-status)
 
-**StructAI** responde preguntas de ingeniería civil citando la norma colombiana exacta (NSR-10, NTC, Res. 0330 de 2017, INVIAS) con capítulo y numeral, calcula con motores determinísticos y consulta datos oficiales abiertos del territorio. Si la información no está cargada, lo dice en lugar de inventarla. Piloto en producción en [structai.online](https://www.structai.online); plan gratuito con la NSR-10 completa. *Construdata* es el nombre interno del repositorio.
+**StructAI** responde preguntas de ingeniería civil citando la norma colombiana exacta (NSR-10, Res. 0330 de 2017, NTC, INVIAS) con capítulo y numeral. Calcula con motores determinísticos que declaran ecuación, unidades, supuestos y límites, y consulta datos oficiales abiertos del sitio de la obra. Si la información no está cargada, lo dice en lugar de inventarla.
 
-## Qué resuelve
+**[Probar en structai.online](https://www.structai.online)** · [Catálogo de motores](#catálogo-de-motores) · [Contrato de la API](docs/api/ENDPOINTS.md) · [Qué se mide](#qué-se-mide-y-con-qué-límites) · [Lo que todavía no es](#lo-que-todavía-no-es)
 
-| Problema del ingeniero o del constructor | Qué hace StructAI | Dónde verlo |
+> Piloto en producción, sin clientes todavía. Plan gratuito con la NSR-10 completa. Resultado de apoyo al diseño: orienta y no autoriza; la responsabilidad es del ingeniero (Ley 400 de 1997).
+
+## Qué hace, en tres líneas
+
+| | Qué recibe el ingeniero | Cómo se comprueba |
 |---|---|---|
-| Encontrar el requisito exacto de la norma mientras se calcula | Búsqueda sobre la NSR-10 (títulos A–K), NTC y SG-SST con cita verificable; abstención cuando no hay base | [`/consultar`](https://www.structai.online) |
-| Presupuestar con precios reales y desglosados | 4.566 actividades y 10.281 insumos, más 114.616 cotizaciones de 78 proveedores nacionales; revisión de precios atípicos | [`docs/DETALLE_TECNICO.md`](docs/DETALLE_TECNICO.md) |
-| Calcular sin salir de la plataforma | Motores activos: estructural, acueducto y alcantarillado, geotecnia, vías, gerencia (EVM), APU y vulnerabilidad de vivienda de mampostería (AIS). El BIM (InfraCortex) está probado pero desactivado por defecto en producción por memoria | `packages/motor-*` |
-| Conocer el sitio de la obra | Amenaza sísmica SGC por municipio, microzonificación de Bogotá, Cali y Pereira, caudales IDEAM, suelos IGAC, emergencias UNGRD | [`/data-status`](https://structai-api-235651108862.us-east1.run.app/data-status) |
-| Saber si una norma sigue vigente | Registro de normas con cadena de modificaciones y estado de verificación (cadena completa en 6 de 64; el resto, parcial o sin revisar) | `normas_registro` |
-| Caracterizar un sitio antes de diseñar | **Informe de sitio** por municipio: amenaza sísmica, suelos, caudales, vulnerabilidad de vivienda, emergencias, susceptibilidad a movimientos en masa y contexto de ENSO, más los títulos de la NSR-10 a consultar; se entrega con datos verificados, sin texto del modelo de lenguaje | [`docs/investigacion/oceanos_azules_y_plugins.md`](docs/investigacion/oceanos_azules_y_plugins.md) |
-| Replicar el método fuera de Colombia | E.030 (Perú, edición RM 183-2026) y NEC-SE-DS (Ecuador), verbatim y con aviso profesional propio | [`docs/DETALLE_TECNICO.md`](docs/DETALLE_TECNICO.md) |
+| **Consulta normativa** | El requisito exacto de la NSR-10 (títulos A–K), NTC y SG-SST, con cita verificable; abstención cuando no hay base | Cada respuesta cita título y numeral |
+| **Cálculo** | 21 motores (estructuras, geotecnia, agua, vías, viento, APU, gerencia, topografía…) con salida uniforme | [Catálogo](#catálogo-de-motores) y [`docs/api/ENDPOINTS.md`](docs/api/ENDPOINTS.md) |
+| **Datos del sitio** | Amenaza sísmica por municipio (Apéndice A-4 y SGC), suelos IGAC, caudales IDEAM, emergencias UNGRD, susceptibilidad a movimientos en masa | [`/data-status`](https://structai-api-235651108862.us-east1.run.app/data-status) |
 
-## Novedades (9-nov-2026)
+## Así se ve un resultado
 
-- **Motor de redes hidráulicas** (red mallada, bombas, válvulas, periodo extendido y golpe de ariete) con dos revisiones adversarias corregidas y validación contra EPANET. **Aún no está desplegado**: figura como «no desplegado» en la matriz.
-- **Registro de motores medidos a producción**, **matriz de madurez** y **matriz de coherencia** entre motores, generados desde el código: [`REGISTRO_MOTORES.md`](docs/REGISTRO_MOTORES.md) · [`MATRIZ_MADUREZ.md`](docs/MATRIZ_MADUREZ.md) · [`MATRIZ_COHERENCIA.md`](docs/MATRIZ_COHERENCIA.md). CI verifica el registro y la matriz de coherencia; la matriz de madurez se regenera a mano porque depende de las licencias instaladas.
-- **Inventario de licencias** de las dependencias directas: [`LICENCIAS_DEPENDENCIAS.md`](docs/LICENCIAS_DEPENDENCIAS.md).
-- **Aviso semanal de vigencia normativa** (solo avisa; no ingesta): [`vigencia_normas.py`](scripts/mantenimiento/vigencia_normas.py).
-- Despliegue con verificación previa al tráfico: [`infra/gcp/`](infra/gcp/README.md).
+Todo motor con contrato entrega cada resultado con la misma forma (`ResultadoMotor`). Ejemplo real de `POST /viento/presiones-componentes`, para una cubierta en zona 3 con V = 28 m/s:
 
-## Madurez por subsistema
+```json
+{
+  "valor": { "succion_neta_pa": -954.5, "gcp_succion": -2.419, "gcpi": 0.18,
+             "presion_neta_pa": 227.6, "gcp_presion": 0.44 },
+  "unidad_si": "Pa",
+  "ecuacion": "p = qh·(GCp − (±GCpi)) (NSR-10 B.6.5.12, componentes y revestimientos)",
+  "referencia_normativa": "NSR-10 B.6.5 (Método 2); validado contra FEMA P-55, Ejemplo 8.7 (#292); GCp de la Fig. B.6.5-8C",
+  "supuestos": ["V = 28 m/s (dato del ingeniero)", "exposición C; Kz = 0.899 en h = 6 m (Tabla B.6.5-3, caso 1)", "…"],
+  "en_borde_dominio": false,
+  "advertencias": [],
+  "aviso_responsabilidad_profesional": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma…"
+}
+```
 
-No hay una nota única de «madurez»: cada columna sale de una fuente distinta. El TRL es **autoevaluado, sin revisión externa**; «?» significa sin atestar, no que cumpla. Matriz completa, evidencias y límites: [`docs/MATRIZ_MADUREZ.md`](docs/MATRIZ_MADUREZ.md).
+Si falta un dato o está fuera del alcance, la API responde **422 citando la norma**: no asume valores por defecto ([`REGLAS_MOTORES_DE_CALCULO.md`](docs/REGLAS_MOTORES_DE_CALCULO.md)).
 
-| Subsistema | TRL (autoevaluado) | Calidad de software | Operación |
-|---|---|---|---|
-| Corpus normativo y consulta con citas | 6 | CI de paquetes + job de integración; métricas RAGAS publicadas | En producción |
-| Motor de redes hidráulicas | 4 | 105 pruebas, 95,0 % de líneas, CI, contrato, 422 y límite de tasa | No desplegado |
-| Motor de geotecnia | 4 | 88 pruebas, 98,6 % de líneas, CI, contrato, 422 y límite de tasa | No desplegado |
-| Demás motores con contrato (licuación, concreto, análisis, orquestador) | ? | Pruebas y CI; contrato, 422 y límite de tasa | ? |
-| Motor estructural / BIM por visión | ? | 18 pruebas, CI | Desactivado por defecto en producción |
+## Catálogo de motores
 
-Lo que **no** se publica: un badge único de madurez, un badge de cobertura (la cobertura de líneas, medida el 9-nov-2026 con `pytest-cov`, dice qué ejecutan las pruebas, no si el cálculo es correcto) ni TRL 7 o superior (exige uso por terceros medido y revisión técnica independiente). El criterio de «motor medido a producción» tiene cuatro condiciones y hoy **ningún motor las cumple todas**: [`REGLAS_MOTORES_DE_CALCULO.md`](docs/REGLAS_MOTORES_DE_CALCULO.md).
+Tabla generada desde [`docs/motores.json`](docs/motores.json) y el código; el CI falla si se desactualiza. Cada motor tiene su ficha con endpoints, pruebas y límites conocidos.
 
-## Tecnologías y librerías
+<!-- catalogo-motores:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
 
-Versiones tomadas de `apps/api/requirements.txt` y `apps/web/package.json`; licencias de las dependencias directas en [`LICENCIAS_DEPENDENCIAS.md`](docs/LICENCIAS_DEPENDENCIAS.md).
+| Motor | Normas y métodos | Endpoints | Contrato `ResultadoMotor` | Pruebas | Estado |
+|---|---|---:|:---:|---:|---|
+| [Acero formado en frío](packages/motor-acero-frio/README.md) | NSR-10 Título F.4 | 9 | sí | 72 | con endpoint |
+| [Análisis estructural matricial](packages/motor-analisis/README.md) | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones) | 2 | sí | 57 | con endpoint |
+| [Análisis de precios unitarios](packages/motor-apu/README.md) | Catálogo Construdata 2026 (Barranquilla) | 5 | no | 63 | con endpoint |
+| [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 18 | sí | 89 | con endpoint, despliegue verificado |
+| [Concreto reforzado y excavación](packages/motor-concreto/README.md) | NSR-10 Título C; NSR-10 Título H | 3 | sí | 287 | con endpoint |
+| [Deformación y pandeo](packages/motor-deformacion/README.md) | Mecánica de materiales (Euler-Bernoulli, Euler, Johnson) | 1 | no | 53 | con endpoint |
+| [Motor estructural (BIM)](packages/motor-estructural/README.md) | NSR-10 | 0 | no | 18 | apagado en producción |
+| [Exploración geotécnica](packages/motor-exploracion/README.md) | NSR-10 Título H.3 | 2 | sí | 27 | con endpoint |
+| [GeoPot — laboratorio y sísmica](packages/motor-geopot/README.md) | NSR-10 Título A (zonificación); ACI 318; NTC 174; ASTM / INV E | 12 | no | 68 | con endpoint |
+| [Cimentaciones superficiales](packages/motor-geotecnia/README.md) | NSR-10 Título H.4 | 8 | sí | 109 | con endpoint, despliegue verificado |
+| [Gerencia de obra](packages/motor-gerencia/README.md) | PMBOK (gestión del valor ganado) | 9 | no | 38 | con endpoint |
+| [Protección contra incendios](packages/motor-incendios/README.md) | NSR-10 Títulos J y K; Parámetros NFPA (solo valores numéricos) | 0 | no | 91 | sin endpoint |
+| [Potencial de licuación](packages/motor-licuacion/README.md) | NSR-10 Título H; Procedimiento simplificado NCEER con SPT; LPI de Iwasaki | 2 | sí | 53 | con endpoint, despliegue verificado |
+| [Cimentaciones profundas](packages/motor-pilotes/README.md) | NSR-10 Título H.4.4 y H.4.7; CCP-14 §10.7 | 3 | sí | 46 | con endpoint |
+| [Redes hidráulicas](packages/motor-redes/README.md) | Resolución 0330 de 2017 | 4 | sí | 105 | con endpoint, despliegue verificado |
+| [TopoVía — topografía vial](packages/motor-topovia/README.md) | Topografía clásica (poligonales, áreas medias, Brückner); MAGNA-SIRGAS / IGAC; INVIAS; AASHTO-93 | 4 | sí | 39 | con endpoint |
+| [Diseño vial INVIAS](packages/motor-vias/README.md) | INVIAS 2008; AASHTO-93; NTC de materiales | 20 | no | 74 | con endpoint |
+| [Cargas de viento](packages/motor-viento/README.md) | NSR-10 Título B.6 | 2 | sí | 25 | con endpoint |
+| [Vulnerabilidad de vivienda](packages/motor-vulnerabilidad-vivienda/README.md) | NSR-10 Título E; AIS (2004), manual de evaluación de vivienda | 3 | no | 17 | con endpoint |
+| [Orquestador y diseño inverso](packages/orquestador/README.md) | NSR-10 (vía los motores que encadena) | 3 | sí | 143 | con endpoint |
+| [Grafo del proyecto](packages/dag-proyecto/README.md) | No aplica (infraestructura de trazabilidad) | 2 | sí | 42 | con endpoint |
 
-| Capa | Qué usa | Para qué |
-|---|---|---|
-| API | FastAPI 0.141 · Starlette · Uvicorn · Pydantic 2.9 · slowapi · httpx | Endpoints, validación estricta con fallo explícito (422), límites de tasa |
-| Autenticación | Supabase Auth · PyJWT · cryptography | Verificación del JWT de Supabase en los endpoints protegidos |
-| Recuperación y síntesis | sentence-transformers 5.6 (`paraphrase-multilingual-MiniLM-L12-v2`, 384 dim, local) · Groq (principal) · OpenAI `gpt-4o-mini` (respaldo) · re-ranking | Búsqueda con cita verificable y respuesta con abstención |
-| Cálculo | numpy 1.26 · scipy 1.13 · motores propios `packages/motor-*` | Resultados determinísticos con el contrato `ResultadoMotor` |
-| Reportes | reportlab 4.2 · openpyxl 3.1 | Memorias de cálculo en PDF y hojas de cálculo |
-| Datos | Supabase (Postgres) · datos abiertos IDEAM, SGC, IGAC, UNGRD | Corpus, precios y contexto territorial |
-| Web | Next.js 15 · React 18 · TypeScript 5 · Tailwind 3 · next-pwa · react-markdown | PWA para ingenieros y maestros de obra |
-| Observabilidad | sentry-sdk · `@sentry/nextjs` · `/health` y `/data-status` públicos | Errores y estado en vivo |
-| Infraestructura | Google Cloud Run · Cloud Build · GitHub Actions | Despliegue manual verificado y CI |
-| Opcional, desactivado por defecto | onnxruntime · opencv-python-headless · ifcopenshell (LGPL) | BIM y visión (InfraCortex). El detector se entrena con RF-DETR (Apache-2.0); Ultralytics (AGPL-3.0) se retiró en #217 y el CI lo veta |
+21 motores; 13 entregan el contrato uniforme. Los límites conocidos de cada uno están en su ficha y en [`docs/motores.json`](docs/motores.json).
 
-## Visibilidad e impacto
+<!-- catalogo-motores:fin -->
 
-| A quién sirve | Qué recibe | Cómo se comprueba |
-|---|---|---|
-| Ingenieros y maestros de obra | Requisito exacto de la norma con cita, y precios desglosados | Pruebe la [web](https://www.structai.online); cada respuesta cita capítulo y numeral |
-| Municipios y gestores del riesgo | Informe de sitio con amenaza, suelos, caudales y vulnerabilidad, solo con datos verificados | [`/data-status`](https://structai-api-235651108862.us-east1.run.app/data-status) |
-| Academia | Investigación preregistrada, con resultados nulos incluidos y tags reproducibles | Tabla del programa de investigación, [DOI](https://doi.org/10.5281/zenodo.21851529) y [`CITATION.cff`](CITATION.cff) |
-| Otros países | Método replicable (E.030 Perú, NEC-SE-DS Ecuador) con aviso profesional propio | [`PROTOCOLO_REPLICACION_PAISES_VECINOS_2026-11.md`](docs/PROTOCOLO_REPLICACION_PAISES_VECINOS_2026-11.md) |
+Cómo se conectan los motores entre sí (qué magnitud produce uno y consume otro): [`MATRIZ_COHERENCIA.md`](docs/MATRIZ_COHERENCIA.md). Qué está medido contra producción: [`REGISTRO_MOTORES.md`](docs/REGISTRO_MOTORES.md).
 
-No se publican cifras de usuarios ni de uso porque hoy no se miden en el repositorio. Para alianzas, revisión técnica independiente o acceso educativo: [`docs/contacto-institucional.md`](docs/contacto-institucional.md).
+## Cómo está construido
 
-## Estado verificado (7-nov-2026, contra producción)
+```
+Web (Next.js 15, PWA) ──► API (FastAPI en Cloud Run) ──► motores packages/motor-*  (cálculo determinístico)
+                               │                    └──► contrato-motor            (ResultadoMotor, exigir)
+                               ├──► consulta normativa: embeddings locales + Supabase pgvector + LLM (Groq)
+                               └──► datos abiertos: SGC, IGAC, IDEAM, UNGRD, Apéndice A-4
+```
 
-| Corpus | Cifra | | Base de precios | Cifra |
-|---|---:|---|---|---:|
-| NSR-10, chunks verbatim | 10.443 | | Actividades de referencia | 4.566 |
-| NTC + SG-SST | 294 | | Insumos desglosados | 10.281 |
-| Corpus por motor (RAS, GeoPot, Vías, Gerencia) | 4.060 | | Cotizaciones de proveedores nacionales | 114.616 |
+| Capa | Qué usa |
+|---|---|
+| API | FastAPI · Pydantic 2 · slowapi (límite de tasa) · Supabase Auth (JWT) |
+| Recuperación y síntesis | sentence-transformers (`paraphrase-multilingual-MiniLM-L12-v2`, local) · Groq · re-ranking |
+| Cálculo | numpy · scipy · motores propios con el contrato `ResultadoMotor` |
+| Reportes | reportlab (memorias en PDF) · openpyxl |
+| Web | Next.js 15 · React 18 · TypeScript · Tailwind |
+| Calidad | GitHub Actions: pruebas por motor, contrato OpenAPI con trinquete, catálogo, gitleaks · Sentry |
+| Infraestructura | Google Cloud Run · Cloud Build · Vercel |
 
-Se comprueban ahora mismo en [`/data-status`](https://structai-api-235651108862.us-east1.run.app/data-status). El despliegue a producción es manual, así que lo último de `master` puede ir por delante de lo que sirve la API; `/health` lista los módulos activos.
+Licencias de las dependencias: [`LICENCIAS_DEPENDENCIAS.md`](docs/LICENCIAS_DEPENDENCIAS.md). Arquitectura completa, despliegue y secrets: [`DETALLE_TECNICO.md`](docs/DETALLE_TECNICO.md).
+
+## Dónde encaja
+
+Hay plataformas con IA para ingeniería estructural y normativa: asistentes que citan códigos (Eurocódigo, IBC/ASCE), calculadoras de elementos con fórmulas visibles y copilotos que extraen datos de planos. StructAI no compite en alcance con ellas. Su diferencia es el **contexto colombiano completo en un solo lugar**: NSR-10, Res. 0330, INVIAS y precios Construdata, y cada número viene con ecuación, supuestos y límites. Análisis comparativo y por qué no se afirma nada que no se pueda verificar de herramientas ajenas: [`docs/comparacion.md`](docs/comparacion.md).
 
 ## Qué se mide, y con qué límites
 
-| Indicador | Resultado | Lectura honesta |
+| Indicador (consulta normativa) | Resultado | Lectura honesta |
 |---|---|---|
 | Fidelidad / relevancia (RAGAS, n = 278) | 0,750 / 0,773 | Corrida con 28 % de fallos del juez por timeout; no permite afirmar mejoras ni caídas finas |
 | Citas con soporte en el contexto | 88,2 % (239 de 271) | Verificación léxica, sin LLM |
-| Proxy de alucinación numérica | 15,4 % (IC95 % 11,5–20,5) | Es una cota de cifras sin respaldo en el contexto, no una tasa de error |
-| Recall@10 de recuperación | 0,69 (IC amplio) | Cobertura medida por solapamiento léxico validada contra RAGAS (ρ = 0,59) |
+| Proxy de alucinación numérica | 15,4 % (IC95 % 11,5–20,5) | Cota de cifras sin respaldo en el contexto, no una tasa de error |
+| Recall@10 de recuperación | 0,69 (IC amplio) | Solapamiento léxico validado contra RAGAS (ρ = 0,59) |
 | Latencia | mediana 3,8 s; p95 81 s (n = 53) | La cola larga existe y está documentada |
 
-Métodos, intervalos y casos por categoría: [`PROTOCOLO_METRICAS_SIN_LLM.md`](scripts/evaluacion/PROTOCOLO_METRICAS_SIN_LLM.md). Se reportan también las métricas que salieron mal.
+Métodos e intervalos: [`PROTOCOLO_METRICAS_SIN_LLM.md`](scripts/evaluacion/PROTOCOLO_METRICAS_SIN_LLM.md). Se publican también las métricas que salieron mal. Madurez por subsistema (TRL autoevaluado, sin revisión externa): [`MATRIZ_MADUREZ.md`](docs/MATRIZ_MADUREZ.md).
 
 ## Programa de investigación
 
-Cada análisis se **preregistra antes de ejecutarse**, usa corrección por comparaciones múltiples y valida por departamento. Los estados cerrados llevan un tag `research/…` reproducible. Todo es una señal estadística: no es una alerta oficial ni sustituye el criterio profesional.
+Cada análisis se **preregistra antes de ejecutarse**, corrige por comparaciones múltiples y valida por departamento; los resultados nulos se publican igual que los positivos. Algunos resultados:
 
-| Línea | Resultado principal | Tag |
-|---|---|---|
-| Susceptibilidad a movimientos en masa | AUC 0,775 con pesos de evidencia; 0,830 al sumar cobertura del suelo y gradient boosting (mejora significativa). Riesgo de fuga por usar la cobertura de 2021; en el Caribe el modelo completo no supera la pendiente sola | `research/protocolo-22`, `-24`, `h6` |
-| Frecuencia de crecientes (IDEAM) | El ajuste estacionario por estación **no está calibrado** (excedencia observada del Q10: 0,135) y el 44 % de estaciones muestra tendencia; no se usa como base de diseño | `research/protocolo-21` |
-| Lluvia y ENSO | Mapa de sensibilidad de la lluvia a El Niño y La Niña 1981–2024 | `research/protocolo-15` |
-| Relieve y amenaza SGC | Contraste nacional con el mapa de amenaza por movimientos en masa | `research/protocolo-16` |
-| Anomalías de caudal | La regla de producción marca 15,5 % de los meses normales, no el 10 % previsto. Añadir la persistencia del mes anterior detecta mejor los saltos (AUC 0,854 → 0,901; se sostiene con bootstrap por departamento); el z estacional por sí solo no supera la regla actual | `research/anomalias-caudal` |
-| Coherencia espacio-temporal de anomalías | Las estaciones no son independientes (correlación mediana 0,46 a menos de 50 km). La Niña multiplica por 2-2,7 la fracción de estaciones en anomalía alta en las regiones Andina, Pacífica y Caribe; en la Amazonía el signo es el opuesto | `research/coherencia-anomalias` |
-| Respuesta de los máximos anuales a ENSO | Hay efecto dentro de la muestra, pero ni el modelo por estación (41 %) ni el agrupado por región (52 %) superan en predicción a la GEV estacionaria; solo en Andina y Caribe el agrupado gana 60-66 % (exploratorio) | `research/h4-prima` |
-| Precios atípicos y recomendador de insumos | Umbral conforme |z| > 2,82 con 5 % de marca; **no alcanza** el 0,90 de sensibilidad preregistrado ante un error ×10 (0,64) | `research/precios-p1-p3` |
-| Fórmulas candidatas con logaritmos | Estado preregistrado antes de ejecutar H1–H6 | `research/protocolo-23` |
-| Hipótesis H1-H5 (logaritmos, ENSO, umbrales) | Con Holm: confirmadas H3 (los logaritmos mejoran la susceptibilidad, +0,015 de AUC) y H4a (efecto de ENSO dentro de la muestra); **no** H4b, H2 ni H1 (ENSO y terreno no mejoran la predicción) | `research/h1-h5` |
-| Umbrales de lluvia para movimientos en masa | La lluvia acumulada de 5 días discrimina (AUC 0,775) pero la curva intensidad-duración no mejora a un umbral simple y dispara casi siempre | `research/protocolo-19` (en cierre) |
-| Relación no lineal con rezago (Pacífico y Atlántico → clima del Caribe) | Un modelo lineal estacional da una habilidad modesta que no es robusta tras corregir por comparaciones múltiples; **ningún modelo no lineal la mejora** | `research/rezagos-no-lineales` |
-| Valor informativo y costo de los datos | Una conclusión de efecto promedio se conserva con el 5 % de las estaciones y un modelo de susceptibilidad con el 25 % de las filas; las líneas base simples bastan | `research/valor-informativo-p0-p1` |
-| Comparación con modelos no medidos | El método simple que respeta la forma del problema alcanza lo que alcanzan los complejos (logística con splines no inferior al boosting) | `research/comparativo-modelos` |
+- **Susceptibilidad a movimientos en masa:** AUC 0,775 con pesos de evidencia; 0,830 al sumar cobertura y gradient boosting. En el Caribe el modelo completo no supera la pendiente sola (`research/protocolo-22`, `-24`).
+- **Crecientes (IDEAM):** el ajuste estacionario por estación **no está calibrado** y el 44 % de las estaciones muestra tendencia; no se usa como base de diseño (`research/protocolo-21`).
+- **Anomalías de caudal:** sumar la persistencia del mes anterior detecta mejor los saltos (AUC 0,854 → 0,901, se sostiene con bootstrap por departamento) (`research/anomalias-caudal`).
 
-Bibliografía verificada y registro de riesgos de la investigación: [`docs/investigacion/`](docs/investigacion/). Los resultados nulos (por ejemplo, relieve frente a inundaciones UNGRD en el Caribe, n = 195) se publican igual que los positivos.
+Tabla completa, tags reproducibles y bibliografía verificada: [`docs/investigacion/`](docs/investigacion/).
 
 ## Lo que todavía no es
 
-- **Piloto, no cobertura nacional completa.** Los Títulos A y B de la NSR-10 tienen cierre verbatim parcial (A 45,6 %, B 41,9 % de los numerales auditados); el detalle está en [`docs/fuentes-normativas.md`](docs/fuentes-normativas.md).
-- **No sustituye al ingeniero.** Cada respuesta incluye un aviso de responsabilidad profesional y de uso de IA; el puntaje de los motores sale siempre de código determinístico, nunca del modelo de lenguaje.
-- **Validación externa acotada.** El trabajo de grado que lo sustenta fue aprobado con Meritorio (4,7/5,0); falta la revisión técnica independiente de la extracción normativa por un ingeniero estructural externo.
-- **Precios con fecha de carga, no de mercado.** Las referencias del catálogo nacional no son precios vigentes; el chat lo indica.
-
-## Versiones y trazabilidad
-
-`commit` → `issue` → `milestone` por fase → `tag` y `release` por versión estable. Versionado semántico, `master` siempre estable.
-
-- [Releases](https://github.com/wilmerjoseperezorozco-dev/structai/releases) · [`CHANGELOG.md`](CHANGELOG.md) · [política de versiones](docs/VERSIONES.md)
-- [Milestones](https://github.com/wilmerjoseperezorozco-dev/structai/milestones) agrupan los issues de cada fase.
+- **Piloto, sin clientes ni cifras de uso.** No se publican números de usuarios porque no se miden en el repositorio.
+- **No sustituye al ingeniero.** El puntaje de los motores sale siempre de código determinístico, nunca del modelo de lenguaje; cada resultado lleva el aviso de responsabilidad profesional.
+- **Cobertura normativa parcial.** Los Títulos A y B de la NSR-10 tienen cierre verbatim parcial (A 45,6 %, B 41,9 % de los numerales auditados): [`fuentes-normativas.md`](docs/fuentes-normativas.md).
+- **Ningún motor cumple aún las cuatro condiciones de «medido a producción»** ([`REGLAS_MOTORES_DE_CALCULO.md`](docs/REGLAS_MOTORES_DE_CALCULO.md)). El motor estructural/BIM está apagado en producción por memoria.
+- **Validación externa acotada.** Falta la revisión técnica independiente de la extracción normativa por un ingeniero estructural externo.
+- **Precios con fecha de carga, no de mercado.** El catálogo de APU es de Barranquilla; otras ciudades requieren ajuste.
 
 ## Desarrollo local
 
 ```bash
-cd apps/web && npm install && npm run dev                              # web
-cd apps/api && pip install -r requirements.txt && uvicorn main:app --reload   # API
-cd packages/motor-<nombre> && pip install -e ".[dev]" && pytest tests/ -v      # un motor
+cd apps/web && npm install && npm run dev                                    # web
+cd apps/api && pip install -r requirements.txt && uvicorn main:app --reload  # API
+cd packages/motor-<nombre> && pip install -r requirements.txt && pytest tests/ -q   # un motor
+python scripts/inventario/catalogo_motores.py --verificar                    # catálogo y fichas al día
+python scripts/inventario/contrato_api.py --verificar                        # contrato de la API al día
 ```
 
-Arquitectura, estructura del monorepo, despliegue y secrets: [`docs/DETALLE_TECNICO.md`](docs/DETALLE_TECNICO.md). Convenciones: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Convenciones (secretos, contrato de la API, catálogo): [`CONTRIBUTING.md`](CONTRIBUTING.md). Reglas para agentes de programación: [`AGENTS.md`](AGENTS.md). Seguridad: [`SECURITY.md`](SECURITY.md).
 
-## Colaboración, cita y licencia
+## Versiones, cita y licencia
 
-Seguridad: [`SECURITY.md`](SECURITY.md). Si trabajas con un agente de programación (Codex, Cursor, Claude Code), sus reglas están en [`AGENTS.md`](AGENTS.md). Se buscan alianzas con universidades, gremios y cámaras de comercio, sobre todo para la revisión técnica independiente: [`docs/contacto-institucional.md`](docs/contacto-institucional.md). Acceso educativo gratuito para programas de ingeniería civil. Para citar, usa el DOI de arriba o [`CITATION.cff`](CITATION.cff).
+`commit` → `issue` → `milestone` por fase → `tag` y `release` por versión estable; `master` siempre estable. [Releases](https://github.com/wilmerjoseperezorozco-dev/structai/releases) · [`CHANGELOG.md`](CHANGELOG.md) · [política de versiones](docs/VERSIONES.md).
 
-Propiedad de Wilmer José Pérez Orozco, ver [`LICENSE`](LICENSE). Repositorio público con fines de demostración técnica, portafolio y colaboración académica; no es software de código abierto.
+Se buscan alianzas con universidades, gremios y cámaras de comercio, sobre todo para la revisión técnica independiente: [`contacto-institucional.md`](docs/contacto-institucional.md). Acceso educativo gratuito para programas de ingeniería civil. Para citar, usa el DOI de arriba o [`CITATION.cff`](CITATION.cff).
+
+Propiedad de Wilmer José Pérez Orozco, ver [`LICENSE`](LICENSE). Repositorio público con fines de demostración técnica, portafolio y colaboración académica; no es software de código abierto. *Construdata* es el nombre interno del repositorio.
