@@ -5,13 +5,17 @@ from .schemas import (
     AgregadoGruesoRequest, AgregadoFinoRequest, MezclaACIRequest,
 )
 from .sismica import zona_sismica, listar_zonas
+from .contrato_api import sismica_con_contrato
 from .lab_concreto import CilindroConcreto, EnsayoSlump, AnalisisConcreto
 from .lab_suelos import ClasificadorUSCS, LimitesAtterberg, EnsayoProctor, EnsayoCBR, GranulometriaAgregado
 from .lab_agregados import AgregadoGrueso, AgregadoFino, DisenoMezclaACI
 
 
 def consultar_zona_sismica(req: ZonaSismicaRequest) -> dict:
-    return zona_sismica(req.departamento)
+    r = zona_sismica(req.departamento, req.municipio, req.codigo_dane)
+    if "error" not in r:
+        r["resultados"] = {k: v.model_dump() for k, v in sismica_con_contrato(r).items()}
+    return r
 
 
 def resumen_zonas_sismicas() -> dict:
