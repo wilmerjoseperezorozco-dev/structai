@@ -4,16 +4,51 @@
    "AASHTORequest": {
     "properties": {
      "ip": {
+      "description": "Índice de plasticidad (%); 0 si es no plástico",
+      "minimum": 0.0,
       "title": "Ip",
       "type": "number"
      },
      "ll": {
+      "description": "Límite líquido (%)",
+      "minimum": 0.0,
       "title": "Ll",
       "type": "number"
      },
+     "pasa_10_pct": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "% que pasa el N.º 10; necesario para A-1-a",
+      "title": "Pasa 10 Pct"
+     },
      "pasa_200_pct": {
+      "description": "% que pasa el tamiz N.º 200",
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Pasa 200 Pct",
       "type": "number"
+     },
+     "pasa_40_pct": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "% que pasa el N.º 40; necesario si puede ser A-1 o A-3",
+      "title": "Pasa 40 Pct"
      }
     },
     "required": [
@@ -349,6 +384,8 @@
      "particulas_alargadas_pct": {
       "anyOf": [
        {
+        "maximum": 100.0,
+        "minimum": 0.0,
         "type": "number"
        },
        {
@@ -360,6 +397,8 @@
      "particulas_planas_pct": {
       "anyOf": [
        {
+        "maximum": 100.0,
+        "minimum": 0.0,
         "type": "number"
        },
        {
@@ -371,6 +410,8 @@
      "perdida_LA_pct": {
       "anyOf": [
        {
+        "maximum": 100.0,
+        "minimum": 0.0,
         "type": "number"
        },
        {
@@ -398,6 +439,8 @@
    "AgregadoLivianoInput": {
     "properties": {
      "absorcion_porcentaje": {
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Absorcion Porcentaje",
       "type": "number"
      },
@@ -469,6 +512,8 @@
    "AnalisisAditivoMineralInput": {
     "properties": {
      "al2o3_porcentaje": {
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Al2O3 Porcentaje",
       "type": "number"
      },
@@ -484,6 +529,8 @@
       "title": "Densidad G Cm3"
      },
      "fe2o3_porcentaje": {
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Fe2O3 Porcentaje",
       "type": "number"
      },
@@ -510,14 +557,20 @@
       "title": "Observaciones"
      },
      "perdida_ignicion_porcentaje": {
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Perdida Ignicion Porcentaje",
       "type": "number"
      },
      "retencion_malla_325_porcentaje": {
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Retencion Malla 325 Porcentaje",
       "type": "number"
      },
      "sio2_porcentaje": {
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Sio2 Porcentaje",
       "type": "number"
      }
@@ -603,6 +656,8 @@
      "contenido_azufre_porcentaje": {
       "anyOf": [
        {
+        "maximum": 100.0,
+        "minimum": 0.0,
         "type": "number"
        },
        {
@@ -641,6 +696,8 @@
      "perdida_ignicion_porcentaje": {
       "anyOf": [
        {
+        "maximum": 100.0,
+        "minimum": 0.0,
         "type": "number"
        },
        {
@@ -1346,6 +1403,7 @@
       "title": "Esal Millones"
      },
      "humedad_pct": {
+      "minimum": 0.0,
       "title": "Humedad Pct",
       "type": "number"
      },
@@ -1599,10 +1657,13 @@
    "CierreNivelacionRequest": {
     "properties": {
      "distancia_km": {
+      "description": "Longitud K del circuito nivelado (km)",
+      "exclusiveMinimum": 0.0,
       "title": "Distancia Km",
       "type": "number"
      },
      "error_medido_mm": {
+      "description": "Error de cierre medido (mm); se usa su valor absoluto",
       "title": "Error Medido Mm",
       "type": "number"
      },
@@ -3548,6 +3609,8 @@
       "type": "number"
      },
      "expansion_autoclave_porcentaje": {
+      "maximum": 100.0,
+      "minimum": -100.0,
       "title": "Expansion Autoclave Porcentaje",
       "type": "number"
      },
@@ -3657,12 +3720,16 @@
    "NTC1362Request": {
     "properties": {
      "blancura_porcentaje": {
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Blancura Porcentaje",
       "type": "number"
      },
      "contenido_alcalis_porcentaje": {
       "anyOf": [
        {
+        "maximum": 100.0,
+        "minimum": 0.0,
         "type": "number"
        },
        {
@@ -3672,6 +3739,8 @@
       "title": "Contenido Alcalis Porcentaje"
      },
      "expansion_autoclave_porcentaje": {
+      "maximum": 100.0,
+      "minimum": -100.0,
       "title": "Expansion Autoclave Porcentaje",
       "type": "number"
      },
@@ -3730,6 +3799,8 @@
    "NTC2017Request": {
     "properties": {
      "absorcion_porcentaje": {
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Absorcion Porcentaje",
       "type": "number"
      },
@@ -3883,6 +3954,8 @@
    "NTC3502Request": {
     "properties": {
      "contenido_aire_porcentaje": {
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Contenido Aire Porcentaje",
       "type": "number"
      },
@@ -3952,6 +4025,8 @@
       "type": "string"
      },
      "dosificacion_maxima_porcentaje": {
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Dosificacion Maxima Porcentaje",
       "type": "number"
      },
@@ -4119,6 +4194,8 @@
       "type": "string"
      },
      "porcentaje_poliolefinas": {
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Porcentaje Poliolefinas",
       "type": "number"
      },
@@ -4143,6 +4220,8 @@
    "NTC4924AgregadoRequest": {
     "properties": {
      "absorcion_porcentaje": {
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Absorcion Porcentaje",
       "type": "number"
      },
@@ -4214,6 +4293,8 @@
    "NTC4924MamposteriaRequest": {
     "properties": {
      "absorcion_porcentaje": {
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Absorcion Porcentaje",
       "type": "number"
      },
@@ -4972,6 +5053,8 @@
      },
      "porcentaje_minimo": {
       "default": 95.0,
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Porcentaje Minimo",
       "type": "number"
      },
@@ -5406,6 +5489,8 @@
      "absorcion_porcentaje": {
       "anyOf": [
        {
+        "maximum": 100.0,
+        "minimum": 0.0,
         "type": "number"
        },
        {
@@ -5417,6 +5502,7 @@
      "contenido_humedad_porcentaje": {
       "anyOf": [
        {
+        "minimum": 0.0,
         "type": "number"
        },
        {
@@ -5691,6 +5777,8 @@
      },
      "quality_pct": {
       "description": "% de calidad del período (0-100)",
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Quality Pct",
       "type": "number"
      },
@@ -9270,63 +9358,92 @@
      "d10": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
         "type": "null"
        }
       ],
+      "description": "mm; obligatorio si los finos son ≤ 12 %",
       "title": "D10"
      },
      "d30": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
         "type": "null"
        }
       ],
+      "description": "mm; obligatorio si los finos son ≤ 12 %",
       "title": "D30"
      },
      "d60": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
         "type": "null"
        }
       ],
+      "description": "mm; obligatorio si los finos son ≤ 12 %",
       "title": "D60"
      },
      "ip": {
       "anyOf": [
        {
+        "minimum": 0.0,
         "type": "number"
        },
        {
         "type": "null"
        }
       ],
+      "description": "%; obligatorio si los finos son ≥ 5 %",
       "title": "Ip"
      },
      "ll": {
       "anyOf": [
        {
+        "minimum": 0.0,
         "type": "number"
        },
        {
         "type": "null"
        }
       ],
+      "description": "%; obligatorio si los finos son ≥ 5 %",
       "title": "Ll"
      },
+     "ll_secado_horno": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "LL tras secado al horno (%); con él se evalúa si es orgánico",
+      "title": "Ll Secado Horno"
+     },
      "pasa_200_pct": {
+      "description": "% que pasa el tamiz N.º 200",
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Pasa 200 Pct",
       "type": "number"
      },
      "pasa_4_pct": {
+      "description": "% que pasa el tamiz N.º 4 (≥ el del N.º 200)",
+      "maximum": 100.0,
+      "minimum": 0.0,
       "title": "Pasa 4 Pct",
       "type": "number"
      }
@@ -11922,7 +12039,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Clasificación sísmica NSR-10 por departamento",
+    "summary": "Zona sísmica NSR-10 por municipio (Apéndice A-4)",
     "tags": [
      "GeoPot"
     ]
@@ -15632,7 +15749,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Clasificación sísmica NSR-10 por departamento",
+    "summary": "Zona sísmica NSR-10 por municipio (Apéndice A-4)",
     "tags": [
      "GeoPot"
     ]

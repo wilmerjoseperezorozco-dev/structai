@@ -165,7 +165,7 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | POST | `/geopot/laboratorio/suelos/proctor` | ProctorRequest | — | Compactación Proctor (INV E-141/142) |
 | POST | `/geopot/laboratorio/suelos/uscs` | USCSRequest | — | Clasificación USCS (ASTM D2487) |
 | GET | `/geopot/salud` | — | — | Salud |
-| POST | `/geopot/sismica` | ZonaSismicaRequest | — | Clasificación sísmica NSR-10 por departamento |
+| POST | `/geopot/sismica` | ZonaSismicaRequest | — | Zona sísmica NSR-10 por municipio (Apéndice A-4) |
 | GET | `/geopot/sismica/resumen` | — | — | Resumen nacional de zonas sísmicas |
 | GET | `/sitio` | — | — | Sitio Por Municipio |
 | POST | `/sitio` | SitioRequest | — | Sitio Por Coordenada |
