@@ -3107,11 +3107,13 @@
       "type": "string"
      },
      "parametros_idf": {
+      "additionalProperties": true,
       "description": "Coeficientes a, b, n de la curva IDF regional usada",
       "title": "Parametros Idf",
       "type": "object"
      },
      "sensibilidad_tc": {
+      "additionalProperties": true,
       "description": "Caudal con Tc mínimo de 3 y de 10 min (Art. 135); el caudal principal no cambia",
       "title": "Sensibilidad Tc",
       "type": "object"
@@ -5159,6 +5161,7 @@
       "$ref": "#/components/schemas/ServicioTarifario"
      },
      "suscriptores_por_estrato": {
+      "additionalProperties": true,
       "description": "{'1': 120, '2': 80, '3': 50, ...}",
       "title": "Suscriptores Por Estrato",
       "type": "object"
@@ -5216,6 +5219,7 @@
       "type": "array"
      },
      "campos_sui": {
+      "additionalProperties": true,
       "description": "Estructura lista para copiar/pegar en el portal SUI",
       "title": "Campos Sui",
       "type": "object"
@@ -8846,6 +8850,7 @@
       "type": "number"
      },
      "ejemplo_factura": {
+      "additionalProperties": true,
       "description": "Factura ejemplo para un suscriptor estrato 3 con consumo medio",
       "title": "Ejemplo Factura",
       "type": "object"
@@ -9488,6 +9493,7 @@
       "type": "array"
      },
      "vigencia": {
+      "additionalProperties": true,
       "title": "Vigencia",
       "type": "object"
      }
@@ -10742,6 +10748,7 @@
      "content": {
       "application/json": {
        "schema": {
+        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -14451,6 +14458,7 @@
      "content": {
       "application/json": {
        "schema": {
+        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
