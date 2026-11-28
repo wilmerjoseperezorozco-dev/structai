@@ -184,3 +184,20 @@ def test_wrapper_evaluar_propaga_error_como_dict_no_excepcion():
     req = EvaluacionVulnerabilidadRequest(respuestas={"solo_este": 1})
     r = evaluar(req)
     assert "error" in r
+
+
+# ═══ Contrato uniforme (#357) ═══
+
+def test_evaluar_agrega_resultados_con_contrato_sin_quitar_campos():
+    from src.checklist import CRITERIOS
+    req = EvaluacionVulnerabilidadRequest(respuestas={c.id: 2 for c in CRITERIOS})
+    out = evaluar(req)
+    assert out["clasificacion"] == "MEDIA" and "aspectos" in out  # campos de siempre
+    res = out["resultados"]
+    assert set(res) == {"calificacion_global", "aspectos"}
+    for r in res.values():
+        for campo in ("unidad_si", "ecuacion", "referencia_normativa", "supuestos", "en_borde_dominio",
+                      "aviso_responsabilidad_profesional"):
+            assert campo in r
+    assert res["calificacion_global"]["valor"] == {"calificacion": out["calificacion_global"], "clasificacion": "MEDIA"}
+    assert len(res["aspectos"]["valor"]) == 6
