@@ -103,3 +103,7 @@ El historial completo se revisa a mano desde Actions → Secretos → *Run workf
 ## Contrato de la API
 
 `docs/api/openapi.json` y `docs/api/ENDPOINTS.md` se **generan** desde el código con `python scripts/inventario/contrato_api.py` (#356); no se editan a mano. Si cambias un router, el job de la API en el CI falla hasta que el contrato se regenere. Como el resultado depende de las versiones exactas de FastAPI y Pydantic, el CI deja el contrato regenerado como artefacto `contrato-api` en la corrida fallida: descárgalo, revisa el diff y commitéalo. Todo endpoint nuevo lleva `response_model`: el número de endpoints sin esquema de salida solo puede bajar.
+
+## Catálogo y README de cada motor
+
+La ficha de cada motor (el bloque entre las marcas `ficha-catalogo` de `packages/<motor>/README.md`) se **genera** con `python scripts/inventario/catalogo_motores.py` (#357). A mano solo se edita `docs/motores.json`: qué calcula, normas, rutas y límites conocidos, cada límite con su issue o archivo de origen. Endpoints, pruebas, contrato, CI y despliegue los calcula el script desde el código. Un motor nuevo en `packages/` sin entrada en el catálogo hace fallar el CI. Lo que escribas fuera de las marcas del README se conserva.

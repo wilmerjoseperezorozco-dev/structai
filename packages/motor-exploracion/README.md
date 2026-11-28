@@ -1,5 +1,45 @@
 # motor-exploracion (#273)
 
+<!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
+
+## Exploración geotécnica
+
+Pre-diseño del estudio de suelos: categoría de la unidad de construcción, número y profundidad mínima de sondeos, nivel freático esperado y mediciones adicionales recomendadas.
+
+| Ficha | |
+|---|---|
+| Estado | **con endpoint, despliegue sin verificar** |
+| Normas y métodos | NSR-10 Título H.3 |
+| Endpoints | 2 (2 con salida declarada) |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 27 funciones en 1 archivos |
+| En el CI (job `test-motores`) | sí |
+| Despliegue en Cloud Run | sin atestar |
+
+### Endpoints
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/exploracion/pre-diseno` | SolicitudExploracion | Dict[str, ResultadoMotor] | Pre-diseño del estudio geotécnico: categoría, sondeos y profundidad (NSR-10 H.3) |
+| GET | `/exploracion/salud` | — | SaludMotor | Salud |
+
+Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
+
+### Límites conocidos
+
+- H.3.2.5 puede incluir criterios adicionales de profundidad que no están transcritos en el corpus (src/contrato_api.py).
+
+### Cómo correr las pruebas
+
+```bash
+cd packages/motor-exploracion
+pytest tests/ -q
+```
+
+Resultado de apoyo al diseño: orienta y no autoriza. La responsabilidad del diseño es del ingeniero (Ley 400 de 1997).
+
+<!-- ficha-catalogo:fin -->
+
 Pre-diseño del estudio geotécnico: antes de contratar el estudio de suelos, dice qué explorar y qué medir, con su evidencia.
 
 | Salida | Qué es | Fuente |

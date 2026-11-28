@@ -1,0 +1,42 @@
+# orquestador
+
+<!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
+
+## Orquestador y diseño inverso
+
+Encadena motores en cascada (análisis, concreto, geotecnia, APU) y busca el diseño que cumple la NSR-10 al menor costo, con frontera de Pareto.
+
+| Ficha | |
+|---|---|
+| Estado | **con endpoint, despliegue sin verificar** |
+| Normas y métodos | NSR-10 (vía los motores que encadena) |
+| Endpoints | 3 (0 con salida declarada) |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 143 funciones en 13 archivos |
+| En el CI (job `test-motores`) | sí |
+| Despliegue en Cloud Run | sin atestar |
+
+### Endpoints
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/orquestador/portico-integral` | SolicitudDisenoIntegral | sin esquema | Diseño integral de pórtico: mínimo costo sobre una rejilla acotada |
+| POST | `/orquestador/portico-pareto` | SolicitudParetoPortico | sin esquema | Optimizador de pórtico: frontera de Pareto exacta (costo, acero, concreto, CO₂e, deriva, D/C) |
+| GET | `/orquestador/salud` | — | sin esquema | Salud |
+
+Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
+
+### Límites conocidos
+
+- Ninguno documentado todavía en `docs/motores.json`. Que no haya límites escritos no significa que no existan.
+
+### Cómo correr las pruebas
+
+```bash
+cd packages/orquestador
+pytest tests/ -q
+```
+
+Resultado de apoyo al diseño: orienta y no autoriza. La responsabilidad del diseño es del ingeniero (Ley 400 de 1997).
+
+<!-- ficha-catalogo:fin -->

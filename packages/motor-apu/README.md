@@ -1,0 +1,45 @@
+# motor-apu
+
+<!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
+
+## Análisis de precios unitarios
+
+Análisis de precios unitarios (APU) con el catálogo Construdata 2026, desglose por insumo, cálculo dinámico y por lotes.
+
+| Ficha | |
+|---|---|
+| Estado | **con endpoint, despliegue sin verificar** |
+| Normas y métodos | Catálogo Construdata 2026 (Barranquilla) |
+| Endpoints | 5 (3 con salida declarada) |
+| Contrato uniforme `ResultadoMotor` | no |
+| Pruebas del paquete | 63 funciones en 5 archivos |
+| En el CI (job `test-motores`) | sí |
+| Despliegue en Cloud Run | sin atestar |
+
+### Endpoints
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/apu/calculate` | — | APUDesglose | Apu Calculate |
+| POST | `/apu/calculate-batch` | — | sin esquema | Apu Calculate Batch |
+| POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose | Apu Calculate Dinamico |
+| GET | `/apu/list` | — | APUItem[] | Apu List |
+| GET | `/apu/plantilla` | — | sin esquema | Apu Plantilla |
+
+Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
+
+### Límites conocidos
+
+- Los precios son del catálogo de Barranquilla; otras ciudades requieren ajuste.
+- El ítem «Cemento Gris» del catálogo mezcla unidades (#105).
+
+### Cómo correr las pruebas
+
+```bash
+cd packages/motor-apu
+pytest tests/ -q
+```
+
+Resultado de apoyo al diseño: orienta y no autoriza. La responsabilidad del diseño es del ingeniero (Ley 400 de 1997).
+
+<!-- ficha-catalogo:fin -->

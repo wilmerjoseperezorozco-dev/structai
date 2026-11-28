@@ -1,0 +1,48 @@
+# motor-gerencia
+
+<!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
+
+## Gerencia de obra
+
+Valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, pronóstico, fecha de término y anomalías sobre el avance de obra.
+
+| Ficha | |
+|---|---|
+| Estado | **con endpoint, despliegue sin verificar** |
+| Normas y métodos | PMBOK (gestión del valor ganado) |
+| Endpoints | 9 (0 con salida declarada) |
+| Contrato uniforme `ResultadoMotor` | no |
+| Pruebas del paquete | 38 funciones en 1 archivos |
+| En el CI (job `test-motores`) | sí |
+| Despliegue en Cloud Run | sin atestar |
+
+### Endpoints
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/gerencia/evm/portafolio` | PortfolioRequest | sin esquema | Trazabilidad cruzada multi-obra: rankings, agregados y alertas |
+| POST | `/gerencia/evm/snapshot` | SnapshotKPIRequest | sin esquema | KPIs EVM (CPI/SPI/QPI/PPI/SV/CV/TCPI/EAC) de un único período |
+| GET | `/gerencia/glosario` | — | sin esquema | Metadatos de los KPIs EVM (fórmula, unidad, rangos) |
+| POST | `/gerencia/ml/anomalias` | ProjectSeriesRequest | sin esquema | Detección de anomalías (z-score) en la serie de un KPI |
+| POST | `/gerencia/ml/correlacion` | ProjectSeriesRequest | sin esquema | Matriz de correlación de Pearson entre CPI/SPI/QPI/PPI |
+| POST | `/gerencia/ml/fecha-termino` | ProjectSeriesRequest | sin esquema | Estimación de fecha de término revisada según SPI actual |
+| POST | `/gerencia/ml/forecast` | ProjectSeriesRequest | sin esquema | Proyección de KPIs para los próximos N períodos (regresión lineal) |
+| POST | `/gerencia/ml/riesgo` | ProjectSeriesRequest | sin esquema | Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI |
+| GET | `/gerencia/salud` | — | sin esquema | Salud |
+
+Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
+
+### Límites conocidos
+
+- Ninguno documentado todavía en `docs/motores.json`. Que no haya límites escritos no significa que no existan.
+
+### Cómo correr las pruebas
+
+```bash
+cd packages/motor-gerencia
+pytest tests/ -q
+```
+
+Resultado de apoyo al diseño: orienta y no autoriza. La responsabilidad del diseño es del ingeniero (Ley 400 de 1997).
+
+<!-- ficha-catalogo:fin -->

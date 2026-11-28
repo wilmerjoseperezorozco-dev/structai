@@ -1,0 +1,213 @@
+"""Genera la ficha de cada motor en packages/<motor>/README.md desde docs/motores.json y el código (F2, #357).
+
+Qué sale de dónde:
+  * docs/motores.json (escrito a mano): qué calcula, normas, rutas y límites conocidos, cada límite con su fuente.
+  * El código, siempre recalculado: endpoints y si declaran su salida (docs/api/openapi.json), archivos y funciones de
+    prueba del paquete, si el paquete usa el contrato uniforme (`contrato_motor`) y si está en el CI (ci.yml).
+  * docs/registro_motores.json: si el despliegue en Cloud Run está atestado con evidencia. Sin atestar = «sin atestar».
+
+La ficha va entre dos marcas en el README. Lo que esté fuera de las marcas (texto escrito a mano) no se toca; si el
+README no existe, se crea solo con la ficha.
+
+Uso:
+    python scripts/inventario/catalogo_motores.py             # reescribe las fichas
+    python scripts/inventario/catalogo_motores.py --verificar # falla si una ficha está desactualizada, si falta un
+                                                              # motor en el catálogo o si una ruta no existe en la API
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Dict, List, Optional
+
+RAIZ = Path(__file__).resolve().parents[2]
+PAQUETES = RAIZ / "packages"
+CATALOGO = RAIZ / "docs" / "motores.json"
+OPENAPI = RAIZ / "docs" / "api" / "openapi.json"
+REGISTRO = RAIZ / "docs" / "registro_motores.json"
+CI = RAIZ / ".github" / "workflows" / "ci.yml"
+INICIO = "<!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->"
+FIN = "<!-- ficha-catalogo:fin -->"
+EXTRA = {"orquestador", "dag-proyecto"}  # no se llaman motor-* pero se catalogan como motores
+METODOS = ("get", "post", "put", "patch", "delete")
+_RE_TEST = re.compile(r"^\s*def (test_\w+)", re.M)
+_RE_CONTRATO = re.compile(r"\bcontrato_motor\b")
+
+
+def paquetes_motor() -> List[str]:
+    return sorted(p.name for p in PAQUETES.iterdir()
+                  if p.is_dir() and (p.name.startswith("motor-") or p.name in EXTRA))
+
+
+def _ref(esquema: dict) -> str:
+    if "$ref" in esquema:
+        return esquema["$ref"].rsplit("/", 1)[-1]
+    if esquema.get("type") == "array" and "$ref" in esquema.get("items", {}):
+        return esquema["items"]["$ref"].rsplit("/", 1)[-1] + "[]"
+    ad = esquema.get("additionalProperties")
+    if esquema.get("type") == "object" and isinstance(ad, dict) and "$ref" in ad:
+        return "Dict[str, " + ad["$ref"].rsplit("/", 1)[-1] + "]"
+    return ""
+
+
+def endpoints_por_ruta(spec: dict, rutas: List[str]) -> List[Dict[str, str]]:
+    out = []
+    for ruta, ops in spec.get("paths", {}).items():
+        if ruta.startswith("/v1/") or not any(ruta == r or ruta.startswith(r + "/") for r in rutas):
+            continue
+        for m in METODOS:
+            op = ops.get(m)
+            if op:
+                resp = op.get("responses", {}).get("200", {}).get("content", {}).get("application/json", {})
+                cuerpo = op.get("requestBody", {}).get("content", {}).get("application/json", {})
+                out.append({"metodo": m.upper(), "ruta": ruta, "salida": _ref(resp.get("schema", {})),
+                            "entrada": _ref(cuerpo.get("schema", {})), "resumen": (op.get("summary") or "").strip()})
+    return sorted(out, key=lambda e: (e["ruta"], e["metodo"]))
+
+
+def _archivos_py(paquete: str):
+    return sorted(f for f in (PAQUETES / paquete).rglob("*.py") if "__pycache__" not in f.parts)
+
+
+def pruebas(paquete: str) -> tuple:
+    archivos = [f for f in _archivos_py(paquete) if f.name.startswith("test_")]
+    return len(archivos), sum(len(set(_RE_TEST.findall(f.read_text(encoding="utf-8")))) for f in archivos)
+
+
+def usa_contrato(paquete: str) -> bool:
+    for f in _archivos_py(paquete):
+        if "tests" in f.parts or f.name.startswith("test_"):
+            continue
+        if _RE_CONTRATO.search(f.read_text(encoding="utf-8")):
+            return True
+    return False
+
+
+def en_ci(paquete: str) -> bool:
+    m = re.search(r"paquete:\s*\[([^\]]+)\]", CI.read_text(encoding="utf-8"))
+    return bool(m) and paquete in [x.strip() for x in m.group(1).split(",")]
+
+
+def despliegue(paquete: str, registro: dict) -> str:
+    clave = paquete[len("motor-"):] if paquete.startswith("motor-") else paquete
+    clave = clave.replace("-", "_")
+    for k in (clave, clave + "_api", paquete):
+        c4 = registro.get("motores", {}).get(k, {}).get("condicion_4")
+        if isinstance(c4, dict) and c4.get("valor") is True:
+            return "sí, atestado en `docs/registro_motores.json`"
+        if isinstance(c4, dict) and c4.get("valor") is False:
+            return "no (comprobado)"
+    return "sin atestar"
+
+
+def _si_no(b: bool) -> str:
+    return "sí" if b else "no"
+
+
+def _celda(s: str) -> str:
+    return s.replace("|", "\\|") if s else "—"
+
+
+def ficha(m: dict, spec: dict, registro: dict) -> str:
+    p = m["paquete"]
+    eps = endpoints_por_ruta(spec, m["rutas"])
+    tipados = sum(1 for e in eps if e["salida"])
+    n_arch, n_func = pruebas(p)
+    desp = despliegue(p, registro)
+    if any("ENABLE_" in x for x in m["limites"]):
+        estado = "apagado en producción"
+    elif not eps:
+        estado = "sin endpoint"
+    elif desp.startswith("sí"):
+        estado = "con endpoint, despliegue verificado"
+    else:
+        estado = "con endpoint, despliegue sin verificar"
+    lin = [INICIO, "", f"## {m['nombre']}", "", m["que_calcula"], "",
+           "| Ficha | |", "|---|---|",
+           f"| Estado | **{estado}** |",
+           f"| Normas y métodos | {'; '.join(m['normas'])} |",
+           f"| Endpoints | {len(eps)} ({tipados} con salida declarada) |",
+           f"| Contrato uniforme `ResultadoMotor` | {_si_no(usa_contrato(p))} |",
+           f"| Pruebas del paquete | {n_func} funciones en {n_arch} archivos |",
+           f"| En el CI (job `test-motores`) | {_si_no(en_ci(p))} |",
+           f"| Despliegue en Cloud Run | {desp} |", ""]
+    if eps:
+        lin += ["### Endpoints", "", "| Método | Ruta | Entrada | Salida | Resumen |", "|---|---|---|---|---|"]
+        lin += [f"| {e['metodo']} | `{e['ruta']}` | {_celda(e['entrada'])} | "
+                f"{_celda(e['salida']) if e['salida'] else 'sin esquema'} | {_celda(e['resumen'])} |" for e in eps]
+        lin += ["", "Todas las rutas existen también con el prefijo `/v1`. Contrato completo: "
+                "[`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).", ""]
+    lin += ["### Límites conocidos", ""]
+    lin += [f"- {x}" for x in m["limites"]] or ["- Ninguno documentado todavía en `docs/motores.json`. Que no haya "
+                                                 "límites escritos no significa que no existan."]
+    lin += ["", "### Cómo correr las pruebas", "", "```bash", f"cd packages/{p}", "pytest tests/ -q", "```", "",
+            "Resultado de apoyo al diseño: orienta y no autoriza. La responsabilidad del diseño es del ingeniero "
+            "(Ley 400 de 1997).", "", FIN]
+    return "\n".join(lin)
+
+
+def aplicar(texto_actual: Optional[str], paquete: str, bloque: str) -> str:
+    if texto_actual is None:
+        return f"# {paquete}\n\n{bloque}\n"
+    if INICIO in texto_actual and FIN in texto_actual:
+        a, resto = texto_actual.split(INICIO, 1)
+        _, b = resto.split(FIN, 1)
+        return a + bloque + b
+    lineas = texto_actual.splitlines(keepends=True)
+    if lineas and lineas[0].startswith("# "):  # la ficha va debajo del título escrito a mano
+        return lineas[0] + "\n" + bloque + "\n\n" + "".join(lineas[1:]).lstrip("\n")
+    return bloque + "\n\n" + texto_actual
+
+
+def leer(ruta: Path) -> Optional[str]:
+    if not ruta.exists():
+        return None
+    return ruta.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--verificar", action="store_true")
+    args = ap.parse_args(argv)
+    cat = json.loads(CATALOGO.read_text(encoding="utf-8"))["motores"]
+    spec = json.loads(OPENAPI.read_text(encoding="utf-8"))
+    registro = json.loads(REGISTRO.read_text(encoding="utf-8"))
+    existentes = paquetes_motor()
+    errores = []
+    en_cat = [m["paquete"] for m in cat]
+    for falta in sorted(set(existentes) - set(en_cat)):
+        errores.append(f"{falta} existe en packages/ pero no está en docs/motores.json")
+    for sobra in sorted(set(en_cat) - set(existentes)):
+        errores.append(f"{sobra} está en docs/motores.json pero no existe en packages/")
+    for m in cat:
+        if m["paquete"] not in existentes:
+            continue
+        faltan = [c for c in ("nombre", "que_calcula", "normas", "rutas", "limites") if c not in m]
+        if faltan:
+            errores.append(f"{m['paquete']}: faltan {', '.join(faltan)} en docs/motores.json")
+            continue
+        rotas = [r for r in m["rutas"] if not endpoints_por_ruta(spec, [r])]
+        if rotas:
+            errores.append(f"{m['paquete']}: rutas que no existen en docs/api/openapi.json: {', '.join(rotas)}")
+            continue
+        ruta = PAQUETES / m["paquete"] / "README.md"
+        actual = leer(ruta)
+        nuevo = aplicar(actual, m["paquete"], ficha(m, spec, registro))
+        if actual == nuevo:
+            continue
+        if args.verificar:
+            errores.append(f"{ruta.relative_to(RAIZ)} está desactualizado: corre "
+                           "`python scripts/inventario/catalogo_motores.py`")
+        else:
+            ruta.write_text(nuevo, encoding="utf-8", newline="\n")
+            print(f"escrito {ruta.relative_to(RAIZ)}")
+    for e in errores:
+        print(f"ERROR: {e}", file=sys.stderr)
+    return 1 if errores else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
