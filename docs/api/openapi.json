@@ -171,6 +171,21 @@
       "title": "Pu Std",
       "type": "number"
      },
+     "resultados": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Costo directo y precio unitario con contrato uniforme (fuente de precios, AIU, IC90 y advertencias). Los campos de arriba se mantienen por compatibilidad. No se guarda en apu_calculations.",
+      "title": "Resultados"
+     },
      "timestamp": {
       "title": "Timestamp",
       "type": "string"
@@ -1964,6 +1979,21 @@
      "probabilidad_falla": {
       "title": "Probabilidad Falla",
       "type": "number"
+     },
+     "resultados": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Los mismos resultados con contrato uniforme (unidad, ecuación, referencia, supuestos y advertencias). Los campos de arriba se mantienen por compatibilidad.",
+      "title": "Resultados"
      },
      "tipo_analisis": {
       "title": "Tipo Analisis",
@@ -5631,6 +5661,11 @@
      "eac_method": {
       "default": "cpi",
       "description": "cpi | bac | composite",
+      "enum": [
+       "cpi",
+       "bac",
+       "composite"
+      ],
       "title": "Eac Method",
       "type": "string"
      },
