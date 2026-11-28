@@ -96,11 +96,13 @@ export const GEOPOT_MODULES: ModuleSpec[] = [
     id: "sismica",
     label: "Zona sísmica",
     grupo: "Sísmica",
-    descripcion: "Clasificación sísmica NSR-10 por departamento: Aa, Av, Fa, Fv, zona y medidas constructivas mínimas.",
-    normaRef: "NSR-10 Título A.2",
+    descripcion: "Aa, Av y zona de amenaza sísmica por municipio (NSR-10 Apéndice A-4). Con solo el departamento se muestra el rango y cuántos municipios hay en cada zona.",
+    normaRef: "NSR-10 Título A.2 · Apéndice A-4",
     submit: consultarZonaSismica,
     fields: [
-      { key: "departamento", label: "Departamento o capital", type: "text", default: "Atlántico", help: "Ej. 'Atlántico' o 'Barranquilla' — no importan las tildes" },
+      { key: "municipio", label: "Municipio", type: "text", default: "Barranquilla", required: false, help: "La NSR-10 asigna Aa y Av por municipio. No importan las tildes." },
+      { key: "departamento", label: "Departamento", type: "text", default: "Atlántico", required: false, help: "Opcional si el municipio no tiene homónimos; solo, da el rango del departamento." },
+      { key: "codigo_dane", label: "Código DANE (5 dígitos)", type: "text", required: false, help: "Opcional; si lo escribe, manda sobre el nombre." },
     ],
   },
   {
@@ -172,11 +174,12 @@ export const GEOPOT_MODULES: ModuleSpec[] = [
     fields: [
       { key: "pasa_200_pct", label: "% que pasa tamiz #200", type: "number", default: 65 },
       { key: "pasa_4_pct", label: "% que pasa tamiz #4", type: "number", default: 95 },
-      { key: "ll", label: "Límite líquido LL (%)", type: "number", required: false },
-      { key: "ip", label: "Índice de plasticidad IP (%)", type: "number", required: false },
-      { key: "d10", label: "D10 (mm)", type: "number", required: false },
+      { key: "ll", label: "Límite líquido LL (%)", type: "number", default: 42, required: false, help: "Necesario si los finos son 5 % o más" },
+      { key: "ip", label: "Índice de plasticidad IP (%)", type: "number", default: 18, required: false, help: "Necesario si los finos son 5 % o más" },
+      { key: "d10", label: "D10 (mm)", type: "number", required: false, help: "D10, D30 y D60: necesarios si los finos son 12 % o menos" },
       { key: "d30", label: "D30 (mm)", type: "number", required: false },
       { key: "d60", label: "D60 (mm)", type: "number", required: false },
+      { key: "ll_secado_horno", label: "LL secado al horno (%)", type: "number", required: false, help: "Opcional: con él se evalúa si el suelo es orgánico (OL/OH)" },
     ],
   },
   {
@@ -190,6 +193,8 @@ export const GEOPOT_MODULES: ModuleSpec[] = [
       { key: "ll", label: "Límite líquido LL (%)", type: "number", default: 42 },
       { key: "ip", label: "Índice de plasticidad IP (%)", type: "number", default: 18 },
       { key: "pasa_200_pct", label: "% que pasa tamiz #200", type: "number", default: 65 },
+      { key: "pasa_40_pct", label: "% que pasa tamiz #40", type: "number", required: false, help: "Necesario si puede ser A-1 o A-3 (finos ≤ 25 % e IP ≤ 6)" },
+      { key: "pasa_10_pct", label: "% que pasa tamiz #10", type: "number", required: false, help: "Necesario para distinguir A-1-a de A-1-b" },
     ],
   },
   {

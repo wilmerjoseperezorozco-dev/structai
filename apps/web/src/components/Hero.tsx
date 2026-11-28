@@ -49,7 +49,7 @@ const MOTORES: Motor[] = [
   {
     nombre: "GeoPot",
     dominio: "Geotecnia y laboratorio",
-    guia: "Laboratorio de suelos (clasificación USCS, Proctor, CBR) y zonificación sísmica NSR-10 por departamento, con norma ASTM/INV citada en cada resultado.",
+    guia: "Laboratorio de suelos (clasificación USCS, Proctor, CBR) y zonificación sísmica NSR-10 por municipio (Apéndice A-4), con norma ASTM/INV citada en cada resultado.",
     icon: <Mountain size={17} />,
   },
   {

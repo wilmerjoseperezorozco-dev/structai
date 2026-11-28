@@ -71,11 +71,27 @@ def test_consultar_zona_sismica_agrega_contrato():
 
 # ─── lab_suelos.py — ClasificadorUSCS ───────────────────────────────────────
 
-def test_uscs_arcilla_baja_plasticidad_caso_documentado():
-    """Caso del propio demo del módulo (__main__): pasa_200=65, ll=42, ip=18 -> CL."""
-    r = ClasificadorUSCS.clasificar(pasa_200_pct=65, pasa_4_pct=95, d10=None, d30=None, d60=None, ll=42, ip=18)
-    assert r["simbolo_uscs"] == "CL"
-    assert r["tipo"] == "SUELO FINO"
+# Casos derivados a mano de los criterios de ASTM D2487 (carta de plasticidad,
+# línea A: IP = 0,73·(LL − 20); Cu ≥ 4 grava / ≥ 6 arena y 1 ≤ Cc ≤ 3) y de la
+# tabla de AASHTO M145, no de la salida del código.
+
+@pytest.mark.parametrize("p200,p4,ll,ip,esperado", [
+    (65, 95, 42, 18, "CL"),     # LL < 50, IP 18 ≥ 0,73·22 = 16,1 (sobre la A) y > 7
+    (65, 95, 25, 6, "CL-ML"),   # 0,73·5 = 3,65 ≤ 6: sobre la A, 4 ≤ IP ≤ 7
+    (65, 95, 30, 6, "ML"),      # 0,73·10 = 7,3 > 6: bajo la A
+    (65, 95, 30, 3, "ML"),      # IP < 4
+    (70, 98, 60, 35, "CH"),     # LL ≥ 50, IP 35 ≥ 0,73·40 = 29,2
+    (70, 98, 60, 20, "MH"),     # LL ≥ 50, IP 20 < 29,2
+])
+def test_uscs_suelos_finos_por_carta_de_plasticidad(p200, p4, ll, ip, esperado):
+    r = ClasificadorUSCS.clasificar(pasa_200_pct=p200, pasa_4_pct=p4, d10=None, d30=None, d60=None, ll=ll, ip=ip)
+    assert r["simbolo_uscs"] == esperado
+
+
+def test_uscs_ip_7_es_cl_ml_no_cl():
+    # Frontera: ASTM D2487 pone IP = 7 en la zona CL-ML (4 ≤ IP ≤ 7).
+    r = ClasificadorUSCS.clasificar(pasa_200_pct=60, pasa_4_pct=95, d10=None, d30=None, d60=None, ll=25, ip=7)
+    assert r["simbolo_uscs"] == "CL-ML"
 
 
 def test_uscs_grava_bien_gradada():
@@ -86,17 +102,84 @@ def test_uscs_grava_bien_gradada():
     assert r["simbolo_uscs"] == "GW"
 
 
-def test_uscs_suelo_fino_indeterminado_sin_atterberg():
-    r = ClasificadorUSCS.clasificar(pasa_200_pct=60, pasa_4_pct=90, d10=None, d30=None, d60=None, ll=None, ip=None)
-    assert r["simbolo_uscs"] == "?"
+def test_uscs_arena_con_cu_5_es_mal_gradada():
+    # Cu = 5 alcanza para grava (≥ 4) pero no para arena (≥ 6).
+    r = ClasificadorUSCS.clasificar(pasa_200_pct=2, pasa_4_pct=90, d10=0.1, d30=0.3, d60=0.5, ll=None, ip=None)
+    assert r["simbolo_uscs"] == "SP"
 
 
-def test_aashto_grupo_y_ig():
-    r = ClasificadorUSCS.aashto(ll=42, ip=18, pasa_200_pct=65)
-    f, ll, ip = 65, 42, 18
-    ig_esperado = max(0, (f - 35) * (0.2 + 0.005 * (ll - 40)) + 0.01 * (f - 15) * (ip - 10))
-    assert r["grupo_aashto"] == f"A-7 (IG={round(ig_esperado, 1)})"
-    assert r["aptitud_subrasante"] == "MUY MALA"
+def test_uscs_grava_con_finos_de_alta_plasticidad_bajo_la_a_es_gm():
+    # Antes daba GC: LL ≥ 50 con IP bajo la línea A son finos MH → grava limosa.
+    r = ClasificadorUSCS.clasificar(pasa_200_pct=20, pasa_4_pct=30, d10=None, d30=None, d60=None, ll=60, ip=20)
+    assert r["simbolo_uscs"] == "GM"
+
+
+def test_uscs_arena_con_finos_cl_ml_es_simbolo_doble():
+    r = ClasificadorUSCS.clasificar(pasa_200_pct=20, pasa_4_pct=90, d10=None, d30=None, d60=None, ll=25, ip=6)
+    assert r["simbolo_uscs"] == "SC-SM"
+
+
+def test_uscs_entre_5_y_12_por_ciento_de_finos_es_doble():
+    r = ClasificadorUSCS.clasificar(pasa_200_pct=8, pasa_4_pct=90, d10=0.08, d30=0.4, d60=1.0, ll=30, ip=15)
+    # Cu = 12,5 ≥ 6 y Cc = 2,0 → W; IP 15 > 7 y sobre la A → C
+    assert r["simbolo_uscs"] == "SW-SC"
+
+
+@pytest.mark.parametrize("kw,falta", [
+    (dict(pasa_200_pct=60, pasa_4_pct=90), "LL e IP"),              # fino sin Atterberg
+    (dict(pasa_200_pct=2, pasa_4_pct=20), "D10, D30 y D60"),        # < 5 % sin granulometría
+    (dict(pasa_200_pct=20, pasa_4_pct=40), "LL e IP"),              # > 12 % sin Atterberg
+])
+def test_uscs_sin_los_datos_que_pide_la_norma_no_adivina(kw, falta):
+    from src.lab_suelos import DatosInsuficientes
+    base = dict(d10=None, d30=None, d60=None, ll=None, ip=None)
+    with pytest.raises(DatosInsuficientes, match=falta):
+        ClasificadorUSCS.clasificar(**{**base, **kw})
+
+
+def test_uscs_organico_solo_con_ll_secado_al_horno():
+    sin = ClasificadorUSCS.clasificar(pasa_200_pct=80, pasa_4_pct=99, d10=None, d30=None, d60=None, ll=60, ip=20)
+    assert sin["organico"] is None and sin["advertencias"]
+    con = ClasificadorUSCS.clasificar(pasa_200_pct=80, pasa_4_pct=99, d10=None, d30=None, d60=None, ll=60, ip=20,
+                                      ll_secado_horno=40)
+    assert con["simbolo_uscs"] == "OH"          # 40 / 60 = 0,67 < 0,75
+
+
+# IG = (F − 35)[0,2 + 0,005(LL − 40)] + 0,01(F − 15)(IP − 10), calculado a mano;
+# A-2-6 y A-2-7 solo con el término del IP; A-1, A-3, A-2-4 y A-2-5 valen 0.
+@pytest.mark.parametrize("kw,grupo,ig", [
+    (dict(ll=60, ip=40, pasa_200_pct=95), "A-7-6", 42),   # 60(0,3) + 0,01(80)(30) = 18 + 24 = 42
+    (dict(ll=42, ip=18, pasa_200_pct=65), "A-7-6", 10),   # IP 18 > LL − 30 = 12; 6,3 + 4,0 = 10,3
+    (dict(ll=55, ip=20, pasa_200_pct=60), "A-7-5", 11),   # IP 20 ≤ 25; 25(0,275) + 0,01(45)(10) = 6,875 + 4,5
+    (dict(ll=33, ip=12, pasa_200_pct=30), "A-2-6", 0),    # 0,01(15)(2) = 0,3
+    (dict(ll=45, ip=15, pasa_200_pct=30), "A-2-7", 1),    # 0,01(15)(5) = 0,75
+    (dict(ll=45, ip=8, pasa_200_pct=30), "A-2-5", 0),
+    (dict(ll=30, ip=8, pasa_200_pct=50), "A-4", 2),       # 15(0,15) + 0,01(35)(−2) = 2,25 − 0,70 = 1,55
+    (dict(ll=35, ip=15, pasa_200_pct=40), "A-6", 2),      # 5(0,175) + 0,01(25)(5) = 0,875 + 1,25 = 2,125
+    (dict(ll=40, ip=16, pasa_200_pct=40), "A-6", 3),      # 5(0,2) + 0,01(25)(6) = 1 + 1,5 = 2,5: el empate sube (round() daría 2)
+    (dict(ll=20, ip=0, pasa_200_pct=5, pasa_40_pct=80), "A-3", 0),
+    (dict(ll=20, ip=4, pasa_200_pct=10, pasa_40_pct=25, pasa_10_pct=40), "A-1-a", 0),
+    (dict(ll=20, ip=4, pasa_200_pct=20, pasa_40_pct=45), "A-1-b", 0),
+])
+def test_aashto_m145_grupo_e_indice(kw, grupo, ig):
+    r = ClasificadorUSCS.aashto(**kw)
+    assert (r["grupo"], r["indice_grupo"]) == (grupo, ig)
+
+
+def test_aashto_ig_del_ejemplo_clasico():
+    # F = 95, LL = 60, IP = 40 → A-7-6 (42): ejemplo de texto de mecánica de suelos.
+    assert ClasificadorUSCS.aashto(ll=60, ip=40, pasa_200_pct=95)["grupo_aashto"] == "A-7-6 (IG=42)"
+
+
+def test_aashto_sin_tamiz_40_no_adivina_a1():
+    from src.lab_suelos import DatosInsuficientes
+    with pytest.raises(DatosInsuficientes, match="N.º 40"):
+        ClasificadorUSCS.aashto(ll=20, ip=4, pasa_200_pct=20)
+
+
+def test_aashto_granular_con_ip_alto_no_necesita_tamices():
+    # IP > 6 descarta A-1 y A-3: se clasifica A-2 sin los tamices N.º 10 y 40.
+    assert ClasificadorUSCS.aashto(ll=33, ip=12, pasa_200_pct=20)["grupo"] == "A-2-6"
 
 
 # ─── lab_suelos.py — Atterberg / Proctor / CBR / Granulometría ─────────────
@@ -361,7 +444,7 @@ def test_wrapper_clasificar_suelo_uscs_y_aashto():
     assert clasificar_suelo_uscs(req_u)["simbolo_uscs"] == "CL"
 
     req_a = AASHTORequest(ll=42, ip=18, pasa_200_pct=65)
-    assert clasificar_suelo_aashto(req_a)["aptitud_subrasante"] == "MUY MALA"
+    assert clasificar_suelo_aashto(req_a)["aptitud_subrasante"] == "Regular a mala"
 
 
 def test_wrapper_analizar_proctor_con_verificacion_campo():

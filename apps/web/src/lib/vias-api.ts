@@ -6,6 +6,7 @@
  */
 
 import { supabase } from "@/lib/supabase";
+import { mensajeDeError } from "@/lib/error-api";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -22,7 +23,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail ?? `Error ${res.status}`);
+    throw new Error(mensajeDeError(err, res.status));
   }
   return res.json() as Promise<T>;
 }

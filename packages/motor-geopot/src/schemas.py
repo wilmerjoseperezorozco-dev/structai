@@ -8,7 +8,7 @@ model rígido sobre ellas).
 from __future__ import annotations
 from datetime import date
 from typing import Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class ZonaSismicaRequest(BaseModel):
@@ -44,20 +44,45 @@ class ConcretoRequest(BaseModel):
     slumps: list[SlumpInput] = Field(default_factory=list)
 
 
+_PCT = dict(ge=0, le=100, allow_inf_nan=False)
+_POS = dict(gt=0, allow_inf_nan=False)
+
+
 class USCSRequest(BaseModel):
-    pasa_200_pct: float
-    pasa_4_pct: float
-    d10: Optional[float] = None
-    d30: Optional[float] = None
-    d60: Optional[float] = None
-    ll: Optional[float] = None
-    ip: Optional[float] = None
+    pasa_200_pct: float = Field(..., **_PCT, description="% que pasa el tamiz N.º 200")
+    pasa_4_pct: float = Field(..., **_PCT, description="% que pasa el tamiz N.º 4 (≥ el del N.º 200)")
+    d10: Optional[float] = Field(None, **_POS, description="mm; obligatorio si los finos son ≤ 12 %")
+    d30: Optional[float] = Field(None, **_POS, description="mm; obligatorio si los finos son ≤ 12 %")
+    d60: Optional[float] = Field(None, **_POS, description="mm; obligatorio si los finos son ≤ 12 %")
+    ll: Optional[float] = Field(None, ge=0, allow_inf_nan=False, description="%; obligatorio si los finos son ≥ 5 %")
+    ip: Optional[float] = Field(None, ge=0, allow_inf_nan=False, description="%; obligatorio si los finos son ≥ 5 %")
+    ll_secado_horno: Optional[float] = Field(None, ge=0, allow_inf_nan=False,
+                                             description="LL tras secado al horno (%); con él se evalúa si es orgánico")
+
+    @model_validator(mode="after")
+    def _coherencia(self):
+        if self.pasa_4_pct < self.pasa_200_pct:
+            raise ValueError("El % que pasa el N.º 4 no puede ser menor que el que pasa el N.º 200.")
+        if self.ll is not None and self.ip is not None and self.ip > self.ll:
+            raise ValueError("El índice de plasticidad no puede ser mayor que el límite líquido.")
+        ds = [d for d in (self.d10, self.d30, self.d60) if d is not None]
+        if ds and (len(ds) < 3 or not (self.d10 <= self.d30 <= self.d60)):
+            raise ValueError("D10, D30 y D60 van juntos y en orden: D10 ≤ D30 ≤ D60.")
+        return self
 
 
 class AASHTORequest(BaseModel):
-    ll: float
-    ip: float
-    pasa_200_pct: float
+    ll: float = Field(..., ge=0, allow_inf_nan=False, description="Límite líquido (%)")
+    ip: float = Field(..., ge=0, allow_inf_nan=False, description="Índice de plasticidad (%); 0 si es no plástico")
+    pasa_200_pct: float = Field(..., **_PCT, description="% que pasa el tamiz N.º 200")
+    pasa_40_pct: Optional[float] = Field(None, **_PCT, description="% que pasa el N.º 40; necesario si puede ser A-1 o A-3")
+    pasa_10_pct: Optional[float] = Field(None, **_PCT, description="% que pasa el N.º 10; necesario para A-1-a")
+
+    @model_validator(mode="after")
+    def _coherencia(self):
+        if self.ip > self.ll:
+            raise ValueError("El índice de plasticidad no puede ser mayor que el límite líquido.")
+        return self
 
 
 class ProctorRequest(BaseModel):
@@ -65,7 +90,7 @@ class ProctorRequest(BaseModel):
     tipo: str = Field(default="MODIFICADO", description="ESTANDAR | MODIFICADO")
     puntos: list[tuple[float, float]] = Field(..., description="[(humedad_%, densidad_seca_g_cm3), ...], mínimo 3 puntos")
     densidad_campo_gcm3: Optional[float] = Field(None, description="Si se provee, verifica compactación de campo")
-    porcentaje_minimo: float = 95.0
+    porcentaje_minimo: float = Field(95.0, ge=0, le=100, allow_inf_nan=False)
 
 
 class CBRRequest(BaseModel):
@@ -73,7 +98,7 @@ class CBRRequest(BaseModel):
     carga_254_kN: float
     carga_508_kN: float
     densidad_seca: float
-    humedad_pct: float
+    humedad_pct: float = Field(..., ge=0, allow_inf_nan=False)  # la humedad gravimétrica puede pasar de 100 %
     condicion: str = "SATURADO"
     esal_millones: Optional[float] = Field(None, description="Si se provee, estima espesor de pavimento AASHTO 93")
 
@@ -89,9 +114,9 @@ class AgregadoGruesoRequest(BaseModel):
     masa_sss_g: float
     masa_seca_g: float
     masa_sumergida_g: float
-    perdida_LA_pct: Optional[float] = None
-    particulas_planas_pct: Optional[float] = None
-    particulas_alargadas_pct: Optional[float] = None
+    perdida_LA_pct: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
+    particulas_planas_pct: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
+    particulas_alargadas_pct: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
     uso: str = Field(default="CONCRETO", description="CONCRETO | ASFALTO | BASE_GRANULAR")
 
 

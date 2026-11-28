@@ -91,8 +91,8 @@ class MantenimientoRequest(BaseModel):
 # ── Topografía ───────────────────────────────────────────────────────────────
 
 class CierreNivelacionRequest(BaseModel):
-    error_medido_mm: float
-    distancia_km: float
+    error_medido_mm: float = Field(..., allow_inf_nan=False, description="Error de cierre medido (mm); se usa su valor absoluto")
+    distancia_km: float = Field(..., gt=0, allow_inf_nan=False, description="Longitud K del circuito nivelado (km)")
     estandar: EstandarNivelacion = EstandarNivelacion.INVIAS
 
 
@@ -106,7 +106,7 @@ class NTC2017Request(BaseModel):
     ancho_mm: float
     espesor_mm: float
     resistencia_flexion_mpa: float
-    absorcion_porcentaje: float
+    absorcion_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     fabricante: Optional[str] = None
 
 
@@ -117,7 +117,7 @@ class NTC4342Request(BaseModel):
     tipo: TipoGeotextil
     retencion_asfaltica_l_m2: float
     composicion: str
-    porcentaje_poliolefinas: float
+    porcentaje_poliolefinas: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     fabricante: Optional[str] = None
 
 
@@ -129,7 +129,7 @@ class NTC121Request(BaseModel):
     resistencia_compresion_mpa: dict[int, float] = Field(..., description="{edad_dias: resistencia_mpa}")
     tiempo_fraguado_inicial_min: float
     tiempo_fraguado_final_min: float
-    expansion_autoclave_porcentaje: float
+    expansion_autoclave_porcentaje: float = Field(..., ge=-100, le=100, allow_inf_nan=False)
     finura_blaine_m2_kg: float
     densidad_g_cm3: float
     fabricante: Optional[str] = None
@@ -154,10 +154,10 @@ class NTC1362Request(BaseModel):
     resistencia_mpa: dict[int, float] = Field(..., description="{edad_dias: resistencia_mpa}")
     tiempo_fraguado_inicial_min: float
     tiempo_fraguado_final_min: float
-    expansion_autoclave_porcentaje: float
+    expansion_autoclave_porcentaje: float = Field(..., ge=-100, le=100, allow_inf_nan=False)
     finura_blaine_m2_kg: float
-    blancura_porcentaje: float
-    contenido_alcalis_porcentaje: Optional[float] = None
+    blancura_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
+    contenido_alcalis_porcentaje: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
     fabricante: Optional[str] = None
 
 
@@ -186,11 +186,11 @@ class NTC3459Request(BaseModel):
 # ── NTC 3493 — Cenizas volantes y puzolanas naturales ─────────────────────────
 
 class AnalisisAditivoMineralInput(BaseModel):
-    sio2_porcentaje: float
-    al2o3_porcentaje: float
-    fe2o3_porcentaje: float
-    perdida_ignicion_porcentaje: float
-    retencion_malla_325_porcentaje: float
+    sio2_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
+    al2o3_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
+    fe2o3_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
+    perdida_ignicion_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
+    retencion_malla_325_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     finura_blaine_m2_kg: Optional[float] = None
     densidad_g_cm3: Optional[float] = None
     observaciones: Optional[str] = None
@@ -210,7 +210,7 @@ class NTC3493Request(BaseModel):
 class NTC3502Request(BaseModel):
     nombre: str
     tipo: TipoAditivoAire
-    contenido_aire_porcentaje: float
+    contenido_aire_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     dosificacion_recomendada: str
     libre_cloruros: bool = True
     ph: Optional[float] = None
@@ -224,7 +224,7 @@ class NTC3760Request(BaseModel):
     nombre: str
     tipo: TipoPigmento
     presentacion: PresentacionPigmento
-    dosificacion_maxima_porcentaje: float
+    dosificacion_maxima_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     color: str
     resistencia_alcalina: bool = True
     resistencia_intemperie: bool = True
@@ -238,8 +238,8 @@ class AnalisisEscoriaInput(BaseModel):
     indice_actividad_28dias: float
     finura_blaine_m2_kg: float
     densidad_g_cm3: float
-    contenido_azufre_porcentaje: Optional[float] = None
-    perdida_ignicion_porcentaje: Optional[float] = None
+    contenido_azufre_porcentaje: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
+    perdida_ignicion_porcentaje: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
     observaciones: Optional[str] = None
 
 
@@ -263,9 +263,9 @@ class DimensionesPrefabricadoInput(BaseModel):
 
 class ResultadosEnsayoInput(BaseModel):
     resistencia_compresion_mpa: Optional[float] = None
-    absorcion_porcentaje: Optional[float] = None
+    absorcion_porcentaje: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
     densidad_g_cm3: Optional[float] = None
-    contenido_humedad_porcentaje: Optional[float] = None
+    contenido_humedad_porcentaje: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
     observaciones: Optional[str] = None
 
 
@@ -286,7 +286,7 @@ class AgregadoLivianoInput(BaseModel):
     nombre: str
     tipo: TipoAgregadoLiviano
     densidad_aparente_kg_m3: float
-    absorcion_porcentaje: float
+    absorcion_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     resistencia_compresion_mpa: Optional[float] = None
     tamano_maximo_mm: Optional[float] = None
     modulo_finura: Optional[float] = None
@@ -304,7 +304,7 @@ class NTC4924MamposteriaRequest(BaseModel):
     dimensiones_mm: dict[str, float] = Field(..., description="largo, ancho, alto")
     resistencia_compresion_mpa: float
     densidad_aparente_kg_m3: float
-    absorcion_porcentaje: float
+    absorcion_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     fabricante: Optional[str] = None
 
 

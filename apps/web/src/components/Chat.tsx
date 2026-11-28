@@ -438,7 +438,7 @@ export default function Chat() {
   // sesión) en vez de consultarla solo al enviar — así el aviso de "inicia
   // sesión" aparece ANTES de que el ingeniero escriba y pierda su pregunta,
   // no como un error sorpresa después de intentar enviarla. Mismo patrón
-  // que (app)/layout.tsx.
+  // que (app)/cascara-app.tsx.
   const [session, setSession] = useState<Session | null | undefined>(undefined);
 
   useEffect(() => {

@@ -12,7 +12,7 @@ Clasificación de suelos (USCS, AASHTO), Proctor, CBR, ensayos de concreto y agr
 | Normas y métodos | NSR-10 Título A, Apéndice A-4 (zonificación por municipio); ACI 318; NTC 174; ASTM / INV E |
 | Endpoints | 12 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 70 funciones en 3 archivos |
+| Pruebas del paquete | 79 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -30,13 +30,14 @@ Clasificación de suelos (USCS, AASHTO), Proctor, CBR, ensayos de concreto y agr
 | POST | `/geopot/laboratorio/suelos/proctor` | ProctorRequest | sin esquema | Compactación Proctor (INV E-141/142) |
 | POST | `/geopot/laboratorio/suelos/uscs` | USCSRequest | sin esquema | Clasificación USCS (ASTM D2487) |
 | GET | `/geopot/salud` | — | sin esquema | Salud |
-| POST | `/geopot/sismica` | ZonaSismicaRequest | sin esquema | Clasificación sísmica NSR-10 por departamento |
+| POST | `/geopot/sismica` | ZonaSismicaRequest | sin esquema | Zona sísmica NSR-10 por municipio (Apéndice A-4) |
 | GET | `/geopot/sismica/resumen` | — | sin esquema | Resumen nacional de zonas sísmicas |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 
 ### Límites conocidos
 
+- USCS (ASTM D2487) y AASHTO M145 responden 422 si falta un dato que la norma pide (límites de Atterberg, D10–D60, tamices N.º 10 y 40); la condición de orgánico solo se evalúa con el LL secado al horno (src/lab_suelos.py).
 - /geopot/sismica usa el Apéndice A-4 por municipio; con solo el departamento devuelve el rango y pide el municipio. Guamal sigue sin resolver (#189).
 - El contrato uniforme cubre /geopot/sismica; los ensayos de laboratorio devuelven su formato propio.
 

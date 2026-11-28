@@ -63,7 +63,7 @@ function HomeContent() {
   // corresponde mostrar el Hero o la app de tabs — mostrar cualquiera de
   // los dos a ciegas causaba un flash real: el Hero aparecía primero y
   // saltaba a la app en cuanto getSession() resolvía para un usuario ya
-  // logueado. Mismo patrón que (app)/layout.tsx: un estado neutral
+  // logueado. Mismo patrón que (app)/cascara-app.tsx: un estado neutral
   // mientras se verifica, nunca contenido que después se descarta.
   if (checkingSession) {
     return (

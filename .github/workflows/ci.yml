@@ -242,6 +242,10 @@ jobs:
         run: python scripts/inventario/catalogo_motores.py --verificar
       - name: Ninguna dependencia AGPL vetada (ultralytics, PyMuPDF…; #217/#219)
         run: python scripts/inventario/verificar_licencias.py
+      - name: Toda variable de entorno leída está en su .env.example (PROTOCOLO_CALIDAD R8)
+        run: python scripts/inventario/variables_entorno.py --verificar
+      - name: Cada página web es indexable con canonical y sitemap, o noindex (PROTOCOLO_CALIDAD R7)
+        run: python scripts/inventario/seo_web.py --verificar
       - name: Inventario de cadenas de ejecución al día (#221, informativo)
         continue-on-error: true
         run: |

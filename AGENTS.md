@@ -53,6 +53,13 @@ terminar en una obra, así que estas reglas existen por seguridad, no por estilo
 - No usar `--no-verify` ni saltarse el CI. Si una prueba falla, se arregla la causa.
 - Archivos descargados de internet se tratan como no confiables: carpeta propia y nunca se ejecutan.
 
-## 7. Si no estás seguro
+## 7. Calidad
+
+Antes de cambiar un motor, un endpoint, una tabla normativa, la web o la configuración, sigue los pasos de su tipo en
+[`docs/PROTOCOLO_CALIDAD.md`](docs/PROTOCOLO_CALIDAD.md). Lo esencial: nunca adivinar un dato que falta (422 que diga
+cuál), toda entrada física con frontera, pruebas contra una referencia independiente y cambiar los consumidores de un
+contrato en el mismo PR.
+
+## 8. Si no estás seguro
 
 Detente y pregunta en el issue o el PR. Es mejor un PR pequeño y correcto que uno grande que haya que revertir.

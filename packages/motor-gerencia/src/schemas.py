@@ -16,7 +16,7 @@ class SnapshotInput(BaseModel):
     pv: float = Field(..., description="Planned Value — valor planificado acumulado")
     ev: float = Field(..., description="Earned Value — valor ganado acumulado")
     ac: float = Field(..., description="Actual Cost — costo real acumulado")
-    quality_pct: float = Field(..., description="% de calidad del período (0-100)")
+    quality_pct: float = Field(..., ge=0, le=100, allow_inf_nan=False, description="% de calidad del período (0-100)")
     resources_planned: float = Field(..., description="Recursos planificados del período")
     resources_actual: float = Field(..., description="Recursos realmente empleados")
     incidents: int = 0

@@ -1,22 +1,33 @@
 ## Qué cambia y por qué
 
 <!-- Una o dos frases. Enlace al issue: Closes #… -->
+<!-- Reglas y pasos por tipo de cambio: docs/PROTOCOLO_CALIDAD.md (R1–R11) y docs/REGLAS_MOTORES_DE_CALCULO.md -->
 
-## Si toca un motor de cálculo (docs/REGLAS_MOTORES_DE_CALCULO.md)
+## Si toca un motor de cálculo
 
-- [ ] Pruebas rojo→verde contra una referencia independiente (analítica, publicada o a mano con fuente)
-- [ ] Entradas fuera de dominio responden 422 (no un valor silencioso)
-- [ ] Salida con `ResultadoMotor` y `en_borde_dominio` cuando aplica
-- [ ] Límite de tasa en el endpoint
+- [ ] Pruebas rojo→verde contra una **referencia independiente** (analítica, publicada, tabla oficial o cálculo a mano escrito en el comentario), no contra la salida del código (R4)
+- [ ] Si falta un dato que la norma pide: 422 que dice cuál; sin `"?"`, `-1` ni respaldo silencioso a otro método (R2)
+- [ ] Campos de entrada con `ge/gt/le/lt` y `allow_inf_nan=False`; porcentajes con `le=100` (R3)
+- [ ] Error de dominio → `ValueError` → 422, nunca 500; límite de tasa en el endpoint (R5)
+- [ ] Fuera del dominio del modelo: `cumple = null` con advertencia, o `en_borde_dominio` (R11)
+- [ ] Salida con `ResultadoMotor`; límites conocidos en `docs/motores.json`
 - [ ] Revisión adversaria hecha o anotada como pendiente en `docs/registro_motores.json`
 
 ## Si toca normativa o datos
 
+- [ ] La tabla vive en un solo módulo y cita fuente y vigencia (R1)
 - [ ] Verifiqué la vigencia de la norma antes de ingestar (CLAUDE.md)
 - [ ] Verifiqué con una consulta de retrieval real, no solo que el insert no falló
+
+## Si cambia un endpoint o la web
+
+- [ ] Actualicé a quien lo consume (formularios, textos, orquestador, MCP) en este mismo PR (R6)
+- [ ] Página pública con canonical propio y en `sitemap.ts`, o `noindex` (R7)
+- [ ] Variable de entorno nueva en su `.env.example`; si enciende algo visible, está en la lista §4 del protocolo (R8)
 
 ## Siempre
 
 - [ ] Pruebas locales pasan
 - [ ] Sin secretos ni datos personales en el diff
-- [ ] Regeneré los documentos generados que cambian (`scripts/inventario/registro_motores.py`, `matriz_madurez.py`, `licencias.py`)
+- [ ] Dependencias nuevas declaradas en el paquete que las importa (R10)
+- [ ] Regeneré los documentos generados que cambian, sin editarlos a mano (`registro_motores.py`, `matriz_madurez.py`, `licencias.py`, `contrato_api.py`, `catalogo_motores.py`) (R9)

@@ -45,7 +45,7 @@ def salud():
 
 # ── Sísmica ────────────────────────────────────────────────────────────────
 
-@router.post("/sismica", summary="Clasificación sísmica NSR-10 por departamento")
+@router.post("/sismica", summary="Zona sísmica NSR-10 por municipio (Apéndice A-4)")
 @limiter.limit("30/minute")
 def endpoint_sismica(request: Request, req: motor_geopot.ZonaSismicaRequest, user: AuthenticatedUser = Depends(get_current_user)):
     resultado = motor_geopot.consultar_zona_sismica(req)
@@ -87,13 +87,19 @@ def endpoint_concreto(request: Request, req: motor_geopot.ConcretoRequest, user:
 @router.post("/laboratorio/suelos/uscs", summary="Clasificación USCS (ASTM D2487)")
 @limiter.limit("30/minute")
 def endpoint_uscs(request: Request, req: motor_geopot.USCSRequest, user: AuthenticatedUser = Depends(get_current_user)):
-    return motor_geopot.clasificar_suelo_uscs(req)
+    try:
+        return motor_geopot.clasificar_suelo_uscs(req)
+    except ValueError as e:  # dato que la norma necesita y no llegó: 422 diciendo cuál
+        raise HTTPException(status_code=422, detail=str(e))
 
 
 @router.post("/laboratorio/suelos/aashto", summary="Clasificación AASHTO M145")
 @limiter.limit("30/minute")
 def endpoint_aashto(request: Request, req: motor_geopot.AASHTORequest, user: AuthenticatedUser = Depends(get_current_user)):
-    return motor_geopot.clasificar_suelo_aashto(req)
+    try:
+        return motor_geopot.clasificar_suelo_aashto(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
 
 
 @router.post("/laboratorio/suelos/proctor", summary="Compactación Proctor (INV E-141/142)")
