@@ -36,14 +36,14 @@ from contrato_motor import ResultadoMotor  # noqa: E402
 router = APIRouter(prefix="/viento", tags=["Viento"])
 
 
-class SaludMotor(BaseModel):
+class SaludViento(BaseModel):
     estado: str
     motor: str
     metodos: List[str]
     no_expuesto: List[str]
 
 
-@router.get("/salud", response_model=SaludMotor)
+@router.get("/salud", response_model=SaludViento)
 def salud():
     return {"estado": "ok", "motor": "Viento (NSR-10 B.6)",
             "metodos": ["qh por la ec. B.6.5-13 (Kz caso 1, Kd de edificios, I por grupo de uso)",

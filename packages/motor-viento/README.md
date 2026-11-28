@@ -8,18 +8,29 @@ Velocidad básica por municipio, Kz, qz, coeficientes de presión de muros y cub
 
 | Ficha | |
 |---|---|
-| Estado | **sin endpoint** |
+| Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título B.6 |
-| Endpoints | 0 (0 con salida declarada) |
-| Contrato uniforme `ResultadoMotor` | no |
-| Pruebas del paquete | 18 funciones en 2 archivos |
-| En el CI (job `test-motores`) | no |
+| Endpoints | 2 (2 con salida declarada) |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 25 funciones en 3 archivos |
+| En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
+
+### Endpoints
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/viento/presiones-componentes` | SolicitudPresiones | Dict[str, ResultadoMotor] | Presiones de viento en componentes y revestimientos de edificios bajos (NSR-10 B.6.5) |
+| GET | `/viento/salud` | — | SaludViento | Salud |
+
+Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 
 ### Límites conocidos
 
-- Sin endpoint.
-- Los anclajes no están validados; la validación existente es contra ejemplos FEMA P-55 (validacion/RESULTADOS_FEMA_P55.md).
+- El endpoint solo expone presiones de componentes y revestimientos de edificios bajos (h ≤ 18 m), lo validado contra FEMA P-55 Ej. 8.7 (validacion/RESULTADOS_FEMA_P55.md, #292).
+- La velocidad básica por municipio está SIN VALIDAR (src/v_municipio.py, #320): V entra como dato o como región del mapa.
+- El levantamiento de cubierta y los anclajes tienen un solo punto validado y no se exponen (#292).
+- Las fuerzas por nivel del sistema principal y el factor de ráfaga no se exponen.
 
 ### Cómo correr las pruebas
 

@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 119 |
-| Con esquema de salida declarado | 19 |
+| Endpoints (sin contar la copia en `/v1`) | 121 |
+| Con esquema de salida declarado | 21 |
 | Sin esquema de salida (devuelven un `dict` libre) | 100 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 100 |
 
@@ -43,6 +43,7 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | Proyecto (DAG) | 2 | 0 |
 | Redes hidráulicas | 4 | 0 |
 | Sistema | 2 | 0 |
+| Viento | 2 | 2 |
 | Vulnerabilidad Vivienda | 3 | 0 |
 | Vías | 20 | 0 |
 
@@ -246,6 +247,13 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 |---|---|---|---|---|
 | GET | `/data-status` | — | — | Data Status |
 | GET | `/health` | — | — | Health |
+
+## Viento
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/viento/presiones-componentes` | SolicitudPresiones | Dict[str, ResultadoMotor] | Presiones de viento en componentes y revestimientos de edificios bajos (NSR-10 B.6.5) |
+| GET | `/viento/salud` | — | SaludViento | Salud |
 
 ## Vulnerabilidad Vivienda
 
