@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 117 |
-| Con esquema de salida declarado | 17 |
+| Endpoints (sin contar la copia en `/v1`) | 119 |
+| Con esquema de salida declarado | 19 |
 | Sin esquema de salida (devuelven un `dict` libre) | 100 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 100 |
 
@@ -32,6 +32,7 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | Deformación | 1 | 1 |
 | Detección | 1 | 1 |
 | Diseño integral | 3 | 0 |
+| Exploración geotécnica | 2 | 2 |
 | GeoPot | 15 | 0 |
 | Geotecnia | 8 | 0 |
 | Gerencia | 9 | 0 |
@@ -139,6 +140,13 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | POST | `/orquestador/portico-integral` | SolicitudDisenoIntegral | — | Diseño integral de pórtico: mínimo costo sobre una rejilla acotada |
 | POST | `/orquestador/portico-pareto` | SolicitudParetoPortico | — | Optimizador de pórtico: frontera de Pareto exacta (costo, acero, concreto, CO₂e, deriva, D/C) |
 | GET | `/orquestador/salud` | — | — | Salud |
+
+## Exploración geotécnica
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/exploracion/pre-diseno` | SolicitudExploracion | Dict[str, ResultadoMotor] | Pre-diseño del estudio geotécnico: categoría, sondeos y profundidad (NSR-10 H.3) |
+| GET | `/exploracion/salud` | — | SaludMotor | Salud |
 
 ## GeoPot
 
