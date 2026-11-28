@@ -30,7 +30,7 @@ Clasificación de suelos (USCS, AASHTO), Proctor, CBR, ensayos de concreto y agr
 | POST | `/geopot/laboratorio/suelos/proctor` | ProctorRequest | sin esquema | Compactación Proctor (INV E-141/142) |
 | POST | `/geopot/laboratorio/suelos/uscs` | USCSRequest | sin esquema | Clasificación USCS (ASTM D2487) |
 | GET | `/geopot/salud` | — | sin esquema | Salud |
-| POST | `/geopot/sismica` | ZonaSismicaRequest | sin esquema | Clasificación sísmica NSR-10 por departamento |
+| POST | `/geopot/sismica` | ZonaSismicaRequest | sin esquema | Zona sísmica NSR-10 por municipio (Apéndice A-4) |
 | GET | `/geopot/sismica/resumen` | — | sin esquema | Resumen nacional de zonas sísmicas |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
