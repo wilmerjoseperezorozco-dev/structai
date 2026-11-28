@@ -4,15 +4,15 @@
 
 ## GeoPot — laboratorio y sísmica
 
-Clasificación de suelos (USCS, AASHTO), Proctor, CBR, ensayos de concreto y agregados, y zonificación sísmica NSR-10 por departamento.
+Clasificación de suelos (USCS, AASHTO), Proctor, CBR, ensayos de concreto y agregados, y coeficientes sísmicos Aa, Av, Ae y Ad por municipio (NSR-10 Apéndice A-4).
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
-| Normas y métodos | NSR-10 Título A (zonificación); ACI 318; NTC 174; ASTM / INV E |
+| Normas y métodos | NSR-10 Título A, Apéndice A-4 (zonificación por municipio); ACI 318; NTC 174; ASTM / INV E |
 | Endpoints | 12 (0 con salida declarada) |
-| Contrato uniforme `ResultadoMotor` | no |
-| Pruebas del paquete | 68 funciones en 3 archivos |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 70 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -37,7 +37,8 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 ### Límites conocidos
 
-- Ninguno documentado todavía en `docs/motores.json`. Que no haya límites escritos no significa que no existan.
+- /geopot/sismica usa el Apéndice A-4 por municipio; con solo el departamento devuelve el rango y pide el municipio. Guamal sigue sin resolver (#189).
+- El contrato uniforme cubre /geopot/sismica; los ensayos de laboratorio devuelven su formato propio.
 
 ### Cómo correr las pruebas
 

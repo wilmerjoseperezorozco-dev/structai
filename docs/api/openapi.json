@@ -9583,15 +9583,44 @@
    },
    "ZonaSismicaRequest": {
     "properties": {
+     "codigo_dane": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{5}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Código DANE de 5 dígitos del municipio",
+      "title": "Codigo Dane"
+     },
      "departamento": {
-      "description": "Nombre del departamento o su capital, ej. 'Atlántico' o 'Barranquilla'",
-      "title": "Departamento",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Departamento (o, por compatibilidad, el nombre de un municipio)",
+      "title": "Departamento"
+     },
+     "municipio": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Municipio tal como aparece en el Apéndice A-4 (tildes opcionales)",
+      "title": "Municipio"
      }
     },
-    "required": [
-     "departamento"
-    ],
     "title": "ZonaSismicaRequest",
     "type": "object"
    },

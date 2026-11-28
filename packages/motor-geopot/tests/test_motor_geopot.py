@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 import pytest
 from datetime import date
 
-from src.sismica import zona_sismica, listar_zonas, DEPARTAMENTOS, MEDIDAS
+from src.sismica import zona_sismica, listar_zonas
 from src.lab_suelos import ClasificadorUSCS, LimitesAtterberg, EnsayoProctor, EnsayoCBR, GranulometriaAgregado
 from src.lab_concreto import CilindroConcreto, EnsayoSlump, AnalisisConcreto
 from src.lab_agregados import AgregadoGrueso, AgregadoFino, DisenoMezclaACI
@@ -27,33 +27,46 @@ from src import (
 
 # ─── sismica.py ────────────────────────────────────────────────────────────
 
-def test_zona_sismica_atlantico():
-    r = zona_sismica("Atlántico")
-    assert r["aa"] == 0.15 and r["av"] == 0.2
-    assert r["clasificacion"] == "INTERMEDIA"
-    assert r["medidas_nsr10"] == MEDIDAS["INTERMEDIA"]
-
-
-def test_zona_sismica_busca_por_capital():
+def test_capital_sola_devuelve_los_coeficientes_del_apendice_a4():
+    # Antes la tabla por departamento daba Aa 0,15 / Av 0,20 (Intermedia) para Barranquilla; el A-4 dice 0,10 / 0,10.
     r = zona_sismica("Barranquilla")
-    assert r["dept"] == "Atlántico"
+    assert r["tipo"] == "municipio" and r["departamento"] == "Atlántico"
+    assert (r["aa"], r["av"], r["zona"], r["capacidad_minima"]) == (0.10, 0.10, "Baja", "DMI")
 
 
-def test_zona_sismica_sin_tildes_encuentra_igual():
-    """Bug real corregido en su momento: 'Atlantico' sin tilde debía encontrar el departamento."""
-    r = zona_sismica("Atlantico")
-    assert r["dept"] == "Atlántico"
+@pytest.mark.parametrize("municipio,departamento,zona", [
+    ("Villavicencio", "Meta", "Alta"), ("Yopal", "Casanare", "Alta"),   # la tabla vieja decía Intermedia
+    ("Medellín", "Antioquia", "Intermedia"), ("Bogotá", None, "Intermedia"), ("Cúcuta", None, "Alta"),
+])
+def test_municipios_que_la_tabla_vieja_clasificaba_mal(municipio, departamento, zona):
+    r = zona_sismica(departamento, municipio)
+    assert r["zona"] == zona, r
+
+
+def test_departamento_solo_devuelve_rango_y_pide_municipio():
+    r = zona_sismica("Antioquia")
+    assert r["tipo"] == "departamento" and r["requiere_municipio"] is True
+    assert r["aa_min"] < r["aa_max"] and sum(r["municipios_por_zona"].values()) == r["municipios"]
+
+
+def test_departamento_sin_tildes_encuentra_igual():
+    assert zona_sismica("Atlantico")["departamento"] == "Atlántico"
 
 
 def test_zona_sismica_no_encontrado():
-    r = zona_sismica("Marte")
-    assert "error" in r
+    assert "error" in zona_sismica("Marte")
+    assert "error" in zona_sismica(None, "Municipio Inexistente")
 
 
-def test_listar_zonas_totales_suman_todos_los_departamentos():
+def test_listar_zonas_suma_los_1117_municipios():
     resumen = listar_zonas()
-    assert (resumen["totales"]["alta"] + resumen["totales"]["intermedia"]
-            + resumen["totales"]["baja"]) == len(DEPARTAMENTOS)
+    assert sum(resumen["totales_municipios"].values()) == 1117
+
+
+def test_consultar_zona_sismica_agrega_contrato():
+    r = consultar_zona_sismica(ZonaSismicaRequest(municipio="Villavicencio", departamento="Meta"))
+    assert r["resultados"]["zona_amenaza"]["valor"]["zona"] == "Alta"
+    assert "Apéndice A-4" in r["resultados"]["coeficientes"]["referencia_normativa"]
 
 
 # ─── lab_suelos.py — ClasificadorUSCS ───────────────────────────────────────
@@ -320,12 +333,12 @@ def test_diseno_mezcla_relacion_masa_coherente_con_proporciones():
 
 def test_wrapper_consultar_zona_sismica():
     r = consultar_zona_sismica(ZonaSismicaRequest(departamento="Atlántico"))
-    assert r["clasificacion"] == "INTERMEDIA"
+    assert r["tipo"] == "departamento" and "rango_departamento" in r["resultados"]
 
 
 def test_wrapper_resumen_zonas_sismicas():
     r = resumen_zonas_sismicas()
-    assert "totales" in r
+    assert "totales_municipios" in r and "Atlántico" in r["por_departamento"]
 
 
 def test_wrapper_analizar_concreto_con_cilindros_y_slumps():
