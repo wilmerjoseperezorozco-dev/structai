@@ -43,7 +43,7 @@ const MOTORES: Motor[] = [
   {
     nombre: "AquAI",
     dominio: "Acueducto y alcantarillado",
-    guia: "Acueducto y alcantarillado bajo RAS 2000: cadena de caudales, Hazen-Williams, golpe de ariete, diseño de PTAP/PTAR y tarifas CRA.",
+    guia: "Acueducto y alcantarillado bajo la Res. 0330 de 2017 (que reemplazó al RAS 2000): cadena de caudales, Hazen-Williams, golpe de ariete, diseño de PTAP/PTAR y tarifas CRA.",
     icon: <Droplets size={17} />,
   },
   {
@@ -55,7 +55,7 @@ const MOTORES: Motor[] = [
   {
     nombre: "Vías",
     dominio: "Diseño vial INVIAS",
-    guia: "Diseño geométrico y de pavimentos (INVIAS 2008, AASHTO-93), más 15 verificadores de normas NTC de materiales de vías.",
+    guia: "Diseño geométrico y de pavimentos (INVIAS 2008, AASHTO-93), más verificadores de materiales según NTC (agregados, mampostería, aditivos y escorias).",
     icon: <Route size={17} />,
   },
   {

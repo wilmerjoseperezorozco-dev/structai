@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   keywords: [
     "NSR-10", "norma sismo resistente Colombia", "ingeniería civil Colombia",
     "cálculo estructural", "APU precios unitarios", "diagnóstico vulnerabilidad sísmica",
-    "RAS 2000", "SGSST", "INVIAS", "diseño sismorresistente",
+    "RAS 2000", "Resolución 0330", "SGSST", "INVIAS", "diseño sismorresistente",
   ],
   authors: [{ name: "Wilmer José Pérez Orozco" }],
   manifest: "/manifest.json",
