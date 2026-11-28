@@ -18,4 +18,9 @@ SHA-256 al descargarlas (2026-11-28):
 ```
 
 La OFL permite usarlas y redistribuirlas, también en productos comerciales, siempre que viajen con su aviso de
-copyright y el texto de la licencia, y que no se vendan solas.
+copyright y el texto de la licencia, y que no se vendan solas. Aviso y texto completo de cada familia, tal como los
+publica Fontsource (`cdn.jsdelivr.net/npm/@fontsource-variable/<familia>@5.2.8/LICENSE`):
+
+- [`inter-LICENSE.txt`](inter-LICENSE.txt)
+- [`jetbrains-mono-LICENSE.txt`](jetbrains-mono-LICENSE.txt)
+- [`fraunces-LICENSE.txt`](fraunces-LICENSE.txt)
