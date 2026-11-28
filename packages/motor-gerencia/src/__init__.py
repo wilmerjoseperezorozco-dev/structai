@@ -13,6 +13,8 @@ from .ml_engine import (
 )
 
 
+from .contrato_api import resultados_con_contrato  # noqa: E402
+
 def _snapshot_from_input(s: SnapshotInput, bac: float) -> Snapshot:
     return Snapshot(
         period=s.period, pv=s.pv, ev=s.ev, ac=s.ac,
@@ -40,6 +42,7 @@ def calcular_snapshot(req: SnapshotKPIRequest) -> dict:
         for kpi in ["cpi", "spi", "qpi", "ppi", "tcpi"]
     }
     data["score_compuesto"] = composite_score(snap.cpi, snap.spi, snap.qpi, snap.ppi)
+    data["resultados"] = {k: v.model_dump() for k, v in resultados_con_contrato(snap).items()}
     return data
 
 

@@ -9,10 +9,10 @@ Valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, p
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
-| Normas y métodos | PMBOK (gestión del valor ganado) |
+| Normas y métodos | PMI, Practice Standard for Earned Value Management |
 | Endpoints | 9 (0 con salida declarada) |
-| Contrato uniforme `ResultadoMotor` | no |
-| Pruebas del paquete | 38 funciones en 1 archivos |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 40 funciones en 1 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -34,7 +34,8 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 ### Límites conocidos
 
-- Ninguno documentado todavía en `docs/motores.json`. Que no haya límites escritos no significa que no existan.
+- QPI y PPI son índices propios, fuera del estándar del PMI (src/contrato_api.py).
+- El contrato uniforme cubre /gerencia/evm/snapshot; los modelos de /gerencia/ml/* son regresiones y z-score sin validación contra obras reales.
 
 ### Cómo correr las pruebas
 

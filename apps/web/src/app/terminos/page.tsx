@@ -3,6 +3,7 @@ import { ArrowLeft, HardHat } from "lucide-react";
 
 export const metadata = {
   title: "Términos de Uso — StructAI",
+  alternates: { canonical: "/terminos" },
 };
 
 export default function TerminosPage() {

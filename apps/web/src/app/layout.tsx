@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   keywords: [
     "NSR-10", "norma sismo resistente Colombia", "ingeniería civil Colombia",
     "cálculo estructural", "APU precios unitarios", "diagnóstico vulnerabilidad sísmica",
-    "RAS 2000", "Resolución 0330", "SGSST", "INVIAS", "diseño sismorresistente",
+    "Resolución 0330", "SGSST", "INVIAS", "diseño sismorresistente",
   ],
   authors: [{ name: "Wilmer José Pérez Orozco" }],
   manifest: "/manifest.json",
@@ -68,21 +68,19 @@ export const metadata: Metadata = {
     siteName: "StructAI",
     title: TITULO,
     description: DESCRIPCION,
-    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "StructAI" }],
+    // La imagen 1200×630 sale de opengraph-image.tsx (convención de archivo de Next).
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: TITULO,
     description: DESCRIPCION,
-    images: ["/icon-512.png"],
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  // Sin maximumScale ni userScalable: bloquear el zoom impide ampliar el texto (WCAG 1.4.4).
   themeColor: "#0A0E14",
 };
 
@@ -116,7 +114,8 @@ const JSON_LD = {
       url: "https://www.structai.online",
       description: DESCRIPCION,
       author: { "@id": "https://www.structai.online/#persona" },
-      offers: { "@type": "Offer", availability: "https://schema.org/InStock" },
+      // Google exige price y priceCurrency en Offer; el plan gratuito es el precio de entrada.
+      offers: { "@type": "Offer", price: "0", priceCurrency: "COP", availability: "https://schema.org/InStock" },
     },
   ],
 };

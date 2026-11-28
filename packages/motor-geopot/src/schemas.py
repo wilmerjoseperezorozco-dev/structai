@@ -12,7 +12,9 @@ from pydantic import BaseModel, Field
 
 
 class ZonaSismicaRequest(BaseModel):
-    departamento: str = Field(..., description="Nombre del departamento o su capital, ej. 'Atlántico' o 'Barranquilla'")
+    departamento: Optional[str] = Field(None, description="Departamento (o, por compatibilidad, el nombre de un municipio)")
+    municipio: Optional[str] = Field(None, description="Municipio tal como aparece en el Apéndice A-4 (tildes opcionales)")
+    codigo_dane: Optional[str] = Field(None, pattern=r"^\d{5}$", description="Código DANE de 5 dígitos del municipio")
 
 
 class CilindroInput(BaseModel):

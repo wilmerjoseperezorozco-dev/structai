@@ -769,3 +769,32 @@ def test_ntc121_edad_sin_ensayo_se_reporta_como_no_ensayada_y_no_como_cero():
     assert r["veredicto"].startswith("NO CUMPLE")
     assert any("no ensayada" in f and "NTC 121" in f for f in r["fallas"])
     assert not any("0.0 MPa" in f for f in r["fallas"])
+
+
+# ─── Contrato uniforme (#357) ───────────────────────────────────────────────
+
+_CAMPOS = ("unidad_si", "ecuacion", "referencia_normativa", "supuestos", "en_borde_dominio",
+           "aviso_responsabilidad_profesional")
+
+
+def test_geometrico_agrega_una_entrada_con_contrato_por_restriccion():
+    req = DisenoGeometricoRequest(tipo_via="primaria", velocidad_diseno=60, topografia="ondulado",
+                                  volumen_transito=3000, radio_curva=100, ancho_carril=3.5)
+    r = validar_diseno_geometrico(req)
+    assert "restricciones_aplicadas" in r  # campos de siempre
+    res = r["resultados"]
+    assert len(res) == len(r["restricciones_aplicadas"])
+    radio = res["radio_minimo_de_curva"]
+    assert radio["valor"]["cumple"] is False and radio["valor"]["minimo"] == 113.0
+    assert radio["unidad_si"] == "m" and "Tabla 3.2" in radio["referencia_normativa"]
+    for x in res.values():
+        assert all(c in x for c in _CAMPOS)
+
+
+def test_pavimento_agrega_estructura_con_contrato():
+    req = PavimentosRequest(tipo_pavimento="asfaltico", tipo_via="primaria", tpd=5000,
+                            esals_millones=5.0, cbr_subrasante=5, espesor_base=20)
+    r = disenar_pavimento(req)
+    est = r["resultados"]["estructura"]
+    assert est["valor"]["numero_estructural"] == r["numero_estructural"]
+    assert all(c in est for c in _CAMPOS)

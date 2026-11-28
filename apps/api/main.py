@@ -38,11 +38,12 @@ import time
 import zipfile
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Optional
+from typing import Dict, Optional
 
 # ── Path setup: permite imports de packages/ desde apps/api ───────────────────
 ROOT = Path(__file__).resolve().parents[2]          # monorepo/
 sys.path.insert(0, str(ROOT / "packages" / "construdata"))
+sys.path.insert(0, str(ROOT / "packages" / "contrato-motor"))
 
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent / ".env")
@@ -57,6 +58,7 @@ from slowapi.errors import RateLimitExceeded
 from starlette.concurrency import run_in_threadpool
 
 from auth import get_current_user, AuthenticatedUser
+from contrato_motor import ResultadoMotor
 from cache import TTLCache
 from rate_limit import limiter
 import apu_excel
@@ -460,6 +462,7 @@ try:
     sys.modules["motor_apu"] = motor_apu
     _spec_apu.loader.exec_module(motor_apu)
     get_apu = motor_apu.get_apu
+    from motor_apu.contrato_api import resultados_con_contrato as _apu_con_contrato
     listar_actividades = motor_apu.listar_actividades
     CATALOGO_APU = motor_apu.CATALOGO_APU
     from motor_apu.cantidades import (
@@ -505,6 +508,7 @@ try:
     motor_deformacion = _ilu.module_from_spec(_spec)
     sys.modules["motor_deformacion"] = motor_deformacion
     _spec.loader.exec_module(motor_deformacion)
+    from motor_deformacion.contrato_api import analizar_con_contrato as _deform_con_contrato
     DEFORM_AVAILABLE = True
     log.info("✓ motor-deformacion cargado")
 except Exception as e:
@@ -991,6 +995,10 @@ class APUDesglose(BaseModel):
     norma_ref: Optional[str] = None
     uuid_trazabilidad: str
     timestamp: str
+    resultados: Optional[Dict[str, ResultadoMotor]] = Field(
+        None, description="Costo directo y precio unitario con contrato uniforme (fuente de precios, AIU, IC90 y "
+                          "advertencias). Los campos de arriba se mantienen por compatibilidad. No se guarda en "
+                          "apu_calculations.")
 
 class RefuerzoLongitudinalRequest(BaseModel):
     numero_barras: int = Field(..., gt=0, description="Número de barras longitudinales")
@@ -1066,6 +1074,9 @@ class DeformResponse(BaseModel):
     indice_confiabilidad: float
     probabilidad_falla: float
     notas: list[str]
+    resultados: Optional[Dict[str, ResultadoMotor]] = Field(
+        None, description="Los mismos resultados con contrato uniforme (unidad, ecuación, referencia, supuestos y "
+                          "advertencias). Los campos de arriba se mantienen por compatibilidad.")
 
 
 # ════════════════════════════════════════════════════════════════════════════════
@@ -1928,9 +1939,11 @@ def deform_analyze(request: Request, req: DeformRequest):
             )
             for c in req.cargas
         ]
-        resultado = motor_deformacion.MotorDeformacion().analizar_desde_deteccion(
+        resultado, resultados_contrato = _deform_con_contrato(
             req.clase, cargas, longitud=req.longitud, run_montecarlo=req.run_montecarlo,
         )
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         log.error(f"Error en análisis de deformación ({req.clase}): {e}", exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
@@ -1960,6 +1973,7 @@ def deform_analyze(request: Request, req: DeformRequest):
         indice_confiabilidad=round(resultado.indice_confiabilidad, 3) if resultado.indice_confiabilidad not in (float("inf"), float("-inf")) else -1,
         probabilidad_falla=resultado.probabilidad_falla,
         notas=resultado.notas,
+        resultados=resultados_contrato,
     )
 
 
@@ -2061,6 +2075,7 @@ def apu_calculate(
             norma_ref=result.norma_ref,
             uuid_trazabilidad=result.uuid_trazabilidad,
             timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
+            resultados=_apu_con_contrato(result, cantidad),
         )
     except Exception as e:
         log.error(f"Error calculando APU {actividad_id}: {e}", exc_info=True, extra={"user_id": user.id, "endpoint": "/apu/calculate"})
@@ -2161,6 +2176,7 @@ def apu_calculate_dinamico(request: Request, body: APUCantidadesRequest):
         norma_ref=result.norma_ref,
         uuid_trazabilidad=result.uuid_trazabilidad,
         timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
+        resultados=_apu_con_contrato(result, 1.0),
     )
     registrar_apu_calculo(user.id, result.actividad_id, 1.0, desglose, body.proyecto_nombre)
     return desglose

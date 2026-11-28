@@ -133,7 +133,15 @@ def test_forecast_eac_tres_metodos():
     bac, ev, ac, cpi = 1000.0, 400.0, 420.0, 400.0 / 420.0
     assert forecast_eac(bac, ev, ac, cpi, method="cpi") == pytest.approx(bac / cpi)
     assert forecast_eac(bac, ev, ac, cpi, method="bac") == pytest.approx(ac + (bac - ev))
-    assert forecast_eac(bac, ev, ac, cpi, method="metodo_desconocido") == bac
+    with pytest.raises(ValueError):
+        forecast_eac(bac, ev, ac, cpi, method="metodo_desconocido")
+
+
+def test_eac_compuesto_usa_el_spi_real():
+    # Antes el método compuesto fijaba SPI = 1 y daba lo mismo que BAC/CPI.
+    bac, ev, ac, cpi, spi = 1000.0, 400.0, 500.0, 0.8, 0.5
+    assert forecast_eac(bac, ev, ac, cpi, method="composite", spi=spi) == pytest.approx(ac + (bac - ev) / (cpi * spi))
+    assert forecast_eac(bac, ev, ac, cpi, method="composite", spi=spi) != pytest.approx(bac / cpi)
 
 
 # ─── evm.py — cross_project_summary ──────────────────────────────────────────
@@ -326,3 +334,19 @@ def test_wrapper_calcular_correlacion_menos_de_3_snapshots():
     req = ProjectSeriesRequest(project=_project_input_serie(n=2))
     r = calcular_correlacion(req)
     assert "error" in r
+
+
+# ─── Contrato uniforme (#357) ───────────────────────────────────────────────
+
+def test_snapshot_agrega_resultados_y_marca_indices_indefinidos():
+    from src import calcular_snapshot
+    from src.schemas import SnapshotKPIRequest
+    req = SnapshotKPIRequest.model_validate({"bac": 1000.0, "snapshot": {
+        "period": "2026-01", "pv": 100.0, "ev": 0.0, "ac": 0.0, "quality_pct": 100.0,
+        "resources_planned": 1.0, "resources_actual": 1.0}})
+    out = calcular_snapshot(req)
+    assert "cpi" in out  # campos de siempre
+    res = out["resultados"]
+    assert set(res) == {"indices", "variaciones", "eac", "indices_propios"}
+    assert res["indices"]["valor"]["cpi"] is None and res["eac"]["valor"] is None
+    assert any("AC = 0" in a for a in res["indices"]["advertencias"])
