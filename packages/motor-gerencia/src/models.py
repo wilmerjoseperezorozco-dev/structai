@@ -61,7 +61,15 @@ class Snapshot:
 
     @property
     def eac(self) -> float:
-        return forecast_eac(self.bac, self.ev, self.ac, self.cpi, method=self.eac_method)
+        return forecast_eac(self.bac, self.ev, self.ac, self.cpi, method=self.eac_method, spi=self.spi)
+
+    @property
+    def eac_o_none(self) -> Optional[float]:
+        """EAC, o None si no está definido (p. ej. CPI = 0 al inicio de la obra)."""
+        try:
+            return self.eac
+        except ValueError:
+            return None
 
     @property
     def percent_complete(self) -> float:
@@ -74,7 +82,7 @@ class Snapshot:
             "cpi": round(self.cpi, 4), "spi": round(self.spi, 4),
             "qpi": round(self.qpi, 4), "ppi": round(self.ppi, 4),
             "sv": round(self.sv, 2), "cv": round(self.cv, 2), "tcpi": round(self.tcpi, 4),
-            "eac": round(self.eac, 2), "percent_complete": self.percent_complete,
+            "eac": (round(self.eac_o_none, 2) if self.eac_o_none is not None else None), "percent_complete": self.percent_complete,
             "quality_pct": self.quality_pct, "incidents": self.incidents,
         }
 

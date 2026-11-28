@@ -421,3 +421,39 @@ async def test_rate_limit_no_afecta_otros_endpoints(client: AsyncClient):
     assert res.status_code == 200
 
     main_module.limiter.reset()
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# CONTRATO ADITIVO (#357): /deform y /apu/calculate traen `resultados` sin
+# quitar los campos de siempre.
+# ═══════════════════════════════════════════════════════════════════════════
+
+_CAMPOS_CONTRATO = ("valor", "unidad_si", "ecuacion", "referencia_normativa", "supuestos", "en_borde_dominio",
+                    "aviso_responsabilidad_profesional")
+
+
+@pytest.mark.asyncio
+async def test_deform_agrega_resultados_con_contrato(client: AsyncClient):
+    if not main_module.DEFORM_AVAILABLE:
+        pytest.skip("motor-deformacion no disponible")
+    res = await client.post("/deform", json={"clase": "viga", "longitud": 5.0, "run_montecarlo": False,
+                                             "cargas": [{"tipo": "distribuida_uniforme", "magnitud": 10000}]})
+    assert res.status_code == 200, res.text
+    cuerpo = res.json()
+    assert "deflexion_max_mm" in cuerpo
+    assert set(cuerpo["resultados"]) == {"deflexion_maxima", "momento_maximo", "cortante_maximo", "esfuerzo_flexion"}
+    for r in cuerpo["resultados"].values():
+        assert all(c in r for c in _CAMPOS_CONTRATO)
+
+
+@pytest.mark.asyncio
+async def test_apu_calculate_agrega_resultados_con_contrato(client: AsyncClient, monkeypatch):
+    if not main_module.APU_AVAILABLE:
+        pytest.skip("APU_AVAILABLE=False en este entorno")
+    monkeypatch.setattr(main_module, "verificar_limite_apu_mes", lambda *a, **k: None)
+    monkeypatch.setattr(main_module, "verificar_limite_proyectos", lambda *a, **k: None)
+    monkeypatch.setattr(main_module, "registrar_apu_calculo", lambda *a, **k: None)
+    res = await client.post("/apu/calculate", data={"actividad_id": "C.COL.40X30", "cantidad": "2"})
+    assert res.status_code == 200, res.text
+    cuerpo = res.json()
+    assert cuerpo["resultados"]["costo_directo"]["valor"]["total_cop"] == pytest.approx(cuerpo["costo_directo"])

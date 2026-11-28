@@ -17,6 +17,8 @@ from . import ntc_materiales_2 as ntc2
 
 # ── Diseño geométrico ───────────────────────────────────────────────────────
 
+from .contrato_api import geometrico_con_contrato, pavimento_con_contrato  # noqa: E402
+
 def validar_diseno_geometrico(req: DisenoGeometricoRequest) -> dict:
     manual = dg.ManualINVIAS2008()
     motor = dg.MotorValidacion(manual)
@@ -26,7 +28,9 @@ def validar_diseno_geometrico(req: DisenoGeometricoRequest) -> dict:
         pendiente_longitudinal=req.pendiente_longitudinal, peralte=req.peralte,
         ancho_carril=req.ancho_carril, bombeo=req.bombeo, tipo_superficie=req.tipo_superficie,
     )
-    return dataclasses.asdict(motor.validar(params))
+    out = dataclasses.asdict(motor.validar(params))
+    out["resultados"] = {k: v.model_dump() for k, v in geometrico_con_contrato(out, req).items()}
+    return out
 
 
 # ── Pavimentos ───────────────────────────────────────────────────────────────
@@ -45,7 +49,9 @@ def disenar_pavimento(req: PavimentosRequest) -> dict:
         coeficiente_transferencia_j=req.coeficiente_transferencia_j, coeficiente_drenaje_cd=req.coeficiente_drenaje_cd,
         confiabilidad=req.confiabilidad, serviciabilidad_final=req.serviciabilidad_final,
     )
-    return dataclasses.asdict(disenador.disenar(params))
+    out = dataclasses.asdict(disenador.disenar(params))
+    out["resultados"] = {k: v.model_dump() for k, v in pavimento_con_contrato(out, req).items()}
+    return out
 
 
 # ── Mantenimiento ────────────────────────────────────────────────────────────

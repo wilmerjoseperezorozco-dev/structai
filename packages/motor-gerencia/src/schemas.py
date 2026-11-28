@@ -6,7 +6,7 @@ de CivilDS_Symbiont (verificado byte a byte por CRC contra el ZIP fuente).
 """
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -20,7 +20,7 @@ class SnapshotInput(BaseModel):
     resources_planned: float = Field(..., description="Recursos planificados del período")
     resources_actual: float = Field(..., description="Recursos realmente empleados")
     incidents: int = 0
-    eac_method: str = Field(default="cpi", description="cpi | bac | composite")
+    eac_method: Literal["cpi", "bac", "composite"] = Field(default="cpi", description="cpi | bac | composite")
 
 
 class ProjectInput(BaseModel):

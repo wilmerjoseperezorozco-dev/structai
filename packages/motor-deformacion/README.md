@@ -11,8 +11,8 @@ Deformación de vigas (Euler-Bernoulli) y pandeo de columnas (Euler y Johnson), 
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | Mecánica de materiales (Euler-Bernoulli, Euler, Johnson) |
 | Endpoints | 1 (1 con salida declarada) |
-| Contrato uniforme `ResultadoMotor` | no |
-| Pruebas del paquete | 53 funciones en 5 archivos |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 58 funciones en 6 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -26,7 +26,9 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 ### Límites conocidos
 
-- Ninguno documentado todavía en `docs/motores.json`. Que no haya límites escritos no significa que no existan.
+- Las dimensiones y el material salen de una plantilla por clase detectada; solo la luz es dato (src/clasificador.py).
+- En concreto la deflexión usa la inercia bruta, sin fisuración (NSR-10 C.9.5.2.3) ni flujo plástico, y el esfuerzo se compara contra f'c en sección homogénea: el contrato no da «cumple» para concreto (src/contrato_api.py).
+- Los muros de bloque se modelan como concreto de 21 MPa (src/clasificador.py).
 
 ### Cómo correr las pruebas
 

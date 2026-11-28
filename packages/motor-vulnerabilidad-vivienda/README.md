@@ -11,8 +11,8 @@ Evaluación de vulnerabilidad sísmica de vivienda de mampostería de 1 y 2 piso
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título E; AIS (2004), manual de evaluación de vivienda |
 | Endpoints | 3 (0 con salida declarada) |
-| Contrato uniforme `ResultadoMotor` | no |
-| Pruebas del paquete | 17 funciones en 1 archivos |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 18 funciones en 1 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
