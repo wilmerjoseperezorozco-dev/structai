@@ -1,0 +1,273 @@
+# Contrato de la API de StructAI
+
+> Archivo **generado** por `scripts/inventario/contrato_api.py` desde `main.app.openapi()`. No lo edites a mano:
+> cambia el router y regenera. El CI falla si este archivo y el código no coinciden.
+
+API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, está en
+[`openapi.json`](openapi.json). Cada ruta existe además con el prefijo `/v1` (mismo comportamiento).
+
+## Resumen
+
+| Indicador | Valor |
+|---|---:|
+| Endpoints (sin contar la copia en `/v1`) | 117 |
+| Con esquema de salida declarado | 17 |
+| Sin esquema de salida (devuelven un `dict` libre) | 100 |
+| Máximo permitido sin esquema (trinquete, solo baja) | 100 |
+
+Un endpoint sin esquema de salida obliga a leer el código para saber qué devuelve, y un cambio en el motor puede
+romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
+
+## Por grupo
+
+| Grupo | Endpoints | Con salida tipada |
+|---|---:|---:|
+| APU | 5 | 3 |
+| Acero formado en frío | 9 | 0 |
+| Admin | 2 | 0 |
+| Análisis estructural | 2 | 0 |
+| AquAI | 18 | 10 |
+| Concreto y excavación | 3 | 0 |
+| Debug | 1 | 0 |
+| Deformación | 1 | 1 |
+| Detección | 1 | 1 |
+| Diseño integral | 3 | 0 |
+| GeoPot | 15 | 0 |
+| Geotecnia | 8 | 0 |
+| Gerencia | 9 | 0 |
+| Licuación | 2 | 0 |
+| Normativa | 3 | 2 |
+| Noticias | 1 | 0 |
+| Pilotes | 3 | 0 |
+| Proyecto (DAG) | 2 | 0 |
+| Redes hidráulicas | 4 | 0 |
+| Sistema | 2 | 0 |
+| Vulnerabilidad Vivienda | 3 | 0 |
+| Vías | 20 | 0 |
+
+## APU
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/apu/calculate` | — | APUDesglose | Apu Calculate |
+| POST | `/apu/calculate-batch` | — | — | Apu Calculate Batch |
+| POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose | Apu Calculate Dinamico |
+| GET | `/apu/list` | — | APUItem[] | Apu List |
+| GET | `/apu/plantilla` | — | — | Apu Plantilla |
+
+## Acero formado en frío
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/acero-frio/perfil-c/arrugamiento` | SolicitudArrugamiento | — | Arrugamiento del alma (F.4.3.3-56) e interacción con flexión |
+| POST | `/acero-frio/perfil-c/compresion` | SolicitudCompresion | — | φcPn: pandeo global, local y distorsional |
+| POST | `/acero-frio/perfil-c/flexion` | SolicitudFlexion | — | φbMn: sección, pandeo lateral-torsional y distorsional |
+| POST | `/acero-frio/perfil-c/flexocompresion` | SolicitudFlexocompresion | — | Carga axial a compresión y momento (F.4.3.5.2) |
+| POST | `/acero-frio/perfil-c/flexotension` | SolicitudFlexotension | — | Carga axial a tensión y momento (F.4.3.5.1) |
+| POST | `/acero-frio/perfil-c/propiedades` | PerfilC | — | Propiedades brutas y sectoriales de una C |
+| POST | `/acero-frio/perfil-c/tension` | SolicitudTension | — | φTn: fluencia y rotura en la sección neta |
+| POST | `/acero-frio/perfil-c/viga` | SolicitudViga | — | Flexión, cortante e interacción (F.4.3.3-54) |
+| GET | `/acero-frio/salud` | — | — | Salud |
+
+## Admin
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| GET | `/admin/feedback` | — | — | Admin Feedback |
+| GET | `/admin/usuarios` | — | — | Admin Listar Usuarios |
+
+## Análisis estructural
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/analisis/portico` | SolicitudPortico | — | Pórtico plano por rigidez directa |
+| GET | `/analisis/salud` | — | — | Salud |
+
+## AquAI
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/aquai/caudales` | CaudalesRequest | CaudalesResponse | Dotación y caudales de diseño (Qmd, Qmh, Qci) |
+| POST | `/aquai/hidraulica` | HazenWilliamsRequest | HazenWilliamsResponse | Hidráulica de tuberías — Hazen-Williams |
+| POST | `/aquai/hidraulica/ariete` | ArieteRequest | ArieteResponse | Golpe de ariete (Joukowski) |
+| POST | `/aquai/hidraulica/bombeo` | BombeoRequest | BombeoResponse | Estación de bombeo — TDH, potencia y NPSH |
+| POST | `/aquai/hidraulica/manning` | ManningRequest | ManningResponse | Manning — alcantarillado a gravedad |
+| POST | `/aquai/hidrologia` | HidrologiaRequest | HidrologiaResponse | Hidrología — caudal de diseño (Método Racional) |
+| GET | `/aquai/hidrologia/caudal-ideam` | — | — | Caudal medio mensual reciente de ríos IDEAM (contexto de riesgo de inundación) |
+| GET | `/aquai/hidrologia/estaciones-ideam` | — | — | Estaciones IDEAM cercanas al proyecto (dato real de referencia) |
+| GET | `/aquai/hidrologia/precipitacion-ideam` | — | — | Observaciones recientes de precipitación IDEAM (dato real, sin validar) |
+| POST | `/aquai/poblacion` | PoblacionRequest | PoblacionResponse | Proyección de población de diseño |
+| POST | `/aquai/reporte/memoria` | — | — | Generar memoria de cálculo en PDF |
+| GET | `/aquai/salud` | — | — | Salud |
+| POST | `/aquai/saneamiento/lagunas` | SolicitudLagunas | — | Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330) |
+| POST | `/aquai/saneamiento/ptap` | PTAPRequest | — | Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`) |
+| POST | `/aquai/saneamiento/ptar` | PTARRequest | — | Dimensionar PTAR (contrato ResultadoMotor; detalle en `valor`) |
+| POST | `/aquai/sui/reporte` | ReporteSUIRequest | ReporteSUIResponse | Estructura de reporte para el portal SUI |
+| POST | `/aquai/tarifas/calcular` | TarifaRequest | TarifaResponse | Tarifas CRA por estrato |
+| POST | `/aquai/verificar/res0330` | VerificacionRes0330Request | VerificacionRes0330Response | Verificar requisitos de la Res. 0330/2017 (cámaras de caída, SUDS) con vigencia |
+
+## Concreto y excavación
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| GET | `/concreto/salud` | — | — | Salud |
+| POST | `/concreto/talud` | SolicitudTalud | — | Estabilidad de talud de excavación por Bishop (NSR-10 H.2.4) |
+| POST | `/concreto/zapata` | SolicitudZapata | — | Diseño de zapata aislada (NSR-10 C.11, C.15, H.4) |
+
+## Debug
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| GET | `/ask/route` | — | — | Debug Route |
+
+## Deformación
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/deform` | DeformRequest | DeformResponse | Deform Analyze |
+
+## Detección
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/detect` | — | DetectResponse | Detect Structural |
+
+## Diseño integral
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/orquestador/portico-integral` | SolicitudDisenoIntegral | — | Diseño integral de pórtico: mínimo costo sobre una rejilla acotada |
+| POST | `/orquestador/portico-pareto` | SolicitudParetoPortico | — | Optimizador de pórtico: frontera de Pareto exacta (costo, acero, concreto, CO₂e, deriva, D/C) |
+| GET | `/orquestador/salud` | — | — | Salud |
+
+## GeoPot
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| GET | `/amenaza-sismica` | — | — | Amenaza Sismica Municipio |
+| POST | `/geopot/laboratorio/agregados/fino` | AgregadoFinoRequest | — | Verificación de agregado fino / arena (NTC 174/237/77) |
+| POST | `/geopot/laboratorio/agregados/grueso` | AgregadoGruesoRequest | — | Verificación de agregado grueso (NTC 174/237/218) |
+| POST | `/geopot/laboratorio/concreto` | ConcretoRequest | — | Informe completo de ensayo de concreto (NTC 673/396, conformidad ACI 318/NSR-10) |
+| POST | `/geopot/laboratorio/mezcla` | MezclaACIRequest | — | Diseño de mezcla de concreto (ACI 211.1, referencial) |
+| POST | `/geopot/laboratorio/suelos/aashto` | AASHTORequest | — | Clasificación AASHTO M145 |
+| POST | `/geopot/laboratorio/suelos/cbr` | CBRRequest | — | CBR de laboratorio (INV E-148) + espesor referencial de pavimento |
+| POST | `/geopot/laboratorio/suelos/granulometria` | GranulometriaRequest | — | Granulometría por tamizado (INV E-123 / NTC 77) |
+| POST | `/geopot/laboratorio/suelos/proctor` | ProctorRequest | — | Compactación Proctor (INV E-141/142) |
+| POST | `/geopot/laboratorio/suelos/uscs` | USCSRequest | — | Clasificación USCS (ASTM D2487) |
+| GET | `/geopot/salud` | — | — | Salud |
+| POST | `/geopot/sismica` | ZonaSismicaRequest | — | Clasificación sísmica NSR-10 por departamento |
+| GET | `/geopot/sismica/resumen` | — | — | Resumen nacional de zonas sísmicas |
+| GET | `/sitio` | — | — | Sitio Por Municipio |
+| POST | `/sitio` | SitioRequest | — | Sitio Por Coordenada |
+
+## Geotecnia
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/geotecnia/asentamiento` | SolicitudAsentamiento | — | Asentamiento por consolidación primaria y tiempo (NSR-10 H.4.9) |
+| POST | `/geotecnia/asentamiento-montecarlo` | SolicitudMonteCarlo | — | Monte Carlo del asentamiento primario con Cc y e0 inciertos (NSR-10 H.4.9.2) |
+| POST | `/geotecnia/asentamiento-total` | SolicitudAsentamientoTotal | — | Asentamiento total a 20 años: inmediato + consolidación + secundario (NSR-10 H.4.8.4, H.4.9.2) |
+| POST | `/geotecnia/diferencial` | SolicitudDiferencial | — | Asentamiento diferencial y giro (NSR-10 Tabla H.4.9-1 y H.4.9.4) |
+| POST | `/geotecnia/multicapa` | SolicitudMulticapa | — | Consolidación unidimensional multicapa en el tiempo (NSR-10 H.4.8.2) |
+| POST | `/geotecnia/portante` | SolicitudPortante | — | Capacidad portante de cimentación superficial (Vesić) |
+| POST | `/geotecnia/portante-excentrica` | SolicitudPortanteExcentrica | — | Capacidad portante con excentricidad e inclinación (Vesić; NSR-10 H.4.10, Tabla H.4.7-1) |
+| GET | `/geotecnia/salud` | — | — | Salud |
+
+## Gerencia
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/gerencia/evm/portafolio` | PortfolioRequest | — | Trazabilidad cruzada multi-obra: rankings, agregados y alertas |
+| POST | `/gerencia/evm/snapshot` | SnapshotKPIRequest | — | KPIs EVM (CPI/SPI/QPI/PPI/SV/CV/TCPI/EAC) de un único período |
+| GET | `/gerencia/glosario` | — | — | Metadatos de los KPIs EVM (fórmula, unidad, rangos) |
+| POST | `/gerencia/ml/anomalias` | ProjectSeriesRequest | — | Detección de anomalías (z-score) en la serie de un KPI |
+| POST | `/gerencia/ml/correlacion` | ProjectSeriesRequest | — | Matriz de correlación de Pearson entre CPI/SPI/QPI/PPI |
+| POST | `/gerencia/ml/fecha-termino` | ProjectSeriesRequest | — | Estimación de fecha de término revisada según SPI actual |
+| POST | `/gerencia/ml/forecast` | ProjectSeriesRequest | — | Proyección de KPIs para los próximos N períodos (regresión lineal) |
+| POST | `/gerencia/ml/riesgo` | ProjectSeriesRequest | — | Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI |
+| GET | `/gerencia/salud` | — | — | Salud |
+
+## Licuación
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| GET | `/licuacion/salud` | — | — | Salud |
+| POST | `/licuacion/spt` | SolicitudLicuacionSPT | — | Licuación por SPT: CSR, CRR, FS por estrato y LPI |
+
+## Normativa
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/ask` | AskRequest | AskResponse | Ask Norma |
+| POST | `/consultar` | ConsultarRequest | ConsultarResponse | Consultar Delegado |
+| POST | `/consultas/{consulta_id}/feedback` | FeedbackRequest | — | Registrar Feedback |
+
+## Noticias
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| GET | `/noticias` | — | — | Noticias |
+
+## Pilotes
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/pilotes/asentamiento` | SolicitudAsentamientoPilotes | — | Asentamiento de un grupo de pilotes por zapata equivalente (NSR-10 H.4.4.2, H.4.9.2) |
+| POST | `/pilotes/capacidad` | SolicitudPilotes | — | Capacidad axial a compresión de un grupo de pilotes (NSR-10 H.4.4.1, H.4.7) |
+| GET | `/pilotes/salud` | — | — | Salud |
+
+## Proyecto (DAG)
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/proyecto/estructural` | SolicitudProyectoEstructural | — | Diseño integral → análisis → zapata con artefactos versionados |
+| GET | `/proyecto/salud` | — | — | Salud |
+
+## Redes hidráulicas
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/redes/ariete` | SolicitudAriete | — | Golpe de ariete por el método de las características (tubería simple, cierre de válvula) |
+| POST | `/redes/periodo` | SolicitudPeriodo | — | Periodo extendido con tanques de nivel variable y patrón de demanda |
+| POST | `/redes/permanente` | SolicitudRed | — | Red mallada en estado permanente: cargas, caudales, presiones y velocidades |
+| GET | `/redes/salud` | — | — | Salud |
+
+## Sistema
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| GET | `/data-status` | — | — | Data Status |
+| GET | `/health` | — | — | Health |
+
+## Vulnerabilidad Vivienda
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| GET | `/vulnerabilidad-vivienda/checklist` | — | — | Los 15 criterios del checklist AIS, con sus 3 descripciones cada uno |
+| POST | `/vulnerabilidad-vivienda/evaluar` | EvaluacionVulnerabilidadRequest | — | Calcula la vulnerabilidad sísmica ponderada a partir de las 15 respuestas del checklist |
+| GET | `/vulnerabilidad-vivienda/salud` | — | — | Salud |
+
+## Vías
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/vias/geometrico` | DisenoGeometricoRequest | — | Validación de diseño geométrico (Manual INVIAS 2008/2025) |
+| POST | `/vias/mantenimiento` | MantenimientoRequest | — | Diagnóstico y planificación de mantenimiento (Manual INVIAS 2016) |
+| POST | `/vias/ntc/121` | NTC121Request | — | Cemento hidráulico — especificación de desempeño (NTC 121) |
+| POST | `/vias/ntc/1299` | NTC1299Request | — | Aditivos químicos para concreto (NTC 1299 / ASTM C494) |
+| POST | `/vias/ntc/1362` | NTC1362Request | — | Cemento hidráulico blanco (NTC 1362) |
+| POST | `/vias/ntc/2017` | NTC2017Request | — | Adoquines de concreto para pavimentos (NTC 2017) |
+| POST | `/vias/ntc/3459` | NTC3459Request | — | Agua para elaboración de concreto (NTC 3459) |
+| POST | `/vias/ntc/3493` | NTC3493Request | — | Cenizas volantes y puzolanas naturales — aditivo mineral (NTC 3493 / ASTM C618) |
+| POST | `/vias/ntc/3502` | NTC3502Request | — | Aditivos incorporadores de aire (NTC 3502 / ASTM C260) |
+| POST | `/vias/ntc/3760` | NTC3760Request | — | Pigmentos para concreto coloreado (NTC 3760 / ASTM C979) |
+| POST | `/vias/ntc/4018` | NTC4018Request | — | Escoria de alto horno granulada y molida (NTC 4018 / ASTM C989) |
+| POST | `/vias/ntc/4024` | NTC4024Request | — | Prefabricados de concreto — muestreo y ensayo (NTC 4024) |
+| POST | `/vias/ntc/4342` | NTC4342Request | — | Geotextiles — retención asfáltica (NTC 4342) |
+| POST | `/vias/ntc/4924/agregado` | NTC4924AgregadoRequest | — | Agregados livianos para mampostería (NTC 4924 / ASTM C331) |
+| POST | `/vias/ntc/4924/mamposteria` | NTC4924MamposteriaRequest | — | Unidad de mampostería con agregado liviano (NTC 4924) |
+| POST | `/vias/ntc/5147` | NTC5147Request | — | Resistencia a la abrasión — arena y disco metálico (NTC 5147) |
+| POST | `/vias/ntc/6008` | NTC6008Request | — | Terminología y clasificación de adoquines y losetas (NTC 6008) |
+| POST | `/vias/pavimentos` | PavimentosRequest | — | Diseño estructural de pavimentos (AASHTO 93 adaptado) |
+| GET | `/vias/salud` | — | — | Salud |
+| POST | `/vias/topografia/cierre` | CierreNivelacionRequest | — | Tolerancia de cierre en nivelación geométrica (INVIAS/IDU/IGAC) |

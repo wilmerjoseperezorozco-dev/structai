@@ -99,3 +99,7 @@ El CI corre `gitleaks` en cada PR y en cada push a `master` (`.github/workflows/
 2. Si es un falso positivo (un ejemplo o un valor ficticio), agrégalo a `.gitleaks.toml` con un comentario que explique por qué.
 
 El historial completo se revisa a mano desde Actions → Secretos → *Run workflow* con "historial" activado. Las reglas para agentes de código están en [`AGENTS.md`](AGENTS.md).
+
+## Contrato de la API
+
+`docs/api/openapi.json` y `docs/api/ENDPOINTS.md` se **generan** desde el código con `python scripts/inventario/contrato_api.py` (#356); no se editan a mano. Si cambias un router, el job de la API en el CI falla hasta que el contrato se regenere. Como el resultado depende de las versiones exactas de FastAPI y Pydantic, el CI deja el contrato regenerado como artefacto `contrato-api` en la corrida fallida: descárgalo, revisa el diff y commitéalo. Todo endpoint nuevo lleva `response_model`: el número de endpoints sin esquema de salida solo puede bajar.
