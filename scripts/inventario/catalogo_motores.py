@@ -31,6 +31,9 @@ REGISTRO = RAIZ / "docs" / "registro_motores.json"
 CI = RAIZ / ".github" / "workflows" / "ci.yml"
 INICIO = "<!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->"
 FIN = "<!-- ficha-catalogo:fin -->"
+README_RAIZ = RAIZ / "README.md"
+INICIO_RAIZ = "<!-- catalogo-motores:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->"
+FIN_RAIZ = "<!-- catalogo-motores:fin -->"
 EXTRA = {"orquestador", "dag-proyecto"}  # no se llaman motor-* pero se catalogan como motores
 METODOS = ("get", "post", "put", "patch", "delete")
 _RE_TEST = re.compile(r"^\s*def (test_\w+)", re.M)
@@ -149,6 +152,40 @@ def ficha(m: dict, spec: dict, registro: dict) -> str:
     return "\n".join(lin)
 
 
+def _estado(m: dict, eps: list, desp: str) -> str:
+    if any("ENABLE_" in x for x in m["limites"]):
+        return "apagado en producción"
+    if not eps:
+        return "sin endpoint"
+    return "con endpoint" + (", despliegue verificado" if desp.startswith("sí") else "")
+
+
+def tabla_raiz(cat: List[dict], spec: dict, registro: dict) -> str:
+    """Tabla del catálogo para el README de la raíz: un renglón por motor, enlazado a su ficha."""
+    lin = [INICIO_RAIZ, "", "| Motor | Normas y métodos | Endpoints | Contrato `ResultadoMotor` | Pruebas | Estado |",
+           "|---|---|---:|:---:|---:|---|"]
+    con_contrato = 0
+    for m in cat:
+        p = m["paquete"]
+        eps = endpoints_por_ruta(spec, m["rutas"])
+        contrato = usa_contrato(p)
+        con_contrato += contrato
+        _, n_func = pruebas(p)
+        lin.append(f"| [{m['nombre']}](packages/{p}/README.md) | {_celda('; '.join(m['normas']))} | {len(eps)} | "
+                   f"{'sí' if contrato else 'no'} | {n_func} | {_estado(m, eps, despliegue(p, registro))} |")
+    lin += ["", f"{len(cat)} motores; {con_contrato} entregan el contrato uniforme. Los límites conocidos de cada "
+            "uno están en su ficha y en [`docs/motores.json`](docs/motores.json).", "", FIN_RAIZ]
+    return "\n".join(lin)
+
+
+def aplicar_raiz(texto: str, bloque: str) -> str:
+    if INICIO_RAIZ not in texto or FIN_RAIZ not in texto:
+        raise SystemExit("README.md no tiene las marcas del catálogo de motores")
+    a, resto = texto.split(INICIO_RAIZ, 1)
+    _, b = resto.split(FIN_RAIZ, 1)
+    return a + bloque + b
+
+
 def aplicar(texto_actual: Optional[str], paquete: str, bloque: str) -> str:
     if texto_actual is None:
         return f"# {paquete}\n\n{bloque}\n"
@@ -204,6 +241,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             ruta.write_text(nuevo, encoding="utf-8", newline="\n")
             print(f"escrito {ruta.relative_to(RAIZ)}")
+    raiz = leer(README_RAIZ)
+    if raiz is not None and INICIO_RAIZ in raiz:
+        nueva = aplicar_raiz(raiz, tabla_raiz([m for m in cat if m["paquete"] in existentes], spec, registro))
+        if nueva != raiz:
+            if args.verificar:
+                errores.append("README.md: la tabla del catálogo está desactualizada: corre "
+                               "`python scripts/inventario/catalogo_motores.py`")
+            else:
+                README_RAIZ.write_text(nueva, encoding="utf-8", newline="\n")
+                print("escrito README.md (catálogo de motores)")
     for e in errores:
         print(f"ERROR: {e}", file=sys.stderr)
     return 1 if errores else 0
