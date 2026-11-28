@@ -1,0 +1,8 @@
+{
+  "endpoint": "/geopot/laboratorio/suelos/aashto",
+  "cuerpo": {
+    "ll": 60,
+    "ip": 40,
+    "pasa_200_pct": 95
+  }
+}

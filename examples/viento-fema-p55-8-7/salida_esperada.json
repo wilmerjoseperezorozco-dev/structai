@@ -1,0 +1,26 @@
+{
+  "fuente": "FEMA P-55, Coastal Construction Manual, 4.ª ed. (2011), Vol. II, Ejemplo 8.7 y Tabla 8-8 (150 mph, exposición C, h = 33 ft, área efectiva 10 ft², GCpi = 0,18, cubierta con θ ≤ 7°)",
+  "tolerancia_relativa": 0.01,
+  "valores": [
+    {
+      "ruta": "qh.valor",
+      "esperado": 2344.5,
+      "calculo": "q ASD 29,38 psf ÷ 0,6 × 47,880 Pa/psf"
+    },
+    {
+      "ruta": "superficie_1_cubierta_zona_1.valor.succion_neta_pa",
+      "esperado": -2769.1,
+      "calculo": "−34.7 psf (Tabla 8-8, ASD) ÷ 0,6 × 47,880 Pa/psf"
+    },
+    {
+      "ruta": "superficie_2_cubierta_zona_2.valor.succion_neta_pa",
+      "esperado": -4644.4,
+      "calculo": "−58.2 psf (Tabla 8-8, ASD) ÷ 0,6 × 47,880 Pa/psf"
+    },
+    {
+      "ruta": "superficie_3_cubierta_zona_3.valor.succion_neta_pa",
+      "esperado": -6982.5,
+      "calculo": "−87.5 psf (Tabla 8-8, ASD) ÷ 0,6 × 47,880 Pa/psf"
+    }
+  ]
+}

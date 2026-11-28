@@ -41,6 +41,8 @@ Todo motor con contrato entrega cada resultado con la misma forma (`ResultadoMot
 
 Si falta un dato o está fuera del alcance, la API responde **422 citando la norma**: no asume valores por defecto ([`REGLAS_MOTORES_DE_CALCULO.md`](docs/REGLAS_MOTORES_DE_CALCULO.md)).
 
+Para probarla tú mismo, [`examples/`](examples/README.md) tiene casos listos para mandar a la API, cada uno con su referencia publicada o calculada a mano, y un script que compara la respuesta con lo esperado. La documentación interactiva de los endpoints está en [`/docs`](https://structai-api-235651108862.us-east1.run.app/docs).
+
 ## Catálogo de motores
 
 Tabla generada desde [`docs/motores.json`](docs/motores.json) y el código; el CI falla si se desactualiza. Cada motor tiene su ficha con endpoints, pruebas y límites conocidos.

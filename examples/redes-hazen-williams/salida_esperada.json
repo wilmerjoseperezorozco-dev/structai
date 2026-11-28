@@ -1,0 +1,26 @@
+{
+  "fuente": "Cálculo a mano con la ecuación de Hazen-Williams en SI: hf = 10,67·L·Q^1,852 / (C^1,852·D^4,871)",
+  "tolerancia_relativa": 1e-06,
+  "valores": [
+    {
+      "ruta": "valor.tramos.p.perdida_m",
+      "esperado": 6.428116,
+      "calculo": "10,67 × 1000 × 0,1^1,852 / (130^1,852 × 0,3^4,871)"
+    },
+    {
+      "ruta": "valor.nodos.N.carga_m",
+      "esperado": 93.571884,
+      "calculo": "100 m del tanque − hf"
+    },
+    {
+      "ruta": "valor.nodos.N.presion_m",
+      "esperado": 53.571884,
+      "calculo": "carga − cota 40 m"
+    },
+    {
+      "ruta": "valor.tramos.p.velocidad_ms",
+      "esperado": 1.414711,
+      "calculo": "Q / (π·D²/4)"
+    }
+  ]
+}
