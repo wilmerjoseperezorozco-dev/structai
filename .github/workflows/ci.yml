@@ -363,3 +363,20 @@ jobs:
           # producción, desde el cutover a Cloud Run del 2026-09-01), esta
           # línea lo activa también aquí.
           OPENAI_API_KEY:       ${{ secrets.OPENAI_API_KEY }}
+      # Contrato de la API (docs/api/, #356): se genera de main.app.openapi() sin secretos reales. Falla si un router
+      # cambió y docs/api/ no se regeneró, o si sube el número de endpoints sin response_model (trinquete).
+      - name: Contrato de la API al día
+        id: contrato
+        if: always()
+        run: python scripts/inventario/contrato_api.py --verificar
+      # Si falla, regenera docs/api/ con las versiones exactas del CI y lo deja como artefacto: se descarga, se revisa
+      # y se commitea (así el contrato no depende de las versiones instaladas en la máquina de quien hizo el cambio).
+      - name: Regenerar contrato (solo si falló)
+        if: always() && steps.contrato.outcome == 'failure'
+        run: python scripts/inventario/contrato_api.py || true
+      - name: Subir contrato regenerado
+        if: always() && steps.contrato.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: contrato-api
+          path: docs/api/
