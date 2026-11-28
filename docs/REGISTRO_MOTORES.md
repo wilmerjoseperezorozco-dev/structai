@@ -14,6 +14,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `analisis` | `motor-analisis` | ? | ? | sí | ? | 57 / 3 | sí | POST /analisis/portico |
 | `aquai` | `motor-aquai` | ? | ? | no | sí | 89 / 5 | sí | POST /aquai/poblacion, POST /aquai/caudales, POST /aquai/hidraulica, POST /aquai/hidrologia, POST /aquai/verificar/res0330, GET /aquai/hidrologia/estaciones-ideam, GET /aquai/hidrologia/precipitacion-ideam, GET /aquai/hidrologia/caudal-ideam, POST /aquai/hidraulica/manning, POST /aquai/hidraulica/ariete, POST /aquai/hidraulica/bombeo, POST /aquai/saneamiento/ptap, POST /aquai/saneamiento/ptar, POST /aquai/saneamiento/lagunas, POST /aquai/tarifas/calcular, POST /aquai/sui/reporte, POST /aquai/reporte/memoria |
 | `concreto` | `motor-concreto` | ? | ? | sí | ? | 287 / 5 | sí | POST /concreto/zapata, POST /concreto/talud |
+| `exploracion` | `motor-exploracion` | ? | ? | sí | ? | 27 / 6 | sí | POST /exploracion/pre-diseno |
 | `geotecnia` | `motor-geotecnia` | sí | sí | sí | sí | 109 / 8 | sí | POST /geotecnia/asentamiento, POST /geotecnia/portante, POST /geotecnia/asentamiento-total, POST /geotecnia/diferencial, POST /geotecnia/multicapa, POST /geotecnia/asentamiento-montecarlo, POST /geotecnia/portante-excentrica |
 | `licuacion` | `motor-licuacion` | ? | ? | sí | sí | 53 / 7 | sí | POST /licuacion/spt |
 | `orquestador_api` | `orquestador` | ? | ? | sí | ? | 143 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto |

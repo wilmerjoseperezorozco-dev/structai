@@ -579,6 +579,14 @@ except Exception as e:
     log.warning(f"✗ motor-pilotes no disponible: {e}")
 
 try:
+    from routers.exploracion import router as exploracion_router
+    EXPLORACION_AVAILABLE = True
+    log.info("✓ motor-exploracion cargado")
+except Exception as e:
+    EXPLORACION_AVAILABLE = False
+    log.warning(f"✗ motor-exploracion no disponible: {e}")
+
+try:
     from routers.licuacion import router as licuacion_router
     LICUACION_AVAILABLE = True
     log.info("✓ motor-licuacion cargado")
@@ -850,6 +858,11 @@ if GEOTECNIA_AVAILABLE:
 if PILOTES_AVAILABLE:
     app.include_router(pilotes_router)
     app.include_router(pilotes_router, prefix="/v1")
+
+if EXPLORACION_AVAILABLE:
+    app.include_router(exploracion_router)
+    app.include_router(exploracion_router, prefix="/v1")
+
 if LICUACION_AVAILABLE:
     app.include_router(licuacion_router)
     app.include_router(licuacion_router, prefix="/v1")
