@@ -5458,6 +5458,40 @@
     "title": "SaludMotor",
     "type": "object"
    },
+   "SaludViento": {
+    "properties": {
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "metodos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Metodos",
+      "type": "array"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     },
+     "no_expuesto": {
+      "items": {
+       "type": "string"
+      },
+      "title": "No Expuesto",
+      "type": "array"
+     }
+    },
+    "required": [
+     "estado",
+     "motor",
+     "metodos",
+     "no_expuesto"
+    ],
+    "title": "SaludViento",
+    "type": "object"
+   },
    "ServicioTarifario": {
     "enum": [
      "acueducto",
@@ -7735,6 +7769,112 @@
     "title": "SolicitudPortico",
     "type": "object"
    },
+   "SolicitudPresiones": {
+    "properties": {
+     "altura_media_m": {
+      "description": "Altura media de cubierta h; alcance v1: h ≤ 18 m",
+      "exclusiveMinimum": 0.0,
+      "maximum": 18.0,
+      "title": "Altura Media M",
+      "type": "number"
+     },
+     "cerramiento": {
+      "enum": [
+       "cerrado",
+       "parcialmente_cerrado",
+       "abierto"
+      ],
+      "title": "Cerramiento",
+      "type": "string"
+     },
+     "exposicion": {
+      "enum": [
+       "B",
+       "C",
+       "D"
+      ],
+      "title": "Exposicion",
+      "type": "string"
+     },
+     "grupo_uso": {
+      "enum": [
+       "I",
+       "II",
+       "III",
+       "IV"
+      ],
+      "title": "Grupo Uso",
+      "type": "string"
+     },
+     "kzt": {
+      "description": "Factor topográfico Kzt (dato del sitio); 1,0 en terreno plano",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Kzt",
+      "type": "number"
+     },
+     "pendiente_deg": {
+      "description": "Pendiente θ de la cubierta a dos aguas",
+      "maximum": 45.0,
+      "minimum": 0.0,
+      "title": "Pendiente Deg",
+      "type": "number"
+     },
+     "region": {
+      "anyOf": [
+       {
+        "enum": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ],
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Región del mapa Fig. B.6.4-1, en lugar de V",
+      "title": "Region"
+     },
+     "superficies": {
+      "items": {
+       "$ref": "#/components/schemas/Superficie"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Superficies",
+      "type": "array"
+     },
+     "v_m_s": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 80.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Velocidad básica V (m/s) leída por el ingeniero en la Fig. B.6.4-1",
+      "title": "V M S"
+     }
+    },
+    "required": [
+     "exposicion",
+     "altura_media_m",
+     "pendiente_deg",
+     "kzt",
+     "grupo_uso",
+     "cerramiento",
+     "superficies"
+    ],
+    "title": "SolicitudPresiones",
+    "type": "object"
+   },
    "SolicitudProyectoEstructural": {
     "additionalProperties": false,
     "description": "Proyecto de entrada del DAG estructural. Sin valores por defecto físicos; rejilla acotada como en el orquestador.",
@@ -8315,6 +8455,45 @@
      "fy_mpa"
     ],
     "title": "SolicitudZapata",
+    "type": "object"
+   },
+   "Superficie": {
+    "properties": {
+     "area_efectiva_m2": {
+      "description": "Área efectiva del elemento (luz × max(ancho aferente, luz/3))",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Area Efectiva M2",
+      "type": "number"
+     },
+     "tipo": {
+      "enum": [
+       "cubierta",
+       "muro",
+       "alero"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     },
+     "zona": {
+      "description": "Cubierta y alero: 1, 2 o 3. Muro: 4 o 5",
+      "enum": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "title": "Zona",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "zona",
+     "area_efectiva_m2"
+    ],
+    "title": "Superficie",
     "type": "object"
    },
    "TanqueRed": {
@@ -17071,6 +17250,72 @@
     ]
    }
   },
+  "/v1/viento/presiones-componentes": {
+   "post": {
+    "operationId": "endpoint_presiones_v1_viento_presiones_componentes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPresiones"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "$ref": "#/components/schemas/ResultadoMotor"
+         },
+         "title": "Response Endpoint Presiones V1 Viento Presiones Componentes Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Presiones de viento en componentes y revestimientos de edificios bajos (NSR-10 B.6.5)",
+    "tags": [
+     "Viento"
+    ]
+   }
+  },
+  "/v1/viento/salud": {
+   "get": {
+    "operationId": "salud_v1_viento_salud_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaludViento"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Salud",
+    "tags": [
+     "Viento"
+    ]
+   }
+  },
   "/v1/vulnerabilidad-vivienda/checklist": {
    "get": {
     "operationId": "endpoint_checklist_v1_vulnerabilidad_vivienda_checklist_get",
@@ -17905,6 +18150,72 @@
     "summary": "Tolerancia de cierre en nivelación geométrica (INVIAS/IDU/IGAC)",
     "tags": [
      "Vías"
+    ]
+   }
+  },
+  "/viento/presiones-componentes": {
+   "post": {
+    "operationId": "endpoint_presiones_viento_presiones_componentes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPresiones"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "$ref": "#/components/schemas/ResultadoMotor"
+         },
+         "title": "Response Endpoint Presiones Viento Presiones Componentes Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Presiones de viento en componentes y revestimientos de edificios bajos (NSR-10 B.6.5)",
+    "tags": [
+     "Viento"
+    ]
+   }
+  },
+  "/viento/salud": {
+   "get": {
+    "operationId": "salud_viento_salud_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaludViento"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Salud",
+    "tags": [
+     "Viento"
     ]
    }
   },
