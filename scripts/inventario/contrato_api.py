@@ -64,6 +64,9 @@ def _ref(esquema: dict) -> str:
         return esquema["$ref"].rsplit("/", 1)[-1]
     if esquema.get("type") == "array" and "$ref" in esquema.get("items", {}):
         return esquema["items"]["$ref"].rsplit("/", 1)[-1] + "[]"
+    adicional = esquema.get("additionalProperties")
+    if esquema.get("type") == "object" and isinstance(adicional, dict) and "$ref" in adicional:
+        return "Dict[str, " + adicional["$ref"].rsplit("/", 1)[-1] + "]"
     return ""
 
 

@@ -5319,6 +5319,58 @@
     "title": "ResultadoAbrasionInput",
     "type": "object"
    },
+   "ResultadoMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "title": "Valor"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoMotor",
+    "type": "object"
+   },
    "ResultadosEnsayoInput": {
     "properties": {
      "absorcion_porcentaje": {
@@ -5378,6 +5430,32 @@
      }
     },
     "title": "ResultadosEnsayoInput",
+    "type": "object"
+   },
+   "SaludMotor": {
+    "properties": {
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "metodos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Metodos",
+      "type": "array"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     }
+    },
+    "required": [
+     "estado",
+     "motor",
+     "metodos"
+    ],
+    "title": "SaludMotor",
     "type": "object"
    },
    "ServicioTarifario": {
@@ -6258,6 +6336,100 @@
      "h_mm"
     ],
     "title": "SolicitudDisenoIntegral",
+    "type": "object"
+   },
+   "SolicitudExploracion": {
+    "properties": {
+     "amenaza_sismica": {
+      "enum": [
+       "baja",
+       "intermedia",
+       "alta"
+      ],
+      "title": "Amenaza Sismica",
+      "type": "string"
+     },
+     "carga_max_servicio_kn": {
+      "description": "Carga máxima de servicio (muerta + viva), Tabla H.3.1-1",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "Carga Max Servicio Kn",
+      "type": "number"
+     },
+     "cimentacion": {
+      "enum": [
+       "zapatas",
+       "losa",
+       "pilote_excavado",
+       "pilote_hincado"
+      ],
+      "title": "Cimentacion",
+      "type": "string"
+     },
+     "niveles": {
+      "description": "Total de niveles, incluidos sótanos, terrazas y pisos técnicos",
+      "maximum": 200.0,
+      "minimum": 1.0,
+      "title": "Niveles",
+      "type": "integer"
+     },
+     "planta_ancho_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Planta Ancho M"
+     },
+     "planta_largo_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Planta Largo M"
+     },
+     "profundidad_excavacion_m": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Profundidad Excavacion M",
+      "type": "number"
+     },
+     "suelo": {
+      "description": "Lo que se sabe del suelo antes del estudio; 'desconocido' es válido",
+      "enum": [
+       "cohesivo",
+       "granular",
+       "mixto",
+       "desconocido"
+      ],
+      "title": "Suelo",
+      "type": "string"
+     },
+     "terreno": {
+      "$ref": "#/components/schemas/TerrenoLote"
+     }
+    },
+    "required": [
+     "niveles",
+     "carga_max_servicio_kn",
+     "profundidad_excavacion_m",
+     "cimentacion",
+     "suelo",
+     "amenaza_sismica",
+     "terreno"
+    ],
+    "title": "SolicitudExploracion",
     "type": "object"
    },
    "SolicitudFlexion": {
@@ -8360,6 +8532,93 @@
     ],
     "title": "TecnologiaPTAR",
     "type": "string"
+   },
+   "TerrenoLote": {
+    "description": "Métricas del lote ya calculadas por /sitio. El motor nunca recibe coordenadas.",
+    "properties": {
+     "eventos_remocion_5km": {
+      "anyOf": [
+       {
+        "maximum": 100000.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Eventos Remocion 5Km"
+     },
+     "fraccion_pendiente_suave_5km": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Fracción de la vecindad de 5 km con pendiente < 8 %",
+      "title": "Fraccion Pendiente Suave 5Km"
+     },
+     "nivel_freatico_medido_m": {
+      "anyOf": [
+       {
+        "maximum": 200.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nivel Freatico Medido M"
+     },
+     "relieve_5km_m": {
+      "anyOf": [
+       {
+        "maximum": 9000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Máximo − mínimo en la vecindad de 5 km",
+      "title": "Relieve 5Km M"
+     },
+     "relieve_local_1km_m": {
+      "anyOf": [
+       {
+        "maximum": 5000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cota del lote − cota mínima a ≤ 1 km (DEM GLO-90)",
+      "title": "Relieve Local 1Km M"
+     },
+     "ubicacion": {
+      "description": "'municipio' si el usuario no dio el punto del lote",
+      "enum": [
+       "lote",
+       "municipio"
+      ],
+      "title": "Ubicacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ubicacion"
+    ],
+    "title": "TerrenoLote",
+    "type": "object"
    },
    "TipoAditivo": {
     "enum": [
@@ -10733,6 +10992,72 @@
     "summary": "Detect Structural",
     "tags": [
      "Detección"
+    ]
+   }
+  },
+  "/exploracion/pre-diseno": {
+   "post": {
+    "operationId": "endpoint_pre_diseno_exploracion_pre_diseno_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudExploracion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "$ref": "#/components/schemas/ResultadoMotor"
+         },
+         "title": "Response Endpoint Pre Diseno Exploracion Pre Diseno Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pre-diseño del estudio geotécnico: categoría, sondeos y profundidad (NSR-10 H.3)",
+    "tags": [
+     "Exploración geotécnica"
+    ]
+   }
+  },
+  "/exploracion/salud": {
+   "get": {
+    "operationId": "salud_exploracion_salud_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaludMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Salud",
+    "tags": [
+     "Exploración geotécnica"
     ]
    }
   },
@@ -14221,6 +14546,72 @@
     "summary": "Detect Structural",
     "tags": [
      "Detección"
+    ]
+   }
+  },
+  "/v1/exploracion/pre-diseno": {
+   "post": {
+    "operationId": "endpoint_pre_diseno_v1_exploracion_pre_diseno_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudExploracion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "$ref": "#/components/schemas/ResultadoMotor"
+         },
+         "title": "Response Endpoint Pre Diseno V1 Exploracion Pre Diseno Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pre-diseño del estudio geotécnico: categoría, sondeos y profundidad (NSR-10 H.3)",
+    "tags": [
+     "Exploración geotécnica"
+    ]
+   }
+  },
+  "/v1/exploracion/salud": {
+   "get": {
+    "operationId": "salud_v1_exploracion_salud_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaludMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Salud",
+    "tags": [
+     "Exploración geotécnica"
     ]
    }
   },
