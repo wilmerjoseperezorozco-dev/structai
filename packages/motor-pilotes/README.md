@@ -1,5 +1,46 @@
 # motor-pilotes (#118)
 
+<!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
+
+## Cimentaciones profundas
+
+Capacidad axial de pilotes y grupos (α·Su, τL drenado, SPT) y asentamiento de grupos por zapata equivalente.
+
+| Ficha | |
+|---|---|
+| Estado | **con endpoint, despliegue sin verificar** |
+| Normas y métodos | NSR-10 Título H.4.4 y H.4.7; CCP-14 §10.7 |
+| Endpoints | 3 (0 con salida declarada) |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 46 funciones en 4 archivos |
+| En el CI (job `test-motores`) | sí |
+| Despliegue en Cloud Run | sin atestar |
+
+### Endpoints
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/pilotes/asentamiento` | SolicitudAsentamientoPilotes | sin esquema | Asentamiento de un grupo de pilotes por zapata equivalente (NSR-10 H.4.4.2, H.4.9.2) |
+| POST | `/pilotes/capacidad` | SolicitudPilotes | sin esquema | Capacidad axial a compresión de un grupo de pilotes (NSR-10 H.4.4.1, H.4.7) |
+| GET | `/pilotes/salud` | — | sin esquema | Salud |
+
+Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
+
+### Límites conocidos
+
+- La fricción negativa y las tablestacas no están implementadas (#118).
+
+### Cómo correr las pruebas
+
+```bash
+cd packages/motor-pilotes
+pytest tests/ -q
+```
+
+Resultado de apoyo al diseño: orienta y no autoriza. La responsabilidad del diseño es del ingeniero (Ley 400 de 1997).
+
+<!-- ficha-catalogo:fin -->
+
 Capacidad axial a compresión de pilotes y grupos según la NSR-10 Título H (H.4.4 y H.4.7) y el CCP-14 (SPT), y
 asentamiento de grupos por zapata equivalente (NSR-10 H.4.4.2 con el método del CCP-14 §10.7.2.3). Los textos de la
 NSR-10 se cotejaron con la impresa (H-15) y los del CCP-14 con la Sección 10 oficial de INVIAS (copias locales fuera

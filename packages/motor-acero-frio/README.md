@@ -1,5 +1,52 @@
 # motor-acero-frio (#81)
 
+<!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
+
+## Acero formado en frío
+
+Perfiles C de acero formado en frío: propiedades, sección efectiva, flexión (sección, pandeo lateral-torsional y distorsional), cortante, interacción, tensión, compresión, flexocompresión, flexotensión y arrugamiento del alma.
+
+| Ficha | |
+|---|---|
+| Estado | **con endpoint, despliegue sin verificar** |
+| Normas y métodos | NSR-10 Título F.4 |
+| Endpoints | 9 (0 con salida declarada) |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 72 funciones en 5 archivos |
+| En el CI (job `test-motores`) | sí |
+| Despliegue en Cloud Run | sin atestar |
+
+### Endpoints
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/acero-frio/perfil-c/arrugamiento` | SolicitudArrugamiento | sin esquema | Arrugamiento del alma (F.4.3.3-56) e interacción con flexión |
+| POST | `/acero-frio/perfil-c/compresion` | SolicitudCompresion | sin esquema | φcPn: pandeo global, local y distorsional |
+| POST | `/acero-frio/perfil-c/flexion` | SolicitudFlexion | sin esquema | φbMn: sección, pandeo lateral-torsional y distorsional |
+| POST | `/acero-frio/perfil-c/flexocompresion` | SolicitudFlexocompresion | sin esquema | Carga axial a compresión y momento (F.4.3.5.2) |
+| POST | `/acero-frio/perfil-c/flexotension` | SolicitudFlexotension | sin esquema | Carga axial a tensión y momento (F.4.3.5.1) |
+| POST | `/acero-frio/perfil-c/propiedades` | PerfilC | sin esquema | Propiedades brutas y sectoriales de una C |
+| POST | `/acero-frio/perfil-c/tension` | SolicitudTension | sin esquema | φTn: fluencia y rotura en la sección neta |
+| POST | `/acero-frio/perfil-c/viga` | SolicitudViga | sin esquema | Flexión, cortante e interacción (F.4.3.3-54) |
+| GET | `/acero-frio/salud` | — | sin esquema | Salud |
+
+Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
+
+### Límites conocidos
+
+- Ninguno documentado todavía en `docs/motores.json`. Que no haya límites escritos no significa que no existan.
+
+### Cómo correr las pruebas
+
+```bash
+cd packages/motor-acero-frio
+pytest tests/ -q
+```
+
+Resultado de apoyo al diseño: orienta y no autoriza. La responsabilidad del diseño es del ingeniero (Ley 400 de 1997).
+
+<!-- ficha-catalogo:fin -->
+
 Perfiles de acero formado en frío según NSR-10 F.4. Cubre la sección C (con o sin pestaña a 90°) en todos sus estados límite de miembro, salvo los de conexiones.
 
 | Función (`src/contrato_api.py`) | Endpoint | Qué calcula | NSR-10 |
