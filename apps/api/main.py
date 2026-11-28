@@ -595,6 +595,14 @@ except Exception as e:
     log.warning(f"✗ motor-viento no disponible: {e}")
 
 try:
+    from routers.topovia import router as topovia_router
+    TOPOVIA_AVAILABLE = True
+    log.info("✓ motor-topovia cargado")
+except Exception as e:
+    TOPOVIA_AVAILABLE = False
+    log.warning(f"✗ motor-topovia no disponible: {e}")
+
+try:
     from routers.licuacion import router as licuacion_router
     LICUACION_AVAILABLE = True
     log.info("✓ motor-licuacion cargado")
@@ -874,6 +882,10 @@ if EXPLORACION_AVAILABLE:
 if VIENTO_AVAILABLE:
     app.include_router(viento_router)
     app.include_router(viento_router, prefix="/v1")
+
+if TOPOVIA_AVAILABLE:
+    app.include_router(topovia_router)
+    app.include_router(topovia_router, prefix="/v1")
 
 if LICUACION_AVAILABLE:
     app.include_router(licuacion_router)

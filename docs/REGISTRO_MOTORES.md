@@ -20,6 +20,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `orquestador_api` | `orquestador` | ? | ? | sí | ? | 143 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto |
 | `pilotes` | `motor-pilotes` | ? | ? | sí | ? | 46 / 5 | sí | POST /pilotes/capacidad, POST /pilotes/asentamiento |
 | `redes` | `motor-redes` | sí | sí | sí | sí | 105 / 11 | sí | POST /redes/permanente, POST /redes/periodo, POST /redes/ariete |
+| `topovia` | `motor-topovia` | ? | ? | no | ? | 39 / 6 | sí | POST /topovia/poligonal-cerrada, POST /topovia/volumenes, POST /topovia/curva-circular |
 | `viento` | `motor-viento` | ? | ? | sí | ? | 25 / 5 | sí | POST /viento/presiones-componentes |
 
 El conteo de pruebas son funciones `test_*`; una prueba parametrizada cuenta una vez.
@@ -42,3 +43,6 @@ El conteo de pruebas son funciones `test_*`; una prueba parametrizada cuenta una
 - condicion 1: docs/VALIDACION_REDES_EPANET_2026-11.md y packages/motor-redes/tests/test_validacion_epanet.py: Hardy-Cross, soluciones cerradas, scipy y casos EPANET (Net1, todinitest); golpe de ariete contra Joukowsky y onda cuadrada. Es validación frente a otro solver y a casos analíticos, no contra datos medidos.
 - condicion 2: Dos revisiones adversarias (solver permanente; bombas, válvulas y periodo extendido) corregidas en el commit 3160c9a; pruebas en packages/motor-redes/tests/test_revision2.py.
 - condicion 4: POST /redes/permanente: carga en N = 93,571884 m, idéntica a Hazen-Williams a mano (1 km, D=0,3 m, C=130, Q=0,1 m³/s). Llamada real autenticada contra la revisión en producción con infra/gcp/llamadas_reales.py (tolerancia relativa 1e-9). (revisión structai-api-00015-hot, 2026-11-16)
+
+### `topovia`
+- condición 3: sin límite de tasa o sin 422 explícito en POST /topovia/poligonal-cerrada, POST /topovia/volumenes, POST /topovia/curva-circular

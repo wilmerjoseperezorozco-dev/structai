@@ -3,6 +3,11 @@
   "magnitudes": {
     "velocidad_basica_viento_m_s": {"unidad": "m/s", "dominio": "positivo"},
     "presion_viento_pa": {"unidad": "Pa", "dominio": "real"},
+    "observaciones_poligonal": {"unidad": "-", "dominio": "compuesto"},
+    "coordenadas_planas_m": {"unidad": "m", "dominio": "compuesto"},
+    "secciones_transversales": {"unidad": "m", "dominio": "compuesto"},
+    "volumen_movimiento_tierra_m3": {"unidad": "m3", "dominio": "positivo"},
+    "curva_horizontal": {"unidad": "m", "dominio": "compuesto"},
     "carga_muerta_kn_m": {"unidad": "kN/m", "dominio": "no_negativo"},
     "carga_viva_kn_m": {"unidad": "kN/m", "dominio": "no_negativo"},
     "municipio_codigo_dane": {"unidad": "-", "dominio": "categoria"},
@@ -245,7 +250,7 @@
         {"magnitud": "razon_demanda_capacidad", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/contrato_api.py::\"razones\": razones"}
       ]
     },
-    {"id": "motor-topovia", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-topovia", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /topovia/poligonal-cerrada", "POST /topovia/volumenes", "POST /topovia/curva-circular"], "entradas": [{"magnitud": "observaciones_poligonal", "acceso": "endpoint", "evidencia": "packages/motor-topovia/src/contrato_api.py::class SolicitudPoligonal"}, {"magnitud": "secciones_transversales", "acceso": "endpoint", "evidencia": "packages/motor-topovia/src/contrato_api.py::class SolicitudVolumenes"}], "salidas": [{"magnitud": "coordenadas_planas_m", "acceso": "endpoint", "evidencia": "packages/motor-topovia/src/contrato_api.py::coordenadas_compensadas"}, {"magnitud": "volumen_movimiento_tierra_m3", "acceso": "endpoint", "evidencia": "packages/motor-topovia/src/contrato_api.py::corte_m3"}, {"magnitud": "curva_horizontal", "acceso": "endpoint", "evidencia": "packages/motor-topovia/src/contrato_api.py::tangente_m"}]},
     {
       "id": "dato-factores-emision", "tipo": "dato", "estado": "implementado", "declaracion": "completa",
       "endpoints": [],

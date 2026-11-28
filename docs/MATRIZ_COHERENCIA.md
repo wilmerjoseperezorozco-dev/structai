@@ -2,9 +2,9 @@
 
 Generado por `scripts/inventario/matriz_coherencia.py` desde [coherencia_motores.json](coherencia_motores.json); no editar a mano. Dos nodos se conectan cuando una magnitud que produce uno (con su unidad) es una que consume el otro. **Coherente no significa probado**: solo las cadenas de la sección «Cadenas probadas» tienen una prueba que las ejecuta.
 
-- Motores implementados: 21; con declaración completa: 14; **pendientes de declarar: 7** (`motor-vias`, `motor-gerencia`, `motor-incendios`, `motor-vulnerabilidad-vivienda`, `motor-estructural`, `motor-deformacion`, `motor-topovia`). Lo no declarado no genera conexiones: no se infiere nada.
+- Motores implementados: 21; con declaración completa: 15; **pendientes de declarar: 6** (`motor-vias`, `motor-gerencia`, `motor-incendios`, `motor-vulnerabilidad-vivienda`, `motor-estructural`, `motor-deformacion`). Lo no declarado no genera conexiones: no se infiere nada.
 - Motores futuros (planificados o bloqueados): 5. Nunca se cuentan como funcionando.
-- Magnitudes del vocabulario: 58, cada una con unidad y dominio físico.
+- Magnitudes del vocabulario: 63, cada una con unidad y dominio físico.
 
 ## Cuántas conexiones y cadenas cierran
 
@@ -72,9 +72,9 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 
 ## Huecos
 
-**Magnitudes que algún nodo consume y ninguno produce** (las aporta el usuario o un estudio externo): `aceleracion_pico_g`, `angulo_friccion_deg`, `carga_muerta_kn_m`, `carga_viva_kn_m`, `caudal_medio_m3_dia`, `cohesion_kpa`, `coliformes_fecales_nmp_100ml`, `dbo5_afluente_mg_l`, `estratos_arcilla`, `fuerza_axial_kn`, `fuerza_cortante_kn`, `geometria_portico`, `grupo_uso`, `magnitud_momento_mw`, `modulo_balasto_kn_m3`, `municipio_codigo_dane`, `perfil_c_formado_frio`, `perfil_spt`, `perfil_suelo_clase`, `peso_unitario_kn_m3`, `red_hidraulica`, `temperatura_agua_c`, `velocidad_basica_viento_m_s`.
+**Magnitudes que algún nodo consume y ninguno produce** (las aporta el usuario o un estudio externo): `aceleracion_pico_g`, `angulo_friccion_deg`, `carga_muerta_kn_m`, `carga_viva_kn_m`, `caudal_medio_m3_dia`, `cohesion_kpa`, `coliformes_fecales_nmp_100ml`, `dbo5_afluente_mg_l`, `estratos_arcilla`, `fuerza_axial_kn`, `fuerza_cortante_kn`, `geometria_portico`, `grupo_uso`, `magnitud_momento_mw`, `modulo_balasto_kn_m3`, `municipio_codigo_dane`, `observaciones_poligonal`, `perfil_c_formado_frio`, `perfil_spt`, `perfil_suelo_clase`, `peso_unitario_kn_m3`, `red_hidraulica`, `secciones_transversales`, `temperatura_agua_c`, `velocidad_basica_viento_m_s`.
 
-**Magnitudes que algún nodo produce y ninguno consume** (hoy salen de la cadena sin uso): `area_espejo_lagunas_m2`, `capacidad_pilote_kn`, `caudal_m3s`, `cortante_basal_kn`, `dbo5_efluente_mg_l`, `factor_seguridad_talud`, `frontera_pareto`, `fs_licuacion_minimo`, `golpe_ariete_pico_m`, `lpi`, `presion_m`, `presion_viento_pa`, `q_ult_kpa`, `resistencia_axial_kn`, `resistencia_flexion_knm`, `velocidad_ms`.
+**Magnitudes que algún nodo produce y ninguno consume** (hoy salen de la cadena sin uso): `area_espejo_lagunas_m2`, `capacidad_pilote_kn`, `caudal_m3s`, `coordenadas_planas_m`, `cortante_basal_kn`, `curva_horizontal`, `dbo5_efluente_mg_l`, `factor_seguridad_talud`, `frontera_pareto`, `fs_licuacion_minimo`, `golpe_ariete_pico_m`, `lpi`, `presion_m`, `presion_viento_pa`, `q_ult_kpa`, `resistencia_axial_kn`, `resistencia_flexion_knm`, `velocidad_ms`, `volumen_movimiento_tierra_m3`.
 
 ## Nodos
 
@@ -97,7 +97,7 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 | `motor-licuacion` | motor | implementado | completa | 4 | 2 | no |
 | `motor-pilotes` | motor | implementado | completa | 7 | 4 | no |
 | `motor-redes` | motor | implementado | completa | 1 | 4 | no |
-| `motor-topovia` | motor | implementado | **?** pendiente | 0 | 0 | no |
+| `motor-topovia` | motor | implementado | completa | 2 | 3 | no |
 | `motor-vias` | motor | implementado | **?** pendiente | 0 | 0 | no |
 | `motor-viento` | motor | implementado | completa | 1 | 1 | no |
 | `motor-vulnerabilidad-vivienda` | motor | implementado | **?** pendiente | 0 | 0 | no |
