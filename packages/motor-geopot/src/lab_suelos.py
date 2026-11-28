@@ -11,10 +11,32 @@ from typing import Optional
 
 # ─── CLASIFICACIÓN USCS ───────────────────────────────────────────────────────
 
+class DatosInsuficientes(ValueError):
+    """La norma necesita un dato que no llegó: se responde 422 diciendo cuál, nunca se adivina."""
+
+
+def _sobre_linea_a(ll: float, ip: float) -> bool:
+    """Carta de plasticidad de Casagrande: línea A, IP = 0,73·(LL − 20)."""
+    return ip >= 0.73 * (ll - 20)
+
+
+def _finos_plasticidad(ll: float, ip: float) -> str:
+    """Tipo de finos en un suelo grueso (ASTM D2487): «M», «C» o «C-M» (zona CL-ML)."""
+    if ip < 4 or not _sobre_linea_a(ll, ip):
+        return "M"
+    if ip <= 7:
+        return "C-M"
+    return "C"
+
+
+_NOMBRES = {"W": "bien gradada", "P": "mal gradada", "M": "limosa", "C": "arcillosa", "C-M": "limo-arcillosa"}
+
+
 class ClasificadorUSCS:
     """
-    Clasifica suelos por el Sistema Unificado de Clasificación de Suelos
-    (ASTM D2487 / USCS), integrando granulometría y límites de Atterberg.
+    Sistema Unificado de Clasificación de Suelos (ASTM D2487) y clasificación
+    AASHTO M145. Si la norma necesita un dato que no se dio, lanza
+    DatosInsuficientes en vez de suponer una clase.
     """
 
     @staticmethod
@@ -26,132 +48,154 @@ class ClasificadorUSCS:
         d60: Optional[float],      # mm
         ll: Optional[float],       # Límite Líquido (%)
         ip: Optional[float],       # Índice de Plasticidad (%)
+        ll_secado_horno: Optional[float] = None,  # LL tras secado al horno (%), solo para orgánicos
     ) -> dict:
-
         finos = pasa_200_pct
+        if pasa_4_pct < finos:
+            raise ValueError("El % que pasa el tamiz N.º 4 no puede ser menor que el que pasa el N.º 200.")
+        tiene_limites = ll is not None and ip is not None
+        if tiene_limites and ip > ll:
+            raise ValueError("El índice de plasticidad no puede ser mayor que el límite líquido.")
 
-        # ── SUELOS GRUESOS (< 50% finos) ──────────────────────────────────
+        # ── SUELOS GRUESOS (< 50 % pasa el N.º 200) ─────────────────────────
         if finos < 50:
-            gruesos = 100 - finos
             gravas = 100 - pasa_4_pct
             arenas = pasa_4_pct - finos
-
-            # Coeficientes de forma (si hay datos granulométricos)
-            cu, cc = None, None
-            if d10 and d30 and d60 and d10 > 0:
+            es_grava = gravas > arenas
+            letra = "G" if es_grava else "S"
+            base = "Grava" if es_grava else "Arena"
+            cu = cc = None
+            if d10 and d30 and d60:
                 cu = round(d60 / d10, 2)
                 cc = round((d30 ** 2) / (d60 * d10), 2)
 
-            if gravas > arenas:
-                # GRAVA
-                if finos < 5:
-                    if cu and cc and cu >= 4 and 1 <= cc <= 3:
-                        simbolo, nombre = "GW", "Grava bien gradada"
-                    else:
-                        simbolo, nombre = "GP", "Grava mal gradada"
-                elif finos > 12:
-                    if ip is None or ll is None:
-                        simbolo, nombre = "GM", "Grava limosa (sin Atterberg)"
-                    elif ip < 4 or (ll < 50 and ip < 0.73 * (ll - 20)):
-                        simbolo, nombre = "GM", "Grava limosa"
-                    else:
-                        simbolo, nombre = "GC", "Grava arcillosa"
-                else:
-                    simbolo, nombre = "GW-GM / GP-GC", "Grava límite (5–12% finos)"
+            def gradacion() -> str:
+                if cu is None:
+                    raise DatosInsuficientes(
+                        f"Con {finos:g} % de finos, ASTM D2487 distingue bien gradada (W) de mal gradada (P) "
+                        "con Cu y Cc: indique D10, D30 y D60.")
+                cu_min = 4 if es_grava else 6
+                return "W" if cu >= cu_min and 1 <= cc <= 3 else "P"
+
+            def finos_tipo() -> str:
+                if not tiene_limites:
+                    raise DatosInsuficientes(
+                        f"Con {finos:g} % de finos, ASTM D2487 distingue finos limosos (M) de arcillosos (C) "
+                        "con los límites de Atterberg: indique LL e IP.")
+                return _finos_plasticidad(ll, ip)
+
+            if finos < 5:
+                g = gradacion()
+                simbolo, nombre = f"{letra}{g}", f"{base} {_NOMBRES[g]}"
+            elif finos > 12:
+                f = finos_tipo()
+                simbolo = f"{letra}C-{letra}M" if f == "C-M" else f"{letra}{f}"
+                nombre = f"{base} {_NOMBRES[f]}"
             else:
-                # ARENA
-                if finos < 5:
-                    if cu and cc and cu >= 6 and 1 <= cc <= 3:
-                        simbolo, nombre = "SW", "Arena bien gradada"
-                    else:
-                        simbolo, nombre = "SP", "Arena mal gradada"
-                elif finos > 12:
-                    if ip is None or ll is None:
-                        simbolo, nombre = "SM", "Arena limosa (sin Atterberg)"
-                    elif ip < 4 or (ll < 50 and ip < 0.73 * (ll - 20)):
-                        simbolo, nombre = "SM", "Arena limosa"
-                    else:
-                        simbolo, nombre = "SC", "Arena arcillosa"
-                else:
-                    simbolo, nombre = "SW-SM / SP-SC", "Arena límite (5–12% finos)"
-
+                # 5–12 % de finos: símbolo doble, gradación + finos (en la zona CL-ML se usa C).
+                g = gradacion()
+                f = finos_tipo()
+                f = "C" if f == "C-M" else f
+                simbolo = f"{letra}{g}-{letra}{f}"
+                tipo_finos = "limosos" if f == "M" else "arcillosos"
+                nombre = f"{base} {_NOMBRES[g]} con finos {tipo_finos}"
             return {
-                "tipo": "SUELO GRUESO",
-                "simbolo_uscs": simbolo,
-                "nombre": nombre,
-                "finos_pct": round(finos, 1),
-                "cu": cu,
-                "cc": cc,
+                "tipo": "SUELO GRUESO", "simbolo_uscs": simbolo, "nombre": nombre,
+                "finos_pct": round(finos, 1), "gravas_pct": round(gravas, 1), "arenas_pct": round(arenas, 1),
+                "cu": cu, "cc": cc, "ll": ll, "ip": ip, "norma": "ASTM D2487",
             }
 
-        # ── SUELOS FINOS (≥ 50% finos) ────────────────────────────────────
+        # ── SUELOS FINOS (≥ 50 % pasa el N.º 200) ───────────────────────────
+        if not tiene_limites:
+            raise DatosInsuficientes(
+                "Un suelo fino (≥ 50 % pasa el N.º 200) se clasifica con la carta de plasticidad: "
+                "ASTM D2487 necesita LL e IP.")
+        sobre_a = _sobre_linea_a(ll, ip)
+        if ll < 50:
+            if ip > 7 and sobre_a:
+                simbolo, nombre = "CL", "Arcilla de baja plasticidad"
+            elif ip >= 4 and sobre_a:
+                simbolo, nombre = "CL-ML", "Arcilla limosa de baja plasticidad"
+            else:
+                simbolo, nombre = "ML", "Limo de baja plasticidad"
+        elif sobre_a:
+            simbolo, nombre = "CH", "Arcilla de alta plasticidad"
         else:
-            if ll is None or ip is None:
-                return {
-                    "tipo": "SUELO FINO",
-                    "simbolo_uscs": "?",
-                    "nombre": "Indeterminado — faltan Límites de Atterberg",
-                    "finos_pct": round(finos, 1),
-                }
+            simbolo, nombre = "MH", "Limo de alta plasticidad"
 
-            # Carta de plasticidad (Casagrande)
-            linea_A = 0.73 * (ll - 20)  # IP línea A
-
-            if ll < 50:   # Baja plasticidad
-                if ip < linea_A or ip < 4:
-                    simbolo, nombre = "ML", "Limo de baja plasticidad"
-                else:
-                    simbolo, nombre = "CL", "Arcilla de baja plasticidad"
-                    if ip < 7:
-                        simbolo, nombre = "CL-ML", "Arcilla-limo de baja plasticidad"
-            else:          # Alta plasticidad
-                if ip < linea_A:
-                    simbolo, nombre = "MH", "Limo de alta plasticidad / Limo elástico"
-                else:
-                    simbolo, nombre = "CH", "Arcilla de alta plasticidad / Arcilla grasa"
-
-            # Orgánicos (heurístico: LL cae > 3pt tras secado en horno — no aplica aquí)
-            # Se marca como posible si LL > 50 e IP bajo
-            organico = ll > 50 and ip < linea_A * 0.75
-
-            return {
-                "tipo": "SUELO FINO",
-                "simbolo_uscs": simbolo,
-                "nombre": nombre,
-                "finos_pct": round(finos, 1),
-                "ll": ll,
-                "lp": round(ll - ip, 1) if ip else None,
-                "ip": ip,
-                "posiblemente_organico": organico,
-            }
+        organico = None
+        advertencias = []
+        if ll_secado_horno is not None and ll > 0:
+            organico = ll_secado_horno / ll < 0.75
+            if organico:
+                simbolo = "OL" if ll < 50 else "OH"
+                nombre = "Suelo orgánico de " + ("baja" if ll < 50 else "alta") + " plasticidad"
+        else:
+            advertencias.append("No se evaluó si el suelo es orgánico: ASTM D2487 lo decide con el LL "
+                                "secado al horno (OL/OH si LL_horno / LL < 0,75).")
+        return {
+            "tipo": "SUELO FINO", "simbolo_uscs": simbolo, "nombre": nombre,
+            "finos_pct": round(finos, 1), "ll": ll, "lp": round(ll - ip, 1), "ip": ip,
+            "organico": organico, "advertencias": advertencias, "norma": "ASTM D2487",
+        }
 
     @staticmethod
-    def aashto(ll: float, ip: float, pasa_200_pct: float) -> dict:
-        """Clasificación AASHTO M145 complementaria."""
+    def aashto(ll: float, ip: float, pasa_200_pct: float,
+               pasa_10_pct: Optional[float] = None, pasa_40_pct: Optional[float] = None) -> dict:
+        """
+        Clasificación AASHTO M145 por eliminación de izquierda a derecha, con el
+        índice de grupo redondeado al entero. A-1 y A-3 solo se pueden descartar
+        sin los tamices N.º 10 y N.º 40 cuando los finos o el IP los excluyen.
+        """
         f = pasa_200_pct
+        if ip > ll:
+            raise ValueError("El índice de plasticidad no puede ser mayor que el límite líquido.")
+        if pasa_40_pct is not None and pasa_40_pct < f:
+            raise ValueError("El % que pasa el N.º 40 no puede ser menor que el que pasa el N.º 200.")
+        if pasa_10_pct is not None and pasa_40_pct is not None and pasa_10_pct < pasa_40_pct:
+            raise ValueError("El % que pasa el N.º 10 no puede ser menor que el que pasa el N.º 40.")
+
         if f <= 35:
-            if ll <= 40 and ip <= 10:
-                grupo = "A-2-4" if ip <= 10 else "A-2-6"
+            posible_a1 = ip <= 6 and f <= 25
+            posible_a3 = ip == 0 and f <= 10
+            if (posible_a1 or posible_a3) and pasa_40_pct is None:
+                raise DatosInsuficientes(
+                    f"Con {f:g} % de finos e IP = {ip:g} el suelo puede ser A-1 o A-3: AASHTO M145 necesita "
+                    "el % que pasa el tamiz N.º 40 (y el N.º 10 para A-1-a).")
+            if posible_a1 and pasa_40_pct <= 50:
+                if f <= 15 and pasa_40_pct <= 30:
+                    if pasa_10_pct is None:
+                        raise DatosInsuficientes(
+                            "El suelo puede ser A-1-a o A-1-b: AASHTO M145 necesita el % que pasa el tamiz N.º 10.")
+                    grupo = "A-1-a" if pasa_10_pct <= 50 else "A-1-b"
+                else:
+                    grupo = "A-1-b"
+            elif posible_a3 and pasa_40_pct >= 51:
+                grupo = "A-3"
             else:
-                grupo = "A-2-7"
-            if f <= 35 and ll <= 40 and ip <= 10:
-                grupo = "A-1" if f <= 50 else "A-3"
+                grupo = {(False, False): "A-2-4", (True, False): "A-2-5",
+                         (False, True): "A-2-6", (True, True): "A-2-7"}[(ll > 40, ip > 10)]
         elif ll <= 40:
             grupo = "A-4" if ip <= 10 else "A-6"
+        elif ip <= 10:
+            grupo = "A-5"
         else:
-            grupo = "A-5" if ip <= 10 else "A-7"
+            grupo = "A-7-5" if ip <= ll - 30 else "A-7-6"
 
-        ig = max(0, (f - 35) * (0.2 + 0.005 * (ll - 40)) + 0.01 * (f - 15) * (ip - 10))
-        aptitud = (
-            "EXCELENTE / BUENA" if ig == 0 else
-            "BUENA" if ig <= 1 else
-            "REGULAR" if ig <= 4 else
-            "MALA" if ig <= 8 else
-            "MUY MALA"
-        )
+        if grupo in ("A-1-a", "A-1-b", "A-3", "A-2-4", "A-2-5"):
+            ig = 0.0
+        elif grupo in ("A-2-6", "A-2-7"):
+            ig = 0.01 * (f - 15) * (ip - 10)
+        else:
+            ig = (f - 35) * (0.2 + 0.005 * (ll - 40)) + 0.01 * (f - 15) * (ip - 10)
+        ig = int(max(0.0, ig) + 0.5)  # al entero más cercano; el empate sube (round() de Python iría al par)
+        granular = grupo.startswith(("A-1", "A-2", "A-3"))
         return {
-            "grupo_aashto": f"{grupo} (IG={round(ig,1)})",
-            "aptitud_subrasante": aptitud,
+            "grupo": grupo,
+            "indice_grupo": ig,
+            "grupo_aashto": f"{grupo} (IG={ig})",
+            "aptitud_subrasante": "Excelente a buena" if granular else "Regular a mala",
+            "norma": "AASHTO M145",
         }
 
 
@@ -445,7 +489,7 @@ if __name__ == "__main__":
     print(json.dumps(r, ensure_ascii=False, indent=2))
 
     print("\n=== AASHTO ===")
-    print(json.dumps(ClasificadorUSCS.aashto(ll=42, ip=18, pasa_200_pct=65), ensure_ascii=False, indent=2))
+    print(json.dumps(ClasificadorUSCS.aashto(ll=42, ip=18, pasa_200_pct=65), ensure_ascii=False, indent=2))  # A-7-6 (IG=10)
 
     print("\n=== PROCTOR MODIFICADO ===")
     proctor = EnsayoProctor(

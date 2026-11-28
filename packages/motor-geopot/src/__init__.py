@@ -40,11 +40,13 @@ def clasificar_suelo_uscs(req: USCSRequest) -> dict:
     return ClasificadorUSCS.clasificar(
         pasa_200_pct=req.pasa_200_pct, pasa_4_pct=req.pasa_4_pct,
         d10=req.d10, d30=req.d30, d60=req.d60, ll=req.ll, ip=req.ip,
+        ll_secado_horno=req.ll_secado_horno,
     )
 
 
 def clasificar_suelo_aashto(req: AASHTORequest) -> dict:
-    return ClasificadorUSCS.aashto(ll=req.ll, ip=req.ip, pasa_200_pct=req.pasa_200_pct)
+    return ClasificadorUSCS.aashto(ll=req.ll, ip=req.ip, pasa_200_pct=req.pasa_200_pct,
+                                   pasa_10_pct=req.pasa_10_pct, pasa_40_pct=req.pasa_40_pct)
 
 
 def analizar_proctor(req: ProctorRequest) -> dict:

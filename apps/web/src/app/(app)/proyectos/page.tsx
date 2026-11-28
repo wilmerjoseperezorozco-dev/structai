@@ -36,7 +36,7 @@ export default function ProyectosPage() {
       const userId = session.session?.user.id;
       // Bug real encontrado en el repaso general 2026-08-26: este early
       // return salía sin setLoading(false) — si la sesión expiraba justo
-      // en este momento (el guard de (app)/layout.tsx ya validó sesión al
+      // en este momento (el guard de (app)/cascara-app.tsx ya validó sesión al
       // entrar, pero puede vencer mientras el usuario navega), el spinner
       // "Cargando proyectos..." quedaba pegado para siempre.
       if (!userId) {

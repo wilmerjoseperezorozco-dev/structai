@@ -107,3 +107,7 @@ El historial completo se revisa a mano desde Actions → Secretos → *Run workf
 ## Catálogo y README de cada motor
 
 La ficha de cada motor (el bloque entre las marcas `ficha-catalogo` de `packages/<motor>/README.md`) se **genera** con `python scripts/inventario/catalogo_motores.py` (#357). A mano solo se edita `docs/motores.json`: qué calcula, normas, rutas y límites conocidos, cada límite con su issue o archivo de origen. Endpoints, pruebas, contrato, CI y despliegue los calcula el script desde el código. Un motor nuevo en `packages/` sin entrada en el catálogo hace fallar el CI. Lo que escribas fuera de las marcas del README se conserva.
+
+## Protocolo de calidad
+
+Las reglas R1–R11 y los pasos por tipo de cambio (motor, tabla normativa, endpoint, página web, variable de entorno, dependencia, merge) están en [`docs/PROTOCOLO_CALIDAD.md`](docs/PROTOCOLO_CALIDAD.md). Cuatro chequeos las hacen cumplir en el CI: `apps/api/tests/test_robustez_entradas.py` (ningún 500, cuelgue ni centinela con entradas degeneradas en todos los endpoints de cálculo, y el trinquete de campos sin frontera), `scripts/inventario/variables_entorno.py --verificar`, `scripts/inventario/seo_web.py --verificar` y los `--verificar` de los archivos generados.

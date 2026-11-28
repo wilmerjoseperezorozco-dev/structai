@@ -1,0 +1,117 @@
+# Protocolo de calidad de StructAI
+
+Este protocolo existe porque, el 28 de noviembre de 2026, una sola revisión encontró once defectos que llevaban semanas o meses en producción. Ninguno lo detectó el CI. Todos tenían prueba verde.
+
+No eran errores de una fórmula aislada. Eran cinco **clases** de error que se repetían. Cada regla de abajo nace de un defecto real y dice **qué guarda la hace cumplir**: un chequeo automático en el CI cuando se puede, o un punto de la lista de revisión cuando no.
+
+> Regla de oro: **si un defecto llegó a producción, se agrega la guarda que lo habría detenido, no solo el arreglo.**
+
+## 1. Lo que pasó y por qué no lo vio nadie
+
+| Defecto (2026-11-28) | Clase | Por qué pasó el CI | Guarda nueva |
+|---|---|---|---|
+| Zona sísmica por departamento: no cuadraba con el Apéndice A-4 en ninguna de las 31 capitales; Villavicencio, Yopal, Mocoa, Neiva, Bucaramanga y Popayán subclasificadas (#369) | Dos fuentes de verdad | Las pruebas copiaban la tabla equivocada | R1, R4 |
+| Gerencia: EAC «compuesto» usaba SPI = 1; un método desconocido devolvía BAC; CPI = 0 con AC = 0 (#368) | Adivinar | Las pruebas solo cubrían el caso feliz | R2 |
+| USCS: «?» con HTTP 200 sin límites de Atterberg; «GP» sin Cu ni Cc; «GM» sin límites; MH en grava daba GC; IP = 7 daba CL; «posiblemente orgánico» con una heurística inventada | Adivinar / centinela | Una prueba verificaba literalmente el «?» | R2, R4, R5 |
+| AASHTO: A-2-6 y A-3 inalcanzables, A-1 sin tamices, A-7 sin separar, IG con decimales y redondeo al par | Rama muerta | La prueba recalculaba con la misma fórmula del código | R4, R10 |
+| USCS aceptaba 10¹² % de finos; 29 porcentajes sin máximo; 179 campos numéricos sin ningún límite | Entrada sin frontera | Nadie probó entradas absurdas | R3 |
+| `/vias/topografia/cierre` respondía 500 con distancia negativa | Error interno | Igual | R5 |
+| Deformación: «cumple» en concreto comparaba contra f'c con inercia bruta; mampostería tratada como concreto (#368) | Modelo fuera de su dominio | El código hacía lo que decía; lo que decía no aplicaba | R11 |
+| La web seguía pidiendo «departamento o capital» después de que la API pasó a municipios; un 422 se mostraba «[object Object]» | Consumidor sin actualizar | El PR de la API no tocó la web | R6 |
+| 16 páginas heredaban el canonical «/» de la portada (#370 y este PR) | Herencia invisible | Nadie revisa metadata página por página | R7 |
+| Umami programado pero apagado en producción; `.env.example` con 5 de 31 variables y sin archivo para la web | Configuración no documentada | El código funciona sin las variables | R8 |
+| `motor-apu` y `motor-deformacion` sin `pydantic` declarado (#368) | Dependencia implícita | Funcionaba porque el venv local la tenía | R10 |
+
+## 2. Reglas
+
+Cada regla dice cómo se verifica. **Auto** = el CI falla si se rompe. **Revisión** = punto obligatorio de la plantilla del PR.
+
+| # | Regla | Cómo se verifica |
+|---|---|---|
+| **R1** | **Una sola fuente por dato normativo.** Una tabla de la norma (zonas sísmicas, coeficientes, precios) vive en un solo módulo; los demás la importan. Nunca se copia «resumida». | Revisión. Cada tabla cita su fuente y su vigencia (como `a4.py`). La matriz de coherencia (`docs/coherencia_motores.json`) declara qué magnitud produce cada motor. |
+| **R2** | **Nunca adivinar.** Si la norma necesita un dato que no llegó, se responde **422 diciendo cuál falta y qué norma lo pide**. Prohibido: valores centinela (`"?"`, `-1`, `"N/A"`), suponer el caso más común, o caer en silencio a otro método. | **Auto** (centinelas): `apps/api/tests/test_robustez_entradas.py`. Revisión para los respaldos silenciosos (`except: return default`, `dict.get(metodo, otro)`). |
+| **R3** | **Toda entrada física tiene frontera.** Cada campo numérico de un esquema declara `ge/gt/le/lt` y `allow_inf_nan=False`; los porcentajes llevan `le=100`, salvo excepción física escrita (la humedad gravimétrica). Las coherencias entre campos (N.º 4 ≥ N.º 200, IP ≤ LL, D10 ≤ D30 ≤ D60) van en un `model_validator`. | **Auto**: trinquete de campos sin límite (142 y solo puede bajar) y «todo porcentaje tiene máximo», en `test_robustez_entradas.py`. |
+| **R4** | **Las pruebas comparan contra una referencia independiente**, nunca contra la salida del propio código: solución analítica, ejemplo publicado, tabla oficial o cálculo a mano escrito en el comentario. Un número esperado sin fuente no es una prueba. | Revisión. En la plantilla del PR. |
+| **R5** | **Ningún 500 por datos del usuario.** Un error de dominio se lanza como `ValueError` en el motor y el router lo convierte en 422. | **Auto**: `test_robustez_entradas.py` manda a **todos** los endpoints POST de cálculo cinco cuerpos (vacío, ceros, negativos, justo en el borde declarado y enormes) y falla con un 500, si tarda más de 20 s o si devuelve un centinela. Los cuerpos se generan del esquema OpenAPI, así que un endpoint nuevo queda cubierto sin escribir nada. |
+| **R6** | **Cambiar un contrato es cambiar sus consumidores en el mismo PR.** Si cambian las entradas o salidas de un endpoint, se busca quién lo llama (`grep -rn "/ruta" apps/web/src packages/orquestador`) y se actualiza: formulario, textos, ayuda. La web muestra los 422 con `lib/error-api.ts`. | Revisión, con el diff de `docs/api/openapi.json` a la vista (el CI exige regenerarlo). |
+| **R7** | **Cada página web declara qué es para los buscadores:** indexable (canonical propio + sitemap) o `noindex`. Las páginas detrás del login son `noindex`. | **Auto**: `scripts/inventario/seo_web.py --verificar`. |
+| **R8** | **Toda variable de entorno está documentada**, y **todo lo que se anuncia está encendido en producción.** El código que lee una variable la tiene en su `.env.example` (nombre y valor seguro, nunca la clave). Después de cada despliegue se revisa la lista de §4. | **Auto** (documentación): `scripts/inventario/variables_entorno.py --verificar`. Revisión (producción): §4. |
+| **R9** | **Los archivos generados no se editan a mano, y los PR que los tocan se mergean de a uno.** `openapi.json`, `ENDPOINTS.md`, el catálogo del README, el registro y la matriz se regeneran. Tras mergear un PR que los cambia, el siguiente se actualiza con master y espera su CI antes del merge. | **Auto**: los `--verificar` del CI. Proceso: §3.7. |
+| **R10** | **Lo que un paquete importa, lo declara**, y **no hay ramas inalcanzables.** Las dependencias van en `requirements.txt` o `pyproject.toml`. Una rama que ninguna entrada válida alcanza es un defecto, no código de reserva. | **Auto**: el CI de motores instala cada paquete aislado. Medición: `pytest --cov --cov-branch` muestra las ramas que nunca se ejecutan. |
+| **R11** | **Un modelo solo responde dentro de su dominio.** Si la teoría no aplica (concreto fisurado con inercia bruta, mampostería con fórmulas de concreto), el resultado sale con `cumple = null` y una advertencia que cita la norma, o con `en_borde_dominio = true`. | Revisión adversaria (`docs/registro_motores.json`). |
+
+## 3. Pasos por tipo de cambio
+
+### 3.1 Motor nuevo o fórmula nueva
+1. Escribir primero la prueba con la referencia independiente (R4), en rojo.
+2. Implementar. Datos faltantes → `ValueError` que diga cuál (R2). Fuera del dominio del modelo → advertencia o `en_borde_dominio` (R11).
+3. Salida con `ResultadoMotor`: ecuación, referencia normativa y supuestos no vacíos.
+4. Esquema con fronteras en todos los campos (R3).
+5. Registrar en `docs/motores.json` lo que **no** cubre (límites con fuente) y regenerar el catálogo.
+6. Correr las pruebas del paquete y `test_robustez_entradas.py`.
+
+### 3.2 Tabla de datos normativos
+1. ¿Ya existe en otro módulo? Si sí, se importa (R1).
+2. Cotejar contra el documento oficial: al menos todas las capitales o todos los casos extremos, con una prueba que los recorra (como `tests/test_a4.py`).
+3. Citar la fuente, el decreto o resolución y la vigencia en el propio módulo.
+
+### 3.3 Endpoint nuevo o cambio de endpoint
+1. Router con `Depends(get_current_user)`, límite de tasa y `ValueError` → 422 (R5).
+2. Regenerar el contrato. Si el CI falla por versiones, se baja el artefacto `contrato-api` (ver `CONTRIBUTING.md`).
+3. Buscar y actualizar los consumidores: web, orquestador, MCP (R6).
+4. Salud del router (`/…/salud`) que diga lo que **no** expone.
+
+### 3.4 Página web
+1. Página pública: `metadata` con título, descripción, `alternates.canonical` y `openGraph.url`, y la ruta en `sitemap.ts`. Página privada: queda bajo `(app)` o `(auth)`, que ya son `noindex` (R7).
+2. Si la página es `"use client"`, la metadata va en un `layout.tsx` de servidor del mismo segmento.
+3. Formularios: los campos opcionales van con `required: false`; los errores se muestran con `mensajeDeError`.
+
+### 3.5 Variable de entorno, servicio externo o integración
+1. Documentar la variable en el `.env.example` de su aplicación (R8).
+2. Si apaga o enciende algo visible (analítica, pagos, Sentry, un motor), agregarla a la lista de §4.
+3. Configurarla en producción (Cloud Run o Vercel) la hace el responsable del proyecto, no un agente.
+
+### 3.6 Dependencia
+1. Declararla en el paquete que la importa (R10).
+2. Verificar la licencia (`scripts/inventario/verificar_licencias.py`: nada AGPL).
+
+### 3.7 Merge y despliegue
+1. Mergear solo los PR que el responsable nombra.
+2. De a uno cuando tocan archivos generados (R9): mergear, actualizar el siguiente con master, esperar el CI y mergear.
+3. Después del despliegue, revisar §4.
+
+### 3.8 RAG e ingesta
+Siguen las reglas de `CLAUDE.md`: verificar la vigencia de la norma antes de ingerir, comprobar con una consulta real de recuperación y correr las baterías `test_rag_*_regresion.py`.
+
+## 4. Lo que se anuncia y debe estar encendido en producción
+
+Revisar después de cada despliegue y una vez al mes. Si algo de la lista está apagado, se apaga también lo que se anuncia, o se enciende.
+
+| Qué | Cómo se comprueba | Estado al 2026-11-28 |
+|---|---|---|
+| Analítica Umami | `NEXT_PUBLIC_UMAMI_WEBSITE_ID` y `NEXT_PUBLIC_UMAMI_SCRIPT_URL` en Vercel; el script aparece en el HTML de la portada | **Apagada** (sin variables) |
+| Vercel Analytics | Panel de Vercel | Encendida |
+| Sentry (API y web) | `SENTRY_DSN` y `NEXT_PUBLIC_SENTRY_DSN`; la API avisa al arrancar si falta | Revisar |
+| Google Search Console | Propiedad verificada y sitemap enviado | **Sin verificar** (lo hace el responsable) |
+| Respaldo LLM (OpenAI) | Crédito disponible | **Sin crédito** |
+| Motor estructural | `ENABLE_ESTRUCTURAL` | Apagado por RAM (declarado en el catálogo) |
+| Pagos Wompi | Enlace de `NEXT_PUBLIC_WOMPI_CHECKOUT_URL` o el de `lib/freemium.ts`; aviso de modo prueba visible si aplica | Revisar |
+
+## 5. Mapa de StructAI y qué guarda cubre cada parte
+
+| Parte | Qué hace | Guardas automáticas | Hueco que queda |
+|---|---|---|---|
+| 21 motores de cálculo (`packages/motor-*`) | Cálculo determinista con norma citada | Pruebas por paquete, `ResultadoMotor`, catálogo y fichas verificados, robustez R3/R5 | 142 campos sin límite (trinquete); revisión adversaria pendiente en varios motores (`docs/registro_motores.json`) |
+| API (`apps/api`) | 125 endpoints, autenticación, límites de tasa | Contrato OpenAPI, trinquete de salida tipada, robustez, pruebas de routers | Los GET con parámetros y los endpoints de RAG/Supabase no pasan por la prueba de robustez |
+| RAG (`/ask`, `/consultar`) | Respuesta con fuentes normativas | Baterías de regresión NSR-10 y motores, detector de alucinación numérica, cobertura de ingesta | Generador de respaldo sin crédito; benchmark del enrutador (#169) |
+| Web (`apps/web`) | Portada, herramientas, app privada | Lint, build, E2E del chat, SEO (R7) | Solo el chat tiene E2E; los formularios de geopot, vías, aquai y gerencia no |
+| Datos y normas | Corpus NSR-10, NTC, A-4, precios | Cobertura de ingesta, vigencia de normas (`vigencia-normas.yml`), licencias | Auditoría completa de anexos A-4 (#189) |
+| Configuración y despliegue | Cloud Run, Vercel, Supabase | `.env.example` verificado (R8), escaneo de secretos | La lista de §4 es manual |
+
+## 6. Auditoría periódica (mensual)
+
+1. `pytest --cov --cov-branch` en cada motor: revisar las ramas que nunca se ejecutan (R10).
+2. Revisar `docs/registro_motores.json`: motores sin revisión adversaria.
+3. Bajar el trinquete `MAX_NUMERICOS_SIN_LIMITE` acotando campos (R3).
+4. La lista de §4.
+5. Un defecto nuevo en producción → una fila en §1 y su guarda.
