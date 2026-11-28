@@ -1,6 +1,8 @@
 {
   "_nota": "Declaraciones de qué magnitud físicas consume y produce cada motor. Una evidencia tiene la forma «ruta::texto»: el archivo debe existir y contener el texto, o la verificación falla. «acceso» dice cómo se obtiene la magnitud: endpoint (campo del contrato HTTP), adaptador (exige una transformación escrita aparte, p. ej. combinar cargas o armar la malla) o paquete (solo desde Python, sin endpoint). Un nodo con declaracion «pendiente» figura en la matriz pero no genera conexiones. Los motores futuros (estado planificado o bloqueado) se declaran con su intención y la evidencia es el documento que los plantea; nunca cuentan como funcionando.",
   "magnitudes": {
+    "velocidad_basica_viento_m_s": {"unidad": "m/s", "dominio": "positivo"},
+    "presion_viento_pa": {"unidad": "Pa", "dominio": "real"},
     "carga_muerta_kn_m": {"unidad": "kN/m", "dominio": "no_negativo"},
     "carga_viva_kn_m": {"unidad": "kN/m", "dominio": "no_negativo"},
     "municipio_codigo_dane": {"unidad": "-", "dominio": "categoria"},
@@ -204,7 +206,7 @@
     {"id": "motor-vias", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-gerencia", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-incendios", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
-    {"id": "motor-viento", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-viento", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /viento/presiones-componentes"], "entradas": [{"magnitud": "velocidad_basica_viento_m_s", "acceso": "endpoint", "evidencia": "packages/motor-viento/src/contrato_api.py::v_m_s"}], "salidas": [{"magnitud": "presion_viento_pa", "acceso": "endpoint", "evidencia": "packages/motor-viento/src/contrato_api.py::succion_neta_pa"}]},
     {"id": "motor-vulnerabilidad-vivienda", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-estructural", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-exploracion", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /exploracion/pre-diseno"], "entradas": [{"magnitud": "nivel_freatico_m", "acceso": "endpoint", "evidencia": "packages/motor-exploracion/src/contrato_api.py::nivel_freatico_medido_m"}], "salidas": [{"magnitud": "nivel_freatico_m", "acceso": "endpoint", "evidencia": "packages/motor-exploracion/src/contrato_api.py::r_nf"}]},

@@ -587,6 +587,14 @@ except Exception as e:
     log.warning(f"✗ motor-exploracion no disponible: {e}")
 
 try:
+    from routers.viento import router as viento_router
+    VIENTO_AVAILABLE = True
+    log.info("✓ motor-viento cargado")
+except Exception as e:
+    VIENTO_AVAILABLE = False
+    log.warning(f"✗ motor-viento no disponible: {e}")
+
+try:
     from routers.licuacion import router as licuacion_router
     LICUACION_AVAILABLE = True
     log.info("✓ motor-licuacion cargado")
@@ -862,6 +870,10 @@ if PILOTES_AVAILABLE:
 if EXPLORACION_AVAILABLE:
     app.include_router(exploracion_router)
     app.include_router(exploracion_router, prefix="/v1")
+
+if VIENTO_AVAILABLE:
+    app.include_router(viento_router)
+    app.include_router(viento_router, prefix="/v1")
 
 if LICUACION_AVAILABLE:
     app.include_router(licuacion_router)
