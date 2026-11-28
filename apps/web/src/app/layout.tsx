@@ -1,19 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
-import { Inter, JetBrains_Mono, Fraunces } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Fuentes servidas desde el repositorio (src/app/fonts, SIL OFL 1.1; ver fonts/FUENTES.md) en vez de
+// next/font/google: la descarga desde Google en cada compilación fallaba de forma intermitente en Vercel.
+// Son las versiones variables (eje de peso), así que cubren los pesos que antes se pedían uno por uno.
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-sans",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600"],
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono-latin-wght-normal.woff2",
+  weight: "100 800",
   variable: "--font-mono",
   display: "swap",
 });
@@ -21,9 +24,9 @@ const jetbrainsMono = JetBrains_Mono({
 // Serif editorial para el titular de la landing (hero) — carácter
 // institucional, en contraste deliberado con Inter (cuerpo) y JetBrains
 // Mono (datos/citas). No se usa en el resto de la app.
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: ["500", "600"],
+const fraunces = localFont({
+  src: "./fonts/fraunces-latin-wght-normal.woff2",
+  weight: "100 900",
   variable: "--font-display",
   display: "swap",
 });
