@@ -169,7 +169,7 @@ export default function AquAIPanel() {
     <div className="flex flex-col gap-3 h-full overflow-y-auto px-4 py-4">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-concrete-300 uppercase tracking-wide flex items-center gap-2">
-          <Droplets size={14} /> AquAI · RAS 2000
+          <Droplets size={14} /> AquAI · Res. 0330
         </h2>
         <span className="text-xs text-concrete-500">Hidrosanitario · Tubará</span>
       </div>

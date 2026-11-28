@@ -6,7 +6,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 [![Estado en vivo](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fstructai-api-235651108862.us-east1.run.app%2Fdata-status&query=%24.corpus_normativo.nsr10_chunks.chunks&label=chunks%20NSR-10%20en%20vivo&color=16a34a)](https://structai-api-235651108862.us-east1.run.app/data-status)
 
-**StructAI** responde preguntas de ingeniería civil citando la norma colombiana exacta (NSR-10, NTC, RAS 2000, INVIAS) con capítulo y numeral, calcula con motores determinísticos y consulta datos oficiales abiertos del territorio. Si la información no está cargada, lo dice en lugar de inventarla. Piloto en producción en [structai.online](https://www.structai.online); plan gratuito con la NSR-10 completa. *Construdata* es el nombre interno del repositorio.
+**StructAI** responde preguntas de ingeniería civil citando la norma colombiana exacta (NSR-10, NTC, Res. 0330 de 2017, INVIAS) con capítulo y numeral, calcula con motores determinísticos y consulta datos oficiales abiertos del territorio. Si la información no está cargada, lo dice en lugar de inventarla. Piloto en producción en [structai.online](https://www.structai.online); plan gratuito con la NSR-10 completa. *Construdata* es el nombre interno del repositorio.
 
 ## Qué resuelve
 
@@ -141,6 +141,6 @@ Arquitectura, estructura del monorepo, despliegue y secrets: [`docs/DETALLE_TECN
 
 ## Colaboración, cita y licencia
 
-Seguridad: [`SECURITY.md`](SECURITY.md). Se buscan alianzas con universidades, gremios y cámaras de comercio, sobre todo para la revisión técnica independiente: [`docs/contacto-institucional.md`](docs/contacto-institucional.md). Acceso educativo gratuito para programas de ingeniería civil. Para citar, usa el DOI de arriba o [`CITATION.cff`](CITATION.cff).
+Seguridad: [`SECURITY.md`](SECURITY.md). Si trabajas con un agente de programación (Codex, Cursor, Claude Code), sus reglas están en [`AGENTS.md`](AGENTS.md). Se buscan alianzas con universidades, gremios y cámaras de comercio, sobre todo para la revisión técnica independiente: [`docs/contacto-institucional.md`](docs/contacto-institucional.md). Acceso educativo gratuito para programas de ingeniería civil. Para citar, usa el DOI de arriba o [`CITATION.cff`](CITATION.cff).
 
 Propiedad de Wilmer José Pérez Orozco, ver [`LICENSE`](LICENSE). Repositorio público con fines de demostración técnica, portafolio y colaboración académica; no es software de código abierto.

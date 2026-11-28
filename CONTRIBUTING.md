@@ -90,3 +90,12 @@ Para un cambio grande/riesgoso en el frontend:
 3. Revisar el preview, y recién ahí mergear.
 
 `apps/api` en Google Cloud Run (cutover real desde DigitalOcean el 2026-09-01) no tiene este flujo todavía — el deploy es manual (`gcloud run deploy`), sin trigger de CI/CD ni de staging. Un ambiente de staging real de backend requeriría un segundo servicio de Cloud Run (costo mensual real, aunque bajo) y, para no arriesgar datos de producción, un segundo proyecto de Supabase — evaluado, no implementado por costo/complejidad frente al beneficio en esta etapa del piloto.
+
+## Secretos
+
+El CI corre `gitleaks` en cada PR y en cada push a `master` (`.github/workflows/secretos.yml`, reglas en `.gitleaks.toml`). Si marca una línea:
+
+1. **Rota la clave** en su servicio (Groq, Supabase, Google Cloud, etc.). Borrarla en otro commit no basta: sigue en el historial.
+2. Si es un falso positivo (un ejemplo o un valor ficticio), agrégalo a `.gitleaks.toml` con un comentario que explique por qué.
+
+El historial completo se revisa a mano desde Actions → Secretos → *Run workflow* con "historial" activado. Las reglas para agentes de código están en [`AGENTS.md`](AGENTS.md).
