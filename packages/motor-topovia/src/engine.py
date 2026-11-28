@@ -192,6 +192,16 @@ def area_seccion(puntos: list[tuple[float, float]], ancho_corona: float) -> tupl
         x1, y1 = sorted_pts[i]
         x2, y2 = sorted_pts[i + 1]
         dx = x2 - x1
+        if y1 * y2 < 0:
+            # El terreno cruza la rasante dentro del tramo: se parte en el punto de cruce para no
+            # compensar corte con relleno dentro del mismo trapecio.
+            xc = dx * y1 / (y1 - y2)
+            for a in (xc * y1 / 2.0, (dx - xc) * y2 / 2.0):
+                if a > 0:
+                    area_corte += a
+                else:
+                    area_relleno += -a
+            continue
         area_trap = dx * (y1 + y2) / 2.0
 
         if area_trap > 0:

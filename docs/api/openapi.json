@@ -3107,13 +3107,11 @@
       "type": "string"
      },
      "parametros_idf": {
-      "additionalProperties": true,
       "description": "Coeficientes a, b, n de la curva IDF regional usada",
       "title": "Parametros Idf",
       "type": "object"
      },
      "sensibilidad_tc": {
-      "additionalProperties": true,
       "description": "Caudal con Tc mínimo de 3 y de 10 min (Art. 135); el caudal principal no cambia",
       "title": "Sensibilidad Tc",
       "type": "object"
@@ -5161,7 +5159,6 @@
       "$ref": "#/components/schemas/ServicioTarifario"
      },
      "suscriptores_por_estrato": {
-      "additionalProperties": true,
       "description": "{'1': 120, '2': 80, '3': 50, ...}",
       "title": "Suscriptores Por Estrato",
       "type": "object"
@@ -5219,7 +5216,6 @@
       "type": "array"
      },
      "campos_sui": {
-      "additionalProperties": true,
       "description": "Estructura lista para copiar/pegar en el portal SUI",
       "title": "Campos Sui",
       "type": "object"
@@ -5458,6 +5454,40 @@
     "title": "SaludMotor",
     "type": "object"
    },
+   "SaludTopovia": {
+    "properties": {
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "metodos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Metodos",
+      "type": "array"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     },
+     "no_expuesto": {
+      "items": {
+       "type": "string"
+      },
+      "title": "No Expuesto",
+      "type": "array"
+     }
+    },
+    "required": [
+     "estado",
+     "motor",
+     "metodos",
+     "no_expuesto"
+    ],
+    "title": "SaludTopovia",
+    "type": "object"
+   },
    "SaludViento": {
     "properties": {
      "estado": {
@@ -5490,6 +5520,35 @@
      "no_expuesto"
     ],
     "title": "SaludViento",
+    "type": "object"
+   },
+   "SeccionEntrada": {
+    "properties": {
+     "abscisa_m": {
+      "maximum": 1000000.0,
+      "minimum": 0.0,
+      "title": "Abscisa M",
+      "type": "number"
+     },
+     "puntos": {
+      "description": "(distancia al eje m, terreno − plantilla m); positivo = corte, negativo = relleno. La plantilla incluye corona y taludes de diseño",
+      "items": {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      "maxItems": 200,
+      "minItems": 2,
+      "title": "Puntos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "abscisa_m",
+     "puntos"
+    ],
+    "title": "SeccionEntrada",
     "type": "object"
    },
    "ServicioTarifario": {
@@ -6197,6 +6256,44 @@
      "KtLt_mm"
     ],
     "title": "SolicitudCompresion",
+    "type": "object"
+   },
+   "SolicitudCurva": {
+    "properties": {
+     "deflexion_deg": {
+      "description": "Ángulo de deflexión Δ en el PI",
+      "exclusiveMaximum": 180.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Deflexion Deg",
+      "type": "number"
+     },
+     "intervalo_m": {
+      "description": "Longitud de arco entre estacas",
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Intervalo M",
+      "type": "number"
+     },
+     "pi_abscisa_m": {
+      "maximum": 1000000.0,
+      "minimum": 0.0,
+      "title": "Pi Abscisa M",
+      "type": "number"
+     },
+     "radio_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000.0,
+      "title": "Radio M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "radio_m",
+     "deflexion_deg",
+     "pi_abscisa_m",
+     "intervalo_m"
+    ],
+    "title": "SolicitudCurva",
     "type": "object"
    },
    "SolicitudDiferencial": {
@@ -7473,6 +7570,63 @@
     "title": "SolicitudPilotes",
     "type": "object"
    },
+   "SolicitudPoligonal": {
+    "properties": {
+     "azimut_inicial_deg": {
+      "description": "Azimut del lado del primer vértice al segundo",
+      "exclusiveMaximum": 360.0,
+      "minimum": 0.0,
+      "title": "Azimut Inicial Deg",
+      "type": "number"
+     },
+     "este_inicial_m": {
+      "title": "Este Inicial M",
+      "type": "number"
+     },
+     "metodo": {
+      "enum": [
+       "bowditch",
+       "transito"
+      ],
+      "title": "Metodo",
+      "type": "string"
+     },
+     "norte_inicial_m": {
+      "title": "Norte Inicial M",
+      "type": "number"
+     },
+     "orden": {
+      "enum": [
+       "primer_orden",
+       "segundo_orden",
+       "tercer_orden",
+       "topografico",
+       "preliminar"
+      ],
+      "title": "Orden",
+      "type": "string"
+     },
+     "vertices": {
+      "items": {
+       "$ref": "#/components/schemas/VerticeEntrada"
+      },
+      "maxItems": 200,
+      "minItems": 3,
+      "title": "Vertices",
+      "type": "array"
+     }
+    },
+    "required": [
+     "vertices",
+     "azimut_inicial_deg",
+     "norte_inicial_m",
+     "este_inicial_m",
+     "orden",
+     "metodo"
+    ],
+    "title": "SolicitudPoligonal",
+    "type": "object"
+   },
    "SolicitudPortante": {
     "properties": {
      "B_m": {
@@ -8353,6 +8507,32 @@
     "title": "SolicitudViga",
     "type": "object"
    },
+   "SolicitudVolumenes": {
+    "properties": {
+     "factor_conversion_corte": {
+      "description": "Volumen de terraplén compactado que da 1 m³ de corte en banco (lo fija el estudio de suelos)",
+      "exclusiveMinimum": 0.3,
+      "maximum": 2.0,
+      "title": "Factor Conversion Corte",
+      "type": "number"
+     },
+     "secciones": {
+      "items": {
+       "$ref": "#/components/schemas/SeccionEntrada"
+      },
+      "maxItems": 2000,
+      "minItems": 2,
+      "title": "Secciones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "secciones",
+     "factor_conversion_corte"
+    ],
+    "title": "SolicitudVolumenes",
+    "type": "object"
+   },
    "SolicitudZapata": {
     "properties": {
      "Mx_serv": {
@@ -8666,7 +8846,6 @@
       "type": "number"
      },
      "ejemplo_factura": {
-      "additionalProperties": true,
       "description": "Factura ejemplo para un suscriptor estrato 3 con consumo medio",
       "title": "Ejemplo Factura",
       "type": "object"
@@ -9309,7 +9488,6 @@
       "type": "array"
      },
      "vigencia": {
-      "additionalProperties": true,
       "title": "Vigencia",
       "type": "object"
      }
@@ -9320,6 +9498,37 @@
      "no_verificado"
     ],
     "title": "VerificacionRes0330Response",
+    "type": "object"
+   },
+   "VerticeEntrada": {
+    "properties": {
+     "angulo_interior_deg": {
+      "description": "Ángulo interior en el vértice, grados decimales",
+      "exclusiveMaximum": 360.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Angulo Interior Deg",
+      "type": "number"
+     },
+     "distancia_al_siguiente_m": {
+      "description": "Distancia horizontal al vértice siguiente",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000.0,
+      "title": "Distancia Al Siguiente M",
+      "type": "number"
+     },
+     "id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "angulo_interior_deg",
+     "distancia_al_siguiente_m"
+    ],
+    "title": "VerticeEntrada",
     "type": "object"
    },
    "ZonaIncendio": {
@@ -10504,7 +10713,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -12936,6 +13144,162 @@
     ]
    }
   },
+  "/topovia/curva-circular": {
+   "post": {
+    "operationId": "endpoint_curva_topovia_curva_circular_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCurva"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "$ref": "#/components/schemas/ResultadoMotor"
+         },
+         "title": "Response Endpoint Curva Topovia Curva Circular Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Elementos y replanteo por deflexiones de una curva circular simple",
+    "tags": [
+     "TopoVía"
+    ]
+   }
+  },
+  "/topovia/poligonal-cerrada": {
+   "post": {
+    "operationId": "endpoint_poligonal_topovia_poligonal_cerrada_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPoligonal"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "$ref": "#/components/schemas/ResultadoMotor"
+         },
+         "title": "Response Endpoint Poligonal Topovia Poligonal Cerrada Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cierre y compensación de una poligonal cerrada (Bowditch o Tránsito)",
+    "tags": [
+     "TopoVía"
+    ]
+   }
+  },
+  "/topovia/salud": {
+   "get": {
+    "operationId": "salud_topovia_salud_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaludTopovia"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Salud",
+    "tags": [
+     "TopoVía"
+    ]
+   }
+  },
+  "/topovia/volumenes": {
+   "post": {
+    "operationId": "endpoint_volumenes_topovia_volumenes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudVolumenes"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "$ref": "#/components/schemas/ResultadoMotor"
+         },
+         "title": "Response Endpoint Volumenes Topovia Volumenes Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Volúmenes de corte y relleno por áreas medias y diagrama de masas",
+    "tags": [
+     "TopoVía"
+    ]
+   }
+  },
   "/v1/acero-frio/perfil-c/arrugamiento": {
    "post": {
     "operationId": "endpoint_arrugamiento_v1_acero_frio_perfil_c_arrugamiento_post",
@@ -14058,7 +14422,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -16487,6 +16850,162 @@
     "summary": "Sitio Por Coordenada",
     "tags": [
      "GeoPot"
+    ]
+   }
+  },
+  "/v1/topovia/curva-circular": {
+   "post": {
+    "operationId": "endpoint_curva_v1_topovia_curva_circular_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCurva"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "$ref": "#/components/schemas/ResultadoMotor"
+         },
+         "title": "Response Endpoint Curva V1 Topovia Curva Circular Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Elementos y replanteo por deflexiones de una curva circular simple",
+    "tags": [
+     "TopoVía"
+    ]
+   }
+  },
+  "/v1/topovia/poligonal-cerrada": {
+   "post": {
+    "operationId": "endpoint_poligonal_v1_topovia_poligonal_cerrada_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPoligonal"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "$ref": "#/components/schemas/ResultadoMotor"
+         },
+         "title": "Response Endpoint Poligonal V1 Topovia Poligonal Cerrada Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cierre y compensación de una poligonal cerrada (Bowditch o Tránsito)",
+    "tags": [
+     "TopoVía"
+    ]
+   }
+  },
+  "/v1/topovia/salud": {
+   "get": {
+    "operationId": "salud_v1_topovia_salud_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaludTopovia"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Salud",
+    "tags": [
+     "TopoVía"
+    ]
+   }
+  },
+  "/v1/topovia/volumenes": {
+   "post": {
+    "operationId": "endpoint_volumenes_v1_topovia_volumenes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudVolumenes"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "$ref": "#/components/schemas/ResultadoMotor"
+         },
+         "title": "Response Endpoint Volumenes V1 Topovia Volumenes Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Volúmenes de corte y relleno por áreas medias y diagrama de masas",
+    "tags": [
+     "TopoVía"
     ]
    }
   },

@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 121 |
-| Con esquema de salida declarado | 21 |
+| Endpoints (sin contar la copia en `/v1`) | 125 |
+| Con esquema de salida declarado | 25 |
 | Sin esquema de salida (devuelven un `dict` libre) | 100 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 100 |
 
@@ -43,6 +43,7 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | Proyecto (DAG) | 2 | 0 |
 | Redes hidráulicas | 4 | 0 |
 | Sistema | 2 | 0 |
+| TopoVía | 4 | 4 |
 | Viento | 2 | 2 |
 | Vulnerabilidad Vivienda | 3 | 0 |
 | Vías | 20 | 0 |
@@ -247,6 +248,15 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 |---|---|---|---|---|
 | GET | `/data-status` | — | — | Data Status |
 | GET | `/health` | — | — | Health |
+
+## TopoVía
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/topovia/curva-circular` | SolicitudCurva | Dict[str, ResultadoMotor] | Elementos y replanteo por deflexiones de una curva circular simple |
+| POST | `/topovia/poligonal-cerrada` | SolicitudPoligonal | Dict[str, ResultadoMotor] | Cierre y compensación de una poligonal cerrada (Bowditch o Tránsito) |
+| GET | `/topovia/salud` | — | SaludTopovia | Salud |
+| POST | `/topovia/volumenes` | SolicitudVolumenes | Dict[str, ResultadoMotor] | Volúmenes de corte y relleno por áreas medias y diagrama de masas |
 
 ## Viento
 
