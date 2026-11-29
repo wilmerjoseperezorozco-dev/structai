@@ -908,6 +908,12 @@
       "title": "Riesgo Reducido",
       "type": "number"
      },
+     "tipo": {
+      "default": "vivienda",
+      "description": "«vivienda»: opción por vivienda; «grupo»: obra que cubre todas las viviendas del grupo.",
+      "title": "Tipo",
+      "type": "string"
+     },
      "viviendas": {
       "title": "Viviendas",
       "type": "integer"
@@ -3051,6 +3057,15 @@
       "title": "Id",
       "type": "string"
      },
+     "obras_grupo": {
+      "description": "Obras que cubren todo el grupo; se elige a lo sumo una por grupo y se combina con las opciones por vivienda (#394).",
+      "items": {
+       "$ref": "#/components/schemas/ObraGrupo"
+      },
+      "maxItems": 5,
+      "title": "Obras Grupo",
+      "type": "array"
+     },
      "ocupantes_por_vivienda": {
       "default": 1.0,
       "exclusiveMinimum": 0.0,
@@ -4607,6 +4622,38 @@
      "cota_m"
     ],
     "title": "NudoRed",
+    "type": "object"
+   },
+   "ObraGrupo": {
+    "description": "Una obra que cubre TODAS las viviendas del grupo (p. ej. estabilización de la ladera, drenaje, muro) (#394).",
+    "properties": {
+     "costo_total": {
+      "description": "Costo total de la obra en pesos (COP), no por vivienda.",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000000000000.0,
+      "title": "Costo Total",
+      "type": "number"
+     },
+     "factor_riesgo": {
+      "description": "Fracción del riesgo que queda en cada vivienda del grupo después de la obra (se multiplica por el riesgo con o sin intervención de la vivienda).",
+      "exclusiveMaximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Factor Riesgo",
+      "type": "number"
+     },
+     "nombre": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nombre",
+     "costo_total",
+     "factor_riesgo"
+    ],
+    "title": "ObraGrupo",
     "type": "object"
    },
    "OpcionIntervencion": {
