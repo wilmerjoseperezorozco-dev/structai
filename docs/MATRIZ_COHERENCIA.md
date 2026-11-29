@@ -2,7 +2,7 @@
 
 Generado por `scripts/inventario/matriz_coherencia.py` desde [coherencia_motores.json](coherencia_motores.json); no editar a mano. Dos nodos se conectan cuando una magnitud que produce uno (con su unidad) es una que consume el otro. **Coherente no significa probado**: solo las cadenas de la sección «Cadenas probadas» tienen una prueba que las ejecuta.
 
-- Motores implementados: 22; con declaración completa: 15; **pendientes de declarar: 7** (`motor-vias`, `motor-gerencia`, `motor-incendios`, `motor-vulnerabilidad-vivienda`, `motor-priorizacion`, `motor-estructural`, `motor-deformacion`). Lo no declarado no genera conexiones: no se infiere nada.
+- Motores implementados: 23; con declaración completa: 15; **pendientes de declarar: 8** (`motor-vias`, `motor-gerencia`, `motor-incendios`, `motor-vulnerabilidad-vivienda`, `motor-priorizacion`, `motor-escombros`, `motor-estructural`, `motor-deformacion`). Lo no declarado no genera conexiones: no se infiere nada.
 - Motores futuros (planificados o bloqueados): 5. Nunca se cuentan como funcionando.
 - Magnitudes del vocabulario: 63, cada una con unidad y dominio físico.
 
@@ -88,6 +88,7 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 | `motor-aquai` | motor | implementado | completa | 4 | 2 | no |
 | `motor-concreto` | motor | implementado | completa | 10 | 7 | sí |
 | `motor-deformacion` | motor | implementado | **?** pendiente | 0 | 0 | no |
+| `motor-escombros` | motor | implementado | **?** pendiente | 0 | 0 | no |
 | `motor-estructural` | motor | implementado | **?** pendiente | 0 | 0 | no |
 | `motor-exploracion` | motor | implementado | completa | 1 | 1 | no |
 | `motor-geopot` | motor | implementado | completa | 1 | 2 | no |

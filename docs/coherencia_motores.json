@@ -214,6 +214,7 @@
     {"id": "motor-viento", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /viento/presiones-componentes"], "entradas": [{"magnitud": "velocidad_basica_viento_m_s", "acceso": "endpoint", "evidencia": "packages/motor-viento/src/contrato_api.py::v_m_s"}], "salidas": [{"magnitud": "presion_viento_pa", "acceso": "endpoint", "evidencia": "packages/motor-viento/src/contrato_api.py::succion_neta_pa"}]},
     {"id": "motor-vulnerabilidad-vivienda", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-priorizacion", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-escombros", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-estructural", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-exploracion", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /exploracion/pre-diseno"], "entradas": [{"magnitud": "nivel_freatico_m", "acceso": "endpoint", "evidencia": "packages/motor-exploracion/src/contrato_api.py::nivel_freatico_medido_m"}], "salidas": [{"magnitud": "nivel_freatico_m", "acceso": "endpoint", "evidencia": "packages/motor-exploracion/src/contrato_api.py::r_nf"}]},
     {
