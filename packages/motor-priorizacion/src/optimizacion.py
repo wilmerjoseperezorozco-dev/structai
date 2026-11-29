@@ -96,7 +96,7 @@ def _modelo(grupos: list[GrupoVivienda], presupuesto: float, alfa: float, efecti
         for oi, o in enumerate(g.opciones):
             eo = _efect(efectividad, g.id, o.nombre)
             for ki, queda in enumerate(ramas):
-                tipo.append("x"); ref.append((gi, oi, ki)); costo.append(o.costo_por_vivienda * factor_costo); cota.append(g.viviendas)
+                tipo.append("x"); ref.append((gi, oi, ki)); costo.append(o.costo_total_por_vivienda * factor_costo); cota.append(g.viviendas)
                 benef.append(g.ocupantes_por_vivienda * eo * (g.riesgo_base - o.riesgo_residual) * queda)
         for ki, k in enumerate(g.obras_grupo, start=1):
             tipo.append("y"); ref.append((gi, ki)); costo.append(k.costo_total * factor_costo); cota.append(1)

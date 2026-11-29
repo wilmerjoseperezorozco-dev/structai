@@ -4659,6 +4659,20 @@
    "OpcionIntervencion": {
     "description": "Una intervención posible para las viviendas de un grupo (p. ej. «reforzamiento de muros», «reconstrucción»).",
     "properties": {
+     "costo_escombro_por_vivienda": {
+      "anyOf": [
+       {
+        "maximum": 10000000000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo para demoler_reconstruir: costo del escombro por vivienda en COP (demolición, cargue, transporte, disposición y asbesto), que se suma a costo_por_vivienda. 0 si ya está incluido en ese costo; sin declarar, el motor advierte (#390).",
+      "title": "Costo Escombro Por Vivienda"
+     },
      "costo_por_vivienda": {
       "description": "Costo por vivienda en pesos (COP), por ejemplo desde los APU.",
       "exclusiveMinimum": 0.0,
@@ -4678,6 +4692,16 @@
       "minimum": 0.0,
       "title": "Riesgo Residual",
       "type": "number"
+     },
+     "tipo": {
+      "default": "intervencion",
+      "description": "«demoler_reconstruir» marca la opción de demoler la vivienda y construirla de nuevo (#390).",
+      "enum": [
+       "intervencion",
+       "demoler_reconstruir"
+      ],
+      "title": "Tipo",
+      "type": "string"
      }
     },
     "required": [

@@ -85,7 +85,7 @@
      "normas": ["NSR-10 Título E", "AIS (2004), manual de evaluación de vivienda"], "rutas": ["/vulnerabilidad-vivienda"],
      "limites": ["Versión 0 determinística, sin aprendizaje automático; no es una adaptación de FEMA P-154 (#51)."]},
     {"paquete": "motor-priorizacion", "nombre": "Priorización de vivienda",
-     "que_calcula": "Qué viviendas intervenir primero y con qué intervención cuando el presupuesto no alcanza: mochila entera con opciones excluyentes y obras que cubren todo un grupo (p. ej. estabilizar una ladera, #394), equidad por zona, curva de presupuesto y sensibilidad.",
+     "que_calcula": "Qué viviendas intervenir primero y con qué intervención cuando el presupuesto no alcanza: mochila entera con opciones excluyentes y obras que cubren todo un grupo (p. ej. estabilizar una ladera, #394), la opción demoler y reconstruir con el costo del escombro declarado (#390), equidad por zona, curva de presupuesto y sensibilidad.",
      "normas": ["Sin norma que fije el método (literatura de carteras de reforzamiento)"], "rutas": ["/priorizacion"],
      "limites": ["El índice de riesgo por vivienda lo declara el usuario. La calculadora de fragilidad (riesgo.py) está verificada solo analíticamente: ningún caso colombiano publicado fue reproducible (#379).",
                  "Dice cuántas viviendas de cada grupo intervenir, no cuáles; no asigna subsidios ni declara una vivienda segura (#378).", "El factor de riesgo de una obra de grupo lo declara el usuario; el motor no estima cuánto reduce una estabilización (#394)."]},
