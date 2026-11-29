@@ -1,0 +1,122 @@
+# E0 escombros: costos, coeficientes y metas (#389)
+
+Rama de escombros del terremoto del 10 de agosto de 2026 (#388, épica #376). Fecha: 2026-11-29.
+
+**Criterio de cierre del #389:** cada dato lleva su fuente o queda declarado «no encontrado». Con eso se responde, con números, si demoler cuesta más que construir.
+
+Leyenda:
+- **Verificado:** leído en la fuente primaria.
+- **Secundario:** cifra citada por una revisión; el estudio original no se leyó.
+- **No encontrado:** se buscó y no apareció una cifra publicada.
+
+## 1. Costos por m³ en las zonas afectadas
+
+### 1.1 Demolición y transporte: INVIAS 2026-1 (verificado)
+
+Fuente: INVIAS, *Análisis de Precios Unitarios Regionalizados de Referencia*, periodo 2026-1, en [invias.gov.co](https://www.invias.gov.co/publicaciones/4149/analisis-de-precios-unitarios-apu-regionalizados-de-referencia/). Los valores se leyeron de las tablas de StructAI que ingieren esos APU. El detalle de las 24 provincias está en [`data/escombros/e0_costos_invias_2026_1.json`](../../data/escombros/e0_costos_invias_2026_1.json).
+
+| Ítem INVIAS | Unidad | Rango en Valle, Risaralda, Quindío, Caldas y Chocó (costo directo, COP) |
+|---|---|---|
+| 201.5 Demolición de edificaciones, elemento a elemento y mecanizada, con cimientos | m³ | 81.876 – 154.786 |
+| 201.7 Demolición controlada y mecanizada de estructuras de concreto reforzado | m³ | 166.022 – 249.471 |
+| T0010032 Transporte de materiales de demolición y RCD | m³·km | 975 – 1.870 |
+| T0100037 Transporte de materiales RCD | t·km | 972 – 1.730 |
+
+Límites de estos precios:
+- Son **costo directo**, sin AIU ni IVA.
+- Son precios de obra vial **convencional**. No cubren la demolición de alto riesgo después del sismo (edificio con colapso parcial, apuntalamiento, demolición selectiva desde arriba).
+- No se verificó si el m³ de medida es en sitio o suelto (lo define la especificación INVIAS Art. 201).
+- Tampoco se verificó a qué provincia INVIAS pertenece cada capital; por eso se da el rango departamental.
+
+### 1.2 Lo que el INVIAS no cubre
+
+| Concepto | Estado | Lo más cercano |
+|---|---|---|
+| Disposición en escombrera (COP/m³), en Cali, Pereira, Armenia, Manizales y Quibdó | **No encontrado** | La Alcaldía de Cali dice que recoger y transportar 1 m³ cuesta «alrededor de $50.000». La página tiene más de 3 años y esa cifra no es de disposición. También dice que los sitios de disposición final autorizados están en Candelaria, Puerto Tejada y Palmira ([cali.gov.co](https://www.cali.gov.co/serviciospublicos/publicaciones/178524/aprende-como-disponer-adecuadamente-tus-escombros/)). |
+| Demolición de alto riesgo (COP/m³) | **No encontrado** | Cali tiene 105 demoliciones aprobadas y 25 ejecutadas al 2026-11-25 ([boletín de la Alcaldía](https://www.cali.gov.co/boletines/publicaciones/195675/asi-avanza-en-cali-la-demolicion-de-edificaciones-afectadas-por-el-terremoto-del-10-de-agosto/)), pero sin costos. Los contratos de esas demoliciones en SECOP son la fuente a revisar, en agregado y con seudónimos (regla vigente). |
+| Gestión de asbesto (retiro, transporte, celda de seguridad) | **No encontrado** | Los gestores autorizados no publican tarifas ([Gestam](https://gestam.com.co/gestion-integral-de-asbesto/), [TWM](https://twm.com.co/gestion-segura-de-asbesto/)). El único manejo autorizado es la disposición en celda de seguridad, según MinAmbiente ([Informe RESPEL 2022](https://quimicos.minambiente.gov.co/wp-content/uploads/2024/09/Informe-Respel_2022-2.pdf)). |
+| Trituración fija o móvil (COP/t) | **No encontrado** (actual) | Un estudio de Boyacá de 2022 da trituración de $7.000/m³ en la producción de arena ([UPB](https://repository.upb.edu.co/server/api/core/bitstreams/9ce6b45a-24e8-48b7-8831-434800912192/content)). La UPME estima la inversión de una planta móvil de 440 t/h ([UPME](https://bdigital.upme.gov.co/bitstream/handle/001/1435/Entregable%204_S%C3%ADntesis.pdf?isAllowed=y&sequence=4)). Ninguno de los dos da un costo por tonelada vigente. |
+
+## 2. Coeficientes de generación de escombros
+
+No apareció ningún estudio colombiano de **demolición** por tipología. Los índices colombianos publicados son de **construcción** nueva, y varían más de diez veces entre ciudades:
+
+| Fuente | Tipo | Valor | Estado |
+|---|---|---|---|
+| Villavicencio ([ResearchGate](https://www.researchgate.net/publication/324686282_ESTIMACION_DE_GENERACION_Y_COMPOSICION_DE_RESIDUOS_DE_CONSTRUCCION_EN_LA_CIUDAD_DE_VILLAVICENCIO)) | construcción residencial | 0,144 m³/m² | secundario |
+| Sincelejo ([Dialnet](https://dialnet.unirioja.es/descarga/articulo/9423084.pdf)) | construcción de vivienda | 0,014 – 0,017 m³/m² | secundario |
+| Barrancabermeja ([UNAD](https://repository.unad.edu.co/handle/10596/42660)) | escombrera municipal | 0,219 m³/m² | secundario |
+| Valle de Aburrá, según una revisión ([Pascual Bravo](https://revistas.pascualbravo.edu.co/index.php/cintex/article/download/52/54)) | vivienda | ~1,35 m³/m² | secundario |
+
+Para **demolición**, solo hay valores internacionales:
+
+| Tipología | Peso (kg/m² construido) | Volumen (m³/m²) | Fuente | Estado |
+|---|---|---|---|---|
+| Mampostería portante | 302 – 664 | 0,126 de concreto + 0,617 de mampostería | Revisión que cita un estudio global; caso de Chennai ([ScienceDirect](https://www.sciencedirect.com/topics/earth-and-planetary-sciences/demolition-waste)) | secundario |
+| Pórticos de concreto reforzado | 805 – 1.371 | 0,281 de concreto + 0,280 de mampostería | ídem | secundario |
+| Madera | 195 – 725 | — | ídem | secundario |
+| Bahareque | **No encontrado** | — | — | — |
+| Mampostería confinada vs. no confinada | **No encontrado** (no se separan en la literatura leída) | — | — | — |
+
+## 3. Composición y asbesto
+
+- **Composición:** las revisiones dan rangos muy amplios: concreto 12–40 %, mampostería 8–54 %, madera 2–4 % y metal 0,2–8 % ([ScienceDirect](https://www.sciencedirect.com/topics/earth-and-planetary-sciences/demolition-waste)). Son secundarios y de otros países. **No se encontró una composición colombiana por tipología.**
+- **Asbesto: Ley 1968 de 2019** ([SUIN-Juriscol](https://www.suin-juriscol.gov.co/viewDocument.asp?ruta=Leyes/30036642), verificado en resúmenes oficiales).
+  - Prohíbe producir, comercializar e importar asbesto y sus productos desde el **1 de enero de 2021**.
+  - **No** obliga a retirar el asbesto ya instalado en una fecha fija; la sustitución queda a una política pública.
+  - **Edad de probable presencia:** no se encontró un estudio que la fije. Como regla operativa no verificada, todo elemento de fibrocemento instalado antes de 2021 se trata como sospechoso hasta muestrearlo.
+
+## 4. Res. 0472 de 2017, modificada por la Res. 1257 de 2021 (verificado)
+
+Fuente: el texto compilado en el gestor normativo de la CRA ([Res. 1257](https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_1257_2021.htm), [Res. 0472](https://normas.cra.gov.co/gestor/docs/resolucion_minambienteds_0472_2017.htm)). La Res. 1257 se publicó en el Diario Oficial 51.867 del 23 de noviembre de 2021.
+
+**Metas de aprovechamiento para grandes generadores (art. 19).** Se miden en porcentaje **en peso del total de RCD generado en la obra**, en el año en que termina el proyecto, sin contar los productos de excavación.
+
+| Fecha de cumplimiento | Municipio de categoría especial | Categorías 1, 2 y 3 | Categorías 4, 5 y 6 |
+|---|---|---|---|
+| 1 de enero de 2023 | 25 % | 15 % | 5 % |
+| 1 de enero de 2026 | 50 % | 30 % | 20 % |
+| 1 de enero de 2030 | 75 % | 60 % | 40 % |
+
+- Si la obra abarca municipios de categorías distintas, se aplica la meta más exigente.
+- Si no hay báscula, el peso se calcula con las densidades de la Tabla B.3.2-1 de la NSR-10.
+- **Gran generador:** obra con licencia de construcción en cualquier modalidad (o licencia ambiental) y **≥ 2.000 m²** construidos. La norma no nombra la demolición de forma explícita. Que la licencia de demolición cuente como una modalidad (Decreto 1077 de 2015) no se verificó.
+- Los RCD contaminados con residuos peligrosos siguen la norma especial, y está prohibido mezclarlos con RCD aprovechables (art. 20).
+- **Por verificar:** la categoría 2026 de cada municipio afectado (Contaduría General). De eso depende si la meta es del 50 % o del 30 %.
+
+## 5. Precios de venta de chatarra y de agregado reciclado
+
+| Producto | Estado | Lo más cercano |
+|---|---|---|
+| Chatarra de acero (COP/kg) | **No encontrado** (actual) | Una cifra de ~$300/kg de 2017 ([El Heraldo](https://www.elheraldo.co/barranquilla/2017/11/05/la-costa-caribe-mayor-productora-de-chatarra-del-pais-419610/)). La exportación de chatarra tiene cupo regulado en 2026 ([VUCE](https://www.vuce.gov.co/vuce/media/docs/2025/Docs/PUBLICACION-CHATARRA-2026.pdf)). |
+| Agregado reciclado | Parcial y antiguo | Grava reciclada a $67.300 frente a $90.000 la natural (estudio técnico-económico, sin fecha clara) ([ResearchGate](https://www.researchgate.net/publication/330661099_Analisis_tecnico-economico_del_uso_de_concreto_reciclado_y_el_concreto_convencional_en_Colombia)). Arena RCD a $20.380/m³ en Boyacá, en 2022 ([UPB](https://repository.upb.edu.co/server/api/core/bitstreams/9ce6b45a-24e8-48b7-8831-434800912192/content)). |
+
+## 6. ¿Demoler cuesta más que construir?
+
+**Con los datos encontrados, la respuesta es no para la demolición convencional. Para la demolición de alto riesgo con asbesto no se puede responder todavía, porque faltan justo esos costos.**
+
+Cálculo por m² construido: costo directo, con distancia de transporte de 20 a 40 km (Cali dispone en Candelaria, Puerto Tejada y Palmira).
+- **Volumen demolido:** Chennai, 0,743 m³/m² para mampostería y 0,560 m³/m² para concreto reforzado (secundario).
+- **Peso transportado:** 0,30–0,66 t/m² para mampostería y 0,81–1,37 t/m² para concreto reforzado (secundario).
+- **Precios:** INVIAS 2026-1, sección 1.1.
+
+| Tipología | Demolición (COP/m²) | Transporte (COP/m²) | Total sin disposición (COP/m²) |
+|---|---|---|---|
+| Mampostería portante | 0,743 × 81.876–154.786 = 61.000 – 115.000 | 0,30–0,66 t × 20–40 km × 972–1.730 = 5.800 – 45.700 | **≈ 67.000 – 161.000** |
+| Concreto reforzado | 0,560 × 166.022–249.471 = 93.000 – 140.000 | 0,81–1,37 t × 20–40 km × 972–1.730 = 15.700 – 94.800 | **≈ 109.000 – 235.000** |
+
+- **Construcción nueva:** 1,8 a 7 millones COP/m² según la tipología ([vivienda.com.co](https://vivienda.com.co/precio-metro-cuadrado-construccion-colombia-2026/)). Es una fuente comercial y débil; el DANE publica el ICOCED como índice, no en COP/m².
+- **Comparación:** aun en el peor caso (235.000 contra 1,8 millones), demoler y transportar es del orden del **13 %** de construir.
+- **Condición para que «demoler cuesta más» sea cierto:** la disposición, el alto riesgo y el asbesto tendrían que sumar más de **≈ 1,6 millones COP por m² construido**. Ninguna cifra encontrada permite afirmarlo ni descartarlo.
+
+**Lo que se puede afirmar:** la afirmación de los profesionales queda **no confirmada**. Para medirla falta conseguir:
+1. el costo real de las demoliciones post-sismo en Cali (SECOP, en agregado);
+2. las tarifas de escombrera de cada ciudad;
+3. tarifas de celda de seguridad para asbesto.
+
+## 7. Siguientes pasos
+
+1. **SECOP:** contratos de demolición post-sismo en Cali, Pereira, Armenia y Manizales desde 2026-08-10. Con proveedores seudonimizados con HMAC y solo agregados.
+2. **Tarifas de escombrera:** pedirlas a las secretarías de ambiente o a los gestores autorizados. Las que lleguen de colegas van a `_privado/`.
+3. **Categoría 2026** de cada municipio afectado, para fijar su meta de la Res. 1257.
+4. **E1 (#390)** puede empezar con estos rangos como entradas declaradas por el usuario, sin valores por defecto inventados.
