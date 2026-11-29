@@ -827,7 +827,8 @@ async def security_headers_middleware(request: Request, call_next):
 # `storage_uri="redis://..."` en el Limiter.
 #
 # key_func=rate_limit_key (auth.py): agrupa por user_id si el request trae
-# un JWT válido de Supabase, y cae a IP (get_remote_address) si no — así el
+# un JWT válido de Supabase, y cae a IP (ip_cliente.py, #403: en Cloud Run la
+# última entrada de X-Forwarded-For, no la del proxy) si no — así el
 # límite es real "por usuario" para quien está logueado, no solo por IP.
 #
 # limiter importado desde rate_limit.py (no creado acá): los routers de los

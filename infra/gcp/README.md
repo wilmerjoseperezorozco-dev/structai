@@ -25,6 +25,7 @@ El despliegue conserva las variables de entorno y los secretos que ya tiene el s
 - `--min-instances 1`: siempre hay una instancia cargada. El modelo de embeddings y el reranker tardan en cargar en frío; sin esto, la primera consulta tras un rato de inactividad espera ese arranque.
 - `--cpu-boost`: más CPU solo durante el arranque.
 - `--max-instances 3`: tope de gasto ante picos o bucles.
+- Rate limit por IP (#403): en Cloud Run la API toma la **última** entrada de `X-Forwarded-For`, la que agrega Google; las anteriores las puede escribir el cliente. Si se pone un balanceador delante, defina `XFF_SALTOS_CONFIABLES=2`. Cada instancia registra una vez cuántas entradas trae el encabezado, sin IPs, para verificarlo.
 - Verificación previa a mover tráfico (`/health` y las rutas `/salud` de cada motor).
 - Reversión inmediata con un comando (lo imprime el script).
 
