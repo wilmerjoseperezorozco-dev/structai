@@ -101,3 +101,30 @@ La pregunta se preregistra antes de procesar una sola imagen.
 | V2 | Reproducir el orden de magnitud de un caso publicado (Bogotá o Barrancabermeja) | Dentro del rango declarado por el estudio |
 | V3 | Retrospectiva InSAR de Campo Alegre 2014–2024, en el repo de geodinámica | Pregunta y umbral preregistrados; se publica también si sale negativo |
 | V4 | Cartera piloto de la ladera suroccidental con datos agregados | Solo después de V2 y V3 |
+
+## 8. Estado al 2026-11-28
+
+| Fase | Estado |
+|---|---|
+| V0 | Hecha (#386): con la estrategia preregistrada no se encontró un trabajo que combine las tres piezas |
+| V1 | Hecha (#387): el óptimo coincide con la enumeración exhaustiva |
+| V2 | Cerrada sin caso reproducible (#379, #393). La calculadora de fragilidad queda verificada solo analíticamente |
+| V3 | Sin empezar (geodinámica#24) |
+| V4 | Corrida piloto como ejercicio de método (#380) |
+
+**V2.** Se revisaron cuatro casos:
+- Sabana Centro (NHESS 2023) y Manizales (IJDRS 2017) publican resultados, pero sus entradas (fragilidad o vulnerabilidad e intensidad) solo aparecen en figuras.
+- Barrancabermeja (EAFIT 2018) y Bogotá (Banco Mundial 2013) no tienen licencia CC BY.
+
+Hallazgo: en Colombia los estudios de riesgo sísmico de vivienda publican resultados, no entradas reutilizables.
+
+**V4.** Datos usados, todos solo en local y sin redistribuir:
+- DANE, déficit por manzana (CNPV 2018), con excepción solo para investigación;
+- DANE, localidades;
+- zonificación Ingeominas 2011 1:5000, publicada como capa pública en el ArcGIS Online de la Alcaldía de Barranquilla, con la excepción SGC.
+
+Resultados:
+- **Déficit:** Suroccidente reúne el 38 % de los hogares en déficit de la ciudad (29.836 de 79.089).
+- **Escala:** la capa nacional 1:100.000 del SGC da 0 % de amenaza Alta en el área construida de Suroccidente. La zonificación 1:5000 distingue claramente la ladera. La prueba de sanidad de Campo Alegre pasa: 31,8 % del área en Alta o Muy Alta, frente a una mediana de 0,8 %.
+- **Cartera piloto:** 71 secciones y 12.162 hogares, con dos opciones supuestas (mejoramiento y reasentamiento). Reduce el 11,6 %, 21,9 % y 31,1 % del índice con 20, 50 y 100 mil millones de COP. Es inestable ante ±20 % en dos de los tres presupuestos.
+- **Hallazgo de modelo:** contra la remoción en masa, la intervención eficaz es la estabilización por zona, no por vivienda. El motor necesita intervenciones por grupo, con costo fijo y efecto compartido.

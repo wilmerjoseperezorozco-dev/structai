@@ -27,7 +27,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 ### Límites conocidos
 
-- El índice de riesgo por vivienda lo declara el usuario; el motor no lo calcula y aún no se contrasta con un caso publicado (#379).
+- El índice de riesgo por vivienda lo declara el usuario. La calculadora de fragilidad (riesgo.py) está verificada solo analíticamente: ningún caso colombiano publicado fue reproducible (#379).
 - Dice cuántas viviendas de cada grupo intervenir, no cuáles; no asigna subsidios ni declara una vivienda segura (#378).
 
 ### Cómo correr las pruebas
@@ -98,4 +98,4 @@ Las pruebas comparan el óptimo con la **enumeración exhaustiva** de todas las 
 
 Las curvas que se cruzan o las entradas inválidas devuelven un error; no se recortan en silencio. Las pruebas usan valores derivados a mano.
 
-**Todavía no está contrastada con un caso publicado.** Feliciano et al. (2023, Sabana Centro) resultó no reproducible con lo publicado, porque las fragilidades y la intensidad solo aparecen en figuras. El siguiente candidato es Barrancabermeja (EAFIT 2018). Detalle en #379.
+**Verificada solo analíticamente.** Ningún caso colombiano fue reproducible con lo publicado bajo una licencia admisible: Sabana Centro (2023) y Manizales (2017) publican las entradas solo en figuras, y Barrancabermeja (2018) y Bogotá (2013) no tienen licencia CC BY. Detalle en #379.
