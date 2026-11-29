@@ -1795,6 +1795,69 @@
     "title": "CoagulanteType",
     "type": "string"
    },
+   "CoeficienteTipologia": {
+    "description": "Generación y composición de escombro por m² construido para una tipología.",
+    "properties": {
+     "fraccion_acero": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Fraccion Acero",
+      "type": "number"
+     },
+     "fraccion_petreo": {
+      "description": "Concreto y mampostería: lo único que puede ir a trituración.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Fraccion Petreo",
+      "type": "number"
+     },
+     "fraccion_resto": {
+      "description": "Madera, vidrio, plásticos y otros: van a escombrera.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Fraccion Resto",
+      "type": "number"
+     },
+     "fuente": {
+      "description": "De dónde sale el coeficiente (obligatorio).",
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Fuente",
+      "type": "string"
+     },
+     "m3_por_m2": {
+      "description": "Volumen de escombro por m² construido (solo informativo).",
+      "exclusiveMinimum": 0.0,
+      "maximum": 5.0,
+      "title": "M3 Por M2",
+      "type": "number"
+     },
+     "t_por_m2": {
+      "description": "Toneladas de escombro por m² construido demolido.",
+      "exclusiveMinimum": 0.0,
+      "maximum": 5.0,
+      "title": "T Por M2",
+      "type": "number"
+     },
+     "tipologia": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Tipologia",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipologia",
+     "t_por_m2",
+     "m3_por_m2",
+     "fraccion_petreo",
+     "fraccion_acero",
+     "fraccion_resto",
+     "fuente"
+    ],
+    "title": "CoeficienteTipologia",
+    "type": "object"
+   },
    "ComponenteTarifa": {
     "properties": {
      "cargo_consumo_basico_m3": {
@@ -1972,6 +2035,76 @@
      "latencia_ms"
     ],
     "title": "ConsultarResponse",
+    "type": "object"
+   },
+   "Costos": {
+    "properties": {
+     "costo_celda_asbesto_t": {
+      "description": "Retiro, transporte y celda de seguridad por tonelada.",
+      "maximum": 1000000000.0,
+      "minimum": 0.0,
+      "title": "Costo Celda Asbesto T",
+      "type": "number"
+     },
+     "costo_demolicion_m2": {
+      "description": "Demolición convencional por m² construido.",
+      "maximum": 100000000.0,
+      "minimum": 0.0,
+      "title": "Costo Demolicion M2",
+      "type": "number"
+     },
+     "costo_transporte_tkm": {
+      "description": "COP por tonelada-km (p. ej. INVIAS T0100037).",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000.0,
+      "title": "Costo Transporte Tkm",
+      "type": "number"
+     },
+     "factor_ruta": {
+      "description": "Distancia por vía / distancia en línea recta.",
+      "maximum": 3.0,
+      "minimum": 1.0,
+      "title": "Factor Ruta",
+      "type": "number"
+     },
+     "kg_fibrocemento_m2": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 200.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Obligatorio si alguna edificación declara fibrocemento.",
+      "title": "Kg Fibrocemento M2"
+     },
+     "precio_chatarra_t": {
+      "description": "COP por tonelada de acero separado.",
+      "maximum": 100000000.0,
+      "minimum": 0.0,
+      "title": "Precio Chatarra T",
+      "type": "number"
+     },
+     "sobrecosto_selectiva_m2": {
+      "description": "Lo que agrega la demolición selectiva por m².",
+      "maximum": 100000000.0,
+      "minimum": 0.0,
+      "title": "Sobrecosto Selectiva M2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "costo_transporte_tkm",
+     "factor_ruta",
+     "costo_demolicion_m2",
+     "sobrecosto_selectiva_m2",
+     "precio_chatarra_t",
+     "costo_celda_asbesto_t"
+    ],
+    "title": "Costos",
     "type": "object"
    },
    "DeformRequest": {
@@ -2386,6 +2519,132 @@
     "title": "DisenoGeometricoRequest",
     "type": "object"
    },
+   "Edificacion": {
+    "properties": {
+     "anio_construccion": {
+      "anyOf": [
+       {
+        "maximum": 2100.0,
+        "minimum": 1800.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Sin dato, se trata como sospechosa de asbesto.",
+      "title": "Anio Construccion"
+     },
+     "area_m2": {
+      "description": "Área construida que se demuele.",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "Area M2",
+      "type": "number"
+     },
+     "fibrocemento_m2": {
+      "default": 0.0,
+      "description": "Área de fibrocemento inventariada (cubiertas, tanques, ductos).",
+      "maximum": 1000000.0,
+      "minimum": 0.0,
+      "title": "Fibrocemento M2",
+      "type": "number"
+     },
+     "id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "tipologia": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Tipologia",
+      "type": "string"
+     },
+     "x_km": {
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "X Km",
+      "type": "number"
+     },
+     "y_km": {
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Y Km",
+      "type": "number"
+     },
+     "zona": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Zona",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "zona",
+     "tipologia",
+     "area_m2",
+     "x_km",
+     "y_km"
+    ],
+    "title": "Edificacion",
+    "type": "object"
+   },
+   "EdificacionSalida": {
+    "properties": {
+     "acero_t": {
+      "title": "Acero T",
+      "type": "number"
+     },
+     "asbesto_t": {
+      "title": "Asbesto T",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "petreo_t": {
+      "title": "Petreo T",
+      "type": "number"
+     },
+     "resto_t": {
+      "title": "Resto T",
+      "type": "number"
+     },
+     "sospecha_asbesto": {
+      "title": "Sospecha Asbesto",
+      "type": "boolean"
+     },
+     "toneladas": {
+      "title": "Toneladas",
+      "type": "number"
+     },
+     "volumen_m3": {
+      "title": "Volumen M3",
+      "type": "number"
+     },
+     "zona": {
+      "title": "Zona",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "zona",
+     "toneladas",
+     "volumen_m3",
+     "petreo_t",
+     "acero_t",
+     "resto_t",
+     "asbesto_t",
+     "sospecha_asbesto"
+    ],
+    "title": "EdificacionSalida",
+    "type": "object"
+   },
    "ElementoIn": {
     "properties": {
      "A": {
@@ -2468,6 +2727,198 @@
     "title": "EscenarioSensibilidad",
     "type": "object"
    },
+   "Escombrera": {
+    "properties": {
+     "capacidad_t": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Capacidad T"
+     },
+     "costo_disposicion_t": {
+      "description": "COP por tonelada recibida.",
+      "maximum": 10000000.0,
+      "minimum": 0.0,
+      "title": "Costo Disposicion T",
+      "type": "number"
+     },
+     "id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "x_km": {
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "X Km",
+      "type": "number"
+     },
+     "y_km": {
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Y Km",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "x_km",
+     "y_km",
+     "costo_disposicion_t"
+    ],
+    "title": "Escombrera",
+    "type": "object"
+   },
+   "EscombrosRequest": {
+    "properties": {
+     "coeficientes": {
+      "items": {
+       "$ref": "#/components/schemas/CoeficienteTipologia"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Coeficientes",
+      "type": "array"
+     },
+     "costos": {
+      "$ref": "#/components/schemas/Costos"
+     },
+     "edificaciones": {
+      "items": {
+       "$ref": "#/components/schemas/Edificacion"
+      },
+      "maxItems": 300,
+      "minItems": 1,
+      "title": "Edificaciones",
+      "type": "array"
+     },
+     "escombreras": {
+      "items": {
+       "$ref": "#/components/schemas/Escombrera"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Escombreras",
+      "type": "array"
+     },
+     "exigir_meta": {
+      "default": false,
+      "description": "Si es verdadero, la mina urbana debe cumplir la meta.",
+      "title": "Exigir Meta",
+      "type": "boolean"
+     },
+     "meta_aprovechamiento": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Meta de la Res. 0472/1257, art. 19, en peso (p. ej. 0,5 en categoría especial desde 2026).",
+      "title": "Meta Aprovechamiento"
+     },
+     "plantas": {
+      "items": {
+       "$ref": "#/components/schemas/PlantaCandidata"
+      },
+      "maxItems": 15,
+      "title": "Plantas",
+      "type": "array"
+     }
+    },
+    "required": [
+     "edificaciones",
+     "coeficientes",
+     "escombreras",
+     "costos"
+    ],
+    "title": "EscombrosRequest",
+    "type": "object"
+   },
+   "EscombrosResponse": {
+    "properties": {
+     "ahorro_mina_urbana": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ahorro Mina Urbana"
+     },
+     "aviso_escombros": {
+      "title": "Aviso Escombros",
+      "type": "string"
+     },
+     "aviso_responsabilidad": {
+      "title": "Aviso Responsabilidad",
+      "type": "string"
+     },
+     "convencional": {
+      "$ref": "#/components/schemas/Estrategia"
+     },
+     "edificaciones": {
+      "items": {
+       "$ref": "#/components/schemas/EdificacionSalida"
+      },
+      "title": "Edificaciones",
+      "type": "array"
+     },
+     "metodologia": {
+      "title": "Metodologia",
+      "type": "string"
+     },
+     "mina_urbana": {
+      "$ref": "#/components/schemas/Estrategia"
+     },
+     "resultados": {
+      "additionalProperties": true,
+      "description": "Salidas con el contrato ResultadoMotor (#357).",
+      "title": "Resultados",
+      "type": "object"
+     },
+     "sensibilidad": {
+      "additionalProperties": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Sensibilidad",
+      "type": "object"
+     },
+     "toneladas_totales": {
+      "title": "Toneladas Totales",
+      "type": "number"
+     }
+    },
+    "required": [
+     "edificaciones",
+     "toneladas_totales",
+     "convencional",
+     "mina_urbana",
+     "ahorro_mina_urbana",
+     "sensibilidad",
+     "aviso_escombros",
+     "resultados",
+     "metodologia",
+     "aviso_responsabilidad"
+    ],
+    "title": "EscombrosResponse",
+    "type": "object"
+   },
    "EstandarNivelacion": {
     "description": "Entidades colombianas de referencia para tolerancia de cierre altimétrico.",
     "enum": [
@@ -2477,6 +2928,80 @@
     ],
     "title": "EstandarNivelacion",
     "type": "string"
+   },
+   "Estrategia": {
+    "properties": {
+     "aprovechamiento": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Fracción en peso de RCD aprovechado (agregado + acero).",
+      "title": "Aprovechamiento"
+     },
+     "costo_total": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Costo Total"
+     },
+     "cumple_meta": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cumple Meta"
+     },
+     "desglose": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "title": "Desglose",
+      "type": "object"
+     },
+     "factible": {
+      "title": "Factible",
+      "type": "boolean"
+     },
+     "flujos": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Flujos",
+      "type": "array"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "plantas_abiertas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Plantas Abiertas",
+      "type": "array"
+     }
+    },
+    "required": [
+     "nombre",
+     "factible"
+    ],
+    "title": "Estrategia",
+    "type": "object"
    },
    "EstratoArcilla": {
     "properties": {
@@ -5164,6 +5689,75 @@
     "title": "PerfilC",
     "type": "object"
    },
+   "PlantaCandidata": {
+    "description": "Sitio posible para una planta de trituración temporal.",
+    "properties": {
+     "capacidad_t": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000000.0,
+      "title": "Capacidad T",
+      "type": "number"
+     },
+     "costo_fijo": {
+      "description": "COP por instalar y operar la planta durante el periodo.",
+      "maximum": 10000000000000.0,
+      "minimum": 0.0,
+      "title": "Costo Fijo",
+      "type": "number"
+     },
+     "costo_proceso_t": {
+      "description": "COP por tonelada triturada.",
+      "maximum": 10000000.0,
+      "minimum": 0.0,
+      "title": "Costo Proceso T",
+      "type": "number"
+     },
+     "id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "rendimiento": {
+      "description": "Fracción del pétreo recibido que sale como agregado reciclado; el rechazo va a escombrera.",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Rendimiento",
+      "type": "number"
+     },
+     "valor_agregado_t": {
+      "description": "COP por tonelada de agregado: venta o costo evitado de agregado natural. Solo usos permitidos por la NSR-10 y las NTC.",
+      "maximum": 10000000.0,
+      "minimum": 0.0,
+      "title": "Valor Agregado T",
+      "type": "number"
+     },
+     "x_km": {
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "X Km",
+      "type": "number"
+     },
+     "y_km": {
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Y Km",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "x_km",
+     "y_km",
+     "costo_fijo",
+     "capacidad_t",
+     "costo_proceso_t",
+     "rendimiento",
+     "valor_agregado_t"
+    ],
+    "title": "PlantaCandidata",
+    "type": "object"
+   },
    "PoblacionRequest": {
     "properties": {
      "anio_censo": {
@@ -5968,6 +6562,34 @@
      }
     },
     "title": "ResultadosEnsayoInput",
+    "type": "object"
+   },
+   "SaludEscombros": {
+    "properties": {
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "fase": {
+      "title": "Fase",
+      "type": "string"
+     },
+     "metodo": {
+      "title": "Metodo",
+      "type": "string"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     }
+    },
+    "required": [
+     "estado",
+     "motor",
+     "metodo",
+     "fase"
+    ],
+    "title": "SaludEscombros",
     "type": "object"
    },
    "SaludMotor": {
@@ -12020,6 +12642,68 @@
     ]
    }
   },
+  "/escombros/estrategia": {
+   "post": {
+    "operationId": "endpoint_escombros_escombros_estrategia_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EscombrosRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EscombrosResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Costo convencional contra mina urbana del escombro de un conjunto de edificaciones",
+    "tags": [
+     "Escombros"
+    ]
+   }
+  },
+  "/escombros/salud": {
+   "get": {
+    "operationId": "salud_escombros_salud_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaludEscombros"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Salud",
+    "tags": [
+     "Escombros"
+    ]
+   }
+  },
   "/exploracion/pre-diseno": {
    "post": {
     "operationId": "endpoint_pre_diseno_exploracion_pre_diseno_post",
@@ -15789,6 +16473,68 @@
     "summary": "Detect Structural",
     "tags": [
      "Detección"
+    ]
+   }
+  },
+  "/v1/escombros/estrategia": {
+   "post": {
+    "operationId": "endpoint_escombros_v1_escombros_estrategia_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EscombrosRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EscombrosResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Costo convencional contra mina urbana del escombro de un conjunto de edificaciones",
+    "tags": [
+     "Escombros"
+    ]
+   }
+  },
+  "/v1/escombros/salud": {
+   "get": {
+    "operationId": "salud_v1_escombros_salud_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaludEscombros"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Salud",
+    "tags": [
+     "Escombros"
     ]
    }
   },
