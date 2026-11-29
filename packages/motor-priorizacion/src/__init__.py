@@ -8,7 +8,7 @@ from __future__ import annotations
 import time
 from dataclasses import asdict
 
-from .contrato_api import AVISO_PRIORIZACION, resultados_con_contrato
+from .contrato_api import AVISO_PRIORIZACION, advertencias_demolicion, resultados_con_contrato
 from .optimizacion import SinSolucion, coincidencia, curva, resolver, sensibilidad
 from .schemas import GrupoVivienda, ObraGrupo, OpcionIntervencion, PriorizacionRequest, PriorizacionResponse, SaludPriorizacion
 
@@ -39,7 +39,8 @@ def priorizar(req: PriorizacionRequest) -> dict:
         "curva_presupuesto": curva(req.grupos, req.presupuesto, req.reduccion_minima_por_zona, req.puntos_curva, exacto=rapido),
         "sensibilidad": sens,
         "aviso_priorizacion": AVISO_PRIORIZACION,
-        "resultados": {k: v.model_dump() for k, v in resultados_con_contrato(s, req.presupuesto, sens, curva_aproximada=s.exacta and not rapido).items()},
+        "resultados": {k: v.model_dump() for k, v in resultados_con_contrato(s, req.presupuesto, sens, curva_aproximada=s.exacta and not rapido,
+                                                                     extra=advertencias_demolicion(req.grupos, s)).items()},
         "metodologia": ("Programación lineal entera (scipy.optimize.milp / HiGHS, brecha 0): mochila con opciones excluyentes "
                         "por grupo de viviendas, obras opcionales que cubren todo un grupo (linealizadas), presupuesto y equidad opcional por zona. Las asignaciones se ordenan por "
                         "riesgo reducido por millón de pesos."),

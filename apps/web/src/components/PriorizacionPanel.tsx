@@ -95,6 +95,18 @@ export default function PriorizacionPanel() {
                 <label className="text-xs text-concrete-400 col-span-2">Intervención<input value={o.nombre} onChange={(e) => cambiarOpcion(i, j, { nombre: e.target.value })} className={entrada} /></label>
                 <label className="text-xs text-concrete-400 col-span-2 sm:col-span-1">Costo por vivienda (COP)<Numero valor={o.costo_por_vivienda} cambiar={(v) => cambiarOpcion(i, j, { costo_por_vivienda: v })} /></label>
                 <label className="text-xs text-concrete-400">Riesgo después<Numero valor={o.riesgo_residual} cambiar={(v) => cambiarOpcion(i, j, { riesgo_residual: v })} /></label>
+                <label className="text-xs text-concrete-400 flex items-center gap-1 col-span-2 sm:col-span-1">
+                  <input type="checkbox" checked={o.tipo === "demoler_reconstruir"}
+                    onChange={(e) => cambiarOpcion(i, j, e.target.checked ? { tipo: "demoler_reconstruir" } : { tipo: "intervencion", costo_escombro_por_vivienda: undefined })} />
+                  Demoler y reconstruir
+                </label>
+                {o.tipo === "demoler_reconstruir" && (
+                  <label className="text-xs text-concrete-400 col-span-2 sm:col-span-1">Costo del escombro por vivienda (COP)
+                    <input type="number" step="any" value={o.costo_escombro_por_vivienda ?? ""} placeholder="sin declarar"
+                      onChange={(e) => cambiarOpcion(i, j, { costo_escombro_por_vivienda: e.target.value === "" ? undefined : Number(e.target.value) })}
+                      className={entrada} />
+                  </label>
+                )}
                 <button onClick={() => cambiarGrupo(i, { opciones: g.opciones.filter((_, k) => k !== j) })} disabled={g.opciones.length === 1}
                   className="text-concrete-500 hover:text-red-400 disabled:opacity-30 justify-self-end" aria-label="Quitar intervención"><Trash2 size={14} /></button>
               </div>

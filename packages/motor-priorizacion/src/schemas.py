@@ -5,7 +5,7 @@ Nunca lleva datos de personas ni direcciones (Ley 1581 de 2012).
 """
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -18,6 +18,22 @@ class OpcionIntervencion(BaseModel):
     nombre: str = Field(..., **_TEXTO)
     costo_por_vivienda: float = Field(..., gt=0, le=1e10, description="Costo por vivienda en pesos (COP), por ejemplo desde los APU.")
     riesgo_residual: float = Field(..., ge=0, le=1, description="Índice de riesgo por vivienda después de intervenir, en la misma escala que riesgo_base.")
+    tipo: Literal["intervencion", "demoler_reconstruir"] = Field(
+        "intervencion", description="«demoler_reconstruir» marca la opción de demoler la vivienda y construirla de nuevo (#390).")
+    costo_escombro_por_vivienda: Optional[float] = Field(
+        None, ge=0, le=1e10, description="Solo para demoler_reconstruir: costo del escombro por vivienda en COP (demolición, "
+        "cargue, transporte, disposición y asbesto), que se suma a costo_por_vivienda. 0 si ya está incluido en ese costo; "
+        "sin declarar, el motor advierte (#390).")
+
+    @model_validator(mode="after")
+    def _escombro_solo_en_demolicion(self) -> "OpcionIntervencion":
+        if self.costo_escombro_por_vivienda is not None and self.tipo != "demoler_reconstruir":
+            raise ValueError(f"la opción '{self.nombre}' declara costo de escombro pero no es de tipo demoler_reconstruir")
+        return self
+
+    @property
+    def costo_total_por_vivienda(self) -> float:
+        return self.costo_por_vivienda + (self.costo_escombro_por_vivienda or 0.0)
 
 
 class ObraGrupo(BaseModel):

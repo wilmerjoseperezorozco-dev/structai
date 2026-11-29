@@ -4,7 +4,7 @@
 
 ## Priorización de vivienda
 
-Qué viviendas intervenir primero y con qué intervención cuando el presupuesto no alcanza: mochila entera con opciones excluyentes y obras que cubren todo un grupo (p. ej. estabilizar una ladera, #394), equidad por zona, curva de presupuesto y sensibilidad.
+Qué viviendas intervenir primero y con qué intervención cuando el presupuesto no alcanza: mochila entera con opciones excluyentes y obras que cubren todo un grupo (p. ej. estabilizar una ladera, #394), la opción demoler y reconstruir con el costo del escombro declarado (#390), equidad por zona, curva de presupuesto y sensibilidad.
 
 | Ficha | |
 |---|---|
@@ -12,7 +12,7 @@ Qué viviendas intervenir primero y con qué intervención cuando el presupuesto
 | Normas y métodos | Sin norma que fije el método (literatura de carteras de reforzamiento) |
 | Endpoints | 2 (2 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 37 funciones en 3 archivos |
+| Pruebas del paquete | 44 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -92,6 +92,20 @@ Tiempo de respuesta acotado:
 
 - Con más de `MAX_VARIABLES_EXACTO` = 1500 variables, se usa directamente la heurística de redondeo del LP. Su brecha respecto a la cota del LP queda certificada en la salida.
 - Si el óptimo base tarda más de 1,5 s, la curva y la sensibilidad se calculan con la heurística, y la salida lo advierte.
+
+### Demoler y reconstruir (#390)
+
+Una opción con `tipo: "demoler_reconstruir"` compite con las de reforzar dentro del mismo grupo. Su costo es `costo_por_vivienda + costo_escombro_por_vivienda`; el escombro incluye demolición, cargue, transporte, disposición y asbesto. El motor **no estima el escombro**: lo declara el usuario.
+
+Hay dos advertencias:
+- **La opción no declara `costo_escombro_por_vivienda`.** Si el costo ya está en `costo_por_vivienda`, se declara 0 y no se advierte.
+- **Demoler gana en todos los grupos donde compite con reforzar.** Puede indicar que falta el escombro o que el riesgo después de reconstruir está subestimado. Una tarjeta roja ATC-20 significa «no ocupar», no «demoler».
+
+Ejemplo (prueba `tests/test_demoler_390.py`): un grupo de 10 viviendas con 4 ocupantes, riesgo 0,6 y 180 M COP de presupuesto.
+- Opciones: reforzar cuesta 30 M y deja riesgo 0,15; demoler y reconstruir cuesta 36 M y deja 0,02.
+- Sin escombro gana demoler: 5 viviendas, 11,6 ocupantes-riesgo.
+- Con un escombro de 8 M por vivienda gana reforzar: 6 viviendas, 10,8 ocupantes-riesgo.
+- Los 8 M salen de ~55 m² por el rango de demolición convencional más transporte del E0: 67.000–161.000 COP/m². Ver `docs/investigacion/ESCOMBROS_E0_DATOS_2026-11.md`. Ese rango no incluye disposición, alto riesgo ni asbesto, que siguen sin dato en #397.
 
 ## Cómo se verifica
 

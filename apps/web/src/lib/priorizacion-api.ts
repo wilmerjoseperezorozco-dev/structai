@@ -12,6 +12,10 @@ export interface OpcionIntervencion {
   nombre: string;
   costo_por_vivienda: number;
   riesgo_residual: number;
+  /** «demoler_reconstruir»: demoler y construir de nuevo (#390). */
+  tipo?: "intervencion" | "demoler_reconstruir";
+  /** Solo para demoler_reconstruir: costo del escombro por vivienda (COP); 0 si ya está en costo_por_vivienda. */
+  costo_escombro_por_vivienda?: number | null;
 }
 
 /** Obra que cubre todas las viviendas del grupo (estabilización, drenaje, muro) — #394. */
