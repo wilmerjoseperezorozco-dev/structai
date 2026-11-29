@@ -1,0 +1,161 @@
+{
+  "fuente": "Documentos públicos de procesos en SECOP II, descargados a mano por el usuario el 2026-11-29; leídos localmente, no se redistribuyen",
+  "privacidad": "sin nombres de propietarios, contratistas ni direcciones; solo precios unitarios y cantidades agregadas",
+  "advertencia": "Son presupuestos oficiales, estudios de mercado y una cotización adoptada en estudios previos: precios PREVISTOS, no costos ejecutados (pueden cambiar con adiciones o actas). Valores en COP corrientes de 2026.",
+  "contratos": [
+    {
+      "id_contrato": "CO1.PCCNTR.10231031",
+      "departamento": "Valle del Cauca",
+      "municipio": "Cali",
+      "documento": "cotización técnico-económica adoptada en estudios previos",
+      "alcance": "22 viviendas y locales en riesgo, 7.615,09 m² construidos",
+      "total_cop": 1653630851,
+      "costo_directo_cop": 1307321410,
+      "aiu": {
+        "administracion": 0.2249,
+        "utilidad": 0.04
+      },
+      "cop_por_m2_construido": {
+        "total": 217152,
+        "directo": 171675
+      },
+      "renglones_cop_por_m2": {
+        "labores_previas": 540,
+        "plan_manejo_demolicion": 1200,
+        "demolicion_retro_con_martillo": 92200,
+        "demolicion_brazo_largo_sobre_1218_m2": 126500,
+        "seleccion_y_acopio_rcd": 30400,
+        "transporte_rcd_a_botadero": 27100
+      },
+      "asbesto": "no aparece renglón"
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.10131547",
+      "departamento": "Valle del Cauca",
+      "municipio": "Buenaventura",
+      "documento": "presupuesto detallado (APU, memoria de cantidades, cálculo de RCD)",
+      "alcance": "44 edificaciones con área y pisos declarados, 8.323 m² construidos (área en planta × pisos); tipologías A–D incluidas palafitos",
+      "total_cop": 1320435421,
+      "costo_directo_cop": 1004515345,
+      "cop_por_m2_construido": {
+        "total": 158649,
+        "directo": 120691
+      },
+      "demolicion_cop_por_m3": {
+        "directo": [
+          106436,
+          112608
+        ],
+        "apu_con_indirectos": [
+          139878,
+          147989
+        ]
+      },
+      "desmonte_cubiertas_incluido_fibrocemento_cop_por_m2": 34016,
+      "asbesto": {
+        "renglon": "empaque, transporte y disposición de teja de asbesto-cemento con gestor autorizado",
+        "cop_por_t": 900000,
+        "toneladas": 61.264,
+        "kg_por_m2_construido": 7.36
+      },
+      "derechos_escombrera_cop_por_m3": 8000,
+      "metodo_generacion": {
+        "volumen_envolvente": "área planta × altura de piso × pisos",
+        "coef_solido": 0.25,
+        "densidad_t_m3": 1.4,
+        "factor_esponjamiento": 1.0,
+        "resultado": {
+          "toneladas": 2217.9,
+          "m3": 5680.1,
+          "t_por_m2_construido": 0.266,
+          "m3_por_m2_construido": 0.682
+        }
+      }
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.10013073",
+      "departamento": "Valle del Cauca",
+      "municipio": "Cali",
+      "documento": "presupuesto oficial (edificaciones institucionales)",
+      "total_cop": 1976130044,
+      "costo_directo_cop": 1412025755,
+      "aiu": {
+        "administracion": 0.34,
+        "utilidad": 0.05
+      },
+      "renglones": {
+        "demolicion_muros_mamposteria_hasta_10m_cop_por_m2_muro": 104143,
+        "demolicion_pantallas_concreto_cop_por_m2": 141143,
+        "demolicion_columnas_vigas_cop_por_ml": 94352,
+        "retiro_escombros_a_botadero_certificado_medido_en_volqueta_cop_por_m3": 101287,
+        "m3_escombro": 2096.16,
+        "acarreo_interno_cop_por_m2": 22750
+      },
+      "asbesto": {
+        "renglon": "retiro de teja de asbesto cemento",
+        "cop_por_kg": 4119,
+        "cop_por_t": 4119000,
+        "kg": 14441.7
+      },
+      "nota": "no declara m² construidos: no se calcula COP/m² construido"
+    },
+    {
+      "id_contrato": [
+        "CO1.PCCNTR.10053360",
+        "CO1.PCCNTR.9820439"
+      ],
+      "departamento": "Valle del Cauca",
+      "municipio": "Cali",
+      "documento": "estudios previos (UAESP)",
+      "rcd_cop_por_t": {
+        "cargue_transporte_y_disposicion_o_planta": 70000
+      },
+      "toneladas_contratadas": [
+        114285,
+        53714
+      ],
+      "toneladas_recibidas_en_puntos_limpios_temporales": 169242,
+      "inventario": {
+        "edificaciones_con_colapso_parcial": 63,
+        "escenarios_t": {
+          "bajo": 146840,
+          "central": 326207,
+          "alto": 527710
+        },
+        "escenarios_m3": {
+          "bajo": 130873,
+          "central": 290737,
+          "alto": 470330
+        }
+      },
+      "nota": "el estudio lista gestores de aprovechamiento avalados por el DAGMA"
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.9940902",
+      "departamento": "Risaralda",
+      "municipio": "Pereira",
+      "documento": "análisis estadístico de precios de alquiler de maquinaria (con IVA y estampillas)",
+      "cop_por_hora_con_iva_estampillas": {
+        "retroexcavadora_orugas_20_25t_con_martillo": 810900,
+        "retroexcavadora_orugas_20_25t": 428400,
+        "retroexcavadora_orugas_13_20t_con_martillo": 663000,
+        "retroexcavadora_orugas_13_20t": 344250,
+        "minicargador_con_martillo": 408000,
+        "retrocargadora_con_martillo": 510000,
+        "compresor_demoledor": 191250
+      }
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.9934669",
+      "departamento": "Caldas",
+      "municipio": "Manizales",
+      "documento": "estudios previos de contrato derivado",
+      "componente_demoliciones_cop": 4000000000,
+      "nota": "sin precios unitarios en el texto"
+    }
+  ],
+  "sin_leer_por_ser_escaneos": [
+    "Manizales CO1.PCCNTR.9838100 estudios previos (98 páginas)",
+    "Manizales CO1.PCCNTR.10013762 presupuesto oficial y alcance (13 y 44 páginas)"
+  ]
+}

@@ -177,3 +177,47 @@ Las reglas están en el JSON (`reglas_actividad`) y son aproximadas.
 1. **Precios unitarios:** leer los anexos de precios de los 9 contratos por precios unitarios o monto agotable. Son documentos de SECOP II; cada descarga se pide antes con nombre, fuente y tamaño. De ahí salen los COP/m³ de demolición y disposición que ejecutan los municipios.
 2. **Tarifas de escombrera y de celda de asbesto:** siguen pendientes (sección 7, punto 2).
 3. **E3 (#392):** sigue bloqueado. Con los precios unitarios de los anexos se puede rehacer la sección 6.
+
+### 8.5 Anexos de precios (descargados a mano el 2026-11-29)
+
+SECOP II bloquea la descarga automática con un firewall anti-bots, y no se intentó saltarlo. El usuario descargó a mano 15 documentos de 9 contratos; se leyeron localmente.
+- **Datos:** `data/escombros/e0b_anexos_precios.json`, sin nombres de propietarios ni de contratistas y sin direcciones.
+- **Naturaleza de los precios:** son presupuestos oficiales, estudios de mercado y una cotización adoptada en estudios previos. Son precios **previstos**, no costos ejecutados.
+- **Sin leer:** tres documentos de Manizales son escaneos sin texto y quedan pendientes de OCR.
+
+**Costo por m² construido, todo incluido** (demolición, selección, cargue, transporte, disposición e indirectos):
+
+| Contrato | m² construidos | Total (COP/m²) | Costo directo (COP/m²) |
+|---|---|---|---|
+| Cali, 22 viviendas y locales (cotización adoptada) | 7.615 | **217.152** | 171.675 |
+| Buenaventura, 44 viviendas, incluidos palafitos (presupuesto con APU) | 8.323 | **158.649** | 120.691 |
+
+**Precios unitarios:**
+- **Demolición, Buenaventura:** 106.436 – 112.608 COP/m³ de costo directo, y 139.878 – 147.989 COP/m³ con indirectos. Coincide con el rango INVIAS 201.5 de la sección 1.1.
+- **Demolición, Cali (precio por m² construido):** 92.200 COP/m² con retroexcavadora y martillo, y 126.500 COP/m² con brazo largo. Selección y acopio del RCD: 30.400 COP/m². Transporte a botadero: 27.100 COP/m².
+- **Escombro, Cali:**
+  - retiro a botadero certificado, medido en volqueta: 101.287 COP/m³ (presupuesto institucional);
+  - cargue, transporte y disposición o entrega en planta: **70.000 COP/t** (UAESP), con 114.285 t y 53.714 t contratadas.
+- **Derechos de escombrera, Buenaventura:** 8.000 COP/m³.
+- **Asbesto (sí aparece en los anexos, aunque no en el objeto del contrato):**
+  - Buenaventura: empaque, transporte y disposición con gestor autorizado a **900.000 COP/t** (61,3 t, unos 7,4 kg por m² construido).
+  - Cali institucional: retiro de teja de asbesto-cemento a **4.119 COP/kg**, es decir 4,1 millones COP/t, 4,6 veces más.
+- **Maquinaria, Pereira (por hora, con IVA y estampillas):** retroexcavadora de orugas de 20–25 t a 428.400, o 810.900 con martillo. Minicargador con martillo a 408.000.
+
+**Generación:**
+- **Buenaventura:** calcula el escombro como volumen envolvente × 0,25 × 1,4 t/m³. Da **0,27 t y 0,68 m³ por m² construido**. El volumen coincide con Chennai (0,56–0,74 m³/m²); el peso queda por debajo del rango secundario de la sección 6 (0,30–1,37 t/m²).
+- **Cali (UAESP):**
+  - 63 edificaciones con colapso parcial, con escenarios de 146.840, 326.207 y 527.710 t (densidad aparente ≈ 1,12 t/m³);
+  - 169.242 t ya recibidas en puntos limpios temporales.
+
+### 8.6 La sección 6 con precios reales
+
+- **Resultado:** en los dos contratos con m² construidos, demoler, separar, transportar y disponer cuesta **159.000 – 217.000 COP por m²**, indirectos incluidos. Eso cae dentro del rango estimado en la sección 6 (67.000 – 235.000).
+- **Comparación:** frente a 1,8 millones COP/m² de construcción nueva, la cifra más baja que se encontró, es el **9 – 12 %**.
+- **Asbesto:** aun con el precio más alto (4,1 millones COP/t) y la cantidad de Buenaventura (7,4 kg/m²), suma ≈ 30.000 COP/m².
+- **Lectura:** en estos casos, «demoler cuesta más que construir» **no se sostiene**.
+- **Límites:**
+  - son 2 contratos;
+  - los precios son previstos, no ejecutados;
+  - la referencia de construcción nueva es una fuente comercial débil;
+  - falta medir la demolición de edificios altos (Manizales, escaneos sin leer).
