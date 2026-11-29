@@ -885,6 +885,50 @@
     "title": "ArieteResponse",
     "type": "object"
    },
+   "AsignacionSalida": {
+    "properties": {
+     "costo": {
+      "title": "Costo",
+      "type": "number"
+     },
+     "eficiencia": {
+      "description": "Riesgo reducido por millón de pesos.",
+      "title": "Eficiencia",
+      "type": "number"
+     },
+     "grupo": {
+      "title": "Grupo",
+      "type": "string"
+     },
+     "opcion": {
+      "title": "Opcion",
+      "type": "string"
+     },
+     "riesgo_reducido": {
+      "title": "Riesgo Reducido",
+      "type": "number"
+     },
+     "viviendas": {
+      "title": "Viviendas",
+      "type": "integer"
+     },
+     "zona": {
+      "title": "Zona",
+      "type": "string"
+     }
+    },
+    "required": [
+     "grupo",
+     "zona",
+     "opcion",
+     "viviendas",
+     "costo",
+     "riesgo_reducido",
+     "eficiencia"
+    ],
+    "title": "AsignacionSalida",
+    "type": "object"
+   },
    "AskRequest": {
     "properties": {
      "norma_hint": {
@@ -2377,6 +2421,47 @@
     "title": "ElementoIn",
     "type": "object"
    },
+   "EscenarioSensibilidad": {
+    "properties": {
+     "coincidencia_asignacion": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Fracción de viviendas que reciben la misma opción que en la base.",
+      "title": "Coincidencia Asignacion"
+     },
+     "descripcion": {
+      "title": "Descripcion",
+      "type": "string"
+     },
+     "factible": {
+      "title": "Factible",
+      "type": "boolean"
+     },
+     "riesgo_reducido": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Riesgo Reducido"
+     }
+    },
+    "required": [
+     "descripcion",
+     "factible"
+    ],
+    "title": "EscenarioSensibilidad",
+    "type": "object"
+   },
    "EstandarNivelacion": {
     "description": "Entidades colombianas de referencia para tolerancia de cierre altimétrico.",
     "enum": [
@@ -2957,6 +3042,62 @@
     "title": "GravedadDeterioro",
     "type": "string"
    },
+   "GrupoVivienda": {
+    "description": "Viviendas parecidas de una misma zona. El índice de riesgo lo define y lo declara quien usa el motor.",
+    "properties": {
+     "id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "ocupantes_por_vivienda": {
+      "default": 1.0,
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Ocupantes Por Vivienda",
+      "type": "number"
+     },
+     "opciones": {
+      "items": {
+       "$ref": "#/components/schemas/OpcionIntervencion"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Opciones",
+      "type": "array"
+     },
+     "riesgo_base": {
+      "description": "Índice de riesgo por vivienda sin intervenir, entre 0 y 1 (por ejemplo, probabilidad anual de daño grave o vulnerabilidad normalizada por amenaza).",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Riesgo Base",
+      "type": "number"
+     },
+     "viviendas": {
+      "maximum": 100000.0,
+      "minimum": 1.0,
+      "title": "Viviendas",
+      "type": "integer"
+     },
+     "zona": {
+      "description": "Barrio o manzana; se usa para la restricción de equidad.",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Zona",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "zona",
+     "viviendas",
+     "riesgo_base",
+     "opciones"
+    ],
+    "title": "GrupoVivienda",
+    "type": "object"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -3198,13 +3339,11 @@
       "type": "string"
      },
      "parametros_idf": {
-      "additionalProperties": true,
       "description": "Coeficientes a, b, n de la curva IDF regional usada",
       "title": "Parametros Idf",
       "type": "object"
      },
      "sensibilidad_tc": {
-      "additionalProperties": true,
       "description": "Caudal con Tc mínimo de 3 y de 10 min (Art. 135); el caudal principal no cambia",
       "title": "Sensibilidad Tc",
       "type": "object"
@@ -4468,6 +4607,38 @@
     "title": "NudoRed",
     "type": "object"
    },
+   "OpcionIntervencion": {
+    "description": "Una intervención posible para las viviendas de un grupo (p. ej. «reforzamiento de muros», «reconstrucción»).",
+    "properties": {
+     "costo_por_vivienda": {
+      "description": "Costo por vivienda en pesos (COP), por ejemplo desde los APU.",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000000000.0,
+      "title": "Costo Por Vivienda",
+      "type": "number"
+     },
+     "nombre": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Nombre",
+      "type": "string"
+     },
+     "riesgo_residual": {
+      "description": "Índice de riesgo por vivienda después de intervenir, en la misma escala que riesgo_base.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Riesgo Residual",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nombre",
+     "costo_por_vivienda",
+     "riesgo_residual"
+    ],
+    "title": "OpcionIntervencion",
+    "type": "object"
+   },
    "PTAPRequest": {
     "properties": {
      "caudal_diseno_ls": {
@@ -5033,6 +5204,143 @@
     "title": "PresentacionPigmento",
     "type": "string"
    },
+   "PriorizacionRequest": {
+    "properties": {
+     "grupos": {
+      "items": {
+       "$ref": "#/components/schemas/GrupoVivienda"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Grupos",
+      "type": "array"
+     },
+     "presupuesto": {
+      "description": "Presupuesto total en pesos (COP).",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000000000000.0,
+      "title": "Presupuesto",
+      "type": "number"
+     },
+     "puntos_curva": {
+      "default": 6,
+      "description": "Puntos de la curva presupuesto contra riesgo reducido.",
+      "maximum": 10.0,
+      "minimum": 2.0,
+      "title": "Puntos Curva",
+      "type": "integer"
+     },
+     "reduccion_minima_por_zona": {
+      "default": 0.0,
+      "description": "Fracción mínima del riesgo de CADA zona que debe reducirse (equidad). 0 desactiva la restricción.",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Reduccion Minima Por Zona",
+      "type": "number"
+     }
+    },
+    "required": [
+     "grupos",
+     "presupuesto"
+    ],
+    "title": "PriorizacionRequest",
+    "type": "object"
+   },
+   "PriorizacionResponse": {
+    "properties": {
+     "asignaciones": {
+      "items": {
+       "$ref": "#/components/schemas/AsignacionSalida"
+      },
+      "title": "Asignaciones",
+      "type": "array"
+     },
+     "aviso_priorizacion": {
+      "title": "Aviso Priorizacion",
+      "type": "string"
+     },
+     "aviso_responsabilidad": {
+      "title": "Aviso Responsabilidad",
+      "type": "string"
+     },
+     "brecha_optimalidad": {
+      "title": "Brecha Optimalidad",
+      "type": "number"
+     },
+     "costo_total": {
+      "title": "Costo Total",
+      "type": "number"
+     },
+     "curva_presupuesto": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoCurva"
+      },
+      "title": "Curva Presupuesto",
+      "type": "array"
+     },
+     "metodologia": {
+      "title": "Metodologia",
+      "type": "string"
+     },
+     "optimo_exacto": {
+      "description": "False si el tiempo límite cortó la búsqueda; ver brecha_optimalidad.",
+      "title": "Optimo Exacto",
+      "type": "boolean"
+     },
+     "por_zona": {
+      "additionalProperties": {
+       "additionalProperties": {
+        "type": "number"
+       },
+       "type": "object"
+      },
+      "title": "Por Zona",
+      "type": "object"
+     },
+     "presupuesto_sin_usar": {
+      "title": "Presupuesto Sin Usar",
+      "type": "number"
+     },
+     "resultados": {
+      "description": "Salidas con el contrato ResultadoMotor (#357).",
+      "title": "Resultados",
+      "type": "object"
+     },
+     "riesgo_base_total": {
+      "title": "Riesgo Base Total",
+      "type": "number"
+     },
+     "riesgo_reducido_total": {
+      "title": "Riesgo Reducido Total",
+      "type": "number"
+     },
+     "sensibilidad": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/EscenarioSensibilidad"
+      },
+      "title": "Sensibilidad",
+      "type": "object"
+     }
+    },
+    "required": [
+     "asignaciones",
+     "optimo_exacto",
+     "brecha_optimalidad",
+     "costo_total",
+     "presupuesto_sin_usar",
+     "riesgo_base_total",
+     "riesgo_reducido_total",
+     "por_zona",
+     "curva_presupuesto",
+     "sensibilidad",
+     "aviso_priorizacion",
+     "resultados",
+     "metodologia",
+     "aviso_responsabilidad"
+    ],
+    "title": "PriorizacionResponse",
+    "type": "object"
+   },
    "ProctorRequest": {
     "properties": {
      "densidad_campo_gcm3": {
@@ -5187,6 +5495,46 @@
     "title": "ProjectSeriesRequest",
     "type": "object"
    },
+   "PuntoCurva": {
+    "properties": {
+     "costo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Costo"
+     },
+     "factible": {
+      "title": "Factible",
+      "type": "boolean"
+     },
+     "presupuesto": {
+      "title": "Presupuesto",
+      "type": "number"
+     },
+     "riesgo_reducido": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Riesgo Reducido"
+     }
+    },
+    "required": [
+     "presupuesto",
+     "factible"
+    ],
+    "title": "PuntoCurva",
+    "type": "object"
+   },
    "RefuerzoLongitudinalRequest": {
     "properties": {
      "diametro_pulg": {
@@ -5274,7 +5622,6 @@
       "$ref": "#/components/schemas/ServicioTarifario"
      },
      "suscriptores_por_estrato": {
-      "additionalProperties": true,
       "description": "{'1': 120, '2': 80, '3': 50, ...}",
       "title": "Suscriptores Por Estrato",
       "type": "object"
@@ -5332,7 +5679,6 @@
       "type": "array"
      },
      "campos_sui": {
-      "additionalProperties": true,
       "description": "Estructura lista para copiar/pegar en el portal SUI",
       "title": "Campos Sui",
       "type": "object"
@@ -5572,6 +5918,34 @@
      "metodos"
     ],
     "title": "SaludMotor",
+    "type": "object"
+   },
+   "SaludPriorizacion": {
+    "properties": {
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "fase": {
+      "title": "Fase",
+      "type": "string"
+     },
+     "metodo": {
+      "title": "Metodo",
+      "type": "string"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     }
+    },
+    "required": [
+     "estado",
+     "motor",
+     "metodo",
+     "fase"
+    ],
+    "title": "SaludPriorizacion",
     "type": "object"
    },
    "SaludTopovia": {
@@ -8973,7 +9347,6 @@
       "type": "number"
      },
      "ejemplo_factura": {
-      "additionalProperties": true,
       "description": "Factura ejemplo para un suscriptor estrato 3 con consumo medio",
       "title": "Ejemplo Factura",
       "type": "object"
@@ -9645,7 +10018,6 @@
       "type": "array"
      },
      "vigencia": {
-      "additionalProperties": true,
       "title": "Vigencia",
       "type": "object"
      }
@@ -10900,7 +11272,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -13059,6 +13430,68 @@
     ]
    }
   },
+  "/priorizacion/salud": {
+   "get": {
+    "operationId": "salud_priorizacion_salud_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaludPriorizacion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Salud",
+    "tags": [
+     "Priorización de vivienda"
+    ]
+   }
+  },
+  "/priorizacion/vivienda": {
+   "post": {
+    "operationId": "endpoint_priorizar_priorizacion_vivienda_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PriorizacionRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PriorizacionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Qué viviendas intervenir primero y con qué intervención, dado un presupuesto",
+    "tags": [
+     "Priorización de vivienda"
+    ]
+   }
+  },
   "/proyecto/estructural": {
    "post": {
     "operationId": "endpoint_estructural_proyecto_estructural_post",
@@ -14610,7 +15043,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -16766,6 +17198,68 @@
     "summary": "Salud",
     "tags": [
      "Pilotes"
+    ]
+   }
+  },
+  "/v1/priorizacion/salud": {
+   "get": {
+    "operationId": "salud_v1_priorizacion_salud_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaludPriorizacion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Salud",
+    "tags": [
+     "Priorización de vivienda"
+    ]
+   }
+  },
+  "/v1/priorizacion/vivienda": {
+   "post": {
+    "operationId": "endpoint_priorizar_v1_priorizacion_vivienda_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PriorizacionRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PriorizacionResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Qué viviendas intervenir primero y con qué intervención, dado un presupuesto",
+    "tags": [
+     "Priorización de vivienda"
     ]
    }
   },
