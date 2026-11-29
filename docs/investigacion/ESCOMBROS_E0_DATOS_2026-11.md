@@ -120,3 +120,60 @@ Cálculo por m² construido: costo directo, con distancia de transporte de 20 a 
 2. **Tarifas de escombrera:** pedirlas a las secretarías de ambiente o a los gestores autorizados. Las que lleguen de colegas van a `_privado/`.
 3. **Categoría 2026** de cada municipio afectado, para fijar su meta de la Res. 1257.
 4. **E1 (#390)** puede empezar con estos rangos como entradas declaradas por el usuario, sin valores por defecto inventados.
+
+## 8. E0b: contratos públicos post-sismo en SECOP II (#397)
+
+Consulta del 2026-11-29 a SECOP II, contratos electrónicos (`jbjy-vk9h`, datos abiertos).
+- **Filtro:** firmados desde el 2026-08-10, entidades de Valle del Cauca, Risaralda, Quindío, Caldas y Chocó, y un objeto que mencione demolición, escombros, RCD o residuos de construcción.
+- **Script:** `scripts/secop/demoliciones_post_sismo.py`. Salida en `data/escombros/e0b_secop_demoliciones.json`.
+- **Privacidad:** se piden solo columnas de la entidad y del contrato, nunca nombre ni documento del proveedor. El objeto del contrato queda en la caché local y no se publica, porque puede nombrar direcciones o propietarios.
+
+### 8.1 Qué se contrató
+
+**89 contratos por ≈ 79.200 millones COP.** 65 objetos mencionan el sismo, la calamidad o la urgencia manifiesta. 78 son contratación directa y 85 son de entidades territoriales.
+
+| Actividad (regla por palabras del objeto) | Contratos | Valor (miles de millones COP) | Mediana (millones COP) |
+|---|---|---|---|
+| Demolición (con o sin manejo del RCD) | 28 | 27,9 | 324 |
+| Alquiler de maquinaria (lo dice el inicio del objeto) | 18 | 26,7 | 758 |
+| Recolección, transporte y disposición de RCD | 22 | 14,0 | 175 |
+| Menciona aprovechamiento, separación o transformación | 3 | 7,3 | 1.075 |
+| Apoyo profesional, peritajes e interventoría | 7 | 0,5 | 17 |
+| No relacionado (combustible, vallas, reductores, predio) | 11 | 2,9 | 50 |
+
+Las reglas están en el JSON (`reglas_actividad`) y son aproximadas.
+- **Aprovechamiento:** de los 3 contratos, solo dos de Cali apuntan a aprovechar el RCD, y uno de ellos es un convenio sin erogación. El tercero es transporte «a disposición final **o** a plantas de aprovechamiento».
+- **Punto limpio:** la compra de un predio para un punto limpio de RCD (Pradera) cayó en «no relacionado».
+
+| Departamento | Contratos | Valor (miles de millones COP) |
+|---|---|---|
+| Valle del Cauca | 33 | 31,5 |
+| Risaralda | 17 | 25,9 |
+| Caldas | 23 | 16,8 |
+| Quindío | 14 | 3,4 |
+| Chocó | 2 | 1,6 |
+
+### 8.2 Lo que SECOP no dice
+
+- **Ningún objeto declara m², m³ ni toneladas.** No se puede calcular un costo por m² demolido con los datos abiertos, así que el umbral de la sección 6 (≈ 1,6 millones COP/m²) sigue sin poder medirse.
+  - 9 contratos son por monto agotable o precios unitarios: sus precios unitarios están en los documentos del proceso (anexos en SECOP II), no en el dataset.
+  - El valor de un contrato también mezcla demolición con obra nueva o reparación (3 objetos), y la maquinaria se paga por hora.
+- **Ningún objeto menciona asbesto, fibrocemento ni Eternit.** Eso no prueba que no se maneje (puede estar en las especificaciones), pero en el objeto contractual no aparece. Muchas de las edificaciones demolidas son anteriores a 2021.
+- **Tarifas de escombrera:** no aparecen como contrato propio. Van incluidas en «disposición final».
+
+### 8.3 ¿Alguien lleva este control?
+
+- **Control fiscal:** la contratación por urgencia manifiesta va por ley a control fiscal inmediato (art. 43 de la Ley 80 de 1993, art. 66 de la Ley 1523 de 2012).
+- **Control ciudadano:** hay un tablero ciudadano abierto de la contratación de urgencia del sismo en Cali y el Valle, sobre los mismos datos de SECOP II ([repositorio](https://github.com/jlzmontenegro/contratacion-urgencia-manifiesta-valle)). Es de transparencia (montos, entidades, modificaciones) y solo cubre el Valle. No trae licencia, así que no se reutiliza su código.
+- **Lo que no encontré publicado:** la lectura técnica del manejo del escombro en los cinco departamentos, es decir:
+  - cuánto va a demolición, a disposición y a aprovechamiento, frente a las metas de la Res. 1257;
+  - si los contratos prevén el asbesto;
+  - cuánto cuesta el m² demolido.
+
+  Esa es la parte que aporta este trabajo. «No encontré» no equivale a «no existe».
+
+### 8.4 Siguiente paso
+
+1. **Precios unitarios:** leer los anexos de precios de los 9 contratos por precios unitarios o monto agotable. Son documentos de SECOP II; cada descarga se pide antes con nombre, fuente y tamaño. De ahí salen los COP/m³ de demolición y disposición que ejecutan los municipios.
+2. **Tarifas de escombrera y de celda de asbesto:** siguen pendientes (sección 7, punto 2).
+3. **E3 (#392):** sigue bloqueado. Con los precios unitarios de los anexos se puede rehacer la sección 6.
