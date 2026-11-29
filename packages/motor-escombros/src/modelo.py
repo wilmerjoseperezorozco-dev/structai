@@ -12,6 +12,7 @@ Programa entero mixto (scipy.optimize.milp / HiGHS): y_p binaria (abrir planta p
 from __future__ import annotations
 
 import math
+from collections import defaultdict
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -156,7 +157,7 @@ def resolver_estrategia(req: EscombrosRequest, masas: list[Masa], mina: bool, fa
            "credito_agregado": 0.0, "credito_chatarra": -acero * c.precio_chatarra_t if mina else 0.0,
            "plantas_fijo": sum(P[i].costo_fijo for i in y_abierta)}
     agregado = 0.0
-    flujos: dict[tuple, float] = {}
+    flujos: defaultdict[tuple, float] = defaultdict(float)
     for k, (tipo, i, j) in enumerate(var):
         t = x[k]
         if tipo == "y" or t <= TOL:
@@ -174,7 +175,7 @@ def resolver_estrategia(req: EscombrosRequest, masas: list[Masa], mina: bool, fa
             e = E[j]
             des["transporte"] += t * tau * _d(pp[i], pe[j]); des["disposicion"] += t * e.costo_disposicion_t
             clave = (P[i].id, e.id, "rechazo de planta")
-        flujos[clave] = flujos.get(clave, 0.0) + t
+        flujos[clave] += t
     aprov = float((agregado + (acero if mina else 0.0)) / total) if total > 0 else 0.0
     meta = req.meta_aprovechamiento
     des = {k: float(v) for k, v in des.items()}

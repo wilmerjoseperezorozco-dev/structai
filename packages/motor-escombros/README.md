@@ -1,6 +1,44 @@
 # motor-escombros
 
 <!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
+
+## Escombros y plantas de trituración
+
+Escombro por edificación (toneladas, composición y sospecha de asbesto) y dónde abrir plantas de trituración temporales: costo convencional contra mina urbana, aprovechamiento frente a la meta de la Res. 1257 y sensibilidad (#391).
+
+| Ficha | |
+|---|---|
+| Estado | **con endpoint, despliegue sin verificar** |
+| Normas y métodos | Res. 0472 de 2017 modificada por la Res. 1257 de 2021; Ley 1968 de 2019 (asbesto) |
+| Endpoints | 2 (2 con salida declarada) |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 11 funciones en 1 archivos |
+| En el CI (job `test-motores`) | sí |
+| Despliegue en Cloud Run | sin atestar |
+
+### Endpoints
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/escombros/estrategia` | EscombrosRequest | EscombrosResponse | Costo convencional contra mina urbana del escombro de un conjunto de edificaciones |
+| GET | `/escombros/salud` | — | SaludEscombros | Salud |
+
+Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
+
+### Límites conocidos
+
+- Los coeficientes de generación y todos los costos los declara el usuario: el E0 (#389) no encontró coeficientes colombianos de demolición ni tarifas de escombrera.
+- No autoriza demoliciones; distancias en línea recta por un factor de ruta; el transporte del acero y del asbesto va en sus precios.
+
+### Cómo correr las pruebas
+
+```bash
+cd packages/motor-escombros
+pytest tests/ -q
+```
+
+Resultado de apoyo al diseño: orienta y no autoriza. La responsabilidad del diseño es del ingeniero (Ley 400 de 1997).
+
 <!-- ficha-catalogo:fin -->
 
 Estima el **escombro de cada edificación** y decide **dónde abrir plantas de trituración temporales** y a dónde va cada flujo. Con eso compara el costo total de dos estrategias:
