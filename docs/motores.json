@@ -87,7 +87,7 @@
     {"paquete": "motor-priorizacion", "nombre": "Priorización de vivienda",
      "que_calcula": "Qué viviendas intervenir primero y con qué intervención cuando el presupuesto no alcanza: mochila entera con opciones excluyentes, equidad por zona, curva de presupuesto y sensibilidad.",
      "normas": ["Sin norma que fije el método (literatura de carteras de reforzamiento)"], "rutas": ["/priorizacion"],
-     "limites": ["El índice de riesgo por vivienda lo declara el usuario; el motor no lo calcula y aún no se contrasta con un caso publicado (#379).",
+     "limites": ["El índice de riesgo por vivienda lo declara el usuario. La calculadora de fragilidad (riesgo.py) está verificada solo analíticamente: ningún caso colombiano publicado fue reproducible (#379).",
                  "Dice cuántas viviendas de cada grupo intervenir, no cuáles; no asigna subsidios ni declara una vivienda segura (#378)."]},
     {"paquete": "orquestador", "nombre": "Orquestador y diseño inverso",
      "que_calcula": "Encadena motores en cascada (análisis, concreto, geotecnia, APU) y busca el diseño que cumple la NSR-10 al menor costo, con frontera de Pareto.",
