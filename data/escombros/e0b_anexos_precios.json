@@ -152,10 +152,178 @@
       "documento": "estudios previos de contrato derivado",
       "componente_demoliciones_cop": 4000000000,
       "nota": "sin precios unitarios en el texto"
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.9975800",
+      "departamento": "Caldas",
+      "municipio": "Palestina",
+      "documento": "presupuesto oficial (xlsx)",
+      "aiu": 0.351,
+      "cop_directo": {
+        "demolicion_concreto_reforzado_m3": 220324,
+        "demolicion_muro_bahareque_m2": 32766,
+        "demolicion_muro_mamposteria_incl_retiro_y_disposicion_m2": 40254,
+        "desmonte_cubierta_fibrocemento_y_madera_incl_retiro_m2": 15507
+      }
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.10068767",
+      "departamento": "Caldas",
+      "municipio": "Manzanares",
+      "documento": "presupuesto en estudios previos (demolición de casas)",
+      "cop": {
+        "demolicion_muro_mamposteria_e15_m2": 16700,
+        "demolicion_concreto_losas_mesones_m3": 61000,
+        "retiro_sobrante_concreto_m3": 170821,
+        "desmonte_cubierta_zinc_fibrocemento_m2": 17200,
+        "desmonte_estructura_cubierta_madera_m2": 38080
+      }
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.9820462",
+      "departamento": "Valle del Cauca",
+      "municipio": "Bugalagrande",
+      "documento": "presupuesto, memoria y APU",
+      "cop": {
+        "demolicion_muro_adobe_m2": 6533,
+        "desmonte_cubierta_teja_barro_m2": 24997,
+        "cargue_a_maquina_m3": 6166,
+        "acarreo_hasta_10_km_m3": 27641
+      },
+      "cantidades": {
+        "cubierta_m2": 3990,
+        "muro_adobe_m2": 2280,
+        "material_m3": 855
+      }
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.9758335",
+      "departamento": "Chocó",
+      "municipio": "Condoto",
+      "documento": "estudios previos (plaza de mercado)",
+      "cop": {
+        "demolicion_estructura_existente_m3": 127980
+      },
+      "cantidades": {
+        "m3": 2347.9,
+        "m2_localizacion": 845.7
+      },
+      "nota": "el proceso viene numerado 2025: puede ser anterior al sismo"
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.10020685",
+      "departamento": "Caldas",
+      "municipio": "Anserma",
+      "documento": "estudios previos de alquiler de maquinaria (sin IVA)",
+      "cop": {
+        "transporte_volqueta_via_pavimentada_m3_km": 2039,
+        "transporte_volqueta_via_destapada_m3_km": 2266,
+        "volqueta_sencilla_dia": 990223,
+        "volqueta_doble_troque_dia": 1407160,
+        "excavadora_20t_hora": 364819,
+        "excavadora_8t_hora": 208468,
+        "retroexcavadora_llantas_hora": 182410,
+        "minicargador_con_martillo_hora": 214983
+      }
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.9973776",
+      "departamento": "Risaralda",
+      "municipio": "Santa Rosa de Cabal",
+      "documento": "propuesta económica de alquiler de maquinaria",
+      "cop_por_hora": {
+        "retroexcavadora_orugas_20_25t_con_martillo": 675000,
+        "retroexcavadora_orugas_20_25t": 357000,
+        "retroexcavadora_orugas_13_20t_con_martillo": 586000,
+        "minicargador_con_martillo": 459000,
+        "compresor_demoledor": 191000
+      }
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.9987231",
+      "departamento": "Risaralda",
+      "municipio": "Dosquebradas",
+      "documento": "estudios previos de recolección de RCD",
+      "cantidades": {
+        "escombro_estimado_t": 1500
+      },
+      "nota": "censo sin terminar; sin precio unitario en el texto"
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.9838100",
+      "departamento": "Caldas",
+      "municipio": "Manizales",
+      "documento": "estudios previos de demolición de edificaciones mayores (escaneo, leído con OCR)",
+      "metodo_precio": "precios unitarios fijos del municipio (base 2026), históricos actualizados con ICCP/ICCV y cotizaciones; no se pudo verificar si incluyen AIU",
+      "cop_por_m2_construido_por_nivel": {
+        "DEM-04_demolicion_combinada_manual_mecanica": 196697,
+        "DEM-05_estabilizacion_temporal": 4684,
+        "DEM-06_cargue_y_evacuacion_interna_rcd": 22821,
+        "DEM-08_transporte_a_centro_de_aprovechamiento_o_gestor_hasta_25km": 54975,
+        "suma": 279177
+      },
+      "cop_por_apartamento_u_oficina": {
+        "DEM-03_desmantelamiento_no_estructural": 2210395,
+        "DEM-07_clasificacion_y_segregacion_rcd": 1345800
+      },
+      "exige_aprovechamiento": "los RCD pétreos y metálicos van a centro de aprovechamiento; los demás a gestor autorizado",
+      "valor_total_cop": 2000000000
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.9864711",
+      "departamento": "Quindío",
+      "municipio": "Armenia",
+      "documento": "estudios previos de manejo de escombros (escaneo, OCR)",
+      "cop": {
+        "derechos_disposicion_final_escombrera_m3": 55000,
+        "transporte_rcd_viaje_7m3_hasta_12km": 180000,
+        "transporte_rcd_viaje_15m3_hasta_12km": 360000,
+        "transporte_equivalente_m3_hasta_12km": [
+          24000,
+          25714
+        ],
+        "cargue_manual_m3": 31249,
+        "cargue_minicargador_hora": 143334,
+        "jornal_ayudante": 120750
+      },
+      "cantidades": {
+        "disposicion_m3": 1700
+      },
+      "nota": "otra tabla del mismo documento cita 80.000 COP por viaje de 7 m³; el OCR de las tablas es imperfecto"
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.9738066",
+      "departamento": "Caldas",
+      "municipio": "Manizales",
+      "documento": "presupuesto MC-060 (escaneo, OCR)",
+      "cop": {
+        "disposicion_en_botadero_hasta_25km_m3_suelto": [
+          47483,
+          61231
+        ],
+        "retiro_y_disposicion_en_sitio_autorizado_m3": 149712
+      }
+    },
+    {
+      "id_contrato": "CO1.PCCNTR.9946455",
+      "departamento": "Valle del Cauca",
+      "municipio": "sin dato",
+      "documento": "cotización de alquiler de maquinaria (escaneo, OCR)",
+      "cop": {
+        "volqueta_7m3_dia_con_iva": 952000
+      }
     }
   ],
-  "sin_leer_por_ser_escaneos": [
-    "Manizales CO1.PCCNTR.9838100 estudios previos (98 páginas)",
-    "Manizales CO1.PCCNTR.10013762 presupuesto oficial y alcance (13 y 44 páginas)"
+  "sin_precio_en_texto": [
+    "Dosquebradas disposición final RCD (CO1.PCCNTR.9953731): tarifas en tablas no extraíbles",
+    "Sevilla volqueta (CO1.PCCNTR.10163507): 30 millones COP por un mes de volqueta con conductor",
+    "certificados presupuestales (CDP/RP): sin precios"
+  ],
+  "pendiente_ocr": [],
+  "leidos_sin_precios_utiles": [
+    "Manizales CO1.PCCNTR.9992397 (cielo raso)",
+    "Palestina estudios previos",
+    "Filandia solicitud de cotización",
+    "Manizales LP 021 (obra mixta: la demolición va en un global de 184,9 millones sin m²)"
   ]
 }
