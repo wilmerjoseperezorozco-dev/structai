@@ -64,7 +64,7 @@ def _variables(grupos: list[GrupoVivienda], efectividad: dict[tuple[str, str], f
         for oi, o in enumerate(g.opciones):
             idx.append((gi, oi))
             costo.append(o.costo_por_vivienda * factor_costo)
-            beneficio.append(g.ocupantes_por_vivienda * (g.riesgo_base - o.riesgo_residual) * efectividad.get((g.id, o.nombre), 1.0))
+            beneficio.append(g.ocupantes_por_vivienda * (g.riesgo_base - o.riesgo_residual) * (efectividad[(g.id, o.nombre)] if (g.id, o.nombre) in efectividad else 1.0))
             cota.append(g.viviendas)
     return idx, np.array(costo, float), np.array(beneficio, float), np.array(cota, float)
 
@@ -180,7 +180,8 @@ def coincidencia(a: Solucion, b: Solucion) -> float:
     total = sum(ca.values())
     if total == 0:
         return 1.0 if not cb else 0.0
-    return sum(min(v, cb.get(k, 0)) for k, v in ca.items()) / total
+    # Una pareja (grupo, opción) que no aparece en `b` no tiene viviendas allí: no suma coincidencia.
+    return sum(min(v, cb[k]) for k, v in ca.items() if k in cb) / total
 
 
 def sensibilidad(grupos: list[GrupoVivienda], presupuesto: float, reduccion_minima_por_zona: float, base: Solucion) -> dict:
