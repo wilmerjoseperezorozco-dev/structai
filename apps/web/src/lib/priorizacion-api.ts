@@ -14,6 +14,14 @@ export interface OpcionIntervencion {
   riesgo_residual: number;
 }
 
+/** Obra que cubre todas las viviendas del grupo (estabilización, drenaje, muro) — #394. */
+export interface ObraGrupo {
+  nombre: string;
+  costo_total: number;
+  /** Fracción del riesgo que queda en cada vivienda del grupo después de la obra (entre 0 y 1, sin incluirlos). */
+  factor_riesgo: number;
+}
+
 export interface GrupoVivienda {
   id: string;
   zona: string;
@@ -21,6 +29,7 @@ export interface GrupoVivienda {
   ocupantes_por_vivienda: number;
   riesgo_base: number;
   opciones: OpcionIntervencion[];
+  obras_grupo?: ObraGrupo[];
 }
 
 export interface PriorizacionPedido {
@@ -38,6 +47,8 @@ export interface Asignacion {
   costo: number;
   riesgo_reducido: number;
   eficiencia: number;
+  /** «vivienda»: opción por vivienda; «grupo»: obra que cubre todo el grupo. */
+  tipo?: "vivienda" | "grupo";
 }
 
 export interface PuntoCurva {

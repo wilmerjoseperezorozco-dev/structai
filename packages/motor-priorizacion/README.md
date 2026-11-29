@@ -4,7 +4,7 @@
 
 ## Priorización de vivienda
 
-Qué viviendas intervenir primero y con qué intervención cuando el presupuesto no alcanza: mochila entera con opciones excluyentes, equidad por zona, curva de presupuesto y sensibilidad.
+Qué viviendas intervenir primero y con qué intervención cuando el presupuesto no alcanza: mochila entera con opciones excluyentes y obras que cubren todo un grupo (p. ej. estabilizar una ladera, #394), equidad por zona, curva de presupuesto y sensibilidad.
 
 | Ficha | |
 |---|---|
@@ -12,7 +12,7 @@ Qué viviendas intervenir primero y con qué intervención cuando el presupuesto
 | Normas y métodos | Sin norma que fije el método (literatura de carteras de reforzamiento) |
 | Endpoints | 2 (2 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 27 funciones en 2 archivos |
+| Pruebas del paquete | 37 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -29,6 +29,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 - El índice de riesgo por vivienda lo declara el usuario. La calculadora de fragilidad (riesgo.py) está verificada solo analíticamente: ningún caso colombiano publicado fue reproducible (#379).
 - Dice cuántas viviendas de cada grupo intervenir, no cuáles; no asigna subsidios ni declara una vivienda segura (#378).
+- El factor de riesgo de una obra de grupo lo declara el usuario; el motor no estima cuánto reduce una estabilización (#394).
 
 ### Cómo correr las pruebas
 
@@ -69,7 +70,7 @@ s.a.  Σ x[g,o] · costo_go ≤ B
       x entero
 ```
 
-Lo resuelve `scipy.optimize.milp` (HiGHS, licencia MIT) con brecha 0, así que el resultado es el óptimo exacto. La salida trae:
+Lo resuelve `scipy.optimize.milp` (HiGHS, licencia MIT) con brecha 0, así que el resultado es el óptimo exacto mientras el modelo cabe en el límite de variables (ver «Obras de grupo»); por encima, la salida trae la brecha certificada. La salida trae:
 
 - las asignaciones, ordenadas por riesgo reducido por millón de pesos;
 - el resumen por zona;
@@ -77,6 +78,20 @@ Lo resuelve `scipy.optimize.milp` (HiGHS, licencia MIT) con brecha 0, así que e
 - dos escenarios de sensibilidad: las intervenciones elegidas rinden 20 % menos, y los costos suben 20 %.
 
 Si la asignación cambia más del 20 % en un escenario, se marca `en_borde_dominio` y se advierte.
+
+### Obras de grupo (#394)
+
+Cada grupo puede declarar hasta 5 `obras_grupo` (`nombre`, `costo_total`, `factor_riesgo`). Una obra de este tipo, como la estabilización de una ladera o un drenaje, cubre a **todas** las viviendas del grupo. Multiplica el riesgo que queda en cada vivienda por `factor_riesgo`, y sus efectos se combinan de forma multiplicativa con los de las intervenciones por vivienda. Se elige como máximo una obra por grupo.
+
+La formulación está desagregada: x[g,o,k] cuenta las viviendas con la opción o bajo la rama k (k = 0 significa sin obra) e y[g,k] indica qué obra se hace. El beneficio queda lineal y la relajación es ajustada. Los efectos se reparten así:
+
+- la obra recibe la reducción que produce sobre todas las viviendas del grupo;
+- cada intervención recibe solo lo que agrega encima de la obra.
+
+Tiempo de respuesta acotado:
+
+- Con más de `MAX_VARIABLES_EXACTO` = 1500 variables, se usa directamente la heurística de redondeo del LP. Su brecha respecto a la cota del LP queda certificada en la salida.
+- Si el óptimo base tarda más de 1,5 s, la curva y la sensibilidad se calculan con la heurística, y la salida lo advierte.
 
 ## Cómo se verifica
 
@@ -86,6 +101,7 @@ Las pruebas comparan el óptimo con la **enumeración exhaustiva** de todas las 
 
 - **El motor no calcula el riesgo: lo optimiza.** Si el índice está mal, el orden está mal. La fase V2 (#379) contrasta el método con un caso publicado.
 - **No dice cuáles viviendas, solo cuántas** de cada grupo.
+- **El factor de una obra de grupo lo declara el usuario.** El motor no estima cuánto reduce el riesgo una estabilización; ese número debe venir de un estudio de la ladera.
 - **La tipología puede no explicar el daño.** En Medellín, el daño no lo explicaba el tipo de construcción (ver la V0, `docs/investigacion/V0_REVISION_NOVEDAD_VIVIENDA.md`). Un índice basado solo en tipología puede equivocarse.
 
 ## Calculadora de riesgo (V2, #379)

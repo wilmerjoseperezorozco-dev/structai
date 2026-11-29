@@ -5,6 +5,7 @@ import { Loader2, Plus, Trash2, AlertTriangle } from "lucide-react";
 import {
   priorizarVivienda,
   type GrupoVivienda,
+  type ObraGrupo,
   type OpcionIntervencion,
   type PriorizacionRespuesta,
 } from "@/lib/priorizacion-api";
@@ -46,6 +47,9 @@ export default function PriorizacionPanel() {
     setGrupos((gs) => gs.map((g, k) => (k === i ? { ...g, ...cambio } : g)));
   const cambiarOpcion = (i: number, j: number, cambio: Partial<OpcionIntervencion>) =>
     cambiarGrupo(i, { opciones: grupos[i].opciones.map((o, k) => (k === j ? { ...o, ...cambio } : o)) });
+  const obrasDe = (g: GrupoVivienda): ObraGrupo[] => g.obras_grupo ?? [];
+  const cambiarObra = (i: number, j: number, cambio: Partial<ObraGrupo>) =>
+    cambiarGrupo(i, { obras_grupo: obrasDe(grupos[i]).map((o, k) => (k === j ? { ...o, ...cambio } : o)) });
 
   async function calcular() {
     setCargando(true);
@@ -68,7 +72,8 @@ export default function PriorizacionPanel() {
         <h1 className="text-xl font-semibold">Priorización del mejoramiento de vivienda</h1>
         <p className="text-sm text-concrete-400">
           Con un presupuesto que no alcanza para todas, ¿qué viviendas intervenir primero y con qué intervención? El índice
-          de riesgo por vivienda (0 a 1) lo define usted; el motor no lo calcula, lo optimiza. Use datos agregados por
+          de riesgo por vivienda (0 a 1) lo define usted; el motor no lo calcula, lo optimiza. Además de intervenciones por vivienda, puede declarar obras que cubren todo el grupo (por ejemplo,
+          estabilización de una ladera). Use datos agregados por
           barrio o manzana, sin nombres ni direcciones.
         </p>
       </header>
@@ -94,8 +99,22 @@ export default function PriorizacionPanel() {
                   className="text-concrete-500 hover:text-red-400 disabled:opacity-30 justify-self-end" aria-label="Quitar intervención"><Trash2 size={14} /></button>
               </div>
             ))}
-            <button onClick={() => cambiarGrupo(i, { opciones: [...g.opciones, { nombre: `opción ${g.opciones.length + 1}`, costo_por_vivienda: 10_000_000, riesgo_residual: 0 }] })}
-              className="text-xs text-brand-400 flex items-center gap-1"><Plus size={12} /> intervención</button>
+            {obrasDe(g).map((ob, j) => (
+              <div key={`obra-${j}`} className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end pl-3 border-l border-amber-700">
+                <label className="text-xs text-concrete-400 col-span-2">Obra de todo el grupo<input value={ob.nombre} onChange={(e) => cambiarObra(i, j, { nombre: e.target.value })} className={entrada} /></label>
+                <label className="text-xs text-concrete-400 col-span-2 sm:col-span-1">Costo total (COP)<Numero valor={ob.costo_total} cambiar={(v) => cambiarObra(i, j, { costo_total: v })} /></label>
+                <label className="text-xs text-concrete-400">Fracción de riesgo que queda<Numero valor={ob.factor_riesgo} cambiar={(v) => cambiarObra(i, j, { factor_riesgo: v })} /></label>
+                <button onClick={() => cambiarGrupo(i, { obras_grupo: obrasDe(g).filter((_, k) => k !== j) })}
+                  className="text-concrete-500 hover:text-red-400 justify-self-end" aria-label="Quitar obra"><Trash2 size={14} /></button>
+              </div>
+            ))}
+            <div className="flex gap-4">
+              <button onClick={() => cambiarGrupo(i, { opciones: [...g.opciones, { nombre: `opción ${g.opciones.length + 1}`, costo_por_vivienda: 10_000_000, riesgo_residual: 0 }] })}
+                className="text-xs text-brand-400 flex items-center gap-1"><Plus size={12} /> intervención</button>
+              <button onClick={() => cambiarGrupo(i, { obras_grupo: [...obrasDe(g), { nombre: `obra ${obrasDe(g).length + 1}`, costo_total: 500_000_000, factor_riesgo: 0.5 }] })}
+                disabled={obrasDe(g).length >= 5}
+                className="text-xs text-amber-400 flex items-center gap-1 disabled:opacity-30"><Plus size={12} /> obra de todo el grupo</button>
+            </div>
           </div>
         ))}
         <button onClick={() => setGrupos((gs) => [...gs, { id: `grupo-${gs.length + 1}`, zona: "Barrio", viviendas: 10, ocupantes_por_vivienda: 4, riesgo_base: 0.5, opciones: [{ nombre: "reforzamiento", costo_por_vivienda: 10_000_000, riesgo_residual: 0.1 }] }])}
@@ -128,7 +147,7 @@ export default function PriorizacionPanel() {
             <tbody>
               {res.asignaciones.map((a, k) => (
                 <tr key={k} className="border-t border-concrete-800">
-                  <td>{k + 1}</td><td>{a.grupo}</td><td>{a.zona}</td><td>{a.opcion}</td>
+                  <td>{k + 1}</td><td>{a.grupo}</td><td>{a.zona}</td><td>{a.opcion}{a.tipo === "grupo" && <span className="ml-1 text-amber-400">(obra de todo el grupo)</span>}</td>
                   <td className="text-right">{a.viviendas}</td><td className="text-right">{cop(a.costo)}</td><td className="text-right">{num(a.eficiencia, 4)}</td>
                 </tr>
               ))}
