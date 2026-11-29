@@ -12,7 +12,7 @@ Qué viviendas intervenir primero y con qué intervención cuando el presupuesto
 | Normas y métodos | Sin norma que fije el método (literatura de carteras de reforzamiento) |
 | Endpoints | 2 (2 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 19 funciones en 1 archivos |
+| Pruebas del paquete | 27 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -87,3 +87,15 @@ Las pruebas comparan el óptimo con la **enumeración exhaustiva** de todas las 
 - **El motor no calcula el riesgo: lo optimiza.** Si el índice está mal, el orden está mal. La fase V2 (#379) contrasta el método con un caso publicado.
 - **No dice cuáles viviendas, solo cuántas** de cada grupo.
 - **La tipología puede no explicar el daño.** En Medellín, el daño no lo explicaba el tipo de construcción (ver la V0, `docs/investigacion/V0_REVISION_NOVEDAD_VIVIENDA.md`). Un índice basado solo en tipología puede equivocarse.
+
+## Calculadora de riesgo (V2, #379)
+
+`src/riesgo.py` calcula un índice de riesgo para alimentar `riesgo_base` y `riesgo_residual` a partir de la fragilidad de cada tipología:
+
+- fragilidad lognormal por estado de daño: P(DS ≥ i | IM) = Φ(ln(IM/mediana)/β);
+- razón de pérdida esperada: Σ P(DS = i) · razón_i;
+- pérdida anual esperada sobre una curva de amenaza, por trapecio. La cola por encima de la mayor intensidad es una cota inferior.
+
+Las curvas que se cruzan o las entradas inválidas devuelven un error; no se recortan en silencio. Las pruebas usan valores derivados a mano.
+
+**Todavía no está contrastada con un caso publicado.** Feliciano et al. (2023, Sabana Centro) resultó no reproducible con lo publicado, porque las fragilidades y la intensidad solo aparecen en figuras. El siguiente candidato es Barrancabermeja (EAFIT 2018). Detalle en #379.
