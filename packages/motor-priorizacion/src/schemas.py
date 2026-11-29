@@ -1,0 +1,109 @@
+"""Motor Priorización — schemas Pydantic de entrada (#378).
+
+La cartera es AGREGADA: cada grupo es un conjunto de viviendas parecidas dentro de una zona (barrio o manzana).
+Nunca lleva datos de personas ni direcciones (Ley 1581 de 2012).
+"""
+from __future__ import annotations
+
+from typing import Any, Optional
+
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+_TEXTO = dict(min_length=1, max_length=80)
+
+
+class OpcionIntervencion(BaseModel):
+    """Una intervención posible para las viviendas de un grupo (p. ej. «reforzamiento de muros», «reconstrucción»)."""
+
+    nombre: str = Field(..., **_TEXTO)
+    costo_por_vivienda: float = Field(..., gt=0, le=1e10, description="Costo por vivienda en pesos (COP), por ejemplo desde los APU.")
+    riesgo_residual: float = Field(..., ge=0, le=1, description="Índice de riesgo por vivienda después de intervenir, en la misma escala que riesgo_base.")
+
+
+class GrupoVivienda(BaseModel):
+    """Viviendas parecidas de una misma zona. El índice de riesgo lo define y lo declara quien usa el motor."""
+
+    id: str = Field(..., **_TEXTO)
+    zona: str = Field(..., **_TEXTO, description="Barrio o manzana; se usa para la restricción de equidad.")
+    viviendas: int = Field(..., ge=1, le=100_000)
+    ocupantes_por_vivienda: float = Field(1.0, gt=0, le=50)
+    riesgo_base: float = Field(..., gt=0, le=1, description="Índice de riesgo por vivienda sin intervenir, entre 0 y 1 "
+                               "(por ejemplo, probabilidad anual de daño grave o vulnerabilidad normalizada por amenaza).")
+    opciones: list[OpcionIntervencion] = Field(..., min_length=1, max_length=10)
+
+    @model_validator(mode="after")
+    def _opciones_validas(self) -> "GrupoVivienda":
+        nombres = [o.nombre for o in self.opciones]
+        if len(set(nombres)) != len(nombres):
+            raise ValueError(f"el grupo '{self.id}' tiene opciones con nombre repetido")
+        for o in self.opciones:
+            if o.riesgo_residual >= self.riesgo_base:
+                raise ValueError(f"en el grupo '{self.id}', la opción '{o.nombre}' no reduce el riesgo "
+                                 f"(riesgo_residual {o.riesgo_residual} ≥ riesgo_base {self.riesgo_base})")
+        return self
+
+
+class PriorizacionRequest(BaseModel):
+    grupos: list[GrupoVivienda] = Field(..., min_length=1, max_length=200)
+    presupuesto: float = Field(..., gt=0, le=1e14, description="Presupuesto total en pesos (COP).")
+    reduccion_minima_por_zona: float = Field(0.0, ge=0, le=1, description="Fracción mínima del riesgo de CADA zona que "
+                                             "debe reducirse (equidad). 0 desactiva la restricción.")
+    puntos_curva: int = Field(6, ge=2, le=10, description="Puntos de la curva presupuesto contra riesgo reducido.")
+
+    @field_validator("grupos")
+    @classmethod
+    def _ids_unicos(cls, v: list[GrupoVivienda]) -> list[GrupoVivienda]:
+        ids = [g.id for g in v]
+        if len(set(ids)) != len(ids):
+            raise ValueError("hay grupos con el mismo id")
+        return v
+
+
+# ─── Salidas (tipadas para el contrato OpenAPI, #356) ─────────────────────
+
+class AsignacionSalida(BaseModel):
+    grupo: str
+    zona: str
+    opcion: str
+    viviendas: int
+    costo: float
+    riesgo_reducido: float
+    eficiencia: float = Field(..., description="Riesgo reducido por millón de pesos.")
+
+
+class PuntoCurva(BaseModel):
+    presupuesto: float
+    factible: bool
+    riesgo_reducido: Optional[float] = None
+    costo: Optional[float] = None
+
+
+class EscenarioSensibilidad(BaseModel):
+    descripcion: str
+    factible: bool
+    riesgo_reducido: Optional[float] = None
+    coincidencia_asignacion: Optional[float] = Field(None, description="Fracción de viviendas que reciben la misma opción que en la base.")
+
+
+class PriorizacionResponse(BaseModel):
+    asignaciones: list[AsignacionSalida]
+    optimo_exacto: bool = Field(..., description="False si el tiempo límite cortó la búsqueda; ver brecha_optimalidad.")
+    brecha_optimalidad: float
+    costo_total: float
+    presupuesto_sin_usar: float
+    riesgo_base_total: float
+    riesgo_reducido_total: float
+    por_zona: dict[str, dict[str, float]]
+    curva_presupuesto: list[PuntoCurva]
+    sensibilidad: dict[str, EscenarioSensibilidad]
+    aviso_priorizacion: str
+    resultados: dict[str, Any] = Field(..., description="Salidas con el contrato ResultadoMotor (#357).")
+    metodologia: str
+    aviso_responsabilidad: str
+
+
+class SaludPriorizacion(BaseModel):
+    estado: str
+    motor: str
+    metodo: str
+    fase: str

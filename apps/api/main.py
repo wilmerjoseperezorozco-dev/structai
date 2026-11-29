@@ -543,6 +543,14 @@ except Exception as e:
     log.warning(f"✗ motor-vulnerabilidad-vivienda no disponible: {e}")
 
 try:
+    from routers.priorizacion import router as priorizacion_router
+    PRIORIZACION_AVAILABLE = True
+    log.info("✓ motor-priorizacion cargado")
+except Exception as e:
+    PRIORIZACION_AVAILABLE = False
+    log.warning(f"✗ motor-priorizacion no disponible: {e}")
+
+try:
     from routers.vias import router as vias_router
     VIAS_AVAILABLE = True
     log.info("✓ motor-vias cargado")
@@ -863,6 +871,9 @@ if GEOPOT_AVAILABLE:
 if VULNERABILIDAD_VIVIENDA_AVAILABLE:
     app.include_router(vulnerabilidad_vivienda_router)
     app.include_router(vulnerabilidad_vivienda_router, prefix="/v1")
+if PRIORIZACION_AVAILABLE:
+    app.include_router(priorizacion_router)
+    app.include_router(priorizacion_router, prefix="/v1")
 if VIAS_AVAILABLE:
     app.include_router(vias_router)
     app.include_router(vias_router, prefix="/v1")

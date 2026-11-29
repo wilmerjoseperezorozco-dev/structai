@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { LayoutDashboard, Calculator, BookOpen, FolderOpen, User, Loader2, Droplets, Mountain, Route, LineChart, Plug } from "lucide-react";
+import { LayoutDashboard, Calculator, BookOpen, FolderOpen, User, Loader2, Droplets, Mountain, Route, LineChart, Plug, Home } from "lucide-react";
 import clsx from "clsx";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
@@ -14,7 +14,7 @@ import { supabase } from "@/lib/supabase";
 // rutas y datos intactos, verificados end-to-end) — solo se ocultan de
 // esta barra. Reactivar: cambiar SOLO_ENFOQUE_PILOTO a false.
 const SOLO_ENFOQUE_PILOTO = true;
-const RUTAS_OCULTAS_EN_PILOTO = new Set(["/aquai", "/geopot", "/vias", "/gerencia"]);
+const RUTAS_OCULTAS_EN_PILOTO = new Set(["/aquai", "/geopot", "/vias", "/gerencia", "/priorizacion"]);
 
 const NAV_ITEMS_COMPLETO = [
   { href: "/dashboard", label: "Inicio", icon: LayoutDashboard },
@@ -23,6 +23,7 @@ const NAV_ITEMS_COMPLETO = [
   { href: "/geopot", label: "GeoPot", icon: Mountain },
   { href: "/vias", label: "Vías", icon: Route },
   { href: "/gerencia", label: "Gerencia", icon: LineChart },
+  { href: "/priorizacion", label: "Vivienda", icon: Home },
   { href: "/nsr10", label: "NSR-10", icon: BookOpen },
   { href: "/proyectos", label: "Proyectos", icon: FolderOpen },
   // Fuera del enfoque de motores del piloto (issue #78) -- es una

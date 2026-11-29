@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 125 |
-| Con esquema de salida declarado | 25 |
+| Endpoints (sin contar la copia en `/v1`) | 127 |
+| Con esquema de salida declarado | 27 |
 | Sin esquema de salida (devuelven un `dict` libre) | 100 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 100 |
 
@@ -40,6 +40,7 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | Normativa | 3 | 2 |
 | Noticias | 1 | 0 |
 | Pilotes | 3 | 0 |
+| Priorización de vivienda | 2 | 2 |
 | Proyecto (DAG) | 2 | 0 |
 | Redes hidráulicas | 4 | 0 |
 | Sistema | 2 | 0 |
@@ -225,6 +226,13 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | POST | `/pilotes/asentamiento` | SolicitudAsentamientoPilotes | — | Asentamiento de un grupo de pilotes por zapata equivalente (NSR-10 H.4.4.2, H.4.9.2) |
 | POST | `/pilotes/capacidad` | SolicitudPilotes | — | Capacidad axial a compresión de un grupo de pilotes (NSR-10 H.4.4.1, H.4.7) |
 | GET | `/pilotes/salud` | — | — | Salud |
+
+## Priorización de vivienda
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| GET | `/priorizacion/salud` | — | SaludPriorizacion | Salud |
+| POST | `/priorizacion/vivienda` | PriorizacionRequest | PriorizacionResponse | Qué viviendas intervenir primero y con qué intervención, dado un presupuesto |
 
 ## Proyecto (DAG)
 
