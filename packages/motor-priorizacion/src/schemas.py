@@ -20,6 +20,15 @@ class OpcionIntervencion(BaseModel):
     riesgo_residual: float = Field(..., ge=0, le=1, description="Índice de riesgo por vivienda después de intervenir, en la misma escala que riesgo_base.")
 
 
+class ObraGrupo(BaseModel):
+    """Una obra que cubre TODAS las viviendas del grupo (p. ej. estabilización de la ladera, drenaje, muro) (#394)."""
+
+    nombre: str = Field(..., **_TEXTO)
+    costo_total: float = Field(..., gt=0, le=1e13, description="Costo total de la obra en pesos (COP), no por vivienda.")
+    factor_riesgo: float = Field(..., gt=0, lt=1, description="Fracción del riesgo que queda en cada vivienda del grupo después "
+                                 "de la obra (se multiplica por el riesgo con o sin intervención de la vivienda).")
+
+
 class GrupoVivienda(BaseModel):
     """Viviendas parecidas de una misma zona. El índice de riesgo lo define y lo declara quien usa el motor."""
 
@@ -30,12 +39,14 @@ class GrupoVivienda(BaseModel):
     riesgo_base: float = Field(..., gt=0, le=1, description="Índice de riesgo por vivienda sin intervenir, entre 0 y 1 "
                                "(por ejemplo, probabilidad anual de daño grave o vulnerabilidad normalizada por amenaza).")
     opciones: list[OpcionIntervencion] = Field(..., min_length=1, max_length=10)
+    obras_grupo: list[ObraGrupo] = Field(default_factory=list, max_length=5, description="Obras que cubren todo el grupo; "
+                                         "se elige a lo sumo una por grupo y se combina con las opciones por vivienda (#394).")
 
     @model_validator(mode="after")
     def _opciones_validas(self) -> "GrupoVivienda":
-        nombres = [o.nombre for o in self.opciones]
+        nombres = [o.nombre for o in self.opciones] + [k.nombre for k in self.obras_grupo]
         if len(set(nombres)) != len(nombres):
-            raise ValueError(f"el grupo '{self.id}' tiene opciones con nombre repetido")
+            raise ValueError(f"el grupo '{self.id}' tiene opciones u obras con nombre repetido")
         for o in self.opciones:
             if o.riesgo_residual >= self.riesgo_base:
                 raise ValueError(f"en el grupo '{self.id}', la opción '{o.nombre}' no reduce el riesgo "
@@ -69,6 +80,7 @@ class AsignacionSalida(BaseModel):
     costo: float
     riesgo_reducido: float
     eficiencia: float = Field(..., description="Riesgo reducido por millón de pesos.")
+    tipo: str = Field("vivienda", description="«vivienda»: opción por vivienda; «grupo»: obra que cubre todas las viviendas del grupo.")
 
 
 class PuntoCurva(BaseModel):
