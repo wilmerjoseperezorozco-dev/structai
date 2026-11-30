@@ -177,3 +177,109 @@ Las reglas están en el JSON (`reglas_actividad`) y son aproximadas.
 1. **Precios unitarios:** leer los anexos de precios de los 9 contratos por precios unitarios o monto agotable. Son documentos de SECOP II; cada descarga se pide antes con nombre, fuente y tamaño. De ahí salen los COP/m³ de demolición y disposición que ejecutan los municipios.
 2. **Tarifas de escombrera y de celda de asbesto:** siguen pendientes (sección 7, punto 2).
 3. **E3 (#392):** sigue bloqueado. Con los precios unitarios de los anexos se puede rehacer la sección 6.
+
+### 8.5 Anexos de precios (descargados a mano el 2026-11-29)
+
+SECOP II bloquea la descarga automática con un firewall anti-bots, y no se intentó saltarlo. El usuario descargó a mano 15 documentos de 9 contratos; se leyeron localmente.
+- **Datos:** `data/escombros/e0b_anexos_precios.json`, sin nombres de propietarios ni de contratistas y sin direcciones.
+- **Naturaleza de los precios:** son presupuestos oficiales, estudios de mercado y una cotización adoptada en estudios previos. Son precios **previstos**, no costos ejecutados.
+- **Sin leer:** tres documentos de Manizales son escaneos sin texto y quedan pendientes de OCR.
+
+**Costo por m² construido, todo incluido** (demolición, selección, cargue, transporte, disposición e indirectos):
+
+| Contrato | m² construidos | Total (COP/m²) | Costo directo (COP/m²) |
+|---|---|---|---|
+| Cali, 22 viviendas y locales (cotización adoptada) | 7.615 | **217.152** | 171.675 |
+| Buenaventura, 44 viviendas, incluidos palafitos (presupuesto con APU) | 8.323 | **158.649** | 120.691 |
+
+**Precios unitarios:**
+- **Demolición, Buenaventura:** 106.436 – 112.608 COP/m³ de costo directo, y 139.878 – 147.989 COP/m³ con indirectos. Coincide con el rango INVIAS 201.5 de la sección 1.1.
+- **Demolición, Cali (precio por m² construido):** 92.200 COP/m² con retroexcavadora y martillo, y 126.500 COP/m² con brazo largo. Selección y acopio del RCD: 30.400 COP/m². Transporte a botadero: 27.100 COP/m².
+- **Escombro, Cali:**
+  - retiro a botadero certificado, medido en volqueta: 101.287 COP/m³ (presupuesto institucional);
+  - cargue, transporte y disposición o entrega en planta: **70.000 COP/t** (UAESP), con 114.285 t y 53.714 t contratadas.
+- **Derechos de escombrera, Buenaventura:** 8.000 COP/m³.
+- **Asbesto (sí aparece en los anexos, aunque no en el objeto del contrato):**
+  - Buenaventura: empaque, transporte y disposición con gestor autorizado a **900.000 COP/t** (61,3 t, unos 7,4 kg por m² construido).
+  - Cali institucional: retiro de teja de asbesto-cemento a **4.119 COP/kg**, es decir 4,1 millones COP/t, 4,6 veces más.
+- **Maquinaria, Pereira (por hora, con IVA y estampillas):** retroexcavadora de orugas de 20–25 t a 428.400, o 810.900 con martillo. Minicargador con martillo a 408.000.
+
+**Generación:**
+- **Buenaventura:** calcula el escombro como volumen envolvente × 0,25 × 1,4 t/m³. Da **0,27 t y 0,68 m³ por m² construido**. El volumen coincide con Chennai (0,56–0,74 m³/m²); el peso queda por debajo del rango secundario de la sección 6 (0,30–1,37 t/m²).
+- **Cali (UAESP):**
+  - 63 edificaciones con colapso parcial, con escenarios de 146.840, 326.207 y 527.710 t (densidad aparente ≈ 1,12 t/m³);
+  - 169.242 t ya recibidas en puntos limpios temporales.
+
+### 8.6 La sección 6 con precios reales
+
+- **Resultado:** en los dos contratos con m² construidos, demoler, separar, transportar y disponer cuesta **159.000 – 217.000 COP por m²**, indirectos incluidos. Eso cae dentro del rango estimado en la sección 6 (67.000 – 235.000).
+- **Comparación:** frente a 1,8 millones COP/m² de construcción nueva, la cifra más baja que se encontró, es el **9 – 12 %**.
+- **Asbesto:** aun con el precio más alto (4,1 millones COP/t) y la cantidad de Buenaventura (7,4 kg/m²), suma ≈ 30.000 COP/m².
+- **Lectura:** en estos casos, «demoler cuesta más que construir» **no se sostiene**.
+- **Límites:**
+  - son 2 contratos;
+  - los precios son previstos, no ejecutados;
+  - la referencia de construcción nueva es una fuente comercial débil;
+  - falta medir la demolición de edificios altos (Manizales, escaneos sin leer).
+
+### 8.7 Segunda tanda: 20 documentos más y OCR (2026-11-29)
+
+**Cómo se leyó:**
+- El usuario descargó a mano 20 documentos más.
+- Los escaneos se leyeron con Tesseract 5.4 (modelo `spa` de `tessdata_fast`), con el PDF renderizado a 200 dpi. El OCR de las tablas es imperfecto: cada cifra se cotejó con el total de su renglón cuando fue posible.
+- Los certificados presupuestales (CDP y RP) no traen precios.
+
+**Demolición por m² construido** (Manizales, estudios previos de edificaciones mayores, con precios unitarios del municipio para 2026). Se mide sobre el área en planta de cada nivel intervenido. No se pudo verificar si estos precios incluyen AIU.
+
+| Renglón | COP/m² |
+|---|---|
+| Demolición combinada, manual y mecánica | 196.697 |
+| Estabilización temporal | 4.684 |
+| Cargue y evacuación interna del RCD | 22.821 |
+| Transporte a centro de aprovechamiento o gestor, hasta 25 km | 54.975 |
+| **Suma por m²** | **279.177** |
+
+- **Precios por unidad:** se suman 2,21 millones por apartamento u oficina para desmantelar elementos no estructurales, y 1,35 millones para clasificar el RCD.
+- **Comparación:** con unidades de unos 60 m², el total ronda **340.000 COP/m²**. Es más que en Cali y Buenaventura, pero sigue siendo el ≈ 19 % de 1,8 millones COP/m².
+- **Exigencia de aprovechamiento:** **el contrato exige llevar el RCD pétreo y el metálico a un centro de aprovechamiento.** Es el único de los leídos que lo hace explícito.
+
+**Tarifas de escombrera (punto 2 de la sección 7, ahora con datos):**
+- **Armenia:** derechos de disposición final a **55.000 COP/m³**, para 1.700 m³.
+- **Buenaventura:** derechos ambientales de escombrera a 8.000 COP/m³ (sección 8.5).
+- **Manizales:** disposición en botadero hasta 25 km a 47.483 – 61.231 COP/m³ suelto, transporte incluido. Retiro y disposición en sitio autorizado a 149.712 COP/m³.
+
+**Transporte y cargue:**
+- **Armenia:** viaje de volqueta hasta 12 km a 180.000 COP (7 m³) o 360.000 COP (15 m³), es decir ≈ 24.000 – 25.700 COP/m³. Cargue manual a 31.249 COP/m³.
+- **Anserma:** volqueta a 2.039 COP por m³·km en vía pavimentada y 2.266 en vía destapada, sin IVA. Coincide con el INVIAS T0010032 (975 – 1.870 COP/m³·km), algo por encima.
+- **Bugalagrande:** acarreo hasta 10 km a 27.641 COP/m³ y cargue a máquina a 6.166 COP/m³.
+- **Alquiler de volquetas (por día):** 7 m³ a 952.000 COP con IVA (Valle). Sencilla a 990.223 COP y doble troque a 1.407.160 COP, ambas sin IVA (Anserma).
+
+**Demolición por elemento** (vivienda pequeña e institucional):
+
+| Renglón | Rango (COP) | Fuentes |
+|---|---|---|
+| Muro de mampostería, por m² de muro | 16.700 – 104.143 | Manzanares, Palestina (con retiro y disposición) y Cali institucional (hasta 10 m de altura) |
+| Muro de bahareque, por m² | 32.766 | Palestina |
+| Muro de adobe, por m² | 6.533 | Bugalagrande |
+| Concreto reforzado, por m³ | 61.000 – 220.324 | Manzanares (losas y mesones) y Palestina (estructura) |
+| Estructura existente, por m³ | 127.980 | Condoto (el proceso viene numerado 2025: puede ser anterior al sismo) |
+| Desmonte de cubierta de fibrocemento, zinc o barro, por m² | 15.507 – 34.016 | Palestina, Manzanares, Bugalagrande y Buenaventura |
+
+**Alquiler de maquinaria con martillo (por hora):**
+- **Retroexcavadora de orugas de 20 – 25 t:** 675.000 COP en Santa Rosa de Cabal (propuesta) y 810.900 COP en Pereira (con IVA y estampillas).
+- **Minicargador:** 214.983 – 459.000 COP.
+
+### 8.8 Estado de la pregunta de la sección 6 con todo lo leído
+
+| Fuente | COP por m² construido, todo incluido | Proporción de 1,8 millones COP/m² |
+|---|---|---|
+| Buenaventura (viviendas, palafitos) | 158.649 | 9 % |
+| Cali (22 viviendas y locales) | 217.152 | 12 % |
+| Manizales (edificaciones mayores; estimado con unidades de 60 m²) | ≈ 340.000 | ≈ 19 % |
+
+- **Con disposición y asbesto incluidos:** aun sumando la tarifa de escombrera más alta (55.000 COP/m³ × 0,68 m³/m² ≈ 37.000 COP/m²) y el asbesto más caro (≈ 30.000 COP/m²), ninguna fuente pasa del 25 % del costo de construir.
+- **Conclusión:** con los precios públicos de 3 municipios, **«demoler cuesta más que construir» no se sostiene**.
+- **Límites:**
+  - los precios son previstos, no ejecutados;
+  - la referencia de construcción nueva es débil;
+  - no hay ningún caso de demolición por implosión ni de edificios de más de 5 pisos con precio por m².
