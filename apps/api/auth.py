@@ -29,7 +29,8 @@ from dataclasses import dataclass
 
 import jwt
 from fastapi import HTTPException, Request, status
-from slowapi.util import get_remote_address
+
+from ip_cliente import ip_cliente
 
 SUPABASE_URL = os.environ["SUPABASE_URL"]
 SUPABASE_JWT_SECRET = os.environ["SUPABASE_JWT_SECRET"]
@@ -93,6 +94,7 @@ def rate_limit_key(request: Request) -> str:
     Se usa como key_func del Limiter — corre ANTES de que el endpoint llame
     a get_current_user(), así que un token inválido cae a IP en vez de
     lanzar 401 aquí (el 401 real lo produce el endpoint, no el limiter).
+    La IP sale de ip_cliente(): en Cloud Run, la última entrada de X-Forwarded-For (#403).
     """
     auth_header = request.headers.get("authorization", "")
     if auth_header.lower().startswith("bearer "):
@@ -103,4 +105,4 @@ def rate_limit_key(request: Request) -> str:
                 return f"user:{user_id}"
         except (jwt.InvalidTokenError, jwt.PyJWKClientError):
             pass
-    return get_remote_address(request)
+    return ip_cliente(request)

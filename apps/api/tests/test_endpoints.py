@@ -28,6 +28,7 @@ from unittest.mock import patch
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
+from fastapi import Request as RequestFastAPI
 from httpx import ASGITransport, AsyncClient
 
 # Secreto fijo solo para firmar tokens HS256 de prueba (el camino "legacy" que
@@ -405,6 +406,43 @@ async def test_rate_limit_ask_bloquea_tras_10_por_minuto(client: AsyncClient):
     assert codigos[10] == 429, f"la petición #11 debería bloquearse con 429, se obtuvo: {codigos[10]}"
 
     main_module.limiter.reset()  # no dejar el contador "sucio" para tests que corran después
+
+
+@pytest.mark.asyncio
+async def test_rate_limit_cuenta_la_ip_real_detras_de_cloud_run(monkeypatch):
+    """#403: sin JWT, en Cloud Run el cupo es por la IP que agrega el proxy (la última de X-Forwarded-For).
+    Otra IP real tiene su propio cupo, y una IP inventada a la izquierda no da cupo nuevo.
+    App mínima con la misma key_func de producción (auth.rate_limit_key), para no depender de RAG."""
+    from fastapi import FastAPI
+    from slowapi import Limiter, _rate_limit_exceeded_handler
+    from slowapi.errors import RateLimitExceeded
+
+    monkeypatch.setenv("K_SERVICE", "structai-api")
+    monkeypatch.delenv("XFF_SALTOS_CONFIABLES", raising=False)
+    lim = Limiter(key_func=auth_module.rate_limit_key)
+    mini = FastAPI()
+    mini.state.limiter = lim
+    mini.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+    @mini.get("/x")
+    @lim.limit("2/minute")
+    async def _x(request: RequestFastAPI):
+        return {"ok": True}
+
+    async with AsyncClient(transport=ASGITransport(app=mini), base_url="http://test") as c:
+        async def pedir(xff: str, token: str | None = None) -> int:
+            h = {"X-Forwarded-For": xff} | ({"Authorization": f"Bearer {token}"} if token else {})
+            return (await c.get("/x", headers=h)).status_code
+
+        primeras = [await pedir("203.0.113.7") for _ in range(2)]
+        falsa = await pedir("1.2.3.4, 203.0.113.7")  # el bot inventa una IP: sigue contando como 203.0.113.7
+        otra = await pedir("198.51.100.9")
+        con_token = await pedir("203.0.113.7", _bearer_token())  # con JWT válido cuenta por usuario, no por IP
+
+    assert primeras == [200, 200]
+    assert falsa == 429, "una IP inventada a la izquierda no debe dar cupo nuevo"
+    assert otra == 200, "otro cliente real tiene su propio cupo"
+    assert con_token == 200
 
 
 @pytest.mark.asyncio
