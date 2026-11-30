@@ -35,6 +35,7 @@ import vigencia_evidencia
 import noticias_colombia
 import pais_zonificacion
 import plugins_chat
+import politica_llm
 import referencia_internacional
 
 log = logging.getLogger(__name__)
@@ -135,8 +136,9 @@ groq_client = OpenAI(
 # ocasional como respaldo, no como motor principal.
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 _openai_api_key = os.getenv("OPENAI_API_KEY")
+OPENAI_TIMEOUT_SEGUNDOS = 20.0
 openai_client = (
-    OpenAI(api_key=_openai_api_key, timeout=20.0, max_retries=0)
+    OpenAI(api_key=_openai_api_key, timeout=OPENAI_TIMEOUT_SEGUNDOS, max_retries=0)
     if _openai_api_key else None
 )
 if openai_client is None:
@@ -153,6 +155,17 @@ if openai_client is None:
 LLM_FORZAR_OPENAI = os.getenv("LLM_FORZAR_OPENAI", "false").lower() == "true"
 
 
+def _llamar_groq(messages: list, max_tokens: int, timeout: float) -> Optional[str]:
+    response = groq_client.chat.completions.create(
+        model=GROQ_MODEL, messages=messages, temperature=0.1,
+        max_tokens=max_tokens, extra_body={"reasoning_effort": "low"}, timeout=timeout,
+    )
+    if response.usage is not None:
+        _registrar_uso_groq(response.usage.total_tokens)
+        politica_llm.registrar_uso("groq", response.usage.prompt_tokens or 0, response.usage.completion_tokens or 0)
+    return response.choices[0].message.content
+
+
 def _llamar_llm_con_respaldo(messages: list, max_tokens_groq: int = 700) -> str:
     """Intenta Groq, luego OpenAI, en ese orden -- el respaldo solo se
     prueba si Groq falló por capacidad/red/tamaño (nunca por un bug propio
@@ -162,35 +175,51 @@ def _llamar_llm_con_respaldo(messages: list, max_tokens_groq: int = 700) -> str:
     sitios. Lanza RespuestaIAIndisponibleError solo si ambos fallan o
     OpenAI no está configurado.
 
+    #255: ante 429, red/timeout o 5xx, Groq se reintenta con espera exponencial y jitter
+    (politica_llm), salvo que pida esperar demasiado (cuota diaria agotada). Toda la solicitud
+    tiene un plazo total: cada llamada recibe como timeout lo que queda, sin pasar de su propio
+    límite. El 413 no se reintenta: el mismo contexto volvería a ser demasiado grande.
+
     Si LLM_FORZAR_OPENAI está activo (solo CI, ver issue #53), Groq ni
     siquiera se llama -- va directo a OpenAI, para no gastar la cuota
     compartida con producción."""
+    plazo = politica_llm.Plazo()
     if not LLM_FORZAR_OPENAI:
-        try:
-            response = groq_client.chat.completions.create(
-                model=GROQ_MODEL, messages=messages, temperature=0.1,
-                max_tokens=max_tokens_groq, extra_body={"reasoning_effort": "low"},
-            )
-            if response.usage is not None:
-                _registrar_uso_groq(response.usage.total_tokens)
-            contenido = response.choices[0].message.content
-            if contenido:
-                return contenido
-            log.warning("Groq devolvió respuesta vacía, intentando respaldo OpenAI.")
-        except (RateLimitError, APIConnectionError, InternalServerError) as e:
-            log.warning(f"Groq no disponible ({type(e).__name__}), intentando respaldo OpenAI: {e}")
-        except APIStatusError as e:
-            if e.status_code != 413:
-                raise
-            log.warning(f"Groq rechazó la petición por tamaño de contexto (413), intentando respaldo OpenAI: {e}")
+        intento = 0
+        while True:
+            timeout = plazo.timeout_para(GROQ_TIMEOUT_SEGUNDOS)
+            if timeout is None:
+                log.warning("Sin plazo para otro intento de Groq, intentando respaldo OpenAI.")
+                break
+            try:
+                contenido = _llamar_groq(messages, max_tokens_groq, timeout)
+                if contenido:
+                    return contenido
+                log.warning("Groq devolvió respuesta vacía, intentando respaldo OpenAI.")
+                break
+            except (RateLimitError, APIConnectionError, InternalServerError) as e:
+                espera = politica_llm.espera_antes_de_reintentar(intento, e, plazo)
+                if espera is None:
+                    log.warning(f"Groq no disponible ({type(e).__name__}) tras {intento + 1} intento(s), intentando respaldo OpenAI: {e}")
+                    break
+                log.info(f"Groq no disponible ({type(e).__name__}), reintento {intento + 1} en {espera:.2f} s.")
+                politica_llm.dormir(espera)
+                intento += 1
+            except APIStatusError as e:
+                if e.status_code != 413:
+                    raise
+                log.warning(f"Groq rechazó la petición por tamaño de contexto (413), intentando respaldo OpenAI: {e}")
+                break
 
-    if openai_client is not None:
+    timeout = plazo.timeout_para(OPENAI_TIMEOUT_SEGUNDOS)
+    if openai_client is not None and timeout is not None:
         try:
             response = openai_client.chat.completions.create(
-                model=OPENAI_MODEL, messages=messages, temperature=0.1, max_tokens=500,
+                model=OPENAI_MODEL, messages=messages, temperature=0.1, max_tokens=500, timeout=timeout,
             )
             if response.usage is not None:
                 _registrar_uso_openai(response.usage.prompt_tokens, response.usage.completion_tokens)
+                politica_llm.registrar_uso("openai", response.usage.prompt_tokens, response.usage.completion_tokens)
             contenido = response.choices[0].message.content
             if contenido:
                 log.info(f"Respuesta generada con respaldo OpenAI ({OPENAI_MODEL}) porque Groq no estaba disponible.")
