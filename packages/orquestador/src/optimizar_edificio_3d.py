@@ -6,8 +6,11 @@ Variables (rejilla declarada, no un óptimo continuo):
 Algoritmo:
   1. Para cada (h, Δ), la menor c que cumple la deriva (A.6.4), por bisección: la deriva baja al crecer c (chequeo barato,
      sin diseño de elementos).
-  2. Con esa c y hasta PASOS_EXTRA tamaños mayores, el diseño completo (vigas, columnas, columna fuerte–viga débil,
-     biaxial); se queda el primero que cumple todo.
+  2. Con esa c y tamaños mayores, el diseño completo (vigas, columnas, columna fuerte–viga débil, biaxial); se queda el
+     primero que cumple todo. Se prueban al menos PASOS_EXTRA tamaños; después se sigue subiendo mientras el número de
+     fallas baje, y se para tras PACIENCIA tamaños seguidos sin mejora o al llegar a COLUMNAS[-1] (#334: con viento,
+     la columna que pide la flexocompresión biaxial queda lejos de la mínima por deriva). Si se para por paciencia sin
+     encontrar diseño, el candidato queda con `busqueda_incompleta=True`.
   3. El edificio elegido es el de menor costo directo (vigas + columnas) entre los (h, Δ) factibles.
 El resultado es el óptimo de esta rejilla con esta heurística, no el diseño que haría un ingeniero.
 """
@@ -25,6 +28,7 @@ ALTURAS_VIGA = tuple(range(400, 851, 50))
 COLUMNAS = tuple(range(300, 1501, 50))
 REDUCCIONES = (0, 150)
 PASOS_EXTRA = 4
+PACIENCIA = 3
 
 
 @dataclass
@@ -35,6 +39,11 @@ class ResultadoOptimizacion:
     segundos: float = 0.0
     candidatos: list[dict] = field(default_factory=list)
     motivo_sin_solucion: str = ""
+
+    @property
+    def busqueda_incompleta(self) -> bool:
+        """Algún (h, Δ) se descartó sin llegar a la columna máxima: puede existir un diseño factible que no se probó."""
+        return any(c.get("busqueda_incompleta") for c in self.candidatos)
 
 
 def _secciones(n: int, c: float, delta: float, h: float):
@@ -49,6 +58,13 @@ def _uso_deriva(p: de.ProyectoEdificio3D) -> float:
     s = de.analisis_sismico(p, m)
     d = de._s3.analizar_fhe(m.portico, m.pisos, s["x"]["Fs_deriva_kn"], s["y"]["Fs_deriva_kn"], "general", True)
     return float(d["uso_max_limite"])
+
+
+def _gravedad(inf: de.InformeEdificio3D) -> tuple:
+    """Qué tan lejos está un diseño que no cumple: (número de fallas, peor razón biaxial de las columnas que fallan).
+    Menor es mejor; la búsqueda sigue subiendo c mientras baje."""
+    peor = max((f.get("biaxial_min", 0.0) for f in inf.columnas if f.get("diseno") is None), default=0.0)
+    return (len(inf.fallas), peor)
 
 
 def optimizar(base: de.ProyectoEdificio3D, alturas_viga: tuple = ALTURAS_VIGA) -> ResultadoOptimizacion:
@@ -79,18 +95,31 @@ def optimizar(base: de.ProyectoEdificio3D, alturas_viga: tuple = ALTURAS_VIGA) -
                     hi = mid
                 else:
                     lo = mid + 1
-            for c in validas[lo:lo + PASOS_EXTRA + 1]:
+            menos_fallas, sin_mejora, inf, encontrado = (math.inf, math.inf), 0, None, False
+            for k, c in enumerate(validas[lo:]):
                 cols, vigas = _secciones(n, c, delta, h)
                 inf = de.disenar_edificio(dataclasses.replace(base, columnas_mm=cols, vigas_mm=vigas))
                 r.evaluaciones_diseno += 1
                 if inf.cumple:
                     costo = inf.cantidades["costo_cop"]
-                    r.candidatos.append({"h": h, "delta": delta, "c": c, "costo_cop": costo})
+                    r.candidatos.append({"h": h, "delta": delta, "c": c, "costo_cop": costo,
+                                         "pasos_sobre_deriva": k})
                     if costo < mejor_costo:
                         mejor_costo, r.mejor = costo, inf
+                    encontrado = True
                     break
-            else:
-                r.candidatos.append({"h": h, "delta": delta, "c": None, "motivo": "diseño de elementos (" + "; ".join(inf.fallas[:2]) + ")"})
+                gravedad = _gravedad(inf)
+                if gravedad < menos_fallas:
+                    menos_fallas, sin_mejora = gravedad, 0
+                else:
+                    sin_mejora += 1
+                if k >= PASOS_EXTRA and sin_mejora >= PACIENCIA:
+                    break
+            if not encontrado:
+                incompleta = c != validas[-1]
+                r.candidatos.append({"h": h, "delta": delta, "c": None, "busqueda_incompleta": incompleta,
+                                     "c_max_probada": c,
+                                     "motivo": "diseño de elementos (" + "; ".join(inf.fallas[:2]) + ")"})
     if r.mejor is None:
         r.motivo_sin_solucion = "ninguna combinación de la rejilla cumple: " + "; ".join(
             sorted({c["motivo"].split(" (")[0] for c in r.candidatos if c.get("motivo")}))
