@@ -1,0 +1,119 @@
+{
+ "sondeos_evaluables": 107,
+ "con_evidencia": 85,
+ "sin_evidencia": 22,
+ "sismos": 7,
+ "sensibilidad_m0": {
+  "valor": 0.9411764705882353,
+  "ic95": [
+   0.6,
+   1.0
+  ],
+  "no_detectados_ic95_sup": 0.4
+ },
+ "especificidad_m0_descriptiva": {
+  "valor": 0.13636363636363635,
+  "ic95": [
+   0.0,
+   1.0
+  ]
+ },
+ "sensibilidad_v2": {
+  "valor": 0.9647058823529412,
+  "ic95": [
+   0.9333333333333333,
+   1.0
+  ],
+  "no_detectados_ic95_sup": 0.06666666666666665
+ },
+ "especificidad_v2_descriptiva": {
+  "valor": 0.13636363636363635,
+  "ic95": [
+   0.0,
+   1.0
+  ]
+ },
+ "dif_sensibilidad_v2_m0": {
+  "valor": 0.02352941176470591,
+  "ic95": [
+   0.0,
+   0.4
+  ]
+ },
+ "estratos": {
+  "fc35": {
+   "n": 79,
+   "n_evidencia": 65,
+   "sens_m0": 0.9538461538461539,
+   "sens_v2": 0.9846153846153847,
+   "esp_m0": 0.0,
+   "esp_v2": 0.0
+  },
+  "mw_lt_7": {
+   "n": 2,
+   "n_evidencia": 1,
+   "sens_m0": 0.0,
+   "sens_v2": 1.0,
+   "esp_m0": 1.0,
+   "esp_v2": 1.0
+  },
+  "sin_chichi": {
+   "n": 43,
+   "n_evidencia": 41,
+   "sens_m0": 0.975609756097561,
+   "sens_v2": 1.0,
+   "esp_m0": 0.5,
+   "esp_v2": 0.5
+  },
+  "mag_no_mw": {
+   "n": 0,
+   "n_evidencia": 0,
+   "sens_m0": null,
+   "sens_v2": null,
+   "esp_m0": null,
+   "esp_v2": null
+  }
+ },
+ "no_detectados_v2": [
+  {
+   "fldo": "1188",
+   "test": "4422",
+   "sismo": "1999 Chi-Chi, Taiwan",
+   "mw": 7.62,
+   "amax": 0.388232,
+   "nf": 1.9,
+   "n_evaluadas": 5,
+   "fs_min_m0": Infinity,
+   "fs_min_v2": Infinity
+  },
+  {
+   "fldo": "1196",
+   "test": "4433",
+   "sismo": "1999 Chi-Chi, Taiwan",
+   "mw": 7.62,
+   "amax": 0.355105,
+   "nf": 1.38,
+   "n_evaluadas": 1,
+   "fs_min_m0": 1.4934696667217389,
+   "fs_min_v2": 1.4377935322289401
+  },
+  {
+   "fldo": "1202",
+   "test": "4443",
+   "sismo": "1999 Chi-Chi, Taiwan",
+   "mw": 7.62,
+   "amax": 0.416422,
+   "nf": 1.95,
+   "n_evaluadas": 1,
+   "fs_min_m0": Infinity,
+   "fs_min_v2": Infinity
+  }
+ ],
+ "prerregistro": "docs/memoria_calculo/PRERREGISTRO_330_LICUACION_V2_NGL.md",
+ "exclusiones": {
+  "obs_excluida_sismo_cetin": 229,
+  "sondeo_sin_nivel_freatico": 34,
+  "obs_sin_pga_mw_evidencia_o_sondeo": 71,
+  "obs_mw_fuera_de_dominio": 1
+ }
+}
