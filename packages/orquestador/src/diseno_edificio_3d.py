@@ -938,15 +938,18 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
         mnn, mnp = _mn_viga(dvg, mat, rec) if dvg else (0.0, 0.0)
         cand = _col.disenar_columna(c, c, dem, p.capacidad, mat, recubrimiento=rec, mnb_int=mnn + mnp,
                                     mnb_ext=max(mnn, mnp), cv_sup=sup_curva)
-        ok = []
+        ok, rb_min = [], math.inf
         for d in cand:
             rb = _biaxial(d, por_eje, mat, rec)
+            rb_min = min(rb_min, rb)
             if rb <= 1.0:
                 qd = _cc.cantidades_columna(d, p.alturas_piso_m[piso], rec)
                 ok.append((_cc.costo_co2(qd, p.fc_mpa)[0], rb, d))
         fila.update(demanda={"P_max_kn": float(dem.P.max()), "V_kn": dem.V, "delta_s": dem.delta_s,
                              "k_lu_m": dem.k_lu_max_m, "mnb_int": mnn + mnp, "mnb_ext": max(mnn, mnp)})
         if not ok:
+            # #334: cuánto le falta al mejor refuerzo (inf si ninguno cumple ni la uniaxial); guía al optimizador.
+            fila["biaxial_min"] = rb_min
             inf.fallas.append(f"Columnas del piso {piso + 1} ({c:g} mm): ningún refuerzo cumple flexo-compresión biaxial, "
                               f"columna fuerte–viga débil y C.21 ({len(cand)} cumplen uniaxial)")
             sup_curva = None
