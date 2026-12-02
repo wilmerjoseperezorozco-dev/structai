@@ -52,3 +52,7 @@
 - **Con 200 kPa, la zapata rectangular resuelve los 5 edificios que no cabían.** La razón cimentación / superestructura pasa de 16,8 % a 18,6 %.
 
 Ver `RESULTADOS_333_H5_H6.md`.
+
+## Nota del 2026-12-02 (#334)
+
+Con la búsqueda extendida, 1729 se resuelve con columna (700/550/600) y no con viga. Los "resueltos solo con viga" quedan en 2 (1290 y 1762). H3 era exploratoria con n = 3; con n = 2 no se puede leer nada. Ver [`RESULTADOS_334_BUSQUEDA_EXTENDIDA.md`](RESULTADOS_334_BUSQUEDA_EXTENDIDA.md).

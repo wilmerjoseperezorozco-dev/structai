@@ -48,3 +48,16 @@ Formato: columna inferior / superior / h de viga, en mm.
 - Costo directo de estructura, sin cimentación. Una columna mayor también cambia la cimentación.
 - Un solo escenario de viento (W36D). La sensibilidad a β (#323) afecta también estas secciones.
 - **Un optimizador nunca aprueba un diseño: propone, y el ingeniero firma.**
+
+## Nota del 2026-12-02 (#334)
+
+El optimizador cortaba la búsqueda de columna a 4 tamaños sobre la mínima por deriva. Con la búsqueda extendida ([`RESULTADOS_334_BUSQUEDA_EXTENDIDA.md`](RESULTADOS_334_BUSQUEDA_EXTENDIDA.md)) cambian dos diseños W36D:
+
+- **898:** 800/650/800, con +8,2 % en vez de +18,0 %.
+- **1729:** 700/550/600, con +11,9 % en vez de +12,7 %.
+
+Ningún veredicto cambia:
+- R2 queda con mediana +8,2 % y rango [+1,5; +11,9 %];
+- R4 pasa a 9/11.
+
+En la lectura 3, los "resueltos con viga" quedan en 1290 y 1762. Lo de arriba se deja como se publicó.
