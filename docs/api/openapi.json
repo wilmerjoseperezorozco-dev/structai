@@ -1855,6 +1855,50 @@
     "title": "CasoIn",
     "type": "object"
    },
+   "CaudalIdeamResponse": {
+    "properties": {
+     "departamento": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Departamento"
+     },
+     "municipio": {
+      "title": "Municipio",
+      "type": "string"
+     },
+     "nota": {
+      "title": "Nota",
+      "type": "string"
+     },
+     "registros": {
+      "description": "Caudal medio mensual por estación, con las columnas de la fuente",
+      "items": {
+       "type": "object"
+      },
+      "title": "Registros",
+      "type": "array"
+     },
+     "total_registros": {
+      "title": "Total Registros",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "municipio",
+     "departamento",
+     "total_registros",
+     "registros",
+     "nota"
+    ],
+    "title": "CaudalIdeamResponse",
+    "type": "object"
+   },
    "CaudalesRequest": {
     "properties": {
      "altura_msnm": {
@@ -3074,7 +3118,6 @@
      },
      "restricciones_aplicadas": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones Aplicadas",
@@ -3472,14 +3515,12 @@
       "$ref": "#/components/schemas/Estrategia"
      },
      "resultados": {
-      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
      },
      "sensibilidad": {
       "additionalProperties": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Sensibilidad",
@@ -3503,6 +3544,50 @@
      "aviso_responsabilidad"
     ],
     "title": "EscombrosResponse",
+    "type": "object"
+   },
+   "EstacionesIdeamResponse": {
+    "properties": {
+     "departamento": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Departamento"
+     },
+     "estaciones": {
+      "description": "Registros del Catálogo Nacional de Estaciones del IDEAM, con las columnas de la fuente",
+      "items": {
+       "type": "object"
+      },
+      "title": "Estaciones",
+      "type": "array"
+     },
+     "municipio": {
+      "title": "Municipio",
+      "type": "string"
+     },
+     "nota": {
+      "title": "Nota",
+      "type": "string"
+     },
+     "total_estaciones": {
+      "title": "Total Estaciones",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "municipio",
+     "departamento",
+     "total_estaciones",
+     "estaciones",
+     "nota"
+    ],
+    "title": "EstacionesIdeamResponse",
     "type": "object"
    },
    "EstadisticaEdad": {
@@ -3612,7 +3697,6 @@
      },
      "flujos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Flujos",
@@ -4824,13 +4908,11 @@
       "type": "string"
      },
      "parametros_idf": {
-      "additionalProperties": true,
       "description": "Coeficientes a, b, n de la curva IDF regional usada",
       "title": "Parametros Idf",
       "type": "object"
      },
      "sensibilidad_tc": {
-      "additionalProperties": true,
       "description": "Caudal con Tc mínimo de 3 y de 10 min (Art. 135); el caudal principal no cambia",
       "title": "Sensibilidad Tc",
       "type": "object"
@@ -5193,7 +5275,6 @@
      },
      "restricciones": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones",
@@ -6192,7 +6273,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6283,7 +6363,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6363,7 +6442,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6457,7 +6535,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6711,7 +6788,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6802,7 +6878,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -7312,7 +7387,6 @@
      },
      "restricciones": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones",
@@ -7825,6 +7899,38 @@
     "title": "PortfolioRequest",
     "type": "object"
    },
+   "PrecipitacionIdeamResponse": {
+    "properties": {
+     "municipio": {
+      "title": "Municipio",
+      "type": "string"
+     },
+     "nota": {
+      "title": "Nota",
+      "type": "string"
+     },
+     "observaciones": {
+      "description": "Observaciones crudas del IDEAM, sin validar por la fuente",
+      "items": {
+       "type": "object"
+      },
+      "title": "Observaciones",
+      "type": "array"
+     },
+     "total_observaciones": {
+      "title": "Total Observaciones",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "municipio",
+     "total_observaciones",
+     "observaciones",
+     "nota"
+    ],
+    "title": "PrecipitacionIdeamResponse",
+    "type": "object"
+   },
    "PresentacionPigmento": {
     "enum": [
      "polvo",
@@ -7932,7 +8038,6 @@
       "type": "number"
      },
      "resultados": {
-      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
@@ -8410,7 +8515,6 @@
       "$ref": "#/components/schemas/ServicioTarifario"
      },
      "suscriptores_por_estrato": {
-      "additionalProperties": true,
       "description": "{'1': 120, '2': 80, '3': 50, ...}",
       "title": "Suscriptores Por Estrato",
       "type": "object"
@@ -8468,7 +8572,6 @@
       "type": "array"
      },
      "campos_sui": {
-      "additionalProperties": true,
       "description": "Estructura lista para copiar/pegar en el portal SUI",
       "title": "Campos Sui",
       "type": "object"
@@ -8968,6 +9071,29 @@
     "title": "SaludAceroFrio",
     "type": "object"
    },
+   "SaludAquAI": {
+    "properties": {
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     },
+     "norma_base": {
+      "title": "Norma Base",
+      "type": "string"
+     }
+    },
+    "required": [
+     "estado",
+     "motor",
+     "norma_base"
+    ],
+    "title": "SaludAquAI",
+    "type": "object"
+   },
    "SaludEscombros": {
     "properties": {
      "estado": {
@@ -9275,6 +9401,9 @@
      },
      "tipo": {
       "const": "departamento",
+      "enum": [
+       "departamento"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -9373,6 +9502,9 @@
      },
      "tipo": {
       "const": "municipio",
+      "enum": [
+       "municipio"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -12846,7 +12978,6 @@
       "type": "number"
      },
      "ejemplo_factura": {
-      "additionalProperties": true,
       "description": "Factura ejemplo para un suscriptor estrato 3 con consumo medio",
       "title": "Ejemplo Factura",
       "type": "object"
@@ -13276,6 +13407,9 @@
      },
      "tipo": {
       "const": "SUELO FINO",
+      "enum": [
+       "SUELO FINO"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -13367,6 +13501,9 @@
      },
      "tipo": {
       "const": "SUELO GRUESO",
+      "enum": [
+       "SUELO GRUESO"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -13762,7 +13899,6 @@
       "type": "array"
      },
      "vigencia": {
-      "additionalProperties": true,
       "title": "Vigencia",
       "type": "object"
      }
@@ -14856,7 +14992,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/CaudalIdeamResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -14913,7 +15051,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/EstacionesIdeamResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -14964,7 +15104,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/PrecipitacionIdeamResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -15035,7 +15177,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -15046,11 +15187,9 @@
     "responses": {
      "200": {
       "content": {
-       "application/json": {
-        "schema": {}
-       }
+       "application/pdf": {}
       },
-      "description": "Successful Response"
+      "description": "Memoria de cálculo en PDF"
      },
      "422": {
       "content": {
@@ -15076,7 +15215,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludAquAI"
+        }
        }
       },
       "description": "Successful Response"
@@ -15105,7 +15246,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -15144,7 +15287,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -15183,7 +15328,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -18770,7 +18917,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/CaudalIdeamResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -18827,7 +18976,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/EstacionesIdeamResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -18878,7 +19029,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/PrecipitacionIdeamResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -18949,7 +19102,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -18960,11 +19112,9 @@
     "responses": {
      "200": {
       "content": {
-       "application/json": {
-        "schema": {}
-       }
+       "application/pdf": {}
       },
-      "description": "Successful Response"
+      "description": "Memoria de cálculo en PDF"
      },
      "422": {
       "content": {
@@ -18990,7 +19140,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludAquAI"
+        }
        }
       },
       "description": "Successful Response"
@@ -19019,7 +19171,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -19058,7 +19212,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -19097,7 +19253,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"

@@ -76,9 +76,7 @@ def _todos_endpoints(spec: dict) -> List[str]:
             continue
         for metodo in cm.METODOS:
             if metodo in ops:
-                esquema = ops[metodo].get("responses", {}).get("200", {}).get("content", {}) \
-                    .get("application/json", {}).get("schema", {})
-                out.append(cm._ref(esquema) if esquema else "")
+                out.append(cm.salida_200(ops[metodo]))
     return out
 
 
