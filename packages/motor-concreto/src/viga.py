@@ -66,6 +66,21 @@ def cuantia_minima_retraccion(fy: float) -> float:
     return max(r, 0.0014)
 
 
+FC_MIN_DMO_DES_MPA = 21.0    # C.21.1.4.2 (cotejado con el PDF oficial): f'c ≥ 21 MPa en DMO y DES (#474)
+
+
+def verificar_fc_capacidad(fc: float, nivel: str) -> None:
+    """C.21.1.4.2: en capacidad moderada (DMO) y especial (DES) f'c no puede ser menor que 21 MPa.
+
+    El título de C.21.1.4 (PDF oficial, pág. 478) nombra DMO y DES; C.21.1.4.1, heredado de la ACI, enumera pórticos
+    especiales, muros especiales y vigas de acople. Se adopta la lectura del título (DMO y DES), la más conservadora.
+    La exención de la NSR-10 para edificaciones de hasta 3 pisos cuyo sistema sísmico es de muros de carga no aplica a
+    pórticos ni a los elementos que diseña este motor, así que no se modela. En DMI rige solo el mínimo de C.1.1.1."""
+    if nivel in ("DMO", "DES") and fc < FC_MIN_DMO_DES_MPA:
+        raise ValueError(f"f'c = {fc:g} MPa es menor que {FC_MIN_DMO_DES_MPA:g} MPa, mínimo para {nivel} (C.21.1.4.2); "
+                         f"use un concreto de 21 MPa o más")
+
+
 def beta1(fc: float) -> float:
     """C.10.2.7.3."""
     return min(0.85, max(0.65, 0.85 - 0.05 * (fc - 28.0) / 7.0))

@@ -191,6 +191,8 @@ def diseno_inverso(p: ProyectoViga, calidades: Iterable[str] = ("3000",)) -> Inf
             raise ValueError(f"calidad_concreto '{c}' no soportada: {sorted(FC_MPA_POR_CALIDAD)}")
 
     cap, info_sismo = capacidad_aplicada(p)
+    for c in calidades + ((p.calidad_concreto,) if p.base is not None else ()):
+        _viga.verificar_fc_capacidad(FC_MPA_POR_CALIDAD[c], cap)   # C.21.1.4.2 (#474); sin capacidad (None) no aplica
     optimo, evaluados, cumplen = _mas_barato(p, calidades, BASES_MM, ALTURAS_MM)
 
     base_ver = base_costo = base_cumple = ahorro = None

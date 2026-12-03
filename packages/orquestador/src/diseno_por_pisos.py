@@ -427,6 +427,7 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
     if p.calidad_concreto not in FC_MPA_POR_CALIDAD:
         raise ValueError(f"calidad_concreto '{p.calidad_concreto}' no soportada: {sorted(FC_MPA_POR_CALIDAD)}")
     cap, info = _dp._capacidad(p)
+    _viga.verificar_fc_capacidad(FC_MPA_POR_CALIDAD[p.calidad_concreto], cap)   # C.21.1.4.2 (#474)
     ctx = _dp._ctx_sismico(p, cap, info)
     fc = FC_MPA_POR_CALIDAD[p.calidad_concreto]
     mat = _viga.Materiales(fc=fc, fy=p.fy_mpa, fyt=p.fy_mpa)

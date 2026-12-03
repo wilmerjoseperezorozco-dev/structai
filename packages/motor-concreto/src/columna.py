@@ -32,7 +32,7 @@ from typing import Optional
 
 import numpy as np
 
-from .viga import AREA_MM2, DIAMETRO_MM, PHI_CORTANTE, Materiales, Verificacion, beta1
+from .viga import AREA_MM2, DIAMETRO_MM, PHI_CORTANTE, Materiales, Verificacion, beta1, verificar_fc_capacidad
 
 ES = 200_000.0
 EPS_CU = 0.003
@@ -414,6 +414,7 @@ def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Mate
     cv_sup: curva de la columna del piso superior (si difiere de esta); None = misma sección."""
     if nivel not in NIVELES:
         raise ValueError(f"nivel '{nivel}' no válido: {NIVELES}")
+    verificar_fc_capacidad(m.fc, nivel)
     geom = _geometria(h, b, nivel)
     if geom is None:
         return []

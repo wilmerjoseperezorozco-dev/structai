@@ -70,6 +70,15 @@ def test_des_sin_nudo_responde_422(cliente):
     assert r.status_code == 422 and "C.21.6.2.2" in r.text
 
 
+@pytest.mark.parametrize("nivel", ["DMO", "DES"])
+def test_fc_bajo_21_en_dmo_y_des_responde_422_c_21_1_4_2(cliente, nivel):
+    mat = {**MAT, "fc_mpa": 17.5}
+    r = cliente.post("/concreto/viga", json={**VIGA_DES, "nivel": nivel, "materiales": mat})
+    assert r.status_code == 422 and "C.21.1.4.2" in r.text
+    r = cliente.post("/concreto/columna", json={**COL, "nivel": "DMO", "materiales": mat})
+    assert r.status_code == 422 and "C.21.1.4.2" in r.text
+
+
 def test_openapi_describe_el_valor():
     app = FastAPI()
     app.include_router(rc.router)

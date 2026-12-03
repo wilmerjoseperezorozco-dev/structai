@@ -319,6 +319,7 @@ def diseno_portico(p: ProyectoPortico, top: int = 5, *, grilla: Optional[tuple] 
     if p.calidad_concreto not in FC_MPA_POR_CALIDAD:
         raise ValueError(f"calidad_concreto '{p.calidad_concreto}' no soportada: {sorted(FC_MPA_POR_CALIDAD)}")
     cap, info = _capacidad(p)
+    _viga.verificar_fc_capacidad(FC_MPA_POR_CALIDAD[p.calidad_concreto], cap)   # C.21.1.4.2 (#474)
     ctx = _ctx_sismico(p, cap, info)
     mat = _viga.Materiales(fc=FC_MPA_POR_CALIDAD[p.calidad_concreto], fy=p.fy_mpa, fyt=p.fy_mpa)
     bases, alturas = grilla if grilla is not None else (BASES_MM, ALTURAS_MM)

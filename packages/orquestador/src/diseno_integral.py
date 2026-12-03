@@ -191,6 +191,7 @@ def diseno_integral(p: _dp.ProyectoPortico, top: int = 5, *, columnas_mm=COLUMNA
     if p.calidad_concreto not in FC_MPA_POR_CALIDAD:
         raise ValueError(f"calidad_concreto '{p.calidad_concreto}' no soportada: {sorted(FC_MPA_POR_CALIDAD)}")
     cap, info = _dp._capacidad(p)
+    _viga.verificar_fc_capacidad(FC_MPA_POR_CALIDAD[p.calidad_concreto], cap)   # C.21.1.4.2 (#474)
     ctx = _dp._ctx_sismico(p, cap, info)
     con_sismo = ctx is not None or bool(p.fuerzas_laterales_kn)
     fc = FC_MPA_POR_CALIDAD[p.calidad_concreto]
