@@ -256,11 +256,11 @@ def test_e_viga_limites_por_norma():
 
 
 # ---------------------------------------------------------------- F. zapata cuadrada 11,17 ft, h = 32 in
-def _zapata_f():
+def _zapata_f(fy_mpa=FY_60):
     lado = 11.17 * FT
     z = zapata.verificar(
         lado, lado, 32 * IN, 18 * IN, 18 * IN, zapata.CargasZapata(P_serv=670 * KIP, P_u=912 * KIP),
-        zapata.Suelo(q_adm_kpa=1e4, profundidad_desplante_m=32 * IN / 1000), viga.Materiales(fc=3000 * PSI, fy=FY_60),
+        zapata.Suelo(q_adm_kpa=1e4, profundidad_desplante_m=32 * IN / 1000), viga.Materiales(fc=3000 * PSI, fy=fy_mpa),
         recubrimiento_mm=82.05)   # d promedio = 28 in como el ejemplo (el motor: d_x = 28,38 in, d_y = 27,62 in)
     return z, {v.nombre: v for v in z.verificaciones}
 
@@ -280,12 +280,14 @@ def test_f_zapata_punzonamiento_y_cortante():
 
 
 def test_f_zapata_flexion_y_minimos():
-    """As requerida 7,76 in² (+1,5 % por d_y), As mínima 7,72 in² (+1,5 %: 0,0018·420/fy con fy = 413,7 MPa) y
-    separación máxima 18 in frente a 450 mm (−1,6 %). Losa maciza usa 0,0020 para fy < 420 (caso D): los dos motores
-    leen distinto C.7.12.2.1 (#467)."""
+    """Con fy = 60 ksi (413,7 MPa < 420) gobierna la cuantía mínima 0,0020 de C.7.12.2.1: As mín 8,58 in² frente a
+    7,72 in² del ejemplo (+11,1 %, ACI 0,0018), igual que la losa D. Hasta #467 la zapata daba 0,0018·420/fy (+1,5 %)
+    y la As requerida por flexión, que entonces gobernaba, quedaba a +1,47 % del ejemplo (d_y = 27,62 in frente a 28).
+    Con fy = 420 la As mínima coincide con el ejemplo. Separación máxima 18 in frente a 450 mm (−1,6 %)."""
     _, v = _zapata_f()
-    as_req = v["Flexión dir. y: As provisto ≥ requerido"].capacidad / IN**2
-    assert abs(_rel(as_req, 7.76)) <= 0.02 and _rel(as_req, 7.76) == pytest.approx(0.0147, abs=0.002)
+    as_gob = v["Flexión dir. y: As provisto ≥ requerido"].capacidad / IN**2
     as_min = v["As mín dir. x"].capacidad / IN**2
-    assert abs(_rel(as_min, 7.72)) <= 0.02 and _rel(as_min, 7.72) == pytest.approx(0.0153, abs=0.002)
+    assert as_gob == pytest.approx(as_min) and _rel(as_min, 7.72) == pytest.approx(0.0020 / 0.0018 - 1, abs=0.002)
+    _, v420 = _zapata_f(420.0)
+    assert abs(_rel(v420["As mín dir. x"].capacidad / IN**2, 7.72)) <= 0.002
     assert abs(_rel(min(3 * 32 * IN, zapata.SEP_MAX_ABS_MM) / IN, 18)) <= 0.02

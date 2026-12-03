@@ -23,7 +23,8 @@ from typing import Optional
 import numpy as np
 
 from .numerico import trapezoid
-from .viga import AREA_MM2, DIAMETRO_MM, GAMMA_CONCRETO_REFORZADO_KN_M3, PHI_CORTANTE, PHI_FLEXION, Materiales, beta1
+from .viga import (AREA_MM2, DIAMETRO_MM, GAMMA_CONCRETO_REFORZADO_KN_M3, PHI_CORTANTE, PHI_FLEXION, Materiales, beta1,
+                   cuantia_minima_retraccion)
 
 PHI_APLASTAMIENTO = 0.65
 PESO_CONCRETO_KN_M3 = GAMMA_CONCRETO_REFORZADO_KN_M3   # B.3.2, una sola constante (#463)
@@ -125,10 +126,7 @@ def _as_flexion(Mu_knm: float, b: float, d: float, fc: float, fy: float) -> floa
     return As
 
 
-def _rho_min(fy: float) -> float:
-    if fy <= 350:
-        return 0.0020
-    return max(0.0018 * 420.0 / fy, 0.0014)
+_rho_min = cuantia_minima_retraccion   # C.7.12.2.1; antes daba 0,0018·420/fy también con 350 < fy < 420 (#467)
 
 
 def _momento_cara(p_prom_kpa: float, pendiente_kpa_m: float, L: float, B: float, c: float) -> float:

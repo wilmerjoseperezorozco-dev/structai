@@ -53,6 +53,19 @@ GAMMA_CONCRETO_REFORZADO_KN_M3 = 2400 * 9.8 / 1000   # 23,52 kN/m³: Tabla B.3.2
 PESO_UNIT_CONCRETO_KN_M3 = GAMMA_CONCRETO_REFORZADO_KN_M3
 
 
+def cuantia_minima_retraccion(fy: float) -> float:
+    """C.7.12.2.1 (cotejado con el PDF oficial, pág. 361): 0,0020 con Grado 280 o 350, 0,0018 con Grado 420 y
+    0,0018·420/fy solo si fy > 420; nunca menos de 0,0014. Un fy < 420 que no es grado colombiano (p. ej. 60 ksi)
+    toma 0,0020, la lectura conservadora (#467)."""
+    if fy < 420:
+        r = 0.0020
+    elif fy == 420:
+        r = 0.0018
+    else:
+        r = 0.0018 * 420 / fy
+    return max(r, 0.0014)
+
+
 def beta1(fc: float) -> float:
     """C.10.2.7.3."""
     return min(0.85, max(0.65, 0.85 - 0.05 * (fc - 28.0) / 7.0))
