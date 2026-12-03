@@ -38,14 +38,14 @@ _spec.loader.exec_module(motor_vias)
 router = APIRouter(prefix="/vias", tags=["Vías"])
 
 
-@router.get("/salud")
+@router.get("/salud", response_model=motor_vias.SaludVias)
 def salud():
     return {"estado": "ok", "motor": "Vías", "norma_base": "INVIAS 2008/2016/2025 · NTC 121/1299/1362/2017/3459/3493/3502/3760/4018/4024/4342/4924/5147/6008"}
 
 
 # ── Diseño geométrico ───────────────────────────────────────────────────────
 
-@router.post("/geometrico", summary="Validación de diseño geométrico (Manual INVIAS 2008/2025)")
+@router.post("/geometrico", response_model=motor_vias.DisenoGeometricoResponse, summary="Validación de diseño geométrico (Manual INVIAS 2008/2025)")
 @limiter.limit("30/minute")
 def endpoint_geometrico(request: Request, req: motor_vias.DisenoGeometricoRequest, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.validar_diseno_geometrico(req)
@@ -53,7 +53,7 @@ def endpoint_geometrico(request: Request, req: motor_vias.DisenoGeometricoReques
 
 # ── Pavimentos ───────────────────────────────────────────────────────────────
 
-@router.post("/pavimentos", summary="Diseño estructural de pavimentos (AASHTO 93 adaptado)")
+@router.post("/pavimentos", response_model=motor_vias.PavimentoResponse, summary="Diseño estructural de pavimentos (AASHTO 93 adaptado)")
 @limiter.limit("30/minute")
 def endpoint_pavimentos(request: Request, req: motor_vias.PavimentosRequest, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.disenar_pavimento(req)
@@ -61,7 +61,7 @@ def endpoint_pavimentos(request: Request, req: motor_vias.PavimentosRequest, use
 
 # ── Mantenimiento ────────────────────────────────────────────────────────────
 
-@router.post("/mantenimiento", summary="Diagnóstico y planificación de mantenimiento (Manual INVIAS 2016)")
+@router.post("/mantenimiento", response_model=motor_vias.MantenimientoResponse, summary="Diagnóstico y planificación de mantenimiento (Manual INVIAS 2016)")
 @limiter.limit("30/minute")
 def endpoint_mantenimiento(request: Request, req: motor_vias.MantenimientoRequest, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.diagnosticar_mantenimiento(req)
@@ -69,7 +69,7 @@ def endpoint_mantenimiento(request: Request, req: motor_vias.MantenimientoReques
 
 # ── Topografía ───────────────────────────────────────────────────────────────
 
-@router.post("/topografia/cierre", summary="Tolerancia de cierre en nivelación geométrica (INVIAS/IDU/IGAC)")
+@router.post("/topografia/cierre", response_model=motor_vias.CierreNivelacionResponse, summary="Tolerancia de cierre en nivelación geométrica (INVIAS/IDU/IGAC)")
 @limiter.limit("30/minute")
 def endpoint_topografia_cierre(request: Request, req: motor_vias.CierreNivelacionRequest, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_cierre_nivelacion(req)
@@ -77,91 +77,91 @@ def endpoint_topografia_cierre(request: Request, req: motor_vias.CierreNivelacio
 
 # ── NTC materiales ───────────────────────────────────────────────────────────
 
-@router.post("/ntc/2017", summary="Adoquines de concreto para pavimentos (NTC 2017)")
+@router.post("/ntc/2017", response_model=motor_vias.NTC2017Response, summary="Adoquines de concreto para pavimentos (NTC 2017)")
 @limiter.limit("30/minute")
 def endpoint_ntc2017(request: Request, req: motor_vias.NTC2017Request, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc2017(req)
 
 
-@router.post("/ntc/4342", summary="Geotextiles — retención asfáltica (NTC 4342)")
+@router.post("/ntc/4342", response_model=motor_vias.NTC4342Response, summary="Geotextiles — retención asfáltica (NTC 4342)")
 @limiter.limit("30/minute")
 def endpoint_ntc4342(request: Request, req: motor_vias.NTC4342Request, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc4342(req)
 
 
-@router.post("/ntc/121", summary="Cemento hidráulico — especificación de desempeño (NTC 121)")
+@router.post("/ntc/121", response_model=motor_vias.NTC121Response, summary="Cemento hidráulico — especificación de desempeño (NTC 121)")
 @limiter.limit("30/minute")
 def endpoint_ntc121(request: Request, req: motor_vias.NTC121Request, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc121(req)
 
 
-@router.post("/ntc/1299", summary="Aditivos químicos para concreto (NTC 1299 / ASTM C494)")
+@router.post("/ntc/1299", response_model=motor_vias.NTC1299Response, summary="Aditivos químicos para concreto (NTC 1299 / ASTM C494)")
 @limiter.limit("30/minute")
 def endpoint_ntc1299(request: Request, req: motor_vias.NTC1299Request, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc1299(req)
 
 
-@router.post("/ntc/1362", summary="Cemento hidráulico blanco (NTC 1362)")
+@router.post("/ntc/1362", response_model=motor_vias.NTC1362Response, summary="Cemento hidráulico blanco (NTC 1362)")
 @limiter.limit("30/minute")
 def endpoint_ntc1362(request: Request, req: motor_vias.NTC1362Request, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc1362(req)
 
 
-@router.post("/ntc/3459", summary="Agua para elaboración de concreto (NTC 3459)")
+@router.post("/ntc/3459", response_model=motor_vias.NTC3459Response, summary="Agua para elaboración de concreto (NTC 3459)")
 @limiter.limit("30/minute")
 def endpoint_ntc3459(request: Request, req: motor_vias.NTC3459Request, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc3459(req)
 
 
-@router.post("/ntc/3493", summary="Cenizas volantes y puzolanas naturales — aditivo mineral (NTC 3493 / ASTM C618)")
+@router.post("/ntc/3493", response_model=motor_vias.NTC3493Response, summary="Cenizas volantes y puzolanas naturales — aditivo mineral (NTC 3493 / ASTM C618)")
 @limiter.limit("30/minute")
 def endpoint_ntc3493(request: Request, req: motor_vias.NTC3493Request, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc3493(req)
 
 
-@router.post("/ntc/3502", summary="Aditivos incorporadores de aire (NTC 3502 / ASTM C260)")
+@router.post("/ntc/3502", response_model=motor_vias.NTC3502Response, summary="Aditivos incorporadores de aire (NTC 3502 / ASTM C260)")
 @limiter.limit("30/minute")
 def endpoint_ntc3502(request: Request, req: motor_vias.NTC3502Request, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc3502(req)
 
 
-@router.post("/ntc/3760", summary="Pigmentos para concreto coloreado (NTC 3760 / ASTM C979)")
+@router.post("/ntc/3760", response_model=motor_vias.NTC3760Response, summary="Pigmentos para concreto coloreado (NTC 3760 / ASTM C979)")
 @limiter.limit("30/minute")
 def endpoint_ntc3760(request: Request, req: motor_vias.NTC3760Request, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc3760(req)
 
 
-@router.post("/ntc/4018", summary="Escoria de alto horno granulada y molida (NTC 4018 / ASTM C989)")
+@router.post("/ntc/4018", response_model=motor_vias.NTC4018Response, summary="Escoria de alto horno granulada y molida (NTC 4018 / ASTM C989)")
 @limiter.limit("30/minute")
 def endpoint_ntc4018(request: Request, req: motor_vias.NTC4018Request, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc4018(req)
 
 
-@router.post("/ntc/4024", summary="Prefabricados de concreto — muestreo y ensayo (NTC 4024)")
+@router.post("/ntc/4024", response_model=motor_vias.NTC4024Response, summary="Prefabricados de concreto — muestreo y ensayo (NTC 4024)")
 @limiter.limit("30/minute")
 def endpoint_ntc4024(request: Request, req: motor_vias.NTC4024Request, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc4024(req)
 
 
-@router.post("/ntc/4924/agregado", summary="Agregados livianos para mampostería (NTC 4924 / ASTM C331)")
+@router.post("/ntc/4924/agregado", response_model=motor_vias.NTC4924Response, summary="Agregados livianos para mampostería (NTC 4924 / ASTM C331)")
 @limiter.limit("30/minute")
 def endpoint_ntc4924_agregado(request: Request, req: motor_vias.NTC4924AgregadoRequest, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc4924_agregado(req)
 
 
-@router.post("/ntc/4924/mamposteria", summary="Unidad de mampostería con agregado liviano (NTC 4924)")
+@router.post("/ntc/4924/mamposteria", response_model=motor_vias.NTC4924Response, summary="Unidad de mampostería con agregado liviano (NTC 4924)")
 @limiter.limit("30/minute")
 def endpoint_ntc4924_mamposteria(request: Request, req: motor_vias.NTC4924MamposteriaRequest, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc4924_mamposteria(req)
 
 
-@router.post("/ntc/5147", summary="Resistencia a la abrasión — arena y disco metálico (NTC 5147)")
+@router.post("/ntc/5147", response_model=motor_vias.NTC5147Response, summary="Resistencia a la abrasión — arena y disco metálico (NTC 5147)")
 @limiter.limit("30/minute")
 def endpoint_ntc5147(request: Request, req: motor_vias.NTC5147Request, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.verificar_ntc5147(req)
 
 
-@router.post("/ntc/6008", summary="Terminología y clasificación de adoquines y losetas (NTC 6008)")
+@router.post("/ntc/6008", response_model=motor_vias.NTC6008Response, summary="Terminología y clasificación de adoquines y losetas (NTC 6008)")
 @limiter.limit("30/minute")
 def endpoint_ntc6008(request: Request, req: motor_vias.NTC6008Request, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_vias.buscar_termino_ntc6008(req)
