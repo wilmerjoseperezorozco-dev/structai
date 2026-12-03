@@ -32,9 +32,9 @@ Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe
 | POST | `/aquai/poblacion` | PoblacionRequest | PoblacionResponse | Proyección de población de diseño |
 | POST | `/aquai/reporte/memoria` | — | archivo application/pdf | Generar memoria de cálculo en PDF |
 | GET | `/aquai/salud` | — | SaludAquAI | Salud |
-| POST | `/aquai/saneamiento/lagunas` | SolicitudLagunas | ResultadoMotor | Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330) |
-| POST | `/aquai/saneamiento/ptap` | PTAPRequest | ResultadoMotor | Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`) |
-| POST | `/aquai/saneamiento/ptar` | PTARRequest | ResultadoMotor | Dimensionar PTAR (contrato ResultadoMotor; detalle en `valor`) |
+| POST | `/aquai/saneamiento/lagunas` | SolicitudLagunas | ResultadoLagunas | Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330) |
+| POST | `/aquai/saneamiento/ptap` | PTAPRequest | ResultadoPTAP | Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`) |
+| POST | `/aquai/saneamiento/ptar` | PTARRequest | ResultadoPTAR | Dimensionar PTAR (contrato ResultadoMotor; detalle en `valor`) |
 | POST | `/aquai/sui/reporte` | ReporteSUIRequest | ReporteSUIResponse | Estructura de reporte para el portal SUI |
 | POST | `/aquai/tarifas/calcular` | TarifaRequest | TarifaResponse | Tarifas CRA por estrato |
 | POST | `/aquai/verificar/res0330` | VerificacionRes0330Request | VerificacionRes0330Response | Verificar requisitos de la Res. 0330/2017 (cámaras de caída, SUDS) con vigencia |

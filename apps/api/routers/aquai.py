@@ -48,7 +48,6 @@ _spec.loader.exec_module(motor_aquai)
 
 import importlib as _imp  # noqa: E402
 sal = _imp.import_module("motor_aquai.schemas_salida")  # esquemas de salida (#356)
-from contrato_motor import ResultadoMotor  # noqa: E402  (motor_aquai ya agregó su ruta)
 
 router = APIRouter(prefix="/aquai", tags=["AquAI"])
 
@@ -240,7 +239,8 @@ def endpoint_bombeo(request: Request, req: motor_aquai.BombeoRequest, user: Auth
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/saneamiento/ptap", response_model=ResultadoMotor, summary="Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`)")
+@router.post("/saneamiento/ptap", response_model=sal.ResultadoPTAP, response_model_exclude_unset=True,
+             summary="Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`)")
 @limiter.limit("30/minute")
 def endpoint_ptap(request: Request, req: motor_aquai.PTAPRequest, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -249,7 +249,8 @@ def endpoint_ptap(request: Request, req: motor_aquai.PTAPRequest, user: Authenti
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/saneamiento/ptar", response_model=ResultadoMotor, summary="Dimensionar PTAR (contrato ResultadoMotor; detalle en `valor`)")
+@router.post("/saneamiento/ptar", response_model=sal.ResultadoPTAR, response_model_exclude_unset=True,
+             summary="Dimensionar PTAR (contrato ResultadoMotor; detalle en `valor`)")
 @limiter.limit("30/minute")
 def endpoint_ptar(request: Request, req: motor_aquai.PTARRequest, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -258,7 +259,8 @@ def endpoint_ptar(request: Request, req: motor_aquai.PTARRequest, user: Authenti
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/saneamiento/lagunas", response_model=ResultadoMotor, summary="Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330)")
+@router.post("/saneamiento/lagunas", response_model=sal.ResultadoLagunas, response_model_exclude_unset=True,
+             summary="Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330)")
 @limiter.limit("20/minute")
 def endpoint_lagunas(request: Request, req: motor_aquai.SolicitudLagunas, user: AuthenticatedUser = Depends(get_current_user)):
     try:

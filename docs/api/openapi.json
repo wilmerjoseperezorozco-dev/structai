@@ -1358,6 +1358,31 @@
     "title": "AskResponse",
     "type": "object"
    },
+   "BalanceLodos": {
+    "properties": {
+     "destino_recomendado": {
+      "title": "Destino Recomendado",
+      "type": "string"
+     },
+     "produccion_lodos_kg_dia": {
+      "description": "kg SST/día producidos en el sistema",
+      "title": "Produccion Lodos Kg Dia",
+      "type": "number"
+     },
+     "volumen_lodos_m3_dia": {
+      "description": "m³/día de lodos al 1% de sólidos",
+      "title": "Volumen Lodos M3 Dia",
+      "type": "number"
+     }
+    },
+    "required": [
+     "produccion_lodos_kg_dia",
+     "volumen_lodos_m3_dia",
+     "destino_recomendado"
+    ],
+    "title": "BalanceLodos",
+    "type": "object"
+   },
    "Body_apu_calculate_apu_calculate_post": {
     "properties": {
      "actividad_id": {
@@ -2563,6 +2588,35 @@
     "title": "Conformidad",
     "type": "object"
    },
+   "ConstantesLagunas": {
+    "additionalProperties": false,
+    "properties": {
+     "k1_dbo_facultativa_d": {
+      "title": "K1 Dbo Facultativa D",
+      "type": "number"
+     },
+     "kT_coliformes_d": {
+      "title": "Kt Coliformes D",
+      "type": "number"
+     },
+     "lambda_s_mara_kg_ha_d": {
+      "title": "Lambda S Mara Kg Ha D",
+      "type": "number"
+     },
+     "theta_carga_maduracion_d": {
+      "title": "Theta Carga Maduracion D",
+      "type": "number"
+     }
+    },
+    "required": [
+     "kT_coliformes_d",
+     "k1_dbo_facultativa_d",
+     "lambda_s_mara_kg_ha_d",
+     "theta_carga_maduracion_d"
+    ],
+    "title": "ConstantesLagunas",
+    "type": "object"
+   },
    "ConsultarRequest": {
     "properties": {
      "pregunta": {
@@ -3080,6 +3134,372 @@
      "modo"
     ],
     "title": "DetectResponse",
+    "type": "object"
+   },
+   "DimDesinfeccion": {
+    "additionalProperties": false,
+    "properties": {
+     "t_contacto_min": {
+      "title": "T Contacto Min",
+      "type": "number"
+     },
+     "vol_tanque_contacto_m3": {
+      "title": "Vol Tanque Contacto M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "vol_tanque_contacto_m3",
+     "t_contacto_min"
+    ],
+    "title": "DimDesinfeccion",
+    "type": "object"
+   },
+   "DimDosificacion": {
+    "additionalProperties": false,
+    "properties": {
+     "dosis_tipica_mg_l": {
+      "title": "Dosis Tipica Mg L",
+      "type": "number"
+     },
+     "rango_mg_l": {
+      "description": "Rango de dosis, texto «mín–máx»",
+      "title": "Rango Mg L",
+      "type": "string"
+     }
+    },
+    "required": [
+     "dosis_tipica_mg_l",
+     "rango_mg_l"
+    ],
+    "title": "DimDosificacion",
+    "type": "object"
+   },
+   "DimFiltroPercolador": {
+    "additionalProperties": false,
+    "properties": {
+     "area_m2": {
+      "title": "Area M2",
+      "type": "number"
+     },
+     "carga_hidraulica_m3_m2_dia": {
+      "title": "Carga Hidraulica M3 M2 Dia",
+      "type": "number"
+     },
+     "carga_organica_kg_dbo_m3_dia": {
+      "title": "Carga Organica Kg Dbo M3 Dia",
+      "type": "number"
+     },
+     "eficiencia_dbo_pct": {
+      "title": "Eficiencia Dbo Pct",
+      "type": "number"
+     },
+     "eficiencia_sst_pct": {
+      "title": "Eficiencia Sst Pct",
+      "type": "number"
+     },
+     "norma_ref": {
+      "title": "Norma Ref",
+      "type": "string"
+     },
+     "profundidad_m": {
+      "title": "Profundidad M",
+      "type": "number"
+     },
+     "relacion_recirculacion": {
+      "title": "Relacion Recirculacion",
+      "type": "number"
+     },
+     "tecnologia": {
+      "const": "Filtro percolador de tasa intermedia",
+      "title": "Tecnologia",
+      "type": "string"
+     },
+     "volumen_medio_filtrante_m3": {
+      "title": "Volumen Medio Filtrante M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "eficiencia_dbo_pct",
+     "eficiencia_sst_pct",
+     "norma_ref",
+     "tecnologia",
+     "volumen_medio_filtrante_m3",
+     "profundidad_m",
+     "area_m2",
+     "relacion_recirculacion",
+     "carga_hidraulica_m3_m2_dia",
+     "carga_organica_kg_dbo_m3_dia"
+    ],
+    "title": "DimFiltroPercolador",
+    "type": "object"
+   },
+   "DimFiltros": {
+    "additionalProperties": false,
+    "properties": {
+     "area_filtro_m2": {
+      "title": "Area Filtro M2",
+      "type": "number"
+     },
+     "area_total_m2": {
+      "title": "Area Total M2",
+      "type": "number"
+     },
+     "lado_filtro_m": {
+      "title": "Lado Filtro M",
+      "type": "number"
+     },
+     "n_filtros": {
+      "title": "N Filtros",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "n_filtros",
+     "area_total_m2",
+     "area_filtro_m2",
+     "lado_filtro_m"
+    ],
+    "title": "DimFiltros",
+    "type": "object"
+   },
+   "DimFloculador": {
+    "additionalProperties": false,
+    "properties": {
+     "n_camaras": {
+      "title": "N Camaras",
+      "type": "integer"
+     },
+     "vol_camara_m3": {
+      "title": "Vol Camara M3",
+      "type": "number"
+     },
+     "volumen_total_m3": {
+      "title": "Volumen Total M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "volumen_total_m3",
+     "n_camaras",
+     "vol_camara_m3"
+    ],
+    "title": "DimFloculador",
+    "type": "object"
+   },
+   "DimLagunaFacultativa": {
+    "additionalProperties": false,
+    "properties": {
+     "area_ha": {
+      "title": "Area Ha",
+      "type": "number"
+     },
+     "area_m2": {
+      "title": "Area M2",
+      "type": "number"
+     },
+     "carga_superficial_kg_dbo_ha_dia": {
+      "title": "Carga Superficial Kg Dbo Ha Dia",
+      "type": "number"
+     },
+     "eficiencia_dbo_pct": {
+      "title": "Eficiencia Dbo Pct",
+      "type": "number"
+     },
+     "eficiencia_sst_pct": {
+      "title": "Eficiencia Sst Pct",
+      "type": "number"
+     },
+     "norma_ref": {
+      "title": "Norma Ref",
+      "type": "string"
+     },
+     "profundidad_m": {
+      "title": "Profundidad M",
+      "type": "number"
+     },
+     "tecnologia": {
+      "const": "Laguna facultativa de estabilización",
+      "title": "Tecnologia",
+      "type": "string"
+     },
+     "trh_dias": {
+      "title": "Trh Dias",
+      "type": "number"
+     },
+     "volumen_m3": {
+      "title": "Volumen M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "eficiencia_dbo_pct",
+     "eficiencia_sst_pct",
+     "norma_ref",
+     "tecnologia",
+     "area_ha",
+     "area_m2",
+     "profundidad_m",
+     "volumen_m3",
+     "trh_dias",
+     "carga_superficial_kg_dbo_ha_dia"
+    ],
+    "title": "DimLagunaFacultativa",
+    "type": "object"
+   },
+   "DimLodosActivados": {
+    "additionalProperties": false,
+    "properties": {
+     "MLSS_mg_l": {
+      "title": "Mlss Mg L",
+      "type": "number"
+     },
+     "SRT_dias": {
+      "title": "Srt Dias",
+      "type": "number"
+     },
+     "dbo_efluente_mg_l": {
+      "title": "Dbo Efluente Mg L",
+      "type": "number"
+     },
+     "eficiencia_dbo_pct": {
+      "title": "Eficiencia Dbo Pct",
+      "type": "number"
+     },
+     "eficiencia_sst_pct": {
+      "title": "Eficiencia Sst Pct",
+      "type": "number"
+     },
+     "norma_ref": {
+      "title": "Norma Ref",
+      "type": "string"
+     },
+     "produccion_lodos_kg_sst_dia": {
+      "title": "Produccion Lodos Kg Sst Dia",
+      "type": "number"
+     },
+     "tecnologia": {
+      "const": "Lodos activados — aireación extendida",
+      "title": "Tecnologia",
+      "type": "string"
+     },
+     "trh_h": {
+      "title": "Trh H",
+      "type": "number"
+     },
+     "volumen_reactor_m3": {
+      "title": "Volumen Reactor M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "eficiencia_dbo_pct",
+     "eficiencia_sst_pct",
+     "norma_ref",
+     "tecnologia",
+     "volumen_reactor_m3",
+     "trh_h",
+     "SRT_dias",
+     "MLSS_mg_l",
+     "produccion_lodos_kg_sst_dia",
+     "dbo_efluente_mg_l"
+    ],
+    "title": "DimLodosActivados",
+    "type": "object"
+   },
+   "DimSedimentador": {
+    "additionalProperties": false,
+    "properties": {
+     "ancho_m": {
+      "title": "Ancho M",
+      "type": "number"
+     },
+     "area_m2": {
+      "title": "Area M2",
+      "type": "number"
+     },
+     "largo_m": {
+      "title": "Largo M",
+      "type": "number"
+     },
+     "profundidad_m": {
+      "title": "Profundidad M",
+      "type": "number"
+     },
+     "volumen_m3": {
+      "title": "Volumen M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "area_m2",
+     "largo_m",
+     "ancho_m",
+     "profundidad_m",
+     "volumen_m3"
+    ],
+    "title": "DimSedimentador",
+    "type": "object"
+   },
+   "DimUASB": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_util_m": {
+      "title": "Altura Util M",
+      "type": "number"
+     },
+     "area_m2": {
+      "title": "Area M2",
+      "type": "number"
+     },
+     "eficiencia_dbo_pct": {
+      "title": "Eficiencia Dbo Pct",
+      "type": "number"
+     },
+     "eficiencia_sst_pct": {
+      "title": "Eficiencia Sst Pct",
+      "type": "number"
+     },
+     "norma_ref": {
+      "title": "Norma Ref",
+      "type": "string"
+     },
+     "nota": {
+      "title": "Nota",
+      "type": "string"
+     },
+     "tecnologia": {
+      "const": "UASB",
+      "title": "Tecnologia",
+      "type": "string"
+     },
+     "trh_h": {
+      "title": "Trh H",
+      "type": "number"
+     },
+     "velocidad_ascensional_m_h": {
+      "title": "Velocidad Ascensional M H",
+      "type": "number"
+     },
+     "volumen_m3": {
+      "title": "Volumen M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "eficiencia_dbo_pct",
+     "eficiencia_sst_pct",
+     "norma_ref",
+     "tecnologia",
+     "area_m2",
+     "altura_util_m",
+     "volumen_m3",
+     "trh_h",
+     "velocidad_ascensional_m_h",
+     "nota"
+    ],
+    "title": "DimUASB",
     "type": "object"
    },
    "DimensionesPrefabricadoInput": {
@@ -5549,6 +5969,238 @@
     "title": "IndicadorSUI",
     "type": "object"
    },
+   "LagunaAnaerobia": {
+    "additionalProperties": false,
+    "properties": {
+     "area_m2": {
+      "title": "Area M2",
+      "type": "number"
+     },
+     "cantidad": {
+      "title": "Cantidad",
+      "type": "integer"
+     },
+     "carga_volumetrica_g_m3_d": {
+      "title": "Carga Volumetrica G M3 D",
+      "type": "number"
+     },
+     "dbo5_entrada_mg_l": {
+      "title": "Dbo5 Entrada Mg L",
+      "type": "number"
+     },
+     "dbo5_salida_mg_l": {
+      "title": "Dbo5 Salida Mg L",
+      "type": "number"
+     },
+     "profundidad_m": {
+      "title": "Profundidad M",
+      "type": "number"
+     },
+     "profundidad_total_m": {
+      "description": "Profundidad útil más borde libre",
+      "title": "Profundidad Total M",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "anaerobia",
+      "title": "Tipo",
+      "type": "string"
+     },
+     "trh_d": {
+      "title": "Trh D",
+      "type": "number"
+     },
+     "volumen_m3": {
+      "title": "Volumen M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "cantidad",
+     "area_m2",
+     "profundidad_m",
+     "profundidad_total_m",
+     "volumen_m3",
+     "trh_d",
+     "tipo",
+     "carga_volumetrica_g_m3_d",
+     "dbo5_entrada_mg_l",
+     "dbo5_salida_mg_l"
+    ],
+    "title": "LagunaAnaerobia",
+    "type": "object"
+   },
+   "LagunaFacultativa": {
+    "additionalProperties": false,
+    "properties": {
+     "area_m2": {
+      "title": "Area M2",
+      "type": "number"
+     },
+     "cantidad": {
+      "title": "Cantidad",
+      "type": "integer"
+     },
+     "carga_superficial_kg_ha_d": {
+      "title": "Carga Superficial Kg Ha D",
+      "type": "number"
+     },
+     "dbo5_entrada_mg_l": {
+      "title": "Dbo5 Entrada Mg L",
+      "type": "number"
+     },
+     "dbo5_salida_mg_l": {
+      "title": "Dbo5 Salida Mg L",
+      "type": "number"
+     },
+     "profundidad_m": {
+      "title": "Profundidad M",
+      "type": "number"
+     },
+     "profundidad_total_m": {
+      "description": "Profundidad útil más borde libre",
+      "title": "Profundidad Total M",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "facultativa",
+      "title": "Tipo",
+      "type": "string"
+     },
+     "trh_d": {
+      "title": "Trh D",
+      "type": "number"
+     },
+     "volumen_m3": {
+      "title": "Volumen M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "cantidad",
+     "area_m2",
+     "profundidad_m",
+     "profundidad_total_m",
+     "volumen_m3",
+     "trh_d",
+     "tipo",
+     "carga_superficial_kg_ha_d",
+     "dbo5_entrada_mg_l",
+     "dbo5_salida_mg_l"
+    ],
+    "title": "LagunaFacultativa",
+    "type": "object"
+   },
+   "LagunaMaduracion": {
+    "additionalProperties": false,
+    "properties": {
+     "area_m2": {
+      "title": "Area M2",
+      "type": "number"
+     },
+     "cantidad": {
+      "title": "Cantidad",
+      "type": "integer"
+     },
+     "coliformes_entrada_nmp_100ml": {
+      "title": "Coliformes Entrada Nmp 100Ml",
+      "type": "number"
+     },
+     "coliformes_salida_nmp_100ml": {
+      "title": "Coliformes Salida Nmp 100Ml",
+      "type": "number"
+     },
+     "profundidad_m": {
+      "title": "Profundidad M",
+      "type": "number"
+     },
+     "profundidad_total_m": {
+      "description": "Profundidad útil más borde libre",
+      "title": "Profundidad Total M",
+      "type": "number"
+     },
+     "tipo": {
+      "description": "maduracion_1, maduracion_2, …",
+      "pattern": "^maduracion_\\d+$",
+      "title": "Tipo",
+      "type": "string"
+     },
+     "trh_d": {
+      "title": "Trh D",
+      "type": "number"
+     },
+     "volumen_m3": {
+      "title": "Volumen M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "cantidad",
+     "area_m2",
+     "profundidad_m",
+     "profundidad_total_m",
+     "volumen_m3",
+     "trh_d",
+     "tipo",
+     "coliformes_entrada_nmp_100ml",
+     "coliformes_salida_nmp_100ml"
+    ],
+    "title": "LagunaMaduracion",
+    "type": "object"
+   },
+   "LimitesRes0631": {
+    "additionalProperties": false,
+    "properties": {
+     "DBO5": {
+      "title": "Dbo5",
+      "type": "number"
+     },
+     "DQO": {
+      "title": "Dqo",
+      "type": "number"
+     },
+     "SST": {
+      "title": "Sst",
+      "type": "number"
+     }
+    },
+    "required": [
+     "DBO5",
+     "SST",
+     "DQO"
+    ],
+    "title": "LimitesRes0631",
+    "type": "object"
+   },
+   "LodosLagunas": {
+    "additionalProperties": false,
+    "properties": {
+     "acumulacion_m3_ano": {
+      "title": "Acumulacion M3 Ano",
+      "type": "number"
+     },
+     "criterio": {
+      "title": "Criterio",
+      "type": "string"
+     },
+     "laguna_receptora": {
+      "title": "Laguna Receptora",
+      "type": "string"
+     },
+     "periodo_remocion_anos": {
+      "title": "Periodo Remocion Anos",
+      "type": "number"
+     }
+    },
+    "required": [
+     "laguna_receptora",
+     "acumulacion_m3_ano",
+     "periodo_remocion_anos",
+     "criterio"
+    ],
+    "title": "LodosLagunas",
+    "type": "object"
+   },
    "ManningRequest": {
     "properties": {
      "caudal_diseno_ls": {
@@ -7890,6 +8542,156 @@
     "title": "PTARRequest",
     "type": "object"
    },
+   "ParDesinfeccion": {
+    "additionalProperties": false,
+    "properties": {
+     "CT_requerido_mg_min_l": {
+      "title": "Ct Requerido Mg Min L",
+      "type": "number"
+     },
+     "cloro_residual_red_mg_l": {
+      "description": "Rango, texto «mín–máx»",
+      "title": "Cloro Residual Red Mg L",
+      "type": "string"
+     },
+     "consumo_cloro_kg_dia": {
+      "title": "Consumo Cloro Kg Dia",
+      "type": "number"
+     },
+     "dosis_cloro_mg_l": {
+      "title": "Dosis Cloro Mg L",
+      "type": "number"
+     },
+     "pH_optimo_desinfeccion": {
+      "title": "Ph Optimo Desinfeccion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "CT_requerido_mg_min_l",
+     "dosis_cloro_mg_l",
+     "cloro_residual_red_mg_l",
+     "consumo_cloro_kg_dia",
+     "pH_optimo_desinfeccion"
+    ],
+    "title": "ParDesinfeccion",
+    "type": "object"
+   },
+   "ParDosificacion": {
+    "additionalProperties": false,
+    "properties": {
+     "coagulante": {
+      "title": "Coagulante",
+      "type": "string"
+     },
+     "consumo_kg_dia": {
+      "title": "Consumo Kg Dia",
+      "type": "number"
+     },
+     "consumo_kg_mes": {
+      "title": "Consumo Kg Mes",
+      "type": "number"
+     },
+     "punto_aplicacion": {
+      "title": "Punto Aplicacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "coagulante",
+     "consumo_kg_dia",
+     "consumo_kg_mes",
+     "punto_aplicacion"
+    ],
+    "title": "ParDosificacion",
+    "type": "object"
+   },
+   "ParFiltros": {
+    "additionalProperties": false,
+    "properties": {
+     "ciclo_lavado_h": {
+      "title": "Ciclo Lavado H",
+      "type": "number"
+     },
+     "duracion_lavado_min": {
+      "title": "Duracion Lavado Min",
+      "type": "number"
+     },
+     "profundidad_antracita_m": {
+      "title": "Profundidad Antracita M",
+      "type": "number"
+     },
+     "profundidad_lecho_arena_m": {
+      "title": "Profundidad Lecho Arena M",
+      "type": "number"
+     },
+     "tasa_filtracion_m3_m2_dia": {
+      "title": "Tasa Filtracion M3 M2 Dia",
+      "type": "number"
+     }
+    },
+    "required": [
+     "tasa_filtracion_m3_m2_dia",
+     "profundidad_lecho_arena_m",
+     "profundidad_antracita_m",
+     "ciclo_lavado_h",
+     "duracion_lavado_min"
+    ],
+    "title": "ParFiltros",
+    "type": "object"
+   },
+   "ParFloculador": {
+    "additionalProperties": false,
+    "properties": {
+     "Camp_number_GT": {
+      "title": "Camp Number Gt",
+      "type": "number"
+     },
+     "gradiente_G_s": {
+      "title": "Gradiente G S",
+      "type": "number"
+     },
+     "tiempo_retencion_min": {
+      "title": "Tiempo Retencion Min",
+      "type": "number"
+     }
+    },
+    "required": [
+     "tiempo_retencion_min",
+     "gradiente_G_s",
+     "Camp_number_GT"
+    ],
+    "title": "ParFloculador",
+    "type": "object"
+   },
+   "ParSedimentador": {
+    "additionalProperties": false,
+    "properties": {
+     "tasa_superficial_m3_m2_dia": {
+      "title": "Tasa Superficial M3 M2 Dia",
+      "type": "number"
+     },
+     "tiempo_retencion_h": {
+      "title": "Tiempo Retencion H",
+      "type": "number"
+     },
+     "tipo": {
+      "enum": [
+       "laminar",
+       "convencional"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tasa_superficial_m3_m2_dia",
+     "tiempo_retencion_h",
+     "tipo"
+    ],
+    "title": "ParSedimentador",
+    "type": "object"
+   },
    "PavimentoReferencial": {
     "properties": {
      "Mr_MPa": {
@@ -9871,6 +10673,58 @@
     "title": "ResultadoFlexotension",
     "type": "object"
    },
+   "ResultadoLagunas": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorLagunas"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoLagunas",
+    "type": "object"
+   },
    "ResultadoMonteCarlo": {
     "properties": {
      "advertencias": {
@@ -10025,6 +10879,110 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoMulticapa",
+    "type": "object"
+   },
+   "ResultadoPTAP": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorPTAP"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPTAP",
+    "type": "object"
+   },
+   "ResultadoPTAR": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorPTAR"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPTAR",
     "type": "object"
    },
    "ResultadoPortante": {
@@ -15291,6 +16249,181 @@
     "title": "USCSRequest",
     "type": "object"
    },
+   "UnidadDesinfeccion": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "dimensiones": {
+      "$ref": "#/components/schemas/DimDesinfeccion"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "norma_ref": {
+      "title": "Norma Ref",
+      "type": "string"
+     },
+     "parametros_diseno": {
+      "$ref": "#/components/schemas/ParDesinfeccion"
+     }
+    },
+    "required": [
+     "nombre",
+     "norma_ref",
+     "dimensiones",
+     "parametros_diseno"
+    ],
+    "title": "UnidadDesinfeccion",
+    "type": "object"
+   },
+   "UnidadDosificacion": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "dimensiones": {
+      "$ref": "#/components/schemas/DimDosificacion"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "norma_ref": {
+      "title": "Norma Ref",
+      "type": "string"
+     },
+     "parametros_diseno": {
+      "$ref": "#/components/schemas/ParDosificacion"
+     }
+    },
+    "required": [
+     "nombre",
+     "norma_ref",
+     "dimensiones",
+     "parametros_diseno"
+    ],
+    "title": "UnidadDosificacion",
+    "type": "object"
+   },
+   "UnidadFiltros": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "dimensiones": {
+      "$ref": "#/components/schemas/DimFiltros"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "norma_ref": {
+      "title": "Norma Ref",
+      "type": "string"
+     },
+     "parametros_diseno": {
+      "$ref": "#/components/schemas/ParFiltros"
+     }
+    },
+    "required": [
+     "nombre",
+     "norma_ref",
+     "dimensiones",
+     "parametros_diseno"
+    ],
+    "title": "UnidadFiltros",
+    "type": "object"
+   },
+   "UnidadFloculador": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "dimensiones": {
+      "$ref": "#/components/schemas/DimFloculador"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "norma_ref": {
+      "title": "Norma Ref",
+      "type": "string"
+     },
+     "parametros_diseno": {
+      "$ref": "#/components/schemas/ParFloculador"
+     }
+    },
+    "required": [
+     "nombre",
+     "norma_ref",
+     "dimensiones",
+     "parametros_diseno"
+    ],
+    "title": "UnidadFloculador",
+    "type": "object"
+   },
+   "UnidadSedimentador": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "dimensiones": {
+      "$ref": "#/components/schemas/DimSedimentador"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "norma_ref": {
+      "title": "Norma Ref",
+      "type": "string"
+     },
+     "parametros_diseno": {
+      "$ref": "#/components/schemas/ParSedimentador"
+     }
+    },
+    "required": [
+     "nombre",
+     "norma_ref",
+     "dimensiones",
+     "parametros_diseno"
+    ],
+    "title": "UnidadSedimentador",
+    "type": "object"
+   },
    "ValidationError": {
     "properties": {
      "ctx": {
@@ -15736,6 +16869,83 @@
     "title": "ValorFlexotension",
     "type": "object"
    },
+   "ValorLagunas": {
+    "additionalProperties": false,
+    "properties": {
+     "area_espejo_total_m2": {
+      "title": "Area Espejo Total M2",
+      "type": "number"
+     },
+     "borde_dominio": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Borde Dominio",
+      "type": "array"
+     },
+     "coliformes_efluente_nmp_100ml": {
+      "title": "Coliformes Efluente Nmp 100Ml",
+      "type": "number"
+     },
+     "constantes": {
+      "$ref": "#/components/schemas/ConstantesLagunas"
+     },
+     "cumple_objetivo_coliformes": {
+      "title": "Cumple Objetivo Coliformes",
+      "type": "boolean"
+     },
+     "cumple_res0631_dbo5": {
+      "title": "Cumple Res0631 Dbo5",
+      "type": "boolean"
+     },
+     "dbo5_efluente_mg_l": {
+      "title": "Dbo5 Efluente Mg L",
+      "type": "number"
+     },
+     "lagunas": {
+      "items": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/LagunaAnaerobia"
+        },
+        {
+         "$ref": "#/components/schemas/LagunaFacultativa"
+        },
+        {
+         "$ref": "#/components/schemas/LagunaMaduracion"
+        }
+       ]
+      },
+      "title": "Lagunas",
+      "type": "array"
+     },
+     "limites_res0631_mg_l": {
+      "$ref": "#/components/schemas/LimitesRes0631"
+     },
+     "lodos": {
+      "$ref": "#/components/schemas/LodosLagunas"
+     },
+     "n_lagunas_maduracion": {
+      "title": "N Lagunas Maduracion",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "lagunas",
+     "n_lagunas_maduracion",
+     "area_espejo_total_m2",
+     "dbo5_efluente_mg_l",
+     "coliformes_efluente_nmp_100ml",
+     "cumple_objetivo_coliformes",
+     "limites_res0631_mg_l",
+     "cumple_res0631_dbo5",
+     "lodos",
+     "constantes",
+     "borde_dominio"
+    ],
+    "title": "ValorLagunas",
+    "type": "object"
+   },
    "ValorMonteCarlo": {
     "additionalProperties": false,
     "properties": {
@@ -15850,6 +17060,243 @@
      "asentamiento_final_mm"
     ],
     "title": "ValorMulticapa",
+    "type": "object"
+   },
+   "ValorPTAP": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "borde_dominio": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Borde Dominio",
+      "type": "array"
+     },
+     "caudal_diseno_ls": {
+      "title": "Caudal Diseno Ls",
+      "type": "number"
+     },
+     "cloro_residual_max_mg_l": {
+      "title": "Cloro Residual Max Mg L",
+      "type": "number"
+     },
+     "cloro_residual_min_mg_l": {
+      "title": "Cloro Residual Min Mg L",
+      "type": "number"
+     },
+     "consumo_coagulante_kg_dia": {
+      "title": "Consumo Coagulante Kg Dia",
+      "type": "number"
+     },
+     "ct_requerido_mg_min_l": {
+      "title": "Ct Requerido Mg Min L",
+      "type": "number"
+     },
+     "cumple_res2115": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null: el diseño no permite afirmarlo; se verifica con muestreo del agua tratada (Res. 2115/2007)",
+      "title": "Cumple Res2115"
+     },
+     "dosis_cloro_mg_l": {
+      "title": "Dosis Cloro Mg L",
+      "type": "number"
+     },
+     "dosis_coagulante_mg_l": {
+      "title": "Dosis Coagulante Mg L",
+      "type": "number"
+     },
+     "normas_aplicadas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Normas Aplicadas",
+      "type": "array"
+     },
+     "unidades": {
+      "items": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/UnidadDosificacion"
+        },
+        {
+         "$ref": "#/components/schemas/UnidadFloculador"
+        },
+        {
+         "$ref": "#/components/schemas/UnidadSedimentador"
+        },
+        {
+         "$ref": "#/components/schemas/UnidadFiltros"
+        },
+        {
+         "$ref": "#/components/schemas/UnidadDesinfeccion"
+        }
+       ]
+      },
+      "title": "Unidades",
+      "type": "array"
+     }
+    },
+    "required": [
+     "caudal_diseno_ls",
+     "dosis_coagulante_mg_l",
+     "consumo_coagulante_kg_dia",
+     "unidades",
+     "cloro_residual_min_mg_l",
+     "cloro_residual_max_mg_l",
+     "ct_requerido_mg_min_l",
+     "dosis_cloro_mg_l",
+     "cumple_res2115",
+     "normas_aplicadas",
+     "advertencias",
+     "borde_dominio"
+    ],
+    "title": "ValorPTAP",
+    "type": "object"
+   },
+   "ValorPTAR": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "balance_lodos": {
+      "$ref": "#/components/schemas/BalanceLodos"
+     },
+     "borde_dominio": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Borde Dominio",
+      "type": "array"
+     },
+     "carga_dbo_kg_dia": {
+      "title": "Carga Dbo Kg Dia",
+      "type": "number"
+     },
+     "carga_sst_kg_dia": {
+      "title": "Carga Sst Kg Dia",
+      "type": "number"
+     },
+     "caudal_ar_ls": {
+      "description": "Caudal aguas residuales de diseño (L/s)",
+      "title": "Caudal Ar Ls",
+      "type": "number"
+     },
+     "caudal_ar_m3_dia": {
+      "title": "Caudal Ar M3 Dia",
+      "type": "number"
+     },
+     "cumple_res0631": {
+      "title": "Cumple Res0631",
+      "type": "boolean"
+     },
+     "dbo5_cruda_mg_l": {
+      "title": "Dbo5 Cruda Mg L",
+      "type": "number"
+     },
+     "dbo_efluente_mg_l": {
+      "description": "DBO₅ esperada en el efluente tratado",
+      "title": "Dbo Efluente Mg L",
+      "type": "number"
+     },
+     "dimensionamiento": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DimUASB"
+       },
+       {
+        "$ref": "#/components/schemas/DimLodosActivados"
+       },
+       {
+        "$ref": "#/components/schemas/DimFiltroPercolador"
+       },
+       {
+        "$ref": "#/components/schemas/DimLagunaFacultativa"
+       }
+      ],
+      "description": "Dimensiones y parámetros del sistema seleccionado; la forma depende de `tecnologia`",
+      "title": "Dimensionamiento"
+     },
+     "eficiencia_dbo_pct": {
+      "description": "Eficiencia de remoción DBO esperada (%)",
+      "title": "Eficiencia Dbo Pct",
+      "type": "number"
+     },
+     "eficiencia_requerida_dbo_pct": {
+      "description": "Máximo entre la exigida por la Res. 0631 y la de la autoridad (%)",
+      "title": "Eficiencia Requerida Dbo Pct",
+      "type": "number"
+     },
+     "limite_res0631_dbo": {
+      "description": "Límite DBO5 de la Res. 0631/2015 art. 8 según la carga (mg/L)",
+      "title": "Limite Res0631 Dbo",
+      "type": "number"
+     },
+     "limite_res0631_sst": {
+      "description": "Límite SST de la Res. 0631/2015 art. 8 según la carga (mg/L)",
+      "title": "Limite Res0631 Sst",
+      "type": "number"
+     },
+     "normas_aplicadas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Normas Aplicadas",
+      "type": "array"
+     },
+     "sst_crudo_mg_l": {
+      "title": "Sst Crudo Mg L",
+      "type": "number"
+     },
+     "sst_efluente_mg_l": {
+      "title": "Sst Efluente Mg L",
+      "type": "number"
+     },
+     "tecnologia": {
+      "title": "Tecnologia",
+      "type": "string"
+     }
+    },
+    "required": [
+     "caudal_ar_ls",
+     "caudal_ar_m3_dia",
+     "dbo5_cruda_mg_l",
+     "sst_crudo_mg_l",
+     "carga_dbo_kg_dia",
+     "carga_sst_kg_dia",
+     "tecnologia",
+     "dimensionamiento",
+     "eficiencia_dbo_pct",
+     "eficiencia_requerida_dbo_pct",
+     "dbo_efluente_mg_l",
+     "sst_efluente_mg_l",
+     "limite_res0631_dbo",
+     "limite_res0631_sst",
+     "cumple_res0631",
+     "balance_lodos",
+     "normas_aplicadas",
+     "advertencias",
+     "borde_dominio"
+    ],
+    "title": "ValorPTAR",
     "type": "object"
    },
    "ValorPortante": {
@@ -17798,7 +19245,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoLagunas"
         }
        }
       },
@@ -17839,7 +19286,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoPTAP"
         }
        }
       },
@@ -17880,7 +19327,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoPTAR"
         }
        }
       },
@@ -21740,7 +23187,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoLagunas"
         }
        }
       },
@@ -21781,7 +23228,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoPTAP"
         }
        }
       },
@@ -21822,7 +23269,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoPTAR"
         }
        }
       },

@@ -14,8 +14,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 | Con esquema de salida declarado | 95 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
-| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 15 |
-| Máximo permitido con valor libre (trinquete, solo baja) | 15 |
+| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 12 |
+| Máximo permitido con valor libre (trinquete, solo baja) | 12 |
 
 Un endpoint sin esquema de salida obliga a leer el código para saber qué devuelve, y un cambio en el motor puede
 romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356). La meta final es que ninguno
@@ -107,9 +107,9 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/aquai/poblacion` | PoblacionRequest | PoblacionResponse | Proyección de población de diseño |
 | POST | `/aquai/reporte/memoria` | — | archivo application/pdf | Generar memoria de cálculo en PDF |
 | GET | `/aquai/salud` | — | SaludAquAI | Salud |
-| POST | `/aquai/saneamiento/lagunas` | SolicitudLagunas | ResultadoMotor · valor libre | Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330) |
-| POST | `/aquai/saneamiento/ptap` | PTAPRequest | ResultadoMotor · valor libre | Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`) |
-| POST | `/aquai/saneamiento/ptar` | PTARRequest | ResultadoMotor · valor libre | Dimensionar PTAR (contrato ResultadoMotor; detalle en `valor`) |
+| POST | `/aquai/saneamiento/lagunas` | SolicitudLagunas | ResultadoLagunas | Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330) |
+| POST | `/aquai/saneamiento/ptap` | PTAPRequest | ResultadoPTAP | Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`) |
+| POST | `/aquai/saneamiento/ptar` | PTARRequest | ResultadoPTAR | Dimensionar PTAR (contrato ResultadoMotor; detalle en `valor`) |
 | POST | `/aquai/sui/reporte` | ReporteSUIRequest | ReporteSUIResponse | Estructura de reporte para el portal SUI |
 | POST | `/aquai/tarifas/calcular` | TarifaRequest | TarifaResponse | Tarifas CRA por estrato |
 | POST | `/aquai/verificar/res0330` | VerificacionRes0330Request | VerificacionRes0330Response | Verificar requisitos de la Res. 0330/2017 (cámaras de caída, SUDS) con vigencia |
