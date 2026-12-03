@@ -244,6 +244,10 @@ jobs:
         run: |
           pip install -q pytest
           python -m pytest -q scripts/mantenimiento/test_changelog.py scripts/mantenimiento/test_titulo_pr.py scripts/inventario/test_metricas_publicas.py
+      - name: Matriz de cobertura de numerales NSR-10 coherente (#473)
+        run: |
+          python scripts/inventario/cobertura_numerales.py --verificar
+          python -m pytest -q scripts/inventario/test_cobertura_numerales.py
       - name: Historial de cambios de la web al día (desde CHANGELOG.md, #359)
         run: python scripts/inventario/changelog_web.py --verificar
       - name: Ninguna dependencia AGPL vetada (ultralytics, PyMuPDF…; #217/#219)

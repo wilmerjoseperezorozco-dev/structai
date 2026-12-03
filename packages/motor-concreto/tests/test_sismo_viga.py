@@ -24,6 +24,7 @@ def por_nombre(vs, prefijo):
 
 
 def test_momento_probable_a_mano():
+    """C.21.7.2.1: 1,25·fy."""
     s = sec()
     As = 3 * math.pi / 4 * 19.1**2
     fy = 525.0
@@ -32,6 +33,7 @@ def test_momento_probable_a_mano():
 
 
 def test_cortante_por_capacidad_a_mano():
+    """C.21.5.4.1: Ve con Mpr."""
     vs = verificar_sismico(sec(), M, CARGAS, DemandaSismica(5.6))
     v = por_nombre(vs, "Cortante por capacidad")
     # Mpr = 266.4 kN.m ; 2*Mpr/ln = 95.1 ; wu_grav=1.2*(18+4.2)+10=36.64 -> 102.6 ; Ve=197.7 con γc = 24 (pp 4,2 = 24·0,175).
@@ -50,6 +52,7 @@ def test_vc_se_conserva_si_el_cortante_sismico_es_menos_de_la_mitad_de_ve():
 
 
 def test_vc_se_anula_si_el_cortante_sismico_es_la_mitad_o_mas_de_ve():
+    """C.21.5.4.2."""
     # sin cargas de servicio: 95,1 kN sismico >= 0,5 * Ve -> Vc = 0 (C.21.5.4.2)
     v = por_nombre(verificar_sismico(sec(), M, Cargas(0.0, 0.0, 6.0), DemandaSismica(5.6)), "Cortante por capacidad")
     s = sec()
@@ -74,6 +77,7 @@ def test_estribos_muy_separados_fallan_confinamiento():
 
 
 def test_sin_barras_superiores_incumple_continuidad():
+    """C.21.5.2.1: dos barras continuas arriba y abajo."""
     v = por_nombre(verificar_sismico(sec(barras_sup_n=0), M, CARGAS, DemandaSismica(5.6)), "≥ 2 barras")
     assert not v.cumple
 

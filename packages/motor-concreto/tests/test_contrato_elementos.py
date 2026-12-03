@@ -181,3 +181,12 @@ def test_demanda_columna_separa_combinaciones_con_sismo():
     dem = demanda_columna(s)
     assert np.array_equal(dem.P_sismo, np.array([700.0, 500.0]))
     assert dem.nudos[0][0] is False and np.array_equal(dem.nudos[0][1], dem.P_sismo) and dem.nudos[0][2] is None
+
+
+def test_fyt_tope_c_21_1_5_4():
+    """C.21.1.5.4: el fyt de confinamiento no pasa de 700 MPa; el contrato es más estricto (≤ 550). #473."""
+    from src.contrato_elementos import MaterialesConcreto
+    assert MaterialesConcreto(fc_mpa=28, fy_mpa=420, fyt_mpa=550).fyt_mpa == 550
+    for fyt in (551, 700, 701):
+        with pytest.raises(ValidationError):
+            MaterialesConcreto(fc_mpa=28, fy_mpa=420, fyt_mpa=fyt)
