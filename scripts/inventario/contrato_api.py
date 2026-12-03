@@ -33,7 +33,7 @@ METODOS = ("get", "post", "put", "patch", "delete")
 
 # Línea base del 28 nov 2026: 100 de 117 endpoints sin esquema de respuesta. Solo puede bajar.
 # 2 dic 2026: Vías tipado (20 endpoints, #356) → 80; GeoPot (12) → 68.
-MAX_SIN_SALIDA_TIPADA = 59
+MAX_SIN_SALIDA_TIPADA = 50
 
 _FICTICIAS = {
     "SUPABASE_URL": "http://localhost:9",
