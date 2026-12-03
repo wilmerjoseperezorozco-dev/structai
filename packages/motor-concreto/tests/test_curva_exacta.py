@@ -42,7 +42,10 @@ def _exacto(h, b, n, dia, est, rec, fc, fy, pu, con_phi=True, fyf=1.0):
                       / (EPS_TRACCION - eps_c), PHI_COMPRESION, PHI_TRACCION) if con_phi else np.ones_like(c))
         return ph * p, ph * m
 
-    cs = np.concatenate([np.geomspace(1e-6 * h, h, 20000), np.linspace(h, 1e3 * h, 20000)[1:]])
+    # Malla geométrica en todo el rango (paso relativo 3,5e-4) más ambos lados de cada salto del bloque (c = y/β1). La malla
+    # lineal anterior de h a 1000h tenía pasos de 0,05h y podía saltarse una raíz cerca de un salto (#455, residuo nominal).
+    saltos = np.concatenate([ys / b1 * (1 - 1e-9), ys / b1 * (1 + 1e-9)])
+    cs = np.unique(np.concatenate([np.geomspace(1e-6 * h, 1e3 * h, 60000), saltos]))
     g = ev(cs)[0] - pu
     ms = []
     for i in np.where(np.sign(g[:-1]) * np.sign(g[1:]) <= 0)[0]:
