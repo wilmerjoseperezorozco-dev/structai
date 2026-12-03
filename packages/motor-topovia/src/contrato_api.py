@@ -100,7 +100,8 @@ def poligonal_cerrada(s: SolicitudPoligonal) -> dict[str, ResultadoMotor]:
                    "precision_requerida_1_en": round(r.precision_requerida), "cumple": bool(r.cumple_lineal)},
             unidad_si="m", ecuacion="e = √(ΣΔN² + ΣΔE²); precisión = 1 : (perímetro / e)",
             referencia_normativa="Cierre lineal de poligonal cerrada (topografía clásica); precisión por orden: models.py",
-            supuestos=base + ["precision_1_en = null si el cierre es exacto"], en_borde_dominio=False,
+            supuestos=base + ["precision_1_en = null si el error lineal es menor que 0,1 mm: la precisión no es significativa "
+                                        "(ruido de punto flotante, #441)"], en_borde_dominio=False,
             advertencias=[_AVISO_TOL] + adv_lin),
         "coordenadas_compensadas": ResultadoMotor(
             valor=[{"id": p.id, "norte_m": round(p.norte, 4), "este_m": round(p.este, 4)} for p in r.coordenadas_finales],

@@ -20,6 +20,10 @@ from .models import (
 # 1. MOTOR DE POLIGONALES
 # ═══════════════════════════════════════════════════════════════
 
+# Error lineal de cierre por debajo del cual la precisión no es significativa (#441): 0,1 mm, muy por debajo de cualquier
+# instrumento de topografía. Con él, el ruido binario de seno y coseno no se reporta como «1 en 10¹⁶».
+ERROR_LINEAL_NULO_M = 1e-4
+
 def calcular_poligonal_cerrada(
     vertices: list[Vertice],
     azimut_inicial: float,
@@ -82,6 +86,8 @@ def calcular_poligonal_cerrada(
     error_norte = sum(delta_nortes)
     error_este = sum(delta_estes)
     error_lineal = math.sqrt(error_norte**2 + error_este**2)
+    # Por debajo de 0,1 mm el error es ruido de punto flotante, no medición (#441): el cierre se trata como perfecto.
+    cierre_perfecto = error_lineal < ERROR_LINEAL_NULO_M
     perimetro = sum(distancias)
     precision = error_lineal / perimetro if perimetro > 0 else float("inf")
     precision_requerida = PRECISION_LINEAL[orden]
@@ -157,7 +163,7 @@ def calcular_poligonal_cerrada(
         error_este=error_este,
         error_lineal=error_lineal,
         perimetro=perimetro,
-        precision=1 / precision if precision > 0 else float("inf"),
+        precision=float("inf") if cierre_perfecto or precision <= 0 else 1 / precision,
         precision_requerida=1 / precision_requerida,
         cumple_lineal=cumple_lineal,
         metodo_compensacion=metodo,

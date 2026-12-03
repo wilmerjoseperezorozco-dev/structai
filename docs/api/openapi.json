@@ -21176,7 +21176,7 @@
         "type": "null"
        }
       ],
-      "description": "null si el cierre lineal es exactamente cero (precisión infinita)",
+      "description": "null si el error lineal es menor que 0,1 mm: precisión no significativa (#441)",
       "title": "Precision 1 En"
      },
      "precision_requerida_1_en": {

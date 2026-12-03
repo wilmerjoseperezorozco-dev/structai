@@ -74,9 +74,9 @@ def test_salida_tipada_igual_a_la_del_motor(cliente, ruta, funcion, solicitud, c
 
 def test_casos_cubren_cumple_no_cumple_y_cierre_perfecto():
     v = [_crudo(f, s, c) for _, f, s, c in CASOS[:3]]
-    # El cuadrado perfecto no cierra en cero exacto por el redondeo binario: la precisión sale enorme, no null.
-    p0 = v[0]["cierre_lineal"]["valor"]["precision_1_en"]
-    assert p0 is None or p0 > 1e9
+    # El cuadrado perfecto deja un residuo binario (~1e-14 m): por debajo de 0,1 mm la precisión es null (#441).
+    assert v[0]["cierre_lineal"]["valor"]["precision_1_en"] is None
+    assert v[0]["cierre_lineal"]["valor"]["cumple"] is True
     assert {x["cierre_angular"]["valor"]["cumple"] for x in v} == {True, False}
     assert {x["cierre_lineal"]["valor"]["cumple"] for x in v} == {True, False}
     vol = _crudo(*CASOS[4][1:])["volumenes"]["valor"]
