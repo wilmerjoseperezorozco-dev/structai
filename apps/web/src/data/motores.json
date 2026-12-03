@@ -280,7 +280,7 @@
    "endpoints": 4,
    "endpoints_con_salida_declarada": 4,
    "contrato_uniforme": true,
-   "pruebas": 39,
+   "pruebas": 40,
    "despliegue_verificado": false,
    "limites": [
     "El endpoint expone solo poligonal cerrada, volúmenes con diagrama de masas y curva circular; el radio mínimo y el SN se piden a /vias (src/contrato_api.py, #357).",

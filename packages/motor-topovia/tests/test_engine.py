@@ -62,6 +62,16 @@ class TestPoligonalCerrada:
         )
         assert resultado.error_lineal == pytest.approx(0.0, abs=0.001)
         assert resultado.cumple_lineal is True
+        # El residuo binario (~1e-14 m) no se reporta como «1 en 10¹⁶»: por debajo de 0,1 mm la precisión es infinita (#441)
+        assert resultado.precision == float("inf")
+
+    def test_precision_finita_con_error_medible(self):
+        # Cuadrado con un lado 1 mm más largo: e = 1 mm ≥ 0,1 mm, la precisión sí es significativa: 1 : 400,001/0,001
+        vertices = [Vertice(id=c, angulo_horizontal=90.0, distancia_al_siguiente=d)
+                    for c, d in zip("ABCD", (100.001, 100.0, 100.0, 100.0))]
+        r = calcular_poligonal_cerrada(vertices=vertices, azimut_inicial=0.0, norte_inicial=0.0, este_inicial=0.0)
+        assert r.error_lineal == pytest.approx(0.001, abs=1e-9)
+        assert r.precision == pytest.approx(400.001 / 0.001, rel=1e-6)
 
     def test_coordenadas_cuadrado(self, poligonal_4_vertices):
         resultado = calcular_poligonal_cerrada(

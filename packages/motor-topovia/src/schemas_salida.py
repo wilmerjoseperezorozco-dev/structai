@@ -47,8 +47,8 @@ class ValorCierreLineal(_Valor):
     error_este_m: float
     error_lineal_m: float
     perimetro_m: float
-    precision_1_en: Optional[float] = Field(description="null si el cierre lineal es exactamente cero (precisión "
-                                                        "infinita)")
+    precision_1_en: Optional[float] = Field(description="null si el error lineal es menor que 0,1 mm: precisión "
+                                                        "no significativa (#441)")
     precision_requerida_1_en: float
     cumple: bool
 

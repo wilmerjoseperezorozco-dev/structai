@@ -12,7 +12,7 @@ Poligonal cerrada, áreas y volúmenes de movimiento de tierra, curva horizontal
 | Normas y métodos | Topografía clásica (poligonales, áreas medias, Brückner); MAGNA-SIRGAS / IGAC; INVIAS; AASHTO-93 |
 | Endpoints | 4 (4 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 39 funciones en 2 archivos |
+| Pruebas del paquete | 40 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
