@@ -4,15 +4,15 @@
 
 ## Concreto reforzado y excavación
 
-Verificación determinista de elementos de concreto reforzado (vigas, columnas, zapatas) y de taludes de excavación, usada también por el diseño inverso. Viga, columna, losa maciza en una dirección y placa plana en dos direcciones con punzonamiento, sueltas desde las demandas del ingeniero (#445).
+Verificación determinista de elementos de concreto reforzado (vigas, columnas, zapatas) y de taludes de excavación, usada también por el diseño inverso. Viga, columna (uniaxial con detallado y biaxial por compatibilidad de deformaciones), losa maciza en una dirección y placa plana en dos direcciones con punzonamiento, sueltas desde las demandas del ingeniero (#445).
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título C; NSR-10 Título H |
-| Endpoints | 7 (4 con salida declarada) |
+| Endpoints | 8 (5 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 315 funciones en 35 archivos |
+| Pruebas del paquete | 325 funciones en 36 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -21,6 +21,7 @@ Verificación determinista de elementos de concreto reforzado (vigas, columnas, 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/concreto/columna` | SolicitudColumnaConcreto | ResultadoColumnaConcreto | Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21) |
+| POST | `/concreto/columna-biaxial` | SolicitudColumnaBiaxial | ResultadoColumnaBiaxial | Columna rectangular a flexo-compresión biaxial por compatibilidad de deformaciones (NSR-10 C.10.2, C.10.3) |
 | POST | `/concreto/losa-dos-direcciones` | SolicitudLosaDosDirecciones | ResultadoLosaDosDirecciones | Placa plana maciza en dos direcciones: diseño directo por franjas y punzonamiento (NSR-10 C.13.6, C.11.11) |
 | POST | `/concreto/losa-una-direccion` | SolicitudLosaUnaDireccion | ResultadoLosaUnaDireccion | Losa maciza en una dirección: espesor, momentos por coeficientes, refuerzo y cortante (NSR-10 C.9.5, C.13.5.5.3) |
 | GET | `/concreto/salud` | — | sin esquema | Salud |
@@ -32,7 +33,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 ### Límites conocidos
 
-- Columna a flexo-compresión uniaxial en el plano; el biaxial no está expuesto (#445). Viga de una capa por cara, sin deflexiones (#292). Losa maciza en una dirección por coeficientes de C.13.5.5.3 y placa plana en dos direcciones por diseño directo de C.13.6 (fuera de su dominio no calculan); la losa con vigas o viga de borde, las deflexiones y el refuerzo para cortante siguen pendientes (#445).
+- Columna biaxial solo como verificación de resistencia con momentos ya magnificados, sin detallado sísmico; la curva uniaxial interpola sobre una malla de c y puede sobrestimar φMn hasta 1,05 % cerca de εt = 0,002 (#445). Viga de una capa por cara, sin deflexiones (#292). Losa maciza en una dirección por coeficientes de C.13.5.5.3 y placa plana en dos direcciones por diseño directo de C.13.6 (fuera de su dominio no calculan); la losa con vigas o viga de borde, las deflexiones y el refuerzo para cortante siguen pendientes (#445).
 
 ### Cómo correr las pruebas
 

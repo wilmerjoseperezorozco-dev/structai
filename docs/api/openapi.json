@@ -2815,6 +2815,204 @@
     "title": "CoeficienteTipologia",
     "type": "object"
    },
+   "CombinacionBiaxial": {
+    "additionalProperties": false,
+    "properties": {
+     "mux_kn_m": {
+      "description": "Momento alrededor del eje x (flexiona a lo largo de h), ya magnificado",
+      "maximum": 20000.0,
+      "minimum": -20000.0,
+      "title": "Mux Kn M",
+      "type": "number"
+     },
+     "muy_kn_m": {
+      "description": "Momento alrededor del eje y (flexiona a lo largo de b), ya magnificado",
+      "maximum": 20000.0,
+      "minimum": -20000.0,
+      "title": "Muy Kn M",
+      "type": "number"
+     },
+     "pu_kn": {
+      "description": "Pu, compresión positiva",
+      "maximum": 100000.0,
+      "minimum": -50000.0,
+      "title": "Pu Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "pu_kn",
+     "mux_kn_m",
+     "muy_kn_m"
+    ],
+    "title": "CombinacionBiaxial",
+    "type": "object"
+   },
+   "CombinacionBiaxialSalida": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_eje_neutro_grados": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Dirección hacia la fibra comprimida, desde +x",
+      "title": "Angulo Eje Neutro Grados"
+     },
+     "bresler_phi_pn_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Carga recíproca (comentario ACI, no NSR-10); solo comparación",
+      "title": "Bresler Phi Pn Kn"
+     },
+     "c_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "C Mm"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "eps_t": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Eps T"
+     },
+     "exacto_phi_pn_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "φPn exacto sobre la misma excentricidad, para comparar con Bresler",
+      "title": "Exacto Phi Pn Kn"
+     },
+     "indice": {
+      "title": "Indice",
+      "type": "integer"
+     },
+     "motivo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motivo"
+     },
+     "mu_resultante_kn_m": {
+      "title": "Mu Resultante Kn M",
+      "type": "number"
+     },
+     "mux_kn_m": {
+      "title": "Mux Kn M",
+      "type": "number"
+     },
+     "muy_kn_m": {
+      "title": "Muy Kn M",
+      "type": "number"
+     },
+     "phi": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phi"
+     },
+     "phi_mn_direccion_kn_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phi Mn Direccion Kn M"
+     },
+     "phi_mnx_kn_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "φMnx del punto del contorno con φPn = Pu en la dirección de la demanda",
+      "title": "Phi Mnx Kn M"
+     },
+     "phi_mny_kn_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phi Mny Kn M"
+     },
+     "pu_kn": {
+      "title": "Pu Kn",
+      "type": "number"
+     },
+     "relacion": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "|Mu| / φMn en la dirección de la demanda; None si Pu está fuera de rango",
+      "title": "Relacion"
+     }
+    },
+    "required": [
+     "indice",
+     "pu_kn",
+     "mux_kn_m",
+     "muy_kn_m",
+     "mu_resultante_kn_m",
+     "cumple"
+    ],
+    "title": "CombinacionBiaxialSalida",
+    "type": "object"
+   },
    "CombinacionColumna": {
     "additionalProperties": false,
     "properties": {
@@ -12698,6 +12896,58 @@
     "title": "ResultadoCierreLineal",
     "type": "object"
    },
+   "ResultadoColumnaBiaxial": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorColumnaBiaxial"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoColumnaBiaxial",
+    "type": "object"
+   },
    "ResultadoColumnaConcreto": {
     "properties": {
      "advertencias": {
@@ -16308,6 +16558,105 @@
      "uso"
     ],
     "title": "SolicitudAvaluo",
+    "type": "object"
+   },
+   "SolicitudColumnaBiaxial": {
+    "additionalProperties": false,
+    "properties": {
+     "b_mm": {
+      "description": "Lado en x",
+      "maximum": 2500.0,
+      "minimum": 200.0,
+      "title": "B Mm",
+      "type": "number"
+     },
+     "barra": {
+      "enum": [
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      "title": "Barra",
+      "type": "string"
+     },
+     "barras_cara_b": {
+      "description": "Barras en cada cara paralela a b (incluye las esquinas)",
+      "maximum": 15.0,
+      "minimum": 2.0,
+      "title": "Barras Cara B",
+      "type": "integer"
+     },
+     "barras_cara_h": {
+      "description": "Barras en cada cara paralela a h (incluye las esquinas)",
+      "maximum": 15.0,
+      "minimum": 2.0,
+      "title": "Barras Cara H",
+      "type": "integer"
+     },
+     "combinaciones": {
+      "items": {
+       "$ref": "#/components/schemas/CombinacionBiaxial"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Combinaciones",
+      "type": "array"
+     },
+     "comparar_bresler": {
+      "default": false,
+      "description": "Agrega la carga recíproca de Bresler y el valor exacto sobre la misma excentricidad (más lento; solo comparación)",
+      "title": "Comparar Bresler",
+      "type": "boolean"
+     },
+     "estribo": {
+      "default": "3",
+      "enum": [
+       "3",
+       "4"
+      ],
+      "title": "Estribo",
+      "type": "string"
+     },
+     "fc_mpa": {
+      "maximum": 56.0,
+      "minimum": 17.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "h_mm": {
+      "description": "Lado en y",
+      "maximum": 2500.0,
+      "minimum": 200.0,
+      "title": "H Mm",
+      "type": "number"
+     },
+     "recubrimiento_mm": {
+      "default": 40,
+      "description": "Libre hasta el estribo",
+      "maximum": 100.0,
+      "minimum": 20.0,
+      "title": "Recubrimiento Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "b_mm",
+     "h_mm",
+     "barras_cara_b",
+     "barras_cara_h",
+     "barra",
+     "fc_mpa",
+     "fy_mpa",
+     "combinaciones"
+    ],
+    "title": "SolicitudColumnaBiaxial",
     "type": "object"
    },
    "SolicitudColumnaConcreto": {
@@ -20842,6 +21191,84 @@
     "title": "ValorCierreLineal",
     "type": "object"
    },
+   "ValorColumnaBiaxial": {
+    "additionalProperties": false,
+    "properties": {
+     "ast_mm2": {
+      "title": "Ast Mm2",
+      "type": "number"
+     },
+     "b_mm": {
+      "title": "B Mm",
+      "type": "number"
+     },
+     "combinaciones": {
+      "items": {
+       "$ref": "#/components/schemas/CombinacionBiaxialSalida"
+      },
+      "title": "Combinaciones",
+      "type": "array"
+     },
+     "cuantia": {
+      "title": "Cuantia",
+      "type": "number"
+     },
+     "cuantia_cumple": {
+      "title": "Cuantia Cumple",
+      "type": "boolean"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "h_mm": {
+      "title": "H Mm",
+      "type": "number"
+     },
+     "n_barras": {
+      "title": "N Barras",
+      "type": "integer"
+     },
+     "phi_pn_max_kn": {
+      "title": "Phi Pn Max Kn",
+      "type": "number"
+     },
+     "phi_pn_traccion_kn": {
+      "title": "Phi Pn Traccion Kn",
+      "type": "number"
+     },
+     "po_kn": {
+      "title": "Po Kn",
+      "type": "number"
+     },
+     "relacion_maxima": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relacion Maxima"
+     }
+    },
+    "required": [
+     "b_mm",
+     "h_mm",
+     "n_barras",
+     "ast_mm2",
+     "cuantia",
+     "cuantia_cumple",
+     "po_kn",
+     "phi_pn_max_kn",
+     "phi_pn_traccion_kn",
+     "cumple",
+     "combinaciones"
+    ],
+    "title": "ValorColumnaBiaxial",
+    "type": "object"
+   },
    "ValorColumnaConcreto": {
     "additionalProperties": false,
     "properties": {
@@ -24606,6 +25033,47 @@
      }
     },
     "summary": "Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/concreto/columna-biaxial": {
+   "post": {
+    "operationId": "endpoint_columna_biaxial_concreto_columna_biaxial_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudColumnaBiaxial"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoColumnaBiaxial"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Columna rectangular a flexo-compresión biaxial por compatibilidad de deformaciones (NSR-10 C.10.2, C.10.3)",
     "tags": [
      "Concreto y excavación"
     ]
@@ -28991,6 +29459,47 @@
      }
     },
     "summary": "Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/v1/concreto/columna-biaxial": {
+   "post": {
+    "operationId": "endpoint_columna_biaxial_v1_concreto_columna_biaxial_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudColumnaBiaxial"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoColumnaBiaxial"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Columna rectangular a flexo-compresión biaxial por compatibilidad de deformaciones (NSR-10 C.10.2, C.10.3)",
     "tags": [
      "Concreto y excavación"
     ]

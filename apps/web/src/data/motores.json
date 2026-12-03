@@ -71,19 +71,19 @@
   {
    "paquete": "motor-concreto",
    "nombre": "Concreto reforzado y excavación",
-   "que_calcula": "Verificación determinista de elementos de concreto reforzado (vigas, columnas, zapatas) y de taludes de excavación, usada también por el diseño inverso. Viga, columna, losa maciza en una dirección y placa plana en dos direcciones con punzonamiento, sueltas desde las demandas del ingeniero (#445).",
+   "que_calcula": "Verificación determinista de elementos de concreto reforzado (vigas, columnas, zapatas) y de taludes de excavación, usada también por el diseño inverso. Viga, columna (uniaxial con detallado y biaxial por compatibilidad de deformaciones), losa maciza en una dirección y placa plana en dos direcciones con punzonamiento, sueltas desde las demandas del ingeniero (#445).",
    "normas": [
     "NSR-10 Título C",
     "NSR-10 Título H"
    ],
    "estado": "con endpoint",
-   "endpoints": 7,
-   "endpoints_con_salida_declarada": 4,
+   "endpoints": 8,
+   "endpoints_con_salida_declarada": 5,
    "contrato_uniforme": true,
-   "pruebas": 315,
+   "pruebas": 325,
    "despliegue_verificado": false,
    "limites": [
-    "Columna a flexo-compresión uniaxial en el plano; el biaxial no está expuesto (#445). Viga de una capa por cara, sin deflexiones (#292). Losa maciza en una dirección por coeficientes de C.13.5.5.3 y placa plana en dos direcciones por diseño directo de C.13.6 (fuera de su dominio no calculan); la losa con vigas o viga de borde, las deflexiones y el refuerzo para cortante siguen pendientes (#445)."
+    "Columna biaxial solo como verificación de resistencia con momentos ya magnificados, sin detallado sísmico; la curva uniaxial interpola sobre una malla de c y puede sobrestimar φMn hasta 1,05 % cerca de εt = 0,002 (#445). Viga de una capa por cara, sin deflexiones (#292). Losa maciza en una dirección por coeficientes de C.13.5.5.3 y placa plana en dos direcciones por diseño directo de C.13.6 (fuera de su dominio no calculan); la losa con vigas o viga de borde, las deflexiones y el refuerzo para cortante siguen pendientes (#445)."
    ]
   },
   {

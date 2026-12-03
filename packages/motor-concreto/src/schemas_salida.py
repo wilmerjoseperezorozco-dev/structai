@@ -216,3 +216,42 @@ class ValorLosaDosDirecciones(_Valor):
 
 class ResultadoLosaDosDirecciones(ResultadoMotor):
     valor: ValorLosaDosDirecciones
+
+
+class CombinacionBiaxialSalida(_Valor):
+    indice: int
+    pu_kn: float
+    mux_kn_m: float
+    muy_kn_m: float
+    mu_resultante_kn_m: float
+    phi_mnx_kn_m: Optional[float] = Field(None, description="φMnx del punto del contorno con φPn = Pu en la dirección de la demanda")
+    phi_mny_kn_m: Optional[float] = None
+    phi_mn_direccion_kn_m: Optional[float] = None
+    relacion: Optional[float] = Field(None, description="|Mu| / φMn en la dirección de la demanda; None si Pu está fuera de rango")
+    angulo_eje_neutro_grados: Optional[float] = Field(None, description="Dirección hacia la fibra comprimida, desde +x")
+    c_mm: Optional[float] = None
+    phi: Optional[float] = None
+    eps_t: Optional[float] = None
+    cumple: bool
+    motivo: Optional[str] = None
+    bresler_phi_pn_kn: Optional[float] = Field(None, description="Carga recíproca (comentario ACI, no NSR-10); solo comparación")
+    exacto_phi_pn_kn: Optional[float] = Field(None, description="φPn exacto sobre la misma excentricidad, para comparar con Bresler")
+
+
+class ValorColumnaBiaxial(_Valor):
+    b_mm: float
+    h_mm: float
+    n_barras: int
+    ast_mm2: float
+    cuantia: float
+    cuantia_cumple: bool
+    po_kn: float
+    phi_pn_max_kn: float
+    phi_pn_traccion_kn: float
+    relacion_maxima: Optional[float] = None
+    cumple: bool
+    combinaciones: List[CombinacionBiaxialSalida]
+
+
+class ResultadoColumnaBiaxial(ResultadoMotor):
+    valor: ValorColumnaBiaxial

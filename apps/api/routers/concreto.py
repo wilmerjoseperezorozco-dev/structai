@@ -31,6 +31,7 @@ from motor_concreto.contrato_elementos import (  # noqa: E402
 )
 from motor_concreto.losa_maciza import SolicitudLosaUnaDireccion, losa_una_direccion  # noqa: E402
 from motor_concreto.losa_dos_direcciones import SolicitudLosaDosDirecciones, losa_dos_direcciones  # noqa: E402
+from motor_concreto.columna_biaxial import SolicitudColumnaBiaxial, columna_biaxial  # noqa: E402
 import motor_concreto.schemas_salida as sal  # noqa: E402
 
 router = APIRouter(prefix="/concreto", tags=["Concreto y excavación"])
@@ -97,5 +98,16 @@ def endpoint_losa_dos_direcciones(request: Request, req: SolicitudLosaDosDirecci
                                   user: AuthenticatedUser = Depends(get_current_user)):
     try:
         return losa_dos_direcciones(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/columna-biaxial", response_model=sal.ResultadoColumnaBiaxial,
+             summary="Columna rectangular a flexo-compresión biaxial por compatibilidad de deformaciones (NSR-10 C.10.2, C.10.3)")
+@limiter.limit("20/minute")
+def endpoint_columna_biaxial(request: Request, req: SolicitudColumnaBiaxial,
+                             user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return columna_biaxial(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
