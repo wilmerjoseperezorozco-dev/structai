@@ -19,12 +19,14 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
+from .viga import GAMMA_CONCRETO_REFORZADO_KN_M3
+
 # Tabla H.6.9-1 (NSR-10), condición estática.
 FS_DESLIZAMIENTO_MIN = 1.60
 FS_VOLCAMIENTO_MIN = 3.00
 EXCENTRICIDAD_MAX_B = 1.0 / 6.0
 DESPLANTE_MIN_M = 1.0                 # H.6.7(a)
-GAMMA_CONCRETO_KN_M3 = 24.0           # supuesto de peso unitario del concreto reforzado
+GAMMA_CONCRETO_KN_M3 = GAMMA_CONCRETO_REFORZADO_KN_M3   # B.3.2, una sola constante (#463)
 
 
 @dataclass(frozen=True)

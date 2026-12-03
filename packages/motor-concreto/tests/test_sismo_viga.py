@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pytest
 
 from src.sismo_viga import DemandaSismica, momento_probable, verificar_sismico
-from src.viga import Cargas, Materiales, Seccion
+from src.viga import GAMMA_CONCRETO_REFORZADO_KN_M3, Cargas, Materiales, Seccion
 
 M = Materiales(21.0, 420.0, 420.0)
 CARGAS = Cargas(18.0, 10.0, 6.0)
@@ -34,8 +34,9 @@ def test_momento_probable_a_mano():
 def test_cortante_por_capacidad_a_mano():
     vs = verificar_sismico(sec(), M, CARGAS, DemandaSismica(5.6))
     v = por_nombre(vs, "Cortante por capacidad")
-    # Mpr = 266.4 kN.m ; 2*Mpr/ln = 95.1 ; wu_grav=1.2*(18+4.2)+10=36.64 -> 102.6 ; Ve=197.7
-    assert v.demanda == pytest.approx(197.74, abs=0.1)
+    # Mpr = 266.4 kN.m ; 2*Mpr/ln = 95.1 ; wu_grav=1.2*(18+4.2)+10=36.64 -> 102.6 ; Ve=197.7 con γc = 24 (pp 4,2 = 24·0,175).
+    # Con γc de B.3.2 (#463) el peso propio baja 0,175·(24 − γc) y Ve baja 1,2 × eso × ln/2.
+    assert v.demanda == pytest.approx(197.74 - 1.2 * 0.175 * (24 - GAMMA_CONCRETO_REFORZADO_KN_M3) * 5.6 / 2, abs=0.1)
     assert v.cumple
 
 

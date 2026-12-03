@@ -9,13 +9,17 @@ from src.muro_anclaje import (AREA_CORDON_MM2, D_PERFORACION_M, FPU_MPA, SEP_ANC
 from src.muro_contencion import GeometriaMuro, Relleno, SueloApoyo, fuerza_anclaje, verificar_estabilidad
 from src.muro_contencion_estructural import disenar_estructura
 from src.muro_optimizador import CasoMuro, TIPOLOGIAS, TIPOLOGIAS_EXTENDIDAS, optimizar, optimizar_todas
-from src.viga import Materiales
+from src.viga import GAMMA_CONCRETO_REFORZADO_KN_M3, Materiales
 
 warnings.filterwarnings("ignore")
 R = Relleno(18.0, 30.0)
 S = SueloApoyo(30.0, 200.0)
 M = Materiales(28.0, 420.0)
 MU = math.tan(math.radians(20.0))
+# γc de B.3.2 (#463). Muro base 3,0/0,5/0,3/0,6/1,6: 2,15 m³/m de concreto y 86,4 kN/m de relleno; con γc = 24 daba
+# ΣV = 138 y Mr = 200,58.
+GC = GAMMA_CONCRETO_REFORZADO_KN_M3
+V0, MR0 = 2.15 * GC + 86.4, 2.2375 * GC + 146.88
 G0 = GeometriaMuro(3.0, 0.5, 0.3, 0.3, 0.6, 1.6)
 GCF = GeometriaMuro(3.0, 0.5, 0.3, 0.3, 0.6, 1.6, contrafuerte_sep=3.0, contrafuerte_esp=0.3)
 
@@ -25,15 +29,15 @@ def test_contrafuerte_suma_el_peso_neto_y_el_volumen_del_triangulo():
     a = verificar_estabilidad(G0, R, S)
     b = verificar_estabilidad(GCF, R, S)
     cf = 0.5 * 3.0 * 1.6 * 0.3 / 3.0                     # m³ por metro de muro
-    assert b.sum_v_kn_m == pytest.approx(a.sum_v_kn_m + cf * (24.0 - 18.0))
+    assert b.sum_v_kn_m == pytest.approx(a.sum_v_kn_m + cf * (GC - 18.0))
     assert b.volumen_concreto_m3_m == pytest.approx(a.volumen_concreto_m3_m + cf)
     assert b.empuje_kn_m == pytest.approx(a.empuje_kn_m)            # el plano virtual del talón no cambia
 
 
 def test_contrafuerte_desplaza_el_momento_estabilizante_con_su_centroide():
     b = verificar_estabilidad(GCF, R, S)
-    extra = 0.24 * 6.0 * (0.6 + 0.3 + 1.6 / 3.0)                    # peso neto × x del centroide del triángulo
-    assert b.fs_volcamiento == pytest.approx((200.58 + extra) / (36.75 * 3.5 / 3.0), rel=1e-4)
+    extra = 0.24 * (GC - 18.0) * (0.6 + 0.3 + 1.6 / 3.0)            # peso neto × x del centroide del triángulo
+    assert b.fs_volcamiento == pytest.approx((MR0 + extra) / (36.75 * 3.5 / 3.0), rel=1e-4)
 
 
 def test_pantalla_con_contrafuerte_es_de_espesor_uniforme():
@@ -90,9 +94,9 @@ def test_componentes_del_tirante():
 def test_equilibrio_con_tirante_caso_de_mano():
     th, tv = 10.0 * math.cos(math.radians(20.0)), 10.0 * math.sin(math.radians(20.0))
     r = verificar_estabilidad(_ancla(), R, S)
-    assert r.fs_deslizamiento == pytest.approx(MU * (138.0 + tv) / (36.75 - th), rel=1e-6)
-    assert r.fs_volcamiento == pytest.approx((200.58 + tv * 0.9) / (36.75 * 3.5 / 3.0 - th * 2.5), rel=1e-4)
-    assert r.sum_v_kn_m == pytest.approx(138.0 + tv)
+    assert r.fs_deslizamiento == pytest.approx(MU * (V0 + tv) / (36.75 - th), rel=1e-6)
+    assert r.fs_volcamiento == pytest.approx((MR0 + tv * 0.9) / (36.75 * 3.5 / 3.0 - th * 2.5), rel=1e-4)
+    assert r.sum_v_kn_m == pytest.approx(V0 + tv)
 
 
 def test_el_tirante_mejora_deslizamiento_y_volcamiento_de_forma_monotona():

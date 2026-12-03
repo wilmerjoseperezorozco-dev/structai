@@ -43,9 +43,13 @@ SECCIONES = [(250.0, 500.0), (300.0, 650.0), (450.0, 800.0), (200.0, 350.0)]
 def test_pesos_por_nivel_calculados_a_mano():
     w = sp.pesos_nivel_kn((6.0, 6.0), (3.2, 3.0, 3.0), 3, 18.0, (450.0, 450.0), 300.0, 500.0)
     assert w.shape == (3,)
-    assert w[0] == pytest.approx(259.2 + 23.328 + 21.87)
-    assert w[1] == pytest.approx(259.2 + 21.87 + 21.87)
-    assert w[2] == pytest.approx(259.2 + 21.87)
+    # Con γc = 24: muerta 18·12 = 216 + vigas 43,2 (= 259,2), media columna de 3,2 m 23,328 y de 3,0 m 21,87. Todo lo de
+    # concreto escala con γc/24 (#463, γc = 23,52 de B.3.2).
+    f = dp.PESO_UNIT_KN_M3 / 24.0
+    vig, c32, c30 = 216.0 + 43.2 * f, 23.328 * f, 21.87 * f
+    assert w[0] == pytest.approx(vig + c32 + c30)
+    assert w[1] == pytest.approx(vig + c30 + c30)
+    assert w[2] == pytest.approx(vig + c30)
 
 
 def test_fuerzas_vectorizadas_igualan_las_del_modulo_escalar():
@@ -102,7 +106,7 @@ def test_el_lote_no_depende_del_tamano_del_bloque():
     pesos = sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, 18.0, p.columna_mm, b, h)
     par = sp.parametros_espectro(CTX, alt)
     c = gv.analizar_lote(tpl, b_mm=b, h_mm=h, Ec=4700 * np.sqrt(21.0) * 1000, factor_i_viga=dp.FACTOR_I_VIGA, carga_muerta=18.0,
-                         carga_viva=8.0, peso_unit=24.0, c1_m=0.45, fuerzas_e=sp.fuerzas_vectorizadas(par, pesos, alt),
+                         carga_viva=8.0, peso_unit=dp.PESO_UNIT_KN_M3, c1_m=0.45, fuerzas_e=sp.fuerzas_vectorizadas(par, pesos, alt),
                          alturas_piso_m=p.alturas_piso_m, combinaciones=dp._cb.COMBINACIONES_NSR10,
                          r_deriva=par["r"], pesos=pesos, chunk=3)
     assert c.m_neg == pytest.approx(a.m_neg) and c.deriva_max == pytest.approx(a.deriva_max)
@@ -184,6 +188,6 @@ def test_grilla_de_cincuenta_mil_secciones_se_analiza_y_es_finita():
     pesos = sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, 18.0, p.columna_mm, b, h)
     par = sp.parametros_espectro(CTX, alt)
     r = gv.analizar_lote(tpl, b_mm=b, h_mm=h, Ec=4700 * np.sqrt(21.0) * 1000, factor_i_viga=dp.FACTOR_I_VIGA, carga_muerta=18.0,
-                         carga_viva=8.0, peso_unit=24.0, c1_m=0.45, fuerzas_e=sp.fuerzas_vectorizadas(par, pesos, alt),
+                         carga_viva=8.0, peso_unit=dp.PESO_UNIT_KN_M3, c1_m=0.45, fuerzas_e=sp.fuerzas_vectorizadas(par, pesos, alt),
                          alturas_piso_m=p.alturas_piso_m, combinaciones=dp._cb.COMBINACIONES_NSR10, r_deriva=par["r"], pesos=pesos)
     assert np.isfinite(r.m_neg).all() and np.isfinite(r.deriva_max).all() and r.m_neg.shape == (50_000,)

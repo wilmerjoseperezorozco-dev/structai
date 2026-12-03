@@ -16,8 +16,9 @@ from typing import Optional
 import numpy as np
 
 from .cargador import modulo_cortante_basal
+from .constantes import GAMMA_CONCRETO_KN_M3
 
-PESO_UNIT_KN_M3 = 24.0
+PESO_UNIT_KN_M3 = GAMMA_CONCRETO_KN_M3   # B.3.2 (#463)
 _cb = modulo_cortante_basal()
 
 
