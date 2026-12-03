@@ -133,3 +133,11 @@ def test_biaxial_igual_a_la_del_motor(cliente, cuerpo):
 def test_biaxial_entrada_imposible_da_422(cliente):
     assert cliente.post("/concreto/columna-biaxial", json={**BIAX, "barras_cara_b": 1}).status_code == 422
     assert cliente.post("/concreto/columna-biaxial", json={**BIAX, "combinaciones": []}).status_code == 422
+
+
+def test_biaxial_barra_11_con_estribo_3_da_422(cliente):
+    """C.7.10.5.1 (#460): barras de #11 en adelante piden estribo #4."""
+    r = cliente.post("/concreto/columna-biaxial", json={**BIAX, "barra": "11", "estribo": "3"})
+    assert r.status_code == 422 and "C.7.10.5.1" in r.text
+    r = cliente.post("/concreto/columna-biaxial", json={**BIAX, "barra": "11", "estribo": "4"})
+    assert r.status_code == 200, r.text

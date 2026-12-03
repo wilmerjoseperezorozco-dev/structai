@@ -16,8 +16,33 @@ import math
 from dataclasses import dataclass, field
 
 # Diámetros nominales de barra (mm) por designación #3..#8 y área (mm²)
-DIAMETRO_MM = {"3": 9.5, "4": 12.7, "5": 15.9, "6": 19.1, "7": 22.2, "8": 25.4}
+# Diámetros nominales, Tabla C.3.5.3-2 (#460: #9 a #18 cotejados con el PDF oficial). El área sale de πd²/4, no de la
+# columna redondeada de la tabla (p. ej. #8: 506,7 frente a 510 mm²), para no cambiar ningún resultado de #3 a #8.
+DIAMETRO_MM = {"3": 9.5, "4": 12.7, "5": 15.9, "6": 19.1, "7": 22.2, "8": 25.4,
+               "9": 28.7, "10": 32.3, "11": 35.8, "14": 43.0, "18": 57.3}
 AREA_MM2 = {k: math.pi / 4 * d**2 for k, d in DIAMETRO_MM.items()}
+
+
+def _numero(dia: str) -> int:
+    if dia not in DIAMETRO_MM:
+        raise ValueError(f"Barra No. {dia} no está en la Tabla C.3.5.3-2 del motor: {', '.join(DIAMETRO_MM)}.")
+    return int(dia)
+
+
+def factor_doblado(dia: str) -> float:
+    """Diámetro mínimo de doblado en múltiplos de db, Tabla C.7.2 (barras longitudinales y ganchos)."""
+    n = _numero(dia)
+    return 6.0 if n <= 8 else (8.0 if n <= 11 else 10.0)
+
+
+def estribo_minimo_columna(dia: str) -> str:
+    """Estribo mínimo para una barra longitudinal de columna, C.7.10.5.1: #3 hasta #10; #4 para #11, #14 y #18."""
+    return "3" if _numero(dia) <= 10 else "4"
+
+
+def admite_traslapo(dia: str) -> bool:
+    """C.12.14.2.1: las barras mayores que No. 36 (#14 y #18) no se empalman por traslapo (salvo C.12.16.2, C.15.8.2.3)."""
+    return _numero(dia) <= 11
 
 PHI_FLEXION = 0.90          # C.9.3.2.1, sección controlada por tensión
 PHI_CORTANTE = 0.75         # C.9.3.2.3 — verificado en el corpus (2026-11-08)

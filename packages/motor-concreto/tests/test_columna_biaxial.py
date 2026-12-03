@@ -172,8 +172,8 @@ def test_cuantia_fuera_de_rango_avisa():
     assert not r.valor.cuantia_cumple and not r.valor.cumple and any("C.10.9.1" in a for a in r.advertencias)
 
 
-@pytest.mark.parametrize("cambio", [dict(b_mm=100), dict(barras_cara_b=1), dict(barra="9"), dict(fc_mpa=10),
-                                    dict(combinaciones=[]), dict(campo_nuevo=1)])
+@pytest.mark.parametrize("cambio", [dict(b_mm=100), dict(barras_cara_b=1), dict(barra="12"), dict(barra="11"),
+                                    dict(fc_mpa=10), dict(combinaciones=[]), dict(campo_nuevo=1)])
 def test_rechazos(cambio):
     with pytest.raises(ValidationError):
         _sol(**cambio)
