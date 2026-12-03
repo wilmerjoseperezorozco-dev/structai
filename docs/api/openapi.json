@@ -1879,7 +1879,6 @@
      "registros": {
       "description": "Caudal medio mensual por estación, con las columnas de la fuente",
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Registros",
@@ -3119,7 +3118,6 @@
      },
      "restricciones_aplicadas": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones Aplicadas",
@@ -3517,14 +3515,12 @@
       "$ref": "#/components/schemas/Estrategia"
      },
      "resultados": {
-      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
      },
      "sensibilidad": {
       "additionalProperties": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Sensibilidad",
@@ -3566,7 +3562,6 @@
      "estaciones": {
       "description": "Registros del Catálogo Nacional de Estaciones del IDEAM, con las columnas de la fuente",
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Estaciones",
@@ -3702,7 +3697,6 @@
      },
      "flujos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Flujos",
@@ -3791,6 +3785,69 @@
      "hdr_m"
     ],
     "title": "EstratoArcilla",
+    "type": "object"
+   },
+   "EstratoAsentamiento": {
+    "additionalProperties": false,
+    "properties": {
+     "asentamiento_mm": {
+      "title": "Asentamiento Mm",
+      "type": "number"
+     },
+     "delta_sigma_kpa": {
+      "title": "Delta Sigma Kpa",
+      "type": "number"
+     },
+     "t90_dias": {
+      "title": "T90 Dias",
+      "type": "number"
+     }
+    },
+    "required": [
+     "delta_sigma_kpa",
+     "asentamiento_mm",
+     "t90_dias"
+    ],
+    "title": "EstratoAsentamiento",
+    "type": "object"
+   },
+   "EstratoAsentamientoTotal": {
+    "additionalProperties": false,
+    "properties": {
+     "delta_sigma_kpa": {
+      "title": "Delta Sigma Kpa",
+      "type": "number"
+     },
+     "grado_20_anios": {
+      "title": "Grado 20 Anios",
+      "type": "number"
+     },
+     "primario_20_anios_mm": {
+      "title": "Primario 20 Anios Mm",
+      "type": "number"
+     },
+     "primario_ultimo_mm": {
+      "title": "Primario Ultimo Mm",
+      "type": "number"
+     },
+     "secundario_20_anios_mm": {
+      "title": "Secundario 20 Anios Mm",
+      "type": "number"
+     },
+     "tp95_dias": {
+      "title": "Tp95 Dias",
+      "type": "number"
+     }
+    },
+    "required": [
+     "delta_sigma_kpa",
+     "primario_ultimo_mm",
+     "grado_20_anios",
+     "primario_20_anios_mm",
+     "tp95_dias",
+     "secundario_20_anios_mm"
+    ],
+    "title": "EstratoAsentamientoTotal",
     "type": "object"
    },
    "EstratoCompresible": {
@@ -4914,13 +4971,11 @@
       "type": "string"
      },
      "parametros_idf": {
-      "additionalProperties": true,
       "description": "Coeficientes a, b, n de la curva IDF regional usada",
       "title": "Parametros Idf",
       "type": "object"
      },
      "sensibilidad_tc": {
-      "additionalProperties": true,
       "description": "Caudal con Tc mínimo de 3 y de 10 min (Art. 135); el caudal principal no cambia",
       "title": "Sensibilidad Tc",
       "type": "object"
@@ -5283,7 +5338,6 @@
      },
      "restricciones": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones",
@@ -6282,7 +6336,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6373,7 +6426,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6453,7 +6505,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6547,7 +6598,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6801,7 +6851,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6892,7 +6941,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -7402,7 +7450,6 @@
      },
      "restricciones": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones",
@@ -7928,7 +7975,6 @@
      "observaciones": {
       "description": "Observaciones crudas del IDEAM, sin validar por la fuente",
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Observaciones",
@@ -8055,7 +8101,6 @@
       "type": "number"
      },
      "resultados": {
-      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
@@ -8533,7 +8578,6 @@
       "$ref": "#/components/schemas/ServicioTarifario"
      },
      "suscriptores_por_estrato": {
-      "additionalProperties": true,
       "description": "{'1': 120, '2': 80, '3': 50, ...}",
       "title": "Suscriptores Por Estrato",
       "type": "object"
@@ -8591,7 +8635,6 @@
       "type": "array"
      },
      "campos_sui": {
-      "additionalProperties": true,
       "description": "Estructura lista para copiar/pegar en el portal SUI",
       "title": "Campos Sui",
       "type": "object"
@@ -8726,6 +8769,214 @@
     "title": "ResultadoAbrasionInput",
     "type": "object"
    },
+   "ResultadoAsentamiento": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorAsentamiento"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoAsentamiento",
+    "type": "object"
+   },
+   "ResultadoAsentamientoTotal": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorAsentamientoTotal"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoAsentamientoTotal",
+    "type": "object"
+   },
+   "ResultadoDiferencial": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorDiferencial"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoDiferencial",
+    "type": "object"
+   },
+   "ResultadoMonteCarlo": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorMonteCarlo"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoMonteCarlo",
+    "type": "object"
+   },
    "ResultadoMotor": {
     "properties": {
      "advertencias": {
@@ -8776,6 +9027,162 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoMotor",
+    "type": "object"
+   },
+   "ResultadoMulticapa": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorMulticapa"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoMulticapa",
+    "type": "object"
+   },
+   "ResultadoPortante": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorPortante"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPortante",
+    "type": "object"
+   },
+   "ResultadoPortanteExcentrica": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorPortanteExcentrica"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPortanteExcentrica",
     "type": "object"
    },
    "ResultadosEnsayoInput": {
@@ -9165,6 +9572,32 @@
     "title": "SaludGeoPot",
     "type": "object"
    },
+   "SaludGeotecnia": {
+    "properties": {
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "metodos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Metodos",
+      "type": "array"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     }
+    },
+    "required": [
+     "estado",
+     "motor",
+     "metodos"
+    ],
+    "title": "SaludGeotecnia",
+    "type": "object"
+   },
    "SaludGerencia": {
     "properties": {
      "base": {
@@ -9421,6 +9854,9 @@
      },
      "tipo": {
       "const": "departamento",
+      "enum": [
+       "departamento"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -9519,6 +9955,9 @@
      },
      "tipo": {
       "const": "municipio",
+      "enum": [
+       "municipio"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -12992,7 +13431,6 @@
       "type": "number"
      },
      "ejemplo_factura": {
-      "additionalProperties": true,
       "description": "Factura ejemplo para un suscriptor estrato 3 con consumo medio",
       "title": "Ejemplo Factura",
       "type": "object"
@@ -13321,6 +13759,55 @@
     "title": "Topografia",
     "type": "string"
    },
+   "TramoDiferencial": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "diferencial_mm": {
+      "title": "Diferencial Mm",
+      "type": "number"
+     },
+     "distorsion": {
+      "title": "Distorsion",
+      "type": "number"
+     },
+     "limite_mm": {
+      "title": "Limite Mm",
+      "type": "number"
+     },
+     "luz_m": {
+      "title": "Luz M",
+      "type": "number"
+     },
+     "utilizacion": {
+      "title": "Utilizacion",
+      "type": "number"
+     },
+     "x_fin_m": {
+      "title": "X Fin M",
+      "type": "number"
+     },
+     "x_inicio_m": {
+      "title": "X Inicio M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x_inicio_m",
+     "x_fin_m",
+     "luz_m",
+     "diferencial_mm",
+     "limite_mm",
+     "distorsion",
+     "utilizacion",
+     "cumple"
+    ],
+    "title": "TramoDiferencial",
+    "type": "object"
+   },
    "TramoRed": {
     "properties": {
      "c_hw": {
@@ -13422,6 +13909,9 @@
      },
      "tipo": {
       "const": "SUELO FINO",
+      "enum": [
+       "SUELO FINO"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -13513,6 +14003,9 @@
      },
      "tipo": {
       "const": "SUELO GRUESO",
+      "enum": [
+       "SUELO GRUESO"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -13673,6 +14166,510 @@
      "type"
     ],
     "title": "ValidationError",
+    "type": "object"
+   },
+   "ValorAsentamiento": {
+    "additionalProperties": false,
+    "properties": {
+     "asentamiento_total_mm": {
+      "title": "Asentamiento Total Mm",
+      "type": "number"
+     },
+     "cumple_asentamiento_total": {
+      "title": "Cumple Asentamiento Total",
+      "type": "boolean"
+     },
+     "estratos": {
+      "items": {
+       "$ref": "#/components/schemas/EstratoAsentamiento"
+      },
+      "title": "Estratos",
+      "type": "array"
+     },
+     "limite_total_mm": {
+      "title": "Limite Total Mm",
+      "type": "number"
+     },
+     "utilizacion": {
+      "title": "Utilizacion",
+      "type": "number"
+     }
+    },
+    "required": [
+     "asentamiento_total_mm",
+     "limite_total_mm",
+     "utilizacion",
+     "cumple_asentamiento_total",
+     "estratos"
+    ],
+    "title": "ValorAsentamiento",
+    "type": "object"
+   },
+   "ValorAsentamientoTotal": {
+    "additionalProperties": false,
+    "properties": {
+     "asentamiento_total_20_anios_mm": {
+      "title": "Asentamiento Total 20 Anios Mm",
+      "type": "number"
+     },
+     "asentamiento_total_ultimo_mm": {
+      "title": "Asentamiento Total Ultimo Mm",
+      "type": "number"
+     },
+     "cumple_asentamiento_total": {
+      "title": "Cumple Asentamiento Total",
+      "type": "boolean"
+     },
+     "estratos": {
+      "items": {
+       "$ref": "#/components/schemas/EstratoAsentamientoTotal"
+      },
+      "title": "Estratos",
+      "type": "array"
+     },
+     "inmediato_mm": {
+      "title": "Inmediato Mm",
+      "type": "number"
+     },
+     "limite_total_mm": {
+      "title": "Limite Total Mm",
+      "type": "number"
+     },
+     "primario_20_anios_mm": {
+      "title": "Primario 20 Anios Mm",
+      "type": "number"
+     },
+     "primario_ultimo_mm": {
+      "title": "Primario Ultimo Mm",
+      "type": "number"
+     },
+     "secundario_20_anios_mm": {
+      "title": "Secundario 20 Anios Mm",
+      "type": "number"
+     },
+     "utilizacion": {
+      "title": "Utilizacion",
+      "type": "number"
+     }
+    },
+    "required": [
+     "asentamiento_total_20_anios_mm",
+     "asentamiento_total_ultimo_mm",
+     "inmediato_mm",
+     "primario_20_anios_mm",
+     "primario_ultimo_mm",
+     "secundario_20_anios_mm",
+     "limite_total_mm",
+     "utilizacion",
+     "cumple_asentamiento_total",
+     "estratos"
+    ],
+    "title": "ValorAsentamientoTotal",
+    "type": "object"
+   },
+   "ValorDiferencial": {
+    "additionalProperties": false,
+    "properties": {
+     "asentamiento_maximo_mm": {
+      "title": "Asentamiento Maximo Mm",
+      "type": "number"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "cumple_diferencial": {
+      "title": "Cumple Diferencial",
+      "type": "boolean"
+     },
+     "cumple_giro": {
+      "title": "Cumple Giro",
+      "type": "boolean"
+     },
+     "giro": {
+      "title": "Giro",
+      "type": "number"
+     },
+     "limite_giro": {
+      "title": "Limite Giro",
+      "type": "number"
+     },
+     "tramos": {
+      "items": {
+       "$ref": "#/components/schemas/TramoDiferencial"
+      },
+      "title": "Tramos",
+      "type": "array"
+     },
+     "utilizacion_diferencial_max": {
+      "title": "Utilizacion Diferencial Max",
+      "type": "number"
+     },
+     "utilizacion_giro": {
+      "title": "Utilizacion Giro",
+      "type": "number"
+     }
+    },
+    "required": [
+     "tramos",
+     "utilizacion_diferencial_max",
+     "cumple_diferencial",
+     "giro",
+     "limite_giro",
+     "utilizacion_giro",
+     "cumple_giro",
+     "cumple",
+     "asentamiento_maximo_mm"
+    ],
+    "title": "ValorDiferencial",
+    "type": "object"
+   },
+   "ValorMonteCarlo": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple_p95": {
+      "title": "Cumple P95",
+      "type": "boolean"
+     },
+     "desv_mm": {
+      "title": "Desv Mm",
+      "type": "number"
+     },
+     "limite_mm": {
+      "title": "Limite Mm",
+      "type": "number"
+     },
+     "limite_total_mm": {
+      "title": "Limite Total Mm",
+      "type": "number"
+     },
+     "media_mm": {
+      "title": "Media Mm",
+      "type": "number"
+     },
+     "n": {
+      "title": "N",
+      "type": "integer"
+     },
+     "p50_mm": {
+      "title": "P50 Mm",
+      "type": "number"
+     },
+     "p5_mm": {
+      "title": "P5 Mm",
+      "type": "number"
+     },
+     "p95_mm": {
+      "title": "P95 Mm",
+      "type": "number"
+     },
+     "prob_exceder_limite": {
+      "title": "Prob Exceder Limite",
+      "type": "number"
+     },
+     "semilla": {
+      "title": "Semilla",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "media_mm",
+     "desv_mm",
+     "p5_mm",
+     "p50_mm",
+     "p95_mm",
+     "limite_mm",
+     "n",
+     "semilla",
+     "prob_exceder_limite",
+     "limite_total_mm",
+     "cumple_p95"
+    ],
+    "title": "ValorMonteCarlo",
+    "type": "object"
+   },
+   "ValorMulticapa": {
+    "additionalProperties": false,
+    "description": "Series alineadas con `tiempos_dias` (mismo largo).",
+    "properties": {
+     "asentamiento_final_m": {
+      "title": "Asentamiento Final M",
+      "type": "number"
+     },
+     "asentamiento_final_mm": {
+      "title": "Asentamiento Final Mm",
+      "type": "number"
+     },
+     "asentamiento_m": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Asentamiento M",
+      "type": "array"
+     },
+     "asentamiento_mm": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Asentamiento Mm",
+      "type": "array"
+     },
+     "grado": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Grado",
+      "type": "array"
+     },
+     "tiempos_dias": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Tiempos Dias",
+      "type": "array"
+     }
+    },
+    "required": [
+     "tiempos_dias",
+     "asentamiento_m",
+     "grado",
+     "asentamiento_final_m",
+     "asentamiento_mm",
+     "asentamiento_final_mm"
+    ],
+    "title": "ValorMulticapa",
+    "type": "object"
+   },
+   "ValorPortante": {
+    "additionalProperties": false,
+    "properties": {
+     "Nc": {
+      "title": "Nc",
+      "type": "number"
+     },
+     "Ng": {
+      "title": "Ng",
+      "type": "number"
+     },
+     "Nq": {
+      "title": "Nq",
+      "type": "number"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "dc": {
+      "title": "Dc",
+      "type": "number"
+     },
+     "dq": {
+      "title": "Dq",
+      "type": "number"
+     },
+     "gamma_efectivo_kn_m3": {
+      "title": "Gamma Efectivo Kn M3",
+      "type": "number"
+     },
+     "q_adm_kpa": {
+      "title": "Q Adm Kpa",
+      "type": "number"
+     },
+     "q_aplicada_kpa": {
+      "title": "Q Aplicada Kpa",
+      "type": "number"
+     },
+     "q_ult_kpa": {
+      "title": "Q Ult Kpa",
+      "type": "number"
+     },
+     "sc": {
+      "title": "Sc",
+      "type": "number"
+     },
+     "sg": {
+      "title": "Sg",
+      "type": "number"
+     },
+     "sobrecarga_kpa": {
+      "title": "Sobrecarga Kpa",
+      "type": "number"
+     },
+     "sq": {
+      "title": "Sq",
+      "type": "number"
+     },
+     "utilizacion": {
+      "title": "Utilizacion",
+      "type": "number"
+     }
+    },
+    "required": [
+     "q_ult_kpa",
+     "Nc",
+     "Nq",
+     "Ng",
+     "sc",
+     "sq",
+     "sg",
+     "dc",
+     "dq",
+     "sobrecarga_kpa",
+     "gamma_efectivo_kn_m3",
+     "q_adm_kpa",
+     "q_aplicada_kpa",
+     "utilizacion",
+     "cumple"
+    ],
+    "title": "ValorPortante",
+    "type": "object"
+   },
+   "ValorPortanteExcentrica": {
+    "additionalProperties": false,
+    "properties": {
+     "B_ef_m": {
+      "title": "B Ef M",
+      "type": "number"
+     },
+     "L_ef_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null en zapata corrida: entonces Q y el área son por metro",
+      "title": "L Ef M"
+     },
+     "Nc": {
+      "title": "Nc",
+      "type": "number"
+     },
+     "Ng": {
+      "title": "Ng",
+      "type": "number"
+     },
+     "Nq": {
+      "title": "Nq",
+      "type": "number"
+     },
+     "Q_adm_kn": {
+      "title": "Q Adm Kn",
+      "type": "number"
+     },
+     "Q_ult_kn": {
+      "title": "Q Ult Kn",
+      "type": "number"
+     },
+     "V_kn": {
+      "title": "V Kn",
+      "type": "number"
+     },
+     "area_ef_m2": {
+      "description": "m² (m²/m en zapata corrida)",
+      "title": "Area Ef M2",
+      "type": "number"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "dc": {
+      "title": "Dc",
+      "type": "number"
+     },
+     "dq": {
+      "title": "Dq",
+      "type": "number"
+     },
+     "fs_minimo_tabla": {
+      "title": "Fs Minimo Tabla",
+      "type": "number"
+     },
+     "gamma_efectivo_kn_m3": {
+      "title": "Gamma Efectivo Kn M3",
+      "type": "number"
+     },
+     "ic": {
+      "title": "Ic",
+      "type": "number"
+     },
+     "ig": {
+      "title": "Ig",
+      "type": "number"
+     },
+     "iq": {
+      "title": "Iq",
+      "type": "number"
+     },
+     "m": {
+      "title": "M",
+      "type": "number"
+     },
+     "presion_ef_kpa": {
+      "title": "Presion Ef Kpa",
+      "type": "number"
+     },
+     "q_ult_kpa": {
+      "title": "Q Ult Kpa",
+      "type": "number"
+     },
+     "sc": {
+      "title": "Sc",
+      "type": "number"
+     },
+     "sg": {
+      "title": "Sg",
+      "type": "number"
+     },
+     "sin_traccion": {
+      "title": "Sin Traccion",
+      "type": "boolean"
+     },
+     "sobrecarga_kpa": {
+      "title": "Sobrecarga Kpa",
+      "type": "number"
+     },
+     "sq": {
+      "title": "Sq",
+      "type": "number"
+     },
+     "utilizacion": {
+      "title": "Utilizacion",
+      "type": "number"
+     }
+    },
+    "required": [
+     "q_ult_kpa",
+     "Nc",
+     "Nq",
+     "Ng",
+     "sc",
+     "sq",
+     "sg",
+     "dc",
+     "dq",
+     "sobrecarga_kpa",
+     "gamma_efectivo_kn_m3",
+     "Q_ult_kn",
+     "B_ef_m",
+     "L_ef_m",
+     "area_ef_m2",
+     "presion_ef_kpa",
+     "ic",
+     "iq",
+     "ig",
+     "m",
+     "sin_traccion",
+     "Q_adm_kn",
+     "V_kn",
+     "utilizacion",
+     "cumple",
+     "fs_minimo_tabla"
+    ],
+    "title": "ValorPortanteExcentrica",
     "type": "object"
    },
    "ValvulaRed": {
@@ -13908,7 +14905,6 @@
       "type": "array"
      },
      "vigencia": {
-      "additionalProperties": true,
       "title": "Vigencia",
       "type": "object"
      }
@@ -15187,7 +16183,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -16476,7 +17471,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAsentamiento"
+        }
        }
       },
       "description": "Successful Response"
@@ -16515,7 +17512,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMonteCarlo"
+        }
        }
       },
       "description": "Successful Response"
@@ -16554,7 +17553,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAsentamientoTotal"
+        }
        }
       },
       "description": "Successful Response"
@@ -16593,7 +17594,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoDiferencial"
+        }
        }
       },
       "description": "Successful Response"
@@ -16632,7 +17635,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMulticapa"
+        }
        }
       },
       "description": "Successful Response"
@@ -16671,7 +17676,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPortante"
+        }
        }
       },
       "description": "Successful Response"
@@ -16710,7 +17717,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPortanteExcentrica"
+        }
        }
       },
       "description": "Successful Response"
@@ -16739,7 +17748,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludGeotecnia"
+        }
        }
       },
       "description": "Successful Response"
@@ -19113,7 +20124,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -20402,7 +21412,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAsentamiento"
+        }
        }
       },
       "description": "Successful Response"
@@ -20441,7 +21453,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMonteCarlo"
+        }
        }
       },
       "description": "Successful Response"
@@ -20480,7 +21494,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAsentamientoTotal"
+        }
        }
       },
       "description": "Successful Response"
@@ -20519,7 +21535,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoDiferencial"
+        }
        }
       },
       "description": "Successful Response"
@@ -20558,7 +21576,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMulticapa"
+        }
        }
       },
       "description": "Successful Response"
@@ -20597,7 +21617,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPortante"
+        }
        }
       },
       "description": "Successful Response"
@@ -20636,7 +21658,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPortanteExcentrica"
+        }
        }
       },
       "description": "Successful Response"
@@ -20665,7 +21689,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludGeotecnia"
+        }
        }
       },
       "description": "Successful Response"
