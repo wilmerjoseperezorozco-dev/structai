@@ -8941,6 +8941,33 @@
     "title": "RiesgoResponse",
     "type": "object"
    },
+   "SaludAceroFrio": {
+    "description": "Salida de /acero-frio/salud (#356).",
+    "properties": {
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "estados_limite": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Estados Limite",
+      "type": "array"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     }
+    },
+    "required": [
+     "estado",
+     "motor",
+     "estados_limite"
+    ],
+    "title": "SaludAceroFrio",
+    "type": "object"
+   },
    "SaludEscombros": {
     "properties": {
      "estado": {
@@ -13885,7 +13912,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -13924,7 +13953,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -13963,7 +13994,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -14002,7 +14035,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -14041,7 +14076,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -14080,7 +14117,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -14119,7 +14158,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -14158,7 +14199,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -14187,7 +14230,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludAceroFrio"
+        }
        }
       },
       "description": "Successful Response"
@@ -17781,7 +17826,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -17820,7 +17867,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -17859,7 +17908,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -17898,7 +17949,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -17937,7 +17990,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -17976,7 +18031,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -18015,7 +18072,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -18054,7 +18113,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -18083,7 +18144,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludAceroFrio"
+        }
        }
       },
       "description": "Successful Response"

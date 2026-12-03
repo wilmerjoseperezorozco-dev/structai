@@ -33,11 +33,24 @@ from motor_acero_frio.solicitudes import (  # noqa: E402
     SolicitudViga,
 )
 
+from typing import List  # noqa: E402
+
+from contrato_motor import ResultadoMotor  # noqa: E402  (motor_acero_frio.contrato_api ya agregó su ruta)
+from pydantic import BaseModel  # noqa: E402
+
+
+class SaludAceroFrio(BaseModel):
+    """Salida de /acero-frio/salud (#356)."""
+    estado: str
+    motor: str
+    estados_limite: List[str]
+
+
 router = APIRouter(prefix="/acero-frio", tags=["Acero formado en frío"])
 LIMITE = "20/minute"
 
 
-@router.get("/salud")
+@router.get("/salud", response_model=SaludAceroFrio)
 def salud():
     return {"estado": "ok", "motor": "Acero formado en frío (NSR-10 F.4)",
             "estados_limite": ["propiedades", "flexion (seccion, lateral-torsional, distorsional)", "viga",
@@ -45,7 +58,7 @@ def salud():
                                "flexotension", "arrugamiento"]}
 
 
-@router.post("/perfil-c/propiedades", summary="Propiedades brutas y sectoriales de una C")
+@router.post("/perfil-c/propiedades", response_model=ResultadoMotor, summary="Propiedades brutas y sectoriales de una C")
 @limiter.limit(LIMITE)
 def endpoint_propiedades(request: Request, req: PerfilC, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -54,7 +67,7 @@ def endpoint_propiedades(request: Request, req: PerfilC, user: AuthenticatedUser
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/perfil-c/flexion", summary="φbMn: sección, pandeo lateral-torsional y distorsional")
+@router.post("/perfil-c/flexion", response_model=ResultadoMotor, summary="φbMn: sección, pandeo lateral-torsional y distorsional")
 @limiter.limit(LIMITE)
 def endpoint_flexion(request: Request, req: SolicitudFlexion, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -63,7 +76,7 @@ def endpoint_flexion(request: Request, req: SolicitudFlexion, user: Authenticate
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/perfil-c/viga", summary="Flexión, cortante e interacción (F.4.3.3-54)")
+@router.post("/perfil-c/viga", response_model=ResultadoMotor, summary="Flexión, cortante e interacción (F.4.3.3-54)")
 @limiter.limit(LIMITE)
 def endpoint_viga(request: Request, req: SolicitudViga, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -72,7 +85,7 @@ def endpoint_viga(request: Request, req: SolicitudViga, user: AuthenticatedUser 
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/perfil-c/compresion", summary="φcPn: pandeo global, local y distorsional")
+@router.post("/perfil-c/compresion", response_model=ResultadoMotor, summary="φcPn: pandeo global, local y distorsional")
 @limiter.limit(LIMITE)
 def endpoint_compresion(request: Request, req: SolicitudCompresion, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -81,7 +94,7 @@ def endpoint_compresion(request: Request, req: SolicitudCompresion, user: Authen
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/perfil-c/tension", summary="φTn: fluencia y rotura en la sección neta")
+@router.post("/perfil-c/tension", response_model=ResultadoMotor, summary="φTn: fluencia y rotura en la sección neta")
 @limiter.limit(LIMITE)
 def endpoint_tension(request: Request, req: SolicitudTension, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -90,7 +103,7 @@ def endpoint_tension(request: Request, req: SolicitudTension, user: Authenticate
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/perfil-c/flexocompresion", summary="Carga axial a compresión y momento (F.4.3.5.2)")
+@router.post("/perfil-c/flexocompresion", response_model=ResultadoMotor, summary="Carga axial a compresión y momento (F.4.3.5.2)")
 @limiter.limit(LIMITE)
 def endpoint_flexocompresion(request: Request, req: SolicitudFlexocompresion,
                              user: AuthenticatedUser = Depends(get_current_user)):
@@ -100,7 +113,7 @@ def endpoint_flexocompresion(request: Request, req: SolicitudFlexocompresion,
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/perfil-c/flexotension", summary="Carga axial a tensión y momento (F.4.3.5.1)")
+@router.post("/perfil-c/flexotension", response_model=ResultadoMotor, summary="Carga axial a tensión y momento (F.4.3.5.1)")
 @limiter.limit(LIMITE)
 def endpoint_flexotension(request: Request, req: SolicitudFlexotension,
                           user: AuthenticatedUser = Depends(get_current_user)):
@@ -110,7 +123,7 @@ def endpoint_flexotension(request: Request, req: SolicitudFlexotension,
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/perfil-c/arrugamiento", summary="Arrugamiento del alma (F.4.3.3-56) e interacción con flexión")
+@router.post("/perfil-c/arrugamiento", response_model=ResultadoMotor, summary="Arrugamiento del alma (F.4.3.3-56) e interacción con flexión")
 @limiter.limit(LIMITE)
 def endpoint_arrugamiento(request: Request, req: SolicitudArrugamiento,
                           user: AuthenticatedUser = Depends(get_current_user)):
