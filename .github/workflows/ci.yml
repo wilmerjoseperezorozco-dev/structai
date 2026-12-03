@@ -240,6 +240,10 @@ jobs:
         run: python scripts/inventario/matriz_coherencia.py --verificar
       - name: Ficha de cada motor al día (README desde docs/motores.json, #357)
         run: python scripts/inventario/catalogo_motores.py --verificar
+      - name: Pruebas de los scripts de versión, título de PR y métricas (#360)
+        run: |
+          pip install -q pytest
+          python -m pytest -q scripts/mantenimiento/test_changelog.py scripts/mantenimiento/test_titulo_pr.py scripts/inventario/test_metricas_publicas.py
       - name: Historial de cambios de la web al día (desde CHANGELOG.md, #359)
         run: python scripts/inventario/changelog_web.py --verificar
       - name: Ninguna dependencia AGPL vetada (ultralytics, PyMuPDF…; #217/#219)
