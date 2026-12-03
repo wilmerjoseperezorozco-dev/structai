@@ -46,11 +46,12 @@ def test_a_columna_rectangular_biaxial():
     """φPn = 283,72 kip con Mnx/Mny = 1,60: ejemplo φMnx = 214,29 y φMny = 133,83 ft·kip (φ = 0,667)."""
     _, _, mx, my, _, phi, _ = cb.capacidad_en_direccion(_seccion_a(), 283.72 * KIP, math.atan2(1.6, 1.0))
     assert abs(_rel(mx / FTK, 214.29)) <= 0.02 and abs(_rel(my / FTK, 133.83)) <= 0.02
-    # Medido: +1,20 % y +1,28 %. Todo viene de φ: sin φ el motor da Mn a −0,17 % y −0,09 % del ejemplo
-    # (321,28 y 200,64 ft·kip). El motor usa εt = 0,002 como límite de compresión controlada y el ejemplo εty = fy/Es
-    # (0,00207): φ = 0,676 frente a 0,667. Es el caso de #457 (fy = 413,7 MPa ≠ 420).
+    # Medido: +0,37 % y +0,44 %. Antes de #457 eran +1,20 % y +1,28 %: el motor usaba εt = 0,002 como límite de
+    # compresión controlada y el ejemplo εty = fy/Es (0,00207), φ = 0,676 frente a 0,667. Con εy de C.10.3.3 el motor
+    # da φ = 0,6696; sin φ, Mn queda a −0,03 % y +0,05 % del ejemplo (321,28 y 200,64 ft·kip).
+    assert abs(_rel(mx / FTK, 214.29)) <= 0.006 and abs(_rel(my / FTK, 133.83)) <= 0.006
     assert abs(_rel(mx / phi / FTK, 321.28)) <= 0.003 and abs(_rel(my / phi / FTK, 200.64)) <= 0.003
-    assert 0.672 < phi < 0.680
+    assert phi == pytest.approx(0.667, abs=3e-3)
 
 
 # ---------------------------------------------------------------- B. columna cuadrada 24 × 24 in, 4 #11

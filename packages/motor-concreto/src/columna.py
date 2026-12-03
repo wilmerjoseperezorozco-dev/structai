@@ -38,7 +38,7 @@ ES = 200_000.0
 EPS_CU = 0.003
 PHI_COMPRESION = 0.65            # C.9.3.2.2(b), estribos
 PHI_TRACCION = 0.90
-EPS_COMPRESION = 0.002           # C.10.3.3, Grado 420
+EPS_COMPRESION = 0.002           # C.10.3.3: permitido solo para Grado 420 (ver eps_compresion)
 EPS_TRACCION = 0.005             # C.10.3.4
 FACTOR_PN_MAX = 0.75             # C.10-2 según el corpus (ACI: 0,80) — ver docstring
 RHO_MIN, RHO_MAX = 0.01, 0.04
@@ -54,6 +54,22 @@ ESBELTEZ_MAX = 100.0
 PHI_RIGIDEZ = 0.75
 Q_SIN_AMPLIFICAR = 0.05
 RATIO_NUDO = 1.2
+
+
+def eps_compresion(fy: float) -> float:
+    """Límite de sección controlada por compresión, C.10.3.3 (#457).
+
+    Es la deformación de fluencia εy = fy/Es; para refuerzo Grado 420 la norma permite fijarlo en 0,002, que se
+    conserva para no cambiar ningún resultado de 420. Con fy = 280 queda 0,0014 y con fy = 520, 0,0026.
+    """
+    return EPS_COMPRESION if abs(fy - 420.0) < 1e-9 else fy / ES
+
+
+def phi_de_eps_t(eps_t, fy: float):
+    """φ de C.9.3.2: 0,65 hasta εt = εy (C.10.3.3), lineal hasta 0,90 en εt = 0,005. Acepta escalar o arreglo."""
+    eps_c = eps_compresion(fy)
+    return np.clip(PHI_COMPRESION + (PHI_TRACCION - PHI_COMPRESION) * (np.asarray(eps_t, dtype=float) - eps_c)
+                   / (EPS_TRACCION - eps_c), PHI_COMPRESION, PHI_TRACCION)
 
 
 @dataclass(frozen=True)
@@ -102,17 +118,17 @@ class Curva:
     p_min: float               # kN, tracción pura (negativa)
 
 
-def _malla_c(h: float, ys: np.ndarray, b1: float, fye: float) -> np.ndarray:
+def _malla_c(h: float, ys: np.ndarray, b1: float, fye: float, eps_c: float = EPS_COMPRESION) -> np.ndarray:
     """Profundidades c del eje neutro para la curva (#455).
 
     La interpolación lineal entre puntos sobrestima la capacidad cuando una cuerda cruza un quiebre. Por eso se incluyen
-    los valores exactos de c de cada quiebre: εt = 0,002 y 0,005 (cambio de φ), fluencia de cada fila en tracción y en
+    los valores exactos de c de cada quiebre: εt = εy de C.10.3.3 (eps_c) y 0,005 (cambio de φ), fluencia de cada fila en tracción y en
     compresión, el bloque que alcanza cada fila (a = y, a ambos lados del salto) y a = h. La malla llega hasta
     c = 1000h para que la cima sea la de compatibilidad y no una recta hasta Po.
     """
     eps_y = fye / ES
     d_t = float(ys[-1])
-    quiebres = [EPS_CU * d_t / (EPS_CU + EPS_COMPRESION), EPS_CU * d_t / (EPS_CU + EPS_TRACCION), h / b1]
+    quiebres = [EPS_CU * d_t / (EPS_CU + eps_c), EPS_CU * d_t / (EPS_CU + EPS_TRACCION), h / b1]
     for y in ys:
         quiebres.append(EPS_CU * y / (EPS_CU + eps_y))
         if EPS_CU > eps_y:
@@ -183,7 +199,7 @@ def curva(h: float, b: float, n_cara: int, dia: str, estribo: str, rec: float, f
     as_fila = np.where((idx == 0) | (idx == n_cara - 1), n_cara * A1, 2 * A1)
     fye = fy * fy_factor
     b1 = beta1(fc)
-    c = _malla_c(h, ys, b1, fye)
+    c = _malla_c(h, ys, b1, fye, eps_compresion(fy))
     eps = EPS_CU * (c[:, None] - ys[None, :]) / c[:, None]
     fs = np.clip(ES * eps, -fye, fye)
     a = np.minimum(b1 * c, h)
@@ -194,8 +210,7 @@ def curva(h: float, b: float, n_cara: int, dia: str, estribo: str, rec: float, f
     Mn = (cc * (h / 2 - a / 2) + (fuerzas * (h / 2 - ys[None, :])).sum(axis=1)) / 1e6
     eps_t = EPS_CU * (ys[-1] - c) / c
     if con_phi:
-        phi = np.clip(PHI_COMPRESION + (PHI_TRACCION - PHI_COMPRESION) * (eps_t - EPS_COMPRESION) / (EPS_TRACCION - EPS_COMPRESION),
-                      PHI_COMPRESION, PHI_TRACCION)
+        phi = phi_de_eps_t(eps_t, fy)
     else:
         phi = np.ones_like(c)
     po = (0.85 * fc * (h * b - sec.ast) + fye * sec.ast) / 1e3
