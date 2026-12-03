@@ -45,7 +45,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 ### Límites conocidos
 
-- La conversión del pavimento rígido (SN/0,39) y los espesores mínimos por tránsito no están verificados contra el Manual de INVIAS; no usar el costo paramétrico como diseño (#106).
+- La losa de concreto usa la ecuación AASHTO-93 de pavimento rígido (exige k y S'c), pero los espesores no se han cotejado con los catálogos INVIAS ni los ha validado un ingeniero de pavimentos; no usar el costo paramétrico como diseño (#106).
 
 ### Cómo correr las pruebas
 

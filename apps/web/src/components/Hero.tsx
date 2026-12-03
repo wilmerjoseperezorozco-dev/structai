@@ -243,6 +243,13 @@ export function Hero() {
           "concepto" (10.5281/zenodo.21851529) -- Zenodo lo mantiene
           apuntando siempre a la última versión archivada. */}
       <div className="mx-auto max-w-3xl px-5 pb-8 pt-2">
+        <nav aria-label="Información" className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-500">
+          <Link href="/motores" className="transition hover:text-bronze-300">Motores</Link>
+          <Link href="/changelog" className="transition hover:text-bronze-300">Historial de cambios</Link>
+          <Link href="/seguridad" className="transition hover:text-bronze-300">Seguridad</Link>
+          <Link href="/terminos" className="transition hover:text-bronze-300">Términos</Link>
+          <Link href="/privacidad" className="transition hover:text-bronze-300">Privacidad</Link>
+        </nav>
         <p className="text-[11px] text-ink-600">
           Wilmer José Pérez Orozco · Trabajo de grado · Universidad de la Costa
         </p>

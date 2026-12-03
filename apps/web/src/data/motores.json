@@ -1,0 +1,415 @@
+{
+ "_nota": "Generado por scripts/inventario/catalogo_motores.py desde docs/motores.json y el código; no editar a mano.",
+ "motores": [
+  {
+   "paquete": "motor-acero-frio",
+   "nombre": "Acero formado en frío",
+   "que_calcula": "Perfiles C de acero formado en frío: propiedades, sección efectiva, flexión (sección, pandeo lateral-torsional y distorsional), cortante, interacción, tensión, compresión, flexocompresión, flexotensión y arrugamiento del alma.",
+   "normas": [
+    "NSR-10 Título F.4"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 9,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": true,
+   "pruebas": 72,
+   "despliegue_verificado": false,
+   "limites": []
+  },
+  {
+   "paquete": "motor-analisis",
+   "nombre": "Análisis estructural matricial",
+   "que_calcula": "Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza horizontal equivalente 3D con torsión, derivas, combinaciones y envolventes.",
+   "normas": [
+    "NSR-10 Título A (FHE, derivas)",
+    "NSR-10 Título B (combinaciones)"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 2,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": true,
+   "pruebas": 57,
+   "despliegue_verificado": false,
+   "limites": []
+  },
+  {
+   "paquete": "motor-apu",
+   "nombre": "Análisis de precios unitarios",
+   "que_calcula": "Análisis de precios unitarios (APU) con el catálogo Construdata 2026, desglose por insumo, cálculo dinámico y por lotes.",
+   "normas": [
+    "Catálogo Construdata 2026 (Barranquilla)"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 5,
+   "endpoints_con_salida_declarada": 3,
+   "contrato_uniforme": true,
+   "pruebas": 64,
+   "despliegue_verificado": false,
+   "limites": [
+    "Los precios son del catálogo de Barranquilla; otras ciudades requieren ajuste.",
+    "El ítem «Cemento Gris» del catálogo mezcla unidades (#105)."
+   ]
+  },
+  {
+   "paquete": "motor-aquai",
+   "nombre": "AquAI — acueducto y alcantarillado",
+   "que_calcula": "Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe de ariete, bombeo), hidrología con datos IDEAM, PTAP, PTAR, lagunas, tarifas CRA y verificación normativa.",
+   "normas": [
+    "Resolución 0330 de 2017 (reemplazó al RAS 2000)",
+    "Metodología tarifaria CRA"
+   ],
+   "estado": "con endpoint, despliegue verificado",
+   "endpoints": 18,
+   "endpoints_con_salida_declarada": 10,
+   "contrato_uniforme": true,
+   "pruebas": 89,
+   "despliegue_verificado": true,
+   "limites": [
+    "Los coeficientes IDF de ras2000_tablas.py no tienen fuente citable y se marcan como referencia no verificada (CLAUDE.md)."
+   ]
+  },
+  {
+   "paquete": "motor-concreto",
+   "nombre": "Concreto reforzado y excavación",
+   "que_calcula": "Verificación determinista de elementos de concreto reforzado (vigas, zapatas) y de taludes de excavación, usada también por el diseño inverso.",
+   "normas": [
+    "NSR-10 Título C",
+    "NSR-10 Título H"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 3,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": true,
+   "pruebas": 287,
+   "despliegue_verificado": false,
+   "limites": []
+  },
+  {
+   "paquete": "motor-deformacion",
+   "nombre": "Deformación y pandeo",
+   "que_calcula": "Deformación de vigas (Euler-Bernoulli) y pandeo de columnas (Euler y Johnson), con incertidumbre por Monte Carlo.",
+   "normas": [
+    "Mecánica de materiales (Euler-Bernoulli, Euler, Johnson)"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 1,
+   "endpoints_con_salida_declarada": 1,
+   "contrato_uniforme": true,
+   "pruebas": 58,
+   "despliegue_verificado": false,
+   "limites": [
+    "Las dimensiones y el material salen de una plantilla por clase detectada; solo la luz es dato (src/clasificador.py).",
+    "En concreto la deflexión usa la inercia bruta, sin fisuración (NSR-10 C.9.5.2.3) ni flujo plástico, y el esfuerzo se compara contra f'c en sección homogénea: el contrato no da «cumple» para concreto (src/contrato_api.py).",
+    "Los muros de bloque se modelan como concreto de 21 MPa (src/clasificador.py)."
+   ]
+  },
+  {
+   "paquete": "motor-estructural",
+   "nombre": "Motor estructural (BIM)",
+   "que_calcula": "Análisis estructural a partir de modelos BIM con verificación NSR-10.",
+   "normas": [
+    "NSR-10"
+   ],
+   "estado": "apagado en producción",
+   "endpoints": 0,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": false,
+   "pruebas": 18,
+   "despliegue_verificado": false,
+   "limites": [
+    "Apagado en producción por falta de RAM en Cloud Run (ENABLE_ESTRUCTURAL=false en apps/api/main.py)."
+   ]
+  },
+  {
+   "paquete": "motor-exploracion",
+   "nombre": "Exploración geotécnica",
+   "que_calcula": "Pre-diseño del estudio de suelos: categoría de la unidad de construcción, número y profundidad mínima de sondeos, nivel freático esperado y mediciones adicionales recomendadas.",
+   "normas": [
+    "NSR-10 Título H.3"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 2,
+   "endpoints_con_salida_declarada": 2,
+   "contrato_uniforme": true,
+   "pruebas": 27,
+   "despliegue_verificado": false,
+   "limites": [
+    "H.3.2.5 puede incluir criterios adicionales de profundidad que no están transcritos en el corpus (src/contrato_api.py)."
+   ]
+  },
+  {
+   "paquete": "motor-geopot",
+   "nombre": "GeoPot — laboratorio y sísmica",
+   "que_calcula": "Clasificación de suelos (USCS, AASHTO), Proctor, CBR, ensayos de concreto y agregados, y coeficientes sísmicos Aa, Av, Ae y Ad por municipio (NSR-10 Apéndice A-4).",
+   "normas": [
+    "NSR-10 Título A, Apéndice A-4 (zonificación por municipio)",
+    "ACI 318",
+    "NTC 174",
+    "ASTM / INV E"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 12,
+   "endpoints_con_salida_declarada": 12,
+   "contrato_uniforme": true,
+   "pruebas": 79,
+   "despliegue_verificado": false,
+   "limites": [
+    "USCS (ASTM D2487) y AASHTO M145 responden 422 si falta un dato que la norma pide (límites de Atterberg, D10–D60, tamices N.º 10 y 40); la condición de orgánico solo se evalúa con el LL secado al horno (src/lab_suelos.py).",
+    "/geopot/sismica usa el Apéndice A-4 por municipio; con solo el departamento devuelve el rango y pide el municipio. Guamal sigue sin resolver (#189).",
+    "El contrato uniforme cubre /geopot/sismica; los ensayos de laboratorio devuelven su formato propio."
+   ]
+  },
+  {
+   "paquete": "motor-geotecnia",
+   "nombre": "Cimentaciones superficiales",
+   "que_calcula": "Capacidad portante (incluida la excéntrica), asentamientos inmediatos, por consolidación, multicapa, diferenciales y con incertidumbre Monte Carlo.",
+   "normas": [
+    "NSR-10 Título H.4"
+   ],
+   "estado": "con endpoint, despliegue verificado",
+   "endpoints": 8,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": true,
+   "pruebas": 109,
+   "despliegue_verificado": true,
+   "limites": []
+  },
+  {
+   "paquete": "motor-gerencia",
+   "nombre": "Gerencia de obra",
+   "que_calcula": "Valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, pronóstico, fecha de término y anomalías sobre el avance de obra.",
+   "normas": [
+    "PMI, Practice Standard for Earned Value Management"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 9,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": true,
+   "pruebas": 40,
+   "despliegue_verificado": false,
+   "limites": [
+    "QPI y PPI son índices propios, fuera del estándar del PMI (src/contrato_api.py).",
+    "El contrato uniforme cubre /gerencia/evm/snapshot; los modelos de /gerencia/ml/* son regresiones y z-score sin validación contra obras reales."
+   ]
+  },
+  {
+   "paquete": "motor-incendios",
+   "nombre": "Protección contra incendios",
+   "que_calcula": "Red de rociadores y gabinetes: hidráulica Hazen-Williams, verificación de bomba y NPSH, tanque, optimización de diámetros y geometría desde los pórticos.",
+   "normas": [
+    "NSR-10 Títulos J y K",
+    "Parámetros NFPA (solo valores numéricos)"
+   ],
+   "estado": "sin endpoint",
+   "endpoints": 0,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": true,
+   "pruebas": 97,
+   "despliegue_verificado": false,
+   "limites": [
+    "Sin endpoint: espera la verificación de la fase F0 por el responsable del proyecto (#336).",
+    "Los precios reales no viajan con el repositorio."
+   ]
+  },
+  {
+   "paquete": "motor-licuacion",
+   "nombre": "Potencial de licuación",
+   "que_calcula": "Factor de seguridad contra licuación e índice de potencial (LPI) a partir de ensayos SPT.",
+   "normas": [
+    "NSR-10 Título H",
+    "Procedimiento simplificado NCEER con SPT",
+    "LPI de Iwasaki"
+   ],
+   "estado": "con endpoint, despliegue verificado",
+   "endpoints": 2,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": true,
+   "pruebas": 67,
+   "despliegue_verificado": true,
+   "limites": []
+  },
+  {
+   "paquete": "motor-pilotes",
+   "nombre": "Cimentaciones profundas",
+   "que_calcula": "Capacidad axial de pilotes y grupos (α·Su, τL drenado, SPT) y asentamiento de grupos por zapata equivalente.",
+   "normas": [
+    "NSR-10 Título H.4.4 y H.4.7",
+    "CCP-14 §10.7"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 3,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": true,
+   "pruebas": 46,
+   "despliegue_verificado": false,
+   "limites": [
+    "La fricción negativa y las tablestacas no están implementadas (#118)."
+   ]
+  },
+  {
+   "paquete": "motor-redes",
+   "nombre": "Redes hidráulicas",
+   "que_calcula": "Redes a presión en régimen permanente y periodo extendido, con bombas y válvulas, y golpe de ariete.",
+   "normas": [
+    "Resolución 0330 de 2017"
+   ],
+   "estado": "con endpoint, despliegue verificado",
+   "endpoints": 4,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": true,
+   "pruebas": 105,
+   "despliegue_verificado": true,
+   "limites": []
+  },
+  {
+   "paquete": "motor-topovia",
+   "nombre": "TopoVía — topografía vial",
+   "que_calcula": "Poligonal cerrada, áreas y volúmenes de movimiento de tierra, curva horizontal y replanteo, radio mínimo INVIAS y número estructural de pavimento flexible.",
+   "normas": [
+    "Topografía clásica (poligonales, áreas medias, Brückner)",
+    "MAGNA-SIRGAS / IGAC",
+    "INVIAS",
+    "AASHTO-93"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 4,
+   "endpoints_con_salida_declarada": 4,
+   "contrato_uniforme": true,
+   "pruebas": 39,
+   "despliegue_verificado": false,
+   "limites": [
+    "El endpoint expone solo poligonal cerrada, volúmenes con diagrama de masas y curva circular; el radio mínimo y el SN se piden a /vias (src/contrato_api.py, #357).",
+    "Las tolerancias de cierre por orden (src/models.py) no están cotejadas contra un documento del IGAC (src/contrato_api.py).",
+    "La curva es circular simple, sin espirales de transición, y no verifica radio mínimo ni peralte (src/contrato_api.py).",
+    "El diagrama de masas del endpoint usa un factor de conversión dado por el ingeniero; el de engine.py, con factores por defecto, no se expone (src/contrato_api.py)."
+   ]
+  },
+  {
+   "paquete": "motor-vias",
+   "nombre": "Diseño vial INVIAS",
+   "que_calcula": "Diseño geométrico, pavimentos AASHTO-93, mantenimiento, topografía y verificación de materiales según NTC.",
+   "normas": [
+    "INVIAS 2008",
+    "AASHTO-93",
+    "NTC de materiales"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 20,
+   "endpoints_con_salida_declarada": 20,
+   "contrato_uniforme": true,
+   "pruebas": 76,
+   "despliegue_verificado": false,
+   "limites": [
+    "La losa de concreto usa la ecuación AASHTO-93 de pavimento rígido (exige k y S'c), pero los espesores no se han cotejado con los catálogos INVIAS ni los ha validado un ingeniero de pavimentos; no usar el costo paramétrico como diseño (#106)."
+   ]
+  },
+  {
+   "paquete": "motor-viento",
+   "nombre": "Cargas de viento",
+   "que_calcula": "Velocidad básica por municipio, Kz, qz, coeficientes de presión de muros y cubierta, factor de ráfaga, fuerzas por nivel y levantamiento de cubierta.",
+   "normas": [
+    "NSR-10 Título B.6"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 2,
+   "endpoints_con_salida_declarada": 2,
+   "contrato_uniforme": true,
+   "pruebas": 25,
+   "despliegue_verificado": false,
+   "limites": [
+    "El endpoint solo expone presiones de componentes y revestimientos de edificios bajos (h ≤ 18 m), lo validado contra FEMA P-55 Ej. 8.7 (validacion/RESULTADOS_FEMA_P55.md, #292).",
+    "La velocidad básica por municipio está SIN VALIDAR (src/v_municipio.py, #320): V entra como dato o como región del mapa.",
+    "El levantamiento de cubierta y los anclajes tienen un solo punto validado y no se exponen (#292).",
+    "Las fuerzas por nivel del sistema principal y el factor de ráfaga no se exponen."
+   ]
+  },
+  {
+   "paquete": "motor-vulnerabilidad-vivienda",
+   "nombre": "Vulnerabilidad de vivienda",
+   "que_calcula": "Evaluación de vulnerabilidad sísmica de vivienda de mampostería de 1 y 2 pisos con un checklist ponderado de 15 criterios.",
+   "normas": [
+    "NSR-10 Título E",
+    "AIS (2004), manual de evaluación de vivienda"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 3,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": true,
+   "pruebas": 18,
+   "despliegue_verificado": false,
+   "limites": [
+    "Versión 0 determinística, sin aprendizaje automático; no es una adaptación de FEMA P-154 (#51)."
+   ]
+  },
+  {
+   "paquete": "motor-priorizacion",
+   "nombre": "Priorización de vivienda",
+   "que_calcula": "Qué viviendas intervenir primero y con qué intervención cuando el presupuesto no alcanza: mochila entera con opciones excluyentes y obras que cubren todo un grupo (p. ej. estabilizar una ladera, #394), la opción demoler y reconstruir con el costo del escombro declarado (#390), equidad por zona, curva de presupuesto y sensibilidad.",
+   "normas": [
+    "Sin norma que fije el método (literatura de carteras de reforzamiento)"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 2,
+   "endpoints_con_salida_declarada": 2,
+   "contrato_uniforme": true,
+   "pruebas": 44,
+   "despliegue_verificado": false,
+   "limites": [
+    "El índice de riesgo por vivienda lo declara el usuario. La calculadora de fragilidad (riesgo.py) está verificada solo analíticamente: ningún caso colombiano publicado fue reproducible (#379).",
+    "Dice cuántas viviendas de cada grupo intervenir, no cuáles; no asigna subsidios ni declara una vivienda segura (#378).",
+    "El factor de riesgo de una obra de grupo lo declara el usuario; el motor no estima cuánto reduce una estabilización (#394)."
+   ]
+  },
+  {
+   "paquete": "motor-escombros",
+   "nombre": "Escombros y plantas de trituración",
+   "que_calcula": "Escombro por edificación (toneladas, composición y sospecha de asbesto) y dónde abrir plantas de trituración temporales: costo convencional contra mina urbana, aprovechamiento frente a la meta de la Res. 1257 y sensibilidad (#391).",
+   "normas": [
+    "Res. 0472 de 2017 modificada por la Res. 1257 de 2021",
+    "Ley 1968 de 2019 (asbesto)"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 2,
+   "endpoints_con_salida_declarada": 2,
+   "contrato_uniforme": true,
+   "pruebas": 11,
+   "despliegue_verificado": false,
+   "limites": [
+    "Los coeficientes de generación y todos los costos los declara el usuario: el E0 (#389) no encontró coeficientes colombianos de demolición ni tarifas de escombrera.",
+    "No autoriza demoliciones; distancias en línea recta por un factor de ruta; el transporte del acero y del asbesto va en sus precios."
+   ]
+  },
+  {
+   "paquete": "orquestador",
+   "nombre": "Orquestador y diseño inverso",
+   "que_calcula": "Encadena motores en cascada (análisis, concreto, geotecnia, APU) y busca el diseño que cumple la NSR-10 al menor costo, con frontera de Pareto.",
+   "normas": [
+    "NSR-10 (vía los motores que encadena)"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 3,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": true,
+   "pruebas": 147,
+   "despliegue_verificado": false,
+   "limites": []
+  },
+  {
+   "paquete": "dag-proyecto",
+   "nombre": "Grafo del proyecto",
+   "que_calcula": "Cada motor es un nodo que produce un artefacto versionado con hash; un cambio aguas arriba invalida lo que depende de él.",
+   "normas": [
+    "No aplica (infraestructura de trazabilidad)"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 2,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": true,
+   "pruebas": 42,
+   "despliegue_verificado": false,
+   "limites": [
+    "El DAG todavía no está conectado a todos los motores (docs/REGISTRO_MOTORES.md)."
+   ]
+  }
+ ]
+}
