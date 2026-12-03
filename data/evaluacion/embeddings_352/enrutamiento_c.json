@@ -1,0 +1,221 @@
+{
+ "n": 96,
+ "produccion_minilm": {
+  "estricto": 54,
+  "aceptable": 57,
+  "callejon_falso": 12
+ },
+ "c_todo_e5": {
+  "estricto": 54,
+  "aceptable": 57,
+  "callejon_falso": 17
+ },
+ "mcnemar_aceptable": {
+  "n_pares": 96,
+  "n11": 46,
+  "n10_solo_a": 11,
+  "n01_solo_b": 11,
+  "n00": 28,
+  "prop_a": 0.59375,
+  "prop_b": 0.59375,
+  "razon_momios": 1.0,
+  "razon_momios_haldane": 1.0,
+  "diff_prop": 0.0,
+  "p": 1.0,
+  "rm_ic_inf": 0.39316614295729063,
+  "rm_ic_sup": 2.5434540026215564
+ },
+ "mcnemar_estricto": {
+  "n_pares": 96,
+  "n11": 43,
+  "n10_solo_a": 11,
+  "n01_solo_b": 11,
+  "n00": 31,
+  "prop_a": 0.5625,
+  "prop_b": 0.5625,
+  "razon_momios": 1.0,
+  "razon_momios_haldane": 1.0,
+  "diff_prop": 0.0,
+  "p": 1.0,
+  "rm_ic_inf": 0.39316614295729063,
+  "rm_ic_sup": 2.5434540026215564
+ },
+ "c_todo_admisible": false,
+ "ram_mb": {
+  "proceso_con_minilm": 1191,
+  "con_minilm_y_e5": 2007,
+  "extra_e5": 816
+ },
+ "cambios": [
+  {
+   "id": "E1-000",
+   "minilm": "ecuador_nec_se_ds",
+   "e5": "vulnerabilidad_vivienda"
+  },
+  {
+   "id": "E1-003",
+   "minilm": "ecuador_nec_se_ds",
+   "e5": "gerencia"
+  },
+  {
+   "id": "E1-004",
+   "minilm": "normativa_general",
+   "e5": "apu_precios"
+  },
+  {
+   "id": "E1-005",
+   "minilm": "normativa_general",
+   "e5": "gerencia"
+  },
+  {
+   "id": "E1-006",
+   "minilm": "ecuador_nec_se_ds",
+   "e5": "peru_e030"
+  },
+  {
+   "id": "E1-009",
+   "minilm": "geopot",
+   "e5": "normativa_general"
+  },
+  {
+   "id": "E1-010",
+   "minilm": "geopot",
+   "e5": "normativa_general"
+  },
+  {
+   "id": "E1-011",
+   "minilm": "geopot",
+   "e5": "normativa_general"
+  },
+  {
+   "id": "E1-012",
+   "minilm": "ecuador_nec_se_ds",
+   "e5": "vulnerabilidad_vivienda"
+  },
+  {
+   "id": "E1-013",
+   "minilm": "ecuador_nec_se_ds",
+   "e5": "vulnerabilidad_vivienda"
+  },
+  {
+   "id": "E1-014",
+   "minilm": "apu_precios",
+   "e5": "vulnerabilidad_vivienda"
+  },
+  {
+   "id": "E1-020",
+   "minilm": "normativa_general",
+   "e5": "vulnerabilidad_vivienda"
+  },
+  {
+   "id": "E1-021",
+   "minilm": "geopot",
+   "e5": "aquai"
+  },
+  {
+   "id": "E1-022",
+   "minilm": "geopot",
+   "e5": "apu_precios"
+  },
+  {
+   "id": "E1-023",
+   "minilm": "gerencia",
+   "e5": "geopot"
+  },
+  {
+   "id": "E1-024",
+   "minilm": "geopot",
+   "e5": "vulnerabilidad_vivienda"
+  },
+  {
+   "id": "E1-025",
+   "minilm": "geopot",
+   "e5": "vulnerabilidad_vivienda"
+  },
+  {
+   "id": "E1-026",
+   "minilm": "geopot",
+   "e5": "vias"
+  },
+  {
+   "id": "E1-027",
+   "minilm": "ecuador_nec_se_ds",
+   "e5": "geopot"
+  },
+  {
+   "id": "E1-028",
+   "minilm": "vias",
+   "e5": "geopot"
+  },
+  {
+   "id": "E1-029",
+   "minilm": "ecuador_nec_se_ds",
+   "e5": "geopot"
+  },
+  {
+   "id": "E1-053",
+   "minilm": "vias",
+   "e5": "geopot"
+  },
+  {
+   "id": "E1-062",
+   "minilm": "ecuador_nec_se_ds",
+   "e5": "normativa_general"
+  },
+  {
+   "id": "E1-064",
+   "minilm": "peru_e030",
+   "e5": "ecuador_nec_se_ds"
+  },
+  {
+   "id": "E1-066",
+   "minilm": "ecuador_nec_se_ds",
+   "e5": "apu_precios"
+  },
+  {
+   "id": "E1-067",
+   "minilm": "vias",
+   "e5": "geopot"
+  },
+  {
+   "id": "E1-075",
+   "minilm": "ecuador_nec_se_ds",
+   "e5": "normativa_general"
+  },
+  {
+   "id": "E1-083",
+   "minilm": "vulnerabilidad_vivienda",
+   "e5": "geopot"
+  },
+  {
+   "id": "E1-088",
+   "minilm": "vias",
+   "e5": "geopot"
+  },
+  {
+   "id": "E1-090",
+   "minilm": "normativa_general",
+   "e5": "vias"
+  },
+  {
+   "id": "E1-092",
+   "minilm": "normativa_general",
+   "e5": "gerencia"
+  },
+  {
+   "id": "E1-093",
+   "minilm": "ecuador_nec_se_ds",
+   "e5": "normativa_general"
+  },
+  {
+   "id": "E1-094",
+   "minilm": "ecuador_nec_se_ds",
+   "e5": "geopot"
+  },
+  {
+   "id": "E1-095",
+   "minilm": "vulnerabilidad_vivienda",
+   "e5": "normativa_general"
+  }
+ ]
+}
