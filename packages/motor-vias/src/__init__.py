@@ -7,6 +7,12 @@ from .schemas import (
     NTC3502Request, NTC3760Request, NTC4018Request, NTC4024Request,
     NTC4924AgregadoRequest, NTC4924MamposteriaRequest, NTC5147Request, NTC6008Request,
 )
+from .schemas_salida import (  # noqa: F401  (esquemas de salida declarados, #356)
+    SaludVias, DisenoGeometricoResponse, PavimentoResponse, MantenimientoResponse, CierreNivelacionResponse,
+    NTC2017Response, NTC4342Response, NTC121Response, NTC1299Response, NTC1362Response, NTC3459Response,
+    NTC3493Response, NTC3502Response, NTC3760Response, NTC4018Response, NTC4024Response, NTC4924Response,
+    NTC5147Response, NTC6008Response,
+)
 from . import diseno_geometrico as dg
 from . import pavimentos as pav
 from . import mantenimiento as mant

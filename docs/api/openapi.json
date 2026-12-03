@@ -1729,6 +1729,43 @@
     "title": "CierreNivelacionRequest",
     "type": "object"
    },
+   "CierreNivelacionResponse": {
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "distancia_km": {
+      "title": "Distancia Km",
+      "type": "number"
+     },
+     "error_medido_mm": {
+      "title": "Error Medido Mm",
+      "type": "number"
+     },
+     "error_permisible_mm": {
+      "title": "Error Permisible Mm",
+      "type": "number"
+     },
+     "estandar": {
+      "$ref": "#/components/schemas/EstandarNivelacion"
+     },
+     "holgura_mm": {
+      "title": "Holgura Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "error_medido_mm",
+     "error_permisible_mm",
+     "distancia_km",
+     "estandar",
+     "cumple",
+     "holgura_mm"
+    ],
+    "title": "CierreNivelacionResponse",
+    "type": "object"
+   },
    "CilindroInput": {
     "properties": {
      "carga_kN": {
@@ -2519,6 +2556,48 @@
     "title": "DisenoGeometricoRequest",
     "type": "object"
    },
+   "DisenoGeometricoResponse": {
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "restricciones_aplicadas": {
+      "items": {
+       "type": "object"
+      },
+      "title": "Restricciones Aplicadas",
+      "type": "array"
+     },
+     "resultados": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/ResultadoMotor"
+      },
+      "title": "Resultados",
+      "type": "object"
+     },
+     "sugerencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Sugerencias",
+      "type": "array"
+     }
+    },
+    "required": [
+     "cumple",
+     "mensaje",
+     "restricciones_aplicadas",
+     "sugerencias",
+     "resultados"
+    ],
+    "title": "DisenoGeometricoResponse",
+    "type": "object"
+   },
    "Edificacion": {
     "properties": {
      "anio_construccion": {
@@ -2886,14 +2965,12 @@
       "$ref": "#/components/schemas/Estrategia"
      },
      "resultados": {
-      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
      },
      "sensibilidad": {
       "additionalProperties": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Sensibilidad",
@@ -2978,7 +3055,6 @@
      },
      "flujos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Flujos",
@@ -3879,13 +3955,11 @@
       "type": "string"
      },
      "parametros_idf": {
-      "additionalProperties": true,
       "description": "Coeficientes a, b, n de la curva IDF regional usada",
       "title": "Parametros Idf",
       "type": "object"
      },
      "sensibilidad_tc": {
-      "additionalProperties": true,
       "description": "Caudal con Tc mínimo de 3 y de 10 min (Art. 135); el caudal principal no cambia",
       "title": "Sensibilidad Tc",
       "type": "object"
@@ -4213,6 +4287,83 @@
     "title": "MantenimientoRequest",
     "type": "object"
    },
+   "MantenimientoResponse": {
+    "properties": {
+     "actividades": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Actividades",
+      "type": "array"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "deterioro_tipo": {
+      "title": "Deterioro Tipo",
+      "type": "string"
+     },
+     "gravedad": {
+      "title": "Gravedad",
+      "type": "string"
+     },
+     "intervencion_recomendada": {
+      "title": "Intervencion Recomendada",
+      "type": "string"
+     },
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "prioridad": {
+      "title": "Prioridad",
+      "type": "string"
+     },
+     "restricciones": {
+      "items": {
+       "type": "object"
+      },
+      "title": "Restricciones",
+      "type": "array"
+     },
+     "sugerencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Sugerencias",
+      "type": "array"
+     },
+     "tipo_mantenimiento": {
+      "title": "Tipo Mantenimiento",
+      "type": "string"
+     },
+     "tipo_via": {
+      "title": "Tipo Via",
+      "type": "string"
+     },
+     "urgencia": {
+      "title": "Urgencia",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo_via",
+     "tipo_mantenimiento",
+     "deterioro_tipo",
+     "gravedad",
+     "prioridad",
+     "intervencion_recomendada",
+     "actividades",
+     "urgencia",
+     "cumple",
+     "mensaje",
+     "restricciones",
+     "sugerencias"
+    ],
+    "title": "MantenimientoResponse",
+    "type": "object"
+   },
    "MaterialTuberia": {
     "enum": [
      "PVC",
@@ -4347,6 +4498,55 @@
     "title": "NTC121Request",
     "type": "object"
    },
+   "NTC121Response": {
+    "properties": {
+     "expansion_autoclave_pct": {
+      "title": "Expansion Autoclave Pct",
+      "type": "number"
+     },
+     "fallas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fallas",
+      "type": "array"
+     },
+     "fraguado_inicial_min": {
+      "title": "Fraguado Inicial Min",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "resistencias_por_edad": {
+      "items": {
+       "$ref": "#/components/schemas/ResistenciaEdad"
+      },
+      "title": "Resistencias Por Edad",
+      "type": "array"
+     },
+     "tipo": {
+      "title": "Tipo",
+      "type": "string"
+     },
+     "veredicto": {
+      "title": "Veredicto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "fallas",
+     "veredicto",
+     "tipo",
+     "resistencias_por_edad",
+     "fraguado_inicial_min",
+     "expansion_autoclave_pct"
+    ],
+    "title": "NTC121Response",
+    "type": "object"
+   },
    "NTC1299Request": {
     "properties": {
      "aplicaciones": {
@@ -4396,6 +4596,78 @@
      "descripcion"
     ],
     "title": "NTC1299Request",
+    "type": "object"
+   },
+   "NTC1299Response": {
+    "properties": {
+     "clasificacion": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Clasificacion"
+     },
+     "efecto_fraguado": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Efecto Fraguado"
+     },
+     "equivalencia_astm": {
+      "title": "Equivalencia Astm",
+      "type": "string"
+     },
+     "fallas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fallas",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "reduccion_agua": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reduccion Agua"
+     },
+     "tipo": {
+      "title": "Tipo",
+      "type": "string"
+     },
+     "veredicto": {
+      "title": "Veredicto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "fallas",
+     "veredicto",
+     "tipo",
+     "clasificacion",
+     "reduccion_agua",
+     "efecto_fraguado",
+     "equivalencia_astm"
+    ],
+    "title": "NTC1299Response",
     "type": "object"
    },
    "NTC1362Request": {
@@ -4477,6 +4749,65 @@
     "title": "NTC1362Request",
     "type": "object"
    },
+   "NTC1362Response": {
+    "properties": {
+     "blancura_pct": {
+      "title": "Blancura Pct",
+      "type": "number"
+     },
+     "expansion_autoclave_pct": {
+      "title": "Expansion Autoclave Pct",
+      "type": "number"
+     },
+     "fallas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fallas",
+      "type": "array"
+     },
+     "fraguado_inicial_min": {
+      "title": "Fraguado Inicial Min",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "incluida_nsr10": {
+      "title": "Incluida Nsr10",
+      "type": "boolean"
+     },
+     "resistencias_por_edad": {
+      "items": {
+       "$ref": "#/components/schemas/ResistenciaEdad"
+      },
+      "title": "Resistencias Por Edad",
+      "type": "array"
+     },
+     "tipo": {
+      "title": "Tipo",
+      "type": "string"
+     },
+     "veredicto": {
+      "title": "Veredicto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "fallas",
+     "veredicto",
+     "tipo",
+     "resistencias_por_edad",
+     "blancura_pct",
+     "fraguado_inicial_min",
+     "expansion_autoclave_pct",
+     "incluida_nsr10"
+    ],
+    "title": "NTC1362Response",
+    "type": "object"
+   },
    "NTC2017Request": {
     "properties": {
      "absorcion_porcentaje": {
@@ -4536,6 +4867,69 @@
     "title": "NTC2017Request",
     "type": "object"
    },
+   "NTC2017Response": {
+    "properties": {
+     "absorcion_max_pct": {
+      "title": "Absorcion Max Pct",
+      "type": "number"
+     },
+     "absorcion_pct": {
+      "title": "Absorcion Pct",
+      "type": "number"
+     },
+     "aplicacion": {
+      "title": "Aplicacion",
+      "type": "string"
+     },
+     "espesor_minimo_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Espesor Minimo Mm"
+     },
+     "espesor_mm": {
+      "title": "Espesor Mm",
+      "type": "number"
+     },
+     "fallas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fallas",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "resistencia_flexion_mpa": {
+      "title": "Resistencia Flexion Mpa",
+      "type": "number"
+     },
+     "veredicto": {
+      "title": "Veredicto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "fallas",
+     "veredicto",
+     "aplicacion",
+     "espesor_mm",
+     "espesor_minimo_mm",
+     "resistencia_flexion_mpa",
+     "absorcion_pct",
+     "absorcion_max_pct"
+    ],
+    "title": "NTC2017Response",
+    "type": "object"
+   },
    "NTC3459Request": {
     "properties": {
      "analisis": {
@@ -4584,6 +4978,57 @@
     "title": "NTC3459Request",
     "type": "object"
    },
+   "NTC3459Response": {
+    "properties": {
+     "cloruros_mg_l": {
+      "title": "Cloruros Mg L",
+      "type": "number"
+     },
+     "fallas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fallas",
+      "type": "array"
+     },
+     "fuente": {
+      "title": "Fuente",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "ph": {
+      "title": "Ph",
+      "type": "number"
+     },
+     "requiere_ensayo_adicional": {
+      "title": "Requiere Ensayo Adicional",
+      "type": "boolean"
+     },
+     "sulfatos_mg_l": {
+      "title": "Sulfatos Mg L",
+      "type": "number"
+     },
+     "veredicto": {
+      "title": "Veredicto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "fallas",
+     "veredicto",
+     "fuente",
+     "requiere_ensayo_adicional",
+     "sulfatos_mg_l",
+     "cloruros_mg_l",
+     "ph"
+    ],
+    "title": "NTC3459Response",
+    "type": "object"
+   },
    "NTC3493Request": {
     "properties": {
      "analisis": {
@@ -4630,6 +5075,62 @@
      "analisis"
     ],
     "title": "NTC3493Request",
+    "type": "object"
+   },
+   "NTC3493Response": {
+    "properties": {
+     "clase": {
+      "title": "Clase",
+      "type": "string"
+     },
+     "fallas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fallas",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "perdida_ignicion_pct": {
+      "title": "Perdida Ignicion Pct",
+      "type": "number"
+     },
+     "retencion_malla_325_pct": {
+      "title": "Retencion Malla 325 Pct",
+      "type": "number"
+     },
+     "suma_oxidos_minima_pct": {
+      "title": "Suma Oxidos Minima Pct",
+      "type": "number"
+     },
+     "suma_oxidos_pct": {
+      "title": "Suma Oxidos Pct",
+      "type": "number"
+     },
+     "tolerancia_loi_aplicada": {
+      "title": "Tolerancia Loi Aplicada",
+      "type": "boolean"
+     },
+     "veredicto": {
+      "title": "Veredicto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "fallas",
+     "veredicto",
+     "clase",
+     "suma_oxidos_pct",
+     "suma_oxidos_minima_pct",
+     "perdida_ignicion_pct",
+     "tolerancia_loi_aplicada",
+     "retencion_malla_325_pct"
+    ],
+    "title": "NTC3493Response",
     "type": "object"
    },
    "NTC3502Request": {
@@ -4699,6 +5200,42 @@
     "title": "NTC3502Request",
     "type": "object"
    },
+   "NTC3502Response": {
+    "properties": {
+     "aditivo": {
+      "title": "Aditivo",
+      "type": "string"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "requisitos": {
+      "items": {
+       "type": "object"
+      },
+      "title": "Requisitos",
+      "type": "array"
+     },
+     "timestamp": {
+      "title": "Timestamp",
+      "type": "string"
+     }
+    },
+    "required": [
+     "cumple",
+     "requisitos",
+     "mensaje",
+     "timestamp",
+     "aditivo"
+    ],
+    "title": "NTC3502Response",
+    "type": "object"
+   },
    "NTC3760Request": {
     "properties": {
      "color": {
@@ -4753,6 +5290,42 @@
     "title": "NTC3760Request",
     "type": "object"
    },
+   "NTC3760Response": {
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "pigmento": {
+      "title": "Pigmento",
+      "type": "string"
+     },
+     "requisitos": {
+      "items": {
+       "type": "object"
+      },
+      "title": "Requisitos",
+      "type": "array"
+     },
+     "timestamp": {
+      "title": "Timestamp",
+      "type": "string"
+     }
+    },
+    "required": [
+     "cumple",
+     "requisitos",
+     "mensaje",
+     "timestamp",
+     "pigmento"
+    ],
+    "title": "NTC3760Response",
+    "type": "object"
+   },
    "NTC4018Request": {
     "properties": {
      "analisis": {
@@ -4794,6 +5367,42 @@
      "analisis"
     ],
     "title": "NTC4018Request",
+    "type": "object"
+   },
+   "NTC4018Response": {
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "escoria": {
+      "title": "Escoria",
+      "type": "string"
+     },
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "requisitos": {
+      "items": {
+       "type": "object"
+      },
+      "title": "Requisitos",
+      "type": "array"
+     },
+     "timestamp": {
+      "title": "Timestamp",
+      "type": "string"
+     }
+    },
+    "required": [
+     "cumple",
+     "requisitos",
+     "mensaje",
+     "timestamp",
+     "escoria"
+    ],
+    "title": "NTC4018Response",
     "type": "object"
    },
    "NTC4024Request": {
@@ -4853,6 +5462,42 @@
     "title": "NTC4024Request",
     "type": "object"
    },
+   "NTC4024Response": {
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "muestra": {
+      "title": "Muestra",
+      "type": "string"
+     },
+     "requisitos": {
+      "items": {
+       "type": "object"
+      },
+      "title": "Requisitos",
+      "type": "array"
+     },
+     "timestamp": {
+      "title": "Timestamp",
+      "type": "string"
+     }
+    },
+    "required": [
+     "cumple",
+     "requisitos",
+     "mensaje",
+     "timestamp",
+     "muestra"
+    ],
+    "title": "NTC4024Response",
+    "type": "object"
+   },
    "NTC4342Request": {
     "properties": {
      "composicion": {
@@ -4896,6 +5541,47 @@
      "porcentaje_poliolefinas"
     ],
     "title": "NTC4342Request",
+    "type": "object"
+   },
+   "NTC4342Response": {
+    "properties": {
+     "composicion_pct": {
+      "title": "Composicion Pct",
+      "type": "number"
+     },
+     "fallas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fallas",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "retencion_asfaltica_l_m2": {
+      "title": "Retencion Asfaltica L M2",
+      "type": "number"
+     },
+     "tipo": {
+      "title": "Tipo",
+      "type": "string"
+     },
+     "veredicto": {
+      "title": "Veredicto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "fallas",
+     "veredicto",
+     "tipo",
+     "retencion_asfaltica_l_m2",
+     "composicion_pct"
+    ],
+    "title": "NTC4342Response",
     "type": "object"
    },
    "NTC4924AgregadoRequest": {
@@ -5029,6 +5715,42 @@
     "title": "NTC4924MamposteriaRequest",
     "type": "object"
    },
+   "NTC4924Response": {
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "material": {
+      "title": "Material",
+      "type": "string"
+     },
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "requisitos": {
+      "items": {
+       "type": "object"
+      },
+      "title": "Requisitos",
+      "type": "array"
+     },
+     "timestamp": {
+      "title": "Timestamp",
+      "type": "string"
+     }
+    },
+    "required": [
+     "cumple",
+     "requisitos",
+     "mensaje",
+     "timestamp",
+     "material"
+    ],
+    "title": "NTC4924Response",
+    "type": "object"
+   },
    "NTC5147Request": {
     "properties": {
      "fabricante": {
@@ -5083,6 +5805,42 @@
     "title": "NTC5147Request",
     "type": "object"
    },
+   "NTC5147Response": {
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "muestra": {
+      "title": "Muestra",
+      "type": "string"
+     },
+     "requisitos": {
+      "items": {
+       "type": "object"
+      },
+      "title": "Requisitos",
+      "type": "array"
+     },
+     "timestamp": {
+      "title": "Timestamp",
+      "type": "string"
+     }
+    },
+    "required": [
+     "cumple",
+     "requisitos",
+     "mensaje",
+     "timestamp",
+     "muestra"
+    ],
+    "title": "NTC5147Response",
+    "type": "object"
+   },
    "NTC6008Request": {
     "properties": {
      "termino_busqueda": {
@@ -5094,6 +5852,39 @@
      "termino_busqueda"
     ],
     "title": "NTC6008Request",
+    "type": "object"
+   },
+   "NTC6008Response": {
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "definicion": {
+      "title": "Definicion",
+      "type": "string"
+     },
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "termino": {
+      "title": "Termino",
+      "type": "string"
+     },
+     "timestamp": {
+      "title": "Timestamp",
+      "type": "string"
+     }
+    },
+    "required": [
+     "termino",
+     "cumple",
+     "definicion",
+     "mensaje",
+     "timestamp"
+    ],
+    "title": "NTC6008Response",
     "type": "object"
    },
    "NivelComplejidad": {
@@ -5417,6 +6208,83 @@
      "tipo_cuerpo_receptor"
     ],
     "title": "PTARRequest",
+    "type": "object"
+   },
+   "PavimentoResponse": {
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "espesor_base": {
+      "title": "Espesor Base",
+      "type": "number"
+     },
+     "espesor_equivalente_concreto": {
+      "title": "Espesor Equivalente Concreto",
+      "type": "number"
+     },
+     "espesor_rodadura": {
+      "title": "Espesor Rodadura",
+      "type": "number"
+     },
+     "espesor_subbase": {
+      "title": "Espesor Subbase",
+      "type": "number"
+     },
+     "espesor_total": {
+      "title": "Espesor Total",
+      "type": "number"
+     },
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "numero_estructural": {
+      "title": "Numero Estructural",
+      "type": "number"
+     },
+     "restricciones": {
+      "items": {
+       "type": "object"
+      },
+      "title": "Restricciones",
+      "type": "array"
+     },
+     "resultados": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/ResultadoMotor"
+      },
+      "title": "Resultados",
+      "type": "object"
+     },
+     "sugerencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Sugerencias",
+      "type": "array"
+     },
+     "tipo_pavimento": {
+      "title": "Tipo Pavimento",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo_pavimento",
+     "espesor_total",
+     "espesor_rodadura",
+     "espesor_base",
+     "espesor_subbase",
+     "numero_estructural",
+     "espesor_equivalente_concreto",
+     "cumple",
+     "mensaje",
+     "restricciones",
+     "sugerencias",
+     "resultados"
+    ],
+    "title": "PavimentoResponse",
     "type": "object"
    },
    "PavimentosRequest": {
@@ -5969,7 +6837,6 @@
       "type": "number"
      },
      "resultados": {
-      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
@@ -6290,7 +7157,6 @@
       "$ref": "#/components/schemas/ServicioTarifario"
      },
      "suscriptores_por_estrato": {
-      "additionalProperties": true,
       "description": "{'1': 120, '2': 80, '3': 50, ...}",
       "title": "Suscriptores Por Estrato",
       "type": "object"
@@ -6348,7 +7214,6 @@
       "type": "array"
      },
      "campos_sui": {
-      "additionalProperties": true,
       "description": "Estructura lista para copiar/pegar en el portal SUI",
       "title": "Campos Sui",
       "type": "object"
@@ -6402,6 +7267,41 @@
      "normas_aplicadas"
     ],
     "title": "ReporteSUIResponse",
+    "type": "object"
+   },
+   "ResistenciaEdad": {
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "edad_dias": {
+      "title": "Edad Dias",
+      "type": "integer"
+     },
+     "minimo_mpa": {
+      "title": "Minimo Mpa",
+      "type": "number"
+     },
+     "valor_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valor Mpa"
+     }
+    },
+    "required": [
+     "edad_dias",
+     "valor_mpa",
+     "minimo_mpa",
+     "cumple"
+    ],
+    "title": "ResistenciaEdad",
     "type": "object"
    },
    "ResultadoAbrasionInput": {
@@ -6678,6 +7578,29 @@
      "no_expuesto"
     ],
     "title": "SaludTopovia",
+    "type": "object"
+   },
+   "SaludVias": {
+    "properties": {
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     },
+     "norma_base": {
+      "title": "Norma Base",
+      "type": "string"
+     }
+    },
+    "required": [
+     "estado",
+     "motor",
+     "norma_base"
+    ],
+    "title": "SaludVias",
     "type": "object"
    },
    "SaludViento": {
@@ -10045,7 +10968,6 @@
       "type": "number"
      },
      "ejemplo_factura": {
-      "additionalProperties": true,
       "description": "Factura ejemplo para un suscriptor estrato 3 con consumo medio",
       "title": "Ejemplo Factura",
       "type": "object"
@@ -10717,7 +11639,6 @@
       "type": "array"
      },
      "vigencia": {
-      "additionalProperties": true,
       "title": "Vigencia",
       "type": "object"
      }
@@ -11972,7 +12893,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -15806,7 +16726,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -18535,7 +19454,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/DisenoGeometricoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -18574,7 +19495,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/MantenimientoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -18613,7 +19536,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC121Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -18652,7 +19577,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC1299Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -18691,7 +19618,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC1362Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -18730,7 +19659,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC2017Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -18769,7 +19700,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC3459Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -18808,7 +19741,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC3493Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -18847,7 +19782,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC3502Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -18886,7 +19823,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC3760Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -18925,7 +19864,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC4018Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -18964,7 +19905,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC4024Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19003,7 +19946,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC4342Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19042,7 +19987,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC4924Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19081,7 +20028,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC4924Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19120,7 +20069,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC5147Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19159,7 +20110,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC6008Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19198,7 +20151,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/PavimentoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -19227,7 +20182,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludVias"
+        }
        }
       },
       "description": "Successful Response"
@@ -19256,7 +20213,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/CierreNivelacionResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -19438,7 +20397,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/DisenoGeometricoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -19477,7 +20438,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/MantenimientoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -19516,7 +20479,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC121Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19555,7 +20520,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC1299Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19594,7 +20561,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC1362Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19633,7 +20602,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC2017Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19672,7 +20643,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC3459Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19711,7 +20684,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC3493Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19750,7 +20725,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC3502Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19789,7 +20766,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC3760Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19828,7 +20807,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC4018Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19867,7 +20848,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC4024Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19906,7 +20889,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC4342Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19945,7 +20930,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC4924Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -19984,7 +20971,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC4924Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -20023,7 +21012,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC5147Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -20062,7 +21053,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/NTC6008Response"
+        }
        }
       },
       "description": "Successful Response"
@@ -20101,7 +21094,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/PavimentoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -20130,7 +21125,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludVias"
+        }
        }
       },
       "description": "Successful Response"
@@ -20159,7 +21156,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/CierreNivelacionResponse"
+        }
        }
       },
       "description": "Successful Response"

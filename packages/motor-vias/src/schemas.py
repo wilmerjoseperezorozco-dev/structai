@@ -1,9 +1,7 @@
 """
 Motor-Vías — Schemas Pydantic de entrada.
-Las salidas se dejan como dict: los .validar()/.disenar()/.diagnosticar()/
-.verificar_*() de las dataclasses portadas retornan dataclasses o dicts que
-se serializan con dataclasses.asdict() en __init__.py — no vale la pena
-forzar un Response model rígido sobre estructuras de forma variable.
+Las salidas están declaradas en schemas_salida.py (#356), campo por campo igual a lo que devuelven las funciones de
+__init__.py; apps/api/tests/test_router_vias_salida.py verifica que no se pierda ninguno.
 """
 from __future__ import annotations
 from typing import Optional

@@ -10,7 +10,7 @@ Diseño geométrico, pavimentos AASHTO-93, mantenimiento, topografía y verifica
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | INVIAS 2008; AASHTO-93; NTC de materiales |
-| Endpoints | 20 (0 con salida declarada) |
+| Endpoints | 20 (20 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 76 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -20,26 +20,26 @@ Diseño geométrico, pavimentos AASHTO-93, mantenimiento, topografía y verifica
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/vias/geometrico` | DisenoGeometricoRequest | sin esquema | Validación de diseño geométrico (Manual INVIAS 2008/2025) |
-| POST | `/vias/mantenimiento` | MantenimientoRequest | sin esquema | Diagnóstico y planificación de mantenimiento (Manual INVIAS 2016) |
-| POST | `/vias/ntc/121` | NTC121Request | sin esquema | Cemento hidráulico — especificación de desempeño (NTC 121) |
-| POST | `/vias/ntc/1299` | NTC1299Request | sin esquema | Aditivos químicos para concreto (NTC 1299 / ASTM C494) |
-| POST | `/vias/ntc/1362` | NTC1362Request | sin esquema | Cemento hidráulico blanco (NTC 1362) |
-| POST | `/vias/ntc/2017` | NTC2017Request | sin esquema | Adoquines de concreto para pavimentos (NTC 2017) |
-| POST | `/vias/ntc/3459` | NTC3459Request | sin esquema | Agua para elaboración de concreto (NTC 3459) |
-| POST | `/vias/ntc/3493` | NTC3493Request | sin esquema | Cenizas volantes y puzolanas naturales — aditivo mineral (NTC 3493 / ASTM C618) |
-| POST | `/vias/ntc/3502` | NTC3502Request | sin esquema | Aditivos incorporadores de aire (NTC 3502 / ASTM C260) |
-| POST | `/vias/ntc/3760` | NTC3760Request | sin esquema | Pigmentos para concreto coloreado (NTC 3760 / ASTM C979) |
-| POST | `/vias/ntc/4018` | NTC4018Request | sin esquema | Escoria de alto horno granulada y molida (NTC 4018 / ASTM C989) |
-| POST | `/vias/ntc/4024` | NTC4024Request | sin esquema | Prefabricados de concreto — muestreo y ensayo (NTC 4024) |
-| POST | `/vias/ntc/4342` | NTC4342Request | sin esquema | Geotextiles — retención asfáltica (NTC 4342) |
-| POST | `/vias/ntc/4924/agregado` | NTC4924AgregadoRequest | sin esquema | Agregados livianos para mampostería (NTC 4924 / ASTM C331) |
-| POST | `/vias/ntc/4924/mamposteria` | NTC4924MamposteriaRequest | sin esquema | Unidad de mampostería con agregado liviano (NTC 4924) |
-| POST | `/vias/ntc/5147` | NTC5147Request | sin esquema | Resistencia a la abrasión — arena y disco metálico (NTC 5147) |
-| POST | `/vias/ntc/6008` | NTC6008Request | sin esquema | Terminología y clasificación de adoquines y losetas (NTC 6008) |
-| POST | `/vias/pavimentos` | PavimentosRequest | sin esquema | Diseño estructural de pavimentos (AASHTO 93 adaptado) |
-| GET | `/vias/salud` | — | sin esquema | Salud |
-| POST | `/vias/topografia/cierre` | CierreNivelacionRequest | sin esquema | Tolerancia de cierre en nivelación geométrica (INVIAS/IDU/IGAC) |
+| POST | `/vias/geometrico` | DisenoGeometricoRequest | DisenoGeometricoResponse | Validación de diseño geométrico (Manual INVIAS 2008/2025) |
+| POST | `/vias/mantenimiento` | MantenimientoRequest | MantenimientoResponse | Diagnóstico y planificación de mantenimiento (Manual INVIAS 2016) |
+| POST | `/vias/ntc/121` | NTC121Request | NTC121Response | Cemento hidráulico — especificación de desempeño (NTC 121) |
+| POST | `/vias/ntc/1299` | NTC1299Request | NTC1299Response | Aditivos químicos para concreto (NTC 1299 / ASTM C494) |
+| POST | `/vias/ntc/1362` | NTC1362Request | NTC1362Response | Cemento hidráulico blanco (NTC 1362) |
+| POST | `/vias/ntc/2017` | NTC2017Request | NTC2017Response | Adoquines de concreto para pavimentos (NTC 2017) |
+| POST | `/vias/ntc/3459` | NTC3459Request | NTC3459Response | Agua para elaboración de concreto (NTC 3459) |
+| POST | `/vias/ntc/3493` | NTC3493Request | NTC3493Response | Cenizas volantes y puzolanas naturales — aditivo mineral (NTC 3493 / ASTM C618) |
+| POST | `/vias/ntc/3502` | NTC3502Request | NTC3502Response | Aditivos incorporadores de aire (NTC 3502 / ASTM C260) |
+| POST | `/vias/ntc/3760` | NTC3760Request | NTC3760Response | Pigmentos para concreto coloreado (NTC 3760 / ASTM C979) |
+| POST | `/vias/ntc/4018` | NTC4018Request | NTC4018Response | Escoria de alto horno granulada y molida (NTC 4018 / ASTM C989) |
+| POST | `/vias/ntc/4024` | NTC4024Request | NTC4024Response | Prefabricados de concreto — muestreo y ensayo (NTC 4024) |
+| POST | `/vias/ntc/4342` | NTC4342Request | NTC4342Response | Geotextiles — retención asfáltica (NTC 4342) |
+| POST | `/vias/ntc/4924/agregado` | NTC4924AgregadoRequest | NTC4924Response | Agregados livianos para mampostería (NTC 4924 / ASTM C331) |
+| POST | `/vias/ntc/4924/mamposteria` | NTC4924MamposteriaRequest | NTC4924Response | Unidad de mampostería con agregado liviano (NTC 4924) |
+| POST | `/vias/ntc/5147` | NTC5147Request | NTC5147Response | Resistencia a la abrasión — arena y disco metálico (NTC 5147) |
+| POST | `/vias/ntc/6008` | NTC6008Request | NTC6008Response | Terminología y clasificación de adoquines y losetas (NTC 6008) |
+| POST | `/vias/pavimentos` | PavimentosRequest | PavimentoResponse | Diseño estructural de pavimentos (AASHTO 93 adaptado) |
+| GET | `/vias/salud` | — | SaludVias | Salud |
+| POST | `/vias/topografia/cierre` | CierreNivelacionRequest | CierreNivelacionResponse | Tolerancia de cierre en nivelación geométrica (INVIAS/IDU/IGAC) |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 

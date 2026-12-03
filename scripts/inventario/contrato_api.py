@@ -32,7 +32,8 @@ PREFIJO_DUPLICADO = "/v1/"
 METODOS = ("get", "post", "put", "patch", "delete")
 
 # Línea base del 28 nov 2026: 100 de 117 endpoints sin esquema de respuesta. Solo puede bajar.
-MAX_SIN_SALIDA_TIPADA = 100
+# 2 dic 2026: Vías tipado (20 endpoints, #356) → 80.
+MAX_SIN_SALIDA_TIPADA = 80
 
 _FICTICIAS = {
     "SUPABASE_URL": "http://localhost:9",
