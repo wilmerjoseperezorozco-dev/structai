@@ -1,0 +1,869 @@
+{
+ "semilla": 20261128,
+ "largos_por_estrato": {
+  "acero_frio": 2,
+  "aquai": 8,
+  "geopot": 392,
+  "geotecnia": 2,
+  "gerencia": 393,
+  "incendios": 6,
+  "ntc": 46,
+  "pilotes": 3,
+  "vias": 2654,
+  "viento": 1
+ },
+ "asignacion": {
+  "acero_frio": 0,
+  "aquai": 0,
+  "geopot": 13,
+  "geotecnia": 0,
+  "gerencia": 14,
+  "incendios": 0,
+  "ntc": 2,
+  "pilotes": 0,
+  "vias": 91,
+  "viento": 0
+ },
+ "elegidos": [
+  {
+   "estrato": "geopot",
+   "fila": 26062,
+   "chunk_id": "15658",
+   "corpus": "motor",
+   "largo": 807
+  },
+  {
+   "estrato": "geopot",
+   "fila": 25786,
+   "chunk_id": "15382",
+   "corpus": "motor",
+   "largo": 1007
+  },
+  {
+   "estrato": "geopot",
+   "fila": 11302,
+   "chunk_id": "689",
+   "corpus": "motor",
+   "largo": 1743
+  },
+  {
+   "estrato": "geopot",
+   "fila": 25771,
+   "chunk_id": "15367",
+   "corpus": "motor",
+   "largo": 1052
+  },
+  {
+   "estrato": "geopot",
+   "fila": 25723,
+   "chunk_id": "15319",
+   "corpus": "motor",
+   "largo": 1059
+  },
+  {
+   "estrato": "geopot",
+   "fila": 14890,
+   "chunk_id": "4483",
+   "corpus": "motor",
+   "largo": 2249
+  },
+  {
+   "estrato": "geopot",
+   "fila": 26008,
+   "chunk_id": "15604",
+   "corpus": "motor",
+   "largo": 1062
+  },
+  {
+   "estrato": "geopot",
+   "fila": 26006,
+   "chunk_id": "15602",
+   "corpus": "motor",
+   "largo": 1047
+  },
+  {
+   "estrato": "geopot",
+   "fila": 25975,
+   "chunk_id": "15571",
+   "corpus": "motor",
+   "largo": 956
+  },
+  {
+   "estrato": "geopot",
+   "fila": 26132,
+   "chunk_id": "15728",
+   "corpus": "motor",
+   "largo": 962
+  },
+  {
+   "estrato": "geopot",
+   "fila": 11282,
+   "chunk_id": "666",
+   "corpus": "motor",
+   "largo": 4485
+  },
+  {
+   "estrato": "geopot",
+   "fila": 25747,
+   "chunk_id": "15343",
+   "corpus": "motor",
+   "largo": 1006
+  },
+  {
+   "estrato": "geopot",
+   "fila": 25877,
+   "chunk_id": "15473",
+   "corpus": "motor",
+   "largo": 991
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 14942,
+   "chunk_id": "4535",
+   "corpus": "motor",
+   "largo": 770
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 12902,
+   "chunk_id": "2448",
+   "corpus": "motor",
+   "largo": 877
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 12624,
+   "chunk_id": "2154",
+   "corpus": "motor",
+   "largo": 1354
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 14748,
+   "chunk_id": "4332",
+   "corpus": "motor",
+   "largo": 2430
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 14582,
+   "chunk_id": "4166",
+   "corpus": "motor",
+   "largo": 2329
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 12700,
+   "chunk_id": "2238",
+   "corpus": "motor",
+   "largo": 989
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 14576,
+   "chunk_id": "4160",
+   "corpus": "motor",
+   "largo": 2456
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 12790,
+   "chunk_id": "2328",
+   "corpus": "motor",
+   "largo": 901
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 12903,
+   "chunk_id": "2449",
+   "corpus": "motor",
+   "largo": 1475
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 14863,
+   "chunk_id": "4456",
+   "corpus": "motor",
+   "largo": 2157
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 14704,
+   "chunk_id": "4288",
+   "corpus": "motor",
+   "largo": 2384
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 12571,
+   "chunk_id": "2092",
+   "corpus": "motor",
+   "largo": 1146
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 14610,
+   "chunk_id": "4194",
+   "corpus": "motor",
+   "largo": 2359
+  },
+  {
+   "estrato": "gerencia",
+   "fila": 12655,
+   "chunk_id": "2192",
+   "corpus": "motor",
+   "largo": 4887
+  },
+  {
+   "estrato": "ntc",
+   "fila": 11145,
+   "chunk_id": "273",
+   "corpus": "ntc",
+   "largo": 3104
+  },
+  {
+   "estrato": "ntc",
+   "fila": 11176,
+   "chunk_id": "311",
+   "corpus": "ntc",
+   "largo": 1345
+  },
+  {
+   "estrato": "vias",
+   "fila": 15041,
+   "chunk_id": "4637",
+   "corpus": "motor",
+   "largo": 1485
+  },
+  {
+   "estrato": "vias",
+   "fila": 15096,
+   "chunk_id": "4692",
+   "corpus": "motor",
+   "largo": 5376
+  },
+  {
+   "estrato": "vias",
+   "fila": 15103,
+   "chunk_id": "4699",
+   "corpus": "motor",
+   "largo": 737
+  },
+  {
+   "estrato": "vias",
+   "fila": 19909,
+   "chunk_id": "9505",
+   "corpus": "motor",
+   "largo": 914
+  },
+  {
+   "estrato": "vias",
+   "fila": 14307,
+   "chunk_id": "3867",
+   "corpus": "motor",
+   "largo": 838
+  },
+  {
+   "estrato": "vias",
+   "fila": 24213,
+   "chunk_id": "13809",
+   "corpus": "motor",
+   "largo": 838
+  },
+  {
+   "estrato": "vias",
+   "fila": 22348,
+   "chunk_id": "11944",
+   "corpus": "motor",
+   "largo": 879
+  },
+  {
+   "estrato": "vias",
+   "fila": 14060,
+   "chunk_id": "3619",
+   "corpus": "motor",
+   "largo": 848
+  },
+  {
+   "estrato": "vias",
+   "fila": 20044,
+   "chunk_id": "9640",
+   "corpus": "motor",
+   "largo": 839
+  },
+  {
+   "estrato": "vias",
+   "fila": 25562,
+   "chunk_id": "15158",
+   "corpus": "motor",
+   "largo": 916
+  },
+  {
+   "estrato": "vias",
+   "fila": 12039,
+   "chunk_id": "1450",
+   "corpus": "motor",
+   "largo": 2443
+  },
+  {
+   "estrato": "vias",
+   "fila": 15165,
+   "chunk_id": "4761",
+   "corpus": "motor",
+   "largo": 867
+  },
+  {
+   "estrato": "vias",
+   "fila": 21081,
+   "chunk_id": "10677",
+   "corpus": "motor",
+   "largo": 872
+  },
+  {
+   "estrato": "vias",
+   "fila": 23457,
+   "chunk_id": "13053",
+   "corpus": "motor",
+   "largo": 767
+  },
+  {
+   "estrato": "vias",
+   "fila": 24688,
+   "chunk_id": "14284",
+   "corpus": "motor",
+   "largo": 920
+  },
+  {
+   "estrato": "vias",
+   "fila": 14830,
+   "chunk_id": "4423",
+   "corpus": "motor",
+   "largo": 1923
+  },
+  {
+   "estrato": "vias",
+   "fila": 14840,
+   "chunk_id": "4433",
+   "corpus": "motor",
+   "largo": 2255
+  },
+  {
+   "estrato": "vias",
+   "fila": 12402,
+   "chunk_id": "1824",
+   "corpus": "motor",
+   "largo": 725
+  },
+  {
+   "estrato": "vias",
+   "fila": 13570,
+   "chunk_id": "3128",
+   "corpus": "motor",
+   "largo": 2564
+  },
+  {
+   "estrato": "vias",
+   "fila": 20146,
+   "chunk_id": "9742",
+   "corpus": "motor",
+   "largo": 968
+  },
+  {
+   "estrato": "vias",
+   "fila": 12097,
+   "chunk_id": "1512",
+   "corpus": "motor",
+   "largo": 1227
+  },
+  {
+   "estrato": "vias",
+   "fila": 25612,
+   "chunk_id": "15208",
+   "corpus": "motor",
+   "largo": 844
+  },
+  {
+   "estrato": "vias",
+   "fila": 11454,
+   "chunk_id": "854",
+   "corpus": "motor",
+   "largo": 1187
+  },
+  {
+   "estrato": "vias",
+   "fila": 18348,
+   "chunk_id": "7944",
+   "corpus": "motor",
+   "largo": 887
+  },
+  {
+   "estrato": "vias",
+   "fila": 12466,
+   "chunk_id": "1891",
+   "corpus": "motor",
+   "largo": 878
+  },
+  {
+   "estrato": "vias",
+   "fila": 11347,
+   "chunk_id": "737",
+   "corpus": "motor",
+   "largo": 790
+  },
+  {
+   "estrato": "vias",
+   "fila": 14781,
+   "chunk_id": "4365",
+   "corpus": "motor",
+   "largo": 2454
+  },
+  {
+   "estrato": "vias",
+   "fila": 12070,
+   "chunk_id": "1484",
+   "corpus": "motor",
+   "largo": 846
+  },
+  {
+   "estrato": "vias",
+   "fila": 21778,
+   "chunk_id": "11374",
+   "corpus": "motor",
+   "largo": 873
+  },
+  {
+   "estrato": "vias",
+   "fila": 12034,
+   "chunk_id": "1445",
+   "corpus": "motor",
+   "largo": 1836
+  },
+  {
+   "estrato": "vias",
+   "fila": 12116,
+   "chunk_id": "1535",
+   "corpus": "motor",
+   "largo": 938
+  },
+  {
+   "estrato": "vias",
+   "fila": 11782,
+   "chunk_id": "1189",
+   "corpus": "motor",
+   "largo": 2488
+  },
+  {
+   "estrato": "vias",
+   "fila": 21954,
+   "chunk_id": "11550",
+   "corpus": "motor",
+   "largo": 709
+  },
+  {
+   "estrato": "vias",
+   "fila": 22347,
+   "chunk_id": "11943",
+   "corpus": "motor",
+   "largo": 864
+  },
+  {
+   "estrato": "vias",
+   "fila": 22672,
+   "chunk_id": "12268",
+   "corpus": "motor",
+   "largo": 730
+  },
+  {
+   "estrato": "vias",
+   "fila": 19699,
+   "chunk_id": "9295",
+   "corpus": "motor",
+   "largo": 879
+  },
+  {
+   "estrato": "vias",
+   "fila": 14696,
+   "chunk_id": "4280",
+   "corpus": "motor",
+   "largo": 2500
+  },
+  {
+   "estrato": "vias",
+   "fila": 11860,
+   "chunk_id": "1268",
+   "corpus": "motor",
+   "largo": 932
+  },
+  {
+   "estrato": "vias",
+   "fila": 11605,
+   "chunk_id": "1011",
+   "corpus": "motor",
+   "largo": 1333
+  },
+  {
+   "estrato": "vias",
+   "fila": 14924,
+   "chunk_id": "4517",
+   "corpus": "motor",
+   "largo": 1242
+  },
+  {
+   "estrato": "vias",
+   "fila": 13292,
+   "chunk_id": "2842",
+   "corpus": "motor",
+   "largo": 963
+  },
+  {
+   "estrato": "vias",
+   "fila": 19829,
+   "chunk_id": "9425",
+   "corpus": "motor",
+   "largo": 924
+  },
+  {
+   "estrato": "vias",
+   "fila": 14993,
+   "chunk_id": "4589",
+   "corpus": "motor",
+   "largo": 820
+  },
+  {
+   "estrato": "vias",
+   "fila": 19833,
+   "chunk_id": "9429",
+   "corpus": "motor",
+   "largo": 883
+  },
+  {
+   "estrato": "vias",
+   "fila": 11468,
+   "chunk_id": "868",
+   "corpus": "motor",
+   "largo": 1394
+  },
+  {
+   "estrato": "vias",
+   "fila": 14755,
+   "chunk_id": "4339",
+   "corpus": "motor",
+   "largo": 2042
+  },
+  {
+   "estrato": "vias",
+   "fila": 13797,
+   "chunk_id": "3355",
+   "corpus": "motor",
+   "largo": 814
+  },
+  {
+   "estrato": "vias",
+   "fila": 11971,
+   "chunk_id": "1380",
+   "corpus": "motor",
+   "largo": 790
+  },
+  {
+   "estrato": "vias",
+   "fila": 21442,
+   "chunk_id": "11038",
+   "corpus": "motor",
+   "largo": 906
+  },
+  {
+   "estrato": "vias",
+   "fila": 25493,
+   "chunk_id": "15089",
+   "corpus": "motor",
+   "largo": 842
+  },
+  {
+   "estrato": "vias",
+   "fila": 11839,
+   "chunk_id": "1247",
+   "corpus": "motor",
+   "largo": 1241
+  },
+  {
+   "estrato": "vias",
+   "fila": 18921,
+   "chunk_id": "8517",
+   "corpus": "motor",
+   "largo": 884
+  },
+  {
+   "estrato": "vias",
+   "fila": 25238,
+   "chunk_id": "14834",
+   "corpus": "motor",
+   "largo": 951
+  },
+  {
+   "estrato": "vias",
+   "fila": 19080,
+   "chunk_id": "8676",
+   "corpus": "motor",
+   "largo": 704
+  },
+  {
+   "estrato": "vias",
+   "fila": 19832,
+   "chunk_id": "9428",
+   "corpus": "motor",
+   "largo": 909
+  },
+  {
+   "estrato": "vias",
+   "fila": 12089,
+   "chunk_id": "1504",
+   "corpus": "motor",
+   "largo": 944
+  },
+  {
+   "estrato": "vias",
+   "fila": 14841,
+   "chunk_id": "4434",
+   "corpus": "motor",
+   "largo": 2380
+  },
+  {
+   "estrato": "vias",
+   "fila": 18797,
+   "chunk_id": "8393",
+   "corpus": "motor",
+   "largo": 727
+  },
+  {
+   "estrato": "vias",
+   "fila": 11510,
+   "chunk_id": "913",
+   "corpus": "motor",
+   "largo": 972
+  },
+  {
+   "estrato": "vias",
+   "fila": 15076,
+   "chunk_id": "4672",
+   "corpus": "motor",
+   "largo": 754
+  },
+  {
+   "estrato": "vias",
+   "fila": 19839,
+   "chunk_id": "9435",
+   "corpus": "motor",
+   "largo": 865
+  },
+  {
+   "estrato": "vias",
+   "fila": 14956,
+   "chunk_id": "4552",
+   "corpus": "motor",
+   "largo": 2495
+  },
+  {
+   "estrato": "vias",
+   "fila": 11366,
+   "chunk_id": "756",
+   "corpus": "motor",
+   "largo": 1850
+  },
+  {
+   "estrato": "vias",
+   "fila": 21523,
+   "chunk_id": "11119",
+   "corpus": "motor",
+   "largo": 774
+  },
+  {
+   "estrato": "vias",
+   "fila": 14756,
+   "chunk_id": "4340",
+   "corpus": "motor",
+   "largo": 2332
+  },
+  {
+   "estrato": "vias",
+   "fila": 21520,
+   "chunk_id": "11116",
+   "corpus": "motor",
+   "largo": 866
+  },
+  {
+   "estrato": "vias",
+   "fila": 11475,
+   "chunk_id": "875",
+   "corpus": "motor",
+   "largo": 1395
+  },
+  {
+   "estrato": "vias",
+   "fila": 14977,
+   "chunk_id": "4573",
+   "corpus": "motor",
+   "largo": 1011
+  },
+  {
+   "estrato": "vias",
+   "fila": 16688,
+   "chunk_id": "6284",
+   "corpus": "motor",
+   "largo": 944
+  },
+  {
+   "estrato": "vias",
+   "fila": 17395,
+   "chunk_id": "6991",
+   "corpus": "motor",
+   "largo": 864
+  },
+  {
+   "estrato": "vias",
+   "fila": 21767,
+   "chunk_id": "11363",
+   "corpus": "motor",
+   "largo": 1012
+  },
+  {
+   "estrato": "vias",
+   "fila": 11677,
+   "chunk_id": "1084",
+   "corpus": "motor",
+   "largo": 1701
+  },
+  {
+   "estrato": "vias",
+   "fila": 17730,
+   "chunk_id": "7326",
+   "corpus": "motor",
+   "largo": 782
+  },
+  {
+   "estrato": "vias",
+   "fila": 24742,
+   "chunk_id": "14338",
+   "corpus": "motor",
+   "largo": 830
+  },
+  {
+   "estrato": "vias",
+   "fila": 21780,
+   "chunk_id": "11376",
+   "corpus": "motor",
+   "largo": 959
+  },
+  {
+   "estrato": "vias",
+   "fila": 14979,
+   "chunk_id": "4575",
+   "corpus": "motor",
+   "largo": 1170
+  },
+  {
+   "estrato": "vias",
+   "fila": 18162,
+   "chunk_id": "7758",
+   "corpus": "motor",
+   "largo": 753
+  },
+  {
+   "estrato": "vias",
+   "fila": 20045,
+   "chunk_id": "9641",
+   "corpus": "motor",
+   "largo": 827
+  },
+  {
+   "estrato": "vias",
+   "fila": 21739,
+   "chunk_id": "11335",
+   "corpus": "motor",
+   "largo": 855
+  },
+  {
+   "estrato": "vias",
+   "fila": 13385,
+   "chunk_id": "2943",
+   "corpus": "motor",
+   "largo": 800
+  },
+  {
+   "estrato": "vias",
+   "fila": 11559,
+   "chunk_id": "963",
+   "corpus": "motor",
+   "largo": 2970
+  },
+  {
+   "estrato": "vias",
+   "fila": 19742,
+   "chunk_id": "9338",
+   "corpus": "motor",
+   "largo": 942
+  },
+  {
+   "estrato": "vias",
+   "fila": 20341,
+   "chunk_id": "9937",
+   "corpus": "motor",
+   "largo": 899
+  },
+  {
+   "estrato": "vias",
+   "fila": 12432,
+   "chunk_id": "1856",
+   "corpus": "motor",
+   "largo": 1057
+  },
+  {
+   "estrato": "vias",
+   "fila": 15052,
+   "chunk_id": "4648",
+   "corpus": "motor",
+   "largo": 1020
+  },
+  {
+   "estrato": "vias",
+   "fila": 23261,
+   "chunk_id": "12857",
+   "corpus": "motor",
+   "largo": 899
+  },
+  {
+   "estrato": "vias",
+   "fila": 13813,
+   "chunk_id": "3371",
+   "corpus": "motor",
+   "largo": 1047
+  },
+  {
+   "estrato": "vias",
+   "fila": 18029,
+   "chunk_id": "7625",
+   "corpus": "motor",
+   "largo": 800
+  },
+  {
+   "estrato": "vias",
+   "fila": 21319,
+   "chunk_id": "10915",
+   "corpus": "motor",
+   "largo": 891
+  },
+  {
+   "estrato": "vias",
+   "fila": 11551,
+   "chunk_id": "955",
+   "corpus": "motor",
+   "largo": 3489
+  },
+  {
+   "estrato": "vias",
+   "fila": 11681,
+   "chunk_id": "1088",
+   "corpus": "motor",
+   "largo": 1659
+  }
+ ]
+}
