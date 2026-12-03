@@ -17,7 +17,8 @@ from .lab_agregados import AgregadoGrueso, AgregadoFino, DisenoMezclaACI
 from .resistencia_corte import (  # noqa: F401  (#447)
     ProbetaCorteDirecto, SolicitudCorteDirecto, EnsayoTriaxial, SolicitudTriaxial, corte_directo, triaxial,
 )
-from .schemas_salida import ResultadoCorteDirecto, ResultadoTriaxial  # noqa: F401
+from .schemas_salida import ResultadoCorteDirecto, ResultadoTriaxial, ResultadoConsolidacion  # noqa: F401
+from .consolidacion import SolicitudConsolidacion, consolidacion  # noqa: F401  (#447 F3)
 
 
 def consultar_zona_sismica(req: ZonaSismicaRequest) -> dict:
@@ -120,5 +121,5 @@ __all__ = [
     "clasificar_suelo_uscs", "clasificar_suelo_aashto", "analizar_proctor", "analizar_cbr",
     "analizar_granulometria", "verificar_agregado_grueso", "verificar_agregado_fino", "disenar_mezcla_aci",
     "SolicitudCorteDirecto", "SolicitudTriaxial", "corte_directo", "triaxial",
-    "ResultadoCorteDirecto", "ResultadoTriaxial",
+    "ResultadoCorteDirecto", "ResultadoTriaxial", "SolicitudConsolidacion", "consolidacion", "ResultadoConsolidacion",
 ]

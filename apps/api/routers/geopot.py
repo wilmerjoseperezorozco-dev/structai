@@ -138,6 +138,12 @@ def endpoint_triaxial(request: Request, req: motor_geopot.SolicitudTriaxial, use
         raise HTTPException(status_code=422, detail=str(e))
 
 
+@router.post("/laboratorio/suelos/consolidacion", response_model=motor_geopot.ResultadoConsolidacion, summary="Consolidación unidimensional: Cc, Cr, σ'p (Casagrande y Pacheco Silva), OCR y Cv (Taylor y Casagrande) (INV E-151)")
+@limiter.limit("30/minute")
+def endpoint_consolidacion(request: Request, req: motor_geopot.SolicitudConsolidacion, user: AuthenticatedUser = Depends(get_current_user)):
+    return motor_geopot.consolidacion(req)
+
+
 # ── Laboratorio: agregados y mezcla ──────────────────────────────────────────
 
 @router.post("/laboratorio/agregados/grueso", response_model=motor_geopot.AgregadoGruesoResponse, summary="Verificación de agregado grueso (NTC 174/237/218)")

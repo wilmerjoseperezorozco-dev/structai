@@ -317,6 +317,18 @@ class EnvolventeMohrCoulomb(_ValorCorte):
     cohesion_impuesta: bool = Field(description="True si c = 0 fue declarado o es el ajuste informativo por el origen")
 
 
+class ResistenciaParaMotores(_ValorCorte):
+    """F4: los nombres de campo son los mismos de los esquemas de entrada de geotecnia y pilotes."""
+    condicion: Literal["drenada", "no_drenada", "total"]
+    c_kpa: float
+    phi_deg: float
+    su_kpa: Optional[float] = None
+    se_c_kpa: Optional[float] = None
+    se_phi_deg: Optional[float] = None
+    origen: str = Field(description="Ensayo, muestra, envolvente y método: trazabilidad al laboratorio")
+    motores_que_lo_aceptan: List[str] = Field(description="Rutas cuyos rangos de entrada admiten estos valores")
+
+
 class ValorCorteDirecto(_ValorCorte):
     id_muestra: str
     n_probetas: int
@@ -324,6 +336,7 @@ class ValorCorteDirecto(_ValorCorte):
     pico_por_origen: Optional[EnvolventeMohrCoulomb] = Field(None, description="Solo si c de pico salió negativo")
     residual: Optional[EnvolventeMohrCoulomb] = None
     residual_por_origen: Optional[EnvolventeMohrCoulomb] = None
+    para_motores: Optional[ResistenciaParaMotores] = None
 
 
 class CirculoMohr(_ValorCorte):
@@ -345,6 +358,7 @@ class ValorTriaxial(_ValorCorte):
     envolvente_efectiva_por_origen: Optional[EnvolventeMohrCoulomb] = None
     su_kpa: Optional[float] = Field(None, description="Solo UU: resistencia no drenada promedio")
     su_desviacion_kpa: Optional[float] = None
+    para_motores: Optional[ResistenciaParaMotores] = None
 
 
 class ResultadoCorteDirecto(ResultadoMotor):
@@ -353,3 +367,52 @@ class ResultadoCorteDirecto(ResultadoMotor):
 
 class ResultadoTriaxial(ResultadoMotor):
     valor: ValorTriaxial
+
+
+# ── Consolidación (#447 F3) ─────────────────────────────────────────────────
+
+class CompresibilidadConsolidacion(_ValorCorte):
+    cc: float
+    se_cc: Optional[float] = None
+    r2_tramo_virgen: Optional[float] = None
+    puntos_tramo_virgen: int
+    cr: Optional[float] = None
+    origen_cr: Optional[str] = None
+    sigma_p_casagrande_kpa: Optional[float] = None
+    sigma_p_pacheco_silva_kpa: Optional[float] = None
+    sigma_p_kpa: Optional[float] = Field(None, description="El menor de los dos métodos (regla conservadora)")
+    ocr: Optional[float] = None
+
+
+class CvEscalon(_ValorCorte):
+    sigma_v_kpa: float
+    altura_drenaje_mm: float
+    t90_taylor_min: Optional[float] = None
+    cv_taylor_m2_dia: Optional[float] = None
+    t50_casagrande_min: Optional[float] = None
+    cv_casagrande_m2_dia: Optional[float] = None
+
+
+class ConsolidacionParaMotores(_ValorCorte):
+    """F4: mismos nombres que EstratoArcilla de geotecnia y EstratoCompresible de pilotes."""
+    sigma_p_kpa: float
+    cc: float
+    cr: Optional[float] = None
+    e0: float
+    cv_m2_dia: Optional[float] = None
+    se_cc: Optional[float] = None
+    sigma_p_rango_kpa: List[float] = Field(description="σ'p de cada método disponible")
+    origen: str
+    motores_que_lo_aceptan: List[str]
+
+
+class ValorConsolidacion(_ValorCorte):
+    id_muestra: str
+    e0: float
+    compresibilidad: CompresibilidadConsolidacion
+    cv_por_escalon: List[CvEscalon]
+    para_motores: Optional[ConsolidacionParaMotores] = None
+
+
+class ResultadoConsolidacion(ResultadoMotor):
+    valor: ValorConsolidacion

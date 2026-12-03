@@ -177,6 +177,37 @@ def _avisos_envolvente(e: Optional[sal.EnvolventeMohrCoulomb], nombre: str) -> L
 _DISCLAIMER = "El FS del motor nunca reemplaza el estudio de suelos ni la firma del ingeniero."
 
 
+# ── F4: enlace con los motores que consumen c, φ y su ───────────────────────
+
+def _aceptan(condicion: str, c: float, phi: float, su: Optional[float]) -> List[str]:
+    """Rutas cuyos esquemas de entrada aceptan estos valores (rangos copiados de geotecnia y pilotes)."""
+    out = []
+    if condicion == "no_drenada":
+        if su is not None and 0 < su:
+            out.append("/geotecnia/portante")
+        if su is not None and 0 < su <= 1000:
+            out.append("/pilotes/capacidad")
+        return out
+    if condicion == "drenada":
+        if c >= 0 and 0 <= phi <= 45:
+            out.append("/geotecnia/portante")
+        if 0 <= c <= 500 and 0 < phi < 50:
+            out.append("/pilotes/capacidad")
+    return out
+
+
+def para_motores(e: Optional[sal.EnvolventeMohrCoulomb], origen_e: Optional[sal.EnvolventeMohrCoulomb],
+                 condicion: str, origen: str) -> Optional[sal.ResistenciaParaMotores]:
+    """Regla preregistrada: si c < 0 pasa el ajuste por el origen (c = 0); CU sin u pasa como 'total'."""
+    usar = origen_e if (e is not None and e.c_kpa < 0 and origen_e is not None) else e
+    if usar is None:
+        return None
+    return sal.ResistenciaParaMotores(
+        condicion=condicion, c_kpa=usar.c_kpa, phi_deg=usar.phi_grados, su_kpa=None, se_c_kpa=usar.se_c_kpa,
+        se_phi_deg=usar.se_phi_grados, origen=f"{origen}; {usar.metodo}",
+        motores_que_lo_aceptan=_aceptan(condicion, usar.c_kpa, usar.phi_grados, None))
+
+
 # ── Corte directo ───────────────────────────────────────────────────────────
 
 def _ajuste_tau(sig: List[float], tau: List[float], cero: bool, nombre: str):
@@ -202,8 +233,10 @@ def corte_directo(s: SolicitudCorteDirecto) -> sal.ResultadoCorteDirecto:
     avisos += _avisos_envolvente(pico, "Pico")
     if residual is not None:
         avisos += _avisos_envolvente(residual, "Residual")
+    pm = para_motores(pico, pico_origen, "drenada", f"corte directo {s.id_muestra or '(sin id)'}, pico")
     valor = sal.ValorCorteDirecto(id_muestra=s.id_muestra, n_probetas=len(s.probetas), pico=pico,
-                                  pico_por_origen=pico_origen, residual=residual, residual_por_origen=residual_origen)
+                                  pico_por_origen=pico_origen, residual=residual, residual_por_origen=residual_origen,
+                                  para_motores=pm)
     return sal.ResultadoCorteDirecto(
         valor=valor, unidad_si="kPa, grados",
         ecuacion="τ = c + σ·tan φ (mínimos cuadrados); σφ = σb/(1 + b²)",
@@ -253,6 +286,10 @@ def triaxial(s: SolicitudTriaxial) -> sal.ResultadoTriaxial:
                 avisos.append("Los ensayos UU difieren más de 15 % entre sí: la muestra puede no estar saturada o ser "
                               "heterogénea; su promedio no representa bien el estrato.")
         ecuacion = "φu = 0; su = (σ1 − σ3)/2 promedio"
+        valor["para_motores"] = sal.ResistenciaParaMotores(
+            condicion="no_drenada", c_kpa=su, phi_deg=0.0, su_kpa=su, se_c_kpa=None, se_phi_deg=None,
+            origen=f"triaxial UU {s.id_muestra or '(sin id)'}; su promedio (c = su, φ = 0)",
+            motores_que_lo_aceptan=_aceptan("no_drenada", su, 0.0, su))
     else:
         if s.tipo == "CU":
             tot, tot_origen = _ajuste_pq(totales, s.cohesion_nula, "Totales")
@@ -270,6 +307,13 @@ def triaxial(s: SolicitudTriaxial) -> sal.ResultadoTriaxial:
             avisos.append("CU sin presión de poros: solo hay envolvente en totales; para c' y φ' mida u en la falla.")
         if len(s.ensayos) < 3:
             avisos.append(f"Solo {len(s.ensayos)} ensayo(s): la práctica pide al menos 3 presiones de cámara.")
+        ident = f"triaxial {s.tipo} {s.id_muestra or '(sin id)'}"
+        if valor.get("envolvente_efectiva") is not None:
+            valor["para_motores"] = para_motores(valor["envolvente_efectiva"], valor.get("envolvente_efectiva_por_origen"),
+                                                 "drenada", f"{ident}, efectivos")
+        elif valor.get("envolvente_total") is not None:
+            valor["para_motores"] = para_motores(valor["envolvente_total"], valor.get("envolvente_total_por_origen"),
+                                                 "total", f"{ident}, totales (no sirve para diseño drenado)")
         ecuacion = "q = a + p·tan α; sen φ = tan α; c = a/cos φ (p = (σ1+σ3)/2, q = (σ1−σ3)/2)"
     return sal.ResultadoTriaxial(
         valor=sal.ValorTriaxial(**valor), unidad_si="kPa, grados", ecuacion=ecuacion,
