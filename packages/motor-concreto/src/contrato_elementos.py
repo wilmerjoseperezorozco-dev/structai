@@ -138,7 +138,9 @@ def viga_contrato(s: SolicitudVigaConcreto) -> sal.ResultadoVigaConcreto:
         referencia_normativa="NSR-10 C.9.3, C.10.2–C.10.5, C.11.4, C.21.3.4, C.21.5",
         supuestos=["Una capa de barras por cara, mismo diámetro arriba y abajo, barras continuas en toda la luz.",
                    "Estribos de 2 ramas; sin axial, sin torsión, sin empalmes ni anclajes, sin deflexiones (#292).",
-                   "Las demandas las trae el ingeniero desde su análisis; el motor no las verifica."],
+                   "Las demandas las trae el ingeniero desde su análisis; el motor no las verifica.",
+                   "En DES no verifica el nudo viga-columna (refuerzo transversal y cortante del nudo, C.21.7.3 y C.21.7.4; #418).",
+                   "En DMO/DES el acero debe cumplir NTC 2289 (A706) con los límites de C.21.1.5.2; el motor no lo verifica."],
         en_borde_dominio=bool(disenos) and _utilizacion(disenos[0].verificaciones) >= _UTILIZACION_BORDE,
         advertencias=avisos)
 

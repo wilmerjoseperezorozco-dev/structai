@@ -1,0 +1,674 @@
+{
+ "elemento": "viga DES (diseno_viga, sismo_viga, endpoint /concreto/viga)",
+ "fuente": "NSR-10, PDF oficial del Decreto 926 de 2010 (solo numeral, página y etiqueta propia; sin texto de la norma)",
+ "issue": 473,
+ "fecha": "2026-12-03",
+ "inventario": "todos los numerales de C.7.11, C.21.1, C.21.5 y C.21.7 que aparecen en el PDF (verificado con --inventario)",
+ "hallazgos_al_inventariar": {
+  "pendiente_seguridad": [
+   474,
+   475,
+   476
+  ],
+  "declaracion_agregada": "C.21.7.3–C.21.7.4 (nudo) y C.21.1.5.2 (acero NTC 2289): el endpoint de viga no los declaraba; se agregaron a sus supuestos en este PR"
+ },
+ "numerales": [
+  {
+   "numeral": "C.7.11",
+   "pagina": 360,
+   "etiqueta": "refuerzo transversal de elementos a flexión",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.7.11.1",
+   "pagina": 360,
+   "etiqueta": "estribos que confinan refuerzo a compresión",
+   "estado": "no_aplica",
+   "seguridad": false,
+   "razon": "el motor no cuenta refuerzo a compresión en la resistencia (φMn con As de tracción)"
+  },
+  {
+   "numeral": "C.7.11.2",
+   "pagina": 360,
+   "etiqueta": "estribos cerrados con flexión reversible",
+   "estado": "fuera_de_alcance",
+   "seguridad": false,
+   "razon": "detalle: el motor cuantifica estribos cerrados (figuras_acero.estribo_cerrado); no hay verificación explícita"
+  },
+  {
+   "numeral": "C.7.11.3",
+   "pagina": 360,
+   "etiqueta": "estribos cerrados en torsión",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "sin torsión",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "sin axial, sin torsión"
+   }
+  },
+  {
+   "numeral": "C.21.1",
+   "pagina": 477,
+   "etiqueta": "requisitos generales de C.21",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.1",
+   "pagina": 477,
+   "etiqueta": "alcance",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.1.1",
+   "pagina": 477,
+   "etiqueta": "alcance del capítulo",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.1.2",
+   "pagina": 477,
+   "etiqueta": "capacidad de disipación según el Título A",
+   "estado": "no_aplica",
+   "seguridad": false,
+   "razon": "la asigna el ingeniero con el Título A; el motor recibe el nivel (DMI/DMO/DES) como dato"
+  },
+  {
+   "numeral": "C.21.1.1.3",
+   "pagina": 477,
+   "etiqueta": "C.1 a C.19 y C.22 además de C.21",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.1.4",
+   "pagina": 477,
+   "etiqueta": "DMI cumple C.21.1.2",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.1.5",
+   "pagina": 477,
+   "etiqueta": "DMO cumple C.21.1.2 a C.21.1.8",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.1.6",
+   "pagina": 477,
+   "etiqueta": "DES cumple C.21.1.2 a C.21.1.8 y C.21.11 a C.21.13",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.1.7",
+   "pagina": 477,
+   "etiqueta": "secciones aplicables por sistema",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.1.8",
+   "pagina": 477,
+   "etiqueta": "sistemas no conformes con evidencia experimental",
+   "estado": "no_aplica",
+   "seguridad": false,
+   "razon": "el motor solo diseña sistemas conformes con C.21"
+  },
+  {
+   "numeral": "C.21.1.2",
+   "pagina": 478,
+   "etiqueta": "análisis y diseño",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.2.1",
+   "pagina": 478,
+   "etiqueta": "interacción de todos los elementos en el análisis",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "el análisis lo hace el ingeniero; el motor recibe demandas",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "Las demandas las trae el ingeniero desde su análisis"
+   }
+  },
+  {
+   "numeral": "C.21.1.2.2",
+   "pagina": 478,
+   "etiqueta": "elementos rígidos no sísmicos en el análisis",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "el análisis lo hace el ingeniero; el motor recibe demandas",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "Las demandas las trae el ingeniero desde su análisis"
+   }
+  },
+  {
+   "numeral": "C.21.1.2.3",
+   "pagina": 478,
+   "etiqueta": "elementos bajo la base cumplen C.21",
+   "estado": "no_aplica",
+   "seguridad": false,
+   "razon": "el motor no distingue la posición respecto a la base; el mismo diseño aplica arriba y abajo"
+  },
+  {
+   "numeral": "C.21.1.3",
+   "pagina": 478,
+   "etiqueta": "φ según C.9.3.4 (cortante 0,60 si Vn < V de Mn)",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_diseno_viga.py::test_cortante_por_capacidad_des_coincide_con_calculo_independiente"
+  },
+  {
+   "numeral": "C.21.1.4",
+   "pagina": 478,
+   "etiqueta": "concreto en DMO y DES",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.4.1",
+   "pagina": 478,
+   "etiqueta": "alcance de C.21.1.4",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.4.2",
+   "pagina": 478,
+   "etiqueta": "f'c ≥ 21 MPa",
+   "estado": "pendiente",
+   "seguridad": true,
+   "issue": 474
+  },
+  {
+   "numeral": "C.21.1.4.3",
+   "pagina": 478,
+   "etiqueta": "concreto liviano f'c ≤ 35 MPa",
+   "estado": "no_aplica",
+   "seguridad": false,
+   "razon": "el motor solo modela concreto de peso normal"
+  },
+  {
+   "numeral": "C.21.1.5",
+   "pagina": 478,
+   "etiqueta": "refuerzo en DMO y DES",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.5.1",
+   "pagina": 478,
+   "etiqueta": "alcance de C.21.1.5",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.5.2",
+   "pagina": 478,
+   "etiqueta": "acero NTC 2289 (A706), fy real ≤ fy+125, fu/fy ≥ 1,25",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "especificación de material; el motor no recibe certificados del acero",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "NTC 2289"
+   }
+  },
+  {
+   "numeral": "C.21.1.5.3",
+   "pagina": 478,
+   "etiqueta": "acero de preesfuerzo",
+   "estado": "no_aplica",
+   "seguridad": false,
+   "razon": "sin preesfuerzo"
+  },
+  {
+   "numeral": "C.21.1.5.4",
+   "pagina": 478,
+   "etiqueta": "fyt de confinamiento ≤ 700 MPa",
+   "estado": "implementado",
+   "seguridad": false,
+   "test": "packages/motor-concreto/tests/test_contrato_elementos.py::test_fyt_tope_c_21_1_5_4"
+  },
+  {
+   "numeral": "C.21.1.5.5",
+   "pagina": 479,
+   "etiqueta": "fy y fyt de cortante según C.11.4.2 (≤ 420)",
+   "estado": "pendiente",
+   "seguridad": true,
+   "issue": 475
+  },
+  {
+   "numeral": "C.21.1.6",
+   "pagina": 479,
+   "etiqueta": "empalmes mecánicos",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.6.1",
+   "pagina": 479,
+   "etiqueta": "empalmes mecánicos tipo 1 y 2",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "sin empalmes",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "sin empalmes ni anclajes"
+   }
+  },
+  {
+   "numeral": "C.21.1.6.2",
+   "pagina": 479,
+   "etiqueta": "tipo 1 fuera de 2h",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "sin empalmes",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "sin empalmes ni anclajes"
+   }
+  },
+  {
+   "numeral": "C.21.1.7",
+   "pagina": 479,
+   "etiqueta": "empalmes soldados",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.1.7.1",
+   "pagina": 479,
+   "etiqueta": "empalmes soldados fuera de 2h",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "sin empalmes",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "sin empalmes ni anclajes"
+   }
+  },
+  {
+   "numeral": "C.21.1.7.2",
+   "pagina": 479,
+   "etiqueta": "no soldar estribos al refuerzo longitudinal",
+   "estado": "fuera_de_alcance",
+   "seguridad": false,
+   "razon": "práctica constructiva, no afecta el diseño elegido"
+  },
+  {
+   "numeral": "C.21.1.8",
+   "pagina": 479,
+   "etiqueta": "anclajes al concreto (C-D.3.3)",
+   "estado": "no_aplica",
+   "seguridad": false,
+   "razon": "anclajes postinstalados o embebidos; la viga no los tiene"
+  },
+  {
+   "numeral": "C.21.5",
+   "pagina": 484,
+   "etiqueta": "elementos a flexión DES",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.5.1",
+   "pagina": 484,
+   "etiqueta": "alcance",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.5.1.1",
+   "pagina": 484,
+   "etiqueta": "Pu ≤ Ag·f'c/10",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "el motor supone viga sin axial",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "sin axial, sin torsión"
+   }
+  },
+  {
+   "numeral": "C.21.5.1.2",
+   "pagina": 484,
+   "etiqueta": "ln ≥ 4d",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_diseno_viga.py::test_luz_libre_menor_de_4d_no_admite_diseno_sismico"
+  },
+  {
+   "numeral": "C.21.5.1.3",
+   "pagina": 484,
+   "etiqueta": "bw ≥ mín(0,3h; 250 mm)",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_diseno_viga.py::test_ancho_minimo_des_es_el_menor_entre_0_3h_y_250"
+  },
+  {
+   "numeral": "C.21.5.1.4",
+   "pagina": 484,
+   "etiqueta": "bw ≤ c2 + 2·mín(c2; 0,75·c1)",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_diseno_viga.py::test_ancho_maximo_por_la_columna_c_21_5_1_4"
+  },
+  {
+   "numeral": "C.21.5.2",
+   "pagina": 484,
+   "etiqueta": "refuerzo longitudinal",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.5.2.1",
+   "pagina": 484,
+   "etiqueta": "As mín, ρ ≤ 0,025, 2 barras continuas",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_sismo_viga.py::test_sin_barras_superiores_incumple_continuidad"
+  },
+  {
+   "numeral": "C.21.5.2.2",
+   "pagina": 484,
+   "etiqueta": "Mn⁺ ≥ Mn⁻/2 en la cara; ≥ 1/4 en toda sección",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_diseno_viga.py::test_relacion_momento_positivo_negativo_se_respeta_en_des_y_dmo"
+  },
+  {
+   "numeral": "C.21.5.2.3",
+   "pagina": 484,
+   "etiqueta": "traslapos confinados (s ≤ d/4, 100 mm), fuera de nudos y de 2h",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "sin empalmes",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "sin empalmes ni anclajes"
+   }
+  },
+  {
+   "numeral": "C.21.5.2.4",
+   "pagina": 485,
+   "etiqueta": "empalmes mecánicos y soldados",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "sin empalmes",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "sin empalmes ni anclajes"
+   }
+  },
+  {
+   "numeral": "C.21.5.2.5",
+   "pagina": 485,
+   "etiqueta": "preesfuerzo",
+   "estado": "no_aplica",
+   "seguridad": false,
+   "razon": "sin preesfuerzo"
+  },
+  {
+   "numeral": "C.21.5.3",
+   "pagina": 485,
+   "etiqueta": "refuerzo transversal",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.5.3.1",
+   "pagina": 485,
+   "etiqueta": "confinamiento en 2h desde la cara",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_diseno_viga.py::test_estribos_confinamiento_2h_primero_a_50_mm"
+  },
+  {
+   "numeral": "C.21.5.3.2",
+   "pagina": 485,
+   "etiqueta": "primero a 50 mm; s ≤ mín(d/4; 8db; 24dest; 300)",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_diseno_viga.py::test_estribos_confinamiento_2h_primero_a_50_mm"
+  },
+  {
+   "numeral": "C.21.5.3.3",
+   "pagina": 485,
+   "etiqueta": "soporte lateral de barras (C.7.10.5.3)",
+   "estado": "pendiente",
+   "seguridad": true,
+   "issue": 476
+  },
+  {
+   "numeral": "C.21.5.3.4",
+   "pagina": 485,
+   "etiqueta": "fuera de la zona: s ≤ d/2 con ganchos sísmicos",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_diseno_viga.py::test_estribos_confinamiento_2h_primero_a_50_mm"
+  },
+  {
+   "numeral": "C.21.5.3.5",
+   "pagina": 485,
+   "etiqueta": "estribos de cortante en la zona son cerrados",
+   "estado": "fuera_de_alcance",
+   "seguridad": false,
+   "razon": "detalle: el motor cuantifica todos los estribos de la zona como cerrados con gancho sísmico"
+  },
+  {
+   "numeral": "C.21.5.3.6",
+   "pagina": 486,
+   "etiqueta": "estribo en dos piezas con gancho suplementario",
+   "estado": "fuera_de_alcance",
+   "seguridad": false,
+   "razon": "detalle de figurado (figuras_acero.gancho_suplementario)"
+  },
+  {
+   "numeral": "C.21.5.4",
+   "pagina": 486,
+   "etiqueta": "cortante",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.5.4.1",
+   "pagina": 486,
+   "etiqueta": "Ve con Mpr y cargas gravitacionales",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_sismo_viga.py::test_cortante_por_capacidad_a_mano"
+  },
+  {
+   "numeral": "C.21.5.4.2",
+   "pagina": 486,
+   "etiqueta": "Vc = 0 si el cortante sísmico ≥ Ve/2",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_sismo_viga.py::test_vc_se_anula_si_el_cortante_sismico_es_la_mitad_o_mas_de_ve"
+  },
+  {
+   "numeral": "C.21.7",
+   "pagina": 489,
+   "etiqueta": "nudos DES",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.7.1",
+   "pagina": 489,
+   "etiqueta": "alcance",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.7.2",
+   "pagina": 489,
+   "etiqueta": "requisitos generales",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.7.2.1",
+   "pagina": 489,
+   "etiqueta": "fuerza del refuerzo de viga = 1,25·fy",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_sismo_viga.py::test_momento_probable_a_mano"
+  },
+  {
+   "numeral": "C.21.7.2.2",
+   "pagina": 489,
+   "etiqueta": "barra de viga anclada hasta la cara lejana del núcleo",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "sin anclajes",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "sin empalmes ni anclajes"
+   }
+  },
+  {
+   "numeral": "C.21.7.2.3",
+   "pagina": 489,
+   "etiqueta": "columna ≥ 20·db de la barra de viga",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_diseno_viga.py::test_nudo_des_columna_20_db_c_21_7_2_3"
+  },
+  {
+   "numeral": "C.21.7.3",
+   "pagina": 489,
+   "etiqueta": "refuerzo transversal del nudo",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.7.3.1",
+   "pagina": 489,
+   "etiqueta": "refuerzo transversal del nudo (C.21.6.4)",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "el nudo no se diseña (#418)",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "no verifica el nudo"
+   }
+  },
+  {
+   "numeral": "C.21.7.3.2",
+   "pagina": 489,
+   "etiqueta": "reducción con cuatro vigas",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "el nudo no se diseña (#418)",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "no verifica el nudo"
+   }
+  },
+  {
+   "numeral": "C.21.7.3.3",
+   "pagina": 489,
+   "etiqueta": "confinamiento de barras de viga fuera del núcleo",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "el nudo no se diseña (#418)",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "no verifica el nudo"
+   }
+  },
+  {
+   "numeral": "C.21.7.4",
+   "pagina": 489,
+   "etiqueta": "cortante del nudo",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.7.4.1",
+   "pagina": 490,
+   "etiqueta": "Vn del nudo 1,7/1,2/1,0·√f'c·Aj",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "el nudo no se diseña (#418)",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "no verifica el nudo"
+   }
+  },
+  {
+   "numeral": "C.21.7.4.2",
+   "pagina": 490,
+   "etiqueta": "concreto liviano en el nudo",
+   "estado": "no_aplica",
+   "seguridad": false,
+   "razon": "solo concreto de peso normal"
+  },
+  {
+   "numeral": "C.21.7.5",
+   "pagina": 490,
+   "etiqueta": "desarrollo en tracción en el nudo",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.21.7.5.1",
+   "pagina": 490,
+   "etiqueta": "ldh con gancho de 90°",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "sin anclajes",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "sin empalmes ni anclajes"
+   }
+  },
+  {
+   "numeral": "C.21.7.5.2",
+   "pagina": 490,
+   "etiqueta": "ld de barra recta",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "sin anclajes",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "sin empalmes ni anclajes"
+   }
+  },
+  {
+   "numeral": "C.21.7.5.3",
+   "pagina": 490,
+   "etiqueta": "barras rectas a través del núcleo",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "sin anclajes",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "sin empalmes ni anclajes"
+   }
+  },
+  {
+   "numeral": "C.21.7.5.4",
+   "pagina": 491,
+   "etiqueta": "barras con cabeza",
+   "estado": "fuera_de_alcance",
+   "seguridad": true,
+   "razon": "sin anclajes",
+   "declarado_en": {
+    "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+    "texto": "sin empalmes ni anclajes"
+   }
+  }
+ ]
+}

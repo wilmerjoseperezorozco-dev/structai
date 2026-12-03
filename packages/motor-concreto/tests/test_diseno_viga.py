@@ -32,6 +32,14 @@ def test_cortante_por_capacidad_des_coincide_con_calculo_independiente():
     ve = (m_sup + m_inf) / 5.6 + 36.0 * 5.6 / 2
     v = next(v for v in x.verificaciones if v.nombre.startswith("Cortante por capacidad"))
     assert v.demanda == pytest.approx(max(ve, 150.0), rel=1e-9)
+    # C.21.1.3 → C.9.3.4(a): φ = 0,75 solo vale si Vn ≥ el cortante que desarrolla Mn (si no, φ = 0,60). Con Ve por
+    # capacidad (Mpr = 1,25·fy) y φ·Vn ≥ Ve, se cumple con margen; aquí se comprueba en todos los diseños y niveles. #473.
+    for nivel in ("DES", "DMO"):
+        for x in disenar(300, 600, DEM, nivel, M):
+            d = 600 - 40 - DIAMETRO_MM[x.estribo_dia] - DIAMETRO_MM[x.dia] / 2
+            v_mn = (mn(x.n_sup * AREA_MM2[x.dia], 300, d, 420.0) + mn(x.n_inf * AREA_MM2[x.dia], 300, d, 420.0)) / 5.6 + 36.0 * 5.6 / 2
+            vc = next(v for v in x.verificaciones if v.nombre.startswith("Cortante por capacidad"))
+            assert vc.capacidad / 0.75 >= v_mn
 
 
 def test_dmo_usa_mn_y_des_usa_mpr_asi_que_des_pide_mas_cortante():
@@ -52,6 +60,7 @@ def test_ancho_minimo_dmo_200():
 
 
 def test_ancho_minimo_des_es_el_menor_entre_0_3h_y_250():
+    """C.21.5.1.3."""
     # h=1200 -> min(360; 250) = 250: b=240 no cumple ; h=600 -> min(180; 250) = 180: b=190 pasa la geometria
     assert disenar(240, 1200, DEM, "DES", M) == []
     assert disenar(190, 600, DEM, "DES", M) != []
@@ -78,6 +87,7 @@ def test_nudo_des_columna_20_db_c_21_7_2_3():
 
 
 def test_luz_libre_menor_de_4d_no_admite_diseno_sismico():
+    """C.21.5.1.2: ln ≥ 4d."""
     corta = DemandaViga(2.0, 180, 90, 100, 150, 100, 36, 90)
     assert disenar(300, 600, corta, "DES", M) == []
     assert disenar(300, 600, corta, "DMI", M) != []
@@ -89,6 +99,7 @@ def test_demanda_imposible_devuelve_vacio_por_cuantia_o_espacio():
 
 
 def test_relacion_momento_positivo_negativo_se_respeta_en_des_y_dmo():
+    """C.21.5.2.2 (DES) y C.21.3.4.4 (DMO)."""
     for nivel, k in (("DES", 0.5), ("DMO", 1 / 3)):
         for x in disenar(300, 600, DEM, nivel, M):
             d = 600 - 40 - DIAMETRO_MM[x.estribo_dia] - DIAMETRO_MM[x.dia] / 2
@@ -103,3 +114,16 @@ def test_confinamiento_es_mas_cerrado_que_la_zona_central_en_sismico():
 def test_nivel_invalido():
     with pytest.raises(ValueError):
         disenar(300, 600, DEM, "DXX", M)
+
+
+def test_estribos_confinamiento_2h_primero_a_50_mm():
+    """C.21.5.3.1 (2h desde la cara), C.21.5.3.2 (primero a 50 mm; s ≤ mín(d/4; 8db; 24dest; 300)) y C.21.5.3.4 (centro ≤ d/2).
+
+    A mano: ln = 5000, h = 500, s_conf = 100, s_centro = 200 → zona de 1000 mm a cada lado con ⌈950/100⌉ + 1 = 11
+    estribos, y ⌈3000/200⌉ − 1 = 14 en el centro: 36. #473."""
+    from src.diseno_viga import _d, contar_estribos
+    assert contar_estribos(5000, 500, 100, 200, True) == 2 * 11 + 14
+    for x in disenar(300, 600, DEM, "DES", M, columna_c1=500, columna_c2=500):
+        d = _d(600, x.dia, x.estribo_dia, 40.0)
+        assert x.s_conf <= min(d / 4, 8 * DIAMETRO_MM[x.dia], 24 * DIAMETRO_MM[x.estribo_dia], 300) + 1e-9
+        assert x.s_centro <= d / 2 + 1e-9
