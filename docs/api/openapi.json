@@ -1855,6 +1855,51 @@
     "title": "CasoIn",
     "type": "object"
    },
+   "CaudalIdeamResponse": {
+    "properties": {
+     "departamento": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Departamento"
+     },
+     "municipio": {
+      "title": "Municipio",
+      "type": "string"
+     },
+     "nota": {
+      "title": "Nota",
+      "type": "string"
+     },
+     "registros": {
+      "description": "Caudal medio mensual por estación, con las columnas de la fuente",
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Registros",
+      "type": "array"
+     },
+     "total_registros": {
+      "title": "Total Registros",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "municipio",
+     "departamento",
+     "total_registros",
+     "registros",
+     "nota"
+    ],
+    "title": "CaudalIdeamResponse",
+    "type": "object"
+   },
    "CaudalesRequest": {
     "properties": {
      "altura_msnm": {
@@ -3503,6 +3548,51 @@
      "aviso_responsabilidad"
     ],
     "title": "EscombrosResponse",
+    "type": "object"
+   },
+   "EstacionesIdeamResponse": {
+    "properties": {
+     "departamento": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Departamento"
+     },
+     "estaciones": {
+      "description": "Registros del Catálogo Nacional de Estaciones del IDEAM, con las columnas de la fuente",
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Estaciones",
+      "type": "array"
+     },
+     "municipio": {
+      "title": "Municipio",
+      "type": "string"
+     },
+     "nota": {
+      "title": "Nota",
+      "type": "string"
+     },
+     "total_estaciones": {
+      "title": "Total Estaciones",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "municipio",
+     "departamento",
+     "total_estaciones",
+     "estaciones",
+     "nota"
+    ],
+    "title": "EstacionesIdeamResponse",
     "type": "object"
    },
    "EstadisticaEdad": {
@@ -7825,6 +7915,39 @@
     "title": "PortfolioRequest",
     "type": "object"
    },
+   "PrecipitacionIdeamResponse": {
+    "properties": {
+     "municipio": {
+      "title": "Municipio",
+      "type": "string"
+     },
+     "nota": {
+      "title": "Nota",
+      "type": "string"
+     },
+     "observaciones": {
+      "description": "Observaciones crudas del IDEAM, sin validar por la fuente",
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Observaciones",
+      "type": "array"
+     },
+     "total_observaciones": {
+      "title": "Total Observaciones",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "municipio",
+     "total_observaciones",
+     "observaciones",
+     "nota"
+    ],
+    "title": "PrecipitacionIdeamResponse",
+    "type": "object"
+   },
    "PresentacionPigmento": {
     "enum": [
      "polvo",
@@ -8966,6 +9089,29 @@
      "estados_limite"
     ],
     "title": "SaludAceroFrio",
+    "type": "object"
+   },
+   "SaludAquAI": {
+    "properties": {
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     },
+     "norma_base": {
+      "title": "Norma Base",
+      "type": "string"
+     }
+    },
+    "required": [
+     "estado",
+     "motor",
+     "norma_base"
+    ],
+    "title": "SaludAquAI",
     "type": "object"
    },
    "SaludEscombros": {
@@ -14856,7 +15002,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/CaudalIdeamResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -14913,7 +15061,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/EstacionesIdeamResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -14964,7 +15114,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/PrecipitacionIdeamResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -15046,11 +15198,9 @@
     "responses": {
      "200": {
       "content": {
-       "application/json": {
-        "schema": {}
-       }
+       "application/pdf": {}
       },
-      "description": "Successful Response"
+      "description": "Memoria de cálculo en PDF"
      },
      "422": {
       "content": {
@@ -15076,7 +15226,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludAquAI"
+        }
        }
       },
       "description": "Successful Response"
@@ -15105,7 +15257,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -15144,7 +15298,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -15183,7 +15339,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -18770,7 +18928,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/CaudalIdeamResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -18827,7 +18987,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/EstacionesIdeamResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -18878,7 +19040,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/PrecipitacionIdeamResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -18960,11 +19124,9 @@
     "responses": {
      "200": {
       "content": {
-       "application/json": {
-        "schema": {}
-       }
+       "application/pdf": {}
       },
-      "description": "Successful Response"
+      "description": "Memoria de cálculo en PDF"
      },
      "422": {
       "content": {
@@ -18990,7 +19152,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludAquAI"
+        }
        }
       },
       "description": "Successful Response"
@@ -19019,7 +19183,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -19058,7 +19224,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"
@@ -19097,7 +19265,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMotor"
+        }
        }
       },
       "description": "Successful Response"

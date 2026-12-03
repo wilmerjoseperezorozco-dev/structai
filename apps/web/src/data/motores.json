@@ -60,7 +60,7 @@
    ],
    "estado": "con endpoint, despliegue verificado",
    "endpoints": 18,
-   "endpoints_con_salida_declarada": 10,
+   "endpoints_con_salida_declarada": 18,
    "contrato_uniforme": true,
    "pruebas": 89,
    "despliegue_verificado": true,

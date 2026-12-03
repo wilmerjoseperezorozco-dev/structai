@@ -33,7 +33,7 @@ METODOS = ("get", "post", "put", "patch", "delete")
 
 # Línea base del 28 nov 2026: 100 de 117 endpoints sin esquema de respuesta. Solo puede bajar.
 # 2 dic 2026: Vías tipado (20 endpoints, #356) → 80; GeoPot (12) → 68.
-MAX_SIN_SALIDA_TIPADA = 50
+MAX_SIN_SALIDA_TIPADA = 42
 
 _FICTICIAS = {
     "SUPABASE_URL": "http://localhost:9",
@@ -77,6 +77,16 @@ def _ref(esquema: dict) -> str:
     return ""
 
 
+def salida_200(op: dict) -> str:
+    """Esquema de la respuesta 200: el $ref JSON si está tipado; si la respuesta es un archivo declarado (PDF, imagen,
+    CSV…) y no JSON, «archivo <tipo>»; si no, "". Misma regla que catalogo_motores.salida_200 (#356)."""
+    contenido = op.get("responses", {}).get("200", {}).get("content", {})
+    if "application/json" in contenido:
+        return _ref(contenido["application/json"].get("schema", {}))
+    binarios = [t for t in contenido if t != "application/json"]
+    return f"archivo {binarios[0]}" if len(binarios) == 1 else ""
+
+
 def endpoints(spec: dict) -> List[Dict[str, str]]:
     """Un registro por operación, sin la copia bajo /v1."""
     out = []
@@ -88,13 +98,12 @@ def endpoints(spec: dict) -> List[Dict[str, str]]:
             if not op:
                 continue
             cuerpo = op.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema", {})
-            resp = op.get("responses", {}).get("200", {}).get("content", {}).get("application/json", {}).get("schema", {})
             out.append({
                 "metodo": metodo.upper(),
                 "ruta": ruta,
                 "grupo": (op.get("tags") or ["(sin grupo)"])[0],
                 "entrada": _ref(cuerpo),
-                "salida": _ref(resp),
+                "salida": salida_200(op),
                 "resumen": (op.get("summary") or "").strip(),
             })
     return sorted(out, key=lambda e: (e["grupo"], e["ruta"], e["metodo"]))

@@ -11,9 +11,9 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 | Indicador | Valor |
 |---|---:|
 | Endpoints (sin contar la copia en `/v1`) | 129 |
-| Con esquema de salida declarado | 79 |
-| Sin esquema de salida (devuelven un `dict` libre) | 50 |
-| Máximo permitido sin esquema (trinquete, solo baja) | 50 |
+| Con esquema de salida declarado | 87 |
+| Sin esquema de salida (devuelven un `dict` libre) | 42 |
+| Máximo permitido sin esquema (trinquete, solo baja) | 42 |
 
 Un endpoint sin esquema de salida obliga a leer el código para saber qué devuelve, y un cambio en el motor puede
 romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
@@ -26,7 +26,7 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | Acero formado en frío | 9 | 9 |
 | Admin | 2 | 0 |
 | Análisis estructural | 2 | 0 |
-| AquAI | 18 | 10 |
+| AquAI | 18 | 18 |
 | Concreto y excavación | 3 | 0 |
 | Debug | 1 | 0 |
 | Deformación | 1 | 1 |
@@ -98,15 +98,15 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | POST | `/aquai/hidraulica/bombeo` | BombeoRequest | BombeoResponse | Estación de bombeo — TDH, potencia y NPSH |
 | POST | `/aquai/hidraulica/manning` | ManningRequest | ManningResponse | Manning — alcantarillado a gravedad |
 | POST | `/aquai/hidrologia` | HidrologiaRequest | HidrologiaResponse | Hidrología — caudal de diseño (Método Racional) |
-| GET | `/aquai/hidrologia/caudal-ideam` | — | — | Caudal medio mensual reciente de ríos IDEAM (contexto de riesgo de inundación) |
-| GET | `/aquai/hidrologia/estaciones-ideam` | — | — | Estaciones IDEAM cercanas al proyecto (dato real de referencia) |
-| GET | `/aquai/hidrologia/precipitacion-ideam` | — | — | Observaciones recientes de precipitación IDEAM (dato real, sin validar) |
+| GET | `/aquai/hidrologia/caudal-ideam` | — | CaudalIdeamResponse | Caudal medio mensual reciente de ríos IDEAM (contexto de riesgo de inundación) |
+| GET | `/aquai/hidrologia/estaciones-ideam` | — | EstacionesIdeamResponse | Estaciones IDEAM cercanas al proyecto (dato real de referencia) |
+| GET | `/aquai/hidrologia/precipitacion-ideam` | — | PrecipitacionIdeamResponse | Observaciones recientes de precipitación IDEAM (dato real, sin validar) |
 | POST | `/aquai/poblacion` | PoblacionRequest | PoblacionResponse | Proyección de población de diseño |
-| POST | `/aquai/reporte/memoria` | — | — | Generar memoria de cálculo en PDF |
-| GET | `/aquai/salud` | — | — | Salud |
-| POST | `/aquai/saneamiento/lagunas` | SolicitudLagunas | — | Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330) |
-| POST | `/aquai/saneamiento/ptap` | PTAPRequest | — | Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`) |
-| POST | `/aquai/saneamiento/ptar` | PTARRequest | — | Dimensionar PTAR (contrato ResultadoMotor; detalle en `valor`) |
+| POST | `/aquai/reporte/memoria` | — | archivo application/pdf | Generar memoria de cálculo en PDF |
+| GET | `/aquai/salud` | — | SaludAquAI | Salud |
+| POST | `/aquai/saneamiento/lagunas` | SolicitudLagunas | ResultadoMotor | Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330) |
+| POST | `/aquai/saneamiento/ptap` | PTAPRequest | ResultadoMotor | Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`) |
+| POST | `/aquai/saneamiento/ptar` | PTARRequest | ResultadoMotor | Dimensionar PTAR (contrato ResultadoMotor; detalle en `valor`) |
 | POST | `/aquai/sui/reporte` | ReporteSUIRequest | ReporteSUIResponse | Estructura de reporte para el portal SUI |
 | POST | `/aquai/tarifas/calcular` | TarifaRequest | TarifaResponse | Tarifas CRA por estrato |
 | POST | `/aquai/verificar/res0330` | VerificacionRes0330Request | VerificacionRes0330Response | Verificar requisitos de la Res. 0330/2017 (cámaras de caída, SUDS) con vigencia |

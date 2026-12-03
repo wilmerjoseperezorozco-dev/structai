@@ -46,10 +46,14 @@ motor_aquai = _ilu.module_from_spec(_spec)
 sys.modules["motor_aquai"] = motor_aquai
 _spec.loader.exec_module(motor_aquai)
 
+import importlib as _imp  # noqa: E402
+sal = _imp.import_module("motor_aquai.schemas_salida")  # esquemas de salida (#356)
+from contrato_motor import ResultadoMotor  # noqa: E402  (motor_aquai ya agregó su ruta)
+
 router = APIRouter(prefix="/aquai", tags=["AquAI"])
 
 
-@router.get("/salud")
+@router.get("/salud", response_model=sal.SaludAquAI)
 def salud():
     return {"estado": "ok", "motor": "AquAI", "norma_base": "RAS 2000 / Res. 0330-2017"}
 
@@ -99,6 +103,7 @@ def endpoint_verificar_res0330(request: Request, req: motor_aquai.VerificacionRe
 
 @router.get(
     "/hidrologia/estaciones-ideam",
+    response_model=sal.EstacionesIdeamResponse,
     summary="Estaciones IDEAM cercanas al proyecto (dato real de referencia)",
 )
 @limiter.limit("30/minute")
@@ -137,6 +142,7 @@ def endpoint_estaciones_ideam(
 
 @router.get(
     "/hidrologia/precipitacion-ideam",
+    response_model=sal.PrecipitacionIdeamResponse,
     summary="Observaciones recientes de precipitación IDEAM (dato real, sin validar)",
 )
 @limiter.limit("30/minute")
@@ -171,6 +177,7 @@ def endpoint_precipitacion_ideam(
 
 @router.get(
     "/hidrologia/caudal-ideam",
+    response_model=sal.CaudalIdeamResponse,
     summary="Caudal medio mensual reciente de ríos IDEAM (contexto de riesgo de inundación)",
 )
 @limiter.limit("30/minute")
@@ -233,7 +240,7 @@ def endpoint_bombeo(request: Request, req: motor_aquai.BombeoRequest, user: Auth
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/saneamiento/ptap", summary="Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`)")
+@router.post("/saneamiento/ptap", response_model=ResultadoMotor, summary="Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`)")
 @limiter.limit("30/minute")
 def endpoint_ptap(request: Request, req: motor_aquai.PTAPRequest, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -242,7 +249,7 @@ def endpoint_ptap(request: Request, req: motor_aquai.PTAPRequest, user: Authenti
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/saneamiento/ptar", summary="Dimensionar PTAR (contrato ResultadoMotor; detalle en `valor`)")
+@router.post("/saneamiento/ptar", response_model=ResultadoMotor, summary="Dimensionar PTAR (contrato ResultadoMotor; detalle en `valor`)")
 @limiter.limit("30/minute")
 def endpoint_ptar(request: Request, req: motor_aquai.PTARRequest, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -251,7 +258,7 @@ def endpoint_ptar(request: Request, req: motor_aquai.PTARRequest, user: Authenti
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/saneamiento/lagunas", summary="Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330)")
+@router.post("/saneamiento/lagunas", response_model=ResultadoMotor, summary="Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330)")
 @limiter.limit("20/minute")
 def endpoint_lagunas(request: Request, req: motor_aquai.SolicitudLagunas, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -278,7 +285,8 @@ def endpoint_reporte_sui(request: Request, req: motor_aquai.ReporteSUIRequest, u
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/reporte/memoria", summary="Generar memoria de cálculo en PDF")
+@router.post("/reporte/memoria", response_class=FileResponse, summary="Generar memoria de cálculo en PDF",
+             responses={200: {"content": {"application/pdf": {}}, "description": "Memoria de cálculo en PDF"}})
 @limiter.limit("20/minute")
 def endpoint_memoria_pdf(request: Request, payload: dict, user: AuthenticatedUser = Depends(get_current_user)):
     """

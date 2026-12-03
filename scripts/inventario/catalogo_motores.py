@@ -61,6 +61,16 @@ def _ref(esquema: dict) -> str:
     return ""
 
 
+def salida_200(op: dict) -> str:
+    """Esquema de la respuesta 200: el $ref JSON si está tipado; si la respuesta es un archivo declarado (PDF, imagen,
+    CSV…) y no JSON, «archivo <tipo>»; si no, "". La misma regla está en contrato_api.py (#356)."""
+    contenido = op.get("responses", {}).get("200", {}).get("content", {})
+    if "application/json" in contenido:
+        return _ref(contenido["application/json"].get("schema", {}))
+    binarios = [t for t in contenido if t != "application/json"]
+    return f"archivo {binarios[0]}" if len(binarios) == 1 else ""
+
+
 def endpoints_por_ruta(spec: dict, rutas: List[str]) -> List[Dict[str, str]]:
     out = []
     for ruta, ops in spec.get("paths", {}).items():
@@ -69,9 +79,8 @@ def endpoints_por_ruta(spec: dict, rutas: List[str]) -> List[Dict[str, str]]:
         for m in METODOS:
             op = ops.get(m)
             if op:
-                resp = op.get("responses", {}).get("200", {}).get("content", {}).get("application/json", {})
                 cuerpo = op.get("requestBody", {}).get("content", {}).get("application/json", {})
-                out.append({"metodo": m.upper(), "ruta": ruta, "salida": _ref(resp.get("schema", {})),
+                out.append({"metodo": m.upper(), "ruta": ruta, "salida": salida_200(op),
                             "entrada": _ref(cuerpo.get("schema", {})), "resumen": (op.get("summary") or "").strip()})
     return sorted(out, key=lambda e: (e["ruta"], e["metodo"]))
 
