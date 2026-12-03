@@ -16,7 +16,7 @@ from typing import Annotated, List, Literal, Optional, Tuple
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import schemas_salida as sal
-from .viga import AREA_MM2, DIAMETRO_MM, GAMMA_CONCRETO_REFORZADO_KN_M3
+from .viga import AREA_MM2, DIAMETRO_MM, GAMMA_CONCRETO_REFORZADO_KN_M3, cuantia_minima_retraccion
 
 GAMMA_CONCRETO_KN_M3 = GAMMA_CONCRETO_REFORZADO_KN_M3   # B.3.2, una sola constante (#463)
 PHI_FLEXION = 0.90                  # C.9.3.2.1
@@ -62,15 +62,7 @@ def beta1(fc: float) -> float:
     return min(0.85, max(0.65, 0.85 - 0.05 * (fc - 28) / 7))
 
 
-def cuantia_retraccion(fy: float) -> float:
-    """C.7.12.2.1."""
-    if fy < 420:
-        r = 0.0020
-    elif fy == 420:
-        r = 0.0018
-    else:
-        r = 0.0018 * 420 / fy
-    return max(r, 0.0014)
+cuantia_retraccion = cuantia_minima_retraccion   # C.7.12.2.1, una sola función (#467)
 
 
 def separacion_fisuracion_mm(fy: float, cc_mm: float) -> float:

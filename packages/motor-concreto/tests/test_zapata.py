@@ -116,3 +116,16 @@ def test_exceso_de_aplastamiento_se_reporta_para_dovelas():
     d = z.verificar(3.2, 3.2, 800.0, 400, 400, z.CargasZapata(1600.0, 2300.0), SUELO, M)
     assert any("exceso" in a and "dovelas" in a.lower() for a in d.advertencias)
     assert d.cumple
+
+
+def test_cuantia_minima_unica_c_7_12_2_1():
+    """#467: una sola función para C.7.12.2.1; fy < 420 (no grado colombiano, p. ej. 60 ksi) toma 0,0020."""
+    import pathlib
+    from src import losa_maciza, viga
+    f = viga.cuantia_minima_retraccion
+    assert f(280) == f(350) == f(413.7) == 0.0020 and f(420) == 0.0018
+    assert f(520) == pytest.approx(0.0018 * 420 / 520) and f(1000) == 0.0014
+    assert z._rho_min is f and losa_maciza.cuantia_retraccion is f
+    src = pathlib.Path(__file__).resolve().parents[1] / "src"
+    copias = [p.name for p in src.glob("*.py") if p.name != "viga.py" and "0.0018" in p.read_text(encoding="utf-8")]
+    assert copias == [], f"cuantía 0,0018 repetida fuera de viga.cuantia_minima_retraccion: {copias}"
