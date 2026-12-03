@@ -25,7 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from scipy.optimize import brentq
 
 from . import schemas_salida as sal
-from .columna import (EPS_COMPRESION, EPS_CU, EPS_TRACCION, ES, FACTOR_PN_MAX, PHI_COMPRESION, PHI_TRACCION,
+from .columna import (EPS_CU, ES, FACTOR_PN_MAX, PHI_COMPRESION, PHI_TRACCION, phi_de_eps_t,
                       RHO_MAX, RHO_MIN)
 from .viga import AREA_MM2, DIAMETRO_MM, beta1
 
@@ -126,8 +126,7 @@ class Seccion:
         mx = (cc * cy + (f * self.ys).sum()) / 1e6
         my = (cc * cx + (f * self.xs).sum()) / 1e6
         eps_t = EPS_CU * (delta.max() - c) / c
-        phi = min(max(PHI_COMPRESION + (PHI_TRACCION - PHI_COMPRESION) * (eps_t - EPS_COMPRESION)
-                      / (EPS_TRACCION - EPS_COMPRESION), PHI_COMPRESION), PHI_TRACCION)
+        phi = float(phi_de_eps_t(eps_t, self.fy))
         return pn, mx, my, eps_t, phi
 
     @property

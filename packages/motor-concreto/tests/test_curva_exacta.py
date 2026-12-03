@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 from scipy.optimize import brentq
 
-from src.columna import (EPS_COMPRESION, EPS_TRACCION, PHI_COMPRESION, PHI_TRACCION, SeccionColumna, curva, mn_a,
+from src.columna import (EPS_TRACCION, PHI_COMPRESION, PHI_TRACCION, SeccionColumna, curva, mn_a,
                          phi_mn_a)
 from src.viga import AREA_MM2, beta1
 
@@ -27,6 +27,7 @@ def _exacto(h, b, n, dia, est, rec, fc, fy, pu, con_phi=True, fyf=1.0):
     idx = np.arange(n)
     asf = np.where((idx == 0) | (idx == n - 1), n * a1, 2 * a1)
     fye, b1 = fy * fyf, beta1(fc)
+    eps_c = 0.002 if fy == 420 else fy / 2e5      # C.10.3.3 escrito aparte, sin la función del motor (#457)
 
     def ev(c):
         c = np.atleast_1d(np.asarray(c, dtype=float))
@@ -37,8 +38,8 @@ def _exacto(h, b, n, dia, est, rec, fc, fy, pu, con_phi=True, fyf=1.0):
         p = (cc + f.sum(1)) / 1e3
         m = (cc * (h / 2 - a / 2) + (f * (h / 2 - ys[None, :])).sum(1)) / 1e6
         et = 0.003 * (ys[-1] - c) / c
-        ph = (np.clip(PHI_COMPRESION + (PHI_TRACCION - PHI_COMPRESION) * (et - EPS_COMPRESION)
-                      / (EPS_TRACCION - EPS_COMPRESION), PHI_COMPRESION, PHI_TRACCION) if con_phi else np.ones_like(c))
+        ph = (np.clip(PHI_COMPRESION + (PHI_TRACCION - PHI_COMPRESION) * (et - eps_c)
+                      / (EPS_TRACCION - eps_c), PHI_COMPRESION, PHI_TRACCION) if con_phi else np.ones_like(c))
         return ph * p, ph * m
 
     cs = np.concatenate([np.geomspace(1e-6 * h, h, 20000), np.linspace(h, 1e3 * h, 20000)[1:]])
