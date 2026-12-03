@@ -56,14 +56,13 @@ def test_a_columna_rectangular_biaxial():
 
 # ---------------------------------------------------------------- B. columna cuadrada 24 × 24 in, 4 #11
 @pytest.fixture
-def seccion_b(monkeypatch):
-    """Fuera de la API (que acepta #5 a #8): #11 se agrega solo dentro de esta prueba."""
-    monkeypatch.setitem(viga.DIAMETRO_MM, "11", 1.41 * IN)
-    monkeypatch.setitem(viga.AREA_MM2, "11", 1.56 * IN ** 2)
-    s = cb.SolicitudColumnaBiaxial.model_construct(
-        b_mm=24 * IN, h_mm=24 * IN, barras_cara_b=2, barras_cara_h=2, barra="11", estribo="3",
-        recubrimiento_mm=2.0 * IN - viga.DIAMETRO_MM["3"] - 1.41 * IN / 2, fc_mpa=5000 * PSI, fy_mpa=FY_60,
-        combinaciones=[], comparar_bresler=True)
+def seccion_b():
+    """Por la API normal desde #460 (#11 en la Tabla C.3.5.3-2). Estribo #4 por C.7.10.5.1; el ejemplo da los centros
+    de las barras a 2 in del borde, así que la geometría es la misma con cualquier estribo."""
+    s = cb.SolicitudColumnaBiaxial(
+        b_mm=24 * IN, h_mm=24 * IN, barras_cara_b=2, barras_cara_h=2, barra="11", estribo="4",
+        recubrimiento_mm=2.0 * IN - viga.DIAMETRO_MM["4"] - viga.DIAMETRO_MM["11"] / 2, fc_mpa=5000 * PSI, fy_mpa=FY_60,
+        combinaciones=[{"pu_kn": 1.0, "mux_kn_m": 0.0, "muy_kn_m": 0.0}], comparar_bresler=True)
     return cb.Seccion(s)
 
 

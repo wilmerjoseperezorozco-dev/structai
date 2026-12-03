@@ -21,13 +21,13 @@ import math
 from typing import Annotated, List, Literal, Optional, Tuple
 
 import numpy as np
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from scipy.optimize import brentq
 
 from . import schemas_salida as sal
 from .columna import (EPS_CU, ES, FACTOR_PN_MAX, PHI_COMPRESION, PHI_TRACCION, phi_de_eps_t,
                       RHO_MAX, RHO_MIN)
-from .viga import AREA_MM2, DIAMETRO_MM, beta1
+from .viga import AREA_MM2, DIAMETRO_MM, admite_traslapo, beta1, estribo_minimo_columna
 
 ANGULO_TOL_RAD = 1e-7
 PASO_BARRIDO_GRADOS = 10.0
@@ -48,7 +48,7 @@ class SolicitudColumnaBiaxial(_Entrada):
     h_mm: float = Field(..., ge=200, le=2500, description="Lado en y")
     barras_cara_b: int = Field(..., ge=2, le=15, description="Barras en cada cara paralela a b (incluye las esquinas)")
     barras_cara_h: int = Field(..., ge=2, le=15, description="Barras en cada cara paralela a h (incluye las esquinas)")
-    barra: Literal["5", "6", "7", "8"]
+    barra: Literal["5", "6", "7", "8", "9", "10", "11", "14", "18"]
     estribo: Literal["3", "4"] = "3"
     recubrimiento_mm: float = Field(40, ge=20, le=100, description="Libre hasta el estribo")
     fc_mpa: float = Field(..., ge=17, le=56)
@@ -56,6 +56,13 @@ class SolicitudColumnaBiaxial(_Entrada):
     combinaciones: List[CombinacionBiaxial] = Field(..., min_length=1, max_length=200)
     comparar_bresler: bool = Field(False, description="Agrega la carga recíproca de Bresler y el valor exacto sobre la "
                                                       "misma excentricidad (más lento; solo comparación)")
+
+    @model_validator(mode="after")
+    def _estribo_segun_barra(self):
+        minimo = estribo_minimo_columna(self.barra)
+        if int(self.estribo) < int(minimo):
+            raise ValueError(f"Barra longitudinal No. {self.barra} exige estribo No. {minimo} como mínimo (C.7.10.5.1).")
+        return self
 
 
 class Seccion:
@@ -229,6 +236,10 @@ def columna_biaxial(s: SolicitudColumnaBiaxial) -> sal.ResultadoColumnaBiaxial:
     sep_h = (s.h_mm - 2 * sec.d_borde) / (s.barras_cara_h - 1) - DIAMETRO_MM[s.barra]
     if min(sep_b, sep_h) < max(1.5 * DIAMETRO_MM[s.barra], 40):
         avisos.append(f"Separación libre entre barras {min(sep_b, sep_h):.0f} mm menor que 1,5·db y 40 mm (C.7.6.3).")
+    notas: List[str] = []      # avisos de detallado que no ponen el resultado en el borde del dominio
+    if not admite_traslapo(s.barra):
+        notas.append(f"Barra No. {s.barra}: no se permiten empalmes por traslapo (C.12.14.2.1); usar empalmes mecánicos "
+                      "o soldados (C.12.14.3).")
     rho_ok = RHO_MIN - 1e-12 <= rho <= RHO_MAX + 1e-12
     if not rho_ok:
         avisos.append(f"Cuantía {100 * rho:.2f} % fuera de 1 %–4 % (C.10.9.1).")
@@ -274,4 +285,4 @@ def columna_biaxial(s: SolicitudColumnaBiaxial) -> sal.ResultadoColumnaBiaxial:
                    "comparación.",
                    "Sin detallado sísmico (DES/DMO) ni cortante: use la ruta /concreto/columna para eso.",
                    "Un optimizador propone; el ingeniero firma."],
-        advertencias=avisos, en_borde_dominio=bool(avisos))
+        advertencias=avisos + notas, en_borde_dominio=bool(avisos))
