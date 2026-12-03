@@ -38,14 +38,14 @@ _spec.loader.exec_module(motor_geopot)
 router = APIRouter(prefix="/geopot", tags=["GeoPot"])
 
 
-@router.get("/salud")
+@router.get("/salud", response_model=motor_geopot.SaludGeoPot)
 def salud():
     return {"estado": "ok", "motor": "GeoPot", "norma_base": "NSR-10 · INV E-1xx · NTC 174/673/396"}
 
 
 # ── Sísmica ────────────────────────────────────────────────────────────────
 
-@router.post("/sismica", summary="Zona sísmica NSR-10 por municipio (Apéndice A-4)")
+@router.post("/sismica", response_model=motor_geopot.ZonaSismicaResponse, summary="Zona sísmica NSR-10 por municipio (Apéndice A-4)")
 @limiter.limit("30/minute")
 def endpoint_sismica(request: Request, req: motor_geopot.ZonaSismicaRequest, user: AuthenticatedUser = Depends(get_current_user)):
     resultado = motor_geopot.consultar_zona_sismica(req)
@@ -60,7 +60,7 @@ def endpoint_sismica(request: Request, req: motor_geopot.ZonaSismicaRequest, use
 _cache_sismica_resumen = TTLCache(ttl_seconds=24 * 3600, max_size=1)
 
 
-@router.get("/sismica/resumen", summary="Resumen nacional de zonas sísmicas")
+@router.get("/sismica/resumen", response_model=motor_geopot.ResumenZonasResponse, summary="Resumen nacional de zonas sísmicas")
 @limiter.limit("60/minute")
 def endpoint_sismica_resumen(request: Request):
     cacheado = _cache_sismica_resumen.get("resumen")
@@ -73,7 +73,7 @@ def endpoint_sismica_resumen(request: Request):
 
 # ── Laboratorio: concreto ────────────────────────────────────────────────────
 
-@router.post("/laboratorio/concreto", summary="Informe completo de ensayo de concreto (NTC 673/396, conformidad ACI 318/NSR-10)")
+@router.post("/laboratorio/concreto", response_model=motor_geopot.ConcretoResponse, response_model_exclude_unset=True, summary="Informe completo de ensayo de concreto (NTC 673/396, conformidad ACI 318/NSR-10)")
 @limiter.limit("30/minute")
 def endpoint_concreto(request: Request, req: motor_geopot.ConcretoRequest, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -84,7 +84,7 @@ def endpoint_concreto(request: Request, req: motor_geopot.ConcretoRequest, user:
 
 # ── Laboratorio: suelos ───────────────────────────────────────────────────────
 
-@router.post("/laboratorio/suelos/uscs", summary="Clasificación USCS (ASTM D2487)")
+@router.post("/laboratorio/suelos/uscs", response_model=motor_geopot.USCSResponse, summary="Clasificación USCS (ASTM D2487)")
 @limiter.limit("30/minute")
 def endpoint_uscs(request: Request, req: motor_geopot.USCSRequest, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -93,7 +93,7 @@ def endpoint_uscs(request: Request, req: motor_geopot.USCSRequest, user: Authent
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/laboratorio/suelos/aashto", summary="Clasificación AASHTO M145")
+@router.post("/laboratorio/suelos/aashto", response_model=motor_geopot.AASHTOResponse, summary="Clasificación AASHTO M145")
 @limiter.limit("30/minute")
 def endpoint_aashto(request: Request, req: motor_geopot.AASHTORequest, user: AuthenticatedUser = Depends(get_current_user)):
     try:
@@ -102,7 +102,7 @@ def endpoint_aashto(request: Request, req: motor_geopot.AASHTORequest, user: Aut
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/laboratorio/suelos/proctor", summary="Compactación Proctor (INV E-141/142)")
+@router.post("/laboratorio/suelos/proctor", response_model=motor_geopot.ProctorResponse, response_model_exclude_unset=True, summary="Compactación Proctor (INV E-141/142)")
 @limiter.limit("30/minute")
 def endpoint_proctor(request: Request, req: motor_geopot.ProctorRequest, user: AuthenticatedUser = Depends(get_current_user)):
     resultado = motor_geopot.analizar_proctor(req)
@@ -111,13 +111,13 @@ def endpoint_proctor(request: Request, req: motor_geopot.ProctorRequest, user: A
     return resultado
 
 
-@router.post("/laboratorio/suelos/cbr", summary="CBR de laboratorio (INV E-148) + espesor referencial de pavimento")
+@router.post("/laboratorio/suelos/cbr", response_model=motor_geopot.CBRResponse, response_model_exclude_unset=True, summary="CBR de laboratorio (INV E-148) + espesor referencial de pavimento")
 @limiter.limit("30/minute")
 def endpoint_cbr(request: Request, req: motor_geopot.CBRRequest, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_geopot.analizar_cbr(req)
 
 
-@router.post("/laboratorio/suelos/granulometria", summary="Granulometría por tamizado (INV E-123 / NTC 77)")
+@router.post("/laboratorio/suelos/granulometria", response_model=motor_geopot.GranulometriaResponse, summary="Granulometría por tamizado (INV E-123 / NTC 77)")
 @limiter.limit("30/minute")
 def endpoint_granulometria(request: Request, req: motor_geopot.GranulometriaRequest, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_geopot.analizar_granulometria(req)
@@ -125,19 +125,19 @@ def endpoint_granulometria(request: Request, req: motor_geopot.GranulometriaRequ
 
 # ── Laboratorio: agregados y mezcla ──────────────────────────────────────────
 
-@router.post("/laboratorio/agregados/grueso", summary="Verificación de agregado grueso (NTC 174/237/218)")
+@router.post("/laboratorio/agregados/grueso", response_model=motor_geopot.AgregadoGruesoResponse, summary="Verificación de agregado grueso (NTC 174/237/218)")
 @limiter.limit("30/minute")
 def endpoint_agregado_grueso(request: Request, req: motor_geopot.AgregadoGruesoRequest, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_geopot.verificar_agregado_grueso(req)
 
 
-@router.post("/laboratorio/agregados/fino", summary="Verificación de agregado fino / arena (NTC 174/237/77)")
+@router.post("/laboratorio/agregados/fino", response_model=motor_geopot.AgregadoFinoResponse, summary="Verificación de agregado fino / arena (NTC 174/237/77)")
 @limiter.limit("30/minute")
 def endpoint_agregado_fino(request: Request, req: motor_geopot.AgregadoFinoRequest, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_geopot.verificar_agregado_fino(req)
 
 
-@router.post("/laboratorio/mezcla", summary="Diseño de mezcla de concreto (ACI 211.1, referencial)")
+@router.post("/laboratorio/mezcla", response_model=motor_geopot.MezclaACIResponse, summary="Diseño de mezcla de concreto (ACI 211.1, referencial)")
 @limiter.limit("30/minute")
 def endpoint_mezcla(request: Request, req: motor_geopot.MezclaACIRequest, user: AuthenticatedUser = Depends(get_current_user)):
     try:

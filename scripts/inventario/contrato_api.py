@@ -32,8 +32,8 @@ PREFIJO_DUPLICADO = "/v1/"
 METODOS = ("get", "post", "put", "patch", "delete")
 
 # Línea base del 28 nov 2026: 100 de 117 endpoints sin esquema de respuesta. Solo puede bajar.
-# 2 dic 2026: Vías tipado (20 endpoints, #356) → 80.
-MAX_SIN_SALIDA_TIPADA = 80
+# 2 dic 2026: Vías tipado (20 endpoints, #356) → 80; GeoPot (12) → 68.
+MAX_SIN_SALIDA_TIPADA = 68
 
 _FICTICIAS = {
     "SUPABASE_URL": "http://localhost:9",
@@ -68,6 +68,12 @@ def _ref(esquema: dict) -> str:
     adicional = esquema.get("additionalProperties")
     if esquema.get("type") == "object" and isinstance(adicional, dict) and "$ref" in adicional:
         return "Dict[str, " + adicional["$ref"].rsplit("/", 1)[-1] + "]"
+    # Unión de esquemas declarados (p. ej. sísmica por municipio o por departamento): cuenta como salida tipada solo
+    # si todas sus ramas tienen esquema.
+    ramas = esquema.get("anyOf") or esquema.get("oneOf") or []
+    nombres = [_ref(r) for r in ramas]
+    if nombres and all(nombres):
+        return " | ".join(nombres)
     return ""
 
 

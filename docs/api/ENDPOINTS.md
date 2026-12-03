@@ -11,9 +11,9 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 | Indicador | Valor |
 |---|---:|
 | Endpoints (sin contar la copia en `/v1`) | 129 |
-| Con esquema de salida declarado | 49 |
-| Sin esquema de salida (devuelven un `dict` libre) | 80 |
-| Máximo permitido sin esquema (trinquete, solo baja) | 80 |
+| Con esquema de salida declarado | 61 |
+| Sin esquema de salida (devuelven un `dict` libre) | 68 |
+| Máximo permitido sin esquema (trinquete, solo baja) | 68 |
 
 Un endpoint sin esquema de salida obliga a leer el código para saber qué devuelve, y un cambio en el motor puede
 romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
@@ -34,7 +34,7 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | Diseño integral | 3 | 0 |
 | Escombros | 2 | 2 |
 | Exploración geotécnica | 2 | 2 |
-| GeoPot | 15 | 0 |
+| GeoPot | 15 | 12 |
 | Geotecnia | 8 | 0 |
 | Gerencia | 9 | 0 |
 | Licuación | 2 | 0 |
@@ -164,18 +164,18 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | GET | `/amenaza-sismica` | — | — | Amenaza Sismica Municipio |
-| POST | `/geopot/laboratorio/agregados/fino` | AgregadoFinoRequest | — | Verificación de agregado fino / arena (NTC 174/237/77) |
-| POST | `/geopot/laboratorio/agregados/grueso` | AgregadoGruesoRequest | — | Verificación de agregado grueso (NTC 174/237/218) |
-| POST | `/geopot/laboratorio/concreto` | ConcretoRequest | — | Informe completo de ensayo de concreto (NTC 673/396, conformidad ACI 318/NSR-10) |
-| POST | `/geopot/laboratorio/mezcla` | MezclaACIRequest | — | Diseño de mezcla de concreto (ACI 211.1, referencial) |
-| POST | `/geopot/laboratorio/suelos/aashto` | AASHTORequest | — | Clasificación AASHTO M145 |
-| POST | `/geopot/laboratorio/suelos/cbr` | CBRRequest | — | CBR de laboratorio (INV E-148) + espesor referencial de pavimento |
-| POST | `/geopot/laboratorio/suelos/granulometria` | GranulometriaRequest | — | Granulometría por tamizado (INV E-123 / NTC 77) |
-| POST | `/geopot/laboratorio/suelos/proctor` | ProctorRequest | — | Compactación Proctor (INV E-141/142) |
-| POST | `/geopot/laboratorio/suelos/uscs` | USCSRequest | — | Clasificación USCS (ASTM D2487) |
-| GET | `/geopot/salud` | — | — | Salud |
-| POST | `/geopot/sismica` | ZonaSismicaRequest | — | Zona sísmica NSR-10 por municipio (Apéndice A-4) |
-| GET | `/geopot/sismica/resumen` | — | — | Resumen nacional de zonas sísmicas |
+| POST | `/geopot/laboratorio/agregados/fino` | AgregadoFinoRequest | AgregadoFinoResponse | Verificación de agregado fino / arena (NTC 174/237/77) |
+| POST | `/geopot/laboratorio/agregados/grueso` | AgregadoGruesoRequest | AgregadoGruesoResponse | Verificación de agregado grueso (NTC 174/237/218) |
+| POST | `/geopot/laboratorio/concreto` | ConcretoRequest | ConcretoResponse | Informe completo de ensayo de concreto (NTC 673/396, conformidad ACI 318/NSR-10) |
+| POST | `/geopot/laboratorio/mezcla` | MezclaACIRequest | MezclaACIResponse | Diseño de mezcla de concreto (ACI 211.1, referencial) |
+| POST | `/geopot/laboratorio/suelos/aashto` | AASHTORequest | AASHTOResponse | Clasificación AASHTO M145 |
+| POST | `/geopot/laboratorio/suelos/cbr` | CBRRequest | CBRResponse | CBR de laboratorio (INV E-148) + espesor referencial de pavimento |
+| POST | `/geopot/laboratorio/suelos/granulometria` | GranulometriaRequest | GranulometriaResponse | Granulometría por tamizado (INV E-123 / NTC 77) |
+| POST | `/geopot/laboratorio/suelos/proctor` | ProctorRequest | ProctorResponse | Compactación Proctor (INV E-141/142) |
+| POST | `/geopot/laboratorio/suelos/uscs` | USCSRequest | USCSGrueso \| USCSFino | Clasificación USCS (ASTM D2487) |
+| GET | `/geopot/salud` | — | SaludGeoPot | Salud |
+| POST | `/geopot/sismica` | ZonaSismicaRequest | SismicaMunicipio \| SismicaDepartamento | Zona sísmica NSR-10 por municipio (Apéndice A-4) |
+| GET | `/geopot/sismica/resumen` | — | ResumenZonasResponse | Resumen nacional de zonas sísmicas |
 | GET | `/sitio` | — | — | Sitio Por Municipio |
 | POST | `/sitio` | SitioRequest | — | Sitio Por Coordenada |
 

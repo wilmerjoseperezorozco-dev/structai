@@ -4,6 +4,11 @@ from .schemas import (
     USCSRequest, AASHTORequest, ProctorRequest, CBRRequest, GranulometriaRequest,
     AgregadoGruesoRequest, AgregadoFinoRequest, MezclaACIRequest,
 )
+from .schemas_salida import (  # noqa: F401  (esquemas de salida declarados, #356)
+    SaludGeoPot, ZonaSismicaResponse, ResumenZonasResponse, ConcretoResponse, USCSResponse, AASHTOResponse,
+    ProctorResponse, CBRResponse, GranulometriaResponse, AgregadoGruesoResponse, AgregadoFinoResponse,
+    MezclaACIResponse,
+)
 from .sismica import zona_sismica, listar_zonas
 from .contrato_api import sismica_con_contrato
 from .lab_concreto import CilindroConcreto, EnsayoSlump, AnalisisConcreto
