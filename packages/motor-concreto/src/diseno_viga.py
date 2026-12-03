@@ -5,7 +5,7 @@ de energía (DMI, DMO, DES). Salida: refuerzo superior e inferior independientes
 2h de cada extremo y zona central) y la lista de verificaciones con su numeral. Unidades: mm, MPa, kN, kN·m.
 
 Verificado en el corpus nsr10_chunks: C.10.5.1; C.11.2.1.1; C.11.4.5.1; C.11.4.6.3; C.11.4.7.9; C.21.3.4.1/.3/.4/.6/.8;
-C.21.5.1.2/.3/.4; C.21.5.2.1/.2; C.21.5.3.1/.2; C.21.5.4.1/.2.
+C.21.5.1.2/.3/.4; C.21.5.2.1/.2; C.21.5.3.1/.2; C.21.5.4.1/.2; C.21.7.2.3 (PDF oficial, #471).
 NO recuperado del corpus (declarado en cada verificación): C.21.3.3 (a)/(b) (cortante DMO; se aplica el equivalente del ACI 318-08
 con Mn, conservador), φ de cortante 0,75, Mpr = 1,25·fy con φ = 1,0.
 Supuestos: una capa de barras por cara, mismo diámetro arriba y abajo, barras continuas en toda la luz, estribos #3 o #4 de
@@ -29,6 +29,7 @@ PASO_S = 25.0
 S_MIN = 50.0
 RATIO_POS_NEG = {"DMO": 1 / 3, "DES": 1 / 2}     # C.21.3.4.4 y C.21.5.2.2 (cara del nudo)
 RATIO_VANO = {"DMO": 1 / 5, "DES": 1 / 4}        # idem, cualquier sección de la luz
+NUDO_DB_COLUMNA = 20.0                         # C.21.7.2.3 (DES, peso normal): c1 ≥ 20·db de la barra de viga (#471)
 
 
 @dataclass(frozen=True)
@@ -197,6 +198,10 @@ def disenar(b: float, h: float, dem: DemandaViga, nivel: str, m: Materiales, *, 
                     continue
                 n_est = contar_estribos(ln_mm, h, s_centro, s_centro, False)
             v: list[Verificacion] = list(geom)
+            if nivel == "DES" and columna_c1:
+                db20 = NUDO_DB_COLUMNA * DIAMETRO_MM[dia]
+                v.append(Verificacion("Columna c1 ≥ 20·db de la barra de viga (nudo)", db20, columna_c1, "mm", columna_c1 >= db20,
+                                      "C.21.7.2.3", "concreto de peso normal; demanda=20·db, capacidad=c1 paralela a la viga"))
             v.extend(_verificaciones(b, h, d, dia, est, n_sup, n_inf, s_conf, s_centro, dem, nivel, m, ve, v_sismo,
                                      vc_ext, vc, Av, sismico))
             salida.append(DisenoViga(b, h, dia, n_sup, n_inf, est, s_conf, s_centro, n_est, nivel, tuple(v)))
