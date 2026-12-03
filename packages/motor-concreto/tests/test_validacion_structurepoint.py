@@ -10,10 +10,17 @@ B. "Manual Design Procedure for Columns and Walls with Biaxial Bending (ACI 318-
    págs. 8–9 y 21 (basado en PCA Notes, ej. 7.8).
 C. "Two-Way Flat Plate Concrete Floor System Analysis and Design (ACI 318-14)", StructurePoint, 2025, Tablas 1–4 y
    sección 5.2 (basado en PCA Notes, ej. 20.1).
+D. "One-Way Slab Analysis and Design (ACI 318-14)", StructurePoint, 2025-10-07, págs. 4–12, Tablas 1–3 (basado en
+   Wight, Reinforced Concrete Mechanics and Design, 7.ª ed., ej. 5-7). Preregistro en #458, comentario 7394241360.
+E. "Simply Supported Reinforced Concrete Beam Analysis and Design (ACI 318-14)", StructurePoint (spBeam), págs. 3–10
+   y Tablas 2–3. Preregistro en #458, comentario 7394311311.
+F. "Reinforced Concrete Square Spread Footing Analysis and Design (ACI 318-14)", StructurePoint (spMats), págs. 3–9 y
+   Tabla 1 (basado en Wight, 7.ª ed., ej. 15-2). Preregistro en #458, comentario 7394354171.
 """
 import math
 import os
 import sys
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -22,7 +29,9 @@ from scipy.optimize import brentq
 
 from src import columna_biaxial as cb
 from src import viga
+from src import zapata
 from src.losa_dos_direcciones import SolicitudLosaDosDirecciones, losa_dos_direcciones
+from src.losa_maciza import SolicitudLosaUnaDireccion, losa_una_direccion, separacion_fisuracion_mm
 from src.losa_maciza import GAMMA_CONCRETO_KN_M3
 
 IN, FT, KIP, FTK, PSI, PSF = 25.4, 0.3048, 4.44822, 1.35582, 0.006895, 0.04788
@@ -160,3 +169,123 @@ def test_c_momento_de_columna_interior_discrepa_del_ejemplo():
     m = max(interior.mu_x_kn_m, interior.mu_y_kn_m) / FTK
     assert m == pytest.approx(0.07 * 0.5 * 64 * 14 * (18 - 16 / 12) ** 2 / 1000, rel=2e-3)
     assert _rel(m, 17.75) < -0.5
+
+
+# ---------------------------------------------------------------- D. losa en una dirección, 8 vanos de 15 ft, h = 7 in
+def _losa_1d(fy_mpa=FY_60):
+    s = SolicitudLosaUnaDireccion(
+        luces_libres_m=[13.08 * FT] + [13.83 * FT] * 6 + [13.08 * FT], apoyo_extremo="viga_borde", ancho_apoyos_mm=14 * IN,
+        espesor_mm=7 * IN, carga_muerta_adicional_kn_m2=20 * PSF + 87.5 * PSF - GAMMA_CONCRETO_KN_M3 * 7 * IN / 1000,
+        carga_viva_kn_m2=80 * PSF, fc_mpa=4000 * PSI, fy_mpa=fy_mpa, recubrimiento_mm=0.75 * IN, barra="4")
+    return losa_una_direccion(s).valor
+
+
+M_PIE, A_PIE, V_PIE = FTK / FT, 645.16 / FT, KIP / FT      # kN·m/m, mm²/m y kN/m por unidad «por pie de ancho»
+
+
+def test_d_losa_una_direccion_momentos_y_acero():
+    v = _losa_1d()
+    assert v.wu_kn_m2 / PSF == pytest.approx(257.0, rel=1e-3)
+    por = {sc.ubicacion: sc for sc in v.secciones}
+    ejemplo = {"apoyo 1 (exterior), negativo": (1.83, 0.068), "vano 1, positivo": (3.14, 0.118),
+               "apoyo 2 (interior), negativo": (4.65, 0.176), "vano 2, positivo": (3.07, 0.115),
+               "apoyo 3 (interior), negativo": (4.47, 0.169)}
+    for ubic, (mu, as_req) in ejemplo.items():
+        sc = por[ubic]
+        assert abs(_rel(sc.mu_kn_m_por_m / M_PIE, mu)) <= 0.02, (ubic, sc.mu_kn_m_por_m / M_PIE)          # medido ≤ 0,1 %
+        assert abs(_rel(sc.as_requerida_mm2_m / A_PIE, as_req)) <= 0.02, (ubic, sc.as_requerida_mm2_m / A_PIE)  # ≤ 0,6 %
+
+
+def test_d_losa_una_direccion_cortante_y_fisuracion():
+    v = _losa_1d()
+    vu = max(v.cortantes, key=lambda c: c.vu_kn_por_m)
+    assert abs(_rel(vu.vu_kn_por_m / V_PIE, 1.93)) <= 0.02                     # 1,15·wu·ℓn/2, medido +0,15 %
+    # φVc: NSR 0,17√f'c (C.11-3) frente a ACI 2√f'c psi = 0,166√f'c: +2,4 %, predicho en el preregistro
+    assert _rel(vu.phi_vc_kn_por_m / V_PIE, 6.83) == pytest.approx(0.024, abs=2e-3)
+    assert abs(_rel(separacion_fisuracion_mm(FY_60, 0.75 * IN) / IN, 12.0)) <= 0.02   # C.10.6.4, medido −0,07 %
+
+
+def test_d_losa_una_direccion_acero_minimo_difiere_por_grado():
+    """C.7.12.2.1 da 0,0020 para fy < 420 (60 ksi = 413,7 MPa) frente a 0,0018 de la ACI: +11 %, predicho. Con 420, igual."""
+    assert _rel(_losa_1d().secciones[0].as_minima_mm2_m / A_PIE, 0.151) == pytest.approx(0.0020 / 0.0018 - 1, abs=0.01)
+    assert abs(_rel(_losa_1d(420.0).secciones[0].as_minima_mm2_m / A_PIE, 0.151)) <= 0.002
+
+
+# ---------------------------------------------------------------- E. viga simplemente apoyada 12 × 20 in, 3 #9
+KLF = KIP / FT
+
+
+def _viga_e():
+    b, h = 12 * IN, 20 * IN
+    s = viga.Seccion(b=b, h=h, barras_n=3, barras_dia="9", estribo_dia="3", estribo_s=8.3 * IN, recubrimiento=1.5 * IN)
+    m = viga.Materiales(fc=4350 * PSI, fy=FY_60, fyt=FY_60)
+    # El ejemplo desprecia el peso propio: D total = 0,82 kip/ft (se descuenta el que suma el motor).
+    c = viga.Cargas(muerta=0.82 * KLF - viga.peso_propio_kn_m(b, h), viva=1.0 * KLF, luz_m=25 * FT)
+    r = viga.verificar(s, m, c)
+    return s, m, r, {x.nombre.split(" ")[0] + x.nombre.split(" ")[1]: x for x in r.verificaciones}
+
+
+def test_e_viga_demandas_y_flexion():
+    """wu 2,584 kip/ft, Mu 201,88 ft·kip, Vu a d 28,52 kip, d 17,56 in, As requerida 2,872 in² (medido ≤ 0,01 %)."""
+    s, m, r, _ = _viga_e()
+    assert r.cumple
+    assert abs(_rel(s.d / IN, 17.56)) <= 0.005
+    assert abs(_rel(r.wu / KLF, 2.584)) <= 0.005
+    assert abs(_rel(r.Mu / FTK, 201.88)) <= 0.005
+    assert abs(_rel(r.Vu / KIP, 28.52)) <= 0.005
+    # As requerida: se invierte momento_nominal del motor (φMn(As) = Mu), sin fórmula propia.
+    as_req = brentq(lambda a: viga.momento_nominal(SimpleNamespace(As=a, b=s.b, d=s.d), m)[0] - r.Mu, 100, 5000)
+    assert abs(_rel(as_req / IN**2, 2.872)) <= 0.005
+
+
+def test_e_viga_limites_por_norma():
+    """Diferencias preregistradas por constantes NSR-10 frente a ACI 318-14 (medido):
+    φVn +1,13 % (Vc 0,17 frente a 0,166·√f'c), As mín +1,59 % (1,4/fy frente a 200 psi/fy),
+    (Av/s) mín +1,53 % (0,35 frente a 50 psi), Vs máx −0,64 % (0,66 frente a 8√f'c psi). s máx y h mín coinciden."""
+    s, _, _, v = _viga_e()
+    phi_vn = v["Cortanteφ(Vc+Vs)"].capacidad / KIP
+    assert abs(_rel(phi_vn, 41.79)) <= 0.02 and _rel(phi_vn, 41.79) == pytest.approx(0.0113, abs=0.002)
+    as_min = v["As≥"].demanda / IN**2
+    assert abs(_rel(as_min, 0.702)) <= 0.02 and _rel(as_min, 0.702) == pytest.approx(0.0159, abs=0.002)
+    av_s = v["Av≥"].demanda / IN**2 / (s.estribo_s / IN)
+    assert abs(_rel(av_s, 0.0100)) <= 0.02 and _rel(av_s, 0.0100) == pytest.approx(0.0153, abs=0.002)
+    vs_max = v["Vs≤"].capacidad / KIP
+    assert abs(_rel(vs_max, 111.19)) <= 0.02 and _rel(vs_max, 111.19) == pytest.approx(-0.0064, abs=0.002)
+    assert abs(_rel(v["Separaciónde"].capacidad / IN, 8.78)) <= 0.002
+    assert abs(_rel(v["Alturamínima"].demanda / IN, 18.75)) <= 0.002
+
+
+# ---------------------------------------------------------------- F. zapata cuadrada 11,17 ft, h = 32 in
+def _zapata_f():
+    lado = 11.17 * FT
+    z = zapata.verificar(
+        lado, lado, 32 * IN, 18 * IN, 18 * IN, zapata.CargasZapata(P_serv=670 * KIP, P_u=912 * KIP),
+        zapata.Suelo(q_adm_kpa=1e4, profundidad_desplante_m=32 * IN / 1000), viga.Materiales(fc=3000 * PSI, fy=FY_60),
+        recubrimiento_mm=82.05)   # d promedio = 28 in como el ejemplo (el motor: d_x = 28,38 in, d_y = 27,62 in)
+    return z, {v.nombre: v for v in z.verificaciones}
+
+
+def test_f_zapata_punzonamiento_y_cortante():
+    """vu 156 psi y φvc 164 psi (medido +0,1 % y −0,5 %: 0,33 frente a 4√f'c psi); dirección y: Vu 204 kips (+1,4 %,
+    sección a d_y = 27,62 in) y φVc 308 kips (+1,1 %: +2,4 % de 0,17 frente a 0,166 y −1,3 % de d_y)."""
+    z, v = _zapata_f()
+    assert z.cumple
+    bo_d = 4 * (18 + 28) * 28 * IN**2
+    p = v["Punzonamiento"]
+    assert abs(_rel(p.demanda * 1e3 / bo_d / PSI, 156)) <= 0.02
+    assert abs(_rel(p.capacidad * 1e3 / bo_d / PSI, 164)) <= 0.02 and _rel(p.capacidad * 1e3 / bo_d / PSI, 164) < 0
+    c = v["Cortante como viga dir. y"]
+    assert abs(_rel(c.demanda / KIP, 204)) <= 0.02 and _rel(c.demanda / KIP, 204) == pytest.approx(0.0138, abs=0.002)
+    assert abs(_rel(c.capacidad / KIP, 308)) <= 0.02 and _rel(c.capacidad / KIP, 308) == pytest.approx(0.0111, abs=0.002)
+
+
+def test_f_zapata_flexion_y_minimos():
+    """As requerida 7,76 in² (+1,5 % por d_y), As mínima 7,72 in² (+1,5 %: 0,0018·420/fy con fy = 413,7 MPa) y
+    separación máxima 18 in frente a 450 mm (−1,6 %). Losa maciza usa 0,0020 para fy < 420 (caso D): los dos motores
+    leen distinto C.7.12.2.1 (#467)."""
+    _, v = _zapata_f()
+    as_req = v["Flexión dir. y: As provisto ≥ requerido"].capacidad / IN**2
+    assert abs(_rel(as_req, 7.76)) <= 0.02 and _rel(as_req, 7.76) == pytest.approx(0.0147, abs=0.002)
+    as_min = v["As mín dir. x"].capacidad / IN**2
+    assert abs(_rel(as_min, 7.72)) <= 0.02 and _rel(as_min, 7.72) == pytest.approx(0.0153, abs=0.002)
+    assert abs(_rel(min(3 * 32 * IN, zapata.SEP_MAX_ABS_MM) / IN, 18)) <= 0.02
