@@ -4,15 +4,15 @@
 
 ## Concreto reforzado y excavación
 
-Verificación determinista de elementos de concreto reforzado (vigas, zapatas) y de taludes de excavación, usada también por el diseño inverso.
+Verificación determinista de elementos de concreto reforzado (vigas, columnas, zapatas) y de taludes de excavación, usada también por el diseño inverso. Viga y columna sueltas desde las demandas del ingeniero (#445).
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título C; NSR-10 Título H |
-| Endpoints | 3 (0 con salida declarada) |
+| Endpoints | 5 (2 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 287 funciones en 31 archivos |
+| Pruebas del paquete | 297 funciones en 32 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -20,15 +20,17 @@ Verificación determinista de elementos de concreto reforzado (vigas, zapatas) y
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/concreto/columna` | SolicitudColumnaConcreto | ResultadoColumnaConcreto | Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21) |
 | GET | `/concreto/salud` | — | sin esquema | Salud |
 | POST | `/concreto/talud` | SolicitudTalud | sin esquema | Estabilidad de talud de excavación por Bishop (NSR-10 H.2.4) |
+| POST | `/concreto/viga` | SolicitudVigaConcreto | ResultadoVigaConcreto | Diseño de una viga de pórtico desde sus demandas (NSR-10 C.10, C.11, C.21) |
 | POST | `/concreto/zapata` | SolicitudZapata | sin esquema | Diseño de zapata aislada (NSR-10 C.11, C.15, H.4) |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 
 ### Límites conocidos
 
-- Ninguno documentado todavía en `docs/motores.json`. Que no haya límites escritos no significa que no existan.
+- Columna a flexo-compresión uniaxial en el plano; el biaxial no está expuesto (#445). Viga de una capa por cara, sin deflexiones (#292). Losas macizas pendientes (#445).
 
 ### Cómo correr las pruebas
 

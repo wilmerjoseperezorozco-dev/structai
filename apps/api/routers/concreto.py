@@ -1,5 +1,6 @@
 """
-CONCRETO ROUTER — zapata aislada (NSR-10 C/H) y estabilidad de taludes de excavación (NSR-10 H.2.4),
+CONCRETO ROUTER — zapata aislada (NSR-10 C/H), estabilidad de taludes de excavación (NSR-10 H.2.4) y viga y columna
+sueltas con salida totalmente tipada (#445),
 con contrato uniforme de salida (`ResultadoMotor`). Cargado vía importlib como el resto de motores.
 Un dato ausente o fuera de dominio responde 422 con la norma infringida (regla 1 de docs/REGLAS_MOTORES_DE_CALCULO.md).
 """
@@ -25,6 +26,10 @@ _spec.loader.exec_module(motor_concreto)
 from motor_concreto.contrato_api import (  # noqa: E402
     SolicitudTalud, SolicitudZapata, disenar_zapata_contrato, evaluar_talud_contrato,
 )
+from motor_concreto.contrato_elementos import (  # noqa: E402
+    SolicitudColumnaConcreto, SolicitudVigaConcreto, columna_contrato, viga_contrato,
+)
+import motor_concreto.schemas_salida as sal  # noqa: E402
 
 router = APIRouter(prefix="/concreto", tags=["Concreto y excavación"])
 
@@ -48,5 +53,25 @@ def endpoint_zapata(request: Request, req: SolicitudZapata, user: AuthenticatedU
 def endpoint_talud(request: Request, req: SolicitudTalud, user: AuthenticatedUser = Depends(get_current_user)):
     try:
         return evaluar_talud_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/viga", response_model=sal.ResultadoVigaConcreto, response_model_exclude_unset=True,
+             summary="Diseño de una viga de pórtico desde sus demandas (NSR-10 C.10, C.11, C.21)")
+@limiter.limit("20/minute")
+def endpoint_viga(request: Request, req: SolicitudVigaConcreto, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return viga_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/columna", response_model=sal.ResultadoColumnaConcreto, response_model_exclude_unset=True,
+             summary="Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21)")
+@limiter.limit("20/minute")
+def endpoint_columna(request: Request, req: SolicitudColumnaConcreto, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return columna_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
