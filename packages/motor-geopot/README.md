@@ -10,7 +10,7 @@ Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo y triaxial 
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título A, Apéndice A-4 (zonificación por municipio); ACI 318; NTC 174; ASTM / INV E |
-| Endpoints | 12 (12 con salida declarada) |
+| Endpoints | 14 (14 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 91 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -26,8 +26,10 @@ Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo y triaxial 
 | POST | `/geopot/laboratorio/mezcla` | MezclaACIRequest | MezclaACIResponse | Diseño de mezcla de concreto (ACI 211.1, referencial) |
 | POST | `/geopot/laboratorio/suelos/aashto` | AASHTORequest | AASHTOResponse | Clasificación AASHTO M145 |
 | POST | `/geopot/laboratorio/suelos/cbr` | CBRRequest | CBRResponse | CBR de laboratorio (INV E-148) + espesor referencial de pavimento |
+| POST | `/geopot/laboratorio/suelos/corte-directo` | SolicitudCorteDirecto | ResultadoCorteDirecto | Corte directo: envolvente de Mohr-Coulomb, c y φ de pico y residual (INV E-154) |
 | POST | `/geopot/laboratorio/suelos/granulometria` | GranulometriaRequest | GranulometriaResponse | Granulometría por tamizado (INV E-123 / NTC 77) |
 | POST | `/geopot/laboratorio/suelos/proctor` | ProctorRequest | ProctorResponse | Compactación Proctor (INV E-141/142) |
+| POST | `/geopot/laboratorio/suelos/triaxial` | SolicitudTriaxial | ResultadoTriaxial | Triaxial UU/CU/CD: círculos de Mohr, su, c y φ en totales y efectivos (INV E-153) |
 | POST | `/geopot/laboratorio/suelos/uscs` | USCSRequest | USCSGrueso \| USCSFino | Clasificación USCS (ASTM D2487) |
 | GET | `/geopot/salud` | — | SaludGeoPot | Salud |
 | POST | `/geopot/sismica` | ZonaSismicaRequest | SismicaMunicipio \| SismicaDepartamento | Zona sísmica NSR-10 por municipio (Apéndice A-4) |

@@ -150,8 +150,8 @@
     "ASTM / INV E"
    ],
    "estado": "con endpoint",
-   "endpoints": 12,
-   "endpoints_con_salida_declarada": 12,
+   "endpoints": 14,
+   "endpoints_con_salida_declarada": 14,
    "contrato_uniforme": true,
    "pruebas": 91,
    "despliegue_verificado": false,

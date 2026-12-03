@@ -2487,6 +2487,37 @@
     "title": "CilindroResumen",
     "type": "object"
    },
+   "CirculoMohr": {
+    "additionalProperties": false,
+    "properties": {
+     "centro_kpa": {
+      "description": "p = (σ1 + σ3)/2",
+      "title": "Centro Kpa",
+      "type": "number"
+     },
+     "radio_kpa": {
+      "description": "q = (σ1 − σ3)/2",
+      "title": "Radio Kpa",
+      "type": "number"
+     },
+     "sigma1_kpa": {
+      "title": "Sigma1 Kpa",
+      "type": "number"
+     },
+     "sigma3_kpa": {
+      "title": "Sigma3 Kpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "sigma3_kpa",
+     "sigma1_kpa",
+     "centro_kpa",
+     "radio_kpa"
+    ],
+    "title": "CirculoMohr",
+    "type": "object"
+   },
    "ClaseAditivoMineral": {
     "enum": [
      "N",
@@ -4413,6 +4444,116 @@
      "altura_m"
     ],
     "title": "ElementoVertical",
+    "type": "object"
+   },
+   "EnsayoTriaxial": {
+    "additionalProperties": false,
+    "properties": {
+     "desviador_falla_kpa": {
+      "description": "σ1 − σ3 en la falla (kPa)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 20000.0,
+      "title": "Desviador Falla Kpa",
+      "type": "number"
+     },
+     "sigma3_kpa": {
+      "description": "Presión de cámara total en la falla (kPa)",
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "Sigma3 Kpa",
+      "type": "number"
+     },
+     "u_falla_kpa": {
+      "anyOf": [
+       {
+        "maximum": 20000.0,
+        "minimum": -1000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Presión de poros en la falla (kPa); en CD la contrapresión",
+      "title": "U Falla Kpa"
+     }
+    },
+    "required": [
+     "sigma3_kpa",
+     "desviador_falla_kpa"
+    ],
+    "title": "EnsayoTriaxial",
+    "type": "object"
+   },
+   "EnvolventeMohrCoulomb": {
+    "additionalProperties": false,
+    "properties": {
+     "c_kpa": {
+      "description": "Cohesión (en efectivos si la envolvente es efectiva)",
+      "title": "C Kpa",
+      "type": "number"
+     },
+     "cohesion_impuesta": {
+      "description": "True si c = 0 fue declarado o es el ajuste informativo por el origen",
+      "title": "Cohesion Impuesta",
+      "type": "boolean"
+     },
+     "metodo": {
+      "title": "Metodo",
+      "type": "string"
+     },
+     "n": {
+      "title": "N",
+      "type": "integer"
+     },
+     "phi_grados": {
+      "title": "Phi Grados",
+      "type": "number"
+     },
+     "r2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "R2"
+     },
+     "se_c_kpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Error estándar de c; ausente con 2 puntos (ajuste exacto)",
+      "title": "Se C Kpa"
+     },
+     "se_phi_grados": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Error estándar de φ (método delta)",
+      "title": "Se Phi Grados"
+     }
+    },
+    "required": [
+     "c_kpa",
+     "phi_grados",
+     "n",
+     "metodo",
+     "cohesion_impuesta"
+    ],
+    "title": "EnvolventeMohrCoulomb",
     "type": "object"
    },
    "EscenarioSensibilidad": {
@@ -10312,6 +10453,45 @@
     "title": "PriorizacionResponse",
     "type": "object"
    },
+   "ProbetaCorteDirecto": {
+    "additionalProperties": false,
+    "properties": {
+     "sigma_normal_kpa": {
+      "description": "Esfuerzo normal sobre el plano de falla (kPa)",
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "Sigma Normal Kpa",
+      "type": "number"
+     },
+     "tau_pico_kpa": {
+      "description": "Esfuerzo cortante máximo (kPa)",
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "Tau Pico Kpa",
+      "type": "number"
+     },
+     "tau_residual_kpa": {
+      "anyOf": [
+       {
+        "maximum": 20000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cortante a gran desplazamiento (kPa)",
+      "title": "Tau Residual Kpa"
+     }
+    },
+    "required": [
+     "sigma_normal_kpa",
+     "tau_pico_kpa"
+    ],
+    "title": "ProbetaCorteDirecto",
+    "type": "object"
+   },
    "ProctorRequest": {
     "properties": {
      "densidad_campo_gcm3": {
@@ -11723,6 +11903,58 @@
     "title": "ResultadoCoordenadas",
     "type": "object"
    },
+   "ResultadoCorteDirecto": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorCorteDirecto"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCorteDirecto",
+    "type": "object"
+   },
    "ResultadoDiagramaMasas": {
     "properties": {
      "advertencias": {
@@ -12613,6 +12845,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoTension",
+    "type": "object"
+   },
+   "ResultadoTriaxial": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorTriaxial"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoTriaxial",
     "type": "object"
    },
    "ResultadoViga": {
@@ -14832,6 +15116,37 @@
     "title": "SolicitudCompresion",
     "type": "object"
    },
+   "SolicitudCorteDirecto": {
+    "additionalProperties": false,
+    "properties": {
+     "cohesion_nula": {
+      "default": false,
+      "description": "Declarar c = 0 (arena limpia o arcilla normalmente consolidada)",
+      "title": "Cohesion Nula",
+      "type": "boolean"
+     },
+     "id_muestra": {
+      "default": "",
+      "maxLength": 80,
+      "title": "Id Muestra",
+      "type": "string"
+     },
+     "probetas": {
+      "items": {
+       "$ref": "#/components/schemas/ProbetaCorteDirecto"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Probetas",
+      "type": "array"
+     }
+    },
+    "required": [
+     "probetas"
+    ],
+    "title": "SolicitudCorteDirecto",
+    "type": "object"
+   },
    "SolicitudCurva": {
     "properties": {
      "deflexion_deg": {
@@ -16974,6 +17289,47 @@
     "title": "SolicitudTension",
     "type": "object"
    },
+   "SolicitudTriaxial": {
+    "additionalProperties": false,
+    "properties": {
+     "cohesion_nula": {
+      "default": false,
+      "description": "Declarar c' = 0 (arena o arcilla normalmente consolidada)",
+      "title": "Cohesion Nula",
+      "type": "boolean"
+     },
+     "ensayos": {
+      "items": {
+       "$ref": "#/components/schemas/EnsayoTriaxial"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Ensayos",
+      "type": "array"
+     },
+     "id_muestra": {
+      "default": "",
+      "maxLength": 80,
+      "title": "Id Muestra",
+      "type": "string"
+     },
+     "tipo": {
+      "enum": [
+       "UU",
+       "CU",
+       "CD"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "ensayos"
+    ],
+    "title": "SolicitudTriaxial",
+    "type": "object"
+   },
    "SolicitudViga": {
     "additionalProperties": false,
     "properties": {
@@ -18885,6 +19241,60 @@
     "title": "ValorCompresion",
     "type": "object"
    },
+   "ValorCorteDirecto": {
+    "additionalProperties": false,
+    "properties": {
+     "id_muestra": {
+      "title": "Id Muestra",
+      "type": "string"
+     },
+     "n_probetas": {
+      "title": "N Probetas",
+      "type": "integer"
+     },
+     "pico": {
+      "$ref": "#/components/schemas/EnvolventeMohrCoulomb"
+     },
+     "pico_por_origen": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EnvolventeMohrCoulomb"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo si c de pico salió negativo"
+     },
+     "residual": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EnvolventeMohrCoulomb"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "residual_por_origen": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EnvolventeMohrCoulomb"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id_muestra",
+     "n_probetas",
+     "pico"
+    ],
+    "title": "ValorCorteDirecto",
+    "type": "object"
+   },
    "ValorDiferencial": {
     "additionalProperties": false,
     "properties": {
@@ -19894,6 +20304,122 @@
      "gobierna"
     ],
     "title": "ValorTension",
+    "type": "object"
+   },
+   "ValorTriaxial": {
+    "additionalProperties": false,
+    "properties": {
+     "circulos_efectivos": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/CirculoMohr"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Circulos Efectivos"
+     },
+     "circulos_totales": {
+      "items": {
+       "$ref": "#/components/schemas/CirculoMohr"
+      },
+      "title": "Circulos Totales",
+      "type": "array"
+     },
+     "envolvente_efectiva": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EnvolventeMohrCoulomb"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "CD, o CU con presión de poros"
+     },
+     "envolvente_efectiva_por_origen": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EnvolventeMohrCoulomb"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "envolvente_total": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EnvolventeMohrCoulomb"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo CU"
+     },
+     "envolvente_total_por_origen": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EnvolventeMohrCoulomb"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "id_muestra": {
+      "title": "Id Muestra",
+      "type": "string"
+     },
+     "n_ensayos": {
+      "title": "N Ensayos",
+      "type": "integer"
+     },
+     "su_desviacion_kpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Su Desviacion Kpa"
+     },
+     "su_kpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo UU: resistencia no drenada promedio",
+      "title": "Su Kpa"
+     },
+     "tipo": {
+      "enum": [
+       "UU",
+       "CU",
+       "CD"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id_muestra",
+     "tipo",
+     "n_ensayos",
+     "circulos_totales"
+    ],
+    "title": "ValorTriaxial",
     "type": "object"
    },
    "ValorViga": {
@@ -22771,6 +23297,47 @@
     ]
    }
   },
+  "/geopot/laboratorio/suelos/corte-directo": {
+   "post": {
+    "operationId": "endpoint_corte_directo_geopot_laboratorio_suelos_corte_directo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCorteDirecto"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCorteDirecto"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Corte directo: envolvente de Mohr-Coulomb, c y φ de pico y residual (INV E-154)",
+    "tags": [
+     "GeoPot"
+    ]
+   }
+  },
   "/geopot/laboratorio/suelos/granulometria": {
    "post": {
     "operationId": "endpoint_granulometria_geopot_laboratorio_suelos_granulometria_post",
@@ -22848,6 +23415,47 @@
      }
     },
     "summary": "Compactación Proctor (INV E-141/142)",
+    "tags": [
+     "GeoPot"
+    ]
+   }
+  },
+  "/geopot/laboratorio/suelos/triaxial": {
+   "post": {
+    "operationId": "endpoint_triaxial_geopot_laboratorio_suelos_triaxial_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTriaxial"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTriaxial"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Triaxial UU/CU/CD: círculos de Mohr, su, c y φ en totales y efectivos (INV E-153)",
     "tags": [
      "GeoPot"
     ]
@@ -26866,6 +27474,47 @@
     ]
    }
   },
+  "/v1/geopot/laboratorio/suelos/corte-directo": {
+   "post": {
+    "operationId": "endpoint_corte_directo_v1_geopot_laboratorio_suelos_corte_directo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCorteDirecto"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCorteDirecto"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Corte directo: envolvente de Mohr-Coulomb, c y φ de pico y residual (INV E-154)",
+    "tags": [
+     "GeoPot"
+    ]
+   }
+  },
   "/v1/geopot/laboratorio/suelos/granulometria": {
    "post": {
     "operationId": "endpoint_granulometria_v1_geopot_laboratorio_suelos_granulometria_post",
@@ -26943,6 +27592,47 @@
      }
     },
     "summary": "Compactación Proctor (INV E-141/142)",
+    "tags": [
+     "GeoPot"
+    ]
+   }
+  },
+  "/v1/geopot/laboratorio/suelos/triaxial": {
+   "post": {
+    "operationId": "endpoint_triaxial_v1_geopot_laboratorio_suelos_triaxial_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTriaxial"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTriaxial"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Triaxial UU/CU/CD: círculos de Mohr, su, c y φ en totales y efectivos (INV E-153)",
     "tags": [
      "GeoPot"
     ]
