@@ -16,9 +16,9 @@ from typing import Annotated, List, Literal, Optional, Tuple
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import schemas_salida as sal
-from .viga import AREA_MM2, DIAMETRO_MM
+from .viga import AREA_MM2, DIAMETRO_MM, GAMMA_CONCRETO_REFORZADO_KN_M3
 
-GAMMA_CONCRETO_KN_M3 = 23.52        # 2400 kg/m³ × 9,8 m/s², igual que motor-cargas (#444)
+GAMMA_CONCRETO_KN_M3 = GAMMA_CONCRETO_REFORZADO_KN_M3   # B.3.2, una sola constante (#463)
 PHI_FLEXION = 0.90                  # C.9.3.2.1
 PHI_CORTANTE = 0.75                 # C.9.3.2.3
 EPS_T_MIN = 0.005                   # sección controlada por tracción

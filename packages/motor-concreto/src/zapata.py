@@ -23,10 +23,10 @@ from typing import Optional
 import numpy as np
 
 from .numerico import trapezoid
-from .viga import AREA_MM2, DIAMETRO_MM, PHI_CORTANTE, PHI_FLEXION, Materiales, beta1
+from .viga import AREA_MM2, DIAMETRO_MM, GAMMA_CONCRETO_REFORZADO_KN_M3, PHI_CORTANTE, PHI_FLEXION, Materiales, beta1
 
 PHI_APLASTAMIENTO = 0.65
-PESO_CONCRETO_KN_M3 = 24.0
+PESO_CONCRETO_KN_M3 = GAMMA_CONCRETO_REFORZADO_KN_M3   # B.3.2, una sola constante (#463)
 H_MIN_D_MM = 150.0
 SEP_MAX_ABS_MM = 450.0
 LIMITES_ASENT_TOTAL_MM = {"aislada": 300.0, "medianera": 150.0}          # H.4.9.2 (20 años)

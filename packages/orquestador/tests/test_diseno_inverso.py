@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pytest
 
 from src import diseno_inverso as di
+from src.constantes import GAMMA_CONCRETO_KN_M3
 
 V = di._viga
 
@@ -22,10 +23,11 @@ def test_optimo_cumple_todas_las_verificaciones(sin_base):
 
 
 def test_optimo_coincide_con_calculo_a_mano(sin_base):
-    # 250x550, 3#7: d=489.4 mm, wu=41.56 kN/m, Mu=187 kN.m, phiMn=190.8 kN.m (ver calculo manual)
+    # 250x550, 3#7: d=489.4 mm, wu=41.56 kN/m, Mu=187 kN.m, phiMn=190.8 kN.m (ver calculo manual, con γc = 24).
+    # Con γc de B.3.2 (#463) el peso propio 0,1375·γc baja y Mu = wu·6²/8 baja 1,2·0,1375·0,48·4,5 = 0,36 kN·m.
     s = sin_base.optimo_global.seccion
     assert (s.b, s.h, s.barras_n, s.barras_dia) == (250, 550, 3, "7")
-    assert sin_base.optimo_global.resultado.Mu == pytest.approx(186.99, abs=0.1)
+    assert sin_base.optimo_global.resultado.Mu == pytest.approx(186.99 - 1.2 * 0.1375 * (24 - GAMMA_CONCRETO_KN_M3) * 4.5, abs=0.1)
 
 
 def test_ningun_candidato_cumplidor_es_mas_barato(sin_base):

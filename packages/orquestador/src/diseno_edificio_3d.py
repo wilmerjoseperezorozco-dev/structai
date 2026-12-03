@@ -26,6 +26,7 @@ from typing import Optional
 import numpy as np
 
 from .cargador import cargar_motor, modulo_cortante_basal
+from .constantes import GAMMA_CONCRETO_KN_M3
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
@@ -47,7 +48,7 @@ _b6 = importlib.import_module("motor_viento.b6")
 
 MOTOR = "orquestador.diseno_edificio_3d/0.1"
 FI_COL, FI_VIGA = 0.70, 0.35          # C.10.10.4.1 (inercias fisuradas)
-GAMMA_CONCRETO = 24.0                 # kN/m³ (B.3, concreto reforzado)
+GAMMA_CONCRETO = GAMMA_CONCRETO_KN_M3   # kN/m³ (B.3.2, concreto reforzado; #463)
 Q_MAX = 1.0 / 3.0                     # δs ≤ 1,5 (C.10.10.7)
 ORTOGONAL = 0.30                      # A.3.6.3
 CASOS = ("D", "L", "Ex+e", "Ex-e", "Ey+e", "Ey-e")

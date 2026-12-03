@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest
 
-from src.viga import (AREA_MM2, Cargas, Materiales, Seccion, beta1, combinacion_ultima, momento_nominal,
+from src.viga import (AREA_MM2, GAMMA_CONCRETO_REFORZADO_KN_M3, Cargas, Materiales, Seccion, beta1, combinacion_ultima, momento_nominal,
                       peso_propio_kn_m, verificar)
 
 M = Materiales(fc=21.0, fy=420.0, fyt=420.0)
@@ -44,7 +44,7 @@ def test_momento_nominal_a_mano():
 def test_combinacion_incluye_peso_propio():
     wu, Mu, _ = combinacion_ultima(Cargas(10.0, 5.0, 6.0), 300, 500)
     D = 10.0 + peso_propio_kn_m(300, 500)
-    assert peso_propio_kn_m(300, 500) == pytest.approx(3.6)
+    assert peso_propio_kn_m(300, 500) == pytest.approx(GAMMA_CONCRETO_REFORZADO_KN_M3 * 0.15)   # 3,528 (B.3.2, #463)
     assert wu == pytest.approx(1.2 * D + 1.6 * 5.0)
     assert Mu == pytest.approx(wu * 36 / 8)
 

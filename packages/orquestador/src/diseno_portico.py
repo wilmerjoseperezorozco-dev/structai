@@ -27,6 +27,7 @@ import numpy as np
 
 import importlib
 
+from .constantes import GAMMA_CONCRETO_KN_M3
 from .cargador import cargar_motor, modulo_a4, modulo_cortante_basal, motor_apu_cantidades, motor_concreto_viga
 from .diseno_inverso import FC_MPA_POR_CALIDAD, ORDEN_CAPACIDAD
 from . import grilla_vectorizada as _gv
@@ -44,7 +45,7 @@ _sp_cb = modulo_cortante_basal()
 
 FACTOR_I_VIGA = 0.35
 FACTOR_I_COLUMNA = 0.70
-PESO_UNIT_KN_M3 = 24.0
+PESO_UNIT_KN_M3 = GAMMA_CONCRETO_KN_M3   # B.3.2 (#463)
 BASES_MM = tuple(range(200, 551, 50))
 ALTURAS_MM = tuple(range(300, 901, 50))
 DERIVA_MAX = 0.010                              # Tabla A.6.4-1, concreto reforzado

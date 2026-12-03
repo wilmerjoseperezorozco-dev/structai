@@ -49,7 +49,8 @@ PHI_CORTANTE = 0.75         # C.9.3.2.3 — verificado en el corpus (2026-11-08)
 EPS_CU = 0.003              # C.10.2.3
 EPS_T_MIN = 0.005           # sección controlada por tensión (C.10.3.4); el límite 0,004 de C.10.3.5 es menos exigente
 ALTURA_MIN_SIMPLE_L_SOBRE = 16.0   # Tabla C.9.5(a) — verificado en el corpus (etapa 1, 2026-11)
-PESO_UNIT_CONCRETO_KN_M3 = 24.0
+GAMMA_CONCRETO_REFORZADO_KN_M3 = 2400 * 9.8 / 1000   # 23,52 kN/m³: Tabla B.3.2-1 × g de B.3.2, igual que motor-cargas (#463)
+PESO_UNIT_CONCRETO_KN_M3 = GAMMA_CONCRETO_REFORZADO_KN_M3
 
 
 def beta1(fc: float) -> float:

@@ -6,7 +6,13 @@ import pytest
 from src.muro_contencion import (GeometriaMuro, Relleno, SueloApoyo, _cargas_verticales, _poligono, coeficiente_activo_rankine,
                                  verificar_estabilidad)
 
-# Caso de mano: H_pant=3, h_zap=0.5, t=0.3 (prismática), puntera 0.6, talón 1.6 -> B=2.5; γ_s=18, φ=30°, γ_c=24, μ=tan(20°)
+from src.viga import GAMMA_CONCRETO_REFORZADO_KN_M3
+
+# Caso de mano: H_pant=3, h_zap=0.5, t=0.3 (prismática), puntera 0.6, talón 1.6 -> B=2.5; γ_s=18, φ=30°, γ_c=B.3.2, μ=tan(20°)
+# Caso de mano con γc simbólico (#463): concreto 0,9 + 1,25 = 2,15 m³/m, relleno 86,4 kN/m. Con γc = 24 daba ΣV = 138 y
+# Mr = 200,58; con 23,52 (B.3.2) da 136,968 y 199,506.
+GC = GAMMA_CONCRETO_REFORZADO_KN_M3
+V0, MR0 = 2.15 * GC + 86.4, 2.2375 * GC + 146.88
 G = GeometriaMuro(h_pantalla=3.0, h_zapata=0.5, t_corona=0.3, t_base=0.3, b_puntera=0.6, b_talon=1.6)
 R = Relleno(gamma=18.0, phi_deg=30.0)
 S = SueloApoyo(phi_deg=30.0, q_adm_kpa=200.0)
@@ -43,13 +49,15 @@ def test_pesos_de_la_pieza_a_mano():
 def test_caso_de_mano_completo():
     # Pa = 1/2·(1/3)·18·3.5² = 36.75 kN/m a 3.5/3 m; Mo = 42.875; ΣV = 138; Mr = 200.58; FS_v = 4.678
     # x_R = (200.58-42.875)/138 = 1.1428; e = 1.25-1.1428 = 0.1072; q_max = 55.2·(1+6·0.1072/2.5) = 69.40; FS_d = 138·tan20°/36.75 = 1.367
+    # (los números de arriba son con γc = 24; aquí van en función de V0 y MR0)
     r = verificar_estabilidad(G, R, S)
+    e = 1.25 - (MR0 - 42.875) / V0
     assert r.empuje_kn_m == pytest.approx(36.75)
-    assert r.sum_v_kn_m == pytest.approx(138.0)
-    assert r.fs_volcamiento == pytest.approx(200.58 / 42.875, rel=1e-4)
-    assert r.excentricidad_m == pytest.approx(0.1072, abs=2e-4)
-    assert r.q_max_kpa == pytest.approx(69.40, abs=0.05)
-    assert r.fs_deslizamiento == pytest.approx(138.0 * math.tan(math.radians(20.0)) / 36.75, rel=1e-6)
+    assert r.sum_v_kn_m == pytest.approx(V0)
+    assert r.fs_volcamiento == pytest.approx(MR0 / 42.875, rel=1e-4)
+    assert r.excentricidad_m == pytest.approx(e, abs=2e-4)
+    assert r.q_max_kpa == pytest.approx(V0 / 2.5 * (1 + 6 * e / 2.5), abs=0.05)
+    assert r.fs_deslizamiento == pytest.approx(V0 * math.tan(math.radians(20.0)) / 36.75, rel=1e-6)
     assert r.volumen_concreto_m3_m == pytest.approx((0.9 + 1.25))
 
 

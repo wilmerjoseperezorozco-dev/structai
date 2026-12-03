@@ -21,6 +21,7 @@ from typing import Optional
 import numpy as np
 
 from . import cimentacion_edificio_3d as ci
+from .constantes import GAMMA_CONCRETO_KN_M3
 from . import diseno_edificio_3d as de
 
 _zp = ci._zp
@@ -30,7 +31,7 @@ H_LOSA_MM = tuple(range(300, 2501, 50))
 COEF_MOMENTO_LOSA = 10.0                 # m_u = q_u,máx·L²/10 por franja (método rígido, coeficiente declarado)
 ALFA_S = {4: 40.0, 3: 30.0, 2: 20.0}     # C.11.11.2.1 por número de lados del perímetro crítico
 PHI_CORTANTE = 0.75
-GAMMA_CONCRETO, GAMMA_RELLENO = 24.0, 17.0   # kN/m³, los mismos de motor_concreto.zapata
+GAMMA_CONCRETO, GAMMA_RELLENO = GAMMA_CONCRETO_KN_M3, 17.0   # kN/m³, los mismos de motor_concreto.zapata (#463)
 
 
 @dataclass

@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pytest
 
 from src import zapata as z
-from src.viga import Materiales
+from src.viga import GAMMA_CONCRETO_REFORZADO_KN_M3, Materiales
 
 M = Materiales(21.0, 420.0, 420.0)
 SUELO = z.Suelo(q_adm_kpa=200.0, profundidad_desplante_m=1.5)
@@ -16,7 +16,7 @@ CAR = z.CargasZapata(P_serv=800.0, P_u=1150.0)
 
 def test_presion_concentrica_a_mano():
     qmax, qmin = z.presiones_servicio(CAR, SUELO, 2.2, 2.2, 0.5)
-    esperado = 800 / 4.84 + 24 * 0.5 + 17 * 1.0
+    esperado = 800 / 4.84 + GAMMA_CONCRETO_REFORZADO_KN_M3 * 0.5 + 17 * 1.0
     assert qmax == pytest.approx(esperado) and qmin == pytest.approx(esperado)
 
 
@@ -25,7 +25,7 @@ def test_presion_con_momento_trapecio():
     qmax, qmin = z.presiones_servicio(c, z.Suelo(200.0, 1.0), 2.0, 2.0, 0.5)
     p = 800 / 4.0
     assert qmax - qmin == pytest.approx(2 * 6 * 100 / (2.0 * 2.0**2))
-    assert (qmax + qmin) / 2 == pytest.approx(p + 24 * 0.5 + 17 * 0.5)
+    assert (qmax + qmin) / 2 == pytest.approx(p + GAMMA_CONCRETO_REFORZADO_KN_M3 * 0.5 + 17 * 0.5)
 
 
 def test_flexion_a_mano_en_la_cara():
