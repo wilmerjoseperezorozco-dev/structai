@@ -346,6 +346,153 @@
     "title": "APUItem",
     "type": "object"
    },
+   "Actividad": {
+    "additionalProperties": false,
+    "properties": {
+     "duracion_dias": {
+      "description": "Días laborables; 0 = hito",
+      "maximum": 3650.0,
+      "minimum": 0.0,
+      "title": "Duracion Dias",
+      "type": "integer"
+     },
+     "id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "nombre": {
+      "default": "",
+      "maxLength": 200,
+      "title": "Nombre",
+      "type": "string"
+     },
+     "predecesoras": {
+      "items": {
+       "$ref": "#/components/schemas/Relacion"
+      },
+      "maxItems": 50,
+      "title": "Predecesoras",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "duracion_dias"
+    ],
+    "title": "Actividad",
+    "type": "object"
+   },
+   "ActividadProgramada": {
+    "additionalProperties": false,
+    "properties": {
+     "critica": {
+      "title": "Critica",
+      "type": "boolean"
+     },
+     "duracion_dias": {
+      "title": "Duracion Dias",
+      "type": "integer"
+     },
+     "fecha_fin_tardio": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fecha Fin Tardio"
+     },
+     "fecha_fin_temprano": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Último día laborable de trabajo",
+      "title": "Fecha Fin Temprano"
+     },
+     "fecha_inicio_tardio": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fecha Inicio Tardio"
+     },
+     "fecha_inicio_temprano": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fecha Inicio Temprano"
+     },
+     "fin_tardio": {
+      "title": "Fin Tardio",
+      "type": "integer"
+     },
+     "fin_temprano": {
+      "title": "Fin Temprano",
+      "type": "integer"
+     },
+     "holgura_libre": {
+      "title": "Holgura Libre",
+      "type": "integer"
+     },
+     "holgura_total": {
+      "title": "Holgura Total",
+      "type": "integer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "inicio_tardio": {
+      "title": "Inicio Tardio",
+      "type": "integer"
+     },
+     "inicio_temprano": {
+      "description": "Días laborables desde el inicio del proyecto (0 = primer día)",
+      "title": "Inicio Temprano",
+      "type": "integer"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "nombre",
+     "duracion_dias",
+     "inicio_temprano",
+     "fin_temprano",
+     "inicio_tardio",
+     "fin_tardio",
+     "holgura_total",
+     "holgura_libre",
+     "critica"
+    ],
+    "title": "ActividadProgramada",
+    "type": "object"
+   },
    "AgregadoFinoRequest": {
     "properties": {
      "id_muestra": {
@@ -2005,6 +2152,53 @@
      "condicion"
     ],
     "title": "CBRResponse",
+    "type": "object"
+   },
+   "Calendario": {
+    "additionalProperties": false,
+    "properties": {
+     "dias_laborables": {
+      "default": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "description": "0 = lunes … 6 = domingo",
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 7,
+      "minItems": 1,
+      "title": "Dias Laborables",
+      "type": "array"
+     },
+     "fecha_inicio": {
+      "format": "date",
+      "title": "Fecha Inicio",
+      "type": "string"
+     },
+     "festivos_adicionales": {
+      "items": {
+       "format": "date",
+       "type": "string"
+      },
+      "maxItems": 200,
+      "title": "Festivos Adicionales",
+      "type": "array"
+     },
+     "festivos_colombia": {
+      "default": true,
+      "description": "Descontar los festivos de la Ley 51 de 1983",
+      "title": "Festivos Colombia",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "fecha_inicio"
+    ],
+    "title": "Calendario",
     "type": "object"
    },
    "CapaMulticapa": {
@@ -6143,6 +6337,53 @@
      "util"
     ],
     "title": "FeedbackRequest",
+    "type": "object"
+   },
+   "Festivo": {
+    "additionalProperties": false,
+    "properties": {
+     "fecha": {
+      "format": "date",
+      "title": "Fecha",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     }
+    },
+    "required": [
+     "fecha",
+     "nombre"
+    ],
+    "title": "Festivo",
+    "type": "object"
+   },
+   "FestivosColombia": {
+    "additionalProperties": false,
+    "properties": {
+     "anio": {
+      "title": "Anio",
+      "type": "integer"
+     },
+     "festivos": {
+      "items": {
+       "$ref": "#/components/schemas/Festivo"
+      },
+      "title": "Festivos",
+      "type": "array"
+     },
+     "fuente": {
+      "title": "Fuente",
+      "type": "string"
+     }
+    },
+    "required": [
+     "anio",
+     "festivos",
+     "fuente"
+    ],
+    "title": "FestivosColombia",
     "type": "object"
    },
    "FilaPortafolio": {
@@ -11416,6 +11657,42 @@
     "title": "RefuerzoLongitudinalRequest",
     "type": "object"
    },
+   "Relacion": {
+    "additionalProperties": false,
+    "properties": {
+     "desfase_dias": {
+      "default": 0,
+      "description": "Días laborables; negativo = adelanto",
+      "maximum": 365.0,
+      "minimum": -365.0,
+      "title": "Desfase Dias",
+      "type": "integer"
+     },
+     "predecesora": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Predecesora",
+      "type": "string"
+     },
+     "tipo": {
+      "default": "FC",
+      "description": "FC fin-comienzo, CC comienzo-comienzo, FF fin-fin, CF comienzo-fin",
+      "enum": [
+       "FC",
+       "CC",
+       "FF",
+       "CF"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "predecesora"
+    ],
+    "title": "Relacion",
+    "type": "object"
+   },
    "RelacionMasa": {
     "properties": {
      "agua": {
@@ -13159,6 +13436,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoPortanteExcentrica",
+    "type": "object"
+   },
+   "ResultadoProgramacion": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorProgramacion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoProgramacion",
     "type": "object"
    },
    "ResultadoPropiedades": {
@@ -17455,6 +17784,35 @@
     "title": "SolicitudPresiones",
     "type": "object"
    },
+   "SolicitudProgramacion": {
+    "additionalProperties": false,
+    "properties": {
+     "actividades": {
+      "items": {
+       "$ref": "#/components/schemas/Actividad"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Actividades",
+      "type": "array"
+     },
+     "calendario": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Calendario"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "actividades"
+    ],
+    "title": "SolicitudProgramacion",
+    "type": "object"
+   },
    "SolicitudProyectoEstructural": {
     "additionalProperties": false,
     "description": "Proyecto de entrada del DAG estructural. Sin valores por defecto físicos; rejilla acotada como en el orquestador.",
@@ -20800,6 +21158,66 @@
      "fs_minimo_tabla"
     ],
     "title": "ValorPortanteExcentrica",
+    "type": "object"
+   },
+   "ValorProgramacion": {
+    "additionalProperties": false,
+    "properties": {
+     "actividades": {
+      "description": "En orden topológico",
+      "items": {
+       "$ref": "#/components/schemas/ActividadProgramada"
+      },
+      "title": "Actividades",
+      "type": "array"
+     },
+     "duracion_proyecto_dias": {
+      "title": "Duracion Proyecto Dias",
+      "type": "integer"
+     },
+     "fecha_fin_proyecto": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fecha Fin Proyecto"
+     },
+     "festivos_en_el_periodo": {
+      "items": {
+       "format": "date",
+       "type": "string"
+      },
+      "title": "Festivos En El Periodo",
+      "type": "array"
+     },
+     "rutas_criticas": {
+      "items": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "title": "Rutas Criticas",
+      "type": "array"
+     },
+     "rutas_truncadas": {
+      "title": "Rutas Truncadas",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "duracion_proyecto_dias",
+     "actividades",
+     "rutas_criticas",
+     "rutas_truncadas",
+     "festivos_en_el_periodo"
+    ],
+    "title": "ValorProgramacion",
     "type": "object"
    },
    "ValorPropiedades": {
@@ -24855,6 +25273,91 @@
      }
     },
     "summary": "Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
+  "/gerencia/programacion/cpm": {
+   "post": {
+    "operationId": "endpoint_programacion_cpm_gerencia_programacion_cpm_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudProgramacion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoProgramacion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Programación de obra: ruta crítica CPM/PDM (FC, CC, FF, CF con desfases), holguras y fechas con festivos de Colombia",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
+  "/gerencia/programacion/festivos/{anio}": {
+   "get": {
+    "operationId": "endpoint_festivos_gerencia_programacion_festivos__anio__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "anio",
+      "required": true,
+      "schema": {
+       "maximum": 2100,
+       "minimum": 1984,
+       "title": "Anio",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FestivosColombia"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Festivos de Colombia de un año (Ley 51 de 1983)",
     "tags": [
      "Gerencia"
     ]
@@ -29073,6 +29576,91 @@
      }
     },
     "summary": "Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
+  "/v1/gerencia/programacion/cpm": {
+   "post": {
+    "operationId": "endpoint_programacion_cpm_v1_gerencia_programacion_cpm_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudProgramacion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoProgramacion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Programación de obra: ruta crítica CPM/PDM (FC, CC, FF, CF con desfases), holguras y fechas con festivos de Colombia",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
+  "/v1/gerencia/programacion/festivos/{anio}": {
+   "get": {
+    "operationId": "endpoint_festivos_v1_gerencia_programacion_festivos__anio__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "anio",
+      "required": true,
+      "schema": {
+       "maximum": 2100,
+       "minimum": 1984,
+       "title": "Anio",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FestivosColombia"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Festivos de Colombia de un año (Ley 51 de 1983)",
     "tags": [
      "Gerencia"
     ]

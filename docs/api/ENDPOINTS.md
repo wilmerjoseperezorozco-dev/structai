@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 137 |
-| Con esquema de salida declarado | 103 |
+| Endpoints (sin contar la copia en `/v1`) | 139 |
+| Con esquema de salida declarado | 105 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -40,7 +40,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Exploración geotécnica | 2 | 2 |
 | GeoPot | 18 | 15 |
 | Geotecnia | 8 | 8 |
-| Gerencia | 9 | 9 |
+| Gerencia | 11 | 11 |
 | Licuación | 2 | 0 |
 | Normativa | 3 | 2 |
 | Noticias | 1 | 0 |
@@ -221,6 +221,8 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/gerencia/ml/fecha-termino` | ProjectSeriesRequest | FechaTerminoResponse | Estimación de fecha de término revisada según SPI actual |
 | POST | `/gerencia/ml/forecast` | ProjectSeriesRequest | ForecastResponse | Proyección de KPIs para los próximos N períodos (regresión lineal) |
 | POST | `/gerencia/ml/riesgo` | ProjectSeriesRequest | RiesgoResponse | Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI |
+| POST | `/gerencia/programacion/cpm` | SolicitudProgramacion | ResultadoProgramacion | Programación de obra: ruta crítica CPM/PDM (FC, CC, FF, CF con desfases), holguras y fechas con festivos de Colombia |
+| GET | `/gerencia/programacion/festivos/{anio}` | — | FestivosColombia | Festivos de Colombia de un año (Ley 51 de 1983) |
 | GET | `/gerencia/salud` | — | SaludGerencia | Salud |
 
 ## Licuación
