@@ -188,7 +188,7 @@
    "endpoints": 9,
    "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 49,
+   "pruebas": 40,
    "despliegue_verificado": false,
    "limites": [
     "QPI y PPI son índices propios, fuera del estándar del PMI (src/contrato_api.py).",
