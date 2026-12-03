@@ -219,7 +219,7 @@ def chequeo_nsr10_nudo(props: dict, Vu_N: float) -> dict:
     phi  = 0.75
     fc   = props["fc"]
     Vc   = 0.17 * math.sqrt(fc) * props["b"] * props["d"]
-    Vs   = props["Av"] * props["fy"] * props["d"] / props["s"]
+    Vs   = props["Av"] * min(props["fy"], 420.0) * props["d"] / props["s"]   # fy ≤ 420 MPa (C.11.4.2)
     Vn   = 1.7 * math.sqrt(fc) * props["b"] * props["h"]
     phi_Vn = phi * min(Vc + Vs, Vn)
 
