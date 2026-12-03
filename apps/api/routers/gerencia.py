@@ -35,15 +35,19 @@ motor_gerencia = _ilu.module_from_spec(_spec)
 sys.modules["motor_gerencia"] = motor_gerencia
 _spec.loader.exec_module(motor_gerencia)
 
+import importlib as _imp
+sal = _imp.import_module("motor_gerencia.schemas_salida")  # esquemas de salida (#356)
+from typing import Dict  # noqa: E402
+
 router = APIRouter(prefix="/gerencia", tags=["Gerencia"])
 
 
-@router.get("/salud")
+@router.get("/salud", response_model=sal.SaludGerencia)
 def salud():
     return {"estado": "ok", "motor": "Gerencia", "base": "EVM (PMBOK) + ML predictivo sobre series de avance"}
 
 
-@router.get("/glosario", summary="Metadatos de los KPIs EVM (fórmula, unidad, rangos)")
+@router.get("/glosario", response_model=Dict[str, sal.MetaKPI], summary="Metadatos de los KPIs EVM (fórmula, unidad, rangos)")
 @limiter.limit("60/minute")
 def endpoint_glosario(request: Request):
     return motor_gerencia.KPI_META
@@ -51,13 +55,13 @@ def endpoint_glosario(request: Request):
 
 # ── EVM ────────────────────────────────────────────────────────────────────
 
-@router.post("/evm/snapshot", summary="KPIs EVM (CPI/SPI/QPI/PPI/SV/CV/TCPI/EAC) de un único período")
+@router.post("/evm/snapshot", response_model=sal.SnapshotKPIResponse, summary="KPIs EVM (CPI/SPI/QPI/PPI/SV/CV/TCPI/EAC) de un único período")
 @limiter.limit("30/minute")
 def endpoint_snapshot(request: Request, req: motor_gerencia.SnapshotKPIRequest, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_gerencia.calcular_snapshot(req)
 
 
-@router.post("/evm/portafolio", summary="Trazabilidad cruzada multi-obra: rankings, agregados y alertas")
+@router.post("/evm/portafolio", response_model=sal.PortafolioResponse, response_model_exclude_unset=True, summary="Trazabilidad cruzada multi-obra: rankings, agregados y alertas")
 @limiter.limit("30/minute")
 def endpoint_portafolio(request: Request, req: motor_gerencia.PortfolioRequest, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_gerencia.analizar_portafolio(req)
@@ -65,13 +69,13 @@ def endpoint_portafolio(request: Request, req: motor_gerencia.PortfolioRequest, 
 
 # ── ML predictivo ────────────────────────────────────────────────────────────
 
-@router.post("/ml/riesgo", summary="Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI")
+@router.post("/ml/riesgo", response_model=sal.RiesgoResponse, summary="Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI")
 @limiter.limit("30/minute")
 def endpoint_riesgo(request: Request, req: motor_gerencia.ProjectSeriesRequest, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_gerencia.calcular_riesgo(req)
 
 
-@router.post("/ml/forecast", summary="Proyección de KPIs para los próximos N períodos (regresión lineal)")
+@router.post("/ml/forecast", response_model=sal.ForecastResponse, summary="Proyección de KPIs para los próximos N períodos (regresión lineal)")
 @limiter.limit("30/minute")
 def endpoint_forecast(request: Request, req: motor_gerencia.ProjectSeriesRequest, user: AuthenticatedUser = Depends(get_current_user)):
     resultado = motor_gerencia.calcular_forecast_kpis(req)
@@ -80,7 +84,7 @@ def endpoint_forecast(request: Request, req: motor_gerencia.ProjectSeriesRequest
     return resultado
 
 
-@router.post("/ml/fecha-termino", summary="Estimación de fecha de término revisada según SPI actual")
+@router.post("/ml/fecha-termino", response_model=sal.FechaTerminoResponse, summary="Estimación de fecha de término revisada según SPI actual")
 @limiter.limit("30/minute")
 def endpoint_fecha_termino(request: Request, req: motor_gerencia.ProjectSeriesRequest, user: AuthenticatedUser = Depends(get_current_user)):
     resultado = motor_gerencia.calcular_fecha_termino(req)
@@ -89,7 +93,7 @@ def endpoint_fecha_termino(request: Request, req: motor_gerencia.ProjectSeriesRe
     return resultado
 
 
-@router.post("/ml/anomalias", summary="Detección de anomalías (z-score) en la serie de un KPI")
+@router.post("/ml/anomalias", response_model=sal.AnomaliasResponse, summary="Detección de anomalías (z-score) en la serie de un KPI")
 @limiter.limit("30/minute")
 def endpoint_anomalias(request: Request, req: motor_gerencia.ProjectSeriesRequest, user: AuthenticatedUser = Depends(get_current_user)):
     resultado = motor_gerencia.detectar_anomalias(req)
@@ -98,7 +102,7 @@ def endpoint_anomalias(request: Request, req: motor_gerencia.ProjectSeriesReques
     return resultado
 
 
-@router.post("/ml/correlacion", summary="Matriz de correlación de Pearson entre CPI/SPI/QPI/PPI")
+@router.post("/ml/correlacion", response_model=sal.CorrelacionResponse, summary="Matriz de correlación de Pearson entre CPI/SPI/QPI/PPI")
 @limiter.limit("30/minute")
 def endpoint_correlacion(request: Request, req: motor_gerencia.ProjectSeriesRequest, user: AuthenticatedUser = Depends(get_current_user)):
     resultado = motor_gerencia.calcular_correlacion(req)

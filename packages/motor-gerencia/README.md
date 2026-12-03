@@ -10,7 +10,7 @@ Valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, p
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | PMI, Practice Standard for Earned Value Management |
-| Endpoints | 9 (0 con salida declarada) |
+| Endpoints | 9 (9 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 40 funciones en 1 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -20,15 +20,15 @@ Valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, p
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/gerencia/evm/portafolio` | PortfolioRequest | sin esquema | Trazabilidad cruzada multi-obra: rankings, agregados y alertas |
-| POST | `/gerencia/evm/snapshot` | SnapshotKPIRequest | sin esquema | KPIs EVM (CPI/SPI/QPI/PPI/SV/CV/TCPI/EAC) de un único período |
-| GET | `/gerencia/glosario` | — | sin esquema | Metadatos de los KPIs EVM (fórmula, unidad, rangos) |
-| POST | `/gerencia/ml/anomalias` | ProjectSeriesRequest | sin esquema | Detección de anomalías (z-score) en la serie de un KPI |
-| POST | `/gerencia/ml/correlacion` | ProjectSeriesRequest | sin esquema | Matriz de correlación de Pearson entre CPI/SPI/QPI/PPI |
-| POST | `/gerencia/ml/fecha-termino` | ProjectSeriesRequest | sin esquema | Estimación de fecha de término revisada según SPI actual |
-| POST | `/gerencia/ml/forecast` | ProjectSeriesRequest | sin esquema | Proyección de KPIs para los próximos N períodos (regresión lineal) |
-| POST | `/gerencia/ml/riesgo` | ProjectSeriesRequest | sin esquema | Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI |
-| GET | `/gerencia/salud` | — | sin esquema | Salud |
+| POST | `/gerencia/evm/portafolio` | PortfolioRequest | PortafolioResponse | Trazabilidad cruzada multi-obra: rankings, agregados y alertas |
+| POST | `/gerencia/evm/snapshot` | SnapshotKPIRequest | SnapshotKPIResponse | KPIs EVM (CPI/SPI/QPI/PPI/SV/CV/TCPI/EAC) de un único período |
+| GET | `/gerencia/glosario` | — | Dict[str, MetaKPI] | Metadatos de los KPIs EVM (fórmula, unidad, rangos) |
+| POST | `/gerencia/ml/anomalias` | ProjectSeriesRequest | AnomaliasResponse | Detección de anomalías (z-score) en la serie de un KPI |
+| POST | `/gerencia/ml/correlacion` | ProjectSeriesRequest | CorrelacionResponse | Matriz de correlación de Pearson entre CPI/SPI/QPI/PPI |
+| POST | `/gerencia/ml/fecha-termino` | ProjectSeriesRequest | FechaTerminoResponse | Estimación de fecha de término revisada según SPI actual |
+| POST | `/gerencia/ml/forecast` | ProjectSeriesRequest | ForecastResponse | Proyección de KPIs para los próximos N períodos (regresión lineal) |
+| POST | `/gerencia/ml/riesgo` | ProjectSeriesRequest | RiesgoResponse | Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI |
+| GET | `/gerencia/salud` | — | SaludGerencia | Salud |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 
