@@ -1,6 +1,6 @@
 name: Release
 
-# Se dispara solo al subir un tag vX.Y.Z. Verifica que tag, CHANGELOG y API_VERSION coincidan y crea el release
+# Se dispara solo al subir un tag vX.Y.Z. Verifica que tag, CHANGELOG, API_VERSION y CITATION.cff coincidan y crea el release
 # como BORRADOR con las notas del CHANGELOG: una persona lo revisa y lo publica.
 on:
   push:

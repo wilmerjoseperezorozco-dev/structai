@@ -1,0 +1,22 @@
+name: Título del PR
+
+# Los PR se mezclan con squash: el título se vuelve el commit de master y de ahí salen el borrador del CHANGELOG y la
+# versión sugerida (scripts/mantenimiento/changelog.py). Por eso debe ser un commit convencional (#360).
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  titulo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12' }
+      - name: 'Verificar el título: tipo(alcance) y descripción'
+        env:
+          TITULO_PR: ${{ github.event.pull_request.title }}  # por variable, nunca interpolado en el comando
+        run: python scripts/mantenimiento/titulo_pr.py

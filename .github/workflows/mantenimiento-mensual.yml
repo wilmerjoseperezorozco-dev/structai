@@ -1,0 +1,54 @@
+name: Mantenimiento mensual
+
+# El día 1 de cada mes, sobre master: verifica que los archivos generados (fichas de motores, catálogo de la web,
+# historial, registro, matriz, SEO) sigan al día, publica las cifras públicas en el resumen y avisa si la última versión
+# lleva demasiado sin publicarse (#360). Solo lee y avisa: abre o comenta un issue, no cambia el repositorio.
+on:
+  schedule:
+    - cron: '0 13 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  mensual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }  # tags e historia para la versión y los commits sin publicar
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12' }
+      - name: Verificar y resumir
+        id: revisar
+        run: |
+          set +e
+          fallos=""
+          for s in registro_motores matriz_coherencia catalogo_motores changelog_web variables_entorno seo_web; do
+            python scripts/inventario/$s.py --verificar > "salida_$s.txt" 2>&1 || fallos="$fallos $s"
+          done
+          python scripts/inventario/metricas_publicas.py > metricas.md
+          codigo=$?
+          cat metricas.md >> "$GITHUB_STEP_SUMMARY"
+          {
+            [ -n "$fallos" ] && echo "Archivos generados desactualizados en master:$fallos (corra cada script sin --verificar)."
+            [ "$codigo" = "3" ] && grep '^\*\*Aviso' metricas.md
+            [ "$codigo" != "0" ] && [ "$codigo" != "3" ] && echo "metricas_publicas.py falló con código $codigo."
+          } > avisos.txt
+          cat avisos.txt >> "$GITHUB_STEP_SUMMARY"
+          [ -s avisos.txt ] && echo "hay=1" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Abrir o comentar el issue de mantenimiento
+        if: steps.revisar.outputs.hay == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          titulo="Mantenimiento mensual: archivos generados o versión pendiente"
+          { cat avisos.txt; echo; cat metricas.md; echo; echo "Ejecución: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > cuerpo.md
+          numero=$(gh issue list --state open --search "\"$titulo\" in:title" --json number -q '.[0].number')
+          if [ -n "$numero" ]; then
+            gh issue comment "$numero" --body-file cuerpo.md
+          else
+            gh issue create --title "$titulo" --body-file cuerpo.md
+          fi
