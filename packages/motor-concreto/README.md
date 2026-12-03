@@ -10,7 +10,7 @@ Verificación determinista de elementos de concreto reforzado (vigas, columnas, 
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título C; NSR-10 Título H |
-| Endpoints | 6 (3 con salida declarada) |
+| Endpoints | 7 (4 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 312 funciones en 34 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -21,6 +21,7 @@ Verificación determinista de elementos de concreto reforzado (vigas, columnas, 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/concreto/columna` | SolicitudColumnaConcreto | ResultadoColumnaConcreto | Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21) |
+| POST | `/concreto/losa-dos-direcciones` | SolicitudLosaDosDirecciones | ResultadoLosaDosDirecciones | Placa plana maciza en dos direcciones: diseño directo por franjas y punzonamiento (NSR-10 C.13.6, C.11.11) |
 | POST | `/concreto/losa-una-direccion` | SolicitudLosaUnaDireccion | ResultadoLosaUnaDireccion | Losa maciza en una dirección: espesor, momentos por coeficientes, refuerzo y cortante (NSR-10 C.9.5, C.13.5.5.3) |
 | GET | `/concreto/salud` | — | sin esquema | Salud |
 | POST | `/concreto/talud` | SolicitudTalud | sin esquema | Estabilidad de talud de excavación por Bishop (NSR-10 H.2.4) |

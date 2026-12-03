@@ -10859,6 +10859,70 @@
     "title": "PortfolioRequest",
     "type": "object"
    },
+   "PorticoDDM": {
+    "additionalProperties": false,
+    "properties": {
+     "capa": {
+      "enum": [
+       "exterior",
+       "interior"
+      ],
+      "title": "Capa",
+      "type": "string"
+     },
+     "direccion": {
+      "enum": [
+       "X",
+       "Y"
+      ],
+      "title": "Direccion",
+      "type": "string"
+     },
+     "eje": {
+      "description": "Eje de columnas, contado desde 1",
+      "title": "Eje",
+      "type": "integer"
+     },
+     "l2_m": {
+      "description": "Ancho transversal del pórtico (C.13.6.2.3 y C.13.6.2.4)",
+      "title": "L2 M",
+      "type": "number"
+     },
+     "secciones": {
+      "items": {
+       "$ref": "#/components/schemas/SeccionFranjaDDM"
+      },
+      "title": "Secciones",
+      "type": "array"
+     },
+     "tipo": {
+      "enum": [
+       "interior",
+       "borde"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     },
+     "vanos": {
+      "items": {
+       "$ref": "#/components/schemas/VanoDDM"
+      },
+      "title": "Vanos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "direccion",
+     "eje",
+     "tipo",
+     "l2_m",
+     "capa",
+     "vanos",
+     "secciones"
+    ],
+    "title": "PorticoDDM",
+    "type": "object"
+   },
    "PrecipitacionIdeamResponse": {
     "properties": {
      "municipio": {
@@ -11519,6 +11583,129 @@
      "cuerda_desde_pc_m"
     ],
     "title": "PuntoReplanteo",
+    "type": "object"
+   },
+   "PunzonamientoColumna": {
+    "additionalProperties": false,
+    "properties": {
+     "b1_mm": {
+      "description": "Lado de la sección crítica en X",
+      "title": "B1 Mm",
+      "type": "number"
+     },
+     "b2_mm": {
+      "description": "Lado de la sección crítica en Y",
+      "title": "B2 Mm",
+      "type": "number"
+     },
+     "bo_mm": {
+      "title": "Bo Mm",
+      "type": "number"
+     },
+     "caso_momento": {
+      "title": "Caso Momento",
+      "type": "string"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "d_mm": {
+      "title": "D Mm",
+      "type": "number"
+     },
+     "ecuacion_vc": {
+      "title": "Ecuacion Vc",
+      "type": "string"
+     },
+     "eje_x": {
+      "title": "Eje X",
+      "type": "integer"
+     },
+     "eje_y": {
+      "title": "Eje Y",
+      "type": "integer"
+     },
+     "gamma_f_aumentado": {
+      "description": "True si se usó γf = 1,0 de C.13.5.3.3 (a) en el momento de borde",
+      "title": "Gamma F Aumentado",
+      "type": "boolean"
+     },
+     "gamma_v_x": {
+      "title": "Gamma V X",
+      "type": "number"
+     },
+     "gamma_v_y": {
+      "title": "Gamma V Y",
+      "type": "number"
+     },
+     "jc_x_mm4": {
+      "title": "Jc X Mm4",
+      "type": "number"
+     },
+     "jc_y_mm4": {
+      "title": "Jc Y Mm4",
+      "type": "number"
+     },
+     "mu_x_kn_m": {
+      "title": "Mu X Kn M",
+      "type": "number"
+     },
+     "mu_y_kn_m": {
+      "title": "Mu Y Kn M",
+      "type": "number"
+     },
+     "phi_vc_mpa": {
+      "title": "Phi Vc Mpa",
+      "type": "number"
+     },
+     "relacion_capacidad": {
+      "description": "φvn / vu máx; < 1 no cumple",
+      "title": "Relacion Capacidad",
+      "type": "number"
+     },
+     "tipo": {
+      "enum": [
+       "interior",
+       "borde",
+       "esquina"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     },
+     "vu_kn": {
+      "title": "Vu Kn",
+      "type": "number"
+     },
+     "vu_max_mpa": {
+      "title": "Vu Max Mpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "eje_x",
+     "eje_y",
+     "tipo",
+     "d_mm",
+     "bo_mm",
+     "b1_mm",
+     "b2_mm",
+     "vu_kn",
+     "caso_momento",
+     "mu_x_kn_m",
+     "mu_y_kn_m",
+     "gamma_v_x",
+     "gamma_v_y",
+     "gamma_f_aumentado",
+     "jc_x_mm4",
+     "jc_y_mm4",
+     "vu_max_mpa",
+     "phi_vc_mpa",
+     "ecuacion_vc",
+     "relacion_capacidad",
+     "cumple"
+    ],
+    "title": "PunzonamientoColumna",
     "type": "object"
    },
    "RazonesArrugamiento": {
@@ -13143,6 +13330,58 @@
     "title": "ResultadoLagunas",
     "type": "object"
    },
+   "ResultadoLosaDosDirecciones": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorLosaDosDirecciones"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoLosaDosDirecciones",
+    "type": "object"
+   },
    "ResultadoLosaUnaDireccion": {
     "properties": {
      "advertencias": {
@@ -14748,6 +14987,117 @@
      "puntos"
     ],
     "title": "SeccionEntrada",
+    "type": "object"
+   },
+   "SeccionFranjaDDM": {
+    "additionalProperties": false,
+    "properties": {
+     "ancho_franja_m": {
+      "description": "Ancho de la franja en este pórtico; la central es la suma de sus mitades",
+      "title": "Ancho Franja M",
+      "type": "number"
+     },
+     "as_minima_mm2_m": {
+      "title": "As Minima Mm2 M",
+      "type": "number"
+     },
+     "as_provista_mm2_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Provista Mm2 M"
+     },
+     "as_requerida_mm2_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Requerida Mm2 M"
+     },
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "coeficiente": {
+      "description": "Fracción de Mo en la sección (C.13.6.3)",
+      "title": "Coeficiente",
+      "type": "number"
+     },
+     "d_mm": {
+      "title": "D Mm",
+      "type": "number"
+     },
+     "fraccion_franja": {
+      "description": "Fracción del momento de la sección que toma esta franja (C.13.6.4)",
+      "title": "Fraccion Franja",
+      "type": "number"
+     },
+     "franja": {
+      "enum": [
+       "columna",
+       "central"
+      ],
+      "title": "Franja",
+      "type": "string"
+     },
+     "mu_kn_m_por_m": {
+      "title": "Mu Kn M Por M",
+      "type": "number"
+     },
+     "mu_total_kn_m": {
+      "description": "Momento del pórtico completo en la sección",
+      "title": "Mu Total Kn M",
+      "type": "number"
+     },
+     "phi_mn_kn_m_por_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phi Mn Kn M Por M"
+     },
+     "separacion_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Separacion Mm"
+     },
+     "ubicacion": {
+      "title": "Ubicacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ubicacion",
+     "franja",
+     "coeficiente",
+     "fraccion_franja",
+     "ancho_franja_m",
+     "mu_total_kn_m",
+     "mu_kn_m_por_m",
+     "barra",
+     "d_mm",
+     "as_minima_mm2_m"
+    ],
+    "title": "SeccionFranjaDDM",
     "type": "object"
    },
    "SeccionLosa": {
@@ -17002,6 +17352,132 @@
      "estratos"
     ],
     "title": "SolicitudLicuacionSPT",
+    "type": "object"
+   },
+   "SolicitudLosaDosDirecciones": {
+    "additionalProperties": false,
+    "properties": {
+     "barra": {
+      "anyOf": [
+       {
+        "enum": [
+         "3",
+         "4",
+         "5",
+         "6"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si se omite, la menor con s ≥ 100 mm",
+      "title": "Barra"
+     },
+     "carga_muerta_adicional_kn_m2": {
+      "description": "Sin el peso propio, que lo calcula el motor",
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Carga Muerta Adicional Kn M2",
+      "type": "number"
+     },
+     "carga_viva_kn_m2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Carga Viva Kn M2",
+      "type": "number"
+     },
+     "columna_c1_mm": {
+      "description": "Lado de la columna en X",
+      "maximum": 1500.0,
+      "minimum": 200.0,
+      "title": "Columna C1 Mm",
+      "type": "number"
+     },
+     "columna_c2_mm": {
+      "description": "Lado de la columna en Y",
+      "maximum": 1500.0,
+      "minimum": 200.0,
+      "title": "Columna C2 Mm",
+      "type": "number"
+     },
+     "espesor_mm": {
+      "anyOf": [
+       {
+        "maximum": 500.0,
+        "minimum": 100.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si se omite, el mínimo de la tabla C.9.5(c) redondeado a 10 mm",
+      "title": "Espesor Mm"
+     },
+     "fc_mpa": {
+      "maximum": 56.0,
+      "minimum": 17.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "description": "Rango de la tabla C.9.5(c)",
+      "maximum": 520.0,
+      "minimum": 280.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "gamma_f_unitario_en_bordes": {
+      "default": true,
+      "description": "C.13.5.3.3 (a): γf = 1,0 para el momento alrededor de un eje paralelo al borde si Vu ≤ 0,75φVc (borde) o ≤ 0,5φVc (esquina). False usa γf de C.13-1 (más conservador).",
+      "title": "Gamma F Unitario En Bordes",
+      "type": "boolean"
+     },
+     "luces_x_m": {
+      "description": "Luces centro a centro de columnas en X, de izquierda a derecha (m)",
+      "items": {
+       "maximum": 12.0,
+       "minimum": 1.5,
+       "type": "number"
+      },
+      "maxItems": 15,
+      "minItems": 1,
+      "title": "Luces X M",
+      "type": "array"
+     },
+     "luces_y_m": {
+      "description": "Luces centro a centro de columnas en Y, de abajo hacia arriba (m)",
+      "items": {
+       "maximum": 12.0,
+       "minimum": 1.5,
+       "type": "number"
+      },
+      "maxItems": 15,
+      "minItems": 1,
+      "title": "Luces Y M",
+      "type": "array"
+     },
+     "recubrimiento_mm": {
+      "default": 20,
+      "maximum": 75.0,
+      "minimum": 15.0,
+      "title": "Recubrimiento Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "luces_x_m",
+     "luces_y_m",
+     "columna_c1_mm",
+     "columna_c2_mm",
+     "carga_muerta_adicional_kn_m2",
+     "carga_viva_kn_m2",
+     "fc_mpa",
+     "fy_mpa"
+    ],
+    "title": "SolicitudLosaDosDirecciones",
     "type": "object"
    },
    "SolicitudLosaUnaDireccion": {
@@ -20902,6 +21378,87 @@
     "title": "ValorLagunas",
     "type": "object"
    },
+   "ValorLosaDosDirecciones": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_muerta_kn_m2": {
+      "description": "Peso propio + carga muerta adicional",
+      "title": "Carga Muerta Kn M2",
+      "type": "number"
+     },
+     "carga_viva_kn_m2": {
+      "title": "Carga Viva Kn M2",
+      "type": "number"
+     },
+     "direccion_capa_exterior": {
+      "enum": [
+       "X",
+       "Y"
+      ],
+      "title": "Direccion Capa Exterior",
+      "type": "string"
+     },
+     "espesor_minimo_tabla_mm": {
+      "title": "Espesor Minimo Tabla Mm",
+      "type": "number"
+     },
+     "espesor_mm": {
+      "title": "Espesor Mm",
+      "type": "number"
+     },
+     "factible": {
+      "title": "Factible",
+      "type": "boolean"
+     },
+     "metodo": {
+      "title": "Metodo",
+      "type": "string"
+     },
+     "motivo_no_factible": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motivo No Factible"
+     },
+     "porticos": {
+      "items": {
+       "$ref": "#/components/schemas/PorticoDDM"
+      },
+      "title": "Porticos",
+      "type": "array"
+     },
+     "punzonamiento": {
+      "items": {
+       "$ref": "#/components/schemas/PunzonamientoColumna"
+      },
+      "title": "Punzonamiento",
+      "type": "array"
+     },
+     "wu_kn_m2": {
+      "title": "Wu Kn M2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "espesor_mm",
+     "espesor_minimo_tabla_mm",
+     "carga_muerta_kn_m2",
+     "carga_viva_kn_m2",
+     "wu_kn_m2",
+     "metodo",
+     "factible",
+     "direccion_capa_exterior",
+     "porticos",
+     "punzonamiento"
+    ],
+    "title": "ValorLosaDosDirecciones",
+    "type": "object"
+   },
    "ValorLosaUnaDireccion": {
     "additionalProperties": false,
     "properties": {
@@ -21993,6 +22550,47 @@
      "k"
     ],
     "title": "ValvulaRed",
+    "type": "object"
+   },
+   "VanoDDM": {
+    "additionalProperties": false,
+    "properties": {
+     "l1_m": {
+      "description": "Luz centro a centro",
+      "title": "L1 M",
+      "type": "number"
+     },
+     "ln_m": {
+      "description": "Luz libre, no menor que 0,65·ℓ1 (C.13.6.2.5)",
+      "title": "Ln M",
+      "type": "number"
+     },
+     "mo_kn_m": {
+      "description": "Momento estático total qu·ℓ2·ℓn²/8 (C.13-4)",
+      "title": "Mo Kn M",
+      "type": "number"
+     },
+     "tipo": {
+      "enum": [
+       "final",
+       "interior"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     },
+     "vano": {
+      "title": "Vano",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "vano",
+     "l1_m",
+     "ln_m",
+     "mo_kn_m",
+     "tipo"
+    ],
+    "title": "VanoDDM",
     "type": "object"
    },
    "VerificacionCampo": {
@@ -24008,6 +24606,47 @@
      }
     },
     "summary": "Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/concreto/losa-dos-direcciones": {
+   "post": {
+    "operationId": "endpoint_losa_dos_direcciones_concreto_losa_dos_direcciones_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudLosaDosDirecciones"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoLosaDosDirecciones"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Placa plana maciza en dos direcciones: diseño directo por franjas y punzonamiento (NSR-10 C.13.6, C.11.11)",
     "tags": [
      "Concreto y excavación"
     ]
@@ -28352,6 +28991,47 @@
      }
     },
     "summary": "Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/v1/concreto/losa-dos-direcciones": {
+   "post": {
+    "operationId": "endpoint_losa_dos_direcciones_v1_concreto_losa_dos_direcciones_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudLosaDosDirecciones"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoLosaDosDirecciones"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Placa plana maciza en dos direcciones: diseño directo por franjas y punzonamiento (NSR-10 C.13.6, C.11.11)",
     "tags": [
      "Concreto y excavación"
     ]
