@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from datetime import date
 from typing import Dict, List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
@@ -157,3 +158,50 @@ class CorrelacionResponse(BaseModel):
     spi: Dict[str, float]
     qpi: Dict[str, float]
     ppi: Dict[str, float]
+
+
+# ── Programación de obra CPM/PDM y calendario (#446) ────────────────────────
+
+class _ValorProg(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+class ActividadProgramada(_ValorProg):
+    id: str
+    nombre: str
+    duracion_dias: int
+    inicio_temprano: int = Field(description="Días laborables desde el inicio del proyecto (0 = primer día)")
+    fin_temprano: int
+    inicio_tardio: int
+    fin_tardio: int
+    holgura_total: int
+    holgura_libre: int
+    critica: bool
+    fecha_inicio_temprano: Optional[date] = None
+    fecha_fin_temprano: Optional[date] = Field(None, description="Último día laborable de trabajo")
+    fecha_inicio_tardio: Optional[date] = None
+    fecha_fin_tardio: Optional[date] = None
+
+
+class ValorProgramacion(_ValorProg):
+    duracion_proyecto_dias: int
+    fecha_fin_proyecto: Optional[date] = None
+    actividades: List[ActividadProgramada] = Field(description="En orden topológico")
+    rutas_criticas: List[List[str]]
+    rutas_truncadas: bool
+    festivos_en_el_periodo: List[date]
+
+
+class ResultadoProgramacion(ResultadoMotor):
+    valor: ValorProgramacion
+
+
+class Festivo(_ValorProg):
+    fecha: date
+    nombre: str
+
+
+class FestivosColombia(_ValorProg):
+    anio: int
+    festivos: List[Festivo]
+    fuente: str

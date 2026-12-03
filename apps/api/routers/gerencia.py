@@ -19,7 +19,7 @@ colisión con el nombre genérico "src".
 import sys
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Path as PathParam, Request
 
 # apps/api ya está en sys.path para cuando este módulo se importa (main.py lo
 # agrega antes de hacer `from routers.gerencia import router`).
@@ -109,3 +109,20 @@ def endpoint_correlacion(request: Request, req: motor_gerencia.ProjectSeriesRequ
     if "error" in resultado:
         raise HTTPException(status_code=422, detail=resultado["error"])
     return resultado
+
+
+# ── Programación de obra CPM/PDM y calendario (#446) ────────────────────────
+
+@router.post("/programacion/cpm", response_model=sal.ResultadoProgramacion, summary="Programación de obra: ruta crítica CPM/PDM (FC, CC, FF, CF con desfases), holguras y fechas con festivos de Colombia")
+@limiter.limit("30/minute")
+def endpoint_programacion_cpm(request: Request, req: motor_gerencia.SolicitudProgramacion, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return motor_gerencia.programar(req)
+    except ValueError as e:  # ciclo en la red: 422 nombrando las actividades
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.get("/programacion/festivos/{anio}", response_model=sal.FestivosColombia, summary="Festivos de Colombia de un año (Ley 51 de 1983)")
+@limiter.limit("60/minute")
+def endpoint_festivos(request: Request, anio: int = PathParam(..., ge=1984, le=2100)):
+    return motor_gerencia.festivos_respuesta(anio)

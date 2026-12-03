@@ -180,19 +180,21 @@
   {
    "paquete": "motor-gerencia",
    "nombre": "Gerencia de obra",
-   "que_calcula": "Valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, pronóstico, fecha de término y anomalías sobre el avance de obra.",
+   "que_calcula": "Programación de obra por ruta crítica (CPM/PDM con relaciones FC, CC, FF y CF, holguras y fechas con festivos de Colombia), valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, pronóstico, fecha de término y anomalías sobre el avance de obra.",
    "normas": [
-    "PMI, Practice Standard for Earned Value Management"
+    "PMI, Practice Standard for Earned Value Management",
+    "Ley 51 de 1983 (festivos)"
    ],
    "estado": "con endpoint",
    "endpoints": 9,
    "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 40,
+   "pruebas": 49,
    "despliegue_verificado": false,
    "limites": [
     "QPI y PPI son índices propios, fuera del estándar del PMI (src/contrato_api.py).",
-    "El contrato uniforme cubre /gerencia/evm/snapshot; los modelos de /gerencia/ml/* son regresiones y z-score sin validación contra obras reales."
+    "El contrato uniforme cubre /gerencia/evm/snapshot; los modelos de /gerencia/ml/* son regresiones y z-score sin validación contra obras reales.",
+    "Programación (#446): días laborables enteros, sin fechas impuestas ni nivelación de recursos; falta validar contra redes de textos publicados y enlazar con APU, EVM y PERT (src/programacion.py)."
    ]
   },
   {

@@ -4,15 +4,15 @@
 
 ## Gerencia de obra
 
-Valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, pronóstico, fecha de término y anomalías sobre el avance de obra.
+Programación de obra por ruta crítica (CPM/PDM con relaciones FC, CC, FF y CF, holguras y fechas con festivos de Colombia), valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, pronóstico, fecha de término y anomalías sobre el avance de obra.
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
-| Normas y métodos | PMI, Practice Standard for Earned Value Management |
+| Normas y métodos | PMI, Practice Standard for Earned Value Management; Ley 51 de 1983 (festivos) |
 | Endpoints | 9 (9 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 40 funciones en 1 archivos |
+| Pruebas del paquete | 49 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -36,6 +36,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 - QPI y PPI son índices propios, fuera del estándar del PMI (src/contrato_api.py).
 - El contrato uniforme cubre /gerencia/evm/snapshot; los modelos de /gerencia/ml/* son regresiones y z-score sin validación contra obras reales.
+- Programación (#446): días laborables enteros, sin fechas impuestas ni nivelación de recursos; falta validar contra redes de textos publicados y enlazar con APU, EVM y PERT (src/programacion.py).
 
 ### Cómo correr las pruebas
 

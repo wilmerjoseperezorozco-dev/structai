@@ -14,6 +14,7 @@ from .ml_engine import (
 
 
 from .contrato_api import resultados_con_contrato  # noqa: E402
+from .programacion import SolicitudProgramacion, programar, festivos_respuesta  # noqa: E402,F401  (#446)
 
 def _snapshot_from_input(s: SnapshotInput, bac: float) -> Snapshot:
     return Snapshot(
@@ -94,6 +95,7 @@ def calcular_correlacion(req: ProjectSeriesRequest) -> dict:
 
 
 __all__ = [
+    "SolicitudProgramacion", "programar", "festivos_respuesta",
     "SnapshotInput", "ProjectInput", "SnapshotKPIRequest", "PortfolioRequest", "ProjectSeriesRequest",
     "Snapshot", "Project", "KPI_META",
     "calcular_snapshot", "analizar_portafolio", "calcular_riesgo",
