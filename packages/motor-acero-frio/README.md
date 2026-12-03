@@ -20,14 +20,14 @@ Perfiles C de acero formado en frío: propiedades, sección efectiva, flexión (
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/acero-frio/perfil-c/arrugamiento` | SolicitudArrugamiento | ResultadoMotor | Arrugamiento del alma (F.4.3.3-56) e interacción con flexión |
-| POST | `/acero-frio/perfil-c/compresion` | SolicitudCompresion | ResultadoMotor | φcPn: pandeo global, local y distorsional |
-| POST | `/acero-frio/perfil-c/flexion` | SolicitudFlexion | ResultadoMotor | φbMn: sección, pandeo lateral-torsional y distorsional |
-| POST | `/acero-frio/perfil-c/flexocompresion` | SolicitudFlexocompresion | ResultadoMotor | Carga axial a compresión y momento (F.4.3.5.2) |
-| POST | `/acero-frio/perfil-c/flexotension` | SolicitudFlexotension | ResultadoMotor | Carga axial a tensión y momento (F.4.3.5.1) |
-| POST | `/acero-frio/perfil-c/propiedades` | PerfilC | ResultadoMotor | Propiedades brutas y sectoriales de una C |
-| POST | `/acero-frio/perfil-c/tension` | SolicitudTension | ResultadoMotor | φTn: fluencia y rotura en la sección neta |
-| POST | `/acero-frio/perfil-c/viga` | SolicitudViga | ResultadoMotor | Flexión, cortante e interacción (F.4.3.3-54) |
+| POST | `/acero-frio/perfil-c/arrugamiento` | SolicitudArrugamiento | ResultadoArrugamiento | Arrugamiento del alma (F.4.3.3-56) e interacción con flexión |
+| POST | `/acero-frio/perfil-c/compresion` | SolicitudCompresion | ResultadoCompresion | φcPn: pandeo global, local y distorsional |
+| POST | `/acero-frio/perfil-c/flexion` | SolicitudFlexion | ResultadoFlexion | φbMn: sección, pandeo lateral-torsional y distorsional |
+| POST | `/acero-frio/perfil-c/flexocompresion` | SolicitudFlexocompresion | ResultadoFlexocompresion | Carga axial a compresión y momento (F.4.3.5.2) |
+| POST | `/acero-frio/perfil-c/flexotension` | SolicitudFlexotension | ResultadoFlexotension | Carga axial a tensión y momento (F.4.3.5.1) |
+| POST | `/acero-frio/perfil-c/propiedades` | PerfilC | ResultadoPropiedades | Propiedades brutas y sectoriales de una C |
+| POST | `/acero-frio/perfil-c/tension` | SolicitudTension | ResultadoTension | φTn: fluencia y rotura en la sección neta |
+| POST | `/acero-frio/perfil-c/viga` | SolicitudViga | ResultadoViga | Flexión, cortante e interacción (F.4.3.3-54) |
 | GET | `/acero-frio/salud` | — | SaludAceroFrio | Salud |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).

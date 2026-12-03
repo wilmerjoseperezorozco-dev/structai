@@ -14,8 +14,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 | Con esquema de salida declarado | 95 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
-| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 23 |
-| Máximo permitido con valor libre (trinquete, solo baja) | 23 |
+| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 15 |
+| Máximo permitido con valor libre (trinquete, solo baja) | 15 |
 
 Un endpoint sin esquema de salida obliga a leer el código para saber qué devuelve, y un cambio en el motor puede
 romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356). La meta final es que ninguno
@@ -67,14 +67,14 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/acero-frio/perfil-c/arrugamiento` | SolicitudArrugamiento | ResultadoMotor · valor libre | Arrugamiento del alma (F.4.3.3-56) e interacción con flexión |
-| POST | `/acero-frio/perfil-c/compresion` | SolicitudCompresion | ResultadoMotor · valor libre | φcPn: pandeo global, local y distorsional |
-| POST | `/acero-frio/perfil-c/flexion` | SolicitudFlexion | ResultadoMotor · valor libre | φbMn: sección, pandeo lateral-torsional y distorsional |
-| POST | `/acero-frio/perfil-c/flexocompresion` | SolicitudFlexocompresion | ResultadoMotor · valor libre | Carga axial a compresión y momento (F.4.3.5.2) |
-| POST | `/acero-frio/perfil-c/flexotension` | SolicitudFlexotension | ResultadoMotor · valor libre | Carga axial a tensión y momento (F.4.3.5.1) |
-| POST | `/acero-frio/perfil-c/propiedades` | PerfilC | ResultadoMotor · valor libre | Propiedades brutas y sectoriales de una C |
-| POST | `/acero-frio/perfil-c/tension` | SolicitudTension | ResultadoMotor · valor libre | φTn: fluencia y rotura en la sección neta |
-| POST | `/acero-frio/perfil-c/viga` | SolicitudViga | ResultadoMotor · valor libre | Flexión, cortante e interacción (F.4.3.3-54) |
+| POST | `/acero-frio/perfil-c/arrugamiento` | SolicitudArrugamiento | ResultadoArrugamiento | Arrugamiento del alma (F.4.3.3-56) e interacción con flexión |
+| POST | `/acero-frio/perfil-c/compresion` | SolicitudCompresion | ResultadoCompresion | φcPn: pandeo global, local y distorsional |
+| POST | `/acero-frio/perfil-c/flexion` | SolicitudFlexion | ResultadoFlexion | φbMn: sección, pandeo lateral-torsional y distorsional |
+| POST | `/acero-frio/perfil-c/flexocompresion` | SolicitudFlexocompresion | ResultadoFlexocompresion | Carga axial a compresión y momento (F.4.3.5.2) |
+| POST | `/acero-frio/perfil-c/flexotension` | SolicitudFlexotension | ResultadoFlexotension | Carga axial a tensión y momento (F.4.3.5.1) |
+| POST | `/acero-frio/perfil-c/propiedades` | PerfilC | ResultadoPropiedades | Propiedades brutas y sectoriales de una C |
+| POST | `/acero-frio/perfil-c/tension` | SolicitudTension | ResultadoTension | φTn: fluencia y rotura en la sección neta |
+| POST | `/acero-frio/perfil-c/viga` | SolicitudViga | ResultadoViga | Flexión, cortante e interacción (F.4.3.3-54) |
 | GET | `/acero-frio/salud` | — | SaludAceroFrio | Salud |
 
 ## Admin

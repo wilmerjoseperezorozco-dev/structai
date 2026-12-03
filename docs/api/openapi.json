@@ -674,6 +674,59 @@
     "title": "AlertaPortafolio",
     "type": "object"
    },
+   "AletaConPestana": {
+    "additionalProperties": false,
+    "properties": {
+     "Ia": {
+      "title": "Ia",
+      "type": "number"
+     },
+     "Is": {
+      "title": "Is",
+      "type": "number"
+     },
+     "R1": {
+      "title": "R1",
+      "type": "number"
+     },
+     "b1": {
+      "title": "B1",
+      "type": "number"
+     },
+     "b2": {
+      "title": "B2",
+      "type": "number"
+     },
+     "k": {
+      "title": "K",
+      "type": "number"
+     }
+    },
+    "required": [
+     "b1",
+     "b2",
+     "R1",
+     "k",
+     "Is",
+     "Ia"
+    ],
+    "title": "AletaConPestana",
+    "type": "object"
+   },
+   "AletaSinPestana": {
+    "additionalProperties": false,
+    "properties": {
+     "b": {
+      "title": "B",
+      "type": "number"
+     }
+    },
+    "required": [
+     "b"
+    ],
+    "title": "AletaSinPestana",
+    "type": "object"
+   },
    "AnalisisAditivoMineralInput": {
     "properties": {
      "al2o3_porcentaje": {
@@ -879,6 +932,71 @@
      "densidad_g_cm3"
     ],
     "title": "AnalisisEscoriaInput",
+    "type": "object"
+   },
+   "AnchoAlma": {
+    "additionalProperties": false,
+    "properties": {
+     "b1": {
+      "title": "B1",
+      "type": "number"
+     },
+     "b2": {
+      "title": "B2",
+      "type": "number"
+     },
+     "comprimida": {
+      "title": "Comprimida",
+      "type": "number"
+     },
+     "totalmente_efectiva": {
+      "title": "Totalmente Efectiva",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "b1",
+     "b2",
+     "comprimida",
+     "totalmente_efectiva"
+    ],
+    "title": "AnchoAlma",
+    "type": "object"
+   },
+   "AnchosEfectivos": {
+    "additionalProperties": false,
+    "properties": {
+     "aleta_comprimida": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AletaConPestana"
+       },
+       {
+        "$ref": "#/components/schemas/AletaSinPestana"
+       }
+      ],
+      "title": "Aleta Comprimida"
+     },
+     "alma": {
+      "$ref": "#/components/schemas/AnchoAlma"
+     },
+     "pestana_comprimida": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PestanaComprimida"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo en C con pestaña"
+     }
+    },
+    "required": [
+     "alma",
+     "aleta_comprimida"
+    ],
+    "title": "AnchosEfectivos",
     "type": "object"
    },
    "AnomaliasResponse": {
@@ -3150,6 +3268,68 @@
     "title": "DisenoGeometricoResponse",
     "type": "object"
    },
+   "EcuacionesFlexocompresion": {
+    "additionalProperties": false,
+    "properties": {
+     "F.4.3.5-4": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si P̄/φcPn > 0,15",
+      "title": "F.4.3.5-4"
+     },
+     "F.4.3.5-5": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si P̄/φcPn > 0,15",
+      "title": "F.4.3.5-5"
+     },
+     "F.4.3.5-6": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si P̄/φcPn ≤ 0,15",
+      "title": "F.4.3.5-6"
+     }
+    },
+    "title": "EcuacionesFlexocompresion",
+    "type": "object"
+   },
+   "EcuacionesFlexotension": {
+    "additionalProperties": false,
+    "properties": {
+     "F.4.3.5-1": {
+      "title": "F.4.3.5-1",
+      "type": "number"
+     },
+     "F.4.3.5-2": {
+      "title": "F.4.3.5-2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "F.4.3.5-1",
+     "F.4.3.5-2"
+    ],
+    "title": "EcuacionesFlexotension",
+    "type": "object"
+   },
    "Edificacion": {
     "properties": {
      "anio_construccion": {
@@ -3641,6 +3821,320 @@
      "calidad_control"
     ],
     "title": "EstadisticaEdad",
+    "type": "object"
+   },
+   "EstadoDistorsionalCompresion": {
+    "additionalProperties": false,
+    "properties": {
+     "Fd_MPa": {
+      "title": "Fd Mpa",
+      "type": "number"
+     },
+     "L_mm": {
+      "title": "L Mm",
+      "type": "number"
+     },
+     "Lcr_mm": {
+      "title": "Lcr Mm",
+      "type": "number"
+     },
+     "Pn_kN": {
+      "title": "Pn Kn",
+      "type": "number"
+     },
+     "beta": {
+      "title": "Beta",
+      "type": "number"
+     },
+     "lambda_d": {
+      "title": "Lambda D",
+      "type": "number"
+     },
+     "phi_Pn_kN": {
+      "title": "Phi Pn Kn",
+      "type": "number"
+     },
+     "rigideces": {
+      "$ref": "#/components/schemas/RigidecesDistorsionalCompresion"
+     }
+    },
+    "required": [
+     "phi_Pn_kN",
+     "Pn_kN",
+     "Fd_MPa",
+     "Lcr_mm",
+     "L_mm",
+     "beta",
+     "lambda_d",
+     "rigideces"
+    ],
+    "title": "EstadoDistorsionalCompresion",
+    "type": "object"
+   },
+   "EstadoDistorsionalFlexion": {
+    "additionalProperties": false,
+    "properties": {
+     "Fd_MPa": {
+      "title": "Fd Mpa",
+      "type": "number"
+     },
+     "L_mm": {
+      "title": "L Mm",
+      "type": "number"
+     },
+     "Lcr_mm": {
+      "title": "Lcr Mm",
+      "type": "number"
+     },
+     "Mn_kNm": {
+      "title": "Mn Knm",
+      "type": "number"
+     },
+     "beta": {
+      "title": "Beta",
+      "type": "number"
+     },
+     "lambda_d": {
+      "title": "Lambda D",
+      "type": "number"
+     },
+     "phi_Mn_kNm": {
+      "title": "Phi Mn Knm",
+      "type": "number"
+     },
+     "rigideces": {
+      "$ref": "#/components/schemas/RigidecesDistorsionalFlexion"
+     }
+    },
+    "required": [
+     "phi_Mn_kNm",
+     "Mn_kNm",
+     "Fd_MPa",
+     "Lcr_mm",
+     "L_mm",
+     "beta",
+     "lambda_d",
+     "rigideces"
+    ],
+    "title": "EstadoDistorsionalFlexion",
+    "type": "object"
+   },
+   "EstadoGlobalLocal": {
+    "additionalProperties": false,
+    "properties": {
+     "Ae_mm2": {
+      "title": "Ae Mm2",
+      "type": "number"
+     },
+     "Fe_MPa": {
+      "title": "Fe Mpa",
+      "type": "number"
+     },
+     "Fn_MPa": {
+      "title": "Fn Mpa",
+      "type": "number"
+     },
+     "Pn_kN": {
+      "title": "Pn Kn",
+      "type": "number"
+     },
+     "lambda_c": {
+      "title": "Lambda C",
+      "type": "number"
+     },
+     "modo": {
+      "description": "flexion_eje_debil | flexo_torsional",
+      "title": "Modo",
+      "type": "string"
+     },
+     "phi_Pn_kN": {
+      "title": "Phi Pn Kn",
+      "type": "number"
+     },
+     "phi_c": {
+      "title": "Phi C",
+      "type": "number"
+     },
+     "sigma_ex_MPa": {
+      "title": "Sigma Ex Mpa",
+      "type": "number"
+     },
+     "sigma_ey_MPa": {
+      "title": "Sigma Ey Mpa",
+      "type": "number"
+     },
+     "sigma_t_MPa": {
+      "title": "Sigma T Mpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "phi_Pn_kN",
+     "Pn_kN",
+     "phi_c",
+     "Fn_MPa",
+     "Fe_MPa",
+     "lambda_c",
+     "modo",
+     "Ae_mm2",
+     "sigma_ey_MPa",
+     "sigma_ex_MPa",
+     "sigma_t_MPa"
+    ],
+    "title": "EstadoGlobalLocal",
+    "type": "object"
+   },
+   "EstadoLateralTorsional": {
+    "additionalProperties": false,
+    "properties": {
+     "Cb": {
+      "title": "Cb",
+      "type": "number"
+     },
+     "Fc_MPa": {
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "Fe_MPa": {
+      "title": "Fe Mpa",
+      "type": "number"
+     },
+     "Mn_kNm": {
+      "title": "Mn Knm",
+      "type": "number"
+     },
+     "Sc_mm3": {
+      "title": "Sc Mm3",
+      "type": "number"
+     },
+     "phi_Mn_kNm": {
+      "title": "Phi Mn Knm",
+      "type": "number"
+     },
+     "rango": {
+      "description": "sin_ltb | inelastico | elastico",
+      "title": "Rango",
+      "type": "string"
+     }
+    },
+    "required": [
+     "phi_Mn_kNm",
+     "Mn_kNm",
+     "Fe_MPa",
+     "Fc_MPa",
+     "Sc_mm3",
+     "rango",
+     "Cb"
+    ],
+    "title": "EstadoLateralTorsional",
+    "type": "object"
+   },
+   "EstadoSeccion": {
+    "additionalProperties": false,
+    "properties": {
+     "Mn_kNm": {
+      "title": "Mn Knm",
+      "type": "number"
+     },
+     "Se_mm3": {
+      "title": "Se Mm3",
+      "type": "number"
+     },
+     "Se_sobre_Sx": {
+      "title": "Se Sobre Sx",
+      "type": "number"
+     },
+     "anchos_efectivos": {
+      "$ref": "#/components/schemas/AnchosEfectivos"
+     },
+     "fibra_que_fluye": {
+      "description": "compresion | tension",
+      "title": "Fibra Que Fluye",
+      "type": "string"
+     },
+     "phi_Mn_kNm": {
+      "title": "Phi Mn Knm",
+      "type": "number"
+     },
+     "phi_b": {
+      "title": "Phi B",
+      "type": "number"
+     },
+     "y_eje_neutro_mm": {
+      "title": "Y Eje Neutro Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "phi_Mn_kNm",
+     "Mn_kNm",
+     "phi_b",
+     "Se_mm3",
+     "Se_sobre_Sx",
+     "y_eje_neutro_mm",
+     "fibra_que_fluye",
+     "anchos_efectivos"
+    ],
+    "title": "EstadoSeccion",
+    "type": "object"
+   },
+   "EstadosCompresion": {
+    "additionalProperties": false,
+    "properties": {
+     "distorsional": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EstadoDistorsionalCompresion"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo en C con pestaña"
+     },
+     "global_y_local": {
+      "$ref": "#/components/schemas/EstadoGlobalLocal"
+     }
+    },
+    "required": [
+     "global_y_local"
+    ],
+    "title": "EstadosCompresion",
+    "type": "object"
+   },
+   "EstadosFlexion": {
+    "additionalProperties": false,
+    "properties": {
+     "distorsional": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EstadoDistorsionalFlexion"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo en C con pestaña"
+     },
+     "lateral_torsional": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EstadoLateralTorsional"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Ausente si la aleta comprimida está arriostrada de forma continua"
+     },
+     "seccion": {
+      "$ref": "#/components/schemas/EstadoSeccion"
+     }
+    },
+    "required": [
+     "seccion"
+    ],
+    "title": "EstadosFlexion",
     "type": "object"
    },
    "EstandarNivelacion": {
@@ -7777,6 +8271,25 @@
     "title": "PerfilC",
     "type": "object"
    },
+   "PestanaComprimida": {
+    "additionalProperties": false,
+    "properties": {
+     "ds": {
+      "title": "Ds",
+      "type": "number"
+     },
+     "ds_prima": {
+      "title": "Ds Prima",
+      "type": "number"
+     }
+    },
+    "required": [
+     "ds_prima",
+     "ds"
+    ],
+    "title": "PestanaComprimida",
+    "type": "object"
+   },
    "PlantaCandidata": {
     "description": "Sitio posible para una planta de trituración temporal.",
     "properties": {
@@ -8481,6 +8994,87 @@
     "title": "PuntoCurva",
     "type": "object"
    },
+   "RazonesArrugamiento": {
+    "additionalProperties": false,
+    "properties": {
+     "arrugamiento": {
+      "title": "Arrugamiento",
+      "type": "number"
+     },
+     "flexion_seccion": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo si se declara Mu",
+      "title": "Flexion Seccion"
+     },
+     "interaccion_F.4.3.3-61": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo si se declara Mu",
+      "title": "Interaccion F.4.3.3-61"
+     }
+    },
+    "required": [
+     "arrugamiento"
+    ],
+    "title": "RazonesArrugamiento",
+    "type": "object"
+   },
+   "RazonesFlexocompresion": {
+    "additionalProperties": false,
+    "properties": {
+     "axial": {
+      "title": "Axial",
+      "type": "number"
+     },
+     "flexion": {
+      "title": "Flexion",
+      "type": "number"
+     }
+    },
+    "required": [
+     "axial",
+     "flexion"
+    ],
+    "title": "RazonesFlexocompresion",
+    "type": "object"
+   },
+   "RazonesViga": {
+    "additionalProperties": false,
+    "properties": {
+     "cortante": {
+      "title": "Cortante",
+      "type": "number"
+     },
+     "flexion": {
+      "title": "Flexion",
+      "type": "number"
+     },
+     "interaccion": {
+      "title": "Interaccion",
+      "type": "number"
+     }
+    },
+    "required": [
+     "flexion",
+     "cortante",
+     "interaccion"
+    ],
+    "title": "RazonesViga",
+    "type": "object"
+   },
    "RefuerzoLongitudinalRequest": {
     "properties": {
      "diametro_pulg": {
@@ -8528,6 +9122,78 @@
      "agua"
     ],
     "title": "RelacionMasa",
+    "type": "object"
+   },
+   "RelacionesArrugamiento": {
+    "additionalProperties": false,
+    "properties": {
+     "N_h": {
+      "title": "N H",
+      "type": "number"
+     },
+     "N_t": {
+      "title": "N T",
+      "type": "number"
+     },
+     "R_t": {
+      "title": "R T",
+      "type": "number"
+     },
+     "h_t": {
+      "title": "H T",
+      "type": "number"
+     }
+    },
+    "required": [
+     "h_t",
+     "N_t",
+     "N_h",
+     "R_t"
+    ],
+    "title": "RelacionesArrugamiento",
+    "type": "object"
+   },
+   "RelacionesPerfil": {
+    "additionalProperties": false,
+    "properties": {
+     "D_w": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo en C con pestaña",
+      "title": "D W"
+     },
+     "d_t_pestana": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo en C con pestaña",
+      "title": "D T Pestana"
+     },
+     "h_t_alma": {
+      "title": "H T Alma",
+      "type": "number"
+     },
+     "w_t_aleta": {
+      "title": "W T Aleta",
+      "type": "number"
+     }
+    },
+    "required": [
+     "h_t_alma",
+     "w_t_aleta"
+    ],
+    "title": "RelacionesPerfil",
     "type": "object"
    },
    "ReporteSUIRequest": {
@@ -8789,6 +9455,58 @@
     "title": "ResultadoAbrasionInput",
     "type": "object"
    },
+   "ResultadoArrugamiento": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorArrugamiento"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoArrugamiento",
+    "type": "object"
+   },
    "ResultadoAsentamiento": {
     "properties": {
      "advertencias": {
@@ -8893,6 +9611,58 @@
     "title": "ResultadoAsentamientoTotal",
     "type": "object"
    },
+   "ResultadoCompresion": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorCompresion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCompresion",
+    "type": "object"
+   },
    "ResultadoDiferencial": {
     "properties": {
      "advertencias": {
@@ -8943,6 +9713,162 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoDiferencial",
+    "type": "object"
+   },
+   "ResultadoFlexion": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorFlexion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoFlexion",
+    "type": "object"
+   },
+   "ResultadoFlexocompresion": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorFlexocompresion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoFlexocompresion",
+    "type": "object"
+   },
+   "ResultadoFlexotension": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorFlexotension"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoFlexotension",
     "type": "object"
    },
    "ResultadoMonteCarlo": {
@@ -9203,6 +10129,162 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoPortanteExcentrica",
+    "type": "object"
+   },
+   "ResultadoPropiedades": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorPropiedades"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPropiedades",
+    "type": "object"
+   },
+   "ResultadoTension": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorTension"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoTension",
+    "type": "object"
+   },
+   "ResultadoViga": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorViga"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoViga",
     "type": "object"
    },
    "ResultadosEnsayoInput": {
@@ -9491,8 +10573,80 @@
     "title": "RiesgoResponse",
     "type": "object"
    },
+   "RigidecesDistorsionalCompresion": {
+    "additionalProperties": false,
+    "properties": {
+     "Kphi_fg": {
+      "title": "Kphi Fg",
+      "type": "number"
+     },
+     "Kphi_wg": {
+      "title": "Kphi Wg",
+      "type": "number"
+     },
+     "kphi": {
+      "title": "Kphi",
+      "type": "number"
+     },
+     "kphi_fe": {
+      "title": "Kphi Fe",
+      "type": "number"
+     },
+     "kphi_we": {
+      "title": "Kphi We",
+      "type": "number"
+     }
+    },
+    "required": [
+     "kphi_fe",
+     "kphi_we",
+     "kphi",
+     "Kphi_fg",
+     "Kphi_wg"
+    ],
+    "title": "RigidecesDistorsionalCompresion",
+    "type": "object"
+   },
+   "RigidecesDistorsionalFlexion": {
+    "additionalProperties": false,
+    "properties": {
+     "Kphi_fg": {
+      "title": "Kphi Fg",
+      "type": "number"
+     },
+     "Kphi_wg": {
+      "title": "Kphi Wg",
+      "type": "number"
+     },
+     "kphi": {
+      "title": "Kphi",
+      "type": "number"
+     },
+     "kphi_fe": {
+      "title": "Kphi Fe",
+      "type": "number"
+     },
+     "kphi_we": {
+      "title": "Kphi We",
+      "type": "number"
+     },
+     "xi_web": {
+      "title": "Xi Web",
+      "type": "number"
+     }
+    },
+    "required": [
+     "kphi_fe",
+     "kphi_we",
+     "kphi",
+     "Kphi_fg",
+     "Kphi_wg",
+     "xi_web"
+    ],
+    "title": "RigidecesDistorsionalFlexion",
+    "type": "object"
+   },
    "SaludAceroFrio": {
-    "description": "Salida de /acero-frio/salud (#356).",
     "properties": {
      "estado": {
       "title": "Estado",
@@ -14177,6 +15331,60 @@
     "title": "ValidationError",
     "type": "object"
    },
+   "ValorArrugamiento": {
+    "additionalProperties": false,
+    "properties": {
+     "Pn_kN": {
+      "title": "Pn Kn",
+      "type": "number"
+     },
+     "alfa_voladizo": {
+      "description": "F.4.3.3-58; 1 si no aplica el voladizo",
+      "title": "Alfa Voladizo",
+      "type": "number"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "fila_tabla": {
+      "description": "Fila citada de la Tabla F.4.3.3-2",
+      "title": "Fila Tabla",
+      "type": "string"
+     },
+     "gobierna": {
+      "title": "Gobierna",
+      "type": "string"
+     },
+     "phi_Pn_kN": {
+      "title": "Phi Pn Kn",
+      "type": "number"
+     },
+     "phi_w": {
+      "title": "Phi W",
+      "type": "number"
+     },
+     "razones": {
+      "$ref": "#/components/schemas/RazonesArrugamiento"
+     },
+     "relaciones": {
+      "$ref": "#/components/schemas/RelacionesArrugamiento"
+     }
+    },
+    "required": [
+     "phi_Pn_kN",
+     "Pn_kN",
+     "phi_w",
+     "alfa_voladizo",
+     "relaciones",
+     "fila_tabla",
+     "razones",
+     "gobierna",
+     "cumple"
+    ],
+    "title": "ValorArrugamiento",
+    "type": "object"
+   },
    "ValorAsentamiento": {
     "additionalProperties": false,
     "properties": {
@@ -14276,6 +15484,45 @@
     "title": "ValorAsentamientoTotal",
     "type": "object"
    },
+   "ValorCompresion": {
+    "additionalProperties": false,
+    "properties": {
+     "A_mm2": {
+      "title": "A Mm2",
+      "type": "number"
+     },
+     "Pn_kN": {
+      "title": "Pn Kn",
+      "type": "number"
+     },
+     "estados_limite": {
+      "$ref": "#/components/schemas/EstadosCompresion"
+     },
+     "gobierna": {
+      "description": "global_y_local | distorsional",
+      "title": "Gobierna",
+      "type": "string"
+     },
+     "phi_Pn_kN": {
+      "title": "Phi Pn Kn",
+      "type": "number"
+     },
+     "phi_c": {
+      "title": "Phi C",
+      "type": "number"
+     }
+    },
+    "required": [
+     "phi_Pn_kN",
+     "Pn_kN",
+     "phi_c",
+     "gobierna",
+     "A_mm2",
+     "estados_limite"
+    ],
+    "title": "ValorCompresion",
+    "type": "object"
+   },
    "ValorDiferencial": {
     "additionalProperties": false,
     "properties": {
@@ -14331,6 +15578,162 @@
      "asentamiento_maximo_mm"
     ],
     "title": "ValorDiferencial",
+    "type": "object"
+   },
+   "ValorFlexion": {
+    "additionalProperties": false,
+    "properties": {
+     "Mn_kNm": {
+      "title": "Mn Knm",
+      "type": "number"
+     },
+     "Sx_bruto_mm3": {
+      "title": "Sx Bruto Mm3",
+      "type": "number"
+     },
+     "estados_limite": {
+      "$ref": "#/components/schemas/EstadosFlexion"
+     },
+     "gobierna": {
+      "description": "seccion | lateral_torsional | distorsional",
+      "title": "Gobierna",
+      "type": "string"
+     },
+     "phi_Mn_kNm": {
+      "title": "Phi Mn Knm",
+      "type": "number"
+     },
+     "phi_b": {
+      "title": "Phi B",
+      "type": "number"
+     }
+    },
+    "required": [
+     "phi_Mn_kNm",
+     "Mn_kNm",
+     "phi_b",
+     "gobierna",
+     "Sx_bruto_mm3",
+     "estados_limite"
+    ],
+    "title": "ValorFlexion",
+    "type": "object"
+   },
+   "ValorFlexocompresion": {
+    "additionalProperties": false,
+    "properties": {
+     "PEX_kN": {
+      "title": "Pex Kn",
+      "type": "number"
+     },
+     "alfa_x": {
+      "title": "Alfa X",
+      "type": "number"
+     },
+     "compresion_gobierna": {
+      "title": "Compresion Gobierna",
+      "type": "string"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "ecuaciones": {
+      "$ref": "#/components/schemas/EcuacionesFlexocompresion"
+     },
+     "flexion_gobierna": {
+      "title": "Flexion Gobierna",
+      "type": "string"
+     },
+     "gobierna": {
+      "description": "F.4.3.5-4 | F.4.3.5-5 | F.4.3.5-6 | individual_axial | individual_flexion",
+      "title": "Gobierna",
+      "type": "string"
+     },
+     "phi_Mnx_kNm": {
+      "title": "Phi Mnx Knm",
+      "type": "number"
+     },
+     "phi_Pn_kN": {
+      "title": "Phi Pn Kn",
+      "type": "number"
+     },
+     "phi_Pno_kN": {
+      "title": "Phi Pno Kn",
+      "type": "number"
+     },
+     "razon": {
+      "title": "Razon",
+      "type": "number"
+     },
+     "razones_individuales": {
+      "$ref": "#/components/schemas/RazonesFlexocompresion"
+     }
+    },
+    "required": [
+     "cumple",
+     "razon",
+     "gobierna",
+     "ecuaciones",
+     "razones_individuales",
+     "phi_Pn_kN",
+     "phi_Pno_kN",
+     "phi_Mnx_kNm",
+     "PEX_kN",
+     "alfa_x",
+     "compresion_gobierna",
+     "flexion_gobierna"
+    ],
+    "title": "ValorFlexocompresion",
+    "type": "object"
+   },
+   "ValorFlexotension": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "ecuaciones": {
+      "$ref": "#/components/schemas/EcuacionesFlexotension"
+     },
+     "flexion_gobierna": {
+      "title": "Flexion Gobierna",
+      "type": "string"
+     },
+     "gobierna": {
+      "description": "F.4.3.5-1 | F.4.3.5-2 | tension_F.4.3.2",
+      "title": "Gobierna",
+      "type": "string"
+     },
+     "phi_Mnx_kNm": {
+      "title": "Phi Mnx Knm",
+      "type": "number"
+     },
+     "phi_Mnxt_kNm": {
+      "title": "Phi Mnxt Knm",
+      "type": "number"
+     },
+     "razon": {
+      "title": "Razon",
+      "type": "number"
+     },
+     "razon_tension_F_4_3_2": {
+      "title": "Razon Tension F 4 3 2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "cumple",
+     "razon",
+     "ecuaciones",
+     "razon_tension_F_4_3_2",
+     "gobierna",
+     "phi_Mnx_kNm",
+     "phi_Mnxt_kNm",
+     "flexion_gobierna"
+    ],
+    "title": "ValorFlexotension",
     "type": "object"
    },
    "ValorMonteCarlo": {
@@ -14679,6 +16082,137 @@
      "fs_minimo_tabla"
     ],
     "title": "ValorPortanteExcentrica",
+    "type": "object"
+   },
+   "ValorPropiedades": {
+    "additionalProperties": false,
+    "properties": {
+     "A_mm2": {
+      "title": "A Mm2",
+      "type": "number"
+     },
+     "Cw_mm6": {
+      "title": "Cw Mm6",
+      "type": "number"
+     },
+     "Ix_mm4": {
+      "title": "Ix Mm4",
+      "type": "number"
+     },
+     "Iy_mm4": {
+      "title": "Iy Mm4",
+      "type": "number"
+     },
+     "J_mm4": {
+      "title": "J Mm4",
+      "type": "number"
+     },
+     "relaciones": {
+      "$ref": "#/components/schemas/RelacionesPerfil"
+     },
+     "ro_mm": {
+      "title": "Ro Mm",
+      "type": "number"
+     },
+     "rx_mm": {
+      "title": "Rx Mm",
+      "type": "number"
+     },
+     "ry_mm": {
+      "title": "Ry Mm",
+      "type": "number"
+     },
+     "xc_mm": {
+      "title": "Xc Mm",
+      "type": "number"
+     },
+     "xo_mm": {
+      "title": "Xo Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "A_mm2",
+     "Ix_mm4",
+     "Iy_mm4",
+     "rx_mm",
+     "ry_mm",
+     "xc_mm",
+     "xo_mm",
+     "ro_mm",
+     "J_mm4",
+     "Cw_mm6",
+     "relaciones"
+    ],
+    "title": "ValorPropiedades",
+    "type": "object"
+   },
+   "ValorTension": {
+    "additionalProperties": false,
+    "properties": {
+     "Tn_fluencia_kN": {
+      "title": "Tn Fluencia Kn",
+      "type": "number"
+     },
+     "Tn_rotura_kN": {
+      "title": "Tn Rotura Kn",
+      "type": "number"
+     },
+     "gobierna": {
+      "title": "Gobierna",
+      "type": "string"
+     },
+     "phi_Tn_kN": {
+      "title": "Phi Tn Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "phi_Tn_kN",
+     "Tn_fluencia_kN",
+     "Tn_rotura_kN",
+     "gobierna"
+    ],
+    "title": "ValorTension",
+    "type": "object"
+   },
+   "ValorViga": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "flexion_gobierna": {
+      "title": "Flexion Gobierna",
+      "type": "string"
+     },
+     "gobierna": {
+      "description": "flexion | cortante | interaccion",
+      "title": "Gobierna",
+      "type": "string"
+     },
+     "phi_Mn_kNm": {
+      "title": "Phi Mn Knm",
+      "type": "number"
+     },
+     "phi_Vn_kN": {
+      "title": "Phi Vn Kn",
+      "type": "number"
+     },
+     "razones": {
+      "$ref": "#/components/schemas/RazonesViga"
+     }
+    },
+    "required": [
+     "cumple",
+     "razones",
+     "gobierna",
+     "phi_Mn_kNm",
+     "flexion_gobierna",
+     "phi_Vn_kN"
+    ],
+    "title": "ValorViga",
     "type": "object"
    },
    "ValvulaRed": {
@@ -15065,7 +16599,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoArrugamiento"
         }
        }
       },
@@ -15106,7 +16640,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoCompresion"
         }
        }
       },
@@ -15147,7 +16681,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoFlexion"
         }
        }
       },
@@ -15188,7 +16722,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoFlexocompresion"
         }
        }
       },
@@ -15229,7 +16763,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoFlexotension"
         }
        }
       },
@@ -15270,7 +16804,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoPropiedades"
         }
        }
       },
@@ -15311,7 +16845,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoTension"
         }
        }
       },
@@ -15352,7 +16886,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoViga"
         }
        }
       },
@@ -19007,7 +20541,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoArrugamiento"
         }
        }
       },
@@ -19048,7 +20582,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoCompresion"
         }
        }
       },
@@ -19089,7 +20623,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoFlexion"
         }
        }
       },
@@ -19130,7 +20664,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoFlexocompresion"
         }
        }
       },
@@ -19171,7 +20705,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoFlexotension"
         }
        }
       },
@@ -19212,7 +20746,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoPropiedades"
         }
        }
       },
@@ -19253,7 +20787,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoTension"
         }
        }
       },
@@ -19294,7 +20828,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoMotor"
+         "$ref": "#/components/schemas/ResultadoViga"
         }
        }
       },
