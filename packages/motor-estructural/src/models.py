@@ -3,8 +3,18 @@ Modelos Pydantic — motor-estructural
 Esquemas de request/response para el router FastAPI de StructAI.
 """
 from __future__ import annotations
-from typing import Optional
+
+import sys
+from pathlib import Path
+from typing import Dict, Optional
+
 from pydantic import BaseModel, Field
+
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+
+from contrato_motor import ResultadoMotor  # noqa: E402
 
 
 class PropiedadesConcreto(BaseModel):
@@ -72,6 +82,9 @@ class AnalisisNudoResponse(BaseModel):
     chequeo_nsr10:       ChequeoNSR10
     veredicto:           str            # "PASA" | "FALLA"
     norma_referencia:    str
+    resultados:          Optional[Dict[str, ResultadoMotor]] = Field(
+        None, description="Contrato uniforme (#357): valores con ecuación, norma, supuestos y advertencias. "
+                          "Explica por qué el chequeo del nudo es indicativo y no la verificación de NSR-10 C.21.7.")
 
 
 class ResultadoEstriboItem(BaseModel):
@@ -89,3 +102,5 @@ class InspeccionEstribosResponse(BaseModel):
     veredicto:           str   # "CUMPLE" | "INCUMPLE"
     accion_requerida:    Optional[str]
     norma_referencia:    str
+    resultados_contrato: Optional[Dict[str, ResultadoMotor]] = Field(
+        None, description="Contrato uniforme (#357); se llama así porque `resultados` ya es la lista por par.")

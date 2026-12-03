@@ -60,6 +60,7 @@ ResultadoEstriboItem         = motor_estructural.ResultadoEstriboItem
 import importlib as _imp
 _le = _imp.import_module("motor_estructural.load_engine")
 chequeo_nsr10_nudo = _le.chequeo_nsr10_nudo
+_contrato = _imp.import_module("motor_estructural.contrato_api")  # salida con contrato uniforme (#357)
 
 # auth
 _api_path = Path(__file__).resolve().parents[1]
@@ -205,6 +206,7 @@ async def analizar_nudo(
             chequeo_nsr10={**chequeo, "combinacion_governa": resultado["combinacion_governa"]},
             veredicto=veredicto,
             norma_referencia="NSR-10 Títulos A (A.2.6, A.4.1, A.4.3) y C (C.11.3, C.11.4, C.21.7)",
+            resultados=_contrato.resultados_nudo(resultado, chequeo, props, num_pisos),
         )
     finally:
         os.unlink(ruta_ifc)
@@ -288,4 +290,5 @@ async def inspeccion_estribos(
         veredicto=veredicto,
         accion_requerida=accion,
         norma_referencia="NSR-10 Título C · Artículo C.21.4.4",
+        resultados_contrato=_contrato.resultados_estribos(separaciones, s_max_diseno_mm, escala_mm_por_px),
     )

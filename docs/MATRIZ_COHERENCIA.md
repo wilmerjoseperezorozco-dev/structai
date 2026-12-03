@@ -2,7 +2,7 @@
 
 Generado por `scripts/inventario/matriz_coherencia.py` desde [coherencia_motores.json](coherencia_motores.json); no editar a mano. Dos nodos se conectan cuando una magnitud que produce uno (con su unidad) es una que consume el otro. **Coherente no significa probado**: solo las cadenas de la sección «Cadenas probadas» tienen una prueba que las ejecuta.
 
-- Motores implementados: 23; con declaración completa: 15; **pendientes de declarar: 8** (`motor-vias`, `motor-gerencia`, `motor-incendios`, `motor-vulnerabilidad-vivienda`, `motor-priorizacion`, `motor-escombros`, `motor-estructural`, `motor-deformacion`). Lo no declarado no genera conexiones: no se infiere nada.
+- Motores implementados: 23; con declaración completa: 16; **pendientes de declarar: 7** (`motor-vias`, `motor-gerencia`, `motor-incendios`, `motor-vulnerabilidad-vivienda`, `motor-priorizacion`, `motor-escombros`, `motor-deformacion`). Lo no declarado no genera conexiones: no se infiere nada.
 - Motores futuros (planificados o bloqueados): 5. Nunca se cuentan como funcionando.
 - Magnitudes del vocabulario: 63, cada una con unidad y dominio físico.
 
@@ -12,8 +12,8 @@ Camino simple = sin repetir nodo. «Solo implementados» no incluye ningún moto
 
 | Nodos en la cadena | Solo implementados | Adicionales con motores futuros |
 |---|---|---|
-| 2 (pares) | 22 | 14 |
-| 3 (cadenas) | 31 | 21 |
+| 2 (pares) | 23 | 15 |
+| 3 (cadenas) | 32 | 23 |
 | 4 (cadenas) | 27 | 29 |
 
 Probadas de extremo a extremo: **1**.
@@ -34,6 +34,7 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 | `orquestador` | `motor-analisis` | seccion_columna_mm, seccion_viga_mm | adaptador |
 | `orquestador` | `motor-concreto` | seccion_columna_mm | endpoint |
 | `orquestador` | `motor-apu` | seccion_columna_mm, seccion_viga_mm | paquete |
+| `orquestador` | `motor-estructural` | seccion_columna_mm | endpoint |
 | `orquestador` | `optimizador-portico` | costo_directo_cop, deriva_relativa | paquete |
 | `motor-concreto` | `motor-geotecnia` | presion_contacto_kpa | adaptador |
 | `motor-concreto` | `optimizador-portico` | co2e_kg, costo_directo_cop, masa_acero_kg, razon_demanda_capacidad, volumen_concreto_m3 | paquete |
@@ -68,6 +69,7 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 | `futuro-sustituto-seccion-portico` | `motor-analisis` | seccion_columna_mm, seccion_viga_mm |
 | `futuro-sustituto-seccion-portico` | `motor-concreto` | seccion_columna_mm |
 | `futuro-sustituto-seccion-portico` | `motor-apu` | seccion_columna_mm, seccion_viga_mm |
+| `futuro-sustituto-seccion-portico` | `motor-estructural` | seccion_columna_mm |
 | `futuro-sustituto-seccion-portico` | `optimizador-portico` | costo_directo_cop |
 
 ## Huecos
@@ -89,7 +91,7 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 | `motor-concreto` | motor | implementado | completa | 10 | 7 | sí |
 | `motor-deformacion` | motor | implementado | **?** pendiente | 0 | 0 | no |
 | `motor-escombros` | motor | implementado | **?** pendiente | 0 | 0 | no |
-| `motor-estructural` | motor | implementado | **?** pendiente | 0 | 0 | no |
+| `motor-estructural` | motor | implementado | completa | 1 | 1 | no |
 | `motor-exploracion` | motor | implementado | completa | 1 | 1 | no |
 | `motor-geopot` | motor | implementado | completa | 1 | 2 | no |
 | `motor-geotecnia` | motor | implementado | completa | 7 | 5 | no |
