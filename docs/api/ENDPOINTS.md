@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 129 |
-| Con esquema de salida declarado | 95 |
+| Endpoints (sin contar la copia en `/v1`) | 132 |
+| Con esquema de salida declarado | 98 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -30,6 +30,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Admin | 2 | 0 |
 | Análisis estructural | 2 | 0 |
 | AquAI | 18 | 18 |
+| Cargas | 3 | 3 |
 | Concreto y excavación | 3 | 0 |
 | Debug | 1 | 0 |
 | Deformación | 1 | 1 |
@@ -113,6 +114,14 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/aquai/sui/reporte` | ReporteSUIRequest | ReporteSUIResponse | Estructura de reporte para el portal SUI |
 | POST | `/aquai/tarifas/calcular` | TarifaRequest | TarifaResponse | Tarifas CRA por estrato |
 | POST | `/aquai/verificar/res0330` | VerificacionRes0330Request | VerificacionRes0330Response | Verificar requisitos de la Res. 0330/2017 (cámaras de caída, SUDS) con vigencia |
+
+## Cargas
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/cargas/avaluo` | SolicitudAvaluo | ResultadoAvaluo | Avalúo de carga muerta y viva por m² de entrepiso o cubierta |
+| GET | `/cargas/salud` | — | SaludCargas | Salud |
+| GET | `/cargas/tablas` | — | CatalogoCargas | Claves y valores de las tablas de cargas |
 
 ## Concreto y excavación
 

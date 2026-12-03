@@ -1998,6 +1998,58 @@
     "title": "CasoIn",
     "type": "object"
    },
+   "CatalogoCargas": {
+    "additionalProperties": false,
+    "properties": {
+     "cubiertas": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/ItemCatalogo"
+      },
+      "title": "Cubiertas",
+      "type": "object"
+     },
+     "elementos_horizontales": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/ItemCatalogo"
+      },
+      "title": "Elementos Horizontales",
+      "type": "object"
+     },
+     "elementos_verticales": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/ItemCatalogo"
+      },
+      "title": "Elementos Verticales",
+      "type": "object"
+     },
+     "minimos_alternativos": {
+      "additionalProperties": {
+       "additionalProperties": {
+        "type": "number"
+       },
+       "type": "object"
+      },
+      "title": "Minimos Alternativos",
+      "type": "object"
+     },
+     "usos_carga_viva": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "title": "Usos Carga Viva",
+      "type": "object"
+     }
+    },
+    "required": [
+     "elementos_horizontales",
+     "elementos_verticales",
+     "minimos_alternativos",
+     "usos_carga_viva",
+     "cubiertas"
+    ],
+    "title": "CatalogoCargas",
+    "type": "object"
+   },
    "CaudalIdeamResponse": {
     "properties": {
      "departamento": {
@@ -2323,6 +2375,26 @@
     "title": "CoagulanteType",
     "type": "string"
    },
+   "CoeficientePiso": {
+    "additionalProperties": false,
+    "properties": {
+     "piso": {
+      "description": "i: 1 es el piso más bajo, n el más alto",
+      "title": "Piso",
+      "type": "integer"
+     },
+     "r": {
+      "title": "R",
+      "type": "number"
+     }
+    },
+    "required": [
+     "piso",
+     "r"
+    ],
+    "title": "CoeficientePiso",
+    "type": "object"
+   },
    "CoeficienteTipologia": {
     "description": "Generación y composición de escombro por m² construido para una tipología.",
     "properties": {
@@ -2384,6 +2456,36 @@
      "fuente"
     ],
     "title": "CoeficienteTipologia",
+    "type": "object"
+   },
+   "Combinaciones": {
+    "additionalProperties": false,
+    "properties": {
+     "gobierna": {
+      "description": "'1.4D' o '1.2D+1.6L'",
+      "title": "Gobierna",
+      "type": "string"
+     },
+     "servicio_d_mas_l_kn_m2": {
+      "title": "Servicio D Mas L Kn M2",
+      "type": "number"
+     },
+     "u_1_2d_1_6l_kn_m2": {
+      "title": "U 1 2D 1 6L Kn M2",
+      "type": "number"
+     },
+     "u_1_4d_kn_m2": {
+      "title": "U 1 4D Kn M2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "servicio_d_mas_l_kn_m2",
+     "u_1_4d_kn_m2",
+     "u_1_2d_1_6l_kn_m2",
+     "gobierna"
+    ],
+    "title": "Combinaciones",
     "type": "object"
    },
    "ComponenteTarifa": {
@@ -2865,6 +2967,36 @@
      "costo_celda_asbesto_t"
     ],
     "title": "Costos",
+    "type": "object"
+   },
+   "CubiertaViva": {
+    "additionalProperties": false,
+    "properties": {
+     "tipo": {
+      "enum": [
+       "azotea_o_terraza",
+       "jardin_o_reuniones",
+       "inclinada_mas_15_grados_liviana",
+       "inclinada_hasta_15_grados_liviana"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     },
+     "usos_resto_edificacion": {
+      "description": "Usos (Tabla B.4.2.1-1) del resto de la edificación",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "title": "Usos Resto Edificacion",
+      "type": "array"
+     }
+    },
+    "required": [
+     "tipo",
+     "usos_resto_edificacion"
+    ],
+    "title": "CubiertaViva",
     "type": "object"
    },
    "DeformRequest": {
@@ -3876,6 +4008,34 @@
     "title": "EdificacionSalida",
     "type": "object"
    },
+   "ElementoDeclarado": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_kn_m2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Carga Kn M2",
+      "type": "number"
+     },
+     "descripcion": {
+      "minLength": 3,
+      "title": "Descripcion",
+      "type": "string"
+     },
+     "fuente": {
+      "minLength": 3,
+      "title": "Fuente",
+      "type": "string"
+     }
+    },
+    "required": [
+     "descripcion",
+     "carga_kn_m2",
+     "fuente"
+    ],
+    "title": "ElementoDeclarado",
+    "type": "object"
+   },
    "ElementoIn": {
     "properties": {
      "A": {
@@ -3915,6 +4075,86 @@
      "I"
     ],
     "title": "ElementoIn",
+    "type": "object"
+   },
+   "ElementoTabla": {
+    "additionalProperties": false,
+    "properties": {
+     "componente": {
+      "description": "Clave de las tablas B.3.4.1-1 a B.3.4.1-4 (GET /cargas/tablas)",
+      "title": "Componente",
+      "type": "string"
+     },
+     "espesor_mm": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 500.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Obligatorio si el valor es por mm",
+      "title": "Espesor Mm"
+     }
+    },
+    "required": [
+     "componente"
+    ],
+    "title": "ElementoTabla",
+    "type": "object"
+   },
+   "ElementoVertical": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Altura M",
+      "type": "number"
+     },
+     "caras": {
+      "default": 1,
+      "description": "Recubrimientos y enchapes: 2 si van en las dos caras",
+      "maximum": 2.0,
+      "minimum": 1.0,
+      "title": "Caras",
+      "type": "integer"
+     },
+     "componente": {
+      "description": "Clave de las tablas B.3.4.2-1 a B.3.4.2-5 (muro., particion., ...)",
+      "title": "Componente",
+      "type": "string"
+     },
+     "espesor_mm": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 500.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Muros: espesor nominal tabulado; por mm: espesor de la capa",
+      "title": "Espesor Mm"
+     },
+     "longitud_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000.0,
+      "title": "Longitud M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "componente",
+     "longitud_m",
+     "altura_m"
+    ],
+    "title": "ElementoVertical",
     "type": "object"
    },
    "EscenarioSensibilidad": {
@@ -5969,6 +6209,51 @@
     "title": "IndicadorSUI",
     "type": "object"
    },
+   "ItemCatalogo": {
+    "additionalProperties": false,
+    "properties": {
+     "referencia": {
+      "title": "Referencia",
+      "type": "string"
+     },
+     "unidad": {
+      "title": "Unidad",
+      "type": "string"
+     },
+     "valor": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Ausente en muros por espesor y en la cubierta que hereda",
+      "title": "Valor"
+     },
+     "valores_por_espesor_mm": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "number"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valores Por Espesor Mm"
+     }
+    },
+    "required": [
+     "referencia",
+     "unidad"
+    ],
+    "title": "ItemCatalogo",
+    "type": "object"
+   },
    "LagunaAnaerobia": {
     "additionalProperties": false,
     "properties": {
@@ -6199,6 +6484,134 @@
      "criterio"
     ],
     "title": "LodosLagunas",
+    "type": "object"
+   },
+   "LosaAligerada": {
+    "additionalProperties": false,
+    "properties": {
+     "aligerante_kn_m2": {
+      "description": "Peso del aligerante por m² en planta (0 si el casetón se retira)",
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Aligerante Kn M2",
+      "type": "number"
+     },
+     "alto_nervio_mm": {
+      "description": "Altura del nervio entre losetas",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Alto Nervio Mm",
+      "type": "number"
+     },
+     "ancho_nervio_mm": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 500.0,
+      "title": "Ancho Nervio Mm",
+      "type": "number"
+     },
+     "direcciones": {
+      "description": "1: viguetas en una dirección; 2: reticular (nervios en dos)",
+      "maximum": 2.0,
+      "minimum": 1.0,
+      "title": "Direcciones",
+      "type": "integer"
+     },
+     "fuente_aligerante": {
+      "description": "De dónde sale el peso del aligerante",
+      "minLength": 3,
+      "title": "Fuente Aligerante",
+      "type": "string"
+     },
+     "loseta_inferior_mm": {
+      "default": 0.0,
+      "description": "0 si no lleva loseta inferior",
+      "maximum": 200.0,
+      "minimum": 0.0,
+      "title": "Loseta Inferior Mm",
+      "type": "number"
+     },
+     "loseta_superior_mm": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 200.0,
+      "title": "Loseta Superior Mm",
+      "type": "number"
+     },
+     "separacion_nervios_mm": {
+      "description": "Separación eje a eje de los nervios",
+      "exclusiveMinimum": 0.0,
+      "maximum": 2000.0,
+      "title": "Separacion Nervios Mm",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "aligerada",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "direcciones",
+     "loseta_superior_mm",
+     "alto_nervio_mm",
+     "ancho_nervio_mm",
+     "separacion_nervios_mm",
+     "aligerante_kn_m2",
+     "fuente_aligerante"
+    ],
+    "title": "LosaAligerada",
+    "type": "object"
+   },
+   "LosaDeclarada": {
+    "additionalProperties": false,
+    "properties": {
+     "fuente": {
+      "description": "Catálogo del fabricante, ensayo o cálculo que lo respalda",
+      "minLength": 3,
+      "title": "Fuente",
+      "type": "string"
+     },
+     "peso_kn_m2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 30.0,
+      "title": "Peso Kn M2",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "declarada",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "peso_kn_m2",
+     "fuente"
+    ],
+    "title": "LosaDeclarada",
+    "type": "object"
+   },
+   "LosaMaciza": {
+    "additionalProperties": false,
+    "properties": {
+     "espesor_mm": {
+      "description": "Espesor total de la losa maciza",
+      "exclusiveMinimum": 0.0,
+      "maximum": 600.0,
+      "title": "Espesor Mm",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "maciza",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "espesor_mm"
+    ],
+    "title": "LosaMaciza",
     "type": "object"
    },
    "ManningRequest": {
@@ -8178,6 +8591,67 @@
     "title": "NivelComplejidad",
     "type": "string"
    },
+   "NoEstructuralesDetallado": {
+    "additionalProperties": false,
+    "properties": {
+     "area_planta_m2": {
+      "description": "Área en planta sobre la que se reparten",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "Area Planta M2",
+      "type": "number"
+     },
+     "modo": {
+      "const": "detallado",
+      "title": "Modo",
+      "type": "string"
+     },
+     "verticales": {
+      "items": {
+       "$ref": "#/components/schemas/ElementoVertical"
+      },
+      "minItems": 1,
+      "title": "Verticales",
+      "type": "array"
+     }
+    },
+    "required": [
+     "modo",
+     "area_planta_m2",
+     "verticales"
+    ],
+    "title": "NoEstructuralesDetallado",
+    "type": "object"
+   },
+   "NoEstructuralesMinimos": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_entre_pisos_m": {
+      "description": "Altura entre pisos terminados",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10.0,
+      "title": "Altura Entre Pisos M",
+      "type": "number"
+     },
+     "modo": {
+      "const": "minimos_alternativos",
+      "title": "Modo",
+      "type": "string"
+     },
+     "ocupacion": {
+      "description": "Clave de la Tabla B.3.4.3-1",
+      "title": "Ocupacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "modo",
+     "ocupacion",
+     "altura_entre_pisos_m"
+    ],
+    "title": "NoEstructuralesMinimos",
+    "type": "object"
+   },
    "NudoRed": {
     "properties": {
      "carga_fija_m": {
@@ -8690,6 +9164,40 @@
      "tipo"
     ],
     "title": "ParSedimentador",
+    "type": "object"
+   },
+   "Partida": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_kn_m2": {
+      "title": "Carga Kn M2",
+      "type": "number"
+     },
+     "concepto": {
+      "title": "Concepto",
+      "type": "string"
+     },
+     "origen": {
+      "enum": [
+       "tabla",
+       "calculado",
+       "declarado"
+      ],
+      "title": "Origen",
+      "type": "string"
+     },
+     "referencia": {
+      "title": "Referencia",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concepto",
+     "carga_kn_m2",
+     "referencia",
+     "origen"
+    ],
+    "title": "Partida",
     "type": "object"
    },
    "PavimentoReferencial": {
@@ -9944,6 +10452,75 @@
     "title": "RazonesViga",
     "type": "object"
    },
+   "ReduccionArea": {
+    "additionalProperties": false,
+    "properties": {
+     "area_influencia_m2": {
+      "description": "Aᵢ (B.4.5.1.2): suma de los paneles que tocan el elemento",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "Area Influencia M2",
+      "type": "number"
+     },
+     "pisos_soportados": {
+      "maximum": 200.0,
+      "minimum": 1.0,
+      "title": "Pisos Soportados",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "area_influencia_m2",
+     "pisos_soportados"
+    ],
+    "title": "ReduccionArea",
+    "type": "object"
+   },
+   "ReduccionCargaViva": {
+    "additionalProperties": false,
+    "properties": {
+     "aplica": {
+      "title": "Aplica",
+      "type": "boolean"
+     },
+     "area_influencia_m2": {
+      "title": "Area Influencia M2",
+      "type": "number"
+     },
+     "carga_kn_m2": {
+      "title": "Carga Kn M2",
+      "type": "number"
+     },
+     "factor": {
+      "description": "L/L₀ final, con el tope de B.4.5.1.1 ya aplicado",
+      "title": "Factor",
+      "type": "number"
+     },
+     "motivo": {
+      "title": "Motivo",
+      "type": "string"
+     },
+     "pisos_soportados": {
+      "title": "Pisos Soportados",
+      "type": "integer"
+     },
+     "tope_inferior": {
+      "title": "Tope Inferior",
+      "type": "number"
+     }
+    },
+    "required": [
+     "aplica",
+     "motivo",
+     "area_influencia_m2",
+     "pisos_soportados",
+     "factor",
+     "tope_inferior",
+     "carga_kn_m2"
+    ],
+    "title": "ReduccionCargaViva",
+    "type": "object"
+   },
    "RefuerzoLongitudinalRequest": {
     "properties": {
      "diametro_pulg": {
@@ -10478,6 +11055,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoAsentamientoTotal",
+    "type": "object"
+   },
+   "ResultadoAvaluo": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorAvaluo"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoAvaluo",
     "type": "object"
    },
    "ResultadoCierreAngular": {
@@ -12151,6 +12780,40 @@
     "title": "SaludAquAI",
     "type": "object"
    },
+   "SaludCargas": {
+    "properties": {
+     "capitulos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Capitulos",
+      "type": "array"
+     },
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     },
+     "no_expuesto": {
+      "items": {
+       "type": "string"
+      },
+      "title": "No Expuesto",
+      "type": "array"
+     }
+    },
+    "required": [
+     "estado",
+     "motor",
+     "capitulos",
+     "no_expuesto"
+    ],
+    "title": "SaludCargas",
+    "type": "object"
+   },
    "SaludEscombros": {
     "properties": {
      "estado": {
@@ -13409,6 +14072,140 @@
      "tipo_cimentacion"
     ],
     "title": "SolicitudAsentamientoTotal",
+    "type": "object"
+   },
+   "SolicitudAvaluo": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_viva_esperada_kn_m2": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 50.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Máxima carga viva esperada por el uso real; nunca rige por debajo del mínimo",
+      "title": "Carga Viva Esperada Kn M2"
+     },
+     "cubierta": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CubiertaViva"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "elementos": {
+      "description": "Pisos, rellenos, cielo raso, cubierta (tabla) o declarados con fuente",
+      "items": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/ElementoTabla"
+        },
+        {
+         "$ref": "#/components/schemas/ElementoDeclarado"
+        }
+       ]
+      },
+      "title": "Elementos",
+      "type": "array"
+     },
+     "equipos_fijos": {
+      "description": "B.3.5, repartidos por m²",
+      "items": {
+       "$ref": "#/components/schemas/ElementoDeclarado"
+      },
+      "title": "Equipos Fijos",
+      "type": "array"
+     },
+     "losa": {
+      "discriminator": {
+       "mapping": {
+        "aligerada": "#/components/schemas/LosaAligerada",
+        "declarada": "#/components/schemas/LosaDeclarada",
+        "maciza": "#/components/schemas/LosaMaciza"
+       },
+       "propertyName": "tipo"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/LosaMaciza"
+       },
+       {
+        "$ref": "#/components/schemas/LosaAligerada"
+       },
+       {
+        "$ref": "#/components/schemas/LosaDeclarada"
+       }
+      ],
+      "title": "Losa"
+     },
+     "no_estructurales": {
+      "anyOf": [
+       {
+        "discriminator": {
+         "mapping": {
+          "detallado": "#/components/schemas/NoEstructuralesDetallado",
+          "minimos_alternativos": "#/components/schemas/NoEstructuralesMinimos"
+         },
+         "propertyName": "modo"
+        },
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/NoEstructuralesMinimos"
+         },
+         {
+          "$ref": "#/components/schemas/NoEstructuralesDetallado"
+         }
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "No Estructurales"
+     },
+     "pisos_edificio": {
+      "anyOf": [
+       {
+        "maximum": 200.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si son 5 o más, se dan los coeficientes r de B.4.5.2",
+      "title": "Pisos Edificio"
+     },
+     "reduccion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ReduccionArea"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "uso": {
+      "description": "Uso del piso (Tabla B.4.2.1-1)",
+      "title": "Uso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "losa",
+     "uso"
+    ],
+    "title": "SolicitudAvaluo",
     "type": "object"
    },
    "SolicitudCompresion": {
@@ -17164,6 +17961,102 @@
     "title": "ValorAsentamientoTotal",
     "type": "object"
    },
+   "ValorAvaluo": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_muerta_kn_m2": {
+      "title": "Carga Muerta Kn M2",
+      "type": "number"
+     },
+     "carga_viva_cubierta_kn_m2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo si se pidió (B.4.2.1-2)",
+      "title": "Carga Viva Cubierta Kn M2"
+     },
+     "carga_viva_kn_m2": {
+      "description": "L₀: la mayor entre la mínima de tabla y la esperada declarada",
+      "title": "Carga Viva Kn M2",
+      "type": "number"
+     },
+     "carga_viva_minima_kn_m2": {
+      "title": "Carga Viva Minima Kn M2",
+      "type": "number"
+     },
+     "coeficientes_reduccion_pisos": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/CoeficientePiso"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo con 5 pisos o más (B.4.5.2)",
+      "title": "Coeficientes Reduccion Pisos"
+     },
+     "combinaciones": {
+      "$ref": "#/components/schemas/Combinaciones"
+     },
+     "g_m_s2": {
+      "title": "G M S2",
+      "type": "number"
+     },
+     "partidas_muerta": {
+      "items": {
+       "$ref": "#/components/schemas/Partida"
+      },
+      "title": "Partidas Muerta",
+      "type": "array"
+     },
+     "peso_propio_losa_kn_m2": {
+      "title": "Peso Propio Losa Kn M2",
+      "type": "number"
+     },
+     "reduccion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ReduccionCargaViva"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo si se pidió (B.4.5.1)"
+     },
+     "sobreimpuesta_kn_m2": {
+      "description": "Carga muerta sin el peso propio de la losa",
+      "title": "Sobreimpuesta Kn M2",
+      "type": "number"
+     },
+     "uso": {
+      "title": "Uso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "g_m_s2",
+     "partidas_muerta",
+     "peso_propio_losa_kn_m2",
+     "sobreimpuesta_kn_m2",
+     "carga_muerta_kn_m2",
+     "uso",
+     "carga_viva_minima_kn_m2",
+     "carga_viva_kn_m2",
+     "combinaciones"
+    ],
+    "title": "ValorAvaluo",
+    "type": "object"
+   },
    "ValorCierreAngular": {
     "additionalProperties": false,
     "properties": {
@@ -20257,6 +21150,89 @@
     "summary": "Debug Route",
     "tags": [
      "Debug"
+    ]
+   }
+  },
+  "/cargas/avaluo": {
+   "post": {
+    "operationId": "endpoint_avaluo_cargas_avaluo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAvaluo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAvaluo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Avalúo de carga muerta y viva por m² de entrepiso o cubierta",
+    "tags": [
+     "Cargas"
+    ]
+   }
+  },
+  "/cargas/salud": {
+   "get": {
+    "operationId": "salud_cargas_salud_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaludCargas"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Salud",
+    "tags": [
+     "Cargas"
+    ]
+   }
+  },
+  "/cargas/tablas": {
+   "get": {
+    "operationId": "tablas_cargas_tablas_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CatalogoCargas"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Claves y valores de las tablas de cargas",
+    "tags": [
+     "Cargas"
     ]
    }
   },
@@ -24187,6 +25163,89 @@
     "summary": "Debug Route",
     "tags": [
      "Debug"
+    ]
+   }
+  },
+  "/v1/cargas/avaluo": {
+   "post": {
+    "operationId": "endpoint_avaluo_v1_cargas_avaluo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAvaluo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAvaluo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Avalúo de carga muerta y viva por m² de entrepiso o cubierta",
+    "tags": [
+     "Cargas"
+    ]
+   }
+  },
+  "/v1/cargas/salud": {
+   "get": {
+    "operationId": "salud_v1_cargas_salud_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SaludCargas"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Salud",
+    "tags": [
+     "Cargas"
+    ]
+   }
+  },
+  "/v1/cargas/tablas": {
+   "get": {
+    "operationId": "tablas_v1_cargas_tablas_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CatalogoCargas"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Claves y valores de las tablas de cargas",
+    "tags": [
+     "Cargas"
     ]
    }
   },
