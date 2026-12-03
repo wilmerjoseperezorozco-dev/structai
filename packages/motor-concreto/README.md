@@ -4,15 +4,15 @@
 
 ## Concreto reforzado y excavación
 
-Verificación determinista de elementos de concreto reforzado (vigas, columnas, zapatas) y de taludes de excavación, usada también por el diseño inverso. Viga y columna sueltas desde las demandas del ingeniero (#445).
+Verificación determinista de elementos de concreto reforzado (vigas, columnas, zapatas) y de taludes de excavación, usada también por el diseño inverso. Viga, columna y losa maciza en una dirección sueltas desde las demandas del ingeniero (#445).
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título C; NSR-10 Título H |
-| Endpoints | 5 (2 con salida declarada) |
+| Endpoints | 6 (3 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 297 funciones en 32 archivos |
+| Pruebas del paquete | 304 funciones en 33 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -21,6 +21,7 @@ Verificación determinista de elementos de concreto reforzado (vigas, columnas, 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/concreto/columna` | SolicitudColumnaConcreto | ResultadoColumnaConcreto | Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21) |
+| POST | `/concreto/losa-una-direccion` | SolicitudLosaUnaDireccion | ResultadoLosaUnaDireccion | Losa maciza en una dirección: espesor, momentos por coeficientes, refuerzo y cortante (NSR-10 C.9.5, C.13.5.5.3) |
 | GET | `/concreto/salud` | — | sin esquema | Salud |
 | POST | `/concreto/talud` | SolicitudTalud | sin esquema | Estabilidad de talud de excavación por Bishop (NSR-10 H.2.4) |
 | POST | `/concreto/viga` | SolicitudVigaConcreto | ResultadoVigaConcreto | Diseño de una viga de pórtico desde sus demandas (NSR-10 C.10, C.11, C.21) |
@@ -30,7 +31,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 ### Límites conocidos
 
-- Columna a flexo-compresión uniaxial en el plano; el biaxial no está expuesto (#445). Viga de una capa por cara, sin deflexiones (#292). Losas macizas pendientes (#445).
+- Columna a flexo-compresión uniaxial en el plano; el biaxial no está expuesto (#445). Viga de una capa por cara, sin deflexiones (#292). Losa maciza en una dirección por coeficientes de C.13.5.5.3 (fuera de su dominio no calcula); la de dos direcciones y el punzonamiento siguen pendientes (#445).
 
 ### Cómo correr las pruebas
 

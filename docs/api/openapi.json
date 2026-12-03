@@ -3497,6 +3497,41 @@
     "title": "CorrelacionResponse",
     "type": "object"
    },
+   "CortanteLosa": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "factor": {
+      "description": "Vu = factor·wu·ℓn/2 (1,15 en el extremo junto al primer apoyo interior)",
+      "title": "Factor",
+      "type": "number"
+     },
+     "phi_vc_kn_por_m": {
+      "title": "Phi Vc Kn Por M",
+      "type": "number"
+     },
+     "ubicacion": {
+      "title": "Ubicacion",
+      "type": "string"
+     },
+     "vu_kn_por_m": {
+      "title": "Vu Kn Por M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "ubicacion",
+     "factor",
+     "vu_kn_por_m",
+     "phi_vc_kn_por_m",
+     "cumple"
+    ],
+    "title": "CortanteLosa",
+    "type": "object"
+   },
    "Costos": {
     "properties": {
      "costo_celda_asbesto_t": {
@@ -11657,6 +11692,40 @@
     "title": "RefuerzoLongitudinalRequest",
     "type": "object"
    },
+   "RefuerzoRetraccion": {
+    "additionalProperties": false,
+    "properties": {
+     "as_mm2_m": {
+      "title": "As Mm2 M",
+      "type": "number"
+     },
+     "as_provista_mm2_m": {
+      "title": "As Provista Mm2 M",
+      "type": "number"
+     },
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "cuantia": {
+      "title": "Cuantia",
+      "type": "number"
+     },
+     "separacion_mm": {
+      "title": "Separacion Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "cuantia",
+     "as_mm2_m",
+     "barra",
+     "separacion_mm",
+     "as_provista_mm2_m"
+    ],
+    "title": "RefuerzoRetraccion",
+    "type": "object"
+   },
    "Relacion": {
     "additionalProperties": false,
     "properties": {
@@ -13072,6 +13141,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoLagunas",
+    "type": "object"
+   },
+   "ResultadoLosaUnaDireccion": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorLosaUnaDireccion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoLosaUnaDireccion",
     "type": "object"
    },
    "ResultadoMonteCarlo": {
@@ -14627,6 +14748,96 @@
      "puntos"
     ],
     "title": "SeccionEntrada",
+    "type": "object"
+   },
+   "SeccionLosa": {
+    "additionalProperties": false,
+    "properties": {
+     "as_minima_mm2_m": {
+      "title": "As Minima Mm2 M",
+      "type": "number"
+     },
+     "as_provista_mm2_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Provista Mm2 M"
+     },
+     "as_requerida_mm2_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Requerida Mm2 M"
+     },
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "d_mm": {
+      "title": "D Mm",
+      "type": "number"
+     },
+     "denominador": {
+      "description": "Mu = wu·ℓ²/denominador",
+      "title": "Denominador",
+      "type": "number"
+     },
+     "luz_m": {
+      "description": "ℓn del vano, promedio de los adyacentes en apoyos interiores, o ℓn + h en vano simple",
+      "title": "Luz M",
+      "type": "number"
+     },
+     "mu_kn_m_por_m": {
+      "title": "Mu Kn M Por M",
+      "type": "number"
+     },
+     "phi_mn_kn_m_por_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phi Mn Kn M Por M"
+     },
+     "separacion_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Separacion Mm"
+     },
+     "ubicacion": {
+      "title": "Ubicacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ubicacion",
+     "denominador",
+     "luz_m",
+     "mu_kn_m_por_m",
+     "barra",
+     "d_mm",
+     "as_minima_mm2_m"
+    ],
+    "title": "SeccionLosa",
     "type": "object"
    },
    "ServicioTarifario": {
@@ -16791,6 +17002,122 @@
      "estratos"
     ],
     "title": "SolicitudLicuacionSPT",
+    "type": "object"
+   },
+   "SolicitudLosaUnaDireccion": {
+    "additionalProperties": false,
+    "properties": {
+     "ancho_apoyos_mm": {
+      "default": 300,
+      "description": "Para la luz centro a centro de la tabla C.9.5(a)",
+      "maximum": 1500.0,
+      "minimum": 100.0,
+      "title": "Ancho Apoyos Mm",
+      "type": "number"
+     },
+     "apoyo_extremo": {
+      "description": "simple: extremo no restringido (p. ej. sobre muro de mampostería); viga_borde o columna: monolítico con el apoyo",
+      "enum": [
+       "simple",
+       "viga_borde",
+       "columna"
+      ],
+      "title": "Apoyo Extremo",
+      "type": "string"
+     },
+     "barra": {
+      "anyOf": [
+       {
+        "enum": [
+         "3",
+         "4",
+         "5",
+         "6"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si se omite, la menor con s ≥ 100 mm",
+      "title": "Barra"
+     },
+     "carga_muerta_adicional_kn_m2": {
+      "description": "Sin el peso propio, que lo calcula el motor",
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Carga Muerta Adicional Kn M2",
+      "type": "number"
+     },
+     "carga_viva_kn_m2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Carga Viva Kn M2",
+      "type": "number"
+     },
+     "espesor_mm": {
+      "anyOf": [
+       {
+        "maximum": 500.0,
+        "minimum": 60.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si se omite, se usa el mínimo de la tabla C.9.5(a) redondeado a 10 mm",
+      "title": "Espesor Mm"
+     },
+     "fc_mpa": {
+      "maximum": 56.0,
+      "minimum": 17.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "luces_libres_m": {
+      "description": "Luz libre ℓn de cada vano, de izquierda a derecha (m)",
+      "items": {
+       "maximum": 12.0,
+       "minimum": 0.5,
+       "type": "number"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Luces Libres M",
+      "type": "array"
+     },
+     "recubrimiento_mm": {
+      "default": 20,
+      "description": "Libre hasta la barra; 20 mm es el de losas no expuestas",
+      "maximum": 75.0,
+      "minimum": 15.0,
+      "title": "Recubrimiento Mm",
+      "type": "number"
+     },
+     "soporta_particiones_fragiles": {
+      "default": false,
+      "description": "Si es True la tabla C.9.5(a) no aplica (C.9.5.2.1)",
+      "title": "Soporta Particiones Fragiles",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "luces_libres_m",
+     "apoyo_extremo",
+     "carga_muerta_adicional_kn_m2",
+     "carga_viva_kn_m2",
+     "fc_mpa",
+     "fy_mpa"
+    ],
+    "title": "SolicitudLosaUnaDireccion",
     "type": "object"
    },
    "SolicitudMonteCarlo": {
@@ -20575,6 +20902,88 @@
     "title": "ValorLagunas",
     "type": "object"
    },
+   "ValorLosaUnaDireccion": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_muerta_kn_m2": {
+      "description": "Peso propio + carga muerta adicional",
+      "title": "Carga Muerta Kn M2",
+      "type": "number"
+     },
+     "carga_viva_kn_m2": {
+      "title": "Carga Viva Kn M2",
+      "type": "number"
+     },
+     "cortantes": {
+      "items": {
+       "$ref": "#/components/schemas/CortanteLosa"
+      },
+      "title": "Cortantes",
+      "type": "array"
+     },
+     "espesor_minimo_tabla_mm": {
+      "title": "Espesor Minimo Tabla Mm",
+      "type": "number"
+     },
+     "espesor_mm": {
+      "title": "Espesor Mm",
+      "type": "number"
+     },
+     "factible": {
+      "title": "Factible",
+      "type": "boolean"
+     },
+     "metodo": {
+      "title": "Metodo",
+      "type": "string"
+     },
+     "motivo_no_factible": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motivo No Factible"
+     },
+     "refuerzo_retraccion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RefuerzoRetraccion"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "secciones": {
+      "items": {
+       "$ref": "#/components/schemas/SeccionLosa"
+      },
+      "title": "Secciones",
+      "type": "array"
+     },
+     "wu_kn_m2": {
+      "title": "Wu Kn M2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "espesor_mm",
+     "espesor_minimo_tabla_mm",
+     "carga_muerta_kn_m2",
+     "carga_viva_kn_m2",
+     "wu_kn_m2",
+     "metodo",
+     "factible",
+     "secciones",
+     "cortantes"
+    ],
+    "title": "ValorLosaUnaDireccion",
+    "type": "object"
+   },
    "ValorMonteCarlo": {
     "additionalProperties": false,
     "properties": {
@@ -23599,6 +24008,47 @@
      }
     },
     "summary": "Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/concreto/losa-una-direccion": {
+   "post": {
+    "operationId": "endpoint_losa_una_direccion_concreto_losa_una_direccion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudLosaUnaDireccion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoLosaUnaDireccion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Losa maciza en una dirección: espesor, momentos por coeficientes, refuerzo y cortante (NSR-10 C.9.5, C.13.5.5.3)",
     "tags": [
      "Concreto y excavación"
     ]
@@ -27902,6 +28352,47 @@
      }
     },
     "summary": "Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/v1/concreto/losa-una-direccion": {
+   "post": {
+    "operationId": "endpoint_losa_una_direccion_v1_concreto_losa_una_direccion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudLosaUnaDireccion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoLosaUnaDireccion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Losa maciza en una dirección: espesor, momentos por coeficientes, refuerzo y cortante (NSR-10 C.9.5, C.13.5.5.3)",
     "tags": [
      "Concreto y excavación"
     ]

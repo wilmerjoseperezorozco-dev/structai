@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 139 |
-| Con esquema de salida declarado | 105 |
+| Endpoints (sin contar la copia en `/v1`) | 140 |
+| Con esquema de salida declarado | 106 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -31,7 +31,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Análisis estructural | 2 | 0 |
 | AquAI | 18 | 18 |
 | Cargas | 3 | 3 |
-| Concreto y excavación | 5 | 2 |
+| Concreto y excavación | 6 | 3 |
 | Debug | 1 | 0 |
 | Deformación | 1 | 1 |
 | Detección | 1 | 1 |
@@ -128,6 +128,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/concreto/columna` | SolicitudColumnaConcreto | ResultadoColumnaConcreto | Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21) |
+| POST | `/concreto/losa-una-direccion` | SolicitudLosaUnaDireccion | ResultadoLosaUnaDireccion | Losa maciza en una dirección: espesor, momentos por coeficientes, refuerzo y cortante (NSR-10 C.9.5, C.13.5.5.3) |
 | GET | `/concreto/salud` | — | — | Salud |
 | POST | `/concreto/talud` | SolicitudTalud | — | Estabilidad de talud de excavación por Bishop (NSR-10 H.2.4) |
 | POST | `/concreto/viga` | SolicitudVigaConcreto | ResultadoVigaConcreto | Diseño de una viga de pórtico desde sus demandas (NSR-10 C.10, C.11, C.21) |
