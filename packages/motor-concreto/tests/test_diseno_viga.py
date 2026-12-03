@@ -58,9 +58,23 @@ def test_ancho_minimo_des_es_el_menor_entre_0_3h_y_250():
 
 
 def test_ancho_maximo_por_la_columna_c_21_5_1_4():
-    # c1=c2=250 -> bmax = 250 + 2*min(250; 187,5) = 625
-    assert disenar(700, 600, DEM, "DES", M, columna_c1=250, columna_c2=250) == []
-    assert disenar(600, 600, DEM, "DES", M, columna_c1=250, columna_c2=250) != []
+    # c1 = 550, c2 = 625/3 -> bmax = c2 + 2·min(c2; 0,75·c1) = 625. Hasta #471 se usaba c1 = c2 = 250, pero esa columna
+    # no admite ninguna barra de viga en DES por C.21.7.2.3 (20·db > 250 mm desde #4), así que se cambió c1.
+    c2 = 625 / 3
+    assert disenar(700, 600, DEM, "DES", M, columna_c1=550, columna_c2=c2) == []
+    assert disenar(600, 600, DEM, "DES", M, columna_c1=550, columna_c2=c2) != []
+
+
+def test_nudo_des_columna_20_db_c_21_7_2_3():
+    """#471: en DES la columna paralela a la viga mide ≥ 20·db de la barra de viga. Con 450 mm: #7 (444) sí, #8 (508) no."""
+    dias_450 = {x.dia for x in disenar(300, 600, DEM, "DES", M, columna_c1=450, columna_c2=450)}
+    dias_600 = {x.dia for x in disenar(300, 600, DEM, "DES", M, columna_c1=600, columna_c2=600)}
+    assert "8" in dias_600 and "8" not in dias_450 and "7" in dias_450
+    v = next(x for d in disenar(300, 600, DEM, "DES", M, columna_c1=450, columna_c2=450) for x in d.verificaciones if x.norma == "C.21.7.2.3")
+    assert v.cumple and v.capacidad == 450
+    # DMO y DES sin columna: sin cambio (C.21.7 es exclusivo de DES)
+    assert "8" in {x.dia for x in disenar(300, 600, DEM, "DMO", M, columna_c1=300, columna_c2=300)}
+    assert all(x.norma != "C.21.7.2.3" for d in disenar(300, 600, DEM, "DES", M) for x in d.verificaciones)
 
 
 def test_luz_libre_menor_de_4d_no_admite_diseno_sismico():
