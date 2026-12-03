@@ -22,7 +22,7 @@ from typing import Sequence
 from .despiece_proyecto import dividir_con_traslapo, resolver_ilp
 from .economia_concreto import FE
 from .figuras_acero import traslapo_traccion_mm
-from .viga import AREA_MM2
+from .viga import AREA_MM2, admite_traslapo
 
 KG_CO2_GAL = {"diesel_fecoc": 10.2765, "diesel_epa": 10.180, "gasolina_epa": 8.887}
 RENDIMIENTO_ANDI_KM_GAL = {
@@ -75,13 +75,18 @@ def planificar(piezas_m: Sequence[float], dia: str, v: Vehiculo, km_ida_vuelta: 
     tracción NSR-10 clase B (C.12.15.1) hasta que cada tramo quepa. Una pieza de más de `largo_varilla_m` también exige empalme en cualquier vehículo.
     """
     adv: list[str] = []
-    traslapo = traslapo_traccion_mm(dia, fc, fy) / 1000.0
+    traslapo = traslapo_traccion_mm(dia, fc, fy) / 1000.0 if admite_traslapo(dia) else None   # #14 y #18: C.12.14.2.1
     kg_m = _kg_m(dia)
     mayor = max(piezas_m)
     empalmes, extra_m = 0, 0.0
     if mayor <= v.largo_carga_m + 1e-9:
         estrategia = "corte en tienda"
         piezas = list(piezas_m)
+    elif aceptar_empalmes and traslapo is None:
+        estrategia = "inviable"
+        piezas = []
+        adv.append(f"#{dia} no admite empalme por traslapo en tracción (C.12.14.2.1): necesita un vehículo de carga más largo, "
+                   "entrega a domicilio o empalme mecánico o soldado aprobado por el diseñador")
     elif aceptar_empalmes:
         if v.largo_carga_m <= traslapo:
             raise ValueError("el traslapo exigido por la NSR-10 es mayor que el largo de carga: el empalme no reduce el tramo")

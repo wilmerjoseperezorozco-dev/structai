@@ -5,8 +5,10 @@ C.7.2.2 y Tabla C.7.2 (diámetro de doblado: estribos #5 y menores 4db; #3 a #8 
 condiciones y 1,4/1,1 otros casos), C.12.5.1/.2 (ldh ≥ max(8db, 150 mm); 0,24·fy/(λ√f'c)·db), C.12.15.1 (traslapo en tracción clase A = 1,0 ld,
 clase B = 1,3 ld, ≥ 300 mm), C.12.16.1 (compresión 0,071·fy·db ≥ 300 mm si fy ≤ 420; +1/3 si f'c < 21 MPa), C.15.8.2 (dovelas),
 C.21.5.3.6 (estribo de dos piezas con gancho suplementario).
-NO recuperado del corpus (hipótesis declaradas): Tabla C.7.2 para barras mayores que #8 (por eso solo se soportan #3 a #8),
-extensión del gancho de 90° del gancho suplementario (se toma 6db), pendiente máxima del doblez de una barra en S (se advierte 1:6 del ACI 318).
+Barras #9–#18 (#460 F2, cotejado con el PDF oficial): doblado 8db (#9–#11) y 10db (#14, #18) de la Tabla C.7.2; estribos y ganchos
+de estribo solo hasta #8 (C.7.1.3); #14 y #18 sin traslapo en tracción (C.12.14.2.1) y en compresión solo con barras #11 o menores
+(C.12.16.2, no modelado: se rechaza).
+NO recuperado del corpus (hipótesis declaradas): extensión del gancho de 90° del gancho suplementario (se toma 6db), pendiente máxima del doblez de una barra en S (se advierte 1:6 del ACI 318).
 Longitudes de corte: se mide por fuera de las dobleces y se descuenta cada doblez (2·ro·tan(θ/2) − θ·rc, con ro y rc radios exterior y del eje).
 Para el estribo cerrado se usa la fórmula práctica de taller: perímetro exterior − 4 deducciones de 90° + 2 extensiones de gancho.
 PRINCIPIO DE SEGURIDAD: la recomendación nunca baja de un mínimo de la NSR-10; optimizar (menos desperdicio) solo entre alternativas que cumplen.
@@ -16,9 +18,10 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
-from .viga import DIAMETRO_MM
+from .viga import DIAMETRO_MM, admite_traslapo, factor_doblado
 
-SOPORTADOS = ("3", "4", "5", "6", "7", "8")
+SOPORTADOS = tuple(DIAMETRO_MM)          # #3–#18 (C.3.5.3-2)
+ESTRIBO_MAX = ("3", "4", "5", "6", "7", "8")   # C.7.1.3: estribos y ganchos de estribo hasta #8
 EXT_90_DB, EXT_135_DB, EXT_180_DB = 12.0, 6.0, 4.0
 EXT_135_MIN_MM, EXT_180_MIN_MM = 75.0, 65.0
 MIN_TRASLAPO_MM = 300.0
@@ -26,13 +29,19 @@ MIN_TRASLAPO_MM = 300.0
 
 def _db(dia: str) -> float:
     if dia not in SOPORTADOS:
-        raise ValueError(f"barra #{dia} no soportada: la Tabla C.7.2 para barras mayores que #8 no está en el corpus verificado")
+        raise ValueError(f"barra #{dia} no soportada (Tabla C.3.5.3-2: #3 a #11, #14 y #18)")
     return DIAMETRO_MM[dia]
 
 
+def _db_estribo(dia: str) -> float:
+    if dia not in ESTRIBO_MAX:
+        raise ValueError(f"barra #{dia} no sirve como estribo ni gancho de estribo: C.7.1.3 los define solo hasta #8")
+    return _db(dia)
+
+
 def diametro_doblado_mm(dia: str, estribo: bool = False) -> float:
-    db = _db(dia)
-    return 4.0 * db if estribo and dia in ("3", "4", "5") else 6.0 * db
+    db = _db_estribo(dia) if estribo else _db(dia)
+    return 4.0 * db if estribo and dia in ("3", "4", "5") else factor_doblado(dia) * db   # C.7.2.2 y Tabla C.7.2
 
 
 def _deduccion_mm(theta_deg: float, dia: str, estribo: bool = False) -> float:
@@ -44,7 +53,8 @@ def _deduccion_mm(theta_deg: float, dia: str, estribo: bool = False) -> float:
 
 
 def extension_135_mm(dia: str) -> float:
-    return max(EXT_135_DB * _db(dia), EXT_135_MIN_MM)
+    """Gancho sísmico / de estribo de 135° (C.7.1.3(c), barras #8 y menores)."""
+    return max(EXT_135_DB * _db_estribo(dia), EXT_135_MIN_MM)
 
 
 def extension_90_mm(dia: str) -> float:
@@ -107,6 +117,8 @@ def longitud_desarrollo_traccion_mm(dia: str, fc: float, fy: float, buenas_condi
 
 
 def traslapo_traccion_mm(dia: str, fc: float, fy: float, clase: str = "B", buenas_condiciones: bool = False) -> float:
+    if not admite_traslapo(dia):
+        raise ValueError(f"barra #{dia}: C.12.14.2.1 no permite empalmes por traslapo de #14 y #18 en tracción (usar empalme mecánico o soldado)")
     if clase not in ("A", "B"):
         raise ValueError("clase 'A' o 'B'")
     return max((1.0 if clase == "A" else 1.3) * longitud_desarrollo_traccion_mm(dia, fc, fy, buenas_condiciones), MIN_TRASLAPO_MM)
@@ -114,6 +126,9 @@ def traslapo_traccion_mm(dia: str, fc: float, fy: float, clase: str = "B", buena
 
 def traslapo_compresion_mm(dia: str, fc: float, fy: float) -> float:
     db = _db(dia)
+    if not admite_traslapo(dia):
+        raise ValueError(f"barra #{dia}: en compresión C.12.16.2 solo permite traslapar #14 y #18 con barras #11 o menores "
+                         "(empalme entre diámetros distintos, no modelado)")
     L = 0.071 * fy * db if fy <= 420 else (0.13 * fy - 24) * db
     if fc < 21:
         L *= 4.0 / 3.0
@@ -142,6 +157,11 @@ class Hallazgo:
 
 
 def verificar_traslapo(dia: str, usuario_mm: float, fc: float, fy: float, compresion: bool = False, clase: str = "B") -> Hallazgo:
+    if not admite_traslapo(dia):
+        if compresion:
+            return Hallazgo(False, "C.12.16.2", f"#{dia} en compresión solo se traslapa con barras #11 o menores (longitud: la mayor entre ldc de "
+                                                 "la barra grande y el traslapo de la chica); entre barras del mismo diámetro usar empalme mecánico o soldado")
+        return Hallazgo(False, "C.12.14.2.1", f"#{dia} no admite empalme por traslapo en tracción: usar empalme mecánico o soldado")
     minimo = traslapo_compresion_mm(dia, fc, fy) if compresion else traslapo_traccion_mm(dia, fc, fy, clase)
     norma = "C.12.16.1" if compresion else "C.12.15.1"
     if usuario_mm + 1e-9 >= minimo:
@@ -155,6 +175,8 @@ def verificar_gancho(dia: str, angulo_deg: int, extension_usuario_mm: float, est
     if angulo_deg == 90:
         minimo, norma = EXT_90_DB * db, "C.7.1.2"
     elif angulo_deg == 135:
+        if estribo and dia not in ESTRIBO_MAX:
+            return Hallazgo(False, "C.7.1.3", f"#{dia} no sirve como estribo: C.7.1.3 define ganchos de estribo solo hasta #8", None)
         minimo, norma = max(EXT_135_DB * db, EXT_135_MIN_MM if estribo else 0.0), "C.7.1.3"
     elif angulo_deg == 180:
         minimo, norma = max(EXT_180_DB * db, EXT_180_MIN_MM), "C.7.1.1"
