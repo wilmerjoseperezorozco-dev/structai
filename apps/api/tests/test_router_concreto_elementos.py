@@ -78,3 +78,21 @@ def test_openapi_describe_el_valor():
         assert esquemas[nombre]["properties"] and esquemas[nombre].get("additionalProperties") is False
     assert esquemas["ResultadoVigaConcreto"]["properties"]["valor"]["$ref"].endswith("/ValorVigaConcreto")
     assert esquemas["ResultadoColumnaConcreto"]["properties"]["valor"]["$ref"].endswith("/ValorColumnaConcreto")
+
+
+# ── Losa maciza en una dirección (#445 F3a) ─────────────────────────────────
+
+LOSA = dict(luces_libres_m=[4.0, 4.0, 4.0], apoyo_extremo="viga_borde", carga_muerta_adicional_kn_m2=1.5,
+            carga_viva_kn_m2=1.8, fc_mpa=21, fy_mpa=420)
+
+
+@pytest.mark.parametrize("cuerpo", [LOSA, {**LOSA, "luces_libres_m": [3.0], "apoyo_extremo": "simple"},
+                                    {**LOSA, "luces_libres_m": [3.0, 4.5]}])
+def test_losa_igual_a_la_del_motor(cliente, cuerpo):
+    r = cliente.post("/concreto/losa-una-direccion", json=cuerpo)
+    assert r.status_code == 200, r.text
+    assert r.json() == rc.losa_una_direccion(rc.SolicitudLosaUnaDireccion(**cuerpo)).model_dump(mode="json")
+
+
+def test_losa_entrada_imposible_da_422(cliente):
+    assert cliente.post("/concreto/losa-una-direccion", json={**LOSA, "fc_mpa": 5}).status_code == 422

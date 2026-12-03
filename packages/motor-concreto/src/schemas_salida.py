@@ -89,3 +89,53 @@ class ResultadoVigaConcreto(ResultadoMotor):
 
 class ResultadoColumnaConcreto(ResultadoMotor):
     valor: ValorColumnaConcreto
+
+
+# ── Losa maciza en una dirección (#445 F3a) ─────────────────────────────────
+
+class SeccionLosa(_Valor):
+    ubicacion: str
+    denominador: float = Field(description="Mu = wu·ℓ²/denominador")
+    luz_m: float = Field(description="ℓn del vano, promedio de los adyacentes en apoyos interiores, o ℓn + h en vano simple")
+    mu_kn_m_por_m: float
+    barra: str
+    d_mm: float
+    as_requerida_mm2_m: Optional[float] = None
+    as_minima_mm2_m: float
+    separacion_mm: Optional[float] = None
+    as_provista_mm2_m: Optional[float] = None
+    phi_mn_kn_m_por_m: Optional[float] = None
+
+
+class CortanteLosa(_Valor):
+    ubicacion: str
+    factor: float = Field(description="Vu = factor·wu·ℓn/2 (1,15 en el extremo junto al primer apoyo interior)")
+    vu_kn_por_m: float
+    phi_vc_kn_por_m: float
+    cumple: bool
+
+
+class RefuerzoRetraccion(_Valor):
+    cuantia: float
+    as_mm2_m: float
+    barra: str
+    separacion_mm: float
+    as_provista_mm2_m: float
+
+
+class ValorLosaUnaDireccion(_Valor):
+    espesor_mm: float
+    espesor_minimo_tabla_mm: float
+    carga_muerta_kn_m2: float = Field(description="Peso propio + carga muerta adicional")
+    carga_viva_kn_m2: float
+    wu_kn_m2: float
+    metodo: str
+    factible: bool
+    motivo_no_factible: Optional[str] = None
+    secciones: List[SeccionLosa]
+    cortantes: List[CortanteLosa]
+    refuerzo_retraccion: Optional[RefuerzoRetraccion] = None
+
+
+class ResultadoLosaUnaDireccion(ResultadoMotor):
+    valor: ValorLosaUnaDireccion

@@ -29,6 +29,7 @@ from motor_concreto.contrato_api import (  # noqa: E402
 from motor_concreto.contrato_elementos import (  # noqa: E402
     SolicitudColumnaConcreto, SolicitudVigaConcreto, columna_contrato, viga_contrato,
 )
+from motor_concreto.losa_maciza import SolicitudLosaUnaDireccion, losa_una_direccion  # noqa: E402
 import motor_concreto.schemas_salida as sal  # noqa: E402
 
 router = APIRouter(prefix="/concreto", tags=["Concreto y excavación"])
@@ -75,3 +76,11 @@ def endpoint_columna(request: Request, req: SolicitudColumnaConcreto, user: Auth
         return columna_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/losa-una-direccion", response_model=sal.ResultadoLosaUnaDireccion,
+             summary="Losa maciza en una dirección: espesor, momentos por coeficientes, refuerzo y cortante (NSR-10 C.9.5, C.13.5.5.3)")
+@limiter.limit("20/minute")
+def endpoint_losa_una_direccion(request: Request, req: SolicitudLosaUnaDireccion,
+                                user: AuthenticatedUser = Depends(get_current_user)):
+    return losa_una_direccion(req)
