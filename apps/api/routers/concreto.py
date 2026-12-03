@@ -83,4 +83,7 @@ def endpoint_columna(request: Request, req: SolicitudColumnaConcreto, user: Auth
 @limiter.limit("20/minute")
 def endpoint_losa_una_direccion(request: Request, req: SolicitudLosaUnaDireccion,
                                 user: AuthenticatedUser = Depends(get_current_user)):
-    return losa_una_direccion(req)
+    try:
+        return losa_una_direccion(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
