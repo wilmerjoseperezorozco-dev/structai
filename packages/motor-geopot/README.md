@@ -4,15 +4,15 @@
 
 ## GeoPot — laboratorio y sísmica
 
-Clasificación de suelos (USCS, AASHTO), Proctor, CBR, ensayos de concreto y agregados, y coeficientes sísmicos Aa, Av, Ae y Ad por municipio (NSR-10 Apéndice A-4).
+Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo, triaxial UU/CU/CD (c, φ, su con su error estándar) y consolidación (Cc, Cr, σ'p, OCR, Cv), con los parámetros listos para geotecnia y pilotes, ensayos de concreto y agregados, y coeficientes sísmicos Aa, Av, Ae y Ad por municipio (NSR-10 Apéndice A-4).
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título A, Apéndice A-4 (zonificación por municipio); ACI 318; NTC 174; ASTM / INV E |
-| Endpoints | 12 (12 con salida declarada) |
+| Endpoints | 15 (15 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 79 funciones en 3 archivos |
+| Pruebas del paquete | 100 funciones en 5 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -26,8 +26,11 @@ Clasificación de suelos (USCS, AASHTO), Proctor, CBR, ensayos de concreto y agr
 | POST | `/geopot/laboratorio/mezcla` | MezclaACIRequest | MezclaACIResponse | Diseño de mezcla de concreto (ACI 211.1, referencial) |
 | POST | `/geopot/laboratorio/suelos/aashto` | AASHTORequest | AASHTOResponse | Clasificación AASHTO M145 |
 | POST | `/geopot/laboratorio/suelos/cbr` | CBRRequest | CBRResponse | CBR de laboratorio (INV E-148) + espesor referencial de pavimento |
+| POST | `/geopot/laboratorio/suelos/consolidacion` | SolicitudConsolidacion | ResultadoConsolidacion | Consolidación unidimensional: Cc, Cr, σ'p (Casagrande y Pacheco Silva), OCR y Cv (Taylor y Casagrande) (INV E-151) |
+| POST | `/geopot/laboratorio/suelos/corte-directo` | SolicitudCorteDirecto | ResultadoCorteDirecto | Corte directo: envolvente de Mohr-Coulomb, c y φ de pico y residual (INV E-154) |
 | POST | `/geopot/laboratorio/suelos/granulometria` | GranulometriaRequest | GranulometriaResponse | Granulometría por tamizado (INV E-123 / NTC 77) |
 | POST | `/geopot/laboratorio/suelos/proctor` | ProctorRequest | ProctorResponse | Compactación Proctor (INV E-141/142) |
+| POST | `/geopot/laboratorio/suelos/triaxial` | SolicitudTriaxial | ResultadoTriaxial | Triaxial UU/CU/CD: círculos de Mohr, su, c y φ en totales y efectivos (INV E-153) |
 | POST | `/geopot/laboratorio/suelos/uscs` | USCSRequest | USCSGrueso \| USCSFino | Clasificación USCS (ASTM D2487) |
 | GET | `/geopot/salud` | — | SaludGeoPot | Salud |
 | POST | `/geopot/sismica` | ZonaSismicaRequest | SismicaMunicipio \| SismicaDepartamento | Zona sísmica NSR-10 por municipio (Apéndice A-4) |
@@ -39,7 +42,8 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 - USCS (ASTM D2487) y AASHTO M145 responden 422 si falta un dato que la norma pide (límites de Atterberg, D10–D60, tamices N.º 10 y 40); la condición de orgánico solo se evalúa con el LL secado al horno (src/lab_suelos.py).
 - /geopot/sismica usa el Apéndice A-4 por municipio; con solo el departamento devuelve el rango y pide el municipio. Guamal sigue sin resolver (#189).
-- El contrato uniforme cubre /geopot/sismica; los ensayos de laboratorio devuelven su formato propio.
+- El contrato uniforme cubre /geopot/sismica; los ensayos de laboratorio devuelven su formato propio, salvo corte directo y triaxial, con salida totalmente tipada.
+- Corte directo y triaxial (#447): envolvente lineal en el rango ensayado, sin extrapolar; si c sale negativo se informa y se agrega el ajuste por el origen. Consolidación: σ'p por Casagrande sale en mediana 21 % por encima del quiebre de asíntotas en curvas redondeadas (criterio preregistrado NO PASA, 122/200); a los motores pasa el menor entre Casagrande y Pacheco Silva. Falta la prueba ciega de σ'p con curvas reales (src/consolidacion.py).
 
 ### Cómo correr las pruebas
 

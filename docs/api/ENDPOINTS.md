@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 134 |
-| Con esquema de salida declarado | 100 |
+| Endpoints (sin contar la copia en `/v1`) | 137 |
+| Con esquema de salida declarado | 103 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -38,7 +38,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Diseño integral | 3 | 0 |
 | Escombros | 2 | 2 |
 | Exploración geotécnica | 2 | 2 |
-| GeoPot | 15 | 12 |
+| GeoPot | 18 | 15 |
 | Geotecnia | 8 | 8 |
 | Gerencia | 9 | 9 |
 | Licuación | 2 | 0 |
@@ -184,8 +184,11 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/geopot/laboratorio/mezcla` | MezclaACIRequest | MezclaACIResponse | Diseño de mezcla de concreto (ACI 211.1, referencial) |
 | POST | `/geopot/laboratorio/suelos/aashto` | AASHTORequest | AASHTOResponse | Clasificación AASHTO M145 |
 | POST | `/geopot/laboratorio/suelos/cbr` | CBRRequest | CBRResponse | CBR de laboratorio (INV E-148) + espesor referencial de pavimento |
+| POST | `/geopot/laboratorio/suelos/consolidacion` | SolicitudConsolidacion | ResultadoConsolidacion | Consolidación unidimensional: Cc, Cr, σ'p (Casagrande y Pacheco Silva), OCR y Cv (Taylor y Casagrande) (INV E-151) |
+| POST | `/geopot/laboratorio/suelos/corte-directo` | SolicitudCorteDirecto | ResultadoCorteDirecto | Corte directo: envolvente de Mohr-Coulomb, c y φ de pico y residual (INV E-154) |
 | POST | `/geopot/laboratorio/suelos/granulometria` | GranulometriaRequest | GranulometriaResponse | Granulometría por tamizado (INV E-123 / NTC 77) |
 | POST | `/geopot/laboratorio/suelos/proctor` | ProctorRequest | ProctorResponse | Compactación Proctor (INV E-141/142) |
+| POST | `/geopot/laboratorio/suelos/triaxial` | SolicitudTriaxial | ResultadoTriaxial | Triaxial UU/CU/CD: círculos de Mohr, su, c y φ en totales y efectivos (INV E-153) |
 | POST | `/geopot/laboratorio/suelos/uscs` | USCSRequest | USCSGrueso \| USCSFino | Clasificación USCS (ASTM D2487) |
 | GET | `/geopot/salud` | — | SaludGeoPot | Salud |
 | POST | `/geopot/sismica` | ZonaSismicaRequest | SismicaMunicipio \| SismicaDepartamento · valor libre | Zona sísmica NSR-10 por municipio (Apéndice A-4) |

@@ -123,6 +123,27 @@ def endpoint_granulometria(request: Request, req: motor_geopot.GranulometriaRequ
     return motor_geopot.analizar_granulometria(req)
 
 
+@router.post("/laboratorio/suelos/corte-directo", response_model=motor_geopot.ResultadoCorteDirecto, summary="Corte directo: envolvente de Mohr-Coulomb, c y φ de pico y residual (INV E-154)")
+@limiter.limit("30/minute")
+def endpoint_corte_directo(request: Request, req: motor_geopot.SolicitudCorteDirecto, user: AuthenticatedUser = Depends(get_current_user)):
+    return motor_geopot.corte_directo(req)
+
+
+@router.post("/laboratorio/suelos/triaxial", response_model=motor_geopot.ResultadoTriaxial, summary="Triaxial UU/CU/CD: círculos de Mohr, su, c y φ en totales y efectivos (INV E-153)")
+@limiter.limit("30/minute")
+def endpoint_triaxial(request: Request, req: motor_geopot.SolicitudTriaxial, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return motor_geopot.triaxial(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/laboratorio/suelos/consolidacion", response_model=motor_geopot.ResultadoConsolidacion, summary="Consolidación unidimensional: Cc, Cr, σ'p (Casagrande y Pacheco Silva), OCR y Cv (Taylor y Casagrande) (INV E-151)")
+@limiter.limit("30/minute")
+def endpoint_consolidacion(request: Request, req: motor_geopot.SolicitudConsolidacion, user: AuthenticatedUser = Depends(get_current_user)):
+    return motor_geopot.consolidacion(req)
+
+
 # ── Laboratorio: agregados y mezcla ──────────────────────────────────────────
 
 @router.post("/laboratorio/agregados/grueso", response_model=motor_geopot.AgregadoGruesoResponse, summary="Verificación de agregado grueso (NTC 174/237/218)")
