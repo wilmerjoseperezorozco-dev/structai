@@ -144,11 +144,16 @@ def test_c_punzonamiento_geometria_y_gamma_v():
 
 
 def test_c_momento_de_columna_interior_discrepa_del_ejemplo():
-    """NO coincide: motor 8,71 ft·kip frente a 17,75 del ejemplo (C.13-7 / ACI 8.10.7.2).
+    """NO coincide, a propósito: motor 8,71 ft·kip frente a 17,75 del ejemplo (C.13-7 / ACI 8.10.7.2).
 
-    El ejemplo toma ℓ'2 = 18 ft y ℓ'n = 12,67 ft, es decir, las luces de la dirección perpendicular. El motor toma la
-    luz adyacente en la misma dirección (el comentario R8.10.7.2 habla de dos luces contiguas), que aquí son iguales:
-    0,07·0,5·qLu·ℓ2·ℓn². Se deja fijado el valor y la discrepancia queda reportada en #458.
+    Por qué difiere: el ejemplo de StructurePoint toma ℓ'2 = 18 ft y ℓ'n = 12,67 ft, es decir, las luces de la
+    dirección perpendicular al pórtico que analiza. El motor aplica C.13-7 con las dos luces contiguas a la columna
+    EN LA MISMA DIRECCIÓN del momento (ℓn y ℓ'n a cada lado, ℓ2 y ℓ'2 transversales), como lo describen el comentario
+    ACI R8.10.7.2 y la NSR-10 C.13.6.9.2. Aquí esas dos luces son iguales, la diferencia de carga solo viene de la
+    carga viva sin factor de un lado: 0,07·0,5·qLu·ℓ2·ℓn².
+
+    Decisión (Wilmer, 2026-12-03, #458): se mantiene la lógica del motor por ser la interpretación fiel de la norma;
+    la lectura del ejemplo no se adopta. Se deja fijado el valor del motor y la discrepancia queda documentada.
     """
     v = _placa()
     interior = next(pz for pz in v.punzonamiento if (pz.eje_x, pz.eje_y) == (3, 2))
