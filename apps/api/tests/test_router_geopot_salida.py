@@ -152,6 +152,7 @@ def test_todos_los_endpoints_de_geopot_tienen_esquema_de_salida():
     sin = [r.path for r in rutas if r.response_model is None]
     assert not sin, sin
     probadas = {f"/geopot/{r}" for r, *_ in CASOS} | {"/geopot/salud", "/geopot/sismica/resumen"}
+    probadas |= {"/geopot/laboratorio/suelos/corte-directo", "/geopot/laboratorio/suelos/triaxial"}  # #447, su prueba propia
     assert {r.path for r in rutas} == probadas
 
 

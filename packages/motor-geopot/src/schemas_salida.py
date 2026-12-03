@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Literal, Optional, Tuple, Union
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
@@ -298,3 +298,58 @@ class MezclaACIResponse(BaseModel):
     proporciones_por_m3: ProporcionesM3
     relacion_masa: RelacionMasa
     nota_diseno: str
+
+
+# ── Resistencia al corte: corte directo y triaxial (#447) ───────────────────
+
+class _ValorCorte(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+class EnvolventeMohrCoulomb(_ValorCorte):
+    c_kpa: float = Field(description="Cohesión (en efectivos si la envolvente es efectiva)")
+    phi_grados: float
+    se_c_kpa: Optional[float] = Field(None, description="Error estándar de c; ausente con 2 puntos (ajuste exacto)")
+    se_phi_grados: Optional[float] = Field(None, description="Error estándar de φ (método delta)")
+    r2: Optional[float] = None
+    n: int
+    metodo: str
+    cohesion_impuesta: bool = Field(description="True si c = 0 fue declarado o es el ajuste informativo por el origen")
+
+
+class ValorCorteDirecto(_ValorCorte):
+    id_muestra: str
+    n_probetas: int
+    pico: EnvolventeMohrCoulomb
+    pico_por_origen: Optional[EnvolventeMohrCoulomb] = Field(None, description="Solo si c de pico salió negativo")
+    residual: Optional[EnvolventeMohrCoulomb] = None
+    residual_por_origen: Optional[EnvolventeMohrCoulomb] = None
+
+
+class CirculoMohr(_ValorCorte):
+    sigma3_kpa: float
+    sigma1_kpa: float
+    centro_kpa: float = Field(description="p = (σ1 + σ3)/2")
+    radio_kpa: float = Field(description="q = (σ1 − σ3)/2")
+
+
+class ValorTriaxial(_ValorCorte):
+    id_muestra: str
+    tipo: Literal["UU", "CU", "CD"]
+    n_ensayos: int
+    circulos_totales: List[CirculoMohr]
+    circulos_efectivos: Optional[List[CirculoMohr]] = None
+    envolvente_total: Optional[EnvolventeMohrCoulomb] = Field(None, description="Solo CU")
+    envolvente_total_por_origen: Optional[EnvolventeMohrCoulomb] = None
+    envolvente_efectiva: Optional[EnvolventeMohrCoulomb] = Field(None, description="CD, o CU con presión de poros")
+    envolvente_efectiva_por_origen: Optional[EnvolventeMohrCoulomb] = None
+    su_kpa: Optional[float] = Field(None, description="Solo UU: resistencia no drenada promedio")
+    su_desviacion_kpa: Optional[float] = None
+
+
+class ResultadoCorteDirecto(ResultadoMotor):
+    valor: ValorCorteDirecto
+
+
+class ResultadoTriaxial(ResultadoMotor):
+    valor: ValorTriaxial
