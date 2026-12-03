@@ -34,6 +34,7 @@ FIN = "<!-- ficha-catalogo:fin -->"
 README_RAIZ = RAIZ / "README.md"
 INICIO_RAIZ = "<!-- catalogo-motores:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->"
 FIN_RAIZ = "<!-- catalogo-motores:fin -->"
+WEB = RAIZ / "apps" / "web" / "src" / "data" / "motores.json"  # tarjetas de structai.online/motores (#359)
 EXTRA = {"orquestador", "dag-proyecto"}  # no se llaman motor-* pero se catalogan como motores
 METODOS = ("get", "post", "put", "patch", "delete")
 _RE_TEST = re.compile(r"^\s*def (test_\w+)", re.M)
@@ -53,6 +54,10 @@ def _ref(esquema: dict) -> str:
     ad = esquema.get("additionalProperties")
     if esquema.get("type") == "object" and isinstance(ad, dict) and "$ref" in ad:
         return "Dict[str, " + ad["$ref"].rsplit("/", 1)[-1] + "]"
+    # Unión de esquemas (misma regla que contrato_api.py): tipada solo si todas sus ramas lo están.
+    nombres = [_ref(r) for r in esquema.get("anyOf") or esquema.get("oneOf") or []]
+    if nombres and all(nombres):
+        return " | ".join(nombres)
     return ""
 
 
@@ -160,6 +165,34 @@ def _estado(m: dict, eps: list, desp: str) -> str:
     return "con endpoint" + (", despliegue verificado" if desp.startswith("sí") else "")
 
 
+def catalogo_web(cat: List[dict], spec: dict, registro: dict) -> str:
+    """Catálogo para las tarjetas de structai.online/motores (#359): mismos datos y mismo estado que el README.
+
+    Solo hechos que salen del catálogo o del código. No hay cifras de uso ni de usuarios."""
+    salida = []
+    for m in cat:
+        p = m["paquete"]
+        eps = endpoints_por_ruta(spec, m["rutas"])
+        desp = despliegue(p, registro)
+        _, n_func = pruebas(p)
+        salida.append({
+            "paquete": p,
+            "nombre": m["nombre"],
+            "que_calcula": m["que_calcula"],
+            "normas": m["normas"],
+            "estado": _estado(m, eps, desp),
+            "endpoints": len(eps),
+            "endpoints_con_salida_declarada": sum(1 for e in eps if e["salida"]),
+            "contrato_uniforme": usa_contrato(p),
+            "pruebas": n_func,
+            "despliegue_verificado": desp.startswith("sí"),
+            "limites": [x.replace("`", "") for x in m["limites"]],
+        })
+    doc = {"_nota": "Generado por scripts/inventario/catalogo_motores.py desde docs/motores.json y el código; "
+                    "no editar a mano.", "motores": salida}
+    return json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+
+
 def tabla_raiz(cat: List[dict], spec: dict, registro: dict) -> str:
     """Tabla del catálogo para el README de la raíz: un renglón por motor, enlazado a su ficha."""
     lin = [INICIO_RAIZ, "", "| Motor | Normas y métodos | Endpoints | Contrato `ResultadoMotor` | Pruebas | Estado |",
@@ -251,6 +284,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             else:
                 README_RAIZ.write_text(nueva, encoding="utf-8", newline="\n")
                 print("escrito README.md (catálogo de motores)")
+    web = catalogo_web([m for m in cat if m["paquete"] in existentes], spec, registro)
+    if leer(WEB) != web:
+        if args.verificar:
+            errores.append(f"{WEB.relative_to(RAIZ)} está desactualizado: corre "
+                           "`python scripts/inventario/catalogo_motores.py`")
+        else:
+            WEB.write_text(web, encoding="utf-8", newline="\n")
+            print(f"escrito {WEB.relative_to(RAIZ)}")
     for e in errores:
         print(f"ERROR: {e}", file=sys.stderr)
     return 1 if errores else 0

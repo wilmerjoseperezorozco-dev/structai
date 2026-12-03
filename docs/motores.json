@@ -72,7 +72,7 @@
     {"paquete": "motor-vias", "nombre": "Diseño vial INVIAS",
      "que_calcula": "Diseño geométrico, pavimentos AASHTO-93, mantenimiento, topografía y verificación de materiales según NTC.",
      "normas": ["INVIAS 2008", "AASHTO-93", "NTC de materiales"], "rutas": ["/vias"],
-     "limites": ["La conversión del pavimento rígido (SN/0,39) y los espesores mínimos por tránsito no están verificados contra el Manual de INVIAS; no usar el costo paramétrico como diseño (#106)."]},
+     "limites": ["La losa de concreto usa la ecuación AASHTO-93 de pavimento rígido (exige k y S'c), pero los espesores no se han cotejado con los catálogos INVIAS ni los ha validado un ingeniero de pavimentos; no usar el costo paramétrico como diseño (#106)."]},
     {"paquete": "motor-viento", "nombre": "Cargas de viento",
      "que_calcula": "Velocidad básica por municipio, Kz, qz, coeficientes de presión de muros y cubierta, factor de ráfaga, fuerzas por nivel y levantamiento de cubierta.",
      "normas": ["NSR-10 Título B.6"], "rutas": ["/viento"],
