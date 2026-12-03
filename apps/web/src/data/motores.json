@@ -80,7 +80,7 @@
    "endpoints": 7,
    "endpoints_con_salida_declarada": 4,
    "contrato_uniforme": true,
-   "pruebas": 312,
+   "pruebas": 315,
    "despliegue_verificado": false,
    "limites": [
     "Columna a flexo-compresión uniaxial en el plano; el biaxial no está expuesto (#445). Viga de una capa por cara, sin deflexiones (#292). Losa maciza en una dirección por coeficientes de C.13.5.5.3 y placa plana en dos direcciones por diseño directo de C.13.6 (fuera de su dominio no calculan); la losa con vigas o viga de borde, las deflexiones y el refuerzo para cortante siguen pendientes (#445)."
