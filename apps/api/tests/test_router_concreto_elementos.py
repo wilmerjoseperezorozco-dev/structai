@@ -115,3 +115,21 @@ def test_placa_igual_a_la_del_motor(cliente, cuerpo):
 def test_placa_entrada_imposible_da_422(cliente):
     assert cliente.post("/concreto/losa-dos-direcciones", json={**PLACA, "fy_mpa": 600}).status_code == 422
     assert cliente.post("/concreto/losa-dos-direcciones", json={**PLACA, "campo_nuevo": 1}).status_code == 422
+
+
+# ── Columna biaxial (#445 F2b) ──────────────────────────────────────────────
+
+BIAX = dict(b_mm=400, h_mm=600, barras_cara_b=3, barras_cara_h=4, barra="7", fc_mpa=28, fy_mpa=420,
+            combinaciones=[dict(pu_kn=1500, mux_kn_m=180, muy_kn_m=90), dict(pu_kn=50_000, mux_kn_m=0, muy_kn_m=0)])
+
+
+@pytest.mark.parametrize("cuerpo", [BIAX, {**BIAX, "comparar_bresler": True}])
+def test_biaxial_igual_a_la_del_motor(cliente, cuerpo):
+    r = cliente.post("/concreto/columna-biaxial", json=cuerpo)
+    assert r.status_code == 200, r.text
+    assert r.json() == rc.columna_biaxial(rc.SolicitudColumnaBiaxial(**cuerpo)).model_dump(mode="json")
+
+
+def test_biaxial_entrada_imposible_da_422(cliente):
+    assert cliente.post("/concreto/columna-biaxial", json={**BIAX, "barras_cara_b": 1}).status_code == 422
+    assert cliente.post("/concreto/columna-biaxial", json={**BIAX, "combinaciones": []}).status_code == 422
