@@ -20,10 +20,10 @@ Poligonal cerrada, áreas y volúmenes de movimiento de tierra, curva horizontal
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/topovia/curva-circular` | SolicitudCurva | Dict[str, ResultadoMotor] | Elementos y replanteo por deflexiones de una curva circular simple |
-| POST | `/topovia/poligonal-cerrada` | SolicitudPoligonal | Dict[str, ResultadoMotor] | Cierre y compensación de una poligonal cerrada (Bowditch o Tránsito) |
+| POST | `/topovia/curva-circular` | SolicitudCurva | SalidaCurva | Elementos y replanteo por deflexiones de una curva circular simple |
+| POST | `/topovia/poligonal-cerrada` | SolicitudPoligonal | SalidaPoligonal | Cierre y compensación de una poligonal cerrada (Bowditch o Tránsito) |
 | GET | `/topovia/salud` | — | SaludTopovia | Salud |
-| POST | `/topovia/volumenes` | SolicitudVolumenes | Dict[str, ResultadoMotor] | Volúmenes de corte y relleno por áreas medias y diagrama de masas |
+| POST | `/topovia/volumenes` | SolicitudVolumenes | SalidaVolumenes | Volúmenes de corte y relleno por áreas medias y diagrama de masas |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 
