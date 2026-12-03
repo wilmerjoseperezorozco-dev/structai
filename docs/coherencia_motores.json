@@ -102,7 +102,7 @@
     },
     {
       "id": "motor-concreto", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
-      "endpoints": ["POST /concreto/columna", "POST /concreto/losa-una-direccion", "POST /concreto/talud", "POST /concreto/viga", "POST /concreto/zapata"],
+      "endpoints": ["POST /concreto/columna", "POST /concreto/losa-dos-direcciones", "POST /concreto/losa-una-direccion", "POST /concreto/talud", "POST /concreto/viga", "POST /concreto/zapata"],
       "entradas": [
         {"magnitud": "seccion_columna_mm", "acceso": "endpoint", "evidencia": "packages/motor-concreto/src/contrato_api.py::c1_mm"},
         {"magnitud": "reaccion_vertical_kn", "acceso": "adaptador", "evidencia": "packages/dag-proyecto/dag_proyecto/motores.py::p_serv, p_u"},

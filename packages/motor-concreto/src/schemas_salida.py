@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -139,3 +139,80 @@ class ValorLosaUnaDireccion(_Valor):
 
 class ResultadoLosaUnaDireccion(ResultadoMotor):
     valor: ValorLosaUnaDireccion
+
+
+class SeccionFranjaDDM(_Valor):
+    ubicacion: str
+    franja: Literal["columna", "central"]
+    coeficiente: float = Field(description="Fracción de Mo en la sección (C.13.6.3)")
+    fraccion_franja: float = Field(description="Fracción del momento de la sección que toma esta franja (C.13.6.4)")
+    ancho_franja_m: float = Field(description="Ancho de la franja en este pórtico; la central es la suma de sus mitades")
+    mu_total_kn_m: float = Field(description="Momento del pórtico completo en la sección")
+    mu_kn_m_por_m: float
+    barra: str
+    d_mm: float
+    as_requerida_mm2_m: Optional[float] = None
+    as_minima_mm2_m: float
+    separacion_mm: Optional[float] = None
+    as_provista_mm2_m: Optional[float] = None
+    phi_mn_kn_m_por_m: Optional[float] = None
+
+
+class VanoDDM(_Valor):
+    vano: int
+    l1_m: float = Field(description="Luz centro a centro")
+    ln_m: float = Field(description="Luz libre, no menor que 0,65·ℓ1 (C.13.6.2.5)")
+    mo_kn_m: float = Field(description="Momento estático total qu·ℓ2·ℓn²/8 (C.13-4)")
+    tipo: Literal["final", "interior"]
+
+
+class PorticoDDM(_Valor):
+    direccion: Literal["X", "Y"]
+    eje: int = Field(description="Eje de columnas, contado desde 1")
+    tipo: Literal["interior", "borde"]
+    l2_m: float = Field(description="Ancho transversal del pórtico (C.13.6.2.3 y C.13.6.2.4)")
+    capa: Literal["exterior", "interior"]
+    vanos: List[VanoDDM]
+    secciones: List[SeccionFranjaDDM]
+
+
+class PunzonamientoColumna(_Valor):
+    eje_x: int
+    eje_y: int
+    tipo: Literal["interior", "borde", "esquina"]
+    d_mm: float
+    bo_mm: float
+    b1_mm: float = Field(description="Lado de la sección crítica en X")
+    b2_mm: float = Field(description="Lado de la sección crítica en Y")
+    vu_kn: float
+    caso_momento: str
+    mu_x_kn_m: float
+    mu_y_kn_m: float
+    gamma_v_x: float
+    gamma_v_y: float
+    gamma_f_aumentado: bool = Field(description="True si se usó γf = 1,0 de C.13.5.3.3 (a) en el momento de borde")
+    jc_x_mm4: float
+    jc_y_mm4: float
+    vu_max_mpa: float
+    phi_vc_mpa: float
+    ecuacion_vc: str
+    relacion_capacidad: float = Field(description="φvn / vu máx; < 1 no cumple")
+    cumple: bool
+
+
+class ValorLosaDosDirecciones(_Valor):
+    espesor_mm: float
+    espesor_minimo_tabla_mm: float
+    carga_muerta_kn_m2: float = Field(description="Peso propio + carga muerta adicional")
+    carga_viva_kn_m2: float
+    wu_kn_m2: float
+    metodo: str
+    factible: bool
+    motivo_no_factible: Optional[str] = None
+    direccion_capa_exterior: Literal["X", "Y"]
+    porticos: List[PorticoDDM]
+    punzonamiento: List[PunzonamientoColumna]
+
+
+class ResultadoLosaDosDirecciones(ResultadoMotor):
+    valor: ValorLosaDosDirecciones

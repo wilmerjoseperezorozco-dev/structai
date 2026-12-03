@@ -117,13 +117,17 @@ def momentos_coeficientes(ln: List[float], apoyo: str) -> Tuple[List[Tuple[str, 
     return mom, cort
 
 
-def _diseno_seccion(mu: float, h: float, s: SolicitudLosaUnaDireccion, as_min: float, s_max: float):
-    """Devuelve (barra, d, as_req, separación, as_prov, φMn, motivo_no_factible)."""
+def _diseno_seccion(mu: float, h: float, s, as_min: float, s_max: float, capa_interior: bool = False):
+    """Devuelve (barra, d, as_req, separación, as_prov, φMn, motivo_no_factible).
+
+    `s` aporta barra, recubrimiento, f'c y fy. En losas en dos direcciones la capa interior queda una barra más
+    adentro: d = h − cc − 1,5·db.
+    """
     barras = [s.barra] if s.barra else BARRAS_LOSA
     elegido = None
     for b in barras:
         db = DIAMETRO_MM[b]
-        d = h - s.recubrimiento_mm - db / 2
+        d = h - s.recubrimiento_mm - (1.5 if capa_interior else 0.5) * db
         rn = mu * 1e6 / (PHI_FLEXION * B_MM * d * d)
         disc = 1 - 2 * rn / (0.85 * s.fc_mpa)
         if disc < 0:

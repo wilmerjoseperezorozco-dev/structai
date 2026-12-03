@@ -96,3 +96,22 @@ def test_losa_igual_a_la_del_motor(cliente, cuerpo):
 
 def test_losa_entrada_imposible_da_422(cliente):
     assert cliente.post("/concreto/losa-una-direccion", json={**LOSA, "fc_mpa": 5}).status_code == 422
+
+
+# ── Losa maciza en dos direcciones, placa plana (#445 F3b) ──────────────────
+
+PLACA = dict(luces_x_m=[6, 6, 6], luces_y_m=[6, 6, 6], columna_c1_mm=400, columna_c2_mm=400,
+             carga_muerta_adicional_kn_m2=1.5, carga_viva_kn_m2=1.8, fc_mpa=21, fy_mpa=420)
+
+
+@pytest.mark.parametrize("cuerpo", [PLACA, {**PLACA, "luces_x_m": [5, 5, 5], "luces_y_m": [6.5] * 4},
+                                    {**PLACA, "luces_x_m": [6, 6]}])
+def test_placa_igual_a_la_del_motor(cliente, cuerpo):
+    r = cliente.post("/concreto/losa-dos-direcciones", json=cuerpo)
+    assert r.status_code == 200, r.text
+    assert r.json() == rc.losa_dos_direcciones(rc.SolicitudLosaDosDirecciones(**cuerpo)).model_dump(mode="json")
+
+
+def test_placa_entrada_imposible_da_422(cliente):
+    assert cliente.post("/concreto/losa-dos-direcciones", json={**PLACA, "fy_mpa": 600}).status_code == 422
+    assert cliente.post("/concreto/losa-dos-direcciones", json={**PLACA, "campo_nuevo": 1}).status_code == 422
