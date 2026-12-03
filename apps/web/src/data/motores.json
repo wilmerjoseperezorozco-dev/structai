@@ -77,8 +77,8 @@
     "NSR-10 Título H"
    ],
    "estado": "con endpoint",
-   "endpoints": 7,
-   "endpoints_con_salida_declarada": 4,
+   "endpoints": 8,
+   "endpoints_con_salida_declarada": 5,
    "contrato_uniforme": true,
    "pruebas": 322,
    "despliegue_verificado": false,
