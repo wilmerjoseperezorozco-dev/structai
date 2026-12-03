@@ -380,6 +380,24 @@
    ]
   },
   {
+   "paquete": "motor-cargas",
+   "nombre": "Avalúo de cargas",
+   "que_calcula": "Carga muerta y viva por m² de entrepiso o cubierta: peso propio de losa maciza o aligerada, elementos no estructurales por tabla o por mínimos alternativos, carga viva mínima por uso, reducción por área de influencia y por número de pisos, y combinaciones por m² (#444).",
+   "normas": [
+    "NSR-10 Título B, capítulos B.2.4, B.3 y B.4"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 3,
+   "endpoints_con_salida_declarada": 3,
+   "contrato_uniforme": true,
+   "pruebas": 22,
+   "despliegue_verificado": false,
+   "limites": [
+    "Usa los valores mínimos promedio de las tablas de la NSR-10; el ingeniero verifica los materiales reales (B.3.3). Sin impacto (B.4.4), carga parcial (B.4.3), barandas ni puentes grúa.",
+    "Muros y particiones se reparten como carga uniforme por m²; si el sistema de piso no puede tomarlos así, van como cargas lineales. Aún no alimenta al orquestador (F3 de #444)."
+   ]
+  },
+  {
    "paquete": "orquestador",
    "nombre": "Orquestador y diseño inverso",
    "que_calcula": "Encadena motores en cascada (análisis, concreto, geotecnia, APU) y busca el diseño que cumple la NSR-10 al menor costo, con frontera de Pareto.",

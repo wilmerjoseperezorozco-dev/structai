@@ -551,6 +551,14 @@ except Exception as e:
     log.warning(f"✗ motor-priorizacion no disponible: {e}")
 
 try:
+    from routers.cargas import router as cargas_router
+    CARGAS_AVAILABLE = True
+    log.info("✓ motor-cargas cargado")
+except Exception as e:
+    CARGAS_AVAILABLE = False
+    log.warning(f"✗ motor-cargas no disponible: {e}")
+
+try:
     from routers.escombros import router as escombros_router
     ESCOMBROS_AVAILABLE = True
     log.info("✓ motor-escombros cargado")
@@ -883,6 +891,9 @@ if VULNERABILIDAD_VIVIENDA_AVAILABLE:
 if PRIORIZACION_AVAILABLE:
     app.include_router(priorizacion_router)
     app.include_router(priorizacion_router, prefix="/v1")
+if CARGAS_AVAILABLE:
+    app.include_router(cargas_router)
+    app.include_router(cargas_router, prefix="/v1")
 if ESCOMBROS_AVAILABLE:
     app.include_router(escombros_router)
     app.include_router(escombros_router, prefix="/v1")
