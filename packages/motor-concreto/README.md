@@ -4,7 +4,7 @@
 
 ## Concreto reforzado y excavación
 
-Verificación determinista de elementos de concreto reforzado (vigas, columnas, zapatas) y de taludes de excavación, usada también por el diseño inverso. Viga, columna y losa maciza en una dirección sueltas desde las demandas del ingeniero (#445).
+Verificación determinista de elementos de concreto reforzado (vigas, columnas, zapatas) y de taludes de excavación, usada también por el diseño inverso. Viga, columna, losa maciza en una dirección y placa plana en dos direcciones con punzonamiento, sueltas desde las demandas del ingeniero (#445).
 
 | Ficha | |
 |---|---|
@@ -12,7 +12,7 @@ Verificación determinista de elementos de concreto reforzado (vigas, columnas, 
 | Normas y métodos | NSR-10 Título C; NSR-10 Título H |
 | Endpoints | 6 (3 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 304 funciones en 33 archivos |
+| Pruebas del paquete | 312 funciones en 34 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -31,7 +31,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 ### Límites conocidos
 
-- Columna a flexo-compresión uniaxial en el plano; el biaxial no está expuesto (#445). Viga de una capa por cara, sin deflexiones (#292). Losa maciza en una dirección por coeficientes de C.13.5.5.3 (fuera de su dominio no calcula); la de dos direcciones y el punzonamiento siguen pendientes (#445).
+- Columna a flexo-compresión uniaxial en el plano; el biaxial no está expuesto (#445). Viga de una capa por cara, sin deflexiones (#292). Losa maciza en una dirección por coeficientes de C.13.5.5.3 y placa plana en dos direcciones por diseño directo de C.13.6 (fuera de su dominio no calculan); la losa con vigas o viga de borde, las deflexiones y el refuerzo para cortante siguen pendientes (#445).
 
 ### Cómo correr las pruebas
 

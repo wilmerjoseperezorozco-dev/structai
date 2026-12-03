@@ -30,6 +30,7 @@ from motor_concreto.contrato_elementos import (  # noqa: E402
     SolicitudColumnaConcreto, SolicitudVigaConcreto, columna_contrato, viga_contrato,
 )
 from motor_concreto.losa_maciza import SolicitudLosaUnaDireccion, losa_una_direccion  # noqa: E402
+from motor_concreto.losa_dos_direcciones import SolicitudLosaDosDirecciones, losa_dos_direcciones  # noqa: E402
 import motor_concreto.schemas_salida as sal  # noqa: E402
 
 router = APIRouter(prefix="/concreto", tags=["Concreto y excavación"])
@@ -85,5 +86,16 @@ def endpoint_losa_una_direccion(request: Request, req: SolicitudLosaUnaDireccion
                                 user: AuthenticatedUser = Depends(get_current_user)):
     try:
         return losa_una_direccion(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/losa-dos-direcciones", response_model=sal.ResultadoLosaDosDirecciones,
+             summary="Placa plana maciza en dos direcciones: diseño directo por franjas y punzonamiento (NSR-10 C.13.6, C.11.11)")
+@limiter.limit("20/minute")
+def endpoint_losa_dos_direcciones(request: Request, req: SolicitudLosaDosDirecciones,
+                                  user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return losa_dos_direcciones(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))

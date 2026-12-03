@@ -1,0 +1,406 @@
+"""Losa maciza en dos direcciones: placa plana por el método de diseño directo (#445 F3b).
+
+Métodos fijados en el preregistro del issue #445 antes de escribir el código. Valores verificados en el PDF oficial
+de la NSR-10:
+- Límites del método: C.13.6.1.1 a C.13.6.1.5.
+- Espesor mínimo: C.9.5.3.2 y tabla C.9.5(c); nunca menos de 125 mm (losas sin ábacos).
+- Momento estático: C.13-4, con ℓn ≥ 0,65ℓ1 (C.13.6.2.5) y ℓ2 según C.13.6.2.3 y C.13.6.2.4.
+- Reparto: C.13.6.3.2 (0,65/0,35) y C.13.6.3.3 columna (3), losa sin vigas y sin viga de borde (0,70/0,52/0,26).
+- Franjas: C.13.2.1; fracciones de C.13.6.4.1, C.13.6.4.2 y C.13.6.4.4 con αf = 0 y βt = 0.
+- Refuerzo: As mínima de C.7.12.2.1 (C.13.3.1), separación ≤ 2h (C.13.3.2) y ≤ 450 mm.
+- Punzonamiento: C.11.11.1.2, C.11-31 a C.11-33, C.13-1, C.11-37 y C.11.11.7.2. Momentos transferidos: C.13-7
+  (C.13.6.9.2) y 0,3·Mo en el borde (C.13.6.3.6).
+- Jc no está en el texto de la NSR-10; se calcula por segmentos de la sección crítica, igual que el comentario
+  ACI R11.11.7.2.
+
+Alcance v1: placa plana sin vigas, sin viga de borde y sin ábacos. Un optimizador propone; el ingeniero firma.
+"""
+from __future__ import annotations
+
+import math
+from typing import Annotated, Dict, List, Literal, Optional, Tuple
+
+from pydantic import Field
+
+from . import schemas_salida as sal
+from .losa_maciza import (GAMMA_CONCRETO_KN_M3, PHI_CORTANTE, _diseno_seccion, _Entrada, cuantia_retraccion)
+from .viga import DIAMETRO_MM
+
+H_MIN_ABSOLUTO_MM = 125.0                       # C.9.5.3.2 (a), losas sin ábacos
+RAZON_PANEL_MAX = 2.0                           # C.13.6.1.2
+DIFERENCIA_LUCES_MAX = 1 / 3                    # C.13.6.1.3
+VIVA_SOBRE_MUERTA_MAX = 2.0                     # C.13.6.1.5
+SEPARACION_MAX_MM = 450.0                       # C.7.12.2.2
+# Tabla C.9.5(c), losas sin ábacos: denominador de ℓn para paneles exteriores sin viga de borde e interiores
+_FY_TABLA = (280.0, 420.0, 520.0)
+_DEN_EXTERIOR = (33.0, 30.0, 28.0)
+_DEN_INTERIOR = (36.0, 33.0, 31.0)
+# C.13.6.3.2 y C.13.6.3.3 (columna 3: losa sin vigas entre los apoyos interiores, sin viga de borde)
+COEF_FINAL = {"negativo_exterior": 0.26, "positivo": 0.52, "negativo_interior": 0.70}
+COEF_INTERIOR = {"negativo": 0.65, "positivo": 0.35}
+# C.13.6.4 con αf = 0 y βt = 0
+FRACCION_COLUMNA = {"negativo_interior": 0.75, "negativo_exterior": 1.00, "positivo": 0.60}
+ALFA_S = {"interior": 40.0, "borde": 30.0, "esquina": 20.0}    # C.11-32
+BARRA_PUNZONAMIENTO_DEFECTO = "4"
+UNIDADES = "mm, m, kN, kN·m, kN·m/m, mm²/m, MPa"
+ECUACION = ("Mo = qu·ℓ2·ℓn²/8 (C.13-4); vu = Vu/(bo·d) + γv·Mu·c/Jc ≤ φ·mín(C.11-31, C.11-32, C.11-33)")
+REFERENCIA = "NSR-10 C.7.12.2, C.9.5.3, C.11.11.1, C.11.11.2, C.11.11.7, C.13.2.1, C.13.3, C.13.5.3, C.13.6"
+
+Luz = Annotated[float, Field(ge=1.5, le=12, allow_inf_nan=False)]
+
+
+class SolicitudLosaDosDirecciones(_Entrada):
+    luces_x_m: List[Luz] = Field(..., min_length=1, max_length=15,
+                                 description="Luces centro a centro de columnas en X, de izquierda a derecha (m)")
+    luces_y_m: List[Luz] = Field(..., min_length=1, max_length=15,
+                                 description="Luces centro a centro de columnas en Y, de abajo hacia arriba (m)")
+    columna_c1_mm: float = Field(..., ge=200, le=1500, allow_inf_nan=False, description="Lado de la columna en X")
+    columna_c2_mm: float = Field(..., ge=200, le=1500, allow_inf_nan=False, description="Lado de la columna en Y")
+    espesor_mm: Optional[float] = Field(None, ge=100, le=500, allow_inf_nan=False,
+                                        description="Si se omite, el mínimo de la tabla C.9.5(c) redondeado a 10 mm")
+    carga_muerta_adicional_kn_m2: float = Field(..., ge=0, le=50, allow_inf_nan=False,
+                                                description="Sin el peso propio, que lo calcula el motor")
+    carga_viva_kn_m2: float = Field(..., gt=0, le=50, allow_inf_nan=False)
+    fc_mpa: float = Field(..., ge=17, le=56, allow_inf_nan=False)
+    fy_mpa: float = Field(..., ge=280, le=520, allow_inf_nan=False, description="Rango de la tabla C.9.5(c)")
+    recubrimiento_mm: float = Field(20, ge=15, le=75, allow_inf_nan=False)
+    barra: Optional[Literal["3", "4", "5", "6"]] = Field(None, description="Si se omite, la menor con s ≥ 100 mm")
+    gamma_f_unitario_en_bordes: bool = Field(
+        True, description="C.13.5.3.3 (a): γf = 1,0 para el momento alrededor de un eje paralelo al borde si "
+                          "Vu ≤ 0,75φVc (borde) o ≤ 0,5φVc (esquina). False usa γf de C.13-1 (más conservador).")
+
+
+def _interp_fy(fy: float, valores: Tuple[float, float, float]) -> float:
+    if fy <= _FY_TABLA[1]:
+        t = (fy - _FY_TABLA[0]) / (_FY_TABLA[1] - _FY_TABLA[0])
+        return valores[0] + t * (valores[1] - valores[0])
+    t = (fy - _FY_TABLA[1]) / (_FY_TABLA[2] - _FY_TABLA[1])
+    return valores[1] + t * (valores[2] - valores[1])
+
+
+def espesor_minimo_mm(lx: List[float], ly: List[float], c1: float, c2: float, fy: float) -> float:
+    """Tabla C.9.5(c): el mayor ℓn largo / denominador entre todos los paneles, nunca menos de 125 mm."""
+    nx, ny = len(lx), len(ly)
+    den_ext, den_int = _interp_fy(fy, _DEN_EXTERIOR), _interp_fy(fy, _DEN_INTERIOR)
+    h = 0.0
+    for a in range(nx):
+        for b in range(ny):
+            ln_largo = max(lx[a] * 1000 - c1, ly[b] * 1000 - c2)
+            exterior = a in (0, nx - 1) or b in (0, ny - 1)
+            h = max(h, ln_largo / (den_ext if exterior else den_int))
+    return max(h, H_MIN_ABSOLUTO_MM)
+
+
+def _fuera_de_dominio(lx: List[float], ly: List[float], d_kn: float, l_kn: float) -> Optional[str]:
+    for nombre, luces in (("X", lx), ("Y", ly)):
+        if len(luces) < 3:
+            return (f"C.13.6.1.1: el método de diseño directo exige al menos tres vanos continuos en cada dirección; "
+                    f"en {nombre} hay {len(luces)}.")
+    for a, la in enumerate(lx):
+        for b, lb in enumerate(ly):
+            r = max(la, lb) / min(la, lb)
+            if r > RAZON_PANEL_MAX + 1e-9:
+                return (f"C.13.6.1.2: el panel ({a + 1}, {b + 1}) tiene relación luz mayor/menor {r:.2f} > 2; "
+                        "trabaja en una dirección o requiere otro método.")
+    for nombre, luces in (("X", lx), ("Y", ly)):
+        for k in range(len(luces) - 1):
+            mayor = max(luces[k], luces[k + 1])
+            if abs(luces[k] - luces[k + 1]) > DIFERENCIA_LUCES_MAX * mayor + 1e-9:
+                return (f"C.13.6.1.3: en {nombre} los vanos {k + 1} y {k + 2} ({luces[k]:g} m y {luces[k + 1]:g} m) "
+                        "difieren en más de un tercio de la luz mayor.")
+    if l_kn > VIVA_SOBRE_MUERTA_MAX * d_kn + 1e-9:
+        return (f"C.13.6.1.5: la carga viva ({l_kn:.2f} kN/m²) excede 2 veces la muerta ({d_kn:.2f} kN/m², con peso "
+                "propio); use el método del pórtico equivalente (C.13.7).")
+    return None
+
+
+# ---------------------------------------------------------------- sección crítica y Jc
+Segmento = Tuple[Tuple[float, float], Tuple[float, float]]
+
+
+def seccion_critica(c1: float, c2: float, d: float, borde_izq: bool, borde_der: bool, borde_inf: bool,
+                    borde_sup: bool) -> Tuple[List[Segmento], float, float]:
+    """Lados de la sección crítica a d/2 (C.11.11.1.2) con el origen en el centro de la columna.
+
+    Un lado sobre un borde libre de la losa no existe (la losa termina al ras de la cara exterior de la columna).
+    Devuelve (segmentos, b1 en X, b2 en Y).
+    """
+    xa = -c1 / 2 if borde_izq else -c1 / 2 - d / 2
+    xb = c1 / 2 if borde_der else c1 / 2 + d / 2
+    ya = -c2 / 2 if borde_inf else -c2 / 2 - d / 2
+    yb = c2 / 2 if borde_sup else c2 / 2 + d / 2
+    seg: List[Segmento] = []
+    if not borde_izq:
+        seg.append(((xa, ya), (xa, yb)))
+    if not borde_der:
+        seg.append(((xb, ya), (xb, yb)))
+    if not borde_inf:
+        seg.append(((xa, ya), (xb, ya)))
+    if not borde_sup:
+        seg.append(((xa, yb), (xb, yb)))
+    return seg, xb - xa, yb - ya
+
+
+def _largo(s: Segmento) -> float:
+    return math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1])
+
+
+def centroide(seg: List[Segmento]) -> Tuple[float, float]:
+    bo = sum(_largo(s) for s in seg)
+    cx = sum(_largo(s) * (s[0][0] + s[1][0]) / 2 for s in seg) / bo
+    cy = sum(_largo(s) * (s[0][1] + s[1][1]) / 2 for s in seg) / bo
+    return cx, cy
+
+
+def jc_segmentos(seg: List[Segmento], d: float, eje: Literal["x", "y"]) -> float:
+    """Análogo del momento polar de la sección crítica para el momento que flexiona en la dirección `eje`.
+
+    Lado paralelo a `eje` (de u1 a u2): d·∫(u−ū)²du + L·d³/12. Lado perpendicular en u = us: L·d·(us−ū)².
+    """
+    cx, cy = centroide(seg)
+    k, c = (0, cx) if eje == "x" else (1, cy)
+    j = 0.0
+    for p, q in seg:
+        u1, u2 = p[k] - c, q[k] - c
+        largo = _largo((p, q))
+        if abs(u2 - u1) > 1e-12:  # paralelo a la dirección del momento
+            j += d * abs(u2 ** 3 - u1 ** 3) / 3 + largo * d ** 3 / 12
+        else:
+            j += largo * d * u1 ** 2
+    return j
+
+
+def gamma_v(b1: float, b2: float) -> float:
+    """C.11-37 con γf de C.13-1 (el aumento de C.13.5.3.3 (a) se aplica aparte). b1 es el lado de la sección crítica en la dirección
+    del momento."""
+    return 1 - 1 / (1 + (2 / 3) * math.sqrt(b1 / b2))
+
+
+def vc_punzonamiento_mpa(fc: float, c1: float, c2: float, bo: float, d: float, tipo: str) -> Tuple[float, str]:
+    """C.11.11.2.1: el menor entre C.11-31, C.11-32 y C.11-33, como esfuerzo (MPa), λ = 1."""
+    beta = max(c1, c2) / min(c1, c2)
+    raiz = math.sqrt(fc)
+    cands = {"C.11-31": 0.17 * (1 + 2 / beta) * raiz,
+             "C.11-32": 0.083 * (ALFA_S[tipo] * d / bo + 2) * raiz,
+             "C.11-33": 0.33 * raiz}
+    ec = min(cands, key=cands.get)
+    return cands[ec], ec
+
+
+# ---------------------------------------------------------------- pórticos
+def _momento_c13_7(q_du: float, q_lu: float, l2: float, ln_a: float, ln_b: float) -> float:
+    """C.13-7 con ℓ2' = ℓ2 (mismo pórtico); ℓn' es la luz libre más corta de las dos adyacentes."""
+    largo, corto = max(ln_a, ln_b), min(ln_a, ln_b)
+    return max(0.07 * ((q_du + 0.5 * q_lu) * l2 * largo ** 2 - q_du * l2 * corto ** 2), 0.0)
+
+
+def _anchos_franja(l1: float, lados: List[Optional[float]], c2_m: float) -> Tuple[float, float]:
+    """C.13.2.1: franja de columna = 0,25·mín(ℓ1, ℓ2 del lado) a cada lado; en el borde, solo c2/2 hasta el borde."""
+    col = 0.0
+    total = 0.0
+    for l2_lado in lados:
+        if l2_lado is None:
+            col += c2_m / 2
+            total += c2_m / 2
+        else:
+            col += 0.25 * min(l1, l2_lado)
+            total += l2_lado / 2
+    return col, total - col
+
+
+def _secciones_portico(luces: List[float], c1_m: float, l2: float, qu: float) -> Tuple[List[Tuple[float, float]],
+                                                                                         List[Tuple[str, str, float, float, int]]]:
+    """Devuelve vanos [(ℓn, Mo)] y secciones [(ubicación, clave de fracción, coeficiente, M total, vano de ℓ1)]."""
+    n = len(luces)
+    vanos = []
+    for l1 in luces:
+        ln = max(l1 - c1_m, 0.65 * l1)
+        vanos.append((ln, qu * l2 * ln ** 2 / 8))
+    secc = []
+    for k in range(n + 1):
+        if k in (0, n):
+            i = 0 if k == 0 else n - 1
+            mo = vanos[i][1]
+            secc.append((f"apoyo {k + 1} (exterior), negativo", "negativo_exterior", COEF_FINAL["negativo_exterior"],
+                         COEF_FINAL["negativo_exterior"] * mo, i))
+            continue
+        cands = []
+        for i in (k - 1, k):
+            coef = COEF_FINAL["negativo_interior"] if i in (0, n - 1) else COEF_INTERIOR["negativo"]
+            cands.append((coef * vanos[i][1], coef, i))
+        m, coef, i = max(cands)
+        secc.append((f"apoyo {k + 1} (interior), negativo", "negativo_interior", coef, m, i))
+    for i in range(n):
+        coef = COEF_FINAL["positivo"] if i in (0, n - 1) else COEF_INTERIOR["positivo"]
+        secc.append((f"vano {i + 1}, positivo", "positivo", coef, coef * vanos[i][1], i))
+    return vanos, secc
+
+
+def _no_calcula(motivo: str, h: float, h_tabla: float, d_kn: float, l_kn: float, wu: float, capa: str,
+                supuestos: List[str], avisos: List[str]) -> sal.ResultadoLosaDosDirecciones:
+    return sal.ResultadoLosaDosDirecciones(
+        valor=sal.ValorLosaDosDirecciones(
+            espesor_mm=h, espesor_minimo_tabla_mm=h_tabla, carga_muerta_kn_m2=d_kn, carga_viva_kn_m2=l_kn,
+            wu_kn_m2=wu, metodo="no aplica", factible=False, motivo_no_factible=motivo,
+            direccion_capa_exterior=capa, porticos=[], punzonamiento=[]),
+        unidad_si=UNIDADES, ecuacion="—", referencia_normativa=REFERENCIA,
+        supuestos=supuestos, advertencias=avisos + [motivo], en_borde_dominio=True)
+
+
+def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDosDirecciones:
+    lx, ly = s.luces_x_m, s.luces_y_m
+    nx, ny = len(lx), len(ly)
+    c1, c2 = s.columna_c1_mm, s.columna_c2_mm
+    c1_m, c2_m = c1 / 1000, c2 / 1000
+    avisos: List[str] = []
+    supuestos = [
+        "Placa plana maciza sin vigas, sin viga de borde y sin ábacos; el borde de la losa queda al ras de la cara "
+        "exterior de las columnas.",
+        "Columnas rectangulares alineadas en retícula regular (C.13.6.1.4 se cumple por construcción).",
+        "Solo cargas gravitacionales uniformes (C.13.6.1.5); las fuerzas sísmicas no se incluyen.",
+        "La dirección de luces mayores va en la capa exterior: d = h − cc − db/2; la otra, d = h − cc − 1,5·db.",
+        "Punzonamiento con d promedio de las dos capas y Vu por área aferente hasta los ejes de los paneles, sin "
+        "factor de continuidad.",
+        ("γf = 1,0 por C.13.5.3.3 (a) en bordes y esquinas cuando Vu lo permite; si no, γf de C.13-1. No se usa el "
+         "aumento de C.13.5.3.3 (b). Mu sin reducir por la excentricidad del centroide (conservador)."
+         if s.gamma_f_unitario_en_bordes else
+         "γf de C.13-1 sin el aumento de C.13.5.3.3; Mu sin reducir por la excentricidad del centroide (conservador)."),
+        "El 0,3·Mo de borde aumenta el esfuerzo en la cara interior de la sección crítica y lo reduce en la del borde; "
+        "el momento de C.13-7 puede ir en cualquier sentido y se toma con |c|.",
+        "Jc calculado por segmentos de la sección crítica (comentario ACI R11.11.7.2; la NSR-10 no lo da).",
+        "Pendientes en v1: cortante en una dirección, deflexiones (C.9.5.3.4), aberturas, refuerzo para cortante e "
+        "integridad estructural (C.13.3.8).",
+    ]
+    h_tabla = espesor_minimo_mm(lx, ly, c1, c2, s.fy_mpa)
+    h = s.espesor_mm if s.espesor_mm is not None else math.ceil(h_tabla / 10 - 1e-9) * 10
+    if s.espesor_mm is not None and s.espesor_mm < h_tabla - 1e-9:
+        avisos.append(f"El espesor dado ({s.espesor_mm:.0f} mm) es menor que el mínimo de la tabla C.9.5(c) "
+                      f"({h_tabla:.0f} mm): solo se admite si las deflexiones calculadas cumplen la tabla C.9.5(b) "
+                      "(C.9.5.3.4), que este motor no calcula todavía.")
+    d_kn = GAMMA_CONCRETO_KN_M3 * h / 1000 + s.carga_muerta_adicional_kn_m2
+    l_kn = s.carga_viva_kn_m2
+    if 1.4 * d_kn >= 1.2 * d_kn + 1.6 * l_kn:
+        q_du, q_lu = 1.4 * d_kn, 0.0
+    else:
+        q_du, q_lu = 1.2 * d_kn, 1.6 * l_kn
+    wu = q_du + q_lu
+    capa_ext = "X" if sum(lx) / nx >= sum(ly) / ny else "Y"
+    motivo = _fuera_de_dominio(lx, ly, d_kn, l_kn)
+    if motivo:
+        return _no_calcula(motivo, h, h_tabla, d_kn, l_kn, wu, capa_ext, supuestos, avisos)
+
+    as_min = cuantia_retraccion(s.fy_mpa) * 1000 * h
+    s_max = min(2 * h, SEPARACION_MAX_MM)
+    motivos: List[str] = []
+    porticos: List[sal.PorticoDDM] = []
+    mo_final: Dict[Tuple[str, int, int], float] = {}   # (dirección, eje, extremo 0/1) → Mo del vano final
+    l2_de: Dict[Tuple[str, int], float] = {}
+    for direc, luces, trans, cc_m, ct_m in (("X", lx, ly, c1_m, c2_m), ("Y", ly, lx, c2_m, c1_m)):
+        nt = len(trans)
+        for j in range(nt + 1):
+            lado_a = trans[j - 1] if j > 0 else None
+            lado_b = trans[j] if j < nt else None
+            l2 = sum(v / 2 if v is not None else ct_m / 2 for v in (lado_a, lado_b))  # C.13.6.2.3 y C.13.6.2.4
+            l2_de[(direc, j)] = l2
+            vanos, secc = _secciones_portico(luces, cc_m, l2, wu)
+            mo_final[(direc, j, 0)] = vanos[0][1]
+            mo_final[(direc, j, 1)] = vanos[-1][1]
+            secciones: List[sal.SeccionFranjaDDM] = []
+            for ubic, clave, coef, m_total, i in secc:
+                ancho_col, ancho_cen = _anchos_franja(luces[i], [lado_a, lado_b], ct_m)
+                frac = FRACCION_COLUMNA[clave]
+                for franja, f, ancho in (("columna", frac, ancho_col), ("central", 1 - frac, ancho_cen)):
+                    mu = f * m_total / ancho
+                    b, dd, as_req, sep, as_prov, phi_mn, mot = _diseno_seccion(
+                        mu, h, s, as_min, s_max, capa_interior=(direc != capa_ext))
+                    if mot:
+                        motivos.append(f"Pórtico {direc}{j + 1}, {ubic}, franja {franja}: {mot}")
+                    secciones.append(sal.SeccionFranjaDDM(
+                        ubicacion=ubic, franja=franja, coeficiente=coef, fraccion_franja=f, ancho_franja_m=ancho,
+                        mu_total_kn_m=m_total, mu_kn_m_por_m=mu, barra=b, d_mm=dd, as_requerida_mm2_m=as_req,
+                        as_minima_mm2_m=as_min, separacion_mm=sep, as_provista_mm2_m=as_prov,
+                        phi_mn_kn_m_por_m=phi_mn))
+            porticos.append(sal.PorticoDDM(
+                direccion=direc, eje=j + 1, tipo="borde" if j in (0, nt) else "interior", l2_m=l2,
+                capa="exterior" if direc == capa_ext else "interior",
+                vanos=[sal.VanoDDM(vano=i + 1, l1_m=luces[i], ln_m=v[0], mo_kn_m=v[1],
+                                   tipo="final" if i in (0, len(luces) - 1) else "interior")
+                       for i, v in enumerate(vanos)],
+                secciones=secciones))
+
+    # ------------------------------------------------------------ punzonamiento
+    db = DIAMETRO_MM[s.barra or BARRA_PUNZONAMIENTO_DEFECTO]
+    d = h - s.recubrimiento_mm - db
+    punz: List[sal.PunzonamientoColumna] = []
+    for i in range(nx + 1):
+        for j in range(ny + 1):
+            bi, bd, bb, bs = i == 0, i == nx, j == 0, j == ny
+            n_bordes = sum((bi or bd, bb or bs))
+            tipo = ("interior", "borde", "esquina")[n_bordes]
+            seg, b1, b2 = seccion_critica(c1, c2, d, bi, bd, bb, bs)
+            bo = sum(_largo(t) for t in seg)
+            cx, cy = centroide(seg)
+            jx, jy = jc_segmentos(seg, d, "x"), jc_segmentos(seg, d, "y")
+            gvx, gvy = gamma_v(b1, b2), gamma_v(b2, b1)
+            izq = c1_m / 2 if bi else lx[i - 1] / 2
+            der = c1_m / 2 if bd else lx[i] / 2
+            aba = c2_m / 2 if bb else ly[j - 1] / 2
+            arr = c2_m / 2 if bs else ly[j] / 2
+            vu = wu * ((izq + der) * (aba + arr) - b1 * b2 / 1e6)
+            # momentos transferidos (kN·m)
+            # signo: +1/−1 cuando el momento es el negativo exterior (la losa carga hacia el interior y el esfuerzo
+            # crece en la cara interior); 0 cuando puede ir en cualquier sentido (C.13-7) y se toma |c|.
+            if bi or bd:
+                mx, ox, sx = 0.3 * mo_final[("X", j, 0 if bi else 1)], "0,3·Mo (C.13.6.3.6)", (1 if bi else -1)
+            else:
+                ln_a, ln_b = max(lx[i - 1] - c1_m, 0.65 * lx[i - 1]), max(lx[i] - c1_m, 0.65 * lx[i])
+                mx, ox, sx = _momento_c13_7(q_du, q_lu, l2_de[("X", j)], ln_a, ln_b), "C.13-7", 0
+            if bb or bs:
+                my, oy, sy = 0.3 * mo_final[("Y", i, 0 if bb else 1)], "0,3·Mo (C.13.6.3.6)", (1 if bb else -1)
+            else:
+                ln_a, ln_b = max(ly[j - 1] - c2_m, 0.65 * ly[j - 1]), max(ly[j] - c2_m, 0.65 * ly[j])
+                my, oy, sy = _momento_c13_7(q_du, q_lu, l2_de[("Y", i)], ln_a, ln_b), "C.13-7", 0
+            if tipo == "esquina":
+                casos = [(mx, my, f"Mx {ox} y My {oy} a la vez")]
+            else:
+                casos = [(mx, 0.0, f"Mx {ox}"), (0.0, my, f"My {oy}")]
+            vc, ec = vc_punzonamiento_mpa(s.fc_mpa, c1, c2, bo, d, tipo)
+            phi_v = PHI_CORTANTE * vc
+            aumentado = False
+            if s.gamma_f_unitario_en_bordes and tipo != "interior":
+                limite_kn = (0.75 if tipo == "borde" else 0.5) * phi_v * bo * d / 1000   # C.13.5.3.3 (a)
+                if vu <= limite_kn:
+                    aumentado = True
+                    gvx = 0.0 if sx else gvx
+                    gvy = 0.0 if sy else gvy
+            puntos = {pt for t in seg for pt in t}
+            v_dir = vu * 1000 / (bo * d)  # MPa
+            peor = None
+            for mx_c, my_c, desc in casos:
+                for (px, py) in puntos:
+                    ux = sx * (px - cx) if sx else abs(px - cx)
+                    uy = sy * (py - cy) if sy else abs(py - cy)
+                    v = v_dir + gvx * mx_c * 1e6 * ux / jx + gvy * my_c * 1e6 * uy / jy
+                    if peor is None or v > peor[0]:
+                        peor = (v, mx_c, my_c, desc)
+            cumple = peor[0] <= phi_v + 1e-12
+            if not cumple:
+                motivos.append(f"Punzonamiento en la columna ({i + 1}, {j + 1}), {tipo}: vu = {peor[0]:.2f} MPa > "
+                               f"φvn = {phi_v:.2f} MPa. Aumente el espesor o la columna, o use ábaco o refuerzo "
+                               "para cortante (no calculados en v1).")
+            punz.append(sal.PunzonamientoColumna(
+                eje_x=i + 1, eje_y=j + 1, tipo=tipo, d_mm=d, bo_mm=bo, b1_mm=b1, b2_mm=b2, vu_kn=vu,
+                caso_momento=peor[3], mu_x_kn_m=peor[1], mu_y_kn_m=peor[2], gamma_v_x=gvx, gamma_v_y=gvy,
+                gamma_f_aumentado=aumentado, jc_x_mm4=jx, jc_y_mm4=jy, vu_max_mpa=peor[0], phi_vc_mpa=phi_v, ecuacion_vc=ec,
+                relacion_capacidad=phi_v / peor[0], cumple=cumple))
+
+    factible = not motivos
+    return sal.ResultadoLosaDosDirecciones(
+        valor=sal.ValorLosaDosDirecciones(
+            espesor_mm=h, espesor_minimo_tabla_mm=h_tabla, carga_muerta_kn_m2=d_kn, carga_viva_kn_m2=l_kn,
+            wu_kn_m2=wu, metodo="diseño directo C.13.6", factible=factible,
+            motivo_no_factible=None if factible else " | ".join(motivos[:5]) + (
+                f" | y {len(motivos) - 5} más" if len(motivos) > 5 else ""),
+            direccion_capa_exterior=capa_ext, porticos=porticos, punzonamiento=punz),
+        unidad_si=UNIDADES, ecuacion=ECUACION, referencia_normativa=REFERENCIA,
+        supuestos=supuestos, advertencias=avisos, en_borde_dominio=bool(avisos))
