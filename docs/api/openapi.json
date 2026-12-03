@@ -9756,6 +9756,30 @@
     "title": "Proyeccion28d",
     "type": "object"
    },
+   "PuntoCompensado": {
+    "additionalProperties": false,
+    "properties": {
+     "este_m": {
+      "title": "Este M",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "norte_m": {
+      "title": "Norte M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "norte_m",
+     "este_m"
+    ],
+    "title": "PuntoCompensado",
+    "type": "object"
+   },
    "PuntoCurva": {
     "properties": {
      "costo": {
@@ -9794,6 +9818,49 @@
      "factible"
     ],
     "title": "PuntoCurva",
+    "type": "object"
+   },
+   "PuntoMasas": {
+    "additionalProperties": false,
+    "properties": {
+     "abscisa_m": {
+      "title": "Abscisa M",
+      "type": "number"
+     },
+     "ordenada_m3": {
+      "title": "Ordenada M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "abscisa_m",
+     "ordenada_m3"
+    ],
+    "title": "PuntoMasas",
+    "type": "object"
+   },
+   "PuntoReplanteo": {
+    "additionalProperties": false,
+    "properties": {
+     "abscisa_m": {
+      "title": "Abscisa M",
+      "type": "number"
+     },
+     "cuerda_desde_pc_m": {
+      "title": "Cuerda Desde Pc M",
+      "type": "number"
+     },
+     "deflexion_acumulada_deg": {
+      "title": "Deflexion Acumulada Deg",
+      "type": "number"
+     }
+    },
+    "required": [
+     "abscisa_m",
+     "deflexion_acumulada_deg",
+     "cuerda_desde_pc_m"
+    ],
+    "title": "PuntoReplanteo",
     "type": "object"
    },
    "RazonesArrugamiento": {
@@ -10413,6 +10480,110 @@
     "title": "ResultadoAsentamientoTotal",
     "type": "object"
    },
+   "ResultadoCierreAngular": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorCierreAngular"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCierreAngular",
+    "type": "object"
+   },
+   "ResultadoCierreLineal": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorCierreLineal"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCierreLineal",
+    "type": "object"
+   },
    "ResultadoCompresion": {
     "properties": {
      "advertencias": {
@@ -10465,6 +10636,118 @@
     "title": "ResultadoCompresion",
     "type": "object"
    },
+   "ResultadoCoordenadas": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoCompensado"
+      },
+      "title": "Valor",
+      "type": "array"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCoordenadas",
+    "type": "object"
+   },
+   "ResultadoDiagramaMasas": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoMasas"
+      },
+      "title": "Valor",
+      "type": "array"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoDiagramaMasas",
+    "type": "object"
+   },
    "ResultadoDiferencial": {
     "properties": {
      "advertencias": {
@@ -10515,6 +10798,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoDiferencial",
+    "type": "object"
+   },
+   "ResultadoElementosCurva": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorElementosCurva"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoElementosCurva",
     "type": "object"
    },
    "ResultadoFlexion": {
@@ -11141,6 +11476,62 @@
     "title": "ResultadoPropiedades",
     "type": "object"
    },
+   "ResultadoReplanteo": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoReplanteo"
+      },
+      "title": "Valor",
+      "type": "array"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoReplanteo",
+    "type": "object"
+   },
    "ResultadoTension": {
     "properties": {
      "advertencias": {
@@ -11243,6 +11634,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoViga",
+    "type": "object"
+   },
+   "ResultadoVolumenes": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorVolumenes"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoVolumenes",
     "type": "object"
    },
    "ResultadosEnsayoInput": {
@@ -11602,6 +12045,61 @@
      "xi_web"
     ],
     "title": "RigidecesDistorsionalFlexion",
+    "type": "object"
+   },
+   "SalidaCurva": {
+    "additionalProperties": false,
+    "properties": {
+     "elementos": {
+      "$ref": "#/components/schemas/ResultadoElementosCurva"
+     },
+     "replanteo": {
+      "$ref": "#/components/schemas/ResultadoReplanteo"
+     }
+    },
+    "required": [
+     "elementos",
+     "replanteo"
+    ],
+    "title": "SalidaCurva",
+    "type": "object"
+   },
+   "SalidaPoligonal": {
+    "additionalProperties": false,
+    "properties": {
+     "cierre_angular": {
+      "$ref": "#/components/schemas/ResultadoCierreAngular"
+     },
+     "cierre_lineal": {
+      "$ref": "#/components/schemas/ResultadoCierreLineal"
+     },
+     "coordenadas_compensadas": {
+      "$ref": "#/components/schemas/ResultadoCoordenadas"
+     }
+    },
+    "required": [
+     "cierre_angular",
+     "cierre_lineal",
+     "coordenadas_compensadas"
+    ],
+    "title": "SalidaPoligonal",
+    "type": "object"
+   },
+   "SalidaVolumenes": {
+    "additionalProperties": false,
+    "properties": {
+     "diagrama_masas": {
+      "$ref": "#/components/schemas/ResultadoDiagramaMasas"
+     },
+     "volumenes": {
+      "$ref": "#/components/schemas/ResultadoVolumenes"
+     }
+    },
+    "required": [
+     "volumenes",
+     "diagrama_masas"
+    ],
+    "title": "SalidaVolumenes",
     "type": "object"
    },
    "SaludAceroFrio": {
@@ -15986,6 +16484,55 @@
     "title": "TramoRed",
     "type": "object"
    },
+   "TramoVolumen": {
+    "additionalProperties": false,
+    "properties": {
+     "abscisa_fin_m": {
+      "title": "Abscisa Fin M",
+      "type": "number"
+     },
+     "abscisa_inicio_m": {
+      "title": "Abscisa Inicio M",
+      "type": "number"
+     },
+     "area_corte_1_m2": {
+      "title": "Area Corte 1 M2",
+      "type": "number"
+     },
+     "area_corte_2_m2": {
+      "title": "Area Corte 2 M2",
+      "type": "number"
+     },
+     "area_relleno_1_m2": {
+      "title": "Area Relleno 1 M2",
+      "type": "number"
+     },
+     "area_relleno_2_m2": {
+      "title": "Area Relleno 2 M2",
+      "type": "number"
+     },
+     "corte_m3": {
+      "title": "Corte M3",
+      "type": "number"
+     },
+     "relleno_m3": {
+      "title": "Relleno M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "abscisa_inicio_m",
+     "abscisa_fin_m",
+     "area_corte_1_m2",
+     "area_corte_2_m2",
+     "area_relleno_1_m2",
+     "area_relleno_2_m2",
+     "corte_m3",
+     "relleno_m3"
+    ],
+    "title": "TramoVolumen",
+    "type": "object"
+   },
    "USCSFino": {
     "properties": {
      "advertencias": {
@@ -16617,6 +17164,92 @@
     "title": "ValorAsentamientoTotal",
     "type": "object"
    },
+   "ValorCierreAngular": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "error_seg": {
+      "title": "Error Seg",
+      "type": "number"
+     },
+     "suma_observada_deg": {
+      "title": "Suma Observada Deg",
+      "type": "number"
+     },
+     "suma_teorica_deg": {
+      "title": "Suma Teorica Deg",
+      "type": "number"
+     },
+     "tolerancia_seg": {
+      "title": "Tolerancia Seg",
+      "type": "number"
+     }
+    },
+    "required": [
+     "suma_observada_deg",
+     "suma_teorica_deg",
+     "error_seg",
+     "tolerancia_seg",
+     "cumple"
+    ],
+    "title": "ValorCierreAngular",
+    "type": "object"
+   },
+   "ValorCierreLineal": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "error_este_m": {
+      "title": "Error Este M",
+      "type": "number"
+     },
+     "error_lineal_m": {
+      "title": "Error Lineal M",
+      "type": "number"
+     },
+     "error_norte_m": {
+      "title": "Error Norte M",
+      "type": "number"
+     },
+     "perimetro_m": {
+      "title": "Perimetro M",
+      "type": "number"
+     },
+     "precision_1_en": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null si el cierre lineal es exactamente cero (precisión infinita)",
+      "title": "Precision 1 En"
+     },
+     "precision_requerida_1_en": {
+      "title": "Precision Requerida 1 En",
+      "type": "number"
+     }
+    },
+    "required": [
+     "error_norte_m",
+     "error_este_m",
+     "error_lineal_m",
+     "perimetro_m",
+     "precision_1_en",
+     "precision_requerida_1_en",
+     "cumple"
+    ],
+    "title": "ValorCierreLineal",
+    "type": "object"
+   },
    "ValorCompresion": {
     "additionalProperties": false,
     "properties": {
@@ -16711,6 +17344,50 @@
      "asentamiento_maximo_mm"
     ],
     "title": "ValorDiferencial",
+    "type": "object"
+   },
+   "ValorElementosCurva": {
+    "additionalProperties": false,
+    "properties": {
+     "cuerda_larga_m": {
+      "title": "Cuerda Larga M",
+      "type": "number"
+     },
+     "externa_m": {
+      "title": "Externa M",
+      "type": "number"
+     },
+     "longitud_curva_m": {
+      "title": "Longitud Curva M",
+      "type": "number"
+     },
+     "ordenada_media_m": {
+      "title": "Ordenada Media M",
+      "type": "number"
+     },
+     "pc_abscisa_m": {
+      "title": "Pc Abscisa M",
+      "type": "number"
+     },
+     "pt_abscisa_m": {
+      "title": "Pt Abscisa M",
+      "type": "number"
+     },
+     "tangente_m": {
+      "title": "Tangente M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "tangente_m",
+     "longitud_curva_m",
+     "externa_m",
+     "ordenada_media_m",
+     "cuerda_larga_m",
+     "pc_abscisa_m",
+     "pt_abscisa_m"
+    ],
+    "title": "ValorElementosCurva",
     "type": "object"
    },
    "ValorFlexion": {
@@ -17660,6 +18337,33 @@
      "phi_Vn_kN"
     ],
     "title": "ValorViga",
+    "type": "object"
+   },
+   "ValorVolumenes": {
+    "additionalProperties": false,
+    "properties": {
+     "corte_m3": {
+      "title": "Corte M3",
+      "type": "number"
+     },
+     "relleno_m3": {
+      "title": "Relleno M3",
+      "type": "number"
+     },
+     "tramos": {
+      "items": {
+       "$ref": "#/components/schemas/TramoVolumen"
+      },
+      "title": "Tramos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "corte_m3",
+     "relleno_m3",
+     "tramos"
+    ],
+    "title": "ValorVolumenes",
     "type": "object"
    },
    "ValvulaRed": {
@@ -21832,11 +22536,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": {
-          "$ref": "#/components/schemas/ResultadoMotor"
-         },
-         "title": "Response Endpoint Curva Topovia Curva Circular Post",
-         "type": "object"
+         "$ref": "#/components/schemas/SalidaCurva"
         }
        }
       },
@@ -21877,11 +22577,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": {
-          "$ref": "#/components/schemas/ResultadoMotor"
-         },
-         "title": "Response Endpoint Poligonal Topovia Poligonal Cerrada Post",
-         "type": "object"
+         "$ref": "#/components/schemas/SalidaPoligonal"
         }
        }
       },
@@ -21943,11 +22639,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": {
-          "$ref": "#/components/schemas/ResultadoMotor"
-         },
-         "title": "Response Endpoint Volumenes Topovia Volumenes Post",
-         "type": "object"
+         "$ref": "#/components/schemas/SalidaVolumenes"
         }
        }
       },
@@ -25774,11 +26466,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": {
-          "$ref": "#/components/schemas/ResultadoMotor"
-         },
-         "title": "Response Endpoint Curva V1 Topovia Curva Circular Post",
-         "type": "object"
+         "$ref": "#/components/schemas/SalidaCurva"
         }
        }
       },
@@ -25819,11 +26507,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": {
-          "$ref": "#/components/schemas/ResultadoMotor"
-         },
-         "title": "Response Endpoint Poligonal V1 Topovia Poligonal Cerrada Post",
-         "type": "object"
+         "$ref": "#/components/schemas/SalidaPoligonal"
         }
        }
       },
@@ -25885,11 +26569,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": {
-          "$ref": "#/components/schemas/ResultadoMotor"
-         },
-         "title": "Response Endpoint Volumenes V1 Topovia Volumenes Post",
-         "type": "object"
+         "$ref": "#/components/schemas/SalidaVolumenes"
         }
        }
       },

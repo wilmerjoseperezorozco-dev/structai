@@ -14,8 +14,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 | Con esquema de salida declarado | 95 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
-| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 12 |
-| Máximo permitido con valor libre (trinquete, solo baja) | 12 |
+| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
+| Máximo permitido con valor libre (trinquete, solo baja) | 9 |
 
 Un endpoint sin esquema de salida obliga a leer el código para saber qué devuelve, y un cambio en el motor puede
 romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356). La meta final es que ninguno
@@ -272,10 +272,10 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/topovia/curva-circular` | SolicitudCurva | Dict[str, ResultadoMotor] · valor libre | Elementos y replanteo por deflexiones de una curva circular simple |
-| POST | `/topovia/poligonal-cerrada` | SolicitudPoligonal | Dict[str, ResultadoMotor] · valor libre | Cierre y compensación de una poligonal cerrada (Bowditch o Tránsito) |
+| POST | `/topovia/curva-circular` | SolicitudCurva | SalidaCurva | Elementos y replanteo por deflexiones de una curva circular simple |
+| POST | `/topovia/poligonal-cerrada` | SolicitudPoligonal | SalidaPoligonal | Cierre y compensación de una poligonal cerrada (Bowditch o Tránsito) |
 | GET | `/topovia/salud` | — | SaludTopovia | Salud |
-| POST | `/topovia/volumenes` | SolicitudVolumenes | Dict[str, ResultadoMotor] · valor libre | Volúmenes de corte y relleno por áreas medias y diagrama de masas |
+| POST | `/topovia/volumenes` | SolicitudVolumenes | SalidaVolumenes | Volúmenes de corte y relleno por áreas medias y diagrama de masas |
 
 ## Viento
 
