@@ -59,6 +59,39 @@
     "title": "AASHTORequest",
     "type": "object"
    },
+   "AASHTOResponse": {
+    "properties": {
+     "aptitud_subrasante": {
+      "title": "Aptitud Subrasante",
+      "type": "string"
+     },
+     "grupo": {
+      "title": "Grupo",
+      "type": "string"
+     },
+     "grupo_aashto": {
+      "title": "Grupo Aashto",
+      "type": "string"
+     },
+     "indice_grupo": {
+      "title": "Indice Grupo",
+      "type": "integer"
+     },
+     "norma": {
+      "title": "Norma",
+      "type": "string"
+     }
+    },
+    "required": [
+     "grupo",
+     "indice_grupo",
+     "grupo_aashto",
+     "aptitud_subrasante",
+     "norma"
+    ],
+    "title": "AASHTOResponse",
+    "type": "object"
+   },
    "APUCantidadesRequest": {
     "properties": {
      "altura_m": {
@@ -357,6 +390,57 @@
     "title": "AgregadoFinoRequest",
     "type": "object"
    },
+   "AgregadoFinoResponse": {
+    "properties": {
+     "absorcion_pct": {
+      "title": "Absorcion Pct",
+      "type": "number"
+     },
+     "clasificacion_mf": {
+      "title": "Clasificacion Mf",
+      "type": "string"
+     },
+     "densidad_sss_gcm3": {
+      "title": "Densidad Sss Gcm3",
+      "type": "number"
+     },
+     "fallas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fallas",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "impurezas": {
+      "title": "Impurezas",
+      "type": "string"
+     },
+     "modulo_finura": {
+      "title": "Modulo Finura",
+      "type": "number"
+     },
+     "veredicto": {
+      "title": "Veredicto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "densidad_sss_gcm3",
+     "absorcion_pct",
+     "modulo_finura",
+     "impurezas",
+     "fallas",
+     "veredicto",
+     "clasificacion_mf"
+    ],
+    "title": "AgregadoFinoResponse",
+    "type": "object"
+   },
    "AgregadoGruesoRequest": {
     "properties": {
      "id_muestra": {
@@ -434,6 +518,64 @@
      "masa_sumergida_g"
     ],
     "title": "AgregadoGruesoRequest",
+    "type": "object"
+   },
+   "AgregadoGruesoResponse": {
+    "properties": {
+     "absorcion_pct": {
+      "title": "Absorcion Pct",
+      "type": "number"
+     },
+     "densidad_aparente_gcm3": {
+      "title": "Densidad Aparente Gcm3",
+      "type": "number"
+     },
+     "densidad_sss_gcm3": {
+      "title": "Densidad Sss Gcm3",
+      "type": "number"
+     },
+     "fallas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fallas",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "perdida_LA_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Perdida La Pct"
+     },
+     "uso": {
+      "title": "Uso",
+      "type": "string"
+     },
+     "veredicto": {
+      "title": "Veredicto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "uso",
+     "densidad_sss_gcm3",
+     "densidad_aparente_gcm3",
+     "absorcion_pct",
+     "perdida_LA_pct",
+     "fallas",
+     "veredicto"
+    ],
+    "title": "AgregadoGruesoResponse",
     "type": "object"
    },
    "AgregadoLivianoInput": {
@@ -1472,6 +1614,64 @@
     "title": "CBRRequest",
     "type": "object"
    },
+   "CBRResponse": {
+    "properties": {
+     "cbr_2.54mm_%": {
+      "title": "Cbr 2.54Mm %",
+      "type": "number"
+     },
+     "cbr_5.08mm_%": {
+      "title": "Cbr 5.08Mm %",
+      "type": "number"
+     },
+     "cbr_diseno_%": {
+      "title": "Cbr Diseno %",
+      "type": "number"
+     },
+     "clasificacion": {
+      "title": "Clasificacion",
+      "type": "string"
+     },
+     "condicion": {
+      "title": "Condicion",
+      "type": "string"
+     },
+     "densidad_seca": {
+      "title": "Densidad Seca",
+      "type": "number"
+     },
+     "humedad_%": {
+      "title": "Humedad %",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "pavimento": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PavimentoReferencial"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "cbr_2.54mm_%",
+     "cbr_5.08mm_%",
+     "cbr_diseno_%",
+     "clasificacion",
+     "densidad_seca",
+     "humedad_%",
+     "condicion"
+    ],
+    "title": "CBRResponse",
+    "type": "object"
+   },
    "CapaMulticapa": {
     "properties": {
      "cv_m2_dia": {
@@ -1812,6 +2012,49 @@
     "title": "CilindroInput",
     "type": "object"
    },
+   "CilindroResumen": {
+    "properties": {
+     "area_mm2": {
+      "title": "Area Mm2",
+      "type": "number"
+     },
+     "carga_kN": {
+      "title": "Carga Kn",
+      "type": "number"
+     },
+     "diametro_mm": {
+      "title": "Diametro Mm",
+      "type": "number"
+     },
+     "edad_dias": {
+      "title": "Edad Dias",
+      "type": "integer"
+     },
+     "fc_MPa": {
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fc_kgcm2": {
+      "title": "Fc Kgcm2",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "edad_dias",
+     "diametro_mm",
+     "area_mm2",
+     "carga_kN",
+     "fc_MPa",
+     "fc_kgcm2"
+    ],
+    "title": "CilindroResumen",
+    "type": "object"
+   },
    "ClaseAditivoMineral": {
     "enum": [
      "N",
@@ -1981,6 +2224,122 @@
     "title": "ConcretoRequest",
     "type": "object"
    },
+   "ConcretoResponse": {
+    "properties": {
+     "cilindros": {
+      "items": {
+       "$ref": "#/components/schemas/CilindroResumen"
+      },
+      "title": "Cilindros",
+      "type": "array"
+     },
+     "conformidad": {
+      "$ref": "#/components/schemas/Conformidad"
+     },
+     "elemento": {
+      "title": "Elemento",
+      "type": "string"
+     },
+     "estadisticas": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/EstadisticaEdad"
+      },
+      "title": "Estadisticas",
+      "type": "object"
+     },
+     "fc_diseno_MPa": {
+      "title": "Fc Diseno Mpa",
+      "type": "number"
+     },
+     "fecha_informe": {
+      "title": "Fecha Informe",
+      "type": "string"
+     },
+     "proyecto": {
+      "title": "Proyecto",
+      "type": "string"
+     },
+     "slumps": {
+      "items": {
+       "$ref": "#/components/schemas/SlumpResumen"
+      },
+      "title": "Slumps",
+      "type": "array"
+     },
+     "zona_sismica": {
+      "title": "Zona Sismica",
+      "type": "string"
+     }
+    },
+    "required": [
+     "proyecto",
+     "elemento",
+     "fc_diseno_MPa",
+     "zona_sismica",
+     "fecha_informe",
+     "estadisticas",
+     "cilindros",
+     "slumps",
+     "conformidad"
+    ],
+    "title": "ConcretoResponse",
+    "type": "object"
+   },
+   "Conformidad": {
+    "properties": {
+     "cilindros_28d": {
+      "title": "Cilindros 28D",
+      "type": "integer"
+     },
+     "criterio_1_ok": {
+      "title": "Criterio 1 Ok",
+      "type": "boolean"
+     },
+     "criterio_2_ok": {
+      "title": "Criterio 2 Ok",
+      "type": "boolean"
+     },
+     "fallas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fallas",
+      "type": "array"
+     },
+     "fc_diseno_MPa": {
+      "title": "Fc Diseno Mpa",
+      "type": "number"
+     },
+     "fc_min_nsr10_MPa": {
+      "title": "Fc Min Nsr10 Mpa",
+      "type": "number"
+     },
+     "proyeccion_28d": {
+      "$ref": "#/components/schemas/Proyeccion28d"
+     },
+     "veredicto": {
+      "title": "Veredicto",
+      "type": "string"
+     },
+     "zona_sismica": {
+      "title": "Zona Sismica",
+      "type": "string"
+     }
+    },
+    "required": [
+     "fc_diseno_MPa",
+     "fc_min_nsr10_MPa",
+     "zona_sismica",
+     "cilindros_28d",
+     "criterio_1_ok",
+     "criterio_2_ok",
+     "fallas",
+     "proyeccion_28d",
+     "veredicto"
+    ],
+    "title": "Conformidad",
+    "type": "object"
+   },
    "ConsultarRequest": {
     "properties": {
      "pregunta": {
@@ -2072,6 +2431,52 @@
      "latencia_ms"
     ],
     "title": "ConsultarResponse",
+    "type": "object"
+   },
+   "ConteoZonas": {
+    "properties": {
+     "alta": {
+      "title": "Alta",
+      "type": "integer"
+     },
+     "baja": {
+      "title": "Baja",
+      "type": "integer"
+     },
+     "intermedia": {
+      "title": "Intermedia",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "alta",
+     "intermedia",
+     "baja"
+    ],
+    "title": "ConteoZonas",
+    "type": "object"
+   },
+   "ConteoZonasDepartamento": {
+    "properties": {
+     "Alta": {
+      "title": "Alta",
+      "type": "integer"
+     },
+     "Baja": {
+      "title": "Baja",
+      "type": "integer"
+     },
+     "Intermedia": {
+      "title": "Intermedia",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "Baja",
+     "Intermedia",
+     "Alta"
+    ],
+    "title": "ConteoZonasDepartamento",
     "type": "object"
    },
    "Costos": {
@@ -2999,6 +3404,54 @@
     "title": "EscombrosResponse",
     "type": "object"
    },
+   "EstadisticaEdad": {
+    "properties": {
+     "calidad_control": {
+      "title": "Calidad Control",
+      "type": "string"
+     },
+     "cv_pct": {
+      "title": "Cv Pct",
+      "type": "number"
+     },
+     "desv_std_MPa": {
+      "title": "Desv Std Mpa",
+      "type": "number"
+     },
+     "edad_dias": {
+      "title": "Edad Dias",
+      "type": "integer"
+     },
+     "fc_max_MPa": {
+      "title": "Fc Max Mpa",
+      "type": "number"
+     },
+     "fc_min_MPa": {
+      "title": "Fc Min Mpa",
+      "type": "number"
+     },
+     "fc_promedio_MPa": {
+      "title": "Fc Promedio Mpa",
+      "type": "number"
+     },
+     "n": {
+      "title": "N",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "edad_dias",
+     "n",
+     "fc_promedio_MPa",
+     "fc_min_MPa",
+     "fc_max_MPa",
+     "desv_std_MPa",
+     "cv_pct",
+     "calidad_control"
+    ],
+    "title": "EstadisticaEdad",
+    "type": "object"
+   },
    "EstandarNivelacion": {
     "description": "Entidades colombianas de referencia para tolerancia de cierre altimétrico.",
     "enum": [
@@ -3641,6 +4094,103 @@
      "tamices"
     ],
     "title": "GranulometriaRequest",
+    "type": "object"
+   },
+   "GranulometriaResponse": {
+    "properties": {
+     "Cc": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cc"
+     },
+     "Cu": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cu"
+     },
+     "d10_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "D10 Mm"
+     },
+     "d30_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "D30 Mm"
+     },
+     "d60_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "D60 Mm"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "modulo_finura": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Modulo Finura"
+     },
+     "pasa_200_%": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pasa 200 %"
+     }
+    },
+    "required": [
+     "id",
+     "d10_mm",
+     "d30_mm",
+     "d60_mm",
+     "Cu",
+     "Cc",
+     "pasa_200_%",
+     "modulo_finura"
+    ],
+    "title": "GranulometriaResponse",
     "type": "object"
    },
    "GravedadDeterioro": {
@@ -4439,6 +4989,57 @@
      "zona_sismica"
     ],
     "title": "MezclaACIRequest",
+    "type": "object"
+   },
+   "MezclaACIResponse": {
+    "properties": {
+     "fc_diseno_MPa": {
+      "title": "Fc Diseno Mpa",
+      "type": "number"
+     },
+     "nota_diseno": {
+      "title": "Nota Diseno",
+      "type": "string"
+     },
+     "nota_nsr10": {
+      "title": "Nota Nsr10",
+      "type": "string"
+     },
+     "proporciones_por_m3": {
+      "$ref": "#/components/schemas/ProporcionesM3"
+     },
+     "relacion_a_c": {
+      "title": "Relacion A C",
+      "type": "number"
+     },
+     "relacion_masa": {
+      "$ref": "#/components/schemas/RelacionMasa"
+     },
+     "slump_mm": {
+      "title": "Slump Mm",
+      "type": "number"
+     },
+     "tma_mm": {
+      "title": "Tma Mm",
+      "type": "number"
+     },
+     "zona_sismica": {
+      "title": "Zona Sismica",
+      "type": "string"
+     }
+    },
+    "required": [
+     "fc_diseno_MPa",
+     "zona_sismica",
+     "nota_nsr10",
+     "relacion_a_c",
+     "slump_mm",
+     "tma_mm",
+     "proporciones_por_m3",
+     "relacion_masa",
+     "nota_diseno"
+    ],
+    "title": "MezclaACIResponse",
     "type": "object"
    },
    "NTC121Request": {
@@ -6041,6 +6642,57 @@
     "title": "OpcionIntervencion",
     "type": "object"
    },
+   "OptimoProctor": {
+    "description": "Con menos de 3 puntos el motor devuelve solo `error`.",
+    "properties": {
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "metodo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metodo"
+     },
+     "rdmax_gcm3": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rdmax Gcm3"
+     },
+     "wopt_%": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Wopt %"
+     }
+    },
+    "title": "OptimoProctor",
+    "type": "object"
+   },
    "PTAPRequest": {
     "properties": {
      "caudal_diseno_ls": {
@@ -6221,6 +6873,39 @@
      "tipo_cuerpo_receptor"
     ],
     "title": "PTARRequest",
+    "type": "object"
+   },
+   "PavimentoReferencial": {
+    "properties": {
+     "Mr_MPa": {
+      "title": "Mr Mpa",
+      "type": "number"
+     },
+     "SN_estimado": {
+      "title": "Sn Estimado",
+      "type": "number"
+     },
+     "cbr_diseno_pct": {
+      "title": "Cbr Diseno Pct",
+      "type": "number"
+     },
+     "espesor_base_cm_ref": {
+      "title": "Espesor Base Cm Ref",
+      "type": "number"
+     },
+     "nota": {
+      "title": "Nota",
+      "type": "string"
+     }
+    },
+    "required": [
+     "cbr_diseno_pct",
+     "Mr_MPa",
+     "SN_estimado",
+     "espesor_base_cm_ref",
+     "nota"
+    ],
+    "title": "PavimentoReferencial",
     "type": "object"
    },
    "PavimentoResponse": {
@@ -6948,6 +7633,56 @@
     "title": "ProctorRequest",
     "type": "object"
    },
+   "ProctorResponse": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "optimo": {
+      "$ref": "#/components/schemas/OptimoProctor"
+     },
+     "puntos_ensayo": {
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Puntos Ensayo",
+      "type": "array"
+     },
+     "tipo": {
+      "title": "Tipo",
+      "type": "string"
+     },
+     "verificacion_campo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/VerificacionCampo"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "tipo",
+     "puntos_ensayo",
+     "optimo"
+    ],
+    "title": "ProctorResponse",
+    "type": "object"
+   },
    "ProjectInput": {
     "properties": {
      "bac": {
@@ -7045,6 +7780,85 @@
     "title": "ProjectSeriesRequest",
     "type": "object"
    },
+   "ProporcionesM3": {
+    "properties": {
+     "agregado_fino_kg": {
+      "title": "Agregado Fino Kg",
+      "type": "number"
+     },
+     "agregado_grueso_kg": {
+      "title": "Agregado Grueso Kg",
+      "type": "number"
+     },
+     "agua_kg": {
+      "title": "Agua Kg",
+      "type": "number"
+     },
+     "cemento_kg": {
+      "title": "Cemento Kg",
+      "type": "number"
+     }
+    },
+    "required": [
+     "agua_kg",
+     "cemento_kg",
+     "agregado_fino_kg",
+     "agregado_grueso_kg"
+    ],
+    "title": "ProporcionesM3",
+    "type": "object"
+   },
+   "Proyeccion28d": {
+    "description": "Vacía si hay cilindros de 28 días o si no hay edades tempranas para proyectar.",
+    "properties": {
+     "cumple_diseno": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cumple Diseno"
+     },
+     "cumple_nsr10": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cumple Nsr10"
+     },
+     "desde_edad": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Desde Edad"
+     },
+     "fc_proyectado_MPa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fc Proyectado Mpa"
+     }
+    },
+    "title": "Proyeccion28d",
+    "type": "object"
+   },
    "PuntoCurva": {
     "properties": {
      "costo": {
@@ -7104,6 +7918,34 @@
      "diametro_pulg"
     ],
     "title": "RefuerzoLongitudinalRequest",
+    "type": "object"
+   },
+   "RelacionMasa": {
+    "properties": {
+     "agua": {
+      "title": "Agua",
+      "type": "number"
+     },
+     "cemento": {
+      "title": "Cemento",
+      "type": "number"
+     },
+     "fino": {
+      "title": "Fino",
+      "type": "number"
+     },
+     "grueso": {
+      "title": "Grueso",
+      "type": "number"
+     }
+    },
+    "required": [
+     "cemento",
+     "fino",
+     "grueso",
+     "agua"
+    ],
+    "title": "RelacionMasa",
     "type": "object"
    },
    "ReporteSUIRequest": {
@@ -7481,6 +8323,41 @@
     "title": "ResultadosEnsayoInput",
     "type": "object"
    },
+   "ResumenZonasResponse": {
+    "properties": {
+     "criterio": {
+      "title": "Criterio",
+      "type": "string"
+     },
+     "fuente": {
+      "title": "Fuente",
+      "type": "string"
+     },
+     "por_departamento": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/ConteoZonas"
+      },
+      "title": "Por Departamento",
+      "type": "object"
+     },
+     "totales_municipios": {
+      "$ref": "#/components/schemas/ConteoZonas"
+     },
+     "vigencia": {
+      "title": "Vigencia",
+      "type": "string"
+     }
+    },
+    "required": [
+     "totales_municipios",
+     "por_departamento",
+     "criterio",
+     "fuente",
+     "vigencia"
+    ],
+    "title": "ResumenZonasResponse",
+    "type": "object"
+   },
    "SaludEscombros": {
     "properties": {
      "estado": {
@@ -7507,6 +8384,29 @@
      "fase"
     ],
     "title": "SaludEscombros",
+    "type": "object"
+   },
+   "SaludGeoPot": {
+    "properties": {
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     },
+     "norma_base": {
+      "title": "Norma Base",
+      "type": "string"
+     }
+    },
+    "required": [
+     "estado",
+     "motor",
+     "norma_base"
+    ],
+    "title": "SaludGeoPot",
     "type": "object"
    },
    "SaludMotor": {
@@ -7692,6 +8592,185 @@
     "title": "ServicioTarifario",
     "type": "string"
    },
+   "SismicaDepartamento": {
+    "properties": {
+     "aa_max": {
+      "title": "Aa Max",
+      "type": "number"
+     },
+     "aa_min": {
+      "title": "Aa Min",
+      "type": "number"
+     },
+     "av_max": {
+      "title": "Av Max",
+      "type": "number"
+     },
+     "av_min": {
+      "title": "Av Min",
+      "type": "number"
+     },
+     "departamento": {
+      "title": "Departamento",
+      "type": "string"
+     },
+     "fuente": {
+      "title": "Fuente",
+      "type": "string"
+     },
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "municipios": {
+      "title": "Municipios",
+      "type": "integer"
+     },
+     "municipios_por_zona": {
+      "$ref": "#/components/schemas/ConteoZonasDepartamento"
+     },
+     "requiere_municipio": {
+      "title": "Requiere Municipio",
+      "type": "boolean"
+     },
+     "resultados": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/ResultadoMotor"
+      },
+      "title": "Resultados",
+      "type": "object"
+     },
+     "tipo": {
+      "const": "departamento",
+      "title": "Tipo",
+      "type": "string"
+     },
+     "vigencia": {
+      "title": "Vigencia",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "departamento",
+     "municipios",
+     "municipios_por_zona",
+     "aa_min",
+     "aa_max",
+     "av_min",
+     "av_max",
+     "requiere_municipio",
+     "mensaje",
+     "fuente",
+     "vigencia",
+     "resultados"
+    ],
+    "title": "SismicaDepartamento",
+    "type": "object"
+   },
+   "SismicaMunicipio": {
+    "properties": {
+     "aa": {
+      "title": "Aa",
+      "type": "number"
+     },
+     "ad": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ad"
+     },
+     "ae": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ae"
+     },
+     "av": {
+      "title": "Av",
+      "type": "number"
+     },
+     "capacidad_minima": {
+      "title": "Capacidad Minima",
+      "type": "string"
+     },
+     "codigo_dane": {
+      "title": "Codigo Dane",
+      "type": "string"
+     },
+     "departamento": {
+      "title": "Departamento",
+      "type": "string"
+     },
+     "fuente": {
+      "title": "Fuente",
+      "type": "string"
+     },
+     "modificado_por": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Modificado Por"
+     },
+     "municipio": {
+      "title": "Municipio",
+      "type": "string"
+     },
+     "resultados": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/ResultadoMotor"
+      },
+      "title": "Resultados",
+      "type": "object"
+     },
+     "tipo": {
+      "const": "municipio",
+      "title": "Tipo",
+      "type": "string"
+     },
+     "vigencia": {
+      "title": "Vigencia",
+      "type": "string"
+     },
+     "zona": {
+      "title": "Zona",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "codigo_dane",
+     "municipio",
+     "departamento",
+     "aa",
+     "av",
+     "ae",
+     "ad",
+     "zona",
+     "capacidad_minima",
+     "modificado_por",
+     "fuente",
+     "vigencia",
+     "resultados"
+    ],
+    "title": "SismicaMunicipio",
+    "type": "object"
+   },
    "SitioRequest": {
     "properties": {
      "lat": {
@@ -7747,6 +8826,44 @@
      "hora_toma"
     ],
     "title": "SlumpInput",
+    "type": "object"
+   },
+   "SlumpResumen": {
+    "properties": {
+     "alerta": {
+      "title": "Alerta",
+      "type": "string"
+     },
+     "clasificacion": {
+      "title": "Clasificacion",
+      "type": "string"
+     },
+     "hora": {
+      "title": "Hora",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "slump_mm": {
+      "title": "Slump Mm",
+      "type": "number"
+     },
+     "temperatura_C": {
+      "title": "Temperatura C",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "slump_mm",
+     "clasificacion",
+     "temperatura_C",
+     "hora",
+     "alerta"
+    ],
+    "title": "SlumpResumen",
     "type": "object"
    },
    "SnapshotInput": {
@@ -11365,6 +12482,167 @@
     "title": "TramoRed",
     "type": "object"
    },
+   "USCSFino": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "finos_pct": {
+      "title": "Finos Pct",
+      "type": "number"
+     },
+     "ip": {
+      "title": "Ip",
+      "type": "number"
+     },
+     "ll": {
+      "title": "Ll",
+      "type": "number"
+     },
+     "lp": {
+      "title": "Lp",
+      "type": "number"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "norma": {
+      "title": "Norma",
+      "type": "string"
+     },
+     "organico": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Organico"
+     },
+     "simbolo_uscs": {
+      "title": "Simbolo Uscs",
+      "type": "string"
+     },
+     "tipo": {
+      "const": "SUELO FINO",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "simbolo_uscs",
+     "nombre",
+     "finos_pct",
+     "ll",
+     "lp",
+     "ip",
+     "organico",
+     "advertencias",
+     "norma"
+    ],
+    "title": "USCSFino",
+    "type": "object"
+   },
+   "USCSGrueso": {
+    "properties": {
+     "arenas_pct": {
+      "title": "Arenas Pct",
+      "type": "number"
+     },
+     "cc": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cc"
+     },
+     "cu": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cu"
+     },
+     "finos_pct": {
+      "title": "Finos Pct",
+      "type": "number"
+     },
+     "gravas_pct": {
+      "title": "Gravas Pct",
+      "type": "number"
+     },
+     "ip": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ip"
+     },
+     "ll": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ll"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "norma": {
+      "title": "Norma",
+      "type": "string"
+     },
+     "simbolo_uscs": {
+      "title": "Simbolo Uscs",
+      "type": "string"
+     },
+     "tipo": {
+      "const": "SUELO GRUESO",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "simbolo_uscs",
+     "nombre",
+     "finos_pct",
+     "gravas_pct",
+     "arenas_pct",
+     "cu",
+     "cc",
+     "ll",
+     "ip",
+     "norma"
+    ],
+    "title": "USCSGrueso",
+    "type": "object"
+   },
    "USCSRequest": {
     "properties": {
      "d10": {
@@ -11549,6 +12827,89 @@
      "k"
     ],
     "title": "ValvulaRed",
+    "type": "object"
+   },
+   "VerificacionCampo": {
+    "properties": {
+     "compactacion_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Compactacion Pct"
+     },
+     "cumple": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cumple"
+     },
+     "densidad_campo_gcm3": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Densidad Campo Gcm3"
+     },
+     "densidad_max_gcm3": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Densidad Max Gcm3"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "minimo_requerido_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minimo Requerido Pct"
+     },
+     "veredicto": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Veredicto"
+     }
+    },
+    "title": "VerificacionCampo",
     "type": "object"
    },
    "VerificacionNormativa": {
@@ -13727,7 +15088,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AgregadoFinoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -13766,7 +15129,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AgregadoGruesoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -13805,7 +15170,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ConcretoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -13844,7 +15211,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/MezclaACIResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -13883,7 +15252,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AASHTOResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -13922,7 +15293,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/CBRResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -13961,7 +15334,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/GranulometriaResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -14000,7 +15375,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ProctorResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -14039,7 +15416,17 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/USCSGrueso"
+          },
+          {
+           "$ref": "#/components/schemas/USCSFino"
+          }
+         ],
+         "title": "Response Endpoint Uscs Geopot Laboratorio Suelos Uscs Post"
+        }
        }
       },
       "description": "Successful Response"
@@ -14068,7 +15455,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludGeoPot"
+        }
        }
       },
       "description": "Successful Response"
@@ -14097,7 +15486,17 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/SismicaMunicipio"
+          },
+          {
+           "$ref": "#/components/schemas/SismicaDepartamento"
+          }
+         ],
+         "title": "Response Endpoint Sismica Geopot Sismica Post"
+        }
        }
       },
       "description": "Successful Response"
@@ -14126,7 +15525,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResumenZonasResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -17561,7 +18962,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AgregadoFinoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -17600,7 +19003,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AgregadoGruesoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -17639,7 +19044,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ConcretoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -17678,7 +19085,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/MezclaACIResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -17717,7 +19126,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AASHTOResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -17756,7 +19167,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/CBRResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -17795,7 +19208,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/GranulometriaResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -17834,7 +19249,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ProctorResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -17873,7 +19290,17 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/USCSGrueso"
+          },
+          {
+           "$ref": "#/components/schemas/USCSFino"
+          }
+         ],
+         "title": "Response Endpoint Uscs V1 Geopot Laboratorio Suelos Uscs Post"
+        }
        }
       },
       "description": "Successful Response"
@@ -17902,7 +19329,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludGeoPot"
+        }
        }
       },
       "description": "Successful Response"
@@ -17931,7 +19360,17 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/SismicaMunicipio"
+          },
+          {
+           "$ref": "#/components/schemas/SismicaDepartamento"
+          }
+         ],
+         "title": "Response Endpoint Sismica V1 Geopot Sismica Post"
+        }
        }
       },
       "description": "Successful Response"
@@ -17960,7 +19399,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResumenZonasResponse"
+        }
        }
       },
       "description": "Successful Response"

@@ -1,9 +1,7 @@
 """
 GeoPot — Schemas Pydantic de entrada.
-Las salidas se dejan como dict (los métodos .resumen()/.informe_completo()
-de las dataclasses portadas ya devuelven estructuras JSON-serializables
-con forma variable según el caso — no vale la pena forzar un Response
-model rígido sobre ellas).
+Las salidas están declaradas en schemas_salida.py (#356), campo por campo igual a lo que devuelven las funciones de
+__init__.py; apps/api/tests/test_router_geopot_salida.py verifica que no se pierda ni se agregue ninguno.
 """
 from __future__ import annotations
 from datetime import date
