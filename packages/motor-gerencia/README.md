@@ -12,7 +12,7 @@ Valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, p
 | Normas y métodos | PMI, Practice Standard for Earned Value Management |
 | Endpoints | 9 (9 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 40 funciones en 1 archivos |
+| Pruebas del paquete | 49 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 

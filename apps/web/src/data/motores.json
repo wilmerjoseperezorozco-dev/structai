@@ -150,8 +150,8 @@
     "ASTM / INV E"
    ],
    "estado": "con endpoint",
-   "endpoints": 14,
-   "endpoints_con_salida_declarada": 14,
+   "endpoints": 15,
+   "endpoints_con_salida_declarada": 15,
    "contrato_uniforme": true,
    "pruebas": 100,
    "despliegue_verificado": false,
@@ -188,7 +188,7 @@
    "endpoints": 9,
    "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 40,
+   "pruebas": 49,
    "despliegue_verificado": false,
    "limites": [
     "QPI y PPI son índices propios, fuera del estándar del PMI (src/contrato_api.py).",
