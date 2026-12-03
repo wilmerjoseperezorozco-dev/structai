@@ -102,6 +102,76 @@ class Curva:
     p_min: float               # kN, tracción pura (negativa)
 
 
+def _malla_c(h: float, ys: np.ndarray, b1: float, fye: float) -> np.ndarray:
+    """Profundidades c del eje neutro para la curva (#455).
+
+    La interpolación lineal entre puntos sobrestima la capacidad cuando una cuerda cruza un quiebre. Por eso se incluyen
+    los valores exactos de c de cada quiebre: εt = 0,002 y 0,005 (cambio de φ), fluencia de cada fila en tracción y en
+    compresión, el bloque que alcanza cada fila (a = y, a ambos lados del salto) y a = h. La malla llega hasta
+    c = 1000h para que la cima sea la de compatibilidad y no una recta hasta Po.
+    """
+    eps_y = fye / ES
+    d_t = float(ys[-1])
+    quiebres = [EPS_CU * d_t / (EPS_CU + EPS_COMPRESION), EPS_CU * d_t / (EPS_CU + EPS_TRACCION), h / b1]
+    for y in ys:
+        quiebres.append(EPS_CU * y / (EPS_CU + eps_y))
+        if EPS_CU > eps_y:
+            quiebres.append(EPS_CU * y / (EPS_CU - eps_y))
+        quiebres += [y / b1 * (1 - 1e-9), y / b1 * (1 + 1e-9)]
+    base = np.concatenate([np.geomspace(1e-3 * h, h, 1200), np.linspace(h, 8.0 * h, 300),
+                           np.geomspace(8.0 * h, 1000.0 * h, 60)])
+    c = np.unique(np.concatenate([base, np.array(quiebres)]))
+    return c[c > 0]
+
+
+def _envolvente_inferior(P: np.ndarray, M: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Envolvente inferior M(P) de la curva, con P estrictamente creciente (#455).
+
+    Cuando el bloque alcanza una fila, P(c) baja un poco (−0,85f'c·As) y para esos P hay varias c, con M distintos;
+    la rama de menor M puede ser la de antes o la de después del salto. Antes se aplanaba P con maximum.accumulate y
+    quedaban P repetidos con M distintos, donde np.interp no está definido. Ahora la curva se parte en tramos con P
+    creciente, y en cada P se toma el menor M de los tramos que lo contienen (lo conservador), agregando los puntos
+    donde dos tramos se cruzan para que la interpolación lineal no quede por encima de la envolvente.
+    """
+    # P saturado (c muy grande) da valores iguales seguidos: no son saltos; se conserva el primero de cada racha
+    distinto = np.concatenate([[True], np.diff(P) != 0])
+    P, M = P[distinto], M[distinto]
+    cortes = np.where(np.diff(P) < 0)[0] + 1
+    tramos = [(p, m) for p, m in zip(np.split(P, cortes), np.split(M, cortes)) if len(p) >= 1]
+    if len(tramos) == 1:
+        return P, M
+    # Donde empieza o termina un tramo la envolvente salta en el mismo P: un punto a cada lado deja el escalón vertical
+    # (si no, la interpolación lineal lo reparte sobre todo el intervalo vecino).
+    delta = 1e-9 * max(float(np.abs(P).max()), 1.0)
+    bordes = [x for p, _ in tramos for x in (p[0] - delta, p[-1] + delta)]
+    grilla = np.unique(np.concatenate([P, np.array(bordes)]))
+    grilla = grilla[(grilla >= P.min()) & (grilla <= P.max())]
+
+    def evaluar(g):
+        vals = np.full((len(tramos), len(g)), np.inf)
+        for k, (p, m) in enumerate(tramos):
+            dentro = (g >= p[0]) & (g <= p[-1])
+            vals[k, dentro] = np.interp(g[dentro], p, m) if len(p) > 1 else m[0]
+        return vals
+
+    vals = evaluar(grilla)
+    arg = vals.argmin(axis=0)
+    extra = []
+    for i in np.where(arg[:-1] != arg[1:])[0]:
+        a, b = arg[i], arg[i + 1]
+        g0, g1 = grilla[i], grilla[i + 1]
+        va = vals[a, i:i + 2]
+        vb = vals[b, i:i + 2]
+        if np.all(np.isfinite(va)) and np.all(np.isfinite(vb)):
+            d0, d1 = va[0] - vb[0], va[1] - vb[1]
+            if d0 * d1 < 0:
+                extra.append(g0 + (g1 - g0) * d0 / (d0 - d1))
+    if extra:
+        grilla = np.unique(np.concatenate([grilla, np.array(extra)]))
+        vals = evaluar(grilla)
+    return grilla, vals.min(axis=0)
+
+
 @lru_cache(maxsize=16384)
 def curva(h: float, b: float, n_cara: int, dia: str, estribo: str, rec: float, fc: float, fy: float, fy_factor: float = 1.0,
           con_phi: bool = True) -> Curva:
@@ -113,7 +183,7 @@ def curva(h: float, b: float, n_cara: int, dia: str, estribo: str, rec: float, f
     as_fila = np.where((idx == 0) | (idx == n_cara - 1), n_cara * A1, 2 * A1)
     fye = fy * fy_factor
     b1 = beta1(fc)
-    c = np.concatenate([[1e-3 * h], np.geomspace(0.01 * h, 1.0 * h, 70), np.linspace(1.0 * h, 8.0 * h, 50)[1:]])
+    c = _malla_c(h, ys, b1, fye)
     eps = EPS_CU * (c[:, None] - ys[None, :]) / c[:, None]
     fs = np.clip(ES * eps, -fye, fye)
     a = np.minimum(b1 * c, h)
@@ -130,11 +200,11 @@ def curva(h: float, b: float, n_cara: int, dia: str, estribo: str, rec: float, f
         phi = np.ones_like(c)
     po = (0.85 * fc * (h * b - sec.ast) + fye * sec.ast) / 1e3
     p_min = -fye * sec.ast / 1e3
-    Pn = np.maximum.accumulate(np.concatenate([[p_min], Pn, [po]]))
+    Pn = np.concatenate([[p_min], Pn, [po]])
     Mn = np.concatenate([[0.0], Mn, [0.0]])
     phi = np.concatenate([[phi[0]], phi, [phi[-1]]])
-    Pphi = np.maximum.accumulate(phi * Pn)
-    Mphi = phi * Mn
+    Pphi, Mphi = _envolvente_inferior(phi * Pn, phi * Mn)
+    Pn, Mn = _envolvente_inferior(Pn, Mn)
     p_max = FACTOR_PN_MAX * (PHI_COMPRESION if con_phi else 1.0) * po
     ok = Pphi < p_max
     m_cierre = float(np.interp(p_max, Pphi, Mphi))

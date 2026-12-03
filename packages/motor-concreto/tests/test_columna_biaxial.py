@@ -1,7 +1,8 @@
 """Columna biaxial (#445 F2b). Criterios preregistrados en el issue antes de implementar (comentario 7381087072).
 
 1. Límite uniaxial = columna.curva (otro código) con error ≤ 1 % en 50 secciones × 10 niveles de Pu. Resultado:
-   NO se cumple en 1 de 500 (1,05 %), por la interpolación de columna.curva; la física es idéntica en el mismo c.
+   Medido primero: NO se cumplía en 1 de 500 (1,05 %), por la interpolación de columna.curva. Tras corregir la curva
+   en #455 (otro PR, otro código; este motor no cambió): 0 de 500 pasan de 1 %, máximo 0,40 %, ninguno por encima.
 2. Punto a mano a 45° (bloque triangular) ≤ 0,1 %.
 3. Simetría en sección cuadrada: α, 90° − α y −α (≤ 0,1 %).
 4. 300 secciones: φPn = Pu (≤ 0,1 % Po), dirección (≤ 0,1°), escala lineal de la relación, `cumple` coherente.
@@ -33,10 +34,9 @@ def _sol(**kw):
 
 
 def test_limite_uniaxial_contra_columna_curva_resultado_medido():
-    """Criterio 1 preregistrado (≤ 1 %): NO se cumple en 1 de 500 comparaciones (máximo 1,05 %).
-
-    La diferencia viene de columna.curva, que interpola linealmente sobre una malla discreta de c: cerca del quiebre
-    de φ (εt = 0,002) la cuerda sobrestima φMn. La prueba siguiente muestra que la física es idéntica en el mismo c.
+    """Criterio 1 preregistrado (≤ 1 %). Primera medición: 1 de 500 pasaba de 1 % (1,05 %), por la interpolación de
+    columna.curva. Corregida la curva en #455, se cumple: 0 de 500, máximo 0,40 %, y la curva ya nunca queda por
+    encima del exacto. El resto es la malla de c de la curva por debajo (lado conservador).
     """
     errores = []
     for semilla in range(5):
@@ -53,9 +53,9 @@ def test_limite_uniaxial_contra_columna_curva_resultado_medido():
                 assert abs(my) <= 1e-6 * abs(mx)
                 errores.append((phi_mn_a(cv, pu) - mx) / mx)
     assert len(errores) == 500
-    assert sum(abs(e) > 0.01 for e in errores) == 1
-    assert max(abs(e) for e in errores) < 0.0105
-    assert sum(e > 1e-6 for e in errores) == 34     # veces que la curva interpolada queda por encima del exacto
+    assert sum(abs(e) > 0.01 for e in errores) == 0
+    assert max(abs(e) for e in errores) < 0.0041
+    assert sum(e > 1e-6 for e in errores) == 0      # la curva interpolada ya no queda por encima del exacto (#455)
 
 
 @pytest.mark.parametrize("semilla", range(3))
