@@ -11,12 +11,15 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 | Indicador | Valor |
 |---|---:|
 | Endpoints (sin contar la copia en `/v1`) | 129 |
-| Con esquema de salida declarado | 87 |
-| Sin esquema de salida (devuelven un `dict` libre) | 42 |
-| Máximo permitido sin esquema (trinquete, solo baja) | 42 |
+| Con esquema de salida declarado | 95 |
+| Sin esquema de salida (devuelven un `dict` libre) | 34 |
+| Máximo permitido sin esquema (trinquete, solo baja) | 34 |
+| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 23 |
+| Máximo permitido con valor libre (trinquete, solo baja) | 23 |
 
 Un endpoint sin esquema de salida obliga a leer el código para saber qué devuelve, y un cambio en el motor puede
-romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
+romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356). La meta final es que ninguno
+tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «valor libre»).
 
 ## Por grupo
 
@@ -35,7 +38,7 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | Escombros | 2 | 2 |
 | Exploración geotécnica | 2 | 2 |
 | GeoPot | 15 | 12 |
-| Geotecnia | 8 | 0 |
+| Geotecnia | 8 | 8 |
 | Gerencia | 9 | 9 |
 | Licuación | 2 | 0 |
 | Normativa | 3 | 2 |
@@ -54,9 +57,9 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/apu/calculate` | — | APUDesglose | Apu Calculate |
+| POST | `/apu/calculate` | — | APUDesglose · valor libre | Apu Calculate |
 | POST | `/apu/calculate-batch` | — | — | Apu Calculate Batch |
-| POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose | Apu Calculate Dinamico |
+| POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose · valor libre | Apu Calculate Dinamico |
 | GET | `/apu/list` | — | APUItem[] | Apu List |
 | GET | `/apu/plantilla` | — | — | Apu Plantilla |
 
@@ -64,14 +67,14 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/acero-frio/perfil-c/arrugamiento` | SolicitudArrugamiento | ResultadoMotor | Arrugamiento del alma (F.4.3.3-56) e interacción con flexión |
-| POST | `/acero-frio/perfil-c/compresion` | SolicitudCompresion | ResultadoMotor | φcPn: pandeo global, local y distorsional |
-| POST | `/acero-frio/perfil-c/flexion` | SolicitudFlexion | ResultadoMotor | φbMn: sección, pandeo lateral-torsional y distorsional |
-| POST | `/acero-frio/perfil-c/flexocompresion` | SolicitudFlexocompresion | ResultadoMotor | Carga axial a compresión y momento (F.4.3.5.2) |
-| POST | `/acero-frio/perfil-c/flexotension` | SolicitudFlexotension | ResultadoMotor | Carga axial a tensión y momento (F.4.3.5.1) |
-| POST | `/acero-frio/perfil-c/propiedades` | PerfilC | ResultadoMotor | Propiedades brutas y sectoriales de una C |
-| POST | `/acero-frio/perfil-c/tension` | SolicitudTension | ResultadoMotor | φTn: fluencia y rotura en la sección neta |
-| POST | `/acero-frio/perfil-c/viga` | SolicitudViga | ResultadoMotor | Flexión, cortante e interacción (F.4.3.3-54) |
+| POST | `/acero-frio/perfil-c/arrugamiento` | SolicitudArrugamiento | ResultadoMotor · valor libre | Arrugamiento del alma (F.4.3.3-56) e interacción con flexión |
+| POST | `/acero-frio/perfil-c/compresion` | SolicitudCompresion | ResultadoMotor · valor libre | φcPn: pandeo global, local y distorsional |
+| POST | `/acero-frio/perfil-c/flexion` | SolicitudFlexion | ResultadoMotor · valor libre | φbMn: sección, pandeo lateral-torsional y distorsional |
+| POST | `/acero-frio/perfil-c/flexocompresion` | SolicitudFlexocompresion | ResultadoMotor · valor libre | Carga axial a compresión y momento (F.4.3.5.2) |
+| POST | `/acero-frio/perfil-c/flexotension` | SolicitudFlexotension | ResultadoMotor · valor libre | Carga axial a tensión y momento (F.4.3.5.1) |
+| POST | `/acero-frio/perfil-c/propiedades` | PerfilC | ResultadoMotor · valor libre | Propiedades brutas y sectoriales de una C |
+| POST | `/acero-frio/perfil-c/tension` | SolicitudTension | ResultadoMotor · valor libre | φTn: fluencia y rotura en la sección neta |
+| POST | `/acero-frio/perfil-c/viga` | SolicitudViga | ResultadoMotor · valor libre | Flexión, cortante e interacción (F.4.3.3-54) |
 | GET | `/acero-frio/salud` | — | SaludAceroFrio | Salud |
 
 ## Admin
@@ -104,9 +107,9 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | POST | `/aquai/poblacion` | PoblacionRequest | PoblacionResponse | Proyección de población de diseño |
 | POST | `/aquai/reporte/memoria` | — | archivo application/pdf | Generar memoria de cálculo en PDF |
 | GET | `/aquai/salud` | — | SaludAquAI | Salud |
-| POST | `/aquai/saneamiento/lagunas` | SolicitudLagunas | ResultadoMotor | Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330) |
-| POST | `/aquai/saneamiento/ptap` | PTAPRequest | ResultadoMotor | Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`) |
-| POST | `/aquai/saneamiento/ptar` | PTARRequest | ResultadoMotor | Dimensionar PTAR (contrato ResultadoMotor; detalle en `valor`) |
+| POST | `/aquai/saneamiento/lagunas` | SolicitudLagunas | ResultadoMotor · valor libre | Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330) |
+| POST | `/aquai/saneamiento/ptap` | PTAPRequest | ResultadoMotor · valor libre | Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`) |
+| POST | `/aquai/saneamiento/ptar` | PTARRequest | ResultadoMotor · valor libre | Dimensionar PTAR (contrato ResultadoMotor; detalle en `valor`) |
 | POST | `/aquai/sui/reporte` | ReporteSUIRequest | ReporteSUIResponse | Estructura de reporte para el portal SUI |
 | POST | `/aquai/tarifas/calcular` | TarifaRequest | TarifaResponse | Tarifas CRA por estrato |
 | POST | `/aquai/verificar/res0330` | VerificacionRes0330Request | VerificacionRes0330Response | Verificar requisitos de la Res. 0330/2017 (cámaras de caída, SUDS) con vigencia |
@@ -129,7 +132,7 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/deform` | DeformRequest | DeformResponse | Deform Analyze |
+| POST | `/deform` | DeformRequest | DeformResponse · valor libre | Deform Analyze |
 
 ## Detección
 
@@ -156,7 +159,7 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/exploracion/pre-diseno` | SolicitudExploracion | Dict[str, ResultadoMotor] | Pre-diseño del estudio geotécnico: categoría, sondeos y profundidad (NSR-10 H.3) |
+| POST | `/exploracion/pre-diseno` | SolicitudExploracion | Dict[str, ResultadoMotor] · valor libre | Pre-diseño del estudio geotécnico: categoría, sondeos y profundidad (NSR-10 H.3) |
 | GET | `/exploracion/salud` | — | SaludMotor | Salud |
 
 ## GeoPot
@@ -174,7 +177,7 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | POST | `/geopot/laboratorio/suelos/proctor` | ProctorRequest | ProctorResponse | Compactación Proctor (INV E-141/142) |
 | POST | `/geopot/laboratorio/suelos/uscs` | USCSRequest | USCSGrueso \| USCSFino | Clasificación USCS (ASTM D2487) |
 | GET | `/geopot/salud` | — | SaludGeoPot | Salud |
-| POST | `/geopot/sismica` | ZonaSismicaRequest | SismicaMunicipio \| SismicaDepartamento | Zona sísmica NSR-10 por municipio (Apéndice A-4) |
+| POST | `/geopot/sismica` | ZonaSismicaRequest | SismicaMunicipio \| SismicaDepartamento · valor libre | Zona sísmica NSR-10 por municipio (Apéndice A-4) |
 | GET | `/geopot/sismica/resumen` | — | ResumenZonasResponse | Resumen nacional de zonas sísmicas |
 | GET | `/sitio` | — | — | Sitio Por Municipio |
 | POST | `/sitio` | SitioRequest | — | Sitio Por Coordenada |
@@ -183,21 +186,21 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/geotecnia/asentamiento` | SolicitudAsentamiento | — | Asentamiento por consolidación primaria y tiempo (NSR-10 H.4.9) |
-| POST | `/geotecnia/asentamiento-montecarlo` | SolicitudMonteCarlo | — | Monte Carlo del asentamiento primario con Cc y e0 inciertos (NSR-10 H.4.9.2) |
-| POST | `/geotecnia/asentamiento-total` | SolicitudAsentamientoTotal | — | Asentamiento total a 20 años: inmediato + consolidación + secundario (NSR-10 H.4.8.4, H.4.9.2) |
-| POST | `/geotecnia/diferencial` | SolicitudDiferencial | — | Asentamiento diferencial y giro (NSR-10 Tabla H.4.9-1 y H.4.9.4) |
-| POST | `/geotecnia/multicapa` | SolicitudMulticapa | — | Consolidación unidimensional multicapa en el tiempo (NSR-10 H.4.8.2) |
-| POST | `/geotecnia/portante` | SolicitudPortante | — | Capacidad portante de cimentación superficial (Vesić) |
-| POST | `/geotecnia/portante-excentrica` | SolicitudPortanteExcentrica | — | Capacidad portante con excentricidad e inclinación (Vesić; NSR-10 H.4.10, Tabla H.4.7-1) |
-| GET | `/geotecnia/salud` | — | — | Salud |
+| POST | `/geotecnia/asentamiento` | SolicitudAsentamiento | ResultadoAsentamiento | Asentamiento por consolidación primaria y tiempo (NSR-10 H.4.9) |
+| POST | `/geotecnia/asentamiento-montecarlo` | SolicitudMonteCarlo | ResultadoMonteCarlo | Monte Carlo del asentamiento primario con Cc y e0 inciertos (NSR-10 H.4.9.2) |
+| POST | `/geotecnia/asentamiento-total` | SolicitudAsentamientoTotal | ResultadoAsentamientoTotal | Asentamiento total a 20 años: inmediato + consolidación + secundario (NSR-10 H.4.8.4, H.4.9.2) |
+| POST | `/geotecnia/diferencial` | SolicitudDiferencial | ResultadoDiferencial | Asentamiento diferencial y giro (NSR-10 Tabla H.4.9-1 y H.4.9.4) |
+| POST | `/geotecnia/multicapa` | SolicitudMulticapa | ResultadoMulticapa | Consolidación unidimensional multicapa en el tiempo (NSR-10 H.4.8.2) |
+| POST | `/geotecnia/portante` | SolicitudPortante | ResultadoPortante | Capacidad portante de cimentación superficial (Vesić) |
+| POST | `/geotecnia/portante-excentrica` | SolicitudPortanteExcentrica | ResultadoPortanteExcentrica | Capacidad portante con excentricidad e inclinación (Vesić; NSR-10 H.4.10, Tabla H.4.7-1) |
+| GET | `/geotecnia/salud` | — | SaludGeotecnia | Salud |
 
 ## Gerencia
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/gerencia/evm/portafolio` | PortfolioRequest | PortafolioResponse | Trazabilidad cruzada multi-obra: rankings, agregados y alertas |
-| POST | `/gerencia/evm/snapshot` | SnapshotKPIRequest | SnapshotKPIResponse | KPIs EVM (CPI/SPI/QPI/PPI/SV/CV/TCPI/EAC) de un único período |
+| POST | `/gerencia/evm/snapshot` | SnapshotKPIRequest | SnapshotKPIResponse · valor libre | KPIs EVM (CPI/SPI/QPI/PPI/SV/CV/TCPI/EAC) de un único período |
 | GET | `/gerencia/glosario` | — | Dict[str, MetaKPI] | Metadatos de los KPIs EVM (fórmula, unidad, rangos) |
 | POST | `/gerencia/ml/anomalias` | ProjectSeriesRequest | AnomaliasResponse | Detección de anomalías (z-score) en la serie de un KPI |
 | POST | `/gerencia/ml/correlacion` | ProjectSeriesRequest | CorrelacionResponse | Matriz de correlación de Pearson entre CPI/SPI/QPI/PPI |
@@ -269,16 +272,16 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/topovia/curva-circular` | SolicitudCurva | Dict[str, ResultadoMotor] | Elementos y replanteo por deflexiones de una curva circular simple |
-| POST | `/topovia/poligonal-cerrada` | SolicitudPoligonal | Dict[str, ResultadoMotor] | Cierre y compensación de una poligonal cerrada (Bowditch o Tránsito) |
+| POST | `/topovia/curva-circular` | SolicitudCurva | Dict[str, ResultadoMotor] · valor libre | Elementos y replanteo por deflexiones de una curva circular simple |
+| POST | `/topovia/poligonal-cerrada` | SolicitudPoligonal | Dict[str, ResultadoMotor] · valor libre | Cierre y compensación de una poligonal cerrada (Bowditch o Tránsito) |
 | GET | `/topovia/salud` | — | SaludTopovia | Salud |
-| POST | `/topovia/volumenes` | SolicitudVolumenes | Dict[str, ResultadoMotor] | Volúmenes de corte y relleno por áreas medias y diagrama de masas |
+| POST | `/topovia/volumenes` | SolicitudVolumenes | Dict[str, ResultadoMotor] · valor libre | Volúmenes de corte y relleno por áreas medias y diagrama de masas |
 
 ## Viento
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/viento/presiones-componentes` | SolicitudPresiones | Dict[str, ResultadoMotor] | Presiones de viento en componentes y revestimientos de edificios bajos (NSR-10 B.6.5) |
+| POST | `/viento/presiones-componentes` | SolicitudPresiones | Dict[str, ResultadoMotor] · valor libre | Presiones de viento en componentes y revestimientos de edificios bajos (NSR-10 B.6.5) |
 | GET | `/viento/salud` | — | SaludViento | Salud |
 
 ## Vulnerabilidad Vivienda
@@ -293,7 +296,7 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/vias/geometrico` | DisenoGeometricoRequest | DisenoGeometricoResponse | Validación de diseño geométrico (Manual INVIAS 2008/2025) |
+| POST | `/vias/geometrico` | DisenoGeometricoRequest | DisenoGeometricoResponse · valor libre | Validación de diseño geométrico (Manual INVIAS 2008/2025) |
 | POST | `/vias/mantenimiento` | MantenimientoRequest | MantenimientoResponse | Diagnóstico y planificación de mantenimiento (Manual INVIAS 2016) |
 | POST | `/vias/ntc/121` | NTC121Request | NTC121Response | Cemento hidráulico — especificación de desempeño (NTC 121) |
 | POST | `/vias/ntc/1299` | NTC1299Request | NTC1299Response | Aditivos químicos para concreto (NTC 1299 / ASTM C494) |
@@ -310,6 +313,6 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | POST | `/vias/ntc/4924/mamposteria` | NTC4924MamposteriaRequest | NTC4924Response | Unidad de mampostería con agregado liviano (NTC 4924) |
 | POST | `/vias/ntc/5147` | NTC5147Request | NTC5147Response | Resistencia a la abrasión — arena y disco metálico (NTC 5147) |
 | POST | `/vias/ntc/6008` | NTC6008Request | NTC6008Response | Terminología y clasificación de adoquines y losetas (NTC 6008) |
-| POST | `/vias/pavimentos` | PavimentosRequest | PavimentoResponse | Diseño estructural de pavimentos (AASHTO 93 adaptado) |
+| POST | `/vias/pavimentos` | PavimentosRequest | PavimentoResponse · valor libre | Diseño estructural de pavimentos (AASHTO 93 adaptado) |
 | GET | `/vias/salud` | — | SaludVias | Salud |
 | POST | `/vias/topografia/cierre` | CierreNivelacionRequest | CierreNivelacionResponse | Tolerancia de cierre en nivelación geométrica (INVIAS/IDU/IGAC) |

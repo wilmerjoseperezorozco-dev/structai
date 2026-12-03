@@ -16,7 +16,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `concreto` | `motor-concreto` | ? | ? | sí | ? | 287 / 5 | sí | POST /concreto/zapata, POST /concreto/talud |
 | `estructural` | `motor-estructural` | ? | ? | sí | ? | 25 / 0 | sí | POST /estructural/analizar-nudo, POST /estructural/inspeccion-estribos |
 | `exploracion` | `motor-exploracion` | ? | ? | sí | ? | 27 / 6 | sí | POST /exploracion/pre-diseno |
-| `geotecnia` | `motor-geotecnia` | sí | sí | sí | sí | 109 / 8 | sí | POST /geotecnia/asentamiento, POST /geotecnia/portante, POST /geotecnia/asentamiento-total, POST /geotecnia/diferencial, POST /geotecnia/multicapa, POST /geotecnia/asentamiento-montecarlo, POST /geotecnia/portante-excentrica |
+| `geotecnia` | `motor-geotecnia` | sí | sí | sí | sí | 109 / 13 | sí | POST /geotecnia/asentamiento, POST /geotecnia/portante, POST /geotecnia/asentamiento-total, POST /geotecnia/diferencial, POST /geotecnia/multicapa, POST /geotecnia/asentamiento-montecarlo, POST /geotecnia/portante-excentrica |
 | `licuacion` | `motor-licuacion` | ? | ? | sí | sí | 67 / 7 | sí | POST /licuacion/spt |
 | `orquestador_api` | `orquestador` | ? | ? | sí | ? | 147 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto |
 | `pilotes` | `motor-pilotes` | ? | ? | sí | ? | 46 / 5 | sí | POST /pilotes/capacidad, POST /pilotes/asentamiento |
