@@ -1205,6 +1205,138 @@
     "title": "ArieteResponse",
     "type": "object"
    },
+   "ArmadoColumna": {
+    "additionalProperties": false,
+    "properties": {
+     "ast_mm2": {
+      "title": "Ast Mm2",
+      "type": "number"
+     },
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "cuantia": {
+      "title": "Cuantia",
+      "type": "number"
+     },
+     "estribo": {
+      "title": "Estribo",
+      "type": "string"
+     },
+     "lo_mm": {
+      "description": "Longitud de la zona confinada; 0 en DMI",
+      "title": "Lo Mm",
+      "type": "number"
+     },
+     "n_barras": {
+      "title": "N Barras",
+      "type": "integer"
+     },
+     "n_estribos": {
+      "title": "N Estribos",
+      "type": "integer"
+     },
+     "n_por_cara": {
+      "title": "N Por Cara",
+      "type": "integer"
+     },
+     "s_confinamiento_mm": {
+      "title": "S Confinamiento Mm",
+      "type": "number"
+     },
+     "s_fuera_mm": {
+      "title": "S Fuera Mm",
+      "type": "number"
+     },
+     "verificaciones": {
+      "items": {
+       "$ref": "#/components/schemas/VerificacionSalida"
+      },
+      "title": "Verificaciones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "barra",
+     "n_por_cara",
+     "n_barras",
+     "ast_mm2",
+     "cuantia",
+     "estribo",
+     "s_confinamiento_mm",
+     "s_fuera_mm",
+     "lo_mm",
+     "n_estribos",
+     "verificaciones"
+    ],
+    "title": "ArmadoColumna",
+    "type": "object"
+   },
+   "ArmadoViga": {
+    "additionalProperties": false,
+    "properties": {
+     "as_inferior_mm2": {
+      "title": "As Inferior Mm2",
+      "type": "number"
+     },
+     "as_superior_mm2": {
+      "title": "As Superior Mm2",
+      "type": "number"
+     },
+     "barra": {
+      "description": "Número de la barra longitudinal (#)",
+      "title": "Barra",
+      "type": "string"
+     },
+     "estribo": {
+      "title": "Estribo",
+      "type": "string"
+     },
+     "n_estribos": {
+      "title": "N Estribos",
+      "type": "integer"
+     },
+     "n_inferior": {
+      "title": "N Inferior",
+      "type": "integer"
+     },
+     "n_superior": {
+      "title": "N Superior",
+      "type": "integer"
+     },
+     "s_centro_mm": {
+      "title": "S Centro Mm",
+      "type": "number"
+     },
+     "s_confinamiento_mm": {
+      "description": "En 2h desde cada cara (DMO/DES); igual al central en DMI",
+      "title": "S Confinamiento Mm",
+      "type": "number"
+     },
+     "verificaciones": {
+      "items": {
+       "$ref": "#/components/schemas/VerificacionSalida"
+      },
+      "title": "Verificaciones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "barra",
+     "n_superior",
+     "n_inferior",
+     "as_superior_mm2",
+     "as_inferior_mm2",
+     "estribo",
+     "s_confinamiento_mm",
+     "s_centro_mm",
+     "n_estribos",
+     "verificaciones"
+    ],
+    "title": "ArmadoViga",
+    "type": "object"
+   },
    "AsignacionSalida": {
     "properties": {
      "costo": {
@@ -2074,7 +2206,6 @@
      "registros": {
       "description": "Caudal medio mensual por estación, con las columnas de la fuente",
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Registros",
@@ -2456,6 +2587,59 @@
      "fuente"
     ],
     "title": "CoeficienteTipologia",
+    "type": "object"
+   },
+   "CombinacionColumna": {
+    "additionalProperties": false,
+    "properties": {
+     "con_sismo": {
+      "description": "True si la combinación incluye E (se usa para Ve y el nudo)",
+      "title": "Con Sismo",
+      "type": "boolean"
+     },
+     "m_gravedad_inf_kn_m": {
+      "maximum": 20000.0,
+      "minimum": -20000.0,
+      "title": "M Gravedad Inf Kn M",
+      "type": "number"
+     },
+     "m_gravedad_sup_kn_m": {
+      "description": "Momento de cargas no sísmicas, extremo superior",
+      "maximum": 20000.0,
+      "minimum": -20000.0,
+      "title": "M Gravedad Sup Kn M",
+      "type": "number"
+     },
+     "m_sismo_inf_kn_m": {
+      "default": 0.0,
+      "maximum": 20000.0,
+      "minimum": -20000.0,
+      "title": "M Sismo Inf Kn M",
+      "type": "number"
+     },
+     "m_sismo_sup_kn_m": {
+      "default": 0.0,
+      "description": "Momento de sismo (0 si la combinación no tiene E)",
+      "maximum": 20000.0,
+      "minimum": -20000.0,
+      "title": "M Sismo Sup Kn M",
+      "type": "number"
+     },
+     "pu_kn": {
+      "description": "Pu, compresión positiva",
+      "maximum": 100000.0,
+      "minimum": -50000.0,
+      "title": "Pu Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "pu_kn",
+     "m_gravedad_sup_kn_m",
+     "m_gravedad_inf_kn_m",
+     "con_sismo"
+    ],
+    "title": "CombinacionColumna",
     "type": "object"
    },
    "Combinaciones": {
@@ -3157,6 +3341,79 @@
     "title": "DeformResponse",
     "type": "object"
    },
+   "DemandaVigaEntrada": {
+    "additionalProperties": false,
+    "properties": {
+     "luz_libre_m": {
+      "description": "ln entre caras de columna",
+      "exclusiveMinimum": 0.0,
+      "maximum": 30.0,
+      "title": "Luz Libre M",
+      "type": "number"
+     },
+     "m_neg_apoyo_kn_m": {
+      "description": "|M⁻| máximo en la cara de cualquier apoyo",
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "M Neg Apoyo Kn M",
+      "type": "number"
+     },
+     "m_pos_apoyo_kn_m": {
+      "description": "M⁺ máximo en la cara (inversión por sismo)",
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "M Pos Apoyo Kn M",
+      "type": "number"
+     },
+     "m_pos_vano_kn_m": {
+      "description": "M⁺ máximo en la luz",
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "M Pos Vano Kn M",
+      "type": "number"
+     },
+     "v_centro_kn": {
+      "description": "|V| máximo a 2h de la cara (zona central)",
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "V Centro Kn",
+      "type": "number"
+     },
+     "v_gravedad_kn": {
+      "description": "|V| de 1,2D + 1,0L en la cara",
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "V Gravedad Kn",
+      "type": "number"
+     },
+     "v_max_kn": {
+      "description": "|V| máximo de las combinaciones en la cara",
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "V Max Kn",
+      "type": "number"
+     },
+     "w_gravedad_kn_m": {
+      "description": "1,2D + 1,0L sobre la viga (para Ve por capacidad)",
+      "maximum": 2000.0,
+      "minimum": 0.0,
+      "title": "W Gravedad Kn M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "luz_libre_m",
+     "m_neg_apoyo_kn_m",
+     "m_pos_apoyo_kn_m",
+     "m_pos_vano_kn_m",
+     "v_max_kn",
+     "v_gravedad_kn",
+     "w_gravedad_kn_m",
+     "v_centro_kn"
+    ],
+    "title": "DemandaVigaEntrada",
+    "type": "object"
+   },
    "DeteccionElemento": {
     "properties": {
      "alerta_seguridad": {
@@ -3344,6 +3601,9 @@
      },
      "tecnologia": {
       "const": "Filtro percolador de tasa intermedia",
+      "enum": [
+       "Filtro percolador de tasa intermedia"
+      ],
       "title": "Tecnologia",
       "type": "string"
      },
@@ -3453,6 +3713,9 @@
      },
      "tecnologia": {
       "const": "Laguna facultativa de estabilización",
+      "enum": [
+       "Laguna facultativa de estabilización"
+      ],
       "title": "Tecnologia",
       "type": "string"
      },
@@ -3513,6 +3776,9 @@
      },
      "tecnologia": {
       "const": "Lodos activados — aireación extendida",
+      "enum": [
+       "Lodos activados — aireación extendida"
+      ],
       "title": "Tecnologia",
       "type": "string"
      },
@@ -3603,6 +3869,9 @@
      },
      "tecnologia": {
       "const": "UASB",
+      "enum": [
+       "UASB"
+      ],
       "title": "Tecnologia",
       "type": "string"
      },
@@ -3789,7 +4058,6 @@
      },
      "restricciones_aplicadas": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones Aplicadas",
@@ -4357,14 +4625,12 @@
       "$ref": "#/components/schemas/Estrategia"
      },
      "resultados": {
-      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
      },
      "sensibilidad": {
       "additionalProperties": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Sensibilidad",
@@ -4406,7 +4672,6 @@
      "estaciones": {
       "description": "Registros del Catálogo Nacional de Estaciones del IDEAM, con las columnas de la fuente",
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Estaciones",
@@ -4856,7 +5121,6 @@
      },
      "flujos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Flujos",
@@ -6131,13 +6395,11 @@
       "type": "string"
      },
      "parametros_idf": {
-      "additionalProperties": true,
       "description": "Coeficientes a, b, n de la curva IDF regional usada",
       "title": "Parametros Idf",
       "type": "object"
      },
      "sensibilidad_tc": {
-      "additionalProperties": true,
       "description": "Caudal con Tc mínimo de 3 y de 10 min (Art. 135); el caudal principal no cambia",
       "title": "Sensibilidad Tc",
       "type": "object"
@@ -6288,6 +6550,9 @@
      },
      "tipo": {
       "const": "anaerobia",
+      "enum": [
+       "anaerobia"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -6349,6 +6614,9 @@
      },
      "tipo": {
       "const": "facultativa",
+      "enum": [
+       "facultativa"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -6545,6 +6813,9 @@
      },
      "tipo": {
       "const": "aligerada",
+      "enum": [
+       "aligerada"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -6579,6 +6850,9 @@
      },
      "tipo": {
       "const": "declarada",
+      "enum": [
+       "declarada"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -6603,6 +6877,9 @@
      },
      "tipo": {
       "const": "maciza",
+      "enum": [
+       "maciza"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -6905,7 +7182,6 @@
      },
      "restricciones": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones",
@@ -6960,6 +7236,39 @@
     ],
     "title": "MaterialTuberia",
     "type": "string"
+   },
+   "MaterialesConcreto": {
+    "additionalProperties": false,
+    "properties": {
+     "fc_mpa": {
+      "description": "f'c (C.1.1.1: mínimo 17 MPa; DES ≥ 21 MPa, C.21.1.4.2)",
+      "maximum": 56.0,
+      "minimum": 17.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "description": "fy del refuerzo longitudinal",
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "fyt_mpa": {
+      "description": "fyt de estribos",
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fyt Mpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "fc_mpa",
+     "fy_mpa",
+     "fyt_mpa"
+    ],
+    "title": "MaterialesConcreto",
+    "type": "object"
    },
    "MetaKPI": {
     "description": "Una entrada de KPI_META: rangos [mín, máx] de cada clasificación.",
@@ -7904,7 +8213,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -7995,7 +8303,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -8075,7 +8382,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -8169,7 +8475,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -8423,7 +8728,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -8514,7 +8818,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -8603,6 +8906,9 @@
      },
      "modo": {
       "const": "detallado",
+      "enum": [
+       "detallado"
+      ],
       "title": "Modo",
       "type": "string"
      },
@@ -8635,6 +8941,9 @@
      },
      "modo": {
       "const": "minimos_alternativos",
+      "enum": [
+       "minimos_alternativos"
+      ],
       "title": "Modo",
       "type": "string"
      },
@@ -8650,6 +8959,46 @@
      "altura_entre_pisos_m"
     ],
     "title": "NoEstructuralesMinimos",
+    "type": "object"
+   },
+   "NudoColumna": {
+    "additionalProperties": false,
+    "properties": {
+     "interior": {
+      "description": "Nudo interior (vigas a ambos lados) o exterior",
+      "title": "Interior",
+      "type": "boolean"
+     },
+     "pu_columna_superior_kn": {
+      "anyOf": [
+       {
+        "items": {
+         "maximum": 100000.0,
+         "minimum": -50000.0,
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Pu de la columna de arriba en las mismas combinaciones con sismo; ausente en el último piso",
+      "title": "Pu Columna Superior Kn"
+     },
+     "suma_mnb_kn_m": {
+      "description": "ΣMnb de las vigas que llegan al nudo (C.21.6.2.2)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 50000.0,
+      "title": "Suma Mnb Kn M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "interior",
+     "suma_mnb_kn_m"
+    ],
+    "title": "NudoColumna",
     "type": "object"
    },
    "NudoRed": {
@@ -9269,7 +9618,6 @@
      },
      "restricciones": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones",
@@ -9814,7 +10162,6 @@
      "observaciones": {
       "description": "Observaciones crudas del IDEAM, sin validar por la fuente",
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Observaciones",
@@ -9941,7 +10288,6 @@
       "type": "number"
      },
      "resultados": {
-      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
@@ -10328,6 +10674,25 @@
     "title": "PuntoCurva",
     "type": "object"
    },
+   "PuntoInteraccion": {
+    "additionalProperties": false,
+    "properties": {
+     "phi_mn_kn_m": {
+      "title": "Phi Mn Kn M",
+      "type": "number"
+     },
+     "phi_pn_kn": {
+      "title": "Phi Pn Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "phi_pn_kn",
+     "phi_mn_kn_m"
+    ],
+    "title": "PuntoInteraccion",
+    "type": "object"
+   },
    "PuntoMasas": {
     "additionalProperties": false,
     "properties": {
@@ -10708,7 +11073,6 @@
       "$ref": "#/components/schemas/ServicioTarifario"
      },
      "suscriptores_por_estrato": {
-      "additionalProperties": true,
       "description": "{'1': 120, '2': 80, '3': 50, ...}",
       "title": "Suscriptores Por Estrato",
       "type": "object"
@@ -10766,7 +11130,6 @@
       "type": "array"
      },
      "campos_sui": {
-      "additionalProperties": true,
       "description": "Estructura lista para copiar/pegar en el portal SUI",
       "title": "Campos Sui",
       "type": "object"
@@ -11211,6 +11574,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoCierreLineal",
+    "type": "object"
+   },
+   "ResultadoColumnaConcreto": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorColumnaConcreto"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoColumnaConcreto",
     "type": "object"
    },
    "ResultadoCompresion": {
@@ -12265,6 +12680,58 @@
     "title": "ResultadoViga",
     "type": "object"
    },
+   "ResultadoVigaConcreto": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorVigaConcreto"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoVigaConcreto",
+    "type": "object"
+   },
    "ResultadoVolumenes": {
     "properties": {
      "advertencias": {
@@ -13147,6 +13614,9 @@
      },
      "tipo": {
       "const": "departamento",
+      "enum": [
+       "departamento"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -13245,6 +13715,9 @@
      },
      "tipo": {
       "const": "municipio",
+      "enum": [
+       "municipio"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -14206,6 +14679,120 @@
      "uso"
     ],
     "title": "SolicitudAvaluo",
+    "type": "object"
+   },
+   "SolicitudColumnaConcreto": {
+    "additionalProperties": false,
+    "properties": {
+     "b_mm": {
+      "maximum": 2500.0,
+      "minimum": 200.0,
+      "title": "B Mm",
+      "type": "number"
+     },
+     "beta_dns": {
+      "description": "1,2D / (1,2D + 1,6L) para EI (C.10-15)",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Beta Dns",
+      "type": "number"
+     },
+     "combinaciones": {
+      "items": {
+       "$ref": "#/components/schemas/CombinacionColumna"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Combinaciones",
+      "type": "array"
+     },
+     "delta_s": {
+      "description": "1/(1−Q) del entrepiso; 1,0 si Q ≤ 0,05 (C.10.10.7)",
+      "maximum": 2.5,
+      "minimum": 1.0,
+      "title": "Delta S",
+      "type": "number"
+     },
+     "h_mm": {
+      "description": "Canto en el plano de flexión",
+      "maximum": 2500.0,
+      "minimum": 200.0,
+      "title": "H Mm",
+      "type": "number"
+     },
+     "k": {
+      "description": "Factor de longitud efectiva (lo aporta el ingeniero)",
+      "maximum": 3.0,
+      "minimum": 0.5,
+      "title": "K",
+      "type": "number"
+     },
+     "luz_libre_m": {
+      "description": "ℓu",
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Luz Libre M",
+      "type": "number"
+     },
+     "materiales": {
+      "$ref": "#/components/schemas/MaterialesConcreto"
+     },
+     "nivel": {
+      "enum": [
+       "DMI",
+       "DMO",
+       "DES"
+      ],
+      "title": "Nivel",
+      "type": "string"
+     },
+     "nudo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NudoColumna"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Obligatorio en DES (C.21.6.2.2)"
+     },
+     "recubrimiento_mm": {
+      "maximum": 100.0,
+      "minimum": 20.0,
+      "title": "Recubrimiento Mm",
+      "type": "number"
+     },
+     "v_max_kn": {
+      "description": "Cortante máximo de las combinaciones (con δs)",
+      "maximum": 50000.0,
+      "minimum": 0.0,
+      "title": "V Max Kn",
+      "type": "number"
+     },
+     "v_sismo_kn": {
+      "description": "Cortante producido solo por E (con δs)",
+      "maximum": 50000.0,
+      "minimum": 0.0,
+      "title": "V Sismo Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "h_mm",
+     "b_mm",
+     "nivel",
+     "materiales",
+     "recubrimiento_mm",
+     "combinaciones",
+     "v_max_kn",
+     "v_sismo_kn",
+     "delta_s",
+     "k",
+     "luz_libre_m",
+     "beta_dns"
+    ],
+    "title": "SolicitudColumnaConcreto",
     "type": "object"
    },
    "SolicitudCompresion": {
@@ -16513,6 +17100,83 @@
     "title": "SolicitudViga",
     "type": "object"
    },
+   "SolicitudVigaConcreto": {
+    "additionalProperties": false,
+    "properties": {
+     "b_mm": {
+      "maximum": 1500.0,
+      "minimum": 150.0,
+      "title": "B Mm",
+      "type": "number"
+     },
+     "columna_c1_mm": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 3000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Columna paralela a la viga (DES, C.21.5.1.4)",
+      "title": "Columna C1 Mm"
+     },
+     "columna_c2_mm": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 3000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Columna perpendicular a la viga",
+      "title": "Columna C2 Mm"
+     },
+     "demanda": {
+      "$ref": "#/components/schemas/DemandaVigaEntrada"
+     },
+     "h_mm": {
+      "maximum": 2500.0,
+      "minimum": 200.0,
+      "title": "H Mm",
+      "type": "number"
+     },
+     "materiales": {
+      "$ref": "#/components/schemas/MaterialesConcreto"
+     },
+     "nivel": {
+      "enum": [
+       "DMI",
+       "DMO",
+       "DES"
+      ],
+      "title": "Nivel",
+      "type": "string"
+     },
+     "recubrimiento_mm": {
+      "description": "Recubrimiento libre al estribo (C.7.7)",
+      "maximum": 100.0,
+      "minimum": 20.0,
+      "title": "Recubrimiento Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "b_mm",
+     "h_mm",
+     "nivel",
+     "materiales",
+     "recubrimiento_mm",
+     "demanda"
+    ],
+    "title": "SolicitudVigaConcreto",
+    "type": "object"
+   },
    "SolicitudVolumenes": {
     "properties": {
      "factor_conversion_corte": {
@@ -16852,7 +17516,6 @@
       "type": "number"
      },
      "ejemplo_factura": {
-      "additionalProperties": true,
       "description": "Factura ejemplo para un suscriptor estrato 3 con consumo medio",
       "title": "Ejemplo Factura",
       "type": "object"
@@ -17380,6 +18043,9 @@
      },
      "tipo": {
       "const": "SUELO FINO",
+      "enum": [
+       "SUELO FINO"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -17471,6 +18137,9 @@
      },
      "tipo": {
       "const": "SUELO GRUESO",
+      "enum": [
+       "SUELO GRUESO"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -18141,6 +18810,64 @@
      "cumple"
     ],
     "title": "ValorCierreLineal",
+    "type": "object"
+   },
+   "ValorColumnaConcreto": {
+    "additionalProperties": false,
+    "properties": {
+     "armados": {
+      "description": "Todos los armados que cumplen, de menor a mayor área de acero",
+      "items": {
+       "$ref": "#/components/schemas/ArmadoColumna"
+      },
+      "title": "Armados",
+      "type": "array"
+     },
+     "b_mm": {
+      "title": "B Mm",
+      "type": "number"
+     },
+     "diagrama_primer_armado": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/PuntoInteraccion"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Frontera φPn–φMn del armado más liviano (ausente si ninguno cumple)",
+      "title": "Diagrama Primer Armado"
+     },
+     "esbeltez_klu_r": {
+      "title": "Esbeltez Klu R",
+      "type": "number"
+     },
+     "factible": {
+      "title": "Factible",
+      "type": "boolean"
+     },
+     "h_mm": {
+      "title": "H Mm",
+      "type": "number"
+     },
+     "nivel": {
+      "title": "Nivel",
+      "type": "string"
+     }
+    },
+    "required": [
+     "h_mm",
+     "b_mm",
+     "nivel",
+     "esbeltez_klu_r",
+     "factible",
+     "armados"
+    ],
+    "title": "ValorColumnaConcreto",
     "type": "object"
    },
    "ValorCompresion": {
@@ -19232,6 +19959,44 @@
     "title": "ValorViga",
     "type": "object"
    },
+   "ValorVigaConcreto": {
+    "additionalProperties": false,
+    "properties": {
+     "armados": {
+      "description": "Todos los armados que cumplen, de menor a mayor acero longitudinal",
+      "items": {
+       "$ref": "#/components/schemas/ArmadoViga"
+      },
+      "title": "Armados",
+      "type": "array"
+     },
+     "b_mm": {
+      "title": "B Mm",
+      "type": "number"
+     },
+     "factible": {
+      "title": "Factible",
+      "type": "boolean"
+     },
+     "h_mm": {
+      "title": "H Mm",
+      "type": "number"
+     },
+     "nivel": {
+      "title": "Nivel",
+      "type": "string"
+     }
+    },
+    "required": [
+     "b_mm",
+     "h_mm",
+     "nivel",
+     "factible",
+     "armados"
+    ],
+    "title": "ValorVigaConcreto",
+    "type": "object"
+   },
    "ValorVolumenes": {
     "additionalProperties": false,
     "properties": {
@@ -19492,7 +20257,6 @@
       "type": "array"
      },
      "vigencia": {
-      "additionalProperties": true,
       "title": "Vigencia",
       "type": "object"
      }
@@ -19503,6 +20267,50 @@
      "no_verificado"
     ],
     "title": "VerificacionRes0330Response",
+    "type": "object"
+   },
+   "VerificacionSalida": {
+    "additionalProperties": false,
+    "properties": {
+     "capacidad": {
+      "title": "Capacidad",
+      "type": "number"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "demanda": {
+      "title": "Demanda",
+      "type": "number"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "norma": {
+      "title": "Norma",
+      "type": "string"
+     },
+     "nota": {
+      "title": "Nota",
+      "type": "string"
+     },
+     "unidad": {
+      "title": "Unidad",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nombre",
+     "demanda",
+     "capacidad",
+     "unidad",
+     "cumple",
+     "norma",
+     "nota"
+    ],
+    "title": "VerificacionSalida",
     "type": "object"
    },
    "VerticeEntrada": {
@@ -20771,7 +21579,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -21236,6 +22043,47 @@
     ]
    }
   },
+  "/concreto/columna": {
+   "post": {
+    "operationId": "endpoint_columna_concreto_columna_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudColumnaConcreto"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoColumnaConcreto"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/concreto/salud": {
    "get": {
     "operationId": "salud_concreto_salud_get",
@@ -21289,6 +22137,47 @@
      }
     },
     "summary": "Estabilidad de talud de excavación por Bishop (NSR-10 H.2.4)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/concreto/viga": {
+   "post": {
+    "operationId": "endpoint_viga_concreto_viga_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudVigaConcreto"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoVigaConcreto"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Diseño de una viga de pórtico desde sus demandas (NSR-10 C.10, C.11, C.21)",
     "tags": [
      "Concreto y excavación"
     ]
@@ -24784,7 +25673,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -25249,6 +26137,47 @@
     ]
    }
   },
+  "/v1/concreto/columna": {
+   "post": {
+    "operationId": "endpoint_columna_v1_concreto_columna_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudColumnaConcreto"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoColumnaConcreto"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/v1/concreto/salud": {
    "get": {
     "operationId": "salud_v1_concreto_salud_get",
@@ -25302,6 +26231,47 @@
      }
     },
     "summary": "Estabilidad de talud de excavación por Bishop (NSR-10 H.2.4)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/v1/concreto/viga": {
+   "post": {
+    "operationId": "endpoint_viga_v1_concreto_viga_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudVigaConcreto"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoVigaConcreto"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Diseño de una viga de pórtico desde sus demandas (NSR-10 C.10, C.11, C.21)",
     "tags": [
      "Concreto y excavación"
     ]

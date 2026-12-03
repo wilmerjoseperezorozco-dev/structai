@@ -1,0 +1,80 @@
+"""Router /concreto/viga y /concreto/columna (#445): salida totalmente tipada, igual a la del motor.
+
+Los casos recorren lo que cambia la forma del `valor`: factible y no factible, DMI y DES con nudo, y la columna con y
+sin diagrama. También: 422 si falta el nudo en DES, rechazo de claves no declaradas y OpenAPI con el valor descrito.
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.encoders import jsonable_encoder
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+os.environ.setdefault("SUPABASE_URL", "http://localhost:54321")  # valores de prueba locales: no se contacta ningún servicio
+os.environ.setdefault("SUPABASE_JWT_SECRET", "secreto-de-prueba-local")
+
+from auth import AuthenticatedUser, get_current_user  # noqa: E402
+from rate_limit import limiter  # noqa: E402
+from routers import concreto as rc  # noqa: E402
+
+MAT = dict(fc_mpa=21.0, fy_mpa=420.0, fyt_mpa=420.0)
+VIGA = dict(b_mm=300, h_mm=500, nivel="DMI", materiales=MAT, recubrimiento_mm=40,
+            demanda=dict(luz_libre_m=5.6, m_neg_apoyo_kn_m=120, m_pos_apoyo_kn_m=0, m_pos_vano_kn_m=90, v_max_kn=110,
+                         v_gravedad_kn=110, w_gravedad_kn_m=36, v_centro_kn=80))
+VIGA_DES = {**VIGA, "nivel": "DES", "demanda": {**VIGA["demanda"], "m_pos_apoyo_kn_m": 70}}
+VIGA_NO = {**VIGA, "demanda": {**VIGA["demanda"], "m_neg_apoyo_kn_m": 5000}}
+COMB = [dict(pu_kn=900, m_gravedad_sup_kn_m=40, m_gravedad_inf_kn_m=-30, con_sismo=False),
+        dict(pu_kn=700, m_gravedad_sup_kn_m=25, m_gravedad_inf_kn_m=-20, m_sismo_sup_kn_m=110, m_sismo_inf_kn_m=-120,
+             con_sismo=True)]
+COL = dict(h_mm=450, b_mm=450, nivel="DMI", materiales=MAT, recubrimiento_mm=40, combinaciones=COMB, v_max_kn=80,
+           v_sismo_kn=60, delta_s=1.0, k=1.0, luz_libre_m=2.6, beta_dns=0.7)
+COL_DES = {**COL, "nivel": "DES", "nudo": dict(interior=True, suma_mnb_kn_m=200, pu_columna_superior_kn=[400.0])}
+COL_NO = {**COL, "h_mm": 200, "b_mm": 200, "k": 3.0, "luz_libre_m": 20}
+CASOS = [("viga", rc.viga_contrato, rc.SolicitudVigaConcreto, c) for c in (VIGA, VIGA_DES, VIGA_NO)] + \
+        [("columna", rc.columna_contrato, rc.SolicitudColumnaConcreto, c) for c in (COL, COL_DES, COL_NO)]
+
+
+def _crudo(funcion, solicitud, cuerpo):
+    return json.loads(json.dumps(jsonable_encoder(funcion(solicitud(**cuerpo)), exclude_unset=True)))
+
+
+@pytest.fixture()
+def cliente():
+    limiter.reset()
+    app = FastAPI()
+    app.include_router(rc.router)
+    app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(id="u-prueba", email=None)
+    return TestClient(app)
+
+
+@pytest.mark.parametrize("ruta,funcion,solicitud,cuerpo", CASOS)
+def test_salida_tipada_igual_a_la_del_motor(cliente, ruta, funcion, solicitud, cuerpo):
+    r = cliente.post(f"/concreto/{ruta}", json=cuerpo)
+    assert r.status_code == 200, r.text
+    assert r.json() == _crudo(funcion, solicitud, cuerpo)
+
+
+def test_casos_recorren_cada_forma():
+    v = [_crudo(f, s, c)["valor"] for _, f, s, c in CASOS]
+    assert [x["factible"] for x in v] == [True, True, False, True, True, False]
+    assert "diagrama_primer_armado" in v[3] and "diagrama_primer_armado" not in v[5]
+    assert v[4]["armados"][0]["lo_mm"] > 0 and v[3]["armados"][0]["lo_mm"] == 0
+
+
+def test_des_sin_nudo_responde_422(cliente):
+    r = cliente.post("/concreto/columna", json={**COL, "nivel": "DES"})
+    assert r.status_code == 422 and "C.21.6.2.2" in r.text
+
+
+def test_openapi_describe_el_valor():
+    app = FastAPI()
+    app.include_router(rc.router)
+    esquemas = app.openapi()["components"]["schemas"]
+    for nombre in ("ValorVigaConcreto", "ArmadoViga", "ValorColumnaConcreto", "ArmadoColumna", "VerificacionSalida", "PuntoInteraccion"):
+        assert esquemas[nombre]["properties"] and esquemas[nombre].get("additionalProperties") is False
+    assert esquemas["ResultadoVigaConcreto"]["properties"]["valor"]["$ref"].endswith("/ValorVigaConcreto")
+    assert esquemas["ResultadoColumnaConcreto"]["properties"]["valor"]["$ref"].endswith("/ValorColumnaConcreto")
