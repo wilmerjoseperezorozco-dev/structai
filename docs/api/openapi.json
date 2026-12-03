@@ -2973,6 +2973,7 @@
      },
      "restricciones_aplicadas": {
       "items": {
+       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones Aplicadas",
@@ -3370,12 +3371,14 @@
       "$ref": "#/components/schemas/Estrategia"
      },
      "resultados": {
+      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
      },
      "sensibilidad": {
       "additionalProperties": {
+       "additionalProperties": true,
        "type": "object"
       },
       "title": "Sensibilidad",
@@ -3508,6 +3511,7 @@
      },
      "flujos": {
       "items": {
+       "additionalProperties": true,
        "type": "object"
       },
       "title": "Flujos",
@@ -4505,11 +4509,13 @@
       "type": "string"
      },
      "parametros_idf": {
+      "additionalProperties": true,
       "description": "Coeficientes a, b, n de la curva IDF regional usada",
       "title": "Parametros Idf",
       "type": "object"
      },
      "sensibilidad_tc": {
+      "additionalProperties": true,
       "description": "Caudal con Tc mínimo de 3 y de 10 min (Art. 135); el caudal principal no cambia",
       "title": "Sensibilidad Tc",
       "type": "object"
@@ -4872,6 +4878,7 @@
      },
      "restricciones": {
       "items": {
+       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones",
@@ -5817,6 +5824,7 @@
      },
      "requisitos": {
       "items": {
+       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -5907,6 +5915,7 @@
      },
      "requisitos": {
       "items": {
+       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -5986,6 +5995,7 @@
      },
      "requisitos": {
       "items": {
+       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6079,6 +6089,7 @@
      },
      "requisitos": {
       "items": {
+       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6332,6 +6343,7 @@
      },
      "requisitos": {
       "items": {
+       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6422,6 +6434,7 @@
      },
      "requisitos": {
       "items": {
+       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -6931,6 +6944,7 @@
      },
      "restricciones": {
       "items": {
+       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones",
@@ -7522,6 +7536,7 @@
       "type": "number"
      },
      "resultados": {
+      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
@@ -7999,6 +8014,7 @@
       "$ref": "#/components/schemas/ServicioTarifario"
      },
      "suscriptores_por_estrato": {
+      "additionalProperties": true,
       "description": "{'1': 120, '2': 80, '3': 50, ...}",
       "title": "Suscriptores Por Estrato",
       "type": "object"
@@ -8056,6 +8072,7 @@
       "type": "array"
      },
      "campos_sui": {
+      "additionalProperties": true,
       "description": "Estructura lista para copiar/pegar en el portal SUI",
       "title": "Campos Sui",
       "type": "object"
@@ -8625,9 +8642,6 @@
      },
      "tipo": {
       "const": "departamento",
-      "enum": [
-       "departamento"
-      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -8726,9 +8740,6 @@
      },
      "tipo": {
       "const": "municipio",
-      "enum": [
-       "municipio"
-      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -12091,6 +12102,7 @@
       "type": "number"
      },
      "ejemplo_factura": {
+      "additionalProperties": true,
       "description": "Factura ejemplo para un suscriptor estrato 3 con consumo medio",
       "title": "Ejemplo Factura",
       "type": "object"
@@ -12520,9 +12532,6 @@
      },
      "tipo": {
       "const": "SUELO FINO",
-      "enum": [
-       "SUELO FINO"
-      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -12614,9 +12623,6 @@
      },
      "tipo": {
       "const": "SUELO GRUESO",
-      "enum": [
-       "SUELO GRUESO"
-      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -13012,6 +13018,7 @@
       "type": "array"
      },
      "vigencia": {
+      "additionalProperties": true,
       "title": "Vigencia",
       "type": "object"
      }
@@ -14266,6 +14273,7 @@
      "content": {
       "application/json": {
        "schema": {
+        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -18139,6 +18147,7 @@
      "content": {
       "application/json": {
        "schema": {
+        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
