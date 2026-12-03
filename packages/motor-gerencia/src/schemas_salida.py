@@ -1,0 +1,159 @@
+"""Motor-Gerencia: esquemas de SALIDA declarados (#356).
+
+Copian campo por campo lo que hoy devuelven las funciones de __init__.py, evm.py y ml_engine.py. No cambian ningún
+valor: apps/api/tests/test_router_gerencia_salida.py compara la salida cruda del motor con la respuesta tipada del
+endpoint, y deben ser idénticas (un response_model descarta en silencio los campos que no declara).
+
+Si una función del motor agrega un campo, hay que agregarlo aquí; la prueba lo detecta.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from typing import Dict, List, Optional
+
+from pydantic import BaseModel
+
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+
+from contrato_motor import ResultadoMotor  # noqa: E402
+
+
+class SaludGerencia(BaseModel):
+    estado: str
+    motor: str
+    base: str
+
+
+class MetaKPI(BaseModel):
+    """Una entrada de KPI_META: rangos [mín, máx] de cada clasificación."""
+    name: str
+    formula: str
+    unit: str
+    good: List[float]
+    alert: List[float]
+    critical: List[float]
+    higher_better: bool
+
+
+# ── EVM ────────────────────────────────────────────────────────────────────
+
+class SnapshotKPIResponse(BaseModel):
+    period: str
+    pv: float
+    ev: float
+    ac: float
+    cpi: float
+    spi: float
+    qpi: float
+    ppi: float
+    sv: float
+    cv: float
+    tcpi: float
+    eac: Optional[float]
+    percent_complete: float
+    quality_pct: float
+    incidents: int
+    clasificacion: Dict[str, str]
+    score_compuesto: float
+    resultados: Dict[str, ResultadoMotor]
+
+
+class FilaPortafolio(BaseModel):
+    id: str
+    name: str
+    type: str
+    icon: str
+    cpi: float
+    spi: float
+    qpi: float
+    ppi: float
+    sv: float
+    cv: float
+    tcpi: float
+    eac: Optional[float]
+    percent_complete: float
+    score: float
+    status: str
+    rank_cpi: int
+    rank_spi: int
+    rank_qpi: int
+    rank_ppi: int
+    rank_score: int
+
+
+class ResumenPortafolio(BaseModel):
+    """Vacío ({}) cuando ninguna obra trae snapshots: por eso todos los campos son opcionales y el endpoint usa
+    response_model_exclude_unset."""
+    n_projects: Optional[int] = None
+    avg_cpi: Optional[float] = None
+    avg_spi: Optional[float] = None
+    avg_qpi: Optional[float] = None
+    avg_ppi: Optional[float] = None
+    avg_score: Optional[float] = None
+    best_cpi: Optional[str] = None
+    worst_cpi: Optional[str] = None
+    best_spi: Optional[str] = None
+    worst_spi: Optional[str] = None
+    total_bac: Optional[float] = None
+    total_eac: Optional[float] = None
+    total_cv: Optional[float] = None
+    total_sv: Optional[float] = None
+
+
+class AlertaPortafolio(BaseModel):
+    level: str
+    project: str
+    message: str
+
+
+class PortafolioResponse(BaseModel):
+    rows: List[FilaPortafolio]
+    portfolio: ResumenPortafolio
+    alerts: List[AlertaPortafolio]
+
+
+# ── ML sobre la serie de una obra ──────────────────────────────────────────
+
+class RiesgoResponse(BaseModel):
+    score: float
+    level: str
+    factors: List[str]
+
+
+class ForecastResponse(BaseModel):
+    """KPIs proyectados (acotados a [0.5, 1.5]) y el R² de cada regresión lineal."""
+    cpi: List[float]
+    cpi_r2: float
+    spi: List[float]
+    spi_r2: float
+    qpi: List[float]
+    qpi_r2: float
+    ppi: List[float]
+    ppi_r2: float
+
+
+class FechaTerminoResponse(BaseModel):
+    planned_duration: int
+    revised_duration: float
+    months_elapsed: int
+    months_remaining_revised: float
+    delay_months: float
+    on_time_probability: float
+
+
+class AnomaliasResponse(BaseModel):
+    kpi: str
+    indices_anomalos: List[int]
+    periodos_anomalos: List[str]
+    valores: List[float]
+
+
+class CorrelacionResponse(BaseModel):
+    """Matriz de Pearson: cada KPI contra cpi, spi, qpi y ppi."""
+    cpi: Dict[str, float]
+    spi: Dict[str, float]
+    qpi: Dict[str, float]
+    ppi: Dict[str, float]

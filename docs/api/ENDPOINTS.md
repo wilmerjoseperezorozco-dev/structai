@@ -11,9 +11,9 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 | Indicador | Valor |
 |---|---:|
 | Endpoints (sin contar la copia en `/v1`) | 129 |
-| Con esquema de salida declarado | 61 |
-| Sin esquema de salida (devuelven un `dict` libre) | 68 |
-| Máximo permitido sin esquema (trinquete, solo baja) | 68 |
+| Con esquema de salida declarado | 70 |
+| Sin esquema de salida (devuelven un `dict` libre) | 59 |
+| Máximo permitido sin esquema (trinquete, solo baja) | 59 |
 
 Un endpoint sin esquema de salida obliga a leer el código para saber qué devuelve, y un cambio en el motor puede
 romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
@@ -36,7 +36,7 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 | Exploración geotécnica | 2 | 2 |
 | GeoPot | 15 | 12 |
 | Geotecnia | 8 | 0 |
-| Gerencia | 9 | 0 |
+| Gerencia | 9 | 9 |
 | Licuación | 2 | 0 |
 | Normativa | 3 | 2 |
 | Noticias | 1 | 0 |
@@ -196,15 +196,15 @@ romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/gerencia/evm/portafolio` | PortfolioRequest | — | Trazabilidad cruzada multi-obra: rankings, agregados y alertas |
-| POST | `/gerencia/evm/snapshot` | SnapshotKPIRequest | — | KPIs EVM (CPI/SPI/QPI/PPI/SV/CV/TCPI/EAC) de un único período |
-| GET | `/gerencia/glosario` | — | — | Metadatos de los KPIs EVM (fórmula, unidad, rangos) |
-| POST | `/gerencia/ml/anomalias` | ProjectSeriesRequest | — | Detección de anomalías (z-score) en la serie de un KPI |
-| POST | `/gerencia/ml/correlacion` | ProjectSeriesRequest | — | Matriz de correlación de Pearson entre CPI/SPI/QPI/PPI |
-| POST | `/gerencia/ml/fecha-termino` | ProjectSeriesRequest | — | Estimación de fecha de término revisada según SPI actual |
-| POST | `/gerencia/ml/forecast` | ProjectSeriesRequest | — | Proyección de KPIs para los próximos N períodos (regresión lineal) |
-| POST | `/gerencia/ml/riesgo` | ProjectSeriesRequest | — | Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI |
-| GET | `/gerencia/salud` | — | — | Salud |
+| POST | `/gerencia/evm/portafolio` | PortfolioRequest | PortafolioResponse | Trazabilidad cruzada multi-obra: rankings, agregados y alertas |
+| POST | `/gerencia/evm/snapshot` | SnapshotKPIRequest | SnapshotKPIResponse | KPIs EVM (CPI/SPI/QPI/PPI/SV/CV/TCPI/EAC) de un único período |
+| GET | `/gerencia/glosario` | — | Dict[str, MetaKPI] | Metadatos de los KPIs EVM (fórmula, unidad, rangos) |
+| POST | `/gerencia/ml/anomalias` | ProjectSeriesRequest | AnomaliasResponse | Detección de anomalías (z-score) en la serie de un KPI |
+| POST | `/gerencia/ml/correlacion` | ProjectSeriesRequest | CorrelacionResponse | Matriz de correlación de Pearson entre CPI/SPI/QPI/PPI |
+| POST | `/gerencia/ml/fecha-termino` | ProjectSeriesRequest | FechaTerminoResponse | Estimación de fecha de término revisada según SPI actual |
+| POST | `/gerencia/ml/forecast` | ProjectSeriesRequest | ForecastResponse | Proyección de KPIs para los próximos N períodos (regresión lineal) |
+| POST | `/gerencia/ml/riesgo` | ProjectSeriesRequest | RiesgoResponse | Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI |
+| GET | `/gerencia/salud` | — | SaludGerencia | Salud |
 
 ## Licuación
 

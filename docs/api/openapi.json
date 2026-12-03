@@ -651,6 +651,29 @@
     "title": "AgregadoLivianoInput",
     "type": "object"
    },
+   "AlertaPortafolio": {
+    "properties": {
+     "level": {
+      "title": "Level",
+      "type": "string"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     },
+     "project": {
+      "title": "Project",
+      "type": "string"
+     }
+    },
+    "required": [
+     "level",
+     "project",
+     "message"
+    ],
+    "title": "AlertaPortafolio",
+    "type": "object"
+   },
    "AnalisisAditivoMineralInput": {
     "properties": {
      "al2o3_porcentaje": {
@@ -856,6 +879,43 @@
      "densidad_g_cm3"
     ],
     "title": "AnalisisEscoriaInput",
+    "type": "object"
+   },
+   "AnomaliasResponse": {
+    "properties": {
+     "indices_anomalos": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Indices Anomalos",
+      "type": "array"
+     },
+     "kpi": {
+      "title": "Kpi",
+      "type": "string"
+     },
+     "periodos_anomalos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Periodos Anomalos",
+      "type": "array"
+     },
+     "valores": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Valores",
+      "type": "array"
+     }
+    },
+    "required": [
+     "kpi",
+     "indices_anomalos",
+     "periodos_anomalos",
+     "valores"
+    ],
+    "title": "AnomaliasResponse",
     "type": "object"
    },
    "AplicacionAdoquin": {
@@ -2479,6 +2539,47 @@
     "title": "ConteoZonasDepartamento",
     "type": "object"
    },
+   "CorrelacionResponse": {
+    "description": "Matriz de Pearson: cada KPI contra cpi, spi, qpi y ppi.",
+    "properties": {
+     "cpi": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "title": "Cpi",
+      "type": "object"
+     },
+     "ppi": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "title": "Ppi",
+      "type": "object"
+     },
+     "qpi": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "title": "Qpi",
+      "type": "object"
+     },
+     "spi": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "title": "Spi",
+      "type": "object"
+     }
+    },
+    "required": [
+     "cpi",
+     "spi",
+     "qpi",
+     "ppi"
+    ],
+    "title": "CorrelacionResponse",
+    "type": "object"
+   },
    "Costos": {
     "properties": {
      "costo_celda_asbesto_t": {
@@ -3990,6 +4091,44 @@
     "title": "EvaluacionVulnerabilidadRequest",
     "type": "object"
    },
+   "FechaTerminoResponse": {
+    "properties": {
+     "delay_months": {
+      "title": "Delay Months",
+      "type": "number"
+     },
+     "months_elapsed": {
+      "title": "Months Elapsed",
+      "type": "integer"
+     },
+     "months_remaining_revised": {
+      "title": "Months Remaining Revised",
+      "type": "number"
+     },
+     "on_time_probability": {
+      "title": "On Time Probability",
+      "type": "number"
+     },
+     "planned_duration": {
+      "title": "Planned Duration",
+      "type": "integer"
+     },
+     "revised_duration": {
+      "title": "Revised Duration",
+      "type": "number"
+     }
+    },
+    "required": [
+     "planned_duration",
+     "revised_duration",
+     "months_elapsed",
+     "months_remaining_revised",
+     "delay_months",
+     "on_time_probability"
+    ],
+    "title": "FechaTerminoResponse",
+    "type": "object"
+   },
    "FeedbackRequest": {
     "properties": {
      "comentario": {
@@ -4013,6 +4152,182 @@
      "util"
     ],
     "title": "FeedbackRequest",
+    "type": "object"
+   },
+   "FilaPortafolio": {
+    "properties": {
+     "cpi": {
+      "title": "Cpi",
+      "type": "number"
+     },
+     "cv": {
+      "title": "Cv",
+      "type": "number"
+     },
+     "eac": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Eac"
+     },
+     "icon": {
+      "title": "Icon",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "percent_complete": {
+      "title": "Percent Complete",
+      "type": "number"
+     },
+     "ppi": {
+      "title": "Ppi",
+      "type": "number"
+     },
+     "qpi": {
+      "title": "Qpi",
+      "type": "number"
+     },
+     "rank_cpi": {
+      "title": "Rank Cpi",
+      "type": "integer"
+     },
+     "rank_ppi": {
+      "title": "Rank Ppi",
+      "type": "integer"
+     },
+     "rank_qpi": {
+      "title": "Rank Qpi",
+      "type": "integer"
+     },
+     "rank_score": {
+      "title": "Rank Score",
+      "type": "integer"
+     },
+     "rank_spi": {
+      "title": "Rank Spi",
+      "type": "integer"
+     },
+     "score": {
+      "title": "Score",
+      "type": "number"
+     },
+     "spi": {
+      "title": "Spi",
+      "type": "number"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "sv": {
+      "title": "Sv",
+      "type": "number"
+     },
+     "tcpi": {
+      "title": "Tcpi",
+      "type": "number"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "type",
+     "icon",
+     "cpi",
+     "spi",
+     "qpi",
+     "ppi",
+     "sv",
+     "cv",
+     "tcpi",
+     "eac",
+     "percent_complete",
+     "score",
+     "status",
+     "rank_cpi",
+     "rank_spi",
+     "rank_qpi",
+     "rank_ppi",
+     "rank_score"
+    ],
+    "title": "FilaPortafolio",
+    "type": "object"
+   },
+   "ForecastResponse": {
+    "description": "KPIs proyectados (acotados a [0.5, 1.5]) y el R² de cada regresión lineal.",
+    "properties": {
+     "cpi": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Cpi",
+      "type": "array"
+     },
+     "cpi_r2": {
+      "title": "Cpi R2",
+      "type": "number"
+     },
+     "ppi": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Ppi",
+      "type": "array"
+     },
+     "ppi_r2": {
+      "title": "Ppi R2",
+      "type": "number"
+     },
+     "qpi": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Qpi",
+      "type": "array"
+     },
+     "qpi_r2": {
+      "title": "Qpi R2",
+      "type": "number"
+     },
+     "spi": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Spi",
+      "type": "array"
+     },
+     "spi_r2": {
+      "title": "Spi R2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "cpi",
+     "cpi_r2",
+     "spi",
+     "spi_r2",
+     "qpi",
+     "qpi_r2",
+     "ppi",
+     "ppi_r2"
+    ],
+    "title": "ForecastResponse",
     "type": "object"
    },
    "FuenteAgua": {
@@ -4933,6 +5248,59 @@
     ],
     "title": "MaterialTuberia",
     "type": "string"
+   },
+   "MetaKPI": {
+    "description": "Una entrada de KPI_META: rangos [mín, máx] de cada clasificación.",
+    "properties": {
+     "alert": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Alert",
+      "type": "array"
+     },
+     "critical": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Critical",
+      "type": "array"
+     },
+     "formula": {
+      "title": "Formula",
+      "type": "string"
+     },
+     "good": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Good",
+      "type": "array"
+     },
+     "higher_better": {
+      "title": "Higher Better",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "unit": {
+      "title": "Unit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "formula",
+     "unit",
+     "good",
+     "alert",
+     "critical",
+     "higher_better"
+    ],
+    "title": "MetaKPI",
+    "type": "object"
    },
    "MetodoConcentracion": {
     "enum": [
@@ -7412,6 +7780,34 @@
     "title": "PoblacionResponse",
     "type": "object"
    },
+   "PortafolioResponse": {
+    "properties": {
+     "alerts": {
+      "items": {
+       "$ref": "#/components/schemas/AlertaPortafolio"
+      },
+      "title": "Alerts",
+      "type": "array"
+     },
+     "portfolio": {
+      "$ref": "#/components/schemas/ResumenPortafolio"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/FilaPortafolio"
+      },
+      "title": "Rows",
+      "type": "array"
+     }
+    },
+    "required": [
+     "rows",
+     "portfolio",
+     "alerts"
+    ],
+    "title": "PortafolioResponse",
+    "type": "object"
+   },
    "PortfolioRequest": {
     "properties": {
      "projects": {
@@ -8323,6 +8719,167 @@
     "title": "ResultadosEnsayoInput",
     "type": "object"
    },
+   "ResumenPortafolio": {
+    "description": "Vacío ({}) cuando ninguna obra trae snapshots: por eso todos los campos son opcionales y el endpoint usa\nresponse_model_exclude_unset.",
+    "properties": {
+     "avg_cpi": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Cpi"
+     },
+     "avg_ppi": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Ppi"
+     },
+     "avg_qpi": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Qpi"
+     },
+     "avg_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Score"
+     },
+     "avg_spi": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Spi"
+     },
+     "best_cpi": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Best Cpi"
+     },
+     "best_spi": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Best Spi"
+     },
+     "n_projects": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "N Projects"
+     },
+     "total_bac": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total Bac"
+     },
+     "total_cv": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total Cv"
+     },
+     "total_eac": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total Eac"
+     },
+     "total_sv": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total Sv"
+     },
+     "worst_cpi": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Worst Cpi"
+     },
+     "worst_spi": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Worst Spi"
+     }
+    },
+    "title": "ResumenPortafolio",
+    "type": "object"
+   },
    "ResumenZonasResponse": {
     "properties": {
      "criterio": {
@@ -8356,6 +8913,32 @@
      "vigencia"
     ],
     "title": "ResumenZonasResponse",
+    "type": "object"
+   },
+   "RiesgoResponse": {
+    "properties": {
+     "factors": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Factors",
+      "type": "array"
+     },
+     "level": {
+      "title": "Level",
+      "type": "string"
+     },
+     "score": {
+      "title": "Score",
+      "type": "number"
+     }
+    },
+    "required": [
+     "score",
+     "level",
+     "factors"
+    ],
+    "title": "RiesgoResponse",
     "type": "object"
    },
    "SaludEscombros": {
@@ -8407,6 +8990,29 @@
      "norma_base"
     ],
     "title": "SaludGeoPot",
+    "type": "object"
+   },
+   "SaludGerencia": {
+    "properties": {
+     "base": {
+      "title": "Base",
+      "type": "string"
+     },
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     }
+    },
+    "required": [
+     "estado",
+     "motor",
+     "base"
+    ],
+    "title": "SaludGerencia",
     "type": "object"
    },
    "SaludMotor": {
@@ -8950,6 +9556,117 @@
      "snapshot"
     ],
     "title": "SnapshotKPIRequest",
+    "type": "object"
+   },
+   "SnapshotKPIResponse": {
+    "properties": {
+     "ac": {
+      "title": "Ac",
+      "type": "number"
+     },
+     "clasificacion": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Clasificacion",
+      "type": "object"
+     },
+     "cpi": {
+      "title": "Cpi",
+      "type": "number"
+     },
+     "cv": {
+      "title": "Cv",
+      "type": "number"
+     },
+     "eac": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Eac"
+     },
+     "ev": {
+      "title": "Ev",
+      "type": "number"
+     },
+     "incidents": {
+      "title": "Incidents",
+      "type": "integer"
+     },
+     "percent_complete": {
+      "title": "Percent Complete",
+      "type": "number"
+     },
+     "period": {
+      "title": "Period",
+      "type": "string"
+     },
+     "ppi": {
+      "title": "Ppi",
+      "type": "number"
+     },
+     "pv": {
+      "title": "Pv",
+      "type": "number"
+     },
+     "qpi": {
+      "title": "Qpi",
+      "type": "number"
+     },
+     "quality_pct": {
+      "title": "Quality Pct",
+      "type": "number"
+     },
+     "resultados": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/ResultadoMotor"
+      },
+      "title": "Resultados",
+      "type": "object"
+     },
+     "score_compuesto": {
+      "title": "Score Compuesto",
+      "type": "number"
+     },
+     "spi": {
+      "title": "Spi",
+      "type": "number"
+     },
+     "sv": {
+      "title": "Sv",
+      "type": "number"
+     },
+     "tcpi": {
+      "title": "Tcpi",
+      "type": "number"
+     }
+    },
+    "required": [
+     "period",
+     "pv",
+     "ev",
+     "ac",
+     "cpi",
+     "spi",
+     "qpi",
+     "ppi",
+     "sv",
+     "cv",
+     "tcpi",
+     "eac",
+     "percent_complete",
+     "quality_pct",
+     "incidents",
+     "clasificacion",
+     "score_compuesto",
+     "resultados"
+    ],
+    "title": "SnapshotKPIResponse",
     "type": "object"
    },
    "SolicitudAriete": {
@@ -15848,7 +16565,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/PortafolioResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -15887,7 +16606,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SnapshotKPIResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -15916,7 +16637,13 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "additionalProperties": {
+          "$ref": "#/components/schemas/MetaKPI"
+         },
+         "title": "Response Endpoint Glosario Gerencia Glosario Get",
+         "type": "object"
+        }
        }
       },
       "description": "Successful Response"
@@ -15945,7 +16672,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AnomaliasResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -15984,7 +16713,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/CorrelacionResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -16023,7 +16754,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/FechaTerminoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -16062,7 +16795,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ForecastResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -16101,7 +16836,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/RiesgoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -16130,7 +16867,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludGerencia"
+        }
        }
       },
       "description": "Successful Response"
@@ -19722,7 +20461,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/PortafolioResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -19761,7 +20502,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SnapshotKPIResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -19790,7 +20533,13 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "additionalProperties": {
+          "$ref": "#/components/schemas/MetaKPI"
+         },
+         "title": "Response Endpoint Glosario V1 Gerencia Glosario Get",
+         "type": "object"
+        }
        }
       },
       "description": "Successful Response"
@@ -19819,7 +20568,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AnomaliasResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -19858,7 +20609,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/CorrelacionResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -19897,7 +20650,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/FechaTerminoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -19936,7 +20691,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ForecastResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -19975,7 +20732,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/RiesgoResponse"
+        }
        }
       },
       "description": "Successful Response"
@@ -20004,7 +20763,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/SaludGerencia"
+        }
        }
       },
       "description": "Successful Response"
