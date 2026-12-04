@@ -12,7 +12,7 @@ corpus del proyecto tenía cuatro diferencias con la norma impresa; aquí manda 
 - F.4.3.3-41: kφwe = E·t³/(12(1−μ²))·[3/ho + (π/L)²·19ho/60 + (π/L)⁴·ho³/240]. El corpus la truncó a E·t³/(12(1−μ²)ho).
 - F.4.3.3-39: Lcr = [4π⁴ho(1−μ²)/t³·(Ixf(xo−hx)² + Cwf − (Ixyf²/Iyf)(xo−hx)²) + π⁴ho⁴/720]^¼. El corpus decía 6π⁴
   (el 6 es de compresión, F.4.3.4-24).
-- F.4.3.3-38: en flexión β es un factor de gradiente de momento, 1,0 ≤ 1 + 0,4(L/Lm)^0,7·(1 + M1/M2)^0,7 ≤ 1,3, que
+- F.4.3.3-38: en flexión β es un factor de gradiente de momento, 1,0 ≤ 1 + 0,4(L/Lm)^0,7·(1 − M1/M2)^0,7 ≤ 1,3, que
   puede tomarse 1,0. El corpus le ponía la expresión (Lm/Lcr)^ln(Lm/Lcr) del método simplificado (a).
 - F.4.3.4-21: en compresión, Fd no lleva β. El corpus se lo agregaba.
 - F.4.3.3-42: la impresa trae hx², como el corpus debía decir (el corpus decía «ho²»).
@@ -78,13 +78,14 @@ def _kphi_fg(a: PropiedadesAleta, L: float) -> float:
 
 
 def factor_beta_flexion(L: float, Lm: float, M1_sobre_M2: float | None) -> float:
-    """F.4.3.3-38: 1,0 ≤ 1 + 0,4·(L/Lm)^0,7·(1 + M1/M2)^0,7 ≤ 1,3. M1/M2 > 0 en curvatura sencilla y < 0 en doble.
+    """F.4.3.3-38: 1,0 ≤ 1 + 0,4·(L/Lm)^0,7·(1 − M1/M2)^0,7 ≤ 1,3. M1/M2 > 0 en curvatura sencilla y < 0 en doble
+    (#436: el signo se cotejó con la página impresa; con momento uniforme, M1/M2 = +1, no hay beneficio).
     Sin M1/M2 se toma 1,0, el valor conservador que la norma permite."""
     if M1_sobre_M2 is None:
         return 1.0
     if not (math.isfinite(M1_sobre_M2) and -1.0 <= M1_sobre_M2 <= 1.0):
         raise ValueError(f"M1/M2 = {M1_sobre_M2} fuera de [−1, 1] (F.4.3.3-38).")
-    return min(1.3, max(1.0, 1 + 0.4 * (L / Lm) ** 0.7 * (1 + M1_sobre_M2) ** 0.7))
+    return min(1.3, max(1.0, 1 + 0.4 * (L / Lm) ** 0.7 * (1 - M1_sobre_M2) ** 0.7))
 
 
 @dataclass(frozen=True)

@@ -126,11 +126,14 @@ def test_kphi_fg_usa_hx_y_no_ho():
 # ── Propiedades físicas del distorsional ──────────────────────────────────────────────────────────────────
 
 def test_beta_flexion_f_4_3_3_38():
+    # NSR-10 F.4.3.3-38 impresa: (1 − M1/M2), M1/M2 > 0 en curvatura sencilla (cotejo #436)
     assert factor_beta_flexion(700.0, 2000.0, None) == 1.0                  # conservador, permitido por la norma
-    assert factor_beta_flexion(700.0, 2000.0, -1.0) == 1.0                  # curvatura doble extrema: 1 + 0
-    esperado = 1 + 0.4 * (700 / 2000) ** 0.7 * 1.5 ** 0.7
+    assert factor_beta_flexion(700.0, 2000.0, 1.0) == 1.0                   # momento uniforme: sin beneficio
+    esperado = 1 + 0.4 * (700 / 2000) ** 0.7 * 0.5 ** 0.7
     assert factor_beta_flexion(700.0, 2000.0, 0.5) == pytest.approx(esperado, rel=1e-12)
-    assert factor_beta_flexion(2000.0, 2000.0, 1.0) == 1.3                  # tope superior
+    assert factor_beta_flexion(400.0, 2000.0, -1.0) == pytest.approx(1 + 0.4 * 0.2 ** 0.7 * 2 ** 0.7, rel=1e-12)
+    assert factor_beta_flexion(2000.0, 2000.0, -1.0) == 1.3                 # tope superior, curvatura doble
+    assert factor_beta_flexion(700.0, 2000.0, 1.0) <= factor_beta_flexion(700.0, 2000.0, -1.0)
     with pytest.raises(ValueError):
         factor_beta_flexion(700.0, 2000.0, 1.5)
 
