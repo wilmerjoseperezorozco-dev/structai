@@ -84,7 +84,7 @@ def test_identidad_viga_200_aleatorias():
 
 def test_identidad_columna_200_aleatorias():
     rnd = random.Random(4450)
-    factibles = 0
+    factibles = fuera = 0
     for _ in range(200):
         nivel = rnd.choice(["DMI", "DMO", "DES"])
         comb = [dict(pu_kn=rnd.uniform(100, 3000), m_gravedad_sup_kn_m=rnd.uniform(-80, 80),
@@ -103,10 +103,15 @@ def test_identidad_columna_200_aleatorias():
         mnb = s.nudo.suma_mnb_kn_m if s.nudo else 0.0
         directo = disenar_columna(s.h_mm, s.b_mm, demanda_columna(s), nivel, m, recubrimiento=40, mnb_int=mnb,
                                   mnb_ext=mnb)
-        r = columna_contrato(s)
+        try:
+            r = columna_contrato(s)
+        except ValueError as e:                     # segundo orden > 1,4 × primer orden (C.10.10.2.1, #485)
+            assert "C.10.10.2.1" in str(e) and directo == []
+            fuera += 1
+            continue
         assert sorted(map(_firma_col, directo)) == sorted(map(_salida_col, r.valor.armados))
         factibles += bool(directo)
-    assert 20 < factibles < 200
+    assert 20 < factibles < 200 and fuera < 200
 
 
 def test_viga_a_mano_flexion_y_orden():

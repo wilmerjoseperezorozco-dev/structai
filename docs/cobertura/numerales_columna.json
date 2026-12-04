@@ -255,9 +255,9 @@
       "numeral": "C.10.10.2.1",
       "pagina": 382,
       "etiqueta": "momento total ≤ 1,4 × primer orden",
-      "estado": "pendiente",
+      "estado": "implementado",
       "seguridad": true,
-      "issue": 485
+      "test": "packages/motor-concreto/tests/test_segundo_orden_485.py::test_contrato_responde_error_si_el_segundo_orden_pasa_de_1_4_c_10_10_2_1"
     },
     {
       "numeral": "C.10.10.2.2",
@@ -395,17 +395,17 @@
       "numeral": "C.10.10.7.2",
       "pagina": 384,
       "etiqueta": "k ≥ 1 en pórticos con desplazamiento",
-      "estado": "pendiente",
+      "estado": "implementado",
       "seguridad": true,
-      "issue": 485
+      "test": "packages/motor-concreto/tests/test_segundo_orden_485.py::test_contrato_rechaza_k_menor_que_1_con_desplazamiento_c_10_10_7_2"
     },
     {
       "numeral": "C.10.10.7.3",
       "pagina": 384,
       "etiqueta": "δs por 1/(1−Q) no mayor que 1,5",
-      "estado": "pendiente",
+      "estado": "implementado",
       "seguridad": true,
-      "issue": 485
+      "test": "packages/motor-concreto/tests/test_segundo_orden_485.py::test_contrato_rechaza_delta_s_mayor_que_1_5_c_10_10_7_3"
     },
     {
       "numeral": "C.10.10.7.4",

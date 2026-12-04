@@ -4,14 +4,11 @@ Generado por `scripts/inventario/cobertura_numerales.py` (#473); no editar a man
 
 | Elemento | Numerales | Implementados | Fuera de alcance (declarados) | No aplica | Pendientes | Encabezados |
 |---|---|---|---|---|---|---|
-| [columna DES/DMO (columna.disenar_columna, endpoint /concreto/columna)](numerales_columna.json) | 103 | 34 | 12 | 34 | 9 | 14 |
+| [columna DES/DMO (columna.disenar_columna, endpoint /concreto/columna)](numerales_columna.json) | 103 | 37 | 12 | 34 | 6 | 14 |
 | [viga DES (diseno_viga, sismo_viga, endpoint /concreto/viga)](numerales_viga_des.json) | 76 | 17 | 23 | 9 | 0 | 27 |
 
 ## Pendientes: columna DES/DMO (columna.disenar_columna, endpoint /concreto/columna)
 
-- C.10.10.2.1 (pág. 382): momento total ≤ 1,4 × primer orden — #485
-- C.10.10.7.2 (pág. 384): k ≥ 1 en pórticos con desplazamiento — #485
-- C.10.10.7.3 (pág. 384): δs por 1/(1−Q) no mayor que 1,5 — #485
 - C.21.3.2 (pág. 480): alcance por axial: Pu ≤ Ag·f'c/10 se diseña como viga — #487
 - C.21.3.5.8 (pág. 482): hx ≤ 350 mm en DMO — #486
 - C.21.3.5.11 (pág. 482): s fuera de ℓo ≤ 2 × s usada en ℓo — #486
