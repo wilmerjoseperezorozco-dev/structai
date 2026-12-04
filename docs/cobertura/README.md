@@ -4,7 +4,7 @@ Generado por `scripts/inventario/cobertura_numerales.py` (#473); no editar a man
 
 | Elemento | Numerales | Implementados | Fuera de alcance (declarados) | No aplica | Pendientes | Encabezados |
 |---|---|---|---|---|---|---|
-| [columna DES/DMO (columna.disenar_columna, endpoint /concreto/columna)](numerales_columna.json) | 103 | 33 | 13 | 34 | 9 | 14 |
+| [columna DES/DMO (columna.disenar_columna, endpoint /concreto/columna)](numerales_columna.json) | 103 | 34 | 12 | 34 | 9 | 14 |
 | [viga DES (diseno_viga, sismo_viga, endpoint /concreto/viga)](numerales_viga_des.json) | 76 | 17 | 23 | 9 | 0 | 27 |
 
 ## Pendientes: columna DES/DMO (columna.disenar_columna, endpoint /concreto/columna)

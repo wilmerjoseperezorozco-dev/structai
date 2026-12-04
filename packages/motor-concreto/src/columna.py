@@ -337,6 +337,11 @@ def contar_estribos_col(altura_mm: float, lo: float, s_conf: float, s_fuera: flo
     return n_conf + max(0, math.ceil((altura_mm - 2 * lo) / s_fuera) - 1)
 
 
+def k_lu_sin_desplazamiento_m(dem: DemandaColumna) -> float:
+    """k·ℓu para Pc de δns: min(k·ℓu dado, ℓu máximo), es decir k ≤ 1 (C.10.10.6.3)."""
+    return min(dem.k_lu_max_m, dem.lu_max_m)
+
+
 def momentos_diseno(h: float, b: float, dem: DemandaColumna, m: Materiales) -> Optional[tuple[np.ndarray, float]]:
     """(Mu de diseño por punto, esbeltez) con magnificación; None si la columna es demasiado esbelta o inestable."""
     r = 0.3 * h
@@ -348,7 +353,10 @@ def momentos_diseno(h: float, b: float, dem: DemandaColumna, m: Materiales) -> O
         return np.abs(ms).max(axis=1), esb
     ec = 4700.0 * math.sqrt(m.fc)
     ei = 0.4 * ec * (b * h**3 / 12) / (1 + dem.beta_dns)
-    pc = math.pi**2 * ei / (dem.k_lu_max_m * 1000) ** 2 / 1e3          # kN
+    # δns es el magnificador sin desplazamiento lateral (C.10.10.6): su k es el del elemento arriostrado, ≤ 1, y
+    # C.10.10.6.3 permite 1,0. El k ≥ 1 del pórtico con desplazamiento (C.10.10.7.2) va en la esbeltez y en δs, no aquí
+    # (#492). Si el llamador da k < 1 se respeta.
+    pc = math.pi**2 * ei / (k_lu_sin_desplazamiento_m(dem) * 1000) ** 2 / 1e3   # kN
     pu = np.maximum(dem.P, 0.0)
     den = 1.0 - pu / (PHI_RIGIDEZ * pc)
     if (den <= 0.05).any():

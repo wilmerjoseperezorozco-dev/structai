@@ -350,10 +350,10 @@
     {
       "numeral": "C.10.10.6.3",
       "pagina": 384,
-      "etiqueta": "factor de longitud efectiva k",
-      "estado": "fuera_de_alcance",
+      "etiqueta": "k = 1,0 permitido para δns",
+      "estado": "implementado",
       "seguridad": false,
-      "razon": "k lo aporta el ingeniero"
+      "test": "packages/motor-concreto/tests/test_k_delta_ns_492.py::test_delta_ns_usa_k_sin_desplazamiento_c_10_10_6_3"
     },
     {
       "numeral": "C.10.10.6.4",
