@@ -154,6 +154,9 @@ def viga_contrato(s: SolicitudVigaConcreto) -> sal.ResultadoVigaConcreto:
                               verificaciones=_verifs(x.verificaciones)) for x in disenos]
     avisos = [] if disenos else ["Ningún armado de una capa (barras #4 a #8, estribos #3 o #4) cumple con esta "
                                  "sección y nivel: aumente b o h, o revise las demandas."]
+    if s.demanda.luz_libre_m * 1000 <= 4 * s.h_mm:
+        avisos = ["Con luz libre ℓn ≤ 4h es una viga de gran altura (NSR-10 C.10.7.1): su cortante se diseña con C.11.7 "
+                  "(puntal-tensor), que este motor no cubre. Reduzca h o use otro método."]
     return sal.ResultadoVigaConcreto(
         valor=sal.ValorVigaConcreto(b_mm=s.b_mm, h_mm=s.h_mm, nivel=s.nivel, factible=bool(disenos), armados=armados),
         unidad_si="mm, mm², kN, kN·m",

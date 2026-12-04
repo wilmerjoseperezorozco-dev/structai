@@ -147,6 +147,14 @@ def test_no_factible_lo_dice_sin_inventar():
     assert not r.valor.factible and "esbelta" in r.advertencias[0] and r.valor.diagrama_primer_armado is None
 
 
+def test_viga_de_gran_altura_avisa_c_10_7_1():
+    """C.10.7.1 (#505): con ℓn ≤ 4h no hay armado y el aviso nombra la viga de gran altura, no "aumente h"."""
+    corta = {**VIGA, "demanda": {**VIGA["demanda"], "luz_libre_m": 2.0}}     # 4h = 2,0 m
+    r = viga_contrato(SolicitudVigaConcreto(**corta))
+    assert not r.valor.factible and len(r.advertencias) == 1
+    assert "gran altura" in r.advertencias[0] and "C.10.7.1" in r.advertencias[0] and "aumente" not in r.advertencias[0]
+
+
 def test_des_sin_nudo_se_rechaza():
     with pytest.raises(ValidationError, match="C.21.6.2.2"):
         SolicitudColumnaConcreto(**{**COLUMNA, "nivel": "DES"})
