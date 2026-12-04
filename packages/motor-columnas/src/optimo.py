@@ -69,6 +69,7 @@ class _Cand:
     evaluar: Callable[[float, float], ResultadoColumna]
     area: float
     i_min: float
+    rasgos: tuple = ()          # parámetros geométricos de la sección (entradas del sustituto de F2)
 
 
 def _rango(a: float, b: float, paso: float) -> Iterator[float]:
@@ -88,7 +89,7 @@ def candidatos(familia: Familia, forma: Forma, m: Materiales, beta_dns: float = 
                         sec = _s.tubo_circular(d, t)
                         out.append(_Cand(f"tubo Ø{d:.0f}×{t:.0f}", sec.area * 1e-6 * RHO_ACERO,
                                          lambda k, l, sec=sec, d=d, t=t: _f.acero_laminado(sec, "tubo_circular", {"D/t": d / t}, m.fy, k, l),
-                                         sec.area, sec.i_min))
+                                         sec.area, sec.i_min, (d, t)))
         elif forma == "tubo_rectangular":
             for b in _rango(60, 500, 10):
                 for t in ESPESORES_TUBO:
@@ -96,7 +97,7 @@ def candidatos(familia: Familia, forma: Forma, m: Materiales, beta_dns: float = 
                         sec = _s.tubo_rectangular(b, b, t)
                         out.append(_Cand(f"tubo □{b:.0f}×{t:.0f}", sec.area * 1e-6 * RHO_ACERO,
                                          lambda k, l, sec=sec, b=b, t=t: _f.acero_laminado(sec, "tubo_rectangular", {"pared": (b - 3 * t) / t}, m.fy, k, l),
-                                         sec.area, sec.i_min))
+                                         sec.area, sec.i_min, (b, t)))
         elif forma == "perfil_i":
             for d in _rango(100, 600, 50):
                 for bf in _rango(100, 400, 50):
@@ -107,7 +108,7 @@ def candidatos(familia: Familia, forma: Forma, m: Materiales, beta_dns: float = 
                                 esb = {"aleta": bf / (2 * tf), "alma": (d - 2 * tf) / tw}
                                 out.append(_Cand(f"I {d:.0f}×{bf:.0f} tf{tf:.0f} tw{tw:.0f}", sec.area * 1e-6 * RHO_ACERO,
                                                  lambda k, l, sec=sec, esb=esb: _f.acero_laminado(sec, "perfil_i", esb, m.fy, k, l),
-                                                 sec.area, sec.i_min))
+                                                 sec.area, sec.i_min, (d, bf, tf, tw)))
     elif familia == "cfst":
         if forma == "tubo_circular":
             for d in _rango(100, 600, 10):
@@ -117,7 +118,7 @@ def candidatos(familia: Familia, forma: Forma, m: Materiales, beta_dns: float = 
                         masa = (ac.area * RHO_ACERO + cc.area * m.wc) * 1e-6
                         out.append(_Cand(f"CFST Ø{d:.0f}×{t:.0f}", masa,
                                          lambda k, l, ac=ac, cc=cc, d=d, t=t: _f.cfst("tubo_circular", ac, cc, d / t, m.fy, m.fc, m.wc, k, l),
-                                         ac.area + cc.area, ac.i_min + cc.i_min))
+                                         ac.area + cc.area, ac.i_min + cc.i_min, (d, t)))
         elif forma == "tubo_rectangular":
             for b in _rango(100, 500, 10):
                 for t in ESPESORES_TUBO:
@@ -126,7 +127,7 @@ def candidatos(familia: Familia, forma: Forma, m: Materiales, beta_dns: float = 
                         masa = (ac.area * RHO_ACERO + cc.area * m.wc) * 1e-6
                         out.append(_Cand(f"CFST □{b:.0f}×{t:.0f}", masa,
                                          lambda k, l, ac=ac, cc=cc, b=b, t=t: _f.cfst("tubo_rectangular", ac, cc, (b - 3 * t) / t, m.fy, m.fc, m.wc, k, l),
-                                         ac.area + cc.area, ac.i_min + cc.i_min))
+                                         ac.area + cc.area, ac.i_min + cc.i_min, (b, t)))
     elif familia == "madera":
         if m.fc_madera is None or m.e_min_madera is None or m.densidad_madera is None:
             raise ValueError("madera: faltan fc_madera, e_min_madera o densidad_madera (no se asumen)")
@@ -135,13 +136,13 @@ def candidatos(familia: Familia, forma: Forma, m: Materiales, beta_dns: float = 
                 sec = _s.rectangular(b, b)
                 out.append(_Cand(f"madera {b:.0f}×{b:.0f}", sec.area * 1e-6 * m.densidad_madera,
                                  lambda k, l, sec=sec: _f.madera(sec, m.tipo_madera, m.fc_madera, m.e_min_madera, k, l),
-                                 sec.area, sec.i_min))
+                                 sec.area, sec.i_min, (b,)))
         elif forma == "circular":
             for d in _rango(60, 400, 10):
                 sec = _s.circular(d)
                 out.append(_Cand(f"madera Ø{d:.0f}", sec.area * 1e-6 * m.densidad_madera,
                                  lambda k, l, sec=sec: _f.madera(sec, "rolliza", m.fc_madera, m.e_min_madera, k, l),
-                                 sec.area, sec.i_min))
+                                 sec.area, sec.i_min, (d,)))
     elif familia == "guadua":
         if m.fc_guadua is None or m.e05_guadua is None or m.densidad_guadua is None:
             raise ValueError("guadua: faltan fc_guadua, e05_guadua o densidad_guadua (no se asumen)")
@@ -154,7 +155,7 @@ def candidatos(familia: Familia, forma: Forma, m: Materiales, beta_dns: float = 
                             out.append(_Cand(f"{n} culmo(s) Ø{de:.0f}×{t:.0f}{' unidos' if unidos else ''}",
                                              sec.area * 1e-6 * m.densidad_guadua,
                                              lambda k, l, sec=sec, n=n: _f.guadua(sec, n, m.fc_guadua, m.e05_guadua, k, l),
-                                             sec.area, sec.i_min))
+                                             sec.area, sec.i_min, (de, t, n, float(unidos))))
     elif familia == "concreto":
         if forma == "rectangular":
             col = _co._mc()
@@ -168,7 +169,7 @@ def candidatos(familia: Familia, forma: Forma, m: Materiales, beta_dns: float = 
                         out.append(_Cand(f"concreto {lado:.0f}×{lado:.0f}, {sec.n_barras}#{dia}", masa,
                                          lambda k, l, lado=lado, n_cara=n_cara, dia=dia: _co.concreto(
                                              lado, n_cara, dia, m.fc, m.fy_barras, k, l, beta_dns),
-                                         lado * lado, lado ** 4 / 12))
+                                         lado * lado, lado ** 4 / 12, (lado, n_cara, col.DIAMETRO_MM[dia])))
     if not out:
         raise ValueError(f"combinación familia/forma no soportada: {familia}/{forma}")
     return out

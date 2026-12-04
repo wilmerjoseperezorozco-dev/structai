@@ -103,3 +103,11 @@ def test_borde_de_rejilla_se_marca():
     o = op.optimo("cfst", "tubo_circular", 2.0, 1.0, 5, 2, M)
     assert o.en_borde_rejilla
     assert not op.optimo("acero_laminado", "tubo_circular", 3.0, 1.0, 600, 300, M).en_borde_rejilla
+
+
+@pytest.mark.parametrize("familia,forma", [("acero_laminado", "perfil_i"), ("cfst", "tubo_rectangular"),
+                                           ("madera", "rectangular"), ("guadua", "culmos"), ("concreto", "rectangular")])
+def test_cada_candidato_trae_sus_rasgos_geometricos(familia, forma):
+    """Los rasgos (parámetros de la sección) alimentan el arnés de F2 y la futura F3; deben ser positivos y finitos."""
+    for c in op.candidatos(familia, forma, M)[:50]:
+        assert c.rasgos and all(math.isfinite(x) and x >= 0 for x in c.rasgos)
