@@ -210,6 +210,7 @@ def columna_contrato(s: SolicitudColumnaConcreto) -> sal.ResultadoColumnaConcret
         armados.append(sal.ArmadoColumna(barra=x.dia, n_por_cara=x.n_cara, n_barras=x.n_barras, ast_mm2=sec.ast,
                                          cuantia=sec.rho, estribo=x.estribo, s_confinamiento_mm=x.s_conf,
                                          s_fuera_mm=x.s_fuera, lo_mm=x.lo_mm, n_estribos=x.n_estribos,
+                                         ganchos_por_estribo=x.ganchos_por_estribo, n_ganchos=x.n_ganchos,
                                          verificaciones=_verifs(x.verificaciones)))
     valor = dict(h_mm=s.h_mm, b_mm=s.b_mm, nivel=s.nivel, esbeltez_klu_r=esb, factible=bool(disenos), armados=armados)
     if disenos:
@@ -243,8 +244,8 @@ def columna_contrato(s: SolicitudColumnaConcreto) -> sal.ResultadoColumnaConcret
         supuestos=["Flexo-compresión uniaxial en el plano de h; el biaxial no está implementado.",
                    "Refuerzo simétrico perimetral; Vc sin beneficio de la compresión axial (conservador).",
                    "k lo aporta el ingeniero y gobierna la esbeltez y δs; δns usa k ≤ 1 (C.10.10.6.3). Cm = 1,0 (conservador).",
-                   "Ganchos suplementarios en todas las barras del perímetro (el cortante y hx los suponen); sus cantidades no "
-                   "se incluyen en el armado devuelto.",
+                   "Ganchos suplementarios en todas las barras intermedias del perímetro (el cortante y hx los suponen): "
+                   "se reportan en ganchos_por_estribo y n_ganchos, en cada estribo dentro y fuera de ℓo (#488).",
                    "Sin empalmes: los traslapos van en la mitad central y como empalmes de tracción "
                    "(C.21.6.3.2, C.21.3.5.3); el motor no los diseña.",
                    "No cubre columnas que soportan elementos rígidos discontinuos, como muros (C.21.6.4.6, C.21.3.5.13).",
