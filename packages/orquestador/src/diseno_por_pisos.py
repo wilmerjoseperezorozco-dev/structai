@@ -53,6 +53,7 @@ SUPUESTOS = (
     "El MILP usa la razón deriva/cortante de piso medida en pórticos uniformes (sustituto de cortante) y la corrige con lo medido en cada verificación; el resultado es la mejor asignación verificada, no un óptimo global demostrado.",
     "Verificación exacta con análisis matricial del pórtico real; diseño por piso de arriba hacia abajo, la columna fuerte–viga débil se verifica contra la columna superior ya diseñada. El nudo de la base no se verifica.",
     "Cara de la viga: ancho de nudo = menor de las dos columnas adyacentes (conservador en momento).",
+    "Nudo DES de la cabeza del piso j (#418) con la columna del piso j.",
 ) + _di.SUPUESTOS[2:]
 
 
@@ -295,6 +296,8 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
             continue
         mejor = None
         for c_viga, dv in baratos:
+            if cap == "DES" and _di.nudos_des(dv, s.c, mat, max(p.alturas_piso_m), nx) > 1.0:   # #418, nudo en la cabeza del piso j
+                continue
             mneg, mpos = _di._mn_viga(dv, mat)
             cols = _col.disenar_columna(s.c, s.c, dem_c, cap, mat, recubrimiento=p.recubrimiento_mm,
                                         mnb_int=mneg + mpos, mnb_ext=max(mneg, mpos), cv_sup=cv_sup)

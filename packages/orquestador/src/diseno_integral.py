@@ -34,12 +34,14 @@ from .diseno_inverso import FC_MPA_POR_CALIDAD
 
 cargar_motor("motor-concreto", "motor_concreto")
 _col = importlib.import_module("motor_concreto.columna")
+_nudo = importlib.import_module("motor_concreto.nudo")
 _dv, _viga, _cant, _cb, _pt, _cc = _dp._dv, _dp._viga, _dp._cant, _dp._cb, _dp._pt, _dp._cc
 
 COLUMNAS_MM = tuple(range(300, 751, 50))
 VIGAS_POR_SECCION = 3                    # diseños de viga más baratos que se prueban contra la columna
 Q_MAX = 1.0 / 3.0                        # δs ≤ 1,5 (ACI 318-08 10.10.7.? : por encima se exige análisis de segundo orden)
 PARIDAD_MAX = 1e-6
+VCOL_COMPATIBLE = True                   # #418: Vcol = ΣMpr/H de las vigas; False → Vcol = 0 (solo para medir sensibilidad)
 
 SUPUESTOS = _dp.SUPUESTOS[:1] + (
     "Una sola sección de columna cuadrada y una de viga en todo el pórtico; el óptimo es el mínimo sobre la rejilla declarada, no un óptimo continuo.",
@@ -47,7 +49,11 @@ SUPUESTOS = _dp.SUPUESTOS[:1] + (
     "Columna fuerte–viga débil (C.21.6.2.2, DES): ΣMnb = Mn⁻ + Mn⁺ en nudo interior y el mayor de ambos en nudo exterior, sin aporte de losa (conservador); ΣMnc con la Pu más desfavorable de las combinaciones con E.",
     "Esbeltez: k de Jackson–Moreland (base empotrada ψ=1), magnificación δns (Cm=1) y δs = 1/(1−Q) con Q por entrepiso; rechaza Q > 1/3 y kℓu/r > 100. Magnificación y límite δs ≤ 1,5 (Q ≤ 1/3) verificados en C.10.10.6/.7; el k de Jackson–Moreland (nomograma) no está en el corpus.",
     "Pn,max 0,75 verificado (C.10.3.6.2, C.10-2). Ash en DES (C.21-7/-8) y Mpr=1,25fy verificados (C.21.6.4.4, notación C.2). so y ℓo en DMO verificados (C.21.3.5.6).",
-    "Costo = vigas + columnas, costo directo APU (Barranquilla 2026). No se diseñan nudos (C.21.7), cimentación, losas ni empalmes.",
+    "Nudos DES (C.21.7.2.1, C.21.7.4.1, φ = 0,85 de C.9.3.4(c); #418): Vu = 1,25·fy·(As⁻ + As⁺) en nudo interior y el mayor en "
+    "exterior, menos Vcol = ΣMpr/H con la mayor altura de piso; sin vigas transversales (pórtico plano): nudo interior con "
+    "dos caras opuestas (γ = 1,2) si bw ≥ 0,75·c, si no γ = 1,0; nudo exterior γ = 1,0; viga centrada. No se verifican el "
+    "refuerzo transversal ni el anclaje en el nudo (C.21.7.3, C.21.7.5).",
+    "Costo = vigas + columnas, costo directo APU (Barranquilla 2026). No se diseñan cimentación, losas ni empalmes.",
 ) + _dp.SUPUESTOS[-1:]
 
 
@@ -103,6 +109,29 @@ def _mn_viga(d, m) -> tuple[float, float]:
     dd = _dv._d(d.h, d.dia, d.estribo_dia, 40.0)
     a = _viga.AREA_MM2[d.dia]
     return (_dv._mn_nominal(d.n_sup * a, d.b, dd, m.fc, m.fy)[0], _dv._mn_nominal(d.n_inf * a, d.b, dd, m.fc, m.fy)[0])
+
+
+def nudos_des(dv, c: float, mat, h_max_m: float, nx: int) -> float:
+    """Mayor utilización Vu/φVn de los nudos del pórtico plano DES (#418); > 1 = no cumple. nx: número de ejes de columna."""
+    a = _viga.AREA_MM2[dv.dia]
+    as_neg, as_pos = dv.n_sup * a, dv.n_inf * a
+    dd = _dv._d(dv.h, dv.dia, dv.estribo_dia, 40.0)
+    mpr = [_dv._mn_nominal(x, dv.b, dd, mat.fc, _nudo.FACTOR_FY_PROBABLE * mat.fy)[0] for x in (as_neg, as_pos)]
+    util = 0.0
+    casos = [("ext", "otro")]
+    if nx > 2:
+        casos.append(("int", "tres_caras_o_dos_opuestas" if dv.b >= 0.75 * c else "otro"))
+    for tipo, conf in casos:
+        if tipo == "int":
+            vcol = (mpr[0] + mpr[1]) / h_max_m * 1000 if VCOL_COMPATIBLE else 0.0
+            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, confinamiento=conf,
+                                    as_neg_izq=as_neg, as_pos_izq=as_pos, as_neg_der=as_neg, as_pos_der=as_pos, vcol_n=vcol)
+        else:
+            vcol = max(mpr) / h_max_m * 1000 if VCOL_COMPATIBLE else 0.0
+            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, confinamiento=conf,
+                                    as_neg_izq=as_neg, as_pos_izq=as_pos, vcol_n=vcol)
+        util = max(util, r.utilizacion)
+    return util
 
 
 def _ks(p, c: float, b_v: float, h_v: float, nx: int, fc: float):
@@ -230,6 +259,8 @@ def diseno_integral(p: _dp.ProyectoPortico, top: int = 5, *, columnas_mm=COLUMNA
                 continue
             mejor = None
             for c_viga, dv in baratos:
+                if cap == "DES" and nudos_des(dv, float(c), mat, max(p.alturas_piso_m), nx) > 1.0:
+                    continue
                 mneg, mpos = _mn_viga(dv, mat)
                 cols = _col.disenar_columna(float(c), float(c), dem_c, cap, mat, recubrimiento=p.recubrimiento_mm,
                                             mnb_int=mneg + mpos, mnb_ext=max(mneg, mpos))
