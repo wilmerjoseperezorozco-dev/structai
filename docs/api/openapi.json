@@ -8148,7 +8148,7 @@
     "additionalProperties": false,
     "properties": {
      "fc_mpa": {
-      "description": "f'c (C.1.1.1: mínimo 17 MPa; DES ≥ 21 MPa, C.21.1.4.2)",
+      "description": "f'c (C.1.1.1: mínimo 17 MPa; DMO y DES ≥ 21 MPa, C.21.1.4.2)",
       "maximum": 56.0,
       "minimum": 17.0,
       "title": "Fc Mpa",
