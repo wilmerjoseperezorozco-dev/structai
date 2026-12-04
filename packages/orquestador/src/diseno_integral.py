@@ -54,7 +54,11 @@ SUPUESTOS = _dp.SUPUESTOS[:1] + (
     "dos caras opuestas (γ = 1,2) si bw ≥ 0,75·c, si no γ = 1,0; nudo exterior γ = 1,0; viga centrada. Refuerzo "
     "transversal del nudo DES (C.21.7.3.1, #418): el mismo estribo y ganchos de la columna con Ash de C-21-7/-8 y s de "
     "C.21.6.4.3, ⌈h_viga/s⌉ juegos en cada nudo, sumados al costo; sin la reducción de C.21.7.3.2 porque en el pórtico "
-    "plano no se conocen las vigas transversales. No se verifica el anclaje en el nudo (C.21.7.5).",
+    "plano no se conocen las vigas transversales. Nudos DMO (C.21.3.5.12 → C.11.10.2, #516): Av ≥ Av,min de C.11-13 con "
+    "el estribo y los ganchos de la columna y s ≤ so de C.21.3.5.6 (C.11.10 no fija separación), ⌈h_viga/s⌉ juegos "
+    "sumados al costo. Anclaje de las barras de viga con gancho de 90° en el nudo exterior (#516): ℓdh de C.21.7.5.1 "
+    "(DES) o de C.12.5.2 sin los factores de C.12.5.3 (DMO) ≤ c − recubrimiento; si no cabe, se descarta la viga. En "
+    "DMI no se verifican nudos ni anclaje.",
     "Costo = vigas + columnas, costo directo APU (Barranquilla 2026). No se diseñan cimentación, losas ni empalmes.",
 ) + _dp.SUPUESTOS[-1:]
 
@@ -73,7 +77,7 @@ class CandidatoIntegral:
     q_max: float
     razon_scwb: float                    # menor ΣMnc/(1,2·ΣMnb); NaN si no aplica (DMI/DMO)
     demanda_viga: object = None
-    juegos_nudo: int = 0                 # juegos de estribo dentro de cada nudo DES (C.21.7.3, #418); 0 en DMI/DMO
+    juegos_nudo: int = 0                 # juegos de estribo dentro de cada nudo: DES C.21.7.3 (#418), DMO C.11.10.2 (#516); 0 en DMI
 
 
 @dataclass(frozen=True)
@@ -115,12 +119,30 @@ def refuerzo_nudo_des(dc, dv, mat, rec: float, cuatro_caras: bool = False):
                                            bw_max=dv.b, recubrimiento=rec)
 
 
+def refuerzo_nudo_dmo(dc, dv, mat):
+    """Refuerzo transversal del nudo DMO (C.21.3.5.12 → C.11.10.2) con el estribo de la columna dc y la viga dv (#516)."""
+    return _nudo.refuerzo_transversal_nudo_dmo(h=dc.h, b=dc.b, n_cara=dc.n_cara, dia=dc.dia, estribo=dc.estribo,
+                                               fc=mat.fc, fyt=mat.fyt, h_viga_max=dv.h)
+
+
 def _juegos_nudo(cap: str, dc, dv, mat, rec: float) -> Optional[int]:
-    """Juegos del nudo para el costo: 0 fuera de DES; None si el nudo no cumple C.21.7.3 (candidato descartado)."""
-    if cap != "DES":
+    """Juegos del nudo para el costo: DES C.21.7.3 (#418), DMO C.11.10.2 (#516), 0 en DMI; None si el nudo no cumple
+    (candidato descartado)."""
+    if cap == "DES":
+        r = refuerzo_nudo_des(dc, dv, mat, rec)
+    elif cap == "DMO":
+        r = refuerzo_nudo_dmo(dc, dv, mat)
+    else:
         return 0
-    r = refuerzo_nudo_des(dc, dv, mat, rec)
     return r.n_juegos if r.cumple else None
+
+
+def anclaje_nudo(cap: str, dv, c: float, mat, rec: float) -> bool:
+    """Anclaje con gancho de 90° de las barras de la viga en el nudo exterior (C.21.7.5.1 en DES, C.12.5 en DMO; #516).
+    True en DMI (no se verifica)."""
+    if cap not in ("DES", "DMO"):
+        return True
+    return _nudo.anclaje_gancho_nudo(nivel=cap, dia=dv.dia, fy=mat.fy, fc=mat.fc, hc=c, recubrimiento=rec).cumple
 
 
 def _mn_viga(d, m) -> tuple[float, float]:
@@ -278,6 +300,8 @@ def diseno_integral(p: _dp.ProyectoPortico, top: int = 5, *, columnas_mm=COLUMNA
                 continue
             mejor = None
             for c_viga, dv in baratos:
+                if not anclaje_nudo(cap, dv, float(c), mat, p.recubrimiento_mm):
+                    continue
                 if cap == "DES" and nudos_des(dv, float(c), mat, max(p.alturas_piso_m), nx) > 1.0:
                     continue
                 mneg, mpos = _mn_viga(dv, mat)

@@ -76,31 +76,62 @@ def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str
         ecuacion="Vs = (Sa/R)·W; Vu = max(1.2D + 1.6L, 1.2D + 1.0E + 1.0L) con E = Σ fuerzas de piso",
         referencia_normativa="NSR-10 B.2.4 (combinaciones de carga), A.4.3 (fuerza horizontal equivalente)",
         supuestos=base, en_borde_dominio=False, advertencias=[_ADV_DEMANDA, _ADV_ZONA] + adv_xi)
-    u = float(chequeo["utilizacion"])
-    out["verificacion_cortante_nudo"] = ResultadoMotor(
-        valor={"Vu_kN": chequeo["Vu_nudo_kN"], "phi_Vn_kN": chequeo["phi_Vn_kN"], "gamma": chequeo["gamma"],
-               "bj_mm": chequeo["bj_mm"], "Aj_mm2": chequeo["Aj_mm2"], "utilizacion": u,
-               "cumple": bool(chequeo["cumple_cortante"])},
-        unidad_si="kN",
-        ecuacion="Vu = 1.25·fy·máx(As⁻izq + As⁺der; As⁻der + As⁺izq) − Vcol; φVn = 0.85·γ·√f'c·hc·bj",
-        referencia_normativa=_REF_NUDO, supuestos=sup_nudo,
-        en_borde_dominio=bool(0.9 <= u <= 1.1),
-        advertencias=[_ADV_CONFINAMIENTO, _ADV_FIRMA])
-    out["refuerzo_transversal_nudo"] = ResultadoMotor(
-        valor={"s_mm": chequeo["s_nudo_mm"], "juegos_en_nudo": chequeo["juegos_en_nudo"],
-               "Ash_req_mm2": chequeo["Ash_req_mm2"], "Ash_prov_mm2": chequeo["Ash_prov_mm2"],
-               "reducido_c21732": bool(chequeo["refuerzo_reducido_c21732"]),
-               "cumple": bool(chequeo["cumple_refuerzo"])},
-        unidad_si="mm y mm²",
-        ecuacion="Ash ≥ máx(0.3·s·bc·f'c/fyt·(Ag/Ach − 1); 0.09·s·bc·f'c/fyt) (la mitad con cuatro caras confinadas); "
-                 "s ≤ mín(c/4; 6·db; so) o 150 mm con cuatro caras; juegos = ⌈h_viga/s⌉",
-        referencia_normativa="NSR-10 C.21.7.3.1, C.21.7.3.2, C.21.7.3.3, C.21.6.4.2, C.21.6.4.3, C.21.6.4.4(b), C.21.6.4.7",
-        supuestos=[f"estribo #{e.estribo_col} de la columna con una rama en cada una de las {e.n_cara} barras #{e.dia_col} "
-                   "por cara", f"recubrimiento libre {e.recubrimiento:g} mm",
-                   "la reducción de C.21.7.3.2 se aplica solo si el confinamiento declarado es «cuatro_caras»"],
-        en_borde_dominio=False,
-        advertencias=["Los juegos se cuentan dentro de la altura de la viga menos alta, del lado seguro; el anclaje de "
-                      "las barras en el nudo (C.21.7.5) no se verifica.", _ADV_FIRMA])
+    if chequeo["nivel"] == "DES":
+        u = float(chequeo["utilizacion"])
+        out["verificacion_cortante_nudo"] = ResultadoMotor(
+            valor={"Vu_kN": chequeo["Vu_nudo_kN"], "phi_Vn_kN": chequeo["phi_Vn_kN"], "gamma": chequeo["gamma"],
+                   "bj_mm": chequeo["bj_mm"], "Aj_mm2": chequeo["Aj_mm2"], "utilizacion": u,
+                   "cumple": bool(chequeo["cumple_cortante"])},
+            unidad_si="kN",
+            ecuacion="Vu = 1.25·fy·máx(As⁻izq + As⁺der; As⁻der + As⁺izq) − Vcol; φVn = 0.85·γ·√f'c·hc·bj",
+            referencia_normativa=_REF_NUDO, supuestos=sup_nudo,
+            en_borde_dominio=bool(0.9 <= u <= 1.1),
+            advertencias=[_ADV_CONFINAMIENTO, _ADV_FIRMA])
+        out["refuerzo_transversal_nudo"] = ResultadoMotor(
+            valor={"s_mm": chequeo["s_nudo_mm"], "juegos_en_nudo": chequeo["juegos_en_nudo"],
+                   "Ash_req_mm2": chequeo["Ash_req_mm2"], "Ash_prov_mm2": chequeo["Ash_prov_mm2"],
+                   "reducido_c21732": bool(chequeo["refuerzo_reducido_c21732"]),
+                   "cumple": bool(chequeo["cumple_refuerzo"])},
+            unidad_si="mm y mm²",
+            ecuacion="Ash ≥ máx(0.3·s·bc·f'c/fyt·(Ag/Ach − 1); 0.09·s·bc·f'c/fyt) (la mitad con cuatro caras confinadas); "
+                     "s ≤ mín(c/4; 6·db; so) o 150 mm con cuatro caras; juegos = ⌈h_viga/s⌉",
+            referencia_normativa="NSR-10 C.21.7.3.1, C.21.7.3.2, C.21.7.3.3, C.21.6.4.2, C.21.6.4.3, C.21.6.4.4(b), C.21.6.4.7",
+            supuestos=[f"estribo #{e.estribo_col} de la columna con una rama en cada una de las {e.n_cara} barras #{e.dia_col} "
+                       "por cara", f"recubrimiento libre {e.recubrimiento:g} mm",
+                       "la reducción de C.21.7.3.2 se aplica solo si el confinamiento declarado es «cuatro_caras»"],
+            en_borde_dominio=False,
+            advertencias=["Los juegos se cuentan dentro de la altura de la viga menos alta, del lado seguro.", _ADV_FIRMA])
+    else:
+        out["refuerzo_transversal_nudo"] = ResultadoMotor(
+            valor={"s_mm": chequeo["s_nudo_mm"], "juegos_en_nudo": chequeo["juegos_en_nudo"],
+                   "Av_min_mm2": chequeo["Ash_req_mm2"], "Av_prov_mm2": chequeo["Ash_prov_mm2"],
+                   "cumple": bool(chequeo["cumple_refuerzo"])},
+            unidad_si="mm y mm²",
+            ecuacion="Av ≥ máx(0.062·√f'c; 0.35)·bw·s/fyt con bw = lado mayor de la columna; s ≤ so = mín(8·db; 16·dest; "
+                     "c/3; 150); juegos = ⌈h_viga/s⌉",
+            referencia_normativa="NSR-10 C.21.3.5.12, C.11.10.2, C.11-13, C.21.3.5.6",
+            supuestos=sup_nudo[:2] + [
+                f"estribo #{e.estribo_col} de la columna con una rama en cada una de las {e.n_cara} barras #{e.dia_col} por cara",
+                "C.11.10 no fija separación: se continúa so del tramo confinado de la columna DMO (supuesto, #516)",
+                "el nudo es parte del sistema de resistencia sísmica: la excepción de C.11.10.2 no aplica"],
+            en_borde_dominio=False,
+            advertencias=["En DMO la NSR-10 no pide chequeo de cortante del nudo (C.21.3.5.12 remite a C.11.10); los "
+                          "juegos se cuentan en la altura de la viga más alta.", _ADV_FIRMA])
+    if chequeo["ldh_gancho_mm"] is not None:
+        des = chequeo["nivel"] == "DES"
+        out["anclaje_gancho_nudo"] = ResultadoMotor(
+            valor={"ldh_mm": chequeo["ldh_gancho_mm"], "disponible_mm": chequeo["disponible_gancho_mm"],
+                   "cumple": bool(chequeo["cumple_anclaje"])},
+            unidad_si="mm",
+            ecuacion=("ℓdh = máx(8·db; 150; fy·db/(5.4·√f'c))" if des else
+                      "ℓdh = máx(8·db; 150; 0.24·fy/√f'c·db)") + " ≤ hc − recubrimiento",
+            referencia_normativa="NSR-10 C.21.7.5.1 (C-21-9)" if des else "NSR-10 C.12.5.1, C.12.5.2",
+            supuestos=[f"barra #{e.dia_viga} de la viga con gancho estándar de 90° en concreto de peso normal",
+                       "nudo exterior (no hay viga en la cara opuesta): las barras terminan en el nudo",
+                       f"gancho dentro del núcleo de la columna: disponible = hc − {e.recubrimiento:g} mm"]
+                      + ([] if des else ["sin los factores de reducción de C.12.5.3 (lado seguro)"]),
+            en_borde_dominio=False,
+            advertencias=["Barras rectas que terminan en el nudo (C.21.7.5.2/.3) no se verifican.", _ADV_FIRMA])
     return out
 
 

@@ -622,7 +622,7 @@
       "etiqueta": "refuerzo transversal en el nudo DMO",
       "estado": "fuera_de_alcance",
       "seguridad": true,
-      "razon": "el motor no diseña el nudo",
+      "razon": "el diseño de columna no diseña el nudo; C.11.10.2 se verifica en motor-concreto nudo.py, en los orquestadores DMO y en /estructural/analizar-nudo (#516)",
       "declarado_en": {
         "archivo": "packages/motor-concreto/src/contrato_elementos.py",
         "texto": "No verifica el nudo viga-columna"

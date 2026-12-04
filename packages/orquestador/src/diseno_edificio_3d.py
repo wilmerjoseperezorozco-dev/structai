@@ -65,11 +65,14 @@ LIM_FRAGIL, LIM_NO_FRAGIL = 480.0, 240.0                # Tabla C.9.5(b): despu�
 H_MIN_AMBOS_CONT, H_MIN_UN_EXTREMO = 21.0, 18.5          # Tabla C.9.5(a), vigas (informativa: no aplica con divisiones frágiles)
 
 NO_VERIFICA = (
-    "Nudos viga-columna: anclaje de barras en el nudo (C.21.7.5) y, en DMO, el refuerzo transversal del nudo (C.21.3.5.12, "
-    "que remite a C.11.10). En DES sí se verifican (#418) el cortante (C.21.7.4.1: Vu con 1,25·fy de las vigas menos "
-    "Vcol = ΣMpr/H con la mayor altura de piso, caras confinadas por vigas con bw ≥ 0,75·c, viga centrada) y el refuerzo "
-    "transversal (C.21.7.3: el estribo y los ganchos de la columna, ⌈h_viga/s⌉ juegos por nudo sumados a las cantidades; "
-    "mitad de Ash y s ≤ 150 mm en los nudos interiores con vigas de bw ≥ 0,75·c en las cuatro caras).",
+    "Nudos viga-columna: barras de viga rectas que terminan en el nudo (C.21.7.5.2/.3; los motores anclan con gancho), "
+    "nudos de pórticos DMI y concreto liviano. Sí se verifican: en DES (#418) el cortante (C.21.7.4.1: Vu con 1,25·fy de "
+    "las vigas menos Vcol = ΣMpr/H con la mayor altura de piso, caras confinadas por vigas con bw ≥ 0,75·c, viga centrada) "
+    "y el refuerzo transversal (C.21.7.3: el estribo y los ganchos de la columna, ⌈h_viga/s⌉ juegos por nudo sumados a "
+    "las cantidades; mitad de Ash y s ≤ 150 mm en los nudos interiores con vigas de bw ≥ 0,75·c en las cuatro caras); en "
+    "DMO (#516) el refuerzo transversal de C.21.3.5.12 → C.11.10.2 (Av,min de C.11-13, s ≤ so de C.21.3.5.6 porque "
+    "C.11.10 no fija separación); en DES y DMO (#516) el anclaje con gancho de 90° de la viga en el nudo exterior "
+    "(C.21.7.5.1 o C.12.5.2 sin los factores de C.12.5.3, dentro de c − recubrimiento).",
     "Losas, escaleras, cimentación, muros y elementos no estructurales.",
     "Viento (Título B.6), empuje de tierras, cargas de construcción y cargas verticales sísmicas (A.3.6.13).",
     "Carga viva alternada combinada con sismo: los patrones de C.8.11.2 se aplican solo en 1.2D+1.6L.",
@@ -716,11 +719,21 @@ def nudos_des_3d(d, c: float, mat, rec: float, h_max_m: float, nx: int, ny: int)
     return peor, donde
 
 
-def refuerzo_nudos_3d(dc, dv, mat, rec: float, nx: int, ny: int) -> tuple[float, dict]:
-    """Refuerzo transversal de los nudos DES de un nivel (C.21.7.3, #418 F3b): (acero kg del nivel, resumen).
+def refuerzo_nudos_3d(dc, dv, mat, rec: float, nx: int, ny: int, nivel: str = "DES") -> tuple[float, dict]:
+    """Refuerzo transversal de los nudos de un nivel: (acero kg del nivel, resumen). Mismo estribo y ganchos que la columna.
 
-    Los nudos interiores reciben vigas en las cuatro caras; si bw ≥ 0,75·c aplica C.21.7.3.2 (mitad de Ash, s ≤ 150 mm).
-    El resto lleva el refuerzo completo de C.21.7.3.1. Mismo estribo y ganchos que la columna dc."""
+    DES (C.21.7.3, #418 F3b): los nudos interiores reciben vigas en las cuatro caras; si bw ≥ 0,75·c aplica C.21.7.3.2
+    (mitad de Ash, s ≤ 150 mm). El resto lleva el refuerzo completo de C.21.7.3.1.
+    DMO (C.21.3.5.12 → C.11.10.2, #516): el mismo refuerzo en todos los nudos, en la altura de la viga."""
+    if nivel == "DMO":
+        r = _nudo.refuerzo_transversal_nudo_dmo(h=dc.h, b=dc.b, n_cara=dc.n_cara, dia=dc.dia, estribo=dc.estribo,
+                                                fc=mat.fc, fyt=mat.fyt, h_viga_max=dv.h)
+        juegos = nx * ny * r.n_juegos
+        resumen = {"juegos": juegos, "s_mm": r.s_mm, "juegos_por_nudo": r.n_juegos, "nudos_cuatro_caras": 0,
+                   "s_cuatro_caras_mm": None, "juegos_por_nudo_cuatro_caras": None, "cumple": r.cumple,
+                   "ash_req_mm2": r.ash_req_mm2, "ash_prov_mm2": r.ash_prov_mm2, "nivel": "DMO",
+                   "verificaciones": r.verificaciones}
+        return juegos * _cc.acero_juego_columna_kg(dc, rec), resumen
     kw = dict(nivel="DES", h=dc.h, b=dc.b, n_cara=dc.n_cara, dia=dc.dia, estribo=dc.estribo, fc=mat.fc, fyt=mat.fyt,
               h_viga_min=dv.h, bw_max=dv.b, recubrimiento=rec)
     completo = _nudo.refuerzo_transversal_nudo(**kw, cuatro_caras=False)
@@ -732,7 +745,7 @@ def refuerzo_nudos_3d(dc, dv, mat, rec: float, nx: int, ny: int) -> tuple[float,
     resumen = {"juegos": juegos, "s_mm": completo.s_mm, "juegos_por_nudo": completo.n_juegos,
                "nudos_cuatro_caras": n4, "s_cuatro_caras_mm": reducido.s_mm if reducido else None,
                "juegos_por_nudo_cuatro_caras": reducido.n_juegos if reducido else None, "cumple": cumple,
-               "ash_req_mm2": completo.ash_req_mm2, "ash_prov_mm2": completo.ash_prov_mm2,
+               "ash_req_mm2": completo.ash_req_mm2, "ash_prov_mm2": completo.ash_prov_mm2, "nivel": "DES",
                "verificaciones": completo.verificaciones}
     return juegos * _cc.acero_juego_columna_kg(dc, rec), resumen
 
@@ -1010,6 +1023,14 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
             if u_nudo > 1.0:
                 inf.fallas.append(f"Nudos del nivel {piso + 1} ({c:g} mm): cortante Vu/φVn = {u_nudo:.2f} en el {donde} "
                                   "(C.21.7.4.1); aumente la columna o reduzca el acero de las vigas")
+        if p.capacidad in ("DES", "DMO") and dvg is not None:          # #516: gancho de la viga en el nudo exterior
+            an = _nudo.anclaje_gancho_nudo(nivel=p.capacidad, dia=dvg.dia, fy=mat.fy, fc=mat.fc, hc=c, recubrimiento=rec)
+            fila["nudo_anclaje"] = {"dia": dvg.dia, "ldh_mm": an.ldh_mm, "disponible_mm": an.disponible_mm,
+                                    "cumple": an.cumple, "referencia": an.verificaciones[0].norma}
+            if not an.cumple:
+                inf.fallas.append(f"Nudos exteriores del nivel {piso + 1} ({c:g} mm): el gancho de las barras #{dvg.dia} "
+                                  f"de la viga necesita ℓdh = {an.ldh_mm:.0f} mm y caben {an.disponible_mm:.0f} mm "
+                                  f"({an.verificaciones[0].norma}); aumente la columna o use barras más delgadas")
         cand = _col.disenar_columna(c, c, dem, p.capacidad, mat, recubrimiento=rec, mnb_int=mnn + mnp,
                                     mnb_ext=max(mnn, mnp), cv_sup=sup_curva)
         ok, rb_min = [], math.inf
@@ -1018,8 +1039,8 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
             rb_min = min(rb_min, rb)
             if rb <= 1.0:
                 qd = _cc.cantidades_columna(d, p.alturas_piso_m[piso], rec)
-                if p.capacidad == "DES" and dvg is not None:          # #418 F3b: estribos dentro del nudo (C.21.7.3)
-                    kg_n, rn = refuerzo_nudos_3d(d, dvg, mat, rec, len(m.xs), len(m.ys))
+                if p.capacidad in ("DES", "DMO") and dvg is not None:   # estribos dentro del nudo (#418 C.21.7.3; #516)
+                    kg_n, rn = refuerzo_nudos_3d(d, dvg, mat, rec, len(m.xs), len(m.ys), p.capacidad)
                     if not rn["cumple"]:
                         continue
                     qd = _cc.Cantidades(qd.volumen_m3, qd.acero_kg + kg_n / fila["n"], qd.encofrado_m2)
@@ -1036,8 +1057,8 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
             _, rb, d = min(ok, key=lambda t: t[0])
             qd = _cc.cantidades_columna(d, p.alturas_piso_m[piso], rec)
             nq = fila["n"]
-            if p.capacidad == "DES" and dvg is not None:
-                kg_n, rn = refuerzo_nudos_3d(d, dvg, mat, rec, len(m.xs), len(m.ys))
+            if p.capacidad in ("DES", "DMO") and dvg is not None:
+                kg_n, rn = refuerzo_nudos_3d(d, dvg, mat, rec, len(m.xs), len(m.ys), p.capacidad)
                 qd = _cc.Cantidades(qd.volumen_m3, qd.acero_kg + kg_n / nq, qd.encofrado_m2)
                 fila["nudo_refuerzo"] = {k: v for k, v in rn.items() if k != "verificaciones"}
             total = total + _cc.Cantidades(qd.volumen_m3 * nq, qd.acero_kg * nq, qd.encofrado_m2 * nq)
@@ -1213,10 +1234,22 @@ def memoria(inf: InformeEdificio3D, m: Modelo, nombres_comb: list[str]):
             if rn["nudos_cuatro_caras"]:
                 txt += (f"; {rn['nudos_cuatro_caras']} nudos interiores con {rn['juegos_por_nudo_cuatro_caras']} "
                         f"c/{rn['s_cuatro_caras_mm']:g} mm (C.21.7.3.2)")
-            vs.append(mc.Verificacion(nombre=f"Refuerzo transversal de los nudos de la cabeza del piso (Ash): {txt}",
-                                      demanda=float(rn["ash_req_mm2"]), capacidad=float(rn["ash_prov_mm2"]), unidad="mm²",
-                                      cumple=bool(rn["cumple"]),
-                                      referencia="NSR-10 C.21.7.3.1, C.21.7.3.2, C.21.6.4.2, C.21.6.4.3 y C.21.6.4.4(b)"))
+            if rn.get("nivel") == "DMO":
+                vs.append(mc.Verificacion(nombre=f"Refuerzo transversal de los nudos de la cabeza del piso (Av,min): {txt}",
+                                          demanda=float(rn["ash_req_mm2"]), capacidad=float(rn["ash_prov_mm2"]),
+                                          unidad="mm²", cumple=bool(rn["cumple"]),
+                                          referencia="NSR-10 C.21.3.5.12, C.11.10.2, C.11-13 y C.21.3.5.6 (s, supuesto #516)"))
+            else:
+                vs.append(mc.Verificacion(nombre=f"Refuerzo transversal de los nudos de la cabeza del piso (Ash): {txt}",
+                                          demanda=float(rn["ash_req_mm2"]), capacidad=float(rn["ash_prov_mm2"]),
+                                          unidad="mm²", cumple=bool(rn["cumple"]),
+                                          referencia="NSR-10 C.21.7.3.1, C.21.7.3.2, C.21.6.4.2, C.21.6.4.3 y C.21.6.4.4(b)"))
+        if "nudo_anclaje" in c:                                       # #516
+            an = c["nudo_anclaje"]
+            vs.append(mc.Verificacion(nombre=f"Anclaje con gancho de 90° de las barras #{an['dia']} de la viga en el nudo "
+                                      "exterior: ℓdh ≤ c − recubrimiento", demanda=float(an["ldh_mm"]),
+                                      capacidad=float(an["disponible_mm"]), unidad="mm", cumple=bool(an["cumple"]),
+                                      referencia=f"NSR-10 {an['referencia']}"))
         diseno.append(mc.ElementoDisenado(
             grupo=f"Columnas del piso {c['piso']}", tipo="columna", cantidad=c["n"], seccion=f"{c['c']:g}×{c['c']:g} mm",
             refuerzo={"longitudinal": f"{dc.n_barras}#{dc.dia} ({dc.n_cara} por cara)",

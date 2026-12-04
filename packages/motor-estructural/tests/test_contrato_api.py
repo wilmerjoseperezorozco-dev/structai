@@ -61,9 +61,37 @@ def test_viga_mas_ancha_que_la_columna_c_21_7_3_3():
     assert [v["norma"] for v in ch["verificaciones_refuerzo"] if not v["cumple"]] == ["C.21.7.3.3"]
 
 
-def test_dmo_se_rechaza_con_la_razon_c_21_3_5_12():
-    with pytest.raises(ValueError, match="C.11.10"):
-        verificar_nudo(CASO_A, nivel="DMO")
+def test_dmo_verifica_c_11_10_2_sin_cortante_516():
+    # #516 reemplaza el rechazo de DMO de #418: C.21.3.5.12 → C.11.10.2, so = mín(8·19,1; 16·9,5; 500/3; 150) = 150
+    e = EntradaNudo(**{**CASO_A.__dict__, "fc": 21, "h_viga": 500})
+    ch = verificar_nudo(e, nivel="DMO")
+    assert ch["Vu_nudo_kN"] is None and ch["cumple_cortante"] is None and ch["ldh_gancho_mm"] is None   # interior
+    assert (ch["s_nudo_mm"], ch["juegos_en_nudo"]) == (150, 4)
+    assert ch["Ash_req_mm2"] == pytest.approx(0.35 * 500 * 150 / 420, abs=0.05) and ch["cumple"]
+    assert ChequeoNSR10(**ch).nivel == "DMO"
+    d = calcular_demanda_cortante_nudo(CARGAS_GRAVEDAD_DEFAULT, ZONA_SISMICA_ATLANTICO, altura_piso_mm=3000.0)
+    r = resultados_nudo(d, ch, e, num_pisos=3)
+    assert set(r) == {"aceleracion_espectral", "demanda_cortante", "refuerzo_transversal_nudo"}
+    assert "C.11.10.2" in r["refuerzo_transversal_nudo"].referencia_normativa
+
+
+def test_capacidad_no_valida():
+    with pytest.raises(ValueError, match="DES"):
+        verificar_nudo(CASO_A, nivel="DMI")
+
+
+@pytest.mark.parametrize("nivel,dia,cumple", [("DES", "6", True), ("DES", "7", False), ("DMO", "6", False)])
+def test_anclaje_del_gancho_en_nudo_exterior_516(nivel, dia, cumple):
+    # f'c 21, columna de 400: disponibles 360 mm; DES #6 324, #7 377; DMO #6 0,24·420/√21·19,1 = 420
+    e = EntradaNudo(fc=21, fy=420, fyt=420, hc=400, bc=400, bw=300, h_viga=500, confinamiento="otro",
+                    as_neg_izq=852, as_pos_izq=568, dia_viga=dia)
+    ch = verificar_nudo(e, nivel=nivel)
+    assert ch["disponible_gancho_mm"] == 360.0 and ch["cumple_anclaje"] is cumple
+    assert not ch["cumple"] if not cumple else True
+    d = calcular_demanda_cortante_nudo(CARGAS_GRAVEDAD_DEFAULT, ZONA_SISMICA_ATLANTICO, altura_piso_mm=3000.0)
+    a = resultados_nudo(d, ch, e, num_pisos=3)["anclaje_gancho_nudo"]
+    assert a.valor["cumple"] is cumple
+    assert ("C.21.7.5.1" if nivel == "DES" else "C.12.5") in a.referencia_normativa
 
 
 def test_contrato_advierte_demanda_de_plantilla_y_firma():
@@ -72,7 +100,7 @@ def test_contrato_advierte_demanda_de_plantilla_y_firma():
     assert any("Atlántico" in a for a in r["demanda_cortante"].advertencias)
     adv = " ".join(r["verificacion_cortante_nudo"].advertencias)
     assert "3/4" in adv and "firma el ingeniero" in adv
-    assert "C.21.7.5" in " ".join(r["refuerzo_transversal_nudo"].advertencias)
+    assert "firma el ingeniero" in " ".join(r["refuerzo_transversal_nudo"].advertencias)
 
 
 def test_nudo_amortiguamiento_distinto_de_5_queda_como_supuesto():

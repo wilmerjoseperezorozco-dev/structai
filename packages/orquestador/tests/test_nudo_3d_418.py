@@ -84,8 +84,8 @@ def test_dmo_no_chequea_el_nudo():
 
 def test_no_verifica_declara_lo_que_falta_del_nudo():
     txt = " ".join(de.NO_VERIFICA)
-    assert "anclaje de barras en el nudo (C.21.7.5)" in txt and "C.11.10" in txt and "#418" in txt
-    assert "refuerzo transversal en el nudo (C.21.7.3)" not in txt
+    assert "C.21.7.5.2/.3" in txt and "DMI" in txt and "#418" in txt and "#516" in txt     # lo que sigue fuera
+    assert "anclaje de barras en el nudo (C.21.7.5) y" not in txt                         # #516 ya lo verifica
 
 
 # ── F3b: refuerzo transversal del nudo (C.21.7.3) ─────────────────────────────────────────────────────────────────────
@@ -120,6 +120,38 @@ def test_edificio_des_suma_el_acero_del_nudo_y_lo_reporta(monkeypatch):
     assert con.cantidades["costo_cop"] >= sin.cantidades["costo_cop"]
 
 
-def test_dmo_no_agrega_refuerzo_de_nudo():
+def test_dmo_agrega_el_refuerzo_de_c_11_10_2_516():
+    # #516 reemplaza el «DMO no agrega refuerzo de nudo» de #418: C.21.3.5.12 → C.11.10.2
     inf = de.disenar_edificio(proyecto(capacidad="DMO", aa=0.15, av=0.15))
-    assert not any("nudo_refuerzo" in c for c in inf.columnas)
+    filas = [c for c in inf.columnas if c.get("diseno") is not None]
+    assert filas and all(c["nudo_refuerzo"]["nivel"] == "DMO" and c["nudo_refuerzo"]["juegos"] > 0 for c in filas)
+    vs = [v for e in inf.memoria.diseno for v in e.verificaciones if "C.11.10.2" in v.referencia]
+    assert len(vs) == len(filas)
+
+
+def test_refuerzo_nudos_3d_dmo_caso_a_516():
+    mat = de._vg.Materiales(fc=21.0, fy=420.0, fyt=420.0)
+    kg, r = de.refuerzo_nudos_3d(_col(), _viga(b=400.0, h=500.0), mat, 40.0, 4, 3, "DMO")
+    assert (r["s_mm"], r["juegos_por_nudo"], r["nudos_cuatro_caras"], r["juegos"]) == (150, 4, 0, 12 * 4)
+    assert kg == pytest.approx(48 * de._cc.acero_juego_columna_kg(_col(), 40.0))
+
+
+@pytest.mark.parametrize("cap,kw", [("DES", {}), ("DMO", dict(aa=0.15, av=0.15))])
+def test_anclaje_del_gancho_en_memoria_y_fallas_516(cap, kw):
+    inf = de.disenar_edificio(proyecto(capacidad=cap, **kw))
+    filas = [c for c in inf.columnas if "nudo_anclaje" in c]
+    assert filas
+    for c in filas:
+        a = c["nudo_anclaje"]
+        assert a["disponible_mm"] == c["c"] - 40.0
+        assert a["cumple"] == (a["ldh_mm"] <= a["disponible_mm"])
+        assert any(f"Nudos exteriores del nivel {c['piso']} " in f for f in inf.fallas) == (not a["cumple"])
+    vs = [v for e in inf.memoria.diseno for v in e.verificaciones if "gancho de 90°" in v.nombre]
+    assert len(vs) == len([c for c in filas if c.get("diseno") is not None])
+
+
+def test_anclaje_que_no_cabe_es_falla_516(monkeypatch):
+    real = de._nudo.anclaje_gancho_nudo
+    monkeypatch.setattr(de._nudo, "anclaje_gancho_nudo", lambda **k: real(**{**k, "hc": 100.0}))
+    inf = de.disenar_edificio(proyecto())
+    assert any("Nudos exteriores del nivel" in f and "C.21.7.5.1" in f for f in inf.fallas)

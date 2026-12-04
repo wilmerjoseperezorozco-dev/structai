@@ -96,14 +96,38 @@ def test_optimo_des_incluye_los_estribos_del_nudo_c_21_7_3_1(informe):
     assert o.costo_columnas > di.costo_columnas(proyecto(), o.columna, 3, 0)
 
 
-def test_dmo_no_suma_estribos_de_nudo():
+def test_dmo_suma_los_estribos_de_c_11_10_2_516():
+    # #516 reemplaza el «DMO no suma estribos de nudo» de #418
     inf = di.diseno_integral(proyecto(capacidad="DMO", municipio="Barranquilla", departamento="Atlántico"), grilla=GRILLA,
                              columnas_mm=COLS)
-    assert inf.optimo.juegos_nudo == 0
+    o = inf.optimo
+    r = di.refuerzo_nudo_dmo(o.columna, o.viga, _mat())
+    assert r.cumple and o.juegos_nudo == r.n_juegos > 0
+    assert o.costo_columnas == pytest.approx(di.costo_columnas(proyecto(), o.columna, 3, o.juegos_nudo))
+
+
+def test_dmi_no_suma_estribos_de_nudo_ni_ancla():
+    assert di._juegos_nudo("DMI", None, None, None, 40.0) == 0
+    assert di.anclaje_nudo("DMI", None, 100.0, None, 40.0)
+
+
+@pytest.mark.parametrize("cap", ["DES", "DMO"])
+def test_el_optimo_ancla_el_gancho_en_la_columna_516(cap, informe):
+    kw = {} if cap == "DES" else dict(capacidad="DMO", municipio="Barranquilla", departamento="Atlántico")
+    o = informe.optimo if cap == "DES" else di.diseno_integral(proyecto(**kw), grilla=GRILLA, columnas_mm=COLS).optimo
+    a = di._nudo.anclaje_gancho_nudo(nivel=cap, dia=o.viga.dia, fy=420.0, fc=21.0, hc=o.c, recubrimiento=40.0)
+    assert a.cumple
+
+
+def test_quitar_el_anclaje_nunca_encarece_516(informe, monkeypatch):
+    monkeypatch.setattr(di, "anclaje_nudo", lambda *a, **k: True)
+    sin = di.diseno_integral(proyecto(), grilla=GRILLA, columnas_mm=COLS)
+    assert sin.optimo.costo_directo <= informe.optimo.costo_directo + 1e-6
 
 
 def test_supuestos_declaran_el_refuerzo_del_nudo():
-    assert any("C.21.7.3.1" in s and "C.21.7.5" in s for s in di.SUPUESTOS)
+    assert any("C.21.7.3.1" in s and "C.21.7.5.1" in s and "C.11.10.2" in s and "#516" in s for s in di.SUPUESTOS)
+    assert not any("No se verifica el anclaje" in s for s in di.SUPUESTOS)
 
 
 def test_pareto_cuenta_el_acero_del_nudo_c_21_7_3(informe):

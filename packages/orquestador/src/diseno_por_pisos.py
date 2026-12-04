@@ -54,7 +54,8 @@ SUPUESTOS = (
     "Verificación exacta con análisis matricial del pórtico real; diseño por piso de arriba hacia abajo, la columna fuerte–viga débil se verifica contra la columna superior ya diseñada. El nudo de la base no se verifica.",
     "Cara de la viga: ancho de nudo = menor de las dos columnas adyacentes (conservador en momento).",
     "Nudo DES de la cabeza del piso j (#418) con la columna del piso j: cortante (C.21.7.4.1) y refuerzo transversal "
-    "(C.21.7.3.1) con el estribo de esa columna y la altura de la viga del piso j.",
+    "(C.21.7.3.1) con el estribo de esa columna y la altura de la viga del piso j. En DMO, el refuerzo transversal del nudo "
+    "(C.11.10.2) y, en DES y DMO, el anclaje con gancho de la viga del piso j en el nudo exterior (C.21.7.5.1 / C.12.5, #516).",
 ) + _di.SUPUESTOS[2:]
 
 
@@ -78,7 +79,7 @@ class ResultadoPiso:
     q: float
     razon_scwb: float
     motivo: str = ""
-    juegos_nudo: int = 0                 # juegos de estribo en el nudo DES de la cabeza del piso (C.21.7.3, #418)
+    juegos_nudo: int = 0                 # juegos de estribo en el nudo de la cabeza del piso (DES C.21.7.3 #418; DMO C.11.10.2 #516)
 
     @property
     def costo(self) -> float:
@@ -298,6 +299,8 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
             continue
         mejor = None
         for c_viga, dv in baratos:
+            if not _di.anclaje_nudo(cap, dv, s.c, mat, p.recubrimiento_mm):      # C.21.7.5.1 / C.12.5 (#516)
+                continue
             if cap == "DES" and _di.nudos_des(dv, s.c, mat, max(p.alturas_piso_m), nx) > 1.0:   # #418, nudo en la cabeza del piso j
                 continue
             mneg, mpos = _di._mn_viga(dv, mat)
@@ -306,7 +309,7 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
             if not cols:
                 continue
             opciones = [(_costo_col_piso(p, x, s.c, nx, j, jn), x, jn) for x in cols
-                        if (jn := _di._juegos_nudo(cap, x, dv, mat, p.recubrimiento_mm)) is not None]   # C.21.7.3
+                        if (jn := _di._juegos_nudo(cap, x, dv, mat, p.recubrimiento_mm)) is not None]   # C.21.7.3 / C.11.10.2
             if not opciones:
                 continue
             c_col, dc, jn = min(opciones, key=lambda t: t[0])
