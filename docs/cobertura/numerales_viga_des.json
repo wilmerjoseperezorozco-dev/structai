@@ -3,16 +3,56 @@
  "fuente": "NSR-10, PDF oficial del Decreto 926 de 2010 (solo numeral, página y etiqueta propia; sin texto de la norma)",
  "issue": 473,
  "fecha": "2026-12-03",
- "inventario": "todos los numerales de C.7.11, C.21.1, C.21.5 y C.21.7 que aparecen en el PDF (verificado con --inventario)",
+ "inventario": "todos los numerales de C.10.7, C.7.11, C.21.1, C.21.5 y C.21.7 que aparecen en el PDF (verificado con --inventario)",
  "hallazgos_al_inventariar": {
   "pendiente_seguridad": [
    474,
    475,
    476
   ],
-  "declaracion_agregada": "C.21.7.3–C.21.7.4 (nudo) y C.21.1.5.2 (acero NTC 2289): el endpoint de viga no los declaraba; se agregaron a sus supuestos en este PR"
+  "declaracion_agregada": "C.21.7.3–C.21.7.4 (nudo) y C.21.1.5.2 (acero NTC 2289): el endpoint de viga no los declaraba; se agregaron a sus supuestos en este PR",
+  "alcance_gran_altura": "#505: con ℓn ≤ 4h (C.10.7.1) el motor no diseña; antes DMI sí devolvía armado"
  },
  "numerales": [
+  {
+   "numeral": "C.10.7",
+   "pagina": 380,
+   "etiqueta": "vigas de gran altura",
+   "estado": "encabezado",
+   "seguridad": false
+  },
+  {
+   "numeral": "C.10.7.1",
+   "pagina": 380,
+   "etiqueta": "definición: ℓn ≤ 4h o carga concentrada a ≤ 2h del apoyo",
+   "estado": "implementado",
+   "seguridad": true,
+   "test": "packages/motor-concreto/tests/test_diseno_viga.py::test_viga_de_gran_altura_fuera_de_alcance_c_10_7_1"
+  },
+  {
+   "numeral": "C.10.7.2",
+   "pagina": 380,
+   "etiqueta": "cortante de vigas de gran altura según C.11.7",
+   "estado": "no_aplica",
+   "seguridad": false,
+   "razon": "con ℓn ≤ 4h el motor no devuelve diseño (C.10.7.1); no diseña vigas de gran altura"
+  },
+  {
+   "numeral": "C.10.7.3",
+   "pagina": 380,
+   "etiqueta": "As mín de vigas de gran altura",
+   "estado": "no_aplica",
+   "seguridad": false,
+   "razon": "con ℓn ≤ 4h el motor no devuelve diseño (C.10.7.1); no diseña vigas de gran altura"
+  },
+  {
+   "numeral": "C.10.7.4",
+   "pagina": 380,
+   "etiqueta": "refuerzo en las caras laterales",
+   "estado": "no_aplica",
+   "seguridad": false,
+   "razon": "con ℓn ≤ 4h el motor no devuelve diseño (C.10.7.1); no diseña vigas de gran altura"
+  },
   {
    "numeral": "C.7.11",
    "pagina": 360,

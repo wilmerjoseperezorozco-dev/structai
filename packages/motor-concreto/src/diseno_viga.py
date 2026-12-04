@@ -162,7 +162,9 @@ def disenar(b: float, h: float, dem: DemandaViga, nivel: str, m: Materiales, *, 
     verificar_fc_capacidad(m.fc, nivel)
     sismico = nivel in ("DMO", "DES")
     ln_mm = dem.luz_libre_m * 1000
-    geom: list[Verificacion] = []
+    # C.10.7.1(a): con ℓn ≤ 4h es viga de gran altura (cortante por C.11.7, puntal-tensor); el motor no la diseña (#505).
+    geom: list[Verificacion] = [Verificacion("No es viga de gran altura: ℓn > 4h", 4 * h / 1000, dem.luz_libre_m, "m",
+                                             ln_mm > 4 * h, "C.10.7.1", "con ℓn ≤ 4h aplica C.10.7 / C.11.7, fuera de alcance")]
     if nivel == "DMO":
         geom.append(Verificacion("Ancho b ≥ 200 mm", 200.0, b, "mm", b >= 200.0, "C.21.3.4.1"))
     if nivel == "DES":
@@ -179,7 +181,7 @@ def disenar(b: float, h: float, dem: DemandaViga, nivel: str, m: Materiales, *, 
     for dia in BARRAS:
         for est in ESTRIBOS:
             d = _d(h, dia, est, recubrimiento)
-            if d <= 0 or (sismico and ln_mm < 4 * d):
+            if d <= 0 or (nivel == "DES" and ln_mm < 4 * d):     # C.21.5.1.2 solo en DES; en DMO no existe (#505)
                 continue
             n_cap = _n_max(b, dia, est, recubrimiento)
             n_sup = _n_min_para(dem.M_neg_apoyo, b, d, dia, m, n_cap)
@@ -279,7 +281,9 @@ def _verificaciones(b, h, d, dia, est, n_sup, n_inf, s_conf, s_centro, dem, nive
     if sismico:
         v.append(Verificacion("≥ 2 barras continuas arriba y abajo", 2, min(n_sup, n_inf), "barras", min(n_sup, n_inf) >= 2,
                               "C.21.3.4.3 / C.21.5.2.1"))
-        v.append(Verificacion("Luz libre ln ≥ 4d", 4 * d / 1000, dem.luz_libre_m, "m", dem.luz_libre_m * 1000 >= 4 * d, "C.21.5.1.2"))
+        if nivel == "DES":
+            v.append(Verificacion("Luz libre ln ≥ 4d", 4 * d / 1000, dem.luz_libre_m, "m", dem.luz_libre_m * 1000 >= 4 * d,
+                                  "C.21.5.1.2"))
         mn_s = _mn_nominal(n_sup * A1, b, d, m.fc, m.fy)[0]
         mn_i = _mn_nominal(n_inf * A1, b, d, m.fc, m.fy)[0]
         k1, k2 = RATIO_POS_NEG[nivel], RATIO_VANO[nivel]

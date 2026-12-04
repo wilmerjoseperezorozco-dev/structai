@@ -87,10 +87,27 @@ def test_nudo_des_columna_20_db_c_21_7_2_3():
 
 
 def test_luz_libre_menor_de_4d_no_admite_diseno_sismico():
-    """C.21.5.1.2: ln ≥ 4d."""
-    corta = DemandaViga(2.0, 180, 90, 100, 150, 100, 36, 90)
-    assert disenar(300, 600, corta, "DES", M) == []
-    assert disenar(300, 600, corta, "DMI", M) != []
+    """C.21.5.1.2: ln ≥ 4d solo en DES (#505). Como d < h, el alcance ℓn > 4h de C.10.7.1 ya lo implica; la verificación
+    se reporta en DES y no en DMO ni DMI."""
+    justa = DemandaViga(2.5, 180, 90, 100, 150, 100, 36, 90)         # 4h = 2,4 m < ℓn
+    for nivel in ("DMI", "DMO", "DES"):
+        ds = disenar(300, 600, justa, nivel, M)
+        assert ds
+        for x in ds:
+            v = [v for v in x.verificaciones if v.norma == "C.21.5.1.2"]
+            assert (len(v) == 1 and v[0].cumple) if nivel == "DES" else not v
+
+
+def test_viga_de_gran_altura_fuera_de_alcance_c_10_7_1():
+    """C.10.7.1(a): con ℓn ≤ 4h no hay diseño en ningún nivel (#505); con ℓn > 4h la verificación aparece y cumple."""
+    for ln in (2.0, 2.4):                                              # 4h = 2,4 m: el borde también queda fuera
+        corta = DemandaViga(ln, 180, 90, 100, 150, 100, 36, 90)
+        for nivel in ("DMI", "DMO", "DES"):
+            assert disenar(300, 600, corta, nivel, M) == []
+    for nivel in ("DMI", "DMO", "DES"):
+        for x in disenar(300, 600, DEM, nivel, M):
+            v = next(v for v in x.verificaciones if v.norma == "C.10.7.1")
+            assert v.cumple and v.capacidad == pytest.approx(5.6) and v.demanda == pytest.approx(2.4)
 
 
 def test_demanda_imposible_devuelve_vacio_por_cuantia_o_espacio():
