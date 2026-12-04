@@ -52,6 +52,7 @@ Tabla generada desde [`docs/motores.json`](docs/motores.json) y el código; el C
 | Motor | Normas y métodos | Endpoints | Contrato `ResultadoMotor` | Pruebas | Estado |
 |---|---|---:|:---:|---:|---|
 | [Acero formado en frío](packages/motor-acero-frio/README.md) | NSR-10 Título F.4 | 9 | sí | 72 | con endpoint |
+| [Columnas multimaterial (compresión axial)](packages/motor-columnas/README.md) | NSR-10 F.2.5; NSR-10 F.2.9.2.2; NSR-10 G.4.3; NSR-10 G.12.9.2 | 0 | no | 19 | sin endpoint |
 | [Análisis estructural matricial](packages/motor-analisis/README.md) | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones) | 2 | sí | 57 | con endpoint |
 | [Análisis de precios unitarios](packages/motor-apu/README.md) | Catálogo Construdata 2026 (Barranquilla) | 5 | sí | 64 | con endpoint |
 | [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 18 | sí | 89 | con endpoint, despliegue verificado |
@@ -76,7 +77,7 @@ Tabla generada desde [`docs/motores.json`](docs/motores.json) y el código; el C
 | [Orquestador y diseño inverso](packages/orquestador/README.md) | NSR-10 (vía los motores que encadena) | 3 | sí | 162 | con endpoint |
 | [Grafo del proyecto](packages/dag-proyecto/README.md) | No aplica (infraestructura de trazabilidad) | 2 | sí | 42 | con endpoint |
 
-24 motores; 24 entregan el contrato uniforme. Los límites conocidos de cada uno están en su ficha y en [`docs/motores.json`](docs/motores.json).
+25 motores; 24 entregan el contrato uniforme. Los límites conocidos de cada uno están en su ficha y en [`docs/motores.json`](docs/motores.json).
 
 <!-- catalogo-motores:fin -->
 

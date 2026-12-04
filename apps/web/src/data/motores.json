@@ -17,6 +17,27 @@
    "limites": []
   },
   {
+   "paquete": "motor-columnas",
+   "nombre": "Columnas multimaterial (compresión axial)",
+   "que_calcula": "Resistencia a compresión axial y pandeo por flexión de columnas de acero laminado, tubo relleno de concreto (CFST), madera y guadua, con la carga de Euler como cota elástica explícita (#490 F0).",
+   "normas": [
+    "NSR-10 F.2.5",
+    "NSR-10 F.2.9.2.2",
+    "NSR-10 G.4.3",
+    "NSR-10 G.12.9.2"
+   ],
+   "estado": "sin endpoint",
+   "endpoints": 0,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": false,
+   "pruebas": 19,
+   "despliegue_verificado": false,
+   "limites": [
+    "Solo compresión axial centrada y pandeo por flexión; sin F.2.5.4 ni F.2.5.7 (packages/motor-columnas/README.md)",
+    "Falta validar contra ejemplos publicados de cada familia (#490)"
+   ]
+  },
+  {
    "paquete": "motor-analisis",
    "nombre": "Análisis estructural matricial",
    "que_calcula": "Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza horizontal equivalente 3D con torsión, derivas, combinaciones y envolventes.",

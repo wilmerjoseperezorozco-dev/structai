@@ -1,0 +1,6 @@
+# Reutiliza motor-acero-frio (cruce de la curva de pandeo) y, desde la F1, motor-concreto.
+-r ../motor-acero-frio/requirements.txt
+pydantic>=2
+numpy
+scipy
+pytest
