@@ -85,3 +85,69 @@ def chequear_nudo(*, nivel: str, fc: float, fy: float, hc: float, bc: float, bw:
                       "C.21.7.4.1 / C.21.7.2.1 / C.9.3.4(c)",
                       f"Vu con 1,25·fy en las vigas menos Vcol; Vn = {gamma}·√f'c·Aj, Aj = {hc:.0f}·{bj:.0f} mm²; φ = 0,85"),)
     return ResultadoNudo(vu, bj, aj, gamma, vn, phi_vn, phi_vn >= vu, v)
+
+
+# ── C.21.7.3: refuerzo transversal del nudo (#418 F3b) ────────────────────────────────────────────────────────────────
+TOPE_S_NUDO_CONFINADO = 150.0          # C.21.7.3.2: el espaciamiento de C.21.6.4.3 se puede incrementar a 150 mm
+FRACCION_ASH_CONFINADO = 0.5           # C.21.7.3.2: al menos la mitad de C.21.6.4.4(b)
+RECUBRIMIENTO_MAX = 100.0              # C.21.6.4.7
+HX_MAX = 350.0                         # C.21.6.4.2
+
+
+@dataclass(frozen=True)
+class RefuerzoNudo:
+    s_mm: float                  # separación de los juegos dentro del nudo
+    n_juegos: int                # juegos de estribo + ganchos dentro de la altura de la viga menos alta
+    ash_prov_mm2: float          # área por dirección: una rama por barra de la cara (estribo + ganchos)
+    ash_req_mm2: float           # Ash exigido a esa separación (completo o la mitad, C.21.7.3.2)
+    reducido: bool               # True si aplica C.21.7.3.2 (vigas en las cuatro caras con bw ≥ 0,75·c)
+    cumple: bool
+    verificaciones: tuple[Verificacion, ...]
+
+
+def refuerzo_transversal_nudo(*, nivel: str, h: float, b: float, n_cara: int, dia: str, estribo: str, fc: float,
+                              fyt: float, h_viga_min: float, cuatro_caras: bool, bw_max: float = 0.0,
+                              recubrimiento: float = 40.0) -> RefuerzoNudo:
+    """Refuerzo transversal del nudo DES (C.21.7.3), con el mismo estribo y ganchos de la columna (una rama por barra).
+
+    cuatro_caras: llegan vigas a los cuatro lados y cada una mide al menos 3/4 del ancho de la columna (C.21.7.3.2).
+    bw_max: ancho de la viga más ancha; si supera la columna, sus barras pasan fuera del núcleo (C.21.7.3.3, fuera de
+    alcance: se reporta como verificación que no cumple)."""
+    from .columna import PASO_S, SeccionColumna, ash_requerido, so_des   # import local: columna no depende de nudo
+    from .viga import AREA_MM2, DIAMETRO_MM, Materiales
+
+    if nivel != "DES":
+        raise ValueError("C.21.7.3 aplica a nudos de pórticos DES; en DMO la NSR-10 remite a C.11.10 (C.21.3.5.12)")
+    for nombre, v in (("h", h), ("b", b), ("f'c", fc), ("fyt", fyt), ("h_viga_min", h_viga_min)):
+        if v <= 0:
+            raise ValueError(f"{nombre} debe ser positivo")
+    if n_cara < 2:
+        raise ValueError("n_cara debe ser ≥ 2")
+    sec = SeccionColumna(h, b, n_cara, dia, estribo, recubrimiento)
+    m = Materiales(fc=fc, fy=420.0, fyt=fyt)
+    ash_prov = n_cara * AREA_MM2[estribo]
+    ash_por_mm = ash_requerido(sec, 1.0, m, "DES")
+    frac = FRACCION_ASH_CONFINADO if cuatro_caras else 1.0
+    s_ash = ash_prov / (frac * ash_por_mm)
+    if cuatro_caras:
+        s_lim, ref_s = TOPE_S_NUDO_CONFINADO, "C.21.7.3.2"
+    else:
+        s_lim, ref_s = min(min(h, b) / 4, 6 * DIAMETRO_MM[dia], so_des(sec.hx)), "C.21.7.3.1 / C.21.6.4.3 / C-21-5"
+    s = math.floor(min(s_lim, s_ash) / PASO_S) * PASO_S
+    if s <= 0:
+        raise ValueError("el estribo de la columna no alcanza el Ash del nudo ni con la separación mínima")
+    n = math.ceil(h_viga_min / s - 1e-9)
+    ash_req = frac * ash_por_mm * s
+    ref_ash = "C.21.7.3.2 (mitad de C.21.6.4.4(b))" if cuatro_caras else "C.21.7.3.1 / C.21.6.4.4(b) / C-21-7, C-21-8"
+    vs = (
+        Verificacion("Ash del nudo ≥ Ash requerido", ash_prov, ash_req, "mm²", ash_prov + 1e-9 >= ash_req, ref_ash,
+                     f"{n_cara} ramas #{estribo} por dirección a s = {s:.0f} mm"),
+        Verificacion("s en el nudo ≤ s máxima", s, s_lim, "mm", s <= s_lim + 1e-9, ref_s),
+        Verificacion("hx entre ramas ≤ 350 mm", sec.hx, HX_MAX, "mm", sec.hx <= HX_MAX + 1e-9, "C.21.7.3.1 / C.21.6.4.2"),
+        Verificacion("Recubrimiento del refuerzo transversal ≤ 100 mm", recubrimiento, RECUBRIMIENTO_MAX, "mm",
+                     recubrimiento <= RECUBRIMIENTO_MAX, "C.21.7.3.1 / C.21.6.4.7"),
+        Verificacion("Viga no más ancha que la columna (barras de viga dentro del núcleo)", bw_max, b, "mm",
+                     bw_max <= b + 1e-9, "C.21.7.3.3",
+                     "si la viga es más ancha, el confinamiento de sus barras exteriores queda fuera de alcance"),
+    )
+    return RefuerzoNudo(s, n, ash_prov, ash_req, cuatro_caras, all(v.cumple for v in vs), vs)

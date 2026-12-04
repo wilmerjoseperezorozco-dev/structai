@@ -69,6 +69,17 @@ def longitud_ganchos_columna_m(d: DisenoColumna, recubrimiento_mm: float = 40.0)
     return por_juego * d.n_estribos
 
 
+def acero_juego_columna_kg(d: DisenoColumna, recubrimiento_mm: float = 40.0) -> float:
+    """Acero de un juego de confinamiento de la columna (estribo perimetral + n_cara − 2 ganchos por dirección), kg. Es el
+    juego que se repite dentro del nudo DES (C.21.7.3, #418)."""
+    n_cara = (d.n_barras + 4) // 4
+    kg = _kg(AREA_MM2[d.estribo], longitud_estribo_m(d.b, d.h, recubrimiento_mm, d.estribo))
+    if n_cara > 2:
+        kg += _kg(AREA_MM2[d.estribo], (n_cara - 2) * (longitud_gancho_m(d.h, recubrimiento_mm, d.estribo)
+                                                       + longitud_gancho_m(d.b, recubrimiento_mm, d.estribo)))
+    return kg
+
+
 def cantidades_columna(d: DisenoColumna, altura_m: float, recubrimiento_mm: float = 40.0) -> Cantidades:
     longitudinal = _kg(AREA_MM2[d.dia], altura_m) * d.n_barras
     estribos = _kg(AREA_MM2[d.estribo], longitud_estribo_m(d.b, d.h, recubrimiento_mm, d.estribo)) * d.n_estribos

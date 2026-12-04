@@ -598,7 +598,7 @@
    "etiqueta": "refuerzo transversal del nudo (C.21.6.4)",
    "estado": "fuera_de_alcance",
    "seguridad": true,
-   "razon": "el nudo no se diseña (#418)",
+   "razon": "el endpoint de viga no diseña el nudo; se verifica en motor-concreto nudo.py, en el orquestador DES y en /estructural/analizar-nudo (#418)",
    "declarado_en": {
     "archivo": "packages/motor-concreto/src/contrato_elementos.py",
     "texto": "no verifica el nudo"
@@ -610,7 +610,7 @@
    "etiqueta": "reducción con cuatro vigas",
    "estado": "fuera_de_alcance",
    "seguridad": true,
-   "razon": "el nudo no se diseña (#418)",
+   "razon": "el endpoint de viga no diseña el nudo; se verifica en motor-concreto nudo.py, en el orquestador DES y en /estructural/analizar-nudo (#418)",
    "declarado_en": {
     "archivo": "packages/motor-concreto/src/contrato_elementos.py",
     "texto": "no verifica el nudo"
@@ -622,7 +622,7 @@
    "etiqueta": "confinamiento de barras de viga fuera del núcleo",
    "estado": "fuera_de_alcance",
    "seguridad": true,
-   "razon": "el nudo no se diseña (#418)",
+   "razon": "el endpoint de viga no diseña el nudo; se verifica en motor-concreto nudo.py, en el orquestador DES y en /estructural/analizar-nudo (#418)",
    "declarado_en": {
     "archivo": "packages/motor-concreto/src/contrato_elementos.py",
     "texto": "no verifica el nudo"
@@ -641,7 +641,7 @@
    "etiqueta": "Vn del nudo 1,7/1,2/1,0·√f'c·Aj",
    "estado": "fuera_de_alcance",
    "seguridad": true,
-   "razon": "el nudo no se diseña (#418)",
+   "razon": "el endpoint de viga no diseña el nudo; se verifica en motor-concreto nudo.py, en el orquestador DES y en /estructural/analizar-nudo (#418)",
    "declarado_en": {
     "archivo": "packages/motor-concreto/src/contrato_elementos.py",
     "texto": "no verifica el nudo"

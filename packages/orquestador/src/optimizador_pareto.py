@@ -93,7 +93,8 @@ class InformePareto:
 # ---------------------------------------------------------------- Fase 1: cantidades, CO₂e y D/C de un candidato
 
 def cantidades_portico(p: _dp.ProyectoPortico, o) -> "_cc.Cantidades":
-    """Cantidades de todo el pórtico: una viga por vano y nivel (luz libre L − c) y nx columnas por entrepiso (altura hp)."""
+    """Cantidades de todo el pórtico: una viga por vano y nivel (luz libre L − c) y nx columnas por entrepiso (altura hp),
+    con los estribos del nudo DES de la cabeza de cada columna (C.21.7.3, #418)."""
     dv, dc = o.viga, o.columna
     total = _cc.Cantidades(0.0, 0.0, 0.0)
     for L in p.luces_m:
@@ -104,8 +105,10 @@ def cantidades_portico(p: _dp.ProyectoPortico, o) -> "_cc.Cantidades":
         for _ in p.alturas_piso_m:
             total = total + q
     nx = len(p.luces_m) + 1
+    kg_nudo = getattr(o, "juegos_nudo", 0) * _cc.acero_juego_columna_kg(dc, p.recubrimiento_mm)   # C.21.7.3 (#418)
     for hp in p.alturas_piso_m:
         q = _cc.cantidades_columna(dc, hp, p.recubrimiento_mm)
+        q = _cc.Cantidades(q.volumen_m3, q.acero_kg + kg_nudo, q.encofrado_m2)
         for _ in range(nx):
             total = total + q
     return total

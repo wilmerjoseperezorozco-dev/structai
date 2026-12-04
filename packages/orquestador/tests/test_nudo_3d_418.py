@@ -84,4 +84,42 @@ def test_dmo_no_chequea_el_nudo():
 
 def test_no_verifica_declara_lo_que_falta_del_nudo():
     txt = " ".join(de.NO_VERIFICA)
-    assert "C.21.7.3" in txt and "C.21.7.5" in txt and "#418" in txt
+    assert "anclaje de barras en el nudo (C.21.7.5)" in txt and "C.11.10" in txt and "#418" in txt
+    assert "refuerzo transversal en el nudo (C.21.7.3)" not in txt
+
+
+# ── F3b: refuerzo transversal del nudo (C.21.7.3) ─────────────────────────────────────────────────────────────────────
+def _col(c=500.0, n_cara=4, dia="6", est="3"):
+    return SimpleNamespace(h=c, b=c, n_cara=n_cara, dia=dia, estribo=est, n_barras=4 * n_cara - 4)
+
+
+def test_refuerzo_nudos_3d_cuenta_juegos_por_tipo_de_nudo_c_21_7_3():
+    # caso A del preregistro: 8 juegos completos (s = 75) y 4 en los nudos interiores de cuatro caras (s = 150)
+    kg, r = de.refuerzo_nudos_3d(_col(), _viga(b=400.0, h=600.0), MAT, 40.0, 4, 3)
+    assert (r["s_mm"], r["juegos_por_nudo"], r["s_cuatro_caras_mm"], r["juegos_por_nudo_cuatro_caras"]) == (75, 8, 150, 4)
+    assert r["nudos_cuatro_caras"] == 2                                   # malla 4×3: (4−2)·(3−2)
+    assert r["juegos"] == 10 * 8 + 2 * 4
+    assert kg == pytest.approx(r["juegos"] * de._cc.acero_juego_columna_kg(_col(), 40.0))
+
+
+def test_viga_angosta_no_reduce_el_refuerzo_c_21_7_3_2():
+    _, r = de.refuerzo_nudos_3d(_col(), _viga(b=300.0, h=600.0), MAT, 40.0, 4, 3)    # 300 < 0,75·500
+    assert r["nudos_cuatro_caras"] == 0 and r["juegos"] == 12 * 8
+
+
+def test_edificio_des_suma_el_acero_del_nudo_y_lo_reporta(monkeypatch):
+    con = de.disenar_edificio(proyecto())
+    filas = [c for c in con.columnas if c.get("diseno") is not None]
+    assert filas and all("nudo_refuerzo" in c and c["nudo_refuerzo"]["juegos"] > 0 for c in filas)
+    vs = [v for e in con.memoria.diseno for v in e.verificaciones if "C.21.7.3.1" in v.referencia]
+    assert len(vs) == len(filas)
+    monkeypatch.setattr(de, "refuerzo_nudos_3d", lambda *a, **k: (0.0, {"juegos": 0, "s_mm": 0, "juegos_por_nudo": 0,
+                        "nudos_cuatro_caras": 0, "cumple": True, "ash_req_mm2": 0.0, "ash_prov_mm2": 0.0}))
+    sin = de.disenar_edificio(proyecto())
+    assert con.cantidades["acero_kg"] > sin.cantidades["acero_kg"]
+    assert con.cantidades["costo_cop"] >= sin.cantidades["costo_cop"]
+
+
+def test_dmo_no_agrega_refuerzo_de_nudo():
+    inf = de.disenar_edificio(proyecto(capacidad="DMO", aa=0.15, av=0.15))
+    assert not any("nudo_refuerzo" in c for c in inf.columnas)

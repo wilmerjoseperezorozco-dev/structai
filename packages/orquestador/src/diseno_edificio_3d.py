@@ -65,9 +65,11 @@ LIM_FRAGIL, LIM_NO_FRAGIL = 480.0, 240.0                # Tabla C.9.5(b): despu�
 H_MIN_AMBOS_CONT, H_MIN_UN_EXTREMO = 21.0, 18.5          # Tabla C.9.5(a), vigas (informativa: no aplica con divisiones frágiles)
 
 NO_VERIFICA = (
-    "Nudos viga-columna: refuerzo transversal en el nudo (C.21.7.3) y anclaje de barras (C.21.7.5). El cortante del nudo DES "
-    "(C.21.7.4.1) sí se verifica (#418): Vu con 1,25·fy de las vigas menos Vcol = ΣMpr/H (mayor altura de piso), caras "
-    "confinadas por vigas con bw ≥ 0,75·c, viga centrada.",
+    "Nudos viga-columna: anclaje de barras en el nudo (C.21.7.5) y, en DMO, el refuerzo transversal del nudo (C.21.3.5.12, "
+    "que remite a C.11.10). En DES sí se verifican (#418) el cortante (C.21.7.4.1: Vu con 1,25·fy de las vigas menos "
+    "Vcol = ΣMpr/H con la mayor altura de piso, caras confinadas por vigas con bw ≥ 0,75·c, viga centrada) y el refuerzo "
+    "transversal (C.21.7.3: el estribo y los ganchos de la columna, ⌈h_viga/s⌉ juegos por nudo sumados a las cantidades; "
+    "mitad de Ash y s ≤ 150 mm en los nudos interiores con vigas de bw ≥ 0,75·c en las cuatro caras).",
     "Losas, escaleras, cimentación, muros y elementos no estructurales.",
     "Viento (Título B.6), empuje de tierras, cargas de construcción y cargas verticales sísmicas (A.3.6.13).",
     "Carga viva alternada combinada con sismo: los patrones de C.8.11.2 se aplican solo en 1.2D+1.6L.",
@@ -714,6 +716,27 @@ def nudos_des_3d(d, c: float, mat, rec: float, h_max_m: float, nx: int, ny: int)
     return peor, donde
 
 
+def refuerzo_nudos_3d(dc, dv, mat, rec: float, nx: int, ny: int) -> tuple[float, dict]:
+    """Refuerzo transversal de los nudos DES de un nivel (C.21.7.3, #418 F3b): (acero kg del nivel, resumen).
+
+    Los nudos interiores reciben vigas en las cuatro caras; si bw ≥ 0,75·c aplica C.21.7.3.2 (mitad de Ash, s ≤ 150 mm).
+    El resto lleva el refuerzo completo de C.21.7.3.1. Mismo estribo y ganchos que la columna dc."""
+    kw = dict(nivel="DES", h=dc.h, b=dc.b, n_cara=dc.n_cara, dia=dc.dia, estribo=dc.estribo, fc=mat.fc, fyt=mat.fyt,
+              h_viga_min=dv.h, bw_max=dv.b, recubrimiento=rec)
+    completo = _nudo.refuerzo_transversal_nudo(**kw, cuatro_caras=False)
+    n_tot = nx * ny
+    n4 = (nx - 2) * (ny - 2) if (nx > 2 and ny > 2 and dv.b >= 0.75 * dc.b) else 0
+    reducido = _nudo.refuerzo_transversal_nudo(**kw, cuatro_caras=True) if n4 else None
+    juegos = (n_tot - n4) * completo.n_juegos + (n4 * reducido.n_juegos if reducido else 0)
+    cumple = completo.cumple and (reducido is None or reducido.cumple)
+    resumen = {"juegos": juegos, "s_mm": completo.s_mm, "juegos_por_nudo": completo.n_juegos,
+               "nudos_cuatro_caras": n4, "s_cuatro_caras_mm": reducido.s_mm if reducido else None,
+               "juegos_por_nudo_cuatro_caras": reducido.n_juegos if reducido else None, "cumple": cumple,
+               "ash_req_mm2": completo.ash_req_mm2, "ash_prov_mm2": completo.ash_prov_mm2,
+               "verificaciones": completo.verificaciones}
+    return juegos * _cc.acero_juego_columna_kg(dc, rec), resumen
+
+
 # ---------------------------------------------------------------------------------------------------- columnas
 def _ie(Ma, Ig, Icr, Mcr) -> float:
     """Inercia efectiva (C.9-8), ≤ Ig."""
@@ -995,6 +1018,11 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
             rb_min = min(rb_min, rb)
             if rb <= 1.0:
                 qd = _cc.cantidades_columna(d, p.alturas_piso_m[piso], rec)
+                if p.capacidad == "DES" and dvg is not None:          # #418 F3b: estribos dentro del nudo (C.21.7.3)
+                    kg_n, rn = refuerzo_nudos_3d(d, dvg, mat, rec, len(m.xs), len(m.ys))
+                    if not rn["cumple"]:
+                        continue
+                    qd = _cc.Cantidades(qd.volumen_m3, qd.acero_kg + kg_n / fila["n"], qd.encofrado_m2)
                 ok.append((_cc.costo_co2(qd, p.fc_mpa)[0], rb, d))
         fila.update(demanda={"P_max_kn": float(dem.P.max()), "V_kn": dem.V, "delta_s": dem.delta_s,
                              "k_lu_m": dem.k_lu_max_m, "mnb_int": mnn + mnp, "mnb_ext": max(mnn, mnp)})
@@ -1008,6 +1036,10 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
             _, rb, d = min(ok, key=lambda t: t[0])
             qd = _cc.cantidades_columna(d, p.alturas_piso_m[piso], rec)
             nq = fila["n"]
+            if p.capacidad == "DES" and dvg is not None:
+                kg_n, rn = refuerzo_nudos_3d(d, dvg, mat, rec, len(m.xs), len(m.ys))
+                qd = _cc.Cantidades(qd.volumen_m3, qd.acero_kg + kg_n / nq, qd.encofrado_m2)
+                fila["nudo_refuerzo"] = {k: v for k, v in rn.items() if k != "verificaciones"}
             total = total + _cc.Cantidades(qd.volumen_m3 * nq, qd.acero_kg * nq, qd.encofrado_m2 * nq)
             fila.update(diseno=d, biaxial=rb, cantidades=qd)
             sup_curva = _col.curva(d.h, d.b, d.n_cara, d.dia, d.estribo, rec, mat.fc, mat.fy)
@@ -1175,6 +1207,16 @@ def memoria(inf: InformeEdificio3D, m: Modelo, nombres_comb: list[str]):
             vs.append(mc.Verificacion(nombre="Cortante de los nudos de la cabeza del piso: Vu/φVn ≤ 1", demanda=c["nudo_utilizacion"],
                                       capacidad=1.0, unidad="-", cumple=c["nudo_utilizacion"] <= 1.0,
                                       referencia="NSR-10 C.21.7.4.1, C.21.7.2.1 y C.9.3.4(c)"))
+        if "nudo_refuerzo" in c:
+            rn = c["nudo_refuerzo"]
+            txt = f"{rn['juegos_por_nudo']} juegos c/{rn['s_mm']:g} mm"
+            if rn["nudos_cuatro_caras"]:
+                txt += (f"; {rn['nudos_cuatro_caras']} nudos interiores con {rn['juegos_por_nudo_cuatro_caras']} "
+                        f"c/{rn['s_cuatro_caras_mm']:g} mm (C.21.7.3.2)")
+            vs.append(mc.Verificacion(nombre=f"Refuerzo transversal de los nudos de la cabeza del piso (Ash): {txt}",
+                                      demanda=float(rn["ash_req_mm2"]), capacidad=float(rn["ash_prov_mm2"]), unidad="mm²",
+                                      cumple=bool(rn["cumple"]),
+                                      referencia="NSR-10 C.21.7.3.1, C.21.7.3.2, C.21.6.4.2, C.21.6.4.3 y C.21.6.4.4(b)"))
         diseno.append(mc.ElementoDisenado(
             grupo=f"Columnas del piso {c['piso']}", tipo="columna", cantidad=c["n"], seccion=f"{c['c']:g}×{c['c']:g} mm",
             refuerzo={"longitudinal": f"{dc.n_barras}#{dc.dia} ({dc.n_cara} por cara)",

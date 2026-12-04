@@ -51,8 +51,10 @@ SUPUESTOS = _dp.SUPUESTOS[:1] + (
     "Pn,max 0,75 verificado (C.10.3.6.2, C.10-2). Ash en DES (C.21-7/-8) y Mpr=1,25fy verificados (C.21.6.4.4, notación C.2). so y ℓo en DMO verificados (C.21.3.5.6).",
     "Nudos DES (C.21.7.2.1, C.21.7.4.1, φ = 0,85 de C.9.3.4(c); #418): Vu = 1,25·fy·(As⁻ + As⁺) en nudo interior y el mayor en "
     "exterior, menos Vcol = ΣMpr/H con la mayor altura de piso; sin vigas transversales (pórtico plano): nudo interior con "
-    "dos caras opuestas (γ = 1,2) si bw ≥ 0,75·c, si no γ = 1,0; nudo exterior γ = 1,0; viga centrada. No se verifican el "
-    "refuerzo transversal ni el anclaje en el nudo (C.21.7.3, C.21.7.5).",
+    "dos caras opuestas (γ = 1,2) si bw ≥ 0,75·c, si no γ = 1,0; nudo exterior γ = 1,0; viga centrada. Refuerzo "
+    "transversal del nudo DES (C.21.7.3.1, #418): el mismo estribo y ganchos de la columna con Ash de C-21-7/-8 y s de "
+    "C.21.6.4.3, ⌈h_viga/s⌉ juegos en cada nudo, sumados al costo; sin la reducción de C.21.7.3.2 porque en el pórtico "
+    "plano no se conocen las vigas transversales. No se verifica el anclaje en el nudo (C.21.7.5).",
     "Costo = vigas + columnas, costo directo APU (Barranquilla 2026). No se diseñan cimentación, losas ni empalmes.",
 ) + _dp.SUPUESTOS[-1:]
 
@@ -71,6 +73,7 @@ class CandidatoIntegral:
     q_max: float
     razon_scwb: float                    # menor ΣMnc/(1,2·ΣMnb); NaN si no aplica (DMI/DMO)
     demanda_viga: object = None
+    juegos_nudo: int = 0                 # juegos de estribo dentro de cada nudo DES (C.21.7.3, #418); 0 en DMI/DMO
 
 
 @dataclass(frozen=True)
@@ -98,10 +101,26 @@ def _costo_col_cache(c: float, n_barras: int, dia: str, est: str, n_est: int, hp
     return _cant.calcular_apu_dinamico(geo, calidad_concreto=calidad, run_montecarlo=False).costo_directo
 
 
-def costo_columnas(p: _dp.ProyectoPortico, d, nx: int) -> float:
-    """Costo directo de todas las columnas: nx por entrepiso, con la altura de cada entrepiso."""
-    return sum(nx * _costo_col_cache(d.h, d.n_barras, d.dia, d.estribo, d.n_estribos, hp * 1000, p.calidad_concreto,
-                                     p.recubrimiento_mm) for hp in p.alturas_piso_m)
+def costo_columnas(p: _dp.ProyectoPortico, d, nx: int, juegos_nudo: int = 0) -> float:
+    """Costo directo de todas las columnas: nx por entrepiso, con la altura de cada entrepiso. juegos_nudo: estribos
+    dentro del nudo de la cabeza de cada entrepiso (C.21.7.3, #418), que el conteo en la luz libre no incluye."""
+    return sum(nx * _costo_col_cache(d.h, d.n_barras, d.dia, d.estribo, d.n_estribos + juegos_nudo, hp * 1000,
+                                     p.calidad_concreto, p.recubrimiento_mm) for hp in p.alturas_piso_m)
+
+
+def refuerzo_nudo_des(dc, dv, mat, rec: float, cuatro_caras: bool = False):
+    """Refuerzo transversal del nudo DES (C.21.7.3) con el estribo de la columna dc y la viga dv (#418 F3b)."""
+    return _nudo.refuerzo_transversal_nudo(nivel="DES", h=dc.h, b=dc.b, n_cara=dc.n_cara, dia=dc.dia, estribo=dc.estribo,
+                                           fc=mat.fc, fyt=mat.fyt, h_viga_min=dv.h, cuatro_caras=cuatro_caras,
+                                           bw_max=dv.b, recubrimiento=rec)
+
+
+def _juegos_nudo(cap: str, dc, dv, mat, rec: float) -> Optional[int]:
+    """Juegos del nudo para el costo: 0 fuera de DES; None si el nudo no cumple C.21.7.3 (candidato descartado)."""
+    if cap != "DES":
+        return 0
+    r = refuerzo_nudo_des(dc, dv, mat, rec)
+    return r.n_juegos if r.cumple else None
 
 
 def _mn_viga(d, m) -> tuple[float, float]:
@@ -266,12 +285,16 @@ def diseno_integral(p: _dp.ProyectoPortico, top: int = 5, *, columnas_mm=COLUMNA
                                             mnb_int=mneg + mpos, mnb_ext=max(mneg, mpos))
                 if not cols:
                     continue
-                c_col, dc = min(((costo_columnas(pc, x, nx), x) for x in cols), key=lambda t: t[0])
+                opciones = [(costo_columnas(pc, x, nx, jn), x, jn) for x in cols
+                            if (jn := _juegos_nudo(cap, x, dv, mat, p.recubrimiento_mm)) is not None]
+                if not opciones:
+                    continue
+                c_col, dc, jn = min(opciones, key=lambda t: t[0])
                 total = c_viga * n_lev + c_col
                 if mejor is None or total < mejor.costo_directo:
                     razon = next((v.capacidad for v in dc.verificaciones if v.norma == "C.21.6.2.2"), math.nan)
                     mejor = CandidatoIntegral(float(c), b, h, dv, dc, c_viga * n_lev, c_col, total, float(lote.deriva_max[q]),
-                                              q_max, razon, dem_v)
+                                              q_max, razon, dem_v, jn)
             if mejor is not None:
                 cands.append(mejor)
     cands.sort(key=lambda x: x.costo_directo)
