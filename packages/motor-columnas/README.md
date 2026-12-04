@@ -12,14 +12,14 @@ Resistencia a compresión axial y pandeo por flexión de columnas de acero lamin
 | Normas y métodos | NSR-10 F.2.5; NSR-10 F.2.9.2.2; NSR-10 G.4.3; NSR-10 G.12.9.2; NSR-10 C.10.10; NSR-10 B.2.3 y B.2.4 |
 | Endpoints | 0 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | no |
-| Pruebas del paquete | 32 funciones en 2 archivos |
+| Pruebas del paquete | 35 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
 ### Límites conocidos
 
 - Solo compresión axial centrada y pandeo por flexión; sin F.2.5.4 ni F.2.5.7 (packages/motor-columnas/README.md)
-- Falta validar contra ejemplos publicados de cada familia (#490)
+- Validación contra ejemplos publicados: madera hecha (validacion/VALIDACION_F0.md); acero y CFST pendientes; guadua sin ejemplo publicado (#490)
 
 ### Cómo correr las pruebas
 
@@ -86,6 +86,6 @@ Por eso H3 se rechazó en las 8 familias y el sustituto no entra a `src/`. Detal
 - Madera y guadua: el ingeniero entrega los esfuerzos admisibles ya modificados (Fc*, E'min, F'c, E0,05). El motor no trae tablas de grupos ni de factores de modificación.
 - Guadua: en λ = Ck la norma pasa de la fórmula intermedia (0,60·F'c) a la larga (≈ 0,50·F'c), con un salto. Se aplica tal cual y se avisa en los supuestos.
 - Concreto (F1): solo columna cuadrada con estribos, sin desplazamiento lateral (sin δs).
-- Verificación: cálculos a mano independientes, fronteras entre regímenes, la cota de Euler y el cruce con la curva de `motor-acero-frio`. **Falta validar contra ejemplos publicados de cada familia** (#490).
+- Verificación: cálculos a mano independientes, fronteras entre regímenes, la cota de Euler y el cruce con la curva de `motor-acero-frio`. Contra ejemplos publicados (#490, `validacion/VALIDACION_F0.md`): madera validada con el caso 5 de la guía de Univalle (Δ +0,17 %, con erratas de la fuente documentadas); **acero y CFST pendientes** del Companion de AISC; **guadua sin validar externamente**.
 
 La capacidad que se entrega es siempre la de la norma. El motor orienta y no autoriza: un optimizador propone; el ingeniero firma.
