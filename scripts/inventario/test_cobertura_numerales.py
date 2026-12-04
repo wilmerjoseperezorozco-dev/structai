@@ -42,6 +42,6 @@ def test_detecta_omision_de_seguridad_sin_declarar(monkeypatch, tmp_path):
 
 
 def test_detecta_pendiente_sin_issue_estado_invalido_y_repetido(monkeypatch, tmp_path):
-    assert any("sin número de issue" in x for x in _con(monkeypatch, tmp_path, lambda fs: _fila(fs, "C.21.5.3.3").pop("issue")))
+    assert any("sin número de issue" in x for x in _con(monkeypatch, tmp_path, lambda fs: _fila(fs, "C.21.5.3.3").update(estado="pendiente")))   # pendiente sin issue
     assert any("no válido" in x for x in _con(monkeypatch, tmp_path, lambda fs: _fila(fs, "C.21.5.3.3").update(estado="ok")))
     assert any("repetido" in x for x in _con(monkeypatch, tmp_path, lambda fs: fs.append(dict(fs[0]))))
