@@ -28,6 +28,13 @@ def test_peso_barra_se_deriva_de_geometria():
     assert peso_barra_kg_m("4") == pytest.approx(0.994, abs=0.01)
 
 
+def test_barras_9_a_18_con_diametros_de_la_tabla_c_3_5_3_2():
+    """#460 F3: #9–#18 con el diámetro de la NSR-10 Tabla C.3.5.3-2; #9: π/4·0,0287²·7850 ≈ 5,078 kg/m."""
+    assert {k: DIAMETRO_BARRA_M[k] for k in ("9", "10", "11", "14", "18")} == {
+        "9": 0.0287, "10": 0.0323, "11": 0.0358, "14": 0.0430, "18": 0.0573}
+    assert peso_barra_kg_m("9") == pytest.approx(5.078, abs=0.001)
+
+
 def test_diametro_no_reconocido_falla_explicito():
     with pytest.raises(ValueError):
         peso_barra_kg_m("99")

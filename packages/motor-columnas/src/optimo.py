@@ -21,6 +21,9 @@ from . import secciones as _s
 from .esquemas import ResultadoColumna
 
 RHO_ACERO = 7850.0       # kg/m³
+# Barras de concreto de la H1 de #490, fijas: `columna.BARRAS_COL` llega a #11 desde #460 F3, pero aquí el estribo es
+# siempre #3 (con #11 no cumpliría C.7.10.5.1) y abrirlo movería resultados ya publicados; va en otra fase con su medición.
+BARRAS_H1_490 = ("5", "6", "7", "8")
 ESPESORES_TUBO = (3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 16.0, 20.0)
 
 Familia = Literal["acero_laminado", "cfst", "madera", "guadua", "concreto"]
@@ -161,7 +164,7 @@ def candidatos(familia: Familia, forma: Forma, m: Materiales, beta_dns: float = 
             col = _co._mc()
             for lado in _rango(250, 800, 50):
                 for n_cara in col.N_CARA:
-                    for dia in col.BARRAS_COL:
+                    for dia in BARRAS_H1_490:
                         sec = col.SeccionColumna(lado, lado, n_cara, dia, "3")
                         if not col.RHO_MIN <= sec.rho <= col.RHO_MAX:
                             continue
