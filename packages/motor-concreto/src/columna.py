@@ -53,6 +53,8 @@ ESBELTEZ_SIN_EFECTO = 22.0
 ESBELTEZ_MAX = 100.0
 PHI_RIGIDEZ = 0.75
 Q_SIN_AMPLIFICAR = 0.05
+RAZON_SEGUNDO_ORDEN_MAX = 1.4      # C.10.10.2.1: momento total con segundo orden ≤ 1,4 × el de primer orden
+DELTA_S_MAX = 1.5                  # C.10.10.7.3: δs por 1/(1−Q) hasta 1,5; por encima, otro método
 RATIO_NUDO = 1.2
 
 
@@ -342,15 +344,19 @@ def k_lu_sin_desplazamiento_m(dem: DemandaColumna) -> float:
     return min(dem.k_lu_max_m, dem.lu_max_m)
 
 
-def momentos_diseno(h: float, b: float, dem: DemandaColumna, m: Materiales) -> Optional[tuple[np.ndarray, float]]:
-    """(Mu de diseño por punto, esbeltez) con magnificación; None si la columna es demasiado esbelta o inestable."""
+def segundo_orden(h: float, b: float, dem: DemandaColumna, m: Materiales) -> Optional[tuple[np.ndarray, float, float]]:
+    """(Mu de diseño por punto, esbeltez kℓu/r, razón M2º/M1º de C.10.10.2.1); None si kℓu/r > 100 o Pu ≥ ~0,75·Pc.
+
+    La razón se toma por combinación: M1º = max(|Mns + Ms|, M2,mín) y M2º = δns·max(|Mns + δs·Ms|, M2,mín), con
+    M2,mín solo en el procedimiento de magnificación (kℓu/r > 22). Depende de la sección y de las demandas, no del armado (#485)."""
     r = 0.3 * h
     esb = dem.k_lu_max_m * 1000 / r
     if esb > ESBELTEZ_MAX:
         return None
-    ms = dem.M_ns + dem.delta_s * dem.M_s
+    m1 = np.abs(dem.M_ns + dem.M_s).max(axis=1)
+    ms = np.abs(dem.M_ns + dem.delta_s * dem.M_s).max(axis=1)
     if esb <= ESBELTEZ_SIN_EFECTO:
-        return np.abs(ms).max(axis=1), esb
+        return ms, esb, _razon(ms, m1)
     ec = 4700.0 * math.sqrt(m.fc)
     ei = 0.4 * ec * (b * h**3 / 12) / (1 + dem.beta_dns)
     # δns es el magnificador sin desplazamiento lateral (C.10.10.6): su k es el del elemento arriostrado, ≤ 1, y
@@ -362,9 +368,25 @@ def momentos_diseno(h: float, b: float, dem: DemandaColumna, m: Materiales) -> O
     if (den <= 0.05).any():
         return None
     dns = np.maximum(1.0 / den, 1.0)
-    mdes = np.abs(dns[:, None] * ms).max(axis=1)
+    # C.10-11 con C.10.10.6.5: Mc = δns·M2 y M2 no se toma menor que M2,mín; el mínimo también se magnifica (#496)
     m_min = pu * (15.0 + 0.03 * h) / 1e3
-    return np.maximum(mdes, m_min), esb
+    mc = dns * np.maximum(ms, m_min)
+    return mc, esb, _razon(mc, np.maximum(m1, m_min))
+
+
+def _razon(m2: np.ndarray, m1: np.ndarray) -> float:
+    """max(M2º/M1º) sobre las combinaciones con momento de primer orden; 1,0 si ninguna lo tiene."""
+    con = m1 > 1e-9
+    return float((m2[con] / m1[con]).max()) if con.any() else 1.0
+
+
+def momentos_diseno(h: float, b: float, dem: DemandaColumna, m: Materiales) -> Optional[tuple[np.ndarray, float]]:
+    """(Mu de diseño por punto, esbeltez) con magnificación; None si la columna es demasiado esbelta o inestable, o si el
+    segundo orden pasa de 1,4 veces el primero (C.10.10.2.1, #485)."""
+    so = segundo_orden(h, b, dem, m)
+    if so is None or so[2] > RAZON_SEGUNDO_ORDEN_MAX + 1e-9:
+        return None
+    return so[0], so[1]
 
 
 def _geometria(h: float, b: float, nivel: str) -> Optional[list[Verificacion]]:

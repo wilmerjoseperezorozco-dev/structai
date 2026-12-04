@@ -16,7 +16,8 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from . import schemas_salida as sal
-from .columna import DemandaColumna, SeccionColumna, curva, disenar_columna, momentos_diseno
+from .columna import (DELTA_S_MAX, RAZON_SEGUNDO_ORDEN_MAX, DemandaColumna, SeccionColumna, curva, disenar_columna,
+                      momentos_diseno, segundo_orden)
 from .diseno_viga import DemandaViga, disenar
 from .viga import AREA_MM2, FYT_MAX_CORTANTE_MPA, Materiales, verificar_fc_capacidad
 
@@ -86,8 +87,8 @@ class SolicitudColumnaConcreto(_Base):
     combinaciones: List[CombinacionColumna] = Field(..., min_length=1, max_length=200)
     v_max_kn: float = Field(..., ge=0, le=50_000, description="Cortante máximo de las combinaciones (con δs)")
     v_sismo_kn: float = Field(..., ge=0, le=50_000, description="Cortante producido solo por E (con δs)")
-    delta_s: float = Field(..., ge=1.0, le=2.5, description="1/(1−Q) del entrepiso; 1,0 si Q ≤ 0,05 (C.10.10.7)")
-    k: float = Field(..., ge=0.5, le=3.0, description="Factor de longitud efectiva (lo aporta el ingeniero)")
+    delta_s: float = Field(..., ge=1.0, le=2.5, description="1/(1−Q) del entrepiso; 1,0 si Q ≤ 0,05; ≤ 1,5 (C.10.10.7.3)")
+    k: float = Field(..., ge=0.5, le=3.0, description="Factor de longitud efectiva (lo aporta el ingeniero); ≥ 1 si δs > 1 (C.10.10.7.2)")
     luz_libre_m: float = Field(..., gt=0, le=20, description="ℓu")
     beta_dns: float = Field(..., ge=0, le=1, description="1,2D / (1,2D + 1,6L) para EI (C.10-15)")
     nudo: Optional[NudoColumna] = Field(None, description="Obligatorio en DES (C.21.6.2.2)")
@@ -103,6 +104,13 @@ class SolicitudColumnaConcreto(_Base):
             esperado = n_sis or len(self.combinaciones)
             if len(self.nudo.pu_columna_superior_kn) != esperado:
                 raise ValueError(f"pu_columna_superior_kn debe traer {esperado} valores (uno por combinación con sismo).")
+        if self.delta_s > DELTA_S_MAX + 1e-9:
+            raise ValueError(f"δs = {self.delta_s:.3f} > {DELTA_S_MAX}: con 1/(1−Q) por encima de 1,5 δs debe calcularse con un "
+                             "análisis elástico de segundo orden o con ΣPu/(0,75·ΣPc) (NSR-10 C.10.10.7.3, C.10.10.7.4); "
+                             "este motor no hace ninguno de los dos. Rigidice el entrepiso o use ese análisis.")
+        if self.delta_s > 1.0 and self.k < 1.0:
+            raise ValueError(f"k = {self.k:.2f} < 1,0 con δs > 1,0 (entrepiso con desplazamiento lateral): en ese caso k no "
+                             "debe ser menor de 1,0 (NSR-10 C.10.10.7.2). Con Q ≤ 0,05 use δs = 1,0.")
         return self
 
 
@@ -185,6 +193,11 @@ def demanda_columna(s: SolicitudColumnaConcreto) -> DemandaColumna:
 def columna_contrato(s: SolicitudColumnaConcreto) -> sal.ResultadoColumnaConcreto:
     m = _materiales(s.materiales)
     dem = demanda_columna(s)
+    so = segundo_orden(s.h_mm, s.b_mm, dem, m)
+    if so is not None and so[2] > RAZON_SEGUNDO_ORDEN_MAX + 1e-9:
+        raise ValueError(f"El momento con efectos de segundo orden llega a {so[2]:.2f} veces el de primer orden; no debe pasar "
+                         f"de {RAZON_SEGUNDO_ORDEN_MAX} (NSR-10 C.10.10.2.1). Aumente la sección, rigidice el entrepiso o "
+                         "reduzca la luz libre.")
     md = momentos_diseno(s.h_mm, s.b_mm, dem, m)
     esb = s.k * s.luz_libre_m * 1000 / (0.3 * s.h_mm)
     mnb = s.nudo.suma_mnb_kn_m if s.nudo is not None else 0.0
