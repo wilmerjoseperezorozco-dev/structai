@@ -12,7 +12,7 @@ Resistencia a compresión axial y pandeo por flexión de columnas de acero lamin
 | Normas y métodos | NSR-10 F.2.5; NSR-10 F.2.9.2.2; NSR-10 G.4.3; NSR-10 G.12.9.2; NSR-10 C.10.10; NSR-10 B.2.3 y B.2.4 |
 | Endpoints | 0 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | no |
-| Pruebas del paquete | 31 funciones en 2 archivos |
+| Pruebas del paquete | 32 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -70,6 +70,13 @@ rejilla. La masa es un indicador de material, no un costo. En acero y CFST no se
 
 Curvas λ*(H) por familia y carga en [`validacion/CURVAS_OPTIMO.md`](validacion/CURVAS_OPTIMO.md). Medición de H1
 (esbeltez en pórticos de concreto) en `validacion/h1_esbeltez_porticos.json`.
+
+## Sustituto ML (F2): descartado
+
+Un MLP reproduce la capacidad con un error p95 de 0,08 % a 1,85 %, pero no es al menos 10 veces más rápido que la
+fórmula de la norma dentro de `optimo()`. Frente a un cálculo directo justo es incluso más lento en acero y CFST.
+Por eso H3 se rechazó en las 8 familias y el sustituto no entra a `src/`. Detalle en
+[`validacion/F2_SUSTITUTO.md`](validacion/F2_SUSTITUTO.md).
 
 ## Límites conocidos
 
