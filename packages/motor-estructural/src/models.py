@@ -53,22 +53,27 @@ class VerificacionNudo(BaseModel):
 
 
 class ChequeoNSR10(BaseModel):
-    """Nudo DES con NSR-10 C.21.7 (#418 F3c): cortante (C.21.7.2.1, C.21.7.4.1, φ = 0,85 de C.9.3.4(c)) y refuerzo
-    transversal (C.21.7.3)."""
-    Vu_nudo_kN:        float = Field(..., description="1,25·fy·As de las vigas en las caras del nudo menos Vcol (C.21.7.2.1)")
-    phi_Vn_kN:         float = Field(..., description="0,85·γ·√f'c·Aj (C.21.7.4.1, C.9.3.4(c))")
-    gamma:             float
-    bj_mm:             float
-    Aj_mm2:            float
-    utilizacion:       float
-    cumple_cortante:   bool
-    s_nudo_mm:         float = Field(..., description="Separación de los juegos de estribos dentro del nudo (C.21.7.3)")
+    """Nudo viga-columna. DES con NSR-10 C.21.7 (#418 F3c): cortante (C.21.7.2.1, C.21.7.4.1, φ = 0,85 de C.9.3.4(c)) y
+    refuerzo transversal (C.21.7.3). DMO (#516): refuerzo transversal de C.21.3.5.12 → C.11.10.2, sin chequeo de
+    cortante (los campos de cortante van en null). Nudo exterior: anclaje con gancho (C.21.7.5.1 / C.12.5, #516)."""
+    nivel:             str = Field(..., description="DES o DMO")
+    Vu_nudo_kN:        Optional[float] = Field(None, description="1,25·fy·As de las vigas en las caras del nudo menos Vcol (C.21.7.2.1); null en DMO")
+    phi_Vn_kN:         Optional[float] = Field(None, description="0,85·γ·√f'c·Aj (C.21.7.4.1, C.9.3.4(c)); null en DMO")
+    gamma:             Optional[float] = None
+    bj_mm:             Optional[float] = None
+    Aj_mm2:            Optional[float] = None
+    utilizacion:       Optional[float] = None
+    cumple_cortante:   Optional[bool] = None
+    s_nudo_mm:         float = Field(..., description="Separación de los juegos de estribos dentro del nudo (C.21.7.3 en DES; C.11.10.2 con s ≤ so de C.21.3.5.6 en DMO)")
     juegos_en_nudo:    int
-    Ash_req_mm2:       float
+    Ash_req_mm2:       float = Field(..., description="Ash requerido en DES; Av,min de C.11-13 en DMO")
     Ash_prov_mm2:      float
     refuerzo_reducido_c21732: bool = Field(..., description="True si aplica C.21.7.3.2 (cuatro caras confinadas)")
     cumple_refuerzo:   bool
     verificaciones_refuerzo: list[VerificacionNudo]
+    ldh_gancho_mm:     Optional[float] = Field(None, description="ℓdh del gancho de 90° de la viga (C.21-9 en DES; C.12.5.2 en DMO); null en nudo interior")
+    disponible_gancho_mm: Optional[float] = Field(None, description="hc − recubrimiento (gancho dentro del núcleo); null en nudo interior")
+    cumple_anclaje:    Optional[bool] = None
     cumple:            bool
 
 

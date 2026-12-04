@@ -668,7 +668,7 @@
    "etiqueta": "ldh con gancho de 90°",
    "estado": "fuera_de_alcance",
    "seguridad": true,
-   "razon": "sin anclajes",
+   "razon": "el endpoint de viga no ancla; el gancho en el nudo exterior se verifica en motor-concreto nudo.py, en los orquestadores DES y en /estructural/analizar-nudo (#516)",
    "declarado_en": {
     "archivo": "packages/motor-concreto/src/contrato_elementos.py",
     "texto": "sin empalmes ni anclajes"

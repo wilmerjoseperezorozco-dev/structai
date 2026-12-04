@@ -103,7 +103,7 @@
    "endpoints": 8,
    "endpoints_con_salida_declarada": 5,
    "contrato_uniforme": true,
-   "pruebas": 465,
+   "pruebas": 473,
    "despliegue_verificado": false,
    "limites": [
     "Columna biaxial solo como verificación de resistencia con momentos ya magnificados, sin detallado sísmico; la curva uniaxial interpola sobre una malla de c y puede sobrestimar φMn hasta 1,05 % cerca de εt = 0,002 (#445). Viga de una capa por cara, sin deflexiones (#292). Losa maciza en una dirección por coeficientes de C.13.5.5.3 y placa plana en dos direcciones por diseño directo de C.13.6 (fuera de su dominio no calculan); la losa con vigas o viga de borde, las deflexiones y el refuerzo para cortante siguen pendientes (#445)."
@@ -139,7 +139,7 @@
    "endpoints": 0,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 27,
+   "pruebas": 29,
    "despliegue_verificado": false,
    "limites": [
     "Apagado en producción por falta de RAM en Cloud Run (ENABLE_ESTRUCTURAL=false en apps/api/main.py)."
@@ -436,7 +436,7 @@
    "endpoints": 3,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 183,
+   "pruebas": 189,
    "despliegue_verificado": false,
    "limites": []
   },

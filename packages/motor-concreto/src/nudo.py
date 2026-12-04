@@ -1,4 +1,5 @@
-"""Cortante en nudos viga-columna de pórticos DES, NSR-10 C.21.7 (#418, F1).
+"""Nudos viga-columna, NSR-10: cortante y refuerzo transversal DES (C.21.7, #418), refuerzo transversal DMO
+(C.21.3.5.12 → C.11.10) y anclaje con gancho en nudos exteriores (C.21.7.5 / C.12.5) (#516).
 
 Texto cotejado con el PDF oficial (C.21.7: págs. 489–490; C.9.3.4: pág. 371). Solo concreto de peso normal.
 
@@ -8,7 +9,7 @@ Texto cotejado con el PDF oficial (C.21.7: págs. 489–490; C.9.3.4: pág. 371)
   Aj = hc·bj, bj = bc salvo que la columna sea más ancha que la viga: bj ≤ mín(bw + hc; 2·x).
 - φ = 0,85 para cortante en nudos (C.9.3.4(c)).
 
-En DMO la NSR-10 no pide este chequeo: C.21.3.5.12 remite a C.11.10 (refuerzo transversal). Vcol viene del análisis del
+En DMO la NSR-10 no pide el chequeo de cortante: C.21.3.5.12 remite a C.11.10 (refuerzo transversal, abajo). Vcol viene del análisis del
 ingeniero; si no se da, se toma 0 (lado seguro: aumenta Vu).
 """
 from __future__ import annotations
@@ -117,7 +118,8 @@ def refuerzo_transversal_nudo(*, nivel: str, h: float, b: float, n_cara: int, di
     from .viga import AREA_MM2, DIAMETRO_MM, Materiales
 
     if nivel != "DES":
-        raise ValueError("C.21.7.3 aplica a nudos de pórticos DES; en DMO la NSR-10 remite a C.11.10 (C.21.3.5.12)")
+        raise ValueError("C.21.7.3 aplica a nudos de pórticos DES; en DMO la NSR-10 remite a C.11.10 (C.21.3.5.12): "
+                         "use refuerzo_transversal_nudo_dmo")
     for nombre, v in (("h", h), ("b", b), ("f'c", fc), ("fyt", fyt), ("h_viga_min", h_viga_min)):
         if v <= 0:
             raise ValueError(f"{nombre} debe ser positivo")
@@ -151,3 +153,100 @@ def refuerzo_transversal_nudo(*, nivel: str, h: float, b: float, n_cara: int, di
                      "si la viga es más ancha, el confinamiento de sus barras exteriores queda fuera de alcance"),
     )
     return RefuerzoNudo(s, n, ash_prov, ash_req, cuatro_caras, all(v.cumple for v in vs), vs)
+
+
+# ── C.21.3.5.12 → C.11.10: refuerzo transversal del nudo DMO (#516) ──────────────────────────────────────────────────
+COEF_AV_MIN = 0.062                    # C.11-13: Av,min = 0,062·√f'c·bw·s/fyt
+PISO_AV_MIN = 0.35                     # C.11-13: pero no menor que 0,35·bw·s/fyt
+
+
+def so_dmo(h: float, b: float, dia: str, estribo: str) -> float:
+    """C.21.3.5.6: so ≤ mín(8·db; 16·dest; c/3; 150 mm)."""
+    from .viga import DIAMETRO_MM
+    return min(8 * DIAMETRO_MM[dia], 16 * DIAMETRO_MM[estribo], min(h, b) / 3, 150.0)
+
+
+def refuerzo_transversal_nudo_dmo(*, h: float, b: float, n_cara: int, dia: str, estribo: str, fc: float, fyt: float,
+                                  h_viga_max: float) -> RefuerzoNudo:
+    """Refuerzo transversal del nudo DMO (C.21.3.5.12 → C.11.10.2): Av ≥ Av,min de C.11-13 con el estribo y los ganchos
+    de la columna (n_cara ramas por dirección) en una altura ≥ la de la viga más alta.
+
+    bw = el lado mayor de la columna (lado seguro en columnas rectangulares). La excepción de C.11.10.2 (conexión fuera
+    del sistema de resistencia sísmica y confinada en cuatro lados) no aplica a los pórticos de los motores. C.11.10 no
+    fija separación: se toma so de C.21.3.5.6 (el tramo confinado de la columna sigue a través del nudo; supuesto
+    declarado en #516)."""
+    from .columna import PASO_S
+    from .viga import AREA_MM2
+
+    for nombre, v in (("h", h), ("b", b), ("f'c", fc), ("fyt", fyt), ("h_viga_max", h_viga_max)):
+        if v <= 0:
+            raise ValueError(f"{nombre} debe ser positivo")
+    if n_cara < 2:
+        raise ValueError("n_cara debe ser ≥ 2")
+    bw = max(h, b)
+    av = n_cara * AREA_MM2[estribo]
+    coef = max(COEF_AV_MIN * math.sqrt(fc), PISO_AV_MIN)
+    s_lim = so_dmo(h, b, dia, estribo)
+    s_av = av * fyt / (coef * bw)
+    s = math.floor(min(s_lim, s_av) / PASO_S) * PASO_S
+    if s <= 0:
+        raise ValueError("el estribo de la columna no alcanza Av,min del nudo ni con la separación mínima")
+    av_min = coef * bw * s / fyt
+    vs = (
+        Verificacion("Av del nudo ≥ Av,min", av, av_min, "mm²", av + 1e-9 >= av_min, "C.21.3.5.12 / C.11.10.2 / C.11-13",
+                     f"{n_cara} ramas #{estribo} por dirección a s = {s:.0f} mm; bw = {bw:.0f} mm"),
+        Verificacion("s en el nudo ≤ so de la columna", s, s_lim, "mm", s <= s_lim + 1e-9, "C.21.3.5.6",
+                     "C.11.10 no fija separación: se continúa la del tramo confinado (supuesto, #516)"),
+    )
+    return RefuerzoNudo(s, math.ceil(h_viga_max / s - 1e-9), av, av_min, False, all(v.cumple for v in vs), vs)
+
+
+# ── C.21.7.5 / C.12.5: anclaje con gancho de 90° de las barras de viga en nudos exteriores (#516) ────────────────────
+FACTOR_LDH_DES = 5.4                   # C.21-9: ℓdh = fy·db/(5,4·√f'c)
+FACTOR_LDH_GENERAL = 0.24              # C.12.5.2: ℓdh = 0,24·ψe·λ·fy/√f'c·db (ψe = λ = 1, peso normal)
+BARRAS_C2175 = ("3", "4", "5", "6", "7", "8", "9", "10", "11")
+
+
+@dataclass(frozen=True)
+class AnclajeNudo:
+    ldh_mm: float                # longitud de desarrollo exigida al gancho de 90°
+    disponible_mm: float         # hc − recubrimiento: el gancho dentro del núcleo de la columna
+    cumple: bool
+    verificaciones: tuple[Verificacion, ...]
+
+
+def ldh_gancho(*, nivel: str, dia: str, fy: float, fc: float) -> float:
+    """ℓdh de una barra con gancho estándar de 90° en concreto de peso normal. DES: C.21.7.5.1 (C.21-9). DMO/DMI:
+    C.12.5.1–.2 con ψe = λ = 1, sin los factores de reducción de C.12.5.3 (lado seguro)."""
+    from .viga import DIAMETRO_MM
+    if fy <= 0 or fc <= 0:
+        raise ValueError("fy y f'c deben ser positivos")
+    if dia not in DIAMETRO_MM:
+        raise ValueError(f"barra #{dia} desconocida")
+    db = DIAMETRO_MM[dia]
+    if nivel == "DES":
+        if dia not in BARRAS_C2175:
+            raise ValueError("C.21.7.5.1 cubre barras #3 a #11")
+        base = fy * db / (FACTOR_LDH_DES * math.sqrt(fc))
+    elif nivel in ("DMO", "DMI"):
+        base = FACTOR_LDH_GENERAL * fy / math.sqrt(fc) * db
+    else:
+        raise ValueError(f"nivel '{nivel}' no válido")
+    return max(8 * db, 150.0, base)
+
+
+def anclaje_gancho_nudo(*, nivel: str, dia: str, fy: float, fc: float, hc: float,
+                        recubrimiento: float = 40.0) -> AnclajeNudo:
+    """Anclaje de las barras de una viga que termina en un nudo exterior con gancho de 90° (C.21.7.5.1 en DES; C.12.5 en
+    DMO/DMI). hc: dimensión de la columna paralela a la viga. Disponible = hc − recubrimiento (hasta el borde exterior
+    del estribo de la columna, es decir, dentro del núcleo)."""
+    if hc <= 0 or recubrimiento < 0:
+        raise ValueError("hc debe ser positivo y el recubrimiento no negativo")
+    ldh = ldh_gancho(nivel=nivel, dia=dia, fy=fy, fc=fc)
+    disp = hc - recubrimiento
+    ref = "C.21.7.5.1 / C-21-9" if nivel == "DES" else "C.12.5.1 / C.12.5.2"
+    v = (Verificacion("Anclaje del gancho de 90° en el nudo exterior ℓdh ≤ hc − recubrimiento", ldh, disp, "mm",
+                      ldh <= disp + 1e-9, ref,
+                      f"barra #{dia}; gancho dentro del núcleo de la columna" + ("" if nivel == "DES" else
+                      "; sin los factores de C.12.5.3 (lado seguro)")),)
+    return AnclajeNudo(ldh, disp, ldh <= disp + 1e-9, v)

@@ -56,7 +56,7 @@ AnalisisNudoResponse         = motor_estructural.AnalisisNudoResponse
 InspeccionEstribosResponse   = motor_estructural.InspeccionEstribosResponse
 ResultadoEstriboItem         = motor_estructural.ResultadoEstriboItem
 
-# Nudo DES con NSR-10 C.21.7 (#418 F3c): reemplaza al chequeo viejo (φ 0,75 con Vc + Vs de C.11)
+# Nudo con NSR-10 C.21.7 (#418 F3c) y DMO/anclaje (#516): reemplaza al chequeo viejo (φ 0,75 con Vc + Vs de C.11)
 import importlib as _imp
 _nudo_c217 = _imp.import_module("motor_estructural.nudo_c217")
 _contrato = _imp.import_module("motor_estructural.contrato_api")  # salida con contrato uniforme (#357)
@@ -115,7 +115,7 @@ async def analizar_nudo(
     hc:           float      = Form(500.0,description="Dimensión de la columna paralela a la viga (profundidad del nudo) [mm]"),
     bc:           float      = Form(500.0,description="Ancho de la columna bc [mm], perpendicular a la viga"),
     bw:           float      = Form(400.0,description="Ancho de la viga [mm] (la más ancha que llega al nudo)"),
-    h_viga:       float      = Form(600.0,description="Altura de la viga menos alta que llega al nudo [mm]"),
+    h_viga:       float      = Form(600.0,description="Altura de la viga [mm]: la menos alta en DES (C.21.7.3), la más alta en DMO (C.11.10.2)"),
     confinamiento: str       = Form("otro", description="C.21.7.4.1: 'cuatro_caras', 'tres_caras_o_dos_opuestas' u 'otro' (una cara confina si la viga cubre ≥ 3/4 de ella)"),
     as_neg_izq:   float      = Form(1136.0, description="As superior de la viga en una cara del nudo [mm²]"),
     as_pos_izq:   float      = Form(852.0,  description="As inferior de esa viga [mm²]"),
@@ -126,7 +126,8 @@ async def analizar_nudo(
     dia_col:      str        = Form("6",    description="Número de la barra longitudinal de la columna (3–18)"),
     estribo_col:  str        = Form("3",    description="Número del estribo de la columna (3–5)"),
     recubrimiento: float     = Form(40.0,   description="Recubrimiento libre al estribo [mm]"),
-    capacidad:    str        = Form("DES",  description="Capacidad de disipación; C.21.7 aplica solo a DES (DMO remite a C.11.10)"),
+    capacidad:    str        = Form("DES",  description="Capacidad de disipación: DES (C.21.7) o DMO (C.21.3.5.12 → C.11.10.2, sin chequeo de cortante)"),
+    dia_viga:     str        = Form("6",    description="Número de la barra longitudinal de la viga: anclaje con gancho en el nudo exterior (C.21.7.5.1 / C.12.5)"),
     num_pisos:    int        = Form(3,    description="Pisos que convergen al nudo"),
     xi_pct:       float      = Form(5.0,  description="Amortiguamiento viscoso real [%] para aislamiento sísmico/disipadores; 5.0 = estándar NSR-10, sin efecto"),
     metodo_amortiguamiento: str = Form("eurocodigo", description="'eurocodigo' (extensión NO normativa, issue #75) o 'asce_fema' (trazable a NSR-10 A.3.8.1, issue #77)"),
@@ -137,8 +138,10 @@ async def analizar_nudo(
     1. Lee el IFC → extrae topología del nudo (Capa 1)
     2. Ensambla matriz 12×12 con SciPy (Capa 2)
     3. Calcula demanda sísmica NSR-10 Atlántico (Capa 4)
-    4. Verifica el nudo DES con NSR-10 C.21.7: cortante (C.21.7.2.1, C.21.7.4.1, φ = 0,85) y refuerzo
-       transversal (C.21.7.3). La demanda de plantilla del Atlántico se reporta aparte: no es el Vu del nudo.
+    4. Verifica el nudo con NSR-10: en DES, cortante (C.21.7.2.1, C.21.7.4.1, φ = 0,85) y refuerzo transversal
+       (C.21.7.3); en DMO, refuerzo transversal (C.21.3.5.12 → C.11.10.2); en nudo exterior, anclaje con gancho
+       de las barras de la viga (C.21.7.5.1 / C.12.5, #516). La demanda de plantilla del Atlántico se reporta
+       aparte: no es el Vu del nudo.
 
     Retorna el veredicto estructural (PASA / FALLA) con todos los valores.
     """
@@ -179,11 +182,12 @@ async def analizar_nudo(
         entrada = _nudo_c217.EntradaNudo(
             fc=fc, fy=fy, fyt=fyt, hc=hc, bc=bc, bw=bw, h_viga=h_viga, confinamiento=confinamiento,
             as_neg_izq=as_neg_izq, as_pos_izq=as_pos_izq, as_neg_der=as_neg_der, as_pos_der=as_pos_der,
-            vcol_kn=vcol_kN, n_cara=n_cara, dia_col=dia_col, estribo_col=estribo_col, recubrimiento=recubrimiento)
+            vcol_kn=vcol_kN, n_cara=n_cara, dia_col=dia_col, estribo_col=estribo_col, recubrimiento=recubrimiento,
+            dia_viga=dia_viga)
         try:
             chequeo = _nudo_c217.verificar_nudo(entrada, nivel=capacidad)
         except (ValueError, KeyError) as e:
-            raise HTTPException(status_code=422, detail=f"Datos del nudo no válidos para NSR-10 C.21.7: {e}")
+            raise HTTPException(status_code=422, detail=f"Datos del nudo no válidos para NSR-10 (C.21.7 / C.11.10 / C.12.5): {e}")
 
         esp = resultado["espectro"]
         veredicto = "PASA" if chequeo["cumple"] else "FALLA"
