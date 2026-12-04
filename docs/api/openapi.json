@@ -16750,7 +16750,7 @@
         "type": "null"
        }
       ],
-      "description": "Obligatorio en DES (C.21.6.2.2)"
+      "description": "Obligatorio en DES (C.21.6.2.2); en DMO, sin él no se verifica C.21.3.6.2"
      },
      "recubrimiento_mm": {
       "maximum": 100.0,
