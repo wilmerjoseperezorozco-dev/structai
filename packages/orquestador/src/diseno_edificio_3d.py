@@ -663,7 +663,8 @@ def _cantidades_vigas(p, m: Modelo, d, vigas, c_mm: float):
     for k in vigas:
         ln = m.portico.longitud(m.portico.elementos[k]) - c_mm / 1000
         n_est = max(2, _dv.contar_estribos(ln * 1000, d.h, d.s_conf, d.s_centro, d.nivel != "DMI"))
-        tot = tot + _cc.cantidades_viga(dataclasses.replace(d, n_estribos=n_est), ln, p.recubrimiento_mm)
+        n_gan = d.ganchos_por_estribo * _dv.contar_estribos_confinamiento(ln * 1000, d.h, d.s_conf)   # #476
+        tot = tot + _cc.cantidades_viga(dataclasses.replace(d, n_estribos=n_est, n_ganchos=n_gan), ln, p.recubrimiento_mm)
     return tot
 
 

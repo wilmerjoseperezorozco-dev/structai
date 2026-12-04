@@ -445,9 +445,9 @@
    "numeral": "C.21.5.3.3",
    "pagina": 485,
    "etiqueta": "soporte lateral de barras (C.7.10.5.3)",
-   "estado": "pendiente",
+   "estado": "implementado",
    "seguridad": true,
-   "issue": 476
+   "test": "packages/motor-concreto/tests/test_soporte_lateral_476.py::test_disenos_des_declaran_y_verifican_ganchos_c_21_5_3_3"
   },
   {
    "numeral": "C.21.5.3.4",

@@ -37,6 +37,7 @@ _cant = motor_apu_cantidades()
 _viga = motor_concreto_viga()
 cargar_motor("motor-concreto", "motor_concreto")
 _dv = importlib.import_module("motor_concreto.diseno_viga")
+_cc = importlib.import_module("motor_concreto.cantidades_costo")
 cargar_motor("motor-analisis", "motor_analisis")
 _pt = importlib.import_module("motor_analisis.portico")
 _cb = importlib.import_module("motor_analisis.combinaciones")
@@ -217,11 +218,14 @@ def _costo_nivel(p: ProyectoPortico, d) -> float:
     for L in p.luces_m:
         ln_mm = L * 1000 - c1_mm
         n_est = max(2, _dv.contar_estribos(ln_mm, d.h, d.s_conf, d.s_centro, d.nivel != "DMI"))
+        # ganchos suplementarios de soporte lateral (DES, C.21.5.3.3, #476): por estribo de confinamiento de este vano
+        l_gan = (d.ganchos_por_estribo * _dv.contar_estribos_confinamiento(ln_mm, d.h, d.s_conf)
+                 * _cc.longitud_gancho_m(d.h, p.recubrimiento_mm, d.estribo_dia)) if d.ganchos_por_estribo else 0.0
         geo = _cant.GeometriaElementoConcreto(
             tipo=_cant.TipoElementoConcreto.VIGA, base_m=d.b / 1000, altura_m=d.h / 1000, longitud_m=L,
             recubrimiento_m=p.recubrimiento_mm / 1000,
             refuerzo_longitudinal=_cant.RefuerzoLongitudinal(d.n_sup + d.n_inf, d.dia),
-            estribos=_cant.Estribos(d.estribo_dia, L / (n_est - 1)))   # separación equivalente: mismo conteo de estribos
+            estribos=_cant.Estribos(d.estribo_dia, L / (n_est - 1), longitud_ganchos_m=l_gan))   # separación equivalente
         total += _cant.calcular_apu_dinamico(geo, calidad_concreto=p.calidad_concreto, run_montecarlo=False).costo_directo
     return total
 
