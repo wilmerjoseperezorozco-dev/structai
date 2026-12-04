@@ -58,7 +58,7 @@ def test_estribo_minimo_numero_3_para_barras_hasta_numero_10_c_7_10_5_1():
 
 
 def test_longitud_lo_en_des_c_21_6_4_1():
-    for d in _disenos("DES", 500, 500):
+    for d in _disenos("DES", 500, 500, P=(1500.0,)):                       # Pu > Ag·f'c/10: reglas de columna (#487)
         assert d.lo_mm == pytest.approx(max(500, 2600 / 6, 450.0))
 
 
@@ -105,12 +105,12 @@ def test_vc_cero_si_domina_el_sismo_y_axial_bajo_c_21_6_5_2():
 
 def test_dimension_minima_250_en_dmo_c_21_3_5_1():
     assert disenar_columna(240, 400, _dem(), "DMO", M) == []
-    r = disenar_columna(250, 300, _dem(P=(100,), Mns=((2.0, 2.0),), Ms=((5.0, 5.0),), V=10, V_sismo=10), "DMO", M)
+    r = disenar_columna(250, 300, _dem(P=(300,), Mns=((2.0, 2.0),), Ms=((5.0, 5.0),), V=10, V_sismo=10), "DMO", M)
     assert r and _v(r[0], "C.21.3.5.1").cumple
 
 
 def test_so_y_lo_en_dmo_c_21_3_5_6():
-    for d in _disenos("DMO", 500, 500):
+    for d in _disenos("DMO", 500, 500, P=(1500.0,)):                       # Pu > Ag·f'c/10 (#487)
         assert d.s_conf <= min(8 * DIAMETRO_MM[d.dia], 16 * DIAMETRO_MM[d.estribo], 500 / 3, 150.0) + 1e-9
         assert d.lo_mm == pytest.approx(max(2600 / 6, 500.0, 500.0))
 

@@ -213,7 +213,8 @@ def _demanda_columna_piso(p, asign, f, fe, ux, nx, j: int, mat, con_sismo: bool)
     dem = _col.DemandaColumna(
         P=P.ravel(), M_ns=Mns.reshape(-1, 2), M_s=Ms.reshape(-1, 2), V=float(np.abs(V_ns + delta_s * Vs).max()),
         V_sismo=float(np.abs(delta_s * Vs).max()), delta_s=delta_s, k_lu_max_m=_k_piso(p, asign, j, nx, mat.fc),
-        lu_min_m=lu, lu_max_m=lu, beta_dns=beta, nudos=tuple(nudos), P_sismo=P[es_e].ravel() if es_e.any() else None)
+        lu_min_m=lu, lu_max_m=lu, beta_dns=beta, nudos=tuple(nudos), P_sismo=P[es_e].ravel() if es_e.any() else None,
+        pu_max_por_columna=P.max(axis=0))                                       # alcance C.21.3.2 / C.21.6.1 (#487)
     return dem, q
 
 

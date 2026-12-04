@@ -433,9 +433,9 @@
       "numeral": "C.21.3.2",
       "pagina": 480,
       "etiqueta": "alcance por axial: Pu ≤ Ag·f'c/10 se diseña como viga",
-      "estado": "pendiente",
+      "estado": "implementado",
       "seguridad": true,
-      "issue": 487
+      "test": "packages/motor-concreto/tests/test_axial_bajo_487.py::test_umbral_ag_fc_sobre_10_c_21_3_2_c_21_6_1"
     },
     {
       "numeral": "C.21.3.3",
@@ -682,9 +682,9 @@
       "numeral": "C.21.6.1",
       "pagina": 486,
       "etiqueta": "alcance DES por axial: Pu ≤ Ag·f'c/10 se diseña como viga",
-      "estado": "pendiente",
+      "estado": "implementado",
       "seguridad": true,
-      "issue": 487
+      "test": "packages/motor-concreto/tests/test_axial_bajo_487.py::test_umbral_ag_fc_sobre_10_c_21_3_2_c_21_6_1"
     },
     {
       "numeral": "C.21.6.1.1",

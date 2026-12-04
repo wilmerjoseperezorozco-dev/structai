@@ -832,7 +832,8 @@ def _demanda_columnas(p, m: Modelo, F, C, es_e, res, piso: int, mat, sis: dict, 
     lu = p.alturas_piso_m[piso] - p.vigas_mm[piso][1] / 1000
     base = dict(V=V, V_sismo=V_s, delta_s=ds, k_lu_max_m=_klu(p, m, piso), lu_min_m=lu, lu_max_m=lu, beta_dns=beta)
     dem = _col.DemandaColumna(P=np.concatenate(P_all), M_ns=np.concatenate(Mns_all), M_s=np.concatenate(Ms_all),
-                              nudos=tuple(nudos), P_sismo=np.tile(Pe.ravel(), 2) if es_e.any() else None, **base)
+                              nudos=tuple(nudos), P_sismo=np.tile(Pe.ravel(), 2) if es_e.any() else None,
+                              pu_max_por_columna=P.max(axis=0), **base)         # alcance C.21.3.2 / C.21.6.1 (#487)
     por_eje = {e: _col.DemandaColumna(P=v[0], M_ns=v[1], M_s=v[2], nudos=(), **base) for e, v in dems.items()}
     return dem, por_eje, q
 

@@ -53,6 +53,8 @@ ESBELTEZ_SIN_EFECTO = 22.0
 ESBELTEZ_MAX = 100.0
 PHI_RIGIDEZ = 0.75
 Q_SIN_AMPLIFICAR = 0.05
+AXIAL_BAJO = 0.10                  # C.21.3.2 / C.21.6.1: Pu ≤ Ag·f'c/10 → también reglas de viga (#487)
+RHO_MAX_VIGA = 0.025               # C.21.3.4.3 / C.21.5.2.1, cuantía de cada cara
 RAZON_SEGUNDO_ORDEN_MAX = 1.4      # C.10.10.2.1: momento total con segundo orden ≤ 1,4 × el de primer orden
 DELTA_S_MAX = 1.5                  # C.10.10.7.3: δs por 1/(1−Q) hasta 1,5; por encima, otro método
 RATIO_NUDO = 1.2
@@ -272,6 +274,9 @@ class DemandaColumna:
     beta_dns: float               # 1,2D / (1,2D + 1,6L)
     nudos: tuple                  # ((interior: bool, p_inf (nE,), p_sup (nE,) | None), ...)
     P_sismo: Optional[np.ndarray] = None    # Pu de las combinaciones con E (para Ve); None = todas
+    # Pu máximo de cada columna en todas las combinaciones (kN); None = una sola columna, máx(P). Fija el alcance de C.21.3.2 /
+    # C.21.6.1: si alguna columna que usa este armado no pasa de Ag·f'c/10, el armado cumple además las reglas de viga (#487).
+    pu_max_por_columna: Optional[np.ndarray] = None
 
     @cached_property
     def nudos_concatenados(self) -> Optional[tuple]:
@@ -442,6 +447,12 @@ def _scwb_por_nudo(cv: Curva, dem: DemandaColumna, mnb_int: float, mnb_ext: floa
     return peor
 
 
+def axial_bajo(h: float, b: float, dem: DemandaColumna, m: Materiales) -> bool:
+    """True si alguna columna que usa este armado tiene Pu,máx ≤ Ag·f'c/10 (C.21.3.2 en DMO, C.21.6.1 en DES, #487)."""
+    pmax = dem.pu_max_por_columna if dem.pu_max_por_columna is not None else np.array([float(np.max(dem.P))])
+    return float(np.min(pmax)) <= AXIAL_BAJO * h * b * m.fc / 1000.0
+
+
 def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Materiales, *, recubrimiento: float = 40.0,
                     mnb_int: float = 0.0, mnb_ext: float = 0.0, cv_sup: Optional[Curva] = None) -> list[DisenoColumna]:
     """Diseños factibles (uno por combinación de barras y estribo que cumple) para una columna h×b; vacío si ninguno.
@@ -463,6 +474,9 @@ def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Mate
     raiz = math.sqrt(m.fc)
     lu_min, lu_max = dem.lu_min_m * 1000, dem.lu_max_m * 1000
     Pv = dem.P_sismo if (dem.P_sismo is not None and dem.P_sismo.size) else P
+    # Axial bajo en DMO/DES: además de las reglas de columna (más exigentes en ρ mínima, Ash y so), las de viga (#487)
+    reglas_viga = nivel in ("DMO", "DES") and axial_bajo(h, b, dem, m)
+    rho_min_viga = max(0.25 * raiz / m.fy, 1.4 / m.fy)                     # C.10-3
     salida: list[DisenoColumna] = []
     for n in N_CARA:
         for dia in BARRAS_COL:
@@ -480,6 +494,16 @@ def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Mate
                                            "demanda/capacidad máxima; Mu incluye magnificación"))
                 verifs.append(Verificacion("Cuantía 1 % ≤ ρ ≤ 4 %", sec.rho, RHO_MAX, "-", True,
                                            "C.21.6.3.1" if nivel == "DES" else "C.21.3.5.2 / C.10.9.1"))
+                if reglas_viga:
+                    d_v = h - sec.d_borde
+                    # C.21.5.1.2 (ℓn ≥ 4d) es condición de alcance de C.21.5, no de resistencia: no filtra; el contrato lo
+                    # advierte (decisión declarada en #487 tras ver el resultado)
+                    rho_cara = n * AREA_MM2[dia] / (b * d_v)
+                    if not (rho_min_viga <= rho_cara <= RHO_MAX_VIGA):
+                        continue
+                    verifs.append(Verificacion("Axial bajo: ρ de cada cara entre ρmín (C.10-3) y 0,025", rho_cara, RHO_MAX_VIGA,
+                                               "-", True, "C.21.3.4.3" if nivel == "DMO" else "C.21.5.2.1",
+                                               "Pu,máx ≤ Ag·f'c/10: se aplican además las reglas de viga (C.21.3.2 / C.21.6.1)"))
                 verifs.append(Verificacion("Esbeltez kℓu/r (magnificada si > 22)", esb, ESBELTEZ_MAX, "-", True, "C.10-6",
                                            "magnificación C.10.10.6/.7 verificada; k lo aporta el llamador (nomograma no está en el corpus)"))
                 # Columna fuerte–viga débil: DES (C.21.6.2.2) y también DMO en la NSR-10 (C.21.3.6.2, #484). En DMO solo si el
@@ -539,12 +563,20 @@ def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Mate
                         s_norma = min(8 * DIAMETRO_MM[dia], 16 * d_est, min(h, b) / 3, 150.0)
                         lo = max(lu_max / 6, max(h, b), 500.0)
                         ref_c, nota_c = "C.21.3.3", "C.21.3.3(a)/(b) y C.21.3.5.6 verificados en el corpus"
+                    if reglas_viga:
+                        # C.21.3.4.6 / C.21.5.3.1-2: zona de 2h con s ≤ mín(d/4; 8db; 24·dest; 300); fuera, s ≤ d/2
+                        # (C.21.3.4.8 / C.21.5.3.4). Se suman a las de columna, que se conservan (#487)
+                        d_v = h - sec.d_borde
+                        lo = max(lo, 2 * h)
+                        s_norma = min(s_norma, d_v / 4, 8 * DIAMETRO_MM[dia], 24 * d_est, 300.0)
                     s_ash = av / ash_requerido(sec, 1.0, m, nivel)
                     s_conf = _redondeo(min(s_norma, s_sh, s_ash))
                     if nivel == "DMO":
                         # C.21.3.5.11: fuera de ℓo, s ≤ 2 veces la separación **usada** en ℓo, no la de norma (#486)
                         s_fuera_norma = 2 * s_conf
                         verifs.append(Verificacion("hx entre ramas ≤ 350 mm", hx, 350.0, "mm", True, "C.21.3.5.8"))
+                    if reglas_viga:
+                        s_fuera_norma = min(s_fuera_norma, (h - sec.d_borde) / 2)
                     s_fuera = _redondeo(min(s_fuera_norma, s_sh_f, s_ties))
                     verifs.append(Verificacion("s en ℓo ≤ so", s_conf, s_norma, "mm", s_conf <= s_norma + 1e-9,
                                                "C.21.6.4.3 / C-21-5" if nivel == "DES" else "C.21.3.5.6"))
