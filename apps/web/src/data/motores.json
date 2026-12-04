@@ -32,11 +32,11 @@
    "endpoints": 0,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": false,
-   "pruebas": 32,
+   "pruebas": 35,
    "despliegue_verificado": false,
    "limites": [
     "Solo compresión axial centrada y pandeo por flexión; sin F.2.5.4 ni F.2.5.7 (packages/motor-columnas/README.md)",
-    "Falta validar contra ejemplos publicados de cada familia (#490)"
+    "Validación contra ejemplos publicados: madera hecha (validacion/VALIDACION_F0.md); acero y CFST pendientes; guadua sin ejemplo publicado (#490)"
    ]
   },
   {
