@@ -72,6 +72,9 @@ class ArmadoColumna(_Valor):
     s_fuera_mm: float
     lo_mm: float = Field(description="Longitud de la zona confinada; 0 en DMI")
     n_estribos: int
+    ganchos_por_estribo: int = Field(description="Ganchos suplementarios por estribo: n_por_cara − 2 en cada dirección, uno por "
+                                                 "barra intermedia (C.7.10.5.3); el cortante y hx los suponen")
+    n_ganchos: int = Field(description="Total de ganchos suplementarios en la altura (todos los estribos)")
     verificaciones: List[VerificacionSalida]
 
 

@@ -320,6 +320,18 @@ class DisenoColumna:
         return 4 * self.n_cara - 4
 
     @property
+    def ganchos_por_estribo(self) -> int:
+        """Ganchos suplementarios por juego de estribos: el diseño supone una rama en cada barra del perímetro (Av = n·Ab y hx,
+        C.7.10.5.3); el estribo perimetral toma las esquinas, así que quedan n_cara − 2 por dirección (#488)."""
+        return 2 * (self.n_cara - 2)
+
+    @property
+    def n_ganchos(self) -> int:
+        """Total en la altura: los ganchos acompañan a todos los estribos, dentro y fuera de ℓo (el cortante fuera de ℓo
+        también usa n ramas)."""
+        return self.ganchos_por_estribo * self.n_estribos
+
+    @property
     def cumple(self) -> bool:
         return all(v.cumple for v in self.verificaciones)
 

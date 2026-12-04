@@ -34,7 +34,7 @@ from .diseno_inverso import FC_MPA_POR_CALIDAD
 
 cargar_motor("motor-concreto", "motor_concreto")
 _col = importlib.import_module("motor_concreto.columna")
-_dv, _viga, _cant, _cb, _pt = _dp._dv, _dp._viga, _dp._cant, _dp._cb, _dp._pt
+_dv, _viga, _cant, _cb, _pt, _cc = _dp._dv, _dp._viga, _dp._cant, _dp._cb, _dp._pt, _dp._cc
 
 COLUMNAS_MM = tuple(range(300, 751, 50))
 VIGAS_POR_SECCION = 3                    # diseños de viga más baratos que se prueban contra la columna
@@ -82,10 +82,13 @@ class InformeIntegral:
 
 @lru_cache(maxsize=4096)
 def _costo_col_cache(c: float, n_barras: int, dia: str, est: str, n_est: int, hp_mm: float, calidad: str, rec: float) -> float:
+    # ganchos suplementarios: n_cara − 2 por dirección en cada estribo, los que el diseño supone (C.7.10.5.3, #488)
+    n_cara = (n_barras + 4) // 4
+    l_gan = 2 * max(n_cara - 2, 0) * n_est * _cc.longitud_gancho_m(c, rec, est)
     geo = _cant.GeometriaElementoConcreto(
         tipo=_cant.TipoElementoConcreto.COLUMNA, base_m=c / 1000, altura_m=c / 1000, longitud_m=hp_mm / 1000,
         recubrimiento_m=rec / 1000, refuerzo_longitudinal=_cant.RefuerzoLongitudinal(n_barras, dia),
-        estribos=_cant.Estribos(est, hp_mm / 1000 / max(n_est - 1, 1)))
+        estribos=_cant.Estribos(est, hp_mm / 1000 / max(n_est - 1, 1), longitud_ganchos_m=l_gan))
     return _cant.calcular_apu_dinamico(geo, calidad_concreto=calidad, run_montecarlo=False).costo_directo
 
 

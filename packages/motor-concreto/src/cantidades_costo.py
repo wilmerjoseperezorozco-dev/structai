@@ -1,10 +1,11 @@
 """Cantidades de obra, costo APU y CO₂ de vigas y columnas (módulo común con zapata, pedestal y muro).
 
 Antes de este módulo solo la zapata con pedestal y el muro de contención tenían costo y CO₂; viga y columna entregaban refuerzo sin cantidades.
-Todo lo de abajo son HIPÓTESIS de cuantificación declaradas (sin traslapos, sin ganchos suplementarios, sin figurado real):
+Todo lo de abajo son HIPÓTESIS de cuantificación declaradas (sin traslapos, sin figurado real):
 - Barras longitudinales de la viga: luz libre + 40 diámetros de anclaje por extremo.
 - Barras de la columna: altura del elemento, sin traslapos ni anclaje en la cimentación o en el nudo.
-- Estribo: perímetro del núcleo (b − 2·rec, h − 2·rec) más dos ganchos de 135° de max(6·db, 75 mm); sin amarres suplementarios.
+- Estribo: perímetro del núcleo (b − 2·rec, h − 2·rec) más dos ganchos de 135° de max(6·db, 75 mm).
+- Ganchos suplementarios: vigas DES en la zona de confinamiento (#476); columnas, n_cara − 2 por dirección en cada estribo (#488).
 - Encofrado: viga = fondo + 2 caras (la losa cubre la cara superior); columna = 4 caras.
 Estas simplificaciones subestiman el acero real entre 5 y 15 %; el optimizador las usa para comparar alternativas, no para presupuestar.
 """
@@ -58,9 +59,20 @@ def cantidades_viga(d: DisenoViga, luz_libre_m: float, recubrimiento_mm: float =
     return Cantidades(d.b * d.h * 1e-6 * luz_libre_m, longitudinal + estribos, (d.b + 2.0 * d.h) * 1e-3 * luz_libre_m)
 
 
+def longitud_ganchos_columna_m(d: DisenoColumna, recubrimiento_mm: float = 40.0) -> float:
+    """Largo total de los ganchos suplementarios de una columna (m): n_cara − 2 que cruzan h y n_cara − 2 que cruzan b, en
+    cada estribo (#488)."""
+    n_cara = (d.n_barras + 4) // 4                          # n_barras = 4·n_cara − 4
+    if n_cara <= 2:
+        return 0.0
+    por_juego = (n_cara - 2) * (longitud_gancho_m(d.h, recubrimiento_mm, d.estribo) + longitud_gancho_m(d.b, recubrimiento_mm, d.estribo))
+    return por_juego * d.n_estribos
+
+
 def cantidades_columna(d: DisenoColumna, altura_m: float, recubrimiento_mm: float = 40.0) -> Cantidades:
     longitudinal = _kg(AREA_MM2[d.dia], altura_m) * d.n_barras
     estribos = _kg(AREA_MM2[d.estribo], longitud_estribo_m(d.b, d.h, recubrimiento_mm, d.estribo)) * d.n_estribos
+    estribos += _kg(AREA_MM2[d.estribo], longitud_ganchos_columna_m(d, recubrimiento_mm))       # C.7.10.5.3 (#488)
     return Cantidades(d.b * d.h * 1e-6 * altura_m, longitudinal + estribos, 2.0 * (d.b + d.h) * 1e-3 * altura_m)
 
 

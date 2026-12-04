@@ -7,7 +7,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest
 
-from src.cantidades_costo import Cantidades, cantidades_columna, cantidades_viga, costo_co2, longitud_estribo_m
+from src.cantidades_costo import (Cantidades, cantidades_columna, cantidades_viga, costo_co2, longitud_estribo_m,
+                                  longitud_gancho_m)
 from src.columna import DisenoColumna
 from src.diseno_viga import DisenoViga
 from src.economia_concreto import Economia, co2_m3, costo_m3
@@ -36,6 +37,8 @@ def test_cantidades_de_columna_a_mano():
     q = cantidades_columna(COL, 3.0)
     assert COL.n_barras == 8
     acero = 8 * A7 * 1e-6 * 3.0 * 7850 + 30 * A3 * 1e-6 * ((2 * 320 + 2 * 320 + 150) / 1000) * 7850
+    # 3 barras por cara: 1 gancho suplementario por dirección en cada uno de los 30 estribos (C.7.10.5.3, #488)
+    acero += 30 * 2 * A3 * 1e-6 * longitud_gancho_m(400, 40.0, "3") * 7850
     assert q.volumen_m3 == pytest.approx(0.4 * 0.4 * 3.0)
     assert q.acero_kg == pytest.approx(acero)
     assert q.encofrado_m2 == pytest.approx(4 * 0.4 * 3.0)
