@@ -115,7 +115,7 @@ def test_todos_los_disenos_devueltos_cumplen_y_hay_alguno():
 def test_geometria_minima_por_nivel():
     assert disenar_columna(280, 280, _dem(), "DES", M) == []
     assert disenar_columna(240, 240, _dem(), "DMO", M) == []
-    assert disenar_columna(250, 250, _dem(P=(100,), Mns=((2.0, 2.0),), Ms=((5.0, 5.0),), V=10, V_sismo=10), "DMO", M)
+    assert disenar_columna(250, 250, _dem(P=(300,), Mns=((2.0, 2.0),), Ms=((5.0, 5.0),), V=10, V_sismo=10), "DMO", M)
 
 
 def test_demanda_mayor_que_la_capacidad_maxima_no_tiene_diseno():

@@ -16,8 +16,8 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from . import schemas_salida as sal
-from .columna import (DELTA_S_MAX, RAZON_SEGUNDO_ORDEN_MAX, DemandaColumna, SeccionColumna, curva, disenar_columna,
-                      momentos_diseno, segundo_orden)
+from .columna import (AXIAL_BAJO, DELTA_S_MAX, RAZON_SEGUNDO_ORDEN_MAX, DemandaColumna, SeccionColumna, axial_bajo, curva,
+                      disenar_columna, momentos_diseno, segundo_orden)
 from .diseno_viga import DemandaViga, disenar
 from .viga import AREA_MM2, FYT_MAX_CORTANTE_MPA, Materiales, verificar_fc_capacidad
 
@@ -222,6 +222,15 @@ def columna_contrato(s: SolicitudColumnaConcreto) -> sal.ResultadoColumnaConcret
     if s.nivel == "DMO" and s.nudo is None:
         avisos.append("Sin nudo (ΣMnb de las vigas) no se verificó columna fuerte–viga débil, que en DMO también se exige "
                       "(NSR-10 C.21.3.6.2). Envíe el nudo para verificarla.")
+    if s.nivel in ("DMO", "DES") and axial_bajo(s.h_mm, s.b_mm, dem, m):
+        avisos.append(f"Pu,máx ≤ Ag·f'c/{1 / AXIAL_BAJO:.0f}: el elemento se detalla también con las reglas de viga "
+                      "(NSR-10 C.21.3.2 / C.21.6.1): ρ de cada cara ≤ 0,025 y ≥ ρmín, zona confinada ≥ 2h con s ≤ d/4, "
+                      "s ≤ d/2 fuera de ella. Se conservan las reglas de columna.")
+        if s.nivel == "DES" and disenos and s.luz_libre_m * 1000 < 4 * (s.h_mm - SeccionColumna(
+                s.h_mm, s.b_mm, disenos[0].n_cara, disenos[0].dia, disenos[0].estribo, s.recubrimiento_mm).d_borde):
+            avisos.append("La luz libre es menor que 4 veces la altura útil: el elemento queda fuera del alcance de C.21.5 "
+                          "(NSR-10 C.21.5.1.2) como elemento a flexión. El armado cumple las reglas de columna y el "
+                          "detallado de viga; el ingeniero debe juzgar su comportamiento.")
     if md is None:
         avisos.append("Columna demasiado esbelta o inestable (kℓu/r > 100 o Pu cercano a 0,75·Pc, C.10.10): no se diseña.")
     elif not disenos:

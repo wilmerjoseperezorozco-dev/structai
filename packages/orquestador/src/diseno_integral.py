@@ -174,7 +174,8 @@ def demanda_columnas(p: _dp.ProyectoPortico, tpl, lote, q: int, c: float, b_v: f
     k_lu, lu_min, lu_max = _ks(p, c, b_v, h_v, nx, mat.fc)
     dem = _col.DemandaColumna(P=P.ravel(), M_ns=Mns.reshape(-1, 2), M_s=Ms.reshape(-1, 2), V=float(V), V_sismo=V_sismo,
                               delta_s=delta_s, k_lu_max_m=k_lu, lu_min_m=lu_min, lu_max_m=lu_max, beta_dns=beta,
-                              nudos=tuple(nudos), P_sismo=P[es_e].ravel() if es_e.any() else None)
+                              nudos=tuple(nudos), P_sismo=P[es_e].ravel() if es_e.any() else None,
+                              pu_max_por_columna=P.max(axis=0))                 # alcance C.21.3.2 / C.21.6.1 (#487)
     return dem, q_max
 
 
