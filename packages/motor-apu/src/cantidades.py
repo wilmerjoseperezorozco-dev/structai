@@ -95,7 +95,7 @@ class Estribos:
     # de norma; ajustable si el diseño real usa otra longitud de gancho.
     gancho_desarrollo_m: float = 0.10
     # Longitud total de ganchos suplementarios del elemento (mismo diámetro), p. ej. los de soporte lateral de
-    # C.21.5.3.3 / C.7.10.5.3 en vigas DES (#476). 0 = sin ganchos.
+    # C.21.5.3.3 / C.21.3.4.7 con C.7.10.5.3 en vigas DES y DMO (#476, #504). 0 = sin ganchos.
     longitud_ganchos_m: float = 0.0
 
     def __post_init__(self) -> None:

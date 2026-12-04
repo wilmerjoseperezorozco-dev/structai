@@ -218,7 +218,7 @@ def _costo_nivel(p: ProyectoPortico, d) -> float:
     for L in p.luces_m:
         ln_mm = L * 1000 - c1_mm
         n_est = max(2, _dv.contar_estribos(ln_mm, d.h, d.s_conf, d.s_centro, d.nivel != "DMI"))
-        # ganchos suplementarios de soporte lateral (DES, C.21.5.3.3, #476): por estribo de confinamiento de este vano
+        # ganchos suplementarios de soporte lateral (DES C.21.5.3.3 y DMO C.21.3.4.7, #476, #504): por estribo de confinamiento de este vano
         l_gan = (d.ganchos_por_estribo * _dv.contar_estribos_confinamiento(ln_mm, d.h, d.s_conf)
                  * _cc.longitud_gancho_m(d.h, p.recubrimiento_mm, d.estribo_dia)) if d.ganchos_por_estribo else 0.0
         geo = _cant.GeometriaElementoConcreto(

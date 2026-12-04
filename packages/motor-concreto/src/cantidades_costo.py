@@ -54,7 +54,7 @@ def cantidades_viga(d: DisenoViga, luz_libre_m: float, recubrimiento_mm: float =
     ancl = 2.0 * ANCLAJE_DIAMETROS * DIAMETRO_MM[d.dia] / 1000.0
     longitudinal = _kg(AREA_MM2[d.dia], luz_libre_m + ancl) * (d.n_sup + d.n_inf)
     estribos = _kg(AREA_MM2[d.estribo_dia], longitud_estribo_m(d.b, d.h, recubrimiento_mm, d.estribo_dia)) * d.n_estribos
-    if d.n_ganchos:   # ganchos suplementarios de C.21.5.3.3 (#476), del mismo diámetro del estribo
+    if d.n_ganchos:   # ganchos suplementarios de C.21.5.3.3 / C.21.3.4.7 (#476, #504), del mismo diámetro del estribo
         estribos += _kg(AREA_MM2[d.estribo_dia], longitud_gancho_m(d.h, recubrimiento_mm, d.estribo_dia)) * d.n_ganchos
     return Cantidades(d.b * d.h * 1e-6 * luz_libre_m, longitudinal + estribos, (d.b + 2.0 * d.h) * 1e-3 * luz_libre_m)
 

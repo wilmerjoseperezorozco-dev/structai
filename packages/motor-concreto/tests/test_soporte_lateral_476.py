@@ -1,4 +1,5 @@
-"""C.21.5.3.3 → C.7.10.5.3 (#476): soporte lateral de las barras longitudinales en las zonas de confinamiento de vigas DES.
+"""C.21.5.3.3 (DES, #476) y C.21.3.4.7 (DMO, #504) → C.7.10.5.3: soporte lateral de las barras longitudinales en las
+zonas de confinamiento de vigas.
 
 Preregistro (issue): con 2 o 3 barras por cara y ≤ 150 mm libres, cero cambio en el armado (solo se agrega la
 verificación); con 4 o más barras aparecen ganchos suplementarios y sube el acero transversal.
@@ -52,11 +53,32 @@ def test_disenos_des_declaran_y_verifican_ganchos_c_21_5_3_3():
     assert any(d.ganchos_por_estribo > 0 for d in ds)
 
 
-@pytest.mark.parametrize("nivel", ["DMI", "DMO"])
-def test_dmi_y_dmo_sin_ganchos(nivel):
-    for d in dv.disenar(300, 600, DEM, nivel, M):
+def test_dmi_sin_ganchos():
+    """DMI no tiene zona de confinamiento: sin ganchos ni verificación de soporte lateral."""
+    for d in dv.disenar(300, 600, DEM, "DMI", M):
         assert d.ganchos_por_estribo == d.n_ganchos == 0
         assert not any("C.7.10.5.3" in x.norma for x in d.verificaciones)
+
+
+def test_disenos_dmo_declaran_y_verifican_ganchos_c_21_3_4_7():
+    """#504: C.21.3.4.7 exige en DMO el mismo soporte lateral de C.7.10.5.3 donde hay estribos de confinamiento."""
+    ds = dv.disenar(300, 600, DEM, "DMO", M)
+    assert ds
+    for d in ds:
+        req = max(dv.barras_con_gancho(300, n, d.dia, d.estribo_dia, 40) for n in (d.n_sup, d.n_inf))
+        v = next(x for x in d.verificaciones if x.norma == "C.21.3.4.7 / C.7.10.5.3")
+        assert v.cumple and v.demanda == req
+        assert not any(x.norma == "C.21.5.3.3 / C.7.10.5.3" for x in d.verificaciones)
+        assert d.ganchos_por_estribo == dv.ganchos_por_estribo(300, d.n_sup, d.n_inf, d.dia, d.estribo_dia, 40)
+        assert d.n_ganchos == d.ganchos_por_estribo * dv.contar_estribos_confinamiento(6000, 600, d.s_conf)
+    assert any(d.ganchos_por_estribo > 0 for d in ds)
+
+
+def test_dmo_con_dos_o_tres_barras_por_cara_no_cambia_c_21_3_4_7():
+    """Preregistro de #504: con 2 o 3 barras por cara (b = 300, separación libre < 150 mm) no hay ganchos."""
+    for d in dv.disenar(300, 600, DEM, "DMO", M):
+        if max(d.n_sup, d.n_inf) <= 3:
+            assert d.ganchos_por_estribo == d.n_ganchos == 0
 
 
 def test_conteo_de_confinamiento_es_el_de_contar_estribos():

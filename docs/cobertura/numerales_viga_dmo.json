@@ -413,9 +413,9 @@
    "numeral": "C.21.3.4.7",
    "pagina": 481,
    "etiqueta": "soporte lateral de barras (C.7.10.5.3) donde hay confinamiento",
-   "estado": "pendiente",
+   "estado": "implementado",
    "seguridad": true,
-   "issue": 504
+   "test": "packages/motor-concreto/tests/test_soporte_lateral_476.py::test_disenos_dmo_declaran_y_verifican_ganchos_c_21_3_4_7"
   },
   {
    "numeral": "C.21.3.4.8",

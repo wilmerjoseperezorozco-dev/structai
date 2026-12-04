@@ -42,8 +42,8 @@ class ArmadoViga(_Valor):
     s_confinamiento_mm: float = Field(description="En 2h desde cada cara (DMO/DES); igual al central en DMI")
     s_centro_mm: float
     n_estribos: int
-    ganchos_por_estribo: int = Field(description="Ganchos suplementarios por estribo de confinamiento (DES, C.21.5.3.3 / "
-                                                 "C.7.10.5.3); 0 en DMI y DMO")
+    ganchos_por_estribo: int = Field(description="Ganchos suplementarios por estribo de confinamiento (DES C.21.5.3.3 y "
+                                                 "DMO C.21.3.4.7, ambos con C.7.10.5.3); 0 en DMI")
     n_ganchos: int = Field(description="Total de ganchos suplementarios en las dos zonas de confinamiento")
     verificaciones: List[VerificacionSalida]
 
