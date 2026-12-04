@@ -16702,7 +16702,7 @@
       "type": "array"
      },
      "delta_s": {
-      "description": "1/(1−Q) del entrepiso; 1,0 si Q ≤ 0,05 (C.10.10.7)",
+      "description": "1/(1−Q) del entrepiso; 1,0 si Q ≤ 0,05; ≤ 1,5 (C.10.10.7.3)",
       "maximum": 2.5,
       "minimum": 1.0,
       "title": "Delta S",
@@ -16716,7 +16716,7 @@
       "type": "number"
      },
      "k": {
-      "description": "Factor de longitud efectiva (lo aporta el ingeniero)",
+      "description": "Factor de longitud efectiva (lo aporta el ingeniero); ≥ 1 si δs > 1 (C.10.10.7.2)",
       "maximum": 3.0,
       "minimum": 0.5,
       "title": "K",
