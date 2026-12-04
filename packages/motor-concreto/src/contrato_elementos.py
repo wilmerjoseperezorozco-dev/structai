@@ -217,7 +217,7 @@ def columna_contrato(s: SolicitudColumnaConcreto) -> sal.ResultadoColumnaConcret
         referencia_normativa="NSR-10 C.9.3.2, C.10.2, C.10.3, C.10.9, C.10.10, C.21.3.5, C.21.6",
         supuestos=["Flexo-compresión uniaxial en el plano de h; el biaxial no está implementado.",
                    "Refuerzo simétrico perimetral; Vc sin beneficio de la compresión axial (conservador).",
-                   "k lo aporta el ingeniero; Cm = 1,0 (conservador).",
+                   "k lo aporta el ingeniero y gobierna la esbeltez y δs; δns usa k ≤ 1 (C.10.10.6.3). Cm = 1,0 (conservador).",
                    "Ganchos suplementarios en todas las barras del perímetro (el cortante y hx los suponen); sus cantidades no "
                    "se incluyen en el armado devuelto.",
                    "Sin empalmes: los traslapos van en la mitad central y como empalmes de tracción "
