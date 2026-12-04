@@ -133,13 +133,16 @@ def test_esbeltez_se_ignora_hasta_22_y_r_es_0_3h_c_10_10_1_c_10_10_1_2():
 
 
 def test_magnificacion_con_ei_0_4_y_momento_minimo_c_10_10_6_1_c_10_10_6_5():
-    """Segundo orden por magnificación de momentos (C.10.10.2, C.10.10.2.2, C.10.10.5, C.10.10.6), δns con Cm = 1,0."""
+    """Segundo orden por magnificación de momentos (C.10.10.2, C.10.10.2.2, C.10.10.5, C.10.10.6), δns con Cm = 1,0.
+
+    C.10-11 con C.10.10.6.5: Mc = δns·max(M2, M2,mín); el mínimo también se magnifica (#496). Pc con k ≤ 1 (#492)."""
     h = 400.0
     mu, esb = momentos_diseno(h, h, _dem(P=(1500.0,), Mns=((1.0, 1.0),), Ms=((1.0, 1.0),), k_lu=4.0), M)
     ec = 4700 * math.sqrt(M.fc)
-    pc = math.pi ** 2 * (0.4 * ec * h ** 4 / 12 / 1.7) / 4000.0 ** 2 / 1e3
+    pc = math.pi ** 2 * (0.4 * ec * h ** 4 / 12 / 1.7) / 2600.0 ** 2 / 1e3
     m_min = 1500.0 * (15 + 0.03 * h) / 1e3
-    assert esb > 22 and mu[0] == pytest.approx(max(2.0 / (1 - 1500.0 / (0.75 * pc)), m_min))
+    dns = 1 / (1 - 1500.0 / (0.75 * pc))
+    assert esb > 22 and m_min > 2.0 and mu[0] == pytest.approx(dns * m_min)
 
 
 def test_delta_s_solo_sobre_momentos_de_sismo_c_10_10_7():
