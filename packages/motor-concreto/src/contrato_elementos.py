@@ -142,7 +142,8 @@ def viga_contrato(s: SolicitudVigaConcreto) -> sal.ResultadoVigaConcreto:
     armados = [sal.ArmadoViga(barra=x.dia, n_superior=x.n_sup, n_inferior=x.n_inf,
                               as_superior_mm2=x.n_sup * AREA_MM2[x.dia], as_inferior_mm2=x.n_inf * AREA_MM2[x.dia],
                               estribo=x.estribo_dia, s_confinamiento_mm=x.s_conf, s_centro_mm=x.s_centro,
-                              n_estribos=x.n_estribos, verificaciones=_verifs(x.verificaciones)) for x in disenos]
+                              n_estribos=x.n_estribos, ganchos_por_estribo=x.ganchos_por_estribo, n_ganchos=x.n_ganchos,
+                              verificaciones=_verifs(x.verificaciones)) for x in disenos]
     avisos = [] if disenos else ["Ningún armado de una capa (barras #4 a #8, estribos #3 o #4) cumple con esta "
                                  "sección y nivel: aumente b o h, o revise las demandas."]
     return sal.ResultadoVigaConcreto(
@@ -151,7 +152,9 @@ def viga_contrato(s: SolicitudVigaConcreto) -> sal.ResultadoVigaConcreto:
         ecuacion="φMn = φ·As·fy·(d − a/2) ≥ Mu; φ(Vc + Vs) ≥ Ve, Ve por capacidad en DMO/DES",
         referencia_normativa="NSR-10 C.9.3, C.10.2–C.10.5, C.11.4, C.21.3.4, C.21.5",
         supuestos=["Una capa de barras por cara, mismo diámetro arriba y abajo, barras continuas en toda la luz.",
-                   "Estribos de 2 ramas; sin axial, sin torsión, sin empalmes ni anclajes, sin deflexiones (#292).",
+                   "Estribos de 2 ramas (en DES, más ganchos suplementarios en la zona de confinamiento para el soporte "
+                   "lateral de C.21.5.3.3 / C.7.10.5.3, sin sumarlos a Av); "
+                   "sin axial, sin torsión, sin empalmes ni anclajes, sin deflexiones (#292).",
                    "Las demandas las trae el ingeniero desde su análisis; el motor no las verifica.",
                    "En DES no verifica el nudo viga-columna (refuerzo transversal y cortante del nudo, C.21.7.3 y C.21.7.4; #418).",
                    "En DMO/DES el acero debe cumplir NTC 2289 (A706) con los límites de C.21.1.5.2; el motor no lo verifica."]

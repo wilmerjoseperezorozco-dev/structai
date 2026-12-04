@@ -1440,8 +1440,18 @@
       "title": "Estribo",
       "type": "string"
      },
+     "ganchos_por_estribo": {
+      "description": "Ganchos suplementarios por estribo de confinamiento (DES, C.21.5.3.3 / C.7.10.5.3); 0 en DMI y DMO",
+      "title": "Ganchos Por Estribo",
+      "type": "integer"
+     },
      "n_estribos": {
       "title": "N Estribos",
+      "type": "integer"
+     },
+     "n_ganchos": {
+      "description": "Total de ganchos suplementarios en las dos zonas de confinamiento",
+      "title": "N Ganchos",
       "type": "integer"
      },
      "n_inferior": {
@@ -1479,6 +1489,8 @@
      "s_confinamiento_mm",
      "s_centro_mm",
      "n_estribos",
+     "ganchos_por_estribo",
+     "n_ganchos",
      "verificaciones"
     ],
     "title": "ArmadoViga",

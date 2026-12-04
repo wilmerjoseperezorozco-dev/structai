@@ -94,10 +94,15 @@ class Estribos:
     # NSR-10 C.7.10 / C.21) — aproximación razonable, no un valor exacto
     # de norma; ajustable si el diseño real usa otra longitud de gancho.
     gancho_desarrollo_m: float = 0.10
+    # Longitud total de ganchos suplementarios del elemento (mismo diámetro), p. ej. los de soporte lateral de
+    # C.21.5.3.3 / C.7.10.5.3 en vigas DES (#476). 0 = sin ganchos.
+    longitud_ganchos_m: float = 0.0
 
     def __post_init__(self) -> None:
         if self.espaciamiento_m <= 0:
             raise ValueError("espaciamiento_m debe ser positivo")
+        if self.longitud_ganchos_m < 0:
+            raise ValueError("longitud_ganchos_m no puede ser negativa")
 
 
 @dataclass
@@ -155,7 +160,7 @@ def calcular_cantidades(geo: GeometriaElementoConcreto) -> CantidadesConcreto:
             (geo.base_m - 2 * geo.recubrimiento_m) + (geo.altura_m - 2 * geo.recubrimiento_m)
         )
         longitud_por_estribo = perimetro_estribo + est.gancho_desarrollo_m
-        peso_estribos = numero_estribos * longitud_por_estribo * peso_barra_kg_m(est.diametro_pulg)
+        peso_estribos = (numero_estribos * longitud_por_estribo + est.longitud_ganchos_m) * peso_barra_kg_m(est.diametro_pulg)
 
     if geo.tipo == TipoElementoConcreto.COLUMNA:
         # Las 4 caras laterales se forman siempre en una columna.

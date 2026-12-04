@@ -54,7 +54,7 @@ def test_cantidades_de_un_portico_sintetico_coinciden_con_el_calculo_a_mano():
                         capacidad="DMI", recubrimiento_mm=40.0)
     col = SimpleNamespace(b=400.0, h=400.0, n_barras=8, dia="6", estribo="3", n_estribos=0)
     viga = SimpleNamespace(b=300.0, h=500.0, dia="5", n_sup=3, n_inf=3, estribo_dia="3", s_conf=100.0, s_centro=200.0,
-                           n_estribos=0, nivel="DMI")
+                           n_estribos=0, nivel="DMI", ganchos_por_estribo=0, n_ganchos=0)
     viga_dc = dataclasses.make_dataclass("V", [(k, object) for k in vars(viga)], frozen=True)(**vars(viga))
     q = op.cantidades_portico(p, SimpleNamespace(c=400.0, viga=viga_dc, columna=col))
     col_kg = 8 * _a(19.1) * 1e-6 * 12.0 * ACERO

@@ -13,6 +13,7 @@ Supuestos: una capa de barras por cara, mismo diámetro arriba y abajo, barras c
 """
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass
 from typing import Optional
@@ -31,6 +32,7 @@ S_MIN = 50.0
 RATIO_POS_NEG = {"DMO": 1 / 3, "DES": 1 / 2}     # C.21.3.4.4 y C.21.5.2.2 (cara del nudo)
 RATIO_VANO = {"DMO": 1 / 5, "DES": 1 / 4}        # idem, cualquier sección de la luz
 NUDO_DB_COLUMNA = 20.0                         # C.21.7.2.3 (DES, peso normal): c1 ≥ 20·db de la barra de viga (#471)
+LIBRE_MAX_SOPORTE_MM = 150.0                   # C.7.10.5.3: ninguna barra a más de 150 mm libres de una barra apoyada (#476)
 
 
 @dataclass(frozen=True)
@@ -58,6 +60,8 @@ class DisenoViga:
     n_estribos: int
     nivel: str
     verificaciones: tuple[Verificacion, ...]
+    ganchos_por_estribo: int = 0     # ganchos suplementarios por estribo de confinamiento (C.21.5.3.3 → C.7.10.5.3, #476)
+    n_ganchos: int = 0               # total en las dos zonas de confinamiento de la luz libre
 
     @property
     def cumple(self) -> bool:
@@ -100,12 +104,49 @@ def _s_redondeo(s: float) -> float:
     return max(S_MIN, math.floor(s / PASO_S) * PASO_S)
 
 
+def barras_con_gancho(b: float, n: int, dia: str, est: str, rec: float) -> int:
+    """Mínimo de barras intermedias de una cara que necesitan gancho suplementario según C.7.10.5.3 (PDF oficial, pág. 360).
+
+    Las barras de esquina las apoya el estribo. Además, toda barra alterna debe quedar apoyada (no puede haber dos barras
+    seguidas sin apoyo) y ninguna barra puede quedar a más de 150 mm libres de una barra apoyada. Barras repartidas por
+    igual entre las esquinas del estribo; búsqueda exacta, porque n ≤ 8."""
+    if n <= 2:
+        return 0
+    db = DIAMETRO_MM[dia]
+    x0 = rec + DIAMETRO_MM[est] + db / 2
+    paso = (b - 2 * x0) / (n - 1)
+    xs = [x0 + i * paso for i in range(n)]
+    for k in range(n - 1):
+        for sel in itertools.combinations(range(1, n - 1), k):
+            ap = {0, n - 1, *sel}
+            if any(i not in ap and i + 1 not in ap for i in range(n - 1)):
+                continue
+            if all(min(abs(xs[i] - xs[j]) for j in ap) - db <= LIBRE_MAX_SOPORTE_MM + 1e-9 for i in range(n) if i not in ap):
+                return k
+    return n - 2
+
+
+def ganchos_por_estribo(b: float, n_sup: int, n_inf: int, dia: str, est: str, rec: float) -> int:
+    """Ganchos suplementarios por estribo de confinamiento. Cada gancho es vertical y amarra una barra superior y una inferior
+    en la misma posición: con igual número de barras arriba y abajo basta el mayor de las dos caras; con números distintos
+    las posiciones no coinciden y se cuenta la suma (lado seguro)."""
+    g_sup = barras_con_gancho(b, n_sup, dia, est, rec)
+    g_inf = barras_con_gancho(b, n_inf, dia, est, rec)
+    return max(g_sup, g_inf) if n_sup == n_inf else g_sup + g_inf
+
+
+def contar_estribos_confinamiento(ln_mm: float, h: float, s_conf: float) -> int:
+    """Estribos de las dos zonas de confinamiento (2h desde cada cara, el primero a 50 mm): los mismos de contar_estribos."""
+    len_conf = min(2 * h, ln_mm / 2)
+    return 2 * (math.ceil((len_conf - 50.0) / s_conf) + 1)
+
+
 def contar_estribos(ln_mm: float, h: float, s_conf: float, s_centro: float, sismico: bool) -> int:
     """Número de estribos de una viga de luz libre ln: confinamiento en 2h de cada extremo (primero a 50 mm) + zona central."""
     if not sismico:
         return math.ceil(ln_mm / s_centro) + 1
     len_conf = min(2 * h, ln_mm / 2)
-    n_conf = 2 * (math.ceil((len_conf - 50.0) / s_conf) + 1)
+    n_conf = contar_estribos_confinamiento(ln_mm, h, s_conf)
     return n_conf + max(0, math.ceil((ln_mm - 2 * len_conf) / s_centro) - 1)
 
 
@@ -206,7 +247,18 @@ def disenar(b: float, h: float, dem: DemandaViga, nivel: str, m: Materiales, *, 
                                       "C.21.7.2.3", "concreto de peso normal; demanda=20·db, capacidad=c1 paralela a la viga"))
             v.extend(_verificaciones(b, h, d, dia, est, n_sup, n_inf, s_conf, s_centro, dem, nivel, m, ve, v_sismo,
                                      vc_ext, vc, Av, sismico))
-            salida.append(DisenoViga(b, h, dia, n_sup, n_inf, est, s_conf, s_centro, n_est, nivel, tuple(v)))
+            g_est = n_gan = 0
+            if nivel == "DES":
+                # C.21.5.3.3: con estribos cerrados de confinamiento, soporte lateral de C.7.10.5.3 (#476). Los ganchos no
+                # se suman a Av (lado seguro) y van solo en las zonas de confinamiento.
+                req = max(barras_con_gancho(b, n_sup, dia, est, recubrimiento), barras_con_gancho(b, n_inf, dia, est, recubrimiento))
+                g_est = ganchos_por_estribo(b, n_sup, n_inf, dia, est, recubrimiento)
+                n_gan = g_est * contar_estribos_confinamiento(ln_mm, h, s_conf)
+                v.append(Verificacion("Soporte lateral de las barras longitudinales en la zona de confinamiento", req, g_est,
+                                      "ganchos/estribo", g_est >= req, "C.21.5.3.3 / C.7.10.5.3",
+                                      "demanda = barras intermedias de la cara más exigente que requieren apoyo; capacidad = "
+                                      "ganchos suplementarios provistos por estribo (135° y 90° alternados, C.21.5.3.6)"))
+            salida.append(DisenoViga(b, h, dia, n_sup, n_inf, est, s_conf, s_centro, n_est, nivel, tuple(v), g_est, n_gan))
     return [x for x in salida if x.cumple]
 
 

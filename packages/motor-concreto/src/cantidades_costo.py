@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from .columna import DisenoColumna
 from .diseno_viga import DisenoViga
 from .economia_concreto import Economia, co2_m3, costo_m3
+from .figuras_acero import gancho_suplementario
 from .viga import AREA_MM2, DIAMETRO_MM
 
 DENSIDAD_ACERO_KG_M3 = 7850.0
@@ -43,10 +44,17 @@ def longitud_estribo_m(b_mm: float, h_mm: float, rec_mm: float, estribo: str) ->
     return (2.0 * (b_mm - 2.0 * rec_mm) + 2.0 * (h_mm - 2.0 * rec_mm) + 2.0 * gancho) / 1000.0
 
 
+def longitud_gancho_m(h_mm: float, rec_mm: float, estribo: str) -> float:
+    """Gancho suplementario vertical (135° + 90°) que amarra una barra superior y una inferior: figuras_acero."""
+    return gancho_suplementario(estribo, h_mm - 2.0 * rec_mm).longitud_corte_m
+
+
 def cantidades_viga(d: DisenoViga, luz_libre_m: float, recubrimiento_mm: float = 40.0) -> Cantidades:
     ancl = 2.0 * ANCLAJE_DIAMETROS * DIAMETRO_MM[d.dia] / 1000.0
     longitudinal = _kg(AREA_MM2[d.dia], luz_libre_m + ancl) * (d.n_sup + d.n_inf)
     estribos = _kg(AREA_MM2[d.estribo_dia], longitud_estribo_m(d.b, d.h, recubrimiento_mm, d.estribo_dia)) * d.n_estribos
+    if d.n_ganchos:   # ganchos suplementarios de C.21.5.3.3 (#476), del mismo diámetro del estribo
+        estribos += _kg(AREA_MM2[d.estribo_dia], longitud_gancho_m(d.h, recubrimiento_mm, d.estribo_dia)) * d.n_ganchos
     return Cantidades(d.b * d.h * 1e-6 * luz_libre_m, longitudinal + estribos, (d.b + 2.0 * d.h) * 1e-3 * luz_libre_m)
 
 

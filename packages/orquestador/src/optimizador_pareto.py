@@ -99,7 +99,8 @@ def cantidades_portico(p: _dp.ProyectoPortico, o) -> "_cc.Cantidades":
     for L in p.luces_m:
         ln_mm = L * 1000.0 - o.c
         n_est = max(2, _di._dv.contar_estribos(ln_mm, dv.h, dv.s_conf, dv.s_centro, dv.nivel != "DMI"))   # = _costo_nivel
-        q = _cc.cantidades_viga(dataclasses.replace(dv, n_estribos=n_est), ln_mm / 1000.0, p.recubrimiento_mm)
+        n_gan = dv.ganchos_por_estribo * _di._dv.contar_estribos_confinamiento(ln_mm, dv.h, dv.s_conf)   # #476
+        q = _cc.cantidades_viga(dataclasses.replace(dv, n_estribos=n_est, n_ganchos=n_gan), ln_mm / 1000.0, p.recubrimiento_mm)
         for _ in p.alturas_piso_m:
             total = total + q
     nx = len(p.luces_m) + 1
