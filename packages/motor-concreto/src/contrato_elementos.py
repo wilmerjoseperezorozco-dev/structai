@@ -217,6 +217,14 @@ def columna_contrato(s: SolicitudColumnaConcreto) -> sal.ResultadoColumnaConcret
         referencia_normativa="NSR-10 C.9.3.2, C.10.2, C.10.3, C.10.9, C.10.10, C.21.3.5, C.21.6",
         supuestos=["Flexo-compresión uniaxial en el plano de h; el biaxial no está implementado.",
                    "Refuerzo simétrico perimetral; Vc sin beneficio de la compresión axial (conservador).",
-                   "k lo aporta el ingeniero; Cm = 1,0 (conservador)."] + _nota_fyt(s.materiales),
+                   "k lo aporta el ingeniero; Cm = 1,0 (conservador).",
+                   "Ganchos suplementarios en todas las barras del perímetro (el cortante y hx los suponen); sus cantidades no "
+                   "se incluyen en el armado devuelto.",
+                   "Sin empalmes: los traslapos van en la mitad central y como empalmes de tracción "
+                   "(C.21.6.3.2, C.21.3.5.3); el motor no los diseña.",
+                   "No cubre columnas que soportan elementos rígidos discontinuos, como muros (C.21.6.4.6, C.21.3.5.13).",
+                   "No verifica el nudo viga-columna (C.21.3.5.12 → C.11.10; C.21.7).",
+                   "Las vigas que llegan al nudo deben diseñarse con los "
+                   "momentos magnificados de la columna (C.10.10.7.1); el motor no los transmite."] + _nota_fyt(s.materiales),
         en_borde_dominio=bool(disenos) and _utilizacion(disenos[0].verificaciones) >= _UTILIZACION_BORDE,
         advertencias=avisos)
