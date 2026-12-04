@@ -210,26 +210,3 @@ def calcular_demanda_cortante_nudo(
         "combinacion_governa": "1.2D+1.0E+1.0L" if Vu_sismo > Vu_grav else "1.2D+1.6L",
     }
 
-
-def chequeo_nsr10_nudo(props: dict, Vu_N: float) -> dict:
-    """
-    Evalúa capacidad por cortante en el nudo — NSR-10 Título C artículos
-    C.11.3.1.1, C.11.4.7.2 y C.21.7.4.1.
-    """
-    phi  = 0.75
-    fc   = props["fc"]
-    Vc   = 0.17 * math.sqrt(fc) * props["b"] * props["d"]
-    Vs   = props["Av"] * min(props["fy"], 420.0) * props["d"] / props["s"]   # fy ≤ 420 MPa (C.11.4.2)
-    Vn   = 1.7 * math.sqrt(fc) * props["b"] * props["h"]
-    phi_Vn = phi * min(Vc + Vs, Vn)
-
-    margen = (phi_Vn - Vu_N) / phi_Vn * 100
-    return {
-        "Vc_kN":    round(Vc / 1000, 2),
-        "Vs_kN":    round(Vs / 1000, 2),
-        "Vn_max_kN": round(Vn / 1000, 2),
-        "phi_Vn_kN": round(phi_Vn / 1000, 2),
-        "Vu_diseno_kN": round(Vu_N / 1000, 2),
-        "margen_pct": round(margen, 1),
-        "cumple": Vu_N <= phi_Vn,
-    }

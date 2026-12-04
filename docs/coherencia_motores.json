@@ -221,7 +221,7 @@
       "id": "motor-estructural", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
       "endpoints": ["POST /estructural/analizar-nudo", "POST /estructural/inspeccion-estribos"],
       "entradas": [
-        {"magnitud": "seccion_columna_mm", "acceso": "endpoint", "evidencia": "apps/api/routers/estructural.py::Ancho sección [mm]"}
+        {"magnitud": "seccion_columna_mm", "acceso": "endpoint", "evidencia": "apps/api/routers/estructural.py::Ancho de la columna bc [mm]"}
       ],
       "salidas": [
         {"magnitud": "cortante_basal_kn", "acceso": "endpoint", "evidencia": "packages/motor-estructural/src/contrato_api.py::Vs_basal_kN"}

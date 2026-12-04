@@ -17,10 +17,9 @@ import numpy as np
 import pytest
 
 from src.infracortex_core import InfracortexEngine
-from src.load_engine import calcular_demanda_cortante_nudo, chequeo_nsr10_nudo, ZONA_SISMICA_ATLANTICO, CARGAS_GRAVEDAD_DEFAULT, _espectro, _sa, _eta_amortiguamiento, _factor_B_amortiguamiento
+from src.load_engine import calcular_demanda_cortante_nudo, ZONA_SISMICA_ATLANTICO, CARGAS_GRAVEDAD_DEFAULT, _espectro, _sa, _eta_amortiguamiento, _factor_B_amortiguamiento
 from src.vision_engine import InfracortexVisionSensor, DeteccionEstribo, ResultadoEspaciado
 
-PROPS_CONCRETO = {"fc": 28.0, "fy": 420.0, "b": 300.0, "h": 300.0, "d": 265.0, "Av": 56.5, "s": 75.0}
 
 
 @pytest.fixture
@@ -94,26 +93,10 @@ def test_calcular_demanda_cortante_nudo_valores_reales():
     assert resultado["Vu_diseno_N"] == max(resultado["Vu_gravedad_N"], resultado["Vu_sismo_N"])
 
 
-def test_chequeo_nsr10_nudo_valores_reales():
-    """Vu=47.20kN < phi*Vn=116.52kN → cumple, margen 59.5%."""
-    resultado = calcular_demanda_cortante_nudo(
-        CARGAS_GRAVEDAD_DEFAULT, ZONA_SISMICA_ATLANTICO, altura_piso_mm=3000.0
-    )
-    chequeo = chequeo_nsr10_nudo(PROPS_CONCRETO, resultado["Vu_diseno_N"])
-
-    assert chequeo["Vc_kN"] == pytest.approx(71.51, abs=0.01)
-    assert chequeo["Vs_kN"] == pytest.approx(83.85, abs=0.01)
-    assert chequeo["Vn_max_kN"] == pytest.approx(809.6, abs=0.1)
-    assert chequeo["phi_Vn_kN"] == pytest.approx(116.52, abs=0.01)
-    assert chequeo["margen_pct"] == pytest.approx(59.5, abs=0.1)
-    assert chequeo["cumple"] is True
-
-
-def test_chequeo_nsr10_nudo_falla_cuando_demanda_supera_capacidad():
-    """Comportamiento inverso: una demanda mayor que phi*Vn debe marcar cumple=False."""
-    chequeo = chequeo_nsr10_nudo(PROPS_CONCRETO, Vu_N=200_000.0)  # 200 kN >> 116.52 kN disponibles
-    assert chequeo["cumple"] is False
-    assert chequeo["margen_pct"] < 0
+def test_chequeo_viejo_del_nudo_ya_no_existe_418():
+    """#418 F3c: chequeo_nsr10_nudo (φ 0,75 con Vc + Vs de C.11) se retiró; el nudo se verifica con C.21.7 en nudo_c217."""
+    import src.load_engine as le
+    assert not hasattr(le, "chequeo_nsr10_nudo")
 
 
 def test_espectro_nsr10_A_2_6_valores_oficiales():
