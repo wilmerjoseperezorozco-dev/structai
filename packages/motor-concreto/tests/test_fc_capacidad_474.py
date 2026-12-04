@@ -85,3 +85,17 @@ def test_dmi_con_17_5_mpa_sigue_disenando():
 def test_contrato_acepta_21_mpa(nivel):
     SolicitudVigaConcreto(**_viga(nivel, 21.0))
     SolicitudColumnaConcreto(**_columna(nivel, 21.0))
+
+
+@pytest.mark.parametrize("nivel", [None, "DMI", "DMO", "DES"])
+def test_menos_de_17_mpa_se_rechaza_con_cualquier_nivel_c_1_1_1(nivel):
+    """#480: C.1.1.1 fija 17 MPa como mínimo del concreto estructural."""
+    with pytest.raises(ValueError, match=r"C\.1\.1\.1"):
+        verificar_fc_capacidad(14.0, nivel)
+    verificar_fc_capacidad(17.0, "DMI")
+
+
+def test_disenar_viga_dmi_rechaza_14_mpa_c_1_1_1():
+    s = SolicitudVigaConcreto(**_viga("DMI", 17.5))
+    with pytest.raises(ValueError, match=r"C\.1\.1\.1"):
+        disenar(s.b_mm, s.h_mm, demanda_viga(s.demanda), "DMI", Materiales(fc=14.0, fy=420, fyt=420))

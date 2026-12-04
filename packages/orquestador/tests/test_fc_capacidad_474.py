@@ -1,6 +1,6 @@
 """C.21.1.4.2 (#474) en el orquestador: con capacidad DMO o DES, f'c < 21 MPa se rechaza antes de diseñar.
 
-Las calidades "2000" (14 MPa) y "2500" (17,5 MPa) de FC_MPA_POR_CALIDAD quedan fuera en DMO/DES; en DMI o sin
+La calidad "2500" (17,5 MPa) de FC_MPA_POR_CALIDAD queda fuera en DMO/DES ("2000" ya la rechaza C.1.1.1, #480); en DMI o sin
 capacidad (modo gravitacional del diseño inverso) no cambia nada.
 """
 import os
@@ -23,7 +23,7 @@ NORMA = r"C\.21\.1\.4\.2"
 
 
 @pytest.mark.parametrize("cap", ["DMO", "DES"])
-@pytest.mark.parametrize("cal", ["2000", "2500"])
+@pytest.mark.parametrize("cal", ["2500"])   # "2000" ya cae antes por C.1.1.1 (#480)
 def test_portico_rechaza_calidades_bajo_21_mpa(cap, cal):
     p = dp.ProyectoPortico(**PORTICO, capacidad=cap, calidad_concreto=cal)
     for f in (dp.diseno_portico, di.diseno_integral, dpp.diseno_por_pisos):
@@ -42,7 +42,7 @@ def test_municipio_de_zona_alta_tambien_rechaza():
         dp.diseno_portico(dp.ProyectoPortico(**PORTICO, municipio="Pereira", calidad_concreto="2500"))
 
 
-@pytest.mark.parametrize("cal", ["2000", "2500"])
+@pytest.mark.parametrize("cal", ["2500"])   # "2000" ya cae antes por C.1.1.1 (#480)
 def test_diseno_inverso_rechaza_en_des_y_no_cambia_sin_capacidad(cal):
     with pytest.raises(ValueError, match=NORMA):
         dinv.diseno_inverso(dinv.ProyectoViga(luz_m=5.0, carga_muerta_kn_m=15.0, carga_viva_kn_m=8.0, capacidad="DES"),
