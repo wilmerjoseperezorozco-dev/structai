@@ -53,7 +53,8 @@ SUPUESTOS = (
     "El MILP usa la razón deriva/cortante de piso medida en pórticos uniformes (sustituto de cortante) y la corrige con lo medido en cada verificación; el resultado es la mejor asignación verificada, no un óptimo global demostrado.",
     "Verificación exacta con análisis matricial del pórtico real; diseño por piso de arriba hacia abajo, la columna fuerte–viga débil se verifica contra la columna superior ya diseñada. El nudo de la base no se verifica.",
     "Cara de la viga: ancho de nudo = menor de las dos columnas adyacentes (conservador en momento).",
-    "Nudo DES de la cabeza del piso j (#418) con la columna del piso j.",
+    "Nudo DES de la cabeza del piso j (#418) con la columna del piso j: cortante (C.21.7.4.1) y refuerzo transversal "
+    "(C.21.7.3.1) con el estribo de esa columna y la altura de la viga del piso j.",
 ) + _di.SUPUESTOS[2:]
 
 
@@ -77,6 +78,7 @@ class ResultadoPiso:
     q: float
     razon_scwb: float
     motivo: str = ""
+    juegos_nudo: int = 0                 # juegos de estribo en el nudo DES de la cabeza del piso (C.21.7.3, #418)
 
     @property
     def costo(self) -> float:
@@ -219,8 +221,8 @@ def _demanda_columna_piso(p, asign, f, fe, ux, nx, j: int, mat, con_sismo: bool)
     return dem, q
 
 
-def _costo_col_piso(p, d, c: float, nx: int, j: int) -> float:
-    return nx * _di._costo_col_cache(d.h, d.n_barras, d.dia, d.estribo, d.n_estribos, p.alturas_piso_m[j] * 1000,
+def _costo_col_piso(p, d, c: float, nx: int, j: int, juegos_nudo: int = 0) -> float:
+    return nx * _di._costo_col_cache(d.h, d.n_barras, d.dia, d.estribo, d.n_estribos + juegos_nudo, p.alturas_piso_m[j] * 1000,
                                      p.calidad_concreto, p.recubrimiento_mm)
 
 
@@ -303,16 +305,20 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
                                         mnb_int=mneg + mpos, mnb_ext=max(mneg, mpos), cv_sup=cv_sup)
             if not cols:
                 continue
-            c_col, dc = min(((_costo_col_piso(p, x, s.c, nx, j), x) for x in cols), key=lambda t: t[0])
+            opciones = [(_costo_col_piso(p, x, s.c, nx, j, jn), x, jn) for x in cols
+                        if (jn := _di._juegos_nudo(cap, x, dv, mat, p.recubrimiento_mm)) is not None]   # C.21.7.3
+            if not opciones:
+                continue
+            c_col, dc, jn = min(opciones, key=lambda t: t[0])
             if mejor is None or c_viga + c_col < mejor[0]:
-                mejor = (c_viga + c_col, c_viga, c_col, dv, dc)
+                mejor = (c_viga + c_col, c_viga, c_col, dv, dc, jn)
         if mejor is None:
             resultados[j] = ResultadoPiso(**base, motivo="sin diseño de columna (o columna fuerte–viga débil)")
             cv_sup = None
             continue
-        _t, c_viga, c_col, dv, dc = mejor
+        _t, c_viga, c_col, dv, dc, jn = mejor
         razon = next((v.capacidad for v in dc.verificaciones if v.norma == "C.21.6.2.2"), math.nan)
-        base.update(viga=dv, columna=dc, costo_viga=c_viga, costo_columna=c_col, razon_scwb=razon)
+        base.update(viga=dv, columna=dc, costo_viga=c_viga, costo_columna=c_col, razon_scwb=razon, juegos_nudo=jn)
         resultados[j] = ResultadoPiso(**base)
         cv_sup = _col.curva(s.c, s.c, dc.n_cara, dc.dia, dc.estribo, p.recubrimiento_mm, mat.fc, mat.fy)
     basal = None

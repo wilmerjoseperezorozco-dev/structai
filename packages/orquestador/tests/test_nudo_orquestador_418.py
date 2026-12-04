@@ -86,3 +86,30 @@ def test_dmo_no_chequea_el_nudo(monkeypatch):
 def test_supuestos_declaran_el_nudo():
     assert any("C.21.7.4.1" in s and "#418" in s for s in di.SUPUESTOS)
     assert not any("No se diseñan nudos" in s for s in di.SUPUESTOS)
+
+
+def test_optimo_des_incluye_los_estribos_del_nudo_c_21_7_3_1(informe):
+    o = informe.optimo
+    r = di.refuerzo_nudo_des(o.columna, o.viga, _mat(), 40.0)
+    assert not r.reducido and r.cumple and o.juegos_nudo == r.n_juegos > 0     # pórtico plano: nunca C.21.7.3.2
+    assert o.costo_columnas == pytest.approx(di.costo_columnas(proyecto(), o.columna, 3, o.juegos_nudo))
+    assert o.costo_columnas > di.costo_columnas(proyecto(), o.columna, 3, 0)
+
+
+def test_dmo_no_suma_estribos_de_nudo():
+    inf = di.diseno_integral(proyecto(capacidad="DMO", municipio="Barranquilla", departamento="Atlántico"), grilla=GRILLA,
+                             columnas_mm=COLS)
+    assert inf.optimo.juegos_nudo == 0
+
+
+def test_supuestos_declaran_el_refuerzo_del_nudo():
+    assert any("C.21.7.3.1" in s and "C.21.7.5" in s for s in di.SUPUESTOS)
+
+
+def test_pareto_cuenta_el_acero_del_nudo_c_21_7_3(informe):
+    import dataclasses
+    from src import optimizador_pareto as op
+    o = informe.optimo
+    con, sin = op.cantidades_portico(proyecto(), o), op.cantidades_portico(proyecto(), dataclasses.replace(o, juegos_nudo=0))
+    esperado = 3 * 2 * o.juegos_nudo * op._cc.acero_juego_columna_kg(o.columna, 40.0)    # 3 ejes × 2 entrepisos
+    assert con.acero_kg - sin.acero_kg == pytest.approx(esperado)

@@ -56,10 +56,9 @@ AnalisisNudoResponse         = motor_estructural.AnalisisNudoResponse
 InspeccionEstribosResponse   = motor_estructural.InspeccionEstribosResponse
 ResultadoEstriboItem         = motor_estructural.ResultadoEstriboItem
 
-# Importar chequeo NSR-10 directamente
+# Nudo DES con NSR-10 C.21.7 (#418 F3c): reemplaza al chequeo viejo (φ 0,75 con Vc + Vs de C.11)
 import importlib as _imp
-_le = _imp.import_module("motor_estructural.load_engine")
-chequeo_nsr10_nudo = _le.chequeo_nsr10_nudo
+_nudo_c217 = _imp.import_module("motor_estructural.nudo_c217")
 _contrato = _imp.import_module("motor_estructural.contrato_api")  # salida con contrato uniforme (#357)
 
 # auth
@@ -112,11 +111,22 @@ async def analizar_nudo(
     guid_columna: str        = Form(...,  description="GlobalId IFC de la columna"),
     fc:           float      = Form(28.0, description="f'c [MPa]"),
     fy:           float      = Form(420.0,description="fy acero [MPa]"),
-    b:            float      = Form(300.0,description="Ancho sección [mm]"),
-    h:            float      = Form(300.0,description="Altura sección [mm]"),
-    d:            float      = Form(265.0,description="Peralte efectivo [mm]"),
-    Av:           float      = Form(56.5, description="Área estribos [mm²]"),
-    s:            float      = Form(75.0, description="Separación estribos [mm]"),
+    fyt:          float      = Form(420.0,description="fyt estribos de la columna [MPa]"),
+    hc:           float      = Form(500.0,description="Dimensión de la columna paralela a la viga (profundidad del nudo) [mm]"),
+    bc:           float      = Form(500.0,description="Ancho de la columna bc [mm], perpendicular a la viga"),
+    bw:           float      = Form(400.0,description="Ancho de la viga [mm] (la más ancha que llega al nudo)"),
+    h_viga:       float      = Form(600.0,description="Altura de la viga menos alta que llega al nudo [mm]"),
+    confinamiento: str       = Form("otro", description="C.21.7.4.1: 'cuatro_caras', 'tres_caras_o_dos_opuestas' u 'otro' (una cara confina si la viga cubre ≥ 3/4 de ella)"),
+    as_neg_izq:   float      = Form(1136.0, description="As superior de la viga en una cara del nudo [mm²]"),
+    as_pos_izq:   float      = Form(852.0,  description="As inferior de esa viga [mm²]"),
+    as_neg_der:   float      = Form(0.0,    description="As superior de la viga de la cara opuesta [mm²]; 0 = nudo exterior"),
+    as_pos_der:   float      = Form(0.0,    description="As inferior de la viga de la cara opuesta [mm²]"),
+    vcol_kN:      float      = Form(0.0,    description="Cortante de la columna de su análisis [kN]; 0 es el lado seguro"),
+    n_cara:       int        = Form(4,      description="Barras longitudinales de la columna por cara (una rama de estribo por barra)"),
+    dia_col:      str        = Form("6",    description="Número de la barra longitudinal de la columna (3–18)"),
+    estribo_col:  str        = Form("3",    description="Número del estribo de la columna (3–5)"),
+    recubrimiento: float     = Form(40.0,   description="Recubrimiento libre al estribo [mm]"),
+    capacidad:    str        = Form("DES",  description="Capacidad de disipación; C.21.7 aplica solo a DES (DMO remite a C.11.10)"),
     num_pisos:    int        = Form(3,    description="Pisos que convergen al nudo"),
     xi_pct:       float      = Form(5.0,  description="Amortiguamiento viscoso real [%] para aislamiento sísmico/disipadores; 5.0 = estándar NSR-10, sin efecto"),
     metodo_amortiguamiento: str = Form("eurocodigo", description="'eurocodigo' (extensión NO normativa, issue #75) o 'asce_fema' (trazable a NSR-10 A.3.8.1, issue #77)"),
@@ -127,7 +137,8 @@ async def analizar_nudo(
     1. Lee el IFC → extrae topología del nudo (Capa 1)
     2. Ensambla matriz 12×12 con SciPy (Capa 2)
     3. Calcula demanda sísmica NSR-10 Atlántico (Capa 4)
-    4. Evalúa capacidad del nudo por cortante (NSR-10 C.21.7.4.1)
+    4. Verifica el nudo DES con NSR-10 C.21.7: cortante (C.21.7.2.1, C.21.7.4.1, φ = 0,85) y refuerzo
+       transversal (C.21.7.3). La demanda de plantilla del Atlántico se reporta aparte: no es el Vu del nudo.
 
     Retorna el veredicto estructural (PASA / FALLA) con todos los valores.
     """
@@ -164,9 +175,15 @@ async def analizar_nudo(
             xi_pct=xi_pct, metodo_amortiguamiento=metodo_amortiguamiento,
         )
 
-        # Chequeo NSR-10
-        props = {"fc": fc, "fy": fy, "b": b, "h": h, "d": d, "Av": Av, "s": s}
-        chequeo = chequeo_nsr10_nudo(props, resultado["Vu_diseno_N"])
+        # Nudo con NSR-10 C.21.7 (#418 F3c)
+        entrada = _nudo_c217.EntradaNudo(
+            fc=fc, fy=fy, fyt=fyt, hc=hc, bc=bc, bw=bw, h_viga=h_viga, confinamiento=confinamiento,
+            as_neg_izq=as_neg_izq, as_pos_izq=as_pos_izq, as_neg_der=as_neg_der, as_pos_der=as_pos_der,
+            vcol_kn=vcol_kN, n_cara=n_cara, dia_col=dia_col, estribo_col=estribo_col, recubrimiento=recubrimiento)
+        try:
+            chequeo = _nudo_c217.verificar_nudo(entrada, nivel=capacidad)
+        except (ValueError, KeyError) as e:
+            raise HTTPException(status_code=422, detail=f"Datos del nudo no válidos para NSR-10 C.21.7: {e}")
 
         esp = resultado["espectro"]
         veredicto = "PASA" if chequeo["cumple"] else "FALLA"
@@ -203,10 +220,10 @@ async def analizar_nudo(
             Vs_basal_kN=round(resultado["Vs_basal_N"] / 1000, 2),
             Vu_sismo_kN=round(resultado["Vu_sismo_N"] / 1000, 2),
             Vu_gravedad_kN=round(resultado["Vu_gravedad_N"] / 1000, 2),
-            chequeo_nsr10={**chequeo, "combinacion_governa": resultado["combinacion_governa"]},
+            chequeo_nsr10=chequeo,
             veredicto=veredicto,
-            norma_referencia="NSR-10 Títulos A (A.2.6, A.4.1, A.4.3) y C (C.11.3, C.11.4, C.21.7)",
-            resultados=_contrato.resultados_nudo(resultado, chequeo, props, num_pisos),
+            norma_referencia="NSR-10 Títulos A (A.2.6, A.4.1, A.4.3) y C (C.21.7.2.1, C.21.7.3, C.21.7.4.1, C.9.3.4(c))",
+            resultados=_contrato.resultados_nudo(resultado, chequeo, entrada, num_pisos),
         )
     finally:
         os.unlink(ruta_ifc)

@@ -1,5 +1,5 @@
-"""Contrato uniforme de motor-estructural (#357): mismos números que la respuesta de siempre, y advertencias que dicen
-por qué el chequeo del nudo es indicativo (NSR-10 C.21.7.2.1, C.21.7.4.1 y C.9.3.4(c), cotejados con el texto oficial)."""
+"""Contrato uniforme de motor-estructural (#357) y verificación del nudo con NSR-10 C.21.7 (#418 F3c): caso A de F1
+(cortante) y caso A de F3b (refuerzo transversal), publicados en el issue antes de implementar."""
 import os
 import sys
 
@@ -9,48 +9,70 @@ import numpy as np
 import pytest
 
 from src.contrato_api import resultados_estribos, resultados_nudo
-from src.load_engine import CARGAS_GRAVEDAD_DEFAULT, ZONA_SISMICA_ATLANTICO, calcular_demanda_cortante_nudo, \
-    chequeo_nsr10_nudo
-from src.models import AnalisisNudoResponse, InspeccionEstribosResponse
+from src.load_engine import CARGAS_GRAVEDAD_DEFAULT, ZONA_SISMICA_ATLANTICO, calcular_demanda_cortante_nudo
+from src.models import AnalisisNudoResponse, ChequeoNSR10, InspeccionEstribosResponse
+from src.nudo_c217 import EntradaNudo, verificar_nudo
 from src.vision_engine import InfracortexVisionSensor
 
-PROPS = {"fc": 28.0, "fy": 420.0, "b": 300.0, "h": 300.0, "d": 265.0, "Av": 56.5, "s": 75.0}
+# caso A de F1: nudo interior 500×500 confinado en las cuatro caras, vigas 400×600 con As⁻ 1136 y As⁺ 852, Vcol 150 kN
+CASO_A = EntradaNudo(fc=28, fy=420, fyt=420, hc=500, bc=500, bw=400, h_viga=600, confinamiento="cuatro_caras",
+                     as_neg_izq=1136, as_pos_izq=852, as_neg_der=1136, as_pos_der=852, vcol_kn=150)
 
 
-def _nudo(Vu_N=None, xi_pct=5.0):
+def _nudo(e=CASO_A, xi_pct=5.0):
     demanda = calcular_demanda_cortante_nudo(CARGAS_GRAVEDAD_DEFAULT, ZONA_SISMICA_ATLANTICO, altura_piso_mm=3000.0,
                                              xi_pct=xi_pct)
-    chequeo = chequeo_nsr10_nudo(PROPS, demanda["Vu_diseno_N"] if Vu_N is None else Vu_N)
-    return demanda, chequeo, resultados_nudo(demanda, chequeo, PROPS, num_pisos=3)
+    chequeo = verificar_nudo(e)
+    return demanda, chequeo, resultados_nudo(demanda, chequeo, e, num_pisos=3)
 
 
-def test_nudo_reporta_los_mismos_numeros_que_la_respuesta():
-    demanda, chequeo, r = _nudo()
-    assert set(r) == {"aceleracion_espectral", "demanda_cortante", "verificacion_cortante_nudo"}
-    assert r["aceleracion_espectral"].valor["Sa_g"] == pytest.approx(0.45, abs=1e-3)
-    assert r["demanda_cortante"].valor["Vu_kN"] == pytest.approx(47.20, abs=0.01)
-    v = r["verificacion_cortante_nudo"].valor
-    assert v["phi_Vn_kN"] == chequeo["phi_Vn_kN"] == pytest.approx(116.52, abs=0.01)
-    assert v["margen_pct"] == pytest.approx(59.5, abs=0.1)
-    assert v["cumple_indicativo"] is True
-    assert r["verificacion_cortante_nudo"].en_borde_dominio is False
+def test_caso_a_cortante_y_refuerzo_c_21_7():
+    _, ch, r = _nudo()
+    assert ch["Vu_nudo_kN"] == pytest.approx(893.70, abs=0.01)             # 1,25·420·(1136 + 852) − 150 000 N
+    assert ch["phi_Vn_kN"] == pytest.approx(1911.56, abs=0.01)             # 0,85·1,7·√28·500·500
+    assert ch["gamma"] == 1.7 and ch["cumple_cortante"]
+    assert (ch["s_nudo_mm"], ch["juegos_en_nudo"], ch["refuerzo_reducido_c21732"]) == (150, 4, True)   # C.21.7.3.2
+    assert ch["cumple"] and ChequeoNSR10(**ch).cumple
+    assert set(r) == {"aceleracion_espectral", "demanda_cortante", "verificacion_cortante_nudo",
+                      "refuerzo_transversal_nudo"}
+    assert r["verificacion_cortante_nudo"].valor["Vu_kN"] == ch["Vu_nudo_kN"]
+    assert r["refuerzo_transversal_nudo"].valor["juegos_en_nudo"] == 4
 
 
-def test_nudo_advierte_que_no_es_la_verificacion_de_C217():
+def test_sin_cuatro_caras_pide_el_refuerzo_completo_c_21_7_3_1():
+    e = EntradaNudo(**{**CASO_A.__dict__, "confinamiento": "tres_caras_o_dos_opuestas"})
+    ch = verificar_nudo(e)
+    assert (ch["s_nudo_mm"], ch["juegos_en_nudo"], ch["refuerzo_reducido_c21732"]) == (75, 8, False)
+    assert ch["gamma"] == 1.2
+
+
+def test_nudo_que_no_cumple_el_cortante_c_21_7_4_1():
+    # caso C de F1: viga excéntrica en columna ancha, 1000 mm² a un lado, γ 1,0 → φVn 467,4 kN < Vu 525 kN
+    e = EntradaNudo(fc=21, fy=420, fyt=420, hc=400, bc=600, bw=250, h_viga=500, confinamiento="otro",
+                    as_neg_izq=1000, as_pos_izq=0, x_mm=150)
+    ch = verificar_nudo(e)
+    assert ch["Vu_nudo_kN"] == pytest.approx(525.0) and ch["phi_Vn_kN"] == pytest.approx(467.42, abs=0.01)
+    assert not ch["cumple_cortante"] and not ch["cumple"]
+
+
+def test_viga_mas_ancha_que_la_columna_c_21_7_3_3():
+    ch = verificar_nudo(EntradaNudo(**{**CASO_A.__dict__, "bw": 550, "confinamiento": "otro"}))
+    assert not ch["cumple_refuerzo"]
+    assert [v["norma"] for v in ch["verificaciones_refuerzo"] if not v["cumple"]] == ["C.21.7.3.3"]
+
+
+def test_dmo_se_rechaza_con_la_razon_c_21_3_5_12():
+    with pytest.raises(ValueError, match="C.11.10"):
+        verificar_nudo(CASO_A, nivel="DMO")
+
+
+def test_contrato_advierte_demanda_de_plantilla_y_firma():
     _, _, r = _nudo()
-    adv = " ".join(r["verificacion_cortante_nudo"].advertencias)
-    assert "C.21.7.2.1" in adv and "C.9.3.4(c)" in adv and "0.85" in adv
-    assert "cuatro caras" in adv
-    assert "firma el ingeniero" in adv
+    assert any("C.21.7.2.1" in a for a in r["demanda_cortante"].advertencias)
     assert any("Atlántico" in a for a in r["demanda_cortante"].advertencias)
-
-
-def test_nudo_en_falla_y_en_borde():
-    _, _, r = _nudo(Vu_N=200_000.0)
-    assert r["verificacion_cortante_nudo"].valor["cumple_indicativo"] is False
-    _, chequeo, r = _nudo(Vu_N=0.95 * 116_520.0)  # margen ≈ 5 %
-    assert abs(chequeo["margen_pct"]) <= 10
-    assert r["verificacion_cortante_nudo"].en_borde_dominio is True
+    adv = " ".join(r["verificacion_cortante_nudo"].advertencias)
+    assert "3/4" in adv and "firma el ingeniero" in adv
+    assert "C.21.7.5" in " ".join(r["refuerzo_transversal_nudo"].advertencias)
 
 
 def test_nudo_amortiguamiento_distinto_de_5_queda_como_supuesto():

@@ -3,17 +3,14 @@
 Se agrega a las respuestas de /estructural como campo aparte (`resultados` en analizar-nudo, `resultados_contrato` en
 inspeccion-estribos, que ya tenía un campo `resultados`), sin quitar ni cambiar los campos de siempre ni sus números.
 
-Lo que el contrato deja escrito y la respuesta vieja no decía (cotejado con el texto oficial de la NSR-10):
-  - la «demanda» es la suma de cargas de gravedad tributarias y de las fuerzas sísmicas de piso de una columna
-    (combinación 1.2D + 1.0E + 1.0L), no el cortante del nudo de C.21.7.2.1, que sale de 1.25·fy·As de las vigas que
-    llegan al nudo menos el cortante de la columna;
-  - la «capacidad» es φ·min(Vc + Vs, 1.7·√f'c·b·h) con φ = 0.75. La resistencia del nudo de C.21.7.4.1 es solo
-    γ·√f'c·Aj, con γ = 1.7, 1.2 o 1.0 según el confinamiento, y C.9.3.4(c) da φ = 0.85 para nudos en DMO y DES;
-    Vc + Vs es la resistencia a cortante de un elemento (C.11), no la de un nudo;
-  - la amenaza sísmica es la de una sola zona fija (Atlántico, Aa = 0.15, Av = 0.20, un solo perfil de suelo);
-  - en la inspección de estribos, el límite es la separación de diseño que da el usuario: el motor no calcula el límite
-    normativo de la zona confinada.
-Por eso el «cumple» del nudo se publica como indicativo y con advertencias; no es la verificación de C.21.7.
+Desde #418 F3c el nudo se verifica con NSR-10 C.21.7 (texto cotejado con el PDF oficial, págs. 489–490):
+  - cortante: Vu = 1,25·fy·As de las vigas en las caras del nudo menos Vcol (C.21.7.2.1); φVn = 0,85·γ·√f'c·Aj
+    (C.21.7.4.1 y C.9.3.4(c)), con γ = 1,7, 1,2 o 1,0 según las caras confinadas;
+  - refuerzo transversal: C.21.7.3 (remite a C.21.6.4.2/.3/.4(b)/.7), mitad de Ash y s ≤ 150 mm con cuatro caras
+    confinadas (C.21.7.3.2).
+La demanda de plantilla (gravedad tributaria + fuerzas sísmicas de piso de una columna, zona fija del Atlántico) se sigue
+publicando, pero no es el Vu del nudo. En la inspección de estribos, el límite es la separación de diseño que da el
+usuario: el motor no calcula el límite normativo de la zona confinada.
 """
 from __future__ import annotations
 
@@ -31,11 +28,11 @@ from contrato_motor import ResultadoMotor  # noqa: E402
 _REF_ESPECTRO = ("NSR-10 A.2.6 (espectro elástico de diseño), A.4.2 (periodo aproximado), "
                  "A.4.3 (fuerza horizontal equivalente)")
 _REF_NUDO = "NSR-10 C.21.7.2.1 (fuerzas en el nudo), C.21.7.4.1 (resistencia del nudo), C.9.3.4(c) (φ en nudos)"
-_ADV_C217 = ("No es la verificación de C.21.7: la demanda no sale de 1.25·fy·As de las vigas (C.21.7.2.1) y la "
-             "capacidad combina Vc + Vs de C.11 con φ = 0.75, cuando C.21.7.4.1 usa solo γ·√f'c·Aj y C.9.3.4(c) da "
-             "φ = 0.85 en nudos.")
-_ADV_CONFINAMIENTO = ("El coeficiente 1.7 de C.21.7.4.1 vale solo para nudos confinados en las cuatro caras; con tres "
-                      "caras o dos opuestas es 1.2, y en otros casos 1.0.")
+_ADV_DEMANDA = ("Esta demanda de plantilla (cargas tributarias de una columna) no es el cortante del nudo: el nudo se "
+                "verifica con 1.25·fy·As de las vigas (C.21.7.2.1).")
+_ADV_CONFINAMIENTO = ("γ depende del confinamiento que usted declara: una cara confina solo si la viga cubre al menos 3/4 "
+                      "de ella (C.21.7.4.1). Declarar más caras de las reales sobrestima la resistencia.")
+_ADV_FIRMA = "La verificación orienta y no autoriza: el diseño del nudo lo hace y lo firma el ingeniero."
 _ADV_ZONA = ("Amenaza sísmica fija del Atlántico (Aa = 0.15, Av = 0.20) y un solo perfil de suelo: no use este "
              "resultado en otro municipio ni sin el estudio de suelos.")
 
@@ -44,9 +41,9 @@ def _r(x: float, n: int = 2) -> float:
     return round(float(x), n)
 
 
-def resultados_nudo(demanda: dict, chequeo: dict, props: dict, num_pisos: int) -> dict[str, ResultadoMotor]:
-    """Contrato de /estructural/analizar-nudo a partir de la salida de calcular_demanda_cortante_nudo y
-    chequeo_nsr10_nudo (los mismos números que la respuesta de siempre)."""
+def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str, ResultadoMotor]:
+    """Contrato de /estructural/analizar-nudo a partir de calcular_demanda_cortante_nudo y de nudo_c217.verificar_nudo
+    (los mismos números que la respuesta). e: la EntradaNudo usada."""
     esp = demanda["espectro"]
     xi = demanda["xi_pct"]
     base = [f"{num_pisos} piso(s) con cargas de gravedad de plantilla (losa, muerta adicional, viva, área tributaria)",
@@ -57,6 +54,11 @@ def resultados_nudo(demanda: dict, chequeo: dict, props: dict, num_pisos: int) -
         base.append(f"amortiguamiento ξ = {xi:g} % ajustado con el método «{demanda['metodo_amortiguamiento']}» "
                     "(NSR-10 A.2.6 supone 5 %)")
         adv_xi = ["Amortiguamiento distinto de 5 %: solo con un estudio de aislamiento o disipación que lo respalde."]
+    sup_nudo = [f"f'c = {e.fc:g} MPa (peso normal), fy = {e.fy:g} MPa, fyt = {e.fyt:g} MPa",
+                f"columna {e.hc:g} × {e.bc:g} mm (hc paralela a la viga), viga bw = {e.bw:g} mm, h = {e.h_viga:g} mm",
+                f"confinamiento declarado: {e.confinamiento}",
+                "viga centrada en la columna" if e.x_mm is None else f"eje de la viga a {e.x_mm:g} mm del lado de la columna",
+                f"Vcol = {e.vcol_kn:g} kN dado por el usuario" + (" (0: lado seguro)" if e.vcol_kn == 0 else "")]
 
     out: dict[str, ResultadoMotor] = {}
     out["aceleracion_espectral"] = ResultadoMotor(
@@ -73,24 +75,32 @@ def resultados_nudo(demanda: dict, chequeo: dict, props: dict, num_pisos: int) -
         unidad_si="kN",
         ecuacion="Vs = (Sa/R)·W; Vu = max(1.2D + 1.6L, 1.2D + 1.0E + 1.0L) con E = Σ fuerzas de piso",
         referencia_normativa="NSR-10 B.2.4 (combinaciones de carga), A.4.3 (fuerza horizontal equivalente)",
-        supuestos=base, en_borde_dominio=False, advertencias=[_ADV_C217, _ADV_ZONA] + adv_xi)
-    margen = float(chequeo["margen_pct"])
+        supuestos=base, en_borde_dominio=False, advertencias=[_ADV_DEMANDA, _ADV_ZONA] + adv_xi)
+    u = float(chequeo["utilizacion"])
     out["verificacion_cortante_nudo"] = ResultadoMotor(
-        valor={"Vu_kN": chequeo["Vu_diseno_kN"], "phi_Vn_kN": chequeo["phi_Vn_kN"], "Vc_kN": chequeo["Vc_kN"],
-               "Vs_kN": chequeo["Vs_kN"], "Vn_max_kN": chequeo["Vn_max_kN"], "margen_pct": margen,
-               "cumple_indicativo": bool(chequeo["cumple"])},
+        valor={"Vu_kN": chequeo["Vu_nudo_kN"], "phi_Vn_kN": chequeo["phi_Vn_kN"], "gamma": chequeo["gamma"],
+               "bj_mm": chequeo["bj_mm"], "Aj_mm2": chequeo["Aj_mm2"], "utilizacion": u,
+               "cumple": bool(chequeo["cumple_cortante"])},
         unidad_si="kN",
-        ecuacion="Vc = 0.17·√f'c·b·d; Vs = Av·fy·d/s; Vn,max = 1.7·√f'c·b·h; φVn = 0.75·min(Vc + Vs, Vn,max)",
-        referencia_normativa=_REF_NUDO,
-        supuestos=[f"f'c = {props['fc']:g} MPa, fy = {props['fy']:g} MPa, sección {props['b']:g} × {props['h']:g} mm, "
-                   f"d = {props['d']:g} mm",
-                   f"estribos Av = {props['Av']:g} mm² cada {props['s']:g} mm",
-                   "Aj tomado como b·h de la sección dada",
-                   "concreto de peso normal"],
-        en_borde_dominio=bool(math.isfinite(margen) and abs(margen) <= 10.0),
-        advertencias=[_ADV_C217, _ADV_CONFINAMIENTO,
-                      "«cumple_indicativo» no acepta el nudo: el diseño del nudo lo hace y lo firma el ingeniero "
-                      "con C.21.7."])
+        ecuacion="Vu = 1.25·fy·máx(As⁻izq + As⁺der; As⁻der + As⁺izq) − Vcol; φVn = 0.85·γ·√f'c·hc·bj",
+        referencia_normativa=_REF_NUDO, supuestos=sup_nudo,
+        en_borde_dominio=bool(0.9 <= u <= 1.1),
+        advertencias=[_ADV_CONFINAMIENTO, _ADV_FIRMA])
+    out["refuerzo_transversal_nudo"] = ResultadoMotor(
+        valor={"s_mm": chequeo["s_nudo_mm"], "juegos_en_nudo": chequeo["juegos_en_nudo"],
+               "Ash_req_mm2": chequeo["Ash_req_mm2"], "Ash_prov_mm2": chequeo["Ash_prov_mm2"],
+               "reducido_c21732": bool(chequeo["refuerzo_reducido_c21732"]),
+               "cumple": bool(chequeo["cumple_refuerzo"])},
+        unidad_si="mm y mm²",
+        ecuacion="Ash ≥ máx(0.3·s·bc·f'c/fyt·(Ag/Ach − 1); 0.09·s·bc·f'c/fyt) (la mitad con cuatro caras confinadas); "
+                 "s ≤ mín(c/4; 6·db; so) o 150 mm con cuatro caras; juegos = ⌈h_viga/s⌉",
+        referencia_normativa="NSR-10 C.21.7.3.1, C.21.7.3.2, C.21.7.3.3, C.21.6.4.2, C.21.6.4.3, C.21.6.4.4(b), C.21.6.4.7",
+        supuestos=[f"estribo #{e.estribo_col} de la columna con una rama en cada una de las {e.n_cara} barras #{e.dia_col} "
+                   "por cara", f"recubrimiento libre {e.recubrimiento:g} mm",
+                   "la reducción de C.21.7.3.2 se aplica solo si el confinamiento declarado es «cuatro_caras»"],
+        en_borde_dominio=False,
+        advertencias=["Los juegos se cuentan dentro de la altura de la viga menos alta, del lado seguro; el anclaje de "
+                      "las barras en el nudo (C.21.7.5) no se verifica.", _ADV_FIRMA])
     return out
 
 

@@ -18,13 +18,14 @@ from contrato_motor import ResultadoMotor  # noqa: E402
 
 
 class PropiedadesConcreto(BaseModel):
+    """Datos del nudo para C.21.7 (#418 F3c): columna, viga(s) que llegan y su acero."""
     fc:  float = Field(28.0,  description="Resistencia cilíndrica f'c [MPa]")
-    fy:  float = Field(420.0, description="Fluencia del acero longitudinal [MPa]")
-    b:   float = Field(300.0, description="Ancho de sección en el nudo [mm]")
-    h:   float = Field(300.0, description="Altura de sección en el nudo [mm]")
-    d:   float = Field(265.0, description="Peralte efectivo [mm]")
-    Av:  float = Field(56.5,  description="Área de estribos (2 ramas Ø6) [mm²]")
-    s:   float = Field(75.0,  description="Separación de estribos en zona confinada [mm]")
+    fy:  float = Field(420.0, description="Fluencia del acero longitudinal de las vigas [MPa]")
+    fyt: float = Field(420.0, description="Fluencia de los estribos de la columna [MPa]")
+    hc:  float = Field(500.0, description="Dimensión de la columna paralela a la viga (profundidad del nudo) [mm]")
+    bc:  float = Field(500.0, description="Ancho de la columna bc, perpendicular a la viga [mm]")
+    bw:  float = Field(400.0, description="Ancho de la viga [mm]")
+    h_viga: float = Field(600.0, description="Altura de la viga menos alta que llega al nudo [mm]")
 
 
 class CargasGravedad(BaseModel):
@@ -42,15 +43,33 @@ class AnalisisNudoRequest(BaseModel):
     cargas:       CargasGravedad      = Field(default_factory=CargasGravedad)
 
 
+class VerificacionNudo(BaseModel):
+    nombre: str
+    demanda: float
+    capacidad: float
+    unidad: str
+    cumple: bool
+    norma: str
+
+
 class ChequeoNSR10(BaseModel):
-    Vc_kN:             float
-    Vs_kN:             float
-    Vn_max_kN:         float
-    phi_Vn_kN:         float
-    Vu_diseno_kN:      float
-    margen_pct:        float
+    """Nudo DES con NSR-10 C.21.7 (#418 F3c): cortante (C.21.7.2.1, C.21.7.4.1, φ = 0,85 de C.9.3.4(c)) y refuerzo
+    transversal (C.21.7.3)."""
+    Vu_nudo_kN:        float = Field(..., description="1,25·fy·As de las vigas en las caras del nudo menos Vcol (C.21.7.2.1)")
+    phi_Vn_kN:         float = Field(..., description="0,85·γ·√f'c·Aj (C.21.7.4.1, C.9.3.4(c))")
+    gamma:             float
+    bj_mm:             float
+    Aj_mm2:            float
+    utilizacion:       float
+    cumple_cortante:   bool
+    s_nudo_mm:         float = Field(..., description="Separación de los juegos de estribos dentro del nudo (C.21.7.3)")
+    juegos_en_nudo:    int
+    Ash_req_mm2:       float
+    Ash_prov_mm2:      float
+    refuerzo_reducido_c21732: bool = Field(..., description="True si aplica C.21.7.3.2 (cuatro caras confinadas)")
+    cumple_refuerzo:   bool
+    verificaciones_refuerzo: list[VerificacionNudo]
     cumple:            bool
-    combinacion_governa: str
 
 
 class EspectroDiseno(BaseModel):
@@ -84,7 +103,7 @@ class AnalisisNudoResponse(BaseModel):
     norma_referencia:    str
     resultados:          Optional[Dict[str, ResultadoMotor]] = Field(
         None, description="Contrato uniforme (#357): valores con ecuación, norma, supuestos y advertencias. "
-                          "Explica por qué el chequeo del nudo es indicativo y no la verificación de NSR-10 C.21.7.")
+                          "El nudo se verifica con NSR-10 C.21.7 (#418).")
 
 
 class ResultadoEstriboItem(BaseModel):
