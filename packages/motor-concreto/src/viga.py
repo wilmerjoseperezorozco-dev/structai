@@ -81,6 +81,9 @@ def verificar_fc_capacidad(fc: float, nivel: str) -> None:
                          f"use un concreto de 21 MPa o más")
 
 
+FYT_MAX_CORTANTE_MPA = 420.0  # C.11.4.2 (cotejado con el PDF oficial, pág. 392): fy y fyt en cortante ≤ 420 MPa (#475)
+
+
 def beta1(fc: float) -> float:
     """C.10.2.7.3."""
     return min(0.85, max(0.65, 0.85 - 0.05 * (fc - 28.0) / 7.0))
@@ -91,6 +94,13 @@ class Materiales:
     fc: float = 21.0     # MPa
     fy: float = 420.0    # MPa longitudinal
     fyt: float = 420.0   # MPa estribos
+
+    @property
+    def fyt_cortante(self) -> float:
+        """fyt usado en el diseño del refuerzo de cortante: ≤ 420 MPa (C.11.4.2, remitido por C.21.1.5.5 en DMO/DES).
+        El confinamiento (Ash, C.21.6.4.4) usa m.fyt con su propio límite (C.21.1.5.4). La excepción de 550 MPa para
+        refuerzo electrosoldado de alambre corrugado no aplica: el motor diseña estribos de barra (#475)."""
+        return min(self.fyt, FYT_MAX_CORTANTE_MPA)
 
 
 @dataclass(frozen=True)
@@ -202,7 +212,7 @@ def verificar(s: Seccion, m: Materiales, c: Cargas) -> Resultado:
 
     raiz = math.sqrt(m.fc)
     Vc = 0.17 * raiz * s.b * s.d / 1000                           # C.11.2.1.1
-    Vs = s.Av * m.fyt * s.d / s.estribo_s / 1000                  # C.11.4.7.2
+    Vs = s.Av * m.fyt_cortante * s.d / s.estribo_s / 1000                  # C.11.4.7.2
     phiVn = PHI_CORTANTE * (Vc + Vs)
     v.append(Verificacion("Cortante φ(Vc+Vs) ≥ Vu", Vu, phiVn, "kN", phiVn >= Vu, "C.11.2.1.1 / C.11.4.7.2",
                           "φ=0,75 verificado (C.9.3.2.3)"))
@@ -211,7 +221,7 @@ def verificar(s: Seccion, m: Materiales, c: Cargas) -> Resultado:
     s_max = min(s.d / 2, 600.0) if Vs <= 0.33 * raiz * s.b * s.d / 1000 else min(s.d / 4, 300.0)   # C.11.4.5.1
     v.append(Verificacion("Separación de estribos s ≤ s,máx", s.estribo_s, s_max, "mm", s.estribo_s <= s_max, "C.11.4.5.1"))
     if Vu > PHI_CORTANTE * Vc / 2:                                # C.11.4.6.1
-        av_min = max(0.062 * raiz * s.b * s.estribo_s / m.fyt, 0.35 * s.b * s.estribo_s / m.fyt)   # C.11.4.6.3
+        av_min = max(0.062 * raiz * s.b * s.estribo_s / m.fyt_cortante, 0.35 * s.b * s.estribo_s / m.fyt_cortante)   # C.11.4.6.3
         v.append(Verificacion("Av ≥ Av,mín", av_min, s.Av, "mm²", s.Av >= av_min, "C.11.4.6.3"))
 
     h_min = c.luz_m * 1000 / ALTURA_MIN_SIMPLE_L_SOBRE

@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from . import schemas_salida as sal
 from .columna import DemandaColumna, SeccionColumna, curva, disenar_columna, momentos_diseno
 from .diseno_viga import DemandaViga, disenar
-from .viga import AREA_MM2, Materiales, verificar_fc_capacidad
+from .viga import AREA_MM2, FYT_MAX_CORTANTE_MPA, Materiales, verificar_fc_capacidad
 
 _UTILIZACION_BORDE = 0.95
 _PUNTOS_DIAGRAMA = 40
@@ -115,6 +115,14 @@ def _utilizacion(vs) -> float:
     return max((v.demanda / v.capacidad for v in vs if v.capacidad > 0), default=0.0)
 
 
+def _nota_fyt(m: MaterialesConcreto) -> list[str]:
+    """Nota visible cuando el fyt dado supera el tope de cortante (#475)."""
+    if m.fyt_mpa <= FYT_MAX_CORTANTE_MPA:
+        return []
+    return [f"fyt = {m.fyt_mpa:g} MPa: en el cortante (Vs y Av,mín) se usa {FYT_MAX_CORTANTE_MPA:g} MPa (C.11.4.2, "
+            f"C.21.1.5.5); el confinamiento usa el fyt dado."]
+
+
 def _materiales(m: MaterialesConcreto) -> Materiales:
     return Materiales(fc=m.fc_mpa, fy=m.fy_mpa, fyt=m.fyt_mpa)
 
@@ -146,7 +154,8 @@ def viga_contrato(s: SolicitudVigaConcreto) -> sal.ResultadoVigaConcreto:
                    "Estribos de 2 ramas; sin axial, sin torsión, sin empalmes ni anclajes, sin deflexiones (#292).",
                    "Las demandas las trae el ingeniero desde su análisis; el motor no las verifica.",
                    "En DES no verifica el nudo viga-columna (refuerzo transversal y cortante del nudo, C.21.7.3 y C.21.7.4; #418).",
-                   "En DMO/DES el acero debe cumplir NTC 2289 (A706) con los límites de C.21.1.5.2; el motor no lo verifica."],
+                   "En DMO/DES el acero debe cumplir NTC 2289 (A706) con los límites de C.21.1.5.2; el motor no lo verifica."]
+                  + _nota_fyt(s.materiales),
         en_borde_dominio=bool(disenos) and _utilizacion(disenos[0].verificaciones) >= _UTILIZACION_BORDE,
         advertencias=avisos)
 
@@ -205,6 +214,6 @@ def columna_contrato(s: SolicitudColumnaConcreto) -> sal.ResultadoColumnaConcret
         referencia_normativa="NSR-10 C.9.3.2, C.10.2, C.10.3, C.10.9, C.10.10, C.21.3.5, C.21.6",
         supuestos=["Flexo-compresión uniaxial en el plano de h; el biaxial no está implementado.",
                    "Refuerzo simétrico perimetral; Vc sin beneficio de la compresión axial (conservador).",
-                   "k lo aporta el ingeniero; Cm = 1,0 (conservador)."],
+                   "k lo aporta el ingeniero; Cm = 1,0 (conservador)."] + _nota_fyt(s.materiales),
         en_borde_dominio=bool(disenos) and _utilizacion(disenos[0].verificaciones) >= _UTILIZACION_BORDE,
         advertencias=avisos)

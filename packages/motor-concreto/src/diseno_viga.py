@@ -177,7 +177,7 @@ def disenar(b: float, h: float, dem: DemandaViga, nivel: str, m: Materiales, *, 
             vs_max = 0.66 * raiz * b * d / 1000
             if vs_req_ext > vs_max:
                 continue
-            fyt = m.fyt
+            fyt = m.fyt_cortante                                           # ≤ 420 MPa (C.11.4.2, #475)
             s_shear_ext = math.inf if vs_req_ext == 0 else Av * fyt * d / (vs_req_ext * 1000)
             av_min_s = Av * fyt / max(0.062 * raiz * b, 0.35 * b)         # s máx por Av,mín (C.11.4.6.3)
             if sismico:
@@ -239,16 +239,16 @@ def _verificaciones(b, h, d, dia, est, n_sup, n_inf, s_conf, s_centro, dem, nive
                               "C.21.5.3.2 / C.21.3.4.6"))
         fi = "C.21.5.4.1/.2" if nivel == "DES" else "C.21.3.3"
         nota = "Mpr=1,25fy con φ=1,0 (verificado en la notación C.2); φ cortante=0,75 (C.9.3.2.3)" if nivel == "DES" else "C.21.3.3(a)/(b) recuperado en el corpus (etapa 1); se usa Mn"
-        s_cap = Av * m.fyt * d / s_conf / 1000
+        s_cap = Av * m.fyt_cortante * d / s_conf / 1000
         phi_vn = PHI_CORTANTE * (vc_ext + s_cap)
         v.append(Verificacion("Cortante por capacidad φ(Vc+Vs) ≥ Ve (zona de confinamiento)", max(ve, dem.V_max), phi_vn, "kN",
                               phi_vn >= max(ve, dem.V_max), fi, nota))
-        s_cap_c = Av * m.fyt * d / s_centro / 1000
+        s_cap_c = Av * m.fyt_cortante * d / s_centro / 1000
         v_centro = max(dem.V_centro, ve - dem.w_grav * 2 * h / 1000)
         phi_vn_c = PHI_CORTANTE * (vc + s_cap_c)
         v.append(Verificacion("Cortante zona central φ(Vc+Vs) ≥ Vu", v_centro, phi_vn_c, "kN", phi_vn_c >= v_centro, "C.11.2.1.1 / C.11.4.7.2"))
         v.append(Verificacion("s zona central ≤ d/2", s_centro, d / 2, "mm", s_centro <= d / 2 + 1e-9, "C.21.3.4.8 / C.11.4.5.1"))
     else:
-        phi_vn = PHI_CORTANTE * (vc + Av * m.fyt * d / s_centro / 1000)
+        phi_vn = PHI_CORTANTE * (vc + Av * m.fyt_cortante * d / s_centro / 1000)
         v.append(Verificacion("Cortante φ(Vc+Vs) ≥ Vu", dem.V_max, phi_vn, "kN", phi_vn >= dem.V_max, "C.11.2.1.1 / C.11.4.7.2"))
     return v

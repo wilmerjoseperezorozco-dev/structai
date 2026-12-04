@@ -68,7 +68,7 @@ def verificar_sismico(s: Seccion, m: Materiales, c: Cargas, dem: DemandaSismica)
     # C.21.5.4.2: Vc = 0 si el cortante sísmico ≥ la mitad del máximo requerido (y Pu < Ag·f'c/20, sin axial aquí)
     raiz = math.sqrt(m.fc)
     vc = 0.0 if v_sismo >= 0.5 * ve else 0.17 * raiz * s.b * s.d / 1000
-    vs = s.Av * m.fyt * s.d / s.estribo_s / 1000
+    vs = s.Av * m.fyt_cortante * s.d / s.estribo_s / 1000
     phi_vn = PHI_CORTANTE * (vc + vs)
     v.append(Verificacion("Cortante por capacidad φ(Vc+Vs) ≥ Ve", ve, phi_vn, "kN", phi_vn >= ve,
                           "C.21.5.4.1 / C.21.5.4.2", "Mpr=1,25fy con φ=1,0 verificado (notación C.2); φ cortante 0,75 C.9.3.2.3"))

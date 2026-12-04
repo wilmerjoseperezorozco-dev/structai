@@ -462,7 +462,7 @@ def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Mate
                     vs_req = max(0.0, dem.V / PHI_CORTANTE - vc_pleno)
                     if vs_req > lim_vs:
                         continue
-                    s_sh = math.inf if vs_req == 0 else av * m.fyt * d_cort / (vs_req * 1000)
+                    s_sh = math.inf if vs_req == 0 else av * m.fyt_cortante * d_cort / (vs_req * 1000)
                     s_conf = s_fuera = _redondeo(min(s_ties, s_sh))
                     ref_c, nota_c = "C.11.2.1.1 / C.11.4.7.2", "espaciamiento DMI del ACI (C.7.10.5.2 no recuperado)"
                     ve = dem.V
@@ -478,9 +478,9 @@ def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Mate
                     vs_req = max(0.0, ve / PHI_CORTANTE - vc)
                     if vs_req > lim_vs:
                         continue
-                    s_sh = math.inf if vs_req == 0 else av * m.fyt * d_cort / (vs_req * 1000)
+                    s_sh = math.inf if vs_req == 0 else av * m.fyt_cortante * d_cort / (vs_req * 1000)
                     vs_req_f = max(0.0, ve / PHI_CORTANTE - vc_pleno)
-                    s_sh_f = math.inf if vs_req_f == 0 else av * m.fyt * d_cort / (vs_req_f * 1000)
+                    s_sh_f = math.inf if vs_req_f == 0 else av * m.fyt_cortante * d_cort / (vs_req_f * 1000)
                     lo = max(h, lu_max / 6, 450.0)
                     if nivel == "DES":
                         hx = sec.sep_barras
@@ -508,7 +508,7 @@ def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Mate
                                                "C.21.6.4.5" if nivel == "DES" else "C.21.3.5.11"))
                 if s_conf < S_MIN or s_fuera < S_MIN:
                     continue
-                phi_vn = PHI_CORTANTE * (vc + av * m.fyt * d_cort / s_conf / 1000)
+                phi_vn = PHI_CORTANTE * (vc + av * m.fyt_cortante * d_cort / s_conf / 1000)
                 verifs.append(Verificacion("Cortante φ(Vc+Vs) ≥ Ve", ve, phi_vn, "kN", phi_vn + 1e-9 >= ve, ref_c, nota_c))
                 d = DisenoColumna(h, b, n, dia, est, nivel, s_conf, s_fuera, lo,
                                   contar_estribos_col(lu_max, lo, s_conf, s_fuera), tuple(verifs))
