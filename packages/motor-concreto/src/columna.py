@@ -440,7 +440,8 @@ def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Mate
                     mnb_int: float = 0.0, mnb_ext: float = 0.0, cv_sup: Optional[Curva] = None) -> list[DisenoColumna]:
     """Diseños factibles (uno por combinación de barras y estribo que cumple) para una columna h×b; vacío si ninguno.
 
-    mnb_int / mnb_ext: ΣMnb de las vigas que llegan a un nudo interior / exterior (kN·m), solo se usa en DES (C.21.6.2.2).
+    mnb_int / mnb_ext: ΣMnb de las vigas que llegan a un nudo interior / exterior (kN·m); se usa en DES (C.21.6.2.2) y en
+    DMO si `dem.nudos` no está vacío (C.21.3.6.2, #484).
     cv_sup: curva de la columna del piso superior (si difiere de esta); None = misma sección."""
     if nivel not in NIVELES:
         raise ValueError(f"nivel '{nivel}' no válido: {NIVELES}")
@@ -475,11 +476,14 @@ def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Mate
                                            "C.21.6.3.1" if nivel == "DES" else "C.21.3.5.2 / C.10.9.1"))
                 verifs.append(Verificacion("Esbeltez kℓu/r (magnificada si > 22)", esb, ESBELTEZ_MAX, "-", True, "C.10-6",
                                            "magnificación C.10.10.6/.7 verificada; k lo aporta el llamador (nomograma no está en el corpus)"))
-                if nivel == "DES":
+                # Columna fuerte–viga débil: DES (C.21.6.2.2) y también DMO en la NSR-10 (C.21.3.6.2, #484). En DMO solo si el
+                # llamador trae los nudos; sin ellos no se verifica y el contrato lo avisa.
+                if nivel == "DES" or (nivel == "DMO" and dem.nudos):
                     razon = _scwb(cv, dem, mnb_int, mnb_ext, cv_sup)
                     if math.isnan(razon) or razon < 1.0 - 1e-9:
                         continue
-                    verifs.append(Verificacion("ΣMnc ≥ 1,2·ΣMnb (columna fuerte–viga débil)", 1.0, razon, "-", True, "C.21.6.2.2",
+                    verifs.append(Verificacion("ΣMnc ≥ 1,2·ΣMnb (columna fuerte–viga débil)", 1.0, razon, "-", True,
+                                               "C.21.6.2.2" if nivel == "DES" else "C.21.3.6.2",
                                                "capacidad/demanda mínima sobre todos los nudos y sentidos; sin aporte de losa"))
                 d_cort = h - sec.d_borde
                 d_est, a_leg = DIAMETRO_MM[est], AREA_MM2[est]
