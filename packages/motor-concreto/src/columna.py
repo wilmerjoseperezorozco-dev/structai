@@ -105,6 +105,12 @@ class SeccionColumna:
         return (min(self.h, self.b) - 2 * self.d_borde) / (self.n_cara - 1)
 
     @property
+    def hx(self) -> float:
+        """Máxima separación centro a centro entre ramas o ganchos (mm): la de la cara mayor, porque el número de barras por
+        cara es el mismo en las cuatro (C.21.6.4.2, C-21-5, C.21.3.5.8; #500). La separación libre usa el lado menor."""
+        return (max(self.h, self.b) - 2 * self.d_borde) / (self.n_cara - 1)
+
+    @property
     def separacion_libre(self) -> float:
         return self.sep_barras - DIAMETRO_MM[self.dia]
 
@@ -517,21 +523,28 @@ def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Mate
                     s_sh_f = math.inf if vs_req_f == 0 else av * m.fyt_cortante * d_cort / (vs_req_f * 1000)
                     lo = max(h, lu_max / 6, 450.0)
                     if nivel == "DES":
-                        hx = sec.sep_barras
+                        hx = sec.hx
                         if hx > 350.0:
                             continue
                         s_norma = min(min(h, b) / 4, 6 * DIAMETRO_MM[dia], so_des(hx))
                         s_fuera_norma = min(6 * DIAMETRO_MM[dia], 150.0)
                         ref_c, nota_c = "C.21.6.5.1/.2", "Mpr=1,25fy y φ=1,0 verificados (notación C.2)"
                     else:
+                        # C.21.3.5.8: ramas o ganchos a no más de 350 mm centro a centro, también en DMO (#486)
+                        hx = sec.hx
+                        if hx > 350.0:
+                            continue
                         # C.21.3.5.6 (verbatim en el corpus): so ≤ mín(8db; 16·dest; menor dimensión/3; 150) y
                         # ℓo ≥ máx(luz libre/6; mayor dimensión; 500)
                         s_norma = min(8 * DIAMETRO_MM[dia], 16 * d_est, min(h, b) / 3, 150.0)
                         lo = max(lu_max / 6, max(h, b), 500.0)
-                        s_fuera_norma = 2 * s_norma
                         ref_c, nota_c = "C.21.3.3", "C.21.3.3(a)/(b) y C.21.3.5.6 verificados en el corpus"
                     s_ash = av / ash_requerido(sec, 1.0, m, nivel)
                     s_conf = _redondeo(min(s_norma, s_sh, s_ash))
+                    if nivel == "DMO":
+                        # C.21.3.5.11: fuera de ℓo, s ≤ 2 veces la separación **usada** en ℓo, no la de norma (#486)
+                        s_fuera_norma = 2 * s_conf
+                        verifs.append(Verificacion("hx entre ramas ≤ 350 mm", hx, 350.0, "mm", True, "C.21.3.5.8"))
                     s_fuera = _redondeo(min(s_fuera_norma, s_sh_f, s_ties))
                     verifs.append(Verificacion("s en ℓo ≤ so", s_conf, s_norma, "mm", s_conf <= s_norma + 1e-9,
                                                "C.21.6.4.3 / C-21-5" if nivel == "DES" else "C.21.3.5.6"))

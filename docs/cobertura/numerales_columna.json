@@ -588,9 +588,9 @@
       "numeral": "C.21.3.5.8",
       "pagina": 482,
       "etiqueta": "hx ≤ 350 mm en DMO",
-      "estado": "pendiente",
+      "estado": "implementado",
       "seguridad": true,
-      "issue": 486
+      "test": "packages/motor-concreto/tests/test_confinamiento_dmo_486.py::test_dmo_descarta_secciones_con_hx_mayor_que_350_c_21_3_5_8"
     },
     {
       "numeral": "C.21.3.5.9",
@@ -612,9 +612,9 @@
       "numeral": "C.21.3.5.11",
       "pagina": 482,
       "etiqueta": "s fuera de ℓo ≤ 2 × s usada en ℓo",
-      "estado": "pendiente",
+      "estado": "implementado",
       "seguridad": true,
-      "issue": 486
+      "test": "packages/motor-concreto/tests/test_confinamiento_dmo_486.py::test_s_fuera_no_pasa_de_2_veces_la_s_usada_en_lo_c_21_3_5_11"
     },
     {
       "numeral": "C.21.3.5.12",
