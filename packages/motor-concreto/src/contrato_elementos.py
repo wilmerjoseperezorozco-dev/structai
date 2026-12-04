@@ -165,7 +165,9 @@ def viga_contrato(s: SolicitudVigaConcreto) -> sal.ResultadoVigaConcreto:
                    "sin axial, sin torsión, sin empalmes ni anclajes, sin deflexiones (#292).",
                    "Las demandas las trae el ingeniero desde su análisis; el motor no las verifica.",
                    "En DES no verifica el nudo viga-columna (refuerzo transversal y cortante del nudo, C.21.7.3 y C.21.7.4; #418).",
-                   "En DMO/DES el acero debe cumplir NTC 2289 (A706) con los límites de C.21.1.5.2; el motor no lo verifica."]
+                   "En DMO/DES el acero debe cumplir NTC 2289 (A706) con los límites de C.21.1.5.2; el motor no lo verifica.",
+                   "Se supone la viga centrada en el apoyo: excentricidad entre ejes de viga y columna ≤ 25 % del ancho "
+                   "del apoyo (C.21.3.4.2 en DMO); el motor no la verifica."]
                   + _nota_fyt(s.materiales),
         en_borde_dominio=bool(disenos) and _utilizacion(disenos[0].verificaciones) >= _UTILIZACION_BORDE,
         advertencias=avisos)
