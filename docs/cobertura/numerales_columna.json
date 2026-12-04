@@ -651,17 +651,17 @@
       "numeral": "C.21.3.6.1",
       "pagina": 483,
       "etiqueta": "exigencia de columna fuerte–viga débil en DMO",
-      "estado": "pendiente",
+      "estado": "implementado",
       "seguridad": true,
-      "issue": 484
+      "test": "packages/motor-concreto/tests/test_scwb_dmo_484.py::test_dmo_con_nudos_exige_columna_fuerte_viga_debil_c_21_3_6_1_c_21_3_6_2"
     },
     {
       "numeral": "C.21.3.6.2",
       "pagina": 483,
       "etiqueta": "ΣMnc ≥ 1,2ΣMnb en DMO",
-      "estado": "pendiente",
+      "estado": "implementado",
       "seguridad": true,
-      "issue": 484
+      "test": "packages/motor-concreto/tests/test_scwb_dmo_484.py::test_dmo_con_vigas_muy_fuertes_no_devuelve_columnas_debiles_c_21_3_6_2"
     },
     {
       "numeral": "C.21.3.6.3",

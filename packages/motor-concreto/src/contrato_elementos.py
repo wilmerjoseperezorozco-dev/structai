@@ -91,7 +91,7 @@ class SolicitudColumnaConcreto(_Base):
     k: float = Field(..., ge=0.5, le=3.0, description="Factor de longitud efectiva (lo aporta el ingeniero); ≥ 1 si δs > 1 (C.10.10.7.2)")
     luz_libre_m: float = Field(..., gt=0, le=20, description="ℓu")
     beta_dns: float = Field(..., ge=0, le=1, description="1,2D / (1,2D + 1,6L) para EI (C.10-15)")
-    nudo: Optional[NudoColumna] = Field(None, description="Obligatorio en DES (C.21.6.2.2)")
+    nudo: Optional[NudoColumna] = Field(None, description="Obligatorio en DES (C.21.6.2.2); en DMO, sin él no se verifica C.21.3.6.2")
 
     @model_validator(mode="after")
     def _coherencia(self):
@@ -219,6 +219,9 @@ def columna_contrato(s: SolicitudColumnaConcreto) -> sal.ResultadoColumnaConcret
         valor["diagrama_primer_armado"] = [sal.PuntoInteraccion(phi_pn_kn=float(cv.Pf[i]), phi_mn_kn_m=float(cv.Mf[i]))
                                            for i in idx]
     avisos = []
+    if s.nivel == "DMO" and s.nudo is None:
+        avisos.append("Sin nudo (ΣMnb de las vigas) no se verificó columna fuerte–viga débil, que en DMO también se exige "
+                      "(NSR-10 C.21.3.6.2). Envíe el nudo para verificarla.")
     if md is None:
         avisos.append("Columna demasiado esbelta o inestable (kℓu/r > 100 o Pu cercano a 0,75·Pc, C.10.10): no se diseña.")
     elif not disenos:
