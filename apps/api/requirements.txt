@@ -23,6 +23,10 @@ pytest-rerunfailures==16.7
 # igual que el @app.on_event de antes (news_cycle, prewarm de embeddings).
 fastapi==0.162.0
 starlette==1.10.0
+# opentelemetry-api 1.46.0 (2026-12-04) cambió la firma de _logs.get_logger y rompe la telemetría
+# integrada de fastapi 0.162.0 (TypeError en cada petición; 435 pruebas del CI). Reproducido en un venv
+# limpio: 1.46.0 falla, 1.45.3 responde 200. Quitar el pin cuando fastapi se adapte.
+opentelemetry-api==1.45.3
 uvicorn[standard]==0.54.0
 python-multipart==0.0.33       # necesario para UploadFile/Form -- 0.0.12 -> 0.0.32 parcha 4 CVEs HIGH (DoS/arbitrary file write)
 pydantic==2.14.3

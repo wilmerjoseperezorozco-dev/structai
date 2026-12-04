@@ -41,6 +41,7 @@ cargar_motor("motor-concreto", "motor_concreto")
 _dv = importlib.import_module("motor_concreto.diseno_viga")
 _viga_mod = importlib.import_module("motor_concreto.viga")
 _col = importlib.import_module("motor_concreto.columna")
+_nudo = importlib.import_module("motor_concreto.nudo")
 _cc = importlib.import_module("motor_concreto.cantidades_costo")
 _vg = importlib.import_module("motor_concreto.viga")
 _gp = modulo_cortante_basal()
@@ -64,7 +65,9 @@ LIM_FRAGIL, LIM_NO_FRAGIL = 480.0, 240.0                # Tabla C.9.5(b): despu�
 H_MIN_AMBOS_CONT, H_MIN_UN_EXTREMO = 21.0, 18.5          # Tabla C.9.5(a), vigas (informativa: no aplica con divisiones frágiles)
 
 NO_VERIFICA = (
-    "Nudos viga-columna (C.21.7): cortante en el nudo y anclaje de barras.",
+    "Nudos viga-columna: refuerzo transversal en el nudo (C.21.7.3) y anclaje de barras (C.21.7.5). El cortante del nudo DES "
+    "(C.21.7.4.1) sí se verifica (#418): Vu con 1,25·fy de las vigas menos Vcol = ΣMpr/H (mayor altura de piso), caras "
+    "confinadas por vigas con bw ≥ 0,75·c, viga centrada.",
     "Losas, escaleras, cimentación, muros y elementos no estructurales.",
     "Viento (Título B.6), empuje de tierras, cargas de construcción y cargas verticales sísmicas (A.3.6.13).",
     "Carga viva alternada combinada con sismo: los patrones de C.8.11.2 se aplican solo en 1.2D+1.6L.",
@@ -674,6 +677,43 @@ def _mn_viga(d, mat, rec) -> tuple[float, float]:
     return _dv._mn_nominal(d.n_sup * a, d.b, dd, mat.fc, mat.fy)[0], _dv._mn_nominal(d.n_inf * a, d.b, dd, mat.fc, mat.fy)[0]
 
 
+def nudos_des_3d(d, c: float, mat, rec: float, h_max_m: float, nx: int, ny: int) -> tuple[float, str]:
+    """Mayor utilización Vu/φVn de los nudos DES de un nivel (#418 F3a) y la posición que gobierna. nx, ny: ejes de columna.
+
+    Caras confinadas (C.21.7.4.1): las que reciben una viga con bw ≥ 0,75·c; 4 → γ 1,7; 3 o 2 opuestas → 1,2; resto 1,0.
+    Por dirección, nudo interior (viga a ambos lados) con As⁻ + As⁺ y exterior con el mayor; Vcol = ΣMpr/H."""
+    a = _vg.AREA_MM2[d.dia]
+    as_neg, as_pos = d.n_sup * a, d.n_inf * a
+    dd = _dv._d(d.h, d.dia, d.estribo_dia, rec)
+    mpr = [_dv._mn_nominal(x, d.b, dd, mat.fc, _nudo.FACTOR_FY_PROBABLE * mat.fy)[0] for x in (as_neg, as_pos)]
+    confina = d.b >= 0.75 * c
+    peor, donde = 0.0, ""
+    vistos = set()
+    for i in range(nx):
+        for j in range(ny):
+            ax, ay = (i > 0) + (i < nx - 1), (j > 0) + (j < ny - 1)
+            if (ax, ay) in vistos:
+                continue
+            vistos.add((ax, ay))
+            caras = ax + ay if confina else 0
+            conf = ("cuatro_caras" if caras == 4 else "tres_caras_o_dos_opuestas" if caras == 3 or (caras == 2 and 2 in (ax, ay))
+                    else "otro")
+            for direc, lados in (("x", ax), ("y", ay)):
+                if lados == 0:
+                    continue
+                if lados == 2:
+                    r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=d.b, confinamiento=conf,
+                                            as_neg_izq=as_neg, as_pos_izq=as_pos, as_neg_der=as_neg, as_pos_der=as_pos,
+                                            vcol_n=(mpr[0] + mpr[1]) / h_max_m * 1000)
+                else:
+                    r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=d.b, confinamiento=conf,
+                                            as_neg_izq=as_neg, as_pos_izq=as_pos, vcol_n=max(mpr) / h_max_m * 1000)
+                if r.utilizacion > peor:
+                    tipo = {4: "interior", 3: "de borde", 2: "de esquina" if ax == ay == 1 else "de borde"}.get(ax + ay, "extremo")
+                    peor, donde = r.utilizacion, f"nudo {tipo}, dirección {direc}, γ = {r.gamma:g}"
+    return peor, donde
+
+
 # ---------------------------------------------------------------------------------------------------- columnas
 def _ie(Ma, Ig, Icr, Mcr) -> float:
     """Inercia efectiva (C.9-8), ≤ Ig."""
@@ -941,6 +981,12 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
             continue
         dvg = disenos_viga.get(piso + 1)
         mnn, mnp = _mn_viga(dvg, mat, rec) if dvg else (0.0, 0.0)
+        if p.capacidad == "DES" and dvg is not None:                  # #418 F3a: cortante de los nudos de la cabeza del piso
+            u_nudo, donde = nudos_des_3d(dvg, c, mat, rec, max(p.alturas_piso_m), len(m.xs), len(m.ys))
+            fila["nudo_utilizacion"] = u_nudo
+            if u_nudo > 1.0:
+                inf.fallas.append(f"Nudos del nivel {piso + 1} ({c:g} mm): cortante Vu/φVn = {u_nudo:.2f} en el {donde} "
+                                  "(C.21.7.4.1); aumente la columna o reduzca el acero de las vigas")
         cand = _col.disenar_columna(c, c, dem, p.capacidad, mat, recubrimiento=rec, mnb_int=mnn + mnp,
                                     mnb_ext=max(mnn, mnp), cv_sup=sup_curva)
         ok, rb_min = [], math.inf
@@ -1125,6 +1171,10 @@ def memoria(inf: InformeEdificio3D, m: Modelo, nombres_comb: list[str]):
         vs = _verifs(dc.verificaciones) + [mc.Verificacion(
             nombre="Flexión biaxial: Mux/φMn + Muy/φMn ≤ 1 (contorno lineal)", demanda=c["biaxial"], capacidad=1.0, unidad="-",
             cumple=c["biaxial"] <= 1.0, referencia="HIPÓTESIS (contorno de carga con α = 1, conservador)")]
+        if "nudo_utilizacion" in c:                                   # #418 F3a
+            vs.append(mc.Verificacion(nombre="Cortante de los nudos de la cabeza del piso: Vu/φVn ≤ 1", demanda=c["nudo_utilizacion"],
+                                      capacidad=1.0, unidad="-", cumple=c["nudo_utilizacion"] <= 1.0,
+                                      referencia="NSR-10 C.21.7.4.1, C.21.7.2.1 y C.9.3.4(c)"))
         diseno.append(mc.ElementoDisenado(
             grupo=f"Columnas del piso {c['piso']}", tipo="columna", cantidad=c["n"], seccion=f"{c['c']:g}×{c['c']:g} mm",
             refuerzo={"longitudinal": f"{dc.n_barras}#{dc.dia} ({dc.n_cara} por cara)",
