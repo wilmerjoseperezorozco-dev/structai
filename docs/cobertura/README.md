@@ -4,10 +4,9 @@ Generado por `scripts/inventario/cobertura_numerales.py` (#473); no editar a man
 
 | Elemento | Numerales | Implementados | Fuera de alcance (declarados) | No aplica | Pendientes | Encabezados |
 |---|---|---|---|---|---|---|
-| [viga DES (diseno_viga, sismo_viga, endpoint /concreto/viga)](numerales_viga_des.json) | 76 | 14 | 23 | 9 | 3 | 27 |
+| [viga DES (diseno_viga, sismo_viga, endpoint /concreto/viga)](numerales_viga_des.json) | 76 | 15 | 23 | 9 | 2 | 27 |
 
 ## Pendientes: viga DES (diseno_viga, sismo_viga, endpoint /concreto/viga)
 
-- C.21.1.4.2 (pág. 478): f'c ≥ 21 MPa — #474
 - C.21.1.5.5 (pág. 479): fy y fyt de cortante según C.11.4.2 (≤ 420) — #475
 - C.21.5.3.3 (pág. 485): soporte lateral de barras (C.7.10.5.3) — #476

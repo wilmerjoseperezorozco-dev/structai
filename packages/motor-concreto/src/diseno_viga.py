@@ -17,7 +17,8 @@ import math
 from dataclasses import dataclass
 from typing import Optional
 
-from .viga import (AREA_MM2, DIAMETRO_MM, PHI_CORTANTE, PHI_FLEXION, Materiales, Verificacion, beta1)
+from .viga import (AREA_MM2, DIAMETRO_MM, PHI_CORTANTE, PHI_FLEXION, Materiales, Verificacion, beta1,
+                   verificar_fc_capacidad)
 
 NIVELES = ("DMI", "DMO", "DES")
 RHO_MAX = 0.025                      # C.21.3.4.3 y C.21.5.2.1
@@ -116,6 +117,7 @@ def disenar(b: float, h: float, dem: DemandaViga, nivel: str, m: Materiales, *, 
     """
     if nivel not in NIVELES:
         raise ValueError(f"nivel '{nivel}' no válido: {NIVELES}")
+    verificar_fc_capacidad(m.fc, nivel)
     sismico = nivel in ("DMO", "DES")
     ln_mm = dem.luz_libre_m * 1000
     geom: list[Verificacion] = []

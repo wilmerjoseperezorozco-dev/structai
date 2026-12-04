@@ -39,6 +39,7 @@ _s3 = importlib.import_module("motor_analisis.sismo3d")
 _m3 = importlib.import_module("motor_analisis.modal3d")
 cargar_motor("motor-concreto", "motor_concreto")
 _dv = importlib.import_module("motor_concreto.diseno_viga")
+_viga_mod = importlib.import_module("motor_concreto.viga")
 _col = importlib.import_module("motor_concreto.columna")
 _cc = importlib.import_module("motor_concreto.cantidades_costo")
 _vg = importlib.import_module("motor_concreto.viga")
@@ -154,6 +155,7 @@ class ProyectoEdificio3D:
                 raise ValueError("Secciones positivas")
         if self.capacidad not in ("DES", "DMO", "DMI"):
             raise ValueError("capacidad: DES, DMO o DMI")
+        _viga_mod.verificar_fc_capacidad(self.fc_mpa, self.capacidad)   # C.21.1.4.2 (#474)
         if self.margen_en not in ("todo", "vigas"):
             raise ValueError("margen_en: 'todo' o 'vigas'")
         if self.u_max_gravedad is None:

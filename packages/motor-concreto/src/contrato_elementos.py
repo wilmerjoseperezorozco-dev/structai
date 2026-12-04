@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from . import schemas_salida as sal
 from .columna import DemandaColumna, SeccionColumna, curva, disenar_columna, momentos_diseno
 from .diseno_viga import DemandaViga, disenar
-from .viga import AREA_MM2, Materiales
+from .viga import AREA_MM2, Materiales, verificar_fc_capacidad
 
 _UTILIZACION_BORDE = 0.95
 _PUNTOS_DIAGRAMA = 40
@@ -29,7 +29,7 @@ class _Base(BaseModel):
 
 
 class MaterialesConcreto(_Base):
-    fc_mpa: float = Field(..., ge=17, le=56, description="f'c (C.1.1.1: mínimo 17 MPa; DES ≥ 21 MPa, C.21.1.4.2)")
+    fc_mpa: float = Field(..., ge=17, le=56, description="f'c (C.1.1.1: mínimo 17 MPa; DMO y DES ≥ 21 MPa, C.21.1.4.2)")
     fy_mpa: float = Field(..., ge=240, le=550, description="fy del refuerzo longitudinal")
     fyt_mpa: float = Field(..., ge=240, le=550, description="fyt de estribos")
 
@@ -54,6 +54,11 @@ class SolicitudVigaConcreto(_Base):
     demanda: DemandaVigaEntrada
     columna_c1_mm: Optional[float] = Field(None, gt=0, le=3000, description="Columna paralela a la viga (DES, C.21.5.1.4)")
     columna_c2_mm: Optional[float] = Field(None, gt=0, le=3000, description="Columna perpendicular a la viga")
+
+    @model_validator(mode="after")
+    def _fc_capacidad(self):
+        verificar_fc_capacidad(self.materiales.fc_mpa, self.nivel)   # C.21.1.4.2 (#474)
+        return self
 
 
 class CombinacionColumna(_Base):
@@ -89,6 +94,7 @@ class SolicitudColumnaConcreto(_Base):
 
     @model_validator(mode="after")
     def _coherencia(self):
+        verificar_fc_capacidad(self.materiales.fc_mpa, self.nivel)   # C.21.1.4.2 (#474)
         if self.nivel == "DES" and self.nudo is None:
             raise ValueError("En DES el nudo es obligatorio: sin ΣMnb no se puede verificar columna fuerte–viga débil "
                              "(NSR-10 C.21.6.2.2) y la columna pasaría sin evaluarse.")

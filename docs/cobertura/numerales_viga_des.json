@@ -185,9 +185,9 @@
    "numeral": "C.21.1.4.2",
    "pagina": 478,
    "etiqueta": "f'c ≥ 21 MPa",
-   "estado": "pendiente",
+   "estado": "implementado",
    "seguridad": true,
-   "issue": 474
+   "test": "packages/motor-concreto/tests/test_fc_capacidad_474.py::test_disenar_viga_rechaza_fc_bajo_c_21_1_4_2"
   },
   {
    "numeral": "C.21.1.4.3",
