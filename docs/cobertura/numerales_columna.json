@@ -1,0 +1,854 @@
+{
+  "elemento": "columna DES/DMO (columna.disenar_columna, endpoint /concreto/columna)",
+  "fuente": "NSR-10, PDF oficial del Decreto 926 de 2010 (solo numeral, página y etiqueta propia; sin texto de la norma)",
+  "issue": 473,
+  "fecha": "2026-12-03",
+  "inventario": "todos los numerales de C.7.10, C.10.9, C.10.10, C.21.3 y C.21.6 que aparecen en el PDF (verificado con --inventario)",
+  "hallazgos_al_inventariar": {
+    "pendiente_seguridad": [
+      484,
+      485,
+      486,
+      487
+    ],
+    "costo": 488,
+    "declaracion_agregada": "empalmes (C.21.6.3.2, C.21.3.5.3), columnas bajo elementos discontinuos (C.21.6.4.6, C.21.3.5.13), nudo (C.21.3.5.12) y vigas con momentos magnificados (C.10.10.7.1): se agregaron a los supuestos de columna en este PR",
+    "nota": "C.21.3.4 (vigas DMO) se clasifica en la matriz de viga DMO"
+  },
+  "numerales": [
+    {
+      "numeral": "C.7.10",
+      "pagina": 359,
+      "etiqueta": "refuerzo transversal de elementos a compresión",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.7.10.1",
+      "pagina": 359,
+      "etiqueta": "alcance del refuerzo transversal a compresión",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.7.10.2",
+      "pagina": 359,
+      "etiqueta": "diseño a torsión o cortante prevalece",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el cortante se diseña aparte (C.11) y gobierna si pide más; la torsión está fuera del endpoint"
+    },
+    {
+      "numeral": "C.7.10.3",
+      "pagina": 359,
+      "etiqueta": "compuestos y exenciones por ensayo",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor no diseña columnas compuestas ni usa exenciones por ensayo"
+    },
+    {
+      "numeral": "C.7.10.4",
+      "pagina": 359,
+      "etiqueta": "espirales",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor diseña con estribos rectangulares, no con espirales"
+    },
+    {
+      "numeral": "C.7.10.4.1",
+      "pagina": 359,
+      "etiqueta": "detalle de espirales",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor diseña con estribos rectangulares, no con espirales"
+    },
+    {
+      "numeral": "C.7.10.4.2",
+      "pagina": 359,
+      "etiqueta": "detalle de espirales",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor diseña con estribos rectangulares, no con espirales"
+    },
+    {
+      "numeral": "C.7.10.4.3",
+      "pagina": 359,
+      "etiqueta": "detalle de espirales",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor diseña con estribos rectangulares, no con espirales"
+    },
+    {
+      "numeral": "C.7.10.4.4",
+      "pagina": 359,
+      "etiqueta": "detalle de espirales",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor diseña con estribos rectangulares, no con espirales"
+    },
+    {
+      "numeral": "C.7.10.4.5",
+      "pagina": 359,
+      "etiqueta": "detalle de espirales",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor diseña con estribos rectangulares, no con espirales"
+    },
+    {
+      "numeral": "C.7.10.4.6",
+      "pagina": 359,
+      "etiqueta": "detalle de espirales",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor diseña con estribos rectangulares, no con espirales"
+    },
+    {
+      "numeral": "C.7.10.4.7",
+      "pagina": 359,
+      "etiqueta": "detalle de espirales",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor diseña con estribos rectangulares, no con espirales"
+    },
+    {
+      "numeral": "C.7.10.4.8",
+      "pagina": 359,
+      "etiqueta": "detalle de espirales",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor diseña con estribos rectangulares, no con espirales"
+    },
+    {
+      "numeral": "C.7.10.4.9",
+      "pagina": 359,
+      "etiqueta": "detalle de espirales",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor diseña con estribos rectangulares, no con espirales"
+    },
+    {
+      "numeral": "C.7.10.5",
+      "pagina": 360,
+      "etiqueta": "estribos de columnas",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.7.10.5.1",
+      "pagina": 360,
+      "etiqueta": "diámetro mínimo de estribo según la barra longitudinal",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_estribo_minimo_numero_3_para_barras_hasta_numero_10_c_7_10_5_1"
+    },
+    {
+      "numeral": "C.7.10.5.2",
+      "pagina": 360,
+      "etiqueta": "separación de estribos 16db, 48dbe y menor dimensión",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_separacion_dmi_c_7_10_5_2"
+    },
+    {
+      "numeral": "C.7.10.5.3",
+      "pagina": 360,
+      "etiqueta": "apoyo lateral de barras por esquina de estribo o gancho",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_todas_las_barras_con_apoyo_lateral_c_7_10_5_3"
+    },
+    {
+      "numeral": "C.7.10.5.4",
+      "pagina": 360,
+      "etiqueta": "ubicación del primer y último estribo",
+      "estado": "fuera_de_alcance",
+      "seguridad": false,
+      "razon": "detalle de colocación en planos; el motor cuantifica por longitud"
+    },
+    {
+      "numeral": "C.7.10.5.5",
+      "pagina": 360,
+      "etiqueta": "estribos en nudos con vigas en las cuatro caras",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor no usa esta reducción"
+    },
+    {
+      "numeral": "C.7.10.5.6",
+      "pagina": 360,
+      "etiqueta": "pernos de anclaje en el extremo de la columna",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "fuera del elemento columna (conexiones y pedestales)"
+    },
+    {
+      "numeral": "C.10.9",
+      "pagina": 381,
+      "etiqueta": "límites del refuerzo de elementos a compresión",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.10.9.1",
+      "pagina": 381,
+      "etiqueta": "cuantía longitudinal entre 1 % y 4 %",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_cuantia_entre_1_y_4_por_ciento_c_21_6_3_1_c_21_3_5_2_c_10_9_1"
+    },
+    {
+      "numeral": "C.10.9.2",
+      "pagina": 381,
+      "etiqueta": "número mínimo de barras longitudinales",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_al_menos_cuatro_barras_c_10_9_2"
+    },
+    {
+      "numeral": "C.10.9.3",
+      "pagina": 381,
+      "etiqueta": "cuantía de espiral",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor diseña con estribos rectangulares, no con espirales"
+    },
+    {
+      "numeral": "C.10.10",
+      "pagina": 381,
+      "etiqueta": "efectos de esbeltez",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.10.10.1",
+      "pagina": 381,
+      "etiqueta": "cuándo se pueden ignorar los efectos de esbeltez",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_esbeltez_se_ignora_hasta_22_y_r_es_0_3h_c_10_10_1_c_10_10_1_2"
+    },
+    {
+      "numeral": "C.10.10.1.1",
+      "pagina": 381,
+      "etiqueta": "longitud no soportada ℓu",
+      "estado": "fuera_de_alcance",
+      "seguridad": false,
+      "razon": "ℓu (k·ℓu) lo aporta el ingeniero"
+    },
+    {
+      "numeral": "C.10.10.1.2",
+      "pagina": 381,
+      "etiqueta": "radio de giro 0,3h",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_esbeltez_se_ignora_hasta_22_y_r_es_0_3h_c_10_10_1_c_10_10_1_2"
+    },
+    {
+      "numeral": "C.10.10.2",
+      "pagina": 381,
+      "etiqueta": "análisis de segundo orden por magnificación",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_magnificacion_con_ei_0_4_y_momento_minimo_c_10_10_6_1_c_10_10_6_5"
+    },
+    {
+      "numeral": "C.10.10.2.1",
+      "pagina": 382,
+      "etiqueta": "momento total ≤ 1,4 × primer orden",
+      "estado": "pendiente",
+      "seguridad": true,
+      "issue": 485
+    },
+    {
+      "numeral": "C.10.10.2.2",
+      "pagina": 382,
+      "etiqueta": "segundo orden en el diseño a lo largo del elemento",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_magnificacion_con_ei_0_4_y_momento_minimo_c_10_10_6_1_c_10_10_6_5"
+    },
+    {
+      "numeral": "C.10.10.3",
+      "pagina": 382,
+      "etiqueta": "análisis elástico de segundo orden",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "alternativa: el motor usa magnificación de momentos (C.10.10.6 y C.10.10.7)"
+    },
+    {
+      "numeral": "C.10.10.4",
+      "pagina": 382,
+      "etiqueta": "propiedades para análisis elástico de segundo orden",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "alternativa no usada (C.10.10.3)"
+    },
+    {
+      "numeral": "C.10.10.4.1",
+      "pagina": 382,
+      "etiqueta": "rigideces reducidas para análisis de segundo orden",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "alternativa no usada (C.10.10.3)"
+    },
+    {
+      "numeral": "C.10.10.4.2",
+      "pagina": 383,
+      "etiqueta": "rigidez con carga sostenida en el análisis",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "alternativa no usada (C.10.10.3)"
+    },
+    {
+      "numeral": "C.10.10.5",
+      "pagina": 383,
+      "etiqueta": "procedimiento de magnificación de momentos",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_magnificacion_con_ei_0_4_y_momento_minimo_c_10_10_6_1_c_10_10_6_5"
+    },
+    {
+      "numeral": "C.10.10.5.1",
+      "pagina": 383,
+      "etiqueta": "criterio de piso sin desplazamiento",
+      "estado": "fuera_de_alcance",
+      "seguridad": false,
+      "razon": "Q y δs los aporta el ingeniero"
+    },
+    {
+      "numeral": "C.10.10.5.2",
+      "pagina": 383,
+      "etiqueta": "índice de estabilidad Q",
+      "estado": "fuera_de_alcance",
+      "seguridad": false,
+      "razon": "Q y δs los aporta el ingeniero"
+    },
+    {
+      "numeral": "C.10.10.6",
+      "pagina": 383,
+      "etiqueta": "magnificación en pórticos sin desplazamiento",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_magnificacion_con_ei_0_4_y_momento_minimo_c_10_10_6_1_c_10_10_6_5"
+    },
+    {
+      "numeral": "C.10.10.6.1",
+      "pagina": 383,
+      "etiqueta": "EI = 0,4EcIg/(1+βdns)",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_magnificacion_con_ei_0_4_y_momento_minimo_c_10_10_6_1_c_10_10_6_5"
+    },
+    {
+      "numeral": "C.10.10.6.2",
+      "pagina": 384,
+      "etiqueta": "βdns no mayor que 1",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_beta_dns_no_mayor_que_1_c_10_10_6_2"
+    },
+    {
+      "numeral": "C.10.10.6.3",
+      "pagina": 384,
+      "etiqueta": "factor de longitud efectiva k",
+      "estado": "fuera_de_alcance",
+      "seguridad": false,
+      "razon": "k lo aporta el ingeniero"
+    },
+    {
+      "numeral": "C.10.10.6.4",
+      "pagina": 384,
+      "etiqueta": "coeficiente Cm",
+      "estado": "fuera_de_alcance",
+      "seguridad": false,
+      "razon": "se usa Cm = 1,0, conservador"
+    },
+    {
+      "numeral": "C.10.10.6.5",
+      "pagina": 384,
+      "etiqueta": "momento mínimo Pu(15 + 0,03h)",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_magnificacion_con_ei_0_4_y_momento_minimo_c_10_10_6_1_c_10_10_6_5"
+    },
+    {
+      "numeral": "C.10.10.7",
+      "pagina": 384,
+      "etiqueta": "magnificación en pórticos con desplazamiento: δs sobre los momentos de desplazamiento",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_delta_s_solo_sobre_momentos_de_sismo_c_10_10_7"
+    },
+    {
+      "numeral": "C.10.10.7.1",
+      "pagina": 384,
+      "etiqueta": "vigas con los momentos magnificados del extremo",
+      "estado": "fuera_de_alcance",
+      "seguridad": true,
+      "razon": "el motor no transmite los momentos magnificados a las vigas",
+      "declarado_en": {
+        "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+        "texto": "C.10.10.7.1"
+      }
+    },
+    {
+      "numeral": "C.10.10.7.2",
+      "pagina": 384,
+      "etiqueta": "k ≥ 1 en pórticos con desplazamiento",
+      "estado": "pendiente",
+      "seguridad": true,
+      "issue": 485
+    },
+    {
+      "numeral": "C.10.10.7.3",
+      "pagina": 384,
+      "etiqueta": "δs por 1/(1−Q) no mayor que 1,5",
+      "estado": "pendiente",
+      "seguridad": true,
+      "issue": 485
+    },
+    {
+      "numeral": "C.10.10.7.4",
+      "pagina": 384,
+      "etiqueta": "δs por suma de cargas o por análisis",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "alternativa: δs lo aporta el ingeniero"
+    },
+    {
+      "numeral": "C.21.3",
+      "pagina": 480,
+      "etiqueta": "pórticos con capacidad moderada de disipación (DMO)",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.21.3.1",
+      "pagina": 480,
+      "etiqueta": "alcance DMO",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.21.3.2",
+      "pagina": 480,
+      "etiqueta": "alcance por axial: Pu ≤ Ag·f'c/10 se diseña como viga",
+      "estado": "pendiente",
+      "seguridad": true,
+      "issue": 487
+    },
+    {
+      "numeral": "C.21.3.3",
+      "pagina": 480,
+      "etiqueta": "cortante de diseño DMO con momentos nominales",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_cortante_dmo_con_momentos_nominales_c_21_3_3"
+    },
+    {
+      "numeral": "C.21.3.4",
+      "pagina": 480,
+      "etiqueta": "vigas DMO",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "regla de viga DMO: va en la matriz de viga DMO"
+    },
+    {
+      "numeral": "C.21.3.4.1",
+      "pagina": 480,
+      "etiqueta": "vigas DMO",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "regla de viga DMO: va en la matriz de viga DMO"
+    },
+    {
+      "numeral": "C.21.3.4.2",
+      "pagina": 480,
+      "etiqueta": "vigas DMO",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "regla de viga DMO: va en la matriz de viga DMO"
+    },
+    {
+      "numeral": "C.21.3.4.3",
+      "pagina": 480,
+      "etiqueta": "vigas DMO",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "regla de viga DMO: va en la matriz de viga DMO"
+    },
+    {
+      "numeral": "C.21.3.4.4",
+      "pagina": 481,
+      "etiqueta": "vigas DMO",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "regla de viga DMO: va en la matriz de viga DMO"
+    },
+    {
+      "numeral": "C.21.3.4.5",
+      "pagina": 481,
+      "etiqueta": "vigas DMO",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "regla de viga DMO: va en la matriz de viga DMO"
+    },
+    {
+      "numeral": "C.21.3.4.6",
+      "pagina": 481,
+      "etiqueta": "vigas DMO",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "regla de viga DMO: va en la matriz de viga DMO"
+    },
+    {
+      "numeral": "C.21.3.4.7",
+      "pagina": 481,
+      "etiqueta": "vigas DMO",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "regla de viga DMO: va en la matriz de viga DMO"
+    },
+    {
+      "numeral": "C.21.3.4.8",
+      "pagina": 481,
+      "etiqueta": "vigas DMO",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "regla de viga DMO: va en la matriz de viga DMO"
+    },
+    {
+      "numeral": "C.21.3.5",
+      "pagina": 481,
+      "etiqueta": "columnas DMO",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.21.3.5.1",
+      "pagina": 481,
+      "etiqueta": "dimensión mínima 250 mm en DMO",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_dimension_minima_250_en_dmo_c_21_3_5_1"
+    },
+    {
+      "numeral": "C.21.3.5.2",
+      "pagina": 481,
+      "etiqueta": "cuantía longitudinal DMO entre 1 % y 4 %",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_cuantia_entre_1_y_4_por_ciento_c_21_6_3_1_c_21_3_5_2_c_10_9_1"
+    },
+    {
+      "numeral": "C.21.3.5.3",
+      "pagina": 481,
+      "etiqueta": "empalmes por traslapo en DMO",
+      "estado": "fuera_de_alcance",
+      "seguridad": true,
+      "razon": "el motor no diseña empalmes",
+      "declarado_en": {
+        "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+        "texto": "Sin empalmes: los traslapos van en la mitad central"
+      }
+    },
+    {
+      "numeral": "C.21.3.5.4",
+      "pagina": 481,
+      "etiqueta": "estribos de confinamiento DMO",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_estribos_de_confinamiento_en_dmo_c_21_3_5_4"
+    },
+    {
+      "numeral": "C.21.3.5.5",
+      "pagina": 481,
+      "etiqueta": "espirales en DMO",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor diseña con estribos rectangulares, no con espirales"
+    },
+    {
+      "numeral": "C.21.3.5.6",
+      "pagina": 481,
+      "etiqueta": "so y ℓo en DMO",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_so_y_lo_en_dmo_c_21_3_5_6"
+    },
+    {
+      "numeral": "C.21.3.5.7",
+      "pagina": 482,
+      "etiqueta": "Ash en DMO",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_ash_ecuaciones_c_21_6_4_4_y_c_21_3_5_7"
+    },
+    {
+      "numeral": "C.21.3.5.8",
+      "pagina": 482,
+      "etiqueta": "hx ≤ 350 mm en DMO",
+      "estado": "pendiente",
+      "seguridad": true,
+      "issue": 486
+    },
+    {
+      "numeral": "C.21.3.5.9",
+      "pagina": 482,
+      "etiqueta": "alternativa de confinamiento DMO",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor aplica la regla general"
+    },
+    {
+      "numeral": "C.21.3.5.10",
+      "pagina": 482,
+      "etiqueta": "ubicación del primer estribo en DMO",
+      "estado": "fuera_de_alcance",
+      "seguridad": false,
+      "razon": "detalle de colocación en planos"
+    },
+    {
+      "numeral": "C.21.3.5.11",
+      "pagina": 482,
+      "etiqueta": "s fuera de ℓo ≤ 2 × s usada en ℓo",
+      "estado": "pendiente",
+      "seguridad": true,
+      "issue": 486
+    },
+    {
+      "numeral": "C.21.3.5.12",
+      "pagina": 482,
+      "etiqueta": "refuerzo transversal en el nudo DMO",
+      "estado": "fuera_de_alcance",
+      "seguridad": true,
+      "razon": "el motor no diseña el nudo",
+      "declarado_en": {
+        "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+        "texto": "No verifica el nudo viga-columna"
+      }
+    },
+    {
+      "numeral": "C.21.3.5.13",
+      "pagina": 482,
+      "etiqueta": "columnas bajo elementos rígidos discontinuos en DMO",
+      "estado": "fuera_de_alcance",
+      "seguridad": true,
+      "razon": "fuera de alcance",
+      "declarado_en": {
+        "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+        "texto": "No cubre columnas que soportan elementos rígidos discontinuos"
+      }
+    },
+    {
+      "numeral": "C.21.3.6",
+      "pagina": 483,
+      "etiqueta": "columna fuerte–viga débil en DMO",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.21.3.6.1",
+      "pagina": 483,
+      "etiqueta": "exigencia de columna fuerte–viga débil en DMO",
+      "estado": "pendiente",
+      "seguridad": true,
+      "issue": 484
+    },
+    {
+      "numeral": "C.21.3.6.2",
+      "pagina": 483,
+      "etiqueta": "ΣMnc ≥ 1,2ΣMnb en DMO",
+      "estado": "pendiente",
+      "seguridad": true,
+      "issue": 484
+    },
+    {
+      "numeral": "C.21.3.6.3",
+      "pagina": 483,
+      "etiqueta": "alternativa para columnas que no cumplen",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor no usa la alternativa: descarta la sección"
+    },
+    {
+      "numeral": "C.21.6",
+      "pagina": 486,
+      "etiqueta": "columnas DES",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.21.6.1",
+      "pagina": 486,
+      "etiqueta": "alcance DES por axial: Pu ≤ Ag·f'c/10 se diseña como viga",
+      "estado": "pendiente",
+      "seguridad": true,
+      "issue": 487
+    },
+    {
+      "numeral": "C.21.6.1.1",
+      "pagina": 486,
+      "etiqueta": "dimensión mínima 300 mm en DES",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_dimension_minima_300_en_des_c_21_6_1_1"
+    },
+    {
+      "numeral": "C.21.6.1.2",
+      "pagina": 486,
+      "etiqueta": "relación de lados ≥ 0,4 en DES",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_relacion_de_lados_0_4_en_des_c_21_6_1_2"
+    },
+    {
+      "numeral": "C.21.6.2",
+      "pagina": 486,
+      "etiqueta": "columna fuerte–viga débil en DES",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.21.6.2.1",
+      "pagina": 486,
+      "etiqueta": "exigencia de columna fuerte–viga débil en DES",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_columna_fuerte_viga_debil_en_des_c_21_6_2_2"
+    },
+    {
+      "numeral": "C.21.6.2.2",
+      "pagina": 486,
+      "etiqueta": "ΣMnc ≥ 1,2ΣMnb en DES",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_columna_fuerte_viga_debil_en_des_c_21_6_2_2"
+    },
+    {
+      "numeral": "C.21.6.2.3",
+      "pagina": 487,
+      "etiqueta": "alternativa para columnas que no cumplen en DES",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el motor no usa la alternativa: descarta la sección"
+    },
+    {
+      "numeral": "C.21.6.3",
+      "pagina": 487,
+      "etiqueta": "refuerzo longitudinal DES",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.21.6.3.1",
+      "pagina": 487,
+      "etiqueta": "cuantía longitudinal DES entre 1 % y 4 %",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_cuantia_entre_1_y_4_por_ciento_c_21_6_3_1_c_21_3_5_2_c_10_9_1"
+    },
+    {
+      "numeral": "C.21.6.3.2",
+      "pagina": 487,
+      "etiqueta": "empalmes en DES en la mitad central, de tracción",
+      "estado": "fuera_de_alcance",
+      "seguridad": true,
+      "razon": "el motor no diseña empalmes",
+      "declarado_en": {
+        "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+        "texto": "Sin empalmes: los traslapos van en la mitad central"
+      }
+    },
+    {
+      "numeral": "C.21.6.4",
+      "pagina": 487,
+      "etiqueta": "refuerzo transversal DES",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.21.6.4.1",
+      "pagina": 487,
+      "etiqueta": "longitud ℓo en DES",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_longitud_lo_en_des_c_21_6_4_1"
+    },
+    {
+      "numeral": "C.21.6.4.2",
+      "pagina": 487,
+      "etiqueta": "hx ≤ 350 mm en DES",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_hx_maximo_350_en_des_c_21_6_4_2"
+    },
+    {
+      "numeral": "C.21.6.4.3",
+      "pagina": 487,
+      "etiqueta": "separación en ℓo en DES (b/4, 6db, so)",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_separacion_en_lo_des_c_21_6_4_3"
+    },
+    {
+      "numeral": "C.21.6.4.4",
+      "pagina": 488,
+      "etiqueta": "Ash en DES",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_ash_ecuaciones_c_21_6_4_4_y_c_21_3_5_7"
+    },
+    {
+      "numeral": "C.21.6.4.5",
+      "pagina": 488,
+      "etiqueta": "separación fuera de ℓo en DES",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_separacion_fuera_de_lo_des_c_21_6_4_5"
+    },
+    {
+      "numeral": "C.21.6.4.6",
+      "pagina": 488,
+      "etiqueta": "columnas bajo elementos rígidos discontinuos en DES",
+      "estado": "fuera_de_alcance",
+      "seguridad": true,
+      "razon": "fuera de alcance",
+      "declarado_en": {
+        "archivo": "packages/motor-concreto/src/contrato_elementos.py",
+        "texto": "No cubre columnas que soportan elementos rígidos discontinuos"
+      }
+    },
+    {
+      "numeral": "C.21.6.4.7",
+      "pagina": 488,
+      "etiqueta": "recubrimiento mayor que 100 mm",
+      "estado": "no_aplica",
+      "seguridad": false,
+      "razon": "el contrato limita el recubrimiento a 100 mm"
+    },
+    {
+      "numeral": "C.21.6.5",
+      "pagina": 488,
+      "etiqueta": "cortante en columnas DES",
+      "estado": "encabezado",
+      "seguridad": false
+    },
+    {
+      "numeral": "C.21.6.5.1",
+      "pagina": 488,
+      "etiqueta": "cortante de diseño con Mpr",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_cortante_de_diseno_con_mpr_c_21_6_5_1"
+    },
+    {
+      "numeral": "C.21.6.5.2",
+      "pagina": 489,
+      "etiqueta": "Vc = 0 con sismo dominante y axial bajo",
+      "estado": "implementado",
+      "seguridad": true,
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_vc_cero_si_domina_el_sismo_y_axial_bajo_c_21_6_5_2"
+    }
+  ]
+}
