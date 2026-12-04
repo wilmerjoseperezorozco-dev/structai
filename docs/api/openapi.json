@@ -1371,6 +1371,11 @@
       "title": "Estribo",
       "type": "string"
      },
+     "ganchos_por_estribo": {
+      "description": "Ganchos suplementarios por estribo: n_por_cara − 2 en cada dirección, uno por barra intermedia (C.7.10.5.3); el cortante y hx los suponen",
+      "title": "Ganchos Por Estribo",
+      "type": "integer"
+     },
      "lo_mm": {
       "description": "Longitud de la zona confinada; 0 en DMI",
       "title": "Lo Mm",
@@ -1382,6 +1387,11 @@
      },
      "n_estribos": {
       "title": "N Estribos",
+      "type": "integer"
+     },
+     "n_ganchos": {
+      "description": "Total de ganchos suplementarios en la altura (todos los estribos)",
+      "title": "N Ganchos",
       "type": "integer"
      },
      "n_por_cara": {
@@ -1415,6 +1425,8 @@
      "s_fuera_mm",
      "lo_mm",
      "n_estribos",
+     "ganchos_por_estribo",
+     "n_ganchos",
      "verificaciones"
     ],
     "title": "ArmadoColumna",
