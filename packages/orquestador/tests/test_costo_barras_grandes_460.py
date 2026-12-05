@@ -26,13 +26,19 @@ def kg_m(dia, n):
     return math.pi / 4 * d ** 2 * 7850.0 * n
 
 
-def test_por_defecto_no_cambia_nada():
+def test_traslapos_activos_por_defecto_decision_de_wilmer():
+    """Cambio declarado (2026-12-04): el costo de la obra incluye los traslapos de columna por defecto."""
+    assert ProyectoPortico(luces_m=(5.0,), alturas_piso_m=(3.0,), carga_muerta_kn_m=20.0, carga_viva_kn_m=8.0,
+                           capacidad="DMO").traslapo_columnas is True
+
+
+def test_sin_traslapos_ni_recargo_no_cambia_nada():
     for dia in ("6", "9", "11"):
-        assert di.costo_acero_extra_columna(proyecto(), SimpleNamespace(dia=dia, n_barras=8), 3.0) == 0.0
+        assert di.costo_acero_extra_columna(proyecto(traslapo_columnas=False), SimpleNamespace(dia=dia, n_barras=8), 3.0) == 0.0
 
 
 def test_recargo_solo_desde_la_barra_9():
-    p = proyecto(factor_precio_barra_grande=1.26)
+    p = proyecto(factor_precio_barra_grande=1.26, traslapo_columnas=False)
     assert di.costo_acero_extra_columna(p, SimpleNamespace(dia="8", n_barras=8), 3.0) == 0.0
     esperado = 0.26 * kg_m("9", 8) * 3.0 * P_FIG
     assert di.costo_acero_extra_columna(p, SimpleNamespace(dia="9", n_barras=8), 3.0) == pytest.approx(esperado)
@@ -61,7 +67,7 @@ def test_factor_no_positivo_se_rechaza():
 
 def test_costo_columnas_suma_el_extra_en_cada_entrepiso():
     d = SimpleNamespace(h=400.0, n_barras=8, dia="8", estribo="3", n_estribos=20)
-    base = di.costo_columnas(proyecto(), d, 2)
+    base = di.costo_columnas(proyecto(traslapo_columnas=False), d, 2)
     con = di.costo_columnas(proyecto(traslapo_columnas=True), d, 2)
     lap_m = 1.3 * 420.0 / (1.1 * math.sqrt(21.0)) * 25.4 / 1000.0
     assert con - base == pytest.approx(2 * 2 * kg_m("8", 8) * lap_m * P_FIG)
