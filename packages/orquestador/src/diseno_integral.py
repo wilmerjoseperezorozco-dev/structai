@@ -60,7 +60,10 @@ SUPUESTOS = _dp.SUPUESTOS[:1] + (
     "sumados al costo. Anclaje de las barras de viga con gancho de 90° en el nudo exterior (#516): ℓdh de C.21.7.5.1 "
     "(DES) o de C.12.5.2 sin los factores de C.12.5.3 (DMO) ≤ c − recubrimiento; si no cabe, se descarta la viga. En "
     "DMI no se verifican nudos ni anclaje.",
-    "Costo = vigas + columnas, costo directo APU (Barranquilla 2026). No se diseñan cimentación, losas ni empalmes.",
+    "Costo = vigas + columnas, costo directo APU (Barranquilla 2026). No se diseñan cimentación ni losas. Desde #460 el "
+    "costo de columnas incluye por defecto un traslapo clase B en tracción por barra y por piso (C.12.15.1, C.21.6.3.2; "
+    "traslapo_columnas=False lo quita) y admite un recargo para barras #9 en adelante (factor_precio_barra_grande); "
+    "no incluye conectores mecánicos ni el traslapo de las vigas.",
 ) + _dp.SUPUESTOS[-1:]
 
 
