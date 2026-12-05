@@ -2645,6 +2645,18 @@
       "title": "Id Cilindro",
       "type": "string"
      },
+     "muestra": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Muestra de concreto de la que sale el cilindro (C.5.6.2.4). Sin ella se agrupa por fecha de colada",
+      "title": "Muestra"
+     },
      "observaciones": {
       "default": "",
       "title": "Observaciones",
@@ -3382,12 +3394,35 @@
       "type": "integer"
      },
      "criterio_1_ok": {
-      "title": "Criterio 1 Ok",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "C.5.6.3.3(a); null si hay menos de 3 ensayos",
+      "title": "Criterio 1 Ok"
      },
      "criterio_2_ok": {
-      "title": "Criterio 2 Ok",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "C.5.6.3.3(b); null si no hay ensayos",
+      "title": "Criterio 2 Ok"
+     },
+     "ensayos": {
+      "items": {
+       "$ref": "#/components/schemas/EnsayoResistencia"
+      },
+      "title": "Ensayos",
+      "type": "array"
      },
      "fallas": {
       "items": {
@@ -3403,6 +3438,13 @@
      "fc_min_nsr10_MPa": {
       "title": "Fc Min Nsr10 Mpa",
       "type": "number"
+     },
+     "notas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notas",
+      "type": "array"
      },
      "proyeccion_28d": {
       "$ref": "#/components/schemas/Proyeccion28d"
@@ -5146,6 +5188,45 @@
      "altura_m"
     ],
     "title": "ElementoVertical",
+    "type": "object"
+   },
+   "EnsayoResistencia": {
+    "additionalProperties": false,
+    "description": "Ensayo de C.5.6.2.4: promedio de ≥2 cilindros de 150×300 o ≥3 de 100×200 de la misma muestra (#524 F0).",
+    "properties": {
+     "fc_MPa": {
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fecha_colada": {
+      "title": "Fecha Colada",
+      "type": "string"
+     },
+     "formato": {
+      "enum": [
+       "150x300",
+       "100x200"
+      ],
+      "title": "Formato",
+      "type": "string"
+     },
+     "muestra": {
+      "title": "Muestra",
+      "type": "string"
+     },
+     "n_cilindros": {
+      "title": "N Cilindros",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "muestra",
+     "fecha_colada",
+     "n_cilindros",
+     "formato",
+     "fc_MPa"
+    ],
+    "title": "EnsayoResistencia",
     "type": "object"
    },
    "EnsayoTriaxial": {
@@ -8317,6 +8398,11 @@
       "title": "Fc Diseno Mpa",
       "type": "number"
      },
+     "fcr_MPa": {
+      "description": "Resistencia promedio requerida sin historial, Tabla C.5.3.2.2 (#524 F0)",
+      "title": "Fcr Mpa",
+      "type": "number"
+     },
      "nota_diseno": {
       "title": "Nota Diseno",
       "type": "string"
@@ -8350,6 +8436,7 @@
     },
     "required": [
      "fc_diseno_MPa",
+     "fcr_MPa",
      "zona_sismica",
      "nota_nsr10",
      "relacion_a_c",

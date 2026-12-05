@@ -150,6 +150,16 @@ class AgregadoFino:
 
 # ─── Diseño de mezcla (ACI 211.1) ─────────────────────────────────────────────
 
+def fcr_sin_historial(fc_MPa: float) -> float:
+    """Resistencia promedio requerida sin datos para la desviación estándar, NSR-10 Tabla C.5.3.2.2 (#524 F0):
+    f'c + 7,0 si f'c < 21; f'c + 8,3 si 21 ≤ f'c ≤ 35; 1,10·f'c + 5,0 si f'c > 35 (MPa)."""
+    if fc_MPa < 21.0:
+        return fc_MPa + 7.0
+    if fc_MPa <= 35.0:
+        return fc_MPa + 8.3
+    return 1.10 * fc_MPa + 5.0
+
+
 class DisenoMezclaACI:
     """
     Diseño básico de mezcla de concreto por método ACI 211.1.
@@ -174,18 +184,18 @@ class DisenoMezclaACI:
         self.slump = asentamiento_mm
         self.zona_sismica = zona_sismica
 
-    def _relacion_ac(self) -> float:
-        """Interpola relación a/c desde tabla ACI."""
+    def _relacion_ac(self, f: float) -> float:
+        """Interpola relación a/c desde tabla ACI para la resistencia f (MPa); se llama con f'cr (#524 F0)."""
         tabla = self.TABLA_AC
-        if self.fc <= tabla[0][0]:
+        if f <= tabla[0][0]:
             return tabla[0][1]
-        if self.fc >= tabla[-1][0]:
+        if f >= tabla[-1][0]:
             return tabla[-1][1]
         for i in range(len(tabla) - 1):
             fc0, ac0 = tabla[i]
             fc1, ac1 = tabla[i + 1]
-            if fc0 <= self.fc <= fc1:
-                t = (self.fc - fc0) / (fc1 - fc0)
+            if fc0 <= f <= fc1:
+                t = (f - fc0) / (fc1 - fc0)
                 return round(ac0 + t * (ac1 - ac0), 3)
         return 0.55
 
@@ -209,7 +219,10 @@ class DisenoMezclaACI:
         else:
             nota_fc = "fc_diseño cumple mínimo NSR-10"
 
-        ac = self._relacion_ac()
+        fcr = round(fcr_sin_historial(fc_real), 2)          # C.5.3.2: se dosifica para f'cr, no para f'c (#524 F0)
+        ac = self._relacion_ac(fcr)
+        if fcr > self.TABLA_AC[-1][0]:
+            nota_fc += f" | f'cr {fcr} MPa supera la tabla a/c ({self.TABLA_AC[-1][0]} MPa): a/c en su extremo, ajustar en laboratorio"
 
         # Contenido de agua (tabla ACI según TMA y slump)
         agua_base = {
@@ -232,6 +245,7 @@ class DisenoMezclaACI:
 
         return {
             "fc_diseno_MPa": fc_real,
+            "fcr_MPa": fcr,
             "zona_sismica": self.zona_sismica,
             "nota_nsr10": nota_fc,
             "relacion_a_c": ac,

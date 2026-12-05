@@ -304,9 +304,12 @@ def test_analisis_concreto_conformidad_cilindros_sobre_diseno():
     assert all(c.resistencia_MPa > 21.0 for c in analisis.cilindros)
 
     conformidad = analisis.verificar_conformidad()
-    assert conformidad["criterio_1_ok"] is True
+    # #524 F0 (cambio declarado): 3 cilindros de una colada son UN ensayo (C.5.6.2.4); con menos de 3 ensayos el
+    # criterio (a) de C.5.6.3.3 no es evaluable, así que el veredicto ya no dice "CONFORME" a secas.
+    assert len(conformidad["ensayos"]) == 1
+    assert conformidad["criterio_1_ok"] is None
     assert conformidad["criterio_2_ok"] is True
-    assert "CONFORME" in conformidad["veredicto"]
+    assert "NO CONFORME" not in conformidad["veredicto"]
 
 
 def test_analisis_concreto_no_conforme_por_cilindro_bajo():
@@ -391,7 +394,7 @@ def test_agregado_fino_falla_por_impurezas_oscuras():
 def test_diseno_mezcla_relacion_ac_interpolada():
     d = DisenoMezclaACI(fc_MPa=21.0, tamaño_max_agregado_mm=19.0, asentamiento_mm=75.0, zona_sismica="ALTA")
     # fc=21.0 cae exactamente en la tabla ACI -> a/c = 0.74
-    assert d._relacion_ac() == pytest.approx(0.74)
+    assert d._relacion_ac(21.0) == pytest.approx(0.74)          # #524 F0: se llama con la resistencia (f'cr en calcular)
 
 
 def test_diseno_mezcla_fc_bajo_minimo_nsr10_se_ajusta():
@@ -500,7 +503,7 @@ def test_zona_sismica_desconocida_lanza_valueerror_con_norma():
 
 
 def test_fc_minimo_por_zona_es_el_de_la_tabla():
-    assert AnalisisConcreto(fc_diseno_MPa=21.0, zona_sismica="baja").verificar_conformidad()["fc_min_nsr10_MPa"] == 17.5
+    assert AnalisisConcreto(fc_diseno_MPa=21.0, zona_sismica="baja").verificar_conformidad()["fc_min_nsr10_MPa"] == 17.0   # C.5.1.1 (#524 F0)
 
 
 def test_diseno_mezcla_zona_desconocida_lanza_valueerror_con_norma():

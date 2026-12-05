@@ -129,14 +129,26 @@ class Proyeccion28d(BaseModel):
     cumple_nsr10: Optional[bool] = None
 
 
+class EnsayoResistencia(BaseModel):
+    """Ensayo de C.5.6.2.4: promedio de ≥2 cilindros de 150×300 o ≥3 de 100×200 de la misma muestra (#524 F0)."""
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    muestra: str
+    fecha_colada: str
+    n_cilindros: int
+    formato: Literal["150x300", "100x200"]
+    fc_MPa: float
+
+
 class Conformidad(BaseModel):
     fc_diseno_MPa: float
     fc_min_nsr10_MPa: float
     zona_sismica: str
     cilindros_28d: int
-    criterio_1_ok: bool
-    criterio_2_ok: bool
+    ensayos: List[EnsayoResistencia] = Field(default_factory=list)
+    criterio_1_ok: Optional[bool] = Field(description="C.5.6.3.3(a); null si hay menos de 3 ensayos")
+    criterio_2_ok: Optional[bool] = Field(description="C.5.6.3.3(b); null si no hay ensayos")
     fallas: List[str]
+    notas: List[str] = Field(default_factory=list)
     proyeccion_28d: Proyeccion28d
     veredicto: str
 
@@ -290,6 +302,7 @@ class RelacionMasa(BaseModel):
 
 class MezclaACIResponse(BaseModel):
     fc_diseno_MPa: float
+    fcr_MPa: float = Field(description="Resistencia promedio requerida sin historial, Tabla C.5.3.2.2 (#524 F0)")
     zona_sismica: str
     nota_nsr10: str
     relacion_a_c: float
