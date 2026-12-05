@@ -35,6 +35,7 @@ from .diseno_inverso import FC_MPA_POR_CALIDAD
 cargar_motor("motor-concreto", "motor_concreto")
 _col = importlib.import_module("motor_concreto.columna")
 _nudo = importlib.import_module("motor_concreto.nudo")
+_fig = importlib.import_module("motor_concreto.figuras_acero")
 _dv, _viga, _cant, _cb, _pt, _cc = _dp._dv, _dp._viga, _dp._cant, _dp._cb, _dp._pt, _dp._cc
 
 COLUMNAS_MM = tuple(range(300, 751, 50))
@@ -105,11 +106,34 @@ def _costo_col_cache(c: float, n_barras: int, dia: str, est: str, n_est: int, hp
     return _cant.calcular_apu_dinamico(geo, calidad_concreto=calidad, run_montecarlo=False).costo_directo
 
 
+DESPERDICIO_ACERO = 0.03                 # el mismo del renglón de acero del APU (motor-apu `calcular_apu_dinamico`)
+
+
+def costo_acero_extra_columna(p: _dp.ProyectoPortico, d, hp_m: float) -> float:
+    """#460 F4: costo adicional de UNA columna de un entrepiso por (a) el recargo de las barras #9 en adelante
+    (`factor_precio_barra_grande`) y (b) un traslapo clase B en tracción por barra (`traslapo_columnas`, C.12.15.1; en DES
+    los empalmes de columna se diseñan como de tracción, C.21.6.3.2). Con los valores por defecto devuelve 0. No incluye
+    conectores mecánicos (sin precio) ni el alambre adicional."""
+    if not p.factor_precio_barra_grande > 0:
+        raise ValueError("factor_precio_barra_grande debe ser positivo")
+    f = p.factor_precio_barra_grande if int(d.dia) >= 9 else 1.0
+    if f == 1.0 and not p.traslapo_columnas:
+        return 0.0
+    kg_m = _cant.peso_barra_kg_m(d.dia) * d.n_barras
+    precio = _cant.P["ACE_FIG_KG"] * (1.0 + DESPERDICIO_ACERO)
+    extra = (f - 1.0) * kg_m * hp_m * precio
+    if p.traslapo_columnas:
+        lap_m = _fig.traslapo_traccion_mm(d.dia, FC_MPA_POR_CALIDAD[p.calidad_concreto], p.fy_mpa, "B") / 1000.0
+        extra += f * kg_m * lap_m * precio
+    return extra
+
+
 def costo_columnas(p: _dp.ProyectoPortico, d, nx: int, juegos_nudo: int = 0) -> float:
     """Costo directo de todas las columnas: nx por entrepiso, con la altura de cada entrepiso. juegos_nudo: estribos
     dentro del nudo de la cabeza de cada entrepiso (C.21.7.3, #418), que el conteo en la luz libre no incluye."""
-    return sum(nx * _costo_col_cache(d.h, d.n_barras, d.dia, d.estribo, d.n_estribos + juegos_nudo, hp * 1000,
-                                     p.calidad_concreto, p.recubrimiento_mm) for hp in p.alturas_piso_m)
+    return sum(nx * (_costo_col_cache(d.h, d.n_barras, d.dia, d.estribo, d.n_estribos + juegos_nudo, hp * 1000,
+                                      p.calidad_concreto, p.recubrimiento_mm) + costo_acero_extra_columna(p, d, hp))
+               for hp in p.alturas_piso_m)
 
 
 def refuerzo_nudo_des(dc, dv, mat, rec: float, cuatro_caras: bool = False):
