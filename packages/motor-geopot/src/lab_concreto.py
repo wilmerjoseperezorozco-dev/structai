@@ -13,7 +13,7 @@ from typing import Optional
 
 # ─── Requisitos mínimos por zona sísmica (NSR-10) ────────────────────────────
 FC_MIN_NSR10 = {
-    "BAJA":        17.5,   # MPa
+    "BAJA":        17.0,   # MPa, C.5.1.1 (#524 F0: antes 17,5)
     "INTERMEDIA":  21.0,
     "ALTA":        21.0,
 }
@@ -30,6 +30,7 @@ class CilindroConcreto:
     fecha_colada:  date
     fecha_ensayo:  date
     observaciones: str = ""
+    muestra:       Optional[str] = None   # muestra de concreto (C.5.6.2.4); None = se agrupa por fecha_colada
 
     @property
     def area_mm2(self) -> float:
@@ -179,12 +180,48 @@ class AnalisisConcreto:
 
     # ── Conformidad NSR-10 / ACI 318 ─────────────────────────────────────────
 
+    @staticmethod
+    def _formato(diametro_mm: float) -> Optional[str]:
+        """C.5.6.3.2: cilindros de 150×300 o de 100×200 mm; otro diámetro no es formato válido."""
+        if 140.0 <= diametro_mm <= 160.0:
+            return "150x300"
+        if 95.0 <= diametro_mm <= 110.0:
+            return "100x200"
+        return None
+
+    def ensayos_resistencia(self, edad: int = 28) -> tuple[list[dict], list[str]]:
+        """Ensayos de resistencia de C.5.6.2.4: promedio de al menos 2 cilindros de 150×300 o 3 de 100×200 de la misma
+        muestra, en orden de colada. Devuelve (ensayos válidos, notas sobre grupos que no cuentan como ensayo)."""
+        grupos: dict[str, list[CilindroConcreto]] = {}
+        sin_muestra = False
+        for c in self._cilindros_edad(edad):
+            clave = c.muestra if c.muestra else f"colada {c.fecha_colada.isoformat()}"
+            sin_muestra |= not c.muestra
+            grupos.setdefault(clave, []).append(c)
+        ensayos, notas = [], []
+        if sin_muestra:
+            notas.append("Cilindros sin 'muestra': se agruparon por fecha de colada (C.5.6.2.4 pide la misma muestra).")
+        for clave, cils in sorted(grupos.items(), key=lambda kv: (min(c.fecha_colada for c in kv[1]), kv[0])):
+            formatos = {self._formato(c.diametro_mm) for c in cils}
+            minimo = {"150x300": 2, "100x200": 3}.get(next(iter(formatos))) if len(formatos) == 1 else None
+            if minimo is None or len(cils) < minimo:
+                notas.append(f"{clave}: {len(cils)} cilindro(s) de formato {sorted(f or 'no válido' for f in formatos)} "
+                             "no forman un ensayo (C.5.6.2.4: ≥2 de 150×300 o ≥3 de 100×200 de la misma muestra).")
+                continue
+            ensayos.append({"muestra": clave, "fecha_colada": min(c.fecha_colada for c in cils).isoformat(),
+                            "n_cilindros": len(cils), "formato": next(iter(formatos)),
+                            "fc_MPa": round(sum(c.resistencia_MPa for c in cils) / len(cils), 2)})
+        return ensayos, notas
+
+    def limite_ensayo_individual(self) -> float:
+        """C.5.6.3.3(b): f'c − 3,5 MPa si f'c ≤ 35 MPa; 0,90·f'c si f'c > 35 MPa."""
+        return self.fc_diseno - 3.5 if self.fc_diseno <= 35.0 else 0.90 * self.fc_diseno
+
     def verificar_conformidad(self) -> dict:
         """
-        Criterio ACI 318 (adoptado NSR-10):
-        Conforme si:
-          1) Ningún promedio de 2 cilindros consecutivos < fc_diseño
-          2) Ningún cilindro individual < (fc_diseño - 3.5 MPa)
+        NSR-10 C.5.6.3.3 sobre ENSAYOS de resistencia (C.5.6.2.4), no sobre cilindros sueltos (#524 F0):
+          (a) cada promedio de 3 ensayos consecutivos ≥ f'c (no evaluable con menos de 3 ensayos);
+          (b) ningún ensayo < f'c − 3,5 MPa (f'c ≤ 35) o < 0,90·f'c (f'c > 35).
         """
         cils_28 = self._cilindros_edad(28)
         fc_min_nsr = FC_MIN_NSR10[self.zona_sismica]
@@ -194,14 +231,18 @@ class AnalisisConcreto:
             "fc_min_nsr10_MPa": fc_min_nsr,
             "zona_sismica": self.zona_sismica,
             "cilindros_28d": len(cils_28),
-            "criterio_1_ok": True,
+            "ensayos": [],
+            "criterio_1_ok": None,
             "criterio_2_ok": True,
             "fallas": [],
+            "notas": [],
             "proyeccion_28d": {},
             "veredicto": "CONFORME",
         }
 
         if not cils_28:
+            resultado["criterio_2_ok"] = None
+            resultado["veredicto"] = "SIN ENSAYOS A 28 DÍAS"
             # Proyectar desde edades tempranas
             for edad in [7, 14, 3]:
                 proy = self.proyectar_28_dias(edad)
@@ -217,25 +258,34 @@ class AnalisisConcreto:
                     break
             return resultado
 
-        resistencias = [c.resistencia_MPa for c in cils_28]
+        ensayos, notas = self.ensayos_resistencia(28)
+        resultado["ensayos"] = ensayos
+        resultado["notas"] = notas
+        fc = [e["fc_MPa"] for e in ensayos]
 
-        # Criterio 1: promedios consecutivos
-        for i in range(len(resistencias) - 1):
-            prom = (resistencias[i] + resistencias[i + 1]) / 2
-            if prom < self.fc_diseno:
-                resultado["criterio_1_ok"] = False
-                resultado["fallas"].append(
-                    f"Crit.1: Promedio cils {i+1}-{i+2} = {prom:.2f} MPa < {self.fc_diseno} MPa"
-                )
+        # (a) promedios de 3 ensayos consecutivos (C.5.6.3.3(a))
+        if len(fc) >= 3:
+            resultado["criterio_1_ok"] = True
+            for i in range(len(fc) - 2):
+                prom = sum(fc[i:i + 3]) / 3
+                if prom < self.fc_diseno:
+                    resultado["criterio_1_ok"] = False
+                    resultado["fallas"].append(
+                        f"C.5.6.3.3(a): promedio de los ensayos {i+1}-{i+3} = {prom:.2f} MPa < f'c {self.fc_diseno} MPa")
+        else:
+            resultado["notas"].append(f"C.5.6.3.3(a) no evaluable: {len(fc)} ensayo(s); se necesitan 3 consecutivos.")
+        if len(fc) < 5:
+            resultado["notas"].append("C.5.6.2.2: cada clase de concreto debe tener al menos 5 ensayos de resistencia.")
 
-        # Criterio 2: ningún cilindro < (fc - 3.5 MPa)
-        limite_ind = self.fc_diseno - 3.5
-        for c in cils_28:
-            if c.resistencia_MPa < limite_ind:
+        # (b) ningún ensayo por debajo del límite (C.5.6.3.3(b))
+        limite = self.limite_ensayo_individual()
+        if not fc:
+            resultado["criterio_2_ok"] = None
+        for e in ensayos:
+            if e["fc_MPa"] < limite:
                 resultado["criterio_2_ok"] = False
                 resultado["fallas"].append(
-                    f"Crit.2: {c.id_cilindro} = {c.resistencia_MPa:.2f} MPa < {limite_ind:.1f} MPa"
-                )
+                    f"C.5.6.3.3(b): ensayo {e['muestra']} = {e['fc_MPa']:.2f} MPa < {limite:.2f} MPa (ver C.5.6.5: núcleos)")
 
         # Verificar mínimo NSR-10
         if self.fc_diseno < fc_min_nsr:
@@ -245,9 +295,13 @@ class AnalisisConcreto:
 
         if resultado["fallas"]:
             resultado["veredicto"] = "NO CONFORME — Requiere acción correctiva"
+        elif not fc:
+            resultado["veredicto"] = "NO EVALUABLE — ningún grupo de cilindros forma un ensayo (C.5.6.2.4)"
+        elif resultado["criterio_1_ok"] is None:
+            resultado["veredicto"] = (f"SIN FALLAS EN (b), (a) NO EVALUABLE — {len(fc)} ensayo(s), "
+                                      f"f'c promedio {sum(fc) / len(fc):.2f} MPa")
         else:
-            fc_prom = sum(resistencias) / len(resistencias)
-            resultado["veredicto"] = f"CONFORME — fc_prom28d = {fc_prom:.2f} MPa"
+            resultado["veredicto"] = f"CONFORME — {len(fc)} ensayos, f'c promedio {sum(fc) / len(fc):.2f} MPa"
 
         return resultado
 

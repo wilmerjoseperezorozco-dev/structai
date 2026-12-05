@@ -23,6 +23,7 @@ class CilindroInput(BaseModel):
     fecha_colada: date
     fecha_ensayo: date
     observaciones: str = ""
+    muestra: Optional[str] = Field(None, description="Muestra de concreto de la que sale el cilindro (C.5.6.2.4). Sin ella se agrupa por fecha de colada")
 
 
 class SlumpInput(BaseModel):
