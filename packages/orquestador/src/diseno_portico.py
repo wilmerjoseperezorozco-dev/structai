@@ -73,6 +73,8 @@ class ProyectoPortico:
     av: Optional[float] = None
     factor_deriva_fisurada: float = 1.0         # 0,7 solo si se quiere usar el permiso de A.6.4.1.1 (por defecto conservador)
     preseleccion: Optional[int] = None          # None = diseño exacto de todas; K = recorrer por proxy hasta reunir K diseños factibles
+    factor_precio_barra_grande: float = 1.0     # #460 F4: multiplica el precio del acero longitudinal de #9 en adelante
+    traslapo_columnas: bool = False             # #460 F4: un traslapo clase B en tracción por barra y por piso en el costo
 
 
 @dataclass(frozen=True)
