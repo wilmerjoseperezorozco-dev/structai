@@ -53,8 +53,13 @@ def test_al_menos_cuatro_barras_c_10_9_2():
     assert min(4 * n - 4 for n in N_CARA) == 4
 
 
-def test_estribo_minimo_numero_3_para_barras_hasta_numero_10_c_7_10_5_1():
-    assert "3" in ESTRIBOS_COL and min(int(e) for e in ESTRIBOS_COL) >= 3 and max(int(b) for b in BARRAS_COL) <= 10
+def test_estribo_minimo_numero_3_hasta_numero_10_y_numero_4_con_numero_11_c_7_10_5_1():
+    """Cambio declarado en #460 F3: BARRAS_COL llega a #11, así que la regla se verifica en los diseños, no en la tupla."""
+    assert "3" in ESTRIBOS_COL and "4" in ESTRIBOS_COL and min(int(e) for e in ESTRIBOS_COL) >= 3
+    assert max(int(b) for b in BARRAS_COL) == 11
+    r = disenar_columna(700, 700, _dem(P=(3000.0,), Ms=((500.0, 500.0),), V=200.0), "DMO", M)
+    assert r and all(int(d.estribo) >= (4 if int(d.dia) >= 11 else 3) for d in r)
+    assert any(d.dia == "11" for d in r)
 
 
 def test_longitud_lo_en_des_c_21_6_4_1():

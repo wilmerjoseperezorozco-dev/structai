@@ -139,7 +139,7 @@
       "etiqueta": "diámetro mínimo de estribo según la barra longitudinal",
       "estado": "implementado",
       "seguridad": true,
-      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_estribo_minimo_numero_3_para_barras_hasta_numero_10_c_7_10_5_1"
+      "test": "packages/motor-concreto/tests/test_cobertura_columna_473.py::test_estribo_minimo_numero_3_hasta_numero_10_y_numero_4_con_numero_11_c_7_10_5_1"
     },
     {
       "numeral": "C.7.10.5.2",

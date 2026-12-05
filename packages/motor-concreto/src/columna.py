@@ -32,7 +32,8 @@ from typing import Optional
 
 import numpy as np
 
-from .viga import AREA_MM2, DIAMETRO_MM, PHI_CORTANTE, Materiales, Verificacion, beta1, verificar_fc_capacidad
+from .viga import (AREA_MM2, DIAMETRO_MM, PHI_CORTANTE, Materiales, Verificacion, beta1, estribo_minimo_columna,
+                   verificar_fc_capacidad)
 
 ES = 200_000.0
 EPS_CU = 0.003
@@ -44,7 +45,7 @@ FACTOR_PN_MAX = 0.75             # C.10-2 según el corpus (ACI: 0,80) — ver d
 RHO_MIN, RHO_MAX = 0.01, 0.04
 FACTOR_MPR = 1.25
 NIVELES = ("DMI", "DMO", "DES")
-BARRAS_COL = ("5", "6", "7", "8")
+BARRAS_COL = ("5", "6", "7", "8", "9", "10", "11")   # #460 F3; #14/#18 fuera: no admiten traslapo (C.12.14.2.1)
 N_CARA = (2, 3, 4, 5, 6)
 ESTRIBOS_COL = ("3", "4")
 PASO_S = 25.0
@@ -493,6 +494,8 @@ def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Mate
     for n in N_CARA:
         for dia in BARRAS_COL:
             for est in ESTRIBOS_COL:
+                if int(est) < int(estribo_minimo_columna(dia)):       # C.7.10.5.1: #11 pide estribo #4 (#460)
+                    continue
                 sec = SeccionColumna(h, b, n, dia, est, recubrimiento)
                 if not (RHO_MIN <= sec.rho <= RHO_MAX) or sec.separacion_libre < max(40.0, 1.5 * DIAMETRO_MM[dia]):
                     continue
