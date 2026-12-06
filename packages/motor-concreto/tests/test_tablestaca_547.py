@@ -92,12 +92,39 @@ def test_agua_desbalanceada_pide_mas_empotramiento_y_momento():
     assert b.empuje_agua_neto_kn_por_m > 0
 
 
-def test_no_drenado_phi_cero_usa_totales():
-    # arcilla φ = 0 con agua: el activo es σv total + q − 2 Su, igual con o sin freático declarado
+def test_no_drenado_con_agua_tiene_solucion_y_la_grieta_llena_empuja():
+    # φ = 0: sin agua la grieta de tracción no empuja; con agua la grieta se llena y el activo nunca baja de u.
+    # Debajo de la grieta el activo es el mismo (σ'v + u = σv total).
     arc = (Estrato(30.0, 18.0, 40.0, 0.0, 18.0),)
-    a = dimensionar_un_apoyo(CasoPantalla(arc, 5.0, 10.0), 1.0, 1.5, factor_longitud=1.0)
-    b = dimensionar_un_apoyo(CasoPantalla(arc, 5.0, 10.0, 0.0, 5.0), 1.0, 1.5, factor_longitud=1.0)
-    assert a.empotramiento_m == pytest.approx(b.empotramiento_m, rel=1e-6)
+    from src.tablestaca import _presiones
+    a = CasoPantalla(arc, 5.0, 10.0)
+    b = CasoPantalla(arc, 5.0, 10.0, 0.0, 5.0)
+    assert not dimensionar_un_apoyo(b, 1.0, 1.5, factor_longitud=1.0).sin_solucion
+    za, aa, pa, _, _ = _presiones(a, 4.0, 1.5)
+    zb, ab, pb, ub, _ = _presiones(b, 4.0, 1.5)
+    assert np.all(ab >= ub - 1e-9)
+    # con agua el activo es máx(σv total + q − 2Su, u): coincide con el caso sin agua donde σ'v + q − 2Su > 0
+    bajo = za > (2 * 40.0 - 10.0) / (18.0 - GAMMA_AGUA) + 1e-6
+    assert np.allclose(aa[bajo], ab[bajo]) and np.allclose(pa, pb)
+    assert np.allclose(ab, np.maximum(18.0 * zb + 10.0 - 80.0, ub))
+
+
+def test_no_drenado_cierre_analitico_un_apoyo():
+    # φ = 0: activo 18z + q − 2Su, pasivo 18(z − H) + 2Su/FS. Σ M_apoyo = 0 resuelto aparte.
+    from scipy.optimize import brentq
+    g, su, q, fs, h, a = 18.0, 40.0, 10.0, 1.5, 5.0, 1.0
+    z0 = (2 * su - q) / g                                        # grieta: el activo empieza en z0
+
+    def f(d):
+        L = h + d
+        zz = np.linspace(z0, L, 200001)
+        act = np.trapezoid((g * zz + q - 2 * su) * (zz - a), zz)
+        zp = np.linspace(h, L, 200001)
+        pas = np.trapezoid((g * (zp - h) + 2 * su / fs) * (zp - a), zp)
+        return act - pas
+    esperado = brentq(f, 1e-3, 50.0)
+    r = dimensionar_un_apoyo(CasoPantalla((Estrato(30.0, g, su, 0.0),), h, q), a, fs, factor_longitud=1.0)
+    assert r.empotramiento_calculado_m == pytest.approx(esperado, rel=0.005)
 
 
 def test_razon_de_momentos_y_secciones():

@@ -12,9 +12,13 @@ Norma (PDF oficial local, leída el 2026-12-06; solo numeral y lectura propia):
 
 HIPÓTESIS de investigación (no vienen de la NSR-10):
 - Rankine por estrato, pared lisa, terreno horizontal; tensión del activo truncada a cero.
+  Con agua, la parte efectiva se trunca y se suma u: en la grieta de tracción el activo nunca baja de u (grieta llena).
 - Agua HIDROSTÁTICA a cada lado, sin flujo. Si los niveles difieren, en la realidad hay flujo bajo la pantalla que cambia
   las presiones: eso va en F2. El agua nunca se divide por `fs_pasivo`.
 - Con φ = 0 (análisis no drenado, c = Su) Ka = Kp = 1 y σ'v + u = σv total: la misma fórmula da el análisis en totales.
+- `fs_pasivo` reduce Kp a Kp/FS pero el coeficiente movilizado no baja de 1: dividir también σv por FS haría la
+  resistencia menor que el peso del suelo y, con φ = 0, la pantalla nunca tendría solución. Con φ = 0 queda σv + 2Su/FS
+  (el factor sobre la resistencia no drenada). Con Kp/FS > 1 (arenas usuales) coincide con los módulos anteriores.
 - Voladizo: equilibrio de momentos respecto de la punta con el pasivo completo hasta ella y `factor_longitud` que amplía el
   empotramiento (método simplificado; el valor lo fija el usuario con su fuente). Un apoyo: apoyo libre en el pie.
 - Sección: momento de servicio × 1,6 (factor de H en B.2.4, como `muro_pantalla.py`) y φ = 0,9 en acero (Título F).
@@ -137,7 +141,8 @@ def _presiones(caso: CasoPantalla, d: float, fs_pasivo: float):
     nfp = caso.nf_pasivo_m                                          # < altura: excavación inundada (agua libre sobre el fondo)
     svp = _sigma_v_efectivo(caso, z, h, nfp)
     up = GAMMA_AGUA * np.maximum(z - nfp, 0.0) if nfp is not None else np.zeros_like(z)
-    pas = np.where(z > h, (kp * svp + 2.0 * c * np.sqrt(kp)) / fs_pasivo, 0.0) + up
+    kp_mov = np.maximum(kp / fs_pasivo, 1.0)                       # nunca bajo el estado isótropo (φ = 0 → σv + 2Su/FS)
+    pas = np.where(z > h, kp_mov * svp + 2.0 * c * np.sqrt(kp) / fs_pasivo, 0.0) + up
     return z, act, pas, ua, up
 
 
