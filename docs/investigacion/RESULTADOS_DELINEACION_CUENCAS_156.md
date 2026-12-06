@@ -129,3 +129,33 @@ Para Claude: conservar el lote de #537 como conjunto separado. Priorizar la revi
 ```sh
 python scripts/hidro/comparar_pacifico_156.py --catalogo catalogo_depurado.csv --teselas ruta/teselas --salida pacifico_resolucion_156.json
 ```
+
+## Pacífico · verificación cartográfica y ampliación dirigida
+
+Se aplicó el [protocolo registrado en #156](https://github.com/wilmerjoseperezorozco-dev/structai/issues/156#issuecomment-7466322526). La referencia independiente es la cartografía de drenajes sencillos y dobles a 1:100.000 del SGC. Los nombres se comparan con la corriente IDEAM y se usa el mismo criterio de área y conexión de los ajustes de 500 y 1.500 m de la fase anterior.
+
+| Estación | Corriente IDEAM | Red a 0 m | Red a 500 m | Red a 1.500 m | Variación de área | Admisión |
+|---|---|---|---|---|---:|---|
+| `0054027020` | CONDOTO | RÍO CONDOTO | Quebrada Casa Vieja | RÍO CONDOTO | 0,51 % | No |
+| `0054027040` | TAMANA | RÍO TAMANÁ | RÍO TAMANÁ | RÍO TAMANÁ | 0,11 % | Sí |
+
+Condoto ilustra el riesgo del ajuste libre. El área cambia menos del 1 %, pero el radio de 500 m conduce a la quebrada Casa Vieja. Las salidas geométricas del ensayo de resolución sí coinciden con Condoto. El salto entre radios basta para excluirlo con el criterio fijado.
+
+Las cuatro estaciones del San Juan se probaron con 80 km adicionales al este. La última también tuvo 40 km adicionales al norte por contacto de la máscara original. La salida gruesa fue fijada en la ventana previa sobre un punto identificado como San Juan. Para la resolución nativa se restringió el ajuste a la huella de esa misma celda y a la corriente oficial. Se usaron exclusivamente teselas locales.
+
+| Estación | Área fija a 80 km (km²) | Área ampliada 3″ (km²) | Área ampliada 1″ (km²) | Diferencia | Resultado |
+|---|---:|---:|---:|---:|---|
+| `0054017030` | 1791,08 | 2024,58 | 2018,49 | 0,30 % | Recuperable |
+| `0054027030` | 4049,54 | 5292,82 | 0,30 | ≥100 % | Diferencia ≥10 % y área fina <5 km² |
+| `0054057010` | 7193,67 | 8984,85 | 0,03 | ≥100 % | Borde y diferencia ≥10 % |
+| `0054097010` | 6788,97 | 11655,01 | 0,02 | ≥100 % | Borde y diferencia ≥10 % |
+
+Las cuatro parejas homologadas se localizaron en el mismo objeto cartográfico del San Juan (capa 5, objeto 2836). Una conserva el área con ambas resoluciones. En las otras tres, D8 nativo solo entrega entre 0,02 y 0,30 km² en la celda fijada, aunque el cauce cartográfico coincide. En dos también persiste el borde en la rejilla gruesa. Quedan pendientes de verificar el drenaje a escala fina sobre la superficie del río y el margen de la ventana. La comparación no demuestra que la rejilla gruesa represente un área verdadera.
+
+El manifiesto con Atrato y Putumayo permanece [congelado en a581ad6](https://github.com/wilmerjoseperezorozco-dev/structai/blob/a581ad6c517a49f82599d94ee38625757f4b84bd/data/hidro/delineacion_156/lote_q10_537_congelado.json).
+Estaciones de la verificación cartográfica habilitadas para una enmienda separada: 0054027040. Las métricas base no se volvieron a calcular.
+La [enmienda de Tamaná del 6 de diciembre de 2026](https://github.com/wilmerjoseperezorozco-dev/structai/issues/537#issuecomment-7466384587) conserva la advertencia de que la celda sin ajuste acumula 0,017 km². En #537 se informará como caso descriptivo.
+
+```sh
+python scripts/hidro/validar_ampliacion_pacifico_156.py --catalogo catalogo_depurado.csv --teselas ruta/teselas --salida pacifico_ampliacion_156.json
+```

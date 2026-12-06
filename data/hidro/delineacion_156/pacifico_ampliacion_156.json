@@ -1,0 +1,470 @@
+{
+  "verificacion_cartografica": [
+    {
+      "codigo": "0054027020",
+      "corriente_ideam": "CONDOTO",
+      "variacion_relativa_area": 0.005069117090605108,
+      "misma_componente_500_1500": false,
+      "admitida_537": false,
+      "motivos": [
+        "nombre_red_distinto_al_ideam",
+        "misma_componente_no_demostrada"
+      ],
+      "capas_conteos": {
+        "3": 15,
+        "5": 4
+      },
+      "errores_consulta": {},
+      "radios": [
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 600.3990727663493,
+          "celdas": 70205,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 0,
+          "elevacion_ajuste_m": 46.674407958984375,
+          "radio_ajuste_m": 0,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO CONDOTO",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 1566,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 600.937866585621,
+          "celdas": 70268,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 476.12891585652824,
+          "elevacion_ajuste_m": 45.93442153930664,
+          "radio_ajuste_m": 500,
+          "estado_red": "identificado",
+          "nombre_red": "Quebrada Casa Vieja",
+          "distancia_red_m": 39.8,
+          "capa": 3,
+          "objectid": 444803,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 603.9996113381742,
+          "celdas": 70626,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 1389.4817621519412,
+          "elevacion_ajuste_m": 39.42842102050781,
+          "radio_ajuste_m": 1500,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO CONDOTO",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 1566,
+          "alternativas": []
+        }
+      ],
+      "salidas_resolucion": {
+        "3s": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO CONDOTO",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 1566,
+          "alternativas": []
+        },
+        "1s_libre": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO CONDOTO",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 1566,
+          "alternativas": []
+        },
+        "1s_homologada": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO CONDOTO",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 1566,
+          "alternativas": []
+        }
+      },
+      "areas_resolucion_km2": {
+        "3s": 603.9996113381742,
+        "1s_libre": 604.82725171728,
+        "1s_homologada": 604.8129977712613
+      }
+    },
+    {
+      "codigo": "0054027040",
+      "corriente_ideam": "TAMANA",
+      "variacion_relativa_area": 0.0010749391730408193,
+      "misma_componente_500_1500": true,
+      "admitida_537": true,
+      "motivos": [],
+      "capas_conteos": {
+        "3": 11,
+        "5": 2
+      },
+      "errores_consulta": {},
+      "radios": [
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 0.01710865892168948,
+          "celdas": 2,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 0,
+          "elevacion_ajuste_m": 64.24658966064453,
+          "radio_ajuste_m": 0,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO TAMANÁ",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2837,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 1836.3207340508607,
+          "celdas": 214668,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 396.8250317775416,
+          "elevacion_ajuste_m": 51.1681022644043,
+          "radio_ajuste_m": 500,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO TAMANÁ",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2837,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 1838.2967912834865,
+          "celdas": 214899,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 1469.9429859977652,
+          "elevacion_ajuste_m": 46.5,
+          "radio_ajuste_m": 1500,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO TAMANÁ",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2837,
+          "alternativas": []
+        }
+      ],
+      "salidas_resolucion": {
+        "3s": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO TAMANÁ",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2837,
+          "alternativas": []
+        },
+        "1s_libre": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO TAMANÁ",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2837,
+          "alternativas": []
+        },
+        "1s_homologada": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO TAMANÁ",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2837,
+          "alternativas": []
+        }
+      },
+      "areas_resolucion_km2": {
+        "3s": 1838.2967912834863,
+        "1s_libre": 1837.5893990176703,
+        "1s_homologada": 1837.5380734097705
+      }
+    }
+  ],
+  "ampliacion": [
+    {
+      "codigo": "0054017030",
+      "corriente_ideam": "SAN JUAN",
+      "km_adicionales_este_norte": [
+        80,
+        0
+      ],
+      "recuperable_geometricamente": true,
+      "motivos": [],
+      "area_base_80km_km2": 1791.076065213256,
+      "red_salida_fijada": {
+        "estado_red": "identificado",
+        "nombre_red": "RÍO SAN JUAN",
+        "distancia_red_m": 0.0,
+        "capa": 5,
+        "objectid": 2836,
+        "alternativas": []
+      },
+      "teselas_locales": [
+        "Copernicus_DSM_COG_10_N04_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W076_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W076_00_DEM.tif"
+      ],
+      "dimensiones_rejilla_1s": [
+        5184,
+        7806
+      ],
+      "r3": {
+        "estado": "delineada",
+        "area_km2": 2024.5843235323528,
+        "celdas": 236806,
+        "ajuste_m": 1486.4847929793953,
+        "celdas_franja_borde": 0,
+        "celdas_franja_nodata": 0,
+        "red": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO SAN JUAN",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2836,
+          "alternativas": []
+        }
+      },
+      "r1_homologada": {
+        "estado": "delineada",
+        "area_km2": 2018.4921138886748,
+        "celdas": 2124842,
+        "ajuste_m": 1458.952993310279,
+        "celdas_franja_borde": 0,
+        "celdas_franja_nodata": 0,
+        "red": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO SAN JUAN",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2836,
+          "alternativas": []
+        }
+      },
+      "variacion_relativa_area": 0.00301819838767721
+    },
+    {
+      "codigo": "0054027030",
+      "corriente_ideam": "SAN JUAN",
+      "km_adicionales_este_norte": [
+        80,
+        0
+      ],
+      "recuperable_geometricamente": false,
+      "motivos": [
+        "r1_homologada_area_menor_5_km2",
+        "cambio_area_ge_10pct"
+      ],
+      "area_base_80km_km2": 4049.542053985969,
+      "red_salida_fijada": {
+        "estado_red": "identificado",
+        "nombre_red": "RÍO SAN JUAN",
+        "distancia_red_m": 0.0,
+        "capa": 5,
+        "objectid": 2836,
+        "alternativas": []
+      },
+      "teselas_locales": [
+        "Copernicus_DSM_COG_10_N04_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W076_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W076_00_DEM.tif"
+      ],
+      "dimensiones_rejilla_1s": [
+        5184,
+        7800
+      ],
+      "r3": {
+        "estado": "delineada",
+        "area_km2": 5292.816634268267,
+        "celdas": 618890,
+        "ajuste_m": 1457.49821615353,
+        "celdas_franja_borde": 0,
+        "celdas_franja_nodata": 0,
+        "red": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO SAN JUAN",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2836,
+          "alternativas": []
+        }
+      },
+      "r1_homologada": {
+        "estado": "delineada",
+        "area_km2": 0.29753860275841415,
+        "celdas": 313,
+        "ajuste_m": 1483.900171292661,
+        "celdas_franja_borde": 0,
+        "celdas_franja_nodata": 0,
+        "red": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO SAN JUAN",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2836,
+          "alternativas": []
+        }
+      },
+      "variacion_relativa_area": 17787.672075487826
+    },
+    {
+      "codigo": "0054057010",
+      "corriente_ideam": "SAN JUAN",
+      "km_adicionales_este_norte": [
+        80,
+        0
+      ],
+      "recuperable_geometricamente": false,
+      "motivos": [
+        "r3_borde_o_nodata",
+        "r1_homologada_area_menor_5_km2",
+        "cambio_area_ge_10pct"
+      ],
+      "area_base_80km_km2": 7193.665266662772,
+      "red_salida_fijada": {
+        "estado_red": "identificado",
+        "nombre_red": "RÍO SAN JUAN",
+        "distancia_red_m": 0.0,
+        "capa": 5,
+        "objectid": 2836,
+        "alternativas": []
+      },
+      "teselas_locales": [
+        "Copernicus_DSM_COG_10_N03_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N03_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N03_00_W076_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W076_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W076_00_DEM.tif"
+      ],
+      "dimensiones_rejilla_1s": [
+        5184,
+        7800
+      ],
+      "r3": {
+        "estado": "delineada",
+        "area_km2": 8984.848464363287,
+        "celdas": 1050219,
+        "ajuste_m": 1433.4785929968757,
+        "celdas_franja_borde": 741,
+        "celdas_franja_nodata": 0,
+        "red": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO SAN JUAN",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2836,
+          "alternativas": []
+        }
+      },
+      "r1_homologada": {
+        "estado": "delineada",
+        "area_km2": 0.026624536362823262,
+        "celdas": 28,
+        "ajuste_m": 1406.4480334078655,
+        "celdas_franja_borde": 0,
+        "celdas_franja_nodata": 0,
+        "red": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO SAN JUAN",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2836,
+          "alternativas": []
+        }
+      },
+      "variacion_relativa_area": 337463.97373412043
+    },
+    {
+      "codigo": "0054097010",
+      "corriente_ideam": "SAN JUAN",
+      "km_adicionales_este_norte": [
+        80,
+        40
+      ],
+      "recuperable_geometricamente": false,
+      "motivos": [
+        "r3_borde_o_nodata",
+        "r1_homologada_area_menor_5_km2",
+        "cambio_area_ge_10pct"
+      ],
+      "area_base_80km_km2": 6788.968751355196,
+      "red_salida_fijada": {
+        "estado_red": "identificado",
+        "nombre_red": "RÍO SAN JUAN",
+        "distancia_red_m": 0.0,
+        "capa": 5,
+        "objectid": 2836,
+        "alternativas": []
+      },
+      "teselas_locales": [
+        "Copernicus_DSM_COG_10_N03_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N03_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N03_00_W076_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W076_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W076_00_DEM.tif"
+      ],
+      "dimensiones_rejilla_1s": [
+        6477,
+        7794
+      ],
+      "r3": {
+        "estado": "delineada",
+        "area_km2": 11655.006113835529,
+        "celdas": 1362084,
+        "ajuste_m": 1394.4743456354322,
+        "celdas_franja_borde": 436,
+        "celdas_franja_nodata": 0,
+        "red": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO SAN JUAN",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2836,
+          "alternativas": []
+        }
+      },
+      "r1_homologada": {
+        "estado": "delineada",
+        "area_km2": 0.022832815302628314,
+        "celdas": 24,
+        "ajuste_m": 1432.4429869296587,
+        "celdas_franja_borde": 0,
+        "celdas_franja_nodata": 0,
+        "red": {
+          "estado_red": "identificado",
+          "nombre_red": "RÍO SAN JUAN",
+          "distancia_red_m": 0.0,
+          "capa": 5,
+          "objectid": 2836,
+          "alternativas": []
+        }
+      },
+      "variacion_relativa_area": 510448.8047813625
+    }
+  ]
+}

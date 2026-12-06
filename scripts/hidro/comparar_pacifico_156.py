@@ -23,20 +23,22 @@ ARC = 1 / 3600
 RADIO_KM = 80
 
 
-def lattice(lat, lon):
+def lattice(lat, lon, extra_east_km=0, extra_north_km=0):
     dy = RADIO_KM * 1000 / METERS_PER_DEGREE
     dx = dy / math.cos(math.radians(lat))
     # The GLO-30 PixelIsPoint samples lie at whole arc seconds. The true
     # GDAL pixel edges lie half a sample outward. Keep the same phase.
     left = math.floor(((lon-dx)*3600 + .5) / 3) * 3 - .5
-    right = math.ceil(((lon+dx)*3600 + .5) / 3) * 3 - .5
+    extra_east = dx * extra_east_km / RADIO_KM
+    extra_north = dy * extra_north_km / RADIO_KM
+    right = math.ceil(((lon+dx+extra_east)*3600 + .5) / 3) * 3 - .5
     bottom = math.floor(((lat-dy)*3600 - .5) / 3) * 3 + .5
-    top = math.ceil(((lat+dy)*3600 - .5) / 3) * 3 + .5
+    top = math.ceil(((lat+dy+extra_north)*3600 - .5) / 3) * 3 + .5
     return Affine(ARC, 0, left*ARC, 0, -ARC, top*ARC), int(top-bottom), int(right-left)
 
 
-def native_mosaic(tiles, lat, lon):
-    grid, height, width = lattice(lat, lon)
+def native_mosaic(tiles, lat, lon, extra_east_km=0, extra_north_km=0):
+    grid, height, width = lattice(lat, lon, extra_east_km, extra_north_km)
     west, north = grid * (0, 0)
     east, south = grid * (width, height)
     dem = np.full((height, width), np.nan, dtype=np.float32)
@@ -88,11 +90,12 @@ def summary(dem, transform, pixels, source, border_width):
             "celdas_franja_nodata": near_hole}
 
 
-def route(dem, grid, lat, lon, scratch, border_width, anchor=None):
+def route(dem, grid, lat, lon, scratch, border_width, anchor=None, allowed_cells=None):
     col, row = ~grid * (lon, lat)
     config = {"width": dem.shape[1], "height": dem.shape[0], "originRow": row-.5,
               "originCol": col-.5, "dy": -grid.e * METERS_PER_DEGREE,
-              "dx": grid.a * METERS_PER_DEGREE * math.cos(math.radians(lat)), "anchor": anchor}
+              "dx": grid.a * METERS_PER_DEGREE * math.cos(math.radians(lat)), "anchor": anchor,
+              "allowedCells": allowed_cells}
     model, raster, mask = (scratch / file for file in ("window.json", "window.f32", "mask.bin"))
     model.write_text(json.dumps(config), encoding="utf-8")
     np.asarray(dem, dtype="<f4").tofile(raster)

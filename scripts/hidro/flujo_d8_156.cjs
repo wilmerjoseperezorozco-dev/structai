@@ -1,7 +1,8 @@
 // Priority-Flood and D8 on a finite DEM window, with open missing-data boundaries.
 const fs = require('node:fs');
 const [configPath, demPath, maskPath] = process.argv.slice(2);
-const { width, height, originRow, originCol, dy, dx, searchRadius = 1500, anchor = null } =
+const { width, height, originRow, originCol, dy, dx, searchRadius = 1500, anchor = null,
+  allowedCells = null } =
   JSON.parse(fs.readFileSync(configPath, 'utf8'));
 const bytes = fs.readFileSync(demPath);
 const size = width * height;
@@ -89,11 +90,12 @@ for (let k = n - 1; k >= 0; k--) {
   if (j >= 0) acc[j] += acc[i];
 }
 let outlet = -1, distance = Infinity;
+const allowed = allowedCells === null ? null : new Set(allowedCells);
 for (let r = Math.max(0, Math.floor(originRow - searchRadius / dy)); r <= Math.min(height - 1, originRow + searchRadius / dy); r++) {
   for (let c = Math.max(0, Math.floor(originCol - searchRadius / dx)); c <= Math.min(width - 1, originCol + searchRadius / dx); c++) {
     const i = r * width + c;
     const d = Math.hypot((r - originRow) * dy, (c - originCol) * dx);
-    if (d > searchRadius || !acc[i]) continue;
+    if (d > searchRadius || !acc[i] || (allowed && !allowed.has(i))) continue;
     if (outlet < 0 || acc[i] > acc[outlet] || (acc[i] === acc[outlet] && d < distance)) {
       outlet = i;
       distance = d;
