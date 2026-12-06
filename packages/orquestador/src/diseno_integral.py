@@ -66,6 +66,8 @@ SUPUESTOS = _dp.SUPUESTOS[:1] + (
     "no incluye conectores mecánicos ni el traslapo de las vigas.",
     "Mano de obra: cuadrilla por ml de elemento (formaleta, concreto y vibrado); el acero se cobra aparte solo si se da "
     "mano_obra_acero (#528: destajo COP/kg o jornal con rendimiento kg/día, reportados en campo, no medidos).",
+    "items_obra (#528 F2: formaleta COP/m², concreto COP/m³ y desperdicios de una sola fuente de campo; reemplaza la "
+    "cuadrilla por ml; apagado por defecto).",
 ) + _dp.SUPUESTOS[-1:]
 
 
@@ -101,7 +103,7 @@ class InformeIntegral:
 
 @lru_cache(maxsize=4096)
 def _costo_col_cache(c: float, n_barras: int, dia: str, est: str, n_est: int, hp_mm: float, calidad: str, rec: float,
-                     mo=None) -> float:
+                     mo=None, items=None) -> float:
     # ganchos suplementarios: n_cara − 2 por dirección en cada estribo, los que el diseño supone (C.7.10.5.3, #488)
     n_cara = (n_barras + 4) // 4
     l_gan = 2 * max(n_cara - 2, 0) * n_est * _cc.longitud_gancho_m(c, rec, est)
@@ -109,7 +111,8 @@ def _costo_col_cache(c: float, n_barras: int, dia: str, est: str, n_est: int, hp
         tipo=_cant.TipoElementoConcreto.COLUMNA, base_m=c / 1000, altura_m=c / 1000, longitud_m=hp_mm / 1000,
         recubrimiento_m=rec / 1000, refuerzo_longitudinal=_cant.RefuerzoLongitudinal(n_barras, dia),
         estribos=_cant.Estribos(est, hp_mm / 1000 / max(n_est - 1, 1), longitud_ganchos_m=l_gan))
-    return _cant.calcular_apu_dinamico(geo, calidad_concreto=calidad, run_montecarlo=False, mano_obra_acero=mo).costo_directo
+    return _cant.calcular_apu_dinamico(geo, calidad_concreto=calidad, run_montecarlo=False, mano_obra_acero=mo,
+                                     items_obra=items).costo_directo
 
 
 DESPERDICIO_ACERO = 0.03                 # el mismo del renglón de acero del APU (motor-apu `calcular_apu_dinamico`)
@@ -127,7 +130,9 @@ def costo_acero_extra_columna(p: _dp.ProyectoPortico, d, hp_m: float) -> float:
         return 0.0
     # #528 F1: los kg del traslapo también se figuran y se instalan; el recargo de barra grande es del material, no de la mano de obra
     kg_m = _cant.peso_barra_kg_m(d.dia) * d.n_barras
-    precio = _cant.P["ACE_FIG_KG"] * (1.0 + DESPERDICIO_ACERO)
+    io = p.items_obra   # #528 F2: con ítems de obra, el precio y el desperdicio del acero son los del ítem
+    precio = (_cant.P["ACE_FIG_KG"] * (1.0 + DESPERDICIO_ACERO) if io is None
+              else io.precio_acero * (1.0 + io.desperdicio_acero))
     extra = (f - 1.0) * kg_m * hp_m * precio
     if p.traslapo_columnas:
         lap_m = _fig.traslapo_traccion_mm(d.dia, FC_MPA_POR_CALIDAD[p.calidad_concreto], p.fy_mpa, "B") / 1000.0
@@ -141,7 +146,7 @@ def costo_columnas(p: _dp.ProyectoPortico, d, nx: int, juegos_nudo: int = 0) -> 
     """Costo directo de todas las columnas: nx por entrepiso, con la altura de cada entrepiso. juegos_nudo: estribos
     dentro del nudo de la cabeza de cada entrepiso (C.21.7.3, #418), que el conteo en la luz libre no incluye."""
     return sum(nx * (_costo_col_cache(d.h, d.n_barras, d.dia, d.estribo, d.n_estribos + juegos_nudo, hp * 1000,
-                                      p.calidad_concreto, p.recubrimiento_mm, p.mano_obra_acero)
+                                      p.calidad_concreto, p.recubrimiento_mm, p.mano_obra_acero, p.items_obra)
                      + costo_acero_extra_columna(p, d, hp))
                for hp in p.alturas_piso_m)
 

@@ -35,6 +35,8 @@ class CategoriaObrero(str, Enum):
     ELECTRICISTA  = "Electricista"
     TECNICO       = "Técnico especializado"
     ACERO_DESTAJO = "Cuadrilla de acero a destajo"   # #528: precio por kg colocado, sin prestaciones
+    FORMALETA_M2  = "Formaleta por m² (madera, clavos y mano de obra)"   # #528 F2: precio de obra todo incluido
+    CONCRETO_M3   = "Vaciado y vibrado de concreto por m³"   # #528 F2: mano de obra por m³
 
 
 @dataclass
