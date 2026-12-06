@@ -266,12 +266,47 @@ def costo_mano_obra_acero(tipo: TipoElementoConcreto, kg_longitudinal: float, kg
     return (kg_longitudinal + kg_estribos) / rend * jornal
 
 
+# ── Ítems de obra (#528 F2) ──
+# Fuente: desglose de costo directo de Wilmer (2026-12-06) para una columna de 0,30 × 0,30 × 3 m, registrado y
+# preregistrado en el issue #528. Son valores reportados por una persona, no medidos; la validación externa es posterior.
+@dataclass(frozen=True)
+class ItemsObra:
+    """Costo por ítems, como se contrata en obra: acero (kg), formaleta (m² de contacto) y concreto (m³).
+
+    Reemplaza la cuadrilla única por ml. La formaleta es un precio todo incluido por m² (madera, tacos, clavos, mano de
+    obra y desencofrado); el concreto lleva su material con desperdicio más la mano de obra de vaciado y vibrado por m³;
+    el acero lleva el material con su desperdicio y la mano de obra de F1 (`ManoObraAcero`), si se indica.
+    """
+    formaleta_cop_m2: float = 45000.0
+    mo_concreto_cop_m3: float = 105000.0
+    desperdicio_concreto: float = 0.05
+    desperdicio_acero: float = 0.07
+    precio_acero_cop_kg: Optional[float] = None      # None = precio del catálogo (ACE_FIG_KG, ya figurado)
+
+    def __post_init__(self) -> None:
+        for nombre in ("formaleta_cop_m2", "mo_concreto_cop_m3"):
+            v = getattr(self, nombre)
+            if not (math.isfinite(v) and v > 0):
+                raise ValueError(f"{nombre} debe ser un número finito positivo")
+        for nombre in ("desperdicio_concreto", "desperdicio_acero"):
+            v = getattr(self, nombre)
+            if not (math.isfinite(v) and 0 <= v < 0.5):
+                raise ValueError(f"{nombre} debe estar entre 0 y 0,5")
+        if self.precio_acero_cop_kg is not None and not (math.isfinite(self.precio_acero_cop_kg) and self.precio_acero_cop_kg > 0):
+            raise ValueError("precio_acero_cop_kg debe ser un número finito positivo")
+
+    @property
+    def precio_acero(self) -> float:
+        return P["ACE_FIG_KG"] if self.precio_acero_cop_kg is None else self.precio_acero_cop_kg
+
+
 def calcular_apu_dinamico(
     geo: GeometriaElementoConcreto,
     calidad_concreto: str = "3000",
     aiu: Optional[AIU] = None,
     run_montecarlo: bool = True,
     mano_obra_acero: Optional[ManoObraAcero] = None,
+    items_obra: Optional[ItemsObra] = None,
 ) -> APUResult:
     """Calcula el APU completo (materiales + mano de obra + equipo +
     Monte Carlo) de una columna o viga de concreto reforzado a partir de
@@ -290,14 +325,16 @@ def calcular_apu_dinamico(
     materiales = [
         MaterialItem(
             "CTO", f"Concreto {calidad_concreto} PSI", UnidadMedida.M3,
-            cant.volumen_concreto_m3, precio_concreto, desperdicio=0.03,
+            cant.volumen_concreto_m3, precio_concreto, desperdicio=0.03 if items_obra is None else items_obra.desperdicio_concreto,
         ),
     ]
     if cant.peso_acero_total_kg > 0:
         materiales.append(
             MaterialItem(
                 "ACE", "Acero corrugado figurado (long. + estribos)", UnidadMedida.KG,
-                cant.peso_acero_total_kg, P["ACE_FIG_KG"], desperdicio=0.03,
+                cant.peso_acero_total_kg,
+                P["ACE_FIG_KG"] if items_obra is None else items_obra.precio_acero,
+                desperdicio=0.03 if items_obra is None else items_obra.desperdicio_acero,
             )
         )
         materiales.append(
@@ -306,25 +343,33 @@ def calcular_apu_dinamico(
                 cant.peso_acero_total_kg * 0.02, P["ALM_18_KG"], desperdicio=0.05,
             )
         )
-    materiales.append(
-        MaterialItem(
-            "FORM", "Formaleta con accesorios", UnidadMedida.M2,
-            cant.area_formaleta_m2, P["FORM_M2"], desperdicio=0.10,
+    if items_obra is None:
+        materiales.append(
+            MaterialItem(
+                "FORM", "Formaleta con accesorios", UnidadMedida.M2,
+                cant.area_formaleta_m2, P["FORM_M2"], desperdicio=0.10,
+            )
         )
-    )
-    materiales.append(
-        MaterialItem(
-            "DESENC", "Desencofrante emulsionado", UnidadMedida.UN,
-            cant.area_formaleta_m2 * 0.04, P["DESENC_LT"],
+        materiales.append(
+            MaterialItem(
+                "DESENC", "Desencofrante emulsionado", UnidadMedida.UN,
+                cant.area_formaleta_m2 * 0.04, P["DESENC_LT"],
+            )
         )
-    )
-
-    rendimiento_ml_dia = _RENDIMIENTO_ML_DIA[geo.tipo]
-    rendimiento_efectivo = rendimiento_ml_dia / geo.longitud_m
-    mano_obra = [
-        ManoObraItem(CategoriaObrero.OFICIAL, 1.0, rendimiento_efectivo, S["OFICIAL"]),
-        ManoObraItem(CategoriaObrero.AYUDANTE, 2.0, rendimiento_efectivo, S["AYUDANTE"]),
-    ]
+        rendimiento_ml_dia = _RENDIMIENTO_ML_DIA[geo.tipo]
+        rendimiento_efectivo = rendimiento_ml_dia / geo.longitud_m
+        mano_obra = [
+            ManoObraItem(CategoriaObrero.OFICIAL, 1.0, rendimiento_efectivo, S["OFICIAL"]),
+            ManoObraItem(CategoriaObrero.AYUDANTE, 2.0, rendimiento_efectivo, S["AYUDANTE"]),
+        ]
+    else:
+        # #528 F2: sin cuadrilla por ml. Precio por obra hecha: "jornal" = costo del ítem, rendimiento 1, sin prestaciones.
+        mano_obra = [
+            ManoObraItem(CategoriaObrero.FORMALETA_M2, 1.0, 1.0, cant.area_formaleta_m2 * items_obra.formaleta_cop_m2,
+                         factor_prestaciones=1.0),
+            ManoObraItem(CategoriaObrero.CONCRETO_M3, 1.0, 1.0, cant.volumen_concreto_m3 * items_obra.mo_concreto_cop_m3,
+                         factor_prestaciones=1.0),
+        ]
     if mano_obra_acero is not None and cant.peso_acero_total_kg > 0:
         dia_long = geo.refuerzo_longitudinal.diametro_pulg if geo.refuerzo_longitudinal else None
         if mano_obra_acero.modo == "destajo":

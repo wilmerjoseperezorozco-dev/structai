@@ -224,7 +224,7 @@ def _demanda_columna_piso(p, asign, f, fe, ux, nx, j: int, mat, con_sismo: bool)
 
 def _costo_col_piso(p, d, c: float, nx: int, j: int, juegos_nudo: int = 0) -> float:
     return nx * (_di._costo_col_cache(d.h, d.n_barras, d.dia, d.estribo, d.n_estribos + juegos_nudo, p.alturas_piso_m[j] * 1000,
-                                      p.calidad_concreto, p.recubrimiento_mm, p.mano_obra_acero)
+                                      p.calidad_concreto, p.recubrimiento_mm, p.mano_obra_acero, p.items_obra)
                  + _di.costo_acero_extra_columna(p, d, p.alturas_piso_m[j]))           # #460 F4
 
 
