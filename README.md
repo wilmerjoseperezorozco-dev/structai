@@ -1,47 +1,41 @@
-# StructAI — IA con trazabilidad normativa para ingeniería civil en Colombia
+# StructAI
 
-[![Web](https://img.shields.io/badge/web-structai.online-0ea5e9)](https://www.structai.online)
+**Ingeniería civil para decisiones inteligentes**
+
+Evalúa alternativas de diseño, consulta requisitos técnicos y caracteriza el sitio de una obra. StructAI reúne motores de cálculo, normativa trazable y datos del territorio. Cada resultado de un motor con contrato muestra las ecuaciones, unidades, supuestos y referencias que permiten revisar el cálculo.
+
+**Desarrollada en Colombia, con una agenda de investigación para Sudamérica.**
+
+**[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Explorar la investigación](docs/LINEAS_DE_INVESTIGACION.md)
+
+## Un cálculo que puedes verificar
+
+Para una cubierta en zona 3 con viento de **28 m/s** y exposición **C**, el ejemplo del repositorio obtiene una presión neta de succión de **−954,5 Pa**. La respuesta registra el método de la **NSR-10 B.6.5** y los supuestos de entrada. El caso incluye una referencia independiente con la que se contrasta la implementación.
+
+[Ver el caso, sus entradas y resultados esperados](examples/viento-fema-p55-8-7/README.md)
+
+## Qué puedes hacer
+
+| Decisión | Qué ofrece StructAI |
+|---|---|
+| **Evaluar un diseño** | Motores para estructuras, geotecnia, agua, vías, viento, topografía y presupuestos. [Catálogo y alcance de cada motor](#catálogo-de-motores) |
+| **Consultar norma y territorio** | Referencias a capítulos y numerales, datos oficiales del sitio y límites de cobertura. En agua y saneamiento, la referencia colombiana es el RAS adoptado mediante la **Resolución 0330 de 2017 y sus modificaciones aplicables**. [Datos disponibles](https://structai-api-235651108862.us-east1.run.app/data-status) · [RAS de Minvivienda](https://minvivienda.gov.co/reglamento-tecnico-del-sector-de-agua-potable-y-saneamiento-basico-ras/documento-compilatorio-resoluciones-330-de-2017-y-799-de-2021) |
+| **Reproducir una investigación** | Hipótesis, protocolos y resultados que documentan qué se probó y con qué alcance. [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md) · [Qué se mide y con qué límites](#qué-se-mide-y-con-qué-límites) |
+
+## Cobertura por país
+
+| País | Alcance documentado |
+|---|---|
+| **Colombia** | Base operativa. El catálogo detalla la normativa, los métodos y el estado de cada motor. |
+| **Perú y Ecuador** | Investigación regional sobre fuentes nacionales y su posible uso en estudios de amenazas e hidrología. [Fuentes, avances y brechas](docs/F1_VERIFICACION_FUENTES_PERU_ECUADOR_2026-11.md) |
+
+> Piloto en producción. StructAI apoya la evaluación de alternativas y la revisión técnica. La verificación y la firma del diseño corresponden al profesional responsable.
+
+[Contrato de la API](docs/api/ENDPOINTS.md) · [Alcance y límites](#lo-que-todavía-no-es)
+
 [![Versión](https://img.shields.io/github/v/release/wilmerjoseperezorozco-dev/structai?label=versi%C3%B3n&color=0ea5e9)](https://github.com/wilmerjoseperezorozco-dev/structai/releases)
 [![CI](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml)
-[![Secretos](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/secretos.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/secretos.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
-[![Estado en vivo](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fstructai-api-235651108862.us-east1.run.app%2Fdata-status&query=%24.corpus_normativo.nsr10_chunks.chunks&label=chunks%20NSR-10%20en%20vivo&color=16a34a)](https://structai-api-235651108862.us-east1.run.app/data-status)
-
-**StructAI** responde preguntas de ingeniería civil citando la norma colombiana exacta (NSR-10, Res. 0330 de 2017, NTC, INVIAS) con capítulo y numeral. Calcula con motores determinísticos que declaran ecuación, unidades, supuestos y límites, y consulta datos oficiales abiertos del sitio de la obra. Si la información no está cargada, lo dice en lugar de inventarla.
-
-**[Probar en structai.online](https://www.structai.online)** · [Catálogo de motores](#catálogo-de-motores) · [Contrato de la API](docs/api/ENDPOINTS.md) · [Qué se mide](#qué-se-mide-y-con-qué-límites) · [Lo que todavía no es](#lo-que-todavía-no-es)
-
-> Piloto en producción, sin clientes todavía. Plan gratuito con la NSR-10 completa. Resultado de apoyo al diseño: orienta y no autoriza; la responsabilidad es del ingeniero (Ley 400 de 1997).
-
-## Qué hace, en tres líneas
-
-| | Qué recibe el ingeniero | Cómo se comprueba |
-|---|---|---|
-| **Consulta normativa** | El requisito exacto de la NSR-10 (títulos A–K), NTC y SG-SST, con cita verificable; abstención cuando no hay base | Cada respuesta cita título y numeral |
-| **Cálculo** | 21 motores (estructuras, geotecnia, agua, vías, viento, APU, gerencia, topografía…) con salida uniforme | [Catálogo](#catálogo-de-motores) y [`docs/api/ENDPOINTS.md`](docs/api/ENDPOINTS.md) |
-| **Datos del sitio** | Amenaza sísmica por municipio (Apéndice A-4 y SGC), suelos IGAC, caudales IDEAM, emergencias UNGRD, susceptibilidad a movimientos en masa | [`/data-status`](https://structai-api-235651108862.us-east1.run.app/data-status) |
-
-## Así se ve un resultado
-
-Todo motor con contrato entrega cada resultado con la misma forma (`ResultadoMotor`). Ejemplo real de `POST /viento/presiones-componentes`, para una cubierta en zona 3 con V = 28 m/s:
-
-```json
-{
-  "valor": { "succion_neta_pa": -954.5, "gcp_succion": -2.419, "gcpi": 0.18,
-             "presion_neta_pa": 227.6, "gcp_presion": 0.44 },
-  "unidad_si": "Pa",
-  "ecuacion": "p = qh·(GCp − (±GCpi)) (NSR-10 B.6.5.12, componentes y revestimientos)",
-  "referencia_normativa": "NSR-10 B.6.5 (Método 2); validado contra FEMA P-55, Ejemplo 8.7 (#292); GCp de la Fig. B.6.5-8C",
-  "supuestos": ["V = 28 m/s (dato del ingeniero)", "exposición C; Kz = 0.899 en h = 6 m (Tabla B.6.5-3, caso 1)", "…"],
-  "en_borde_dominio": false,
-  "advertencias": [],
-  "aviso_responsabilidad_profesional": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma…"
-}
-```
-
-Si falta un dato o está fuera del alcance, la API responde **422 citando la norma**: no asume valores por defecto ([`REGLAS_MOTORES_DE_CALCULO.md`](docs/REGLAS_MOTORES_DE_CALCULO.md)).
-
-Para probarla tú mismo, [`examples/`](examples/README.md) tiene casos listos para mandar a la API, cada uno con su referencia publicada o calculada a mano, y un script que compara la respuesta con lo esperado. La documentación interactiva de los endpoints está en [`/docs`](https://structai-api-235651108862.us-east1.run.app/docs).
 
 ## Catálogo de motores
 
