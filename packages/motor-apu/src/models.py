@@ -34,6 +34,7 @@ class CategoriaObrero(str, Enum):
     SOLDADOR      = "Soldador"
     ELECTRICISTA  = "Electricista"
     TECNICO       = "Técnico especializado"
+    ACERO_DESTAJO = "Cuadrilla de acero a destajo"   # #528: precio por kg colocado, sin prestaciones
 
 
 @dataclass

@@ -75,6 +75,7 @@ class ProyectoPortico:
     preseleccion: Optional[int] = None          # None = diseño exacto de todas; K = recorrer por proxy hasta reunir K diseños factibles
     factor_precio_barra_grande: float = 1.0     # #460 F4: multiplica el precio del acero longitudinal de #9 en adelante
     traslapo_columnas: bool = True              # #460: un traslapo clase B en tracción por barra y por piso en el costo (por defecto desde la decisión de Wilmer, 2026-12-04)
+    mano_obra_acero: Optional[object] = None    # #528 F1: motor-apu `ManoObraAcero` (destajo COP/kg o jornal kg/día) sumada a la cuadrilla por ml; None = solo la cuadrilla por ml
 
 
 @dataclass(frozen=True)
@@ -228,7 +229,8 @@ def _costo_nivel(p: ProyectoPortico, d) -> float:
             recubrimiento_m=p.recubrimiento_mm / 1000,
             refuerzo_longitudinal=_cant.RefuerzoLongitudinal(d.n_sup + d.n_inf, d.dia),
             estribos=_cant.Estribos(d.estribo_dia, L / (n_est - 1), longitud_ganchos_m=l_gan))   # separación equivalente
-        total += _cant.calcular_apu_dinamico(geo, calidad_concreto=p.calidad_concreto, run_montecarlo=False).costo_directo
+        total += _cant.calcular_apu_dinamico(geo, calidad_concreto=p.calidad_concreto, run_montecarlo=False,
+                                             mano_obra_acero=p.mano_obra_acero).costo_directo
     return total
 
 
@@ -268,7 +270,8 @@ def _precios_relativos(p: ProyectoPortico) -> float:
         geo = _cant.GeometriaElementoConcreto(
             tipo=_cant.TipoElementoConcreto.VIGA, base_m=b, altura_m=h, longitud_m=L, recubrimiento_m=p.recubrimiento_mm / 1000,
             refuerzo_longitudinal=_cant.RefuerzoLongitudinal(n, "5"), estribos=_cant.Estribos("3", 0.15))
-        return _cant.calcular_apu_dinamico(geo, calidad_concreto=p.calidad_concreto, run_montecarlo=False).costo_directo
+        return _cant.calcular_apu_dinamico(geo, calidad_concreto=p.calidad_concreto, run_montecarlo=False,
+                                           mano_obra_acero=p.mano_obra_acero).costo_directo
 
     base = costo(0.30, 0.50, 4)
     d_conc = (costo(0.30, 0.60, 4) - base) / (0.30 * 0.10)          # costo por m² de sección de concreto
