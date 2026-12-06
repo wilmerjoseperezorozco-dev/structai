@@ -1,0 +1,210 @@
+{
+ "preregistro": "#541 comentario F0 (2026-12-06) + enmienda 1",
+ "errores": [],
+ "H1": {
+  "n": 25,
+  "ahorro_mediano": 0.0,
+  "ic95": [
+   0.0,
+   0.0
+  ],
+  "rango": [
+   0.0,
+   0.03750662436331398
+  ],
+  "optimo_rectangular": {
+   "k": 6,
+   "n": 25
+  },
+  "orientacion": {
+   "x": 4,
+   "y": 2
+  },
+  "b_mas_caro_que_a": [],
+  "a_pasa": false,
+  "b_pasa": false,
+  "pasa": false
+ },
+ "H2": {
+  "n_alta": 24,
+  "n_baja": 1,
+  "mediana_alta": 0.0,
+  "mediana_baja": 0.0,
+  "pasa": false,
+  "evaluable": false,
+  "spearman_asimetria_ahorro": 0.4479159937263392
+ },
+ "sensibilidad_recargo": {
+  "0 %": {
+   "n": 25,
+   "ahorro_mediano": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ],
+   "optimo_rectangular": {
+    "k": 6,
+    "n": 25
+   }
+  },
+  "10 %": {
+   "n": 25,
+   "ahorro_mediano": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ],
+   "optimo_rectangular": {
+    "k": 6,
+    "n": 25
+   }
+  },
+  "15 %": {
+   "n": 25,
+   "ahorro_mediano": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ],
+   "optimo_rectangular": {
+    "k": 6,
+    "n": 25
+   }
+  },
+  "20 %": {
+   "n": 25,
+   "ahorro_mediano": 0.0,
+   "ic95": [
+    0.0,
+    0.0
+   ],
+   "optimo_rectangular": {
+    "k": 5,
+    "n": 25
+   }
+  }
+ },
+ "solo_material": {
+  "n": 25,
+  "ahorro_mediano": 0.0,
+  "ic95": [
+   0.0,
+   0.0
+  ],
+  "optimo_rectangular": {
+   "k": 6,
+   "n": 25
+  },
+  "orientacion": {
+   "x": 4,
+   "y": 2
+  }
+ },
+ "tiempo_s": {
+  "mediana": 554.8,
+  "max": 1665.2
+ },
+ "evaluaciones_diseno": 7998,
+ "por_edificio": {
+  "554": {
+   "ahorro": 0.0,
+   "asimetria": 1.1111
+  },
+  "1290": {
+   "ahorro": 0.0,
+   "asimetria": 1.5
+  },
+  "1178": {
+   "ahorro": 0.0,
+   "asimetria": 1.8
+  },
+  "106": {
+   "ahorro": 0.0375,
+   "asimetria": 2.0
+  },
+  "1413": {
+   "ahorro": 0.0,
+   "asimetria": 2.0
+  },
+  "802": {
+   "ahorro": 0.0,
+   "asimetria": 1.25
+  },
+  "346": {
+   "ahorro": 0.0,
+   "asimetria": 1.65
+  },
+  "730": {
+   "ahorro": 0.0,
+   "asimetria": 1.25
+  },
+  "842": {
+   "ahorro": 0.0,
+   "asimetria": 1.5
+  },
+  "414": {
+   "ahorro": 0.0,
+   "asimetria": 1.375
+  },
+  "1762": {
+   "ahorro": 0.0,
+   "asimetria": 1.875
+  },
+  "1674": {
+   "ahorro": 0.0,
+   "asimetria": 1.6667
+  },
+  "1106": {
+   "ahorro": 0.0,
+   "asimetria": 1.7778
+  },
+  "898": {
+   "ahorro": 0.0,
+   "asimetria": 2.3077
+  },
+  "1278": {
+   "ahorro": 0.0018,
+   "asimetria": 3.3333
+  },
+  "1729": {
+   "ahorro": 0.0,
+   "asimetria": 2.3636
+  },
+  "273": {
+   "ahorro": 0.0,
+   "asimetria": 1.3333
+  },
+  "910": {
+   "ahorro": 0.0,
+   "asimetria": 2.25
+  },
+  "129": {
+   "ahorro": 0.0232,
+   "asimetria": 2.5926
+  },
+  "1701": {
+   "ahorro": 0.0,
+   "asimetria": 1.6667
+  },
+  "2014": {
+   "ahorro": 0.0,
+   "asimetria": 1.25
+  },
+  "1520": {
+   "ahorro": 0.005,
+   "asimetria": 1.5556
+  },
+  "544": {
+   "ahorro": 0.0032,
+   "asimetria": 2.0
+  },
+  "1614": {
+   "ahorro": 0.0375,
+   "asimetria": 2.0
+  },
+  "831": {
+   "ahorro": 0.0,
+   "asimetria": 1.8056
+  }
+ }
+}
