@@ -211,11 +211,67 @@ _RENDIMIENTO_ML_DIA = {
 _VIBRADOR_DIA_POR_ML = 0.08
 
 
+# ── Mano de obra del acero (#528 F1) ──
+# Fuente: datos de campo de Wilmer (costa Caribe, 2026-12-04), registrados en el issue #528; son rangos reportados, no
+# medidos. Destajo 800–1.500 COP/kg (figurado, corte e instalación, 1 oficial + 1 ayudante). La regla por tipo de barra es
+# propia y declarada antes del barrido: las barras delgadas y los estribos llevan más cortes, dobleces y amarres por kg.
+TARIFA_DESTAJO_LONGITUDINAL_COP_KG = 1150.0   # punto medio de 800–1.500, barras longitudinales de 1/2" o más
+TARIFA_DESTAJO_ESTRIBOS_COP_KG = 1500.0       # extremo alto: estribos, ganchos y barras de 3/8" o menos
+# Rendimiento a jornal (kg/día, 1 oficial + 1 ayudante, 8 h): punto medio de los rangos de Wilmer.
+# columna 120–180 en obra / 220–300 figurado en planta; viga 120–160 / 200–280.
+FACTOR_PRESTACIONES = ManoObraItem.__dataclass_fields__["factor_prestaciones"].default   # el mismo del APU
+RENDIMIENTO_ACERO_KG_DIA = {
+    (TipoElementoConcreto.COLUMNA, "obra"): 150.0, (TipoElementoConcreto.COLUMNA, "planta"): 260.0,
+    (TipoElementoConcreto.VIGA, "obra"): 140.0, (TipoElementoConcreto.VIGA, "planta"): 240.0,
+}
+
+
+@dataclass(frozen=True)
+class ManoObraAcero:
+    """Cómo se cobra la mano de obra del acero, aparte de la cuadrilla por ml (que queda para formaleta, colocación del
+    concreto y vibrado, interpretación declarada en #528).
+
+    modo "destajo": tarifa COP/kg sobre los kg colocados (sin desperdicio ni prestaciones: es un precio por obra hecha).
+    modo "jornal": 1 oficial + 1 ayudante con el jornal y las prestaciones del catálogo y `RENDIMIENTO_ACERO_KG_DIA`.
+    """
+    modo: str = "destajo"
+    tarifa_longitudinal_cop_kg: float = TARIFA_DESTAJO_LONGITUDINAL_COP_KG
+    tarifa_estribos_cop_kg: float = TARIFA_DESTAJO_ESTRIBOS_COP_KG
+    origen: str = "obra"
+
+    def __post_init__(self) -> None:
+        if self.modo not in ("destajo", "jornal"):
+            raise ValueError("mano_obra_acero.modo debe ser 'destajo' o 'jornal'")
+        if self.origen not in ("obra", "planta"):
+            raise ValueError("mano_obra_acero.origen debe ser 'obra' o 'planta'")
+        for t in (self.tarifa_longitudinal_cop_kg, self.tarifa_estribos_cop_kg):
+            if not (math.isfinite(t) and t > 0):
+                raise ValueError("Las tarifas de destajo deben ser positivas y finitas")
+
+    def tarifa_longitudinal(self, diametro_pulg: str) -> float:
+        """Barras longitudinales #3 (3/8") o menores van a la tarifa de estribos (regla declarada en #528)."""
+        return self.tarifa_estribos_cop_kg if int(diametro_pulg) <= 3 else self.tarifa_longitudinal_cop_kg
+
+
+def costo_mano_obra_acero(tipo: TipoElementoConcreto, kg_longitudinal: float, kg_estribos: float,
+                          diametro_longitudinal: Optional[str], mo: ManoObraAcero) -> float:
+    """COP de mano de obra del acero de un elemento (o de unos kg sueltos, como los de un traslapo)."""
+    if kg_longitudinal < 0 or kg_estribos < 0:
+        raise ValueError("Los kg de acero no pueden ser negativos")
+    if mo.modo == "destajo":
+        t_long = mo.tarifa_longitudinal(diametro_longitudinal) if diametro_longitudinal else mo.tarifa_longitudinal_cop_kg
+        return kg_longitudinal * t_long + kg_estribos * mo.tarifa_estribos_cop_kg
+    rend = RENDIMIENTO_ACERO_KG_DIA[(tipo, mo.origen)]
+    jornal = (S["OFICIAL"] + S["AYUDANTE"]) * FACTOR_PRESTACIONES
+    return (kg_longitudinal + kg_estribos) / rend * jornal
+
+
 def calcular_apu_dinamico(
     geo: GeometriaElementoConcreto,
     calidad_concreto: str = "3000",
     aiu: Optional[AIU] = None,
     run_montecarlo: bool = True,
+    mano_obra_acero: Optional[ManoObraAcero] = None,
 ) -> APUResult:
     """Calcula el APU completo (materiales + mano de obra + equipo +
     Monte Carlo) de una columna o viga de concreto reforzado a partir de
@@ -269,6 +325,17 @@ def calcular_apu_dinamico(
         ManoObraItem(CategoriaObrero.OFICIAL, 1.0, rendimiento_efectivo, S["OFICIAL"]),
         ManoObraItem(CategoriaObrero.AYUDANTE, 2.0, rendimiento_efectivo, S["AYUDANTE"]),
     ]
+    if mano_obra_acero is not None and cant.peso_acero_total_kg > 0:
+        dia_long = geo.refuerzo_longitudinal.diametro_pulg if geo.refuerzo_longitudinal else None
+        if mano_obra_acero.modo == "destajo":
+            costo = costo_mano_obra_acero(geo.tipo, cant.peso_acero_longitudinal_kg, cant.peso_acero_estribos_kg,
+                                          dia_long, mano_obra_acero)
+            # Precio por obra hecha: un "jornal" igual al costo total con rendimiento 1 elemento/día y sin prestaciones.
+            mano_obra.append(ManoObraItem(CategoriaObrero.ACERO_DESTAJO, 1.0, 1.0, costo, factor_prestaciones=1.0))
+        else:
+            rend_elem = RENDIMIENTO_ACERO_KG_DIA[(geo.tipo, mano_obra_acero.origen)] / cant.peso_acero_total_kg
+            mano_obra.append(ManoObraItem(CategoriaObrero.OFICIAL, 1.0, rend_elem, S["OFICIAL"]))
+            mano_obra.append(ManoObraItem(CategoriaObrero.AYUDANTE, 1.0, rend_elem, S["AYUDANTE"]))
     equipo = [
         EquipoItem(
             "VIB", "Vibrador de concreto a gasolina", UnidadMedida.DIA,

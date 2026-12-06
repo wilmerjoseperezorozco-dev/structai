@@ -12,7 +12,7 @@ Análisis de precios unitarios (APU) con el catálogo Construdata 2026, desglose
 | Normas y métodos | Catálogo Construdata 2026 (Barranquilla) |
 | Endpoints | 5 (3 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 65 funciones en 6 archivos |
+| Pruebas del paquete | 74 funciones en 7 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
