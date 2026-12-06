@@ -65,8 +65,9 @@ def window(tiles, lat, lon, radius):
     return z, transform
 
 
-def delineate(tiles, lat, lon, code, radius, workspace, mask_dir):
-    dem, transform = window(tiles, lat, lon, radius)
+def delineate(tiles, lat, lon, code, radius, workspace, mask_dir, search_radius=1500,
+              dem_window=None):
+    dem, transform = dem_window if dem_window is not None else window(tiles, lat, lon, radius)
     width, height = dem.shape[1], dem.shape[0]
     col, row = ~transform * (lon, lat)
     dy = abs(transform.e) * METERS_PER_DEGREE
@@ -75,7 +76,8 @@ def delineate(tiles, lat, lon, code, radius, workspace, mask_dir):
     raster = workspace / "window.f32"
     mask_path = workspace / "mask.bin"
     config.write_text(json.dumps(dict(width=width, height=height, originRow=row-.5,
-                                      originCol=col-.5, dy=dy, dx=dx)), encoding="utf-8")
+                                      originCol=col-.5, dy=dy, dx=dx,
+                                      searchRadius=search_radius)), encoding="utf-8")
     np.asarray(dem, dtype="<f4").tofile(raster)
     kernel = Path(__file__).with_name("flujo_d8_156.cjs")
     result = subprocess.run(["node", str(kernel), str(config), str(raster), str(mask_path)],
@@ -97,7 +99,8 @@ def delineate(tiles, lat, lon, code, radius, workspace, mask_dir):
     out_lon, out_lat = transform * (flow["col"] + .5, flow["row"] + .5)
     fields.update(area_km2=area, celdas=flow["count"], celdas_cerca_borde_nodata=edge_near,
                   distancia_ajuste_m=flow["distance"], elevacion_ajuste_m=flow["elevation"],
-                  salida_x=round(out_lon / RESOLUTION), salida_y=round(out_lat / RESOLUTION))
+                  salida_x=round(out_lon / RESOLUTION), salida_y=round(out_lat / RESOLUTION),
+                  _salida_lon=out_lon, _salida_lat=out_lat)
     if mask_dir:
         mask_dir.mkdir(parents=True, exist_ok=True)
         cropped = mask[rr.min():rr.max()+1, cc.min():cc.max()+1]
@@ -150,7 +153,7 @@ def main():
                       "diferencia_relativa_area": relative, "ventanas": runs}
             # Excluir índices de ubicación derivados en la salida publicable.
             for run in runs:
-                for key in ("salida_x", "salida_y"):
+                for key in ("salida_x", "salida_y", "_salida_lon", "_salida_lat"):
                     run.pop(key, None)
             rows.append(record)
             areas[basin]["total"] += 1

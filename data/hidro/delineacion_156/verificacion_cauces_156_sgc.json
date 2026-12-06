@@ -1,0 +1,452 @@
+{
+  "red": "https://srvags.sgc.gov.co/arcprod/rest/services/Hosted/CartografiaBase/FeatureServer",
+  "capas": [
+    3,
+    5
+  ],
+  "resultados": [
+    {
+      "codigo": "0011027030",
+      "corriente_ideam": "ATRATO",
+      "variacion_relativa_area": 0.02273144312852141,
+      "misma_componente_500_1500": true,
+      "admitida_537": true,
+      "motivos": [],
+      "capas_conteos": {
+        "3": 6,
+        "5": 1
+      },
+      "errores_consulta": {},
+      "radios": [
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 193.34694363411276,
+          "celdas": 22639,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 0,
+          "elevacion_ajuste_m": 1542.3533935546875,
+          "radio_ajuste_m": 0,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO ATRATO",
+          "distancia_red_m": 64.4,
+          "capa": 5,
+          "objectid": 2059,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 194.62815196343792,
+          "celdas": 22789,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 459.43908772338796,
+          "elevacion_ajuste_m": 1526.8154296875,
+          "radio_ajuste_m": 500,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO ATRATO",
+          "distancia_red_m": 66.9,
+          "capa": 5,
+          "objectid": 2059,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 199.15523792814878,
+          "celdas": 23319,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 1486.7483163184866,
+          "elevacion_ajuste_m": 1509.139404296875,
+          "radio_ajuste_m": 1500,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO ATRATO",
+          "distancia_red_m": 23.7,
+          "capa": 5,
+          "objectid": 2059,
+          "alternativas": []
+        }
+      ]
+    },
+    {
+      "codigo": "0021057020",
+      "corriente_ideam": "BEDON",
+      "variacion_relativa_area": 0.08529309233912918,
+      "misma_componente_500_1500": null,
+      "admitida_537": false,
+      "motivos": [
+        "cauce_no_identificado_sin_ambiguedad_en_los_tres_radios",
+        "misma_componente_no_demostrada"
+      ],
+      "capas_conteos": {
+        "3": 10,
+        "5": 0
+      },
+      "errores_consulta": {},
+      "radios": [
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 0.06863444258191498,
+          "celdas": 8,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 0,
+          "elevacion_ajuste_m": 2628.033203125,
+          "radio_ajuste_m": 0,
+          "estado_red": "identificado",
+          "nombre_red": "Río Bedón",
+          "distancia_red_m": 148.6,
+          "capa": 3,
+          "objectid": 415841,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 116.11129455139923,
+          "celdas": 13534,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 439.2135135974402,
+          "elevacion_ajuste_m": 2611.8955078125,
+          "radio_ajuste_m": 500,
+          "estado_red": "sin_geometria_a_150m"
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 126.93825047011418,
+          "celdas": 14796,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 1430.134587937355,
+          "elevacion_ajuste_m": 2523.527099609375,
+          "radio_ajuste_m": 1500,
+          "estado_red": "identificado",
+          "nombre_red": "Río Bedón",
+          "distancia_red_m": 44.2,
+          "capa": 3,
+          "objectid": 415841,
+          "alternativas": []
+        }
+      ]
+    },
+    {
+      "codigo": "0035197030",
+      "corriente_ideam": "UNETE",
+      "variacion_relativa_area": 0.005709189259733654,
+      "misma_componente_500_1500": false,
+      "admitida_537": false,
+      "motivos": [
+        "cauce_no_identificado_sin_ambiguedad_en_los_tres_radios",
+        "misma_componente_no_demostrada"
+      ],
+      "capas_conteos": {
+        "3": 10,
+        "5": 1
+      },
+      "errores_consulta": {},
+      "radios": [
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 0.017102544161070987,
+          "celdas": 2,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 0,
+          "elevacion_ajuste_m": 294.480712890625,
+          "radio_ajuste_m": 0,
+          "estado_red": "identificado",
+          "nombre_red": "Río Unete",
+          "distancia_red_m": 22.9,
+          "capa": 3,
+          "objectid": 405425,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 250.19591022209093,
+          "celdas": 29261,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 438.9034820957656,
+          "elevacion_ajuste_m": 285.5660400390625,
+          "radio_ajuste_m": 500,
+          "estado_red": "nombre_ambiguo",
+          "nombre_red": "",
+          "distancia_red_m": 72.4,
+          "capa": 3,
+          "objectid": 405353,
+          "alternativas": [
+            "Río Unete"
+          ]
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 251.63252794805157,
+          "celdas": 29429,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 1484.1596600058824,
+          "elevacion_ajuste_m": 276.45697021484375,
+          "radio_ajuste_m": 1500,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO UNETE",
+          "distancia_red_m": 131.6,
+          "capa": 5,
+          "objectid": 1779,
+          "alternativas": []
+        }
+      ]
+    },
+    {
+      "codigo": "0035197040",
+      "corriente_ideam": "CHARTE",
+      "variacion_relativa_area": 0.013509192383246793,
+      "misma_componente_500_1500": false,
+      "admitida_537": false,
+      "motivos": [
+        "cauce_no_identificado_sin_ambiguedad_en_los_tres_radios",
+        "misma_componente_no_demostrada"
+      ],
+      "capas_conteos": {
+        "3": 17,
+        "5": 1
+      },
+      "errores_consulta": {},
+      "radios": [
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 327.0433525234296,
+          "celdas": 38256,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 0,
+          "elevacion_ajuste_m": 289.3209533691406,
+          "radio_ajuste_m": 0,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO CHARTE",
+          "distancia_red_m": 95.0,
+          "capa": 5,
+          "objectid": 1780,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 327.17160630197105,
+          "celdas": 38271,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 388.1588234129061,
+          "elevacion_ajuste_m": 284.6438293457031,
+          "radio_ajuste_m": 500,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO CHARTE",
+          "distancia_red_m": 122.1,
+          "capa": 5,
+          "objectid": 1780,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 331.65195638505696,
+          "celdas": 38795,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 1495.7291718271413,
+          "elevacion_ajuste_m": 274.0101318359375,
+          "radio_ajuste_m": 1500,
+          "estado_red": "nombre_ambiguo",
+          "nombre_red": "",
+          "distancia_red_m": 149.0,
+          "capa": 3,
+          "objectid": 405638,
+          "alternativas": [
+            "RÍO CHARTE"
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": "0046037010",
+      "corriente_ideam": "ESMERALDA",
+      "variacion_relativa_area": 0.9907805139237391,
+      "misma_componente_500_1500": null,
+      "admitida_537": false,
+      "motivos": [
+        "cauce_no_identificado_sin_ambiguedad_en_los_tres_radios",
+        "misma_componente_no_demostrada",
+        "area_500_1500_no_cumple",
+        "borde_nodata_o_area_menor_en_500_1500"
+      ],
+      "capas_conteos": {
+        "3": 10,
+        "5": 0
+      },
+      "errores_consulta": {},
+      "radios": [
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 0.025747069124640205,
+          "celdas": 3,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 0,
+          "elevacion_ajuste_m": 280.2271728515625,
+          "radio_ajuste_m": 0,
+          "estado_red": "sin_geometria_a_150m"
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 0.6608409625033943,
+          "celdas": 77,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 494.37927364242,
+          "elevacion_ajuste_m": 265.22900390625,
+          "radio_ajuste_m": 500,
+          "estado_red": "sin_geometria_a_150m"
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 71.6787201626119,
+          "celdas": 8352,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 1490.1601293671165,
+          "elevacion_ajuste_m": 262.7354736328125,
+          "radio_ajuste_m": 1500,
+          "estado_red": "sin_nombre",
+          "nombre_red": "",
+          "distancia_red_m": 94.7,
+          "capa": 3,
+          "objectid": 393664,
+          "alternativas": []
+        }
+      ]
+    },
+    {
+      "codigo": "0047017070",
+      "corriente_ideam": "PUTUMAYO",
+      "variacion_relativa_area": 0.07477419848047029,
+      "misma_componente_500_1500": true,
+      "admitida_537": true,
+      "motivos": [],
+      "capas_conteos": {
+        "3": 10,
+        "5": 3
+      },
+      "errores_consulta": {},
+      "radios": [
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 0.025754217958762874,
+          "celdas": 3,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 0,
+          "elevacion_ajuste_m": 2088.349853515625,
+          "radio_ajuste_m": 0,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO PUTUMAYO",
+          "distancia_red_m": 0.8,
+          "capa": 5,
+          "objectid": 2856,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 474.19201659104846,
+          "celdas": 55238,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 401.63548490354555,
+          "elevacion_ajuste_m": 2062.287841796875,
+          "radio_ajuste_m": 500,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO PUTUMAYO",
+          "distancia_red_m": 35.5,
+          "capa": 5,
+          "objectid": 2856,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 512.5149080497613,
+          "celdas": 59702,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 1495.2493612735261,
+          "elevacion_ajuste_m": 2047.42138671875,
+          "radio_ajuste_m": 1500,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO PUTUMAYO",
+          "distancia_red_m": 1.7,
+          "capa": 5,
+          "objectid": 2856,
+          "alternativas": []
+        }
+      ]
+    },
+    {
+      "codigo": "0047017150",
+      "corriente_ideam": "GUINEO",
+      "variacion_relativa_area": 0.9868202163546114,
+      "misma_componente_500_1500": null,
+      "admitida_537": false,
+      "motivos": [
+        "cauce_no_identificado_sin_ambiguedad_en_los_tres_radios",
+        "misma_componente_no_demostrada",
+        "area_500_1500_no_cumple"
+      ],
+      "capas_conteos": {
+        "3": 4,
+        "5": 2
+      },
+      "errores_consulta": {},
+      "radios": [
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 0.017171050636060475,
+          "celdas": 2,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 0,
+          "elevacion_ajuste_m": 303.0946960449219,
+          "radio_ajuste_m": 0,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO GUINEO",
+          "distancia_red_m": 55.7,
+          "capa": 5,
+          "objectid": 2790,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 5.091210655625438,
+          "celdas": 593,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 488.3697850596644,
+          "elevacion_ajuste_m": 296.9510803222656,
+          "radio_ajuste_m": 500,
+          "estado_red": "identificado",
+          "nombre_red": "RÍO GUINEO",
+          "distancia_red_m": 56.4,
+          "capa": 5,
+          "objectid": 2790,
+          "alternativas": []
+        },
+        {
+          "radio_km": 80,
+          "estado": "delineada",
+          "area_km2": 386.2893953806873,
+          "celdas": 44995,
+          "celdas_cerca_borde_nodata": 0,
+          "distancia_ajuste_m": 1494.3286787284867,
+          "elevacion_ajuste_m": 297.818115234375,
+          "radio_ajuste_m": 1500,
+          "estado_red": "sin_geometria_a_150m"
+        }
+      ]
+    }
+  ]
+}

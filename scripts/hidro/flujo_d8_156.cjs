@@ -1,7 +1,8 @@
 // Priority-Flood and D8 on a finite DEM window, with open missing-data boundaries.
 const fs = require('node:fs');
 const [configPath, demPath, maskPath] = process.argv.slice(2);
-const { width, height, originRow, originCol, dy, dx } = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+const { width, height, originRow, originCol, dy, dx, searchRadius = 1500 } =
+  JSON.parse(fs.readFileSync(configPath, 'utf8'));
 const bytes = fs.readFileSync(demPath);
 const size = width * height;
 if (bytes.length !== size * 4) throw new Error('DEM binary size does not match its window');
@@ -88,16 +89,22 @@ for (let k = n - 1; k >= 0; k--) {
   if (j >= 0) acc[j] += acc[i];
 }
 let outlet = -1, distance = Infinity;
-const search = 1500;
-for (let r = Math.max(0, Math.floor(originRow - search / dy)); r <= Math.min(height - 1, originRow + search / dy); r++) {
-  for (let c = Math.max(0, Math.floor(originCol - search / dx)); c <= Math.min(width - 1, originCol + search / dx); c++) {
+for (let r = Math.max(0, Math.floor(originRow - searchRadius / dy)); r <= Math.min(height - 1, originRow + searchRadius / dy); r++) {
+  for (let c = Math.max(0, Math.floor(originCol - searchRadius / dx)); c <= Math.min(width - 1, originCol + searchRadius / dx); c++) {
     const i = r * width + c;
     const d = Math.hypot((r - originRow) * dy, (c - originCol) * dx);
-    if (d > search || !acc[i]) continue;
+    if (d > searchRadius || !acc[i]) continue;
     if (outlet < 0 || acc[i] > acc[outlet] || (acc[i] === acc[outlet] && d < distance)) {
       outlet = i;
       distance = d;
     }
+  }
+}
+if (searchRadius === 0) {
+  const r = Math.floor(originRow + .5), c = Math.floor(originCol + .5);
+  if (r >= 0 && r < height && c >= 0 && c < width && acc[r * width + c]) {
+    outlet = r * width + c;
+    distance = 0;
   }
 }
 if (outlet < 0) {

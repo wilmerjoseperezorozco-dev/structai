@@ -45,3 +45,60 @@ Entorno usado: Python 3.12.10, Rasterio 1.5.2, NumPy 2.5.5, SciPy 1.18.1, Shapel
 > produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
 
 [Ficha de Copernicus](https://doi.org/10.5270/ESA-c5d3d65)
+
+## Verificación de cauce y admisión a #537
+
+Se fijó la [regla antes de repetir el ajuste](https://github.com/wilmerjoseperezorozco-dev/structai/issues/156#issuecomment-7465020471). Radio cero usa la celda de la estación. En 500 y 1.500 m se usa la celda de mayor acumulación en el radio. La red más próxima se identifica sin filtrar por el nombre IDEAM, con tolerancia de 150 m. Un nombre distinto o ausente a menos de 50 m de diferencia deja la identificación ambigua. Para admitir, se exige identificación en los tres radios, continuidad del tramo a 500 y 1.500 m, cobertura y área mínima en esas dos máscaras, y `|A500 − A1500| / A1500 < 0,10`.
+
+El IGAC 1:25.000 no completó todas sus capas para ninguna estación. Se registró la [fuente alternativa antes del contraste](https://github.com/wilmerjoseperezorozco-dev/structai/issues/156#issuecomment-7465072879). El resultado de admisión usa [drenaje sencillo](https://srvags.sgc.gov.co/arcprod/rest/services/Hosted/CartografiaBase/FeatureServer/3) y [drenaje doble](https://srvags.sgc.gov.co/arcprod/rest/services/Hosted/CartografiaBase/FeatureServer/5) de la cartografía 1:100.000 publicada por el SGC. Las geometrías se consultaron en memoria y no se distribuyen. Las áreas de 1.500 m reprodujeron las siete del piloto original.
+
+| Estación | IDEAM | Red a 0 m | Red a 500 m | Red a 1.500 m | Variación 500–1.500 m | Admisión |
+|---|---|---|---|---|---:|---|
+| `0011027030` | ATRATO | RÍO ATRATO | RÍO ATRATO | RÍO ATRATO | 2,27 % | Sí |
+| `0021057020` | BEDON | Río Bedón | Sin geometría a 150 m | Río Bedón | 8,53 % | Pendiente |
+| `0035197030` | UNETE | Río Unete | Tramo sin nombre (ambiguo) | RÍO UNETE | 0,57 % | Pendiente |
+| `0035197040` | CHARTE | RÍO CHARTE | RÍO CHARTE | Tramo sin nombre (ambiguo) | 1,35 % | Pendiente |
+| `0046037010` | ESMERALDA | Sin geometría a 150 m | Sin geometría a 150 m | Tramo sin nombre (sin nombre) | 99,08 % | Pendiente |
+| `0047017070` | PUTUMAYO | RÍO PUTUMAYO | RÍO PUTUMAYO | RÍO PUTUMAYO | 7,48 % | Sí |
+| `0047017150` | GUINEO | RÍO GUINEO | RÍO GUINEO | Sin geometría a 150 m | 98,68 % | Pendiente |
+
+**Cumplen Atrato y Putumayo.** Atrato pasa de 194,63 a 199,16 km² entre 500 y 1.500 m. Putumayo pasa de 474,19 a 512,51 km². La celda sin ajuste de Putumayo produce apenas 0,03 km², aun cuando el nombre cartográfico coincide. Ese resultado muestra que nombrar el cauce y conectar la celda al drenaje son verificaciones distintas. Los dos códigos pueden pasar a la preparación de #537 con esa salvedad. El conjunto de calibración todavía no cambia.
+
+Bedón, Unete y Charte pasan el filtro de área, pero les falta identificación inequívoca o continuidad en uno de los radios. Esmeralda y Guineo fallan además por diferencias de área superiores al 98 %. En Guineo, el intento parcial del IGAC identificó una geometría ambigua a radio cero y no recuperó una identificación inequívoca para los otros radios. La estación queda pendiente en ambas referencias.
+
+## Diagnóstico de las 19 exclusiones originales
+
+Se volvieron a contrastar las máscaras originales contra el límite exterior de cada ventana y contra los huecos internos del relieve. Los pares de la tabla cuentan celdas próximas al borde exterior **/ NoData interno**. Una misma celda puede aparecer en ambos conteos. En las 38 máscaras la unión de los dos conteos reproduce exactamente el filtro original.
+
+| Estación | Área hidrográfica | Área 40 km (km²) | Área 80 km (km²) | Celdas 40 km borde / NoData | Celdas 80 km borde / NoData | Motivo original |
+|---|---|---:|---:|---:|---:|---|
+| `0011077010` | Caribe | 2084,5 | 7999,5 | 585 / 315 | 368 / 595 | Borde o NoData, Área inestable |
+| `0035097090` | Orinoco | 493,7 | 1147,0 | 93 / 0 | 264 / 0 | Borde o NoData, Área inestable |
+| `0035217010` | Orinoco | 887,2 | 1105,0 | 443 / 0 | 0 / 0 | Borde o NoData, Área inestable |
+| `0035217030` | Orinoco | 940,0 | 1059,3 | 161 / 0 | 0 / 0 | Borde o NoData, Área inestable |
+| `0035217060` | Orinoco | 1357,1 | 1403,1 | 460 / 0 | 0 / 0 | Borde o NoData |
+| `0044017110` | Amazonas | 1152,7 | 4037,2 | 570 / 0 | 917 / 0 | Borde o NoData, Área inestable |
+| `0044037050` | Amazonas | 1024,4 | 1572,2 | 442 / 0 | 0 / 0 | Borde o NoData, Área inestable |
+| `0044037090` | Amazonas | 1,5 | 1,4 | 0 / 0 | 0 / 0 | Área <5 km² |
+| `0044037100` | Amazonas | 538,3 | 650,0 | 299 / 0 | 0 / 0 | Borde o NoData, Área inestable |
+| `0046017010` | Amazonas | 1136,4 | 3100,1 | 495 / 0 | 830 / 0 | Borde o NoData, Área inestable |
+| `0046037060` | Amazonas | 1412,1 | 2504,5 | 743 / 0 | 0 / 0 | Borde o NoData, Área inestable |
+| `0047017080` | Amazonas | 243,9 | 458,5 | 0 / 0 | 0 / 0 | Área inestable |
+| `0047017160` | Amazonas | 1494,9 | 3486,5 | 1397 / 0 | 157 / 0 | Borde o NoData, Área inestable |
+| `0054017030` | Pacifico | 528,2 | 1790,4 | 76 / 124 | 482 / 754 | Borde o NoData, Área inestable |
+| `0054027020` | Pacifico | 579,5 | 605,3 | 102 / 176 | 0 / 0 | Borde o NoData |
+| `0054027030` | Pacifico | 1347,8 | 4037,0 | 595 / 710 | 729 / 1148 | Borde o NoData, Área inestable |
+| `0054027040` | Pacifico | 1215,1 | 1832,1 | 381 / 0 | 0 / 0 | Borde o NoData, Área inestable |
+| `0054057010` | Pacifico | 2175,8 | 7177,7 | 1116 / 1338 | 898 / 1433 | Borde o NoData, Área inestable |
+| `0054097010` | Pacifico | 1821,8 | 6782,3 | 550 / 709 | 835 / 1037 | Borde o NoData, Área inestable |
+
+**Pacífico, 0 de 6.** Las seis delineaciones llegan a la franja exterior de 40 km. Cuatro siguen cerca de borde y NoData internos a 80 km. Las otras dos se despejan al ampliar. La estación `0054027020` cambia de 579,5 a 605,3 km² y falla por el borde de la ventana pequeña. La `0054027040` pasa de 1.215,1 a 1.832,1 km² y falla además por el cambio de área. El tamaño de ventana y la continuidad del mosaico tienen un efecto observado en el Pacífico. Como la resolución fue la misma en ambas pruebas, esta corrida no estima el efecto de la resolución.
+
+En el conjunto de 19 exclusiones, ocho casos dejaron atrás borde y NoData al ampliar la ventana. A 80 km quedaron nueve cerca del borde, cinco también cerca de NoData interno. De los otros dos casos sin borde ni NoData en ambas ventanas, uno resultó menor de 5 km² y otro tuvo un área inestable. Para separar ventana y resolución en el Pacífico, conviene primero garantizar un mosaico continuo con margen aguas arriba. Después se puede repetir en la misma extensión con rejillas de 1 y 3 segundos de arco.
+
+### Reproducción del contraste y del diagnóstico
+
+```sh
+python scripts/hidro/verificar_cauces_156.py --catalogo catalogo_depurado.csv --teselas ruta/teselas --piloto resultados.json --red sgc --salida verificacion_sgc.json
+python scripts/hidro/diagnosticar_exclusiones_156.py --catalogo catalogo_depurado.csv --teselas ruta/teselas --piloto resultados.json --mascaras mascaras --salida exclusiones.json
+```
