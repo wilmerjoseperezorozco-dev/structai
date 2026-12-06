@@ -81,6 +81,9 @@ NO_VERIFICA = (
     "Deflexiones con aleta de losa, contraflecha o secuencia constructiva: se usa la sección rectangular (conservador).",
     "Irregularidades en planta y altura (A.3.3) más allá de la torsional: se usa φa = φp = φr = 1,0.",
     "Flexión biaxial con superficie de interacción exacta: se usa el contorno lineal (conservador).",
+    "Costo: por defecto solo material (encofrado 23.500/m², sin mano de obra). Con `costo_obra` (#541), por ítems de obra "
+    "de #528 F2 (formaleta todo incluido por m², MO de concreto por m³ y de acero por kg, desperdicios, recargo de cara ≥ "
+    "600 mm en columnas), de una sola fuente de campo.",
 )
 
 
@@ -119,6 +122,43 @@ class VientoB6:
 
 
 @dataclass(frozen=True)
+class CostoObra3D:
+    """#541 paso 3: costo directo por ítems de obra (#528 F2) en lugar de solo material.
+
+    El costo de solo material (`cantidades_costo.costo_co2`) no tiene mano de obra: el encofrado va a 23.500/m² y el
+    concreto sin vaciado, y con eso el perímetro de una columna rectangular casi no se paga. Aquí:
+    - concreto: material con desperdicio + MO de vaciado y vibrado por m³;
+    - acero: material con desperdicio + MO de figurado y amarre por kg;
+    - formaleta: precio todo incluido por m² (madera, tacos, clavos, MO, desencofrado), con recargo en las columnas que
+      tienen alguna cara ≥ cara_ancha_mm (corbatas y tensores centrales, dato de campo de Wilmer 2026-12-06).
+    Parámetros centrales del preregistro de #541 (F0 y enmiendas 1 y 2). Son de una sola fuente de campo, no medidos.
+    """
+    formaleta_cop_m2: float = 45000.0
+    mo_concreto_cop_m3: float = 105000.0
+    mo_acero_cop_kg: float = 900.0
+    desperdicio_concreto: float = 0.05
+    desperdicio_acero: float = 0.07
+    recargo_cara_ancha: float = 0.15
+    cara_ancha_mm: float = 600.0
+
+    def __post_init__(self):
+        for k in ("formaleta_cop_m2", "mo_concreto_cop_m3", "mo_acero_cop_kg", "cara_ancha_mm"):
+            v = getattr(self, k)
+            if not (math.isfinite(v) and v > 0):
+                raise ValueError(f"{k} debe ser finito y positivo")
+        for k in ("desperdicio_concreto", "desperdicio_acero", "recargo_cara_ancha"):
+            v = getattr(self, k)
+            if not (math.isfinite(v) and 0 <= v < 1):
+                raise ValueError(f"{k} debe estar entre 0 y 1")
+
+    def costo(self, q, fc: float, recargo: bool = False) -> float:
+        mat = _cc.costo_co2(_cc.Cantidades(q.volumen_m3 * (1 + self.desperdicio_concreto),
+                                           q.acero_kg * (1 + self.desperdicio_acero), 0.0), fc)[0]
+        form = q.encofrado_m2 * self.formaleta_cop_m2 * (1 + (self.recargo_cara_ancha if recargo else 0.0))
+        return mat + q.volumen_m3 * self.mo_concreto_cop_m3 + q.acero_kg * self.mo_acero_cop_kg + form
+
+
+@dataclass(frozen=True)
 class ProyectoEdificio3D:
     luces_x_m: tuple[float, ...]
     luces_y_m: tuple[float, ...]
@@ -149,6 +189,8 @@ class ProyectoEdificio3D:
     carga_viva_cubierta_kpa: Optional[float] = None
     # #541: lado de la columna paralelo a y de cada piso. None = columnas cuadradas (lado y = columnas_mm).
     columnas_y_mm: Optional[tuple[float, ...]] = None
+    # #541 paso 3: costo por ítems de obra. None = costo de solo material (el de siempre).
+    costo_obra: Optional[CostoObra3D] = None
 
     def __post_init__(self):
         n = len(self.alturas_piso_m)
@@ -228,6 +270,13 @@ class InformeEdificio3D:
 
 
 # ---------------------------------------------------------------------------------------------------- modelo
+def _costo(p, q, recargo: bool = False) -> float:
+    """Costo directo de unas cantidades: solo material (por defecto) o por ítems de obra (`p.costo_obra`, #541)."""
+    if p.costo_obra is None:
+        return _cc.costo_co2(q, p.fc_mpa)[0]
+    return p.costo_obra.costo(q, p.fc_mpa, recargo)
+
+
 def lados_columna(p, piso: int) -> tuple[float, float]:
     """(lado paralelo a x, lado paralelo a y) de la columna del piso, en mm (#541)."""
     cx = p.columnas_mm[piso]
@@ -1039,6 +1088,7 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
     rec = p.recubrimiento_mm
     n = len(p.alturas_piso_m)
     total = _cc.Cantidades(0.0, 0.0, 0.0)
+    costo_total = 0.0                                                # suma por elemento (con recargo de columnas, #541)
     disenos_viga = {}
     for nivel in range(1, n + 1):
         b, h = p.vigas_mm[nivel - 1]
@@ -1060,10 +1110,11 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
             inf.fallas.append(f"Vigas del nivel {nivel} ({b:g}×{h:g} mm): deflexión {peor.demanda:.1f} mm > "
                               f"{peor.capacidad:.1f} mm (C.9.5); aumente la altura de la viga")
         else:
-            qs = [(_cc.costo_co2(_cantidades_vigas(p, m, d, vigas, c, c_y), p.fc_mpa)[0], i) for i, d in enumerate(cand)]
+            qs = [(_costo(p, _cantidades_vigas(p, m, d, vigas, c, c_y)), i) for i, d in enumerate(cand)]
             d = cand[min(qs)[1]]
             q = _cantidades_vigas(p, m, d, vigas, c, c_y)
             total = total + q
+            costo_total += _costo(p, q)
             disenos_viga[nivel] = d
             fila.update(diseno=d, cantidades=q)
         inf.vigas.append(fila)
@@ -1074,6 +1125,7 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
         if c_y != c:
             fila["c_y"] = c_y
         rect = c_y != c or (piso + 1 < n and len(set(lados_columna(p, piso + 1))) > 1)
+        recargo_col = p.costo_obra is not None and max(c, c_y) >= p.costo_obra.cara_ancha_mm
         dem, por_eje, q = _demanda_columnas(p, m, F, C, es_e, res, piso, mat, sis, i_w)
         fila["Q"] = q
         if dem is None:
@@ -1116,7 +1168,7 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
                     if not rn["cumple"]:
                         continue
                     qd = _cc.Cantidades(qd.volumen_m3, qd.acero_kg + kg_n / fila["n"], qd.encofrado_m2)
-                ok.append((_cc.costo_co2(qd, p.fc_mpa)[0], rb, d))
+                ok.append((_costo(p, qd, recargo_col), rb, d))
         fila.update(demanda={"P_max_kn": float(dem.P.max()), "V_kn": dem.V, "delta_s": dem.delta_s,
                              "k_lu_m": dem.k_lu_max_m, "mnb_int": mnn + mnp, "mnb_ext": max(mnn, mnp)})
         if not ok:
@@ -1133,7 +1185,9 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
                 kg_n, rn = refuerzo_nudos_3d(d, dvg, mat, rec, len(m.xs), len(m.ys), p.capacidad)
                 qd = _cc.Cantidades(qd.volumen_m3, qd.acero_kg + kg_n / nq, qd.encofrado_m2)
                 fila["nudo_refuerzo"] = {k: v for k, v in rn.items() if k != "verificaciones"}
-            total = total + _cc.Cantidades(qd.volumen_m3 * nq, qd.acero_kg * nq, qd.encofrado_m2 * nq)
+            q_piso = _cc.Cantidades(qd.volumen_m3 * nq, qd.acero_kg * nq, qd.encofrado_m2 * nq)
+            total = total + q_piso
+            costo_total += _costo(p, q_piso, recargo_col)
             fila.update(diseno=d, biaxial=rb, cantidades=qd)
             cvx = _col.curva(d.h, d.b, d.n_cara, d.dia, d.estribo, rec, mat.fc, mat.fy)
             sup_curva = {"x": cvx, "y": cvx if d.h == d.b else _col.curva(d.b, d.h, d.n_cara, d.dia, d.estribo, rec, mat.fc, mat.fy)}
@@ -1142,6 +1196,9 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
     area = m.xs[-1] * m.ys[-1] * n
     inf.cantidades = {"concreto_m3": total.volumen_m3, "acero_kg": total.acero_kg, "encofrado_m2": total.encofrado_m2,
                       "costo_cop": cop, "co2_kg": co2, "area_construida_m2": area}
+    if p.costo_obra is not None:                                     # #541: costo por ítems; el de material queda aparte
+        inf.cantidades["costo_material_cop"] = cop
+        inf.cantidades["costo_cop"] = costo_total
     if sis["x"]["gobierna_CuTa"] or sis["y"]["gobierna_CuTa"]:
         inf.advertencias.append("El periodo del modelo supera Cu·Ta: la FHE usa el tope Cu·Ta (A.4.2.1; HE1 de #274: 97 % de los pórticos).")
     inf.memoria = memoria(inf, m, nombres)
