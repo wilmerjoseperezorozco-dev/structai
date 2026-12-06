@@ -123,7 +123,7 @@ class ProyectoEdificio3D:
     luces_x_m: tuple[float, ...]
     luces_y_m: tuple[float, ...]
     alturas_piso_m: tuple[float, ...]                  # de abajo hacia arriba
-    columnas_mm: tuple[float, ...]                     # lado de la columna cuadrada de cada piso
+    columnas_mm: tuple[float, ...]                     # lado de la columna paralelo a x de cada piso (cuadrada si no hay columnas_y_mm)
     vigas_mm: tuple[tuple[float, float], ...]          # (b, h) de las vigas de cada nivel (techo de cada piso)
     carga_muerta_kpa: float                            # losa + acabados + muros divisorios (sin vigas ni columnas)
     carga_viva_kpa: float
@@ -147,6 +147,8 @@ class ProyectoEdificio3D:
     # Cubierta liviana (#292): D y L del último nivel (sin vigas ni columnas). None = las mismas de los entrepisos.
     carga_muerta_cubierta_kpa: Optional[float] = None
     carga_viva_cubierta_kpa: Optional[float] = None
+    # #541: lado de la columna paralelo a y de cada piso. None = columnas cuadradas (lado y = columnas_mm).
+    columnas_y_mm: Optional[tuple[float, ...]] = None
 
     def __post_init__(self):
         n = len(self.alturas_piso_m)
@@ -158,8 +160,10 @@ class ProyectoEdificio3D:
             raise ValueError("Alturas positivas y cargas no negativas")
         if min(x for x in (self.carga_muerta_cubierta_kpa, self.carga_viva_cubierta_kpa, 0.0) if x is not None) < 0:
             raise ValueError("Cargas de cubierta no negativas")
-        for (b, h), c in zip(self.vigas_mm, self.columnas_mm):
-            if min(b, h, c) <= 0:
+        if self.columnas_y_mm is not None and len(self.columnas_y_mm) != n:
+            raise ValueError("columnas_y_mm debe tener un valor por piso")
+        for (b, h), c, cy in zip(self.vigas_mm, self.columnas_mm, self.columnas_y_mm or self.columnas_mm):
+            if min(b, h, c, cy) <= 0:
                 raise ValueError("Secciones positivas")
         if self.capacidad not in ("DES", "DMO", "DMI"):
             raise ValueError("capacidad: DES, DMO o DMI")
@@ -224,6 +228,12 @@ class InformeEdificio3D:
 
 
 # ---------------------------------------------------------------------------------------------------- modelo
+def lados_columna(p, piso: int) -> tuple[float, float]:
+    """(lado paralelo a x, lado paralelo a y) de la columna del piso, en mm (#541)."""
+    cx = p.columnas_mm[piso]
+    return cx, (p.columnas_y_mm[piso] if p.columnas_y_mm is not None else cx)
+
+
 def _rect(b, h):
     a, c = max(b, h), min(b, h)
     J = a * c**3 * (1 / 3 - 0.21 * c / a * (1 - c**4 / (12 * a**4)))
@@ -255,11 +265,12 @@ def construir_modelo(p: ProyectoEdificio3D) -> Modelo:
             apoyos.update({k: (True,) * 6 for k in fila.values()})
         else:
             piso = nv - 1
-            c = p.columnas_mm[piso] / 1000
-            Ac, Ic, _, Jc = _rect(c, c)
+            cx, cy = (v / 1000 for v in lados_columna(p, piso))
+            # En una columna, Iz resiste el desplazamiento en X global (peralte cx) e Iy el de Y (peralte cy): portico3d.
+            Ac, Iz_c, Iy_c, Jc = _rect(cy, cx)
             for (i, j), k in fila.items():
                 cd[len(els)] = (0.0, 0.0, -GAMMA_CONCRETO * Ac)
-                els.append(_p3.Elemento3D(prev[(i, j)], k, ec, gc, Ac, FI_COL * Ic, FI_COL * Ic, Jc))
+                els.append(_p3.Elemento3D(prev[(i, j)], k, ec, gc, Ac, FI_COL * Iy_c, FI_COL * Iz_c, Jc))
                 meta.append(("col", piso, i, j))
             b, h = (v / 1000 for v in p.vigas_mm[piso])
             Av, Ivf, Ivd, Jv = _rect(b, h)
@@ -293,7 +304,7 @@ def construir_modelo(p: ProyectoEdificio3D) -> Modelo:
     pesos, pisos = [], []
     for piso in range(n):
         b, h = (v / 1000 for v in p.vigas_mm[piso])
-        col = lambda s: GAMMA_CONCRETO * (p.columnas_mm[s] / 1000) ** 2 * p.alturas_piso_m[s] * nnod  # noqa: E731
+        col = lambda s: GAMMA_CONCRETO * math.prod(lados_columna(p, s)) / 1e6 * p.alturas_piso_m[s] * nnod  # noqa: E731
         qD, qL = cargas_nivel(p, piso + 1)
         w = qD * area + GAMMA_CONCRETO * b * h * long_vigas + 0.5 * col(piso) + (0.5 * col(piso + 1) if piso + 1 < n else 0.0)
         pesos.append(w)
@@ -632,7 +643,7 @@ def _q_casos(k, wD, wL, ncasos, pats, qw=None) -> np.ndarray:
 
 def _demanda_vigas(p, m: Modelo, F, C, nivel: int, pats=(), qw=None, es_w=None):
     piso = nivel - 1
-    c = p.columnas_mm[piso] / 1000
+    cx, cy = (v / 1000 for v in lados_columna(p, piso))
     h = p.vigas_mm[piso][1] / 1000
     vigas = [k for k, t in enumerate(m.meta) if t[0] in ("vx", "vy") and t[1] == nivel]
     m_neg = m_pos_ap = m_pos_vano = v_max = v_grav = v_centro = w_grav = 0.0
@@ -643,6 +654,7 @@ def _demanda_vigas(p, m: Modelo, F, C, nivel: int, pats=(), qw=None, es_w=None):
         L = m.portico.longitud(m.portico.elementos[k])
         wD, wL = m.w_viga[k]
         q = _q_casos(k, wD, wL, len(F), pats, qw)
+        c = cx if m.meta[k][0] == "vx" else cy                       # lado de la columna paralelo a la viga (#541)
         xf = (c / 2, L - c / 2)
         x2h = (min(c / 2 + 2 * h, L / 2), max(L - c / 2 - 2 * h, L / 2))
         xin = np.linspace(c / 2, L - c / 2, 21)[1:-1]
@@ -666,10 +678,12 @@ def _demanda_vigas(p, m: Modelo, F, C, nivel: int, pats=(), qw=None, es_w=None):
     return dem, vigas
 
 
-def _cantidades_vigas(p, m: Modelo, d, vigas, c_mm: float):
+def _cantidades_vigas(p, m: Modelo, d, vigas, c_mm, c_y_mm: Optional[float] = None):
+    """c_mm: lado de la columna paralelo a x; c_y_mm: paralelo a y (None = igual, columna cuadrada)."""
     tot = _cc.Cantidades(0.0, 0.0, 0.0)
     for k in vigas:
-        ln = m.portico.longitud(m.portico.elementos[k]) - c_mm / 1000
+        c_k = c_mm if (c_y_mm is None or m.meta[k][0] == "vx") else c_y_mm
+        ln = m.portico.longitud(m.portico.elementos[k]) - c_k / 1000
         n_est = max(2, _dv.contar_estribos(ln * 1000, d.h, d.s_conf, d.s_centro, d.nivel != "DMI"))
         n_gan = d.ganchos_por_estribo * _dv.contar_estribos_confinamiento(ln * 1000, d.h, d.s_conf)   # #476
         tot = tot + _cc.cantidades_viga(dataclasses.replace(d, n_estribos=n_est, n_ganchos=n_gan), ln, p.recubrimiento_mm)
@@ -682,16 +696,20 @@ def _mn_viga(d, mat, rec) -> tuple[float, float]:
     return _dv._mn_nominal(d.n_sup * a, d.b, dd, mat.fc, mat.fy)[0], _dv._mn_nominal(d.n_inf * a, d.b, dd, mat.fc, mat.fy)[0]
 
 
-def nudos_des_3d(d, c: float, mat, rec: float, h_max_m: float, nx: int, ny: int) -> tuple[float, str]:
+def nudos_des_3d(d, c: float, mat, rec: float, h_max_m: float, nx: int, ny: int,
+                 c_y: Optional[float] = None) -> tuple[float, str]:
     """Mayor utilización Vu/φVn de los nudos DES de un nivel (#418 F3a) y la posición que gobierna. nx, ny: ejes de columna.
 
     Caras confinadas (C.21.7.4.1): las que reciben una viga con bw ≥ 0,75·c; 4 → γ 1,7; 3 o 2 opuestas → 1,2; resto 1,0.
-    Por dirección, nudo interior (viga a ambos lados) con As⁻ + As⁺ y exterior con el mayor; Vcol = ΣMpr/H."""
+    Por dirección, nudo interior (viga a ambos lados) con As⁻ + As⁺ y exterior con el mayor; Vcol = ΣMpr/H.
+    c: lado de la columna paralelo a x; c_y: paralelo a y (None = cuadrada). En la dirección x el nudo tiene hc = c y
+    bc = c_y; las vigas en x llegan a caras de ancho c_y (#541)."""
     a = _vg.AREA_MM2[d.dia]
     as_neg, as_pos = d.n_sup * a, d.n_inf * a
     dd = _dv._d(d.h, d.dia, d.estribo_dia, rec)
     mpr = [_dv._mn_nominal(x, d.b, dd, mat.fc, _nudo.FACTOR_FY_PROBABLE * mat.fy)[0] for x in (as_neg, as_pos)]
-    confina = d.b >= 0.75 * c
+    cy = c if c_y is None else c_y
+    conf_x, conf_y = d.b >= 0.75 * cy, d.b >= 0.75 * c               # vigas en x llegan a caras de ancho cy, y viceversa
     peor, donde = 0.0, ""
     vistos = set()
     for i in range(nx):
@@ -700,18 +718,20 @@ def nudos_des_3d(d, c: float, mat, rec: float, h_max_m: float, nx: int, ny: int)
             if (ax, ay) in vistos:
                 continue
             vistos.add((ax, ay))
-            caras = ax + ay if confina else 0
-            conf = ("cuatro_caras" if caras == 4 else "tres_caras_o_dos_opuestas" if caras == 3 or (caras == 2 and 2 in (ax, ay))
+            caras = (ax if conf_x else 0) + (ay if conf_y else 0)
+            opuestas = (ax == 2 and conf_x) or (ay == 2 and conf_y)
+            conf = ("cuatro_caras" if caras == 4 else "tres_caras_o_dos_opuestas" if caras == 3 or (caras == 2 and opuestas)
                     else "otro")
             for direc, lados in (("x", ax), ("y", ay)):
                 if lados == 0:
                     continue
+                hc, bc = (c, cy) if direc == "x" else (cy, c)
                 if lados == 2:
-                    r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=d.b, confinamiento=conf,
+                    r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=hc, bc=bc, bw=d.b, confinamiento=conf,
                                             as_neg_izq=as_neg, as_pos_izq=as_pos, as_neg_der=as_neg, as_pos_der=as_pos,
                                             vcol_n=(mpr[0] + mpr[1]) / h_max_m * 1000)
                 else:
-                    r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=d.b, confinamiento=conf,
+                    r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=hc, bc=bc, bw=d.b, confinamiento=conf,
                                             as_neg_izq=as_neg, as_pos_izq=as_pos, vcol_n=max(mpr) / h_max_m * 1000)
                 if r.utilizacion > peor:
                     tipo = {4: "interior", 3: "de borde", 2: "de esquina" if ax == ay == 1 else "de borde"}.get(ax + ay, "extremo")
@@ -738,7 +758,7 @@ def refuerzo_nudos_3d(dc, dv, mat, rec: float, nx: int, ny: int, nivel: str = "D
               h_viga_min=dv.h, bw_max=dv.b, recubrimiento=rec)
     completo = _nudo.refuerzo_transversal_nudo(**kw, cuatro_caras=False)
     n_tot = nx * ny
-    n4 = (nx - 2) * (ny - 2) if (nx > 2 and ny > 2 and dv.b >= 0.75 * dc.b) else 0
+    n4 = (nx - 2) * (ny - 2) if (nx > 2 and ny > 2 and dv.b >= 0.75 * max(dc.b, dc.h)) else 0   # C.21.7.3.2 en cada cara
     reducido = _nudo.refuerzo_transversal_nudo(**kw, cuatro_caras=True) if n4 else None
     juegos = (n_tot - n4) * completo.n_juegos + (n4 * reducido.n_juegos if reducido else 0)
     cumple = completo.cumple and (reducido is None or reducido.cumple)
@@ -814,7 +834,7 @@ def _deflexiones(p, m: Modelo, F, vigas, d, nivel: int, pats, mat):
     if peor is None:
         return []
     _, L, dL, d_t = peor
-    ln = L - p.columnas_mm[nivel - 1] / 1000
+    ln = L - min(lados_columna(p, nivel - 1)) / 1000
     nota_a = (f"h = {d.h:g} mm; Tabla C.9.5(a) daría ℓ/{H_MIN_AMBOS_CONT:g} = {1000 * ln / H_MIN_AMBOS_CONT:.0f} mm (ambos extremos "
               f"continuos), pero no aplica con divisiones frágiles (C.9.5.2.1): se calcula la deflexión")
     hip = (f"Ie en el centro (C.9.5.2.4), sección rectangular sin aleta; λΔ = {lam:.2f} con ρ' de {d.n_sup} barras superiores; "
@@ -834,20 +854,29 @@ def _k_jackson_moreland(psi_a: float, psi_b: float) -> float:
     return max(k, 1.0)
 
 
-def _klu(p, m: Modelo, piso: int) -> float:
+def _klu(p, m: Modelo, piso: int, eje: Optional[str] = None) -> float:
+    """Máx k·ℓu del piso. eje "x" / "y": solo los pórticos de esa dirección, con la inercia de la columna en ese eje
+    (#541); None: el mayor de las dos direcciones."""
     ec = 1.0                                                        # solo cocientes
+
+    def ic(s, d):                                                   # inercia de la columna del piso s que trabaja en d
+        cx, cy = (v / 1000 for v in lados_columna(p, s))
+        if cx == cy:
+            return FI_COL * cx**4 / 12                              # cuadrada: la misma expresión de antes (#541)
+        return FI_COL * (cy * cx**3 if d == "x" else cx * cy**3) / 12
     n = len(p.alturas_piso_m)
-    ic = lambda s: FI_COL * (p.columnas_mm[s] / 1000) ** 4 / 12      # noqa: E731
     ib = lambda nv: FI_VIGA * (p.vigas_mm[nv - 1][0] / 1000) * (p.vigas_mm[nv - 1][1] / 1000) ** 3 / 12  # noqa: E731
     lu = p.alturas_piso_m[piso] - p.vigas_mm[piso][1] / 1000
     peor = 0.0
-    for luces, nlin in ((p.luces_x_m, len(m.xs)), (p.luces_y_m, len(m.ys))):
+    for d_, luces, nlin in (("x", p.luces_x_m, len(m.xs)), ("y", p.luces_y_m, len(m.ys))):
+        if eje is not None and d_ != eje:
+            continue
         for i in range(nlin):
             vanos = [luces[i - 1]] if i > 0 else []
             vanos += [luces[i]] if i < len(luces) else []
 
             def psi(nv):                                            # nudo del nivel nv (1..n)
-                sc = ec * ic(nv - 1) / p.alturas_piso_m[nv - 1] + (ec * ic(nv) / p.alturas_piso_m[nv] if nv < n else 0.0)
+                sc = ec * ic(nv - 1, d_) / p.alturas_piso_m[nv - 1] + (ec * ic(nv, d_) / p.alturas_piso_m[nv] if nv < n else 0.0)
                 sb = sum(ec * ib(nv) / L for L in vanos)
                 return sc / sb if sb > 0 else 1e9
             psi_top = psi(piso + 1)
@@ -910,8 +939,34 @@ def _demanda_columnas(p, m: Modelo, F, C, es_e, res, piso: int, mat, sis: dict, 
     dem = _col.DemandaColumna(P=np.concatenate(P_all), M_ns=np.concatenate(Mns_all), M_s=np.concatenate(Ms_all),
                               nudos=tuple(nudos), P_sismo=np.tile(Pe.ravel(), 2) if es_e.any() else None,
                               pu_max_por_columna=P.max(axis=0), **base)         # alcance C.21.3.2 / C.21.6.1 (#487)
-    por_eje = {e: _col.DemandaColumna(P=v[0], M_ns=v[1], M_s=v[2], nudos=(), **base) for e, v in dems.items()}
+    cx, cy = lados_columna(p, piso)
+    if cx == cy:
+        por_eje = {e: _col.DemandaColumna(P=v[0], M_ns=v[1], M_s=v[2], nudos=(), **base) for e, v in dems.items()}
+    else:   # #541: demanda completa por eje (nudos de esa dirección, k·ℓu con la inercia de ese eje) para diseñar cada eje
+        por_eje = {e: _col.DemandaColumna(P=v[0], M_ns=v[1], M_s=v[2], nudos=tuple(nudos[(0 if e == "x" else 1)::2]),
+                                          P_sismo=Pe.ravel() if es_e.any() else None, pu_max_por_columna=P.max(axis=0),
+                                          **dict(base, k_lu_max_m=_klu(p, m, piso, e)))
+                   for e, v in dems.items()}
     return dem, por_eje, q
+
+
+def _disenar_columna_rect(cx, cy, por_eje, nivel, mat, rec, mnb_int, mnb_ext, sup):
+    """#541: columna rectangular cx (paralelo a x) × cy. Se diseña cada eje con su peralte y su demanda; un armado
+    (barras por cara, barra, estribo) es válido si cumple en los dos. Confinamiento: el más exigente de los dos."""
+    kw = dict(recubrimiento=rec, mnb_int=mnb_int, mnb_ext=mnb_ext)
+    candx = _col.disenar_columna(cx, cy, por_eje["x"], nivel, mat, cv_sup=sup["x"] if sup else None, **kw)
+    if not candx:
+        return []
+    candy = {(d.n_cara, d.dia, d.estribo): d
+             for d in _col.disenar_columna(cy, cx, por_eje["y"], nivel, mat, cv_sup=sup["y"] if sup else None, **kw)}
+    out = []
+    for dx in candx:
+        dy = candy.get((dx.n_cara, dx.dia, dx.estribo))
+        if dy is not None:
+            out.append(dataclasses.replace(dx, s_conf=min(dx.s_conf, dy.s_conf), s_fuera=min(dx.s_fuera, dy.s_fuera),
+                                           lo_mm=max(dx.lo_mm, dy.lo_mm), n_estribos=max(dx.n_estribos, dy.n_estribos),
+                                           verificaciones=tuple(dx.verificaciones) + tuple(dy.verificaciones)))
+    return out
 
 
 def _biaxial(d, por_eje, mat, rec) -> float:
@@ -987,9 +1042,10 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
     disenos_viga = {}
     for nivel in range(1, n + 1):
         b, h = p.vigas_mm[nivel - 1]
-        c = p.columnas_mm[nivel - 1]
+        c, c_y = lados_columna(p, nivel - 1)
+        cm = min(c, c_y)                                             # #541: el lado menor es el caso conservador de C.21.5.1.4
         dem, vigas = _demanda_vigas(p, m, F, C_vigas, nivel, pats, qw, es_w)
-        cand0 = _dv.disenar(b, h, dem, p.capacidad, mat, recubrimiento=rec, columna_c1=c, columna_c2=c)
+        cand0 = _dv.disenar(b, h, dem, p.capacidad, mat, recubrimiento=rec, columna_c1=cm, columna_c2=cm)
         cand = []
         for d in cand0:                                              # C.9.5: el refuerzo cambia Icr, se filtra por candidato
             vd = _deflexiones(p, m, F, vigas, d, nivel, pats, mat)
@@ -1004,17 +1060,20 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
             inf.fallas.append(f"Vigas del nivel {nivel} ({b:g}×{h:g} mm): deflexión {peor.demanda:.1f} mm > "
                               f"{peor.capacidad:.1f} mm (C.9.5); aumente la altura de la viga")
         else:
-            qs = [(_cc.costo_co2(_cantidades_vigas(p, m, d, vigas, c), p.fc_mpa)[0], i) for i, d in enumerate(cand)]
+            qs = [(_cc.costo_co2(_cantidades_vigas(p, m, d, vigas, c, c_y), p.fc_mpa)[0], i) for i, d in enumerate(cand)]
             d = cand[min(qs)[1]]
-            q = _cantidades_vigas(p, m, d, vigas, c)
+            q = _cantidades_vigas(p, m, d, vigas, c, c_y)
             total = total + q
             disenos_viga[nivel] = d
             fila.update(diseno=d, cantidades=q)
         inf.vigas.append(fila)
     sup_curva = None
     for piso in range(n - 1, -1, -1):
-        c = p.columnas_mm[piso]
+        c, c_y = lados_columna(p, piso)
         fila = {"piso": piso + 1, "c": c, "n": len(m.xs) * len(m.ys), "diseno": None}
+        if c_y != c:
+            fila["c_y"] = c_y
+        rect = c_y != c or (piso + 1 < n and len(set(lados_columna(p, piso + 1))) > 1)
         dem, por_eje, q = _demanda_columnas(p, m, F, C, es_e, res, piso, mat, sis, i_w)
         fila["Q"] = q
         if dem is None:
@@ -1025,21 +1084,27 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
         dvg = disenos_viga.get(piso + 1)
         mnn, mnp = _mn_viga(dvg, mat, rec) if dvg else (0.0, 0.0)
         if p.capacidad == "DES" and dvg is not None:                  # #418 F3a: cortante de los nudos de la cabeza del piso
-            u_nudo, donde = nudos_des_3d(dvg, c, mat, rec, max(p.alturas_piso_m), len(m.xs), len(m.ys))
+            u_nudo, donde = nudos_des_3d(dvg, c, mat, rec, max(p.alturas_piso_m), len(m.xs), len(m.ys), c_y=c_y)
             fila["nudo_utilizacion"] = u_nudo
             if u_nudo > 1.0:
                 inf.fallas.append(f"Nudos del nivel {piso + 1} ({c:g} mm): cortante Vu/φVn = {u_nudo:.2f} en el {donde} "
                                   "(C.21.7.4.1); aumente la columna o reduzca el acero de las vigas")
         if p.capacidad in ("DES", "DMO") and dvg is not None:          # #516: gancho de la viga en el nudo exterior
-            an = _nudo.anclaje_gancho_nudo(nivel=p.capacidad, dia=dvg.dia, fy=mat.fy, fc=mat.fc, hc=c, recubrimiento=rec)
+            # #541: el gancho de las vigas en x entra en el lado c; el de las vigas en y, en c_y: gobierna el menor margen
+            an, hc_an = min(((_nudo.anclaje_gancho_nudo(nivel=p.capacidad, dia=dvg.dia, fy=mat.fy, fc=mat.fc, hc=hc_,
+                                                        recubrimiento=rec), hc_) for hc_ in sorted({c, c_y})),
+                            key=lambda t: (t[0].cumple, t[0].disponible_mm - t[0].ldh_mm))
             fila["nudo_anclaje"] = {"dia": dvg.dia, "ldh_mm": an.ldh_mm, "disponible_mm": an.disponible_mm,
                                     "cumple": an.cumple, "referencia": an.verificaciones[0].norma}
             if not an.cumple:
-                inf.fallas.append(f"Nudos exteriores del nivel {piso + 1} ({c:g} mm): el gancho de las barras #{dvg.dia} "
+                inf.fallas.append(f"Nudos exteriores del nivel {piso + 1} ({hc_an:g} mm): el gancho de las barras #{dvg.dia} "
                                   f"de la viga necesita ℓdh = {an.ldh_mm:.0f} mm y caben {an.disponible_mm:.0f} mm "
                                   f"({an.verificaciones[0].norma}); aumente la columna o use barras más delgadas")
-        cand = _col.disenar_columna(c, c, dem, p.capacidad, mat, recubrimiento=rec, mnb_int=mnn + mnp,
-                                    mnb_ext=max(mnn, mnp), cv_sup=sup_curva)
+        if rect:
+            cand = _disenar_columna_rect(c, c_y, por_eje, p.capacidad, mat, rec, mnn + mnp, max(mnn, mnp), sup_curva)
+        else:
+            cand = _col.disenar_columna(c, c, dem, p.capacidad, mat, recubrimiento=rec, mnb_int=mnn + mnp,
+                                        mnb_ext=max(mnn, mnp), cv_sup=sup_curva["x"] if sup_curva else None)
         ok, rb_min = [], math.inf
         for d in cand:
             rb = _biaxial(d, por_eje, mat, rec)
@@ -1070,7 +1135,8 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
                 fila["nudo_refuerzo"] = {k: v for k, v in rn.items() if k != "verificaciones"}
             total = total + _cc.Cantidades(qd.volumen_m3 * nq, qd.acero_kg * nq, qd.encofrado_m2 * nq)
             fila.update(diseno=d, biaxial=rb, cantidades=qd)
-            sup_curva = _col.curva(d.h, d.b, d.n_cara, d.dia, d.estribo, rec, mat.fc, mat.fy)
+            cvx = _col.curva(d.h, d.b, d.n_cara, d.dia, d.estribo, rec, mat.fc, mat.fy)
+            sup_curva = {"x": cvx, "y": cvx if d.h == d.b else _col.curva(d.b, d.h, d.n_cara, d.dia, d.estribo, rec, mat.fc, mat.fy)}
         inf.columnas.insert(0, fila)
     cop, co2 = _cc.costo_co2(total, p.fc_mpa)
     area = m.xs[-1] * m.ys[-1] * n
@@ -1118,7 +1184,10 @@ def memoria(inf: InformeEdificio3D, m: Modelo, nombres_comb: list[str]):
         L(concepto="Ec", valor=4700 * math.sqrt(p.fc_mpa), unidad="MPa", ecuacion="Ec = 4700·√f'c", referencia="C.8.5.1", estado="NSR-10 (leído)"),
         L(concepto="Planta", valor=f"luces X {list(p.luces_x_m)} m; luces Y {list(p.luces_y_m)} m", estado="ENTRADA"),
         L(concepto="Alturas de piso", valor=list(p.alturas_piso_m), unidad="m", estado="ENTRADA"),
-        L(concepto="Columnas por piso (cuadradas)", valor=list(p.columnas_mm), unidad="mm", estado="ENTRADA"),
+        L(concepto="Columnas por piso (cuadradas)" if p.columnas_y_mm is None else "Columnas por piso, lado paralelo a x",
+          valor=list(p.columnas_mm), unidad="mm", estado="ENTRADA"),
+        *([L(concepto="Columnas por piso, lado paralelo a y", valor=list(p.columnas_y_mm), unidad="mm", estado="ENTRADA")]
+          if p.columnas_y_mm is not None else []),
         L(concepto="Vigas por nivel (b×h)", valor=[f"{b:g}×{h:g}" for b, h in p.vigas_mm], unidad="mm", estado="ENTRADA"),
         L(concepto="Recubrimiento libre", valor=p.recubrimiento_mm, unidad="mm", referencia="C.7.7.1", estado="ENTRADA"),
     ]
