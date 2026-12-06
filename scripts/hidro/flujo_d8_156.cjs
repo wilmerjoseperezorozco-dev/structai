@@ -1,7 +1,7 @@
 // Priority-Flood and D8 on a finite DEM window, with open missing-data boundaries.
 const fs = require('node:fs');
 const [configPath, demPath, maskPath] = process.argv.slice(2);
-const { width, height, originRow, originCol, dy, dx, searchRadius = 1500 } =
+const { width, height, originRow, originCol, dy, dx, searchRadius = 1500, anchor = null } =
   JSON.parse(fs.readFileSync(configPath, 'utf8'));
 const bytes = fs.readFileSync(demPath);
 const size = width * height;
@@ -107,21 +107,49 @@ if (searchRadius === 0) {
     distance = 0;
   }
 }
-if (outlet < 0) {
-  process.stdout.write(JSON.stringify({ status: 'sin_celda_valida' }));
-} else {
+function catchment(outletCell, filename, snapDistance) {
+  if (outletCell < 0) return { status: 'sin_celda_valida' };
   const mask = new Uint8Array(size);
-  mask[outlet] = 1;
+  mask[outletCell] = 1;
   let count = 0;
   for (let k = 0; k < n; k++) {
     const i = order[k], j = downstream[i];
     if (j >= 0 && mask[j]) mask[i] = 1;
     count += mask[i];
   }
-  if (count !== acc[outlet]) throw new Error('Accumulation and upstream mask disagree');
-  fs.writeFileSync(maskPath, mask);
-  process.stdout.write(JSON.stringify({
-    status: 'delineada', row: Math.floor(outlet / width), col: outlet % width,
-    distance, count, elevation: z[outlet],
-  }));
+  if (count !== acc[outletCell]) throw new Error('Accumulation and upstream mask disagree');
+  fs.writeFileSync(filename, mask);
+  return { status: 'delineada', row: Math.floor(outletCell / width), col: outletCell % width,
+    distance: snapDistance, count, elevation: z[outletCell] };
 }
+function alongFlow(from, target) {
+  let walk = 0;
+  while (from >= 0 && target >= 0 && walk <= 300) {
+    if (from === target) return walk;
+    const next = downstream[from];
+    if (next < 0) break;
+    walk += Math.hypot(dx * ((from % width) - (next % width)),
+      dy * (Math.floor(from / width) - Math.floor(next / width)));
+    from = next;
+  }
+  return null;
+}
+const result = catchment(outlet, maskPath, distance);
+if (anchor) {
+  let fixed = -1, closest = Infinity;
+  for (let r = anchor.row - 1; r <= anchor.row + 1; r++) {
+    for (let c = anchor.col - 1; c <= anchor.col + 1; c++) {
+      if (r < 0 || c < 0 || r >= height || c >= width) continue;
+      const i = r * width + c, d = Math.hypot(dy * (r - anchor.row), dx * (c - anchor.col));
+      if (acc[i] && (fixed < 0 || acc[i] > acc[fixed] || (acc[i] === acc[fixed] && d < closest))) {
+        fixed = i;
+        closest = d;
+      }
+    }
+  }
+  const snap = fixed < 0 ? null : Math.hypot(dy * (Math.floor(fixed / width) - originRow),
+    dx * ((fixed % width) - originCol));
+  result.anchor = catchment(fixed, maskPath + '.anchor', snap);
+  result.linkM = alongFlow(outlet, fixed) ?? alongFlow(fixed, outlet);
+}
+process.stdout.write(JSON.stringify(result));

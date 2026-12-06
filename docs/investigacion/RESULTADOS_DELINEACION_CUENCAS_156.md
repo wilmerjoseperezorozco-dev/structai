@@ -102,3 +102,30 @@ En el conjunto de 19 exclusiones, ocho casos dejaron atrás borde y NoData al am
 python scripts/hidro/verificar_cauces_156.py --catalogo catalogo_depurado.csv --teselas ruta/teselas --piloto resultados.json --red sgc --salida verificacion_sgc.json
 python scripts/hidro/diagnosticar_exclusiones_156.py --catalogo catalogo_depurado.csv --teselas ruta/teselas --piloto resultados.json --mascaras mascaras --salida exclusiones.json
 ```
+
+## Lote congelado para la evaluación de Q10
+
+La [decisión de #537](https://github.com/wilmerjoseperezorozco-dev/structai/issues/537#issuecomment-7466018083) congela solo Atrato (`0011027030`) y Putumayo (`0047017070`) de este lote. El manifiesto `lote_q10_537_congelado.json` conserva ambas áreas ajustadas, las cinco exclusiones y la advertencia de 0,03 km² para la celda Putumayo sin ajuste. El conjunto original de #537 queda como estaba hasta preparar predictores compatibles para la evaluación.
+
+## Pacífico · mosaico completo y resolución 1″ frente a 3″
+
+Se aplicó el [protocolo de las seis estaciones](https://github.com/wilmerjoseperezorozco-dev/structai/issues/156#issuecomment-7466018382) y el [método de homologación fijado antes de correr](https://github.com/wilmerjoseperezorozco-dev/structai/issues/156#issuecomment-7466034953). Todas las teselas necesarias estaban en disco. Se reensamblaron por transformada nativa en cada ventana y se agregaron bloques completos de 3 × 3. Se hizo una pasada de flujo por resolución y estación. En la rejilla fina, las dos máscaras salen del mismo grafo D8.
+
+**Corrección del diagnóstico anterior.** En las seis ventanas de 80 km, los 3.459 a 3.462 píxeles NoData de cada mosaico previo estaban todos en la última fila o columna. La etiqueta anterior podía contar estos píxeles del perímetro como NoData en la matriz. La reconstrucción dejó cero NoData tanto a 1″ como a 3″ en las seis ventanas. Esto identifica un efecto del ensamblaje del ráster en el perímetro. El contacto de la cuenca con el límite exterior se mide por separado y sigue presente en cuatro estaciones.
+
+| Estación | Área 3″ (km²) | Área 1″ libre (km²) | Área 1″ homologada (km²) | Diferencia libre | Diferencia homologada | Decisión |
+|---|---:|---:|---:|---:|---:|---|
+| `0054017030` | 1791,08 | 1788,47 | 1788,49 | 0,15 % | 0,14 % | Borde exterior |
+| `0054027020` | 604,00 | 604,83 | 604,81 | 0,14 % | 0,13 % | Recuperable |
+| `0054027030` | 4049,54 | 4041,19 | 0,30 | 0,21 % | 1360914,01 % | Borde y salida no homologada |
+| `0054027040` | 1838,30 | 1837,59 | 1837,54 | 0,04 % | 0,04 % | Recuperable |
+| `0054057010` | 7194,14 | 7192,15 | 0,46 | 0,03 % | 1566319,09 % | Borde y salida no homologada |
+| `0054097010` | 6788,97 | 6793,44 | 6793,38 | 0,07 % | 0,06 % | Borde exterior |
+
+Las cuatro restantes requieren ampliar la extensión real aguas arriba aunque el mosaico actual esté completo. Dos muestran además un cambio de tramo: las áreas libres son parecidas, pero el ajuste fino cae en un tramo distinto al de la celda gruesa. La comparación con una salida homologada detecta el problema. Las dos recuperables son aptas geométricamente para revisar el cauce de manera independiente antes de evaluar Q10.
+
+Para Claude: conservar el lote de #537 como conjunto separado. Priorizar la revisión cartográfica de las dos recuperables del Pacífico. Para las cuatro con borde, ampliar por cobertura aguas arriba y decidir el punto de salida contra una red independiente antes de volver a comparar resoluciones.
+
+```sh
+python scripts/hidro/comparar_pacifico_156.py --catalogo catalogo_depurado.csv --teselas ruta/teselas --salida pacifico_resolucion_156.json
+```
