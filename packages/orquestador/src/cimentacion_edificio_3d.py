@@ -149,6 +149,9 @@ def disenar_zapatas(p: de.ProyectoEdificio3D, q_adm_kpa: float, *, desplante_m: 
     combs = combinaciones(list(r))
     suelo = _zp.Suelo(q_adm_kpa=q_adm_kpa, profundidad_desplante_m=desplante_m)
     mat = de._vg.Materiales(fc=p.fc_mpa, fy=p.fy_mpa, fyt=p.fy_mpa)
+    if p.columnas_y_mm is not None and p.columnas_y_mm[0] != p.columnas_mm[0]:
+        raise ValueError("Cimentación con columna rectangular aún no implementada (#541): la zapata y el pedestal se "
+                         "dimensionan hoy con una columna cuadrada")
     c_mm = p.columnas_mm[0]
     xs = sorted({n["x"] for n in nodos})
     ys = sorted({n["y"] for n in nodos})
