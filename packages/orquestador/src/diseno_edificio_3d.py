@@ -915,16 +915,23 @@ def _demanda_columnas(p, m: Modelo, F, C, es_e, res, piso: int, mat, sis: dict, 
 
 
 def _biaxial(d, por_eje, mat, rec) -> float:
-    """Máx de Mux/φMn(Pu) + Muy/φMn(Pu) (contorno lineal, sección simétrica) sobre combinaciones y columnas."""
-    cv = _col.curva(d.h, d.b, d.n_cara, d.dia, d.estribo, rec, mat.fc, mat.fy)
+    """Máx de Mux/φMnx(Pu) + Muy/φMny(Pu) (contorno lineal) sobre combinaciones y columnas.
+
+    Convención (#541): `d.h` es el lado paralelo a x, que resiste la flexión del sismo en X (`por_eje["x"]`); `d.b` es el
+    lado paralelo a y. Cada eje usa su propia curva y su propia esbeltez, con el peralte de ese eje. Antes se usaba la
+    curva de (h, b) para los dos ejes, lo que solo es correcto en secciones cuadradas."""
+    cvx = _col.curva(d.h, d.b, d.n_cara, d.dia, d.estribo, rec, mat.fc, mat.fy)
+    cvy = cvx if d.b == d.h else _col.curva(d.b, d.h, d.n_cara, d.dia, d.estribo, rec, mat.fc, mat.fy)
     mx = _col.momentos_diseno(d.h, d.b, por_eje["x"], mat)
-    my = _col.momentos_diseno(d.h, d.b, por_eje["y"], mat)
+    my = _col.momentos_diseno(d.b, d.h, por_eje["y"], mat)
     if mx is None or my is None:
         return math.inf
-    phi = _col.phi_mn_arr(cv, por_eje["x"].P)
+    phix = _col.phi_mn_arr(cvx, por_eje["x"].P)
+    phiy = phix if cvy is cvx else _col.phi_mn_arr(cvy, por_eje["y"].P)
     with np.errstate(divide="ignore", invalid="ignore"):
-        r = (mx[0] + my[0]) / phi
-    return float(np.nanmax(np.where(np.isnan(phi), np.inf, r)))
+        r = mx[0] / phix + my[0] / phiy
+    malo = np.isnan(phix) | np.isnan(phiy)
+    return float(np.nanmax(np.where(malo, np.inf, r)))
 
 
 # ---------------------------------------------------------------------------------------------------- cadena
