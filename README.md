@@ -149,7 +149,7 @@ python scripts/inventario/catalogo_motores.py --verificar                    # c
 python scripts/inventario/contrato_api.py --verificar                        # contrato de la API al día
 ```
 
-Convenciones (secretos, contrato de la API, catálogo): [`CONTRIBUTING.md`](CONTRIBUTING.md). Reglas para agentes de programación: [`AGENTS.md`](AGENTS.md). Seguridad: [`SECURITY.md`](SECURITY.md).
+Principios, responsabilidades y datos: [`CONSTITUCION.md`](CONSTITUCION.md). Cómo participar y convenciones: [`CONTRIBUTING.md`](CONTRIBUTING.md). Conducta de la comunidad: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Reglas para agentes de IA: [`AGENTS.md`](AGENTS.md). Seguridad: [`SECURITY.md`](SECURITY.md).
 
 ## Versiones, cita y licencia
 
