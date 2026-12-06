@@ -1,0 +1,47 @@
+# Piloto de delineación y cobertura del relieve · #156
+
+Se delinearon 26 estaciones y se calcularon 52 máscaras de cuenca, una por estación y ventana. Siete estaciones cumplen el criterio de cobertura interna y estabilidad geométrica. La identificación del cauce queda pendiente de contraste independiente.
+
+| Área hidrográfica IDEAM | Estaciones | Candidatas con cobertura interna |
+|---|---:|---:|
+| Amazonas | 11 | 3 |
+| Orinoco | 6 | 2 |
+| Pacífico | 6 | 0 |
+| Caribe | 2 | 1 |
+| Magdalena–Cauca | 1 | 1 |
+| **Total** | **26** | **7** |
+
+Hay 19 estaciones que no cumplen algún criterio. Los motivos se pueden sumar en una estación. En 17 hubo proximidad a borde o NoData en al menos una ventana, en 16 el área difirió más del 5 % y en una el área quedó por debajo de 5 km². Nueve todavía quedaron cerca de borde o NoData en la ventana mayor.
+
+## Qué se observó
+
+- La ventana grande recuperó área en algunas estaciones pero no bastó para validar la cobertura. En la estación pacífica `0054097010`, el área modelada pasó de aproximadamente 1.822 a 6.782 km² y siguió cerca de borde o NoData. Las dos cifras describen el cálculo sobre ventanas finitas.
+- Las siete candidatas cambiaron menos del 0,6 % de área entre ventanas. El desplazamiento del punto de salida en la ventana grande quedó entre 1.430 y 1.496 m. Las siete salidas seleccionadas están cerca del máximo permitido de 1.500 m. Un cambio a un cauce vecino puede pasar el criterio geométrico y debe descartarse por separado.
+- Se verificó que las 26 geometrías de la ventana grande fuesen válidas, y que el número de celdas de cada máscara coincidiera con la acumulación y con su registro de resultados. La vista GeoJSON está generalizada a 0,001°. El área tabulada se calcula sobre la máscara original, en km².
+
+## Método y alcance
+
+[Criterios registrados antes de calcular](https://github.com/wilmerjoseperezorozco-dev/structai/issues/156#issuecomment-7464267028). Se usaron dos ventanas con radios nominales de 40 y 80 km alrededor de cada estación. Los datos del DSM Copernicus GLO-30 se agregaron por promedio a una rejilla de 3 segundos de arco. Se rellenaron depresiones con [Priority-Flood](https://doi.org/10.1016/j.cageo.2013.04.024), con borde y huecos abiertos, y se usó D8 de descenso máximo. En zonas planas, la dirección sigue el padre del relleno. Se eligió la celda de máxima acumulación a una distancia de hasta 1.500 m. El área se integró ponderando la latitud de cada celda.
+
+La etiqueta de candidata exige área de al menos 5 km² en ambas ventanas, ausencia de celdas cerca de borde o NoData, diferencia de área de hasta 5 % y estabilidad de la salida dentro de dos celdas por eje. Un DSM de superficie puede contener influencia de vegetación, infraestructura y superficies planas. La cobertura geométrica no confirma que el cauce que drena a la salida sea el de la estación. El piloto no añade todavía cuencas al conjunto de calibración.
+
+## Siguiente investigación
+
+Auditar las siete salidas con una hidrografía independiente, el nombre de la corriente y el área de drenaje oficial donde exista. Comparar el máximo de acumulación a 1.500 m contra una alternativa que primero restringe el ajuste al cauce identificado y usa radios de 0, 500 y 1.500 m como sensibilidad. Antes de correr, fijar cómo contar un salto de cauce y la tolerancia de área contra la referencia. Esto permitirá medir el error de identificación del cauce por separado del efecto de cobertura del relieve y decidir qué estaciones incorporar a [#537](https://github.com/wilmerjoseperezorozco-dev/structai/issues/537).
+
+## Reproducción
+
+El [Catálogo Nacional de Estaciones del IDEAM](https://www.datos.gov.co/d/hp9r-jxuu) indica licencia CC BY-SA 4.0 en sus metadatos. El CSV de trabajo contiene los códigos del cruce de #156, un registro por código, con longitud, latitud, área hidrográfica y el campo `revision_catalogo` igual a `Campos disponibles` cuando hay coordenadas válidas, corriente y subzona. SHA-256 de esa instantánea de trabajo: `e7f13ae3dc5f951170771620fd3f2a26f95588e9b2324b8ba7d3d09bfceb1927`. Los códigos de las 26 estaciones quedan en los resultados.
+
+Con el catálogo y las 64 teselas locales disponibles, ejecutar desde la raíz:
+
+```sh
+python scripts/hidro/delinear_cuencas_156.py --catalogo catalogo_depurado.csv --teselas ruta/teselas --resultados resultados.json --mascaras mascaras
+python scripts/hidro/exportar_cuencas_156.py resultados.json mascaras cuencas_r80.geojson
+```
+
+Entorno usado: Python 3.12.10, Rasterio 1.5.2, NumPy 2.5.5, SciPy 1.18.1, Shapely 2.2.0 y Node.js 24.19.0. Las teselas originales y las máscaras intermedias quedan en almacenamiento local.
+
+> produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
+
+[Ficha de Copernicus](https://doi.org/10.5270/ESA-c5d3d65)
