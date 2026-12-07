@@ -85,7 +85,7 @@
    "endpoints": 18,
    "endpoints_con_salida_declarada": 18,
    "contrato_uniforme": true,
-   "pruebas": 89,
+   "pruebas": 95,
    "despliegue_verificado": true,
    "limites": [
     "Los coeficientes IDF de ras2000_tablas.py no tienen fuente citable y se marcan como referencia no verificada (CLAUDE.md)."

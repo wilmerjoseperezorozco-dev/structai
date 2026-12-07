@@ -28,6 +28,7 @@ from .poblacion import proyectar_poblacion
 from .caudales import calcular_caudales
 from .hidraulica import calcular_hazen_williams
 from .hidrologia import calcular_hidrologia
+from .caudal_regional import SolicitudCaudalRegional, CaudalRegional, AbstencionCaudal, caudal_regional
 from .manning import calcular_manning
 from .verificador_res0330 import verificar_res0330
 from .ariete import calcular_ariete
@@ -40,6 +41,7 @@ from .tarifario import calcular_tarifa
 from .sui_reporte import generar_reporte_sui
 
 __all__ = [
+    "SolicitudCaudalRegional", "CaudalRegional", "AbstencionCaudal", "caudal_regional",
     "NivelComplejidad", "ClimaRegion", "MetodoPoblacion",
     "PoblacionRequest", "PoblacionResponse",
     "CaudalesRequest", "CaudalesResponse",

@@ -226,6 +226,24 @@
    "issue": null
   },
   {
+   "id": "AB-DVT-REG-B0",
+   "hipotesis": "DVT-REG-B0",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "caudal_especifico_regional"
+    ],
+    "region": [
+     "amazonia"
+    ]
+   },
+   "mensaje": "No doy un caudal de tamizaje en la Amazonía: ninguna de las 257 estaciones calibradas está en esa región (#151).",
+   "veredicto": "VALIDACION",
+   "evidencia": "Validación ciega en 257 estaciones (T = 10): factor de error típico 1,81, cobertura del IC90 0,90; tan bueno como M2 y mejor calibrado",
+   "fuente": "scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md",
+   "issue": 151
+  },
+  {
    "id": "AB-DVT-NOEST",
    "hipotesis": "DVT-NOEST",
    "accion": "ADVERTIR",

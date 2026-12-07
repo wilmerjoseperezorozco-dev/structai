@@ -4,7 +4,7 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**83 hipótesis** · DVT: 51 · RVI: 32 · reglas de abstención: 27
+**84 hipótesis** · DVT: 52 · RVI: 32 · reglas de abstención: 28
 
 | Veredicto | n |
 |---|---:|
@@ -15,14 +15,15 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | NO_CONCLUYENTE | 3 |
 | NO_CONFIRMADA | 22 |
 | NO_EVALUABLE | 1 |
-| VALIDACION | 2 |
+| VALIDACION | 3 |
 
-## Ya es parte de un motor (17)
+## Ya es parte de un motor (18)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-H2B-273` | DVT | La regla de relieve se sostiene fuera de muestra en Casanare y no sirve en Quindío | CONFIRMADA | Casanare AUC 0,74; Quindío (andino) no sirve | #273 | packages/motor-exploracion/src/alertas.py · ABSTENERSE | [RESULTADOS_H2B_VALIDACION.md](../../scripts/satelite/RESULTADOS_H2B_VALIDACION.md) |
 | `DVT-H2C-273` | DVT | Alarma de nivel freático somero por relieve dentro de llanura de Hammond | CONFIRMADA | AUC 0,77 [0,67; 0,85] dentro de llanura; VPP 0,78 | #273 | packages/motor-exploracion/src/alertas.py | [RESULTADOS_H2C_LLANURA.md](../../scripts/satelite/RESULTADOS_H2C_LLANURA.md) |
+| `DVT-REG-B0` | DVT | Caudal específico regional constante (B0) como tamizaje de caudal máximo en sitios sin aforo | VALIDACION | Validación ciega en 257 estaciones (T = 10): factor de error típico 1,81, cobertura del IC90 0,90; tan bueno como M2 y mejor calibrado | #151 | packages/motor-aquai/src/caudal_regional.py · ABSTENERSE | [RESULTADOS_REGIONALIZACION_CAUDALES.md](../../scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
 | `RVI-334-BUSQ` | RVI | Búsqueda de columna extendida en el optimizador 3D | CONFIRMADA | 8 predicciones se cumplen y 2 quedan refutadas | #334 | packages/orquestador | [RESULTADOS_334_BUSQUEDA_EXTENDIDA.md](../../docs/memoria_calculo/RESULTADOS_334_BUSQUEDA_EXTENDIDA.md) |
 | `RVI-HE1-274` | RVI | El periodo del pórtico desnudo supera Cu·Ta con inercias fisuradas | CONFIRMADA | 487 de 500 (97,4 %), T/Cu·Ta mediano 1,23; refutada con inercias brutas | #274 | packages/motor-analisis | [RESULTADOS_HE1_HE3.md](../../packages/motor-analisis/validacion/RESULTADOS_HE1_HE3.md) |
 | `RVI-HE2-274` | RVI | Gobierna el ajuste de A.5.4.5 | CONFIRMADA | — | #274 | packages/motor-analisis | [RESULTADOS_HE1_HE3.md](../../packages/motor-analisis/validacion/RESULTADOS_HE1_HE3.md) |
@@ -39,14 +40,13 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-324-REDIM` | RVI | Redimensionar por viento encuentra diseño en todos los que fallan | CONFIRMADA | 11/11; sobrecosto mediano +8,6 % [+1,5; +18,0] | #324 | packages/orquestador | [RESULTADOS_324_REDIMENSIONAR_VIENTO.md](../../docs/memoria_calculo/RESULTADOS_324_REDIMENSIONAR_VIENTO.md) |
 | `RVI-VIENTO-FEMA` | RVI | motor-viento B.6 frente a FEMA P-55, ejemplos 8.5 y 8.7 | VALIDACION | Pasa, con una corrección declarada del script | #292 | packages/motor-viento | [RESULTADOS_FEMA_P55.md](../../packages/motor-viento/validacion/RESULTADOS_FEMA_P55.md) |
 
-## Candidata a graduarse como motor (10)
+## Candidata a graduarse como motor (9)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-H5-273` | DVT | La amenaza sísmica normativa (Aa) no ordena el daño estructural reportado; el daño es mayormente hídrico | CONFIRMADA | ρ parcial(Aa, daño) = −0,04 [−0,18; +0,15]; daño hídrico 73 % [64; 80], sísmico 0,4 % [0,1; 0,9]; 994 municipios 2019-2024 | #273 | ADVERTIR | [RESULTADOS_H5_ASIMETRIA.md](../../scripts/satelite/RESULTADOS_H5_ASIMETRIA.md) |
 | `DVT-T1-LLUVIA5D` | DVT | La lluvia acumulada de 5 días discrimina los días con movimiento en masa reportado | CONFIRMADA | AUC 0,775 [0,752; 0,790]; regla simple TSS +0,253 (sensibilidad 0,93, falsas alarmas 0,68) | #153 | ABSTENERSE | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
 | `DVT-F1-FILO` | DVT | Cribado hidroeléctrico a filo de agua | DESCRIPTIVA | 256 cuencas, 68 % con tramo candidato; sin validación externa | #152 | — | [RESULTADOS_F1_FILO_DE_AGUA.md](../../scripts/hidro/RESULTADOS_F1_FILO_DE_AGUA.md) |
-| `DVT-REG-CAUDAL` | DVT | Caudal de diseño en sitio sin aforo por regionalización (área, lluvia, pendiente) | CONFIRMADA | Validación ciega: factor de error típico 1,75 frente a 1,88 del área sola | #151 | — | [RESULTADOS_REGIONALIZACION_CAUDALES.md](../../scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
 | `DVT-AERO-332` | DVT | Techo aeronáutico de Barranquilla frente al POT | CONFIRMADA | Las superficies de SKBQ solo alcanzan el borde sur (221 ha, casi todo bajo la cónica); obstáculos sin poder estadístico | #332 | ADVERTIR | [RESULTADOS_TECHO_AERONAUTICO_BAQ.md](../../scripts/aeronautico/RESULTADOS_TECHO_AERONAUTICO_BAQ.md) |
 | `DVT-H3-273` | DVT | Índice de socavación (hidrología + relieve) para puentes averiados | CONFIRMADA | AUC 0,75 [0,70; 0,81]; no supera al historial solo: +0,04 [−0,02; +0,12] | #273 | ADVERTIR | [RESULTADOS_H3_SOCAVACION.md](../../scripts/satelite/RESULTADOS_H3_SOCAVACION.md) |
 | `RVI-292A-VIGAS` | RVI | Margen u_máx = 0,90 solo en vigas de zona baja sube β sin sobrecosto | CONFIRMADA | Δβ mediano +0,65 [0,50; 1,14]; sobrecosto mediano 0 %; 0 de 358 dejan de cumplir | #292 | — | [RESULTADOS_292A_MARGEN_VIGAS.md](../../docs/memoria_calculo/RESULTADOS_292A_MARGEN_VIGAS.md) |
@@ -78,12 +78,13 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-INDICE-VIAL` | DVT | Índice geomorfométrico (pendiente + TWI + distancia a drenaje) para vías terciarias | NO_CONFIRMADA | No supera a la pendiente sola (ΔAUC −0,095 [−0,386; +0,091]) | #155 | ABSTENERSE | [RESULTADOS_INDICE_VIAL.md](../../scripts/satelite/RESULTADOS_INDICE_VIAL.md) |
 | `DVT-V1` | DVT | La exposición vial a terreno bajo predice viviendas dañadas fuera del Caribe | NO_CONFIRMADA | ρ = 0,00 en 14 departamentos; no mejora la focalización | — | NO_PREDECIR | [RESULTADOS_V1.md](../../scripts/satelite/RESULTADOS_V1.md) |
 
-## Límite documentado de un método o motor (7)
+## Límite documentado de un método o motor (8)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-SGC-UNGRD` | DVT | El mapa de amenaza del SGC ordena los municipios como los eventos de la UNGRD | CONFIRMADA | AUC 0,76 [0,68; 0,85]; la pendiente p90 sola da 0,78; Caribe 0,59 | — | ADVERTIR | [RESULTADOS_SGC_VS_UNGRD.md](../../scripts/satelite/RESULTADOS_SGC_VS_UNGRD.md) |
 | `DVT-H2-273` | DVT | Índice de saturación con IGAC + estación IDEAM + cota para nivel freático ≤ 2 m | NO_CONCLUYENTE | La cadena completa no mejora al relieve solo: ΔAUC −0,06 [−0,12; +0,01]; el IGAC municipal resta | #273 | — | [RESULTADOS_H2_SATURACION.md](../../scripts/satelite/RESULTADOS_H2_SATURACION.md) |
+| `DVT-REG-CAUDAL` | DVT | Caudal de diseño en sitio sin aforo por regionalización (área, lluvia, pendiente) | CONFIRMADA | Validación ciega: factor de error típico 1,75 frente a 1,88 del área sola | #151 | — | [RESULTADOS_REGIONALIZACION_CAUDALES.md](../../scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
 | `RVI-ESCOMBROS-E0` | DVT | Costos y coeficientes publicados para escombros | DESCRIPTIVA | Varias cifras no encontradas (escombrera, demolición de alto riesgo, asbesto, bahareque) | #389 | — | [ESCOMBROS_E0_DATOS_2026-11.md](../../docs/investigacion/ESCOMBROS_E0_DATOS_2026-11.md) |
 | `RVI-292-UMAX` | RVI | Adoptar u_máx = 0,90 bajo gravedad como valor por defecto en zona baja | NO_CONFIRMADA | No adoptar como defecto | #292 | packages/orquestador/src/diseno_edificio_3d.py | [RESULTADOS_292_RESERVA_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292_RESERVA_ZONA_BAJA.md) |
 | `RVI-328-LIC-M0` | RVI | motor-licuacion v1 frente a 210 casos de Cetin 2018 | NO_CONFIRMADA | Sensibilidad 0,847 con IC superior de no detectados 27 %: no cumple | #328 | — | [RESULTADOS_328_LICUACION_CETIN2018.md](../../docs/memoria_calculo/RESULTADOS_328_LICUACION_CETIN2018.md) |
@@ -148,6 +149,7 @@ Se publican en `packages/contrato-motor/contrato_motor/reglas_abstencion.json` y
 | `AB-DVT-H4B-ENSO` | NO_PREDECIR | uso ∈ {pronosticar_crecientes}; predictor ∈ {ONI, ENSO} | ENSO se asocia con las crecientes dentro de la muestra, pero falló fuera de muestra (H4b): no pronostico crecientes con el ONI. |
 | `AB-DVT-M2-SIMMA` | ABSTENERSE | uso ∈ {dimensionar_contencion}; fuente ∈ {SIMMA} | El inventario SIMMA no tiene volumen ni fecha y la muestra no es probabilística: no sirve para dimensionar obras de contención. |
 | `AB-DVT-CLIMA-NL` | NO_PREDECIR | uso ∈ {pronosticar_temperatura, pronosticar_lluvia}; predictor ∈ {ONI, TNA} | Con ONI y TNA no hay habilidad para pronosticar la temperatura del Caribe, y los modelos no lineales no mejoran la lluvia: no doy ese pronóstico. |
+| `AB-DVT-REG-B0` | ABSTENERSE | tema ∈ {caudal_especifico_regional}; region ∈ {amazonia} | No doy un caudal de tamizaje en la Amazonía: ninguna de las 257 estaciones calibradas está en esa región (#151). |
 | `AB-DVT-NOEST` | ADVERTIR | tema ∈ {caudal_regionalizado}; region ∈ {caribe} | El modelo de caudales no se transfiere bien al Caribe (error de factor 3): tómelo solo como orden de magnitud y busque aforos. |
 | `AB-DVT-CHIRPS-B` | ABSTENERSE | accion ∈ {corregir_chirps_por_cuantiles} | No corrijo CHIRPS por cuantiles: no mejora las lluvias fuertes y empeora el total (Etapa B). |
 | `AB-DVT-CHIRPS-H1` | ADVERTIR | fuente ∈ {CHIRPS}; uso ∈ {evidencia_exactitud_sin_estaciones} | El acuerdo de CHIRPS con el IDEAM no es independiente (CHIRPS se calibra con estaciones): no prueba su exactitud donde no hay estaciones. |

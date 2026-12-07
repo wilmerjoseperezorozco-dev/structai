@@ -440,10 +440,38 @@
    ],
    "veredicto": "CONFIRMADA",
    "efecto": "Validación ciega: factor de error típico 1,75 frente a 1,88 del área sola",
-   "destino": "CANDIDATA_MOTOR",
+   "destino": "LIMITE",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "No se gradúa (regla 3 del protocolo): no supera al caudal específico constante B0, −0,044 [−0,199; +0,069]; la pendiente sale con signo no interpretable. Se graduó B0 (DVT-REG-B0)."
+  },
+  {
+   "id": "DVT-REG-B0",
+   "titulo": "Caudal específico regional constante (B0) como tamizaje de caudal máximo en sitios sin aforo",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 151,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md",
+    "scripts/hidro/caudal_especifico_b0.py"
+   ],
+   "veredicto": "VALIDACION",
+   "efecto": "Validación ciega en 257 estaciones (T = 10): factor de error típico 1,81, cobertura del IC90 0,90; tan bueno como M2 y mejor calibrado",
+   "destino": "MOTOR",
+   "motor": "packages/motor-aquai/src/caudal_regional.py",
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "caudal_especifico_regional"
+     ],
+     "region": [
+      "amazonia"
+     ]
+    },
+    "mensaje": "No doy un caudal de tamizaje en la Amazonía: ninguna de las 257 estaciones calibradas está en esa región (#151)."
+   },
+   "nota": "Primer motor graduado con PROTOCOLO_GRADUACION.md (2026-12-07)."
   },
   {
    "id": "DVT-NOEST",

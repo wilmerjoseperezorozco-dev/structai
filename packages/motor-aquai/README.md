@@ -12,7 +12,7 @@ Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe
 | Normas y métodos | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA |
 | Endpoints | 18 (18 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 89 funciones en 3 archivos |
+| Pruebas del paquete | 95 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sí, atestado en `docs/registro_motores.json` |
 
