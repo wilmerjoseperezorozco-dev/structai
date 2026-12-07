@@ -2,7 +2,8 @@
 import numpy as np
 import pytest
 
-from src.movimientos_vecinos import AVISO, asentamiento, efecto_vecino
+from src.movimientos_vecinos import (AVISO, RANKIN_ASENTAMIENTO_M, RANKIN_PENDIENTE, asentamiento, efecto_vecino,
+                                     pendiente_maxima, tamizado_rankin)
 
 H = 8.0
 
@@ -54,8 +55,10 @@ def test_fuera_de_zona_y_referencias():
 
 def test_advertencias_de_fondo_y_de_valor_dado():
     r = efecto_vecino(H, "arcilla_firme", 1.0, 6.0, fs_fondo=1.2, fs_fondo_requerido=1.4, asentamiento_pared_m=0.05)
-    assert len(r.advertencias) == 2
-    assert efecto_vecino(H, "arcilla_firme", 1.0, 6.0, fs_fondo=1.6, fs_fondo_requerido=1.4).advertencias == ()
+    assert len(r.advertencias) == 3 and r.tamizado.categoria == 2                   # fondo, valor dado y Rankin ≥ 2
+    a = efecto_vecino(H, "arcilla_firme", 1.0, 6.0, fs_fondo=1.6, fs_fondo_requerido=1.4).advertencias
+    assert len(a) == 1 and "Rankin" in a[0]                   # FS de fondo cumple; queda solo el tamizado (23 mm → 2)
+    assert efecto_vecino(H, "arena", 20.0, 30.0, fs_fondo=1.6, fs_fondo_requerido=1.4).advertencias == ()
 
 
 def test_aviso_orienta_y_no_garantiza():
@@ -67,3 +70,37 @@ def test_aviso_orienta_y_no_garantiza():
 def test_entradas_invalidas(args):
     with pytest.raises(ValueError):
         efecto_vecino(*args)
+
+
+# ---------------------------------------------------------------- F4b: tamizado de Rankin (FHWA-NHI-10-034, Tabla 7-9)
+@pytest.mark.parametrize("bordes,arg", [(RANKIN_PENDIENTE, "p"), (RANKIN_ASENTAMIENTO_M, "s")])
+def test_z2_bordes_exactos_van_a_la_categoria_superior(bordes, arg):
+    assert bordes == ((1 / 500, 1 / 200, 1 / 50) if arg == "p" else (0.010, 0.050, 0.075))
+    f = (lambda v: tamizado_rankin(v, 0.0)) if arg == "p" else (lambda v: tamizado_rankin(0.0, v))
+    assert f(0.0).categoria == 1
+    for k, b in enumerate(bordes):
+        assert f(b - 1e-9).categoria == k + 1
+        assert f(b).categoria == k + 2
+        assert f(b + 1e-9).categoria == k + 2
+
+
+def test_z2_combina_con_la_mas_severa():
+    t = tamizado_rankin(1 / 300, 0.080)                       # pendiente → 2, asentamiento → 4
+    assert (t.por_pendiente, t.por_asentamiento, t.categoria) == (2, 4, 4)
+    t = tamizado_rankin(1 / 40, 0.005)
+    assert (t.por_pendiente, t.por_asentamiento, t.categoria) == (4, 1, 4)
+
+
+def test_z3b_pendiente_maxima_curva_iii_cruzando_la_meseta():
+    # meseta hasta 0,75H = 6 m; tramo inclinado de 6 a 16 m: pendiente = 0,01·8 / 10
+    assert pendiente_maxima(H, "arcilla_blanda", 4.0, 9.0) == pytest.approx(0.08 / 10.0, rel=1e-9)
+    assert pendiente_maxima(H, "arcilla_blanda", 1.0, 5.0) == 0.0               # solo meseta
+    assert pendiente_maxima(H, "arcilla_blanda", 17.0, 20.0) == 0.0             # fuera de zona
+    r = efecto_vecino(H, "arcilla_blanda", 4.0, 9.0)
+    assert r.pendiente_maxima > r.pendiente_media > 0
+
+
+def test_tamizado_en_el_vecino_usa_pendiente_maxima_y_asentamiento_maximo():
+    r = efecto_vecino(H, "arena", 1.0, 10.0)                  # s0 = 24 mm, pendiente 0,024/16 = 1/667
+    assert r.tamizado == tamizado_rankin(r.pendiente_maxima, r.asentamiento_maximo_m)
+    assert r.tamizado.por_pendiente == 1 and r.tamizado.por_asentamiento == 2 and r.tamizado.categoria == 2

@@ -9,9 +9,13 @@ Fuente de las constantes (leída el 2026-12-06; números con cita, sin texto): F
   blandas a medias.
 - §5.11.1 (p. 119): referencias promedio y máxima de movimiento lateral y asentamiento en arenas y arcillas firmes.
 
-Lo que este módulo NO hace: no calcula el movimiento de la pared (eso pide interacción suelo-estructura, F6), no clasifica
-daño (Boscardin & Cording / Burland, aplazado hasta leer la fuente) y no predice: entrega una ENVOLVENTE que orienta el
-monitoreo. La pendiente media sobre el vecino incluye el giro rígido y no es la distorsión angular.
+Tamizado de riesgo (#547 F4b; fuente leída el 2026-12-06): FHWA-NHI-10-034 (2009), §7.6.1, Tabla 7-9 (Rankin, 1988):
+categorías 1–4 por pendiente máxima del edificio y asentamiento máximo. Combinación (la más severa) y bordes (a la superior):
+HIPÓTESIS de lectura propia, la tabla no lo dice. La Tabla 7-8 (Wahls) pide distorsión angular sin giro rígido y no se usa.
+
+Lo que este módulo NO hace: no calcula el movimiento de la pared (eso pide interacción suelo-estructura, F6), no aplica el
+criterio de Boscardin & Cording ni el de Burland (sin fuente leída con sus números) y no predice: entrega una ENVOLVENTE y
+un tamizado inicial que orientan el monitoreo. La pendiente media sobre el vecino incluye el giro rígido.
 """
 from __future__ import annotations
 
@@ -29,7 +33,13 @@ CURVAS = {
 LATERAL_PAREDES_COMPETENTES = (0.002, 0.005)
 ASENTAMIENTO_PAREDES_COMPETENTES = (0.0015, 0.005)
 
-AVISO = ("Envolvente empírica (FHWA GEC 4, Fig. 59), no una predicción de esta obra: orienta la instrumentación y el "
+# Tabla 7-9 (Rankin, 1988): bordes entre categorías 1|2, 2|3, 3|4
+RANKIN_PENDIENTE = (1.0 / 500.0, 1.0 / 200.0, 1.0 / 50.0)
+RANKIN_ASENTAMIENTO_M = (0.010, 0.050, 0.075)
+ETIQUETAS_RANKIN = {1: "riesgo bajo", 2: "riesgo leve", 3: "riesgo moderado", 4: "riesgo alto"}   # etiquetas propias
+
+AVISO = ("Envolvente empírica (FHWA GEC 4, Fig. 59) y tamizado inicial (Rankin 1988), no una predicción de esta obra: "
+         "orienta la instrumentación y el "
          "monitoreo de vecinos; no reemplaza el criterio del ingeniero ni permite concluir ausencia de daño.")
 
 
@@ -56,6 +66,39 @@ def asentamiento(x_m, h_m: float, clase: str, asentamiento_pared_m: float | None
     return float(s) if np.ndim(s) == 0 else s
 
 
+def _categoria(valor: float, bordes: tuple[float, float, float]) -> int:
+    """1 + número de bordes alcanzados; un valor en el borde exacto va a la categoría superior."""
+    return 1 + sum(valor >= b for b in bordes)
+
+
+@dataclass(frozen=True)
+class TamizadoRankin:
+    categoria: int
+    por_pendiente: int
+    por_asentamiento: int
+    etiqueta: str
+
+
+def tamizado_rankin(pendiente_maxima: float, asentamiento_maximo_m: float) -> TamizadoRankin:
+    """Tabla 7-9 de FHWA-NHI-10-034 (Rankin, 1988). Categoría = la más severa de las dos (HIPÓTESIS de lectura)."""
+    if pendiente_maxima < 0 or asentamiento_maximo_m < 0:
+        raise ValueError("pendiente y asentamiento >= 0 (en valor absoluto)")
+    cp = _categoria(pendiente_maxima, RANKIN_PENDIENTE)
+    ca = _categoria(asentamiento_maximo_m, RANKIN_ASENTAMIENTO_M)
+    c = max(cp, ca)
+    return TamizadoRankin(c, cp, ca, ETIQUETAS_RANKIN[c])
+
+
+def pendiente_maxima(h_m: float, clase: str, d_cercano_m: float, d_lejano_m: float,
+                     asentamiento_pared_m: float | None = None) -> float:
+    """Mayor pendiente local de la envolvente dentro de (d_cercano, d_lejano): la del tramo inclinado si lo cruza, si no 0."""
+    _validar(h_m, clase)
+    frac, meseta, fin, _ = CURVAS[clase]
+    s0 = frac * h_m if asentamiento_pared_m is None else asentamiento_pared_m
+    cruza = d_cercano_m < fin * h_m and d_lejano_m > meseta * h_m
+    return s0 / ((fin - meseta) * h_m) if cruza else 0.0
+
+
 @dataclass(frozen=True)
 class EfectoVecino:
     curva: str
@@ -67,6 +110,8 @@ class EfectoVecino:
     asentamiento_maximo_m: float
     asentamiento_diferencial_m: float
     pendiente_media: float                          # (s1 − s2)/(d2 − d1); incluye giro rígido, NO es distorsión angular
+    pendiente_maxima: float                         # mayor pendiente local bajo el vecino (Tabla 7-9 usa esta)
+    tamizado: TamizadoRankin
     referencia_lateral_m: tuple[float, float] | None        # (promedio, máximo) §5.11.1; None en arcilla blanda
     referencia_asentamiento_m: tuple[float, float] | None
     advertencias: tuple[str, ...] = field(default_factory=tuple)
@@ -93,9 +138,13 @@ def efecto_vecino(h_m: float, clase: str, d_cercano_m: float, d_lejano_m: float,
         adv.append("FS de falla de fondo por debajo del requerido: la envolvente deja de ser representativa")
     if asentamiento_pared_m is not None and asentamiento_pared_m > frac * h_m:
         adv.append("el asentamiento dado supera el de la envolvente de la Figura 59")
+    pmax = pendiente_maxima(h_m, clase, d_cercano_m, d_lejano_m, s0)
+    tam = tamizado_rankin(pmax, max(s1, s2))
+    if tam.categoria >= 2:
+        adv.append(f"tamizado Rankin categoría {tam.categoria}: requiere evaluación estructural del vecino y monitoreo")
     return EfectoVecino(
         curva, s0, fin * h_m, d_cercano_m < fin * h_m, s1, s2, max(s1, s2), s1 - s2,
-        (s1 - s2) / (d_lejano_m - d_cercano_m),
+        (s1 - s2) / (d_lejano_m - d_cercano_m), pmax, tam,
         tuple(f * h_m for f in LATERAL_PAREDES_COMPETENTES) if competente else None,
         tuple(f * h_m for f in ASENTAMIENTO_PAREDES_COMPETENTES) if competente else None,
         tuple(adv))
