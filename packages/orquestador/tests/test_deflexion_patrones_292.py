@@ -149,3 +149,19 @@ def test_margen_por_defecto_292a():
     assert alta.u_max_gravedad == 1.0
     explicito = dataclasses.replace(baja, u_max_gravedad=1.0)
     assert explicito.u_max_gravedad == 1.0
+
+
+# ── Perfil de diseño (#292-A aprobado 2026-12-07) ───────────────────────────────────────────────────────────────────
+def test_perfil_por_defecto_confiabilidad_optima_en_zona_baja():
+    p = proyecto(u_max_gravedad=None, margen_en="vigas")
+    assert p.perfil_diseno == "confiabilidad_optima"
+    assert p.u_max_gravedad == (0.90 if p.aa <= 0.10 and p.av <= 0.10 else 1.0)
+
+
+def test_norma_estricta_desactiva_el_margen():
+    p = proyecto(u_max_gravedad=None, margen_en="vigas", perfil_diseno="norma_estricta")
+    assert p.u_max_gravedad == 1.0
+    with pytest.raises(ValueError, match="norma_estricta"):
+        proyecto(u_max_gravedad=0.9, perfil_diseno="norma_estricta")
+    with pytest.raises(ValueError, match="perfil_diseno"):
+        proyecto(perfil_diseno="otro")

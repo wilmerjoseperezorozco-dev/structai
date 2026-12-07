@@ -182,6 +182,9 @@ class ProyectoEdificio3D:
     # Criterio StructAI (#292), NO de la NSR-10: φRn ≥ U_gravedad / u_max. None = valor por defecto adoptado con el
     # experimento prerregistrado 292-A: 0,90 solo en vigas en zona baja (Aa y Av ≤ 0,10); 1,0 (sin margen) en el resto.
     u_max_gravedad: Optional[float] = None
+    # Perfil de diseño (#292-A, aprobado por Wilmer 2026-12-07): "confiabilidad_optima" (por defecto) aplica el margen de
+    # buena práctica u_máx = 0,90 en vigas de zona baja; "norma_estricta" lo desactiva (u_máx = 1,00, límite NSR-10).
+    perfil_diseno: str = "confiabilidad_optima"
     margen_en: str = "vigas"                           # "vigas" (adoptado, 292-A) o "todo" (vigas y columnas; NO ADOPTAR)
     viento: Optional[VientoB6] = None                  # None: viento no evaluado (queda en NO_VERIFICA)
     # Cubierta liviana (#292): D y L del último nivel (sin vigas ni columnas). None = las mismas de los entrepisos.
@@ -212,6 +215,12 @@ class ProyectoEdificio3D:
         _viga_mod.verificar_fc_capacidad(self.fc_mpa, self.capacidad)   # C.21.1.4.2 (#474)
         if self.margen_en not in ("todo", "vigas"):
             raise ValueError("margen_en: 'todo' o 'vigas'")
+        if self.perfil_diseno not in PERFILES_DISENO:
+            raise ValueError(f"perfil_diseno: {' o '.join(PERFILES_DISENO)}")
+        if self.perfil_diseno == "norma_estricta":
+            if self.u_max_gravedad is not None and self.u_max_gravedad < 1.0:
+                raise ValueError("perfil_diseno='norma_estricta' exige u_max_gravedad = 1,0 (sin margen de buena práctica)")
+            object.__setattr__(self, "u_max_gravedad", 1.0)
         if self.u_max_gravedad is None:
             object.__setattr__(self, "u_max_gravedad", u_max_recomendado(self))
         if not 0.5 <= self.u_max_gravedad <= 1.0:
@@ -219,6 +228,7 @@ class ProyectoEdificio3D:
 
 
 U_MAX_ZONA_BAJA = 0.90       # adoptado 2026-11-21 (RESULTADOS_292A_MARGEN_VIGAS.md), solo en vigas
+PERFILES_DISENO = ("confiabilidad_optima", "norma_estricta")
 
 
 def cargas_nivel(p, nivel: int) -> tuple[float, float]:
@@ -1270,10 +1280,16 @@ def memoria(inf: InformeEdificio3D, m: Modelo, nombres_comb: list[str]):
           valor=f"Ie (C.9-8), λΔ = ξ/(1+50ρ') con ξ = {XI_LARGO_PLAZO:g}; L sostenida = {PSI_SOSTENIDA:g}·L; "
                 f"divisiones {'frágiles (ℓ/480)' if p.divisiones_fragiles else 'no frágiles (ℓ/240)'}",
           referencia="C.9.5.2, Tabla C.9.5(b)", estado="HIPÓTESIS"),
-        L(concepto="Margen de utilización bajo gravedad (criterio StructAI, no exigido por la NSR-10)",
-          valor="sin margen (límite de la NSR-10)" if p.u_max_gravedad >= 1.0 else
+        L(concepto=f"Perfil de diseño: {p.perfil_diseno}",
+          valor=("norma estricta: u_máx = 1,00, límite normativo de la NSR-10 sin margen adicional"
+                 if p.perfil_diseno == "norma_estricta" else
+                 "confiabilidad óptima: margen de buena práctica de StructAI en vigas de zona baja (no es un límite de la "
+                 "NSR-10, cuyo límite es u_máx = 1,00); se desactiva con perfil_diseno='norma_estricta'"),
+          referencia="#292-A (Δβ mediano +0,65, sobrecosto mediano 0 %, 0/358 dejan de cumplir)", estado="HIPÓTESIS"),
+        L(concepto="Margen de utilización bajo gravedad (criterio de buena práctica de StructAI, no exigido por la NSR-10)",
+          valor="sin margen (límite de la NSR-10, u_máx = 1,00)" if p.u_max_gravedad >= 1.0 else
           f"combinaciones de gravedad divididas por u_máx = {p.u_max_gravedad:g} (φRn ≥ U/{p.u_max_gravedad:g}) en "
-          f"{'vigas y columnas' if p.margen_en == 'todo' else 'vigas (columnas sin margen)'}",
+          f"{'vigas y columnas' if p.margen_en == 'todo' else 'vigas (columnas sin margen)'}; límite normativo u_máx = 1,00",
           referencia="#292", estado="HIPÓTESIS"),
         L(concepto="Efectos ortogonales", valor="E = 100 % en una dirección + 30 % en la perpendicular", referencia="A.3.6.3", estado="NSR-10 (leído)"),
         L(concepto="Torsión accidental", valor="±5 % de la dimensión perpendicular, amplificada por Ax", referencia="A.3.6.7.1, A.3.6-2", estado="NSR-10 (leído)"),
