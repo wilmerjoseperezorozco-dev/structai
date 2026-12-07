@@ -46,6 +46,7 @@ Todos son obligatorios:
 7. **Pruebas literales:** al menos un caso reproducido a mano desde el informe de resultados; y monotonía o invariancias cuando correspondan.
 8. **Lenguaje:** orienta y no autoriza; sin «alerta oficial» ni afirmaciones de que algo es seguro; métricas con su intervalo.
 9. **Registro actualizado:** `destino = MOTOR` y `motor = <ruta>`, con el número del PR.
+10. **Paquete de evidencia** en `docs/evidencia/` (#613), con los hashes de código, datos, configuración e informe. El motor pasa a VIGENTE solo con revisión humana enlazada; mientras tanto es CANDIDATA.
 
 Si cumple 1, 3 y 4 pero le falta 2 o 6, queda como **CANDIDATA_MOTOR** con un issue abierto que dice qué falta.
 

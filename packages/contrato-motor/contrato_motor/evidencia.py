@@ -1,0 +1,83 @@
+"""Paquete de evidencia de un motor (#613): el criterio único de publicación.
+
+Ningún motor responde como VIGENTE si su paquete no existe, no verifica contra el código publicado o no tiene revisión
+humana registrada. El paquete versiona con hashes el código, los datos, la configuración publicada y el informe de
+evaluación; enlaza la hipótesis de origen (docs/hipotesis/registro_hipotesis.json) y la comparación con la línea base.
+
+Los hashes los calcula scripts/inventario/paquete_evidencia.py. La revisión humana NO la escribe un agente: la agrega
+el revisor (enlace al comentario o PR donde aprobó).
+"""
+from __future__ import annotations
+
+from typing import Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+Estado = Literal["BORRADOR", "CANDIDATA", "VIGENTE", "SUSPENDIDA", "RETIRADA"]
+
+
+class _Base(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ArchivoHash(_Base):
+    ruta: str = Field(description="Ruta relativa a la raíz del repositorio")
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class ConfigHash(_Base):
+    objeto: str = Field(description="'<archivo relativo>:<atributo>', p. ej. packages/motor-aquai/src/caudal_regional.py:COEFICIENTES")
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class NormaCitada(_Base):
+    norma: str
+    numeral: str
+    pagina: Optional[int] = Field(default=None, description="Página del PDF local; nunca el texto de la norma")
+
+
+class Evaluacion(_Base):
+    informe: ArchivoHash
+    metrica: str
+    valor: str = Field(description="Valor con su intervalo, tal como lo reporta el informe")
+    linea_base: str = Field(description="Qué línea base se comparó (regla 3 de PROTOCOLO_GRADUACION.md)")
+    comparacion: str = Field(description="Diferencia frente a la línea base con su intervalo, o por qué no aplica")
+
+
+class RevisionHumana(_Base):
+    revisor: str
+    fecha: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    enlace: str = Field(pattern=r"^https://github\.com/.+")
+    alcance: str = Field(description="Qué revisó (ecuaciones, casos a mano, informe, ámbito)")
+
+
+class PaqueteEvidencia(_Base):
+    motor: str = Field(description="Identificador '<paquete>/<módulo>', p. ej. motor-aquai/caudal_regional")
+    version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
+    estado: Estado
+    hipotesis: str = Field(description="id en docs/hipotesis/registro_hipotesis.json")
+    codigo: list[ArchivoHash] = Field(min_length=1)
+    datos: list[ArchivoHash] = Field(default_factory=list)
+    config: list[ConfigHash] = Field(default_factory=list)
+    norma: list[NormaCitada] = Field(default_factory=list)
+    norma_nota: str = Field(default="", description="Obligatoria si `norma` está vacía: por qué no hay numeral normativo")
+    evaluacion: Evaluacion
+    ambito: dict[str, str] = Field(min_length=1, description="Región, escala, rango de entradas, periodo")
+    revision_humana: Optional[RevisionHumana] = None
+    git_ref: Optional[str] = Field(default=None, pattern=r"^[0-9a-f]{7,40}$",
+                                   description="Commit donde la evidencia es válida; obligatorio en RETIRADA (evidencia congelada)")
+    sustituye: Optional[str] = None
+    sustituido_por: Optional[str] = None
+    notas: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _reglas(self) -> "PaqueteEvidencia":
+        if not self.norma and not self.norma_nota.strip():
+            raise ValueError("sin numerales de norma hay que explicar por qué en norma_nota")
+        if self.estado == "VIGENTE" and self.revision_humana is None:
+            raise ValueError("un paquete VIGENTE exige revisión humana enlazada (#613)")
+        if self.estado == "RETIRADA" and not (self.sustituido_por or self.notas):
+            raise ValueError("un paquete RETIRADA dice qué lo sustituye o por qué se retiró")
+        if self.estado == "RETIRADA" and not self.git_ref:
+            raise ValueError("un paquete RETIRADA congela su evidencia en un commit (git_ref)")
+        return self

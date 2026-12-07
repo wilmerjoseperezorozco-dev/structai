@@ -1,0 +1,59 @@
+{
+ "motor": "motor-aquai/caudal_regional",
+ "version": "1.0.0",
+ "estado": "CANDIDATA",
+ "hipotesis": "DVT-REG-B0",
+ "codigo": [
+  {
+   "ruta": "packages/motor-aquai/src/caudal_regional.py",
+   "sha256": "3bee608b06100ad63a56f1101524407a34bfba8e6b5b91d9491ba1078694853b"
+  },
+  {
+   "ruta": "scripts/hidro/caudal_especifico_b0.py",
+   "sha256": "b9873b2622eba989ce392d2d74eb832b1566fe1428a8fc8c5b53c3f137b5fce6"
+  }
+ ],
+ "datos": [
+  {
+   "ruta": "scripts/satelite/frecuencia_crecientes_ideam.json",
+   "sha256": "44bd852da816b38aa589634d69d98b8b2071af09151b742bf358aba58ea4c50d"
+  },
+  {
+   "ruta": "scripts/hidro/cuencas_estaciones.csv",
+   "sha256": "c08ad140943098289a0adb977fef66c85baed1dba600c59cc9ffeb583d8a9a75"
+  }
+ ],
+ "config": [
+  {
+   "objeto": "packages/motor-aquai/src/caudal_regional.py:COEFICIENTES",
+   "sha256": "17c9745ae7320b9b2c5d2fa25df11accd83c43b0c53fa66b3080b6b300adcc08"
+  },
+  {
+   "objeto": "packages/motor-aquai/src/caudal_regional.py:ESTACIONES_POR_REGION",
+   "sha256": "68b3fa084fe55935fcc639eb794a03834bb8376d6042d738e218a363d5251d40"
+  }
+ ],
+ "norma": [],
+ "norma_nota": "Tamizaje regional, no es un método normativo: la Res. 0330 de 2017 no lo prevé. Para diseño se exige estudio hidrológico.",
+ "evaluacion": {
+  "informe": {
+   "ruta": "scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md",
+   "sha256": "8a87b952b6256f68a082b693b22bb8c71adfb52b5b86b8262cf1632097e12f96"
+  },
+  "metrica": "factor de error típico exp(mediana |ln Q̂ − ln Q|) y cobertura del IC90, validación ciega en 257 estaciones y 50 bloques espaciales (T = 10)",
+  "valor": "factor 1,81; cobertura del IC90 0,90",
+  "linea_base": "B0 ES la línea base (caudal específico constante); se comparó contra M2 (área, lluvia y pendiente)",
+  "comparacion": "M2 frente a B0: −0,044, IC95 [−0,199; +0,069], no significativa → regla 3: se gradúa B0"
+ },
+ "ambito": {
+  "region": "Andina, Caribe, Pacífica, Orinoquía (Orinoquía con 11 estaciones: advierte); Amazonía: se abstiene",
+  "escala": "cuenca de 5,05 a 18 624 km²",
+  "periodo_retorno": "2, 5, 10, 25, 50 años",
+  "uso": "tamizaje, no diseño"
+ },
+ "revision_humana": null,
+ "notas": [
+  "Graduado en el PR #592 por PROTOCOLO_GRADUACION.md; pasa a VIGENTE cuando Wilmer enlace su revisión (#613).",
+  "Endpoint pendiente en #598."
+ ]
+}

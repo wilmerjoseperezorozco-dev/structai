@@ -238,6 +238,10 @@ jobs:
         run: python scripts/inventario/registro_motores.py --verificar
       - name: Registro central de hipótesis (RVI + DVT) completo y reglas de abstención al día
         run: python scripts/inventario/registro_hipotesis.py --verificar
+      - name: Paquetes de evidencia de motores (#613) coinciden con el código, los datos y el informe
+        run: |
+          pip install "pydantic>=2,<3"
+          python scripts/inventario/paquete_evidencia.py --verificar
       - name: Verificar la matriz de coherencia (evidencias vigentes, ningún motor sin declarar)
         run: python scripts/inventario/matriz_coherencia.py --verificar
       - name: Ficha de cada motor al día (README desde docs/motores.json, #357)

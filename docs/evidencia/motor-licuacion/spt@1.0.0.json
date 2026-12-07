@@ -1,0 +1,37 @@
+{
+ "motor": "motor-licuacion/spt",
+ "version": "1.0.0",
+ "estado": "RETIRADA",
+ "hipotesis": "RVI-330-LIC-V2",
+ "codigo": [
+  {
+   "ruta": "packages/motor-licuacion/src/spt.py",
+   "sha256": "483f907e993e2b4e0176fcb63715ba48ca72ad0f9658e8c56346c274ea7a8289"
+  },
+  {
+   "ruta": "packages/motor-licuacion/src/contrato_api.py",
+   "sha256": "c42be0b77a3e4ffdc6fddf4b1b0ab79d8e5e698b961548f70b16564a10bb93e0"
+  }
+ ],
+ "norma": [],
+ "norma_nota": "Youd et al. (2001), NCEER; NSR-10 Título H como marco.",
+ "evaluacion": {
+  "informe": {
+   "ruta": "docs/memoria_calculo/RESULTADOS_328_LICUACION_CETIN2018.md",
+   "sha256": "39a0a349bf855d663e8507bee8957834b1d2a6671764ffc27944ed99cf0db6db"
+  },
+  "metrica": "sensibilidad en 206 casos SPT de Cetin et al. (2018), no independientes",
+  "valor": "sensibilidad 0,85 (IC95 0,73–0,92); con finos ≥ 35 % 0,56; con Mw < 7 0,77",
+  "linea_base": "sin línea base (primera medición del motor)",
+  "comparacion": "L1 no se cumplió: motivó la v2 (#330)"
+ },
+ "ambito": {
+  "metodo": "SPT NCEER sin Kσ y con MSF de Idriss sin cota"
+ },
+ "git_ref": "e7c156b",
+ "sustituido_por": "motor-licuacion/spt@2.0.0",
+ "notas": [
+  "Retirada como método por defecto en #600; sigue disponible con metodo='v1_nceer' solo para comparar.",
+  "Evidencia congelada en e7c156b (master justo antes de #600), cuando la v1 era el método por defecto."
+ ]
+}
