@@ -1,0 +1,105 @@
+"""Suite contractual de tránsito acumulado y rango de catálogo.
+
+Estos casos convierten la auditoría de cbbafb4 en pruebas ejecutables. La
+unidad de ESAL es millón de ejes equivalentes de 8,2 t.
+"""
+
+import os
+import sys
+
+import pytest
+from pydantic import ValidationError
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from src import PavimentosRequest, disenar_pavimento
+from src.pavimentos import DisenadorPavimentos, ManualPavimentos, ParametrosPavimento
+from src.pavimentos import TipoPavimento, TipoVia
+
+
+BASE = dict(tipo_pavimento="asfaltico", tipo_via="secundaria", cbr_subrasante=8,
+            tpd=1000, esals_millones=0, periodo_diseno_anios=20,
+            tasa_crecimiento_anual=0.025)
+
+
+@pytest.fixture
+def motor():
+    return DisenadorPavimentos(ManualPavimentos())
+
+
+def parametros(**cambios):
+    base = dict(tipo_pavimento=TipoPavimento.ASFALTICO, tipo_via=TipoVia.SECUNDARIA,
+                tpd=1000, esals_millones=0, cbr_subrasante=8,
+                periodo_diseno_anios=20, tasa_crecimiento_anual=0.025)
+    base.update(cambios)
+    return ParametrosPavimento(**base)
+
+
+@pytest.mark.parametrize("cambios", [
+    {"tpd": -1, "esals_millones": 2},
+    {"esals_millones": -0.5},
+    {"esals_millones": float("nan")},
+    {"espesor_base": 0, "esals_millones": 2},
+    {"modulo_base": -1, "esals_millones": 2},
+])
+def test_request_rechaza_entradas_invalidas(cambios):
+    with pytest.raises(ValidationError):
+        PavimentosRequest(**{**BASE, **cambios})
+
+
+@pytest.mark.parametrize("cambios", [
+    {"tpd": -1}, {"esals_millones": -0.5}, {"espesor_base": 0}, {"modulo_base": -1},
+])
+def test_motor_rechaza_entradas_invalidas(motor, cambios):
+    with pytest.raises(ValueError, match="Entradas"):
+        motor.disenar(parametros(**cambios))
+
+
+def test_tpd_exige_proyeccion_explicita():
+    with pytest.raises(ValidationError, match="ESAL=0"):
+        PavimentosRequest(tipo_pavimento="asfaltico", tipo_via="secundaria",
+                          tpd=1000, esals_millones=0, cbr_subrasante=8)
+
+
+@pytest.mark.parametrize("anios,tasa,esperado", [
+    (1, 0.025, 0.05475),
+    (20, 0.0, 1.095),
+    (20, 0.025, 1.3985700042359688),
+])
+def test_esal_acumulado_usa_n_y_r(motor, anios, tasa, esperado):
+    entrada = parametros(periodo_diseno_anios=anios, tasa_crecimiento_anual=tasa)
+    assert motor._calcular_esals_diseno(entrada) == pytest.approx(esperado, rel=1e-10)
+
+
+def test_factor_de_proyeccion_es_alternativa_explicitamente(motor):
+    entrada = parametros(factor_proyeccion=25.544657611615865,
+                         periodo_diseno_anios=None, tasa_crecimiento_anual=None)
+    assert motor._calcular_esals_diseno(entrada) == pytest.approx(1.3985700042359688)
+
+
+def test_punto_de_entrada_transmite_n_y_r():
+    salida = disenar_pavimento(PavimentosRequest(**BASE))
+    restriccion = next(x for x in salida["restricciones"] if x["nombre"] == "ESALs de diseño")
+    assert float(restriccion["valor"].split()[0]) == pytest.approx(1.40, abs=0.01)
+
+
+def test_esal_explicito_positivo_no_se_recalcula(motor):
+    entrada = parametros(esals_millones=2.0, periodo_diseno_anios=None,
+                         tasa_crecimiento_anual=None)
+    assert motor._calcular_esals_diseno(entrada) == 2.0
+
+
+def test_150000_esal_es_la_frontera_inferior_valida(motor):
+    salida = motor.disenar(parametros(esals_millones=0.15, periodo_diseno_anios=None,
+                                      tasa_crecimiento_anual=None))
+    assert not any("fuera de rango" in s for s in salida.sugerencias)
+
+
+@pytest.mark.parametrize("esals", [0.149999, 50.000001, 100.0])
+def test_fuera_de_catalogo_emite_advertencia_y_no_cumple(motor, esals):
+    salida = motor.disenar(parametros(esals_millones=esals, periodo_diseno_anios=None,
+                                      tasa_crecimiento_anual=None))
+    texto = " ".join([salida.mensaje, *salida.sugerencias])
+    assert "fuera de rango del catálogo" in texto
+    assert salida.cumple is False
+
