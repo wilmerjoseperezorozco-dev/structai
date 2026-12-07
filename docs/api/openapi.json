@@ -2424,7 +2424,6 @@
      "registros": {
       "description": "Caudal medio mensual por estación, con las columnas de la fuente",
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Registros",
@@ -4377,6 +4376,9 @@
      },
      "tecnologia": {
       "const": "Filtro percolador de tasa intermedia",
+      "enum": [
+       "Filtro percolador de tasa intermedia"
+      ],
       "title": "Tecnologia",
       "type": "string"
      },
@@ -4486,6 +4488,9 @@
      },
      "tecnologia": {
       "const": "Laguna facultativa de estabilización",
+      "enum": [
+       "Laguna facultativa de estabilización"
+      ],
       "title": "Tecnologia",
       "type": "string"
      },
@@ -4546,6 +4551,9 @@
      },
      "tecnologia": {
       "const": "Lodos activados — aireación extendida",
+      "enum": [
+       "Lodos activados — aireación extendida"
+      ],
       "title": "Tecnologia",
       "type": "string"
      },
@@ -4636,6 +4644,9 @@
      },
      "tecnologia": {
       "const": "UASB",
+      "enum": [
+       "UASB"
+      ],
       "title": "Tecnologia",
       "type": "string"
      },
@@ -4822,7 +4833,6 @@
      },
      "restricciones_aplicadas": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones Aplicadas",
@@ -5573,14 +5583,12 @@
       "$ref": "#/components/schemas/Estrategia"
      },
      "resultados": {
-      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
      },
      "sensibilidad": {
       "additionalProperties": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Sensibilidad",
@@ -5622,7 +5630,6 @@
      "estaciones": {
       "description": "Registros del Catálogo Nacional de Estaciones del IDEAM, con las columnas de la fuente",
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Estaciones",
@@ -6072,7 +6079,6 @@
      },
      "flujos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Flujos",
@@ -7394,13 +7400,11 @@
       "type": "string"
      },
      "parametros_idf": {
-      "additionalProperties": true,
       "description": "Coeficientes a, b, n de la curva IDF regional usada",
       "title": "Parametros Idf",
       "type": "object"
      },
      "sensibilidad_tc": {
-      "additionalProperties": true,
       "description": "Caudal con Tc mínimo de 3 y de 10 min (Art. 135); el caudal principal no cambia",
       "title": "Sensibilidad Tc",
       "type": "object"
@@ -7470,6 +7474,89 @@
      "cumple"
     ],
     "title": "IndicadorSUI",
+    "type": "object"
+   },
+   "IntegridadC13385": {
+    "additionalProperties": false,
+    "description": "#574 F4: barras inferiores de integridad que pasan por el núcleo de la columna (C.13.3.8.5).",
+    "properties": {
+     "ancho_nucleo_mm": {
+      "description": "Ancho entre las barras longitudinales de la columna, perpendicular a las barras",
+      "title": "Ancho Nucleo Mm",
+      "type": "number"
+     },
+     "barra": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Barra"
+     },
+     "barras_adicionales": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Para llegar a 2 barras dentro del núcleo",
+      "title": "Barras Adicionales"
+     },
+     "barras_garantizadas": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "piso(ancho del núcleo / separación)",
+      "title": "Barras Garantizadas"
+     },
+     "cumple_con_separacion": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cumple Con Separacion"
+     },
+     "direccion": {
+      "enum": [
+       "X",
+       "Y"
+      ],
+      "title": "Direccion",
+      "type": "string"
+     },
+     "separacion_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "La mayor de las franjas de columna positivas adyacentes",
+      "title": "Separacion Mm"
+     }
+    },
+    "required": [
+     "direccion",
+     "ancho_nucleo_mm"
+    ],
+    "title": "IntegridadC13385",
     "type": "object"
    },
    "ItemCatalogo": {
@@ -7551,6 +7638,9 @@
      },
      "tipo": {
       "const": "anaerobia",
+      "enum": [
+       "anaerobia"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -7612,6 +7702,9 @@
      },
      "tipo": {
       "const": "facultativa",
+      "enum": [
+       "facultativa"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -7833,6 +7926,9 @@
      },
      "tipo": {
       "const": "aligerada",
+      "enum": [
+       "aligerada"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -7867,6 +7963,9 @@
      },
      "tipo": {
       "const": "declarada",
+      "enum": [
+       "declarada"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -7891,6 +7990,9 @@
      },
      "tipo": {
       "const": "maciza",
+      "enum": [
+       "maciza"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -8193,7 +8295,6 @@
      },
      "restricciones": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones",
@@ -9231,7 +9332,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -9322,7 +9422,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -9402,7 +9501,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -9496,7 +9594,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -9750,7 +9847,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -9841,7 +9937,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -9930,6 +10025,9 @@
      },
      "modo": {
       "const": "detallado",
+      "enum": [
+       "detallado"
+      ],
       "title": "Modo",
       "type": "string"
      },
@@ -9962,6 +10060,9 @@
      },
      "modo": {
       "const": "minimos_alternativos",
+      "enum": [
+       "minimos_alternativos"
+      ],
       "title": "Modo",
       "type": "string"
      },
@@ -10636,7 +10737,6 @@
      },
      "restricciones": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones",
@@ -11245,7 +11345,6 @@
      "observaciones": {
       "description": "Observaciones crudas del IDEAM, sin validar por la fuente",
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Observaciones",
@@ -11372,7 +11471,6 @@
       "type": "number"
      },
      "resultados": {
-      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
@@ -11916,6 +12014,7 @@
       "type": "string"
      },
      "cumple": {
+      "description": "Con el refuerzo para cortante si se pidió y resolvió la columna",
       "title": "Cumple",
       "type": "boolean"
      },
@@ -11948,6 +12047,21 @@
       "title": "Gamma V Y",
       "type": "number"
      },
+     "integridad": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/IntegridadC13385"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "#574 F4, solo si se pidió",
+      "title": "Integridad"
+     },
      "jc_x_mm4": {
       "title": "Jc X Mm4",
       "type": "number"
@@ -11968,8 +12082,19 @@
       "title": "Phi Vc Mpa",
       "type": "number"
      },
+     "refuerzo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RefuerzoPunzonamiento"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "#574 F1, solo si se pidió y el concreto no basta"
+     },
      "relacion_capacidad": {
-      "description": "φvn / vu máx; < 1 no cumple",
+      "description": "φvc / vu máx, solo concreto (C.11-38); < 1 no cumple sin refuerzo",
       "title": "Relacion Capacidad",
       "type": "number"
      },
@@ -12186,6 +12311,123 @@
      "diametro_pulg"
     ],
     "title": "RefuerzoLongitudinalRequest",
+    "type": "object"
+   },
+   "RefuerzoPunzonamiento": {
+    "additionalProperties": false,
+    "description": "#574 F1: estribos de una o varias ramas como refuerzo para cortante en losas (C.11.11.3, C.11.11.7.2 (b)).",
+    "properties": {
+     "av_mm2": {
+      "description": "Área de todas las ramas de una línea periférica",
+      "title": "Av Mm2",
+      "type": "number"
+     },
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "bo_exterior_mm": {
+      "description": "Sección crítica a d/2 de la última línea (C.11.11.7.2 (b))",
+      "title": "Bo Exterior Mm",
+      "type": "number"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "d_mm": {
+      "title": "D Mm",
+      "type": "number"
+     },
+     "extension_mm": {
+      "description": "Cara de la columna a la última línea",
+      "title": "Extension Mm",
+      "type": "number"
+     },
+     "motivo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motivo"
+     },
+     "n_lineas": {
+      "title": "N Lineas",
+      "type": "integer"
+     },
+     "phi_v_exterior_mpa": {
+      "description": "φ·0,17·λ·√f'c en la sección exterior",
+      "title": "Phi V Exterior Mpa",
+      "type": "number"
+     },
+     "phi_vn_max_mpa": {
+      "description": "φ·0,5·√f'c, tope de C.11.11.3.2",
+      "title": "Phi Vn Max Mpa",
+      "type": "number"
+     },
+     "phi_vn_mpa": {
+      "description": "φ(Vc + Vs)/(bo·d), C.11-39",
+      "title": "Phi Vn Mpa",
+      "type": "number"
+     },
+     "ramas_por_linea": {
+      "title": "Ramas Por Linea",
+      "type": "integer"
+     },
+     "s0_mm": {
+      "description": "Cara de la columna a la primera línea (≤ d/2, C.11.11.3.3)",
+      "title": "S0 Mm",
+      "type": "number"
+     },
+     "s_mm": {
+      "description": "Separación entre líneas (≤ d/2, C.11.11.3.3)",
+      "title": "S Mm",
+      "type": "number"
+     },
+     "separacion_ramas_max_mm": {
+      "description": "2d a lo largo de la primera línea (C.11.11.3.3)",
+      "title": "Separacion Ramas Max Mm",
+      "type": "number"
+     },
+     "vc_mpa": {
+      "description": "Vc/(bo·d) limitado a 0,17·λ·√f'c (C.11.11.3.1)",
+      "title": "Vc Mpa",
+      "type": "number"
+     },
+     "vs_mpa": {
+      "description": "Vs/(bo·d) con Av de una línea periférica (C.11-15)",
+      "title": "Vs Mpa",
+      "type": "number"
+     },
+     "vu_exterior_mpa": {
+      "title": "Vu Exterior Mpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "barra",
+     "d_mm",
+     "vc_mpa",
+     "vs_mpa",
+     "phi_vn_mpa",
+     "phi_vn_max_mpa",
+     "s0_mm",
+     "s_mm",
+     "ramas_por_linea",
+     "av_mm2",
+     "separacion_ramas_max_mm",
+     "n_lineas",
+     "extension_mm",
+     "bo_exterior_mm",
+     "vu_exterior_mpa",
+     "phi_v_exterior_mpa",
+     "cumple"
+    ],
+    "title": "RefuerzoPunzonamiento",
     "type": "object"
    },
    "RefuerzoRetraccion": {
@@ -12424,7 +12666,6 @@
       "$ref": "#/components/schemas/ServicioTarifario"
      },
      "suscriptores_por_estrato": {
-      "additionalProperties": true,
       "description": "{'1': 120, '2': 80, '3': 50, ...}",
       "title": "Suscriptores Por Estrato",
       "type": "object"
@@ -12482,7 +12723,6 @@
       "type": "array"
      },
      "campos_sui": {
-      "additionalProperties": true,
       "description": "Estructura lista para copiar/pegar en el portal SUI",
       "title": "Campos Sui",
       "type": "object"
@@ -15610,6 +15850,9 @@
      },
      "tipo": {
       "const": "departamento",
+      "enum": [
+       "departamento"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -15708,6 +15951,9 @@
      },
      "tipo": {
       "const": "municipio",
+      "enum": [
+       "municipio"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -17840,6 +18086,16 @@
       "description": "Si se omite, la menor con s ≥ 100 mm",
       "title": "Barra"
      },
+     "barra_estribo_punzonamiento": {
+      "default": "3",
+      "description": "C.11.11.3: d ≥ 150 mm y d ≥ 16·db",
+      "enum": [
+       "3",
+       "4"
+      ],
+      "title": "Barra Estribo Punzonamiento",
+      "type": "string"
+     },
      "carga_muerta_adicional_kn_m2": {
       "description": "Sin el peso propio, que lo calcula el motor",
       "maximum": 50.0,
@@ -17894,6 +18150,14 @@
       "title": "Fy Mpa",
       "type": "number"
      },
+     "fyt_estribo_mpa": {
+      "default": 420,
+      "description": "fyt de los estribos; C.11.4.2 lo limita a 420 MPa",
+      "maximum": 420.0,
+      "minimum": 280.0,
+      "title": "Fyt Estribo Mpa",
+      "type": "number"
+     },
      "gamma_f_unitario_en_bordes": {
       "default": true,
       "description": "C.13.5.3.3 (a): γf = 1,0 para el momento alrededor de un eje paralelo al borde si Vu ≤ 0,75φVc (borde) o ≤ 0,5φVc (esquina). False usa γf de C.13-1 (más conservador).",
@@ -17924,12 +18188,36 @@
       "title": "Luces Y M",
       "type": "array"
      },
+     "nucleo_columna_mm": {
+      "default": 60,
+      "description": "Cara de la columna al centro de sus barras longitudinales; define la región de C.13.3.8.5",
+      "maximum": 150.0,
+      "minimum": 30.0,
+      "title": "Nucleo Columna Mm",
+      "type": "number"
+     },
      "recubrimiento_mm": {
       "default": 20,
       "maximum": 75.0,
       "minimum": 15.0,
       "title": "Recubrimiento Mm",
       "type": "number"
+     },
+     "refuerzo_punzonamiento": {
+      "default": "ninguno",
+      "description": "#574 F1: 'estribos' diseña estribos de C.11.11.3 en las columnas donde el concreto no basta",
+      "enum": [
+       "ninguno",
+       "estribos"
+      ],
+      "title": "Refuerzo Punzonamiento",
+      "type": "string"
+     },
+     "verificar_integridad": {
+      "default": false,
+      "description": "#574 F4: barras inferiores de integridad (C.13.3.8.5)",
+      "title": "Verificar Integridad",
+      "type": "boolean"
      }
     },
     "required": [
@@ -20016,7 +20304,6 @@
       "type": "number"
      },
      "ejemplo_factura": {
-      "additionalProperties": true,
       "description": "Factura ejemplo para un suscriptor estrato 3 con consumo medio",
       "title": "Ejemplo Factura",
       "type": "object"
@@ -20544,6 +20831,9 @@
      },
      "tipo": {
       "const": "SUELO FINO",
+      "enum": [
+       "SUELO FINO"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -20635,6 +20925,9 @@
      },
      "tipo": {
       "const": "SUELO GRUESO",
+      "enum": [
+       "SUELO GRUESO"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -23325,7 +23618,6 @@
       "type": "array"
      },
      "vigencia": {
-      "additionalProperties": true,
       "title": "Vigencia",
       "type": "object"
      }
@@ -24648,7 +24940,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -29074,7 +29365,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
