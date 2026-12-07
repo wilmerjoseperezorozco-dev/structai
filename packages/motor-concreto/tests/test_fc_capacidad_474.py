@@ -24,7 +24,10 @@ NUDO = dict(interior=True, suma_mnb_kn_m=150.0)
 
 
 def _viga(nivel, fc):
-    return {**VIGA, "nivel": nivel, "materiales": {**VIGA["materiales"], "fc_mpa": fc}}
+    d = {**VIGA, "nivel": nivel, "materiales": {**VIGA["materiales"], "fc_mpa": fc}}
+    if nivel == "DES":                                  # #559 D-04: columnas obligatorias en DES
+        d.update(columna_c1_mm=500.0, columna_c2_mm=500.0)
+    return d
 
 
 def _columna(nivel, fc):
