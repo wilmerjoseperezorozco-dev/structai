@@ -32,7 +32,7 @@
    "endpoints": 0,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": false,
-   "pruebas": 35,
+   "pruebas": 36,
    "despliegue_verificado": false,
    "limites": [
     "Solo compresión axial centrada y pandeo por flexión; sin F.2.5.4 ni F.2.5.7 (packages/motor-columnas/README.md)",

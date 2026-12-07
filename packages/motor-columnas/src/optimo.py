@@ -187,6 +187,8 @@ def _arreglos(de: float):
 
 
 def demanda(familia: Familia, d_kN: float, l_kN: float) -> tuple[float, Literal["LRFD", "ASD"]]:
+    if not (math.isfinite(d_kN) and math.isfinite(l_kN)):
+        raise ValueError("cargas D y L deben ser números finitos")          # #559 lote 2a C-01: NaN/inf daban "ninguna resiste"
     if d_kN < 0 or l_kN < 0 or d_kN + l_kN <= 0:
         raise ValueError("cargas D y L no negativas y no ambas nulas")
     if familia in ("madera", "guadua"):
