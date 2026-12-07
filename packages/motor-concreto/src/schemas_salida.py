@@ -182,6 +182,39 @@ class PorticoDDM(_Valor):
     secciones: List[SeccionFranjaDDM]
 
 
+class RefuerzoPunzonamiento(_Valor):
+    """#574 F1: estribos de una o varias ramas como refuerzo para cortante en losas (C.11.11.3, C.11.11.7.2 (b))."""
+    barra: str
+    d_mm: float
+    vc_mpa: float = Field(description="Vc/(bo·d) limitado a 0,17·λ·√f'c (C.11.11.3.1)")
+    vs_mpa: float = Field(description="Vs/(bo·d) con Av de una línea periférica (C.11-15)")
+    phi_vn_mpa: float = Field(description="φ(Vc + Vs)/(bo·d), C.11-39")
+    phi_vn_max_mpa: float = Field(description="φ·0,5·√f'c, tope de C.11.11.3.2")
+    s0_mm: float = Field(description="Cara de la columna a la primera línea (≤ d/2, C.11.11.3.3)")
+    s_mm: float = Field(description="Separación entre líneas (≤ d/2, C.11.11.3.3)")
+    ramas_por_linea: int
+    av_mm2: float = Field(description="Área de todas las ramas de una línea periférica")
+    separacion_ramas_max_mm: float = Field(description="2d a lo largo de la primera línea (C.11.11.3.3)")
+    n_lineas: int
+    extension_mm: float = Field(description="Cara de la columna a la última línea")
+    bo_exterior_mm: float = Field(description="Sección crítica a d/2 de la última línea (C.11.11.7.2 (b))")
+    vu_exterior_mpa: float
+    phi_v_exterior_mpa: float = Field(description="φ·0,17·λ·√f'c en la sección exterior")
+    cumple: bool
+    motivo: Optional[str] = None
+
+
+class IntegridadC13385(_Valor):
+    """#574 F4: barras inferiores de integridad que pasan por el núcleo de la columna (C.13.3.8.5)."""
+    direccion: Literal["X", "Y"]
+    barra: Optional[str] = None
+    separacion_mm: Optional[float] = Field(None, description="La mayor de las franjas de columna positivas adyacentes")
+    ancho_nucleo_mm: float = Field(description="Ancho entre las barras longitudinales de la columna, perpendicular a las barras")
+    barras_garantizadas: Optional[int] = Field(None, description="piso(ancho del núcleo / separación)")
+    barras_adicionales: Optional[int] = Field(None, description="Para llegar a 2 barras dentro del núcleo")
+    cumple_con_separacion: Optional[bool] = None
+
+
 class PunzonamientoColumna(_Valor):
     eje_x: int
     eje_y: int
@@ -202,8 +235,10 @@ class PunzonamientoColumna(_Valor):
     vu_max_mpa: float
     phi_vc_mpa: float
     ecuacion_vc: str
-    relacion_capacidad: float = Field(description="φvn / vu máx; < 1 no cumple")
-    cumple: bool
+    relacion_capacidad: float = Field(description="φvc / vu máx, solo concreto (C.11-38); < 1 no cumple sin refuerzo")
+    cumple: bool = Field(description="Con el refuerzo para cortante si se pidió y resolvió la columna")
+    refuerzo: Optional[RefuerzoPunzonamiento] = Field(None, description="#574 F1, solo si se pidió y el concreto no basta")
+    integridad: Optional[List[IntegridadC13385]] = Field(None, description="#574 F4, solo si se pidió")
 
 
 class ValorLosaDosDirecciones(_Valor):

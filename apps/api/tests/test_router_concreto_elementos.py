@@ -134,6 +134,13 @@ def test_placa_entrada_imposible_da_422(cliente):
     assert cliente.post("/concreto/losa-dos-direcciones", json={**PLACA, "campo_nuevo": 1}).status_code == 422
 
 
+@pytest.mark.parametrize("extra", [{"refuerzo_punzonamiento": "estribos"}, {"verificar_integridad": True}])
+def test_placa_f1_f4_en_validacion_no_se_activan_574(cliente, extra):
+    """#574: sin ejemplo publicado independiente reproducido dentro del 2 %, la API no activa F1 ni F4."""
+    r = cliente.post("/concreto/losa-dos-direcciones", json={**PLACA, **extra})
+    assert r.status_code == 422 and "#574" in r.json()["detail"]
+
+
 # ── Columna biaxial (#445 F2b) ──────────────────────────────────────────────
 
 BIAX = dict(b_mm=400, h_mm=600, barras_cara_b=3, barras_cara_h=4, barra="7", fc_mpa=28, fy_mpa=420,

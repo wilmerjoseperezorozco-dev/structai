@@ -96,6 +96,11 @@ def endpoint_losa_una_direccion(request: Request, req: SolicitudLosaUnaDireccion
 @limiter.limit("20/minute")
 def endpoint_losa_dos_direcciones(request: Request, req: SolicitudLosaDosDirecciones,
                                   user: AuthenticatedUser = Depends(get_current_user)):
+    # #574: F1 (estribos) y F4 (integridad) no se activan en la API hasta reproducir un ejemplo publicado independiente
+    # dentro del 2 % (criterio preregistrado). El motor los calcula para la validación.
+    if req.refuerzo_punzonamiento != "ninguno" or req.verificar_integridad:
+        raise HTTPException(status_code=422, detail="Refuerzo para cortante e integridad (#574 F1 y F4) en validación: "
+                                                    "todavía no se habilitan en la API.")
     try:
         return losa_dos_direcciones(req)
     except ValueError as e:
