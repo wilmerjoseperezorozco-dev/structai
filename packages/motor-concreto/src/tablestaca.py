@@ -124,8 +124,18 @@ def _sigma_v_efectivo(caso: CasoPantalla, z: np.ndarray, z0: float, nf: float | 
     return np.interp(z, quiebres, sv, left=0.0) if len(quiebres) > 1 else np.zeros_like(z)
 
 
-def _presiones(caso: CasoPantalla, d: float, fs_pasivo: float):
-    """(z, empuje del lado retenido, resistencia del lado excavado) en kPa, cada uno con su agua."""
+FACTORIZACIONES = ("kp", "resistencia")
+
+
+def _validar_factorizar(factorizar: str) -> None:
+    if factorizar not in FACTORIZACIONES:
+        raise ValueError("factorizar debe ser 'kp' (Kp_mov, enmienda F1) o 'resistencia' (c/F y tanφ/F, enmienda F1b)")
+
+
+def _presiones(caso: CasoPantalla, d: float, fs_pasivo: float, factorizar: str = "kp"):
+    """(z, empuje del lado retenido, resistencia del lado excavado) en kPa, cada uno con su agua.
+    'kp': pasivo con Kp_mov = máx(Kp/FS, 1) y 2c√Kp/FS; activo sin reducir (enmienda F1).
+    'resistencia': c/FS y tanφ/FS a los dos lados, sin otra reducción del pasivo (enmienda F1b)."""
     h = caso.altura_m
     z = _malla(caso, h + d)
     rep = np.concatenate([[False], np.diff(z) == 0.0])            # segundo punto de un quiebre repetido → estrato de abajo
@@ -133,6 +143,8 @@ def _presiones(caso: CasoPantalla, d: float, fs_pasivo: float):
     idx = np.minimum(idx, len(caso.estratos) - 1)
     phi = np.radians([caso.estratos[i].phi_deg for i in idx])
     c = np.array([caso.estratos[i].c_kpa for i in idx])
+    if factorizar == "resistencia":
+        phi, c = np.arctan(np.tan(phi) / fs_pasivo), c / fs_pasivo
     ka = np.tan(np.pi / 4 - phi / 2) ** 2
     kp = np.tan(np.pi / 4 + phi / 2) ** 2
     sva = _sigma_v_efectivo(caso, z, 0.0, caso.nf_activo_m)
@@ -141,8 +153,9 @@ def _presiones(caso: CasoPantalla, d: float, fs_pasivo: float):
     nfp = caso.nf_pasivo_m                                          # < altura: excavación inundada (agua libre sobre el fondo)
     svp = _sigma_v_efectivo(caso, z, h, nfp)
     up = GAMMA_AGUA * np.maximum(z - nfp, 0.0) if nfp is not None else np.zeros_like(z)
-    kp_mov = np.maximum(kp / fs_pasivo, 1.0)                       # nunca bajo el estado isótropo (φ = 0 → σv + 2Su/FS)
-    pas = np.where(z > h, kp_mov * svp + 2.0 * c * np.sqrt(kp) / fs_pasivo, 0.0) + up
+    fp = 1.0 if factorizar == "resistencia" else fs_pasivo
+    kp_mov = np.maximum(kp / fp, 1.0)                               # nunca bajo el estado isótropo (φ = 0 → σv + 2Su/FS)
+    pas = np.where(z > h, kp_mov * svp + 2.0 * c * np.sqrt(kp) / fp, 0.0) + up
     return z, act, pas, ua, up
 
 
@@ -164,15 +177,17 @@ def _diagramas(z, act, pas, reaccion: float = 0.0, prof_apoyo: float | None = No
     return corte, momento
 
 
-def dimensionar_voladizo(caso: CasoPantalla, fs_pasivo: float, *, factor_longitud: float,
+def dimensionar_voladizo(caso: CasoPantalla, fs_pasivo: float, *, factorizar: str, factor_longitud: float,
                          empotramiento_min_m: float = 0.0) -> ResultadoTablestaca:
-    """Equilibrio de momentos respecto de la punta. `factor_longitud` (obligatorio) amplía el D calculado; 1,0 = sin ampliar."""
+    """Equilibrio de momentos respecto de la punta. `factor_longitud` (obligatorio) amplía el D calculado; 1,0 = sin ampliar.
+    `factorizar` (obligatorio, sin valor por defecto): 'kp' o 'resistencia'. El mismo FS significa cosas distintas en cada uno."""
+    _validar_factorizar(factorizar)
     if fs_pasivo < 1.0 or factor_longitud < 1.0 or empotramiento_min_m < 0:
         raise ValueError("fs_pasivo >= 1, factor_longitud >= 1, empotramiento_min >= 0")
     h = caso.altura_m
 
     def f(d, fs=fs_pasivo):
-        z, act, pas, _, _ = _presiones(caso, d, fs)
+        z, act, pas, _, _ = _presiones(caso, d, fs, factorizar)
         return _integral((pas - act) * ((h + d) - z), z)
     lo, hi = 1e-3, 20.0 * h
     if f(lo) >= 0:
@@ -183,7 +198,7 @@ def dimensionar_voladizo(caso: CasoPantalla, fs_pasivo: float, *, factor_longitu
         d = brentq(f, lo, hi, xtol=1e-12, rtol=1e-14)
     d_diag = max(d, empotramiento_min_m)
     d_tot = max(d * factor_longitud, empotramiento_min_m)
-    z, act, pas, ua, up = _presiones(caso, d_diag, fs_pasivo)
+    z, act, pas, ua, up = _presiones(caso, d_diag, fs_pasivo, factorizar)
     corte, momento = _diagramas(z, act, pas)
     # razón con pasivo sin reducir y D de diseño, respecto de la punta
     z1, a1, p1, _, _ = _presiones(caso, d_tot, 1.0)
@@ -194,15 +209,17 @@ def dimensionar_voladizo(caso: CasoPantalla, fs_pasivo: float, *, factor_longitu
                                float(corte[-1]), float(momento[-1]), _integral(ua - up, z))
 
 
-def dimensionar_un_apoyo(caso: CasoPantalla, prof_apoyo_m: float, fs_pasivo: float, *,
+def dimensionar_un_apoyo(caso: CasoPantalla, prof_apoyo_m: float, fs_pasivo: float, *, factorizar: str,
                          factor_longitud: float) -> ResultadoTablestaca:
-    """Apoyo libre en el pie: momentos respecto del apoyo = 0 da D; el apoyo toma la fuerza neta."""
+    """Apoyo libre en el pie: momentos respecto del apoyo = 0 da D; el apoyo toma la fuerza neta.
+    `factorizar` (obligatorio): 'kp' o 'resistencia' (ver `dimensionar_voladizo`)."""
+    _validar_factorizar(factorizar)
     h = caso.altura_m
     if not 0.0 <= prof_apoyo_m < h or fs_pasivo < 1.0 or factor_longitud < 1.0:
         raise ValueError("0 <= prof_apoyo < altura, fs_pasivo >= 1, factor_longitud >= 1")
 
     def f(d, fs=fs_pasivo):
-        z, act, pas, _, _ = _presiones(caso, d, fs)
+        z, act, pas, _, _ = _presiones(caso, d, fs, factorizar)
         return _integral((act - pas) * (z - prof_apoyo_m), z)
     lo, hi = 1e-3, 20.0 * h
     if f(lo) <= 0:
@@ -212,7 +229,7 @@ def dimensionar_un_apoyo(caso: CasoPantalla, prof_apoyo_m: float, fs_pasivo: flo
     else:
         d = brentq(f, lo, hi, xtol=1e-12, rtol=1e-14)
     d_tot = d * factor_longitud
-    z, act, pas, ua, up = _presiones(caso, d, fs_pasivo)
+    z, act, pas, ua, up = _presiones(caso, d, fs_pasivo, factorizar)
     reaccion = _integral(act - pas, z)
     corte, momento = _diagramas(z, act, pas, reaccion, prof_apoyo_m)
     z1, a1, p1, _, _ = _presiones(caso, d_tot, 1.0)

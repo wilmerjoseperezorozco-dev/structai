@@ -53,7 +53,7 @@ def evaluar(nombre: str, angulo: float, bermas: tuple, d: dict) -> dict:
 
 def evaluar_contencion(d: dict) -> dict:
     s = SueloExc(**d["suelo"])
-    pan = dimensionar_voladizo(s, d["altura_m"], d["sobrecarga_kpa"], d["fs_pasivo"], d["h_max_voladizo_m"], d["empotramiento_min_m"], factor_longitud=d["factor_longitud_pantalla"])
+    pan = dimensionar_voladizo(s, d["altura_m"], d["sobrecarga_kpa"], d["fs_pasivo"], d["h_max_voladizo_m"], d["empotramiento_min_m"], factorizar="kp", factor_longitud=d["factor_longitud_pantalla"])
     if pan.requiere_apoyos:
         return {"alternativa": "contención temporal en voladizo", "nota": "excede la altura máxima de voladizo: requiere apoyos (no dimensionado)"}
     area_proy, area = d["ancho_fondo_m"] * d["altura_m"], (d["ancho_fondo_m"] + d["holgura_trabajo_m"]) * d["altura_m"]
@@ -69,7 +69,7 @@ def evaluar_contencion(d: dict) -> dict:
 
 def evaluar_apuntalada(d: dict) -> dict:
     s = SueloExc(**d["suelo"])
-    pan = dimensionar_apuntalada(s, d["altura_m"], d["prof_apoyo_m"], d["sobrecarga_kpa"], d["fs_pasivo"], factor_longitud=d["factor_longitud_pantalla"])
+    pan = dimensionar_apuntalada(s, d["altura_m"], d["prof_apoyo_m"], d["sobrecarga_kpa"], d["fs_pasivo"], factorizar="kp", factor_longitud=d["factor_longitud_pantalla"])
     if pan.sin_solucion:
         return {"alternativa": "pantalla apoyada (1 nivel)", "nota": "sin solución con estos parámetros"}
     area_proy, area = d["ancho_fondo_m"] * d["altura_m"], (d["ancho_fondo_m"] + d["holgura_trabajo_m"]) * d["altura_m"]

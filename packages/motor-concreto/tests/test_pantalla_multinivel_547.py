@@ -62,13 +62,13 @@ def test_x2_equilibrio_con_envolvente_real():
 
 def test_x3_etapas_identicas_a_f1():
     caso = CasoPantalla(ARENA, 9.0, 10.0, 2.0, 9.0)
-    sec = etapas(caso, (1.0, 4.0, 7.0), 0.5, 1.5, factor_longitud=1.2)
+    sec = etapas(caso, (1.0, 4.0, 7.0), 0.5, 1.5, factorizar="kp", factor_longitud=1.2)
     assert [e.profundidad_m for e in sec.etapas] == [1.5, 4.5, 7.5, 9.0]
-    assert sec.etapas[0].resultado == dimensionar_voladizo(dataclasses.replace(caso, altura_m=1.5), 1.5, factor_longitud=1.2)
+    assert sec.etapas[0].resultado == dimensionar_voladizo(dataclasses.replace(caso, altura_m=1.5), 1.5, factorizar="kp", factor_longitud=1.2)
     for e, a in zip(sec.etapas[1:], (1.0, 4.0, 7.0)):
         assert e.apoyo_m == a
         assert e.resultado == dimensionar_un_apoyo(dataclasses.replace(caso, altura_m=e.profundidad_m), a, 1.5,
-                                                   factor_longitud=1.2)
+                                                   factorizar="kp", factor_longitud=1.2)
     assert sec.etapa_momento in (1, 2, 3, 4) and sec.etapa_hincado in (1, 2, 3, 4)
 
 
