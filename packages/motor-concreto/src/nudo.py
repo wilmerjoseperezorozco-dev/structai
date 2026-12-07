@@ -18,7 +18,18 @@ import math
 from dataclasses import dataclass
 from typing import Literal, Optional
 
-from .viga import Verificacion
+from .viga import FYT_MAX_CORTANTE_MPA, Verificacion
+
+
+def _positivo(nombre: str, v: float) -> None:
+    """#559 lote 2b (N-04): `v <= 0` dejaba pasar NaN, y con NaN un nudo que fallaba pasaba a cumplir."""
+    if not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):
+        raise ValueError(f"{nombre} debe ser un número finito y positivo (recibido {v!r})")
+
+
+def _no_negativo(nombre: str, v: float) -> None:
+    if not (isinstance(v, (int, float)) and math.isfinite(v) and v >= 0):
+        raise ValueError(f"{nombre} debe ser un número finito y no negativo (recibido {v!r})")
 
 PHI_NUDO = 0.85                                   # C.9.3.4(c)
 FACTOR_FY_PROBABLE = 1.25                         # C.21.7.2.1
@@ -55,13 +66,23 @@ def ancho_efectivo(bc: float, hc: float, bw: float, x: Optional[float] = None) -
 
 def demanda_nudo(fy: float, as_neg_izq: float, as_pos_izq: float, as_neg_der: float = 0.0, as_pos_der: float = 0.0,
                  vcol_n: float = 0.0) -> float:
-    """Vu de C.21.7.2.1. Para nudo exterior deje as_neg_der = as_pos_der = 0."""
-    for nombre, v in (("fy", fy), ("As⁻izq", as_neg_izq), ("As⁺izq", as_pos_izq), ("As⁻der", as_neg_der),
+    """Vu de C.21.7.2.1. Para nudo exterior deje as_neg_der = as_pos_der = 0.
+
+    Vcol es el cortante de la columna en la MISMA dirección de desplazamiento que gobierna (la de mayor fuerza en las
+    barras). Si Vcol ≥ esa fuerza los datos son incompatibles con el equilibrio del nudo y se rechazan: antes se publicaba
+    Vu ≤ 0 o una utilización negativa (#559 lote 2b, N-02)."""
+    _positivo("fy", fy)
+    for nombre, v in (("As⁻izq", as_neg_izq), ("As⁺izq", as_pos_izq), ("As⁻der", as_neg_der),
                       ("As⁺der", as_pos_der), ("Vcol", vcol_n)):
-        if v < 0:
-            raise ValueError(f"{nombre} no puede ser negativo")
+        _no_negativo(nombre, v)
     t = FACTOR_FY_PROBABLE * fy
-    return max(t * (as_neg_izq + as_pos_der), t * (as_neg_der + as_pos_izq)) - vcol_n
+    fuerza = max(t * (as_neg_izq + as_pos_der), t * (as_neg_der + as_pos_izq))
+    if fuerza == 0 and vcol_n == 0:
+        return 0.0                                   # sin refuerzo de vigas no hay demanda por C.21.7.2.1
+    if vcol_n >= fuerza:
+        raise ValueError(f"Vcol = {vcol_n / 1000:.1f} kN ≥ fuerza de las barras {fuerza / 1000:.1f} kN: Vcol debe ser el "
+                         "cortante de la columna en la misma dirección de desplazamiento (C.21.7.2.1)")
+    return fuerza - vcol_n
 
 
 def chequear_nudo(*, nivel: str, fc: float, fy: float, hc: float, bc: float, bw: float, confinamiento: Confinamiento,
@@ -74,8 +95,9 @@ def chequear_nudo(*, nivel: str, fc: float, fy: float, hc: float, bc: float, bw:
     if confinamiento not in GAMMA_CONFINAMIENTO:
         raise ValueError(f"confinamiento '{confinamiento}' no válido: {tuple(GAMMA_CONFINAMIENTO)}")
     for nombre, v in (("f'c", fc), ("hc", hc), ("bc", bc), ("bw", bw)):
-        if v <= 0:
-            raise ValueError(f"{nombre} debe ser positivo")
+        _positivo(nombre, v)
+    # #559 N-03 (abierto): `confinamiento` lo declara el llamador; con un solo bw no se puede comprobar, porque las caras
+    # confinadas pueden ser las de las vigas de la otra dirección. El orquestador lo deriva con la regla de 3/4 (C.21.7.4.1).
     vu = demanda_nudo(fy, as_neg_izq, as_pos_izq, as_neg_der, as_pos_der, vcol_n)
     bj = ancho_efectivo(bc, hc, bw, x)
     aj = hc * bj
@@ -121,8 +143,9 @@ def refuerzo_transversal_nudo(*, nivel: str, h: float, b: float, n_cara: int, di
         raise ValueError("C.21.7.3 aplica a nudos de pórticos DES; en DMO la NSR-10 remite a C.11.10 (C.21.3.5.12): "
                          "use refuerzo_transversal_nudo_dmo")
     for nombre, v in (("h", h), ("b", b), ("f'c", fc), ("fyt", fyt), ("h_viga_min", h_viga_min)):
-        if v <= 0:
-            raise ValueError(f"{nombre} debe ser positivo")
+        _positivo(nombre, v)
+    _no_negativo("bw_max", bw_max)
+    _no_negativo("recubrimiento", recubrimiento)
     if n_cara < 2:
         raise ValueError("n_cara debe ser ≥ 2")
     sec = SeccionColumna(h, b, n_cara, dia, estribo, recubrimiento)
@@ -179,10 +202,10 @@ def refuerzo_transversal_nudo_dmo(*, h: float, b: float, n_cara: int, dia: str, 
     from .viga import AREA_MM2
 
     for nombre, v in (("h", h), ("b", b), ("f'c", fc), ("fyt", fyt), ("h_viga_max", h_viga_max)):
-        if v <= 0:
-            raise ValueError(f"{nombre} debe ser positivo")
+        _positivo(nombre, v)
     if n_cara < 2:
         raise ValueError("n_cara debe ser ≥ 2")
+    fyt = min(fyt, FYT_MAX_CORTANTE_MPA)          # C.11.4.2: fyt de cortante ≤ 420 MPa (#559 lote 2b, N-01)
     bw = max(h, b)
     av = n_cara * AREA_MM2[estribo]
     coef = max(COEF_AV_MIN * math.sqrt(fc), PISO_AV_MIN)
@@ -219,8 +242,8 @@ def ldh_gancho(*, nivel: str, dia: str, fy: float, fc: float) -> float:
     """ℓdh de una barra con gancho estándar de 90° en concreto de peso normal. DES: C.21.7.5.1 (C.21-9). DMO/DMI:
     C.12.5.1–.2 con ψe = λ = 1, sin los factores de reducción de C.12.5.3 (lado seguro)."""
     from .viga import DIAMETRO_MM
-    if fy <= 0 or fc <= 0:
-        raise ValueError("fy y f'c deben ser positivos")
+    _positivo("fy", fy)
+    _positivo("f'c", fc)
     if dia not in DIAMETRO_MM:
         raise ValueError(f"barra #{dia} desconocida")
     db = DIAMETRO_MM[dia]
@@ -240,8 +263,8 @@ def anclaje_gancho_nudo(*, nivel: str, dia: str, fy: float, fc: float, hc: float
     """Anclaje de las barras de una viga que termina en un nudo exterior con gancho de 90° (C.21.7.5.1 en DES; C.12.5 en
     DMO/DMI). hc: dimensión de la columna paralela a la viga. Disponible = hc − recubrimiento (hasta el borde exterior
     del estribo de la columna, es decir, dentro del núcleo)."""
-    if hc <= 0 or recubrimiento < 0:
-        raise ValueError("hc debe ser positivo y el recubrimiento no negativo")
+    _positivo("hc", hc)
+    _no_negativo("recubrimiento", recubrimiento)
     ldh = ldh_gancho(nivel=nivel, dia=dia, fy=fy, fc=fc)
     disp = hc - recubrimiento
     ref = "C.21.7.5.1 / C-21-9" if nivel == "DES" else "C.12.5.1 / C.12.5.2"
