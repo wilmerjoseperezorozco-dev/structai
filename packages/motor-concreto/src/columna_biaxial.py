@@ -141,11 +141,18 @@ class Seccion:
         return self.b + self.h
 
     def c_para_phi_pn(self, theta: float, pu: float) -> float:
-        """c tal que φPn(θ, c) = Pu (φPn crece con c)."""
+        """c tal que φPn(θ, c) = Pu (φPn crece con c salvo el escalón de B-03).
+
+        #559 B-03: con barras puntuales (C.10.2, igual que columna.py) cada barra descuenta 0,85f'c·Ab completo en
+        cuanto δ ≤ a; al cruzar una fila φPn cae de golpe (hasta 67 kN con #14) y para ese Pu hay dos raíces de c.
+        Se conserva la idealización puntual para no separar la ruta biaxial de la uniaxial; las dos raíces difieren
+        < 1 % en φMn (prueba test_b03_raices_multiples_difieren_menos_de_1_pct)."""
         def g(c):
             pn, _, _, _, phi = self.resultante(theta, c)
             return phi * pn - pu
         lo, hi = 1e-6 * self.profundidad_max, 1e3 * self.profundidad_max
+        if g(lo) >= 0:      # #559 B-01: Pu en (o a redondeo de) la tracción pura φ·fy·Ast; antes brentq sin cambio de signo
+            return lo
         return brentq(g, lo, hi, xtol=1e-9 * self.profundidad_max, rtol=1e-12, maxiter=200)
 
     def punto_contorno(self, theta: float, pu: float):
@@ -230,10 +237,13 @@ def columna_biaxial(s: SolicitudColumnaBiaxial) -> sal.ResultadoColumnaBiaxial:
     phi_pn_max = FACTOR_PN_MAX * PHI_COMPRESION * sec.po
     phi_pn_traccion = -PHI_TRACCION * s.fy_mpa * sec.ast / 1e3
     avisos: List[str] = []
-    if sec.xs.min() >= sec.xs.max() - 1e-9 or sec.ys.min() >= sec.ys.max() - 1e-9:
-        raise ValueError("El recubrimiento y las barras no caben en la sección.")
     sep_b = (s.b_mm - 2 * sec.d_borde) / (s.barras_cara_b - 1) - DIAMETRO_MM[s.barra]
     sep_h = (s.h_mm - 2 * sec.d_borde) / (s.barras_cara_h - 1) - DIAMETRO_MM[s.barra]
+    # #559 B-02: con 2·d_borde > b las filas se invertían y min(xs) < max(xs) seguía siendo cierto; además una
+    # separación libre negativa (barras superpuestas) se reportaba solo como aviso con cumple=True.
+    if s.b_mm - 2 * sec.d_borde <= 0 or s.h_mm - 2 * sec.d_borde <= 0 or min(sep_b, sep_h) < 0:
+        raise ValueError(f"El recubrimiento y las barras no caben en la sección (separación libre "
+                         f"{min(sep_b, sep_h):.0f} mm).")
     if min(sep_b, sep_h) < max(1.5 * DIAMETRO_MM[s.barra], 40):
         avisos.append(f"Separación libre entre barras {min(sep_b, sep_h):.0f} mm menor que 1,5·db y 40 mm (C.7.6.3).")
     notas: List[str] = []      # avisos de detallado que no ponen el resultado en el borde del dominio
@@ -279,8 +289,8 @@ def columna_biaxial(s: SolicitudColumnaBiaxial) -> sal.ResultadoColumnaBiaxial:
         referencia_normativa="NSR-10 C.9.3.2.2, C.10.2, C.10.3.6.2, C.10.3.7, C.10.9.1",
         supuestos=["Sección rectangular con barras perimetrales iguales; recubrimiento libre hasta el estribo.",
                    "Momentos ya magnificados por esbeltez (C.10.10) por el ingeniero o por la ruta uniaxial.",
-                   "Bloque de Whitney recortado exactamente sobre el rectángulo; barras dentro del bloque descuentan "
-                   "0,85f'c.",
+                   "Bloque de Whitney recortado exactamente sobre el rectángulo; barras puntuales dentro del bloque "
+                   "descuentan 0,85f'c (cerca de una fila puede haber dos ejes neutros para el mismo Pu; difieren < 1 %).",
                    "La NSR-10 no trae método biaxial explícito; Bresler (comentario ACI) solo se reporta como "
                    "comparación.",
                    "Sin detallado sísmico (DES/DMO) ni cortante: use la ruta /concreto/columna para eso.",
