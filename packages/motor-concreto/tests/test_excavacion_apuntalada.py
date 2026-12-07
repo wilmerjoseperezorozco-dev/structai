@@ -61,3 +61,25 @@ def test_phi_cero_sin_solucion_y_validaciones():
     with pytest.raises(TypeError):
         dimensionar_apuntalada(SueloExc(18.0, 0.0, 30.0), 5.0, 1.0, 0.0, 1.5)
     assert math.isfinite(dimensionar_apuntalada(SueloExc(18.0, 5.0, 28.0), 5.0, 1.0, 10.0, 1.5, factor_longitud=1.2).momento_max_knm_por_m)
+
+
+def test_phi_cero_con_un_apoyo_coincide_con_tablestaca_547():
+    # φ = 0 con Kp_mov (#547): los dos módulos contra la solución cerrada de Σ M_apoyo = 0.
+    # Activo γz + q − 2Su desde la grieta z0; pasivo γ(z − H) + 2Su/FS.
+    from scipy.optimize import brentq
+    from src.tablestaca import CasoPantalla, Estrato, dimensionar_un_apoyo
+    g, su, q, fs, h, a = 18.0, 40.0, 10.0, 1.5, 5.0, 1.0
+    z0 = (2 * su - q) / g
+    fa_ = lambda z: g * z**3 / 3 + (q - 2 * su - g * a) * z**2 / 2 - (q - 2 * su) * a * z
+    fp_ = lambda z: g * z**3 / 3 + (-g * h + 2 * su / fs - g * a) * z**2 / 2 - (-g * h + 2 * su / fs) * a * z
+    d = brentq(lambda d: (fa_(h + d) - fa_(z0)) - (fp_(h + d) - fp_(h)), 1e-6, 50.0, xtol=1e-14)
+    fa = g * ((h + d) ** 2 - z0**2) / 2 + (q - 2 * su) * (h + d - z0)
+    reac = fa - (g * d**2 / 2 + 2 * su / fs * d)
+    r = dimensionar_apuntalada(SueloExc(gamma=18.0, c_kpa=40.0, phi_deg=0.0), h, a, q, fs, factor_longitud=1.0)
+    n = dimensionar_un_apoyo(CasoPantalla((Estrato(30.0, g, su, 0.0),), h, q), a, fs, factor_longitud=1.0)
+    assert not r.sin_solucion and not n.sin_solucion
+    assert r.empotramiento_m == pytest.approx(d, rel=0.005) and n.empotramiento_m == pytest.approx(d, rel=0.005)
+    assert n.reaccion_apoyo_kn_por_m == pytest.approx(reac, rel=0.005)
+    # la reacción es la diferencia de dos fuerzas ~13× mayores: la malla uniforme del módulo viejo
+    # la ve con error relativo amplificado, así que se acota contra la fuerza activa
+    assert abs(r.reaccion_apoyo_kn_por_m - reac) < 0.005 * fa

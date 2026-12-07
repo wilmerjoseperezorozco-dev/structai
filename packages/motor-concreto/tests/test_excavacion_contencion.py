@@ -48,9 +48,20 @@ def test_cohesion_que_anula_el_empuje_activo_deja_el_piso_practico():
     assert dimensionar_voladizo(s, 3.0, 0.0, 1.5, 6.0, empotramiento_min_m=1.0, factor_longitud=1.0).empotramiento_m == pytest.approx(1.0)
 
 
-def test_phi_cero_sin_resistencia_pasiva_suficiente_pide_apoyos_en_vez_de_lanzar():
+def test_phi_cero_en_el_limite_pide_apoyos_en_vez_de_lanzar():
+    # arcilla no drenada: el voladizo exige 2Su(1 + 1/FS) > γH + q. Con Su = 30, FS 1,5: 100 = 18·5 + 10 → sin solución
     r = dimensionar_voladizo(SueloExc(gamma=18.0, c_kpa=30.0, phi_deg=0.0), 5.0, 10.0, 1.5, 6.0, 1.0, factor_longitud=1.0)
     assert r.requiere_apoyos and r.empotramiento_m is None
+
+
+def test_phi_cero_con_resistencia_tiene_solucion_y_coincide_con_tablestaca_547():
+    # antes de #547 dividir también σv por FS dejaba la arcilla sin solución aun con Su alto
+    from src.tablestaca import CasoPantalla, Estrato, dimensionar_voladizo as nuevo
+    r = dimensionar_voladizo(SueloExc(gamma=18.0, c_kpa=50.0, phi_deg=0.0), 5.0, 10.0, 1.5, 6.0, 0.0, factor_longitud=1.0)
+    n = nuevo(CasoPantalla((Estrato(30.0, 18.0, 50.0, 0.0),), 5.0, 10.0), 1.5, factor_longitud=1.0)
+    assert not r.requiere_apoyos and not n.sin_solucion
+    assert r.empotramiento_m == pytest.approx(n.empotramiento_m, rel=0.005)
+    assert r.momento_max_knm_por_m == pytest.approx(n.momento_max_knm_por_m, rel=0.005)
 
 
 def test_factor_longitud_escala_el_empotramiento_y_es_obligatorio():

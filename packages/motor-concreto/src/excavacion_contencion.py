@@ -1,6 +1,7 @@
 """Contención temporal en voladizo (pantalla/tablestaca) con empujes de Rankine. Alcance deliberadamente limitado:
 - sin nivel freático, sin anclajes ni puntales, suelo homogéneo, terreno horizontal, pared lisa (Rankine);
 - el empuje pasivo se reduce con un factor de seguridad dado por el usuario (`fs_pasivo`, sin valor por defecto);
+  Kp se reduce a Kp/FS sin bajar de 1 (#547): dividir también σv dejaba la arcilla no drenada (φ = 0) sin solución;
 - la tensión del empuje activo se desprecia (se trunca a cero en la zona de grieta), lo cual es el lado conservador;
 - no verifica la estructura (sección, flexión, deformaciones) ni el levantamiento de fondo: entrega longitud de empotramiento y momento máximo de diseño.
 Si la altura supera `h_max_voladizo`, devuelve `requiere_apoyos=True` y no dimensiona (un voladizo alto no es una alternativa razonable)."""
@@ -32,7 +33,8 @@ def _presiones(suelo: SueloExc, h: float, d: float, q: float, fs_pasivo: float):
     z = np.linspace(0.0, h + d, N_PUNTOS)
     act = np.maximum(ka * (suelo.gamma * z + q) - 2.0 * suelo.c_kpa * math.sqrt(ka), 0.0)
     zp = np.maximum(z - h, 0.0)
-    pas = np.where(z > h, (kp * suelo.gamma * zp + 2.0 * suelo.c_kpa * math.sqrt(kp)) / fs_pasivo, 0.0)
+    kp_mov = max(kp / fs_pasivo, 1.0)                               # #547: nunca bajo el estado isótropo (φ = 0 → σv + 2Su/FS)
+    pas = np.where(z > h, kp_mov * suelo.gamma * zp + 2.0 * suelo.c_kpa * math.sqrt(kp) / fs_pasivo, 0.0)
     return z, act, pas
 
 
