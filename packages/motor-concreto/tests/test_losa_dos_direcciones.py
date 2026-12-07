@@ -49,6 +49,11 @@ def _jc_borde_perpendicular(b1, b2, d):
     return 2 * (b1 * d ** 3 / 12 + d * b1 ** 3 / 12 + b1 * d * (b1 / 2 - c_ab) ** 2) + b2 * d * c_ab ** 2
 
 
+def _db_capa(v, capa):
+    """Mayor diámetro colocado en la capa (#559 lote 2b, L-01 y L-02)."""
+    return max({"3": 9.5, "4": 12.7, "5": 15.9, "6": 19.1}[x.barra] for p in v.porticos if p.capa == capa for x in p.secciones if x.barra)
+
+
 def _gv(b1, b2):
     return 1 - 1 / (1 + 2 / 3 * math.sqrt(b1 / b2))
 
@@ -81,13 +86,13 @@ def test_placa_3x3_a_mano():
             mu = f * coef * mo / ancho
             assert x.mu_kn_m_por_m == pytest.approx(mu, rel=0.005), (ubic, franja)
             db = {"3": 9.5, "4": 12.7, "5": 15.9, "6": 19.1}[x.barra]
-            d = h - 20 - db / 2 if v.direccion_capa_exterior == "X" else h - 20 - 1.5 * db
+            d = h - 20 - db / 2 if v.direccion_capa_exterior == "X" else h - 20 - _db_capa(v, "exterior") - db / 2
             assert x.d_mm == pytest.approx(d)
             assert x.as_requerida_mm2_m == pytest.approx(_as_req(mu, d), rel=0.005)
             a_b = math.pi / 4 * db ** 2
             assert x.separacion_mm == min(math.floor(a_b * 1000 / max(x.as_requerida_mm2_m, as_min) / 10) * 10, 2 * h)
-    # Punzonamiento, columna interior (2, 2)
-    d = 190 - 20 - 12.7
+    # Punzonamiento, columna interior (2, 2): d promedio con la mayor barra colocada en cada capa (#559 L-01)
+    d = 190 - 20 - 0.75 * _db_capa(v, "exterior") - 0.25 * _db_capa(v, "interior")
     c = next(x for x in v.punzonamiento if (x.eje_x, x.eje_y) == (2, 2))
     b = 400 + d
     assert c.tipo == "interior" and c.bo_mm == pytest.approx(4 * b)
@@ -156,9 +161,9 @@ def test_placa_3x4_rectangular_a_mano():
     mo_x = wu * 6.5 * 4.6 ** 2 / 8
     assert z.ancho_franja_m == pytest.approx(2.5) and z.mu_kn_m_por_m == pytest.approx(0.6 * 0.52 * mo_x / 2.5, rel=0.005)
     db = {"3": 9.5, "4": 12.7, "5": 15.9, "6": 19.1}[z.barra]
-    assert z.d_mm == pytest.approx(210 - 20 - 1.5 * db)  # X va en la capa interior
+    assert z.d_mm == pytest.approx(210 - 20 - _db_capa(v, "exterior") - db / 2)  # X va en la capa interior (#559 L-02)
     # Esquina (1, 1): dos lados, Vu aferente hasta la mitad de los paneles
-    d = 210 - 20 - 12.7
+    d = 210 - 20 - 0.75 * _db_capa(v, "exterior") - 0.25 * _db_capa(v, "interior")
     c = next(x for x in v.punzonamiento if (x.eje_x, x.eje_y) == (1, 1))
     b1 = b2 = 400 + d / 2
     assert c.tipo == "esquina" and c.bo_mm == pytest.approx(b1 + b2)
@@ -212,10 +217,13 @@ def test_propiedades_300_placas():
                     assert x.as_provista_mm2_m >= x.as_minima_mm2_m - 1e-9
             for ubic, par in por_ubic.items():
                 assert len(par) == 2
-                assert sum(x.mu_kn_m_por_m * x.ancho_franja_m for x in par) == pytest.approx(par[0].mu_total_kn_m)
-                assert sum(x.ancho_franja_m for x in par) == pytest.approx(p.l2_m)
+                # cada franja con la cara que la gobierna (#559 L-04): Mu/m · ancho = fracción · M total de esa cara
+                for x in par:
+                    assert x.mu_kn_m_por_m * x.ancho_franja_m == pytest.approx(x.fraccion_franja * x.mu_total_kn_m)
+                if "interior" not in ubic:
+                    assert sum(x.ancho_franja_m for x in par) == pytest.approx(p.l2_m)
             n = len(p.vanos)
-            neg = {k: por_ubic[f"apoyo {k} ({'exterior' if k in (1, n + 1) else 'interior'}), negativo"][0].mu_total_kn_m
+            neg = {k: max(x.mu_total_kn_m for x in por_ubic[f"apoyo {k} ({'exterior' if k in (1, n + 1) else 'interior'}), negativo"])
                    for k in range(1, n + 2)}
             for i in range(1, n + 1):
                 pos = por_ubic[f"vano {i}, positivo"][0].mu_total_kn_m
@@ -266,3 +274,88 @@ def test_salida_tipada_rechaza_claves_no_declaradas():
     d["valor"]["punzonamiento"][0]["campo_nuevo"] = 1
     with pytest.raises(ValidationError):
         sal.ResultadoLosaDosDirecciones.model_validate(d)
+
+
+# ───────────────────────────── #559 lote 2b (auditoría de Codex con GPT-6.2-Astra, verificada por Claude): L-01..L-07
+_DB = {"3": 9.5, "4": 12.7, "5": 15.9, "6": 19.1}
+
+
+def test_l03_punzonamiento_evalua_las_dos_combinaciones_a_mano():
+    """Con D grande y L pequeña gobierna 1,4D en wu, pero con 1,4D la carga viva no balanceada es 0 y C.13-7 da Mu = 0.
+    El punzonamiento debe tomar la peor de las dos combinaciones (antes solo 1,4D)."""
+    s = SolicitudLosaDosDirecciones(luces_x_m=[6, 6, 6], luces_y_m=[6, 6, 6], espesor_mm=200,
+                                    **{**BASE, "carga_muerta_adicional_kn_m2": 6.0, "carga_viva_kn_m2": 1.0})
+    v = losa_dos_direcciones(s).valor
+    dk = 23.52 * 0.2 + 6.0
+    assert 1.4 * dk > 1.2 * dk + 1.6                       # 1,4D gobierna wu
+    c = next(x for x in v.punzonamiento if (x.eje_x, x.eje_y) == (2, 2))
+    d, b = c.d_mm, 400 + c.d_mm
+    area = 36 - (b / 1000) ** 2
+    J = _jc_interior(b, b, d)
+    v14 = 1.4 * dk * area * 1000 / (4 * b * d)                                   # sin momento transferido
+    m = 0.07 * ((1.2 * dk + 0.5 * 1.6) * 6 * 5.6 ** 2 - 1.2 * dk * 6 * 5.6 ** 2)
+    v12 = (1.2 * dk + 1.6) * area * 1000 / (4 * b * d) + _gv(b, b) * m * 1e6 * (b / 2) / J
+    assert c.vu_max_mpa == pytest.approx(max(v14, v12), rel=1e-6)
+    assert ("1,2D" in c.caso_momento) == (v12 > v14)
+
+
+def test_l01_l02_l04_propiedades_en_placas_aleatorias():
+    """Para placas aleatorias calculadas:
+    L-02: el d de la capa interior descuenta la mayor barra de la capa exterior;
+    L-01: el d de punzonamiento usa las barras colocadas en ambas capas;
+    L-04: en cada apoyo interior, Mu/m publicado ≥ el de cada cara con su propio ancho de franja, y φMn ≥ Mu/m."""
+    rnd = random.Random(55906)
+    vistas = 0
+    for _ in range(150):
+        a = rnd.uniform(4, 8)
+        s = SolicitudLosaDosDirecciones(
+            luces_x_m=[a, a * rnd.uniform(0.95, 1.08), a * rnd.uniform(0.95, 1.05)], luces_y_m=[rnd.uniform(4, 8)] * 3,
+            columna_c1_mm=rnd.choice([400, 500, 600]), columna_c2_mm=rnd.choice([400, 500, 600]),
+            espesor_mm=rnd.randrange(180, 340, 5), carga_muerta_adicional_kn_m2=2, carga_viva_kn_m2=3, fc_mpa=28, fy_mpa=420)
+        v = losa_dos_direcciones(s).valor
+        if v.metodo == "no aplica":
+            continue
+        vistas += 1
+        h = v.espesor_mm
+        dbe, dbi = _db_capa(v, "exterior"), _db_capa(v, "interior")
+        for p in v.porticos:
+            for x in p.secciones:
+                if x.barra and p.capa == "interior":
+                    assert x.d_mm == pytest.approx(h - 20 - dbe - _DB[x.barra] / 2)
+            for x in p.secciones:
+                if "(interior), negativo" not in x.ubicacion or x.franja != "columna":
+                    continue
+                if x.phi_mn_kn_m_por_m is not None:
+                    assert x.phi_mn_kn_m_por_m >= x.mu_kn_m_por_m - 1e-9
+        for c in v.punzonamiento:
+            assert c.d_mm == pytest.approx(h - 20 - 0.75 * dbe - 0.25 * dbi)
+    assert vistas > 50
+
+
+def test_l04_cara_que_gobierna_por_metro_de_franja():
+    """Caso con vanos distintos: la cara de mayor momento TOTAL no es la de mayor momento por metro. Se recalcula a mano
+    cada cara con su propio ancho de franja y el publicado debe ser el mayor."""
+    lx, ly = [6.0, 6.4, 6.0], [4.4, 4.4, 4.4]
+    s = SolicitudLosaDosDirecciones(luces_x_m=lx, luces_y_m=ly, espesor_mm=250,
+                                    **{**BASE, "fc_mpa": 28, "carga_muerta_adicional_kn_m2": 2, "carga_viva_kn_m2": 3})
+    v = losa_dos_direcciones(s).valor
+    p = next(x for x in v.porticos if x.direccion == "X" and x.eje == 2)
+    x = next(z for z in p.secciones if z.ubicacion == "apoyo 2 (interior), negativo" and z.franja == "central")
+    l2 = 4.4
+    caras = []
+    for i, coef in ((0, 0.70), (1, 0.65)):                 # vano final: 0,70; vano interior: 0,65 (C.13.6.3)
+        ln = max(lx[i] - 0.4, 0.65 * lx[i])
+        mo = v.wu_kn_m2 * l2 * ln ** 2 / 8
+        ancho_col = 2 * 0.25 * min(lx[i], l2)
+        caras.append(0.25 * coef * mo / (l2 - ancho_col))
+    assert x.mu_kn_m_por_m == pytest.approx(max(caras), rel=1e-6)
+
+
+def test_l06_luces_iguales_a_la_columna_no_dan_vu_negativo():
+    """Caso de Codex: luces de 1,5 m con columnas de 1500 mm. Antes: factible=True con Vu = −6,9 kN."""
+    v = losa_dos_direcciones(SolicitudLosaDosDirecciones(
+        luces_x_m=[1.5] * 3, luces_y_m=[1.5] * 3, columna_c1_mm=1500, columna_c2_mm=1500, espesor_mm=250,
+        carga_muerta_adicional_kn_m2=2, carga_viva_kn_m2=2, fc_mpa=28, fy_mpa=420)).valor
+    assert not v.factible
+    assert all(c.vu_kn > 0 and c.relacion_capacidad > 0 for c in v.punzonamiento)
+    assert "sección crítica" in v.motivo_no_factible or v.metodo == "no aplica"

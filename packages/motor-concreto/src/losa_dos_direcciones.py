@@ -224,12 +224,11 @@ def _secciones_portico(luces: List[float], c1_m: float, l2: float, qu: float) ->
             secc.append((f"apoyo {k + 1} (exterior), negativo", "negativo_exterior", COEF_FINAL["negativo_exterior"],
                          COEF_FINAL["negativo_exterior"] * mo, i))
             continue
-        cands = []
+        # #559 lote 2b (L-04): se guardan las dos caras; la que gobierna se elige por franja DESPUÉS de dividir por el
+        # ancho de la franja de cada vano (antes se elegía por momento total y la otra cara podía exceder φMn).
         for i in (k - 1, k):
             coef = COEF_FINAL["negativo_interior"] if i in (0, n - 1) else COEF_INTERIOR["negativo"]
-            cands.append((coef * vanos[i][1], coef, i))
-        m, coef, i = max(cands)
-        secc.append((f"apoyo {k + 1} (interior), negativo", "negativo_interior", coef, m, i))
+            secc.append((f"apoyo {k + 1} (interior), negativo", "negativo_interior", coef, coef * vanos[i][1], i))
     for i in range(n):
         coef = COEF_FINAL["positivo"] if i in (0, n - 1) else COEF_INTERIOR["positivo"]
         secc.append((f"vano {i + 1}, positivo", "positivo", coef, coef * vanos[i][1], i))
@@ -295,7 +294,12 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
     porticos: List[sal.PorticoDDM] = []
     mo_final: Dict[Tuple[str, int, int], float] = {}   # (dirección, eje, extremo 0/1) → Mo del vano final
     l2_de: Dict[Tuple[str, int], float] = {}
-    for direc, luces, trans, cc_m, ct_m in (("X", lx, ly, c1_m, c2_m), ("Y", ly, lx, c2_m, c1_m)):
+    db_ext_max = 0.0                         # mayor barra de la capa exterior (L-02) y de cada capa (L-01)
+    db_int_max = 0.0
+    orden = (("X", lx, ly, c1_m, c2_m), ("Y", ly, lx, c2_m, c1_m))
+    if capa_ext == "Y":
+        orden = orden[::-1]                  # la capa exterior se diseña primero: su barra fija el d de la interior
+    for direc, luces, trans, cc_m, ct_m in orden:
         nt = len(trans)
         for j in range(nt + 1):
             lado_a = trans[j - 1] if j > 0 else None
@@ -306,13 +310,27 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
             mo_final[(direc, j, 0)] = vanos[0][1]
             mo_final[(direc, j, 1)] = vanos[-1][1]
             secciones: List[sal.SeccionFranjaDDM] = []
+            interior = direc != capa_ext
+            por_ubic: Dict[str, list] = {}
             for ubic, clave, coef, m_total, i in secc:
-                ancho_col, ancho_cen = _anchos_franja(luces[i], [lado_a, lado_b], ct_m)
+                por_ubic.setdefault(ubic, []).append((clave, coef, m_total, i))
+            for ubic, caras in por_ubic.items():
+                clave = caras[0][0]
                 frac = FRACCION_COLUMNA[clave]
-                for franja, f, ancho in (("columna", frac, ancho_col), ("central", 1 - frac, ancho_cen)):
-                    mu = f * m_total / ancho
+                for franja, idx_f in (("columna", 0), ("central", 1)):
+                    f = frac if idx_f == 0 else 1 - frac
+                    # la cara que gobierna es la de mayor momento POR METRO de franja (L-04)
+                    mu, coef, m_total, ancho = max(
+                        (f * mt / _anchos_franja(luces[i], [lado_a, lado_b], ct_m)[idx_f], cf, mt,
+                         _anchos_franja(luces[i], [lado_a, lado_b], ct_m)[idx_f]) for _, cf, mt, i in caras)
                     b, dd, as_req, sep, as_prov, phi_mn, mot = _diseno_seccion(
-                        mu, h, s, as_min, s_max, capa_interior=(direc != capa_ext))
+                        mu, h, s, as_min, s_max, capa_interior=interior,
+                        db_exterior=(db_ext_max or None) if interior else None)
+                    if b and not mot:
+                        if interior:
+                            db_int_max = max(db_int_max, DIAMETRO_MM[b])
+                        else:
+                            db_ext_max = max(db_ext_max, DIAMETRO_MM[b])
                     if mot:
                         motivos.append(f"Pórtico {direc}{j + 1}, {ubic}, franja {franja}: {mot}")
                     secciones.append(sal.SeccionFranjaDDM(
@@ -329,10 +347,20 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
                 secciones=secciones))
 
     # ------------------------------------------------------------ punzonamiento
-    db = DIAMETRO_MM[s.barra or BARRA_PUNZONAMIENTO_DEFECTO]
-    d = h - s.recubrimiento_mm - db
+    # d promedio de las dos capas con las barras realmente colocadas (la mayor de cada capa, lado seguro):
+    # d_ext = h − cc − db_e/2 ; d_int = h − cc − db_e − db_i/2 ⇒ d = h − cc − 0,75·db_e − 0,25·db_i.
+    # #559 lote 2b (L-01): antes se suponía #4 aunque el armado automático colocara #5 en la columna.
+    db_def = DIAMETRO_MM[s.barra or BARRA_PUNZONAMIENTO_DEFECTO]
+    db_e, db_i = (db_ext_max or db_def), (db_int_max or db_def)
+    d = h - s.recubrimiento_mm - 0.75 * db_e - 0.25 * db_i
+    if d <= 0:
+        motivos.append("La losa no tiene peralte efectivo para punzonamiento (d ≤ 0): aumente el espesor.")
+        d = float("nan")
+    # #559 lote 2b (L-03): el momento transferido de C.13-7 depende de la carga viva no balanceada; se evalúan las dos
+    # combinaciones de B.2.4 (1,4D y 1,2D + 1,6L) y gobierna la más desfavorable, no solo la de mayor wu.
+    combos = [(1.4 * d_kn, 0.0, "1,4D"), (1.2 * d_kn, 1.6 * l_kn, "1,2D + 1,6L")]
     punz: List[sal.PunzonamientoColumna] = []
-    for i in range(nx + 1):
+    for i in (range(nx + 1) if d > 0 else ()):
         for j in range(ny + 1):
             bi, bd, bb, bs = i == 0, i == nx, j == 0, j == ny
             n_bordes = sum((bi or bd, bb or bs))
@@ -346,43 +374,57 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
             der = c1_m / 2 if bd else lx[i] / 2
             aba = c2_m / 2 if bb else ly[j - 1] / 2
             arr = c2_m / 2 if bs else ly[j] / 2
-            vu = wu * ((izq + der) * (aba + arr) - b1 * b2 / 1e6)
+            area_neta = (izq + der) * (aba + arr) - b1 * b2 / 1e6
+            if not area_neta > 0:
+                # #559 lote 2b (L-06): la sección crítica cubre todo el panel aferente; antes Vu < 0 y "cumple"
+                motivos.append(f"Columna ({i + 1}, {j + 1}): la sección crítica de punzonamiento abarca todo el área "
+                               "aferente (luces casi iguales a la columna): geometría fuera del dominio del diseño directo.")
+                continue
             # momentos transferidos (kN·m)
             # signo: +1/−1 cuando el momento es el negativo exterior (la losa carga hacia el interior y el esfuerzo
             # crece en la cara interior); 0 cuando puede ir en cualquier sentido (C.13-7) y se toma |c|.
-            if bi or bd:
-                mx, ox, sx = 0.3 * mo_final[("X", j, 0 if bi else 1)], "0,3·Mo (C.13.6.3.6)", (1 if bi else -1)
-            else:
-                ln_a, ln_b = max(lx[i - 1] - c1_m, 0.65 * lx[i - 1]), max(lx[i] - c1_m, 0.65 * lx[i])
-                mx, ox, sx = _momento_c13_7(q_du, q_lu, l2_de[("X", j)], ln_a, ln_b), "C.13-7", 0
-            if bb or bs:
-                my, oy, sy = 0.3 * mo_final[("Y", i, 0 if bb else 1)], "0,3·Mo (C.13.6.3.6)", (1 if bb else -1)
-            else:
-                ln_a, ln_b = max(ly[j - 1] - c2_m, 0.65 * ly[j - 1]), max(ly[j] - c2_m, 0.65 * ly[j])
-                my, oy, sy = _momento_c13_7(q_du, q_lu, l2_de[("Y", i)], ln_a, ln_b), "C.13-7", 0
-            if tipo == "esquina":
-                casos = [(mx, my, f"Mx {ox} y My {oy} a la vez")]
-            else:
-                casos = [(mx, 0.0, f"Mx {ox}"), (0.0, my, f"My {oy}")]
             vc, ec = vc_punzonamiento_mpa(s.fc_mpa, c1, c2, bo, d, tipo)
             phi_v = PHI_CORTANTE * vc
-            aumentado = False
-            if s.gamma_f_unitario_en_bordes and tipo != "interior":
-                limite_kn = (0.75 if tipo == "borde" else 0.5) * phi_v * bo * d / 1000   # C.13.5.3.3 (a)
-                if vu <= limite_kn:
-                    aumentado = True
-                    gvx = 0.0 if sx else gvx
-                    gvy = 0.0 if sy else gvy
             puntos = {pt for t in seg for pt in t}
-            v_dir = vu * 1000 / (bo * d)  # MPa
             peor = None
-            for mx_c, my_c, desc in casos:
-                for (px, py) in puntos:
-                    ux = sx * (px - cx) if sx else abs(px - cx)
-                    uy = sy * (py - cy) if sy else abs(py - cy)
-                    v = v_dir + gvx * mx_c * 1e6 * ux / jx + gvy * my_c * 1e6 * uy / jy
-                    if peor is None or v > peor[0]:
-                        peor = (v, mx_c, my_c, desc)
+            aumentado = False
+            gvx0, gvy0 = gvx, gvy
+            for q_du_c, q_lu_c, nombre_c in combos:
+                wu_c = q_du_c + q_lu_c
+                vu_c = wu_c * area_neta
+                if bi or bd:                         # Mo es proporcional a wu: se escala el del diseño
+                    mx, ox, sx = (0.3 * mo_final[("X", j, 0 if bi else 1)] * wu_c / wu, "0,3·Mo (C.13.6.3.6)",
+                                  (1 if bi else -1))
+                else:
+                    ln_a, ln_b = max(lx[i - 1] - c1_m, 0.65 * lx[i - 1]), max(lx[i] - c1_m, 0.65 * lx[i])
+                    mx, ox, sx = _momento_c13_7(q_du_c, q_lu_c, l2_de[("X", j)], ln_a, ln_b), "C.13-7", 0
+                if bb or bs:
+                    my, oy, sy = (0.3 * mo_final[("Y", i, 0 if bb else 1)] * wu_c / wu, "0,3·Mo (C.13.6.3.6)",
+                                  (1 if bb else -1))
+                else:
+                    ln_a, ln_b = max(ly[j - 1] - c2_m, 0.65 * ly[j - 1]), max(ly[j] - c2_m, 0.65 * ly[j])
+                    my, oy, sy = _momento_c13_7(q_du_c, q_lu_c, l2_de[("Y", i)], ln_a, ln_b), "C.13-7", 0
+                if tipo == "esquina":
+                    casos = [(mx, my, f"{nombre_c}: Mx {ox} y My {oy} a la vez")]
+                else:
+                    casos = [(mx, 0.0, f"{nombre_c}: Mx {ox}"), (0.0, my, f"{nombre_c}: My {oy}")]
+                gx, gy, aum = gvx0, gvy0, False
+                if s.gamma_f_unitario_en_bordes and tipo != "interior":
+                    limite_kn = (0.75 if tipo == "borde" else 0.5) * phi_v * bo * d / 1000   # C.13.5.3.3 (a)
+                    if vu_c <= limite_kn:
+                        aum = True
+                        gx = 0.0 if sx else gx
+                        gy = 0.0 if sy else gy
+                v_dir = vu_c * 1000 / (bo * d)  # MPa
+                for mx_c, my_c, desc in casos:
+                    for (px, py) in puntos:
+                        ux = sx * (px - cx) if sx else abs(px - cx)
+                        uy = sy * (py - cy) if sy else abs(py - cy)
+                        v = v_dir + gx * mx_c * 1e6 * ux / jx + gy * my_c * 1e6 * uy / jy
+                        if peor is None or v > peor[0]:
+                            peor = (v, mx_c, my_c, desc, vu_c)
+                            gvx, gvy, aumentado = gx, gy, aum
+            vu = peor[4]
             cumple = peor[0] <= phi_v + 1e-12
             if not cumple:
                 motivos.append(f"Punzonamiento en la columna ({i + 1}, {j + 1}), {tipo}: vu = {peor[0]:.2f} MPa > "
