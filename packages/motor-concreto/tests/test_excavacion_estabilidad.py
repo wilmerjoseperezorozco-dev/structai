@@ -7,7 +7,7 @@ import math
 
 import pytest
 
-from src.excavacion_estabilidad import (SueloExc, altura_critica_bishop, altura_critica_vertical_rankine, angulo_maximo_seguro, factor_seguridad_requerido,
+from src.excavacion_estabilidad import (SueloExc, altura_critica_bishop, altura_critica_vertical_rankine, angulo_maximo_con_fs, factor_seguridad_requerido,
                                         factor_seguridad_talud, perfil_talud)
 
 
@@ -87,10 +87,10 @@ def test_bermas_mejoran_el_fs_a_igual_angulo_de_cara():
     assert con > sin
 
 
-def test_angulo_maximo_seguro_cumple_y_el_siguiente_grado_no():
+def test_angulo_maximo_con_fs_cumple_y_el_siguiente_grado_no():
     suelo = SueloExc(gamma=18.0, c_kpa=8.0, phi_deg=28.0)
     req = factor_seguridad_requerido("construccion", sismo=False, analisis="efectivo")        # 1.25
-    a = angulo_maximo_seguro(altura=6.0, suelo=suelo, fs_requerido=req)
+    a = angulo_maximo_con_fs(altura=6.0, suelo=suelo, fs_requerido=req)
     assert 25.0 < a < 90.0
     assert factor_seguridad_talud(perfil_talud(altura=6.0, angulo_deg=a), suelo).fs >= req - 1e-3
     assert factor_seguridad_talud(perfil_talud(altura=6.0, angulo_deg=min(a + 2.0, 90.0)), suelo).fs < req
@@ -98,13 +98,13 @@ def test_angulo_maximo_seguro_cumple_y_el_siguiente_grado_no():
 
 def test_suelo_muy_resistente_permite_corte_vertical():
     suelo = SueloExc(gamma=18.0, c_kpa=80.0, phi_deg=30.0)
-    assert angulo_maximo_seguro(altura=2.0, suelo=suelo, fs_requerido=1.25) == 90.0
+    assert angulo_maximo_con_fs(altura=2.0, suelo=suelo, fs_requerido=1.25) == 90.0
 
 
 def test_suelo_sin_resistencia_suficiente_devuelve_none():
     # arena suelta saturada con phi 20 y H grande: ni siquiera un talud suave cumple FS = 1.5 con nivel freático en la corona
     suelo = SueloExc(gamma=17.0, c_kpa=0.0, phi_deg=20.0, gamma_sat=19.0)
-    assert angulo_maximo_seguro(altura=8.0, suelo=suelo, fs_requerido=1.5, prof_freatico=0.0, angulo_min_deg=30.0) is None
+    assert angulo_maximo_con_fs(altura=8.0, suelo=suelo, fs_requerido=1.5, prof_freatico=0.0, angulo_min_deg=30.0) is None
 
 
 def test_validacion_de_entradas():

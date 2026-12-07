@@ -29,9 +29,17 @@ from .tablestaca import GAMMA_AGUA, CasoPantalla, ResultadoTablestaca
 N_PRISMA = 4001
 
 
+def _finitos(**vals) -> None:
+    """#559: NaN e ∞ pasan las comparaciones de rango sin activarlas; se rechazan aquí con el nombre del dato."""
+    malos = [k for k, v in vals.items() if v is not None and not math.isfinite(v)]
+    if malos:
+        raise ValueError(f"valores no finitos: {', '.join(malos)}")
+
+
 # ---------------------------------------------------------------- falla de fondo (Ec. H.5.1-2)
 def nc_skempton(prof_m: float, ancho_m: float, largo_m: float | None = None) -> float:
     """Nc = 5 (1 + 0,2 D/B)(1 + 0,2 B/L), con D/B ≤ 2,5 y B/L ≤ 1; largo None = franja (B/L = 0)."""
+    _finitos(prof_m=prof_m, ancho_m=ancho_m, largo_m=largo_m)
     if prof_m < 0 or ancho_m <= 0 or (largo_m is not None and largo_m <= 0):
         raise ValueError("profundidad >= 0, ancho > 0, largo > 0")
     b_l = 0.0 if largo_m is None else min(ancho_m / largo_m, 1.0)
@@ -53,8 +61,11 @@ class FallaFondo:
 def falla_fondo(pv_kpa: float, su_kpa: float, nc: float, sobrecarga_kpa: float = 0.0,
                 estado: str = "construccion") -> FallaFondo:
     """Ec. H.5.1-2. `pv_kpa`: presión vertical total a la profundidad de excavación (γ·H del lado retenido)."""
+    _finitos(pv_kpa=pv_kpa, su_kpa=su_kpa, nc=nc, sobrecarga_kpa=sobrecarga_kpa)
     if pv_kpa < 0 or su_kpa <= 0 or nc <= 0 or sobrecarga_kpa < 0:
         raise ValueError("pv >= 0, Su > 0, Nc > 0, sobrecarga >= 0")
+    if (estado, False) not in FS_BASICO:                            # #559: antes KeyError
+        raise ValueError(f"estado '{estado}' no reconocido: {sorted({e for e, _ in FS_BASICO})}")
     fs_req = FS_BASICO[(estado, False)][1]
     carga = pv_kpa + sobrecarga_kpa
     fs = math.inf if carga == 0 else su_kpa * nc / carga
@@ -100,6 +111,8 @@ def sifonamiento(hincado_m: float, dh_m: float, gamma_sat: float, *, recorrido_r
                  prof_impermeable_bajo_fondo_m: float | None = None, estratos_bajo_fondo: int = 1) -> Sifonamiento:
     """`hincado_m`: D bajo el fondo. `dh_m`: diferencia de niveles de agua. `recorrido_retenido_m`: longitud de pantalla
     bajo el freático del lado retenido (solo para el gradiente medio descriptivo)."""
+    _finitos(hincado_m=hincado_m, dh_m=dh_m, gamma_sat=gamma_sat, recorrido_retenido_m=recorrido_retenido_m,
+             prof_impermeable_bajo_fondo_m=prof_impermeable_bajo_fondo_m)
     if hincado_m <= 0 or dh_m < 0 or gamma_sat <= GAMMA_AGUA:
         raise ValueError("hincado > 0, Δh >= 0, gamma_sat > gamma agua")
     g_prima = gamma_sat - GAMMA_AGUA
@@ -123,6 +136,7 @@ def sifonamiento(hincado_m: float, dh_m: float, gamma_sat: float, *, recorrido_r
 
 def hincado_requerido(dh_m: float, gamma_sat: float, fs_objetivo: float, criterio: str = "prisma") -> float:
     """D que alcanza `fs_objetivo` (sin valor por defecto: la NSR-10 no lo fija). criterio: 'prisma' o 'gradiente'."""
+    _finitos(dh_m=dh_m, gamma_sat=gamma_sat, fs_objetivo=fs_objetivo)
     if dh_m <= 0 or fs_objetivo <= 0 or criterio not in ("prisma", "gradiente"):
         raise ValueError("Δh > 0, fs_objetivo > 0, criterio 'prisma' o 'gradiente'")
 

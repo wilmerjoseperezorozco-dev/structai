@@ -19,6 +19,7 @@ centroide de cada dovela. No cubre falla de fondo, flujo, suelos estratificados 
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -244,7 +245,13 @@ def altura_critica_bishop(suelo: SueloExc, angulo_deg: float = 90.0, h_max: floa
     return 0.5 * (lo + hi)
 
 
-def angulo_maximo_seguro(altura: float, suelo: SueloExc, fs_requerido: float, angulo_min_deg: float = 10.0, resolucion_deg: float = 0.1, **kw) -> float | None:
+def angulo_maximo_seguro(*args, **kw) -> float | None:
+    """OBSOLETO (#559, categoría G: el nombre se lee como autorización). Use `angulo_maximo_con_fs`."""
+    warnings.warn("angulo_maximo_seguro está obsoleto: use angulo_maximo_con_fs (#559)", DeprecationWarning, stacklevel=2)
+    return angulo_maximo_con_fs(*args, **kw)
+
+
+def angulo_maximo_con_fs(altura: float, suelo: SueloExc, fs_requerido: float, angulo_min_deg: float = 10.0, resolucion_deg: float = 0.1, **kw) -> float | None:
     """Mayor ángulo de talud (grados desde la horizontal, 90 = vertical) con FS >= fs_requerido; None si ni el ángulo mínimo cumple. El FS decrece con el ángulo (bisección); esto deja de valer si `sobrecarga_x` se da en coordenadas absolutas (la corona se desplaza al cambiar el ángulo): use el valor por defecto, que sigue a la corona."""
     if factor_seguridad_talud(perfil_talud(altura, 90.0), suelo, **kw).fs >= fs_requerido:
         return 90.0
@@ -264,7 +271,7 @@ def angulo_maximo_seguro(altura: float, suelo: SueloExc, fs_requerido: float, an
 class DecisionExcavacion:
     """Resultado del selector: talud libre cuando cabe en el predio, contención temporal en caso contrario."""
     alternativa: str                      # "talud" | "contencion"
-    angulo_deg: float | None              # ángulo máximo seguro (None si ninguno cumple)
+    angulo_deg: float | None              # ángulo máximo que alcanza el FS requerido (None si ninguno lo alcanza); orienta, no autoriza
     retiro_horizontal_m: float | None     # H / tan(beta): distancia en planta que ocupa el talud
     area_excavada_m2_por_m: float | None  # sección de corte por metro de longitud, ancho de fondo `ancho_fondo`
     fs_requerido: float
@@ -280,7 +287,7 @@ def decidir_talud_o_contencion(altura: float, suelo: SueloExc, distancia_lindero
         raise ValueError("sismo=True exige kh > 0 (use kh_construccion(kh_diseno) para la condición de construcción): el FS requerido seudoestático no es comparable con un análisis estático")
     if kh > 0.0 and not sismo:
         raise ValueError("kh > 0 exige sismo=True para aplicar el FS requerido seudoestático de la Tabla H.2.4-1")
-    ang = angulo_maximo_seguro(altura, suelo, req, **kw)
+    ang = angulo_maximo_con_fs(altura, suelo, req, **kw)
     if ang is None:
         return DecisionExcavacion("contencion", None, None, None, req)
     if "prof_estrato_firme" not in kw and factor_seguridad_talud(perfil_talud(altura, ang), suelo, **kw).en_borde_dominio:

@@ -17,7 +17,7 @@ sys.path.insert(0, str(RAIZ / "packages" / "motor-concreto"))
 from src.transporte_acero import KG_CO2_GAL  # noqa: E402
 from src.excavacion_apuntalada import dimensionar_apuntalada  # noqa: E402
 from src.excavacion_contencion import dimensionar_voladizo  # noqa: E402
-from src.excavacion_estabilidad import SueloExc, angulo_maximo_seguro, factor_seguridad_requerido, perfil_talud  # noqa: E402
+from src.excavacion_estabilidad import SueloExc, angulo_maximo_con_fs, factor_seguridad_requerido, perfil_talud  # noqa: E402
 from src.excavacion_metricas import costo_riesgo_geotecnico, indice_eficiencia_geometrica, intensidad_energetica  # noqa: E402
 
 SINTETICO = {
@@ -98,7 +98,7 @@ def main() -> None:
     d = SINTETICO
     s = SueloExc(**d["suelo"])
     req = factor_seguridad_requerido("construccion", False, "efectivo")
-    amax = angulo_maximo_seguro(d["altura_m"], s, req, sobrecarga_kpa=d["sobrecarga_kpa"], grieta_traccion=True)
+    amax = angulo_maximo_con_fs(d["altura_m"], s, req, sobrecarga_kpa=d["sobrecarga_kpa"], grieta_traccion=True)
     filas = [evaluar("talud al máximo seguro (FS construcción 1,25)", amax, (), d)]
     for ang in (45.0, 35.0):
         filas.append(evaluar(f"talud {ang:.0f}°", ang, (), d))
