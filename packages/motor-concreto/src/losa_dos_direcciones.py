@@ -265,7 +265,8 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
          if s.gamma_f_unitario_en_bordes else
          "γf de C.13-1 sin el aumento de C.13.5.3.3; Mu sin reducir por la excentricidad del centroide (conservador)."),
         "El 0,3·Mo de borde aumenta el esfuerzo en la cara interior de la sección crítica y lo reduce en la del borde; "
-        "el momento de C.13-7 puede ir en cualquier sentido y se toma con |c|.",
+        "el momento de C.13-7 puede ir en cualquier sentido y se toma con |c|. |Mux| y |Muy| se combinan a la vez "
+        "en el vértice crítico de bo (tablero en damero, C.13.7.6.2; combinación sísmica 100 % + 30 %).",
         "Jc calculado por segmentos de la sección crítica (comentario ACI R11.11.7.2; la NSR-10 no lo da).",
         "Pendientes en v1: cortante en una dirección, deflexiones (C.9.5.3.4), aberturas, refuerzo para cortante e "
         "integridad estructural (C.13.3.8).",
@@ -404,10 +405,11 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
                 else:
                     ln_a, ln_b = max(ly[j - 1] - c2_m, 0.65 * ly[j - 1]), max(ly[j] - c2_m, 0.65 * ly[j])
                     my, oy, sy = _momento_c13_7(q_du_c, q_lu_c, l2_de[("Y", i)], ln_a, ln_b), "C.13-7", 0
-                if tipo == "esquina":
-                    casos = [(mx, my, f"{nombre_c}: Mx {ox} y My {oy} a la vez")]
-                else:
-                    casos = [(mx, 0.0, f"{nombre_c}: Mx {ox}"), (0.0, my, f"{nombre_c}: My {oy}")]
+                # #559 P-02 (decisión de Wilmer, 2026-12-07): en la práctica los dos momentos transferidos actúan a la
+                # vez sobre la esquina crítica de bo (tablero en damero, C.13.7.6.2, o combinación sísmica 100 % + 30 %).
+                # Antes, en columnas interiores y de borde, se evaluaban por separado y el máximo podía quedar del lado
+                # inseguro (Codex: 1,211 frente a 1,335 MPa en una columna interior).
+                casos = [(mx, my, f"{nombre_c}: Mx {ox} y My {oy} a la vez")]
                 gx, gy, aum = gvx0, gvy0, False
                 if s.gamma_f_unitario_en_bordes and tipo != "interior":
                     limite_kn = (0.75 if tipo == "borde" else 0.5) * phi_v * bo * d / 1000   # C.13.5.3.3 (a)

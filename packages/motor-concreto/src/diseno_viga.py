@@ -43,7 +43,7 @@ class DemandaViga:
     M_pos_apoyo: float       # kN·m, sagging máximo en la cara del apoyo (inversión por sismo)
     M_pos_vano: float        # kN·m, sagging máximo en la luz
     V_max: float             # kN, |V| máximo de las combinaciones del análisis en la cara del apoyo
-    V_gravedad: float        # kN, |V| de 1.2D+1.0L en la cara (para Ve por capacidad)
+    V_gravedad: float        # kN, |V| de 1.2D+1.0L en la cara; Ve usa máx(este, w_grav·ln/2) (#559 P-01)
     w_grav: float            # kN/m, 1.2D+1.0L sobre la viga (para Ve por capacidad)
     V_centro: float          # kN, |V| máximo del análisis a 2h de la cara (zona central)
 
@@ -108,6 +108,24 @@ def _n_min_para(M: float, b: float, d: float, dia: str, m: Materiales, n_hasta: 
         if PHI_FLEXION * mn >= M and As >= as_min and eps >= 0.005:
             return n
     return None
+
+
+def cortante_por_capacidad(mpr_a_kn_m: float, mpr_b_kn_m: float, ln_m: float, w_grav_kn_m: float,
+                           v_gravedad_kn: float = 0.0) -> tuple[float, float, float]:
+    """Ve de C.21.5.4.1 (DES, con Mpr) o C.21.3.3 (DMO, con Mn): (Ve, V sísmico, V gravedad), en kN.
+
+    V sísmico = (Mpr⁻ + Mpr⁺)/ln. V gravedad = máx(wu·ln/2; V_gravedad del análisis) (#559 P-01). Antes solo entraba
+    wu·ln/2 y el campo V_gravedad no influía en nada; con cargas no uniformes la reacción del análisis puede ser mayor
+    que wu·ln/2, y se toma la mayor (lado seguro). Ve crece linealmente con V gravedad, pendiente 1."""
+    v_sismo = (mpr_a_kn_m + mpr_b_kn_m) / ln_m
+    v_g = max(w_grav_kn_m * ln_m / 2, v_gravedad_kn)
+    return v_sismo + v_g, v_sismo, v_g
+
+
+def separacion_requerida_mm(v_kn: float, vc_kn: float, av_mm2: float, fyt_mpa: float, d_mm: float) -> float:
+    """s que exige el cortante: Vs = V/φ − Vc, s = Av·fyt·d/Vs (C.11.4.7.2, φ = 0,75); inf si Vs ≤ 0."""
+    vs = max(0.0, v_kn / PHI_CORTANTE - vc_kn)
+    return math.inf if vs == 0 else av_mm2 * fyt_mpa * d_mm / (vs * 1000)
 
 
 def _s_redondeo(s: float) -> float:
@@ -232,8 +250,10 @@ def disenar(b: float, h: float, dem: DemandaViga, nivel: str, m: Materiales, *, 
                 m_b = momento_nominal_doble(n_inf * A1, n_sup * A1, b, d, dp, m.fc, fy_cap)
             else:
                 m_a = m_b = 0.0
-            v_sismo = (m_a + m_b) / dem.luz_libre_m if sismico else 0.0
-            ve = v_sismo + dem.w_grav * dem.luz_libre_m / 2 if sismico else dem.V_max
+            if sismico:
+                ve, v_sismo, _ = cortante_por_capacidad(m_a, m_b, dem.luz_libre_m, dem.w_grav, dem.V_gravedad)
+            else:
+                ve, v_sismo = dem.V_max, 0.0
             v_diseno_ext = max(ve, dem.V_max)
             vc_ext = 0.0 if (nivel == "DES" and v_sismo >= 0.5 * ve) else vc
             vs_req_ext = max(0.0, v_diseno_ext / PHI_CORTANTE - vc_ext)

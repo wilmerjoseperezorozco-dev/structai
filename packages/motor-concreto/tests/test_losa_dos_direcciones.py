@@ -99,7 +99,8 @@ def test_placa_3x3_a_mano():
     vu = wu * (36 - (b / 1000) ** 2)
     assert c.vu_kn == pytest.approx(vu, rel=0.005)
     m = 0.07 * ((q_du + 0.5 * q_lu) * 6 * 5.6 ** 2 - q_du * 6 * 5.6 ** 2)
-    vmax = vu * 1000 / (4 * b * d) + _gv(b, b) * m * 1e6 * (b / 2) / _jc_interior(b, b, d)
+    # #559 P-02: Mx y My (iguales en la placa cuadrada) actúan a la vez en el vértice de bo
+    vmax = vu * 1000 / (4 * b * d) + 2 * _gv(b, b) * m * 1e6 * (b / 2) / _jc_interior(b, b, d)
     assert c.vu_max_mpa == pytest.approx(vmax, rel=0.005)
     vc = min(0.17 * 3, 0.083 * (40 * d / (4 * b) + 2), 0.33) * math.sqrt(21)
     assert c.phi_vc_mpa == pytest.approx(0.75 * vc, rel=0.005)
@@ -119,21 +120,20 @@ def test_placa_3x3_a_mano():
     assert e.phi_vc_mpa == pytest.approx(phi_vc_e, rel=0.005)
     gv_perp = 0.0 if vu_e <= 0.75 * phi_vc_e * bo_e * d / 1000 else _gv(b1, b2)
     assert e.gamma_f_aumentado == (gv_perp == 0.0)
-    v_perp = vu_e * 1000 / (bo_e * d) + gv_perp * m_e * 1e6 * c_ab / _jc_borde_perpendicular(b1, b2, d)
-    # caso aparte: C.13-7 a lo largo del borde, con |c| = b2/2
+    t_perp = gv_perp * m_e * 1e6 * c_ab / _jc_borde_perpendicular(b1, b2, d)
+    # C.13-7 a lo largo del borde, con |c| = b2/2, a la vez que el 0,3·Mo (#559 P-02): vértice de la cara interior
     cx = b1 * (b1 + b2) / (2 * b1 + b2)   # centroide medido desde el borde
     jy = 2 * b1 * d * (b2 / 2) ** 2 + b2 * d ** 3 / 12 + d * b2 ** 3 / 12
     m_par = 0.07 * ((q_du + 0.5 * q_lu) * 3.2 * 5.6 ** 2 - q_du * 3.2 * 5.6 ** 2)
-    v_par = vu_e * 1000 / ((2 * b1 + b2) * d) + _gv(b2, b1) * m_par * 1e6 * (b2 / 2) / jy
-    assert e.vu_max_mpa == pytest.approx(max(v_perp, v_par), rel=0.005)
-    if v_perp >= v_par:
-        assert e.mu_x_kn_m == pytest.approx(m_e, rel=0.005)
+    t_par = _gv(b2, b1) * m_par * 1e6 * (b2 / 2) / jy
+    assert e.vu_max_mpa == pytest.approx(vu_e * 1000 / (bo_e * d) + t_perp + t_par, rel=0.005)
+    assert e.mu_x_kn_m == pytest.approx(m_e, rel=0.005) and e.mu_y_kn_m == pytest.approx(m_par, rel=0.005)
     # variante conservadora (γf de C.13-1 siempre), la preregistrada
     r2 = losa_dos_direcciones(SolicitudLosaDosDirecciones(luces_x_m=[6, 6, 6], luces_y_m=[6, 6, 6],
                                                           gamma_f_unitario_en_bordes=False, **BASE))
     e2 = next(x for x in r2.valor.punzonamiento if (x.eje_x, x.eje_y) == (1, 2))
-    v_perp2 = vu_e * 1000 / (bo_e * d) + _gv(b1, b2) * m_e * 1e6 * c_ab / _jc_borde_perpendicular(b1, b2, d)
-    assert not e2.gamma_f_aumentado and e2.vu_max_mpa == pytest.approx(max(v_perp2, v_par), rel=0.005)
+    v2 = vu_e * 1000 / (bo_e * d) + _gv(b1, b2) * m_e * 1e6 * c_ab / _jc_borde_perpendicular(b1, b2, d) + t_par
+    assert not e2.gamma_f_aumentado and e2.vu_max_mpa == pytest.approx(v2, rel=0.005)
 
 
 def test_placa_3x4_rectangular_a_mano():
@@ -300,7 +300,7 @@ def test_l03_punzonamiento_evalua_las_dos_combinaciones_a_mano():
     J = _jc_interior(b, b, d)
     v14 = 1.4 * dk * area * 1000 / (4 * b * d)                                   # sin momento transferido
     m = 0.07 * ((1.2 * dk + 0.5 * 1.6) * 6 * 5.6 ** 2 - 1.2 * dk * 6 * 5.6 ** 2)
-    v12 = (1.2 * dk + 1.6) * area * 1000 / (4 * b * d) + _gv(b, b) * m * 1e6 * (b / 2) / J
+    v12 = (1.2 * dk + 1.6) * area * 1000 / (4 * b * d) + 2 * _gv(b, b) * m * 1e6 * (b / 2) / J   # Mx y My a la vez
     assert c.vu_max_mpa == pytest.approx(max(v14, v12), rel=1e-6)
     assert ("1,2D" in c.caso_momento) == (v12 > v14)
 
@@ -375,14 +375,15 @@ def test_f01_punzonamiento_interior_3x3_valores_literales():
       Vu = 10,04256·(36 − 0,5597²) = 358,386 kN
       M (C.13-7) = 0,07·[(7,16256 + 0,5·2,88)·6·5,6² − 7,16256·6·5,6²] = 18,9665 kN·m; γv = 0,40 (C.13-1, C.11-37)
       Jc = d·b³/6 + b·d³/6 + d·b·b²/2 = 1,90472·10¹⁰ mm⁴
-      vu,máx = 358 386/(2 238,8·159,7) + 0,40·18,9665·10⁶·279,85/1,90472·10¹⁰ = 1,1138 MPa
+      vu,máx con Mx y My a la vez en el vértice (#559 P-02; Mx = My en la placa cuadrada):
+        358 386/(2 238,8·159,7) + 2·0,40·18,9665·10⁶·279,85/1,90472·10¹⁰ = 1,00237 + 2·0,11147 = 1,2253 MPa
       φvc = 0,75·mín(0,17·3; 0,083·(40·159,7/2 238,8 + 2) = 0,4028; 0,33)·√21 = 0,75·0,33·4,5826 = 1,1342 MPa (C.11.11.2.1)
-      1,1138 ≤ 1,1342 ⇒ cumple con relación 1,0183."""
+      1,2253 > 1,1342 ⇒ NO cumple, relación 0,9256 (con los momentos por separado daba 1,1138 y cumplía)."""
     v = losa_dos_direcciones(SolicitudLosaDosDirecciones(luces_x_m=[6, 6, 6], luces_y_m=[6, 6, 6], **BASE)).valor
     c = next(x for x in v.punzonamiento if (x.eje_x, x.eje_y) == (2, 2))
     assert v.wu_kn_m2 == pytest.approx(10.04256, abs=1e-5)
     assert c.d_mm == pytest.approx(159.70, abs=0.005) and c.bo_mm == pytest.approx(2238.8, abs=0.05)
     assert c.vu_kn == pytest.approx(358.386, abs=0.001)
-    assert c.vu_max_mpa == pytest.approx(1.1138, abs=1e-4)
+    assert c.vu_max_mpa == pytest.approx(1.2253, abs=1e-4)
     assert c.phi_vc_mpa == pytest.approx(1.1342, abs=1e-4)
-    assert c.cumple and c.relacion_capacidad == pytest.approx(1.0183, abs=1e-4)
+    assert not c.cumple and c.relacion_capacidad == pytest.approx(0.9256, abs=1e-4)
