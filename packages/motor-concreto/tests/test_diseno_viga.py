@@ -18,10 +18,31 @@ def mn(As, b, d, fy):
     return As * fy * (d - a / 2) / 1e6
 
 
-def test_todos_los_diseños_devueltos_cumplen_y_hay_alguno():
+def test_hay_diseno_en_los_tres_niveles():
     for nivel in ("DMI", "DMO", "DES"):
-        r = disenar(300, 600, DEM, nivel, M, columna_c1=400, columna_c2=400)
-        assert r and all(x.cumple for x in r)
+        assert disenar(300, 600, DEM, nivel, M, columna_c1=400, columna_c2=400)
+
+
+def test_diseno_dmi_300x600_a_mano_f01_559():
+    """#559 F-01: antes se comprobaba `all(x.cumple)` sobre una lista que `disenar` ya había filtrado por `cumple`
+    (tautología). Ahora, valores literales calculados a mano para el primer diseño (#5, estribo #3, recubrimiento 40):
+      d = 600 − 40 − 9,5 − 15,9/2 = 542,55 mm;  Ab(#5) = π/4·15,9² = 198,557 mm²;  β1 = 0,85 (f'c = 21)
+      Superior, Mu = 180 kN·m (C.10.2, φ = 0,90):
+        4#5: As = 794,23, a = 794,23·420/(0,85·21·300) = 62,29 mm, φMn = 153,53 kN·m < 180  ⇒ no alcanza
+        5#5: As = 992,78, a = 77,87 mm, φMn = 0,9·992,78·420·(542,55 − 38,93) = 188,99 kN·m ≥ 180
+      Inferior, Mu = 100 kN·m: 3#5 = 595,67 mm², a = 46,72 mm, φMn = 116,90 kN·m; As,mín = (1,4/420)·300·542,55
+        = 542,55 mm² (C.10.5.1), así que 2#5 (397,1 mm²) no basta ni por mínimo.
+      Cortante (C.11.2.1.1, C.11.4.7.2): Vc = 0,17·√21·300·542,55 = 126,80 kN; Vs = 2·70,88·420·542,55/250
+        = 129,22 kN; φ(Vc + Vs) = 0,75·256,02 = 192,01 kN ≥ 150; s,máx = d/2 = 271,27 mm (C.11.4.5.1)."""
+    x = disenar(300, 600, DEM, "DMI", M)[0]
+    assert (x.dia, x.estribo_dia, x.n_sup, x.n_inf, x.s_centro) == ("5", "3", 5, 3, 250.0)
+    v = {y.nombre: y for y in x.verificaciones}
+    assert v["Flexión superior φMn ≥ Mu"].capacidad == pytest.approx(188.99, abs=0.01)
+    assert v["Flexión inferior φMn ≥ Mu"].capacidad == pytest.approx(116.90, abs=0.01)
+    assert v["Cortante φ(Vc+Vs) ≥ Vu"].capacidad == pytest.approx(192.01, abs=0.01)
+    assert v["Separación de estribos s ≤ s,máx"].capacidad == pytest.approx(271.27, abs=0.01)
+    # minimalidad: con una barra menos arriba (153,53 kN·m < 180) el motor no debe proponer el diseño
+    assert not any(y.dia == "5" and y.n_sup == 4 for y in disenar(300, 600, DEM, "DMI", M))
 
 
 def _mn_doble_independiente(As, As2, b, d, dp, fc, fy):
