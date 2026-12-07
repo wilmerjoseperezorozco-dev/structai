@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from .viga import (AREA_MM2, DIAMETRO_MM, PHI_CORTANTE, PHI_FLEXION, Materiales, Verificacion, beta1,
-                   verificar_fc_capacidad)
+                   momento_nominal_doble, verificar_fc_capacidad)
 
 NIVELES = ("DMI", "DMO", "DES")
 RHO_MAX = 0.025                      # C.21.3.4.3 y C.21.5.2.1
@@ -223,12 +223,13 @@ def disenar(b: float, h: float, dem: DemandaViga, nivel: str, m: Materiales, *, 
             Av = 2 * AREA_MM2[est]
             raiz = math.sqrt(m.fc)
             vc = 0.17 * raiz * b * d / 1000
-            if nivel == "DES":
-                fy_pr = FACTOR_MPR * m.fy
-                m_a = _mn_nominal(n_sup * A1, b, d, m.fc, fy_pr)[0]
-                m_b = _mn_nominal(n_inf * A1, b, d, m.fc, fy_pr)[0]
-            elif nivel == "DMO":
-                m_a, m_b = _mn_nominal(n_sup * A1, b, d, m.fc, m.fy)[0], _mn_nominal(n_inf * A1, b, d, m.fc, m.fy)[0]
+            if sismico:
+                # #559 lote 2b (S-05): cada momento con su cara traccionada y la otra capa a compresión (C.10.2).
+                # Sin la segunda capa Mpr (DES) y Mn (DMO) quedaban subestimados y con ellos la demanda Ve.
+                fy_cap = FACTOR_MPR * m.fy if nivel == "DES" else m.fy
+                dp = h - d
+                m_a = momento_nominal_doble(n_sup * A1, n_inf * A1, b, d, dp, m.fc, fy_cap)
+                m_b = momento_nominal_doble(n_inf * A1, n_sup * A1, b, d, dp, m.fc, fy_cap)
             else:
                 m_a = m_b = 0.0
             v_sismo = (m_a + m_b) / dem.luz_libre_m if sismico else 0.0

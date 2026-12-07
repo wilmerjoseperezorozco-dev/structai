@@ -224,6 +224,39 @@ def momento_nominal(s: Seccion, m: Materiales) -> tuple[float, float, float]:
     return PHI_FLEXION * Mn, a, eps_t
 
 
+ES_MPA = 200_000.0           # C.8.5.2
+
+
+def momento_nominal_doble(As: float, As_comp: float, b: float, d: float, d_prima: float, fc: float, fy: float) -> float:
+    """Mn (kN·m) de una sección con acero a tracción As (fluyendo a fy) y acero a compresión As_comp en d', por
+    equilibrio y compatibilidad (C.10.2): fs' = Es·0,003·(c − d')/c acotado a ±fy, descontando el concreto desplazado
+    cuando la barra queda dentro del bloque. fy puede ser 1,25·fy para Mpr. #559 lote 2b (S-05): sin la segunda capa
+    Mpr y la demanda por capacidad quedaban subestimados (≈ 1 %)."""
+    for nombre, x in (("As", As), ("b", b), ("d", d), ("f'c", fc), ("fy", fy)):
+        _finito_positivo(nombre, x)
+    if not (math.isfinite(As_comp) and As_comp >= 0 and math.isfinite(d_prima) and 0 <= d_prima < d):
+        raise ValueError("As' ≥ 0 y 0 ≤ d' < d")
+    b1 = beta1(fc)
+    T = As * fy
+
+    def fuerzas(c: float) -> tuple[float, float, float]:
+        a = b1 * c
+        fs = max(-fy, min(fy, ES_MPA * EPS_CU * (c - d_prima) / c))
+        desplazado = 0.85 * fc if a > d_prima else 0.0
+        return 0.85 * fc * b * a, As_comp * (fs - desplazado), a
+
+    lo, hi = 1e-9 * d, d
+    for _ in range(200):                                  # C(c) crece con c: bisección hasta el equilibrio
+        mid = 0.5 * (lo + hi)
+        cc, cs, _ = fuerzas(mid)
+        if cc + cs < T:
+            lo = mid
+        else:
+            hi = mid
+    cc, cs, a = fuerzas(0.5 * (lo + hi))
+    return (cc * (d - a / 2) + cs * (d - d_prima)) / 1e6
+
+
 def as_minimo(s: Seccion, m: Materiales) -> float:
     """C.10.5.1."""
     return max(math.sqrt(m.fc) / (4 * m.fy), 1.4 / m.fy) * s.b * s.d
