@@ -17,13 +17,14 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | NO_EVALUABLE | 1 |
 | VALIDACION | 3 |
 
-## Ya es parte de un motor (18)
+## Ya es parte de un motor (19)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-H2B-273` | DVT | La regla de relieve se sostiene fuera de muestra en Casanare y no sirve en Quindío | CONFIRMADA | Casanare AUC 0,74; Quindío (andino) no sirve | #273 | packages/motor-exploracion/src/alertas.py · ABSTENERSE | [RESULTADOS_H2B_VALIDACION.md](../../scripts/satelite/RESULTADOS_H2B_VALIDACION.md) |
 | `DVT-H2C-273` | DVT | Alarma de nivel freático somero por relieve dentro de llanura de Hammond | CONFIRMADA | AUC 0,77 [0,67; 0,85] dentro de llanura; VPP 0,78 | #273 | packages/motor-exploracion/src/alertas.py | [RESULTADOS_H2C_LLANURA.md](../../scripts/satelite/RESULTADOS_H2C_LLANURA.md) |
 | `DVT-REG-B0` | DVT | Caudal específico regional constante (B0) como tamizaje de caudal máximo en sitios sin aforo | VALIDACION | Validación ciega en 257 estaciones (T = 10): factor de error típico 1,81, cobertura del IC90 0,90; tan bueno como M2 y mejor calibrado | #151 | packages/motor-aquai/src/caudal_regional.py · ABSTENERSE | [RESULTADOS_REGIONALIZACION_CAUDALES.md](../../scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
+| `RVI-292A-VIGAS` | RVI | Margen u_máx = 0,90 solo en vigas de zona baja sube β sin sobrecosto | CONFIRMADA | Δβ mediano +0,65 [0,50; 1,14]; sobrecosto mediano 0 %; 0 de 358 dejan de cumplir | #292 | packages/orquestador/src/diseno_edificio_3d.py | [RESULTADOS_292A_MARGEN_VIGAS.md](../../docs/memoria_calculo/RESULTADOS_292A_MARGEN_VIGAS.md) |
 | `RVI-334-BUSQ` | RVI | Búsqueda de columna extendida en el optimizador 3D | CONFIRMADA | 8 predicciones se cumplen y 2 quedan refutadas | #334 | packages/orquestador | [RESULTADOS_334_BUSQUEDA_EXTENDIDA.md](../../docs/memoria_calculo/RESULTADOS_334_BUSQUEDA_EXTENDIDA.md) |
 | `RVI-HE1-274` | RVI | El periodo del pórtico desnudo supera Cu·Ta con inercias fisuradas | CONFIRMADA | 487 de 500 (97,4 %), T/Cu·Ta mediano 1,23; refutada con inercias brutas | #274 | packages/motor-analisis | [RESULTADOS_HE1_HE3.md](../../packages/motor-analisis/validacion/RESULTADOS_HE1_HE3.md) |
 | `RVI-HE2-274` | RVI | Gobierna el ajuste de A.5.4.5 | CONFIRMADA | — | #274 | packages/motor-analisis | [RESULTADOS_HE1_HE3.md](../../packages/motor-analisis/validacion/RESULTADOS_HE1_HE3.md) |
@@ -40,14 +41,13 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-324-REDIM` | RVI | Redimensionar por viento encuentra diseño en todos los que fallan | CONFIRMADA | 11/11; sobrecosto mediano +8,6 % [+1,5; +18,0] | #324 | packages/orquestador | [RESULTADOS_324_REDIMENSIONAR_VIENTO.md](../../docs/memoria_calculo/RESULTADOS_324_REDIMENSIONAR_VIENTO.md) |
 | `RVI-VIENTO-FEMA` | RVI | motor-viento B.6 frente a FEMA P-55, ejemplos 8.5 y 8.7 | VALIDACION | Pasa, con una corrección declarada del script | #292 | packages/motor-viento | [RESULTADOS_FEMA_P55.md](../../packages/motor-viento/validacion/RESULTADOS_FEMA_P55.md) |
 
-## Candidata a graduarse como motor (7)
+## Candidata a graduarse como motor (6)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-H5-273` | DVT | La amenaza sísmica normativa (Aa) no ordena el daño estructural reportado; el daño es mayormente hídrico | CONFIRMADA | ρ parcial(Aa, daño) = −0,04 [−0,18; +0,15]; daño hídrico 73 % [64; 80], sísmico 0,4 % [0,1; 0,9]; 994 municipios 2019-2024 | #273 | ADVERTIR | [RESULTADOS_H5_ASIMETRIA.md](../../scripts/satelite/RESULTADOS_H5_ASIMETRIA.md) |
 | `DVT-T1-LLUVIA5D` | DVT | La lluvia acumulada de 5 días discrimina los días con movimiento en masa reportado | CONFIRMADA | AUC 0,775 [0,752; 0,790]; regla simple TSS +0,253 (sensibilidad 0,93, falsas alarmas 0,68) | #153 | ABSTENERSE | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
 | `DVT-AERO-332` | DVT | Techo aeronáutico de Barranquilla frente al POT | CONFIRMADA | Las superficies de SKBQ solo alcanzan el borde sur (221 ha, casi todo bajo la cónica); obstáculos sin poder estadístico | #332 | ADVERTIR | [RESULTADOS_TECHO_AERONAUTICO_BAQ.md](../../scripts/aeronautico/RESULTADOS_TECHO_AERONAUTICO_BAQ.md) |
-| `RVI-292A-VIGAS` | RVI | Margen u_máx = 0,90 solo en vigas de zona baja sube β sin sobrecosto | CONFIRMADA | Δβ mediano +0,65 [0,50; 1,14]; sobrecosto mediano 0 %; 0 de 358 dejan de cumplir | #292 | — | [RESULTADOS_292A_MARGEN_VIGAS.md](../../docs/memoria_calculo/RESULTADOS_292A_MARGEN_VIGAS.md) |
 | `RVI-F2-275` | RVI | Subrogados entrenados con memorias sintéticas y guardia de reparación | CONFIRMADA | Factibilidad 0,920; costo MAPE 4,6 %; guardia 90,4 % [85,5; 93,8]; 0 diseños inseguros; ~40 veces más rápido | #275 | — | [RESULTADOS_F2_SUBROGADOS.md](../../docs/memoria_calculo/RESULTADOS_F2_SUBROGADOS.md) |
 | `RVI-330-LIC-V2` | RVI | motor-licuacion v2 (Boulanger e Idriss) frente a NGL | CONFIRMADA | Sensibilidad 0,965 [0,93; 1,00]; especificidad 0,14; Mw < 7 sin medir (n = 2) | #330 | ADVERTIR | [RESULTADOS_330_LICUACION_V2_NGL.md](../../docs/memoria_calculo/RESULTADOS_330_LICUACION_V2_NGL.md) |
 | `RVI-352-EMB` | RVI | Embeddings sin truncar a 128 tokens recuperan mejor | CONFIRMADA | e5-small R@4 0,375 frente a 0,233; C-todo agrega 5 callejones y no es admisible | #352 | — | [RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md](../../docs/evaluacion/RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md) |

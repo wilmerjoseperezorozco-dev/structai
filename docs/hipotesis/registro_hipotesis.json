@@ -1339,10 +1339,10 @@
    ],
    "veredicto": "CONFIRMADA",
    "efecto": "Δβ mediano +0,65 [0,50; 1,14]; sobrecosto mediano 0 %; 0 de 358 dejan de cumplir",
-   "destino": "CANDIDATA_MOTOR",
-   "motor": null,
+   "destino": "MOTOR",
+   "motor": "packages/orquestador/src/diseno_edificio_3d.py",
    "regla": null,
-   "nota": "Criterio no normativo: decide Wilmer (#292)."
+   "nota": "En el motor desde 2026-11-21; aprobado por Wilmer 2026-12-07 como perfil_diseno='confiabilidad_optima' por defecto (criterio de buena práctica, distinto del límite normativo u_máx = 1,00), declarado en MemoriaCalculo y desactivable con perfil_diseno='norma_estricta'."
   },
   {
    "id": "RVI-292W-VIENTO",
