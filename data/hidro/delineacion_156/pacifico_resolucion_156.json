@@ -1,0 +1,332 @@
+[
+  {
+    "codigo": "0054017030",
+    "r3": {
+      "estado": "delineada",
+      "area_km2": 1791.076065213256,
+      "celdas": 209490,
+      "ajuste_m": 1486.4847929793953,
+      "celdas_franja_borde": 781,
+      "celdas_franja_nodata": 0
+    },
+    "r1_libre": {
+      "estado": "delineada",
+      "area_km2": 1788.4656304127889,
+      "celdas": 1882663,
+      "ajuste_m": 1459.89048543482,
+      "celdas_franja_borde": 8108,
+      "celdas_franja_nodata": 0
+    },
+    "r1_homologada": {
+      "estado": "delineada",
+      "area_km2": 1788.489385344424,
+      "celdas": 1882688,
+      "ajuste_m": 1500.837624424855,
+      "celdas_franja_borde": 8108,
+      "celdas_franja_nodata": 0
+    },
+    "distancia_tramo_d8_m": 43.59329950798404,
+    "diferencia_relativa_area": {
+      "1s_libre": 0.0014595946134366821,
+      "1s_homologada": 0.0014462931063658334
+    },
+    "recuperable_geometricamente": false,
+    "motivos": [
+      "toca_borde_3s",
+      "toca_borde_1s_libre",
+      "toca_borde_1s_homologada"
+    ],
+    "mosaico": {
+      "teselas": [
+        "Copernicus_DSM_COG_10_N04_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W076_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W076_00_DEM.tif"
+      ],
+      "nodata_3s_previo": 3462,
+      "nodata_1s_reconstruido": 0,
+      "nodata_3s_reconstruido": 0,
+      "dimensiones_1s": [
+        5184,
+        5205
+      ],
+      "nodata_3s_previo_en_perimetro": 3462
+    }
+  },
+  {
+    "codigo": "0054027020",
+    "r3": {
+      "estado": "delineada",
+      "area_km2": 603.9996113381742,
+      "celdas": 70626,
+      "ajuste_m": 1389.4817621519412,
+      "celdas_franja_borde": 0,
+      "celdas_franja_nodata": 0
+    },
+    "r1_libre": {
+      "estado": "delineada",
+      "area_km2": 604.82725171728,
+      "celdas": 636505,
+      "ajuste_m": 1482.2399067753436,
+      "celdas_franja_borde": 0,
+      "celdas_franja_nodata": 0
+    },
+    "r1_homologada": {
+      "estado": "delineada",
+      "area_km2": 604.8129977712613,
+      "celdas": 636490,
+      "ajuste_m": 1414.2600087107696,
+      "celdas_franja_borde": 0,
+      "celdas_franja_nodata": 0
+    },
+    "distancia_tramo_d8_m": 74.35990733347994,
+    "diferencia_relativa_area": {
+      "1s_libre": 0.0013683913493578146,
+      "1s_homologada": 0.0013448560730083877
+    },
+    "recuperable_geometricamente": true,
+    "motivos": [],
+    "mosaico": {
+      "teselas": [
+        "Copernicus_DSM_COG_10_N04_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W076_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W076_00_DEM.tif"
+      ],
+      "nodata_3s_previo": 3461,
+      "nodata_1s_reconstruido": 0,
+      "nodata_3s_reconstruido": 0,
+      "dimensiones_1s": [
+        5181,
+        5205
+      ],
+      "nodata_3s_previo_en_perimetro": 3461
+    }
+  },
+  {
+    "codigo": "0054027030",
+    "r3": {
+      "estado": "delineada",
+      "area_km2": 4049.542053985969,
+      "celdas": 473472,
+      "ajuste_m": 1457.49821615353,
+      "celdas_franja_borde": 1125,
+      "celdas_franja_nodata": 0
+    },
+    "r1_libre": {
+      "estado": "delineada",
+      "area_km2": 4041.1939874557056,
+      "celdas": 4252465,
+      "ajuste_m": 1490.653345387365,
+      "celdas_franja_borde": 11564,
+      "celdas_franja_nodata": 0
+    },
+    "r1_homologada": {
+      "estado": "delineada",
+      "area_km2": 0.29753860275841415,
+      "celdas": 313,
+      "ajuste_m": 1483.900171292661,
+      "celdas_franja_borde": 0,
+      "celdas_franja_nodata": 0
+    },
+    "distancia_tramo_d8_m": null,
+    "diferencia_relativa_area": {
+      "1s_libre": 0.002065742588991385,
+      "1s_homologada": 13609.140050546604
+    },
+    "recuperable_geometricamente": false,
+    "motivos": [
+      "toca_borde_3s",
+      "toca_borde_1s_libre",
+      "area_menor_5km2_1s_homologada",
+      "cambio_area_ge_10pct_1s_homologada",
+      "tramo_no_homologado"
+    ],
+    "mosaico": {
+      "teselas": [
+        "Copernicus_DSM_COG_10_N04_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W077_00_DEM.tif"
+      ],
+      "nodata_3s_previo": 3461,
+      "nodata_1s_reconstruido": 0,
+      "nodata_3s_reconstruido": 0,
+      "dimensiones_1s": [
+        5184,
+        5202
+      ],
+      "nodata_3s_previo_en_perimetro": 3461
+    }
+  },
+  {
+    "codigo": "0054027040",
+    "r3": {
+      "estado": "delineada",
+      "area_km2": 1838.2967912834863,
+      "celdas": 214899,
+      "ajuste_m": 1469.9429859977652,
+      "celdas_franja_borde": 0,
+      "celdas_franja_nodata": 0
+    },
+    "r1_libre": {
+      "estado": "delineada",
+      "area_km2": 1837.5893990176703,
+      "celdas": 1933347,
+      "ajuste_m": 1485.3952658702894,
+      "celdas_franja_borde": 0,
+      "celdas_franja_nodata": 0
+    },
+    "r1_homologada": {
+      "estado": "delineada",
+      "area_km2": 1837.5380734097705,
+      "celdas": 1933293,
+      "ajuste_m": 1440.793788660252,
+      "celdas_franja_borde": 0,
+      "celdas_franja_nodata": 0
+    },
+    "distancia_tramo_d8_m": 148.97535414519731,
+    "diferencia_relativa_area": {
+      "1s_libre": 0.0003849566536431651,
+      "1s_homologada": 0.00041289913101387026
+    },
+    "recuperable_geometricamente": true,
+    "motivos": [],
+    "mosaico": {
+      "teselas": [
+        "Copernicus_DSM_COG_10_N04_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W076_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W076_00_DEM.tif"
+      ],
+      "nodata_3s_previo": 3461,
+      "nodata_1s_reconstruido": 0,
+      "nodata_3s_reconstruido": 0,
+      "dimensiones_1s": [
+        5181,
+        5202
+      ],
+      "nodata_3s_previo_en_perimetro": 3461
+    }
+  },
+  {
+    "codigo": "0054057010",
+    "r3": {
+      "estado": "delineada",
+      "area_km2": 7194.135950327729,
+      "celdas": 840853,
+      "ajuste_m": 1479.6554281695273,
+      "celdas_franja_borde": 1474,
+      "celdas_franja_nodata": 0
+    },
+    "r1_libre": {
+      "estado": "delineada",
+      "area_km2": 7192.150638026346,
+      "celdas": 7565588,
+      "ajuste_m": 1487.9774092078976,
+      "celdas_franja_borde": 16721,
+      "celdas_franja_nodata": 0
+    },
+    "r1_homologada": {
+      "estado": "delineada",
+      "area_km2": 0.45927274424797876,
+      "celdas": 483,
+      "ajuste_m": 1496.0067200994129,
+      "celdas_franja_borde": 0,
+      "celdas_franja_nodata": 0
+    },
+    "distancia_tramo_d8_m": null,
+    "diferencia_relativa_area": {
+      "1s_libre": 0.00027603875409476915,
+      "1s_homologada": 15663.190920163428
+    },
+    "recuperable_geometricamente": false,
+    "motivos": [
+      "toca_borde_3s",
+      "toca_borde_1s_libre",
+      "area_menor_5km2_1s_homologada",
+      "cambio_area_ge_10pct_1s_homologada",
+      "tramo_no_homologado"
+    ],
+    "mosaico": {
+      "teselas": [
+        "Copernicus_DSM_COG_10_N03_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N03_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W077_00_DEM.tif"
+      ],
+      "nodata_3s_previo": 3461,
+      "nodata_1s_reconstruido": 0,
+      "nodata_3s_reconstruido": 0,
+      "dimensiones_1s": [
+        5184,
+        5202
+      ],
+      "nodata_3s_previo_en_perimetro": 3461
+    }
+  },
+  {
+    "codigo": "0054097010",
+    "r3": {
+      "estado": "delineada",
+      "area_km2": 6788.968751355196,
+      "celdas": 793180,
+      "ajuste_m": 1394.4743456354322,
+      "celdas_franja_borde": 1212,
+      "celdas_franja_nodata": 0
+    },
+    "r1_libre": {
+      "estado": "delineada",
+      "area_km2": 6793.437125134938,
+      "celdas": 7143322,
+      "ajuste_m": 1479.9723203453354,
+      "celdas_franja_borde": 12456,
+      "celdas_franja_nodata": 0
+    },
+    "r1_homologada": {
+      "estado": "delineada",
+      "area_km2": 6793.376237457825,
+      "celdas": 7143258,
+      "ajuste_m": 1402.8642225739275,
+      "celdas_franja_borde": 12456,
+      "celdas_franja_nodata": 0
+    },
+    "distancia_tramo_d8_m": 87.24071349874782,
+    "diferencia_relativa_area": {
+      "1s_libre": 0.0006577486031642026,
+      "1s_homologada": 0.0006487916977608319
+    },
+    "recuperable_geometricamente": false,
+    "motivos": [
+      "toca_borde_3s",
+      "toca_borde_1s_libre",
+      "toca_borde_1s_homologada"
+    ],
+    "mosaico": {
+      "teselas": [
+        "Copernicus_DSM_COG_10_N03_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N03_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N04_00_W077_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W078_00_DEM.tif",
+        "Copernicus_DSM_COG_10_N05_00_W077_00_DEM.tif"
+      ],
+      "nodata_3s_previo": 3459,
+      "nodata_1s_reconstruido": 0,
+      "nodata_3s_reconstruido": 0,
+      "dimensiones_1s": [
+        5181,
+        5196
+      ],
+      "nodata_3s_previo_en_perimetro": 3459
+    }
+  }
+]

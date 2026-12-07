@@ -1,0 +1,416 @@
+[
+  {
+    "codigo": "0011077010",
+    "area_hidrografica": "Caribe",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 585,
+        "celdas_cerca_nodata_interno": 315,
+        "area_km2": 2084.5310048730807
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 368,
+        "celdas_cerca_nodata_interno": 595,
+        "area_km2": 7999.530308456031
+      }
+    ]
+  },
+  {
+    "codigo": "0035097090",
+    "area_hidrografica": "Orinoco",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 93,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 493.7160270282854
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 264,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1146.9560971549622
+      }
+    ]
+  },
+  {
+    "codigo": "0035217010",
+    "area_hidrografica": "Orinoco",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 443,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 887.164665873547
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 0,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1104.958460604751
+      }
+    ]
+  },
+  {
+    "codigo": "0035217030",
+    "area_hidrografica": "Orinoco",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 161,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 940.0095030492034
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 0,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1059.3448169623734
+      }
+    ]
+  },
+  {
+    "codigo": "0035217060",
+    "area_hidrografica": "Orinoco",
+    "motivos_originales": [
+      "borde_o_nodata"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 460,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1357.0664525566672
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 0,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1403.074367735449
+      }
+    ]
+  },
+  {
+    "codigo": "0044017110",
+    "area_hidrografica": "Amazonas",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 570,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1152.6677118511022
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 917,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 4037.1882132252863
+      }
+    ]
+  },
+  {
+    "codigo": "0044037050",
+    "area_hidrografica": "Amazonas",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 442,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1024.4206806735203
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 0,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1572.1790914608032
+      }
+    ]
+  },
+  {
+    "codigo": "0044037090",
+    "area_hidrografica": "Amazonas",
+    "motivos_originales": [
+      "area_menor_5_km2"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 0,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1.4591821144807386
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 0,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1.416264658258419
+      }
+    ]
+  },
+  {
+    "codigo": "0044037100",
+    "area_hidrografica": "Amazonas",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 299,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 538.3267361363478
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 0,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 650.0403720932585
+      }
+    ]
+  },
+  {
+    "codigo": "0046017010",
+    "area_hidrografica": "Amazonas",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 495,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1136.35965937975
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 830,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 3100.062697667775
+      }
+    ]
+  },
+  {
+    "codigo": "0046037060",
+    "area_hidrografica": "Amazonas",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 743,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1412.0601959877968
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 0,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 2504.4993396962122
+      }
+    ]
+  },
+  {
+    "codigo": "0047017080",
+    "area_hidrografica": "Amazonas",
+    "motivos_originales": [
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 0,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 243.90915345010086
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 0,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 458.4562195627633
+      }
+    ]
+  },
+  {
+    "codigo": "0047017160",
+    "area_hidrografica": "Amazonas",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 1397,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1494.905070735221
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 157,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 3486.5372613186782
+      }
+    ]
+  },
+  {
+    "codigo": "0054017030",
+    "area_hidrografica": "Pacifico",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 76,
+        "celdas_cerca_nodata_interno": 124,
+        "area_km2": 528.2191953360353
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 482,
+        "celdas_cerca_nodata_interno": 754,
+        "area_km2": 1790.4179418310878
+      }
+    ]
+  },
+  {
+    "codigo": "0054027020",
+    "area_hidrografica": "Pacifico",
+    "motivos_originales": [
+      "borde_o_nodata"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 102,
+        "celdas_cerca_nodata_interno": 176,
+        "area_km2": 579.5336679417699
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 0,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 605.2653153587572
+      }
+    ]
+  },
+  {
+    "codigo": "0054027030",
+    "area_hidrografica": "Pacifico",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 595,
+        "celdas_cerca_nodata_interno": 710,
+        "area_km2": 1347.7778437976642
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 729,
+        "celdas_cerca_nodata_interno": 1148,
+        "area_km2": 4037.0263832750593
+      }
+    ]
+  },
+  {
+    "codigo": "0054027040",
+    "area_hidrografica": "Pacifico",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 381,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1215.0851495503878
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 0,
+        "celdas_cerca_nodata_interno": 0,
+        "area_km2": 1832.1029612689701
+      }
+    ]
+  },
+  {
+    "codigo": "0054057010",
+    "area_hidrografica": "Pacifico",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 1116,
+        "celdas_cerca_nodata_interno": 1338,
+        "area_km2": 2175.783444528837
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 898,
+        "celdas_cerca_nodata_interno": 1433,
+        "area_km2": 7177.698286981267
+      }
+    ]
+  },
+  {
+    "codigo": "0054097010",
+    "area_hidrografica": "Pacifico",
+    "motivos_originales": [
+      "borde_o_nodata",
+      "area_inestable"
+    ],
+    "ventanas": [
+      {
+        "radio_km": 40,
+        "celdas_cerca_borde_exterior": 550,
+        "celdas_cerca_nodata_interno": 709,
+        "area_km2": 1821.8289768815146
+      },
+      {
+        "radio_km": 80,
+        "celdas_cerca_borde_exterior": 835,
+        "celdas_cerca_nodata_interno": 1037,
+        "area_km2": 6782.348010502676
+      }
+    ]
+  }
+]
