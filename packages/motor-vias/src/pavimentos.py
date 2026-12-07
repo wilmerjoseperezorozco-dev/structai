@@ -98,6 +98,9 @@ class ParametrosPavimento:
     tpd: int                                     # Tránsito Promedio Diario
     esals_millones: float                        # Ejes equivalentes de 8.2 t (millones)
     cbr_subrasante: float                         # CBR de la subrasante (%)
+    periodo_diseno_anios: Optional[int] = None    # n, años de diseño cuando se deriva desde TPD
+    tasa_crecimiento_anual: Optional[float] = None  # r, fracción anual
+    factor_proyeccion: Optional[float] = None     # alternativa explícita al par n/r
     modulo_subrasante: Optional[float] = None     # Módulo resiliente (MPa)
     ip_subrasante: Optional[float] = None         # Índice de plasticidad
     temperatura_media: Optional[float] = None     # Temperatura media anual (°C)
@@ -114,6 +117,42 @@ class ParametrosPavimento:
     coeficiente_drenaje_cd: float = 1.0
     confiabilidad: Optional[float] = None         # R (%); por defecto según el tipo de vía
     serviciabilidad_final: float = 2.5            # pt; p0 = 4,5
+
+    def __post_init__(self):
+        """Rechaza entradas físicamente imposibles antes de diseñar."""
+        positivos = {
+            "tpd": self.tpd,
+            "cbr_subrasante": self.cbr_subrasante,
+        }
+        opcionales_positivos = {
+            "modulo_subrasante": self.modulo_subrasante,
+            "modulo_subbase": self.modulo_subbase,
+            "modulo_base": self.modulo_base,
+            "espesor_subbase": self.espesor_subbase,
+            "espesor_base": self.espesor_base,
+            "espesor_rodadura": self.espesor_rodadura,
+            "modulo_reaccion_k": self.modulo_reaccion_k,
+            "modulo_rotura_concreto": self.modulo_rotura_concreto,
+            "modulo_elastico_concreto": self.modulo_elastico_concreto,
+        }
+        invalid = [nombre for nombre, valor in positivos.items()
+                   if valor is None or not math.isfinite(valor) or valor <= 0]
+        invalid += [nombre for nombre, valor in opcionales_positivos.items()
+                    if valor is not None and (not math.isfinite(valor) or valor <= 0)]
+        if not math.isfinite(self.esals_millones) or self.esals_millones < 0:
+            invalid.append("esals_millones")
+        if self.periodo_diseno_anios is not None and self.periodo_diseno_anios <= 0:
+            invalid.append("periodo_diseno_anios")
+        if self.tasa_crecimiento_anual is not None and (not math.isfinite(self.tasa_crecimiento_anual) or self.tasa_crecimiento_anual < 0):
+            invalid.append("tasa_crecimiento_anual")
+        if self.factor_proyeccion is not None and (not math.isfinite(self.factor_proyeccion) or self.factor_proyeccion <= 0):
+            invalid.append("factor_proyeccion")
+        if invalid:
+            raise ValueError("Entradas inválidas (deben ser positivas): " + ", ".join(invalid))
+        if self.esals_millones == 0:
+            tiene_nr = self.periodo_diseno_anios is not None and self.tasa_crecimiento_anual is not None
+            if not (tiene_nr or self.factor_proyeccion is not None):
+                raise ValueError("ESAL=0 exige n+r o factor_proyeccion para derivar tránsito desde TPD")
 
 
 @dataclass
@@ -293,6 +332,17 @@ class DisenadorPavimentos:
 
         # 2. Determinar ESALs de diseño
         esals = self._calcular_esals_diseno(params)
+        fuera_catalogo = esals < 0.15 or esals > 50.0
+        if fuera_catalogo:
+            aviso = (
+                f"ESAL de diseño {esals:.6g} millones fuera de rango del catálogo "
+                "(150.000 a 50.000.000 ejes); no se debe extrapolar ni truncar la tabla."
+            )
+            errores.append(aviso)
+            sugerencias.append(aviso)
+            restricciones.append({"nombre": "Rango del catálogo ESAL", "valor": esals,
+                                  "limite_inferior_millones": 0.15, "limite_superior_millones": 50.0,
+                                  "cumple": False})
         restricciones.append({
             "nombre": "ESALs de diseño",
             "valor": f"{esals:.2f} millones",
@@ -301,11 +351,14 @@ class DisenadorPavimentos:
 
         # 3-4. Diseñar según tipo de pavimento (el SN solo aplica al flexible; el rígido usa su propia ecuación)
         if params.tipo_pavimento == TipoPavimento.ASFALTICO:
-            sn_requerido = self._calcular_sn(esals, params.cbr_subrasante)
+            # No usar la última fila como extrapolación: fuera del catálogo
+            # se calcula la estructura mínima solo para devolver un resultado
+            # no aprobable, con la advertencia explícita ya registrada.
+            sn_requerido = 0.0 if fuera_catalogo else self._calcular_sn(esals, params.cbr_subrasante)
             restricciones.append({
                 "nombre": "Número Estructural Requerido (SN)",
-                "valor": f"{sn_requerido:.2f}",
-                "cumple": True
+                "valor": ("no disponible fuera del catálogo" if fuera_catalogo else f"{sn_requerido:.2f}"),
+                "cumple": not fuera_catalogo
             })
             resultado = self._disenar_asfaltico(params, sn_requerido, restricciones, sugerencias, errores, esals)
         else:
@@ -338,6 +391,9 @@ class DisenadorPavimentos:
 
     def _validar_entradas(self, params: ParametrosPavimento, errores: List, sugerencias: List):
         """Valida los parámetros de entrada."""
+        # __post_init__ cubre la construcción directa; repetir aquí protege si
+        # llega un objeto mutado o un dataclass equivalente desde otro adaptador.
+        params.__post_init__()
         if params.cbr_subrasante < 3:
             errores.append(f"CBR de subrasante {params.cbr_subrasante}% es menor que el mínimo recomendado (3%)")
             sugerencias.append("Considere mejorar la subrasante con material de préstamo o estabilización")
@@ -350,7 +406,7 @@ class DisenadorPavimentos:
             sugerencias.append("Para tránsito muy bajo (<50 veh/día), considere el Manual de Bajos Volúmenes de Tránsito (2007)")
 
     def _calcular_esals_diseno(self, params: ParametrosPavimento) -> float:
-        """Calcula los ESALs de diseño a partir del TPD y factores de crecimiento."""
+        """Calcula ESAL acumulado con n/r explícitos o un factor de proyección."""
         # Si el usuario proporcionó ESALs directamente, usarlos
         if params.esals_millones > 0:
             return params.esals_millones
@@ -366,15 +422,28 @@ class DisenadorPavimentos:
         else:
             factor_camiones = 0.20
 
-        # Período de diseño: 20 años
-        crecimiento = 1.5  # Factor de crecimiento acumulado (20 años al 2.5%)
-        esals = tpd * 365 * crecimiento * factor_camiones / 1_000_000
-        return max(esals, 0.01)  # Mínimo 0.01 millones
+        if params.factor_proyeccion is not None:
+            factor_acumulado = params.factor_proyeccion
+        elif params.periodo_diseno_anios is not None and params.tasa_crecimiento_anual is not None:
+            n = params.periodo_diseno_anios
+            r = params.tasa_crecimiento_anual
+            factor_acumulado = float(n) if r == 0 else ((1 + r) ** n - 1) / r
+        else:
+            raise ValueError("Para derivar ESAL desde TPD son obligatorios n+r o factor_proyeccion")
+        esals = tpd * 365 * factor_acumulado * factor_camiones / 1_000_000
+        if esals <= 0:
+            raise ValueError("El tránsito acumulado ESAL debe ser mayor que cero")
+        return esals
 
     def _calcular_sn(self, esals_millones: float, cbr: float) -> float:
         """Calcula el Número Estructural requerido (SN) por tabla (ábacos
         AASHTO 93 adaptados), redondeando ESALs hacia arriba y CBR al más
         cercano disponible."""
+        if esals_millones < min(self.manual.sn_requerido) or esals_millones > max(self.manual.sn_requerido):
+            raise ValueError(
+                f"ESAL {esals_millones:g} millones fuera del rango de la tabla SN "
+                f"({min(self.manual.sn_requerido):g}-{max(self.manual.sn_requerido):g})"
+            )
         esals_round = min(
             [k for k in self.manual.sn_requerido.keys() if k >= esals_millones],
             default=max(self.manual.sn_requerido.keys())

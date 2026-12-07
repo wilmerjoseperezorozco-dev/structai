@@ -47,6 +47,9 @@ def disenar_pavimento(req: PavimentosRequest) -> dict:
     params = pav.ParametrosPavimento(
         tipo_pavimento=req.tipo_pavimento, tipo_via=req.tipo_via, tpd=req.tpd,
         esals_millones=req.esals_millones, cbr_subrasante=req.cbr_subrasante,
+        periodo_diseno_anios=req.periodo_diseno_anios,
+        tasa_crecimiento_anual=req.tasa_crecimiento_anual,
+        factor_proyeccion=req.factor_proyeccion,
         modulo_subrasante=req.modulo_subrasante, ip_subrasante=req.ip_subrasante,
         temperatura_media=req.temperatura_media, espesor_subbase=req.espesor_subbase,
         espesor_base=req.espesor_base, modulo_subbase=req.modulo_subbase, modulo_base=req.modulo_base,

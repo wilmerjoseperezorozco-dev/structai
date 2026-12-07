@@ -5,7 +5,7 @@ __init__.py; apps/api/tests/test_router_vias_salida.py verifica que no se pierda
 """
 from __future__ import annotations
 from typing import Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from .diseno_geometrico import TipoVia as TipoViaGeometrico, Topografia as TopografiaGeometrico, TipoSuperficie
 from .pavimentos import TipoPavimento, TipoVia as TipoViaPavimento
@@ -50,25 +50,45 @@ class DisenoGeometricoRequest(BaseModel):
 class PavimentosRequest(BaseModel):
     tipo_pavimento: TipoPavimento
     tipo_via: TipoViaPavimento
-    tpd: int = Field(..., description="Tránsito Promedio Diario")
-    esals_millones: float = Field(..., description="Ejes equivalentes de 8.2 t (millones)")
-    cbr_subrasante: float = Field(..., description="CBR de la subrasante (%)")
-    modulo_subrasante: Optional[float] = Field(None, description="MPa")
+    tpd: int = Field(..., gt=0, description="Tránsito Promedio Diario")
+    # 0 is retained only as an explicit sentinel for deriving ESAL from TPD;
+    # the model validator below requires n/r or a projection factor in that case.
+    esals_millones: float = Field(..., ge=0, allow_inf_nan=False, description="Ejes equivalentes de 8.2 t (millones)")
+    cbr_subrasante: float = Field(..., gt=0, allow_inf_nan=False, description="CBR de la subrasante (%)")
+    periodo_diseno_anios: Optional[int] = Field(None, gt=0, description="n, años de diseño")
+    tasa_crecimiento_anual: Optional[float] = Field(None, ge=0, allow_inf_nan=False, description="r, fracción anual (0.025 = 2,5 %)")
+    factor_proyeccion: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="Factor acumulado alternativo a n/r")
+    modulo_subrasante: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="MPa")
     ip_subrasante: Optional[float] = None
     temperatura_media: Optional[float] = Field(None, description="°C")
-    espesor_subbase: Optional[float] = Field(None, description="cm")
-    espesor_base: Optional[float] = Field(None, description="cm")
-    modulo_subbase: Optional[float] = Field(None, description="MPa")
-    modulo_base: Optional[float] = Field(None, description="MPa")
-    espesor_rodadura: Optional[float] = Field(None, gt=0, description="cm; si no se da, el mínimo por tránsito")
+    espesor_subbase: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="cm")
+    espesor_base: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="cm")
+    modulo_subbase: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="MPa")
+    modulo_base: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="MPa")
+    espesor_rodadura: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="cm; si no se da, el mínimo por tránsito")
     # Pavimento rígido (ecuación AASHTO-93): k y S'c son obligatorios para concreto; el motor no los supone (#106)
-    modulo_reaccion_k: Optional[float] = Field(None, gt=0, description="k efectivo sobre el soporte de la losa, MPa/m")
-    modulo_rotura_concreto: Optional[float] = Field(None, gt=0, description="S'c a 28 días, MPa")
-    modulo_elastico_concreto: Optional[float] = Field(None, gt=0, description="Ec, MPa (por defecto 27 580)")
-    coeficiente_transferencia_j: float = Field(3.2, gt=0, description="J de AASHTO-93 (3,2 con dovelas)")
-    coeficiente_drenaje_cd: float = Field(1.0, gt=0, description="Cd de AASHTO-93")
+    modulo_reaccion_k: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="k efectivo sobre el soporte de la losa, MPa/m")
+    modulo_rotura_concreto: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="S'c a 28 días, MPa")
+    modulo_elastico_concreto: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="Ec, MPa (por defecto 27 580)")
+    coeficiente_transferencia_j: float = Field(3.2, gt=0, allow_inf_nan=False, description="J de AASHTO-93 (3,2 con dovelas)")
+    coeficiente_drenaje_cd: float = Field(1.0, gt=0, allow_inf_nan=False, description="Cd de AASHTO-93")
     confiabilidad: Optional[float] = Field(None, ge=50, lt=100, description="R, % (por defecto según el tipo de vía)")
-    serviciabilidad_final: float = Field(2.5, gt=0, lt=4.5, description="pt (p0 = 4,5)")
+    serviciabilidad_final: float = Field(2.5, gt=0, lt=4.5, allow_inf_nan=False, description="pt (p0 = 4,5)")
+
+    @model_validator(mode="after")
+    def validar_fuente_transito(self):
+        if self.esals_millones == 0:
+            tiene_nr = self.periodo_diseno_anios is not None and self.tasa_crecimiento_anual is not None
+            if not (tiene_nr or self.factor_proyeccion is not None):
+                raise ValueError(
+                    "ESAL=0 solo es válido como derivación desde TPD si se informa "
+                    "periodo_diseno_anios+tasa_crecimiento_anual o factor_proyeccion"
+                )
+        if self.periodo_diseno_anios is not None and self.tasa_crecimiento_anual is None and self.factor_proyeccion is None:
+            raise ValueError("periodo_diseno_anios exige tasa_crecimiento_anual o factor_proyeccion")
+        if self.tasa_crecimiento_anual is not None and self.periodo_diseno_anios is None and self.factor_proyeccion is None:
+            raise ValueError("tasa_crecimiento_anual exige periodo_diseno_anios o factor_proyeccion")
+        return self
 
 
 # ── Mantenimiento ────────────────────────────────────────────────────────────
