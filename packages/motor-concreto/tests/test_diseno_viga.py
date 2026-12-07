@@ -24,11 +24,30 @@ def test_todos_los_diseños_devueltos_cumplen_y_hay_alguno():
         assert r and all(x.cumple for x in r)
 
 
+def _mn_doble_independiente(As, As2, b, d, dp, fc, fy):
+    """#559 S-05, cálculo independiente del motor: equilibrio de fuerzas con brentq (scipy) y fs' por compatibilidad."""
+    from scipy.optimize import brentq
+    b1 = min(0.85, max(0.65, 0.85 - 0.05 * (fc - 28.0) / 7.0))
+
+    def fs2(c):
+        return max(-fy, min(fy, 600.0 * (c - dp) / c))
+
+    def resid(c):
+        a = b1 * c
+        return 0.85 * fc * b * a + As2 * (fs2(c) - (0.85 * fc if a > dp else 0.0)) - As * fy
+
+    c = brentq(resid, 1e-6, d, xtol=1e-12)
+    a = b1 * c
+    return (0.85 * fc * b * a * (d - a / 2) + As2 * (fs2(c) - (0.85 * fc if a > dp else 0.0)) * (d - dp)) / 1e6
+
+
 def test_cortante_por_capacidad_des_coincide_con_calculo_independiente():
     x = disenar(300, 600, DEM, "DES", M)[0]
     d = 600 - 40 - DIAMETRO_MM[x.estribo_dia] - DIAMETRO_MM[x.dia] / 2
-    m_sup = mn(x.n_sup * AREA_MM2[x.dia], 300, d, 525.0)
-    m_inf = mn(x.n_inf * AREA_MM2[x.dia], 300, d, 525.0)
+    a1 = AREA_MM2[x.dia]
+    m_sup = _mn_doble_independiente(x.n_sup * a1, x.n_inf * a1, 300, d, 600 - d, M.fc, 525.0)   # dos capas (#559 S-05)
+    m_inf = _mn_doble_independiente(x.n_inf * a1, x.n_sup * a1, 300, d, 600 - d, M.fc, 525.0)
+    assert m_sup >= mn(x.n_sup * a1, 300, d, 525.0) - 1e-9          # la segunda capa no baja Mpr
     ve = (m_sup + m_inf) / 5.6 + 36.0 * 5.6 / 2
     v = next(v for v in x.verificaciones if v.nombre.startswith("Cortante por capacidad"))
     assert v.demanda == pytest.approx(max(ve, 150.0), rel=1e-9)

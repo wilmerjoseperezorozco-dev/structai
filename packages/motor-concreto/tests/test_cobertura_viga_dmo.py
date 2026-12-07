@@ -80,12 +80,31 @@ def test_estribos_en_toda_la_luz_a_d_medios_c_21_3_4_8():
         assert v.cumple and "C.21.3.4.8" in v.norma
 
 
+def _mn_doble_independiente(As, As2, b, d, dp, fc, fy):
+    """#559 S-05, cálculo independiente del motor: equilibrio de fuerzas con brentq (scipy) y fs' por compatibilidad."""
+    from scipy.optimize import brentq
+    b1 = min(0.85, max(0.65, 0.85 - 0.05 * (fc - 28.0) / 7.0))
+
+    def fs2(c):
+        return max(-fy, min(fy, 600.0 * (c - dp) / c))
+
+    def resid(c):
+        a = b1 * c
+        return 0.85 * fc * b * a + As2 * (fs2(c) - (0.85 * fc if a > dp else 0.0)) - As * fy
+
+    c = brentq(resid, 1e-6, d, xtol=1e-12)
+    a = b1 * c
+    return (0.85 * fc * b * a * (d - a / 2) + As2 * (fs2(c) - (0.85 * fc if a > dp else 0.0)) * (d - dp)) / 1e6
+
+
 def test_cortante_dmo_con_mn_y_gravedad_c_21_3_3():
     """C.21.3.3: φVn ≥ el menor entre (a) el cortante de los Mn en los extremos más la gravedad y (b) el de sismo ×2.
     El motor exige (a), que es ≥ mín(a, b): conservador. A mano con Mn (fy, no 1,25fy) y la carga wu·ln/2."""
     for x in _dmo():
         d = _d(600, x.dia, x.estribo_dia, 40.0)
-        ve_a = (_mn(x.n_sup * AREA_MM2[x.dia], 300, d) + _mn(x.n_inf * AREA_MM2[x.dia], 300, d)) / 5.6 + 36.0 * 5.6 / 2
+        a1 = AREA_MM2[x.dia]                                # Mn con las dos capas (#559 S-05)
+        ve_a = (_mn_doble_independiente(x.n_sup * a1, x.n_inf * a1, 300, d, 600 - d, M.fc, M.fy)
+                + _mn_doble_independiente(x.n_inf * a1, x.n_sup * a1, 300, d, 600 - d, M.fc, M.fy)) / 5.6 + 36.0 * 5.6 / 2
         v = next(v for v in x.verificaciones if v.norma == "C.21.3.3")
         assert v.demanda == pytest.approx(max(ve_a, DEM.V_max), rel=1e-9)
         assert v.cumple and v.capacidad >= v.demanda
