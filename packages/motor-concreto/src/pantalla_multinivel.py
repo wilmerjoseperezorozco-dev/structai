@@ -18,6 +18,9 @@ HIPÓTESIS de investigación (no vienen de la NSR-10; números de la literatura,
   del fondo. El momento de la pantalla es el mayor de los vanos.
 - Etapas: cada etapa excava hasta el apoyo siguiente más una sobreexcavación; la etapa 1 es un voladizo y las siguientes un
   apoyo en el último nivel instalado (los de arriba se ignoran: conservador para el momento y para la carga de ese apoyo).
+  Es una COTA, no un valor de diseño: en el caso ilustrativo del PR #551 da 8,6 veces el momento de la envolvente. El
+  momento de diseño sale de la envolvente; las etapas sirven para hallar la etapa crítica y el hincado. El análisis
+  continuo por etapa (viga sobre todos los apoyos instalados y resortes de suelo) queda para #547 F6.
 - Anclaje: los τ, la fracción admisible del tensor y el FS del bulbo los da el usuario (la norma pide experiencia local);
   el modo (d) no tiene método en la NSR-10: se reporta la presión media en el bulbo y se advierte.
 """
