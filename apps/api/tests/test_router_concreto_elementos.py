@@ -25,7 +25,8 @@ MAT = dict(fc_mpa=21.0, fy_mpa=420.0, fyt_mpa=420.0)
 VIGA = dict(b_mm=300, h_mm=500, nivel="DMI", materiales=MAT, recubrimiento_mm=40,
             demanda=dict(luz_libre_m=5.6, m_neg_apoyo_kn_m=120, m_pos_apoyo_kn_m=0, m_pos_vano_kn_m=90, v_max_kn=110,
                          v_gravedad_kn=110, w_gravedad_kn_m=36, v_centro_kn=80))
-VIGA_DES = {**VIGA, "nivel": "DES", "demanda": {**VIGA["demanda"], "m_pos_apoyo_kn_m": 70}}
+VIGA_DES = {**VIGA, "nivel": "DES", "demanda": {**VIGA["demanda"], "m_pos_apoyo_kn_m": 70},
+            "columna_c1_mm": 500, "columna_c2_mm": 500}          # #559 D-04: obligatorias en DES
 VIGA_NO = {**VIGA, "demanda": {**VIGA["demanda"], "m_neg_apoyo_kn_m": 5000}}
 COMB = [dict(pu_kn=900, m_gravedad_sup_kn_m=40, m_gravedad_inf_kn_m=-30, con_sismo=False),
         dict(pu_kn=700, m_gravedad_sup_kn_m=25, m_gravedad_inf_kn_m=-20, m_sismo_sup_kn_m=110, m_sismo_inf_kn_m=-120,
@@ -63,6 +64,13 @@ def test_casos_recorren_cada_forma():
     assert [x["factible"] for x in v] == [True, True, False, True, True, False]
     assert "diagrama_primer_armado" in v[3] and "diagrama_primer_armado" not in v[5]
     assert v[4]["armados"][0]["lo_mm"] > 0 and v[3]["armados"][0]["lo_mm"] == 0
+
+
+def test_viga_des_sin_columnas_responde_422(cliente):
+    """#559 lote 2b, D-04: sin c1/c2 se omitían C.21.5.1.4 y C.21.7.2.3."""
+    cuerpo = {k: v for k, v in VIGA_DES.items() if not k.startswith("columna_")}
+    r = cliente.post("/concreto/viga", json=cuerpo)
+    assert r.status_code == 422 and "C.21.5.1.4" in r.text
 
 
 def test_des_sin_nudo_responde_422(cliente):

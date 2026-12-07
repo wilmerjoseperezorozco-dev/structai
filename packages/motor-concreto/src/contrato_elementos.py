@@ -59,6 +59,8 @@ class SolicitudVigaConcreto(_Base):
     @model_validator(mode="after")
     def _fc_capacidad(self):
         verificar_fc_capacidad(self.materiales.fc_mpa, self.nivel)   # C.21.1.4.2 (#474)
+        if self.nivel == "DES" and (self.columna_c1_mm is None or self.columna_c2_mm is None):
+            raise ValueError("en DES se requieren columna_c1_mm y columna_c2_mm (C.21.5.1.4 y C.21.7.2.3; #559 D-04)")
         return self
 
 

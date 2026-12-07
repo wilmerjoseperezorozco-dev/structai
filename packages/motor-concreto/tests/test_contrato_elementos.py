@@ -72,9 +72,11 @@ def test_identidad_viga_200_aleatorias():
                                    m_pos_apoyo_kn_m=rnd.uniform(0, m_neg), m_pos_vano_kn_m=rnd.uniform(10, 300),
                                    v_max_kn=rnd.uniform(30, 300), v_gravedad_kn=rnd.uniform(20, 200),
                                    w_gravedad_kn_m=rnd.uniform(5, 60), v_centro_kn=rnd.uniform(10, 200)))
+        if nivel == "DES":                       # #559 D-04: en DES las columnas son obligatorias
+            cuerpo.update(columna_c1_mm=500.0, columna_c2_mm=500.0)
         s = SolicitudVigaConcreto(**cuerpo)
         directo = disenar(s.b_mm, s.h_mm, demanda_viga(s.demanda), s.nivel, Materiales(s.materiales.fc_mpa, 420, 420),
-                          recubrimiento=40)
+                          recubrimiento=40, columna_c1=s.columna_c1_mm, columna_c2=s.columna_c2_mm)
         r = viga_contrato(s)
         assert sorted(map(_firma_viga, directo)) == sorted(map(_salida_viga, r.valor.armados))
         assert r.valor.factible == bool(directo)
