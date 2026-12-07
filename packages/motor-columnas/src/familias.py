@@ -7,12 +7,13 @@ La capacidad que se entrega es siempre la de la norma; nada aquí la aumenta.
 from __future__ import annotations
 
 import math
-from typing import Literal
+from typing import Literal, Optional
 
 from .esquemas import ResultadoColumna
 from .secciones import Propiedades
 
 ES_MPA = 200_000.0
+G_MPA = 77_200.0          # F.2.5.4 (NSR-10 pág. F-49): módulo de cortante del acero
 PHI_ACERO = 0.90          # F.2.5.1
 PHI_CFST = 0.75           # F.2.9.2.1.2 (aplicado a perfil relleno por F.2.9.2.2.2)
 KL_R_PREFERIDO = 200.0    # F.2.5.2
@@ -46,6 +47,20 @@ def fcr_flexion_acero(fy: float, klr: float) -> tuple[float, str]:
     return 0.877 * fe, "elastico"
 
 
+def fcr_de_fe(fy: float, fe: float) -> tuple[float, str]:
+    """F.2.5.3-2 / F.2.5.3-3 con el criterio en Fe (Fe ≥ 0,44Fy), que F.2.5.4(b) usa para el pandeo torsional."""
+    if fe >= 0.44 * fy:
+        return 0.658 ** (fy / fe) * fy, "inelastico"
+    return 0.877 * fe, "elastico"
+
+
+def fe_torsional_simetria_doble(sec: Propiedades, kz_lz_mm: float) -> float:
+    """F.2.5.4-4 (NSR-10 pág. F-48): Fe = [π²·E·Cw/(Kz·Lz)² + G·J]·1/(Ix + Iy), en MPa."""
+    if sec.j is None or sec.cw is None:
+        raise ValueError("la sección no trae J y Cw: no se puede verificar el pandeo torsional (F.2.5.4)")
+    return (math.pi ** 2 * ES_MPA * sec.cw / kz_lz_mm ** 2 + G_MPA * sec.j) / (sec.i_min + sec.i_max)
+
+
 # ---------------------------------------------------------------- acero laminado (F.2.5.3)
 
 def _limites_no_esbelto(forma: str, fy: float, esbeltez_placa: dict[str, float]) -> list[str]:
@@ -58,14 +73,23 @@ def _limites_no_esbelto(forma: str, fy: float, esbeltez_placa: dict[str, float])
 
 
 def acero_laminado(sec: Propiedades, forma: Literal["perfil_i", "tubo_rectangular", "tubo_circular"],
-                   esbeltez_placa: dict[str, float], fy: float, k: float, l_mm: float) -> ResultadoColumna:
-    """φcPn de un miembro de acero laminado o tubular sin elementos esbeltos (F.2.5.3).
+                   esbeltez_placa: dict[str, float], fy: float, k: float, l_mm: float, *,
+                   kz_lz_mm: Optional[float] = None) -> ResultadoColumna:
+    """φcPn de un miembro de acero laminado o tubular sin elementos esbeltos (F.2.5.3 y, en perfil I, F.2.5.4).
 
     esbeltez_placa: perfil_i → {"aleta": bf/(2tf), "alma": h/tw}; tubo_rectangular → {"pared": b/t con b = ancho
     plano}; tubo_circular → {"D/t": D/t}.
+    kz_lz_mm: longitud efectiva a torsión Kz·Lz. Obligatoria en perfil I (#559 C-02): la Tabla F.2.5.1-1 (pág. F-46)
+    pide para la I de simetría doble los estados límite de pandeo por flexión (F.2.5.3) y por torsión (F.2.5.4), y Pn es
+    el menor (F.2.5.1). En tubos no aplica (Tabla F.2.5.1-1: solo pandeo por flexión).
     """
     for n, v in (("fy", fy), ("K", k), ("L", l_mm)):
         _positivo(n, v)
+    if forma == "perfil_i":
+        if kz_lz_mm is None:
+            raise ValueError("perfil I: falta Kz·Lz, la longitud efectiva a torsión del miembro, para el pandeo "
+                             "torsional (F.2.5.4; Tabla F.2.5.1-1)")
+        _positivo("Kz·Lz", kz_lz_mm)
     esbeltos = _limites_no_esbelto(forma, fy, esbeltez_placa)
     if esbeltos:
         raise ValueError("sección con elementos esbeltos (Tabla F.2.2.4-1a: " + "; ".join(esbeltos)
@@ -75,16 +99,25 @@ def acero_laminado(sec: Propiedades, forma: Literal["perfil_i", "tubo_rectangula
     pn = fcr * sec.area / 1e3                                    # F.2.5.3-1
     pcr = euler_kN(ES_MPA * sec.i_min, k, l_mm)
     sup = [SUP_GENERAL, f"Es = {ES_MPA:.0f} MPa."]
+    numerales = ["F.2.5.1", "F.2.5.2", "F.2.5.3", "F.2.2.4"]
     if forma == "perfil_i":
-        sup.append("Perfil I de simetría doble: no se verifica pandeo torsional (F.2.5.4); controla si la longitud no "
-                   "arriostrada a torsión supera la de flexión.")
+        fe_t = fe_torsional_simetria_doble(sec, kz_lz_mm)
+        fcr_t, regimen_t = fcr_de_fe(fy, fe_t)
+        pn_t = fcr_t * sec.area / 1e3                              # F.2.5.4-1
+        gobierna = "torsión (F.2.5.4)" if pn_t < pn else "flexión (F.2.5.3)"
+        sup.append(f"Pandeo torsional F.2.5.4-4 con Kz·Lz = {kz_lz_mm:.0f} mm, G = {G_MPA:.0f} MPa, "
+                   f"J = {sec.j:.4g} mm⁴, Cw = {sec.cw:.4g} mm⁶: Fe = {fe_t:.1f} MPa, Pn = {pn_t:.1f} kN; "
+                   f"por flexión Pn = {pn:.1f} kN. Gobierna {gobierna}.")
+        numerales.append("F.2.5.4")
+        if pn_t < pn:
+            pn, regimen = pn_t, regimen_t
     if klr > KL_R_PREFERIDO:
         sup.append(f"KL/r = {klr:.0f} supera el valor preferido de {KL_R_PREFERIDO:.0f} (F.2.5.2).")
     return ResultadoColumna(familia="acero_laminado", base="LRFD", capacidad_kN=PHI_ACERO * pn, nominal_kN=pn,
                             phi=PHI_ACERO, pcr_euler_kN=pcr, fraccion_euler=pn / pcr, esbeltez=klr,
                             esbeltez_maxima=KL_R_PREFERIDO, regimen=regimen, clase_seccion=None,
                             area_mm2=sec.area, i_min_mm4=sec.i_min,
-                            numerales=["F.2.5.1", "F.2.5.2", "F.2.5.3", "F.2.2.4"], supuestos=sup)
+                            numerales=numerales, supuestos=sup)
 
 
 # ---------------------------------------------------------------- CFST: perfil tubular relleno (F.2.9.2.2)
@@ -182,6 +215,66 @@ def madera(sec: Propiedades, tipo: Literal["aserrada", "rolliza", "laminada"], f
 
 
 # ---------------------------------------------------------------- guadua rolliza (G.12.9.2)
+# #559 S-03: constantes cotejadas con el PDF oficial de la NSR-10 (Título G, capítulo G.12), tabla y página exactas.
+#   Tabla G.12.7-1 (pág. G-109): esfuerzos admisibles Fi, MPa, CH = 12 %.
+#   Tabla G.12.7-2 (pág. G-109): módulos de elasticidad, MPa, CH = 12 %.
+#   Tabla G.12.7-4 (pág. G-111): CD por duración de carga (columna de compresión paralela).
+#   Tabla G.12.7-5 (pág. G-112): Cm por contenido de humedad (filas Fc y módulo de elasticidad).
+#   Tabla G.12.7-6 (pág. G-112): Ct por temperatura (filas Fc y módulo de elasticidad).
+#   G.12.6.7 (pág. G-109): no se usa guadua estructural por encima de 65 °C.
+#   G.12.9-6 a G.12.9-9 (págs. G-121 a G-123): Ck, columnas cortas, intermedias y largas; λ ≤ 150 (G.12.9.2.6).
+#   Tabla G.12.9-1 (pág. G-120): k = 1,0 (dos extremos articulados) o 2,1 (empotrado y libre).
+ESFUERZOS_ADMISIBLES_GUADUA = {"Fb": 15.0, "Ft": 18.0, "Fc": 14.0, "Fp": 1.4, "Fv": 1.2}      # Tabla G.12.7-1
+MODULOS_GUADUA = {"E0.5": 9_500.0, "E0.05": 7_500.0, "Emin": 4_000.0}                       # Tabla G.12.7-2
+CD_GUADUA_COMPRESION = {"permanente": 0.90, "diez_anos": 1.00, "dos_meses": 1.15, "siete_dias": 1.25,
+                        "diez_minutos": 1.60, "impacto": 2.00}                                   # Tabla G.12.7-4, Fc ∥
+CM_GUADUA_FC = {12: 1.00, 13: 0.96, 14: 0.91, 15: 0.87, 16: 0.83, 17: 0.79, 18: 0.74, 19: 0.70}   # Tabla G.12.7-5
+CM_GUADUA_E = {12: 1.00, 13: 0.99, 14: 0.97, 15: 0.96, 16: 0.94, 17: 0.93, 18: 0.91, 19: 0.90}    # Tabla G.12.7-5
+CT_GUADUA_FC = {"humedo": (1.0, 0.65, 0.40), "seco": (1.0, 0.80, 0.60)}     # Tabla G.12.7-6: T ≤ 37; 37–52; 52–65 °C
+CT_GUADUA_E = {"humedo": (1.0, 0.80, 0.80), "seco": (1.0, 0.90, 0.80)}      # Tabla G.12.7-6
+T_MAX_GUADUA_C = 65.0                                                         # G.12.6.7
+K_GUADUA = {"articulada_articulada": 1.0, "empotrada_libre": 2.1}             # Tabla G.12.9-1
+LAMBDA_CORTA_GUADUA = 30.0                                                    # Tabla G.12.9-2 (pág. G-121)
+
+
+def _cm_guadua(tabla: dict[int, float], ch_pct: float) -> float:
+    """Tabla G.12.7-5 por columnas enteras de CH; un CH intermedio toma la columna siguiente (la menor, lado seguro)."""
+    if ch_pct <= 12:
+        return tabla[12]
+    if ch_pct >= 19:
+        return tabla[19]
+    return tabla[math.ceil(ch_pct - 1e-9)]
+
+
+def _ct_indice(temperatura_c: float) -> int:
+    if temperatura_c > T_MAX_GUADUA_C:
+        raise ValueError(f"T = {temperatura_c:g} °C > {T_MAX_GUADUA_C:g} °C: G.12.6.7 no permite guadua estructural")
+    return 0 if temperatura_c <= 37 else (1 if temperatura_c <= 52 else 2)
+
+
+def guadua_modificada(duracion: Literal["permanente", "diez_anos", "dos_meses", "siete_dias", "diez_minutos", "impacto"],
+                      ch_pct: float = 12.0, temperatura_c: float = 20.0,
+                      condicion: Literal["seco", "humedo"] = "seco") -> dict[str, float]:
+    """F'c y E'0,05 de la guadua con G.12.7-3: Fi' = Fi·CD·Cm·Ct (CL, CF, Cr y Cc no aplican a una columna a compresión
+    axial; Cp tampoco, porque G.12.9.2.7 ya trae la estabilidad en sus tres fórmulas). El módulo no lleva CD: la Tabla
+    G.12.7-4 modifica solo esfuerzos. Devuelve los factores para trazarlos."""
+    if duracion not in CD_GUADUA_COMPRESION:
+        raise ValueError(f"duración '{duracion}' no válida: {tuple(CD_GUADUA_COMPRESION)}")
+    for n, v in (("CH", ch_pct), ("T", temperatura_c)):
+        if not (isinstance(v, (int, float)) and math.isfinite(v)):
+            raise ValueError(f"{n} debe ser un número finito, llegó {v!r}")
+    if ch_pct < 0:
+        raise ValueError("CH no puede ser negativo")
+    if condicion not in CT_GUADUA_FC:
+        raise ValueError("condición de servicio: 'seco' o 'humedo' (Tabla G.12.7-6)")
+    i = _ct_indice(temperatura_c)
+    cd = CD_GUADUA_COMPRESION[duracion]
+    cm_fc, cm_e = _cm_guadua(CM_GUADUA_FC, ch_pct), _cm_guadua(CM_GUADUA_E, ch_pct)
+    ct_fc, ct_e = CT_GUADUA_FC[condicion][i], CT_GUADUA_E[condicion][i]
+    return {"fc_mod": ESFUERZOS_ADMISIBLES_GUADUA["Fc"] * cd * cm_fc * ct_fc,
+            "e05_mod": MODULOS_GUADUA["E0.05"] * cm_e * ct_e,
+            "CD": cd, "Cm_Fc": cm_fc, "Cm_E": cm_e, "Ct_Fc": ct_fc, "Ct_E": ct_e}
+
 
 def ck_guadua(e05: float, fc_mod: float) -> float:
     """Ck = 2,565·√(E0,05/F'c) (G.12.9-6)."""
@@ -199,12 +292,12 @@ def guadua(sec: Propiedades, n_culmos: int, fc_mod: float, e05: float, k: float,
     if lam > LAMBDA_MAX_GUADUA:
         raise ValueError(f"esbeltez λ = {lam:.1f} > {LAMBDA_MAX_GUADUA:.0f} (G.12.9.2.6)")
     ck = ck_guadua(e05, fc_mod)
-    if lam < 30:
-        regimen, f = "corta", fc_mod                                    # G.12.9-7
+    if lam < LAMBDA_CORTA_GUADUA:
+        regimen, f = "corta", fc_mod                                    # G.12.9-7 (pág. G-122)
     elif lam < ck:
-        regimen, f = "intermedia", fc_mod * (1 - 0.4 * (lam / ck) ** 3)  # G.12.9-8
+        regimen, f = "intermedia", fc_mod * (1 - 0.4 * (lam / ck) ** 3)  # G.12.9-8 (pág. G-122): 1 − (2/5)(λ/Ck)³
     else:
-        regimen, f = "larga", 3.3 * e05 / lam ** 2                      # G.12.9-9
+        regimen, f = "larga", min(3.3 * e05 / lam ** 2, fc_mod)         # G.12.9-9 (pág. G-123): fc ≤ F'c
     na = f * sec.area / 1e3
     pcr = euler_kN(e05 * sec.i_min, k, l_mm)
     sup = [SUP_GENERAL, f"Ck = {ck:.1f}; λ = {lam:.1f} ({regimen}).",
@@ -212,9 +305,12 @@ def guadua(sec: Propiedades, n_culmos: int, fc_mod: float, e05: float, k: float,
            "F'c y E0,05 ya incluyen los factores de modificación del ingeniero."]
     if n_culmos > 1:
         sup.append("Varios culmos: la inercia la fija el ingeniero según G.12.9.2.5 (suma simple salvo trabajo en conjunto garantizado).")
-    if 30 <= ck:
-        sup.append("En λ = Ck la norma pasa de la fórmula intermedia (0,60·F'c) a la larga (≈0,50·F'c): "
-                   "la capacidad tiene un salto en ese punto; se aplica tal cual (G.12.9-8 y G.12.9-9).")
+    if LAMBDA_CORTA_GUADUA <= ck:
+        salto_30 = 0.4 * (LAMBDA_CORTA_GUADUA / ck) ** 3
+        sup.append(f"La norma tiene dos saltos propios (#559 S-03, cotejados con G.12.9-7 a G.12.9-9, págs. G-122 y "
+                   f"G-123): en λ = 30 pasa de F'c a F'c·(1 − 0,4·(30/Ck)³), una caída de {100 * salto_30:.1f} %, y en "
+                   "λ = Ck de 0,60·F'c a 3,3·E0,05/Ck² (≈0,50·F'c). Las fronteras exactas usan el tramo siguiente "
+                   "(la norma da desigualdades estrictas): del lado seguro.")
     return ResultadoColumna(familia="guadua", base="ASD", capacidad_kN=na, pcr_euler_kN=pcr, fraccion_euler=na / pcr,
                             esbeltez=lam, esbeltez_maxima=LAMBDA_MAX_GUADUA, regimen=regimen,
                             area_mm2=sec.area, i_min_mm4=sec.i_min,
