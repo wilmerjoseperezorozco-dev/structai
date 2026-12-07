@@ -1,8 +1,12 @@
 """#559 lote 1: hallazgos de Codex confirmados ejecutando (C: entradas no finitas, G: nombre que se lee como autorización)."""
 import math
+import os
+import sys
 import warnings
 
 import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from src.excavacion_estabilidad import SueloExc, angulo_maximo_con_fs, angulo_maximo_seguro
 from src.tablestaca import CasoPantalla, Estrato
