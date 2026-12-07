@@ -44,7 +44,8 @@ ALFA_S = {"interior": 40.0, "borde": 30.0, "esquina": 20.0}    # C.11-32
 BARRA_PUNZONAMIENTO_DEFECTO = "4"
 UNIDADES = "mm, m, kN, kN·m, kN·m/m, mm²/m, MPa"
 ECUACION = ("Mo = qu·ℓ2·ℓn²/8 (C.13-4); vu = Vu/(bo·d) + γv·Mu·c/Jc ≤ φ·mín(C.11-31, C.11-32, C.11-33)")
-REFERENCIA = "NSR-10 C.7.12.2, C.9.5.3, C.11.11.1, C.11.11.2, C.11.11.7, C.13.2.1, C.13.3, C.13.5.3, C.13.6"
+REFERENCIA = ("NSR-10 C.7.12.2, C.9.5.3, C.11.11.1, C.11.11.2, C.11.11.3, C.11.11.7, C.13.2.1, C.13.3, C.13.3.8.5, "
+              "C.13.5.3, C.13.6")
 
 Luz = Annotated[float, Field(ge=1.5, le=12, allow_inf_nan=False)]
 
@@ -68,6 +69,17 @@ class SolicitudLosaDosDirecciones(_Entrada):
     gamma_f_unitario_en_bordes: bool = Field(
         True, description="C.13.5.3.3 (a): γf = 1,0 para el momento alrededor de un eje paralelo al borde si "
                           "Vu ≤ 0,75φVc (borde) o ≤ 0,5φVc (esquina). False usa γf de C.13-1 (más conservador).")
+    # #574 F1 y F4: apagados por defecto. La API los rechaza hasta reproducir un ejemplo publicado independiente
+    # dentro del 2 % (criterio preregistrado en #574).
+    refuerzo_punzonamiento: Literal["ninguno", "estribos"] = Field(
+        "ninguno", description="#574 F1: 'estribos' diseña estribos de C.11.11.3 en las columnas donde el concreto no basta")
+    barra_estribo_punzonamiento: Literal["3", "4"] = Field("3", description="C.11.11.3: d ≥ 150 mm y d ≥ 16·db")
+    fyt_estribo_mpa: float = Field(420, ge=280, le=420, allow_inf_nan=False,
+                                   description="fyt de los estribos; C.11.4.2 lo limita a 420 MPa")
+    verificar_integridad: bool = Field(False, description="#574 F4: barras inferiores de integridad (C.13.3.8.5)")
+    nucleo_columna_mm: float = Field(
+        60, ge=30, le=150, allow_inf_nan=False,
+        description="Cara de la columna al centro de sus barras longitudinales; define la región de C.13.3.8.5")
 
 
 def _interp_fy(fy: float, valores: Tuple[float, float, float]) -> float:
@@ -119,16 +131,19 @@ Segmento = Tuple[Tuple[float, float], Tuple[float, float]]
 
 
 def seccion_critica(c1: float, c2: float, d: float, borde_izq: bool, borde_der: bool, borde_inf: bool,
-                    borde_sup: bool) -> Tuple[List[Segmento], float, float]:
+                    borde_sup: bool, desplazamiento: Optional[float] = None) -> Tuple[List[Segmento], float, float]:
     """Lados de la sección crítica a d/2 (C.11.11.1.2) con el origen en el centro de la columna.
 
     Un lado sobre un borde libre de la losa no existe (la losa termina al ras de la cara exterior de la columna).
+    `desplazamiento` (mm desde la cara) reemplaza d/2: sirve para las líneas de estribos y para la sección exterior
+    de C.11.11.7.2 (b), que son geométricamente similares al perímetro de la columna (C.11.11.3.1).
     Devuelve (segmentos, b1 en X, b2 en Y).
     """
-    xa = -c1 / 2 if borde_izq else -c1 / 2 - d / 2
-    xb = c1 / 2 if borde_der else c1 / 2 + d / 2
-    ya = -c2 / 2 if borde_inf else -c2 / 2 - d / 2
-    yb = c2 / 2 if borde_sup else c2 / 2 + d / 2
+    a = d / 2 if desplazamiento is None else desplazamiento
+    xa = -c1 / 2 if borde_izq else -c1 / 2 - a
+    xb = c1 / 2 if borde_der else c1 / 2 + a
+    ya = -c2 / 2 if borde_inf else -c2 / 2 - a
+    yb = c2 / 2 if borde_sup else c2 / 2 + a
     seg: List[Segmento] = []
     if not borde_izq:
         seg.append(((xa, ya), (xa, yb)))
@@ -185,6 +200,129 @@ def vc_punzonamiento_mpa(fc: float, c1: float, c2: float, bo: float, d: float, t
              "C.11-33": 0.33 * raiz}
     ec = min(cands, key=cands.get)
     return cands[ec], ec
+
+
+# ---------------------------------------------------------------- #574 F1: estribos (C.11.11.3)
+# (wu de la combinación kN/m², Mx kN·m, My kN·m, signo x, signo y, γv,x = 0 por C.13.5.3.3 (a), γv,y = 0)
+CasoTransferencia = Tuple[float, float, float, int, int, bool, bool]
+VC_MAX_CON_REFUERZO = 0.17      # C.11.11.3.1: Vc ≤ 0,17·λ·√f'c·bo·d
+VN_MAX_CON_REFUERZO = 0.5       # C.11.11.3.2: Vn ≤ 0,5·√f'c·bo·d
+V_SECCION_EXTERIOR = 0.17       # C.11.11.7.2 (b): ≤ φ·0,17·λ·√f'c a d/2 de la última línea
+D_MIN_ESTRIBOS_MM = 150.0       # C.11.11.3
+DB_VECES_D = 16.0               # C.11.11.3: d ≥ 16·db del estribo
+
+
+def esfuerzo_max_seccion(seg: List[Segmento], b1: float, b2: float, d: float, area_aferente_m2: float,
+                         casos: List[CasoTransferencia]) -> float:
+    """vu máximo (MPa) de C.11.11.7.2 en una sección rectangular cualquiera alrededor de la columna.
+
+    Vu = wu·(área aferente − área encerrada por la sección); γv de C.11-37 con los lados de ESA sección y Jc por
+    segmentos. Con la sección a d/2 reproduce el cálculo del punzonamiento sin refuerzo.
+    """
+    bo = sum(_largo(t) for t in seg)
+    cx, cy = centroide(seg)
+    jx, jy = jc_segmentos(seg, d, "x"), jc_segmentos(seg, d, "y")
+    gvx, gvy = gamma_v(b1, b2), gamma_v(b2, b1)
+    puntos = {pt for t in seg for pt in t}
+    peor = -math.inf
+    for wu_c, mx, my, sx, sy, cero_x, cero_y in casos:
+        vu = wu_c * (area_aferente_m2 - b1 * b2 / 1e6)
+        gx, gy = (0.0 if cero_x else gvx), (0.0 if cero_y else gvy)
+        v_dir = vu * 1000 / (bo * d)
+        for px, py in puntos:
+            ux = sx * (px - cx) if sx else abs(px - cx)
+            uy = sy * (py - cy) if sy else abs(py - cy)
+            peor = max(peor, v_dir + gx * mx * 1e6 * ux / jx + gy * my * 1e6 * uy / jy)
+    return peor
+
+
+def disenar_estribos(fc: float, fyt: float, d: float, c1: float, c2: float, bordes: Tuple[bool, bool, bool, bool],
+                     vc_mpa: float, vu_max_mpa: float, barra: str, medias_m: Tuple[float, float, float, float],
+                     casos: List[CasoTransferencia]) -> sal.RefuerzoPunzonamiento:
+    """Estribos cerrados en líneas periféricas similares al perímetro de la columna (C.11.11.3, C.11.11.7.2 (b)).
+
+    - Vc ≤ 0,17√f'c (C.11.11.3.1); Vs = Av·fyt·d/s con Av de todas las ramas de una línea (C.11-15).
+    - φ(Vc + Vs)/(bo·d) ≥ vu máx en la sección a d/2 (C.11-39) y Vn ≤ 0,5√f'c·bo·d (C.11.11.3.2).
+    - s0 = s = d/2 redondeado hacia abajo a 10 mm; ramas a ≤ 2d en la primera línea (C.11.11.3.3).
+    - Se agregan líneas hasta que la sección a d/2 de la última cumple ≤ φ·0,17√f'c (C.11.11.7.2 (b)).
+    `medias_m` son las distancias del eje de la columna a los límites del área aferente (izq., der., abajo, arriba).
+    """
+    raiz = math.sqrt(fc)
+    db = DIAMETRO_MM[barra]
+    ab = math.pi / 4 * db ** 2
+    vc_s = min(vc_mpa, VC_MAX_CON_REFUERZO * raiz)
+    phi_max = PHI_CORTANTE * VN_MAX_CON_REFUERZO * raiz
+    phi_ext = PHI_CORTANTE * V_SECCION_EXTERIOR * raiz
+    s = math.floor(d / 2 / 10) * 10
+    s0 = s
+    bi, bd, bb, bs = bordes
+    seg_d2, _, _ = seccion_critica(c1, c2, d, *bordes)
+    bo = sum(_largo(t) for t in seg_d2)
+    base = dict(barra=barra, d_mm=d, vc_mpa=vc_s, phi_vn_max_mpa=phi_max, s0_mm=s0, s_mm=s,
+                separacion_ramas_max_mm=2 * d, phi_v_exterior_mpa=phi_ext)
+
+    def _falla(motivo: str) -> sal.RefuerzoPunzonamiento:
+        return sal.RefuerzoPunzonamiento(**base, vs_mpa=0.0, phi_vn_mpa=PHI_CORTANTE * vc_s, ramas_por_linea=0,
+                                         av_mm2=0.0, n_lineas=0, extension_mm=0.0, bo_exterior_mm=0.0,
+                                         vu_exterior_mpa=0.0, cumple=False, motivo=motivo)
+
+    if d < D_MIN_ESTRIBOS_MM or d < DB_VECES_D * db:
+        return _falla(f"C.11.11.3 exige d ≥ 150 mm y d ≥ 16·db = {DB_VECES_D * db:.0f} mm con estribos No. {barra}; "
+                      f"d = {d:.0f} mm: aumente el espesor.")
+    if vu_max_mpa > phi_max + 1e-12:
+        return _falla(f"vu = {vu_max_mpa:.2f} MPa > φ·0,5·√f'c = {phi_max:.2f} MPa (C.11.11.3.2): los estribos no "
+                      "bastan; aumente el espesor o la columna, o use ábaco.")
+    vs_req = max(vu_max_mpa / PHI_CORTANTE - vc_s, 0.0)
+    av_req = vs_req * bo * s / fyt
+    seg1, _, _ = seccion_critica(c1, c2, d, *bordes, desplazamiento=s0)
+    per1 = sum(_largo(t) for t in seg1)
+    cerrada = not any(bordes)
+    n_min = math.ceil(per1 / (2 * d) - 1e-9) + (0 if cerrada else 1)
+    n_ramas = max(math.ceil(av_req / ab - 1e-9), n_min)
+    av = n_ramas * ab
+    vs = av * fyt / (bo * s)
+    phi_vn = min(PHI_CORTANTE * (vc_s + vs), phi_max)
+    izq, der, aba, arr = (m * 1000 for m in medias_m)
+    holgura = min([v for v, libre in ((izq - c1 / 2, bi), (der - c1 / 2, bd), (aba - c2 / 2, bb), (arr - c2 / 2, bs))
+                   if not libre] or [math.inf])
+    area = (izq + der) * (aba + arr) / 1e6
+    n, v_ext, bo_ext = 0, 0.0, 0.0
+    while True:
+        n += 1
+        a = s0 + (n - 1) * s + d / 2
+        if a >= holgura:
+            return sal.RefuerzoPunzonamiento(
+                **base, vs_mpa=vs, phi_vn_mpa=phi_vn, ramas_por_linea=n_ramas, av_mm2=av, n_lineas=n - 1,
+                extension_mm=max(s0 + (n - 2) * s, 0.0), bo_exterior_mm=bo_ext, vu_exterior_mpa=v_ext, cumple=False,
+                motivo="La sección exterior de C.11.11.7.2 (b) llega a la mitad del panel sin bajar de φ·0,17·√f'c: "
+                       "los estribos no bastan; aumente el espesor o la columna, o use ábaco.")
+        seg_e, b1e, b2e = seccion_critica(c1, c2, d, *bordes, desplazamiento=a)
+        bo_ext = sum(_largo(t) for t in seg_e)
+        v_ext = esfuerzo_max_seccion(seg_e, b1e, b2e, d, area, casos)
+        if v_ext <= phi_ext + 1e-12:
+            break
+    return sal.RefuerzoPunzonamiento(
+        **base, vs_mpa=vs, phi_vn_mpa=phi_vn, ramas_por_linea=n_ramas, av_mm2=av, n_lineas=n,
+        extension_mm=s0 + (n - 1) * s, bo_exterior_mm=bo_ext, vu_exterior_mpa=v_ext,
+        cumple=phi_vn >= vu_max_mpa - 1e-12, motivo=None)
+
+
+# ---------------------------------------------------------------- #574 F4: integridad (C.13.3.8.5)
+def integridad_c13385(direccion: Literal["X", "Y"], lado_perpendicular_mm: float, nucleo_mm: float,
+                      franjas: List[Tuple[Optional[str], Optional[float]]]) -> sal.IntegridadC13385:
+    """Barras inferiores de la franja de columna que pasan por la región de las barras longitudinales de la columna.
+
+    Con barras a separación s colocadas sin coordinar con la columna, en un ancho w caben al menos piso(w/s); se toma
+    la franja positiva adyacente de mayor separación. Si son menos de 2, se informan las barras adicionales.
+    """
+    ancho = max(lado_perpendicular_mm - 2 * nucleo_mm, 0.0)
+    validas = [(b, sp) for b, sp in franjas if b and sp]
+    if not validas:
+        return sal.IntegridadC13385(direccion=direccion, ancho_nucleo_mm=ancho)
+    barra, sep = max(validas, key=lambda x: x[1])
+    n = math.floor(ancho / sep + 1e-9)
+    return sal.IntegridadC13385(direccion=direccion, barra=barra, separacion_mm=sep, ancho_nucleo_mm=ancho,
+                                barras_garantizadas=n, barras_adicionales=max(0, 2 - n), cumple_con_separacion=n >= 2)
 
 
 # ---------------------------------------------------------------- pórticos
@@ -268,9 +406,21 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
         "el momento de C.13-7 puede ir en cualquier sentido y se toma con |c|. |Mux| y |Muy| se combinan a la vez "
         "en el vértice crítico de bo (tablero en damero, C.13.7.6.2; combinación sísmica 100 % + 30 %).",
         "Jc calculado por segmentos de la sección crítica (comentario ACI R11.11.7.2; la NSR-10 no lo da).",
-        "Pendientes en v1: cortante en una dirección, deflexiones (C.9.5.3.4), aberturas, refuerzo para cortante e "
-        "integridad estructural (C.13.3.8).",
+        "Pendientes en v1: cortante en una dirección, deflexiones (C.9.5.3.4), aberturas, ábacos, pernos con cabeza.",
     ]
+    if s.refuerzo_punzonamiento == "estribos":
+        supuestos.append(
+            "#574 F1: estribos cerrados en líneas periféricas similares al perímetro de la columna (C.11.11.3.1), "
+            "solo donde el concreto no basta; s0 = s = d/2 redondeado a 10 mm; Vc ≤ 0,17√f'c; la sección exterior a "
+            "d/2 de la última línea es rectangular (sin esquinas redondeadas) y usa γv con sus propios lados. Las "
+            "ramas deben amarrar el refuerzo de flexión y anclarse según C.12.13 (C.11.11.3.4). Fase sin validar "
+            "contra un ejemplo publicado independiente.")
+    if s.verificar_integridad:
+        supuestos.append(
+            "#574 F4 (C.13.3.8.5): todas las barras inferiores de la franja de columna van continuas o con empalme "
+            "clase B, mecánico o soldado (C.12.14.3) ubicado según la figura C.13.3.8; al menos dos pasan por la "
+            "región de las barras longitudinales de la columna y se anclan en los apoyos exteriores. Con barras sin "
+            f"coordinar con la columna caben piso(ancho/s); núcleo a {s.nucleo_columna_mm:.0f} mm de cada cara.")
     h_tabla = espesor_minimo_mm(lx, ly, c1, c2, s.fy_mpa)
     h = s.espesor_mm if s.espesor_mm is not None else math.ceil(h_tabla / 10 - 1e-9) * 10
     if s.espesor_mm is not None and s.espesor_mm < h_tabla - 1e-9:
@@ -297,6 +447,7 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
     l2_de: Dict[Tuple[str, int], float] = {}
     db_ext_max = 0.0                         # mayor barra de la capa exterior (L-02) y de cada capa (L-01)
     db_int_max = 0.0
+    positivo_col: Dict[Tuple[str, int, int], Tuple[Optional[str], Optional[float]]] = {}  # (dir., eje, vano) → barra, s
     orden = (("X", lx, ly, c1_m, c2_m), ("Y", ly, lx, c2_m, c1_m))
     if capa_ext == "Y":
         orden = orden[::-1]                  # la capa exterior se diseña primero: su barra fija el d de la interior
@@ -334,6 +485,8 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
                             db_ext_max = max(db_ext_max, DIAMETRO_MM[b])
                     if mot:
                         motivos.append(f"Pórtico {direc}{j + 1}, {ubic}, franja {franja}: {mot}")
+                    if clave == "positivo" and idx_f == 0:
+                        positivo_col[(direc, j, caras[0][3])] = (None, None) if mot else (b, sep)
                     secciones.append(sal.SeccionFranjaDDM(
                         ubicacion=ubic, franja=franja, coeficiente=coef, fraccion_franja=f, ancho_franja_m=ancho,
                         mu_total_kn_m=m_total, mu_kn_m_por_m=mu, barra=b, d_mm=dd, as_requerida_mm2_m=as_req,
@@ -390,6 +543,7 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
             peor = None
             aumentado = False
             gvx0, gvy0 = gvx, gvy
+            casos_f1: List[CasoTransferencia] = []
             for q_du_c, q_lu_c, nombre_c in combos:
                 wu_c = q_du_c + q_lu_c
                 vu_c = wu_c * area_neta
@@ -418,6 +572,7 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
                         gx = 0.0 if sx else gx
                         gy = 0.0 if sy else gy
                 v_dir = vu_c * 1000 / (bo * d)  # MPa
+                casos_f1.append((wu_c, mx, my, sx, sy, aum and bool(sx), aum and bool(sy)))
                 for mx_c, my_c, desc in casos:
                     for (px, py) in puntos:
                         ux = sx * (px - cx) if sx else abs(px - cx)
@@ -428,15 +583,31 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
                             gvx, gvy, aumentado = gx, gy, aum
             vu = peor[4]
             cumple = peor[0] <= phi_v + 1e-12
+            refuerzo = None
+            if not cumple and s.refuerzo_punzonamiento == "estribos":
+                refuerzo = disenar_estribos(s.fc_mpa, s.fyt_estribo_mpa, d, c1, c2, (bi, bd, bb, bs), vc, peor[0],
+                                            s.barra_estribo_punzonamiento, (izq, der, aba, arr), casos_f1)
+                cumple = refuerzo.cumple
             if not cumple:
-                motivos.append(f"Punzonamiento en la columna ({i + 1}, {j + 1}), {tipo}: vu = {peor[0]:.2f} MPa > "
-                               f"φvn = {phi_v:.2f} MPa. Aumente el espesor o la columna, o use ábaco o refuerzo "
-                               "para cortante (no calculados en v1).")
+                if refuerzo is not None:
+                    motivos.append(f"Punzonamiento en la columna ({i + 1}, {j + 1}), {tipo}: vu = {peor[0]:.2f} MPa > "
+                                   f"φvc = {phi_v:.2f} MPa y {refuerzo.motivo}")
+                else:
+                    motivos.append(f"Punzonamiento en la columna ({i + 1}, {j + 1}), {tipo}: vu = {peor[0]:.2f} MPa > "
+                                   f"φvn = {phi_v:.2f} MPa. Aumente el espesor o la columna, o use ábaco o refuerzo "
+                                   "para cortante (estribos de C.11.11.3 con refuerzo_punzonamiento='estribos').")
+            integridad = None
+            if s.verificar_integridad:
+                integridad = [
+                    integridad_c13385("X", c2, s.nucleo_columna_mm,
+                                      [positivo_col.get(("X", j, k), (None, None)) for k in (i - 1, i) if 0 <= k < nx]),
+                    integridad_c13385("Y", c1, s.nucleo_columna_mm,
+                                      [positivo_col.get(("Y", i, k), (None, None)) for k in (j - 1, j) if 0 <= k < ny])]
             punz.append(sal.PunzonamientoColumna(
                 eje_x=i + 1, eje_y=j + 1, tipo=tipo, d_mm=d, bo_mm=bo, b1_mm=b1, b2_mm=b2, vu_kn=vu,
                 caso_momento=peor[3], mu_x_kn_m=peor[1], mu_y_kn_m=peor[2], gamma_v_x=gvx, gamma_v_y=gvy,
                 gamma_f_aumentado=aumentado, jc_x_mm4=jx, jc_y_mm4=jy, vu_max_mpa=peor[0], phi_vc_mpa=phi_v, ecuacion_vc=ec,
-                relacion_capacidad=phi_v / peor[0], cumple=cumple))
+                relacion_capacidad=phi_v / peor[0], cumple=cumple, refuerzo=refuerzo, integridad=integridad))
 
     factible = not motivos
     return sal.ResultadoLosaDosDirecciones(
