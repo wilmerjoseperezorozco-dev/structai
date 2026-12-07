@@ -109,17 +109,25 @@ def momentos_coeficientes(ln: List[float], apoyo: str) -> Tuple[List[Tuple[str, 
     return mom, cort
 
 
-def _diseno_seccion(mu: float, h: float, s, as_min: float, s_max: float, capa_interior: bool = False):
+def _diseno_seccion(mu: float, h: float, s, as_min: float, s_max: float, capa_interior: bool = False,
+                    db_exterior: Optional[float] = None):
     """Devuelve (barra, d, as_req, separación, as_prov, φMn, motivo_no_factible).
 
-    `s` aporta barra, recubrimiento, f'c y fy. En losas en dos direcciones la capa interior queda una barra más
-    adentro: d = h − cc − 1,5·db.
+    `s` aporta barra, recubrimiento, f'c y fy. En losas en dos direcciones la capa interior queda debajo de la barra de
+    la capa exterior: d = h − cc − db_exterior − db/2. Si no se da db_exterior se supone la misma barra (h − cc − 1,5·db).
+    #559 lote 2b (L-02): con #5 exterior y #3 interior se descontaba 1,5·db de la barra interior y d quedaba
+    sobrestimado (225,75 frente a 219,35 mm).
     """
     barras = [s.barra] if s.barra else BARRAS_LOSA
     elegido = None
     for b in barras:
         db = DIAMETRO_MM[b]
-        d = h - s.recubrimiento_mm - (1.5 if capa_interior else 0.5) * db
+        if capa_interior:
+            d = h - s.recubrimiento_mm - (db_exterior if db_exterior is not None else db) - 0.5 * db
+        else:
+            d = h - s.recubrimiento_mm - 0.5 * db
+        if d <= 0:                                      # #559 lote 2b (L-05): antes ZeroDivisionError
+            return b, d, None, None, None, None, "La sección no tiene peralte efectivo (d ≤ 0): aumente el espesor."
         rn = mu * 1e6 / (PHI_FLEXION * B_MM * d * d)
         disc = 1 - 2 * rn / (0.85 * s.fc_mpa)
         if disc < 0:
@@ -205,7 +213,8 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
     as_min = cuantia_retraccion(s.fy_mpa) * B_MM * h
     s_max = _piso10(min(3 * h, 450, separacion_fisuracion_mm(s.fy_mpa, s.recubrimiento_mm)))
     if n == 1:
-        l_ef = ln[0] + h / 1000
+        # C.8.9.1: ℓn + h, sin exceder la distancia entre centros de apoyo (#559 lote 2b, L-07)
+        l_ef = min(ln[0] + h / 1000, ln[0] + s.ancho_apoyos_mm / 1000)
         demandas = [("vano 1, positivo", 8.0, l_ef)]
         cortes = [("vano 1, cara izquierda", 1.0, ln[0]), ("vano 1, cara derecha", 1.0, ln[0])]
     else:
