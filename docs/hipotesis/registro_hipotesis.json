@@ -1660,6 +1660,22 @@
    "motor": null,
    "regla": null,
    "nota": ""
+  },
+  {
+   "id": "RVI-617-G2-ADV",
+   "titulo": "Búsqueda adversarial de invariantes encuentra violaciones que el muestreo aleatorio no ve",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 617,
+   "fuentes": [
+    "scripts/evaluacion/adversarial/RESULTADOS_617_G2_ADVERSARIAL.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "B gana en 2 de 5 funciones (umbral preregistrado: 2); 1 error numérico del motor de pilotes corregido (fuste sobrestimado 0,3 %); 5 propiedades del método documentadas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Herramienta de verificación, no motor. Pendiente de Wilmer: en_borde_dominio cerca de Df/B = 1 y (N1)60cs = 30."
   }
  ],
  "fuentes_sin_hipotesis": {}

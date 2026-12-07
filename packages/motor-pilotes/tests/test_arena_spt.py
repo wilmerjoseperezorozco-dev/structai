@@ -1,6 +1,6 @@
 """motor-pilotes, suelo granular con SPT (#118). Referencias independientes: valores a mano de las ecuaciones del CCP-14
 (10.4.6.2.4-1, 10.7.3.8.6g-1/-2, 10.8.3.5.2b/c) e integral del fuste con scipy.integrate.quad sobre la función
-continua (el motor integra en subtramos de 0.5 m). Más propiedades: monotonía, invariancia y fallas explícitas."""
+continua (el motor integra en una malla fija de 0.1 m). Más propiedades: monotonía, invariancia y fallas explícitas."""
 import math
 import os
 import sys
@@ -132,3 +132,19 @@ def test_beta_rechaza_entradas_imposibles_559(z, n):
     from src.arena_spt import beta_ccp14
     with pytest.raises(ValueError):
         beta_ccp14(z, n, "arena")
+
+
+def test_alargar_el_pilote_no_reduce_el_fuste_ni_lo_sobrestima():
+    # Hallazgo G2 (#617): con la malla de 0.5 m que se reacomodaba con L, el fuste saltaba hacia abajo al pasar de
+    # 10 a 11 subtramos (L = 5,00 → 5,01 m) y quedaba ~0,3 % por encima de la integral fina.
+    est = [EstratoSPT(espesor_m=60.0, gamma_kn_m3=18.0, n60=38.525, suelo="arena", gamma_sat_kn_m3=20.0)]
+
+    def qs(L):
+        return capacidad_spt(est, Pilote(seccion="circular", ancho_m=0.3, longitud_m=L, tipo="hincado"),
+                             nivel_freatico_m=8.443, combinacion="cm_cv_normal")["qs_ult_kn"]
+    Ls = [4.95 + 0.005 * k for k in range(25)]
+    vals = [qs(L) for L in Ls]
+    assert all(b > a for a, b in zip(vals, vals[1:]))
+    n = 20000                                                      # integral fina por punto medio, a mano
+    fino = sum(1.9 * cn_ccp14(18.0 * (k + 0.5) * 5.0 / n) * 38.525 * math.pi * 0.3 * 5.0 / n for k in range(n))
+    assert qs(5.0) == pytest.approx(fino, rel=2e-4)

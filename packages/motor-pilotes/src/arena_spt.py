@@ -40,7 +40,10 @@ CN_MAX = 2.0
 QS_MAX_BETA_KPA = 190.0
 QP_MAX_EXCAVADO_KPA = 3000.0
 N60_MAX_EXCAVADO = 50.0
-SUBTRAMO_M = 0.5          # el fuste se integra en subtramos de ≤ 0.5 m: CN y β no son lineales en z
+SUBTRAMO_M = 0.1          # el fuste se integra en una malla FIJA de 0.1 m en profundidad absoluta: CN y β no son
+                          # lineales en z. Con la malla fija, alargar el pilote solo agrega subtramos (monotonía en L);
+                          # la malla de 0.5 m que se reacomodaba con L sobrestimaba el fuste ~0,3 % y lo hacía
+                          # no monótono (hallazgo de la búsqueda adversarial G2, #617).
 SueloSPT = Literal["arena", "limo_no_plastico", "grava"]
 
 
@@ -96,11 +99,12 @@ def _validar(estratos: Sequence[EstratoSPT], pilote: Pilote) -> None:
 
 
 def fuste_tramo_spt(e: EstratoSPT, pilote: Pilote, z0: float, z1: float, s0: float, s1: float) -> list[dict]:
-    """Fricción última de un tramo con σ'v lineal, integrada en subtramos de ≤ 0.5 m (CN y β no son lineales)."""
+    """Fricción última de un tramo con σ'v lineal, integrada por punto medio en la malla fija de SUBTRAMO_M (CN y β no
+    son lineales): los cortes caen en múltiplos de SUBTRAMO_M en profundidad absoluta, más z0 y z1."""
     out = []
-    n = max(1, math.ceil((z1 - z0) / SUBTRAMO_M - 1e-9))
-    for k in range(n):
-        a, b = z0 + (z1 - z0) * k / n, z0 + (z1 - z0) * (k + 1) / n
+    k0, k1 = math.floor(z0 / SUBTRAMO_M + 1e-9) + 1, math.ceil(z1 / SUBTRAMO_M - 1e-9)
+    cortes = [z0] + [k * SUBTRAMO_M for k in range(k0, k1) if z0 + 1e-9 < k * SUBTRAMO_M < z1 - 1e-9] + [z1]
+    for a, b in zip(cortes, cortes[1:]):
         zm = 0.5 * (a + b)
         sm = s0 + (s1 - s0) * (zm - z0) / (z1 - z0)
         if pilote.tipo == "hincado":
