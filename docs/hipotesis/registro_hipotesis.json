@@ -1,0 +1,1638 @@
+{
+ "version": 1,
+ "actualizado": "2026-12-07",
+ "hipotesis": [
+  {
+   "id": "DVT-H5-273",
+   "titulo": "La amenaza sísmica normativa (Aa) no ordena el daño estructural reportado; el daño es mayormente hídrico",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 273,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_H5_ASIMETRIA.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "ρ parcial(Aa, daño) = −0,04 [−0,18; +0,15]; daño hídrico 73 % [64; 80], sísmico 0,4 % [0,1; 0,9]; 994 municipios 2019-2024",
+   "destino": "CANDIDATA_MOTOR",
+   "motor": null,
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "uso": [
+      "priorizar_riesgo_municipal"
+     ],
+     "indicador": [
+      "Aa"
+     ]
+    },
+    "mensaje": "El Aa de la NSR-10 sirve para diseñar, no para priorizar el riesgo municipal: no ordena el daño reportado 2019-2024, que fue 73 % hídrico y 0,4 % sísmico (H5, #273)."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-H2C-273",
+   "titulo": "Alarma de nivel freático somero por relieve dentro de llanura de Hammond",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 273,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_H2C_LLANURA.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "AUC 0,77 [0,67; 0,85] dentro de llanura; VPP 0,78",
+   "destino": "MOTOR",
+   "motor": "packages/motor-exploracion/src/alertas.py",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-H2B-273",
+   "titulo": "La regla de relieve se sostiene fuera de muestra en Casanare y no sirve en Quindío",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 273,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_H2B_VALIDACION.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Casanare AUC 0,74; Quindío (andino) no sirve",
+   "destino": "MOTOR",
+   "motor": "packages/motor-exploracion/src/alertas.py",
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "nivel_freatico_por_relieve"
+     ],
+     "terreno": [
+      "fuera_de_llanura",
+      "andino"
+     ]
+    },
+    "mensaje": "Fuera de llanura la alarma de relieve no está validada (falló en Quindío, H2b; sensibilidad 0,15 fuera de llanura, H2c): mida el nivel freático en el lote."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-H2-273",
+   "titulo": "Índice de saturación con IGAC + estación IDEAM + cota para nivel freático ≤ 2 m",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 273,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_H2_SATURACION.md"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "La cadena completa no mejora al relieve solo: ΔAUC −0,06 [−0,12; +0,01]; el IGAC municipal resta",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-H8-273",
+   "titulo": "La alarma de relieve calculada en la cabecera municipal representa al lote",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 273,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_H8_CABECERA.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Con la cabecera la alarma cae por debajo del azar: ΔAUC +0,35 [+0,21; +0,49] frente al lote",
+   "destino": "ABSTENCION",
+   "motor": "packages/motor-exploracion/src/alertas.py",
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "nivel_freatico_por_relieve"
+     ],
+     "ubicacion": [
+      "cabecera",
+      "municipio"
+     ]
+    },
+    "mensaje": "Sin el punto del lote no evalúo la alarma de nivel freático: con la cabecera municipal queda por debajo del azar (H8). Su silencio no significa nivel profundo."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-H3-273",
+   "titulo": "Índice de socavación (hidrología + relieve) para puentes averiados",
+   "ciclo": "DVT",
+   "dominio": "vias",
+   "issue": 273,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_H3_SOCAVACION.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "AUC 0,75 [0,70; 0,81]; no supera al historial solo: +0,04 [−0,02; +0,12]",
+   "destino": "CANDIDATA_MOTOR",
+   "motor": null,
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "socavacion_puentes"
+     ],
+     "hay_historial": [
+      true
+     ]
+    },
+    "mensaje": "Donde ya hay historial de puentes averiados, el índice de socavación no agrega información demostrada al historial (H3 C2)."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-H4-273",
+   "titulo": "La consulta de movimientos en masa por cabecera subestima el municipio",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 273,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_H4_SUBESTIMACION.md"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "Fracción subestimada 9,7 % [7,1; 12,3] frente al umbral de 10 %; heterogeneidad CV 0,49",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "movimientos_en_masa"
+     ],
+     "ubicacion": [
+      "cabecera",
+      "municipio"
+     ]
+    },
+    "mensaje": "El conteo de movimientos en masa cambia en promedio 49 % según dónde caiga el punto dentro del municipio (H4): use la ubicación del lote."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-H6-273",
+   "titulo": "Vías principales en terreno bajo y vías averiadas por eventos hídricos",
+   "ciclo": "DVT",
+   "dominio": "vias",
+   "issue": 273,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_H6_VIAS.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "ρ parcial +0,12 [+0,03; +0,21], justo encima del umbral; AUC para predecir 0,48",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "NO_PREDECIR",
+    "cuando": {
+     "indicador": [
+      "exposicion_vial"
+     ],
+     "uso": [
+      "predecir",
+      "focalizar"
+     ]
+    },
+    "mensaje": "La exposición vial se asocia débilmente con vías averiadas, pero no predice (AUC 0,48, H6) ni mejora la focalización (V1)."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-H1-273",
+   "titulo": "Diseño conservador de pilotes frente a prueba de carga, por tipo de suelo",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 273,
+   "fuentes": [
+    "packages/motor-pilotes/validacion/RESULTADOS_H1_PUNTO_EQUILIBRIO.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "El margen depende del suelo",
+   "destino": "MOTOR",
+   "motor": "packages/motor-exploracion/src/alertas.py",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-H7-273",
+   "titulo": "Valor de conocer el nivel freático antes de diseñar pilotes",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 273,
+   "fuentes": [
+    "packages/motor-pilotes/validacion/RESULTADOS_H7_NIVEL_FREATICO.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Suponer perfil seco deja 46 % [42; 50] de sitios bajo 0,9·Q en excavados; NF = 0 no es conservador en hincados (7-18 %)",
+   "destino": "MOTOR",
+   "motor": "packages/motor-exploracion/src/alertas.py",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-T1-LLUVIA5D",
+   "titulo": "La lluvia acumulada de 5 días discrimina los días con movimiento en masa reportado",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "AUC 0,775 [0,752; 0,790]; regla simple TSS +0,253 (sensibilidad 0,93, falsas alarmas 0,68)",
+   "destino": "CANDIDATA_MOTOR",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "umbral_lluvia_movimientos"
+     ],
+     "region": [
+      "caribe"
+     ]
+    },
+    "mensaje": "En el Caribe no hay umbral de lluvia calibrado (63 eventos de calibración, menos de 100): no doy una señal de lluvia para movimientos en masa ahí."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-T3-CURVA-ED",
+   "titulo": "La curva lluvia–duración (E–D) supera a la regla de un solo D*",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 153,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Curva E–D TSS +0,090 con falsas alarmas 0,90 frente a +0,253 de la regla simple",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "umbral_lluvia_movimientos"
+     ],
+     "metodo": [
+      "curva_E_D"
+     ]
+    },
+    "mensaje": "La curva E–D calibrada alerta casi todos los días (falsas alarmas 0,90) y no supera a la regla simple de 5 días: no la uso."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-H2-ED-ONI",
+   "titulo": "Umbral E–D ajustado por pendiente y ONI",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": null,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md"
+   ],
+   "veredicto": "EN_CONTRA",
+   "efecto": "ΔTSS −0,031 [−0,036; −0,026]: significativamente peor",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "umbral_lluvia_movimientos"
+     ],
+     "predictor": [
+      "ONI"
+     ]
+    },
+    "mensaje": "Agregar ONI y pendiente al umbral de lluvia lo empeora de forma significativa (ΔTSS −0,031): no lo uso."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-H4A-ENSO",
+   "titulo": "Efecto de ENSO (ONI) sobre las crecientes máximas, dentro de la muestra",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": null,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "29,2 % de estaciones con efecto frente a 5 % esperado (p Holm 0,003)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-H4B-ENSO",
+   "titulo": "ENSO (ONI) mejora el pronóstico de crecientes fuera de muestra",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": null,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md"
+   ],
+   "veredicto": "EN_CONTRA",
+   "efecto": "La candidata gana solo en 43,1 % de estaciones: significativo, pero peor que el azar",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "NO_PREDECIR",
+    "cuando": {
+     "uso": [
+      "pronosticar_crecientes"
+     ],
+     "predictor": [
+      "ONI",
+      "ENSO"
+     ]
+    },
+    "mensaje": "ENSO se asocia con las crecientes dentro de la muestra, pero falló fuera de muestra (H4b): no pronostico crecientes con el ONI."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-H3-LOG",
+   "titulo": "Variables en logaritmo mejoran la susceptibilidad a movimientos en masa",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": null,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "ΔAUC +0,015 [+0,006; +0,029]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-M2-SIMMA",
+   "titulo": "El área de los movimientos en masa tiene cola de ley de potencia",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": null,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "α = 2,31 (KS p 0,32, 60 polígonos); la log-normal se rechaza",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "uso": [
+      "dimensionar_contencion"
+     ],
+     "fuente": [
+      "SIMMA"
+     ]
+    },
+    "mensaje": "El inventario SIMMA no tiene volumen ni fecha y la muestra no es probabilística: no sirve para dimensionar obras de contención."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-CLIMA-NL",
+   "titulo": "Relación no lineal con rezago ONI/TNA → lluvia y temperatura del Caribe",
+   "ciclo": "DVT",
+   "dominio": "clima",
+   "issue": null,
+   "fuentes": [
+    "scripts/clima/RESULTADOS_REZAGOS_NO_LINEALES.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Ningún no lineal supera al lineal estacional (p Holm 1,000); temperatura sin habilidad",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "NO_PREDECIR",
+    "cuando": {
+     "uso": [
+      "pronosticar_temperatura",
+      "pronosticar_lluvia"
+     ],
+     "predictor": [
+      "ONI",
+      "TNA"
+     ]
+    },
+    "mensaje": "Con ONI y TNA no hay habilidad para pronosticar la temperatura del Caribe, y los modelos no lineales no mejoran la lluvia: no doy ese pronóstico."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-REG-CAUDAL",
+   "titulo": "Caudal de diseño en sitio sin aforo por regionalización (área, lluvia, pendiente)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 151,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Validación ciega: factor de error típico 1,75 frente a 1,88 del área sola",
+   "destino": "CANDIDATA_MOTOR",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-NOEST",
+   "titulo": "Un modelo de caudales por región natural supera al nacional",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 151,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_NO_ESTACIONARIEDAD.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Δ mediana |ε| = 0,000 [−0,067; 0,000]; el nacional no se transfiere al Caribe (factor 3)",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "caudal_regionalizado"
+     ],
+     "region": [
+      "caribe"
+     ]
+    },
+    "mensaje": "El modelo de caudales no se transfiere bien al Caribe (error de factor 3): tómelo solo como orden de magnitud y busque aforos."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-E1-PENDCAUCE",
+   "titulo": "La pendiente del cauce principal mejora la regionalización",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 155,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_PENDIENTE_CAUCE.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Solo en pendiente > 30 % y del orden de 1 %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-H3-TERMICO",
+   "titulo": "El régimen térmico (Holdridge) mejora la regionalización de caudales",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": null,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_REGIMEN_TERMICO.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "No mejora fuera de muestra",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-CHIRPS-B",
+   "titulo": "La corrección por cuantiles de CHIRPS mejora las lluvias fuertes",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": null,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_SESGO_CHIRPS.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "p99: −0,015 [−0,114; +0,142]; empeora el total",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "accion": [
+      "corregir_chirps_por_cuantiles"
+     ]
+    },
+    "mensaje": "No corrijo CHIRPS por cuantiles: no mejora las lluvias fuertes y empeora el total (Etapa B)."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-CHIRPS-H1",
+   "titulo": "Las normales de CHIRPS concuerdan con las del IDEAM",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": null,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_NORMALES_CHIRPS.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Correlación 0,98, demasiado buena para ser independiente",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "fuente": [
+      "CHIRPS"
+     ],
+     "uso": [
+      "evidencia_exactitud_sin_estaciones"
+     ]
+    },
+    "mensaje": "El acuerdo de CHIRPS con el IDEAM no es independiente (CHIRPS se calibra con estaciones): no prueba su exactitud donde no hay estaciones."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-LIT-CAUDAL",
+   "titulo": "Ecuaciones de caudal máximo de la literatura",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 154,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_LITERATURA_CAUDALES.md"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "Ninguna evaluable (acceso al texto y rango de validez)",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-COHERENCIA",
+   "titulo": "Coherencia espacio-temporal de anomalías de caudal",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": null,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_COHERENCIA.md"
+   ],
+   "veredicto": "DESCRIPTIVA",
+   "efecto": "≈ 3 estaciones efectivas para el promedio regional mensual",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-F1-FILO",
+   "titulo": "Cribado hidroeléctrico a filo de agua",
+   "ciclo": "DVT",
+   "dominio": "energia",
+   "issue": 152,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_F1_FILO_DE_AGUA.md"
+   ],
+   "veredicto": "DESCRIPTIVA",
+   "efecto": "256 cuencas, 68 % con tramo candidato; sin validación externa",
+   "destino": "CANDIDATA_MOTOR",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-CUENCAS-156",
+   "titulo": "Delineación automática de cuencas IDEAM con DSM de 30 m y admisión por cauce",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 156,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_DELINEACION_CUENCAS_156.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "El filtro de admisión funciona: 7 de 26 con cobertura y solo Atrato y Putumayo admitidas; sin ajuste Putumayo daba 0,03 km²",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "area_de_cuenca"
+     ],
+     "admision": [
+      "no_admitida",
+      "sin_verificar"
+     ]
+    },
+    "mensaje": "No reporto el área de una cuenca delineada automáticamente que no pasó la admisión (cobertura, cauce identificado en tres radios y estabilidad de área): puede ser otro cauce (#156)."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-ANOM-COMP",
+   "titulo": "Modelos no medidos para anomalías de caudal (AR(2), bosque de aislamiento)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": null,
+   "fuentes": [
+    "scripts/datos/RESULTADOS_COMPARATIVO.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "AR(2) gana por 0,001 de AUC: no vale el cambio",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-VALOR-INFO",
+   "titulo": "Valor informativo y costo de los datos (P0-P1)",
+   "ciclo": "DVT",
+   "dominio": "datos",
+   "issue": null,
+   "fuentes": [
+    "scripts/datos/RESULTADOS_VALOR_INFORMATIVO.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Las estrategias simples ya logran lo posible; no hace falta un método sofisticado",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-SGC-UNGRD",
+   "titulo": "El mapa de amenaza del SGC ordena los municipios como los eventos de la UNGRD",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": null,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_SGC_VS_UNGRD.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "AUC 0,76 [0,68; 0,85]; la pendiente p90 sola da 0,78; Caribe 0,59",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "amenaza_movimientos_sgc"
+     ],
+     "region": [
+      "caribe"
+     ]
+    },
+    "mensaje": "En el Caribe el mapa de amenaza del SGC ordena poco los eventos reportados (AUC 0,59, sin intervalo)."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-SUSC-MUN",
+   "titulo": "Índice de susceptibilidad municipal frente al mapa del SGC",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 131,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_SUSCEPTIBILIDAD_MUNICIPAL.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "AUC fuera de muestra 0,90; discrepa en Andina y es contrario en Pacífica",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "susceptibilidad_municipal"
+     ],
+     "region": [
+      "andina",
+      "pacifica"
+     ]
+    },
+    "mensaje": "El índice de susceptibilidad no concuerda con el SGC en la región Andina y es contrario en la Pacífica: ahí uso solo el mapa oficial."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-GEN-349-A1",
+   "titulo": "El AUC agrupado sobreestima el desempeño de un departamento típico",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 349,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_GENERALIZACION_DEPARTAMENTOS.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "0,827 agrupado frente a mediana 0,735 por departamento; solo 13 de 23 llegan a 0,7; la validación aleatoria infla 0,06 (B1)",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "susceptibilidad_municipal"
+     ],
+     "departamento": [
+      "Cundinamarca",
+      "Huila",
+      "Quindío"
+     ]
+    },
+    "mensaje": "En este departamento el modelo de susceptibilidad falla al validarlo dejándolo fuera (#349): use el mapa oficial y estudios locales."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-DEM30-350",
+   "titulo": "El relieve a 30 m mejora la susceptibilidad andina frente a 90 m",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 350,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_RESOLUCION_DEM_350.md"
+   ],
+   "veredicto": "EN_CONTRA",
+   "efecto": "Δ = −0,009 [−0,014; −0,003]: empeora levemente",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-INDICE-VIAL",
+   "titulo": "Índice geomorfométrico (pendiente + TWI + distancia a drenaje) para vías terciarias",
+   "ciclo": "DVT",
+   "dominio": "vias",
+   "issue": 155,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_INDICE_VIAL.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "No supera a la pendiente sola (ΔAUC −0,095 [−0,386; +0,091])",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "uso": [
+      "priorizar_vias_terciarias"
+     ],
+     "indicador": [
+      "indice_geomorfometrico_I3"
+     ]
+    },
+    "mensaje": "El índice geomorfométrico vial no ordena mejor que la pendiente sola ni que el azar de forma detectable: no lo uso para priorizar tramos."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-V1",
+   "titulo": "La exposición vial a terreno bajo predice viviendas dañadas fuera del Caribe",
+   "ciclo": "DVT",
+   "dominio": "vias",
+   "issue": null,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_V1.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "ρ = 0,00 en 14 departamentos; no mejora la focalización",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "NO_PREDECIR",
+    "cuando": {
+     "indicador": [
+      "exposicion_vial"
+     ],
+     "uso": [
+      "focalizar_vivienda"
+     ]
+    },
+    "mensaje": "La exposición vial no predice viviendas dañadas fuera del Caribe (V1, ρ = 0,00): no la uso para focalizar."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-C1-VIASHAND",
+   "titulo": "Exposición de la red vial principal a terreno bajo (HAND) en el Caribe",
+   "ciclo": "DVT",
+   "dominio": "vias",
+   "issue": null,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_VIAS_HAND.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Mediana +0,029 [−0,001; +0,074]; no se cumple por poco",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-SESGO-REP",
+   "titulo": "El sesgo de reporte de la UNGRD explica el efecto del Caribe",
+   "ciclo": "DVT",
+   "dominio": "datos",
+   "issue": null,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_SESGO_REPORTE.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Atenuación 6 %; descarte débil",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-BARRIDO-CARIBE",
+   "titulo": "Barrido exploratorio de relaciones municipales del Caribe",
+   "ciclo": "DVT",
+   "dominio": "datos",
+   "issue": null,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_BARRIDO_CARIBE.md"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "39 candidatos y 3 hipótesis para preregistrar",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-V1-PERU",
+   "titulo": "Réplica de V1 en Perú (SINPAD)",
+   "ciclo": "DVT",
+   "dominio": "vias",
+   "issue": 110,
+   "fuentes": [
+    "scripts/regional/RESULTADOS_V1_PERU.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "RR 1,09 con límite inferior 0,99; costa positiva y sierra negativa",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-ESA-CCI",
+   "titulo": "Cobertura de la humedad del suelo ESA CCI sobre Colombia",
+   "ciclo": "DVT",
+   "dominio": "datos",
+   "issue": null,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_ESA_CCI_COBERTURA.md"
+   ],
+   "veredicto": "DESCRIPTIVA",
+   "efecto": "Barranquilla 99 % de días con dato; vacíos en selva y relieve sin causa verificada",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-SIMMA-DET",
+   "titulo": "Amenaza por movimientos en masa a mayor detalle con SIMMA",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": null,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_SIMMA_DETALLE.md"
+   ],
+   "veredicto": "DESCRIPTIVA",
+   "efecto": "Inventario de detalle; sin validación",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-A4-SGC",
+   "titulo": "Apéndice A-4 de la NSR-10 frente a la capa del SGC",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 135,
+   "fuentes": [
+    "scripts/ingesta/nsr10/RESULTADOS_AUDITORIA_A4_VS_SGC.md"
+   ],
+   "veredicto": "DESCRIPTIVA",
+   "efecto": "29 municipios con Aa o Av distinto; no se sabe cuál fuente es la vigente",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "aa_municipal"
+     ],
+     "discrepancia_a4_sgc": [
+      true
+     ]
+    },
+    "mensaje": "Para este municipio el Apéndice A-4 y la capa del SGC dan valores distintos y no está verificado cuál es el vigente: confirme con la curaduría."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-A4-BRECHA-B1",
+   "titulo": "Los municipios con brecha A-4/SGC son más vulnerables",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 135,
+   "fuentes": [
+    "scripts/ingesta/nsr10/RESULTADOS_BRECHA_NORMATIVA.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "B1 no se cumple",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-CATALOGO-A4",
+   "titulo": "El catálogo de sismos del SGC concuerda con el Aa",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": null,
+   "fuentes": [
+    "scripts/ingesta/nsr10/RESULTADOS_CATALOGO_SISMOS_VS_A4.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "C1 ρ +0,21 [+0,11; +0,34] débil; C2 mal definido",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-INTENSIDAD-A4",
+   "titulo": "Capas de intensidad del SGC frente al A-4",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": null,
+   "fuentes": [
+    "scripts/ingesta/nsr10/RESULTADOS_INTENSIDAD_VS_A4.md"
+   ],
+   "veredicto": "DESCRIPTIVA",
+   "efecto": "Ningún municipio con intensidad ≥ 8 en zona Baja; el PGA del SGC no es comparable con el Aa",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "accion": [
+      "comparar_pga_sgc_con_aa"
+     ]
+    },
+    "mensaje": "El PGA «esperado» del SGC es otro producto, sin periodo de retorno documentado: no lo comparo con el Aa de la NSR-10."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-SISM-HIST",
+   "titulo": "El mapa municipal de intensidad máxima se reproduce desde sus puntos",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": null,
+   "fuentes": [
+    "scripts/ingesta/nsr10/RESULTADOS_SISMICIDAD_HISTORICA.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "No se reproduce; no implica que el mapa esté mal",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-DOCLING-A2",
+   "titulo": "Docling extrae mejor que pypdf las tablas del A.2",
+   "ciclo": "RVI",
+   "dominio": "ingesta",
+   "issue": null,
+   "fuentes": [
+    "scripts/ingesta/nsr10/RESULTADOS_DOCLING_A2.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "+3,4 puntos (2 de 59 fichas); 32/32 filas de la Tabla A.2.3-2; no decodifica ecuaciones",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-AERO-332",
+   "titulo": "Techo aeronáutico de Barranquilla frente al POT",
+   "ciclo": "DVT",
+   "dominio": "urbanismo",
+   "issue": 332,
+   "fuentes": [
+    "scripts/aeronautico/RESULTADOS_TECHO_AERONAUTICO_BAQ.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Las superficies de SKBQ solo alcanzan el borde sur (221 ha, casi todo bajo la cónica); obstáculos sin poder estadístico",
+   "destino": "CANDIDATA_MOTOR",
+   "motor": null,
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "altura_aeronautica"
+     ]
+    },
+    "mensaje": "La capa de superficies aeronáuticas orienta y no autoriza: no reemplaza el permiso de la Aerocivil ni la licencia de construcción."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-ACERO-262",
+   "titulo": "Pronóstico del precio del acero corrugado (ICOCIV)",
+   "ciclo": "DVT",
+   "dominio": "precios",
+   "issue": 262,
+   "fuentes": [
+    "scripts/precios/RESULTADOS_ACERO_262.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Ningún modelo supera al ingenuo de forma preregistrada",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "NO_PREDECIR",
+    "cuando": {
+     "uso": [
+      "pronosticar_precio"
+     ],
+     "insumo": [
+      "acero"
+     ]
+    },
+    "mensaje": "Ningún modelo probado pronostica el precio del acero mejor que «igual al último mes» (#262, #266): doy el rango de variación, no un pronóstico."
+   },
+   "nota": ""
+  },
+  {
+   "id": "DVT-REGIMEN-ACERO",
+   "titulo": "Régimen del precio del acero con cadenas de Markov",
+   "ciclo": "DVT",
+   "dominio": "precios",
+   "issue": 266,
+   "fuentes": [
+    "scripts/precios/RESULTADOS_REGIMEN_ACERO.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Resultado nulo",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-AGREGADOS-B1",
+   "titulo": "El precio de agregados se asocia con canteras ANM",
+   "ciclo": "DVT",
+   "dominio": "precios",
+   "issue": null,
+   "fuentes": [
+    "scripts/precios/RESULTADOS_AGREGADOS_CANTERAS.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Nulo en 140 provincias",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-P3P4",
+   "titulo": "Transmisión TRM/WTI e intervalo Monte Carlo del costo (ICOCIV)",
+   "ciclo": "DVT",
+   "dominio": "precios",
+   "issue": 113,
+   "fuentes": [
+    "scripts/precios/RESULTADOS_P3_P4.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Cobertura 0,79 del intervalo 80 % a 6 meses; costo en riesgo 6-8 %; transmisión no significativa",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "DVT-COSTO-PARAM",
+   "titulo": "Costo paramétrico de pavimentos y periodo de retorno de alcantarillas",
+   "ciclo": "RVI",
+   "dominio": "vias",
+   "issue": 139,
+   "fuentes": [
+    "scripts/precios/RESULTADOS_COSTO_PARAMETRICO.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "T* = 100 años en 56 de 60 combinaciones; encontró el error de unidades de motor-vias (#103)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-HE1-274",
+   "titulo": "El periodo del pórtico desnudo supera Cu·Ta con inercias fisuradas",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 274,
+   "fuentes": [
+    "packages/motor-analisis/validacion/RESULTADOS_HE1_HE3.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "487 de 500 (97,4 %), T/Cu·Ta mediano 1,23; refutada con inercias brutas",
+   "destino": "MOTOR",
+   "motor": "packages/motor-analisis",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-HE2-274",
+   "titulo": "Gobierna el ajuste de A.5.4.5",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 274,
+   "fuentes": [
+    "packages/motor-analisis/validacion/RESULTADOS_HE1_HE3.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "",
+   "destino": "MOTOR",
+   "motor": "packages/motor-analisis",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-HE3-274",
+   "titulo": "Omitir la torsión accidental cambia el diseño",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 274,
+   "fuentes": [
+    "packages/motor-analisis/validacion/RESULTADOS_HE1_HE3.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "No es exclusivo de plantas flexibles",
+   "destino": "MOTOR",
+   "motor": "packages/motor-analisis",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-HE5-274",
+   "titulo": "El diafragma rígido equivale al semirrígido en pórticos",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 274,
+   "fuentes": [
+    "packages/motor-analisis/validacion/RESULTADOS_HE5_DIAFRAGMA.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "2 de 162 con error ≥ 5 %; solo pórticos sin muros",
+   "destino": "MOTOR",
+   "motor": "packages/motor-analisis",
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "diafragma_rigido"
+     ],
+     "sistema": [
+      "muros",
+      "combinado",
+      "dual"
+     ]
+    },
+    "mensaje": "La equivalencia del diafragma rígido se midió solo en pórticos sin muros (HE5); con muros o núcleos la diferencia puede ser mayor."
+   },
+   "nota": ""
+  },
+  {
+   "id": "RVI-HE6-274",
+   "titulo": "Qi es raro en pórticos que cumplen la deriva",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 274,
+   "fuentes": [
+    "packages/motor-analisis/validacion/RESULTADOS_HE6_QI_DERIVA.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Raro en la malla con pesos iguales; el subgrupo exploratorio no",
+   "destino": "MOTOR",
+   "motor": "packages/motor-analisis",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-F2-275",
+   "titulo": "Subrogados entrenados con memorias sintéticas y guardia de reparación",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 275,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_F2_SUBROGADOS.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Factibilidad 0,920; costo MAPE 4,6 %; guardia 90,4 % [85,5; 93,8]; 0 diseños inseguros; ~40 veces más rápido",
+   "destino": "CANDIDATA_MOTOR",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-F3-275",
+   "titulo": "Confiabilidad bajo gravedad de pórticos NSR-10 (β ≥ 3,8)",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 276,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_F3_CONFIABILIDAD.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "H-F3a: mediana de β ≥ 3,8 en las tres zonas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-F3B-275",
+   "titulo": "Confiabilidad sin censura: dispersión de β entre zonas y alturas",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 276,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_F3B_SIN_CENSURA.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "H-F3b-1/2/3 confirmadas; puerta de calidad 100 % concordancia",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-292-UMAX",
+   "titulo": "Adoptar u_máx = 0,90 bajo gravedad como valor por defecto en zona baja",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 292,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_292_RESERVA_ZONA_BAJA.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "No adoptar como defecto",
+   "destino": "LIMITE",
+   "motor": "packages/orquestador/src/diseno_edificio_3d.py",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-292A-VIGAS",
+   "titulo": "Margen u_máx = 0,90 solo en vigas de zona baja sube β sin sobrecosto",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 292,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_292A_MARGEN_VIGAS.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Δβ mediano +0,65 [0,50; 1,14]; sobrecosto mediano 0 %; 0 de 358 dejan de cumplir",
+   "destino": "CANDIDATA_MOTOR",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-292W-VIENTO",
+   "titulo": "El viento B.6 no cambia el refuerzo de pórticos de zona baja con losa",
+   "ciclo": "RVI",
+   "dominio": "viento",
+   "issue": 292,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_292W_VIENTO_ZONA_BAJA.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "0/86, IC95 [0; 4,3 %]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-242-ALTURA",
+   "titulo": "El viento B.6 método general cambia el refuerzo de edificios que no son bajos",
+   "ciclo": "RVI",
+   "dominio": "viento",
+   "issue": 242,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_242_VIENTO_ALTURA.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "H-A1 no cumple el umbral de inocuidad: 24/272 (8,8 %) cambian con W36D; H-A2 ρ escala con h (pendiente 0,90)",
+   "destino": "MOTOR",
+   "motor": "packages/motor-viento",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-322-TORSION",
+   "titulo": "Los casos 2-4 de viento cambian el refuerzo",
+   "ciclo": "RVI",
+   "dominio": "viento",
+   "issue": 322,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_322_VIENTO_TORSIONAL.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "10/272 (3,7 %) en W36D; columnas 9, vigas 1",
+   "destino": "MOTOR",
+   "motor": "packages/motor-viento",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-323-GF",
+   "titulo": "El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo",
+   "ciclo": "RVI",
+   "dominio": "viento",
+   "issue": 323,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-324-REDIM",
+   "titulo": "Redimensionar por viento encuentra diseño en todos los que fallan",
+   "ciclo": "RVI",
+   "dominio": "viento",
+   "issue": 324,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_324_REDIMENSIONAR_VIENTO.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "11/11; sobrecosto mediano +8,6 % [+1,5; +18,0]",
+   "destino": "MOTOR",
+   "motor": "packages/orquestador",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-324C-CIM",
+   "titulo": "La cimentación de los edificios redimensionados por viento",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 324,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_324C_CIMENTACION_VIENTO.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Predicciones de Wilmer refutadas (+0,24 pp; 0/11 por excentricidad); con 100 kPa de 9-12 pisos no caben zapatas aisladas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-333-H5H6",
+   "titulo": "Costo real de la transición de cimentación",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 333,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_333_H5_H6.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Zapata rectangular resuelve 5/5 con 200 kPa; losa rígida infactible 0/11 con 100 kPa",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-333-H7H8",
+   "titulo": "Qué explica que las zapatas no quepan",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 333,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_333_H7_H8.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "La regla N ≥ 11 o P > 3.500 kN falla en ambos sentidos",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-334-BUSQ",
+   "titulo": "Búsqueda de columna extendida en el optimizador 3D",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 334,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_334_BUSQUEDA_EXTENDIDA.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "8 predicciones se cumplen y 2 quedan refutadas",
+   "destino": "MOTOR",
+   "motor": "packages/orquestador",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-328-LIC-M0",
+   "titulo": "motor-licuacion v1 frente a 210 casos de Cetin 2018",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 328,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_328_LICUACION_CETIN2018.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Sensibilidad 0,847 con IC superior de no detectados 27 %: no cumple",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-330-LIC-V2",
+   "titulo": "motor-licuacion v2 (Boulanger e Idriss) frente a NGL",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 330,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_330_LICUACION_V2_NGL.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Sensibilidad 0,965 [0,93; 1,00]; especificidad 0,14; Mw < 7 sin medir (n = 2)",
+   "destino": "CANDIDATA_MOTOR",
+   "motor": null,
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "licuacion"
+     ],
+     "magnitud": [
+      "mw_menor_7"
+     ]
+    },
+    "mensaje": "Para sismos de Mw < 7 el motor de licuación no está medido (solo 2 sondeos en la base): el resultado no tiene validación en ese rango."
+   },
+   "nota": ""
+  },
+  {
+   "id": "RVI-PIL-CYCU",
+   "titulo": "motor-pilotes frente a la base CYCU (arcilla)",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 118,
+   "fuentes": [
+    "packages/motor-pilotes/validacion/RESULTADOS_CYCU_2025.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Conservador en arcilla",
+   "destino": "MOTOR",
+   "motor": "packages/motor-pilotes",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-PIL-CYCU-ARENA",
+   "titulo": "motor-pilotes frente a la base CYCU (suelo granular)",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 118,
+   "fuentes": [
+    "packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "La cola baja no se puede atribuir con estos datos",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-PIL-ELDORADO",
+   "titulo": "Prueba de realidad de pilotes en El Dorado, Bogotá",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 118,
+   "fuentes": [
+    "packages/motor-pilotes/validacion/RESULTADOS_ELDORADO_2008.md"
+   ],
+   "veredicto": "VALIDACION",
+   "efecto": "Prueba de realidad de un sitio",
+   "destino": "MOTOR",
+   "motor": "packages/motor-pilotes",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-VIENTO-FEMA",
+   "titulo": "motor-viento B.6 frente a FEMA P-55, ejemplos 8.5 y 8.7",
+   "ciclo": "RVI",
+   "dominio": "viento",
+   "issue": 292,
+   "fuentes": [
+    "packages/motor-viento/validacion/RESULTADOS_FEMA_P55.md"
+   ],
+   "veredicto": "VALIDACION",
+   "efecto": "Pasa, con una corrección declarada del script",
+   "destino": "MOTOR",
+   "motor": "packages/motor-viento",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-352-EMB",
+   "titulo": "Embeddings sin truncar a 128 tokens recuperan mejor",
+   "ciclo": "RVI",
+   "dominio": "rag",
+   "issue": 352,
+   "fuentes": [
+    "docs/evaluacion/RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "e5-small R@4 0,375 frente a 0,233; C-todo agrega 5 callejones y no es admisible",
+   "destino": "CANDIDATA_MOTOR",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-CURADURIA-213",
+   "titulo": "Cuántas etiquetas hacen falta para clasificar fisuras",
+   "ciclo": "RVI",
+   "dominio": "vision",
+   "issue": 213,
+   "fuentes": [
+    "docs/forense/RESULTADO_CURADURIA.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Con 400 etiquetas, típicos 0,767 frente a azar 0,747: la curaduría aporta poco",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-ZAPATA-DESP",
+   "titulo": "La zapata prismática desperdicia hasta ~30 % del concreto",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": null,
+   "fuentes": [
+    "docs/experimentos/EXPERIMENTO_DESPERDICIO_ZAPATA_2026-11.md",
+    "docs/experimentos/LINEA_BASE_COSTO_CO2_ZAPATA_2026-11.md",
+    "docs/experimentos/REOPTIMIZACION_ZAPATA_COSTO_CO2_2026-11.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Se confirma según la carga: ahorro mediano de concreto 0 % con 300 kN, 14,9 % con 600 kN y 21,6 % con 1 000 kN frente al tronco de pirámide; C.7.7.6 no da recubrimiento numérico para ambiente corrosivo",
+   "destino": "MOTOR",
+   "motor": "packages/motor-concreto",
+   "regla": null,
+   "nota": ""
+  },
+  {
+   "id": "RVI-ESCOMBROS-E0",
+   "titulo": "Costos y coeficientes publicados para escombros",
+   "ciclo": "DVT",
+   "dominio": "precios",
+   "issue": 389,
+   "fuentes": [
+    "docs/investigacion/ESCOMBROS_E0_DATOS_2026-11.md"
+   ],
+   "veredicto": "DESCRIPTIVA",
+   "efecto": "Varias cifras no encontradas (escombrera, demolición de alto riesgo, asbesto, bahareque)",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  }
+ ],
+ "fuentes_sin_hipotesis": {}
+}

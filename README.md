@@ -6,7 +6,7 @@ Evalúa alternativas de diseño, consulta requisitos técnicos y caracteriza el 
 
 **Desarrollada en Colombia, con una agenda de investigación para Sudamérica.**
 
-**Arquitectura: Razonamiento Verificable de Ingeniería (RVI).** *El lenguaje propone, la ecuación verifica, el ingeniero firma.* Un modelo de lenguaje entiende la pregunta y redacta la respuesta; los números los calculan motores deterministas con su numeral y su ecuación. El sistema responde con la norma del país correcto y pide el dato que falta en vez de inventarlo. [Principios, estado y límites](docs/IDENTIDAD_RVI.md)
+**Ingeniería Verificable: RVI + DVT.** *El lenguaje propone, la ecuación verifica, el ingeniero firma.* El **Razonamiento Verificable de Ingeniería (RVI)** calcula con motores deterministas que citan su numeral y su ecuación, responde con la norma del país correcto y pide el dato que falta en vez de inventarlo. El **Descubrimiento Verificable del Territorio (DVT)** plantea hipótesis preregistradas con datos satelitales y abiertos: las confirmadas se gradúan como motores y las que fallan enseñan a StructAI a decir que no. [Identidad](docs/IDENTIDAD_RVI.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Protocolo de Graduación](docs/hipotesis/PROTOCOLO_GRADUACION.md)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Explorar la investigación](docs/LINEAS_DE_INVESTIGACION.md)
 

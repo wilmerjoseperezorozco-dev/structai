@@ -1,0 +1,496 @@
+{
+ "version": 1,
+ "generado_desde": "docs/hipotesis/registro_hipotesis.json",
+ "reglas": [
+  {
+   "id": "AB-DVT-H5-273",
+   "hipotesis": "DVT-H5-273",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "uso": [
+     "priorizar_riesgo_municipal"
+    ],
+    "indicador": [
+     "Aa"
+    ]
+   },
+   "mensaje": "El Aa de la NSR-10 sirve para diseñar, no para priorizar el riesgo municipal: no ordena el daño reportado 2019-2024, que fue 73 % hídrico y 0,4 % sísmico (H5, #273).",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "ρ parcial(Aa, daño) = −0,04 [−0,18; +0,15]; daño hídrico 73 % [64; 80], sísmico 0,4 % [0,1; 0,9]; 994 municipios 2019-2024",
+   "fuente": "scripts/satelite/RESULTADOS_H5_ASIMETRIA.md",
+   "issue": 273
+  },
+  {
+   "id": "AB-DVT-H2B-273",
+   "hipotesis": "DVT-H2B-273",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "nivel_freatico_por_relieve"
+    ],
+    "terreno": [
+     "fuera_de_llanura",
+     "andino"
+    ]
+   },
+   "mensaje": "Fuera de llanura la alarma de relieve no está validada (falló en Quindío, H2b; sensibilidad 0,15 fuera de llanura, H2c): mida el nivel freático en el lote.",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "Casanare AUC 0,74; Quindío (andino) no sirve",
+   "fuente": "scripts/satelite/RESULTADOS_H2B_VALIDACION.md",
+   "issue": 273
+  },
+  {
+   "id": "AB-DVT-H8-273",
+   "hipotesis": "DVT-H8-273",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "nivel_freatico_por_relieve"
+    ],
+    "ubicacion": [
+     "cabecera",
+     "municipio"
+    ]
+   },
+   "mensaje": "Sin el punto del lote no evalúo la alarma de nivel freático: con la cabecera municipal queda por debajo del azar (H8). Su silencio no significa nivel profundo.",
+   "veredicto": "NO_CONFIRMADA",
+   "evidencia": "Con la cabecera la alarma cae por debajo del azar: ΔAUC +0,35 [+0,21; +0,49] frente al lote",
+   "fuente": "scripts/satelite/RESULTADOS_H8_CABECERA.md",
+   "issue": 273
+  },
+  {
+   "id": "AB-DVT-H3-273",
+   "hipotesis": "DVT-H3-273",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "tema": [
+     "socavacion_puentes"
+    ],
+    "hay_historial": [
+     true
+    ]
+   },
+   "mensaje": "Donde ya hay historial de puentes averiados, el índice de socavación no agrega información demostrada al historial (H3 C2).",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "AUC 0,75 [0,70; 0,81]; no supera al historial solo: +0,04 [−0,02; +0,12]",
+   "fuente": "scripts/satelite/RESULTADOS_H3_SOCAVACION.md",
+   "issue": 273
+  },
+  {
+   "id": "AB-DVT-H4-273",
+   "hipotesis": "DVT-H4-273",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "tema": [
+     "movimientos_en_masa"
+    ],
+    "ubicacion": [
+     "cabecera",
+     "municipio"
+    ]
+   },
+   "mensaje": "El conteo de movimientos en masa cambia en promedio 49 % según dónde caiga el punto dentro del municipio (H4): use la ubicación del lote.",
+   "veredicto": "NO_CONCLUYENTE",
+   "evidencia": "Fracción subestimada 9,7 % [7,1; 12,3] frente al umbral de 10 %; heterogeneidad CV 0,49",
+   "fuente": "scripts/satelite/RESULTADOS_H4_SUBESTIMACION.md",
+   "issue": 273
+  },
+  {
+   "id": "AB-DVT-H6-273",
+   "hipotesis": "DVT-H6-273",
+   "accion": "NO_PREDECIR",
+   "cuando": {
+    "indicador": [
+     "exposicion_vial"
+    ],
+    "uso": [
+     "predecir",
+     "focalizar"
+    ]
+   },
+   "mensaje": "La exposición vial se asocia débilmente con vías averiadas, pero no predice (AUC 0,48, H6) ni mejora la focalización (V1).",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "ρ parcial +0,12 [+0,03; +0,21], justo encima del umbral; AUC para predecir 0,48",
+   "fuente": "scripts/satelite/RESULTADOS_H6_VIAS.md",
+   "issue": 273
+  },
+  {
+   "id": "AB-DVT-T1-LLUVIA5D",
+   "hipotesis": "DVT-T1-LLUVIA5D",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "umbral_lluvia_movimientos"
+    ],
+    "region": [
+     "caribe"
+    ]
+   },
+   "mensaje": "En el Caribe no hay umbral de lluvia calibrado (63 eventos de calibración, menos de 100): no doy una señal de lluvia para movimientos en masa ahí.",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "AUC 0,775 [0,752; 0,790]; regla simple TSS +0,253 (sensibilidad 0,93, falsas alarmas 0,68)",
+   "fuente": "scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md",
+   "issue": 153
+  },
+  {
+   "id": "AB-DVT-T3-CURVA-ED",
+   "hipotesis": "DVT-T3-CURVA-ED",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "umbral_lluvia_movimientos"
+    ],
+    "metodo": [
+     "curva_E_D"
+    ]
+   },
+   "mensaje": "La curva E–D calibrada alerta casi todos los días (falsas alarmas 0,90) y no supera a la regla simple de 5 días: no la uso.",
+   "veredicto": "NO_CONFIRMADA",
+   "evidencia": "Curva E–D TSS +0,090 con falsas alarmas 0,90 frente a +0,253 de la regla simple",
+   "fuente": "scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md",
+   "issue": 153
+  },
+  {
+   "id": "AB-DVT-H2-ED-ONI",
+   "hipotesis": "DVT-H2-ED-ONI",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "umbral_lluvia_movimientos"
+    ],
+    "predictor": [
+     "ONI"
+    ]
+   },
+   "mensaje": "Agregar ONI y pendiente al umbral de lluvia lo empeora de forma significativa (ΔTSS −0,031): no lo uso.",
+   "veredicto": "EN_CONTRA",
+   "evidencia": "ΔTSS −0,031 [−0,036; −0,026]: significativamente peor",
+   "fuente": "scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md",
+   "issue": null
+  },
+  {
+   "id": "AB-DVT-H4B-ENSO",
+   "hipotesis": "DVT-H4B-ENSO",
+   "accion": "NO_PREDECIR",
+   "cuando": {
+    "uso": [
+     "pronosticar_crecientes"
+    ],
+    "predictor": [
+     "ONI",
+     "ENSO"
+    ]
+   },
+   "mensaje": "ENSO se asocia con las crecientes dentro de la muestra, pero falló fuera de muestra (H4b): no pronostico crecientes con el ONI.",
+   "veredicto": "EN_CONTRA",
+   "evidencia": "La candidata gana solo en 43,1 % de estaciones: significativo, pero peor que el azar",
+   "fuente": "scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md",
+   "issue": null
+  },
+  {
+   "id": "AB-DVT-M2-SIMMA",
+   "hipotesis": "DVT-M2-SIMMA",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "uso": [
+     "dimensionar_contencion"
+    ],
+    "fuente": [
+     "SIMMA"
+    ]
+   },
+   "mensaje": "El inventario SIMMA no tiene volumen ni fecha y la muestra no es probabilística: no sirve para dimensionar obras de contención.",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "α = 2,31 (KS p 0,32, 60 polígonos); la log-normal se rechaza",
+   "fuente": "scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md",
+   "issue": null
+  },
+  {
+   "id": "AB-DVT-CLIMA-NL",
+   "hipotesis": "DVT-CLIMA-NL",
+   "accion": "NO_PREDECIR",
+   "cuando": {
+    "uso": [
+     "pronosticar_temperatura",
+     "pronosticar_lluvia"
+    ],
+    "predictor": [
+     "ONI",
+     "TNA"
+    ]
+   },
+   "mensaje": "Con ONI y TNA no hay habilidad para pronosticar la temperatura del Caribe, y los modelos no lineales no mejoran la lluvia: no doy ese pronóstico.",
+   "veredicto": "NO_CONFIRMADA",
+   "evidencia": "Ningún no lineal supera al lineal estacional (p Holm 1,000); temperatura sin habilidad",
+   "fuente": "scripts/clima/RESULTADOS_REZAGOS_NO_LINEALES.md",
+   "issue": null
+  },
+  {
+   "id": "AB-DVT-NOEST",
+   "hipotesis": "DVT-NOEST",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "tema": [
+     "caudal_regionalizado"
+    ],
+    "region": [
+     "caribe"
+    ]
+   },
+   "mensaje": "El modelo de caudales no se transfiere bien al Caribe (error de factor 3): tómelo solo como orden de magnitud y busque aforos.",
+   "veredicto": "NO_CONFIRMADA",
+   "evidencia": "Δ mediana |ε| = 0,000 [−0,067; 0,000]; el nacional no se transfiere al Caribe (factor 3)",
+   "fuente": "scripts/hidro/RESULTADOS_NO_ESTACIONARIEDAD.md",
+   "issue": 151
+  },
+  {
+   "id": "AB-DVT-CHIRPS-B",
+   "hipotesis": "DVT-CHIRPS-B",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "accion": [
+     "corregir_chirps_por_cuantiles"
+    ]
+   },
+   "mensaje": "No corrijo CHIRPS por cuantiles: no mejora las lluvias fuertes y empeora el total (Etapa B).",
+   "veredicto": "NO_CONFIRMADA",
+   "evidencia": "p99: −0,015 [−0,114; +0,142]; empeora el total",
+   "fuente": "scripts/hidro/RESULTADOS_SESGO_CHIRPS.md",
+   "issue": null
+  },
+  {
+   "id": "AB-DVT-CHIRPS-H1",
+   "hipotesis": "DVT-CHIRPS-H1",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "fuente": [
+     "CHIRPS"
+    ],
+    "uso": [
+     "evidencia_exactitud_sin_estaciones"
+    ]
+   },
+   "mensaje": "El acuerdo de CHIRPS con el IDEAM no es independiente (CHIRPS se calibra con estaciones): no prueba su exactitud donde no hay estaciones.",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "Correlación 0,98, demasiado buena para ser independiente",
+   "fuente": "scripts/hidro/RESULTADOS_NORMALES_CHIRPS.md",
+   "issue": null
+  },
+  {
+   "id": "AB-DVT-CUENCAS-156",
+   "hipotesis": "DVT-CUENCAS-156",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "area_de_cuenca"
+    ],
+    "admision": [
+     "no_admitida",
+     "sin_verificar"
+    ]
+   },
+   "mensaje": "No reporto el área de una cuenca delineada automáticamente que no pasó la admisión (cobertura, cauce identificado en tres radios y estabilidad de área): puede ser otro cauce (#156).",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "El filtro de admisión funciona: 7 de 26 con cobertura y solo Atrato y Putumayo admitidas; sin ajuste Putumayo daba 0,03 km²",
+   "fuente": "docs/investigacion/RESULTADOS_DELINEACION_CUENCAS_156.md",
+   "issue": 156
+  },
+  {
+   "id": "AB-DVT-SGC-UNGRD",
+   "hipotesis": "DVT-SGC-UNGRD",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "tema": [
+     "amenaza_movimientos_sgc"
+    ],
+    "region": [
+     "caribe"
+    ]
+   },
+   "mensaje": "En el Caribe el mapa de amenaza del SGC ordena poco los eventos reportados (AUC 0,59, sin intervalo).",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "AUC 0,76 [0,68; 0,85]; la pendiente p90 sola da 0,78; Caribe 0,59",
+   "fuente": "scripts/satelite/RESULTADOS_SGC_VS_UNGRD.md",
+   "issue": null
+  },
+  {
+   "id": "AB-DVT-SUSC-MUN",
+   "hipotesis": "DVT-SUSC-MUN",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "susceptibilidad_municipal"
+    ],
+    "region": [
+     "andina",
+     "pacifica"
+    ]
+   },
+   "mensaje": "El índice de susceptibilidad no concuerda con el SGC en la región Andina y es contrario en la Pacífica: ahí uso solo el mapa oficial.",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "AUC fuera de muestra 0,90; discrepa en Andina y es contrario en Pacífica",
+   "fuente": "scripts/satelite/RESULTADOS_SUSCEPTIBILIDAD_MUNICIPAL.md",
+   "issue": 131
+  },
+  {
+   "id": "AB-DVT-GEN-349-A1",
+   "hipotesis": "DVT-GEN-349-A1",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "tema": [
+     "susceptibilidad_municipal"
+    ],
+    "departamento": [
+     "Cundinamarca",
+     "Huila",
+     "Quindío"
+    ]
+   },
+   "mensaje": "En este departamento el modelo de susceptibilidad falla al validarlo dejándolo fuera (#349): use el mapa oficial y estudios locales.",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "0,827 agrupado frente a mediana 0,735 por departamento; solo 13 de 23 llegan a 0,7; la validación aleatoria infla 0,06 (B1)",
+   "fuente": "scripts/satelite/RESULTADOS_GENERALIZACION_DEPARTAMENTOS.md",
+   "issue": 349
+  },
+  {
+   "id": "AB-DVT-INDICE-VIAL",
+   "hipotesis": "DVT-INDICE-VIAL",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "uso": [
+     "priorizar_vias_terciarias"
+    ],
+    "indicador": [
+     "indice_geomorfometrico_I3"
+    ]
+   },
+   "mensaje": "El índice geomorfométrico vial no ordena mejor que la pendiente sola ni que el azar de forma detectable: no lo uso para priorizar tramos.",
+   "veredicto": "NO_CONFIRMADA",
+   "evidencia": "No supera a la pendiente sola (ΔAUC −0,095 [−0,386; +0,091])",
+   "fuente": "scripts/satelite/RESULTADOS_INDICE_VIAL.md",
+   "issue": 155
+  },
+  {
+   "id": "AB-DVT-V1",
+   "hipotesis": "DVT-V1",
+   "accion": "NO_PREDECIR",
+   "cuando": {
+    "indicador": [
+     "exposicion_vial"
+    ],
+    "uso": [
+     "focalizar_vivienda"
+    ]
+   },
+   "mensaje": "La exposición vial no predice viviendas dañadas fuera del Caribe (V1, ρ = 0,00): no la uso para focalizar.",
+   "veredicto": "NO_CONFIRMADA",
+   "evidencia": "ρ = 0,00 en 14 departamentos; no mejora la focalización",
+   "fuente": "scripts/satelite/RESULTADOS_V1.md",
+   "issue": null
+  },
+  {
+   "id": "AB-DVT-A4-SGC",
+   "hipotesis": "DVT-A4-SGC",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "tema": [
+     "aa_municipal"
+    ],
+    "discrepancia_a4_sgc": [
+     true
+    ]
+   },
+   "mensaje": "Para este municipio el Apéndice A-4 y la capa del SGC dan valores distintos y no está verificado cuál es el vigente: confirme con la curaduría.",
+   "veredicto": "DESCRIPTIVA",
+   "evidencia": "29 municipios con Aa o Av distinto; no se sabe cuál fuente es la vigente",
+   "fuente": "scripts/ingesta/nsr10/RESULTADOS_AUDITORIA_A4_VS_SGC.md",
+   "issue": 135
+  },
+  {
+   "id": "AB-DVT-INTENSIDAD-A4",
+   "hipotesis": "DVT-INTENSIDAD-A4",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "accion": [
+     "comparar_pga_sgc_con_aa"
+    ]
+   },
+   "mensaje": "El PGA «esperado» del SGC es otro producto, sin periodo de retorno documentado: no lo comparo con el Aa de la NSR-10.",
+   "veredicto": "DESCRIPTIVA",
+   "evidencia": "Ningún municipio con intensidad ≥ 8 en zona Baja; el PGA del SGC no es comparable con el Aa",
+   "fuente": "scripts/ingesta/nsr10/RESULTADOS_INTENSIDAD_VS_A4.md",
+   "issue": null
+  },
+  {
+   "id": "AB-DVT-AERO-332",
+   "hipotesis": "DVT-AERO-332",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "tema": [
+     "altura_aeronautica"
+    ]
+   },
+   "mensaje": "La capa de superficies aeronáuticas orienta y no autoriza: no reemplaza el permiso de la Aerocivil ni la licencia de construcción.",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "Las superficies de SKBQ solo alcanzan el borde sur (221 ha, casi todo bajo la cónica); obstáculos sin poder estadístico",
+   "fuente": "scripts/aeronautico/RESULTADOS_TECHO_AERONAUTICO_BAQ.md",
+   "issue": 332
+  },
+  {
+   "id": "AB-DVT-ACERO-262",
+   "hipotesis": "DVT-ACERO-262",
+   "accion": "NO_PREDECIR",
+   "cuando": {
+    "uso": [
+     "pronosticar_precio"
+    ],
+    "insumo": [
+     "acero"
+    ]
+   },
+   "mensaje": "Ningún modelo probado pronostica el precio del acero mejor que «igual al último mes» (#262, #266): doy el rango de variación, no un pronóstico.",
+   "veredicto": "NO_CONFIRMADA",
+   "evidencia": "Ningún modelo supera al ingenuo de forma preregistrada",
+   "fuente": "scripts/precios/RESULTADOS_ACERO_262.md",
+   "issue": 262
+  },
+  {
+   "id": "AB-RVI-HE5-274",
+   "hipotesis": "RVI-HE5-274",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "tema": [
+     "diafragma_rigido"
+    ],
+    "sistema": [
+     "muros",
+     "combinado",
+     "dual"
+    ]
+   },
+   "mensaje": "La equivalencia del diafragma rígido se midió solo en pórticos sin muros (HE5); con muros o núcleos la diferencia puede ser mayor.",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "2 de 162 con error ≥ 5 %; solo pórticos sin muros",
+   "fuente": "packages/motor-analisis/validacion/RESULTADOS_HE5_DIAFRAGMA.md",
+   "issue": 274
+  },
+  {
+   "id": "AB-RVI-330-LIC-V2",
+   "hipotesis": "RVI-330-LIC-V2",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "tema": [
+     "licuacion"
+    ],
+    "magnitud": [
+     "mw_menor_7"
+    ]
+   },
+   "mensaje": "Para sismos de Mw < 7 el motor de licuación no está medido (solo 2 sondeos en la base): el resultado no tiene validación en ese rango.",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "Sensibilidad 0,965 [0,93; 1,00]; especificidad 0,14; Mw < 7 sin medir (n = 2)",
+   "fuente": "docs/memoria_calculo/RESULTADOS_330_LICUACION_V2_NGL.md",
+   "issue": 330
+  }
+ ]
+}
