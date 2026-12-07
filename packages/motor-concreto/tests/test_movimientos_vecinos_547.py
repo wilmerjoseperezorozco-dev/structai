@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from src.movimientos_vecinos import (AVISO, RANKIN_ASENTAMIENTO_M, RANKIN_PENDIENTE, asentamiento, efecto_vecino,
-                                     pendiente_maxima, tamizado_rankin)
+                                     pendiente_maxima, tamizado_rankin, WAHLS, distorsion_columnas, umbrales_wahls)
 
 H = 8.0
 
@@ -104,3 +104,41 @@ def test_tamizado_en_el_vecino_usa_pendiente_maxima_y_asentamiento_maximo():
     r = efecto_vecino(H, "arena", 1.0, 10.0)                  # s0 = 24 mm, pendiente 0,024/16 = 1/667
     assert r.tamizado == tamizado_rankin(r.pendiente_maxima, r.asentamiento_maximo_m)
     assert r.tamizado.por_pendiente == 1 and r.tamizado.por_asentamiento == 2 and r.tamizado.categoria == 2
+
+
+# ---------------------------------------------------------------- F4c: distorsión angular (FHWA-NHI-10-034, p. 7-24, Tabla 7-8)
+def test_z5_tramo_lineal_distorsion_igual_a_pendiente_y_beta_cero():
+    r = distorsion_columnas(H, "arena", (2.0, 6.0, 9.0, 14.0))     # todo en el tramo 0–16 m: pendiente 0,024/16
+    assert all(d == pytest.approx(0.024 / 16.0, rel=1e-9) for d in r.distorsion_por_vano)
+    assert r.giro_rigido == pytest.approx(0.024 / 16.0, rel=1e-9) and r.beta_sin_giro_maxima == pytest.approx(0.0, abs=1e-15)
+
+
+def test_z5_cruzando_el_quiebre_de_la_curva_iii_a_mano():
+    # s0 = 0,08 m; meseta hasta 6 m; luego baja 0,008 por m hasta 16 m
+    r = distorsion_columnas(H, "arcilla_blanda", (2.0, 5.0, 8.0, 12.0))
+    s = [0.08, 0.08, 0.08 - 0.008 * 2.0, 0.08 - 0.008 * 6.0]
+    assert r.asentamientos_m == pytest.approx(tuple(s), rel=1e-9)
+    assert r.distorsion_por_vano == pytest.approx((0.0, (0.08 - s[2]) / 3.0, (s[2] - s[3]) / 4.0), rel=1e-9, abs=1e-15)
+    assert r.distorsion_maxima == pytest.approx(0.008, rel=1e-9) and r.vano_critico == (8.0, 12.0)
+    giro = (0.08 - s[3]) / 10.0
+    assert r.giro_rigido == pytest.approx(giro, rel=1e-9)
+    assert r.beta_sin_giro_maxima == pytest.approx(max(abs(0.0 - giro), abs((0.08 - s[2]) / 3.0 - giro), abs(0.008 - giro)),
+                                                   rel=1e-9)
+
+
+@pytest.mark.parametrize("u", sorted({u for u, _ in WAHLS}))
+def test_z6_umbrales_de_wahls_en_el_borde(u):
+    def contar(d):
+        # vecino con dos columnas a 1 m sobre un tramo lineal de pendiente d (arena: pendiente = s0/(2H))
+        return len(distorsion_columnas(H, "arena", (1.0, 2.0), asentamiento_pared_m=d * 2.0 * H).umbrales_wahls_alcanzados)
+    esperado = sum(v <= u for v, _ in WAHLS)
+    assert contar(u * (1 + 1e-12)) == esperado
+    assert contar(u * (1 - 1e-12)) == esperado - sum(v == u for v, _ in WAHLS)
+    assert len(umbrales_wahls(u)) == esperado                           # borde exacto: alcanzado
+
+
+def test_wahls_etiquetas_no_dicen_seguro_y_entradas_invalidas():
+    assert all("segur" not in e.lower() or "factor de seguridad" in e.lower() for _, e in WAHLS)
+    for cols in ((1.0,), (2.0, 2.0), (-1.0, 3.0)):
+        with pytest.raises(ValueError):
+            distorsion_columnas(H, "arena", cols)
