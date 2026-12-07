@@ -21,7 +21,7 @@ def _e(a, b, n=20.0, **kw):
 
 
 def _s(estratos, nf=0.0, **kw):
-    return SolicitudLicuacionSPT(**{**dict(amax_g=0.3, mw=7.5, nivel_freatico_m=nf, estratos=estratos), **kw})
+    return SolicitudLicuacionSPT(**{**dict(amax_g=0.3, mw=7.5, nivel_freatico_m=nf, estratos=estratos, metodo="v1_nceer"), **kw})
 
 
 def _v(estratos, nf=0.0, **kw):

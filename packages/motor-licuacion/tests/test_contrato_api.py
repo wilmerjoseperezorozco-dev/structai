@@ -12,7 +12,7 @@ import math
 import pytest
 from pydantic import ValidationError
 
-from src.contrato_api import EstratoSPT, SolicitudLicuacionSPT, licuacion_spt_contrato
+from src.contrato_api import AbstencionLicuacion, EstratoSPT, SolicitudLicuacionSPT, licuacion_spt_contrato
 
 
 def _estrato(**kw):
@@ -22,7 +22,7 @@ def _estrato(**kw):
 
 
 def _sol(**kw):
-    base = dict(amax_g=0.3, mw=7.5, nivel_freatico_m=2.0, estratos=[_estrato()])
+    base = dict(amax_g=0.3, mw=7.5, nivel_freatico_m=2.0, estratos=[_estrato()], metodo="v1_nceer")  # valores a mano de la v1
     base.update(kw)
     return SolicitudLicuacionSPT(**base)
 
@@ -48,15 +48,22 @@ def test_contrato_completo():
     assert any("SPT" in s for s in r.supuestos) and any("Kσ" in s or "Ksigma" in s for s in r.supuestos)
 
 
-def test_sin_nivel_freatico_no_hay_licuacion_y_se_declara():
-    r = licuacion_spt_contrato(_sol(nivel_freatico_m=None))
-    assert r.valor["lpi"] == 0.0 and r.valor["estratos"][0]["estado"] == "sin nivel freático: no saturado"
-    assert r.valor["fs_minimo"] is None and r.valor["clasificacion_lpi"] == "ninguno"
+def test_sin_nivel_freatico_se_abstiene():
+    # #330: un LPI de 0 por falta de dato se leería como "no licúa"; sin nivel freático el motor no responde.
+    for metodo in ("v1_nceer", "v2_bi2014"):
+        with pytest.raises(AbstencionLicuacion, match="nivel freático"):
+            licuacion_spt_contrato(_sol(nivel_freatico_m=None, metodo=metodo))
+
+
+def test_perfil_que_no_llega_al_nivel_freatico_se_abstiene():
+    with pytest.raises(AbstencionLicuacion, match="termina a 10 m"):
+        licuacion_spt_contrato(_sol(nivel_freatico_m=12.0))
 
 
 def test_estrato_sobre_el_nivel_freatico_no_se_evalua():
-    r = licuacion_spt_contrato(_sol(nivel_freatico_m=12.0))
-    assert r.valor["estratos"][0]["estado"] == "sobre el nivel freático" and r.valor["lpi"] == 0.0
+    seco, saturado = _estrato(z_base_m=5.0), _estrato(z_top_m=5.0, z_base_m=10.0)
+    r = licuacion_spt_contrato(_sol(nivel_freatico_m=6.0, estratos=[seco, saturado]))
+    assert r.valor["estratos"][0]["estado"] == "sobre el nivel freático" and r.valor["estratos"][1]["categoria"] == "evaluado"
 
 
 def test_finos_plasticos_no_se_evaluan_con_este_metodo():
@@ -123,3 +130,53 @@ def test_declara_los_limites_medidos_en_328():
     r = licuacion_spt_contrato(_sol())
     assert LIMITES_MEDIDOS_328 in r.supuestos
     assert "56 %" in LIMITES_MEDIDOS_328 and "finos ≥ 35 %" in LIMITES_MEDIDOS_328 and "no validación independiente" in LIMITES_MEDIDOS_328
+
+
+# ── v2 en la API (#330, aprobada por Wilmer 2026-12-07) ─────────────────────────────────────────────────────────────
+def test_v2_es_el_metodo_por_defecto_y_coincide_con_el_calculo_a_mano():
+    s = _sol()
+    s = SolicitudLicuacionSPT(**{**s.model_dump(), "metodo": "v2_bi2014", "estratos": [e.model_dump() for e in s.estratos]})
+    assert SolicitudLicuacionSPT(amax_g=0.3, mw=7.5, nivel_freatico_m=2.0, estratos=[_estrato()]).metodo == "v2_bi2014"
+    r = licuacion_spt_contrato(s)
+    c = r.valor["estratos"][0]["subcapas"][0]          # subcapa 2–3 m, centro 2,5 m
+    sv, sve, rd = 46.0, 46.0 - 9.81 * 0.5, 1.0 - 0.00765 * 2.5
+    dn = math.exp(1.63 + 9.7 / 3.01 - (15.7 / 3.01) ** 2)          # ΔN(FC = 3 %) ≈ 2·10⁻⁷
+    ncs = 15.0 + dn
+    msf = 1.0 + (1.09 + (ncs / 31.5) ** 2 - 1.0) * (8.64 * math.exp(-7.5 / 4.0) - 1.325)
+    crr = 1 / (34 - ncs) + ncs / 135 + 50 / (10 * ncs + 45) ** 2 - 1 / 200
+    csr = 0.65 * 0.3 * sv / sve * rd
+    assert c["k_sigma"] == 1.0                                     # σ'v = 41,1 kPa < Pa: Kσ no premia
+    assert c["msf"] == pytest.approx(msf, rel=1e-12) and c["fs"] == pytest.approx(crr * msf / csr, rel=1e-12)
+    assert r.valor["metodo"] == "v2_bi2014" and "Boulanger" in r.referencia_normativa
+
+
+def test_v2_aplica_k_sigma_en_profundidad():
+    profundo = _estrato(z_base_m=20.0)
+    r = licuacion_spt_contrato(_sol(metodo="v2_bi2014", estratos=[profundo]))
+    hondas = [c for c in r.valor["estratos"][0]["subcapas"] if c["sigma_v_efectivo_kpa"] > 101.325]
+    assert hondas and all(c["k_sigma"] < 1.0 for c in hondas)
+    c = hondas[-1]
+    ncs = r.valor["estratos"][0]["n1_60cs"]
+    cs = min(1.0 / (18.9 - 2.55 * math.sqrt(ncs)), 0.3)
+    assert c["k_sigma"] == pytest.approx(1.0 - cs * math.log(c["sigma_v_efectivo_kpa"] / 101.325), rel=1e-12)
+
+
+def test_memoria_de_calculo_cumple_el_contrato():
+    from contrato_motor.memoria_calculo import MemoriaCalculo
+    r = licuacion_spt_contrato(_sol(metodo="v2_bi2014"))
+    m = MemoriaCalculo(**r.valor["memoria_calculo"])
+    assert m.motor == "motor-licuacion" and m.no_verifica and m.datos_entrada and m.cargas
+    v = m.diseno[0].verificaciones
+    assert len(v) == len(r.valor["estratos"][0]["subcapas"])
+    assert all(x.cumple == (x.capacidad >= x.demanda) for x in v)
+    assert m.cumple is False                                       # FS < 1 en el perfil de referencia
+    assert m.resultados_analisis["lpi"] == r.valor["lpi"]
+
+
+def test_advertencias_mw_menor_7_finos_y_perfil_corto():
+    r = licuacion_spt_contrato(_sol(metodo="v2_bi2014", mw=6.5, estratos=[_estrato(finos_pct=40.0)]))
+    assert any("AB-RVI-330-LIC-V2" in a for a in r.advertencias)
+    assert any("64 de 65" in a for a in r.advertencias)
+    assert any("cota inferior" in a for a in r.advertencias) and r.en_borde_dominio
+    r = licuacion_spt_contrato(_sol(metodo="v2_bi2014", mw=7.5, estratos=[_estrato(z_base_m=20.0)]))
+    assert r.advertencias == []
