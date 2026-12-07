@@ -6,6 +6,8 @@ Evalúa alternativas de diseño, consulta requisitos técnicos y caracteriza el 
 
 **Desarrollada en Colombia, con una agenda de investigación para Sudamérica.**
 
+**Arquitectura: Razonamiento Verificable de Ingeniería (RVI).** *El lenguaje propone, la ecuación verifica, el ingeniero firma.* Un modelo de lenguaje entiende la pregunta y redacta la respuesta; los números los calculan motores deterministas con su numeral y su ecuación. El sistema responde con la norma del país correcto y pide el dato que falta en vez de inventarlo. [Principios, estado y límites](docs/IDENTIDAD_RVI.md)
+
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Explorar la investigación](docs/LINEAS_DE_INVESTIGACION.md)
 
 ## Un cálculo que puedes verificar
