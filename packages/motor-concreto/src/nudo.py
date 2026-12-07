@@ -35,6 +35,54 @@ PHI_NUDO = 0.85                                   # C.9.3.4(c)
 FACTOR_FY_PROBABLE = 1.25                         # C.21.7.2.1
 GAMMA_CONFINAMIENTO = {"cuatro_caras": 1.7, "tres_caras_o_dos_opuestas": 1.2, "otro": 1.0}   # C.21.7.4.1
 Confinamiento = Literal["cuatro_caras", "tres_caras_o_dos_opuestas", "otro"]
+FRACCION_CARA_CONFINADA = 0.75         # C.21.7.4.1 (pág. C-188) y C.21.7.3.2 (pág. C-187): ≥ 3/4 de la cara cubierta
+
+
+@dataclass(frozen=True)
+class VigasNudo:
+    """Anchos bw (mm) de las vigas que llegan a cada cara del nudo; None = no llega viga a esa cara (#559 N-03).
+
+    paralela_1/2: vigas en la dirección analizada (paralelas a hc); llegan a las caras de ancho bc.
+    ortogonal_1/2: vigas de la dirección ortogonal; llegan a las caras de ancho hc."""
+    paralela_1: Optional[float] = None
+    paralela_2: Optional[float] = None
+    ortogonal_1: Optional[float] = None
+    ortogonal_2: Optional[float] = None
+
+    def __post_init__(self):
+        for nombre in ("paralela_1", "paralela_2", "ortogonal_1", "ortogonal_2"):
+            v = getattr(self, nombre)
+            if v is not None:
+                _positivo(f"bw {nombre}", v)
+
+
+@dataclass(frozen=True)
+class CarasConfinadas:
+    confinamiento: Confinamiento
+    caras: tuple[bool, bool, bool, bool]       # paralela_1, paralela_2, ortogonal_1, ortogonal_2
+    detalle: str
+
+    @property
+    def n(self) -> int:
+        return sum(self.caras)
+
+
+def caras_confinadas(hc: float, bc: float, vigas: Optional[VigasNudo]) -> CarasConfinadas:
+    """Clasificación de C.21.7.4.1: una cara está confinada si la viga que llega cubre al menos 3/4 de ella.
+
+    Sin información de las vigas (vigas=None) el nudo se toma NO confinado (γ = 1,0): el lado seguro (#559 N-03)."""
+    _positivo("hc", hc), _positivo("bc", bc)
+    if vigas is None:
+        return CarasConfinadas("otro", (False,) * 4, "sin dimensiones de vigas: nudo no confinado (γ = 1,0)")
+    anchos = ((vigas.paralela_1, bc), (vigas.paralela_2, bc), (vigas.ortogonal_1, hc), (vigas.ortogonal_2, hc))
+    caras = tuple(bw is not None and bw >= FRACCION_CARA_CONFINADA * cara - 1e-9 for bw, cara in anchos)
+    n = sum(caras)
+    opuestas = (caras[0] and caras[1]) or (caras[2] and caras[3])
+    conf: Confinamiento = ("cuatro_caras" if n == 4 else
+                           "tres_caras_o_dos_opuestas" if n == 3 or (n == 2 and opuestas) else "otro")
+    det = ", ".join(f"{nom} {'—' if bw is None else f'{bw:.0f}'}/{cara:.0f} mm{' ✓' if c else ''}"
+                    for (bw, cara), c, nom in zip(anchos, caras, ("par1", "par2", "ort1", "ort2")))
+    return CarasConfinadas(conf, caras, f"{n} cara(s) con bw ≥ 0,75·cara: {det}")
 
 
 @dataclass(frozen=True)
@@ -85,28 +133,40 @@ def demanda_nudo(fy: float, as_neg_izq: float, as_pos_izq: float, as_neg_der: fl
     return fuerza - vcol_n
 
 
-def chequear_nudo(*, nivel: str, fc: float, fy: float, hc: float, bc: float, bw: float, confinamiento: Confinamiento,
+def chequear_nudo(*, nivel: str, fc: float, fy: float, hc: float, bc: float, bw: float,
                   as_neg_izq: float, as_pos_izq: float, as_neg_der: float = 0.0, as_pos_der: float = 0.0,
-                  vcol_n: float = 0.0, x: Optional[float] = None) -> ResultadoNudo:
-    """Cortante del nudo DES (C.21.7.2.1, C.21.7.4.1, C.9.3.4(c)). hc: dimensión de la columna paralela a la viga."""
+                  vcol_n: float = 0.0, x: Optional[float] = None, vigas: Optional[VigasNudo] = None,
+                  confinamiento: Optional[Confinamiento] = None) -> ResultadoNudo:
+    """Cortante del nudo DES (C.21.7.2.1, C.21.7.4.1, C.9.3.4(c)). hc: dimensión de la columna paralela a la viga.
+
+    #559 N-03: γ sale de la geometría (`vigas`, regla de 3/4 de C.21.7.4.1), no de una etiqueta. Sin `vigas` el nudo se
+    toma no confinado (γ = 1,0). `confinamiento` es opcional y solo se acepta si no supera lo que la geometría
+    demuestra; antes una columna de 500 mm con vigas de 200 mm se aceptaba como «cuatro_caras» (γ 1,7 en vez de 1,0)."""
     if nivel != "DES":
         raise ValueError("C.21.7 aplica solo a nudos de pórticos DES; en DMO la NSR-10 remite a C.11.10 (C.21.3.5.12), "
                          "que pide refuerzo transversal y no este chequeo de cortante")
-    if confinamiento not in GAMMA_CONFINAMIENTO:
+    if confinamiento is not None and confinamiento not in GAMMA_CONFINAMIENTO:
         raise ValueError(f"confinamiento '{confinamiento}' no válido: {tuple(GAMMA_CONFINAMIENTO)}")
     for nombre, v in (("f'c", fc), ("hc", hc), ("bc", bc), ("bw", bw)):
         _positivo(nombre, v)
-    # #559 N-03 (abierto): `confinamiento` lo declara el llamador; con un solo bw no se puede comprobar, porque las caras
-    # confinadas pueden ser las de las vigas de la otra dirección. El orquestador lo deriva con la regla de 3/4 (C.21.7.4.1).
+    clas = caras_confinadas(hc, bc, vigas)
+    if (vigas is not None and confinamiento is not None
+            and GAMMA_CONFINAMIENTO[confinamiento] > GAMMA_CONFINAMIENTO[clas.confinamiento]):
+        raise ValueError(f"confinamiento declarado '{confinamiento}' contradice la geometría ({clas.detalle}): "
+                         f"C.21.7.4.1 da '{clas.confinamiento}'")
     vu = demanda_nudo(fy, as_neg_izq, as_pos_izq, as_neg_der, as_pos_der, vcol_n)
     bj = ancho_efectivo(bc, hc, bw, x)
     aj = hc * bj
-    gamma = GAMMA_CONFINAMIENTO[confinamiento]
+    nota_conf = clas.detalle
+    if vigas is None and confinamiento not in (None, "otro"):
+        nota_conf += f"; se ignoró la etiqueta '{confinamiento}' porque no llegaron las dimensiones de las vigas"
+    gamma = GAMMA_CONFINAMIENTO[clas.confinamiento]
     vn = gamma * math.sqrt(fc) * aj
     phi_vn = PHI_NUDO * vn
     v = (Verificacion("Cortante del nudo φVn ≥ Vu", vu / 1000, phi_vn / 1000, "kN", phi_vn >= vu,
                       "C.21.7.4.1 / C.21.7.2.1 / C.9.3.4(c)",
-                      f"Vu con 1,25·fy en las vigas menos Vcol; Vn = {gamma}·√f'c·Aj, Aj = {hc:.0f}·{bj:.0f} mm²; φ = 0,85"),)
+                      f"Vu con 1,25·fy en las vigas menos Vcol; Vn = {gamma}·√f'c·Aj, Aj = {hc:.0f}·{bj:.0f} mm²; φ = 0,85; "
+                      f"{nota_conf}"),)
     return ResultadoNudo(vu, bj, aj, gamma, vn, phi_vn, phi_vn >= vu, v)
 
 
@@ -130,12 +190,13 @@ class RefuerzoNudo:
 
 def refuerzo_transversal_nudo(*, nivel: str, h: float, b: float, n_cara: int, dia: str, estribo: str, fc: float,
                               fyt: float, h_viga_min: float, cuatro_caras: bool, bw_max: float = 0.0,
-                              recubrimiento: float = 40.0) -> RefuerzoNudo:
+                              recubrimiento: float = 40.0, vigas: Optional[VigasNudo] = None) -> RefuerzoNudo:
     """Refuerzo transversal del nudo DES (C.21.7.3), con el mismo estribo y ganchos de la columna (una rama por barra).
 
     cuatro_caras: llegan vigas a los cuatro lados y cada una mide al menos 3/4 del ancho de la columna (C.21.7.3.2).
     bw_max: ancho de la viga más ancha; si supera la columna, sus barras pasan fuera del núcleo (C.21.7.3.3, fuera de
-    alcance: se reporta como verificación que no cumple)."""
+    alcance: se reporta como verificación que no cumple).
+    vigas: si llega, cuatro_caras=True exige que la geometría lo demuestre (h = lado paralelo a paralela_*; #559 N-03)."""
     from .columna import PASO_S, SeccionColumna, ash_requerido, so_des   # import local: columna no depende de nudo
     from .viga import AREA_MM2, DIAMETRO_MM, Materiales
 
@@ -145,6 +206,9 @@ def refuerzo_transversal_nudo(*, nivel: str, h: float, b: float, n_cara: int, di
     for nombre, v in (("h", h), ("b", b), ("f'c", fc), ("fyt", fyt), ("h_viga_min", h_viga_min)):
         _positivo(nombre, v)
     _no_negativo("bw_max", bw_max)
+    if vigas is not None and cuatro_caras and caras_confinadas(h, b, vigas).n < 4:
+        raise ValueError(f"cuatro_caras=True contradice la geometría ({caras_confinadas(h, b, vigas).detalle}): "
+                         "C.21.7.3.2 exige vigas en los cuatro lados con ancho ≥ 3/4 del de la columna")
     _no_negativo("recubrimiento", recubrimiento)
     if n_cara < 2:
         raise ValueError("n_cara debe ser ≥ 2")

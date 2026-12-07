@@ -25,6 +25,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from typing import Optional
 
 import numpy as np
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
@@ -116,7 +117,10 @@ async def analizar_nudo(
     bc:           float      = Form(500.0,description="Ancho de la columna bc [mm], perpendicular a la viga"),
     bw:           float      = Form(400.0,description="Ancho de la viga [mm] (la más ancha que llega al nudo)"),
     h_viga:       float      = Form(600.0,description="Altura de la viga [mm]: la menos alta en DES (C.21.7.3), la más alta en DMO (C.11.10.2)"),
-    confinamiento: str       = Form("otro", description="C.21.7.4.1: 'cuatro_caras', 'tres_caras_o_dos_opuestas' u 'otro' (una cara confina si la viga cubre ≥ 3/4 de ella)"),
+    confinamiento: Optional[str] = Form(None, description="Opcional (C.21.7.4.1). γ se clasifica con bw_otro_lado y bw_ortogonal_1/2; si declara más confinamiento del que la geometría demuestra se rechaza (422)"),
+    bw_otro_lado: Optional[float] = Form(None, description="Ancho de la viga de la misma dirección en la cara opuesta [mm]; vacío = no llega viga"),
+    bw_ortogonal_1: Optional[float] = Form(None, description="Ancho de una viga de la dirección ortogonal [mm]; vacío = no llega (cara no confinada)"),
+    bw_ortogonal_2: Optional[float] = Form(None, description="Ancho de la otra viga ortogonal [mm]; vacío = no llega (cara no confinada)"),
     as_neg_izq:   float      = Form(1136.0, description="As superior de la viga en una cara del nudo [mm²]"),
     as_pos_izq:   float      = Form(852.0,  description="As inferior de esa viga [mm²]"),
     as_neg_der:   float      = Form(0.0,    description="As superior de la viga de la cara opuesta [mm²]; 0 = nudo exterior"),
@@ -181,6 +185,7 @@ async def analizar_nudo(
         # Nudo con NSR-10 C.21.7 (#418 F3c)
         entrada = _nudo_c217.EntradaNudo(
             fc=fc, fy=fy, fyt=fyt, hc=hc, bc=bc, bw=bw, h_viga=h_viga, confinamiento=confinamiento,
+            bw_otro_lado=bw_otro_lado, bw_ortogonal_1=bw_ortogonal_1, bw_ortogonal_2=bw_ortogonal_2,
             as_neg_izq=as_neg_izq, as_pos_izq=as_pos_izq, as_neg_der=as_neg_der, as_pos_der=as_pos_der,
             vcol_kn=vcol_kN, n_cara=n_cara, dia_col=dia_col, estribo_col=estribo_col, recubrimiento=recubrimiento,
             dia_viga=dia_viga)

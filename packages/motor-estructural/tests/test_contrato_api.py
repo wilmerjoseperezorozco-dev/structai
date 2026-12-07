@@ -16,6 +16,7 @@ from src.vision_engine import InfracortexVisionSensor
 
 # caso A de F1: nudo interior 500×500 confinado en las cuatro caras, vigas 400×600 con As⁻ 1136 y As⁺ 852, Vcol 150 kN
 CASO_A = EntradaNudo(fc=28, fy=420, fyt=420, hc=500, bc=500, bw=400, h_viga=600, confinamiento="cuatro_caras",
+                     bw_otro_lado=400, bw_ortogonal_1=400, bw_ortogonal_2=400,       # #559 N-03: geometría de las 4 caras
                      as_neg_izq=1136, as_pos_izq=852, as_neg_der=1136, as_pos_der=852, vcol_kn=150)
 
 
@@ -40,7 +41,7 @@ def test_caso_a_cortante_y_refuerzo_c_21_7():
 
 
 def test_sin_cuatro_caras_pide_el_refuerzo_completo_c_21_7_3_1():
-    e = EntradaNudo(**{**CASO_A.__dict__, "confinamiento": "tres_caras_o_dos_opuestas"})
+    e = EntradaNudo(**{**CASO_A.__dict__, "confinamiento": "tres_caras_o_dos_opuestas", "bw_ortogonal_2": None})
     ch = verificar_nudo(e)
     assert (ch["s_nudo_mm"], ch["juegos_en_nudo"], ch["refuerzo_reducido_c21732"]) == (75, 8, False)
     assert ch["gamma"] == 1.2

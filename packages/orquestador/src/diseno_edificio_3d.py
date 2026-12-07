@@ -775,13 +775,18 @@ def nudos_des_3d(d, c: float, mat, rec: float, h_max_m: float, nx: int, ny: int,
                 if lados == 0:
                     continue
                 hc, bc = (c, cy) if direc == "x" else (cy, c)
+                lados_otra = ay if direc == "x" else ax
+                vigas = _nudo.VigasNudo(paralela_1=d.b, paralela_2=d.b if lados == 2 else None,
+                                        ortogonal_1=d.b if lados_otra >= 1 else None,
+                                        ortogonal_2=d.b if lados_otra == 2 else None)     # #559 N-03: γ por geometría
                 if lados == 2:
-                    r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=hc, bc=bc, bw=d.b, confinamiento=conf,
+                    r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=hc, bc=bc, bw=d.b, vigas=vigas,
+                                            confinamiento=conf,
                                             as_neg_izq=as_neg, as_pos_izq=as_pos, as_neg_der=as_neg, as_pos_der=as_pos,
                                             vcol_n=(mpr[0] + mpr[1]) / h_max_m * 1000)
                 else:
-                    r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=hc, bc=bc, bw=d.b, confinamiento=conf,
-                                            as_neg_izq=as_neg, as_pos_izq=as_pos, vcol_n=max(mpr) / h_max_m * 1000)
+                    r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=hc, bc=bc, bw=d.b, vigas=vigas,
+                                            confinamiento=conf, as_neg_izq=as_neg, as_pos_izq=as_pos, vcol_n=max(mpr) / h_max_m * 1000)
                 if r.utilizacion > peor:
                     tipo = {4: "interior", 3: "de borde", 2: "de esquina" if ax == ay == 1 else "de borde"}.get(ax + ay, "extremo")
                     peor, donde = r.utilizacion, f"nudo {tipo}, dirección {direc}, γ = {r.gamma:g}"

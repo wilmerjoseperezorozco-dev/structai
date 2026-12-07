@@ -30,8 +30,8 @@ _REF_ESPECTRO = ("NSR-10 A.2.6 (espectro elástico de diseño), A.4.2 (periodo a
 _REF_NUDO = "NSR-10 C.21.7.2.1 (fuerzas en el nudo), C.21.7.4.1 (resistencia del nudo), C.9.3.4(c) (φ en nudos)"
 _ADV_DEMANDA = ("Esta demanda de plantilla (cargas tributarias de una columna) no es el cortante del nudo: el nudo se "
                 "verifica con 1.25·fy·As de las vigas (C.21.7.2.1).")
-_ADV_CONFINAMIENTO = ("γ depende del confinamiento que usted declara: una cara confina solo si la viga cubre al menos 3/4 "
-                      "de ella (C.21.7.4.1). Declarar más caras de las reales sobrestima la resistencia.")
+_ADV_CONFINAMIENTO = ("γ se clasifica con los anchos de las vigas que usted da: una cara confina solo si la viga cubre al "
+                      "menos 3/4 de ella (C.21.7.4.1). Sin vigas ortogonales esas caras cuentan como no confinadas.")
 _ADV_FIRMA = "La verificación orienta y no autoriza: el diseño del nudo lo hace y lo firma el ingeniero."
 _ADV_ZONA = ("Amenaza sísmica fija del Atlántico (Aa = 0.15, Av = 0.20) y un solo perfil de suelo: no use este "
              "resultado en otro municipio ni sin el estudio de suelos.")
@@ -56,7 +56,10 @@ def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str
         adv_xi = ["Amortiguamiento distinto de 5 %: solo con un estudio de aislamiento o disipación que lo respalde."]
     sup_nudo = [f"f'c = {e.fc:g} MPa (peso normal), fy = {e.fy:g} MPa, fyt = {e.fyt:g} MPa",
                 f"columna {e.hc:g} × {e.bc:g} mm (hc paralela a la viga), viga bw = {e.bw:g} mm, h = {e.h_viga:g} mm",
-                f"confinamiento declarado: {e.confinamiento}",
+                "vigas por cara (bw, mm): " + ", ".join(
+                    f"{n} {'—' if v is None else f'{v:g}'}" for n, v in (("otro lado", e.bw_otro_lado),
+                                                                       ("ortogonal 1", e.bw_ortogonal_1),
+                                                                       ("ortogonal 2", e.bw_ortogonal_2))),
                 "viga centrada en la columna" if e.x_mm is None else f"eje de la viga a {e.x_mm:g} mm del lado de la columna",
                 f"Vcol = {e.vcol_kn:g} kN dado por el usuario" + (" (0: lado seguro)" if e.vcol_kn == 0 else "")]
 
@@ -98,7 +101,7 @@ def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str
             referencia_normativa="NSR-10 C.21.7.3.1, C.21.7.3.2, C.21.7.3.3, C.21.6.4.2, C.21.6.4.3, C.21.6.4.4(b), C.21.6.4.7",
             supuestos=[f"estribo #{e.estribo_col} de la columna con una rama en cada una de las {e.n_cara} barras #{e.dia_col} "
                        "por cara", f"recubrimiento libre {e.recubrimiento:g} mm",
-                       "la reducción de C.21.7.3.2 se aplica solo si el confinamiento declarado es «cuatro_caras»"],
+                       "la reducción de C.21.7.3.2 se aplica solo si la geometría muestra vigas en las cuatro caras con bw ≥ 3/4 de la columna"],
             en_borde_dominio=False,
             advertencias=["Los juegos se cuentan dentro de la altura de la viga menos alta, del lado seguro.", _ADV_FIRMA])
     else:

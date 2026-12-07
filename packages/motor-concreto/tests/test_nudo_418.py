@@ -8,11 +8,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest
 
-from src.nudo import GAMMA_CONFINAMIENTO, PHI_NUDO, ancho_efectivo, chequear_nudo, demanda_nudo
+from src.nudo import GAMMA_CONFINAMIENTO, PHI_NUDO, VigasNudo, ancho_efectivo, chequear_nudo, demanda_nudo
 
 
 def test_caso_a_interior_cuatro_caras_c_21_7_4_1():
     r = chequear_nudo(nivel="DES", fc=28, fy=420, hc=500, bc=500, bw=400, confinamiento="cuatro_caras",
+                      vigas=VigasNudo(400, 400, 400, 400),          # 400 ≥ 0,75·500 = 375 en las cuatro caras (#559 N-03)
                       as_neg_izq=1136, as_pos_izq=852, as_neg_der=1136, as_pos_der=852, vcol_n=150_000)
     assert r.vu_n == pytest.approx(893_700, rel=1e-9)
     assert r.bj_mm == 500 and r.aj_mm2 == 250_000
@@ -22,6 +23,7 @@ def test_caso_a_interior_cuatro_caras_c_21_7_4_1():
 
 def test_caso_b_exterior_tres_caras_c_21_7_2_1():
     r = chequear_nudo(nivel="DES", fc=28, fy=420, hc=400, bc=400, bw=300, confinamiento="tres_caras_o_dos_opuestas",
+                      vigas=VigasNudo(300, None, 300, 300),         # nudo exterior: 300 ≥ 0,75·400 en tres caras
                       as_neg_izq=1704, as_pos_izq=852, vcol_n=100_000)
     assert r.vu_n == pytest.approx(794_600, rel=1e-9)
     assert r.bj_mm == 400

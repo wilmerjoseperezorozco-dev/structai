@@ -41,7 +41,6 @@ class EntradaNudo:
     bc: float                     # mm, dimensión de la columna perpendicular a la viga
     bw: float                     # mm, ancho de la viga (la más ancha si hay varias)
     h_viga: float                 # mm, viga menos alta en DES (C.21.7.3); la más alta en DMO (C.11.10.2)
-    confinamiento: str            # cuatro_caras | tres_caras_o_dos_opuestas | otro (C.21.7.4.1)
     as_neg_izq: float             # mm², acero superior de la viga a un lado
     as_pos_izq: float             # mm², acero inferior de la viga a ese lado
     as_neg_der: float = 0.0       # mm², viga del otro lado (0 = nudo exterior)
@@ -53,6 +52,16 @@ class EntradaNudo:
     estribo_col: str = "3"        # número del estribo de la columna
     recubrimiento: float = 40.0   # mm, libre al estribo
     dia_viga: str = "6"           # número de la barra longitudinal de la viga (anclaje con gancho, #516)
+    # #559 N-03: geometría de las vigas en las cuatro caras para clasificar el confinamiento (C.21.7.4.1, regla de 3/4).
+    # None = no llega viga a esa cara; sin vigas ortogonales esas caras cuentan como no confinadas.
+    bw_otro_lado: Optional[float] = None      # mm, viga de la misma dirección al otro lado (nudo interior)
+    bw_ortogonal_1: Optional[float] = None    # mm, vigas de la dirección ortogonal (llegan a las caras de ancho hc)
+    bw_ortogonal_2: Optional[float] = None
+    confinamiento: Optional[str] = None       # opcional: solo se acepta si no supera lo que demuestra la geometría
+
+    def vigas(self, nd):
+        return nd.VigasNudo(paralela_1=self.bw, paralela_2=self.bw_otro_lado,
+                            ortogonal_1=self.bw_ortogonal_1, ortogonal_2=self.bw_ortogonal_2)
 
 
 def _verifs(vs) -> list[dict]:
@@ -65,13 +74,16 @@ def verificar_nudo(e: EntradaNudo, nivel: str = "DES") -> dict:
     Ambos: anclaje con gancho en el nudo exterior (C.21.7.5.1 / C.12.5). ValueError si una entrada no es válida."""
     nd = _nudo_mod()
     if nivel == "DES":
-        c = nd.chequear_nudo(nivel=nivel, fc=e.fc, fy=e.fy, hc=e.hc, bc=e.bc, bw=e.bw, confinamiento=e.confinamiento,
+        vigas = e.vigas(nd)
+        c = nd.chequear_nudo(nivel=nivel, fc=e.fc, fy=e.fy, hc=e.hc, bc=e.bc, bw=e.bw, vigas=vigas,
+                             confinamiento=e.confinamiento,
                              as_neg_izq=e.as_neg_izq, as_pos_izq=e.as_pos_izq, as_neg_der=e.as_neg_der,
                              as_pos_der=e.as_pos_der, vcol_n=e.vcol_kn * 1000.0, x=e.x_mm)
+        bw_max = max(x for x in (e.bw, e.bw_otro_lado, e.bw_ortogonal_1, e.bw_ortogonal_2) if x is not None)
         r = nd.refuerzo_transversal_nudo(nivel=nivel, h=e.hc, b=e.bc, n_cara=e.n_cara, dia=e.dia_col,
                                          estribo=e.estribo_col, fc=e.fc, fyt=e.fyt, h_viga_min=e.h_viga,
-                                         cuatro_caras=e.confinamiento == "cuatro_caras", bw_max=e.bw,
-                                         recubrimiento=e.recubrimiento)
+                                         cuatro_caras=nd.caras_confinadas(e.hc, e.bc, vigas).n == 4, bw_max=bw_max,
+                                         recubrimiento=e.recubrimiento, vigas=vigas)
     elif nivel == "DMO":
         c = None
         r = nd.refuerzo_transversal_nudo_dmo(h=e.hc, b=e.bc, n_cara=e.n_cara, dia=e.dia_col, estribo=e.estribo_col,
