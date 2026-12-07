@@ -159,7 +159,7 @@ class Secuencia:
 
 
 def etapas(caso: CasoPantalla, niveles_m: tuple[float, ...], sobreexcavacion_m: float, fs_pasivo: float, *,
-           factor_longitud: float) -> Secuencia:
+           factorizar: str, factor_longitud: float) -> Secuencia:
     niv = tuple(sorted(niveles_m))
     if sobreexcavacion_m < 0 or not niv or niv[-1] >= caso.altura_m:
         raise ValueError("sobreexcavación >= 0 y apoyos sobre el fondo final")
@@ -168,11 +168,11 @@ def etapas(caso: CasoPantalla, niveles_m: tuple[float, ...], sobreexcavacion_m: 
     for k, d in enumerate(prof):
         c = dataclasses.replace(caso, altura_m=d)
         if k == 0:
-            r = dimensionar_voladizo(c, fs_pasivo, factor_longitud=factor_longitud)
+            r = dimensionar_voladizo(c, fs_pasivo, factorizar=factorizar, factor_longitud=factor_longitud)
             out.append(Etapa(1, d, None, r))
         else:
             a = niv[k - 1]
-            out.append(Etapa(k + 1, d, a, dimensionar_un_apoyo(c, a, fs_pasivo, factor_longitud=factor_longitud)))
+            out.append(Etapa(k + 1, d, a, dimensionar_un_apoyo(c, a, fs_pasivo, factorizar=factorizar, factor_longitud=factor_longitud)))
     ok = [e for e in out if not e.resultado.sin_solucion]
     em = max(ok, key=lambda e: e.resultado.momento_max_knm_por_m).numero if ok else None
     eh = max(ok, key=lambda e: e.resultado.longitud_total_m).numero if ok else None

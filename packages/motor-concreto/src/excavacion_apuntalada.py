@@ -12,7 +12,7 @@ import numpy as np
 from scipy.optimize import brentq
 
 from .numerico import trapezoid
-from .excavacion_contencion import _presiones
+from .excavacion_contencion import _presiones, _validar_factorizar
 from .excavacion_estabilidad import SueloExc
 
 
@@ -25,16 +25,17 @@ class PantallaApoyada:
     sin_solucion: bool
 
 
-def _momento_neto_apoyo(suelo: SueloExc, h: float, d: float, a: float, q: float, fs_pasivo: float) -> float:
-    z, act, pas = _presiones(suelo, h, d, q, fs_pasivo)
+def _momento_neto_apoyo(suelo: SueloExc, h: float, d: float, a: float, q: float, fs_pasivo: float, factorizar: str) -> float:
+    z, act, pas = _presiones(suelo, h, d, q, fs_pasivo, factorizar)
     return float(trapezoid((act - pas) * (z - a), z))           # >0: el activo vence al pasivo (la pantalla gira hacia la excavación)
 
 
-def dimensionar_apuntalada(suelo: SueloExc, altura: float, prof_apoyo: float, sobrecarga_kpa: float, fs_pasivo: float, *, factor_longitud: float) -> PantallaApoyada:
+def dimensionar_apuntalada(suelo: SueloExc, altura: float, prof_apoyo: float, sobrecarga_kpa: float, fs_pasivo: float, *, factorizar: str, factor_longitud: float) -> PantallaApoyada:
     if altura <= 0 or not 0.0 <= prof_apoyo < altura or sobrecarga_kpa < 0 or fs_pasivo < 1.0 or factor_longitud < 1.0:
         raise ValueError("altura > 0, 0 <= prof_apoyo < altura, sobrecarga >= 0, fs_pasivo >= 1, factor_longitud >= 1")
+    _validar_factorizar(factorizar)
 
-    def f(d): return _momento_neto_apoyo(suelo, altura, d, prof_apoyo, sobrecarga_kpa, fs_pasivo)
+    def f(d): return _momento_neto_apoyo(suelo, altura, d, prof_apoyo, sobrecarga_kpa, fs_pasivo, factorizar)
     lo, hi = 1e-3, 20.0 * altura
     if f(lo) <= 0:
         d = lo                                                       # el activo no mueve el apoyo: basta el empotramiento mínimo del tramo numérico
@@ -43,7 +44,7 @@ def dimensionar_apuntalada(suelo: SueloExc, altura: float, prof_apoyo: float, so
     else:
         d = brentq(f, lo, hi)
     d_total = d * factor_longitud
-    z, act, pas = _presiones(suelo, altura, d, sobrecarga_kpa, fs_pasivo)
+    z, act, pas = _presiones(suelo, altura, d, sobrecarga_kpa, fs_pasivo, factorizar)
     dz = np.diff(z)
     carga = 0.5 * ((act - pas)[1:] + (act - pas)[:-1]) * dz
     reaccion = float(carga.sum())                                    # equilibrio horizontal: fuerza neta que toma el apoyo

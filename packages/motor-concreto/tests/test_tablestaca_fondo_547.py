@@ -82,7 +82,7 @@ def test_revisar_sifonamiento_desde_la_pantalla_de_f1():
     from src.tablestaca import CasoPantalla, Estrato, dimensionar_un_apoyo
     from src.tablestaca_fondo import revisar_sifonamiento
     caso = CasoPantalla((Estrato(30.0, 18.0, 0.0, 32.0, 20.0),), 5.0, 10.0, 1.0, 5.0)
-    r = dimensionar_un_apoyo(caso, 1.0, 1.5, factor_longitud=1.2)
+    r = dimensionar_un_apoyo(caso, 1.0, 1.5, factorizar="kp", factor_longitud=1.2)
     s = revisar_sifonamiento(caso, r)
     assert s.dh_m == pytest.approx(4.0) and s.hincado_m == pytest.approx(r.empotramiento_m)
     assert s.fs_prisma == pytest.approx(sifonamiento(r.empotramiento_m, 4.0, 20.0).fs_prisma)
