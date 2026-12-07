@@ -79,6 +79,7 @@ Cada regla dice cómo se verifica. **Auto** = el CI falla si se rompe. **Revisi�
 1. Mergear solo los PR que el responsable nombra.
 2. De a uno cuando tocan archivos generados (R9): mergear, actualizar el siguiente con master, esperar el CI y mergear.
 3. Después del despliegue, revisar §4.
+4. Un motor graduado o una versión nueva de un motor graduado se publica solo con su paquete de evidencia (`docs/evidencia/`, #613). El CI lo verifica, y el paso a VIGENTE exige revisión humana enlazada.
 
 ### 3.8 RAG e ingesta
 Siguen las reglas de `CLAUDE.md`: verificar la vigencia de la norma antes de ingerir, comprobar con una consulta real de recuperación y correr las baterías `test_rag_*_regresion.py`.

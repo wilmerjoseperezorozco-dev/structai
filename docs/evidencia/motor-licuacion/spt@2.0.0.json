@@ -1,0 +1,58 @@
+{
+ "motor": "motor-licuacion/spt",
+ "version": "2.0.0",
+ "estado": "CANDIDATA",
+ "hipotesis": "RVI-330-LIC-V2",
+ "codigo": [
+  {
+   "ruta": "packages/motor-licuacion/src/spt.py",
+   "sha256": "483f907e993e2b4e0176fcb63715ba48ca72ad0f9658e8c56346c274ea7a8289"
+  },
+  {
+   "ruta": "packages/motor-licuacion/src/contrato_api.py",
+   "sha256": "ceb7f7185b0fc2eaa20cd7b0e65d7576188a98779c94ee7d9d9ed4e94f0188ed"
+  }
+ ],
+ "datos": [],
+ "config": [
+  {
+   "objeto": "packages/motor-licuacion/src/contrato_api.py:METODO_POR_DEFECTO",
+   "sha256": "98c11cc7735a2dbc251eeb99dcccd50a986073b378e777463d14732f3e84043f"
+  },
+  {
+   "objeto": "packages/motor-licuacion/src/spt.py:FINOS_ADVERTENCIA_PCT",
+   "sha256": "7269310039810b5f32cfdd368b49589df6a44f506af54979167a0e275be23c88"
+  },
+  {
+   "objeto": "packages/motor-licuacion/src/spt.py:N_NO_LICUABLE",
+   "sha256": "8847a68e8990c36cb915a807e23baeeeac7b6fc7b85fb2375539a45332cf921b"
+  },
+  {
+   "objeto": "packages/motor-licuacion/src/spt.py:Z_MAX_M",
+   "sha256": "8847a68e8990c36cb915a807e23baeeeac7b6fc7b85fb2375539a45332cf921b"
+  }
+ ],
+ "norma": [],
+ "norma_nota": "Método de literatura (Boulanger e Idriss 2014 sobre la curva CRR de NCEER, Youd et al. 2001); la NSR-10 Título H (H.4 y H.9) se cita como marco; numeral y página por verificar en el PDF local antes de pasar a VIGENTE.",
+ "evaluacion": {
+  "informe": {
+   "ruta": "docs/memoria_calculo/RESULTADOS_330_LICUACION_V2_NGL.md",
+   "sha256": "4e7dcbb53dcf06ce2ea42479f4547cfd56fa35b92d7f836d6853a68d4912727a"
+  },
+  "metrica": "sensibilidad y especificidad en 107 sondeos NGL (7 sismos; Chi-Chi y Kocaeli 94 %)",
+  "valor": "sensibilidad 0,965 (82/85), IC95 [0,93; 1,00]; especificidad 0,14 (3/22)",
+  "linea_base": "M0: v1 NCEER (Youd et al. 2001)",
+  "comparacion": "V2 − M0 en sensibilidad: +0,024, IC95 [0; 0,40]; especificidad igual (0,136). Mw < 7 sin medir (n = 2)"
+ },
+ "ambito": {
+  "metodo": "SPT, arenas y limos no plásticos con (N1)60cs < 30",
+  "profundidad": "≤ 30 m",
+  "magnitud": "Mw 5–9,5; Mw < 7 advierte (no medido)",
+  "datos_minimos": "nivel freático y perfil por debajo de él; si faltan, se abstiene"
+ },
+ "revision_humana": null,
+ "sustituye": "motor-licuacion/spt@1.0.0",
+ "notas": [
+  "Integrada a la API como método por defecto en el PR #600 con aprobación de Wilmer en el chat (2026-12-07); falta enlazar la revisión en GitHub para VIGENTE (#613)."
+ ]
+}
