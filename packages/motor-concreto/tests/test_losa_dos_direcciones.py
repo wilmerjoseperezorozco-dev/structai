@@ -228,9 +228,15 @@ def test_propiedades_300_placas():
             for i in range(1, n + 1):
                 pos = por_ubic[f"vano {i}, positivo"][0].mu_total_kn_m
                 assert pos + (neg[i] + neg[i + 1]) / 2 >= mo[i] * (1 - 1e-9)   # C.13.6.2.2
+        # #559 F-01: antes `cumple` se comparaba con los esfuerzos que publica el mismo cálculo (tautología). Ahora φvc
+        # sale de C.11.11.2.1 con las dimensiones de la solicitud y vu,máx se acota por abajo con el cortante directo.
+        beta = max(s.columna_c1_mm, s.columna_c2_mm) / min(s.columna_c1_mm, s.columna_c2_mm)
         for c in v.punzonamiento:
-            assert c.cumple == (c.vu_max_mpa <= c.phi_vc_mpa + 1e-12)
-            assert c.relacion_capacidad == pytest.approx(c.phi_vc_mpa / c.vu_max_mpa)
+            alfa_s = {"interior": 40, "borde": 30, "esquina": 20}[c.tipo]
+            phi_vc = 0.75 * min(0.17 * (1 + 2 / beta), 0.083 * (alfa_s * c.d_mm / c.bo_mm + 2), 0.33) * math.sqrt(s.fc_mpa)
+            assert c.phi_vc_mpa == pytest.approx(phi_vc, rel=1e-9)
+            assert c.vu_max_mpa >= c.vu_kn * 1000 / (c.bo_mm * c.d_mm) * (1 - 1e-9)
+            assert c.cumple == (c.vu_max_mpa <= phi_vc * (1 + 1e-12))
         factibles += v.factible
         # subir h no baja φvn/vu
         mas = losa_dos_direcciones(s.model_copy(update={"espesor_mm": h + 20})).valor
@@ -359,3 +365,24 @@ def test_l06_luces_iguales_a_la_columna_no_dan_vu_negativo():
     assert not v.factible
     assert all(c.vu_kn > 0 and c.relacion_capacidad > 0 for c in v.punzonamiento)
     assert "sección crítica" in v.motivo_no_factible or v.metodo == "no aplica"
+
+
+def test_f01_punzonamiento_interior_3x3_valores_literales():
+    """#559 F-01: columna interior (2, 2) de la placa 3×3 de 6×6 m, f'c = 21, columnas 400×400, h = 190 mm, valores a mano:
+      wu = 1,2·(23,52·0,19 + 1,5) + 1,6·1,8 = 7,16256 + 2,88 = 10,04256 kN/m² (B.2.4-2)
+      capas: exterior #3, interior #4 ⇒ d = 190 − 20 − 0,75·9,5 − 0,25·12,7 = 159,70 mm (L-01)
+      b = 400 + 159,7 = 559,7 mm; bo = 4·559,7 = 2 238,8 mm (C.11.11.1.2)
+      Vu = 10,04256·(36 − 0,5597²) = 358,386 kN
+      M (C.13-7) = 0,07·[(7,16256 + 0,5·2,88)·6·5,6² − 7,16256·6·5,6²] = 18,9665 kN·m; γv = 0,40 (C.13-1, C.11-37)
+      Jc = d·b³/6 + b·d³/6 + d·b·b²/2 = 1,90472·10¹⁰ mm⁴
+      vu,máx = 358 386/(2 238,8·159,7) + 0,40·18,9665·10⁶·279,85/1,90472·10¹⁰ = 1,1138 MPa
+      φvc = 0,75·mín(0,17·3; 0,083·(40·159,7/2 238,8 + 2) = 0,4028; 0,33)·√21 = 0,75·0,33·4,5826 = 1,1342 MPa (C.11.11.2.1)
+      1,1138 ≤ 1,1342 ⇒ cumple con relación 1,0183."""
+    v = losa_dos_direcciones(SolicitudLosaDosDirecciones(luces_x_m=[6, 6, 6], luces_y_m=[6, 6, 6], **BASE)).valor
+    c = next(x for x in v.punzonamiento if (x.eje_x, x.eje_y) == (2, 2))
+    assert v.wu_kn_m2 == pytest.approx(10.04256, abs=1e-5)
+    assert c.d_mm == pytest.approx(159.70, abs=0.005) and c.bo_mm == pytest.approx(2238.8, abs=0.05)
+    assert c.vu_kn == pytest.approx(358.386, abs=0.001)
+    assert c.vu_max_mpa == pytest.approx(1.1138, abs=1e-4)
+    assert c.phi_vc_mpa == pytest.approx(1.1342, abs=1e-4)
+    assert c.cumple and c.relacion_capacidad == pytest.approx(1.0183, abs=1e-4)
