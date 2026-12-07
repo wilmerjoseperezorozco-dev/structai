@@ -111,3 +111,12 @@ def test_cada_candidato_trae_sus_rasgos_geometricos(familia, forma):
     """Los rasgos (parámetros de la sección) alimentan el arnés de F2 y la futura F3; deben ser positivos y finitos."""
     for c in op.candidatos(familia, forma, M)[:50]:
         assert c.rasgos and all(math.isfinite(x) and x >= 0 for x in c.rasgos)
+
+
+@pytest.mark.parametrize("d,l", [(math.nan, 100.0), (100.0, math.inf), (-math.inf, 10.0)])
+def test_cargas_no_finitas_se_rechazan_559(d, l):
+    """#559 lote 2a C-01: antes devolvía None ("ninguna sección resiste") con D o L no finitos."""
+    with pytest.raises(ValueError, match="finitos"):
+        op.demanda("concreto", d, l)
+    with pytest.raises(ValueError, match="finitos"):
+        op.optimo("concreto", "rectangular", 3.0, 1.0, d, l, op.Materiales())
