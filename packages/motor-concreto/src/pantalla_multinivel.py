@@ -42,7 +42,7 @@ N_MALLA = 20001
 # ---------------------------------------------------------------- envolventes aparentes
 @dataclass(frozen=True)
 class Envolvente:
-    tipo: str                       # "arena" | "arcilla_blanda" | "arcilla_firme"
+    tipo: str                       # "arena" | "arcilla_blanda" | "arcilla_blanda_gec4" | "arcilla_firme"
     altura_m: float
     z: np.ndarray = field(repr=False)
     p_kpa: np.ndarray = field(repr=False)
@@ -83,6 +83,45 @@ def envolvente_arcilla_blanda(altura_m: float, gamma: float, su_kpa: float, sobr
     z = _malla(h, 0.25 * h, nf_m, None if nf_m is None else nf_m + p_max / GAMMA_AGUA)
     p = np.maximum(np.minimum(z / (0.25 * h), 1.0) * p_max, _agua(z, nf_m))
     return Envolvente("arcilla_blanda", h, z, p, float(p.max()), float(trapezoid(p, z)))
+
+
+# ---------------------------------------------------------------- F3b (#554): Henkel (1971) según FHWA GEC 4
+# FHWA-IF-99-015 (1999): Ec. 9 y Fig. 23c (p. 50), §5.2.6 y Ec. 11–12 (p. 57–58), Fig. 29 (p. 59). Solo números con cita.
+NS_ARCILLA_FIRME = 4.0          # Ns < 4: arcilla firme a dura (envolvente_arcilla_firme)
+NS_HENKEL = 5.14                # Ns > 5,14: Henkel; entre 4 y 5,14, KA constante
+KA_TRANSICION = 0.22
+
+
+def ka_henkel(altura_m: float, gamma: float, su_kpa: float, su_base_kpa: float, d_m: float) -> float:
+    """Ec. 12: KA = 1 − 4Su/(γH) + 2√2 (d/H)(1 − 5,14 Sub/(γH)). d: profundidad de la superficie de falla bajo el fondo."""
+    if altura_m <= 0 or gamma <= 0 or su_kpa <= 0 or su_base_kpa <= 0 or d_m < 0:
+        raise ValueError("altura, gamma, Su y Sub > 0; d >= 0")
+    gh = gamma * altura_m
+    return 1.0 - 4.0 * su_kpa / gh + 2.0 * math.sqrt(2.0) * (d_m / altura_m) * (1.0 - 5.14 * su_base_kpa / gh)
+
+
+def ka_gec4(altura_m: float, gamma: float, su_kpa: float, su_base_kpa: float, d_m: float) -> tuple[float, float, str]:
+    """(KA, Ns, régimen). Ns = γH/Sub (Ec. 9: Su bajo el fondo). 4 < Ns < 5,14 → 0,22; Ns ≥ 5,14 → Henkel."""
+    ka_h = ka_henkel(altura_m, gamma, su_kpa, su_base_kpa, d_m)
+    ns = gamma * altura_m / su_base_kpa
+    if ns <= NS_ARCILLA_FIRME:
+        raise ValueError(f"Ns = {ns:.3f} <= 4: arcilla firme a dura, usar envolvente_arcilla_firme")
+    if ns < NS_HENKEL:
+        return KA_TRANSICION, ns, "transicion"
+    return ka_h, ns, "henkel"
+
+
+def envolvente_arcilla_blanda_gec4(altura_m: float, gamma: float, su_kpa: float, su_base_kpa: float, d_m: float,
+                                   nf_m: float | None = None) -> Envolvente:
+    """Fig. 23c con el KA de `ka_gec4`: p = KA·γH, subida lineal en el 0,25H superior. Sin sobrecarga (la Ec. 12 no la
+    incluye) y sin el piso de 0,3γH de `envolvente_arcilla_blanda` (no está en la Fig. 23c). Válido con Su y Sub
+    constantes; si no, equilibrio límite (§5.7.3, fuera de alcance)."""
+    ka, _, _ = ka_gec4(altura_m, gamma, su_kpa, su_base_kpa, d_m)
+    h = altura_m
+    p_max = ka * gamma * h
+    z = _malla(h, 0.25 * h, nf_m, None if nf_m is None else nf_m + p_max / GAMMA_AGUA)
+    p = np.maximum(np.minimum(z / (0.25 * h), 1.0) * p_max, _agua(z, nf_m))
+    return Envolvente("arcilla_blanda_gec4", h, z, p, float(p.max()), float(trapezoid(p, z)))
 
 
 def envolvente_arcilla_firme(altura_m: float, gamma: float, coef: float, nf_m: float | None = None) -> Envolvente:
