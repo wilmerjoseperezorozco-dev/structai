@@ -40,15 +40,13 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-324-REDIM` | RVI | Redimensionar por viento encuentra diseño en todos los que fallan | CONFIRMADA | 11/11; sobrecosto mediano +8,6 % [+1,5; +18,0] | #324 | packages/orquestador | [RESULTADOS_324_REDIMENSIONAR_VIENTO.md](../../docs/memoria_calculo/RESULTADOS_324_REDIMENSIONAR_VIENTO.md) |
 | `RVI-VIENTO-FEMA` | RVI | motor-viento B.6 frente a FEMA P-55, ejemplos 8.5 y 8.7 | VALIDACION | Pasa, con una corrección declarada del script | #292 | packages/motor-viento | [RESULTADOS_FEMA_P55.md](../../packages/motor-viento/validacion/RESULTADOS_FEMA_P55.md) |
 
-## Candidata a graduarse como motor (9)
+## Candidata a graduarse como motor (7)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-H5-273` | DVT | La amenaza sísmica normativa (Aa) no ordena el daño estructural reportado; el daño es mayormente hídrico | CONFIRMADA | ρ parcial(Aa, daño) = −0,04 [−0,18; +0,15]; daño hídrico 73 % [64; 80], sísmico 0,4 % [0,1; 0,9]; 994 municipios 2019-2024 | #273 | ADVERTIR | [RESULTADOS_H5_ASIMETRIA.md](../../scripts/satelite/RESULTADOS_H5_ASIMETRIA.md) |
 | `DVT-T1-LLUVIA5D` | DVT | La lluvia acumulada de 5 días discrimina los días con movimiento en masa reportado | CONFIRMADA | AUC 0,775 [0,752; 0,790]; regla simple TSS +0,253 (sensibilidad 0,93, falsas alarmas 0,68) | #153 | ABSTENERSE | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
-| `DVT-F1-FILO` | DVT | Cribado hidroeléctrico a filo de agua | DESCRIPTIVA | 256 cuencas, 68 % con tramo candidato; sin validación externa | #152 | — | [RESULTADOS_F1_FILO_DE_AGUA.md](../../scripts/hidro/RESULTADOS_F1_FILO_DE_AGUA.md) |
 | `DVT-AERO-332` | DVT | Techo aeronáutico de Barranquilla frente al POT | CONFIRMADA | Las superficies de SKBQ solo alcanzan el borde sur (221 ha, casi todo bajo la cónica); obstáculos sin poder estadístico | #332 | ADVERTIR | [RESULTADOS_TECHO_AERONAUTICO_BAQ.md](../../scripts/aeronautico/RESULTADOS_TECHO_AERONAUTICO_BAQ.md) |
-| `DVT-H3-273` | DVT | Índice de socavación (hidrología + relieve) para puentes averiados | CONFIRMADA | AUC 0,75 [0,70; 0,81]; no supera al historial solo: +0,04 [−0,02; +0,12] | #273 | ADVERTIR | [RESULTADOS_H3_SOCAVACION.md](../../scripts/satelite/RESULTADOS_H3_SOCAVACION.md) |
 | `RVI-292A-VIGAS` | RVI | Margen u_máx = 0,90 solo en vigas de zona baja sube β sin sobrecosto | CONFIRMADA | Δβ mediano +0,65 [0,50; 1,14]; sobrecosto mediano 0 %; 0 de 358 dejan de cumplir | #292 | — | [RESULTADOS_292A_MARGEN_VIGAS.md](../../docs/memoria_calculo/RESULTADOS_292A_MARGEN_VIGAS.md) |
 | `RVI-F2-275` | RVI | Subrogados entrenados con memorias sintéticas y guardia de reparación | CONFIRMADA | Factibilidad 0,920; costo MAPE 4,6 %; guardia 90,4 % [85,5; 93,8]; 0 diseños inseguros; ~40 veces más rápido | #275 | — | [RESULTADOS_F2_SUBROGADOS.md](../../docs/memoria_calculo/RESULTADOS_F2_SUBROGADOS.md) |
 | `RVI-330-LIC-V2` | RVI | motor-licuacion v2 (Boulanger e Idriss) frente a NGL | CONFIRMADA | Sensibilidad 0,965 [0,93; 1,00]; especificidad 0,14; Mw < 7 sin medir (n = 2) | #330 | ADVERTIR | [RESULTADOS_330_LICUACION_V2_NGL.md](../../docs/memoria_calculo/RESULTADOS_330_LICUACION_V2_NGL.md) |
@@ -78,7 +76,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-INDICE-VIAL` | DVT | Índice geomorfométrico (pendiente + TWI + distancia a drenaje) para vías terciarias | NO_CONFIRMADA | No supera a la pendiente sola (ΔAUC −0,095 [−0,386; +0,091]) | #155 | ABSTENERSE | [RESULTADOS_INDICE_VIAL.md](../../scripts/satelite/RESULTADOS_INDICE_VIAL.md) |
 | `DVT-V1` | DVT | La exposición vial a terreno bajo predice viviendas dañadas fuera del Caribe | NO_CONFIRMADA | ρ = 0,00 en 14 departamentos; no mejora la focalización | — | NO_PREDECIR | [RESULTADOS_V1.md](../../scripts/satelite/RESULTADOS_V1.md) |
 
-## Límite documentado de un método o motor (8)
+## Límite documentado de un método o motor (9)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -86,6 +84,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-H2-273` | DVT | Índice de saturación con IGAC + estación IDEAM + cota para nivel freático ≤ 2 m | NO_CONCLUYENTE | La cadena completa no mejora al relieve solo: ΔAUC −0,06 [−0,12; +0,01]; el IGAC municipal resta | #273 | — | [RESULTADOS_H2_SATURACION.md](../../scripts/satelite/RESULTADOS_H2_SATURACION.md) |
 | `DVT-REG-CAUDAL` | DVT | Caudal de diseño en sitio sin aforo por regionalización (área, lluvia, pendiente) | CONFIRMADA | Validación ciega: factor de error típico 1,75 frente a 1,88 del área sola | #151 | — | [RESULTADOS_REGIONALIZACION_CAUDALES.md](../../scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
 | `RVI-ESCOMBROS-E0` | DVT | Costos y coeficientes publicados para escombros | DESCRIPTIVA | Varias cifras no encontradas (escombrera, demolición de alto riesgo, asbesto, bahareque) | #389 | — | [ESCOMBROS_E0_DATOS_2026-11.md](../../docs/investigacion/ESCOMBROS_E0_DATOS_2026-11.md) |
+| `DVT-H3-273` | DVT | Índice de socavación (hidrología + relieve) para puentes averiados | CONFIRMADA | AUC 0,75 [0,70; 0,81]; no supera al historial solo: +0,04 [−0,02; +0,12] | #273 | ADVERTIR | [RESULTADOS_H3_SOCAVACION.md](../../scripts/satelite/RESULTADOS_H3_SOCAVACION.md) |
 | `RVI-292-UMAX` | RVI | Adoptar u_máx = 0,90 bajo gravedad como valor por defecto en zona baja | NO_CONFIRMADA | No adoptar como defecto | #292 | packages/orquestador/src/diseno_edificio_3d.py | [RESULTADOS_292_RESERVA_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292_RESERVA_ZONA_BAJA.md) |
 | `RVI-328-LIC-M0` | RVI | motor-licuacion v1 frente a 210 casos de Cetin 2018 | NO_CONFIRMADA | Sensibilidad 0,847 con IC superior de no detectados 27 %: no cumple | #328 | — | [RESULTADOS_328_LICUACION_CETIN2018.md](../../docs/memoria_calculo/RESULTADOS_328_LICUACION_CETIN2018.md) |
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
@@ -125,10 +124,11 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-292W-VIENTO` | RVI | El viento B.6 no cambia el refuerzo de pórticos de zona baja con losa | CONFIRMADA | 0/86, IC95 [0; 4,3 %] | #292 | — | [RESULTADOS_292W_VIENTO_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292W_VIENTO_ZONA_BAJA.md) |
 | `RVI-CURADURIA-213` | RVI | Cuántas etiquetas hacen falta para clasificar fisuras | CONFIRMADA | Con 400 etiquetas, típicos 0,767 frente a azar 0,747: la curaduría aporta poco | #213 | — | [RESULTADO_CURADURIA.md](../../docs/forense/RESULTADO_CURADURIA.md) |
 
-## Abierta: falta evaluarla (1)
+## Abierta: falta evaluarla (2)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
+| `DVT-F1-FILO` | DVT | Cribado hidroeléctrico a filo de agua | DESCRIPTIVA | 256 cuencas, 68 % con tramo candidato; sin validación externa | #152 | — | [RESULTADOS_F1_FILO_DE_AGUA.md](../../scripts/hidro/RESULTADOS_F1_FILO_DE_AGUA.md) |
 | `DVT-LIT-CAUDAL` | DVT | Ecuaciones de caudal máximo de la literatura | NO_EVALUABLE | Ninguna evaluable (acceso al texto y rango de validez) | #154 | — | [RESULTADOS_LITERATURA_CAUDALES.md](../../scripts/hidro/RESULTADOS_LITERATURA_CAUDALES.md) |
 
 ## Reglas de abstención

@@ -27,7 +27,7 @@
     },
     "mensaje": "El Aa de la NSR-10 sirve para diseñar, no para priorizar el riesgo municipal: no ordena el daño reportado 2019-2024, que fue 73 % hídrico y 0,4 % sísmico (H5, #273)."
    },
-   "nota": ""
+   "nota": "Preregistro de la priorización hídrica en #595."
   },
   {
    "id": "DVT-H2C-273",
@@ -128,7 +128,7 @@
    ],
    "veredicto": "CONFIRMADA",
    "efecto": "AUC 0,75 [0,70; 0,81]; no supera al historial solo: +0,04 [−0,02; +0,12]",
-   "destino": "CANDIDATA_MOTOR",
+   "destino": "LIMITE",
    "motor": null,
    "regla": {
     "accion": "ADVERTIR",
@@ -142,7 +142,7 @@
     },
     "mensaje": "Donde ya hay historial de puentes averiados, el índice de socavación no agrega información demostrada al historial (H3 C2)."
    },
-   "nota": ""
+   "nota": "No graduable (regla 3): no supera al historial solo. Entra en #595 como componente de la priorización hídrica."
   },
   {
    "id": "DVT-H4-273",
@@ -257,7 +257,7 @@
     },
     "mensaje": "En el Caribe no hay umbral de lluvia calibrado (63 eventos de calibración, menos de 100): no doy una señal de lluvia para movimientos en masa ahí."
    },
-   "nota": ""
+   "nota": "Falta publicar el valor del umbral y compararlo con la lluvia de 1 día (#153, #597)."
   },
   {
    "id": "DVT-T3-CURVA-ED",
@@ -626,10 +626,10 @@
    ],
    "veredicto": "DESCRIPTIVA",
    "efecto": "256 cuencas, 68 % con tramo candidato; sin validación externa",
-   "destino": "CANDIDATA_MOTOR",
+   "destino": "ABIERTA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Descriptivo: falta validación externa contra PCH existentes antes de graduar (#152)."
   },
   {
    "id": "DVT-CUENCAS-156",
@@ -1278,7 +1278,7 @@
    "destino": "CANDIDATA_MOTOR",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Graduación en #594."
   },
   {
    "id": "RVI-F3-275",
@@ -1342,7 +1342,7 @@
    "destino": "CANDIDATA_MOTOR",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Criterio no normativo: decide Wilmer (#292)."
   },
   {
    "id": "RVI-292W-VIENTO",
