@@ -17,7 +17,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | NO_EVALUABLE | 1 |
 | VALIDACION | 3 |
 
-## Ya es parte de un motor (19)
+## Ya es parte de un motor (20)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -34,6 +34,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-ZAPATA-DESP` | RVI | La zapata prismática desperdicia hasta ~30 % del concreto | CONFIRMADA | Se confirma según la carga: ahorro mediano de concreto 0 % con 300 kN, 14,9 % con 600 kN y 21,6 % con 1 000 kN frente al tronco de pirámide; C.7.7.6 no da recubrimiento numérico para ambiente corrosivo | — | packages/motor-concreto | [EXPERIMENTO_DESPERDICIO_ZAPATA_2026-11.md](../../docs/experimentos/EXPERIMENTO_DESPERDICIO_ZAPATA_2026-11.md) |
 | `DVT-H1-273` | RVI | Diseño conservador de pilotes frente a prueba de carga, por tipo de suelo | CONFIRMADA | El margen depende del suelo | #273 | packages/motor-exploracion/src/alertas.py | [RESULTADOS_H1_PUNTO_EQUILIBRIO.md](../../packages/motor-pilotes/validacion/RESULTADOS_H1_PUNTO_EQUILIBRIO.md) |
 | `DVT-H7-273` | RVI | Valor de conocer el nivel freático antes de diseñar pilotes | CONFIRMADA | Suponer perfil seco deja 46 % [42; 50] de sitios bajo 0,9·Q en excavados; NF = 0 no es conservador en hincados (7-18 %) | #273 | packages/motor-exploracion/src/alertas.py | [RESULTADOS_H7_NIVEL_FREATICO.md](../../packages/motor-pilotes/validacion/RESULTADOS_H7_NIVEL_FREATICO.md) |
+| `RVI-330-LIC-V2` | RVI | motor-licuacion v2 (Boulanger e Idriss) frente a NGL | CONFIRMADA | Sensibilidad 0,965 [0,93; 1,00]; especificidad 0,14; Mw < 7 sin medir (n = 2) | #330 | packages/motor-licuacion/src/contrato_api.py · ADVERTIR | [RESULTADOS_330_LICUACION_V2_NGL.md](../../docs/memoria_calculo/RESULTADOS_330_LICUACION_V2_NGL.md) |
 | `RVI-PIL-CYCU` | RVI | motor-pilotes frente a la base CYCU (arcilla) | CONFIRMADA | Conservador en arcilla | #118 | packages/motor-pilotes | [RESULTADOS_CYCU_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_2025.md) |
 | `RVI-PIL-ELDORADO` | RVI | Prueba de realidad de pilotes en El Dorado, Bogotá | VALIDACION | Prueba de realidad de un sitio | #118 | packages/motor-pilotes | [RESULTADOS_ELDORADO_2008.md](../../packages/motor-pilotes/validacion/RESULTADOS_ELDORADO_2008.md) |
 | `RVI-242-ALTURA` | RVI | El viento B.6 método general cambia el refuerzo de edificios que no son bajos | CONFIRMADA | H-A1 no cumple el umbral de inocuidad: 24/272 (8,8 %) cambian con W36D; H-A2 ρ escala con h (pendiente 0,90) | #242 | packages/motor-viento | [RESULTADOS_242_VIENTO_ALTURA.md](../../docs/memoria_calculo/RESULTADOS_242_VIENTO_ALTURA.md) |
@@ -41,7 +42,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-324-REDIM` | RVI | Redimensionar por viento encuentra diseño en todos los que fallan | CONFIRMADA | 11/11; sobrecosto mediano +8,6 % [+1,5; +18,0] | #324 | packages/orquestador | [RESULTADOS_324_REDIMENSIONAR_VIENTO.md](../../docs/memoria_calculo/RESULTADOS_324_REDIMENSIONAR_VIENTO.md) |
 | `RVI-VIENTO-FEMA` | RVI | motor-viento B.6 frente a FEMA P-55, ejemplos 8.5 y 8.7 | VALIDACION | Pasa, con una corrección declarada del script | #292 | packages/motor-viento | [RESULTADOS_FEMA_P55.md](../../packages/motor-viento/validacion/RESULTADOS_FEMA_P55.md) |
 
-## Candidata a graduarse como motor (6)
+## Candidata a graduarse como motor (5)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -49,7 +50,6 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-T1-LLUVIA5D` | DVT | La lluvia acumulada de 5 días discrimina los días con movimiento en masa reportado | CONFIRMADA | AUC 0,775 [0,752; 0,790]; regla simple TSS +0,253 (sensibilidad 0,93, falsas alarmas 0,68) | #153 | ABSTENERSE | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
 | `DVT-AERO-332` | DVT | Techo aeronáutico de Barranquilla frente al POT | CONFIRMADA | Las superficies de SKBQ solo alcanzan el borde sur (221 ha, casi todo bajo la cónica); obstáculos sin poder estadístico | #332 | ADVERTIR | [RESULTADOS_TECHO_AERONAUTICO_BAQ.md](../../scripts/aeronautico/RESULTADOS_TECHO_AERONAUTICO_BAQ.md) |
 | `RVI-F2-275` | RVI | Subrogados entrenados con memorias sintéticas y guardia de reparación | CONFIRMADA | Factibilidad 0,920; costo MAPE 4,6 %; guardia 90,4 % [85,5; 93,8]; 0 diseños inseguros; ~40 veces más rápido | #275 | — | [RESULTADOS_F2_SUBROGADOS.md](../../docs/memoria_calculo/RESULTADOS_F2_SUBROGADOS.md) |
-| `RVI-330-LIC-V2` | RVI | motor-licuacion v2 (Boulanger e Idriss) frente a NGL | CONFIRMADA | Sensibilidad 0,965 [0,93; 1,00]; especificidad 0,14; Mw < 7 sin medir (n = 2) | #330 | ADVERTIR | [RESULTADOS_330_LICUACION_V2_NGL.md](../../docs/memoria_calculo/RESULTADOS_330_LICUACION_V2_NGL.md) |
 | `RVI-352-EMB` | RVI | Embeddings sin truncar a 128 tokens recuperan mejor | CONFIRMADA | e5-small R@4 0,375 frente a 0,233; C-todo agrega 5 callejones y no es admisible | #352 | — | [RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md](../../docs/evaluacion/RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md) |
 
 ## Enseña a StructAI a decir que no (regla de abstención) (19)

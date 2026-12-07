@@ -1515,8 +1515,8 @@
    ],
    "veredicto": "CONFIRMADA",
    "efecto": "Sensibilidad 0,965 [0,93; 1,00]; especificidad 0,14; Mw < 7 sin medir (n = 2)",
-   "destino": "CANDIDATA_MOTOR",
-   "motor": null,
+   "destino": "MOTOR",
+   "motor": "packages/motor-licuacion/src/contrato_api.py",
    "regla": {
     "accion": "ADVERTIR",
     "cuando": {
@@ -1529,7 +1529,7 @@
     },
     "mensaje": "Para sismos de Mw < 7 el motor de licuación no está medido (solo 2 sondeos en la base): el resultado no tiene validación en ese rango."
    },
-   "nota": ""
+   "nota": "Integrada a la API como método por defecto (aprobación de Wilmer 2026-12-07): memoria de cálculo, abstención sin nivel freático o sin perfil bajo él, advertencia Mw < 7 y de finos ≥ 35 %."
   },
   {
    "id": "RVI-PIL-CYCU",

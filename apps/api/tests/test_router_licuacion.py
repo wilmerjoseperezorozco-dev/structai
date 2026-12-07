@@ -16,7 +16,7 @@ from rate_limit import limiter  # noqa: E402
 from routers.licuacion import router  # noqa: E402
 
 ESTRATO = dict(z_top_m=0.0, z_base_m=10.0, gamma_kn_m3=18.0, gamma_sat_kn_m3=20.0, n1_60=15.0, finos_pct=3.0, no_plastico=True)
-CUERPO = dict(amax_g=0.3, mw=7.5, nivel_freatico_m=2.0, estratos=[ESTRATO])
+CUERPO = dict(amax_g=0.3, mw=7.5, nivel_freatico_m=2.0, estratos=[ESTRATO], metodo="v1_nceer")
 
 
 @pytest.fixture()
@@ -70,3 +70,11 @@ def test_estrato_bajo_30_m_responde_200_marcado_fuera_de_dominio(cliente):
     r = cliente.post("/licuacion/spt", json={**CUERPO, "estratos": [{**ESTRATO, "z_base_m": 35.0, "n1_60": 40.0},
                                                                     {**ESTRATO, "z_top_m": 35.0, "z_base_m": 40.0}]})
     assert r.status_code == 200 and r.json()["valor"]["estratos"][1]["categoria"] == "fuera_de_dominio" and r.json()["en_borde_dominio"] is True
+
+
+def test_v2_por_defecto_trae_memoria_y_se_abstiene_sin_nivel_freatico(cliente):
+    c = {k: v for k, v in CUERPO.items() if k != "metodo"}
+    j = cliente.post("/licuacion/spt", json=c).json()
+    assert j["valor"]["metodo"] == "v2_bi2014" and j["valor"]["memoria_calculo"]["no_verifica"]
+    r = cliente.post("/licuacion/spt", json={**c, "nivel_freatico_m": None})
+    assert r.status_code == 422 and "ABSTENCIÓN" in r.json()["detail"]
