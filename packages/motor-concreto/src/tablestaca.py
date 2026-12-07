@@ -51,6 +51,9 @@ class Estrato:
     gamma_sat: float | None = None  # bajo el nivel freático; si None, igual a gamma
 
     def __post_init__(self) -> None:
+        vals = (self.espesor_m, self.gamma, self.c_kpa, self.phi_deg) + (() if self.gamma_sat is None else (self.gamma_sat,))
+        if not all(math.isfinite(v) for v in vals):                    # #559: NaN o ∞ no pasan las comparaciones
+            raise ValueError("estrato: todos los valores deben ser finitos")
         if self.espesor_m <= 0 or self.gamma <= 0 or self.c_kpa < 0 or not 0.0 <= self.phi_deg < 60.0:
             raise ValueError("estrato: espesor > 0, gamma > 0, c >= 0 y 0 <= phi < 60°")
         if self.gamma_sat is not None and self.gamma_sat <= GAMMA_AGUA:
@@ -67,6 +70,9 @@ class CasoPantalla:
     nf_pasivo_m: float | None = None        # nivel del agua del lado excavado; < altura = excavación inundada
 
     def __post_init__(self) -> None:
+        vals = (self.altura_m, self.sobrecarga_kpa) + tuple(v for v in (self.nf_activo_m, self.nf_pasivo_m) if v is not None)
+        if not all(math.isfinite(v) for v in vals):                    # #559
+            raise ValueError("caso: altura, sobrecarga y niveles freáticos deben ser finitos")
         if not self.estratos or self.altura_m <= 0 or self.sobrecarga_kpa < 0:
             raise ValueError("caso: al menos un estrato, altura > 0, sobrecarga >= 0")
         for nf in (self.nf_activo_m, self.nf_pasivo_m):

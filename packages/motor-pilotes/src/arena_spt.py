@@ -66,6 +66,10 @@ def cn_ccp14(sigma_v_ef_kpa: float) -> float:
 
 def beta_ccp14(z_m: float, n60: float, suelo: SueloSPT) -> float:
     """β del método de las pilas excavadas (10.8.3.5.2b), z a mitad del tramo en m."""
+    if not (math.isfinite(z_m) and z_m >= 0):                       # #559: antes devolvía β acotado en silencio
+        _falla(f"z debe ser finito y >= 0; se recibió {z_m!r}")
+    if not (math.isfinite(n60) and n60 > 0):
+        _falla(f"N60 debe ser finito y positivo; se recibió {n60!r}")
     z_mm = z_m * 1000.0
     if suelo == "grava":
         return min(1.8, max(0.25, 2.0 - 0.00082 * z_mm ** 0.75))

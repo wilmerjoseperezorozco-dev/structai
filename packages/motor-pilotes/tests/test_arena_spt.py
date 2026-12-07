@@ -124,3 +124,11 @@ def test_fallas_explicitas():
                       nivel_freatico_m=2.0, combinacion="cm_cv_normal")
     with pytest.raises(ValueError):
         capacidad_spt([_arena(20.0)], _pil("hincado"), nivel_freatico_m=None, combinacion="desconocida")
+
+
+@pytest.mark.parametrize("z,n", [(1.0, -10.0), (float("nan"), 20.0), (1.0, float("inf")), (-5.0, 20.0), (1.0, 0.0)])
+def test_beta_rechaza_entradas_imposibles_559(z, n):
+    # #559: antes devolvía β acotado en silencio (0,25 o 1,2) o fallaba con 'math domain error'
+    from src.arena_spt import beta_ccp14
+    with pytest.raises(ValueError):
+        beta_ccp14(z, n, "arena")
