@@ -18010,6 +18010,16 @@
       "title": "Estratos",
       "type": "array"
      },
+     "metodo": {
+      "default": "v2_bi2014",
+      "description": "v2_bi2014 (por defecto, #330) o v1_nceer (Youd et al. 2001)",
+      "enum": [
+       "v2_bi2014",
+       "v1_nceer"
+      ],
+      "title": "Metodo",
+      "type": "string"
+     },
      "mw": {
       "title": "Mw",
       "type": "number"
