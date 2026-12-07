@@ -4,7 +4,8 @@ Para una altura H, un factor K, cargas de servicio D y L y una familia y forma, 
 secciones (sin tablas de fabricante) y devuelve la de menor masa por metro que resiste:
   - LRFD (acero, CFST, concreto): capacidad ≥ Pu = máx(1,4D; 1,2D + 1,6L)  (B.2.4-1, B.2.4-2);
   - ASD (madera, guadua): carga admisible ≥ D + L  (B.2.3-2).
-La masa por metro es un indicador del material usado, no un costo: no hay precios aquí. En acero y CFST no se propone
+En perfil I la longitud efectiva a torsión se toma igual a la de flexión, Kz·Lz = K·H (sin arriostramiento torsional
+intermedio, #559 C-02). La masa por metro es un indicador del material usado, no un costo: no hay precios aquí. En acero y CFST no se propone
 una sección con KL/r > 200, que F.2.5.2 pide preferiblemente no exceder.
 """
 from __future__ import annotations
@@ -44,6 +45,14 @@ class Materiales(BaseModel):
     fc_guadua: Optional[float] = Field(None, gt=0, description="F'c (MPa), guadua")
     e05_guadua: Optional[float] = Field(None, gt=0, description="E0,05 (MPa), guadua")
     densidad_guadua: Optional[float] = Field(None, gt=0, description="kg/m³, guadua")
+
+
+def materiales_guadua_nsr10(densidad_kg_m3: float, duracion: str = "diez_anos", ch_pct: float = 12.0,
+                            temperatura_c: float = 20.0, condicion: str = "seco", **otros) -> Materiales:
+    """Materiales con F'c y E'0,05 de la guadua tomados de las Tablas G.12.7-1/-2 y modificados por CD, Cm y Ct
+    (G.12.7-3; #559 S-03). La densidad la da el ingeniero (la NSR-10 no la tabula para el peso propio)."""
+    g = _f.guadua_modificada(duracion, ch_pct, temperatura_c, condicion)      # type: ignore[arg-type]
+    return Materiales(fc_guadua=g["fc_mod"], e05_guadua=g["e05_mod"], densidad_guadua=densidad_kg_m3, **otros)
 
 
 class OptimoColumna(BaseModel):
@@ -110,7 +119,8 @@ def candidatos(familia: Familia, forma: Forma, m: Materiales, beta_dns: float = 
                                 sec = _s.perfil_i(d, bf, tf, tw)
                                 esb = {"aleta": bf / (2 * tf), "alma": (d - 2 * tf) / tw}
                                 out.append(_Cand(f"I {d:.0f}×{bf:.0f} tf{tf:.0f} tw{tw:.0f}", sec.area * 1e-6 * RHO_ACERO,
-                                                 lambda k, l, sec=sec, esb=esb: _f.acero_laminado(sec, "perfil_i", esb, m.fy, k, l),
+                                                 lambda k, l, sec=sec, esb=esb: _f.acero_laminado(sec, "perfil_i", esb, m.fy, k, l,
+                                                                                                  kz_lz_mm=k * l),
                                                  sec.area, sec.i_min, (d, bf, tf, tw)))
     elif familia == "cfst":
         if forma == "tubo_circular":

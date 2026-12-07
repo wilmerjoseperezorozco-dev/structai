@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import Optional
 
 
 def _positivos(**kw: float) -> None:
@@ -20,6 +21,8 @@ class Propiedades:
     area: float
     i_min: float
     i_max: float
+    j: Optional[float] = None       # constante torsional de St. Venant, mm⁴ (solo perfil I, #559 C-02)
+    cw: Optional[float] = None      # constante de alabeo, mm⁶ (solo perfil I)
 
     @property
     def r_min(self) -> float:
@@ -58,7 +61,11 @@ def tubo_rectangular(b: float, h: float, t: float) -> Propiedades:
 
 
 def perfil_i(d: float, bf: float, tf: float, tw: float) -> Propiedades:
-    """Perfil I de simetría doble (aletas iguales), sin filetes."""
+    """Perfil I de simetría doble (aletas iguales), sin filetes.
+
+    J y Cw por placas delgadas (#559 C-02): J = (2·bf·tf³ + hw·tw³)/3 y Cw = Iy·h0²/4 con h0 = d − tf (distancia entre
+    centroides de aletas; Seaburg y Carter, AISC Design Guide 9, 1997, para perfiles I de simetría doble). Sin filetes,
+    J queda algo por debajo del de las tablas de fabricante: del lado seguro para F.2.5.4."""
     _positivos(d=d, bf=bf, tf=tf, tw=tw)
     if 2 * tf >= d or tw >= bf:
         raise ValueError("dimensiones de perfil I inconsistentes")
@@ -66,7 +73,9 @@ def perfil_i(d: float, bf: float, tf: float, tw: float) -> Propiedades:
     area = 2 * bf * tf + hw * tw
     ix = (bf * d ** 3 - (bf - tw) * hw ** 3) / 12
     iy = 2 * tf * bf ** 3 / 12 + hw * tw ** 3 / 12
-    return Propiedades(area, min(ix, iy), max(ix, iy))
+    j = (2 * bf * tf ** 3 + hw * tw ** 3) / 3
+    cw = iy * (d - tf) ** 2 / 4
+    return Propiedades(area, min(ix, iy), max(ix, iy), j, cw)
 
 
 def culmos(de: float, t: float, centros: list[tuple[float, float]], unidos: bool) -> Propiedades:
