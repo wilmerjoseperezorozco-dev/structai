@@ -6,7 +6,7 @@ Evalúa alternativas de diseño, consulta requisitos técnicos y caracteriza el 
 
 **Desarrollada en Colombia, con una agenda de investigación para Sudamérica.**
 
-**Arquitectura: Razonamiento Verificable de Ingeniería (RVI).** *El lenguaje propone, la ecuación verifica, el ingeniero firma.* Un modelo de lenguaje entiende la pregunta y redacta la respuesta; los números los calculan motores deterministas con su numeral y su ecuación. El sistema responde con la norma del país correcto y pide el dato que falta en vez de inventarlo. [Principios, estado y límites](docs/IDENTIDAD_RVI.md)
+**Ingeniería Verificable: RVI + DVT.** *El lenguaje propone, la ecuación verifica, el ingeniero firma.* El **Razonamiento Verificable de Ingeniería (RVI)** calcula con motores deterministas que citan su numeral y su ecuación, responde con la norma del país correcto y pide el dato que falta en vez de inventarlo. El **Descubrimiento Verificable del Territorio (DVT)** plantea hipótesis preregistradas con datos satelitales y abiertos: las confirmadas se gradúan como motores y las que fallan enseñan a StructAI a decir que no. [Identidad](docs/IDENTIDAD_RVI.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Protocolo de Graduación](docs/hipotesis/PROTOCOLO_GRADUACION.md)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Explorar la investigación](docs/LINEAS_DE_INVESTIGACION.md)
 
@@ -51,7 +51,7 @@ Tabla generada desde [`docs/motores.json`](docs/motores.json) y el código; el C
 | [Columnas multimaterial (compresión axial)](packages/motor-columnas/README.md) | NSR-10 F.2.5; NSR-10 F.2.9.2.2; NSR-10 G.4.3; NSR-10 G.12.9.2; NSR-10 C.10.10; NSR-10 B.2.3 y B.2.4 | 0 | no | 50 | sin endpoint |
 | [Análisis estructural matricial](packages/motor-analisis/README.md) | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones) | 2 | sí | 57 | con endpoint |
 | [Análisis de precios unitarios](packages/motor-apu/README.md) | Catálogo Construdata 2026 (Barranquilla) | 5 | sí | 81 | con endpoint |
-| [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 18 | sí | 89 | con endpoint, despliegue verificado |
+| [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 18 | sí | 95 | con endpoint, despliegue verificado |
 | [Concreto reforzado y excavación](packages/motor-concreto/README.md) | NSR-10 Título C; NSR-10 Título H | 8 | sí | 588 | con endpoint |
 | [Deformación y pandeo](packages/motor-deformacion/README.md) | Mecánica de materiales (Euler-Bernoulli, Euler, Johnson) | 1 | sí | 58 | con endpoint |
 | [Motor estructural (BIM)](packages/motor-estructural/README.md) | NSR-10 | 0 | sí | 29 | apagado en producción |

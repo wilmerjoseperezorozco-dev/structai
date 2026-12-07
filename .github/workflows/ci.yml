@@ -236,6 +236,8 @@ jobs:
         with: { python-version: '${{ env.PYTHON_VERSION }}' }
       - name: Verificar que el registro coincide con el código
         run: python scripts/inventario/registro_motores.py --verificar
+      - name: Registro central de hipótesis (RVI + DVT) completo y reglas de abstención al día
+        run: python scripts/inventario/registro_hipotesis.py --verificar
       - name: Verificar la matriz de coherencia (evidencias vigentes, ningún motor sin declarar)
         run: python scripts/inventario/matriz_coherencia.py --verificar
       - name: Ficha de cada motor al día (README desde docs/motores.json, #357)

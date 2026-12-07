@@ -1,8 +1,21 @@
-# Razonamiento Verificable de Ingeniería (RVI)
+# Ingeniería Verificable: RVI + DVT
 
 > **El lenguaje propone, la ecuación verifica, el ingeniero firma.**
 
-RVI es el nombre de la arquitectura de StructAI. Un modelo de lenguaje entiende la pregunta, elige el dominio y redacta la respuesta. Los números los calculan motores deterministas atados a la norma, y cada valor lleva su ecuación, su unidad y su numeral. El sistema responde con la norma del país correcto, y si falta un dato lo dice en vez de inventarlo.
+StructAI tiene dos ciclos bajo un mismo marco, **Ingeniería Verificable**:
+
+| Ciclo | Qué hace | Pieza central |
+|---|---|---|
+| **RVI, Razonamiento Verificable de Ingeniería** | Calcula, cita la norma y dice que no cuando falta un dato. | Motores deterministas (`packages/motor-*`) |
+| **DVT, Descubrimiento Verificable del Territorio** | Con datos satelitales, espectrales y abiertos plantea hipótesis preregistradas y las confirma o las descarta. | [Registro central de hipótesis](hipotesis/REGISTRO_HIPOTESIS.md) |
+
+El puente entre los dos es el [protocolo de Graduación](hipotesis/PROTOCOLO_GRADUACION.md):
+- una hipótesis confirmada y validada fuera de muestra se gradúa como motor determinista;
+- una que falla se convierte en **regla de abstención** (`contrato_motor/abstencion.py`) que enseña a StructAI a decir que no.
+
+## RVI
+
+RVI es la arquitectura de razonamiento de StructAI. Un modelo de lenguaje entiende la pregunta, elige el dominio y redacta la respuesta. Los números los calculan motores deterministas atados a la norma, y cada valor lleva su ecuación, su unidad y su numeral. El sistema responde con la norma del país correcto, y si falta un dato lo dice en vez de inventarlo.
 
 En la literatura, esta familia se llama **IA neuro-simbólica**: aprendizaje estadístico para el lenguaje y reglas exactas para el cálculo.
 
