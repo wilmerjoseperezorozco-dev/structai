@@ -56,6 +56,9 @@ class SolicitudEdificio3D(BaseModel):
     sistema_deriva: Literal["general", "mamposteria_cortante"] = Field(
         ..., description="Tabla A.6.4-1: 'general' = concreto, acero, madera o mampostería que falla por flexión")
     secciones_fisuradas: bool = Field(..., description="A.6.4.1.1: si las inercias ya están fisuradas, deriva × 0,7")
+    particiones_acomodan_deriva: bool = Field(
+        False, description="A.6.4.1.5: solo en edificaciones de un piso, el ingeniero declara que muros, particiones y "
+                           "cielorrasos se diseñan para acomodar la deriva; sin esa declaración se aplica el límite")
 
 
 def edificio_3d_fhe_contrato(s: SolicitudEdificio3D) -> ResultadoMotor:
@@ -65,7 +68,7 @@ def edificio_3d_fhe_contrato(s: SolicitudEdificio3D) -> ResultadoMotor:
                        [Diafragma(p.nombre, tuple(p.nodos), p.x_cm, p.y_cm) for p in s.pisos])
     pisos = [Piso(p.nombre, p.altura_entrepiso_m, p.dim_x_m, p.dim_y_m, p.carga_vertical_kn) for p in s.pisos]
     r = analizar_fhe(modelo, pisos, [p.fs_x_kn for p in s.pisos], [p.fs_y_kn for p in s.pisos],
-                     s.sistema_deriva, s.secciones_fisuradas)
+                     s.sistema_deriva, s.secciones_fisuradas, particiones_acomodan_deriva=s.particiones_acomodan_deriva)
     cond = modelo.numero_condicion()
     adv = []
     if r["irregularidad_torsional"] != "ninguna":
@@ -76,7 +79,11 @@ def edificio_3d_fhe_contrato(s: SolicitudEdificio3D) -> ResultadoMotor:
         adv.append("Qi > 0,10 en algún piso: los efectos P-Δ son obligatorios (A.6.2.3) y aún no se incluyen en los "
                    "desplazamientos (F3, próximamente).")
     if r["sin_limite_un_piso"]:
-        adv.append("Edificación de un piso: sin límite de deriva si muros, particiones y cielorrasos la acomodan (A.6.4.1.5).")
+        adv.append("Edificación de un piso: sin límite de deriva porque se declaró que muros, particiones y cielorrasos "
+                   "la acomodan (A.6.4.1.5); esa condición la verifica y firma el ingeniero.")
+    elif r["un_piso"]:
+        adv.append("Edificación de un piso: se aplicó el límite de deriva porque no se declaró que muros, particiones y "
+                   "cielorrasos acomoden la deriva (condición de A.6.4.1.5).")
     return ResultadoMotor(
         valor=r, unidad_si="desplazamientos y derivas en m; derivas relativas adimensionales (fracción de hpi)",
         ecuacion="K·u = F en 3D con diafragma rígido (ux, uy, rz del centro de masa); Mz = ±0,05·L⊥·Fs; "

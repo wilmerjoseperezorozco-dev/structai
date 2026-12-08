@@ -223,7 +223,10 @@ def test_torsion_accidental_un_piso_coincide_con_mano():
     assert r["razon_torsional_max"] == pytest.approx(razon, rel=1e-6)
     assert r["irregularidad_torsional"] == "ninguna"
     assert max(f["deriva_cm_m"] for f in r["derivas"]) == pytest.approx(u, rel=1e-9)
-    assert r["sin_limite_un_piso"] and r["cumple_deriva"]
+    # L2c-02 (#559): la exención de A.6.4.1.5 exige declarar que muros y cielorrasos acomodan la deriva.
+    assert r["un_piso"] and not r["sin_limite_un_piso"] and r["cumple_deriva"] == (r["uso_max_limite"] <= 1.0)
+    r2 = analizar_fhe(m, p, [100.0], [100.0], "general", False, particiones_acomodan_deriva=True)
+    assert r2["sin_limite_un_piso"] and r2["cumple_deriva"]
 
 
 def test_edificio_simetrico_regular_sin_irregularidad_ni_Ax():
@@ -312,3 +315,20 @@ def test_pisos_fuera_de_orden_fallan():
 def test_nodo_de_diafragma_no_puede_ser_apoyo():
     with pytest.raises(ValueError):
         Portico3D([Nodo3D(0, 0, 0), Nodo3D(0, 0, 3)], [_col(0, 1)], {0: EMP, 1: EMP}, [Diafragma("P", (1,), 0, 0)])
+
+
+def test_l2c02_un_piso_con_deriva_excedida_no_cumple_sin_declarar_a6415():
+    # Caso de Codex (#559 L2c-02): 30 000 kN de carga vertical y Fs = 4000 kN en cada dirección → uso = 1,5 veces el límite.
+    m, _ = _un_piso()
+    p = [Piso("P1", 3.0, 6.0, 4.0, 30000.0)]
+    r = analizar_fhe(m, p, [4000.0], [4000.0], "general", False)
+    assert r["uso_max_limite"] == pytest.approx(1.5, abs=0.01)
+    assert r["cumple_deriva"] is False and r["un_piso"] and not r["sin_limite_un_piso"]
+    assert analizar_fhe(m, p, [4000.0], [4000.0], "general", False, particiones_acomodan_deriva=True)["cumple_deriva"] is True
+
+
+@pytest.mark.parametrize("fx", [[-4000.0], [float("nan")], [float("inf")]])
+def test_l2c10_fuerzas_con_signo_o_no_finitas_se_rechazan(fx):
+    m, _ = _un_piso()
+    with pytest.raises(ValueError, match="no negativas"):
+        analizar_fhe(m, [Piso("P1", 3.0, 6.0, 4.0, 30000.0)], fx, [100.0], "general", False)

@@ -120,3 +120,15 @@ def test_envolvente_con_sismo_da_momentos_positivos_y_negativos_en_apoyos():
     # el sismo invierte el signo del momento en un apoyo: aparece momento positivo (inferior) en el apoyo
     assert ap["M_min"] < 0 < ap["M_max"]
     assert env.en(L / 2)["M_max"] > 0
+
+
+def test_l2c08_caso_sin_combinacion_se_rechaza_en_vez_de_perderse():
+    # L2c-08 (#559): con D = 1 y W = 10 kN/m, la envolvente D/L/E daba 1,4D = 1,4·1·36/8 = 6,3 kN·m y descartaba W;
+    # B.2.4-4 da (1,2·1 + 1,6·10)·6²/8 = 77,4 kN·m. Ahora se exige pasar las combinaciones que usan W.
+    p = viga_simple(1)
+    rd = p.resolver(Caso("D", uniformes={0: 1.0}))
+    rw = p.resolver(Caso("W", uniformes={0: 10.0}))
+    with pytest.raises(ValueError, match="W"):
+        envolvente(p, {"D": rd, "W": rw}, 0)
+    env = envolvente(p, {"D": rd, "W": rw}, 0, combinaciones={"1.4D": {"D": 1.4}, "1.2D+1.6W": {"D": 1.2, "W": 1.6}})
+    assert env.en(3.0)["M_max"] == pytest.approx(77.4)
