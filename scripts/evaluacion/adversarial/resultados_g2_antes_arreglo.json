@@ -1,0 +1,1010 @@
+[
+ {
+  "funcion": "portante_general",
+  "invariante": "crece(c)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_general",
+  "invariante": "crece(c)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_general",
+  "invariante": "crece(phi)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_general",
+  "invariante": "crece(phi)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_general",
+  "invariante": "crece(Df)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 13,
+  "regiones": {
+   "Df≈1.2": {
+    "severidad": 0.05937670709543243,
+    "x": {
+     "c": 58.611864,
+     "phi": 8.590054,
+     "B": 1.168293,
+     "LB": 3.141828,
+     "Df": 1.168291,
+     "nf": 5.210078
+    }
+   },
+   "Df≈2.8": {
+    "severidad": 0.04645021641334312,
+    "x": {
+     "c": 10.148722,
+     "phi": 19.189212,
+     "B": 2.655513,
+     "LB": 3.367197,
+     "Df": 2.655511,
+     "nf": 5.603012
+    }
+   },
+   "Df≈3.6": {
+    "severidad": 0.04591759623213259,
+    "x": {
+     "c": 8.305665,
+     "phi": 16.843552,
+     "B": 3.641101,
+     "LB": 2.375652,
+     "Df": 3.6411,
+     "nf": 7.146787
+    }
+   },
+   "Df≈1.6": {
+    "severidad": 0.05240464835833174,
+    "x": {
+     "c": 24.693585,
+     "phi": 20.98154,
+     "B": 1.462359,
+     "LB": 1.790301,
+     "Df": 1.462357,
+     "nf": 8.559039
+    }
+   },
+   "Df≈2.4": {
+    "severidad": 0.05540949544155773,
+    "x": {
+     "c": 72.858059,
+     "phi": 19.590749,
+     "B": 2.305676,
+     "LB": 1.472546,
+     "Df": 2.305675,
+     "nf": 9.095827
+    }
+   },
+   "Df≈3.2": {
+    "severidad": 0.04506109677332779,
+    "x": {
+     "c": 98.475946,
+     "phi": 31.344421,
+     "B": 3.115677,
+     "LB": 3.150051,
+     "Df": 3.115676,
+     "nf": 4.452342
+    }
+   },
+   "Df≈2": {
+    "severidad": 0.0425219129615809,
+    "x": {
+     "c": 1.426624,
+     "phi": 18.598382,
+     "B": 2.147713,
+     "LB": 3.142439,
+     "Df": 2.147712,
+     "nf": 6.872773
+    }
+   }
+  }
+ },
+ {
+  "funcion": "portante_general",
+  "invariante": "crece(Df)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 10,
+  "regiones": {
+   "Df≈0.8": {
+    "severidad": 0.055409310126163056,
+    "x": {
+     "c": 58.77792,
+     "phi": 21.828876,
+     "B": 0.717299,
+     "LB": 3.143213,
+     "Df": 0.717299,
+     "nf": 10
+    }
+   },
+   "Df≈0.4": {
+    "severidad": 0.05772991795075413,
+    "x": {
+     "c": 70.577625,
+     "phi": 19.074359,
+     "B": 0.565067,
+     "LB": 4,
+     "Df": 0.565065,
+     "nf": 1.061525
+    }
+   },
+   "Df≈4": {
+    "severidad": 0.05211434230804988,
+    "x": {
+     "c": 94.168932,
+     "phi": 24.804701,
+     "B": 3.928805,
+     "LB": 1.293228,
+     "Df": 3.928804,
+     "nf": 4.738056
+    }
+   },
+   "Df≈3.6": {
+    "severidad": 0.05198643845232659,
+    "x": {
+     "c": 68.971108,
+     "phi": 22.463074,
+     "B": 3.58313,
+     "LB": 1.627477,
+     "Df": 3.583129,
+     "nf": 10
+    }
+   },
+   "Df≈2.4": {
+    "severidad": 0.06014205905223127,
+    "x": {
+     "c": 100,
+     "phi": 8.960824,
+     "B": 2.314284,
+     "LB": 4,
+     "Df": 2.314281,
+     "nf": 0
+    }
+   },
+   "Df≈1.6": {
+    "severidad": 0.0345634052876819,
+    "x": {
+     "c": 90.180049,
+     "phi": 40,
+     "B": 1.512326,
+     "LB": 4,
+     "Df": 1.512325,
+     "nf": 10
+    }
+   },
+   "Df≈3.2": {
+    "severidad": 0.03408821264105904,
+    "x": {
+     "c": 8.810435,
+     "phi": 0,
+     "B": 3.095387,
+     "LB": 1.944765,
+     "Df": 3.095384,
+     "nf": 7.861966
+    }
+   }
+  }
+ },
+ {
+  "funcion": "portante_general",
+  "invariante": "continua(phi)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_general",
+  "invariante": "continua(phi)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_general",
+  "invariante": "continua(Df)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 2,
+  "regiones": {
+   "Df≈2.4": {
+    "severidad": 0.05612564206656378,
+    "x": {
+     "c": 83.215798,
+     "phi": 19.608443,
+     "B": 2.473264,
+     "LB": 3.151198,
+     "Df": 2.473263,
+     "nf": 1.177041
+    }
+   },
+   "Df≈3.2": {
+    "severidad": 0.0341606239786973,
+    "x": {
+     "c": 15.026991,
+     "phi": 35.344801,
+     "B": 3.037483,
+     "LB": 2.426004,
+     "Df": 3.03748,
+     "nf": 8.324977
+    }
+   }
+  }
+ },
+ {
+  "funcion": "portante_general",
+  "invariante": "continua(Df)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 4,
+  "regiones": {
+   "Df≈1.2": {
+    "severidad": 0.05490178363331081,
+    "x": {
+     "c": 100,
+     "phi": 23.358198,
+     "B": 1.073985,
+     "LB": 1.243723,
+     "Df": 1.073985,
+     "nf": 7.419714
+    }
+   },
+   "Df≈0.8": {
+    "severidad": 0.0583315582213567,
+    "x": {
+     "c": 86.543492,
+     "phi": 17.851831,
+     "B": 0.712564,
+     "LB": 3.678984,
+     "Df": 0.712561,
+     "nf": 2.551635
+    }
+   },
+   "Df≈1.6": {
+    "severidad": 0.059269355221436316,
+    "x": {
+     "c": 85.069459,
+     "phi": 0,
+     "B": 1.402016,
+     "LB": 1,
+     "Df": 1.402015,
+     "nf": 4.972821
+    }
+   }
+  }
+ },
+ {
+  "funcion": "portante_general",
+  "invariante": "continua(nf)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_general",
+  "invariante": "continua(nf)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_general",
+  "invariante": "continua(B)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 10,
+  "regiones": {
+   "B≈4": {
+    "severidad": 0.043960142070327515,
+    "x": {
+     "c": 4.090669,
+     "phi": 22.207095,
+     "B": 3.873425,
+     "LB": 3.736114,
+     "Df": 3.873426,
+     "nf": 1.181615
+    }
+   },
+   "B≈1.55": {
+    "severidad": 0.057370606505471586,
+    "x": {
+     "c": 93.927027,
+     "phi": 18.120892,
+     "B": 1.448605,
+     "LB": 2.733238,
+     "Df": 1.448607,
+     "nf": 3.952288
+    }
+   },
+   "B≈2.25": {
+    "severidad": 0.05535825522924472,
+    "x": {
+     "c": 51.106108,
+     "phi": 1.515385,
+     "B": 2.260429,
+     "LB": 1.782272,
+     "Df": 2.26043,
+     "nf": 4.38902
+    }
+   },
+   "B≈2.6": {
+    "severidad": 0.04900236044061547,
+    "x": {
+     "c": 88.962199,
+     "phi": 28.574055,
+     "B": 2.463035,
+     "LB": 3.218986,
+     "Df": 2.463036,
+     "nf": 0.849353
+    }
+   },
+   "B≈1.9": {
+    "severidad": 0.056177869480512135,
+    "x": {
+     "c": 37.93588,
+     "phi": 1.636496,
+     "B": 1.754397,
+     "LB": 1.916774,
+     "Df": 1.754399,
+     "nf": 0.98528
+    }
+   },
+   "B≈1.2": {
+    "severidad": 0.05011577740450953,
+    "x": {
+     "c": 27.061579,
+     "phi": 24.757492,
+     "B": 1.209879,
+     "LB": 3.113868,
+     "Df": 1.20988,
+     "nf": 2.154518
+    }
+   },
+   "B≈3.65": {
+    "severidad": 0.0547604931889782,
+    "x": {
+     "c": 65.147868,
+     "phi": 18.997184,
+     "B": 3.609888,
+     "LB": 1.35883,
+     "Df": 3.609888,
+     "nf": 5.40987
+    }
+   }
+  }
+ },
+ {
+  "funcion": "portante_general",
+  "invariante": "continua(B)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 10,
+  "regiones": {
+   "B≈3.65": {
+    "severidad": 0.054609891646665354,
+    "x": {
+     "c": 55.157032,
+     "phi": 18.328222,
+     "B": 3.662613,
+     "LB": 3.740139,
+     "Df": 3.662613,
+     "nf": 1.549062
+    }
+   },
+   "B≈1.2": {
+    "severidad": 0.06012202314308062,
+    "x": {
+     "c": 80.574588,
+     "phi": 7.506895,
+     "B": 1.186689,
+     "LB": 1.489875,
+     "Df": 1.186689,
+     "nf": 5.417858
+    }
+   },
+   "B≈2.95": {
+    "severidad": 0.024866148721219585,
+    "x": {
+     "c": 0,
+     "phi": 40,
+     "B": 3.040413,
+     "LB": 4,
+     "Df": 3.040414,
+     "nf": 0
+    }
+   },
+   "B≈0.5": {
+    "severidad": 0.06061161980498284,
+    "x": {
+     "c": 66.813689,
+     "phi": 10.234992,
+     "B": 0.604724,
+     "LB": 2.593121,
+     "Df": 0.604724,
+     "nf": 5.267301
+    }
+   },
+   "B≈0.85": {
+    "severidad": 0.05802959223095122,
+    "x": {
+     "c": 52.436263,
+     "phi": 17.274405,
+     "B": 0.850344,
+     "LB": 1.370473,
+     "Df": 0.850345,
+     "nf": 5.140785
+    }
+   },
+   "B≈1.55": {
+    "severidad": 0.03475288713079259,
+    "x": {
+     "c": 70.379437,
+     "phi": 40,
+     "B": 1.668974,
+     "LB": 1.822502,
+     "Df": 1.668975,
+     "nf": 4.182097
+    }
+   }
+  }
+ },
+ {
+  "funcion": "portante_excentrica",
+  "invariante": "decrece(H)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_excentrica",
+  "invariante": "decrece(H)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_excentrica",
+  "invariante": "decrece(eB)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_excentrica",
+  "invariante": "decrece(eB)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_excentrica",
+  "invariante": "decrece(eL)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_excentrica",
+  "invariante": "decrece(eL)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 1,
+  "regiones": {
+   "eL≈0.405": {
+    "severidad": 1.0358790036093787e-06,
+    "x": {
+     "c": 26.785627,
+     "phi": 7.451475,
+     "B": 0.5,
+     "LB": 4,
+     "Df": 1.443518,
+     "nf": 2.707538,
+     "V": 1437.637124,
+     "H": 500,
+     "eB": 0.279934,
+     "eL": 0.404084
+    }
+   }
+  }
+ },
+ {
+  "funcion": "portante_excentrica",
+  "invariante": "continua(H)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_excentrica",
+  "invariante": "continua(H)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_excentrica",
+  "invariante": "continua(eB)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_excentrica",
+  "invariante": "continua(eB)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_consistencia",
+  "invariante": "igual_a_1()",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "portante_consistencia",
+  "invariante": "igual_a_1()",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "asentamiento_primario",
+  "invariante": "crece(d)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "asentamiento_primario",
+  "invariante": "crece(d)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "asentamiento_primario",
+  "invariante": "crece(cc)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "asentamiento_primario",
+  "invariante": "crece(cc)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "asentamiento_primario",
+  "invariante": "continua(d)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "asentamiento_primario",
+  "invariante": "continua(d)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "asentamiento_primario",
+  "invariante": "continua(ocr)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "asentamiento_primario",
+  "invariante": "continua(ocr)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "grado_consolidacion",
+  "invariante": "crece(tv)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "grado_consolidacion",
+  "invariante": "crece(tv)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "grado_consolidacion",
+  "invariante": "continua(tv)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "grado_consolidacion",
+  "invariante": "continua(tv)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 40,
+  "regiones": {
+   "tv≈0": {
+    "severidad": 1.0,
+    "x": {
+     "tv": 0
+    }
+   }
+  }
+ },
+ {
+  "funcion": "grado_consolidacion",
+  "invariante": "en_0_1()",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "grado_consolidacion",
+  "invariante": "en_0_1()",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "licuacion_v2_fs",
+  "invariante": "crece(n)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "licuacion_v2_fs",
+  "invariante": "crece(n)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 26,
+  "regiones": {
+   "n≈0": {
+    "severidad": 4.066267538904995e-05,
+    "x": {
+     "n": 0,
+     "fc": 0,
+     "a": 0.371621,
+     "z": 20,
+     "nf": 5,
+     "mw": 8.5
+    }
+   }
+  }
+ },
+ {
+  "funcion": "licuacion_v2_fs",
+  "invariante": "decrece(a)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "licuacion_v2_fs",
+  "invariante": "decrece(a)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "licuacion_v2_fs",
+  "invariante": "decrece(mw)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "licuacion_v2_fs",
+  "invariante": "decrece(mw)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "licuacion_v2_fs",
+  "invariante": "continua(fc)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "licuacion_v2_fs",
+  "invariante": "continua(fc)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 4,
+  "regiones": {
+   "fc≈16": {
+    "severidad": 0.9999991197001903,
+    "x": {
+     "n": 26.605818,
+     "fc": 15.40631,
+     "a": 0.536069,
+     "z": 2.792309,
+     "nf": 0,
+     "mw": 6.781618
+    }
+   },
+   "fc≈24": {
+    "severidad": 0.9999965307312547,
+    "x": {
+     "n": 25.436751,
+     "fc": 20.530989,
+     "a": 0.208083,
+     "z": 19.467528,
+     "nf": 1.902028,
+     "mw": 6.44717
+    }
+   }
+  }
+ },
+ {
+  "funcion": "licuacion_v2_fs",
+  "invariante": "continua(z)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "licuacion_v2_fs",
+  "invariante": "continua(z)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "pilote_spt",
+  "invariante": "crece(L)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 83,
+  "regiones": {
+   "L≈20": {
+    "severidad": 7.828868724667535e-08,
+    "x": {
+     "n60": 14.917778,
+     "D": 1.124176,
+     "L": 19.393191,
+     "nf": 2.698754,
+     "t": 0.008212
+    }
+   },
+   "L≈15": {
+    "severidad": 1.4197789042067277e-07,
+    "x": {
+     "n60": 42.551966,
+     "D": 1.049938,
+     "L": 14.374067,
+     "nf": 1.578825,
+     "t": 0.071718
+    }
+   },
+   "L≈22.5": {
+    "severidad": 6.00838001418273e-08,
+    "x": {
+     "n60": 32.644744,
+     "D": 1.182251,
+     "L": 22.472731,
+     "nf": 3.655601,
+     "t": 0.274311
+    }
+   },
+   "L≈10": {
+    "severidad": 5.0121137282723455e-05,
+    "x": {
+     "n60": 34.407255,
+     "D": 0.770173,
+     "L": 10.616506,
+     "nf": 0.116514,
+     "t": 0.035669
+    }
+   },
+   "L≈12.5": {
+    "severidad": 2.3427702843060344e-07,
+    "x": {
+     "n60": 6.520929,
+     "D": 1.167437,
+     "L": 12.828716,
+     "nf": 0.732294,
+     "t": 0.296884
+    }
+   },
+   "L≈17.5": {
+    "severidad": 7.574789150682009e-08,
+    "x": {
+     "n60": 44.463552,
+     "D": 1.168178,
+     "L": 17.229907,
+     "nf": 8.092074,
+     "t": 0.018657
+    }
+   },
+   "L≈7.5": {
+    "severidad": 7.537093105719636e-08,
+    "x": {
+     "n60": 40.525848,
+     "D": 0.573525,
+     "L": 7.823859,
+     "nf": 1.260494,
+     "t": 0.246296
+    }
+   },
+   "L≈25": {
+    "severidad": 4.8478698525396726e-08,
+    "x": {
+     "n60": 30.09302,
+     "D": 1.149093,
+     "L": 24.056492,
+     "nf": 1.986442,
+     "t": 0.056753
+    }
+   },
+   "L≈27.5": {
+    "severidad": 3.204268104419675e-08,
+    "x": {
+     "n60": 17.723415,
+     "D": 1.196631,
+     "L": 28.115394,
+     "nf": 3.155456,
+     "t": 0.033606
+    }
+   },
+   "L≈5": {
+    "severidad": 4.415022178871397e-07,
+    "x": {
+     "n60": 15.472524,
+     "D": 0.514442,
+     "L": 5.675888,
+     "nf": 9.765263,
+     "t": 0.436878
+    }
+   },
+   "L≈30": {
+    "severidad": 2.7757168155085855e-08,
+    "x": {
+     "n60": 6.689908,
+     "D": 1.177537,
+     "L": 29.603979,
+     "nf": 1.004916,
+     "t": 0.11892
+    }
+   }
+  }
+ },
+ {
+  "funcion": "pilote_spt",
+  "invariante": "crece(L)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 34,
+  "regiones": {
+   "L≈12.5": {
+    "severidad": 2.637564724365724e-07,
+    "x": {
+     "n60": 28.417136,
+     "D": 1.2,
+     "L": 12.663042,
+     "nf": 0,
+     "t": 0.122841
+    }
+   },
+   "L≈5": {
+    "severidad": 0.00035828144782390736,
+    "x": {
+     "n60": 38.525187,
+     "D": 0.3,
+     "L": 5,
+     "nf": 8.44306,
+     "t": 0.391406
+    }
+   },
+   "L≈15": {
+    "severidad": 1.276912392473029e-07,
+    "x": {
+     "n60": 15.988992,
+     "D": 1.2,
+     "L": 14.446468,
+     "nf": 6.762301,
+     "t": 0.012396
+    }
+   },
+   "L≈7.5": {
+    "severidad": 0.00013990144504486156,
+    "x": {
+     "n60": 6.174456,
+     "D": 0.689916,
+     "L": 7.499993,
+     "nf": 9.952883,
+     "t": 0
+    }
+   },
+   "L≈10": {
+    "severidad": 2.7597765589146033e-07,
+    "x": {
+     "n60": 8.696195,
+     "D": 0.982198,
+     "L": 10.341571,
+     "nf": 0,
+     "t": 0.038776
+    }
+   },
+   "L≈17.5": {
+    "severidad": 1.3547560728845029e-07,
+    "x": {
+     "n60": 10.446771,
+     "D": 1.2,
+     "L": 17.528507,
+     "nf": 1.21944,
+     "t": 0.338592
+    }
+   }
+  }
+ },
+ {
+  "funcion": "pilote_spt",
+  "invariante": "crece(n60)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "pilote_spt",
+  "invariante": "crece(n60)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "pilote_spt",
+  "invariante": "crece(D)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "pilote_spt",
+  "invariante": "crece(D)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "pilote_spt",
+  "invariante": "continua(L)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "pilote_spt",
+  "invariante": "continua(L)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "pilote_spt",
+  "invariante": "continua(n60)",
+  "estrategia": "A_aleatoria",
+  "n_confirmadas": 0,
+  "regiones": {}
+ },
+ {
+  "funcion": "pilote_spt",
+  "invariante": "continua(n60)",
+  "estrategia": "B_adversarial",
+  "n_confirmadas": 0,
+  "regiones": {}
+ }
+]
