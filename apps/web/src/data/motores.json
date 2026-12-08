@@ -418,7 +418,7 @@
    "endpoints": 3,
    "endpoints_con_salida_declarada": 3,
    "contrato_uniforme": true,
-   "pruebas": 22,
+   "pruebas": 24,
    "despliegue_verificado": false,
    "limites": [
     "Usa los valores mínimos promedio de las tablas de la NSR-10; el ingeniero verifica los materiales reales (B.3.3). Sin impacto (B.4.4), carga parcial (B.4.3), barandas ni puentes grúa.",

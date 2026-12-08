@@ -156,11 +156,13 @@ def coeficientes_por_pisos(n: int) -> list[CoeficientePiso]:
     return salida
 
 
-def carga_viva_cubierta(tipo: str, usos_resto: list[str]) -> float:
+def carga_viva_cubierta(tipo: str, usos_resto: list[str], cargas_usadas: tuple[float, ...] = ()) -> float:
+    """Tabla B.4.2.1-2 (pág. 235). Azotea o terraza, Nota 1: no menor que el máximo de las cargas vivas USADAS en el resto
+    de la edificación. `cargas_usadas` lleva las adoptadas (p. ej. una carga esperada mayor que el mínimo); L2c-04 (#559)."""
     valor = exigir(tipo, T.CUBIERTA_VIVA, "NSR-10 Tabla B.4.2.1-2", "Tipo de cubierta")
     if valor is not None:
         return valor
-    return max(exigir(u, T.CARGA_VIVA, "NSR-10 Tabla B.4.2.1-1", "Uso") for u in usos_resto)
+    return max([exigir(u, T.CARGA_VIVA, "NSR-10 Tabla B.4.2.1-1", "Uso") for u in usos_resto] + list(cargas_usadas))
 
 
 # ── Avalúo completo ─────────────────────────────────────────────────────────
@@ -194,7 +196,8 @@ def avaluo(req: SolicitudAvaluo) -> ResultadoAvaluo:
     if req.reduccion is not None:
         valor["reduccion"] = reduccion_por_area(l0, req.reduccion.area_influencia_m2, req.reduccion.pisos_soportados)
     if req.cubierta is not None:
-        valor["carga_viva_cubierta_kn_m2"] = carga_viva_cubierta(req.cubierta.tipo, req.cubierta.usos_resto_edificacion)
+        valor["carga_viva_cubierta_kn_m2"] = carga_viva_cubierta(req.cubierta.tipo, req.cubierta.usos_resto_edificacion,
+                                                                 cargas_usadas=(l0,))
     if req.pisos_edificio is not None and req.pisos_edificio >= T.PISOS_MIN_REDUCCION_POR_PISOS:
         valor["coeficientes_reduccion_pisos"] = coeficientes_por_pisos(req.pisos_edificio)
 
