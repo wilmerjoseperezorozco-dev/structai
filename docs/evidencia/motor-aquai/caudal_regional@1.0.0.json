@@ -1,7 +1,7 @@
 {
  "motor": "motor-aquai/caudal_regional",
  "version": "1.0.0",
- "estado": "CANDIDATA",
+ "estado": "VIGENTE",
  "hipotesis": "DVT-REG-B0",
  "codigo": [
   {
@@ -51,9 +51,15 @@
   "periodo_retorno": "2, 5, 10, 25, 50 años",
   "uso": "tamizaje, no diseño"
  },
- "revision_humana": null,
+ "revision_humana": {
+  "revisor": "Wilmer Pérez (transcripción de su aprobación en el chat)",
+  "fecha": "2026-12-07",
+  "enlace": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/613#issuecomment-7500817107",
+  "alcance": "Paquete con hashes, informe #151 (B0 frente a M2 en validación ciega con 257 estaciones) y ámbito de tamizaje"
+ },
  "notas": [
-  "Graduado en el PR #592 por PROTOCOLO_GRADUACION.md; pasa a VIGENTE cuando Wilmer enlace su revisión (#613).",
+  "Graduado en el PR #592 por PROTOCOLO_GRADUACION.md.",
+  "VIGENTE por la aprobación de Wilmer del 2026-12-07, transcrita en #613 (docs/evidencia/GOBERNANZA.md §4).",
   "Endpoint pendiente en #598."
  ]
 }

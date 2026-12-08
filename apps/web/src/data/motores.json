@@ -196,7 +196,7 @@
    "endpoints": 8,
    "endpoints_con_salida_declarada": 8,
    "contrato_uniforme": true,
-   "pruebas": 109,
+   "pruebas": 111,
    "despliegue_verificado": true,
    "limites": []
   },
@@ -252,7 +252,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 72,
+   "pruebas": 74,
    "despliegue_verificado": true,
    "limites": []
   },

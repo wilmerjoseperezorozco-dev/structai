@@ -178,3 +178,17 @@ def test_asentamiento_2a1_en_zapata_corrida_funciona_y_boussinesq_se_rechaza():
 def test_asentamiento_declara_la_condicion_de_h492_y_la_presion_neta():
     s = " ".join(asentamiento_contrato(_asent()).supuestos)
     assert "neta" in s and "funcionalidad" in s and "20 años" in s
+
+
+@pytest.mark.parametrize("df_m, en_banda", [(1.88, False), (1.90, True), (2.00, True), (2.10, True), (2.12, False)])
+def test_banda_df_b_marca_borde_sin_cambiar_el_valor(df_m, en_banda):
+    # #617 G2: discontinuidad de los factores de profundidad en Df = B. B = 2 m → banda 0,95·2 = 1,90 a 1,05·2 = 2,10 m.
+    # Carga pequeña (utilización baja) y φ = 25° para que solo la banda pueda activar el borde.
+    from src.contrato_api import AVISO_BANDA_DF_B
+    from src.portante import capacidad_portante_general
+    r = portante_contrato(_portante(Df_m=df_m, q_aplicada_kpa=10.0))
+    assert r.en_borde_dominio is en_banda
+    assert (AVISO_BANDA_DF_B in r.advertencias) is en_banda
+    directo = capacidad_portante_general(c_kpa=10.0, phi_deg=25.0, gamma_kn_m3=18.0, B_m=2.0, L_m=2.0, Df_m=df_m,
+                                         nivel_freatico_m=None, gamma_sat_kn_m3=None)
+    assert r.valor["q_ult_kpa"] == directo["q_ult_kpa"]   # el aviso no altera el valor calculado

@@ -16,8 +16,8 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `concreto` | `motor-concreto` | ? | ? | sí | ? | 588 / 19 | sí | POST /concreto/zapata, POST /concreto/talud, POST /concreto/viga, POST /concreto/columna, POST /concreto/losa-una-direccion, POST /concreto/losa-dos-direcciones, POST /concreto/columna-biaxial |
 | `estructural` | `motor-estructural` | ? | ? | sí | ? | 29 / 0 | sí | POST /estructural/analizar-nudo, POST /estructural/inspeccion-estribos |
 | `exploracion` | `motor-exploracion` | ? | ? | sí | ? | 27 / 6 | sí | POST /exploracion/pre-diseno |
-| `geotecnia` | `motor-geotecnia` | sí | sí | sí | sí | 109 / 13 | sí | POST /geotecnia/asentamiento, POST /geotecnia/portante, POST /geotecnia/asentamiento-total, POST /geotecnia/diferencial, POST /geotecnia/multicapa, POST /geotecnia/asentamiento-montecarlo, POST /geotecnia/portante-excentrica |
-| `licuacion` | `motor-licuacion` | ? | ? | sí | sí | 72 / 8 | sí | POST /licuacion/spt |
+| `geotecnia` | `motor-geotecnia` | sí | sí | sí | sí | 111 / 13 | sí | POST /geotecnia/asentamiento, POST /geotecnia/portante, POST /geotecnia/asentamiento-total, POST /geotecnia/diferencial, POST /geotecnia/multicapa, POST /geotecnia/asentamiento-montecarlo, POST /geotecnia/portante-excentrica |
+| `licuacion` | `motor-licuacion` | ? | ? | sí | sí | 74 / 8 | sí | POST /licuacion/spt |
 | `orquestador_api` | `orquestador` | ? | ? | sí | ? | 232 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto |
 | `pilotes` | `motor-pilotes` | ? | ? | sí | ? | 48 / 5 | sí | POST /pilotes/capacidad, POST /pilotes/asentamiento |
 | `redes` | `motor-redes` | sí | sí | sí | sí | 105 / 11 | sí | POST /redes/permanente, POST /redes/periodo, POST /redes/ariete |

@@ -13,7 +13,7 @@ Cada archivo `docs/evidencia/<paquete>/<módulo>@<versión>.json` sigue el esque
 | Estado | Significado |
 |---|---|
 | BORRADOR | En construcción |
-| CANDIDATA | Evidencia completa, sin revisión humana enlazada. La API todavía no lo distingue (#613 F1) |
+| CANDIDATA | Evidencia completa sin revisión humana enlazada, o motor publicado antes de #613 sin paquete. Responde, marcado como CANDIDATA (#613 F1) |
 | VIGENTE | Revisado por una persona, con enlace al comentario o PR donde aprobó. Hay a lo sumo una versión vigente por motor |
 | SUSPENDIDA | Desactivada por un disparador (#613 §3) |
 | RETIRADA | Sustituida o descartada. Su evidencia queda congelada en `git_ref` |
@@ -25,16 +25,16 @@ Cada archivo `docs/evidencia/<paquete>/<módulo>@<versión>.json` sigue el esque
   - una sustitución apunta a un paquete que no existe o forma un ciclo;
   - hay dos versiones VIGENTES del mismo motor.
 - `--actualizar <archivo>` recalcula hashes **solo** de un paquete BORRADOR o CANDIDATA. La evidencia de una versión ya revisada no se reescribe: se crea una versión nueva.
-- La sección `revision_humana` la escribe el revisor, **nunca un agente**.
+- La decisión de pasar a VIGENTE es del revisor, **nunca de un agente**. El agente solo puede transcribir una aprobación textual del revisor, rotulada como transcripción y enlazada ([GOBERNANZA.md](GOBERNANZA.md) §4).
 - La norma se cita con numeral y página del PDF local, nunca con el texto. Si no hay numeral, `norma_nota` explica por qué.
 
 ## Fases (#613)
 - **F0:** este esquema, el verificador en el CI y los primeros paquetes. Hecha.
 - **F1:** la API respeta el estado:
-  - CANDIDATA solo con `?experimental=1`;
+  - CANDIDATA responde con la marca CANDIDATA, sin bloquear (decisión de Wilmer del 2026-12-07; bloquear apagaría la mayor parte de la API);
   - SUSPENDIDA responde 503;
   - RETIRADA responde 410.
 
   Además, un trinquete en el CI obliga a que el número de motores con paquete solo suba, y `MemoriaCalculo` lleva `motor@versión`.
-- **F2:** monitoreo y disparadores. Los umbrales los decide Wilmer.
+- **F2:** monitoreo y disparadores, con los umbrales U1–U4 de [GOBERNANZA.md](GOBERNANZA.md), aprobados el 2026-12-07.
 - **F3:** paquetes para los demás motores.

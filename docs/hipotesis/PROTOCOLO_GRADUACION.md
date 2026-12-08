@@ -75,6 +75,15 @@ Reglas del mensaje:
 
 Un resultado negativo no es definitivo. Se reabre con un **nuevo** preregistro cuando cambia algo que el informe señaló como limitante (más datos, otra resolución, otra región). El veredicto anterior no se edita; se agrega una hipótesis nueva que lo cite.
 
+**Enmienda #604 (aprobada por Wilmer el 2026-12-07).** Un negativo también se puede reabrir sin datos nuevos, pero solo si se cumplen las cuatro condiciones:
+
+1. hay **datos nuevos**, **o** una **estratificación mecanística nueva** escrita en el preregistro antes de mirar los datos: el mecanismo físico y el umbral que separa los estratos;
+2. se corrige por comparaciones múltiples con **Holm** en la familia declarada en la épica (para el rescate de las 28 reglas, la familia de #601);
+3. el resultado confirmatorio sale de un **held-out reservado** que no se usó para elegir el estrato; sin held-out, el resultado se publica como **exploratorio** y no gradúa;
+4. la comparación es contra la **línea base estratificada** del mismo estrato, no contra la línea base global.
+
+**Condicionada a cada motor rescatado:** la enmienda autoriza intentar el rescate, no publicarlo. Cada estrato rescatado cumple los 10 requisitos del §3 por separado, con su propio paquete de evidencia, y queda CANDIDATA hasta su revisión humana. Mientras un rescate no gradúe, la regla de abstención original sigue activa sin cambios.
+
 ## 6. Responsables
 
 - **Claude:** registrar, generar, graduar y abrir issues.

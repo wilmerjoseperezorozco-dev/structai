@@ -12,7 +12,7 @@ Capacidad portante (incluida la excéntrica), asentamientos inmediatos, por cons
 | Normas y métodos | NSR-10 Título H.4 |
 | Endpoints | 8 (8 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 109 funciones en 4 archivos |
+| Pruebas del paquete | 111 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sí, atestado en `docs/registro_motores.json` |
 
