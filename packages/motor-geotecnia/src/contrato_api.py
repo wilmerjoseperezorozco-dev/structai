@@ -42,6 +42,16 @@ FS_MINIMO = {"muerta_viva_normal": 3.0, "muerta_viva_maxima": 2.5, "muerta_viva_
 GRADO_FIN_PRIMARIA = 0.95                       # tp para el secundario: tiempo al 95 % de consolidación (supuesto)
 _UTILIZACION_BORDE = 0.95
 _PHI_BORDE_DEG = 40.0
+# Banda alrededor de la discontinuidad Df = B de los factores de profundidad (k = Df/B → atan(Df/B)); #617 G2,
+# aprobada por Wilmer 2026-12-07: solo aviso informativo, el valor calculado no cambia.
+_DF_B_BANDA = (0.95, 1.05)
+AVISO_BANDA_DF_B = ("Df/B está entre 0,95 y 1,05, junto al cambio de forma del factor de profundidad (k = Df/B → atan(Df/B)) "
+                    "en Df = B: q_ult puede cambiar hasta ~6 % por una diferencia de Df o B que no se distingue en obra "
+                    "(tolerancia de excavación). Revise el resultado a ambos lados de Df = B.")
+
+
+def _en_banda_df_b(df_m: float, b_m: float) -> bool:
+    return _DF_B_BANDA[0] <= df_m / b_m <= _DF_B_BANDA[1]
 
 
 class EstratoArcilla(BaseModel):
@@ -145,6 +155,9 @@ def portante_contrato(s: SolicitudPortante) -> ResultadoMotor:
         raise ValueError("La capacidad portante admisible es nula: no hay capacidad que verificar (Vesić / NSR-10 Título H).")
     utilizacion = s.q_aplicada_kpa / q_adm
     sup_fs, advertencias = _verificar_fs(s.factor_seguridad, s.condicion_carga)
+    banda_df_b = _en_banda_df_b(s.Df_m, s.B_m)
+    if banda_df_b:
+        advertencias.append(AVISO_BANDA_DF_B)
     supuestos = ["Carga vertical y centrada: sin factores de inclinación ni de excentricidad (para eso, /geotecnia/portante-excentrica).",
                  "El Título H de la NSR-10 no da una fórmula de capacidad portante; este resultado NO sustituye el estudio geotécnico (H.4.2.3).",
                  "La presión última puede disminuir al ensanchar la zapata a igual Df porque el factor de profundidad depende de Df/B "
@@ -161,7 +174,7 @@ def portante_contrato(s: SolicitudPortante) -> ResultadoMotor:
         referencia_normativa="Vesić (1973) · NSR-10 Título H (H.4, Tabla H.4.7-1)",
         supuestos=supuestos,
         advertencias=advertencias,
-        en_borde_dominio=bool(utilizacion >= _UTILIZACION_BORDE or s.phi_deg >= _PHI_BORDE_DEG),
+        en_borde_dominio=bool(utilizacion >= _UTILIZACION_BORDE or s.phi_deg >= _PHI_BORDE_DEG or banda_df_b),
     )
 
 
@@ -396,6 +409,9 @@ def portante_excentrica_contrato(s: SolicitudPortanteExcentrica) -> ResultadoMot
         gamma_sat_kn_m3=s.gamma_sat_kn_m3)
     Q_adm = r["Q_ult_kn"] / s.factor_seguridad
     utilizacion = s.V_kn / Q_adm
+    banda_df_b = _en_banda_df_b(s.Df_m, s.B_m)
+    if banda_df_b:
+        advertencias.append(AVISO_BANDA_DF_B)
     if not r["sin_traccion"]:
         advertencias.append("La resultante cae fuera del núcleo central (e > B/6 o e > L/6): parte de la base se levanta; "
                             "revise la estabilidad al volcamiento y el diseño estructural (H.4.10).")
@@ -415,5 +431,5 @@ def portante_excentrica_contrato(s: SolicitudPortanteExcentrica) -> ResultadoMot
         referencia_normativa="Vesić (1973, 1975) · Meyerhof (1953) · NSR-10 H.4.7 (Tabla H.4.7-1) y H.4.10",
         supuestos=supuestos,
         advertencias=advertencias,
-        en_borde_dominio=bool(utilizacion >= _UTILIZACION_BORDE or s.phi_deg >= _PHI_BORDE_DEG or not r["sin_traccion"]),
+        en_borde_dominio=bool(utilizacion >= _UTILIZACION_BORDE or s.phi_deg >= _PHI_BORDE_DEG or not r["sin_traccion"] or banda_df_b),
     )

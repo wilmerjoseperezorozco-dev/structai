@@ -41,6 +41,20 @@ AVISO_FINOS_330 = (
 )
 
 
+# Banda alrededor del corte (N1)60cs = 30 (no licuable): #617 G2, aprobada por Wilmer 2026-12-07. Solo aviso informativo:
+# el valor calculado no cambia. A 29,99 el FS es finito (0,88 en el caso de G2) y a 30,00 el estrato se declara no licuable.
+N_CS_BANDA = (28.0, 32.0)
+AVISO_BANDA_NCS = (
+    "Hay estratos con (N1)60cs entre 28 y 32, junto al corte de 30 que separa 'evaluado' de 'no licuable': el error típico del "
+    "conteo N del SPT basta para cruzarlo, y el veredicto cambia de golpe (un FS finito a un lado, no licuable al otro). "
+    "Trate esos estratos como dudosos y revise el resultado a ambos lados del corte."
+)
+
+
+def _en_banda_ncs(n_cs: float) -> bool:
+    return N_CS_BANDA[0] <= n_cs <= N_CS_BANDA[1]
+
+
 class AbstencionLicuacion(ValueError):
     """Faltan los datos mínimos para evaluar licuación: el motor no da un resultado."""
 
@@ -150,7 +164,7 @@ def _evaluar_estrato(e: EstratoSPT, s: SolicitudLicuacionSPT) -> tuple[dict, lis
         n_cs, borde_fc = corregir_finos_v2(n1_60=e.n1_60, finos_pct=e.finos_pct)
     else:
         n_cs, borde_fc = corregir_finos(n1_60=e.n1_60, finos_pct=e.finos_pct)
-    borde = borde or borde_fc
+    borde = borde or borde_fc or _en_banda_ncs(n_cs)
     if n_cs >= N_NO_LICUABLE:
         return _fila(e, "no_licuable", "no licuable ((N1)60cs ≥ 30)", n1_60cs=n_cs), [], borde
     msf = msf_bi2014(s.mw, n_cs) if v2 else msf_idriss(s.mw)
@@ -230,6 +244,8 @@ def licuacion_spt_contrato(s: SolicitudLicuacionSPT) -> ResultadoMotor:
         avisos += _advertencias_registro({"tema": "licuacion", "magnitud": "mw_menor_7"})
     if v2 and any(e.finos_pct >= FINOS_ADVERTENCIA_PCT for e in s.estratos):
         avisos.append(AVISO_FINOS_330)
+    if any(f.get("n1_60cs") is not None and _en_banda_ncs(f["n1_60cs"]) for f in filas):
+        avisos.append(AVISO_BANDA_NCS)
     fondo = s.estratos[-1].z_base_m
     if fondo < PROF_LPI_M:
         avisos.append(f"El perfil llega a {fondo:g} m y el LPI se integra hasta {PROF_LPI_M:g} m: lo no explorado aporta 0, "

@@ -180,3 +180,26 @@ def test_advertencias_mw_menor_7_finos_y_perfil_corto():
     assert any("cota inferior" in a for a in r.advertencias) and r.en_borde_dominio
     r = licuacion_spt_contrato(_sol(metodo="v2_bi2014", mw=7.5, estratos=[_estrato(z_base_m=20.0)]))
     assert r.advertencias == []
+
+
+@pytest.mark.parametrize("metodo", ["v1_nceer", "v2_bi2014"])
+@pytest.mark.parametrize("n1_60, en_banda", [(27.9, False), (28.0, True), (29.99, True), (30.0, True), (31.99, True), (32.1, False)])
+def test_banda_ncs_28_32_marca_borde_sin_cambiar_el_valor(metodo, n1_60, en_banda):
+    # #617 G2: corte (N1)60cs = 30. Con finos 3 % ΔN = 0 en v1 (Idriss-Seed, FC ≤ 5 %) y ≈ 2e-10 en v2 (Boulanger-Idriss 2014),
+    # así que (N1)60cs ≈ (N1)60; amax baja para que el FS no quede cerca de 1 por otra razón.
+    from src.contrato_api import AVISO_BANDA_NCS, _en_banda_ncs
+    sol = _sol(metodo=metodo, amax_g=0.05, estratos=[_estrato(z_base_m=12.0, n1_60=n1_60)])
+    r = licuacion_spt_contrato(sol)
+    n_cs = r.valor["estratos"][0]["n1_60cs"]
+    assert _en_banda_ncs(n_cs) is en_banda
+    assert (AVISO_BANDA_NCS in r.advertencias) is en_banda
+    if en_banda:
+        assert r.en_borde_dominio is True
+    # el aviso no altera el valor: misma fila que el cálculo sin banda (estado coherente con el corte de 30)
+    assert (r.valor["estratos"][0]["categoria"] == "no_licuable") is (n_cs >= 30.0)
+
+
+def test_banda_ncs_fuera_no_marca_borde_por_si_sola():
+    from src.contrato_api import AVISO_BANDA_NCS
+    r = licuacion_spt_contrato(_sol(amax_g=0.05, estratos=[_estrato(z_base_m=12.0, n1_60=40.0)]))
+    assert r.en_borde_dominio is False and AVISO_BANDA_NCS not in r.advertencias

@@ -243,3 +243,12 @@ def test_montecarlo_sin_variabilidad_da_el_determinista_y_es_reproducible():
     a = montecarlo_contrato(SolicitudMonteCarlo(**{**base, "cc_cv": 0.3, "e0_cv": 0.1})).valor
     b = montecarlo_contrato(SolicitudMonteCarlo(**{**base, "cc_cv": 0.3, "e0_cv": 0.1})).valor
     assert a == b and a["p5_mm"] < a["p50_mm"] < a["p95_mm"]
+
+
+def test_excentrica_banda_df_b_marca_borde_y_avisa():
+    # #617 G2: misma banda 0,95 ≤ Df/B ≤ 1,05 en la versión excéntrica. B = 2 m: Df = 2,0 dentro, Df = 1,0 fuera.
+    from src.contrato_api import AVISO_BANDA_DF_B
+    dentro = portante_excentrica_contrato(_sol_exc(Df_m=2.0, V_kn=100.0, eB_m=0.0, H_kn=0.0))
+    fuera = portante_excentrica_contrato(_sol_exc(Df_m=1.0, V_kn=100.0, eB_m=0.0, H_kn=0.0))
+    assert dentro.en_borde_dominio is True and AVISO_BANDA_DF_B in dentro.advertencias
+    assert fuera.en_borde_dominio is False and AVISO_BANDA_DF_B not in fuera.advertencias

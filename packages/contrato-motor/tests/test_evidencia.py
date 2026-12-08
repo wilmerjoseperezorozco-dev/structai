@@ -55,6 +55,6 @@ def _script():
 def test_los_paquetes_del_repositorio_verifican_y_un_hash_alterado_se_detecta():
     m = _script()
     assert m.verificar() == []
-    p = next(p for p in m.paquetes().values() if p.estado == "CANDIDATA")
+    p = next(p for p in m.paquetes().values() if p.estado == "VIGENTE")      # tampoco una versión revisada puede cambiar en silencio
     alterado = p.model_copy(update={"codigo": [p.codigo[0].model_copy(update={"sha256": H})]})
     assert any("cambió" in e for e in m.errores_de_hash(alterado))
