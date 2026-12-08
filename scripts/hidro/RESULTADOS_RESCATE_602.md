@@ -50,7 +50,9 @@ Diferencia d = mediana|ε|(base) − mediana|ε|(ME), con bootstrap pareado por 
 
 Los dos IC95 excluyen 0, pero **ninguno de los dos p sobrevive a Holm**. Como el criterio exige las tres condiciones, el resultado es **NO PASA**.
 
-Es definitivo dentro de la épica: en Holm, el menor p de las 28 pruebas se compara con 0,05/28, y aquí el mejor p (0,0021) ya está por encima. Ninguna prueba posterior de #601 puede cambiar este veredicto.
+**Alcance del veredicto con Holm completo.** Holm ordena los 28 p de la familia de menor a mayor y compara el k-ésimo con 0,05/(29 − k). El p decisivo de esta prueba es el mayor de los dos, 0,0072. Solo pasaría si al menos 22 de las otras 27 pruebas de #601 rechazan con un p menor, porque entonces su umbral sería 0,05/6 = 0,0083. Con 21 o menos, el umbral es 0,05/7 = 0,0071 o menor. En la práctica no ocurrirá.
+
+**Consecuencia para los demás rescates:** ninguna prueba de la familia con p ≥ 0,0072 puede rechazarse mientras esta no se rechace.
 
 ## Secundarias (exploratorias; no cambian el veredicto)
 
