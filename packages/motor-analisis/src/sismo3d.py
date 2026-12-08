@@ -86,9 +86,16 @@ def _desplazamientos(modelo: Portico3D, r, piso: Piso, k: int | None):
 
 
 def analizar_fhe(modelo: Portico3D, pisos: list[Piso], fx: list[float], fy: list[float], sistema: str,
-                 secciones_fisuradas: bool, max_iter: int = 20) -> dict:
+                 secciones_fisuradas: bool, max_iter: int = 20, particiones_acomodan_deriva: bool = False) -> dict:
+    """particiones_acomodan_deriva: condición de A.6.4.1.5 (pág. 120) para eximir del límite a un piso; sin declararla,
+    el límite se aplica (L2c-02, #559)."""
     if len(pisos) != len(fx) or len(pisos) != len(fy):
         raise ValueError("Debe haber una fuerza por piso en cada dirección (NSR-10 A.4.3)")
+    for nombre, fuerzas in (("fx", fx), ("fy", fy)):
+        # L2c-10 (#559): Fs de A.4.3 es una magnitud; con signo, Qi (A.6.2-2) se anularía y ocultaría P-Δ.
+        if any(not math.isfinite(f) or f < 0 for f in fuerzas):
+            raise ValueError(f"Las fuerzas sísmicas {nombre} deben ser finitas y no negativas (magnitudes de A.4.3); "
+                             "la dirección se cubre con los casos ±.")
     if sistema not in LIMITE_DERIVA:
         raise ValueError(f"Sistema '{sistema}' no reconocido (Tabla A.6.4-1); válidos: {', '.join(LIMITE_DERIVA)}")
     nombres = [d.nombre for d in modelo.diafragmas]
@@ -161,7 +168,8 @@ def analizar_fhe(modelo: Portico3D, pisos: list[Piso], fx: list[float], fy: list
                           "deriva_relativa": razon, "uso_limite": uso, "regla": regla, "Qi": Q,
                           "p_delta": "inestable" if Q > Q_INESTABLE else ("requerido" if Q > Q_PDELTA else "no")})
     un_piso = n == 1
-    return {"derivas": filas, "uso_max_limite": peor, "cumple_deriva": True if un_piso else peor <= 1.0,
-            "sin_limite_un_piso": un_piso, "limite_deriva": limite, "factor_fisuradas": factor,
+    exento = un_piso and bool(particiones_acomodan_deriva)
+    return {"derivas": filas, "uso_max_limite": peor, "cumple_deriva": True if exento else peor <= 1.0,
+            "sin_limite_un_piso": exento, "un_piso": un_piso, "limite_deriva": limite, "factor_fisuradas": factor,
             "irregularidad_torsional": tipo, "razon_torsional_max": irregular, "Ax": ax, "iteraciones_Ax": it + 1,
             "Qi_max": max(f["Qi"] for f in filas)}
