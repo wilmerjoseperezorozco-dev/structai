@@ -4,7 +4,7 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**85 hipótesis** · DVT: 52 · RVI: 33 · reglas de abstención: 28
+**86 hipótesis** · DVT: 53 · RVI: 33 · reglas de abstención: 28
 
 | Veredicto | n |
 |---|---:|
@@ -13,7 +13,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | EN_CONTRA | 3 |
 | EXPLORATORIA | 1 |
 | NO_CONCLUYENTE | 3 |
-| NO_CONFIRMADA | 22 |
+| NO_CONFIRMADA | 23 |
 | NO_EVALUABLE | 1 |
 | VALIDACION | 3 |
 
@@ -76,13 +76,14 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-INDICE-VIAL` | DVT | Índice geomorfométrico (pendiente + TWI + distancia a drenaje) para vías terciarias | NO_CONFIRMADA | No supera a la pendiente sola (ΔAUC −0,095 [−0,386; +0,091]) | #155 | ABSTENERSE | [RESULTADOS_INDICE_VIAL.md](../../scripts/satelite/RESULTADOS_INDICE_VIAL.md) |
 | `DVT-V1` | DVT | La exposición vial a terreno bajo predice viviendas dañadas fuera del Caribe | NO_CONFIRMADA | ρ = 0,00 en 14 departamentos; no mejora la focalización | — | NO_PREDECIR | [RESULTADOS_V1.md](../../scripts/satelite/RESULTADOS_V1.md) |
 
-## Límite documentado de un método o motor (9)
+## Límite documentado de un método o motor (10)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-SGC-UNGRD` | DVT | El mapa de amenaza del SGC ordena los municipios como los eventos de la UNGRD | CONFIRMADA | AUC 0,76 [0,68; 0,85]; la pendiente p90 sola da 0,78; Caribe 0,59 | — | ADVERTIR | [RESULTADOS_SGC_VS_UNGRD.md](../../scripts/satelite/RESULTADOS_SGC_VS_UNGRD.md) |
 | `DVT-H2-273` | DVT | Índice de saturación con IGAC + estación IDEAM + cota para nivel freático ≤ 2 m | NO_CONCLUYENTE | La cadena completa no mejora al relieve solo: ΔAUC −0,06 [−0,12; +0,01]; el IGAC municipal resta | #273 | — | [RESULTADOS_H2_SATURACION.md](../../scripts/satelite/RESULTADOS_H2_SATURACION.md) |
 | `DVT-REG-CAUDAL` | DVT | Caudal de diseño en sitio sin aforo por regionalización (área, lluvia, pendiente) | CONFIRMADA | Validación ciega: factor de error típico 1,75 frente a 1,88 del área sola | #151 | — | [RESULTADOS_REGIONALIZACION_CAUDALES.md](../../scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
+| `DVT-REG-PEND` | DVT | Caudal regional por régimen de pendiente (p90): ln Q = ln a + b ln A + c ln P en montaña supera a B0 | NO_CONFIRMADA | Held-out montaña T = 10 (n = 138): factor 1,55 frente a 2,04 (B0-E) y 1,97 (B0); IC95 > 0 pero p = 0,0072 y 0,0021 no sobreviven a Holm (0,05/28) | #602 | — | [RESULTADOS_RESCATE_602.md](../../scripts/hidro/RESULTADOS_RESCATE_602.md) |
 | `RVI-ESCOMBROS-E0` | DVT | Costos y coeficientes publicados para escombros | DESCRIPTIVA | Varias cifras no encontradas (escombrera, demolición de alto riesgo, asbesto, bahareque) | #389 | — | [ESCOMBROS_E0_DATOS_2026-11.md](../../docs/investigacion/ESCOMBROS_E0_DATOS_2026-11.md) |
 | `DVT-H3-273` | DVT | Índice de socavación (hidrología + relieve) para puentes averiados | CONFIRMADA | AUC 0,75 [0,70; 0,81]; no supera al historial solo: +0,04 [−0,02; +0,12] | #273 | ADVERTIR | [RESULTADOS_H3_SOCAVACION.md](../../scripts/satelite/RESULTADOS_H3_SOCAVACION.md) |
 | `RVI-292-UMAX` | RVI | Adoptar u_máx = 0,90 bajo gravedad como valor por defecto en zona baja | NO_CONFIRMADA | No adoptar como defecto | #292 | packages/orquestador/src/diseno_edificio_3d.py | [RESULTADOS_292_RESERVA_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292_RESERVA_ZONA_BAJA.md) |
