@@ -51,7 +51,7 @@ Tabla generada desde [`docs/motores.json`](docs/motores.json) y el código; el C
 | [Columnas multimaterial (compresión axial)](packages/motor-columnas/README.md) | NSR-10 F.2.5; NSR-10 F.2.9.2.2; NSR-10 G.4.3; NSR-10 G.12.9.2; NSR-10 C.10.10; NSR-10 B.2.3 y B.2.4 | 0 | no | 50 | sin endpoint |
 | [Análisis estructural matricial](packages/motor-analisis/README.md) | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones) | 2 | sí | 57 | con endpoint |
 | [Análisis de precios unitarios](packages/motor-apu/README.md) | Catálogo Construdata 2026 (Barranquilla) | 5 | sí | 81 | con endpoint |
-| [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 18 | sí | 95 | con endpoint, despliegue verificado |
+| [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 19 | sí | 95 | con endpoint, despliegue verificado |
 | [Concreto reforzado y excavación](packages/motor-concreto/README.md) | NSR-10 Título C; NSR-10 Título H | 8 | sí | 588 | con endpoint |
 | [Deformación y pandeo](packages/motor-deformacion/README.md) | Mecánica de materiales (Euler-Bernoulli, Euler, Johnson) | 1 | sí | 58 | con endpoint |
 | [Motor estructural (BIM)](packages/motor-estructural/README.md) | NSR-10 | 0 | sí | 29 | apagado en producción |

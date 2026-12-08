@@ -10,7 +10,7 @@ Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe
 |---|---|
 | Estado | **con endpoint, despliegue verificado** |
 | Normas y métodos | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA |
-| Endpoints | 18 (18 con salida declarada) |
+| Endpoints | 19 (19 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 95 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -27,6 +27,7 @@ Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe
 | POST | `/aquai/hidraulica/manning` | ManningRequest | ManningResponse | Manning — alcantarillado a gravedad |
 | POST | `/aquai/hidrologia` | HidrologiaRequest | HidrologiaResponse | Hidrología — caudal de diseño (Método Racional) |
 | GET | `/aquai/hidrologia/caudal-ideam` | — | CaudalIdeamResponse | Caudal medio mensual reciente de ríos IDEAM (contexto de riesgo de inundación) |
+| POST | `/aquai/hidrologia/caudal-regional` | SolicitudCaudalRegional | CaudalRegional | Caudal máximo de TAMIZAJE en sitios sin aforo (caudal específico regional, #151) |
 | GET | `/aquai/hidrologia/estaciones-ideam` | — | EstacionesIdeamResponse | Estaciones IDEAM cercanas al proyecto (dato real de referencia) |
 | GET | `/aquai/hidrologia/precipitacion-ideam` | — | PrecipitacionIdeamResponse | Observaciones recientes de precipitación IDEAM (dato real, sin validar) |
 | POST | `/aquai/poblacion` | PoblacionRequest | PoblacionResponse | Proyección de población de diseño |

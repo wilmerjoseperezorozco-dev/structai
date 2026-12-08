@@ -2445,6 +2445,100 @@
     "title": "CaudalIdeamResponse",
     "type": "object"
    },
+   "CaudalRegional": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "caudal_especifico_m3s_km2": {
+      "title": "Caudal Especifico M3S Km2",
+      "type": "number"
+     },
+     "caudal_m3s": {
+      "description": "Valor central q_T·A (mediana)",
+      "title": "Caudal M3S",
+      "type": "number"
+     },
+     "cobertura_ic90_validacion": {
+      "title": "Cobertura Ic90 Validacion",
+      "type": "number"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "estaciones_calibracion": {
+      "title": "Estaciones Calibracion",
+      "type": "integer"
+     },
+     "estaciones_en_region": {
+      "title": "Estaciones En Region",
+      "type": "integer"
+     },
+     "factor_error_tipico_validacion": {
+      "description": "exp(mediana |ln Q̂ − ln Q|) en validación ciega",
+      "title": "Factor Error Tipico Validacion",
+      "type": "number"
+     },
+     "ic90_inferior_m3s": {
+      "title": "Ic90 Inferior M3S",
+      "type": "number"
+     },
+     "ic90_superior_m3s": {
+      "title": "Ic90 Superior M3S",
+      "type": "number"
+     },
+     "periodo_retorno_anios": {
+      "title": "Periodo Retorno Anios",
+      "type": "integer"
+     },
+     "referencia": {
+      "title": "Referencia",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "const": "m³/s",
+      "default": "m³/s",
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "uso": {
+      "const": "tamizaje",
+      "default": "tamizaje",
+      "title": "Uso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "caudal_m3s",
+     "ic90_inferior_m3s",
+     "ic90_superior_m3s",
+     "caudal_especifico_m3s_km2",
+     "periodo_retorno_anios",
+     "factor_error_tipico_validacion",
+     "cobertura_ic90_validacion",
+     "estaciones_calibracion",
+     "estaciones_en_region",
+     "ecuacion",
+     "referencia",
+     "supuestos",
+     "advertencias"
+    ],
+    "title": "CaudalRegional",
+    "type": "object"
+   },
    "CaudalesRequest": {
     "properties": {
      "altura_msnm": {
@@ -16898,6 +16992,48 @@
     "title": "SolicitudAvaluo",
     "type": "object"
    },
+   "SolicitudCaudalRegional": {
+    "additionalProperties": false,
+    "properties": {
+     "area_km2": {
+      "description": "Área de la cuenca en km². Rango de validez de las 257 cuencas calibradas: 5,05 a 18 624 km²",
+      "maximum": 18623.81215539128,
+      "minimum": 5.053477966089574,
+      "title": "Area Km2",
+      "type": "number"
+     },
+     "periodo_retorno_anios": {
+      "default": 10,
+      "enum": [
+       2,
+       5,
+       10,
+       25,
+       50
+      ],
+      "title": "Periodo Retorno Anios",
+      "type": "integer"
+     },
+     "region": {
+      "description": "Región natural de la cuenca (Andina, Caribe, Pacífica, Orinoquía, Amazonía)",
+      "enum": [
+       "Andina",
+       "Caribe",
+       "Pacifica",
+       "Orinoquia",
+       "Amazonia"
+      ],
+      "title": "Region",
+      "type": "string"
+     }
+    },
+    "required": [
+     "area_km2",
+     "region"
+    ],
+    "title": "SolicitudCaudalRegional",
+    "type": "object"
+   },
    "SolicitudColumnaBiaxial": {
     "additionalProperties": false,
     "properties": {
@@ -24766,6 +24902,48 @@
     ]
    }
   },
+  "/aquai/hidrologia/caudal-regional": {
+   "post": {
+    "description": "Orden de magnitud para cuencas de 5,05 a 18 624 km² sin aforo: Q_T = q_T·A con su IC90 de validación ciega en 257 estaciones del IDEAM. No es un caudal de diseño. En la Amazonía se abstiene (422) porque no hay estaciones calibradas. Para áreas < 80 ha use /aquai/hidrologia (método racional, Res. 0330 Art. 135).",
+    "operationId": "endpoint_caudal_regional_aquai_hidrologia_caudal_regional_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCaudalRegional"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaudalRegional"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal máximo de TAMIZAJE en sitios sin aforo (caudal específico regional, #151)",
+    "tags": [
+     "AquAI"
+    ]
+   }
+  },
   "/aquai/hidrologia/estaciones-ideam": {
    "get": {
     "description": "Consulta el catálogo nacional de estaciones del IDEAM (datos abiertos,\ndatos.gov.co) para el municipio/departamento del proyecto. Es información\nde REFERENCIA para que el ingeniero verifique qué estaciones reales\nexisten cerca y qué miden (pluviométrica, climatológica, limnigráfica) —\nNO reemplaza las curvas IDF regionales oficiales que usa /aquai/hidrologia\npara el caudal de diseño (esas son series estadísticas de eventos\nextremos ya validadas, no observaciones crudas puntuales).",
@@ -29187,6 +29365,48 @@
      }
     },
     "summary": "Caudal medio mensual reciente de ríos IDEAM (contexto de riesgo de inundación)",
+    "tags": [
+     "AquAI"
+    ]
+   }
+  },
+  "/v1/aquai/hidrologia/caudal-regional": {
+   "post": {
+    "description": "Orden de magnitud para cuencas de 5,05 a 18 624 km² sin aforo: Q_T = q_T·A con su IC90 de validación ciega en 257 estaciones del IDEAM. No es un caudal de diseño. En la Amazonía se abstiene (422) porque no hay estaciones calibradas. Para áreas < 80 ha use /aquai/hidrologia (método racional, Res. 0330 Art. 135).",
+    "operationId": "endpoint_caudal_regional_v1_aquai_hidrologia_caudal_regional_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCaudalRegional"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CaudalRegional"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal máximo de TAMIZAJE en sitios sin aforo (caudal específico regional, #151)",
     "tags": [
      "AquAI"
     ]
