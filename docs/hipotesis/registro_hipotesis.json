@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-07",
+ "actualizado": "2026-12-08",
  "hipotesis": [
   {
    "id": "DVT-H5-273",
@@ -472,6 +472,23 @@
     "mensaje": "No doy un caudal de tamizaje en la Amazonía: ninguna de las 257 estaciones calibradas está en esa región (#151)."
    },
    "nota": "Primer motor graduado con PROTOCOLO_GRADUACION.md (2026-12-07)."
+  },
+  {
+   "id": "DVT-REG-PEND",
+   "titulo": "Caudal regional por régimen de pendiente (p90): ln Q = ln a + b ln A + c ln P en montaña supera a B0",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 602,
+   "fuentes": [
+    "scripts/hidro/RESULTADOS_RESCATE_602.md",
+    "scripts/hidro/rescate_602_analisis.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Held-out montaña T = 10 (n = 138): factor 1,55 frente a 2,04 (B0-E) y 1,97 (B0); IC95 > 0 pero p = 0,0072 y 0,0021 no sobreviven a Holm (0,05/28)",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": "Preregistrado en #602 (comentario 7526732010). El p90 no estratifica: 90 % de la calibración es montaña. En validación interna ME ≈ B0-E (1,66 vs 1,73): la ventaja del held-out puede venir de su menor calidad (rep > 0,10). B0 se queda."
   },
   {
    "id": "DVT-NOEST",
