@@ -22,7 +22,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `pilotes` | `motor-pilotes` | ? | ? | sí | ? | 48 / 5 | sí | POST /pilotes/capacidad, POST /pilotes/asentamiento |
 | `redes` | `motor-redes` | sí | sí | sí | sí | 105 / 11 | sí | POST /redes/permanente, POST /redes/periodo, POST /redes/ariete |
 | `topovia` | `motor-topovia` | ? | ? | no | ? | 40 / 11 | sí | POST /topovia/poligonal-cerrada, POST /topovia/volumenes, POST /topovia/curva-circular |
-| `viento` | `motor-viento` | ? | ? | sí | ? | 25 / 5 | sí | POST /viento/presiones-componentes |
+| `viento` | `motor-viento` | ? | ? | sí | ? | 29 / 5 | sí | POST /viento/presiones-componentes |
 
 El conteo de pruebas son funciones `test_*`; una prueba parametrizada cuenta una vez.
 

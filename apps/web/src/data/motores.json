@@ -342,7 +342,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
-   "pruebas": 25,
+   "pruebas": 29,
    "despliegue_verificado": false,
    "limites": [
     "El endpoint solo expone presiones de componentes y revestimientos de edificios bajos (h ≤ 18 m), lo validado contra FEMA P-55 Ej. 8.7 (validacion/RESULTADOS_FEMA_P55.md, #292).",

@@ -69,7 +69,15 @@ class SolicitudPresiones(BaseModel):
     def _una_velocidad(self):
         if (self.v_m_s is None) == (self.region is None):
             raise ValueError("Dé la velocidad básica V o la región del mapa, una sola de las dos (NSR-10 Fig. B.6.4-1).")
+        if self.cerramiento == "abierto":
+            # L2c-03 (#559): una cubierta de edificio abierto se diseña con el coeficiente neto CN (B.6.5.13.3, ec. B.6.5-24),
+            # no con los GCp de edificio cerrado de las Figs. B.6.5-8. Fuera de alcance hasta implementarlo y validarlo.
+            raise ValueError("Edificio abierto: los componentes se diseñan con el coeficiente neto CN (NSR-10 B.6.5.13.3, "
+                             "ec. B.6.5-24), que este motor no implementa. Use cerrado o parcialmente cerrado solo si lo es.")
         return self
+
+
+P_MINIMA_COMPONENTES_PA = 400.0   # NSR-10 B.6.1.3.2 (pág. 240 del PDF): 0,40 kN/m² netos
 
 
 def presiones_componentes(s: SolicitudPresiones) -> dict[str, ResultadoMotor]:
@@ -106,12 +114,23 @@ def presiones_componentes(s: SolicitudPresiones) -> dict[str, ResultadoMotor]:
             adv.append("Área en un tramo plano de la figura (fuera de los quiebres dibujados): GCp constante.")
         _, p_min = b6.presiones_netas(qh, gcp_neg, gcpi)
         valor = {"succion_neta_pa": round(p_min, 1), "gcp_succion": round(gcp_neg, 3), "gcpi": gcpi}
+        p_max = None
         if gcp_pos is not None:
             p_max, _ = b6.presiones_netas(qh, gcp_pos, gcpi)
             valor |= {"presion_neta_pa": round(p_max, 1), "gcp_presion": round(gcp_pos, 3)}
+        # L2c-01 (#559): B.6.1.3.2 fija una presión neta mínima de 0,40 kN/m² en cualquier dirección normal a la superficie.
+        # Se conservan las presiones calculadas y se publican las de diseño, ya con el mínimo aplicado antes de redondear.
+        succion_diseno = min(p_min, -P_MINIMA_COMPONENTES_PA)
+        presion_diseno = max(p_max if p_max is not None else 0.0, P_MINIMA_COMPONENTES_PA)
+        valor |= {"succion_diseno_pa": round(succion_diseno, 1), "presion_diseno_pa": round(presion_diseno, 1),
+                  "gobierna_minimo_succion": bool(p_min > -P_MINIMA_COMPONENTES_PA),
+                  "gobierna_minimo_presion": bool(p_max is None or p_max < P_MINIMA_COMPONENTES_PA)}
+        if valor["gobierna_minimo_succion"] or valor["gobierna_minimo_presion"]:
+            adv.append("Gobierna el mínimo de B.6.1.3.2: presión neta de diseño de 0,40 kN/m² (400 Pa) en cualquier dirección "
+                       "normal a la superficie; las presiones calculadas quedan en succion_neta_pa y presion_neta_pa.")
         out[f"superficie_{k}_{sup.tipo}_zona_{sup.zona}"] = ResultadoMotor(
             valor=valor, unidad_si="Pa",
-            ecuacion="p = qh·(GCp − (±GCpi)) (NSR-10 B.6.5.12, componentes y revestimientos); se reportan la combinación más positiva y la más negativa",
+            ecuacion="p = qh·(GCp − (±GCpi)) (NSR-10 B.6.5.12, componentes y revestimientos); se reportan la combinación más positiva y la más negativa; diseño: |p| ≥ 400 Pa (B.6.1.3.2)",
             referencia_normativa=f"{_REF}; GCp de la Fig. {fig}; GCpi de la Fig. B.6.5-2",
             supuestos=base + [f"{sup.tipo}, zona {sup.zona}, A = {sup.area_efectiva_m2:g} m², θ = {s.pendiente_deg:g}°",
                               f"cerramiento {s.cerramiento}: GCpi = ±{gcpi}",
