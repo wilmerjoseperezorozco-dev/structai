@@ -3963,6 +3963,29 @@
    "CubiertaViva": {
     "additionalProperties": false,
     "properties": {
+     "estructura": {
+      "anyOf": [
+       {
+        "enum": [
+         "metalica",
+         "madera",
+         "otra"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Material de la estructura de la cubierta; las cubiertas livianas solo aplican a metálica o madera",
+      "title": "Estructura"
+     },
+     "imposibilidad_fisica_declarada": {
+      "default": false,
+      "description": "El ingeniero declara que la cubierta no puede verse sometida a cargas mayores que las de la tabla",
+      "title": "Imposibilidad Fisica Declarada",
+      "type": "boolean"
+     },
      "tipo": {
       "enum": [
        "azotea_o_terraza",

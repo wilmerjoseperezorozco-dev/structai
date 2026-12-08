@@ -95,6 +95,21 @@ class CubiertaViva(_Base):
                   "inclinada_hasta_15_grados_liviana"]
     usos_resto_edificacion: List[str] = Field(..., min_length=1,
                                               description="Usos (Tabla B.4.2.1-1) del resto de la edificación")
+    estructura: Optional[Literal["metalica", "madera", "otra"]] = Field(
+        None, description="Material de la estructura de la cubierta; las cubiertas livianas solo aplican a metálica o madera")
+    imposibilidad_fisica_declarada: bool = Field(
+        False, description="El ingeniero declara que la cubierta no puede verse sometida a cargas mayores que las de la tabla")
+
+    @model_validator(mode="after")
+    def _liviana_con_sus_condiciones(self):
+        # L2c-09 (#559): Tabla B.4.2.1-2 (pág. 235) concede 0,35 o 0,50 kN/m² solo a cubiertas en estructura metálica o de
+        # madera con imposibilidad física de verse sometidas a cargas superiores.
+        if self.tipo.endswith("_liviana") and (self.estructura not in ("metalica", "madera")
+                                                 or not self.imposibilidad_fisica_declarada):
+            raise ValueError("La carga viva reducida de cubierta liviana (Tabla B.4.2.1-2) exige estructura metálica o de "
+                             "madera y declarar la imposibilidad física de cargas mayores (estructura, "
+                             "imposibilidad_fisica_declarada). Si no se cumple, use azotea_o_terraza.")
+        return self
 
 
 class SolicitudAvaluo(_Base):

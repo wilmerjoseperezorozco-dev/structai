@@ -196,3 +196,22 @@ def test_catalogo_cubre_todas_las_tablas():
     assert set(T.MUROS_POR_ESPESOR) <= set(c.elementos_verticales)
     assert c.cubiertas["azotea_o_terraza"].valor is None
     assert len(c.usos_carga_viva) == 32 and len(c.minimos_alternativos) == 13
+
+
+def test_l2c04_azotea_toma_la_carga_viva_usada_no_solo_el_minimo():
+    # L2c-04 (#559), Tabla B.4.2.1-2 Nota 1 (pág. 235): la azotea no baja del máximo de las cargas vivas USADAS.
+    # Oficina con carga esperada de 4 kN/m² (mínimo de tabla 2) → la azotea es 4, no 2.
+    v = _v({**CASO_A, "uso": "oficinas.oficinas", "carga_viva_esperada_kn_m2": 4.0,
+            "cubierta": dict(tipo="azotea_o_terraza", usos_resto_edificacion=["oficinas.oficinas"])})
+    assert v.carga_viva_kn_m2 == 4.0 and v.carga_viva_cubierta_kn_m2 == 4.0
+
+
+def test_l2c09_cubierta_liviana_exige_material_y_declaracion():
+    from pydantic import ValidationError
+    base = {**CASO_A, "cubierta": dict(tipo="inclinada_mas_15_grados_liviana", usos_resto_edificacion=["oficinas.oficinas"])}
+    with pytest.raises(ValidationError, match="imposibilidad"):
+        SolicitudAvaluo(**base)
+    with pytest.raises(ValidationError, match="imposibilidad"):
+        SolicitudAvaluo(**{**base, "cubierta": {**base["cubierta"], "estructura": "otra", "imposibilidad_fisica_declarada": True}})
+    ok = {**base, "cubierta": {**base["cubierta"], "estructura": "madera", "imposibilidad_fisica_declarada": True}}
+    assert _v(ok).carga_viva_cubierta_kn_m2 == 0.35
