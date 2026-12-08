@@ -196,7 +196,8 @@
     },
     {
       "id": "motor-aquai", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
-      "endpoints": ["GET /aquai/hidrologia/caudal-ideam", "GET /aquai/hidrologia/estaciones-ideam", "GET /aquai/hidrologia/precipitacion-ideam", "POST /aquai/caudales", "POST /aquai/hidraulica", "POST /aquai/hidraulica/ariete", "POST /aquai/hidraulica/bombeo", "POST /aquai/hidraulica/manning", "POST /aquai/hidrologia", "POST /aquai/poblacion", "POST /aquai/reporte/memoria", "POST /aquai/saneamiento/lagunas", "POST /aquai/saneamiento/ptap", "POST /aquai/saneamiento/ptar", "POST /aquai/sui/reporte", "POST /aquai/tarifas/calcular", "POST /aquai/verificar/res0330"],
+      "endpoints": ["GET /aquai/hidrologia/caudal-ideam", "GET /aquai/hidrologia/estaciones-ideam", "GET /aquai/hidrologia/precipitacion-ideam", "POST /aquai/caudales", "POST /aquai/hidraulica", "POST /aquai/hidraulica/ariete", "POST /aquai/hidraulica/bombeo", "POST /aquai/hidraulica/manning", "POST /aquai/hidrologia",
+        "POST /aquai/hidrologia/caudal-regional", "POST /aquai/poblacion", "POST /aquai/reporte/memoria", "POST /aquai/saneamiento/lagunas", "POST /aquai/saneamiento/ptap", "POST /aquai/saneamiento/ptar", "POST /aquai/sui/reporte", "POST /aquai/tarifas/calcular", "POST /aquai/verificar/res0330"],
       "entradas": [
         {"magnitud": "caudal_medio_m3_dia", "acceso": "endpoint", "evidencia": "packages/motor-aquai/src/lagunas.py::caudal_medio_m3_dia: float"},
         {"magnitud": "dbo5_afluente_mg_l", "acceso": "endpoint", "evidencia": "packages/motor-aquai/src/lagunas.py::dbo5_afluente_mg_l: float"},
