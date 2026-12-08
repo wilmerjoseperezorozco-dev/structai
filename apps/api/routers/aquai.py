@@ -48,6 +48,7 @@ _spec.loader.exec_module(motor_aquai)
 
 import importlib as _imp  # noqa: E402
 sal = _imp.import_module("motor_aquai.schemas_salida")  # esquemas de salida (#356)
+cr = _imp.import_module("motor_aquai.caudal_regional")  # primer motor graduado, VIGENTE (#151, #598, #613)
 
 router = APIRouter(prefix="/aquai", tags=["AquAI"])
 
@@ -91,6 +92,21 @@ def endpoint_hidrologia(request: Request, req: motor_aquai.HidrologiaRequest, us
         return motor_aquai.calcular_hidrologia(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/hidrologia/caudal-regional", response_model=cr.CaudalRegional,
+             summary="Caudal máximo de TAMIZAJE en sitios sin aforo (caudal específico regional, #151)",
+             description="Orden de magnitud para cuencas de 5,05 a 18 624 km² sin aforo: Q_T = q_T·A con su IC90 de validación "
+                         "ciega en 257 estaciones del IDEAM. No es un caudal de diseño. En la Amazonía se abstiene (422) "
+                         "porque no hay estaciones calibradas. Para áreas < 80 ha use /aquai/hidrologia (método racional, "
+                         "Res. 0330 Art. 135).")
+@limiter.limit("30/minute")
+def endpoint_caudal_regional(request: Request, req: cr.SolicitudCaudalRegional,
+                             user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return cr.caudal_regional(req)
+    except cr.AbstencionCaudal as e:
+        raise HTTPException(status_code=422, detail=f"ABSTENCIÓN: {e}")
 
 
 @router.post("/verificar/res0330", response_model=motor_aquai.VerificacionRes0330Response,
