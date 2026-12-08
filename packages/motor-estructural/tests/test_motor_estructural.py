@@ -271,3 +271,28 @@ def test_calcular_separaciones_ordena_por_y_no_por_orden_de_llegada():
     resultados = sensor.calcular_separaciones(detecciones_desordenadas)
 
     assert [r.separacion_mm for r in resultados] == pytest.approx([70.0, 70.0])
+
+
+def test_l2c07_t0_a_mano_ecuacion_a266():
+    # L2c-07 (#559): T0 = 0,1·Av·Fv/(Aa·Fa) (A.2.6-6, pág. 70). Atlántico: Aa·Fa = 0,45/2,5 = 0,18; Av·Fv = 0,432/1,2 = 0,36.
+    # T0 = 0,1·0,36/0,18 = 0,20 s (el código invertido daba 0,05 s).
+    assert _espectro(ZONA_SISMICA_ATLANTICO)["T0"] == pytest.approx(0.20, abs=1e-9)
+
+
+def test_l2c05_un_piso_sin_viva_gobierna_14d_a_mano():
+    # L2c-05 (#559), B.2.4-1 (pág. 225). CM = (4,80 + 1,50)·4,00·1000 = 25 200 N → 1,4D = 35 280 N,
+    # mayor que 1,2D + 1,0E = 30 240 + Ve (Ve ≈ 2 268 N) = 32 508 N.
+    cargas = {**CARGAS_GRAVEDAD_DEFAULT, "numero_pisos": 1, "carga_viva_piso": 0.0}
+    r = calcular_demanda_cortante_nudo(cargas, ZONA_SISMICA_ATLANTICO, altura_piso_mm=3000.0)
+    assert r["CM_N"] == pytest.approx(25200.0)
+    assert r["Vu_14D_N"] == pytest.approx(35280.0)
+    assert r["Vu_sismo_N"] == pytest.approx(32508.0, abs=1.0)
+    assert r["combinacion_governa"] == "1.4D" and r["Vu_diseno_N"] == pytest.approx(35280.0)
+
+
+@pytest.mark.parametrize("campo, valor", [("tributaria_viga", -1.0), ("tributaria_viga", 0.0), ("tributaria_viga", float("nan")),
+                                          ("tributaria_viga", float("inf")), ("carga_viva_piso", -2.0),
+                                          ("peso_propio_losa", float("nan")), ("numero_pisos", 0)])
+def test_l2c06_cargas_invalidas_fallan_nombrando_el_campo(campo, valor):
+    with pytest.raises(ValueError, match=campo):
+        calcular_demanda_cortante_nudo({**CARGAS_GRAVEDAD_DEFAULT, campo: valor}, ZONA_SISMICA_ATLANTICO, altura_piso_mm=3000.0)

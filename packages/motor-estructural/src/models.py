@@ -29,11 +29,11 @@ class PropiedadesConcreto(BaseModel):
 
 
 class CargasGravedad(BaseModel):
-    peso_propio_losa:       float = Field(4.80, description="kN/m²")
-    carga_muerta_adicional: float = Field(1.50, description="kN/m²")
-    carga_viva_piso:        float = Field(2.00, description="kN/m²")
-    tributaria_viga:        float = Field(4.00, description="m²")
-    numero_pisos:           int   = Field(3,    description="Pisos que convergen al nudo")
+    peso_propio_losa:       float = Field(4.80, ge=0, allow_inf_nan=False, description="kN/m²")
+    carga_muerta_adicional: float = Field(1.50, ge=0, allow_inf_nan=False, description="kN/m²")
+    carga_viva_piso:        float = Field(2.00, ge=0, allow_inf_nan=False, description="kN/m²")
+    tributaria_viga:        float = Field(4.00, gt=0, allow_inf_nan=False, description="m²")
+    numero_pisos:           int   = Field(3, ge=1, description="Pisos que convergen al nudo")
 
 
 class AnalisisNudoRequest(BaseModel):

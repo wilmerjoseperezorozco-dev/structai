@@ -54,7 +54,7 @@ def _espectro(p: dict) -> dict:
     Aa, Av, Fa, Fv, I = p["Aa"], p["Av"], p["Fa"], p["Fv"], p["I"]
     SDS = 2.5 * Aa * Fa * I
     SD1 = 1.2 * Av * Fv * I
-    T0  = 0.1 * Aa * Fa / (Av * Fv)   # A.2.6-6 -- informativo, no usado en _sa()
+    T0  = 0.1 * Av * Fv / (Aa * Fa)   # A.2.6-6 (pág. 70) -- informativo, no usado en _sa(); L2c-07 (#559) corrigió el cociente invertido
     Ts  = 0.48 * Av * Fv / (Aa * Fa)  # TC real, A.2.6-2
     TL  = 2.4 * Fv                    # A.2.6-4
     return {"SDS": SDS, "SD1": SD1, "T0": T0, "Ts": Ts, "TL": TL}
@@ -150,6 +150,26 @@ def _periodo(p: dict, h_mm: float) -> float:
     return p["Ct"] * ((h_mm / 1000.0) ** p["alpha"])
 
 
+_CAMPOS_CARGA = ("peso_propio_losa", "carga_muerta_adicional", "carga_viva_piso", "tributaria_viga", "numero_pisos")
+
+
+def _validar_cargas(cargas: dict) -> None:
+    """L2c-06 (#559): rechaza con el nombre del campo lo que no es un número finito y físico, nunca devuelve un número."""
+    for k in _CAMPOS_CARGA:
+        if k not in cargas:
+            raise ValueError(f"Falta la carga '{k}'.")
+        v = cargas[k]
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+            raise ValueError(f"'{k}' debe ser un número finito; se recibió {v!r}.")
+    for k in ("peso_propio_losa", "carga_muerta_adicional", "carga_viva_piso"):
+        if cargas[k] < 0:
+            raise ValueError(f"'{k}' no puede ser negativa ({cargas[k]!r} kN/m²).")
+    if cargas["tributaria_viga"] <= 0:
+        raise ValueError(f"'tributaria_viga' debe ser mayor que 0 m² ({cargas['tributaria_viga']!r}).")
+    if cargas["numero_pisos"] < 1 or int(cargas["numero_pisos"]) != cargas["numero_pisos"]:
+        raise ValueError(f"'numero_pisos' debe ser un entero ≥ 1 ({cargas['numero_pisos']!r}).")
+
+
 def calcular_demanda_cortante_nudo(
     cargas: dict,
     zona: dict,
@@ -169,6 +189,7 @@ def calcular_demanda_cortante_nudo(
     NO normativa) o "asce_fema" (issue #77, trazable a NSR-10 A.3.8.1).
     Ver docstring de _sa().
     """
+    _validar_cargas(cargas)
     At    = cargas["tributaria_viga"]
     CM    = (cargas["peso_propio_losa"] + cargas["carga_muerta_adicional"]) * At * 1000
     CV    = cargas["carga_viva_piso"] * At * 1000
@@ -187,9 +208,13 @@ def calcular_demanda_cortante_nudo(
     fuerzas = [Vs * w * h / den for w, h in zip(pesos, alturas)]
     Ve      = sum(fuerzas)
 
+    # B.2.4.2 (pág. 225): B.2.4-1 (1,4D), B.2.4-2 (1,2D + 1,6L) y B.2.4-5 (1,2D + 1,0E + 1,0L). L2c-05 (#559): faltaba 1,4D.
+    Vu_14D   = 1.4 * CM
     Vu_grav  = 1.2 * CM + 1.6 * CV
     Vu_sismo = 1.2 * CM + 1.0 * Ve + 1.0 * CV
-    Vu       = max(Vu_grav, Vu_sismo)
+    combos   = {"1.4D": Vu_14D, "1.2D+1.6L": Vu_grav, "1.2D+1.0E+1.0L": Vu_sismo}
+    gobierna = max(combos, key=combos.get)
+    Vu       = combos[gobierna]
 
     return {
         "CM_N":          CM,
@@ -204,9 +229,10 @@ def calcular_demanda_cortante_nudo(
         "factor_B_amortiguamiento": _factor_B_amortiguamiento(xi_pct),
         "Vs_basal_N":    Vs,
         "Ve_nudo_N":     Ve,
+        "Vu_14D_N":      Vu_14D,
         "Vu_gravedad_N": Vu_grav,
         "Vu_sismo_N":    Vu_sismo,
         "Vu_diseno_N":   Vu,
-        "combinacion_governa": "1.2D+1.0E+1.0L" if Vu_sismo > Vu_grav else "1.2D+1.6L",
+        "combinacion_governa": gobierna,
     }
 

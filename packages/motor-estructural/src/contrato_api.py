@@ -61,7 +61,7 @@ def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str
                                                                        ("ortogonal 1", e.bw_ortogonal_1),
                                                                        ("ortogonal 2", e.bw_ortogonal_2))),
                 "viga centrada en la columna" if e.x_mm is None else f"eje de la viga a {e.x_mm:g} mm del lado de la columna",
-                f"Vcol = {e.vcol_kn:g} kN dado por el usuario" + (" (0: lado seguro)" if e.vcol_kn == 0 else "")]
+                f"Vcol = {e.vcol_kn:g} kN dado por el usuario" + (" (se adoptó Vcol = 0 kN: no se descuenta cortante de columna)" if e.vcol_kn == 0 else "")]
 
     out: dict[str, ResultadoMotor] = {}
     out["aceleracion_espectral"] = ResultadoMotor(
@@ -103,7 +103,7 @@ def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str
                        "por cara", f"recubrimiento libre {e.recubrimiento:g} mm",
                        "la reducción de C.21.7.3.2 se aplica solo si la geometría muestra vigas en las cuatro caras con bw ≥ 3/4 de la columna"],
             en_borde_dominio=False,
-            advertencias=["Los juegos se cuentan dentro de la altura de la viga menos alta, del lado seguro.", _ADV_FIRMA])
+            advertencias=["Los juegos se cuentan dentro de la altura de la viga menos alta (criterio que exige más juegos).", _ADV_FIRMA])
     else:
         out["refuerzo_transversal_nudo"] = ResultadoMotor(
             valor={"s_mm": chequeo["s_nudo_mm"], "juegos_en_nudo": chequeo["juegos_en_nudo"],
@@ -132,7 +132,7 @@ def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str
             supuestos=[f"barra #{e.dia_viga} de la viga con gancho estándar de 90° en concreto de peso normal",
                        "nudo exterior (no hay viga en la cara opuesta): las barras terminan en el nudo",
                        f"gancho dentro del núcleo de la columna: disponible = hc − {e.recubrimiento:g} mm"]
-                      + ([] if des else ["sin los factores de reducción de C.12.5.3 (lado seguro)"]),
+                      + ([] if des else ["sin los factores de reducción de C.12.5.3 (se adopta la longitud sin reducir, que es mayor)"]),
             en_borde_dominio=False,
             advertencias=["Barras rectas que terminan en el nudo (C.21.7.5.2/.3) no se verifican.", _ADV_FIRMA])
     return out
