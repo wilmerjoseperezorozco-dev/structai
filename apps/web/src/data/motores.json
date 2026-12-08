@@ -139,7 +139,7 @@
    "endpoints": 0,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 29,
+   "pruebas": 32,
    "despliegue_verificado": false,
    "limites": [
     "Apagado en producción por falta de RAM en Cloud Run (ENABLE_ESTRUCTURAL=false en apps/api/main.py)."
