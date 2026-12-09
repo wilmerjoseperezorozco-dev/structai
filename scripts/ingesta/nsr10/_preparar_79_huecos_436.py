@@ -25,6 +25,7 @@ MANIFEST = HERE.parents[2] / "docs/evaluacion/nsr10_79_manifiesto_2026-12-08.jso
 # tabla al inicio de línea (p. ej. K.4.3-3) parece un encabezado K.4.3 y
 # trunca silenciosamente el párrafo anterior.
 HEADING = re.compile(r"(?m)^[ \t]{0,80}([A-K]\.\d+(?:\.\d+){0,7})(?![\d.])[ \t]+[—–-][ \t]+")
+CHAPTER_HEADER = re.compile(r"(?m)^NSR-10\s*[–—-]\s*Cap[ií]tulo\s+([A-K]\.\d+)\b")
 
 
 def preparar(pdf: Path, manifest: Path) -> list[dict]:
@@ -38,22 +39,35 @@ def preparar(pdf: Path, manifest: Path) -> list[dict]:
     reader = PdfReader(str(pdf))
     if len(reader.pages) < max(x["pagina_pdf"] for x in selected):
         raise ValueError("PDF más corto que las páginas del manifiesto")
-    needed = sorted({p for x in selected for p in range(max(1, x["pagina_pdf"] - 1), min(len(reader.pages), x["pagina_pdf"] + 2) + 1)})
+    # Hasta ocho páginas por candidato: algunas tablas K.4.3-1 a K.4.3-6
+    # cruzan cuatro páginas. Exigir el siguiente encabezado evita recortar
+    # silenciosamente el último fragmento de una ventana corta.
+    needed = sorted({p for x in selected for p in range(x["pagina_pdf"], min(len(reader.pages), x["pagina_pdf"] + 8) + 1)})
     pages = {p: reader.pages[p - 1].extract_text() or "" for p in needed}
     result = []
     for x in selected:
         n = x["numeral"]
         p = x["pagina_pdf"]
         # La extracción puede cruzar página; anclar en la página auditada.
-        text = "\n".join(pages.get(q, "") for q in range(p, min(len(reader.pages), p + 2) + 1))
+        text = "\n".join(pages.get(q, "") for q in range(p, min(len(reader.pages), p + 8) + 1))
         matches = list(HEADING.finditer(text))
         starts = [(i, m) for i, m in enumerate(matches) if m.group(1) == n]
         if len(starts) != 1:
             result.append({"numeral": n, "pagina_pdf": p, "estado": "revision_manual_encabezado", "encontrados": len(starts)})
             continue
         i, m = starts[0]
-        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        if i + 1 == len(matches):
+            result.append({"numeral": n, "pagina_pdf": p, "estado": "revision_manual_sin_siguiente_encabezado"})
+            continue
+        end = matches[i + 1].start()
         fragment = text[m.start():end].strip()
+        # Un encabezado del capítulo siguiente puede anteceder al primer
+        # numeral siguiente (H.2.6.1 -> H.3.0). No pertenece al fragmento.
+        chapter = ".".join(n.split(".")[:2])
+        for chapter_header in CHAPTER_HEADER.finditer(fragment):
+            if chapter_header.group(1) != chapter:
+                fragment = fragment[:chapter_header.start()].strip()
+                break
         # Los encabezados/pies repetidos quedan explícitos para depuración humana.
         flags = []
         if "NSR-10 - Capítulo" in fragment or "NSR-10 – Capítulo" in fragment:
