@@ -174,7 +174,7 @@ def respuesta(mod, fs, direccion, rigido):
             u0 = r.u[abajo[p], d] if abajo else 0.0
             deriva[(nv, p)] = float(r.u[k, d] - u0)
         us = [abs(r.u[k, d]) for p, k in fila.items() if p[0] != "muro"]
-        razon[nv] = max(us) / (sum(us) / len(us))
+        razon[nv] = float(max(us) / (sum(us) / len(us)))
     return v_muro, deriva, razon
 
 
@@ -211,7 +211,7 @@ def evaluar(gp, sistema, disp, N, L, ny, t, fe, corte=False):
         fila[f"razon_A3672a_{d}"] = max(rz.values())
         em += [fila[f"error_V_{d}"], fila[f"error_deriva_{d}"]]
     fila["error_max"] = max(em)
-    fila["flexible_A3672a"] = max(fila["razon_A3672a_x"], fila["razon_A3672a_y"]) > 2.0
+    fila["flexible_A3672a"] = bool(max(fila["razon_A3672a_x"], fila["razon_A3672a_y"]) > 2.0)
     return fila
 
 

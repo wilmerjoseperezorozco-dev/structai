@@ -1261,9 +1261,26 @@
       "dual"
      ]
     },
-    "mensaje": "La equivalencia del diafragma rígido se midió solo en pórticos sin muros (HE5); con muros o núcleos la diferencia puede ser mayor."
+    "mensaje": "La equivalencia del diafragma rígido se midió solo en pórticos sin muros (HE5). Con muros (HE5b, #607) no se confirmó: el rígido cambió cortantes o derivas ≥ 5 % en 77 % (muros) y 96 % (pórtico + muros) de los edificios, sobre todo en las columnas lejos de los muros. Use el modelo semirrígido o verifique la deriva de esas columnas."
    },
    "nota": ""
+  },
+  {
+   "id": "RVI-HE5B-607",
+   "titulo": "El diafragma rígido equivale al semirrígido (error < 5 %) en sistemas con muros (muros; pórtico + muros)",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 607,
+   "fuentes": [
+    "packages/motor-analisis/validacion/RESULTADOS_HE5B_MUROS_607.md",
+    "packages/motor-analisis/validacion/he5b_muros_607.py"
+   ],
+   "veredicto": "EN_CONTRA",
+   "efecto": "Error ≥ 5 % en 376/486 (muros, IC95 [73 %; 81 %]) y 465/486 (pórtico + muros, [93 %; 97 %]); ningún dominio; domina la deriva",
+   "destino": "LIMITE",
+   "motor": "packages/motor-analisis",
+   "regla": null,
+   "nota": "Preregistrado en #607 (comentario 7535660941). La métrica de HE5 divide por derivas y cortantes casi nulos (artefacto), pero también hay amplificación real de deriva lejos de los muros (razón A.3.6.7.2 a mediana 1,11). Agrega la recomendación a AB-RVI-HE5-274. Rescate HE5b2 preregistrado con métrica normalizada y held-out nuevo."
   },
   {
    "id": "RVI-HE6-274",
