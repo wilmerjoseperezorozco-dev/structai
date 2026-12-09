@@ -61,7 +61,7 @@ StructAI opera en un dominio con tres rasgos que esos criterios no capturan:
    - ámbito codificado;
    - paquete de evidencia con hashes y revisión humana (#613).
 
-   Hoy solo 3 paquetes de evidencia cumplen todo (`docs/evidencia/motor-aquai`, `docs/evidencia/motor-licuacion`).
+   Hoy hay 3 paquetes de evidencia: [`caudal_regional@1.0.0`](../evidencia/motor-aquai/caudal_regional@1.0.0.json) (motor-aquai, hidrología, graduado y VIGENTE), [`spt@2.0.0`](../evidencia/motor-licuacion/spt@2.0.0.json) (motor-licuacion, VIGENTE) y [`spt@1.0.0`](../evidencia/motor-licuacion/spt@1.0.0.json) (RETIRADA, reemplazada por la v2). Es decir, **2 motores vigentes** con revisión humana enlazada (#613).
 
 **Lectura sin exageración.** StructAI no «supera» a The AI Scientist. Resuelve otro problema: cómo **impedir** que un hallazgo débil llegue a un cálculo que alguien va a firmar.
 
@@ -169,14 +169,14 @@ No encontramos en la literatura citada un mecanismo equivalente que convierta re
 
 ## 5. Limitaciones actuales (sin atenuantes)
 
-1. **Sin revisión de pares externa.** Ningún resultado de StructAI ha pasado por una revista o un congreso. La revisión humana es la de un solo ingeniero en formación.
+1. **Sin revisión de pares externa.** Ningún resultado de StructAI ha pasado por una revista o un congreso. Hay un solo investigador principal, sin revisión externa por pares.
 2. **Simulación, no edificios reales.** La teoría E se validó en edificios simulados con nuestro propio modelo de elementos finitos (3 vanos en X, lineal, sin torsión accidental). Falta un ejemplo publicado independiente; por eso el indicador está como CANDIDATA.
-3. **Pocos motores graduados por completo.** Solo 3 paquetes de evidencia. Muchos motores están «con endpoint, despliegue sin verificar».
+3. **Pocos motores graduados por completo.** Solo 3 paquetes de evidencia y 2 motores vigentes (caudal regional y licuación v2). Muchos motores están «con endpoint, despliegue sin verificar».
 4. **Producción detenida.** La API en Cloud Run está apagada por facturación. Hay un aviso de mantenimiento (#641). Nada de lo descrito está en uso por terceros hoy.
 5. **Datos con sesgo.** Los registros de la UNGRD tienen sesgo de reporte documentado. La mayoría de las pruebas son de Colombia y varias solo del Caribe. La generalización fuera del país no está probada.
 6. **Independencia limitada.** El mismo ciclo humano + agente propone, prueba y juzga. Faltan replicación por terceros y un registro externo con sello de tiempo.
 7. **Errores del propio agente.** Ya hubo al menos un error de implementación que se descubrió tarde (apoyos corridos un vano en E1). Se corrigió con fe de erratas, pero muestra que la verificación por pruebas literales no atrapa todo.
-8. **Comparación con la literatura.** No hemos corrido StructAI en los benchmarks de los sistemas citados ni a la inversa. La búsqueda bibliográfica de este documento fue acotada, no sistemática. Algunas referencias de 2026 se leyeron solo por su resumen o su página de anuncio.
+8. **Comparación con la literatura.** No hemos corrido StructAI en los benchmarks de los sistemas citados ni a la inversa. La búsqueda bibliográfica de este documento fue acotada, no sistemática. Algunas referencias de 2026 se leyeron solo por su resumen o su página de anuncio. El experimento controlado que mediría el efecto causal del protocolo frente a un agente sin restricciones está diseñado en #648 y todavía no se ha corrido.
 9. **Material normativo con licencia.** El texto de la NSR-10, las NTC, el ACI y el AISC no se versiona. Se citan numeral y página, lo que limita la reproducibilidad externa sin acceso a esas normas.
 
 ---
