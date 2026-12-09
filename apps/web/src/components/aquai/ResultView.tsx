@@ -64,6 +64,15 @@ export default function ResultView({
   return (
     <div className={nested ? "space-y-1.5" : "space-y-1.5 text-sm"}>
       {entries.map(([key, value]) => {
+        if (key === "advertencias" && Array.isArray(value) && value.length > 0) {
+          // Advertencias del motor (#435): se leen antes que los números, no como una fila más.
+          return (
+            <div key={key} role="note" className="flex flex-col gap-1 my-1 p-2 rounded border border-amber-500/50 bg-amber-500/10">
+              <span className="text-amber-300 text-xs font-semibold">⚠ Advertencias</span>
+              <ListValue items={value} />
+            </div>
+          );
+        }
         if (Array.isArray(value)) {
           return (
             <div key={key} className="flex flex-col gap-1 py-1 border-b border-concrete-800/60 last:border-0">

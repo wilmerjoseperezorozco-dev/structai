@@ -2608,6 +2608,14 @@
       "title": "Qp Ls",
       "type": "number"
      },
+     "advertencias": {
+      "description": "Advertencias que el diseñador debe leer antes de usar los caudales",
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
      "dotacion_bruta_lhd": {
       "description": "Dotación bruta incluyendo pérdidas",
       "title": "Dotacion Bruta Lhd",
@@ -2632,6 +2640,15 @@
       "description": "Referencia normativa aplicada",
       "title": "Norma Ref",
       "type": "string"
+     },
+     "origen_dotacion": {
+      "description": "De dónde salió la dotación neta: el tope de la Tabla 1 del Art. 43 (valor por defecto cuando no se da `dotacion_manual`) o el valor que dio el usuario (#435)",
+      "enum": [
+       "tope_normativo",
+       "dato_del_usuario"
+      ],
+      "title": "Origen Dotacion",
+      "type": "string"
      }
     },
     "required": [
@@ -2643,7 +2660,9 @@
      "Qci_ls",
      "fmd",
      "fmh",
-     "norma_ref"
+     "norma_ref",
+     "origen_dotacion",
+     "advertencias"
     ],
     "title": "CaudalesResponse",
     "type": "object"
