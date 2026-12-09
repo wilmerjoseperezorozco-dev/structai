@@ -106,6 +106,28 @@ En susceptibilidad a deslizamientos, la literatura suele señalar la pendiente c
 - **Falla si:** ambas mejoran por igual o ninguna mejora.
 - Se preregistra en detalle junto con A2 de #629, antes de correr.
 
+### Decisiones fijadas antes de evaluar P-A1 y P-A2
+
+P-A1 es una predicción **débil**: la mayoría de los rescates de #601 no pasan, así que acertarla aporta poco. P-A2 es la prueba **fuerte**, porque predice un resultado positivo y específico.
+
+**Definición de "mejora" en P-A2**, que se copia al preregistro de #629 A2:
+- **Mejora:** la ganancia de log-verosimilitud fuera de muestra (held-out 2023–24) tiene IC95 > 0, con bootstrap por municipio, y pasa Holm dentro de la épica.
+- **No mejora:** el IC incluye 0 o queda por debajo.
+- **No concluyente:** el punto estimado es positivo, pero el IC incluye 0.
+- **No evaluable:** potencia insuficiente, según el umbral que fije ese preregistro.
+
+Los casos no concluyente y no evaluable **no cuentan a favor** de la teoría.
+
+| P-A1 (L1A no pasa) | P-A2 (microcuenca sí, municipal no) | Lectura | Acción |
+|---|---|---|---|
+| Se cumple | Se cumple | Corroborada (no validada) | 1. Registrarla en `registro_hipotesis`. 2. Regla ADVERTIR en los motores territoriales: justificar las tres condiciones antes de agregar una capa. 3. Tercera predicción fuera de Colombia antes de generalizar. 4. Escritura para la tesis. |
+| Se cumple | Ninguna mejora | La condición 2 no discrimina; queda solo el dilema sesgo-varianza conocido | Publicar el negativo. Sin aporte original: se elimina la condición 2. |
+| Se cumple | Ambas mejoran igual | La escala de la medición no importa aquí | Publicar el negativo. Reformular con las condiciones 1 y 3, con una predicción **nueva**. |
+| No se cumple (L1A pasa) | Se cumple | P-A1 refutada **tal como se escribió**; las condiciones 1 o 3 están mal formuladas | No se reinterpreta a posteriori que "API15 sí era confiable". El rescate de #603 pasa y cambia su regla. |
+| No se cumple | No se cumple | Teoría A refutada | Registrarla como EN_CONTRA y publicar. Los hallazgos siguen valiendo sueltos. |
+
+Nada de esto toca motores ni producción hasta que haya resultados.
+
 ### Qué pasaría con StructAI si la teoría resiste
 
 - Una regla de diseño para los motores territoriales: antes de agregar una capa, **justificar las tres condiciones**. Si no se cumplen, se usa la variable dominante con su incertidumbre.
