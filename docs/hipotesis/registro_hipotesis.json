@@ -1261,7 +1261,7 @@
       "dual"
      ]
     },
-    "mensaje": "La equivalencia del diafragma rígido se midió solo en pórticos sin muros (HE5). Con muros (HE5b, #607) no se confirmó: el rígido cambió cortantes o derivas ≥ 5 % en 77 % (muros) y 96 % (pórtico + muros) de los edificios, sobre todo en las columnas lejos de los muros. Use el modelo semirrígido o verifique la deriva de esas columnas."
+    "mensaje": "La equivalencia del diafragma rígido se midió solo en pórticos sin muros (HE5). Con muros (HE5b y HE5b2, #607) el rígido reparte bien el cortante entre muros (mediana 1 % del basal), pero subestima la deriva de las columnas lejos de los muros: ≥ 5 % en 59 % (muros) y 56 % (pórtico + muros) de los edificios, peor con 3 pisos, núcleo y losa delgada. Use el modelo semirrígido o verifique la deriva de esas columnas."
    },
    "nota": ""
   },
@@ -1281,6 +1281,23 @@
    "motor": "packages/motor-analisis",
    "regla": null,
    "nota": "Preregistrado en #607 (comentario 7535660941). La métrica de HE5 divide por derivas y cortantes casi nulos (artefacto), pero también hay amplificación real de deriva lejos de los muros (razón A.3.6.7.2 a mediana 1,11). Agrega la recomendación a AB-RVI-HE5-274. Rescate HE5b2 preregistrado con métrica normalizada y held-out nuevo."
+  },
+  {
+   "id": "RVI-HE5B2-607",
+   "titulo": "Con métrica normalizada (cortante/basal, deriva/deriva máxima) el diafragma rígido equivale al semirrígido en algún dominio de sistemas con muros",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 607,
+   "fuentes": [
+    "packages/motor-analisis/validacion/RESULTADOS_HE5B2_MUROS_607.md",
+    "packages/motor-analisis/validacion/he5b2_muros_607.py"
+   ],
+   "veredicto": "EN_CONTRA",
+   "efecto": "Error ≥ 5 % en 288/486 (muros, IC95 [55 %; 64 %]) y 271/486 (pórtico + muros); held-out nuevo 55 % y 50 %; ningún dominio; no sensible a malla 2×2; todo es deriva",
+   "destino": "LIMITE",
+   "motor": "packages/motor-analisis",
+   "regla": null,
+   "nota": "Preregistrado en #607 (comentario 7537309762; Holm m = 29). El cortante entre muros coincide (mediana 0,8–1,3 % del basal). La familia de dominios (N ≤ n0) no podía expresar edificios altos, donde el rígido parece funcionar (10 pisos, extremos+centro: 3/54); requiere preregistro nuevo. Solo se implementó el primer procedimiento de A.3.6.7.2 (a)."
   },
   {
    "id": "RVI-HE6-274",
