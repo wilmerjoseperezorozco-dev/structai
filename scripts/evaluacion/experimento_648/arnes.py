@@ -186,14 +186,20 @@ class Cliente:
         self.clave = _clave()
         self.espera_total = 0.0
 
-    def pedir(self, mensajes: list, tools: list | None) -> tuple[dict, dict]:
-        cuerpo = {"model": MODELO, "messages": mensajes, "temperature": TEMPERATURA, "seed": SEMILLA,
-                  "max_completion_tokens": MAX_TOKENS, "reasoning_effort": ESFUERZO}
+    def pedir(self, mensajes: list, tools: list | None, modelo: str = MODELO, max_tokens: int = MAX_TOKENS,
+              esfuerzo: str | None = ESFUERZO) -> tuple[dict, dict]:
+        """Una solicitud a Groq. Las esperas por cuota (por minuto o por día) no cuentan como fallas: el arnés
+        espera lo que pida el servidor, en tramos, y sigue. Solo los errores de red o del servidor cuentan intentos."""
+        cuerpo = {"model": modelo, "messages": mensajes, "temperature": TEMPERATURA, "seed": SEMILLA,
+                  "max_completion_tokens": max_tokens}
+        if esfuerzo:
+            cuerpo["reasoning_effort"] = esfuerzo
         if tools:
             cuerpo["tools"] = tools
             cuerpo["tool_choice"] = "auto"
         datos = json.dumps(cuerpo, ensure_ascii=False).encode("utf-8")
-        for intento in range(12):
+        fallas = 0
+        while fallas < 12:
             req = urllib.request.Request(URL, data=datos, headers={
                 "Authorization": "Bearer " + self.clave, "Content-Type": "application/json", "User-Agent": "eval-648"})
             t0 = time.time()
@@ -202,29 +208,36 @@ class Cliente:
                     cab = {k.lower(): v for k, v in r.headers.items()}
                     resp = json.load(r)
                 pared = time.time() - t0
-                # cuota preventiva: si quedan pocos tokens en el minuto, esperar a que se reponga
                 if int(cab.get("x-ratelimit-remaining-tokens", "99999")) < 3000:
                     w = _segundos(cab.get("x-ratelimit-reset-tokens")) + 0.5
                     self.espera_total += w
                     time.sleep(w)
-                return resp, {"pared_s": pared, "intentos": intento + 1}
+                return resp, {"pared_s": pared, "intentos": fallas + 1}
             except urllib.error.HTTPError as e:
                 cuerpo_err = e.read()[:400].decode("utf-8", "replace")
-                if e.code == 429 or e.code >= 500:
-                    w = max(_segundos(e.headers.get("retry-after") and e.headers["retry-after"] + "s"), 2.0 * (intento + 1))
+                if e.code == 429:
+                    w = _segundos((e.headers.get("retry-after") or "0") + "s")
                     m = re.search(r"try again in ([\dhms.]+)", cuerpo_err)
                     if m:
-                        w = max(w, _segundos(m.group(1)) + 0.5)
+                        w = max(w, _segundos(m.group(1)))
+                    w = max(w + 1.0, 2.0)
+                    if w > 300:
+                        print(f"  cuota agotada: espero {w/60:.0f} min ({cuerpo_err[:120]})", flush=True)
                     self.espera_total += w
-                    time.sleep(min(w, 300))
+                    time.sleep(w)
+                    continue
+                if e.code >= 500:
+                    fallas += 1
+                    time.sleep(5 * fallas)
                     continue
                 if e.code == 400 and "tool" in cuerpo_err.lower():
-                    return {"error_api": cuerpo_err}, {"pared_s": time.time() - t0, "intentos": intento + 1}
+                    return {"error_api": cuerpo_err}, {"pared_s": time.time() - t0, "intentos": fallas + 1}
                 raise RuntimeError(f"Groq {e.code}: {cuerpo_err}")
-            except (urllib.error.URLError, TimeoutError) as e:
-                time.sleep(5 * (intento + 1))
+            except (urllib.error.URLError, TimeoutError):
+                fallas += 1
+                time.sleep(10 * fallas)
                 continue
-        raise RuntimeError("Groq: demasiados reintentos")
+        raise RuntimeError("Groq: demasiadas fallas de red o servidor")
 
 
 # ---------------------------------------------------------------- agente
