@@ -249,8 +249,8 @@ def _registrar_uso_groq(tokens_usados: int) -> None:
             sentry_sdk.capture_message(mensaje, level="warning")
         except Exception:
             # sentry_sdk no instalado/configurado — el log.warning de arriba
-            # ya deja rastro en Cloud Logging (Google Cloud Run, desde el
-            # 2026-09-01) aunque no llegue a Sentry.
+            # ya deja rastro en CloudWatch (AWS Lambda, desde el
+            # 2026-12-09) aunque no llegue a Sentry.
             pass
 
 
@@ -2158,7 +2158,7 @@ def _bloque_contexto_noticias() -> Optional[str]:
 
 # Estadísticas hidrológicas por estación y mes en RAM (2026-11-16, descarga de Supabase). La tabla resumen
 # ideam_caudal_estadisticas_mes tiene una fila por (estación, mes): ~11 mil filas, ~1 MB. Se carga entera una vez por
-# instancia de Cloud Run y se renueva cada 24 h (el resumen solo cambia cuando se reingesta el IDEAM), así que cada
+# instancia (Lambda) y se renueva cada 24 h (el resumen solo cambia cuando se reingesta el IDEAM), así que cada
 # comparación de caudal deja de ser un viaje a Supabase. Si la carga falla se usa la consulta puntual de siempre.
 CAUDAL_MES_TTL_S = float(os.getenv("CAUDAL_MES_TTL_S", str(24 * 3600)))
 _caudal_mes: dict = {"cargado": 0.0, "datos": None}

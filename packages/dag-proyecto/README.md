@@ -14,7 +14,7 @@ Cada motor es un nodo que produce un artefacto versionado con hash; un cambio ag
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 42 funciones en 5 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

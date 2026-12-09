@@ -410,7 +410,7 @@ async def test_rate_limit_ask_bloquea_tras_10_por_minuto(client: AsyncClient):
 
 @pytest.mark.asyncio
 async def test_rate_limit_cuenta_la_ip_real_detras_de_cloud_run(monkeypatch):
-    """#403: sin JWT, en Cloud Run el cupo es por la IP que agrega el proxy (la última de X-Forwarded-For).
+    """#403: sin JWT, detrás del proxy de producción el cupo es por la IP que agrega el proxy (la última de X-Forwarded-For).
     Otra IP real tiene su propio cupo, y una IP inventada a la izquierda no da cupo nuevo.
     App mínima con la misma key_func de producción (auth.rate_limit_key), para no depender de RAG."""
     from fastapi import FastAPI

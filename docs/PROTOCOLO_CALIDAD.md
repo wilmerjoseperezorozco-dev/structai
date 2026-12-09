@@ -74,7 +74,7 @@ Cada regla dice cómo se verifica. **Auto** = el CI falla si se rompe. **Revisi�
 ### 3.5 Variable de entorno, servicio externo o integración
 1. Documentar la variable en el `.env.example` de su aplicación (R8).
 2. Si apaga o enciende algo visible (analítica, pagos, Sentry, un motor), agregarla a la lista de §4.
-3. Configurarla en producción (Cloud Run o Vercel) la hace el responsable del proyecto, no un agente.
+3. Configurarla en producción (AWS Lambda o Vercel) la hace el responsable del proyecto, no un agente.
 
 ### 3.6 Dependencia
 1. Declararla en el paquete que la importa (R10).
@@ -112,7 +112,7 @@ Revisar después de cada despliegue y una vez al mes. Si algo de la lista está 
 | RAG (`/ask`, `/consultar`) | Respuesta con fuentes normativas | Baterías de regresión NSR-10 y motores, detector de alucinación numérica, cobertura de ingesta | Generador de respaldo sin crédito; benchmark del enrutador (#169) |
 | Web (`apps/web`) | Portada, herramientas, app privada | Lint, build, E2E del chat, SEO (R7) | Solo el chat tiene E2E; los formularios de geopot, vías, aquai y gerencia no |
 | Datos y normas | Corpus NSR-10, NTC, A-4, precios | Cobertura de ingesta, vigencia de normas (`vigencia-normas.yml`), licencias | Auditoría completa de anexos A-4 (#189) |
-| Configuración y despliegue | Cloud Run, Vercel, Supabase | `.env.example` verificado (R8), escaneo de secretos | La lista de §4 es manual |
+| Configuración y despliegue | AWS Lambda (`infra/aws/desplegar.sh`), Vercel, Supabase | `.env.example` verificado (R8), escaneo de secretos | La lista de §4 es manual |
 
 ## 6. Auditoría periódica (mensual)
 

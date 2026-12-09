@@ -33,7 +33,7 @@
     {"paquete": "motor-estructural", "nombre": "Motor estructural (BIM)",
      "que_calcula": "Análisis estructural a partir de modelos BIM con verificación NSR-10.",
      "normas": ["NSR-10"], "rutas": [],
-     "limites": ["Apagado en producción por falta de RAM en Cloud Run (ENABLE_ESTRUCTURAL=false en apps/api/main.py)."]},
+     "limites": ["Apagado en producción por falta de RAM (AWS Lambda, 2 GB) (ENABLE_ESTRUCTURAL=false en apps/api/main.py)."]},
     {"paquete": "motor-exploracion", "nombre": "Exploración geotécnica",
      "que_calcula": "Pre-diseño del estudio de suelos: categoría de la unidad de construcción, número y profundidad mínima de sondeos, nivel freático esperado y mediciones adicionales recomendadas.",
      "normas": ["NSR-10 Título H.3"], "rutas": ["/exploracion"],

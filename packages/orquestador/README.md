@@ -14,7 +14,7 @@ Encadena motores en cascada (análisis, concreto, geotecnia, APU) y busca el dis
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 232 funciones en 26 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

@@ -8,13 +8,13 @@ Redes a presión en régimen permanente y periodo extendido, con bombas y válvu
 
 | Ficha | |
 |---|---|
-| Estado | **con endpoint, despliegue verificado** |
+| Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | Resolución 0330 de 2017 |
 | Endpoints | 4 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 105 funciones en 10 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sí, atestado en `docs/registro_motores.json` |
+| Despliegue en producción | pendiente de re-verificar (ver `docs/registro_motores.json`) |
 
 ### Endpoints
 

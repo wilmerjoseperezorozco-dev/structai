@@ -1,3 +1,5 @@
+> **RETIRADO el 2026-12-09.** La API se mudó a AWS Lambda (#651): ver [`infra/aws/README.md`](../aws/README.md). Estos scripts quedan como historia y para auditar el proyecto viejo; la facturación de Google Cloud está detenida y **no se deben correr**.
+
 # Despliegue y control de costos en Google Cloud (etapa de evaluación)
 
 Proyecto `structai-507113`, región `us-east1`, servicio Cloud Run `structai-api`. Los scripts son `bash` (funcionan en Git Bash y en Cloud Shell) y toman sus valores de [`config.sh`](config.sh).

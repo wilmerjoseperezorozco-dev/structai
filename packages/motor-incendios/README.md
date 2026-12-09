@@ -14,7 +14,7 @@ Red de rociadores y gabinetes: hidráulica Hazen-Williams, verificación de bomb
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 97 funciones en 10 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Límites conocidos
 

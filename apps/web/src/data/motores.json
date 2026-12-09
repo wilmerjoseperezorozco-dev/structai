@@ -83,12 +83,12 @@
     "Resolución 0330 de 2017 (reemplazó al RAS 2000)",
     "Metodología tarifaria CRA"
    ],
-   "estado": "con endpoint, despliegue verificado",
+   "estado": "con endpoint",
    "endpoints": 19,
    "endpoints_con_salida_declarada": 19,
    "contrato_uniforme": true,
    "pruebas": 95,
-   "despliegue_verificado": true,
+   "despliegue_verificado": false,
    "limites": [
     "Los coeficientes IDF de ras2000_tablas.py no tienen fuente citable y se marcan como referencia no verificada (CLAUDE.md)."
    ]
@@ -144,7 +144,7 @@
    "pruebas": 32,
    "despliegue_verificado": false,
    "limites": [
-    "Apagado en producción por falta de RAM en Cloud Run (ENABLE_ESTRUCTURAL=false en apps/api/main.py)."
+    "Apagado en producción por falta de RAM (AWS Lambda, 2 GB) (ENABLE_ESTRUCTURAL=false en apps/api/main.py)."
    ]
   },
   {
@@ -194,12 +194,12 @@
    "normas": [
     "NSR-10 Título H.4"
    ],
-   "estado": "con endpoint, despliegue verificado",
+   "estado": "con endpoint",
    "endpoints": 8,
    "endpoints_con_salida_declarada": 8,
    "contrato_uniforme": true,
    "pruebas": 111,
-   "despliegue_verificado": true,
+   "despliegue_verificado": false,
    "limites": []
   },
   {
@@ -250,12 +250,12 @@
     "Procedimiento simplificado NCEER con SPT",
     "LPI de Iwasaki"
    ],
-   "estado": "con endpoint, despliegue verificado",
+   "estado": "con endpoint",
    "endpoints": 2,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
    "pruebas": 74,
-   "despliegue_verificado": true,
+   "despliegue_verificado": false,
    "limites": []
   },
   {
@@ -283,12 +283,12 @@
    "normas": [
     "Resolución 0330 de 2017"
    ],
-   "estado": "con endpoint, despliegue verificado",
+   "estado": "con endpoint",
    "endpoints": 4,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
    "pruebas": 105,
-   "despliegue_verificado": true,
+   "despliegue_verificado": false,
    "limites": []
   },
   {
