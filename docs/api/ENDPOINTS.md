@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 143 |
-| Con esquema de salida declarado | 109 |
+| Endpoints (sin contar la copia en `/v1`) | 144 |
+| Con esquema de salida declarado | 110 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -38,7 +38,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Diseño integral | 3 | 0 |
 | Escombros | 2 | 2 |
 | Exploración geotécnica | 2 | 2 |
-| GeoPot | 18 | 15 |
+| GeoPot | 19 | 16 |
 | Geotecnia | 8 | 8 |
 | Gerencia | 11 | 11 |
 | Licuación | 2 | 0 |
@@ -182,6 +182,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | GET | `/amenaza-sismica` | — | — | Amenaza Sismica Municipio |
+| POST | `/geopot/espectro` | EspectroRequest | EspectroResponse | Espectro elástico de diseño NSR-10 A.2.6 por municipio, perfil de suelo y grupo de uso |
 | POST | `/geopot/laboratorio/agregados/fino` | AgregadoFinoRequest | AgregadoFinoResponse | Verificación de agregado fino / arena (NTC 174/237/77) |
 | POST | `/geopot/laboratorio/agregados/grueso` | AgregadoGruesoRequest | AgregadoGruesoResponse | Verificación de agregado grueso (NTC 174/237/218) |
 | POST | `/geopot/laboratorio/concreto` | ConcretoRequest | ConcretoResponse | Informe completo de ensayo de concreto (NTC 673/396, conformidad ACI 318/NSR-10) |

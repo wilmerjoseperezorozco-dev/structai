@@ -5742,6 +5742,253 @@
     "title": "EscombrosResponse",
     "type": "object"
    },
+   "EspectroRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "aa": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.6,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Aa manual (solo si no se da municipio ni código)",
+      "title": "Aa"
+     },
+     "av": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.6,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Av manual (solo si no se da municipio ni código)",
+      "title": "Av"
+     },
+     "codigo_dane": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{5}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Código DANE de 5 dígitos",
+      "title": "Codigo Dane"
+     },
+     "departamento": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Departamento, para desambiguar el municipio",
+      "title": "Departamento"
+     },
+     "grupo_uso": {
+      "default": "I",
+      "description": "Grupo de uso A.2.5 (I = ocupación normal)",
+      "enum": [
+       "I",
+       "II",
+       "III",
+       "IV"
+      ],
+      "title": "Grupo Uso",
+      "type": "string"
+     },
+     "municipio": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Municipio tal como aparece en el Apéndice A-4 (tildes opcionales)",
+      "title": "Municipio"
+     },
+     "perfil_suelo": {
+      "description": "Perfil de suelo A.2.4 (obligatorio, no se asume). El perfil F exige estudio particular (A.2.10)",
+      "enum": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ],
+      "title": "Perfil Suelo",
+      "type": "string"
+     },
+     "periodos_s": {
+      "description": "Períodos (s) en los que se quiere Sa, además de la curva",
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 50,
+      "title": "Periodos S",
+      "type": "array"
+     }
+    },
+    "required": [
+     "perfil_suelo"
+    ],
+    "title": "EspectroRequest",
+    "type": "object"
+   },
+   "EspectroResponse": {
+    "additionalProperties": false,
+    "properties": {
+     "aa": {
+      "title": "Aa",
+      "type": "number"
+     },
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "av": {
+      "title": "Av",
+      "type": "number"
+     },
+     "codigo_dane": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Codigo Dane"
+     },
+     "coef_importancia": {
+      "title": "Coef Importancia",
+      "type": "number"
+     },
+     "curva": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoEspectro"
+      },
+      "title": "Curva",
+      "type": "array"
+     },
+     "departamento": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Departamento"
+     },
+     "fa": {
+      "title": "Fa",
+      "type": "number"
+     },
+     "fv": {
+      "title": "Fv",
+      "type": "number"
+     },
+     "grupo_uso": {
+      "title": "Grupo Uso",
+      "type": "string"
+     },
+     "microzonificacion": {
+      "$ref": "#/components/schemas/Microzonificacion"
+     },
+     "municipio": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Municipio"
+     },
+     "norma_ref": {
+      "title": "Norma Ref",
+      "type": "string"
+     },
+     "origen_coeficientes": {
+      "enum": [
+       "apendice_a4",
+       "dato_del_usuario"
+      ],
+      "title": "Origen Coeficientes",
+      "type": "string"
+     },
+     "perfil_suelo": {
+      "title": "Perfil Suelo",
+      "type": "string"
+     },
+     "periodos_consultados": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoEspectro"
+      },
+      "title": "Periodos Consultados",
+      "type": "array"
+     },
+     "sa_meseta_g": {
+      "title": "Sa Meseta G",
+      "type": "number"
+     },
+     "t0_s": {
+      "title": "T0 S",
+      "type": "number"
+     },
+     "tc_s": {
+      "title": "Tc S",
+      "type": "number"
+     },
+     "tl_s": {
+      "title": "Tl S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "origen_coeficientes",
+     "aa",
+     "av",
+     "perfil_suelo",
+     "grupo_uso",
+     "fa",
+     "fv",
+     "coef_importancia",
+     "t0_s",
+     "tc_s",
+     "tl_s",
+     "sa_meseta_g",
+     "curva",
+     "periodos_consultados",
+     "microzonificacion",
+     "advertencias",
+     "norma_ref"
+    ],
+    "title": "EspectroResponse",
+    "type": "object"
+   },
    "EstacionesIdeamResponse": {
     "properties": {
      "departamento": {
@@ -8666,6 +8913,47 @@
      "nota_diseno"
     ],
     "title": "MezclaACIResponse",
+    "type": "object"
+   },
+   "Microzonificacion": {
+    "additionalProperties": false,
+    "properties": {
+     "ciudad": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ciudad"
+     },
+     "estado": {
+      "enum": [
+       "verificada",
+       "reportada_sin_verificar",
+       "no_registrada"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "referencia": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referencia"
+     }
+    },
+    "required": [
+     "estado"
+    ],
+    "title": "Microzonificacion",
     "type": "object"
    },
    "NTC121Request": {
@@ -12049,6 +12337,38 @@
      "factible"
     ],
     "title": "PuntoCurva",
+    "type": "object"
+   },
+   "PuntoEspectro": {
+    "additionalProperties": false,
+    "properties": {
+     "T_s": {
+      "title": "T S",
+      "type": "number"
+     },
+     "sa_g": {
+      "description": "Sa/g por A.2.6-1 con la meseta de A.2.6-3",
+      "title": "Sa G",
+      "type": "number"
+     },
+     "sa_minimo_permitido_g": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo para T > TL: mínimo permitido por A.2.6-5 (1,2·Av·Fv·TL·I/T²)",
+      "title": "Sa Minimo Permitido G"
+     }
+    },
+    "required": [
+     "T_s",
+     "sa_g"
+    ],
+    "title": "PuntoEspectro",
     "type": "object"
    },
    "PuntoInteraccion": {
@@ -26239,6 +26559,47 @@
     ]
    }
   },
+  "/geopot/espectro": {
+   "post": {
+    "operationId": "endpoint_espectro_geopot_espectro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EspectroRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EspectroResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Espectro elástico de diseño NSR-10 A.2.6 por municipio, perfil de suelo y grupo de uso",
+    "tags": [
+     "GeoPot"
+    ]
+   }
+  },
   "/geopot/laboratorio/agregados/fino": {
    "post": {
     "operationId": "endpoint_agregado_fino_geopot_laboratorio_agregados_fino_post",
@@ -30704,6 +31065,47 @@
     "summary": "Salud",
     "tags": [
      "Exploración geotécnica"
+    ]
+   }
+  },
+  "/v1/geopot/espectro": {
+   "post": {
+    "operationId": "endpoint_espectro_v1_geopot_espectro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EspectroRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EspectroResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Espectro elástico de diseño NSR-10 A.2.6 por municipio, perfil de suelo y grupo de uso",
+    "tags": [
+     "GeoPot"
     ]
    }
   },

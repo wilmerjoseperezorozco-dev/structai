@@ -10,9 +10,9 @@ Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo, triaxial U
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título A, Apéndice A-4 (zonificación por municipio); ACI 318; NTC 174; ASTM / INV E |
-| Endpoints | 15 (15 con salida declarada) |
+| Endpoints | 16 (16 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 109 funciones en 6 archivos |
+| Pruebas del paquete | 113 funciones en 7 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -20,6 +20,7 @@ Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo, triaxial U
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/geopot/espectro` | EspectroRequest | EspectroResponse | Espectro elástico de diseño NSR-10 A.2.6 por municipio, perfil de suelo y grupo de uso |
 | POST | `/geopot/laboratorio/agregados/fino` | AgregadoFinoRequest | AgregadoFinoResponse | Verificación de agregado fino / arena (NTC 174/237/77) |
 | POST | `/geopot/laboratorio/agregados/grueso` | AgregadoGruesoRequest | AgregadoGruesoResponse | Verificación de agregado grueso (NTC 174/237/218) |
 | POST | `/geopot/laboratorio/concreto` | ConcretoRequest | ConcretoResponse | Informe completo de ensayo de concreto (NTC 673/396, conformidad ACI 318/NSR-10) |
