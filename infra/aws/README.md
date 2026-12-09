@@ -38,6 +38,7 @@ Variables opcionales:
 |---|---|
 | `ENV_API` | Ruta del `.env` con las credenciales de Supabase para el índice. Por defecto, el del clon principal. Nunca se imprime |
 | `SIN_INDICE_RAG=1` | Construir sin índice local. Solo en emergencias: cada consulta irá a las RPC de Supabase |
+| `PY` | Python con httpx, python-dotenv, numpy y pytest; por defecto `python`. En la PC de desarrollo, el entorno de `apps/api` |
 | `TOKEN_PRUEBA` | JWT de Supabase para las llamadas reales de la condición 4 (`llamadas_reales.py`). Sin él no se atesta la condición |
 | `PERMITIR_RAMA=1` | Desplegar algo que no es `origin/master`. Debe quedar dicho en el issue |
 

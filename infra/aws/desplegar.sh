@@ -10,7 +10,8 @@
 #   antes de subirla: la Function URL apunta a $LATEST y no hay revisión sin tráfico como en Cloud Run.
 # - Después de actualizar la función, repite la verificación contra producción. Si falla, revierte sola a la imagen
 #   anterior (ECR conserva 2 imágenes por la regla de ciclo de vida).
-# Requisitos: Docker Desktop encendido, AWS CLI con sesión (`aws login`), Python con httpx y python-dotenv.
+# Requisitos: Docker Desktop encendido, AWS CLI con sesión (`aws login`) y PY = un Python con httpx, python-dotenv,
+# numpy y pytest (por defecto `python`).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source infra/aws/config.sh
@@ -18,6 +19,7 @@ source infra/aws/config.sh
 SIN_PRUEBAS=0; [ "${1:-}" = "--sin-pruebas" ] && SIN_PRUEBAS=1
 ENV_API="${ENV_API:-$HOME/dev/structai/apps/api/.env}"
 SHA="$(git rev-parse --short HEAD)"
+PY="${PY:-python}"   # Python con httpx, python-dotenv, numpy y pytest (p. ej. el entorno de apps/api)
 
 echo "[1/7] Requisitos y árbol limpio ($SHA)"
 docker info >/dev/null 2>&1 || { echo "Docker no responde: encienda Docker Desktop."; exit 1; }
@@ -32,7 +34,7 @@ ECR="$CUENTA.dkr.ecr.$REGION.amazonaws.com/$REPO_ECR"
 
 echo "[2/7] Pruebas mínimas"
 if [ "$SIN_PRUEBAS" -eq 0 ]; then
-  (cd apps/api && SUPABASE_URL=http://localhost:54321 SUPABASE_JWT_SECRET=local python -m pytest -q \
+  (cd apps/api && SUPABASE_URL=http://localhost:54321 SUPABASE_JWT_SECRET=local "$PY" -m pytest -q \
      tests/test_indice_local.py ../../infra/aws/test_llamadas_reales.py) || { echo "Pruebas fallidas: no se despliega."; exit 1; }
 fi
 
@@ -43,9 +45,9 @@ if [ "${SIN_INDICE_RAG:-}" = "1" ]; then
   rm -f "$INDICE" "${INDICE%.npz}.manifiesto.json"
 else
   [ -f "$ENV_API" ] || { echo "No existe ENV_API=$ENV_API (hace falta para leer Supabase)."; exit 1; }
-  python scripts/rag/construir_indice_local.py --si-cambio --env "$ENV_API" \
+  "$PY" scripts/rag/construir_indice_local.py --si-cambio --env "$ENV_API" \
     || { echo "No se pudo construir el índice RAG local (SIN_INDICE_RAG=1 para omitirlo)."; exit 1; }
-  python - "$INDICE" <<'PY' || { echo "El índice no pasó la verificación sha256: no se despliega."; exit 1; }
+  "$PY" - "$INDICE" <<'PY' || { echo "El índice no pasó la verificación sha256: no se despliega."; exit 1; }
 import hashlib, json, sys
 from pathlib import Path
 r = Path(sys.argv[1]); m = json.loads(r.with_suffix(".manifiesto.json").read_text(encoding="utf-8"))
@@ -65,7 +67,7 @@ verificar() {
     echo "  $ruta -> ${code:-000}"; [ "${code:-000}" = "200" ] || fallo=1
   done
   if [ "${SIN_INDICE_RAG:-}" != "1" ]; then
-    curl -s --max-time 120 "$url/health?deep=true" | python -c "import sys,json; e=json.load(sys.stdin)['dependencias']['indice_rag_local']; print('  indice_rag_local ->', {k: e.get(k) for k in ('activo', 'error', 'filas', 'construido_en')}); assert e.get('activo'), e" || fallo=1
+    curl -s --max-time 120 "$url/health?deep=true" | "$PY" -c "import sys,json; e=json.load(sys.stdin)['dependencias']['indice_rag_local']; print('  indice_rag_local ->', {k: e.get(k) for k in ('activo', 'error', 'filas', 'construido_en')}); assert e.get('activo'), e" || fallo=1
   fi
   return $fallo
 }
@@ -86,7 +88,7 @@ for ruta in /health /proyecto/salud /orquestador/salud /analisis/salud /concreto
   echo "  $ruta -> ${code:-000}"; [ "${code:-000}" = "200" ] || LOCAL_OK=0
 done
 if [ "${SIN_INDICE_RAG:-}" != "1" ]; then
-  curl -s --max-time 120 "http://localhost:$PUERTO/health?deep=true" | python -c "import sys,json; e=json.load(sys.stdin)['dependencias']['indice_rag_local']; print('  indice_rag_local ->', e.get('activo')); assert e.get('activo')" || LOCAL_OK=0
+  curl -s --max-time 120 "http://localhost:$PUERTO/health?deep=true" | "$PY" -c "import sys,json; e=json.load(sys.stdin)['dependencias']['indice_rag_local']; print('  indice_rag_local ->', e.get('activo')); assert e.get('activo')" || LOCAL_OK=0
 fi
 docker stop "$CID" >/dev/null 2>&1 || true; trap - EXIT
 [ "$LOCAL_OK" = 1 ] || { echo "X La imagen candidata falló en local: no se sube."; exit 1; }
@@ -111,6 +113,6 @@ if ! verificar "$URL_API"; then
 fi
 # Condición 4 de docs/REGLAS_MOTORES_DE_CALCULO.md (llamadas reales contra un cálculo a mano). Sin TOKEN_PRUEBA (JWT de
 # Supabase) el script lo dice y no afirma la condición.
-PYTHONIOENCODING=utf-8 python infra/aws/llamadas_reales.py "$URL_API" || echo "  ! Una llamada real no coincide con el cálculo a mano: revisar antes de atestar la condición 4."
+PYTHONIOENCODING=utf-8 "$PY" infra/aws/llamadas_reales.py "$URL_API" || echo "  ! Una llamada real no coincide con el cálculo a mano: revisar antes de atestar la condición 4."
 echo "OK Desplegado $SHA ($DIGEST)."
 echo "Para revertir: \"$AWS\" lambda update-function-code --region $REGION --function-name $FUNCION --image-uri $ANTERIOR"
