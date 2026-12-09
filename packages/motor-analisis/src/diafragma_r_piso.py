@@ -214,8 +214,8 @@ def verificar_r_piso(s: SolicitudRPiso) -> VerificacionRPiso:
                     "más en el cortante o la deriva de los muros. Modele el diafragma semirrígido."
                     if supera else
                     f"R_piso = {r:.4g} ≤ R* = {R_ESTRELLA:.4g}: no hay indicio de error de 5 % o más del diafragma rígido. "
-                    "Esto no reemplaza la verificación de A.3.6.7.2 (a); en la validación, 1 de cada 8 casos con "
-                    "error ≥ 5 % quedó por debajo del umbral.")))
+                    "Esto no reemplaza la verificación de A.3.6.7.2 (a); en la validación, entre 1 de cada 8 y 1 de cada 4 casos con "
+                    "error ≥ 5 % quedaron por debajo del umbral (E1 y control de E4).")))
     if fuera and abstencion is None:
         avisos.append("Fuera del rango validado, el umbral R* no está probado: " + "; ".join(fuera) + ".")
     avisos.append("Indicador CANDIDATA: falta un ejemplo publicado independiente y la revisión humana del paquete de "

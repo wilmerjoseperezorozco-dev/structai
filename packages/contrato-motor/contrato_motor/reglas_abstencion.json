@@ -522,7 +522,7 @@
      "regular"
     ]
    },
-   "mensaje": "R_piso es un tamizaje en plantas regulares (teoría E, AUC 0,951 en edificios simulados nuevos): orienta cuándo modelar el diafragma semirrígido, pero no reemplaza la verificación de NSR-10 A.3.6.7.2 (a); cerca de 1 de cada 8 casos con error ≥ 5 % queda bajo el umbral.",
+   "mensaje": "R_piso es un tamizaje en plantas regulares (teoría E, AUC 0,951 en edificios simulados nuevos): orienta cuándo modelar el diafragma semirrígido, pero no reemplaza la verificación de NSR-10 A.3.6.7.2 (a); entre 1 de cada 8 y 1 de cada 4 casos con error ≥ 5 % quedan bajo el umbral (E1 y control de E4).",
    "veredicto": "CONFIRMADA",
    "evidencia": "Held-out nuevo (864 edificios, tw y fe nunca vistos): AUC 0,951 [0,942; 0,960]; exactitud balanceada 0,872 con R* = 0,0107; no inferior al cociente A.3.6.7.2(a) del modelo semirrígido (ΔAUC −0,008 [−0,019; +0,002])",
    "fuente": "packages/motor-analisis/validacion/RESULTADOS_TEORIA_E.md",
