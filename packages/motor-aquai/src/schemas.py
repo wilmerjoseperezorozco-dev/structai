@@ -9,7 +9,7 @@ NUNCA se le pide al LLM que calcule — solo que interprete y rutee.
 
 from __future__ import annotations
 from enum import Enum
-from typing import Optional
+from typing import List, Literal, Optional
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -113,6 +113,11 @@ class CaudalesResponse(BaseModel):
     fmd: float                     = Field(description="Factor día máximo K1 usado — Res. 0330/2017 Art. 47")
     fmh: float                     = Field(description="Factor hora máxima K2 usado — Res. 0330/2017 Art. 47")
     norma_ref: str                 = Field(description="Referencia normativa aplicada")
+    origen_dotacion: Literal["tope_normativo", "dato_del_usuario"] = Field(
+        description="De dónde salió la dotación neta: el tope de la Tabla 1 del Art. 43 (valor por defecto cuando no se "
+                    "da `dotacion_manual`) o el valor que dio el usuario (#435)")
+    advertencias: List[str] = Field(default_factory=list,
+                                    description="Advertencias que el diseñador debe leer antes de usar los caudales")
 
 
 # ─── Hidráulica de tuberías ───────────────────────────────────────────────────
