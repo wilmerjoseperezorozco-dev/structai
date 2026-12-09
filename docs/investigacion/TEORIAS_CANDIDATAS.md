@@ -4,11 +4,11 @@ Una teoría candidata es un **mecanismo** que explica varios hallazgos independi
 
 | Id | Teoría candidata | Estado |
 |---|---|---|
-| **A** | Una variable dominante gana al índice compuesto cuando lo agregado es poco confiable, poco representativo o se estima con pocos datos | **Evaluada (2026-12-09):** P-A1 se cumple (#603), P-A2 falla (#637). Sin aporte original demostrado; se reformula con las condiciones 1 y 3 |
+| **A** | Una variable dominante gana al índice compuesto cuando lo agregado es poco confiable, poco representativo o se estima con pocos datos | **Archivada (2026-12-09):** P-A1 se cumple (#603), P-A2 falla (#637). Sin aporte original demostrado; se archiva sin reformular, por decisión de Wilmer |
 | B | La práctica se aparta de la norma donde el detalle es caro y poco visible (#519, #460, #528, #524) | Pendiente |
 | C | El inventario oficial registra amenaza × capacidad de reporte (#629 A3, sesgo de reporte) | Pendiente |
 | D | Convertir refutaciones en reglas de abstención reduce los errores graves (#412, épica #601) | Pendiente |
-| E | Rigidez relativa losa–muro como parámetro único del error del diafragma (HE5, HE5b y HE5b2) | HE5b2 NO PASA (#635): el rígido falla por la deriva de columnas lejanas; insumo disponible |
+| E | Rigidez relativa losa–muro como parámetro dominante del error del diafragma (HE5, HE5b y HE5b2) | **Corroborada en forma débil (2026-12-09, #642):** AUC 0,951 en edificios nuevos, no inferior a la norma con el modelo semirrígido; la forma "parámetro único" falló en la muestra |
 | F | Un sensor audita si su ventana cubre el evento; alerta solo si resolución + latencia < Tc (#629) | Pendiente |
 
 ---

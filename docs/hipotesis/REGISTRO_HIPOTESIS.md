@@ -4,11 +4,11 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**90 hipótesis** · DVT: 55 · RVI: 35 · reglas de abstención: 28
+**91 hipótesis** · DVT: 55 · RVI: 36 · reglas de abstención: 28
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 45 |
+| CONFIRMADA | 46 |
 | DESCRIPTIVA | 7 |
 | EN_CONTRA | 6 |
 | EXPLORATORIA | 1 |
@@ -42,7 +42,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-324-REDIM` | RVI | Redimensionar por viento encuentra diseño en todos los que fallan | CONFIRMADA | 11/11; sobrecosto mediano +8,6 % [+1,5; +18,0] | #324 | packages/orquestador | [RESULTADOS_324_REDIMENSIONAR_VIENTO.md](../../docs/memoria_calculo/RESULTADOS_324_REDIMENSIONAR_VIENTO.md) |
 | `RVI-VIENTO-FEMA` | RVI | motor-viento B.6 frente a FEMA P-55, ejemplos 8.5 y 8.7 | VALIDACION | Pasa, con una corrección declarada del script | #292 | packages/motor-viento | [RESULTADOS_FEMA_P55.md](../../packages/motor-viento/validacion/RESULTADOS_FEMA_P55.md) |
 
-## Candidata a graduarse como motor (5)
+## Candidata a graduarse como motor (6)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -50,6 +50,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-T1-LLUVIA5D` | DVT | La lluvia acumulada de 5 días discrimina los días con movimiento en masa reportado | CONFIRMADA | AUC 0,775 [0,752; 0,790]; regla simple TSS +0,253 (sensibilidad 0,93, falsas alarmas 0,68) | #153 | ABSTENERSE | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
 | `DVT-AERO-332` | DVT | Techo aeronáutico de Barranquilla frente al POT | CONFIRMADA | Las superficies de SKBQ solo alcanzan el borde sur (221 ha, casi todo bajo la cónica); obstáculos sin poder estadístico | #332 | ADVERTIR | [RESULTADOS_TECHO_AERONAUTICO_BAQ.md](../../scripts/aeronautico/RESULTADOS_TECHO_AERONAUTICO_BAQ.md) |
 | `RVI-F2-275` | RVI | Subrogados entrenados con memorias sintéticas y guardia de reparación | CONFIRMADA | Factibilidad 0,920; costo MAPE 4,6 %; guardia 90,4 % [85,5; 93,8]; 0 diseños inseguros; ~40 veces más rápido | #275 | — | [RESULTADOS_F2_SUBROGADOS.md](../../docs/memoria_calculo/RESULTADOS_F2_SUBROGADOS.md) |
+| `RVI-TEORIA-E-642` | RVI | Teoría E: R_piso (rigidez relativa losa–muro, calculada a mano) decide el error ≥ 5 % del diafragma rígido en sistemas con muros | CONFIRMADA | Held-out nuevo (864 edificios, tw y fe nunca vistos): AUC 0,951 [0,942; 0,960]; exactitud balanceada 0,872 con R* = 0,0107; no inferior al cociente A.3.6.7.2(a) del modelo semirrígido (ΔAUC −0,008 [−0,019; +0,002]) | #642 | — | [RESULTADOS_TEORIA_E.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E.md) |
 | `RVI-352-EMB` | RVI | Embeddings sin truncar a 128 tokens recuperan mejor | CONFIRMADA | e5-small R@4 0,375 frente a 0,233; C-todo agrega 5 callejones y no es admisible | #352 | — | [RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md](../../docs/evaluacion/RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md) |
 
 ## Enseña a StructAI a decir que no (regla de abstención) (19)
