@@ -4,7 +4,7 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**92 hipótesis** · DVT: 55 · RVI: 37 · reglas de abstención: 28
+**93 hipótesis** · DVT: 55 · RVI: 38 · reglas de abstención: 30
 
 | Veredicto | n |
 |---|---:|
@@ -13,7 +13,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | EN_CONTRA | 7 |
 | EXPLORATORIA | 1 |
 | NO_CONCLUYENTE | 3 |
-| NO_CONFIRMADA | 24 |
+| NO_CONFIRMADA | 25 |
 | NO_EVALUABLE | 1 |
 | VALIDACION | 3 |
 
@@ -50,10 +50,10 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-T1-LLUVIA5D` | DVT | La lluvia acumulada de 5 días discrimina los días con movimiento en masa reportado | CONFIRMADA | AUC 0,775 [0,752; 0,790]; regla simple TSS +0,253 (sensibilidad 0,93, falsas alarmas 0,68) | #153 | ABSTENERSE | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
 | `DVT-AERO-332` | DVT | Techo aeronáutico de Barranquilla frente al POT | CONFIRMADA | Las superficies de SKBQ solo alcanzan el borde sur (221 ha, casi todo bajo la cónica); obstáculos sin poder estadístico | #332 | ADVERTIR | [RESULTADOS_TECHO_AERONAUTICO_BAQ.md](../../scripts/aeronautico/RESULTADOS_TECHO_AERONAUTICO_BAQ.md) |
 | `RVI-F2-275` | RVI | Subrogados entrenados con memorias sintéticas y guardia de reparación | CONFIRMADA | Factibilidad 0,920; costo MAPE 4,6 %; guardia 90,4 % [85,5; 93,8]; 0 diseños inseguros; ~40 veces más rápido | #275 | — | [RESULTADOS_F2_SUBROGADOS.md](../../docs/memoria_calculo/RESULTADOS_F2_SUBROGADOS.md) |
-| `RVI-TEORIA-E-642` | RVI | Teoría E: R_piso (rigidez relativa losa–muro, calculada a mano) decide el error ≥ 5 % del diafragma rígido en sistemas con muros | CONFIRMADA | Held-out nuevo (864 edificios, tw y fe nunca vistos): AUC 0,951 [0,942; 0,960]; exactitud balanceada 0,872 con R* = 0,0107; no inferior al cociente A.3.6.7.2(a) del modelo semirrígido (ΔAUC −0,008 [−0,019; +0,002]) | #642 | — | [RESULTADOS_TEORIA_E.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E.md) |
+| `RVI-TEORIA-E-642` | RVI | Teoría E: R_piso (rigidez relativa losa–muro, calculada a mano) decide el error ≥ 5 % del diafragma rígido en sistemas con muros | CONFIRMADA | Held-out nuevo (864 edificios, tw y fe nunca vistos): AUC 0,951 [0,942; 0,960]; exactitud balanceada 0,872 con R* = 0,0107; no inferior al cociente A.3.6.7.2(a) del modelo semirrígido (ΔAUC −0,008 [−0,019; +0,002]) | #642 | packages/motor-analisis/src/diafragma_r_piso.py · ADVERTIR | [RESULTADOS_TEORIA_E.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E.md) |
 | `RVI-352-EMB` | RVI | Embeddings sin truncar a 128 tokens recuperan mejor | CONFIRMADA | e5-small R@4 0,375 frente a 0,233; C-todo agrega 5 callejones y no es admisible | #352 | — | [RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md](../../docs/evaluacion/RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md) |
 
-## Enseña a StructAI a decir que no (regla de abstención) (19)
+## Enseña a StructAI a decir que no (regla de abstención) (20)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -76,6 +76,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-H6-273` | DVT | Vías principales en terreno bajo y vías averiadas por eventos hídricos | CONFIRMADA | ρ parcial +0,12 [+0,03; +0,21], justo encima del umbral; AUC para predecir 0,48 | #273 | NO_PREDECIR | [RESULTADOS_H6_VIAS.md](../../scripts/satelite/RESULTADOS_H6_VIAS.md) |
 | `DVT-INDICE-VIAL` | DVT | Índice geomorfométrico (pendiente + TWI + distancia a drenaje) para vías terciarias | NO_CONFIRMADA | No supera a la pendiente sola (ΔAUC −0,095 [−0,386; +0,091]) | #155 | ABSTENERSE | [RESULTADOS_INDICE_VIAL.md](../../scripts/satelite/RESULTADOS_INDICE_VIAL.md) |
 | `DVT-V1` | DVT | La exposición vial a terreno bajo predice viviendas dañadas fuera del Caribe | NO_CONFIRMADA | ρ = 0,00 en 14 departamentos; no mejora la focalización | — | NO_PREDECIR | [RESULTADOS_V1.md](../../scripts/satelite/RESULTADOS_V1.md) |
+| `RVI-TEORIA-E3-642` | RVI | Teoría E, prueba E3: R_piso decide el error del diafragma rígido también en plantas irregulares y núcleos reales | EN_CONTRA | 512 edificios (L, abertura, núcleo excéntrico, muros asimétricos): AUC 0,571 [0,511; 0,629]; exactitud balanceada 0,683; el cociente A.3.6.7.2(a) con modelo semirrígido tampoco (0,612) | #642 | ABSTENERSE | [RESULTADOS_TEORIA_E3.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E3.md) |
 
 ## Límite documentado de un método o motor (14)
 
@@ -91,7 +92,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-292-UMAX` | RVI | Adoptar u_máx = 0,90 bajo gravedad como valor por defecto en zona baja | NO_CONFIRMADA | No adoptar como defecto | #292 | packages/orquestador/src/diseno_edificio_3d.py | [RESULTADOS_292_RESERVA_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292_RESERVA_ZONA_BAJA.md) |
 | `RVI-HE5B-607` | RVI | El diafragma rígido equivale al semirrígido (error < 5 %) en sistemas con muros (muros; pórtico + muros) | EN_CONTRA | Error ≥ 5 % en 376/486 (muros, IC95 [73 %; 81 %]) y 465/486 (pórtico + muros, [93 %; 97 %]); ningún dominio; domina la deriva | #607 | packages/motor-analisis | [RESULTADOS_HE5B_MUROS_607.md](../../packages/motor-analisis/validacion/RESULTADOS_HE5B_MUROS_607.md) |
 | `RVI-HE5B2-607` | RVI | Con métrica normalizada (cortante/basal, deriva/deriva máxima) el diafragma rígido equivale al semirrígido en algún dominio de sistemas con muros | EN_CONTRA | Error ≥ 5 % en 288/486 (muros, IC95 [55 %; 64 %]) y 271/486 (pórtico + muros); held-out nuevo 55 % y 50 %; ningún dominio; no sensible a malla 2×2; todo es deriva | #607 | packages/motor-analisis | [RESULTADOS_HE5B2_MUROS_607.md](../../packages/motor-analisis/validacion/RESULTADOS_HE5B2_MUROS_607.md) |
-| `RVI-TEORIA-E3-642` | RVI | Teoría E, prueba E3: R_piso decide el error del diafragma rígido también en plantas irregulares y núcleos reales | EN_CONTRA | 512 edificios (L, abertura, núcleo excéntrico, muros asimétricos): AUC 0,571 [0,511; 0,629]; exactitud balanceada 0,683; el cociente A.3.6.7.2(a) con modelo semirrígido tampoco (0,612) | #642 | — | [RESULTADOS_TEORIA_E3.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E3.md) |
+| `RVI-TEORIA-E4-642` | RVI | Teoría E, prueba E4: R_piso en plantas irregulares (2P/3P) con al menos dos líneas de muros por dirección | NO_CONFIRMADA | 384 edificios irregulares: AUC 0,915 [0,897; 0,933], exactitud balanceada 0,815 (E4.1 cumple); ΔAUC frente a A.3.6.7.2(a) con semirrígido −0,032 [−0,053; −0,012] (E4.2 no cumple) | #642 | — | [RESULTADOS_TEORIA_E4.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E4.md) |
 | `RVI-328-LIC-M0` | RVI | motor-licuacion v1 frente a 210 casos de Cetin 2018 | NO_CONFIRMADA | Sensibilidad 0,847 con IC superior de no detectados 27 %: no cumple | #328 | — | [RESULTADOS_328_LICUACION_CETIN2018.md](../../docs/memoria_calculo/RESULTADOS_328_LICUACION_CETIN2018.md) |
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
@@ -173,3 +174,5 @@ Se publican en `packages/contrato-motor/contrato_motor/reglas_abstencion.json` y
 | `AB-DVT-ACERO-262` | NO_PREDECIR | uso ∈ {pronosticar_precio}; insumo ∈ {acero} | Ningún modelo probado pronostica el precio del acero mejor que «igual al último mes» (#262, #266): doy el rango de variación, no un pronóstico. |
 | `AB-RVI-HE5-274` | ADVERTIR | tema ∈ {diafragma_rigido}; sistema ∈ {muros, combinado, dual} | La equivalencia del diafragma rígido se midió solo en pórticos sin muros (HE5). Con muros (HE5b y HE5b2, #607) el rígido reparte bien el cortante entre muros (mediana 1 % del basal), pero subestima la deriva de las columnas lejos de los muros: ≥ 5 % en 59 % (muros) y 56 % (pórtico + muros) de los edificios, peor con 3 pisos, núcleo y losa delgada. Use el modelo semirrígido o verifique la deriva de esas columnas. |
 | `AB-RVI-330-LIC-V2` | ADVERTIR | tema ∈ {licuacion}; magnitud ∈ {mw_menor_7} | Para sismos de Mw < 7 el motor de licuación no está medido (solo 2 sondeos en la base): el resultado no tiene validación en ese rango. |
+| `AB-RVI-TEORIA-E-642` | ADVERTIR | tema ∈ {diafragma_rigido_r_piso}; planta ∈ {regular} | R_piso es un tamizaje en plantas regulares (teoría E, AUC 0,951 en edificios simulados nuevos): orienta cuándo modelar el diafragma semirrígido, pero no reemplaza la verificación de NSR-10 A.3.6.7.2 (a); entre 1 de cada 8 y 1 de cada 4 casos con error ≥ 5 % quedan bajo el umbral (E1 y control de E4). |
+| `AB-RVI-TEORIA-E3-642` | ABSTENERSE | tema ∈ {diafragma_rigido_r_piso}; planta ∈ {irregular} | En plantas con irregularidades de la Tabla A.3-6 no doy R_piso: en la prueba E3 (512 edificios) no discriminó el error del diafragma rígido (AUC 0,571, #644). Modele el diafragma semirrígido y aplique A.3.6.7.2 (a). |

@@ -5,31 +5,31 @@ Generado por `scripts/inventario/matriz_madurez.py`; no editar a mano. No existe
 - **TRL**: escala de niveles de madurez tecnológica. Es **autoevaluado**, sin revisión externa; cada valor lleva su evidencia y el límite que impide subir. «?» = sin atestar (no significa que cumpla).
 - **Calidad**: se calcula del repositorio: funciones de prueba, presencia en la matriz de CI y, en motores, contrato `ResultadoMotor`, fallo explícito 422 y límite de tasa.
 - **Cobertura de líneas**: medida con `pytest-cov` el 2026-11-09 ([cobertura_medida.json](cobertura_medida.json), `scripts/inventario/cobertura.py`; CI la mide y la muestra en el resumen de cada corrida, sin umbral). Dice qué líneas ejecutan las pruebas, **no** si el cálculo es correcto: la corrección sale de la referencia independiente (condición 1 del registro).
-- **Operación**: «en producción verificado» exige revisión de Cloud Run y llamada real registradas (ver [REGISTRO_MOTORES.md](REGISTRO_MOTORES.md)).
+- **Operación**: «en producción verificado» exige la versión desplegada (digest en Lambda) y la llamada real registradas (ver [REGISTRO_MOTORES.md](REGISTRO_MOTORES.md)).
 - **Licencias**: la peor clasificación entre las dependencias directas del subsistema ([LICENCIAS_DEPENDENCIAS.md](LICENCIAS_DEPENDENCIAS.md)).
 
 | Subsistema | TRL (autoevaluado) | Calidad de software | Cobertura de líneas | Operación | Licencias (dependencias directas) |
 |---|---|---|---|---|---|
-| Corpus normativo y consulta con citas (NSR-10, NTC, SG-SST, RAS) | TRL 6 | 31 pruebas · CI sí · job test-api de integración (RAG, límites de tasa, salud) | 95,1 % (solo rag-audit-kit y eval-stats; el pipeline RAG y apps/api no se miden) | en producción | permisiva |
+| Corpus normativo y consulta con citas (NSR-10, NTC, SG-SST, RAS) | TRL 6 | 31 pruebas · CI sí · job test-api de integración (RAG, límites de tasa, salud) | 95,1 % (solo rag-audit-kit y eval-stats; el pipeline RAG y apps/api no se miden) | en producción | sin verificar (fastapi, starlette, opentelemetry-api) |
 | Motor de redes hidráulicas (permanente, periodo extendido, golpe de ariete) | TRL 4 | 105 pruebas · CI sí · contrato/422/límite sí | 95,0 % | no desplegado | sin dependencias directas declaradas |
-| Motor de geotecnia (asentamiento, capacidad portante) | TRL 4 | 88 pruebas · CI sí · contrato/422/límite sí | 98,6 % | no desplegado | sin dependencias directas declaradas |
-| Motor estructural / BIM por visión (InfraCortex, YOLO) | ? | 18 pruebas · CI sí | 90,5 % | desactivado por defecto en producción | permisiva |
-| Motor `licuacion` | ? | 53 pruebas · CI sí · contrato/422/límite sí | 100,0 % | ? | sin dependencias directas declaradas |
-| Motor `concreto` | ? | 287 pruebas · CI sí · contrato/422/límite sí | 96,3 % | ? | sin dependencias directas declaradas |
-| Motor `analisis` | ? | 18 pruebas · CI sí · contrato/422/límite sí | 98,4 % | ? | sin dependencias directas declaradas |
-| Motor `orquestador_api` | ? | 85 pruebas · CI sí · contrato/422/límite sí | 97,4 % | ? | sin dependencias directas declaradas |
+| Motor de geotecnia (asentamiento, capacidad portante) | TRL 4 | 111 pruebas · CI sí · contrato/422/límite sí | 98,6 % | no desplegado | sin dependencias directas declaradas |
+| Motor estructural / BIM por visión (InfraCortex, YOLO) | ? | 32 pruebas · CI sí | 90,5 % | desactivado por defecto en producción | permisiva |
+| Motor `licuacion` | ? | 74 pruebas · CI sí · contrato/422/límite sí | 100,0 % | ? | sin dependencias directas declaradas |
+| Motor `concreto` | ? | 588 pruebas · CI sí · contrato/422/límite sí | 96,3 % | ? | sin dependencias directas declaradas |
+| Motor `analisis` | ? | 98 pruebas · CI sí · contrato/422/límite sí | 98,4 % | ? | sin dependencias directas declaradas |
+| Motor `orquestador_api` | ? | 232 pruebas · CI sí · contrato/422/límite sí | 97,4 % | ? | sin dependencias directas declaradas |
 
 ## Evidencia y límites de los TRL atestados
 
-**Corpus normativo y consulta con citas (NSR-10, NTC, SG-SST, RAS).** Piloto en producción (structai.online, Cloud Run) con métricas medidas y publicadas: RAGAS n = 278, 88,2 % de citas con soporte en el contexto, abstención cuando no hay base; auditoría de cobertura por título con línea base en CI. **Límite:** No se declara TRL 7: falta uso por terceros medido y la revisión técnica independiente de la extracción normativa; los Títulos A y B tienen cierre verbatim parcial (45,6 % y 41,9 %).
+**Corpus normativo y consulta con citas (NSR-10, NTC, SG-SST, RAS).** Piloto en producción (structai.online, AWS Lambda) con métricas medidas y publicadas: RAGAS n = 278, 88,2 % de citas con soporte en el contexto, abstención cuando no hay base; auditoría de cobertura por título con línea base en CI. **Límite:** No se declara TRL 7: falta uso por terceros medido y la revisión técnica independiente de la extracción normativa; los Títulos A y B tienen cierre verbatim parcial (45,6 % y 41,9 %).
 
 **Motor de redes hidráulicas (permanente, periodo extendido, golpe de ariete).** Validado en laboratorio contra Hardy-Cross, soluciones cerradas, scipy y casos de EPANET (Net1, todinitest); golpe de ariete contra Joukowsky; dos revisiones adversarias corregidas. **Límite:** Es validación frente a otro solver y casos analíticos, no contra datos medidos; sin desplegar en producción.
 
-**Motor de geotecnia (asentamiento, capacidad portante).** REGLAS_MOTORES_DE_CALCULO.md declara que cumple las condiciones 1–3 en su primer corte (atestación heredada, no re-verificada aquí). **Límite:** Sin desplegar en producción; imagen de Cloud Run anterior a este motor.
+**Motor de geotecnia (asentamiento, capacidad portante).** REGLAS_MOTORES_DE_CALCULO.md declara que cumple las condiciones 1–3 en su primer corte (atestación heredada, no re-verificada aquí). **Límite:** Desplegado en AWS Lambda desde el 2026-12-09 (la imagen incluye todo master); falta la llamada real contra esa versión (condición 4 pendiente, #664).
 
 ## Por qué hoy no se declara TRL 8–9
 
-- **Despliegue manual.** El despliegue a Cloud Run es manual; `infra/gcp/desplegar.sh` verifica la revisión antes de mover el tráfico, pero no hay despliegue continuo.
+- **Despliegue manual.** El despliegue a AWS Lambda es manual con un comando; `infra/aws/desplegar.sh` prueba la imagen en local, verifica producción y revierte si falla, pero no hay despliegue continuo.
 - **Cobertura normativa incompleta.** Títulos A y B de la NSR-10 con cierre verbatim parcial (45,6 % y 41,9 % de los numerales auditados).
 - **Validación externa independiente limitada.** No hay revisión técnica independiente de la extracción normativa por un ingeniero estructural externo; el trabajo de grado aprobado (4,7/5,0) es una evaluación académica, no una validación profesional.
 - **Motores sin despliegue verificado.** Ningún motor cumple las cuatro condiciones de «medido a producción»; la condición 4 (llamada real en producción) no está verificada en ninguno. Desde el 9-nov-2026 `motor-concreto` y `orquestador` ya corren en la matriz de CI.

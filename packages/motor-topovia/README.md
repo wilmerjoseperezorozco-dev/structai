@@ -14,7 +14,7 @@ Poligonal cerrada, áreas y volúmenes de movimiento de tierra, curva horizontal
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 40 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

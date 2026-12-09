@@ -4,7 +4,8 @@
 // desactivada; el sitio, la documentación y el catálogo de motores sí funcionan. El aviso se controla con
 // una constante en el código (no con una variable de entorno ni con una sonda al /health), así no depende de
 // CORS ni de la configuración de Vercel. Para retirarlo: API_EN_MANTENIMIENTO = false, en un PR.
-export const API_EN_MANTENIMIENTO = true;
+// 2026-12-09 (tarde): la API volvió a funcionar en AWS Lambda; aviso retirado.
+export const API_EN_MANTENIMIENTO = false;
 
 export default function AvisoMantenimiento() {
   if (!API_EN_MANTENIMIENTO) return null;

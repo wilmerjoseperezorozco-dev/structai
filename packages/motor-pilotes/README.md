@@ -14,7 +14,7 @@ Capacidad axial de pilotes y grupos (α·Su, τL drenado, SPT) y asentamiento de
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 48 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

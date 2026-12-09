@@ -5,10 +5,10 @@
 * UNA lectura de solo lectura por la API REST de Supabase: los 5 corpus (nsr10_chunks, ntc_chunks, motor_chunks,
   peru_e030_chunks, ecuador_nec_se_ds_chunks) con su embedding, más normas_registro para la vigencia.
 * Escribe ``apps/api/datos_indice/indice_rag.npz`` + ``.manifiesto.json`` (sha256). La carpeta está en .gitignore (el
-  texto de las normas no va a un repositorio público) pero NO en .gcloudignore/.dockerignore: viaja en la imagen y el
-  arranque en frío de Cloud Run la lee del disco, sin egress de Supabase.
+  texto de las normas no va a un repositorio público) pero NO en .dockerignore: viaja en la imagen y el
+  arranque en frío de Lambda la lee del disco, sin egress de Supabase.
 * ``--si-cambio``: compara antes la huella barata de cada tabla (conteo + último created_at/updated_at) con la del
-  manifiesto y, si nada cambió, no vuelve a descargar. Lo usa infra/gcp/desplegar.sh antes de construir la imagen.
+  manifiesto y, si nada cambió, no vuelve a descargar. Lo usa infra/aws/desplegar.sh antes de construir la imagen.
 * La clave se lee del .env y nunca se imprime.
 """
 from __future__ import annotations

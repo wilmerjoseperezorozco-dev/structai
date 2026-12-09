@@ -14,7 +14,7 @@ Pre-diseño del estudio de suelos: categoría de la unidad de construcción, nú
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 27 funciones en 1 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

@@ -14,7 +14,7 @@ Resistencia a compresión axial y pandeo por flexión de columnas de acero lamin
 | Contrato uniforme `ResultadoMotor` | no |
 | Pruebas del paquete | 50 funciones en 5 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Límites conocidos
 

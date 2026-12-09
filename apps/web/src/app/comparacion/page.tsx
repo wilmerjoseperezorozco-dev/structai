@@ -171,7 +171,7 @@ export default function ComparacionPage() {
             <p className="border-t border-ink-800 px-4 py-3 text-[11px] text-ink-600">
               Cada fila es verificable hoy mismo:{" "}
               <a
-                href="https://structai-api-235651108862.us-east1.run.app/data-status"
+                href={`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"}/data-status`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-bronze-400 underline decoration-bronze-700/60 underline-offset-2 hover:text-bronze-300"

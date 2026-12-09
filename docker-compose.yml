@@ -1,6 +1,6 @@
 # ══════════════════════════════════════════════════════════════
 # INGENIERA NSR-10 PLATFORM — docker-compose (desarrollo local)
-# Costo: $0 — todo local. Para GCP: migrar a Cloud Run + Cloud SQL
+# Costo: $0 — todo local. Producción: AWS Lambda (infra/aws/README.md)
 # ══════════════════════════════════════════════════════════════
 version: '3.9'
 

@@ -14,7 +14,7 @@ Deformación de vigas (Euler-Bernoulli) y pandeo de columnas (Euler y Johnson), 
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 58 funciones en 6 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

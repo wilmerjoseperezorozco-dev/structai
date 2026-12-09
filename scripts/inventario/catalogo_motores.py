@@ -4,7 +4,7 @@ Qué sale de dónde:
   * docs/motores.json (escrito a mano): qué calcula, normas, rutas y límites conocidos, cada límite con su fuente.
   * El código, siempre recalculado: endpoints y si declaran su salida (docs/api/openapi.json), archivos y funciones de
     prueba del paquete, si el paquete usa el contrato uniforme (`contrato_motor`) y si está en el CI (ci.yml).
-  * docs/registro_motores.json: si el despliegue en Cloud Run está atestado con evidencia. Sin atestar = «sin atestar».
+  * docs/registro_motores.json: si el despliegue en producción (AWS Lambda) está atestado con evidencia. Sin atestar = «sin atestar».
 
 La ficha va entre dos marcas en el README. Lo que esté fuera de las marcas (texto escrito a mano) no se toca; si el
 README no existe, se crea solo con la ficha.
@@ -116,7 +116,8 @@ def despliegue(paquete: str, registro: dict) -> str:
         if isinstance(c4, dict) and c4.get("valor") is True:
             return "sí, atestado en `docs/registro_motores.json`"
         if isinstance(c4, dict) and c4.get("valor") is False:
-            return "no (comprobado)"
+            # Tras una mudanza la atestación vieja pasa a «historial»: el motor sigue desplegado, falta la llamada real.
+            return "pendiente de re-verificar (ver `docs/registro_motores.json`)" if c4.get("historial") else "no (comprobado)"
     return "sin atestar"
 
 
@@ -150,7 +151,7 @@ def ficha(m: dict, spec: dict, registro: dict) -> str:
            f"| Contrato uniforme `ResultadoMotor` | {_si_no(usa_contrato(p))} |",
            f"| Pruebas del paquete | {n_func} funciones en {n_arch} archivos |",
            f"| En el CI (job `test-motores`) | {_si_no(en_ci(p))} |",
-           f"| Despliegue en Cloud Run | {desp} |", ""]
+           f"| Despliegue en producción | {desp} |", ""]
     if eps:
         lin += ["### Endpoints", "", "| Método | Ruta | Entrada | Salida | Resumen |", "|---|---|---|---|---|"]
         lin += [f"| {e['metodo']} | `{e['ruta']}` | {_celda(e['entrada'])} | "

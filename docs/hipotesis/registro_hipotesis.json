@@ -42,6 +42,9 @@
    "efecto": "AUC 0,77 [0,67; 0,85] dentro de llanura; VPP 0,78",
    "destino": "MOTOR",
    "motor": "packages/motor-exploracion/src/alertas.py",
+   "endpoints": [
+    "POST /exploracion/pre-diseno"
+   ],
    "regla": null,
    "nota": ""
   },
@@ -58,6 +61,9 @@
    "efecto": "Casanare AUC 0,74; Quindío (andino) no sirve",
    "destino": "MOTOR",
    "motor": "packages/motor-exploracion/src/alertas.py",
+   "endpoints": [
+    "POST /exploracion/pre-diseno"
+   ],
    "regla": {
     "accion": "ABSTENERSE",
     "cuando": {
@@ -213,6 +219,9 @@
    "efecto": "El margen depende del suelo",
    "destino": "MOTOR",
    "motor": "packages/motor-exploracion/src/alertas.py",
+   "endpoints": [
+    "POST /exploracion/pre-diseno"
+   ],
    "regla": null,
    "nota": ""
   },
@@ -229,6 +238,9 @@
    "efecto": "Suponer perfil seco deja 46 % [42; 50] de sitios bajo 0,9·Q en excavados; NF = 0 no es conservador en hincados (7-18 %)",
    "destino": "MOTOR",
    "motor": "packages/motor-exploracion/src/alertas.py",
+   "endpoints": [
+    "POST /exploracion/pre-diseno"
+   ],
    "regla": null,
    "nota": ""
   },
@@ -459,6 +471,9 @@
    "efecto": "Validación ciega en 257 estaciones (T = 10): factor de error típico 1,81, cobertura del IC90 0,90; tan bueno como M2 y mejor calibrado",
    "destino": "MOTOR",
    "motor": "packages/motor-aquai/src/caudal_regional.py",
+   "endpoints": [
+    "POST /aquai/hidrologia/caudal-regional"
+   ],
    "regla": {
     "accion": "ABSTENERSE",
     "cuando": {
@@ -1568,6 +1583,9 @@
    "efecto": "Sensibilidad 0,965 [0,93; 1,00]; especificidad 0,14; Mw < 7 sin medir (n = 2)",
    "destino": "MOTOR",
    "motor": "packages/motor-licuacion/src/contrato_api.py",
+   "endpoints": [
+    "POST /licuacion/spt"
+   ],
    "regla": {
     "accion": "ADVERTIR",
     "cuando": {
@@ -1595,6 +1613,9 @@
    "efecto": "Conservador en arcilla",
    "destino": "MOTOR",
    "motor": "packages/motor-pilotes",
+   "endpoints": [
+    "POST /pilotes/capacidad"
+   ],
    "regla": null,
    "nota": ""
   },
@@ -1627,6 +1648,9 @@
    "efecto": "Prueba de realidad de un sitio",
    "destino": "MOTOR",
    "motor": "packages/motor-pilotes",
+   "endpoints": [
+    "POST /pilotes/capacidad"
+   ],
    "regla": null,
    "nota": ""
   },
@@ -1643,6 +1667,9 @@
    "efecto": "Pasa, con una corrección declarada del script",
    "destino": "MOTOR",
    "motor": "packages/motor-viento",
+   "endpoints": [
+    "POST /viento/presiones-componentes"
+   ],
    "regla": null,
    "nota": ""
   },
@@ -1775,9 +1802,20 @@
    "veredicto": "CONFIRMADA",
    "efecto": "Held-out nuevo (864 edificios, tw y fe nunca vistos): AUC 0,951 [0,942; 0,960]; exactitud balanceada 0,872 con R* = 0,0107; no inferior al cociente A.3.6.7.2(a) del modelo semirrígido (ΔAUC −0,008 [−0,019; +0,002])",
    "destino": "CANDIDATA_MOTOR",
-   "motor": null,
-   "regla": null,
-   "nota": "Preregistrado en #642. Forma débil (parámetro dominante); la forma fuerte (único) falló en la muestra. Núcleo: sensibilidad 0,76. El cociente > 2 de A.3.6.7.2(a) marcó 32 de 514 casos con error ≥ 5 %. Integrar como ADVERTIR requiere un PR aparte con aprobación."
+   "motor": "packages/motor-analisis/src/diafragma_r_piso.py",
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "diafragma_rigido_r_piso"
+     ],
+     "planta": [
+      "regular"
+     ]
+    },
+    "mensaje": "R_piso es un tamizaje en plantas regulares (teoría E, AUC 0,951 en edificios simulados nuevos): orienta cuándo modelar el diafragma semirrígido, pero no reemplaza la verificación de NSR-10 A.3.6.7.2 (a); entre 1 de cada 8 y 1 de cada 4 casos con error ≥ 5 % quedan bajo el umbral (E1 y control de E4)."
+   },
+   "nota": "Preregistrado en #642. Forma débil (parámetro dominante); la forma fuerte (único) falló en la muestra. Núcleo: sensibilidad 0,76. El cociente > 2 de A.3.6.7.2(a) marcó 32 de 514 casos con error ≥ 5 %. Integrar como ADVERTIR requiere un PR aparte con aprobación. Indicador en motor-analisis (diafragma_r_piso, CANDIDATA): falta ejemplo publicado independiente y paquete de evidencia con revisión humana."
   },
   {
    "id": "RVI-TEORIA-E3-642",
@@ -1791,10 +1829,38 @@
    ],
    "veredicto": "EN_CONTRA",
    "efecto": "512 edificios (L, abertura, núcleo excéntrico, muros asimétricos): AUC 0,571 [0,511; 0,629]; exactitud balanceada 0,683; el cociente A.3.6.7.2(a) con modelo semirrígido tampoco (0,612)",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "diafragma_rigido_r_piso"
+     ],
+     "planta": [
+      "irregular"
+     ]
+    },
+    "mensaje": "En plantas con irregularidades de la Tabla A.3-6 no doy R_piso: en la prueba E3 (512 edificios) no discriminó el error del diafragma rígido (AUC 0,571, #644). Modele el diafragma semirrígido y aplique A.3.6.7.2 (a)."
+   },
+   "nota": "Preregistrado en #642 (comentario 7553219857). El fallo se concentra en los muros asimétricos (una sola línea de muros por dirección: la viga equivalente es un mecanismo). Exploratorio sin ellos: AUC 0,938. La advertencia R_piso queda solo para plantas regulares; en irregulares, abstención."
+  },
+  {
+   "id": "RVI-TEORIA-E4-642",
+   "titulo": "Teoría E, prueba E4: R_piso en plantas irregulares (2P/3P) con al menos dos líneas de muros por dirección",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 642,
+   "fuentes": [
+    "packages/motor-analisis/validacion/RESULTADOS_TEORIA_E4.md",
+    "packages/motor-analisis/validacion/teoria_e4_dos_lineas.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "384 edificios irregulares: AUC 0,915 [0,897; 0,933], exactitud balanceada 0,815 (E4.1 cumple); ΔAUC frente a A.3.6.7.2(a) con semirrígido −0,032 [−0,053; −0,012] (E4.2 no cumple)",
    "destino": "LIMITE",
    "motor": null,
    "regla": null,
-   "nota": "Preregistrado en #642 (comentario 7553219857). El fallo se concentra en los muros asimétricos (una sola línea de muros por dirección: la viga equivalente es un mecanismo). Exploratorio sin ellos: AUC 0,938. La advertencia R_piso queda solo para plantas regulares; en irregulares, abstención."
+   "nota": "Preregistrado en #642 (comentario 7553732256). Según la tabla fijada: en 2P/3P R_piso solo como filtro; la abstención del motor en plantas irregulares no cambia. Control regular en la malla nueva: AUC 0,882, sensibilidad 0,72 (descriptivo)."
   }
  ],
  "fuentes_sin_hipotesis": {}

@@ -14,7 +14,7 @@ Perfiles C de acero formado en frío: propiedades, sección efectiva, flexión (
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 72 funciones en 5 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

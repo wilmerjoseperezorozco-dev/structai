@@ -4,9 +4,9 @@
 
 [![Web](https://img.shields.io/badge/web-structai.online-0ea5e9)](https://www.structai.online)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
-[![Estado en vivo](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fstructai-api-235651108862.us-east1.run.app%2Fdata-status&query=%24.corpus_normativo.nsr10_chunks.chunks&label=chunks%20NSR-10%20en%20vivo&color=16a34a)](https://structai-api-235651108862.us-east1.run.app/data-status)
+[![Estado en vivo](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Filofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws%2Fdata-status&query=%24.corpus_normativo.nsr10_chunks.chunks&label=chunks%20NSR-10%20en%20vivo&color=16a34a)](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status)
 
-**`Construdata`** es el nombre interno del repositorio; **StructAI** es la marca pública, en [structai.online](https://www.structai.online). Todo lo citado en este documento se puede verificar ahora mismo contra producción — [`/data-status`](https://structai-api-235651108862.us-east1.run.app/data-status) y [`/health?deep=true`](https://structai-api-235651108862.us-east1.run.app/health) — sin tener que confiar en el texto.
+**`Construdata`** es el nombre interno del repositorio; **StructAI** es la marca pública, en [structai.online](https://www.structai.online). Todo lo citado en este documento se puede verificar ahora mismo contra producción — [`/data-status`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status) y [`/health?deep=true`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/health) — sin tener que confiar en el texto.
 
 **Si esto te sirve:** [pruébalo en structai.online](https://www.structai.online) (plan gratis con NSR-10 completa) · una ⭐ ayuda a que más gente lo encuentre · para citarlo académicamente, usa el DOI del badge de arriba · acceso educativo gratuito para programas de ingeniería civil, ver [`docs/contacto-institucional.md`](contacto-institucional.md).
 
@@ -55,7 +55,7 @@ Venezuela tuvo el sismo de *menor* magnitud de los tres y, aun así, más de nue
 
 ## Qué hay hoy, verificado en vivo — no una promesa
 
-Todo lo que sigue se comprueba ahora mismo contra producción: [`GET /data-status`](https://structai-api-235651108862.us-east1.run.app/data-status).
+Todo lo que sigue se comprueba ahora mismo contra producción: [`GET /data-status`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status).
 
 | Corpus | Contenido | Cifra real hoy |
 |---|---|---|
@@ -227,7 +227,7 @@ construdata/
 ├── apps/
 │   ├── web/        → Next.js 14 (App Router) + PWA          → Vercel (desplegado)
 │   ├── native/      → React Native + Expo Router (Fase 0)    → sin publicar aún
-│   └── api/         → FastAPI, los 7 motores + RAG           → Google Cloud Run (desplegado)
+│   └── api/         → FastAPI, los 7 motores + RAG           → AWS Lambda (desplegado)
 ├── packages/
 │   ├── motor-apu/, motor-deformacion/, motor-aquai/,
 │   │   motor-geopot/, motor-vias/, motor-gerencia/  → cada uno con su pyproject.toml y sus tests
@@ -269,11 +269,11 @@ cd apps/native && npm install && npm start
 | Componente | Estado |
 |---|---|
 | `apps/web` | ✅ Desplegado en Vercel (PWA), deploy automático en cada push a `master` |
-| `apps/api` | ✅ Desplegado en Google Cloud Run (`us-east1`), deploy manual vía `gcloud run deploy` — CI/CD automático (Cloud Build trigger) todavía no armado. Login requerido (Supabase Auth) para `/ask`, `/apu/calculate` y `/detect` |
+| `apps/api` | ✅ Desplegado en AWS Lambda (`us-east-2`, imagen de contenedor) desde el 2026-12-09, despliegue manual con `infra/aws/desplegar.sh` — CI/CD automático todavía no armado. Login requerido (Supabase Auth) para `/ask`, `/apu/calculate` y `/detect` |
 | `apps/native` | 🔄 Fase 0 de un roadmap más largo — shell nativo, sin sensores todavía |
 | Supabase | ✅ En producción, RLS activo en todas las tablas, `pgvector`/HNSW para los 3 corpus RAG |
 
-Verificable ahora mismo: [`GET /health?deep=true`](https://structai-api-235651108862.us-east1.run.app/health) y [`GET /data-status`](https://structai-api-235651108862.us-east1.run.app/data-status).
+Verificable ahora mismo: [`GET /health?deep=true`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/health) y [`GET /data-status`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status).
 
 ## Secrets de GitHub Actions (reales, verificados contra `ci.yml`)
 
@@ -326,7 +326,7 @@ Venezuela had the *smallest* magnitude and still more than nine times Ecuador's 
 
 </details>
 
-**What's live today, verified now.** Check it yourself: [`GET /data-status`](https://structai-api-235651108862.us-east1.run.app/data-status).
+**What's live today, verified now.** Check it yourself: [`GET /data-status`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status).
 
 | Corpus | Real figure |
 |---|---:|
@@ -387,7 +387,7 @@ cd apps/web  && npm install && npm run dev
 cd apps/api  && pip install -r requirements.txt && uvicorn main:app --reload
 ```
 
-**Deploy status:** `apps/web` on Vercel (auto-deploy on push) · `apps/api` on Google Cloud Run (manual deploy, login required via Supabase Auth) · `apps/native` Phase 0 · Supabase in production, RLS everywhere, `pgvector`/HNSW. Verify: [`/health?deep=true`](https://structai-api-235651108862.us-east1.run.app/health) · [`/data-status`](https://structai-api-235651108862.us-east1.run.app/data-status).
+**Deploy status:** `apps/web` on Vercel (auto-deploy on push) · `apps/api` on AWS Lambda (manual deploy, login required via Supabase Auth) · `apps/native` Phase 0 · Supabase in production, RLS everywhere, `pgvector`/HNSW. Verify: [`/health?deep=true`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/health) · [`/data-status`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status).
 
 **License.** Owned by Wilmer José Pérez Orozco — see [LICENSE](../LICENSE). Public for technical demonstration, portfolio, and academic collaboration; not open-source software.
 
@@ -400,7 +400,7 @@ cd apps/api  && pip install -r requirements.txt && uvicorn main:app --reload
 
 7 motores de dominio (6 activos en producción, 1 desactivado por defecto por RAM), trazabilidad normativa completa sobre NSR-10, RAS 2000/Res. 0330, INVIAS, NTC y SGSST. Marca pública: **StructAI**.
 
-**Cobertura en vivo**: 10.443 chunks de NSR-10 en los 11 títulos — todos auditados numeral por numeral; H, K, G, D, C y J ya cerrados en verbatim completo (J era el hueco más grande del corpus, re-ingestado desde cero); solo A (45,6%) y B (41,9%) siguen en cierre progresivo. 294 de NTC/SGSST, 4.060 de motores de dominio, 4.566 actividades / 10.281 insumos / 102 proveedores verificados. Compruébalo tú mismo: [`/data-status`](https://structai-api-235651108862.us-east1.run.app/data-status).
+**Cobertura en vivo**: 10.443 chunks de NSR-10 en los 11 títulos — todos auditados numeral por numeral; H, K, G, D, C y J ya cerrados en verbatim completo (J era el hueco más grande del corpus, re-ingestado desde cero); solo A (45,6%) y B (41,9%) siguen en cierre progresivo. 294 de NTC/SGSST, 4.060 de motores de dominio, 4.566 actividades / 10.281 insumos / 102 proveedores verificados. Compruébalo tú mismo: [`/data-status`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status).
 
 **Infraestructura del RAG**: 4 bugs reales de rendimiento encontrados y corregidos esta sesión (truncamiento silencioso de embeddings, índice `ivfflat` con ~10% de recall real, índice de texto desalineado, CTE materializada anulando los índices) — `search_knowledge()` bajó de 3.803 ms a 626 ms (~83%), con correctez verificada en cada paso. Detalle completo arriba, en "Infraestructura del RAG".
 

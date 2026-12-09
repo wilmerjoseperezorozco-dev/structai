@@ -8,7 +8,7 @@ Una teoría candidata es un **mecanismo** que explica varios hallazgos independi
 | B | La práctica se aparta de la norma donde el detalle es caro y poco visible (#519, #460, #528, #524) | Pendiente |
 | C | El inventario oficial registra amenaza × capacidad de reporte (#629 A3, sesgo de reporte) | Pendiente |
 | D | Convertir refutaciones en reglas de abstención reduce los errores graves (#412, épica #601) | Pendiente |
-| E | Rigidez relativa losa–muro como parámetro dominante del error del diafragma (HE5, HE5b y HE5b2) | **Corroborada en forma débil (2026-12-09, #642):** AUC 0,951 en edificios nuevos, no inferior a la norma con el modelo semirrígido; la forma "parámetro único" falló en la muestra. **E3 (plantas irregulares) NO PASA** (AUC 0,571; falla con muros asimétricos): vale solo para plantas regulares |
+| E | Rigidez relativa losa–muro como parámetro dominante del error del diafragma (HE5, HE5b y HE5b2) | **Corroborada en forma débil (2026-12-09, #642):** AUC 0,951 en edificios nuevos, no inferior a la norma con el modelo semirrígido; la forma "parámetro único" falló en la muestra. **E3 (plantas irregulares) NO PASA** (AUC 0,571; falla con muros asimétricos). **E4** (irregulares con dos líneas de muros): AUC 0,915 pero inferior a la norma con semirrígido, solo filtro. Indicador en motor-analisis solo para plantas regulares (#645) |
 | F | Un sensor audita si su ventana cubre el evento; alerta solo si resolución + latencia < Tc (#629) | Pendiente |
 
 ---

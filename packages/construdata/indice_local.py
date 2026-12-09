@@ -2,7 +2,7 @@
 
 Reproduce en Python las RPC ``search_knowledge`` (6 argumentos), ``search_knowledge_peru_e030`` y
 ``search_knowledge_ecuador_nec_se_ds`` sobre una instantánea comprimida del corpus que se construye en el despliegue
-(``scripts/rag/construir_indice_local.py``) y viaja dentro de la imagen Docker. El arranque en frío de Cloud Run la carga
+(``scripts/rag/construir_indice_local.py``) y viaja dentro de la imagen Docker. El arranque en frío (AWS Lambda; antes Cloud Run) la carga
 del disco: no hay egress de Supabase por consulta ni al arrancar.
 
 Diferencia deliberada con producción: la parte semántica es EXACTA. En Postgres, HNSW con ``hnsw.ef_search = 40``

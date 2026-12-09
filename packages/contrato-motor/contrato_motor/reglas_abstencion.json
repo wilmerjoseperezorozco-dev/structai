@@ -509,6 +509,42 @@
    "evidencia": "Sensibilidad 0,965 [0,93; 1,00]; especificidad 0,14; Mw < 7 sin medir (n = 2)",
    "fuente": "docs/memoria_calculo/RESULTADOS_330_LICUACION_V2_NGL.md",
    "issue": 330
+  },
+  {
+   "id": "AB-RVI-TEORIA-E-642",
+   "hipotesis": "RVI-TEORIA-E-642",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "tema": [
+     "diafragma_rigido_r_piso"
+    ],
+    "planta": [
+     "regular"
+    ]
+   },
+   "mensaje": "R_piso es un tamizaje en plantas regulares (teoría E, AUC 0,951 en edificios simulados nuevos): orienta cuándo modelar el diafragma semirrígido, pero no reemplaza la verificación de NSR-10 A.3.6.7.2 (a); entre 1 de cada 8 y 1 de cada 4 casos con error ≥ 5 % quedan bajo el umbral (E1 y control de E4).",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "Held-out nuevo (864 edificios, tw y fe nunca vistos): AUC 0,951 [0,942; 0,960]; exactitud balanceada 0,872 con R* = 0,0107; no inferior al cociente A.3.6.7.2(a) del modelo semirrígido (ΔAUC −0,008 [−0,019; +0,002])",
+   "fuente": "packages/motor-analisis/validacion/RESULTADOS_TEORIA_E.md",
+   "issue": 642
+  },
+  {
+   "id": "AB-RVI-TEORIA-E3-642",
+   "hipotesis": "RVI-TEORIA-E3-642",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "diafragma_rigido_r_piso"
+    ],
+    "planta": [
+     "irregular"
+    ]
+   },
+   "mensaje": "En plantas con irregularidades de la Tabla A.3-6 no doy R_piso: en la prueba E3 (512 edificios) no discriminó el error del diafragma rígido (AUC 0,571, #644). Modele el diafragma semirrígido y aplique A.3.6.7.2 (a).",
+   "veredicto": "EN_CONTRA",
+   "evidencia": "512 edificios (L, abertura, núcleo excéntrico, muros asimétricos): AUC 0,571 [0,511; 0,629]; exactitud balanceada 0,683; el cociente A.3.6.7.2(a) con modelo semirrígido tampoco (0,612)",
+   "fuente": "packages/motor-analisis/validacion/RESULTADOS_TEORIA_E3.md",
+   "issue": 642
   }
  ]
 }
