@@ -51,7 +51,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 94,
+   "pruebas": 98,
    "despliegue_verificado": false,
    "limites": [
     "Indicador R_piso del diafragma rígido (src/diafragma_r_piso.py, #642): CANDIDATA, solo plantas regulares con al menos dos líneas de muros por dirección; en plantas irregulares se abstiene (E3 NO PASA, #644); umbral validado solo en edificios simulados."
