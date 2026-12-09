@@ -1761,6 +1761,23 @@
    "motor": null,
    "regla": null,
    "nota": "Preregistrado en #603 (comentario 7529936360). P-A1 de la teoría A se cumple. Exploratorio: el pico de lluvia cae el mismo día del reporte; no hay corrimiento sistemático a t+1 ni a t−1."
+  },
+  {
+   "id": "RVI-TEORIA-E-642",
+   "titulo": "Teoría E: R_piso (rigidez relativa losa–muro, calculada a mano) decide el error ≥ 5 % del diafragma rígido en sistemas con muros",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 642,
+   "fuentes": [
+    "packages/motor-analisis/validacion/RESULTADOS_TEORIA_E.md",
+    "packages/motor-analisis/validacion/teoria_e_rigidez.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Held-out nuevo (864 edificios, tw y fe nunca vistos): AUC 0,951 [0,942; 0,960]; exactitud balanceada 0,872 con R* = 0,0107; no inferior al cociente A.3.6.7.2(a) del modelo semirrígido (ΔAUC −0,008 [−0,019; +0,002])",
+   "destino": "CANDIDATA_MOTOR",
+   "motor": null,
+   "regla": null,
+   "nota": "Preregistrado en #642. Forma débil (parámetro dominante); la forma fuerte (único) falló en la muestra. Núcleo: sensibilidad 0,76. El cociente > 2 de A.3.6.7.2(a) marcó 32 de 514 casos con error ≥ 5 %. Integrar como ADVERTIR requiere un PR aparte con aprobación."
   }
  ],
  "fuentes_sin_hipotesis": {}

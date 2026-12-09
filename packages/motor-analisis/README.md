@@ -12,7 +12,7 @@ Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza
 | Normas y métodos | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones) |
 | Endpoints | 2 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 71 funciones en 7 archivos |
+| Pruebas del paquete | 78 funciones en 8 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
