@@ -18,6 +18,8 @@ source infra/aws/config.sh
 
 SIN_PRUEBAS=0; [ "${1:-}" = "--sin-pruebas" ] && SIN_PRUEBAS=1
 ENV_API="${ENV_API:-$HOME/dev/structai/apps/api/.env}"
+# En Git Bash para Windows, Python necesita la ruta en forma C:/...
+command -v cygpath >/dev/null 2>&1 && ENV_API="$(cygpath -m "$ENV_API")"
 SHA="$(git rev-parse --short HEAD)"
 PY="${PY:-python}"   # Python con httpx, python-dotenv, numpy y pytest (p. ej. el entorno de apps/api)
 
@@ -57,7 +59,9 @@ PY
 fi
 
 echo "[4/7] Construcción de la imagen $REPO_ECR:$SHA"
-docker build -q -f apps/api/Dockerfile.lambda -t "$REPO_ECR:$SHA" . >/dev/null
+# Lambda no acepta índices OCI: sin atestaciones (provenance/SBOM) buildx sube un manifiesto simple (2026-12-09).
+docker build -q --platform linux/amd64 --provenance=false --sbom=false \
+  -f apps/api/Dockerfile.lambda -t "$REPO_ECR:$SHA" . >/dev/null
 
 # Verificación de una URL. Sale 1 si algo falla; imprime solo códigos y el estado del índice, nunca secretos.
 verificar() {
@@ -98,6 +102,10 @@ echo "[6/7] Subida a ECR y actualización de la función"
 docker tag "$REPO_ECR:$SHA" "$ECR:$SHA"
 docker push -q "$ECR:$SHA" >/dev/null
 DIGEST="$("$AWS" ecr describe-images --region "$REGION" --repository-name "$REPO_ECR" --image-ids imageTag="$SHA" --query 'imageDetails[0].imageDigest' --output text)"
+TIPO="$("$AWS" ecr describe-images --region "$REGION" --repository-name "$REPO_ECR" --image-ids imageTag="$SHA" --query 'imageDetails[0].imageManifestMediaType' --output text)"
+case "$TIPO" in
+  *image.index*|*manifest.list*) echo "X ECR recibió un índice ($TIPO); Lambda no lo acepta. No se actualiza."; exit 1;;
+esac
 ANTERIOR="$("$AWS" lambda get-function --region "$REGION" --function-name "$FUNCION" --query Code.ImageUri --output text)"
 echo "  imagen anterior: $ANTERIOR"; echo "  imagen nueva:    $ECR@$DIGEST ($SHA)"
 "$AWS" lambda update-function-code --region "$REGION" --function-name "$FUNCION" --image-uri "$ECR@$DIGEST" --query LastUpdateStatus --output text
