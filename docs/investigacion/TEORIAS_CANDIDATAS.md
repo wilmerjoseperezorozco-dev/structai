@@ -13,6 +13,24 @@ Una teoría candidata es un **mecanismo** que explica varios hallazgos independi
 
 ---
 
+## Programas de investigación (cuatro pilares)
+
+Las teorías se organizan en cuatro programas. **Hasta que se evalúen P-A1 y P-A2, el trabajo activo es solo el pilar A.** Los demás quedan como agenda, sin preregistros nuevos.
+
+| Pilar | Teoría | Issues donde vive la evidencia | Predicción falsable prevista | Antecedente propio que hay que explicar |
+|---|---|---|---|---|
+| **A. Datos territoriales** | Parsimonia condicionada por la confiabilidad | #601 (rescates), #603 (P-A1), #629 A2 (P-A2), #616 (dato de lote), #595 | P-A1 y P-A2 (abajo) | `DVT-SUSC-MUN` (compuesto con AUC 0,90) |
+| **B. Ingeniería de obra** | La práctica se aparta de la norma donde el detalle cuesta mucha mano de obra y queda oculto tras el vaciado | #519 (brecha norma–práctica), #528 (mano de obra), #524 (concreto), #460 (barras y traslapos), #531 (enmiendas), #522 (cloruros en campo) | En la auditoría de planos y visitas de #519, el orden de incumplimientos sigue "mano de obra × invisibilidad" y no la importancia estructural | Falta la auditoría de campo; hoy solo hay cuantificación de gabinete (14–15,5 % del acero en riesgo) |
+| **C. Sesgo de los datos** | El inventario registra amenaza × capacidad institucional de reporte | #629 A3 (días extremos sin reporte), #595, #381 (seguros), #377 (vivienda) | Los días de lluvia extrema sin reporte se concentran en municipios con **NBI alto** y **% de cabecera bajo**, y los eventos "ocultos" que predice la corrección aparecen en fuentes independientes | `DVT-SESGO-REP`: el sesgo de reporte explicó solo el 6 % del efecto Caribe (**NO_CONFIRMADA**). La teoría tiene que superar ese resultado propio, no ignorarlo |
+| **D. IA y método** | Un agente que convierte sus hipótesis refutadas en reglas de abstención comete menos errores **graves** que uno que solo aprende de los aciertos | #578 (RVI), #593 (reglas en el chat y en los motores), #601, #613 (compuerta), #412 (banco de preguntas), #596 y #597 (registro) | En el banco de #412, StructAI con reglas comete menos errores graves con la misma tasa de aciertos. El costo esperado es responder menos (menor cobertura) | Todavía no está medido. La abstención y la predicción selectiva ya existen en aprendizaje automático; lo propio sería derivar las reglas de **refutaciones preregistradas** |
+
+**Precisiones:**
+- **Alcance geográfico de A.** La evidencia es de Colombia, con una réplica en Perú (`DVT-V1-PERU`). No se debe decir "regiones tropicales" en general hasta probarla fuera.
+- **NBI.** Un NBI **alto** significa más necesidades básicas insatisfechas, es decir, más pobreza. Los municipios rurales pobres tienen NBI alto y % de cabecera bajo.
+- **Originalidad de D.** "Lo más original para Latinoamérica" es una afirmación sin verificar. Hace falta una revisión de literatura (predicción selectiva, Chow 1970; clasificación con rechazo) antes de escribirlo en la tesis.
+
+---
+
 ## Teoría A: parsimonia condicionada por la confiabilidad
 
 ### Enunciado
