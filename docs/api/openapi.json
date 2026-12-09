@@ -2424,7 +2424,6 @@
      "registros": {
       "description": "Caudal medio mensual por estación, con las columnas de la fuente",
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Registros",
@@ -2511,12 +2510,18 @@
      "unidad_si": {
       "const": "m³/s",
       "default": "m³/s",
+      "enum": [
+       "m³/s"
+      ],
       "title": "Unidad Si",
       "type": "string"
      },
      "uso": {
       "const": "tamizaje",
       "default": "tamizaje",
+      "enum": [
+       "tamizaje"
+      ],
       "title": "Uso",
       "type": "string"
      }
@@ -4494,6 +4499,9 @@
      },
      "tecnologia": {
       "const": "Filtro percolador de tasa intermedia",
+      "enum": [
+       "Filtro percolador de tasa intermedia"
+      ],
       "title": "Tecnologia",
       "type": "string"
      },
@@ -4603,6 +4611,9 @@
      },
      "tecnologia": {
       "const": "Laguna facultativa de estabilización",
+      "enum": [
+       "Laguna facultativa de estabilización"
+      ],
       "title": "Tecnologia",
       "type": "string"
      },
@@ -4663,6 +4674,9 @@
      },
      "tecnologia": {
       "const": "Lodos activados — aireación extendida",
+      "enum": [
+       "Lodos activados — aireación extendida"
+      ],
       "title": "Tecnologia",
       "type": "string"
      },
@@ -4753,6 +4767,9 @@
      },
      "tecnologia": {
       "const": "UASB",
+      "enum": [
+       "UASB"
+      ],
       "title": "Tecnologia",
       "type": "string"
      },
@@ -4939,7 +4956,6 @@
      },
      "restricciones_aplicadas": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones Aplicadas",
@@ -5690,14 +5706,12 @@
       "$ref": "#/components/schemas/Estrategia"
      },
      "resultados": {
-      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
      },
      "sensibilidad": {
       "additionalProperties": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Sensibilidad",
@@ -5723,6 +5737,253 @@
     "title": "EscombrosResponse",
     "type": "object"
    },
+   "EspectroRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "aa": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.6,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Aa manual (solo si no se da municipio ni código)",
+      "title": "Aa"
+     },
+     "av": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.6,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Av manual (solo si no se da municipio ni código)",
+      "title": "Av"
+     },
+     "codigo_dane": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{5}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Código DANE de 5 dígitos",
+      "title": "Codigo Dane"
+     },
+     "departamento": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Departamento, para desambiguar el municipio",
+      "title": "Departamento"
+     },
+     "grupo_uso": {
+      "default": "I",
+      "description": "Grupo de uso A.2.5 (I = ocupación normal)",
+      "enum": [
+       "I",
+       "II",
+       "III",
+       "IV"
+      ],
+      "title": "Grupo Uso",
+      "type": "string"
+     },
+     "municipio": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Municipio tal como aparece en el Apéndice A-4 (tildes opcionales)",
+      "title": "Municipio"
+     },
+     "perfil_suelo": {
+      "description": "Perfil de suelo A.2.4 (obligatorio, no se asume). El perfil F exige estudio particular (A.2.10)",
+      "enum": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ],
+      "title": "Perfil Suelo",
+      "type": "string"
+     },
+     "periodos_s": {
+      "description": "Períodos (s) en los que se quiere Sa, además de la curva",
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 50,
+      "title": "Periodos S",
+      "type": "array"
+     }
+    },
+    "required": [
+     "perfil_suelo"
+    ],
+    "title": "EspectroRequest",
+    "type": "object"
+   },
+   "EspectroResponse": {
+    "additionalProperties": false,
+    "properties": {
+     "aa": {
+      "title": "Aa",
+      "type": "number"
+     },
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "av": {
+      "title": "Av",
+      "type": "number"
+     },
+     "codigo_dane": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Codigo Dane"
+     },
+     "coef_importancia": {
+      "title": "Coef Importancia",
+      "type": "number"
+     },
+     "curva": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoEspectro"
+      },
+      "title": "Curva",
+      "type": "array"
+     },
+     "departamento": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Departamento"
+     },
+     "fa": {
+      "title": "Fa",
+      "type": "number"
+     },
+     "fv": {
+      "title": "Fv",
+      "type": "number"
+     },
+     "grupo_uso": {
+      "title": "Grupo Uso",
+      "type": "string"
+     },
+     "microzonificacion": {
+      "$ref": "#/components/schemas/Microzonificacion"
+     },
+     "municipio": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Municipio"
+     },
+     "norma_ref": {
+      "title": "Norma Ref",
+      "type": "string"
+     },
+     "origen_coeficientes": {
+      "enum": [
+       "apendice_a4",
+       "dato_del_usuario"
+      ],
+      "title": "Origen Coeficientes",
+      "type": "string"
+     },
+     "perfil_suelo": {
+      "title": "Perfil Suelo",
+      "type": "string"
+     },
+     "periodos_consultados": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoEspectro"
+      },
+      "title": "Periodos Consultados",
+      "type": "array"
+     },
+     "sa_meseta_g": {
+      "title": "Sa Meseta G",
+      "type": "number"
+     },
+     "t0_s": {
+      "title": "T0 S",
+      "type": "number"
+     },
+     "tc_s": {
+      "title": "Tc S",
+      "type": "number"
+     },
+     "tl_s": {
+      "title": "Tl S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "origen_coeficientes",
+     "aa",
+     "av",
+     "perfil_suelo",
+     "grupo_uso",
+     "fa",
+     "fv",
+     "coef_importancia",
+     "t0_s",
+     "tc_s",
+     "tl_s",
+     "sa_meseta_g",
+     "curva",
+     "periodos_consultados",
+     "microzonificacion",
+     "advertencias",
+     "norma_ref"
+    ],
+    "title": "EspectroResponse",
+    "type": "object"
+   },
    "EstacionesIdeamResponse": {
     "properties": {
      "departamento": {
@@ -5739,7 +6000,6 @@
      "estaciones": {
       "description": "Registros del Catálogo Nacional de Estaciones del IDEAM, con las columnas de la fuente",
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Estaciones",
@@ -6189,7 +6449,6 @@
      },
      "flujos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Flujos",
@@ -7511,13 +7770,11 @@
       "type": "string"
      },
      "parametros_idf": {
-      "additionalProperties": true,
       "description": "Coeficientes a, b, n de la curva IDF regional usada",
       "title": "Parametros Idf",
       "type": "object"
      },
      "sensibilidad_tc": {
-      "additionalProperties": true,
       "description": "Caudal con Tc mínimo de 3 y de 10 min (Art. 135); el caudal principal no cambia",
       "title": "Sensibilidad Tc",
       "type": "object"
@@ -7751,6 +8008,9 @@
      },
      "tipo": {
       "const": "anaerobia",
+      "enum": [
+       "anaerobia"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -7812,6 +8072,9 @@
      },
      "tipo": {
       "const": "facultativa",
+      "enum": [
+       "facultativa"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -8033,6 +8296,9 @@
      },
      "tipo": {
       "const": "aligerada",
+      "enum": [
+       "aligerada"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -8067,6 +8333,9 @@
      },
      "tipo": {
       "const": "declarada",
+      "enum": [
+       "declarada"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -8091,6 +8360,9 @@
      },
      "tipo": {
       "const": "maciza",
+      "enum": [
+       "maciza"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -8393,7 +8665,6 @@
      },
      "restricciones": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones",
@@ -8647,6 +8918,47 @@
      "nota_diseno"
     ],
     "title": "MezclaACIResponse",
+    "type": "object"
+   },
+   "Microzonificacion": {
+    "additionalProperties": false,
+    "properties": {
+     "ciudad": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ciudad"
+     },
+     "estado": {
+      "enum": [
+       "verificada",
+       "reportada_sin_verificar",
+       "no_registrada"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "referencia": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referencia"
+     }
+    },
+    "required": [
+     "estado"
+    ],
+    "title": "Microzonificacion",
     "type": "object"
    },
    "NTC121Request": {
@@ -9431,7 +9743,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -9522,7 +9833,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -9602,7 +9912,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -9696,7 +10005,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -9950,7 +10258,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -10041,7 +10348,6 @@
      },
      "requisitos": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Requisitos",
@@ -10130,6 +10436,9 @@
      },
      "modo": {
       "const": "detallado",
+      "enum": [
+       "detallado"
+      ],
       "title": "Modo",
       "type": "string"
      },
@@ -10162,6 +10471,9 @@
      },
      "modo": {
       "const": "minimos_alternativos",
+      "enum": [
+       "minimos_alternativos"
+      ],
       "title": "Modo",
       "type": "string"
      },
@@ -10836,7 +11148,6 @@
      },
      "restricciones": {
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Restricciones",
@@ -11445,7 +11756,6 @@
      "observaciones": {
       "description": "Observaciones crudas del IDEAM, sin validar por la fuente",
       "items": {
-       "additionalProperties": true,
        "type": "object"
       },
       "title": "Observaciones",
@@ -11572,7 +11882,6 @@
       "type": "number"
      },
      "resultados": {
-      "additionalProperties": true,
       "description": "Salidas con el contrato ResultadoMotor (#357).",
       "title": "Resultados",
       "type": "object"
@@ -12030,6 +12339,38 @@
      "factible"
     ],
     "title": "PuntoCurva",
+    "type": "object"
+   },
+   "PuntoEspectro": {
+    "additionalProperties": false,
+    "properties": {
+     "T_s": {
+      "title": "T S",
+      "type": "number"
+     },
+     "sa_g": {
+      "description": "Sa/g por A.2.6-1 con la meseta de A.2.6-3",
+      "title": "Sa G",
+      "type": "number"
+     },
+     "sa_minimo_permitido_g": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo para T > TL: mínimo permitido por A.2.6-5 (1,2·Av·Fv·TL·I/T²)",
+      "title": "Sa Minimo Permitido G"
+     }
+    },
+    "required": [
+     "T_s",
+     "sa_g"
+    ],
+    "title": "PuntoEspectro",
     "type": "object"
    },
    "PuntoInteraccion": {
@@ -12768,7 +13109,6 @@
       "$ref": "#/components/schemas/ServicioTarifario"
      },
      "suscriptores_por_estrato": {
-      "additionalProperties": true,
       "description": "{'1': 120, '2': 80, '3': 50, ...}",
       "title": "Suscriptores Por Estrato",
       "type": "object"
@@ -12826,7 +13166,6 @@
       "type": "array"
      },
      "campos_sui": {
-      "additionalProperties": true,
       "description": "Estructura lista para copiar/pegar en el portal SUI",
       "title": "Campos Sui",
       "type": "object"
@@ -15954,6 +16293,9 @@
      },
      "tipo": {
       "const": "departamento",
+      "enum": [
+       "departamento"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -16052,6 +16394,9 @@
      },
      "tipo": {
       "const": "municipio",
+      "enum": [
+       "municipio"
+      ],
       "title": "Tipo",
       "type": "string"
      },
@@ -20454,7 +20799,6 @@
       "type": "number"
      },
      "ejemplo_factura": {
-      "additionalProperties": true,
       "description": "Factura ejemplo para un suscriptor estrato 3 con consumo medio",
       "title": "Ejemplo Factura",
       "type": "object"
@@ -20982,6 +21326,9 @@
      },
      "tipo": {
       "const": "SUELO FINO",
+      "enum": [
+       "SUELO FINO"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -21073,6 +21420,9 @@
      },
      "tipo": {
       "const": "SUELO GRUESO",
+      "enum": [
+       "SUELO GRUESO"
+      ],
       "title": "Tipo",
       "type": "string"
      }
@@ -23763,7 +24113,6 @@
       "type": "array"
      },
      "vigencia": {
-      "additionalProperties": true,
       "title": "Vigencia",
       "type": "object"
      }
@@ -25128,7 +25477,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -26217,6 +26565,47 @@
     "summary": "Salud",
     "tags": [
      "Exploración geotécnica"
+    ]
+   }
+  },
+  "/geopot/espectro": {
+   "post": {
+    "operationId": "endpoint_espectro_geopot_espectro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EspectroRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EspectroResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Espectro elástico de diseño NSR-10 A.2.6 por municipio, perfil de suelo y grupo de uso",
+    "tags": [
+     "GeoPot"
     ]
    }
   },
@@ -29596,7 +29985,6 @@
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
         "title": "Payload",
         "type": "object"
        }
@@ -30685,6 +31073,47 @@
     "summary": "Salud",
     "tags": [
      "Exploración geotécnica"
+    ]
+   }
+  },
+  "/v1/geopot/espectro": {
+   "post": {
+    "operationId": "endpoint_espectro_v1_geopot_espectro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EspectroRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EspectroResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Espectro elástico de diseño NSR-10 A.2.6 por municipio, perfil de suelo y grupo de uso",
+    "tags": [
+     "GeoPot"
     ]
    }
   },

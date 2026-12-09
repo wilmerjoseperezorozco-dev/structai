@@ -175,10 +175,10 @@
     "ASTM / INV E"
    ],
    "estado": "con endpoint",
-   "endpoints": 15,
-   "endpoints_con_salida_declarada": 15,
+   "endpoints": 16,
+   "endpoints_con_salida_declarada": 16,
    "contrato_uniforme": true,
-   "pruebas": 109,
+   "pruebas": 113,
    "despliegue_verificado": false,
    "limites": [
     "USCS (ASTM D2487) y AASHTO M145 responden 422 si falta un dato que la norma pide (límites de Atterberg, D10–D60, tamices N.º 10 y 40); la condición de orgánico solo se evalúa con el LL secado al horno (src/lab_suelos.py).",

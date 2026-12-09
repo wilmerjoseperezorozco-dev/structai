@@ -54,6 +54,18 @@ def endpoint_sismica(request: Request, req: motor_geopot.ZonaSismicaRequest, use
     return resultado
 
 
+@router.post("/espectro", response_model=motor_geopot.EspectroResponse,
+             summary="Espectro elástico de diseño NSR-10 A.2.6 por municipio, perfil de suelo y grupo de uso")
+@limiter.limit("30/minute")
+def endpoint_espectro(request: Request, req: motor_geopot.EspectroRequest, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return motor_geopot.espectro_diseno(req)
+    except motor_geopot.a4.MunicipioNoEncontrado as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
 # resumen_zonas_sismicas() es tabla de referencia estática (32 departamentos,
 # NSR-10) — no depende de ningún input ni de datos de usuario, así que
 # cachearla es seguro sin ninguna clave más que "la única respuesta posible".

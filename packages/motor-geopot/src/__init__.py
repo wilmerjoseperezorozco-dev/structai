@@ -10,6 +10,7 @@ from .schemas_salida import (  # noqa: F401  (esquemas de salida declarados, #35
     MezclaACIResponse,
 )
 from .sismica import zona_sismica, listar_zonas
+from .espectro import EspectroRequest, EspectroResponse, espectro_diseno  # noqa: F401  (#135)
 from .contrato_api import sismica_con_contrato
 from .lab_concreto import CilindroConcreto, EnsayoSlump, AnalisisConcreto
 from .lab_suelos import ClasificadorUSCS, LimitesAtterberg, EnsayoProctor, EnsayoCBR, GranulometriaAgregado
