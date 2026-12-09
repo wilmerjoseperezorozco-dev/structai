@@ -1,17 +1,17 @@
 {
  "aviso": "DESCRIPTIVO: inventario derivado de un DSM de 30 m; no es una zonificación de amenaza ni sustituye estudios hidrológicos.",
- "fuente": "Copernicus DSM GLO-30; teselas Copernicus_DSM_COG_10_N10_00_W075_00_DEM.tif, Copernicus_DSM_COG_10_N11_00_W075_00_DEM.tif",
+ "fuente": "Copernicus DSM GLO-30; teselas Copernicus_DSM_COG_10_N10_00_W075_00_DEM.tif, Copernicus_DSM_COG_10_N10_00_W076_00_DEM.tif, Copernicus_DSM_COG_10_N11_00_W075_00_DEM.tif",
  "bbox": [
   -75.35,
   10.55,
   -74.75,
   11.12
  ],
- "oeste_cubierto": -75.0001,
+ "oeste_cubierto": -76.0001,
  "umbral_red_km2": 0.5,
  "area_min_km2": 2.0,
  "cota_mar_m": 0.5,
- "n": 17,
+ "n": 31,
  "cuencas": [
   {
    "id": "ATL-001",
@@ -36,10 +36,10 @@
    "salida_lat": 10.973,
    "centroide_lon": -74.97,
    "centroide_lat": 10.94,
-   "area_km2": 37.69,
+   "area_km2": 38.71,
    "long_cauce_km": 13.65,
    "desnivel_m": 317.5,
-   "pend_media_terreno_pct": 14.77,
+   "pend_media_terreno_pct": 14.85,
    "pend_ruta_larga_m_m": 0.0162,
    "tc_kirpich_min": 146.0,
    "salida_en_borde_bbox": false,
@@ -64,6 +64,54 @@
   {
    "id": "ATL-004",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.046,
+   "salida_lat": 10.9,
+   "centroide_lon": -75.01,
+   "centroide_lat": 10.89,
+   "area_km2": 24.09,
+   "long_cauce_km": 10.32,
+   "desnivel_m": 342.4,
+   "pend_media_terreno_pct": 14.98,
+   "pend_ruta_larga_m_m": 0.0287,
+   "tc_kirpich_min": 94.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-005",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.286,
+   "salida_lat": 10.707,
+   "centroide_lon": -75.3,
+   "centroide_lat": 10.67,
+   "area_km2": 21.53,
+   "long_cauce_km": 9.9,
+   "desnivel_m": 137.9,
+   "pend_media_terreno_pct": 9.19,
+   "pend_ruta_larga_m_m": 0.0074,
+   "tc_kirpich_min": 154.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-006",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.257,
+   "salida_lat": 10.708,
+   "centroide_lon": -75.27,
+   "centroide_lat": 10.69,
+   "area_km2": 15.2,
+   "long_cauce_km": 6.9,
+   "desnivel_m": 143.1,
+   "pend_media_terreno_pct": 6.78,
+   "pend_ruta_larga_m_m": 0.0191,
+   "tc_kirpich_min": 81.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-007",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.956,
    "salida_lat": 10.994,
    "centroide_lon": -74.94,
@@ -78,7 +126,23 @@
    "toca_borde_dem": false
   },
   {
-   "id": "ATL-005",
+   "id": "ATL-008",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.132,
+   "salida_lat": 10.857,
+   "centroide_lon": -75.11,
+   "centroide_lat": 10.84,
+   "area_km2": 11.19,
+   "long_cauce_km": 6.81,
+   "desnivel_m": 228.5,
+   "pend_media_terreno_pct": 10.36,
+   "pend_ruta_larga_m_m": 0.0189,
+   "tc_kirpich_min": 80.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-009",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.762,
    "salida_lat": 10.905,
@@ -94,7 +158,7 @@
    "toca_borde_dem": false
   },
   {
-   "id": "ATL-006",
+   "id": "ATL-010",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.76,
    "salida_lat": 10.944,
@@ -110,7 +174,39 @@
    "toca_borde_dem": false
   },
   {
-   "id": "ATL-007",
+   "id": "ATL-011",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.218,
+   "salida_lat": 10.729,
+   "centroide_lon": -75.19,
+   "centroide_lat": 10.72,
+   "area_km2": 7.59,
+   "long_cauce_km": 7.88,
+   "desnivel_m": 53.4,
+   "pend_media_terreno_pct": 3.29,
+   "pend_ruta_larga_m_m": 0.0046,
+   "tc_kirpich_min": 155.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-012",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.348,
+   "salida_lat": 10.68,
+   "centroide_lon": -75.33,
+   "centroide_lat": 10.67,
+   "area_km2": 7.54,
+   "long_cauce_km": 4.43,
+   "desnivel_m": 109.9,
+   "pend_media_terreno_pct": 10.34,
+   "pend_ruta_larga_m_m": 0.0199,
+   "tc_kirpich_min": 57.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-013",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.765,
    "salida_lat": 10.967,
@@ -126,7 +222,23 @@
    "toca_borde_dem": false
   },
   {
-   "id": "ATL-008",
+   "id": "ATL-014",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.163,
+   "salida_lat": 10.83,
+   "centroide_lon": -75.16,
+   "centroide_lat": 10.81,
+   "area_km2": 7.21,
+   "long_cauce_km": 5.1,
+   "desnivel_m": 143.4,
+   "pend_media_terreno_pct": 13.37,
+   "pend_ruta_larga_m_m": 0.0216,
+   "tc_kirpich_min": 61.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-015",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.823,
    "salida_lat": 11.049,
@@ -142,7 +254,7 @@
    "toca_borde_dem": false
   },
   {
-   "id": "ATL-009",
+   "id": "ATL-016",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.894,
    "salida_lat": 11.04,
@@ -158,7 +270,7 @@
    "toca_borde_dem": false
   },
   {
-   "id": "ATL-010",
+   "id": "ATL-017",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.75,
    "salida_lat": 10.634,
@@ -174,7 +286,7 @@
    "toca_borde_dem": false
   },
   {
-   "id": "ATL-011",
+   "id": "ATL-018",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.75,
    "salida_lat": 10.678,
@@ -190,7 +302,7 @@
    "toca_borde_dem": false
   },
   {
-   "id": "ATL-012",
+   "id": "ATL-019",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.787,
    "salida_lat": 11.033,
@@ -206,7 +318,55 @@
    "toca_borde_dem": false
   },
   {
-   "id": "ATL-013",
+   "id": "ATL-020",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.219,
+   "salida_lat": 10.742,
+   "centroide_lon": -75.19,
+   "centroide_lat": 10.74,
+   "area_km2": 4.79,
+   "long_cauce_km": 7.64,
+   "desnivel_m": 117.3,
+   "pend_media_terreno_pct": 4.21,
+   "pend_ruta_larga_m_m": 0.0154,
+   "tc_kirpich_min": 95.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-021",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.29,
+   "salida_lat": 10.705,
+   "centroide_lon": -75.3,
+   "centroide_lat": 10.69,
+   "area_km2": 4.44,
+   "long_cauce_km": 4.58,
+   "desnivel_m": 107.0,
+   "pend_media_terreno_pct": 9.58,
+   "pend_ruta_larga_m_m": 0.0234,
+   "tc_kirpich_min": 55.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-022",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.228,
+   "salida_lat": 10.758,
+   "centroide_lon": -75.21,
+   "centroide_lat": 10.77,
+   "area_km2": 4.4,
+   "long_cauce_km": 4.55,
+   "desnivel_m": 47.8,
+   "pend_media_terreno_pct": 5.48,
+   "pend_ruta_larga_m_m": 0.007,
+   "tc_kirpich_min": 87.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-023",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.78,
    "salida_lat": 10.995,
@@ -222,7 +382,7 @@
    "toca_borde_dem": false
   },
   {
-   "id": "ATL-014",
+   "id": "ATL-024",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.75,
    "salida_lat": 10.681,
@@ -238,7 +398,55 @@
    "toca_borde_dem": false
   },
   {
-   "id": "ATL-015",
+   "id": "ATL-025",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.17,
+   "salida_lat": 10.83,
+   "centroide_lon": -75.17,
+   "centroide_lat": 10.82,
+   "area_km2": 3.68,
+   "long_cauce_km": 3.27,
+   "desnivel_m": 75.4,
+   "pend_media_terreno_pct": 7.39,
+   "pend_ruta_larga_m_m": 0.0143,
+   "tc_kirpich_min": 51.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-026",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.033,
+   "salida_lat": 10.914,
+   "centroide_lon": -75.02,
+   "centroide_lat": 10.91,
+   "area_km2": 2.77,
+   "long_cauce_km": 3.76,
+   "desnivel_m": 256.2,
+   "pend_media_terreno_pct": 11.62,
+   "pend_ruta_larga_m_m": 0.0673,
+   "tc_kirpich_min": 31.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-027",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.228,
+   "salida_lat": 10.76,
+   "centroide_lon": -75.22,
+   "centroide_lat": 10.77,
+   "area_km2": 2.49,
+   "long_cauce_km": 2.57,
+   "desnivel_m": 35.8,
+   "pend_media_terreno_pct": 5.03,
+   "pend_ruta_larga_m_m": 0.0102,
+   "tc_kirpich_min": 48.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-028",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.776,
    "salida_lat": 10.987,
@@ -254,7 +462,7 @@
    "toca_borde_dem": false
   },
   {
-   "id": "ATL-016",
+   "id": "ATL-029",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.75,
    "salida_lat": 10.65,
@@ -270,7 +478,23 @@
    "toca_borde_dem": false
   },
   {
-   "id": "ATL-017",
+   "id": "ATL-030",
+   "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
+   "salida_lon": -75.113,
+   "salida_lat": 10.864,
+   "centroide_lon": -75.11,
+   "centroide_lat": 10.85,
+   "area_km2": 2.09,
+   "long_cauce_km": 2.6,
+   "desnivel_m": 86.0,
+   "pend_media_terreno_pct": 8.53,
+   "pend_ruta_larga_m_m": 0.0331,
+   "tc_kirpich_min": 31.0,
+   "salida_en_borde_bbox": false,
+   "toca_borde_dem": false
+  },
+  {
+   "id": "ATL-031",
    "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
    "salida_lon": -74.762,
    "salida_lat": 10.85,
