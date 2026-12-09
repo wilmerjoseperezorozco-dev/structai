@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-08",
+ "actualizado": "2026-12-09",
  "hipotesis": [
   {
    "id": "DVT-H5-273",
@@ -1771,6 +1771,24 @@
    "motor": null,
    "regla": null,
    "nota": "Preregistrado en #629 (comentario 7540331969). El relieve sí explica las crecientes súbitas por encima de la lluvia (P48 ≥ 50 mm) y la población, pero la escala de la medición no importó: la condición 2 de la teoría A no discriminó. La acción sobre la teoría depende de P-A1 (#603)."
+  },
+  {
+   "id": "DVT-AV2-631",
+   "titulo": "Teoría A-v2: una segunda medida del mismo mecanismo físico (F_torr) no agrega información sobre la pendiente municipal para crecientes súbitas en la región Andina",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 631,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_AV2_SATURACION.md",
+    "scripts/satelite/PRERREGISTRO_AV2_SATURACION.md",
+    "scripts/satelite/av2_analisis.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Andina, held-out 2023–24 (261 días-evento): relieve ΔLL +25,10 [13,74; 36,71]; F_torr sobre la pendiente g = 0,00016 nats/día-evento [−0,00007; 0,00039] < δ 0,05 (SATURA); Spearman 0,46. Réplicas Pacífica y Orinoquía NO EVALUABLES (el relieve no mejora)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Forma débil, no validada: una región, datos de reporte UNGRD; M_ambos de la Andina marcado como no convergido (LL de calibración igual a M_mun, declarado). Propuesta pendiente de Wilmer: regla ADVERTIR «antes de agregar una capa, identifique qué mecanismo físico nuevo representa». No reabre la teoría A (archivada)."
   },
   {
    "id": "DVT-RESCATE-603",
