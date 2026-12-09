@@ -72,8 +72,10 @@ verificar() {
 
 echo "[5/7] Imagen candidata en local (solo lectura, sin privilegios, como Lambda)"
 PUERTO="${PUERTO_PRUEBA:-8099}"
+# Credenciales FALSAS para levantar la imagen sin tocar Supabase: el JWT es {"alg":"HS256"}.{}."falsa", no una clave.
+CLAVE_FALSA="eyJhbGciOiJIUzI1NiJ9.e30.ZmFsc2E"  # gitleaks:allow (valor de prueba, ver la línea anterior)
 CID="$(docker run -d --rm --read-only --tmpfs /tmp:size=512m --user 1000:1000 -p "$PUERTO:8000" \
-  -e SUPABASE_URL=https://ejemplo.supabase.co -e SUPABASE_SERVICE_KEY=eyJhbGciOiJIUzI1NiJ9.e30.ZmFsc2E \
+  -e SUPABASE_URL=https://ejemplo.supabase.co -e "SUPABASE_SERVICE_KEY=$CLAVE_FALSA" \
   -e GROQ_API_KEY=falsa -e SUPABASE_JWT_SECRET=x "$REPO_ECR:$SHA")"
 trap 'docker stop "$CID" >/dev/null 2>&1 || true' EXIT
 for _ in $(seq 1 60); do curl -s -o /dev/null --max-time 2 "http://localhost:$PUERTO/health" && break; sleep 2; done
