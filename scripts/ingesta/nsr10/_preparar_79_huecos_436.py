@@ -21,7 +21,10 @@ from pypdf import PdfReader
 
 HERE = Path(__file__).resolve().parent
 MANIFEST = HERE.parents[2] / "docs/evaluacion/nsr10_79_manifiesto_2026-12-08.json"
-HEADING = re.compile(r"(?m)^[ \t]{0,80}([A-K]\.\d+(?:\.\d+){0,7})(?![\d.])[ \t]*[—–-][ \t]*")
+# Exigir espacios alrededor del separador. Sin esto, una referencia a una
+# tabla al inicio de línea (p. ej. K.4.3-3) parece un encabezado K.4.3 y
+# trunca silenciosamente el párrafo anterior.
+HEADING = re.compile(r"(?m)^[ \t]{0,80}([A-K]\.\d+(?:\.\d+){0,7})(?![\d.])[ \t]+[—–-][ \t]+")
 
 
 def preparar(pdf: Path, manifest: Path) -> list[dict]:

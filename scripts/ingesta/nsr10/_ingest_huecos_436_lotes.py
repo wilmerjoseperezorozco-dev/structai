@@ -21,14 +21,21 @@ RAW = HERE / "raw/436_extraccion_privada.json"
 CAPITULOS = {
     "B": "NSR-10 Título B — Cargas",
     "H": "NSR-10 Título H — Estudios geotécnicos",
+    "HNTC": "NSR-10 Título H — Estudios geotécnicos",
+    "HSIMB": "NSR-10 Título H — Estudios geotécnicos",
     "K3": "NSR-10 Título K — Otros requisitos complementarios",
     "K42": "NSR-10 Título K — Otros requisitos complementarios",
     "K439": "NSR-10 Título K — Otros requisitos complementarios",
+    "K439CHILD": "NSR-10 Título K — Otros requisitos complementarios",
 }
 OMITIR_FLAGS = {"nomenclatura_simbolos_cotejar_imagen", "tabla_cotejar_imagen", "figura_cotejar_imagen"}
-APLAZADOS_MANUALES = {"H.2.6.1": "Listado NTC extenso pendiente de cotejo visual"}
+APLAZADOS_MANUALES = {
+    "K.4.3.9.4": "Rótulo padre sin cuerpo independiente",
+    "K.4.3.9.10": "Rótulo y subnumeral K.4.3.9.10.1 unidos por errata tipográfica; separar visualmente",
+}
 CORRECCIONES_VISUALES = {
     "H.3.2.6": {"ady acentes": "adyacentes", "encontra do": "encontrado"},
+    "H.2.6.1": {"liqui do": "liquido", "\n.\n": "\n", "█": ""},
     "K.3.7.2": {"otra s": "otras"},
     "K.3.8.4.1": {"edifici o": "edificio"},
     "K.4.2.8.1.2": {"result e": "resulte"},
@@ -39,15 +46,31 @@ CORRECCIONES_VISUALES = {
     "K.4.2.8.3.4": {"as í": "así"},
     "K.4.2.8.3.5": {"flexibili dad": "flexibilidad", "desem peñarse": "desempeñarse"},
     "K.4.2.8.3.6": {"conl Capítulo": "con el Capítulo"},
+    "K.4.3.9.1.1": {"tratami ento": "tratamiento", "coloc an": "colocan", "vi drio": "vidrio"},
+    "K.4.3.9.1.6.2": {"situaci ones": "situaciones"},
+    "K.4.3.9.2.1": {"pue rtas": "puertas", "divisionesplegables": "divisiones plegables",
+                       "0.5 m 2": "0.5 m²", "C uando": "Cuando", "vidr io": "vidrio",
+                       "c on marcos": "con marcos", "K.4 .3-2": "K.4.3-2"},
+    "K.4.3.9.3.1.1": {"30 o\nal plano": "30°\nal plano", "ex cepción": "excepción"},
+    "K.4.3.9.4.1": {"opac a": "opaca"},
+    "K.4.3.9.5.3": {"Cuando el la vidriera": "Cuando la vidriera"},
+    "K.4.3.9.8.1": {"espec ificadas": "especificadas", "tabla k.4.3-2": "tabla K.4.3-2"},
+    "K.4.3.9.9.1": {"emplear á": "empleará"},
+    "K.4.3.9.13": {"cuar tos": "cuartos"},
 }
 
 
 def _en_lote(numeral: str, lote: str) -> bool:
-    return (lote == "B" and numeral.startswith("B.")) or (
-        lote == "H" and numeral.startswith("H.")) or (
-        lote == "K3" and numeral.startswith("K.3.")) or (
-        lote == "K42" and numeral.startswith("K.4.2.8.")) or (
-        lote == "K439" and numeral.startswith("K.4.3.9."))
+    return (
+        (lote == "B" and numeral.startswith("B."))
+        or (lote == "H" and numeral in {"H.2.5.1", "H.2.5.2", "H.3.2.6"})
+        or (lote == "HNTC" and numeral == "H.2.6.1")
+        or (lote == "HSIMB" and numeral in {"H.2.0", "H.3.0"})
+        or (lote == "K3" and numeral.startswith("K.3."))
+        or (lote == "K42" and numeral.startswith("K.4.2.8."))
+        or (lote == "K439" and numeral.startswith("K.4.3.9."))
+        or (lote == "K439CHILD" and numeral == "K.4.3.9.10.1")
+    )
 
 
 def _limpiar_paginacion(texto: str) -> str:
@@ -87,8 +110,8 @@ def _partir(texto: str, tokenizer, prefijo: str) -> list[str]:
     return salida
 
 
-def construir(lote: str, tokenizer) -> tuple[list[dict], list[dict]]:
-    candidatos = json.loads(RAW.read_text(encoding="utf-8"))
+def construir(lote: str, tokenizer, fuente: Path = RAW) -> tuple[list[dict], list[dict]]:
+    candidatos = json.loads(fuente.read_text(encoding="utf-8"))
     filas, aplazados = [], []
     for c in candidatos:
         numeral = c["numeral"]
@@ -98,7 +121,8 @@ def construir(lote: str, tokenizer) -> tuple[list[dict], list[dict]]:
             aplazados.append({"numeral": numeral, "razon": [APLAZADOS_MANUALES[numeral]]})
             continue
         flags = set(c.get("flags", []))
-        if flags & OMITIR_FLAGS or c["estado"] != "dry_run_sin_validar":
+        estado_esperado = "validado_imagen_privada" if lote in {"HSIMB", "K439CHILD"} else "dry_run_sin_validar"
+        if flags & OMITIR_FLAGS or c["estado"] != estado_esperado:
             aplazados.append({"numeral": numeral, "razon": sorted(flags & OMITIR_FLAGS) or [c["estado"]]})
             continue
         texto = _limpiar_paginacion(c["texto_privado"])
@@ -131,13 +155,17 @@ def main() -> None:
     g.add_argument("--dry-run", action="store_true")
     g.add_argument("--apply", action="store_true")
     ap.add_argument("--env", type=Path)
+    ap.add_argument("--raw", type=Path, default=RAW,
+                    help="JSON privado bajo raw/; para HSIMB debe tener estado validado_imagen_privada")
     args = ap.parse_args()
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     from sentence_transformers import SentenceTransformer
 
     modelo = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2", local_files_only=True)
-    filas, aplazados = construir(args.lote, modelo.tokenizer)
+    if "raw" not in args.raw.parts:
+        raise ValueError("El texto normativo debe permanecer bajo raw/ (gitignored)")
+    filas, aplazados = construir(args.lote, modelo.tokenizer, args.raw)
     numerales = sorted({f["seccion"] for f in filas})
     resumen = {"lote": args.lote, "numerales": len(numerales), "filas": len(filas),
                "aplazados": aplazados, "max_tokens": max((len(modelo.tokenizer.encode(f["texto"], add_special_tokens=True)) for f in filas), default=0)}
