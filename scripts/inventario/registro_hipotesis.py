@@ -76,6 +76,9 @@ def validar(reg: dict) -> list[str]:
                 err.append(f"{i}: la fuente {f} no existe")
         if h.get("motor") and not (RAIZ / h["motor"]).exists():
             err.append(f"{i}: el motor {h['motor']} no existe")
+        eps = h.get("endpoints")
+        if eps is not None and not (isinstance(eps, list) and all(isinstance(e, str) and " /" in e for e in eps)):
+            err.append(f"{i}: 'endpoints' debe ser una lista como ['POST /ruta'] (la existencia la verifica integridad.py)")
         if h["destino"] == "MOTOR" and not h.get("motor"):
             err.append(f"{i}: destino MOTOR sin ruta de motor")
         if h["destino"] == "ABSTENCION" and not h.get("regla"):
