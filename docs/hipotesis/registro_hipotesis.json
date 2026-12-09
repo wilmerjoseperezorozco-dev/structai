@@ -1775,9 +1775,20 @@
    "veredicto": "CONFIRMADA",
    "efecto": "Held-out nuevo (864 edificios, tw y fe nunca vistos): AUC 0,951 [0,942; 0,960]; exactitud balanceada 0,872 con R* = 0,0107; no inferior al cociente A.3.6.7.2(a) del modelo semirrígido (ΔAUC −0,008 [−0,019; +0,002])",
    "destino": "CANDIDATA_MOTOR",
-   "motor": null,
-   "regla": null,
-   "nota": "Preregistrado en #642. Forma débil (parámetro dominante); la forma fuerte (único) falló en la muestra. Núcleo: sensibilidad 0,76. El cociente > 2 de A.3.6.7.2(a) marcó 32 de 514 casos con error ≥ 5 %. Integrar como ADVERTIR requiere un PR aparte con aprobación."
+   "motor": "packages/motor-analisis/src/diafragma_r_piso.py",
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "diafragma_rigido_r_piso"
+     ],
+     "planta": [
+      "regular"
+     ]
+    },
+    "mensaje": "R_piso es un tamizaje en plantas regulares (teoría E, AUC 0,951 en edificios simulados nuevos): orienta cuándo modelar el diafragma semirrígido, pero no reemplaza la verificación de NSR-10 A.3.6.7.2 (a); cerca de 1 de cada 8 casos con error ≥ 5 % queda bajo el umbral."
+   },
+   "nota": "Preregistrado en #642. Forma débil (parámetro dominante); la forma fuerte (único) falló en la muestra. Núcleo: sensibilidad 0,76. El cociente > 2 de A.3.6.7.2(a) marcó 32 de 514 casos con error ≥ 5 %. Integrar como ADVERTIR requiere un PR aparte con aprobación. Indicador en motor-analisis (diafragma_r_piso, CANDIDATA): falta ejemplo publicado independiente y paquete de evidencia con revisión humana."
   },
   {
    "id": "RVI-TEORIA-E3-642",
@@ -1791,9 +1802,20 @@
    ],
    "veredicto": "EN_CONTRA",
    "efecto": "512 edificios (L, abertura, núcleo excéntrico, muros asimétricos): AUC 0,571 [0,511; 0,629]; exactitud balanceada 0,683; el cociente A.3.6.7.2(a) con modelo semirrígido tampoco (0,612)",
-   "destino": "LIMITE",
+   "destino": "ABSTENCION",
    "motor": null,
-   "regla": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "diafragma_rigido_r_piso"
+     ],
+     "planta": [
+      "irregular"
+     ]
+    },
+    "mensaje": "En plantas con irregularidades de la Tabla A.3-6 no doy R_piso: en la prueba E3 (512 edificios) no discriminó el error del diafragma rígido (AUC 0,571, #644). Modele el diafragma semirrígido y aplique A.3.6.7.2 (a)."
+   },
    "nota": "Preregistrado en #642 (comentario 7553219857). El fallo se concentra en los muros asimétricos (una sola línea de muros por dirección: la viga equivalente es un mecanismo). Exploratorio sin ellos: AUC 0,938. La advertencia R_piso queda solo para plantas regulares; en irregulares, abstención."
   }
  ],

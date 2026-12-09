@@ -12,7 +12,7 @@ Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza
 | Normas y métodos | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones) |
 | Endpoints | 2 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 82 funciones en 9 archivos |
+| Pruebas del paquete | 94 funciones en 10 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en Cloud Run | sin atestar |
 
@@ -27,7 +27,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 ### Límites conocidos
 
-- Ninguno documentado todavía en `docs/motores.json`. Que no haya límites escritos no significa que no existan.
+- Indicador R_piso del diafragma rígido (src/diafragma_r_piso.py, #642): CANDIDATA, solo plantas regulares con al menos dos líneas de muros por dirección; en plantas irregulares se abstiene (E3 NO PASA, #644); umbral validado solo en edificios simulados.
 
 ### Cómo correr las pruebas
 
