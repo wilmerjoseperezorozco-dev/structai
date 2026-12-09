@@ -119,6 +119,24 @@ En susceptibilidad a deslizamientos, la literatura suele señalar la pendiente c
 - Se publica el negativo. Una versión reformulada (condiciones 1 y 3) necesita una predicción **nueva**, preregistrada antes de ver datos. Ninguna de las dos pruebas se reinterpreta.
 - Nada pasa a motores ni a reglas.
 
+### Teoría A-v2: saturación de mecanismos físicos (enmienda exploratoria, 2026-12-09)
+
+**Qué no cambia:**
+- La teoría A **sigue archivada** y sus resultados no se reescriben.
+- El held-out del Caribe queda **cerrado**.
+
+**Enunciado de A-v2:** lo que agrega información fuera de muestra es representar un mecanismo físico. Una segunda medida del **mismo** mecanismo satura (no agrega), sin importar su escala.
+
+**Origen:**
+- Sale de P-A2: en el Caribe, el relieve sí mejoró, y la pendiente municipal y F_torr (Spearman 0,86) mejoraron por igual.
+- Por eso no cuenta como evidencia hasta probarse con datos no vistos.
+
+**Prueba:**
+- Prerregistro en [`scripts/satelite/PRERREGISTRO_AV2_SATURACION.md`](../../scripts/satelite/PRERREGISTRO_AV2_SATURACION.md).
+- Crecientes súbitas de 2019–2024 en la región **Andina** (principal), con la **Pacífica** y la **Orinoquía** como réplicas.
+- Mismo NB2 de P-A2.
+- La saturación se mide contra la mejor medida individual elegida en la calibración, con un margen δ = 0,05 nats por día-evento.
+
 ### Decisiones fijadas antes de evaluar P-A1 y P-A2
 
 P-A1 es una predicción **débil**: la mayoría de los rescates de #601 no pasan, así que acertarla aporta poco. P-A2 es la prueba **fuerte**, porque predice un resultado positivo y específico.
