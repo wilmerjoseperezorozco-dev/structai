@@ -53,3 +53,23 @@ Sensibilidad y especificidad por grupo:
 - Plantas rectangulares regulares de 3 vanos en X y muros de un vano.
 - Análisis lineal, sin torsión accidental.
 - Ningún resultado dice que un edificio sea seguro.
+
+## Fe de erratas (2026-12-09, encontrada al preparar E3)
+
+`teoria_e_rigidez.soportes` corría un vano la posición de los muros en dos casos con carga en X:
+- en el núcleo, con ny impar (por ejemplo, ny = 5: usaba y = L…2L en vez de 2L…3L);
+- en el muro central de extremos + centro, con ny par.
+
+El modelo de elementos finitos sí tenía los muros en su lugar; el error solo afectaba el cálculo a mano de R_piso.
+
+**El veredicto preregistrado de E1 y E2 no cambia,** porque se juzga el código congelado.
+
+Con la regla corregida (`teoria_e3_irregular.r_piso_general`, que lee la posición real de los muros), el análisis **exploratorio** sobre el mismo held-out da:
+
+| | Código congelado | Regla corregida, R* congelado | Regla corregida, R* reajustado (0,008451) |
+|---|---|---|---|
+| AUC | 0,951 | 0,960 | 0,960 |
+| Sensibilidad / especificidad | 0,870 / 0,874 | 0,831 / 0,914 | 0,879 / 0,900 |
+| Núcleo: AUC / sensibilidad | — / 0,76 | 0,985 / — | 0,985 / 0,80 |
+
+Parte de la debilidad que se vio en el núcleo venía de este error. La prueba E3 (`PRERREGISTRO_TEORIA_E3.md`) usa la regla corregida y el R* reajustado.
