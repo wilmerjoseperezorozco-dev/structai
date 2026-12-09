@@ -486,7 +486,7 @@
      "dual"
     ]
    },
-   "mensaje": "La equivalencia del diafragma rígido se midió solo en pórticos sin muros (HE5); con muros o núcleos la diferencia puede ser mayor.",
+   "mensaje": "La equivalencia del diafragma rígido se midió solo en pórticos sin muros (HE5). Con muros (HE5b, #607) no se confirmó: el rígido cambió cortantes o derivas ≥ 5 % en 77 % (muros) y 96 % (pórtico + muros) de los edificios, sobre todo en las columnas lejos de los muros. Use el modelo semirrígido o verifique la deriva de esas columnas.",
    "veredicto": "CONFIRMADA",
    "evidencia": "2 de 162 con error ≥ 5 %; solo pórticos sin muros",
    "fuente": "packages/motor-analisis/validacion/RESULTADOS_HE5_DIAFRAGMA.md",
