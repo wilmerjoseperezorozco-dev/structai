@@ -260,6 +260,10 @@ jobs:
         run: python scripts/inventario/verificar_licencias.py
       - name: Toda variable de entorno leída está en su .env.example (PROTOCOLO_CALIDAD R8)
         run: python scripts/inventario/variables_entorno.py --verificar
+      - name: Integridad registro → código → API → web (PROTOCOLO_CALIDAD R12–R15, #658)
+        run: |
+          python scripts/inventario/integridad.py --verificar
+          python -m pytest -q scripts/inventario/test_integridad.py
       - name: Cada página web es indexable con canonical y sitemap, o noindex (PROTOCOLO_CALIDAD R7)
         run: python scripts/inventario/seo_web.py --verificar
       - name: Inventario de cadenas de ejecución al día (#221, informativo)

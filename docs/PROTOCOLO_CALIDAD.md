@@ -21,6 +21,7 @@ No eran errores de una fórmula aislada. Eran cinco **clases** de error que se r
 | 16 páginas heredaban el canonical «/» de la portada (#370 y este PR) | Herencia invisible | Nadie revisa metadata página por página | R7 |
 | Umami programado pero apagado en producción; `.env.example` con 5 de 31 variables y sin archivo para la web | Configuración no documentada | El código funciona sin las variables | R8 |
 | `motor-apu` y `motor-deformacion` sin `pydantic` declarado (#368) | Dependencia implícita | Funcionaba porque el venv local la tenía | R10 |
+| (2026-12-09, #656) 11 de 20 hipótesis graduadas a motor sin endpoint; 26 de 30 reglas de abstención registradas que ningún código aplicaba, y la portada anunciaba las 30 como activas; 4 routers sin prueba propia | Graduado que no se usa | Cada guarda miraba su capa: el registro verificaba fuentes, el CI de API verificaba rutas, nadie cruzaba registro → código → API | R12, R13, R14, R15 |
 
 ## 2. Reglas
 
@@ -39,6 +40,10 @@ Cada regla dice cómo se verifica. **Auto** = el CI falla si se rompe. **Revisi�
 | **R9** | **Los archivos generados no se editan a mano, y los PR que los tocan se mergean de a uno.** `openapi.json`, `ENDPOINTS.md`, el catálogo del README, el registro y la matriz se regeneran. Tras mergear un PR que los cambia, el siguiente se actualiza con master y espera su CI antes del merge. | **Auto**: los `--verificar` del CI. Proceso: §3.7. |
 | **R10** | **Lo que un paquete importa, lo declara**, y **no hay ramas inalcanzables.** Las dependencias van en `requirements.txt` o `pyproject.toml`. Una rama que ninguna entrada válida alcanza es un defecto, no código de reserva. | **Auto**: el CI de motores instala cada paquete aislado. Medición: `pytest --cov --cov-branch` muestra las ramas que nunca se ejecutan. |
 | **R11** | **Un modelo solo responde dentro de su dominio.** Si la teoría no aplica (concreto fisurado con inercia bruta, mampostería con fórmulas de concreto), el resultado sale con `cumple = null` y una advertencia que cita la norma, o con `en_borde_dominio = true`. | Revisión adversaria (`docs/registro_motores.json`). |
+| **R12** | **Lo que se gradúa a motor se puede llamar.** Toda hipótesis con destino `MOTOR` en el registro declara en `endpoints` la ruta del API que la ejecuta (`"POST /ruta"`), y esa ruta existe. Graduar algo que nadie puede llamar no es graduarlo. | **Auto**: `scripts/inventario/integridad.py --verificar`. Una ruta declarada que no existe falla siempre; las hipótesis sin endpoint van en trinquete (11 al 2026-12-09). |
+| **R13** | **Toda regla de abstención se aplica en algún lado.** Una regla registrada que ningún código de ejecución consulta no protege a nadie: tiene que haber un archivo que use `contrato_motor.abstencion` y nombre su `tema` o `uso`, o la regla declara `solo_registro` con el motivo. Lo que se anuncia cuenta solo las reglas aplicadas. | **Auto**: `integridad.py` (trinquete: 26 de 30 sin consumidor al 2026-12-09, #659). |
+| **R14** | **Todo router tiene prueba propia** que llama a sus rutas: un caso calculado a mano (R4), un 422 con el dato que falta (R2) y la forma del contrato. La prueba genérica de robustez (R5) no cuenta, porque no mira valores. | **Auto**: `integridad.py` (trinquete: 4 al 2026-12-09, #663). |
+| **R15** | **La web solo llama rutas que existen.** Toda ruta del API que aparece en `apps/web/src` está en `docs/api/openapi.json`, salvo las montadas aparte y declaradas con su motivo (`RUTAS_FUERA_DE_OPENAPI`). | **Auto**: `integridad.py` (0, sin trinquete). |
 
 ## 3. Pasos por tipo de cambio
 
@@ -115,4 +120,5 @@ Revisar después de cada despliegue y una vez al mes. Si algo de la lista está 
 2. Revisar `docs/registro_motores.json`: motores sin revisión adversaria.
 3. Bajar el trinquete `MAX_NUMERICOS_SIN_LIMITE` acotando campos (R3).
 4. La lista de §4.
-5. Un defecto nuevo en producción → una fila en §1 y su guarda.
+5. `python scripts/inventario/integridad.py`: bajar los trinquetes de R12–R14 cerrando lo que falte (#656).
+6. Un defecto nuevo en producción → una fila en §1 y su guarda.
