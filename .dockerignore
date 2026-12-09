@@ -27,6 +27,9 @@ htmlcov
 
 # ── Secretos — nunca deben entrar a una imagen ───────────────────
 .env
+**/.env
+**/.env.*
+_privado
 .env.*
 !.env.example
 !.env.*.example
