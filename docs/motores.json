@@ -10,7 +10,7 @@
      "limites": ["Solo compresión axial centrada y pandeo por flexión; sin F.2.5.4 ni F.2.5.7 (packages/motor-columnas/README.md)", "Validación contra ejemplos publicados: madera hecha (validacion/VALIDACION_F0.md); acero y CFST pendientes; guadua sin ejemplo publicado (#490)"]},
     {"paquete": "motor-analisis", "nombre": "Análisis estructural matricial",
      "que_calcula": "Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza horizontal equivalente 3D con torsión, derivas, combinaciones y envolventes.",
-     "normas": ["NSR-10 Título A (FHE, derivas)", "NSR-10 Título B (combinaciones)"], "rutas": ["/analisis"], "limites": []},
+     "normas": ["NSR-10 Título A (FHE, derivas)", "NSR-10 Título B (combinaciones)"], "rutas": ["/analisis"], "limites": ["Indicador R_piso del diafragma rígido (src/diafragma_r_piso.py, #642): CANDIDATA, solo plantas regulares con al menos dos líneas de muros por dirección; en plantas irregulares se abstiene (E3 NO PASA, #644); umbral validado solo en edificios simulados."]},
     {"paquete": "motor-apu", "nombre": "Análisis de precios unitarios",
      "que_calcula": "Análisis de precios unitarios (APU) con el catálogo Construdata 2026, desglose por insumo, cálculo dinámico y por lotes.",
      "normas": ["Catálogo Construdata 2026 (Barranquilla)"], "rutas": ["/apu"],
