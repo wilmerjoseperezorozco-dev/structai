@@ -1,7 +1,7 @@
-"""Condición 4 de docs/REGLAS_MOTORES_DE_CALCULO.md: llamada real a la revisión de Cloud Run, comparada con un cálculo a
+"""Condición 4 de docs/REGLAS_MOTORES_DE_CALCULO.md: llamada real a la API desplegada (AWS Lambda; antes Cloud Run), comparada con un cálculo a
 mano hecho aquí con aritmética independiente (no importa el código del motor).
 
-Uso (lo llama infra/gcp/desplegar.sh): python infra/gcp/llamadas_reales.py URL_REVISION
+Uso (lo llama infra/aws/desplegar.sh): python infra/aws/llamadas_reales.py URL
 Lee el JWT de Supabase de la variable TOKEN_PRUEBA (nunca lo imprime). Código de salida 1 si algún motor falla.
 """
 from __future__ import annotations
@@ -58,14 +58,22 @@ def licuacion(url: str, token: str) -> str:
     estrato = dict(z_top_m=0.0, z_base_m=10.0, gamma_kn_m3=18.0, gamma_sat_kn_m3=20.0, n1_60=15.0, finos_pct=3.0,
                    no_plastico=True)
     j = _post(url, "/licuacion/spt", dict(amax_g=0.3, mw=7.5, nivel_freatico_m=2.0, estratos=[estrato]), token)
+    # Método por defecto en producción desde el 2026-12-07: v2 de Boulanger e Idriss (2014), #330/#600.
+    assert j["valor"]["metodo"] == "v2_bi2014", j["valor"]["metodo"]
     c = j["valor"]["estratos"][0]["subcapas"][0]
-    sv, sve, rd = 46.0, 46.0 - 9.81 * 0.5, 1.0 - 0.00765 * 2.5
+    sv, sve, rd = 46.0, 46.0 - 9.81 * 0.5, 1.0 - 0.00765 * 2.5           # 2 m secos + 0,5 m saturados; z = 2,5 m
     csr = 0.65 * 0.3 * sv / sve * rd                                   # Seed e Idriss
-    crr = 1 / 19 + 15 / 135 + 50 / 195 ** 2 - 1 / 200                  # Youd et al. (2001), arena limpia
-    fs = crr * (10 ** 2.24 / 7.5 ** 2.56) / csr                         # MSF de Idriss
-    for k, v in (("csr", csr), ("crr", crr), ("fs", fs)):
+    fc = 3.0 + 0.01
+    n_cs = 15.0 + math.exp(1.63 + 9.7 / fc - (15.7 / fc) ** 2)        # ΔN por finos de B&I 2014 (≈ 2e-10 con FC 3 %)
+    crr = 1 / (34 - n_cs) + n_cs / 135 + 50 / (10 * n_cs + 45) ** 2 - 1 / 200   # curva de Youd et al. (2001)
+    msf_max = min(1.09 + (n_cs / 31.5) ** 2, 2.2)                      # B&I 2014, ec. 2.19
+    msf = 1 + (msf_max - 1) * (8.64 * math.exp(-7.5 / 4) - 1.325)      # ≈ 0,99996 en Mw 7,5
+    c_sigma = min(1 / (18.9 - 2.55 * math.sqrt(n_cs)), 0.3)
+    k_sigma = min(1 - c_sigma * math.log(sve / 101.325), 1.0)          # σ'v < Pa: daría 1,10; el motor lo acota a 1
+    fs = crr * msf * k_sigma / csr
+    for k, v in (("csr", csr), ("crr", crr), ("msf", msf), ("k_sigma", k_sigma), ("fs", fs)):
         _cerca(c[k], v, k)
-    return f"CSR = {csr:.6f}, CRR = {crr:.6f}, FS = {fs:.6f} (Youd et al. 2001)"
+    return f"CSR = {csr:.6f}, CRR = {crr:.6f}, MSF = {msf:.6f}, Kσ = {k_sigma:.3f}, FS = {fs:.6f} (v2, Boulanger e Idriss 2014)"
 
 
 def lagunas(url: str, token: str) -> str:

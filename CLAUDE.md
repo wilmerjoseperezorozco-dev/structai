@@ -97,23 +97,19 @@ del homelab con Ollama: `STRUCTAI_LLM_LOCAL=qwen2.5:7b pytest -m llm`
 (ver `apps/api/tests/conftest.py`). **El modelo local nunca va a
 producción.** Al agregar una prueba que llame al LLM, marcarla con `llm`.
 
-## Infraestructura de producción (actualizado 2026-09-01)
+## Infraestructura de producción (actualizado 2026-12-09)
 
-`apps/api` corre en **Google Cloud Run** (`structai-api`,
-`us-east1`, `structai-api-235651108862.us-east1.run.app`) — cutover real
-desde DigitalOcean el 2026-09-01, ver
-[[project_structai_gcp_cloud_run_fase1]] en la memoria privada del usuario
-para el detalle completo (bugs reales encontrados: CORS, dos umbrales de
-OOM, modelo reranker sin hornear en el Dockerfile). Supabase sigue siendo
-la base de datos y Auth, sin cambios. **DigitalOcean queda apagado por
-decisión propia del usuario** (saldo vencido no pagado a propósito, sin
-tráfico real desde el cutover) — no reactivar ni usar como referencia de
-producción. El deploy a Cloud Run es **manual** (`gcloud builds submit` +
-`gcloud run deploy`), sin trigger de CI/CD automático todavía — antes de
-afirmar en cualquier doc público que el deploy es automático, verificar
-que siga siendo cierto.
+`apps/api` corre en **AWS Lambda** (`structai-api`, `us-east-2`, imagen de contenedor desde ECR, Function URL
+`ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws`) desde el 2026-12-09 (#651). Se mudó porque la
+facturación del proyecto de Google Cloud quedó detenida. Cloud Run (2026-09-01 → 2026-12-09) y DigitalOcean (antes)
+están **retirados**: no reactivarlos ni usarlos como referencia de producción. Supabase sigue siendo la base de datos y
+Auth; Vercel sirve la web (`NEXT_PUBLIC_API_URL` apunta a la Function URL).
 
-Desde 2026-11-09 el deploy manual está scripteado en `infra/gcp/` (`auditoria_costos.sh` de solo lectura, `limpiar_versiones.sh`, `desplegar.sh`: construye, despliega la revisión sin tráfico, verifica 5 rutas y solo entonces mueve el tráfico; imprime el comando de reversión). Estado verificado ese día: un único servicio Cloud Run (`structai-api`, min 1 / max 3 instancias, 2 CPU, 4 GiB), sin VMs, discos, IPs, SQL, GKE, Functions ni Scheduler. Ver `infra/gcp/README.md`.
+El despliegue es **manual y con un comando**: `bash infra/aws/desplegar.sh` desde un worktree limpio en `origin/master`
+(#664). Construye el índice RAG local, prueba la imagen en local como Lambda, la sube, verifica producción y revierte
+sola si falla. No hay CI/CD automático: antes de afirmar en un documento público que el despliegue es automático,
+verificar que siga siendo cierto. Detalle, recursos y límites (arranque en frío ~18 s, 120 s por petición, respuesta
+≤ 6 MB, concurrencia de la cuenta 10) en `infra/aws/README.md`. `infra/gcp/` queda solo como historia.
 
 ## Dónde está cada cosa
 

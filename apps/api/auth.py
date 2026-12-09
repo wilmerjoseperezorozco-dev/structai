@@ -94,7 +94,7 @@ def rate_limit_key(request: Request) -> str:
     Se usa como key_func del Limiter — corre ANTES de que el endpoint llame
     a get_current_user(), así que un token inválido cae a IP en vez de
     lanzar 401 aquí (el 401 real lo produce el endpoint, no el limiter).
-    La IP sale de ip_cliente(): en Cloud Run, la última entrada de X-Forwarded-For (#403).
+    La IP sale de ip_cliente(): detrás del proxy de producción (AWS Lambda; antes Cloud Run), la última entrada de X-Forwarded-For (#403).
     """
     auth_header = request.headers.get("authorization", "")
     if auth_header.lower().startswith("bearer "):

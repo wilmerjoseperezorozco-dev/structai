@@ -31,7 +31,7 @@ Un motor nuevo entra al registro (y solo entonces se conecta al DAG de `packages
 1. Pruebas rojo→verde contra una referencia independiente (solución analítica, valor publicado o cálculo a mano con fuente), no contra el propio código.
 2. Revisión adversaria hecha (regla 7) y sus hallazgos corregidos.
 3. Salida con `ResultadoMotor`, endpoint con fallo explícito (ValueError→422) y límites de tasa.
-4. Desplegado en Cloud Run y verificado con una llamada real contra la revisión en producción.
+4. Desplegado en producción (AWS Lambda desde el 2026-12-09; antes Cloud Run) y verificado con una llamada real contra esa versión (`infra/aws/llamadas_reales.py`).
 
 El DAG se conecta cuando haya acumulados diez motores que cumplan las cuatro. Estado (2026-11-16): `redes`, `geotecnia` y `licuacion` cumplen la condición 4, verificada con llamadas reales contra `structai-api-00015-hot` (`infra/gcp/llamadas_reales.py`); el detalle por motor está en `docs/REGISTRO_MOTORES.md`.
 

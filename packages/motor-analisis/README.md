@@ -14,7 +14,7 @@ Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 98 funciones en 11 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

@@ -14,7 +14,7 @@ Qué viviendas intervenir primero y con qué intervención cuando el presupuesto
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 44 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

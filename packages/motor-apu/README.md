@@ -14,7 +14,7 @@ Análisis de precios unitarios (APU) con el catálogo Construdata 2026, desglose
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 81 funciones en 8 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

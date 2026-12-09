@@ -4,7 +4,7 @@ Qué se comprueba solo y qué no:
   * Condición 3 (contrato, 422, límite de tasa) se deduce del código de cada router: es verificable y se recalcula siempre.
   * Condiciones 1, 2 y 4 (referencia independiente, revisión adversaria, despliegue verificado) NO se pueden deducir del
     código. Se leen de docs/registro_motores.json, donde alguien las atestigua con evidencia. Sin atestar = «?», nunca «sí».
-  * Un «sí» en la condición 4 exige revisión de Cloud Run, fecha y evidencia; sin ellas el script falla.
+  * Un «sí» en la condición 4 exige la versión desplegada (digest en Lambda; antes revisión de Cloud Run), fecha y evidencia; sin ellas el script falla.
 
 Uso:
     python scripts/inventario/registro_motores.py            # reescribe docs/REGISTRO_MOTORES.md
@@ -117,7 +117,7 @@ def validar_atestaciones(motores: List[dict], atest: Dict[str, dict]) -> List[st
                 problemas.append(f"{mid}.{c}: un «sí» exige evidencia (archivo, commit o issue)")
         c4 = a.get("condicion_4")
         if c4 and c4.get("valor") is True and not (c4.get("revision") and c4.get("fecha")):
-            problemas.append(f"{mid}.condicion_4: un «sí» exige revisión de Cloud Run y fecha de la llamada real")
+            problemas.append(f"{mid}.condicion_4: un «sí» exige la versión desplegada (digest de la imagen en Lambda) y la fecha de la llamada real")
     return problemas
 
 
@@ -155,7 +155,7 @@ def renderizar(motores: List[dict], atest: Dict[str, dict]) -> str:
         "producción»» de [REGLAS_MOTORES_DE_CALCULO.md](REGLAS_MOTORES_DE_CALCULO.md).",
         "",
         "1. Pruebas rojo→verde contra referencia independiente · 2. Revisión adversaria corregida · 3. Contrato, 422 y límite de tasa · "
-        "4. Desplegado en Cloud Run y verificado con llamada real.",
+        "4. Desplegado en producción (AWS Lambda) y verificado con llamada real.",
         "",
         "**Cómo se llenan las celdas.** La condición 3 se deduce del código de cada router. Las condiciones 1, 2 y 4 no se pueden "
         "deducir: se atestiguan con evidencia en [registro_motores.json](registro_motores.json). «?» significa sin atestar, "

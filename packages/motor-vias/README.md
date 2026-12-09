@@ -14,7 +14,7 @@ Diseño geométrico, pavimentos AASHTO-93, mantenimiento, topografía y verifica
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 76 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 
