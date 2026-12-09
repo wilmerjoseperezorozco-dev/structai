@@ -14,7 +14,7 @@ Evaluación de vulnerabilidad sísmica de vivienda de mampostería de 1 y 2 piso
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 18 funciones en 1 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

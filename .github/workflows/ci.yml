@@ -7,15 +7,11 @@
 #     no vía Action) — cada push a master dispara su propio deploy solo.
 #     Duplicarlo aquí con una acción de deploy causaría dos despliegues
 #     compitiendo por la misma build.
-#   - apps/api corría en DigitalOcean App Platform con auto-deploy nativo
-#     en cada push a master. Cutover real a Google Cloud Run (2026-09-01,
-#     us-east1, servicio structai-api) — a diferencia de DO, Cloud Run NO
-#     tiene todavía un trigger de CI/CD automático (Cloud Build desde
-#     GitHub, pendiente de armar), así que hoy el deploy de apps/api es
-#     manual (gcloud builds submit + gcloud run deploy), no dispara con
-#     este workflow ni con el push a master. DigitalOcean sigue existiendo
-#     como respaldo apagado por decisión propia (saldo vencido no pagado a
-#     propósito), sin tráfico real desde el cutover.
+#   - apps/api corre en AWS Lambda (us-east-2, función structai-api) desde el
+#     2026-12-09 (#651); antes Cloud Run (2026-09-01) y DigitalOcean, ambos
+#     retirados. El despliegue es manual con un comando
+#     (bash infra/aws/desplegar.sh, #664), no dispara con este workflow ni
+#     con el push a master.
 #   - Migraciones de Supabase: NO se automatizan aquí (nota actualizada
 #     2026-08-20 — la nota anterior de "solo 1 migración vieja" quedó
 #     obsoleta: infra/supabase/migrations/ ya tiene las 65 migraciones
@@ -320,7 +316,7 @@ jobs:
       # LocalEntryNotFoundError -- causa real de que CI llevara varios días
       # en rojo (embeddings: encontrado 2026-08-09; reranker: encontrado
       # 2026-09-02, mismo bug de fondo que ya se había parchado en el
-      # Dockerfile de Cloud Run el 2026-09-01 -- commit 407a347 -- pero
+      # Dockerfile de Cloud Run (hoy Dockerfile.lambda) el 2026-09-01 -- commit 407a347 -- pero
       # nunca se replicó aquí porque el reranker se agregó DESPUÉS del
       # primer fix de este workflow, el 2026-08-27, y nadie volvió a
       # revisar este paso). Se cachea entre corridas para que esto solo
@@ -351,7 +347,9 @@ jobs:
       - name: Correr pytest (sin las pruebas que llaman a un LLM)
         if: github.actor != 'dependabot[bot]'
         working-directory: apps/api
-        run: pytest -v -m "not llm"
+        # infra/aws/test_llamadas_reales.py: el cálculo a mano del despliegue contra el motor (#664). Fuera del CI quedó
+        # desactualizado un mes (licuación v2, #600) sin que nadie lo viera.
+        run: pytest -v -m "not llm" tests ../../infra/aws/test_llamadas_reales.py
         env:
           SUPABASE_URL:         ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -386,7 +384,7 @@ jobs:
           # respuesta") el respaldo se quedaba sin credencial en CI y no
           # podía activarse -- el secret OPENAI_API_KEY ya está configurado
           # en el repo desde el 2026-08-20 (y en Google Secret Manager para
-          # producción, desde el cutover a Cloud Run del 2026-09-01), esta
+          # producción en Lambda, desde el 2026-12-09), esta
           # línea lo activa también aquí.
           OPENAI_API_KEY:       ${{ secrets.OPENAI_API_KEY }}
       # Contrato de la API (docs/api/, #356): se genera de main.app.openapi() sin secretos reales. Falla si un router

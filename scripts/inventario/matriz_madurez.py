@@ -112,7 +112,7 @@ def renderizar() -> str:
         f"- **Cobertura de líneas**: medida con `pytest-cov` el {medida['medido_el']} ([cobertura_medida.json](cobertura_medida.json), "
         "`scripts/inventario/cobertura.py`; CI la mide y la muestra en el resumen de cada corrida, sin umbral). Dice qué líneas ejecutan las "
         "pruebas, **no** si el cálculo es correcto: la corrección sale de la referencia independiente (condición 1 del registro).",
-        "- **Operación**: «en producción verificado» exige revisión de Cloud Run y llamada real registradas (ver [REGISTRO_MOTORES.md](REGISTRO_MOTORES.md)).",
+        "- **Operación**: «en producción verificado» exige la versión desplegada (digest en Lambda) y la llamada real registradas (ver [REGISTRO_MOTORES.md](REGISTRO_MOTORES.md)).",
         "- **Licencias**: la peor clasificación entre las dependencias directas del subsistema ([LICENCIAS_DEPENDENCIAS.md](LICENCIAS_DEPENDENCIAS.md)).",
         "",
         *tabla,

@@ -14,7 +14,7 @@ Escombro por edificación (toneladas, composición y sospecha de asbesto) y dón
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 11 funciones en 1 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

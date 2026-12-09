@@ -14,7 +14,7 @@ Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo, triaxial U
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 109 funciones en 6 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

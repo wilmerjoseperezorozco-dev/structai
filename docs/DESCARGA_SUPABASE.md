@@ -51,13 +51,13 @@ de abajo quedó en **263,1 MB**. Cada número se midió en producción con consu
 
 - `scripts/rag/construir_indice_local.py` hace **una** lectura de los 5 corpus (nsr10, ntc, motor, Perú E.030 y
   Ecuador NEC: 15.862 filas) y de `normas_registro`. Escribe `apps/api/datos_indice/indice_rag.npz` (26 MB) con su
-  manifiesto y sha256. La carpeta está en `.gitignore`, pero entra en la imagen Docker por `.gcloudignore`.
+  manifiesto y sha256. La carpeta está en `.gitignore`, pero entra en la imagen Docker porque `.dockerignore` no la excluye.
 - `--si-cambio` compara antes una huella barata de cada tabla (conteo y último `created_at`/`updated_at`). Si nada
   cambió, no vuelve a descargar.
-- `infra/gcp/desplegar.sh` (paso 3/7) lo corre antes de Cloud Build y verifica el sha256. Después de desplegar la
+- `infra/aws/desplegar.sh` (paso 3/7) lo corre antes de construir la imagen y verifica el sha256. Después de desplegar la
   revisión candidata exige que `/health?deep=true` diga `indice_rag_local.activo = true`; si no, no mueve el tráfico.
   `SIN_INDICE_RAG=1` despliega sin índice.
-- En cada arranque en frío Cloud Run carga el índice desde el disco de la imagen, sin egress de Supabase.
+- En cada arranque en frío Lambda carga el índice desde el disco de la imagen, sin egress de Supabase.
 - La API (`packages/construdata/indice_local.py`) replica `search_knowledge` y `search_knowledge_<país>`:
   - semántica exacta (coseno sobre todos los vectores, sin el truncado a 40 de HNSW);
   - `to_tsvector('spanish')` emulado con el parser por defecto de Postgres y `snowballstemmer==2.2.0`, el mismo de PG17;

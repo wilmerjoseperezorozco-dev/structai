@@ -8,13 +8,13 @@ Factor de seguridad contra licuación e índice de potencial (LPI) a partir de e
 
 | Ficha | |
 |---|---|
-| Estado | **con endpoint, despliegue verificado** |
+| Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título H; Procedimiento simplificado NCEER con SPT; LPI de Iwasaki |
 | Endpoints | 2 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 74 funciones en 5 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sí, atestado en `docs/registro_motores.json` |
+| Despliegue en producción | pendiente de re-verificar (ver `docs/registro_motores.json`) |
 
 ### Endpoints
 

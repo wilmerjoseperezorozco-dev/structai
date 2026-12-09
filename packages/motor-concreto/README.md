@@ -14,7 +14,7 @@ Verificación determinista de elementos de concreto reforzado (vigas, columnas, 
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 588 funciones en 67 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

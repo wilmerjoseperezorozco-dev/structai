@@ -828,14 +828,14 @@ async def security_headers_middleware(request: Request, call_next):
 # el servidor desde entonces).
 #
 # Backend en memoria (default de slowapi): correcto para una sola
-# instancia — que es el plan actual (Render/Cloud Run, 1 proceso). Si en
+# instancia — que es el plan actual (AWS Lambda, 1 proceso por instancia). Si en
 # el futuro se escala a múltiples instancias, cada una llevaría su propio
 # contador y el límite real efectivo se multiplicaría por el número de
 # instancias — en ese punto hace falta un backend compartido (Redis) vía
 # `storage_uri="redis://..."` en el Limiter.
 #
 # key_func=rate_limit_key (auth.py): agrupa por user_id si el request trae
-# un JWT válido de Supabase, y cae a IP (ip_cliente.py, #403: en Cloud Run la
+# un JWT válido de Supabase, y cae a IP (ip_cliente.py, #403: detrás del proxy la
 # última entrada de X-Forwarded-For, no la del proxy) si no — así el
 # límite es real "por usuario" para quien está logueado, no solo por IP.
 #
@@ -2480,7 +2480,7 @@ def amenaza_sismica_municipio(request: Request, municipio: str):
 
 # ── /sitio — ficha territorial y pre-diseño de la exploración geotécnica (#273) ──
 # POST con la coordenada en el cuerpo, no en la URL: la línea de acceso de uvicorn y
-# los registros de Cloud Run guardan la URL completa, y la ubicación es dato personal
+# los registros de producción (CloudWatch en Lambda) guardan la URL completa, y la ubicación es dato personal
 # (Ley 1581). El cliente debe redondear a 0,01° antes de enviar; el servidor redondea
 # otra vez antes de cualquier consulta externa y nunca la registra.
 
