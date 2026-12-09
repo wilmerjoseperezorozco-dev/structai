@@ -116,7 +116,7 @@ class CaudalesResponse(BaseModel):
     origen_dotacion: Literal["tope_normativo", "dato_del_usuario"] = Field(
         description="De dónde salió la dotación neta: el tope de la Tabla 1 del Art. 43 (valor por defecto cuando no se "
                     "da `dotacion_manual`) o el valor que dio el usuario (#435)")
-    advertencias: List[str] = Field(default_factory=list,
+    advertencias: List[str] = Field(
                                     description="Advertencias que el diseñador debe leer antes de usar los caudales")
 
 

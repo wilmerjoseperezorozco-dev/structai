@@ -2666,7 +2666,8 @@
      "fmd",
      "fmh",
      "norma_ref",
-     "origen_dotacion"
+     "origen_dotacion",
+     "advertencias"
     ],
     "title": "CaudalesResponse",
     "type": "object"
