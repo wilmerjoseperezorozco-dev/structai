@@ -11,6 +11,11 @@
  "umbral_red_km2": 0.5,
  "area_min_km2": 2.0,
  "cota_mar_m": 0.5,
+ "drenajes": [
+  "capa_22.geojson",
+  "capa_32.geojson"
+ ],
+ "nota_nombres": "drenajes_igac: nombres de la cartografía IGAC 1:25.000 (carto25000colombia2017) con más celdas dentro de la microcuenca; cobertura parcial y fechas variables.",
  "n": 31,
  "cuencas": [
   {
@@ -20,6 +25,11 @@
    "salida_lat": 10.623,
    "centroide_lon": -74.89,
    "centroide_lat": 10.74,
+   "drenajes_igac": [
+    "Arroyo Grande",
+    "Arroyo Hondo",
+    "Arroyo Mapacitero (Arroyo Bajo Extra)"
+   ],
    "area_km2": 135.58,
    "long_cauce_km": 43.68,
    "desnivel_m": 307.6,
@@ -36,6 +46,11 @@
    "salida_lat": 10.973,
    "centroide_lon": -74.97,
    "centroide_lat": 10.94,
+   "drenajes_igac": [
+    "Arroyo Caña",
+    "Arroyo Cucambito",
+    "Arroyo Juaruco"
+   ],
    "area_km2": 38.71,
    "long_cauce_km": 13.65,
    "desnivel_m": 317.5,
@@ -52,6 +67,10 @@
    "salida_lat": 11.045,
    "centroide_lon": -74.89,
    "centroide_lat": 11.0,
+   "drenajes_igac": [
+    "Arroyo León",
+    "Arroyo Grande"
+   ],
    "area_km2": 33.41,
    "long_cauce_km": 11.09,
    "desnivel_m": 185.7,
@@ -68,6 +87,10 @@
    "salida_lat": 10.9,
    "centroide_lon": -75.01,
    "centroide_lat": 10.89,
+   "drenajes_igac": [
+    "Arroyo Caja",
+    "Arroyo Tambo"
+   ],
    "area_km2": 24.09,
    "long_cauce_km": 10.32,
    "desnivel_m": 342.4,
@@ -84,6 +107,11 @@
    "salida_lat": 10.707,
    "centroide_lon": -75.3,
    "centroide_lat": 10.67,
+   "drenajes_igac": [
+    "Arroyo Maluco",
+    "Arroyo Uvero",
+    "Arroyo Las Maravillas"
+   ],
    "area_km2": 21.53,
    "long_cauce_km": 9.9,
    "desnivel_m": 137.9,
@@ -100,6 +128,10 @@
    "salida_lat": 10.708,
    "centroide_lon": -75.27,
    "centroide_lat": 10.69,
+   "drenajes_igac": [
+    "Arroyo Las Maravillas",
+    "Arroyo Capote"
+   ],
    "area_km2": 15.2,
    "long_cauce_km": 6.9,
    "desnivel_m": 143.1,
@@ -116,6 +148,9 @@
    "salida_lat": 10.994,
    "centroide_lon": -74.94,
    "centroide_lat": 10.97,
+   "drenajes_igac": [
+    "Arroyo Grande"
+   ],
    "area_km2": 14.76,
    "long_cauce_km": 6.87,
    "desnivel_m": 178.7,
@@ -132,6 +167,10 @@
    "salida_lat": 10.857,
    "centroide_lon": -75.11,
    "centroide_lat": 10.84,
+   "drenajes_igac": [
+    "Arroyo Carreto",
+    "Arroyo Piojó"
+   ],
    "area_km2": 11.19,
    "long_cauce_km": 6.81,
    "desnivel_m": 228.5,
@@ -148,6 +187,9 @@
    "salida_lat": 10.905,
    "centroide_lon": -74.79,
    "centroide_lat": 10.9,
+   "drenajes_igac": [
+    "Caño Soledad"
+   ],
    "area_km2": 8.95,
    "long_cauce_km": 8.98,
    "desnivel_m": 91.5,
@@ -164,6 +206,9 @@
    "salida_lat": 10.944,
    "centroide_lon": -74.79,
    "centroide_lat": 10.93,
+   "drenajes_igac": [
+    "Río Magdalena"
+   ],
    "area_km2": 7.84,
    "long_cauce_km": 7.64,
    "desnivel_m": 87.1,
@@ -180,6 +225,11 @@
    "salida_lat": 10.729,
    "centroide_lon": -75.19,
    "centroide_lat": 10.72,
+   "drenajes_igac": [
+    "Arroyo Arena",
+    "Arroyo  Sabana",
+    "Arroyo Roberto"
+   ],
    "area_km2": 7.59,
    "long_cauce_km": 7.88,
    "desnivel_m": 53.4,
@@ -196,6 +246,9 @@
    "salida_lat": 10.68,
    "centroide_lon": -75.33,
    "centroide_lat": 10.67,
+   "drenajes_igac": [
+    "Arroyo Caracolí"
+   ],
    "area_km2": 7.54,
    "long_cauce_km": 4.43,
    "desnivel_m": 109.9,
@@ -212,6 +265,9 @@
    "salida_lat": 10.967,
    "centroide_lon": -74.79,
    "centroide_lat": 10.96,
+   "drenajes_igac": [
+    "Caño  de La Ahuyama"
+   ],
    "area_km2": 7.29,
    "long_cauce_km": 6.57,
    "desnivel_m": 84.6,
@@ -228,6 +284,9 @@
    "salida_lat": 10.83,
    "centroide_lon": -75.16,
    "centroide_lat": 10.81,
+   "drenajes_igac": [
+    "Arroyo Puente"
+   ],
    "area_km2": 7.21,
    "long_cauce_km": 5.1,
    "desnivel_m": 143.4,
@@ -244,6 +303,7 @@
    "salida_lat": 11.049,
    "centroide_lon": -74.81,
    "centroide_lat": 11.06,
+   "drenajes_igac": [],
    "area_km2": 7.2,
    "long_cauce_km": 6.17,
    "desnivel_m": 20.9,
@@ -260,6 +320,7 @@
    "salida_lat": 11.04,
    "centroide_lon": -74.91,
    "centroide_lat": 11.03,
+   "drenajes_igac": [],
    "area_km2": 6.74,
    "long_cauce_km": 5.1,
    "desnivel_m": 73.6,
@@ -276,6 +337,9 @@
    "salida_lat": 10.634,
    "centroide_lon": -74.77,
    "centroide_lat": 10.64,
+   "drenajes_igac": [
+    "Arroyo Grande"
+   ],
    "area_km2": 6.03,
    "long_cauce_km": 5.47,
    "desnivel_m": 24.5,
@@ -292,6 +356,7 @@
    "salida_lat": 10.678,
    "centroide_lon": -74.77,
    "centroide_lat": 10.67,
+   "drenajes_igac": [],
    "area_km2": 5.79,
    "long_cauce_km": 5.56,
    "desnivel_m": 19.3,
@@ -308,6 +373,9 @@
    "salida_lat": 11.033,
    "centroide_lon": -74.78,
    "centroide_lat": 11.04,
+   "drenajes_igac": [
+    "Río Magdalena(Brazo El Brazuelo)"
+   ],
    "area_km2": 5.39,
    "long_cauce_km": 3.91,
    "desnivel_m": 21.9,
@@ -324,6 +392,9 @@
    "salida_lat": 10.742,
    "centroide_lon": -75.19,
    "centroide_lat": 10.74,
+   "drenajes_igac": [
+    "Arroyo Clemente"
+   ],
    "area_km2": 4.79,
    "long_cauce_km": 7.64,
    "desnivel_m": 117.3,
@@ -340,6 +411,7 @@
    "salida_lat": 10.705,
    "centroide_lon": -75.3,
    "centroide_lat": 10.69,
+   "drenajes_igac": [],
    "area_km2": 4.44,
    "long_cauce_km": 4.58,
    "desnivel_m": 107.0,
@@ -356,6 +428,9 @@
    "salida_lat": 10.758,
    "centroide_lon": -75.21,
    "centroide_lat": 10.77,
+   "drenajes_igac": [
+    "Arroyo Calabrisa"
+   ],
    "area_km2": 4.4,
    "long_cauce_km": 4.55,
    "desnivel_m": 47.8,
@@ -372,6 +447,9 @@
    "salida_lat": 10.995,
    "centroide_lon": -74.8,
    "centroide_lat": 10.99,
+   "drenajes_igac": [
+    "Río Magdalena"
+   ],
    "area_km2": 4.44,
    "long_cauce_km": 5.71,
    "desnivel_m": 112.6,
@@ -388,6 +466,7 @@
    "salida_lat": 10.681,
    "centroide_lon": -74.77,
    "centroide_lat": 10.68,
+   "drenajes_igac": [],
    "area_km2": 3.92,
    "long_cauce_km": 5.62,
    "desnivel_m": 25.5,
@@ -404,6 +483,9 @@
    "salida_lat": 10.83,
    "centroide_lon": -75.17,
    "centroide_lat": 10.82,
+   "drenajes_igac": [
+    "Arroyo Puente"
+   ],
    "area_km2": 3.68,
    "long_cauce_km": 3.27,
    "desnivel_m": 75.4,
@@ -420,6 +502,9 @@
    "salida_lat": 10.914,
    "centroide_lon": -75.02,
    "centroide_lat": 10.91,
+   "drenajes_igac": [
+    "Arroyo Caimán"
+   ],
    "area_km2": 2.77,
    "long_cauce_km": 3.76,
    "desnivel_m": 256.2,
@@ -436,6 +521,7 @@
    "salida_lat": 10.76,
    "centroide_lon": -75.22,
    "centroide_lat": 10.77,
+   "drenajes_igac": [],
    "area_km2": 2.49,
    "long_cauce_km": 2.57,
    "desnivel_m": 35.8,
@@ -452,6 +538,9 @@
    "salida_lat": 10.987,
    "centroide_lon": -74.79,
    "centroide_lat": 10.97,
+   "drenajes_igac": [
+    "Río Magdalena"
+   ],
    "area_km2": 5.45,
    "long_cauce_km": 5.65,
    "desnivel_m": 89.3,
@@ -468,6 +557,7 @@
    "salida_lat": 10.65,
    "centroide_lon": -74.76,
    "centroide_lat": 10.65,
+   "drenajes_igac": [],
    "area_km2": 2.17,
    "long_cauce_km": 4.0,
    "desnivel_m": 21.5,
@@ -484,6 +574,7 @@
    "salida_lat": 10.864,
    "centroide_lon": -75.11,
    "centroide_lat": 10.85,
+   "drenajes_igac": [],
    "area_km2": 2.09,
    "long_cauce_km": 2.6,
    "desnivel_m": 86.0,
@@ -500,6 +591,7 @@
    "salida_lat": 10.85,
    "centroide_lon": -74.78,
    "centroide_lat": 10.84,
+   "drenajes_igac": [],
    "area_km2": 2.12,
    "long_cauce_km": 4.09,
    "desnivel_m": 31.3,

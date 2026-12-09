@@ -52,6 +52,8 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--dem-dir", type=Path, required=True)
+    ap.add_argument("--drenajes", type=Path, nargs="*", default=[],
+                    help="GeoJSON de drenajes del IGAC (1:25.000) para nombrar las microcuencas")
     a = ap.parse_args()
     z, tr, teselas, oeste = cargar(a.dem_dir)
     nrow, ncol = z.shape
@@ -92,6 +94,18 @@ def main() -> int:
             salidas.append((i, j))
     pend = np.degrees(np.arctan(np.hypot(*np.gradient(np.nan_to_num(z), dy, dx))))
     pend_pct = np.tan(np.radians(pend)) * 100
+    nombres, rot = [], np.zeros(z.shape, "int32")     # drenajes con nombre rasterizados (índice + 1)
+    if a.drenajes:
+        from rasterio.features import rasterize
+        formas = []
+        for f in a.drenajes:
+            for ft in json.loads(f.read_text(encoding="utf-8"))["features"]:
+                n = (ft["properties"].get("NOMBRE_GEOGRAFICO") or "").strip()
+                if n and n != "<Null>" and ft["geometry"]:
+                    if n not in nombres:
+                        nombres.append(n)
+                    formas.append((ft["geometry"], nombres.index(n) + 1))
+        rot = rasterize(formas, out_shape=z.shape, transform=tr, fill=0, all_touched=True, dtype="int32")
     cuencas, usado = [], np.zeros(z.shape, bool)
     for i, j in sorted(salidas, key=lambda p: -acc_km2[p]):
         if usado[i, j]:
@@ -119,6 +133,8 @@ def main() -> int:
             "desemboca_en": "cota ≤ 0,5 m (mar, ciénaga o Magdalena bajo)",
             "salida_lon": round(float(lon_s), 3), "salida_lat": round(float(lat_s), 3),
             "centroide_lon": round(float(lon_c), 2), "centroide_lat": round(float(lat_c), 2),
+            "drenajes_igac": [nombres[k - 1] for k, _ in sorted(
+                zip(*np.unique(rot[c][rot[c] > 0], return_counts=True)), key=lambda t: -t[1])[:3]],
             "area_km2": round(float(area), 2),
             "long_cauce_km": round(L / 1000, 2),
             "desnivel_m": round(dz, 1),
@@ -134,6 +150,8 @@ def main() -> int:
         "fuente": "Copernicus DSM GLO-30; teselas " + ", ".join(teselas),
         "bbox": BBOX, "oeste_cubierto": round(oeste, 4),
         "umbral_red_km2": UMBRAL_KM2, "area_min_km2": AREA_MIN_KM2, "cota_mar_m": COTA_MAR,
+        "drenajes": [f.name for f in a.drenajes],
+        "nota_nombres": "drenajes_igac: nombres de la cartografía IGAC 1:25.000 (carto25000colombia2017) con más celdas dentro de la microcuenca; cobertura parcial y fechas variables.",
         "n": len(cuencas), "cuencas": cuencas,
     }
     (AQUI / "inventario_arroyos_atlantico.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
