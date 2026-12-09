@@ -4,7 +4,7 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**89 hipótesis** · DVT: 54 · RVI: 35 · reglas de abstención: 28
+**90 hipótesis** · DVT: 55 · RVI: 35 · reglas de abstención: 28
 
 | Veredicto | n |
 |---|---:|
@@ -13,7 +13,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | EN_CONTRA | 6 |
 | EXPLORATORIA | 1 |
 | NO_CONCLUYENTE | 3 |
-| NO_CONFIRMADA | 23 |
+| NO_CONFIRMADA | 24 |
 | NO_EVALUABLE | 1 |
 | VALIDACION | 3 |
 
@@ -76,10 +76,11 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-INDICE-VIAL` | DVT | Índice geomorfométrico (pendiente + TWI + distancia a drenaje) para vías terciarias | NO_CONFIRMADA | No supera a la pendiente sola (ΔAUC −0,095 [−0,386; +0,091]) | #155 | ABSTENERSE | [RESULTADOS_INDICE_VIAL.md](../../scripts/satelite/RESULTADOS_INDICE_VIAL.md) |
 | `DVT-V1` | DVT | La exposición vial a terreno bajo predice viviendas dañadas fuera del Caribe | NO_CONFIRMADA | ρ = 0,00 en 14 departamentos; no mejora la focalización | — | NO_PREDECIR | [RESULTADOS_V1.md](../../scripts/satelite/RESULTADOS_V1.md) |
 
-## Límite documentado de un método o motor (12)
+## Límite documentado de un método o motor (13)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
+| `DVT-RESCATE-603` | DVT | En el Caribe, el máximo diario con humedad antecedente de 15 días (L1A) supera a la lluvia de 5 días para movimientos en masa | NO_CONFIRMADA | Held-out UNGRD 2023–24 (38 eventos): AUC L1A 0,724 frente a L5 0,754; ΔAUC −0,030 [−0,067; +0,002]; p = 0,97; cumple solo falsas alarmas (0,47) | #603 | — | [RESULTADOS_RESCATE_603.md](../../scripts/satelite/RESULTADOS_RESCATE_603.md) |
 | `DVT-SGC-UNGRD` | DVT | El mapa de amenaza del SGC ordena los municipios como los eventos de la UNGRD | CONFIRMADA | AUC 0,76 [0,68; 0,85]; la pendiente p90 sola da 0,78; Caribe 0,59 | — | ADVERTIR | [RESULTADOS_SGC_VS_UNGRD.md](../../scripts/satelite/RESULTADOS_SGC_VS_UNGRD.md) |
 | `DVT-H2-273` | DVT | Índice de saturación con IGAC + estación IDEAM + cota para nivel freático ≤ 2 m | NO_CONCLUYENTE | La cadena completa no mejora al relieve solo: ΔAUC −0,06 [−0,12; +0,01]; el IGAC municipal resta | #273 | — | [RESULTADOS_H2_SATURACION.md](../../scripts/satelite/RESULTADOS_H2_SATURACION.md) |
 | `DVT-REG-CAUDAL` | DVT | Caudal de diseño en sitio sin aforo por regionalización (área, lluvia, pendiente) | CONFIRMADA | Validación ciega: factor de error típico 1,75 frente a 1,88 del área sola | #151 | — | [RESULTADOS_REGIONALIZACION_CAUDALES.md](../../scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |

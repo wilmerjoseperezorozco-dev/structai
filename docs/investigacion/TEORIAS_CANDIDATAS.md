@@ -4,11 +4,11 @@ Una teoría candidata es un **mecanismo** que explica varios hallazgos independi
 
 | Id | Teoría candidata | Estado |
 |---|---|---|
-| **A** | Una variable dominante gana al índice compuesto cuando lo agregado es poco confiable, poco representativo o se estima con pocos datos | **Este documento.** Dos predicciones registradas (P-A1 y P-A2) |
+| **A** | Una variable dominante gana al índice compuesto cuando lo agregado es poco confiable, poco representativo o se estima con pocos datos | **Evaluada (2026-12-09):** P-A1 se cumple (#603), P-A2 falla (#637). Sin aporte original demostrado; se reformula con las condiciones 1 y 3 |
 | B | La práctica se aparta de la norma donde el detalle es caro y poco visible (#519, #460, #528, #524) | Pendiente |
 | C | El inventario oficial registra amenaza × capacidad de reporte (#629 A3, sesgo de reporte) | Pendiente |
 | D | Convertir refutaciones en reglas de abstención reduce los errores graves (#412, épica #601) | Pendiente |
-| E | Rigidez relativa losa–muro como parámetro único del error del diafragma (HE5, HE5b y HE5b2) | Espera a HE5b2 |
+| E | Rigidez relativa losa–muro como parámetro único del error del diafragma (HE5, HE5b y HE5b2) | HE5b2 NO PASA (#635): el rígido falla por la deriva de columnas lejanas; insumo disponible |
 | F | Un sensor audita si su ventana cubre el evento; alerta solo si resolución + latencia < Tc (#629) | Pendiente |
 
 ---
@@ -105,6 +105,19 @@ En susceptibilidad a deslizamientos, la literatura suele señalar la pendiente c
 - **Predicción de la teoría A:** la pendiente de microcuenca mejora el modelo y la municipal no. La condición 2 se cumple solo en la primera.
 - **Falla si:** ambas mejoran por igual o ninguna mejora.
 - Se preregistra en detalle junto con A2 de #629, antes de correr.
+
+### Resultado de P-A1 y P-A2 (2026-12-09)
+
+| Predicción | Resultado | Fuente |
+|---|---|---|
+| P-A1: L1A no pasa | **Se cumple.** ΔAUC −0,030 [−0,067; +0,002]; AUC 0,724 < 0,75 | `scripts/satelite/RESULTADOS_RESCATE_603.md` |
+| P-A2: microcuenca sí, municipal no | **Falla.** Ambas mejoran: municipal ΔLL +7,21 [2,30; 12,98], `F_torr` +5,53 [1,50; 10,40] | `scripts/satelite/RESULTADOS_PA2_ARROYOS_629.md` |
+
+**Fila aplicada:** "Se cumple / ambas mejoran igual".
+- La escala de la medición no importó en la única prueba fuerte. La condición 2 (representatividad) **pierde su apoyo empírico**.
+- Sin ella, la teoría se reduce a la dilución por error de medición y al dilema sesgo-varianza, que ya se conocen. **Hoy no tiene un aporte original demostrado.**
+- Se publica el negativo. Una versión reformulada (condiciones 1 y 3) necesita una predicción **nueva**, preregistrada antes de ver datos. Ninguna de las dos pruebas se reinterpreta.
+- Nada pasa a motores ni a reglas.
 
 ### Decisiones fijadas antes de evaluar P-A1 y P-A2
 

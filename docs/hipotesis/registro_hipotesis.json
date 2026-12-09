@@ -1744,6 +1744,23 @@
    "motor": null,
    "regla": null,
    "nota": "Preregistrado en #629 (comentario 7540331969). El relieve sí explica las crecientes súbitas por encima de la lluvia (P48 ≥ 50 mm) y la población, pero la escala de la medición no importó: la condición 2 de la teoría A no discriminó. La acción sobre la teoría depende de P-A1 (#603)."
+  },
+  {
+   "id": "DVT-RESCATE-603",
+   "titulo": "En el Caribe, el máximo diario con humedad antecedente de 15 días (L1A) supera a la lluvia de 5 días para movimientos en masa",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 603,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_RESCATE_603.md",
+    "scripts/satelite/rescate_603_analisis.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Held-out UNGRD 2023–24 (38 eventos): AUC L1A 0,724 frente a L5 0,754; ΔAUC −0,030 [−0,067; +0,002]; p = 0,97; cumple solo falsas alarmas (0,47)",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": "Preregistrado en #603 (comentario 7529936360). P-A1 de la teoría A se cumple. Exploratorio: el pico de lluvia cae el mismo día del reporte; no hay corrimiento sistemático a t+1 ni a t−1."
   }
  ],
  "fuentes_sin_hipotesis": {}
