@@ -4,13 +4,13 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**91 hipótesis** · DVT: 55 · RVI: 36 · reglas de abstención: 28
+**92 hipótesis** · DVT: 55 · RVI: 37 · reglas de abstención: 28
 
 | Veredicto | n |
 |---|---:|
 | CONFIRMADA | 46 |
 | DESCRIPTIVA | 7 |
-| EN_CONTRA | 6 |
+| EN_CONTRA | 7 |
 | EXPLORATORIA | 1 |
 | NO_CONCLUYENTE | 3 |
 | NO_CONFIRMADA | 24 |
@@ -77,7 +77,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-INDICE-VIAL` | DVT | Índice geomorfométrico (pendiente + TWI + distancia a drenaje) para vías terciarias | NO_CONFIRMADA | No supera a la pendiente sola (ΔAUC −0,095 [−0,386; +0,091]) | #155 | ABSTENERSE | [RESULTADOS_INDICE_VIAL.md](../../scripts/satelite/RESULTADOS_INDICE_VIAL.md) |
 | `DVT-V1` | DVT | La exposición vial a terreno bajo predice viviendas dañadas fuera del Caribe | NO_CONFIRMADA | ρ = 0,00 en 14 departamentos; no mejora la focalización | — | NO_PREDECIR | [RESULTADOS_V1.md](../../scripts/satelite/RESULTADOS_V1.md) |
 
-## Límite documentado de un método o motor (13)
+## Límite documentado de un método o motor (14)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -91,6 +91,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-292-UMAX` | RVI | Adoptar u_máx = 0,90 bajo gravedad como valor por defecto en zona baja | NO_CONFIRMADA | No adoptar como defecto | #292 | packages/orquestador/src/diseno_edificio_3d.py | [RESULTADOS_292_RESERVA_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292_RESERVA_ZONA_BAJA.md) |
 | `RVI-HE5B-607` | RVI | El diafragma rígido equivale al semirrígido (error < 5 %) en sistemas con muros (muros; pórtico + muros) | EN_CONTRA | Error ≥ 5 % en 376/486 (muros, IC95 [73 %; 81 %]) y 465/486 (pórtico + muros, [93 %; 97 %]); ningún dominio; domina la deriva | #607 | packages/motor-analisis | [RESULTADOS_HE5B_MUROS_607.md](../../packages/motor-analisis/validacion/RESULTADOS_HE5B_MUROS_607.md) |
 | `RVI-HE5B2-607` | RVI | Con métrica normalizada (cortante/basal, deriva/deriva máxima) el diafragma rígido equivale al semirrígido en algún dominio de sistemas con muros | EN_CONTRA | Error ≥ 5 % en 288/486 (muros, IC95 [55 %; 64 %]) y 271/486 (pórtico + muros); held-out nuevo 55 % y 50 %; ningún dominio; no sensible a malla 2×2; todo es deriva | #607 | packages/motor-analisis | [RESULTADOS_HE5B2_MUROS_607.md](../../packages/motor-analisis/validacion/RESULTADOS_HE5B2_MUROS_607.md) |
+| `RVI-TEORIA-E3-642` | RVI | Teoría E, prueba E3: R_piso decide el error del diafragma rígido también en plantas irregulares y núcleos reales | EN_CONTRA | 512 edificios (L, abertura, núcleo excéntrico, muros asimétricos): AUC 0,571 [0,511; 0,629]; exactitud balanceada 0,683; el cociente A.3.6.7.2(a) con modelo semirrígido tampoco (0,612) | #642 | — | [RESULTADOS_TEORIA_E3.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E3.md) |
 | `RVI-328-LIC-M0` | RVI | motor-licuacion v1 frente a 210 casos de Cetin 2018 | NO_CONFIRMADA | Sensibilidad 0,847 con IC superior de no detectados 27 %: no cumple | #328 | — | [RESULTADOS_328_LICUACION_CETIN2018.md](../../docs/memoria_calculo/RESULTADOS_328_LICUACION_CETIN2018.md) |
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
