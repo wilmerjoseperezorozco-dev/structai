@@ -27,14 +27,29 @@ _SEG_POR_DIA = 86_400
 
 def calcular_caudales(req: CaudalesRequest) -> CaudalesResponse:
     # 1. Dotación neta (tope legal por altura, Art. 43 Tabla 1, o valor manual)
+    advertencias: list[str] = []
     if req.dotacion_manual is not None:
         dot_neta = req.dotacion_manual
+        origen = "dato_del_usuario"
         norma_ref = (
             "Res. 0330-2017 Art. 43 — Dotación ingresada manualmente por el "
             "usuario (debe sustentarse en datos históricos reales de consumo)"
         )
+        tope = dotacion_neta_maxima(req.altura_msnm)
+        if dot_neta > tope:
+            advertencias.append(
+                f"La dotación neta ingresada ({dot_neta:.0f} L/hab·día) supera el máximo del Art. 43, Tabla 1, para "
+                f"{req.altura_msnm:.0f} m s.n.m. ({tope:.0f} L/hab·día).")
     else:
         dot_neta = dotacion_neta_maxima(req.altura_msnm)
+        origen = "tope_normativo"
+        # Decisión de diseño (#435, 2026-12-09): sin consumo histórico se usa el tope, pero se dice explícitamente.
+        advertencias.append(
+            f"Se usó el TOPE de la Tabla 1 del Art. 43 ({dot_neta:.0f} L/hab·día) porque no se ingresó una dotación. "
+            "El Art. 43 de la Res. 0330 de 2017 pide determinar la dotación neta con consumos históricos consistentes "
+            "del prestador o del SUI: el tope es el máximo permitido, no el valor de diseño. Con el tope, los caudales "
+            "(Qp, Qmd, Qmh) y lo que se dimensiona con ellos quedan en el límite superior. Ingrese la dotación histórica "
+            "en `dotacion_manual` si la tiene.")
         norma_ref = (
             f"Res. 0330-2017 Art. 43, Tabla 1 — Altura {req.altura_msnm:.0f} "
             f"m s.n.m.: dotación neta máxima {dot_neta:.0f} L/hab/día "
@@ -67,4 +82,6 @@ def calcular_caudales(req: CaudalesRequest) -> CaudalesResponse:
         fmd=fmd,
         fmh=fmh,
         norma_ref=norma_ref,
+        origen_dotacion=origen,
+        advertencias=advertencias,
     )
