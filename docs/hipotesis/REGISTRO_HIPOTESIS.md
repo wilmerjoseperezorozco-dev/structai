@@ -4,13 +4,13 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**87 hipótesis** · DVT: 53 · RVI: 34 · reglas de abstención: 28
+**88 hipótesis** · DVT: 53 · RVI: 35 · reglas de abstención: 28
 
 | Veredicto | n |
 |---|---:|
 | CONFIRMADA | 45 |
 | DESCRIPTIVA | 7 |
-| EN_CONTRA | 4 |
+| EN_CONTRA | 5 |
 | EXPLORATORIA | 1 |
 | NO_CONCLUYENTE | 3 |
 | NO_CONFIRMADA | 23 |
@@ -76,7 +76,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-INDICE-VIAL` | DVT | Índice geomorfométrico (pendiente + TWI + distancia a drenaje) para vías terciarias | NO_CONFIRMADA | No supera a la pendiente sola (ΔAUC −0,095 [−0,386; +0,091]) | #155 | ABSTENERSE | [RESULTADOS_INDICE_VIAL.md](../../scripts/satelite/RESULTADOS_INDICE_VIAL.md) |
 | `DVT-V1` | DVT | La exposición vial a terreno bajo predice viviendas dañadas fuera del Caribe | NO_CONFIRMADA | ρ = 0,00 en 14 departamentos; no mejora la focalización | — | NO_PREDECIR | [RESULTADOS_V1.md](../../scripts/satelite/RESULTADOS_V1.md) |
 
-## Límite documentado de un método o motor (11)
+## Límite documentado de un método o motor (12)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -88,6 +88,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-H3-273` | DVT | Índice de socavación (hidrología + relieve) para puentes averiados | CONFIRMADA | AUC 0,75 [0,70; 0,81]; no supera al historial solo: +0,04 [−0,02; +0,12] | #273 | ADVERTIR | [RESULTADOS_H3_SOCAVACION.md](../../scripts/satelite/RESULTADOS_H3_SOCAVACION.md) |
 | `RVI-292-UMAX` | RVI | Adoptar u_máx = 0,90 bajo gravedad como valor por defecto en zona baja | NO_CONFIRMADA | No adoptar como defecto | #292 | packages/orquestador/src/diseno_edificio_3d.py | [RESULTADOS_292_RESERVA_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292_RESERVA_ZONA_BAJA.md) |
 | `RVI-HE5B-607` | RVI | El diafragma rígido equivale al semirrígido (error < 5 %) en sistemas con muros (muros; pórtico + muros) | EN_CONTRA | Error ≥ 5 % en 376/486 (muros, IC95 [73 %; 81 %]) y 465/486 (pórtico + muros, [93 %; 97 %]); ningún dominio; domina la deriva | #607 | packages/motor-analisis | [RESULTADOS_HE5B_MUROS_607.md](../../packages/motor-analisis/validacion/RESULTADOS_HE5B_MUROS_607.md) |
+| `RVI-HE5B2-607` | RVI | Con métrica normalizada (cortante/basal, deriva/deriva máxima) el diafragma rígido equivale al semirrígido en algún dominio de sistemas con muros | EN_CONTRA | Error ≥ 5 % en 288/486 (muros, IC95 [55 %; 64 %]) y 271/486 (pórtico + muros); held-out nuevo 55 % y 50 %; ningún dominio; no sensible a malla 2×2; todo es deriva | #607 | packages/motor-analisis | [RESULTADOS_HE5B2_MUROS_607.md](../../packages/motor-analisis/validacion/RESULTADOS_HE5B2_MUROS_607.md) |
 | `RVI-328-LIC-M0` | RVI | motor-licuacion v1 frente a 210 casos de Cetin 2018 | NO_CONFIRMADA | Sensibilidad 0,847 con IC superior de no detectados 27 %: no cumple | #328 | — | [RESULTADOS_328_LICUACION_CETIN2018.md](../../docs/memoria_calculo/RESULTADOS_328_LICUACION_CETIN2018.md) |
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
@@ -166,5 +167,5 @@ Se publican en `packages/contrato-motor/contrato_motor/reglas_abstencion.json` y
 | `AB-DVT-INTENSIDAD-A4` | ABSTENERSE | accion ∈ {comparar_pga_sgc_con_aa} | El PGA «esperado» del SGC es otro producto, sin periodo de retorno documentado: no lo comparo con el Aa de la NSR-10. |
 | `AB-DVT-AERO-332` | ADVERTIR | tema ∈ {altura_aeronautica} | La capa de superficies aeronáuticas orienta y no autoriza: no reemplaza el permiso de la Aerocivil ni la licencia de construcción. |
 | `AB-DVT-ACERO-262` | NO_PREDECIR | uso ∈ {pronosticar_precio}; insumo ∈ {acero} | Ningún modelo probado pronostica el precio del acero mejor que «igual al último mes» (#262, #266): doy el rango de variación, no un pronóstico. |
-| `AB-RVI-HE5-274` | ADVERTIR | tema ∈ {diafragma_rigido}; sistema ∈ {muros, combinado, dual} | La equivalencia del diafragma rígido se midió solo en pórticos sin muros (HE5). Con muros (HE5b, #607) no se confirmó: el rígido cambió cortantes o derivas ≥ 5 % en 77 % (muros) y 96 % (pórtico + muros) de los edificios, sobre todo en las columnas lejos de los muros. Use el modelo semirrígido o verifique la deriva de esas columnas. |
+| `AB-RVI-HE5-274` | ADVERTIR | tema ∈ {diafragma_rigido}; sistema ∈ {muros, combinado, dual} | La equivalencia del diafragma rígido se midió solo en pórticos sin muros (HE5). Con muros (HE5b y HE5b2, #607) el rígido reparte bien el cortante entre muros (mediana 1 % del basal), pero subestima la deriva de las columnas lejos de los muros: ≥ 5 % en 59 % (muros) y 56 % (pórtico + muros) de los edificios, peor con 3 pisos, núcleo y losa delgada. Use el modelo semirrígido o verifique la deriva de esas columnas. |
 | `AB-RVI-330-LIC-V2` | ADVERTIR | tema ∈ {licuacion}; magnitud ∈ {mw_menor_7} | Para sismos de Mw < 7 el motor de licuación no está medido (solo 2 sondeos en la base): el resultado no tiene validación en ese rango. |
