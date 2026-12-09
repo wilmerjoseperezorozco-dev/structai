@@ -44,7 +44,7 @@ def ajustar(X, y, off):
         return -nb_ll(y, mu, np.exp(la)).sum()
     th0 = np.zeros(X.shape[1] + 1)
     th0[0] = np.log(max(y.mean(), 1e-3)) - off.mean()
-    r = minimize(nll, th0, method="BFGS", options={"maxiter": 5000, "gtol": 1e-7})
+    r = minimize(nll, th0, method="BFGS", options={"maxiter": 5000, "gtol": 1e-4})
     return r.x[:-1], float(np.exp(r.x[-1])), bool(r.success)
 
 
