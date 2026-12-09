@@ -1778,6 +1778,23 @@
    "motor": null,
    "regla": null,
    "nota": "Preregistrado en #642. Forma débil (parámetro dominante); la forma fuerte (único) falló en la muestra. Núcleo: sensibilidad 0,76. El cociente > 2 de A.3.6.7.2(a) marcó 32 de 514 casos con error ≥ 5 %. Integrar como ADVERTIR requiere un PR aparte con aprobación."
+  },
+  {
+   "id": "RVI-TEORIA-E3-642",
+   "titulo": "Teoría E, prueba E3: R_piso decide el error del diafragma rígido también en plantas irregulares y núcleos reales",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 642,
+   "fuentes": [
+    "packages/motor-analisis/validacion/RESULTADOS_TEORIA_E3.md",
+    "packages/motor-analisis/validacion/teoria_e3_irregular.py"
+   ],
+   "veredicto": "EN_CONTRA",
+   "efecto": "512 edificios (L, abertura, núcleo excéntrico, muros asimétricos): AUC 0,571 [0,511; 0,629]; exactitud balanceada 0,683; el cociente A.3.6.7.2(a) con modelo semirrígido tampoco (0,612)",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": "Preregistrado en #642 (comentario 7553219857). El fallo se concentra en los muros asimétricos (una sola línea de muros por dirección: la viga equivalente es un mecanismo). Exploratorio sin ellos: AUC 0,938. La advertencia R_piso queda solo para plantas regulares; en irregulares, abstención."
   }
  ],
  "fuentes_sin_hipotesis": {}
