@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
 import localFont from "next/font/local";
 import "./globals.css";
+import AvisoMantenimiento from "@/components/AvisoMantenimiento";
 
 // Fuentes servidas desde el repositorio (src/app/fonts, SIL OFL 1.1; ver fonts/FUENTES.md) en vez de
 // next/font/google: la descarga desde Google en cada compilación fallaba de forma intermitente en Vercel.
@@ -134,6 +135,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="h-full font-sans">
+        <AvisoMantenimiento />
         {children}
         <Analytics />
         {UMAMI_ID && UMAMI_SRC ? (
