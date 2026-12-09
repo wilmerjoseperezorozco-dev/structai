@@ -4,13 +4,13 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**88 hipótesis** · DVT: 53 · RVI: 35 · reglas de abstención: 28
+**89 hipótesis** · DVT: 54 · RVI: 35 · reglas de abstención: 28
 
 | Veredicto | n |
 |---|---:|
 | CONFIRMADA | 45 |
 | DESCRIPTIVA | 7 |
-| EN_CONTRA | 5 |
+| EN_CONTRA | 6 |
 | EXPLORATORIA | 1 |
 | NO_CONCLUYENTE | 3 |
 | NO_CONFIRMADA | 23 |
@@ -93,12 +93,13 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (30)
+## Resultado informativo (no cambia el comportamiento) (31)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-DEM30-350` | DVT | El relieve a 30 m mejora la susceptibilidad andina frente a 90 m | EN_CONTRA | Δ = −0,009 [−0,014; −0,003]: empeora levemente | #350 | — | [RESULTADOS_RESOLUCION_DEM_350.md](../../scripts/satelite/RESULTADOS_RESOLUCION_DEM_350.md) |
 | `DVT-H3-LOG` | DVT | Variables en logaritmo mejoran la susceptibilidad a movimientos en masa | CONFIRMADA | ΔAUC +0,015 [+0,006; +0,029] | — | — | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
+| `DVT-PA2-629` | DVT | Teoría A, P-A2: la fracción en microcuencas torrenciales explica las crecientes súbitas del Caribe y la pendiente media municipal no | EN_CONTRA | Held-out 2023–24 (26 días-evento): pendiente municipal ΔLL +7,21 [2,30; 12,98]; F_torr +5,53 [1,50; 10,40]; ambas mejoran (Holm); Spearman 0,86 | #629 | — | [RESULTADOS_PA2_ARROYOS_629.md](../../scripts/satelite/RESULTADOS_PA2_ARROYOS_629.md) |
 | `DVT-SIMMA-DET` | DVT | Amenaza por movimientos en masa a mayor detalle con SIMMA | DESCRIPTIVA | Inventario de detalle; sin validación | — | — | [RESULTADOS_SIMMA_DETALLE.md](../../scripts/satelite/RESULTADOS_SIMMA_DETALLE.md) |
 | `DVT-BARRIDO-CARIBE` | DVT | Barrido exploratorio de relaciones municipales del Caribe | EXPLORATORIA | 39 candidatos y 3 hipótesis para preregistrar | — | — | [RESULTADOS_BARRIDO_CARIBE.md](../../scripts/satelite/RESULTADOS_BARRIDO_CARIBE.md) |
 | `DVT-ESA-CCI` | DVT | Cobertura de la humedad del suelo ESA CCI sobre Colombia | DESCRIPTIVA | Barranquilla 99 % de días con dato; vacíos en selva y relieve sin causa verificada | — | — | [RESULTADOS_ESA_CCI_COBERTURA.md](../../scripts/satelite/RESULTADOS_ESA_CCI_COBERTURA.md) |

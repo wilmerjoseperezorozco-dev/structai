@@ -1727,6 +1727,23 @@
    "motor": null,
    "regla": null,
    "nota": "Herramienta de verificación, no motor. Pendiente de Wilmer: en_borde_dominio cerca de Df/B = 1 y (N1)60cs = 30."
+  },
+  {
+   "id": "DVT-PA2-629",
+   "titulo": "Teoría A, P-A2: la fracción en microcuencas torrenciales explica las crecientes súbitas del Caribe y la pendiente media municipal no",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 629,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_PA2_ARROYOS_629.md",
+    "scripts/satelite/pa2_analisis.py"
+   ],
+   "veredicto": "EN_CONTRA",
+   "efecto": "Held-out 2023–24 (26 días-evento): pendiente municipal ΔLL +7,21 [2,30; 12,98]; F_torr +5,53 [1,50; 10,40]; ambas mejoran (Holm); Spearman 0,86",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Preregistrado en #629 (comentario 7540331969). El relieve sí explica las crecientes súbitas por encima de la lluvia (P48 ≥ 50 mm) y la población, pero la escala de la medición no importó: la condición 2 de la teoría A no discriminó. La acción sobre la teoría depende de P-A1 (#603)."
   }
  ],
  "fuentes_sin_hipotesis": {}
