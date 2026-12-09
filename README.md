@@ -11,7 +11,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 ![Motores](https://img.shields.io/badge/motores-25-b45309)
 ![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-2%20210-15803d)
-![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20preregistradas-93-7c3aed)
+![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-93-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
 
@@ -22,8 +22,8 @@
 StructAI es una plataforma de ingeniería civil desarrollada en Colombia, con una agenda de investigación para Sudamérica. Hace tres cosas que casi nunca aparecen juntas:
 
 1. **Calcula con motores deterministas.** Cada número sale de código con ecuación, unidades, supuestos y el numeral de la norma que lo exige. Nunca sale del modelo de lenguaje.
-2. **Sabe cuándo no responder.** El sistema lleva 30 reglas de abstención, aprendidas de hipótesis que fallaron. Cuando falta un dato, StructAI lo pide en vez de inventarlo, y cuando el método se sale de su rango de validez, lo advierte.
-3. **Investiga el territorio con datos satelitales y abiertos.** Cada hipótesis se preregistra antes de mirar los datos y se valida fuera de muestra. Los resultados negativos se publican igual que los positivos.
+2. **Sabe cuándo no responder.** Cuando falta un dato, StructAI lo pide en vez de inventarlo, y cuando el método se sale de su rango de validez, lo advierte. Las hipótesis que fallaron dejaron **30 reglas de abstención registradas**. Hoy **3 se aplican en los motores** (caudal regional, licuación con Mw < 7 y R_piso) y el resto está en integración ([#656](https://github.com/wilmerjoseperezorozco-dev/structai/issues/656)).
+3. **Investiga el territorio con datos satelitales y abiertos.** Las hipótesis confirmatorias se preregistran antes de mirar los datos y se validan fuera de muestra; las exploratorias y descriptivas se marcan como tales en el registro. Los resultados negativos se publican igual que los positivos.
 
 > **Piloto en producción.** StructAI orienta la evaluación de alternativas y la revisión técnica. La verificación y la firma del diseño corresponden al profesional responsable.
 
