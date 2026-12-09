@@ -1,0 +1,42 @@
+# Imagen del API para AWS Lambda (contenedor + Lambda Web Adapter).
+#
+# Es la misma app que apps/api/Dockerfile (Cloud Run): FastAPI + uvicorn sin cambios. El adaptador
+# (extensión oficial de AWS, awslabs/aws-lambda-web-adapter) traduce los eventos de Lambda a HTTP
+# contra uvicorn en el puerto 8000. Diferencias con la imagen de Cloud Run, todas por Lambda:
+#   - torch CPU (el wheel por defecto de PyPI trae CUDA, varios GB; Lambda limita la imagen a 10 GB);
+#   - modelos de Hugging Face horneados en /opt/hf y modo offline: en Lambda el disco es de solo
+#     lectura salvo /tmp y el usuario no es root;
+#   - HOME y cachés en /tmp.
+# Construir desde la raíz del repo:  docker build -f apps/api/Dockerfile.lambda -t structai-api-lambda .
+FROM python:3.11-slim
+
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1 /lambda-adapter /opt/extensions/lambda-adapter
+
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY . .
+WORKDIR /app/apps/api
+
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir -r requirements.txt
+
+ENV HF_HOME=/opt/hf
+RUN python -c "from sentence_transformers import SentenceTransformer, CrossEncoder; SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2'); CrossEncoder('cross-encoder/mmarco-mMiniLMv2-L12-H384-v1')" \
+    && chmod -R a+rX /opt/hf /app
+
+ENV HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1 \
+    HOME=/tmp \
+    XDG_CACHE_HOME=/tmp/.cache \
+    MPLCONFIGDIR=/tmp/mpl \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    ENV=production \
+    PORT=8000 \
+    AWS_LWA_PORT=8000 \
+    AWS_LWA_READINESS_CHECK_PATH=/health \
+    AWS_LWA_ASYNC_INIT=true
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
