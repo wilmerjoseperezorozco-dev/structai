@@ -41,5 +41,5 @@
 
 - **Forma débil, no validada:** es una sola región, de un solo país, con datos de reporte. La generalización fuera de Colombia exige una tercera prueba, según el prerregistro.
 - **Antecedente:** la teoría A original está ARCHIVADA (P-A1 se cumplió en #603 y P-A2 falló en #637). A-v2 es una formulación nueva, prerregistrada aparte; su resultado no reabre la teoría A.
-- **Propuesta (necesita aprobación de Wilmer; nada pasa a motores sin ella):** una regla ADVERTIR para los modelos territoriales: «antes de agregar una capa, identifique qué mecanismo físico nuevo representa».
+- **Propuesta (necesita aprobación de Wilmer; nada pasa a motores sin ella):** una regla ADVERTIR para los modelos territoriales: «antes de agregar una capa, identifique qué mecanismo físico nuevo representa». **Aprobada por Wilmer el 2026-12-09** como regla de solo registro (metodológica; ningún endpoint agrega capas).
 - **Uso:** ningún resultado de este análisis sirve para decir que un lugar es seguro.

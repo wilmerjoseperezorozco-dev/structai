@@ -4,7 +4,7 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**94 hipótesis** · DVT: 56 · RVI: 38 · reglas de abstención: 30
+**94 hipótesis** · DVT: 56 · RVI: 38 · reglas de abstención: 31
 
 | Veredicto | n |
 |---|---:|
@@ -101,7 +101,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
-| `DVT-AV2-631` | DVT | Teoría A-v2: una segunda medida del mismo mecanismo físico (F_torr) no agrega información sobre la pendiente municipal para crecientes súbitas en la región Andina | CONFIRMADA | Andina, held-out 2023–24 (261 días-evento): relieve ΔLL +25,10 [13,74; 36,71]; F_torr sobre la pendiente g = 0,00016 nats/día-evento [−0,00007; 0,00039] < δ 0,05 (SATURA); Spearman 0,46. Réplicas Pacífica y Orinoquía NO EVALUABLES (el relieve no mejora) | #631 | — | [RESULTADOS_AV2_SATURACION.md](../../scripts/satelite/RESULTADOS_AV2_SATURACION.md) |
+| `DVT-AV2-631` | DVT | Teoría A-v2: una segunda medida del mismo mecanismo físico (F_torr) no agrega información sobre la pendiente municipal para crecientes súbitas en la región Andina | CONFIRMADA | Andina, held-out 2023–24 (261 días-evento): relieve ΔLL +25,10 [13,74; 36,71]; F_torr sobre la pendiente g = 0,00016 nats/día-evento [−0,00007; 0,00039] < δ 0,05 (SATURA); Spearman 0,46. Réplicas Pacífica y Orinoquía NO EVALUABLES (el relieve no mejora) | #631 | ADVERTIR | [RESULTADOS_AV2_SATURACION.md](../../scripts/satelite/RESULTADOS_AV2_SATURACION.md) |
 | `DVT-DEM30-350` | DVT | El relieve a 30 m mejora la susceptibilidad andina frente a 90 m | EN_CONTRA | Δ = −0,009 [−0,014; −0,003]: empeora levemente | #350 | — | [RESULTADOS_RESOLUCION_DEM_350.md](../../scripts/satelite/RESULTADOS_RESOLUCION_DEM_350.md) |
 | `DVT-H3-LOG` | DVT | Variables en logaritmo mejoran la susceptibilidad a movimientos en masa | CONFIRMADA | ΔAUC +0,015 [+0,006; +0,029] | — | — | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
 | `DVT-PA2-629` | DVT | Teoría A, P-A2: la fracción en microcuencas torrenciales explica las crecientes súbitas del Caribe y la pendiente media municipal no | EN_CONTRA | Held-out 2023–24 (26 días-evento): pendiente municipal ΔLL +7,21 [2,30; 12,98]; F_torr +5,53 [1,50; 10,40]; ambas mejoran (Holm); Spearman 0,86 | #629 | — | [RESULTADOS_PA2_ARROYOS_629.md](../../scripts/satelite/RESULTADOS_PA2_ARROYOS_629.md) |
@@ -175,5 +175,6 @@ Se publican en `packages/contrato-motor/contrato_motor/reglas_abstencion.json` y
 | `AB-DVT-ACERO-262` | NO_PREDECIR | uso ∈ {pronosticar_precio}; insumo ∈ {acero} | Ningún modelo probado pronostica el precio del acero mejor que «igual al último mes» (#262, #266): doy el rango de variación, no un pronóstico. |
 | `AB-RVI-HE5-274` | ADVERTIR | tema ∈ {diafragma_rigido}; sistema ∈ {muros, combinado, dual} | La equivalencia del diafragma rígido se midió solo en pórticos sin muros (HE5). Con muros (HE5b y HE5b2, #607) el rígido reparte bien el cortante entre muros (mediana 1 % del basal), pero subestima la deriva de las columnas lejos de los muros: ≥ 5 % en 59 % (muros) y 56 % (pórtico + muros) de los edificios, peor con 3 pisos, núcleo y losa delgada. Use el modelo semirrígido o verifique la deriva de esas columnas. |
 | `AB-RVI-330-LIC-V2` | ADVERTIR | tema ∈ {licuacion}; magnitud ∈ {mw_menor_7} | Para sismos de Mw < 7 el motor de licuación no está medido (solo 2 sondeos en la base): el resultado no tiene validación en ese rango. |
+| `AB-DVT-AV2-631` | ADVERTIR | tema ∈ {modelo_territorial_capas} | Antes de agregar una capa a un modelo territorial, identifique qué mecanismo físico nuevo representa: en la región Andina, F_torr no agregó información sobre la pendiente municipal para crecientes súbitas porque mide el mismo mecanismo (teoría A-v2, forma débil, una región). |
 | `AB-RVI-TEORIA-E-642` | ADVERTIR | tema ∈ {diafragma_rigido_r_piso}; planta ∈ {regular} | R_piso es un tamizaje en plantas regulares (teoría E, AUC 0,951 en edificios simulados nuevos): orienta cuándo modelar el diafragma semirrígido, pero no reemplaza la verificación de NSR-10 A.3.6.7.2 (a); entre 1 de cada 8 y 1 de cada 4 casos con error ≥ 5 % quedan bajo el umbral (E1 y control de E4). |
 | `AB-RVI-TEORIA-E3-642` | ABSTENERSE | tema ∈ {diafragma_rigido_r_piso}; planta ∈ {irregular} | En plantas con irregularidades de la Tabla A.3-6 no doy R_piso: en la prueba E3 (512 edificios) no discriminó el error del diafragma rígido (AUC 0,571, #644). Modele el diafragma semirrígido y aplique A.3.6.7.2 (a). |

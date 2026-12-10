@@ -1787,8 +1787,17 @@
    "efecto": "Andina, held-out 2023–24 (261 días-evento): relieve ΔLL +25,10 [13,74; 36,71]; F_torr sobre la pendiente g = 0,00016 nats/día-evento [−0,00007; 0,00039] < δ 0,05 (SATURA); Spearman 0,46. Réplicas Pacífica y Orinoquía NO EVALUABLES (el relieve no mejora)",
    "destino": "INFORMATIVA",
    "motor": null,
-   "regla": null,
-   "nota": "Forma débil, no validada: una región, datos de reporte UNGRD; M_ambos de la Andina marcado como no convergido (LL de calibración igual a M_mun, declarado). Propuesta pendiente de Wilmer: regla ADVERTIR «antes de agregar una capa, identifique qué mecanismo físico nuevo representa». No reabre la teoría A (archivada)."
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "modelo_territorial_capas"
+     ]
+    },
+    "mensaje": "Antes de agregar una capa a un modelo territorial, identifique qué mecanismo físico nuevo representa: en la región Andina, F_torr no agregó información sobre la pendiente municipal para crecientes súbitas porque mide el mismo mecanismo (teoría A-v2, forma débil, una región).",
+    "solo_registro": "Regla metodológica para quien construye modelos territoriales (scripts de investigación); ningún endpoint agrega capas en ejecución. Aprobada por Wilmer el 2026-12-09."
+   },
+   "nota": "Forma débil, no validada: una región, datos de reporte UNGRD; M_ambos de la Andina marcado como no convergido (LL de calibración igual a M_mun, declarado). Regla ADVERTIR «antes de agregar una capa, identifique qué mecanismo físico nuevo representa» aprobada por Wilmer el 2026-12-09 (solo registro, metodológica). No reabre la teoría A (archivada)."
   },
   {
    "id": "DVT-RESCATE-603",

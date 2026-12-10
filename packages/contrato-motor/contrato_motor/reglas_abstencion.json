@@ -511,6 +511,21 @@
    "issue": 330
   },
   {
+   "id": "AB-DVT-AV2-631",
+   "hipotesis": "DVT-AV2-631",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "tema": [
+     "modelo_territorial_capas"
+    ]
+   },
+   "mensaje": "Antes de agregar una capa a un modelo territorial, identifique qué mecanismo físico nuevo representa: en la región Andina, F_torr no agregó información sobre la pendiente municipal para crecientes súbitas porque mide el mismo mecanismo (teoría A-v2, forma débil, una región).",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "Andina, held-out 2023–24 (261 días-evento): relieve ΔLL +25,10 [13,74; 36,71]; F_torr sobre la pendiente g = 0,00016 nats/día-evento [−0,00007; 0,00039] < δ 0,05 (SATURA); Spearman 0,46. Réplicas Pacífica y Orinoquía NO EVALUABLES (el relieve no mejora)",
+   "fuente": "scripts/satelite/RESULTADOS_AV2_SATURACION.md",
+   "issue": 631
+  },
+  {
    "id": "AB-RVI-TEORIA-E-642",
    "hipotesis": "RVI-TEORIA-E-642",
    "accion": "ADVERTIR",
