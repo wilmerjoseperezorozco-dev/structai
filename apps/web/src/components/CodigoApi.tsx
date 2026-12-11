@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Copy, X } from "lucide-react";
 import clsx from "clsx";
 
-// Ventana de la portada: la misma viga calculada desde cinco lenguajes contra la API pública (#210).
+// Ventana de la portada: una viga calculada desde Python contra la API pública (#210).
 // El cuerpo y la respuesta son reales: salen de correr POST /v1/concreto/viga con este mismo ejemplo
 // (apps/api/tests/test_router_concreto_elementos.py, caso VIGA). Si cambia el motor, hay que volver a correrlo y
 // actualizar RESPUESTA; no se escriben cifras a mano.
@@ -12,36 +12,9 @@ import clsx from "clsx";
 const API = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 const RUTA = "/v1/concreto/viga";
 
-const CUERPO =
-  '{"b_mm":300,"h_mm":500,"nivel":"DMI","recubrimiento_mm":40,' +
-  '"materiales":{"fc_mpa":21,"fy_mpa":420,"fyt_mpa":420},' +
-  '"demanda":{"luz_libre_m":5.6,"m_neg_apoyo_kn_m":120,"m_pos_apoyo_kn_m":0,' +
-  '"m_pos_vano_kn_m":90,"v_max_kn":110,"v_gravedad_kn":110,"w_gravedad_kn_m":36,"v_centro_kn":80}}';
-
 type Lenguaje = { id: string; nombre: string; codigo: string };
 
 const LENGUAJES: Lenguaje[] = [
-  {
-    id: "ts",
-    nombre: "TypeScript",
-    codigo: `const viga = {
-  b_mm: 300, h_mm: 500, nivel: "DMI", recubrimiento_mm: 40,
-  materiales: { fc_mpa: 21, fy_mpa: 420, fyt_mpa: 420 },
-  demanda: { luz_libre_m: 5.6, m_neg_apoyo_kn_m: 120, m_pos_apoyo_kn_m: 0,
-             m_pos_vano_kn_m: 90, v_max_kn: 110, v_gravedad_kn: 110,
-             w_gravedad_kn_m: 36, v_centro_kn: 80 },
-};
-
-const r = await fetch("${API}${RUTA}", {
-  method: "POST",
-  headers: { "Content-Type": "application/json",
-             Authorization: \`Bearer \${token}\` },
-  body: JSON.stringify(viga),
-});
-const { valor } = await r.json();
-for (const v of valor.armados[0].verificaciones)
-  console.log(v.cumple ? "✓" : "✗", v.nombre, v.norma);`,
-  },
   {
     id: "py",
     nombre: "Python",
@@ -59,56 +32,6 @@ r = requests.post("${API}${RUTA}", json=viga,
                   headers={"Authorization": f"Bearer {os.environ['STRUCTAI_TOKEN']}"})
 for v in r.json()["valor"]["armados"][0]["verificaciones"]:
     print("✓" if v["cumple"] else "✗", v["nombre"], v["norma"])`,
-  },
-  {
-    id: "java",
-    nombre: "Java",
-    codigo: `import java.net.URI;
-import java.net.http.*;
-
-var cuerpo = """
-    ${CUERPO}""";
-
-var pedido = HttpRequest.newBuilder(URI.create("${API}${RUTA}"))
-    .header("Content-Type", "application/json")
-    .header("Authorization", "Bearer " + System.getenv("STRUCTAI_TOKEN"))
-    .POST(HttpRequest.BodyPublishers.ofString(cuerpo))
-    .build();
-
-var respuesta = HttpClient.newHttpClient()
-    .send(pedido, HttpResponse.BodyHandlers.ofString());
-System.out.println(respuesta.body());`,
-  },
-  {
-    id: "cpp",
-    nombre: "C++",
-    codigo: `#include <curl/curl.h>
-#include <cstdlib>
-#include <string>
-
-int main() {
-  const std::string cuerpo = R"(${CUERPO})";
-  const std::string clave = std::string("Authorization: Bearer ")
-                          + std::getenv("STRUCTAI_TOKEN");
-
-  CURL* c = curl_easy_init();
-  curl_slist* h = curl_slist_append(nullptr, "Content-Type: application/json");
-  h = curl_slist_append(h, clave.c_str());
-  curl_easy_setopt(c, CURLOPT_URL, "${API}${RUTA}");
-  curl_easy_setopt(c, CURLOPT_HTTPHEADER, h);
-  curl_easy_setopt(c, CURLOPT_POSTFIELDS, cuerpo.c_str());
-  curl_easy_perform(c);  // la respuesta JSON sale por stdout
-  curl_slist_free_all(h);
-  curl_easy_cleanup(c);
-}`,
-  },
-  {
-    id: "curl",
-    nombre: "cURL",
-    codigo: `curl -X POST ${API}${RUTA} \\
-  -H "Authorization: Bearer $STRUCTAI_TOKEN" \\
-  -H "Content-Type: application/json" \\
-  -d '${CUERPO}'`,
   },
 ];
 
@@ -150,10 +73,9 @@ function Resaltado({ codigo }: { codigo: string }) {
 }
 
 export function CodigoApi() {
-  const [lenguaje, setLenguaje] = useState(LENGUAJES[0].id);
   const [caso, setCaso] = useState<"cumple" | "abstiene">("cumple");
   const [copiado, setCopiado] = useState(false);
-  const actual = LENGUAJES.find((l) => l.id === lenguaje) ?? LENGUAJES[0];
+  const actual = LENGUAJES[0];
 
   const copiar = () => {
     navigator.clipboard?.writeText(actual.codigo).then(() => {
@@ -166,25 +88,7 @@ export function CodigoApi() {
     <div className="overflow-hidden rounded-2xl border border-[#1E3A66] bg-[#0B1A30] text-[#DCE6F5] shadow-[0_30px_60px_-30px_rgba(19,41,75,0.55)]">
       {/* Pestañas de lenguaje */}
       <div className="flex items-center justify-between gap-2 border-b border-[#1E3A66] px-2">
-        <div role="tablist" aria-label="Lenguaje del ejemplo" className="flex overflow-x-auto">
-          {LENGUAJES.map((l) => (
-            <button
-              key={l.id}
-              role="tab"
-              type="button"
-              aria-selected={l.id === lenguaje}
-              onClick={() => setLenguaje(l.id)}
-              className={clsx(
-                "whitespace-nowrap border-b-2 px-3 py-2.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F5B97F]",
-                l.id === lenguaje
-                  ? "border-[#E07A1F] text-white"
-                  : "border-transparent text-[#8FA3C2] hover:text-white"
-              )}
-            >
-              {l.nombre}
-            </button>
-          ))}
-        </div>
+        <p className="px-2 py-2.5 text-xs font-medium text-white">Python</p>
         <button
           type="button"
           onClick={copiar}

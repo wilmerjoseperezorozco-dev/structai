@@ -108,7 +108,7 @@ export function Hero() {
             </div>
           </header>
 
-          {/* Hero: RVI + DVT a la izquierda, la misma viga calculada desde cinco lenguajes a la derecha */}
+          {/* Hero: RVI + DVT a la izquierda, una viga calculada desde Python a la derecha */}
           <div className="grid items-start gap-10 px-5 pb-12 pt-8 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
             <div>
               <h1 className="font-display text-[3.4rem] font-semibold leading-none tracking-tight text-navy-900 sm:text-7xl">
