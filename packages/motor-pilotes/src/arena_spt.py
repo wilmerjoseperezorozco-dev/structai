@@ -33,7 +33,8 @@ import math
 from dataclasses import dataclass
 from typing import Literal, Optional, Sequence
 
-from .axial import FS_FRICCION_DRENADO, FS_PUNTA, Combinacion, Pilote, _tramos, exigir
+from .axial import (FS_FRICCION_DRENADO, FS_PUNTA, Combinacion, Pilote, _tramos, _validar_nivel_freatico,
+                    _validar_pilote, es_magnitud, exigir)
 
 _REF = "CCP-14 §10.4.6.2.4 / §10.7.3.8.6g / §10.8.3.5.2"
 CN_MAX = 2.0
@@ -88,13 +89,16 @@ def _validar(estratos: Sequence[EstratoSPT], pilote: Pilote) -> None:
     for i, e in enumerate(estratos):
         for nombre in ("espesor_m", "gamma_kn_m3", "n60"):
             v = getattr(e, nombre)
-            if not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):
+            if not (es_magnitud(v) and v > 0):                   # #1021: True no es 1
                 _falla(f"Estrato {i}: {nombre} debe ser positivo; se recibió {v!r}")
+        if e.gamma_sat_kn_m3 is not None and not es_magnitud(e.gamma_sat_kn_m3):
+            _falla(f"Estrato {i}: gamma_sat_kn_m3 debe ser un número finito (no booleano); se recibió {e.gamma_sat_kn_m3!r}")
         if e.suelo not in ("arena", "limo_no_plastico", "grava"):
             _falla(f"Estrato {i}: suelo '{e.suelo}' no reconocido (arena, limo_no_plastico o grava)")
         if pilote.tipo == "excavado" and e.suelo == "limo_no_plastico":
             _falla(f"Estrato {i}: el método β del CCP-14 §10.8.3.5.2 es para arena y grava; limo próximamente")
-    if not (pilote.ancho_m > 0 and pilote.longitud_m > pilote.ancho_m):
+    _validar_pilote(pilote)
+    if not pilote.longitud_m > pilote.ancho_m:
         _falla("Se requiere longitud > ancho > 0")
 
 
@@ -136,8 +140,7 @@ def capacidad_spt(estratos: Sequence[EstratoSPT], pilote: Pilote, *, nivel_freat
                   combinacion: Combinacion) -> dict:
     """Capacidad última y admisible a compresión (kN) de un pilote individual en suelo granular con SPT."""
     _validar(estratos, pilote)
-    if nivel_freatico_m is not None and nivel_freatico_m < 0:
-        _falla("El nivel freático no puede ser negativo (z medido desde la superficie)")
+    _validar_nivel_freatico(nivel_freatico_m)
     fs_punta = exigir(combinacion, FS_PUNTA, "NSR-10 Tabla H.4.7-1", "Combinación de carga")
     fs_fuste = exigir(combinacion, FS_FRICCION_DRENADO, "NSR-10 Tabla H.2.4-1 (FSBM)", "Combinación de carga")
     L, D, p = pilote.longitud_m, pilote.ancho_m, pilote.perimetro_m

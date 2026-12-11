@@ -6,6 +6,7 @@ Referencias: Terzaghi (1943); NSR-10 Título H (H.4.9) para los límites de asen
 from __future__ import annotations
 
 import math
+import numbers
 
 import numpy as np
 from scipy.optimize import brentq
@@ -21,12 +22,21 @@ def _requerir(condicion: bool, mensaje: str) -> None:
         raise ValueError(f"{mensaje} ({_REF}).")
 
 
+def _magnitud(v: object) -> bool:
+    """Real finito y no booleano (#694, #697): True no es 1 y cv = +inf no es un material."""
+    return isinstance(v, numbers.Real) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def _exigir_finitos(**valores: object) -> None:
+    for nombre, v in valores.items():
+        _requerir(_magnitud(v), f"{nombre} debe ser un número real finito (no booleano); se recibió {v!r}")
+
+
 def asentamiento_primario(*, cc: float, cr: float, e0: float, espesor_m: float, sigma0_kpa: float,
                           delta_kpa: float, sigma_p_kpa: float) -> float:
     """Asentamiento primario (m) de un estrato de arcilla. Todos los parámetros son obligatorios."""
-    for nombre, v in (("cc", cc), ("cr", cr), ("e0", e0), ("espesor", espesor_m), ("σ'0", sigma0_kpa),
-                      ("Δσ", delta_kpa), ("σ'p", sigma_p_kpa)):
-        _requerir(math.isfinite(v), f"{nombre} debe ser finito")
+    _exigir_finitos(cc=cc, cr=cr, e0=e0, espesor_m=espesor_m, sigma0_kpa=sigma0_kpa, delta_kpa=delta_kpa,
+                    sigma_p_kpa=sigma_p_kpa)
     _requerir(cc > 0, "El índice de compresión Cc debe ser positivo")
     _requerir(0 <= cr <= cc, "El índice de recompresión Cr debe cumplir 0 ≤ Cr ≤ Cc")
     _requerir(e0 > 0, "La relación de vacíos inicial e0 debe ser positiva")
@@ -45,7 +55,7 @@ def asentamiento_primario(*, cc: float, cr: float, e0: float, espesor_m: float, 
 
 def grado_consolidacion(tv: float) -> float:
     """Grado medio de consolidación U(Tv) de Terzaghi para drenaje doble o simple (Tv usa la trayectoria Hdr)."""
-    _requerir(math.isfinite(tv) and tv >= 0, "El factor de tiempo Tv debe ser ≥ 0")
+    _requerir(_magnitud(tv) and tv >= 0, "El factor de tiempo Tv debe ser finito y ≥ 0")
     if tv == 0:
         return 0.0
     if tv < _TV_CORTO:
@@ -55,6 +65,7 @@ def grado_consolidacion(tv: float) -> float:
 
 
 def factor_tiempo(cv_m2_dia: float, t_dias: float, hdr_m: float) -> float:
+    _exigir_finitos(cv_m2_dia=cv_m2_dia, t_dias=t_dias, hdr_m=hdr_m)
     _requerir(cv_m2_dia > 0, "El coeficiente de consolidación cv debe ser positivo")
     _requerir(hdr_m > 0, "La trayectoria de drenaje Hdr debe ser positiva")
     _requerir(t_dias >= 0, "El tiempo no puede ser negativo")
@@ -63,6 +74,7 @@ def factor_tiempo(cv_m2_dia: float, t_dias: float, hdr_m: float) -> float:
 
 def tiempo_para_grado(grado: float, *, cv_m2_dia: float, hdr_m: float) -> float:
     """Días necesarios para alcanzar un grado de consolidación (0 < U < 1), por raíz de U(Tv) − U con brentq."""
+    _exigir_finitos(grado=grado, cv_m2_dia=cv_m2_dia, hdr_m=hdr_m)       # #694: cv = +inf daba t90 = 0 días
     _requerir(0.0 < grado < 1.0, "El grado de consolidación debe estar en (0, 1)")
     _requerir(cv_m2_dia > 0, "El coeficiente de consolidación cv debe ser positivo")
     _requerir(hdr_m > 0, "La trayectoria de drenaje Hdr debe ser positiva")

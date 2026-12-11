@@ -19,6 +19,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.entradas import EnteroEstricto, MagnitudFinita  # noqa: E402
 
 from .consolidacion import asentamiento_primario, factor_tiempo, grado_consolidacion, tiempo_para_grado  # noqa: E402
 from .esfuerzos import esfuerzo_2a1, esfuerzo_boussinesq_centro_rect  # noqa: E402
@@ -55,21 +56,21 @@ def _en_banda_df_b(df_m: float, b_m: float) -> bool:
 
 
 class EstratoArcilla(BaseModel):
-    espesor_m: float = Field(..., gt=0)
-    z_medio_m: float = Field(..., gt=0, description="Profundidad del punto medio bajo la base de la zapata")
-    sigma0_kpa: float = Field(..., gt=0, description="Esfuerzo efectivo vertical inicial en el punto medio")
-    sigma_p_kpa: float = Field(..., gt=0, description="Presión de preconsolidación (= σ'0 si es normalmente consolidada)")
-    cc: float = Field(..., gt=0)
-    cr: float = Field(..., ge=0)
-    e0: float = Field(..., gt=0)
-    cv_m2_dia: float = Field(..., gt=0)
-    hdr_m: float = Field(..., gt=0, description="Trayectoria de drenaje (mitad del espesor con doble drenaje)")
+    espesor_m: MagnitudFinita = Field(..., gt=0)
+    z_medio_m: MagnitudFinita = Field(..., gt=0, description="Profundidad del punto medio bajo la base de la zapata")
+    sigma0_kpa: MagnitudFinita = Field(..., gt=0, description="Esfuerzo efectivo vertical inicial en el punto medio")
+    sigma_p_kpa: MagnitudFinita = Field(..., gt=0, description="Presión de preconsolidación (= σ'0 si es normalmente consolidada)")
+    cc: MagnitudFinita = Field(..., gt=0)
+    cr: MagnitudFinita = Field(..., ge=0)
+    e0: MagnitudFinita = Field(..., gt=0)
+    cv_m2_dia: MagnitudFinita = Field(..., gt=0)
+    hdr_m: MagnitudFinita = Field(..., gt=0, description="Trayectoria de drenaje (mitad del espesor con doble drenaje)")
 
 
 class SolicitudAsentamiento(BaseModel):
-    q_kpa: float = Field(..., gt=0, description="Presión neta aplicada por la zapata")
-    B_m: float = Field(..., gt=0)
-    L_m: Optional[float] = Field(..., description="null = corrida (solo método 2a1)")
+    q_kpa: MagnitudFinita = Field(..., gt=0, description="Presión neta aplicada por la zapata")
+    B_m: MagnitudFinita = Field(..., gt=0)
+    L_m: Optional[MagnitudFinita] = Field(..., description="null = corrida (solo método 2a1)")
     estratos: list[EstratoArcilla] = Field(..., min_length=1, max_length=20)
     metodo: Literal["boussinesq", "2a1"]
     tipo_cimentacion: Literal["aislada", "medianera"]
@@ -122,16 +123,16 @@ def asentamiento_contrato(s: SolicitudAsentamiento) -> ResultadoMotor:
 
 
 class SolicitudPortante(BaseModel):
-    c_kpa: float = Field(..., ge=0)
-    phi_deg: float = Field(..., ge=0, le=45)
-    gamma_kn_m3: float = Field(..., gt=0)
-    B_m: float = Field(..., gt=0)
-    L_m: Optional[float] = Field(..., description="null = corrida")
-    Df_m: float = Field(..., ge=0)
-    nivel_freatico_m: Optional[float] = Field(..., ge=0, description="null = sin nivel freático (queda declarado)")
-    gamma_sat_kn_m3: Optional[float] = Field(default=None, gt=0, description="Obligatorio si hay nivel freático")
-    factor_seguridad: float = Field(..., ge=1.0, allow_inf_nan=False, description="NSR-10 Tabla H.4.7-1")
-    q_aplicada_kpa: float = Field(..., gt=0)
+    c_kpa: MagnitudFinita = Field(..., ge=0)
+    phi_deg: MagnitudFinita = Field(..., ge=0, le=45)
+    gamma_kn_m3: MagnitudFinita = Field(..., gt=0)
+    B_m: MagnitudFinita = Field(..., gt=0)
+    L_m: Optional[MagnitudFinita] = Field(..., description="null = corrida")
+    Df_m: MagnitudFinita = Field(..., ge=0)
+    nivel_freatico_m: Optional[MagnitudFinita] = Field(..., ge=0, description="null = sin nivel freático (queda declarado)")
+    gamma_sat_kn_m3: Optional[MagnitudFinita] = Field(default=None, gt=0, description="Obligatorio si hay nivel freático")
+    factor_seguridad: MagnitudFinita = Field(..., ge=1.0, allow_inf_nan=False, description="NSR-10 Tabla H.4.7-1")
+    q_aplicada_kpa: MagnitudFinita = Field(..., gt=0)
     condicion_carga: Optional[Literal["muerta_viva_normal", "muerta_viva_maxima", "muerta_viva_normal_sismo"]] = Field(
         default=None, description="Si se da, FS debe ser ≥ el mínimo de la Tabla H.4.7-1 para esa condición")
 
@@ -180,15 +181,15 @@ def portante_contrato(s: SolicitudPortante) -> ResultadoMotor:
 
 # ── Asentamiento total a 20 años (H.4.8.4, H.4.9.2) ─────────────────────────────────────────────────────────────────
 class EstratoTotal(EstratoArcilla):
-    c_alfa: Optional[float] = Field(..., ge=0, description="Cα; null = sin compresión secundaria (queda declarado)")
+    c_alfa: Optional[MagnitudFinita] = Field(..., ge=0, description="Cα; null = sin compresión secundaria (queda declarado)")
 
 
 class SolicitudAsentamientoTotal(BaseModel):
-    q_kpa: float = Field(..., gt=0, description="Presión neta aplicada por la zapata")
-    B_m: float = Field(..., gt=0)
-    L_m: float = Field(..., gt=0, description="L ≥ B (rectangular; el inmediato elástico no admite zapata corrida)")
-    es_kpa: float = Field(..., gt=0, description="Módulo elástico del suelo bajo la zapata (inmediato, H.4.8.1)")
-    nu: float = Field(..., ge=0, lt=0.5)
+    q_kpa: MagnitudFinita = Field(..., gt=0, description="Presión neta aplicada por la zapata")
+    B_m: MagnitudFinita = Field(..., gt=0)
+    L_m: MagnitudFinita = Field(..., gt=0, description="L ≥ B (rectangular; el inmediato elástico no admite zapata corrida)")
+    es_kpa: MagnitudFinita = Field(..., gt=0, description="Módulo elástico del suelo bajo la zapata (inmediato, H.4.8.1)")
+    nu: MagnitudFinita = Field(..., ge=0, lt=0.5)
     estratos: list[EstratoTotal] = Field(..., min_length=1, max_length=20)
     metodo: Literal["boussinesq", "2a1"]
     tipo_cimentacion: Literal["aislada", "medianera"]
@@ -260,8 +261,8 @@ def asentamiento_total_contrato(s: SolicitudAsentamientoTotal) -> ResultadoMotor
 
 # ── Asentamiento diferencial y giro (Tabla H.4.9-1, H.4.9.4) ────────────────────────────────────────────────────────
 class Apoyo(BaseModel):
-    x_m: float = Field(..., allow_inf_nan=False, description="Posición del apoyo o columna a lo largo del eje")
-    asentamiento_mm: float = Field(..., ge=0, allow_inf_nan=False)
+    x_m: MagnitudFinita = Field(..., allow_inf_nan=False, description="Posición del apoyo o columna a lo largo del eje")
+    asentamiento_mm: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False)
 
 
 class SolicitudDiferencial(BaseModel):
@@ -310,18 +311,18 @@ def diferencial_contrato(s: SolicitudDiferencial) -> ResultadoMotor:
 
 # ── Consolidación multicapa ─────────────────────────────────────────────────────────────────────────────────────────
 class CapaMulticapa(BaseModel):
-    espesor_m: float = Field(..., gt=0, allow_inf_nan=False)
-    cv_m2_dia: float = Field(..., gt=0, allow_inf_nan=False)
-    mv_kpa_inv: float = Field(..., gt=0, allow_inf_nan=False, description="Coeficiente de compresibilidad volumétrica")
-    delta_sigma_kpa: float = Field(..., ge=0, allow_inf_nan=False)
+    espesor_m: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
+    cv_m2_dia: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
+    mv_kpa_inv: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False, description="Coeficiente de compresibilidad volumétrica")
+    delta_sigma_kpa: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False)
 
 
 class SolicitudMulticapa(BaseModel):
     capas: list[CapaMulticapa] = Field(..., min_length=1, max_length=20)
-    tiempos_dias: list[float] = Field(..., min_length=1, max_length=200)
+    tiempos_dias: list[MagnitudFinita] = Field(..., min_length=1, max_length=200)
     drenaje_superior: bool
     drenaje_inferior: bool
-    nodos_por_capa: int = Field(40, ge=4, le=400)
+    nodos_por_capa: EnteroEstricto = Field(40, ge=4, le=400)
 
 
 def multicapa_contrato(s: SolicitudMulticapa) -> ResultadoMotor:
@@ -345,18 +346,18 @@ def multicapa_contrato(s: SolicitudMulticapa) -> ResultadoMotor:
 
 # ── Monte Carlo del asentamiento primario ───────────────────────────────────────────────────────────────────────────
 class SolicitudMonteCarlo(BaseModel):
-    espesor_m: float = Field(..., gt=0, allow_inf_nan=False)
-    sigma0_kpa: float = Field(..., gt=0, allow_inf_nan=False)
-    delta_kpa: float = Field(..., ge=0, allow_inf_nan=False)
-    sigma_p_kpa: float = Field(..., gt=0, allow_inf_nan=False)
-    cr: float = Field(..., ge=0, allow_inf_nan=False)
-    cc_mediana: float = Field(..., gt=0, allow_inf_nan=False)
-    cc_cv: float = Field(..., ge=0, le=2.0)
-    e0_mediana: float = Field(..., gt=0, allow_inf_nan=False)
-    e0_cv: float = Field(..., ge=0, le=2.0)
-    rho_cc_e0: float = Field(..., ge=-1.0, le=1.0)
-    n: int = Field(10_000, ge=100, le=200_000)
-    semilla: int = Field(..., ge=0)
+    espesor_m: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
+    sigma0_kpa: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
+    delta_kpa: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False)
+    sigma_p_kpa: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
+    cr: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False)
+    cc_mediana: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
+    cc_cv: MagnitudFinita = Field(..., ge=0, le=2.0)
+    e0_mediana: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
+    e0_cv: MagnitudFinita = Field(..., ge=0, le=2.0)
+    rho_cc_e0: MagnitudFinita = Field(..., ge=-1.0, le=1.0)
+    n: EnteroEstricto = Field(10_000, ge=100, le=200_000)
+    semilla: EnteroEstricto = Field(..., ge=0)
     tipo_cimentacion: Literal["aislada", "medianera"]
 
 
@@ -385,19 +386,19 @@ def montecarlo_contrato(s: SolicitudMonteCarlo) -> ResultadoMotor:
 
 # ── Capacidad portante con excentricidad e inclinación (H.4.10) ─────────────────────────────────────────────────────
 class SolicitudPortanteExcentrica(BaseModel):
-    c_kpa: float = Field(..., ge=0, allow_inf_nan=False)
-    phi_deg: float = Field(..., ge=0, le=45)
-    gamma_kn_m3: float = Field(..., gt=0, allow_inf_nan=False)
-    B_m: float = Field(..., gt=0, allow_inf_nan=False)
-    L_m: Optional[float] = Field(..., description="null = corrida (cargas por metro)")
-    Df_m: float = Field(..., ge=0, allow_inf_nan=False)
-    nivel_freatico_m: Optional[float] = Field(..., ge=0)
-    gamma_sat_kn_m3: Optional[float] = Field(default=None, gt=0)
-    V_kn: float = Field(..., gt=0, allow_inf_nan=False, description="Carga vertical (kN; kN/m en corrida)")
-    H_kn: float = Field(..., ge=0, allow_inf_nan=False, description="Carga horizontal en la dirección de B")
-    eB_m: float = Field(..., ge=0, allow_inf_nan=False)
-    eL_m: float = Field(..., ge=0, allow_inf_nan=False)
-    factor_seguridad: float = Field(..., ge=1.0, allow_inf_nan=False)
+    c_kpa: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False)
+    phi_deg: MagnitudFinita = Field(..., ge=0, le=45)
+    gamma_kn_m3: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
+    B_m: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
+    L_m: Optional[MagnitudFinita] = Field(..., description="null = corrida (cargas por metro)")
+    Df_m: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False)
+    nivel_freatico_m: Optional[MagnitudFinita] = Field(..., ge=0)
+    gamma_sat_kn_m3: Optional[MagnitudFinita] = Field(default=None, gt=0)
+    V_kn: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False, description="Carga vertical (kN; kN/m en corrida)")
+    H_kn: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False, description="Carga horizontal en la dirección de B")
+    eB_m: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False)
+    eL_m: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False)
+    factor_seguridad: MagnitudFinita = Field(..., ge=1.0, allow_inf_nan=False)
     condicion_carga: Literal["muerta_viva_normal", "muerta_viva_maxima", "muerta_viva_normal_sismo"]
 
 

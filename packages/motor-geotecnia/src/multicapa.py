@@ -7,6 +7,7 @@ Carga instantánea: u(0) = Δσ de cada capa. Referencia: Terzaghi (1943); NSR-1
 from __future__ import annotations
 
 import math
+import numbers
 from typing import Sequence
 
 import numpy as np
@@ -22,22 +23,30 @@ def _requerir(condicion: bool, mensaje: str) -> None:
         raise ValueError(f"{mensaje} ({_REF}).")
 
 
+def _magnitud(v: object) -> bool:
+    """Real finito y no booleano (#697): True no es 1 m, 1 m²/día ni 1 día."""
+    return isinstance(v, numbers.Real) and not isinstance(v, bool) and math.isfinite(v)
+
+
 def consolidacion_multicapa(capas: Sequence[dict], *, tiempos_dias: Sequence[float], drenaje_superior: bool,
                             drenaje_inferior: bool, nodos_por_capa: int) -> dict:
     """capas de arriba hacia abajo: espesor_m, cv_m2_dia, mv_kpa_inv, delta_sigma_kpa. Devuelve grado y asentamiento(t)."""
     _requerir(drenaje_superior or drenaje_inferior, "Se requiere al menos un borde con drenaje")
     _requerir(1 <= len(capas) <= _MAX_CAPAS, f"Se admiten entre 1 y {_MAX_CAPAS} capas")
-    _requerir(isinstance(nodos_por_capa, int) and 4 <= nodos_por_capa <= _MAX_NODOS,
-              f"nodos_por_capa debe estar entre 4 y {_MAX_NODOS}")
-    t = np.asarray(list(tiempos_dias), dtype=float)
-    _requerir(t.size >= 1 and bool(np.all(np.isfinite(t))) and bool(np.all(t >= 0)) and bool(np.all(np.diff(t) > 0)),
+    _requerir(isinstance(nodos_por_capa, int) and not isinstance(nodos_por_capa, bool)
+              and 4 <= nodos_por_capa <= _MAX_NODOS, f"nodos_por_capa debe ser un entero entre 4 y {_MAX_NODOS}")
+    tiempos = list(tiempos_dias)
+    _requerir(all(_magnitud(x) for x in tiempos),                 # #697: antes de convertir, [True] pasaba como [1.0]
+              f"Los tiempos deben ser números reales finitos (no booleanos); se recibió {tiempos!r}")
+    t = np.asarray(tiempos, dtype=float)
+    _requerir(t.size >= 1 and bool(np.all(t >= 0)) and bool(np.all(np.diff(t) > 0)),
               "Los tiempos deben ser finitos, no negativos y estrictamente crecientes")
     dz, kp, mv, u0 = [], [], [], []
     for c in capas:
         h, cv, m, d = c["espesor_m"], c["cv_m2_dia"], c["mv_kpa_inv"], c["delta_sigma_kpa"]
         for nombre, v in (("espesor", h), ("cv", cv), ("mv", m)):
-            _requerir(math.isfinite(v) and v > 0, f"{nombre} de la capa debe ser finito y positivo; se recibió {v!r}")
-        _requerir(math.isfinite(d) and d >= 0, f"Δσ de la capa debe ser finito y no negativo; se recibió {d!r}")
+            _requerir(_magnitud(v) and v > 0, f"{nombre} de la capa debe ser finito y positivo; se recibió {v!r}")
+        _requerir(_magnitud(d) and d >= 0, f"Δσ de la capa debe ser finito y no negativo; se recibió {d!r}")
         dz += [h / nodos_por_capa] * nodos_por_capa
         kp += [cv * m] * nodos_por_capa          # k/γw
         mv += [m] * nodos_por_capa

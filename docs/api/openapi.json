@@ -8415,7 +8415,9 @@
      },
      "relacion_tirante_max": {
       "default": 0.75,
-      "description": "Relación máxima d/D de lámina (RAS D.3.4: máx 0.75 para saneamiento)",
+      "description": "Relación máxima d/D de lámina, en (0, 1). Por defecto 0.75 (RAS D.3.4 para saneamiento); un valor mayor queda advertido en la salida, no se acepta en silencio (#1022)",
+      "exclusiveMaximum": 1.0,
+      "exclusiveMinimum": 0.0,
       "title": "Relacion Tirante Max",
       "type": "number"
      }
@@ -8467,6 +8469,16 @@
      "diametro_nominal_mm": {
       "title": "Diametro Nominal Mm",
       "type": "number"
+     },
+     "estado_seleccion": {
+      "description": "Por qué se eligió el diámetro: cumple ambos; hay capacidad pero ningún diámetro evaluado cumple d/D ≤ relacion_tirante_max; o el caudal supera Qf del diámetro evaluado (#1022)",
+      "enum": [
+       "cumple_capacidad_y_tirante",
+       "sin_diametro_que_cumpla_tirante",
+       "capacidad_insuficiente"
+      ],
+      "title": "Estado Seleccion",
+      "type": "string"
      },
      "normas_aplicadas": {
       "items": {
@@ -8520,6 +8532,7 @@
      "cumple_velocidad_min",
      "cumple_velocidad_max",
      "cumple_tirante",
+     "estado_seleccion",
      "pendiente_minima_m_m",
      "coeficiente_manning_n",
      "normas_aplicadas",

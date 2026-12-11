@@ -144,6 +144,12 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
     diametro_elegido  = None
     resultado_elegido = None
 
+    if req.relacion_tirante_max > 0.75:
+        advertencias.append(
+            f"relacion_tirante_max = {req.relacion_tirante_max} supera el 0.75 que usa el motor para saneamiento "
+            "(RAS D.3.4). Justifique el límite de diseño aplicable; el motor no lo valida como norma."
+        )
+
     for D_nom_mm in candidatos:
         # Diámetro interno
         f_int = FACTOR_DIAMETRO_INTERNO[req.material]
@@ -172,21 +178,33 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
         resultado_elegido = (D_int_mm, Qf, Vf, q_qf, d_D, V_real)
         break
 
+    estado = "cumple_capacidad_y_tirante"
     if diametro_elegido is None:
-        # Usar el mayor diámetro disponible y advertir
-        D_nom_mm  = DIAMETROS_SANEAMIENTO_MM[-1]
+        # Diámetro pedido por el usuario: se reporta ESE tubo, nunca otro. Sin diámetro pedido: el mayor del catálogo.
+        D_nom_mm  = candidatos[-1]
         f_int     = FACTOR_DIAMETRO_INTERNO[req.material]
         D_int_mm  = D_nom_mm * f_int
         D_int_m   = D_int_mm / 1000.0
         Qf, Vf    = _hidraulica_seccion_llena(D_int_m, S, n_mann)
-        d_D, V_real = _relaciones_seccion_parcial(min(Q_m3s, Qf * 0.99), Qf, Vf, D_int_m)
         q_qf       = Q_m3s / Qf
+        d_D, V_real = _relaciones_seccion_parcial(min(Q_m3s, Qf * 0.99), Qf, Vf, D_int_m)
         diametro_elegido  = D_nom_mm
         resultado_elegido = (D_int_mm, Qf, Vf, q_qf, d_D, V_real)
-        advertencias.append(
-            f"El caudal de diseño supera la capacidad del diámetro máximo disponible "
-            f"({D_nom_mm} mm). Considerar colector doble o canal abierto."
-        )
+        if q_qf > 1.0:
+            estado = "capacidad_insuficiente"
+            cual = "pedido" if req.diametro_nominal_mm else "máximo disponible"
+            advertencias.append(
+                f"El caudal de diseño supera la capacidad a sección llena del diámetro {cual} "
+                f"({D_nom_mm:g} mm; Q/Qf = {q_qf:.3f}). Considerar colector doble o canal abierto."
+            )
+        else:
+            estado = "sin_diametro_que_cumpla_tirante"
+            alcance = ("El diámetro pedido no cumple" if req.diametro_nominal_mm
+                       else "Ningún diámetro del catálogo cumple")
+            advertencias.append(
+                f"{alcance} d/D ≤ {req.relacion_tirante_max}: hay capacidad hidráulica (Q/Qf = {q_qf:.3f}), "
+                f"pero el tirante es d/D = {d_D:.3f}. No es un exceso de capacidad del tubo."
+            )
 
     D_int_mm, Qf, Vf, q_qf, d_D, V_real = resultado_elegido
     D_nom_mm_final = diametro_elegido
@@ -225,6 +243,7 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
         cumple_velocidad_min=cumple_v_min,
         cumple_velocidad_max=cumple_v_max,
         cumple_tirante=cumple_tir,
+        estado_seleccion=estado,
         pendiente_minima_m_m=round(S_min, 6),
         coeficiente_manning_n=n_mann,
         normas_aplicadas=[
