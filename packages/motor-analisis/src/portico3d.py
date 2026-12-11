@@ -76,6 +76,13 @@ def k_membrana(xy: np.ndarray, E: float, nu: float, t: float) -> np.ndarray:
         deta = 0.25 * sy * (1 + sx * xi)
         return np.array([dxi @ xy[:, 0], dxi @ xy[:, 1]]), np.array([deta @ xy[:, 0], deta @ xy[:, 1]]), dxi, deta
 
+    # #727: en el Q4 bilineal det(J) es afín en (ξ, η); revisarlo solo en Gauss deja pasar elementos plegados o
+    # cóncavos. Con det(J) > 0 en las cuatro esquinas lo es en todo el elemento (convexo y antihorario).
+    for xi_c, eta_c in zip(sx, sy):
+        a, b, _, _ = jac(xi_c, eta_c)
+        if np.linalg.det(np.array([a, b])) <= 0:
+            raise ValueError(f"Membrana cóncava, plegada o con nodos fuera de orden antihorario: det(J) <= 0 en la esquina "
+                             f"(ξ, η) = ({xi_c:+.0f}, {eta_c:+.0f}); nodos {xy.tolist()}")
     a0, b0, _, _ = jac(0.0, 0.0)
     J0 = np.array([a0, b0])
     det0 = np.linalg.det(J0)

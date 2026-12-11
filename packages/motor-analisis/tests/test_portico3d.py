@@ -322,7 +322,10 @@ def test_l2c02_un_piso_con_deriva_excedida_no_cumple_sin_declarar_a6415():
     m, _ = _un_piso()
     p = [Piso("P1", 3.0, 6.0, 4.0, 30000.0)]
     r = analizar_fhe(m, p, [4000.0], [4000.0], "general", False)
-    assert r["uso_max_limite"] == pytest.approx(1.5, abs=0.01)
+    # primer orden 1,5; Qi = 30 000·0,045/(4000·3) = 0,1125 > 0,10 → P-Δ de A.6.2-3 lo lleva a 1,5/(1 − Qi) (#747)
+    q = r["derivas"][0]["Qi"]
+    assert q == pytest.approx(0.1125, abs=1e-3)
+    assert r["uso_max_limite"] == pytest.approx(1.5 / (1 - q), abs=0.01)
     assert r["cumple_deriva"] is False and r["un_piso"] and not r["sin_limite_un_piso"]
     assert analizar_fhe(m, p, [4000.0], [4000.0], "general", False, particiones_acomodan_deriva=True)["cumple_deriva"] is True
 
