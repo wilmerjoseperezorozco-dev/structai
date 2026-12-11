@@ -122,3 +122,15 @@ Esto es solo descriptivo: con 10 tareas no se comparan brazos.
 **Los numerales inventados aparecen en los cuatro brazos.** "NSR-10 C.2.1.1", "C.2.2.1", "C.2.2.1.1" y "C.2.2.2" no aparecen ni una vez en el texto de la norma: C.2 es notación y definiciones, y no tiene subnumerales. Aparecen en 12 de las 14 corridas con error peligroso de las dos vueltas.
 
 **Límite conocido:** un numeral que existe pero no corresponde al tema (por ejemplo, B.2.4.2.2 citado para licuación) pasa la capa 1. Detectarlo exigiría que el juez lea el texto de la norma, que no se puede publicar.
+
+## Sandbox de `ejecutar_python` (desde el 2026-12-10)
+
+El código que escribe el modelo corre en un contenedor Docker sin red, con raíz de solo lectura, sin archivos del PC, sin capacidades y como usuario nobody. La lista negra `PROHIBIDO` se conserva solo para que la herramienta se vea igual que en el preregistro; no aísla nada. Antes de correr:
+
+```bash
+docker build -t structai-sandbox648:1 scripts/evaluacion/experimento_648/sandbox/
+python -m pytest scripts/evaluacion/experimento_648/test_sandbox.py       # 8 pruebas de aislamiento
+python scripts/evaluacion/experimento_648/verificar_equivalencia_sandbox.py <corridas.jsonl>
+```
+
+El arnés comprueba al arrancar que el contenedor no tenga red. Si Docker falla, se detiene; nunca vuelve a ejecutar en local. La desviación está en §9 del preregistro.

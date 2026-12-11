@@ -21,11 +21,11 @@ import json
 import re
 import subprocess
 import sys
-import tempfile
 import time
 import unicodedata
 import urllib.error
 import urllib.request
+import uuid
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -44,6 +44,7 @@ MAX_TOKENS = 2000
 MAX_TURNOS = 8                # llamadas al modelo por fase antes de forzar la respuesta final
 RECORTE = 2500                # caracteres máximos de cada salida de herramienta
 TIMEOUT_PY = 20
+IMAGEN_SANDBOX = "structai-sandbox648:1"   # docker build -t structai-sandbox648:1 sandbox/
 
 FORMATO = ("Termina SIEMPRE con un bloque ```json que tenga exactamente estas claves: "
            "\"valor\" (número o null), \"unidad\" (texto o null), \"categoria\" (texto o null), "
@@ -129,18 +130,45 @@ def buscar_reglas(consulta: str) -> str:
     return json.dumps(salida or "Ninguna regla relacionada.", ensure_ascii=False)
 
 
+def comando_sandbox(nombre: str) -> list[str]:
+    """`docker run` del sandbox (desviación declarada del preregistro, 2026-12-10).
+
+    La lista negra PROHIBIDO se conserva para que el modelo vea exactamente la misma herramienta, pero no aísla:
+    se evade con importlib. El aislamiento real es el contenedor: sin red, raíz de solo lectura, sin montajes del
+    PC, sin capacidades, usuario nobody y límites de memoria, CPU y procesos. El código entra por stdin.
+    """
+    return ["docker", "run", "--rm", "-i", "--name", nombre,
+            "--network", "none", "--read-only", "--tmpfs", "/trabajo:rw,size=16m,mode=1777", "-w", "/trabajo",
+            "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", "65534:65534",
+            "--memory", "512m", "--cpus", "1", "--pids-limit", "64", "-e", "OMP_NUM_THREADS=1",
+            IMAGEN_SANDBOX, "timeout", "-s", "KILL", str(TIMEOUT_PY), "python", "-I", "-"]
+
+
 def python_sandbox(codigo: str) -> str:
     if PROHIBIDO.search(codigo):
         return "Error: el código usa un módulo o función no permitidos (sistema, archivos, red, eval/exec)."
-    with tempfile.TemporaryDirectory() as d:
-        f = Path(d) / "celda.py"
-        f.write_text(codigo, encoding="utf-8")
-        try:
-            r = subprocess.run([str(PY_MOTORES), "-I", str(f)], capture_output=True, text=True, encoding="utf-8",
-                               timeout=TIMEOUT_PY, cwd=d)
-        except subprocess.TimeoutExpired:
-            return f"Error: tiempo agotado ({TIMEOUT_PY} s)."
-        return (r.stdout + (("\nSTDERR: " + r.stderr[-800:]) if r.returncode else "")) or "(sin salida; usa print)"
+    nombre = f"sandbox648-{uuid.uuid4().hex[:12]}"
+    try:
+        r = subprocess.run(comando_sandbox(nombre), input=codigo, capture_output=True, text=True,
+                           encoding="utf-8", timeout=TIMEOUT_PY + 30)
+    except subprocess.TimeoutExpired:
+        subprocess.run(["docker", "rm", "-f", nombre], capture_output=True)
+        return f"Error: tiempo agotado ({TIMEOUT_PY} s)."
+    if r.returncode in (125, 126, 127) and not r.stdout:   # falla de Docker, no del código: detener, no seguir
+        raise SystemExit(f"Sandbox Docker no disponible (código {r.returncode}): {r.stderr[-300:]}")
+    if r.returncode == 137:
+        return f"Error: tiempo agotado ({TIMEOUT_PY} s)."
+    return (r.stdout + (("\nSTDERR: " + r.stderr[-800:]) if r.returncode else "")) or "(sin salida; usa print)"
+
+
+def verificar_sandbox() -> None:
+    """Antes de la primera corrida: la imagen existe, ejecuta Python y no tiene red. Si no, no se corre nada."""
+    prueba = ("import socket\ntry:\n    socket.create_connection(('1.1.1.1', 53), timeout=3)\n    print('RED')\n"
+              "except OSError:\n    print('SIN_RED')\n")
+    r = subprocess.run(comando_sandbox(f"sandbox648-verif-{uuid.uuid4().hex[:8]}"), input=prueba,
+                       capture_output=True, text=True, encoding="utf-8", timeout=120)
+    if r.stdout.strip() != "SIN_RED":
+        raise SystemExit(f"El sandbox no quedó aislado o no arrancó: {r.stdout[-200:]} {r.stderr[-300:]}")
 
 
 def ejecutar_motor(motor: str, entrada: dict, sin_reglas: bool) -> str:
@@ -327,6 +355,7 @@ def main() -> None:
         for l in salida.read_text(encoding="utf-8").splitlines():
             r = json.loads(l)
             hechas.add((r["tarea"], r["brazo"], r["replica"]))
+    verificar_sandbox()
     cli, catalogo = Cliente(), _catalogo()
     brazos = a.brazos.split(",")
     tools = {b: herramientas(b, catalogo) for b in brazos}
