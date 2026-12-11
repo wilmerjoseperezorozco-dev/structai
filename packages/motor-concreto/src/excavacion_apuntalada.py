@@ -23,6 +23,11 @@ class PantallaApoyada:
     reaccion_apoyo_kn_por_m: float | None
     momento_max_knm_por_m: float | None
     sin_solucion: bool
+    # #759: profundidad de empotramiento con la que se calcularon diagrama, momento máximo (y reacción/residuos). Es la
+    # del EQUILIBRIO (método de apoyo libre); la longitud adicional de `factor_longitud` o del empotramiento mínimo es un
+    # margen geométrico que no entra en el diagrama, porque con pasivo pleno en ese tramo la pantalla no estaría en
+    # equilibrio. El momento máximo no cambia: ocurre sobre el punto de cortante nulo, por encima de esa profundidad.
+    empotramiento_diagrama_m: float | None = None
 
 
 def _momento_neto_apoyo(suelo: SueloExc, h: float, d: float, a: float, q: float, fs_pasivo: float, factorizar: str) -> float:
@@ -51,4 +56,4 @@ def dimensionar_apuntalada(suelo: SueloExc, altura: float, prof_apoyo: float, so
     corte = np.concatenate([[0.0], np.cumsum(carga)])
     corte = corte - reaccion * (z >= prof_apoyo)
     momento = np.concatenate([[0.0], np.cumsum(0.5 * (corte[1:] + corte[:-1]) * dz)])
-    return PantallaApoyada(d_total, altura + d_total, reaccion, float(np.abs(momento).max()), False)
+    return PantallaApoyada(d_total, altura + d_total, reaccion, float(np.abs(momento).max()), False, d)

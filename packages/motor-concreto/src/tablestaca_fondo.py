@@ -105,6 +105,8 @@ class Sifonamiento:
     fs_prisma: float | None
     gradiente_medio_recorrido: float | None      # descriptivo: Δh / (recorrido del lado retenido + D)
     advertencias: tuple[str, ...] = field(default_factory=tuple)
+    # #763: "retenido_a_excavacion" (modelo evaluado), "sin_flujo" o "excavacion_a_retenido" (no soportado: FS None)
+    sentido_flujo: str = "retenido_a_excavacion"
 
 
 def sifonamiento(hincado_m: float, dh_m: float, gamma_sat: float, *, recorrido_retenido_m: float | None = None,
@@ -127,7 +129,7 @@ def sifonamiento(hincado_m: float, dh_m: float, gamma_sat: float, *, recorrido_r
         if prof_impermeable_bajo_fondo_m - hincado_m < 2.0 * hincado_m:
             adv.append("estrato impermeable a menos de 2·D bajo la punta: el modelo de medio profundo subestima el gradiente")
     if dh_m == 0:
-        return Sifonamiento(hincado_m, 0.0, False, 0.0, ic, math.inf, 0.0, math.inf, 0.0, tuple(adv))
+        return Sifonamiento(hincado_m, 0.0, False, 0.0, ic, math.inf, 0.0, math.inf, 0.0, tuple(adv), sentido_flujo="sin_flujo")
     ie = gradiente_salida(hincado_m, dh_m)
     ha = cabeza_media_prisma(hincado_m, dh_m)
     medio = dh_m / (recorrido_retenido_m + hincado_m) if recorrido_retenido_m is not None else None
@@ -152,7 +154,16 @@ def revisar_sifonamiento(caso: CasoPantalla, r: ResultadoTablestaca, **kw) -> Si
     if r.sin_solucion or caso.nf_activo_m is None or caso.nf_pasivo_m is None:
         return None
     h, d = caso.altura_m, r.empotramiento_m
-    dh = max(max(caso.nf_pasivo_m, 0.0) - caso.nf_activo_m, 0.0)
+    dh = max(caso.nf_pasivo_m, 0.0) - caso.nf_activo_m
+    if dh < 0:
+        # #763: la excavación tiene más carga que el lado retenido; el flujo baja por el lado excavado y sale en el
+        # retenido. El modelo (salida en el fondo de la excavación) no representa ese mecanismo: no se evalúa.
+        est = caso.estratos[-1]
+        return Sifonamiento(r.empotramiento_m, -dh, False, None, (( est.gamma_sat or est.gamma) - GAMMA_AGUA) / GAMMA_AGUA,
+                            None, None, None, None,
+                            ("flujo invertido (más carga en la excavación que en el lado retenido): el modelo de salida "
+                             "en el fondo no lo representa; sifonamiento NO evaluado (#763)",),
+                            sentido_flujo="excavacion_a_retenido")
     acum, est, bajo = 0.0, caso.estratos[-1], 0
     for e in caso.estratos:
         if acum + e.espesor_m > h and acum < h + d:

@@ -25,6 +25,11 @@ class Pantalla:
     longitud_total_m: float | None
     momento_max_knm_por_m: float | None
     requiere_apoyos: bool
+    # #759: profundidad de empotramiento con la que se calcularon diagrama, momento máximo (y reacción/residuos). Es la
+    # del EQUILIBRIO (método de apoyo libre); la longitud adicional de `factor_longitud` o del empotramiento mínimo es un
+    # margen geométrico que no entra en el diagrama, porque con pasivo pleno en ese tramo la pantalla no estaría en
+    # equilibrio. El momento máximo no cambia: ocurre sobre el punto de cortante nulo, por encima de esa profundidad.
+    empotramiento_diagrama_m: float | None = None
 
 
 FACTORIZACIONES = ("kp", "resistencia")
@@ -72,10 +77,9 @@ def dimensionar_voladizo(suelo: SueloExc, altura: float, sobrecarga_kpa: float, 
         d = brentq(f, 1e-3, 20.0 * altura)
     else:
         d = 0.0
-    d_diag = max(d, empotramiento_min_m)
     d_total = max(d * factor_longitud, empotramiento_min_m)        # el factor amplía el empotramiento calculado; el piso práctico no se multiplica
-    z, act, pas = _presiones(suelo, altura, d_diag, sobrecarga_kpa, fs_pasivo, factorizar)
+    z, act, pas = _presiones(suelo, altura, d, sobrecarga_kpa, fs_pasivo, factorizar)   # #759: diagrama de equilibrio
     corte = np.concatenate([[0.0], np.cumsum(0.5 * ((act - pas)[1:] + (act - pas)[:-1]) * np.diff(z))])        # cortante (act - pas) acumulado desde la cabeza
     momento = np.concatenate([[0.0], np.cumsum(0.5 * (corte[1:] + corte[:-1]) * np.diff(z))])
     m_max = float(np.abs(momento).max())
-    return Pantalla(d_total, altura + d_total, m_max, False)
+    return Pantalla(d_total, altura + d_total, m_max, False, d)
