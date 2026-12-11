@@ -29,6 +29,7 @@ class SaludAquAI(BaseModel):
     estado: str
     motor: str
     norma_base: str
+    referencia_historica: str
 
 
 class EstacionesIdeamResponse(BaseModel):

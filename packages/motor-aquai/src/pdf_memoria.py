@@ -127,7 +127,7 @@ class _HeaderFooterCanvas(rl_canvas.Canvas):
         self.setFont("Helvetica-Bold", 11)
         self.drawString(1.5*cm, h - 1.1*cm, "AquaAI")
         self.setFont("Helvetica", 8)
-        self.drawString(1.5*cm, h - 1.55*cm, "Motor de Cálculo RAS 2000 / Res. 0330-2017")
+        self.drawString(1.5*cm, h - 1.55*cm, "Motor de Cálculo Res. 0330/2017 (RAS 2000 solo como método histórico)")
 
         self.setFont("Helvetica", 8)
         self.drawRightString(w - 1.5*cm, h - 1.1*cm, self.prestador[:55])
@@ -224,7 +224,7 @@ def _bloque_poblacion(datos: dict, e) -> list:
     story.append(_tabla_kv(filas, e))
     story.append(Spacer(1, 5))
     story.append(Paragraph(
-        "Fórmula geométrica (RAS 2000 §B.2.2): "
+        "Fórmula geométrica (método histórico RAS 2000 §B.2.2): "
         "Pd = Po × (1 + r)<super>t</super>", e["formula"]))
     normas = datos.get("normas_aplicadas", [])
     for n in normas:
@@ -264,7 +264,8 @@ def _bloque_hidraulica(datos: dict, e) -> list:
     story = _seccion_header("3. Hidráulica de Tuberías — Hazen-Williams", e)
     story.append(Paragraph(
         "Selección del diámetro nominal mínimo que satisface las restricciones de "
-        "velocidad (0.45–5.0 m/s) y presión del RAS 2000 Título B Sección B.6.",
+        "velocidad (0.45–5.0 m/s) y presión del método histórico RAS 2000 Título B Sección B.6 "
+        "(Res. 1096/2000 derogada por la Res. 0330/2017 Art. 258).",
         e["normal"]))
     story.append(Spacer(1, 6))
     filas = [
@@ -366,7 +367,8 @@ def _bloque_ptar(datos: dict, e) -> list:
         ("Eficiencia remoción DBO", f"{datos.get('eficiencia_dbo_pct', '—')} %"),
         ("DBO efluente",            f"{datos.get('dbo_efluente_mg_l', '—')} mg/L"),
         ("Límite Res 0631/2015",    f"{datos.get('limite_res0631_dbo', '—')} mg/L"),
-        ("Cumple Res 0631/2015",    str(datos.get("cumple_res0631", "—"))),
+        ("Res 0631/2015 (proyección, no cumplimiento demostrado)",
+         f"{datos.get('cumple_res0631', '—')} · {datos.get('estado_res0631', '—')}"),
         ("Producción de lodos",     f"{datos.get('lodos_kg_dia', '—')} kg SST/día"),
     ]
     story.append(_tabla_kv(filas, e))
@@ -571,7 +573,7 @@ def _bloque_firma(ingeniero: dict, e) -> list:
     story.append(t)
     story.append(Spacer(1, 20))
     story.append(Paragraph(
-        "Documento generado por AquaAI — Motor de Cálculo RAS 2000 / Resolución 0330/2017. "
+        "Documento generado por AquaAI — Motor de Cálculo Resolución 0330/2017 (RAS 2000 solo como método histórico). "
         "Versión 2.0. Para soporte técnico: aquaai@aquaai.co",
         e["pie"]))
     return story
@@ -627,7 +629,7 @@ def _portada(meta: dict, e) -> list:
     story.append(HRFlowable(width="100%", thickness=1, color=AZUL_MEDIO))
     story.append(Spacer(1, 0.5*cm))
     story.append(Paragraph(
-        "Generado con AquaAI — Motor de Cálculo RAS 2000 / Resolución 0330/2017",
+        "Generado con AquaAI — Motor de Cálculo Resolución 0330/2017 (RAS 2000 solo como método histórico)",
         e["portada_dato"]))
     story.append(Paragraph(
         "Este documento es una memoria técnica de apoyo. "

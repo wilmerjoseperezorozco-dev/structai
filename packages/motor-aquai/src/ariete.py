@@ -153,7 +153,7 @@ def calcular_ariete(req: ArieteRequest) -> ArieteResponse:
         clase_presion_recomendada=clase,
         medidas_mitigacion=medidas,
         normas_aplicadas=[
-            "RAS 2000 Título B Sección B.7 — Transitorios hidráulicos",
+            "RAS 2000 Título B Sección B.7 — Transitorios hidráulicos (método histórico; Res. 1096/2000 derogada por Res. 0330/2017 Art. 258)",
             "Joukowski (1898) — Teoría del golpe de ariete",
             "NTC 1360 / ISO 1452 — Clases de presión tuberías PVC",
             "NTC 4285 / ISO 4427 — Clases de presión tuberías HDPE",

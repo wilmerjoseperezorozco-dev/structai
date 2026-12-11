@@ -232,21 +232,29 @@ def calcular_ptar_detalle(req: PTARRequest) -> tuple[PTARResponse, list[str], li
     carga_dbo_kg_dia = dbo_mg_l * q_ar_m3dia / 1000.0
     carga_sst_kg_dia = sst_mg_l * q_ar_m3dia / 1000.0
 
+    procedencia = {
+        "dbo5_afluente": "medida" if req.dbo5_cruda_mg_l is not None else "estimada_per_capita",
+        "sst_afluente": "medida" if req.sst_crudo_mg_l is not None else "estimada_per_capita",
+    }
     t = req.tecnologia
     if t == TecnologiaPTAR.UASB:
+        procedencia.update(eficiencia_dbo="valor_tipico_bibliografico", eficiencia_sst="valor_tipico_bibliografico")
         dim = _uasb(q_ar_m3dia, req.temperatura_agua_c, req.factor_pico, advertencias, borde)
         supuestos.append("UASB: eficiencias 70 % DBO5 y 65 % SST (valores típicos; la tabla 29 de la Res. 0330 no "
                          "está en el corpus) y lodos 0,35 kg SST/kg DBO5 aplicada.")
     elif t == TecnologiaPTAR.LODOS_ACTIVADOS:
+        procedencia.update(eficiencia_dbo="modelo_de_proceso", eficiencia_sst="valor_tipico_bibliografico")
         dim = _lodos_activados(q_ar_m3dia, dbo_mg_l, advertencias)
         supuestos.append("Lodos activados: SRT 20 d, Y 0,5, kd 0,05 d⁻¹, MLSS 3.500 mg/L, DBO5 efluente 20 mg/L "
                          "(Metcalf & Eddy). Verificar contra la tabla 36 de la Res. 0330 (art. 191: en clima "
                          "tropical, F/M y Lv altos).")
     elif t == TecnologiaPTAR.LAGUNA_FACULTATIVA:
+        procedencia.update(eficiencia_dbo="modelo_de_proceso", eficiencia_sst="valor_tipico_bibliografico")
         dim = _laguna_facultativa(q_ar_m3dia, dbo_mg_l, req.temperatura_agua_c, req.profundidad_laguna_m,
                                   advertencias, borde)
         supuestos.append("Laguna facultativa por el método de Mara (2003), mezcla completa, sin evaporación.")
     else:
+        procedencia.update(eficiencia_dbo="minimo_normativo", eficiencia_sst="valor_tipico_bibliografico")
         dim = _filtro_percolador(q_ar_m3dia, carga_dbo_kg_dia, borde)
         supuestos.append("Filtro percolador de tasa intermedia: se acredita la remoción mínima de la tabla 38 "
                          "(50 %); SST 65 % y lodos 0,3 kg/kg DBO5, valores típicos.")
@@ -270,9 +278,14 @@ def calcular_ptar_detalle(req: PTARRequest) -> tuple[PTARResponse, list[str], li
         efic_req = max(efic_req, req.eficiencia_requerida_dbo_pct / 100.0)
     cumple = (dbo_efluente <= limites["DBO5"] and sst_efluente <= limites["SST"]
               and efic_dbo >= efic_req - 1e-12)
+    afluente_medido = req.dbo5_cruda_mg_l is not None and req.sst_crudo_mg_l is not None
+    estado = ("proyeccion_condicional_afluente_caracterizado" if afluente_medido
+              else "proyeccion_condicional_afluente_estimado")
+    supuestos.append("cumple_res0631 es una proyección con eficiencias típicas o de modelo, no cumplimiento demostrado: "
+                     "este solo se acredita con muestreo representativo del efluente en operación (#753).")
     if not cumple:
         advertencias.append(
-            f"⚠ El efluente NO cumple: DBO₅ {dbo_efluente:.1f} mg/L (límite {limites['DBO5']:g}) / SST "
+            f"⚠ El efluente proyectado NO alcanzaría los límites: DBO₅ {dbo_efluente:.1f} mg/L (límite {limites['DBO5']:g}) / SST "
             f"{sst_efluente:.1f} mg/L (límite {limites['SST']:g}) / eficiencia DBO₅ {efic_dbo * 100:.1f} % "
             f"(requerida {max(efic_req, 0) * 100:.1f} %). {vertimientos.NORMA}. Considere postratamiento.")
 
@@ -300,6 +313,8 @@ def calcular_ptar_detalle(req: PTARRequest) -> tuple[PTARResponse, list[str], li
         limite_res0631_dbo=limites["DBO5"],
         limite_res0631_sst=limites["SST"],
         cumple_res0631=cumple,
+        estado_res0631=estado,
+        procedencia=procedencia,
         balance_lodos=BalanceLodos(
             produccion_lodos_kg_dia=round(px, 2),
             volumen_lodos_m3_dia=round(vol_lodos_m3_dia, 2),

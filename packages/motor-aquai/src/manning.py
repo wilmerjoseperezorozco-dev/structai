@@ -248,7 +248,7 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
         coeficiente_manning_n=n_mann,
         normas_aplicadas=[
             "Resolución 0330/2017 — Alcantarillado (Art. 142, velocidad máxima)",
-            "RAS 2000 Título D (Res. 1096/2000, derogada por la Res. 0330/2017, Art. 255) — solo como referencia metodológica histórica",
+            "RAS 2000 Título D (Res. 1096/2000, derogada por la Res. 0330/2017, Art. 258) — solo como referencia metodológica histórica",
         ],
         advertencias=advertencias,
         verificaciones_normativas=[verificar_velocidad(V_real, req.pendiente_terreno_m_m, D_nom_mm_final, req.caudal_diseno_ls)],

@@ -2,7 +2,8 @@
 Protocolo: PROTOCOLO_V1_CONFIRMACION.md. Reutiliza la tuberia de calcular_hand_caribe.py y vias_hand_caribe.py.
 
 Uso: python scripts/satelite/v1_municipal.py 63,66,17 ...
-Salida: scripts/satelite/v1_municipal.json (se fusiona departamento a departamento; reintentar uno no borra los demas).
+Salida: scripts/satelite/v1_municipal.json (se fusiona departamento a departamento; reintentar uno no borra los demas),
+con un manifiesto de linaje por departamento (#1018): corte de OSM, consulta, hashes de OSM, DEM y poligonos.
 """
 from __future__ import annotations
 
@@ -27,6 +28,7 @@ sys.path.insert(0, str(AQUI.parents[1] / "packages" / "construdata"))
 import calcular_hand_caribe as ch  # noqa: E402
 import _datos_caribe as dc  # noqa: E402
 import divipola  # noqa: E402
+import linaje  # noqa: E402
 from pysheds.grid import Grid  # noqa: E402
 
 CACHE = AQUI / "_cache"
@@ -51,6 +53,7 @@ def overpass(consulta: str, ruta: Path) -> dict:
             with urllib.request.urlopen(req, timeout=500) as r:
                 datos = json.load(r)
             ruta.write_text(json.dumps(datos), encoding="utf-8")
+            linaje.registrar_consulta(ruta, consulta, OVERPASS)
             return datos
         except Exception as ex:
             print(f"  Overpass intento {intento + 1} fallo: {type(ex).__name__}", flush=True)
@@ -202,18 +205,32 @@ def procesar(depto, pols):
     return filas
 
 
+def manifiesto_departamento(depto: str) -> dict:
+    """Linaje de los insumos que procesar() dejo en la cache para este departamento (#1018)."""
+    return {
+        "osm_vias": linaje.insumo_overpass(CACHE / f"osm_vias_{depto}.json"),
+        "osm_lugares": linaje.insumo_overpass(CACHE / f"osm_lugares_{depto}.json"),
+        "dem": linaje.insumo_archivo(ch.CACHE / f"dem90_{depto}.tif", fuente=f"{ch.STAC} cop-dem-glo-30",
+                                     resolucion_grados=ch.RES_GRADOS, remuestreo="average"),
+        "poligonos": linaje.insumo_archivo(dc.CACHE / f"poligonos_{depto}.geojson"),
+    }
+
+
 def main():
     deptos = sys.argv[1].split(",")
     divipola._cargar_cache()
-    previo = json.loads(DESTINO.read_text(encoding="utf-8"))["municipios"] if DESTINO.exists() else []
-    out = [m for m in previo if m["depto"] not in deptos]
+    previo = json.loads(DESTINO.read_text(encoding="utf-8")) if DESTINO.exists() else {}
+    out = [m for m in previo.get("municipios", []) if m["depto"] not in deptos]
+    man = {d: v for d, v in (previo.get("manifiesto") or {}).get("departamentos", {}).items() if d not in deptos}
     for d in deptos:
         print(f"Departamento {d}", flush=True)
         try:
             out.extend(procesar(d, dc.poligonos([d])))
+            man[d] = manifiesto_departamento(d)
         except Exception as ex:
             print(f"  FALLA {d}: {type(ex).__name__}: {str(ex)[:160]}", flush=True)
-        DESTINO.write_text(json.dumps({"municipios": out}, ensure_ascii=False), encoding="utf-8")
+        manifiesto = {"tuberia": linaje.version_tuberia(AQUI.parents[1]), "departamentos": man}
+        DESTINO.write_text(json.dumps({"municipios": out, "manifiesto": manifiesto}, ensure_ascii=False), encoding="utf-8")
         gc.collect()
     print(f"\n{len(out)} municipios guardados")
 

@@ -46,8 +46,12 @@ def _crudo(x):
 
 
 def test_salud(cliente):
-    assert cliente.get("/aquai/salud").json() == {"estado": "ok", "motor": "AquAI",
-                                                 "norma_base": "RAS 2000 / Res. 0330-2017"}
+    r = cliente.get("/aquai/salud").json()
+    assert set(r) == {"estado", "motor", "norma_base", "referencia_historica"}
+    assert r["norma_base"].startswith("Res. 0330 de 2017")
+    # #901: el RAS 2000 está derogado; nunca como norma base vigente, solo como referencia histórica rotulada
+    assert "RAS 2000" not in r["norma_base"] and "1096" not in r["norma_base"]
+    assert "derogada" in r["referencia_historica"]
 
 
 @pytest.mark.parametrize("filas", [FILAS, []], ids=["con_filas", "vacio"])

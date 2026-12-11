@@ -298,3 +298,32 @@ def test_dbo_cruda_no_positiva_se_rechaza():
         _ptar(dbo5_cruda_mg_l=0.0)
     with pytest.raises(Exception):
         _ptar(nivel_complejidad="Bajo")
+
+
+# ─── #753: la PTAR proyecta, no demuestra cumplimiento ─────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("tec", list(TecnologiaPTAR))
+def test_ptar_sin_caracterizacion_es_proyeccion_con_afluente_estimado(tec):
+    v = ptar_contrato(_ptar(tecnologia=tec, dbo5_cruda_mg_l=None, sst_crudo_mg_l=None, profundidad_laguna_m=2.0)).valor
+    assert v["estado_res0631"] == "proyeccion_condicional_afluente_estimado"
+    assert v["procedencia"]["dbo5_afluente"] == v["procedencia"]["sst_afluente"] == "estimada_per_capita"
+    assert v["procedencia"]["eficiencia_dbo"] != "medida" and v["procedencia"]["eficiencia_sst"] != "medida"
+
+
+def test_ptar_con_afluente_medido_sigue_siendo_condicional():
+    r = ptar_contrato(_ptar(dbo5_cruda_mg_l=250.0, sst_crudo_mg_l=220.0))
+    assert r.valor["estado_res0631"] == "proyeccion_condicional_afluente_caracterizado"
+    assert r.valor["procedencia"]["dbo5_afluente"] == "medida"
+    assert any("no cumplimiento demostrado" in s for s in r.supuestos)
+
+
+def test_ptar_solo_dbo_medida_no_cuenta_como_caracterizada():
+    v = ptar_contrato(_ptar(dbo5_cruda_mg_l=250.0, sst_crudo_mg_l=None)).valor
+    assert v["estado_res0631"] == "proyeccion_condicional_afluente_estimado"
+
+
+@pytest.mark.parametrize("caudal", [float("inf"), float("nan"), -1.0, 0.0])
+def test_ptar_rechaza_caudal_no_finito_o_no_positivo(caudal):
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError):
+        _ptar(caudal_acueducto_ls=caudal)

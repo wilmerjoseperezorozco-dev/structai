@@ -108,14 +108,14 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
     if not req.acepta_idf_referencial:
         raise ValueError(
             "Las curvas IDF embebidas son de referencia/ilustrativas, sin cita verificable a un estudio "
-            "IDEAM/UNGRD: RAS 2000 Título D (drenaje pluvial) exige curvas IDF de la estación representativa. "
+            "IDEAM/UNGRD; el diseño pluvial requiere curvas IDF de la estación representativa (Res. 0330/2017 Art. 135). "
             "Use la curva oficial o ponga acepta_idf_referencial=True para reconocer que el resultado "
             "NO es dimensionable."
         )
     if req.periodo_retorno > max(PERIODOS_RETORNO_DISPONIBLES):
         raise ValueError(
             f"Período de retorno {req.periodo_retorno} años excede el máximo tabulado "
-            f"({max(PERIODOS_RETORNO_DISPONIBLES)} años): RAS 2000 Título D no permite extrapolarlo en silencio."
+            f"({max(PERIODOS_RETORNO_DISPONIBLES)} años): no se extrapola en silencio."
         )
 
     # Advertencia cuenca grande
