@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, KeyboardEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import TextareaAutosize from "react-textarea-autosize";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   Send,
   Loader2,
@@ -213,6 +214,22 @@ const MARKDOWN_COMPONENTS = {
   h3: ({ children }: { children?: ReactNode }) => (
     <h3 className="text-sm font-semibold text-brand-200 mt-2.5 mb-1 first:mt-0">{children}</h3>
   ),
+  // Tablas (remark-gfm): sin el complemento, react-markdown dibujaba las filas
+  // "| a | b |" como un solo párrafo; el modelo responde con tablas a menudo.
+  table: ({ children }: { children?: ReactNode }) => (
+    <div className="my-2 overflow-x-auto rounded-lg border border-concrete-800">
+      <table className="w-full border-collapse text-left text-xs">{children}</table>
+    </div>
+  ),
+  thead: ({ children }: { children?: ReactNode }) => (
+    <thead className="bg-concrete-900 text-concrete-100">{children}</thead>
+  ),
+  th: ({ children }: { children?: ReactNode }) => (
+    <th className="border-b border-concrete-800 px-2.5 py-1.5 align-top font-semibold">{children}</th>
+  ),
+  td: ({ children }: { children?: ReactNode }) => (
+    <td className="border-b border-concrete-800/60 px-2.5 py-1.5 align-top text-concrete-200">{children}</td>
+  ),
   a: ({ href, children }: { href?: string; children?: ReactNode }) => {
     if (!esUrlSegura(href)) {
       // Esquema no permitido (javascript:, data:, etc.) -- se muestra el
@@ -345,7 +362,7 @@ function Bubble({
         StructAI
       </p>
       <div className="rounded-xl bg-concrete-800/40 px-4 py-3 text-sm leading-relaxed text-concrete-100">
-        <ReactMarkdown components={MARKDOWN_COMPONENTS}>{msg.text}</ReactMarkdown>
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN_COMPONENTS}>{msg.text}</ReactMarkdown>
       </div>
 
       {/* Metadatos RAG */}
