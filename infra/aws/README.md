@@ -32,6 +32,10 @@ El script hace siete pasos y se detiene en el primero que falle:
 6. La sube a ECR y actualiza la función.
 7. Repite la verificación **contra producción**. Si falla, **revierte sola** a la imagen anterior.
 
+## Mantener caliente (2026-12-11)
+
+Un contenedor nuevo tardaba unos 100 s en la primera consulta: importaba torch y cargaba el modelo de embeddings, el índice RAG y el enrutador. Groq, en cambio, tardaba 2 s. `bash infra/aws/mantener_caliente.sh` crea una regla de EventBridge que invoca la función cada 5 minutos. Lambda Web Adapter entrega ese evento a `POST /events`, que deja todo cargado y actualiza las noticias como mucho cada 3 horas. Solo se calienta **un** contenedor: dos consultas simultáneas pueden caer en uno frío. `--quitar` borra la regla.
+
 Variables opcionales:
 
 | Variable | Para qué |

@@ -724,7 +724,10 @@ async def _lifespan(_app: FastAPI):
     global _onnx_session
     _onnx_session = _load_onnx_model()
 
-    if NOTICIAS_AVAILABLE:
+    # En AWS Lambda la CPU se congela entre invocaciones: un ciclo en segundo plano no corre solo, corre DENTRO de la
+    # consulta del siguiente usuario (visto el 2026-12-11: ~10 s de Google News dentro de un /consultar). Allí las
+    # noticias las actualiza la invocación programada de EventBridge (POST /events, ver evento_programado()).
+    if NOTICIAS_AVAILABLE and not _EN_LAMBDA:
         asyncio.create_task(_ciclo_noticias())
 
     # asyncio.to_thread(), NO awaited: deja el event loop libre para
@@ -1322,8 +1325,48 @@ def _prewarm_embeddings_blocking() -> None:
         log.warning(f"✗ No se pudo precalentar el modelo de embeddings: {e}")
 
 
+_EN_LAMBDA = bool(os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
 _INTERVALO_NOTICIAS_SEGUNDOS = 3 * 3600  # cada 3 horas -- suficiente para "en vivo"
 # real sin golpear Google News RSS con una frecuencia que parezca abuso
+
+
+_ultima_actualizacion_noticias = {"t": None}
+
+
+@app.post("/events", include_in_schema=False)
+def evento_programado() -> dict:
+    """Invocación programada (EventBridge cada 5 min, infra/aws/mantener_caliente.sh). Lambda Web Adapter entrega aquí
+    todo evento que no es HTTP (AWS_LWA_PASS_THROUGH_PATH, por defecto /events).
+
+    Mantiene caliente un contenedor: carga el modelo de embeddings, el índice RAG local y el enrutador contrastivo,
+    que en un arranque en frío sumaban ~100 s DENTRO de la primera consulta de un usuario (2026-12-11; Groq tardaba 2 s).
+    También actualiza las noticias, a lo sumo cada _INTERVALO_NOTICIAS_SEGUNDOS. Es idempotente y no devuelve datos:
+    si alguien la llama por la URL pública, solo calienta (lo ya cargado cuesta milisegundos)."""
+    t0 = time.perf_counter()
+    estado: dict = {}
+    if RAG_AVAILABLE:
+        try:
+            import rag_multi_norma as rag
+            rag.embed_query("precalentamiento")
+            estado["indice_local"] = rag._indice_local() is not None
+            import motor_router_contrastivo
+            motor_router_contrastivo.route_motores_contrastivo("precalentamiento")
+            estado["modelos"] = True
+        except Exception as e:  # el calentamiento nunca debe tumbar la función
+            log.warning(f"Calentamiento incompleto: {e}")
+            estado["modelos"] = False
+    ultima = _ultima_actualizacion_noticias["t"]
+    if NOTICIAS_AVAILABLE and (ultima is None or time.monotonic() - ultima >= _INTERVALO_NOTICIAS_SEGUNDOS):
+        _ultima_actualizacion_noticias["t"] = time.monotonic()
+        try:
+            log.info(f"Noticias Colombia actualizadas: {noticias_colombia.actualizar_noticias(supabase_client)}")
+            estado["noticias"] = True
+        except Exception as e:
+            log.warning(f"Actualización de noticias falló, se reintenta en el próximo intervalo: {e}")
+            estado["noticias"] = False
+    estado["segundos"] = round(time.perf_counter() - t0, 2)
+    log.info(f"Evento programado: {estado}")
+    return {"ok": True, **estado}
 
 
 async def _ciclo_noticias():
