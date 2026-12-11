@@ -24,7 +24,10 @@ if [ -f "$INDICE" ]; then
   mkdir -p "$DEST/apps/api/datos_indice"
   cp "$INDICE" "$MANI" "$DEST/apps/api/datos_indice/"
   # Verifica la COPIA que va al contexto, no el original (evita que cambie entre la verificación y la copia).
-  "$PY" - "$DEST/apps/api/datos_indice/indice_rag.npz" <<'PY' || { echo "El índice copiado no coincide con su manifiesto." >&2; exit 1; }
+  # En Git Bash para Windows, Python necesita la ruta en forma C:/... (mktemp da /tmp/..., que Python no resuelve).
+  COPIA="$DEST/apps/api/datos_indice/indice_rag.npz"
+  command -v cygpath >/dev/null 2>&1 && COPIA="$(cygpath -m "$COPIA")"
+  "$PY" - "$COPIA" <<'PY' || { echo "El índice copiado no coincide con su manifiesto." >&2; exit 1; }
 import hashlib, json, sys
 from pathlib import Path
 r = Path(sys.argv[1])
