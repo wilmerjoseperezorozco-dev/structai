@@ -71,6 +71,8 @@ class SolicitudPilotes(BaseModel):
     def _separacion(self):
         if self.filas * self.columnas > 1 and self.separacion_m is None:
             raise ValueError("Grupo de más de un pilote: falta separacion_m (NSR-10 H.4.4.1).")
+        if self.filas * self.columnas > 1 and self.separacion_m < self.ancho_m:
+            raise ValueError("separacion_m entre ejes menor que ancho_m: los pilotes se superponen (#792).")
         return self
 
 
@@ -101,8 +103,18 @@ def pilotes_contrato(s: SolicitudPilotes) -> ResultadoMotor:
         advertencias.append("Estratos granulares con SPT (CCP-14): en la validación CYCU (#118, n = 81) el método queda "
                             "calibrado en promedio (λ = 0,96) pero con COV 0,63; con los FS de la NSR-10, en el 14 % de "
                             "las pruebas la capacidad medida quedó por debajo de la admisible. Se recomienda prueba de carga.")
-    if g["bloque"] is not None and "no_evaluado" in g["bloque"]:
-        advertencias.append("La falla en bloque (H.4.4.1 b-2) no se evaluó porque hay estratos drenados: próximamente.")
+    # #745/#823: un modo de H.4.4.1(b) sin evaluar impide afirmar cumplimiento; si el mínimo parcial ya no alcanza,
+    # el modo faltante solo podría bajar la capacidad, así que el «no cumple» sí es concluyente.
+    if razon > 1.0:
+        estado = "no_cumple"
+    elif g["modos_no_evaluados"]:
+        estado = "no_verificado"
+        borde = True
+        advertencias.append("NO VERIFICADO: la falla en bloque (H.4.4.1 b-2) no se evaluó porque hay estratos drenados "
+                            "(solo está implementada en arcilla no drenada). La capacidad del grupo es el mínimo de los "
+                            "modos evaluados y puede sobrestimar la real; no se certifica cumplimiento.")
+    else:
+        estado = "cumple"
 
     supuestos = [
         "Solo compresión axial: no se considera la tracción (H.4.4.1), la carga lateral, la excentricidad ni la fricción negativa.",
@@ -124,7 +136,8 @@ def pilotes_contrato(s: SolicitudPilotes) -> ResultadoMotor:
         supuestos.append("Sin nivel freático: σ'v = σv en todo el perfil.")
     return ResultadoMotor(
         valor={"capacidad_pilote_kn": ind["q_adm_kn"], "capacidad_grupo_kn": g["q_adm_grupo_kn"],
-               "razon_demanda_capacidad": razon, "cumple": razon <= 1.0, "gobierna": g["gobierna"],
+               "razon_demanda_capacidad": razon, "cumple": {"cumple": True, "no_cumple": False}.get(estado),
+               "estado_verificacion": estado, "modos_no_evaluados": g["modos_no_evaluados"], "gobierna": g["gobierna"],
                "eficiencia_grupo": g["eficiencia"], "individual": ind, "modos_adm_kn": g["modos_adm_kn"],
                "modos_ult_kn": g["modos_ult_kn"], "bloque": g["bloque"]},
         unidad_si="Fuerzas en kN; esfuerzos en kPa; longitudes en m",
@@ -175,6 +188,8 @@ class SolicitudAsentamientoPilotes(BaseModel):
     def _coherencia(self):
         if self.filas * self.columnas > 1 and self.separacion_m is None:
             raise ValueError("Grupo de más de un pilote: falta separacion_m (NSR-10 H.4.4.1).")
+        if self.filas * self.columnas > 1 and self.separacion_m < self.ancho_m:
+            raise ValueError("separacion_m entre ejes menor que ancho_m: los pilotes se superponen (#792).")
         if self.db_m > self.longitud_m:
             raise ValueError("db_m no puede superar la longitud del pilote (CCP-14 Fig. 10.7.2.3.1-1).")
         if self.suelo_bajo_zapata == "cohesivo" and not self.estratos_compresibles:
