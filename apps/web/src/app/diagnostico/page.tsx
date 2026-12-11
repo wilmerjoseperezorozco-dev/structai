@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { HardHat } from "lucide-react";
+import { LogoSimbolo } from "@/components/Marca";
 
 const DiagnosticoVulnerabilidad = dynamic(() => import("@/components/DiagnosticoVulnerabilidad"), { ssr: false });
 
@@ -15,11 +15,9 @@ export default function DiagnosticoPage() {
     <div className="flex flex-col h-full min-h-screen bg-concrete-900">
       <header className="flex items-center gap-3 px-4 py-3 bg-concrete-900 border-b border-concrete-800">
         <Link href="/" className="flex items-center gap-3 flex-1 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center flex-shrink-0">
-            <HardHat size={18} className="text-ink-950" />
-          </div>
+          <LogoSimbolo size={32} />
           <div className="min-w-0">
-            <h1 className="text-sm font-bold text-white leading-none">StructAI</h1>
+            <h1 className="text-sm font-bold text-concrete-50 leading-none">StructAI</h1>
             <p className="text-[10px] text-concrete-500 leading-none mt-0.5">Diagnóstico gratuito · Colombia</p>
           </div>
         </Link>

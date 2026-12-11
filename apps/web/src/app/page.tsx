@@ -6,7 +6,6 @@ import {
   MessageSquare,
   Scan,
   Calculator,
-  HardHat,
   LayoutDashboard,
   Loader2,
 } from "lucide-react";
@@ -14,6 +13,7 @@ import clsx from "clsx";
 import dynamic from "next/dynamic";
 import { supabase } from "@/lib/supabase";
 import { Hero } from "@/components/Hero";
+import { Marca, EnlacesProyecto } from "@/components/Marca";
 
 // Lazy-load panels (evita SSR de componentes client-only)
 const Chat         = dynamic(() => import("@/components/Chat"),         { ssr: false });
@@ -85,15 +85,8 @@ function HomeContent() {
     <div className="flex flex-col h-full bg-concrete-900">
       {/* ── Header ── */}
       <header className="flex items-center gap-3 px-4 py-3 bg-concrete-900 border-b border-concrete-800">
-        <div className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center">
-          <HardHat size={18} className="text-ink-950" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <h1 className="text-sm font-bold text-white leading-none">StructAI</h1>
-          <p className="text-[10px] text-concrete-500 leading-none mt-0.5">
-            Normativa · Precios · Sismo · Colombia
-          </p>
-        </div>
+        <h1 className="flex-1 min-w-0"><Marca size={28} /></h1>
+        <div className="hidden sm:block"><EnlacesProyecto compacto /></div>
         <button
           onClick={() => router.push(hasSession ? "/dashboard" : "/login")}
           className="flex items-center gap-1.5 text-xs text-concrete-400 hover:text-brand-300 border border-concrete-700 hover:border-brand-600 rounded-lg px-2.5 py-1.5 transition flex-shrink-0"

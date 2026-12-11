@@ -168,7 +168,7 @@ export default function DiagnosticoVulnerabilidad() {
   return (
     <div className="flex flex-col gap-3 h-full overflow-y-auto px-4 py-4 max-w-xl mx-auto w-full">
       <div>
-        <h2 className="text-lg font-bold text-white">Diagnóstico de vulnerabilidad sísmica</h2>
+        <h2 className="text-lg font-bold text-concrete-50">Diagnóstico de vulnerabilidad sísmica</h2>
         <p className="text-xs text-concrete-400 mt-1 leading-relaxed">
           10 preguntas en lenguaje sencillo, sin necesidad de conocimientos técnicos. Pensado para
           autoconstrucción y vivienda informal — la vulnerabilidad más documentada en los daños del

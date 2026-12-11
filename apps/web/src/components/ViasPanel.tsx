@@ -228,7 +228,7 @@ export default function ViasPanel() {
 
       {result && !loading && (
         <div className="bg-concrete-900 border border-brand-700/50 rounded-2xl p-4">
-          <p className="font-bold text-white text-sm mb-3">Resultado — {active.label}</p>
+          <p className="font-bold text-concrete-50 text-sm mb-3">Resultado — {active.label}</p>
           <ResultView data={result} />
 
           <div className="mt-4 border-t border-concrete-800 pt-3 flex flex-col gap-2">

@@ -58,7 +58,7 @@ export default function DashboardPage() {
       {/* Saludo */}
       <div>
         <p className="text-xs text-concrete-500 uppercase tracking-widest mb-1">Buenos días</p>
-        <h2 className="text-xl font-bold text-white">Ingeniero</h2>
+        <h2 className="text-xl font-bold text-concrete-50">Ingeniero</h2>
         <p className="text-xs text-concrete-400 mt-0.5">Acceso abierto — sin límite de cálculos durante esta prueba</p>
       </div>
 
@@ -73,7 +73,7 @@ export default function DashboardPage() {
           >
             <div className="flex-shrink-0">{a.icon}</div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-white">{a.titulo}</p>
+              <p className="text-sm font-semibold text-concrete-50">{a.titulo}</p>
               <p className="text-xs text-concrete-400 mt-0.5">{a.sub}</p>
             </div>
             <ChevronRight size={16} className="text-concrete-600 flex-shrink-0" />
@@ -87,7 +87,7 @@ export default function DashboardPage() {
           <div className="flex items-start gap-3">
             <TrendingUp size={20} className="text-brand-400 mt-0.5 flex-shrink-0" />
             <div className="flex-1">
-              <p className="text-sm font-semibold text-white">Activa Pro por {formatCOP(PLANES.pro.precio_mes)}/mes</p>
+              <p className="text-sm font-semibold text-concrete-50">Activa Pro por {formatCOP(PLANES.pro.precio_mes)}/mes</p>
               <p className="text-xs text-concrete-400 mt-0.5">
                 PDF trazable · Proyectos ilimitados · Seguridad industrial
               </p>

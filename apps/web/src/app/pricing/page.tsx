@@ -5,6 +5,7 @@ import { Check, X, HardHat, Zap, Building2, ArrowRight } from "lucide-react";
 import clsx from "clsx";
 import Link from "next/link";
 import { PLANES, PRO_ANUAL, WOMPI_CHECKOUT_URL, WOMPI_ES_MODO_PRUEBA, formatCOP } from "@/lib/freemium";
+import { LogoSimbolo } from "@/components/Marca";
 
 // Rediseño 2026-08-26: esta página vivía en la paleta "concrete/brand"
 // (slate + naranja plano) de las pantallas internas del producto, distinta
@@ -83,9 +84,7 @@ export default function PricingPage() {
       <header className="sticky top-0 z-20 border-b border-ink-800 bg-ink-950/85 backdrop-blur-sm">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
           <Link href="/" className="-my-2.5 flex items-center gap-2 py-2.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-bronze-500">
-              <HardHat size={13} className="text-ink-950" />
-            </div>
+            <LogoSimbolo size={24} />
             <span className="font-display text-sm font-semibold text-ink-50">StructAI</span>
           </Link>
           <Link

@@ -9,77 +9,80 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Unificación de tema 2026-08-04: "brand" era la escala "sky" (azul)
-        // usada en login/dashboard/los 4 motores — visualmente inconsistente
-        // con el negro+dorado (ink/bronze) de la landing (Hero.tsx), que el
-        // usuario ve primero. Ahora "brand" reutiliza los mismos valores que
-        // "bronze" (mismo dorado, no un tono aparte) para que todo el sitio
-        // comparta un único acento tras entrar. Con esto, todo lo que usa la
-        // clase brand-* cambia de azul a dorado sin tocar cada componente —
-        // solo los botones de fondo sólido (brand-600/500 + texto blanco)
-        // se ajustaron aparte a texto oscuro (ink-950) porque blanco sobre
-        // dorado pierde legibilidad.
+        // Tema claro (2026-12-11, issue #210). La app se escribió en tema oscuro con estas cuatro escalas; para pasarla
+        // a clara sin reescribir ~1200 clases, cada escala se reasignó por USO, no por luminosidad:
+        //   - concrete/ink (neutros): 900/950 eran fondos → ahora fondo claro y blanco; 100–400 eran texto claro →
+        //     ahora texto negro y grafito; 700/800 eran bordes y tarjetas → ahora líneas grises y blanco.
+        //   - brand/bronze (acento): 100–400 eran texto sobre fondo oscuro → ahora naranja oscuro legible sobre blanco;
+        //     500–700 son rellenos de botón → naranja del logo, que lleva texto blanco o negro con contraste AA;
+        //     900/950 eran tintes oscuros → ahora tintes naranja muy claros.
+        // Colores del logo: azul marino #13294B (estructura) y naranja #E07A1F (IA). "navy" es la escala nueva para
+        // lo que se escriba de aquí en adelante; los números ya tienen el sentido normal (50 claro, 950 oscuro).
+        navy: {
+          50:  "#EEF2F8",
+          100: "#D7E0EE",
+          200: "#AFC1DC",
+          300: "#7F9BC4",
+          400: "#4F74A8",
+          500: "#2E558C",
+          600: "#1F4170",
+          700: "#13294B",
+          800: "#0E1F39",
+          900: "#0A1628",
+          950: "#060E1A",
+        },
         brand: {
-          50:  "#FDF7EC",
-          100: "#FAEED7",
-          200: "#F5DDB2",
-          300: "#EFCB8E",
-          400: "#E6B564",
-          500: "#D99A3F",
-          600: "#B87526",
-          700: "#91591F",
-          800: "#6B4019",
-          900: "#452A14",
-          950: "#2B1B0E",
-        },
-        // Escala "slate" de Tailwind — mismo caso: 50/100/200/700/800/900
-        // ya eran valores literales de slate. Completada con 300/400/500/
-        // 600 (stops reales) y 750 (interpolación propia entre 700/800,
-        // slate no tiene ese stop) — cubre ~148 usos que antes no pintaban.
-        concrete: {
-          50:  "#f8fafc",
-          100: "#f1f5f9",
-          200: "#e2e8f0",
-          300: "#cbd5e1",
-          400: "#94a3b8",
-          500: "#64748b",
-          600: "#475569",
-          700: "#334155",
-          750: "#293548",
-          800: "#1e293b",
-          900: "#0f172a",
-        },
-        // Paleta de la landing (hero) — deliberadamente distinta de brand/
-        // concrete (que ya tienen ~200 usos en el resto de la app y no se
-        // tocan aquí). "ink" es un carbón con matiz azul frío (no gris
-        // plano) evocando papel de plano técnico oscuro; "bronze" es el
-        // acento cálido (instrumentos de dibujo, sello oficial) que
-        // reemplaza el azul cian genérico en la superficie de marketing.
-        ink: {
-          50:  "#F6F7FA",
-          100: "#E9ECF2",
-          200: "#CDD3DF",
-          300: "#A7B0C2",
-          400: "#7B879E",
-          500: "#55627A",
-          600: "#3A4557",
-          700: "#262F3D",
-          800: "#1A212C",
-          900: "#10151D",
-          950: "#0A0E14",
+          50:  "#7A3A08",
+          100: "#7A3A08",
+          200: "#8A420A",
+          300: "#9A4A0B",
+          400: "#AD510C",
+          500: "#C25A12",
+          600: "#B4530C",
+          700: "#93430A",
+          800: "#F2C9A3",
+          900: "#FDEBDD",
+          950: "#FFF5EC",
         },
         bronze: {
-          50:  "#FDF7EC",
-          100: "#FAEED7",
-          200: "#F5DDB2",
-          300: "#EFCB8E",
-          400: "#E6B564",
-          500: "#D99A3F",
-          600: "#B87526",
-          700: "#91591F",
-          800: "#6B4019",
-          900: "#452A14",
-          950: "#2B1B0E",
+          50:  "#7A3A08",
+          100: "#7A3A08",
+          200: "#8A420A",
+          300: "#9A4A0B",
+          400: "#AD510C",
+          500: "#C25A12",
+          600: "#B4530C",
+          700: "#93430A",
+          800: "#F2C9A3",
+          900: "#FDEBDD",
+          950: "#FFF5EC",
+        },
+        concrete: {
+          50:  "#000000",
+          100: "#000000",
+          200: "#14181D",
+          300: "#262C34",
+          400: "#3C444E",
+          500: "#56606B",
+          600: "#8A929C",
+          700: "#DCE1E7",
+          750: "#EEF1F4",
+          800: "#FFFFFF",
+          900: "#F4F6F9",
+          950: "#FFFFFF",
+        },
+        ink: {
+          50:  "#000000",
+          100: "#000000",
+          200: "#14181D",
+          300: "#262C34",
+          400: "#3C444E",
+          500: "#56606B",
+          600: "#8A929C",
+          700: "#DCE1E7",
+          800: "#E6EAEF",
+          900: "#F4F6F9",
+          950: "#FFFFFF",
         },
       },
       // Variables inyectadas por next/font en layout.tsx — auto-hospedadas,

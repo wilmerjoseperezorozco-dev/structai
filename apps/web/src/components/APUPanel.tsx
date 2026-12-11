@@ -40,7 +40,7 @@ function CatalogCard({
           </p>
         </div>
         <div className="text-right flex-shrink-0">
-          <p className="text-sm font-bold text-white tabular-nums">
+          <p className="text-sm font-bold text-concrete-50 tabular-nums">
             {formatCOP(item.precio_unitario)}
           </p>
           <p className={clsx("text-xs font-medium tabular-nums", incColor)}>
@@ -74,7 +74,7 @@ function DesglosePanel({ d, onClose }: { d: APUDesglose; onClose: () => void }) 
       {/* Header */}
       <div className="flex items-start justify-between gap-2 mb-4">
         <div>
-          <p className="font-bold text-white text-sm leading-snug">{d.descripcion}</p>
+          <p className="font-bold text-concrete-50 text-sm leading-snug">{d.descripcion}</p>
           <p className="text-xs text-concrete-400 mt-0.5">
             {d.actividad_id} · {d.unidad} · {d.capitulo}
           </p>
@@ -131,7 +131,7 @@ function DesglosePanel({ d, onClose }: { d: APUDesglose; onClose: () => void }) 
         </div>
 
         <div className="border-t border-brand-700/50 pt-2 flex justify-between items-center">
-          <span className="font-bold text-white">Precio Unitario</span>
+          <span className="font-bold text-concrete-50">Precio Unitario</span>
           <span className="font-bold text-brand-300 text-base tabular-nums">
             {formatCOP(d.precio_unitario)}
           </span>
@@ -265,7 +265,7 @@ export default function APUPanel() {
           placeholder="Sin asignar (opcional)"
           value={proyectoNombre}
           onChange={(e) => setProyectoNombre(e.target.value)}
-          className="flex-1 min-w-0 bg-transparent text-sm text-white outline-none placeholder:text-concrete-600"
+          className="flex-1 min-w-0 bg-transparent text-sm text-concrete-50 outline-none placeholder:text-concrete-600"
         />
       </div>
 
@@ -278,7 +278,7 @@ export default function APUPanel() {
           step={0.5}
           value={cantidad}
           onChange={(e) => setCantidad(Math.max(0.01, Number(e.target.value)))}
-          className="w-20 bg-transparent text-sm text-white tabular-nums outline-none"
+          className="w-20 bg-transparent text-sm text-concrete-50 tabular-nums outline-none"
         />
         <span className="text-xs text-concrete-500 ml-auto">
           (multiplica Mat + MO + Equipo)

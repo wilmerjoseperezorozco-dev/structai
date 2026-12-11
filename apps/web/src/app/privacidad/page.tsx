@@ -22,7 +22,7 @@ export default function PrivacidadPage() {
           <HardHat size={14} className="text-brand-400" />
           <span className="text-xs text-brand-300 font-medium">StructAI</span>
         </div>
-        <h1 className="text-3xl font-bold text-white mb-2">Política de Privacidad</h1>
+        <h1 className="text-3xl font-bold text-concrete-50 mb-2">Política de Privacidad</h1>
         <p className="text-concrete-500 text-xs mb-1">Última actualización: 28 de agosto de 2026</p>
         <p className="text-concrete-500 text-xs mb-8">
           Aviso de privacidad conforme a la Ley 1581 de 2012 (Habeas Data) y sus decretos reglamentarios.
@@ -31,7 +31,7 @@ export default function PrivacidadPage() {
         <div className="bg-concrete-800 border border-concrete-700 rounded-2xl p-6 space-y-6 text-sm text-concrete-300 leading-relaxed">
 
           <section>
-            <h2 className="text-white font-semibold mb-2">1. Responsable del tratamiento</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">1. Responsable del tratamiento</h2>
             <p>
               Wilmer José Pérez Orozco, persona natural comerciante, NIT 1.140.895.330-5,
               domiciliado en Tubará, Atlántico, Colombia, operador de StructAI (nombre de
@@ -44,7 +44,7 @@ export default function PrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">2. Qué datos recolectamos</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">2. Qué datos recolectamos</h2>
             <ul className="list-disc list-inside space-y-1">
               <li>Correo electrónico y contraseña, al crear una cuenta (autenticación vía Supabase Auth; la contraseña nunca se almacena en texto plano).</li>
               <li>Contenido de las consultas técnicas y proyectos que el usuario ingresa a la plataforma (preguntas normativas, datos de APU, parámetros de cálculo).</li>
@@ -54,7 +54,7 @@ export default function PrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">3. Datos de ubicación y sensores (app móvil)</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">3. Datos de ubicación y sensores (app móvil)</h2>
             <p className="mb-2">
               Esta sección aplica a la aplicación móvil de StructAI. Describe con anticipación
               los datos de ubicación y sensores del dispositivo que la app podrá solicitar
@@ -63,8 +63,8 @@ export default function PrivacidadPage() {
               no retroactivo a datos ya recolectados.
             </p>
             <ul className="list-disc list-inside space-y-1">
-              <li><strong className="text-white">Ubicación del dispositivo</strong> (GPS), para asociar mediciones o proyectos de campo a una coordenada geográfica real — nunca se recolecta en segundo plano ni sin que el usuario active explícitamente esa función.</li>
-              <li><strong className="text-white">Sensores del dispositivo</strong> (por ejemplo cámara para captura de imágenes, y en fases posteriores otros sensores de campo), solo cuando el usuario inicia una acción que los requiere.</li>
+              <li><strong className="text-concrete-50">Ubicación del dispositivo</strong> (GPS), para asociar mediciones o proyectos de campo a una coordenada geográfica real — nunca se recolecta en segundo plano ni sin que el usuario active explícitamente esa función.</li>
+              <li><strong className="text-concrete-50">Sensores del dispositivo</strong> (por ejemplo cámara para captura de imágenes, y en fases posteriores otros sensores de campo), solo cuando el usuario inicia una acción que los requiere.</li>
             </ul>
             <p className="mt-2">
               La app solicitará el permiso correspondiente del sistema operativo (Android/iOS)
@@ -79,7 +79,7 @@ export default function PrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">4. Para qué usamos estos datos</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">4. Para qué usamos estos datos</h2>
             <ul className="list-disc list-inside space-y-1">
               <li>Autenticar al usuario y mantener su sesión.</li>
               <li>Prestar el servicio solicitado (cálculos, respuestas normativas, gestión de proyectos).</li>
@@ -90,15 +90,15 @@ export default function PrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">5. Con quién compartimos datos (encargados del tratamiento)</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">5. Con quién compartimos datos (encargados del tratamiento)</h2>
             <p className="mb-2">
               Para operar el servicio usamos proveedores externos que procesan datos por
               encargo nuestro:
             </p>
             <ul className="list-disc list-inside space-y-1">
-              <li><strong className="text-white">Supabase</strong> — almacenamiento de la base de datos y autenticación de usuarios.</li>
-              <li><strong className="text-white">Groq</strong> — procesamiento de las consultas mediante modelos de inteligencia artificial. El texto de la consulta se envía a este proveedor para generar la respuesta.</li>
-              <li><strong className="text-white">Vercel</strong> — hospedaje de la aplicación web y analítica de uso (Vercel Analytics: páginas visitadas, sin cookies de terceros ni fines publicitarios).</li>
+              <li><strong className="text-concrete-50">Supabase</strong> — almacenamiento de la base de datos y autenticación de usuarios.</li>
+              <li><strong className="text-concrete-50">Groq</strong> — procesamiento de las consultas mediante modelos de inteligencia artificial. El texto de la consulta se envía a este proveedor para generar la respuesta.</li>
+              <li><strong className="text-concrete-50">Vercel</strong> — hospedaje de la aplicación web y analítica de uso (Vercel Analytics: páginas visitadas, sin cookies de terceros ni fines publicitarios).</li>
             </ul>
             <p className="mt-2">
               Estos proveedores operan con infraestructura fuera de Colombia, por lo que el uso
@@ -109,7 +109,7 @@ export default function PrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">6. Cuánto tiempo conservamos los datos</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">6. Cuánto tiempo conservamos los datos</h2>
             <p>
               Mientras la cuenta del usuario permanezca activa. Si el usuario solicita la
               eliminación de su cuenta, sus datos personales se eliminan en un plazo razonable,
@@ -118,13 +118,13 @@ export default function PrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">7. Derechos del titular de los datos (derechos ARCO)</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">7. Derechos del titular de los datos (derechos ARCO)</h2>
             <p className="mb-2">Como titular de tus datos personales, tienes derecho a:</p>
             <ul className="list-disc list-inside space-y-1">
-              <li><strong className="text-white">Acceso:</strong> conocer qué datos tuyos tenemos.</li>
-              <li><strong className="text-white">Rectificación:</strong> corregir datos inexactos o desactualizados.</li>
-              <li><strong className="text-white">Cancelación/supresión:</strong> solicitar que eliminemos tus datos cuando ya no sean necesarios o retires tu autorización.</li>
-              <li><strong className="text-white">Oposición:</strong> oponerte a un tratamiento específico de tus datos.</li>
+              <li><strong className="text-concrete-50">Acceso:</strong> conocer qué datos tuyos tenemos.</li>
+              <li><strong className="text-concrete-50">Rectificación:</strong> corregir datos inexactos o desactualizados.</li>
+              <li><strong className="text-concrete-50">Cancelación/supresión:</strong> solicitar que eliminemos tus datos cuando ya no sean necesarios o retires tu autorización.</li>
+              <li><strong className="text-concrete-50">Oposición:</strong> oponerte a un tratamiento específico de tus datos.</li>
               <li>Revocar en cualquier momento la autorización otorgada.</li>
             </ul>
             <p className="mt-2">
@@ -137,7 +137,7 @@ export default function PrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">8. Seguridad de la información</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">8. Seguridad de la información</h2>
             <p>
               El acceso a la plataforma se realiza mediante conexión cifrada (HTTPS). Las
               contraseñas se gestionan mediante Supabase Auth, que aplica hash criptográfico y
@@ -146,7 +146,7 @@ export default function PrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">9. Queja ante la autoridad</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">9. Queja ante la autoridad</h2>
             <p>
               Si consideras que el tratamiento de tus datos personales vulnera la ley, puedes
               presentar una queja ante la Superintendencia de Industria y Comercio (SIC),
@@ -155,7 +155,7 @@ export default function PrivacidadPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">10. Cambios a esta política</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">10. Cambios a esta política</h2>
             <p>
               Esta política puede actualizarse para reflejar cambios en el servicio o en la
               normativa aplicable. La fecha de &quot;última actualización&quot; en la parte superior

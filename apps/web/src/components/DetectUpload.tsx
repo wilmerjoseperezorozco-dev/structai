@@ -92,7 +92,7 @@ function APUInline({ result }: { result: APUDesglose }) {
         <span className="text-right tabular-nums">{formatCOP(result.aiu)}</span>
       </div>
       <div className="border-t border-concrete-700 mt-2 pt-2 flex justify-between items-center">
-        <span className="font-bold text-white">PU ({result.unidad})</span>
+        <span className="font-bold text-concrete-50">PU ({result.unidad})</span>
         <span className="font-bold text-brand-300 text-sm tabular-nums">
           {formatCOP(result.precio_unitario)}
         </span>
@@ -272,7 +272,7 @@ export default function DetectUpload() {
             onClick={reset}
             className="absolute top-2 right-2 w-7 h-7 rounded-full bg-concrete-900/80 hover:bg-red-800 flex items-center justify-center transition"
           >
-            <X size={14} className="text-white" />
+            <X size={14} className="text-concrete-50" />
           </button>
         </div>
       )}

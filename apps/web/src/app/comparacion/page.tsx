@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import clsx from "clsx";
 import comparativas from "@/data/comparativas.json";
+import { LogoSimbolo } from "@/components/Marca";
 
 // Mismo lenguaje visual que /pricing y Hero.tsx (ink/bronze, blueprint de
 // plano técnico, font-display Fraunces) — ver el comentario de rediseño en
@@ -108,9 +109,7 @@ export default function ComparacionPage() {
       <header className="sticky top-0 z-20 border-b border-ink-800 bg-ink-950/85 backdrop-blur-sm">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
           <Link href="/" className="-my-2.5 flex items-center gap-2 py-2.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-bronze-500">
-              <HardHat size={13} className="text-ink-950" />
-            </div>
+            <LogoSimbolo size={24} />
             <span className="font-display text-sm font-semibold text-ink-50">StructAI</span>
           </Link>
           <Link

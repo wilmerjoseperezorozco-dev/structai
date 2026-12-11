@@ -104,7 +104,7 @@ export default function PerfilPage() {
           <User size={26} className="text-ink-950" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-lg font-bold text-white truncate">{perfil?.nombre || perfil?.email}</h2>
+          <h2 className="text-lg font-bold text-concrete-50 truncate">{perfil?.nombre || perfil?.email}</h2>
           <p className="text-xs text-concrete-400 truncate">{perfil?.email}</p>
         </div>
       </div>
@@ -112,7 +112,7 @@ export default function PerfilPage() {
       <div className="bg-concrete-800 border border-concrete-700 rounded-2xl p-4 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs text-concrete-400">Plan</span>
-          <span className="flex items-center gap-1.5 text-sm font-semibold text-white">
+          <span className="flex items-center gap-1.5 text-sm font-semibold text-concrete-50">
             {perfil?.plan !== "free" && <Crown size={14} className="text-brand-400" />}
             {PLAN_LABEL[perfil?.plan ?? "free"]}
           </span>

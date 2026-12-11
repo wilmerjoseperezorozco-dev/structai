@@ -24,7 +24,7 @@ export default function ChangelogPage() {
           <ArrowLeft size={14} />
           Inicio
         </Link>
-        <h1 className="mb-2 text-3xl font-bold text-white">Historial de cambios</h1>
+        <h1 className="mb-2 text-3xl font-bold text-concrete-50">Historial de cambios</h1>
         <p className="mb-8 text-sm leading-relaxed text-ink-300">
           Versiones publicadas, con lo que se agregó, lo que se corrigió y las limitaciones que quedaron documentadas.
           Los cambios posteriores a la última versión están en los{" "}
@@ -37,7 +37,7 @@ export default function ChangelogPage() {
         <div className="space-y-8">
           {historial.versiones.map((v) => (
             <section key={v.version} id={`v${v.version}`} className="rounded-2xl border border-ink-800 bg-ink-900/60 p-6">
-              <h2 className="text-lg font-semibold text-white">
+              <h2 className="text-lg font-semibold text-concrete-50">
                 <span className="font-mono text-bronze-300">v{v.version}</span>
                 {v.titulo ? <span> — {v.titulo}</span> : null}
               </h2>

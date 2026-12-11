@@ -1,11 +1,12 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { HardHat, Loader2, MailCheck, Eye, EyeOff, Check } from "lucide-react";
+import { Loader2, MailCheck, Eye, EyeOff, Check } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { mensajeErrorAuth, requisitosPassword, sugerirCorreo } from "@/lib/auth-errores";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { LogoSimbolo } from "@/components/Marca";
 
 // Mensajes para ?error=... que llega desde /auth/callback cuando el enlace
 // de confirmación/recuperación falla o expiró -- antes de esto, un enlace
@@ -78,10 +79,8 @@ function LoginContent() {
 
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-brand-600 flex items-center justify-center mx-auto mb-4">
-            <HardHat size={28} className="text-ink-950" />
-          </div>
-          <h1 className="text-2xl font-bold text-white">StructAI</h1>
+          <LogoSimbolo size={56} className="mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-concrete-50">StructAI</h1>
           <p className="text-concrete-400 text-sm mt-1">
             Normativa · Precios · Sismo · Colombia
           </p>
@@ -116,7 +115,7 @@ function LoginContent() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="ingeniero@email.com"
-                className="w-full bg-concrete-900 border border-concrete-700 rounded-xl px-3 py-3 text-sm text-white placeholder:text-concrete-600 outline-none focus:border-brand-500 transition"
+                className="w-full bg-concrete-900 border border-concrete-700 rounded-xl px-3 py-3 text-sm text-concrete-50 placeholder:text-concrete-600 outline-none focus:border-brand-500 transition"
               />
               {sugerirCorreo(email) && (
                 <button
@@ -140,7 +139,7 @@ function LoginContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full bg-concrete-900 border border-concrete-700 rounded-xl px-3 py-3 pr-11 text-sm text-white placeholder:text-concrete-600 outline-none focus:border-brand-500 transition"
+                  className="w-full bg-concrete-900 border border-concrete-700 rounded-xl px-3 py-3 pr-11 text-sm text-concrete-50 placeholder:text-concrete-600 outline-none focus:border-brand-500 transition"
                 />
                 <button
                   type="button"
