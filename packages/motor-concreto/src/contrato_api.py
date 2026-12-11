@@ -16,6 +16,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.entradas import EnteroEstricto, MagnitudFinita  # noqa: E402  (#714: rechaza true/false, NaN y ±inf)
 
 from .excavacion_estabilidad import SueloExc, factor_seguridad_requerido, factor_seguridad_talud, perfil_talud  # noqa: E402
 from .viga import Materiales  # noqa: E402
@@ -28,34 +29,34 @@ _H_MAX_MM = 1000.0
 
 
 class SolicitudZapata(BaseModel):
-    c1_mm: float = Field(..., gt=0)
-    c2_mm: float = Field(..., gt=0)
-    P_serv: float = Field(..., gt=0, description="kN, compresión positiva")
-    P_u: float = Field(..., gt=0, description="kN")
-    Mx_serv: float = 0.0
-    My_serv: float = 0.0
-    Mx_u: float = 0.0
-    My_u: float = 0.0
-    q_adm_kpa: float = Field(..., gt=0, description="Capacidad admisible bruta del estudio geotécnico (NSR-10 H.4.2.3)")
-    profundidad_desplante_m: float = Field(..., gt=0)
-    peso_unitario_relleno_kn_m3: float = Field(..., gt=0)
-    asentamiento_max_mm: float = Field(..., gt=0)
-    ks_kn_m3: Optional[float] = Field(..., description="Módulo de balasto; null = NO se verifica asentamiento (queda declarado)")
-    fc_mpa: float = Field(..., gt=0)
-    fy_mpa: float = Field(..., gt=0)
+    c1_mm: MagnitudFinita = Field(..., gt=0)
+    c2_mm: MagnitudFinita = Field(..., gt=0)
+    P_serv: MagnitudFinita = Field(..., gt=0, description="kN, compresión positiva")
+    P_u: MagnitudFinita = Field(..., gt=0, description="kN")
+    Mx_serv: MagnitudFinita = 0.0
+    My_serv: MagnitudFinita = 0.0
+    Mx_u: MagnitudFinita = 0.0
+    My_u: MagnitudFinita = 0.0
+    q_adm_kpa: MagnitudFinita = Field(..., gt=0, description="Capacidad admisible bruta del estudio geotécnico (NSR-10 H.4.2.3)")
+    profundidad_desplante_m: MagnitudFinita = Field(..., gt=0)
+    peso_unitario_relleno_kn_m3: MagnitudFinita = Field(..., gt=0)
+    asentamiento_max_mm: MagnitudFinita = Field(..., gt=0)
+    ks_kn_m3: Optional[MagnitudFinita] = Field(..., description="Módulo de balasto; null = NO se verifica asentamiento (queda declarado)")
+    fc_mpa: MagnitudFinita = Field(..., gt=0)
+    fy_mpa: MagnitudFinita = Field(..., gt=0)
 
 
 class SolicitudTalud(BaseModel):
-    altura_m: float = Field(..., gt=0)
-    angulo_deg: float = Field(..., gt=0, le=90)
-    gamma_kn_m3: float = Field(..., gt=0)
-    c_kpa: float = Field(..., ge=0)
-    phi_deg: float = Field(..., ge=0, lt=60)
-    prof_freatico_m: Optional[float] = Field(..., ge=0, description="null = sin agua (queda declarado)")
-    sobrecarga_kpa: float = Field(..., ge=0)
-    kh: float = Field(..., ge=0)
+    altura_m: MagnitudFinita = Field(..., gt=0)
+    angulo_deg: MagnitudFinita = Field(..., gt=0, le=90)
+    gamma_kn_m3: MagnitudFinita = Field(..., gt=0)
+    c_kpa: MagnitudFinita = Field(..., ge=0)
+    phi_deg: MagnitudFinita = Field(..., ge=0, lt=60)
+    prof_freatico_m: Optional[MagnitudFinita] = Field(..., ge=0, description="null = sin agua (queda declarado)")
+    sobrecarga_kpa: MagnitudFinita = Field(..., ge=0)
+    kh: MagnitudFinita = Field(..., ge=0)
     estado: Literal["diseno", "construccion"]
-    prof_estrato_firme_m: Optional[float] = Field(default=None, gt=0)
+    prof_estrato_firme_m: Optional[MagnitudFinita] = Field(default=None, gt=0)
 
 
 def disenar_zapata_contrato(s: SolicitudZapata) -> ResultadoMotor:

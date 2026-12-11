@@ -25,6 +25,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from .validacion import exigir_arreglo_finito, exigir_finitos
+
 # clase: (s/H en la pared, fin de la meseta x/H, cero en x/H, curva de la Figura 59)
 CURVAS = {
     "arena": (0.003, 0.0, 2.0, "I"),
@@ -46,6 +48,7 @@ AVISO = ("Envolvente empírica (FHWA GEC 4, Fig. 59) y tamizado inicial (Rankin 
 
 
 def _validar(h_m: float, clase: str) -> None:
+    exigir_finitos("movimientos de vecinos", h_m=h_m)
     if h_m <= 0:
         raise ValueError("profundidad de excavación > 0")
     if clase not in CURVAS:
@@ -56,11 +59,12 @@ def asentamiento(x_m, h_m: float, clase: str, asentamiento_pared_m: float | None
     """Asentamiento (m) a la distancia x (m) de la cara de la excavación. Con `asentamiento_pared_m` se conserva la forma de la
     envolvente y se escala al valor dado (p. ej. medido); sin él se usa el de la Figura 59."""
     _validar(h_m, clase)
+    exigir_finitos("asentamiento", asentamiento_pared_m=asentamiento_pared_m)
     frac, meseta, fin, _ = CURVAS[clase]
     s0 = frac * h_m if asentamiento_pared_m is None else asentamiento_pared_m
     if s0 < 0:
         raise ValueError("asentamiento en la pared >= 0")
-    xr = np.asarray(x_m, dtype=float) / h_m
+    xr = exigir_arreglo_finito("asentamiento", "x_m", x_m) / h_m
     if np.any(xr < 0):
         raise ValueError("distancia >= 0")
     forma = np.where(xr <= meseta, 1.0, np.clip((fin - xr) / (fin - meseta), 0.0, 1.0))
@@ -83,6 +87,7 @@ class TamizadoRankin:
 
 def tamizado_rankin(pendiente_maxima: float, asentamiento_maximo_m: float) -> TamizadoRankin:
     """Tabla 7-9 de FHWA-NHI-10-034 (Rankin, 1988). Categoría = la más severa de las dos (HIPÓTESIS de lectura)."""
+    exigir_finitos("tamizado Rankin", pendiente_maxima=pendiente_maxima, asentamiento_maximo_m=asentamiento_maximo_m)
     if pendiente_maxima < 0 or asentamiento_maximo_m < 0:
         raise ValueError("pendiente y asentamiento >= 0 (en valor absoluto)")
     cp = _categoria(pendiente_maxima, RANKIN_PENDIENTE)
@@ -95,6 +100,8 @@ def pendiente_maxima(h_m: float, clase: str, d_cercano_m: float, d_lejano_m: flo
                      asentamiento_pared_m: float | None = None) -> float:
     """Mayor pendiente local de la envolvente dentro de (d_cercano, d_lejano): la del tramo inclinado si lo cruza, si no 0."""
     _validar(h_m, clase)
+    exigir_finitos("pendiente máxima", d_cercano_m=d_cercano_m, d_lejano_m=d_lejano_m,
+                   asentamiento_pared_m=asentamiento_pared_m)
     frac, meseta, fin, _ = CURVAS[clase]
     s0 = frac * h_m if asentamiento_pared_m is None else asentamiento_pared_m
     cruza = d_cercano_m < fin * h_m and d_lejano_m > meseta * h_m
@@ -126,6 +133,8 @@ def efecto_vecino(h_m: float, clase: str, d_cercano_m: float, d_lejano_m: float,
     """Vecino entre d_cercano y d_lejano (m) medidos desde la cara de la excavación, en la dirección perpendicular.
     `fs_fondo` / `fs_fondo_requerido`: opcionales, de F2 (`tablestaca_fondo.falla_fondo`)."""
     _validar(h_m, clase)
+    exigir_finitos("efecto vecino", d_cercano_m=d_cercano_m, d_lejano_m=d_lejano_m,
+                   asentamiento_pared_m=asentamiento_pared_m, fs_fondo=fs_fondo, fs_fondo_requerido=fs_fondo_requerido)
     if not 0 <= d_cercano_m < d_lejano_m:
         raise ValueError("0 <= d_cercano < d_lejano")
     frac, meseta, fin, curva = CURVAS[clase]
@@ -168,6 +177,7 @@ WAHLS = (
 
 def umbrales_wahls(distorsion: float) -> tuple[str, ...]:
     """Etiquetas de la Tabla 7-8 cuyo umbral se alcanza (≥: el borde exacto cuenta como alcanzado)."""
+    exigir_finitos("umbrales Wahls", distorsion=distorsion)
     if distorsion < 0:
         raise ValueError("distorsión >= 0")
     return tuple(e for u, e in WAHLS if distorsion >= u)
@@ -189,7 +199,7 @@ class DistorsionVecino:
 def distorsion_columnas(h_m: float, clase: str, columnas_m, asentamiento_pared_m: float | None = None) -> DistorsionVecino:
     """Distorsión angular del vecino sobre la envolvente de F4a. `columnas_m`: posiciones de sus columnas o puntos de
     medición, como distancia a la cara de la excavación (≥ 2, distintas)."""
-    x = np.sort(np.asarray(columnas_m, dtype=float))
+    x = np.sort(exigir_arreglo_finito("distorsión de columnas", "columnas_m", columnas_m))
     if x.size < 2 or np.any(np.diff(x) <= 0) or x[0] < 0:
         raise ValueError("al menos 2 columnas, distintas y a distancia >= 0")
     s = np.atleast_1d(asentamiento(x, h_m, clase, asentamiento_pared_m))

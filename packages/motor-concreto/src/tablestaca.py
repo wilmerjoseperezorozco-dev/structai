@@ -34,6 +34,7 @@ from scipy.optimize import brentq
 
 from .muro_refuerzo import Franja, franja, suelo as cobertura_suelo
 from .numerico import trapezoid
+from .validacion import exigir_finitos
 from .viga import Materiales
 
 GAMMA_AGUA = 9.81
@@ -188,6 +189,8 @@ def dimensionar_voladizo(caso: CasoPantalla, fs_pasivo: float, *, factorizar: st
     """Equilibrio de momentos respecto de la punta. `factor_longitud` (obligatorio) amplía el D calculado; 1,0 = sin ampliar.
     `factorizar` (obligatorio, sin valor por defecto): 'kp' o 'resistencia'. El mismo FS significa cosas distintas en cada uno."""
     _validar_factorizar(factorizar)
+    exigir_finitos("tablestaca en voladizo", fs_pasivo=fs_pasivo, factor_longitud=factor_longitud,
+                   empotramiento_min_m=empotramiento_min_m)
     if fs_pasivo < 1.0 or factor_longitud < 1.0 or empotramiento_min_m < 0:
         raise ValueError("fs_pasivo >= 1, factor_longitud >= 1, empotramiento_min >= 0")
     h = caso.altura_m
@@ -220,6 +223,7 @@ def dimensionar_un_apoyo(caso: CasoPantalla, prof_apoyo_m: float, fs_pasivo: flo
     """Apoyo libre en el pie: momentos respecto del apoyo = 0 da D; el apoyo toma la fuerza neta.
     `factorizar` (obligatorio): 'kp' o 'resistencia' (ver `dimensionar_voladizo`)."""
     _validar_factorizar(factorizar)
+    exigir_finitos("tablestaca con un apoyo", prof_apoyo_m=prof_apoyo_m, fs_pasivo=fs_pasivo, factor_longitud=factor_longitud)
     h = caso.altura_m
     if not 0.0 <= prof_apoyo_m < h or fs_pasivo < 1.0 or factor_longitud < 1.0:
         raise ValueError("0 <= prof_apoyo < altura, fs_pasivo >= 1, factor_longitud >= 1")
@@ -255,6 +259,7 @@ class SeccionAcero:
 
 
 def seccion_acero(r: ResultadoTablestaca, fy_mpa: float) -> SeccionAcero:
+    exigir_finitos("sección de acero", fy_mpa=fy_mpa)
     if r.sin_solucion or r.momento_max_knm_por_m is None or fy_mpa <= 0:
         raise ValueError("sin solución o fy inválido")
     mu = FACTOR_H * r.momento_max_knm_por_m
@@ -263,6 +268,7 @@ def seccion_acero(r: ResultadoTablestaca, fy_mpa: float) -> SeccionAcero:
 
 def seccion_concreto(r: ResultadoTablestaca, espesor_mm: float, mat: Materiales) -> Franja:
     """Pantalla de concreto (muro colado) por franja de 1 m con `muro_refuerzo.franja`; cortante no evaluado aquí (vu = 0)."""
+    exigir_finitos("sección de concreto", espesor_mm=espesor_mm)
     if r.sin_solucion or r.momento_max_knm_por_m is None:
         raise ValueError("sin solución")
     return franja("pantalla", FACTOR_H * r.momento_max_knm_por_m, 0.0, espesor_mm, cobertura_suelo, mat)
