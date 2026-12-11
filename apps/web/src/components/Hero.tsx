@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  HardHat,
   ShieldCheck,
   Calculator,
   Ruler,
@@ -16,6 +15,7 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import clsx from "clsx";
+import { Marca, EnlacesProyecto } from "@/components/Marca";
 
 type Motor = {
   nombre: string;
@@ -94,20 +94,16 @@ export function Hero() {
         <div className="relative mx-auto max-w-3xl">
           {/* Barra superior */}
           <header className="flex items-center justify-between px-5 py-4">
-            <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-bronze-500">
-                <HardHat size={15} className="text-ink-950" />
-              </div>
-              <span className="font-display text-sm font-semibold tracking-tight text-ink-50">
-                StructAI
-              </span>
+            <Marca size={32} />
+            <div className="flex items-center gap-2 sm:gap-3">
+              <EnlacesProyecto />
+              <Link
+                href="/login"
+                className="rounded-lg bg-navy-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-navy-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500"
+              >
+                Ingresar
+              </Link>
             </div>
-            <Link
-              href="/login"
-              className="-mx-2 -my-3.5 px-2 py-3.5 text-xs text-ink-300 transition hover:text-bronze-300"
-            >
-              Ingresar
-            </Link>
           </header>
 
           {/* Hero */}

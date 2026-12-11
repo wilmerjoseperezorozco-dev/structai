@@ -32,7 +32,7 @@ function CopyBlock({ texto }: { texto: string }) {
       <button
         onClick={copiar}
         aria-label="Copiar"
-        className="absolute top-2 right-2 p-1.5 rounded-lg bg-concrete-800 hover:bg-concrete-700 text-concrete-300 hover:text-white transition"
+        className="absolute top-2 right-2 p-1.5 rounded-lg bg-concrete-800 hover:bg-concrete-700 text-concrete-300 hover:text-concrete-50 transition"
       >
         {copiado ? <Check size={14} className="text-brand-400" /> : <Copy size={14} />}
       </button>
@@ -47,7 +47,7 @@ function Paso({ numero, titulo, children }: { numero: number; titulo: string; ch
         {numero}
       </div>
       <div className="min-w-0 flex-1 space-y-2">
-        <p className="text-sm font-semibold text-white">{titulo}</p>
+        <p className="text-sm font-semibold text-concrete-50">{titulo}</p>
         {children}
       </div>
     </div>
@@ -92,7 +92,7 @@ export default function IntegracionesPage() {
           <Plug size={26} className="text-ink-950" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-lg font-bold text-white">Integraciones</h2>
+          <h2 className="text-lg font-bold text-concrete-50">Integraciones</h2>
           <p className="text-xs text-concrete-400">Usa StructAI desde tus propias herramientas de IA</p>
         </div>
       </div>
@@ -100,7 +100,7 @@ export default function IntegracionesPage() {
       <div className="bg-concrete-800 border border-concrete-700 rounded-2xl p-4 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold text-white">StructAI para IA (MCP)</h3>
+            <h3 className="text-sm font-semibold text-concrete-50">StructAI para IA (MCP)</h3>
             <p className="text-xs text-concrete-400 mt-1">
               Consulta NSR-10, NTC y precios de construcción directamente desde Claude, sin salir de tu
               editor o terminal — mismos datos y trazabilidad normativa que el chat web.

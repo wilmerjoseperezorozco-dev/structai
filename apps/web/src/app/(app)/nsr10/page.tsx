@@ -44,7 +44,7 @@ function TituloCard({ titulo, expanded, onToggle }: {
 }) {
   const cc = COLOR_MAP[titulo.color] ?? COLOR_MAP.brand;
   const lb = LETRA_BG[titulo.color] ?? "bg-brand-600";
-  const lt = LETRA_TEXT[titulo.color] ?? "text-white";
+  const lt = LETRA_TEXT[titulo.color] ?? "text-concrete-50";
 
   return (
     <div className={clsx("border rounded-2xl overflow-hidden transition-all", cc)}>
@@ -56,7 +56,7 @@ function TituloCard({ titulo, expanded, onToggle }: {
           <span className={clsx(lt, "font-bold text-lg leading-none")}>{titulo.letra}</span>
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-white leading-snug">{titulo.nombre}</p>
+          <p className="text-sm font-semibold text-concrete-50 leading-snug">{titulo.nombre}</p>
           <p className="text-xs text-concrete-400 mt-0.5 line-clamp-1">{titulo.descripcion}</p>
         </div>
         <ChevronRight
@@ -110,7 +110,7 @@ export default function NSR10Page() {
             placeholder="Buscar título, capítulo o artículo NSR-10…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 bg-transparent text-sm text-white placeholder:text-concrete-500 outline-none"
+            className="flex-1 bg-transparent text-sm text-concrete-50 placeholder:text-concrete-500 outline-none"
           />
         </div>
         <div className="flex items-center gap-2 mt-2">

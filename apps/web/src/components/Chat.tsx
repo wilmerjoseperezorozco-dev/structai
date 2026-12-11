@@ -206,10 +206,10 @@ const MARKDOWN_COMPONENTS = {
   ),
   li: ({ children }: { children?: ReactNode }) => <li className="text-concrete-200">{children}</li>,
   h1: ({ children }: { children?: ReactNode }) => (
-    <h1 className="text-base font-bold text-white mt-3 mb-1.5 first:mt-0">{children}</h1>
+    <h1 className="text-base font-bold text-concrete-50 mt-3 mb-1.5 first:mt-0">{children}</h1>
   ),
   h2: ({ children }: { children?: ReactNode }) => (
-    <h2 className="text-sm font-bold text-white mt-3 mb-1.5 first:mt-0">{children}</h2>
+    <h2 className="text-sm font-bold text-concrete-50 mt-3 mb-1.5 first:mt-0">{children}</h2>
   ),
   h3: ({ children }: { children?: ReactNode }) => (
     <h3 className="text-sm font-semibold text-brand-200 mt-2.5 mb-1 first:mt-0">{children}</h3>

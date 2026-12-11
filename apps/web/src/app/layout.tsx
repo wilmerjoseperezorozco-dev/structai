@@ -82,7 +82,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   // Sin maximumScale ni userScalable: bloquear el zoom impide ampliar el texto (WCAG 1.4.4).
-  themeColor: "#0A0E14",
+  themeColor: "#FFFFFF",
 };
 
 // Datos estructurados (schema.org) -- le dicen a Google explícitamente que

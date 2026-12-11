@@ -74,7 +74,7 @@ export default function ProyectosPage() {
   return (
     <div className="flex flex-col gap-6 px-4 py-6">
       <div>
-        <h2 className="text-xl font-bold text-white flex items-center gap-2">
+        <h2 className="text-xl font-bold text-concrete-50 flex items-center gap-2">
           <FolderOpen size={20} className="text-green-400" /> Mis proyectos
         </h2>
         <p className="text-xs text-concrete-400 mt-0.5">APU guardados, agrupados por proyecto</p>
@@ -116,7 +116,7 @@ export default function ProyectosPage() {
                   )}
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <p className="text-sm font-bold text-white tabular-nums">{formatCOP(a.precio_unitario)}</p>
+                  <p className="text-sm font-bold text-concrete-50 tabular-nums">{formatCOP(a.precio_unitario)}</p>
                   <p className="text-xs text-concrete-500 tabular-nums">× {a.cantidad}</p>
                 </div>
               </div>

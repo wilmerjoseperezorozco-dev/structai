@@ -22,13 +22,13 @@ export default function TerminosPage() {
           <HardHat size={14} className="text-brand-400" />
           <span className="text-xs text-brand-300 font-medium">StructAI</span>
         </div>
-        <h1 className="text-3xl font-bold text-white mb-2">Términos de Uso</h1>
+        <h1 className="text-3xl font-bold text-concrete-50 mb-2">Términos de Uso</h1>
         <p className="text-concrete-500 text-xs mb-8">Última actualización: 28 de agosto de 2026</p>
 
         <div className="bg-concrete-800 border border-concrete-700 rounded-2xl p-6 space-y-6 text-sm text-concrete-300 leading-relaxed">
 
           <section>
-            <h2 className="text-white font-semibold mb-2">1. Quién presta el servicio</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">1. Quién presta el servicio</h2>
             <p>
               StructAI (nombre de proyecto: Construdata) es operado por Wilmer José Pérez Orozco,
               persona natural comerciante, NIT 1.140.895.330-5, con domicilio en Tubará,
@@ -40,7 +40,7 @@ export default function TerminosPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">2. Qué es StructAI</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">2. Qué es StructAI</h2>
             <p>
               StructAI es un asistente de apoyo técnico basado en inteligencia artificial para
               ingeniería civil: consulta normativa (NSR-10, NTC), cálculo de Análisis de Precios
@@ -51,9 +51,9 @@ export default function TerminosPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">3. Naturaleza del servicio — límite de responsabilidad profesional</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">3. Naturaleza del servicio — límite de responsabilidad profesional</h2>
             <p className="mb-2">
-              <strong className="text-white">StructAI es una herramienta de apoyo, no un
+              <strong className="text-concrete-50">StructAI es una herramienta de apoyo, no un
               reemplazo del criterio profesional de un ingeniero.</strong> Todos los cálculos,
               interpretaciones normativas y respuestas generadas por el sistema —incluyendo las
               basadas en modelos de lenguaje (IA)— pueden contener errores, omisiones o
@@ -71,7 +71,7 @@ export default function TerminosPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">4. Cuenta de usuario</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">4. Cuenta de usuario</h2>
             <p>
               Para usar el servicio se requiere una cuenta, autenticada mediante correo y
               contraseña a través de Supabase Auth. El usuario es responsable de mantener la
@@ -80,7 +80,7 @@ export default function TerminosPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">5. Planes y pagos</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">5. Planes y pagos</h2>
             <p>
               El plan gratuito tiene límites de uso mensual (APU, proyectos, historial) descritos
               en la página de{" "}
@@ -94,7 +94,7 @@ export default function TerminosPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">6. Derecho de retracto</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">6. Derecho de retracto</h2>
             <p className="mb-2">
               Conforme al artículo 47 de la Ley 1480 de 2011 (Estatuto del Consumidor) y las
               normas de comercio electrónico aplicables en Colombia, si contrataste el plan Pro a
@@ -116,7 +116,7 @@ export default function TerminosPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">7. Uso aceptable</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">7. Uso aceptable</h2>
             <p>
               No está permitido: usar el servicio para actividades ilegales, intentar vulnerar la
               seguridad de la plataforma, realizar ingeniería inversa del software, revender o
@@ -127,7 +127,7 @@ export default function TerminosPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">8. Propiedad intelectual</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">8. Propiedad intelectual</h2>
             <p>
               El software, la marca &quot;StructAI&quot; (y el nombre de proyecto &quot;Construdata&quot;), y los contenidos propios de la
               plataforma son propiedad de su operador. Los proyectos, cálculos y datos que el
@@ -137,7 +137,7 @@ export default function TerminosPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">9. Disponibilidad y cambios al servicio</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">9. Disponibilidad y cambios al servicio</h2>
             <p>
               El servicio se presta &quot;tal cual&quot; y &quot;según disponibilidad&quot;. Puede haber
               interrupciones por mantenimiento, fallas de proveedores externos (hosting, IA) o
@@ -148,7 +148,7 @@ export default function TerminosPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">10. Ley aplicable</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">10. Ley aplicable</h2>
             <p>
               Estos términos se rigen por las leyes de la República de Colombia. Cualquier
               controversia derivada de su interpretación o aplicación se someterá a la
@@ -157,7 +157,7 @@ export default function TerminosPage() {
           </section>
 
           <section>
-            <h2 className="text-white font-semibold mb-2">11. Contacto</h2>
+            <h2 className="text-concrete-50 font-semibold mb-2">11. Contacto</h2>
             <p>
               Preguntas sobre estos términos:{" "}
               <a href="mailto:ventas@structai.online" className="text-brand-400 hover:underline">

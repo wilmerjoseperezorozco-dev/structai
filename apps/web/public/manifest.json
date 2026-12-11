@@ -4,8 +4,8 @@
   "description": "Asistente normativo NTC/NSR-10 con cálculo APU para ingeniería civil en Colombia",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0284c7",
+  "background_color": "#FFFFFF",
+  "theme_color": "#13294B",
   "orientation": "portrait-primary",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
