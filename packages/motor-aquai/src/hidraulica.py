@@ -58,12 +58,16 @@ def calcular_hazen_williams(req: HazenWilliamsRequest) -> HazenWilliamsResponse:
     # ── Si se especifica diámetro, solo verificar ──────────────────────────
     if req.diametro_mm is not None:
         D_calc_mm = req.diametro_mm
+        if D_calc_mm > DIAMETROS_NOMINALES_MM[-1]:
+            raise ValueError(
+                f"Diámetro {D_calc_mm:g} mm mayor que el máximo del catálogo ({DIAMETROS_NOMINALES_MM[-1]} mm): no hay "
+                "nominal que lo represente y no se sustituye por uno menor (#721)."
+            )
         # Seleccionar el nominal inmediato superior
-        D_nom_mm = next(
-            (d for d in DIAMETROS_NOMINALES_MM if d >= D_calc_mm),
-            DIAMETROS_NOMINALES_MM[-1]
-        )
-        D_m = D_nom_mm / 1000.0
+        D_nom_mm = next(d for d in DIAMETROS_NOMINALES_MM if d >= D_calc_mm)
+        if req.diametro_interior_mm is not None and req.diametro_interior_mm > D_nom_mm:
+            raise ValueError("diametro_interior_mm supera el nominal comercial seleccionado")
+        D_m = (req.diametro_interior_mm or D_nom_mm) / 1000.0
         V   = _velocidad(Q_m3s, D_m)
         hf  = _hazen_perdida_total(Q_m3s, C, D_m, L)
 
@@ -126,10 +130,20 @@ def calcular_hazen_williams(req: HazenWilliamsRequest) -> HazenWilliamsResponse:
         )
 
     perdida_unitaria_mm = (hf_total / L) * 1000  # mm/m
+    interior = req.diametro_interior_mm is not None
+    if not interior:
+        advertencias.append(
+            "PRELIMINAR: velocidad y pérdidas se calcularon con el diámetro NOMINAL como si fuera el interior. "
+            "Hazen-Williams usa el diámetro interior real, que depende del material y de la clase/SDR del "
+            "fabricante; con un interior menor la velocidad y las pérdidas son mayores. Declare "
+            "diametro_interior_mm para verificar (#721)."
+        )
 
     return HazenWilliamsResponse(
         diametro_calculado_mm=round(D_calc_mm, 1),
         diametro_nominal_mm=D_nom_mm,
+        diametro_hidraulico_mm=round(D_m * 1000.0, 2),
+        estado_diametro="interior_declarado" if interior else "preliminar_nominal_como_interior",
         velocidad_ms=round(V_final, 3),
         perdida_unitaria_mm=round(perdida_unitaria_mm, 2),
         perdida_total_mca=round(hf_total, 3),

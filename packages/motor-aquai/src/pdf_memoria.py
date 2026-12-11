@@ -420,7 +420,7 @@ def _bloque_ariete(datos: dict, e) -> list:
         ("Presión máxima total",    f"{datos.get('h_max_m', '—')} m.c.a."),
         ("Presión mínima",          f"{datos.get('h_min_m', '—')} m.c.a."),
         ("Clase PN recomendada",    datos.get("clase_pn", "—")),
-        ("Riesgo de cavitación",    "SÍ ⚠" if datos.get("riesgo_cavitacion") else "No"),
+        ("Riesgo de cavitación",    {True: "SÍ ⚠", False: "No"}.get(datos.get("riesgo_cavitacion"), "No evaluado")),
     ]
     story.append(_tabla_kv(filas, e))
     story.append(Spacer(1, 5))
@@ -446,7 +446,7 @@ def _bloque_bombeo(datos: dict, e) -> list:
         ("Potencia instalada (motor)",f"{datos.get('p_instalada_kw', '—')} kW"),
         ("Consumo estimado",          f"{datos.get('consumo_kwh_mes', '—')} kWh/mes"),
         ("NPSHd disponible",          f"{datos.get('npshd_m', '—')} m"),
-        ("Alerta cavitación",         "SÍ ⚠" if datos.get("alerta_cavitacion") else "No"),
+        ("Alerta cavitación",         {True: "SÍ ⚠", False: "No"}.get(datos.get("alerta_cavitacion"), "No evaluada")),
         ("Configuración",             datos.get("configuracion", "—")),
     ]
     story.append(_tabla_kv(filas, e))

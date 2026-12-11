@@ -304,12 +304,11 @@ def test_ariete_riesgo_cavitacion_con_presion_estatica_baja():
     req = ArieteRequest(
         caudal_ls=50, diametro_interno_mm=100, longitud_m=2000,
         velocidad_cierre_s=0.2, material=MaterialTuberia.ACERO,
-        espesor_pared_mm=4, presion_estatica_m=5,
+        espesor_pared_mm=4, presion_estatica_m=5, altitud_msnm=0,
     )
     resp = calcular_ariete(req)
     assert resp.presion_minima_m < 5   # H_min = H_estatica - ΔH, siempre por debajo
-    if resp.presion_minima_m < -10.0:
-        assert resp.riesgo_cavitacion is True
+    assert resp.riesgo_cavitacion is (resp.presion_minima_m <= resp.carga_vapor_manometrica_m)
 
 
 # ─── bombeo.py ────────────────────────────────────────────────────────────────
@@ -332,8 +331,9 @@ def test_bombeo_altitud_alta_reduce_npsh_y_advierte():
         caudal_diseno_ls=20, altura_geometrica_m=15,
         longitud_descarga_m=300, diametro_succion_mm=150, diametro_descarga_mm=100,
     )
-    resp_bajo = calcular_bombeo(BombeoRequest(**base, altitud_msnm=0))
-    resp_alto = calcular_bombeo(BombeoRequest(**base, altitud_msnm=3000))
+    geo = dict(npshr_fabricante_m=3.0, altura_eje_sobre_agua_min_m=2.0, temperatura_agua_c=20.0)
+    resp_bajo = calcular_bombeo(BombeoRequest(**base, **geo, altitud_msnm=0))
+    resp_alto = calcular_bombeo(BombeoRequest(**base, **geo, altitud_msnm=3000))
     assert resp_alto.npsh_disponible_m < resp_bajo.npsh_disponible_m
     assert any("Altitud" in a for a in resp_alto.advertencias)
 

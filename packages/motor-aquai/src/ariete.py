@@ -15,7 +15,9 @@ Presiones resultantes:
   H_max = H_estatica + ΔH   — frente de onda positivo (cierre)
   H_min = H_estatica - ΔH   — frente de onda negativo (apertura o paro)
 
-Riesgo de cavitación si H_min < -10 m (presión absoluta nula al nivel del mar)
+Cavitación / separación de columna (#755): la presión ABSOLUTA mínima llega a la presión de vapor,
+  H_min ≤ (p_vapor(T) − p_atm(altitud)) / (ρ·g)   (carga manométrica). Sin altitud no se evalúa.
+  No verifica el colapso de la tubería por vacío (exige material, geometría y apoyo).
 """
 
 import math
@@ -43,7 +45,7 @@ G = 9.81   # m/s²
 
 # Presión de vapor del agua a distintas temperaturas (Pa) — para NPSH / cavitación
 def presion_vapor_pa(T_c: float) -> float:
-    """Antoine simplificado para agua (20–40°C)."""
+    """Presión de vapor del agua (Pa), fórmula de Tetens/Magnus; válida en 0–40 °C (el dominio del contrato)."""
     return 611.0 * math.exp(17.27 * T_c / (T_c + 237.3))
 
 def presion_atmosferica_pa(altitud_msnm: float = 0.0) -> float:
@@ -107,7 +109,14 @@ def calcular_ariete(req: ArieteRequest) -> ArieteResponse:
     H_max = req.presion_estatica_m + delta_H
     H_min = req.presion_estatica_m - delta_H
 
-    riesgo_cavitacion = H_min < -10.0
+    if req.altitud_msnm is None:
+        h_vapor = None
+        riesgo_cavitacion = None
+        estado_cav = "no_evaluable_sin_altitud"
+    else:
+        h_vapor = (presion_vapor_pa(req.temperatura_agua_c) - presion_atmosferica_pa(req.altitud_msnm)) / (RHO_AGUA * G)
+        riesgo_cavitacion = H_min <= h_vapor
+        estado_cav = "presion_llega_a_vapor" if riesgo_cavitacion else "sobre_presion_de_vapor"
 
     # ── Clase de presión recomendada ─────────────────────────────────────────
     clase = _clase_presion(req.material, H_max)
@@ -124,10 +133,14 @@ def calcular_ariete(req: ArieteRequest) -> ArieteResponse:
             f"Sobrepresión {delta_H:.1f} m.c.a. > 30% de la presión estática. "
             "Evaluar calderín antiariete (vessel), válvula alivio de presión o by-pass."
         )
+    if riesgo_cavitacion is None:
+        medidas.append("Cavitación NO evaluada: declare altitud_msnm del punto de presión mínima (el límite depende de "
+                       "la presión atmosférica local y de la presión de vapor) (#755).")
     if riesgo_cavitacion:
         medidas.append(
-            f"⚠ H_min = {H_min:.1f} m.c.a.: riesgo de cavitación y colapso de la tubería. "
-            "Instalar válvula admisión de aire (VAC) o aumentar presión mínima de operación."
+            f"⚠ H_min = {H_min:.1f} m.c.a. ≤ {h_vapor:.2f} m.c.a. (presión de vapor a {req.temperatura_agua_c:g} °C y "
+            f"{req.altitud_msnm:g} msnm): separación de columna potencial. Instalar válvula de admisión de aire (VAC) "
+            "o aumentar la presión mínima de operación; el colapso por vacío de la tubería se verifica aparte."
         )
     if req.material == MaterialTuberia.HDPE:
         medidas.append(
@@ -149,6 +162,8 @@ def calcular_ariete(req: ArieteRequest) -> ArieteResponse:
         sobrepresion_maxima_m=round(delta_H, 2),
         presion_maxima_total_m=round(H_max, 2),
         presion_minima_m=round(H_min, 2),
+        carga_vapor_manometrica_m=None if h_vapor is None else round(h_vapor, 3),
+        estado_cavitacion=estado_cav,
         riesgo_cavitacion=riesgo_cavitacion,
         clase_presion_recomendada=clase,
         medidas_mitigacion=medidas,
