@@ -67,7 +67,7 @@ export function EnlacesProyecto({ compacto = false }: { compacto?: boolean }) {
     <div className="flex items-center gap-2">
       <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={boton} title="Código abierto en GitHub">
         <Github size={14} aria-hidden="true" />
-        <span className={clsx(compacto && "sr-only")}>GitHub</span>
+        <span className={clsx(compacto ? "sr-only" : "sr-only sm:not-sr-only")}>GitHub</span>
         {estrellas !== null && estrellas >= 50 && (
           <span className="inline-flex items-center gap-0.5 border-l border-concrete-700 pl-1.5 text-concrete-400">
             <Star size={12} aria-hidden="true" />
@@ -77,7 +77,7 @@ export function EnlacesProyecto({ compacto = false }: { compacto?: boolean }) {
       </a>
       <a href={DOI_URL} target="_blank" rel="noopener noreferrer" className={boton} title={`Registro científico en Zenodo, DOI ${DOI}`}>
         <BadgeCheck size={14} aria-hidden="true" className="text-[#C25A12]" />
-        <span className={clsx(compacto && "sr-only")}>Zenodo</span>
+        <span className={clsx(compacto ? "sr-only" : "sr-only sm:not-sr-only")}>Zenodo</span>
         <span className={clsx("font-mono text-[11px] text-concrete-400", compacto ? "sr-only" : "hidden sm:inline")}>DOI</span>
       </a>
     </div>

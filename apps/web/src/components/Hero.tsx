@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ShieldCheck,
   Calculator,
   Ruler,
   Droplets,
@@ -15,7 +14,10 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import clsx from "clsx";
+import Image from "next/image";
 import { Marca, EnlacesProyecto } from "@/components/Marca";
+import { CodigoApi } from "@/components/CodigoApi";
+import { OBRAS } from "@/lib/obras";
 
 type Motor = {
   nombre: string;
@@ -91,7 +93,7 @@ export function Hero() {
           className="pointer-events-none absolute -top-24 left-1/2 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-bronze-700/20 blur-[110px]"
         />
 
-        <div className="relative mx-auto max-w-3xl">
+        <div className="relative mx-auto max-w-6xl">
           {/* Barra superior */}
           <header className="flex items-center justify-between px-5 py-4">
             <Marca size={32} />
@@ -106,58 +108,91 @@ export function Hero() {
             </div>
           </header>
 
-          {/* Hero */}
-          <div className="px-5 pb-8 pt-8 sm:pt-14">
-            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.2em] text-bronze-400">
-              PWA · Ingeniería civil · Colombia
-            </p>
-            <h1 className="text-balance font-display text-[2.35rem] font-medium leading-[1.1] text-ink-50 sm:text-6xl sm:leading-[1.05]">
-              Cálculos con{" "}
-              <span className="text-bronze-400">trazabilidad normativa</span>
-            </h1>
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-ink-300">
-              NSR-10, NTC y SGSST citados con norma, título y sección exacta en cada
-              respuesta. Precios unitarios, estructuras, acueducto, geotecnia, vías y
-              gerencia de obra — con la norma real detrás, nunca una cifra inventada.
-            </p>
+          {/* Hero: RVI + DVT a la izquierda, una viga calculada desde Python a la derecha */}
+          <div className="grid items-start gap-10 px-5 pb-12 pt-8 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
+            <div>
+              <h1 className="font-display text-[3.4rem] font-semibold leading-none tracking-tight text-navy-900 sm:text-7xl">
+                RVI <span className="text-[#C25A12]" aria-hidden="true">+</span><span className="sr-only">y</span> DVT
+              </h1>
 
-            {/* Franja de prueba: muestra, no solo afirma, la trazabilidad */}
-            <div className="mt-6 inline-flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-900/70 px-4 py-3">
-              <ShieldCheck size={16} className="flex-shrink-0 text-bronze-400" />
-              <code className="font-mono text-xs text-ink-200">
-                NSR-10 C.21.1.4.2 — f&apos;c ≥ 21 MPa{" "}
-                <span className="text-ink-500">(estructuras DMO/DES)</span>
-              </code>
+              <dl className="mt-6 space-y-3 border-l-2 border-navy-200 pl-4">
+                <div>
+                  <dt className="text-sm font-semibold text-concrete-50">Razonamiento Verificable de Ingeniería</dt>
+                  <dd className="text-sm text-concrete-400">Cada cifra sale de una ecuación con su fuente, o no sale.</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-semibold text-concrete-50">Descubrimiento Verificable del Territorio</dt>
+                  <dd className="text-sm text-concrete-400">Hipótesis sobre suelo, agua y riesgo, registradas antes de medirlas.</dd>
+                </div>
+              </dl>
+
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-concrete-300">
+                Preguntas en lenguaje natural y la respuesta no sale de una conjetura: un motor determinista hace el
+                cálculo, deja a la vista la ecuación, las unidades y los supuestos, y se niega a responder cuando el caso
+                cae fuera de lo que sabe resolver. Lo que todavía no está demostrado queda escrito como hipótesis antes de
+                tocar los datos, y solo entra al producto cuando los datos lo sostienen.
+              </p>
+
+              <p className="mt-5 font-display text-lg text-navy-700">
+                El lenguaje propone, la ecuación verifica, el ingeniero firma.
+              </p>
+
+              {/* Un solo botón principal por pantalla; lo demás es secundario */}
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-2 rounded-xl bg-bronze-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-bronze-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500"
+                >
+                  Empezar gratis
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/pricing"
+                  className="inline-flex items-center gap-2 rounded-xl border border-concrete-700 bg-concrete-800 px-5 py-3 text-sm text-concrete-200 transition hover:border-navy-300 hover:text-navy-700"
+                >
+                  Ver planes
+                </Link>
+                <Link
+                  href="/comparacion"
+                  className="-mx-2 -my-1.5 inline-flex items-center gap-1 px-2 py-1.5 text-sm text-concrete-400 transition hover:text-navy-700"
+                >
+                  ¿Por qué StructAI?
+                </Link>
+              </div>
             </div>
 
-            {/* CTAs */}
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 rounded-xl bg-bronze-500 px-5 py-3 text-sm font-semibold text-ink-950 transition hover:bg-bronze-400"
-              >
-                Ingresar
-                <ArrowRight size={16} />
-              </Link>
-              <Link
-                href="/pricing"
-                className="inline-flex items-center gap-2 rounded-xl border border-ink-700 px-5 py-3 text-sm text-ink-200 transition hover:border-bronze-600/60 hover:text-bronze-300"
-              >
-                Ver planes
-              </Link>
-              <Link
-                href="/comparacion"
-                className="-mx-2 -my-1.5 inline-flex items-center gap-1 px-2 py-1.5 text-sm text-ink-400 transition hover:text-bronze-300"
-              >
-                ¿Por qué StructAI?
-              </Link>
-            </div>
+            <CodigoApi />
           </div>
         </div>
       </div>
 
+      {/* Obra: foto real, con autor y licencia visibles (CC BY-SA exige el crédito) */}
+      <figure className="relative mx-auto max-w-6xl px-5">
+        <div className="relative aspect-[21/9] overflow-hidden rounded-2xl">
+          <Image
+            src={OBRAS.pumarejoAereo.archivo}
+            alt={OBRAS.pumarejoAereo.alt}
+            fill
+            sizes="(min-width: 1152px) 1112px, 100vw"
+            className="object-cover"
+            priority={false}
+          />
+        </div>
+        <figcaption className="mt-2 text-[11px] text-concrete-500">
+          {OBRAS.pumarejoAereo.obra}, {OBRAS.pumarejoAereo.lugar}. Foto de {OBRAS.pumarejoAereo.autor},{" "}
+          <a href={OBRAS.pumarejoAereo.licenciaUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-navy-700">
+            {OBRAS.pumarejoAereo.licencia}
+          </a>
+          , vía{" "}
+          <a href={OBRAS.pumarejoAereo.fuente} target="_blank" rel="noopener noreferrer" className="underline hover:text-navy-700">
+            Wikimedia Commons
+          </a>
+          ; reducida de tamaño.
+        </figcaption>
+      </figure>
+
       {/* Motores */}
-      <div className="mx-auto max-w-3xl border-t border-ink-800 px-5 py-8">
+      <div className="mx-auto max-w-6xl px-5 py-10">
         <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
           7 motores de dominio
         </p>
@@ -238,7 +273,7 @@ export function Hero() {
           resuelve (doi.org -> Zenodo) antes de ponerlo aquí. Es un DOI
           "concepto" (10.5281/zenodo.21851529) -- Zenodo lo mantiene
           apuntando siempre a la última versión archivada. */}
-      <div className="mx-auto max-w-3xl px-5 pb-8 pt-2">
+      <div className="mx-auto max-w-6xl px-5 pb-8 pt-2">
         <nav aria-label="Información" className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-500">
           <Link href="/motores" className="transition hover:text-bronze-300">Motores</Link>
           <Link href="/changelog" className="transition hover:text-bronze-300">Historial de cambios</Link>
@@ -246,9 +281,6 @@ export function Hero() {
           <Link href="/terminos" className="transition hover:text-bronze-300">Términos</Link>
           <Link href="/privacidad" className="transition hover:text-bronze-300">Privacidad</Link>
         </nav>
-        <p className="text-[11px] text-ink-600">
-          Wilmer José Pérez Orozco · Trabajo de grado · Universidad de la Costa
-        </p>
         <a
           href="https://doi.org/10.5281/zenodo.21851529"
           target="_blank"
