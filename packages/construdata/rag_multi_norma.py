@@ -153,6 +153,27 @@ if openai_client is None:
 LLM_FORZAR_OPENAI = os.getenv("LLM_FORZAR_OPENAI", "false").lower() == "true"
 
 
+# Tope de tokens de una respuesta del chat. 700 venía del proxy de DigitalOcean (cortaba a ~30 s);
+# en AWS Lambda el límite es la función (120 s) y Groq genera cientos de tokens por segundo, así
+# que el tope ya no lo impone el tiempo. Con 700, las respuestas con tablas se cortaban a mitad
+# de frase sin aviso (visto en producción 2026-12-11). Ajustable sin tocar código.
+MAX_TOKENS_RESPUESTA = int(os.getenv("MAX_TOKENS_RESPUESTA", "1600"))
+
+AVISO_RESPUESTA_RECORTADA = (
+    "\n\n_(La respuesta llegó al límite de longitud y quedó incompleta. "
+    "Pregunta por el punto que necesites y lo desarrollo aparte.)_"
+)
+
+
+def _con_aviso_si_recortada(contenido: str, finish_reason: Optional[str]) -> str:
+    """finish_reason == "length": el modelo se quedó sin tokens a mitad de la respuesta. Antes se
+    devolvía tal cual y el usuario veía una frase cortada sin saber por qué."""
+    if finish_reason == "length":
+        log.warning("Respuesta del LLM recortada por max_tokens (finish_reason=length).")
+        return contenido.rstrip() + AVISO_RESPUESTA_RECORTADA
+    return contenido
+
+
 def _llamar_llm_con_respaldo(messages: list, max_tokens_groq: int = 700) -> str:
     """Intenta Groq, luego OpenAI, en ese orden -- el respaldo solo se
     prueba si Groq falló por capacidad/red/tamaño (nunca por un bug propio
@@ -175,7 +196,7 @@ def _llamar_llm_con_respaldo(messages: list, max_tokens_groq: int = 700) -> str:
                 _registrar_uso_groq(response.usage.total_tokens)
             contenido = response.choices[0].message.content
             if contenido:
-                return contenido
+                return _con_aviso_si_recortada(contenido, response.choices[0].finish_reason)
             log.warning("Groq devolvió respuesta vacía, intentando respaldo OpenAI.")
         except (RateLimitError, APIConnectionError, InternalServerError) as e:
             log.warning(f"Groq no disponible ({type(e).__name__}), intentando respaldo OpenAI: {e}")
@@ -187,14 +208,14 @@ def _llamar_llm_con_respaldo(messages: list, max_tokens_groq: int = 700) -> str:
     if openai_client is not None:
         try:
             response = openai_client.chat.completions.create(
-                model=OPENAI_MODEL, messages=messages, temperature=0.1, max_tokens=500,
+                model=OPENAI_MODEL, messages=messages, temperature=0.1, max_tokens=max_tokens_groq,
             )
             if response.usage is not None:
                 _registrar_uso_openai(response.usage.prompt_tokens, response.usage.completion_tokens)
             contenido = response.choices[0].message.content
             if contenido:
                 log.info(f"Respuesta generada con respaldo OpenAI ({OPENAI_MODEL}) porque Groq no estaba disponible.")
-                return contenido
+                return _con_aviso_si_recortada(contenido, response.choices[0].finish_reason)
         except Exception as e:
             log.error(f"Respaldo OpenAI también falló: {e}", exc_info=True)
 
@@ -988,6 +1009,28 @@ def route_motor(query: str) -> Optional[str]:
     return max(scores.items(), key=lambda x: x[1])[0]
 
 
+# Vocabulario de estructuras de edificación (NSR-10, títulos A y C), que vive en normativa_general.
+# Sin esto, "¿cuándo conviene engrosar columnas antes que peraltar vigas para evitar piso débil?"
+# no tenía ninguna palabra clave y el enrutador contrastivo la mandaba a "vias" (0,54: el corpus de
+# vías trae vigas de puentes), con una respuesta sobre CCP-14 (producción, 2026-12-11). Y "peralte"
+# es palabra clave de vías (curvas), así que "peralte de la viga" también caía allí.
+_TERMINOS_ESTRUCTURA_EDIFICACION = (
+    "columna", "viga", "piso debil", "piso blando", "rigidez", "deriva", "portico", "porticos",
+    "nudo", "losa aligerada", "losa maciza", "entrepiso", "muro estructural", "muros estructurales",
+    "muro de carga", "muros de carga", "columna fuerte", "mecanismo de colapso",
+)
+_TERMINOS_VIAS_EXPLICITOS = (
+    "puente", "carretera", "pavimento", "calzada", "via ", "vias ", "vial", "tunel", "curva horizontal",
+    "ccp-14", "ccp14", "invias", "transito", "rasante",
+)
+
+
+def _es_estructura_de_edificacion(query: str) -> bool:
+    q = " " + _sin_tildes(query.lower()) + " "
+    return (any(t in q for t in _TERMINOS_ESTRUCTURA_EDIFICACION)
+            and not any(t in q for t in _TERMINOS_VIAS_EXPLICITOS))
+
+
 def _route_con_metodo(query: str) -> tuple[list[str], str, Optional[float]]:
     """Motor real de route_motores_multiples() -- además del resultado,
     expone QUÉ método decidió (para poder loggear/auditar el enrutamiento en
@@ -1016,6 +1059,10 @@ def _route_con_metodo(query: str) -> tuple[list[str], str, Optional[float]]:
     combinado sube de 65.2% a 95.7% de precisión sobre 23 preguntas reales
     (13 ya verificadas en test_rag_motores_regresion.py + 10 nuevas)."""
     scores = _score_motores(query)
+    estructural = _es_estructura_de_edificacion(query)
+    if estructural and set(scores) == {"vias"}:
+        # Solo "peralte" (u otra palabra de vías) en una pregunta de vigas/columnas: es NSR-10.
+        return [], "keyword_estructural", None
     if scores:
         dominios = [m for m, _ in sorted(scores.items(), key=lambda x: -x[1])]
         return dominios, "keyword", None
@@ -1031,6 +1078,10 @@ def _route_con_metodo(query: str) -> tuple[list[str], str, Optional[float]]:
 
     if motor_contrastivo == "normativa_general":
         return [], "ninguno", round(score, 4)
+    if motor_contrastivo == "vias" and estructural:
+        # Vigas y columnas de edificación se parecen a las vigas de puentes del corpus de vías;
+        # sin palabras de vías explícitas, la pregunta es de NSR-10 (normativa_general).
+        return [], "contrastivo_corregido_estructural", round(score, 4)
     return [motor_contrastivo], "contrastivo", round(score, 4)
 
 
@@ -1720,7 +1771,7 @@ def ask_precios(question: str, top_k: int = 8) -> dict:
         {"role": "system", "content": APU_PRECIOS_SYSTEM_PROMPT},
         {"role": "user", "content": f"PRECIOS DISPONIBLES:\n{contexto}\n\nPREGUNTA: {question}"}
     ]
-    respuesta = _llamar_llm_con_respaldo(messages, max_tokens_groq=700)
+    respuesta = _llamar_llm_con_respaldo(messages, max_tokens_groq=MAX_TOKENS_RESPUESTA)
 
     return {
         "respuesta": respuesta,
@@ -2090,7 +2141,7 @@ def _generar_respuesta(contexto: str, question: str, system_prompt: Optional[str
         {"role": "system", "content": prompt},
         {"role": "user", "content": f"CONTEXTO NORMATIVO:\n{contexto}\n\nPREGUNTA: {question}"}
     ]
-    return _quitar_aviso_vigencia_sin_respaldo(_llamar_llm_con_respaldo(messages, max_tokens_groq=700), contexto)
+    return _quitar_aviso_vigencia_sin_respaldo(_llamar_llm_con_respaldo(messages, max_tokens_groq=MAX_TOKENS_RESPUESTA), contexto)
 
 
 # Aviso de vigencia que _format_chunk_context() pone bajo el encabezado de un fragmento no vigente
