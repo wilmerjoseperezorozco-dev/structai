@@ -74,3 +74,10 @@ def test_diametro_pedido_con_capacidad_pero_tirante_excedido():
 def test_otros_campos_rechazan_booleanos_y_no_finitos(campo, valor):
     with pytest.raises(ValidationError):
         ManningRequest(**{**BASE, campo: valor})
+
+
+def test_tope_075_se_cita_como_criterio_heredado_no_como_norma_vigente():
+    """Decisión de Wilmer 2026-12-10: 0,75 por defecto, mayores con advertencia; la cita no lo presenta como vigente."""
+    r = calcular_manning(ManningRequest(**BASE, relacion_tirante_max=0.85))
+    aviso = next(a for a in r.advertencias if "supera el 0.75" in a)
+    assert "heredado" in aviso and "derogada" in aviso and "no norma vigente" in aviso

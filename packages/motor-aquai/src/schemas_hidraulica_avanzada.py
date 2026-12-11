@@ -48,7 +48,8 @@ class ManningRequest(BaseModel):
     )
     relacion_tirante_max: float = Field(
         default=0.75, gt=0, lt=1.0, strict=True, allow_inf_nan=False,
-        description=("Relación máxima d/D de lámina, en (0, 1). Por defecto 0.75 (RAS D.3.4 para saneamiento); "
+        description=("Relación máxima d/D de lámina, en (0, 1). Por defecto 0.75 para saneamiento ("
+                     "criterio de diseño heredado del RAS 2000 D.3.4 (Res. 1096/2000, derogada por la Res. 0330/2017 Art. 258), no norma vigente); "
                      "un valor mayor queda advertido en la salida, no se acepta en silencio (#1022)")
     )
     pendiente_terreno_m_m: Optional[float] = Field(

@@ -8415,7 +8415,7 @@
      },
      "relacion_tirante_max": {
       "default": 0.75,
-      "description": "Relación máxima d/D de lámina, en (0, 1). Por defecto 0.75 (RAS D.3.4 para saneamiento); un valor mayor queda advertido en la salida, no se acepta en silencio (#1022)",
+      "description": "Relación máxima d/D de lámina, en (0, 1). Por defecto 0.75 para saneamiento (criterio de diseño heredado del RAS 2000 D.3.4 (Res. 1096/2000, derogada por la Res. 0330/2017 Art. 258), no norma vigente); un valor mayor queda advertido en la salida, no se acepta en silencio (#1022)",
       "exclusiveMaximum": 1.0,
       "exclusiveMinimum": 0.0,
       "title": "Relacion Tirante Max",
