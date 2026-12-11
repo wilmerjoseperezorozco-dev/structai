@@ -20,8 +20,8 @@ from __future__ import annotations
 from typing import Optional, Sequence, Union
 
 from .arena_spt import EstratoSPT, _validar as _validar_spt, fuste_tramo_spt, punta_spt
-from .axial import (FS_FRICCION_DRENADO, FS_PUNTA, Combinacion, Estrato, Pilote, _falla, _tramos, _validar_estrato, exigir,
-                    fuste_tramo_nsr, punta_unitaria_nsr)
+from .axial import (FS_FRICCION_DRENADO, FS_PUNTA, Combinacion, Estrato, Pilote, _falla, _tramos, _validar_estrato,
+                    _validar_nivel_freatico, _validar_pilote, exigir, fuste_tramo_nsr, punta_unitaria_nsr)
 
 EstratoMixto = Union[Estrato, EstratoSPT]
 
@@ -38,10 +38,10 @@ def capacidad_mixta(estratos: Sequence[EstratoMixto], pilote: Pilote, *, nivel_f
             _validar_estrato(e, i)
         else:
             _falla(f"Estrato {i}: tipo {type(e).__name__} no reconocido (Estrato o EstratoSPT)")
-    if not (pilote.ancho_m > 0 and pilote.longitud_m > pilote.ancho_m):
+    _validar_pilote(pilote)
+    if not pilote.longitud_m > pilote.ancho_m:
         _falla("Se requiere longitud > ancho > 0")
-    if nivel_freatico_m is not None and nivel_freatico_m < 0:
-        _falla("El nivel freático no puede ser negativo (z medido desde la superficie)")
+    _validar_nivel_freatico(nivel_freatico_m)
     fs_punta = exigir(combinacion, FS_PUNTA, "NSR-10 Tabla H.4.7-1", "Combinación de carga")
     L, p = pilote.longitud_m, pilote.perimetro_m
     tramos = _tramos(estratos, nivel_freatico_m, L)

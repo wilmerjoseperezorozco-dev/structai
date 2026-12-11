@@ -13,6 +13,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.entradas import EnteroEstricto, MagnitudFinita  # noqa: E402
 
 from .arena_spt import EstratoSPT  # noqa: E402
 from .asentamiento import CasoZapata, asentamiento_grupo  # noqa: E402
@@ -26,16 +27,16 @@ _ZONA_PUNTA_DIAMETROS = 3.0
 
 
 class EstratoEntrada(BaseModel):
-    espesor_m: float = Field(..., gt=0)
-    gamma_kn_m3: float = Field(..., gt=0, le=30)
-    gamma_sat_kn_m3: Optional[float] = Field(default=None, gt=0, le=30)
+    espesor_m: MagnitudFinita = Field(..., gt=0)
+    gamma_kn_m3: MagnitudFinita = Field(..., gt=0, le=30)
+    gamma_sat_kn_m3: Optional[MagnitudFinita] = Field(default=None, gt=0, le=30)
     comportamiento: Literal["drenado", "no_drenado", "granular_spt"]
-    su_kpa: Optional[float] = Field(default=None, gt=0, le=1000)
-    c_kpa: Optional[float] = Field(default=None, ge=0, le=500)
-    phi_deg: Optional[float] = Field(default=None, gt=0, lt=50)
-    k_lateral: Optional[float] = Field(default=None, gt=0, le=5)
-    qp_ult_kpa: Optional[float] = Field(default=None, gt=0, le=50000)
-    n60: Optional[float] = Field(default=None, gt=0, le=100, description="granular_spt: N corregido al 60 % de energía")
+    su_kpa: Optional[MagnitudFinita] = Field(default=None, gt=0, le=1000)
+    c_kpa: Optional[MagnitudFinita] = Field(default=None, ge=0, le=500)
+    phi_deg: Optional[MagnitudFinita] = Field(default=None, gt=0, lt=50)
+    k_lateral: Optional[MagnitudFinita] = Field(default=None, gt=0, le=5)
+    qp_ult_kpa: Optional[MagnitudFinita] = Field(default=None, gt=0, le=50000)
+    n60: Optional[MagnitudFinita] = Field(default=None, gt=0, le=100, description="granular_spt: N corregido al 60 % de energía")
     suelo_spt: Optional[Literal["arena", "limo_no_plastico", "grava"]] = None
 
     @model_validator(mode="after")
@@ -53,18 +54,18 @@ class EstratoEntrada(BaseModel):
 
 class SolicitudPilotes(BaseModel):
     estratos: list[EstratoEntrada] = Field(..., min_length=1, max_length=30)
-    nivel_freatico_m: Optional[float] = Field(..., ge=0, description="null = sin nivel freático (queda declarado)")
+    nivel_freatico_m: Optional[MagnitudFinita] = Field(..., ge=0, description="null = sin nivel freático (queda declarado)")
     seccion: Literal["circular", "cuadrada"]
-    ancho_m: float = Field(..., gt=0, le=3.0)
-    longitud_m: float = Field(..., gt=0, le=80.0)
+    ancho_m: MagnitudFinita = Field(..., gt=0, le=3.0)
+    longitud_m: MagnitudFinita = Field(..., gt=0, le=80.0)
     tipo: Literal["hincado", "excavado"]
-    filas: int = Field(..., ge=1, le=10)
-    columnas: int = Field(..., ge=1, le=10)
-    separacion_m: Optional[float] = Field(..., gt=0, description="Entre ejes; null solo para un pilote")
+    filas: EnteroEstricto = Field(..., ge=1, le=10)
+    columnas: EnteroEstricto = Field(..., ge=1, le=10)
+    separacion_m: Optional[MagnitudFinita] = Field(..., gt=0, description="Entre ejes; null solo para un pilote")
     combinacion: Literal["cm_cv_normal", "cm_cv_maxima", "cm_cv_sismo"]
     eficiencia_grupo: Literal["converse_labarre", "ninguna"] = Field(
         ..., description="Reducción por eficiencia (H.4.4.1 b-3, «posible»): la decide el ingeniero")
-    reaccion_vertical_kn: float = Field(..., gt=0, description="Compresión de servicio (sin mayorar) que baja de la columna")
+    reaccion_vertical_kn: MagnitudFinita = Field(..., gt=0, description="Compresión de servicio (sin mayorar) que baja de la columna")
 
     @model_validator(mode="after")
     def _separacion(self):
@@ -144,29 +145,29 @@ LIMITES_ASENT_TOTAL_MM = {"aislada": 300.0, "medianera": 150.0}
 
 
 class EstratoCompresible(BaseModel):
-    z_tope_m: float = Field(..., ge=0, description="Profundidad del tope bajo la zapata equivalente")
-    espesor_m: float = Field(..., gt=0)
-    sigma0_kpa: float = Field(..., gt=0, description="Esfuerzo efectivo vertical inicial en el punto medio")
-    sigma_p_kpa: float = Field(..., gt=0, description="Presión de preconsolidación (= σ'0 si es normalmente consolidada)")
-    cc: float = Field(..., gt=0)
-    cr: float = Field(..., ge=0)
-    e0: float = Field(..., gt=0)
+    z_tope_m: MagnitudFinita = Field(..., ge=0, description="Profundidad del tope bajo la zapata equivalente")
+    espesor_m: MagnitudFinita = Field(..., gt=0)
+    sigma0_kpa: MagnitudFinita = Field(..., gt=0, description="Esfuerzo efectivo vertical inicial en el punto medio")
+    sigma_p_kpa: MagnitudFinita = Field(..., gt=0, description="Presión de preconsolidación (= σ'0 si es normalmente consolidada)")
+    cc: MagnitudFinita = Field(..., gt=0)
+    cr: MagnitudFinita = Field(..., ge=0)
+    e0: MagnitudFinita = Field(..., gt=0)
 
 
 class SolicitudAsentamientoPilotes(BaseModel):
-    carga_permanente_kn: float = Field(..., gt=0, description="Carga permanente de servicio sobre el grupo (§10.7.2.3.1)")
+    carga_permanente_kn: MagnitudFinita = Field(..., gt=0, description="Carga permanente de servicio sobre el grupo (§10.7.2.3.1)")
     seccion: Literal["circular", "cuadrada"]
-    ancho_m: float = Field(..., gt=0, le=3.0)
-    longitud_m: float = Field(..., gt=0, le=80.0)
-    ep_mpa: float = Field(..., gt=0, le=250000, description="Módulo de elasticidad del pilote (sin valor por defecto)")
-    filas: int = Field(..., ge=1, le=10)
-    columnas: int = Field(..., ge=1, le=10)
-    separacion_m: Optional[float] = Field(..., gt=0, description="Entre ejes; null solo para un pilote")
-    db_m: float = Field(..., gt=0, description="Empotramiento en la capa que da el soporte (Fig. 10.7.2.3.1-1)")
+    ancho_m: MagnitudFinita = Field(..., gt=0, le=3.0)
+    longitud_m: MagnitudFinita = Field(..., gt=0, le=80.0)
+    ep_mpa: MagnitudFinita = Field(..., gt=0, le=250000, description="Módulo de elasticidad del pilote (sin valor por defecto)")
+    filas: EnteroEstricto = Field(..., ge=1, le=10)
+    columnas: EnteroEstricto = Field(..., ge=1, le=10)
+    separacion_m: Optional[MagnitudFinita] = Field(..., gt=0, description="Entre ejes; null solo para un pilote")
+    db_m: MagnitudFinita = Field(..., gt=0, description="Empotramiento en la capa que da el soporte (Fig. 10.7.2.3.1-1)")
     caso_zapata_equivalente: CasoZapata
     suelo_bajo_zapata: Literal["cohesivo", "granular_spt"]
     estratos_compresibles: Optional[list[EstratoCompresible]] = Field(default=None, max_length=30)
-    n1_60_bajo_zapata: Optional[float] = Field(default=None, gt=0, le=100,
+    n1_60_bajo_zapata: Optional[MagnitudFinita] = Field(default=None, gt=0, le=100,
                                                description="N1_60 promediado en una profundidad B bajo la zapata equivalente")
     tipo_cimentacion: Literal["aislada", "medianera"] = Field(..., description="Límite de H.4.9.2: 30 cm o 15 cm")
 

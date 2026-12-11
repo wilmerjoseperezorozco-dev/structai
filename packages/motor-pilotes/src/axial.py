@@ -25,6 +25,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import exigir  # noqa: E402
+from contrato_motor.entradas import es_magnitud  # noqa: E402
 
 PA_KPA = 101.325          # presión atmosférica, H.4.7-3
 GAMMA_W = 9.81            # kN/m³
@@ -81,11 +82,32 @@ def alfa_nsr10(su_kpa: float) -> float:
     return min(1.0, 0.2 + 0.8 * math.exp(0.35 - 2.0 * su_kpa / PA_KPA))
 
 
+def _validar_nivel_freatico(nivel_freatico_m: Optional[float]) -> None:
+    """None = sin nivel freático modelado. Un NaN o +inf no es "sin agua": se rechaza (#698)."""
+    if nivel_freatico_m is None:
+        return
+    if not es_magnitud(nivel_freatico_m):
+        _falla(f"El nivel freático debe ser un número finito o null (sin nivel freático); se recibió {nivel_freatico_m!r}")
+    if nivel_freatico_m < 0:
+        _falla("El nivel freático no puede ser negativo (z medido desde la superficie)")
+
+
+def _validar_pilote(pilote: Pilote) -> None:
+    for nombre in ("ancho_m", "longitud_m"):
+        v = getattr(pilote, nombre)
+        if not (es_magnitud(v) and v > 0):                       # #1021: True no es 1 m
+            _falla(f"El pilote: {nombre} debe ser un número finito y positivo; se recibió {v!r}")
+
+
 def _validar_estrato(e: Estrato, i: int) -> None:
     for nombre in ("espesor_m", "gamma_kn_m3"):
         v = getattr(e, nombre)
-        if not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):
+        if not (es_magnitud(v) and v > 0):                       # #1021: True no es 1
             _falla(f"Estrato {i}: {nombre} debe ser positivo; se recibió {v!r}")
+    for nombre in ("gamma_sat_kn_m3", "su_kpa", "c_kpa", "phi_deg", "k_lateral", "qp_ult_kpa"):
+        v = getattr(e, nombre)
+        if v is not None and not es_magnitud(v):
+            _falla(f"Estrato {i}: {nombre} debe ser un número finito (no booleano); se recibió {v!r}")
     if e.comportamiento == "no_drenado":
         if e.su_kpa is None:
             _falla(f"Estrato {i} no drenado: falta Su")
@@ -173,10 +195,8 @@ def capacidad_individual(estratos: Sequence[Estrato], pilote: Pilote, *, nivel_f
         _falla("Se requiere al menos un estrato")
     for i, e in enumerate(estratos):
         _validar_estrato(e, i)
-    if not (pilote.ancho_m > 0 and pilote.longitud_m > 0):
-        _falla("Ancho y longitud del pilote deben ser positivos")
-    if nivel_freatico_m is not None and nivel_freatico_m < 0:
-        _falla("El nivel freático no puede ser negativo (z medido desde la superficie)")
+    _validar_pilote(pilote)
+    _validar_nivel_freatico(nivel_freatico_m)
     fs_punta = exigir(combinacion, FS_PUNTA, "NSR-10 Tabla H.4.7-1", "Combinación de carga")
     p, L = pilote.perimetro_m, pilote.longitud_m
     tramos = _tramos(estratos, nivel_freatico_m, L)

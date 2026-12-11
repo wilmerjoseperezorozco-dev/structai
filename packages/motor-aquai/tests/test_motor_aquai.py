@@ -261,13 +261,16 @@ def test_manning_seleccion_diametro_cumple_restricciones():
         assert resp.relacion_tirante_d_D <= req.relacion_tirante_max
 
 
-def test_manning_diametro_insuficiente_usa_el_mayor_y_advierte():
+def test_manning_diametro_pedido_insuficiente_se_verifica_ese_y_advierte():
+    """#1022: antes el respaldo cambiaba el 150 mm pedido por el 2000 mm del catálogo y lo reportaba como si fuera el
+    verificado. Si el usuario fija el diámetro, la salida es la de ese diámetro."""
     req = ManningRequest(
         caudal_diseno_ls=500, pendiente_m_m=0.001,
         material=MaterialTuberia.PVC, diametro_nominal_mm=150,
     )
     resp = calcular_manning(req)
-    assert resp.diametro_nominal_mm == 2000   # DIAMETROS_SANEAMIENTO_MM[-1] — fallback real
+    assert resp.diametro_nominal_mm == 150
+    assert resp.estado_seleccion == "capacidad_insuficiente" and resp.relacion_q_qf > 1.0
     assert any("supera la capacidad" in a for a in resp.advertencias)
 
 

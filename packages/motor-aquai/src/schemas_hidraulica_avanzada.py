@@ -6,7 +6,7 @@ AquaAI — Schemas Pydantic: Hidráulica Avanzada
 """
 from __future__ import annotations
 from enum import Enum
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 from .schemas import VerificacionNormativa
@@ -38,20 +38,21 @@ class TipoFluidoBombeo(str, Enum):
 # ─── Manning ──────────────────────────────────────────────────────────────────
 
 class ManningRequest(BaseModel):
-    caudal_diseno_ls: float     = Field(..., gt=0, description="Caudal de diseño (L/s)")
-    pendiente_m_m: float        = Field(..., gt=0, le=0.30,
+    caudal_diseno_ls: float     = Field(..., gt=0, strict=True, allow_inf_nan=False, description="Caudal de diseño (L/s)")
+    pendiente_m_m: float        = Field(..., gt=0, le=0.30, strict=True, allow_inf_nan=False,
                                         description="Pendiente longitudinal (m/m), ej. 0.005 = 5‰")
     material: MaterialTuberia   = MaterialTuberia.PVC
     diametro_nominal_mm: Optional[float] = Field(
-        None, gt=0,
+        None, gt=0, strict=True, allow_inf_nan=False,
         description="Si se provee, verifica ese diámetro. Si no, el motor selecciona el mínimo."
     )
     relacion_tirante_max: float = Field(
-        default=0.75,
-        description="Relación máxima d/D de lámina (RAS D.3.4: máx 0.75 para saneamiento)"
+        default=0.75, gt=0, lt=1.0, strict=True, allow_inf_nan=False,
+        description=("Relación máxima d/D de lámina, en (0, 1). Por defecto 0.75 (RAS D.3.4 para saneamiento); "
+                     "un valor mayor queda advertido en la salida, no se acepta en silencio (#1022)")
     )
     pendiente_terreno_m_m: Optional[float] = Field(
-        None, ge=0,
+        None, ge=0, strict=True, allow_inf_nan=False,
         description="Pendiente del terreno (m/m). Si supera 0.30, la Res. 0330/2017 Art. 142 permite velocidades > 5 m/s con disipación de energía."
     )
 
@@ -67,6 +68,10 @@ class ManningResponse(BaseModel):
     cumple_velocidad_min: bool          = Field(description="V ≥ 0.45 m/s (autolimpieza RAS D.3.5)")
     cumple_velocidad_max: bool          = Field(description="V ≤ 3.0 m/s (PVC/HDPE) o 5.0 m/s (concreto), límites del material del motor")
     cumple_tirante: bool                = Field(description="d/D ≤ relacion_tirante_max")
+    estado_seleccion: Literal["cumple_capacidad_y_tirante", "sin_diametro_que_cumpla_tirante",
+                              "capacidad_insuficiente"] = Field(
+        description=("Por qué se eligió el diámetro: cumple ambos; hay capacidad pero ningún diámetro evaluado cumple "
+                     "d/D ≤ relacion_tirante_max; o el caudal supera Qf del diámetro evaluado (#1022)"))
     pendiente_minima_m_m: float         = Field(description="Pendiente mínima para V=0.45 m/s con este diámetro")
     coeficiente_manning_n: float
     normas_aplicadas: list[str]
