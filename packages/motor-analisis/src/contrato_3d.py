@@ -61,6 +61,16 @@ class SolicitudEdificio3D(BaseModel):
                            "cielorrasos se diseñan para acomodar la deriva; sin esa declaración se aplica el límite")
 
 
+def _advertencias_p_delta(estado: str) -> list[str]:
+    """#747: lo que el contrato dice según el estado de P-Δ (A.6.2.3)."""
+    if estado == "incluido":
+        return ["Qi > 0,10 en algún piso: se sumó δpd = δcm·Qi/(1−Qi) (A.6.2-3) a la deriva; las fuerzas internas por "
+                "cargas laterales deben multiplicarse por 1/(1−Qi) en esos pisos (A.6.2.3.2, factor_fuerzas_p_delta)."]
+    if estado == "inestable_no_verificado":
+        return ["Qi > 0,30 en algún piso: estructura potencialmente inestable (A.6.2.3); debe rigidizarse. La excepción "
+                "de C.10.11.6.2(b) para concreto reforzado NO se evalúa, así que la deriva queda NO VERIFICADA."]
+    return []
+
 def edificio_3d_fhe_contrato(s: SolicitudEdificio3D) -> ResultadoMotor:
     modelo = Portico3D([Nodo3D(*n) for n in s.nodos],
                        [Elemento3D(e.i, e.j, e.E, e.G, e.A, e.Iy, e.Iz, e.J, e.eje_ref) for e in s.elementos],
@@ -75,9 +85,7 @@ def edificio_3d_fhe_contrato(s: SolicitudEdificio3D) -> ResultadoMotor:
         adv.append(f"Irregularidad torsional {r['irregularidad_torsional']} (Tabla A.3-6): se amplificó la torsión "
                    "accidental con Ax (A.3.6-2) y la deriva se evaluó en los ejes de columna (A.6.3-1). "
                    "Revise si A.3.4.2 exige análisis dinámico (F2, próximamente).")
-    if r["Qi_max"] > 0.10:
-        adv.append("Qi > 0,10 en algún piso: los efectos P-Δ son obligatorios (A.6.2.3) y aún no se incluyen en los "
-                   "desplazamientos (F3, próximamente).")
+    adv += _advertencias_p_delta(r["estado_p_delta"])
     if r["sin_limite_un_piso"]:
         adv.append("Edificación de un piso: sin límite de deriva porque se declaró que muros, particiones y cielorrasos "
                    "la acomodan (A.6.4.1.5); esa condición la verifica y firma el ingeniero.")
@@ -91,7 +99,8 @@ def edificio_3d_fhe_contrato(s: SolicitudEdificio3D) -> ResultadoMotor:
         referencia_normativa="NSR-10 A.3.6.7, Tabla A.3-6 (1aP/1bP), A.3.6-2, A.6.2, A.6.3, A.6.4 (Tabla A.6.4-1)",
         supuestos=["Fuerzas por piso Fs de A.4.3 (sin dividir por R), calculadas por el llamador (motor-geopot).",
                    "Diafragmas rígidos en su plano, con el nodo maestro en el centro de masa del piso.",
-                   "Elementos prismáticos de Euler-Bernoulli, material lineal, sin P-Δ en los desplazamientos.",
+                   "Elementos prismáticos de Euler-Bernoulli, material lineal; P-Δ por A.6.2-3 (δpd = δcm·Qi/(1−Qi)) "
+                   "sumado a la deriva cuando 0,10 < Qi ≤ 0,30.",
                    "Se evalúan 4 casos: Ex y Ey, cada uno con la masa corrida a ambos lados (±5 %)."],
         en_borde_dominio=bool(cond > _COND_BORDE or r["Qi_max"] > 0.10),
         advertencias=adv + ["Efectos ortogonales (A.3.6.3) y análisis dinámico (A.5): próximamente."])
@@ -167,8 +176,8 @@ def edificio_3d_espectral_contrato(s: SolicitudEspectral3D) -> dict[str, Resulta
     adv = []
     if not s.torsion_accidental:
         adv.append("Sin torsión accidental (A.3.6.7 lo deja a opción del diseñador en análisis dinámico).")
-    if din["Qi_max"] > 0.10:
-        adv.append("Qi > 0,10: los efectos P-Δ son obligatorios (A.6.2.3) y aún no se incluyen (F3, próximamente).")
+    adv += _advertencias_p_delta(din["estado_p_delta"])
+    cumple_din = None if din["estado_p_delta"] == "inestable_no_verificado" else uso <= 1.0
     r_mod = ResultadoMotor(
         valor={"periodos_s": din["periodos_s"], "masa_participante": din["masa_participante"], "periodo_por_direccion": T_dir},
         unidad_si="s; fracción de la masa total", ecuacion="det(K* − ω²M) = 0 con K* condensada a los maestros; M̄mj = Γ²",
@@ -176,7 +185,8 @@ def edificio_3d_espectral_contrato(s: SolicitudEspectral3D) -> dict[str, Resulta
         en_borde_dominio=min(din["masa_participante"].values()) < 0.95)
     r_din = ResultadoMotor(
         valor={**{k: din[k] for k in ("direcciones", "torsion_accidental", "limite_deriva", "factor_fisuradas", "Qi_max")},
-               "regularidad": "regular" if regular else "irregular", "uso_max_limite": uso, "cumple_deriva": uso <= 1.0,
+               "regularidad": "regular" if regular else "irregular", "uso_max_limite": uso, "cumple_deriva": cumple_din,
+               "estado_p_delta": din["estado_p_delta"],
                "regla_deriva": "A.6.3.1.1 (centro de masa)" if regular else "A.6.3-1 (ejes de columna)"},
         unidad_si="kN; m; derivas relativas adimensionales",
         ecuacion="Vt = CQC(Sam·g·M̄mj); factor = máx(1; 0,80 o 0,90·Vs/Vt); derivas por modo combinadas con CQC",

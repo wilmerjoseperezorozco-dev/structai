@@ -25,7 +25,8 @@ import numpy as np
 from scipy.linalg import eigh
 
 from .portico3d import Diafragma, Portico3D
-from .sismo3d import EXCENTRICIDAD_ACCIDENTAL, FACTOR_FISURADA, LIMITE_DERIVA, Q_INESTABLE, Q_PDELTA, Piso
+from .sismo3d import (EXCENTRICIDAD_ACCIDENTAL, FACTOR_FISURADA, LIMITE_DERIVA, Q_INESTABLE, Q_PDELTA, Piso,
+                      _estado_p_delta, factor_p_delta)
 
 G = 9.8                      # m/s², A.5.0
 AMORTIGUAMIENTO = 0.05       # el espectro de A.2.6 es para 5 % del crítico
@@ -163,11 +164,13 @@ def espectral(modelo: Portico3D, pisos: list[Piso], sa: Callable[[float], float]
         filas = []
         for i, p in enumerate(pisos):
             Q = P[i] * peor_cm[i] / (cort[i] * p.altura_entrepiso_m) if cort[i] > 0 else 0.0
-            filas.append({"piso": p.diafragma, "deriva_cm_m": float(peor_cm[i]), "deriva_punto_m": float(peor_punto[i]),
-                          "uso_limite_cm": float(fis * peor_cm[i] / p.altura_entrepiso_m / limite),
-                          "uso_limite_punto": float(fis * peor_punto[i] / p.altura_entrepiso_m / limite),
-                          "cortante_kn": float(cort[i]), "Qi": float(Q),
-                          "p_delta": "inestable" if Q > Q_INESTABLE else ("requerido" if Q > Q_PDELTA else "no")})
+            pd = peor_cm[i] * Q / (1.0 - Q) if Q_PDELTA < Q <= Q_INESTABLE else 0.0      # #747: A.6.2-3 y A.6.2-4
+            filas.append({"piso": p.diafragma, "deriva_cm_m": float(peor_cm[i] + pd), "deriva_punto_m": float(peor_punto[i] + pd),
+                          "uso_limite_cm": float(fis * (peor_cm[i] + pd) / p.altura_entrepiso_m / limite),
+                          "uso_limite_punto": float(fis * (peor_punto[i] + pd) / p.altura_entrepiso_m / limite),
+                          "cortante_kn": float(cort[i]), "Qi": float(Q), "deriva_p_delta_m": float(pd),
+                          "factor_fuerzas_p_delta": factor_p_delta(Q),
+                          "p_delta": "inestable" if Q > Q_INESTABLE else ("incluido" if Q > Q_PDELTA else "no")})
         out_dir[nombre] = {"Vt_sin_ajuste_kn": float(vt), "Vs_kn": float(vs[j]), "razon_Vt_Vs": float(vt / vs[j]),
                            "factor_ajuste": float(factor), "pisos": filas}
     return {"periodos_s": md0.periodos.tolist(),
@@ -176,4 +179,5 @@ def espectral(modelo: Portico3D, pisos: list[Piso], sa: Callable[[float], float]
             "torsion_accidental": torsion_accidental, "limite_deriva": limite, "factor_fisuradas": fis,
             "uso_max_punto": max(f["uso_limite_punto"] for d in out_dir.values() for f in d["pisos"]),
             "uso_max_cm": max(f["uso_limite_cm"] for d in out_dir.values() for f in d["pisos"]),
-            "Qi_max": max(f["Qi"] for d in out_dir.values() for f in d["pisos"])}
+            "Qi_max": max(f["Qi"] for d in out_dir.values() for f in d["pisos"]),
+            "estado_p_delta": _estado_p_delta([f for d in out_dir.values() for f in d["pisos"]])}

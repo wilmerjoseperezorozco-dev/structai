@@ -28,6 +28,24 @@ EXCENTRICIDAD_ACCIDENTAL = 0.05
 AX_MAX = 3.0
 RAZON_1AP, RAZON_1BP = 1.2, 1.4
 Q_PDELTA, Q_INESTABLE = 0.10, 0.30
+
+
+def factor_p_delta(q: float) -> float | None:
+    """A.6.2.3.2: con Qi > 0,10 las fuerzas internas por cargas laterales se multiplican por 1/(1 − Qi) en ese piso.
+    None si Qi > 0,30 (potencialmente inestable: no hay factor aplicable sin C.10.11.6.2(b))."""
+    if isinstance(q, bool) or not isinstance(q, (int, float)) or not math.isfinite(q) or q < 0:
+        raise ValueError(f"Qi debe ser un número finito no negativo (A.6.2-2); se recibió {q!r}")
+    if q > Q_INESTABLE:
+        return None
+    return 1.0 / (1.0 - q) if q > Q_PDELTA else 1.0
+
+
+def _estado_p_delta(filas) -> str:
+    """'no_requerido', 'incluido' (δpd sumado a las derivas) o 'inestable_no_verificado' (algún Qi > 0,30)."""
+    qs = [f["Qi"] for f in filas]
+    if any(q > Q_INESTABLE for q in qs):
+        return "inestable_no_verificado"
+    return "incluido" if any(q > Q_PDELTA for q in qs) else "no_requerido"
 LIMITE_DERIVA = {"general": 0.010, "mamposteria_cortante": 0.005}
 FACTOR_FISURADA = 0.7
 
@@ -136,8 +154,11 @@ def analizar_fhe(modelo: Portico3D, pisos: list[Piso], fx: list[float], fy: list
                 if razon > RAZON_1AP:
                     nuevo[d][i] = max(nuevo[d][i], min((razon / RAZON_1AP) ** 2, AX_MAX))
         if all(abs(nuevo[d][i] - ax[d][i]) < 1e-3 for d in ax for i in range(n)):
-            break
+            break                                                    # resultados se calcularon con este mismo ax
         ax = {d: [max(a, b) for a, b in zip(ax[d], nuevo[d])] for d in ax}
+    else:
+        # #728: sin convergencia, Ax y los resultados vendrían de iteraciones distintas; no se emite veredicto
+        raise ValueError(f"La amplificación torsional Ax (A.3.6-2) no convergió en {max_iter} iteraciones")
     irregular = max(max(razones["x"]), max(razones["y"]))
     tipo = "1bP" if irregular > RAZON_1BP else "1aP" if irregular > RAZON_1AP else "ninguna"
 
@@ -161,15 +182,22 @@ def analizar_fhe(modelo: Portico3D, pisos: list[Piso], fx: list[float], fy: list
                     deriva = max(deriva, math.hypot(a[0] - b[0], a[1] - b[1]))
                 regla = "A.6.3-1 (ejes de columna, δtot de A.6.2-4)"
             Q = P[i] * abs(cm) / (V[i] * p.altura_entrepiso_m) if V[i] > 0 else 0.0
+            # #747: A.6.2-3 δpd = δcm·Qi/(1 − Qi) si Qi > 0,10, sumado en valor absoluto (A.6.2-4); con Qi > 0,30 no
+            # hay deriva verificable (potencialmente inestable; C.10.11.6.2(b) no se evalúa)
+            pd = abs(cm) * Q / (1.0 - Q) if Q_PDELTA < Q <= Q_INESTABLE else 0.0
+            deriva = deriva + pd
             razon = factor * deriva / p.altura_entrepiso_m
             uso = razon / limite
             peor = max(peor, uso)
             filas.append({"caso": nom, "piso": p.diafragma, "deriva_m": deriva, "deriva_cm_m": abs(cm),
                           "deriva_relativa": razon, "uso_limite": uso, "regla": regla, "Qi": Q,
-                          "p_delta": "inestable" if Q > Q_INESTABLE else ("requerido" if Q > Q_PDELTA else "no")})
+                          "deriva_p_delta_m": pd, "factor_fuerzas_p_delta": factor_p_delta(Q),
+                          "p_delta": "inestable" if Q > Q_INESTABLE else ("incluido" if Q > Q_PDELTA else "no")})
     un_piso = n == 1
     exento = un_piso and bool(particiones_acomodan_deriva)
-    return {"derivas": filas, "uso_max_limite": peor, "cumple_deriva": True if exento else peor <= 1.0,
+    inestable = any(f["Qi"] > Q_INESTABLE for f in filas)
+    cumple = True if exento else (None if inestable else bool(peor <= 1.0))
+    return {"derivas": filas, "uso_max_limite": peor, "cumple_deriva": cumple, "estado_p_delta": _estado_p_delta(filas),
             "sin_limite_un_piso": exento, "un_piso": un_piso, "limite_deriva": limite, "factor_fisuradas": factor,
             "irregularidad_torsional": tipo, "razon_torsional_max": irregular, "Ax": ax, "iteraciones_Ax": it + 1,
             "Qi_max": max(f["Qi"] for f in filas)}
