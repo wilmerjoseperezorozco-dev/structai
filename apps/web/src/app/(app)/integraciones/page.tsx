@@ -10,7 +10,7 @@ import { supabase } from "@/lib/supabase";
 // quede activo, ver apps/api/mcp_server.py para el detalle técnico
 // completo). Esta página es el único lugar donde un usuario real puede
 // encontrar y configurar esto — antes solo vivía en el código.
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 const MCP_URL = `${BASE}/mcp`;
 
 type EstadoMCP = "verificando" | "disponible" | "no_disponible";

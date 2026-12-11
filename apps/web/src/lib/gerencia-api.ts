@@ -6,7 +6,7 @@
 import { supabase } from "@/lib/supabase";
 import { mensajeDeError } from "@/lib/error-api";
 
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   // Los endpoints de cálculo de este router exigen JWT de Supabase (auth.py).
