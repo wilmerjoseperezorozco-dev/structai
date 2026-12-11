@@ -13,7 +13,7 @@ Para tubo circular a sección parcial (θ en radianes):
   Q/Qf y V/Vf se leen de curvas hidráulicas (tablas RAS)
 
 Restricciones RAS D.3:
-  - d/D ≤ 0.75 (tirante máximo)
+  - d/D ≤ 0.75 por defecto (tirante máximo; criterio de diseño heredado del RAS 2000 D.3.4 (Res. 1096/2000, derogada por la Res. 0330/2017 Art. 258), no norma vigente)
   - V ≥ 0.45 m/s (autolimpieza mínima)
   - V ≤ 3.0 m/s para PVC/HDPE, ≤ 5.0 m/s para concreto
   - Diámetro mínimo colector: 200 mm
@@ -147,7 +147,7 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
     if req.relacion_tirante_max > 0.75:
         advertencias.append(
             f"relacion_tirante_max = {req.relacion_tirante_max} supera el 0.75 que usa el motor para saneamiento "
-            "(RAS D.3.4). Justifique el límite de diseño aplicable; el motor no lo valida como norma."
+            "(criterio de diseño heredado del RAS 2000 D.3.4 (Res. 1096/2000, derogada por la Res. 0330/2017 Art. 258), no norma vigente). Justifique el límite de diseño aplicable; el motor no lo valida como norma."
         )
 
     for D_nom_mm in candidatos:
@@ -229,7 +229,7 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
     if d_D > 0.85:
         advertencias.append(
             "Tirante d/D > 0.85: el colector estará casi lleno. Verificar con caudales punta "
-            "incluyendo aguas de infiltración (RAS D.3.4)."
+            "incluyendo aguas de infiltración (criterio heredado del RAS 2000 D.3.4, derogado)."
         )
 
     return ManningResponse(

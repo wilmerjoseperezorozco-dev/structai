@@ -242,7 +242,8 @@ export const AQUAI_MODULES: ModuleSpec[] = [
       { key: "pendiente_m_m", label: "Pendiente longitudinal (m/m)", type: "number", step: 0.001, default: 0.008 },
       { key: "material", label: "Material", type: "select", options: MATERIAL_TUBERIA, default: "PVC" },
       { key: "diametro_nominal_mm", label: "Diámetro nominal (mm)", type: "number", required: false, help: "Si se omite, el motor selecciona el mínimo." },
-      { key: "relacion_tirante_max", label: "Relación tirante máxima d/D", type: "number", step: 0.05, default: 0.75 },
+      { key: "relacion_tirante_max", label: "Relación tirante máxima d/D", type: "number", step: 0.05, default: 0.75,
+        help: "0,75 es un criterio heredado del RAS 2000 D.3.4 (derogado), no norma vigente. Un valor mayor se acepta con advertencia: justifique el límite que aplique." },
     ],
   },
   {
