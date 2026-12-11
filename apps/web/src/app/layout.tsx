@@ -32,9 +32,9 @@ const fraunces = localFont({
   display: "swap",
 });
 
-const TITULO = "StructAI — Cálculos con trazabilidad normativa";
+const TITULO = "StructAI — RVI + DVT, ingeniería verificable";
 const DESCRIPCION =
-  "NSR-10, NTC y SGSST citados con norma, título y sección exacta. Precios unitarios, estructuras, acueducto, geotecnia, vías y gerencia de obra para ingeniería civil en Colombia.";
+  "Razonamiento Verificable de Ingeniería y Descubrimiento Verificable del Territorio: motores deterministas que muestran ecuación, unidades y supuestos, se abstienen fuera de su dominio y prueban sus hipótesis contra datos.";
 
 export const metadata: Metadata = {
   // metadataBase resuelve las URLs relativas de openGraph/twitter (og:image,
