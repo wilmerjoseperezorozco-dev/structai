@@ -72,6 +72,8 @@ jobs:
       - run: npm install -g npm@11
       - run: npm ci
       - run: npm run lint
+      # Calculadora de la portada: el C++ compilado a WebAssembly da lo mismo que el motor Python (#210)
+      - run: npm run test:wasm
       - run: npx tsc --noEmit
 
   # ── 1b. E2E del chat (apps/web, issue #190) ─────────────────

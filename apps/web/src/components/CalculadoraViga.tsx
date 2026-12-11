@@ -1,0 +1,242 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Check, Cpu, X } from "lucide-react";
+import clsx from "clsx";
+
+// Calculadora de la portada (#210): la viga simplemente apoyada del motor de concreto, traducida a C++ y compilada a
+// WebAssembly (apps/web/wasm/viga.cpp). Corre en el navegador, sin llamar al servidor. El CI comprueba en 72 casos que
+// da lo mismo que packages/motor-concreto/src/viga.py (wasm/paridad.test.mjs y test_paridad_viga_wasm.py).
+
+type Calcular = (entrada: number[]) => Float64Array | null;
+
+const VERIFICACIONES = [
+  { nombre: "Flexión φMn ≥ Mu", unidad: "kN·m", norma: "C.10.2", decimales: 1 },
+  { nombre: "Ductilidad εt ≥ 0,005", unidad: "", norma: "C.10.3.4", decimales: 4 },
+  { nombre: "Acero mínimo As ≥ As,mín", unidad: "mm²", norma: "C.10.5.1", decimales: 0 },
+  { nombre: "Separación libre entre barras", unidad: "mm", norma: "C.7.6.1", decimales: 0 },
+  { nombre: "Cortante φ(Vc + Vs) ≥ Vu", unidad: "kN", norma: "C.11.4.7.2", decimales: 1 },
+  { nombre: "Vs ≤ 0,66√f'c·b·d", unidad: "kN", norma: "C.11.4.7.9", decimales: 1 },
+  { nombre: "Separación de estribos", unidad: "mm", norma: "C.11.4.5.1", decimales: 0 },
+  { nombre: "Estribo mínimo Av ≥ Av,mín", unidad: "mm²", norma: "C.11.4.6.3", decimales: 0 },
+  { nombre: "Altura mínima h ≥ l/16", unidad: "mm", norma: "Tabla C.9.5(a)", decimales: 0 },
+];
+
+// Lo que no se mueve con los controles: estribos n.º 3 cada 150 mm de 2 ramas, recubrimiento 40 mm, fy = fyt = 420 MPa.
+const ESTRIBO = 3, ESTRIBO_S = 150, RAMAS = 2, RECUBRIMIENTO = 40, FY = 420;
+
+const fmt = (x: number, dec: number) =>
+  Number.isFinite(x) ? x.toLocaleString("es-CO", { minimumFractionDigits: dec, maximumFractionDigits: dec }) : "∞";
+
+function useViga(): Calcular | null {
+  const [calcular, setCalcular] = useState<Calcular | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      const r = await fetch("/wasm/viga.wasm");
+      const { instance } = await WebAssembly.instantiate(await r.arrayBuffer());
+      const ex = instance.exports as unknown as {
+        memory: WebAssembly.Memory;
+        salida: () => number;
+        verificar_viga: (...a: number[]) => number;
+      };
+      if (vivo)
+        setCalcular(() => (entrada: number[]) =>
+          ex.verificar_viga(...entrada) === 1 ? new Float64Array(ex.memory.buffer, ex.salida(), 6 + 3 * 9).slice() : null
+        );
+    })().catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  return calcular;
+}
+
+function Control({
+  etiqueta, valor, min, max, paso, unidad, onChange,
+}: {
+  etiqueta: string; valor: number; min: number; max: number; paso: number; unidad: string;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <label className="block">
+      <span className="flex items-baseline justify-between text-xs">
+        <span className="text-concrete-300">{etiqueta}</span>
+        <span className="font-mono tabular-nums text-concrete-50">
+          {fmt(valor, paso < 1 ? 1 : 0)} {unidad}
+        </span>
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={paso}
+        value={valor}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="mt-1.5 w-full accent-[#C25A12]"
+      />
+    </label>
+  );
+}
+
+// Dibujo: la viga con su carga, el diagrama de momento y la sección con las barras. Todo sale de la salida del wasm.
+function Dibujo({ luz, wu, Mu, phiMn, b, h, n, dBarra, cumpleFlexion }: {
+  luz: number; wu: number; Mu: number; phiMn: number; b: number; h: number; n: number; dBarra: number;
+  cumpleFlexion: boolean;
+}) {
+  const W = 520, x0 = 30, x1 = 400, yViga = 70;
+  const escalaM = 90 / Math.max(Mu, phiMn, 1);
+  const flechas = 11;
+  const largoFlecha = Math.min(34, 8 + wu * 0.35);
+  const parabola = Array.from({ length: 41 }, (_, i) => {
+    const t = i / 40;
+    const m = 4 * Mu * t * (1 - t);
+    return `${x0 + t * (x1 - x0)},${yViga + 14 + m * escalaM}`;
+  }).join(" ");
+  const yCap = yViga + 14 + phiMn * escalaM;
+
+  // Sección a escala (480 px por metro de alto como máximo)
+  const esc = Math.min(110 / h, 70 / b);
+  const sw = b * esc, sh = h * esc, sx = 440, sy = 30;
+  const rBarra = Math.max(2.2, (dBarra / 2) * esc);
+  const yBarras = sy + sh - (RECUBRIMIENTO + 9.5 + dBarra / 2) * esc;
+  const xIni = sx + (RECUBRIMIENTO + 9.5 + dBarra / 2) * esc, xFin = sx + sw - (RECUBRIMIENTO + 9.5 + dBarra / 2) * esc;
+
+  return (
+    <svg viewBox={`0 0 ${W} 190`} className="w-full" role="img"
+      aria-label={`Viga de ${fmt(luz, 1)} m con carga última ${fmt(wu, 1)} kN/m: momento último ${fmt(Mu, 1)} kN·m frente a resistencia ${fmt(phiMn, 1)} kN·m`}>
+      {/* carga distribuida */}
+      {Array.from({ length: flechas }, (_, i) => {
+        const x = x0 + (i / (flechas - 1)) * (x1 - x0);
+        return <line key={i} x1={x} x2={x} y1={yViga - 6 - largoFlecha} y2={yViga - 7} stroke="#C25A12" strokeWidth={1.4} markerEnd="url(#punta)" />;
+      })}
+      <line x1={x0} x2={x1} y1={yViga - 6 - largoFlecha} y2={yViga - 6 - largoFlecha} stroke="#C25A12" strokeWidth={1.4} />
+      <text x={x0} y={yViga - 12 - largoFlecha} className="fill-[#93430A] text-[11px]">wu = {fmt(wu, 1)} kN/m</text>
+      {/* viga y apoyos */}
+      <rect x={x0} y={yViga - 5} width={x1 - x0} height={10} fill="#13294B" rx={1} />
+      <path d={`M${x0} ${yViga + 5} l-8 12 h16 z`} fill="none" stroke="#13294B" strokeWidth={1.5} />
+      <path d={`M${x1} ${yViga + 5} l-8 12 h16 z`} fill="none" stroke="#13294B" strokeWidth={1.5} />
+      <text x={(x0 + x1) / 2} y={yViga + 30} textAnchor="middle" className="fill-[#56606B] text-[10px]">ℓ = {fmt(luz, 1)} m</text>
+      {/* diagrama de momento y resistencia */}
+      <polyline points={parabola} fill="#13294B14" stroke="#13294B" strokeWidth={1.4} />
+      <line x1={x0} x2={x1} y1={yCap} y2={yCap} stroke={cumpleFlexion ? "#2E7D4F" : "#C0392B"} strokeDasharray="5 4" strokeWidth={1.4} />
+      <text x={x1 + 4} y={yCap + 3} className={clsx("text-[10px]", cumpleFlexion ? "fill-[#2E7D4F]" : "fill-[#C0392B]")}>φMn</text>
+      <text x={(x0 + x1) / 2} y={yViga + 14 + Mu * escalaM + 13} textAnchor="middle" className="fill-[#13294B] text-[10px]">
+        Mu = {fmt(Mu, 1)} kN·m
+      </text>
+      {/* sección */}
+      <rect x={sx} y={sy} width={sw} height={sh} fill="#EEF1F4" stroke="#13294B" strokeWidth={1.4} />
+      <rect x={sx + RECUBRIMIENTO * esc} y={sy + RECUBRIMIENTO * esc} width={sw - 2 * RECUBRIMIENTO * esc}
+        height={sh - 2 * RECUBRIMIENTO * esc} fill="none" stroke="#8A929C" strokeWidth={1} rx={2} />
+      {Array.from({ length: n }, (_, i) => (
+        <circle key={i} cx={n === 1 ? sx + sw / 2 : xIni + (i / (n - 1)) * (xFin - xIni)} cy={yBarras} r={rBarra} fill="#C25A12" />
+      ))}
+      <text x={sx + sw / 2} y={sy + sh + 14} textAnchor="middle" className="fill-[#56606B] text-[10px]">{b} × {h} mm</text>
+      <defs>
+        <marker id="punta" viewBox="0 0 6 6" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0 L3 6 L6 0 z" fill="#C25A12" />
+        </marker>
+      </defs>
+    </svg>
+  );
+}
+
+export function CalculadoraViga() {
+  const calcular = useViga();
+  const [luz, setLuz] = useState(5.5);
+  const [muerta, setMuerta] = useState(10);
+  const [viva, setViva] = useState(5);
+  const [b, setB] = useState(300);
+  const [h, setH] = useState(500);
+  const [n, setN] = useState(4);
+  const [barra, setBarra] = useState(5);
+  const [fc, setFc] = useState(21);
+
+  const r = useMemo(() => {
+    if (!calcular) return null;
+    return calcular([b, h, n, barra, ESTRIBO, ESTRIBO_S, RAMAS, RECUBRIMIENTO, fc, FY, FY, muerta, viva, luz]);
+  }, [calcular, b, h, n, barra, fc, muerta, viva, luz]);
+
+  const dBarra = { 4: 12.7, 5: 15.9, 6: 19.1, 7: 22.2, 8: 25.4 }[barra] ?? 15.9;
+
+  return (
+    <section aria-labelledby="titulo-calculadora" className="mx-auto max-w-6xl px-5 py-12">
+      <div className="mb-6 max-w-2xl">
+        <h2 id="titulo-calculadora" className="font-display text-3xl font-semibold text-navy-900">
+          Calcula una viga aquí mismo
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-concrete-300">
+          Mueve la luz, las cargas o el refuerzo. El cálculo corre en tu navegador: es el motor de vigas de StructAI
+          escrito en C++ y compilado a WebAssembly, comprobado contra el motor original en 72 casos.
+        </p>
+      </div>
+
+      <div className="grid gap-6 rounded-2xl border border-concrete-700 bg-concrete-800 p-5 lg:grid-cols-[17rem_1fr]">
+        <div className="space-y-4">
+          <Control etiqueta="Luz" valor={luz} min={2} max={10} paso={0.1} unidad="m" onChange={setLuz} />
+          <Control etiqueta="Carga muerta" valor={muerta} min={0} max={60} paso={1} unidad="kN/m" onChange={setMuerta} />
+          <Control etiqueta="Carga viva" valor={viva} min={0} max={40} paso={1} unidad="kN/m" onChange={setViva} />
+          <Control etiqueta="Ancho b" valor={b} min={200} max={500} paso={25} unidad="mm" onChange={setB} />
+          <Control etiqueta="Altura h" valor={h} min={300} max={900} paso={25} unidad="mm" onChange={setH} />
+          <Control etiqueta="Barras inferiores" valor={n} min={2} max={8} paso={1} unidad="" onChange={setN} />
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block text-xs text-concrete-300">
+              Barra n.º
+              <select value={barra} onChange={(e) => setBarra(Number(e.target.value))}
+                className="mt-1 w-full rounded-md border border-concrete-700 bg-concrete-950 px-2 py-1.5 text-sm text-concrete-50">
+                {[4, 5, 6, 7, 8].map((x) => <option key={x} value={x}>{x}</option>)}
+              </select>
+            </label>
+            <label className="block text-xs text-concrete-300">
+              f&apos;c
+              <select value={fc} onChange={(e) => setFc(Number(e.target.value))}
+                className="mt-1 w-full rounded-md border border-concrete-700 bg-concrete-950 px-2 py-1.5 text-sm text-concrete-50">
+                {[21, 28, 35].map((x) => <option key={x} value={x}>{x} MPa</option>)}
+              </select>
+            </label>
+          </div>
+          <p className="text-[11px] leading-snug text-concrete-500">
+            Fijos: estribos n.º 3 cada 150 mm, recubrimiento 40 mm, fy = 420 MPa. Peso propio incluido.
+          </p>
+        </div>
+
+        <div className="min-w-0">
+          {!r ? (
+            <p className="py-16 text-center text-sm text-concrete-500">{calcular ? "Revisa las entradas." : "Cargando el motor…"}</p>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className={clsx("rounded-full px-3 py-1 text-xs font-semibold",
+                  r[4] === 1 ? "bg-[#E3F2E9] text-[#1F5E3A]" : "bg-[#FBE4E1] text-[#8E2A1F]")}>
+                  {r[4] === 1 ? "La viga cumple todas las verificaciones" : "La viga no cumple"}
+                </p>
+                <p className="flex items-center gap-1 font-mono text-[11px] text-concrete-500">
+                  <Cpu size={12} aria-hidden="true" /> calculado en tu navegador con C++ → WebAssembly
+                </p>
+              </div>
+              <Dibujo luz={luz} wu={r[0]} Mu={r[1]} phiMn={r[7]} b={b} h={h} n={n} dBarra={dBarra} cumpleFlexion={r[8] === 1} />
+              <ul className="mt-2 divide-y divide-concrete-700 text-xs">
+                {VERIFICACIONES.map((v, k) => {
+                  const [dem, cap, ok] = [r[6 + 3 * k], r[6 + 3 * k + 1], r[6 + 3 * k + 2]];
+                  if (ok === -1) return null;
+                  return (
+                    <li key={v.nombre} className="grid grid-cols-[auto_1fr] items-baseline gap-x-2 py-1.5 sm:grid-cols-[auto_1fr_auto]">
+                      {ok === 1
+                        ? <Check size={13} className="translate-y-0.5 text-[#2E7D4F]" aria-label="cumple" />
+                        : <X size={13} className="translate-y-0.5 text-[#C0392B]" aria-label="no cumple" />}
+                      <span className="text-concrete-100">{v.nombre}</span>
+                      <span className="col-start-2 font-mono tabular-nums text-concrete-400 sm:col-start-auto sm:text-right">
+                        {fmt(dem, v.decimales)} / {fmt(cap, v.decimales)} {v.unidad}
+                        <span className="ml-2 text-[#93430A]">{v.norma}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
