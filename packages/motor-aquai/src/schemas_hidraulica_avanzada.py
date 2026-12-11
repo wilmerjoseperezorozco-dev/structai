@@ -47,9 +47,10 @@ class ManningRequest(BaseModel):
         description="Si se provee, verifica ese diámetro. Si no, el motor selecciona el mínimo."
     )
     relacion_tirante_max: float = Field(
-        default=0.75, gt=0, lt=1.0, strict=True, allow_inf_nan=False,
-        description=("Relación máxima d/D de lámina, en (0, 1). Por defecto 0.75 (RAS D.3.4 para saneamiento); "
-                     "un valor mayor queda advertido en la salida, no se acepta en silencio (#1022)")
+        default=0.75, gt=0, le=0.75, strict=True, allow_inf_nan=False,
+        description=("Relación máxima d/D de lámina, en (0; 0,75]. Tope fijo de 0,75: criterio de diseño heredado del "
+                     "método histórico RAS 2000 D.3.4 (Res. 1096/2000, derogada); no se atribuye a la Res. 0330/2017. "
+                     "Un valor mayor se rechaza (decisión de diseño 2026-12-10, #1022); puede fijarse uno menor.")
     )
     pendiente_terreno_m_m: Optional[float] = Field(
         None, ge=0, strict=True, allow_inf_nan=False,
