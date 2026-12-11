@@ -504,8 +504,25 @@ def uso_groq_hoy() -> dict:
     return dict(_uso_groq_hoy)
 
 
-@lru_cache(maxsize=1)
+# Candados de carga (2026-12-11): en AWS Lambda el hilo de precalentamiento y la primera consulta cargaban el MISMO
+# modelo a la vez (dos "Loading SentenceTransformer" en el registro, 1,68 GB de RAM y el doble de CPU en el arranque
+# en frío). @lru_cache no impide eso: solo guarda el resultado cuando la primera carga termina.
+_lock_embedding = threading.Lock()
+_lock_reranker = threading.Lock()
+
+
 def _embedding_model():
+    with _lock_embedding:
+        return _cargar_embedding_model()
+
+
+def _reranker_model():
+    with _lock_reranker:
+        return _cargar_reranker_model()
+
+
+@lru_cache(maxsize=1)
+def _cargar_embedding_model():
     # Fuerza modo offline: el modelo ya está en caché local (~/.cache/huggingface).
     # Sin esto, sentence-transformers intenta primero contactar HF Hub para
     # revisar actualizaciones y, sin token, puede colgarse por rate-limit.
@@ -515,7 +532,7 @@ def _embedding_model():
 
 
 @lru_cache(maxsize=1)
-def _reranker_model():
+def _cargar_reranker_model():
     """Mismo patrón que _embedding_model() -- cacheado, carga perezosa (solo
     la primera vez que se necesita, no al importar el módulo). CrossEncoder
     es parte de sentence-transformers, ya instalado -- ver RERANKER_MODEL_NAME
