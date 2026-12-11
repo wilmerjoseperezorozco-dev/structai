@@ -94,6 +94,11 @@ class ResultadoTablestaca:
     residuo_fuerzas_kn_por_m: float | None
     residuo_momentos_knm_por_m: float | None
     empuje_agua_neto_kn_por_m: float | None
+    # #759: profundidad de empotramiento con la que se calcularon diagrama, momento máximo, reacción, residuos y empuje de agua. Es la
+    # del EQUILIBRIO (método de apoyo libre); la longitud adicional de `factor_longitud` o del empotramiento mínimo es un
+    # margen geométrico que no entra en el diagrama, porque con pasivo pleno en ese tramo la pantalla no estaría en
+    # equilibrio. El momento máximo no cambia: ocurre sobre el punto de cortante nulo, por encima de esa profundidad.
+    empotramiento_diagrama_m: float | None = None
 
 
 def _malla(caso: CasoPantalla, prof: float) -> np.ndarray:
@@ -205,9 +210,8 @@ def dimensionar_voladizo(caso: CasoPantalla, fs_pasivo: float, *, factorizar: st
         return ResultadoTablestaca("voladizo", True, *([None] * 9))
     else:
         d = brentq(f, lo, hi, xtol=1e-12, rtol=1e-14)
-    d_diag = max(d, empotramiento_min_m)
     d_tot = max(d * factor_longitud, empotramiento_min_m)
-    z, act, pas, ua, up = _presiones(caso, d_diag, fs_pasivo, factorizar)
+    z, act, pas, ua, up = _presiones(caso, d, fs_pasivo, factorizar)          # #759: diagrama de equilibrio
     corte, momento = _diagramas(z, act, pas)
     # razón con pasivo sin reducir y D de diseño, respecto de la punta
     z1, a1, p1, _, _ = _presiones(caso, d_tot, 1.0)
@@ -215,7 +219,7 @@ def dimensionar_voladizo(caso: CasoPantalla, fs_pasivo: float, *, factorizar: st
     m_act = _integral(a1 * brazo, z1)
     razon = _integral(p1 * brazo, z1) / m_act if m_act > 0 else math.inf
     return ResultadoTablestaca("voladizo", False, d, d_tot, h + d_tot, float(np.abs(momento).max()), None, razon,
-                               float(corte[-1]), float(momento[-1]), _integral(ua - up, z))
+                               float(corte[-1]), float(momento[-1]), _integral(ua - up, z), d)
 
 
 def dimensionar_un_apoyo(caso: CasoPantalla, prof_apoyo_m: float, fs_pasivo: float, *, factorizar: str,
@@ -248,7 +252,7 @@ def dimensionar_un_apoyo(caso: CasoPantalla, prof_apoyo_m: float, fs_pasivo: flo
     razon = _integral(p1 * brazo, z1) / m_act if m_act > 0 else math.inf
     res_m = float(momento[-1])                                      # del diagrama: con ΣF = 0, momento en la punta = ΣM
     return ResultadoTablestaca("un_apoyo", False, d, d_tot, h + d_tot, float(np.abs(momento).max()), reaccion, razon,
-                               float(corte[-1]), res_m, _integral(ua - up, z))
+                               float(corte[-1]), res_m, _integral(ua - up, z), d)
 
 
 @dataclass(frozen=True)

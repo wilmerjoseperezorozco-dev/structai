@@ -103,14 +103,16 @@ def _lado_equivalente(c1: float, c2: float, circular: bool) -> tuple[float, floa
 
 
 def presiones_servicio(c: CargasZapata, s: Suelo, Lx: float, Ly: float, h: float) -> tuple[float, float]:
-    """(q_max, q_min) kPa con peso propio y relleno; Lx, Ly, h en m. Linealidad completa (sin despegue)."""
+    """(q_max, q_min) kPa con peso propio y relleno; Lx, Ly, h en m. Linealidad completa (sin despegue):
+    q = N ± 6|My|/(Lx²·Ly) ± 6|Mx|/(Ly²·Lx). Exige P_serv > 0 (#767): con P nulo el momento se perdía."""
+    if not c.P_serv > 0:
+        raise ValueError("P_serv debe ser > 0: la zapata aislada se modela comprimida; con P_serv <= 0 hace falta un "
+                         "modelo de tracción/contacto parcial que este motor no tiene (#767)")
     A = Lx * Ly
     extra = PESO_CONCRETO_KN_M3 * h + s.peso_unitario_relleno_kn_m3 * max(s.profundidad_desplante_m - h, 0.0)
     N = c.P_serv / A + extra
-    ex = 6 * c.My_serv / (c.P_serv * Lx) if c.P_serv else 0.0
-    ey = 6 * c.Mx_serv / (c.P_serv * Ly) if c.P_serv else 0.0
-    p_m = c.P_serv / A
-    return N + p_m * (abs(ex) + abs(ey)), N - p_m * (abs(ex) + abs(ey))
+    dq = 6 * abs(c.My_serv) / (Lx * Lx * Ly) + 6 * abs(c.Mx_serv) / (Ly * Ly * Lx)
+    return N + dq, N - dq
 
 
 def _as_flexion(Mu_knm: float, b: float, d: float, fc: float, fy: float) -> float:
@@ -160,6 +162,8 @@ def _barras(As_req: float, ancho_mm: float, h: float, fy: float, sep_max: float)
 def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float, cargas: CargasZapata, suelo: Suelo,
               m: Materiales, *, columna_circular: bool = False, recubrimiento_mm: float = 75.0, lam: float = 1.0) -> DisenoZapata:
     """Diseña el refuerzo mínimo que cumple y verifica todo para una geometría dada."""
+    if not (cargas.P_serv > 0 and cargas.P_u > 0):
+        raise ValueError("P_serv y P_u deben ser > 0 (#767: mismo contrato que disenar)")
     c1, c2 = _lado_equivalente(c1_mm, c2_mm, columna_circular)
     fc, fy = m.fc, m.fy
     adv: list[str] = []
