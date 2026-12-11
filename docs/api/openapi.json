@@ -1216,6 +1216,20 @@
    },
    "ArieteRequest": {
     "properties": {
+     "altitud_msnm": {
+      "anyOf": [
+       {
+        "maximum": 6000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Altitud del punto de presión mínima (msnm). Sin ella la cavitación NO se evalúa (#755): el límite depende de la presión atmosférica local y de la presión de vapor a la temperatura dada.",
+      "title": "Altitud Msnm"
+     },
      "caudal_ls": {
       "description": "Caudal circulante (L/s)",
       "exclusiveMinimum": 0.0,
@@ -1277,6 +1291,18 @@
    },
    "ArieteResponse": {
     "properties": {
+     "carga_vapor_manometrica_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "(p_vapor(T) − p_atm(altitud))/(ρg): carga manométrica a la que el agua llega a la presión de vapor; null si no se dio la altitud",
+      "title": "Carga Vapor Manometrica M"
+     },
      "celeridad_onda_ms": {
       "description": "a — velocidad de propagación de la onda (m/s)",
       "title": "Celeridad Onda Ms",
@@ -1290,6 +1316,16 @@
      "clase_presion_recomendada": {
       "description": "Clase de presión mínima de la tubería según norma NTC",
       "title": "Clase Presion Recomendada",
+      "type": "string"
+     },
+     "estado_cavitacion": {
+      "description": "Separación de columna potencial si la presión absoluta mínima llega a la de vapor (#755). No verifica colapso de la tubería por vacío: eso exige material, geometría y apoyo",
+      "enum": [
+       "no_evaluable_sin_altitud",
+       "presion_llega_a_vapor",
+       "sobre_presion_de_vapor"
+      ],
+      "title": "Estado Cavitacion",
       "type": "string"
      },
      "medidas_mitigacion": {
@@ -1312,14 +1348,21 @@
       "type": "number"
      },
      "presion_minima_m": {
-      "description": "H_min = H_estatica - ΔH (puede ser negativa → cavitación)",
+      "description": "H_min = H_estatica - ΔH, manométrica (m.c.a.)",
       "title": "Presion Minima M",
       "type": "number"
      },
      "riesgo_cavitacion": {
-      "description": "True si H_min < -10 m (presión absoluta < 0)",
-      "title": "Riesgo Cavitacion",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "True si p_abs,min ≤ p_vapor(T); null si no es evaluable (sin altitud)",
+      "title": "Riesgo Cavitacion"
      },
      "sobrepresion_maxima_m": {
       "description": "ΔH = a·ΔV/g (m.c.a.) — Joukowski",
@@ -1344,6 +1387,8 @@
      "sobrepresion_maxima_m",
      "presion_maxima_total_m",
      "presion_minima_m",
+     "carga_vapor_manometrica_m",
+     "estado_cavitacion",
      "riesgo_cavitacion",
      "clase_presion_recomendada",
      "medidas_mitigacion",
@@ -1866,6 +1911,20 @@
       "title": "Altitud Msnm",
       "type": "number"
      },
+     "altura_eje_sobre_agua_min_m": {
+      "anyOf": [
+       {
+        "maximum": 15.0,
+        "minimum": -50.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cota del eje de la bomba menos el nivel mínimo del agua en el pozo o tanque (m); positiva si la bomba aspira desde abajo, negativa si está ahogada. Sin ella la cavitación NO se evalúa (#722).",
+      "title": "Altura Eje Sobre Agua Min M"
+     },
      "altura_geometrica_m": {
       "description": "Hg — diferencia de cotas succión-descarga (m)",
       "title": "Altura Geometrica M",
@@ -1917,6 +1976,14 @@
       "title": "Longitud Succion M",
       "type": "number"
      },
+     "margen_npsh_m": {
+      "default": 0.0,
+      "description": "Margen sobre NPSHr que adopta el ingeniero (m). 0 = solo NPSHa > NPSHr; el margen recomendado depende de la aplicación (ANSI/HI 9.6.1) y no se impone aquí.",
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Margen Npsh M",
+      "type": "number"
+     },
      "material_descarga": {
       "$ref": "#/components/schemas/MaterialTuberia",
       "default": "HDPE"
@@ -1945,9 +2012,69 @@
       "title": "N Bombas Paralelo",
       "type": "integer"
      },
+     "npshr_fabricante_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 50.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "NPSH requerido por el fabricante de la bomba elegida en su punto de operación (m). Sin él la cavitación NO se evalúa (#722).",
+      "title": "Npshr Fabricante M"
+     },
+     "temperatura_agua_c": {
+      "anyOf": [
+       {
+        "maximum": 40.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Temperatura de diseño del agua (°C), para la presión de vapor. Sin ella la cavitación NO se evalúa.",
+      "title": "Temperatura Agua C"
+     },
      "tipo_fluido": {
       "$ref": "#/components/schemas/TipoFluidoBombeo",
       "default": "agua_potable"
+     },
+     "tramo_descarga": {
+      "anyOf": [
+       {
+        "enum": [
+         "ramal_por_bomba",
+         "colector_comun"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Igual que tramo_succion para la impulsión y sus accesorios (#756).",
+      "title": "Tramo Descarga"
+     },
+     "tramo_succion": {
+      "anyOf": [
+       {
+        "enum": [
+         "ramal_por_bomba",
+         "colector_comun"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Obligatorio con 2 o más bombas (#756): ramal_por_bomba = la tubería de succión dada lleva el caudal de una bomba (Q/n); colector_comun = lleva el caudal total.",
+      "title": "Tramo Succion"
      }
     },
     "required": [
@@ -1970,11 +2097,29 @@
       "type": "array"
      },
      "alerta_cavitacion": {
-      "title": "Alerta Cavitacion",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "True si NPSHa < NPSHr + margen; null si no es evaluable",
+      "title": "Alerta Cavitacion"
+     },
+     "caudal_descarga_ls": {
+      "description": "Caudal con el que se calcularon las pérdidas de impulsión y accesorios (L/s)",
+      "title": "Caudal Descarga Ls",
+      "type": "number"
      },
      "caudal_por_bomba_ls": {
       "title": "Caudal Por Bomba Ls",
+      "type": "number"
+     },
+     "caudal_succion_ls": {
+      "description": "Caudal con el que se calcularon las pérdidas de succión (L/s)",
+      "title": "Caudal Succion Ls",
       "type": "number"
      },
      "configuracion": {
@@ -1985,6 +2130,16 @@
       "description": "Estimado de consumo eléctrico (kWh/mes)",
       "title": "Consumo Kwh Mes",
       "type": "number"
+     },
+     "estado_cavitacion": {
+      "description": "no_evaluable si falta NPSHr del fabricante, la cota del eje sobre el agua o la temperatura (#722)",
+      "enum": [
+       "no_evaluable",
+       "riesgo_cavitacion",
+       "margen_suficiente"
+      ],
+      "title": "Estado Cavitacion",
+      "type": "string"
      },
      "n_bombas_operacion": {
       "title": "N Bombas Operacion",
@@ -2002,13 +2157,28 @@
       "type": "array"
      },
      "npsh_disponible_m": {
-      "description": "NPSHd — disponible en la estación (m)",
-      "title": "Npsh Disponible M",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "NPSHa = (p_atm − p_vapor)/γ − (z_eje − z_agua,mín) − hf_succión (m); null si falta geometría o temperatura",
+      "title": "Npsh Disponible M"
      },
      "npsh_recomendado_min_m": {
-      "title": "Npsh Recomendado Min M",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "NPSHr del fabricante + margen adoptado (m); null si no se dio NPSHr",
+      "title": "Npsh Recomendado Min M"
      },
      "perdidas_friccion_descarga_m": {
       "title": "Perdidas Friccion Descarga M",
@@ -2057,8 +2227,11 @@
      "potencia_al_freno_kw",
      "potencia_instalada_kw",
      "consumo_kwh_mes",
+     "caudal_succion_ls",
+     "caudal_descarga_ls",
      "npsh_disponible_m",
      "npsh_recomendado_min_m",
+     "estado_cavitacion",
      "alerta_cavitacion",
      "n_bombas_operacion",
      "n_bombas_reserva",
@@ -7563,6 +7736,19 @@
       "title": "Cota Inicio M",
       "type": "number"
      },
+     "diametro_interior_mm": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Diámetro interior real (mm) de la tubería del nominal dado (según material y clase/SDR del fabricante). Hazen-Williams usa el diámetro interior; sin él el cálculo con el nominal es PRELIMINAR (#721). Requiere diametro_mm y no puede superarlo.",
+      "title": "Diametro Interior Mm"
+     },
      "diametro_mm": {
       "anyOf": [
        {
@@ -7573,7 +7759,7 @@
         "type": "null"
        }
       ],
-      "description": "Diámetro nominal en mm. Si se omite, el motor calcula el mínimo que cumple velocidad y presión.",
+      "description": "Diámetro nominal en mm. Si se omite, el motor calcula el mínimo que cumple velocidad y presión. Un nominal mayor que el catálogo se rechaza: nunca se sustituye por uno menor (#721).",
       "title": "Diametro Mm"
      },
      "longitud_m": {
@@ -7633,9 +7819,23 @@
       "title": "Diametro Calculado Mm",
       "type": "number"
      },
+     "diametro_hidraulico_mm": {
+      "description": "Diámetro con el que se calcularon velocidad y pérdidas (mm)",
+      "title": "Diametro Hidraulico Mm",
+      "type": "number"
+     },
      "diametro_nominal_mm": {
       "title": "Diametro Nominal Mm",
       "type": "number"
+     },
+     "estado_diametro": {
+      "description": "interior_declarado: cálculo con el diámetro interior real dado. preliminar_nominal_como_interior: se usó el nominal como si fuera el interior; subestima velocidad y pérdidas si el interior es menor",
+      "enum": [
+       "interior_declarado",
+       "preliminar_nominal_como_interior"
+      ],
+      "title": "Estado Diametro",
+      "type": "string"
      },
      "norma_ref": {
       "title": "Norma Ref",
@@ -7662,6 +7862,8 @@
     "required": [
      "diametro_calculado_mm",
      "diametro_nominal_mm",
+     "diametro_hidraulico_mm",
+     "estado_diametro",
      "velocidad_ms",
      "perdida_unitaria_mm",
      "perdida_total_mca",

@@ -110,6 +110,11 @@ const METODO_TC: FieldOption[] = [
   { value: "bransby_williams", label: "Bransby-Williams" },
 ];
 
+const TRAMO_BOMBEO: FieldOption[] = [
+  { value: "ramal_por_bomba", label: "Ramal de cada bomba (Q/n)" },
+  { value: "colector_comun", label: "Colector común (Q total)" },
+];
+
 const TIPO_FLUIDO: FieldOption[] = [
   { value: "agua_potable", label: "Agua potable" },
   { value: "agua_cruda", label: "Agua cruda" },
@@ -199,6 +204,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
       { key: "caudal_ls", label: "Caudal de diseño (L/s)", type: "number", default: 32.5 },
       { key: "longitud_m", label: "Longitud del tramo (m)", type: "number", default: 500 },
       { key: "diametro_mm", label: "Diámetro nominal (mm)", type: "number", required: false, help: "Si se omite, el motor calcula el mínimo que cumple." },
+      { key: "diametro_interior_mm", label: "Diámetro interior real (mm)", type: "number", required: false, help: "Del fabricante, según material y clase/SDR. Sin él el resultado es preliminar (se usa el nominal como interior)." },
       { key: "cota_inicio_m", label: "Cota piezométrica aguas arriba (m)", type: "number", default: 0 },
       { key: "presion_minima_mca", label: "Presión mínima requerida (m.c.a.)", type: "number", default: 10 },
       { key: "presion_maxima_mca", label: "Presión máxima permitida (m.c.a.)", type: "number", default: 60 },
@@ -262,6 +268,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
       { key: "espesor_pared_mm", label: "Espesor de pared (mm)", type: "number", default: 6 },
       { key: "presion_estatica_m", label: "Presión estática de trabajo (m.c.a.)", type: "number", default: 45 },
       { key: "temperatura_agua_c", label: "Temperatura del agua (°C)", type: "number", default: 20 },
+      { key: "altitud_msnm", label: "Altitud del punto de presión mínima (msnm)", type: "number", required: false, help: "Sin ella no se evalúa la cavitación: el límite depende de la presión atmosférica y de vapor." },
     ],
   },
   {
@@ -287,6 +294,12 @@ export const AQUAI_MODULES: ModuleSpec[] = [
       { key: "eficiencia_bomba_pct", label: "Eficiencia hidráulica bomba (%)", type: "number", default: 75 },
       { key: "eficiencia_motor_pct", label: "Eficiencia motor eléctrico (%)", type: "number", default: 92 },
       { key: "n_bombas_paralelo", label: "N° bombas en paralelo", type: "number", default: 1 },
+      { key: "tramo_succion", label: "Tubería de succión dada", type: "select", options: TRAMO_BOMBEO, required: false, help: "Obligatorio con 2 o más bombas." },
+      { key: "tramo_descarga", label: "Tubería de impulsión dada", type: "select", options: TRAMO_BOMBEO, required: false, help: "Obligatorio con 2 o más bombas." },
+      { key: "npshr_fabricante_m", label: "NPSHr del fabricante (m)", type: "number", required: false, help: "En el punto de operación de la bomba elegida. Sin él no se evalúa la cavitación." },
+      { key: "altura_eje_sobre_agua_min_m", label: "Eje de bomba sobre nivel mínimo del agua (m)", type: "number", required: false, help: "Negativo si la bomba está ahogada." },
+      { key: "temperatura_agua_c", label: "Temperatura del agua (°C)", type: "number", required: false },
+      { key: "margen_npsh_m", label: "Margen NPSH adoptado (m)", type: "number", default: 0, help: "Según la aplicación (ANSI/HI 9.6.1)." },
     ],
   },
   {

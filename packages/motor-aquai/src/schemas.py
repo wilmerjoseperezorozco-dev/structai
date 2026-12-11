@@ -127,7 +127,14 @@ class HazenWilliamsRequest(BaseModel):
     longitud_m: float       = Field(..., gt=0, description="Longitud del tramo (m)")
     diametro_mm: Optional[float] = Field(
         None, gt=0,
-        description="Diámetro nominal en mm. Si se omite, el motor calcula el mínimo que cumple velocidad y presión."
+        description="Diámetro nominal en mm. Si se omite, el motor calcula el mínimo que cumple velocidad y presión. "
+                    "Un nominal mayor que el catálogo se rechaza: nunca se sustituye por uno menor (#721)."
+    )
+    diametro_interior_mm: Optional[float] = Field(
+        None, gt=0, allow_inf_nan=False,
+        description="Diámetro interior real (mm) de la tubería del nominal dado (según material y clase/SDR del "
+                    "fabricante). Hazen-Williams usa el diámetro interior; sin él el cálculo con el nominal es "
+                    "PRELIMINAR (#721). Requiere diametro_mm y no puede superarlo."
     )
     cota_inicio_m: float    = Field(default=0.0, description="Cota piezométrica aguas arriba (m)")
     presion_minima_mca: float = Field(default=10.0, description="Presión mínima requerida (m.c.a.) — RAS B.6.4")
@@ -137,10 +144,23 @@ class HazenWilliamsRequest(BaseModel):
         description="Material tubería: PVC, HDPE, ACERO, AC, CONCRETO — define coeficiente C de Hazen-Williams"
     )
 
+    @model_validator(mode="after")
+    def _interior_con_nominal(self):
+        if self.diametro_interior_mm is not None:
+            if self.diametro_mm is None:
+                raise ValueError("diametro_interior_mm requiere diametro_mm: es el interior de ESE nominal")
+            if self.diametro_interior_mm > self.diametro_mm:
+                raise ValueError("diametro_interior_mm no puede superar el nominal diametro_mm")
+        return self
+
 
 class HazenWilliamsResponse(BaseModel):
     diametro_calculado_mm: float
     diametro_nominal_mm: float
+    diametro_hidraulico_mm: float = Field(description="Diámetro con el que se calcularon velocidad y pérdidas (mm)")
+    estado_diametro: Literal["interior_declarado", "preliminar_nominal_como_interior"] = Field(
+        description="interior_declarado: cálculo con el diámetro interior real dado. preliminar_nominal_como_interior: "
+                    "se usó el nominal como si fuera el interior; subestima velocidad y pérdidas si el interior es menor")
     velocidad_ms: float
     perdida_unitaria_mm: float     = Field(description="Pérdida de carga por metro (mm/m)")
     perdida_total_mca: float
