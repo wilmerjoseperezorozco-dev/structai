@@ -15,13 +15,13 @@ from src.schemas_hidraulica_avanzada import ManningRequest, MaterialTuberia
 BASE = dict(caudal_diseno_ls=15.0, pendiente_m_m=0.01, material=MaterialTuberia.PVC)
 
 
-@pytest.mark.parametrize("x", [0.0, -0.1, 1.0, 1.5, math.inf, math.nan, True])
+@pytest.mark.parametrize("x", [0.0, -0.1, 0.7501, 0.85, 0.9999, 1.0, 1.5, math.inf, math.nan, True])
 def test_relacion_tirante_fuera_de_dominio_se_rechaza(x):
     with pytest.raises(ValidationError):
         ManningRequest(**BASE, relacion_tirante_max=x)
 
 
-@pytest.mark.parametrize("x", [1e-6, 0.5, 0.75, 0.9999])
+@pytest.mark.parametrize("x", [1e-6, 0.5, 0.75])
 def test_relacion_tirante_en_dominio_se_acepta(x):
     ManningRequest(**BASE, relacion_tirante_max=x)
 
@@ -33,10 +33,9 @@ def test_por_defecto_075_sin_advertencia_de_limite():
     assert not any("relacion_tirante_max" in a for a in r.advertencias)
 
 
-@pytest.mark.parametrize("x, advierte", [(0.75, False), (0.7501, True), (0.85, True)])
-def test_relajar_por_encima_de_075_queda_advertido(x, advierte):
-    r = calcular_manning(ManningRequest(**BASE, relacion_tirante_max=x))
-    assert any("supera el 0.75" in a for a in r.advertencias) is advierte
+def test_tope_075_es_fijo_y_la_frontera_se_acepta_sin_advertencia():
+    r = calcular_manning(ManningRequest(**BASE, relacion_tirante_max=0.75))
+    assert r.relacion_tirante_d_D <= 0.75 and not any("0.75" in a for a in r.advertencias)
 
 
 def test_sin_diametro_que_cumpla_tirante_no_se_reporta_como_falta_de_capacidad():
