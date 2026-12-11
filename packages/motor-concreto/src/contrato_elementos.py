@@ -16,6 +16,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from . import schemas_salida as sal
+from contrato_motor.entradas import EnteroEstricto, MagnitudFinita  # noqa: E402  (#714: rechaza true/false, NaN y ±inf)
 from .columna import (AXIAL_BAJO, DELTA_S_MAX, RAZON_SEGUNDO_ORDEN_MAX, DemandaColumna, SeccionColumna, axial_bajo, curva,
                       disenar_columna, momentos_diseno, segundo_orden)
 from .diseno_viga import DemandaViga, disenar
@@ -30,31 +31,31 @@ class _Base(BaseModel):
 
 
 class MaterialesConcreto(_Base):
-    fc_mpa: float = Field(..., ge=17, le=56, description="f'c (C.1.1.1: mínimo 17 MPa; DMO y DES ≥ 21 MPa, C.21.1.4.2)")
-    fy_mpa: float = Field(..., ge=240, le=550, description="fy del refuerzo longitudinal")
-    fyt_mpa: float = Field(..., ge=240, le=550, description="fyt de estribos")
+    fc_mpa: MagnitudFinita = Field(..., ge=17, le=56, description="f'c (C.1.1.1: mínimo 17 MPa; DMO y DES ≥ 21 MPa, C.21.1.4.2)")
+    fy_mpa: MagnitudFinita = Field(..., ge=240, le=550, description="fy del refuerzo longitudinal")
+    fyt_mpa: MagnitudFinita = Field(..., ge=240, le=550, description="fyt de estribos")
 
 
 class DemandaVigaEntrada(_Base):
-    luz_libre_m: float = Field(..., gt=0, le=30, description="ln entre caras de columna")
-    m_neg_apoyo_kn_m: float = Field(..., ge=0, le=20_000, description="|M⁻| máximo en la cara de cualquier apoyo")
-    m_pos_apoyo_kn_m: float = Field(..., ge=0, le=20_000, description="M⁺ máximo en la cara (inversión por sismo)")
-    m_pos_vano_kn_m: float = Field(..., ge=0, le=20_000, description="M⁺ máximo en la luz")
-    v_max_kn: float = Field(..., ge=0, le=20_000, description="|V| máximo de las combinaciones en la cara")
-    v_gravedad_kn: float = Field(..., ge=0, le=20_000, description="|V| de 1,2D + 1,0L en la cara")
-    w_gravedad_kn_m: float = Field(..., ge=0, le=2_000, description="1,2D + 1,0L sobre la viga (para Ve por capacidad)")
-    v_centro_kn: float = Field(..., ge=0, le=20_000, description="|V| máximo a 2h de la cara (zona central)")
+    luz_libre_m: MagnitudFinita = Field(..., gt=0, le=30, description="ln entre caras de columna")
+    m_neg_apoyo_kn_m: MagnitudFinita = Field(..., ge=0, le=20_000, description="|M⁻| máximo en la cara de cualquier apoyo")
+    m_pos_apoyo_kn_m: MagnitudFinita = Field(..., ge=0, le=20_000, description="M⁺ máximo en la cara (inversión por sismo)")
+    m_pos_vano_kn_m: MagnitudFinita = Field(..., ge=0, le=20_000, description="M⁺ máximo en la luz")
+    v_max_kn: MagnitudFinita = Field(..., ge=0, le=20_000, description="|V| máximo de las combinaciones en la cara")
+    v_gravedad_kn: MagnitudFinita = Field(..., ge=0, le=20_000, description="|V| de 1,2D + 1,0L en la cara")
+    w_gravedad_kn_m: MagnitudFinita = Field(..., ge=0, le=2_000, description="1,2D + 1,0L sobre la viga (para Ve por capacidad)")
+    v_centro_kn: MagnitudFinita = Field(..., ge=0, le=20_000, description="|V| máximo a 2h de la cara (zona central)")
 
 
 class SolicitudVigaConcreto(_Base):
-    b_mm: float = Field(..., ge=150, le=1500)
-    h_mm: float = Field(..., ge=200, le=2500)
+    b_mm: MagnitudFinita = Field(..., ge=150, le=1500)
+    h_mm: MagnitudFinita = Field(..., ge=200, le=2500)
     nivel: Literal["DMI", "DMO", "DES"]
     materiales: MaterialesConcreto
-    recubrimiento_mm: float = Field(..., ge=20, le=100, description="Recubrimiento libre al estribo (C.7.7)")
+    recubrimiento_mm: MagnitudFinita = Field(..., ge=20, le=100, description="Recubrimiento libre al estribo (C.7.7)")
     demanda: DemandaVigaEntrada
-    columna_c1_mm: Optional[float] = Field(None, gt=0, le=3000, description="Columna paralela a la viga (DES, C.21.5.1.4)")
-    columna_c2_mm: Optional[float] = Field(None, gt=0, le=3000, description="Columna perpendicular a la viga")
+    columna_c1_mm: Optional[MagnitudFinita] = Field(None, gt=0, le=3000, description="Columna paralela a la viga (DES, C.21.5.1.4)")
+    columna_c2_mm: Optional[MagnitudFinita] = Field(None, gt=0, le=3000, description="Columna perpendicular a la viga")
 
     @model_validator(mode="after")
     def _fc_capacidad(self):
@@ -65,34 +66,34 @@ class SolicitudVigaConcreto(_Base):
 
 
 class CombinacionColumna(_Base):
-    pu_kn: float = Field(..., ge=-50_000, le=100_000, description="Pu, compresión positiva")
-    m_gravedad_sup_kn_m: float = Field(..., ge=-20_000, le=20_000, description="Momento de cargas no sísmicas, extremo superior")
-    m_gravedad_inf_kn_m: float = Field(..., ge=-20_000, le=20_000)
-    m_sismo_sup_kn_m: float = Field(0.0, ge=-20_000, le=20_000, description="Momento de sismo (0 si la combinación no tiene E)")
-    m_sismo_inf_kn_m: float = Field(0.0, ge=-20_000, le=20_000)
+    pu_kn: MagnitudFinita = Field(..., ge=-50_000, le=100_000, description="Pu, compresión positiva")
+    m_gravedad_sup_kn_m: MagnitudFinita = Field(..., ge=-20_000, le=20_000, description="Momento de cargas no sísmicas, extremo superior")
+    m_gravedad_inf_kn_m: MagnitudFinita = Field(..., ge=-20_000, le=20_000)
+    m_sismo_sup_kn_m: MagnitudFinita = Field(0.0, ge=-20_000, le=20_000, description="Momento de sismo (0 si la combinación no tiene E)")
+    m_sismo_inf_kn_m: MagnitudFinita = Field(0.0, ge=-20_000, le=20_000)
     con_sismo: bool = Field(..., description="True si la combinación incluye E (se usa para Ve y el nudo)")
 
 
 class NudoColumna(_Base):
     interior: bool = Field(..., description="Nudo interior (vigas a ambos lados) o exterior")
-    suma_mnb_kn_m: float = Field(..., gt=0, le=50_000, description="ΣMnb de las vigas que llegan al nudo (C.21.6.2.2)")
-    pu_columna_superior_kn: Optional[List[Annotated[float, Field(ge=-50_000, le=100_000)]]] = Field(
+    suma_mnb_kn_m: MagnitudFinita = Field(..., gt=0, le=50_000, description="ΣMnb de las vigas que llegan al nudo (C.21.6.2.2)")
+    pu_columna_superior_kn: Optional[List[Annotated[MagnitudFinita, Field(ge=-50_000, le=100_000)]]] = Field(
         None, description="Pu de la columna de arriba en las mismas combinaciones con sismo; ausente en el último piso")
 
 
 class SolicitudColumnaConcreto(_Base):
-    h_mm: float = Field(..., ge=200, le=2500, description="Canto en el plano de flexión")
-    b_mm: float = Field(..., ge=200, le=2500)
+    h_mm: MagnitudFinita = Field(..., ge=200, le=2500, description="Canto en el plano de flexión")
+    b_mm: MagnitudFinita = Field(..., ge=200, le=2500)
     nivel: Literal["DMI", "DMO", "DES"]
     materiales: MaterialesConcreto
-    recubrimiento_mm: float = Field(..., ge=20, le=100)
+    recubrimiento_mm: MagnitudFinita = Field(..., ge=20, le=100)
     combinaciones: List[CombinacionColumna] = Field(..., min_length=1, max_length=200)
-    v_max_kn: float = Field(..., ge=0, le=50_000, description="Cortante máximo de las combinaciones (con δs)")
-    v_sismo_kn: float = Field(..., ge=0, le=50_000, description="Cortante producido solo por E (con δs)")
-    delta_s: float = Field(..., ge=1.0, le=2.5, description="1/(1−Q) del entrepiso; 1,0 si Q ≤ 0,05; ≤ 1,5 (C.10.10.7.3)")
-    k: float = Field(..., ge=0.5, le=3.0, description="Factor de longitud efectiva (lo aporta el ingeniero); ≥ 1 si δs > 1 (C.10.10.7.2)")
-    luz_libre_m: float = Field(..., gt=0, le=20, description="ℓu")
-    beta_dns: float = Field(..., ge=0, le=1, description="1,2D / (1,2D + 1,6L) para EI (C.10-15)")
+    v_max_kn: MagnitudFinita = Field(..., ge=0, le=50_000, description="Cortante máximo de las combinaciones (con δs)")
+    v_sismo_kn: MagnitudFinita = Field(..., ge=0, le=50_000, description="Cortante producido solo por E (con δs)")
+    delta_s: MagnitudFinita = Field(..., ge=1.0, le=2.5, description="1/(1−Q) del entrepiso; 1,0 si Q ≤ 0,05; ≤ 1,5 (C.10.10.7.3)")
+    k: MagnitudFinita = Field(..., ge=0.5, le=3.0, description="Factor de longitud efectiva (lo aporta el ingeniero); ≥ 1 si δs > 1 (C.10.10.7.2)")
+    luz_libre_m: MagnitudFinita = Field(..., gt=0, le=20, description="ℓu")
+    beta_dns: MagnitudFinita = Field(..., ge=0, le=1, description="1,2D / (1,2D + 1,6L) para EI (C.10-15)")
     nudo: Optional[NudoColumna] = Field(None, description="Obligatorio en DES (C.21.6.2.2); en DMO, sin él no se verifica C.21.3.6.2")
 
     @model_validator(mode="after")

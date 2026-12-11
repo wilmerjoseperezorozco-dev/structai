@@ -25,6 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from scipy.optimize import brentq
 
 from . import schemas_salida as sal
+from contrato_motor.entradas import EnteroEstricto, MagnitudFinita  # noqa: E402  (#714: rechaza true/false, NaN y ±inf)
 from .columna import (EPS_CU, ES, FACTOR_PN_MAX, PHI_COMPRESION, PHI_TRACCION, phi_de_eps_t,
                       RHO_MAX, RHO_MIN)
 from .viga import AREA_MM2, DIAMETRO_MM, admite_traslapo, beta1, estribo_minimo_columna
@@ -38,21 +39,21 @@ class _Entrada(BaseModel):
 
 
 class CombinacionBiaxial(_Entrada):
-    pu_kn: float = Field(..., ge=-50_000, le=100_000, description="Pu, compresión positiva")
-    mux_kn_m: float = Field(..., ge=-20_000, le=20_000, description="Momento alrededor del eje x (flexiona a lo largo de h), ya magnificado")
-    muy_kn_m: float = Field(..., ge=-20_000, le=20_000, description="Momento alrededor del eje y (flexiona a lo largo de b), ya magnificado")
+    pu_kn: MagnitudFinita = Field(..., ge=-50_000, le=100_000, description="Pu, compresión positiva")
+    mux_kn_m: MagnitudFinita = Field(..., ge=-20_000, le=20_000, description="Momento alrededor del eje x (flexiona a lo largo de h), ya magnificado")
+    muy_kn_m: MagnitudFinita = Field(..., ge=-20_000, le=20_000, description="Momento alrededor del eje y (flexiona a lo largo de b), ya magnificado")
 
 
 class SolicitudColumnaBiaxial(_Entrada):
-    b_mm: float = Field(..., ge=200, le=2500, description="Lado en x")
-    h_mm: float = Field(..., ge=200, le=2500, description="Lado en y")
-    barras_cara_b: int = Field(..., ge=2, le=15, description="Barras en cada cara paralela a b (incluye las esquinas)")
-    barras_cara_h: int = Field(..., ge=2, le=15, description="Barras en cada cara paralela a h (incluye las esquinas)")
+    b_mm: MagnitudFinita = Field(..., ge=200, le=2500, description="Lado en x")
+    h_mm: MagnitudFinita = Field(..., ge=200, le=2500, description="Lado en y")
+    barras_cara_b: EnteroEstricto = Field(..., ge=2, le=15, description="Barras en cada cara paralela a b (incluye las esquinas)")
+    barras_cara_h: EnteroEstricto = Field(..., ge=2, le=15, description="Barras en cada cara paralela a h (incluye las esquinas)")
     barra: Literal["5", "6", "7", "8", "9", "10", "11", "14", "18"]
     estribo: Literal["3", "4"] = "3"
-    recubrimiento_mm: float = Field(40, ge=20, le=100, description="Libre hasta el estribo")
-    fc_mpa: float = Field(..., ge=17, le=56)
-    fy_mpa: float = Field(..., ge=240, le=550)
+    recubrimiento_mm: MagnitudFinita = Field(40, ge=20, le=100, description="Libre hasta el estribo")
+    fc_mpa: MagnitudFinita = Field(..., ge=17, le=56)
+    fy_mpa: MagnitudFinita = Field(..., ge=240, le=550)
     combinaciones: List[CombinacionBiaxial] = Field(..., min_length=1, max_length=200)
     comparar_bresler: bool = Field(False, description="Agrega la carga recíproca de Bresler y el valor exacto sobre la "
                                                       "misma excentricidad (más lento; solo comparación)")

@@ -15,10 +15,11 @@ Combinación: servicio (sin mayorar), como exigen los factores indirectos de la 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 
 import numpy as np
 
+from .validacion import exigir_finitos
 from .viga import GAMMA_CONCRETO_REFORZADO_KN_M3
 
 # Tabla H.6.9-1 (NSR-10), condición estática.
@@ -78,6 +79,7 @@ class GeometriaMuro:
         return t_c + (self.t_base - t_c) * (1.0 - np.asarray(y) / self.h_pantalla) ** n
 
     def validar(self) -> None:
+        exigir_finitos("geometría del muro", **_numericos(self))
         for nombre in ("h_pantalla", "h_zapata", "t_corona", "t_base", "b_puntera", "b_talon"):
             if getattr(self, nombre) <= 0:
                 raise ValueError(f"{nombre} debe ser > 0")
@@ -319,9 +321,23 @@ LIM_ESTATICO = {"vol": FS_VOLCAMIENTO_MIN, "des": FS_DESLIZAMIENTO_MIN, "exc": E
 LIM_SISMICO = {"vol": 2.0, "des": 1.05, "exc": 0.25, "q": 2.0}
 
 
+def _numericos(obj) -> dict:
+    """Campos no textuales de un dataclass: deben ser magnitudes finitas (o None si son opcionales)."""
+    return {f.name: getattr(obj, f.name) for f in fields(obj) if not isinstance(getattr(obj, f.name), str)}
+
+
+def _validar_datos(g: GeometriaMuro, r: Relleno, s: SueloApoyo, **extra) -> None:
+    """#764: NaN o ±inf en el suelo o en la sismicidad volvían falsas las comparaciones de incumplimiento y el muro
+    salía «cumple». Se rechaza antes de calcular, con el nombre del dato."""
+    g.validar()
+    exigir_finitos("relleno", **_numericos(r))
+    exigir_finitos("suelo de apoyo", **_numericos(s))
+    exigir_finitos("muro", **extra)
+
+
 def verificar_estabilidad(g: GeometriaMuro, r: Relleno, s: SueloApoyo, *, gamma_concreto: float = GAMMA_CONCRETO_KN_M3) -> ResultadoEstabilidad:
     """Verificación de estabilidad externa estática en servicio. Devuelve los factores y las razones de incumplimiento."""
-    g.validar()
+    _validar_datos(g, r, s, gamma_concreto=gamma_concreto)
     ka, h, pa_s, pa_q, br_s, br_q = _empuje_estatico(g, r)
     beta = math.radians(r.beta_deg)
     pesos = _piezas(g, r, gamma_concreto)
@@ -334,7 +350,7 @@ def verificar_estabilidad_sismica(g: GeometriaMuro, r: Relleno, s: SueloApoyo, a
                                   gamma_concreto: float = GAMMA_CONCRETO_KN_M3) -> ResultadoEstabilidad:
     """Seudoestático: K_ST = ratio_kst·a_max (H.5.2.5/H.6.8; 0,80 mínimo para suelos sin análisis de amplificación), empuje de Mononobe-Okabe con
     incremento dinámico a 0,6 h (Seed y Whitman), inercia kh·W de concreto y relleno del talón. Sin sobrecarga viva simultánea (HIPÓTESIS)."""
-    g.validar()
+    _validar_datos(g, r, s, gamma_concreto=gamma_concreto, a_max_g=a_max_g, ratio_kst=ratio_kst)
     kh = ratio_kst * a_max_g
     ka, h, pa_s, _, br_s, _ = _empuje_estatico(g, r)
     kae = coeficiente_activo_mononobe_okabe(r.phi_deg, r.beta_deg, kh)

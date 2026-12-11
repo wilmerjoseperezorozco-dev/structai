@@ -33,6 +33,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from .numerico import trapezoid
+from .validacion import exigir_finitos
 from .tablestaca import (GAMMA_AGUA, CasoPantalla, ResultadoTablestaca, _sigma_v_efectivo, dimensionar_un_apoyo,
                          dimensionar_voladizo)
 
@@ -237,6 +238,11 @@ def anclaje(reaccion_kn_por_m: float, separacion_m: float, inclinacion_deg: floa
             tau_lechada_terreno_kpa: float, fs_bulbo: float, bulbo_m: float) -> Anclaje:
     """Carga T = reacción × separación / cos(inclinación). Capacidades: (a) fracción·fpu·Aps; (b) τ_b·π·d_t·L_b;
     (c) τ_u·π·D_perf·L_b / FS. Bulbo requerido = el mayor L_b que piden (b) y (c)."""
+    exigir_finitos("anclaje", reaccion_kn_por_m=reaccion_kn_por_m, separacion_m=separacion_m,
+                   inclinacion_deg=inclinacion_deg, aps_mm2=aps_mm2, fpu_mpa=fpu_mpa, fraccion_tensor=fraccion_tensor,
+                   d_tendon_mm=d_tendon_mm, tau_tendon_lechada_kpa=tau_tendon_lechada_kpa,
+                   d_perforacion_mm=d_perforacion_mm, tau_lechada_terreno_kpa=tau_lechada_terreno_kpa,
+                   fs_bulbo=fs_bulbo, bulbo_m=bulbo_m)
     vals = (reaccion_kn_por_m, separacion_m, aps_mm2, fpu_mpa, fraccion_tensor, d_tendon_mm, tau_tendon_lechada_kpa,
             d_perforacion_mm, tau_lechada_terreno_kpa, fs_bulbo, bulbo_m)
     if min(vals) <= 0 or not 0 <= inclinacion_deg < 90 or fraccion_tensor > 1 or fs_bulbo < 1:
@@ -246,6 +252,8 @@ def anclaje(reaccion_kn_por_m: float, separacion_m: float, inclinacion_deg: floa
     por_m_b = tau_tendon_lechada_kpa * math.pi * d_tendon_mm / 1e3
     por_m_c = tau_lechada_terreno_kpa * math.pi * d_perforacion_mm / 1e3 / fs_bulbo
     caps = {"tensor": cap_a, "tensor_lechada": por_m_b * bulbo_m, "lechada_terreno": por_m_c * bulbo_m}
+    if not all(math.isfinite(v) for v in (t, *caps.values())):      # #762: un modo no evaluable nunca da «cumple»
+        raise ValueError("anclaje: carga o capacidad no finita (desbordamiento numérico); revise las magnitudes")
     modo = min(caps, key=caps.get)
     adv = ("modo (d) capacidad del terreno en la perforación: la NSR-10 no da método; se reporta la presión media en el bulbo",
            "la precarga varía con el tiempo por relajación y temperatura (H.5.1.2)")
