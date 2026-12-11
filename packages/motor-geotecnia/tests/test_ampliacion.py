@@ -186,3 +186,27 @@ def test_mc_correlacion_positiva_cc_e0_reduce_la_dispersion():
 def test_mc_rechaza_parametros_invalidos(kw):
     with pytest.raises(ValueError):
         _mc(**kw)
+
+
+# ── #1019: ρ latente vs correlación física inducida ────────────────────────────────────────────────────────────────
+def test_mc_correlacion_inducida_coincide_con_la_muestral_con_cv_distintos():
+    from src.montecarlo import correlacion_fisica_inducida
+    r = _mc(cc_cv=0.6, e0_cv=0.1, rho_cc_e0=0.8, n=200_000)
+    assert r["rho_latente"] == 0.8
+    teorica = correlacion_fisica_inducida(0.8, 0.6, 0.1)
+    assert teorica == pytest.approx(r["correlacion_pearson_inducida"])
+    assert r["correlacion_pearson_muestral"] == pytest.approx(teorica, abs=0.01)
+    assert teorica < 0.8  # con CV distintos la correlación física es menor que la latente
+
+
+@pytest.mark.parametrize("rho", [1.0, -1.0])
+def test_mc_correlacion_inducida_en_los_extremos(rho):
+    from src.montecarlo import correlacion_fisica_inducida
+    assert abs(correlacion_fisica_inducida(rho, 0.6, 0.1)) < 1.0  # no alcanza ±1 con CV distintos
+    assert correlacion_fisica_inducida(rho, 0.3, 0.3) == pytest.approx(1.0 if rho > 0 else
+                                                                      math.expm1(-math.log(1.09)) / 0.09)
+
+
+def test_mc_correlacion_no_definida_si_un_cv_es_cero():
+    r = _mc(e0_cv=0.0, rho_cc_e0=0.5)
+    assert r["correlacion_pearson_inducida"] is None and r["correlacion_pearson_muestral"] is None

@@ -162,7 +162,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "1. Población",
     grupo: "Demanda",
     descripcion: "Proyección de población de diseño por método aritmético, geométrico o exponencial.",
-    normaRef: "RAS 2000 Título B.2",
+    normaRef: "RAS 2000 Título B.2 (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
     submit: proyectarPoblacion,
     fields: [
       { key: "poblacion_censal", label: "Población censal", type: "number", default: 8000 },
@@ -193,7 +193,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "3. Hazen-Williams",
     grupo: "Hidráulica",
     descripcion: "Diámetro, velocidad y pérdida de carga en tuberías de conducción/distribución.",
-    normaRef: "RAS 2000 Título B.6.4",
+    normaRef: "RAS 2000 Título B.6.4 (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
     submit: calcularHazenWilliams,
     fields: [
       { key: "caudal_ls", label: "Caudal de diseño (L/s)", type: "number", default: 32.5 },
@@ -210,7 +210,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "4. Hidrología",
     grupo: "Hidrología",
     descripcion: "Caudal de diseño por el Método Racional usando curvas IDF regionales.",
-    normaRef: "RAS 2000 Título D.4 · Res. 0330/2017",
+    normaRef: "Vigente: Res. 0330/2017 Art. 135 · Método: RAS 2000 Título D.4 (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
     submit: calcularHidrologia,
     fields: [
       { key: "area_cuenca_ha", label: "Área de la cuenca (ha)", type: "number", default: 45 },
@@ -226,7 +226,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
           { value: "false", label: "No: exijo la curva oficial del IDEAM" },
           { value: "true", label: "Sí: reconozco que son ilustrativas y no dimensionables" },
         ],
-        help: "Las curvas IDF embebidas no tienen cita verificable a un estudio IDEAM. Sin este reconocimiento el cálculo se rechaza (RAS 2000 Título D).",
+        help: "Las curvas IDF embebidas no tienen cita verificable a un estudio IDEAM. Sin este reconocimiento el cálculo se rechaza (método histórico RAS 2000 Título D).",
       },
     ],
   },
@@ -235,7 +235,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "5. Manning (alcantarillado)",
     grupo: "Hidráulica",
     descripcion: "Verificación hidráulica a flujo parcial en tuberías de alcantarillado a gravedad.",
-    normaRef: "RAS 2000 Título D.3",
+    normaRef: "Vigente: Res. 0330/2017 Arts. 142 y 150 · Método: RAS 2000 Título D.3 (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
     submit: calcularManning,
     fields: [
       { key: "caudal_diseno_ls", label: "Caudal de diseño (L/s)", type: "number", default: 18 },
@@ -250,7 +250,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "6. Golpe de ariete",
     grupo: "Hidráulica",
     descripcion: "Sobrepresión transitoria (Joukowski) y riesgo de cavitación ante cierre de válvula.",
-    normaRef: "RAS 2000 Título B",
+    normaRef: "RAS 2000 Título B (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
     submit: calcularAriete,
     fields: [
       { key: "caudal_ls", label: "Caudal circulante (L/s)", type: "number", default: 32.5 },
@@ -268,7 +268,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "7. Estación de bombeo",
     grupo: "Hidráulica",
     descripcion: "TDH, potencia y NPSH disponible para configurar la estación de bombeo.",
-    normaRef: "RAS 2000 Título B.8",
+    normaRef: "RAS 2000 Título B.8 (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
     submit: calcularBombeo,
     fields: [
       { key: "caudal_diseno_ls", label: "Caudal de diseño (L/s)", type: "number", default: 32.5 },

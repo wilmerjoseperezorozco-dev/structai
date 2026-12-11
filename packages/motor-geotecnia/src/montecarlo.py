@@ -1,6 +1,8 @@
 """Monte Carlo del asentamiento primario con Cc y e0 lognormales (opcionalmente correlacionados).
 
 Distribución lognormal parametrizada por mediana y coeficiente de variación; correlación por cópula gaussiana.
+`rho_cc_e0` es la correlación de Pearson entre las normales LATENTES de la cópula, no entre Cc y e0 físicos;
+la correlación física inducida es [exp(ρ·σ_lnCc·σ_lne0) − 1] / (CV_Cc·CV_e0), con σ_ln = √ln(1 + CV²) (#1019).
 Cr se acota a Cr ≤ Cc en cada muestra. Resultados reproducibles por semilla explícita. Referencia: NSR-10 Título H (H.4.9).
 """
 from __future__ import annotations
@@ -21,6 +23,17 @@ def _requerir(condicion: bool, mensaje: str) -> None:
 def _lognormal(mediana: float, cv: float, z: np.ndarray) -> np.ndarray:
     sigma = math.sqrt(math.log(1.0 + cv * cv))
     return mediana * np.exp(sigma * z)
+
+
+def correlacion_fisica_inducida(rho_latente: float, cv_a: float, cv_b: float) -> float | None:
+    """Correlación de Pearson entre dos lognormales cuyas normales latentes tienen correlación rho_latente.
+
+    None si algún CV es 0: una variable constante no tiene correlación definida.
+    """
+    if cv_a == 0.0 or cv_b == 0.0:
+        return None
+    sa, sb = math.sqrt(math.log(1.0 + cv_a * cv_a)), math.sqrt(math.log(1.0 + cv_b * cv_b))
+    return math.expm1(rho_latente * sa * sb) / (cv_a * cv_b)
 
 
 def simular_asentamiento_primario(*, estrato: dict, cc_mediana: float, cc_cv: float, e0_mediana: float, e0_cv: float,
@@ -53,5 +66,8 @@ def simular_asentamiento_primario(*, estrato: dict, cc_mediana: float, cc_cv: fl
     else:
         s = h / (1.0 + e0) * (cr_m * math.log10(sp / s0) + cc * math.log10(final / sp))
     p5, p50, p95 = np.percentile(s, [5, 50, 95])
-    return {"n": n, "semilla": semilla, "media_m": float(s.mean()), "desv_m": float(s.std(ddof=1)), "p5_m": float(p5),
+    muestral = None if cc_cv == 0.0 or e0_cv == 0.0 else float(np.corrcoef(cc, e0)[0, 1])
+    return {"rho_latente": rho_cc_e0, "correlacion_pearson_inducida": correlacion_fisica_inducida(rho_cc_e0, cc_cv, e0_cv),
+            "correlacion_pearson_muestral": muestral,
+            "n": n, "semilla": semilla, "media_m": float(s.mean()), "desv_m": float(s.std(ddof=1)), "p5_m": float(p5),
             "p50_m": float(p50), "p95_m": float(p95), "prob_exceder_limite": float(np.mean(s > limite_m)), "limite_m": limite_m}

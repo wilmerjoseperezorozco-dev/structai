@@ -46,7 +46,7 @@ def calcular_hazen_williams(req: HazenWilliamsRequest) -> HazenWilliamsResponse:
     if material not in COEF_HAZEN_WILLIAMS:
         raise ValueError(
             f"Material de tubería '{req.material}' no reconocido: no existe coeficiente C de Hazen-Williams "
-            f"para él en las tablas de RAS 2000 Título B (redes de distribución). "
+            f"para él en las tablas del método histórico RAS 2000 Título B (redes de distribución). "
             f"Materiales válidos: {', '.join(sorted(COEF_HAZEN_WILLIAMS))}."
         )
     C = COEF_HAZEN_WILLIAMS[material]
@@ -139,7 +139,7 @@ def calcular_hazen_williams(req: HazenWilliamsRequest) -> HazenWilliamsResponse:
         cumple_presion=cumple_p,
         advertencias=advertencias,
         norma_ref=(
-            "RAS 2000 / Res. 0330-2017 Sección B.6 — "
-            "Hazen-Williams; velocidades B.6.3; presiones B.6.4"
+            "Método histórico: RAS 2000 Título B Sección B.6 — Hazen-Williams; velocidades B.6.3; presiones B.6.4"
+            " (método histórico; Res. 1096/2000 derogada por Res. 0330/2017 Art. 258)"
         ),
     )

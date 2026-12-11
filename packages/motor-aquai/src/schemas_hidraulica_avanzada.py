@@ -1,8 +1,8 @@
 """
 AquaAI — Schemas Pydantic: Hidráulica Avanzada
-  - Manning: alcantarillado a gravedad (RAS 2000 Título D / Res 0330/2017 Tít. D)
-  - Golpe de ariete: transitorio hidráulico (RAS 2000 Título B)
-  - Estación de bombeo: curva sistema, TDH, potencia, NPSH (RAS 2000 Tít. B §B.8)
+  - Manning: alcantarillado a gravedad (Res. 0330/2017; método histórico RAS 2000 Título D)
+  - Golpe de ariete: transitorio hidráulico (método histórico RAS 2000 Título B)
+  - Estación de bombeo: curva sistema, TDH, potencia, NPSH (método histórico RAS 2000 Tít. B §B.8)
 """
 from __future__ import annotations
 from enum import Enum

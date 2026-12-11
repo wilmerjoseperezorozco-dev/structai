@@ -485,7 +485,7 @@ _BASE_HIDRO = dict(area_cuenca_ha=50, longitud_cauce_m=800, pendiente_media=0.02
 
 
 def test_hidrologia_sin_reconocer_idf_ilustrativa_lanza_valueerror():
-    with pytest.raises(ValueError, match="RAS 2000"):
+    with pytest.raises(ValueError, match="Res. 0330/2017 Art. 135"):
         calcular_hidrologia(HidrologiaRequest(**_BASE_HIDRO))
 
 
@@ -496,7 +496,7 @@ def test_hidrologia_reconociendo_idf_ilustrativa_calcula_y_marca_borde():
 
 
 def test_hidrologia_tr_mayor_al_maximo_tabulado_lanza_valueerror():
-    with pytest.raises(ValueError, match="RAS 2000"):
+    with pytest.raises(ValueError, match="no se extrapola"):
         calcular_hidrologia(HidrologiaRequest(periodo_retorno=500, acepta_idf_referencial=True, **_BASE_HIDRO))
 
 
@@ -513,3 +513,22 @@ def test_hazen_perdida_monotona_y_homogenea():
     verificar_homogeneidad(_hazen_perdida_total, base, "D_m", -4.87)
     verificar_homogeneidad(_hazen_perdida_total, base, "L_m", 1.0)
     verificar_homogeneidad(_hazen_perdida_total, base, "C", -1.852)
+
+
+# #901: el RAS 2000 (Res. 1096/2000) está derogado; toda mención en una superficie de producto lo rotula como histórico
+def test_ningun_texto_de_salida_presenta_el_ras_2000_como_vigente():
+    import pathlib
+    import re
+    raiz = pathlib.Path(__file__).resolve().parents[3]
+    archivos = sorted((raiz / "packages/motor-aquai/src").glob("*.py")) + [
+        raiz / "apps/api/routers/aquai.py", raiz / "apps/web/src/components/aquai/moduleSpecs.ts"]
+    sin_rotulo = []
+    for f in archivos:
+        for i, linea in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if "RAS 2000" not in linea or linea.lstrip().startswith(("#", "Referencia", "Norma de diseño")):
+                continue
+            if f.name in ("marco_normativo.py",) or "VIGENCIA" in linea:
+                continue
+            if not re.search(r"hist[óo]ric|derog|reemplaz", linea):
+                sin_rotulo.append(f"{f.relative_to(raiz)}:{i}: {linea.strip()[:90]}")
+    assert not sin_rotulo, "\n".join(sin_rotulo)

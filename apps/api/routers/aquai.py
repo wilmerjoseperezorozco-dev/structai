@@ -1,6 +1,6 @@
 """
 ══════════════════════════════════════════════════════════════
-AQUAI ROUTER — Motor hidrosanitario RAS 2000
+AQUAI ROUTER — Motor hidrosanitario (Res. 0330 de 2017; RAS 2000 solo como método histórico)
 Complementario de StructAI, montado bajo el prefijo /aquai. Diseñado para
 ser separable: toda la lógica vive en packages/motor-aquai (paquete propio,
 sin imports cruzados a motor-apu/motor-deformacion), cargado aquí vía
@@ -9,6 +9,11 @@ error "attempted relative import" que rompía el wiring original de
 motor-apu, y no contamina sys.path con el nombre genérico "src".
 ══════════════════════════════════════════════════════════════
 """
+
+# #901: la Res. 1096/2000 (RAS 2000) fue derogada por la Res. 0330/2017, Art. 258 (ver marco_normativo.DEROGATORIA).
+NORMA_BASE_AQUAI = "Res. 0330 de 2017 (MVCT), modificada por las Res. 0799 y 0908 de 2021"
+REFERENCIA_HISTORICA_AQUAI = ("RAS 2000 (Res. 1096/2000, derogada por la Res. 0330/2017 Art. 258): solo método "
+                              "de referencia histórica; no sustenta cumplimiento normativo")
 # NOTA: sin "from __future__ import annotations" a proposito (igual que
 # main.py) -- con PEP 563 activo, @limiter.limit() de slowapi rompe la
 # resolucion de forward-refs de FastAPI para tipos no builtin (UploadFile,
@@ -55,7 +60,7 @@ router = APIRouter(prefix="/aquai", tags=["AquAI"])
 
 @router.get("/salud", response_model=sal.SaludAquAI)
 def salud():
-    return {"estado": "ok", "motor": "AquAI", "norma_base": "RAS 2000 / Res. 0330-2017"}
+    return {"estado": "ok", "motor": "AquAI", "norma_base": NORMA_BASE_AQUAI, "referencia_historica": REFERENCIA_HISTORICA_AQUAI}
 
 
 @router.post("/poblacion", response_model=motor_aquai.PoblacionResponse, summary="Proyección de población de diseño")
@@ -184,8 +189,9 @@ def endpoint_precipitacion_ideam(
         "nota": (
             "Fuente: IDEAM, datos abiertos (datos.gov.co), NO validados "
             "oficialmente. Dato de referencia/contexto — el caudal de diseño "
-            "de /aquai/hidrologia usa las curvas IDF regionales oficiales de "
-            "RAS 2000, no esta observación cruda."
+            "de /aquai/hidrologia usa las curvas IDF regionales embebidas "
+            "(método histórico del RAS 2000, sin cita verificable a un estudio "
+            "IDEAM), no esta observación cruda."
         ),
     }
 

@@ -9,7 +9,7 @@ Referencia normativa:
 """
 from __future__ import annotations
 from enum import Enum
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -73,7 +73,7 @@ class PTAPResponse(BaseModel):
 
 class PTARRequest(BaseModel):
     poblacion_diseno: int           = Field(..., gt=0)
-    caudal_acueducto_ls: float      = Field(..., gt=0, description="Qmd del acueducto (L/s)")
+    caudal_acueducto_ls: float      = Field(..., gt=0, allow_inf_nan=False, description="Qmd del acueducto (L/s)")
     factor_retorno: float           = Field(..., ge=0.60, le=0.95,
                                             description="Fracción del caudal acueducto que llega al alcantarillado")
     dbo5_cruda_mg_l: Optional[float] = Field(None, gt=0, le=5000, description="DBO₅ agua residual cruda (mg/L). Si no se provee, se estima per cápita.")
@@ -115,7 +115,16 @@ class PTARResponse(BaseModel):
     sst_efluente_mg_l: float
     limite_res0631_dbo: float       = Field(description="Límite DBO5 de la Res. 0631/2015 art. 8 según la carga (mg/L)")
     limite_res0631_sst: float       = Field(description="Límite SST de la Res. 0631/2015 art. 8 según la carga (mg/L)")
-    cumple_res0631: bool
+    cumple_res0631: bool            = Field(description=(
+        "PROYECCIÓN del modelo: el efluente calculado con las eficiencias supuestas queda bajo los límites. "
+        "No es cumplimiento demostrado; ver estado_res0631 y procedencia (#753)."))
+    estado_res0631: Literal["proyeccion_condicional_afluente_estimado",
+                            "proyeccion_condicional_afluente_caracterizado"] = Field(description=(
+        "Alcance de cumple_res0631. Siempre condicional: la remoción sale de eficiencias típicas o de un modelo, "
+        "no de muestreo del efluente. Con afluente estimado per cápita la proyección es además preliminar."))
+    procedencia: dict[str, Literal["medida", "estimada_per_capita", "valor_tipico_bibliografico", "modelo_de_proceso",
+                                   "minimo_normativo"]] = Field(description=(
+        "Origen de cada entrada que domina la conclusión: dbo5_afluente, sst_afluente, eficiencia_dbo, eficiencia_sst."))
     balance_lodos: BalanceLodos
     normas_aplicadas: list[str]
     advertencias: list[str]

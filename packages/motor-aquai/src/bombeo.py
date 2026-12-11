@@ -186,8 +186,8 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
         n_bombas_reserva=n_res,
         configuracion=config,
         normas_aplicadas=[
-            "RAS 2000 Título B Sección B.8 — Estaciones de bombeo",
-            "RAS 2000 Título B Sección B.7 — Líneas de impulsión",
+            "RAS 2000 Título B Sección B.8 — Estaciones de bombeo (método histórico; Res. 1096/2000 derogada por Res. 0330/2017 Art. 258)",
+            "RAS 2000 Título B Sección B.7 — Líneas de impulsión (método histórico; Res. 1096/2000 derogada por Res. 0330/2017 Art. 258)",
             "Hydraulic Institute Standards — NPSHd / NPSHr",
             "NTC-IEC 60034 — Motores eléctricos",
         ],

@@ -15728,12 +15728,17 @@
      "norma_base": {
       "title": "Norma Base",
       "type": "string"
+     },
+     "referencia_historica": {
+      "title": "Referencia Historica",
+      "type": "string"
      }
     },
     "required": [
      "estado",
      "motor",
-     "norma_base"
+     "norma_base",
+     "referencia_historica"
     ],
     "title": "SaludAquAI",
     "type": "object"
@@ -18898,6 +18903,7 @@
       "type": "integer"
      },
      "rho_cc_e0": {
+      "description": "Correlación de Pearson entre las normales LATENTES de la cópula gaussiana (ln Cc, ln e0 estandarizados), no entre Cc y e0 físicos. La correlación física inducida depende de ambos CV y se devuelve en valor.correlacion_pearson_inducida; con CV distintos no alcanza ±1.",
       "maximum": 1.0,
       "minimum": -1.0,
       "title": "Rho Cc E0",
@@ -22877,6 +22883,28 @@
    "ValorMonteCarlo": {
     "additionalProperties": false,
     "properties": {
+     "correlacion_pearson_inducida": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Correlacion Pearson Inducida"
+     },
+     "correlacion_pearson_muestral": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Correlacion Pearson Muestral"
+     },
      "cumple_p95": {
       "title": "Cumple P95",
       "type": "boolean"
@@ -22917,6 +22945,10 @@
       "title": "Prob Exceder Limite",
       "type": "number"
      },
+     "rho_latente": {
+      "title": "Rho Latente",
+      "type": "number"
+     },
      "semilla": {
       "title": "Semilla",
       "type": "integer"
@@ -22933,7 +22965,10 @@
      "semilla",
      "prob_exceder_limite",
      "limite_total_mm",
-     "cumple_p95"
+     "cumple_p95",
+     "rho_latente",
+     "correlacion_pearson_inducida",
+     "correlacion_pearson_muestral"
     ],
     "title": "ValorMonteCarlo",
     "type": "object"
@@ -23133,6 +23168,7 @@
       "type": "number"
      },
      "cumple_res0631": {
+      "description": "PROYECCIÓN del modelo: el efluente calculado con las eficiencias supuestas queda bajo los límites. No es cumplimiento demostrado; ver estado_res0631 y procedencia (#753).",
       "title": "Cumple Res0631",
       "type": "boolean"
      },
@@ -23173,6 +23209,15 @@
       "title": "Eficiencia Requerida Dbo Pct",
       "type": "number"
      },
+     "estado_res0631": {
+      "description": "Alcance de cumple_res0631. Siempre condicional: la remoción sale de eficiencias típicas o de un modelo, no de muestreo del efluente. Con afluente estimado per cápita la proyección es además preliminar.",
+      "enum": [
+       "proyeccion_condicional_afluente_estimado",
+       "proyeccion_condicional_afluente_caracterizado"
+      ],
+      "title": "Estado Res0631",
+      "type": "string"
+     },
      "limite_res0631_dbo": {
       "description": "Límite DBO5 de la Res. 0631/2015 art. 8 según la carga (mg/L)",
       "title": "Limite Res0631 Dbo",
@@ -23189,6 +23234,21 @@
       },
       "title": "Normas Aplicadas",
       "type": "array"
+     },
+     "procedencia": {
+      "additionalProperties": {
+       "enum": [
+        "medida",
+        "estimada_per_capita",
+        "valor_tipico_bibliografico",
+        "modelo_de_proceso",
+        "minimo_normativo"
+       ],
+       "type": "string"
+      },
+      "description": "Origen de cada entrada que domina la conclusión: dbo5_afluente, sst_afluente, eficiencia_dbo, eficiencia_sst.",
+      "title": "Procedencia",
+      "type": "object"
      },
      "sst_crudo_mg_l": {
       "title": "Sst Crudo Mg L",
@@ -23219,6 +23279,8 @@
      "limite_res0631_dbo",
      "limite_res0631_sst",
      "cumple_res0631",
+     "estado_res0631",
+     "procedencia",
      "balance_lodos",
      "normas_aplicadas",
      "advertencias",

@@ -1,6 +1,6 @@
 """
 AquaAI — Schemas Pydantic
-Motor de cálculo RAS 2000 · Colombia
+Motor de cálculo Res. 0330/2017 (RAS 2000 solo como método histórico) · Colombia
 
 Cada endpoint recibe un Request y devuelve un Response tipado.
 El LLM extrae los parámetros del texto del usuario y llama al endpoint correcto.

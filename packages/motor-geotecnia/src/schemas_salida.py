@@ -188,6 +188,9 @@ class ValorMonteCarlo(_Valor):
     prob_exceder_limite: float
     limite_total_mm: float
     cumple_p95: bool
+    rho_latente: float
+    correlacion_pearson_inducida: Optional[float]
+    correlacion_pearson_muestral: Optional[float]
 
 
 class ResultadoMonteCarlo(ResultadoMotor):

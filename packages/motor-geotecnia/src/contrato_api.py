@@ -355,7 +355,10 @@ class SolicitudMonteCarlo(BaseModel):
     cc_cv: MagnitudFinita = Field(..., ge=0, le=2.0)
     e0_mediana: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
     e0_cv: MagnitudFinita = Field(..., ge=0, le=2.0)
-    rho_cc_e0: MagnitudFinita = Field(..., ge=-1.0, le=1.0)
+    rho_cc_e0: MagnitudFinita = Field(..., ge=-1.0, le=1.0, description=(
+        "Correlación de Pearson entre las normales LATENTES de la cópula gaussiana (ln Cc, ln e0 estandarizados), "
+        "no entre Cc y e0 físicos. La correlación física inducida depende de ambos CV y se devuelve en "
+        "valor.correlacion_pearson_inducida; con CV distintos no alcanza ±1."))
     n: EnteroEstricto = Field(10_000, ge=100, le=200_000)
     semilla: EnteroEstricto = Field(..., ge=0)
     tipo_cimentacion: Literal["aislada", "medianera"]
@@ -370,14 +373,17 @@ def montecarlo_contrato(s: SolicitudMonteCarlo) -> ResultadoMotor:
         n=s.n, semilla=s.semilla, limite_m=limite_mm / 1e3)
     mm = {k.replace("_m", "_mm"): v * 1e3 for k, v in r.items() if k.endswith("_m")}
     p95 = mm["p95_mm"]
+    corr = {k: r[k] for k in ("rho_latente", "correlacion_pearson_inducida", "correlacion_pearson_muestral")}
     return ResultadoMotor(
         valor={**mm, "n": r["n"], "semilla": r["semilla"], "prob_exceder_limite": r["prob_exceder_limite"],
-               "limite_total_mm": limite_mm, "cumple_p95": p95 <= limite_mm},
-        unidad_si="Asentamientos en mm; probabilidad adimensional",
-        ecuacion="Cc, e0 ~ lognormal(mediana, CV) con cópula gaussiana ρ; S = H/(1+e0)·[Cr·log10(σ'p/σ'0) + Cc·log10(σ'f/σ'p)]",
+               "limite_total_mm": limite_mm, "cumple_p95": p95 <= limite_mm, **corr},
+        unidad_si="Asentamientos en mm; probabilidad y correlaciones adimensionales",
+        ecuacion="Cc, e0 ~ lognormal(mediana, CV) con cópula gaussiana de ρ latente; S = H/(1+e0)·[Cr·log10(σ'p/σ'0) + Cc·log10(σ'f/σ'p)]",
         referencia_normativa="NSR-10 H.4.8.2 y H.4.9.2 · Terzaghi (1943)",
         supuestos=["Solo el primario último de un estrato; Cr, σ'0, σ'p y Δσ son fijos.",
                    "La incertidumbre viene de Cc y e0; Cr se acota a Cr ≤ Cc en cada muestra.",
+                   f"ρ = {s.rho_cc_e0:g} es la correlación latente de la cópula; la correlación física Cc–e0 inducida "
+                   "se reporta aparte (nula si algún CV es 0).",
                    f"Semilla {s.semilla}: el resultado es reproducible.",
                    "cumple_p95 es un criterio informativo: la NSR-10 no fija un percentil."],
         en_borde_dominio=bool(p95 >= _UTILIZACION_BORDE * limite_mm),
