@@ -17,6 +17,7 @@ import clsx from "clsx";
 import Image from "next/image";
 import { Marca, EnlacesProyecto } from "@/components/Marca";
 import { CodigoApi } from "@/components/CodigoApi";
+import { CalculadoraViga } from "@/components/CalculadoraViga";
 import { OBRAS } from "@/lib/obras";
 
 type Motor = {
@@ -77,7 +78,7 @@ export function Hero() {
 
   return (
     <div className="h-full overflow-y-auto bg-ink-950">
-      <div className="relative">
+      <div className="relative overflow-hidden">
         {/* Atmósfera: retícula de plano técnico + resplandor cálido, muy sutil */}
         <div
           aria-hidden
@@ -190,6 +191,8 @@ export function Hero() {
           ; reducida de tamaño.
         </figcaption>
       </figure>
+
+      <CalculadoraViga />
 
       {/* Motores */}
       <div className="mx-auto max-w-6xl px-5 py-10">
