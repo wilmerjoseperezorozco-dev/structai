@@ -5,6 +5,8 @@
 # - Antes de construir, actualiza la instantánea del índice RAG local (apps/api/datos_indice/, gitignored pero SÍ va en
 #   la imagen: .dockerignore no la excluye) con UNA lectura de solo lectura de Supabase, solo si las tablas cambiaron.
 #   Sin ella la API funciona, pero cada consulta va a las RPC de Supabase. Así quedó la primera imagen de Lambda.
+# - La imagen se construye desde un contexto aislado (infra/aws/contexto_build.sh, #844): los archivos versionados del
+#   commit y el índice RAG verificado por sha256. Ningún otro archivo local (no versionado o ignorado) entra.
 #   La clave se lee de ENV_API (por defecto apps/api/.env del clon principal) y nunca se imprime.
 # - Prueba la imagen candidata EN LOCAL (sistema de archivos de solo lectura y usuario sin privilegios, como Lambda)
 #   antes de subirla: la Function URL apunta a $LATEST y no hay revisión sin tráfico como en Cloud Run.
@@ -37,7 +39,8 @@ ECR="$CUENTA.dkr.ecr.$REGION.amazonaws.com/$REPO_ECR"
 echo "[2/7] Pruebas mínimas"
 if [ "$SIN_PRUEBAS" -eq 0 ]; then
   (cd apps/api && SUPABASE_URL=http://localhost:54321 SUPABASE_JWT_SECRET=local "$PY" -m pytest -q \
-     tests/test_indice_local.py ../../infra/aws/test_llamadas_reales.py) || { echo "Pruebas fallidas: no se despliega."; exit 1; }
+     tests/test_indice_local.py ../../infra/aws/test_llamadas_reales.py ../../infra/aws/test_contexto_build.py) \
+     || { echo "Pruebas fallidas: no se despliega."; exit 1; }
 fi
 
 echo "[3/7] Índice RAG local"
@@ -59,9 +62,14 @@ PY
 fi
 
 echo "[4/7] Construcción de la imagen $REPO_ECR:$SHA"
+# Contexto aislado (#844): solo los archivos versionados de $SHA más el índice RAG verificado; nada más del disco local.
+CTX="$(mktemp -d)"
+command -v cygpath >/dev/null 2>&1 && CTX_DOCKER="$(cygpath -m "$CTX")" || CTX_DOCKER="$CTX"
+PY="$PY" bash infra/aws/contexto_build.sh "$CTX" || { rm -rf "$CTX"; exit 1; }
 # Lambda no acepta índices OCI: sin atestaciones (provenance/SBOM) buildx sube un manifiesto simple (2026-12-09).
 docker build -q --platform linux/amd64 --provenance=false --sbom=false \
-  -f apps/api/Dockerfile.lambda -t "$REPO_ECR:$SHA" . >/dev/null
+  -f "$CTX_DOCKER/apps/api/Dockerfile.lambda" -t "$REPO_ECR:$SHA" "$CTX_DOCKER" >/dev/null || { rm -rf "$CTX"; exit 1; }
+rm -rf "$CTX"
 
 # Verificación de una URL. Sale 1 si algo falla; imprime solo códigos y el estado del índice, nunca secretos.
 verificar() {
