@@ -24,3 +24,5 @@ Verificado con mutaciones, quitando a mano cada protección de `Chat.tsx`:
 `paneles.spec.ts` cubre Vías y Priorización: un número obligatorio vacío no se envía, el pavimento de concreto
 pide k y S'c, una respuesta tardía no aparece bajo otro módulo y una bandera no se presenta como «Cumple».
 Simula otras rutas del backend con `backend.ruta("POST /vias/pavimentos", fn)`.
+
+`navegacion.spec.ts` cubre la barra lateral por sección (escritorio), la barra inferior (celular) y la paleta Ctrl+K.
