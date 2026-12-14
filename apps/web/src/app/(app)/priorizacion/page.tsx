@@ -6,7 +6,7 @@ const PriorizacionPanel = dynamic(() => import("@/components/PriorizacionPanel")
 
 export default function PriorizacionPage() {
   return (
-    <div className="h-full min-h-[calc(100vh-80px)]">
+    <div className="min-h-[calc(100vh-80px)]">
       <PriorizacionPanel />
     </div>
   );
