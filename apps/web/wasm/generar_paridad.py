@@ -37,6 +37,32 @@ def casos():
     cargas = [(0, 0, 3.0), (10, 5, 4.5), (25, 18, 6.0), (60, 40, 8.5)]
     for sec, mat, car in itertools.product(secciones, materiales, cargas):
         yield sec, mat, car
+    yield from casos_frontera()
+
+
+def _vu_sobre_umbral(sec, mat, D, L, luz) -> float:
+    """+1 si el motor Python agrega Av,mín (Vu > φVc/2, C.11.4.6.1) y −1 si no: cambia de signo en el umbral."""
+    r = verificar(Seccion(*sec), Materiales(*mat), Cargas(D, L, luz))
+    return 1.0 if any(v.nombre == "Av ≥ Av,mín" for v in r.verificaciones) else -1.0
+
+
+def casos_frontera():
+    """Casos que la malla no toca y que pidió la auditoría de Codex sobre F0 (#210):
+
+    - justo debajo, en y encima del umbral de Av,mín (Vu = φVc/2), hallado por bisección sobre la carga muerta;
+    - un caso que falla SOLO por estribo mínimo (s = 400 mm con fyt = 280 MPa en b = 300 mm, h = 900 mm);
+    - el caso de 7,9 m en que la flexión falla por 0,011 kN·m y, redondeada a un decimal, parecía empatar.
+    """
+    sec, mat, L, luz = (300, 500, 4, "5", "3", 150, 2, 40), (21, 420, 420), 0.0, 5.5
+    a, c = 0.0, 60.0
+    assert _vu_sobre_umbral(sec, mat, a, L, luz) < 0 < _vu_sobre_umbral(sec, mat, c, L, luz)
+    for _ in range(80):
+        m = (a + c) / 2
+        a, c = (m, c) if _vu_sobre_umbral(sec, mat, m, L, luz) < 0 else (a, m)
+    for D in (a - 0.5, a, c + 0.5):
+        yield sec, mat, (D, L, luz)
+    yield (300, 900, 4, "6", "3", 400, 2, 40), (28, 420, 280), (15, 10, 6.0)
+    yield (300, 500, 4, "5", "3", 150, 2, 40), (21, 420, 420), (3, 5, 7.9)
 
 
 def generar() -> list[dict]:

@@ -19,6 +19,7 @@ import { Marca, EnlacesProyecto } from "@/components/Marca";
 import { CodigoApi } from "@/components/CodigoApi";
 import { CalculadoraViga } from "@/components/CalculadoraViga";
 import { OBRAS } from "@/lib/obras";
+import catalogo from "@/data/motores.json";
 
 type Motor = {
   nombre: string;
@@ -34,7 +35,7 @@ const MOTORES: Motor[] = [
   {
     nombre: "APU",
     dominio: "Precios unitarios",
-    guia: "Análisis de precios unitarios con incertidumbre real: intervalo de confianza IC90 por Monte Carlo, catálogo Construdata 2026 Barranquilla, cada insumo trazado a su fuente.",
+    guia: "Análisis de precios unitarios con su dispersión: percentiles 5 y 95 de una simulación Monte Carlo sobre los precios de los insumos, catálogo Construdata 2026 Barranquilla, cada insumo trazado a su fuente.",
     icon: <Calculator size={17} />,
   },
   {
@@ -63,8 +64,8 @@ const MOTORES: Motor[] = [
   },
   {
     nombre: "Gerencia",
-    dominio: "EVM + predicción ML",
-    guia: "Earned Value Management (CPI/SPI/EAC) y predicción de riesgo y fecha de término por machine learning, sobre el avance real de tu obra.",
+    dominio: "Valor ganado y alertas",
+    guia: "Valor ganado (CPI, SPI, EAC), fecha de término proyectada con el SPI y alertas de riesgo por tendencia del avance, sobre los datos reales de tu obra.",
     icon: <ClipboardList size={17} />,
   },
 ];
@@ -119,7 +120,7 @@ export function Hero() {
               <dl className="mt-6 space-y-3 border-l-2 border-navy-200 pl-4">
                 <div>
                   <dt className="text-sm font-semibold text-concrete-50">Razonamiento Verificable de Ingeniería</dt>
-                  <dd className="text-sm text-concrete-400">Cada cifra sale de una ecuación con su fuente, o no sale.</dd>
+                  <dd className="text-sm text-concrete-400">En cada cálculo de un motor: la ecuación, las unidades y los supuestos a la vista, o una abstención.</dd>
                 </div>
                 <div>
                   <dt className="text-sm font-semibold text-concrete-50">Descubrimiento Verificable del Territorio</dt>
@@ -128,10 +129,11 @@ export function Hero() {
               </dl>
 
               <p className="mt-6 max-w-xl text-base leading-relaxed text-concrete-300">
-                Preguntas en lenguaje natural y la respuesta no sale de una conjetura: un motor determinista hace el
-                cálculo, deja a la vista la ecuación, las unidades y los supuestos, y se niega a responder cuando el caso
-                cae fuera de lo que sabe resolver. Lo que todavía no está demostrado queda escrito como hipótesis antes de
-                tocar los datos, y solo entra al producto cuando los datos lo sostienen.
+                Preguntas en lenguaje natural. El asistente busca en las normas indexadas y cita la fuente; cuando la
+                pregunta es un cálculo que cubre uno de los motores, el motor determinista hace la cuenta, deja a la
+                vista la ecuación, las unidades y los supuestos, y se niega a responder si el caso cae fuera de lo que
+                sabe resolver. Lo que todavía no está demostrado queda escrito como hipótesis antes de tocar los datos, y
+                solo entra al producto cuando los datos lo sostienen.
               </p>
 
               <p className="mt-5 font-display text-lg text-navy-700">
@@ -196,9 +198,14 @@ export function Hero() {
 
       {/* Motores */}
       <div className="mx-auto max-w-6xl px-5 py-10">
-        <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
-          7 motores de dominio
-        </p>
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-sm font-medium text-concrete-300">
+            {MOTORES.length} de los {catalogo.motores.length} motores del catálogo
+          </p>
+          <Link href="/motores" className="text-sm text-navy-700 underline-offset-4 transition hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500">
+            Ver el catálogo completo, con el alcance de cada uno
+          </Link>
+        </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {MOTORES.map((m) => {
             const activo = abierto === m.nombre;

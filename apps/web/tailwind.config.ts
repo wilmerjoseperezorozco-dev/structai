@@ -14,7 +14,7 @@ const config: Config = {
         //   - concrete/ink (neutros): 900/950 eran fondos → ahora fondo claro y blanco; 100–400 eran texto claro →
         //     ahora texto negro y grafito; 700/800 eran bordes y tarjetas → ahora líneas grises y blanco.
         //   - brand/bronze (acento): 100–400 eran texto sobre fondo oscuro → ahora naranja oscuro legible sobre blanco;
-        //     500–700 son rellenos de botón → naranja del logo, que lleva texto blanco o negro con contraste AA;
+        //     500–700 son rellenos de botón → naranja oscuro con texto blanco a 5,0:1 (#B4530C; el #C25A12 anterior daba 4,41:1);
         //     900/950 eran tintes oscuros → ahora tintes naranja muy claros.
         // Colores del logo: azul marino #13294B (estructura) y naranja #E07A1F (IA). "navy" es la escala nueva para
         // lo que se escriba de aquí en adelante; los números ya tienen el sentido normal (50 claro, 950 oscuro).
@@ -37,8 +37,8 @@ const config: Config = {
           200: "#8A420A",
           300: "#9A4A0B",
           400: "#AD510C",
-          500: "#C25A12",
-          600: "#B4530C",
+          500: "#B4530C",
+          600: "#9A4A0B",
           700: "#93430A",
           800: "#F2C9A3",
           900: "#FDEBDD",
@@ -50,8 +50,8 @@ const config: Config = {
           200: "#8A420A",
           300: "#9A4A0B",
           400: "#AD510C",
-          500: "#C25A12",
-          600: "#B4530C",
+          500: "#B4530C",
+          600: "#9A4A0B",
           700: "#93430A",
           800: "#F2C9A3",
           900: "#FDEBDD",

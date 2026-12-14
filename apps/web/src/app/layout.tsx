@@ -34,7 +34,7 @@ const fraunces = localFont({
 
 const TITULO = "StructAI — RVI + DVT, ingeniería verificable";
 const DESCRIPCION =
-  "Razonamiento Verificable de Ingeniería y Descubrimiento Verificable del Territorio: motores deterministas que muestran ecuación, unidades y supuestos, se abstienen fuera de su dominio y prueban sus hipótesis contra datos.";
+  "Razonamiento Verificable de Ingeniería y Descubrimiento Verificable del Territorio: consulta normativa con fuentes citadas, motores de cálculo que muestran ecuación, unidades y supuestos y se abstienen fuera de su dominio, e hipótesis registradas antes de medirlas.";
 
 export const metadata: Metadata = {
   // metadataBase resuelve las URLs relativas de openGraph/twitter (og:image,
