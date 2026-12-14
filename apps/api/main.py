@@ -282,47 +282,56 @@ def verificar_limite_proyectos(user_id: str, proyecto_nombre: Optional[str]) -> 
 LIMITE_APU_MES_FREE = 5
 
 
-def _cupo_apu_mes_restante(user_id: str) -> Optional[int]:
-    """Cuántos cálculos de APU más puede hacer este usuario este mes.
+def _plan_usuario(user_id: str) -> str:
+    perfil = _uso_sb.table("profiles").select("plan").eq("id", user_id).maybe_single().execute()
+    return (perfil.data or {}).get("plan", "free") if perfil else "free"
 
-    None = sin límite (plan pro/pro_anual, o _uso_sb no disponible — mismo
-    modo best-effort que el registro de uso: preferible dejar pasar a
-    tumbar el piloto por un problema de infraestructura de trazabilidad).
-    int >= 0 = cupo real restante del plan free, contando filas reales de
-    apu_calculations (no un contador denormalizado — profiles.consultas_mes
-    existe pero no tiene lógica de reseteo mensual verificada).
 
-    Extraído como función propia (antes vivía inline en
-    verificar_limite_apu_mes) porque /apu/calculate-batch necesita el
-    número exacto, no solo un sí/no — un lote de 200 filas debe poder
-    calcular las primeras N que sí caben en el cupo y marcar el resto como
-    omitidas, en vez de bloquear el archivo completo o dejarlo pasar entero.
+def reservar_cupo(user_id: str, recurso: str, cantidad: int = 1) -> Optional[int]:
+    """Reserva hasta `cantidad` unidades del cupo mensual del plan Gratis y devuelve cuántas otorgó (0 = sin cupo).
+
+    None = sin límite: plan de pago, o Supabase no disponible (mismo modo best-effort de siempre: preferible dejar
+    pasar a tumbar el servicio por un fallo de la trazabilidad).
+
+    La reserva es atómica (función reservar_cupo en Postgres, migración 20261214120000): bloquea la fila del
+    contador del mes, así que dos peticiones simultáneas ya no pueden gastar el mismo saldo. Antes se contaban las
+    filas del mes, se calculaba y se registraba al final. Si el trabajo falla, liberar_cupo() devuelve lo reservado.
     """
     if _uso_sb is None:
         return None
     try:
-        perfil = _uso_sb.table("profiles").select("plan").eq("id", user_id).maybe_single().execute()
-        plan = (perfil.data or {}).get("plan", "free") if perfil else "free"
-        if plan != "free":
+        if _plan_usuario(user_id) != "free":
             return None
-
-        import datetime
-        inicio_mes = datetime.datetime.now(datetime.timezone.utc).replace(
-            day=1, hour=0, minute=0, second=0, microsecond=0
-        ).isoformat()
-        conteo = _uso_sb.table("apu_calculations").select("id", count="exact") \
-            .eq("user_id", user_id).gte("created_at", inicio_mes).execute()
-        usados = conteo.count or 0
-        return max(0, LIMITE_APU_MES_FREE - usados)
+        limite = LIMITE_APU_MES_FREE if recurso == "apu" else LIMITE_CHAT_MES_FREE
+        res = _uso_sb.rpc("reservar_cupo", {
+            "p_user": user_id, "p_recurso": recurso, "p_limite": limite, "p_cantidad": cantidad,
+        }).execute()
+        return int(res.data)
     except Exception as e:
-        log.warning(f"No se pudo calcular cupo restante de APU/mes (se deja pasar): {e}")
+        log.warning(f"No se pudo reservar cupo de {recurso} (se deja pasar): {e}")
         return None
 
 
-def verificar_limite_apu_mes(user_id: str) -> None:
-    """Lanza 402 si un usuario del plan free ya agotó su cupo de APU del mes."""
-    restante = _cupo_apu_mes_restante(user_id)
-    if restante is not None and restante <= 0:
+def liberar_cupo(user_id: str, recurso: str, cantidad: int) -> None:
+    """Devuelve unidades reservadas que no se usaron. Best-effort: si falla, el usuario pierde esas unidades del mes."""
+    if _uso_sb is None or cantidad <= 0:
+        return
+    try:
+        _uso_sb.rpc("liberar_cupo", {"p_user": user_id, "p_recurso": recurso, "p_cantidad": cantidad}).execute()
+    except Exception as e:
+        log.warning(f"No se pudo liberar cupo de {recurso}: {e}")
+
+
+def _devolver_cupo(reservado: bool, user_id: str, recurso: str) -> None:
+    if reservado:
+        liberar_cupo(user_id, recurso, 1)
+
+
+def verificar_limite_apu_mes(user_id: str) -> bool:
+    """Reserva un cálculo de APU del cupo del mes; lanza 402 si el plan Gratis ya lo agotó.
+    Devuelve True si quedó una unidad reservada, que hay que devolver con _devolver_cupo si el cálculo falla."""
+    otorgado = reservar_cupo(user_id, "apu", 1)
+    if otorgado == 0:
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
             detail=(
@@ -330,6 +339,7 @@ def verificar_limite_apu_mes(user_id: str) -> None:
                 "del plan gratis este mes. Activa Pro en /pricing para cálculos ilimitados."
             ),
         )
+    return otorgado == 1
 
 
 # ── Límite freemium: consultas de chat/mes ──────────────────────────────────
@@ -340,37 +350,16 @@ def verificar_limite_apu_mes(user_id: str) -> None:
 # usa APU) -- alcanza para evaluar el producto en un par de sesiones reales,
 # pero un uso profesional diario lo agota en una semana. Reusa
 # consultas_history (ya existía, cada /ask y /consultar hace un insert ahí
-# vía registrar_consulta) en vez de crear una tabla nueva -- mismo patrón de
-# contar filas reales por mes que _cupo_apu_mes_restante, no un contador
-# denormalizado.
+# vía registrar_consulta) en vez de crear una tabla nueva. Desde 2026-12-14
+# esas filas solo siembran el contador atómico del mes (ver reservar_cupo).
 LIMITE_CHAT_MES_FREE = 10
 
 
-def verificar_limite_chat_mes(user_id: str) -> None:
-    """Lanza 402 si un usuario del plan free ya agotó su cupo de consultas de
-    chat del mes. Fail-open igual que los límites de APU/proyectos: si
-    Supabase falla, se deja pasar en vez de tumbar el chat por un problema
-    de infraestructura de trazabilidad."""
-    if _uso_sb is None:
-        return
-    try:
-        perfil = _uso_sb.table("profiles").select("plan").eq("id", user_id).maybe_single().execute()
-        plan = (perfil.data or {}).get("plan", "free") if perfil else "free"
-        if plan != "free":
-            return
-
-        import datetime
-        inicio_mes = datetime.datetime.now(datetime.timezone.utc).replace(
-            day=1, hour=0, minute=0, second=0, microsecond=0
-        ).isoformat()
-        conteo = _uso_sb.table("consultas_history").select("id", count="exact") \
-            .eq("user_id", user_id).gte("created_at", inicio_mes).execute()
-        usados = conteo.count or 0
-    except Exception as e:
-        log.warning(f"No se pudo verificar límite de chat/mes (se deja pasar): {e}")
-        return
-
-    if usados >= LIMITE_CHAT_MES_FREE:
+def verificar_limite_chat_mes(user_id: str) -> bool:
+    """Reserva una consulta de chat del cupo del mes; lanza 402 si el plan Gratis ya lo agotó. Fail-open igual que
+    APU: si Supabase falla, se deja pasar. Devuelve True si quedó una unidad reservada."""
+    otorgado = reservar_cupo(user_id, "chat", 1)
+    if otorgado == 0:
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
             detail=(
@@ -378,6 +367,7 @@ def verificar_limite_chat_mes(user_id: str) -> None:
                 "del plan gratis este mes. Activa Pro en /pricing para consultas ilimitadas."
             ),
         )
+    return otorgado == 1
 
 
 # ── Rol de administrador (2026-08-26) ───────────────────────────────────────
@@ -1726,9 +1716,10 @@ def ask_norma(request: Request, req: AskRequest):
         {"pregunta": "¿Qué resistencia mínima necesito para columnas sísmicas?"}
     """
     user = get_current_user(request)
-    verificar_limite_chat_mes(user.id)
+    reservado = verificar_limite_chat_mes(user.id)
 
     if not RAG_AVAILABLE:
+        _devolver_cupo(reservado, user.id, "chat")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Módulo RAG no disponible. Verificar SUPABASE_URL/SUPABASE_SERVICE_KEY y GROQ_API_KEY."
@@ -1752,9 +1743,11 @@ def ask_norma(request: Request, req: AskRequest):
             )
         except RespuestaIAIndisponibleError as e:
             log.error(f"IA no disponible (Groq + respaldo OpenAI): {e}", extra={"user_id": user.id, "endpoint": "/ask"})
+            _devolver_cupo(reservado, user.id, "chat")
             raise HTTPException(status_code=503, detail="Servicio de IA saturado temporalmente. Intenta de nuevo en unos minutos.")
         except Exception as e:
             log.error(f"Error RAG: {e}", exc_info=True, extra={"user_id": user.id, "endpoint": "/ask"})
+            _devolver_cupo(reservado, user.id, "chat")
             raise HTTPException(status_code=500, detail="Error interno al responder la consulta. Ya quedó registrado; intenta de nuevo.")
 
         latencia = int((time.perf_counter() - t0) * 1000)
@@ -1815,9 +1808,10 @@ def consultar_delegado(request: Request, req: ConsultarRequest):
         {"pregunta": "¿Qué coeficiente C de Hazen-Williams uso para tubería PVC?"}
     """
     user = get_current_user(request)
-    verificar_limite_chat_mes(user.id)
+    reservado = verificar_limite_chat_mes(user.id)
 
     if not RAG_AVAILABLE:
+        _devolver_cupo(reservado, user.id, "chat")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Módulo RAG no disponible. Verificar SUPABASE_URL/SUPABASE_SERVICE_KEY y GROQ_API_KEY."
@@ -1837,9 +1831,11 @@ def consultar_delegado(request: Request, req: ConsultarRequest):
             result = ask_delegado(question=req.pregunta, top_k=req.top_k)
         except RespuestaIAIndisponibleError as e:
             log.error(f"IA no disponible (Groq + respaldo OpenAI): {e}", extra={"user_id": user.id, "endpoint": "/consultar"})
+            _devolver_cupo(reservado, user.id, "chat")
             raise HTTPException(status_code=503, detail="Servicio de IA saturado temporalmente. Intenta de nuevo en unos minutos.")
         except Exception as e:
             log.error(f"Error en agente delegador: {e}", exc_info=True, extra={"user_id": user.id, "endpoint": "/consultar"})
+            _devolver_cupo(reservado, user.id, "chat")
             raise HTTPException(status_code=500, detail="Error interno al responder la consulta. Ya quedó registrado; intenta de nuevo.")
 
         latencia = int((time.perf_counter() - t0) * 1000)
@@ -2128,10 +2124,11 @@ def apu_calculate(
     H.EXC.MAN, H.EXC.MAQ, SEG.CER.01, SEG.VAL.PMT
     """
     user = get_current_user(request)
-    verificar_limite_apu_mes(user.id)
     verificar_limite_proyectos(user.id, proyecto_nombre)
+    reservado = verificar_limite_apu_mes(user.id)
 
     if not APU_AVAILABLE:
+        _devolver_cupo(reservado, user.id, "apu")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Módulo motor-apu no disponible."
@@ -2140,6 +2137,7 @@ def apu_calculate(
     log.info("Consulta /apu/calculate", extra={"user_id": user.id, "endpoint": "/apu/calculate", "actividad_id": actividad_id})
     result = get_apu(actividad_id)
     if result is None:
+        _devolver_cupo(reservado, user.id, "apu")
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"APU '{actividad_id}' no encontrado. Use GET /apu/list para ver disponibles."
@@ -2168,6 +2166,7 @@ def apu_calculate(
         )
     except Exception as e:
         log.error(f"Error calculando APU {actividad_id}: {e}", exc_info=True, extra={"user_id": user.id, "endpoint": "/apu/calculate"})
+        _devolver_cupo(reservado, user.id, "apu")
         raise HTTPException(status_code=500, detail="Error interno al calcular. Ya quedó registrado; intenta de nuevo.")
 
     registrar_apu_calculo(user.id, actividad_id, cantidad, desglose, proyecto_nombre)
@@ -2193,10 +2192,11 @@ def apu_calculate_dinamico(request: Request, body: APUCantidadesRequest):
     formaleta.
     """
     user = get_current_user(request)
-    verificar_limite_apu_mes(user.id)
     verificar_limite_proyectos(user.id, body.proyecto_nombre)
+    reservado = verificar_limite_apu_mes(user.id)
 
     if not APU_AVAILABLE:
+        _devolver_cupo(reservado, user.id, "apu")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Módulo motor-apu no disponible."
@@ -2207,6 +2207,7 @@ def apu_calculate_dinamico(request: Request, body: APUCantidadesRequest):
     try:
         tipo = TipoElementoConcreto(body.tipo)
     except ValueError:
+        _devolver_cupo(reservado, user.id, "apu")
         raise HTTPException(
             status_code=422,
             detail=f"tipo debe ser 'columna' o 'viga', recibido: '{body.tipo}'"
@@ -2239,12 +2240,14 @@ def apu_calculate_dinamico(request: Request, body: APUCantidadesRequest):
         )
         result = calcular_apu_dinamico(geo, calidad_concreto=body.calidad_concreto)
     except ValueError as e:
+        _devolver_cupo(reservado, user.id, "apu")
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         log.error(
             f"Error calculando APU dinámico: {e}", exc_info=True,
             extra={"user_id": user.id, "endpoint": "/apu/calculate-dinamico"}
         )
+        _devolver_cupo(reservado, user.id, "apu")
         raise HTTPException(status_code=500, detail="Error interno al calcular. Ya quedó registrado; intenta de nuevo.")
 
     import datetime
@@ -2459,7 +2462,9 @@ def apu_calculate_batch(
     # este mes — hallazgo de la auditoría de seguridad 2026-08-02: antes se
     # chequeaba el límite UNA vez antes del lote completo, así que subir 200
     # filas de un tirón daba 200 cálculos reales sin importar el plan.
-    cupo_restante = _cupo_apu_mes_restante(user.id)
+    # Desde 2026-12-14 la reserva es atómica: se piden tantas unidades como filas y se devuelven al final las que no
+    # se calcularon (filas con error o vacías), así dos lotes simultáneos no pueden gastar el mismo saldo.
+    cupo_restante = reservar_cupo(user.id, "apu", max(len(filas), 1))
 
     # Cálculo síncrono CPU-bound (Monte Carlo N=5000 por fila) — este
     # endpoint no es async, FastAPI ya lo corre en threadpool automáticamente
@@ -2491,6 +2496,8 @@ def apu_calculate_batch(
             )
             calculadas += 1
 
+    if cupo_restante is not None:
+        liberar_cupo(user.id, "apu", cupo_restante - calculadas)
     registrar_apu_calculos_lote(registros_para_insertar)
 
     out_bytes = apu_excel.generar_resultado(filas, resultados)
@@ -2664,11 +2671,7 @@ def admin_feedback(request: Request, limite: int = 50):
         .execute()
 
     # count="exact" con head=True -- pide solo el conteo (HEAD request, cero
-    # filas transferidas). Los conteos existentes de este archivo
-    # (verificar_limite_apu_mes/verificar_limite_chat_mes) usan count="exact"
-    # SIN head=True, así que sí descargan la columna "id" de cada fila
-    # contada -- inofensivo al volumen actual (47 filas), pero head=True es
-    # estrictamente mejor y no cuesta nada usarlo acá donde se escribe de cero.
+    # filas transferidas).
     total = _uso_sb.table("consultas_history").select("id", count="exact", head=True).execute()
     utiles = _uso_sb.table("consultas_history").select("id", count="exact", head=True).eq("feedback_util", True).execute()
     no_utiles = _uso_sb.table("consultas_history").select("id", count="exact", head=True).eq("feedback_util", False).execute()
