@@ -4,6 +4,20 @@ import { formatNum, humanLabel } from "@/lib/aquai-api";
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
+/** Solo un campo de verificación (cumple, cumple_*, *_ok, aprobado, conforme) se presenta como veredicto.
+ *  Las demás banderas (riesgo_cavitacion, requiere_*, organico…) son datos y se muestran como Sí / No. */
+export function esVeredicto(clave: string): boolean {
+  return /^cumple($|_)|_ok$|^(aprobad[oa]|conforme|aceptad[oa])$/.test(clave);
+}
+
+function FlagBadge({ value }: { value: boolean }) {
+  return (
+    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-concrete-800 text-concrete-200">
+      {value ? "Sí" : "No"}
+    </span>
+  );
+}
+
 function BoolBadge({ value }: { value: boolean }) {
   return (
     <span
@@ -18,8 +32,8 @@ function BoolBadge({ value }: { value: boolean }) {
   );
 }
 
-function ValueCell({ value }: { value: Json }) {
-  if (typeof value === "boolean") return <BoolBadge value={value} />;
+function ValueCell({ value, clave }: { value: Json; clave: string }) {
+  if (typeof value === "boolean") return esVeredicto(clave) ? <BoolBadge value={value} /> : <FlagBadge value={value} />;
   if (typeof value === "number") {
     return <span className="text-concrete-100 tabular-nums font-mono text-xs">{formatNum(value)}</span>;
   }
@@ -73,6 +87,15 @@ export default function ResultView({
             </div>
           );
         }
+        if (key === "errores" && Array.isArray(value) && value.length > 0) {
+          // Errores del motor: el resultado no es utilizable tal como está (p. ej. falta un dato obligatorio).
+          return (
+            <div key={key} role="alert" className="flex flex-col gap-1 my-1 p-2 rounded border border-red-500/50 bg-red-500/10">
+              <span className="text-red-300 text-xs font-semibold">Errores: revisa los datos antes de usar este resultado</span>
+              <ListValue items={value} />
+            </div>
+          );
+        }
         if (Array.isArray(value)) {
           return (
             <div key={key} className="flex flex-col gap-1 py-1 border-b border-concrete-800/60 last:border-0">
@@ -94,7 +117,7 @@ export default function ResultView({
         return (
           <div key={key} className="flex justify-between items-center gap-3 py-1 border-b border-concrete-800/60 last:border-0">
             <span className="text-concrete-400 text-xs">{humanLabel(key)}</span>
-            <ValueCell value={value} />
+            <ValueCell value={value} clave={key} />
           </div>
         );
       })}

@@ -78,17 +78,20 @@ const IMPUREZAS: FieldOption[] = [
   { value: "OSCURO", label: "Oscuro" },
 ];
 
-/** Convierte texto multilínea "a,b" por línea en [[a,b], ...] */
+/** Convierte texto multilínea "a,b" por línea en [[a,b], ...]. Una línea inválida detiene el cálculo y se nombra. */
 function parsePairs(text: string): [number, number][] {
-  return text
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((l) => {
-      const [a, b] = l.split(",").map((v) => Number(v.trim()));
-      return [a, b] as [number, number];
-    })
-    .filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b));
+  const errores: number[] = [];
+  const pares: [number, number][] = [];
+  text.split("\n").forEach((linea, i) => {
+    const l = linea.trim();
+    if (!l) return;
+    const partes = l.split(",").map((v) => v.trim());
+    const [a, b] = partes.map(Number);
+    if (partes.length !== 2 || partes.some((p) => p === "") || !Number.isFinite(a) || !Number.isFinite(b)) errores.push(i + 1);
+    else pares.push([a, b]);
+  });
+  if (errores.length) throw new Error(`Cada línea debe tener dos números separados por coma. Revisa la línea ${errores.join(", ")}.`);
+  return pares;
 }
 
 export const GEOPOT_MODULES: ModuleSpec[] = [

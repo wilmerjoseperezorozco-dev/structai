@@ -41,6 +41,8 @@ export interface FieldSpec {
   step?: number;
   required?: boolean;
   help?: string;
+  /** Si existe y devuelve false, el campo no se muestra ni se exige (ver PanelModulos). */
+  visibleSi?: (raw: Record<string, string>) => boolean;
 }
 
 export interface ModuleSpec {
@@ -52,6 +54,7 @@ export interface ModuleSpec {
   fields: FieldSpec[];
   submit: (payload: Record<string, unknown>) => Promise<Record<string, unknown>>;
   transform?: (raw: Record<string, string>) => Record<string, unknown>;
+  validar?: (raw: Record<string, string>) => string | null;
 }
 
 const TIPO_VIA: FieldOption[] = [
@@ -233,15 +236,21 @@ const TIPO_MATERIAL_ABRASION: FieldOption[] = [
 /** Convierte texto multilínea "edad,resistencia" por línea en {edad: resistencia}. */
 function parseEdadResistencia(text: string): Record<string, number> {
   const result: Record<string, number> = {};
-  text
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .forEach((l) => {
-      const [edad, valor] = l.split(",").map((v) => Number(v.trim()));
-      if (Number.isFinite(edad) && Number.isFinite(valor)) result[String(edad)] = valor;
-    });
+  const errores: number[] = [];
+  text.split("\n").forEach((linea, i) => {
+    const l = linea.trim();
+    if (!l) return;
+    const partes = l.split(",").map((v) => v.trim());
+    const [edad, valor] = partes.map(Number);
+    if (partes.length !== 2 || partes.some((p) => p === "") || !Number.isFinite(edad) || !Number.isFinite(valor)) errores.push(i + 1);
+    else result[String(edad)] = valor;
+  });
+  if (errores.length) throw new Error(`Cada línea debe ser «edad,resistencia». Revisa la línea ${errores.join(", ")}.`);
   return result;
+}
+
+function esConcreto(raw: Record<string, string>): boolean {
+  return raw.tipo_pavimento === "concreto";
 }
 
 function numOrUndef(v?: string): number | undefined {
@@ -304,7 +313,19 @@ export const VIAS_MODULES: ModuleSpec[] = [
       { key: "espesor_base", label: "Espesor de base (cm)", type: "number", default: 20, required: false },
       { key: "modulo_subbase", label: "Módulo resiliente de subbase (MPa)", type: "number", required: false },
       { key: "modulo_base", label: "Módulo resiliente de base (MPa)", type: "number", required: false },
+      // Pavimento rígido (ecuación AASHTO-93): el motor exige k y S'c y no los supone (#106).
+      { key: "modulo_reaccion_k", label: "k — módulo de reacción sobre el soporte (MPa/m)", type: "number", required: false, visibleSi: esConcreto, help: "Ensayo de placa (INV E-168) o correlación justificada. Obligatorio para concreto." },
+      { key: "modulo_rotura_concreto", label: "S'c — módulo de rotura a 28 días (MPa)", type: "number", required: false, visibleSi: esConcreto, help: "Ensayo de flexión en vigas (INV E-414). Obligatorio para concreto." },
+      { key: "modulo_elastico_concreto", label: "Ec — módulo elástico del concreto (MPa)", type: "number", required: false, visibleSi: esConcreto, help: "Vacío: 27 580 MPa." },
+      { key: "coeficiente_transferencia_j", label: "J — transferencia de carga", type: "number", default: 3.2, visibleSi: esConcreto, help: "3,2 con dovelas y berma no ligada; 3,8 sin dovelas; 2,7 con berma de concreto ligada." },
+      { key: "coeficiente_drenaje_cd", label: "Cd — coeficiente de drenaje", type: "number", default: 1.0, visibleSi: esConcreto },
+      { key: "confiabilidad", label: "Confiabilidad R (%)", type: "number", required: false, visibleSi: esConcreto, help: "Entre 50 y 99,9. Vacío: la del tipo de vía." },
+      { key: "serviciabilidad_final", label: "pt — serviciabilidad final", type: "number", default: 2.5, visibleSi: esConcreto, help: "p0 = 4,5." },
     ],
+    validar: (raw) =>
+      esConcreto(raw) && (!raw.modulo_reaccion_k?.trim() || !raw.modulo_rotura_concreto?.trim())
+        ? "Para pavimento de concreto escribe k y S'c: la ecuación AASHTO-93 los necesita y el motor no los supone."
+        : null,
   },
   {
     id: "mantenimiento",

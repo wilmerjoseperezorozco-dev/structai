@@ -62,6 +62,8 @@ export type Manejador = (req: Request) => { status?: number; json: unknown } | P
 interface Backend {
   /** Responde POST /consultar con lo que devuelva `fn`. */
   consultar(fn: Manejador): void;
+  /** Responde cualquier otra ruta del backend, p. ej. `ruta("POST /vias/pavimentos", fn)`. */
+  ruta(clave: string, fn: Manejador): void;
   /** Peticiones que llegaron al backend falso, en orden. */
   peticiones: { metodo: string; ruta: string; cuerpo: unknown }[];
   /** Hosts externos bloqueados (cualquier cosa que no sea el backend falso ni localhost:PUERTO). */
@@ -73,6 +75,7 @@ export const test = base.extend<{ backend: Backend }>({
     const rutas = new Map<string, Manejador>();
     const backend: Backend = {
       consultar: (fn) => rutas.set("POST /consultar", fn),
+      ruta: (clave, fn) => rutas.set(clave, fn),
       peticiones: [],
       bloqueadas: [],
     };

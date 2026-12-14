@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Loader2, Plus, Trash2, AlertTriangle } from "lucide-react";
 import {
   priorizarVivienda,
@@ -31,8 +31,38 @@ const num = (v: number, d = 2) => v.toLocaleString("es-CO", { maximumFractionDig
 const entrada =
   "bg-concrete-800 border border-concrete-700 rounded px-2 py-1 text-sm text-concrete-100 outline-none focus:border-brand-600 w-full";
 
+// Un campo vacío queda como NaN (vacío en pantalla) y se rechaza al priorizar: nunca se envía como 0, que en
+// «riesgo después» significaría una intervención que elimina todo el riesgo.
 function Numero({ valor, cambiar, paso = "any" }: { valor: number; cambiar: (v: number) => void; paso?: string }) {
-  return <input type="number" step={paso} value={Number.isFinite(valor) ? valor : ""} onChange={(e) => cambiar(Number(e.target.value))} className={entrada} />;
+  return (
+    <input type="number" step={paso} value={Number.isFinite(valor) ? valor : ""}
+      onChange={(e) => cambiar(e.target.value.trim() === "" ? NaN : Number(e.target.value))}
+      aria-invalid={!Number.isFinite(valor)}
+      className={`${entrada} ${Number.isFinite(valor) ? "" : "border-red-600"}`} />
+  );
+}
+
+/** Nombres de los campos numéricos vacíos, para decirle al usuario qué falta. */
+function camposVacios(grupos: GrupoVivienda[], presupuesto: number, equidad: number): string[] {
+  const faltan: string[] = [];
+  const revisar = (v: number | undefined, nombre: string) => { if (v === undefined || !Number.isFinite(v)) faltan.push(nombre); };
+  grupos.forEach((g) => {
+    const n = g.id || "grupo sin nombre";
+    revisar(g.viviendas, `${n}: viviendas`);
+    revisar(g.ocupantes_por_vivienda, `${n}: ocupantes por vivienda`);
+    revisar(g.riesgo_base, `${n}: riesgo base`);
+    g.opciones.forEach((o) => {
+      revisar(o.costo_por_vivienda, `${n} / ${o.nombre}: costo por vivienda`);
+      revisar(o.riesgo_residual, `${n} / ${o.nombre}: riesgo después`);
+    });
+    (g.obras_grupo ?? []).forEach((ob) => {
+      revisar(ob.costo_total, `${n} / ${ob.nombre}: costo total`);
+      revisar(ob.factor_riesgo, `${n} / ${ob.nombre}: fracción de riesgo que queda`);
+    });
+  });
+  revisar(presupuesto, "presupuesto");
+  revisar(equidad, "reducción mínima por zona");
+  return faltan;
 }
 
 export default function PriorizacionPanel() {
@@ -42,9 +72,16 @@ export default function PriorizacionPanel() {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [res, setRes] = useState<PriorizacionRespuesta | null>(null);
+  const [desactualizado, setDesactualizado] = useState(false);
+  const peticion = useRef(0);
 
-  const cambiarGrupo = (i: number, cambio: Partial<GrupoVivienda>) =>
+  // Cualquier cambio después de priorizar marca el resultado como del cálculo anterior.
+  const marcar = <T,>(f: (v: T) => void) => (v: T) => { f(v); if (res) setDesactualizado(true); };
+
+  const cambiarGrupo = (i: number, cambio: Partial<GrupoVivienda>) => {
     setGrupos((gs) => gs.map((g, k) => (k === i ? { ...g, ...cambio } : g)));
+    if (res) setDesactualizado(true);
+  };
   const cambiarOpcion = (i: number, j: number, cambio: Partial<OpcionIntervencion>) =>
     cambiarGrupo(i, { opciones: grupos[i].opciones.map((o, k) => (k === j ? { ...o, ...cambio } : o)) });
   const obrasDe = (g: GrupoVivienda): ObraGrupo[] => g.obras_grupo ?? [];
@@ -52,15 +89,25 @@ export default function PriorizacionPanel() {
     cambiarGrupo(i, { obras_grupo: obrasDe(grupos[i]).map((o, k) => (k === j ? { ...o, ...cambio } : o)) });
 
   async function calcular() {
+    const faltan = camposVacios(grupos, presupuesto, equidad);
+    if (faltan.length > 0) {
+      setError(`Completa estos datos: ${faltan.join("; ")}.`);
+      return;
+    }
+    const id = ++peticion.current;
     setCargando(true);
     setError(null);
     try {
-      setRes(await priorizarVivienda({ grupos, presupuesto, reduccion_minima_por_zona: equidad, puntos_curva: 6 }));
+      const r = await priorizarVivienda({ grupos, presupuesto, reduccion_minima_por_zona: equidad, puntos_curva: 6 });
+      if (id !== peticion.current) return;
+      setRes(r);
+      setDesactualizado(false);
     } catch (e) {
+      if (id !== peticion.current) return;
       setRes(null);
       setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setCargando(false);
+      if (id === peticion.current) setCargando(false);
     }
   }
 
@@ -87,7 +134,7 @@ export default function PriorizacionPanel() {
               <label className="text-xs text-concrete-400">Viviendas<Numero valor={g.viviendas} paso="1" cambiar={(v) => cambiarGrupo(i, { viviendas: v })} /></label>
               <label className="text-xs text-concrete-400">Ocupantes/vivienda<Numero valor={g.ocupantes_por_vivienda} cambiar={(v) => cambiarGrupo(i, { ocupantes_por_vivienda: v })} /></label>
               <label className="text-xs text-concrete-400">Riesgo base (0–1)<Numero valor={g.riesgo_base} cambiar={(v) => cambiarGrupo(i, { riesgo_base: v })} /></label>
-              <button onClick={() => setGrupos((gs) => gs.filter((_, k) => k !== i))} disabled={grupos.length === 1}
+              <button onClick={() => { setGrupos((gs) => gs.filter((_, k) => k !== i)); if (res) setDesactualizado(true); }} disabled={grupos.length === 1}
                 className="text-concrete-500 hover:text-red-400 disabled:opacity-30 justify-self-end" aria-label="Quitar grupo"><Trash2 size={16} /></button>
             </div>
             {g.opciones.map((o, j) => (
@@ -121,7 +168,7 @@ export default function PriorizacionPanel() {
               </div>
             ))}
             <div className="flex gap-4">
-              <button onClick={() => cambiarGrupo(i, { opciones: [...g.opciones, { nombre: `opción ${g.opciones.length + 1}`, costo_por_vivienda: 10_000_000, riesgo_residual: 0 }] })}
+              <button onClick={() => cambiarGrupo(i, { opciones: [...g.opciones, { nombre: `opción ${g.opciones.length + 1}`, costo_por_vivienda: 10_000_000, riesgo_residual: NaN }] })}
                 className="text-xs text-brand-400 flex items-center gap-1"><Plus size={12} /> intervención</button>
               <button onClick={() => cambiarGrupo(i, { obras_grupo: [...obrasDe(g), { nombre: `obra ${obrasDe(g).length + 1}`, costo_total: 500_000_000, factor_riesgo: 0.5 }] })}
                 disabled={obrasDe(g).length >= 5}
@@ -129,13 +176,13 @@ export default function PriorizacionPanel() {
             </div>
           </div>
         ))}
-        <button onClick={() => setGrupos((gs) => [...gs, { id: `grupo-${gs.length + 1}`, zona: "Barrio", viviendas: 10, ocupantes_por_vivienda: 4, riesgo_base: 0.5, opciones: [{ nombre: "reforzamiento", costo_por_vivienda: 10_000_000, riesgo_residual: 0.1 }] }])}
+        <button onClick={() => { if (res) setDesactualizado(true); setGrupos((gs) => [...gs, { id: `grupo-${gs.length + 1}`, zona: "Barrio", viviendas: 10, ocupantes_por_vivienda: 4, riesgo_base: 0.5, opciones: [{ nombre: "reforzamiento", costo_por_vivienda: 10_000_000, riesgo_residual: NaN }] }]); }}
           className="text-sm text-brand-400 flex items-center gap-1"><Plus size={14} /> grupo de viviendas</button>
       </section>
 
       <section className="grid sm:grid-cols-3 gap-3 items-end">
-        <label className="text-xs text-concrete-400">Presupuesto (COP)<Numero valor={presupuesto} cambiar={setPresupuesto} /></label>
-        <label className="text-xs text-concrete-400">Reducción mínima por zona (0–1, equidad)<Numero valor={equidad} cambiar={setEquidad} /></label>
+        <label className="text-xs text-concrete-400">Presupuesto (COP)<Numero valor={presupuesto} cambiar={marcar(setPresupuesto)} /></label>
+        <label className="text-xs text-concrete-400">Reducción mínima por zona (0–1, equidad)<Numero valor={equidad} cambiar={marcar(setEquidad)} /></label>
         <button onClick={calcular} disabled={cargando}
           className="bg-brand-600 hover:bg-brand-500 disabled:opacity-50 rounded-lg px-4 py-2 text-sm font-medium flex items-center justify-center gap-2">
           {cargando && <Loader2 size={14} className="animate-spin" />} Priorizar
@@ -146,6 +193,11 @@ export default function PriorizacionPanel() {
 
       {res && (
         <section className="space-y-4">
+          {desactualizado && (
+            <p role="status" className="text-xs text-amber-300 border border-amber-700/60 rounded-lg p-2">
+              Cambiaste datos después de priorizar: esta asignación es del cálculo anterior. Vuelve a priorizar para ver la nueva.
+            </p>
+          )}
           <p className="text-sm">
             Con {cop(res.costo_total)} se reduce el {num((res.riesgo_reducido_total / res.riesgo_base_total) * 100, 1)} % del riesgo total
             ({num(res.riesgo_reducido_total)} de {num(res.riesgo_base_total)} ocupantes-riesgo). Sin usar: {cop(res.presupuesto_sin_usar)}.
