@@ -26,3 +26,5 @@ pide k y S'c, una respuesta tardía no aparece bajo otro módulo y una bandera n
 Simula otras rutas del backend con `backend.ruta("POST /vias/pavimentos", fn)`.
 
 `navegacion.spec.ts` cubre la barra lateral por sección (escritorio), la barra inferior (celular) y la paleta Ctrl+K.
+
+`cuenta.spec.ts` cubre Ajustes (datos, contraseña, uso del mes), Ayuda, la guía de la API y sus accesos; simula Supabase con `page.route`.

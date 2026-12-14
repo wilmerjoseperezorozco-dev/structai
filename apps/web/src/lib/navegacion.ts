@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Calculator, Boxes, FolderOpen, User, Droplets, Mountain, Route, LineChart, Plug, Home, BookOpen, MessageSquare,
+  LayoutDashboard, Calculator, Boxes, FolderOpen, User, Droplets, Mountain, Route, LineChart, Plug, Home, BookOpen, MessageSquare, LifeBuoy, Settings, Code2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -10,7 +10,7 @@ export const SOLO_ENFOQUE_PILOTO = true;
 const RUTAS_OCULTAS_EN_PILOTO = new Set(["/aquai", "/geopot", "/vias", "/gerencia", "/priorizacion"]);
 
 // Sección de la barra lateral (escritorio). La barra inferior del celular muestra los mismos ítems sin secciones.
-export type Seccion = "Calcular" | "Consultar" | "Tu cuenta";
+export type Seccion = "Calcular" | "Consultar" | "Conectar" | "Tu cuenta";
 
 export interface ItemNav {
   href: string;
@@ -33,7 +33,7 @@ const NAV_ITEMS_COMPLETO: ItemNav[] = [
   { href: "/catalogo", label: "Motores", icon: Boxes, seccion: "Consultar", descripcion: "Qué calcula cada motor, sus normas, pruebas y límites" },
   { href: "/proyectos", label: "Proyectos", icon: FolderOpen, seccion: "Tu cuenta", descripcion: "Tus cálculos guardados, agrupados por proyecto" },
   // Función de cuenta, no un motor de dominio (issue #78): visible también en el piloto.
-  { href: "/integraciones", label: "Integraciones", icon: Plug, seccion: "Tu cuenta", descripcion: "Conectar StructAI con tu asistente (MCP)" },
+  { href: "/integraciones", label: "Integraciones", icon: Plug, seccion: "Conectar", descripcion: "Conectar StructAI con tu asistente de IA (MCP)" },
   { href: "/perfil", label: "Perfil", icon: User, seccion: "Tu cuenta", descripcion: "Tus datos, plan y cierre de sesión" },
 ];
 
@@ -41,6 +41,9 @@ const NAV_ITEMS_COMPLETO: ItemNav[] = [
 const EXTRAS: ItemNav[] = [
   { href: "/?tab=chat", label: "Chat normativo", icon: MessageSquare, seccion: "Consultar", descripcion: "Preguntas sobre NSR-10, NTC y RAS con sus fuentes" },
   { href: "/nsr10", label: "NSR-10 por capítulos", icon: BookOpen, seccion: "Consultar", descripcion: "Títulos y capítulos de la NSR-10 para preguntar al chat" },
+  { href: "/desarrolladores", label: "API", icon: Code2, seccion: "Conectar", descripcion: "Ejemplos para llamar la API desde tu código o una hoja de cálculo" },
+  { href: "/ajustes", label: "Ajustes", icon: Settings, seccion: "Tu cuenta", descripcion: "Editar tus datos, cambiar la contraseña y ver tu uso del mes" },
+  { href: "/ayuda", label: "Ayuda", icon: LifeBuoy, seccion: "Tu cuenta", descripcion: "Soporte, preguntas frecuentes y reportar un resultado dudoso" },
 ];
 
 export function rutaVisible(href: string): boolean {
@@ -52,7 +55,7 @@ export const NAV_ITEMS = NAV_ITEMS_COMPLETO.filter((item) => rutaVisible(item.hr
 /** Barra lateral y paleta: todo lo visible, con los accesos que no caben en la barra del celular. */
 export const NAV_LATERAL: ItemNav[] = [...NAV_ITEMS, ...EXTRAS.filter((item) => rutaVisible(item.href))];
 
-const ORDEN_SECCIONES: (Seccion | null)[] = [null, "Calcular", "Consultar", "Tu cuenta"];
+const ORDEN_SECCIONES: (Seccion | null)[] = [null, "Calcular", "Consultar", "Conectar", "Tu cuenta"];
 
 export function navPorSeccion(items: ItemNav[] = NAV_LATERAL): { seccion: Seccion | null; items: ItemNav[] }[] {
   return ORDEN_SECCIONES.map((seccion) => ({ seccion, items: items.filter((i) => i.seccion === seccion) })).filter(
