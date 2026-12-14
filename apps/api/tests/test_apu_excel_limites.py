@@ -1,11 +1,15 @@
 """Límites del Excel de lote APU: tamaño descomprimido y textos que empiezan por '='."""
 import io
+import sys
 import zipfile
+from pathlib import Path
 
 import pytest
 from openpyxl import load_workbook
 
-import apu_excel
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import apu_excel  # noqa: E402
 
 
 def test_plantilla_real_se_sigue_leyendo():
