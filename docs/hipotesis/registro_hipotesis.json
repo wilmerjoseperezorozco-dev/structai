@@ -1890,5 +1890,7 @@
    "nota": "Preregistrado en #642 (comentario 7553732256). Según la tabla fijada: en 2P/3P R_piso solo como filtro; la abstención del motor en plantas irregulares no cambia. Control regular en la malla nueva: AUC 0,882, sensibilidad 0,72 (descriptivo)."
   }
  ],
- "fuentes_sin_hipotesis": {}
+ "fuentes_sin_hipotesis": {
+  "scripts/evaluacion/indice_local/resultados/RESULTADOS_FASE2.md": "Evaluación de infraestructura del RAG (#236): índice local frente a RPC con regla de decisión preregistrada en docs/evaluacion/PREREGISTRO_INDICE_LOCAL.md; no es una hipótesis RVI ni DVT."
+ }
 }
