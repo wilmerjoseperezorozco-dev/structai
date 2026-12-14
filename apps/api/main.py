@@ -41,6 +41,10 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Dict, Optional
 
+# OpenCV acepta por defecto imágenes de hasta 2^30 píxeles (unos 3 GB decodificada a color). Una foto de obra cabe
+# holgada en 100 MP; el tope se fija antes de que cualquier módulo importe cv2.
+os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", str(100_000_000))
+
 # ── Path setup: permite imports de packages/ desde apps/api ───────────────────
 ROOT = Path(__file__).resolve().parents[2]          # monorepo/
 sys.path.insert(0, str(ROOT / "packages" / "construdata"))
@@ -793,6 +797,10 @@ _CORS_ORIGINS = [
         "http://localhost:3000",
     ).split(",") if o.strip()
 ]
+# Con allow_credentials=True, un "*" en CORS_ORIGINS abriría la API a cualquier origen con credenciales: se descarta.
+if "*" in _CORS_ORIGINS:
+    log.error("CORS_ORIGINS contiene '*'; se ignora. Use orígenes explícitos.")
+    _CORS_ORIGINS = [o for o in _CORS_ORIGINS if o != "*"]
 
 app.add_middleware(
     CORSMiddleware,
@@ -1964,6 +1972,8 @@ async def detect_structural(
             img_h, img_w = img.shape[:2]
             modo = "onnx"
         except Exception as e:
+            if "MAX_IMAGE_PIXELS" in str(e):
+                raise HTTPException(status_code=422, detail="La imagen tiene demasiados píxeles (máx. 100 megapíxeles).")
             log.error(f"Error inferencia ONNX: {e}", exc_info=True)
             detecciones, img_w, img_h = await run_in_threadpool(_detect_stub, img_bytes)
             modo = "stub_fallback"
