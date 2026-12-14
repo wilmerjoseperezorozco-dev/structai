@@ -327,7 +327,7 @@
    "endpoints": 20,
    "endpoints_con_salida_declarada": 20,
    "contrato_uniforme": true,
-   "pruebas": 85,
+   "pruebas": 76,
    "despliegue_verificado": false,
    "limites": [
     "La losa de concreto usa la ecuación AASHTO-93 de pavimento rígido (exige k y S'c), pero los espesores no se han cotejado con los catálogos INVIAS ni los ha validado un ingeniero de pavimentos; no usar el costo paramétrico como diseño (#106)."
