@@ -44,14 +44,18 @@ export default function CascaraApp({ children }: { children: React.ReactNode }) 
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (!data.session) {
-        router.replace("/login");
-        return;
-      }
-      setSession(data.session);
-      setChecking(false);
-    });
+    // Si la verificación falla (red, almacenamiento bloqueado) se manda a /login en vez de dejar el spinner fijo.
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!data.session) {
+          router.replace("/login");
+          return;
+        }
+        setSession(data.session);
+        setChecking(false);
+      })
+      .catch(() => router.replace("/login"));
 
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, newSession) => {
       if (!newSession) {
@@ -59,6 +63,7 @@ export default function CascaraApp({ children }: { children: React.ReactNode }) 
         return;
       }
       setSession(newSession);
+      setChecking(false);
     });
 
     return () => subscription.subscription.unsubscribe();

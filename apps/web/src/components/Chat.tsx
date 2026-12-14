@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, KeyboardEvent, ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import TextareaAutosize from "react-textarea-autosize";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -190,6 +190,15 @@ function esUrlSegura(href: string | undefined): boolean {
 // más cerca de una interfaz de lectura que de un chat de mensajería.
 
 const MARKDOWN_COMPONENTS = {
+  // Las imágenes de una respuesta se muestran como enlace.
+  img: ({ alt, src }: { alt?: string; src?: string | Blob }) =>
+    typeof src === "string" && /^https?:\/\//i.test(src) ? (
+      <a href={src} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-2 text-brand-300">
+        [imagen: {alt || "sin descripción"}]
+      </a>
+    ) : (
+      <span>[imagen: {alt || "sin descripción"}]</span>
+    ),
   p: ({ children }: { children?: ReactNode }) => <p className="mb-2 last:mb-0">{children}</p>,
   strong: ({ children }: { children?: ReactNode }) => (
     <strong className="font-semibold text-brand-300">{children}</strong>
@@ -401,18 +410,23 @@ function Bubble({
 // peticiones GET). Por eso el historial se persiste aquí, a nivel de app, para
 // que un ingeniero sin señal (sótano, zona rural) siga viendo sus consultas
 // previas al reabrir la PWA.
-const HISTORY_KEY = "construdata_chat_history_v1";
+//
+// El historial se guarda por cuenta (clave con el id del usuario) y se carga cuando la sesión ya está verificada.
+// La clave de la versión anterior se borra al cargar.
+const HISTORY_KEY_LEGADO = "construdata_chat_history_v1";
+const claveHistorial = (userId: string) => `structai_chat_historial_v2_${userId}`;
 const MENSAJE_BIENVENIDA: Message = {
   id: "welcome",
   role: "assistant",
   text:
-    "Hola, soy el asistente de ingeniería civil de StructAI. Consúltame la **NSR-10** y **NTC** completas (artículo por artículo, con cita exacta), **seguridad industrial**, **precios reales** de Barranquilla/Atlántico y de las **140 provincias de Colombia** (INVIAS), y **amenaza sísmica en vivo** por municipio.\n\n¿Qué necesitas resolver hoy?",
+    "Hola, soy el asistente de ingeniería civil de StructAI. Pregúntame por la **NSR-10** y las demás normas indexadas: busco los fragmentos que aplican y cito la fuente de cada uno. También consulto **precios** de insumos y **amenaza sísmica** por municipio. Si algo no está en las normas indexadas, te lo digo en vez de inventarlo.\n\n¿Qué necesitas resolver hoy?",
 };
 
-function cargarHistorial(): Message[] {
-  if (typeof window === "undefined") return [MENSAJE_BIENVENIDA];
+function cargarHistorial(userId: string | null): Message[] {
+  if (typeof window === "undefined" || !userId) return [MENSAJE_BIENVENIDA];
   try {
-    const raw = window.localStorage.getItem(HISTORY_KEY);
+    window.localStorage.removeItem(HISTORY_KEY_LEGADO);
+    const raw = window.localStorage.getItem(claveHistorial(userId));
     if (!raw) return [MENSAJE_BIENVENIDA];
     const parsed = JSON.parse(raw) as Message[];
     return Array.isArray(parsed) && parsed.length > 0 ? parsed : [MENSAJE_BIENVENIDA];
@@ -423,10 +437,10 @@ function cargarHistorial(): Message[] {
   }
 }
 
-function guardarHistorial(messages: Message[]) {
+function guardarHistorial(userId: string, messages: Message[]) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(messages));
+    window.localStorage.setItem(claveHistorial(userId), JSON.stringify(messages));
   } catch {
     // Cuota de localStorage excedida u otro error de escritura — se ignora,
     // el chat sigue funcionando en memoria para la sesión actual.
@@ -445,8 +459,11 @@ export default function Chat() {
   // efecto de carga termine de aplicarlo. Seguro aquí porque este
   // componente se importa con ssr:false (ver app/page.tsx) — nunca corre
   // en servidor, `window` siempre existe cuando se monta.
-  const [messages, setMessages] = useState<Message[]>(() => cargarHistorial());
-  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState<Message[]>([MENSAJE_BIENVENIDA]);
+  // Una pregunta puede llegar escrita desde otra pantalla (por ejemplo, un capítulo de NSR-10) en ?pregunta=. Solo se
+  // pone en el cuadro de texto: el usuario la revisa y decide si la envía, así no se gasta cupo sin querer.
+  const searchParams = useSearchParams();
+  const [input, setInput] = useState(() => (searchParams.get("pregunta") ?? "").slice(0, 500));
   const [loading, setLoading] = useState(false);
   const [offline, setOffline] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -466,10 +483,19 @@ export default function Chat() {
     return () => subscription.subscription.unsubscribe();
   }, []);
 
-  // Persiste cada cambio de historial.
+  // Carga el historial de la cuenta cuando se conoce la sesión, y lo cambia si cambia la cuenta o se cierra sesión.
+  const userId = session?.user.id ?? null;
+  const [historialDe, setHistorialDe] = useState<string | null | undefined>(undefined);
   useEffect(() => {
-    guardarHistorial(messages);
-  }, [messages]);
+    if (session === undefined) return;
+    setMessages(cargarHistorial(userId));
+    setHistorialDe(userId);
+  }, [session, userId]);
+
+  // Persiste cada cambio, solo bajo la cuenta cuyo historial está cargado.
+  useEffect(() => {
+    if (historialDe) guardarHistorial(historialDe, messages);
+  }, [messages, historialDe]);
 
   // Detecta estado de conexión para avisar al ingeniero que está viendo
   // historial cacheado, no pudiendo hacer consultas nuevas.
@@ -508,21 +534,9 @@ export default function Chat() {
       return;
     }
 
-    if (offline) {
-      // Sin señal: no se intenta la consulta (fallaría igual), se avisa
-      // directamente que está viendo historial cacheado.
-      setMessages((m) => [
-        ...m,
-        { id: Date.now().toString(), role: "user", text },
-        {
-          id: Date.now().toString() + "_e",
-          role: "error",
-          text: "📡 Sin conexión — estás viendo tu historial guardado. Esta pregunta no se envió; vuelve a intentarla cuando recuperes señal.",
-        },
-      ]);
-      setInput("");
-      return;
-    }
+    // Sin señal: no se envía ni se borra el borrador. El aviso de arriba ya dice que no hay conexión; la pregunta
+    // queda escrita para enviarla al volver la señal.
+    if (offline) return;
 
     const userMsg: Message = { id: Date.now().toString(), role: "user", text };
     setMessages((m) => [...m, userMsg]);
@@ -564,7 +578,7 @@ export default function Chat() {
       {/* Aviso de modo offline — el historial mostrado es el cacheado en localStorage */}
       {offline && (
         <div className="flex items-center gap-2 px-4 py-1.5 text-xs bg-yellow-950/40 border-b border-yellow-900/40 text-yellow-400">
-          📡 Sin conexión — viendo historial guardado localmente
+          📡 Sin conexión: ves tu historial guardado. Lo que escribas queda en el cuadro para enviarlo cuando vuelva la señal.
         </div>
       )}
 
@@ -674,7 +688,7 @@ export default function Chat() {
           />
           <button
             onClick={() => send(input)}
-            disabled={!input.trim() || loading}
+            disabled={!input.trim() || loading || session === undefined || offline}
             title={offline ? "Sin conexión — la consulta no se puede enviar ahora" : undefined}
             className="flex-shrink-0 w-8 h-8 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:bg-concrete-700 disabled:cursor-not-allowed flex items-center justify-center transition"
           >

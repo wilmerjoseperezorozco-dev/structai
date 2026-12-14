@@ -20,9 +20,12 @@ import { supabase } from "@/lib/supabase";
 function ElementoCard({
   el,
   onCalcular,
+  simulado,
 }: {
   el: DeteccionElemento;
   onCalcular: (id: string) => void;
+  // Detección de prueba (el backend no tiene el modelo): no se ofrece calcular un APU sobre algo que no se detectó.
+  simulado: boolean;
 }) {
   const confianzaColor =
     el.confianza > 0.8
@@ -63,7 +66,7 @@ function ElementoCard({
         </div>
       )}
 
-      {el.apu_sugerido_id && (
+      {el.apu_sugerido_id && !simulado && (
         <button
           onClick={() => onCalcular(el.apu_sugerido_id!)}
           className="mt-2 w-full text-xs bg-brand-700/40 hover:bg-brand-700/70 border border-brand-600/50 text-brand-200 rounded-lg px-3 py-1.5 transition"
@@ -130,6 +133,8 @@ export default function DetectUpload() {
   // Ref (no state) solo para poder revocar la URL vigente al desmontar sin
   // depender de `preview` en el efecto ni disparar un setState en cleanup.
   const previewRef = useRef<string | null>(null);
+  // Cada análisis lleva un número: si la foto cambia o se quita mientras se analiza, la respuesta vieja se descarta.
+  const ultimoAnalisis = useRef(0);
 
   // Fuga de memoria real encontrada en el repaso general 2026-08-26:
   // URL.createObjectURL(f) nunca se liberaba con revokeObjectURL(), ni al
@@ -141,6 +146,8 @@ export default function DetectUpload() {
       setError("Solo se aceptan imágenes JPG/PNG/WebP");
       return;
     }
+    ultimoAnalisis.current++;
+    setLoadingDetect(false);
     setFile(f);
     setResult(null);
     setApuResults({});
@@ -179,13 +186,14 @@ export default function DetectUpload() {
     setNeedsAuth(false);
     setLoadingDetect(true);
     setError(null);
+    const n = ++ultimoAnalisis.current;
     try {
       const res = await detectImage(file);
-      setResult(res);
+      if (n === ultimoAnalisis.current) setResult(res);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Error en detección");
+      if (n === ultimoAnalisis.current) setError(e instanceof Error ? e.message : "Error en detección");
     } finally {
-      setLoadingDetect(false);
+      if (n === ultimoAnalisis.current) setLoadingDetect(false);
     }
   };
 
@@ -207,6 +215,8 @@ export default function DetectUpload() {
   };
 
   const reset = () => {
+    ultimoAnalisis.current++;
+    setLoadingDetect(false);
     if (previewRef.current) {
       URL.revokeObjectURL(previewRef.current);
       previewRef.current = null;
@@ -331,9 +341,16 @@ export default function DetectUpload() {
                 ? "bg-green-900/40 text-green-400 border border-green-700"
                 : "bg-yellow-900/40 text-yellow-400 border border-yellow-700"
             )}>
-              {result.modo === "onnx" ? "YOLO ONNX" : "STUB (dev)"}
+              {result.modo === "onnx" ? "Modelo ONNX" : "Prueba, sin modelo"}
             </span>
           </div>
+
+          {result.modo !== "onnx" && (
+            <p role="alert" className="mb-2 rounded-xl border border-yellow-700 bg-yellow-900/30 px-3 py-2 text-xs text-yellow-200">
+              El modelo de detección no está cargado en este servidor: estos elementos son de prueba, no salen de tu foto.
+              Por eso no se ofrece calcular su APU.
+            </p>
+          )}
 
           {result.elementos_detectados.length === 0 ? (
             <p className="text-concrete-400 text-sm text-center py-4">
@@ -345,6 +362,7 @@ export default function DetectUpload() {
                 <div key={i}>
                   <ElementoCard
                     el={el}
+                    simulado={result.modo !== "onnx"}
                     onCalcular={(id) => {
                       if (loadingApu === id) return;
                       calcularAPU(id);
