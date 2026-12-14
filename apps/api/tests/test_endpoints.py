@@ -193,7 +193,8 @@ async def test_ask_timeout_llm_externo(client: AsyncClient):
         res = await client.post("/ask", json={"pregunta": "¿Qué dice la NSR-10 sobre columnas?"})
 
     assert res.status_code == 500
-    assert "Error en RAG" in res.json()["detail"]
+    assert "Error interno" in res.json()["detail"]
+    assert "Groq" not in res.json()["detail"]  # el detalle de la excepción queda en el log, no en la respuesta
 
 
 @pytest.mark.asyncio

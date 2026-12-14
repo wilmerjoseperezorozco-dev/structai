@@ -23,13 +23,39 @@ REFERENCIA_HISTORICA_AQUAI = ("RAS 2000 (Res. 1096/2000, derogada por la Res. 03
 # "funcionaban" solo por coincidencia de que Python 3.10+ ya resuelve
 # list/dict/X|None nativamente sin necesitar el future import de todos modos.
 
+import logging
+import os
+import re
 import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
 
+log = logging.getLogger(__name__)
+
+
+def _texto_sin_marcado(valor):
+    """ReportLab lee '<' y '&' dentro de un Paragraph como marcado (negrita, imágenes, enlaces). Los textos que llegan
+    en el cuerpo se escapan para que la memoria los imprima tal cual y nunca los interprete."""
+    if isinstance(valor, str):
+        return _escapar_xml(valor)
+    if isinstance(valor, dict):
+        return {(_escapar_xml(k) if isinstance(k, str) else k): _texto_sin_marcado(v) for k, v in valor.items()}
+    if isinstance(valor, list):
+        return [_texto_sin_marcado(v) for v in valor]
+    return valor
+
+
+def _borrar_temporal(ruta: str) -> None:
+    try:
+        os.remove(ruta)
+    except OSError:
+        pass
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
+from xml.sax.saxutils import escape as _escapar_xml
 
 # apps/api ya está en sys.path para cuando este módulo se importa (main.py lo
 # agrega antes de hacer `from routers.aquai import router`).
@@ -145,7 +171,8 @@ def endpoint_estaciones_ideam(
             departamento=departamento, municipio=municipio, limit=15
         )
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"IDEAM (datos.gov.co) no disponible: {e}")
+        log.warning("IDEAM (datos.gov.co) no disponible: %s", e)
+        raise HTTPException(status_code=502, detail="IDEAM (datos.gov.co) no disponible en este momento; intenta más tarde.")
     return {
         "municipio": municipio,
         "departamento": departamento,
@@ -181,7 +208,8 @@ def endpoint_precipitacion_ideam(
     try:
         obs = ideam_client.precipitacion_por_municipio(municipio, limit=limit)
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"IDEAM (datos.gov.co) no disponible: {e}")
+        log.warning("IDEAM (datos.gov.co) no disponible: %s", e)
+        raise HTTPException(status_code=502, detail="IDEAM (datos.gov.co) no disponible en este momento; intenta más tarde.")
     return {
         "municipio": municipio,
         "total_observaciones": len(obs),
@@ -220,7 +248,8 @@ def endpoint_caudal_ideam(
     try:
         registros = ideam_client.caudal_por_municipio(municipio, departamento)
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"IDEAM (bucket S3 público) no disponible: {e}")
+        log.warning("IDEAM (bucket S3 público) no disponible: %s", e)
+        raise HTTPException(status_code=502, detail="IDEAM (bucket S3 público) no disponible en este momento; intenta más tarde.")
     return {
         "municipio": municipio,
         "departamento": departamento,
@@ -317,10 +346,11 @@ def endpoint_memoria_pdf(request: Request, payload: dict, user: AuthenticatedUse
     Body: {"meta": {...datos del proyecto...}, "modulos": {...resultados calculados...}, "ingeniero": {...}}
     Ver packages/motor-aquai/src/pdf_memoria.py para el detalle de campos esperados.
     """
+    ruta = None
     try:
-        meta = payload.get("meta", {})
-        modulos = payload.get("modulos", {})
-        ingeniero = payload.get("ingeniero", {})
+        meta = _texto_sin_marcado(payload.get("meta", {}))
+        modulos = _texto_sin_marcado(payload.get("modulos", {}))
+        ingeniero = _texto_sin_marcado(payload.get("ingeniero", {}))
 
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False, prefix="aquai_memoria_") as tmp:
             ruta = tmp.name
@@ -332,13 +362,16 @@ def endpoint_memoria_pdf(request: Request, payload: dict, user: AuthenticatedUse
 
         motor_aquai_pdf.generar_memoria_pdf(meta, modulos, ruta, ingeniero)
 
-        nombre_archivo = (
-            f"AquAI_Memoria_{meta.get('municipio', 'proyecto').replace(' ', '_')}"
-            f"_{datetime.now().strftime('%Y%m%d')}.pdf"
-        )
+        # Solo letras ASCII, dígitos, _ y - en el nombre: el municipio llega del cliente y va a una cabecera HTTP.
+        municipio = re.sub(r"[^A-Za-z0-9_-]+", "_", str(payload.get("meta", {}).get("municipio") or "proyecto"))[:60]
+        nombre_archivo = f"AquAI_Memoria_{municipio}_{datetime.now().strftime('%Y%m%d')}.pdf"
         return FileResponse(
             path=ruta, media_type="application/pdf", filename=nombre_archivo,
             headers={"Content-Disposition": f'attachment; filename="{nombre_archivo}"'},
+            background=BackgroundTask(_borrar_temporal, ruta),
         )
     except Exception as ex:
-        raise HTTPException(status_code=500, detail=f"Error generando PDF: {str(ex)}")
+        if ruta:
+            _borrar_temporal(ruta)
+        log.error("Error generando la memoria PDF: %s", ex, exc_info=True)
+        raise HTTPException(status_code=500, detail="Error interno al generar la memoria PDF. Ya quedó registrado; intenta de nuevo.")

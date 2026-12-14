@@ -31,6 +31,7 @@ Wiring:
 
 import asyncio
 import io
+import math
 import os
 import sys
 import logging
@@ -40,6 +41,10 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Dict, Optional
 
+# OpenCV acepta por defecto imágenes de hasta 2^30 píxeles (unos 3 GB decodificada a color). Una foto de obra cabe
+# holgada en 100 MP; el tope se fija antes de que cualquier módulo importe cv2.
+os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", str(100_000_000))
+
 # ── Path setup: permite imports de packages/ desde apps/api ───────────────────
 ROOT = Path(__file__).resolve().parents[2]          # monorepo/
 sys.path.insert(0, str(ROOT / "packages" / "construdata"))
@@ -48,7 +53,7 @@ sys.path.insert(0, str(ROOT / "packages" / "contrato-motor"))
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, status
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from openai import APIConnectionError, APIStatusError, InternalServerError, RateLimitError
@@ -792,6 +797,10 @@ _CORS_ORIGINS = [
         "http://localhost:3000",
     ).split(",") if o.strip()
 ]
+# Con allow_credentials=True, un "*" en CORS_ORIGINS abriría la API a cualquier origen con credenciales: se descarta.
+if "*" in _CORS_ORIGINS:
+    log.error("CORS_ORIGINS contiene '*'; se ignora. Use orígenes explícitos.")
+    _CORS_ORIGINS = [o for o in _CORS_ORIGINS if o != "*"]
 
 app.add_middleware(
     CORSMiddleware,
@@ -1334,7 +1343,8 @@ _ultima_actualizacion_noticias = {"t": None}
 
 
 @app.post("/events", include_in_schema=False)
-def evento_programado() -> dict:
+@limiter.limit("12/minute")
+def evento_programado(request: Request) -> dict:
     """Invocación programada (EventBridge cada 5 min, infra/aws/mantener_caliente.sh). Lambda Web Adapter entrega aquí
     todo evento que no es HTTP (AWS_LWA_PASS_THROUGH_PATH, por defecto /events).
 
@@ -1745,7 +1755,7 @@ def ask_norma(request: Request, req: AskRequest):
             raise HTTPException(status_code=503, detail="Servicio de IA saturado temporalmente. Intenta de nuevo en unos minutos.")
         except Exception as e:
             log.error(f"Error RAG: {e}", exc_info=True, extra={"user_id": user.id, "endpoint": "/ask"})
-            raise HTTPException(status_code=500, detail=f"Error en RAG: {str(e)}")
+            raise HTTPException(status_code=500, detail="Error interno al responder la consulta. Ya quedó registrado; intenta de nuevo.")
 
         latencia = int((time.perf_counter() - t0) * 1000)
         _cache_ask.set(clave_cache, result)
@@ -1830,7 +1840,7 @@ def consultar_delegado(request: Request, req: ConsultarRequest):
             raise HTTPException(status_code=503, detail="Servicio de IA saturado temporalmente. Intenta de nuevo en unos minutos.")
         except Exception as e:
             log.error(f"Error en agente delegador: {e}", exc_info=True, extra={"user_id": user.id, "endpoint": "/consultar"})
-            raise HTTPException(status_code=500, detail=f"Error en agente delegador: {str(e)}")
+            raise HTTPException(status_code=500, detail="Error interno al responder la consulta. Ya quedó registrado; intenta de nuevo.")
 
         latencia = int((time.perf_counter() - t0) * 1000)
         _cache_consultar.set(clave_cache, result)
@@ -1962,6 +1972,8 @@ async def detect_structural(
             img_h, img_w = img.shape[:2]
             modo = "onnx"
         except Exception as e:
+            if "MAX_IMAGE_PIXELS" in str(e):
+                raise HTTPException(status_code=422, detail="La imagen tiene demasiados píxeles (máx. 100 megapíxeles).")
             log.error(f"Error inferencia ONNX: {e}", exc_info=True)
             detecciones, img_w, img_h = await run_in_threadpool(_detect_stub, img_bytes)
             modo = "stub_fallback"
@@ -2023,7 +2035,7 @@ def deform_analyze(request: Request, req: DeformRequest):
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         log.error(f"Error en análisis de deformación ({req.clase}): {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Error interno al calcular. Ya quedó registrado; intenta de nuevo.")
 
     if resultado is None:
         raise HTTPException(
@@ -2086,7 +2098,7 @@ def apu_list():
         items = listar_actividades()
     except Exception as e:
         log.error(f"Error listando APUs: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Error interno al calcular. Ya quedó registrado; intenta de nuevo.")
 
     resultado = [APUItem(**item) for item in items]
     _cache_apu_list.set("catalogo", resultado)
@@ -2156,7 +2168,7 @@ def apu_calculate(
         )
     except Exception as e:
         log.error(f"Error calculando APU {actividad_id}: {e}", exc_info=True, extra={"user_id": user.id, "endpoint": "/apu/calculate"})
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Error interno al calcular. Ya quedó registrado; intenta de nuevo.")
 
     registrar_apu_calculo(user.id, actividad_id, cantidad, desglose, proyecto_nombre)
     return desglose
@@ -2233,7 +2245,7 @@ def apu_calculate_dinamico(request: Request, body: APUCantidadesRequest):
             f"Error calculando APU dinámico: {e}", exc_info=True,
             extra={"user_id": user.id, "endpoint": "/apu/calculate-dinamico"}
         )
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Error interno al calcular. Ya quedó registrado; intenta de nuevo.")
 
     import datetime
     desglose = APUDesglose(
@@ -2275,6 +2287,9 @@ def _calcular_fila_apu(fila: dict) -> tuple[dict, Optional["APUDesglose"]]:
         if fila["modo"] == "catalogo":
             actividad_id = fila["actividad_id"]
             cantidad = fila["cantidad"]
+            # Mismo contrato que POST /apu/calculate (cantidad >= 0,01): un número negativo o no finito daría un presupuesto sin sentido.
+            if not (math.isfinite(cantidad) and cantidad >= 0.01):
+                raise ValueError("cantidad debe ser un número mayor o igual a 0,01")
             result = get_apu(actividad_id)
             if result is None:
                 raise ValueError(f"actividad_id '{actividad_id}' no existe en el catálogo (ver hoja Catalogo_APU)")
@@ -2585,7 +2600,8 @@ def noticias(request: Request, categoria: Optional[str] = None, limite: int = 10
 
 @app.get("/ask/route", tags=["Debug"])
 @app.get("/v1/ask/route", tags=["Debug"])
-def debug_route(q: str):
+@limiter.limit("30/minute")
+def debug_route(request: Request, q: str = Query(..., max_length=500)):
     """
     Muestra qué normas detectaría el router para una query dada.
     Útil para calibrar el KEYWORD_MAP.
