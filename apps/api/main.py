@@ -31,6 +31,7 @@ Wiring:
 
 import asyncio
 import io
+import math
 import os
 import sys
 import logging
@@ -1334,7 +1335,8 @@ _ultima_actualizacion_noticias = {"t": None}
 
 
 @app.post("/events", include_in_schema=False)
-def evento_programado() -> dict:
+@limiter.limit("12/minute")
+def evento_programado(request: Request) -> dict:
     """Invocación programada (EventBridge cada 5 min, infra/aws/mantener_caliente.sh). Lambda Web Adapter entrega aquí
     todo evento que no es HTTP (AWS_LWA_PASS_THROUGH_PATH, por defecto /events).
 
@@ -1745,7 +1747,7 @@ def ask_norma(request: Request, req: AskRequest):
             raise HTTPException(status_code=503, detail="Servicio de IA saturado temporalmente. Intenta de nuevo en unos minutos.")
         except Exception as e:
             log.error(f"Error RAG: {e}", exc_info=True, extra={"user_id": user.id, "endpoint": "/ask"})
-            raise HTTPException(status_code=500, detail=f"Error en RAG: {str(e)}")
+            raise HTTPException(status_code=500, detail="Error interno al responder la consulta. Ya quedó registrado; intenta de nuevo.")
 
         latencia = int((time.perf_counter() - t0) * 1000)
         _cache_ask.set(clave_cache, result)
@@ -1830,7 +1832,7 @@ def consultar_delegado(request: Request, req: ConsultarRequest):
             raise HTTPException(status_code=503, detail="Servicio de IA saturado temporalmente. Intenta de nuevo en unos minutos.")
         except Exception as e:
             log.error(f"Error en agente delegador: {e}", exc_info=True, extra={"user_id": user.id, "endpoint": "/consultar"})
-            raise HTTPException(status_code=500, detail=f"Error en agente delegador: {str(e)}")
+            raise HTTPException(status_code=500, detail="Error interno al responder la consulta. Ya quedó registrado; intenta de nuevo.")
 
         latencia = int((time.perf_counter() - t0) * 1000)
         _cache_consultar.set(clave_cache, result)
@@ -2275,6 +2277,9 @@ def _calcular_fila_apu(fila: dict) -> tuple[dict, Optional["APUDesglose"]]:
         if fila["modo"] == "catalogo":
             actividad_id = fila["actividad_id"]
             cantidad = fila["cantidad"]
+            # Mismo contrato que POST /apu/calculate (cantidad >= 0,01): un número negativo o no finito daría un presupuesto sin sentido.
+            if not (math.isfinite(cantidad) and cantidad >= 0.01):
+                raise ValueError("cantidad debe ser un número mayor o igual a 0,01")
             result = get_apu(actividad_id)
             if result is None:
                 raise ValueError(f"actividad_id '{actividad_id}' no existe en el catálogo (ver hoja Catalogo_APU)")

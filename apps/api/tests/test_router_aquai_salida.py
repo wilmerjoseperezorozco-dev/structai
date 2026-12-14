@@ -103,3 +103,19 @@ def test_memoria_pdf_declarada_como_archivo(cliente):
     esquema.include_router(ra.router)
     contenido = esquema.openapi()["paths"]["/aquai/reporte/memoria"]["post"]["responses"]["200"]["content"]
     assert list(contenido) == ["application/pdf"]
+
+
+def test_memoria_pdf_imprime_el_marcado_como_texto_y_sanea_el_nombre(cliente):
+    """Un texto con etiquetas de ReportLab se imprime tal cual: el servidor nunca intenta cargar el recurso."""
+    marcado = '<img src="http://127.0.0.1:9/x.png"/> Soledad & cía'
+    r = cliente.post("/aquai/reporte/memoria", json={
+        "meta": {"municipio": marcado}, "modulos": {"notas": [marcado]}, "ingeniero": {"nombre": marcado},
+    })
+    assert r.status_code == 200 and r.content[:4] == b"%PDF"
+    nombre = r.headers["content-disposition"].split("filename=")[1]
+    assert "<" not in nombre and '"' not in nombre.strip('"') and "/" not in nombre
+
+
+def test_texto_sin_marcado_escapa_claves_y_listas_anidadas():
+    limpio = ra._texto_sin_marcado({"a<b": ["<i>x</i>", {"c": "&"}], "n": 3})
+    assert limpio == {"a&lt;b": ["&lt;i&gt;x&lt;/i&gt;", {"c": "&amp;"}], "n": 3}
