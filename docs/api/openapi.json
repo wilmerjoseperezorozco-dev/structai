@@ -26095,6 +26095,7 @@
       "name": "q",
       "required": true,
       "schema": {
+       "maxLength": 500,
        "title": "Q",
        "type": "string"
       }
@@ -30604,6 +30605,7 @@
       "name": "q",
       "required": true,
       "schema": {
+       "maxLength": 500,
        "title": "Q",
        "type": "string"
       }

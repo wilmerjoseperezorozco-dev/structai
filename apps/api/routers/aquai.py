@@ -23,10 +23,13 @@ REFERENCIA_HISTORICA_AQUAI = ("RAS 2000 (Res. 1096/2000, derogada por la Res. 03
 # "funcionaban" solo por coincidencia de que Python 3.10+ ya resuelve
 # list/dict/X|None nativamente sin necesitar el future import de todos modos.
 
+import logging
 import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
+
+log = logging.getLogger(__name__)
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
@@ -145,7 +148,8 @@ def endpoint_estaciones_ideam(
             departamento=departamento, municipio=municipio, limit=15
         )
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"IDEAM (datos.gov.co) no disponible: {e}")
+        log.warning("IDEAM (datos.gov.co) no disponible: %s", e)
+        raise HTTPException(status_code=502, detail="IDEAM (datos.gov.co) no disponible en este momento; intenta más tarde.")
     return {
         "municipio": municipio,
         "departamento": departamento,
@@ -181,7 +185,8 @@ def endpoint_precipitacion_ideam(
     try:
         obs = ideam_client.precipitacion_por_municipio(municipio, limit=limit)
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"IDEAM (datos.gov.co) no disponible: {e}")
+        log.warning("IDEAM (datos.gov.co) no disponible: %s", e)
+        raise HTTPException(status_code=502, detail="IDEAM (datos.gov.co) no disponible en este momento; intenta más tarde.")
     return {
         "municipio": municipio,
         "total_observaciones": len(obs),
@@ -220,7 +225,8 @@ def endpoint_caudal_ideam(
     try:
         registros = ideam_client.caudal_por_municipio(municipio, departamento)
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"IDEAM (bucket S3 público) no disponible: {e}")
+        log.warning("IDEAM (bucket S3 público) no disponible: %s", e)
+        raise HTTPException(status_code=502, detail="IDEAM (bucket S3 público) no disponible en este momento; intenta más tarde.")
     return {
         "municipio": municipio,
         "departamento": departamento,

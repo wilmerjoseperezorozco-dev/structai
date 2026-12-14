@@ -48,7 +48,7 @@ sys.path.insert(0, str(ROOT / "packages" / "contrato-motor"))
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, status
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from openai import APIConnectionError, APIStatusError, InternalServerError, RateLimitError
@@ -2023,7 +2023,7 @@ def deform_analyze(request: Request, req: DeformRequest):
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         log.error(f"Error en análisis de deformación ({req.clase}): {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Error interno al calcular. Ya quedó registrado; intenta de nuevo.")
 
     if resultado is None:
         raise HTTPException(
@@ -2086,7 +2086,7 @@ def apu_list():
         items = listar_actividades()
     except Exception as e:
         log.error(f"Error listando APUs: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Error interno al calcular. Ya quedó registrado; intenta de nuevo.")
 
     resultado = [APUItem(**item) for item in items]
     _cache_apu_list.set("catalogo", resultado)
@@ -2156,7 +2156,7 @@ def apu_calculate(
         )
     except Exception as e:
         log.error(f"Error calculando APU {actividad_id}: {e}", exc_info=True, extra={"user_id": user.id, "endpoint": "/apu/calculate"})
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Error interno al calcular. Ya quedó registrado; intenta de nuevo.")
 
     registrar_apu_calculo(user.id, actividad_id, cantidad, desglose, proyecto_nombre)
     return desglose
@@ -2233,7 +2233,7 @@ def apu_calculate_dinamico(request: Request, body: APUCantidadesRequest):
             f"Error calculando APU dinámico: {e}", exc_info=True,
             extra={"user_id": user.id, "endpoint": "/apu/calculate-dinamico"}
         )
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Error interno al calcular. Ya quedó registrado; intenta de nuevo.")
 
     import datetime
     desglose = APUDesglose(
@@ -2585,7 +2585,8 @@ def noticias(request: Request, categoria: Optional[str] = None, limite: int = 10
 
 @app.get("/ask/route", tags=["Debug"])
 @app.get("/v1/ask/route", tags=["Debug"])
-def debug_route(q: str):
+@limiter.limit("30/minute")
+def debug_route(request: Request, q: str = Query(..., max_length=500)):
     """
     Muestra qué normas detectaría el router para una query dada.
     Útil para calibrar el KEYWORD_MAP.
