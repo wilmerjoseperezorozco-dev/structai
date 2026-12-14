@@ -166,7 +166,7 @@ export function SeccionCatalogo() {
 }
 
 // ── DVT: hipótesis registradas ──────────────────────────────────────────────────────────────────────────────────
-const VEREDICTO: Record<string, string> = {
+export const VEREDICTO: Record<string, string> = {
   CONFIRMADA: "Confirmada",
   NO_CONFIRMADA: "No confirmada",
   EN_CONTRA: "En contra",

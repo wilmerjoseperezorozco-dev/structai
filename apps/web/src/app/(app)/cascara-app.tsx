@@ -3,39 +3,11 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { LayoutDashboard, Calculator, BookOpen, FolderOpen, User, Loader2, Droplets, Mountain, Route, LineChart, Plug, Home } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import clsx from "clsx";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-
-// Lanzamiento piloto (2026-08): navegación enfocada en NSR-10/NTC/SGSST +
-// APU para no dispersar el feedback de los primeros 100 usuarios de
-// prueba. AquAI/GeoPot/Vías/Gerencia siguen 100% funcionales (código,
-// rutas y datos intactos, verificados end-to-end) — solo se ocultan de
-// esta barra. Reactivar: cambiar SOLO_ENFOQUE_PILOTO a false.
-const SOLO_ENFOQUE_PILOTO = true;
-const RUTAS_OCULTAS_EN_PILOTO = new Set(["/aquai", "/geopot", "/vias", "/gerencia", "/priorizacion"]);
-
-const NAV_ITEMS_COMPLETO = [
-  { href: "/dashboard", label: "Inicio", icon: LayoutDashboard },
-  { href: "/apu", label: "APU", icon: Calculator },
-  { href: "/aquai", label: "AquAI", icon: Droplets },
-  { href: "/geopot", label: "GeoPot", icon: Mountain },
-  { href: "/vias", label: "Vías", icon: Route },
-  { href: "/gerencia", label: "Gerencia", icon: LineChart },
-  { href: "/priorizacion", label: "Vivienda", icon: Home },
-  { href: "/nsr10", label: "NSR-10", icon: BookOpen },
-  { href: "/proyectos", label: "Proyectos", icon: FolderOpen },
-  // Fuera del enfoque de motores del piloto (issue #78) -- es una
-  // función de cuenta/integración, mismo tipo que Perfil, no un motor de
-  // dominio nuevo -- se mantiene visible aunque SOLO_ENFOQUE_PILOTO=true.
-  { href: "/integraciones", label: "Integraciones", icon: Plug },
-  { href: "/perfil", label: "Perfil", icon: User },
-];
-
-const NAV_ITEMS = SOLO_ENFOQUE_PILOTO
-  ? NAV_ITEMS_COMPLETO.filter((item) => !RUTAS_OCULTAS_EN_PILOTO.has(item.href))
-  : NAV_ITEMS_COMPLETO;
+import { NAV_ITEMS } from "@/lib/navegacion";
 
 export default function CascaraApp({ children }: { children: React.ReactNode }) {
   const router = useRouter();

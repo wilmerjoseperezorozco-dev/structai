@@ -172,7 +172,8 @@ function Dibujo({ luz, wu, Mu, phiMn, b, h, n, dBarra, cumpleFlexion }: {
   );
 }
 
-export function CalculadoraViga() {
+// compacta: versión para Inicio con sesión (sin márgenes de página y con un texto más corto).
+export function CalculadoraViga({ compacta = false }: { compacta?: boolean }) {
   const { calcular, error, reintentar } = useViga();
   const [luz, setLuz] = useState(5.5);
   const [muerta, setMuerta] = useState(10);
@@ -191,19 +192,25 @@ export function CalculadoraViga() {
   const dBarra = { 4: 12.7, 5: 15.9, 6: 19.1, 7: 22.2, 8: 25.4 }[barra] ?? 15.9;
 
   return (
-    <section aria-labelledby="titulo-calculadora" className="mx-auto max-w-6xl px-5 py-12">
-      <div className="mb-6 max-w-2xl">
-        <h2 id="titulo-calculadora" className="font-display text-3xl font-semibold text-navy-900">
-          Calcula una viga aquí mismo
+    <section aria-labelledby="titulo-calculadora" className={compacta ? "" : "mx-auto max-w-6xl px-5 py-12"}>
+      <div className={compacta ? "mb-3" : "mb-6 max-w-2xl"}>
+        <h2 id="titulo-calculadora" className={compacta ? "text-base font-semibold text-navy-900" : "font-display text-3xl font-semibold text-navy-900"}>
+          {compacta ? "Prueba el motor de vigas" : "Calcula una viga aquí mismo"}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-concrete-300">
-          Mueve la luz, las cargas o el refuerzo. El cálculo corre en tu navegador: es el motor de vigas de StructAI
-          escrito en C++ y compilado a WebAssembly, comprobado contra el motor original en Python en cada cambio. El
-          modelo es una viga rectangular simplemente apoyada, con carga uniforme y una capa de barras inferiores.
-        </p>
+        {compacta ? (
+          <p className="mt-1 text-xs leading-relaxed text-concrete-400">
+            Viga rectangular simplemente apoyada. Mueve la luz, las cargas o el refuerzo: el cálculo corre en tu navegador.
+          </p>
+        ) : (
+          <p className="mt-2 text-sm leading-relaxed text-concrete-300">
+            Mueve la luz, las cargas o el refuerzo. El cálculo corre en tu navegador: es el motor de vigas de StructAI
+            escrito en C++ y compilado a WebAssembly, comprobado contra el motor original en Python en cada cambio. El
+            modelo es una viga rectangular simplemente apoyada, con carga uniforme y una capa de barras inferiores.
+          </p>
+        )}
       </div>
 
-      <div className="grid gap-6 rounded-2xl border border-concrete-700 bg-concrete-800 p-5 lg:grid-cols-[17rem_1fr]">
+      <div className={clsx("grid gap-6 rounded-2xl border border-concrete-700 bg-concrete-800", compacta ? "p-4 md:grid-cols-[15rem_1fr]" : "p-5 lg:grid-cols-[17rem_1fr]")}>
         <div className="space-y-4">
           <Control etiqueta="Luz" valor={luz} min={2} max={10} paso={0.1} unidad="m" onChange={setLuz} />
           <Control etiqueta="Carga muerta de servicio, sin peso propio" valor={muerta} min={0} max={60} paso={1} unidad="kN/m" onChange={setMuerta} />

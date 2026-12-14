@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Calculator, BookOpen, FolderOpen, TrendingUp, ChevronRight, MessageSquare, Scan } from "lucide-react";
+import { Calculator, Boxes, FolderOpen, TrendingUp, ChevronRight, MessageSquare, Scan } from "lucide-react";
 import Link from "next/link";
+import { CalculadoraViga } from "@/components/CalculadoraViga";
+import { VEREDICTO } from "@/components/portada/Secciones";
+import catalogo from "@/data/motores.json";
+import hipotesis from "@/data/hipotesis.json";
 import { PLANES, formatCOP } from "@/lib/freemium";
 import { supabase, type UserPlan } from "@/lib/supabase";
 
@@ -19,6 +23,9 @@ function textoPlan(plan: UserPlan): string {
   }
   return `Plan ${PLANES[plan].nombre}: sin cupo mensual de APU ni de consultas`;
 }
+
+// Cifras generadas (scripts/inventario/, comprobadas en CI): no se escriben a mano para que Inicio no se atrase.
+const PRUEBAS = catalogo.motores.reduce((s, m) => s + m.pruebas, 0);
 
 const ACCESOS_RAPIDOS = [
   {
@@ -43,10 +50,10 @@ const ACCESOS_RAPIDOS = [
     bg: "bg-purple-900/30 border-purple-700/40",
   },
   {
-    href: "/nsr10",
-    icon: <BookOpen size={22} className="text-orange-400" />,
-    titulo: "NSR-10",
-    sub: "11 títulos · Consulta rápida",
+    href: "/catalogo",
+    icon: <Boxes size={22} className="text-orange-400" />,
+    titulo: "Motores",
+    sub: `${catalogo.motores.length} motores · ${PRUEBAS.toLocaleString("es-CO")} pruebas automáticas`,
     bg: "bg-orange-900/30 border-orange-700/40",
   },
   {
@@ -105,6 +112,9 @@ export default function DashboardPage() {
         {plan && <p className="text-xs text-concrete-400 mt-0.5">{textoPlan(plan)}</p>}
       </div>
 
+      {/* Un cálculo real al entrar: el motor de vigas compilado a WebAssembly, sin gastar cupo ni llamar a la API. */}
+      <CalculadoraViga compacta />
+
       {/* Accesos rápidos */}
       <div className="space-y-3">
         <p className="text-xs font-semibold text-concrete-400 uppercase tracking-widest">Accesos rápidos</p>
@@ -123,6 +133,37 @@ export default function DashboardPage() {
           </Link>
         ))}
       </div>
+
+      {/* Lo último que se comprobó, con su veredicto aunque salga en contra. */}
+      <section aria-labelledby="titulo-comprobado" className="space-y-2">
+        <div>
+          <h2 id="titulo-comprobado" className="text-sm font-semibold text-concrete-100">Lo último que comprobamos</h2>
+          <p className="text-xs text-concrete-500">
+            {hipotesis.confirmadas} de {hipotesis.total} hipótesis confirmadas. Las que salen en contra también se publican.
+          </p>
+        </div>
+        <ul className="divide-y divide-concrete-700 rounded-2xl border border-concrete-700">
+          {hipotesis.ultimas.slice(0, 3).map((h) => (
+            <li key={h.id} className="px-4 py-3">
+              <p className={h.adversa ? "text-xs font-semibold text-[#B4530C]" : "text-xs font-semibold text-navy-700"}>
+                {VEREDICTO[h.veredicto] ?? h.veredicto}
+              </p>
+              <p className="mt-0.5 text-xs leading-relaxed text-concrete-300">
+                {h.titulo}
+                {h.issue && (
+                  <>
+                    {" "}
+                    <a href={h.issue} target="_blank" rel="noopener noreferrer"
+                      className="whitespace-nowrap text-concrete-500 underline underline-offset-4 hover:text-navy-700">
+                      ver registro
+                    </a>
+                  </>
+                )}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {/* Upgrade CTA — oculto durante el piloto de acceso abierto, ver nota arriba */}
       {MOSTRAR_UPGRADE_CTA && plan === "free" && (
