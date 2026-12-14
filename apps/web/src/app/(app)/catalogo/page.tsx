@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { BookOpen, ChevronRight, Plug, Search } from "lucide-react";
 import catalogo from "@/data/motores.json";
@@ -98,8 +99,14 @@ function FichaMotor({ m }: { m: Motor }) {
   );
 }
 
-export default function MotoresPage() {
+function ContenidoCatalogo() {
   const [q, setQ] = useState("");
+  // La paleta Ctrl+K abre /catalogo?q=<motor> para un motor sin pantalla propia (también estando ya aquí).
+  const params = useSearchParams();
+  useEffect(() => {
+    const desdeUrl = params.get("q");
+    if (desdeUrl !== null) setQ(desdeUrl);
+  }, [params]);
   const grupos = useMemo(() => agrupar(MOTORES.filter((m) => coincide(m, q.trim()))), [q]);
   const visibles = grupos.reduce((s, g) => s + g.motores.length, 0);
 
@@ -171,5 +178,14 @@ export default function MotoresPage() {
         </Link>
       </div>
     </div>
+  );
+}
+
+// useSearchParams necesita un límite de Suspense para que la página se pueda prerenderizar.
+export default function MotoresPage() {
+  return (
+    <Suspense fallback={null}>
+      <ContenidoCatalogo />
+    </Suspense>
   );
 }
