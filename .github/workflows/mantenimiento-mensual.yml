@@ -25,7 +25,7 @@ jobs:
         run: |
           set +e
           fallos=""
-          for s in registro_motores matriz_coherencia catalogo_motores changelog_web variables_entorno seo_web; do
+          for s in registro_motores matriz_coherencia catalogo_motores changelog_web hipotesis_web variables_entorno seo_web; do
             python scripts/inventario/$s.py --verificar > "salida_$s.txt" 2>&1 || fallos="$fallos $s"
           done
           python scripts/inventario/metricas_publicas.py > metricas.md
