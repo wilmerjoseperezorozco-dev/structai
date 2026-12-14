@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Search, BookOpen, ChevronRight } from "lucide-react";
-import { TITULOS_NSR10, TOTAL_FRAGMENTOS_NSR10, type TituloNSR } from "@/lib/nsr10";
+import { TITULOS_NSR10, type TituloNSR } from "@/lib/nsr10";
+import Link from "next/link";
 import clsx from "clsx";
 
 const COLOR_MAP: Record<string, string> = {
@@ -68,18 +69,18 @@ function TituloCard({ titulo, expanded, onToggle }: {
       {expanded && (
         <div className="border-t border-current/20 px-4 pb-3 pt-2 space-y-1.5">
           {titulo.capitulos.map((cap) => (
-            <button
+            // Cada capítulo abre el chat con una pregunta sobre él ya escrita (no la envía: el usuario la revisa).
+            <Link
               key={cap.id}
-              className="w-full flex items-center justify-between text-left px-3 py-2 rounded-xl bg-concrete-900/60 hover:bg-concrete-800 transition"
+              href={`/?tab=chat&pregunta=${encodeURIComponent(`¿Qué exige la NSR-10 en el capítulo ${cap.codigo} (${cap.nombre})? Cita los numerales.`)}`}
+              className="w-full flex items-center justify-between text-left px-3 py-2 rounded-xl bg-concrete-900/60 hover:bg-concrete-800 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400"
             >
               <div>
                 <span className="text-xs font-mono text-concrete-400 mr-2">{cap.codigo}</span>
                 <span className="text-sm text-concrete-200">{cap.nombre}</span>
               </div>
-              <span className="text-xs text-concrete-500 flex-shrink-0 ml-2 tabular-nums">
-                {cap.articulos_count} fragmentos
-              </span>
-            </button>
+              <span className="text-xs text-concrete-500 flex-shrink-0 ml-2">Preguntar</span>
+            </Link>
           ))}
         </div>
       )}
@@ -91,11 +92,14 @@ export default function NSR10Page() {
   const [query, setQuery] = useState("");
   const [expandido, setExpandido] = useState<string | null>(null);
 
-  const filtrados = query.trim()
+  // Busca en nombres, descripciones y códigos de capítulo («C.21», «h.4»). Con un solo resultado se despliega solo.
+  const q = query.trim().toLowerCase();
+  const filtrados = q
     ? TITULOS_NSR10.filter((t) =>
-        t.nombre.toLowerCase().includes(query.toLowerCase()) ||
-        t.descripcion.toLowerCase().includes(query.toLowerCase()) ||
-        t.capitulos.some((c) => c.nombre.toLowerCase().includes(query.toLowerCase()))
+        t.letra.toLowerCase() === q ||
+        t.nombre.toLowerCase().includes(q) ||
+        t.descripcion.toLowerCase().includes(q) ||
+        t.capitulos.some((c) => c.nombre.toLowerCase().includes(q) || c.codigo.toLowerCase().startsWith(q))
       )
     : TITULOS_NSR10;
 
@@ -107,7 +111,7 @@ export default function NSR10Page() {
           <Search size={15} className="text-concrete-500 flex-shrink-0" />
           <input
             type="search"
-            placeholder="Buscar título, capítulo o artículo NSR-10…"
+            placeholder="Buscar un título o capítulo, por ejemplo C.21…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="flex-1 bg-transparent text-sm text-concrete-50 placeholder:text-concrete-500 outline-none"
@@ -116,7 +120,7 @@ export default function NSR10Page() {
         <div className="flex items-center gap-2 mt-2">
           <BookOpen size={11} className="text-concrete-500 flex-shrink-0" />
           <span className="text-xs text-concrete-500 tabular-nums">
-            NSR-10 · {TITULOS_NSR10.length} títulos · {TOTAL_FRAGMENTOS_NSR10.toLocaleString("es-CO")} fragmentos verbatim reales
+            NSR-10, {TITULOS_NSR10.length} títulos. Toca un capítulo para preguntarle al asistente.
           </span>
         </div>
       </div>
@@ -132,7 +136,7 @@ export default function NSR10Page() {
           <TituloCard
             key={titulo.id}
             titulo={titulo}
-            expanded={expandido === titulo.id}
+            expanded={expandido === titulo.id || (q !== "" && filtrados.length === 1)}
             onToggle={() => setExpandido(expandido === titulo.id ? null : titulo.id)}
           />
         ))}

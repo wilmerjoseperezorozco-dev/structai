@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FolderOpen, Calculator, Loader2, AlertCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -32,6 +33,17 @@ export default function ProyectosPage() {
     let cancelled = false;
 
     async function load() {
+      try {
+        await cargar();
+      } catch {
+        if (!cancelled) {
+          setError("No se pudieron cargar tus proyectos. Revisa tu conexión y recarga la página.");
+          setLoading(false);
+        }
+      }
+    }
+
+    async function cargar() {
       const { data: session } = await supabase.auth.getSession();
       const userId = session.session?.user.id;
       // Bug real encontrado en el repaso general 2026-08-26: este early
@@ -71,6 +83,17 @@ export default function ProyectosPage() {
 
   const vacio = !loading && !error && apus.length === 0;
 
+  // Agrupa por nombre de proyecto, en el orden del APU más reciente de cada uno; los que no tienen nombre (por
+  // ejemplo, los del lote Excel) van juntos al final.
+  const SIN_PROYECTO = "Sin proyecto";
+  const grupos = Array.from(
+    apus.reduce((m, a) => {
+      const k = a.proyecto_nombre?.trim() || SIN_PROYECTO;
+      m.set(k, [...(m.get(k) ?? []), a]);
+      return m;
+    }, new Map<string, ApuCalculo[]>())
+  ).sort(([a], [b]) => (a === SIN_PROYECTO ? 1 : 0) - (b === SIN_PROYECTO ? 1 : 0));
+
   return (
     <div className="flex flex-col gap-6 px-4 py-6">
       <div>
@@ -97,23 +120,27 @@ export default function ProyectosPage() {
         <div className="text-center py-16 text-concrete-500 text-sm">
           Todavía no tienes APU calculados.
           <br />
-          Empieza desde <span className="text-brand-400">Calcular APU</span> y asígnale un nombre de proyecto
-          para agruparlos aquí.
+          <Link href="/apu" className="text-brand-400 underline underline-offset-4 hover:text-brand-300">
+            Calcula tu primer APU
+          </Link>{" "}
+          y ponle un nombre de proyecto para agruparlo aquí.
         </div>
       )}
 
-      {apus.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs font-semibold text-brand-400 uppercase tracking-wide">APU calculados</p>
-          {apus.map((a) => (
+      {grupos.map(([proyecto, filas]) => (
+        <section key={proyecto} className="space-y-2" aria-label={proyecto}>
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-xs font-semibold text-brand-400 uppercase tracking-wide">{proyecto}</p>
+            <p className="text-xs text-concrete-400 tabular-nums">
+              {filas.length} APU · total {formatCOP(filas.reduce((t, a) => t + a.precio_unitario * a.cantidad, 0))}
+            </p>
+          </div>
+          {filas.map((a) => (
             <div key={a.id} className="bg-concrete-800 border border-concrete-700 rounded-xl p-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-xs font-mono text-brand-300">{a.actividad_id}</p>
                   <p className="text-sm text-concrete-100 leading-snug">{a.descripcion}</p>
-                  {a.proyecto_nombre && (
-                    <p className="text-xs text-concrete-500 mt-0.5">{a.proyecto_nombre}</p>
-                  )}
                 </div>
                 <div className="text-right flex-shrink-0">
                   <p className="text-sm font-bold text-concrete-50 tabular-nums">{formatCOP(a.precio_unitario)}</p>
@@ -122,8 +149,8 @@ export default function ProyectosPage() {
               </div>
             </div>
           ))}
-        </div>
-      )}
+        </section>
+      ))}
     </div>
   );
 }

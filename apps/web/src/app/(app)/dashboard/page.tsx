@@ -1,8 +1,24 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Calculator, BookOpen, FolderOpen, TrendingUp, ChevronRight, MessageSquare, Scan } from "lucide-react";
 import Link from "next/link";
 import { PLANES, formatCOP } from "@/lib/freemium";
+import { supabase, type UserPlan } from "@/lib/supabase";
+
+// Saludo según la hora de Colombia, no un «Buenos días» fijo.
+function saludo(): string {
+  const h = Number(new Intl.DateTimeFormat("es-CO", { hour: "numeric", hourCycle: "h23", timeZone: "America/Bogota" }).format(new Date()));
+  return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
+}
+
+// Cupos reales del plan: los mismos que aplica la API (LIMITE_* en apps/api/main.py, espejados en lib/freemium.ts).
+function textoPlan(plan: UserPlan): string {
+  if (plan === "free") {
+    return `Plan Gratis: ${PLANES.free.apu_por_mes} cálculos de APU y ${PLANES.free.consultas_por_mes} consultas al mes`;
+  }
+  return `Plan ${PLANES[plan].nombre}: sin cupo mensual de APU ni de consultas`;
+}
 
 const ACCESOS_RAPIDOS = [
   {
@@ -23,7 +39,7 @@ const ACCESOS_RAPIDOS = [
     href: "/?tab=detect",
     icon: <Scan size={22} className="text-purple-400" />,
     titulo: "Detección foto",
-    sub: "Elementos estructurales · YOLO",
+    sub: "Elementos estructurales en una foto",
     bg: "bg-purple-900/30 border-purple-700/40",
   },
   {
@@ -42,6 +58,8 @@ const ACCESOS_RAPIDOS = [
   },
 ];
 
+// Reactivado 2026-08-01 (historia; desde la auditoría de 2026-12-14 el CTA solo se muestra al plan Gratis y solo
+// menciona lo que Pro de verdad cambia: cupos y proyectos. No hay exportación PDF en la app con sesión todavía).
 // Reactivado 2026-08-01: estaba oculto porque decía "APU ilimitados" justo
 // debajo del saludo que dice "sin límite de cálculos durante esta prueba"
 // (se contradecían) y porque Wompi no estaba conectado ("Ver planes" no
@@ -52,14 +70,39 @@ const ACCESOS_RAPIDOS = [
 const MOSTRAR_UPGRADE_CTA = true;
 
 export default function DashboardPage() {
+  const [plan, setPlan] = useState<UserPlan | null>(null);
+  const [nombre, setNombre] = useState<string | null>(null);
+  const [hola, setHola] = useState("Hola");
+
+  useEffect(() => {
+    setHola(saludo());
+    let cancelado = false;
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        const uid = data.session?.user.id;
+        if (!uid) return;
+        const { data: perfil } = await supabase.from("profiles").select("plan, nombre").eq("id", uid).maybeSingle();
+        if (cancelado || !perfil) return;
+        setPlan((perfil.plan as UserPlan) ?? "free");
+        setNombre(perfil.nombre ?? null);
+      } catch {
+        // Sin perfil no se muestra el plan; el resto de Inicio funciona igual.
+      }
+    })();
+    return () => {
+      cancelado = true;
+    };
+  }, []);
+
   return (
     <div className="flex flex-col gap-6 px-4 py-6">
 
       {/* Saludo */}
       <div>
-        <p className="text-xs text-concrete-500 uppercase tracking-widest mb-1">Buenos días</p>
-        <h2 className="text-xl font-bold text-concrete-50">Ingeniero</h2>
-        <p className="text-xs text-concrete-400 mt-0.5">Acceso abierto — sin límite de cálculos durante esta prueba</p>
+        <p className="text-xs text-concrete-500 mb-1">{hola}</p>
+        <h2 className="text-xl font-bold text-concrete-50">{nombre || "Ingeniero"}</h2>
+        {plan && <p className="text-xs text-concrete-400 mt-0.5">{textoPlan(plan)}</p>}
       </div>
 
       {/* Accesos rápidos */}
@@ -82,14 +125,14 @@ export default function DashboardPage() {
       </div>
 
       {/* Upgrade CTA — oculto durante el piloto de acceso abierto, ver nota arriba */}
-      {MOSTRAR_UPGRADE_CTA && (
+      {MOSTRAR_UPGRADE_CTA && plan === "free" && (
         <div className="bg-brand-950 border border-brand-700/50 rounded-2xl p-4">
           <div className="flex items-start gap-3">
             <TrendingUp size={20} className="text-brand-400 mt-0.5 flex-shrink-0" />
             <div className="flex-1">
               <p className="text-sm font-semibold text-concrete-50">Activa Pro por {formatCOP(PLANES.pro.precio_mes)}/mes</p>
               <p className="text-xs text-concrete-400 mt-0.5">
-                PDF trazable · Proyectos ilimitados · Seguridad industrial
+                Cálculos de APU y consultas sin cupo mensual, y proyectos ilimitados
               </p>
             </div>
           </div>

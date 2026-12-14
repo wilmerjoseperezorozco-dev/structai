@@ -27,11 +27,25 @@ export default function PerfilPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  // Consultas del mes contadas igual que la API (filas de consultas_history desde el día 1 en UTC). La columna
+  // profiles.consultas_mes no se actualiza y mostraba siempre 0.
+  const [consultasMes, setConsultasMes] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
+      try {
+        await cargar();
+      } catch {
+        if (!cancelled) {
+          setError("No se pudo verificar tu sesión. Recarga la página o vuelve a iniciar sesión.");
+          setLoading(false);
+        }
+      }
+    }
+
+    async function cargar() {
       const { data: session } = await supabase.auth.getSession();
       const user = session.session?.user;
       // Bug real encontrado en el repaso general 2026-08-26: este early
@@ -52,7 +66,16 @@ export default function PerfilPage() {
         .eq("id", user.id)
         .maybeSingle();
 
+      const ahora = new Date();
+      const inicioMes = new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), 1)).toISOString();
+      const { count } = await supabase
+        .from("consultas_history")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .gte("created_at", inicioMes);
+
       if (cancelled) return;
+      setConsultasMes(count ?? null);
 
       // Bug real encontrado el mismo día: antes se descartaba `error` de la
       // respuesta y siempre caía en silencio al perfil "free" por defecto,
@@ -82,10 +105,18 @@ export default function PerfilPage() {
     };
   }, []);
 
+  // Solo redirige si el cierre de sesión se confirmó; si falla, lo dice y deja reintentar.
   const handleLogout = async () => {
     setSigningOut(true);
-    await supabase.auth.signOut();
-    router.replace("/login");
+    setError(null);
+    try {
+      const { error: salirError } = await supabase.auth.signOut();
+      if (salirError) throw salirError;
+      router.replace("/login");
+    } catch {
+      setError("No se pudo cerrar la sesión. Revisa tu conexión e inténtalo de nuevo.");
+      setSigningOut(false);
+    }
   };
 
   if (loading) {
@@ -109,6 +140,12 @@ export default function PerfilPage() {
         </div>
       </div>
 
+      {error && (
+        <p role="alert" className="rounded-xl border border-red-800/60 bg-red-950/40 px-3 py-2 text-xs text-red-300">
+          {error}
+        </p>
+      )}
+
       <div className="bg-concrete-800 border border-concrete-700 rounded-2xl p-4 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs text-concrete-400">Plan</span>
@@ -119,7 +156,13 @@ export default function PerfilPage() {
         </div>
         <div className="flex items-center justify-between">
           <span className="text-xs text-concrete-400">Consultas este mes</span>
-          <span className="text-sm text-concrete-200 tabular-nums">{perfil?.consultas_mes ?? 0}</span>
+          <span className="text-sm text-concrete-200 tabular-nums">
+            {consultasMes === null
+              ? "—"
+              : perfil?.plan === "free"
+                ? `${consultasMes} de ${PLANES.free.consultas_por_mes}`
+                : consultasMes}
+          </span>
         </div>
         {perfil?.empresa && (
           <div className="flex items-center justify-between">
@@ -127,10 +170,12 @@ export default function PerfilPage() {
             <span className="text-sm text-concrete-200">{perfil.empresa}</span>
           </div>
         )}
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-concrete-400">Ciudad</span>
-          <span className="text-sm text-concrete-200">{perfil?.ciudad ?? "Barranquilla"}</span>
-        </div>
+        {perfil?.ciudad && (
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-concrete-400">Ciudad</span>
+            <span className="text-sm text-concrete-200">{perfil.ciudad}</span>
+          </div>
+        )}
       </div>
 
       {perfil?.plan === "free" && (
