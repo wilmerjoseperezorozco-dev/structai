@@ -69,6 +69,6 @@ La fase 2 cubrió **toda** la población: 126 preguntas con prompt distinto × 2
   - discordantes: 3 a favor de local y 2 a favor de RPC; McNemar exacto p = 1,00;
   - diferencia local − RPC = **+0,7 pts, IC95 [−2,2, +3,6]**.
 - **Decisión según la regla:** el IC cruza 0, así que **no se detecta diferencia con este n**. El efecto mínimo detectable con 80 % de potencia es de unos ±4,5 pts. No se afirma equivalencia.
-- **No hay regresión**, así que no aplica revertir con `RAG_INDICE_LOCAL=false`.
+- **No se detectó una diferencia**; según la regla preregistrada, eso no activa la reversión con `RAG_INDICE_LOCAL=false`. El IC95 admite tanto una mejora como un deterioro de hasta ~2 pts.
 - **Sin los 11 pares con 413** (5 en local y 6 en RPC): 113/119 en los dos modos, discordantes 1/1, diferencia +0,0 pts, IC95 [−2,3, +2,3]. Misma conclusión.
 - **Motores:** solo 6 preguntas generadas, todas aprobadas en ambos modos. Con ese n no se concluye nada por batería.
