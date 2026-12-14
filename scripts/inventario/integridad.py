@@ -45,6 +45,8 @@ WEB = "apps/web/src"
 RUTAS_FUERA_DE_OPENAPI = {
     "/mcp": "servidor MCP montado aparte por fastapi_mcp solo si ENABLE_MCP=true (apps/api/mcp_server.py); "
             "la web sondea si está activo antes de usarlo",
+    "/docs": "documentación interactiva que FastAPI sirve sola (docs_url en apps/api/main.py); no es una operación "
+             "del contrato, así que no figura en openapi.json. La guía /desarrolladores la enlaza",
 }
 
 

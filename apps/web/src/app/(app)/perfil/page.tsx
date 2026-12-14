@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { User, LogOut, Loader2, Crown, AlertCircle } from "lucide-react";
+import Link from "next/link";
+import { User, LogOut, Loader2, Crown, AlertCircle, ChevronRight, Settings, LifeBuoy, Code2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { PLANES, formatCOP } from "@/lib/freemium";
 
@@ -186,6 +187,27 @@ export default function PerfilPage() {
           Activa Pro por {formatCOP(PLANES.pro.precio_mes)}/mes
         </a>
       )}
+
+      <nav aria-label="Cuenta" className="overflow-hidden rounded-2xl border border-concrete-700 bg-concrete-800">
+        {[
+          { href: "/ajustes", label: "Ajustes", detalle: "Datos, contraseña y uso del mes", Icono: Settings },
+          { href: "/ayuda", label: "Ayuda", detalle: "Soporte y reportar un resultado", Icono: LifeBuoy },
+          { href: "/desarrolladores", label: "API", detalle: "Ejemplos para usarlo desde tu código", Icono: Code2 },
+        ].map(({ href, label, detalle, Icono }) => (
+          <Link
+            key={href}
+            href={href}
+            className="flex items-center gap-3 border-b border-concrete-700 px-4 py-3 last:border-b-0 hover:bg-concrete-700/40"
+          >
+            <Icono size={16} className="text-concrete-400" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm text-concrete-100">{label}</span>
+              <span className="block text-xs text-concrete-500">{detalle}</span>
+            </span>
+            <ChevronRight size={16} className="text-concrete-500" aria-hidden />
+          </Link>
+        ))}
+      </nav>
 
       <button
         onClick={handleLogout}
