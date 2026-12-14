@@ -1,0 +1,67 @@
+{
+ "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
+ "actualizado": "2026-12-09",
+ "total": 94,
+ "confirmadas": 47,
+ "adversas": 32,
+ "por_veredicto": {
+  "CONFIRMADA": 47,
+  "NO_CONFIRMADA": 25,
+  "DESCRIPTIVA": 7,
+  "EN_CONTRA": 7,
+  "NO_CONCLUYENTE": 3,
+  "VALIDACION": 3,
+  "EXPLORATORIA": 1,
+  "NO_EVALUABLE": 1
+ },
+ "ultimas": [
+  {
+   "id": "RVI-TEORIA-E4-642",
+   "titulo": "Teoría E, prueba E4: R_piso en plantas irregulares (2P/3P) con al menos dos líneas de muros por dirección",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "estructural",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/642"
+  },
+  {
+   "id": "RVI-TEORIA-E3-642",
+   "titulo": "Teoría E, prueba E3: R_piso decide el error del diafragma rígido también en plantas irregulares y núcleos reales",
+   "veredicto": "EN_CONTRA",
+   "dominio": "estructural",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/642"
+  },
+  {
+   "id": "RVI-TEORIA-E-642",
+   "titulo": "Teoría E: R_piso (rigidez relativa losa–muro, calculada a mano) decide el error ≥ 5 % del diafragma rígido en sistemas con muros",
+   "veredicto": "CONFIRMADA",
+   "dominio": "estructural",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/642"
+  },
+  {
+   "id": "DVT-RESCATE-603",
+   "titulo": "En el Caribe, el máximo diario con humedad antecedente de 15 días (L1A) supera a la lluvia de 5 días para movimientos en masa",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "amenaza",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/603"
+  },
+  {
+   "id": "DVT-AV2-631",
+   "titulo": "Teoría A-v2: una segunda medida del mismo mecanismo físico (F_torr) no agrega información sobre la pendiente municipal para crecientes súbitas en la región Andina",
+   "veredicto": "CONFIRMADA",
+   "dominio": "amenaza",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
+  },
+  {
+   "id": "DVT-PA2-629",
+   "titulo": "Teoría A, P-A2: la fracción en microcuencas torrenciales explica las crecientes súbitas del Caribe y la pendiente media municipal no",
+   "veredicto": "EN_CONTRA",
+   "dominio": "amenaza",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/629"
+  }
+ ]
+}
