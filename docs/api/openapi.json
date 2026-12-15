@@ -20423,6 +20423,7 @@
     "type": "object"
    },
    "SolicitudTalud": {
+    "additionalProperties": false,
     "properties": {
      "altura_m": {
       "exclusiveMinimum": 0.0,
@@ -20787,6 +20788,7 @@
     "type": "object"
    },
    "SolicitudZapata": {
+    "additionalProperties": false,
     "properties": {
      "Mx_serv": {
       "default": 0.0,

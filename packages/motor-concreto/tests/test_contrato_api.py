@@ -147,3 +147,15 @@ def test_zapata_no_se_disena_con_despegue_ultimo():
 def test_zapata_disenada_tiene_contacto_ultimo():
     r = disenar_zapata_contrato(_zapata(My_u=300.0, My_serv=200.0))
     assert r.valor["q_min_ult_kpa"] >= 0
+
+# ── #1083: campos desconocidos se rechazan ───────────────────────────────────────────────────────────────────────
+def test_zapata_rechaza_un_momento_mal_escrito():
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError, match="Mx_ser"):
+        _zapata(Mx_ser=80.0)
+
+
+def test_talud_rechaza_un_campo_mal_escrito():
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError, match="prof_freatica_m"):
+        _talud(prof_freatica_m=1.0)
