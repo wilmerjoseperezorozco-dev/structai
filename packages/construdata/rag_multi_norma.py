@@ -719,10 +719,9 @@ class ChunkResult:
 
     @property
     def vigente(self) -> bool:
-        # None (norma_id sin vincular todavía) se trata como vigente por
-        # defecto — no todos los chunks están linkeados a normas_registro
-        # aún, y no hay evidencia de que estén derogados.
-        return self.estado_vigencia in (None, "vigente")
+        # #867: solo el registro confirma la vigencia. None (fragmento sin vínculo a normas_registro, o corpus externo
+        # como Perú/Ecuador) NO es vigente: sale el aviso "vigencia no confirmada", nunca una vigencia afirmada.
+        return self.estado_vigencia == "vigente"
 
 # ─── ROUTER INTELIGENTE ───────────────────────────────────────────────────────
 KEYWORD_MAP = {

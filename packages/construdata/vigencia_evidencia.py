@@ -30,8 +30,8 @@ def con_respaldo(texto: Optional[str]) -> bool:
 def estado_publicable(estado: Optional[str], derogada_por: Optional[str] = None,
                       alcance: Optional[str] = None) -> Optional[str]:
     """Estado que se puede afirmar ante el usuario: None (vigente), 'derogada_total', 'derogada_parcial', 'modificada'
-    o 'desconocido' (no confirmado)."""
-    if estado in (None, "vigente"):
+    o 'desconocido' (no confirmado). Sin estado en el registro (None) no se afirma vigencia: 'desconocido' (#867)."""
+    if estado == "vigente":
         return None
     if estado == "derogada_total" and (con_respaldo(derogada_por) or con_respaldo(alcance)):
         return "derogada_total"
