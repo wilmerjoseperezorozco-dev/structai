@@ -466,7 +466,8 @@ def test_ntc3459_agua_cloruros_preesforzado_mas_estricto():
     ag = MuestraAgua(nombre="AG-01", fuente=FuenteAgua.NATURAL, analisis=analisis)
     r_normal = ag.verificar_ntc3459(concreto_preesforzado=False)   # límite 1000 -> cumple
     r_preesf = ag.verificar_ntc3459(concreto_preesforzado=True)    # límite 500 -> no cumple
-    assert r_normal["veredicto"] == "CUMPLE NTC 3459"
+    assert r_normal["veredicto"].startswith("PENDIENTE")   # #912: fuente NATURAL pasa los límites pero exige ensayo adicional
+    assert not r_normal["fallas"]
     assert r_preesf["veredicto"].startswith("NO CUMPLE")
     assert r_normal["requiere_ensayo_adicional"] is True   # fuente NATURAL
 
@@ -504,10 +505,10 @@ def test_ntc3760_pigmento_dosificacion_excede_maximo():
 
 def test_ntc4018_escoria_grado80_indice_actividad_tabla_real():
     analisis = AnalisisEscoria(indice_actividad_7dias=70.0, indice_actividad_28dias=80.0,
-                                finura_blaine_m2_kg=400.0, densidad_g_cm3=2.9)
+                                finura_blaine_m2_kg=400.0, densidad_g_cm3=2.9, contenido_azufre_porcentaje=1.0)
     escoria = EscoriaAltoHorno(nombre="ESC-01", grado=GradoEscoria.GRADO_80, analisis=analisis)
     r = MotorVerificacionNTC4018().verificar_escoria(escoria)
-    assert r.cumple is True   # exactamente en el mínimo Grado 80 (70/80)
+    assert r.cumple is True   # exactamente en el mínimo Grado 80 (70/80), con azufre medido (#905)
 
 
 def test_ntc4018_escoria_grado120_no_cumple_con_indices_de_grado80():
@@ -667,7 +668,9 @@ def test_wrapper_ntc4924_mamposteria_con_agregado_anidado():
         resistencia_compresion_mpa=8.0, densidad_aparente_kg_m3=800.0, absorcion_porcentaje=12.0,
     )
     r = verificar_ntc4924_mamposteria(req)
-    assert r["cumple"] is True
+    # #909: el agregado pasa, pero la resistencia de la unidad no se compara con NTC 4026 → no se declara conformidad
+    assert r["cumple"] is False and "falta evidencia" in r["mensaje"]
+    assert any(q.get("estado") == "no_evaluado" for q in r["requisitos"])
 
 
 # ---- Regresión del issue #103 (2026-11-08): los coeficientes estructurales a_i de AASHTO-93 son POR PULGADA y el motor los multiplicaba por espesores en cm.
