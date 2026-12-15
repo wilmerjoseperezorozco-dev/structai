@@ -18,6 +18,15 @@ from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+import sys as _sys
+from pathlib import Path as _Path
+
+_RUTA = str(_Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in _sys.path:
+    _sys.path.insert(0, _RUTA)
+
+from contrato_motor.entradas import MagnitudFinita, exigir_magnitud  # noqa: E402
+
 from . import a4
 from .cortante_basal import COEF_IMPORTANCIA, coef_fa, coef_fv, periodos_espectro, sa_espectro
 from .sismica import _ALIAS_CODIGO
@@ -52,7 +61,8 @@ class EspectroRequest(BaseModel):
     grupo_uso: Literal["I", "II", "III", "IV"] = Field(
         ..., description="Grupo de uso A.2.5 (Tabla A.2.5-1): I ocupación normal (I = 1,00), II ocupación especial "
                          "(1,10), III atención a la comunidad (1,25), IV indispensables (1,50). Obligatorio.")
-    periodos_s: List[float] = Field(default_factory=list, max_length=50,
+    periodos_s: List[MagnitudFinita] = Field(  # #838: rechaza NaN, ±inf y booleanos
+       default_factory=list, max_length=50,
                                     description="Períodos (s) en los que se quiere Sa, además de la curva")
 
     @model_validator(mode="after")
@@ -110,6 +120,7 @@ class EspectroResponse(BaseModel):
 
 
 def _punto(T: float, aa: float, av: float, fa: float, fv: float, I: float, tl: float) -> PuntoEspectro:
+    T = exigir_magnitud(T, "T (período)", minimo=0.0, minimo_incluido=True, maximo=10.0)   # #838
     sa = sa_espectro(T, aa, av, fa, fv, I)
     minimo = 1.2 * av * fv * tl * I / T ** 2 if T > tl else None
     return PuntoEspectro(T_s=round(T, 4), sa_g=round(sa, 5),

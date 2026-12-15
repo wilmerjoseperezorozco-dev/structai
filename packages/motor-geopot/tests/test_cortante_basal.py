@@ -125,3 +125,27 @@ def test_entradas_invalidas():
 def test_cortante_basal_exige_grupo_de_uso_869():
     with pytest.raises(TypeError, match="grupo_uso"):
         cb.cortante_basal(aa=0.25, av=0.25, perfil="D", capacidad="DES", pesos_nivel_kn=(1000.0,), alturas_nivel_m=(3.0,))
+
+
+# ── #974: dominio de pesos, alturas, Vs y T ───────────────────────────────────────────────────────────────────────
+_NAN, _INF = float("nan"), float("inf")
+
+
+@pytest.mark.parametrize("pesos,alturas", [
+    ((_NAN, 1000.0), (3.0, 6.0)), ((_INF, 1000.0), (3.0, 6.0)), ((True, 1000.0), (3.0, 6.0)),
+    ((1000.0, 1000.0), (3.0, _NAN)), ((1000.0, 1000.0), (0.0, 3.0)), ((1000.0, 1000.0), (6.0, 3.0)),
+    ((1000.0,), (3.0, 6.0)),
+])
+def test_cortante_basal_rechaza_pesos_o_alturas_invalidos(pesos, alturas):
+    with pytest.raises(ValueError):
+        cb.cortante_basal(aa=0.25, av=0.25, perfil="D", capacidad="DES", grupo_uso="I",
+                          pesos_nivel_kn=pesos, alturas_nivel_m=alturas)
+
+
+@pytest.mark.parametrize("vs,masas,alturas,T", [
+    (_NAN, (1.0,), (3.0,), 0.5), (100.0, (_INF,), (3.0,), 0.5), (100.0, (1.0,), (True,), 0.5),
+    (100.0, (1.0,), (3.0,), _NAN), (100.0, (1.0,), (3.0,), 0.0),
+])
+def test_distribuir_fuerzas_rechaza_entradas_no_fisicas(vs, masas, alturas, T):
+    with pytest.raises(ValueError):
+        cb.distribuir_fuerzas(vs, masas, alturas, T)
