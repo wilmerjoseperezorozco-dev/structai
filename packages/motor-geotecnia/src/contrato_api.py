@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Literal, Optional
 
 import numpy as np
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
@@ -25,7 +25,7 @@ from .consolidacion import asentamiento_primario, factor_tiempo, grado_consolida
 from .esfuerzos import esfuerzo_2a1, esfuerzo_boussinesq_centro_rect  # noqa: E402
 from .inmediato import asentamiento_inmediato_flexible, asentamiento_secundario  # noqa: E402
 from .montecarlo import simular_asentamiento_primario  # noqa: E402
-from .multicapa import consolidacion_multicapa  # noqa: E402
+from .multicapa import MAX_CELDAS_TOTALES, consolidacion_multicapa  # noqa: E402
 from .portante import capacidad_portante_excentrica_inclinada, capacidad_portante_general  # noqa: E402
 
 LIMITES_ASENT_TOTAL_MM = {"aislada": 300.0, "medianera": 150.0}   # NSR-10 H.4.9.2 (a 20 años), cotejado con la impresa (H-18)
@@ -322,13 +322,34 @@ class SolicitudMulticapa(BaseModel):
     tiempos_dias: list[MagnitudFinita] = Field(..., min_length=1, max_length=200)
     drenaje_superior: bool
     drenaje_inferior: bool
-    nodos_por_capa: EnteroEstricto = Field(40, ge=4, le=400)
+    nodos_por_capa: EnteroEstricto = Field(40, ge=4, le=400, description=(
+        f"Celdas por capa; además capas × nodos_por_capa ≤ {MAX_CELDAS_TOTALES} (límite de recursos, #757)"))
+
+    @model_validator(mode="after")
+    def _malla_total(self):
+        n = len(self.capas) * self.nodos_por_capa
+        if n > MAX_CELDAS_TOTALES:
+            raise ValueError(f"Malla de {len(self.capas)} capas × {self.nodos_por_capa} celdas = {n} celdas supera el "
+                             f"límite de recursos de {MAX_CELDAS_TOTALES} (no es un límite físico): reduzca nodos_por_capa")
+        return self
 
 
 def multicapa_contrato(s: SolicitudMulticapa) -> ResultadoMotor:
-    r = consolidacion_multicapa([c.model_dump() for c in s.capas], tiempos_dias=s.tiempos_dias,
-                                drenaje_superior=s.drenaje_superior, drenaje_inferior=s.drenaje_inferior,
-                                nodos_por_capa=s.nodos_por_capa)
+    capas = [c.model_dump() for c in s.capas]
+    kw = dict(tiempos_dias=s.tiempos_dias, drenaje_superior=s.drenaje_superior, drenaje_inferior=s.drenaje_inferior)
+    r = consolidacion_multicapa(capas, nodos_por_capa=s.nodos_por_capa, **kw)
+    # #757: control de error espacial medido, no declarado: misma corrida con la mitad de celdas por capa
+    if s.nodos_por_capa >= 8:
+        gruesa = consolidacion_multicapa(capas, nodos_por_capa=s.nodos_por_capa // 2, **kw)
+        dif = max(abs(a - b) for a, b in zip(r["grado"], gruesa["grado"]))
+        nota_error = (f"Malla de {r['celdas_totales']} celdas ({s.nodos_por_capa} por capa). Diferencia máxima de grado "
+                      f"contra la malla de {s.nodos_por_capa // 2} por capa: {dif:.4f} (estimación del error espacial; "
+                      "el tiempo es exacto).")
+    else:
+        dif = None
+        nota_error = (f"Malla de {r['celdas_totales']} celdas ({s.nodos_por_capa} por capa): con menos de 8 por capa no "
+                      "se estima el error espacial.")
+    r["diferencia_grado_malla_mitad"] = dif
     return ResultadoMotor(
         valor={**r, "asentamiento_mm": [v * 1e3 for v in r["asentamiento_m"]],
                "asentamiento_final_mm": r["asentamiento_final_m"] * 1e3},
@@ -339,8 +360,8 @@ def multicapa_contrato(s: SolicitudMulticapa) -> ResultadoMotor:
                    "El asentamiento final es Σ mv·Δσ·H: para arcillas con Cc use /geotecnia/asentamiento.",
                    f"Bordes: superior {'drenado' if s.drenaje_superior else 'impermeable'}, "
                    f"inferior {'drenado' if s.drenaje_inferior else 'impermeable'}.",
-                   f"Error solo espacial: {s.nodos_por_capa} celdas por capa."],
-        en_borde_dominio=False,
+                   nota_error],
+        en_borde_dominio=dif is not None and dif > 0.01,
     )
 
 
