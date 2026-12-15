@@ -89,3 +89,63 @@ def test_superposicion_es_aditiva():
     rs = bt.superponer([r1, r2], L)
     assert abs(rs.deflexion_max - (r1.deflexion_max + r2.deflexion_max)) < 1e-9
     assert abs(rs.v(L / 2) - (r1.v(L / 2) + r2.v(L / 2))) < 1e-12
+
+
+# ── #972: carga puntual exacta en empotrada-empotrada y empotrada-apoyada ─────────────────────────────────────────
+import math as _m
+import pytest as _pt
+
+P_, L_, EI_ = 10_000.0, 6.0, 2.0e7
+
+
+def test_empotrada_puntual_centrada_coincide_con_la_forma_simetrica():
+    a = bt.empotrada_empotrada_puntual_a(P_, L_ / 2, L_, EI_)
+    s = bt.empotrada_empotrada_puntual(P_, L_, EI_)
+    for x in (0.7, 1.5, 3.0, 4.2):
+        assert a.v(x) == _pt.approx(s.v(x), rel=1e-12)
+        assert a.M(x) == _pt.approx(s.M(x), rel=1e-12, abs=1e-6)
+
+
+def test_empotrada_puntual_excentrica_momentos_y_compatibilidad():
+    a, b = 2.0, 4.0
+    r = bt.empotrada_empotrada_puntual_a(P_, a, L_, EI_)
+    assert r.M(0.0) == _pt.approx(-P_ * a * b ** 2 / L_ ** 2)
+    assert r.M(L_) == _pt.approx(-P_ * a ** 2 * b / L_ ** 2)
+    assert r.v(0.0) == 0 and abs(r.v(L_)) < 1e-15
+    h = 1e-6                                                     # giros nulos en los empotramientos
+    assert abs(r.v(h) / h) < 1e-6 and abs(r.v(L_ - h) / h) < 1e-6
+    assert r.V(a - 1e-9) - r.V(a + 1e-9) == _pt.approx(P_)       # salto de cortante igual a P
+    # continuidad de la elástica en la carga (las dos ramas)
+    assert r.v(a - 1e-9) == _pt.approx(r.v(a + 1e-9), rel=1e-6)
+
+
+def test_empotrada_apoyada_puntual_centrada_valores_de_tabla():
+    r = bt.empotrada_apoyada_puntual(P_, L_ / 2, L_, EI_)
+    assert r.M(0.0) == _pt.approx(-3 * P_ * L_ / 16)               # momento de empotramiento 3PL/16
+    assert r.V(L_ - 1e-9) == _pt.approx(-5 * P_ / 16)              # reacción del apoyo 5P/16
+    assert r.momento_max == _pt.approx(3 * P_ * L_ / 16)
+    assert r.deflexion_max == _pt.approx(P_ * L_ ** 3 / (48 * _m.sqrt(5) * EI_), rel=1e-4)
+    h = 1e-6
+    assert abs(r.v(h) / h) < 1e-6 and abs(r.v(L_)) < 1e-12 and abs(r.M(L_)) < 1e-9
+
+
+@_pt.mark.parametrize("a", [1.0, 2.5, 4.8])
+def test_empotrada_apoyada_excentrica_reaccion_de_tabla_y_elastica_integrada(a):
+    import numpy as _np
+    r = bt.empotrada_apoyada_puntual(P_, a, L_, EI_)
+    # Reacción del apoyo simple (carga a distancia a del empotramiento): R = P·a²·(3L − a)/(2L³)
+    assert -r.V(L_ - 1e-9) == _pt.approx(P_ * a ** 2 * (3 * L_ - a) / (2 * L_ ** 3), rel=1e-12)
+    # Referencia independiente: v'' = −M/EI integrada dos veces desde el empotramiento (v = v' = 0 en x = 0)
+    xs = _np.linspace(0, L_, 60001)
+    k = _np.array([-r.M(x) / EI_ for x in xs])
+    th = _np.concatenate([[0.0], _np.cumsum((k[1:] + k[:-1]) / 2 * _np.diff(xs))])
+    vv = _np.concatenate([[0.0], _np.cumsum((th[1:] + th[:-1]) / 2 * _np.diff(xs))])
+    assert abs(vv[-1]) < 1e-6 * r.deflexion_max                  # llega a cero en el apoyo: compatibilidad
+    for x in (0.5, a, 3.7, 5.5):
+        assert r.v(x) == _pt.approx(float(_np.interp(x, xs, vv)), rel=1e-5)
+
+
+def test_engine_no_usa_el_parche_para_cargas_puntuales():
+    import inspect
+    from src import engine
+    assert "L / 400" not in inspect.getsource(engine)
