@@ -20446,6 +20446,12 @@
       "title": "Gamma Kn M3",
       "type": "number"
      },
+     "grieta_llena_agua": {
+      "default": false,
+      "description": "La grieta de tracción puede llenarse de agua (lluvia, escorrentía): se aplica el empuje hidrostático con la grieta llena (#1056). Sin esto solo se llena desde el nivel freático.",
+      "title": "Grieta Llena Agua",
+      "type": "boolean"
+     },
      "kh": {
       "minimum": 0.0,
       "title": "Kh",

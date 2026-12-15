@@ -57,6 +57,9 @@ class SolicitudTalud(BaseModel):
     kh: MagnitudFinita = Field(..., ge=0)
     estado: Literal["diseno", "construccion"]
     prof_estrato_firme_m: Optional[MagnitudFinita] = Field(default=None, gt=0)
+    grieta_llena_agua: bool = Field(
+        default=False, description="La grieta de tracción puede llenarse de agua (lluvia, escorrentía): se aplica el "
+                                   "empuje hidrostático con la grieta llena (#1056). Sin esto solo se llena desde el nivel freático.")
 
 
 def disenar_zapata_contrato(s: SolicitudZapata) -> ResultadoMotor:
@@ -93,11 +96,21 @@ def disenar_zapata_contrato(s: SolicitudZapata) -> ResultadoMotor:
 def evaluar_talud_contrato(s: SolicitudTalud) -> ResultadoMotor:
     suelo = SueloExc(gamma=s.gamma_kn_m3, c_kpa=s.c_kpa, phi_deg=s.phi_deg)
     res = factor_seguridad_talud(perfil_talud(s.altura_m, s.angulo_deg), suelo, prof_freatico=s.prof_freatico_m,
-                                 sobrecarga_kpa=s.sobrecarga_kpa, kh=s.kh, prof_estrato_firme=s.prof_estrato_firme_m)
+                                 sobrecarga_kpa=s.sobrecarga_kpa, kh=s.kh, prof_estrato_firme=s.prof_estrato_firme_m,
+                                 grieta_llena=s.grieta_llena_agua)
     fs_req = factor_seguridad_requerido(s.estado, s.kh > 0)
     borde_busqueda = bool(res.en_borde_dominio)
     borde = borde_busqueda or abs(res.fs / fs_req - 1.0) < _FRACCION_BORDE_FS
-    supuestos = ["Grieta de tracción seca; agua sin red de flujo; presión de poros acotada a la superficie del terreno."]
+    z_g, zw = res.profundidad_grieta_m, res.agua_grieta_m
+    if z_g <= 0:
+        sup_grieta = "Sin grieta de tracción (c = 0)."
+    elif zw > 0:
+        sup_grieta = (f"Grieta de tracción de {z_g:.2f} m con {zw:.2f} m de agua: empuje hidrostático ½·γw·zw² hacia el pie "
+                      "(USACE EM 1110-2-1902 §2-2f)" + ("; grieta declarada llena." if s.grieta_llena_agua else "; agua desde el nivel freático."))
+    else:
+        sup_grieta = (f"Grieta de tracción de {z_g:.2f} m SECA: el FS vale solo si la grieta no puede llenarse de agua; con "
+                      "lluvia o escorrentía declare grieta_llena_agua (#1056).")
+    supuestos = [sup_grieta, "Agua sin red de flujo; presión de poros acotada a la superficie del terreno."]
     supuestos.append("Sin agua: no se declaró nivel freático." if s.prof_freatico_m is None else f"Nivel freático a {s.prof_freatico_m} m bajo la corona.")
     if s.prof_estrato_firme_m is None:
         supuestos.append("Profundidad de la superficie de falla limitada a 1,2·H por defecto de búsqueda (no hay estrato firme declarado): el FS en φ=0 con sismo depende de esa cota.")
@@ -114,7 +127,8 @@ def evaluar_talud_contrato(s: SolicitudTalud) -> ResultadoMotor:
         estado = "cumple" if res.fs >= fs_req else "no_cumple"
     return ResultadoMotor(
         valor={"fs": res.fs, "fs_requerido": fs_req, "cumple": estado == "cumple", "estado": estado, "radio_m": res.radio,
-               "requiere_abatimiento": bool(res.requiere_abatimiento), "en_borde_busqueda": borde_busqueda},
+               "requiere_abatimiento": bool(res.requiere_abatimiento), "en_borde_busqueda": borde_busqueda,
+               "profundidad_grieta_m": res.profundidad_grieta_m, "agua_grieta_m": res.agua_grieta_m},
         unidad_si="FS adimensional; radio en m",
         ecuacion="Bishop simplificado por equilibrio límite: FS = Σ[(c'b + (W−ub)tanφ')/mα]/ΣW sinα, con mα = cosα + sinα·tanφ'/FS (iterativo); círculo crítico por búsqueda",
         referencia_normativa="NSR-10 Título H, H.2.4 (Tabla H.2.4-1, factores de seguridad); Bishop (1955)",
