@@ -50,6 +50,7 @@ def test_zapata_mas_carga_no_reduce_el_volumen_de_concreto():
 def test_talud_devuelve_contrato_y_fs_coherente_con_la_tabla():
     r = evaluar_talud_contrato(_talud())
     assert r.valor["fs"] > 0 and r.valor["fs_requerido"] == pytest.approx(1.5)
+    assert not r.valor["en_borde_busqueda"]
     assert r.valor["cumple"] == (r.valor["fs"] >= r.valor["fs_requerido"])
     assert "H.2.4" in r.referencia_normativa and "Bishop" in r.ecuacion
 
@@ -77,3 +78,29 @@ def test_talud_marca_borde_cuando_el_fs_esta_cerca_del_requerido():
     r = evaluar_talud_contrato(_talud())
     esperado = abs(r.valor["fs"] / r.valor["fs_requerido"] - 1) < 0.05 or r.valor["en_borde_busqueda"]
     assert r.en_borde_dominio is esperado
+
+
+def _talud_borde(**kw):
+    # φ = 0 con sismo: el FS baja al profundizar el círculo (#824)
+    return _talud(**{**dict(altura_m=6.0, angulo_deg=30.0, c_kpa=30.0, phi_deg=0.0, kh=0.1), **kw})
+
+
+def test_talud_en_borde_de_busqueda_no_cumple_aunque_fs_supere_el_requerido():
+    r = evaluar_talud_contrato(_talud_borde())
+    assert r.valor["en_borde_busqueda"] and r.valor["fs"] >= r.valor["fs_requerido"]
+    assert r.valor["cumple"] is False and r.valor["estado"] == "no_evaluable_borde_busqueda"
+    assert any("prof_estrato_firme_m" in a for a in r.advertencias)
+
+
+def test_el_borde_era_no_conservador_con_estrato_mas_profundo():
+    defecto = evaluar_talud_contrato(_talud_borde()).valor["fs"]
+    profundo = evaluar_talud_contrato(_talud_borde(prof_estrato_firme_m=18.0)).valor
+    assert profundo["fs"] < defecto
+
+
+def test_estados_del_talud_son_excluyentes():
+    for kw in ({}, dict(c_kpa=2.0, phi_deg=20.0, angulo_deg=60.0)):
+        v = evaluar_talud_contrato(_talud(**kw)).valor
+        assert not v["en_borde_busqueda"]
+        assert v["estado"] == ("cumple" if v["fs"] >= v["fs_requerido"] else "no_cumple")
+        assert v["cumple"] == (v["estado"] == "cumple")
