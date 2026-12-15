@@ -126,3 +126,14 @@ def test_valvula_en_el_contrato_reporta_perdida_y_baja_la_presion_aguas_abajo():
     con = red_permanente_contrato(_s(nodos=nodos, tramos=tramos, valvulas=[dict(id="v", desde="V1", hasta="V2", diametro_m=0.25, k=50.0)]))
     assert con.valor["valvulas"]["v"]["perdida_m"] > 0
     assert con.valor["nodos"]["N"]["presion_m"] < sin.valor["nodos"]["N"]["presion_m"]
+
+
+# ── #1086: claves mal escritas se rechazan ───────────────────────────────────────────────────────────────────────
+def test_demanda_mal_escrita_en_un_nudo_se_rechaza():
+    with pytest.raises(ValidationError, match="demanda_m3"):
+        _s(nodos=[dict(id="R", cota_m=50.0, carga_fija_m=100.0), dict(id="N", cota_m=40.0, demanda_m3=0.1)])
+
+
+def test_limite_mal_escrito_se_rechaza():
+    with pytest.raises(ValidationError, match="presion_minima_m"):
+        _s(presion_minima_m=15.0)

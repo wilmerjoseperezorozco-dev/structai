@@ -1858,6 +1858,7 @@
     "type": "object"
    },
    "BombaRed": {
+    "additionalProperties": false,
     "properties": {
      "a_s2m5": {
       "description": "Coeficiente de la curva, en s²/m⁵",
@@ -2747,6 +2748,7 @@
      "dotacion_manual": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -7941,7 +7943,8 @@
      },
      "periodo_retorno": {
       "default": 25,
-      "description": "Período de retorno en años (TR)",
+      "description": "Período de retorno en años (TR). Mínimo tabulado 2 años (#1088); un TR intermedio se redondea al siguiente tabulado; por encima de 100 es error",
+      "minimum": 2.0,
       "title": "Periodo Retorno",
       "type": "integer"
      },
@@ -10765,6 +10768,7 @@
     "type": "object"
    },
    "NudoRed": {
+    "additionalProperties": false,
     "properties": {
      "carga_fija_m": {
       "anyOf": [
@@ -17005,6 +17009,7 @@
     "type": "object"
    },
    "SolicitudAriete": {
+    "additionalProperties": false,
     "properties": {
      "altitud_m": {
       "default": 0.0,
@@ -19418,6 +19423,7 @@
     "type": "object"
    },
    "SolicitudPeriodo": {
+    "additionalProperties": false,
     "properties": {
      "bombas": {
       "items": {
@@ -20332,6 +20338,7 @@
     "type": "object"
    },
    "SolicitudRed": {
+    "additionalProperties": false,
     "properties": {
      "bombas": {
       "items": {
@@ -20925,6 +20932,7 @@
     "type": "object"
    },
    "TanqueRed": {
+    "additionalProperties": false,
     "properties": {
      "area_m2": {
       "description": "Tanque cilíndrico: área constante",
@@ -21473,6 +21481,7 @@
     "type": "object"
    },
    "TramoRed": {
+    "additionalProperties": false,
     "properties": {
      "c_hw": {
       "description": "Coeficiente de Hazen-Williams",
@@ -22445,6 +22454,22 @@
        }
       ],
       "title": "Relacion Maxima"
+     },
+     "separacion_cumple": {
+      "default": true,
+      "title": "Separacion Cumple",
+      "type": "boolean"
+     },
+     "separacion_libre_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Separacion Libre Mm"
      }
     },
     "required": [
@@ -24186,6 +24211,7 @@
     "type": "object"
    },
    "ValvulaRed": {
+    "additionalProperties": false,
     "properties": {
      "desde": {
       "maxLength": 40,

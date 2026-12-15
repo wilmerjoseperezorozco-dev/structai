@@ -18,7 +18,7 @@ _MARGEN_NIVEL = 0.10            # a menos de 10 % del recorrido útil de un lím
 
 
 class TanqueRed(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(strict=True, extra="forbid")
     id: str = Field(..., min_length=1, max_length=40, description="Debe ser un nudo libre y sin demanda")
     cota_fondo_m: float = Field(..., ge=-500, le=6000, allow_inf_nan=False)
     area_m2: float = Field(..., gt=0, le=1e6, allow_inf_nan=False, description="Tanque cilíndrico: área constante")

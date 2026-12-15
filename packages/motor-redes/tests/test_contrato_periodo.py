@@ -56,3 +56,8 @@ def test_nivel_maximo_menor_que_inicial_es_valueerror():
 def test_parametros_invalidos_se_rechazan_por_esquema(kw):
     with pytest.raises(ValidationError):
         _s(**kw)
+
+
+def test_periodo_rechaza_clave_desconocida_1086():
+    with pytest.raises(ValidationError, match="pasos"):
+        _s(pasos=12)

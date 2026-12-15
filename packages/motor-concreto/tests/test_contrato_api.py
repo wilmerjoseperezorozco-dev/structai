@@ -133,6 +133,21 @@ def test_grieta_seca_avisa_que_vale_solo_sin_agua():
     r = evaluar_talud_contrato(_talud_cohesivo())
     assert any("SECA" in s and "grieta_llena_agua" in s for s in r.supuestos)
 
+# ── #1057: contacto con cargas últimas ───────────────────────────────────────────────────────────────────────────
+def test_zapata_no_se_disena_con_despegue_ultimo():
+    from src.zapata import CargasZapata, Suelo, verificar
+    from src.viga import Materiales
+    c = CargasZapata(P_serv=500.0, P_u=600.0, My_u=900.0)        # e_u = 1,5 m en una zapata de 2 m: q mín última < 0
+    s = Suelo(q_adm_kpa=300.0, profundidad_desplante_m=1.0, peso_unitario_relleno_kn_m3=17.0)
+    z = verificar(2.0, 2.0, 500.0, 400.0, 400.0, c, s, Materiales(fc=21.0, fy=420.0))
+    v = [x for x in z.verificaciones if x.norma == "C.15.4 (contacto)"][0]
+    assert z.q_min_ult < 0 and v.cumple is False and z.cumple is False
+
+
+def test_zapata_disenada_tiene_contacto_ultimo():
+    r = disenar_zapata_contrato(_zapata(My_u=300.0, My_serv=200.0))
+    assert r.valor["q_min_ult_kpa"] >= 0
+
 # ── #1083: campos desconocidos se rechazan ───────────────────────────────────────────────────────────────────────
 def test_zapata_rechaza_un_momento_mal_escrito():
     from pydantic import ValidationError

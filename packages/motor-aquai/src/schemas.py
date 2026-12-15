@@ -95,7 +95,7 @@ class CaudalesRequest(BaseModel):
         description="Tipo de zona servida. Determina el número de hidrantes en uso simultáneo exigido — Res. 0330/2017 Art. 70."
     )
     dotacion_manual: Optional[float] = Field(
-        None,
+        None, gt=0, allow_inf_nan=False,          # #1087: 0, negativa o no finita daría caudales nulos o negativos
         description="L/hab/día. Si se provee, omite la tabla normativa y usa este valor directamente (debe sustentarse en datos históricos reales de consumo — Art. 43)."
     )
     perdidas_pct: float = Field(
@@ -184,7 +184,8 @@ class HidrologiaRequest(BaseModel):
     area_cuenca_ha: float       = Field(..., gt=0, description="Área de la cuenca en hectáreas")
     longitud_cauce_m: float     = Field(..., gt=0, description="Longitud del cauce principal (m)")
     pendiente_media: float      = Field(..., gt=0, le=1.0, description="Pendiente media del cauce (m/m)")
-    periodo_retorno: int        = Field(default=25, description="Período de retorno en años (TR)")
+    periodo_retorno: int        = Field(default=25, ge=2, description="Período de retorno en años (TR). Mínimo tabulado 2 años "
+                                        "(#1088); un TR intermedio se redondea al siguiente tabulado; por encima de 100 es error")
     acepta_idf_referencial: bool = Field(
         default=False,
         description="Las curvas IDF embebidas son de referencia/ilustrativas (sin cita IDEAM verificable). Debe ponerse en True para reconocerlo; si no, el cálculo se rechaza.",
