@@ -93,6 +93,7 @@ class DisenoZapata:
     verificaciones: tuple
     advertencias: tuple
     cumple: bool = field(default=False)
+    q_min_ult: float = 0.0          # presión mínima con cargas últimas (kPa, #1057); < 0 = despegue, no se diseña
 
 
 def _lado_equivalente(c1: float, c2: float, circular: bool) -> tuple[float, float]:
@@ -178,6 +179,13 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
     ky = 12 * cargas.Mx_u / (Ly_m**3 * Lx_m)
     Lx, Ly = Lx_m * 1000, Ly_m * 1000
     tiene_mom = abs(cargas.Mx_u) + abs(cargas.My_u) > 0
+    # #1057: contacto con cargas últimas (C.15.4). La interfaz no transmite tracción y no hay modelo validado de contacto
+    # parcial: con q mín < 0 la distribución lineal recortada a 0 no cumple equilibrio, así que el caso NO es factible.
+    # Peso propio y relleno con factor 0,9 (cota favorable mínima: se ignora cualquier factor mayor de la combinación).
+    peso_ext = PESO_CONCRETO_KN_M3 * h_mm / 1000 + suelo.peso_unitario_relleno_kn_m3 * max(suelo.profundidad_desplante_m - h_mm / 1000, 0.0)
+    q_min_u = p0 + 0.9 * peso_ext - (abs(kx) * Lx_m / 2 + abs(ky) * Ly_m / 2)
+    ver.append(Verif("C.15.4 (contacto)", "q mín con cargas últimas ≥ 0 (contacto parcial no modelado)", q_min_u, 0.0, "kPa",
+                     q_min_u >= 0.0))
 
     # d efectivo con la capa inferior más cercana al suelo; la segunda capa se descuenta 1 diámetro (aprox. #6)
     d_x = h_mm - recubrimiento_mm - 10.0
@@ -250,7 +258,7 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
     long_x, long_y = Lx - 2 * 75.0, Ly - 2 * 75.0
     masa = 7850e-9 * (res["x"][1] * long_x + res["y"][1] * long_y) if math.isfinite(res["x"][1] + res["y"][1]) else math.inf
     ok = all(v.cumple for v in ver)
-    return DisenoZapata(Lx, Ly, h_mm, d_x, res["x"][0], res["y"][0], res["x"][1], res["y"][1], qmax, qmin, vol, masa, tuple(ver), tuple(adv), ok)
+    return DisenoZapata(Lx, Ly, h_mm, d_x, res["x"][0], res["y"][0], res["x"][1], res["y"][1], qmax, qmin, vol, masa, tuple(ver), tuple(adv), ok, q_min_u)
 
 
 def disenar(c1_mm: float, c2_mm: float, cargas: CargasZapata, suelo: Suelo, m: Materiales, *, columna_circular: bool = False,
