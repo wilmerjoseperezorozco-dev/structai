@@ -1994,12 +1994,14 @@
      },
      "n_accesorios_codos": {
       "default": 2,
+      "description": "Codos de 90° en la impulsión (K = 0,9 c/u)",
       "minimum": 0.0,
       "title": "N Accesorios Codos",
       "type": "integer"
      },
      "n_accesorios_valvulas": {
       "default": 2,
+      "description": "Juegos cheque + compuerta en la impulsión (K = 2,5 + 0,3 c/u)",
       "minimum": 0.0,
       "title": "N Accesorios Valvulas",
       "type": "integer"
@@ -2025,6 +2027,20 @@
       ],
       "description": "NPSH requerido por el fabricante de la bomba elegida en su punto de operación (m). Sin él la cavitación NO se evalúa (#722).",
       "title": "Npshr Fabricante M"
+     },
+     "suma_k_succion": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "ΣK de las pérdidas locales de la succión con su velocidad: entrada, codos, válvula de pie, colador, reducciones (#1059). Sin él la cavitación NO se evalúa y en la TDH se usa solo la entrada (K = 0,5). 0 = sin accesorios (también sin entrada).",
+      "title": "Suma K Succion"
      },
      "temperatura_agua_c": {
       "anyOf": [
@@ -2132,7 +2148,7 @@
       "type": "number"
      },
      "estado_cavitacion": {
-      "description": "no_evaluable si falta NPSHr del fabricante, la cota del eje sobre el agua o la temperatura (#722)",
+      "description": "no_evaluable si falta NPSHr del fabricante, la cota del eje sobre el agua, la temperatura (#722) o la ΣK de la succión (#1059)",
       "enum": [
        "no_evaluable",
        "riesgo_cavitacion",
@@ -2165,7 +2181,7 @@
         "type": "null"
        }
       ],
-      "description": "NPSHa = (p_atm − p_vapor)/γ − (z_eje − z_agua,mín) − hf_succión (m); null si falta geometría o temperatura",
+      "description": "NPSHa = (p_atm − p_vapor)/γ − (z_eje − z_agua,mín) − hf_succión − ΣK·V²/2g (m); null si falta geometría, temperatura o ΣK de la succión (#1059)",
       "title": "Npsh Disponible M"
      },
      "npsh_recomendado_min_m": {
@@ -2188,7 +2204,13 @@
       "title": "Perdidas Friccion Succion M",
       "type": "number"
      },
+     "perdidas_locales_succion_m": {
+      "description": "ΣK_succión·V_succión²/2g (m); con ΣK sin declarar, solo la entrada (K = 0,5) (#1059)",
+      "title": "Perdidas Locales Succion M",
+      "type": "number"
+     },
      "perdidas_menores_m": {
+      "description": "Accesorios de la impulsión y salida (K = 1), con su velocidad (m)",
       "title": "Perdidas Menores M",
       "type": "number"
      },
@@ -2219,6 +2241,7 @@
     "required": [
      "caudal_por_bomba_ls",
      "perdidas_friccion_succion_m",
+     "perdidas_locales_succion_m",
      "perdidas_friccion_descarga_m",
      "perdidas_menores_m",
      "perdidas_totales_m",

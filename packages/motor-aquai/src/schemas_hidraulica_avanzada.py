@@ -135,8 +135,14 @@ class BombeoRequest(BaseModel):
     diametro_descarga_mm: float = Field(..., gt=0, description="Diámetro interno tubería impulsión (mm)")
     material_succion: MaterialTuberia  = MaterialTuberia.HDPE
     material_descarga: MaterialTuberia = MaterialTuberia.HDPE
-    n_accesorios_codos: int     = Field(default=2, ge=0)
-    n_accesorios_valvulas: int  = Field(default=2, ge=0)
+    n_accesorios_codos: int     = Field(default=2, ge=0, description="Codos de 90° en la impulsión (K = 0,9 c/u)")
+    n_accesorios_valvulas: int  = Field(default=2, ge=0,
+                                        description="Juegos cheque + compuerta en la impulsión (K = 2,5 + 0,3 c/u)")
+    suma_k_succion: Optional[float] = Field(
+        None, ge=0, le=100, allow_inf_nan=False,
+        description="ΣK de las pérdidas locales de la succión con su velocidad: entrada, codos, válvula de pie, "
+                    "colador, reducciones (#1059). Sin él la cavitación NO se evalúa y en la TDH se usa solo la "
+                    "entrada (K = 0,5). 0 = sin accesorios (también sin entrada).")
     altitud_msnm: float         = Field(default=1000.0, ge=0,
                                         description="Altitud de la estación (msnm) — afecta NPSH y presión de vapor")
     tipo_fluido: TipoFluidoBombeo = TipoFluidoBombeo.AGUA_POTABLE
@@ -179,8 +185,10 @@ class BombeoResponse(BaseModel):
     caudal_por_bomba_ls: float
     # Curva del sistema
     perdidas_friccion_succion_m: float
+    perdidas_locales_succion_m: float = Field(
+        description="ΣK_succión·V_succión²/2g (m); con ΣK sin declarar, solo la entrada (K = 0,5) (#1059)")
     perdidas_friccion_descarga_m: float
-    perdidas_menores_m: float
+    perdidas_menores_m: float = Field(description="Accesorios de la impulsión y salida (K = 1), con su velocidad (m)")
     perdidas_totales_m: float
     tdh_m: float                = Field(description="TDH — Altura Dinámica Total (m)")
     # Potencia
@@ -192,11 +200,13 @@ class BombeoResponse(BaseModel):
     caudal_descarga_ls: float   = Field(description="Caudal con el que se calcularon las pérdidas de impulsión y accesorios (L/s)")
     # NPSH
     npsh_disponible_m: Optional[float] = Field(
-        description="NPSHa = (p_atm − p_vapor)/γ − (z_eje − z_agua,mín) − hf_succión (m); null si falta geometría o temperatura")
+        description="NPSHa = (p_atm − p_vapor)/γ − (z_eje − z_agua,mín) − hf_succión − ΣK·V²/2g (m); null si falta "
+                    "geometría, temperatura o ΣK de la succión (#1059)")
     npsh_recomendado_min_m: Optional[float] = Field(
         description="NPSHr del fabricante + margen adoptado (m); null si no se dio NPSHr")
     estado_cavitacion: Literal["no_evaluable", "riesgo_cavitacion", "margen_suficiente"] = Field(
-        description="no_evaluable si falta NPSHr del fabricante, la cota del eje sobre el agua o la temperatura (#722)")
+        description="no_evaluable si falta NPSHr del fabricante, la cota del eje sobre el agua, la temperatura (#722) "
+                    "o la ΣK de la succión (#1059)")
     alerta_cavitacion: Optional[bool] = Field(description="True si NPSHa < NPSHr + margen; null si no es evaluable")
     # Configuración
     n_bombas_operacion: int

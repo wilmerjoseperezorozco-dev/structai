@@ -112,10 +112,11 @@ def test_bombeo_sin_datos_de_succion_no_emite_veredicto(falta):
 
 
 def test_bombeo_npsha_por_bernoulli_y_frontera():
-    geo = dict(altura_eje_sobre_agua_min_m=3.0, temperatura_agua_c=25.0)
+    geo = dict(altura_eje_sobre_agua_min_m=3.0, temperatura_agua_c=25.0, suma_k_succion=3.4)
     r = calcular_bombeo(BombeoRequest(**BO, **geo, npshr_fabricante_m=1.0))
     hf = _hw(0.02, 6, 0.150, 150)
-    npsha = (_patm(1500) - _pvap(25)) / (RHO * G) - 3.0 - hf
+    v = 0.02 / (math.pi * 0.150 ** 2 / 4)
+    npsha = (_patm(1500) - _pvap(25)) / (RHO * G) - 3.0 - hf - 3.4 * v ** 2 / (2 * G)
     assert r.npsh_disponible_m == pytest.approx(npsha, abs=0.01)
     justo_bajo = calcular_bombeo(BombeoRequest(**BO, **geo, npshr_fabricante_m=round(npsha - 0.05, 3)))
     justo_sobre = calcular_bombeo(BombeoRequest(**BO, **geo, npshr_fabricante_m=round(npsha + 0.05, 3)))
@@ -124,7 +125,7 @@ def test_bombeo_npsha_por_bernoulli_y_frontera():
 
 
 def test_bombeo_margen_npsh_se_suma():
-    geo = dict(altura_eje_sobre_agua_min_m=3.0, temperatura_agua_c=25.0, npshr_fabricante_m=2.0)
+    geo = dict(altura_eje_sobre_agua_min_m=3.0, temperatura_agua_c=25.0, npshr_fabricante_m=2.0, suma_k_succion=0.5)
     r = calcular_bombeo(BombeoRequest(**BO, **geo, margen_npsh_m=1.5))
     assert r.npsh_recomendado_min_m == pytest.approx(3.5)
 
@@ -151,3 +152,36 @@ def test_colector_comun_no_cambia_con_el_numero_de_bombas():
                                          tramo_descarga="colector_comun")).perdidas_totales_m for n in (2, 3, 4)]
     una = calcular_bombeo(BombeoRequest(**BO)).perdidas_totales_m
     assert tdh == pytest.approx([una] * 3)
+
+
+# ── #1059: pérdidas locales de la succión ─────────────────────────────────────────────────────────────────────────
+GEO_1059 = dict(altura_eje_sobre_agua_min_m=3.0, temperatura_agua_c=25.0, npshr_fabricante_m=1.0)
+
+
+def test_mas_k_en_la_succion_baja_npsha_y_sube_la_tdh():
+    poco = calcular_bombeo(BombeoRequest(**BO, **GEO_1059, suma_k_succion=0.5))
+    mucho = calcular_bombeo(BombeoRequest(**BO, **GEO_1059, suma_k_succion=8.0))
+    assert mucho.npsh_disponible_m < poco.npsh_disponible_m
+    assert mucho.tdh_m > poco.tdh_m and mucho.perdidas_locales_succion_m > poco.perdidas_locales_succion_m
+    assert mucho.perdidas_menores_m == poco.perdidas_menores_m          # la impulsión no cambia
+
+
+def test_sin_k_de_succion_no_hay_veredicto_de_cavitacion():
+    r = calcular_bombeo(BombeoRequest(**BO, **GEO_1059))
+    assert r.estado_cavitacion == "no_evaluable" and r.npsh_disponible_m is None and r.alerta_cavitacion is None
+    assert any("suma_k_succion" in a for a in r.advertencias)
+
+
+def test_tdh_suma_las_perdidas_locales_de_succion_una_sola_vez():
+    r = calcular_bombeo(BombeoRequest(**BO, **GEO_1059, suma_k_succion=3.4))
+    suma = r.perdidas_friccion_succion_m + r.perdidas_locales_succion_m + r.perdidas_friccion_descarga_m + r.perdidas_menores_m
+    assert r.perdidas_totales_m == pytest.approx(suma, abs=0.002)
+    assert r.tdh_m == pytest.approx(BO["altura_geometrica_m"] + r.perdidas_totales_m, abs=0.01)
+
+
+def test_k_de_succion_usa_el_caudal_de_su_tramo():
+    par = dict(n_bombas_paralelo=2, tramo_descarga="colector_comun", suma_k_succion=4.0)
+    ramal = calcular_bombeo(BombeoRequest(**BO, **par, tramo_succion="ramal_por_bomba"))
+    comun = calcular_bombeo(BombeoRequest(**BO, **par, tramo_succion="colector_comun"))
+    # V² escala con Q²: el colector lleva 2 veces el caudal del ramal
+    assert comun.perdidas_locales_succion_m == pytest.approx(4 * ramal.perdidas_locales_succion_m, rel=0.02)
