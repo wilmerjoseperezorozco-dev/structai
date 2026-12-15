@@ -28,6 +28,7 @@ import numpy as np
 import importlib
 
 from .constantes import GAMMA_CONCRETO_KN_M3
+from .validacion_entradas import exigir_magnitudes_finitas, exigir_positivos
 from .cargador import cargar_motor, modulo_a4, modulo_cortante_basal, motor_apu_cantidades, motor_concreto_viga
 from .diseno_inverso import FC_MPA_POR_CALIDAD, ORDEN_CAPACIDAD
 from . import grilla_vectorizada as _gv
@@ -77,6 +78,24 @@ class ProyectoPortico:
     traslapo_columnas: bool = True              # #460: un traslapo clase B en tracción por barra y por piso en el costo (por defecto desde la decisión de Wilmer, 2026-12-04)
     mano_obra_acero: Optional[object] = None    # #528 F1: motor-apu `ManoObraAcero` (destajo COP/kg o jornal kg/día) sumada a la cuadrilla por ml; None = solo la cuadrilla por ml
     items_obra: Optional[object] = None         # #528 F2: motor-apu `ItemsObra` (formaleta m², concreto m³, acero kg); None = cuadrilla por ml
+
+    def __post_init__(self):
+        # #1048: antes no se validaba nada aquí; un NaN o un True llegaban al análisis y salían como "sin sección factible"
+        exigir_magnitudes_finitas(self)
+        if not self.luces_m or not self.alturas_piso_m:
+            raise ValueError("Se necesita al menos un vano y un piso")
+        exigir_positivos(self, "luces_m", "alturas_piso_m", "columna_mm", "fy_mpa", "recubrimiento_mm",
+                         "factor_precio_barra_grande", "aa", "av")
+        exigir_positivos(self, "carga_muerta_kn_m", "carga_viva_kn_m", incluir_cero=True)
+        if len(self.columna_mm) != 2:
+            raise ValueError("columna_mm = (c1, c2)")
+        if self.fuerzas_laterales_kn is not None and len(self.fuerzas_laterales_kn) != len(self.alturas_piso_m):
+            raise ValueError("fuerzas_laterales_kn debe tener un valor por nivel (uno por piso)")
+        if not 0 < self.factor_deriva_fisurada <= 1.0:
+            raise ValueError("factor_deriva_fisurada en (0, 1] (0,7 = permiso de A.6.4.1.1)")
+        if self.preseleccion is not None and (isinstance(self.preseleccion, bool) or not isinstance(self.preseleccion, int)
+                                              or self.preseleccion < 1):
+            raise ValueError("preseleccion debe ser un entero ≥ 1 o None")
 
 
 @dataclass(frozen=True)
