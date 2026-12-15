@@ -41,12 +41,14 @@ def _r(x: float, n: int = 2) -> float:
     return round(float(x), n)
 
 
-def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str, ResultadoMotor]:
+def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int, altura_piso_mm: float | None = None) -> dict[str, ResultadoMotor]:
     """Contrato de /estructural/analizar-nudo a partir de calcular_demanda_cortante_nudo y de nudo_c217.verificar_nudo
     (los mismos números que la respuesta). e: la EntradaNudo usada."""
     esp = demanda["espectro"]
     xi = demanda["xi_pct"]
     base = [f"{num_pisos} piso(s) con cargas de gravedad de plantilla (losa, muerta adicional, viva, área tributaria)",
+            *([f"altura de entrepiso {altura_piso_mm:g} mm dada por el usuario (altura total {num_pisos} × {altura_piso_mm:g} mm para Ta); "
+               "no se deriva de la cota del nudo en el IFC (#771)"] if altura_piso_mm is not None else []),
             "zona sísmica fija: Atlántico (Aa = 0.15, Av = 0.20, Fa = 1.20, Fv = 1.80, I = 1.00, R = 5.0)",
             "distribución vertical A.4.3.2 con k según T (1 hasta 0,5 s; 0,75 + 0,5T hasta 2,5 s; 2 después) y pesos iguales por piso; el cortante del nudo es el basal (ΣFx = Vs)"]
     adv_xi = []

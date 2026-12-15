@@ -4,8 +4,11 @@ Empresa: Infracortex | App: StructAI
 Unidades: mm, N, MPa
 """
 from __future__ import annotations
+import math
+
 import ifcopenshell
 import ifcopenshell.util.placement
+import ifcopenshell.util.unit
 import numpy as np
 from scipy.linalg import block_diag
 
@@ -32,6 +35,20 @@ class InfracortexEngine:
 
     def __init__(self, ifc_path: str) -> None:
         self.model = ifcopenshell.open(ifc_path)
+        self.mm_por_unidad = self._mm_por_unidad_de_longitud()
+
+    def _mm_por_unidad_de_longitud(self) -> float:
+        """#770: factor de la unidad de longitud del proyecto IFC (IfcUnitAssignment) a mm. Un IFC en metros da 1000,
+        en milímetros 1. Sin unidad de longitud declarada no se adivina: el IFC se rechaza."""
+        proyecto = self.model.by_type("IfcProject")
+        contexto = proyecto[0].UnitsInContext if proyecto else None
+        if contexto is None or not any(getattr(u, "UnitType", None) == "LENGTHUNIT" for u in contexto.Units):
+            raise ValueError("el IFC no declara la unidad de longitud del proyecto (IfcUnitAssignment/LENGTHUNIT): "
+                             "no se puede convertir la geometría a mm sin suponer la unidad")
+        escala_m = ifcopenshell.util.unit.calculate_unit_scale(self.model, "LENGTHUNIT")
+        if not (isinstance(escala_m, (int, float)) and math.isfinite(escala_m) and escala_m > 0):
+            raise ValueError(f"unidad de longitud del IFC no válida (factor a metros {escala_m!r})")
+        return float(escala_m) * 1000.0
 
     def extraer_topologia_nudo(
         self,
@@ -39,6 +56,10 @@ class InfracortexEngine:
         guid_columna: str,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Retorna (rotación 3×3 viga, rotación 3×3 columna, posición global del nudo en mm).
+
+        #770: la traslación de la matriz de colocación viene en unidades del proyecto IFC; se convierte a mm con
+        `mm_por_unidad`. Las rotaciones son adimensionales y no cambian. La posición es GLOBAL (cota sobre el origen
+        del proyecto), no la altura de entrepiso (#771).
 
         BUG CORREGIDO (2026-07-21): la versión original calculaba la matriz
         de ubicación de la columna pero nunca la asignaba (llamada sin
@@ -53,7 +74,7 @@ class InfracortexEngine:
         m_viga    = ifcopenshell.util.placement.get_local_placement(viga.ObjectPlacement)
         m_columna = ifcopenshell.util.placement.get_local_placement(columna.ObjectPlacement)
 
-        return m_viga[:3, :3], m_columna[:3, :3], m_viga[:3, 3]
+        return m_viga[:3, :3], m_columna[:3, :3], m_viga[:3, 3] * self.mm_por_unidad
 
     def ensamblar_rigidez_local(self, rotacion_R3: np.ndarray) -> np.ndarray:
         """Matriz de transformación 12×12 (12 GDL del elemento barra)."""

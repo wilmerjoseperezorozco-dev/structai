@@ -94,7 +94,8 @@ class EspectroDiseno(BaseModel):
 
 
 class AnalisisNudoResponse(BaseModel):
-    posicion_nudo_mm:    list[float]
+    posicion_nudo_mm:    list[float] = Field(description="Posición GLOBAL del nudo en mm, convertida desde la unidad de longitud del IFC (#770)")
+    altura_entrepiso_mm: Optional[float] = Field(None, description="Altura de entrepiso usada para el período (dato de entrada, #771)")
     matriz_T12_shape:    list[int]
     matriz_T12_columna_shape: list[int]
     periodo_T_seg:       float
