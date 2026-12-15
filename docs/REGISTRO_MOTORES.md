@@ -6,7 +6,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 
 **Cómo se llenan las celdas.** La condición 3 se deduce del código de cada router. Las condiciones 1, 2 y 4 no se pueden deducir: se atestiguan con evidencia en [registro_motores.json](registro_motores.json). «?» significa sin atestar, **no** que cumpla; «no» significa que se comprobó que no cumple.
 
-**Estado: 0 de 10 motores cumplen las cuatro condiciones** (el DAG sigue sin conectarse).
+**Estado: 0 de 13 motores inventariados cumplen las cuatro condiciones.** Para conectar el DAG de `packages/dag-proyecto` se requieren 10: faltan 10, el DAG sigue sin conectarse.
 
 | Motor (router) | Paquete | 1 | 2 | 3 | 4 | Pruebas paquete / router | CI | Endpoints |
 |---|---|---|---|---|---|---|---|---|
