@@ -138,6 +138,9 @@ def capacidad_portante_excentrica_inclinada(*, c_kpa: float, phi_deg: float, gam
     sg = 1.0 - 0.4 * razon_ef
     ic, iq, ig, m = _factores_inclinacion(phi_deg=phi_deg, c_kpa=c_kpa, V_kn=V_kn, H_kn=H_kn, area_ef_m2=area_ef,
                                           nc=nc, razon_ef=razon_m)
+    # #1096: la corrección por nivel freático interpola γ' entre Df y Df + B con el ancho REAL B, no con B'. Es una elección
+    # deliberada: γ_ef decrece con el ancho de la zona de influencia, así que B (≥ B') da el γ_ef menor y la capacidad
+    # menor (cota conservadora). Usar B' subiría q_ult sin un ejemplo independiente que lo respalde.
     q, g_ef = base["sobrecarga_kpa"], base["gamma_efectivo_kn_m3"]
     # Núcleo central con flexión biaxial (#1095): con presión lineal q = V/(BL)·(1 ± 6eB/B ± 6eL/L), la esquina
     # menos cargada queda en compresión solo si 6eB/B + 6eL/L ≤ 1 (rombo); cada eje por separado no basta.
@@ -149,4 +152,5 @@ def capacidad_portante_excentrica_inclinada(*, c_kpa: float, phi_deg: float, gam
             "presion_ef_kpa": V_kn / area_ef, "Nc": nc, "Nq": nq, "Ng": ng, "sc": sc, "sq": sq, "sg": sg,
             "dc": base["dc"], "dq": base["dq"], "ic": ic, "iq": iq, "ig": ig, "m": m,
             "sobrecarga_kpa": q, "gamma_efectivo_kn_m3": g_ef,
+            "ancho_influencia_freatico_m": B_m if nivel_freatico_m is not None else None,
             "sin_traccion": indice_nucleo <= 1.0 + 1e-12}

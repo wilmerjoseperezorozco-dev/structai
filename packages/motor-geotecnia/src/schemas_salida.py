@@ -90,6 +90,7 @@ class ValorPortanteExcentrica(_FactoresPortante):
     ig: float
     m: float
     sin_traccion: bool
+    ancho_influencia_freatico_m: Optional[float] = None   # ancho con que se corrige γ' por el freático (#1096)
     Q_adm_kn: float
     V_kn: float
     utilizacion: float
