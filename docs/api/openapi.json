@@ -18177,6 +18177,7 @@
     "properties": {
      "alturas_piso_m": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 8,
@@ -18186,6 +18187,7 @@
      },
      "b_mm": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 8,
@@ -18232,6 +18234,7 @@
      },
      "columnas_mm": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 8,
@@ -18262,6 +18265,7 @@
      },
      "h_mm": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 12,
@@ -18271,6 +18275,7 @@
      },
      "luces_m": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 6,
@@ -19323,6 +19328,7 @@
     "properties": {
      "alturas_piso_m": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 8,
@@ -19332,6 +19338,7 @@
      },
      "b_mm": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 8,
@@ -19384,6 +19391,7 @@
      },
      "columnas_mm": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 8,
@@ -19414,6 +19422,7 @@
      },
      "h_mm": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 12,
@@ -19423,6 +19432,7 @@
      },
      "luces_m": {
       "items": {
+       "exclusiveMinimum": 0.0,
        "type": "number"
       },
       "maxItems": 6,
