@@ -1,5 +1,6 @@
 """Espectro A.2.6 por municipio (#135). Valores calculados a mano con las tablas A.2.4-3/-4 y A.2.5-1."""
 import pytest
+from pydantic import ValidationError
 
 from src import a4
 from src.espectro import EspectroRequest, espectro_diseno
@@ -14,7 +15,7 @@ def test_bogota_perfil_d_a_mano_y_advierte_microzonificacion():
     T0 = 0,1·0,2·2,0/(0,15·1,5) = 0,17778; TC = 0,48·0,4/0,225 = 0,85333; TL = 2,4·2,0 = 4,8 s.
     Meseta = 2,5·0,15·1,5 = 0,5625; Sa(1,0) = 1,2·0,2·2,0/1,0 = 0,48; Sa(6,0) = 0,48/6 = 0,08 y mínimo A.2.6-5
     = 1,2·0,2·2,0·4,8/36 = 0,064."""
-    r = espectro_diseno(EspectroRequest(municipio="Bogotá", perfil_suelo="D", periodos_s=[6.0]))
+    r = espectro_diseno(EspectroRequest(municipio="Bogotá", perfil_suelo="D", grupo_uso="I", periodos_s=[6.0]))
     assert (r.aa, r.av, r.codigo_dane, r.origen_coeficientes) == (0.15, 0.2, "11001", "apendice_a4")
     assert r.fa == pytest.approx(1.5) and r.fv == pytest.approx(2.0) and r.coef_importancia == 1.0
     assert r.t0_s == pytest.approx(0.17778, abs=1e-4) and r.tc_s == pytest.approx(0.85333, abs=1e-4)
@@ -42,7 +43,7 @@ def test_manual_perfil_c_grupo_iii_a_mano():
 
 
 def test_barranquilla_sin_microzonificacion_y_curva_ordenada():
-    r = espectro_diseno(EspectroRequest(codigo_dane="08001", perfil_suelo="D"))
+    r = espectro_diseno(EspectroRequest(codigo_dane="08001", perfil_suelo="D", grupo_uso="I"))
     assert (r.aa, r.av) == (0.1, 0.1) and r.microzonificacion.estado == "no_registrada"
     ts = [p.T_s for p in r.curva]
     assert ts == sorted(ts) and ts[0] == 0.0 and ts[-1] >= 4.0
@@ -51,12 +52,21 @@ def test_barranquilla_sin_microzonificacion_y_curva_ordenada():
 
 def test_entradas_invalidas():
     with pytest.raises(ValueError):
-        EspectroRequest(perfil_suelo="D")                          # sin lugar ni coeficientes
+        EspectroRequest(perfil_suelo="D", grupo_uso="I")                          # sin lugar ni coeficientes
     with pytest.raises(ValueError):
-        EspectroRequest(municipio="Cali", aa=0.25, av=0.25, perfil_suelo="D")
+        EspectroRequest(municipio="Cali", aa=0.25, av=0.25, perfil_suelo="D", grupo_uso="I")
     with pytest.raises(ValueError):
-        EspectroRequest(aa=0.25, perfil_suelo="D")                 # falta Av
+        EspectroRequest(aa=0.25, perfil_suelo="D", grupo_uso="I")                 # falta Av
     with pytest.raises(ValueError):
-        EspectroRequest(municipio="Cali", perfil_suelo="F")        # F exige estudio particular
+        EspectroRequest(municipio="Cali", perfil_suelo="F", grupo_uso="I")        # F exige estudio particular
     with pytest.raises(a4.MunicipioNoEncontrado):
-        espectro_diseno(EspectroRequest(codigo_dane="99999", perfil_suelo="D"))
+        espectro_diseno(EspectroRequest(codigo_dane="99999", perfil_suelo="D", grupo_uso="I"))
+
+
+def test_grupo_de_uso_es_obligatorio_869():
+    # Omitirlo daba I = 1,00 sin avisar; en un grupo IV el espectro quedaba 33 % abajo
+    with pytest.raises(ValidationError, match="grupo_uso"):
+        EspectroRequest(aa=0.25, av=0.25, perfil_suelo="C")
+    sa = {g: espectro_diseno(EspectroRequest(aa=0.25, av=0.25, perfil_suelo="C", grupo_uso=g)).sa_meseta_g
+          for g in ("I", "IV")}
+    assert sa["IV"] == pytest.approx(1.5 * sa["I"], abs=1e-4)
