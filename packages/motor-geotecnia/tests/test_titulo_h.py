@@ -278,3 +278,17 @@ def test_contrato_advierte_traccion_biaxial_aunque_cada_eje_cumpla():
     r = portante_excentrica_contrato(_sol_exc(eB_m=0.25, eL_m=0.375))
     assert r.valor["sin_traccion"] is False and r.en_borde_dominio is True
     assert any("6eB/B + 6eL/L > 1" in a for a in r.advertencias)
+
+
+# ── #1096: la corrección freática usa B real, la cota conservadora ─────────────────────────────────────────────────
+def test_correccion_freatica_excentrica_usa_b_real_1096():
+    g, gsat, Df, B, nf, eB = 18.0, 20.0, 1.0, 2.0, 2.0, 0.4          # nf entre Df y Df + B; B' = 1,2 m
+    r = capacidad_portante_excentrica_inclinada(c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+                                                nivel_freatico_m=nf, V_kn=600.0, H_kn=0.0, eB_m=eB, eL_m=0.0,
+                                                gamma_sat_kn_m3=gsat)
+    sum_ = gsat - 9.81
+    con_b = sum_ + (nf - Df) / B * (g - sum_)                      # a mano, con B
+    con_bef = sum_ + min((nf - Df) / (B - 2 * eB), 1.0) * (g - sum_)  # variante con B'
+    assert r["B_ef_m"] == pytest.approx(B - 2 * eB)
+    assert r["gamma_efectivo_kn_m3"] == pytest.approx(con_b, rel=1e-3)
+    assert con_b < con_bef and r["ancho_influencia_freatico_m"] == B

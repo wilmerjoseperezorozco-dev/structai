@@ -431,6 +431,9 @@ def portante_excentrica_contrato(s: SolicitudPortanteExcentrica) -> ResultadoMot
     ] + sup_fs
     if s.nivel_freatico_m is None:
         supuestos.append("Sin nivel freático: no se reduce el peso unitario ni la sobrecarga.")
+    else:
+        supuestos.append(f"Nivel freático: γ' bajo la base se interpola entre Df y Df + B con el ancho real B = {s.B_m:g} m "
+                         f"(no con B' = {r['B_ef_m']:g} m); da el γ' menor y queda del lado seguro (#1096).")
     return ResultadoMotor(
         valor={**r, "Q_adm_kn": Q_adm, "V_kn": s.V_kn, "utilizacion": utilizacion, "cumple": s.V_kn <= Q_adm,
                "fs_minimo_tabla": FS_MINIMO[s.condicion_carga]},
