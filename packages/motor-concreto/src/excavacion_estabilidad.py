@@ -19,11 +19,26 @@ centroide de cada dovela. No cubre falla de fondo, flujo, suelos estratificados 
 from __future__ import annotations
 
 import math
+import sys
 import warnings
 from dataclasses import dataclass, replace
+from pathlib import Path
 
 import numpy as np
 from scipy.optimize import minimize
+
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+
+from contrato_motor.entradas import es_magnitud  # noqa: E402
+
+
+def _exigir_finitos(**valores) -> None:
+    """#1053: NaN, ±inf y booleanos se rechazan antes de cualquier comparación (NaN < 0 es falso y se colaría como «sin efecto»)."""
+    for nombre, v in valores.items():
+        if not es_magnitud(v):
+            raise ValueError(f"{nombre} debe ser un número real finito (no booleano); se recibió {v!r}")
 
 GAMMA_AGUA_KN_M3 = 9.81
 FS_BASICO = {                        # Tabla H.2.4-1: (estado, sismo) -> (FSBM efectivos, FSBUM no drenado)
@@ -47,6 +62,9 @@ class SueloExc:
     gamma_sat: float | None = None  # peso unitario saturado; si None, igual a gamma
 
     def __post_init__(self) -> None:
+        _exigir_finitos(gamma=self.gamma, c_kpa=self.c_kpa, phi_deg=self.phi_deg)
+        if self.gamma_sat is not None:
+            _exigir_finitos(gamma_sat=self.gamma_sat)
         if self.gamma <= 0 or self.c_kpa < 0 or not 0.0 <= self.phi_deg < 60.0:
             raise ValueError("suelo: gamma > 0, c >= 0 y 0 <= phi < 60°")
         if self.gamma_sat is not None and self.gamma_sat <= 0:
@@ -59,6 +77,7 @@ class SueloExc:
 
 def reducir_cohesion(suelo: SueloExc, fraccion: float = 0.30) -> SueloExc:
     """H.5.1.2.1: la cohesión de arcillas puede disminuir hasta 30 % en un mes de excavación abierta."""
+    _exigir_finitos(fraccion=fraccion)
     if not 0.0 <= fraccion < 1.0:
         raise ValueError("fraccion en [0, 1)")
     return replace(suelo, c_kpa=suelo.c_kpa * (1.0 - fraccion))
@@ -77,6 +96,9 @@ class Perfil:
 
 def perfil_talud(altura: float, angulo_deg: float, bermas: tuple[tuple[float, float], ...] = ()) -> Perfil:
     """Pie en (0, 0), fondo de la excavación a la izquierda, corona a la derecha. `bermas`: ((cota sobre el pie, ancho), ...) con 0 < cota < altura, en orden ascendente."""
+    _exigir_finitos(altura=altura, angulo_deg=angulo_deg)
+    for i, (y_b, a_b) in enumerate(bermas):
+        _exigir_finitos(**{f"bermas[{i}].cota": y_b, f"bermas[{i}].ancho": a_b})
     if altura <= 0 or not 0.0 < angulo_deg <= 90.0:
         raise ValueError("altura > 0 y ángulo en (0°, 90°]")
     cots = [y for y, _ in bermas]
@@ -110,6 +132,9 @@ def factor_seguridad_requerido(estado: str, sismo: bool, analisis: str = "efecti
 
 def kh_construccion(kh_diseno: float) -> float:
     """Nota (*) de la Tabla H.2.4-1: los parámetros sísmicos de construcción son el 50 % de los de diseño."""
+    _exigir_finitos(kh_diseno=kh_diseno)
+    if kh_diseno < 0:
+        raise ValueError("kh_diseno debe ser >= 0")
     return FRACCION_SISMO_CONSTRUCCION * kh_diseno
 
 
@@ -206,6 +231,17 @@ def factor_seguridad_talud(perfil: Perfil, suelo: SueloExc, prof_freatico: float
     """FS mínimo de Bishop simplificado. `prof_freatico`: profundidad del agua bajo la corona (m); None = sin agua. `sobrecarga_x`: (x_ini, x_fin) de la franja en el sistema del perfil.
     `prof_estrato_firme`: profundidad (m, bajo el pie) de un estrato firme que limita la superficie de falla. Si es None se ASUME 1,2·H (cota de búsqueda, no un dato
     del sitio): en φ = 0 con sismo el FS decrece sin límite al agrandar el círculo, así que el resultado depende de esa cota y `en_borde_dominio` lo señala."""
+    _exigir_finitos(sobrecarga_kpa=sobrecarga_kpa, kh=kh)
+    if prof_freatico is not None:
+        _exigir_finitos(prof_freatico=prof_freatico)
+    if prof_estrato_firme is not None:
+        _exigir_finitos(prof_estrato_firme=prof_estrato_firme)
+    if sobrecarga_x is not None:
+        if len(sobrecarga_x) != 2:
+            raise ValueError("sobrecarga_x debe ser (x_ini, x_fin)")
+        _exigir_finitos(sobrecarga_x_ini=sobrecarga_x[0], sobrecarga_x_fin=sobrecarga_x[1])
+        if sobrecarga_x[1] <= sobrecarga_x[0]:
+            raise ValueError("sobrecarga_x: x_fin debe ser mayor que x_ini")
     if sobrecarga_kpa < 0 or kh < 0 or (prof_freatico is not None and prof_freatico < 0):
         raise ValueError("sobrecarga, kh y profundidad freática deben ser >= 0")
     if sobrecarga_kpa > 0 and sobrecarga_x is None:
@@ -254,6 +290,9 @@ def factor_seguridad_talud(perfil: Perfil, suelo: SueloExc, prof_freatico: float
 
 def altura_critica_bishop(suelo: SueloExc, angulo_deg: float = 90.0, h_max: float = 200.0, tol: float = 1e-3, **kw) -> float:
     """Altura para FS = 1 con el ángulo dado (bisección; el FS decrece con la altura)."""
+    _exigir_finitos(angulo_deg=angulo_deg, h_max=h_max, tol=tol)
+    if h_max <= 0.05 or not 0.0 < tol < 1.0:
+        raise ValueError("h_max > 0,05 m y tol en (0, 1)")
     if factor_seguridad_talud(perfil_talud(h_max, angulo_deg), suelo, **kw).fs > 1.0:
         return float("inf")
     lo, hi = 0.05, h_max
@@ -274,6 +313,9 @@ def angulo_maximo_seguro(*args, **kw) -> float | None:
 
 def angulo_maximo_con_fs(altura: float, suelo: SueloExc, fs_requerido: float, angulo_min_deg: float = 10.0, resolucion_deg: float = 0.1, **kw) -> float | None:
     """Mayor ángulo de talud (grados desde la horizontal, 90 = vertical) con FS >= fs_requerido; None si ni el ángulo mínimo cumple. El FS decrece con el ángulo (bisección); esto deja de valer si `sobrecarga_x` se da en coordenadas absolutas (la corona se desplaza al cambiar el ángulo): use el valor por defecto, que sigue a la corona."""
+    _exigir_finitos(altura=altura, fs_requerido=fs_requerido, angulo_min_deg=angulo_min_deg, resolucion_deg=resolucion_deg)
+    if fs_requerido <= 0 or resolucion_deg <= 0 or not 0.0 < angulo_min_deg < 90.0:
+        raise ValueError("fs_requerido > 0, resolucion_deg > 0 y angulo_min_deg en (0°, 90°)")
     if factor_seguridad_talud(perfil_talud(altura, 90.0), suelo, **kw).fs >= fs_requerido:
         return 90.0
     if factor_seguridad_talud(perfil_talud(altura, angulo_min_deg), suelo, **kw).fs < fs_requerido:
@@ -304,6 +346,9 @@ def decidir_talud_o_contencion(altura: float, suelo: SueloExc, distancia_lindero
     """Compara el talud más empinado que cumple la Tabla H.2.4-1 con el espacio disponible hasta el lindero. No dimensiona la contención ni calcula costos."""
     req = factor_seguridad_requerido(estado, sismo, analisis)
     kh = kw.get("kh", 0.0)
+    _exigir_finitos(altura=altura, distancia_lindero=distancia_lindero, ancho_fondo=ancho_fondo, kh=kh)
+    if distancia_lindero < 0 or ancho_fondo < 0:
+        raise ValueError("distancia_lindero y ancho_fondo deben ser >= 0")
     if sismo and kh <= 0.0:
         raise ValueError("sismo=True exige kh > 0 (use kh_construccion(kh_diseno) para la condición de construcción): el FS requerido seudoestático no es comparable con un análisis estático")
     if kh > 0.0 and not sismo:
