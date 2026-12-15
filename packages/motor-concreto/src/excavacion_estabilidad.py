@@ -12,7 +12,7 @@ Norma (leída del PDF fuente el 2026-11-09):
   en cohesivos saturados y no fisurados, y no para taludes permanentes, materiales no saturados o fisurados, ni análisis seudoestáticos.
 
 HIPÓTESIS DE INVESTIGACIÓN (no están en la norma): (1) Bishop simplificado con búsqueda de círculos (rejilla y refinamiento); (2) suelo homogéneo; (3) freática
-horizontal, con presión de poros hidrostática limitada a la superficie del terreno (sin red de flujo): si queda sobre el fondo de la excavación hay flujo y se marca `requiere_abatimiento`; (4) grieta de tracción SECA (sin empuje hidrostático: no conservador con agua alta) de
+horizontal, con presión de poros hidrostática limitada a la superficie del terreno (sin red de flujo): si queda sobre el fondo de la excavación hay flujo y se marca `requiere_abatimiento`; (4) grieta de tracción con empuje hidrostático ½γw·zw² si el nivel freático la corta o si se declara llena (`grieta_llena`, #1056); seca en otro caso de
 profundidad 2c/(γ√Ka) (conservadora respecto de una grieta inexistente); (5) sobrecarga en franja uniforme sin dispersión (la parte que cae sobre la masa trasera que corta la grieta se descarta junto con ella); (5b) la superficie de falla no baja más de 1,2·H bajo el pie salvo que se dé `prof_estrato_firme` (hipótesis de estrato firme, no dato: ver `en_borde_dominio`); (6) sismo como fuerza horizontal kh·W en el
 centroide de cada dovela. No cubre falla de fondo, flujo, suelos estratificados ni superficies no circulares. No es un estudio geotécnico (H.1): los parámetros son del sitio.
 """
@@ -127,9 +127,10 @@ class ResultadoTalud:
     profundidad_grieta_m: float
     requiere_abatimiento: bool
     en_borde_dominio: bool = False          # el óptimo toca la cota de radio o de profundidad: el FS depende de esa cota (ver prof_estrato_firme)
+    agua_grieta_m: float = 0.0              # altura de agua en la grieta con la que se calculó el empuje hidrostático (#1056)
 
 
-def _fs_circulo(xc, yc, radio, perfil: Perfil, suelo: SueloExc, y_agua, q, q_x, kh, z_grieta) -> float:
+def _fs_circulo(xc, yc, radio, perfil: Perfil, suelo: SueloExc, y_agua, q, q_x, kh, z_grieta, zw_grieta=0.0) -> float:
     xs = np.linspace(xc - radio, xc + radio, N_MALLA)
     y_bot = yc - np.sqrt(np.maximum(radio**2 - (xs - xc) ** 2, 0.0))
     f = perfil.terreno(xs) - y_bot
@@ -147,10 +148,21 @@ def _fs_circulo(xc, yc, radio, perfil: Perfil, suelo: SueloExc, y_agua, q, q_x, 
     yb = yc - np.sqrt(np.maximum(radio**2 - (xm - xc) ** 2, 1e-12))
     yt = perfil.terreno(xm)
     if z_grieta > 0.0:
-        quedan = ~((yb > perfil.terreno(x_der) - z_grieta) & (xm > xc))        # la grieta seca vertical separa la parte posterior (a la derecha del punto más bajo): esa masa no desliza
+        quedan = ~((yb > perfil.terreno(x_der) - z_grieta) & (xm > xc))        # la grieta vertical separa la parte posterior (a la derecha del punto más bajo): esa masa no desliza
         if quedan.sum() < 5:
             return FS_INVALIDO
+        hw = 0.0
+        if zw_grieta > 0.0 and not quedan.all():
+            # La grieta está en el borde izquierdo de la parte que se separa; el círculo la corta a hc bajo la superficie
+            # (hc ≤ z). Solo el agua entre ese punto y su superficie (a z − zw de la corona) empuja la masa que desliza.
+            xk = float(xm[~quedan].min()) - 0.5 * b
+            ybk = yc - math.sqrt(max(radio**2 - (xk - xc) ** 2, 0.0))
+            ytk = float(perfil.terreno(xk))
+            hc = min(z_grieta, ytk - ybk)
+            hw = max(0.0, hc - (z_grieta - zw_grieta))
         xm, yb, yt = xm[quedan], yb[quedan], yt[quedan]
+    else:
+        hw = 0.0
     h = yt - yb
     sin_a = (xm - xc) / radio
     cos_a = np.sqrt(np.maximum(1.0 - sin_a**2, 1e-12))
@@ -166,6 +178,11 @@ def _fs_circulo(xc, yc, radio, perfil: Perfil, suelo: SueloExc, y_agua, q, q_x, 
         w = w + q * b * ((xm >= q_x[0]) & (xm <= q_x[1]))
     tan_phi = math.tan(math.radians(suelo.phi_deg))
     motor = float((w * sin_a).sum()) + (float((kh * w * (yc - 0.5 * (yt + yb))).sum()) / radio if kh > 0 else 0.0)
+    if hw > 0.0:
+        # #1056 (USACE EM 1110-2-1902 §2-2f): agua en la grieta = empuje hidrostático ½·γw·hw² hacia el pie, aplicado a
+        # hw/3 sobre el punto donde el círculo corta la grieta; su brazo respecto del centro es como el de la fuerza sísmica.
+        pw = 0.5 * GAMMA_AGUA_KN_M3 * hw ** 2
+        motor += pw * (yc - (ybk + hw / 3.0)) / radio
     if motor <= 1e-9:
         return FS_INVALIDO
     fs = 1.0
@@ -185,7 +202,7 @@ def _fs_circulo(xc, yc, radio, perfil: Perfil, suelo: SueloExc, y_agua, q, q_x, 
 
 def factor_seguridad_talud(perfil: Perfil, suelo: SueloExc, prof_freatico: float | None = None, sobrecarga_kpa: float = 0.0,
                            sobrecarga_x: tuple[float, float] | None = None, kh: float = 0.0, grieta_traccion: bool = True,
-                           prof_estrato_firme: float | None = None) -> ResultadoTalud:
+                           prof_estrato_firme: float | None = None, grieta_llena: bool = False) -> ResultadoTalud:
     """FS mínimo de Bishop simplificado. `prof_freatico`: profundidad del agua bajo la corona (m); None = sin agua. `sobrecarga_x`: (x_ini, x_fin) de la franja en el sistema del perfil.
     `prof_estrato_firme`: profundidad (m, bajo el pie) de un estrato firme que limita la superficie de falla. Si es None se ASUME 1,2·H (cota de búsqueda, no un dato
     del sitio): en φ = 0 con sismo el FS decrece sin límite al agrandar el círculo, así que el resultado depende de esa cota y `en_borde_dominio` lo señala."""
@@ -198,7 +215,10 @@ def factor_seguridad_talud(perfil: Perfil, suelo: SueloExc, prof_freatico: float
     if grieta_traccion and suelo.c_kpa > 0:
         ka = math.tan(math.radians(45.0 - suelo.phi_deg / 2.0)) ** 2
         z_grieta = min(2.0 * suelo.c_kpa / (suelo.gamma * math.sqrt(ka)), 0.9 * perfil.altura)
-    args = (perfil, suelo, y_agua, sobrecarga_kpa, sobrecarga_x or (0.0, 0.0), kh, z_grieta)
+    # #1056: agua en la grieta. `grieta_llena` = llena hasta la superficie (lluvia, escorrentía); si no, la que entra por el
+    # nivel freático cuando corta la grieta.
+    zw_grieta = z_grieta if grieta_llena else (max(0.0, z_grieta - prof_freatico) if prof_freatico is not None else 0.0)
+    args = (perfil, suelo, y_agua, sobrecarga_kpa, sobrecarga_x or (0.0, 0.0), kh, z_grieta, zw_grieta)
     s = max(perfil.altura, perfil.x_cresta)
     if prof_estrato_firme is not None and prof_estrato_firme <= 0:
         raise ValueError("prof_estrato_firme debe ser > 0")
@@ -228,7 +248,8 @@ def factor_seguridad_talud(perfil: Perfil, suelo: SueloExc, prof_freatico: float
         if r.fun < mejor[0]:
             mejor = (float(r.fun), *map(float, r.x))
     en_borde = bool(mejor[3] >= 0.98 * r_max or (prof_estrato_firme is None and mejor[2] - mejor[3] <= -0.98 * y_min))
-    return ResultadoTalud(mejor[0], mejor[1], mejor[2], mejor[3], z_grieta, bool(y_agua is not None and y_agua > 0), en_borde)
+    return ResultadoTalud(mejor[0], mejor[1], mejor[2], mejor[3], z_grieta, bool(y_agua is not None and y_agua > 0), en_borde,
+                          zw_grieta)
 
 
 def altura_critica_bishop(suelo: SueloExc, angulo_deg: float = 90.0, h_max: float = 200.0, tol: float = 1e-3, **kw) -> float:
