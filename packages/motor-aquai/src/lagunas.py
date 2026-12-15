@@ -1,7 +1,9 @@
 """Sistema lagunar en serie (#236): anaerobia → facultativa → n lagunas de maduración, con contrato uniforme.
 
 Norma de diseño: Resolución 0330 de 2017 (reemplazó al RAS 2000), artículos 196 (anaerobia), 197 (facultativa),
-198 (maduración), 199 (borde libre), 200 (consideraciones comunes) y 216 (remoción de lodos al 50 % del volumen).
+198 (maduración), 199 (borde libre), 200 (consideraciones comunes) y 218 num. 1 (mantenimiento: medir la capa de
+lodos y removerla si supera el 50 % del volumen). Verificado en el normograma de Superservicios el 2026-12-15 (#754):
+el art. 216 trata del arranque de la PTAR, no de lodos.
 Vertimiento: Resolución 0631 de 2015, art. 8 (ver `vertimientos.py`).
 
 La Res. 0330 fija rangos, no el método de dimensionamiento. Las ecuaciones de diseño son las del método de Mara
@@ -25,7 +27,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -42,7 +44,6 @@ T_MIN_C, T_MAX_C = 10.0, 35.0           # dominio del método de Mara para λv y
 N_MAX_MADURACION = 8
 THETA_MIN_MADURACION_D = 3.0            # Mara (2003)
 FRACCION_CARGA_MADURACION = 0.75        # Mara (2003): λs de la 1.ª de maduración ≤ 0,75 λs facultativa
-PERIODO_MIN_LODOS_ANOS = 1.0            # menos de un año entre remociones: diseño no operable (se rechaza)
 DBO_PER_CAPITA_COHERENTE = (10.0, 200.0)  # g/hab·d: fuera de esto, población y carga no son del mismo sistema
 DBO_PER_CAPITA_TIPICA = (30.0, 80.0)      # g/hab·d: fuera de esto, borde de dominio
 
@@ -56,7 +57,7 @@ CARGA_SUP_FACULTATIVA = (100.0, 350.0)  # art. 197 (kg DBO5/ha·d)
 PROF_MADURACION = (0.9, 1.0)            # art. 198
 BORDE_LIBRE = (0.3, 0.5)                # art. 199
 BORDE_LIBRE_TURBULENCIA = (0.51, 0.8)   # art. 199
-FRACCION_LODOS_REMOCION = 0.5           # art. 216, num. 1
+FRACCION_LODOS_REMOCION = 0.5           # art. 218, num. 1 (antes se citaba el 216, #754)
 
 _EPS = 1e-9
 
@@ -81,6 +82,15 @@ class SolicitudLagunas(BaseModel):
     alta_turbulencia_atmosferica: bool = Field(..., description="Res. 0330 art. 199: cambia el rango del borde libre")
     tasa_acumulacion_lodos_m3_hab_ano: float = Field(..., gt=0, le=0.2, allow_inf_nan=False,
                                                      description="Mara (2003) usa 0,04 m³/hab·año en anaerobias")
+    tipo_laguna_tasa_lodos: Optional[Literal["anaerobia", "facultativa"]] = Field(
+        None, description="Tipo de laguna al que corresponde la tasa; debe ser la receptora de lodos (la primera de la "
+                          "serie). null = no declarado: el periodo queda como escenario sin trazabilidad (#754)")
+    origen_tasa_lodos: Literal["medida", "bibliografica"] = Field(
+        "bibliografica", description="medida en un sistema análogo o tomada de bibliografía (#754)")
+    periodo_min_remocion_lodos_anos: Optional[float] = Field(
+        None, gt=0, allow_inf_nan=False,
+        description="Criterio del PROYECTO (no de la Res. 0330): intervalo mínimo deseado entre remociones. Si el "
+                    "escenario queda por debajo se advierte; no se rechaza el diseño (#754)")
     area_disponible_m2: Optional[float] = Field(..., gt=0, allow_inf_nan=False,
                                                 description="Espejo de agua disponible; null = sin restricción")
     cuerpo_receptor: str = Field(..., description="rio | quebrada | lago (Res. 0631 no aplica al suelo)")
@@ -203,7 +213,8 @@ def disenar_lagunas(req: SolicitudLagunas) -> ResultadoMotor:
         "No se modelan SST ni DQO del efluente: el cumplimiento de esos parámetros de la Res. 0631 no se verifica.",
         "Áreas al nivel del agua; no incluyen taludes, diques ni vías (Res. 0330 art. 200).",
         "El tramo de carga del art. 8 de la Res. 0631 se elige con la carga de DBO5 del afluente crudo.",
-        f"Se rechaza un diseño cuya laguna receptora llegue al 50 % de lodos en menos de {PERIODO_MIN_LODOS_ANOS:g} año.",
+        "El periodo hasta el 50 % de lodos es un escenario de planificación con la tasa ingresada (supone "
+        "acumulación uniforme); no sustituye la medición de campo del art. 218 num. 1 de la Res. 0330.",
     ]
 
     # Coherencia entre la población y la carga (el balance de lodos depende de ambas)
@@ -309,14 +320,28 @@ def disenar_lagunas(req: SolicitudLagunas) -> ResultadoMotor:
     if not cumple_dbo:
         advertencias.append(f"DBO5 del efluente {le:.1f} mg/L > {limites['DBO5']:g} mg/L ({vertimientos.NORMA}).")
 
-    # ── Lodos (art. 216) ─────────────────────────────────────────────────
+    # ── Lodos (art. 218 num. 1; #754: escenario, no rechazo normativo) ────────────
     acumulacion = req.poblacion_equivalente * req.tasa_acumulacion_lodos_m3_hab_ano
     periodo = FRACCION_LODOS_REMOCION * vol_receptora / acumulacion
     receptora = lagunas[0]["tipo"]
-    if periodo < PERIODO_MIN_LODOS_ANOS:
-        raise ValueError(f"La laguna {receptora} llegaría al 50 % de lodos ({RES0330}, art. 216) en {periodo:.2f} años, "
-                         f"menos de {PERIODO_MIN_LODOS_ANOS:g}: revise la tasa de acumulación, la población o el tamaño.")
-    advertencias.append(f"{RES0330} art. 216: después de 5 años, medir la capa de lodos al menos una vez al año.")
+    if req.tipo_laguna_tasa_lodos is not None and req.tipo_laguna_tasa_lodos != receptora:
+        raise ValueError(f"La tasa de lodos declarada es de laguna {req.tipo_laguna_tasa_lodos}, pero la receptora de "
+                         f"lodos de esta serie es la {receptora}: dé una tasa para ese tipo de laguna.")
+    if req.tipo_laguna_tasa_lodos is None:
+        estado_lodos = "escenario_sin_trazabilidad"
+        advertencias.append(f"No se declaró a qué tipo de laguna corresponde la tasa de lodos: el periodo para la "
+                            f"laguna {receptora} es un escenario sin trazabilidad (declare tipo_laguna_tasa_lodos).")
+    else:
+        estado_lodos = "escenario_planificacion"
+    cumple_criterio = None
+    if req.periodo_min_remocion_lodos_anos is not None:
+        cumple_criterio = periodo >= req.periodo_min_remocion_lodos_anos
+        if not cumple_criterio:
+            advertencias.append(f"Con la tasa ingresada la laguna {receptora} llegaría al 50 % de lodos en "
+                                f"{periodo:.2f} años, menos que el criterio del proyecto "
+                                f"({req.periodo_min_remocion_lodos_anos:g} años): revise la tasa, la población o el tamaño.")
+    advertencias.append(f"{RES0330} art. 218 num. 1: después de más de 5 años, medir la capa de lodos al menos una vez "
+                        "al año y removerla si supera el 50 % del volumen de la laguna.")
 
     valor = {
         "lagunas": [{k: (round(v, 4) if isinstance(v, float) else v) for k, v in l.items()} for l in lagunas],
@@ -328,7 +353,10 @@ def disenar_lagunas(req: SolicitudLagunas) -> ResultadoMotor:
         "limites_res0631_mg_l": limites,
         "cumple_res0631_dbo5": cumple_dbo,
         "lodos": {"laguna_receptora": receptora, "acumulacion_m3_ano": round(acumulacion, 3),
-                  "periodo_remocion_anos": round(periodo, 3), "criterio": "50 % del volumen (Res. 0330 art. 216)"},
+                  "periodo_remocion_anos": round(periodo, 3), "criterio": "50 % del volumen (Res. 0330 art. 218 num. 1)",
+                  "estado": estado_lodos, "origen_tasa": req.origen_tasa_lodos,
+                  "periodo_min_proyecto_anos": req.periodo_min_remocion_lodos_anos,
+                  "cumple_criterio_proyecto": cumple_criterio},
         "constantes": {"kT_coliformes_d": round(kt, 6), "k1_dbo_facultativa_d": round(k1_dbo_facultativa(t), 6),
                        "lambda_s_mara_kg_ha_d": round(lam_s_mara, 3), "theta_carga_maduracion_d": round(theta_carga, 4)},
         "borde_dominio": borde,
@@ -338,7 +366,7 @@ def disenar_lagunas(req: SolicitudLagunas) -> ResultadoMotor:
         unidad_si="m², m, m³, d, mg/L, NMP/100 mL",
         ecuacion=("Va = Li·Q/λv; Af = 10·L·Q/λs; Le = L/(1 + k1·θf); "
                   "N = N0/[(1 + kT·θa)(1 + kT·θf)·Π(1 + kT·θi)]; mín Σθi con θ1 ≥ máx(3, θcarga), θi ≥ 3 (KKT)"),
-        referencia_normativa=(f"{RES0330}, arts. 164, 196–200 y 216; {vertimientos.NORMA}; Mara (2003) cap. 11; "
+        referencia_normativa=(f"{RES0330}, arts. 164, 196–200 y 218; {vertimientos.NORMA}; Mara (2003) cap. 11; "
                               "Marais (1974)"),
         supuestos=supuestos,
         en_borde_dominio=bool(borde),
