@@ -100,7 +100,7 @@ NO_VERIFICA_VIENTO = (
 
 @dataclass(frozen=True)
 class VientoB6:
-    v_m_s: float                       # velocidad básica DECLARADA (Fig. B.6.4-1: regiones 17/22/28/33/36 m/s; especiales 28)
+    v_m_s: float                       # velocidad básica DECLARADA (Fig. B.6.4-1: regiones 17/22/28/33/36/44/49 m/s, 6-7 por el Decreto 1711 de 2021; especiales 28)
     exposicion: str = "C"              # B.6.5.6
     kzt: float = 1.0                   # factor topográfico (B.6.5.7), dato
     cerramiento: str = "cerrado"       # B.6.5.9 → GCpi (Fig. B.6.5-2)
