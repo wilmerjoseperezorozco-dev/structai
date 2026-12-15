@@ -8681,7 +8681,7 @@
       "type": "boolean"
      },
      "cumple_velocidad_max": {
-      "description": "V ≤ 3.0 m/s (PVC/HDPE) o 5.0 m/s (concreto), límites del material del motor",
+      "description": "V ≤ límite del material del motor Y ≤ máximo de la Res. 0330/2017 Art. 142 (5 m/s, o la excepción acreditada hasta el tope absoluto); coherente con verificaciones_normativas (#1058)",
       "title": "Cumple Velocidad Max",
       "type": "boolean"
      },
