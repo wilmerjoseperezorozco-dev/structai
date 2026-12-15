@@ -101,11 +101,22 @@ def evaluar_talud_contrato(s: SolicitudTalud) -> ResultadoMotor:
     supuestos.append("Sin agua: no se declaró nivel freático." if s.prof_freatico_m is None else f"Nivel freático a {s.prof_freatico_m} m bajo la corona.")
     if s.prof_estrato_firme_m is None:
         supuestos.append("Profundidad de la superficie de falla limitada a 1,2·H por defecto de búsqueda (no hay estrato firme declarado): el FS en φ=0 con sismo depende de esa cota.")
+    # #824: si el círculo crítico toca el límite de búsqueda, el FS depende de ese límite y puede ser menor fuera de él;
+    # no se aprueba el talud (mismo criterio que decidir_talud_o_contencion).
+    advertencias = []
+    if borde_busqueda:
+        estado = "no_evaluable_borde_busqueda"
+        advertencias.append(
+            "El círculo crítico toca el límite de la búsqueda (radio máximo o profundidad de 1,2·H sin estrato firme "
+            "declarado): el FS depende de ese límite y puede ser menor. No se aprueba el talud; declare "
+            "prof_estrato_firme_m con el dato del estudio geotécnico.")
+    else:
+        estado = "cumple" if res.fs >= fs_req else "no_cumple"
     return ResultadoMotor(
-        valor={"fs": res.fs, "fs_requerido": fs_req, "cumple": bool(res.fs >= fs_req), "radio_m": res.radio,
+        valor={"fs": res.fs, "fs_requerido": fs_req, "cumple": estado == "cumple", "estado": estado, "radio_m": res.radio,
                "requiere_abatimiento": bool(res.requiere_abatimiento), "en_borde_busqueda": borde_busqueda},
         unidad_si="FS adimensional; radio en m",
         ecuacion="Bishop simplificado por equilibrio límite: FS = Σ[(c'b + (W−ub)tanφ')/mα]/ΣW sinα, con mα = cosα + sinα·tanφ'/FS (iterativo); círculo crítico por búsqueda",
         referencia_normativa="NSR-10 Título H, H.2.4 (Tabla H.2.4-1, factores de seguridad); Bishop (1955)",
-        supuestos=supuestos, en_borde_dominio=bool(borde),
+        supuestos=supuestos, en_borde_dominio=bool(borde), advertencias=advertencias,
     )
