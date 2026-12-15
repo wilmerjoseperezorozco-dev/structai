@@ -53,11 +53,13 @@ class MotorDeformacion:
         if carga.tipo == TipoCarga.DISTRIBUIDA_GENERAL and carga.funcion is not None:
             w_func = carga.funcion
         elif carga.tipo == TipoCarga.PUNTUAL:
+            # #972: carga puntual exacta (forma cerrada); antes se reemplazaba por un parche de ancho L/400 que no es dato
             a = (carga.posicion if carga.posicion is not None else 0.5) * L
-            ancho = max(L / 400.0, 1e-4)
-
-            def w_func(x: float, _a=a, _P=carga.magnitud, _ancho=ancho) -> float:
-                return _P / _ancho if abs(x - _a) <= _ancho / 2 else 0.0
+            if cond == CondicionApoyo.EMPOTRADA_EMPOTRADA:
+                return beam_theory.empotrada_empotrada_puntual_a(carga.magnitud, a, L, EI)
+            if cond == CondicionApoyo.EMPOTRADA_APOYADA:
+                return beam_theory.empotrada_apoyada_puntual(carga.magnitud, a, L, EI)
+            raise ValueError(f"Carga puntual no soportada para la condición de apoyo {cond}")
         else:
             def w_func(x: float, _w=carga.magnitud) -> float:
                 return _w
