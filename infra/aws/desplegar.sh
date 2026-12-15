@@ -57,7 +57,8 @@ import hashlib, json, sys
 from pathlib import Path
 r = Path(sys.argv[1]); m = json.loads(r.with_suffix(".manifiesto.json").read_text(encoding="utf-8"))
 assert hashlib.sha256(r.read_bytes()).hexdigest() == m["sha256"], "sha256"
-print(f"  {r.name}: {m['bytes'] / 1e6:.1f} MB, {sum(m['filas_por_corpus'].values()):,} filas, construido {m['construido_en']}")
+print(f"  {r.name}: {m['bytes'] / 1e6:.1f} MB, {sum(m['filas_por_corpus'].values()):,} filas, construido {m['construido_en']}, "
+      f"sha256 {m['sha256'][:12]}, datos {m.get('hash_datos', 'sin hash (manifiesto viejo)')[:12]}")
 PY
 fi
 
