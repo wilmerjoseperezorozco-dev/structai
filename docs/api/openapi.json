@@ -11404,6 +11404,7 @@
     "properties": {
      "cbr_subrasante": {
       "description": "CBR de la subrasante (%)",
+      "exclusiveMinimum": 0.0,
       "title": "Cbr Subrasante",
       "type": "number"
      },
@@ -11437,12 +11438,14 @@
      },
      "esals_millones": {
       "description": "Ejes equivalentes de 8.2 t (millones)",
+      "minimum": 0.0,
       "title": "Esals Millones",
       "type": "number"
      },
      "espesor_base": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -11468,6 +11471,7 @@
      "espesor_subbase": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -11476,6 +11480,19 @@
       ],
       "description": "cm",
       "title": "Espesor Subbase"
+     },
+     "factor_proyeccion": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Factor acumulado alternativo a n/r",
+      "title": "Factor Proyeccion"
      },
      "ip_subrasante": {
       "anyOf": [
@@ -11491,6 +11508,7 @@
      "modulo_base": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -11542,6 +11560,7 @@
      "modulo_subbase": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -11554,6 +11573,7 @@
      "modulo_subrasante": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -11563,6 +11583,19 @@
       "description": "MPa",
       "title": "Modulo Subrasante"
      },
+     "periodo_diseno_anios": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "n, años de diseño",
+      "title": "Periodo Diseno Anios"
+     },
      "serviciabilidad_final": {
       "default": 2.5,
       "description": "pt (p0 = 4,5)",
@@ -11570,6 +11603,19 @@
       "exclusiveMinimum": 0.0,
       "title": "Serviciabilidad Final",
       "type": "number"
+     },
+     "tasa_crecimiento_anual": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "r, fracción anual (0.025 = 2,5 %)",
+      "title": "Tasa Crecimiento Anual"
      },
      "temperatura_media": {
       "anyOf": [
@@ -11591,6 +11637,7 @@
      },
      "tpd": {
       "description": "Tránsito Promedio Diario",
+      "exclusiveMinimum": 0.0,
       "title": "Tpd",
       "type": "integer"
      }
