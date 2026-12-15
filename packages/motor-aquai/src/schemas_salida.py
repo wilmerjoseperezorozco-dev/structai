@@ -274,8 +274,13 @@ class LimitesRes0631(_Valor):
 class LodosLagunas(_Valor):
     laguna_receptora: str
     acumulacion_m3_ano: float
-    periodo_remocion_anos: float
+    periodo_remocion_anos: float = Field(description="Escenario: 50 % del volumen de la receptora / acumulación anual. "
+                                                     "No es verificación medida (#754)")
     criterio: str
+    estado: Literal["escenario_planificacion", "escenario_sin_trazabilidad"]
+    origen_tasa: Literal["medida", "bibliografica"]
+    periodo_min_proyecto_anos: Optional[float]
+    cumple_criterio_proyecto: Optional[bool] = Field(description="None si el proyecto no fijó criterio; no es norma")
 
 
 class ConstantesLagunas(_Valor):
