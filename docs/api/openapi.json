@@ -8007,6 +8007,18 @@
       "title": "Caudal Diseno M3S",
       "type": "number"
      },
+     "criterio_periodo_retorno": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Regla de selección cuando el TR aplicado difiere del solicitado (#843)",
+      "title": "Criterio Periodo Retorno"
+     },
      "criterio_tc_adoptado": {
       "anyOf": [
        {
@@ -8024,7 +8036,7 @@
       "type": "string"
      },
      "intensidad_mm_h": {
-      "description": "Intensidad de diseño I (mm/h) para TR dado",
+      "description": "Intensidad de diseño I (mm/h) con la curva del TR APLICADO",
       "title": "Intensidad Mm H",
       "type": "number"
      },
@@ -8041,6 +8053,30 @@
       "description": "Coeficientes a, b, n de la curva IDF regional usada",
       "title": "Parametros Idf",
       "type": "object"
+     },
+     "periodo_retorno_aplicado_anos": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "TR de la curva IDF realmente usada: el tabulado igual o inmediato superior (#843)",
+      "title": "Periodo Retorno Aplicado Anos"
+     },
+     "periodo_retorno_solicitado_anos": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "TR pedido por el usuario (#843)",
+      "title": "Periodo Retorno Solicitado Anos"
      },
      "sensibilidad_tc": {
       "additionalProperties": true,
