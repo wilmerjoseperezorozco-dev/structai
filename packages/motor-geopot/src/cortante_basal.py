@@ -160,7 +160,7 @@ class CortanteBasal:
 
 
 def cortante_basal(*, aa: float, av: float, perfil: str, capacidad: str, pesos_nivel_kn: tuple[float, ...],
-                   alturas_nivel_m: tuple[float, ...], grupo_uso: str = "I", phi_a: float = 1.0, phi_p: float = 1.0,
+                   alturas_nivel_m: tuple[float, ...], grupo_uso: str, phi_a: float = 1.0, phi_p: float = 1.0,
                    phi_r: float = 1.0, sistema: str = "porticos_concreto") -> CortanteBasal:
     """Vs, fuerzas por nivel y E de diseño. T = Ta (A.4.2.2); `alturas_nivel_m[-1]` es hn.
 
