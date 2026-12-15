@@ -286,6 +286,8 @@ class ValorColumnaBiaxial(_Valor):
     ast_mm2: float
     cuantia: float
     cuantia_cumple: bool
+    separacion_libre_mm: Optional[float] = None    # mínima entre barras de una cara (#718)
+    separacion_cumple: bool = True                 # ≥ máx(1,5·db, 40 mm), C.7.6.3
     po_kn: float
     phi_pn_max_kn: float
     phi_pn_traccion_kn: float
