@@ -16,6 +16,9 @@ from scipy.linalg import eigh_tridiagonal
 _REF = "Terzaghi / NSR-10 Título H (H.4.9)"
 _MAX_CAPAS = 20
 _MAX_NODOS = 400
+# #757: la base de autovectores ocupa n² float64. Medido en local (100 tiempos): 2000 celdas → 0,4 s y 31 MiB;
+# 4000 → 1,7 s y 123 MiB; 8000 (20 capas × 400, antes admitido) → 10 s y 491 MiB. Se rechaza antes de asignar.
+MAX_CELDAS_TOTALES = 2000
 
 
 def _requerir(condicion: bool, mensaje: str) -> None:
@@ -35,6 +38,9 @@ def consolidacion_multicapa(capas: Sequence[dict], *, tiempos_dias: Sequence[flo
     _requerir(1 <= len(capas) <= _MAX_CAPAS, f"Se admiten entre 1 y {_MAX_CAPAS} capas")
     _requerir(isinstance(nodos_por_capa, int) and not isinstance(nodos_por_capa, bool)
               and 4 <= nodos_por_capa <= _MAX_NODOS, f"nodos_por_capa debe ser un entero entre 4 y {_MAX_NODOS}")
+    _requerir(len(capas) * nodos_por_capa <= MAX_CELDAS_TOTALES,
+              f"Malla de {len(capas)} capas × {nodos_por_capa} celdas = {len(capas) * nodos_por_capa} celdas supera el "
+              f"límite de recursos de {MAX_CELDAS_TOTALES} (no es un límite físico): reduzca nodos_por_capa")
     tiempos = list(tiempos_dias)
     _requerir(all(_magnitud(x) for x in tiempos),                 # #697: antes de convertir, [True] pasaba como [1.0]
               f"Los tiempos deben ser números reales finitos (no booleanos); se recibió {tiempos!r}")
@@ -65,11 +71,11 @@ def consolidacion_multicapa(capas: Sequence[dict], *, tiempos_dias: Sequence[flo
     s = 1.0 / np.sqrt(cap)
     lam, vec = eigh_tridiagonal(diag * s * s, -g * s[:-1] * s[1:])
     coef = vec.T @ (u0 / s)                                          # C^{1/2}·u0 proyectado
+    peso = vec.T @ (cap * s)                                         # Σ cap·u = peso · (e^{-λt}·coef): O(n) por tiempo
+    del vec
     final = float(np.sum(cap * u0))
-    asent = []
-    for ti in t:
-        u = s * (vec @ (np.exp(-lam * ti) * coef))
-        asent.append(float(np.sum(cap * (u0 - u))))
-    asent_arr = np.clip(np.asarray(asent), 0.0, final)
+    pc = peso * coef
+    asent_arr = np.clip(np.asarray([final - float(np.dot(np.exp(-lam * ti), pc)) for ti in t]), 0.0, final)
     grado = (asent_arr / final).tolist() if final > 0 else [0.0] * t.size
-    return {"tiempos_dias": t.tolist(), "asentamiento_m": asent_arr.tolist(), "grado": grado, "asentamiento_final_m": final}
+    return {"tiempos_dias": t.tolist(), "asentamiento_m": asent_arr.tolist(), "grado": grado, "asentamiento_final_m": final,
+            "celdas_totales": int(n)}
