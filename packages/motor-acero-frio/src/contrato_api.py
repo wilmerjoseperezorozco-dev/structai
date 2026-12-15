@@ -18,6 +18,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.entradas import MagnitudFinita  # noqa: E402
 
 from .ancho_efectivo import E_ACERO_MPA, MU_ACERO  # noqa: E402
 from .elementos import D_W_MAX_TABLA, H_T_MAX_ALMA, W_T_MAX_ALETA_PESTANA, W_T_MAX_NO_RIGIDIZADO  # noqa: E402
@@ -57,13 +58,13 @@ class PerfilC(BaseModel):
     """Perfil C formado en frío, dimensiones externas."""
     model_config = ConfigDict(strict=True, extra="forbid")
 
-    H_mm: float = Field(..., gt=0, le=1000, allow_inf_nan=False, description="Altura total")
-    B_mm: float = Field(..., gt=0, le=500, allow_inf_nan=False, description="Ancho total de la aleta")
-    D_mm: float = Field(..., ge=0, le=200, allow_inf_nan=False, description="Longitud total de la pestaña; 0 = C sin pestaña")
-    t_mm: float = Field(..., gt=0, le=25.4, allow_inf_nan=False, description="Espesor")
-    Fy_MPa: float = Field(..., gt=0, le=700, allow_inf_nan=False, description="Esfuerzo de fluencia de diseño (F.4.1.6.1)")
-    Fu_MPa: float = Field(..., gt=0, le=900, allow_inf_nan=False, description="Resistencia a tensión (F.4.1.2)")
-    E_MPa: float = Field(E_ACERO_MPA, gt=0, allow_inf_nan=False, description="203 000 MPa según F.4.4.6.1.3")
+    H_mm: MagnitudFinita = Field(..., gt=0, le=1000, allow_inf_nan=False, description="Altura total")
+    B_mm: MagnitudFinita = Field(..., gt=0, le=500, allow_inf_nan=False, description="Ancho total de la aleta")
+    D_mm: MagnitudFinita = Field(..., ge=0, le=200, allow_inf_nan=False, description="Longitud total de la pestaña; 0 = C sin pestaña")
+    t_mm: MagnitudFinita = Field(..., gt=0, le=25.4, allow_inf_nan=False, description="Espesor")
+    Fy_MPa: MagnitudFinita = Field(..., gt=0, le=700, allow_inf_nan=False, description="Esfuerzo de fluencia de diseño (F.4.1.6.1)")
+    Fu_MPa: MagnitudFinita = Field(..., gt=0, le=900, allow_inf_nan=False, description="Resistencia a tensión (F.4.1.2)")
+    E_MPa: MagnitudFinita = Field(E_ACERO_MPA, gt=0, allow_inf_nan=False, description="203 000 MPa según F.4.4.6.1.3")
 
     @model_validator(mode="after")
     def _coherencia(self):

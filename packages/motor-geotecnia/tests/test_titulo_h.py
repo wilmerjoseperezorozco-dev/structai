@@ -292,3 +292,14 @@ def test_correccion_freatica_excentrica_usa_b_real_1096():
     assert r["B_ef_m"] == pytest.approx(B - 2 * eB)
     assert r["gamma_efectivo_kn_m3"] == pytest.approx(con_b, rel=1e-3)
     assert con_b < con_bef and r["ancho_influencia_freatico_m"] == B
+
+
+# ── #821: booleanos no son magnitudes en las funciones de dominio ─────────────────────────────────────────────────
+def test_booleanos_rechazados_en_dominio_geotecnico_821():
+    import pytest as _pt
+    from src.inmediato import asentamiento_inmediato_flexible
+    from src.portante import capacidad_portante_general
+    with _pt.raises(ValueError):
+        asentamiento_inmediato_flexible(q_kpa=True, B_m=2.0, L_m=2.0, es_kpa=20000.0, nu=0.3, ubicacion="centro")
+    with _pt.raises(ValueError):
+        capacidad_portante_general(c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=18.0, B_m=True, L_m=None, Df_m=1.0, nivel_freatico_m=None)

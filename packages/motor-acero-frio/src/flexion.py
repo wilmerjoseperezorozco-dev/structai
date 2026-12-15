@@ -170,7 +170,7 @@ def coeficiente_cb(Mmax: float, MA: float, MB: float, MC: float) -> float:
     """Cb = 12.5·Mmax/(2.5·Mmax + 3MA + 4MB + 3MC) (F.4.3.3-12), con valores absolutos. Puede tomarse 1 (conservador);
     en voladizos con el extremo libre sin arriostrar debe ser 1."""
     for nombre, v in (("Mmax", Mmax), ("MA", MA), ("MB", MB), ("MC", MC)):
-        if not (v >= 0 and math.isfinite(v)):
+        if isinstance(v, bool) or not (v >= 0 and math.isfinite(v)):   # #825
             raise ValueError(f"{nombre} = {v} inválido: use valores absolutos (F.4.3.3-12).")
     if Mmax <= 0 or max(MA, MB, MC) > Mmax:
         raise ValueError("Mmax debe ser positivo y el mayor de los momentos del segmento (F.4.3.3-12).")
@@ -194,7 +194,7 @@ def resistencia_ltb_c(g: GeometriaC, Fy: float, KyLy: float, KtLt: float, Cb: fl
                       E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> ResultadoLTB:
     """Mn = Sc·Fc (F.4.3.3-7) con Fe = Cb·ro·A·√(σey·σt)/Sf (F.4.3.3-10). G = E/(2(1+μ))."""
     for nombre, v in (("Fy", Fy), ("KyLy", KyLy), ("KtLt", KtLt)):
-        if not (v > 0 and math.isfinite(v)):
+        if isinstance(v, bool) or not (v > 0 and math.isfinite(v)):
             raise ValueError(f"{nombre} = {v} inválido: debe ser positivo (NSR-10 F.4.3.3.1.2.1).")
     if not (math.isfinite(Cb) and 1.0 <= Cb <= 5.0):
         raise ValueError(f"Cb = {Cb} fuera de [1, 5]: F.4.3.3-12 no da otros valores (NSR-10 F.4.3.3.1.2.1).")
@@ -221,9 +221,9 @@ def resistencia_ltb_c(g: GeometriaC, Fy: float, KyLy: float, KtLt: float, Cb: fl
 def interaccion_flexion_cortante(Mu: float, Vu: float, phi_Mnxo: float, phi_Vn: float) -> float:
     """√[(Mu/φbMnxo)² + (Vu/φvVn)²] (F.4.3.3-54), almas no reforzadas. Debe ser ≤ 1.0."""
     for nombre, v in (("Mu", Mu), ("Vu", Vu)):
-        if not (v >= 0 and math.isfinite(v)):
+        if isinstance(v, bool) or not (v >= 0 and math.isfinite(v)):   # #825
             raise ValueError(f"{nombre} = {v} inválido: use el valor absoluto de la solicitación (F.4.3.3.3).")
     for nombre, v in (("φbMnxo", phi_Mnxo), ("φvVn", phi_Vn)):
-        if not (v > 0 and math.isfinite(v)):
+        if isinstance(v, bool) or not (v > 0 and math.isfinite(v)):
             raise ValueError(f"{nombre} = {v} inválido (F.4.3.3.3).")
     return math.sqrt((Mu / phi_Mnxo) ** 2 + (Vu / phi_Vn) ** 2)

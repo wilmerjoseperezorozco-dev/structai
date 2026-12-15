@@ -21,7 +21,8 @@ def _requerir(condicion: bool, mensaje: str) -> None:
 
 
 def _finito(nombre: str, v: float) -> None:
-    _requerir(isinstance(v, (int, float)) and math.isfinite(v), f"{nombre} debe ser un número finito; se recibió {v!r}")
+    _requerir(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v),
+              f"{nombre} debe ser un número finito (no booleano); se recibió {v!r}")   # #797: True no es 1
 
 
 def rd_nceer(z_m: float) -> float:

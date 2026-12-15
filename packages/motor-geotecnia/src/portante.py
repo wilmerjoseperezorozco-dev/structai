@@ -12,9 +12,15 @@ ic = iq − (1 − iq)/(Nc·tan φ) (φ > 0) o ic = 1 − m·H/(A'·c·Nc) (φ =
 from __future__ import annotations
 
 import math
+import numbers
 from typing import Optional
 
 from .esfuerzos import GAMMA_AGUA_KN_M3
+
+
+def _finito_real(v) -> bool:
+    """Real finito NO booleano (#821: True pasaba math.isfinite y entraba como 1)."""
+    return isinstance(v, numbers.Real) and not isinstance(v, bool) and math.isfinite(v)
 
 PHI_MAX_DEG = 45.0
 _REF = "Vesić (1973) / NSR-10 Título H (H.4)"
@@ -40,9 +46,9 @@ def _pesos_con_agua(gamma: float, gamma_sat: Optional[float], nf: Optional[float
     if nf is None:
         return gamma * Df, gamma
     _requerir(gamma_sat is not None, "Con nivel freático se requiere el peso unitario saturado")
-    _requerir(math.isfinite(gamma_sat) and gamma_sat > GAMMA_AGUA_KN_M3 and gamma_sat >= gamma,
+    _requerir(_finito_real(gamma_sat) and gamma_sat > GAMMA_AGUA_KN_M3 and gamma_sat >= gamma,
               f"El peso unitario saturado debe ser finito, mayor que el del agua ({GAMMA_AGUA_KN_M3} kN/m³) y no menor que el seco; se recibió {gamma_sat!r}")
-    _requerir(math.isfinite(nf) and nf >= 0, "La profundidad del nivel freático debe ser finita y no negativa")
+    _requerir(_finito_real(nf) and nf >= 0, "La profundidad del nivel freático debe ser finita y no negativa")
     sumergido = gamma_sat - GAMMA_AGUA_KN_M3
     q = gamma * Df if nf >= Df else gamma * nf + sumergido * (Df - nf)
     if nf <= Df:
@@ -58,11 +64,11 @@ def capacidad_portante_general(*, c_kpa: float, phi_deg: float, gamma_kn_m3: flo
                                Df_m: float, nivel_freatico_m: Optional[float],
                                gamma_sat_kn_m3: Optional[float] = None) -> dict:
     """q_ult (kPa) de una zapata de ancho B (L_m=None → corrida). Todos los parámetros físicos son obligatorios."""
-    _requerir(math.isfinite(c_kpa) and c_kpa >= 0, "La cohesión debe ser finita y no negativa")
-    _requerir(math.isfinite(gamma_kn_m3) and gamma_kn_m3 > 0, "El peso unitario debe ser finito y positivo")
-    _requerir(math.isfinite(B_m) and B_m > 0, "El ancho B debe ser finito y positivo")
-    _requerir(math.isfinite(Df_m) and Df_m >= 0, "La profundidad de desplante debe ser finita y no negativa")
-    _requerir(L_m is None or (math.isfinite(L_m) and L_m >= B_m), "Para zapata rectangular se requiere L finita y L ≥ B (B es la dimensión menor)")
+    _requerir(_finito_real(c_kpa) and c_kpa >= 0, "La cohesión debe ser finita y no negativa")
+    _requerir(_finito_real(gamma_kn_m3) and gamma_kn_m3 > 0, "El peso unitario debe ser finito y positivo")
+    _requerir(_finito_real(B_m) and B_m > 0, "El ancho B debe ser finito y positivo")
+    _requerir(_finito_real(Df_m) and Df_m >= 0, "La profundidad de desplante debe ser finita y no negativa")
+    _requerir(L_m is None or (_finito_real(L_m) and L_m >= B_m), "Para zapata rectangular se requiere L finita y L ≥ B (B es la dimensión menor)")
     nc, nq, ng = factores_capacidad(phi_deg)
     phi = math.radians(phi_deg)
     t, s = math.tan(phi), math.sin(phi)
@@ -110,13 +116,13 @@ def capacidad_portante_excentrica_inclinada(*, c_kpa: float, phi_deg: float, gam
     de profundidad usan B real (Df/B) y los de forma, B'/L'.
     """
     for nombre, v in (("V", V_kn), ("H", H_kn), ("eB", eB_m), ("eL", eL_m)):
-        _requerir(math.isfinite(v), f"{nombre} debe ser finito")
+        _requerir(_finito_real(v), f"{nombre} debe ser finito")
     _requerir(V_kn > 0, "La carga vertical V debe ser positiva")
     _requerir(H_kn >= 0, "La carga horizontal H no puede ser negativa (se toma su magnitud en la dirección de B)")
     _requerir(eB_m >= 0 and eL_m >= 0, "Las excentricidades se dan en valor absoluto (≥ 0)")
-    _requerir(math.isfinite(B_m) and B_m > 0, "El ancho B debe ser finito y positivo")
+    _requerir(_finito_real(B_m) and B_m > 0, "El ancho B debe ser finito y positivo")
     _requerir(2.0 * eB_m < B_m, "eB ≥ B/2: la resultante cae fuera de la base")
-    _requerir(L_m is None or (math.isfinite(L_m) and L_m >= B_m),
+    _requerir(L_m is None or (_finito_real(L_m) and L_m >= B_m),
               "Para zapata rectangular se requiere L finita y L ≥ B (B es la dimensión menor)")
     _requerir(L_m is not None or eL_m == 0.0, "La zapata corrida no admite excentricidad en la dirección de L")
     _requerir(L_m is None or 2.0 * eL_m < L_m, "eL ≥ L/2: la resultante cae fuera de la base")
