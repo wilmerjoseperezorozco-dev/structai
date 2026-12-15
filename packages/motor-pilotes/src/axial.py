@@ -188,6 +188,40 @@ def punta_unitaria_nsr(ep: Estrato) -> float:
     return ep.qp_ult_kpa
 
 
+ZONA_PUNTA_DIAMETROS = 3.0   # #729: zona de influencia bajo la punta (hipótesis de práctica, no literal de NSR-10/CCP-14)
+
+
+def punta_gobernante(estratos, longitud_m: float, ancho_m: float, i_punta: int, qp_de) -> dict:
+    """#729: la punta no puede valer más que el estrato más débil de la zona de influencia [L, L + 3·D].
+
+    Antes se usaba solo el estrato del último tramo (asignado por su punto medio): con la punta justo en el contacto
+    fuerte/débil, mandaba el estrato fuerte de arriba y el blando de abajo no entraba al cálculo. `qp_de(i)` devuelve
+    qp,ult (kPa) del estrato i como estrato de apoyo, o None si no se puede evaluar con los datos dados.
+    HIPÓTESIS (no está en la NSR-10): zona de 3·D y regla del mínimo, sin interpolar por el espesor de la capa fuerte
+    (conservadora frente a Meyerhof 1976; el manual USACE EM 1110-2-2906 §4-18 pide considerar capas débiles cercanas)."""
+    zona_m = ZONA_PUNTA_DIAMETROS * ancho_m
+    z, en_zona = 0.0, []
+    for i, e in enumerate(estratos):
+        a, b = z, z + e.espesor_m
+        z = b
+        if i != i_punta and b > longitud_m + 1e-9 and a < longitud_m + zona_m - 1e-9:
+            en_zona.append(i)
+    cubierta = z >= longitud_m + zona_m - 1e-9
+    qp_apoyo = qp_de(i_punta)
+    candidatos, sin_evaluar = [(qp_apoyo, i_punta)], []
+    for i in en_zona:
+        q = qp_de(i)
+        if q is None:
+            sin_evaluar.append(i)
+        else:
+            candidatos.append((q, i))
+    qp, i_gob = min(candidatos)
+    return {"qp_unitaria_kpa": qp, "qp_unitaria_estrato_apoyo_kpa": qp_apoyo, "estrato_punta_gobierna": i_gob,
+            "estratos_zona_punta": en_zona, "estratos_zona_punta_sin_evaluar": sin_evaluar,
+            "zona_punta_m": zona_m, "zona_punta_cubierta": cubierta,
+            "punta_reducida_por_capa_debil": i_gob != i_punta}
+
+
 def capacidad_individual(estratos: Sequence[Estrato], pilote: Pilote, *, nivel_freatico_m: Optional[float],
                          combinacion: Combinacion) -> dict:
     """Capacidad última y admisible a compresión (kN) de un pilote individual."""
@@ -211,12 +245,19 @@ def capacidad_individual(estratos: Sequence[Estrato], pilote: Pilote, *, nivel_f
 
     i_punta = tramos[-1][0]
     ep = estratos[i_punta]
-    qp_unit = punta_unitaria_nsr(ep)
+
+    def qp_de(i):
+        e = estratos[i]
+        if i != i_punta and e.comportamiento != "no_drenado" and not (e.qp_ult_kpa is not None and e.qp_ult_kpa > 0):
+            return None                                   # capa drenada bajo la punta sin qp del estudio: no evaluable
+        return punta_unitaria_nsr(e)
+    zona = punta_gobernante(estratos, L, pilote.ancho_m, i_punta, qp_de)
+    qp_unit = zona["qp_unitaria_kpa"]
     qp_ult = qp_unit * pilote.area_punta_m2
     qp_adm = qp_ult / fs_punta
 
     z_base_estrato = sum(e.espesor_m for e in estratos[: i_punta + 1])
     return {"qs_ult_kn": qs_ult, "qs_adm_kn": qs_adm, "qp_ult_kn": qp_ult, "qp_adm_kn": qp_adm,
             "q_ult_kn": qs_ult + qp_ult, "q_adm_kn": qs_adm + qp_adm, "fs_punta": fs_punta,
-            "qp_unitaria_kpa": qp_unit, "estrato_punta": i_punta,
+            "estrato_punta": i_punta, **zona,
             "distancia_punta_a_base_estrato_m": z_base_estrato - L, "tramos": detalle}

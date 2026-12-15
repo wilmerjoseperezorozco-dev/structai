@@ -23,7 +23,7 @@ from .grupo import SEPARACION_MIN_REL, capacidad_grupo  # noqa: E402
 _UTILIZACION_BORDE = 0.95
 _PHI_BORDE_DEG = 40.0
 _L_SOBRE_D_MIN = 10.0
-_ZONA_PUNTA_DIAMETROS = 3.0
+from .axial import ZONA_PUNTA_DIAMETROS as _ZONA_PUNTA_DIAMETROS  # noqa: E402  (#729: una sola fuente)
 
 
 class EstratoEntrada(BaseModel):
@@ -86,10 +86,18 @@ def pilotes_contrato(s: SolicitudPilotes) -> ResultadoMotor:
     razon = s.reaccion_vertical_kn / g["q_adm_grupo_kn"]
 
     advertencias, borde = [], razon >= _UTILIZACION_BORDE
-    if ind["distancia_punta_a_base_estrato_m"] < _ZONA_PUNTA_DIAMETROS * s.ancho_m:
+    # #729: la punta ya toma el estrato más débil de la zona [L, L + 3·D]; aquí se informa y se bloquea el veredicto
+    # cuando esa zona no está modelada o tiene capas sin datos para evaluarla.
+    punta_sin_verificar = []
+    if ind["punta_reducida_por_capa_debil"]:
         borde = True
-        advertencias.append(f"La punta queda a menos de {_ZONA_PUNTA_DIAMETROS:g}·D de la base de su estrato: un estrato "
-                            "más blando debajo reduce la resistencia por punta y el motor no lo considera.")
+        advertencias.append(f"Punta limitada por el estrato {ind['estrato_punta_gobierna']}, más débil, dentro de "
+                            f"{_ZONA_PUNTA_DIAMETROS:g}·D bajo la punta: qp = {ind['qp_unitaria_kpa']:.0f} kPa en vez de "
+                            f"{ind['qp_unitaria_estrato_apoyo_kpa']:.0f} kPa del estrato de apoyo (regla del mínimo, hipótesis #729).")
+    if not ind["zona_punta_cubierta"]:
+        punta_sin_verificar.append(f"el perfil termina antes de {_ZONA_PUNTA_DIAMETROS:g}·D = {ind['zona_punta_m']:.2f} m bajo la punta")
+    if ind["estratos_zona_punta_sin_evaluar"]:
+        punta_sin_verificar.append(f"los estratos {ind['estratos_zona_punta_sin_evaluar']} bajo la punta son drenados sin qp_ult_kpa")
     if any(e.comportamiento == "drenado" and e.phi_deg >= _PHI_BORDE_DEG for e in s.estratos):
         borde = True
         advertencias.append(f"φ' ≥ {_PHI_BORDE_DEG:g}° en algún estrato: fuera del rango usual de los métodos.")
@@ -107,6 +115,12 @@ def pilotes_contrato(s: SolicitudPilotes) -> ResultadoMotor:
     # el modo faltante solo podría bajar la capacidad, así que el «no cumple» sí es concluyente.
     if razon > 1.0:
         estado = "no_cumple"
+    elif punta_sin_verificar:
+        estado = "no_verificado"
+        borde = True
+        advertencias.append("NO VERIFICADO: la zona de influencia bajo la punta no se pudo evaluar ("
+                            + "; ".join(punta_sin_verificar) + "): una capa más débil ahí reduciría la punta (#729). "
+                            "Extienda el perfil o dé qp_ult_kpa de esos estratos; no se certifica cumplimiento.")
     elif g["modos_no_evaluados"]:
         estado = "no_verificado"
         borde = True
@@ -121,6 +135,7 @@ def pilotes_contrato(s: SolicitudPilotes) -> ResultadoMotor:
         "Fricción y punta con factores de seguridad separados (H.4.4.1): F_SL = F_SB de la Tabla H.2.4-1 y F_SICP de la Tabla H.4.7-1, valores mínimos de diseño.",
         "En arcilla con Su se usa FSBUM (H.2.4.2), que no se permite en análisis seudo-estático: con sismo hay que analizar en esfuerzos efectivos.",
         "τL = 2/3·τF en suelo drenado (H.4.7-2) y τL = α·Su en arcilla (H.4.7-3); K del fuste lo da el estudio geotécnico.",
+        f"Punta: el mínimo entre el estrato de apoyo y los estratos dentro de {_ZONA_PUNTA_DIAMETROS:g}·D bajo la punta (#729; en granulares con SPT, su resistencia límite); hipótesis conservadora sin interpolar por el espesor de la capa fuerte.",
         "Punta en arcilla qp = 9·Su (Skempton, 1951); en suelo drenado con K, qp viene del estudio geotécnico; en estratos granulares con SPT, CCP-14 §10.7.3.8.6g (hincado, Meyerhof) o §10.8.3.5.2 (excavado, β), con las erratas del CCP-14 corregidas.",
         "Perfil mixto: cada estrato con su método y su factor de seguridad; en Meyerhof, Db es la penetración dentro del estrato granular de apoyo. El CCP-14 es LRFD: aquí se usan los FS de la NSR-10.",
         "N60 lo entrega el usuario ya corregido por energía; el motor no asume la relación de energía del equipo.",

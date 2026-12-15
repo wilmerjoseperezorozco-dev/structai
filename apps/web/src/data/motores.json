@@ -270,7 +270,7 @@
    "endpoints": 3,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 66,
+   "pruebas": 76,
    "despliegue_verificado": false,
    "limites": [
     "La fricción negativa y las tablestacas no están implementadas (#118)."

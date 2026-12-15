@@ -19,9 +19,9 @@ from __future__ import annotations
 
 from typing import Optional, Sequence, Union
 
-from .arena_spt import EstratoSPT, _validar as _validar_spt, fuste_tramo_spt, punta_spt
+from .arena_spt import EstratoSPT, _validar as _validar_spt, fuste_tramo_spt, punta_spt, qp_limite_spt
 from .axial import (FS_FRICCION_DRENADO, FS_PUNTA, Combinacion, Estrato, Pilote, _falla, _tramos, _validar_estrato,
-                    _validar_nivel_freatico, _validar_pilote, exigir, fuste_tramo_nsr, punta_unitaria_nsr)
+                    _validar_nivel_freatico, _validar_pilote, exigir, fuste_tramo_nsr, punta_gobernante, punta_unitaria_nsr)
 
 EstratoMixto = Union[Estrato, EstratoSPT]
 
@@ -66,15 +66,27 @@ def capacidad_mixta(estratos: Sequence[EstratoMixto], pilote: Pilote, *, nivel_f
     ep = estratos[i_punta]
     z_techo = sum(e.espesor_m for e in estratos[:i_punta])
     if isinstance(ep, EstratoSPT):
-        qp_unit, punta = punta_spt(ep, pilote, s_punta, L - z_techo)
+        qp_apoyo, punta = punta_spt(ep, pilote, s_punta, L - z_techo)
     else:
-        qp_unit = punta_unitaria_nsr(ep)
+        qp_apoyo = punta_unitaria_nsr(ep)
         punta = {"metodo_punta": "9·Su (Skempton)" if ep.comportamiento == "no_drenado" else "qp del estudio geotécnico"}
+
+    def qp_de(i):
+        if i == i_punta:
+            return qp_apoyo
+        e = estratos[i]
+        if isinstance(e, EstratoSPT):
+            return qp_limite_spt(e, pilote, s_punta)
+        if e.comportamiento != "no_drenado" and not (e.qp_ult_kpa is not None and e.qp_ult_kpa > 0):
+            return None
+        return punta_unitaria_nsr(e)
+    zona = punta_gobernante(estratos, L, pilote.ancho_m, i_punta, qp_de)
+    qp_unit = zona["qp_unitaria_kpa"]
     qp_ult = qp_unit * pilote.area_punta_m2
 
     return {"qs_ult_kn": qs_ult, "qs_adm_kn": qs_adm, "qp_ult_kn": qp_ult, "qp_adm_kn": qp_ult / fs_punta,
             "q_ult_kn": qs_ult + qp_ult, "q_adm_kn": qs_adm + qp_ult / fs_punta, "fs_punta": fs_punta,
-            "qp_unitaria_kpa": qp_unit, "estrato_punta": i_punta, "sigma_v_ef_punta_kpa": s_punta,
+            "estrato_punta": i_punta, **zona, "sigma_v_ef_punta_kpa": s_punta,
             "distancia_punta_a_base_estrato_m": z_techo + ep.espesor_m - L,
             "qs_ult_por_estrato_kn": por_estrato, **punta, "tramos": detalle}
 
