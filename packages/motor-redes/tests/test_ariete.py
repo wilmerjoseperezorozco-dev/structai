@@ -19,6 +19,7 @@ def _caso(**kw):
     base = dict(longitud_m=1000.0, diametro_m=0.5, celeridad_ms=1000.0, f_darcy=0.0, caudal_m3s=0.3, carga_embalse_m=100.0,
                 t_cierre_s=0.0, t_fin_s=8.0, n_tramos=50)
     base.update(kw)
+    base.setdefault("detener_en_cavitacion", False)     # verificación numérica del esquema MOC (#968)
     return base
 
 
@@ -119,3 +120,21 @@ def test_entradas_invalidas_se_rechazan(cambio):
 def test_carga_de_embalse_insuficiente_para_el_caudal_se_rechaza():
     with pytest.raises(ValueError, match="carga"):
         simular_ariete(**_caso(f_darcy=0.05, carga_embalse_m=1.0))
+
+
+
+# ── #968: la simulación se detiene en la primera cavitación ─────────────────────────────────────────────────────
+def test_se_detiene_en_la_primera_cavitacion_968():
+    c = _caso(carga_embalse_m=30.0, detener_en_cavitacion=True)
+    s = simular_ariete(**c)
+    L, a = c["longitud_m"], c["celeridad_ms"]
+    pc = s["primera_cavitacion"]
+    assert s["cavitacion"] is True and pc["x_m"] == pytest.approx(L)            # empieza en la válvula
+    assert pc["t_s"] == pytest.approx(2 * L / a, abs=2 * L / a / c["n_tramos"] + 1e-9)   # al volver la onda reflejada
+    assert s["envolvente_valida_hasta_s"] == pc["t_s"] and s["tiempos_s"][-1] == pytest.approx(pc["t_s"])
+    assert min(s["envolvente"]["h_min_m"]) >= s["h_vapor_m"] - 1e-9            # nada por debajo del vapor se reporta
+
+
+def test_sin_cavitacion_la_envolvente_vale_todo_el_horizonte_968():
+    s = simular_ariete(**_caso(carga_embalse_m=400.0, detener_en_cavitacion=True))
+    assert s["primera_cavitacion"] is None and s["envolvente_valida_hasta_s"] == pytest.approx(8.0, abs=0.1)
