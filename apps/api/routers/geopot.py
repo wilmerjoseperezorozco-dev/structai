@@ -132,7 +132,10 @@ def endpoint_cbr(request: Request, req: motor_geopot.CBRRequest, user: Authentic
 @router.post("/laboratorio/suelos/granulometria", response_model=motor_geopot.GranulometriaResponse, summary="Granulometría por tamizado (INV E-123 / NTC 77)")
 @limiter.limit("30/minute")
 def endpoint_granulometria(request: Request, req: motor_geopot.GranulometriaRequest, user: AuthenticatedUser = Depends(get_current_user)):
-    return motor_geopot.analizar_granulometria(req)
+    try:
+        return motor_geopot.analizar_granulometria(req)
+    except ValueError as e:   # #790: curva no física (abertura <= 0, % fuera de [0, 100], % que baja, tamiz repetido)
+        raise HTTPException(status_code=422, detail=str(e))
 
 
 @router.post("/laboratorio/suelos/corte-directo", response_model=motor_geopot.ResultadoCorteDirecto, summary="Corte directo: envolvente de Mohr-Coulomb, c y φ de pico y residual (INV E-154)")

@@ -5,6 +5,7 @@ Normas: INV E-125/126 (Atterberg), INV E-141/142 (Proctor), INV E-148 (CBR),
 """
 
 from __future__ import annotations
+import math
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -405,18 +406,45 @@ class GranulometriaAgregado:
     id_muestra: str
     tamices:    list[tuple[float, float]]   # [(abertura_mm, % pasa), ...]
 
-    def _interpolar_d(self, objetivo_pct: float) -> Optional[float]:
-        """Interpola linealmente el diámetro para un % que pasa dado."""
-        tamices_ord = sorted(self.tamices, key=lambda x: x[0])
-        for i in range(len(tamices_ord) - 1):
-            d0, p0 = tamices_ord[i]
-            d1, p1 = tamices_ord[i + 1]
+    def __post_init__(self) -> None:
+        """#790: la curva debe ser físicamente válida antes de leer D10/D30/D60 (abertura > 0, % en [0, 100],
+        aberturas distintas y % pasa no decreciente con la abertura)."""
+        if len(self.tamices) < 2:
+            raise ValueError("granulometría: se requieren al menos 2 tamices")
+        for i, par in enumerate(self.tamices):
+            if len(par) != 2:
+                raise ValueError(f"tamices[{i}] debe ser (abertura_mm, % pasa)")
+            d, pct = par
+            for nombre, v in (("abertura_mm", d), ("% pasa", pct)):
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+                    raise ValueError(f"tamices[{i}]: {nombre} debe ser un número finito (no booleano); se recibió {v!r}")
+            if d <= 0:
+                raise ValueError(f"tamices[{i}]: abertura_mm debe ser > 0; se recibió {d!r}")
+            if not 0.0 <= pct <= 100.0:
+                raise ValueError(f"tamices[{i}]: % pasa debe estar en [0, 100]; se recibió {pct!r}")
+        orden = sorted(self.tamices, key=lambda x: x[0])
+        for (d0, p0), (d1, p1) in zip(orden, orden[1:]):
+            if d1 == d0:
+                raise ValueError(f"granulometría: abertura {d0} mm repetida")
+            if p1 < p0:
+                raise ValueError(f"granulometría: el % pasa no puede bajar al crecer la abertura ({d0} mm: {p0} %, {d1} mm: {p1} %)")
+
+    def _interpolar_d_exacto(self, objetivo_pct: float) -> Optional[float]:
+        """D_x por interpolación lineal en log10(abertura) contra % pasa (#790: la curva granulométrica es
+        semilogarítmica, ASTM D2487 / FHWA NHI-16-072). Sin redondeo; None si el % no queda encerrado por la curva.
+        Si hay un tramo horizontal justo en el objetivo, se toma la abertura menor del tramo."""
+        orden = sorted(self.tamices, key=lambda x: x[0])
+        for (d0, p0), (d1, p1) in zip(orden, orden[1:]):
             if p0 <= objetivo_pct <= p1:
                 if p1 == p0:
-                    return d0
+                    return float(d0)
                 t = (objetivo_pct - p0) / (p1 - p0)
-                return round(d0 + t * (d1 - d0), 4)
+                return 10.0 ** (math.log10(d0) + t * (math.log10(d1) - math.log10(d0)))
         return None
+
+    def _interpolar_d(self, objetivo_pct: float) -> Optional[float]:
+        d = self._interpolar_d_exacto(objetivo_pct)
+        return None if d is None else round(d, 4)
 
     @property
     def d10(self) -> Optional[float]: return self._interpolar_d(10)
@@ -427,20 +455,26 @@ class GranulometriaAgregado:
 
     @property
     def cu(self) -> Optional[float]:
-        return round(self.d60 / self.d10, 2) if self.d10 and self.d60 and self.d10 > 0 else None
+        # #790: Cu y Cc con los diámetros SIN redondear; se redondea solo el resultado.
+        d10, d60 = self._interpolar_d_exacto(10), self._interpolar_d_exacto(60)
+        return round(d60 / d10, 2) if d10 and d60 else None
 
     @property
     def cc(self) -> Optional[float]:
-        if self.d10 and self.d30 and self.d60 and self.d10 > 0 and self.d60 > 0:
-            return round((self.d30 ** 2) / (self.d60 * self.d10), 2)
+        d10, d30, d60 = (self._interpolar_d_exacto(x) for x in (10, 30, 60))
+        if d10 and d30 and d60:
+            return round((d30 ** 2) / (d60 * d10), 2)
         return None
+
+    def _pasa_en(self, abertura_mm: float) -> Optional[float]:
+        """% pasa del tamiz más cercano a la abertura nominal, con tolerancia relativa del 3 % (antes era absoluta:
+        0,1 mm confundía el #200 de 0,075 mm con el #100 de 0,15 mm)."""
+        cercano = min(self.tamices, key=lambda x: abs(x[0] - abertura_mm))
+        return cercano[1] if abs(cercano[0] - abertura_mm) <= 0.03 * abertura_mm else None
 
     @property
     def pasa_200(self) -> Optional[float]:
-        for d, p in self.tamices:
-            if abs(d - 0.075) < 0.01:
-                return p
-        return None
+        return self._pasa_en(0.075)
 
     @property
     def modulo_finura(self) -> Optional[float]:
@@ -452,12 +486,10 @@ class GranulometriaAgregado:
         suma = 0
         conteo = 0
         for t_obj in tamices_mf:
-            for d, p in self.tamices:
-                if abs(d - t_obj) < 0.1:
-                    retenido = 100 - p
-                    suma += retenido
-                    conteo += 1
-                    break
+            p = self._pasa_en(t_obj)
+            if p is not None:
+                suma += 100 - p
+                conteo += 1
         if conteo < 5:
             return None
         return round(suma / 100, 2)
