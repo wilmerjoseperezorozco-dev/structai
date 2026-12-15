@@ -2276,12 +2276,42 @@
    "CBRRequest": {
     "properties": {
      "carga_254_kN": {
+      "description": "Carga corregida a 2,54 mm [kN]",
+      "exclusiveMinimum": 0.0,
       "title": "Carga 254 Kn",
       "type": "number"
      },
+     "carga_254_repeticion_kN": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Ensayo repetido (INV E-148-13 §9.2), solo si CBR(5,08) > CBR(2,54): carga a 2,54 mm [kN] (#791)",
+      "title": "Carga 254 Repeticion Kn"
+     },
      "carga_508_kN": {
+      "description": "Carga corregida a 5,08 mm [kN]",
+      "exclusiveMinimum": 0.0,
       "title": "Carga 508 Kn",
       "type": "number"
+     },
+     "carga_508_repeticion_kN": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Ensayo repetido: carga a 5,08 mm [kN]; con la de 2,54 mm decide si se adopta el CBR a 5,08 mm (#791)",
+      "title": "Carga 508 Repeticion Kn"
      },
      "condicion": {
       "default": "SATURADO",
@@ -2346,6 +2376,17 @@
       "title": "Condicion",
       "type": "string"
      },
+     "criterio_cbr": {
+      "description": "INV E-148-13 §9.2: penetración que define el CBR de diseño (#791)",
+      "enum": [
+       "2.54mm",
+       "2.54mm_requiere_repeticion",
+       "5.08mm_confirmado_por_repeticion",
+       "2.54mm_repeticion_no_confirma"
+      ],
+      "title": "Criterio Cbr",
+      "type": "string"
+     },
      "densidad_seca": {
       "title": "Densidad Seca",
       "type": "number"
@@ -2367,6 +2408,11 @@
         "type": "null"
        }
       ]
+     },
+     "requiere_repeticion": {
+      "description": "CBR(5,08) > CBR(2,54) sin ensayo repetido: se usó 2,54 mm (#791)",
+      "title": "Requiere Repeticion",
+      "type": "boolean"
      }
     },
     "required": [
@@ -2374,6 +2420,8 @@
      "cbr_2.54mm_%",
      "cbr_5.08mm_%",
      "cbr_diseno_%",
+     "criterio_cbr",
+     "requiere_repeticion",
      "clasificacion",
      "densidad_seca",
      "humedad_%",
