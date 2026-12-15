@@ -22,7 +22,7 @@ _C_HW_RANGO = (60.0, 160.0)    # rango práctico de Hazen-Williams; fuera de él
 
 
 class NudoRed(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(strict=True, extra="forbid")
     id: str = Field(..., min_length=1, max_length=40)
     cota_m: float = Field(..., ge=-500, le=6000, allow_inf_nan=False)
     demanda_m3s: float = Field(default=0.0, ge=0, le=100, allow_inf_nan=False)
@@ -31,7 +31,7 @@ class NudoRed(BaseModel):
 
 
 class TramoRed(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(strict=True, extra="forbid")
     id: str = Field(..., min_length=1, max_length=40)
     desde: str = Field(..., min_length=1, max_length=40)
     hasta: str = Field(..., min_length=1, max_length=40)
@@ -41,7 +41,7 @@ class TramoRed(BaseModel):
 
 
 class BombaRed(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(strict=True, extra="forbid")
     id: str = Field(..., min_length=1, max_length=40)
     desde: str = Field(..., min_length=1, max_length=40)
     hasta: str = Field(..., min_length=1, max_length=40)
@@ -50,7 +50,7 @@ class BombaRed(BaseModel):
 
 
 class ValvulaRed(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(strict=True, extra="forbid")
     id: str = Field(..., min_length=1, max_length=40)
     desde: str = Field(..., min_length=1, max_length=40)
     hasta: str = Field(..., min_length=1, max_length=40)
@@ -59,7 +59,7 @@ class ValvulaRed(BaseModel):
 
 
 class SolicitudRed(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(strict=True, extra="forbid")
     nodos: list[NudoRed] = Field(..., min_length=2, max_length=2000)
     tramos: list[TramoRed] = Field(..., min_length=1, max_length=4000)
     bombas: list[BombaRed] = Field(default_factory=list, max_length=200)
