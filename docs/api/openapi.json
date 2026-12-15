@@ -8601,11 +8601,51 @@
       "title": "Criterio",
       "type": "string"
      },
+     "cumple_criterio_proyecto": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None si el proyecto no fijó criterio; no es norma",
+      "title": "Cumple Criterio Proyecto"
+     },
+     "estado": {
+      "enum": [
+       "escenario_planificacion",
+       "escenario_sin_trazabilidad"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
      "laguna_receptora": {
       "title": "Laguna Receptora",
       "type": "string"
      },
+     "origen_tasa": {
+      "enum": [
+       "medida",
+       "bibliografica"
+      ],
+      "title": "Origen Tasa",
+      "type": "string"
+     },
+     "periodo_min_proyecto_anos": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Periodo Min Proyecto Anos"
+     },
      "periodo_remocion_anos": {
+      "description": "Escenario: 50 % del volumen de la receptora / acumulación anual. No es verificación medida (#754)",
       "title": "Periodo Remocion Anos",
       "type": "number"
      }
@@ -8614,7 +8654,11 @@
      "laguna_receptora",
      "acumulacion_m3_ano",
      "periodo_remocion_anos",
-     "criterio"
+     "criterio",
+     "estado",
+     "origen_tasa",
+     "periodo_min_proyecto_anos",
+     "cumple_criterio_proyecto"
     ],
     "title": "LodosLagunas",
     "type": "object"
@@ -18909,6 +18953,29 @@
       "title": "Incluir Anaerobia",
       "type": "boolean"
      },
+     "origen_tasa_lodos": {
+      "default": "bibliografica",
+      "description": "medida en un sistema análogo o tomada de bibliografía (#754)",
+      "enum": [
+       "medida",
+       "bibliografica"
+      ],
+      "title": "Origen Tasa Lodos",
+      "type": "string"
+     },
+     "periodo_min_remocion_lodos_anos": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Criterio del PROYECTO (no de la Res. 0330): intervalo mínimo deseado entre remociones. Si el escenario queda por debajo se advierte; no se rechaza el diseño (#754)",
+      "title": "Periodo Min Remocion Lodos Anos"
+     },
      "poblacion_equivalente": {
       "description": "Para el balance de lodos",
       "exclusiveMinimum": 0.0,
@@ -18947,6 +19014,22 @@
       "description": "Media del mes más frío",
       "title": "Temperatura Agua C",
       "type": "number"
+     },
+     "tipo_laguna_tasa_lodos": {
+      "anyOf": [
+       {
+        "enum": [
+         "anaerobia",
+         "facultativa"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Tipo de laguna al que corresponde la tasa; debe ser la receptora de lodos (la primera de la serie). null = no declarado: el periodo queda como escenario sin trazabilidad (#754)",
+      "title": "Tipo Laguna Tasa Lodos"
      }
     },
     "required": [
