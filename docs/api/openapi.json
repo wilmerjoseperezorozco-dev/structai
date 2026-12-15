@@ -5995,8 +5995,7 @@
       "title": "Departamento"
      },
      "grupo_uso": {
-      "default": "I",
-      "description": "Grupo de uso A.2.5 (I = ocupación normal)",
+      "description": "Grupo de uso A.2.5 (Tabla A.2.5-1): I ocupación normal (I = 1,00), II ocupación especial (1,10), III atención a la comunidad (1,25), IV indispensables (1,50). Obligatorio.",
       "enum": [
        "I",
        "II",
@@ -6041,7 +6040,8 @@
      }
     },
     "required": [
-     "perfil_suelo"
+     "perfil_suelo",
+     "grupo_uso"
     ],
     "title": "EspectroRequest",
     "type": "object"
