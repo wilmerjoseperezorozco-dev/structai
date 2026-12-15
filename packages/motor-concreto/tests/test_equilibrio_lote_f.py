@@ -130,3 +130,24 @@ def test_excavacion_tambien_etiqueta_el_diagrama():
     a = dimensionar_apuntalada(s, 5.0, 1.0, 10.0, 1.5, factorizar="kp", factor_longitud=1.3)
     for r in (v, a):
         assert r.empotramiento_m == pytest.approx(1.3 * r.empotramiento_diagrama_m)
+
+
+# ── #1098: sin γsat no se calcula el gradiente crítico con γ seco ───────────────────────────────────────────────────
+def _sif_g(gsat, nf_act, nf_pas):
+    est = (Estrato(30.0, 18.0, 0.0, 32.0, gsat),)
+    c = CasoPantalla(est, 5.0, 10.0, nf_act, nf_pas)
+    return revisar_sifonamiento(c, dimensionar_un_apoyo(c, 1.0, 1.5, factorizar="kp", factor_longitud=1.2))
+
+
+def test_flujo_invertido_sin_gamma_sat_no_da_gradiente_critico():
+    s = _sif_g(None, 6.0, 2.0)
+    assert s.gradiente_critico is None
+    assert any("γsat" in a for a in s.advertencias)
+    con = _sif_g(20.0, 6.0, 2.0)
+    assert con.gradiente_critico == pytest.approx((20.0 - 9.81) / 9.81, rel=1e-3)
+
+
+def test_flujo_normal_sin_gamma_sat_avisa_que_uso_gamma():
+    s = _sif_g(None, 2.0, 6.0)
+    assert s.sentido_flujo == "retenido_a_excavacion"
+    assert any("sin γsat" in a for a in s.advertencias)
