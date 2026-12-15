@@ -88,11 +88,18 @@ def _intensidad_idf(region: str, TR: int, Tc_min: float) -> tuple[float, dict]:
             f"Opciones: {list(CURVAS_IDF.keys())}"
         )
 
+    # #843: el núcleo no confía en el esquema (callers Python): TR entero, dentro de [mín, máx] tabulado.
+    # Antes, TR <= 0 caía en la curva de 2 años y TR > máx saturaba en la de 100 sin aviso.
+    tabla = sorted(PERIODOS_RETORNO_DISPONIBLES)
+    if isinstance(TR, bool) or not isinstance(TR, int):
+        raise ValueError(f"Período de retorno debe ser un entero de años; se recibió {TR!r}")
+    if not tabla[0] <= TR <= tabla[-1]:
+        raise ValueError(
+            f"Período de retorno {TR} años fuera del dominio tabulado [{tabla[0]}, {tabla[-1]}] años: "
+            "no se sustituye por otra curva ni se extrapola."
+        )
     # Seleccionar TR más cercano por arriba (conservador)
-    TR_usar = next(
-        (t for t in sorted(PERIODOS_RETORNO_DISPONIBLES) if t >= TR),
-        max(PERIODOS_RETORNO_DISPONIBLES)
-    )
+    TR_usar = next(t for t in tabla if t >= TR)
     coef = idf_region[TR_usar]
     a, b, n = coef["a"], coef["b"], coef["n"]
 
@@ -122,6 +129,11 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
         raise ValueError(
             f"Período de retorno {req.periodo_retorno} años excede el máximo tabulado "
             f"({max(PERIODOS_RETORNO_DISPONIBLES)} años): no se extrapola en silencio."
+        )
+    if isinstance(TR, bool) or not isinstance(TR, int) or TR < min(PERIODOS_RETORNO_DISPONIBLES):
+        raise ValueError(
+            f"Período de retorno {TR!r} inválido: debe ser un entero >= {min(PERIODOS_RETORNO_DISPONIBLES)} años "
+            "(mínimo tabulado; #843)."
         )
 
     # Advertencia cuenca grande
@@ -169,6 +181,11 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
 
     # 2. Intensidad de diseño
     I, params_idf = _intensidad_idf(region, TR, Tc)
+    TR_aplicado = params_idf["TR_usado"]
+    criterio_tr = (None if TR_aplicado == TR else
+                   f"TR solicitado {TR} años no está tabulado: se aplica la curva de {TR_aplicado} años "
+                   "(siguiente superior, conservadora); el caudal corresponde a TR = "
+                   f"{TR_aplicado} años, no a {TR}")
 
     # 3. Caudal de diseño — Método Racional
     # Q [m³/s] = C · I [mm/h] · A [ha] / 360
@@ -203,6 +220,9 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
         criterio_tc_adoptado=criterio_tc,
         advertencias_tc=adv_tc,
         intensidad_mm_h=I,
+        periodo_retorno_solicitado_anos=TR,
+        periodo_retorno_aplicado_anos=TR_aplicado,
+        criterio_periodo_retorno=criterio_tr,
         caudal_diseno_m3s=round(Q_m3s, 5),
         caudal_diseno_ls=round(Q_ls, 2),
         metodo_tc_usado=metodo_usado,

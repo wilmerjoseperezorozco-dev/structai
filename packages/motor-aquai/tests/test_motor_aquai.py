@@ -560,6 +560,34 @@ def test_periodo_retorno_valido_calcula(tr):
     assert r.caudal_diseno_m3s > 0
 
 
+# ── #843: TR solicitado vs. aplicado; el núcleo rechaza TR fuera del dominio aunque se salte el esquema ──────────
+@pytest.mark.parametrize("tr, aplicado", [(2, 2), (3, 5), (7, 10), (25, 25), (60, 100), (100, 100)])
+def test_tr_solicitado_y_aplicado_quedan_separados(tr, aplicado):
+    r = calcular_hidrologia(HidrologiaRequest(periodo_retorno=tr, acepta_idf_referencial=True, **_BASE_HIDRO))
+    assert r.periodo_retorno_solicitado_anos == tr
+    assert r.periodo_retorno_aplicado_anos == aplicado == r.parametros_idf["TR_usado"]
+    if tr == aplicado:
+        assert r.criterio_periodo_retorno is None
+    else:
+        assert f"{aplicado} años" in r.criterio_periodo_retorno and str(tr) in r.criterio_periodo_retorno
+
+
+@pytest.mark.parametrize("tr", [-5, 0, 1, True, 2.5])
+def test_nucleo_rechaza_tr_fuera_de_dominio_sin_esquema(tr):
+    # model_construct salta la validación de Pydantic: simula un caller Python interno.
+    req = HidrologiaRequest.model_construct(**{**HidrologiaRequest(acepta_idf_referencial=True, **_BASE_HIDRO).model_dump(),
+                                               "periodo_retorno": tr})
+    with pytest.raises(ValueError, match="[Pp]eríodo de retorno"):
+        calcular_hidrologia(req)
+
+
+@pytest.mark.parametrize("tr", [-1, 0, 1, 101])
+def test_intensidad_idf_no_sustituye_curva(tr):
+    from src.hidrologia import _intensidad_idf
+    with pytest.raises(ValueError, match="fuera del dominio"):
+        _intensidad_idf("caribe", tr, 10.0)
+
+
 # ── #1091: Tc calculado y adoptado trazables; #1090: rango de Kirpich ─────────────────────────────────────────────
 def _hid(L, S=0.05, A=20.0):
     return calcular_hidrologia(HidrologiaRequest(area_cuenca_ha=A, longitud_cauce_m=L, pendiente_media=S,
