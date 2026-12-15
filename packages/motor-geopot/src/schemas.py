@@ -94,11 +94,16 @@ class ProctorRequest(BaseModel):
 
 class CBRRequest(BaseModel):
     id_muestra: str
-    carga_254_kN: float
-    carga_508_kN: float
+    carga_254_kN: float = Field(..., gt=0, allow_inf_nan=False, description="Carga corregida a 2,54 mm [kN]")
+    carga_508_kN: float = Field(..., gt=0, allow_inf_nan=False, description="Carga corregida a 5,08 mm [kN]")
     densidad_seca: float
     humedad_pct: float = Field(..., ge=0, allow_inf_nan=False)  # la humedad gravimétrica puede pasar de 100 %
     condicion: str = "SATURADO"
+    carga_254_repeticion_kN: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description=(
+        "Ensayo repetido (INV E-148-13 §9.2), solo si CBR(5,08) > CBR(2,54): carga a 2,54 mm [kN] (#791)"))
+    carga_508_repeticion_kN: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description=(
+        "Ensayo repetido: carga a 5,08 mm [kN]; con la de 2,54 mm decide si se adopta el CBR a 5,08 mm (#791)"))
+
     esal_millones: Optional[float] = Field(None, description="Si se provee, estima espesor de pavimento AASHTO 93")
 
 

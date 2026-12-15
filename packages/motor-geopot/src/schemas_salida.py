@@ -244,6 +244,10 @@ class CBRResponse(BaseModel):
     cbr_254_pct: float = Field(..., alias="cbr_2.54mm_%")
     cbr_508_pct: float = Field(..., alias="cbr_5.08mm_%")
     cbr_diseno_pct: float = Field(..., alias="cbr_diseno_%")
+    criterio_cbr: Literal["2.54mm", "2.54mm_requiere_repeticion", "5.08mm_confirmado_por_repeticion",
+                          "2.54mm_repeticion_no_confirma"] = Field(
+        description="INV E-148-13 §9.2: penetración que define el CBR de diseño (#791)")
+    requiere_repeticion: bool = Field(description="CBR(5,08) > CBR(2,54) sin ensayo repetido: se usó 2,54 mm (#791)")
     clasificacion: str
     densidad_seca: float
     humedad_pct: float = Field(..., alias="humedad_%")

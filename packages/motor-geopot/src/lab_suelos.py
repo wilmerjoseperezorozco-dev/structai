@@ -336,9 +336,23 @@ class EnsayoCBR:
     densidad_seca:    float    # g/cm³
     humedad_pct:      float    # %
     condicion:        str = "SATURADO"    # o "SIN SATURAR"
+    # #791: ensayo repetido (INV E-148-13 §9.2), solo si el CBR a 5,08 mm salió mayor que a 2,54 mm
+    carga_254_repeticion_kN: Optional[float] = None
+    carga_508_repeticion_kN: Optional[float] = None
 
     PATRON_254 = 13.34   # kN
     PATRON_508 = 20.01   # kN
+
+    def __post_init__(self) -> None:
+        cargas = {"carga_254_kN": self.carga_254_kN, "carga_508_kN": self.carga_508_kN}
+        rep = (self.carga_254_repeticion_kN, self.carga_508_repeticion_kN)
+        if (rep[0] is None) != (rep[1] is None):
+            raise ValueError("ensayo repetido: dé las dos cargas (2,54 y 5,08 mm) o ninguna")
+        if rep[0] is not None:
+            cargas.update(carga_254_repeticion_kN=rep[0], carga_508_repeticion_kN=rep[1])
+        for nombre, v in cargas.items():
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0:
+                raise ValueError(f"{nombre} debe ser un número finito > 0 (kN, carga corregida); se recibió {v!r}")
 
     @property
     def cbr_254(self) -> float:
@@ -349,9 +363,23 @@ class EnsayoCBR:
         return round(self.carga_508_kN / self.PATRON_508 * 100, 1)
 
     @property
+    def criterio_cbr(self) -> str:
+        """#791, INV E-148-13 §9.2: se reporta el CBR a 2,54 mm; si el de 5,08 mm es mayor se REPITE el ensayo y solo si
+        la repetición da un resultado similar se adopta el de 5,08 mm. La norma no fija una tolerancia numérica: aquí
+        «similar» se toma como que la repetición vuelve a dar CBR(5,08) > CBR(2,54) (la misma conclusión), sin inventar un %."""
+        if self.cbr_508 <= self.cbr_254:
+            return "2.54mm"
+        if self.carga_254_repeticion_kN is None:
+            return "2.54mm_requiere_repeticion"
+        r254 = self.carga_254_repeticion_kN / self.PATRON_254
+        r508 = self.carga_508_repeticion_kN / self.PATRON_508
+        return "5.08mm_confirmado_por_repeticion" if r508 > r254 else "2.54mm_repeticion_no_confirma"
+
+    @property
     def cbr_diseno(self) -> float:
-        """CBR de diseño = max de las dos penetraciones (INVIAS)."""
-        return max(self.cbr_254, self.cbr_508)
+        """CBR de diseño (INV E-148-13 §9.2): 2,54 mm salvo que una repetición confirme que el de 5,08 mm es mayor.
+        Antes se tomaba el máximo de las dos lecturas de un único espécimen (#791)."""
+        return self.cbr_508 if self.criterio_cbr == "5.08mm_confirmado_por_repeticion" else self.cbr_254
 
     @property
     def clasificacion_subrasante(self) -> str:
@@ -388,6 +416,8 @@ class EnsayoCBR:
             "cbr_2.54mm_%": self.cbr_254,
             "cbr_5.08mm_%": self.cbr_508,
             "cbr_diseno_%": self.cbr_diseno,
+            "criterio_cbr": self.criterio_cbr,
+            "requiere_repeticion": self.criterio_cbr == "2.54mm_requiere_repeticion",
             "clasificacion": self.clasificacion_subrasante,
             "densidad_seca": self.densidad_seca,
             "humedad_%": self.humedad_pct,
