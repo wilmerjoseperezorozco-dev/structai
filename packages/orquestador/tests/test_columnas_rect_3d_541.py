@@ -88,3 +88,11 @@ def test_cimentacion_rectangular_se_rechaza_hasta_implementarla():
     from src import cimentacion_edificio_3d as ce
     with pytest.raises(ValueError, match="#541"):
         ce.disenar_zapatas(proyecto(600, 300), 150.0)
+
+
+def test_memoria_reporta_la_seccion_rectangular_870():
+    inf = de.disenar_edificio(proyecto(300, 500, cap="DMO"))
+    secs = [e.seccion for e in inf.memoria.diseno if e.tipo == "columna"]
+    assert secs and all(s.startswith("300×500 mm") for s in secs)
+    cuad = de.disenar_edificio(dataclasses.replace(proyecto(450, 450, cap="DMO"), columnas_y_mm=None))
+    assert all(e.seccion == "450×450 mm" for e in cuad.memoria.diseno if e.tipo == "columna")
