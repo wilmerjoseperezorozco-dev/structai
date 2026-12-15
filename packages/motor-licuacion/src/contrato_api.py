@@ -190,7 +190,11 @@ def _evaluar_estrato(e: EstratoSPT, s: SolicitudLicuacionSPT) -> tuple[dict, lis
         return fila, [], True
     fs_min = min(c["fs"] for c in evaluadas)
     n_lic = sum(1 for c in evaluadas if c["fs"] < 1.0)
-    estado = f"licuable en {n_lic} de {len(evaluadas)} subcapas" if n_lic else "no licúa"
+    # #758: la etiqueta reporta la predicción del procedimiento simplificado, no el estado real del suelo. La v2 dejó sin
+    # detectar 3 de 85 sondeos que licuaron (#330) y marcó FS < 1 en 19 de 22 que no: ni un lado ni el otro es certeza.
+    m = len(evaluadas)
+    estado = (f"criterio activado: FS < 1 en {n_lic} de {m} subcapas; no confirma que licúe" if n_lic
+              else f"criterio no activado: FS ≥ 1 en las {m} subcapas; no descarta licuación")
     fila = _fila(e, "evaluado", estado, n1_60cs=n_cs, subcapas=subcapas)
     fila["fs"] = fs_min
     return fila, intervalos, borde
