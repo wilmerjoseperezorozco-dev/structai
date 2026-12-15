@@ -23770,6 +23770,17 @@
       "title": "V Kn",
       "type": "number"
      },
+     "ancho_influencia_freatico_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ancho Influencia Freatico M"
+     },
      "area_ef_m2": {
       "description": "m² (m²/m en zapata corrida)",
       "title": "Area Ef M2",
