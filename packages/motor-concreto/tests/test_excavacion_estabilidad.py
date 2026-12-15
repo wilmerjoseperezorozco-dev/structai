@@ -162,3 +162,14 @@ def test_selector_exige_kh_coherente_con_sismo():
         decidir_talud_o_contencion(6.0, s, 20.0, sismo=False, kh=0.1)
     d = decidir_talud_o_contencion(6.0, s, 20.0, sismo=True, kh=kh_construccion(0.15), grieta_traccion=False)
     assert d.fs_requerido == 1.0 and d.angulo_deg is not None
+
+
+def test_empuje_del_agua_en_la_grieta_a_mano_1056():
+    # El FS con la grieta llena es el de la grieta seca con un motor mayor en Pw·brazo/R: siempre menor
+    suelo, p = SueloExc(gamma=18.0, c_kpa=25.0, phi_deg=20.0), perfil_talud(6.0, 60.0)
+    seca = factor_seguridad_talud(p, suelo, prof_estrato_firme=6.0)
+    llena = factor_seguridad_talud(p, suelo, prof_estrato_firme=6.0, grieta_llena=True)
+    assert seca.agua_grieta_m == 0 and llena.agua_grieta_m == pytest.approx(llena.profundidad_grieta_m)
+    assert llena.fs < seca.fs
+    sin_grieta = factor_seguridad_talud(p, suelo, prof_estrato_firme=6.0, grieta_traccion=False, grieta_llena=True)
+    assert sin_grieta.agua_grieta_m == 0
