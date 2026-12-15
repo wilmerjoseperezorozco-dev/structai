@@ -169,6 +169,10 @@ class ValorMulticapa(_Valor):
     asentamiento_final_m: float
     asentamiento_mm: List[float]
     asentamiento_final_mm: float
+    celdas_totales: int = Field(description="Capas × celdas por capa de la malla resuelta (#757)")
+    diferencia_grado_malla_mitad: Optional[float] = Field(
+        description="Máx |U(n) − U(n/2)| entre la malla pedida y la de la mitad de celdas por capa: estimación medida "
+                    "del error espacial; None con menos de 8 celdas por capa (#757)")
 
 
 class ResultadoMulticapa(ResultadoMotor):
