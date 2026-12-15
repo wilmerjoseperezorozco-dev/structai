@@ -20003,7 +20003,9 @@
          2,
          3,
          4,
-         5
+         5,
+         6,
+         7
         ],
         "type": "integer"
        },
@@ -20011,7 +20013,7 @@
         "type": "null"
        }
       ],
-      "description": "Región del mapa Fig. B.6.4-1, en lugar de V",
+      "description": "Región del mapa Fig. B.6.4-1 (Decreto 1711 de 2021: 6 = San Andrés, 7 = Providencia), en lugar de V",
       "title": "Region"
      },
      "superficies": {

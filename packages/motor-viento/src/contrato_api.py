@@ -55,7 +55,8 @@ class SolicitudPresiones(BaseModel):
 
     v_m_s: Optional[float] = Field(None, gt=0, le=80, allow_inf_nan=False,
                                    description="Velocidad básica V (m/s) leída por el ingeniero en la Fig. B.6.4-1")
-    region: Optional[Literal[1, 2, 3, 4, 5]] = Field(None, description="Región del mapa Fig. B.6.4-1, en lugar de V")
+    region: Optional[Literal[1, 2, 3, 4, 5, 6, 7]] = Field(
+        None, description="Región del mapa Fig. B.6.4-1 (Decreto 1711 de 2021: 6 = San Andrés, 7 = Providencia), en lugar de V")
     exposicion: Literal["B", "C", "D"]
     altura_media_m: float = Field(..., gt=0, le=H_MAX_M, allow_inf_nan=False,
                                   description="Altura media de cubierta h; alcance v1: h ≤ 18 m")
@@ -77,22 +78,35 @@ class SolicitudPresiones(BaseModel):
         return self
 
 
+def _avisos_huracan(region: int) -> list[str]:
+    return [
+        f"Región {region} (Decreto 1711 de 2021): qh usa V = {b6.V_REGION[region]:g} m/s, la columna de las combinaciones "
+        f"B.2.3. El decreto da {b6.V_REGION_B24[region]:g} m/s para las combinaciones B.2.4, que en la NSR-10 ya mayoran "
+        "W con 1,6; el ingeniero decide cómo se aplican.",
+        "Zona propensa a huracanes: los vidrios deben ser resistentes a impacto o protegerse (NSR-10 B.6.5.9.3, "
+        "ASTM E1886 y E1996), salvo las excepciones de esa sección; si no lo son, revise la clasificación de cerramiento.",
+    ]
+
+
 P_MINIMA_COMPONENTES_PA = 400.0   # NSR-10 B.6.1.3.2 (pág. 240 del PDF): 0,40 kN/m² netos
 
 
 def presiones_componentes(s: SolicitudPresiones) -> dict[str, ResultadoMotor]:
     v = s.v_m_s if s.v_m_s is not None else exigir(s.region, b6.V_REGION, "NSR-10 Fig. B.6.4-1", "Región")
-    imp = exigir(s.grupo_uso, b6.IMPORTANCIA, "NSR-10 Tabla B.6.5-1", "Grupo de uso")
+    huracan = s.region in b6.REGIONES_HURACAN
+    imp = b6.importancia(s.grupo_uso, v, huracan)
     gcpi = exigir(s.cerramiento, b6.GCPI, "NSR-10 Fig. B.6.5-2", "Cerramiento")
     kz = b6.kz(s.altura_media_m, s.exposicion, caso=1)
     qh = b6.qz(v, kz, s.kzt, b6.KD_EDIFICIOS, imp)
-    base = [f"V = {v:g} m/s" + (f" (región {s.region} del mapa)" if s.region is not None else " (dato del ingeniero)"),
+    base = [f"V = {v:g} m/s" + (f" (región {s.region} del mapa, columna de las combinaciones B.2.3)"
+                                if s.region is not None else " (dato del ingeniero)"),
             f"exposición {s.exposicion}; Kz = {kz:.3f} en h = {s.altura_media_m:g} m (Tabla B.6.5-3, caso 1)",
             f"Kzt = {s.kzt:g}; Kd = {b6.KD_EDIFICIOS} (Tabla B.6.5-4); I = {imp} (grupo {s.grupo_uso}, Tabla B.6.5-1)"]
     out = {"qh": ResultadoMotor(
         valor=round(qh, 2), unidad_si="Pa", ecuacion="qh = 0,613·Kz·Kzt·Kd·V²·I (ec. B.6.5-13)",
         referencia_normativa="NSR-10 ec. B.6.5-13", supuestos=base, en_borde_dominio=s.altura_media_m >= 0.95 * H_MAX_M,
-        advertencias=(["h cerca del límite de 18 m del alcance v1."] if s.altura_media_m >= 0.95 * H_MAX_M else []))}
+        advertencias=(["h cerca del límite de 18 m del alcance v1."] if s.altura_media_m >= 0.95 * H_MAX_M else [])
+        + (_avisos_huracan(s.region) if huracan else []))}
     for k, sup in enumerate(s.superficies, start=1):
         adv = []
         if sup.tipo == "muro":

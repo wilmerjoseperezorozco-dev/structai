@@ -32,10 +32,27 @@ EXPOSICION = {"B": (7.0, 365.8), "C": (9.5, 274.3), "D": (11.5, 213.4)}
 GCPI = {"cerrado": 0.18, "parcialmente_cerrado": 0.55, "abierto": 0.0}
 # Tabla B.6.5-4 (edificios)
 KD_EDIFICIOS = 0.85
-# Mapa Fig. B.6.4-1: regiones 1 a 5 (m/s); regiones especiales: 28 m/s mientras no haya datos confiables.
-V_REGION = {1: 17.0, 2: 22.0, 3: 28.0, 4: 33.0, 5: 36.0}
-# Tabla B.6.5-1: factor de importancia (regiones no propensas a huracanes) por grupo de uso
+# Mapa Fig. B.6.4-1, modificado por el Decreto 1711 de 2021 (#189): V en m/s de la columna "combinaciones de carga de
+# B.2.3", que para las regiones 1 a 5 es la del mapa original. El decreto agrega las regiones 6 (isla de San Andrés) y
+# 7 (Providencia y Santa Catalina). Regiones especiales ("Véase la Nota"): 28 m/s mientras no haya datos confiables.
+V_REGION = {1: 17.0, 2: 22.0, 3: 28.0, 4: 33.0, 5: 36.0, 6: 44.0, 7: 49.0}
+# Columna "combinaciones de carga de B.2.4" del mismo decreto (≈ V_B.2.3·√1,6). No se usa en qh: se informa, porque las
+# combinaciones B.2.4 de la NSR-10 ya mayoran W con 1,6 y el decreto no dice cómo se combinan (decisión del ingeniero).
+V_REGION_B24 = {1: 22.0, 2: 28.0, 3: 35.0, 4: 42.0, 5: 46.0, 6: 56.0, 7: 61.0}
+# Regiones propensas a huracanes: el archipiélago (considerandos del Decreto 1711 de 2021, huracán Iota).
+REGIONES_HURACAN = frozenset({6, 7})
+# Tabla B.6.5-1: factor de importancia por grupo de uso (regiones no propensas a huracanes, o con V = 40–45 m/s)
 IMPORTANCIA = {"I": 0.87, "II": 1.00, "III": 1.15, "IV": 1.15}
+# Tabla B.6.5-1, columna "regiones con posibilidades de huracanes y V > 45 m/s": solo cambia el grupo I.
+IMPORTANCIA_HURACAN_V45 = {"I": 0.77, "II": 1.00, "III": 1.15, "IV": 1.15}
+
+
+def importancia(grupo: str, v_m_s: float, propensa_huracanes: bool) -> float:
+    """Factor I de la Tabla B.6.5-1: con huracanes y V > 45 m/s el grupo I baja a 0,77."""
+    tabla = IMPORTANCIA_HURACAN_V45 if propensa_huracanes and v_m_s > 45.0 else IMPORTANCIA
+    if grupo not in tabla:
+        raise ValueError(f"grupo de uso {grupo!r}: use I, II, III o IV (NSR-10 Tabla B.6.5-1)")
+    return tabla[grupo]
 
 
 def kz(z_m: float, exposicion: str, caso: int = 1) -> float:
