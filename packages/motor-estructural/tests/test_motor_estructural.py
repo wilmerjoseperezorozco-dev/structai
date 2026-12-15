@@ -296,3 +296,27 @@ def test_l2c05_un_piso_sin_viva_gobierna_14d_a_mano():
 def test_l2c06_cargas_invalidas_fallan_nombrando_el_campo(campo, valor):
     with pytest.raises(ValueError, match=campo):
         calcular_demanda_cortante_nudo({**CARGAS_GRAVEDAD_DEFAULT, campo: valor}, ZONA_SISMICA_ATLANTICO, altura_piso_mm=3000.0)
+
+
+# ── #746: exponente k de A.4.3.2 ──────────────────────────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("T,k", [(0.3, 1.0), (0.5, 1.0), (0.51, 1.005), (1.0, 1.25), (2.5, 2.0), (2.51, 2.0), (4.0, 2.0)])
+def test_exponente_k_por_tramos_a432(T, k):
+    from src.load_engine import exponente_k_a432
+    assert exponente_k_a432(T) == pytest.approx(k)
+
+
+def test_exponente_k_rechaza_periodo_invalido():
+    from src.load_engine import exponente_k_a432
+    for T in (0.0, -1.0, float("nan")):
+        with pytest.raises(ValueError):
+            exponente_k_a432(T)
+
+
+def test_reparto_con_k_suma_el_basal_y_coincide_con_a433():
+    from src.load_engine import exponente_k_a432
+    # Ec. A.4.3-3 a mano: 4 pisos iguales de 3 m, T = 1,5 s → k = 1,5
+    k = exponente_k_a432(1.5)
+    h = [3.0, 6.0, 9.0, 12.0]
+    cvx = [x ** k / sum(y ** k for y in h) for x in h]
+    assert sum(cvx) == pytest.approx(1.0) and all(c >= 0 for c in cvx)
+    assert cvx[-1] > 4 / 10                     # con k = 1 el último piso tomaría 12/30 = 0,40

@@ -48,7 +48,7 @@ def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str
     xi = demanda["xi_pct"]
     base = [f"{num_pisos} piso(s) con cargas de gravedad de plantilla (losa, muerta adicional, viva, área tributaria)",
             "zona sísmica fija: Atlántico (Aa = 0.15, Av = 0.20, Fa = 1.20, Fv = 1.80, I = 1.00, R = 5.0)",
-            "distribución vertical lineal (k = 1) con pesos iguales por piso"]
+            "distribución vertical A.4.3.2 con k según T (1 hasta 0,5 s; 0,75 + 0,5T hasta 2,5 s; 2 después) y pesos iguales por piso; el cortante del nudo es el basal (ΣFx = Vs)"]
     adv_xi = []
     if xi != 5.0:
         base.append(f"amortiguamiento ξ = {xi:g} % ajustado con el método «{demanda['metodo_amortiguamiento']}» "

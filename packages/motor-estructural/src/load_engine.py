@@ -170,6 +170,15 @@ def _validar_cargas(cargas: dict) -> None:
         raise ValueError(f"'numero_pisos' debe ser un entero ≥ 1 ({cargas['numero_pisos']!r}).")
 
 
+def exponente_k_a432(T: float) -> float:
+    """NSR-10 A.4.3.2: exponente de la distribución vertical de la fuerza sísmica según el período T (s)."""
+    if not math.isfinite(T) or T <= 0:
+        raise ValueError("El período T debe ser finito y positivo")
+    if T <= 0.5:
+        return 1.0
+    return 0.75 + 0.5 * T if T <= 2.5 else 2.0
+
+
 def calcular_demanda_cortante_nudo(
     cargas: dict,
     zona: dict,
@@ -201,11 +210,14 @@ def calcular_demanda_cortante_nudo(
     Sa    = _sa(T, esp, xi_pct, metodo_amortiguamiento)
     Vs    = (Sa / zona["R"]) * W
 
-    # Distribución vertical k=1 (T<0.5s — típico Atlántico)
+    # Distribución vertical A.4.3.2 (Ec. A.4.3-2/-3) con k según T (#746): k = 1 (T ≤ 0,5 s), 0,75 + 0,5·T (hasta 2,5 s),
+    # 2 (T > 2,5 s). Pisos de igual masa y altura (aproximación). ΣFx = Vs para cualquier k: el cortante del nudo que se
+    # devuelve es el basal, el máximo de los cortantes de piso, así que k no cambia Vu; sí cambia el reparto reportado.
+    k       = exponente_k_a432(T)
     alturas = [(i + 1) * (altura_piso_mm / 1000.0) for i in range(n)]
     pesos   = [W / n] * n
-    den     = sum(w * h for w, h in zip(pesos, alturas))
-    fuerzas = [Vs * w * h / den for w, h in zip(pesos, alturas)]
+    den     = sum(w * h ** k for w, h in zip(pesos, alturas))
+    fuerzas = [Vs * w * h ** k / den for w, h in zip(pesos, alturas)]
     Ve      = sum(fuerzas)
 
     # B.2.4.2 (pág. 225): B.2.4-1 (1,4D), B.2.4-2 (1,2D + 1,6L) y B.2.4-5 (1,2D + 1,0E + 1,0L). L2c-05 (#559): faltaba 1,4D.
@@ -228,6 +240,8 @@ def calcular_demanda_cortante_nudo(
         "eta_amortiguamiento":   _eta_amortiguamiento(xi_pct),
         "factor_B_amortiguamiento": _factor_B_amortiguamiento(xi_pct),
         "Vs_basal_N":    Vs,
+        "k_distribucion": k,
+        "fuerzas_piso_N": fuerzas,
         "Ve_nudo_N":     Ve,
         "Vu_14D_N":      Vu_14D,
         "Vu_gravedad_N": Vu_grav,
