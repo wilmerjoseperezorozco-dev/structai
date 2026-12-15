@@ -254,9 +254,9 @@
       "endpoints": ["POST /acero-frio/perfil-c/propiedades", "POST /acero-frio/perfil-c/flexion", "POST /acero-frio/perfil-c/viga", "POST /acero-frio/perfil-c/compresion", "POST /acero-frio/perfil-c/tension", "POST /acero-frio/perfil-c/flexocompresion", "POST /acero-frio/perfil-c/flexotension", "POST /acero-frio/perfil-c/arrugamiento"],
       "entradas": [
         {"magnitud": "perfil_c_formado_frio", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/contrato_api.py::class PerfilC"},
-        {"magnitud": "momento_flector_knm", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/solicitudes.py::Mu_kNm: float"},
-        {"magnitud": "fuerza_cortante_kn", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/solicitudes.py::Vu_kN: float"},
-        {"magnitud": "fuerza_axial_kn", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/solicitudes.py::Pu_kN: float"}
+        {"magnitud": "momento_flector_knm", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/solicitudes.py::Mu_kNm: MagnitudFinita"},
+        {"magnitud": "fuerza_cortante_kn", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/solicitudes.py::Vu_kN: MagnitudFinita"},
+        {"magnitud": "fuerza_axial_kn", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/solicitudes.py::Pu_kN: MagnitudFinita"}
       ],
       "salidas": [
         {"magnitud": "resistencia_flexion_knm", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/contrato_api.py::\"phi_Mn_kNm\": f.phi_Mn / 1e6"},
