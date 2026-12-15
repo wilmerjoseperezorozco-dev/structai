@@ -22452,6 +22452,22 @@
        }
       ],
       "title": "Relacion Maxima"
+     },
+     "separacion_cumple": {
+      "default": true,
+      "title": "Separacion Cumple",
+      "type": "boolean"
+     },
+     "separacion_libre_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Separacion Libre Mm"
      }
     },
     "required": [
