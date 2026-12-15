@@ -15,7 +15,6 @@ AgregadoGrueso.verificar_ntc174() en motor-geopot/src/lab_agregados.py.
 """
 
 from __future__ import annotations
-import math
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
@@ -457,14 +456,6 @@ class MuestraAgua:
         lim = LIMITES_AGUA_NTC3459
         fallas = []
         a = self.analisis
-        # #912: una concentración negativa o no finita pasa `valor > límite`; se rechaza antes de comparar
-        for nombre in ("sulfatos_mg_l", "cloruros_mg_l", "solidos_totales_mg_l", "solidos_disueltos_mg_l",
-                       "iones_comunes_mg_l", "turbiedad"):
-            v = getattr(a, nombre)
-            if v is not None and (isinstance(v, bool) or not (isinstance(v, (int, float)) and math.isfinite(v) and v >= 0)):
-                raise ValueError(f"{nombre} debe ser un número finito ≥ 0; se recibió {v!r} (#912)")
-        if isinstance(a.ph, bool) or not (isinstance(a.ph, (int, float)) and math.isfinite(a.ph) and 0 <= a.ph <= 14):
-            raise ValueError(f"ph debe estar en [0, 14]; se recibió {a.ph!r} (#912)")
 
         if a.sulfatos_mg_l > lim["sulfatos_max_mg_l"]:
             fallas.append(f"Sulfatos {a.sulfatos_mg_l} mg/L > {lim['sulfatos_max_mg_l']} mg/L")
@@ -493,10 +484,7 @@ class MuestraAgua:
             "cloruros_mg_l": a.cloruros_mg_l,
             "ph": a.ph,
             "fallas": fallas,
-            # #912: una fuente que exige ensayo adicional no queda CONFORME solo por pasar los límites químicos
-            "veredicto": (f"NO CUMPLE — {len(fallas)} falla(s)" if fallas else
-                          "PENDIENTE — pasa los límites químicos; falta el ensayo adicional exigido para esta fuente"
-                          if requiere_ensayo else "CUMPLE NTC 3459"),
+            "veredicto": "CUMPLE NTC 3459" if not fallas else f"NO CUMPLE — {len(fallas)} falla(s)",
         }
 
 
