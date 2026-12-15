@@ -161,8 +161,10 @@ def renderizar(motores: List[dict], atest: Dict[str, dict]) -> str:
         "deducir: se atestiguan con evidencia en [registro_motores.json](registro_motores.json). «?» significa sin atestar, "
         "**no** que cumpla; «no» significa que se comprobó que no cumple.",
         "",
-        f"**Estado: {len(completos)} de {UMBRAL_DAG} motores cumplen las cuatro condiciones** "
-        f"({'el DAG de `packages/dag-proyecto` puede conectarse' if len(completos) >= UMBRAL_DAG else 'el DAG sigue sin conectarse'}).",
+        # #1092: el total sale del inventario; UMBRAL_DAG es el mínimo para conectar el DAG, no el universo auditado
+        f"**Estado: {len(completos)} de {len(motores)} motores inventariados cumplen las cuatro condiciones.** "
+        f"Para conectar el DAG de `packages/dag-proyecto` se requieren {UMBRAL_DAG}: "
+        f"{'umbral alcanzado, el DAG puede conectarse' if len(completos) >= UMBRAL_DAG else f'faltan {UMBRAL_DAG - len(completos)}, el DAG sigue sin conectarse'}.",
         "",
         "| Motor (router) | Paquete | 1 | 2 | 3 | 4 | Pruebas paquete / router | CI | Endpoints |",
         "|---|---|---|---|---|---|---|---|---|",
