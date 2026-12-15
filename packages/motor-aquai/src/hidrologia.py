@@ -5,7 +5,8 @@ Res. 0330/2017 (Art. 255); aquí se conserva solo como referencia metodológica 
 
 Implementa:
   1. Tiempo de concentración (Tc):
-       - Kirpich (1940)       : cuencas pequeñas (A < 200 ha), pendientes > 0.01
+       - Kirpich (1940)       : calibrado en cuencas rurales de Tennessee de ~1–200 acres (≈ 0,4–81 ha, NO 200 ha) con
+                                cauce definido y pendientes de 3–10 % (FDOT 2024; HESS 2024); fuera de eso se advierte (#1090)
        - Témez (1978)         : cuencas medianas, ampliamente usado en Colombia
        - Bransby-Williams     : cuencas rurales planas
 
@@ -36,6 +37,11 @@ from .ras2000_tablas import (
 
 
 # ── Tiempos de concentración ───────────────────────────────────────────────────
+
+KIRPICH_AREA_HA = (0.4, 81.0)          # ≈ 1–200 acres (#1090)
+KIRPICH_PENDIENTE = (0.03, 0.10)       # 3–10 %
+TC_MINIMO_ADOPTADO_MIN = 5.0           # regla interna (#1091)
+
 
 def _tc_kirpich(L_m: float, S_mm: float) -> float:
     """
@@ -145,8 +151,21 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
         raise ValueError(f"Método de Tc no reconocido: {metodo_tc}")
 
     Tc_calculado = Tc
-    # Tc mínimo práctico: 5 min (evitar sobreestimación de I en cuencas muy pequeñas)
-    Tc = max(Tc, 5.0)
+    adv_tc: list[str] = []
+    if metodo_tc == MetodoConcentracion.KIRPICH:
+        # #1090: rango de calibración (≈ 1–200 acres, pendientes 3–10 %); se advierte la extrapolación, no se bloquea
+        if not KIRPICH_AREA_HA[0] <= A_ha <= KIRPICH_AREA_HA[1]:
+            adv_tc.append(f"Kirpich se calibró en cuencas de ≈ {KIRPICH_AREA_HA[0]:g}–{KIRPICH_AREA_HA[1]:g} ha (1–200 acres); "
+                          f"A = {A_ha:g} ha es una extrapolación: compare con otro método de Tc (Art. 135).")
+        if not KIRPICH_PENDIENTE[0] <= S <= KIRPICH_PENDIENTE[1]:
+            adv_tc.append(f"Kirpich se calibró con pendientes de {KIRPICH_PENDIENTE[0] * 100:g}–{KIRPICH_PENDIENTE[1] * 100:g} %; "
+                          f"S = {S * 100:.2f} % es una extrapolación.")
+    # #1091: Tc mínimo de 5 min = decisión de implementación de StructAI (evita intensidades de la IDF fuera de su rango
+    # corto); NO es un requisito literal del Art. 135, que pide simular mínimos entre 3 y 10 min (ver sensibilidad_tc).
+    Tc = max(Tc, TC_MINIMO_ADOPTADO_MIN)
+    criterio_tc = (f"Tc calculado {Tc_calculado:.2f} min < {TC_MINIMO_ADOPTADO_MIN:g} min: se adopta {TC_MINIMO_ADOPTADO_MIN:g} min "
+                   "(regla interna de StructAI, no literal del Art. 135; ver sensibilidad con 3 y 10 min)"
+                   if Tc_calculado < TC_MINIMO_ADOPTADO_MIN else None)
 
     # 2. Intensidad de diseño
     I, params_idf = _intensidad_idf(region, TR, Tc)
@@ -165,7 +184,9 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
     for clave, tc_min in (("tc_3_min", 3.0), ("tc_10_min", 10.0)):
         tc_s = max(Tc_calculado, tc_min)
         i_s, _ = _intensidad_idf(region, TR, tc_s)
-        sensibilidad[clave] = {"tc_min": round(tc_s, 2), "intensidad_mm_h": i_s, "caudal_m3s": round((C * i_s * A_ha) / 360.0, 5)}
+        q_s = (C * i_s * A_ha) / 360.0
+        sensibilidad[clave] = {"tc_min": round(tc_s, 2), "intensidad_mm_h": i_s, "caudal_m3s": round(q_s, 5),
+                               "variacion_caudal_pct": round((q_s / Q_m3s - 1.0) * 100.0, 2)}
 
     verificaciones = [verificar_metodo_racional(A_ha)]
     if req.tipo_tramo is not None:
@@ -177,6 +198,10 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
 
     return HidrologiaResponse(
         tiempo_concentracion_min=round(Tc, 2),
+        tiempo_concentracion_calculado_min=round(Tc_calculado, 2),
+        tiempo_concentracion_adoptado_min=round(Tc, 2),
+        criterio_tc_adoptado=criterio_tc,
+        advertencias_tc=adv_tc,
         intensidad_mm_h=I,
         caudal_diseno_m3s=round(Q_m3s, 5),
         caudal_diseno_ls=round(Q_ls, 2),
