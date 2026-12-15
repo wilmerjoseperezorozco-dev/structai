@@ -132,7 +132,10 @@ async def analizar_nudo(
     recubrimiento: float     = Form(40.0,   description="Recubrimiento libre al estribo [mm]"),
     capacidad:    str        = Form("DES",  description="Capacidad de disipación: DES (C.21.7) o DMO (C.21.3.5.12 → C.11.10.2, sin chequeo de cortante)"),
     dia_viga:     str        = Form("6",    description="Número de la barra longitudinal de la viga: anclaje con gancho en el nudo exterior (C.21.7.5.1 / C.12.5)"),
-    num_pisos:    int        = Form(3,    description="Pisos que convergen al nudo"),
+    num_pisos:    int        = Form(3,    ge=1, le=60, description="Pisos que convergen al nudo"),
+    altura_piso_mm: float    = Form(3000.0, gt=0, le=10000, allow_inf_nan=False,
+                                    description="Altura de ENTREPISO [mm] para el período Ta = Ct·(n·h)^α. No se deriva de la "
+                                                "cota global del nudo en el IFC (#771): esa cota ya acumula los pisos inferiores"),
     xi_pct:       float      = Form(5.0,  description="Amortiguamiento viscoso real [%] para aislamiento sísmico/disipadores; 5.0 = estándar NSR-10, sin efecto"),
     metodo_amortiguamiento: str = Form("eurocodigo", description="'eurocodigo' (extensión NO normativa, issue #75) o 'asce_fema' (trazable a NSR-10 A.3.8.1, issue #77)"),
     user:         AuthenticatedUser = Depends(get_current_user),
@@ -164,6 +167,8 @@ async def analizar_nudo(
     try:
         try:
             motor = InfracortexEngine(ruta_ifc)
+        except ValueError as e:   # #770: IFC sin unidad de longitud declarada
+            raise HTTPException(status_code=422, detail=f"IFC no válido: {e}")
         except Exception as e:
             raise HTTPException(status_code=422, detail=f"Error abriendo IFC: {e}")
 
@@ -178,7 +183,7 @@ async def analizar_nudo(
         # Cargas y demanda sísmica
         cargas = {**CARGAS_DEFAULT, "numero_pisos": num_pisos}
         resultado = calcular_demanda_cortante(
-            cargas, ZONA_SISMICA, altura_piso_mm=float(posicion_mm[2]),
+            cargas, ZONA_SISMICA, altura_piso_mm=altura_piso_mm,   # #771: dato de entrepiso, no la cota del nudo
             xi_pct=xi_pct, metodo_amortiguamiento=metodo_amortiguamiento,
         )
 
@@ -199,6 +204,7 @@ async def analizar_nudo(
 
         return AnalisisNudoResponse(
             posicion_nudo_mm=[float(x) for x in posicion_mm],
+            altura_entrepiso_mm=altura_piso_mm,
             matriz_T12_shape=list(T12_viga.shape),
             matriz_T12_columna_shape=list(T12_columna.shape),
             periodo_T_seg=round(resultado["T_seg"], 4),
@@ -232,7 +238,7 @@ async def analizar_nudo(
             chequeo_nsr10=chequeo,
             veredicto=veredicto,
             norma_referencia="NSR-10 Títulos A (A.2.6, A.4.1, A.4.3) y C (C.21.7.2.1, C.21.7.3, C.21.7.4.1, C.9.3.4(c))",
-            resultados=_contrato.resultados_nudo(resultado, chequeo, entrada, num_pisos),
+            resultados=_contrato.resultados_nudo(resultado, chequeo, entrada, num_pisos, altura_piso_mm),
         )
     finally:
         os.unlink(ruta_ifc)
