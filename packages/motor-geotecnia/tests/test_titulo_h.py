@@ -252,3 +252,29 @@ def test_excentrica_banda_df_b_marca_borde_y_avisa():
     fuera = portante_excentrica_contrato(_sol_exc(Df_m=1.0, V_kn=100.0, eB_m=0.0, H_kn=0.0))
     assert dentro.en_borde_dominio is True and AVISO_BANDA_DF_B in dentro.advertencias
     assert fuera.en_borde_dominio is False and AVISO_BANDA_DF_B not in fuera.advertencias
+
+
+# ── Núcleo central con excentricidad biaxial (#1095) ───────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("eB,eL,sin_traccion", [
+    (0.25, 0.375, False),        # cada eje bajo su sexto (0,333 y 0,5) pero 6eB/B + 6eL/L = 0,75 + 0,75 = 1,5
+    (0.1, 0.25, True),           # 0,3 + 0,5 = 0,8 < 1
+    (1.0 / 6.0, 0.25, True),     # 0,5 + 0,5 = 1: presión mínima nula en la esquina, sin tracción
+    (0.17, 0.25, False),         # 0,51 + 0,5 > 1
+    (0.0, 0.5, True),            # uniaxial en el borde L/6
+    (0.34, 0.0, False),          # uniaxial fuera de B/6
+])
+def test_nucleo_central_biaxial_es_un_rombo(eB, eL, sin_traccion):
+    r = capacidad_portante_excentrica_inclinada(B_m=2.0, L_m=3.0, V_kn=500.0, H_kn=0.0, eB_m=eB, eL_m=eL, **SUELO)
+    assert r["sin_traccion"] is sin_traccion
+
+
+def test_presion_minima_lineal_del_contraejemplo_es_traccion():
+    # q_min = V/(BL)·(1 − 6eB/B − 6eL/L) = V/6·(1 − 1,5) < 0 en la esquina menos cargada
+    B, L, eB, eL = 2.0, 3.0, 0.25, 0.375
+    assert 1.0 - 6 * eB / B - 6 * eL / L == pytest.approx(-0.5)
+
+
+def test_contrato_advierte_traccion_biaxial_aunque_cada_eje_cumpla():
+    r = portante_excentrica_contrato(_sol_exc(eB_m=0.25, eL_m=0.375))
+    assert r.valor["sin_traccion"] is False and r.en_borde_dominio is True
+    assert any("6eB/B + 6eL/L > 1" in a for a in r.advertencias)

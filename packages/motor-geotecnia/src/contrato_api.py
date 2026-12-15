@@ -420,8 +420,9 @@ def portante_excentrica_contrato(s: SolicitudPortanteExcentrica) -> ResultadoMot
     if banda_df_b:
         advertencias.append(AVISO_BANDA_DF_B)
     if not r["sin_traccion"]:
-        advertencias.append("La resultante cae fuera del núcleo central (e > B/6 o e > L/6): parte de la base se levanta; "
-                            "revise la estabilidad al volcamiento y el diseño estructural (H.4.10).")
+        advertencias.append("La resultante cae fuera del núcleo central (6eB/B + 6eL/L > 1): con presión lineal, parte de "
+                            "la base queda en tracción y se levanta; revise la estabilidad al volcamiento y el diseño "
+                            "estructural (H.4.10). El área efectiva de Meyerhof no sustituye un análisis de contacto parcial.")
     supuestos = [
         "Área efectiva de Meyerhof: B' = B − 2eB, L' = L − 2eL; la presión se supone uniforme sobre A'.",
         "Factores de inclinación de Vesić (1975) con H paralela a B; los de profundidad usan B real (Df/B).",
