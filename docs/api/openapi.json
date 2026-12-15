@@ -7978,6 +7978,14 @@
    },
    "HidrologiaResponse": {
     "properties": {
+     "advertencias_tc": {
+      "description": "Extrapolación del método de Tc fuera de su rango de calibración (#1090)",
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias Tc",
+      "type": "array"
+     },
      "caudal_diseno_ls": {
       "title": "Caudal Diseno Ls",
       "type": "number"
@@ -7986,6 +7994,18 @@
       "description": "Caudal de diseño Q (m³/s) — Método Racional",
       "title": "Caudal Diseno M3S",
       "type": "number"
+     },
+     "criterio_tc_adoptado": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Por qué Tc adoptado difiere del calculado (#1091)",
+      "title": "Criterio Tc Adoptado"
      },
      "formula_racional": {
       "title": "Formula Racional",
@@ -8016,8 +8036,32 @@
       "title": "Sensibilidad Tc",
       "type": "object"
      },
+     "tiempo_concentracion_adoptado_min": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Tc usado en la IDF (#1091)",
+      "title": "Tiempo Concentracion Adoptado Min"
+     },
+     "tiempo_concentracion_calculado_min": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Tc que da el método elegido, antes de cualquier mínimo (#1091)",
+      "title": "Tiempo Concentracion Calculado Min"
+     },
      "tiempo_concentracion_min": {
-      "description": "Tiempo de concentración Tc (min)",
+      "description": "Tc ADOPTADO (min) con el que se leyó la IDF; igual a tiempo_concentracion_adoptado_min",
       "title": "Tiempo Concentracion Min",
       "type": "number"
      },
@@ -11862,13 +11906,15 @@
      "tasa_crecimiento": {
       "anyOf": [
        {
+        "exclusiveMinimum": -1.0,
+        "maximum": 1.0,
         "type": "number"
        },
        {
         "type": "null"
        }
       ],
-      "description": "Tasa anual decimal (ej. 0.025 = 2.5%). Si no se provee, se estima por nivel de complejidad.",
+      "description": "Tasa anual decimal (ej. 0.025 = 2.5%; negativa = descenso, > −1). Si no se provee, se estima por nivel de complejidad.",
       "title": "Tasa Crecimiento"
      }
     },
@@ -11900,6 +11946,7 @@
       "type": "integer"
      },
      "poblacion_diseno": {
+      "exclusiveMinimum": 0.0,
       "title": "Poblacion Diseno",
       "type": "integer"
      },

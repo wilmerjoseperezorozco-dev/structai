@@ -61,7 +61,8 @@ class PoblacionRequest(BaseModel):
     anio_censo: int       = Field(..., ge=1900, le=2100)
     anio_diseno: int      = Field(..., ge=1900, le=2100)
     tasa_crecimiento: Optional[float] = Field(
-        None, description="Tasa anual decimal (ej. 0.025 = 2.5%). Si no se provee, se estima por nivel de complejidad."
+        None, gt=-1.0, le=1.0, allow_inf_nan=False,          # #993: con r ≤ −1 el geométrico da cero o signo alternante
+        description="Tasa anual decimal (ej. 0.025 = 2.5%; negativa = descenso, > −1). Si no se provee, se estima por nivel de complejidad."
     )
     nivel_complejidad: NivelComplejidad
     metodo: MetodoPoblacion = MetodoPoblacion.GEOMETRICO
@@ -74,7 +75,7 @@ class PoblacionRequest(BaseModel):
 
 
 class PoblacionResponse(BaseModel):
-    poblacion_diseno: int
+    poblacion_diseno: int = Field(..., gt=0)
     periodo_diseno: int
     tasa_usada: float
     metodo: str
@@ -231,7 +232,11 @@ class VerificacionNormativa(BaseModel):
 
 
 class HidrologiaResponse(BaseModel):
-    tiempo_concentracion_min: float = Field(description="Tiempo de concentración Tc (min)")
+    tiempo_concentracion_min: float = Field(description="Tc ADOPTADO (min) con el que se leyó la IDF; igual a tiempo_concentracion_adoptado_min")
+    tiempo_concentracion_calculado_min: Optional[float] = Field(default=None, description="Tc que da el método elegido, antes de cualquier mínimo (#1091)")
+    tiempo_concentracion_adoptado_min: Optional[float] = Field(default=None, description="Tc usado en la IDF (#1091)")
+    criterio_tc_adoptado: Optional[str] = Field(default=None, description="Por qué Tc adoptado difiere del calculado (#1091)")
+    advertencias_tc: list[str] = Field(default_factory=list, description="Extrapolación del método de Tc fuera de su rango de calibración (#1090)")
     intensidad_mm_h: float          = Field(description="Intensidad de diseño I (mm/h) para TR dado")
     caudal_diseno_m3s: float        = Field(description="Caudal de diseño Q (m³/s) — Método Racional")
     caudal_diseno_ls: float

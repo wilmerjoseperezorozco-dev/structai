@@ -558,3 +558,51 @@ def test_periodo_retorno_bajo_el_minimo_tabulado_se_rechaza(tr):
 def test_periodo_retorno_valido_calcula(tr):
     r = calcular_hidrologia(HidrologiaRequest(periodo_retorno=tr, acepta_idf_referencial=True, **_BASE_HIDRO))
     assert r.caudal_diseno_m3s > 0
+
+
+# ── #1091: Tc calculado y adoptado trazables; #1090: rango de Kirpich ─────────────────────────────────────────────
+def _hid(L, S=0.05, A=20.0):
+    return calcular_hidrologia(HidrologiaRequest(area_cuenca_ha=A, longitud_cauce_m=L, pendiente_media=S,
+                                                 coeficiente_escorrentia=0.6, region_idf="caribe", acepta_idf_referencial=True))
+
+
+@pytest.mark.parametrize("L,menor_que_5", [(100, True), (200, True), (500, False), (800, False)])
+def test_tc_calculado_y_adoptado_trazables(L, menor_que_5):
+    r = _hid(L)
+    assert r.tiempo_concentracion_adoptado_min == r.tiempo_concentracion_min == max(r.tiempo_concentracion_calculado_min, 5.0)
+    assert (r.criterio_tc_adoptado is not None) is menor_que_5
+    if menor_que_5:
+        assert "no literal del Art. 135" in r.criterio_tc_adoptado
+    for k in ("tc_3_min", "tc_10_min"):
+        sc = r.sensibilidad_tc[k]
+        assert sc["variacion_caudal_pct"] == pytest.approx((sc["caudal_m3s"] / r.caudal_diseno_m3s - 1) * 100, abs=0.05)
+
+
+def test_kirpich_fuera_de_rango_se_advierte():
+    assert _hid(500, S=0.05, A=20.0).advertencias_tc == []
+    r = _hid(500, S=0.01, A=300.0)
+    assert len(r.advertencias_tc) == 2 and any("1–200 acres" in a for a in r.advertencias_tc)
+
+
+# ── #993: dominio de la tasa y población física ───────────────────────────────────────────────────────────────────
+from src.schemas import PoblacionRequest, NivelComplejidad, MetodoPoblacion  # noqa: E402
+
+
+def _pob(r, metodo, t=20):
+    return proyectar_poblacion(PoblacionRequest(poblacion_censal=10_000, anio_censo=2020, anio_diseno=2020 + t,
+                                                tasa_crecimiento=r, nivel_complejidad=NivelComplejidad.MEDIO, metodo=metodo))
+
+
+@pytest.mark.parametrize("r", [-1.0, -1.5, float("nan"), float("inf"), 2.0])
+def test_tasa_fuera_de_dominio_se_rechaza(r):
+    with pytest.raises(ValidationError):
+        _pob(r, MetodoPoblacion.GEOMETRICO)
+
+
+def test_descenso_aritmetico_que_lleva_a_cero_se_rechaza():
+    with pytest.raises(ValueError, match="no física"):
+        _pob(-0.06, MetodoPoblacion.ARITMETICO)            # 1 + r·t = −0,2
+
+
+def test_descenso_valido_se_proyecta():
+    assert _pob(-0.01, MetodoPoblacion.GEOMETRICO).poblacion_diseno == round(10_000 * 0.99 ** 20)

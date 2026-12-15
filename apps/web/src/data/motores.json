@@ -87,7 +87,7 @@
    "endpoints": 19,
    "endpoints_con_salida_declarada": 19,
    "contrato_uniforme": true,
-   "pruebas": 136,
+   "pruebas": 141,
    "despliegue_verificado": false,
    "limites": [
     "Los coeficientes IDF de ras2000_tablas.py no tienen fuente citable y se marcan como referencia no verificada (CLAUDE.md)."
@@ -122,7 +122,7 @@
    "endpoints": 1,
    "endpoints_con_salida_declarada": 1,
    "contrato_uniforme": true,
-   "pruebas": 58,
+   "pruebas": 63,
    "despliegue_verificado": false,
    "limites": [
     "Las dimensiones y el material salen de una plantilla por clase detectada; solo la luz es dato (src/clasificador.py).",
