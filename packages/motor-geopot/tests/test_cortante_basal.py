@@ -87,7 +87,7 @@ def test_distribucion_con_periodo_largo_usa_k_mayor():
 
 def test_cortante_basal_ejemplo_calculado_a_mano():
     pesos = (1500.0, 1500.0, 1400.0)
-    cbz = cb.cortante_basal(aa=0.25, av=0.25, perfil="D", capacidad="DES", pesos_nivel_kn=pesos,
+    cbz = cb.cortante_basal(aa=0.25, av=0.25, perfil="D", capacidad="DES", grupo_uso="I", pesos_nivel_kn=pesos,
                             alturas_nivel_m=(3.2, 6.2, 9.2))
     assert cbz.fa == pytest.approx(1.3) and cbz.fv == pytest.approx(1.9)
     assert cbz.T == pytest.approx(0.047 * 9.2 ** 0.9)
@@ -99,7 +99,7 @@ def test_cortante_basal_ejemplo_calculado_a_mano():
 
 
 def test_importancia_amplifica_y_deriva_usa_i_uno():
-    base = cb.cortante_basal(aa=0.25, av=0.25, perfil="D", capacidad="DES", pesos_nivel_kn=(1000.0,), alturas_nivel_m=(3.0,))
+    base = cb.cortante_basal(aa=0.25, av=0.25, perfil="D", capacidad="DES", grupo_uso="I", pesos_nivel_kn=(1000.0,), alturas_nivel_m=(3.0,))
     iv = cb.cortante_basal(aa=0.25, av=0.25, perfil="D", capacidad="DES", pesos_nivel_kn=(1000.0,), alturas_nivel_m=(3.0,),
                            grupo_uso="IV")
     assert iv.vs_kn == pytest.approx(1.5 * base.vs_kn)
@@ -107,16 +107,21 @@ def test_importancia_amplifica_y_deriva_usa_i_uno():
 
 
 def test_zona_baja_con_dmi_da_fuerza_de_diseno_pequena_pero_positiva():
-    z = cb.cortante_basal(aa=0.10, av=0.10, perfil="C", capacidad="DMI", pesos_nivel_kn=(800.0, 800.0),
+    z = cb.cortante_basal(aa=0.10, av=0.10, perfil="C", capacidad="DMI", grupo_uso="I", pesos_nivel_kn=(800.0, 800.0),
                           alturas_nivel_m=(3.0, 6.0))
     assert 0 < sum(z.fuerzas_diseno_kn) < sum(z.fuerzas_elasticas_kn)
 
 
 def test_entradas_invalidas():
     with pytest.raises(ValueError):
-        cb.cortante_basal(aa=0.2, av=0.2, perfil="D", capacidad="DES", pesos_nivel_kn=(0.0,), alturas_nivel_m=(3.0,))
+        cb.cortante_basal(aa=0.2, av=0.2, perfil="D", capacidad="DES", grupo_uso="I", pesos_nivel_kn=(0.0,), alturas_nivel_m=(3.0,))
     with pytest.raises(ValueError):
         cb.cortante_basal(aa=0.2, av=0.2, perfil="D", capacidad="DES", pesos_nivel_kn=(1.0,), alturas_nivel_m=(3.0,),
                           grupo_uso="V")
     with pytest.raises(ValueError):
         cb.distribuir_fuerzas(10.0, (1.0, 1.0), (3.0,), 0.3)
+
+
+def test_cortante_basal_exige_grupo_de_uso_869():
+    with pytest.raises(TypeError, match="grupo_uso"):
+        cb.cortante_basal(aa=0.25, av=0.25, perfil="D", capacidad="DES", pesos_nivel_kn=(1000.0,), alturas_nivel_m=(3.0,))

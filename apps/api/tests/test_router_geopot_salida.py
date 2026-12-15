@@ -167,11 +167,12 @@ def test_salud(cliente):
 def test_espectro_igual_a_la_salida_del_motor(cliente):
     """#135: la respuesta del endpoint es la del motor, y los errores salen 404 (municipio) y 422 (entrada)."""
     limiter.reset()
-    for entrada in (dict(municipio="Bogotá", perfil_suelo="D", periodos_s=[6.0]),
+    for entrada in (dict(municipio="Bogotá", perfil_suelo="D", grupo_uso="I", periodos_s=[6.0]),
                     dict(aa=0.25, av=0.25, perfil_suelo="C", grupo_uso="III")):
         r = cliente.post("/geopot/espectro", json=entrada)
         assert r.status_code == 200, r.text
         assert r.json() == _json(mg.espectro_diseno(mg.EspectroRequest(**entrada)).model_dump())
-    assert cliente.post("/geopot/espectro", json=dict(codigo_dane="99999", perfil_suelo="D")).status_code == 404
-    assert cliente.post("/geopot/espectro", json=dict(municipio="Cali", perfil_suelo="F")).status_code == 422
+    assert cliente.post("/geopot/espectro", json=dict(codigo_dane="99999", perfil_suelo="D", grupo_uso="I")).status_code == 404
+    assert cliente.post("/geopot/espectro", json=dict(municipio="Cali", perfil_suelo="F", grupo_uso="I")).status_code == 422
+    assert cliente.post("/geopot/espectro", json=dict(municipio="Cali", perfil_suelo="D")).status_code == 422  # #869
     assert cliente.post("/geopot/espectro", json=dict(perfil_suelo="D")).status_code == 422
