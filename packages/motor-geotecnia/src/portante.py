@@ -139,6 +139,9 @@ def capacidad_portante_excentrica_inclinada(*, c_kpa: float, phi_deg: float, gam
     ic, iq, ig, m = _factores_inclinacion(phi_deg=phi_deg, c_kpa=c_kpa, V_kn=V_kn, H_kn=H_kn, area_ef_m2=area_ef,
                                           nc=nc, razon_ef=razon_m)
     q, g_ef = base["sobrecarga_kpa"], base["gamma_efectivo_kn_m3"]
+    # Núcleo central con flexión biaxial (#1095): con presión lineal q = V/(BL)·(1 ± 6eB/B ± 6eL/L), la esquina
+    # menos cargada queda en compresión solo si 6eB/B + 6eL/L ≤ 1 (rombo); cada eje por separado no basta.
+    indice_nucleo = 6.0 * eB_m / B_m + (0.0 if L_m is None else 6.0 * eL_m / L_m)
     q_ult = (c_kpa * nc * sc * base["dc"] * ic + q * nq * sq * base["dq"] * iq
              + 0.5 * g_ef * b_ef * ng * sg * ig)
     _requerir(q_ult > 0, "La capacidad portante resultante es nula o negativa: no hay capacidad que verificar")
@@ -146,4 +149,4 @@ def capacidad_portante_excentrica_inclinada(*, c_kpa: float, phi_deg: float, gam
             "presion_ef_kpa": V_kn / area_ef, "Nc": nc, "Nq": nq, "Ng": ng, "sc": sc, "sq": sq, "sg": sg,
             "dc": base["dc"], "dq": base["dq"], "ic": ic, "iq": iq, "ig": ig, "m": m,
             "sobrecarga_kpa": q, "gamma_efectivo_kn_m3": g_ef,
-            "sin_traccion": eB_m <= B_m / 6.0 and (L_m is None or eL_m <= L_m / 6.0)}
+            "sin_traccion": indice_nucleo <= 1.0 + 1e-12}
