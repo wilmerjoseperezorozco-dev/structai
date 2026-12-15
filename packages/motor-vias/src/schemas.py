@@ -182,11 +182,11 @@ class NTC1362Request(BaseModel):
 # ── NTC 3459 — Agua para elaboración de concreto ──────────────────────────────
 
 class AnalisisAguaInput(BaseModel):
-    sulfatos_mg_l: float
-    cloruros_mg_l: float
-    solidos_totales_mg_l: float
-    solidos_disueltos_mg_l: float
-    ph: float
+    sulfatos_mg_l: float = Field(..., ge=0, allow_inf_nan=False)            # #912
+    cloruros_mg_l: float = Field(..., ge=0, allow_inf_nan=False)
+    solidos_totales_mg_l: float = Field(..., ge=0, allow_inf_nan=False)
+    solidos_disueltos_mg_l: float = Field(..., ge=0, allow_inf_nan=False)
+    ph: float = Field(..., ge=0, le=14, allow_inf_nan=False)
     turbiedad: Optional[float] = None
     iones_comunes_mg_l: Optional[float] = None
     observaciones: Optional[str] = None
@@ -230,7 +230,7 @@ class NTC3502Request(BaseModel):
     tipo: TipoAditivoAire
     contenido_aire_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     dosificacion_recomendada: str
-    libre_cloruros: bool = True
+    libre_cloruros: Optional[bool] = Field(None, description="Declaración escrita del fabricante; null = no declarado (no evaluado, #827)")
     ph: Optional[float] = None
     densidad_g_cm3: Optional[float] = None
     fabricante: Optional[str] = None
@@ -244,8 +244,8 @@ class NTC3760Request(BaseModel):
     presentacion: PresentacionPigmento
     dosificacion_maxima_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     color: str
-    resistencia_alcalina: bool = True
-    resistencia_intemperie: bool = True
+    resistencia_alcalina: Optional[bool] = Field(None, description="Con informe de ensayo o certificado; null = no evaluada (#911)")
+    resistencia_intemperie: Optional[bool] = Field(None, description="Con informe de ensayo o certificado; null = no evaluada (#911)")
     fabricante: Optional[str] = None
 
 
@@ -272,11 +272,11 @@ class NTC4018Request(BaseModel):
 # ── NTC 4024 — Prefabricados de concreto ──────────────────────────────────────
 
 class DimensionesPrefabricadoInput(BaseModel):
-    longitud_mm: float
-    altura_mm: float
-    espesor_mm: float
-    espesor_pared_mm: Optional[float] = None
-    espesor_tabique_mm: Optional[float] = None
+    longitud_mm: float = Field(..., gt=0, allow_inf_nan=False)              # #907
+    altura_mm: float = Field(..., gt=0, allow_inf_nan=False)
+    espesor_mm: float = Field(..., gt=0, allow_inf_nan=False)
+    espesor_pared_mm: Optional[float] = Field(None, gt=0, allow_inf_nan=False)
+    espesor_tabique_mm: Optional[float] = Field(None, gt=0, allow_inf_nan=False)
 
 
 class ResultadosEnsayoInput(BaseModel):
@@ -292,8 +292,8 @@ class NTC4024Request(BaseModel):
     tipo: TipoPrefabricado
     dimensiones: DimensionesPrefabricadoInput
     resultados: ResultadosEnsayoInput
-    tamano_lote: int
-    numero_especimenes: int
+    tamano_lote: int = Field(..., ge=1, strict=True)          # #907
+    numero_especimenes: int = Field(..., ge=1, strict=True)
     fabricante: Optional[str] = None
     fecha_muestreo: Optional[str] = None
 
@@ -303,7 +303,7 @@ class NTC4024Request(BaseModel):
 class AgregadoLivianoInput(BaseModel):
     nombre: str
     tipo: TipoAgregadoLiviano
-    densidad_aparente_kg_m3: float
+    densidad_aparente_kg_m3: float = Field(..., gt=0, allow_inf_nan=False)   # #910
     absorcion_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     resistencia_compresion_mpa: Optional[float] = None
     tamano_maximo_mm: Optional[float] = None
@@ -321,7 +321,7 @@ class NTC4924MamposteriaRequest(BaseModel):
     agregado: AgregadoLivianoInput
     dimensiones_mm: dict[str, float] = Field(..., description="largo, ancho, alto")
     resistencia_compresion_mpa: float
-    densidad_aparente_kg_m3: float
+    densidad_aparente_kg_m3: float = Field(..., gt=0, allow_inf_nan=False)   # #910
     absorcion_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     fabricante: Optional[str] = None
 
