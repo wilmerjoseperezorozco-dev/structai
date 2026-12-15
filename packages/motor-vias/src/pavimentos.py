@@ -332,17 +332,30 @@ class DisenadorPavimentos:
 
         # 2. Determinar ESALs de diseño
         esals = self._calcular_esals_diseno(params)
-        fuera_catalogo = esals < 0.15 or esals > 50.0
+        esal_min, esal_max = min(self.manual.sn_requerido), max(self.manual.sn_requerido)
+        # Por encima de la última fila, usarla subdiseña (#969): es error. Por debajo de la primera, redondear
+        # hacia arriba a esa fila es conservador: se diseña con ella y se dice.
+        fuera_catalogo = esals > esal_max
         if fuera_catalogo:
             aviso = (
                 f"ESAL de diseño {esals:.6g} millones fuera de rango del catálogo "
-                "(150.000 a 50.000.000 ejes); no se debe extrapolar ni truncar la tabla."
+                f"(máximo {esal_max:g} millones); no se debe extrapolar ni truncar la tabla."
             )
             errores.append(aviso)
             sugerencias.append(aviso)
             restricciones.append({"nombre": "Rango del catálogo ESAL", "valor": esals,
-                                  "limite_inferior_millones": 0.15, "limite_superior_millones": 50.0,
+                                  "limite_inferior_millones": esal_min, "limite_superior_millones": esal_max,
                                   "cumple": False})
+        elif esals < esal_min:
+            sugerencias.append(
+                f"ESAL de diseño {esals:.6g} millones por debajo de la primera fila de la tabla SN ({esal_min:g} "
+                "millones): se diseña con esa fila, del lado seguro. Para bajos volúmenes, considere el Manual de "
+                "Bajos Volúmenes de Tránsito.")
+        if params.esals_millones == 0:
+            sugerencias.append(
+                "ESAL estimado desde el TPD con una fracción de camiones por banda de TPD (0,05 a 0,20) y 1 eje "
+                "equivalente por camión, sin factores de distribución direccional ni por carril: es una estimación "
+                "preliminar. Para el diseño, use el ESAL de un estudio de tránsito.")
         restricciones.append({
             "nombre": "ESALs de diseño",
             "valor": f"{esals:.2f} millones",
@@ -439,10 +452,10 @@ class DisenadorPavimentos:
         """Calcula el Número Estructural requerido (SN) por tabla (ábacos
         AASHTO 93 adaptados), redondeando ESALs hacia arriba y CBR al más
         cercano disponible."""
-        if esals_millones < min(self.manual.sn_requerido) or esals_millones > max(self.manual.sn_requerido):
+        if esals_millones > max(self.manual.sn_requerido):
             raise ValueError(
-                f"ESAL {esals_millones:g} millones fuera del rango de la tabla SN "
-                f"({min(self.manual.sn_requerido):g}-{max(self.manual.sn_requerido):g})"
+                f"ESAL {esals_millones:g} millones sobre el máximo de la tabla SN "
+                f"({max(self.manual.sn_requerido):g}): no se extrapola"
             )
         esals_round = min(
             [k for k in self.manual.sn_requerido.keys() if k >= esals_millones],

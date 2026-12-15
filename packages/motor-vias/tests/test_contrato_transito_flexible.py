@@ -89,13 +89,35 @@ def test_esal_explicito_positivo_no_se_recalcula(motor):
     assert motor._calcular_esals_diseno(entrada) == 2.0
 
 
-def test_150000_esal_es_la_frontera_inferior_valida(motor):
-    salida = motor.disenar(parametros(esals_millones=0.15, periodo_diseno_anios=None,
+@pytest.mark.parametrize("esals", [0.1, 0.15, 50.0])
+def test_dentro_de_la_tabla_sin_aviso_de_rango(motor, esals):
+    salida = motor.disenar(parametros(esals_millones=esals, periodo_diseno_anios=None,
                                       tasa_crecimiento_anual=None))
-    assert not any("fuera de rango" in s for s in salida.sugerencias)
+    assert not any("fuera de rango" in s or "por debajo de la primera fila" in s for s in salida.sugerencias)
 
 
-@pytest.mark.parametrize("esals", [0.149999, 50.000001, 100.0])
+def test_bajo_la_tabla_usa_la_primera_fila_del_lado_seguro(motor):
+    bajo = motor.disenar(parametros(esals_millones=0.05, periodo_diseno_anios=None, tasa_crecimiento_anual=None))
+    fila = motor.disenar(parametros(esals_millones=0.1, periodo_diseno_anios=None, tasa_crecimiento_anual=None))
+    assert any("por debajo de la primera fila" in s for s in bajo.sugerencias)
+    assert not any("fuera de rango" in s for s in bajo.sugerencias)
+    sn = lambda r: next(x["valor"] for x in r.restricciones if x["nombre"] == "Número Estructural Requerido (SN)")
+    assert sn(bajo) == sn(fila)
+
+
+def test_tpd_declara_que_el_factor_de_camiones_es_estimacion(motor):
+    salida = motor.disenar(parametros())
+    assert any("fracción de camiones" in s for s in salida.sugerencias)
+    directo = motor.disenar(parametros(esals_millones=2.0, periodo_diseno_anios=None, tasa_crecimiento_anual=None))
+    assert not any("fracción de camiones" in s for s in directo.sugerencias)
+
+
+def test_caso_del_issue_829_tpd_1000_veinte_anios(motor):
+    # 1000 × 365 × Σ(1,025)^i (i=0…19 ≈ 25,54) × 0,15 ≈ 1,40 millones; antes, con el factor fijo 1,5, daba 0,082.
+    assert motor._calcular_esals_diseno(parametros()) == pytest.approx(1.3986, rel=1e-3)
+
+
+@pytest.mark.parametrize("esals", [50.000001, 100.0])
 def test_fuera_de_catalogo_emite_advertencia_y_no_cumple(motor, esals):
     salida = motor.disenar(parametros(esals_millones=esals, periodo_diseno_anios=None,
                                       tasa_crecimiento_anual=None))
