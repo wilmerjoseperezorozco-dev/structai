@@ -59,7 +59,7 @@ def h_vapor_por_altitud(altitud_m: float, p_vapor_pa: float = _P_VAPOR_PA) -> fl
 
 def simular_ariete(*, longitud_m: float, diametro_m: float, celeridad_ms: float, f_darcy: float, caudal_m3s: float,
                    carga_embalse_m: float, t_cierre_s: float, t_fin_s: float, n_tramos: int = 50,
-                   h_vapor_m: float = H_VAPOR_M) -> Dict[str, Any]:
+                   h_vapor_m: float = H_VAPOR_M, detener_en_cavitacion: bool = True) -> Dict[str, Any]:
     """Cierre lineal de una válvula en el extremo aguas abajo. Cargas manométricas sobre el eje de la tubería (horizontal)."""
     for nombre, v in (("longitud_m", longitud_m), ("diametro_m", diametro_m), ("celeridad_ms", celeridad_ms),
                       ("caudal_m3s", caudal_m3s), ("t_fin_s", t_fin_s)):
@@ -99,6 +99,7 @@ def simular_ariete(*, longitud_m: float, diametro_m: float, celeridad_ms: float,
     h_max, h_min = h.copy(), h.copy()
     paso_salida = max(1, int(math.ceil(pasos / _MAX_PUNTOS_SERIE)))
     tiempos, serie_h, serie_q = [0.0], [float(h[-1])], [float(q[-1])]
+    cav = None                    # #968: primer instante y sección donde la carga llega a la de vapor
 
     for k in range(1, pasos + 1):
         t = k * dt
@@ -114,14 +115,28 @@ def simular_ariete(*, longitud_m: float, diametro_m: float, celeridad_ms: float,
         q_n[-1] = 0.5 * (-b * c_v + math.sqrt((b * c_v) ** 2 + 4.0 * c_v * cp[-1])) if c_v > 0 else 0.0
         h_n[-1] = cp[-1] - b * q_n[-1]
         h, q = h_n, q_n
+        if not (math.isfinite(float(h[-1])) and math.isfinite(float(q[-1]))):
+            raise ValueError("el cálculo del transitorio divergió (resultado no finito)")
+        bajo = h < h_vapor_m
+        if cav is None and bajo.any() and not detener_en_cavitacion:
+            cav = {"t_s": t, "x_m": float(int(np.argmax(bajo)) * dx)}    # solo verificación numérica del esquema
+        if detener_en_cavitacion and bajo.any():
+            # #968: al llegar a la presión de vapor se forma una cavidad (separación de columna) y el modelo monofásico deja
+            # de representar el flujo; su colapso puede dar un pico mayor. Se detiene aquí: la envolvente vale hasta t_cav.
+            i = int(np.argmax(bajo))
+            cav = {"t_s": t, "x_m": float(i * dx)}
+            np.maximum(h_max, h, out=h_max)
+            np.minimum(h_min, np.maximum(h, h_vapor_m), out=h_min)
+            tiempos.append(t)
+            serie_h.append(float(max(h[-1], h_vapor_m)))
+            serie_q.append(float(q[-1]))
+            break
         np.maximum(h_max, h, out=h_max)
         np.minimum(h_min, h, out=h_min)
         if k % paso_salida == 0 or k == pasos:
             tiempos.append(t)
             serie_h.append(float(h[-1]))
             serie_q.append(float(q[-1]))
-        if not (math.isfinite(float(h[-1])) and math.isfinite(float(q[-1]))):
-            raise ValueError("el cálculo del transitorio divergió (resultado no finito)")
 
     t_critico = 2.0 * longitud_m / celeridad_ms
     return {
@@ -137,5 +152,7 @@ def simular_ariete(*, longitud_m: float, diametro_m: float, celeridad_ms: float,
                        "h_min_m": [float(v) for v in h_min]},
         "tiempos_s": tiempos,
         "h_vapor_m": float(h_vapor_m),
-        "cavitacion": bool(float(h_min.min()) < h_vapor_m),
+        "cavitacion": cav is not None,
+        "primera_cavitacion": cav,                 # {t_s, x_m} o None (#968)
+        "envolvente_valida_hasta_s": cav["t_s"] if cav else float(tiempos[-1]),
     }

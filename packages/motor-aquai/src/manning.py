@@ -213,7 +213,10 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
     S_min   = _pendiente_minima(D_int_m, n_mann)
 
     cumple_v_min = V_real >= V_MIN
-    cumple_v_max = V_real <= v_max
+    # #1058: un solo estado de velocidad máxima. Cumple solo si respeta el límite del material Y el Art. 142 (5 m/s, o la
+    # excepción acreditada hasta el tope absoluto); antes el booleano del material podía decir sí y la verificación no.
+    ver_velocidad = verificar_velocidad(V_real, req.pendiente_terreno_m_m, D_nom_mm_final, req.caudal_diseno_ls)
+    cumple_v_max = V_real <= v_max and ver_velocidad.estado != "no_cumple"
     cumple_tir   = d_D    <= req.relacion_tirante_max
 
     if not cumple_v_min:
@@ -221,7 +224,13 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
             f"⚠ Velocidad {V_real:.2f} m/s < {V_MIN} m/s mínimo de autolimpieza (RAS D.3.5). "
             f"Aumentar pendiente a S ≥ {S_min*1000:.1f}‰ o reducir diámetro."
         )
-    if not cumple_v_max:
+    if V_real <= v_max and ver_velocidad.estado == "no_cumple":
+        advertencias.append(
+            f"⚠ Velocidad {V_real:.2f} m/s dentro del límite del material ({v_max} m/s) pero por encima del máximo de la "
+            "Res. 0330/2017 Art. 142 sin excepción acreditada: no cumple. Reducir pendiente, aumentar diámetro o acreditar "
+            "la excepción (pendiente del terreno > 30 %, D ≥ 600 mm o Q > 500 L/s)."
+        )
+    elif not cumple_v_max:
         advertencias.append(
             f"⚠ Velocidad {V_real:.2f} m/s > {v_max} m/s máximo para {req.material.value}. "
             "Reducir pendiente o aumentar diámetro."
@@ -251,5 +260,5 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
             "RAS 2000 Título D (Res. 1096/2000, derogada por la Res. 0330/2017, Art. 258) — solo como referencia metodológica histórica",
         ],
         advertencias=advertencias,
-        verificaciones_normativas=[verificar_velocidad(V_real, req.pendiente_terreno_m_m, D_nom_mm_final, req.caudal_diseno_ls)],
+        verificaciones_normativas=[ver_velocidad],
     )

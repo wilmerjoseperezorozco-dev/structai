@@ -1405,7 +1405,7 @@ def memoria(inf: InformeEdificio3D, m: Modelo, nombres_comb: list[str]):
                                       capacidad=float(an["disponible_mm"]), unidad="mm", cumple=bool(an["cumple"]),
                                       referencia=f"NSR-10 {an['referencia']}"))
         diseno.append(mc.ElementoDisenado(
-            grupo=f"Columnas del piso {c['piso']}", tipo="columna", cantidad=c["n"], seccion=f"{c['c']:g}×{c['c']:g} mm",
+            grupo=f"Columnas del piso {c['piso']}", tipo="columna", cantidad=c["n"], seccion=(f"{c['c']:g}×{c['c_y']:g} mm (lado ∥ x × lado ∥ y)" if "c_y" in c else f"{c['c']:g}×{c['c']:g} mm"),   # #870
             refuerzo={"longitudinal": f"{dc.n_barras}#{dc.dia} ({dc.n_cara} por cara)",
                       "estribos": f"#{dc.estribo} c/{dc.s_conf:g} mm en ℓo = {dc.lo_mm:g} mm y c/{dc.s_fuera:g} mm fuera"},
             verificaciones=vs, demandas={k: float(x) for k, x in c["demanda"].items()} | {"Q": float(c["Q"])}))
