@@ -237,7 +237,10 @@ class HidrologiaResponse(BaseModel):
     tiempo_concentracion_adoptado_min: Optional[float] = Field(default=None, description="Tc usado en la IDF (#1091)")
     criterio_tc_adoptado: Optional[str] = Field(default=None, description="Por qué Tc adoptado difiere del calculado (#1091)")
     advertencias_tc: list[str] = Field(default_factory=list, description="Extrapolación del método de Tc fuera de su rango de calibración (#1090)")
-    intensidad_mm_h: float          = Field(description="Intensidad de diseño I (mm/h) para TR dado")
+    intensidad_mm_h: float          = Field(description="Intensidad de diseño I (mm/h) con la curva del TR APLICADO")
+    periodo_retorno_solicitado_anos: Optional[int] = Field(default=None, description="TR pedido por el usuario (#843)")
+    periodo_retorno_aplicado_anos: Optional[int] = Field(default=None, description="TR de la curva IDF realmente usada: el tabulado igual o inmediato superior (#843)")
+    criterio_periodo_retorno: Optional[str] = Field(default=None, description="Regla de selección cuando el TR aplicado difiere del solicitado (#843)")
     caudal_diseno_m3s: float        = Field(description="Caudal de diseño Q (m³/s) — Método Racional")
     caudal_diseno_ls: float
     metodo_tc_usado: str
