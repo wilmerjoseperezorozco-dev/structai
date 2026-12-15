@@ -8,6 +8,9 @@ Estados de cada línea:
   "NSR-10 (leído)"  numeral leído en el corpus nsr10_chunks;
   "CALCULADO"       resultado del motor con una ecuación declarada;
   "HIPÓTESIS"       supuesto de modelación o método que la norma no fija (o que no se leyó en el corpus).
+Estado de cumplimiento (#826): "CUMPLE" solo si hay elementos, cada uno con verificaciones, todas cumplen, y la deriva
+consta como cumplida o como no aplicable con su razón. Una falla da "NO CUMPLE"; lo que falte da "NO EVALUABLE". La
+ausencia de una verificación nunca equivale a aprobarla.
 La memoria NO reemplaza la firma de un ingeniero responsable (#18; Ley 400 de 1997).
 """
 from __future__ import annotations
@@ -17,12 +20,13 @@ import json
 from datetime import datetime, timezone
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from . import AVISO_RESPONSABILIDAD
 
-VERSION_ESQUEMA = "structai.memoria_calculo/0.1"
+VERSION_ESQUEMA = "structai.memoria_calculo/0.2"  # 0.2 (#826): estado de tres valores y deriva_no_aplica
 Estado = Literal["ENTRADA", "NSR-10 (leído)", "CALCULADO", "HIPÓTESIS"]
+EstadoCumplimiento = Literal["CUMPLE", "NO CUMPLE", "NO EVALUABLE"]
 
 
 class Linea(BaseModel):
@@ -94,6 +98,9 @@ class MemoriaCalculo(BaseModel):
     no_verifica: list[str]
     advertencias: list[str] = Field(default_factory=list)
     caracteristicas: dict[str, float | int | str | bool | None] = Field(default_factory=dict)
+    # Razón por la que la deriva no se evalúa (p. ej. una evaluación geotécnica). Sin ella, y sin
+    # resultados_analisis["cumple_deriva"], la memoria queda NO EVALUABLE.
+    deriva_no_aplica: Optional[str] = None
 
     @field_validator("no_verifica")
     @classmethod
@@ -102,13 +109,52 @@ class MemoriaCalculo(BaseModel):
             raise ValueError("Toda memoria debe declarar lo que el motor NO verifica")
         return v
 
+    @field_validator("deriva_no_aplica")
+    @classmethod
+    def _razon_no_vacia(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and not v.strip():
+            raise ValueError("deriva_no_aplica debe decir por qué la deriva no se evalúa")
+        return v
+
+    @model_validator(mode="after")
+    def _deriva_coherente(self) -> "MemoriaCalculo":
+        if self.deriva_no_aplica is not None and "cumple_deriva" in self.resultados_analisis:
+            raise ValueError("La memoria no puede evaluar la deriva y a la vez declararla no aplicable")
+        return self
+
+    @property
+    def pendientes(self) -> list[str]:
+        """Lo que falta para poder declarar el cumplimiento; vacío si la memoria está completa."""
+        faltan: list[str] = []
+        if not self.diseno:
+            faltan.append("No hay elementos diseñados ni verificados")
+        faltan += [f"{e.grupo}: sin verificaciones" for e in self.diseno if not e.verificaciones]
+        deriva = self.resultados_analisis.get("cumple_deriva")
+        if self.deriva_no_aplica is None:
+            if "cumple_deriva" not in self.resultados_analisis:
+                faltan.append("La deriva no consta como evaluada ni como no aplicable")
+            elif not isinstance(deriva, bool):
+                faltan.append(f"La deriva tiene un resultado no booleano: {deriva!r}")
+        return faltan
+
+    @property
+    def estado(self) -> EstadoCumplimiento:
+        falla = any(not v.cumple for e in self.diseno for v in e.verificaciones)
+        if falla or self.resultados_analisis.get("cumple_deriva") is False:
+            return "NO CUMPLE"
+        return "NO EVALUABLE" if self.pendientes else "CUMPLE"
+
     @property
     def cumple(self) -> bool:
-        return all(e.cumple for e in self.diseno) and bool(self.resultados_analisis.get("cumple_deriva", True))
+        """True solo con estado CUMPLE; NO EVALUABLE no es una aprobación."""
+        return self.estado == "CUMPLE"
 
     def a_json(self) -> str:
         d = self.model_dump()
-        d["cumple"] = self.cumple
+        d["estado"] = self.estado
+        # null si no es evaluable: ni aprobado (true) ni reprobado (false).
+        d["cumple"] = {"CUMPLE": True, "NO CUMPLE": False}.get(self.estado)
+        d["pendientes"] = self.pendientes
         if self.cantidades is not None:
             d["cantidades"]["por_m2"] = self.cantidades.por_m2
         return json.dumps(d, ensure_ascii=False, indent=1)
@@ -126,7 +172,9 @@ class MemoriaCalculo(BaseModel):
         partes = [f"<h1>Memoria de cálculo: {e(str(self.proyecto.get('nombre', '')))}</h1>",
                   f"<p class='aviso'>{e(self.aviso)}</p>",
                   f"<p>Esquema {e(self.esquema)} · motor {e(self.motor)} · {e(self.generado)} · "
-                  f"<b>{'CUMPLE' if self.cumple else 'NO CUMPLE'}</b></p>",
+                  f"<b>{e(self.estado)}</b></p>",
+                  *([f"<p class='aviso'>No se puede declarar el cumplimiento: "
+                     f"{e('; '.join(self.pendientes))}.</p>"] if self.estado == "NO EVALUABLE" else []),
                   tabla_lineas("1. Datos de entrada", self.datos_entrada),
                   tabla_lineas("2. Cargas", self.cargas),
                   tabla_lineas("3. Modelación y análisis", self.modelacion)]
