@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
@@ -29,6 +29,7 @@ _H_MAX_MM = 1000.0
 
 
 class SolicitudZapata(BaseModel):
+    model_config = ConfigDict(extra="forbid")   # #1083: un campo mal escrito (Mx_ser) no puede quedar en 0 sin avisar
     c1_mm: MagnitudFinita = Field(..., gt=0)
     c2_mm: MagnitudFinita = Field(..., gt=0)
     P_serv: MagnitudFinita = Field(..., gt=0, description="kN, compresión positiva")
@@ -47,6 +48,7 @@ class SolicitudZapata(BaseModel):
 
 
 class SolicitudTalud(BaseModel):
+    model_config = ConfigDict(extra="forbid")   # #1083: un campo mal escrito (Mx_ser) no puede quedar en 0 sin avisar
     altura_m: MagnitudFinita = Field(..., gt=0)
     angulo_deg: MagnitudFinita = Field(..., gt=0, le=90)
     gamma_kn_m3: MagnitudFinita = Field(..., gt=0)

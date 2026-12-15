@@ -104,3 +104,16 @@ def test_estados_del_talud_son_excluyentes():
         assert not v["en_borde_busqueda"]
         assert v["estado"] == ("cumple" if v["fs"] >= v["fs_requerido"] else "no_cumple")
         assert v["cumple"] == (v["estado"] == "cumple")
+
+
+# ── #1083: campos desconocidos se rechazan ───────────────────────────────────────────────────────────────────────
+def test_zapata_rechaza_un_momento_mal_escrito():
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError, match="Mx_ser"):
+        _zapata(Mx_ser=80.0)
+
+
+def test_talud_rechaza_un_campo_mal_escrito():
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError, match="prof_freatica_m"):
+        _talud(prof_freatica_m=1.0)
