@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import Annotated, Optional
 
 from pydantic import BaseModel, Field
 
@@ -15,6 +15,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.entradas import MagnitudFinita  # noqa: E402
 
 from .diseno_integral import diseno_integral  # noqa: E402
 from .diseno_portico import DERIVA_MAX, ProyectoPortico  # noqa: E402
@@ -24,23 +25,26 @@ _FRACCION_DERIVA_BORDE = 0.95
 _SCWB_BORDE = 1.05           # razón ΣMnc/(1,2·ΣMnb) − 1 menor a 5 %
 
 
+_Positiva = Annotated[MagnitudFinita, Field(gt=0)]     # #1048: cada elemento finito, no booleano y > 0
+
+
 class SolicitudDisenoIntegral(BaseModel):
-    luces_m: list[float] = Field(..., min_length=1, max_length=_MAX_VANOS)
-    alturas_piso_m: list[float] = Field(..., min_length=1, max_length=_MAX_PISOS)
-    carga_muerta_kn_m: float = Field(..., ge=0)
-    carga_viva_kn_m: float = Field(..., ge=0)
+    luces_m: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_VANOS)
+    alturas_piso_m: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_PISOS)
+    carga_muerta_kn_m: MagnitudFinita = Field(..., ge=0)
+    carga_viva_kn_m: MagnitudFinita = Field(..., ge=0)
     calidad_concreto: str
-    fy_mpa: float = Field(..., gt=0)
-    recubrimiento_mm: float = Field(..., gt=0)
+    fy_mpa: MagnitudFinita = Field(..., gt=0)
+    recubrimiento_mm: MagnitudFinita = Field(..., gt=0)
     municipio: Optional[str] = None
     departamento: Optional[str] = None
     codigo_dane: Optional[str] = None
     capacidad: Optional[str] = Field(default=None, description="DMI | DMO | DES; sin municipio es obligatoria")
     perfil_suelo: str = Field(..., description="A..E (NSR-10 A.2.4)")
     grupo_uso: str = Field(..., description="I, II, III, IV (Tabla A.2.5-1)")
-    columnas_mm: list[float] = Field(..., min_length=1, max_length=_MAX_COLUMNAS)
-    b_mm: list[float] = Field(..., min_length=1, max_length=_MAX_B)
-    h_mm: list[float] = Field(..., min_length=1, max_length=_MAX_H)
+    columnas_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_COLUMNAS)
+    b_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_B)
+    h_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_H)
 
 
 def disenar_integral_contrato(s: SolicitudDisenoIntegral) -> ResultadoMotor:
@@ -87,22 +91,22 @@ _DC_BORDE = 0.95
 
 
 class SolicitudParetoPortico(BaseModel):
-    luces_m: list[float] = Field(..., min_length=1, max_length=_MAX_VANOS)
-    alturas_piso_m: list[float] = Field(..., min_length=1, max_length=_MAX_PISOS)
-    carga_muerta_kn_m: float = Field(..., ge=0)
-    carga_viva_kn_m: float = Field(..., ge=0)
+    luces_m: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_VANOS)
+    alturas_piso_m: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_PISOS)
+    carga_muerta_kn_m: MagnitudFinita = Field(..., ge=0)
+    carga_viva_kn_m: MagnitudFinita = Field(..., ge=0)
     calidades_concreto: list[str] = Field(..., min_length=1, max_length=_MAX_CALIDADES, description="f'c es variable de diseño")
-    fy_mpa: float = Field(..., gt=0)
-    recubrimiento_mm: float = Field(..., gt=0)
+    fy_mpa: MagnitudFinita = Field(..., gt=0)
+    recubrimiento_mm: MagnitudFinita = Field(..., gt=0)
     municipio: Optional[str] = None
     departamento: Optional[str] = None
     codigo_dane: Optional[str] = None
     capacidad: Optional[str] = Field(default=None, description="DMI | DMO | DES; sin municipio es obligatoria")
     perfil_suelo: str = Field(..., description="A..E (NSR-10 A.2.4)")
     grupo_uso: str = Field(..., description="I, II, III, IV (Tabla A.2.5-1)")
-    columnas_mm: list[float] = Field(..., min_length=1, max_length=_MAX_COLUMNAS)
-    b_mm: list[float] = Field(..., min_length=1, max_length=_MAX_B)
-    h_mm: list[float] = Field(..., min_length=1, max_length=_MAX_H)
+    columnas_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_COLUMNAS)
+    b_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_B)
+    h_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_H)
 
 
 def _fila(c) -> dict:
