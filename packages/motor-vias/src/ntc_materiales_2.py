@@ -11,6 +11,7 @@ Normas cubiertas:
 """
 
 from __future__ import annotations
+import math
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
@@ -20,6 +21,27 @@ from typing import Any, Dict, List, Optional
 #──────────────────────────────────────────────────────────────────────────────
 # NTC 3502 — Aditivos incorporadores de aire para concreto (equivalente ASTM C260)
 #──────────────────────────────────────────────────────────────────────────────
+
+
+# ── #905 / #908 / #827 / #828 / #909 / #911: sin evidencia no hay conformidad ─────────────────────────────────────
+# Un requisito sin dato queda "no_evaluado" (bloquea la conformidad sin contarse como falla medida); una ficha de
+# referencia (equivalencia ASTM, parámetros del equipo normalizado) es "informativo" y no cuenta como requisito.
+def _no_evaluado(parametro: str, motivo: str, **extra) -> Dict[str, Any]:
+    return {"parametro": parametro, "valor": None, **extra, "cumple": False, "estado": "no_evaluado", "mensaje": motivo}
+
+
+def _informativo(parametro: str, valor: str, mensaje: str, **extra) -> Dict[str, Any]:
+    return {"parametro": parametro, "valor": valor, **extra, "cumple": None, "estado": "informativo", "mensaje": mensaje}
+
+
+def _ajustar_mensaje(mensaje: str, no_cumple: list, sin_evidencia: list) -> str:
+    if not sin_evidencia:
+        return mensaje
+    falta = "falta evidencia de: " + ", ".join(str(r["parametro"]) for r in sin_evidencia)
+    reales = [r for r in no_cumple if r.get("estado") != "no_evaluado"]
+    if not reales:
+        return f"No se puede declarar conformidad: {falta}"
+    return f"{len(reales)} requisito(s) no cumplen; además {falta}"
 
 class TipoAditivoAire(Enum):
     """Tipos de aditivos incorporadores de aire según NTC 3502"""
@@ -40,7 +62,7 @@ class AditivoIncorporadorAire:
     tipo: TipoAditivoAire
     contenido_aire_porcentaje: float  # % de aire incorporado en el concreto
     dosificacion_recomendada: str  # ml/kg de cemento o %
-    libre_cloruros: bool = True
+    libre_cloruros: Optional[bool] = None   # #827: None = no declarado por el fabricante (no se asume)
     ph: Optional[float] = None
     densidad_g_cm3: Optional[float] = None
     fabricante: Optional[str] = None
@@ -144,10 +166,12 @@ class MotorVerificacionNTC3502:
         # 4. Verificar equivalencia ASTM
         requisitos.append(self._verificar_astm())
         # Determinar si cumple
-        no_cumple = [r for r in requisitos if not r.get("cumple", True)]
+        no_cumple = [r for r in requisitos if r.get("cumple") is False]
+        sin_evidencia = [r for r in requisitos if r.get("estado") == "no_evaluado"]
         cumple = len(no_cumple) == 0
         mensaje = "El aditivo cumple con los requisitos de la NTC 3502" if cumple else \
                   f"El aditivo no cumple con {len(no_cumple)} requisito(s) de la NTC 3502"
+        mensaje = _ajustar_mensaje(mensaje, no_cumple, sin_evidencia)
         return ResultadoVerificacionNTC3502(
             aditivo=aditivo.nombre,
             cumple=cumple,
@@ -186,6 +210,9 @@ class MotorVerificacionNTC3502:
     def _verificar_libre_cloruros(self, aditivo: AditivoIncorporadorAire) -> Dict[str, Any]:
         """Verifica que el aditivo esté libre de cloruros"""
         req = self.conocimiento.requisitos["libre_cloruros"]
+        if aditivo.libre_cloruros is None:
+            return _no_evaluado(req["parametro"], "Contenido de cloruros no declarado (declaración escrita del fabricante, "
+                                "ASTM C260 4.3): no se asume ausencia (#827)", requerido=req["requerido"])
         cumple = aditivo.libre_cloruros == req["requerido"]
         return {
             "parametro": req["parametro"],
@@ -200,7 +227,7 @@ class MotorVerificacionNTC3502:
             "parametro": "Equivalencia internacional",
             "valor": "ASTM C260",
             "relacion": "Adopción idéntica",
-            "cumple": True,
+            "cumple": None, "estado": "informativo",   # relación documental, no un ensayo del lote
             "mensaje": "NTC 3502 es equivalente a ASTM C260"
         }
     def obtener_requisito(self, parametro: str) -> Optional[Dict]:
@@ -238,8 +265,8 @@ class PigmentoConcreto:
     presentacion: PresentacionPigmento
     dosificacion_maxima_porcentaje: float  # % del peso del cemento
     color: str
-    resistencia_alcalina: bool = True
-    resistencia_intemperie: bool = True
+    resistencia_alcalina: Optional[bool] = None     # #911: None = sin ensayo ni certificado (no evaluado)
+    resistencia_intemperie: Optional[bool] = None
     fabricante: Optional[str] = None
     referencia_normativa: str = "NTC 3760"
 @dataclass
@@ -360,10 +387,12 @@ class MotorVerificacionNTC3760:
         # 5. Verificar equivalencia ASTM
         requisitos.append(self._verificar_astm())
         # Determinar si cumple
-        no_cumple = [r for r in requisitos if not r.get("cumple", True)]
+        no_cumple = [r for r in requisitos if r.get("cumple") is False]
+        sin_evidencia = [r for r in requisitos if r.get("estado") == "no_evaluado"]
         cumple = len(no_cumple) == 0
         mensaje = "El pigmento cumple con los requisitos de la NTC 3760" if cumple else \
                   f"El pigmento no cumple con {len(no_cumple)} requisito(s) de la NTC 3760"
+        mensaje = _ajustar_mensaje(mensaje, no_cumple, sin_evidencia)
         return ResultadoVerificacionNTC3760(
             pigmento=pigmento.nombre,
             cumple=cumple,
@@ -403,6 +432,8 @@ class MotorVerificacionNTC3760:
     def _verificar_resistencia_alcalina(self, pigmento: PigmentoConcreto) -> Dict[str, Any]:
         """Verifica la resistencia a la alcalinidad"""
         req = self.conocimiento.requisitos["resistencia_alcalina"]
+        if pigmento.resistencia_alcalina is None:
+            return _no_evaluado(req["parametro"], "Resistencia a la alcalinidad sin informe de ensayo ni certificado: no evaluada (#911)")
         cumple = pigmento.resistencia_alcalina == req["requerido"]
         return {
             "parametro": req["parametro"],
@@ -414,6 +445,8 @@ class MotorVerificacionNTC3760:
     def _verificar_resistencia_intemperie(self, pigmento: PigmentoConcreto) -> Dict[str, Any]:
         """Verifica la resistencia a la intemperie"""
         req = self.conocimiento.requisitos["resistencia_intemperie"]
+        if pigmento.resistencia_intemperie is None:
+            return _no_evaluado(req["parametro"], "Resistencia a la intemperie sin informe de ensayo ni certificado: no evaluada (#911)")
         cumple = pigmento.resistencia_intemperie == req["requerido"]
         return {
             "parametro": req["parametro"],
@@ -428,7 +461,7 @@ class MotorVerificacionNTC3760:
             "parametro": "Equivalencia internacional",
             "valor": "ASTM C979",
             "relacion": "Norma equivalente",
-            "cumple": True,
+            "cumple": None, "estado": "informativo",   # relación documental, no un ensayo del lote
             "mensaje": "NTC 3760 es equivalente a ASTM C979"
         }
     def obtener_requisito(self, parametro: str) -> Optional[Dict]:
@@ -600,10 +633,12 @@ class MotorVerificacionNTC4018:
         # 5. Verificar equivalencia ASTM
         requisitos.append(self._verificar_astm())
         # Determinar si cumple
-        no_cumple = [r for r in requisitos if not r.get("cumple", True)]
+        no_cumple = [r for r in requisitos if r.get("cumple") is False]
+        sin_evidencia = [r for r in requisitos if r.get("estado") == "no_evaluado"]
         cumple = len(no_cumple) == 0
         mensaje = "La escoria cumple con los requisitos de la NTC 4018" if cumple else \
                   f"La escoria no cumple con {len(no_cumple)} requisito(s) de la NTC 4018"
+        mensaje = _ajustar_mensaje(mensaje, no_cumple, sin_evidencia)
         return ResultadoVerificacionNTC4018(
             escoria=escoria.nombre,
             cumple=cumple,
@@ -683,8 +718,8 @@ class MotorVerificacionNTC4018:
                 "valor": "No disponible",
                 "maximo": req["valor_maximo"],
                 "unidad": req["unidad"],
-                "cumple": True,
-                "mensaje": "Contenido de azufre no medido (se asume cumplimiento)"
+                "cumple": False, "estado": "no_evaluado",
+                "mensaje": "Contenido de azufre no medido: sin el ensayo no se puede declarar conformidad (#905)"
             }
         cumple = escoria.analisis.contenido_azufre_porcentaje <= req["valor_maximo"]
         return {
@@ -703,7 +738,7 @@ class MotorVerificacionNTC4018:
             "valor": "ASTM C989",
             "titulo": "Standard Specification for Slag Cement for Use in Concrete and Mortars",
             "relacion": "NTC 4018 es equivalente a ASTM C989",
-            "cumple": True,
+            "cumple": None, "estado": "informativo",   # relación documental, no un ensayo del lote
             "mensaje": "NTC 4018 es equivalente a ASTM C989"
         }
     def obtener_grado(self, grado: GradoEscoria) -> Optional[Dict]:
@@ -868,10 +903,12 @@ class MotorVerificacionNTC4024:
         # 4. Verificar dimensiones
         requisitos.append(self._verificar_dimensiones(muestra))
         # Determinar si cumple
-        no_cumple = [r for r in requisitos if not r.get("cumple", True)]
+        no_cumple = [r for r in requisitos if r.get("cumple") is False]
+        sin_evidencia = [r for r in requisitos if r.get("estado") == "no_evaluado"]
         cumple = len(no_cumple) == 0
         mensaje = "La muestra cumple con los requisitos de la NTC 4024" if cumple else \
                   f"La muestra no cumple con {len(no_cumple)} requisito(s) de la NTC 4024"
+        mensaje = _ajustar_mensaje(mensaje, no_cumple, sin_evidencia)
         return ResultadoVerificacionNTC4024(
             muestra=muestra.nombre,
             cumple=cumple,
@@ -899,6 +936,10 @@ class MotorVerificacionNTC4024:
     def _verificar_numero_especimenes(self, muestra: MuestraPrefabricado) -> Dict[str, Any]:
         """Verifica el número de especímenes según el tamaño del lote"""
         req = self.conocimiento.requisitos_muestreo["numero_especimenes"]
+        for nombre in ("tamano_lote", "numero_especimenes"):          # #907: un lote de 0 o −5 unidades no es un lote
+            v = getattr(muestra, nombre)
+            if isinstance(v, bool) or not isinstance(v, int) or v < 1:
+                raise ValueError(f"{nombre} debe ser un entero ≥ 1; se recibió {v!r} (#907)")
         # Determinar el número requerido según las reglas
         requerido = None
         for regla in req["reglas"]:
@@ -948,12 +989,15 @@ class MotorVerificacionNTC4024:
     def _verificar_dimensiones(self, muestra: MuestraPrefabricado) -> Dict[str, Any]:
         """Verifica que las dimensiones sean válidas"""
         dim = muestra.dimensiones
-        if dim.longitud_mm <= 0 or dim.altura_mm <= 0 or dim.espesor_mm <= 0:
+        def _mal(v):                                                   # #907: NaN no cumple `<= 0`
+            return isinstance(v, bool) or not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0)
+        opcionales = [v for v in (dim.espesor_pared_mm, dim.espesor_tabique_mm) if v is not None]
+        if any(_mal(v) for v in (dim.longitud_mm, dim.altura_mm, dim.espesor_mm, *opcionales)):
             return {
                 "parametro": "Dimensiones",
                 "valor": f"L={dim.longitud_mm}, A={dim.altura_mm}, E={dim.espesor_mm}",
                 "cumple": False,
-                "mensaje": "Dimensiones inválidas (deben ser > 0)"
+                "mensaje": "Dimensiones inválidas (deben ser números finitos > 0)"
             }
         return {
             "parametro": "Dimensiones",
@@ -1137,10 +1181,12 @@ class MotorVerificacionNTC4924:
         # 4. Verificar equivalencia ASTM
         requisitos.append(self._verificar_astm())
         # Determinar si cumple
-        no_cumple = [r for r in requisitos if not r.get("cumple", True)]
+        no_cumple = [r for r in requisitos if r.get("cumple") is False]
+        sin_evidencia = [r for r in requisitos if r.get("estado") == "no_evaluado"]
         cumple = len(no_cumple) == 0
         mensaje = "El agregado liviano cumple con los requisitos de la NTC 4924" if cumple else \
                   f"El agregado liviano no cumple con {len(no_cumple)} requisito(s) de la NTC 4924"
+        mensaje = _ajustar_mensaje(mensaje, no_cumple, sin_evidencia)
         return ResultadoVerificacionNTC4924(
             material=agregado.nombre,
             cumple=cumple,
@@ -1171,7 +1217,10 @@ class MotorVerificacionNTC4924:
     def _verificar_densidad(self, agregado: AgregadoLiviano) -> Dict[str, Any]:
         """Verifica la densidad aparente del agregado liviano"""
         req = self.conocimiento.requisitos["densidad_aparente"]
-        cumple = agregado.densidad_aparente_kg_m3 <= req["valor_maximo"]
+        d = agregado.densidad_aparente_kg_m3
+        if isinstance(d, bool) or not (isinstance(d, (int, float)) and math.isfinite(d) and d > 0):
+            raise ValueError(f"densidad_aparente_kg_m3 debe ser un número finito y positivo; se recibió {d!r} (#910)")
+        cumple = d <= req["valor_maximo"]
         return {
             "parametro": req["parametro"],
             "valor": agregado.densidad_aparente_kg_m3,
@@ -1201,7 +1250,7 @@ class MotorVerificacionNTC4924:
             "valor": "ASTM C331",
             "titulo": "Standard Specification for Lightweight Aggregates for Concrete Masonry Units",
             "relacion": "NTC 4924 es equivalente a ASTM C331",
-            "cumple": True,
+            "cumple": None, "estado": "informativo",   # relación documental, no un ensayo del lote
             "mensaje": "NTC 4924 es equivalente a ASTM C331"
         }
     def verificar_unidad_mamposteria(self, unidad: UnidadMamposteria) -> ResultadoVerificacionNTC4924:
@@ -1217,14 +1266,11 @@ class MotorVerificacionNTC4924:
         # Verificar resistencia a compresión
         req = self.conocimiento.requisitos["resistencia_compresion_unidad"]
         if unidad.resistencia_compresion_mpa > 0:
-            requisitos.append({
-                "parametro": req["parametro"],
-                "valor": unidad.resistencia_compresion_mpa,
-                "unidad": req["unidad"],
-                "referencia": req["referencia"],
-                "cumple": True,
-                "mensaje": f"Resistencia a compresión = {unidad.resistencia_compresion_mpa} MPa"
-            })
+            # #909: el umbral depende de NTC 4026 por tipo y uso, que este motor no tiene: se informa, no se aprueba
+            requisitos.append(_no_evaluado(
+                req["parametro"], f"Resistencia a compresión = {unidad.resistencia_compresion_mpa} MPa: el mínimo de NTC 4026 "
+                "por tipo y uso no está incorporado; no se declara conformidad de la unidad (#909)",
+                valor_informado=unidad.resistencia_compresion_mpa, unidad=req["unidad"], referencia=req["referencia"]))
         else:
             requisitos.append({
                 "parametro": req["parametro"],
@@ -1234,9 +1280,11 @@ class MotorVerificacionNTC4924:
                 "cumple": False,
                 "mensaje": "Resistencia a compresión no especificada"
             })
-        cumple = all(r.get("cumple", True) for r in requisitos)
+        cumple = all(r.get("cumple") is not False for r in requisitos)
         mensaje = "La unidad de mampostería cumple con los requisitos de la NTC 4924" if cumple else \
                   "La unidad de mampostería no cumple con todos los requisitos de la NTC 4924"
+        mensaje = _ajustar_mensaje(mensaje, [r for r in requisitos if r.get("cumple") is False],
+                                   [r for r in requisitos if r.get("estado") == "no_evaluado"])
         return ResultadoVerificacionNTC4924(
             material=unidad.nombre,
             cumple=cumple,
@@ -1393,10 +1441,12 @@ class MotorVerificacionNTC5147:
         # 4. Verificar especificaciones del equipo
         requisitos.append(self._verificar_equipo())
         # Determinar si cumple
-        no_cumple = [r for r in requisitos if not r.get("cumple", True)]
+        no_cumple = [r for r in requisitos if r.get("cumple") is False]
+        sin_evidencia = [r for r in requisitos if r.get("estado") == "no_evaluado"]
         cumple = len(no_cumple) == 0
         mensaje = "La muestra cumple con los requisitos de la NTC 5147" if cumple else \
                   f"La muestra no cumple con {len(no_cumple)} requisito(s) de la NTC 5147"
+        mensaje = _ajustar_mensaje(mensaje, no_cumple, sin_evidencia)
         return ResultadoVerificacionNTC5147(
             muestra=muestra.nombre,
             cumple=cumple,
@@ -1475,14 +1525,12 @@ class MotorVerificacionNTC5147:
     def _verificar_equipo(self) -> Dict[str, Any]:
         """Verifica las especificaciones del equipo"""
         equipo = self.conocimiento.equipo
-        return {
-            "parametro": "Especificaciones del equipo",
-            "disco": f"Ø {equipo['disco']['diametro']} - Ancho {equipo['disco']['ancho']}",
-            "pesa": equipo["pesa_arrastre"]["masa"],
-            "revoluciones": "75",
-            "cumple": True,
-            "mensaje": "Equipo conforme a las especificaciones de NTC 5147"
-        }
+        # #908 / #828: ficha del equipo NORMALIZADO, no evidencia del equipo usado (no se recibe identificación ni calibración)
+        return _informativo("Especificaciones del equipo (referencia)", "equipo normalizado",
+                            "Parámetros de referencia del equipo de NTC 5147; el equipo usado en el ensayo no se recibió "
+                            "y este resultado no certifica su conformidad ni su calibración",
+                            disco=f"Ø {equipo['disco']['diametro']} - Ancho {equipo['disco']['ancho']}",
+                            pesa=equipo["pesa_arrastre"]["masa"], revoluciones_referencia="75")
     def obtener_requisito(self, parametro: str) -> Optional[Dict]:
         """Obtiene un requisito específico"""
         return self.conocimiento.requisitos.get(parametro)
@@ -1641,7 +1689,9 @@ class MotorVerificacionNTC6008:
                     termino=termino.termino,
                     cumple=True,
                     definicion=termino.definicion,
-                    mensaje=f"Término '{termino.termino}' encontrado en NTC 6008",
+                    mensaje=(f"Término '{termino.termino}' encontrado en el glosario interno de StructAI sobre NTC 6008. "
+                             "La descripción es REFERENCIAL, no el texto literal de la norma: cotejar con la edición "
+                             "vigente antes de citarla (#906)"),
                     timestamp=datetime.now().isoformat()
                 )
         return ResultadoVerificacionNTC6008(

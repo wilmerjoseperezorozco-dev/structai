@@ -88,13 +88,15 @@ CASOS = [
         dict(nombre="AI-02", tipo="polvo", contenido_aire_porcentaje=15.0, dosificacion_recomendada="—", libre_cloruros=False, ph=2.0),
     ]),
     ("ntc/3760", mv.verificar_ntc3760, mv.NTC3760Request, [
-        dict(nombre="PG-01", tipo="oxido_hierro", presentacion="polvo", dosificacion_maxima_porcentaje=5.0, color="rojo"),
+        dict(nombre="PG-01", tipo="oxido_hierro", presentacion="polvo", dosificacion_maxima_porcentaje=5.0, color="rojo",
+             resistencia_alcalina=True, resistencia_intemperie=True),   # #911: con ensayo declarado
         dict(nombre="PG-02", tipo="oxido_cromo", presentacion="liquido", dosificacion_maxima_porcentaje=20.0, color="verde",
              resistencia_alcalina=False, resistencia_intemperie=False),
     ]),
     ("ntc/4018", mv.verificar_ntc4018, mv.NTC4018Request, [
         dict(nombre="ES-01", grado=80, analisis=dict(indice_actividad_7dias=80.0, indice_actividad_28dias=90.0,
-                                                     finura_blaine_m2_kg=450.0, densidad_g_cm3=2.9)),
+                                                     finura_blaine_m2_kg=450.0, densidad_g_cm3=2.9,
+                                                     contenido_azufre_porcentaje=1.0)),   # #905: azufre medido
         dict(nombre="ES-02", grado=120, analisis=dict(indice_actividad_7dias=70.0, indice_actividad_28dias=80.0,
                                                       finura_blaine_m2_kg=300.0, densidad_g_cm3=2.9, contenido_azufre_porcentaje=4.0)),
     ]),
@@ -157,9 +159,13 @@ def test_respuesta_tipada_igual_a_la_salida_cruda(cliente, ruta, funcion, solici
 def test_los_casos_cubren_cumple_y_no_cumple():
     """Cada endpoint se prueba con al menos una entrada que cumple y otra que no.
 
-    Excepción: NTC 1299 solo falla con un tipo de aditivo fuera de su tabla, y la API lo rechaza antes con 422 (enum)."""
+    Excepciones: NTC 1299 solo falla con un tipo de aditivo fuera de su tabla, y la API lo rechaza antes con 422 (enum).
+    NTC 4924 mampostería no puede declararse conforme: el mínimo de resistencia de NTC 4026 no está incorporado (#909)."""
     for ruta, funcion, solicitud, entradas in CASOS:
         if ruta == "ntc/1299":
+            continue
+        if ruta == "ntc/4924/mamposteria":
+            assert all(funcion(solicitud(**e))["cumple"] is False for e in entradas), ruta
             continue
         veredictos = set()
         for e in entradas:

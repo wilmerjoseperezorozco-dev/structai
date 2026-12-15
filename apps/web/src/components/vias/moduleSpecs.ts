@@ -177,6 +177,15 @@ const BOOL_OPTIONS: FieldOption[] = [
   { value: "false", label: "No" },
 ];
 
+// #827 / #911: una propiedad sin informe de ensayo ni declaración del fabricante queda "no declarado" (null): el
+// backend la marca no evaluada en vez de asumir que cumple.
+const EVIDENCIA_OPTIONS: FieldOption[] = [
+  { value: "", label: "No declarado (sin ensayo o certificado)" },
+  { value: "true", label: "Sí (con ensayo o certificado)" },
+  { value: "false", label: "No" },
+];
+const evidencia = (v: unknown): boolean | null => (v === "true" ? true : v === "false" ? false : null);
+
 const TIPO_ADITIVO_AIRE: FieldOption[] = [
   { value: "liquido", label: "Líquido" },
   { value: "polvo", label: "Polvo" },
@@ -560,7 +569,7 @@ export const VIAS_MODULES: ModuleSpec[] = [
       { key: "tipo", label: "Tipo de aditivo", type: "select", options: TIPO_ADITIVO_AIRE, default: "liquido" },
       { key: "contenido_aire_porcentaje", label: "Contenido de aire incorporado (%)", type: "number", default: 5.5 },
       { key: "dosificacion_recomendada", label: "Dosificación recomendada", type: "text", default: "150-300 ml/100kg cemento" },
-      { key: "libre_cloruros", label: "¿Libre de cloruros?", type: "select", options: BOOL_OPTIONS, default: "true" },
+      { key: "libre_cloruros", label: "¿Libre de cloruros?", type: "select", options: EVIDENCIA_OPTIONS, default: "" },
       { key: "ph", label: "pH", type: "number", default: 7, required: false },
       { key: "densidad_g_cm3", label: "Densidad (g/cm³)", type: "number", default: 1.02, required: false },
       { key: "fabricante", label: "Fabricante", type: "text", required: false },
@@ -570,7 +579,7 @@ export const VIAS_MODULES: ModuleSpec[] = [
       tipo: raw.tipo,
       contenido_aire_porcentaje: raw.contenido_aire_porcentaje,
       dosificacion_recomendada: raw.dosificacion_recomendada,
-      libre_cloruros: raw.libre_cloruros === "true",
+      libre_cloruros: evidencia(raw.libre_cloruros),
       ph: raw.ph,
       densidad_g_cm3: raw.densidad_g_cm3,
       fabricante: raw.fabricante,
@@ -589,8 +598,8 @@ export const VIAS_MODULES: ModuleSpec[] = [
       { key: "presentacion", label: "Presentación", type: "select", options: PRESENTACION_PIGMENTO, default: "polvo" },
       { key: "dosificacion_maxima_porcentaje", label: "Dosificación máxima (% del peso del cemento)", type: "number", default: 6 },
       { key: "color", label: "Color", type: "text", default: "Rojo óxido" },
-      { key: "resistencia_alcalina", label: "¿Resistente a la alcalinidad?", type: "select", options: BOOL_OPTIONS, default: "true" },
-      { key: "resistencia_intemperie", label: "¿Resistente a la intemperie?", type: "select", options: BOOL_OPTIONS, default: "true" },
+      { key: "resistencia_alcalina", label: "¿Resistente a la alcalinidad?", type: "select", options: EVIDENCIA_OPTIONS, default: "" },
+      { key: "resistencia_intemperie", label: "¿Resistente a la intemperie?", type: "select", options: EVIDENCIA_OPTIONS, default: "" },
       { key: "fabricante", label: "Fabricante", type: "text", required: false },
     ],
     transform: (raw) => ({
@@ -599,8 +608,8 @@ export const VIAS_MODULES: ModuleSpec[] = [
       presentacion: raw.presentacion,
       dosificacion_maxima_porcentaje: raw.dosificacion_maxima_porcentaje,
       color: raw.color,
-      resistencia_alcalina: raw.resistencia_alcalina === "true",
-      resistencia_intemperie: raw.resistencia_intemperie === "true",
+      resistencia_alcalina: evidencia(raw.resistencia_alcalina),
+      resistencia_intemperie: evidencia(raw.resistencia_intemperie),
       fabricante: raw.fabricante,
     }),
   },
