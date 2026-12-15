@@ -533,3 +533,28 @@ def test_ningun_texto_de_salida_presenta_el_ras_2000_como_vigente():
             if not re.search(r"hist[óo]ric|derog|reemplaz", linea):
                 sin_rotulo.append(f"{f.relative_to(raiz)}:{i}: {linea.strip()[:90]}")
     assert not sin_rotulo, "\n".join(sin_rotulo)
+
+
+# ── #1087 / #1088: dominio de dotación manual y período de retorno ───────────────────────────────────────────────
+@pytest.mark.parametrize("dot", [0.0, -50.0, float("nan"), float("inf")])
+def test_dotacion_manual_invalida_se_rechaza(dot):
+    with pytest.raises(ValidationError):
+        CaudalesRequest(poblacion_diseno=10_000, altura_msnm=800, zona_incendio=ZonaIncendio.UNIFAMILIAR, dotacion_manual=dot)
+
+
+def test_dotacion_manual_positiva_se_usa():
+    r = calcular_caudales(CaudalesRequest(poblacion_diseno=10_000, altura_msnm=800,
+                                          zona_incendio=ZonaIncendio.UNIFAMILIAR, dotacion_manual=120.0))
+    assert r.dotacion_lhd == 120.0
+
+
+@pytest.mark.parametrize("tr", [0, -1, 1])
+def test_periodo_retorno_bajo_el_minimo_tabulado_se_rechaza(tr):
+    with pytest.raises(ValidationError):
+        HidrologiaRequest(periodo_retorno=tr, acepta_idf_referencial=True, **_BASE_HIDRO)
+
+
+@pytest.mark.parametrize("tr", [2, 7, 100])
+def test_periodo_retorno_valido_calcula(tr):
+    r = calcular_hidrologia(HidrologiaRequest(periodo_retorno=tr, acepta_idf_referencial=True, **_BASE_HIDRO))
+    assert r.caudal_diseno_m3s > 0
