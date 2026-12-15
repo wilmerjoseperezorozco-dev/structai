@@ -2747,6 +2747,7 @@
      "dotacion_manual": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -7941,7 +7942,8 @@
      },
      "periodo_retorno": {
       "default": 25,
-      "description": "Período de retorno en años (TR)",
+      "description": "Período de retorno en años (TR). Mínimo tabulado 2 años (#1088); un TR intermedio se redondea al siguiente tabulado; por encima de 100 es error",
+      "minimum": 2.0,
       "title": "Periodo Retorno",
       "type": "integer"
      },
