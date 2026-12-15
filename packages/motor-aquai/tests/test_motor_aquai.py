@@ -320,7 +320,8 @@ def test_bombeo_tdh_es_geometrica_mas_perdidas():
     )
     resp = calcular_bombeo(req)
     assert resp.tdh_m == pytest.approx(
-        30 + resp.perdidas_friccion_succion_m + resp.perdidas_friccion_descarga_m + resp.perdidas_menores_m,
+        30 + resp.perdidas_friccion_succion_m + resp.perdidas_locales_succion_m + resp.perdidas_friccion_descarga_m
+        + resp.perdidas_menores_m,
         abs=0.01,
     )
     assert resp.n_bombas_reserva == 1   # RAS B.8.4: siempre 1 de reserva
@@ -331,7 +332,7 @@ def test_bombeo_altitud_alta_reduce_npsh_y_advierte():
         caudal_diseno_ls=20, altura_geometrica_m=15,
         longitud_descarga_m=300, diametro_succion_mm=150, diametro_descarga_mm=100,
     )
-    geo = dict(npshr_fabricante_m=3.0, altura_eje_sobre_agua_min_m=2.0, temperatura_agua_c=20.0)
+    geo = dict(npshr_fabricante_m=3.0, altura_eje_sobre_agua_min_m=2.0, temperatura_agua_c=20.0, suma_k_succion=0.5)
     resp_bajo = calcular_bombeo(BombeoRequest(**base, **geo, altitud_msnm=0))
     resp_alto = calcular_bombeo(BombeoRequest(**base, **geo, altitud_msnm=3000))
     assert resp_alto.npsh_disponible_m < resp_bajo.npsh_disponible_m

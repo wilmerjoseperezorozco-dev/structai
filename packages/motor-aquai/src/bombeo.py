@@ -20,9 +20,10 @@ Potencia:
   P_instalada  = P_freno / η_motor    (W)
 
 NPSH disponible (#722), misma convención que motor-incendios:
-  NPSHa = (P_atm(altitud) - P_vapor(T)) / (ρ·g) - (z_eje - z_agua,mín) - hf_succion
-  Se evalúa solo con NPSHr del fabricante, cota del eje sobre el agua y temperatura; si falta alguno,
-  el estado es "no_evaluable" (no hay regla universal de NPSHr ni de margen).
+  NPSHa = (P_atm(altitud) - P_vapor(T)) / (ρ·g) - (z_eje - z_agua,mín) - hf_succion - ΣK_suc·V_suc²/(2g)
+  Se evalúa solo con NPSHr del fabricante, cota del eje sobre el agua, temperatura y ΣK de la succión (#1059);
+  si falta alguno, el estado es "no_evaluable" (no hay regla universal de NPSHr ni de margen).
+  Las pérdidas locales de la succión van una sola vez en la TDH, con el caudal y el diámetro de la succión.
 
 Bombas en paralelo (#756): cada tubería usa el caudal que realmente lleva, Q/n en un ramal por bomba y
 Q total en un colector común; la topología se declara, no se infiere.
@@ -64,19 +65,23 @@ def _hf_hw(Q_m3s: float, L: float, D_mm: float, C: int) -> float:
     return 10.67 * L * Q_m3s**1.852 / (C**1.852 * D_m**4.87)
 
 
-def _hf_menores(Q_m3s: float, D_mm: float,
-                n_codos: int, n_valvulas: int) -> float:
-    """Pérdidas menores acumuladas (m)."""
+def _carga_velocidad(Q_m3s: float, D_mm: float) -> float:
+    """V²/2g (m) en una tubería circular llena."""
     D_m = D_mm / 1000.0
     A   = math.pi * D_m**2 / 4.0
     V   = Q_m3s / A if A > 0 else 0
+    return V**2 / (2 * G)
+
+
+def _hf_menores(Q_m3s: float, D_mm: float,
+                n_codos: int, n_valvulas: int) -> float:
+    """Pérdidas menores de la impulsión (m): codos, válvulas y salida. La entrada es de la succión (#1059)."""
     K_total = (
         n_codos    * K_CODO_90
       + n_valvulas * (K_VALVULA_CH + K_VALVULA_CO)
-      + K_ENTRADA
       + K_SALIDA
     )
-    return K_total * V**2 / (2 * G)
+    return K_total * _carga_velocidad(Q_m3s, D_mm)
 
 
 def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
@@ -100,11 +105,17 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
     hf_des = _hf_hw(Q_des, req.longitud_descarga_m,
                     req.diametro_descarga_mm, C_des)
 
-    # ── Pérdidas menores (solo en descarga — la succión se computa en NPSH)
+    # ── Pérdidas locales: las de la succión con su caudal y diámetro (#1059), las de la impulsión con los suyos
+    k_suc = K_ENTRADA if req.suma_k_succion is None else req.suma_k_succion
+    hl_suc = k_suc * _carga_velocidad(Q_suc, req.diametro_succion_mm)
+    if req.suma_k_succion is None:
+        advertencias.append(
+            "ΣK de la succión no declarada: en la TDH se usa solo la entrada (K = 0,5). Codos, válvula de pie y "
+            "colador pueden sumar varias veces eso; declare suma_k_succion para evaluar la cavitación (#1059).")
     hf_men = _hf_menores(Q_des, req.diametro_descarga_mm,
                          req.n_accesorios_codos, req.n_accesorios_valvulas)
 
-    hf_total = hf_suc + hf_des + hf_men
+    hf_total = hf_suc + hl_suc + hf_des + hf_men
     TDH      = req.altura_geometrica_m + hf_total
 
     # ── Potencias ────────────────────────────────────────────────────────────
@@ -131,15 +142,17 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
 
     # ── NPSH (#722): sin NPSHr del fabricante, cota del eje ni temperatura no hay veredicto ──────────────
     P_atm = presion_atmosferica_pa(req.altitud_msnm)
-    geometria = req.altura_eje_sobre_agua_min_m is not None and req.temperatura_agua_c is not None
-    NPSHd = ((P_atm - presion_vapor_pa(req.temperatura_agua_c)) / (RHO * G) - req.altura_eje_sobre_agua_min_m - hf_suc
-             if geometria else None)
+    geometria = (req.altura_eje_sobre_agua_min_m is not None and req.temperatura_agua_c is not None
+                 and req.suma_k_succion is not None)
+    NPSHd = ((P_atm - presion_vapor_pa(req.temperatura_agua_c)) / (RHO * G) - req.altura_eje_sobre_agua_min_m
+             - hf_suc - hl_suc if geometria else None)
     NPSHr_min = None if req.npshr_fabricante_m is None else req.npshr_fabricante_m + req.margen_npsh_m
     if NPSHd is None or NPSHr_min is None:
         estado_cav, alerta_cav = "no_evaluable", None
         faltan = [n for n, v in (("npshr_fabricante_m", req.npshr_fabricante_m),
                                  ("altura_eje_sobre_agua_min_m", req.altura_eje_sobre_agua_min_m),
-                                 ("temperatura_agua_c", req.temperatura_agua_c)) if v is None]
+                                 ("temperatura_agua_c", req.temperatura_agua_c),
+                                 ("suma_k_succion", req.suma_k_succion)) if v is None]
         advertencias.append(f"Cavitación NO evaluada: faltan {', '.join(faltan)}. NPSHr es propio de la bomba "
                             "elegida (curva del fabricante) y NPSHa depende de cotas reales, no de la longitud (#722).")
     else:
@@ -174,6 +187,7 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
     return BombeoResponse(
         caudal_por_bomba_ls=round(Q_bomba * 1000, 3),
         perdidas_friccion_succion_m=round(hf_suc, 3),
+        perdidas_locales_succion_m=round(hl_suc, 3),
         perdidas_friccion_descarga_m=round(hf_des, 3),
         perdidas_menores_m=round(hf_men, 3),
         perdidas_totales_m=round(hf_total, 3),
