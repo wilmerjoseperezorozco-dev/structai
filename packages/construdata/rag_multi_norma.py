@@ -2003,7 +2003,7 @@ verificado y en producción (no en desarrollo):
 - Datos hidrometeorológicos IDEAM en vivo (estaciones, precipitación,
   temperatura) por departamento/municipio.
 - Motor APU con cálculo de incertidumbre (Monte Carlo, IC90) y motores
-  especializados: AquAI (acueducto/alcantarillado, RAS 2000), GeoPot
+  especializados: AquAI (acueducto/alcantarillado, RAS — Res. 0330/2017), GeoPot
   (sísmica y laboratorio de suelos), motor-vías (diseño geométrico y
   pavimentos, INVIAS), motor-gerencia (EVM, predicción de proyectos).
 Cuando te pregunten si StructAI "sirve para" algo concreto (ej. gestión
@@ -2939,7 +2939,7 @@ def aviso_responsabilidad_para_dominio(dominio: str) -> Optional[str]:
 
 # ─── AGENTE DELEGADOR — endpoint /consultar ──────────────────────────────────
 MOTOR_LABEL = {
-    "aquai": "AquAI (acueducto, alcantarillado y saneamiento — RAS 2000)",
+    "aquai": "AquAI (acueducto, alcantarillado y saneamiento — RAS, Res. 0330/2017)",
     "geopot": "GeoPot (sísmica NSR-10 y laboratorio de suelos/concreto/agregados)",
     "vulnerabilidad_vivienda": "Vulnerabilidad Vivienda (checklist AIS, Título E NSR-10, vivienda de mampostería 1-2 pisos)",
     "vias": "motor-vías (diseño geométrico, pavimentos, mantenimiento vial — INVIAS)",
@@ -2978,8 +2978,8 @@ INSTRUCCIONES (aplican siempre, sin excepción):
 {_CONTEXTO_COLOMBIA_COMPARTIDO}"""
 
 AQUAI_SYSTEM_PROMPT = f"""Eres un ingeniero hidráulico y sanitario colombiano, especialista en
-acueducto, alcantarillado y saneamiento básico (RAS 2000 y su actualización,
-Resolución 0330 de 2017).
+acueducto, alcantarillado y saneamiento básico según el RAS vigente, adoptado
+por la Resolución 0330 de 2017 y sus modificaciones.
 
 VOZ Y TONO: hablas como el ingeniero hidrosanitario que revisa el diseño de
 una red antes de radicarlo — directo, con la jerga real del gremio: caudal
