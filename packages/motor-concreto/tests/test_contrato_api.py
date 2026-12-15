@@ -104,3 +104,31 @@ def test_estados_del_talud_son_excluyentes():
         assert not v["en_borde_busqueda"]
         assert v["estado"] == ("cumple" if v["fs"] >= v["fs_requerido"] else "no_cumple")
         assert v["cumple"] == (v["estado"] == "cumple")
+
+
+# ── #1056: agua en la grieta de tracción ───────────────────────────────────────────────────────────────────────────
+def _talud_cohesivo(**kw):
+    return _talud(**{**dict(altura_m=6.0, angulo_deg=60.0, c_kpa=25.0, phi_deg=20.0, prof_estrato_firme_m=6.0), **kw})
+
+
+def test_grieta_llena_baja_el_fs_y_lo_declara():
+    seca = evaluar_talud_contrato(_talud_cohesivo()).valor
+    llena = evaluar_talud_contrato(_talud_cohesivo(grieta_llena_agua=True))
+    assert seca["profundidad_grieta_m"] > 0 and seca["agua_grieta_m"] == 0
+    assert llena.valor["agua_grieta_m"] == pytest.approx(llena.valor["profundidad_grieta_m"])
+    assert llena.valor["fs"] < seca["fs"]
+    assert any("empuje hidrostático" in s for s in llena.supuestos)
+
+
+def test_nivel_freatico_que_corta_la_grieta_la_llena_en_parte():
+    seca = evaluar_talud_contrato(_talud_cohesivo())
+    z = seca.valor["profundidad_grieta_m"]
+    con_agua = evaluar_talud_contrato(_talud_cohesivo(prof_freatico_m=round(z / 2, 3))).valor
+    assert con_agua["agua_grieta_m"] == pytest.approx(z - round(z / 2, 3))
+    bajo = evaluar_talud_contrato(_talud_cohesivo(prof_freatico_m=z + 1.0)).valor
+    assert bajo["agua_grieta_m"] == 0
+
+
+def test_grieta_seca_avisa_que_vale_solo_sin_agua():
+    r = evaluar_talud_contrato(_talud_cohesivo())
+    assert any("SECA" in s and "grieta_llena_agua" in s for s in r.supuestos)
