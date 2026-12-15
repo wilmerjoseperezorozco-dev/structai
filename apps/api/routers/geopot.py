@@ -126,7 +126,10 @@ def endpoint_proctor(request: Request, req: motor_geopot.ProctorRequest, user: A
 @router.post("/laboratorio/suelos/cbr", response_model=motor_geopot.CBRResponse, response_model_exclude_unset=True, summary="CBR de laboratorio (INV E-148) + espesor referencial de pavimento")
 @limiter.limit("30/minute")
 def endpoint_cbr(request: Request, req: motor_geopot.CBRRequest, user: AuthenticatedUser = Depends(get_current_user)):
-    return motor_geopot.analizar_cbr(req)
+    try:
+        return motor_geopot.analizar_cbr(req)
+    except ValueError as e:   # #791: repetición incompleta (una sola carga) u otra entrada no física
+        raise HTTPException(status_code=422, detail=str(e))
 
 
 @router.post("/laboratorio/suelos/granulometria", response_model=motor_geopot.GranulometriaResponse, summary="Granulometría por tamizado (INV E-123 / NTC 77)")
