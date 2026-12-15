@@ -70,3 +70,16 @@ def test_grupo_de_uso_es_obligatorio_869():
     sa = {g: espectro_diseno(EspectroRequest(aa=0.25, av=0.25, perfil_suelo="C", grupo_uso=g)).sa_meseta_g
           for g in ("I", "IV")}
     assert sa["IV"] == pytest.approx(1.5 * sa["I"], abs=1e-4)
+
+
+# ── #838: períodos finitos, no booleanos ──────────────────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("t", [float("nan"), float("inf"), float("-inf"), True, False])
+def test_periodo_no_finito_o_booleano_se_rechaza(t):
+    with pytest.raises(ValidationError):
+        EspectroRequest(aa=0.15, av=0.2, perfil="D", grupo_uso="I", periodos_s=[t])
+
+
+def test_punto_directo_rechaza_nan():
+    from src.espectro import _punto
+    with pytest.raises(ValueError, match="real finito"):
+        _punto(float("nan"), 0.15, 0.2, 1.3, 2.0, 1.0, 4.8)
