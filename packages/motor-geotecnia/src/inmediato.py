@@ -21,9 +21,13 @@ def _finito_pos(nombre: str, v: float) -> None:
 
 
 def _factor_esquina(m: float) -> float:
-    """(1/π)[ln((1+√(m²+1))/m) + m·ln(m+√(m²+1))]: asentamiento en la esquina de un rectángulo flexible, m = L/B."""
+    """(1/π)[ln(m+√(m²+1)) + m·ln((1+√(m²+1))/m)]: asentamiento en la esquina de un rectángulo flexible, m = L/B.
+
+    Integral de Boussinesq sobre la esquina (Steinbrenner; Timoshenko y Goodier). Hasta #798 los dos logaritmos
+    estaban intercambiados: el cuadrado (m = 1) no lo revela y con L/B = 2 el asentamiento salía un 40 % alto.
+    """
     r = math.sqrt(m * m + 1.0)
-    return (math.log((1.0 + r) / m) + m * math.log(m + r)) / math.pi
+    return (math.log(m + r) + m * math.log((1.0 + r) / m)) / math.pi
 
 
 def asentamiento_inmediato_flexible(*, q_kpa: float, B_m: float, L_m: float, es_kpa: float, nu: float,
