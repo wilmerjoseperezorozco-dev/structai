@@ -17,6 +17,7 @@ HIPÓTESIS de investigación (no vienen de la NSR-10):
 from __future__ import annotations
 
 import math
+import dataclasses
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -99,7 +100,7 @@ class Sifonamiento:
     dh_m: float
     flujo_cortado: bool
     gradiente_salida: float | None
-    gradiente_critico: float
+    gradiente_critico: float | None             # None si no hay γsat del estrato (#1098)
     fs_gradiente: float | None
     cabeza_media_prisma_m: float | None
     fs_prisma: float | None
@@ -159,10 +160,13 @@ def revisar_sifonamiento(caso: CasoPantalla, r: ResultadoTablestaca, **kw) -> Si
         # #763: la excavación tiene más carga que el lado retenido; el flujo baja por el lado excavado y sale en el
         # retenido. El modelo (salida en el fondo de la excavación) no representa ese mecanismo: no se evalúa.
         est = caso.estratos[-1]
-        return Sifonamiento(r.empotramiento_m, -dh, False, None, (( est.gamma_sat or est.gamma) - GAMMA_AGUA) / GAMMA_AGUA,
-                            None, None, None, None,
-                            ("flujo invertido (más carga en la excavación que en el lado retenido): el modelo de salida "
-                             "en el fondo no lo representa; sifonamiento NO evaluado (#763)",),
+        # #1098: i_cr = (γsat − γw)/γw exige γsat; con γ (sobre el freático) no se conoce el peso sumergido: no se reporta.
+        ic = (est.gamma_sat - GAMMA_AGUA) / GAMMA_AGUA if est.gamma_sat is not None else None
+        adv = ["flujo invertido (más carga en la excavación que en el lado retenido): el modelo de salida "
+               "en el fondo no lo representa; sifonamiento NO evaluado (#763)"]
+        if ic is None:
+            adv.append("sin γsat del estrato: gradiente crítico no calculado (#1098)")
+        return Sifonamiento(r.empotramiento_m, -dh, False, None, ic, None, None, None, None, tuple(adv),
                             sentido_flujo="excavacion_a_retenido")
     acum, est, bajo = 0.0, caso.estratos[-1], 0
     for e in caso.estratos:
@@ -171,5 +175,11 @@ def revisar_sifonamiento(caso: CasoPantalla, r: ResultadoTablestaca, **kw) -> Si
         if acum <= h + d < acum + e.espesor_m:
             est = e
         acum += e.espesor_m
-    return sifonamiento(d, dh, est.gamma_sat or est.gamma, recorrido_retenido_m=h + d - caso.nf_activo_m,
-                        estratos_bajo_fondo=max(bajo, 1), **kw)
+    res = sifonamiento(d, dh, est.gamma_sat or est.gamma, recorrido_retenido_m=h + d - caso.nf_activo_m,
+                       estratos_bajo_fondo=max(bajo, 1), **kw)
+    if est.gamma_sat is None:
+        # #1098: con γ (menor que γsat) el gradiente crítico y el FS del prisma quedan del lado seguro, pero no son los reales
+        res = dataclasses.replace(res, advertencias=res.advertencias + (
+            "sin γsat del estrato en la punta: i_cr y el FS del prisma se calcularon con γ; quedan del lado seguro pero no "
+            "son los reales: informe γsat (#1098)",))
+    return res
