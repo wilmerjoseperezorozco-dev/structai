@@ -385,8 +385,22 @@ def _normalizar_pregunta_cache(question: str) -> str:
     return _ESPACIOS_MULTIPLES.sub(" ", question.strip().lower())
 
 
+# #193: la clave lleva la versión de los datos de los que salió la respuesta. Antes era solo ruta|pregunta y una
+# corrección del corpus (Decreto 1711, Supía, B.6) seguía sirviendo la respuesta vieja hasta 30 días. La versión es el
+# hash de contenido del índice local horneado en la imagen (#1061): cambia con cualquier texto o embedding nuevo y deja
+# como miss todo lo guardado con el corpus anterior. RAG_CACHE_VERSION permite invalidar a mano cuando se corrige una
+# tabla que no entra en el índice (p. ej. nsr10_apendice_a4_municipios) sin redesplegar.
+RAG_CACHE_VERSION = os.getenv("RAG_CACHE_VERSION", "1")
+
+
+def version_datos_cache() -> str:
+    idx = _indice_local()
+    hd = (getattr(idx, "manifiesto", None) or {}).get("hash_datos") if idx is not None else None
+    return f"m{RAG_CACHE_VERSION}:" + (f"d{hd[:16]}" if hd else "rpc")
+
+
 def _hash_cache(ruta: str, pregunta_normalizada: str) -> str:
-    return hashlib.sha256(f"{ruta}|{pregunta_normalizada}".encode("utf-8")).hexdigest()
+    return hashlib.sha256(f"{version_datos_cache()}|{ruta}|{pregunta_normalizada}".encode("utf-8")).hexdigest()
 
 
 _uso_cache_hoy = {"fecha": None, "hits": 0, "misses": 0, "hits_l1": 0, "hits_l2": 0}
