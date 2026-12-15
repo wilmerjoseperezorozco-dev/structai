@@ -27,6 +27,7 @@ import numpy as np
 
 from .cargador import cargar_motor, modulo_cortante_basal
 from .constantes import GAMMA_CONCRETO_KN_M3
+from .validacion_entradas import exigir_magnitudes_finitas, exigir_positivos
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
@@ -109,6 +110,7 @@ class VientoB6:
     periodo_gf: str = "modelo"         # n1 para Gf: "modelo" (1/T del modelo fisurado) o "cu_ta" (1/(Cu·Ta)); #323 mide la diferencia
 
     def __post_init__(self):
+        exigir_magnitudes_finitas(self)          # #1047: NaN, ±inf y True no pasan las comparaciones de abajo
         if self.v_m_s <= 0 or self.kzt <= 0:
             raise ValueError("V y Kzt deben ser positivos")
         if not 0 < self.amortiguamiento < 0.2:
@@ -196,6 +198,7 @@ class ProyectoEdificio3D:
     costo_obra: Optional[CostoObra3D] = None
 
     def __post_init__(self):
+        exigir_magnitudes_finitas(self)          # #1047
         n = len(self.alturas_piso_m)
         if n < 1 or len(self.columnas_mm) != n or len(self.vigas_mm) != n:
             raise ValueError("Debe haber una columna y una viga por piso (alturas, columnas_mm y vigas_mm de igual longitud)")
