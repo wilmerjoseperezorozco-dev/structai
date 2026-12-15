@@ -734,6 +734,7 @@
       "type": "number"
      },
      "densidad_aparente_kg_m3": {
+      "exclusiveMinimum": 0.0,
       "title": "Densidad Aparente Kg M3",
       "type": "number"
      },
@@ -953,6 +954,7 @@
    "AnalisisAguaInput": {
     "properties": {
      "cloruros_mg_l": {
+      "minimum": 0.0,
       "title": "Cloruros Mg L",
       "type": "number"
      },
@@ -979,18 +981,23 @@
       "title": "Observaciones"
      },
      "ph": {
+      "maximum": 14.0,
+      "minimum": 0.0,
       "title": "Ph",
       "type": "number"
      },
      "solidos_disueltos_mg_l": {
+      "minimum": 0.0,
       "title": "Solidos Disueltos Mg L",
       "type": "number"
      },
      "solidos_totales_mg_l": {
+      "minimum": 0.0,
       "title": "Solidos Totales Mg L",
       "type": "number"
      },
      "sulfatos_mg_l": {
+      "minimum": 0.0,
       "title": "Sulfatos Mg L",
       "type": "number"
      },
@@ -5004,16 +5011,19 @@
    "DimensionesPrefabricadoInput": {
     "properties": {
      "altura_mm": {
+      "exclusiveMinimum": 0.0,
       "title": "Altura Mm",
       "type": "number"
      },
      "espesor_mm": {
+      "exclusiveMinimum": 0.0,
       "title": "Espesor Mm",
       "type": "number"
      },
      "espesor_pared_mm": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -5025,6 +5035,7 @@
      "espesor_tabique_mm": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -5034,6 +5045,7 @@
       "title": "Espesor Tabique Mm"
      },
      "longitud_mm": {
+      "exclusiveMinimum": 0.0,
       "title": "Longitud Mm",
       "type": "number"
      }
@@ -9975,9 +9987,16 @@
       "title": "Fabricante"
      },
      "libre_cloruros": {
-      "default": true,
-      "title": "Libre Cloruros",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Declaración escrita del fabricante; null = no declarado (no evaluado, #827)",
+      "title": "Libre Cloruros"
      },
      "nombre": {
       "title": "Nombre",
@@ -10075,14 +10094,28 @@
       "$ref": "#/components/schemas/PresentacionPigmento"
      },
      "resistencia_alcalina": {
-      "default": true,
-      "title": "Resistencia Alcalina",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Con informe de ensayo o certificado; null = no evaluada (#911)",
+      "title": "Resistencia Alcalina"
      },
      "resistencia_intemperie": {
-      "default": true,
-      "title": "Resistencia Intemperie",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Con informe de ensayo o certificado; null = no evaluada (#911)",
+      "title": "Resistencia Intemperie"
      },
      "tipo": {
       "$ref": "#/components/schemas/TipoPigmento"
@@ -10247,6 +10280,7 @@
       "type": "string"
      },
      "numero_especimenes": {
+      "minimum": 1.0,
       "title": "Numero Especimenes",
       "type": "integer"
      },
@@ -10254,6 +10288,7 @@
       "$ref": "#/components/schemas/ResultadosEnsayoInput"
      },
      "tamano_lote": {
+      "minimum": 1.0,
       "title": "Tamano Lote",
       "type": "integer"
      },
@@ -10404,6 +10439,7 @@
       "type": "number"
      },
      "densidad_aparente_kg_m3": {
+      "exclusiveMinimum": 0.0,
       "title": "Densidad Aparente Kg M3",
       "type": "number"
      },
@@ -10480,6 +10516,7 @@
       "$ref": "#/components/schemas/AgregadoLivianoInput"
      },
      "densidad_aparente_kg_m3": {
+      "exclusiveMinimum": 0.0,
       "title": "Densidad Aparente Kg M3",
       "type": "number"
      },
