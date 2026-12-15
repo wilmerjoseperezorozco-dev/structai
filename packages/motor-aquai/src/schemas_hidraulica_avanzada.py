@@ -67,7 +67,7 @@ class ManningResponse(BaseModel):
     relacion_tirante_d_D: float         = Field(description="d/D — relación de tirante real")
     velocidad_real_ms: float            = Field(description="Velocidad real en el tubo (m/s)")
     cumple_velocidad_min: bool          = Field(description="V ≥ 0.45 m/s (autolimpieza RAS D.3.5)")
-    cumple_velocidad_max: bool          = Field(description="V ≤ 3.0 m/s (PVC/HDPE) o 5.0 m/s (concreto), límites del material del motor")
+    cumple_velocidad_max: bool          = Field(description="V ≤ límite del material del motor Y ≤ máximo de la Res. 0330/2017 Art. 142 (5 m/s, o la excepción acreditada hasta el tope absoluto); coherente con verificaciones_normativas (#1058)")
     cumple_tirante: bool                = Field(description="d/D ≤ relacion_tirante_max")
     estado_seleccion: Literal["cumple_capacidad_y_tirante", "sin_diametro_que_cumpla_tirante",
                               "capacidad_insuficiente"] = Field(
