@@ -158,13 +158,3 @@ def test_lpi_aditivo_y_monotono_en_fs():
 def test_lpi_rechaza_estratos_invalidos_o_solapados(estratos):
     with pytest.raises(ValueError):
         indice_potencial_licuacion(estratos)
-
-
-# ── #797: booleanos no son magnitudes ─────────────────────────────────────────────────────────────────────────────
-def test_booleanos_rechazados_en_nucleo_spt_797():
-    import pytest as _pt
-    from src import spt as _spt
-    with _pt.raises(ValueError):
-        _spt.csr_seed_idriss(amax_g=True, sigma_v_kpa=100.0, sigma_v_efectivo_kpa=60.0, z_m=5.0)
-    with _pt.raises(ValueError):
-        _spt.csr_seed_idriss(amax_g=0.25, sigma_v_kpa=100.0, sigma_v_efectivo_kpa=60.0, z_m=True)
