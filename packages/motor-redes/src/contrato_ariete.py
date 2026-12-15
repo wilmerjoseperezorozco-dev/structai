@@ -63,8 +63,11 @@ def ariete_contrato(s: SolicitudAriete) -> ResultadoMotor:
     borde, notas = False, []
     if r["cavitacion"]:
         borde = True
-        notas.append(f"Cavitación: la carga mínima ({min(r['envolvente']['h_min_m']):.1f} m) baja de la carga de "
-                     f"vapor ({r['h_vapor_m']:.1f} m): el modelo no simula separación de columna y los resultados posteriores no son válidos.")
+        pc = r["primera_cavitacion"]
+        notas.append(f"Cavitación: la carga llega a la de vapor ({r['h_vapor_m']:.1f} m) en t = {pc['t_s']:.3f} s, a "
+                     f"x = {pc['x_m']:.0f} m del embalse. El modelo no simula separación de columna: la simulación se detiene "
+                     "ahí, la envolvente y las series valen solo hasta ese instante y el pico reportado es una COTA INFERIOR "
+                     "(el colapso de la cavidad puede producir una sobrepresión mayor; #968).")
     if _BANDA_CRITICA[0] * r["tiempo_critico_s"] <= s.t_cierre_s <= _BANDA_CRITICA[1] * r["tiempo_critico_s"]:
         borde = True
         notas.append("El tiempo de cierre está cerca del tiempo crítico 2L/a: el pico depende mucho de la ley de cierre real.")
