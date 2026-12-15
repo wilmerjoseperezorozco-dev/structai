@@ -8055,6 +8055,17 @@
       "title": "Caudal Diseno M3S",
       "type": "number"
      },
+     "conformidad_periodo_retorno": {
+      "default": "no_evaluada",
+      "description": "Tabla 16 (Res. 0330 Art. 135): no_evaluada si no se dio tipo_tramo (#742)",
+      "enum": [
+       "cumple",
+       "no_cumple",
+       "no_evaluada"
+      ],
+      "title": "Conformidad Periodo Retorno",
+      "type": "string"
+     },
      "criterio_periodo_retorno": {
       "anyOf": [
        {
@@ -24600,7 +24611,7 @@
       "type": "string"
      },
      "estado": {
-      "description": "cumple | no_cumple | requiere_criterio",
+      "description": "cumple | no_cumple | requiere_criterio | no_evaluado (falta el dato para aplicar la regla)",
       "title": "Estado",
       "type": "string"
      },
