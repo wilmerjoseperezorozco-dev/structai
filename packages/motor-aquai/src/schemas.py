@@ -227,7 +227,7 @@ class VerificacionNormativa(BaseModel):
     """Resultado de una regla de la Resolución 0330/2017. 'requiere_criterio' = la norma habilita una excepción que decide el diseñador."""
     regla: str
     fuente: str
-    estado: str = Field(description="cumple | no_cumple | requiere_criterio")
+    estado: str = Field(description="cumple | no_cumple | requiere_criterio | no_evaluado (falta el dato para aplicar la regla)")
     detalle: str
 
 
@@ -239,6 +239,8 @@ class HidrologiaResponse(BaseModel):
     advertencias_tc: list[str] = Field(default_factory=list, description="Extrapolación del método de Tc fuera de su rango de calibración (#1090)")
     intensidad_mm_h: float          = Field(description="Intensidad de diseño I (mm/h) con la curva del TR APLICADO")
     periodo_retorno_solicitado_anos: Optional[int] = Field(default=None, description="TR pedido por el usuario (#843)")
+    conformidad_periodo_retorno: Literal["cumple", "no_cumple", "no_evaluada"] = Field(
+        default="no_evaluada", description="Tabla 16 (Res. 0330 Art. 135): no_evaluada si no se dio tipo_tramo (#742)")
     periodo_retorno_aplicado_anos: Optional[int] = Field(default=None, description="TR de la curva IDF realmente usada: el tabulado igual o inmediato superior (#843)")
     criterio_periodo_retorno: Optional[str] = Field(default=None, description="Regla de selección cuando el TR aplicado difiere del solicitado (#843)")
     caudal_diseno_m3s: float        = Field(description="Caudal de diseño Q (m³/s) — Método Racional")

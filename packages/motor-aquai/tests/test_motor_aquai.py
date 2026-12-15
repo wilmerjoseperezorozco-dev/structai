@@ -634,3 +634,20 @@ def test_descenso_aritmetico_que_lleva_a_cero_se_rechaza():
 
 def test_descenso_valido_se_proyecta():
     assert _pob(-0.01, MetodoPoblacion.GEOMETRICO).poblacion_diseno == round(10_000 * 0.99 ** 20)
+
+
+# ── #742: la conformidad del TR con la Tabla 16 siempre se declara ─────────────────────────────────────────────────
+def test_sin_tipo_tramo_la_conformidad_del_tr_queda_no_evaluada():
+    r = calcular_hidrologia(HidrologiaRequest(periodo_retorno=25, acepta_idf_referencial=True, **_BASE_HIDRO))
+    assert r.conformidad_periodo_retorno == "no_evaluada"
+    v = [x for x in r.verificaciones_normativas if x.regla == "periodo_retorno_minimo"]
+    assert len(v) == 1 and v[0].estado == "no_evaluado" and "tipo_tramo" in v[0].detalle
+
+
+@pytest.mark.parametrize("tr, esperado", [(5, "no_cumple"), (10, "cumple"), (25, "cumple")])
+def test_con_tipo_tramo_la_conformidad_sigue_a_la_tabla_16(tr, esperado):
+    from src.verificador_res0330 import TABLA_16
+    tramo = next(k for k, (_, m) in TABLA_16.items() if m == 10)
+    r = calcular_hidrologia(HidrologiaRequest(periodo_retorno=tr, acepta_idf_referencial=True, tipo_tramo=tramo,
+                                              **_BASE_HIDRO))
+    assert r.conformidad_periodo_retorno == esperado

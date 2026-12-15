@@ -206,8 +206,9 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
                                "variacion_caudal_pct": round((q_s / Q_m3s - 1.0) * 100.0, 2)}
 
     verificaciones = [verificar_metodo_racional(A_ha)]
-    if req.tipo_tramo is not None:
-        verificaciones.append(verificar_periodo_retorno(TR, req.tipo_tramo))
+    v_tr = verificar_periodo_retorno(TR, req.tipo_tramo)          # #742: siempre presente, «no_evaluado» sin tramo
+    verificaciones.append(v_tr)
+    conformidad_tr = {"cumple": "cumple", "no_cumple": "no_cumple"}.get(v_tr.estado, "no_evaluada")
 
     nota_region = NOTAS_REGIONALES.get(region, "")
     if advertencia_cuenca:
@@ -221,6 +222,7 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
         advertencias_tc=adv_tc,
         intensidad_mm_h=I,
         periodo_retorno_solicitado_anos=TR,
+        conformidad_periodo_retorno=conformidad_tr,
         periodo_retorno_aplicado_anos=TR_aplicado,
         criterio_periodo_retorno=criterio_tr,
         caudal_diseno_m3s=round(Q_m3s, 5),
