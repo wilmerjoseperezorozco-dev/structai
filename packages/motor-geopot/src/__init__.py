@@ -74,6 +74,7 @@ def analizar_cbr(req: CBRRequest) -> dict:
     cbr = EnsayoCBR(
         id_muestra=req.id_muestra, carga_254_kN=req.carga_254_kN, carga_508_kN=req.carga_508_kN,
         densidad_seca=req.densidad_seca, humedad_pct=req.humedad_pct, condicion=req.condicion,
+        carga_254_repeticion_kN=req.carga_254_repeticion_kN, carga_508_repeticion_kN=req.carga_508_repeticion_kN,
     )
     resultado = cbr.resumen()
     if req.esal_millones is not None:

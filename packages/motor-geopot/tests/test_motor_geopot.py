@@ -226,12 +226,12 @@ def test_cbr_formula_directa():
     cbr = EnsayoCBR(id_muestra="CBR-01", carga_254_kN=5.2, carga_508_kN=7.8, densidad_seca=1.90, humedad_pct=11.5)
     assert cbr.cbr_254 == pytest.approx(round(5.2 / 13.34 * 100, 1))
     assert cbr.cbr_508 == pytest.approx(round(7.8 / 20.01 * 100, 1))
-    assert cbr.cbr_diseno == max(cbr.cbr_254, cbr.cbr_508)
+    assert cbr.cbr_diseno == cbr.cbr_254 and cbr.criterio_cbr == "2.54mm"   # #791: 2,54 mm salvo repetición
 
 
 def test_cbr_clasificacion_subrasante_limites():
     def cbr_con(carga_254):
-        return EnsayoCBR(id_muestra="X", carga_254_kN=carga_254, carga_508_kN=0, densidad_seca=1.8, humedad_pct=10)
+        return EnsayoCBR(id_muestra="X", carga_254_kN=carga_254, carga_508_kN=0.01, densidad_seca=1.8, humedad_pct=10)
 
     assert "MUY MALA" in cbr_con(13.34 * 0.02).clasificacion_subrasante     # cbr ~2 < 3
     assert "EXCELENTE" in cbr_con(13.34 * 0.35).clasificacion_subrasante    # cbr ~35 >= 30
