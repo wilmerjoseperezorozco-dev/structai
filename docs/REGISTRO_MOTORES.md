@@ -17,7 +17,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `estructural` | `motor-estructural` | ? | ? | sí | ? | 32 / 0 | sí | POST /estructural/analizar-nudo, POST /estructural/inspeccion-estribos |
 | `exploracion` | `motor-exploracion` | ? | ? | sí | ? | 27 / 6 | sí | POST /exploracion/pre-diseno |
 | `geotecnia` | `motor-geotecnia` | sí | sí | sí | no | 136 / 13 | sí | POST /geotecnia/asentamiento, POST /geotecnia/portante, POST /geotecnia/asentamiento-total, POST /geotecnia/diferencial, POST /geotecnia/multicapa, POST /geotecnia/asentamiento-montecarlo, POST /geotecnia/portante-excentrica |
-| `licuacion` | `motor-licuacion` | ? | ? | sí | no | 74 / 8 | sí | POST /licuacion/spt |
+| `licuacion` | `motor-licuacion` | ? | ? | sí | no | 78 / 8 | sí | POST /licuacion/spt |
 | `orquestador_api` | `orquestador` | ? | ? | sí | ? | 232 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto |
 | `pilotes` | `motor-pilotes` | ? | ? | sí | ? | 66 / 5 | sí | POST /pilotes/capacidad, POST /pilotes/asentamiento |
 | `redes` | `motor-redes` | sí | sí | sí | no | 105 / 11 | sí | POST /redes/permanente, POST /redes/periodo, POST /redes/ariete |
