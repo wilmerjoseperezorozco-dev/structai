@@ -34,6 +34,10 @@ from motor_concreto.losa_dos_direcciones import SolicitudLosaDosDirecciones, los
 from motor_concreto.columna_biaxial import SolicitudColumnaBiaxial, columna_biaxial  # noqa: E402
 import motor_concreto.schemas_salida as sal  # noqa: E402
 from motor_concreto.contrato_despiece import ResultadoDespiece, SolicitudDespiece, despiece_contrato  # noqa: E402
+from motor_concreto.contrato_contencion import (  # noqa: E402
+    ResultadoPantallaMultinivel, ResultadoTablestaca, ResultadoVecinos, SolicitudPantallaMultinivel, SolicitudTablestaca,
+    SolicitudVecinos, pantalla_multinivel_contrato, tablestaca_contrato, vecinos_contrato,
+)
 
 router = APIRouter(prefix="/concreto", tags=["Concreto y excavación"])
 
@@ -126,5 +130,39 @@ def endpoint_despiece(request: Request, req: SolicitudDespiece, user: Authentica
     """Compara el corte a conveniencia (primer ajuste) con el corte planificado (ILP) y dice cuánto acero se ahorra."""
     try:
         return despiece_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/tablestaca", response_model=ResultadoTablestaca,
+             summary="Tablestaca o pantalla en voladizo o con un apoyo, con estratos, freático, sifonamiento y falla de fondo (NSR-10 H.5)")
+@limiter.limit("20/minute")
+def endpoint_tablestaca(request: Request, req: SolicitudTablestaca, user: AuthenticatedUser = Depends(get_current_user)):
+    """`fs_pasivo`, `factorizar` y `factor_longitud` son obligatorios: la NSR-10 no los fija. Sifonamiento si hay agua a
+    los dos lados; falla de fondo (Ec. H.5.1-2) si se declara Su."""
+    try:
+        return tablestaca_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/pantalla-multinivel", response_model=ResultadoPantallaMultinivel,
+             summary="Pantalla con varios apoyos: envolvente aparente, cargas en puntales o anclajes, etapas y anclaje (NSR-10 H.5.1.2)")
+@limiter.limit("20/minute")
+def endpoint_pantalla_multinivel(request: Request, req: SolicitudPantallaMultinivel,
+                                 user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return pantalla_multinivel_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/excavacion-vecinos", response_model=ResultadoVecinos,
+             summary="Asentamiento del vecino de una excavación: envolvente empírica, tamizado y distorsión (NSR-10 H.5.1.3.2)")
+@limiter.limit("30/minute")
+def endpoint_excavacion_vecinos(request: Request, req: SolicitudVecinos, user: AuthenticatedUser = Depends(get_current_user)):
+    """Envolvente empírica (FHWA GEC 4), no una predicción: orienta la instrumentación y el monitoreo."""
+    try:
+        return vecinos_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
