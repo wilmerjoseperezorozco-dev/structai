@@ -56,8 +56,37 @@ def fc_minimo_nsr10(zona_sismica: str, capacidad_disipacion: Optional[str] = Non
     else:
         valor, numeral = FC_MIN_DMO_DES_MPA, "C.21.1.4.2"
         motivo = f"Capacidad {capacidad} ({origen}): f'c ≥ 21 MPa."
+    # #1162: sin capacidad declarada en zona baja el mínimo depende de un dato que falta (17 MPa si DMI, 21 si DMO/DES).
+    depende = not declarada and capacidad == "DMI" and not muros_carga_hasta_3_pisos
     return {"fc_min_MPa": valor, "numeral": numeral, "capacidad_disipacion": capacidad,
-            "capacidad_declarada": declarada, "motivo": motivo}
+            "capacidad_declarada": declarada, "motivo": motivo, "depende_de_capacidad": depende,
+            "excepcion_muros_declarada_por_usuario": bool(muros_carga_hasta_3_pisos)}
+
+
+def validar_fc(nombre: str, fc) -> float:
+    """#710: f'c debe ser un número finito y > 0. Cero o negativo es una entrada inválida, no un f'c "bajo el mínimo"
+    que se eleva."""
+    if isinstance(fc, bool) or not isinstance(fc, (int, float)) or not math.isfinite(fc) or fc <= 0:
+        raise ValueError(f"{nombre} debe ser un número finito y > 0 MPa; se recibió {fc!r}")
+    return float(fc)
+
+
+def estado_minimo_nsr10(fc_MPa: float, criterio: dict) -> str:
+    """'cumple' | 'no_cumple' | 'no_evaluable' del mínimo de f'c (#1162). Con la capacidad sin declarar en zona baja,
+    solo se concluye si el resultado no depende de ella: f'c ≥ 21 MPa cumple con cualquier sistema y f'c < 17 MPa no
+    cumple con ninguno; entre ambos el mínimo NO es evaluable."""
+    if criterio.get("depende_de_capacidad"):
+        if fc_MPa >= FC_MIN_DMO_DES_MPA:
+            return "cumple"
+        if fc_MPa < FC_MIN_GENERAL_MPA:
+            return "no_cumple"
+        return "no_evaluable"
+    return "cumple" if fc_MPa >= criterio["fc_min_MPa"] else "no_cumple"
+
+
+NOTA_MINIMO_NO_EVALUABLE = ("Mínimo NSR-10 de f'c NO EVALUABLE: sin capacidad de disipación declarada, en zona baja rige "
+                            "17 MPa (C.5.1.1) si el sistema es DMI y 21 MPa (C.21.1.4.2) si es DMO o DES. Declare la "
+                            "capacidad.")
 
 # ─── Dataclasses ──────────────────────────────────────────────────────────────
 
@@ -158,7 +187,7 @@ class AnalisisConcreto:
         capacidad_disipacion: Optional[str] = None,
         muros_carga_hasta_3_pisos: bool = False,
     ):
-        self.fc_diseno = fc_diseno_MPa
+        self.fc_diseno = validar_fc("fc_diseno_MPa", fc_diseno_MPa)
         self.zona_sismica = zona_sismica.upper()
         self.fc_minimo = fc_minimo_nsr10(self.zona_sismica, capacidad_disipacion, muros_carga_hasta_3_pisos)  # #1008
         self.proyecto = proyecto
@@ -282,6 +311,8 @@ class AnalisisConcreto:
 
         if not cils_28:
             resultado["criterio_2_ok"] = None
+            resultado["aceptacion_ensayos_c5633"] = "no_evaluable"
+            resultado["estado_minimo_nsr10"] = estado_minimo_nsr10(self.fc_diseno, self.fc_minimo)
             resultado["veredicto"] = "SIN ENSAYOS A 28 DÍAS"
             # Proyectar desde edades tempranas
             for edad in [7, 14, 3]:
@@ -291,7 +322,7 @@ class AnalisisConcreto:
                         "desde_edad": edad,
                         "fc_proyectado_MPa": proy,
                         "cumple_diseno": proy >= self.fc_diseno,
-                        "cumple_nsr10": proy >= fc_min_nsr,
+                        "cumple_nsr10": {"cumple": True, "no_cumple": False}.get(estado_minimo_nsr10(proy, self.fc_minimo)),
                     }
                     if proy < self.fc_diseno:
                         resultado["veredicto"] = "PROYECCION BAJO fc_DISENO — Monitorear"
@@ -327,11 +358,18 @@ class AnalisisConcreto:
                 resultado["fallas"].append(
                     f"C.5.6.3.3(b): ensayo {e['muestra']} = {e['fc_MPa']:.2f} MPa < {limite:.2f} MPa (ver C.5.6.5: núcleos)")
 
-        # Verificar mínimo NSR-10
-        if self.fc_diseno < fc_min_nsr:
+        # Aceptación de ENSAYOS (C.5.6.3.3) aparte del mínimo normativo de f'c (C.5.1.1 / C.21.1.4.2) (#1162)
+        resultado["aceptacion_ensayos_c5633"] = (
+            "no_cumple" if resultado["fallas"] else "no_evaluable" if not fc or resultado["criterio_1_ok"] is None
+            else "cumple")
+        estado_min = estado_minimo_nsr10(self.fc_diseno, self.fc_minimo)
+        resultado["estado_minimo_nsr10"] = estado_min
+        if estado_min == "no_cumple":
             resultado["fallas"].append(
                 f"NSR-10: fc_diseño {self.fc_diseno} MPa < mínimo zona {self.zona_sismica} ({fc_min_nsr} MPa)"
             )
+        elif estado_min == "no_evaluable":
+            resultado["notas"].append(NOTA_MINIMO_NO_EVALUABLE)
 
         if resultado["fallas"]:
             resultado["veredicto"] = "NO CONFORME — Requiere acción correctiva"
@@ -340,8 +378,13 @@ class AnalisisConcreto:
         elif resultado["criterio_1_ok"] is None:
             resultado["veredicto"] = (f"SIN FALLAS EN (b), (a) NO EVALUABLE — {len(fc)} ensayo(s), "
                                       f"f'c promedio {sum(fc) / len(fc):.2f} MPa")
+        elif estado_min == "no_evaluable":
+            resultado["veredicto"] = (f"ENSAYOS CONFORMES C.5.6.3.3 — {len(fc)} ensayos, f'c promedio "
+                                      f"{sum(fc) / len(fc):.2f} MPa; MÍNIMO NSR-10 NO EVALUABLE (declare la capacidad)")
         else:
             resultado["veredicto"] = f"CONFORME — {len(fc)} ensayos, f'c promedio {sum(fc) / len(fc):.2f} MPa"
+        if estado_min == "no_evaluable" and not resultado["veredicto"].startswith(("NO CONFORME", "ENSAYOS CONFORMES")):
+            resultado["veredicto"] += " | mínimo NSR-10 no evaluable (declare la capacidad)"
 
         return resultado
 
