@@ -52,7 +52,7 @@ const PREGUNTAS: { p: string; r: React.ReactNode }[] = [
   },
   {
     p: "¿De dónde salen los precios de los APU?",
-    r: "Del catálogo Construdata 2026 para Barranquilla. Cada precio trae un intervalo de confianza del 90 %; en otras ciudades conviene ajustarlo a los precios locales.",
+    r: "Del catálogo Construdata 2026 para Barranquilla. Cada precio trae la banda P5–P95 de una simulación Monte Carlo, que muestra cuánto varía el precio si cambian los rendimientos, los precios y las cantidades dentro de rangos supuestos (no es un intervalo de confianza). En otras ciudades conviene ajustarlo a los precios locales.",
   },
   {
     p: "Pagué Pro y sigo en Gratis",

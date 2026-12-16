@@ -14,10 +14,24 @@ if _RUTA not in sys.path:
 
 from contrato_motor import ResultadoMotor  # noqa: E402
 
+from .engine import MotorAPU  # noqa: E402
 from .models import APUResult  # noqa: E402
+
+# #751: P05–P95 es la banda central del 90 % de la distribución simulada del PU, no un intervalo de confianza.
+NOTA_BANDA_P05_P95 = (
+    "P05–P95: intervalo central que cubre el 90 % de la distribución simulada del PU (Monte Carlo, N = {n}). No es un "
+    "intervalo de confianza: refleja solo las variaciones supuestas de rendimientos, precios y cantidades (normales, "
+    "independientes, con COV por defecto que son hipótesis, no calibradas con datos de obra) y no incluye la "
+    "incertidumbre de esas distribuciones. Error de Monte Carlo de la media ≈ σ/√N = {emc:,.0f} COP."
+)
 
 _ADV_CATALOGO = ["Los precios son del catálogo de Barranquilla; otras ciudades requieren ajuste (docs/motores.json).",
                  "El ítem «Cemento Gris» del catálogo mezcla unidades (#105)."]
+
+
+def _nota_banda(r: APUResult) -> str:
+    n = MotorAPU.N_SIMULATIONS
+    return NOTA_BANDA_P05_P95.format(n=n, emc=r.pu_std / n ** 0.5)
 
 
 def resultados_con_contrato(r: APUResult, cantidad: float) -> dict[str, ResultadoMotor]:
@@ -38,8 +52,8 @@ def resultados_con_contrato(r: APUResult, cantidad: float) -> dict[str, Resultad
             referencia_normativa=ref, supuestos=base, en_borde_dominio=False, advertencias=list(_ADV_CATALOGO)),
         "precio_unitario": ResultadoMotor(
             valor={"pu_cop": round(r.precio_unitario, 2), "p05_cop": round(r.pu_p05, 2), "p95_cop": round(r.pu_p95, 2)},
-            unidad_si=f"COP/{unidad}", ecuacion=f"PU = CD unitario × (1 + A + I + U); {aiu_txt}; IC90 por Monte Carlo",
-            referencia_normativa=ref, supuestos=base + [f"AIU por defecto del motor: {aiu_txt}"],
+            unidad_si=f"COP/{unidad}", ecuacion=f"PU = CD unitario × (1 + A + I + U); {aiu_txt}; banda P05–P95 de la distribución simulada (Monte Carlo)",
+            referencia_normativa=ref, supuestos=base + [f"AIU por defecto del motor: {aiu_txt}", _nota_banda(r)],
             en_borde_dominio=ic_ancho > 0.5,
             advertencias=list(_ADV_CATALOGO) + ["El AIU real depende del contrato; el del motor es un valor por defecto."]
             + (["El intervalo P05–P95 supera el 50 % del PU: el precio es muy incierto."] if ic_ancho > 0.5 else [])),

@@ -33,7 +33,9 @@ class MotorAPU:
       - Rendimientos Equipo ~ N(μ, σ=μ×var_rend)
       - Precios materiales ~ N(μ, σ=μ×var_precio)
       - Cantidades ~ N(μ, σ=μ×var_cant)
-      - N=5000 simulaciones → IC 90% = [P5, P95]
+      - N=5000 simulaciones → [P5, P95] = intervalo central que cubre el 90 % de la distribución SIMULADA del PU.
+        No es un intervalo de confianza (#751): describe la dispersión que producen las variaciones supuestas de las
+        entradas (hipótesis, no calibradas), no la incertidumbre sobre la media ni el error de Monte Carlo.
     """
 
     N_SIMULATIONS = 5_000

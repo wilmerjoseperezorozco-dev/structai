@@ -228,10 +228,12 @@
       "type": "number"
      },
      "pu_p05": {
+      "description": "P05 de la distribución simulada del PU (no es un límite de confianza, #751)",
       "title": "Pu P05",
       "type": "number"
      },
      "pu_p95": {
+      "description": "P95 de la distribución simulada del PU (no es un límite de confianza, #751)",
       "title": "Pu P95",
       "type": "number"
      },
@@ -298,10 +300,12 @@
       "type": "string"
      },
      "ic90_inf": {
+      "description": "P05 de la distribución simulada del PU (Monte Carlo); el nombre es histórico: no es un intervalo de confianza (#751)",
       "title": "Ic90 Inf",
       "type": "number"
      },
      "ic90_sup": {
+      "description": "P95 de la distribución simulada del PU (Monte Carlo); el nombre es histórico: no es un intervalo de confianza (#751)",
       "title": "Ic90 Sup",
       "type": "number"
      },

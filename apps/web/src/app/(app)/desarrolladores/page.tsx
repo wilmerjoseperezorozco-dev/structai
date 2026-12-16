@@ -22,7 +22,7 @@ const CASOS = [
   },
   {
     titulo: "Ver el catálogo de APU",
-    texto: "Lista las actividades con su precio unitario, el intervalo de confianza del 90 % y la norma de referencia. No necesita token ni gasta cupo.",
+    texto: "Lista las actividades con su precio unitario, la banda P5–P95 de la simulación Monte Carlo y la norma de referencia. No necesita token ni gasta cupo.",
     codigo: `curl ${BASE}/apu/list`,
   },
   {
