@@ -237,7 +237,7 @@
    "pruebas": 121,
    "despliegue_verificado": false,
    "limites": [
-    "Sin endpoint: espera la verificación de la fase F0 por el responsable del proyecto (#336).",
+    "Solo la hidráulica tiene endpoint, con alcance tipado: no incluye la verificación de resistencia al fuego ni la de los Títulos J y K hasta que el responsable del proyecto cierre las 6 celdas pendientes de la fase F0 (#336).",
     "Los precios reales no viajan con el repositorio."
    ]
   },
