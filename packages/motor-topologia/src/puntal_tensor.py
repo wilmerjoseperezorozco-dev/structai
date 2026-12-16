@@ -18,8 +18,13 @@ Abstenciones (nunca «cumple»): cercha hiperestática o inestable (el sistema d
 anclaje de los tensores (C-A.4.3), el refuerzo transversal de C-A.3.3 cuando se usa βs = 0,75 y las dimensiones de las
 zonas nodales extendidas. `cumple_lo_verificado` habla solo de lo verificado.
 
-La geometría la propone el catálogo (`viga_alta_carga_concentrada`) o la optimización topológica (F2b), y el ingeniero
-la puede editar: el verificador no la cambia. Estado CANDIDATA, sin endpoint hasta la F4 de #1195.
+Los «apoyos» que son la unión con una columna o el corte hacia una región-B (C-A.2.1) se declaran sin cara de apoyo y
+quedan en pendientes; las barras de fuerza nula (estabilizadoras) no cuentan en C-A.2.5 ni en el tipo de nodo.
+
+La geometría la propone el catálogo o la optimización topológica (F2b), y el ingeniero la puede editar: el verificador
+no la cambia. Catálogo (F2a): `viga_alta_carga_concentrada`, `viga_alta_carga_distribuida`, `mensula_corta` (C.11.8
+solo como advertencia), `extremo_rebajado` (solo el subsistema con colgante), `encepado_dos_pilotes` (C.15.5.3) y
+`encepado_cuatro_pilotes`, que se abstiene (cercha 3D). Estado CANDIDATA, sin endpoint hasta la F4 de #1195.
 """
 from __future__ import annotations
 
@@ -56,6 +61,9 @@ class Barra:
 class Apoyo:
     restriccion: Literal["fijo", "rodillo"]   # rodillo: solo reacción vertical
     ancho_mm: float                            # largo de la placa o del apoyo en el plano (cara de la zona nodal)
+    # False: el «apoyo» es la unión con una columna o el corte hacia una región-B adyacente (C-A.2.1), no una placa;
+    # no tiene cara de apoyo que verificar por C-A.5 y queda en pendientes.
+    cara_de_apoyo: bool = True
 
 
 @dataclass(frozen=True)
@@ -205,12 +213,17 @@ def verificar(m: ModeloPuntalTensor) -> ResultadoPuntalTensor:
         if b.tipo == "tensor" and fb.fuerza_kn < -_TOL_FUERZA_KN:
             return _abstencion(f"la barra {b.i}-{b.j} se declaró tensor y sale en compresión ({fb.fuerza_kn:.1f} kN)",
                                fuerzas, reac)
-    tensores_en = {n: [b for b in m.barras if b.tipo == "tensor" and n in (b.i, b.j)] for n in m.nodos}
+    # Barras de fuerza nula (p. ej. la diagonal que vuelve isostático un arco simétrico): no existen físicamente bajo
+    # esta carga; no cuentan en el tipo de nodo ni en el ángulo de C-A.2.5, y se declaran en pendientes.
+    escala = max([1.0] + [abs(x.fuerza_kn) for x in fuerzas])
+    nula = {id(b) for b, fb in zip(m.barras, fuerzas) if abs(fb.fuerza_kn) <= max(_TOL_FUERZA_KN, 1e-9 * escala)}
+    tensores_en = {n: [b for b in m.barras if b.tipo == "tensor" and n in (b.i, b.j) and id(b) not in nula]
+                   for n in m.nodos}
     tipo_nodo = {n: ("CCC" if not t else "CCT" if len(t) == 1 else "CTT") for n, t in tensores_en.items()}
     beta_n = {n: (BETA_N[len(t)] if len(t) < 2 else BETA_N_DOS_O_MAS) for n, t in tensores_en.items()}
     # C-A.2.5
     for n in m.nodos:
-        pun = [b for b in m.barras if b.tipo == "puntal" and n in (b.i, b.j)]
+        pun = [b for b in m.barras if b.tipo == "puntal" and n in (b.i, b.j) and id(b) not in nula]
         for p in pun:
             for t in tensores_en[n]:
                 ang = _angulo_entre(m, n, p, t)
@@ -224,6 +237,8 @@ def verificar(m: ModeloPuntalTensor) -> ResultadoPuntalTensor:
     fc, b_mm = m.fc_mpa, m.espesor_mm
     for b, fb in zip(m.barras, fuerzas):
         Fu = abs(fb.fuerza_kn)
+        if id(b) in nula:
+            continue
         if b.tipo == "puntal":
             bs = BETA_S[b.tipo_puntal] * (m.lambda_concreto if b.tipo_puntal in _BETA_S_CON_LAMBDA else 1.0)
             for extremo, w in ((b.i, b.ancho_i_mm), (b.j, b.ancho_j_mm)):
@@ -238,7 +253,11 @@ def verificar(m: ModeloPuntalTensor) -> ResultadoPuntalTensor:
             verifs.append(Verificacion(f"Tensor {b.i}-{b.j}", Fu, cap, "kN", Fu <= cap, "C-A.4.1, C-A-6, C.9.3.2.6",
                                        f"Ats = {b.area_acero_mm2:.0f} mm², fy = {m.fy_mpa:g} MPa"))
     # C-A.5: caras de apoyo y de carga
+    sin_cara = []
     for n, a in m.apoyos.items():
+        if not a.cara_de_apoyo:
+            sin_cara.append(n)
+            continue
         Rn = math.hypot(*reac[n])
         cap = PHI * 0.85 * beta_n[n] * fc * a.ancho_mm * b_mm / 1e3
         verifs.append(Verificacion(f"Zona nodal del apoyo {n} (cara de apoyo)", Rn, cap, "kN", Rn <= cap,
@@ -249,6 +268,14 @@ def verificar(m: ModeloPuntalTensor) -> ResultadoPuntalTensor:
         verifs.append(Verificacion(f"Zona nodal de la carga {n} (cara de la placa)", Pn, cap, "kN", Pn <= cap,
                                    "C-A.5.1, C-A-7, C-A-8", f"βn = {beta_n[n]:.2f} ({tipo_nodo[n]})"))
     pend = ["Anclaje de cada tensor más allá de la zona nodal extendida (C-A.4.3): NO VERIFICADO."]
+    for n in sin_cara:
+        rx, rz = reac[n]
+        pend.append(f"Nodo {n}: unión con la columna o corte hacia la región-B (C-A.2.1); la región que recibe "
+                    f"({rx:.1f}; {rz:.1f}) kN NO se verifica aquí.")
+    for b in m.barras:
+        if id(b) in nula:
+            pend.append(f"Barra {b.i}-{b.j}: fuerza nula con esta carga (estabiliza la cercha); no se verifica y deja "
+                        "de ser nula con cargas asimétricas.")
     if any(b.tipo == "puntal" and b.tipo_puntal == "botella_con_refuerzo" for b in m.barras):
         pend.append("Se usó βs = 0,75: el refuerzo transversal de C-A.3.3 (ec. C-A-4 si f'c ≤ 40 MPa) NO se verificó.")
     if any(b.tipo == "tensor" and b.area_acero_mm2 is None for b in m.barras):
@@ -311,3 +338,266 @@ def viga_alta_carga_concentrada(luz_m: float, h_mm: float, b_mm: float, pu_kn: f
     adv.append(f"Cara vertical del nodo superior: H = C·cosθ sobre wc·b con βn = 1,0 (CCC) no se verifica aparte; "
                f"wc = {wc:.0f} mm es dato.")
     return PropuestaCatalogo("viga de gran altura, carga concentrada en el centro", m, math.degrees(theta), z, tuple(adv))
+
+
+@dataclass(frozen=True)
+class AbstencionCatalogo:
+    """El catálogo no propone geometría: el caso no se puede modelar como cercha plana, o la norma no permite C-A."""
+    caso: str
+    motivo: str
+    norma: str
+
+
+def _positivos(*vals: float) -> bool:
+    return all(math.isfinite(v) and v > 0 for v in vals)
+
+
+def viga_alta_carga_distribuida(luz_m: float, h_mm: float, b_mm: float, wu_kn_m: float, ancho_apoyo_mm: float,
+                                ancho_tensor_mm: float, fc_mpa: float, fy_mpa: float = 420.0, n_cargas: int = 2,
+                                profundidad_nodo_superior_mm: Optional[float] = None,
+                                tipo_puntal: TipoPuntal = "botella", area_tensor_mm2: Optional[float] = None,
+                                lambda_concreto: float = 1.0) -> PropuestaCatalogo:
+    """Viga de gran altura simplemente apoyada con carga mayorada uniforme `wu_kn_m` sobre la luz entre centros de
+    apoyo, idealizada en `n_cargas` cargas nodales iguales (Schlaich et al. 1987: la carga repartida se reemplaza por
+    resultantes; con n = 2, cada mitad wu·L/2 en L/4 y 3L/4).
+
+    Cercha (n par, cargas simétricas): cada carga baja por su propio puntal al apoyo de su mitad (abanico), un cordón
+    superior horizontal de puntales une los nodos de carga y un tensor inferior une los apoyos. Una diagonal-tensor del
+    nodo central izquierdo al apoyo derecho vuelve la cercha isostática; con la carga simétrica su fuerza es nula y el
+    verificador la declara (no cuenta en el ángulo ni en el tipo de nodo).
+
+    Anchos (geometría de nodo usual, editable): el apoyo se reparte entre los puntales del abanico en proporción a su
+    fuerza vertical (cara de apoyo ℓb) y a su fuerza horizontal (cara del tensor wt): ws = ℓb·(Pi/R)·senθ +
+    wt·(Hi/ΣH)·cosθ; arriba, cada puntal toma su largo tributario s = L/n y la parte de la cara vertical wc:
+    ws = s·senθ + wc·(Hi/ΣH)·cosθ. El cordón superior tiene ancho wc."""
+    if not _positivos(luz_m, h_mm, b_mm, wu_kn_m, ancho_apoyo_mm, ancho_tensor_mm):
+        raise ValueError("luz, h, b, wu y anchos de apoyo y tensor deben ser positivos")
+    if n_cargas < 2 or n_cargas % 2:
+        raise ValueError("n_cargas debe ser par y ≥ 2 (cargas simétricas, una mitad a cada apoyo)")
+    wt, wc = ancho_tensor_mm, (profundidad_nodo_superior_mm or ancho_tensor_mm)
+    z = (h_mm - wt / 2 - wc / 2) / 1000.0
+    if z <= 0:
+        raise ValueError("el tensor y el cordón superior no caben en la altura")
+    s_m = luz_m / n_cargas
+    p = wu_kn_m * s_m
+    z0 = wt / 2000.0
+    k = n_cargas // 2
+    xs = [(i + 0.5) * s_m for i in range(n_cargas)]
+    nodos = {"A": (0.0, z0), "B": (luz_m, z0)} | {f"N{i + 1}": (x, z0 + z) for i, x in enumerate(xs)}
+    dist = [x if i < k else luz_m - x for i, x in enumerate(xs)]             # distancia horizontal al apoyo propio
+    thetas = [math.atan2(z, d) for d in dist]
+    h_i = [p / math.tan(t) for t in thetas]
+    sum_h = sum(h_i[:k])
+    R = p * k
+    barras = []
+    for i in range(n_cargas):
+        apoyo = "A" if i < k else "B"
+        sn, cs = math.sin(thetas[i]), math.cos(thetas[i])
+        w_ap = ancho_apoyo_mm * (p / R) * sn + wt * (h_i[i] / sum_h) * cs
+        w_ar = s_m * 1000.0 * sn + wc * (h_i[i] / sum_h) * cs
+        barras.append(Barra(apoyo, f"N{i + 1}", "puntal", w_ap, w_ar, tipo_puntal))
+    for i in range(n_cargas - 1):
+        barras.append(Barra(f"N{i + 1}", f"N{i + 2}", "puntal", wc, wc, tipo_puntal))
+    barras.append(Barra("A", "B", "tensor", area_acero_mm2=area_tensor_mm2))
+    barras.append(Barra(f"N{k}", "B", "tensor"))                             # estabilizadora, fuerza nula
+    m = ModeloPuntalTensor(nodos, tuple(barras), {f"N{i + 1}": (0.0, -p) for i in range(n_cargas)},
+                           {"A": Apoyo("fijo", ancho_apoyo_mm), "B": Apoyo("rodillo", ancho_apoyo_mm)},
+                           b_mm, fc_mpa, fy_mpa, lambda_concreto, {f"N{i + 1}": s_m * 1000.0 for i in range(n_cargas)})
+    adv = []
+    ln = luz_m * 1000.0 - ancho_apoyo_mm
+    if ln > 4 * h_mm:
+        adv.append(f"ℓn = {ln:.0f} mm > 4h = {4 * h_mm:.0f} mm: con carga repartida no es viga de gran altura "
+                   "(C.10.7.1(a)); se diseña por flexión (región-B).")
+    adv.append(f"Carga wu·L = {wu_kn_m * luz_m:.1f} kN sobre la luz entre centros de apoyo, en {n_cargas} cargas de "
+               f"{p:.1f} kN: más puntos de discretización cambian θ del puntal más tendido y el ancho de los nodos.")
+    adv.append("Solo cargas simétricas: con carga asimétrica la diagonal estabilizadora toma fuerza y la geometría "
+               "debe revisarse.")
+    return PropuestaCatalogo(f"viga de gran altura, carga repartida en {n_cargas} cargas nodales", m,
+                             math.degrees(thetas[k - 1]), z, tuple(adv))
+
+
+def mensula_corta(av_mm: float, h_mm: float, b_mm: float, vu_kn: float, nuc_kn: float, ancho_placa_mm: float,
+                  ancho_tensor_mm: float, ancho_columna_mm: float, eje_barras_columna_mm: float,
+                  ancho_nodo_columna_mm: float, fc_mpa: float, fy_mpa: float = 420.0,
+                  altura_borde_exterior_mm: Optional[float] = None, tipo_puntal: TipoPuntal = "botella",
+                  area_tensor_mm2: Optional[float] = None, lambda_concreto: float = 1.0) -> PropuestaCatalogo:
+    """Ménsula corta (C.11.8.1 permite C-A con av/d < 2): un puntal de la carga a la columna y un tensor horizontal
+    superior anclado en la columna. x = 0 en la cara de la columna (x > 0 hacia la ménsula), z = 0 en el borde
+    inferior de la ménsula en la cara de la columna.
+
+    Nodos: A = (av, h − wt/2) bajo la placa, con Vu hacia abajo y Nuc hacia afuera; B = (−(c − e), h − wt/2), anclaje del
+    tensor en las barras exteriores de la columna (c = ancho de la columna, e = distancia de su borde exterior al eje de
+    esas barras); C = (−a/2, 0), nodo CCC dentro de la columna con caras de largo a = `ancho_nodo_columna_mm`.
+    B y C son la unión con la columna: reciben la reacción y no tienen cara de apoyo que verificar (C-A.2.1).
+    Anchos del puntal: en A (CCT) ws = ℓp·senθ + wt·cosθ; en C (CCC) ws = a·(senθ + cosθ).
+
+    C.11.8 (C.11.8.2, C.11.8.3.2.1, C.11.8.3.4, C.11.8.5) se compara SOLO como advertencia: no entra en
+    `cumple_lo_verificado`. C.11.8.1 dice que C.11.8.2, C.11.8.3.2.1, C.11.8.3.2.2, C.11.8.5, C.11.8.6 y C.11.8.7
+    también aplican cuando se diseña con C-A: el ingeniero debe cumplirlos."""
+    if not _positivos(av_mm, h_mm, b_mm, vu_kn, ancho_placa_mm, ancho_tensor_mm, ancho_columna_mm,
+                      eje_barras_columna_mm, ancho_nodo_columna_mm):
+        raise ValueError("av, h, b, Vu y los anchos deben ser positivos")
+    if not (math.isfinite(nuc_kn) and nuc_kn >= 0):
+        raise ValueError("Nuc ≥ 0 (tracción horizontal hacia afuera)")
+    if eje_barras_columna_mm >= ancho_columna_mm:
+        raise ValueError("el eje de las barras exteriores debe quedar dentro de la columna")
+    wt, a = ancho_tensor_mm, ancho_nodo_columna_mm
+    zt = (h_mm - wt / 2) / 1000.0
+    if zt <= 0:
+        raise ValueError("el tensor no cabe en la altura")
+    nodos = {"A": (av_mm / 1000.0, zt), "B": (-(ancho_columna_mm - eje_barras_columna_mm) / 1000.0, zt),
+             "C": (-a / 2000.0, 0.0)}
+    theta = math.atan2(zt, (av_mm + a / 2) / 1000.0)
+    s, c = math.sin(theta), math.cos(theta)
+    barras = (Barra("A", "C", "puntal", ancho_placa_mm * s + wt * c, a * (s + c), tipo_puntal),
+              Barra("A", "B", "tensor", area_acero_mm2=area_tensor_mm2))
+    m = ModeloPuntalTensor(nodos, barras, {"A": (nuc_kn, -vu_kn)},
+                           {"B": Apoyo("fijo", a, cara_de_apoyo=False), "C": Apoyo("fijo", a, cara_de_apoyo=False)},
+                           b_mm, fc_mpa, fy_mpa, lambda_concreto, {"A": ancho_placa_mm})
+    d = h_mm - wt / 2
+    rel = av_mm / d
+    adv = []
+    if rel >= 2:
+        adv.append(f"av/d = {rel:.2f} ≥ 2: C.11.8.1 no permite tratarla como ménsula; es un voladizo (región-B).")
+    elif rel > 1 or nuc_kn > vu_kn:
+        adv.append(f"av/d = {rel:.2f}, Nuc/Vu = {nuc_kn / vu_kn:.2f}: no aplica la alternativa de C.11.8.3 y C.11.8.4 "
+                   "(exige av/d ≤ 1 y Nuc ≤ Vu, C.11.8.1); solo C-A.")
+    else:
+        adv.append(f"av/d = {rel:.2f} ≤ 1 y Nuc ≤ Vu: C.11.8.1 también permite C.11.8.3 y C.11.8.4 (no calculado aquí).")
+    if nuc_kn < 0.2 * vu_kn:
+        adv.append(f"Nuc = {nuc_kn:.1f} kN < 0,2·Vu = {0.2 * vu_kn:.1f} kN: C.11.8.3.4 exige Nuc ≥ 0,2Vu salvo "
+                   "disposiciones especiales que eviten la tracción.")
+    if lambda_concreto == 1.0:
+        vn_max = min(0.2 * fc_mpa, 3.3 + 0.08 * fc_mpa, 11.0) * b_mm * d / 1e3
+        adv.append(f"C.11.8.3.2.1 (concreto de peso normal): Vn ≤ {vn_max:.1f} kN, φVn = {PHI * vn_max:.1f} kN "
+                   f"{'≥' if PHI * vn_max >= vu_kn else '<'} Vu = {vu_kn:.1f} kN "
+                   f"({'cumple' if PHI * vn_max >= vu_kn else 'INCUMPLE'}; comparación, no verificación C-A).")
+    else:
+        adv.append("Concreto liviano: el límite de C.11.8.3.2.2 no se calcula aquí.")
+    asc_min = 0.04 * (fc_mpa / fy_mpa) * b_mm * d
+    adv.append(f"C.11.8.5: Asc ≥ 0,04(f'c/fy)·b·d = {asc_min:.0f} mm²; compárelo con el área del tensor.")
+    if altura_borde_exterior_mm is not None:
+        ok = altura_borde_exterior_mm >= 0.5 * d
+        adv.append(f"C.11.8.2: altura en el borde exterior {altura_borde_exterior_mm:.0f} mm "
+                   f"{'≥' if ok else '<'} 0,5d = {0.5 * d:.0f} mm{'' if ok else ' (INCUMPLE)'}.")
+    else:
+        adv.append("C.11.8.2: altura en el borde exterior del área de apoyo ≥ 0,5d, sin dato.")
+    adv.append("C.11.8.6 y C.11.8.7: anclaje del tensor en la cara frontal (soldado a barra transversal, lazo u otro "
+               "anclaje positivo) y placa dentro de la porción recta de las barras: NO verificados.")
+    return PropuestaCatalogo("ménsula corta (puntal a la columna + tensor superior)", m, math.degrees(theta), zt,
+                             tuple(adv))
+
+
+def extremo_rebajado(h_mm: float, h_nariz_mm: float, b_mm: float, vu_kn: float, nuc_kn: float,
+                     distancia_apoyo_mm: float, longitud_rebaje_mm: float, distancia_colgante_mm: float,
+                     ancho_apoyo_mm: float, ancho_tensor_nariz_mm: float, ancho_tensor_inferior_mm: float,
+                     profundidad_cordon_superior_mm: float, fc_mpa: float, fy_mpa: float = 420.0,
+                     ancho_puntales_interiores_mm: Optional[float] = None, tipo_puntal: TipoPuntal = "botella",
+                     lambda_concreto: float = 1.0) -> PropuestaCatalogo:
+    """Extremo rebajado (dapped end), SOLO el subsistema con colgante vertical. La viga va de x = 0 (extremo) hacia la
+    luz; z = 0 en el borde inferior de la sección completa, de altura h; la nariz tiene altura h_nariz y el rebaje
+    termina en x = ℓd. La reacción Vu (hacia arriba) y Nuc (hacia el extremo) entran como cargas en el apoyo de la nariz;
+    la cercha las lleva hasta un corte hacia la región-B (C-A.2.1).
+
+    Nodos: 1 = apoyo de la nariz (x_ap, z1), z1 = h − h_nariz + wtn/2; 2 = arriba del colgante (x_h, h − wc/2) con
+    x_h = ℓd + distancia del rebaje al eje del colgante; 4 = abajo del colgante (x_h, wtb/2); 3 = anclaje del tensor de la
+    nariz (x_h + (z2 − z1), z1), con un abanico de puntales desde 2 (a 45°) y desde 4; 5 y 6 = corte a una altura útil
+    del colgante (x_h + z2 − z4), arriba y abajo, donde empieza la región-B.
+    Barras: puntal 1-2, tensor 1-3 (refuerzo de la nariz), puntales 2-3 y 4-3, tensor colgante 2-4, cordón superior
+    2-5, diagonal 4-5 (45°), tensor inferior 4-6. El colgante toma Vu más la componente vertical del puntal 2-3.
+
+    El segundo subsistema (barras inclinadas en la esquina entrante) y la combinación de los dos NO se modelan."""
+    if not _positivos(h_mm, h_nariz_mm, b_mm, vu_kn, distancia_apoyo_mm, longitud_rebaje_mm, distancia_colgante_mm,
+                      ancho_apoyo_mm, ancho_tensor_nariz_mm, ancho_tensor_inferior_mm, profundidad_cordon_superior_mm):
+        raise ValueError("dimensiones, anchos y Vu deben ser positivos")
+    if not (math.isfinite(nuc_kn) and nuc_kn >= 0):
+        raise ValueError("Nuc ≥ 0")
+    if not h_nariz_mm < h_mm:
+        raise ValueError("la nariz debe ser menos alta que la sección completa")
+    if not distancia_apoyo_mm < longitud_rebaje_mm:
+        raise ValueError("el apoyo debe quedar sobre la nariz (antes de la esquina entrante)")
+    wtn, wtb, wc = ancho_tensor_nariz_mm, ancho_tensor_inferior_mm, profundidad_cordon_superior_mm
+    wi = ancho_puntales_interiores_mm or wc
+    z1, z2, z4 = (h_mm - h_nariz_mm + wtn / 2) / 1e3, (h_mm - wc / 2) / 1e3, wtb / 2e3
+    if not z4 < h_mm / 1e3 - h_nariz_mm / 1e3 < z1 < z2:
+        raise ValueError("los tensores y el cordón superior no caben en las alturas dadas")
+    x1, xh = distancia_apoyo_mm / 1e3, (longitud_rebaje_mm + distancia_colgante_mm) / 1e3
+    x3, xc = xh + (z2 - z1), xh + (z2 - z4)
+    nodos = {"1": (x1, z1), "2": (xh, z2), "3": (x3, z1), "4": (xh, z4), "5": (xc, z2), "6": (xc, z4)}
+    theta = math.atan2(z2 - z1, xh - x1)
+    s, c = math.sin(theta), math.cos(theta)
+    barras = (Barra("1", "2", "puntal", ancho_apoyo_mm * s + wtn * c, wi, tipo_puntal),
+              Barra("1", "3", "tensor"),
+              Barra("2", "3", "puntal", wi, wi, tipo_puntal),
+              Barra("4", "3", "puntal", wi, wi, tipo_puntal),
+              Barra("2", "4", "tensor"),
+              Barra("2", "5", "puntal", wc, wc, tipo_puntal),
+              Barra("4", "5", "puntal", wi, wi, tipo_puntal),
+              Barra("4", "6", "tensor"))
+    m = ModeloPuntalTensor(nodos, barras, {"1": (-nuc_kn, vu_kn)},
+                           {"5": Apoyo("fijo", wc, cara_de_apoyo=False), "6": Apoyo("fijo", wtb, cara_de_apoyo=False)},
+                           b_mm, fc_mpa, fy_mpa, lambda_concreto, {"1": ancho_apoyo_mm})
+    adv = ("Solo el subsistema con colgante: el de barras inclinadas en la esquina entrante y la combinación de los dos "
+           "NO se modelan.",
+           "El tensor inferior 4-6 se ancla en el nodo 4, junto a la esquina entrante: su anclaje (C-A.4.3) es crítico "
+           "en extremos rebajados y NO se verifica.",
+           f"Anchos de los puntales interiores = {wi:.0f} mm (dato editable); la región-B desde el corte (nodos 5 y 6) "
+           "se diseña aparte con las reacciones del corte.",
+           "Si Nuc < 0,2·Vu, compárese con C.11.8.3.4 (escrito para ménsulas; aquí solo referencia).")
+    return PropuestaCatalogo("extremo rebajado (subsistema con colgante)", m, math.degrees(theta), z2 - z1, adv)
+
+
+def encepado_dos_pilotes(separacion_pilotes_m: float, h_mm: float, ancho_encepado_mm: float, diametro_pilote_mm: float,
+                         pu_kn: float, columna_plano_mm: float, columna_normal_mm: float, ancho_tensor_mm: float,
+                         empotramiento_pilote_mm: float, fc_mpa: float, fy_mpa: float = 420.0,
+                         profundidad_nodo_superior_mm: Optional[float] = None, area_tensor_mm2: Optional[float] = None,
+                         lambda_concreto: float = 1.0) -> PropuestaCatalogo | AbstencionCatalogo:
+    """Encepado de 2 pilotes como cercha plana en el plano de los pilotes: dos puntales de la columna a las cabezas de
+    los pilotes y un tensor entre ellas, sobre las cabezas (centroide a e + wt/2 del fondo, e = empotramiento).
+
+    C.15.5.3: si la distancia del eje de un pilote al eje de la columna supera 2 veces la distancia entre la cara
+    superior del encepado y la parte superior del pilote, el encepado debe cumplir C.11.11 y C.15.5.4 y el catálogo se
+    abstiene. Si se usa C-A, fce de los puntales por C-A.3.2.2(b): βs = 0,60λ, sin opción de 0,75.
+
+    Ancho normal al plano (conservador): el menor entre el del encepado, el lado del cuadrado de igual área que el
+    pilote (d·√π/2) y la dimensión de la columna normal al plano; así la cara de apoyo es el área del pilote.
+    Anchos de puntal: en el pilote (CCT) ws = dq·senθ + wt·cosθ con dq = d·√π/2; bajo la columna (CCC partido en dos)
+    ws = (c/2)·senθ + wc·cosθ."""
+    if not _positivos(separacion_pilotes_m, h_mm, ancho_encepado_mm, diametro_pilote_mm, pu_kn, columna_plano_mm,
+                      columna_normal_mm, ancho_tensor_mm, empotramiento_pilote_mm):
+        raise ValueError("dimensiones, anchos y Pu deben ser positivos")
+    caso = "encepado de 2 pilotes"
+    sep_mm = separacion_pilotes_m * 1000.0
+    libre = h_mm - empotramiento_pilote_mm
+    if sep_mm / 2 > 2 * libre:
+        return AbstencionCatalogo(caso, f"eje pilote–columna {sep_mm / 2:.0f} mm > 2·{libre:.0f} mm (cara superior del "
+                                  "encepado a la parte superior del pilote): debe cumplir C.11.11 y C.15.5.4, no C-A",
+                                  "C.15.5.3")
+    wt, wc = ancho_tensor_mm, (profundidad_nodo_superior_mm or ancho_tensor_mm)
+    z0 = (empotramiento_pilote_mm + wt / 2) / 1000.0
+    z = (h_mm - wc / 2) / 1000.0 - z0
+    if z <= 0:
+        raise ValueError("el tensor y el nodo superior no caben en la altura")
+    dq = diametro_pilote_mm * math.sqrt(math.pi) / 2
+    b_ef = min(ancho_encepado_mm, dq, columna_normal_mm)
+    theta = math.atan2(z, separacion_pilotes_m / 2)
+    s, c = math.sin(theta), math.cos(theta)
+    w_pil, w_col = dq * s + wt * c, columna_plano_mm / 2 * s + wc * c
+    nodos = {"A": (0.0, z0), "B": (separacion_pilotes_m, z0), "C": (separacion_pilotes_m / 2, z0 + z)}
+    barras = (Barra("A", "C", "puntal", w_pil, w_col, "botella"), Barra("B", "C", "puntal", w_pil, w_col, "botella"),
+              Barra("A", "B", "tensor", area_acero_mm2=area_tensor_mm2))
+    m = ModeloPuntalTensor(nodos, barras, {"C": (0.0, -pu_kn)}, {"A": Apoyo("fijo", dq), "B": Apoyo("rodillo", dq)},
+                           b_ef, fc_mpa, fy_mpa, lambda_concreto, {"C": columna_plano_mm})
+    adv = (f"Ancho normal al plano b = {b_ef:.0f} mm (mín. de encepado, lado equivalente del pilote {dq:.0f} mm y "
+           "columna): el concreto del encepado fuera de ese ancho no se cuenta.",
+           "βs = 0,60λ por C.15.5.3 (C-A.3.2.2(b)), aunque haya refuerzo transversal.",
+           "El peso propio del encepado y la flexión de la columna no se incluyen: Pu es la carga axial en la base.")
+    return PropuestaCatalogo(caso, m, math.degrees(theta), z, adv)
+
+
+def encepado_cuatro_pilotes(*_args, **_kwargs) -> AbstencionCatalogo:
+    """Encepado de 4 pilotes: el flujo de fuerzas es tridimensional (puntales de la columna a cada pilote en diagonal y
+    tensores en dos direcciones). Esta cercha plana no lo representa y el catálogo no inventa una reducción a 2D:
+    abstención, pendiente de un verificador 3D."""
+    return AbstencionCatalogo("encepado de 4 pilotes", "cercha tridimensional: el verificador plano no la representa "
+                              "(pendiente de un modelo 3D)", "C-A.2.1")
