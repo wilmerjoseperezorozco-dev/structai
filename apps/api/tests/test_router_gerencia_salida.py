@@ -104,6 +104,10 @@ def test_riesgo_con_pocos_datos_y_errores_siguen_igual(cliente):
 
 def test_anomalias_detecta_algo_en_algun_caso(cliente):
     """Que la comparación no pase solo con listas vacías."""
-    hallados = [cliente.post("/gerencia/ml/anomalias", json=dict(project=o, kpi=k, anomaly_threshold=1.0)).json()
-                ["indices_anomalos"] for o in SERIES for k in ("cpi", "spi", "qpi", "ppi")]
+    resp = [cliente.post("/gerencia/ml/anomalias", json=dict(project=o, kpi=k, anomaly_threshold=1.0))
+            for o in SERIES for k in ("cpi", "spi", "qpi", "ppi")]
+    hallados = [r.json()["indices_anomalos"] for r in resp if r.status_code == 200]
     assert any(hallados)
+    # #705: una serie con PPI no definido se rechaza con el motivo, no se analiza con huecos rellenados
+    for r in resp:
+        assert r.status_code == 200 or (r.status_code == 422 and "PPI no definido" in r.json()["detail"])

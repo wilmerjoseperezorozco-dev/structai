@@ -52,9 +52,11 @@ def resultados_con_contrato(s: Snapshot) -> dict[str, ResultadoMotor]:
             advertencias=(["EAC indefinido con estos datos."] if eac is None else [])
             + ["El EAC es una proyección: supone que el desempeño medido se mantiene."]),
         "indices_propios": ResultadoMotor(
-            valor={"qpi": round(s.qpi, 4), "ppi": round(s.ppi, 4)}, unidad_si="adimensional",
+            valor={"qpi": round(s.qpi, 4), "ppi": round(s.ppi, 4) if s.ppi is not None else None},
+            unidad_si="adimensional",
             ecuacion="QPI = calidad %/100; PPI = CPI · (recursos planeados / recursos reales)",
             referencia_normativa="Índices propios de StructAI, fuera del estándar del PMI", supuestos=base,
-            en_borde_dominio=False,
-            advertencias=["QPI y PPI no son índices del valor ganado del PMI: no los compare con otros reportes."]),
+            en_borde_dominio=s.ppi is None,
+            advertencias=["QPI y PPI no son índices del valor ganado del PMI: no los compare con otros reportes."]
+            + ([s.ppi_motivo] if s.ppi_motivo else [])),
     }
