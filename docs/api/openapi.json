@@ -1226,6 +1226,100 @@
     "title": "AnchosEfectivos",
     "type": "object"
    },
+   "AnclajeIn": {
+    "additionalProperties": false,
+    "properties": {
+     "aps_mm2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000.0,
+      "title": "Aps Mm2",
+      "type": "number"
+     },
+     "bulbo_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 30.0,
+      "title": "Bulbo M",
+      "type": "number"
+     },
+     "d_perforacion_mm": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 500.0,
+      "title": "D Perforacion Mm",
+      "type": "number"
+     },
+     "d_tendon_mm": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 200.0,
+      "title": "D Tendon Mm",
+      "type": "number"
+     },
+     "fpu_mpa": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 2100.0,
+      "title": "Fpu Mpa",
+      "type": "number"
+     },
+     "fraccion_tensor": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Fraccion Tensor",
+      "type": "number"
+     },
+     "fs_bulbo": {
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Fs Bulbo",
+      "type": "number"
+     },
+     "inclinacion_deg": {
+      "exclusiveMaximum": 60.0,
+      "minimum": 0.0,
+      "title": "Inclinacion Deg",
+      "type": "number"
+     },
+     "nivel": {
+      "description": "Número del apoyo (1 = el más alto)",
+      "maximum": 8.0,
+      "minimum": 1.0,
+      "title": "Nivel",
+      "type": "integer"
+     },
+     "separacion_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10.0,
+      "title": "Separacion M",
+      "type": "number"
+     },
+     "tau_lechada_terreno_kpa": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 2000.0,
+      "title": "Tau Lechada Terreno Kpa",
+      "type": "number"
+     },
+     "tau_tendon_lechada_kpa": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000.0,
+      "title": "Tau Tendon Lechada Kpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nivel",
+     "separacion_m",
+     "inclinacion_deg",
+     "aps_mm2",
+     "fpu_mpa",
+     "fraccion_tensor",
+     "d_tendon_mm",
+     "tau_tendon_lechada_kpa",
+     "d_perforacion_mm",
+     "tau_lechada_terreno_kpa",
+     "fs_bulbo",
+     "bulbo_m"
+    ],
+    "title": "AnclajeIn",
+    "type": "object"
+   },
    "AnclajeNudo": {
     "additionalProperties": false,
     "properties": {
@@ -1258,6 +1352,68 @@
      "referencia"
     ],
     "title": "AnclajeNudo",
+    "type": "object"
+   },
+   "AnclajeOut": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "bulbo_requerido_m": {
+      "title": "Bulbo Requerido M",
+      "type": "number"
+     },
+     "capacidad_lechada_terreno_kn": {
+      "title": "Capacidad Lechada Terreno Kn",
+      "type": "number"
+     },
+     "capacidad_tensor_kn": {
+      "title": "Capacidad Tensor Kn",
+      "type": "number"
+     },
+     "capacidad_tensor_lechada_kn": {
+      "title": "Capacidad Tensor Lechada Kn",
+      "type": "number"
+     },
+     "carga_kn": {
+      "title": "Carga Kn",
+      "type": "number"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "modo_gobierna": {
+      "title": "Modo Gobierna",
+      "type": "string"
+     },
+     "nivel": {
+      "title": "Nivel",
+      "type": "integer"
+     },
+     "presion_media_bulbo_kpa": {
+      "title": "Presion Media Bulbo Kpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nivel",
+     "carga_kn",
+     "capacidad_tensor_kn",
+     "capacidad_tensor_lechada_kn",
+     "capacidad_lechada_terreno_kn",
+     "modo_gobierna",
+     "cumple",
+     "bulbo_requerido_m",
+     "presion_media_bulbo_kpa",
+     "advertencias"
+    ],
+    "title": "AnclajeOut",
     "type": "object"
    },
    "AnomaliasResponse": {
@@ -3068,6 +3224,46 @@
      "magnitud"
     ],
     "title": "CargaInput",
+    "type": "object"
+   },
+   "CargasApoyosOut": {
+    "additionalProperties": false,
+    "properties": {
+     "momento_max_servicio_knm_m": {
+      "title": "Momento Max Servicio Knm M",
+      "type": "number"
+     },
+     "niveles_m": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Niveles M",
+      "type": "array"
+     },
+     "reaccion_fondo_kn_m": {
+      "title": "Reaccion Fondo Kn M",
+      "type": "number"
+     },
+     "reacciones_kn_m": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Reacciones Kn M",
+      "type": "array"
+     },
+     "residuo_kn_m": {
+      "title": "Residuo Kn M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "niveles_m",
+     "reacciones_kn_m",
+     "reaccion_fondo_kn_m",
+     "momento_max_servicio_knm_m",
+     "residuo_kn_m"
+    ],
+    "title": "CargasApoyosOut",
     "type": "object"
    },
    "CasoIn": {
@@ -6276,6 +6472,71 @@
     "title": "DisenoGeometricoResponse",
     "type": "object"
    },
+   "DistorsionOut": {
+    "additionalProperties": false,
+    "properties": {
+     "asentamientos_m": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Asentamientos M",
+      "type": "array"
+     },
+     "beta_sin_giro_maxima": {
+      "description": "Descriptiva (HIPÓTESIS, sin fuente leída)",
+      "title": "Beta Sin Giro Maxima",
+      "type": "number"
+     },
+     "columnas_m": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Columnas M",
+      "type": "array"
+     },
+     "distorsion_maxima": {
+      "title": "Distorsion Maxima",
+      "type": "number"
+     },
+     "distorsion_por_vano": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Distorsion Por Vano",
+      "type": "array"
+     },
+     "giro_rigido": {
+      "title": "Giro Rigido",
+      "type": "number"
+     },
+     "umbrales_wahls_alcanzados": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Umbrales Wahls Alcanzados",
+      "type": "array"
+     },
+     "vano_critico_m": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Vano Critico M",
+      "type": "array"
+     }
+    },
+    "required": [
+     "columnas_m",
+     "asentamientos_m",
+     "distorsion_por_vano",
+     "distorsion_maxima",
+     "vano_critico_m",
+     "umbrales_wahls_alcanzados",
+     "giro_rigido",
+     "beta_sin_giro_maxima"
+    ],
+    "title": "DistorsionOut",
+    "type": "object"
+   },
    "EcuacionesFlexocompresion": {
     "additionalProperties": false,
     "properties": {
@@ -6462,6 +6723,100 @@
      "sospecha_asbesto"
     ],
     "title": "EdificacionSalida",
+    "type": "object"
+   },
+   "EfectoVecinoOut": {
+    "additionalProperties": false,
+    "properties": {
+     "alcance_m": {
+      "title": "Alcance M",
+      "type": "number"
+     },
+     "asentamiento_borde_cercano_m": {
+      "title": "Asentamiento Borde Cercano M",
+      "type": "number"
+     },
+     "asentamiento_borde_lejano_m": {
+      "title": "Asentamiento Borde Lejano M",
+      "type": "number"
+     },
+     "asentamiento_diferencial_m": {
+      "title": "Asentamiento Diferencial M",
+      "type": "number"
+     },
+     "asentamiento_maximo_m": {
+      "title": "Asentamiento Maximo M",
+      "type": "number"
+     },
+     "asentamiento_pared_m": {
+      "title": "Asentamiento Pared M",
+      "type": "number"
+     },
+     "curva": {
+      "title": "Curva",
+      "type": "string"
+     },
+     "en_zona": {
+      "title": "En Zona",
+      "type": "boolean"
+     },
+     "pendiente_maxima": {
+      "title": "Pendiente Maxima",
+      "type": "number"
+     },
+     "pendiente_media": {
+      "description": "Incluye giro rígido: NO es distorsión angular",
+      "title": "Pendiente Media",
+      "type": "number"
+     },
+     "referencia_asentamiento_m": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referencia Asentamiento M"
+     },
+     "referencia_lateral_m": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referencia Lateral M"
+     },
+     "tamizado_rankin": {
+      "$ref": "#/components/schemas/TamizadoOut"
+     }
+    },
+    "required": [
+     "curva",
+     "asentamiento_pared_m",
+     "alcance_m",
+     "en_zona",
+     "asentamiento_borde_cercano_m",
+     "asentamiento_borde_lejano_m",
+     "asentamiento_maximo_m",
+     "asentamiento_diferencial_m",
+     "pendiente_media",
+     "pendiente_maxima",
+     "tamizado_rankin",
+     "referencia_lateral_m",
+     "referencia_asentamiento_m"
+    ],
+    "title": "EfectoVecinoOut",
     "type": "object"
    },
    "Elemento3DIn": {
@@ -6900,6 +7255,82 @@
     "title": "EnsayoTriaxial",
     "type": "object"
    },
+   "EnvolventeIn": {
+    "additionalProperties": false,
+    "properties": {
+     "coef": {
+      "anyOf": [
+       {
+        "maximum": 0.4,
+        "minimum": 0.2,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Arcilla firme: p_max = coef·γH",
+      "title": "Coef"
+     },
+     "d_falla_m": {
+      "anyOf": [
+       {
+        "maximum": 40.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "GEC 4: profundidad de la superficie de falla bajo el fondo",
+      "title": "D Falla M"
+     },
+     "m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Arcilla blanda (Peck): obligatorio, sin valor por defecto",
+      "title": "M"
+     },
+     "su_base_kpa": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 500.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "GEC 4: Su bajo el fondo",
+      "title": "Su Base Kpa"
+     },
+     "tipo": {
+      "enum": [
+       "arena",
+       "arcilla_blanda",
+       "arcilla_blanda_gec4",
+       "arcilla_firme"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo"
+    ],
+    "title": "EnvolventeIn",
+    "type": "object"
+   },
    "EnvolventeMohrCoulomb": {
     "additionalProperties": false,
     "properties": {
@@ -6969,6 +7400,198 @@
      "cohesion_impuesta"
     ],
     "title": "EnvolventeMohrCoulomb",
+    "type": "object"
+   },
+   "EnvolventeOut": {
+    "additionalProperties": false,
+    "properties": {
+     "fuerza_kn_m": {
+      "title": "Fuerza Kn M",
+      "type": "number"
+     },
+     "ka_gec4": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ka Gec4"
+     },
+     "ns_gec4": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ns Gec4"
+     },
+     "p_max_kpa": {
+      "title": "P Max Kpa",
+      "type": "number"
+     },
+     "regimen_gec4": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Regimen Gec4"
+     },
+     "tipo": {
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "p_max_kpa",
+     "fuerza_kn_m"
+    ],
+    "title": "EnvolventeOut",
+    "type": "object"
+   },
+   "EquilibrioPantalla": {
+    "additionalProperties": false,
+    "properties": {
+     "empotramiento_calculado_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Empotramiento Calculado M"
+     },
+     "empotramiento_diagrama_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Empotramiento Diagrama M"
+     },
+     "empotramiento_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Empotramiento M"
+     },
+     "empuje_agua_neto_kn_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Empuje Agua Neto Kn M"
+     },
+     "longitud_total_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Longitud Total M"
+     },
+     "momento_max_servicio_knm_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Momento Max Servicio Knm M"
+     },
+     "razon_momentos_sin_reducir": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "M_res/M_act con pasivo sin reducir; comparar con 3,00 (Tabla H.6.9-1)",
+      "title": "Razon Momentos Sin Reducir"
+     },
+     "reaccion_apoyo_kn_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reaccion Apoyo Kn M"
+     },
+     "residuo_fuerzas_kn_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residuo Fuerzas Kn M"
+     },
+     "residuo_momentos_knm_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residuo Momentos Knm M"
+     },
+     "sin_solucion": {
+      "title": "Sin Solucion",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "sin_solucion",
+     "empotramiento_calculado_m",
+     "empotramiento_m",
+     "empotramiento_diagrama_m",
+     "longitud_total_m",
+     "momento_max_servicio_knm_m",
+     "reaccion_apoyo_kn_m",
+     "razon_momentos_sin_reducir",
+     "residuo_fuerzas_kn_m",
+     "residuo_momentos_knm_m",
+     "empuje_agua_neto_kn_m"
+    ],
+    "title": "EquilibrioPantalla",
     "type": "object"
    },
    "EscalonTiempo": {
@@ -8297,6 +8920,59 @@
     "title": "EstratoEntrada",
     "type": "object"
    },
+   "EstratoIn": {
+    "additionalProperties": false,
+    "properties": {
+     "c_kpa": {
+      "description": "Cohesión efectiva, o Su si phi_deg = 0 (no drenado)",
+      "maximum": 500.0,
+      "minimum": 0.0,
+      "title": "C Kpa",
+      "type": "number"
+     },
+     "espesor_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 40.0,
+      "title": "Espesor M",
+      "type": "number"
+     },
+     "gamma_kn_m3": {
+      "description": "Sobre el nivel freático",
+      "exclusiveMinimum": 0.0,
+      "maximum": 25.0,
+      "title": "Gamma Kn M3",
+      "type": "number"
+     },
+     "gamma_sat_kn_m3": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 9.81,
+        "maximum": 25.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Bajo el freático",
+      "title": "Gamma Sat Kn M3"
+     },
+     "phi_deg": {
+      "exclusiveMaximum": 60.0,
+      "minimum": 0.0,
+      "title": "Phi Deg",
+      "type": "number"
+     }
+    },
+    "required": [
+     "espesor_m",
+     "gamma_kn_m3",
+     "c_kpa",
+     "phi_deg"
+    ],
+    "title": "EstratoIn",
+    "type": "object"
+   },
    "EstratoSPT": {
     "properties": {
      "finos_pct": {
@@ -8463,6 +9139,83 @@
     "title": "EstribosRequest",
     "type": "object"
    },
+   "EtapaOut": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyo_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Apoyo M"
+     },
+     "equilibrio": {
+      "$ref": "#/components/schemas/EquilibrioPantalla"
+     },
+     "numero": {
+      "title": "Numero",
+      "type": "integer"
+     },
+     "profundidad_m": {
+      "title": "Profundidad M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "numero",
+     "profundidad_m",
+     "apoyo_m",
+     "equilibrio"
+    ],
+    "title": "EtapaOut",
+    "type": "object"
+   },
+   "EtapasIn": {
+    "additionalProperties": false,
+    "properties": {
+     "factor_longitud": {
+      "description": "Amplía el empotramiento calculado; 1,0 = sin ampliar",
+      "maximum": 2.0,
+      "minimum": 1.0,
+      "title": "Factor Longitud",
+      "type": "number"
+     },
+     "factorizar": {
+      "description": "'kp' divide Kp; 'resistencia' divide c y tanφ",
+      "enum": [
+       "kp",
+       "resistencia"
+      ],
+      "title": "Factorizar",
+      "type": "string"
+     },
+     "fs_pasivo": {
+      "description": "Reducción del pasivo: la NSR-10 no la fija (dato del ingeniero)",
+      "maximum": 3.0,
+      "minimum": 1.0,
+      "title": "Fs Pasivo",
+      "type": "number"
+     },
+     "sobreexcavacion_m": {
+      "maximum": 3.0,
+      "minimum": 0.0,
+      "title": "Sobreexcavacion M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "fs_pasivo",
+     "factorizar",
+     "factor_longitud",
+     "sobreexcavacion_m"
+    ],
+    "title": "EtapasIn",
+    "type": "object"
+   },
    "EvaluacionVulnerabilidadRequest": {
     "description": "Las 15 respuestas del checklist AIS, cada una 1=baja, 2=media o\n3=alta. Usar GET /vulnerabilidad-vivienda/checklist para obtener la\nlista completa de criterios con sus 3 descripciones antes de calificar.",
     "properties": {
@@ -8491,6 +9244,134 @@
      "respuestas"
     ],
     "title": "EvaluacionVulnerabilidadRequest",
+    "type": "object"
+   },
+   "FallaFondoIn": {
+    "additionalProperties": false,
+    "properties": {
+     "ancho_m": {
+      "description": "B de la excavación",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100.0,
+      "title": "Ancho M",
+      "type": "number"
+     },
+     "estado": {
+      "default": "construccion",
+      "enum": [
+       "construccion",
+       "diseno"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "largo_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 500.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "L; null = franja",
+      "title": "Largo M"
+     },
+     "nc": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 15.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Nc propio; null = Skempton (HIPÓTESIS)",
+      "title": "Nc"
+     },
+     "su_kpa": {
+      "description": "Resistencia no drenada bajo el fondo",
+      "exclusiveMinimum": 0.0,
+      "maximum": 500.0,
+      "title": "Su Kpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "su_kpa",
+     "ancho_m"
+    ],
+    "title": "FallaFondoIn",
+    "type": "object"
+   },
+   "FallaFondoOut": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "fs": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fs"
+     },
+     "fs_requerido": {
+      "title": "Fs Requerido",
+      "type": "number"
+     },
+     "nc": {
+      "title": "Nc",
+      "type": "number"
+     },
+     "nc_origen": {
+      "enum": [
+       "usuario",
+       "skempton"
+      ],
+      "title": "Nc Origen",
+      "type": "string"
+     },
+     "pv_kpa": {
+      "description": "Presión vertical total en el fondo del lado retenido (γ·H con el agua)",
+      "title": "Pv Kpa",
+      "type": "number"
+     },
+     "sobrecarga_kpa": {
+      "title": "Sobrecarga Kpa",
+      "type": "number"
+     },
+     "su_kpa": {
+      "title": "Su Kpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "pv_kpa",
+     "sobrecarga_kpa",
+     "su_kpa",
+     "nc",
+     "nc_origen",
+     "fs",
+     "fs_requerido",
+     "cumple",
+     "estado"
+    ],
+    "title": "FallaFondoOut",
     "type": "object"
    },
    "FechaTerminoResponse": {
@@ -18420,6 +19301,58 @@
     "title": "ResultadoPTAR",
     "type": "object"
    },
+   "ResultadoPantallaMultinivel": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorPantallaMultinivel"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPantallaMultinivel",
+    "type": "object"
+   },
    "ResultadoPorPisos": {
     "properties": {
      "advertencias": {
@@ -18736,6 +19669,58 @@
     "title": "ResultadoReplanteo",
     "type": "object"
    },
+   "ResultadoTablestaca": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorTablestaca"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoTablestaca",
+    "type": "object"
+   },
    "ResultadoTension": {
     "properties": {
      "advertencias": {
@@ -18838,6 +19823,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoTriaxial",
+    "type": "object"
+   },
+   "ResultadoVecinos": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorVecinos"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoVecinos",
     "type": "object"
    },
    "ResultadoViga": {
@@ -19768,6 +20805,133 @@
     "title": "SaludViento",
     "type": "object"
    },
+   "SeccionAceroOut": {
+    "additionalProperties": false,
+    "properties": {
+     "fy_mpa": {
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "modulo_requerido_cm3_m": {
+      "description": "W = Mu/(φ·fy): buscar un perfil con W ≥ este valor",
+      "title": "Modulo Requerido Cm3 M",
+      "type": "number"
+     },
+     "mu_knm_m": {
+      "title": "Mu Knm M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "mu_knm_m",
+     "fy_mpa",
+     "modulo_requerido_cm3_m"
+    ],
+    "title": "SeccionAceroOut",
+    "type": "object"
+   },
+   "SeccionConcretoOut": {
+    "additionalProperties": false,
+    "properties": {
+     "as_minimo_mm2_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Minimo Mm2 M"
+     },
+     "as_provisto_mm2_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Provisto Mm2 M"
+     },
+     "as_requerido_mm2_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Requerido Mm2 M"
+     },
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "d_mm": {
+      "title": "D Mm",
+      "type": "number"
+     },
+     "eps_t": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Eps T"
+     },
+     "espesor_mm": {
+      "title": "Espesor Mm",
+      "type": "number"
+     },
+     "motivos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Motivos",
+      "type": "array"
+     },
+     "mu_knm_m": {
+      "title": "Mu Knm M",
+      "type": "number"
+     },
+     "separacion_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Separacion Mm"
+     }
+    },
+    "required": [
+     "mu_knm_m",
+     "espesor_mm",
+     "d_mm",
+     "barra",
+     "separacion_mm",
+     "as_requerido_mm2_m",
+     "as_provisto_mm2_m",
+     "as_minimo_mm2_m",
+     "eps_t",
+     "cumple",
+     "motivos"
+    ],
+    "title": "SeccionConcretoOut",
+    "type": "object"
+   },
    "SeccionEntrada": {
     "properties": {
      "abscisa_m": {
@@ -19908,6 +21072,59 @@
     "title": "SeccionFranjaDDM",
     "type": "object"
    },
+   "SeccionIn": {
+    "additionalProperties": false,
+    "properties": {
+     "espesor_mm": {
+      "anyOf": [
+       {
+        "maximum": 1500.0,
+        "minimum": 200.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo concreto (muro colado)",
+      "title": "Espesor Mm"
+     },
+     "fc_mpa": {
+      "anyOf": [
+       {
+        "maximum": 56.0,
+        "minimum": 21.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo concreto",
+      "title": "Fc Mpa"
+     },
+     "fy_mpa": {
+      "default": 420.0,
+      "maximum": 550.0,
+      "minimum": 235.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "material": {
+      "enum": [
+       "acero",
+       "concreto"
+      ],
+      "title": "Material",
+      "type": "string"
+     }
+    },
+    "required": [
+     "material"
+    ],
+    "title": "SeccionIn",
+    "type": "object"
+   },
    "SeccionLosa": {
     "additionalProperties": false,
     "properties": {
@@ -19998,6 +21215,47 @@
     "title": "SeccionLosa",
     "type": "object"
    },
+   "SecuenciaOut": {
+    "additionalProperties": false,
+    "properties": {
+     "etapa_hincado": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Etapa Hincado"
+     },
+     "etapa_momento": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Etapa Momento"
+     },
+     "etapas": {
+      "items": {
+       "$ref": "#/components/schemas/EtapaOut"
+      },
+      "title": "Etapas",
+      "type": "array"
+     }
+    },
+    "required": [
+     "etapas",
+     "etapa_momento",
+     "etapa_hincado"
+    ],
+    "title": "SecuenciaOut",
+    "type": "object"
+   },
    "ServicioTarifario": {
     "enum": [
      "acueducto",
@@ -20006,6 +21264,115 @@
     ],
     "title": "ServicioTarifario",
     "type": "string"
+   },
+   "SifonamientoOut": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "cabeza_media_prisma_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cabeza Media Prisma M"
+     },
+     "dh_m": {
+      "title": "Dh M",
+      "type": "number"
+     },
+     "flujo_cortado": {
+      "title": "Flujo Cortado",
+      "type": "boolean"
+     },
+     "fs_gradiente": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fs Gradiente"
+     },
+     "fs_prisma": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fs Prisma"
+     },
+     "gradiente_critico": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gradiente Critico"
+     },
+     "gradiente_medio_recorrido": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gradiente Medio Recorrido"
+     },
+     "gradiente_salida": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gradiente Salida"
+     },
+     "hincado_m": {
+      "title": "Hincado M",
+      "type": "number"
+     },
+     "sentido_flujo": {
+      "title": "Sentido Flujo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "hincado_m",
+     "dh_m",
+     "sentido_flujo",
+     "flujo_cortado",
+     "gradiente_salida",
+     "gradiente_critico",
+     "fs_gradiente",
+     "cabeza_media_prisma_m",
+     "fs_prisma",
+     "gradiente_medio_recorrido",
+     "advertencias"
+    ],
+    "title": "SifonamientoOut",
+    "type": "object"
    },
    "SismicaDepartamento": {
     "properties": {
@@ -23914,6 +25281,103 @@
     "title": "SolicitudMulticapa",
     "type": "object"
    },
+   "SolicitudPantallaMultinivel": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_m": {
+      "description": "Profundidad de excavación desde la cabeza de la pantalla",
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Altura M",
+      "type": "number"
+     },
+     "anclajes": {
+      "items": {
+       "$ref": "#/components/schemas/AnclajeIn"
+      },
+      "maxItems": 8,
+      "title": "Anclajes",
+      "type": "array"
+     },
+     "envolvente": {
+      "$ref": "#/components/schemas/EnvolventeIn"
+     },
+     "estratos": {
+      "description": "De arriba hacia abajo; el último se prolonga",
+      "items": {
+       "$ref": "#/components/schemas/EstratoIn"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Estratos",
+      "type": "array"
+     },
+     "etapas": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EtapasIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "nf_activo_m": {
+      "anyOf": [
+       {
+        "maximum": 40.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Freático del lado retenido; null = sin agua",
+      "title": "Nf Activo M"
+     },
+     "nf_pasivo_m": {
+      "anyOf": [
+       {
+        "maximum": 40.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Agua del lado excavado; menor que la altura = excavación inundada",
+      "title": "Nf Pasivo M"
+     },
+     "niveles_apoyo_m": {
+      "items": {
+       "maximum": 20.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Niveles Apoyo M",
+      "type": "array"
+     },
+     "sobrecarga_kpa": {
+      "default": 0.0,
+      "maximum": 200.0,
+      "minimum": 0.0,
+      "title": "Sobrecarga Kpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "estratos",
+     "altura_m",
+     "niveles_apoyo_m",
+     "envolvente"
+    ],
+    "title": "SolicitudPantallaMultinivel",
+    "type": "object"
+   },
    "SolicitudParetoPortico": {
     "properties": {
      "alturas_piso_m": {
@@ -24440,9 +25904,9 @@
       "anyOf": [
        {
         "enum": [
-         "DMI",
+         "DES",
          "DMO",
-         "DES"
+         "DMI"
         ],
         "type": "string"
        },
@@ -25406,6 +26870,159 @@
     "title": "SolicitudRed",
     "type": "object"
    },
+   "SolicitudTablestaca": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_m": {
+      "description": "Profundidad de excavación desde la cabeza de la pantalla",
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Altura M",
+      "type": "number"
+     },
+     "empotramiento_min_m": {
+      "default": 0.0,
+      "description": "Solo voladizo",
+      "maximum": 20.0,
+      "minimum": 0.0,
+      "title": "Empotramiento Min M",
+      "type": "number"
+     },
+     "estratos": {
+      "description": "De arriba hacia abajo; el último se prolonga",
+      "items": {
+       "$ref": "#/components/schemas/EstratoIn"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Estratos",
+      "type": "array"
+     },
+     "factor_longitud": {
+      "description": "Amplía el empotramiento calculado; 1,0 = sin ampliar",
+      "maximum": 2.0,
+      "minimum": 1.0,
+      "title": "Factor Longitud",
+      "type": "number"
+     },
+     "factorizar": {
+      "description": "'kp' divide Kp; 'resistencia' divide c y tanφ",
+      "enum": [
+       "kp",
+       "resistencia"
+      ],
+      "title": "Factorizar",
+      "type": "string"
+     },
+     "falla_fondo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FallaFondoIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "fs_pasivo": {
+      "description": "Reducción del pasivo: la NSR-10 no la fija (dato del ingeniero)",
+      "maximum": 3.0,
+      "minimum": 1.0,
+      "title": "Fs Pasivo",
+      "type": "number"
+     },
+     "nf_activo_m": {
+      "anyOf": [
+       {
+        "maximum": 40.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Freático del lado retenido; null = sin agua",
+      "title": "Nf Activo M"
+     },
+     "nf_pasivo_m": {
+      "anyOf": [
+       {
+        "maximum": 40.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Agua del lado excavado; menor que la altura = excavación inundada",
+      "title": "Nf Pasivo M"
+     },
+     "prof_apoyo_m": {
+      "anyOf": [
+       {
+        "maximum": 20.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Obligatoria con un apoyo",
+      "title": "Prof Apoyo M"
+     },
+     "prof_impermeable_bajo_fondo_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 60.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prof Impermeable Bajo Fondo M"
+     },
+     "seccion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SeccionIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sobrecarga_kpa": {
+      "default": 0.0,
+      "maximum": 200.0,
+      "minimum": 0.0,
+      "title": "Sobrecarga Kpa",
+      "type": "number"
+     },
+     "tipo": {
+      "enum": [
+       "voladizo",
+       "un_apoyo"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "fs_pasivo",
+     "factorizar",
+     "factor_longitud",
+     "estratos",
+     "altura_m",
+     "tipo"
+    ],
+    "title": "SolicitudTablestaca",
+    "type": "object"
+   },
    "SolicitudTalud": {
     "additionalProperties": false,
     "properties": {
@@ -25559,6 +27176,106 @@
      "ensayos"
     ],
     "title": "SolicitudTriaxial",
+    "type": "object"
+   },
+   "SolicitudVecinos": {
+    "additionalProperties": false,
+    "properties": {
+     "asentamiento_pared_m": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Medido o estimado; null = Fig. 59",
+      "title": "Asentamiento Pared M"
+     },
+     "clase_suelo": {
+      "enum": [
+       "arena",
+       "arcilla_firme",
+       "arcilla_blanda"
+      ],
+      "title": "Clase Suelo",
+      "type": "string"
+     },
+     "columnas_m": {
+      "anyOf": [
+       {
+        "items": {
+         "maximum": 300.0,
+         "minimum": 0.0,
+         "type": "number"
+        },
+        "maxItems": 30,
+        "minItems": 2,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Distancias de las columnas del vecino",
+      "title": "Columnas M"
+     },
+     "d_cercano_m": {
+      "description": "Borde del vecino más cercano a la cara de la excavación",
+      "maximum": 200.0,
+      "minimum": 0.0,
+      "title": "D Cercano M",
+      "type": "number"
+     },
+     "d_lejano_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 300.0,
+      "title": "D Lejano M",
+      "type": "number"
+     },
+     "fs_fondo": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 20.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fs Fondo"
+     },
+     "fs_fondo_requerido": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 5.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fs Fondo Requerido"
+     },
+     "profundidad_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 30.0,
+      "title": "Profundidad M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "profundidad_m",
+     "clase_suelo",
+     "d_cercano_m",
+     "d_lejano_m"
+    ],
+    "title": "SolicitudVecinos",
     "type": "object"
    },
    "SolicitudViga": {
@@ -25925,6 +27642,35 @@
      "area_efectiva_m2"
     ],
     "title": "Superficie",
+    "type": "object"
+   },
+   "TamizadoOut": {
+    "additionalProperties": false,
+    "properties": {
+     "categoria": {
+      "title": "Categoria",
+      "type": "integer"
+     },
+     "etiqueta": {
+      "title": "Etiqueta",
+      "type": "string"
+     },
+     "por_asentamiento": {
+      "title": "Por Asentamiento",
+      "type": "integer"
+     },
+     "por_pendiente": {
+      "title": "Por Pendiente",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "categoria",
+     "por_pendiente",
+     "por_asentamiento",
+     "etiqueta"
+    ],
+    "title": "TamizadoOut",
     "type": "object"
    },
    "TanqueRed": {
@@ -29341,6 +31087,42 @@
     "title": "ValorPTAR",
     "type": "object"
    },
+   "ValorPantallaMultinivel": {
+    "additionalProperties": false,
+    "properties": {
+     "anclajes": {
+      "items": {
+       "$ref": "#/components/schemas/AnclajeOut"
+      },
+      "title": "Anclajes",
+      "type": "array"
+     },
+     "cargas_apoyos": {
+      "$ref": "#/components/schemas/CargasApoyosOut"
+     },
+     "envolvente": {
+      "$ref": "#/components/schemas/EnvolventeOut"
+     },
+     "secuencia": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SecuenciaOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "envolvente",
+     "cargas_apoyos",
+     "secuencia",
+     "anclajes"
+    ],
+    "title": "ValorPantallaMultinivel",
+    "type": "object"
+   },
    "ValorPorPisos": {
     "additionalProperties": false,
     "properties": {
@@ -29786,6 +31568,72 @@
     "title": "ValorPropiedades",
     "type": "object"
    },
+   "ValorTablestaca": {
+    "additionalProperties": false,
+    "properties": {
+     "equilibrio": {
+      "$ref": "#/components/schemas/EquilibrioPantalla"
+     },
+     "falla_fondo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FallaFondoOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "seccion_acero": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SeccionAceroOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "seccion_concreto": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SeccionConcretoOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sifonamiento": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SifonamientoOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "tipo": {
+      "enum": [
+       "voladizo",
+       "un_apoyo"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "equilibrio",
+     "seccion_acero",
+     "seccion_concreto",
+     "sifonamiento",
+     "falla_fondo"
+    ],
+    "title": "ValorTablestaca",
+    "type": "object"
+   },
    "ValorTension": {
     "additionalProperties": false,
     "properties": {
@@ -29939,6 +31787,35 @@
      "circulos_totales"
     ],
     "title": "ValorTriaxial",
+    "type": "object"
+   },
+   "ValorVecinos": {
+    "additionalProperties": false,
+    "properties": {
+     "aviso": {
+      "title": "Aviso",
+      "type": "string"
+     },
+     "distorsion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DistorsionOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "efecto": {
+      "$ref": "#/components/schemas/EfectoVecinoOut"
+     }
+    },
+    "required": [
+     "aviso",
+     "efecto",
+     "distorsion"
+    ],
+    "title": "ValorVecinos",
     "type": "object"
    },
    "ValorViga": {
@@ -33250,6 +35127,48 @@
     ]
    }
   },
+  "/concreto/excavacion-vecinos": {
+   "post": {
+    "description": "Envolvente empírica (FHWA GEC 4), no una predicción: orienta la instrumentación y el monitoreo.",
+    "operationId": "endpoint_excavacion_vecinos_concreto_excavacion_vecinos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudVecinos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoVecinos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Asentamiento del vecino de una excavación: envolvente empírica, tamizado y distorsión (NSR-10 H.5.1.3.2)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/concreto/losa-dos-direcciones": {
    "post": {
     "operationId": "endpoint_losa_dos_direcciones_concreto_losa_dos_direcciones_post",
@@ -33332,6 +35251,47 @@
     ]
    }
   },
+  "/concreto/pantalla-multinivel": {
+   "post": {
+    "operationId": "endpoint_pantalla_multinivel_concreto_pantalla_multinivel_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPantallaMultinivel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPantallaMultinivel"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pantalla con varios apoyos: envolvente aparente, cargas en puntales o anclajes, etapas y anclaje (NSR-10 H.5.1.2)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/concreto/salud": {
    "get": {
     "operationId": "salud_concreto_salud_get",
@@ -33346,6 +35306,48 @@
      }
     },
     "summary": "Salud",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/concreto/tablestaca": {
+   "post": {
+    "description": "`fs_pasivo`, `factorizar` y `factor_longitud` son obligatorios: la NSR-10 no los fija. Sifonamiento si hay agua a\nlos dos lados; falla de fondo (Ec. H.5.1-2) si se declara Su.",
+    "operationId": "endpoint_tablestaca_concreto_tablestaca_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTablestaca"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTablestaca"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Tablestaca o pantalla en voladizo o con un apoyo, con estratos, freático, sifonamiento y falla de fondo (NSR-10 H.5)",
     "tags": [
      "Concreto y excavación"
     ]
@@ -38095,6 +40097,48 @@
     ]
    }
   },
+  "/v1/concreto/excavacion-vecinos": {
+   "post": {
+    "description": "Envolvente empírica (FHWA GEC 4), no una predicción: orienta la instrumentación y el monitoreo.",
+    "operationId": "endpoint_excavacion_vecinos_v1_concreto_excavacion_vecinos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudVecinos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoVecinos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Asentamiento del vecino de una excavación: envolvente empírica, tamizado y distorsión (NSR-10 H.5.1.3.2)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/v1/concreto/losa-dos-direcciones": {
    "post": {
     "operationId": "endpoint_losa_dos_direcciones_v1_concreto_losa_dos_direcciones_post",
@@ -38177,6 +40221,47 @@
     ]
    }
   },
+  "/v1/concreto/pantalla-multinivel": {
+   "post": {
+    "operationId": "endpoint_pantalla_multinivel_v1_concreto_pantalla_multinivel_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPantallaMultinivel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPantallaMultinivel"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pantalla con varios apoyos: envolvente aparente, cargas en puntales o anclajes, etapas y anclaje (NSR-10 H.5.1.2)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/v1/concreto/salud": {
    "get": {
     "operationId": "salud_v1_concreto_salud_get",
@@ -38191,6 +40276,48 @@
      }
     },
     "summary": "Salud",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/v1/concreto/tablestaca": {
+   "post": {
+    "description": "`fs_pasivo`, `factorizar` y `factor_longitud` son obligatorios: la NSR-10 no los fija. Sifonamiento si hay agua a\nlos dos lados; falla de fondo (Ec. H.5.1-2) si se declara Su.",
+    "operationId": "endpoint_tablestaca_v1_concreto_tablestaca_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTablestaca"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTablestaca"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Tablestaca o pantalla en voladizo o con un apoyo, con estratos, freático, sifonamiento y falla de fondo (NSR-10 H.5)",
     "tags": [
      "Concreto y excavación"
     ]
