@@ -38,7 +38,7 @@ ROUTERS = RAIZ / "apps" / "api" / "routers"
 MAX_MOTOR_SIN_ENDPOINT = 3       # optimizador 3D (324, 334: 73 s, no cabe en Lambda sin trabajo asíncrono) y zapata troncopiramidal (#1202)
 MAX_REGLAS_SIN_CONSUMIDOR = 26     # de 30; consumidas: caudal regional, licuación Mw<7 y las 2 de R_piso
 MAX_ROUTERS_SIN_PRUEBA = 3       # escombros, priorizacion, vulnerabilidad_vivienda (estructural con prueba desde #726)
-MAX_DEFINICIONES_SIN_API = 272     # 2026-12-16 (#1202): +2 de motor-topologia/puntal_tensor (CANDIDATA, apagada en la API hasta la F4 de #1195)
+MAX_DEFINICIONES_SIN_API = 278     # 2026-12-16 (#1203): +6 del catálogo F2a de motor-topologia/puntal_tensor (viga repartida, ménsula, extremo rebajado, encepados y su abstención; CANDIDATA, sin API hasta la F4 de #1195); antes +2 (#1202)
 
 METODOS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
 CLAVES_ACTIVACION = ("tema", "uso")
