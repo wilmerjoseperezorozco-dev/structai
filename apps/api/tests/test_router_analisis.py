@@ -99,3 +99,72 @@ def test_r_piso_muro_fuera_de_la_planta_es_422(cliente):
     malo = {**PLANTA, "muros": [*PLANTA["muros"][:1], dict(direccion="x", posicion_m=9.0, longitud_m=6.0, espesor_m=0.2)]}
     r = cliente.post("/analisis/r-piso", json=malo)
     assert r.status_code == 422 and "fuera de la planta" in r.text
+
+
+# ---------------------------------------------------------------- /analisis/edificio-3d/fhe (#1202)
+E3, G3, I3, J3 = 2.5e7, 1.0e7, 0.002, 0.003
+
+
+def _edificio_un_piso(fs=100.0):
+    """Cuatro columnas empotradas en (0|6, 0|4), h = 3 m, con la cabeza sin giro (uz, rx y ry restringidos):
+    edificio de cortante exacto, k = 12EI/h³ por columna (igual que tests/test_portico3d.py del motor)."""
+    nodos, els, apoyos, cab = [], [], {}, []
+    for x in (0.0, 6.0):
+        for y in (0.0, 4.0):
+            k0 = len(nodos)
+            nodos += [[x, y, 0.0], [x, y, 3.0]]
+            els.append(dict(i=k0, j=k0 + 1, E=E3, G=G3, A=0.16, Iy=I3, Iz=I3, J=J3))
+            apoyos[str(k0)] = [True] * 6
+            apoyos[str(k0 + 1)] = [False, False, True, True, True, False]
+            cab.append(k0 + 1)
+    piso = dict(nombre="P1", nodos=cab, x_cm=3.0, y_cm=2.0, altura_entrepiso_m=3.0, dim_x_m=6.0, dim_y_m=4.0,
+                carga_vertical_kn=1000.0, fs_x_kn=fs, fs_y_kn=fs)
+    return dict(nodos=nodos, elementos=els, apoyos=apoyos, pisos=[piso], sistema_deriva="general",
+                secciones_fisuradas=False)
+
+
+def test_edificio_3d_fhe_contra_rigidez_12EI_h3(cliente):
+    r = cliente.post("/analisis/edificio-3d/fhe", json=_edificio_un_piso())
+    assert r.status_code == 200, r.text
+    v = r.json()["valor"]
+    k = 12 * E3 * I3 / 3.0**3
+    u = 100.0 / (4 * k)                                               # 4 columnas en paralelo
+    assert max(f["deriva_cm_m"] for f in v["derivas"]) == pytest.approx(u, rel=1e-6)
+    assert {f["caso"] for f in v["derivas"]} == {"Ex+e", "Ex-e", "Ey+e", "Ey-e"}
+    assert v["irregularidad_torsional"] == "ninguna" and v["limite_deriva"] == 0.010
+    assert v["un_piso"] and not v["sin_limite_un_piso"]
+    assert v["cumple_deriva"] == (v["uso_max_limite"] <= 1.0)
+    assert v["uso_max_limite"] == pytest.approx(max(f["deriva_m"] for f in v["derivas"]) / 3.0 / 0.010, rel=1e-9)
+
+
+def test_edificio_3d_fhe_fuerza_negativa_es_422(cliente):
+    sol = _edificio_un_piso()
+    sol["pisos"][0]["fs_x_kn"] = -5.0
+    assert cliente.post("/analisis/edificio-3d/fhe", json=sol).status_code == 422
+
+
+def test_edificio_3d_espectral_un_piso_contra_mano(cliente):
+    """Perfil B (Fa = Fv = 1,0, Tabla A.2.4-3), Aa = 0,15, Av = 0,20, grupo I (I = 1,0): meseta Sa = 2,5·Aa = 0,375
+    entre T0 = 0,1·Av/Aa = 0,133 s y TC = 0,48·Av/Aa = 0,64 s (A.2.6). Un piso: un modo por dirección con toda la masa,
+    T = 2π√(m/k). Ta = 0,047·3^0,9 (A.4.2-3, pórticos de concreto); Cu = 1,75 − 1,2·Av = 1,51."""
+    import math
+    sol = {"edificio": _edificio_un_piso(), "otras_irregularidades": False, "torsion_accidental": False,
+           "deriva_con_I_unitario": False,
+           "sitio": {"aa": 0.15, "av": 0.20, "perfil": "B", "grupo_uso": "I", "sistema_periodo": "porticos_concreto"}}
+    r = cliente.post("/analisis/edificio-3d/espectral", json=sol)
+    assert r.status_code == 200, r.text
+    j = r.json()
+    k = 4 * 12 * E3 * I3 / 3.0**3
+    T = 2 * math.pi * math.sqrt(1000.0 / 9.81 / k)
+    ta, cu = 0.047 * 3.0**0.9, 1.75 - 1.2 * 0.20
+    px = j["modal"]["valor"]["periodo_por_direccion"][0]
+    assert px["T_modelo_s"] == pytest.approx(T, rel=1e-3)
+    assert px["Ta_s"] == pytest.approx(ta, rel=1e-3) and px["T_usado_s"] == pytest.approx(min(T, cu * ta), rel=1e-3)
+    assert j["modal"]["valor"]["masa_participante"]["x"] == pytest.approx(1.0, abs=1e-6)
+    dx = j["espectral"]["valor"]["direcciones"]["x"]
+    assert dx["Vs_kn"] == pytest.approx(0.375 * 1000.0, rel=1e-3)           # T usado en la meseta
+    assert dx["Vt_sin_ajuste_kn"] == pytest.approx(0.375 * 1000.0, rel=1e-3)  # T del modelo también en la meseta
+    assert dx["factor_ajuste"] == pytest.approx(1.0)
+    assert dx["pisos"][0]["deriva_cm_m"] == pytest.approx(375.0 / k, rel=1e-3)
+    assert j["espectral"]["valor"]["regularidad"] == "regular"
+    assert max(f["deriva_cm_m"] for f in j["fhe_referencia"]["valor"]["derivas"]) == pytest.approx(375.0 / k, rel=1e-3)

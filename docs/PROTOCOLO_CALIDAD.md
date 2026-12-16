@@ -99,7 +99,7 @@ Siguen las reglas de `CLAUDE.md`: verificar la vigencia de la norma antes de ing
 2. Si es una hipótesis del registro, pasa por la graduación (#613): mientras sea CANDIDATA, el endpoint sale apagado o con advertencia, nunca como VIGENTE.
 3. Si duplica un endpoint vigente (por ejemplo, dos pavimentos flexibles), se comparan ambos contra la referencia y queda una sola fuente (R1). La otra se borra.
 4. El endpoint sigue §3.3: esquema de salida tipado (`extra=forbid`), prueba de router con un caso calculado a mano (R4, R14) y abstención (R2, R11).
-5. Se regeneran el catálogo, el registro y el OpenAPI (R9), y se baja `MAX_DEFINICIONES_SIN_API` en el mismo PR. El CI lo exige.
+5. Se regeneran los archivos en este orden (R9): registro de hipótesis → registro de motores → OpenAPI (el CI lo regenera; se baja su artefacto) → catálogo (`catalogo_motores.py`, que lee el OpenAPI) → matriz de coherencia, declarando el endpoint nuevo en `docs/coherencia_motores.json`. En el mismo PR se baja `MAX_DEFINICIONES_SIN_API`, y el CI lo exige.
 6. Pantalla web, o el motivo escrito para no tenerla (por ejemplo, API solo para desarrolladores).
 7. Un PR por módulo. El despliegue va por oleadas (`docs/PLAN_DESPLIEGUE_CONEXION.md`), con la decisión del responsable.
 ## 4. Lo que se anuncia y debe estar encendido en producción

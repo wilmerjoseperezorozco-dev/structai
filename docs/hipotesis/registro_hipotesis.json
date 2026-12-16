@@ -1216,6 +1216,9 @@
    "efecto": "487 de 500 (97,4 %), T/Cu·Ta mediano 1,23; refutada con inercias brutas",
    "destino": "MOTOR",
    "motor": "packages/motor-analisis",
+   "endpoints": [
+    "POST /analisis/edificio-3d/espectral"
+   ],
    "regla": null,
    "nota": ""
   },
@@ -1232,6 +1235,9 @@
    "efecto": "",
    "destino": "MOTOR",
    "motor": "packages/motor-analisis",
+   "endpoints": [
+    "POST /analisis/edificio-3d/espectral"
+   ],
    "regla": null,
    "nota": ""
   },
@@ -1248,6 +1254,9 @@
    "efecto": "No es exclusivo de plantas flexibles",
    "destino": "MOTOR",
    "motor": "packages/motor-analisis",
+   "endpoints": [
+    "POST /analisis/edificio-3d/espectral"
+   ],
    "regla": null,
    "nota": ""
   },
@@ -1264,6 +1273,9 @@
    "efecto": "2 de 162 con error ≥ 5 %; solo pórticos sin muros",
    "destino": "MOTOR",
    "motor": "packages/motor-analisis",
+   "endpoints": [
+    "POST /analisis/edificio-3d/espectral"
+   ],
    "regla": {
     "accion": "ADVERTIR",
     "cuando": {
@@ -1327,6 +1339,9 @@
    "efecto": "Raro en la malla con pesos iguales; el subgrupo exploratorio no",
    "destino": "MOTOR",
    "motor": "packages/motor-analisis",
+   "endpoints": [
+    "POST /analisis/edificio-3d/espectral"
+   ],
    "regla": null,
    "nota": ""
   },
