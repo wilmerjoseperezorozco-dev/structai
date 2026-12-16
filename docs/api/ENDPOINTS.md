@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 144 |
-| Con esquema de salida declarado | 110 |
+| Endpoints (sin contar la copia en `/v1`) | 145 |
+| Con esquema de salida declarado | 111 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -36,6 +36,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Deformación | 1 | 1 |
 | Detección | 1 | 1 |
 | Diseño integral | 3 | 0 |
+| Edificaciones existentes | 1 | 1 |
 | Escombros | 2 | 2 |
 | Exploración geotécnica | 2 | 2 |
 | GeoPot | 19 | 16 |
@@ -162,6 +163,12 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/orquestador/portico-integral` | SolicitudDisenoIntegral | — | Diseño integral de pórtico: mínimo costo sobre una rejilla acotada |
 | POST | `/orquestador/portico-pareto` | SolicitudParetoPortico | — | Optimizador de pórtico: frontera de Pareto exacta (costo, acero, concreto, CO₂e, deriva, D/C) |
 | GET | `/orquestador/salud` | — | — | Salud |
+
+## Edificaciones existentes
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/existentes/evaluacion` | SolicitudEvaluacionExistente | ResultadoEvaluacionExistente | Índices de sobreesfuerzo y flexibilidad de una edificación existente (NSR-10 A.10.4 y A.10.9.2) |
 
 ## Escombros
 
