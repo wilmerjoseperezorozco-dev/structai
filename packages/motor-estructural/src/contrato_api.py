@@ -155,11 +155,15 @@ def resultados_estribos(separaciones: Iterable, s_max_diseno_mm: float, escala_m
         ecuacion="s_i = |y(i+1) − y(i)|·escala; cumple si s_i ≤ s_max de diseño",
         referencia_normativa="NSR-10 Título C, zona de confinamiento (separación de estribos según el diseño)",
         supuestos=[f"escala {escala_mm_por_px:g} mm/px dada por el usuario, sin corrección de perspectiva",
-                   "posiciones de estribos dadas o detectadas en la imagen, ordenadas en vertical",
+                   "posiciones de estribos MARCADAS por el usuario (procedencia manual), ordenadas en vertical; la imagen "
+                   "no se analiza ni hay detección automática (#726)",
                    "límite = separación de diseño del modelo, no el límite normativo calculado"],
         en_borde_dominio=bool(s_medida is not None and s_max_diseno_mm > 0
                               and 0.9 <= s_medida / s_max_diseno_mm <= 1.1),
-        advertencias=["El motor no calcula el límite normativo de separación en la zona confinada: compare además "
+        advertencias=["Medición manual: el veredicto depende solo de las posiciones y la escala declaradas, no de la foto (#726).",
+                      "Una escala única mm/px no corrige una foto oblicua: tome la foto perpendicular al plano de los "
+                      "estribos con una referencia de longitud en ese plano.",
+                      "El motor no calcula el límite normativo de separación en la zona confinada: compare además "
                       "con el diseño firmado.",
                       "Una foto no mide la separación con precisión de obra: confirme con cinta las separaciones "
                       "cercanas al límite."])}
