@@ -214,7 +214,8 @@ def test_predict_completion_date_formula():
     resultado = predict_completion_date([s1], total_months=10)
     revised = 10 / 0.8
     assert resultado["revised_duration"] == pytest.approx(round(revised, 1))
-    assert resultado["on_time_probability"] == pytest.approx(80.0)
+    assert resultado["indice_spi_pct"] == pytest.approx(80.0)
+    assert "on_time_probability" not in resultado and "NO una probabilidad" in resultado["nota_indice_spi"]
 
 
 def test_predict_completion_date_sin_snapshots():
@@ -350,3 +351,41 @@ def test_snapshot_agrega_resultados_y_marca_indices_indefinidos():
     assert set(res) == {"indices", "variaciones", "eac", "indices_propios"}
     assert res["indices"]["valor"]["cpi"] is None and res["eac"]["valor"] is None
     assert any("AC = 0" in a for a in res["indices"]["advertencias"])
+
+
+# ── #705: PPI no definido ────────────────────────────────────────────────────
+
+def test_ppi_tres_casos_de_denominador_705():
+    assert _snapshot(ev=100, ac=100, resources_planned=10, resources_actual=10).ppi == pytest.approx(1.0)
+    con_trabajo = _snapshot(ev=100, ac=100, resources_planned=10, resources_actual=0)
+    assert con_trabajo.ppi is None and "valor ganado" in con_trabajo.ppi_motivo        # antes: 1,0 (normal)
+    sin_ejecucion = _snapshot(ev=0, ac=0, resources_planned=0, resources_actual=0)
+    assert sin_ejecucion.ppi is None and "AC = 0" in sin_ejecucion.ppi_motivo
+    sin_plan = _snapshot(ev=100, ac=100, resources_planned=0, resources_actual=5)
+    assert sin_plan.ppi is None and "planeados" in sin_plan.ppi_motivo
+    assert _snapshot(resources_actual=0).to_dict()["ppi"] is None
+
+
+def test_ppi_indefinido_no_entra_en_score_ni_ranking_705():
+    assert composite_score(1.0, 1.0, 1.0, None) is None
+    ok = Project(id="A", name="A", bac=1000.0)
+    ok.snapshots = [_snapshot()]
+    malo = Project(id="B", name="B", bac=1000.0)
+    malo.snapshots = [_snapshot(resources_actual=0)]
+    r = cross_project_summary([ok, malo])
+    fila_b = next(x for x in r["rows"] if x["id"] == "B")
+    assert fila_b["ppi"] is None and fila_b["rank_ppi"] is None and fila_b["score"] is None
+    assert fila_b["rank_score"] is None and fila_b["rank_cpi"] is not None
+    assert r["portfolio"]["n_sin_ppi"] == 1 and "B" in r["portfolio"]["motivos_sin_ppi"]
+    assert r["portfolio"]["avg_ppi"] == pytest.approx(round(_snapshot().ppi, 3))
+
+
+def test_ppi_indefinido_en_series_ml_705():
+    serie = [_snapshot(period=f"P{i}", ev=90 + i, resources_actual=(0 if i == 2 else 11)) for i in range(5)]
+    riesgo = risk_score(serie)
+    assert any("PPI no definido en 1 de 5" in f for f in riesgo["factors"])
+    fc = forecast_kpis(serie)
+    assert fc["ppi"] is None and fc["ppi_r2"] is None and fc["cpi"] is not None
+    m = kpi_correlation_matrix(serie)
+    assert m["cpi"]["ppi"] is not None                        # 4 períodos con ambos definidos
+    assert m["cpi"]["spi"] is not None

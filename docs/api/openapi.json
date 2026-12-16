@@ -4142,28 +4142,56 @@
     "properties": {
      "cpi": {
       "additionalProperties": {
-       "type": "number"
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
       },
       "title": "Cpi",
       "type": "object"
      },
      "ppi": {
       "additionalProperties": {
-       "type": "number"
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
       },
       "title": "Ppi",
       "type": "object"
      },
      "qpi": {
       "additionalProperties": {
-       "type": "number"
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
       },
       "title": "Qpi",
       "type": "object"
      },
      "spi": {
       "additionalProperties": {
-       "type": "number"
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
       },
       "title": "Spi",
       "type": "object"
@@ -7451,6 +7479,11 @@
       "title": "Delay Months",
       "type": "number"
      },
+     "indice_spi_pct": {
+      "description": "min(100, SPI·100): heurística, NO probabilidad calibrada (#706)",
+      "title": "Indice Spi Pct",
+      "type": "number"
+     },
      "months_elapsed": {
       "title": "Months Elapsed",
       "type": "integer"
@@ -7459,9 +7492,9 @@
       "title": "Months Remaining Revised",
       "type": "number"
      },
-     "on_time_probability": {
-      "title": "On Time Probability",
-      "type": "number"
+     "nota_indice_spi": {
+      "title": "Nota Indice Spi",
+      "type": "string"
      },
      "planned_duration": {
       "title": "Planned Duration",
@@ -7470,6 +7503,10 @@
      "revised_duration": {
       "title": "Revised Duration",
       "type": "number"
+     },
+     "spi_definido": {
+      "title": "Spi Definido",
+      "type": "boolean"
      }
     },
     "required": [
@@ -7478,7 +7515,9 @@
      "months_elapsed",
      "months_remaining_revised",
      "delay_months",
-     "on_time_probability"
+     "indice_spi_pct",
+     "nota_indice_spi",
+     "spi_definido"
     ],
     "title": "FechaTerminoResponse",
     "type": "object"
@@ -7593,36 +7632,96 @@
       "type": "number"
      },
      "ppi": {
-      "title": "Ppi",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ppi"
+     },
+     "ppi_motivo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ppi Motivo"
      },
      "qpi": {
       "title": "Qpi",
       "type": "number"
      },
      "rank_cpi": {
-      "title": "Rank Cpi",
-      "type": "integer"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rank Cpi"
      },
      "rank_ppi": {
-      "title": "Rank Ppi",
-      "type": "integer"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rank Ppi"
      },
      "rank_qpi": {
-      "title": "Rank Qpi",
-      "type": "integer"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rank Qpi"
      },
      "rank_score": {
-      "title": "Rank Score",
-      "type": "integer"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rank Score"
      },
      "rank_spi": {
-      "title": "Rank Spi",
-      "type": "integer"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rank Spi"
      },
      "score": {
-      "title": "Score",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
      },
      "spi": {
       "title": "Spi",
@@ -7685,15 +7784,29 @@
       "type": "number"
      },
      "ppi": {
-      "items": {
-       "type": "number"
-      },
-      "title": "Ppi",
-      "type": "array"
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ppi"
      },
      "ppi_r2": {
-      "title": "Ppi R2",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ppi R2"
      },
      "qpi": {
       "items": {
@@ -7724,9 +7837,7 @@
      "spi",
      "spi_r2",
      "qpi",
-     "qpi_r2",
-     "ppi",
-     "ppi_r2"
+     "qpi_r2"
     ],
     "title": "ForecastResponse",
     "type": "object"
@@ -16314,6 +16425,20 @@
       ],
       "title": "Best Spi"
      },
+     "motivos_sin_ppi": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motivos Sin Ppi"
+     },
      "n_projects": {
       "anyOf": [
        {
@@ -16324,6 +16449,17 @@
        }
       ],
       "title": "N Projects"
+     },
+     "n_sin_ppi": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "N Sin Ppi"
      },
      "total_bac": {
       "anyOf": [
@@ -17565,8 +17701,15 @@
       "type": "string"
      },
      "ppi": {
-      "title": "Ppi",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ppi"
      },
      "pv": {
       "title": "Pv",
@@ -17588,8 +17731,15 @@
       "type": "object"
      },
      "score_compuesto": {
-      "title": "Score Compuesto",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score Compuesto"
      },
      "spi": {
       "title": "Spi",
