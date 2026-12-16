@@ -3681,6 +3681,8 @@
       "type": "string"
      },
      "fc_diseno_MPa": {
+      "description": "f'c de diseño, MPa (> 0, finito; #710)",
+      "exclusiveMinimum": 0.0,
       "title": "Fc Diseno Mpa",
       "type": "number"
      },
@@ -3778,6 +3780,16 @@
    },
    "Conformidad": {
     "properties": {
+     "aceptacion_ensayos_c5633": {
+      "description": "Solo la aceptación de los ensayos (C.5.6.3.3), sin el mínimo normativo de f'c (#1162)",
+      "enum": [
+       "cumple",
+       "no_cumple",
+       "no_evaluable"
+      ],
+      "title": "Aceptacion Ensayos C5633",
+      "type": "string"
+     },
      "cilindros_28d": {
       "title": "Cilindros 28D",
       "type": "integer"
@@ -3815,6 +3827,16 @@
       },
       "title": "Ensayos",
       "type": "array"
+     },
+     "estado_minimo_nsr10": {
+      "description": "f'c de diseño frente al mínimo C.5.1.1 / C.21.1.4.2; no_evaluable sin capacidad en zona baja",
+      "enum": [
+       "cumple",
+       "no_cumple",
+       "no_evaluable"
+      ],
+      "title": "Estado Minimo Nsr10",
+      "type": "string"
      },
      "fallas": {
       "items": {
@@ -3860,6 +3882,8 @@
      "criterio_2_ok",
      "fallas",
      "proyeccion_28d",
+     "aceptacion_ensayos_c5633",
+     "estado_minimo_nsr10",
      "veredicto"
     ],
     "title": "Conformidad",
@@ -4276,6 +4300,16 @@
       "title": "Capacidad Disipacion",
       "type": "string"
      },
+     "depende_de_capacidad": {
+      "description": "True = el mínimo depende de la capacidad sin declarar (zona baja: 17 o 21 MPa) (#1162)",
+      "title": "Depende De Capacidad",
+      "type": "boolean"
+     },
+     "excepcion_muros_declarada_por_usuario": {
+      "description": "La excepción de C.21.1.4.2 para muros de carga hasta 3 pisos es declaración del usuario, no verificada por el motor",
+      "title": "Excepcion Muros Declarada Por Usuario",
+      "type": "boolean"
+     },
      "fc_min_MPa": {
       "title": "Fc Min Mpa",
       "type": "number"
@@ -4294,7 +4328,9 @@
      "numeral",
      "capacidad_disipacion",
      "capacidad_declarada",
-     "motivo"
+     "motivo",
+     "depende_de_capacidad",
+     "excepcion_muros_declarada_por_usuario"
     ],
     "title": "CriterioFcMin",
     "type": "object"
@@ -9528,6 +9564,8 @@
       "type": "number"
      },
      "fc_MPa": {
+      "description": "f'c especificado, MPa (> 0, finito; #710)",
+      "exclusiveMinimum": 0.0,
       "title": "Fc Mpa",
       "type": "number"
      },
@@ -9559,6 +9597,16 @@
     "properties": {
      "criterio_fc_min": {
       "$ref": "#/components/schemas/CriterioFcMin"
+     },
+     "estado_minimo_nsr10": {
+      "description": "Mínimo de f'c del valor dosificado; no_evaluable = la mezcla no implica conformidad estructural",
+      "enum": [
+       "cumple",
+       "no_cumple",
+       "no_evaluable"
+      ],
+      "title": "Estado Minimo Nsr10",
+      "type": "string"
      },
      "fc_diseno_MPa": {
       "title": "Fc Diseno Mpa",
@@ -9606,6 +9654,7 @@
      "zona_sismica",
      "nota_nsr10",
      "criterio_fc_min",
+     "estado_minimo_nsr10",
      "relacion_a_c",
      "slump_mm",
      "tma_mm",
