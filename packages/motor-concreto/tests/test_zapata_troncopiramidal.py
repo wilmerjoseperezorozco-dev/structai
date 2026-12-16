@@ -67,7 +67,7 @@ def _entorno(**kw):
     from src import zapata as z
     from src.viga import Materiales
     return z.CargasZapata(P_serv=1500.0, P_u=2025.0, **{k: v for k, v in kw.items() if k.startswith(("M",))}), \
-        z.Suelo(q_adm_kpa=200.0, profundidad_desplante_m=1.5, ks_kn_m3=kw.get("ks", 0.0)), Materiales(28.0, 420.0, 420.0)
+        z.Suelo(q_adm_kpa=200.0, profundidad_desplante_m=1.5, ks_kn_m3=kw.get("ks")), Materiales(28.0, 420.0, 420.0)
 
 
 def test_el_optimo_concentrico_no_cambia():

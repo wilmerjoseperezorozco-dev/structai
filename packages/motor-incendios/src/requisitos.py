@@ -110,21 +110,52 @@ def exento_cuantificacion(e: Edificacion) -> Resultado:
     """J.3.3.3: edificaciones que no requieren cuantificar su resistencia al fuego (J.4 sigue aplicando).
     No se modelan J.3.3.3.5 (estacionamientos abiertos), J.3.3.3.10 (incremento por calles) ni J.3.3.3.11–12."""
     g, s = _grupo(e.subgrupo), e.subgrupo
-    a_piso = e.area_max_piso_m2 if e.area_max_piso_m2 is not None else e.area_total_m2 / max(e.pisos, 1)
+    a_max = _area_max_piso(e)
+    pendientes: list[str] = []
+
+    def por_piso(limite: float, num: str) -> bool:
+        """#977: el límite es por CADA piso, no el promedio. Sin el área del piso mayor solo se concluye si el área
+        total ya cabe (todo piso ≤ total) o si el promedio ya excede (algún piso > promedio)."""
+        if a_max is not None:
+            return a_max <= limite
+        if e.area_total_m2 <= limite:
+            return True
+        if e.area_total_m2 / e.pisos > limite:
+            return False
+        pendientes.append(f"{num} (≤ {limite:g} m² por piso)")
+        return False
+
     reglas = [
-        (g == "C" and e.pisos <= 2 and a_piso <= 500, "J.3.3.3.1"),
-        (s == "I-3" and e.pisos == 1 and e.area_total_m2 <= 1200, "J.3.3.3.2"),
-        (s in ("R-1", "R-2") and e.pisos <= 3, "J.3.3.3.3"),
-        (g == "E" and e.pisos <= 2, "J.3.3.3.4"),
-        (g == "F" and not e.explosivos_o_inflamables and e.pisos <= 2 and a_piso <= 1000, "J.3.3.3.6"),
-        (g == "F" and e.pisos == 1 and e.espacio_libre_perimetral_m > 10, "J.3.3.3.7"),
-        (e.estructura_incombustible and e.cc_mj_m2 is not None and e.cc_mj_m2 <= 250, "J.3.3.3.8"),
-        (g == "T" and e.uso_temporal, "J.3.3.3.9"),
+        (lambda: g == "C" and e.pisos <= 2 and por_piso(500, "J.3.3.3.1"), "J.3.3.3.1"),
+        (lambda: s == "I-3" and e.pisos == 1 and e.area_total_m2 <= 1200, "J.3.3.3.2"),
+        (lambda: s in ("R-1", "R-2") and e.pisos <= 3, "J.3.3.3.3"),
+        (lambda: g == "E" and e.pisos <= 2, "J.3.3.3.4"),
+        (lambda: g == "F" and not e.explosivos_o_inflamables and e.pisos <= 2 and por_piso(1000, "J.3.3.3.6"),
+         "J.3.3.3.6"),
+        (lambda: g == "F" and e.pisos == 1 and e.espacio_libre_perimetral_m > 10, "J.3.3.3.7"),
+        (lambda: e.estructura_incombustible and e.cc_mj_m2 is not None and e.cc_mj_m2 <= 250, "J.3.3.3.8"),
+        (lambda: g == "T" and e.uso_temporal, "J.3.3.3.9"),
     ]
     for cumple, num in reglas:
-        if cumple:
+        if cumple():
             return Resultado(True, num)
+    if pendientes:
+        return Resultado(None, "J.3.3.3", "no evaluable sin el área del piso mayor (area_max_piso_m2): "
+                                          + ", ".join(pendientes) + "; con el promedio no se concede la exención")
     return Resultado(False, "J.3.3.3")
+
+
+def _area_max_piso(e: Edificacion) -> Optional[float]:
+    """Área del piso mayor: la dada (validada contra el total) o, con un solo piso, el área total. Si no, None."""
+    if e.area_max_piso_m2 is None:
+        return e.area_total_m2 if e.pisos == 1 else None
+    a = e.area_max_piso_m2
+    if isinstance(a, bool) or not isinstance(a, (int, float)) or not math.isfinite(a) or a <= 0:
+        raise ValueError(f"area_max_piso_m2 debe ser finita y > 0; se recibió {a!r}")
+    if a > e.area_total_m2 * (1 + 1e-9) or a * e.pisos < e.area_total_m2 * (1 - 1e-9):
+        raise ValueError(f"area_max_piso_m2 = {a:g} m² es incoherente con {e.area_total_m2:g} m² en {e.pisos} pisos: "
+                         "el piso mayor debe estar entre el promedio y el total")
+    return a
 
 
 def horas_requeridas(categoria: str) -> dict[str, Optional[float]]:

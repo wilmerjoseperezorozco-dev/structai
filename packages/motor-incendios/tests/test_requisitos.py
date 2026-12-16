@@ -46,7 +46,11 @@ def test_fabril_por_potencial_combustible():
 
 
 def test_exenciones_j333():
-    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 900.0)).valor is True      # ≤ 2 pisos, 450 m²/piso
+    # #977: 900 m² en 2 pisos sin el área del piso mayor no basta (520 + 380 promedia 450 y el de 520 excede)
+    r = rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 900.0))
+    assert r.valor is None and "area_max_piso_m2" in r.motivo
+    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 900.0, area_max_piso_m2=450.0)).valor is True
+    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 900.0, area_max_piso_m2=520.0)).valor is False
     assert rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 1200.0)).valor is False    # 600 m²/piso
     assert rq.exento_cuantificacion(rq.Edificacion("R-2", 3, 8.4, 2000.0)).numeral == "J.3.3.3.3"
 
@@ -121,3 +125,30 @@ def test_grupo_sin_numeral_propio_lo_dice():
 
 def test_hay_celdas_pendientes_de_verificar():
     assert len(T.VERIFICAR) >= 4 and T.J33_1["C-2"][1][2] is None
+
+
+# --- #977: límite por piso, no por promedio
+def test_j333_area_total_menor_al_limite_basta_sin_detalle():
+    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 480.0)).numeral == "J.3.3.3.1"
+
+
+def test_j333_un_piso_usa_el_area_total():
+    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 1, 3.5, 520.0)).valor is False
+    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 1, 3.5, 500.0)).valor is True
+
+
+def test_j3336_grupo_f_igual_regla():
+    assert rq.exento_cuantificacion(rq.Edificacion("F-2", 2, 8.0, 1800.0)).valor is None
+    assert rq.exento_cuantificacion(rq.Edificacion("F-2", 2, 8.0, 1800.0, area_max_piso_m2=1000.0)).numeral == "J.3.3.3.6"
+    assert rq.exento_cuantificacion(rq.Edificacion("F-2", 2, 8.0, 1800.0, area_max_piso_m2=1100.0)).valor is False
+
+
+def test_j333_otra_exencion_se_concede_aunque_falte_el_area_por_piso():
+    e = rq.Edificacion("C-1", 2, 7.0, 900.0, estructura_incombustible=True, cc_mj_m2=200.0)
+    assert rq.exento_cuantificacion(e).numeral == "J.3.3.3.8"
+
+
+@pytest.mark.parametrize("a_max", [300.0, 1000.0, 0.0, float("nan")])
+def test_j333_area_max_piso_incoherente_falla(a_max):
+    with pytest.raises(ValueError, match="area_max_piso_m2"):
+        rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 900.0, area_max_piso_m2=a_max))
