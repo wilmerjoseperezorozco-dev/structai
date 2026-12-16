@@ -1183,6 +1183,40 @@
     "title": "AnchosEfectivos",
     "type": "object"
    },
+   "AnclajeNudo": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "dia": {
+      "title": "Dia",
+      "type": "string"
+     },
+     "disponible_mm": {
+      "title": "Disponible Mm",
+      "type": "number"
+     },
+     "ldh_mm": {
+      "title": "Ldh Mm",
+      "type": "number"
+     },
+     "referencia": {
+      "title": "Referencia",
+      "type": "string"
+     }
+    },
+    "required": [
+     "dia",
+     "ldh_mm",
+     "disponible_mm",
+     "cumple",
+     "referencia"
+    ],
+    "title": "AnclajeNudo",
+    "type": "object"
+   },
    "AnomaliasResponse": {
     "properties": {
      "indices_anomalos": {
@@ -1514,6 +1548,88 @@
     "title": "ArmadoColumna",
     "type": "object"
    },
+   "ArmadoColumnas": {
+    "additionalProperties": false,
+    "properties": {
+     "b": {
+      "title": "B",
+      "type": "number"
+     },
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "estribo": {
+      "title": "Estribo",
+      "type": "string"
+     },
+     "ganchos_por_estribo": {
+      "title": "Ganchos Por Estribo",
+      "type": "integer"
+     },
+     "h": {
+      "title": "H",
+      "type": "number"
+     },
+     "lo_mm": {
+      "title": "Lo Mm",
+      "type": "number"
+     },
+     "n_barras": {
+      "title": "N Barras",
+      "type": "integer"
+     },
+     "n_estribos": {
+      "title": "N Estribos",
+      "type": "integer"
+     },
+     "n_por_cara": {
+      "title": "N Por Cara",
+      "type": "integer"
+     },
+     "nivel": {
+      "title": "Nivel",
+      "type": "string"
+     },
+     "s_confinamiento_mm": {
+      "title": "S Confinamiento Mm",
+      "type": "number"
+     },
+     "s_fuera_mm": {
+      "title": "S Fuera Mm",
+      "type": "number"
+     },
+     "verificaciones": {
+      "items": {
+       "$ref": "#/components/schemas/VerificacionElemento"
+      },
+      "title": "Verificaciones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "h",
+     "b",
+     "n_barras",
+     "n_por_cara",
+     "barra",
+     "estribo",
+     "s_confinamiento_mm",
+     "s_fuera_mm",
+     "lo_mm",
+     "n_estribos",
+     "ganchos_por_estribo",
+     "nivel",
+     "cumple",
+     "verificaciones"
+    ],
+    "title": "ArmadoColumnas",
+    "type": "object"
+   },
    "ArmadoViga": {
     "additionalProperties": false,
     "properties": {
@@ -1588,6 +1704,89 @@
      "verificaciones"
     ],
     "title": "ArmadoViga",
+    "type": "object"
+   },
+   "ArmadoVigas": {
+    "additionalProperties": false,
+    "properties": {
+     "b": {
+      "title": "B",
+      "type": "number"
+     },
+     "barra": {
+      "description": "Número de la barra longitudinal (#)",
+      "title": "Barra",
+      "type": "string"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "estribo": {
+      "title": "Estribo",
+      "type": "string"
+     },
+     "ganchos_por_estribo": {
+      "title": "Ganchos Por Estribo",
+      "type": "integer"
+     },
+     "h": {
+      "title": "H",
+      "type": "number"
+     },
+     "n_estribos": {
+      "title": "N Estribos",
+      "type": "integer"
+     },
+     "n_ganchos": {
+      "title": "N Ganchos",
+      "type": "integer"
+     },
+     "n_inferior": {
+      "title": "N Inferior",
+      "type": "integer"
+     },
+     "n_superior": {
+      "title": "N Superior",
+      "type": "integer"
+     },
+     "nivel": {
+      "title": "Nivel",
+      "type": "string"
+     },
+     "s_centro_mm": {
+      "title": "S Centro Mm",
+      "type": "number"
+     },
+     "s_confinamiento_mm": {
+      "title": "S Confinamiento Mm",
+      "type": "number"
+     },
+     "verificaciones": {
+      "items": {
+       "$ref": "#/components/schemas/VerificacionElemento"
+      },
+      "title": "Verificaciones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "b",
+     "h",
+     "barra",
+     "n_superior",
+     "n_inferior",
+     "estribo",
+     "s_confinamiento_mm",
+     "s_centro_mm",
+     "n_estribos",
+     "ganchos_por_estribo",
+     "n_ganchos",
+     "nivel",
+     "cumple",
+     "verificaciones"
+    ],
+    "title": "ArmadoVigas",
     "type": "object"
    },
    "AsentamientoGeotecnico": {
@@ -2586,6 +2785,124 @@
      "fecha_inicio"
     ],
     "title": "Calendario",
+    "type": "object"
+   },
+   "Cantidades": {
+    "properties": {
+     "acero_kg": {
+      "title": "Acero Kg",
+      "type": "number"
+     },
+     "area_construida_m2": {
+      "title": "Area Construida M2",
+      "type": "number"
+     },
+     "co2_kg": {
+      "title": "Co2 Kg",
+      "type": "number"
+     },
+     "concreto_m3": {
+      "title": "Concreto M3",
+      "type": "number"
+     },
+     "costo_cop": {
+      "title": "Costo Cop",
+      "type": "number"
+     },
+     "encofrado_m2": {
+      "title": "Encofrado M2",
+      "type": "number"
+     },
+     "fecha_precios": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fecha Precios"
+     },
+     "fuente_precios": {
+      "title": "Fuente Precios",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concreto_m3",
+     "acero_kg",
+     "encofrado_m2",
+     "costo_cop",
+     "co2_kg",
+     "area_construida_m2",
+     "fuente_precios"
+    ],
+    "title": "Cantidades",
+    "type": "object"
+   },
+   "CantidadesEdificio": {
+    "additionalProperties": false,
+    "properties": {
+     "acero_kg": {
+      "title": "Acero Kg",
+      "type": "number"
+     },
+     "area_construida_m2": {
+      "title": "Area Construida M2",
+      "type": "number"
+     },
+     "co2_kg": {
+      "title": "Co2 Kg",
+      "type": "number"
+     },
+     "concreto_m3": {
+      "title": "Concreto M3",
+      "type": "number"
+     },
+     "costo_cop": {
+      "description": "Costo de solo material (sin mano de obra)",
+      "title": "Costo Cop",
+      "type": "number"
+     },
+     "encofrado_m2": {
+      "title": "Encofrado M2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "concreto_m3",
+     "acero_kg",
+     "encofrado_m2",
+     "costo_cop",
+     "co2_kg",
+     "area_construida_m2"
+    ],
+    "title": "CantidadesEdificio",
+    "type": "object"
+   },
+   "CantidadesElemento": {
+    "additionalProperties": false,
+    "properties": {
+     "acero_kg": {
+      "title": "Acero Kg",
+      "type": "number"
+     },
+     "encofrado_m2": {
+      "title": "Encofrado M2",
+      "type": "number"
+     },
+     "volumen_m3": {
+      "title": "Volumen M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "volumen_m3",
+     "acero_kg",
+     "encofrado_m2"
+    ],
+    "title": "CantidadesElemento",
     "type": "object"
    },
    "CapaMulticapa": {
@@ -4790,6 +5107,46 @@
     "title": "DeformResponse",
     "type": "object"
    },
+   "DemandaColumnas": {
+    "additionalProperties": false,
+    "properties": {
+     "P_max_kn": {
+      "title": "P Max Kn",
+      "type": "number"
+     },
+     "V_kn": {
+      "title": "V Kn",
+      "type": "number"
+     },
+     "delta_s": {
+      "title": "Delta S",
+      "type": "number"
+     },
+     "k_lu_m": {
+      "title": "K Lu M",
+      "type": "number"
+     },
+     "mnb_ext": {
+      "title": "Mnb Ext",
+      "type": "number"
+     },
+     "mnb_int": {
+      "description": "ΣMnb de las vigas en un nudo interior, kN·m",
+      "title": "Mnb Int",
+      "type": "number"
+     }
+    },
+    "required": [
+     "P_max_kn",
+     "V_kn",
+     "delta_s",
+     "k_lu_m",
+     "mnb_int",
+     "mnb_ext"
+    ],
+    "title": "DemandaColumnas",
+    "type": "object"
+   },
    "DemandaVigaEntrada": {
     "additionalProperties": false,
     "properties": {
@@ -4861,6 +5218,152 @@
      "v_centro_kn"
     ],
     "title": "DemandaVigaEntrada",
+    "type": "object"
+   },
+   "DemandaVigas": {
+    "additionalProperties": false,
+    "properties": {
+     "M_neg_apoyo": {
+      "description": "kN·m, |momento negativo| máximo en la cara de los apoyos",
+      "title": "M Neg Apoyo",
+      "type": "number"
+     },
+     "M_pos_apoyo": {
+      "title": "M Pos Apoyo",
+      "type": "number"
+     },
+     "M_pos_vano": {
+      "title": "M Pos Vano",
+      "type": "number"
+     },
+     "V_centro": {
+      "title": "V Centro",
+      "type": "number"
+     },
+     "V_gravedad": {
+      "title": "V Gravedad",
+      "type": "number"
+     },
+     "V_max": {
+      "description": "kN",
+      "title": "V Max",
+      "type": "number"
+     },
+     "luz_libre_m": {
+      "title": "Luz Libre M",
+      "type": "number"
+     },
+     "w_grav": {
+      "description": "kN/m, 1,2D + 1,0L",
+      "title": "W Grav",
+      "type": "number"
+     }
+    },
+    "required": [
+     "luz_libre_m",
+     "M_neg_apoyo",
+     "M_pos_apoyo",
+     "M_pos_vano",
+     "V_max",
+     "V_gravedad",
+     "w_grav",
+     "V_centro"
+    ],
+    "title": "DemandaVigas",
+    "type": "object"
+   },
+   "Deriva3D": {
+    "additionalProperties": false,
+    "properties": {
+     "Ax": {
+      "additionalProperties": {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      "title": "Ax",
+      "type": "object"
+     },
+     "Qi_max": {
+      "title": "Qi Max",
+      "type": "number"
+     },
+     "cumple": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cumple"
+     },
+     "irregularidad_torsional": {
+      "enum": [
+       "ninguna",
+       "1aP",
+       "1bP"
+      ],
+      "title": "Irregularidad Torsional",
+      "type": "string"
+     },
+     "por_piso": {
+      "items": {
+       "$ref": "#/components/schemas/DerivaPiso"
+      },
+      "title": "Por Piso",
+      "type": "array"
+     },
+     "razon_torsional": {
+      "title": "Razon Torsional",
+      "type": "number"
+     },
+     "uso_max": {
+      "title": "Uso Max",
+      "type": "number"
+     }
+    },
+    "required": [
+     "uso_max",
+     "Qi_max",
+     "irregularidad_torsional",
+     "razon_torsional",
+     "Ax",
+     "cumple",
+     "por_piso"
+    ],
+    "title": "Deriva3D",
+    "type": "object"
+   },
+   "DerivaPiso": {
+    "additionalProperties": false,
+    "properties": {
+     "Qi": {
+      "title": "Qi",
+      "type": "number"
+     },
+     "deriva_relativa": {
+      "title": "Deriva Relativa",
+      "type": "number"
+     },
+     "piso": {
+      "title": "Piso",
+      "type": "string"
+     },
+     "uso": {
+      "title": "Uso",
+      "type": "number"
+     }
+    },
+    "required": [
+     "piso",
+     "uso",
+     "Qi",
+     "deriva_relativa"
+    ],
+    "title": "DerivaPiso",
     "type": "object"
    },
    "DeteccionElemento": {
@@ -5892,6 +6395,64 @@
      "fuente"
     ],
     "title": "ElementoDeclarado",
+    "type": "object"
+   },
+   "ElementoDisenado": {
+    "properties": {
+     "cantidad": {
+      "minimum": 1.0,
+      "title": "Cantidad",
+      "type": "integer"
+     },
+     "demandas": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "title": "Demandas",
+      "type": "object"
+     },
+     "grupo": {
+      "title": "Grupo",
+      "type": "string"
+     },
+     "refuerzo": {
+      "additionalProperties": true,
+      "title": "Refuerzo",
+      "type": "object"
+     },
+     "seccion": {
+      "title": "Seccion",
+      "type": "string"
+     },
+     "tipo": {
+      "enum": [
+       "viga",
+       "columna",
+       "zapata",
+       "muro",
+       "losa",
+       "otro"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     },
+     "verificaciones": {
+      "items": {
+       "$ref": "#/components/schemas/Verificacion"
+      },
+      "title": "Verificaciones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "grupo",
+     "tipo",
+     "cantidad",
+     "seccion",
+     "refuerzo",
+     "verificaciones"
+    ],
+    "title": "ElementoDisenado",
     "type": "object"
    },
    "ElementoEvaluado": {
@@ -9551,6 +10112,49 @@
     "title": "LimitesRes0631",
     "type": "object"
    },
+   "Linea": {
+    "properties": {
+     "concepto": {
+      "title": "Concepto",
+      "type": "string"
+     },
+     "ecuacion": {
+      "default": "",
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "estado": {
+      "enum": [
+       "ENTRADA",
+       "NSR-10 (leído)",
+       "CALCULADO",
+       "HIPÓTESIS"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "referencia": {
+      "default": "",
+      "title": "Referencia",
+      "type": "string"
+     },
+     "unidad": {
+      "default": "",
+      "title": "Unidad",
+      "type": "string"
+     },
+     "valor": {
+      "title": "Valor"
+     }
+    },
+    "required": [
+     "concepto",
+     "valor",
+     "estado"
+    ],
+    "title": "Linea",
+    "type": "object"
+   },
    "LodosLagunas": {
     "additionalProperties": false,
     "properties": {
@@ -10143,6 +10747,136 @@
      "fyt_mpa"
     ],
     "title": "MaterialesConcreto",
+    "type": "object"
+   },
+   "MemoriaCalculo": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso",
+      "type": "string"
+     },
+     "cantidades": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Cantidades"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "caracteristicas": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Caracteristicas",
+      "type": "object"
+     },
+     "cargas": {
+      "items": {
+       "$ref": "#/components/schemas/Linea"
+      },
+      "title": "Cargas",
+      "type": "array"
+     },
+     "datos_entrada": {
+      "items": {
+       "$ref": "#/components/schemas/Linea"
+      },
+      "title": "Datos Entrada",
+      "type": "array"
+     },
+     "deriva_no_aplica": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deriva No Aplica"
+     },
+     "diseno": {
+      "items": {
+       "$ref": "#/components/schemas/ElementoDisenado"
+      },
+      "title": "Diseno",
+      "type": "array"
+     },
+     "esquema": {
+      "default": "structai.memoria_calculo/0.2",
+      "title": "Esquema",
+      "type": "string"
+     },
+     "generado": {
+      "title": "Generado",
+      "type": "string"
+     },
+     "modelacion": {
+      "items": {
+       "$ref": "#/components/schemas/Linea"
+      },
+      "title": "Modelacion",
+      "type": "array"
+     },
+     "motor": {
+      "title": "Motor",
+      "type": "string"
+     },
+     "no_verifica": {
+      "items": {
+       "type": "string"
+      },
+      "title": "No Verifica",
+      "type": "array"
+     },
+     "proyecto": {
+      "additionalProperties": true,
+      "title": "Proyecto",
+      "type": "object"
+     },
+     "resultados_analisis": {
+      "additionalProperties": true,
+      "title": "Resultados Analisis",
+      "type": "object"
+     }
+    },
+    "required": [
+     "motor",
+     "proyecto",
+     "datos_entrada",
+     "cargas",
+     "modelacion",
+     "resultados_analisis",
+     "diseno",
+     "no_verifica"
+    ],
+    "title": "MemoriaCalculo",
     "type": "object"
    },
    "MetaKPI": {
@@ -11952,6 +12686,63 @@
     "title": "NivelComplejidad",
     "type": "string"
    },
+   "NivelVigas": {
+    "additionalProperties": false,
+    "properties": {
+     "b": {
+      "title": "B",
+      "type": "number"
+     },
+     "cantidades": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CantidadesElemento"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Del nivel completo"
+     },
+     "demanda": {
+      "$ref": "#/components/schemas/DemandaVigas"
+     },
+     "diseno": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ArmadoVigas"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null si ningún refuerzo cumple (ver fallas)"
+     },
+     "h": {
+      "title": "H",
+      "type": "number"
+     },
+     "n": {
+      "description": "Número de vigas del nivel",
+      "title": "N",
+      "type": "integer"
+     },
+     "nivel": {
+      "title": "Nivel",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "nivel",
+     "b",
+     "h",
+     "n",
+     "demanda",
+     "diseno"
+    ],
+    "title": "NivelVigas",
+    "type": "object"
+   },
    "NoEstructuralesDetallado": {
     "additionalProperties": false,
     "properties": {
@@ -13079,6 +13870,138 @@
      "ds"
     ],
     "title": "PestanaComprimida",
+    "type": "object"
+   },
+   "PisoColumnas": {
+    "additionalProperties": false,
+    "properties": {
+     "Q": {
+      "description": "Índice de estabilidad C.10.10.5.2",
+      "title": "Q",
+      "type": "number"
+     },
+     "biaxial": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Razón de interacción biaxial del refuerzo elegido (≤ 1)",
+      "title": "Biaxial"
+     },
+     "biaxial_min": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si no hubo diseño: la mejor razón biaxial probada",
+      "title": "Biaxial Min"
+     },
+     "c": {
+      "description": "Lado paralelo a x, mm",
+      "title": "C",
+      "type": "number"
+     },
+     "c_y": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Lado paralelo a y si la columna es rectangular",
+      "title": "C Y"
+     },
+     "cantidades": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CantidadesElemento"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "De UNA columna"
+     },
+     "demanda": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DemandaColumnas"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "diseno": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ArmadoColumnas"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "n": {
+      "description": "Número de columnas del piso",
+      "title": "N",
+      "type": "integer"
+     },
+     "nudo_anclaje": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AnclajeNudo"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "nudo_refuerzo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RefuerzoNudos"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "nudo_utilizacion": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Vu/φVn del nudo más exigido (C.21.7.4.1), solo DES",
+      "title": "Nudo Utilizacion"
+     },
+     "piso": {
+      "title": "Piso",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "piso",
+     "c",
+     "n",
+     "Q",
+     "diseno"
+    ],
+    "title": "PisoColumnas",
     "type": "object"
    },
    "PisoEvaluado": {
@@ -14550,6 +15473,79 @@
     "title": "RefuerzoLongitudinalRequest",
     "type": "object"
    },
+   "RefuerzoNudos": {
+    "additionalProperties": false,
+    "properties": {
+     "ash_prov_mm2": {
+      "title": "Ash Prov Mm2",
+      "type": "number"
+     },
+     "ash_req_mm2": {
+      "title": "Ash Req Mm2",
+      "type": "number"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "juegos": {
+      "title": "Juegos",
+      "type": "integer"
+     },
+     "juegos_por_nudo": {
+      "title": "Juegos Por Nudo",
+      "type": "integer"
+     },
+     "juegos_por_nudo_cuatro_caras": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Juegos Por Nudo Cuatro Caras"
+     },
+     "nivel": {
+      "title": "Nivel",
+      "type": "string"
+     },
+     "nudos_cuatro_caras": {
+      "title": "Nudos Cuatro Caras",
+      "type": "integer"
+     },
+     "s_cuatro_caras_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "S Cuatro Caras Mm"
+     },
+     "s_mm": {
+      "title": "S Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "juegos",
+     "s_mm",
+     "juegos_por_nudo",
+     "nudos_cuatro_caras",
+     "s_cuatro_caras_mm",
+     "juegos_por_nudo_cuatro_caras",
+     "cumple",
+     "ash_req_mm2",
+     "ash_prov_mm2",
+     "nivel"
+    ],
+    "title": "RefuerzoNudos",
+    "type": "object"
+   },
    "RefuerzoPunzonamiento": {
     "additionalProperties": false,
     "description": "#574 F1: estribos de una o varias ramas como refuerzo para cortante en losas (C.11.11.3, C.11.11.7.2 (b)).",
@@ -15930,6 +16926,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoDiferencial",
+    "type": "object"
+   },
+   "ResultadoDisenoEdificio3D": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorDisenoEdificio3D"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoDisenoEdificio3D",
     "type": "object"
    },
    "ResultadoElementosCurva": {
@@ -18478,6 +19526,131 @@
     "title": "SismicaMunicipio",
     "type": "object"
    },
+   "Sismo3D": {
+    "additionalProperties": false,
+    "properties": {
+     "CuTa_s": {
+      "title": "Cuta S",
+      "type": "number"
+     },
+     "I": {
+      "title": "I",
+      "type": "number"
+     },
+     "R": {
+      "title": "R",
+      "type": "number"
+     },
+     "Ta_s": {
+      "title": "Ta S",
+      "type": "number"
+     },
+     "W_kn": {
+      "title": "W Kn",
+      "type": "number"
+     },
+     "fa": {
+      "title": "Fa",
+      "type": "number"
+     },
+     "fv": {
+      "title": "Fv",
+      "type": "number"
+     },
+     "periodos_modales_s": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Periodos Modales S",
+      "type": "array"
+     },
+     "x": {
+      "$ref": "#/components/schemas/SismoDireccion"
+     },
+     "y": {
+      "$ref": "#/components/schemas/SismoDireccion"
+     }
+    },
+    "required": [
+     "fa",
+     "fv",
+     "I",
+     "Ta_s",
+     "CuTa_s",
+     "R",
+     "W_kn",
+     "periodos_modales_s",
+     "x",
+     "y"
+    ],
+    "title": "Sismo3D",
+    "type": "object"
+   },
+   "SismoDireccion": {
+    "additionalProperties": false,
+    "properties": {
+     "E_kn": {
+      "description": "Fuerzas de diseño Fs/R por piso",
+      "items": {
+       "type": "number"
+      },
+      "title": "E Kn",
+      "type": "array"
+     },
+     "Fs_deriva_kn": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Fs Deriva Kn",
+      "type": "array"
+     },
+     "Fs_kn": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Fs Kn",
+      "type": "array"
+     },
+     "Sa": {
+      "title": "Sa",
+      "type": "number"
+     },
+     "T_modelo_s": {
+      "title": "T Modelo S",
+      "type": "number"
+     },
+     "T_s": {
+      "description": "Periodo usado: mín(T del modelo, Cu·Ta)",
+      "title": "T S",
+      "type": "number"
+     },
+     "Vs_kn": {
+      "title": "Vs Kn",
+      "type": "number"
+     },
+     "gobierna_CuTa": {
+      "title": "Gobierna Cuta",
+      "type": "boolean"
+     },
+     "k": {
+      "title": "K",
+      "type": "number"
+     }
+    },
+    "required": [
+     "T_modelo_s",
+     "T_s",
+     "gobierna_CuTa",
+     "Sa",
+     "Vs_kn",
+     "Fs_kn",
+     "Fs_deriva_kn",
+     "E_kn",
+     "k"
+    ],
+    "title": "SismoDireccion",
+    "type": "object"
+   },
    "SitioRequest": {
     "properties": {
      "lat": {
@@ -19956,6 +21129,270 @@
      "tipo_construccion"
     ],
     "title": "SolicitudDiferencial",
+    "type": "object"
+   },
+   "SolicitudDisenoEdificio3D": {
+    "additionalProperties": false,
+    "properties": {
+     "aa": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.5,
+      "title": "Aa",
+      "type": "number"
+     },
+     "alturas_piso_m": {
+      "description": "De abajo hacia arriba",
+      "items": {
+       "exclusiveMinimum": 0.0,
+       "maximum": 6.0,
+       "type": "number"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Alturas Piso M",
+      "type": "array"
+     },
+     "av": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.5,
+      "title": "Av",
+      "type": "number"
+     },
+     "capacidad": {
+      "default": "DES",
+      "enum": [
+       "DES",
+       "DMO",
+       "DMI"
+      ],
+      "title": "Capacidad",
+      "type": "string"
+     },
+     "carga_muerta_cubierta_kpa": {
+      "anyOf": [
+       {
+        "maximum": 50.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Carga Muerta Cubierta Kpa"
+     },
+     "carga_muerta_kpa": {
+      "description": "Losa + acabados + muros divisorios (sin vigas ni columnas)",
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Carga Muerta Kpa",
+      "type": "number"
+     },
+     "carga_viva_cubierta_kpa": {
+      "anyOf": [
+       {
+        "maximum": 50.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Carga Viva Cubierta Kpa"
+     },
+     "carga_viva_kpa": {
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Carga Viva Kpa",
+      "type": "number"
+     },
+     "columnas_mm": {
+      "description": "Lado de la columna paralelo a x, por piso (cuadrada si no hay columnas_y_mm)",
+      "items": {
+       "maximum": 2000.0,
+       "minimum": 200.0,
+       "type": "number"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Columnas Mm",
+      "type": "array"
+     },
+     "columnas_y_mm": {
+      "anyOf": [
+       {
+        "items": {
+         "maximum": 2000.0,
+         "minimum": 200.0,
+         "type": "number"
+        },
+        "maxItems": 10,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Columnas Y Mm"
+     },
+     "deposito_o_bodega": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deposito O Bodega"
+     },
+     "divipola": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{5}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Código DIVIPOLA del municipio; nunca coordenadas",
+      "title": "Divipola"
+     },
+     "divisiones_fragiles": {
+      "default": true,
+      "title": "Divisiones Fragiles",
+      "type": "boolean"
+     },
+     "fc_mpa": {
+      "default": 28.0,
+      "maximum": 56.0,
+      "minimum": 17.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "default": 420.0,
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "grupo_uso": {
+      "default": "I",
+      "enum": [
+       "I",
+       "II",
+       "III",
+       "IV"
+      ],
+      "title": "Grupo Uso",
+      "type": "string"
+     },
+     "luces_x_m": {
+      "items": {
+       "exclusiveMinimum": 0.0,
+       "maximum": 15.0,
+       "type": "number"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Luces X M",
+      "type": "array"
+     },
+     "luces_y_m": {
+      "items": {
+       "exclusiveMinimum": 0.0,
+       "maximum": 15.0,
+       "type": "number"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Luces Y M",
+      "type": "array"
+     },
+     "nombre": {
+      "default": "Edificio de pórticos",
+      "maxLength": 120,
+      "title": "Nombre",
+      "type": "string"
+     },
+     "perfil_diseno": {
+      "default": "confiabilidad_optima",
+      "enum": [
+       "confiabilidad_optima",
+       "norma_estricta"
+      ],
+      "title": "Perfil Diseno",
+      "type": "string"
+     },
+     "perfil_suelo": {
+      "enum": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ],
+      "title": "Perfil Suelo",
+      "type": "string"
+     },
+     "recubrimiento_mm": {
+      "default": 40.0,
+      "maximum": 100.0,
+      "minimum": 20.0,
+      "title": "Recubrimiento Mm",
+      "type": "number"
+     },
+     "uso": {
+      "default": "residencial",
+      "maxLength": 60,
+      "title": "Uso",
+      "type": "string"
+     },
+     "viento": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/VientoIn"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Sin viento, queda en NO VERIFICA"
+     },
+     "vigas_mm": {
+      "description": "(b, h) de las vigas del techo de cada piso",
+      "items": {
+       "items": {
+        "maximum": 2000.0,
+        "minimum": 200.0,
+        "type": "number"
+       },
+       "maxItems": 2,
+       "minItems": 2,
+       "type": "array"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Vigas Mm",
+      "type": "array"
+     }
+    },
+    "required": [
+     "luces_x_m",
+     "luces_y_m",
+     "alturas_piso_m",
+     "columnas_mm",
+     "vigas_mm",
+     "carga_muerta_kpa",
+     "carga_viva_kpa",
+     "aa",
+     "av",
+     "perfil_suelo"
+    ],
+    "title": "SolicitudDisenoEdificio3D",
     "type": "object"
    },
    "SolicitudDisenoIntegral": {
@@ -25029,6 +26466,84 @@
     "title": "ValorDiferencial",
     "type": "object"
    },
+   "ValorDisenoEdificio3D": {
+    "additionalProperties": false,
+    "properties": {
+     "cantidades": {
+      "$ref": "#/components/schemas/CantidadesEdificio"
+     },
+     "columnas": {
+      "items": {
+       "$ref": "#/components/schemas/PisoColumnas"
+      },
+      "title": "Columnas",
+      "type": "array"
+     },
+     "cumple": {
+      "description": "True si no hay ninguna falla",
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "deriva": {
+      "$ref": "#/components/schemas/Deriva3D"
+     },
+     "fallas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fallas",
+      "type": "array"
+     },
+     "memoria": {
+      "$ref": "#/components/schemas/MemoriaCalculo"
+     },
+     "perfil_diseno": {
+      "title": "Perfil Diseno",
+      "type": "string"
+     },
+     "sismo": {
+      "$ref": "#/components/schemas/Sismo3D"
+     },
+     "u_max_gravedad": {
+      "description": "φRn ≥ U/u_max en gravedad: 0,90 en vigas de zona baja (criterio StructAI #292-A)",
+      "title": "U Max Gravedad",
+      "type": "number"
+     },
+     "viento": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Viento3D"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null: viento no evaluado (NO VERIFICA)"
+     },
+     "vigas": {
+      "items": {
+       "$ref": "#/components/schemas/NivelVigas"
+      },
+      "title": "Vigas",
+      "type": "array"
+     }
+    },
+    "required": [
+     "cumple",
+     "fallas",
+     "perfil_diseno",
+     "u_max_gravedad",
+     "sismo",
+     "deriva",
+     "viento",
+     "vigas",
+     "columnas",
+     "cantidades",
+     "memoria"
+    ],
+    "title": "ValorDisenoEdificio3D",
+    "type": "object"
+   },
    "ValorElementosCurva": {
     "additionalProperties": false,
     "properties": {
@@ -27040,6 +28555,49 @@
     "title": "VanoDDM",
     "type": "object"
    },
+   "Verificacion": {
+    "properties": {
+     "capacidad": {
+      "title": "Capacidad",
+      "type": "number"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "demanda": {
+      "title": "Demanda",
+      "type": "number"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "nota": {
+      "default": "",
+      "title": "Nota",
+      "type": "string"
+     },
+     "referencia": {
+      "title": "Referencia",
+      "type": "string"
+     },
+     "unidad": {
+      "title": "Unidad",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nombre",
+     "demanda",
+     "capacidad",
+     "unidad",
+     "cumple",
+     "referencia"
+    ],
+    "title": "Verificacion",
+    "type": "object"
+   },
    "VerificacionCampo": {
     "properties": {
      "compactacion_pct": {
@@ -27121,6 +28679,65 @@
      }
     },
     "title": "VerificacionCampo",
+    "type": "object"
+   },
+   "VerificacionElemento": {
+    "additionalProperties": false,
+    "properties": {
+     "capacidad": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Capacidad"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "demanda": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null si no es finita (p. ej. capacidad sin límite)",
+      "title": "Demanda"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "norma": {
+      "title": "Norma",
+      "type": "string"
+     },
+     "nota": {
+      "title": "Nota",
+      "type": "string"
+     },
+     "unidad": {
+      "title": "Unidad",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nombre",
+     "demanda",
+     "capacidad",
+     "unidad",
+     "cumple",
+     "norma",
+     "nota"
+    ],
+    "title": "VerificacionElemento",
     "type": "object"
    },
    "VerificacionNormativa": {
@@ -27393,6 +29010,353 @@
     "title": "VerticeEntrada",
     "type": "object"
    },
+   "Viento3D": {
+    "additionalProperties": false,
+    "properties": {
+     "Cp_muros": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "items": {
+          "type": "number"
+         },
+         "type": "array"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cp Muros"
+     },
+     "G": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/XYFloat"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "GCpi": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gcpi"
+     },
+     "I": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "I"
+     },
+     "Kd": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kd"
+     },
+     "Kz": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kz"
+     },
+     "Kzt": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kzt"
+     },
+     "V_m_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "V M S"
+     },
+     "a_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "A M"
+     },
+     "amortiguamiento": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amortiguamiento"
+     },
+     "casos_fig_b656": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Casos Fig B656"
+     },
+     "cortante_basal_kn": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/XYFloat"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "evaluado": {
+      "title": "Evaluado",
+      "type": "boolean"
+     },
+     "excentricidad_rel": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Excentricidad Rel"
+     },
+     "exposicion": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exposicion"
+     },
+     "fuerzas_kn": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "items": {
+          "type": "number"
+         },
+         "type": "array"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fuerzas Kn"
+     },
+     "h_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "H M"
+     },
+     "metodo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metodo"
+     },
+     "motivo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motivo"
+     },
+     "periodo_gf": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Periodo Gf"
+     },
+     "qh_kpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Qh Kpa"
+     },
+     "rafaga": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rafaga"
+     },
+     "succion_max_vigas_kn_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Succion Max Vigas Kn M"
+     },
+     "torsion_bajos": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Torsion Bajos"
+     }
+    },
+    "required": [
+     "evaluado"
+    ],
+    "title": "Viento3D",
+    "type": "object"
+   },
+   "VientoIn": {
+    "additionalProperties": false,
+    "properties": {
+     "amortiguamiento": {
+      "default": 0.02,
+      "description": "β para Gf si n1 < 1 Hz: HIPÓTESIS (NSR-10 no lo fija)",
+      "exclusiveMaximum": 0.2,
+      "exclusiveMinimum": 0.0,
+      "title": "Amortiguamiento",
+      "type": "number"
+     },
+     "casos_parciales": {
+      "default": true,
+      "description": "Casos 2–4 de la Fig. B.6.5-6 (B.6.5.12.3)",
+      "title": "Casos Parciales",
+      "type": "boolean"
+     },
+     "cerramiento": {
+      "default": "cerrado",
+      "description": "B.6.5.9 → GCpi (Fig. B.6.5-2)",
+      "title": "Cerramiento",
+      "type": "string"
+     },
+     "exposicion": {
+      "default": "C",
+      "enum": [
+       "B",
+       "C",
+       "D"
+      ],
+      "title": "Exposicion",
+      "type": "string"
+     },
+     "kzt": {
+      "default": 1.0,
+      "description": "Factor topográfico (B.6.5.7)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 3.0,
+      "title": "Kzt",
+      "type": "number"
+     },
+     "periodo_gf": {
+      "default": "modelo",
+      "enum": [
+       "modelo",
+       "cu_ta"
+      ],
+      "title": "Periodo Gf",
+      "type": "string"
+     },
+     "v_m_s": {
+      "description": "Velocidad básica declarada (Fig. B.6.4-1), m/s",
+      "exclusiveMinimum": 0.0,
+      "maximum": 80.0,
+      "title": "V M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "v_m_s"
+    ],
+    "title": "VientoIn",
+    "type": "object"
+   },
    "XY": {
     "additionalProperties": false,
     "properties": {
@@ -27410,6 +29374,25 @@
      "y"
     ],
     "title": "XY",
+    "type": "object"
+   },
+   "XYFloat": {
+    "additionalProperties": false,
+    "properties": {
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y"
+    ],
+    "title": "XYFloat",
     "type": "object"
    },
    "ZonaIncendio": {
@@ -31502,6 +33485,48 @@
     "summary": "Noticias",
     "tags": [
      "Noticias"
+    ]
+   }
+  },
+  "/orquestador/edificio-3d/diseno": {
+   "post": {
+    "description": "Las secciones son dato: diseña el refuerzo de mínimo costo que cumple y, si una sección no alcanza, lo dice en\n`valor.fallas` (respuesta 200 con `cumple = false`). Hasta 10 pisos y 6 vanos por dirección.",
+    "operationId": "endpoint_edificio_3d_diseno_orquestador_edificio_3d_diseno_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudDisenoEdificio3D"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoDisenoEdificio3D"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edificio de pórticos 3D: sismo, deriva, viento opcional y refuerzo de vigas, columnas y nudos",
+    "tags": [
+     "Diseño integral"
     ]
    }
   },
@@ -36179,6 +38204,48 @@
     "summary": "Noticias",
     "tags": [
      "Noticias"
+    ]
+   }
+  },
+  "/v1/orquestador/edificio-3d/diseno": {
+   "post": {
+    "description": "Las secciones son dato: diseña el refuerzo de mínimo costo que cumple y, si una sección no alcanza, lo dice en\n`valor.fallas` (respuesta 200 con `cumple = false`). Hasta 10 pisos y 6 vanos por dirección.",
+    "operationId": "endpoint_edificio_3d_diseno_v1_orquestador_edificio_3d_diseno_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudDisenoEdificio3D"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoDisenoEdificio3D"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edificio de pórticos 3D: sismo, deriva, viento opcional y refuerzo de vigas, columnas y nudos",
+    "tags": [
+     "Diseño integral"
     ]
    }
   },
