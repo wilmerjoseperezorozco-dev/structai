@@ -62,8 +62,23 @@ class Suelo:
     q_adm_kpa: float                    # capacidad admisible BRUTA del informe geotécnico
     profundidad_desplante_m: float = 1.5
     peso_unitario_relleno_kn_m3: float = 17.0
-    ks_kn_m3: float = 0.0               # módulo de balasto; 0 = no se verifica asentamiento
+    ks_kn_m3: Optional[float] = None    # módulo de balasto; None = no se verifica asentamiento (única forma de omitirlo, #966)
     asentamiento_max_mm: float = 25.0   # límite de servicio (valor de referencia SIN fuente en el corpus; parámetro del proyecto)
+
+    def __post_init__(self) -> None:
+        # #966: antes ks = 0 o negativo apagaba en silencio la verificación de asentamiento
+        if self.ks_kn_m3 is not None and (isinstance(self.ks_kn_m3, bool) or not isinstance(self.ks_kn_m3, (int, float))
+                                          or not math.isfinite(self.ks_kn_m3) or self.ks_kn_m3 <= 0):
+            raise ValueError(f"ks_kn_m3 debe ser finito y > 0, o None para no verificar asentamiento; se recibió {self.ks_kn_m3!r}")
+        if not (isinstance(self.asentamiento_max_mm, (int, float)) and not isinstance(self.asentamiento_max_mm, bool)
+                and math.isfinite(self.asentamiento_max_mm) and self.asentamiento_max_mm > 0):
+            raise ValueError(f"asentamiento_max_mm debe ser finito y > 0; se recibió {self.asentamiento_max_mm!r}")
+
+
+def asentamiento_balasto_mm(q_kpa: float, suelo: Suelo) -> float:
+    """w = q_neta / ks con q_neta = q − γ_relleno·Df (misma regla que zapata_troncopiramidal). Estimación de Winkler,
+    no un cálculo de consolidación: el asentamiento de proyecto lo da el estudio geotécnico (H.4.9)."""
+    return max(q_kpa - suelo.peso_unitario_relleno_kn_m3 * suelo.profundidad_desplante_m, 0.0) / suelo.ks_kn_m3 * 1000
 
 
 @dataclass(frozen=True)
@@ -172,6 +187,11 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
     qmax, qmin = presiones_servicio(cargas, suelo, Lx_m, Ly_m, h_mm / 1000)
     ver.append(Verif("C.15.2.2", "q máx de servicio ≤ q_adm", qmax, suelo.q_adm_kpa, "kPa", qmax <= suelo.q_adm_kpa))
     ver.append(Verif("H.4 (contacto)", "q mín ≥ 0 (sin despegue)", qmin, 0.0, "kPa", qmin >= 0.0))
+    if suelo.ks_kn_m3 is not None:
+        # #966: antes ks se recibía pero zapata.verificar nunca lo usaba (cumple=True con cualquier ks)
+        w_mm = asentamiento_balasto_mm(qmax, suelo)
+        ver.append(Verif("H.4.9 (servicio)", "Asentamiento q_neta,máx/ks ≤ límite del proyecto", w_mm,
+                         suelo.asentamiento_max_mm, "mm", w_mm <= suelo.asentamiento_max_mm))
 
     A = Lx_m * Ly_m
     p0 = cargas.P_u / A

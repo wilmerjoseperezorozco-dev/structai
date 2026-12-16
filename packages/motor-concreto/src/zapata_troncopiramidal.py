@@ -15,7 +15,8 @@ from dataclasses import dataclass
 import numpy as np
 
 from .viga import AREA_MM2, DIAMETRO_MM, PHI_CORTANTE, PHI_FLEXION, Materiales  # noqa: F401
-from .zapata import (H_MIN_D_MM, SEP_MAX_ABS_MM, CargasZapata, Suelo, _barras, _rho_min, presiones_servicio)
+from .zapata import (H_MIN_D_MM, SEP_MAX_ABS_MM, CargasZapata, Suelo, _barras, _rho_min, asentamiento_balasto_mm,
+                     presiones_servicio)
 
 RECUBRIMIENTO_SUELO_MM = 75.0            # C.7.7.1(a): concreto colocado contra el suelo
 RADIO_BARRA_MM = 10.0                    # radio de barra (#6 supuesta), igual que zapata.py
@@ -95,7 +96,7 @@ def _momento_seccion(p0: float, k: float, a_m: float, c_m: float, B_m: float, s_
 def verificar(L_mm: float, h_c_mm: float, h_e_mm: float, c_mm: float, cargas: CargasZapata, suelo: Suelo, m: Materiales,
               *, lam: float = 1.0, recubrimiento_mm: float = RECUBRIMIENTO_SUELO_MM) -> ResultadoTroncopiramidal:
     """Verifica y diseña el refuerzo mínimo. Con momentos (Mx_u, My_u, Mx_serv, My_serv de `cargas`) usa presión lineal (sin despegue en servicio) y,
-    como en zapata.verificar, la presión del lado más cargado para flexión y cortante. Con suelo.ks_kn_m3 > 0 verifica el asentamiento q_neta/ks."""
+    como en zapata.verificar, la presión del lado más cargado para flexión y cortante. Con suelo.ks_kn_m3 (no None) verifica el asentamiento q_neta/ks."""
     fc, fy = m.fc, m.fy
     off_x, off_y, off_p = _offsets(recubrimiento_mm)
     a = (L_mm - c_mm) / 2
@@ -109,8 +110,8 @@ def verificar(L_mm: float, h_c_mm: float, h_e_mm: float, c_mm: float, cargas: Ca
         fallos.append("q > q_adm")
     if qmin < 0:
         fallos.append("despegue en servicio (q_min < 0)")
-    if suelo.ks_kn_m3 > 0:
-        w_mm = max(q - suelo.peso_unitario_relleno_kn_m3 * suelo.profundidad_desplante_m, 0.0) / suelo.ks_kn_m3 * 1000
+    if suelo.ks_kn_m3 is not None:
+        w_mm = asentamiento_balasto_mm(q, suelo)
         if w_mm > suelo.asentamiento_max_mm:
             fallos.append(f"asentamiento {w_mm:.1f} mm > {suelo.asentamiento_max_mm:.0f} mm")
     if h_e_mm - off_y < H_MIN_D_MM:
