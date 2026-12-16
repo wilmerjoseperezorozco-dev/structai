@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 149 |
-| Con esquema de salida declarado | 115 |
+| Endpoints (sin contar la copia en `/v1`) | 150 |
+| Con esquema de salida declarado | 116 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -31,7 +31,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Análisis estructural | 5 | 3 |
 | AquAI | 19 | 19 |
 | Cargas | 3 | 3 |
-| Concreto y excavación | 8 | 5 |
+| Concreto y excavación | 9 | 6 |
 | Debug | 1 | 0 |
 | Deformación | 1 | 1 |
 | Detección | 1 | 1 |
@@ -134,6 +134,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 |---|---|---|---|---|
 | POST | `/concreto/columna` | SolicitudColumnaConcreto | ResultadoColumnaConcreto | Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21) |
 | POST | `/concreto/columna-biaxial` | SolicitudColumnaBiaxial | ResultadoColumnaBiaxial | Columna rectangular a flexo-compresión biaxial por compatibilidad de deformaciones (NSR-10 C.10.2, C.10.3) |
+| POST | `/concreto/despiece` | SolicitudDespiece | ResultadoDespiece | Despiece del acero del proyecto: traslapos C.12.15 y compra de mínima longitud (ILP) por diámetro |
 | POST | `/concreto/losa-dos-direcciones` | SolicitudLosaDosDirecciones | ResultadoLosaDosDirecciones | Placa plana maciza en dos direcciones: diseño directo por franjas y punzonamiento (NSR-10 C.13.6, C.11.11) |
 | POST | `/concreto/losa-una-direccion` | SolicitudLosaUnaDireccion | ResultadoLosaUnaDireccion | Losa maciza en una dirección: espesor, momentos por coeficientes, refuerzo y cortante (NSR-10 C.9.5, C.13.5.5.3) |
 | GET | `/concreto/salud` | — | — | Salud |

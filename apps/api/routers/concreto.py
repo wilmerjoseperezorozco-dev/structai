@@ -33,6 +33,7 @@ from motor_concreto.losa_maciza import SolicitudLosaUnaDireccion, losa_una_direc
 from motor_concreto.losa_dos_direcciones import SolicitudLosaDosDirecciones, losa_dos_direcciones  # noqa: E402
 from motor_concreto.columna_biaxial import SolicitudColumnaBiaxial, columna_biaxial  # noqa: E402
 import motor_concreto.schemas_salida as sal  # noqa: E402
+from motor_concreto.contrato_despiece import ResultadoDespiece, SolicitudDespiece, despiece_contrato  # noqa: E402
 
 router = APIRouter(prefix="/concreto", tags=["Concreto y excavación"])
 
@@ -114,5 +115,16 @@ def endpoint_columna_biaxial(request: Request, req: SolicitudColumnaBiaxial,
                              user: AuthenticatedUser = Depends(get_current_user)):
     try:
         return columna_biaxial(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/despiece", response_model=ResultadoDespiece,
+             summary="Despiece del acero del proyecto: traslapos C.12.15 y compra de mínima longitud (ILP) por diámetro")
+@limiter.limit("10/minute")
+def endpoint_despiece(request: Request, req: SolicitudDespiece, user: AuthenticatedUser = Depends(get_current_user)):
+    """Compara el corte a conveniencia (primer ajuste) con el corte planificado (ILP) y dice cuánto acero se ahorra."""
+    try:
+        return despiece_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
