@@ -46,6 +46,9 @@ Media viga MBB (f = 0,5; p = 3; rmin = 0,04·nelx) frente a Andreassen et al. (2
 | 60×20 | densidad | 233,71 | 233,71 | +0,002 % |
 | 150×50 | sensibilidad | 219,52 | 219,52 | −0,000 % |
 | 150×50 | densidad | 235,73 | 235,73 | +0,002 % |
+| 300×100 | sensibilidad | 222,29 | 222,29 (rmin = 12) | −0,002 % |
+
+La Fig. 3 del artículo se reproduce con rmin = 12 en 300×100, es decir 0,04·nelx. El «16» del texto de §3.4 es una errata, la misma que se declaró en la F0. Esa malla queda fuera de la CI por tiempo: unos 73 s solo con el filtro de sensibilidad.
 
 La formulación está reimplementada desde las ecuaciones del artículo, no traducida del código MATLAB. La matriz Q4 se integra por Gauss 2×2 y se prueba su simetría y sus 3 modos rígidos.
 
