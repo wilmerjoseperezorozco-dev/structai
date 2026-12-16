@@ -39,13 +39,35 @@ def _grupo(subgrupo: str) -> str:
     return subgrupo.split("-")[0]
 
 
+def _entero(nombre: str, v, minimo: int) -> int:
+    """#750: entero real (no bool, no fraccionario) y ≥ mínimo. No se repara: un dato imposible se rechaza."""
+    if isinstance(v, bool) or not isinstance(v, int) or v < minimo:
+        raise ValueError(f"{nombre} debe ser un entero ≥ {minimo}; se recibió {v!r}")
+    return v
+
+
+def _magnitud(nombre: str, v, *, positiva: bool, admite_inf: bool = False) -> float:
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or math.isnan(v) or (math.isinf(v) and not admite_inf):
+        raise ValueError(f"{nombre} debe ser un número finito; se recibió {v!r}")
+    if v < 0 or (positiva and v == 0):
+        raise ValueError(f"{nombre} debe ser {'> 0' if positiva else '≥ 0'}; se recibió {v!r}")
+    return float(v)
+
+
 def _col_pisos(pisos: int, n_cols: int) -> int:
-    return min(max(pisos, 1), n_cols) - 1
+    """Columna de la tabla: el último encabezado agrupa "n_cols o más pisos". Solo se aplica tras validar pisos ≥ 1."""
+    return min(_entero("pisos", pisos, 1), n_cols) - 1
 
 
 def categoria_riesgo(subgrupo: str, pisos: int, area_total_m2: float, *, cc_mj_m2: Optional[float] = None,
                      alarmas_y_rociadores: bool = False, area_unidad_promedio_m2: Optional[float] = None) -> Resultado:
     """Categoría I/II/III (J.3.3). None si la tabla no da un valor verificado o falta un dato."""
+    _entero("pisos", pisos, 1)
+    _magnitud("area_total_m2", area_total_m2, positiva=True)
+    if cc_mj_m2 is not None:
+        _magnitud("cc_mj_m2", cc_mj_m2, positiva=False)
+    if area_unidad_promedio_m2 is not None:
+        _magnitud("area_unidad_promedio_m2", area_unidad_promedio_m2, positiva=True)
     g = _grupo(subgrupo)
     if pisos > 10:                                                  # J.3.3.1.1 (c) y J.3.3.1.2 (a)
         return Resultado("II" if alarmas_y_rociadores else "I", "J.3.3.1.2(a)" if alarmas_y_rociadores else "J.3.3.1.1(c)")
@@ -104,6 +126,21 @@ class Edificacion:
     explosivos_o_inflamables: bool = False
     espacio_libre_perimetral_m: float = 0.0
     uso_temporal: bool = False
+
+    def __post_init__(self):
+        """#750: el dominio físico se valida en la frontera. Pisos 0, negativos, booleanos o fraccionarios no se
+        convierten en "un piso": se rechazan antes de asignar categoría o exención."""
+        _entero("pisos", self.pisos, 1)
+        _entero("pisos_bajo_calle", self.pisos_bajo_calle, 0)
+        _entero("carga_ocupacion", self.carga_ocupacion, 0)
+        _magnitud("altura_m", self.altura_m, positiva=True)
+        _magnitud("area_total_m2", self.area_total_m2, positiva=True)
+        for nombre in ("area_piso_bajo_calle_m2", "area_sin_muros_cortafuego_m2", "volumen_llantas_m3",
+                       "distancia_max_acceso_bomberos_m", "espacio_libre_perimetral_m"):
+            _magnitud(nombre, getattr(self, nombre), positiva=False)
+        _magnitud("aislamiento_m", self.aislamiento_m, positiva=False, admite_inf=True)   # inf = sin vecinos declarados
+        if self.cc_mj_m2 is not None:
+            _magnitud("cc_mj_m2", self.cc_mj_m2, positiva=False)
 
 
 def exento_cuantificacion(e: Edificacion) -> Resultado:

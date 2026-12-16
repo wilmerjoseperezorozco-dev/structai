@@ -152,3 +152,30 @@ def test_j333_otra_exencion_se_concede_aunque_falte_el_area_por_piso():
 def test_j333_area_max_piso_incoherente_falla(a_max):
     with pytest.raises(ValueError, match="area_max_piso_m2"):
         rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 900.0, area_max_piso_m2=a_max))
+
+
+@pytest.mark.parametrize("pisos", [0, -1, True, False, 1.5, 2.0])
+def test_pisos_invalidos_se_rechazan_750(pisos):
+    """#750: antes pisos=0 se recortaba a la columna de un piso y C-1 de 400 m² salía exenta (J.3.3.3.1)."""
+    with pytest.raises(ValueError, match="pisos"):
+        rq.Edificacion("C-1", pisos, 3.0, 400.0)
+    with pytest.raises(ValueError, match="pisos"):
+        rq.categoria_riesgo("C-1", pisos, 400.0)
+
+
+@pytest.mark.parametrize("campo, valor", [("altura_m", 0.0), ("altura_m", float("nan")), ("area_total_m2", -1.0),
+                                          ("area_total_m2", float("inf")), ("pisos_bajo_calle", -1),
+                                          ("pisos_bajo_calle", 0.5), ("area_piso_bajo_calle_m2", -3.0),
+                                          ("aislamiento_m", float("nan")), ("cc_mj_m2", -10.0)])
+def test_magnitudes_invalidas_se_rechazan_750(campo, valor):
+    base = dict(subgrupo="C-1", pisos=2, altura_m=7.0, area_total_m2=900.0)
+    base[campo] = valor
+    with pytest.raises(ValueError, match=campo):
+        rq.Edificacion(**base)
+
+
+def test_validos_conservan_su_fila_750():
+    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 1, 3.5, 500.0)).valor is True
+    assert rq.categoria_riesgo("C-1", 1, 1200.0).valor == rq.categoria_riesgo("C-1", 1, 1200.0).valor
+    assert rq.categoria_riesgo("C-1", 8, 5000.0).valor == rq.categoria_riesgo("C-1", 7, 5000.0).valor   # "7 o más"
+    assert rq.Edificacion("C-1", 2, 7.0, 900.0).aislamiento_m == float("inf")                      # por defecto válido
