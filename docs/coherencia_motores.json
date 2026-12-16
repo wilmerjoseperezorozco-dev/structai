@@ -213,7 +213,7 @@
     {"id": "motor-columnas", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-topologia", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-gerencia", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
-    {"id": "motor-incendios", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-incendios", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": ["POST /incendios/hidraulica"], "entradas": [], "salidas": []},
     {"id": "motor-viento", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /viento/presiones-componentes"], "entradas": [{"magnitud": "velocidad_basica_viento_m_s", "acceso": "endpoint", "evidencia": "packages/motor-viento/src/contrato_api.py::v_m_s"}], "salidas": [{"magnitud": "presion_viento_pa", "acceso": "endpoint", "evidencia": "packages/motor-viento/src/contrato_api.py::succion_neta_pa"}]},
     {"id": "motor-vulnerabilidad-vivienda", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-priorizacion", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},

@@ -11,7 +11,10 @@ No se expone (se declara, no se calcula aquí):
   - la densidad, el área de diseño, K, P_min y C: son datos del proyecto con su fuente; el motor no trae valores por
     defecto. Los parámetros NFPA entran solo como números declarados por el diseñador.
 
-Sin endpoint: incendios no tiene ruta en la API hasta cerrar F0 (docs/motores.json).
+Endpoint (decisión de Wilmer, 2026-12-16): solo esta hidráulica sale por la API (`POST /incendios/hidraulica`), con
+salida tipada (`hidraulica_contrato`) y un alcance de literales False: no verifica resistencia al fuego ni cumplimiento
+de los Títulos J y K mientras sigan abiertas las celdas de `tablas_j.VERIFICAR` (F0 de #336). Requisitos, soportes,
+bombas y presupuesto siguen sin ruta.
 """
 from __future__ import annotations
 
@@ -28,6 +31,7 @@ if _RUTA not in sys.path:
 from contrato_motor import ResultadoMotor  # noqa: E402
 
 from . import hidraulica as h  # noqa: E402
+from .tablas_j import VERIFICAR  # noqa: E402
 
 Punto = Tuple[float, float, float]
 _ECU_HW = "h_f = 10,67·L·Q^1,852/(C^1,852·d^4,8704) (Hazen-Williams, SI); ΔP = γ·Δz; Q = K·√P"
@@ -121,3 +125,126 @@ def hidraulica_red(s: SolicitudHidraulica) -> dict[str, ResultadoMotor]:
             supuestos=supuestos, en_borde_dominio=en_borde,
             advertencias=adv or ([] if s.v_max_m_s is not None else ["No se declaró velocidad máxima: no se verificó."])),
     }
+
+
+# ── salida tipada para la API ───────────────────────────────────────────────────────────────────────────────────
+TEXTO_ALCANCE = ("Solo hidráulica de la red declarada (Hazen-Williams, γ·Δz y Q = K·√P). NO incluye la verificación de "
+                 "resistencia al fuego de los elementos (Título J) ni la de los requisitos de protección (Títulos J y K): "
+                 "quedan fuera hasta cerrar las celdas pendientes de las tablas del Título J (F0 de #336). No aprueba el "
+                 "sistema, no reemplaza la firma del responsable (Ley 400 de 1997) ni la revisión del cuerpo de bomberos "
+                 "(Ley 1575 de 2012).")
+NO_INCLUYE = ["resistencia al fuego de elementos estructurales (Título J)", "categoría de riesgo y sistemas exigidos (J.3, K)",
+              "selección del área de diseño más remota", "redes en anillo o malla", "bomba, NPSH y tanque",
+              "soportes y arriostramiento sísmico de la red", "presupuesto"]
+
+
+class _Salida(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+_LAXO = ConfigDict(strict=False, extra="forbid")
+
+
+class TuberiaApi(TuberiaIn):
+    model_config = _LAXO
+
+
+class TramoApi(TramoIn):
+    model_config = _LAXO
+    tuberia: TuberiaApi
+
+
+class AccesorioApi(AccesorioIn):
+    model_config = _LAXO
+
+
+class SolicitudHidraulicaApi(SolicitudHidraulica):
+    """La misma solicitud por JSON: sin modo estricto (los puntos llegan como listas) y sin campos extra."""
+    model_config = _LAXO
+    tramos: List[TramoApi] = Field(..., min_length=1, max_length=2000)
+    longitudes_equivalentes: List[AccesorioApi] = Field(default_factory=list)
+
+
+class AlcanceHidraulica(_Salida):
+    solo_hidraulica: Literal[True] = True
+    incluye_verificacion_resistencia_fuego: Literal[False] = False
+    verifica_cumplimiento_titulos_j_k: Literal[False] = False
+    sustituye_firma_responsable: Literal[False] = False
+    sustituye_revision_bomberos: Literal[False] = False
+    celdas_pendientes_titulo_j: int
+    pendientes: List[str]
+    no_incluye: List[str]
+    texto: str
+
+
+class RociadorOut(_Salida):
+    punto: List[float]
+    p_kpa: float
+    q_lpm: float
+
+
+class TramoOut(_Salida):
+    a: List[float]
+    b: List[float]
+    dn: str
+    largo_m: float
+    largo_equivalente_m: float
+    accesorios: List[str]
+    q_lpm: float
+    v_m_s: float
+    perdida_friccion_kpa: float
+
+
+class ValorHidraulica(_Salida):
+    p_alimentacion_kpa: float
+    q_total_lpm: float
+    q_rociadores_lpm: float
+    q_mangueras_lpm: float
+    rociador_gobernante: List[float]
+    p_requerida_rociador_kpa: float
+    v_max_m_s: float
+    velocidad_verificada: bool
+    iteraciones: int
+    rociadores: List[RociadorOut]
+    tramos: List[TramoOut]
+    alcance: AlcanceHidraulica
+
+
+class ResultadoHidraulica(ResultadoMotor):
+    valor: ValorHidraulica
+
+
+def hidraulica_contrato(s: SolicitudHidraulica) -> ResultadoHidraulica:
+    """ValueError si falta un dato (p. ej. una longitud equivalente); RuntimeError si la verificación independiente no cierra."""
+    demanda = h.Demanda(s.k_lpm_bar05, s.p_min_kpa, s.q_min_lpm, s.q_mangueras_lpm, fuente=s.fuente_demanda)
+    tuberias = {frozenset((t.a, t.b)): h.Tuberia(t.tuberia.dn, t.tuberia.d_int_m, t.tuberia.c_hw) for t in s.tramos}
+    le = {(x.tipo, x.dn): x.largo_m for x in s.longitudes_equivalentes}
+    res = h.calcular([(t.a, t.b) for t in s.tramos], s.alimentacion, s.operan, demanda, tuberias, le)
+    errores = h.verificar(res, demanda, s.v_max_m_s)
+    no_cierra = [e for e in errores if not e.startswith("velocidad")]
+    if no_cierra:
+        raise RuntimeError("La verificación independiente no cierra: " + "; ".join(no_cierra[:3]))
+    adv_v = [e for e in errores if e.startswith("velocidad")]
+    alcance = AlcanceHidraulica(celdas_pendientes_titulo_j=len(VERIFICAR), pendientes=list(VERIFICAR),
+                                no_incluye=list(NO_INCLUYE), texto=TEXTO_ALCANCE)
+    v = ValorHidraulica(
+        p_alimentacion_kpa=res.p_alimentacion_kpa, q_total_lpm=res.q_total_lpm, q_rociadores_lpm=res.q_rociadores_lpm,
+        q_mangueras_lpm=s.q_mangueras_lpm, rociador_gobernante=list(res.gobernante),
+        p_requerida_rociador_kpa=demanda.p_requerida_kpa, v_max_m_s=res.v_max_m_s,
+        velocidad_verificada=s.v_max_m_s is not None, iteraciones=res.iteraciones,
+        rociadores=[RociadorOut(punto=list(p), p_kpa=pk, q_lpm=q) for p, pk, q in res.rociadores],
+        tramos=[TramoOut(a=list(t.a), b=list(t.b), dn=t.tuberia.dn, largo_m=t.largo_m, largo_equivalente_m=t.largo_eq_m,
+                         accesorios=[str(x) for x in t.accesorios], q_lpm=t.q_lpm, v_m_s=t.v_m_s,
+                         perdida_friccion_kpa=t.dp_friccion_kpa) for t in res.tramos],
+        alcance=alcance)
+    adv = [TEXTO_ALCANCE, *adv_v]
+    if s.v_max_m_s is None:
+        adv.append("No se declaró velocidad máxima: no se verificó.")
+    return ResultadoHidraulica(
+        valor=v, unidad_si="kPa, L/min, m/s, m", ecuacion=_ECU_HW, referencia_normativa=_REF,
+        supuestos=[f"demanda declarada: K = {s.k_lpm_bar05:g} L/(min·√bar), P_min = {s.p_min_kpa:g} kPa, "
+                   f"q_min = {s.q_min_lpm:g} L/min (fuente: {s.fuente_demanda})",
+                   f"{len(s.operan)} rociadores operan: el área de diseño la eligió el diseñador",
+                   "red en árbol; γ = 9,81 kPa/m; codo90 en cambios de dirección y te_lateral en ramales",
+                   "C y diámetros interiores declarados por el proyecto"],
+        en_borde_dominio=bool(adv_v), advertencias=adv)

@@ -6,7 +6,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 
 **Cómo se llenan las celdas.** La condición 3 se deduce del código de cada router. Las condiciones 1, 2 y 4 no se pueden deducir: se atestiguan con evidencia en [registro_motores.json](registro_motores.json). «?» significa sin atestar, **no** que cumpla; «no» significa que se comprobó que no cumple.
 
-**Estado: 0 de 13 motores inventariados cumplen las cuatro condiciones.** Para conectar el DAG de `packages/dag-proyecto` se requieren 10: faltan 10, el DAG sigue sin conectarse.
+**Estado: 0 de 14 motores inventariados cumplen las cuatro condiciones.** Para conectar el DAG de `packages/dag-proyecto` se requieren 10: faltan 10, el DAG sigue sin conectarse.
 
 | Motor (router) | Paquete | 1 | 2 | 3 | 4 | Pruebas paquete / router | CI | Endpoints |
 |---|---|---|---|---|---|---|---|---|
@@ -17,6 +17,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `estructural` | `motor-estructural` | ? | ? | sí | ? | 42 / 4 | sí | POST /estructural/analizar-nudo, POST /estructural/inspeccion-estribos |
 | `exploracion` | `motor-exploracion` | ? | ? | sí | ? | 27 / 6 | sí | POST /exploracion/pre-diseno |
 | `geotecnia` | `motor-geotecnia` | sí | sí | sí | no | 148 / 13 | sí | POST /geotecnia/asentamiento, POST /geotecnia/portante, POST /geotecnia/asentamiento-total, POST /geotecnia/diferencial, POST /geotecnia/multicapa, POST /geotecnia/asentamiento-montecarlo, POST /geotecnia/portante-excentrica |
+| `incendios` | `motor-incendios` | ? | ? | sí | ? | 121 / 6 | sí | POST /incendios/hidraulica |
 | `licuacion` | `motor-licuacion` | ? | ? | sí | no | 74 / 8 | sí | POST /licuacion/spt |
 | `orquestador_api` | `orquestador` | ? | ? | sí | ? | 245 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto, POST /orquestador/edificio-3d/diseno, POST /orquestador/edificio-3d/cimentacion, POST /orquestador/portico-por-pisos |
 | `pilotes` | `motor-pilotes` | ? | ? | sí | ? | 76 / 5 | sí | POST /pilotes/capacidad, POST /pilotes/asentamiento |

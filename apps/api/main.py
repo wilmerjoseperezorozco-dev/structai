@@ -642,6 +642,14 @@ except Exception as e:
     log.warning(f"✗ motor-licuacion no disponible: {e}")
 
 try:
+    from routers.incendios import router as incendios_router
+    INCENDIOS_AVAILABLE = True
+    log.info("✓ motor-incendios (solo hidráulica) cargado")
+except Exception as e:
+    INCENDIOS_AVAILABLE = False
+    log.warning(f"✗ motor-incendios no disponible: {e}")
+
+try:
     from routers.acero_frio import router as acero_frio_router
     ACERO_FRIO_AVAILABLE = True
     log.info("✓ motor-acero-frio cargado")
@@ -941,6 +949,9 @@ if TOPOVIA_AVAILABLE:
 if LICUACION_AVAILABLE:
     app.include_router(licuacion_router)
     app.include_router(licuacion_router, prefix="/v1")
+if INCENDIOS_AVAILABLE:
+    app.include_router(incendios_router)
+    app.include_router(incendios_router, prefix="/v1")
 if ACERO_FRIO_AVAILABLE:
     app.include_router(acero_frio_router)
     app.include_router(acero_frio_router, prefix="/v1")
