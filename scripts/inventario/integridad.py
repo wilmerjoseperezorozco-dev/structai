@@ -34,7 +34,7 @@ ROUTERS = RAIZ / "apps" / "api" / "routers"
 # Trinquetes medidos el 2026-12-09 (#656). Solo pueden bajar.
 MAX_MOTOR_SIN_ENDPOINT = 11      # HE1-HE6 (5), orquestador 3D (292A, 242, 322, 324, 334) y zapata troncopiramidal
 MAX_REGLAS_SIN_CONSUMIDOR = 26     # de 30; consumidas: caudal regional, licuación Mw<7 y las 2 de R_piso
-MAX_ROUTERS_SIN_PRUEBA = 4       # escombros, estructural, priorizacion, vulnerabilidad_vivienda
+MAX_ROUTERS_SIN_PRUEBA = 3       # escombros, priorizacion, vulnerabilidad_vivienda (estructural con prueba desde #726)
 
 METODOS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
 CLAVES_ACTIVACION = ("tema", "uso")
