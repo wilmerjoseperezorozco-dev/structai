@@ -78,6 +78,10 @@ def detectar_anomalias(req: ProjectSeriesRequest) -> dict:
     if req.kpi not in ("cpi", "spi", "qpi", "ppi"):
         return {"error": f"KPI inválido: {req.kpi}"}
     series = [getattr(s, req.kpi) for s in proj.snapshots]
+    faltan = [s for s, v in zip(proj.snapshots, series) if v is None]
+    if faltan:                                                  # #705: no se buscan anomalías en una serie con huecos
+        return {"error": f"{req.kpi.upper()} no definido en {len(faltan)} períodos: "
+                         + "; ".join(f"{s.period}: {s.ppi_motivo}" for s in faltan)}
     idx = detect_anomalies(series, threshold=req.anomaly_threshold)
     return {
         "kpi": req.kpi,

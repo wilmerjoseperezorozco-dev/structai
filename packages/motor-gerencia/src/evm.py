@@ -74,10 +74,10 @@ KPI_META = {
 }
 
 
-def classify_kpi(kpi: str, value: float) -> str:
-    """Retorna '🟢', '🟡' o '🔴' según el valor del KPI."""
+def classify_kpi(kpi: str, value: Optional[float]) -> str:
+    """Retorna '🟢', '🟡' o '🔴' según el valor del KPI; '⚪' si no está definido."""
     meta = KPI_META.get(kpi)
-    if not meta:
+    if not meta or value is None:
         return "⚪"
     g_lo, g_hi = meta["good"]
     a_lo, a_hi = meta["alert"]
@@ -88,8 +88,11 @@ def classify_kpi(kpi: str, value: float) -> str:
     return "🔴"
 
 
-def composite_score(cpi: float, spi: float, qpi: float, ppi: float) -> float:
-    """Score compuesto 0-100 para semáforo global."""
+def composite_score(cpi: float, spi: float, qpi: float, ppi: Optional[float]) -> Optional[float]:
+    """Score compuesto 0-100 para semáforo global. None si el PPI no está definido (#705): no se rellena con otro valor
+    ni se reparten sus pesos, para no presentar un score comparable que no lo es."""
+    if ppi is None:
+        return None
     weights = {"cpi": 0.30, "spi": 0.25, "qpi": 0.25, "ppi": 0.20}
     values  = {"cpi": cpi, "spi": spi, "qpi": qpi, "ppi": ppi}
     score = sum(weights[k] * min(v, 1.2) / 1.2 * 100 for k, v in values.items())
@@ -148,6 +151,7 @@ def cross_project_summary(projects) -> Dict:
             "spi": s.spi,
             "qpi": s.qpi,
             "ppi": s.ppi,
+            "ppi_motivo": s.ppi_motivo,
             "sv":  s.sv,
             "cv":  s.cv,
             "tcpi": s.tcpi,
@@ -160,14 +164,18 @@ def cross_project_summary(projects) -> Dict:
     if not rows:
         return {}
 
-    # Rankings
+    # Rankings: solo entre las obras con el KPI definido; las demás quedan sin puesto (None), no al final (#705).
     for kpi in ["cpi", "spi", "qpi", "ppi", "score"]:
-        ranked = sorted(rows, key=lambda r: r[kpi], reverse=True)
+        ranked = sorted((r for r in rows if r[kpi] is not None), key=lambda r: r[kpi], reverse=True)
+        for row in rows:
+            row[f"rank_{kpi}"] = None
         for rank, row in enumerate(ranked, 1):
             row[f"rank_{kpi}"] = rank
 
-    # Aggregates
-    def avg(key): return round(statistics.mean(r[key] for r in rows), 3)
+    # Aggregates (sobre los valores definidos; se informa cuántas obras quedaron fuera del PPI y del score)
+    def avg(key):
+        vals = [r[key] for r in rows if r[key] is not None]
+        return round(statistics.mean(vals), 3) if vals else None
     def best(key): return max(rows, key=lambda r: r[key])["id"]
     def worst(key): return min(rows, key=lambda r: r[key])["id"]
 
@@ -178,6 +186,8 @@ def cross_project_summary(projects) -> Dict:
         "avg_qpi": avg("qpi"),
         "avg_ppi": avg("ppi"),
         "avg_score": avg("score"),
+        "n_sin_ppi": sum(1 for r in rows if r["ppi"] is None),
+        "motivos_sin_ppi": {r["id"]: r["ppi_motivo"] for r in rows if r["ppi"] is None},
         "best_cpi": best("cpi"),
         "worst_cpi": worst("cpi"),
         "best_spi": best("spi"),
