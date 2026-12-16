@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from .lab_concreto import FC_MIN_NSR10
+from .lab_concreto import fc_minimo_nsr10
 
 
 # ─── Límites granulométricos NTC 174 ─────────────────────────────────────────
@@ -178,11 +178,14 @@ class DisenoMezclaACI:
         tamaño_max_agregado_mm: float = 19.0,
         asentamiento_mm: float = 75.0,
         zona_sismica: str = "ALTA",
+        capacidad_disipacion: Optional[str] = None,
+        muros_carga_hasta_3_pisos: bool = False,
     ):
         self.fc = fc_MPa
         self.tma = tamaño_max_agregado_mm
         self.slump = asentamiento_mm
         self.zona_sismica = zona_sismica
+        self.fc_minimo = fc_minimo_nsr10(zona_sismica, capacidad_disipacion, muros_carga_hasta_3_pisos)  # #1008
 
     def _relacion_ac(self, f: float) -> float:
         """Interpola relación a/c desde tabla ACI para la resistencia f (MPa); se llama con f'cr (#524 F0)."""
@@ -204,20 +207,13 @@ class DisenoMezclaACI:
         Retorna proporciones de mezcla por m³.
         Método simplificado ACI 211.1.
         """
-        # FC_MIN_NSR10 referenciado inline
-
-        zona = self.zona_sismica.upper()
-        if zona not in FC_MIN_NSR10:
-            raise ValueError(
-                f"Zona sísmica '{self.zona_sismica}' no reconocida: NSR-10 Título A (A.2.3) define amenaza "
-                f"{', '.join(FC_MIN_NSR10)}; sin zona no hay f'c mínimo (NSR-10 C.1.1.1 / C.21.1.4.2) que aplicar."
-            )
-        fc_min = FC_MIN_NSR10[zona]
+        crit = self.fc_minimo
+        fc_min = crit["fc_min_MPa"]
         fc_real = max(self.fc, fc_min)
         if fc_real > self.fc:
-            nota_fc = f"⚠️ fc aumentado de {self.fc} a {fc_real} MPa por mínimo NSR-10 zona {self.zona_sismica}"
+            nota_fc = (f"⚠️ fc aumentado de {self.fc} a {fc_real} MPa por NSR-10 {crit['numeral']}: {crit['motivo']}")
         else:
-            nota_fc = "fc_diseño cumple mínimo NSR-10"
+            nota_fc = f"fc_diseño cumple el mínimo NSR-10 {crit['numeral']} ({fc_min:g} MPa): {crit['motivo']}"
 
         fcr = round(fcr_sin_historial(fc_real), 2)          # C.5.3.2: se dosifica para f'cr, no para f'c (#524 F0)
         ac = self._relacion_ac(fcr)
@@ -248,6 +244,7 @@ class DisenoMezclaACI:
             "fcr_MPa": fcr,
             "zona_sismica": self.zona_sismica,
             "nota_nsr10": nota_fc,
+            "criterio_fc_min": crit,
             "relacion_a_c": ac,
             "slump_mm": self.slump,
             "tma_mm": self.tma,

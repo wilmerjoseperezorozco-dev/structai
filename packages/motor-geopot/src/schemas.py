@@ -5,8 +5,12 @@ __init__.py; apps/api/tests/test_router_geopot_salida.py verifica que no se pier
 """
 from __future__ import annotations
 from datetime import date
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, Field, model_validator
+
+_DESC_CAPACIDAD = ("Capacidad de disipación del sistema (#1008). DMO/DES → f'c ≥ 21 MPa (C.21.1.4.2); DMI → 17 MPa "
+                   "(C.5.1.1). null = la mínima que la zona permite al concreto (Tabla A.3-3), queda declarado")
+_DESC_EXCEPCION = "Estructura hasta de 3 pisos con muros de carga: exenta de los 21 MPa de C.21.1.4.2 (#1008)"
 
 
 class ZonaSismicaRequest(BaseModel):
@@ -37,6 +41,8 @@ class SlumpInput(BaseModel):
 class ConcretoRequest(BaseModel):
     fc_diseno_MPa: float
     zona_sismica: str = Field(..., description="BAJA | INTERMEDIA | ALTA (obligatoria: NSR-10 A.2.3)")
+    capacidad_disipacion: Optional[Literal["DMI", "DMO", "DES"]] = Field(None, description=_DESC_CAPACIDAD)
+    muros_carga_hasta_3_pisos: bool = Field(False, description=_DESC_EXCEPCION)
     proyecto: str = ""
     elemento: str = ""
     cilindros: list[CilindroInput] = Field(default_factory=list)
@@ -139,5 +145,7 @@ class MezclaACIRequest(BaseModel):
     tamaño_max_agregado_mm: float = 19.0
     asentamiento_mm: float = 75.0
     zona_sismica: str = Field(..., description="BAJA | INTERMEDIA | ALTA (obligatoria: NSR-10 A.2.3)")
+    capacidad_disipacion: Optional[Literal["DMI", "DMO", "DES"]] = Field(None, description=_DESC_CAPACIDAD)
+    muros_carga_hasta_3_pisos: bool = Field(False, description=_DESC_EXCEPCION)
     densidad_fino: float = 2.65
     densidad_grueso: float = 2.70

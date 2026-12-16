@@ -11,12 +11,53 @@ from datetime import date, datetime
 from typing import Optional
 
 
-# ─── Requisitos mínimos por zona sísmica (NSR-10) ────────────────────────────
-FC_MIN_NSR10 = {
-    "BAJA":        17.0,   # MPa, C.5.1.1 (#524 F0: antes 17,5)
-    "INTERMEDIA":  21.0,
-    "ALTA":        21.0,
-}
+# ─── f'c mínimo NSR-10 por sistema, no por zona (#1008) ────────────────────────
+# Leído en el PDF oficial (dev/descargas/nsr10) el 2026-12-15:
+#   C.5.1.1      f'c ≥ 17 MPa (mínimo general).
+#   C.21.1.4.2   f'c ≥ 21 MPa en estructuras DMO y DES (C.21.1.1.5/6 las remiten a C.21.1.2–C.21.1.8); se exime a las
+#                estructuras hasta de tres pisos cuyo sistema de resistencia sísmica sean muros de carga.
+#   Tabla A.3-3  pórticos de concreto: DMI solo en zona baja; DMO en intermedia y baja (no en alta); DES en todas.
+# La zona fija la capacidad MÍNIMA del sistema de concreto; el diseñador puede elegir una mayor en zona baja.
+FC_MIN_GENERAL_MPA = 17.0            # C.5.1.1 (#524 F0: antes 17,5)
+FC_MIN_DMO_DES_MPA = 21.0            # C.21.1.4.2
+ZONAS_SISMICAS = ("BAJA", "INTERMEDIA", "ALTA")
+_CAPACIDADES = ("DMI", "DMO", "DES")
+_CAPACIDAD_MINIMA_POR_ZONA = {"BAJA": "DMI", "INTERMEDIA": "DMO", "ALTA": "DES"}
+
+
+def fc_minimo_nsr10(zona_sismica: str, capacidad_disipacion: Optional[str] = None,
+                    muros_carga_hasta_3_pisos: bool = False) -> dict:
+    """f'c mínimo con la cláusula que lo fija. Sin capacidad declarada se usa la mínima que la zona permite al concreto
+    (Tabla A.3-3) y se declara; con capacidad, se valida que la zona la permita."""
+    zona = str(zona_sismica).upper()
+    if zona not in ZONAS_SISMICAS:
+        raise ValueError(f"Zona sísmica '{zona_sismica}' no reconocida: NSR-10 Título A (A.2.3) define amenaza "
+                         f"{', '.join(ZONAS_SISMICAS)}.")
+    minima = _CAPACIDAD_MINIMA_POR_ZONA[zona]
+    if capacidad_disipacion is None:
+        capacidad, declarada = minima, False
+    else:
+        capacidad, declarada = str(capacidad_disipacion).upper(), True
+        if capacidad not in _CAPACIDADES:
+            raise ValueError(f"Capacidad de disipación '{capacidad_disipacion}' no reconocida: {', '.join(_CAPACIDADES)}.")
+        if _CAPACIDADES.index(capacidad) < _CAPACIDADES.index(minima):
+            raise ValueError(f"Un sistema de concreto {capacidad} no se permite en zona {zona.lower()} (NSR-10 Tabla "
+                             f"A.3-3): la capacidad mínima es {minima}.")
+    origen = "declarada" if declarada else f"la mínima que permite la zona {zona.lower()} (Tabla A.3-3)"
+    if capacidad == "DMI":
+        valor, numeral = FC_MIN_GENERAL_MPA, "C.5.1.1"
+        motivo = f"Capacidad DMI ({origen}): rige el mínimo general."
+        if not declarada:
+            motivo += " Si el sistema es DMO o DES, el mínimo es 21 MPa (C.21.1.4.2): declare la capacidad."
+    elif muros_carga_hasta_3_pisos:
+        valor, numeral = FC_MIN_GENERAL_MPA, "C.5.1.1 (excepción de C.21.1.4.2)"
+        motivo = (f"Capacidad {capacidad} ({origen}), pero estructura hasta de tres pisos con muros de carga: exenta "
+                  "del mínimo de 21 MPa de C.21.1.4.2; rige el mínimo general.")
+    else:
+        valor, numeral = FC_MIN_DMO_DES_MPA, "C.21.1.4.2"
+        motivo = f"Capacidad {capacidad} ({origen}): f'c ≥ 21 MPa."
+    return {"fc_min_MPa": valor, "numeral": numeral, "capacidad_disipacion": capacidad,
+            "capacidad_declarada": declarada, "motivo": motivo}
 
 # ─── Dataclasses ──────────────────────────────────────────────────────────────
 
@@ -114,14 +155,12 @@ class AnalisisConcreto:
         zona_sismica: str = "ALTA",
         proyecto: str = "",
         elemento: str = "",
+        capacidad_disipacion: Optional[str] = None,
+        muros_carga_hasta_3_pisos: bool = False,
     ):
         self.fc_diseno = fc_diseno_MPa
         self.zona_sismica = zona_sismica.upper()
-        if self.zona_sismica not in FC_MIN_NSR10:
-            raise ValueError(
-                f"Zona sísmica '{zona_sismica}' no reconocida: NSR-10 Título A (A.2.3) define amenaza "
-                f"{', '.join(FC_MIN_NSR10)}; sin zona no hay f'c mínimo (NSR-10 C.1.1.1 / C.21.1.4.2) que aplicar."
-            )
+        self.fc_minimo = fc_minimo_nsr10(self.zona_sismica, capacidad_disipacion, muros_carga_hasta_3_pisos)  # #1008
         self.proyecto = proyecto
         self.elemento = elemento
         self.cilindros: list[CilindroConcreto] = []
@@ -224,11 +263,12 @@ class AnalisisConcreto:
           (b) ningún ensayo < f'c − 3,5 MPa (f'c ≤ 35) o < 0,90·f'c (f'c > 35).
         """
         cils_28 = self._cilindros_edad(28)
-        fc_min_nsr = FC_MIN_NSR10[self.zona_sismica]
+        fc_min_nsr = self.fc_minimo["fc_min_MPa"]
 
         resultado = {
             "fc_diseno_MPa": self.fc_diseno,
             "fc_min_nsr10_MPa": fc_min_nsr,
+            "criterio_fc_min": self.fc_minimo,
             "zona_sismica": self.zona_sismica,
             "cilindros_28d": len(cils_28),
             "ensayos": [],

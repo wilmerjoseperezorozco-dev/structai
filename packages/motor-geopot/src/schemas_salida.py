@@ -139,9 +139,19 @@ class EnsayoResistencia(BaseModel):
     fc_MPa: float
 
 
+class CriterioFcMin(BaseModel):
+    """f'c mínimo NSR-10 con la cláusula aplicada (#1008)."""
+    fc_min_MPa: float
+    numeral: str
+    capacidad_disipacion: Literal["DMI", "DMO", "DES"]
+    capacidad_declarada: bool = Field(description="False = se usó la mínima que la zona permite (Tabla A.3-3)")
+    motivo: str
+
+
 class Conformidad(BaseModel):
     fc_diseno_MPa: float
     fc_min_nsr10_MPa: float
+    criterio_fc_min: CriterioFcMin
     zona_sismica: str
     cilindros_28d: int
     ensayos: List[EnsayoResistencia] = Field(default_factory=list)
@@ -309,6 +319,7 @@ class MezclaACIResponse(BaseModel):
     fcr_MPa: float = Field(description="Resistencia promedio requerida sin historial, Tabla C.5.3.2.2 (#524 F0)")
     zona_sismica: str
     nota_nsr10: str
+    criterio_fc_min: CriterioFcMin
     relacion_a_c: float
     slump_mm: float
     tma_mm: float

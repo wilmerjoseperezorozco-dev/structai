@@ -39,6 +39,8 @@ def analizar_concreto(req: ConcretoRequest) -> dict:
         zona_sismica=req.zona_sismica,
         proyecto=req.proyecto,
         elemento=req.elemento,
+        capacidad_disipacion=req.capacidad_disipacion,
+        muros_carga_hasta_3_pisos=req.muros_carga_hasta_3_pisos,
     )
     for c in req.cilindros:
         analisis.agregar_cilindro(CilindroConcreto(**c.model_dump()))
@@ -111,6 +113,7 @@ def disenar_mezcla_aci(req: MezclaACIRequest) -> dict:
     diseno = DisenoMezclaACI(
         fc_MPa=req.fc_MPa, tamaño_max_agregado_mm=req.tamaño_max_agregado_mm,
         asentamiento_mm=req.asentamiento_mm, zona_sismica=req.zona_sismica,
+        capacidad_disipacion=req.capacidad_disipacion, muros_carga_hasta_3_pisos=req.muros_carga_hasta_3_pisos,
     )
     return diseno.calcular(densidad_fino=req.densidad_fino, densidad_grueso=req.densidad_grueso)
 
