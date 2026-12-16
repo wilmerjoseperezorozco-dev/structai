@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 148 |
-| Con esquema de salida declarado | 114 |
+| Endpoints (sin contar la copia en `/v1`) | 149 |
+| Con esquema de salida declarado | 115 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -35,7 +35,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Debug | 1 | 0 |
 | Deformación | 1 | 1 |
 | Detección | 1 | 1 |
-| Diseño integral | 3 | 0 |
+| Diseño integral | 4 | 1 |
 | Edificaciones existentes | 1 | 1 |
 | Escombros | 2 | 2 |
 | Exploración geotécnica | 2 | 2 |
@@ -163,6 +163,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/orquestador/edificio-3d/diseno` | SolicitudDisenoEdificio3D | ResultadoDisenoEdificio3D | Edificio de pórticos 3D: sismo, deriva, viento opcional y refuerzo de vigas, columnas y nudos |
 | POST | `/orquestador/portico-integral` | SolicitudDisenoIntegral | — | Diseño integral de pórtico: mínimo costo sobre una rejilla acotada |
 | POST | `/orquestador/portico-pareto` | SolicitudParetoPortico | — | Optimizador de pórtico: frontera de Pareto exacta (costo, acero, concreto, CO₂e, deriva, D/C) |
 | GET | `/orquestador/salud` | — | — | Salud |
