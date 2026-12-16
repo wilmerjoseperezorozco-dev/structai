@@ -11082,6 +11082,25 @@
    },
    "NTC4024Response": {
     "properties": {
+     "alcance": {
+      "const": "muestreo_y_registro_de_ensayos",
+      "default": "muestreo_y_registro_de_ensayos",
+      "description": "`cumple` cubre solo muestreo y registro de ensayos (#970)",
+      "title": "Alcance",
+      "type": "string"
+     },
+     "conformidad_producto": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Siempre None: la aceptación del producto es de su norma de producto, no de NTC 4024",
+      "title": "Conformidad Producto"
+     },
      "cumple": {
       "title": "Cumple",
       "type": "boolean"
@@ -11092,6 +11111,11 @@
      },
      "muestra": {
       "title": "Muestra",
+      "type": "string"
+     },
+     "nota_conformidad": {
+      "default": "",
+      "title": "Nota Conformidad",
       "type": "string"
      },
      "requisitos": {

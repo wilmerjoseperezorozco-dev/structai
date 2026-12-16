@@ -2551,9 +2551,14 @@ def amenaza_sismica_municipio(request: Request, municipio: str):
     SGC no respondió -- nunca 500, ninguno de los dos módulos lanza."""
     if not SGC_AVAILABLE:
         raise HTTPException(status_code=503, detail="Servicio de amenaza sísmica no disponible")
-    registro = sgc_amenaza_sismica.detectar_municipio_en_texto(municipio)
-    if not registro:
+    busqueda = sgc_amenaza_sismica.buscar_municipio_en_texto(municipio)
+    if not busqueda:
         raise HTTPException(status_code=404, detail=f"No se encontró un municipio de Colombia en '{municipio}'")
+    if busqueda["estado"] == "ambiguo":   # #930: homónimo sin departamento → no se elige por orden de filas
+        opciones = "; ".join(f"{o['municipio']} ({o['departamento']})" for o in busqueda["opciones"])
+        raise HTTPException(status_code=422, detail=f"'{municipio}' existe en varios departamentos: {opciones}. "
+                                                    "Agregue el departamento (p. ej. 'Candelaria, Atlántico').")
+    registro = busqueda["registro"]
 
     resultado = dict(registro)
     lat, lon = registro.get("latitud"), registro.get("longitud")

@@ -653,7 +653,7 @@ export const VIAS_MODULES: ModuleSpec[] = [
     id: "ntc4024",
     label: "Prefabricados de concreto (NTC 4024)",
     grupo: "NTC Materiales",
-    descripcion: "Verifica número de especímenes según tamaño de lote, ensayos realizados y dimensiones de un prefabricado de concreto.",
+    descripcion: "Revisa el muestreo (especímenes según el lote) y que estén registrados los ensayos y las dimensiones. No evalúa la conformidad del producto: esa la da su norma de producto (p. ej. NTC 4026, NTC 2017).",
     normaRef: "NTC 4024",
     submit: verificarNTC4024,
     fields: [
