@@ -141,3 +141,30 @@ def test_edificio_3d_fhe_fuerza_negativa_es_422(cliente):
     sol = _edificio_un_piso()
     sol["pisos"][0]["fs_x_kn"] = -5.0
     assert cliente.post("/analisis/edificio-3d/fhe", json=sol).status_code == 422
+
+
+def test_edificio_3d_espectral_un_piso_contra_mano(cliente):
+    """Perfil B (Fa = Fv = 1,0, Tabla A.2.4-3), Aa = 0,15, Av = 0,20, grupo I (I = 1,0): meseta Sa = 2,5·Aa = 0,375
+    entre T0 = 0,1·Av/Aa = 0,133 s y TC = 0,48·Av/Aa = 0,64 s (A.2.6). Un piso: un modo por dirección con toda la masa,
+    T = 2π√(m/k). Ta = 0,047·3^0,9 (A.4.2-3, pórticos de concreto); Cu = 1,75 − 1,2·Av = 1,51."""
+    import math
+    sol = {"edificio": _edificio_un_piso(), "otras_irregularidades": False, "torsion_accidental": False,
+           "deriva_con_I_unitario": False,
+           "sitio": {"aa": 0.15, "av": 0.20, "perfil": "B", "grupo_uso": "I", "sistema_periodo": "porticos_concreto"}}
+    r = cliente.post("/analisis/edificio-3d/espectral", json=sol)
+    assert r.status_code == 200, r.text
+    j = r.json()
+    k = 4 * 12 * E3 * I3 / 3.0**3
+    T = 2 * math.pi * math.sqrt(1000.0 / 9.81 / k)
+    ta, cu = 0.047 * 3.0**0.9, 1.75 - 1.2 * 0.20
+    px = j["modal"]["valor"]["periodo_por_direccion"][0]
+    assert px["T_modelo_s"] == pytest.approx(T, rel=1e-3)
+    assert px["Ta_s"] == pytest.approx(ta, rel=1e-3) and px["T_usado_s"] == pytest.approx(min(T, cu * ta), rel=1e-3)
+    assert j["modal"]["valor"]["masa_participante"]["x"] == pytest.approx(1.0, abs=1e-6)
+    dx = j["espectral"]["valor"]["direcciones"]["x"]
+    assert dx["Vs_kn"] == pytest.approx(0.375 * 1000.0, rel=1e-3)           # T usado en la meseta
+    assert dx["Vt_sin_ajuste_kn"] == pytest.approx(0.375 * 1000.0, rel=1e-3)  # T del modelo también en la meseta
+    assert dx["factor_ajuste"] == pytest.approx(1.0)
+    assert dx["pisos"][0]["deriva_cm_m"] == pytest.approx(375.0 / k, rel=1e-3)
+    assert j["espectral"]["valor"]["regularidad"] == "regular"
+    assert max(f["deriva_cm_m"] for f in j["fhe_referencia"]["valor"]["derivas"]) == pytest.approx(375.0 / k, rel=1e-3)

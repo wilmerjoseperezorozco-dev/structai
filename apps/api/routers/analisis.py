@@ -22,8 +22,9 @@ sys.modules["motor_analisis"] = motor_analisis
 _spec.loader.exec_module(motor_analisis)
 
 from motor_analisis.contrato_api import SolicitudPortico, resolver_portico_contrato  # noqa: E402
-from motor_analisis.contrato_3d import SolicitudEdificio3D, edificio_3d_fhe_contrato  # noqa: E402
-from motor_analisis.schemas_salida_3d import ResultadoFHE3D  # noqa: E402
+from motor_analisis.contrato_3d import (  # noqa: E402
+    SolicitudEdificio3D, SolicitudEspectral3D, edificio_3d_espectral_contrato, edificio_3d_fhe_contrato)
+from motor_analisis.schemas_salida_3d import ResultadoFHE3D, RespuestaEspectral3D  # noqa: E402
 from motor_analisis.diafragma_r_piso import SolicitudRPiso, VerificacionRPiso, verificar_r_piso  # noqa: E402
 
 router = APIRouter(prefix="/analisis", tags=["Análisis estructural"])
@@ -33,7 +34,7 @@ router = APIRouter(prefix="/analisis", tags=["Análisis estructural"])
 def salud():
     return {"estado": "ok", "motor": "Análisis de pórticos", "metodo": "rigidez directa 2D",
             "edificio_3d": "FHE con diafragmas rígidos, torsión accidental con Ax, derivas A.6 y P-Δ (A.6.2.3); "
-                           "espectral (A.5.4): próximamente",
+                           "y espectral (A.5.4) con ajuste A.5.4.5",
             "indicadores": {"r_piso": "CANDIDATA: tamizaje del diafragma rígido en plantas regulares (#642); "
                                       "se abstiene en plantas irregulares (#644)"}}
 
@@ -69,5 +70,18 @@ def endpoint_edificio_3d_fhe(request: Request, req: SolicitudEdificio3D,
     """Las fuerzas Fs de cada piso (A.4.3, sin dividir por R) las calcula el llamador, por ejemplo con /geopot."""
     try:
         return ResultadoFHE3D.model_validate(edificio_3d_fhe_contrato(req).model_dump())
+    except (ValueError, IndexError) as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/edificio-3d/espectral", response_model=RespuestaEspectral3D,
+             summary="Edificio 3D por análisis dinámico elástico espectral (A.5.4): modos, ajuste A.5.4.5 y derivas")
+@limiter.limit("6/minute")
+def endpoint_edificio_3d_espectral(request: Request, req: SolicitudEspectral3D,
+                                   user: AuthenticatedUser = Depends(get_current_user)):
+    """El espectro se arma con A.2.6 desde Aa, Av, el perfil y el grupo de uso; Vs usa T = mín(T del modelo, Cu·Ta)."""
+    try:
+        r = edificio_3d_espectral_contrato(req)
+        return RespuestaEspectral3D.model_validate({k: v.model_dump() for k, v in r.items()})
     except (ValueError, IndexError) as e:
         raise HTTPException(status_code=422, detail=str(e))
