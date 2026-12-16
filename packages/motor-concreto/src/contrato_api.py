@@ -6,6 +6,7 @@ Lo que no se verifica (asentamiento sin ks, agua ausente, cota de profundidad as
 from __future__ import annotations
 
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Literal, Optional
 
@@ -20,12 +21,27 @@ from contrato_motor.entradas import EnteroEstricto, MagnitudFinita  # noqa: E402
 
 from .excavacion_estabilidad import SueloExc, factor_seguridad_requerido, factor_seguridad_talud, perfil_talud  # noqa: E402
 from .viga import Materiales  # noqa: E402
-from .zapata import CargasZapata, SUPUESTOS as SUPUESTOS_ZAPATA, Suelo, disenar  # noqa: E402
+from .zapata import (CargasZapata, LIMITE_GIRO, SUPUESTOS as SUPUESTOS_ZAPATA, Suelo,  # noqa: E402
+                     comprobar_asentamientos, disenar)
 
 _FRACCION_BORDE_FS = 0.05      # |FS/FSrequerido − 1| < 5 % se considera borde
 _UTILIZACION_BORDE = 0.95      # demanda/capacidad ≥ 95 % en alguna verificación
 _LADO_MAX_M = 6.0              # tope de la búsqueda de lados en zapata.disenar
 _H_MAX_MM = 1000.0
+
+
+class AsentamientoGeotecnico(BaseModel):
+    """#677: asentamientos calculados por el geotecnista (H.4.9). El motor no los calcula: solo los compara."""
+    model_config = ConfigDict(extra="forbid")
+    total_mm: MagnitudFinita = Field(..., ge=0, description="Asentamiento total calculado a 20 años (H.4.9.2), mm")
+    diferencial_mm: MagnitudFinita = Field(..., ge=0, description="Asentamiento diferencial entre apoyos vecinos (H.4.9.3), mm")
+    luz_entre_apoyos_m: MagnitudFinita = Field(..., gt=0, description="Luz entre los apoyos del diferencial, m (Tabla H.4.9-1)")
+    giro_rad: Optional[MagnitudFinita] = Field(default=None, ge=0, description="Giro calculado (H.4.9.4); null = no se verifica")
+    tipo: Literal["aislada", "medianera"] = Field(..., description="Construcción aislada o entre medianeros (H.4.9.2)")
+    construccion: Literal["acabados_sensibles", "muros_carga", "porticos_concreto", "acero"] = Field(
+        ..., description="Fila de la Tabla H.4.9-1 para el diferencial")
+    fuente: str = Field(..., min_length=3, max_length=300, description="Estudio geotécnico de donde salen los valores")
+    fecha: date = Field(..., description="Fecha del estudio geotécnico")
 
 
 class SolicitudZapata(BaseModel):
@@ -45,6 +61,8 @@ class SolicitudZapata(BaseModel):
     ks_kn_m3: Optional[MagnitudFinita] = Field(..., gt=0, description="Módulo de balasto > 0; null = NO se verifica asentamiento (queda declarado). Con valor, se verifica q_neta,máx/ks ≤ asentamiento_max_mm (#966)")
     fc_mpa: MagnitudFinita = Field(..., gt=0)
     fy_mpa: MagnitudFinita = Field(..., gt=0)
+    asentamiento_geotecnico: Optional[AsentamientoGeotecnico] = Field(
+        default=None, description="Asentamientos del estudio geotécnico; con ellos se verifican H.4.9.2–H.4.9.4 (#677)")
 
 
 class SolicitudTalud(BaseModel):
@@ -79,23 +97,43 @@ def disenar_zapata_contrato(s: SolicitudZapata) -> ResultadoMotor:
     utilizacion = max((v.demanda / v.capacidad for v in z.verificaciones if v.capacidad > 0), default=0.0)
     borde = utilizacion >= _UTILIZACION_BORDE or z.h >= _H_MAX_MM or max(z.Lx, z.Ly) >= _LADO_MAX_M
     supuestos = list(SUPUESTOS_ZAPATA)
-    if s.ks_kn_m3 is None:
-        supuestos.append("Asentamiento NO verificado: no se entregó ks (NSR-10 H.4.9 queda pendiente del estudio geotécnico).")
-    else:
+    advertencias = list(z.advertencias)
+    verifs = list(z.verificaciones)
+    g = s.asentamiento_geotecnico
+    if g is not None:     # #677: valores del geotecnista comparados uno a uno con H.4.9
+        geo = comprobar_asentamientos(g.total_mm, g.diferencial_mm, g.luz_entre_apoyos_m, g.tipo, g.construccion,
+                                      g.giro_rad if g.giro_rad is not None else 0.0)
+        if g.giro_rad is None:
+            geo = [v for v in geo if v.norma != "H.4.9.4"]
+            advertencias.append(f"Giro no entregado: H.4.9.4 (límite {LIMITE_GIRO:g} rad) no se verificó.")
+        verifs += geo
+        estado_asent = "verificado_geotecnico"
+        supuestos.append(f"Asentamientos del estudio geotécnico «{g.fuente}» ({g.fecha.isoformat()}), comparados con "
+                         "H.4.9.2, Tabla H.4.9-1 y H.4.9.4; el motor no los calcula.")
+    elif s.ks_kn_m3 is not None:
+        estado_asent = "estimado_balasto"
         supuestos.append("Asentamiento estimado por balasto (Winkler) con la presión neta máxima de servicio: q_neta/ks. "
                          "Es una cota de diseño, no un cálculo de consolidación; el valor de proyecto lo da el estudio "
                          "geotécnico (H.4.9).")
+    else:
+        estado_asent = "no_evaluado"
+        supuestos.append("Asentamiento NO verificado: no se entregó ks (NSR-10 H.4.9 queda pendiente del estudio geotécnico).")
+        advertencias.append("Asentamientos NO evaluados (H.4.9): `cumple` queda sin valor; `cumple_verificaciones_ejecutadas` "
+                            "solo cubre resistencia y presión de contacto. Entregue ks o asentamiento_geotecnico (#677).")
+    cumple_ejec = all(v.cumple for v in verifs)
+    cumple_global = cumple_ejec if estado_asent != "no_evaluado" else None
     return ResultadoMotor(
         valor={"Lx_m": z.Lx, "Ly_m": z.Ly, "h_mm": z.h, "d_mm": z.d, "barras_x": z.barras_x, "barras_y": z.barras_y,
                "q_max_serv_kpa": z.q_max_serv, "q_min_serv_kpa": z.q_min_serv, "q_min_ult_kpa": z.q_min_ult, "volumen_concreto_m3": z.volumen_concreto_m3,
-               "masa_acero_kg": z.masa_acero_kg, "cumple": z.cumple, "utilizacion_maxima": utilizacion,
+               "masa_acero_kg": z.masa_acero_kg, "cumple": cumple_global, "cumple_verificaciones_ejecutadas": cumple_ejec,
+               "estado_asentamiento": estado_asent, "utilizacion_maxima": utilizacion,
                "verificaciones": [{"norma": v.norma, "nombre": v.nombre, "demanda": v.demanda, "capacidad": v.capacidad,
-                                   "unidad": v.unidad, "cumple": v.cumple} for v in z.verificaciones]},
+                                   "unidad": v.unidad, "cumple": v.cumple} for v in verifs]},
         unidad_si="Lx, Ly en m; h, d en mm; presiones en kPa; volumen en m³; masa en kg",
         ecuacion="Presión de contacto q = P/A ± M/S ≤ q_adm; flexión As por bloque rectangular de Whitney; cortante en una y dos direcciones; "
                  "barrido de lados y espesores con menor volumen equivalente (concreto + acero/7850)",
         referencia_normativa="NSR-10 Título C (C.11, C.15) y Título H (H.4)",
-        supuestos=supuestos, en_borde_dominio=bool(borde), advertencias=list(z.advertencias),
+        supuestos=supuestos, en_borde_dominio=bool(borde), advertencias=advertencias,
     )
 
 
