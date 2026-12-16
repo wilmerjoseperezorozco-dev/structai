@@ -176,3 +176,39 @@ def test_espectro_igual_a_la_salida_del_motor(cliente):
     assert cliente.post("/geopot/espectro", json=dict(municipio="Cali", perfil_suelo="F", grupo_uso="I")).status_code == 422
     assert cliente.post("/geopot/espectro", json=dict(municipio="Cali", perfil_suelo="D")).status_code == 422  # #869
     assert cliente.post("/geopot/espectro", json=dict(perfil_suelo="D")).status_code == 422
+
+
+def _lote_1162(cap):
+    import math as _m
+    area = _m.pi * 76.0 ** 2
+    cils = [dict(CIL, id_cilindro=f"M{k}-{j}", carga_kN=round(f * area / 1000.0, 3), muestra=f"M{k}",
+                 fecha_colada=f"2026-06-0{k + 1}", fecha_ensayo=f"2026-06-{29 + k}" if k < 2 else "2026-07-01")
+            for k, f in enumerate((19.0, 19.5, 20.0)) for j in range(2)]
+    cuerpo = dict(fc_diseno_MPa=17.5, zona_sismica="BAJA", cilindros=cils)
+    if cap:
+        cuerpo["capacidad_disipacion"] = cap
+    return cuerpo
+
+
+@pytest.mark.parametrize("cap, aceptacion, minimo, prefijo", [
+    (None, "cumple", "no_evaluable", "ENSAYOS CONFORMES"),
+    ("DMO", "cumple", "no_cumple", "NO CONFORME"),
+    ("DES", "cumple", "no_cumple", "NO CONFORME"),
+    ("DMI", "cumple", "cumple", "CONFORME"),
+])
+def test_contrato_conformidad_separa_ensayos_de_minimo_1162(cliente, cap, aceptacion, minimo, prefijo):
+    """#1162 criterio 5: el contrato verifica la cadena `veredicto`, no solo fc_min y la nota."""
+    limiter.reset()
+    r = cliente.post("/geopot/laboratorio/concreto", json=_lote_1162(cap))
+    assert r.status_code == 200, r.text
+    conf = r.json()["conformidad"]
+    assert conf["aceptacion_ensayos_c5633"] == aceptacion and conf["estado_minimo_nsr10"] == minimo
+    assert conf["veredicto"].startswith(prefijo)
+
+
+def test_contrato_fc_no_positivo_es_422_710(cliente):
+    limiter.reset()
+    for fc in (-5.0, 0.0):
+        assert cliente.post("/geopot/laboratorio/mezcla", json=dict(fc_MPa=fc, zona_sismica="BAJA")).status_code == 422
+        assert cliente.post("/geopot/laboratorio/concreto",
+                            json=dict(fc_diseno_MPa=fc, zona_sismica="BAJA", cilindros=[CIL])).status_code == 422

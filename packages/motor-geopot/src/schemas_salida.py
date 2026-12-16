@@ -146,6 +146,11 @@ class CriterioFcMin(BaseModel):
     capacidad_disipacion: Literal["DMI", "DMO", "DES"]
     capacidad_declarada: bool = Field(description="False = se usó la mínima que la zona permite (Tabla A.3-3)")
     motivo: str
+    depende_de_capacidad: bool = Field(description="True = el mínimo depende de la capacidad sin declarar (zona baja: 17 o "
+                                                   "21 MPa) (#1162)")
+    excepcion_muros_declarada_por_usuario: bool = Field(description="La excepción de C.21.1.4.2 para muros de carga "
+                                                                    "hasta 3 pisos es declaración del usuario, no "
+                                                                    "verificada por el motor")
 
 
 class Conformidad(BaseModel):
@@ -160,6 +165,10 @@ class Conformidad(BaseModel):
     fallas: List[str]
     notas: List[str] = Field(default_factory=list)
     proyeccion_28d: Proyeccion28d
+    aceptacion_ensayos_c5633: Literal["cumple", "no_cumple", "no_evaluable"] = Field(
+        description="Solo la aceptación de los ensayos (C.5.6.3.3), sin el mínimo normativo de f'c (#1162)")
+    estado_minimo_nsr10: Literal["cumple", "no_cumple", "no_evaluable"] = Field(
+        description="f'c de diseño frente al mínimo C.5.1.1 / C.21.1.4.2; no_evaluable sin capacidad en zona baja")
     veredicto: str
 
 
@@ -320,6 +329,8 @@ class MezclaACIResponse(BaseModel):
     zona_sismica: str
     nota_nsr10: str
     criterio_fc_min: CriterioFcMin
+    estado_minimo_nsr10: Literal["cumple", "no_cumple", "no_evaluable"] = Field(
+        description="Mínimo de f'c del valor dosificado; no_evaluable = la mezcla no implica conformidad estructural")
     relacion_a_c: float
     slump_mm: float
     tma_mm: float
