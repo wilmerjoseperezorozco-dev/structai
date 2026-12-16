@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "motor-topologia"
 version = "0.1.0"
-description = "Optimización topológica 2D (SIMP) para proponer modelos puntal-tensor de la NSR-10 Apéndice C-A (#1195). CANDIDATA, sin endpoint."
+description = "Optimización topológica 2D (SIMP) y verificación puntal-tensor de la NSR-10 Apéndice C-A (#1195, #1203). CANDIDATA, sin endpoint."
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
