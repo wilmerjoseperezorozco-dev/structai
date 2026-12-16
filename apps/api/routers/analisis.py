@@ -22,13 +22,16 @@ sys.modules["motor_analisis"] = motor_analisis
 _spec.loader.exec_module(motor_analisis)
 
 from motor_analisis.contrato_api import SolicitudPortico, resolver_portico_contrato  # noqa: E402
+from motor_analisis.diafragma_r_piso import SolicitudRPiso, VerificacionRPiso, verificar_r_piso  # noqa: E402
 
 router = APIRouter(prefix="/analisis", tags=["Análisis estructural"])
 
 
 @router.get("/salud")
 def salud():
-    return {"estado": "ok", "motor": "Análisis de pórticos", "metodo": "rigidez directa 2D"}
+    return {"estado": "ok", "motor": "Análisis de pórticos", "metodo": "rigidez directa 2D",
+            "indicadores": {"r_piso": "CANDIDATA: tamizaje del diafragma rígido en plantas regulares (#642); "
+                                      "se abstiene en plantas irregulares (#644)"}}
 
 
 @router.post("/portico", summary="Pórtico plano por rigidez directa")
@@ -37,4 +40,18 @@ def endpoint_portico(request: Request, req: SolicitudPortico, user: Authenticate
     try:
         return resolver_portico_contrato(req)
     except (ValueError, IndexError) as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/r-piso", response_model=VerificacionRPiso,
+             summary="Indicador R_piso: ¿el diafragma rígido equivocará en 5 % o más? (CANDIDATA, tamizaje)")
+@limiter.limit("20/minute")
+def endpoint_r_piso(request: Request, req: SolicitudRPiso, user: AuthenticatedUser = Depends(get_current_user)):
+    """Tamizaje, no verificación: no reemplaza NSR-10 A.3.6.7.2 (a) con el modelo semirrígido.
+
+    Solo plantas regulares con al menos dos líneas de muros por dirección. Con irregularidades de la Tabla A.3-6
+    declaradas, responde NO_APLICA (regla de abstención de la teoría E3, #644)."""
+    try:
+        return verificar_r_piso(req)
+    except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
