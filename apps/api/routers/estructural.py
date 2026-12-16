@@ -6,7 +6,7 @@ Empresa física: Infracortex | App: StructAI
 Endpoints:
   GET  /estructural/salud              → Health check del motor
   POST /estructural/analizar-nudo      → IFC → PINN → NSR-10 (upload .ifc)
-  POST /estructural/inspeccion-estribos → Imagen → YOLO → NSR-10 C.21.4.4
+  POST /estructural/inspeccion-estribos → posiciones marcadas a mano → separación → límite de diseño (sin detección, #726)
 
 Patrón: carga motor-estructural vía importlib (mismo estilo motor-aquai).
 ══════════════════════════════════════════════════════════════
@@ -91,7 +91,7 @@ def salud():
         "app":             "StructAI",
         "norma_base":      "NSR-10 Títulos A, B y C",
         "zona_sismica":    "Departamento del Atlántico",
-        "capas_activas":   ["IFC→Tensores", "SciPy 12GDL", "PINN float64", "Cargas NSR-10", "YOLO Estribos"],
+        "capas_activas":   ["IFC→Tensores", "SciPy 12GDL", "PINN float64", "Cargas NSR-10", "Separación de estribos (marcas manuales)"],
     }
 
 
@@ -251,23 +251,23 @@ async def analizar_nudo(
 @router.post(
     "/inspeccion-estribos",
     response_model=InspeccionEstribosResponse,
-    summary="Inspección visual de estribos: imagen → separación real → NSR-10 C.21.4.4",
+    summary="Separación de estribos desde posiciones marcadas a mano sobre la foto (sin detección automática)",
 )
 @limiter.limit("20/minute")
 async def inspeccion_estribos(
     request:            Request,
     imagen:             UploadFile = File(...,   description="Foto JPG/PNG de la armadura"),
-    posiciones_y_csv:   str        = Form(...,   description="Posiciones Y de estribos en px, separadas por coma: '60,130,200'"),
-    s_max_diseno_mm:    float      = Form(75.0,  description="Separación máxima de diseño [mm] (del modelo IFC)"),
-    escala_mm_por_px:   float      = Form(1.0,   description="Calibración: mm por pixel de la imagen"),
+    posiciones_y_csv:   str        = Form(...,   description="Posiciones Y de estribos en px MARCADAS por el usuario, separadas por coma: '60,130,200'"),
+    s_max_diseno_mm:    float      = Form(...,   gt=0, description="Separación máxima de diseño [mm] (del diseño firmado o del modelo IFC); obligatoria (#726)"),
+    escala_mm_por_px:   float      = Form(...,   gt=0, description="Calibración: mm por pixel en el plano de los estribos (sin corrección de perspectiva); obligatoria (#726)"),
     user:               AuthenticatedUser = Depends(get_current_user),
 ):
     """
     Valida que la separación real de estribos en obra cumpla con la
     separación de diseño del modelo BIM (NSR-10 C.21.4.4 zona de confinamiento).
 
-    `posiciones_y_csv`: coordenadas verticales (px) de cada estribo detectado
-    por YOLO (o anotadas manualmente). Ejemplo: "60,130,200,280".
+    `posiciones_y_csv`: coordenadas verticales (px) de cada estribo, marcadas por el usuario. Ejemplo: "60,130,200,280".
+    #726: no hay detector entrenado; la imagen solo se valida y no aporta evidencia al veredicto.
     """
     # Leer imagen
     img_bytes = await imagen.read()
@@ -281,8 +281,8 @@ async def inspeccion_estribos(
     except Exception:
         pass
 
-    if img is None:
-        img = np.zeros((400, 600, 3), dtype=np.uint8)
+    if img is None:   # #726: antes se reemplazaba por una imagen negra y el cálculo seguía
+        raise HTTPException(status_code=422, detail="La imagen no se pudo leer (JPG/PNG válido)")
 
     # Parsear posiciones
     try:
@@ -290,6 +290,9 @@ async def inspeccion_estribos(
     except ValueError:
         raise HTTPException(status_code=422, detail="posiciones_y_csv debe ser números separados por coma")
 
+    import math as _math
+    if not all(_math.isfinite(p) and 0 <= p < img.shape[0] for p in posiciones):
+        raise HTTPException(status_code=422, detail=f"Cada posición debe estar dentro de la imagen (0 a {img.shape[0]} px)")
     if len(posiciones) < 2:
         raise HTTPException(status_code=422, detail="Se necesitan al menos 2 posiciones de estribos para calcular separación")
 

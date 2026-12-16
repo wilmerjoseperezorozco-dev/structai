@@ -141,7 +141,7 @@
    "endpoints": 0,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 40,
+   "pruebas": 42,
    "despliegue_verificado": false,
    "limites": [
     "Apagado en producción por falta de RAM (AWS Lambda, 2 GB) (ENABLE_ESTRUCTURAL=false en apps/api/main.py)."

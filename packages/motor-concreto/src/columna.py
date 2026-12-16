@@ -344,7 +344,10 @@ def _redondeo(s: float) -> float:
 def ash_requerido(sec: SeccionColumna, s: float, m: Materiales, nivel: str) -> float:
     """Área total de estribos por dirección (mm²). DES: C.21-7/-8 (verificadas en C.21.6.4.4); DMO: C.21-2/-3 (verificadas)."""
     cov = sec.recubrimiento
-    bc = max(sec.h, sec.b) - 2 * (cov + DIAMETRO_MM[sec.estribo] / 2)
+    # #716: bc y Ach se miden entre los bordes EXTERNOS del refuerzo transversal (NSR-10 C.2, notación de bc y Ach).
+    # `recubrimiento` es libre hasta la cara exterior del estribo (ver d_borde), así que bc = lado − 2·cov, sin restar
+    # medio estribo (antes se restaba y subestimaba Ash). Se usa el lado mayor: Ash por dirección queda conservador.
+    bc = max(sec.h, sec.b) - 2 * cov
     ag, ach = sec.h * sec.b, (sec.h - 2 * cov) * (sec.b - 2 * cov)
     k1, k2 = (0.3, 0.09) if nivel == "DES" else (0.2, 0.06)
     return max(k1 * s * bc * m.fc / m.fyt * (ag / ach - 1), k2 * s * bc * m.fc / m.fyt)
