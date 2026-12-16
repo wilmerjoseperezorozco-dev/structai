@@ -10,7 +10,7 @@ Encadena motores en cascada (análisis, concreto, geotecnia, APU) y busca el dis
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 (vía los motores que encadena) |
-| Endpoints | 3 (0 con salida declarada) |
+| Endpoints | 4 (1 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 245 funciones en 28 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -20,6 +20,7 @@ Encadena motores en cascada (análisis, concreto, geotecnia, APU) y busca el dis
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/orquestador/edificio-3d/diseno` | SolicitudDisenoEdificio3D | ResultadoDisenoEdificio3D | Edificio de pórticos 3D: sismo, deriva, viento opcional y refuerzo de vigas, columnas y nudos |
 | POST | `/orquestador/portico-integral` | SolicitudDisenoIntegral | sin esquema | Diseño integral de pórtico: mínimo costo sobre una rejilla acotada |
 | POST | `/orquestador/portico-pareto` | SolicitudParetoPortico | sin esquema | Optimizador de pórtico: frontera de Pareto exacta (costo, acero, concreto, CO₂e, deriva, D/C) |
 | GET | `/orquestador/salud` | — | sin esquema | Salud |
