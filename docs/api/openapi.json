@@ -6537,6 +6537,27 @@
     "title": "DistorsionOut",
     "type": "object"
    },
+   "DobladoUsuario": {
+    "additionalProperties": false,
+    "properties": {
+     "diametro_mm": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 2000.0,
+      "title": "Diametro Mm",
+      "type": "number"
+     },
+     "estribo": {
+      "default": false,
+      "title": "Estribo",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "diametro_mm"
+    ],
+    "title": "DobladoUsuario",
+    "type": "object"
+   },
    "EcuacionesFlexocompresion": {
     "additionalProperties": false,
     "properties": {
@@ -9962,6 +9983,37 @@
     "title": "FuenteChunk",
     "type": "object"
    },
+   "GanchoUsuario": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_deg": {
+      "enum": [
+       90,
+       135,
+       180
+      ],
+      "title": "Angulo Deg",
+      "type": "integer"
+     },
+     "estribo": {
+      "default": false,
+      "title": "Estribo",
+      "type": "boolean"
+     },
+     "extension_mm": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 2000.0,
+      "title": "Extension Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "angulo_deg",
+     "extension_mm"
+    ],
+    "title": "GanchoUsuario",
+    "type": "object"
+   },
    "GradoEscoria": {
     "description": "Grados de resistencia de la escoria según NTC 4018",
     "enum": [
@@ -10241,6 +10293,52 @@
      }
     },
     "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "HallazgoOut": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "norma": {
+      "title": "Norma",
+      "type": "string"
+     },
+     "valor_recomendado_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valor Recomendado Mm"
+     },
+     "verificacion": {
+      "enum": [
+       "traslapo",
+       "gancho",
+       "doblado"
+      ],
+      "title": "Verificacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "verificacion",
+     "cumple",
+     "norma",
+     "mensaje",
+     "valor_recomendado_mm"
+    ],
+    "title": "HallazgoOut",
     "type": "object"
    },
    "HazenWilliamsRequest": {
@@ -11348,6 +11446,104 @@
      "cumple_criterio_proyecto"
     ],
     "title": "LodosLagunas",
+    "type": "object"
+   },
+   "LongitudesNormativas": {
+    "additionalProperties": false,
+    "properties": {
+     "diametro_doblado_estribo_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null si la barra no sirve como estribo (C.7.1.3)",
+      "title": "Diametro Doblado Estribo Mm"
+     },
+     "diametro_doblado_mm": {
+      "title": "Diametro Doblado Mm",
+      "type": "number"
+     },
+     "extension_135_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Gancho de 135°: solo barras #8 y menores (C.7.1.3)",
+      "title": "Extension 135 Mm"
+     },
+     "extension_90_mm": {
+      "title": "Extension 90 Mm",
+      "type": "number"
+     },
+     "ld_traccion_buenas_condiciones_mm": {
+      "title": "Ld Traccion Buenas Condiciones Mm",
+      "type": "number"
+     },
+     "ld_traccion_mm": {
+      "description": "C.12.2.2, caso 'otros' (sin buenas condiciones), ψ = λ = 1",
+      "title": "Ld Traccion Mm",
+      "type": "number"
+     },
+     "ldh_mm": {
+      "title": "Ldh Mm",
+      "type": "number"
+     },
+     "traslapo_compresion_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Traslapo Compresion Mm"
+     },
+     "traslapo_traccion_a_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null si C.12.14.2.1 no permite traslapo (#14, #18)",
+      "title": "Traslapo Traccion A Mm"
+     },
+     "traslapo_traccion_b_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Traslapo Traccion B Mm"
+     }
+    },
+    "required": [
+     "ld_traccion_mm",
+     "ld_traccion_buenas_condiciones_mm",
+     "traslapo_traccion_a_mm",
+     "traslapo_traccion_b_mm",
+     "traslapo_compresion_mm",
+     "ldh_mm",
+     "diametro_doblado_mm",
+     "diametro_doblado_estribo_mm",
+     "extension_90_mm",
+     "extension_135_mm"
+    ],
+    "title": "LongitudesNormativas",
     "type": "object"
    },
    "LosaAligerada": {
@@ -18677,6 +18873,58 @@
     "title": "ResultadoFHE3D",
     "type": "object"
    },
+   "ResultadoFiguras": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorFiguras"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoFiguras",
+    "type": "object"
+   },
    "ResultadoFlexion": {
     "properties": {
      "advertencias": {
@@ -19353,6 +19601,58 @@
     "title": "ResultadoPantallaMultinivel",
     "type": "object"
    },
+   "ResultadoPedestal": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorPedestal"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPedestal",
+    "type": "object"
+   },
    "ResultadoPorPisos": {
     "properties": {
      "advertencias": {
@@ -19771,6 +20071,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoTension",
+    "type": "object"
+   },
+   "ResultadoTransporte": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorTransporte"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoTransporte",
     "type": "object"
    },
    "ResultadoTriaxial": {
@@ -24333,6 +24685,77 @@
     "title": "SolicitudExploracion",
     "type": "object"
    },
+   "SolicitudFiguras": {
+    "additionalProperties": false,
+    "properties": {
+     "barra": {
+      "enum": [
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "14",
+       "18"
+      ],
+      "title": "Barra",
+      "type": "string"
+     },
+     "doblado": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DobladoUsuario"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "fc_mpa": {
+      "maximum": 56.0,
+      "minimum": 17.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "default": 420.0,
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "gancho": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GanchoUsuario"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "traslapo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TraslapoUsuario"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "barra",
+     "fc_mpa"
+    ],
+    "title": "SolicitudFiguras",
+    "type": "object"
+   },
    "SolicitudFlexion": {
     "additionalProperties": false,
     "properties": {
@@ -25543,6 +25966,101 @@
      "h_mm"
     ],
     "title": "SolicitudParetoPortico",
+    "type": "object"
+   },
+   "SolicitudPedestal": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_libre_mm": {
+      "description": "Sobre la cara superior de la zapata",
+      "maximum": 6000.0,
+      "minimum": 0.0,
+      "title": "Altura Libre Mm",
+      "type": "number"
+     },
+     "fc_mpa": {
+      "maximum": 56.0,
+      "minimum": 17.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "default": 420.0,
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "h_zapata_mm": {
+      "description": "Para la longitud de desarrollo de los pasadores",
+      "exclusiveMinimum": 200.0,
+      "maximum": 3000.0,
+      "title": "H Zapata Mm",
+      "type": "number"
+     },
+     "junta_rugosa": {
+      "default": false,
+      "description": "Junta intencionalmente rugosa a ~6 mm (μ = 1,0λ, C.11.6.4.3)",
+      "title": "Junta Rugosa",
+      "type": "boolean"
+     },
+     "lado_mm": {
+      "exclusiveMinimum": 200.0,
+      "maximum": 2000.0,
+      "title": "Lado Mm",
+      "type": "number"
+     },
+     "mux_knm": {
+      "default": 0.0,
+      "description": "En la base del pedestal",
+      "maximum": 20000.0,
+      "minimum": -20000.0,
+      "title": "Mux Knm",
+      "type": "number"
+     },
+     "muy_knm": {
+      "default": 0.0,
+      "maximum": 20000.0,
+      "minimum": -20000.0,
+      "title": "Muy Knm",
+      "type": "number"
+     },
+     "pu_kn": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 50000.0,
+      "title": "Pu Kn",
+      "type": "number"
+     },
+     "recubrimiento_mm": {
+      "default": 50.0,
+      "maximum": 100.0,
+      "minimum": 40.0,
+      "title": "Recubrimiento Mm",
+      "type": "number"
+     },
+     "vux_kn": {
+      "default": 0.0,
+      "maximum": 20000.0,
+      "minimum": -20000.0,
+      "title": "Vux Kn",
+      "type": "number"
+     },
+     "vuy_kn": {
+      "default": 0.0,
+      "maximum": 20000.0,
+      "minimum": -20000.0,
+      "title": "Vuy Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "lado_mm",
+     "altura_libre_mm",
+     "pu_kn",
+     "fc_mpa",
+     "h_zapata_mm"
+    ],
+    "title": "SolicitudPedestal",
     "type": "object"
    },
    "SolicitudPeriodo": {
@@ -27137,6 +27655,83 @@
     "title": "SolicitudTension",
     "type": "object"
    },
+   "SolicitudTransporte": {
+    "additionalProperties": false,
+    "properties": {
+     "aceptar_empalmes": {
+      "default": false,
+      "description": "Empalmes con traslapo clase B: los aprueba el diseñador",
+      "title": "Aceptar Empalmes",
+      "type": "boolean"
+     },
+     "barra": {
+      "enum": [
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "14",
+       "18"
+      ],
+      "title": "Barra",
+      "type": "string"
+     },
+     "fc_mpa": {
+      "default": 21.0,
+      "maximum": 56.0,
+      "minimum": 17.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "default": 420.0,
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "km_ida_vuelta": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 2000.0,
+      "title": "Km Ida Vuelta",
+      "type": "number"
+     },
+     "largo_varilla_m": {
+      "default": 6.0,
+      "maximum": 12.0,
+      "minimum": 6.0,
+      "title": "Largo Varilla M",
+      "type": "number"
+     },
+     "piezas_m": {
+      "items": {
+       "exclusiveMinimum": 0.0,
+       "maximum": 30.0,
+       "type": "number"
+      },
+      "maxItems": 400,
+      "minItems": 1,
+      "title": "Piezas M",
+      "type": "array"
+     },
+     "vehiculo": {
+      "$ref": "#/components/schemas/VehiculoIn"
+     }
+    },
+    "required": [
+     "piezas_m",
+     "barra",
+     "vehiculo",
+     "km_ida_vuelta"
+    ],
+    "title": "SolicitudTransporte",
+    "type": "object"
+   },
    "SolicitudTriaxial": {
     "additionalProperties": false,
     "properties": {
@@ -28440,6 +29035,36 @@
      "motivo"
     ],
     "title": "TransicionMedida",
+    "type": "object"
+   },
+   "TraslapoUsuario": {
+    "additionalProperties": false,
+    "properties": {
+     "clase": {
+      "default": "B",
+      "enum": [
+       "A",
+       "B"
+      ],
+      "title": "Clase",
+      "type": "string"
+     },
+     "compresion": {
+      "default": false,
+      "title": "Compresion",
+      "type": "boolean"
+     },
+     "longitud_mm": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000.0,
+      "title": "Longitud Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "longitud_mm"
+    ],
+    "title": "TraslapoUsuario",
     "type": "object"
    },
    "USCSFino": {
@@ -30185,6 +30810,37 @@
     "title": "ValorFHE3D",
     "type": "object"
    },
+   "ValorFiguras": {
+    "additionalProperties": false,
+    "properties": {
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "cumple_todo": {
+      "title": "Cumple Todo",
+      "type": "boolean"
+     },
+     "hallazgos": {
+      "items": {
+       "$ref": "#/components/schemas/HallazgoOut"
+      },
+      "title": "Hallazgos",
+      "type": "array"
+     },
+     "normativas": {
+      "$ref": "#/components/schemas/LongitudesNormativas"
+     }
+    },
+    "required": [
+     "barra",
+     "normativas",
+     "hallazgos",
+     "cumple_todo"
+    ],
+    "title": "ValorFiguras",
+    "type": "object"
+   },
    "ValorFlexion": {
     "additionalProperties": false,
     "properties": {
@@ -31123,6 +31779,112 @@
     "title": "ValorPantallaMultinivel",
     "type": "object"
    },
+   "ValorPedestal": {
+    "additionalProperties": false,
+    "properties": {
+     "acero_kg": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Acero Kg"
+     },
+     "altura_libre_mm": {
+      "title": "Altura Libre Mm",
+      "type": "number"
+     },
+     "as_mm2": {
+      "title": "As Mm2",
+      "type": "number"
+     },
+     "avf_mm2": {
+      "title": "Avf Mm2",
+      "type": "number"
+     },
+     "barras": {
+      "title": "Barras",
+      "type": "string"
+     },
+     "cuantia": {
+      "title": "Cuantia",
+      "type": "number"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "encofrado_m2": {
+      "title": "Encofrado M2",
+      "type": "number"
+     },
+     "esbeltez": {
+      "title": "Esbeltez",
+      "type": "number"
+     },
+     "estribos": {
+      "title": "Estribos",
+      "type": "string"
+     },
+     "lado_mm": {
+      "title": "Lado Mm",
+      "type": "number"
+     },
+     "ld_compresion_mm": {
+      "title": "Ld Compresion Mm",
+      "type": "number"
+     },
+     "motivo_fallo": {
+      "title": "Motivo Fallo",
+      "type": "string"
+     },
+     "mu_friccion": {
+      "title": "Mu Friccion",
+      "type": "number"
+     },
+     "phi_aplastamiento_kn": {
+      "title": "Phi Aplastamiento Kn",
+      "type": "number"
+     },
+     "phi_pn_max_kn": {
+      "title": "Phi Pn Max Kn",
+      "type": "number"
+     },
+     "utilizacion_flexion": {
+      "title": "Utilizacion Flexion",
+      "type": "number"
+     },
+     "volumen_m3": {
+      "title": "Volumen M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "cumple",
+     "motivo_fallo",
+     "lado_mm",
+     "altura_libre_mm",
+     "barras",
+     "as_mm2",
+     "cuantia",
+     "phi_pn_max_kn",
+     "phi_aplastamiento_kn",
+     "esbeltez",
+     "ld_compresion_mm",
+     "estribos",
+     "acero_kg",
+     "volumen_m3",
+     "encofrado_m2",
+     "avf_mm2",
+     "utilizacion_flexion",
+     "mu_friccion"
+    ],
+    "title": "ValorPedestal",
+    "type": "object"
+   },
    "ValorPorPisos": {
     "additionalProperties": false,
     "properties": {
@@ -31663,6 +32425,80 @@
     "title": "ValorTension",
     "type": "object"
    },
+   "ValorTransporte": {
+    "additionalProperties": false,
+    "properties": {
+     "acero_extra_kg": {
+      "title": "Acero Extra Kg",
+      "type": "number"
+     },
+     "acero_kg": {
+      "title": "Acero Kg",
+      "type": "number"
+     },
+     "co2_acero_extra_kg": {
+      "title": "Co2 Acero Extra Kg",
+      "type": "number"
+     },
+     "co2_total_kg": {
+      "title": "Co2 Total Kg",
+      "type": "number"
+     },
+     "co2_transporte_kg": {
+      "title": "Co2 Transporte Kg",
+      "type": "number"
+     },
+     "corte_optimo": {
+      "title": "Corte Optimo",
+      "type": "boolean"
+     },
+     "empalmes": {
+      "title": "Empalmes",
+      "type": "integer"
+     },
+     "estrategia": {
+      "enum": [
+       "corte en tienda",
+       "empalmes para que quepa",
+       "inviable"
+      ],
+      "title": "Estrategia",
+      "type": "string"
+     },
+     "galones": {
+      "title": "Galones",
+      "type": "number"
+     },
+     "varillas_compradas": {
+      "title": "Varillas Compradas",
+      "type": "integer"
+     },
+     "vehiculo": {
+      "title": "Vehiculo",
+      "type": "string"
+     },
+     "viajes": {
+      "title": "Viajes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "vehiculo",
+     "estrategia",
+     "varillas_compradas",
+     "acero_kg",
+     "acero_extra_kg",
+     "empalmes",
+     "viajes",
+     "galones",
+     "co2_transporte_kg",
+     "co2_acero_extra_kg",
+     "co2_total_kg",
+     "corte_optimo"
+    ],
+    "title": "ValorTransporte",
+    "type": "object"
+   },
    "ValorTriaxial": {
     "additionalProperties": false,
     "properties": {
@@ -32030,6 +32866,60 @@
      "tipo"
     ],
     "title": "VanoDDM",
+    "type": "object"
+   },
+   "VehiculoIn": {
+    "additionalProperties": false,
+    "properties": {
+     "capacidad_kg": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 40000.0,
+      "title": "Capacidad Kg",
+      "type": "number"
+     },
+     "combustible": {
+      "default": "diesel_fecoc",
+      "enum": [
+       "diesel_fecoc",
+       "diesel_epa",
+       "gasolina_epa"
+      ],
+      "title": "Combustible",
+      "type": "string"
+     },
+     "fuente": {
+      "default": "aportado por quien llama",
+      "maxLength": 200,
+      "title": "Fuente",
+      "type": "string"
+     },
+     "largo_carga_m": {
+      "description": "Largo máximo de pieza, con lo permitido sobresalir",
+      "exclusiveMinimum": 0.5,
+      "maximum": 20.0,
+      "title": "Largo Carga M",
+      "type": "number"
+     },
+     "nombre": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Nombre",
+      "type": "string"
+     },
+     "rendimiento_km_gal": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 150.0,
+      "title": "Rendimiento Km Gal",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nombre",
+     "largo_carga_m",
+     "capacidad_kg",
+     "rendimiento_km_gal"
+    ],
+    "title": "VehiculoIn",
     "type": "object"
    },
    "Verificacion": {
@@ -35169,6 +36059,47 @@
     ]
    }
   },
+  "/concreto/figuras-acero": {
+   "post": {
+    "operationId": "endpoint_figuras_acero_concreto_figuras_acero_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudFiguras"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFiguras"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Longitudes normativas de una barra (ld, traslapos, ldh, ganchos, doblado) y verificación del detalle",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/concreto/losa-dos-direcciones": {
    "post": {
     "operationId": "endpoint_losa_dos_direcciones_concreto_losa_dos_direcciones_post",
@@ -35292,6 +36223,47 @@
     ]
    }
   },
+  "/concreto/pedestal": {
+   "post": {
+    "operationId": "endpoint_pedestal_concreto_pedestal_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPedestal"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPedestal"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pedestal cuadrado bajo columna: refuerzo mínimo que cumple compresión, aplastamiento, esbeltez y cortante por fricción",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/concreto/salud": {
    "get": {
     "operationId": "salud_concreto_salud_get",
@@ -35387,6 +36359,48 @@
      }
     },
     "summary": "Estabilidad de talud de excavación por Bishop (NSR-10 H.2.4)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/concreto/transporte-acero": {
+   "post": {
+    "description": "El vehículo (largo de carga, capacidad, rendimiento) lo declara quien llama: no hay valores por defecto.",
+    "operationId": "endpoint_transporte_acero_concreto_transporte_acero_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTransporte"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTransporte"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "¿Cabe el despiece en el vehículo? Corte en tienda, empalmes con traslapo clase B, viajes, combustible y CO₂",
     "tags": [
      "Concreto y excavación"
     ]
@@ -40139,6 +41153,47 @@
     ]
    }
   },
+  "/v1/concreto/figuras-acero": {
+   "post": {
+    "operationId": "endpoint_figuras_acero_v1_concreto_figuras_acero_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudFiguras"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFiguras"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Longitudes normativas de una barra (ld, traslapos, ldh, ganchos, doblado) y verificación del detalle",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/v1/concreto/losa-dos-direcciones": {
    "post": {
     "operationId": "endpoint_losa_dos_direcciones_v1_concreto_losa_dos_direcciones_post",
@@ -40262,6 +41317,47 @@
     ]
    }
   },
+  "/v1/concreto/pedestal": {
+   "post": {
+    "operationId": "endpoint_pedestal_v1_concreto_pedestal_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPedestal"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPedestal"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pedestal cuadrado bajo columna: refuerzo mínimo que cumple compresión, aplastamiento, esbeltez y cortante por fricción",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/v1/concreto/salud": {
    "get": {
     "operationId": "salud_v1_concreto_salud_get",
@@ -40357,6 +41453,48 @@
      }
     },
     "summary": "Estabilidad de talud de excavación por Bishop (NSR-10 H.2.4)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/v1/concreto/transporte-acero": {
+   "post": {
+    "description": "El vehículo (largo de carga, capacidad, rendimiento) lo declara quien llama: no hay valores por defecto.",
+    "operationId": "endpoint_transporte_acero_v1_concreto_transporte_acero_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTransporte"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTransporte"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "¿Cabe el despiece en el vehículo? Corte en tienda, empalmes con traslapo clase B, viajes, combustible y CO₂",
     "tags": [
      "Concreto y excavación"
     ]
