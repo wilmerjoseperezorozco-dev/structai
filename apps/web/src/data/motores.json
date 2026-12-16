@@ -416,9 +416,9 @@
    "normas": [
     "NSR-10 Capítulo A.10 (A.10.2.2, A.10.4, A.10.9.2)"
    ],
-   "estado": "sin endpoint",
-   "endpoints": 0,
-   "endpoints_con_salida_declarada": 0,
+   "estado": "con endpoint",
+   "endpoints": 1,
+   "endpoints_con_salida_declarada": 1,
    "contrato_uniforme": true,
    "pruebas": 17,
    "despliegue_verificado": false,
