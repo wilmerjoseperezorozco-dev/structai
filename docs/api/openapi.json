@@ -3651,6 +3651,23 @@
    },
    "ConcretoRequest": {
     "properties": {
+     "capacidad_disipacion": {
+      "anyOf": [
+       {
+        "enum": [
+         "DMI",
+         "DMO",
+         "DES"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Capacidad de disipación del sistema (#1008). DMO/DES → f'c ≥ 21 MPa (C.21.1.4.2); DMI → 17 MPa (C.5.1.1). null = la mínima que la zona permite al concreto (Tabla A.3-3), queda declarado",
+      "title": "Capacidad Disipacion"
+     },
      "cilindros": {
       "items": {
        "$ref": "#/components/schemas/CilindroInput"
@@ -3666,6 +3683,12 @@
      "fc_diseno_MPa": {
       "title": "Fc Diseno Mpa",
       "type": "number"
+     },
+     "muros_carga_hasta_3_pisos": {
+      "default": false,
+      "description": "Estructura hasta de 3 pisos con muros de carga: exenta de los 21 MPa de C.21.1.4.2 (#1008)",
+      "title": "Muros Carga Hasta 3 Pisos",
+      "type": "boolean"
      },
      "proyecto": {
       "default": "",
@@ -3783,6 +3806,9 @@
       "description": "C.5.6.3.3(b); null si no hay ensayos",
       "title": "Criterio 2 Ok"
      },
+     "criterio_fc_min": {
+      "$ref": "#/components/schemas/CriterioFcMin"
+     },
      "ensayos": {
       "items": {
        "$ref": "#/components/schemas/EnsayoResistencia"
@@ -3827,6 +3853,7 @@
     "required": [
      "fc_diseno_MPa",
      "fc_min_nsr10_MPa",
+     "criterio_fc_min",
      "zona_sismica",
      "cilindros_28d",
      "criterio_1_ok",
@@ -4230,6 +4257,46 @@
      "costo_celda_asbesto_t"
     ],
     "title": "Costos",
+    "type": "object"
+   },
+   "CriterioFcMin": {
+    "description": "f'c mínimo NSR-10 con la cláusula aplicada (#1008).",
+    "properties": {
+     "capacidad_declarada": {
+      "description": "False = se usó la mínima que la zona permite (Tabla A.3-3)",
+      "title": "Capacidad Declarada",
+      "type": "boolean"
+     },
+     "capacidad_disipacion": {
+      "enum": [
+       "DMI",
+       "DMO",
+       "DES"
+      ],
+      "title": "Capacidad Disipacion",
+      "type": "string"
+     },
+     "fc_min_MPa": {
+      "title": "Fc Min Mpa",
+      "type": "number"
+     },
+     "motivo": {
+      "title": "Motivo",
+      "type": "string"
+     },
+     "numeral": {
+      "title": "Numeral",
+      "type": "string"
+     }
+    },
+    "required": [
+     "fc_min_MPa",
+     "numeral",
+     "capacidad_disipacion",
+     "capacidad_declarada",
+     "motivo"
+    ],
+    "title": "CriterioFcMin",
     "type": "object"
    },
    "CubiertaViva": {
@@ -9262,6 +9329,23 @@
       "title": "Asentamiento Mm",
       "type": "number"
      },
+     "capacidad_disipacion": {
+      "anyOf": [
+       {
+        "enum": [
+         "DMI",
+         "DMO",
+         "DES"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Capacidad de disipación del sistema (#1008). DMO/DES → f'c ≥ 21 MPa (C.21.1.4.2); DMI → 17 MPa (C.5.1.1). null = la mínima que la zona permite al concreto (Tabla A.3-3), queda declarado",
+      "title": "Capacidad Disipacion"
+     },
      "densidad_fino": {
       "default": 2.65,
       "title": "Densidad Fino",
@@ -9275,6 +9359,12 @@
      "fc_MPa": {
       "title": "Fc Mpa",
       "type": "number"
+     },
+     "muros_carga_hasta_3_pisos": {
+      "default": false,
+      "description": "Estructura hasta de 3 pisos con muros de carga: exenta de los 21 MPa de C.21.1.4.2 (#1008)",
+      "title": "Muros Carga Hasta 3 Pisos",
+      "type": "boolean"
      },
      "tamaño_max_agregado_mm": {
       "default": 19.0,
@@ -9296,6 +9386,9 @@
    },
    "MezclaACIResponse": {
     "properties": {
+     "criterio_fc_min": {
+      "$ref": "#/components/schemas/CriterioFcMin"
+     },
      "fc_diseno_MPa": {
       "title": "Fc Diseno Mpa",
       "type": "number"
@@ -9341,6 +9434,7 @@
      "fcr_MPa",
      "zona_sismica",
      "nota_nsr10",
+     "criterio_fc_min",
      "relacion_a_c",
      "slump_mm",
      "tma_mm",
