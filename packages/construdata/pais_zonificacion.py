@@ -165,7 +165,7 @@ def detectar_distrito_peru_en_texto(texto: str) -> Optional[dict]:
                 continue
             registros = cache.get(candidato)
             if registros:
-                return registros[0]
+                return registros[0] if len(registros) == 1 else None   # #930: homónimo → no elegir por orden
     return None
 
 
@@ -185,7 +185,7 @@ def detectar_poblacion_ecuador_en_texto(texto: str) -> Optional[dict]:
                 continue
             registros = cache.get(candidato)
             if registros:
-                return registros[0]
+                return registros[0] if len(registros) == 1 else None   # #930: homónimo → no elegir por orden
     return None
 
 
