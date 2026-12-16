@@ -562,6 +562,14 @@ except Exception as e:
     log.warning(f"✗ motor-escombros no disponible: {e}")
 
 try:
+    from routers.existentes import router as existentes_router
+    EXISTENTES_AVAILABLE = True
+    log.info("✓ motor-existentes cargado")
+except Exception as e:
+    EXISTENTES_AVAILABLE = False
+    log.warning(f"✗ motor-existentes no disponible: {e}")
+
+try:
     from routers.vias import router as vias_router
     VIAS_AVAILABLE = True
     log.info("✓ motor-vias cargado")
@@ -899,6 +907,9 @@ if CARGAS_AVAILABLE:
 if ESCOMBROS_AVAILABLE:
     app.include_router(escombros_router)
     app.include_router(escombros_router, prefix="/v1")
+if EXISTENTES_AVAILABLE:
+    app.include_router(existentes_router)
+    app.include_router(existentes_router, prefix="/v1")
 if VIAS_AVAILABLE:
     app.include_router(vias_router)
     app.include_router(vias_router, prefix="/v1")

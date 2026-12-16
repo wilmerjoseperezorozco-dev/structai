@@ -4415,6 +4415,34 @@
     "title": "CvEscalon",
     "type": "object"
    },
+   "DeflexionEvaluada": {
+    "additionalProperties": false,
+    "properties": {
+     "deflexion_calculada": {
+      "minimum": 0.0,
+      "title": "Deflexion Calculada",
+      "type": "number"
+     },
+     "deflexion_permitida": {
+      "exclusiveMinimum": 0.0,
+      "title": "Deflexion Permitida",
+      "type": "number"
+     },
+     "id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "deflexion_calculada",
+     "deflexion_permitida"
+    ],
+    "title": "DeflexionEvaluada",
+    "type": "object"
+   },
    "DeformRequest": {
     "properties": {
      "cargas": {
@@ -5528,6 +5556,65 @@
      "fuente"
     ],
     "title": "ElementoDeclarado",
+    "type": "object"
+   },
+   "ElementoEvaluado": {
+    "additionalProperties": false,
+    "description": "Un efecto (flexión, cortante, axial…) de un elemento en la combinación que lo gobierna. Unidades coherentes\ndentro de la fila (kN, kN·m…); la fila declara su unidad.",
+    "properties": {
+     "critico_estabilidad": {
+      "description": "Puede poner en peligro la estabilidad general (A.10.4.3.2): solo estos definen el índice de la estructura",
+      "title": "Critico Estabilidad",
+      "type": "boolean"
+     },
+     "demanda_no_sismica": {
+      "description": "Parte no sísmica de la combinación B.2, ya multiplicada por sus coeficientes de carga (valor absoluto). Las cargas muertas medidas en campo, nunca menores que las del Título B (A.10.4.2.6)",
+      "minimum": 0.0,
+      "title": "Demanda No Sismica",
+      "type": "number"
+     },
+     "efecto": {
+      "description": "flexion | cortante | axial | torsion | …",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Efecto",
+      "type": "string"
+     },
+     "fuerza_sismica_fs": {
+      "description": "Efecto del sismo de diseño Fs SIN reducir (A.10.4.2.5), multiplicado por su coeficiente de la combinación; el motor lo divide por R′ (A.10.4.2.8)",
+      "minimum": 0.0,
+      "title": "Fuerza Sismica Fs",
+      "type": "number"
+     },
+     "id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "resistencia_existente": {
+      "description": "Nex (A.10.4.3.3): la determina el ingeniero con los modelos de resistencia del Reglamento",
+      "exclusiveMinimum": 0.0,
+      "title": "Resistencia Existente",
+      "type": "number"
+     },
+     "unidad": {
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Unidad",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "efecto",
+     "unidad",
+     "demanda_no_sismica",
+     "fuerza_sismica_fs",
+     "resistencia_existente",
+     "critico_estabilidad"
+    ],
+    "title": "ElementoEvaluado",
     "type": "object"
    },
    "ElementoIn": {
@@ -8299,6 +8386,90 @@
      "cumple"
     ],
     "title": "IndicadorSUI",
+    "type": "object"
+   },
+   "IndiceDeflexion": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "indice_flexibilidad": {
+      "title": "Indice Flexibilidad",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "indice_flexibilidad"
+    ],
+    "title": "IndiceDeflexion",
+    "type": "object"
+   },
+   "IndiceElemento": {
+    "additionalProperties": false,
+    "properties": {
+     "critico_estabilidad": {
+      "title": "Critico Estabilidad",
+      "type": "boolean"
+     },
+     "efecto": {
+      "title": "Efecto",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "indice_sobreesfuerzo": {
+      "title": "Indice Sobreesfuerzo",
+      "type": "number"
+     },
+     "resistencia_efectiva": {
+      "description": "Nef = φc·φe·Nex (Ec. A.10-1)",
+      "title": "Resistencia Efectiva",
+      "type": "number"
+     },
+     "solicitacion_equivalente": {
+      "description": "Su = no sísmica + Fs/R′",
+      "title": "Solicitacion Equivalente",
+      "type": "number"
+     },
+     "unidad": {
+      "title": "Unidad",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "efecto",
+     "unidad",
+     "solicitacion_equivalente",
+     "resistencia_efectiva",
+     "indice_sobreesfuerzo",
+     "critico_estabilidad"
+    ],
+    "title": "IndiceElemento",
+    "type": "object"
+   },
+   "IndicePiso": {
+    "additionalProperties": false,
+    "properties": {
+     "indice_flexibilidad": {
+      "title": "Indice Flexibilidad",
+      "type": "number"
+     },
+     "piso": {
+      "title": "Piso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "piso",
+     "indice_flexibilidad"
+    ],
+    "title": "IndicePiso",
     "type": "object"
    },
    "IntegridadC13385": {
@@ -12077,6 +12248,36 @@
     "title": "PestanaComprimida",
     "type": "object"
    },
+   "PisoEvaluado": {
+    "additionalProperties": false,
+    "properties": {
+     "deriva_calculada": {
+      "description": "Del análisis con las solicitaciones equivalentes",
+      "minimum": 0.0,
+      "title": "Deriva Calculada",
+      "type": "number"
+     },
+     "deriva_permitida": {
+      "description": "La que permite el Reglamento (misma unidad)",
+      "exclusiveMinimum": 0.0,
+      "title": "Deriva Permitida",
+      "type": "number"
+     },
+     "piso": {
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Piso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "piso",
+     "deriva_calculada",
+     "deriva_permitida"
+    ],
+    "title": "PisoEvaluado",
+    "type": "object"
+   },
    "PlantaCandidata": {
     "description": "Sitio posible para una planta de trituración temporal.",
     "properties": {
@@ -14770,6 +14971,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoElementosCurva",
+    "type": "object"
+   },
+   "ResultadoEvaluacionExistente": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorEvaluacionExistente"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoEvaluacionExistente",
     "type": "object"
    },
    "ResultadoFlexion": {
@@ -18590,6 +18843,142 @@
      "h_mm"
     ],
     "title": "SolicitudDisenoIntegral",
+    "type": "object"
+   },
+   "SolicitudEvaluacionExistente": {
+    "additionalProperties": false,
+    "properties": {
+     "calidad_diseno_construccion": {
+      "description": "A.10.2.2.1, calificación del ingeniero",
+      "enum": [
+       "buena",
+       "regular",
+       "mala"
+      ],
+      "title": "Calidad Diseno Construccion",
+      "type": "string"
+     },
+     "deflexiones": {
+      "items": {
+       "$ref": "#/components/schemas/DeflexionEvaluada"
+      },
+      "maxItems": 2000,
+      "title": "Deflexiones",
+      "type": "array"
+     },
+     "elementos": {
+      "items": {
+       "$ref": "#/components/schemas/ElementoEvaluado"
+      },
+      "maxItems": 2000,
+      "minItems": 1,
+      "title": "Elementos",
+      "type": "array"
+     },
+     "estado_estructura": {
+      "description": "A.10.2.2.2, calificación del ingeniero",
+      "enum": [
+       "bueno",
+       "regular",
+       "malo"
+      ],
+      "title": "Estado Estructura",
+      "type": "string"
+     },
+     "fecha_diseno_construccion": {
+      "description": "Define la época de A.10.9.2",
+      "format": "date",
+      "title": "Fecha Diseno Construccion",
+      "type": "string"
+     },
+     "grupo_uso": {
+      "description": "Grupo de uso DESPUÉS de la modificación (A.2.5)",
+      "enum": [
+       "I",
+       "II",
+       "III",
+       "IV"
+      ],
+      "title": "Grupo Uso",
+      "type": "string"
+     },
+     "informacion_diseno_original": {
+      "description": "A.10.4.2.4 (a) planos y memorias, (b) incompleta o fragmentaria, (c) ninguna",
+      "enum": [
+       "buena",
+       "incompleta",
+       "ninguna"
+      ],
+      "title": "Informacion Diseno Original",
+      "type": "string"
+     },
+     "mamposteria_no_reforzada": {
+      "default": false,
+      "description": "A.10.4.2.4 (d): R′ = 1",
+      "title": "Mamposteria No Reforzada",
+      "type": "boolean"
+     },
+     "nivel_seguridad": {
+      "description": "equivalente_nueva (A.10.4.2.1) o limitada (A.10.4.2.2): la limitada solo donde A.10.9.2 la permite y exige memorial firmado por diseñador y propietario, protocolizado en notaría",
+      "enum": [
+       "equivalente_nueva",
+       "limitada"
+      ],
+      "title": "Nivel Seguridad",
+      "type": "string"
+     },
+     "patrimonio_historico": {
+      "default": false,
+      "title": "Patrimonio Historico",
+      "type": "boolean"
+     },
+     "pisos": {
+      "items": {
+       "$ref": "#/components/schemas/PisoEvaluado"
+      },
+      "maxItems": 200,
+      "title": "Pisos",
+      "type": "array"
+     },
+     "r_prima_ingeniero": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "R′ asignado por el ingeniero: obligatorio con información buena o incompleta; no puede superar r_sistema_a3",
+      "title": "R Prima Ingeniero"
+     },
+     "r_sistema_a3": {
+      "description": "R = φa·φp·φr·R0 del sistema y material según A.3",
+      "exclusiveMinimum": 0.0,
+      "title": "R Sistema A3",
+      "type": "number"
+     },
+     "sistema_estructural": {
+      "description": "Sistema de A.3 (A.10.4.2.3)",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Sistema Estructural",
+      "type": "string"
+     }
+    },
+    "required": [
+     "calidad_diseno_construccion",
+     "estado_estructura",
+     "fecha_diseno_construccion",
+     "grupo_uso",
+     "nivel_seguridad",
+     "sistema_estructural",
+     "r_sistema_a3",
+     "informacion_diseno_original",
+     "elementos"
+    ],
+    "title": "SolicitudEvaluacionExistente",
     "type": "object"
    },
    "SolicitudExploracion": {
@@ -23159,6 +23548,167 @@
     "title": "ValorElementosCurva",
     "type": "object"
    },
+   "ValorEvaluacionExistente": {
+    "additionalProperties": false,
+    "properties": {
+     "criterio_r_prima": {
+      "title": "Criterio R Prima",
+      "type": "string"
+     },
+     "deflexiones": {
+      "items": {
+       "$ref": "#/components/schemas/IndiceDeflexion"
+      },
+      "title": "Deflexiones",
+      "type": "array"
+     },
+     "elemento_gobernante": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Elemento Gobernante"
+     },
+     "elementos": {
+      "items": {
+       "$ref": "#/components/schemas/IndiceElemento"
+      },
+      "title": "Elementos",
+      "type": "array"
+     },
+     "epoca": {
+      "enum": [
+       "antes_decreto_1400",
+       "decreto_1400",
+       "nsr98"
+      ],
+      "title": "Epoca",
+      "type": "string"
+     },
+     "indice_flexibilidad_deflexiones": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Indice Flexibilidad Deflexiones"
+     },
+     "indice_flexibilidad_derivas": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Indice Flexibilidad Derivas"
+     },
+     "indice_sobreesfuerzo_estructura": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Máximo entre elementos críticos; None si no hay",
+      "title": "Indice Sobreesfuerzo Estructura"
+     },
+     "indices_dentro_del_limite": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "True/False frente a A.10.9.2; None si falta un índice (sin pisos o sin elementos críticos), si el nivel no está permitido o en patrimonio histórico. NUNCA significa que la edificación sea segura o habitable",
+      "title": "Indices Dentro Del Limite"
+     },
+     "limite_flexibilidad_inclusivo": {
+      "description": "True: ≤ (A.10.9.2.3 a, 1,5); False: < 1 («menores que la unidad»)",
+      "title": "Limite Flexibilidad Inclusivo",
+      "type": "boolean"
+     },
+     "limite_indice_flexibilidad": {
+      "title": "Limite Indice Flexibilidad",
+      "type": "number"
+     },
+     "limite_indice_sobreesfuerzo": {
+      "title": "Limite Indice Sobreesfuerzo",
+      "type": "number"
+     },
+     "memorial_notarial_requerido": {
+      "title": "Memorial Notarial Requerido",
+      "type": "boolean"
+     },
+     "nivel_permitido": {
+      "description": "A.10.9.2 permite este nivel para la época y el grupo de uso",
+      "title": "Nivel Permitido",
+      "type": "boolean"
+     },
+     "nivel_seguridad": {
+      "enum": [
+       "equivalente_nueva",
+       "limitada"
+      ],
+      "title": "Nivel Seguridad",
+      "type": "string"
+     },
+     "phi_c": {
+      "title": "Phi C",
+      "type": "number"
+     },
+     "phi_e": {
+      "title": "Phi E",
+      "type": "number"
+     },
+     "pisos": {
+      "items": {
+       "$ref": "#/components/schemas/IndicePiso"
+      },
+      "title": "Pisos",
+      "type": "array"
+     },
+     "r_prima": {
+      "title": "R Prima",
+      "type": "number"
+     }
+    },
+    "required": [
+     "phi_c",
+     "phi_e",
+     "r_prima",
+     "criterio_r_prima",
+     "epoca",
+     "nivel_seguridad",
+     "nivel_permitido",
+     "memorial_notarial_requerido",
+     "limite_indice_sobreesfuerzo",
+     "limite_indice_flexibilidad",
+     "limite_flexibilidad_inclusivo",
+     "elementos",
+     "indice_sobreesfuerzo_estructura",
+     "elemento_gobernante",
+     "pisos",
+     "indice_flexibilidad_derivas",
+     "deflexiones",
+     "indice_flexibilidad_deflexiones",
+     "indices_dentro_del_limite"
+    ],
+    "title": "ValorEvaluacionExistente",
+    "type": "object"
+   },
    "ValorFlexion": {
     "additionalProperties": false,
     "properties": {
@@ -27296,6 +27846,47 @@
     "summary": "Salud",
     "tags": [
      "Escombros"
+    ]
+   }
+  },
+  "/existentes/evaluacion": {
+   "post": {
+    "operationId": "endpoint_evaluacion_existentes_evaluacion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEvaluacionExistente"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEvaluacionExistente"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Índices de sobreesfuerzo y flexibilidad de una edificación existente (NSR-10 A.10.4 y A.10.9.2)",
+    "tags": [
+     "Edificaciones existentes"
     ]
    }
   },
@@ -31806,6 +32397,47 @@
     "summary": "Salud",
     "tags": [
      "Escombros"
+    ]
+   }
+  },
+  "/v1/existentes/evaluacion": {
+   "post": {
+    "operationId": "endpoint_evaluacion_v1_existentes_evaluacion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEvaluacionExistente"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEvaluacionExistente"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Índices de sobreesfuerzo y flexibilidad de una edificación existente (NSR-10 A.10.4 y A.10.9.2)",
+    "tags": [
+     "Edificaciones existentes"
     ]
    }
   },
