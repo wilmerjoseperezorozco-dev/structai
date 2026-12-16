@@ -35,6 +35,14 @@ import numpy as np
 GAMMA_AGUA_KPA_M = 9.81
 
 
+def _finito_positivo(nombre: str, v, *, cero: bool = False) -> float:
+    """#711: NaN e infinito no satisfacen `<= 0`, así que pasaban la validación y un diámetro o C infinito anulaba
+    la pérdida por fricción (no conservador). Se exige un número finito y > 0 (o ≥ 0 si `cero`)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0 or (v == 0 and not cero):
+        raise ValueError(f"{nombre} debe ser finito y {'≥' if cero else '>'} 0; se recibió {v!r}")
+    return float(v)
+
+
 @dataclass(frozen=True)
 class Tuberia:
     dn: str                     # designación nominal (p. ej. "1in", "DN25"), clave de la tabla de accesorios
@@ -42,8 +50,8 @@ class Tuberia:
     c_hw: float                 # coeficiente de Hazen-Williams declarado
 
     def __post_init__(self):
-        if self.d_int_m <= 0 or self.c_hw <= 0:
-            raise ValueError(f"tubería incoherente: {self}")
+        _finito_positivo(f"diámetro interior de {self.dn}", self.d_int_m)
+        _finito_positivo(f"C de Hazen-Williams de {self.dn}", self.c_hw)
 
 
 @dataclass(frozen=True)
@@ -57,8 +65,10 @@ class Demanda:
     def __post_init__(self):
         if not self.fuente.strip():
             raise ValueError("declare la fuente de la demanda (norma, edición, numeral)")
-        if self.k_lpm_bar05 <= 0 or self.p_min_kpa <= 0 or self.q_min_lpm < 0 or self.q_mangueras_lpm < 0:
-            raise ValueError(f"demanda incoherente: {self}")
+        _finito_positivo("factor K", self.k_lpm_bar05)
+        _finito_positivo("presión mínima del rociador", self.p_min_kpa)
+        _finito_positivo("caudal mínimo por rociador", self.q_min_lpm, cero=True)
+        _finito_positivo("caudal de mangueras", self.q_mangueras_lpm, cero=True)
 
     @property
     def p_requerida_kpa(self) -> float:
@@ -132,6 +142,16 @@ def calcular(tramos: list, alimentacion: tuple, operan: list, demanda: Demanda,
     """tramos: [(p, q)] de Red.tramos(). operan: rociadores del área de diseño (puntos que son nodos de la red).
     tuberias: una Tuberia para toda la red o un dict {frozenset((p, q)): Tuberia}.
     long_equivalente: {(tipo, dn): m}, con tipo "codo90" o "te_lateral"; si falta una entrada que se necesita, error."""
+    _finito_positivo("gamma", gamma)
+    _finito_positivo("tolerancia", tol_kpa)
+    if isinstance(max_iter, bool) or not isinstance(max_iter, int) or max_iter < 1:
+        raise ValueError(f"max_iter debe ser un entero ≥ 1; se recibió {max_iter!r}")
+    for (acc, dn), le in long_equivalente.items():
+        _finito_positivo(f"longitud equivalente de {acc} en {dn}", le, cero=True)
+    for p, q in tramos:
+        for c in (*p, *q):
+            if isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c):
+                raise ValueError(f"coordenada no finita en el tramo {p}–{q}")
     orden, ady = _orientar(tramos, alimentacion)
     padre = {b: a for a, b in orden}
     ops = set(operan)
