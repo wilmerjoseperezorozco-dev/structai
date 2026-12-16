@@ -18825,6 +18825,18 @@
       ],
       "title": "Departamento"
      },
+     "deposito_o_bodega": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Depósito o bodega: suma el 25 % de la carga viva a la masa sísmica (NSR-10 Título A, definición de M; #709). Sin declarar no se suma y la respuesta lo advierte",
+      "title": "Deposito O Bodega"
+     },
      "fy_mpa": {
       "exclusiveMinimum": 0.0,
       "title": "Fy Mpa",
@@ -20157,6 +20169,18 @@
        }
       ],
       "title": "Departamento"
+     },
+     "deposito_o_bodega": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Depósito o bodega: suma el 25 % de la carga viva a la masa sísmica (NSR-10 Título A, definición de M; #709). Sin declarar no se suma y la respuesta lo advierte",
+      "title": "Deposito O Bodega"
      },
      "fy_mpa": {
       "exclusiveMinimum": 0.0,
