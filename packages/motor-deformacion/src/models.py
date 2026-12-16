@@ -131,6 +131,8 @@ class CargaAplicada:
     descripcion: str = ""
     # Incertidumbre — cargas variables/vivas tienen mayor variación que las permanentes
     cov_carga: float = 0.15
+    # #783: cargas con el mismo grupo comparten el factor aleatorio (correlación perfecta, ρ = 1); sin grupo, independiente
+    grupo_correlacion: Optional[str] = None
 
 
 @dataclass
@@ -186,4 +188,5 @@ class ResultadoDeformacion:
     indice_confiabilidad: float = 0.0     # β (FOSM) — mayor es más seguro
     probabilidad_falla: float = 0.0       # P[esfuerzo > fy] aprox. Φ(-β)
     # Metadata
+    supuesto_dependencia_cargas: str = ""   # #783: independencia o grupos con factor común
     notas: list[str] = field(default_factory=list)

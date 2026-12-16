@@ -1096,6 +1096,10 @@ class CargaInput(BaseModel):
     magnitud: float = Field(..., gt=0, description="N (puntual) o N/m (distribuida)")
     posicion: Optional[float] = Field(None, ge=0, le=1, description="Fracción 0..1 de la luz (solo puntual)")
     cov_carga: float = Field(0.15, ge=0, le=1, description="Coeficiente de variación de la carga")
+    grupo_correlacion: Optional[str] = Field(
+        None, min_length=1, max_length=40,
+        description="Cargas con el mismo grupo comparten el factor aleatorio en Monte Carlo (correlación perfecta, "
+                    "ρ = 1). Sin grupo, la carga es independiente de las demás (#783).")
     descripcion: str = ""
 
 
@@ -2035,6 +2039,7 @@ def deform_analyze(request: Request, req: DeformRequest):
             CargaAplicada(
                 tipo=TipoCarga.PUNTUAL if c.tipo == "puntual" else TipoCarga.DISTRIBUIDA_UNIFORME,
                 magnitud=c.magnitud, posicion=c.posicion, cov_carga=c.cov_carga, descripcion=c.descripcion,
+                grupo_correlacion=c.grupo_correlacion,
             )
             for c in req.cargas
         ]
