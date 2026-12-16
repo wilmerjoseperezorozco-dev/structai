@@ -12,7 +12,7 @@ Distribución óptima de material en 2D (SIMP modificado con criterio de optimal
 | Normas y métodos | NSR-10 Apéndice C-A (objetivo de la F2; el motor aún no lo verifica) |
 | Endpoints | 0 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | no |
-| Pruebas del paquete | 18 funciones en 2 archivos |
+| Pruebas del paquete | 30 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
