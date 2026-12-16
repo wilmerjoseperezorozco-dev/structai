@@ -3,7 +3,9 @@
 Supuestos declarados (no verificados como "los reales" de un edificio completo):
   - El pórtico plano representa su ancho tributario: las cargas lineales que el usuario entrega (kN/m) son las que
     llegan a ese pórtico, y su peso sísmico es el de esas cargas + el peso propio de vigas y columnas.
-  - Peso sísmico = carga muerta + peso propio. La carga viva NO se incluye (la norma pide 25 % solo en depósitos y bodegas).
+  - Peso sísmico = carga muerta + peso propio. En depósitos o bodegas se suma además el 25 % de la carga viva (definición
+    de M en el Título A: "un 25 por ciento de la masa correspondiente a los elementos que causan la carga viva del piso";
+    #709). En los demás usos la carga viva no se incluye.
   - Estructura regular en planta y altura (φa = φp = 1,0) y redundante (φr = 1,0), sin torsión accidental.
   - T = Ta = Ct·hⁿ^α (A.4.2.2, permitido); se reporta además el T de Rayleigh (A.4.2-1) como comprobación.
 """
@@ -34,11 +36,16 @@ class ContextoSismico:
     phi_r: float = 1.0
 
 
-def pesos_nivel_kn(luces_m, alturas_piso_m, nx: int, carga_muerta_kn_m: float, columna_mm, b, h):
-    """Peso sísmico por nivel (kN), arreglo (..., n_niveles). `b`, `h` en mm (escalares o arreglos)."""
+FRACCION_VIVA_BODEGA = 0.25      # NSR-10 Título A, definición de M (depósitos o bodegas)
+
+
+def pesos_nivel_kn(luces_m, alturas_piso_m, nx: int, carga_muerta_kn_m: float, columna_mm, b, h,
+                   carga_viva_sismica_kn_m: float = 0.0):
+    """Peso sísmico por nivel (kN), arreglo (..., n_niveles). `b`, `h` en mm (escalares o arreglos).
+    `carga_viva_sismica_kn_m`: la parte de la carga viva que entra en la masa (0,25·L en depósitos o bodegas, #709)."""
     b, h = np.asarray(b, dtype=float), np.asarray(h, dtype=float)
     w_pp = PESO_UNIT_KN_M3 * b / 1000 * h / 1000
-    vigas = (carga_muerta_kn_m + w_pp) * float(sum(luces_m))
+    vigas = (carga_muerta_kn_m + carga_viva_sismica_kn_m + w_pp) * float(sum(luces_m))
     c1, c2 = columna_mm[0] / 1000, columna_mm[1] / 1000
     col_piso = [PESO_UNIT_KN_M3 * c1 * c2 * hp * nx for hp in alturas_piso_m]      # kN, todas las columnas de un entrepiso
     n = len(alturas_piso_m)

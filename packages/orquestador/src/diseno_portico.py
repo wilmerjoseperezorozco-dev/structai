@@ -70,6 +70,7 @@ class ProyectoPortico:
     capacidad: Optional[str] = None             # solo puede subir la mínima de la zona; sin municipio es obligatoria
     perfil_suelo: Optional[str] = None          # "A".."E": si se da, E se DERIVA del espectro (A.4.3) y se verifica la deriva (A.6.4)
     grupo_uso: str = "I"                        # I, II, III, IV (Tabla A.2.5-1)
+    deposito_o_bodega: Optional[bool] = None    # #709: True suma 0,25·L al peso sísmico; None = no declarado (se avisa)
     aa: Optional[float] = None                  # opcionales: reemplazan a los del Apéndice A-4
     av: Optional[float] = None
     factor_deriva_fisurada: float = 1.0         # 0,7 solo si se quiere usar el permiso de A.6.4.1.1 (por defecto conservador)
@@ -87,6 +88,8 @@ class ProyectoPortico:
         exigir_positivos(self, "luces_m", "alturas_piso_m", "columna_mm", "fy_mpa", "recubrimiento_mm",
                          "factor_precio_barra_grande", "aa", "av")
         exigir_positivos(self, "carga_muerta_kn_m", "carga_viva_kn_m", incluir_cero=True)
+        if self.deposito_o_bodega is not None and not isinstance(self.deposito_o_bodega, bool):
+            raise ValueError("deposito_o_bodega es True, False o None (no declarado)")
         if len(self.columna_mm) != 2:
             raise ValueError("columna_mm = (c1, c2)")
         if self.fuerzas_laterales_kn is not None and len(self.fuerzas_laterales_kn) != len(self.alturas_piso_m):
@@ -126,7 +129,7 @@ SUPUESTOS = (
     "Una sola sección para todas las vigas, diseñada con la peor demanda de cualquier viga (conservador).",
     "Columnas dadas, no diseñadas; sin columna fuerte-viga débil (C.21.6.2) ni nudos (C.21.7).",
     "Inercias agrietadas viga 0,35·Ig y columna 0,70·Ig (C.10.10.4.1 verificado en el corpus). Ec = 4700√f'c (C.8.5.1).",
-    "Con perfil_suelo, E se deriva del espectro NSR-10 (Fa/Fv, Sa, Ta, Vs=Sa·W, Cvx, R=R0 de la Tabla A.3-3 con φ=1): estructura regular y redundante, sin torsión, sin P-Delta, peso sísmico = muerta + peso propio (sin viva), T = Ta. Sin perfil_suelo, E llega como dato (ya reducida por R).",
+    "Con perfil_suelo, E se deriva del espectro NSR-10 (Fa/Fv, Sa, Ta, Vs=Sa·W, Cvx, R=R0 de la Tabla A.3-3 con φ=1): estructura regular y redundante, sin torsión, sin P-Delta, peso sísmico = muerta + peso propio (+ 0,25·L solo en depósitos o bodegas, #709), T = Ta. Sin perfil_suelo, E llega como dato (ya reducida por R).",
     "Deriva (A.6.4, 1,0 % hp) con las mismas inercias agrietadas, Fs sin dividir por R (I=1 permitido por A.6.2.1.2), en el centro de masa; sin torsión ni P-Delta. Solo se verifica si E se deriva del espectro.",
     "Refuerzo longitudinal continuo en toda la luz, una capa por cara, mismo diámetro arriba y abajo; sin empalmes ni anclajes.",
     "Cortante por capacidad: φ = 0,75 verificado (C.9.3.2.3); DES con Mpr = 1,25·fy (notación C.2) y DMO con Mn (C.21.3.3 (a)/(b)) verificados en el corpus.",
@@ -254,6 +257,22 @@ def _costo_nivel(p: ProyectoPortico, d) -> float:
     return total
 
 
+def viva_sismica_kn_m(p) -> float:
+    """Carga viva que entra en la masa sísmica (#709): 0,25·L en depósitos o bodegas; 0 en los demás usos."""
+    return _sp.FRACCION_VIVA_BODEGA * p.carga_viva_kn_m if p.deposito_o_bodega else 0.0
+
+
+def supuesto_bodega(deposito_o_bodega: Optional[bool]) -> str:
+    if deposito_o_bodega:
+        return ("Depósito o bodega declarado: el peso sísmico suma el 25 % de la carga viva en todos los niveles "
+                "(NSR-10 Título A, definición de M).")
+    if deposito_o_bodega is None:
+        return ("Uso como depósito o bodega NO declarado: el peso sísmico no incluye carga viva. Si la edificación es un "
+                "depósito o bodega, la NSR-10 (definición de M, Título A) exige sumar el 25 % de la masa que causa la carga "
+                "viva: declare deposito_o_bodega.")
+    return "No es depósito ni bodega (declarado): el peso sísmico no incluye carga viva."
+
+
 def _ctx_sismico(p: ProyectoPortico, cap: str, info: Optional[dict]):
     if p.perfil_suelo is None:
         return None
@@ -266,7 +285,8 @@ def _ctx_sismico(p: ProyectoPortico, cap: str, info: Optional[dict]):
 
 def _basal_escalar(p: ProyectoPortico, ctx, b: float, h: float):
     nx = len(p.luces_m) + 1
-    pesos = tuple(float(x) for x in _sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, p.carga_muerta_kn_m, p.columna_mm, b, h))
+    pesos = tuple(float(x) for x in _sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, p.carga_muerta_kn_m, p.columna_mm, b, h,
+                                                       viva_sismica_kn_m(p)))
     return _sp.fuerzas_escalar(ctx, pesos, _sp.alturas_nivel_m(p.alturas_piso_m)), pesos
 
 
@@ -326,7 +346,8 @@ def _lote_vectorizado(p: ProyectoPortico, ctx, b_all: np.ndarray, h_all: np.ndar
     pesos = fuerzas = None
     r_deriva = 1.0
     if ctx is not None:
-        pesos = _sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, p.carga_muerta_kn_m, p.columna_mm, b_all, h_all)
+        pesos = _sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, p.carga_muerta_kn_m, p.columna_mm, b_all, h_all,
+                                   viva_sismica_kn_m(p))
         par = _sp.parametros_espectro(ctx, alt_niv)
         fuerzas = _sp.fuerzas_vectorizadas(par, pesos, alt_niv)
         r_deriva = par["r"] * par["sa_deriva"] / par["sa"]
@@ -420,7 +441,8 @@ def diseno_portico(p: ProyectoPortico, top: int = 5, *, grilla: Optional[tuple] 
             "t_vectorizado_s": round(t1 - t0, 4), "t_diseno_costo_s": round(t2 - t1, 4),
             "paridad_escalar_max_dif_rel": paridad, "preseleccion": p.preseleccion}
     return InformePortico(cap, info, candidatos[0] if candidatos else None, tuple(candidatos[:top]), N, len(candidatos),
-                          gobernante, SUPUESTOS, basal, diag)
+                          gobernante, SUPUESTOS + ((supuesto_bodega(p.deposito_o_bodega),) if ctx is not None else ()),
+                          basal, diag)
 
 
 def resumen(i: InformePortico) -> str:
