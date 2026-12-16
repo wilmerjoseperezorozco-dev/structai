@@ -175,11 +175,9 @@ def resolver_municipio(nombre: str, departamento: Optional[str] = None) -> Optio
 
     Varios municipios de Colombia comparten el mismo nombre en
     departamentos distintos (ej. 'San Luis' existe en Antioquia y en
-    Tolima) -- si `departamento` no se da y hay más de un match, se
-    devuelve el PRIMERO tal como lo entrega DANE (orden estable, no
-    aleatorio) y se debe preferir siempre pasar `departamento` cuando se
-    conoce, para evitar ambigüedad real. None si el nombre no existe en
-    ningún departamento."""
+    Tolima) -- si `departamento` no se da (o no coincide) y hay más de un
+    match, se devuelve None (#930; antes el PRIMERO del orden DANE). None
+    también si el nombre no existe en ningún departamento."""
     _cargar_cache()
     assert _INDICE_MUNICIPIO is not None
     candidatos = _INDICE_MUNICIPIO.get(_clave(nombre))
@@ -191,10 +189,9 @@ def resolver_municipio(nombre: str, departamento: Optional[str] = None) -> Optio
             for c in candidatos:
                 if c["departamento"] == depto_canon:
                     return c
-        # departamento dado pero no coincide con ninguno de los candidatos
-        # (posible error de tipeo del departamento) -- se cae al primer
-        # candidato en vez de devolver None, igual que antes de filtrar.
-    return candidatos[0]
+    # #930: con un solo candidato se devuelve; con varios y sin departamento que los distinga se devuelve None en vez
+    # del primero (antes la jurisdicción dependía del orden de las filas).
+    return candidatos[0] if len(candidatos) == 1 else None
 
 
 if __name__ == "__main__":

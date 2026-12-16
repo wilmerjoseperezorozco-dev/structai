@@ -274,6 +274,34 @@ _VENTANA_MAX_PALABRAS = 4  # el municipio compuesto más largo (ej. "San Jose De
 _EXCLUIDOS = {"COLOMBIA"}
 
 
+def buscar_municipio_en_texto(texto: str) -> Optional[dict]:
+    """#930: como detectar_municipio_en_texto, pero sin elegir por orden de filas. Devuelve
+    {"estado": "unico", "registro": r, "opciones": []} o, si el nombre existe en varios departamentos y el texto no
+    nombra ninguno, {"estado": "ambiguo", "registro": None, "opciones": [{"municipio", "departamento"}, ...]}.
+    None si no hay municipio en el texto o el servicio no respondió."""
+    cache = _cargar_cache()
+    if not cache:
+        return None
+    texto_normalizado = _normalizar(texto)
+    palabras = texto_normalizado.split()
+    for i in range(len(palabras)):
+        for tam in range(min(_VENTANA_MAX_PALABRAS, len(palabras) - i), 0, -1):
+            candidato = " ".join(palabras[i:i + tam])
+            if tam == 1 and len(candidato) < 4:
+                continue  # nombres de 1-2-3 letras dan demasiados falsos positivos
+            if candidato in _EXCLUIDOS:
+                continue
+            registros = cache.get(candidato)
+            if registros:
+                elegido = _desambiguar(registros, texto_normalizado)
+                if elegido is not None:
+                    return {"estado": "unico", "registro": elegido, "opciones": []}
+                return {"estado": "ambiguo", "registro": None,
+                        "opciones": [{"municipio": r.get("municipio"), "departamento": r.get("departamento")}
+                                     for r in registros]}
+    return None
+
+
 def detectar_municipio_en_texto(texto: str) -> Optional[dict]:
     """Busca si alguno de los 1.123 municipios de Colombia aparece
     mencionado en el texto (pregunta del usuario). Devuelve el registro
@@ -293,39 +321,29 @@ def detectar_municipio_en_texto(texto: str) -> Optional[dict]:
     por palabra en el orden en que aparecen y devolviendo la primera
     coincidencia, probando ventanas de varias palabras primero (para no
     partir un nombre compuesto como 'SAN ANDRES') antes de una sola
-    palabra."""
-    cache = _cargar_cache()
-    if not cache:
-        return None
-    texto_normalizado = _normalizar(texto)
-    palabras = texto_normalizado.split()
-    for i in range(len(palabras)):
-        for tam in range(min(_VENTANA_MAX_PALABRAS, len(palabras) - i), 0, -1):
-            candidato = " ".join(palabras[i:i + tam])
-            if tam == 1 and len(candidato) < 4:
-                continue  # nombres de 1-2-3 letras dan demasiados falsos positivos
-            if candidato in _EXCLUIDOS:
-                continue
-            registros = cache.get(candidato)
-            if registros:
-                return _desambiguar(registros, texto_normalizado)
-    return None
+    palabra.
+
+    #930: si el nombre es homónimo (existe en varios departamentos) y el texto
+    no nombra el departamento, devuelve None en vez de la primera fila: es
+    mejor no dar Aa/Av que dar los de otro municipio. Para ver las opciones,
+    use buscar_municipio_en_texto."""
+    b = buscar_municipio_en_texto(texto)
+    return b["registro"] if b else None
 
 
-def _desambiguar(registros: list[dict], texto_normalizado: str) -> dict:
+def _desambiguar(registros: list[dict], texto_normalizado: str) -> Optional[dict]:
     """Cuando un nombre de municipio existe en más de un departamento (68
     casos reales, ver docstring del módulo), busca si el departamento
     correcto también aparece en el texto (patrón real: 'Tuchín, Córdoba')
-    para elegir el registro correcto. Si no hay match de departamento (o
-    solo hay un registro), devuelve el primero -- mismo comportamiento que
-    antes de este fix, ahora explícito en vez de accidental."""
+    para elegir el registro correcto. Con un solo registro lo devuelve; con
+    varios y sin departamento en el texto (o con más de uno nombrado)
+    devuelve None (#930: antes devolvía registros[0], el orden de la fuente)."""
     if len(registros) == 1:
         return registros[0]
-    for r in registros:
-        depto_normalizado = _normalizar(r.get("departamento") or "")
-        if depto_normalizado and depto_normalizado in texto_normalizado:
-            return r
-    return registros[0]
+    palabras = f" {texto_normalizado} "
+    coinciden = [r for r in registros
+                 if (d := _normalizar(r.get("departamento") or "")) and f" {d} " in palabras]
+    return coinciden[0] if len(coinciden) == 1 else None
 
 
 def formatear_respuesta(registro: dict) -> str:
