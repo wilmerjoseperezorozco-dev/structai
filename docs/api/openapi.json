@@ -10040,6 +10040,47 @@
     "title": "Microzonificacion",
     "type": "object"
    },
+   "MuroIn": {
+    "additionalProperties": false,
+    "properties": {
+     "direccion": {
+      "description": "Dirección del plano del muro: resiste la carga en esa dirección",
+      "enum": [
+       "x",
+       "y"
+      ],
+      "title": "Direccion",
+      "type": "string"
+     },
+     "espesor_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Espesor M",
+      "type": "number"
+     },
+     "longitud_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 60.0,
+      "title": "Longitud M",
+      "type": "number"
+     },
+     "posicion_m": {
+      "description": "Coordenada perpendicular al muro: la y de un muro en X, la x de un muro en Y",
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Posicion M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "direccion",
+     "posicion_m",
+     "longitud_m",
+     "espesor_m"
+    ],
+    "title": "MuroIn",
+    "type": "object"
+   },
    "NTC121Request": {
     "properties": {
      "densidad_g_cm3": {
@@ -13795,6 +13836,85 @@
      "cumple"
     ],
     "title": "PunzonamientoColumna",
+    "type": "object"
+   },
+   "RPisoDireccion": {
+    "additionalProperties": false,
+    "properties": {
+     "direccion_carga": {
+      "enum": [
+       "x",
+       "y"
+      ],
+      "title": "Direccion Carga",
+      "type": "string"
+     },
+     "lineas_de_muros": {
+      "title": "Lineas De Muros",
+      "type": "integer"
+     },
+     "motivo": {
+      "title": "Motivo",
+      "type": "string"
+     },
+     "r_estrella": {
+      "title": "R Estrella",
+      "type": "number"
+     },
+     "r_piso": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "R Piso"
+     },
+     "recomendacion": {
+      "enum": [
+       "MODELAR_SEMIRRIGIDO",
+       "SIN_INDICIO_DE_ERROR",
+       "NO_APLICA"
+      ],
+      "title": "Recomendacion",
+      "type": "string"
+     },
+     "resolucion_malla_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Largo de elemento base de la viga equivalente (S/240); los apoyos van en sus coordenadas reales (#1139)",
+      "title": "Resolucion Malla M"
+     },
+     "supera_umbral": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Supera Umbral"
+     }
+    },
+    "required": [
+     "direccion_carga",
+     "lineas_de_muros",
+     "r_piso",
+     "r_estrella",
+     "supera_umbral",
+     "recomendacion",
+     "motivo"
+    ],
+    "title": "RPisoDireccion",
     "type": "object"
    },
    "RazonesArrugamiento": {
@@ -21563,6 +21683,95 @@
     "title": "SolicitudProyectoEstructural",
     "type": "object"
    },
+   "SolicitudRPiso": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_entrepiso_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10.0,
+      "title": "Altura Entrepiso M",
+      "type": "number"
+     },
+     "espesor_losa_m": {
+      "description": "Espesor efectivo de la losa en su plano (m)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Espesor Losa M",
+      "type": "number"
+     },
+     "factor_rigidez_losa": {
+      "default": 0.5,
+      "description": "fe: fracción de Ec en el plano de la losa (fisuración)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Factor Rigidez Losa",
+      "type": "number"
+     },
+     "fc_mpa": {
+      "description": "Ec = 4700·√f'c (C.8.5.1), losa y muros",
+      "maximum": 70.0,
+      "minimum": 17.5,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "irregularidades_planta": {
+      "description": "Irregularidades en planta de la Tabla A.3-6 que el ingeniero identificó; [] si la planta es regular",
+      "items": {
+       "enum": [
+        "1aP",
+        "1bP",
+        "2P",
+        "3P",
+        "4P",
+        "5P"
+       ],
+       "type": "string"
+      },
+      "title": "Irregularidades Planta",
+      "type": "array"
+     },
+     "largo_x_m": {
+      "description": "Rectángulo envolvente de la planta",
+      "exclusiveMinimum": 0.0,
+      "maximum": 500.0,
+      "title": "Largo X M",
+      "type": "number"
+     },
+     "largo_y_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 500.0,
+      "title": "Largo Y M",
+      "type": "number"
+     },
+     "muros": {
+      "items": {
+       "$ref": "#/components/schemas/MuroIn"
+      },
+      "maxItems": 400,
+      "minItems": 1,
+      "title": "Muros",
+      "type": "array"
+     },
+     "n_pisos": {
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "N Pisos",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "largo_x_m",
+     "largo_y_m",
+     "espesor_losa_m",
+     "fc_mpa",
+     "n_pisos",
+     "altura_entrepiso_m",
+     "muros",
+     "irregularidades_planta"
+    ],
+    "title": "SolicitudRPiso",
+    "type": "object"
+   },
    "SolicitudRed": {
     "additionalProperties": false,
     "properties": {
@@ -25910,6 +26119,82 @@
     "title": "VerificacionNormativa",
     "type": "object"
    },
+   "VerificacionRPiso": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "direcciones": {
+      "items": {
+       "$ref": "#/components/schemas/RPisoDireccion"
+      },
+      "title": "Direcciones",
+      "type": "array"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "estado": {
+      "const": "CANDIDATA",
+      "default": "CANDIDATA",
+      "title": "Estado",
+      "type": "string"
+     },
+     "referencia": {
+      "title": "Referencia",
+      "type": "string"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "const": "adimensional",
+      "default": "adimensional",
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "uso": {
+      "const": "tamizaje",
+      "default": "tamizaje",
+      "title": "Uso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "direcciones",
+     "ecuacion",
+     "referencia",
+     "referencia_normativa",
+     "en_borde_dominio",
+     "supuestos",
+     "advertencias"
+    ],
+    "title": "VerificacionRPiso",
+    "type": "object"
+   },
    "VerificacionRes0330Request": {
     "description": "Verificación independiente de requisitos de la Res. 0330/2017. Solo se evalúa lo que se informe.",
     "properties": {
@@ -26649,6 +26934,48 @@
      }
     },
     "summary": "Pórtico plano por rigidez directa",
+    "tags": [
+     "Análisis estructural"
+    ]
+   }
+  },
+  "/analisis/r-piso": {
+   "post": {
+    "description": "Tamizaje, no verificación: no reemplaza NSR-10 A.3.6.7.2 (a) con el modelo semirrígido.\n\nSolo plantas regulares con al menos dos líneas de muros por dirección. Con irregularidades de la Tabla A.3-6\ndeclaradas, responde NO_APLICA (regla de abstención de la teoría E3, #644).",
+    "operationId": "endpoint_r_piso_analisis_r_piso_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudRPiso"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VerificacionRPiso"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Indicador R_piso: ¿el diafragma rígido equivocará en 5 % o más? (CANDIDATA, tamizaje)",
     "tags": [
      "Análisis estructural"
     ]
@@ -31200,6 +31527,48 @@
      }
     },
     "summary": "Pórtico plano por rigidez directa",
+    "tags": [
+     "Análisis estructural"
+    ]
+   }
+  },
+  "/v1/analisis/r-piso": {
+   "post": {
+    "description": "Tamizaje, no verificación: no reemplaza NSR-10 A.3.6.7.2 (a) con el modelo semirrígido.\n\nSolo plantas regulares con al menos dos líneas de muros por dirección. Con irregularidades de la Tabla A.3-6\ndeclaradas, responde NO_APLICA (regla de abstención de la teoría E3, #644).",
+    "operationId": "endpoint_r_piso_v1_analisis_r_piso_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudRPiso"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VerificacionRPiso"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Indicador R_piso: ¿el diafragma rígido equivocará en 5 % o más? (CANDIDATA, tamizaje)",
     "tags": [
      "Análisis estructural"
     ]
