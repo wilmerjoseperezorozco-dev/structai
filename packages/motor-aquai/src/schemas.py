@@ -137,9 +137,28 @@ class HazenWilliamsRequest(BaseModel):
                     "fabricante). Hazen-Williams usa el diámetro interior; sin él el cálculo con el nominal es "
                     "PRELIMINAR (#721). Requiere diametro_mm y no puede superarlo."
     )
-    cota_inicio_m: float    = Field(default=0.0, description="Cota piezométrica aguas arriba (m)")
-    presion_minima_mca: float = Field(default=10.0, description="Presión mínima requerida (m.c.a.) — RAS B.6.4")
-    presion_maxima_mca: float = Field(default=60.0, description="Presión máxima permitida (m.c.a.) — RAS B.6.4")
+    cota_inicio_m: float    = Field(default=0.0, allow_inf_nan=False, description="Cota piezométrica aguas arriba (m)")
+    # #842: la presión es carga piezométrica − cota del punto; sin la cota del nodo no se calcula presión
+    cota_nodo_salida_m: Optional[float] = Field(
+        None, allow_inf_nan=False,
+        description="Cota de la tubería en el punto de entrega (m; en aducción/conducción, cota clave). Sin ella solo "
+                    "se reporta la carga piezométrica de salida y la presión no se verifica (#842)")
+    cota_estatica_m: Optional[float] = Field(
+        None, allow_inf_nan=False,
+        description="Nivel piezométrico sin flujo (p. ej. lámina del tanque, m). Con cota_nodo_salida_m permite verificar "
+                    "la presión estática máxima de 50 m.c.a. en distribución (Res. 0330/2017 Art. 62, mod. Res. 799/2021)")
+    componente: Literal["distribucion", "aduccion_conduccion"] = Field(
+        "distribucion", description="Define la presión dinámica mínima normativa: Art. 61 (distribución) o Art. 56 "
+                                    "(aducción/conducción, 5 m en los puntos más altos)")
+    poblacion_diseno_hab: Optional[int] = Field(
+        None, gt=0, description="Población de diseño; en distribución fija el mínimo de Art. 61: 10 m.c.a. hasta "
+                                "12.500 hab., 15 m.c.a. por encima")
+    presion_minima_mca: Optional[float] = Field(
+        default=None, gt=0, allow_inf_nan=False,
+        description="Criterio del proyecto (m.c.a.); nunca baja el mínimo normativo cuando este se conoce")
+    presion_maxima_mca: Optional[float] = Field(
+        default=None, gt=0, allow_inf_nan=False,
+        description="Criterio del proyecto para la presión DINÁMICA (m.c.a.). No es el límite de Art. 62, que es estático")
     material: str = Field(
         default="PVC",
         description="Material tubería: PVC, HDPE, ACERO, AC, CONCRETO — define coeficiente C de Hazen-Williams"
@@ -165,10 +184,18 @@ class HazenWilliamsResponse(BaseModel):
     velocidad_ms: float
     perdida_unitaria_mm: float     = Field(description="Pérdida de carga por metro (mm/m)")
     perdida_total_mca: float
-    presion_salida_mca: float
+    carga_piezometrica_salida_m: float = Field(description="Cota piezométrica aguas arriba − pérdidas (m), #842")
+    presion_salida_mca: Optional[float] = Field(
+        description="Presión dinámica en la entrega = carga piezométrica − cota del nodo; None sin cota_nodo_salida_m (#842)")
+    presion_estatica_mca: Optional[float] = Field(None, description="cota_estatica_m − cota_nodo_salida_m, si se dieron")
+    presion_minima_aplicada_mca: Optional[float] = Field(None, description="Mínimo usado en la verificación")
+    fuente_presion_minima: str = Field("", description="De dónde sale el mínimo aplicado")
+    estado_presion: Literal["verificada", "sin_cota_nodo", "sin_minimo_normativo"] = Field(
+        description="verificada: presión calculada y comparada; sin_cota_nodo: no hay presión, solo carga piezométrica; "
+                    "sin_minimo_normativo: distribución sin población ni criterio declarado")
     coeficiente_C: int
     cumple_velocidad: bool
-    cumple_presion: bool
+    cumple_presion: Optional[bool] = Field(description="None si la presión no se pudo verificar (ver estado_presion)")
     advertencias: list[str]
     norma_ref: str
 

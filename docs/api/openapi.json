@@ -8201,11 +8201,45 @@
       "title": "Caudal Ls",
       "type": "number"
      },
+     "componente": {
+      "default": "distribucion",
+      "description": "Define la presión dinámica mínima normativa: Art. 61 (distribución) o Art. 56 (aducción/conducción, 5 m en los puntos más altos)",
+      "enum": [
+       "distribucion",
+       "aduccion_conduccion"
+      ],
+      "title": "Componente",
+      "type": "string"
+     },
+     "cota_estatica_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Nivel piezométrico sin flujo (p. ej. lámina del tanque, m). Con cota_nodo_salida_m permite verificar la presión estática máxima de 50 m.c.a. en distribución (Res. 0330/2017 Art. 62, mod. Res. 799/2021)",
+      "title": "Cota Estatica M"
+     },
      "cota_inicio_m": {
       "default": 0.0,
       "description": "Cota piezométrica aguas arriba (m)",
       "title": "Cota Inicio M",
       "type": "number"
+     },
+     "cota_nodo_salida_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cota de la tubería en el punto de entrega (m; en aducción/conducción, cota clave). Sin ella solo se reporta la carga piezométrica de salida y la presión no se verifica (#842)",
+      "title": "Cota Nodo Salida M"
      },
      "diametro_interior_mm": {
       "anyOf": [
@@ -8245,17 +8279,44 @@
       "title": "Material",
       "type": "string"
      },
+     "poblacion_diseno_hab": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Población de diseño; en distribución fija el mínimo de Art. 61: 10 m.c.a. hasta 12.500 hab., 15 m.c.a. por encima",
+      "title": "Poblacion Diseno Hab"
+     },
      "presion_maxima_mca": {
-      "default": 60.0,
-      "description": "Presión máxima permitida (m.c.a.) — RAS B.6.4",
-      "title": "Presion Maxima Mca",
-      "type": "number"
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Criterio del proyecto para la presión DINÁMICA (m.c.a.). No es el límite de Art. 62, que es estático",
+      "title": "Presion Maxima Mca"
      },
      "presion_minima_mca": {
-      "default": 10.0,
-      "description": "Presión mínima requerida (m.c.a.) — RAS B.6.4",
-      "title": "Presion Minima Mca",
-      "type": "number"
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Criterio del proyecto (m.c.a.); nunca baja el mínimo normativo cuando este se conoce",
+      "title": "Presion Minima Mca"
      }
     },
     "required": [
@@ -8274,13 +8335,26 @@
       "title": "Advertencias",
       "type": "array"
      },
+     "carga_piezometrica_salida_m": {
+      "description": "Cota piezométrica aguas arriba − pérdidas (m), #842",
+      "title": "Carga Piezometrica Salida M",
+      "type": "number"
+     },
      "coeficiente_C": {
       "title": "Coeficiente C",
       "type": "integer"
      },
      "cumple_presion": {
-      "title": "Cumple Presion",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None si la presión no se pudo verificar (ver estado_presion)",
+      "title": "Cumple Presion"
      },
      "cumple_velocidad": {
       "title": "Cumple Velocidad",
@@ -8308,6 +8382,22 @@
       "title": "Estado Diametro",
       "type": "string"
      },
+     "estado_presion": {
+      "description": "verificada: presión calculada y comparada; sin_cota_nodo: no hay presión, solo carga piezométrica; sin_minimo_normativo: distribución sin población ni criterio declarado",
+      "enum": [
+       "verificada",
+       "sin_cota_nodo",
+       "sin_minimo_normativo"
+      ],
+      "title": "Estado Presion",
+      "type": "string"
+     },
+     "fuente_presion_minima": {
+      "default": "",
+      "description": "De dónde sale el mínimo aplicado",
+      "title": "Fuente Presion Minima",
+      "type": "string"
+     },
      "norma_ref": {
       "title": "Norma Ref",
       "type": "string"
@@ -8321,9 +8411,41 @@
       "title": "Perdida Unitaria Mm",
       "type": "number"
      },
+     "presion_estatica_mca": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "cota_estatica_m − cota_nodo_salida_m, si se dieron",
+      "title": "Presion Estatica Mca"
+     },
+     "presion_minima_aplicada_mca": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Mínimo usado en la verificación",
+      "title": "Presion Minima Aplicada Mca"
+     },
      "presion_salida_mca": {
-      "title": "Presion Salida Mca",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Presión dinámica en la entrega = carga piezométrica − cota del nodo; None sin cota_nodo_salida_m (#842)",
+      "title": "Presion Salida Mca"
      },
      "velocidad_ms": {
       "title": "Velocidad Ms",
@@ -8338,7 +8460,9 @@
      "velocidad_ms",
      "perdida_unitaria_mm",
      "perdida_total_mca",
+     "carga_piezometrica_salida_m",
      "presion_salida_mca",
+     "estado_presion",
      "coeficiente_C",
      "cumple_velocidad",
      "cumple_presion",
