@@ -21123,13 +21123,14 @@
      "ks_kn_m3": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
         "type": "null"
        }
       ],
-      "description": "Módulo de balasto; null = NO se verifica asentamiento (queda declarado)",
+      "description": "Módulo de balasto > 0; null = NO se verifica asentamiento (queda declarado). Con valor, se verifica q_neta,máx/ks ≤ asentamiento_max_mm (#966)",
       "title": "Ks Kn M3"
      },
      "peso_unitario_relleno_kn_m3": {
