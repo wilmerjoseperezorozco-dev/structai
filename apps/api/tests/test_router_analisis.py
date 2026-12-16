@@ -46,3 +46,56 @@ def test_modelo_inestable_es_422(cliente):
 def test_nodo_inexistente_es_422(cliente):
     malo = {**VIGA, "elementos": [dict(i=0, j=9, E=E, A=A, I=I)]}
     assert cliente.post("/analisis/portico", json=malo).status_code == 422
+
+
+# ---------------------------------------------------------------- /analisis/r-piso (#1202, teoría E #642)
+# Planta 18 × 6 m con dos muros en X sobre los bordes y = 0 y y = 6: para la carga en X, la losa es una viga
+# simplemente apoyada de luz S = 6 m y peralte B = 18 m. No hay muros en Y: esa dirección NO_APLICA.
+PLANTA = dict(largo_x_m=18.0, largo_y_m=6.0, espesor_losa_m=0.10, fc_mpa=28.0, factor_rigidez_losa=0.5,
+              n_pisos=3, altura_entrepiso_m=3.0, irregularidades_planta=[],
+              muros=[dict(direccion="x", posicion_m=0.0, longitud_m=6.0, espesor_m=0.20),
+                     dict(direccion="x", posicion_m=6.0, longitud_m=6.0, espesor_m=0.20)])
+
+
+def _r_piso_a_mano() -> float:
+    """Fórmulas cerradas, sin la malla del motor."""
+    ec = 4700 * 28.0 ** 0.5 * 1000                                    # kN/m², C.8.5.1
+    S, B, t, E = 6.0, 18.0, 0.10, 0.5 * ec
+    G = E / (2 * 1.2)
+    EI, GA = E * t * B**3 / 12, 5 / 6 * G * t * B
+    flecha = 5 * S**4 / (384 * EI) + S**2 / (8 * GA)                  # Timoshenko, w = 1 kN/m
+    c = flecha / S                                                    # por unidad de carga total (w·S = S)
+    F = [1000 * i / 6 for i in (1, 2, 3)]                             # F_i ∝ i, suma 1000 kN
+    salto = c * 1000 / 6                                              # |F_i − F_(i−1)| es igual en los tres pisos
+    EIw = 2 * ec * 0.70 * 0.20 * 6.0**3 / 12                          # C.10.10.4.1 (a)
+    h = [3.0, 6.0, 9.0]
+
+    def u(z):                                                         # voladizo con cargas puntuales, superposición
+        return sum(Fi * (z**2 * (3 * hi - z) if z <= hi else hi**2 * (3 * z - hi)) / (6 * EIw) for Fi, hi in zip(F, h))
+    deriva = max(u(h[k]) - u(h[k - 1] if k else 0.0) for k in range(3))
+    return salto / deriva
+
+
+def test_r_piso_contra_calculo_a_mano(cliente):
+    r = cliente.post("/analisis/r-piso", json=PLANTA)
+    assert r.status_code == 200, r.text
+    j = r.json()
+    dx, dy = (next(d for d in j["direcciones"] if d["direccion_carga"] == k) for k in ("x", "y"))
+    assert dx["r_piso"] == pytest.approx(_r_piso_a_mano(), rel=2e-3)
+    assert dx["recomendacion"] == ("MODELAR_SEMIRRIGIDO" if dx["r_piso"] > dx["r_estrella"] else "SIN_INDICIO_DE_ERROR")
+    assert dy["recomendacion"] == "NO_APLICA" and dy["r_piso"] is None
+    assert j["estado"] == "CANDIDATA" and j["uso"] == "tamizaje"
+    for campo in ("ecuacion", "referencia_normativa", "supuestos", "aviso_responsabilidad_profesional"):
+        assert j[campo]
+
+
+def test_r_piso_se_abstiene_en_planta_irregular(cliente):
+    r = cliente.post("/analisis/r-piso", json={**PLANTA, "irregularidades_planta": ["1aP"]})
+    assert r.status_code == 200, r.text
+    assert all(d["recomendacion"] == "NO_APLICA" and d["r_piso"] is None for d in r.json()["direcciones"])
+
+
+def test_r_piso_muro_fuera_de_la_planta_es_422(cliente):
+    malo = {**PLANTA, "muros": [*PLANTA["muros"][:1], dict(direccion="x", posicion_m=9.0, longitud_m=6.0, espesor_m=0.2)]}
+    r = cliente.post("/analisis/r-piso", json=malo)
+    assert r.status_code == 422 and "fuera de la planta" in r.text

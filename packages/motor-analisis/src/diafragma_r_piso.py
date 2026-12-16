@@ -34,6 +34,7 @@ _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
+from contrato_motor import AVISO_RESPONSABILIDAD  # noqa: E402
 from contrato_motor.abstencion import reglas_aplicables as _reglas  # noqa: E402
 
 R_ESTRELLA = 0.008451180877770123
@@ -111,6 +112,7 @@ class VerificacionRPiso(BaseModel):
     uso: Literal["tamizaje"] = "tamizaje"
     supuestos: List[str]
     advertencias: List[str]
+    aviso_responsabilidad_profesional: str = AVISO_RESPONSABILIDAD
 
 
 def ec_kn_m2(fc_mpa: float) -> float:
