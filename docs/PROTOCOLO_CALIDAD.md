@@ -44,6 +44,10 @@ Cada regla dice cómo se verifica. **Auto** = el CI falla si se rompe. **Revisi�
 | **R13** | **Toda regla de abstención se aplica en algún lado.** Una regla registrada que ningún código de ejecución consulta no protege a nadie: tiene que haber un archivo que use `contrato_motor.abstencion` y nombre su `tema` o `uso`, o la regla declara `solo_registro` con el motivo. Lo que se anuncia cuenta solo las reglas aplicadas. | **Auto**: `integridad.py` (trinquete: 26 de 30 sin consumidor al 2026-12-09, #659). |
 | **R14** | **Todo router tiene prueba propia** que llama a sus rutas: un caso calculado a mano (R4), un 422 con el dato que falta (R2) y la forma del contrato. La prueba genérica de robustez (R5) no cuenta, porque no mira valores. | **Auto**: `integridad.py` (trinquete: 4 al 2026-12-09, #663). |
 | **R15** | **La web solo llama rutas que existen.** Toda ruta del API que aparece en `apps/web/src` está en `docs/api/openapi.json`, salvo las montadas aparte y declaradas con su motivo (`RUTAS_FUERA_DE_OPENAPI`). | **Auto**: `integridad.py` (0, sin trinquete). |
+| **R16** | **Nada de cálculo queda extraviado.** Toda función o clase pública de `packages/*/src` es alcanzable desde `apps/api` (se siguen las llamadas por nombre), o su paquete declara en `PAQUETES_SIN_API_A_PROPOSITO` por qué no va al API. Un módulo nuevo entra con su endpoint en el mismo PR, o con un issue enlazado que diga cuándo se conecta. | **Auto**: `integridad.py` (trinquete: 291 definiciones, 4.363 líneas al 2026-12-16, #1202). `--detalle` lista lo extraviado por módulo. |
+| **R17** | **Una pieza está terminada solo cuando se puede usar**: motor + endpoint con prueba de router + entrada en el catálogo (`docs/motores.json`) + pantalla web, o el motivo escrito para no tenerla + desplegada. Lo que falte se escribe en el PR como «no terminado: falta X» y queda en un issue abierto. | Revisión. Lista de §3.9. |
+| **R18** | **Ninguna rama vive sola.** Una rama con commits que no están en master tiene PR (borrador vale) o se borra. Un PR abierto más de 30 días sin movimiento se revisa: se cierra con motivo o se rescata. | Revisión mensual (§6), con `git for-each-ref` y `gh pr list`. |
+| **R19** | **Antes de crear, buscar.** Antes de afirmar «no existe» o de escribir un motor, se busca en el repositorio (`git grep`, `docs/MAPA_CAPACIDADES.md`, issues). Lo que se encuentra se reutiliza o se conecta; no se duplica. | Revisión. El 2026-12-16 se afirmó «no hay subrogados» cuando existían desde #275. |
 
 ## 3. Pasos por tipo de cambio
 
@@ -89,6 +93,15 @@ Cada regla dice cómo se verifica. **Auto** = el CI falla si se rompe. **Revisi�
 ### 3.8 RAG e ingesta
 Siguen las reglas de `CLAUDE.md`: verificar la vigencia de la norma antes de ingerir, comprobar con una consulta real de recuperación y correr las baterías `test_rag_*_regresion.py`.
 
+
+### 3.9 Conectar una pieza extraviada (R16, R17)
+1. Confirmar que nadie la llama: `python scripts/inventario/integridad.py --detalle`, y buscar el nombre en `apps/api`, `packages/orquestador` y `apps/web/src`, porque puede llegar por otro nombre.
+2. Si es una hipótesis del registro, pasa por la graduación (#613): mientras sea CANDIDATA, el endpoint sale apagado o con advertencia, nunca como VIGENTE.
+3. Si duplica un endpoint vigente (por ejemplo, dos pavimentos flexibles), se comparan ambos contra la referencia y queda una sola fuente (R1). La otra se borra.
+4. El endpoint sigue §3.3: esquema de salida tipado (`extra=forbid`), prueba de router con un caso calculado a mano (R4, R14) y abstención (R2, R11).
+5. Se regeneran el catálogo, el registro y el OpenAPI (R9), y se baja `MAX_DEFINICIONES_SIN_API` en el mismo PR. El CI lo exige.
+6. Pantalla web, o el motivo escrito para no tenerla (por ejemplo, API solo para desarrolladores).
+7. Un PR por módulo. El despliegue va por oleadas (`docs/PLAN_DESPLIEGUE_CONEXION.md`), con la decisión del responsable.
 ## 4. Lo que se anuncia y debe estar encendido en producción
 
 Revisar después de cada despliegue y una vez al mes. Si algo de la lista está apagado, se apaga también lo que se anuncia, o se enciende.
@@ -120,5 +133,6 @@ Revisar después de cada despliegue y una vez al mes. Si algo de la lista está 
 2. Revisar `docs/registro_motores.json`: motores sin revisión adversaria.
 3. Bajar el trinquete `MAX_NUMERICOS_SIN_LIMITE` acotando campos (R3).
 4. La lista de §4.
-5. `python scripts/inventario/integridad.py`: bajar los trinquetes de R12–R14 cerrando lo que falte (#656).
-6. Un defecto nuevo en producción → una fila en §1 y su guarda.
+5. `python scripts/inventario/integridad.py`: bajar los trinquetes de R12–R14 y R16 cerrando lo que falte (#656, #1202).
+6. Ramas y PR viejos (R18): `git for-each-ref refs/remotes/origin` contra `gh pr list --state all`.
+7. Un defecto nuevo en producción → una fila en §1 y su guarda.
