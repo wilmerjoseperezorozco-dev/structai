@@ -3983,6 +3983,25 @@
     "title": "ComponenteTarifa",
     "type": "object"
    },
+   "CompraBarras": {
+    "additionalProperties": false,
+    "properties": {
+     "cantidad": {
+      "title": "Cantidad",
+      "type": "integer"
+     },
+     "longitud_m": {
+      "title": "Longitud M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "longitud_m",
+     "cantidad"
+    ],
+    "title": "CompraBarras",
+    "type": "object"
+   },
    "CompresibilidadConsolidacion": {
     "additionalProperties": false,
     "properties": {
@@ -5364,6 +5383,104 @@
      "deriva_relativa"
     ],
     "title": "DerivaPiso",
+    "type": "object"
+   },
+   "DespieceDiametro": {
+    "additionalProperties": false,
+    "properties": {
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "compra_ilp": {
+      "items": {
+       "$ref": "#/components/schemas/CompraBarras"
+      },
+      "title": "Compra Ilp",
+      "type": "array"
+     },
+     "comprada_ffd_m": {
+      "description": "Corte a conveniencia (primer ajuste decreciente)",
+      "title": "Comprada Ffd M",
+      "type": "number"
+     },
+     "comprada_ilp_m": {
+      "description": "Corte planificado (ILP)",
+      "title": "Comprada Ilp M",
+      "type": "number"
+     },
+     "cop_ahorrados": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cop Ahorrados"
+     },
+     "cop_ilp": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cop Ilp"
+     },
+     "desperdicio_ffd": {
+      "title": "Desperdicio Ffd",
+      "type": "number"
+     },
+     "desperdicio_ilp": {
+      "title": "Desperdicio Ilp",
+      "type": "number"
+     },
+     "kg_ahorrados": {
+      "description": "kg de (FFD − ILP)",
+      "title": "Kg Ahorrados",
+      "type": "number"
+     },
+     "kg_comprados_ilp": {
+      "title": "Kg Comprados Ilp",
+      "type": "number"
+     },
+     "longitud_util_m": {
+      "title": "Longitud Util M",
+      "type": "number"
+     },
+     "optimo_probado": {
+      "title": "Optimo Probado",
+      "type": "boolean"
+     },
+     "piezas": {
+      "description": "Piezas después de partir con traslapos",
+      "title": "Piezas",
+      "type": "integer"
+     },
+     "traslapo_m": {
+      "title": "Traslapo M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "barra",
+     "traslapo_m",
+     "piezas",
+     "longitud_util_m",
+     "comprada_ffd_m",
+     "comprada_ilp_m",
+     "compra_ilp",
+     "optimo_probado",
+     "desperdicio_ffd",
+     "desperdicio_ilp",
+     "kg_comprados_ilp",
+     "kg_ahorrados"
+    ],
+    "title": "DespieceDiametro",
     "type": "object"
    },
    "DeteccionElemento": {
@@ -9042,6 +9159,60 @@
     ],
     "title": "GravedadDeterioro",
     "type": "string"
+   },
+   "GrupoBarras": {
+    "additionalProperties": false,
+    "properties": {
+     "barra": {
+      "description": "Número de la barra (#)",
+      "enum": [
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11"
+      ],
+      "title": "Barra",
+      "type": "string"
+     },
+     "cantidad": {
+      "default": 1,
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "Cantidad",
+      "type": "integer"
+     },
+     "elemento": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Etiqueta libre (p. ej. 'V-101 superior')",
+      "title": "Elemento"
+     },
+     "largo_m": {
+      "description": "Longitud continua de la barra en el elemento, incluidos ganchos",
+      "exclusiveMinimum": 0.0,
+      "maximum": 80.0,
+      "title": "Largo M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "barra",
+     "largo_m"
+    ],
+    "title": "GrupoBarras",
+    "type": "object"
    },
    "GrupoVivienda": {
     "description": "Viviendas parecidas de una misma zona. El índice de riesgo lo define y lo declara quien usa el motor.",
@@ -16820,6 +16991,58 @@
     "title": "ResultadoCorteDirecto",
     "type": "object"
    },
+   "ResultadoDespiece": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorDespiece"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoDespiece",
+    "type": "object"
+   },
    "ResultadoDiagramaMasas": {
     "properties": {
      "advertencias": {
@@ -21100,6 +21323,101 @@
      "intervalo_m"
     ],
     "title": "SolicitudCurva",
+    "type": "object"
+   },
+   "SolicitudDespiece": {
+    "additionalProperties": false,
+    "properties": {
+     "barras": {
+      "items": {
+       "$ref": "#/components/schemas/GrupoBarras"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Barras",
+      "type": "array"
+     },
+     "fc_mpa": {
+      "default": 28.0,
+      "description": "Para el traslapo de C.12.15",
+      "maximum": 56.0,
+      "minimum": 17.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "default": 420.0,
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "longitudes_comerciales_m": {
+      "default": [
+       6.0,
+       9.0,
+       12.0
+      ],
+      "description": "Longitudes que se pueden comprar (6, 9 y 12 m son usuales, no fijadas por la norma)",
+      "items": {
+       "maximum": 14.0,
+       "minimum": 3.0,
+       "type": "number"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Longitudes Comerciales M",
+      "type": "array"
+     },
+     "precio_acero_cop_kg": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 50000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si se da, se valora la compra (mismo precio por kg en todo)",
+      "title": "Precio Acero Cop Kg"
+     },
+     "traslapo_m": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "exclusiveMinimum": 0.0,
+         "maximum": 4.0,
+         "type": "number"
+        },
+        "propertyNames": {
+         "enum": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Traslapo por diámetro que reemplaza al de C.12.15 (p. ej. clase A o la del plano)",
+      "title": "Traslapo M"
+     }
+    },
+    "required": [
+     "barras"
+    ],
+    "title": "SolicitudDespiece",
     "type": "object"
    },
    "SolicitudDiferencial": {
@@ -26409,6 +26727,70 @@
     "title": "ValorCorteDirecto",
     "type": "object"
    },
+   "ValorDespiece": {
+    "additionalProperties": false,
+    "properties": {
+     "comprada_ffd_m": {
+      "title": "Comprada Ffd M",
+      "type": "number"
+     },
+     "comprada_ilp_m": {
+      "title": "Comprada Ilp M",
+      "type": "number"
+     },
+     "cop_ahorrados": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cop Ahorrados"
+     },
+     "kg_ahorrados": {
+      "title": "Kg Ahorrados",
+      "type": "number"
+     },
+     "kg_comprados_ffd": {
+      "title": "Kg Comprados Ffd",
+      "type": "number"
+     },
+     "kg_comprados_ilp": {
+      "title": "Kg Comprados Ilp",
+      "type": "number"
+     },
+     "longitud_util_m": {
+      "title": "Longitud Util M",
+      "type": "number"
+     },
+     "por_diametro": {
+      "items": {
+       "$ref": "#/components/schemas/DespieceDiametro"
+      },
+      "title": "Por Diametro",
+      "type": "array"
+     },
+     "todos_optimos": {
+      "title": "Todos Optimos",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "por_diametro",
+     "longitud_util_m",
+     "comprada_ffd_m",
+     "comprada_ilp_m",
+     "kg_comprados_ffd",
+     "kg_comprados_ilp",
+     "kg_ahorrados",
+     "cop_ahorrados",
+     "todos_optimos"
+    ],
+    "title": "ValorDespiece",
+    "type": "object"
+   },
    "ValorDiferencial": {
     "additionalProperties": false,
     "properties": {
@@ -31346,6 +31728,48 @@
     ]
    }
   },
+  "/concreto/despiece": {
+   "post": {
+    "description": "Compara el corte a conveniencia (primer ajuste) con el corte planificado (ILP) y dice cuánto acero se ahorra.",
+    "operationId": "endpoint_despiece_concreto_despiece_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudDespiece"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoDespiece"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Despiece del acero del proyecto: traslapos C.12.15 y compra de mínima longitud (ILP) por diámetro",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/concreto/losa-dos-direcciones": {
    "post": {
     "operationId": "endpoint_losa_dos_direcciones_concreto_losa_dos_direcciones_post",
@@ -36060,6 +36484,48 @@
      }
     },
     "summary": "Columna rectangular a flexo-compresión biaxial por compatibilidad de deformaciones (NSR-10 C.10.2, C.10.3)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/v1/concreto/despiece": {
+   "post": {
+    "description": "Compara el corte a conveniencia (primer ajuste) con el corte planificado (ILP) y dice cuánto acero se ahorra.",
+    "operationId": "endpoint_despiece_v1_concreto_despiece_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudDespiece"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoDespiece"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Despiece del acero del proyecto: traslapos C.12.15 y compra de mínima longitud (ILP) por diámetro",
     "tags": [
      "Concreto y excavación"
     ]
