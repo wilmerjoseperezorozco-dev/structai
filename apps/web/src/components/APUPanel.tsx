@@ -158,7 +158,7 @@ function DesglosePanel({ d, cantidad, onClose }: { d: APUDesglose; cantidad: num
         </div>
       </div>
 
-      {/* IC90 Monte Carlo */}
+      {/* Banda P5–P95 de la distribución simulada (no es un intervalo de confianza, #751) */}
       <div className="mt-3 bg-concrete-800/60 rounded-xl px-3 py-2 text-xs">
         <p className="text-concrete-400 font-medium mb-1">
           Precio unitario: percentiles 5 y 95 de la simulación Monte Carlo (N = 5000)

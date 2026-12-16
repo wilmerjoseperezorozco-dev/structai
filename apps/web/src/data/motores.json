@@ -68,7 +68,7 @@
    "endpoints": 5,
    "endpoints_con_salida_declarada": 3,
    "contrato_uniforme": true,
-   "pruebas": 81,
+   "pruebas": 83,
    "despliegue_verificado": false,
    "limites": [
     "Los precios son del catálogo de Barranquilla; otras ciudades requieren ajuste.",
