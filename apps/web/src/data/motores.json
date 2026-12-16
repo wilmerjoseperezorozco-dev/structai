@@ -471,8 +471,8 @@
     "NSR-10 (vía los motores que encadena)"
    ],
    "estado": "con endpoint",
-   "endpoints": 4,
-   "endpoints_con_salida_declarada": 1,
+   "endpoints": 6,
+   "endpoints_con_salida_declarada": 3,
    "contrato_uniforme": true,
    "pruebas": 245,
    "despliegue_verificado": false,

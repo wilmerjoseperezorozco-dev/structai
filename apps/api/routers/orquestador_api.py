@@ -33,6 +33,10 @@ if "dag_proyecto" not in sys.modules:
 
 from orquestador.contrato_edificio_3d import (  # noqa: E402
     ResultadoDisenoEdificio3D, SolicitudDisenoEdificio3D, disenar_edificio_3d_contrato)
+from orquestador.contrato_cimentacion_3d import (  # noqa: E402
+    ResultadoCimentacion3D, SolicitudCimentacionEdificio3D, medir_cimentacion_3d_contrato)
+from orquestador.contrato_por_pisos import (  # noqa: E402
+    ResultadoPorPisos, SolicitudPorPisos, disenar_por_pisos_contrato)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
 from dag_proyecto.flujo import AlmacenAcotado, Flujo, Paso, huella_de_archivos  # noqa: E402
@@ -74,7 +78,8 @@ router = APIRouter(prefix="/orquestador", tags=["Diseño integral"])
 @router.get("/salud")
 def salud():
     return {"estado": "ok", "motor": "Orquestador", "diseno": "pórtico integral",
-            "edificio_3d": "análisis 3D con diafragmas rígidos y diseño de vigas, columnas y nudos (C.21) piso a piso"}
+            "edificio_3d": "análisis 3D con diafragmas rígidos y diseño de vigas, columnas y nudos (C.21) piso a piso",
+            "cimentacion_3d": "medición de zapatas (no es diseño)", "por_pisos": "secciones por piso: solución factible acotada"}
 
 
 @router.post("/portico-integral", summary="Diseño integral de pórtico: mínimo costo sobre una rejilla acotada")
@@ -104,5 +109,31 @@ def endpoint_edificio_3d_diseno(request: Request, req: SolicitudDisenoEdificio3D
     `valor.fallas` (respuesta 200 con `cumple = false`). Hasta 10 pisos y 6 vanos por dirección."""
     try:
         return disenar_edificio_3d_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/edificio-3d/cimentacion", response_model=ResultadoCimentacion3D,
+             summary="Cimentación del edificio 3D: MEDICIÓN de zapatas (no es diseño; no sustituye el diseño geotécnico ni estructural)")
+@limiter.limit("6/minute")
+def endpoint_edificio_3d_cimentacion(request: Request, req: SolicitudCimentacionEdificio3D,
+                                     user: AuthenticatedUser = Depends(get_current_user)):
+    """Herramienta de MEDICIÓN de cantidades, no de diseño: `valor.alcance` lo declara con campos literales. q_adm es dato
+    del estudio de suelos. Si una zapata aislada no cabe, mide la transición rectangular → losa rígida como referencia."""
+    try:
+        return medir_cimentacion_3d_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/portico-por-pisos", response_model=ResultadoPorPisos,
+             summary="Pórtico con secciones por piso (MILP + verificación exacta): solución factible acotada, no óptimo global")
+@limiter.limit("3/minute")
+def endpoint_portico_por_pisos(request: Request, req: SolicitudPorPisos,
+                               user: AuthenticatedUser = Depends(get_current_user)):
+    """`valor.optimalidad` declara con campos literales que la asignación es la mejor VERIFICADA entre las exploradas,
+    no un óptimo global demostrado. Búsqueda acotada en tiempo para caber en la función."""
+    try:
+        return disenar_por_pisos_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
