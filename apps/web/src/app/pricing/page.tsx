@@ -31,7 +31,7 @@ const FEATURES = [
   { label: "Proyectos simultáneos",        free: "1",   pro: "∞",   enterprise: "∞" },
   { label: "Historial de consultas",       free: "7 d", pro: "∞",   enterprise: "∞" },
   { label: "Exportar PDF trazable",        free: false, pro: true,  enterprise: true },
-  { label: "IC90 Monte Carlo",             free: true,  pro: true,  enterprise: true },
+  { label: "Banda P5–P95 Monte Carlo",     free: true,  pro: true,  enterprise: true },
   { label: "Detección fotográfica YOLO",   free: false, pro: true,  enterprise: true },
   { label: "Seguridad industrial",         free: false, pro: true,  enterprise: true },
   { label: "Soporte prioritario",          free: false, pro: true,  enterprise: true },

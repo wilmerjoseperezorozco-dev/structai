@@ -1020,8 +1020,11 @@ class APUItem(BaseModel):
     unidad: str
     capitulo: str
     precio_unitario: float
-    ic90_inf: float
-    ic90_sup: float
+    # #751: nombre histórico; NO es un intervalo de confianza sino la banda P05–P95 de la distribución simulada
+    ic90_inf: float = Field(..., description="P05 de la distribución simulada del PU (Monte Carlo); el nombre es histórico: "
+                                             "no es un intervalo de confianza (#751)")
+    ic90_sup: float = Field(..., description="P95 de la distribución simulada del PU (Monte Carlo); el nombre es histórico: "
+                                             "no es un intervalo de confianza (#751)")
     incertidumbre_pct: float
     norma_ref: Optional[str] = None
 
@@ -1036,8 +1039,8 @@ class APUDesglose(BaseModel):
     costo_directo: float
     aiu: float
     precio_unitario: float
-    pu_p05: float
-    pu_p95: float
+    pu_p05: float = Field(..., description="P05 de la distribución simulada del PU (no es un límite de confianza, #751)")
+    pu_p95: float = Field(..., description="P95 de la distribución simulada del PU (no es un límite de confianza, #751)")
     pu_std: float
     norma_ref: Optional[str] = None
     uuid_trazabilidad: str
