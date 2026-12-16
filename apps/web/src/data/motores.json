@@ -446,6 +446,24 @@
    ]
   },
   {
+   "paquete": "motor-topologia",
+   "nombre": "Optimización topológica 2D (SIMP)",
+   "que_calcula": "Distribución óptima de material en 2D (SIMP modificado con criterio de optimalidad y filtro de sensibilidad o de densidad) para proponer la geometría de modelos puntal-tensor en regiones-D (#1195). F1: optimizador validado contra el benchmark MBB publicado; todavía no extrae la cercha ni verifica la NSR-10.",
+   "normas": [
+    "NSR-10 Apéndice C-A (objetivo de la F2; el motor aún no lo verifica)"
+   ],
+   "estado": "sin endpoint",
+   "endpoints": 0,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": false,
+   "pruebas": 7,
+   "despliegue_verificado": false,
+   "limites": [
+    "Solo 2D en esfuerzo plano, elástico lineal, espesor constante y una condición de carga (docs/investigacion/TOPOLOGIA_PUNTAL_TENSOR_F0_2026-12.md §7).",
+    "No diseña: las densidades proponen un camino de cargas; la verificación del Apéndice C-A es la F2 y el estado es CANDIDATA sin endpoint hasta la F4 (#1195)."
+   ]
+  },
+  {
    "paquete": "orquestador",
    "nombre": "Orquestador y diseño inverso",
    "que_calcula": "Encadena motores en cascada (análisis, concreto, geotecnia, APU) y busca el diseño que cumple la NSR-10 al menor costo, con frontera de Pareto.",
