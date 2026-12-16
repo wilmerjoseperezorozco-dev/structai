@@ -10,7 +10,7 @@ Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones) |
-| Endpoints | 2 (0 con salida declarada) |
+| Endpoints | 3 (1 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 119 funciones en 13 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -21,6 +21,7 @@ Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/analisis/portico` | SolicitudPortico | sin esquema | Pórtico plano por rigidez directa |
+| POST | `/analisis/r-piso` | SolicitudRPiso | VerificacionRPiso | Indicador R_piso: ¿el diafragma rígido equivocará en 5 % o más? (CANDIDATA, tamizaje) |
 | GET | `/analisis/salud` | — | sin esquema | Salud |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
