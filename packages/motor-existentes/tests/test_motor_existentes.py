@@ -7,12 +7,16 @@ equivalente a nueva → A.10.9.2.3 (a): IS < 1 e IF ≤ 1,5.
 - Viga V1, flexión (no crítica): Su = 80 + 120/4 = 110 kN·m; Nef = 0,8·100 = 80; IS = 1,375 (no gobierna la estructura).
 - Pisos: 1,8/1,0 % → IF 1,8 > 1,5 en el piso 2; 1,2/1,0 → 1,2 en el piso 1.
 """
+import os
+import sys
 from datetime import date
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest
 from pydantic import ValidationError
 
-from src import SolicitudEvaluacionExistente, epoca, evaluacion_contrato
+from src import SolicitudEvaluacionExistente, epoca, evaluacion_contrato  # noqa: E402
 
 CASO = dict(
     calidad_diseno_construccion="regular", estado_estructura="bueno", fecha_diseno_construccion="1990-06-01",

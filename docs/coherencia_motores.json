@@ -218,6 +218,7 @@
     {"id": "motor-priorizacion", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-cargas", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-escombros", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-existentes", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {
       "id": "motor-estructural", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
       "endpoints": ["POST /estructural/analizar-nudo", "POST /estructural/inspeccion-estribos"],
