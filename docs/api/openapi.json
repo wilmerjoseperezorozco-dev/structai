@@ -24173,9 +24173,33 @@
       "title": "Espesor Mm",
       "type": "number"
      },
+     "estado_deflexion": {
+      "default": "no_evaluado",
+      "description": "cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; pendiente = C.9.5 exige calcular deflexiones y el motor no lo hace todavía (#292)",
+      "enum": [
+       "cumple_por_espesor_minimo",
+       "pendiente",
+       "no_evaluado"
+      ],
+      "title": "Estado Deflexion",
+      "type": "string"
+     },
      "factible": {
+      "description": "Cumple TODO lo que se verifica: resistencia y, si la tabla de espesor mínimo no basta, deflexiones. False si la deflexión queda pendiente (#713)",
       "title": "Factible",
       "type": "boolean"
+     },
+     "factible_resistencia": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Flexión, cortante y punzonamiento implementados; None si no se calculó",
+      "title": "Factible Resistencia"
      },
      "metodo": {
       "title": "Metodo",
@@ -24253,9 +24277,33 @@
       "title": "Espesor Mm",
       "type": "number"
      },
+     "estado_deflexion": {
+      "default": "no_evaluado",
+      "description": "cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; pendiente = C.9.5 exige calcular deflexiones y el motor no lo hace todavía (#292)",
+      "enum": [
+       "cumple_por_espesor_minimo",
+       "pendiente",
+       "no_evaluado"
+      ],
+      "title": "Estado Deflexion",
+      "type": "string"
+     },
      "factible": {
+      "description": "Cumple TODO lo que se verifica: resistencia y, si la tabla de espesor mínimo no basta, deflexiones. False si la deflexión queda pendiente (#713)",
       "title": "Factible",
       "type": "boolean"
+     },
+     "factible_resistencia": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Flexión, cortante y punzonamiento implementados; None si no se calculó",
+      "title": "Factible Resistencia"
      },
      "metodo": {
       "title": "Metodo",
