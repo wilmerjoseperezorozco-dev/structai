@@ -23,6 +23,7 @@ independiente, porque físicamente están acopladas a la misma geometría real.
 """
 from __future__ import annotations
 import math
+from collections import Counter
 from typing import Optional
 from dataclasses import dataclass
 
@@ -159,10 +160,7 @@ def propagar_flexion(
 
 def describir_dependencia(cargas: list[ContribucionCarga]) -> str:
     """Texto del supuesto de dependencia entre cargas (#783)."""
-    grupos: dict[str, int] = {}
-    for c in cargas:
-        if c.grupo:
-            grupos[c.grupo] = grupos.get(c.grupo, 0) + 1
+    grupos = Counter(c.grupo for c in cargas if c.grupo)
     if not grupos:
         return ("Cargas mutuamente independientes (supuesto, no dato): β y Pf son un escenario bajo independencia. "
                 "Si varias cargas vienen de la misma fuente, declárelas con el mismo grupo_correlacion.")
