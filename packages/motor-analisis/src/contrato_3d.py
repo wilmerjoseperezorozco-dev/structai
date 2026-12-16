@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -19,6 +19,14 @@ from .sismo3d import Piso, analizar_fhe  # noqa: E402
 _COND_BORDE = 1e10
 _POS = dict(gt=0, allow_inf_nan=False)
 
+# #1202: los modelos son estrictos (un "3" no pasa por 3.0, ni un 1 por True), pero un JSON no tiene tuplas ni claves
+# enteras. Solo el contenedor se valida en modo laxo (lista → tupla, "0" → 0); cada elemento sigue estricto.
+_Coord = Annotated[float, Field(strict=True, allow_inf_nan=False)]
+_Bool = Annotated[bool, Field(strict=True)]
+_Terna = Annotated[tuple[_Coord, _Coord, _Coord], Field(strict=False)]
+_Apoyo = Annotated[tuple[_Bool, _Bool, _Bool, _Bool, _Bool, _Bool], Field(strict=False)]
+_Indice = Annotated[int, Field(strict=False, ge=0)]
+
 
 class Elemento3DIn(BaseModel):
     model_config = ConfigDict(strict=True)
@@ -30,7 +38,7 @@ class Elemento3DIn(BaseModel):
     Iy: float = Field(..., le=1e4, description="m⁴", **_POS)
     Iz: float = Field(..., le=1e4, description="m⁴", **_POS)
     J: float = Field(..., le=1e4, description="m⁴", **_POS)
-    eje_ref: Optional[tuple[float, float, float]] = None
+    eje_ref: Optional[_Terna] = None
 
 
 class PisoIn(BaseModel):
@@ -49,9 +57,9 @@ class PisoIn(BaseModel):
 
 class SolicitudEdificio3D(BaseModel):
     model_config = ConfigDict(strict=True)
-    nodos: list[tuple[float, float, float]] = Field(..., min_length=2, max_length=20000)
+    nodos: list[_Terna] = Field(..., min_length=2, max_length=20000)
     elementos: list[Elemento3DIn] = Field(..., min_length=1, max_length=40000)
-    apoyos: dict[int, tuple[bool, bool, bool, bool, bool, bool]]
+    apoyos: dict[_Indice, _Apoyo]
     pisos: list[PisoIn] = Field(..., min_length=1, max_length=200, description="De abajo hacia arriba")
     sistema_deriva: Literal["general", "mamposteria_cortante"] = Field(
         ..., description="Tabla A.6.4-1: 'general' = concreto, acero, madera o mampostería que falla por flexión")

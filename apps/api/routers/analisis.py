@@ -22,6 +22,8 @@ sys.modules["motor_analisis"] = motor_analisis
 _spec.loader.exec_module(motor_analisis)
 
 from motor_analisis.contrato_api import SolicitudPortico, resolver_portico_contrato  # noqa: E402
+from motor_analisis.contrato_3d import SolicitudEdificio3D, edificio_3d_fhe_contrato  # noqa: E402
+from motor_analisis.schemas_salida_3d import ResultadoFHE3D  # noqa: E402
 from motor_analisis.diafragma_r_piso import SolicitudRPiso, VerificacionRPiso, verificar_r_piso  # noqa: E402
 
 router = APIRouter(prefix="/analisis", tags=["Análisis estructural"])
@@ -30,6 +32,8 @@ router = APIRouter(prefix="/analisis", tags=["Análisis estructural"])
 @router.get("/salud")
 def salud():
     return {"estado": "ok", "motor": "Análisis de pórticos", "metodo": "rigidez directa 2D",
+            "edificio_3d": "FHE con diafragmas rígidos, torsión accidental con Ax, derivas A.6 y P-Δ (A.6.2.3); "
+                           "espectral (A.5.4): próximamente",
             "indicadores": {"r_piso": "CANDIDATA: tamizaje del diafragma rígido en plantas regulares (#642); "
                                       "se abstiene en plantas irregulares (#644)"}}
 
@@ -54,4 +58,16 @@ def endpoint_r_piso(request: Request, req: SolicitudRPiso, user: AuthenticatedUs
     try:
         return verificar_r_piso(req)
     except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/edificio-3d/fhe", response_model=ResultadoFHE3D,
+             summary="Edificio 3D por fuerza horizontal equivalente: torsión accidental, irregularidad torsional y derivas")
+@limiter.limit("10/minute")
+def endpoint_edificio_3d_fhe(request: Request, req: SolicitudEdificio3D,
+                             user: AuthenticatedUser = Depends(get_current_user)):
+    """Las fuerzas Fs de cada piso (A.4.3, sin dividir por R) las calcula el llamador, por ejemplo con /geopot."""
+    try:
+        return ResultadoFHE3D.model_validate(edificio_3d_fhe_contrato(req).model_dump())
+    except (ValueError, IndexError) as e:
         raise HTTPException(status_code=422, detail=str(e))
