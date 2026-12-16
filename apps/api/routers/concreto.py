@@ -34,6 +34,10 @@ from motor_concreto.losa_dos_direcciones import SolicitudLosaDosDirecciones, los
 from motor_concreto.columna_biaxial import SolicitudColumnaBiaxial, columna_biaxial  # noqa: E402
 import motor_concreto.schemas_salida as sal  # noqa: E402
 from motor_concreto.contrato_despiece import ResultadoDespiece, SolicitudDespiece, despiece_contrato  # noqa: E402
+from motor_concreto.contrato_extras import (  # noqa: E402
+    ResultadoFiguras, ResultadoPedestal, ResultadoTransporte, SolicitudFiguras, SolicitudPedestal, SolicitudTransporte,
+    figuras_contrato, pedestal_contrato, transporte_contrato,
+)
 from motor_concreto.contrato_contencion import (  # noqa: E402
     ResultadoPantallaMultinivel, ResultadoTablestaca, ResultadoVecinos, SolicitudPantallaMultinivel, SolicitudTablestaca,
     SolicitudVecinos, pantalla_multinivel_contrato, tablestaca_contrato, vecinos_contrato,
@@ -164,5 +168,36 @@ def endpoint_excavacion_vecinos(request: Request, req: SolicitudVecinos, user: A
     """Envolvente empírica (FHWA GEC 4), no una predicción: orienta la instrumentación y el monitoreo."""
     try:
         return vecinos_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/pedestal", response_model=ResultadoPedestal,
+             summary="Pedestal cuadrado bajo columna: refuerzo mínimo que cumple compresión, aplastamiento, esbeltez y cortante por fricción")
+@limiter.limit("20/minute")
+def endpoint_pedestal(request: Request, req: SolicitudPedestal, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return pedestal_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/figuras-acero", response_model=ResultadoFiguras,
+             summary="Longitudes normativas de una barra (ld, traslapos, ldh, ganchos, doblado) y verificación del detalle")
+@limiter.limit("30/minute")
+def endpoint_figuras_acero(request: Request, req: SolicitudFiguras, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return figuras_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/transporte-acero", response_model=ResultadoTransporte,
+             summary="¿Cabe el despiece en el vehículo? Corte en tienda, empalmes con traslapo clase B, viajes, combustible y CO₂")
+@limiter.limit("10/minute")
+def endpoint_transporte_acero(request: Request, req: SolicitudTransporte, user: AuthenticatedUser = Depends(get_current_user)):
+    """El vehículo (largo de carga, capacidad, rendimiento) lo declara quien llama: no hay valores por defecto."""
+    try:
+        return transporte_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))

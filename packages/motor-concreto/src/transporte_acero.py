@@ -56,6 +56,7 @@ class PlanTransporte:
     co2_acero_extra_kg: float
     galones: float
     advertencias: tuple[str, ...]
+    corte_optimo: bool = True        # False si el ILP del corte se cortó por tiempo (`tiempo_max_s`): óptimo no demostrado
 
     @property
     def co2_total_kg(self) -> float:
@@ -67,7 +68,8 @@ def _kg_m(dia: str) -> float:
 
 
 def planificar(piezas_m: Sequence[float], dia: str, v: Vehiculo, km_ida_vuelta: float, fc: float = 21.0, fy: float = 420.0,
-               largo_varilla_m: float = 6.0, aceptar_empalmes: bool = False) -> PlanTransporte:
+               largo_varilla_m: float = 6.0, aceptar_empalmes: bool = False,
+               tiempo_max_s: float | None = None) -> PlanTransporte:
     """Plan para llevar `piezas_m` (longitudes de corte del despiece, en m) de barras #`dia`.
 
     Si todas caben en el vehículo, se cortan en la tienda (ILP sobre varillas de `largo_varilla_m`). Si alguna no cabe: sin `aceptar_empalmes` el
@@ -105,12 +107,15 @@ def planificar(piezas_m: Sequence[float], dia: str, v: Vehiculo, km_ida_vuelta: 
         adv.append(f"hay piezas de {mayor:.2f} m y el vehículo lleva {v.largo_carga_m:.2f} m: necesita un vehículo de carga más largo, "
                    "entrega a domicilio, o autorizar empalmes (no se baja el traslapo de la NSR-10)")
     if piezas:
-        barras, _ = resolver_ilp(piezas, [min(largo_varilla_m, max(piezas))] if estrategia != "corte en tienda" else [largo_varilla_m])
+        barras, optimo = resolver_ilp(piezas, [min(largo_varilla_m, max(piezas))] if estrategia != "corte en tienda"
+                                      else [largo_varilla_m], tiempo_max_s=tiempo_max_s)
         n_varillas = sum(barras.values())
+        if not optimo:
+            adv.append("el corte se cortó por tiempo: número de varillas factible, óptimo no demostrado")
     else:
-        n_varillas = 0
+        n_varillas, optimo = 0, True
     acero_kg = sum(piezas) * kg_m if piezas else 0.0
     viajes = max(1, math.ceil(n_varillas * largo_varilla_m * kg_m / v.capacidad_kg)) if piezas else 0
     galones = viajes * km_ida_vuelta / v.rendimiento_km_gal
     return PlanTransporte(v.nombre, estrategia, n_varillas, acero_kg, extra_m * kg_m, empalmes, viajes,
-                          galones * v.kg_co2_gal, extra_m * kg_m * FE["acero"], galones, tuple(adv))
+                          galones * v.kg_co2_gal, extra_m * kg_m * FE["acero"], galones, tuple(adv), optimo)
