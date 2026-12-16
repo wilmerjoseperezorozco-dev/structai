@@ -18,7 +18,7 @@ from contrato_motor import ResultadoMotor  # noqa: E402
 from contrato_motor.entradas import MagnitudFinita  # noqa: E402
 
 from .diseno_integral import diseno_integral  # noqa: E402
-from .diseno_portico import DERIVA_MAX, ProyectoPortico  # noqa: E402
+from .diseno_portico import DERIVA_MAX, ProyectoPortico, supuesto_bodega  # noqa: E402
 
 _MAX_COLUMNAS, _MAX_B, _MAX_H, _MAX_VANOS, _MAX_PISOS = 8, 8, 12, 6, 8
 _FRACCION_DERIVA_BORDE = 0.95
@@ -42,6 +42,9 @@ class SolicitudDisenoIntegral(BaseModel):
     capacidad: Optional[str] = Field(default=None, description="DMI | DMO | DES; sin municipio es obligatoria")
     perfil_suelo: str = Field(..., description="A..E (NSR-10 A.2.4)")
     grupo_uso: str = Field(..., description="I, II, III, IV (Tabla A.2.5-1)")
+    deposito_o_bodega: Optional[bool] = Field(
+        default=None, description="Depósito o bodega: suma el 25 % de la carga viva a la masa sísmica (NSR-10 Título A, "
+                                  "definición de M; #709). Sin declarar no se suma y la respuesta lo advierte")
     columnas_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_COLUMNAS)
     b_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_B)
     h_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_H)
@@ -52,7 +55,7 @@ def disenar_integral_contrato(s: SolicitudDisenoIntegral) -> ResultadoMotor:
         luces_m=tuple(s.luces_m), alturas_piso_m=tuple(s.alturas_piso_m), carga_muerta_kn_m=s.carga_muerta_kn_m,
         carga_viva_kn_m=s.carga_viva_kn_m, calidad_concreto=s.calidad_concreto, fy_mpa=s.fy_mpa,
         recubrimiento_mm=s.recubrimiento_mm, municipio=s.municipio, departamento=s.departamento, codigo_dane=s.codigo_dane,
-        capacidad=s.capacidad, perfil_suelo=s.perfil_suelo, grupo_uso=s.grupo_uso)
+        capacidad=s.capacidad, perfil_suelo=s.perfil_suelo, grupo_uso=s.grupo_uso, deposito_o_bodega=s.deposito_o_bodega)
     informe = diseno_integral(p, top=1, columnas_mm=tuple(s.columnas_mm), grilla=(tuple(s.b_mm), tuple(s.h_mm)), verificar_escalar=True)
     o = informe.optimo
     if o is None:
@@ -104,6 +107,9 @@ class SolicitudParetoPortico(BaseModel):
     capacidad: Optional[str] = Field(default=None, description="DMI | DMO | DES; sin municipio es obligatoria")
     perfil_suelo: str = Field(..., description="A..E (NSR-10 A.2.4)")
     grupo_uso: str = Field(..., description="I, II, III, IV (Tabla A.2.5-1)")
+    deposito_o_bodega: Optional[bool] = Field(
+        default=None, description="Depósito o bodega: suma el 25 % de la carga viva a la masa sísmica (NSR-10 Título A, "
+                                  "definición de M; #709). Sin declarar no se suma y la respuesta lo advierte")
     columnas_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_COLUMNAS)
     b_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_B)
     h_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_H)
@@ -120,7 +126,7 @@ def optimizar_portico_contrato(s: SolicitudParetoPortico) -> ResultadoMotor:
         luces_m=tuple(s.luces_m), alturas_piso_m=tuple(s.alturas_piso_m), carga_muerta_kn_m=s.carga_muerta_kn_m,
         carga_viva_kn_m=s.carga_viva_kn_m, calidad_concreto=s.calidades_concreto[0], fy_mpa=s.fy_mpa,
         recubrimiento_mm=s.recubrimiento_mm, municipio=s.municipio, departamento=s.departamento, codigo_dane=s.codigo_dane,
-        capacidad=s.capacidad, perfil_suelo=s.perfil_suelo, grupo_uso=s.grupo_uso)
+        capacidad=s.capacidad, perfil_suelo=s.perfil_suelo, grupo_uso=s.grupo_uso, deposito_o_bodega=s.deposito_o_bodega)
     inf = optimizar_portico(p, tuple(s.calidades_concreto), columnas_mm=tuple(s.columnas_mm), grilla=(tuple(s.b_mm), tuple(s.h_mm)),
                             verificar_escalar=True)
     fcs = sorted({c.fc_mpa for c in inf.factibles} | {c.fc_mpa for c in inf.puntos.values()})
@@ -139,6 +145,8 @@ def optimizar_portico_contrato(s: SolicitudParetoPortico) -> ResultadoMotor:
               for n, c in inf.puntos.items()}
     frontera = [_fila(c) for c in inf.frontera]
     supuestos = list(inf.supuestos)
+    if not any("depósito o bodega" in x.lower() for x in supuestos):        # #709
+        supuestos.append(supuesto_bodega(s.deposito_o_bodega))
     if len(frontera) > _MAX_FRONTERA:
         supuestos.append(f"La frontera tiene {len(frontera)} puntos; se entregan los {_MAX_FRONTERA} más baratos (los puntos con nombre van completos).")
         frontera = frontera[:_MAX_FRONTERA]

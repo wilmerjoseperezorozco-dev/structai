@@ -179,6 +179,7 @@ class ProyectoEdificio3D:
     recubrimiento_mm: float = 40.0
     nombre: str = "Edificio de pórticos"
     uso: str = "residencial"
+    deposito_o_bodega: Optional[bool] = None           # #709: True suma 0,25·L de los pisos (no de la cubierta) a la masa
     divipola: Optional[str] = None                     # código de municipio; nunca coordenadas
     divisiones_fragiles: bool = True                   # mampostería ligada a las vigas → límite ℓ/480 (Tabla C.9.5(b))
     # Criterio StructAI (#292), NO de la NSR-10: φRn ≥ U_gravedad / u_max. None = valor por defecto adoptado con el
@@ -258,7 +259,7 @@ class Modelo:
     ys: list[float]
     meta: list[tuple]                 # por elemento: ("col", piso, i, j) | ("vx"/"vy", nivel, i, j)
     pisos: list                       # sismo3d.Piso (carga vertical D + L)
-    pesos: list[float]                # peso sísmico por nivel (D + peso propio), kN
+    pesos: list[float]                # peso sísmico por nivel (D + peso propio [+ 0,25·L en bodegas, #709]), kN
     cargas_d: dict[int, tuple]
     cargas_l: dict[int, tuple]
     w_viga: dict[int, tuple[float, float]]    # elemento viga → (wD, wL) kN/m hacia abajo
@@ -369,6 +370,8 @@ def construir_modelo(p: ProyectoEdificio3D) -> Modelo:
         col = lambda s: GAMMA_CONCRETO * math.prod(lados_columna(p, s)) / 1e6 * p.alturas_piso_m[s] * nnod  # noqa: E731
         qD, qL = cargas_nivel(p, piso + 1)
         w = qD * area + GAMMA_CONCRETO * b * h * long_vigas + 0.5 * col(piso) + (0.5 * col(piso + 1) if piso + 1 < n else 0.0)
+        if p.deposito_o_bodega and piso + 1 < n:        # #709: depósito o bodega, 25 % de la viva de piso (no la cubierta)
+            w += 0.25 * qL * area
         pesos.append(w)
         pisos.append(_s3.Piso(f"P{piso + 1}", p.alturas_piso_m[piso], lx, ly, w + qL * area))
     mod = _p3.Portico3D(nodos, els, apoyos, dia)
@@ -1274,7 +1277,11 @@ def memoria(inf: InformeEdificio3D, m: Modelo, nombres_comb: list[str]):
           if (p.carga_muerta_cubierta_kpa is not None or p.carga_viva_cubierta_kpa is not None) else []),
         L(concepto="Peso propio de vigas y columnas", valor=GAMMA_CONCRETO, unidad="kN/m³", referencia="B.3", estado="HIPÓTESIS"),
         L(concepto="Reparto de la losa a las vigas", valor="líneas de rotura a 45°, uniforme equivalente con la misma resultante", estado="HIPÓTESIS"),
-        L(concepto="Peso sísmico total W (D + peso propio)", valor=s["W_kn"], unidad="kN", referencia="A.4.2", estado="CALCULADO"),
+        L(concepto="Peso sísmico total W (D + peso propio" + (" + 0,25·L de pisos, depósito o bodega)" if p.deposito_o_bodega else ")"),
+          valor=s["W_kn"], unidad="kN", referencia="A.4.2; Título A, definición de M", estado="CALCULADO"),
+        L(concepto="Uso como depósito o bodega (25 % de la masa de la carga viva)",
+          valor={True: "sí: incluido", False: "no (declarado)", None: "NO declarado: no se incluye"}[p.deposito_o_bodega],
+          referencia="Título A, definición de M (#709)", estado="ENTRADA" if p.deposito_o_bodega is not None else "HIPÓTESIS"),
         L(concepto="Combinaciones", valor=f"{len(nombres_comb)}: 1.4D; 1.2D+1.6L; 1.2D+1.0L±E; 0.9D±E", referencia="B.2.4.2", estado="NSR-10 (leído)"),
         L(concepto="Disposición de la carga viva",
           valor=f"{sum('[' in c and c.startswith('1.2D+1.6L[') for c in nombres_comb)} patrones (vanos alternados y adyacentes, "

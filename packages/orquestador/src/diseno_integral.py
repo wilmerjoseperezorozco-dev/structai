@@ -370,7 +370,8 @@ def diseno_integral(p: _dp.ProyectoPortico, top: int = 5, *, columnas_mm=COLUMNA
     diag = {"secciones_por_columna": int(b_all.size), "lados_de_columna": len(tuple(columnas_mm)), "combinaciones_evaluadas": evaluadas,
             "pasan_deriva": pasan_deriva, "con_viga_factible": vigas_ok, "factibles_vigas_y_columnas": len(cands),
             "t_vectorizado_s": round(t_vec, 3), "t_total_s": round(t2 - t0, 3), "paridad_escalar_max_dif_rel": paridad}
-    return InformeIntegral(cap, info, cands[0] if cands else None, tuple(cands[:top]), evaluadas, len(cands), basal, diag)
+    sup = SUPUESTOS + ((_dp.supuesto_bodega(p.deposito_o_bodega),) if ctx is not None else ())   # #709
+    return InformeIntegral(cap, info, cands[0] if cands else None, tuple(cands[:top]), evaluadas, len(cands), basal, diag, sup)
 
 
 def _verificar_optimo(po, ctx, o: CandidatoIntegral, verificar: bool):
