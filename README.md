@@ -121,7 +121,7 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [GeoPot — laboratorio y sísmica](packages/motor-geopot/README.md) | NSR-10 Título A, Apéndice A-4 (zonificación por municipio); ACI 318; NTC 174; ASTM / INV E | 16 | sí | 138 | con endpoint |
 | [Cimentaciones superficiales](packages/motor-geotecnia/README.md) | NSR-10 Título H.4 | 8 | sí | 148 | con endpoint |
 | [Gerencia de obra](packages/motor-gerencia/README.md) | PMI, Practice Standard for Earned Value Management; Ley 51 de 1983 (festivos) | 11 | sí | 52 | con endpoint |
-| [Protección contra incendios](packages/motor-incendios/README.md) | NSR-10 Títulos J y K; Parámetros NFPA (solo valores numéricos) | 0 | sí | 102 | sin endpoint |
+| [Protección contra incendios](packages/motor-incendios/README.md) | NSR-10 Títulos J y K; Parámetros NFPA (solo valores numéricos) | 0 | sí | 113 | sin endpoint |
 | [Potencial de licuación](packages/motor-licuacion/README.md) | NSR-10 Título H; Procedimiento simplificado NCEER con SPT; LPI de Iwasaki | 2 | sí | 74 | con endpoint |
 | [Cimentaciones profundas](packages/motor-pilotes/README.md) | NSR-10 Título H.4.4 y H.4.7; CCP-14 §10.7 | 3 | sí | 76 | con endpoint |
 | [Redes hidráulicas](packages/motor-redes/README.md) | Resolución 0330 de 2017 | 4 | sí | 112 | con endpoint |

@@ -95,3 +95,31 @@ def test_red_de_f4_completa():
     assert len(res.rociadores) == 8 and h.verificar(res, D) == []
     assert min(P for _, P, _ in res.rociadores) == pytest.approx(50.0, abs=1e-3)
     assert res.q_rociadores_lpm == pytest.approx(sum(x.q_lpm for x in res.tramos if x.a == alim), abs=1e-6)
+
+
+@pytest.mark.parametrize("d, c", [(float("inf"), 120), (0.05, float("inf")), (float("nan"), 120), (0.05, float("nan")),
+                                  (-float("inf"), 120), (0.05, -1.0), (0.0, 120)])
+def test_tuberia_no_finita_se_rechaza_711(d, c):
+    """#711: con d o C infinito la pérdida de Hazen-Williams daba 0 (no conservador)."""
+    with pytest.raises(ValueError, match="finito"):
+        h.Tuberia("x", d, c)
+
+
+@pytest.mark.parametrize("campo", ["k_lpm_bar05", "p_min_kpa", "q_min_lpm", "q_mangueras_lpm"])
+@pytest.mark.parametrize("valor", [float("nan"), float("inf")])
+def test_demanda_no_finita_se_rechaza_711(campo, valor):
+    base = dict(k_lpm_bar05=80.0, p_min_kpa=50.0, q_min_lpm=0.0, q_mangueras_lpm=0.0, fuente="ilustrativo")
+    base[campo] = valor
+    with pytest.raises(ValueError, match="finito"):
+        h.Demanda(**base)
+
+
+@pytest.mark.parametrize("kw", [{"gamma": float("inf")}, {"gamma": 0.0}, {"tol_kpa": float("nan")}, {"max_iter": 0},
+                                {"long_equivalente": {("codo90", "x"): float("inf")}}])
+def test_parametros_de_calculo_no_finitos_se_rechazan_711(kw):
+    tramos = [((0.0, 0.0, 0.0), (1.0, 0.0, 0.0))]
+    dem = h.Demanda(80.0, 50.0, 0.0, 0.0, fuente="ilustrativo")
+    args = dict(long_equivalente={})
+    args.update(kw)
+    with pytest.raises(ValueError):
+        h.calcular(tramos, (0.0, 0.0, 0.0), [(1.0, 0.0, 0.0)], dem, h.Tuberia("x", 0.05, 120), **args)

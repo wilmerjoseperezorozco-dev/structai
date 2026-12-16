@@ -43,8 +43,10 @@ def test_seleccion_de_la_principal_y_motor():
     cb = b.disenar(1100, 450, [B3, B2, B1], _succ(), C, JK, HOLG)
     assert cb.principal.bomba == "B1"                                       # la más barata que cumple
     assert cb.principal.dp_en_diseno_kpa == pytest.approx(468.0)            # 500 − 160·100/500
-    assert cb.principal.p_eje_max_kw == pytest.approx(13.077, abs=1e-3)     # 1500 L/min · 340 kPa / 0,65
-    assert cb.principal.motor_kw == 18.5                                    # 13,08 · 1,15 = 15,04 → 18,5
+    # #712: el máximo está DENTRO del tramo 1000–1500, en Q ≈ 1404,8 L/min (ΔP 370,46 kPa, η 0,6595), no en
+    # 1500 L/min (13,077 kW, el valor anterior, que subestimaba la potencia).
+    assert cb.principal.p_eje_max_kw == pytest.approx(13.1517, abs=1e-3)
+    assert cb.principal.motor_kw == 18.5                                    # 13,15 · 1,15 = 15,12 → 18,5
     b3 = next(v for v in cb.candidatas if v.bomba == "B3")
     assert not b3.cumple and any("no entrega" in m for m in b3.motivos)    # 391 kPa < 450
 
@@ -92,3 +94,40 @@ def test_curvas_invalidas_y_criterios_sin_fuente():
         b.Bomba("Z", 1, 1, ((100, 5), (0, 6)), NP, EF, 1, 1, 1)
     with pytest.raises(ValueError):
         b.CriteriosBomba((), (0.5, 1.5), (1.0,), 1.0, (10,), 1.15, 40, 70, fuente="")
+
+
+def test_potencia_maxima_interior_entre_puntos_712():
+    """#712: con ΔP 100→80 kPa y η 0,60→0,90 lineales en 1000–2000 L/min, Q·ΔP/η tiene su máximo DENTRO del tramo,
+    en Q = −1000 + √(1000² + 6·10⁶) ≈ 1645,8 L/min (raíz de p1·e1·Q² + 2·p1·e0·Q + p0·e0 = 0)."""
+    x = b.Bomba("X", 1500, 90, ((0, 120), (1000, 100), (2000, 80)), NP, ((1000, 0.60), (2000, 0.90)), 1, 1, 1)
+    q_ast = -1000 + (1000 ** 2 + 6e6) ** 0.5
+    esperado = (q_ast / 60000) * (120 - 0.02 * q_ast) / (0.3 + 0.0003 * q_ast)
+    assert esperado == pytest.approx(3.0094, abs=1e-4)
+    p = b.potencia_eje_max_kw(x)
+    assert p == pytest.approx(esperado, rel=1e-9)
+    assert p > max((1000 / 60000) * 100 / 0.6, (2000 / 60000) * 80 / 0.9)    # mayor que ambos extremos (2,78 y 2,96)
+
+
+def test_potencia_usa_los_quiebres_de_la_eficiencia_712():
+    """Un quiebre que solo está en la curva de eficiencia también delimita un tramo."""
+    x = b.Bomba("X", 1000, 400, ((0, 500), (2000, 300)), NP, ((0, 0.2), (500, 0.75), (2000, 0.5)), 1, 1, 1)
+    fino = max((q / 60000) * (500 - 0.1 * q) / (0.2 + 0.0011 * q if q <= 500 else 0.75 - (0.25 / 1500) * (q - 500))
+               for q in [i * 0.5 for i in range(1, 4001)])
+    assert b.potencia_eje_max_kw(x) >= fino - 1e-9
+
+
+def test_eficiencia_que_no_cubre_el_caudal_de_diseno_712():
+    x = b.Bomba("X", 1000, 500, ((0, 600), (1000, 500), (1500, 340)), NP, ((200, 0.4), (900, 0.7)), 1, 1, 1)
+    v = b.verificar_bomba(x, 1000, 450, _succ(), C)
+    assert not v.cumple and any("eficiencia no cubre" in m for m in v.motivos)
+
+
+@pytest.mark.parametrize("curva", [((0, 600), (1000, float("nan"))), ((0, 600), (1000, float("inf"))), ((0, 600), (1000, -5))])
+def test_curvas_no_finitas_se_rechazan(curva):
+    with pytest.raises(ValueError, match="no finito"):
+        b.Bomba("X", 1000, 500, curva, NP, EF, 1, 1, 1)
+
+
+def test_eficiencia_en_porcentaje_se_rechaza():
+    with pytest.raises(ValueError, match="fracción"):
+        b.Bomba("X", 1000, 500, ((0, 600), (1000, 500)), NP, ((200, 40), (1000, 70)), 1, 1, 1)

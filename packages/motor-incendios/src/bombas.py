@@ -69,6 +69,16 @@ class Bomba:
                 raise ValueError(f"{self.id}: curva sin ordenar o con menos de 2 puntos")
         if self.curva_kpa[0][0] != 0:
             raise ValueError(f"{self.id}: la curva debe empezar en Q = 0 (cierre)")
+        for c in (self.curva_kpa, self.npshr_m, self.eficiencia):
+            for q, y in c:
+                if not (math.isfinite(q) and math.isfinite(y)) or q < 0 or y < 0:
+                    raise ValueError(f"{self.id}: punto de curva no finito o negativo ({q!r}, {y!r})")
+        if any(eta > 1 for _, eta in self.eficiencia):
+            raise ValueError(f"{self.id}: eficiencia > 1 (declárela como fracción, no en %)")
+        for nombre in ("q_nominal_lpm", "p_nominal_kpa", "largo_m", "ancho_m"):
+            x = getattr(self, nombre)
+            if not math.isfinite(x) or x <= 0:
+                raise ValueError(f"{self.id}: {nombre} debe ser finito y > 0")
 
 
 @dataclass(frozen=True)
@@ -119,6 +129,46 @@ class Verificacion:
     motor_kw: Optional[float] = None
 
 
+def potencia_eje_max_kw(b: Bomba) -> Optional[float]:
+    """Máximo de P(Q) = Q·ΔP(Q)/η(Q) sobre el tramo de curva con datos de eficiencia (#712).
+
+    Con la interpolación lineal del propio motor, en cada intervalo entre puntos de quiebre de AMBAS curvas
+    ΔP = p0 + p1·Q y η = e0 + e1·Q, así que P(Q) es racional y puede tener el máximo DENTRO del intervalo:
+    dP/dQ = 0  ⇔  p1·e1·Q² + 2·p1·e0·Q + p0·e0 = 0. Se evalúan los extremos y las raíces que caen dentro.
+    Antes solo se evaluaban los puntos de la curva de presión, y el máximo interior quedaba por fuera."""
+    qmin = max(b.curva_kpa[0][0], b.eficiencia[0][0])
+    qmax = min(b.curva_kpa[-1][0], b.eficiencia[-1][0])
+    if qmax <= qmin:
+        return None
+    quiebres = sorted({q for q, _ in (*b.curva_kpa, *b.eficiencia) if qmin <= q <= qmax} | {qmin, qmax})
+
+    def pot(q: float) -> Optional[float]:
+        dp, eta = _interp(list(b.curva_kpa), q), _interp(list(b.eficiencia), q)
+        if dp is None or eta is None or eta <= 0:
+            return None
+        return (q / 60000.0) * dp / eta
+
+    candidatos = list(quiebres)
+    for qa, qb in zip(quiebres, quiebres[1:]):
+        if qb - qa <= 1e-12:
+            continue
+        pa, pb = _interp(list(b.curva_kpa), qa), _interp(list(b.curva_kpa), qb)
+        ea, eb = _interp(list(b.eficiencia), qa), _interp(list(b.eficiencia), qb)
+        p1, e1 = (pb - pa) / (qb - qa), (eb - ea) / (qb - qa)
+        p0, e0 = pa - p1 * qa, ea - e1 * qa
+        a2, a1, a0 = p1 * e1, 2 * p1 * e0, p0 * e0
+        if abs(a2) > 1e-15:
+            disc = a1 * a1 - 4 * a2 * a0
+            raices = [] if disc < 0 else [(-a1 + sg * math.sqrt(disc)) / (2 * a2) for sg in (1, -1)]
+        elif abs(a1) > 1e-15:
+            raices = [-a0 / a1]
+        else:
+            raices = []
+        candidatos += [r for r in raices if qa < r < qb]
+    pots = [x for x in (pot(q) for q in candidatos) if x is not None]
+    return max(pots) if pots else None
+
+
 def npsh_disponible_m(s: Succion, q_lpm: float) -> float:
     hf_m = h.perdida_hw_kpa(q_lpm, s.tuberia.d_int_m, s.tuberia.c_hw, s.largo_m) / G
     return (presion_atmosferica_kpa(s.altitud_m) - presion_vapor_kpa(s.temperatura_c)) / G \
@@ -152,12 +202,9 @@ def verificar_bomba(b: Bomba, q_d: float, p_d: float, s: Succion, c: CriteriosBo
         v.npsha_m[fr], v.npshr_m[fr] = a, rq
         if rq is None or a < rq + c.margen_npsh_m - 1e-9:
             v.motivos.append(f"NPSH a {fr:.2f}·Q_nom: disponible {a:.2f} m < requerido {rq} + margen {c.margen_npsh_m}")
-    # Potencia máxima en el eje sobre el tramo de curva con datos de eficiencia (sin sobrecarga en ese rango).
-    qmax = min(b.curva_kpa[-1][0], b.eficiencia[-1][0])
-    qs = [q for q, _ in b.curva_kpa if b.eficiencia[0][0] <= q <= qmax] + [qmax]
-    pots = [(q / 60000.0) * _interp(list(b.curva_kpa), q) / _interp(list(b.eficiencia), q) for q in qs
-            if _interp(list(b.eficiencia), q)]
-    v.p_eje_max_kw = max(pots) if pots else None
+    if not b.eficiencia[0][0] - 1e-9 <= q_d <= b.eficiencia[-1][0] + 1e-9:
+        v.motivos.append(f"la curva de eficiencia no cubre Q_diseño = {q_d:.0f} L/min: la potencia no se puede acotar")
+    v.p_eje_max_kw = potencia_eje_max_kw(b)
     if v.p_eje_max_kw is not None:
         req = v.p_eje_max_kw * c.factor_servicio
         v.motor_kw = next((m for m in sorted(c.motores_kw) if m >= req - 1e-9), None)
