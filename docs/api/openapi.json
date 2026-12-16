@@ -879,6 +879,32 @@
     "title": "AletaSinPestana",
     "type": "object"
    },
+   "AmplificacionTorsional": {
+    "additionalProperties": false,
+    "properties": {
+     "x": {
+      "description": "Ax por piso para la fuerza en X (A.3.6-2)",
+      "items": {
+       "type": "number"
+      },
+      "title": "X",
+      "type": "array"
+     },
+     "y": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Y",
+      "type": "array"
+     }
+    },
+    "required": [
+     "x",
+     "y"
+    ],
+    "title": "AmplificacionTorsional",
+    "type": "object"
+   },
    "AnalisisAditivoMineralInput": {
     "properties": {
      "al2o3_porcentaje": {
@@ -5364,6 +5390,61 @@
     "title": "DimensionesPrefabricadoInput",
     "type": "object"
    },
+   "DireccionEspectral": {
+    "additionalProperties": false,
+    "properties": {
+     "Vs_kn": {
+      "title": "Vs Kn",
+      "type": "number"
+     },
+     "Vt_sin_ajuste_kn": {
+      "title": "Vt Sin Ajuste Kn",
+      "type": "number"
+     },
+     "factor_ajuste": {
+      "description": "máx(1; 0,80 o 0,90·Vs/Vt), A.5.4.5",
+      "title": "Factor Ajuste",
+      "type": "number"
+     },
+     "pisos": {
+      "items": {
+       "$ref": "#/components/schemas/FilaPisoEspectral"
+      },
+      "title": "Pisos",
+      "type": "array"
+     },
+     "razon_Vt_Vs": {
+      "title": "Razon Vt Vs",
+      "type": "number"
+     }
+    },
+    "required": [
+     "Vt_sin_ajuste_kn",
+     "Vs_kn",
+     "razon_Vt_Vs",
+     "factor_ajuste",
+     "pisos"
+    ],
+    "title": "DireccionEspectral",
+    "type": "object"
+   },
+   "DireccionesEspectral": {
+    "additionalProperties": false,
+    "properties": {
+     "x": {
+      "$ref": "#/components/schemas/DireccionEspectral"
+     },
+     "y": {
+      "$ref": "#/components/schemas/DireccionEspectral"
+     }
+    },
+    "required": [
+     "x",
+     "y"
+    ],
+    "title": "DireccionesEspectral",
+    "type": "object"
+   },
    "DisenoGeometricoRequest": {
     "properties": {
      "ancho_carril": {
@@ -5691,6 +5772,98 @@
      "sospecha_asbesto"
     ],
     "title": "EdificacionSalida",
+    "type": "object"
+   },
+   "Elemento3DIn": {
+    "properties": {
+     "A": {
+      "description": "m²",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "A",
+      "type": "number"
+     },
+     "E": {
+      "description": "kN/m²",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000000.0,
+      "title": "E",
+      "type": "number"
+     },
+     "G": {
+      "description": "kN/m²",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000000.0,
+      "title": "G",
+      "type": "number"
+     },
+     "Iy": {
+      "description": "m⁴",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000.0,
+      "title": "Iy",
+      "type": "number"
+     },
+     "Iz": {
+      "description": "m⁴",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000.0,
+      "title": "Iz",
+      "type": "number"
+     },
+     "J": {
+      "description": "m⁴",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000.0,
+      "title": "J",
+      "type": "number"
+     },
+     "eje_ref": {
+      "anyOf": [
+       {
+        "maxItems": 3,
+        "minItems": 3,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Eje Ref"
+     },
+     "i": {
+      "minimum": 0.0,
+      "title": "I",
+      "type": "integer"
+     },
+     "j": {
+      "minimum": 0.0,
+      "title": "J",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "i",
+     "j",
+     "E",
+     "G",
+     "A",
+     "Iy",
+     "Iz",
+     "J"
+    ],
+    "title": "Elemento3DIn",
     "type": "object"
    },
    "ElementoDeclarado": {
@@ -7691,6 +7864,186 @@
      "fuente"
     ],
     "title": "FestivosColombia",
+    "type": "object"
+   },
+   "FilaDeriva3D": {
+    "additionalProperties": false,
+    "properties": {
+     "Qi": {
+      "description": "Índice de estabilidad A.6.2-2",
+      "title": "Qi",
+      "type": "number"
+     },
+     "caso": {
+      "description": "Ex+e, Ex-e, Ey+e o Ey-e: dirección de la fuerza y lado al que se corre la masa (±5 %)",
+      "title": "Caso",
+      "type": "string"
+     },
+     "deriva_cm_m": {
+      "description": "Deriva del centro de masa, sin P-Δ",
+      "title": "Deriva Cm M",
+      "type": "number"
+     },
+     "deriva_m": {
+      "description": "Deriva de piso evaluada con la regla de `regla`, incluida δpd",
+      "title": "Deriva M",
+      "type": "number"
+     },
+     "deriva_p_delta_m": {
+      "title": "Deriva P Delta M",
+      "type": "number"
+     },
+     "deriva_relativa": {
+      "description": "factor de fisuración × deriva / hpi",
+      "title": "Deriva Relativa",
+      "type": "number"
+     },
+     "factor_fuerzas_p_delta": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "1/(1−Qi) de A.6.2.3.2; null si Qi > 0,30",
+      "title": "Factor Fuerzas P Delta"
+     },
+     "p_delta": {
+      "enum": [
+       "no",
+       "incluido",
+       "inestable"
+      ],
+      "title": "P Delta",
+      "type": "string"
+     },
+     "piso": {
+      "title": "Piso",
+      "type": "string"
+     },
+     "regla": {
+      "title": "Regla",
+      "type": "string"
+     },
+     "uso_limite": {
+      "description": "deriva_relativa / límite de la Tabla A.6.4-1",
+      "title": "Uso Limite",
+      "type": "number"
+     }
+    },
+    "required": [
+     "caso",
+     "piso",
+     "deriva_m",
+     "deriva_cm_m",
+     "deriva_relativa",
+     "uso_limite",
+     "regla",
+     "Qi",
+     "deriva_p_delta_m",
+     "factor_fuerzas_p_delta",
+     "p_delta"
+    ],
+    "title": "FilaDeriva3D",
+    "type": "object"
+   },
+   "FilaPisoEspectral": {
+    "additionalProperties": false,
+    "properties": {
+     "Qi": {
+      "title": "Qi",
+      "type": "number"
+     },
+     "altura_entrepiso_m": {
+      "title": "Altura Entrepiso M",
+      "type": "number"
+     },
+     "carga_vertical_acumulada_kn": {
+      "title": "Carga Vertical Acumulada Kn",
+      "type": "number"
+     },
+     "caso_Qi": {
+      "description": "Variante torsional que gobierna Qi: centro, cm+x, cm-x, cm+y o cm-y",
+      "title": "Caso Qi",
+      "type": "string"
+     },
+     "cortante_caso_Qi_kn": {
+      "title": "Cortante Caso Qi Kn",
+      "type": "number"
+     },
+     "cortante_kn": {
+      "title": "Cortante Kn",
+      "type": "number"
+     },
+     "deriva_cm_caso_Qi_m": {
+      "title": "Deriva Cm Caso Qi M",
+      "type": "number"
+     },
+     "deriva_cm_m": {
+      "title": "Deriva Cm M",
+      "type": "number"
+     },
+     "deriva_p_delta_m": {
+      "title": "Deriva P Delta M",
+      "type": "number"
+     },
+     "deriva_punto_m": {
+      "title": "Deriva Punto M",
+      "type": "number"
+     },
+     "factor_fuerzas_p_delta": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Factor Fuerzas P Delta"
+     },
+     "p_delta": {
+      "enum": [
+       "no",
+       "incluido",
+       "inestable"
+      ],
+      "title": "P Delta",
+      "type": "string"
+     },
+     "piso": {
+      "title": "Piso",
+      "type": "string"
+     },
+     "uso_limite_cm": {
+      "title": "Uso Limite Cm",
+      "type": "number"
+     },
+     "uso_limite_punto": {
+      "title": "Uso Limite Punto",
+      "type": "number"
+     }
+    },
+    "required": [
+     "piso",
+     "deriva_cm_m",
+     "deriva_punto_m",
+     "cortante_kn",
+     "Qi",
+     "deriva_p_delta_m",
+     "caso_Qi",
+     "deriva_cm_caso_Qi_m",
+     "cortante_caso_Qi_kn",
+     "carga_vertical_acumulada_kn",
+     "altura_entrepiso_m",
+     "factor_fuerzas_p_delta",
+     "p_delta",
+     "uso_limite_cm",
+     "uso_limite_punto"
+    ],
+    "title": "FilaPisoEspectral",
     "type": "object"
    },
    "FilaPortafolio": {
@@ -12677,6 +13030,38 @@
     "title": "PerfilC",
     "type": "object"
    },
+   "PeriodoDireccion": {
+    "additionalProperties": false,
+    "properties": {
+     "CuTa_s": {
+      "title": "Cuta S",
+      "type": "number"
+     },
+     "T_modelo_s": {
+      "description": "Periodo del modo con mayor masa efectiva en la dirección",
+      "title": "T Modelo S",
+      "type": "number"
+     },
+     "T_usado_s": {
+      "description": "mín(T del modelo, Cu·Ta), A.4.2.1",
+      "title": "T Usado S",
+      "type": "number"
+     },
+     "Ta_s": {
+      "description": "Periodo aproximado A.4.2-3",
+      "title": "Ta S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "T_modelo_s",
+     "Ta_s",
+     "CuTa_s",
+     "T_usado_s"
+    ],
+    "title": "PeriodoDireccion",
+    "type": "object"
+   },
    "PestanaComprimida": {
     "additionalProperties": false,
     "properties": {
@@ -12724,6 +13109,83 @@
      "deriva_permitida"
     ],
     "title": "PisoEvaluado",
+    "type": "object"
+   },
+   "PisoIn": {
+    "properties": {
+     "altura_entrepiso_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Altura Entrepiso M",
+      "type": "number"
+     },
+     "carga_vertical_kn": {
+      "maximum": 100000000.0,
+      "minimum": 0.0,
+      "title": "Carga Vertical Kn",
+      "type": "number"
+     },
+     "dim_x_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Dim X M",
+      "type": "number"
+     },
+     "dim_y_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Dim Y M",
+      "type": "number"
+     },
+     "fs_x_kn": {
+      "description": "Fuerza sísmica del piso Fs (sin dividir por R)",
+      "maximum": 100000000.0,
+      "minimum": 0.0,
+      "title": "Fs X Kn",
+      "type": "number"
+     },
+     "fs_y_kn": {
+      "maximum": 100000000.0,
+      "minimum": 0.0,
+      "title": "Fs Y Kn",
+      "type": "number"
+     },
+     "nodos": {
+      "items": {
+       "type": "integer"
+      },
+      "minItems": 1,
+      "title": "Nodos",
+      "type": "array"
+     },
+     "nombre": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Nombre",
+      "type": "string"
+     },
+     "x_cm": {
+      "title": "X Cm",
+      "type": "number"
+     },
+     "y_cm": {
+      "title": "Y Cm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nombre",
+     "nodos",
+     "x_cm",
+     "y_cm",
+     "altura_entrepiso_m",
+     "dim_x_m",
+     "dim_y_m",
+     "carga_vertical_kn",
+     "fs_x_kn",
+     "fs_y_kn"
+    ],
+    "title": "PisoIn",
     "type": "object"
    },
    "PlantaCandidata": {
@@ -14668,6 +15130,28 @@
     "title": "ResistenciaParaMotores",
     "type": "object"
    },
+   "RespuestaEspectral3D": {
+    "additionalProperties": false,
+    "properties": {
+     "espectral": {
+      "$ref": "#/components/schemas/ResultadoEspectral3D"
+     },
+     "fhe_referencia": {
+      "$ref": "#/components/schemas/ResultadoFHE3D",
+      "description": "FHE con las Fs del periodo usado, para comparar (A.5.4.5)"
+     },
+     "modal": {
+      "$ref": "#/components/schemas/ResultadoModal3D"
+     }
+    },
+    "required": [
+     "modal",
+     "espectral",
+     "fhe_referencia"
+    ],
+    "title": "RespuestaEspectral3D",
+    "type": "object"
+   },
    "ResultadoAbrasionInput": {
     "properties": {
      "longitud_huella_1_mm": {
@@ -15500,6 +15984,58 @@
     "title": "ResultadoElementosCurva",
     "type": "object"
    },
+   "ResultadoEspectral3D": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorEspectral3D"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoEspectral3D",
+    "type": "object"
+   },
    "ResultadoEvaluacionExistente": {
     "properties": {
      "advertencias": {
@@ -15550,6 +16086,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoEvaluacionExistente",
+    "type": "object"
+   },
+   "ResultadoFHE3D": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorFHE3D"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoFHE3D",
     "type": "object"
    },
    "ResultadoFlexion": {
@@ -15862,6 +16450,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoLosaUnaDireccion",
+    "type": "object"
+   },
+   "ResultadoModal3D": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorModal3D"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoModal3D",
     "type": "object"
    },
    "ResultadoMonteCarlo": {
@@ -17862,6 +18502,62 @@
     "title": "SitioRequest",
     "type": "object"
    },
+   "SitioSismico": {
+    "properties": {
+     "aa": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.6,
+      "title": "Aa",
+      "type": "number"
+     },
+     "av": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.6,
+      "title": "Av",
+      "type": "number"
+     },
+     "grupo_uso": {
+      "enum": [
+       "I",
+       "II",
+       "III",
+       "IV"
+      ],
+      "title": "Grupo Uso",
+      "type": "string"
+     },
+     "perfil": {
+      "enum": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ],
+      "title": "Perfil",
+      "type": "string"
+     },
+     "sistema_periodo": {
+      "enum": [
+       "porticos_concreto",
+       "porticos_acero",
+       "arriostrados_excentricos",
+       "muros"
+      ],
+      "title": "Sistema Periodo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "aa",
+     "av",
+     "perfil",
+     "grupo_uso",
+     "sistema_periodo"
+    ],
+    "title": "SitioSismico",
+    "type": "object"
+   },
    "SlumpInput": {
     "properties": {
      "hora_toma": {
@@ -19421,6 +20117,145 @@
      "h_mm"
     ],
     "title": "SolicitudDisenoIntegral",
+    "type": "object"
+   },
+   "SolicitudEdificio3D": {
+    "properties": {
+     "apoyos": {
+      "additionalProperties": {
+       "maxItems": 6,
+       "minItems": 6,
+       "prefixItems": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Apoyos",
+      "type": "object"
+     },
+     "elementos": {
+      "items": {
+       "$ref": "#/components/schemas/Elemento3DIn"
+      },
+      "maxItems": 40000,
+      "minItems": 1,
+      "title": "Elementos",
+      "type": "array"
+     },
+     "nodos": {
+      "items": {
+       "maxItems": 3,
+       "minItems": 3,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 20000,
+      "minItems": 2,
+      "title": "Nodos",
+      "type": "array"
+     },
+     "particiones_acomodan_deriva": {
+      "default": false,
+      "description": "A.6.4.1.5: solo en edificaciones de un piso, el ingeniero declara que muros, particiones y cielorrasos se diseñan para acomodar la deriva; sin esa declaración se aplica el límite",
+      "title": "Particiones Acomodan Deriva",
+      "type": "boolean"
+     },
+     "pisos": {
+      "description": "De abajo hacia arriba",
+      "items": {
+       "$ref": "#/components/schemas/PisoIn"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Pisos",
+      "type": "array"
+     },
+     "secciones_fisuradas": {
+      "description": "A.6.4.1.1: si las inercias ya están fisuradas, deriva × 0,7",
+      "title": "Secciones Fisuradas",
+      "type": "boolean"
+     },
+     "sistema_deriva": {
+      "description": "Tabla A.6.4-1: 'general' = concreto, acero, madera o mampostería que falla por flexión",
+      "enum": [
+       "general",
+       "mamposteria_cortante"
+      ],
+      "title": "Sistema Deriva",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nodos",
+     "elementos",
+     "apoyos",
+     "pisos",
+     "sistema_deriva",
+     "secciones_fisuradas"
+    ],
+    "title": "SolicitudEdificio3D",
+    "type": "object"
+   },
+   "SolicitudEspectral3D": {
+    "properties": {
+     "deriva_con_I_unitario": {
+      "description": "A.6.2.1.2: para grupos II-IV se permite I = 1,0 en las fuerzas de deriva",
+      "title": "Deriva Con I Unitario",
+      "type": "boolean"
+     },
+     "edificio": {
+      "$ref": "#/components/schemas/SolicitudEdificio3D",
+      "description": "fs_x_kn/fs_y_kn se ignoran: se recalculan con el periodo del modelo"
+     },
+     "otras_irregularidades": {
+      "description": "Irregularidades en altura o en planta distintas de la torsional (Tabla A.3-6/A.3-7)",
+      "title": "Otras Irregularidades",
+      "type": "boolean"
+     },
+     "sitio": {
+      "$ref": "#/components/schemas/SitioSismico"
+     },
+     "torsion_accidental": {
+      "description": "A.3.6.7: opcional en análisis dinámico; se modela corriendo el centro de masa ±5 %",
+      "title": "Torsion Accidental",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "edificio",
+     "sitio",
+     "otras_irregularidades",
+     "torsion_accidental",
+     "deriva_con_I_unitario"
+    ],
+    "title": "SolicitudEspectral3D",
     "type": "object"
    },
    "SolicitudEvaluacionExistente": {
@@ -24238,6 +25073,81 @@
     "title": "ValorElementosCurva",
     "type": "object"
    },
+   "ValorEspectral3D": {
+    "additionalProperties": false,
+    "properties": {
+     "Qi_max": {
+      "title": "Qi Max",
+      "type": "number"
+     },
+     "cumple_deriva": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null si algún Qi > 0,30: la deriva queda NO VERIFICADA",
+      "title": "Cumple Deriva"
+     },
+     "direcciones": {
+      "$ref": "#/components/schemas/DireccionesEspectral"
+     },
+     "estado_p_delta": {
+      "enum": [
+       "no_requerido",
+       "incluido",
+       "inestable_no_verificado"
+      ],
+      "title": "Estado P Delta",
+      "type": "string"
+     },
+     "factor_fisuradas": {
+      "title": "Factor Fisuradas",
+      "type": "number"
+     },
+     "limite_deriva": {
+      "title": "Limite Deriva",
+      "type": "number"
+     },
+     "regla_deriva": {
+      "title": "Regla Deriva",
+      "type": "string"
+     },
+     "regularidad": {
+      "enum": [
+       "regular",
+       "irregular"
+      ],
+      "title": "Regularidad",
+      "type": "string"
+     },
+     "torsion_accidental": {
+      "title": "Torsion Accidental",
+      "type": "boolean"
+     },
+     "uso_max_limite": {
+      "title": "Uso Max Limite",
+      "type": "number"
+     }
+    },
+    "required": [
+     "direcciones",
+     "torsion_accidental",
+     "limite_deriva",
+     "factor_fisuradas",
+     "Qi_max",
+     "regularidad",
+     "uso_max_limite",
+     "cumple_deriva",
+     "estado_p_delta",
+     "regla_deriva"
+    ],
+    "title": "ValorEspectral3D",
+    "type": "object"
+   },
    "ValorEvaluacionExistente": {
     "additionalProperties": false,
     "properties": {
@@ -24397,6 +25307,100 @@
      "indices_dentro_del_limite"
     ],
     "title": "ValorEvaluacionExistente",
+    "type": "object"
+   },
+   "ValorFHE3D": {
+    "additionalProperties": false,
+    "properties": {
+     "Ax": {
+      "$ref": "#/components/schemas/AmplificacionTorsional"
+     },
+     "Qi_max": {
+      "title": "Qi Max",
+      "type": "number"
+     },
+     "cumple_deriva": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null si algún Qi > 0,30: la deriva queda NO VERIFICADA",
+      "title": "Cumple Deriva"
+     },
+     "derivas": {
+      "items": {
+       "$ref": "#/components/schemas/FilaDeriva3D"
+      },
+      "title": "Derivas",
+      "type": "array"
+     },
+     "estado_p_delta": {
+      "enum": [
+       "no_requerido",
+       "incluido",
+       "inestable_no_verificado"
+      ],
+      "title": "Estado P Delta",
+      "type": "string"
+     },
+     "factor_fisuradas": {
+      "title": "Factor Fisuradas",
+      "type": "number"
+     },
+     "irregularidad_torsional": {
+      "enum": [
+       "ninguna",
+       "1aP",
+       "1bP"
+      ],
+      "title": "Irregularidad Torsional",
+      "type": "string"
+     },
+     "iteraciones_Ax": {
+      "title": "Iteraciones Ax",
+      "type": "integer"
+     },
+     "limite_deriva": {
+      "title": "Limite Deriva",
+      "type": "number"
+     },
+     "razon_torsional_max": {
+      "title": "Razon Torsional Max",
+      "type": "number"
+     },
+     "sin_limite_un_piso": {
+      "title": "Sin Limite Un Piso",
+      "type": "boolean"
+     },
+     "un_piso": {
+      "title": "Un Piso",
+      "type": "boolean"
+     },
+     "uso_max_limite": {
+      "title": "Uso Max Limite",
+      "type": "number"
+     }
+    },
+    "required": [
+     "derivas",
+     "uso_max_limite",
+     "cumple_deriva",
+     "estado_p_delta",
+     "sin_limite_un_piso",
+     "un_piso",
+     "limite_deriva",
+     "factor_fisuradas",
+     "irregularidad_torsional",
+     "razon_torsional_max",
+     "Ax",
+     "iteraciones_Ax",
+     "Qi_max"
+    ],
+    "title": "ValorFHE3D",
     "type": "object"
    },
    "ValorFlexion": {
@@ -24841,6 +25845,36 @@
      "cortantes"
     ],
     "title": "ValorLosaUnaDireccion",
+    "type": "object"
+   },
+   "ValorModal3D": {
+    "additionalProperties": false,
+    "properties": {
+     "masa_participante": {
+      "$ref": "#/components/schemas/XY",
+      "description": "Fracción acumulada de la masa en cada dirección (A.5.4.2: ≥ 0,90)"
+     },
+     "periodo_por_direccion": {
+      "items": {
+       "$ref": "#/components/schemas/PeriodoDireccion"
+      },
+      "title": "Periodo Por Direccion",
+      "type": "array"
+     },
+     "periodos_s": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Periodos S",
+      "type": "array"
+     }
+    },
+    "required": [
+     "periodos_s",
+     "masa_participante",
+     "periodo_por_direccion"
+    ],
+    "title": "ValorModal3D",
     "type": "object"
    },
    "ValorMonteCarlo": {
@@ -26359,6 +27393,25 @@
     "title": "VerticeEntrada",
     "type": "object"
    },
+   "XY": {
+    "additionalProperties": false,
+    "properties": {
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y"
+    ],
+    "title": "XY",
+    "type": "object"
+   },
    "ZonaIncendio": {
     "description": "Tipo de zona servida, para determinar el número de hidrantes en uso\nsimultáneo exigido por el Art. 70 de la Res. 0330/2017.",
     "enum": [
@@ -26897,6 +27950,90 @@
     "summary": "Amenaza Sismica Municipio",
     "tags": [
      "GeoPot"
+    ]
+   }
+  },
+  "/analisis/edificio-3d/espectral": {
+   "post": {
+    "description": "El espectro se arma con A.2.6 desde Aa, Av, el perfil y el grupo de uso; Vs usa T = mín(T del modelo, Cu·Ta).",
+    "operationId": "endpoint_edificio_3d_espectral_analisis_edificio_3d_espectral_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEspectral3D"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RespuestaEspectral3D"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edificio 3D por análisis dinámico elástico espectral (A.5.4): modos, ajuste A.5.4.5 y derivas",
+    "tags": [
+     "Análisis estructural"
+    ]
+   }
+  },
+  "/analisis/edificio-3d/fhe": {
+   "post": {
+    "description": "Las fuerzas Fs de cada piso (A.4.3, sin dividir por R) las calcula el llamador, por ejemplo con /geopot.",
+    "operationId": "endpoint_edificio_3d_fhe_analisis_edificio_3d_fhe_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEdificio3D"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFHE3D"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edificio 3D por fuerza horizontal equivalente: torsión accidental, irregularidad torsional y derivas",
+    "tags": [
+     "Análisis estructural"
     ]
    }
   },
@@ -31490,6 +32627,90 @@
     "summary": "Amenaza Sismica Municipio",
     "tags": [
      "GeoPot"
+    ]
+   }
+  },
+  "/v1/analisis/edificio-3d/espectral": {
+   "post": {
+    "description": "El espectro se arma con A.2.6 desde Aa, Av, el perfil y el grupo de uso; Vs usa T = mín(T del modelo, Cu·Ta).",
+    "operationId": "endpoint_edificio_3d_espectral_v1_analisis_edificio_3d_espectral_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEspectral3D"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RespuestaEspectral3D"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edificio 3D por análisis dinámico elástico espectral (A.5.4): modos, ajuste A.5.4.5 y derivas",
+    "tags": [
+     "Análisis estructural"
+    ]
+   }
+  },
+  "/v1/analisis/edificio-3d/fhe": {
+   "post": {
+    "description": "Las fuerzas Fs de cada piso (A.4.3, sin dividir por R) las calcula el llamador, por ejemplo con /geopot.",
+    "operationId": "endpoint_edificio_3d_fhe_v1_analisis_edificio_3d_fhe_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEdificio3D"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFHE3D"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edificio 3D por fuerza horizontal equivalente: torsión accidental, irregularidad torsional y derivas",
+    "tags": [
+     "Análisis estructural"
     ]
    }
   },

@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 146 |
-| Con esquema de salida declarado | 112 |
+| Endpoints (sin contar la copia en `/v1`) | 148 |
+| Con esquema de salida declarado | 114 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -28,7 +28,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | APU | 5 | 3 |
 | Acero formado en frío | 9 | 9 |
 | Admin | 2 | 0 |
-| Análisis estructural | 3 | 1 |
+| Análisis estructural | 5 | 3 |
 | AquAI | 19 | 19 |
 | Cargas | 3 | 3 |
 | Concreto y excavación | 8 | 5 |
@@ -90,6 +90,8 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/analisis/edificio-3d/espectral` | SolicitudEspectral3D | RespuestaEspectral3D | Edificio 3D por análisis dinámico elástico espectral (A.5.4): modos, ajuste A.5.4.5 y derivas |
+| POST | `/analisis/edificio-3d/fhe` | SolicitudEdificio3D | ResultadoFHE3D | Edificio 3D por fuerza horizontal equivalente: torsión accidental, irregularidad torsional y derivas |
 | POST | `/analisis/portico` | SolicitudPortico | — | Pórtico plano por rigidez directa |
 | POST | `/analisis/r-piso` | SolicitudRPiso | VerificacionRPiso | Indicador R_piso: ¿el diafragma rígido equivocará en 5 % o más? (CANDIDATA, tamizaje) |
 | GET | `/analisis/salud` | — | — | Salud |
