@@ -805,12 +805,16 @@ class MuestraPrefabricado:
     referencia_normativa: str = "NTC 4024"
 @dataclass
 class ResultadoVerificacionNTC4024:
-    """Resultado de la verificación de cumplimiento de NTC 4024"""
+    """Resultado de NTC 4024 (#970): `cumple` cubre SOLO muestreo y registro de ensayos (método). La conformidad del
+    producto la da su norma de producto y aquí no se evalúa (conformidad_producto None)."""
     muestra: str
     cumple: bool
     requisitos: List[Dict[str, Any]]
     mensaje: str
     timestamp: str
+    alcance: str = "muestreo_y_registro_de_ensayos"
+    conformidad_producto: Optional[bool] = None
+    nota_conformidad: str = ""
 # ============================================================================
 # 3. BASE DE CONOCIMIENTO - NTC 4024 (CAG)
 # ============================================================================
@@ -882,6 +886,14 @@ class ConocimientoNTC4024:
 # ============================================================================
 # 4. MOTOR DE VERIFICACIÓN - NTC 4024
 # ============================================================================
+NOTA_CONFORMIDAD_4024 = (
+    "NTC 4024 fija el muestreo y los métodos de ensayo; no contiene criterios de aceptación del producto. Los valores de "
+    "compresión, absorción, densidad y humedad, y las tolerancias dimensionales, se comparan con la norma de producto "
+    "aplicable (p. ej. NTC 4026 mampostería, NTC 2017 adoquines) y la especificación del proyecto: eso no se evalúa aquí "
+    "(#970). Tampoco se verifica el procedimiento de ensayo, el laboratorio ni la fecha de cada ensayo."
+)
+
+
 class MotorVerificacionNTC4024:
     """
     Motor de verificación de cumplimiento de la NTC 4024
@@ -906,15 +918,17 @@ class MotorVerificacionNTC4024:
         no_cumple = [r for r in requisitos if r.get("cumple") is False]
         sin_evidencia = [r for r in requisitos if r.get("estado") == "no_evaluado"]
         cumple = len(no_cumple) == 0
-        mensaje = "La muestra cumple con los requisitos de la NTC 4024" if cumple else \
-                  f"La muestra no cumple con {len(no_cumple)} requisito(s) de la NTC 4024"
+        mensaje = ("Muestreo y registro de ensayos completos según NTC 4024 (método). La conformidad del producto no se "
+                   "evalúa" if cumple else
+                   f"Muestreo o registro de ensayos incompleto: {len(no_cumple)} requisito(s) de la NTC 4024 sin cumplir")
         mensaje = _ajustar_mensaje(mensaje, no_cumple, sin_evidencia)
         return ResultadoVerificacionNTC4024(
             muestra=muestra.nombre,
             cumple=cumple,
             requisitos=requisitos,
             mensaje=mensaje,
-            timestamp=datetime.now().isoformat()
+            timestamp=datetime.now().isoformat(),
+            nota_conformidad=NOTA_CONFORMIDAD_4024,
         )
     def _verificar_tipo(self, muestra: MuestraPrefabricado) -> Dict[str, Any]:
         """Verifica que el tipo de prefabricado sea válido"""
@@ -979,12 +993,13 @@ class MotorVerificacionNTC4024:
         faltantes = [e for e in ensayos_requeridos if e not in ensayos_realizados]
         cumple = len(faltantes) == 0
         return {
-            "parametro": "Ensayos realizados",
+            "parametro": "Ensayos con resultado registrado",
             "realizados": ensayos_realizados,
             "requeridos": ensayos_requeridos,
             "faltantes": faltantes,
             "cumple": cumple,
-            "mensaje": f"Ensayos: {'completos' if cumple else 'faltan: ' + ', '.join(faltantes)}"
+            "mensaje": (f"Resultados registrados: {'completos' if cumple else 'faltan: ' + ', '.join(faltantes)}. "
+                        "Los valores no se comparan con criterios de aceptación (norma de producto, #970).")
         }
     def _verificar_dimensiones(self, muestra: MuestraPrefabricado) -> Dict[str, Any]:
         """Verifica que las dimensiones sean válidas"""
@@ -1000,14 +1015,15 @@ class MotorVerificacionNTC4024:
                 "mensaje": "Dimensiones inválidas (deben ser números finitos > 0)"
             }
         return {
-            "parametro": "Dimensiones",
+            "parametro": "Dimensiones registradas",
             "longitud_mm": dim.longitud_mm,
             "altura_mm": dim.altura_mm,
             "espesor_mm": dim.espesor_mm,
             "espesor_pared_mm": dim.espesor_pared_mm,
             "espesor_tabique_mm": dim.espesor_tabique_mm,
             "cumple": True,
-            "mensaje": f"Dimensiones válidas: L={dim.longitud_mm}mm, A={dim.altura_mm}mm, E={dim.espesor_mm}mm"
+            "mensaje": (f"Dimensiones registradas: L={dim.longitud_mm}mm, A={dim.altura_mm}mm, E={dim.espesor_mm}mm. Solo se "
+                        "comprueba que sean números > 0; las tolerancias son de la norma de producto (#970).")
         }
     def obtener_requisito_muestreo(self, parametro: str) -> Optional[Dict]:
         """Obtiene un requisito de muestreo específico"""

@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .topografia import EstandarNivelacion
 
@@ -172,6 +172,11 @@ class NTC4018Response(_VerificacionNTC):
 
 class NTC4024Response(_VerificacionNTC):
     muestra: str
+    alcance: Literal["muestreo_y_registro_de_ensayos"] = Field(
+        "muestreo_y_registro_de_ensayos", description="`cumple` cubre solo muestreo y registro de ensayos (#970)")
+    conformidad_producto: Optional[bool] = Field(
+        None, description="Siempre None: la aceptación del producto es de su norma de producto, no de NTC 4024")
+    nota_conformidad: str = ""
 
 
 class NTC4924Response(_VerificacionNTC):
