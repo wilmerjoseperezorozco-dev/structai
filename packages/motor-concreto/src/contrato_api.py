@@ -42,7 +42,7 @@ class SolicitudZapata(BaseModel):
     profundidad_desplante_m: MagnitudFinita = Field(..., gt=0)
     peso_unitario_relleno_kn_m3: MagnitudFinita = Field(..., gt=0)
     asentamiento_max_mm: MagnitudFinita = Field(..., gt=0)
-    ks_kn_m3: Optional[MagnitudFinita] = Field(..., description="Módulo de balasto; null = NO se verifica asentamiento (queda declarado)")
+    ks_kn_m3: Optional[MagnitudFinita] = Field(..., gt=0, description="Módulo de balasto > 0; null = NO se verifica asentamiento (queda declarado). Con valor, se verifica q_neta,máx/ks ≤ asentamiento_max_mm (#966)")
     fc_mpa: MagnitudFinita = Field(..., gt=0)
     fy_mpa: MagnitudFinita = Field(..., gt=0)
 
@@ -67,7 +67,7 @@ class SolicitudTalud(BaseModel):
 def disenar_zapata_contrato(s: SolicitudZapata) -> ResultadoMotor:
     suelo = Suelo(q_adm_kpa=s.q_adm_kpa, profundidad_desplante_m=s.profundidad_desplante_m,
                   peso_unitario_relleno_kn_m3=s.peso_unitario_relleno_kn_m3,
-                  ks_kn_m3=0.0 if s.ks_kn_m3 is None else s.ks_kn_m3, asentamiento_max_mm=s.asentamiento_max_mm)
+                  ks_kn_m3=s.ks_kn_m3, asentamiento_max_mm=s.asentamiento_max_mm)
     cargas = CargasZapata(P_serv=s.P_serv, P_u=s.P_u, Mx_serv=s.Mx_serv, My_serv=s.My_serv, Mx_u=s.Mx_u, My_u=s.My_u)
     sols = disenar(s.c1_mm, s.c2_mm, cargas, suelo, Materiales(fc=s.fc_mpa, fy=s.fy_mpa, fyt=s.fy_mpa), top=1)
     if not sols:
@@ -81,6 +81,10 @@ def disenar_zapata_contrato(s: SolicitudZapata) -> ResultadoMotor:
     supuestos = list(SUPUESTOS_ZAPATA)
     if s.ks_kn_m3 is None:
         supuestos.append("Asentamiento NO verificado: no se entregó ks (NSR-10 H.4.9 queda pendiente del estudio geotécnico).")
+    else:
+        supuestos.append("Asentamiento estimado por balasto (Winkler) con la presión neta máxima de servicio: q_neta/ks. "
+                         "Es una cota de diseño, no un cálculo de consolidación; el valor de proyecto lo da el estudio "
+                         "geotécnico (H.4.9).")
     return ResultadoMotor(
         valor={"Lx_m": z.Lx, "Ly_m": z.Ly, "h_mm": z.h, "d_mm": z.d, "barras_x": z.barras_x, "barras_y": z.barras_y,
                "q_max_serv_kpa": z.q_max_serv, "q_min_serv_kpa": z.q_min_serv, "q_min_ult_kpa": z.q_min_ult, "volumen_concreto_m3": z.volumen_concreto_m3,
