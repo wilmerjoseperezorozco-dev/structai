@@ -803,6 +803,49 @@
     "title": "AgregadoLivianoInput",
     "type": "object"
    },
+   "AlcanceMedicion": {
+    "additionalProperties": false,
+    "properties": {
+     "es_diseno_de_cimentacion": {
+      "const": false,
+      "default": false,
+      "title": "Es Diseno De Cimentacion",
+      "type": "boolean"
+     },
+     "es_herramienta_de_medicion": {
+      "const": true,
+      "default": true,
+      "title": "Es Herramienta De Medicion",
+      "type": "boolean"
+     },
+     "no_revisa": {
+      "items": {
+       "type": "string"
+      },
+      "title": "No Revisa",
+      "type": "array"
+     },
+     "sustituye_diseno_estructural": {
+      "const": false,
+      "default": false,
+      "title": "Sustituye Diseno Estructural",
+      "type": "boolean"
+     },
+     "sustituye_diseno_geotecnico": {
+      "const": false,
+      "default": false,
+      "title": "Sustituye Diseno Geotecnico",
+      "type": "boolean"
+     },
+     "texto": {
+      "default": "Herramienta de MEDICIÓN de cantidades de cimentación, no de diseño. No sustituye el diseño geotécnico (estudio de suelos, NSR-10 Título H) ni el diseño estructural de la cimentación: un ingeniero debe diseñarla y firmarla con los datos del estudio de suelos.",
+      "title": "Texto",
+      "type": "string"
+     }
+    },
+    "title": "AlcanceMedicion",
+    "type": "object"
+   },
    "AlertaPortafolio": {
     "properties": {
      "level": {
@@ -1868,6 +1911,33 @@
      "fecha"
     ],
     "title": "AsentamientoGeotecnico",
+    "type": "object"
+   },
+   "Asignacion": {
+    "additionalProperties": false,
+    "properties": {
+     "costo_cop": {
+      "title": "Costo Cop",
+      "type": "number"
+     },
+     "factible": {
+      "title": "Factible",
+      "type": "boolean"
+     },
+     "pisos": {
+      "items": {
+       "$ref": "#/components/schemas/PisoAsignado"
+      },
+      "title": "Pisos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "factible",
+     "costo_cop",
+     "pisos"
+    ],
+    "title": "Asignacion",
     "type": "object"
    },
    "AsignacionSalida": {
@@ -10527,6 +10597,141 @@
     "title": "LosaMaciza",
     "type": "object"
    },
+   "LosaMedida": {
+    "additionalProperties": false,
+    "properties": {
+     "acero_kg": {
+      "title": "Acero Kg",
+      "type": "number"
+     },
+     "as_cara_x_mm2_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Cara X Mm2 M"
+     },
+     "as_cara_y_mm2_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Cara Y Mm2 M"
+     },
+     "bx_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bx M"
+     },
+     "by_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "By M"
+     },
+     "costo_material_cop": {
+      "title": "Costo Material Cop",
+      "type": "number"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "encofrado_m2": {
+      "title": "Encofrado M2",
+      "type": "number"
+     },
+     "espesor_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Espesor Mm"
+     },
+     "motivo": {
+      "title": "Motivo",
+      "type": "string"
+     },
+     "q_max_servicio_kpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Q Max Servicio Kpa"
+     },
+     "q_min_servicio_kpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Q Min Servicio Kpa"
+     },
+     "voladizo_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voladizo M"
+     },
+     "volumen_m3": {
+      "title": "Volumen M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "cumple",
+     "espesor_mm",
+     "voladizo_m",
+     "bx_m",
+     "by_m",
+     "q_max_servicio_kpa",
+     "q_min_servicio_kpa",
+     "as_cara_x_mm2_m",
+     "as_cara_y_mm2_m",
+     "volumen_m3",
+     "acero_kg",
+     "encofrado_m2",
+     "costo_material_cop",
+     "motivo"
+    ],
+    "title": "LosaMedida",
+    "type": "object"
+   },
    "ManningRequest": {
     "properties": {
      "caudal_diseno_ls": {
@@ -13147,6 +13352,48 @@
     "title": "OpcionIntervencion",
     "type": "object"
    },
+   "Optimalidad": {
+    "additionalProperties": false,
+    "properties": {
+     "busqueda_completa": {
+      "description": "True si la cota del MILP cerró antes del tiempo y de las iteraciones; aun así NO demuestra el óptimo global",
+      "title": "Busqueda Completa",
+      "type": "boolean"
+     },
+     "iteraciones": {
+      "title": "Iteraciones",
+      "type": "integer"
+     },
+     "optimo_global_demostrado": {
+      "const": false,
+      "default": false,
+      "title": "Optimo Global Demostrado",
+      "type": "boolean"
+     },
+     "texto": {
+      "default": "El optimizador entrega una SOLUCIÓN FACTIBLE ACOTADA: la mejor asignación verificada entre las exploradas con la biblioteca y el tiempo dados. No es un óptimo global demostrado; otra biblioteca o más tiempo pueden dar una asignación más barata.",
+      "title": "Texto",
+      "type": "string"
+     },
+     "tiempo_agotado": {
+      "title": "Tiempo Agotado",
+      "type": "boolean"
+     },
+     "tipo": {
+      "const": "solucion_factible_acotada",
+      "default": "solucion_factible_acotada",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "busqueda_completa",
+     "tiempo_agotado",
+     "iteraciones"
+    ],
+    "title": "Optimalidad",
+    "type": "object"
+   },
    "OptimoProctor": {
     "description": "Con menos de 3 puntos el motor devuelve solo `error`.",
     "properties": {
@@ -14041,6 +14288,92 @@
      "ds"
     ],
     "title": "PestanaComprimida",
+    "type": "object"
+   },
+   "PisoAsignado": {
+    "additionalProperties": false,
+    "properties": {
+     "columna_mm": {
+      "title": "Columna Mm",
+      "type": "number"
+     },
+     "cortante_diseno_kn": {
+      "title": "Cortante Diseno Kn",
+      "type": "number"
+     },
+     "costo_columna_cop": {
+      "title": "Costo Columna Cop",
+      "type": "number"
+     },
+     "costo_viga_cop": {
+      "title": "Costo Viga Cop",
+      "type": "number"
+     },
+     "deriva": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deriva"
+     },
+     "juegos_estribo_nudo": {
+      "title": "Juegos Estribo Nudo",
+      "type": "integer"
+     },
+     "piso": {
+      "title": "Piso",
+      "type": "integer"
+     },
+     "q_estabilidad": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Q Estabilidad"
+     },
+     "razon_columna_fuerte": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "ΣMnc/(1,2·ΣMnb) del nudo de la cabeza del piso",
+      "title": "Razon Columna Fuerte"
+     },
+     "viga_b_mm": {
+      "title": "Viga B Mm",
+      "type": "number"
+     },
+     "viga_h_mm": {
+      "title": "Viga H Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "piso",
+     "columna_mm",
+     "viga_b_mm",
+     "viga_h_mm",
+     "costo_viga_cop",
+     "costo_columna_cop",
+     "deriva",
+     "cortante_diseno_kn",
+     "q_estabilidad",
+     "razon_columna_fuerte",
+     "juegos_estribo_nudo"
+    ],
+    "title": "PisoAsignado",
     "type": "object"
    },
    "PisoColumnas": {
@@ -16675,6 +17008,58 @@
     "title": "ResultadoCierreLineal",
     "type": "object"
    },
+   "ResultadoCimentacion3D": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorCimentacion3D"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCimentacion3D",
+    "type": "object"
+   },
    "ResultadoColumnaBiaxial": {
     "properties": {
      "advertencias": {
@@ -18033,6 +18418,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoPTAR",
+    "type": "object"
+   },
+   "ResultadoPorPisos": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorPorPisos"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPorPisos",
     "type": "object"
    },
    "ResultadoPortante": {
@@ -20919,6 +21356,292 @@
     "title": "SolicitudCaudalRegional",
     "type": "object"
    },
+   "SolicitudCimentacionEdificio3D": {
+    "additionalProperties": false,
+    "properties": {
+     "aa": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.5,
+      "title": "Aa",
+      "type": "number"
+     },
+     "alturas_piso_m": {
+      "description": "De abajo hacia arriba",
+      "items": {
+       "exclusiveMinimum": 0.0,
+       "maximum": 6.0,
+       "type": "number"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Alturas Piso M",
+      "type": "array"
+     },
+     "av": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.5,
+      "title": "Av",
+      "type": "number"
+     },
+     "capacidad": {
+      "default": "DES",
+      "enum": [
+       "DES",
+       "DMO",
+       "DMI"
+      ],
+      "title": "Capacidad",
+      "type": "string"
+     },
+     "carga_muerta_cubierta_kpa": {
+      "anyOf": [
+       {
+        "maximum": 50.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Carga Muerta Cubierta Kpa"
+     },
+     "carga_muerta_kpa": {
+      "description": "Losa + acabados + muros divisorios (sin vigas ni columnas)",
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Carga Muerta Kpa",
+      "type": "number"
+     },
+     "carga_viva_cubierta_kpa": {
+      "anyOf": [
+       {
+        "maximum": 50.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Carga Viva Cubierta Kpa"
+     },
+     "carga_viva_kpa": {
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Carga Viva Kpa",
+      "type": "number"
+     },
+     "columnas_mm": {
+      "description": "Lado de la columna paralelo a x, por piso (cuadrada si no hay columnas_y_mm)",
+      "items": {
+       "maximum": 2000.0,
+       "minimum": 200.0,
+       "type": "number"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Columnas Mm",
+      "type": "array"
+     },
+     "columnas_y_mm": {
+      "anyOf": [
+       {
+        "items": {
+         "maximum": 2000.0,
+         "minimum": 200.0,
+         "type": "number"
+        },
+        "maxItems": 10,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Columnas Y Mm"
+     },
+     "deposito_o_bodega": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deposito O Bodega"
+     },
+     "desplante_m": {
+      "default": 1.5,
+      "description": "Profundidad de desplante",
+      "maximum": 5.0,
+      "minimum": 0.5,
+      "title": "Desplante M",
+      "type": "number"
+     },
+     "divipola": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{5}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Código DIVIPOLA del municipio; nunca coordenadas",
+      "title": "Divipola"
+     },
+     "divisiones_fragiles": {
+      "default": true,
+      "title": "Divisiones Fragiles",
+      "type": "boolean"
+     },
+     "fc_mpa": {
+      "default": 28.0,
+      "maximum": 56.0,
+      "minimum": 17.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "default": 420.0,
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "grupo_uso": {
+      "default": "I",
+      "enum": [
+       "I",
+       "II",
+       "III",
+       "IV"
+      ],
+      "title": "Grupo Uso",
+      "type": "string"
+     },
+     "incluir_transicion": {
+      "default": true,
+      "description": "Si alguna zapata no cabe, medir rectangulares y losa rígida",
+      "title": "Incluir Transicion",
+      "type": "boolean"
+     },
+     "luces_x_m": {
+      "items": {
+       "exclusiveMinimum": 0.0,
+       "maximum": 15.0,
+       "type": "number"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Luces X M",
+      "type": "array"
+     },
+     "luces_y_m": {
+      "items": {
+       "exclusiveMinimum": 0.0,
+       "maximum": 15.0,
+       "type": "number"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Luces Y M",
+      "type": "array"
+     },
+     "nombre": {
+      "default": "Edificio de pórticos",
+      "maxLength": 120,
+      "title": "Nombre",
+      "type": "string"
+     },
+     "perfil_diseno": {
+      "default": "confiabilidad_optima",
+      "enum": [
+       "confiabilidad_optima",
+       "norma_estricta"
+      ],
+      "title": "Perfil Diseno",
+      "type": "string"
+     },
+     "perfil_suelo": {
+      "enum": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ],
+      "title": "Perfil Suelo",
+      "type": "string"
+     },
+     "q_adm_kpa": {
+      "description": "Capacidad admisible BRUTA del estudio de suelos (dato; el motor no la estima)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 2000.0,
+      "title": "Q Adm Kpa",
+      "type": "number"
+     },
+     "recubrimiento_mm": {
+      "default": 40.0,
+      "maximum": 100.0,
+      "minimum": 20.0,
+      "title": "Recubrimiento Mm",
+      "type": "number"
+     },
+     "uso": {
+      "default": "residencial",
+      "maxLength": 60,
+      "title": "Uso",
+      "type": "string"
+     },
+     "viento": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/VientoIn"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Sin viento, queda en NO VERIFICA"
+     },
+     "vigas_mm": {
+      "description": "(b, h) de las vigas del techo de cada piso",
+      "items": {
+       "items": {
+        "maximum": 2000.0,
+        "minimum": 200.0,
+        "type": "number"
+       },
+       "maxItems": 2,
+       "minItems": 2,
+       "type": "array"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Vigas Mm",
+      "type": "array"
+     }
+    },
+    "required": [
+     "luces_x_m",
+     "luces_y_m",
+     "alturas_piso_m",
+     "columnas_mm",
+     "vigas_mm",
+     "carga_muerta_kpa",
+     "carga_viva_kpa",
+     "aa",
+     "av",
+     "perfil_suelo",
+     "q_adm_kpa"
+    ],
+    "title": "SolicitudCimentacionEdificio3D",
+    "type": "object"
+   },
    "SolicitudColumnaBiaxial": {
     "additionalProperties": false,
     "properties": {
@@ -23660,6 +24383,242 @@
     "title": "SolicitudPoligonal",
     "type": "object"
    },
+   "SolicitudPorPisos": {
+    "additionalProperties": false,
+    "properties": {
+     "alturas_piso_m": {
+      "description": "De abajo hacia arriba (al menos 2 pisos)",
+      "items": {
+       "exclusiveMinimum": 0.0,
+       "maximum": 6.0,
+       "type": "number"
+      },
+      "maxItems": 6,
+      "minItems": 2,
+      "title": "Alturas Piso M",
+      "type": "array"
+     },
+     "alturas_viga_mm": {
+      "default": [
+       500.0,
+       600.0,
+       700.0,
+       800.0
+      ],
+      "items": {
+       "maximum": 1200.0,
+       "minimum": 300.0,
+       "type": "number"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Alturas Viga Mm",
+      "type": "array"
+     },
+     "bases_mm": {
+      "default": [
+       250.0,
+       300.0,
+       350.0
+      ],
+      "items": {
+       "maximum": 800.0,
+       "minimum": 200.0,
+       "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Bases Mm",
+      "type": "array"
+     },
+     "calidad_concreto": {
+      "default": "3000",
+      "title": "Calidad Concreto",
+      "type": "string"
+     },
+     "capacidad": {
+      "anyOf": [
+       {
+        "enum": [
+         "DMI",
+         "DMO",
+         "DES"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Sin municipio es obligatoria",
+      "title": "Capacidad"
+     },
+     "carga_muerta_kn_m": {
+      "maximum": 150.0,
+      "minimum": 0.0,
+      "title": "Carga Muerta Kn M",
+      "type": "number"
+     },
+     "carga_viva_kn_m": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Carga Viva Kn M",
+      "type": "number"
+     },
+     "codigo_dane": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{5}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Codigo Dane"
+     },
+     "columna_no_crece": {
+      "default": true,
+      "description": "La columna no crece hacia arriba (regla constructiva)",
+      "title": "Columna No Crece",
+      "type": "boolean"
+     },
+     "columnas_mm": {
+      "default": [
+       400,
+       500,
+       600,
+       700
+      ],
+      "items": {
+       "maximum": 1200.0,
+       "minimum": 250.0,
+       "type": "number"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Columnas Mm",
+      "type": "array"
+     },
+     "departamento": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Departamento"
+     },
+     "deposito_o_bodega": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deposito O Bodega"
+     },
+     "fy_mpa": {
+      "default": 420.0,
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "grupo_uso": {
+      "default": "I",
+      "enum": [
+       "I",
+       "II",
+       "III",
+       "IV"
+      ],
+      "title": "Grupo Uso",
+      "type": "string"
+     },
+     "luces_m": {
+      "items": {
+       "exclusiveMinimum": 0.0,
+       "maximum": 12.0,
+       "type": "number"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Luces M",
+      "type": "array"
+     },
+     "max_columnas_distintas": {
+      "anyOf": [
+       {
+        "maximum": 6.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Columnas Distintas"
+     },
+     "max_vigas_distintas": {
+      "anyOf": [
+       {
+        "maximum": 6.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Vigas Distintas"
+     },
+     "municipio": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Municipio"
+     },
+     "perfil_suelo": {
+      "enum": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ],
+      "title": "Perfil Suelo",
+      "type": "string"
+     },
+     "recubrimiento_mm": {
+      "default": 40.0,
+      "maximum": 100.0,
+      "minimum": 20.0,
+      "title": "Recubrimiento Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "luces_m",
+     "alturas_piso_m",
+     "carga_muerta_kn_m",
+     "carga_viva_kn_m",
+     "perfil_suelo"
+    ],
+    "title": "SolicitudPorPisos",
+    "type": "object"
+   },
    "SolicitudPortante": {
     "properties": {
      "B_m": {
@@ -25468,6 +26427,35 @@
     "title": "Topografia",
     "type": "string"
    },
+   "TotalesZapatas": {
+    "additionalProperties": false,
+    "properties": {
+     "acero_kg": {
+      "title": "Acero Kg",
+      "type": "number"
+     },
+     "costo_material_cop": {
+      "title": "Costo Material Cop",
+      "type": "number"
+     },
+     "encofrado_m2": {
+      "title": "Encofrado M2",
+      "type": "number"
+     },
+     "volumen_m3": {
+      "title": "Volumen M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "volumen_m3",
+     "acero_kg",
+     "encofrado_m2",
+     "costo_material_cop"
+    ],
+    "title": "TotalesZapatas",
+    "type": "object"
+   },
    "TramoDiferencial": {
     "additionalProperties": false,
     "properties": {
@@ -25616,6 +26604,96 @@
      "relleno_m3"
     ],
     "title": "TramoVolumen",
+    "type": "object"
+   },
+   "TransicionMedida": {
+    "additionalProperties": false,
+    "properties": {
+     "costo_aisladas_cop": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Todas cuadradas aunque no quepan (referencia)",
+      "title": "Costo Aisladas Cop"
+     },
+     "costo_losa_cop": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Costo Losa Cop"
+     },
+     "costo_material_cop": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Costo Material Cop"
+     },
+     "costo_rectangulares_cop": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Costo Rectangulares Cop"
+     },
+     "losa": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LosaMedida"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "motivo": {
+      "title": "Motivo",
+      "type": "string"
+     },
+     "rectangulares": {
+      "title": "Rectangulares",
+      "type": "integer"
+     },
+     "solucion": {
+      "enum": [
+       "aisladas",
+       "rectangulares",
+       "losa",
+       "sin_solucion"
+      ],
+      "title": "Solucion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "solucion",
+     "costo_material_cop",
+     "costo_aisladas_cop",
+     "costo_rectangulares_cop",
+     "costo_losa_cop",
+     "rectangulares",
+     "losa",
+     "motivo"
+    ],
+    "title": "TransicionMedida",
     "type": "object"
    },
    "USCSFino": {
@@ -26429,6 +27507,67 @@
      "cumple"
     ],
     "title": "ValorCierreLineal",
+    "type": "object"
+   },
+   "ValorCimentacion3D": {
+    "additionalProperties": false,
+    "properties": {
+     "alcance": {
+      "$ref": "#/components/schemas/AlcanceMedicion"
+     },
+     "columnas_con_traccion": {
+      "title": "Columnas Con Traccion",
+      "type": "integer"
+     },
+     "desplante_m": {
+      "title": "Desplante M",
+      "type": "number"
+     },
+     "no_caben": {
+      "title": "No Caben",
+      "type": "integer"
+     },
+     "q_adm_kpa": {
+      "title": "Q Adm Kpa",
+      "type": "number"
+     },
+     "sin_solucion": {
+      "title": "Sin Solucion",
+      "type": "integer"
+     },
+     "totales_aisladas": {
+      "$ref": "#/components/schemas/TotalesZapatas"
+     },
+     "transicion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TransicionMedida"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "zapatas": {
+      "items": {
+       "$ref": "#/components/schemas/ZapataMedida"
+      },
+      "title": "Zapatas",
+      "type": "array"
+     }
+    },
+    "required": [
+     "alcance",
+     "q_adm_kpa",
+     "desplante_m",
+     "zapatas",
+     "no_caben",
+     "sin_solucion",
+     "columnas_con_traccion",
+     "totales_aisladas",
+     "transicion"
+    ],
+    "title": "ValorCimentacion3D",
     "type": "object"
    },
    "ValorColumnaBiaxial": {
@@ -28202,6 +29341,85 @@
     "title": "ValorPTAR",
     "type": "object"
    },
+   "ValorPorPisos": {
+    "additionalProperties": false,
+    "properties": {
+     "ahorro_frente_uniforme_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ahorro Frente Uniforme Pct"
+     },
+     "asignacion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Asignacion"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "biblioteca": {
+      "title": "Biblioteca",
+      "type": "integer"
+     },
+     "capacidad": {
+      "title": "Capacidad",
+      "type": "string"
+     },
+     "optimalidad": {
+      "$ref": "#/components/schemas/Optimalidad"
+     },
+     "tiempo_s": {
+      "title": "Tiempo S",
+      "type": "number"
+     },
+     "uniforme": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Asignacion"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Mejor pórtico con la misma sección en todos los pisos (referencia)"
+     },
+     "uniformes_factibles": {
+      "title": "Uniformes Factibles",
+      "type": "integer"
+     },
+     "zona": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ZonaSismica"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "optimalidad",
+     "capacidad",
+     "zona",
+     "asignacion",
+     "uniforme",
+     "ahorro_frente_uniforme_pct",
+     "biblioteca",
+     "uniformes_factibles",
+     "tiempo_s"
+    ],
+    "title": "ValorPorPisos",
+    "type": "object"
+   },
    "ValorPortante": {
     "additionalProperties": false,
     "properties": {
@@ -29777,6 +30995,140 @@
     "title": "XYFloat",
     "type": "object"
    },
+   "ZapataMedida": {
+    "additionalProperties": false,
+    "properties": {
+     "acero_kg": {
+      "title": "Acero Kg",
+      "type": "number"
+     },
+     "altura_borde_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Altura Borde Mm"
+     },
+     "altura_cara_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "h en la cara de la columna (troncopiramidal)",
+      "title": "Altura Cara Mm"
+     },
+     "combinacion_gobierna": {
+      "title": "Combinacion Gobierna",
+      "type": "string"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "encofrado_m2": {
+      "title": "Encofrado M2",
+      "type": "number"
+     },
+     "gobierna": {
+      "enum": [
+       "portante",
+       "excentricidad",
+       "estructural",
+       ""
+      ],
+      "title": "Gobierna",
+      "type": "string"
+     },
+     "lado_minimo_nucleo_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Menor lado sin despegue (q_mín ≥ 0) en servicio",
+      "title": "Lado Minimo Nucleo Mm"
+     },
+     "lado_minimo_portante_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Menor lado con q_máx ≤ q_adm en todas las combinaciones",
+      "title": "Lado Minimo Portante Mm"
+     },
+     "lado_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lado Mm"
+     },
+     "motivo": {
+      "title": "Motivo",
+      "type": "string"
+     },
+     "nodo": {
+      "title": "Nodo",
+      "type": "integer"
+     },
+     "traccion_neta": {
+      "description": "Alguna combinación de servicio levanta la columna (P < 0)",
+      "title": "Traccion Neta",
+      "type": "boolean"
+     },
+     "volumen_m3": {
+      "title": "Volumen M3",
+      "type": "number"
+     },
+     "x_m": {
+      "title": "X M",
+      "type": "number"
+     },
+     "y_m": {
+      "title": "Y M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nodo",
+     "x_m",
+     "y_m",
+     "cumple",
+     "lado_mm",
+     "altura_cara_mm",
+     "altura_borde_mm",
+     "volumen_m3",
+     "acero_kg",
+     "encofrado_m2",
+     "lado_minimo_portante_mm",
+     "lado_minimo_nucleo_mm",
+     "gobierna",
+     "traccion_neta",
+     "combinacion_gobierna",
+     "motivo"
+    ],
+    "title": "ZapataMedida",
+    "type": "object"
+   },
    "ZonaIncendio": {
     "description": "Tipo de zona servida, para determinar el número de hidrantes en uso\nsimultáneo exigido por el Art. 70 de la Res. 0330/2017.",
     "enum": [
@@ -29785,6 +31137,134 @@
     ],
     "title": "ZonaIncendio",
     "type": "string"
+   },
+   "ZonaSismica": {
+    "additionalProperties": false,
+    "properties": {
+     "aa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Aa"
+     },
+     "av": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Av"
+     },
+     "capacidad_aplicada": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Capacidad Aplicada"
+     },
+     "capacidad_minima": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Capacidad Minima"
+     },
+     "codigo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Codigo"
+     },
+     "departamento": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Departamento"
+     },
+     "fuente": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fuente"
+     },
+     "modificado_por": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Modificado Por"
+     },
+     "municipio": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Municipio"
+     },
+     "vigencia": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vigencia"
+     },
+     "zona_calculada": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Zona Calculada"
+     }
+    },
+    "title": "ZonaSismica",
+    "type": "object"
    },
    "ZonaSismicaRequest": {
     "properties": {
@@ -33912,6 +35392,48 @@
     ]
    }
   },
+  "/orquestador/edificio-3d/cimentacion": {
+   "post": {
+    "description": "Herramienta de MEDICIÓN de cantidades, no de diseño: `valor.alcance` lo declara con campos literales. q_adm es dato\ndel estudio de suelos. Si una zapata aislada no cabe, mide la transición rectangular → losa rígida como referencia.",
+    "operationId": "endpoint_edificio_3d_cimentacion_orquestador_edificio_3d_cimentacion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCimentacionEdificio3D"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCimentacion3D"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cimentación del edificio 3D: MEDICIÓN de zapatas (no es diseño; no sustituye el diseño geotécnico ni estructural)",
+    "tags": [
+     "Diseño integral"
+    ]
+   }
+  },
   "/orquestador/edificio-3d/diseno": {
    "post": {
     "description": "Las secciones son dato: diseña el refuerzo de mínimo costo que cumple y, si una sección no alcanza, lo dice en\n`valor.fallas` (respuesta 200 con `cumple = false`). Hasta 10 pisos y 6 vanos por dirección.",
@@ -34027,6 +35549,48 @@
      }
     },
     "summary": "Optimizador de pórtico: frontera de Pareto exacta (costo, acero, concreto, CO₂e, deriva, D/C)",
+    "tags": [
+     "Diseño integral"
+    ]
+   }
+  },
+  "/orquestador/portico-por-pisos": {
+   "post": {
+    "description": "`valor.optimalidad` declara con campos literales que la asignación es la mejor VERIFICADA entre las exploradas,\nno un óptimo global demostrado. Búsqueda acotada en tiempo para caber en la función.",
+    "operationId": "endpoint_portico_por_pisos_orquestador_portico_por_pisos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPorPisos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPorPisos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pórtico con secciones por piso (MILP + verificación exacta): solución factible acotada, no óptimo global",
     "tags": [
      "Diseño integral"
     ]
@@ -38673,6 +40237,48 @@
     ]
    }
   },
+  "/v1/orquestador/edificio-3d/cimentacion": {
+   "post": {
+    "description": "Herramienta de MEDICIÓN de cantidades, no de diseño: `valor.alcance` lo declara con campos literales. q_adm es dato\ndel estudio de suelos. Si una zapata aislada no cabe, mide la transición rectangular → losa rígida como referencia.",
+    "operationId": "endpoint_edificio_3d_cimentacion_v1_orquestador_edificio_3d_cimentacion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCimentacionEdificio3D"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCimentacion3D"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cimentación del edificio 3D: MEDICIÓN de zapatas (no es diseño; no sustituye el diseño geotécnico ni estructural)",
+    "tags": [
+     "Diseño integral"
+    ]
+   }
+  },
   "/v1/orquestador/edificio-3d/diseno": {
    "post": {
     "description": "Las secciones son dato: diseña el refuerzo de mínimo costo que cumple y, si una sección no alcanza, lo dice en\n`valor.fallas` (respuesta 200 con `cumple = false`). Hasta 10 pisos y 6 vanos por dirección.",
@@ -38788,6 +40394,48 @@
      }
     },
     "summary": "Optimizador de pórtico: frontera de Pareto exacta (costo, acero, concreto, CO₂e, deriva, D/C)",
+    "tags": [
+     "Diseño integral"
+    ]
+   }
+  },
+  "/v1/orquestador/portico-por-pisos": {
+   "post": {
+    "description": "`valor.optimalidad` declara con campos literales que la asignación es la mejor VERIFICADA entre las exploradas,\nno un óptimo global demostrado. Búsqueda acotada en tiempo para caber en la función.",
+    "operationId": "endpoint_portico_por_pisos_v1_orquestador_portico_por_pisos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPorPisos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPorPisos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pórtico con secciones por piso (MILP + verificación exacta): solución factible acotada, no óptimo global",
     "tags": [
      "Diseño integral"
     ]

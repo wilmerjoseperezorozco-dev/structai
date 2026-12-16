@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 150 |
-| Con esquema de salida declarado | 116 |
+| Endpoints (sin contar la copia en `/v1`) | 152 |
+| Con esquema de salida declarado | 118 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -35,7 +35,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Debug | 1 | 0 |
 | Deformación | 1 | 1 |
 | Detección | 1 | 1 |
-| Diseño integral | 4 | 1 |
+| Diseño integral | 6 | 3 |
 | Edificaciones existentes | 1 | 1 |
 | Escombros | 2 | 2 |
 | Exploración geotécnica | 2 | 2 |
@@ -164,9 +164,11 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/orquestador/edificio-3d/cimentacion` | SolicitudCimentacionEdificio3D | ResultadoCimentacion3D | Cimentación del edificio 3D: MEDICIÓN de zapatas (no es diseño; no sustituye el diseño geotécnico ni estructural) |
 | POST | `/orquestador/edificio-3d/diseno` | SolicitudDisenoEdificio3D | ResultadoDisenoEdificio3D | Edificio de pórticos 3D: sismo, deriva, viento opcional y refuerzo de vigas, columnas y nudos |
 | POST | `/orquestador/portico-integral` | SolicitudDisenoIntegral | — | Diseño integral de pórtico: mínimo costo sobre una rejilla acotada |
 | POST | `/orquestador/portico-pareto` | SolicitudParetoPortico | — | Optimizador de pórtico: frontera de Pareto exacta (costo, acero, concreto, CO₂e, deriva, D/C) |
+| POST | `/orquestador/portico-por-pisos` | SolicitudPorPisos | ResultadoPorPisos | Pórtico con secciones por piso (MILP + verificación exacta): solución factible acotada, no óptimo global |
 | GET | `/orquestador/salud` | — | — | Salud |
 
 ## Edificaciones existentes
