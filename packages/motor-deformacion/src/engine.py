@@ -118,6 +118,7 @@ class MotorDeformacion:
             contribuciones = [
                 uncertainty.ContribucionCarga(
                     v_det=r.v(x_star), M_det=r.M(x_m_star), carga_mean=c.magnitud, cov_carga=c.cov_carga,
+                    grupo=c.grupo_correlacion,
                 )
                 for r, c in resultados
             ]
@@ -140,6 +141,8 @@ class MotorDeformacion:
                 f"IC90% esfuerzo flexión: [{inc.esfuerzo.p05/1e6:.1f}, {inc.esfuerzo.p95/1e6:.1f}] MPa "
                 f"· β={inc.indice_confiabilidad_esfuerzo:.2f} · Pf≈{inc.probabilidad_falla_esfuerzo:.2e}"
             )
+            resultado.supuesto_dependencia_cargas = inc.supuesto_dependencia
+            resultado.notas.append(inc.supuesto_dependencia)
 
         return resultado
 

@@ -23,6 +23,7 @@ independiente, porque físicamente están acopladas a la misma geometría real.
 """
 from __future__ import annotations
 import math
+from typing import Optional
 from dataclasses import dataclass
 
 import numpy as np
@@ -80,6 +81,7 @@ class ResultadoIncertidumbreFlexion:
     probabilidad_falla_esfuerzo: float
     indice_confiabilidad_deflexion: float
     probabilidad_falla_deflexion: float
+    supuesto_dependencia: str = ""
 
 
 @dataclass
@@ -90,6 +92,7 @@ class ContribucionCarga:
     M_det: float          # M_i(x*) — contribución al momento en x*
     carga_mean: float
     cov_carga: float
+    grupo: Optional[str] = None   # #783: mismo grupo → mismo factor normal estándar (ρ = 1)
 
 
 def propagar_flexion(
@@ -108,9 +111,11 @@ def propagar_flexion(
       · M(x) es independiente de E, I (equilibrio/compatibilidad puros)
       · v(x) ∝ carga / (E·I), y es lineal ⇒ superponible carga a carga
     Todas las cargas comparten la MISMA realización de E e I por simulación
-    (son propiedades del elemento, no de la carga); cada carga se muestrea
-    de forma independiente porque sus orígenes de incertidumbre son distintos
-    (carga viva vs. permanente vs. equipo, etc.).
+    (son propiedades del elemento, no de la carga). Las cargas sin `grupo` se
+    muestrean de forma independiente entre sí; las de un mismo `grupo`
+    comparten un factor normal estándar z (correlación perfecta, ρ = 1):
+    q_i = μ_i·(1 + COV_i·z), truncada en 0 (#783). La independencia es un
+    supuesto declarado en `supuesto_dependencia`, no una estimación calibrada.
     """
     rng = _rng()
     factor_dim = muestrear_normal(1.0, cov_dimension, N, rng)  # perturbación dimensional correlacionada
@@ -122,8 +127,14 @@ def propagar_flexion(
 
     v_s = np.zeros(N)
     M_s = np.zeros(N)
+    z_grupo: dict[str, np.ndarray] = {}
     for c in cargas:
-        carga_s = muestrear_normal(c.carga_mean, c.cov_carga, N, rng, piso_relativo=0.0)
+        if c.grupo:
+            if c.grupo not in z_grupo:
+                z_grupo[c.grupo] = rng.standard_normal(N)
+            carga_s = np.maximum(c.carga_mean * (1.0 + c.cov_carga * z_grupo[c.grupo]), 0.0)
+        else:
+            carga_s = muestrear_normal(c.carga_mean, c.cov_carga, N, rng, piso_relativo=0.0)
         razon = carga_s / c.carga_mean if c.carga_mean != 0 else np.ones(N)
         v_s += c.v_det * razon
         M_s += c.M_det * razon
@@ -142,7 +153,22 @@ def propagar_flexion(
         probabilidad_falla_esfuerzo=probabilidad_falla(indice_confiabilidad(margen_esfuerzo)),
         indice_confiabilidad_deflexion=indice_confiabilidad(margen_deflexion),
         probabilidad_falla_deflexion=probabilidad_falla(indice_confiabilidad(margen_deflexion)),
+        supuesto_dependencia=describir_dependencia(cargas),
     )
+
+
+def describir_dependencia(cargas: list[ContribucionCarga]) -> str:
+    """Texto del supuesto de dependencia entre cargas (#783)."""
+    grupos: dict[str, int] = {}
+    for c in cargas:
+        if c.grupo:
+            grupos[c.grupo] = grupos.get(c.grupo, 0) + 1
+    if not grupos:
+        return ("Cargas mutuamente independientes (supuesto, no dato): β y Pf son un escenario bajo independencia. "
+                "Si varias cargas vienen de la misma fuente, declárelas con el mismo grupo_correlacion.")
+    detalle = ", ".join(f"«{g}» ({n} cargas)" for g, n in sorted(grupos.items()))
+    return (f"Correlación perfecta (ρ = 1) dentro de cada grupo: {detalle}; el resto, independientes. "
+            "No se modela correlación parcial.")
 
 
 @dataclass
