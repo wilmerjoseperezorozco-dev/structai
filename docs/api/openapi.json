@@ -2610,6 +2610,20 @@
       "title": "Descripcion",
       "type": "string"
      },
+     "grupo_correlacion": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cargas con el mismo grupo comparten el factor aleatorio en Monte Carlo (correlación perfecta, ρ = 1). Sin grupo, la carga es independiente de las demás (#783).",
+      "title": "Grupo Correlacion"
+     },
      "magnitud": {
       "description": "N (puntual) o N/m (distribuida)",
       "exclusiveMinimum": 0.0,
