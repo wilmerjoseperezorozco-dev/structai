@@ -39,7 +39,7 @@ class SlumpInput(BaseModel):
 
 
 class ConcretoRequest(BaseModel):
-    fc_diseno_MPa: float
+    fc_diseno_MPa: float = Field(..., gt=0, allow_inf_nan=False, description="f'c de diseño, MPa (> 0, finito; #710)")
     zona_sismica: str = Field(..., description="BAJA | INTERMEDIA | ALTA (obligatoria: NSR-10 A.2.3)")
     capacidad_disipacion: Optional[Literal["DMI", "DMO", "DES"]] = Field(None, description=_DESC_CAPACIDAD)
     muros_carga_hasta_3_pisos: bool = Field(False, description=_DESC_EXCEPCION)
@@ -141,7 +141,7 @@ class AgregadoFinoRequest(BaseModel):
 
 
 class MezclaACIRequest(BaseModel):
-    fc_MPa: float
+    fc_MPa: float = Field(..., gt=0, allow_inf_nan=False, description="f'c especificado, MPa (> 0, finito; #710)")
     tamaño_max_agregado_mm: float = 19.0
     asentamiento_mm: float = 75.0
     zona_sismica: str = Field(..., description="BAJA | INTERMEDIA | ALTA (obligatoria: NSR-10 A.2.3)")

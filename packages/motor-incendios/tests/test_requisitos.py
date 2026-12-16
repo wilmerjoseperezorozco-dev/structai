@@ -179,3 +179,66 @@ def test_validos_conservan_su_fila_750():
     assert rq.categoria_riesgo("C-1", 1, 1200.0).valor == rq.categoria_riesgo("C-1", 1, 1200.0).valor
     assert rq.categoria_riesgo("C-1", 8, 5000.0).valor == rq.categoria_riesgo("C-1", 7, 5000.0).valor   # "7 o más"
     assert rq.Edificacion("C-1", 2, 7.0, 900.0).aislamiento_m == float("inf")                      # por defecto válido
+
+
+# ── #981: pisos bajo calle no informados ≠ cero ──────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("sub, sistema, numeral", [("I-3", "rociadores", "J.4.3.4.1(e)"),
+                                                   ("I-1", "tomas_fijas_mangueras", "J.4.3.4.2(b)"),
+                                                   ("L-2", "tomas_fijas_mangueras", "J.4.3.5.2(b)")])
+def test_bajo_calle_omitido_es_indeterminado_981(sub, sistema, numeral):
+    x = _ex(rq.sistemas_exigidos(rq.Edificacion(sub, 2, 6.0, 800.0)), sistema)
+    assert x.exigido is None and x.estado == "indeterminado" and numeral in x.nota
+    cero = _ex(rq.sistemas_exigidos(rq.Edificacion(sub, 2, 6.0, 800.0, pisos_bajo_calle=0)), sistema)
+    assert cero.exigido is False and cero.estado == "no_exigido"                # declarado 0: sí se concluye
+    n = 2 if sub.startswith("L") else 1
+    si = _ex(rq.sistemas_exigidos(rq.Edificacion(sub, 2, 6.0, 800.0, pisos_bajo_calle=n)), sistema)
+    assert si.exigido is True and numeral in si.numerales
+
+
+def test_c2_bajo_calle_omitido_solo_si_el_resto_de_la_regla_se_cumple_981():
+    base = dict(subgrupo="C-2", pisos=1, altura_m=4.0, area_total_m2=900.0)
+    con = rq.Edificacion(**base, area_piso_bajo_calle_m2=300.0, mercancia_combustible_bajo_calle=True)
+    assert _ex(rq.sistemas_exigidos(con), "rociadores").exigido is None
+    sin_mercancia = rq.Edificacion(**base, area_piso_bajo_calle_m2=300.0)
+    assert _ex(rq.sistemas_exigidos(sin_mercancia), "rociadores").exigido is False   # la conjunción ya es falsa
+
+
+def test_otra_regla_cumplida_gana_sobre_el_dato_faltante_981():
+    x = _ex(rq.sistemas_exigidos(rq.Edificacion("I-3", 2, 6.0, 2500.0)), "rociadores")
+    assert x.exigido is True and "J.4.3.4.1(c)" in x.numerales                     # área ≥ 2000 m²
+
+
+# ── #982: catálogo K.2 ──────────────────────────────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("sub", ["I-99", "C-3", "R-4", "X", "c-1", "", "A-7"])
+def test_subgrupo_fuera_de_k2_se_rechaza_982(sub):
+    with pytest.raises(ValueError, match="K.2"):
+        rq.Edificacion(sub, 2, 6.0, 400.0)
+    with pytest.raises(ValueError, match="K.2"):
+        rq.categoria_riesgo(sub, 2, 400.0)
+
+
+def test_usos_mixtos_invalidos_se_rechazan_982():
+    with pytest.raises(ValueError, match="K.2"):
+        rq.Edificacion("M", 3, 9.0, 900.0, usos_mixtos=("C-2", "I-99"))
+    with pytest.raises(ValueError, match="no puede contener M"):
+        rq.Edificacion("M", 3, 9.0, 900.0, usos_mixtos=("M",))
+
+
+@pytest.mark.parametrize("sub", ["I-4", "I-5"])
+def test_i4_i5_rociadores_requieren_criterio_982(sub):
+    x = _ex(rq.sistemas_exigidos(rq.Edificacion(sub, 2, 6.0, 800.0, pisos_bajo_calle=0)), "rociadores")
+    assert x.exigido is None and "J.4.3.4.1(f)" in x.nota
+
+
+def test_subgrupo_valido_sin_numeral_es_indeterminado_982():
+    xs = rq.sistemas_exigidos(rq.Edificacion("E", 2, 6.0, 400.0))
+    assert all(x.exigido is None and x.estado == "indeterminado" for x in xs)
+
+
+def test_grupo_m_propaga_lo_indeterminado_982():
+    xs = rq.sistemas_exigidos(rq.Edificacion("M", 2, 6.0, 800.0, usos_mixtos=("C-1", "I-3")))
+    assert _ex(xs, "rociadores").exigido is None                    # I-3 sin pisos bajo calle informados
+    xs2 = rq.sistemas_exigidos(rq.Edificacion("M", 2, 6.0, 800.0, usos_mixtos=("C-1", "I-3"), pisos_bajo_calle=1))
+    assert _ex(xs2, "rociadores").exigido is True

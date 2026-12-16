@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from .lab_concreto import fc_minimo_nsr10
+from .lab_concreto import NOTA_MINIMO_NO_EVALUABLE, estado_minimo_nsr10, fc_minimo_nsr10, validar_fc
 
 
 # ─── Límites granulométricos NTC 174 ─────────────────────────────────────────
@@ -181,7 +181,7 @@ class DisenoMezclaACI:
         capacidad_disipacion: Optional[str] = None,
         muros_carga_hasta_3_pisos: bool = False,
     ):
-        self.fc = fc_MPa
+        self.fc = validar_fc("fc_MPa", fc_MPa)                  # #710: 0 o negativo no se "eleva" al mínimo
         self.tma = tamaño_max_agregado_mm
         self.slump = asentamiento_mm
         self.zona_sismica = zona_sismica
@@ -215,6 +215,12 @@ class DisenoMezclaACI:
         else:
             nota_fc = f"fc_diseño cumple el mínimo NSR-10 {crit['numeral']} ({fc_min:g} MPa): {crit['motivo']}"
 
+        # #1162: la mezcla se calcula, pero sin capacidad declarada en zona baja su conformidad estructural con el
+        # mínimo de f'c no se puede afirmar.
+        estado_min = estado_minimo_nsr10(fc_real, crit)
+        if estado_min == "no_evaluable":
+            nota_fc += f" | {NOTA_MINIMO_NO_EVALUABLE} La dosificación es un cálculo, no una conformidad estructural."
+
         fcr = round(fcr_sin_historial(fc_real), 2)          # C.5.3.2: se dosifica para f'cr, no para f'c (#524 F0)
         ac = self._relacion_ac(fcr)
         if fcr > self.TABLA_AC[-1][0]:
@@ -245,6 +251,7 @@ class DisenoMezclaACI:
             "zona_sismica": self.zona_sismica,
             "nota_nsr10": nota_fc,
             "criterio_fc_min": crit,
+            "estado_minimo_nsr10": estado_min,
             "relacion_a_c": ac,
             "slump_mm": self.slump,
             "tma_mm": self.tma,
