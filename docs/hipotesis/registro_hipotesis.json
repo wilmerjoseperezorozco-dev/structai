@@ -1423,7 +1423,10 @@
    "destino": "MOTOR",
    "motor": "packages/orquestador/src/diseno_edificio_3d.py",
    "regla": null,
-   "nota": "En el motor desde 2026-11-21; aprobado por Wilmer 2026-12-07 como perfil_diseno='confiabilidad_optima' por defecto (criterio de buena práctica, distinto del límite normativo u_máx = 1,00), declarado en MemoriaCalculo y desactivable con perfil_diseno='norma_estricta'."
+   "nota": "En el motor desde 2026-11-21; aprobado por Wilmer 2026-12-07 como perfil_diseno='confiabilidad_optima' por defecto (criterio de buena práctica, distinto del límite normativo u_máx = 1,00), declarado en MemoriaCalculo y desactivable con perfil_diseno='norma_estricta'.",
+   "endpoints": [
+    "POST /orquestador/edificio-3d/diseno"
+   ]
   },
   {
    "id": "RVI-292W-VIENTO",
@@ -1455,7 +1458,10 @@
    "destino": "MOTOR",
    "motor": "packages/motor-viento",
    "regla": null,
-   "nota": ""
+   "nota": "",
+   "endpoints": [
+    "POST /orquestador/edificio-3d/diseno"
+   ]
   },
   {
    "id": "RVI-322-TORSION",
@@ -1471,7 +1477,10 @@
    "destino": "MOTOR",
    "motor": "packages/motor-viento",
    "regla": null,
-   "nota": ""
+   "nota": "",
+   "endpoints": [
+    "POST /orquestador/edificio-3d/diseno"
+   ]
   },
   {
    "id": "RVI-323-GF",

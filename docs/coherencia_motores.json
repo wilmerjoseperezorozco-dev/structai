@@ -83,7 +83,7 @@
     },
     {
       "id": "orquestador", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
-      "endpoints": ["POST /orquestador/portico-integral", "POST /orquestador/portico-pareto"],
+      "endpoints": ["POST /orquestador/edificio-3d/diseno", "POST /orquestador/portico-integral", "POST /orquestador/portico-pareto"],
       "entradas": [
         {"magnitud": "carga_muerta_kn_m", "acceso": "endpoint", "evidencia": "packages/orquestador/src/contrato_api.py::carga_muerta_kn_m"},
         {"magnitud": "carga_viva_kn_m", "acceso": "endpoint", "evidencia": "packages/orquestador/src/contrato_api.py::carga_viva_kn_m"},
