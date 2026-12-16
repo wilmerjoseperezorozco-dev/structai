@@ -144,7 +144,13 @@ class ValorLosaUnaDireccion(_Valor):
     carga_viva_kn_m2: float
     wu_kn_m2: float
     metodo: str
-    factible: bool
+    factible: bool = Field(description="Cumple TODO lo que se verifica: resistencia y, si la tabla de espesor mínimo no "
+                                       "basta, deflexiones. False si la deflexión queda pendiente (#713)")
+    factible_resistencia: Optional[bool] = Field(None, description="Flexión, cortante y punzonamiento implementados; "
+                                                                   "None si no se calculó")
+    estado_deflexion: Literal["cumple_por_espesor_minimo", "pendiente", "no_evaluado"] = Field(
+        "no_evaluado", description="cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; "
+                                   "pendiente = C.9.5 exige calcular deflexiones y el motor no lo hace todavía (#292)")
     motivo_no_factible: Optional[str] = None
     secciones: List[SeccionLosa]
     cortantes: List[CortanteLosa]
@@ -256,7 +262,13 @@ class ValorLosaDosDirecciones(_Valor):
     carga_viva_kn_m2: float
     wu_kn_m2: float
     metodo: str
-    factible: bool
+    factible: bool = Field(description="Cumple TODO lo que se verifica: resistencia y, si la tabla de espesor mínimo no "
+                                       "basta, deflexiones. False si la deflexión queda pendiente (#713)")
+    factible_resistencia: Optional[bool] = Field(None, description="Flexión, cortante y punzonamiento implementados; "
+                                                                   "None si no se calculó")
+    estado_deflexion: Literal["cumple_por_espesor_minimo", "pendiente", "no_evaluado"] = Field(
+        "no_evaluado", description="cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; "
+                                   "pendiente = C.9.5 exige calcular deflexiones y el motor no lo hace todavía (#292)")
     motivo_no_factible: Optional[str] = None
     direccion_capa_exterior: Literal["X", "Y"]
     porticos: List[PorticoDDM]

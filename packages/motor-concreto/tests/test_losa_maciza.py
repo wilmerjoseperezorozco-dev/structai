@@ -129,3 +129,25 @@ def test_salida_tipada_rechaza_claves_no_declaradas():
     d["valor"]["secciones"][0]["campo_nuevo"] = 1
     with pytest.raises(ValidationError):
         sal.ResultadoLosaUnaDireccion.model_validate(d)
+
+
+def test_particiones_fragiles_no_dan_factible_global_713():
+    """#713: flexión y cortante cumplen, pero C.9.5.2.1 exige calcular deflexiones que el motor aún no calcula."""
+    v = losa_una_direccion(SolicitudLosaUnaDireccion(luces_libres_m=[4.0, 4.0, 4.0], soporta_particiones_fragiles=True,
+                                                     **BASE)).valor
+    assert v.factible_resistencia is True
+    assert v.estado_deflexion == "pendiente" and v.factible is False
+    assert "Deflexión pendiente" in v.motivo_no_factible
+
+
+def test_espesor_bajo_tabla_no_da_factible_global_713():
+    v = losa_una_direccion(SolicitudLosaUnaDireccion(luces_libres_m=[4.0, 4.0, 4.0],
+                                                     **{**BASE, "espesor_mm": 160})).valor
+    assert v.espesor_minimo_tabla_mm > 160
+    assert v.estado_deflexion == "pendiente" and v.factible is False
+    assert v.factible_resistencia is True                   # 160 mm resiste; lo pendiente es el servicio
+
+
+def test_espesor_de_tabla_mantiene_factible_713():
+    v = losa_una_direccion(SolicitudLosaUnaDireccion(luces_libres_m=[4.0, 4.0, 4.0], **BASE)).valor
+    assert v.estado_deflexion == "cumple_por_espesor_minimo" and v.factible and v.factible_resistencia
