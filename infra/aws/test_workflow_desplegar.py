@@ -39,3 +39,10 @@ def test_exige_ci_verde_y_usa_el_script_de_siempre():
 
 def test_un_solo_despliegue_a_la_vez():
     assert WF["concurrency"] == {"group": "desplegar-produccion", "cancel-in-progress": False}
+
+
+def test_dependencias_fijadas_como_la_api():
+    req = (RAIZ / "apps/api/requirements.txt").read_text(encoding="utf-8").lower()
+    for paquete in ("httpx==", "python-dotenv==", "numpy==", "snowballstemmer=="):
+        assert paquete in req, paquete                         # el índice RAG importa snowballstemmer
+    assert "apps/api/requirements.txt" in TEXTO and "snowballstemmer" in TEXTO

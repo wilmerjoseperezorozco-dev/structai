@@ -62,7 +62,13 @@ jobs:
           python-version: "3.12"
 
       - name: Dependencias del script de despliegue
-        run: pip install -q httpx python-dotenv numpy pytest
+        # Las MISMAS versiones que la API (apps/api/requirements.txt): el índice RAG usa el Snowball español 2.2.0
+        # (packages/construdata/indice_local.py); otra versión cambiaría los lemas y el hash del índice.
+        run: |
+          grep -iE '^(httpx|python-dotenv|numpy|snowballstemmer)==' apps/api/requirements.txt | sed 's/[[:space:]]*#.*//' > "$RUNNER_TEMP/deps.txt"
+          [ "$(wc -l < "$RUNNER_TEMP/deps.txt")" -eq 4 ] || { echo "::error::Faltan dependencias fijadas en apps/api/requirements.txt"; cat "$RUNNER_TEMP/deps.txt"; exit 1; }
+          pip install -q -r "$RUNNER_TEMP/deps.txt" pytest
+          python -c "import httpx, dotenv, numpy, snowballstemmer; print('dependencias OK')"
 
       - name: Prueba del contexto de construcción
         run: python -m pytest -q infra/aws/test_contexto_build.py
@@ -102,6 +108,6 @@ jobs:
           {
             echo "### Despliegue de \`${GITHUB_SHA::7}\`"
             echo '```'
-            grep -E "imagen (anterior|nueva)|^OK|^X|Para revertir|indice_rag_local|-> " "$RUNNER_TEMP/despliegue.log" 2>/dev/null || echo "sin registro"
+            grep -E "^\\[[0-9]/7\\]|imagen (anterior|nueva)|^OK|^X|Para revertir|indice_rag_local|-> |Error|No se" "$RUNNER_TEMP/despliegue.log" 2>/dev/null || echo "sin registro"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
