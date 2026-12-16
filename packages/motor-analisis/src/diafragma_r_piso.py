@@ -89,6 +89,8 @@ class RPisoDireccion(BaseModel):
 
     direccion_carga: Literal["x", "y"]
     lineas_de_muros: int
+    resolucion_malla_m: Optional[float] = Field(None, description="Largo de elemento base de la viga equivalente (S/240); los "
+                                                                  "apoyos van en sus coordenadas reales (#1139)")
     r_piso: Optional[float]
     r_estrella: float
     supera_umbral: Optional[bool]
@@ -115,25 +117,49 @@ def ec_kn_m2(fc_mpa: float) -> float:
     return 4700 * math.sqrt(fc_mpa) * 1000.0
 
 
-def flecha_viga(S: float, B: float, t: float, E: float, apoyos, n: int = 240) -> float:
+N_ELEMENTOS = 240
+
+
+def malla_viga(S: float, apoyos, n: int = N_ELEMENTOS) -> tuple[np.ndarray, list[int]]:
+    """Nodos de la viga: la malla uniforme de n elementos MÁS las coordenadas reales de los apoyos (#1139).
+
+    Antes cada apoyo se proyectaba al nodo más cercano: dos líneas a menos de medio elemento caían en el mismo nodo
+    (matriz singular → HTTP 500) y, cerca de ese límite, la flecha cambiaba hasta 50 %. Ahora cada apoyo es un nodo; el
+    nodo uniforme a menos de un cuarto de elemento de un apoyo se reemplaza por él, para no crear elementos diminutos.
+    Con apoyos que ya caen en nodos (los casos de la validación) la malla es la misma de antes."""
+    le = S / n
+    xs_apoyo = sorted({min(max(float(a), 0.0), S) for a in apoyos})
+    grid = [k * le for k in range(n + 1)]
+    xs = sorted(set(xs_apoyo) | {x for x in grid if all(abs(x - a) >= 0.25 * le for a in xs_apoyo)})
+    x = np.array(xs)
+    idx = [int(np.argmin(np.abs(x - a))) for a in xs_apoyo]
+    return x, idx
+
+
+def flecha_viga(S: float, B: float, t: float, E: float, apoyos, n: int = N_ELEMENTOS) -> float:
     """Flecha máxima de una viga Timoshenko con apoyos rígidos en `apoyos` bajo carga uniforme w = 1 kN/m."""
     G = E / (2 * (1 + NU))
     EI, GA = E * t * B**3 / 12, 5 / 6 * G * t * B
-    le = S / n
-    nd = 2 * (n + 1)
+    x, idx = malla_viga(S, apoyos, n)
+    if len(set(idx)) < 2:
+        raise ValueError(f"la viga equivalente de R_piso necesita dos apoyos distintos; se recibió {list(apoyos)}")
+    nd = 2 * len(x)
     K, F = np.zeros((nd, nd)), np.zeros(nd)
-    phi = 12 * EI / (GA * le**2)
-    k = EI / (le**3 * (1 + phi)) * np.array([
-        [12, 6 * le, -12, 6 * le], [6 * le, (4 + phi) * le**2, -6 * le, (2 - phi) * le**2],
-        [-12, -6 * le, 12, -6 * le], [6 * le, (2 - phi) * le**2, -6 * le, (4 + phi) * le**2]])
-    for e in range(n):
+    for e, le in enumerate(np.diff(x)):
+        phi = 12 * EI / (GA * le**2)
+        k = EI / (le**3 * (1 + phi)) * np.array([
+            [12, 6 * le, -12, 6 * le], [6 * le, (4 + phi) * le**2, -6 * le, (2 - phi) * le**2],
+            [-12, -6 * le, 12, -6 * le], [6 * le, (2 - phi) * le**2, -6 * le, (4 + phi) * le**2]])
         ix = [2 * e, 2 * e + 1, 2 * e + 2, 2 * e + 3]
         K[np.ix_(ix, ix)] += k
         F[ix] += np.array([le / 2, le**2 / 12, le / 2, -le**2 / 12])
-    fijos = {2 * int(round(s / le)) for s in apoyos}
+    fijos = {2 * k for k in idx}
     libres = [i for i in range(nd) if i not in fijos]
     u = np.zeros(nd)
-    u[libres] = np.linalg.solve(K[np.ix_(libres, libres)], F[libres])
+    try:
+        u[libres] = np.linalg.solve(K[np.ix_(libres, libres)], F[libres])
+    except np.linalg.LinAlgError as e:                         # nunca como HTTP 500 (#1139)
+        raise ValueError(f"la viga equivalente de R_piso no es resoluble con apoyos en {list(apoyos)}: {e}") from e
     return float(np.abs(u[0::2]).max())
 
 
@@ -192,7 +218,7 @@ def verificar_r_piso(s: SolicitudRPiso) -> VerificacionRPiso:
     for d in ("x", "y"):
         if abstencion is not None:
             n_lin = len({round(m.posicion_m, 2) for m in s.muros if m.direccion == d})
-            direcciones.append(RPisoDireccion(direccion_carga=d, lineas_de_muros=n_lin, r_piso=None, r_estrella=R_ESTRELLA,
+            direcciones.append(RPisoDireccion(direccion_carga=d, lineas_de_muros=n_lin, resolucion_malla_m=(s.largo_x_m if d == "y" else s.largo_y_m) / N_ELEMENTOS, r_piso=None, r_estrella=R_ESTRELLA,
                                               supera_umbral=None, recomendacion="NO_APLICA",
                                               motivo=abstencion.mensaje + " Irregularidades declaradas: "
                                               + ", ".join(s.irregularidades_planta) + "."))
@@ -200,7 +226,7 @@ def verificar_r_piso(s: SolicitudRPiso) -> VerificacionRPiso:
         r, n_lin = r_piso(s, d)
         if r is None:
             direcciones.append(RPisoDireccion(
-                direccion_carga=d, lineas_de_muros=n_lin, r_piso=None, r_estrella=R_ESTRELLA, supera_umbral=None,
+                direccion_carga=d, lineas_de_muros=n_lin, resolucion_malla_m=(s.largo_x_m if d == "y" else s.largo_y_m) / N_ELEMENTOS, r_piso=None, r_estrella=R_ESTRELLA, supera_umbral=None,
                 recomendacion="NO_APLICA",
                 motivo=(f"Con {n_lin} línea(s) de muros paralelos a la carga en {d.upper()}, la losa como viga no tiene "
                         "dos apoyos: el giro lo resisten los muros perpendiculares (torsión) y R_piso no lo representa. "
@@ -208,7 +234,7 @@ def verificar_r_piso(s: SolicitudRPiso) -> VerificacionRPiso:
             continue
         supera = r > R_ESTRELLA
         direcciones.append(RPisoDireccion(
-            direccion_carga=d, lineas_de_muros=n_lin, r_piso=r, r_estrella=R_ESTRELLA, supera_umbral=supera,
+            direccion_carga=d, lineas_de_muros=n_lin, resolucion_malla_m=(s.largo_x_m if d == "y" else s.largo_y_m) / N_ELEMENTOS, r_piso=r, r_estrella=R_ESTRELLA, supera_umbral=supera,
             recomendacion="MODELAR_SEMIRRIGIDO" if supera else "SIN_INDICIO_DE_ERROR",
             motivo=(f"R_piso = {r:.4g} > R* = {R_ESTRELLA:.4g}: es probable que el diafragma rígido se equivoque en 5 % o "
                     "más en el cortante o la deriva de los muros. Modele el diafragma semirrígido."
