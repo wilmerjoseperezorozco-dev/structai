@@ -21,7 +21,8 @@ def _talud(**kw):
 
 def test_zapata_devuelve_el_contrato_completo():
     r = disenar_zapata_contrato(_zapata())
-    assert r.valor["Lx_m"] > 0 and r.valor["h_mm"] >= 300 and r.valor["cumple"] is True
+    assert r.valor["Lx_m"] > 0 and r.valor["h_mm"] >= 300 and r.valor["cumple_verificaciones_ejecutadas"] is True
+    assert r.valor["cumple"] is None   # #677: sin ks ni geotecnia el asentamiento no se evaluó
     assert r.unidad_si and r.ecuacion and "NSR-10" in r.referencia_normativa
     assert isinstance(r.en_borde_dominio, bool) and r.aviso_responsabilidad_profesional
     assert any("q_adm" in s for s in r.supuestos)

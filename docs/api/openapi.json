@@ -1564,6 +1564,87 @@
     "title": "ArmadoViga",
     "type": "object"
    },
+   "AsentamientoGeotecnico": {
+    "additionalProperties": false,
+    "description": "#677: asentamientos calculados por el geotecnista (H.4.9). El motor no los calcula: solo los compara.",
+    "properties": {
+     "construccion": {
+      "description": "Fila de la Tabla H.4.9-1 para el diferencial",
+      "enum": [
+       "acabados_sensibles",
+       "muros_carga",
+       "porticos_concreto",
+       "acero"
+      ],
+      "title": "Construccion",
+      "type": "string"
+     },
+     "diferencial_mm": {
+      "description": "Asentamiento diferencial entre apoyos vecinos (H.4.9.3), mm",
+      "minimum": 0.0,
+      "title": "Diferencial Mm",
+      "type": "number"
+     },
+     "fecha": {
+      "description": "Fecha del estudio geotécnico",
+      "format": "date",
+      "title": "Fecha",
+      "type": "string"
+     },
+     "fuente": {
+      "description": "Estudio geotécnico de donde salen los valores",
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Fuente",
+      "type": "string"
+     },
+     "giro_rad": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Giro calculado (H.4.9.4); null = no se verifica",
+      "title": "Giro Rad"
+     },
+     "luz_entre_apoyos_m": {
+      "description": "Luz entre los apoyos del diferencial, m (Tabla H.4.9-1)",
+      "exclusiveMinimum": 0.0,
+      "title": "Luz Entre Apoyos M",
+      "type": "number"
+     },
+     "tipo": {
+      "description": "Construcción aislada o entre medianeros (H.4.9.2)",
+      "enum": [
+       "aislada",
+       "medianera"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     },
+     "total_mm": {
+      "description": "Asentamiento total calculado a 20 años (H.4.9.2), mm",
+      "minimum": 0.0,
+      "title": "Total Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "total_mm",
+     "diferencial_mm",
+     "luz_entre_apoyos_m",
+     "tipo",
+     "construccion",
+     "fuente",
+     "fecha"
+    ],
+    "title": "AsentamientoGeotecnico",
+    "type": "object"
+   },
    "AsignacionSalida": {
     "properties": {
      "costo": {
@@ -21928,6 +22009,17 @@
       "exclusiveMinimum": 0.0,
       "title": "P U",
       "type": "number"
+     },
+     "asentamiento_geotecnico": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AsentamientoGeotecnico"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Asentamientos del estudio geotécnico; con ellos se verifican H.4.9.2–H.4.9.4 (#677)"
      },
      "asentamiento_max_mm": {
       "exclusiveMinimum": 0.0,
