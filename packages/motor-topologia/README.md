@@ -4,22 +4,22 @@
 
 ## Optimización topológica 2D (SIMP)
 
-Distribución óptima de material en 2D (SIMP modificado con criterio de optimalidad y filtro de sensibilidad o de densidad) para proponer la geometría de modelos puntal-tensor en regiones-D (#1195). F1: optimizador validado contra el benchmark MBB publicado; todavía no extrae la cercha ni verifica la NSR-10.
+Distribución óptima de material en 2D (SIMP modificado con criterio de optimalidad y filtro de sensibilidad o de densidad) para proponer la geometría de modelos puntal-tensor en regiones-D (#1195). F1: optimizador validado contra el benchmark MBB publicado. F2a: verificador puntal-tensor de cerchas planas isostáticas y catálogo (viga alta con carga concentrada o repartida, ménsula, extremo rebajado con colgante, encepado de 2 pilotes). Todavía no extrae la cercha de las densidades.
 
 | Ficha | |
 |---|---|
 | Estado | **sin endpoint** |
-| Normas y métodos | NSR-10 Apéndice C-A (objetivo de la F2; el motor aún no lo verifica) |
+| Normas y métodos | NSR-10 Apéndice C-A (C-A.2.2, C-A.2.5, C-A.3, C-A.4.1, C-A.4.3 y C-A.5); NSR-10 C.12.2 y C.12.5 (anclaje de tensores); NSR-10 C.11.8 y C.15.5.3 (solo en el catálogo) |
 | Endpoints | 0 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | no |
-| Pruebas del paquete | 30 funciones en 3 archivos |
+| Pruebas del paquete | 39 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
 ### Límites conocidos
 
 - Solo 2D en esfuerzo plano, elástico lineal, espesor constante y una condición de carga (docs/investigacion/TOPOLOGIA_PUNTAL_TENSOR_F0_2026-12.md §7).
-- No diseña: las densidades proponen un camino de cargas; la verificación del Apéndice C-A es la F2 y el estado es CANDIDATA sin endpoint hasta la F4 (#1195).
+- No diseña: las densidades proponen un camino de cargas; el verificador solo resuelve cerchas planas isostáticas, se abstiene en el encepado de 4 pilotes (3D) y el estado es CANDIDATA sin endpoint hasta la F4 (#1195).
 
 ### Cómo correr las pruebas
 
