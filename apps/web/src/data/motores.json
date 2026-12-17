@@ -458,7 +458,7 @@
    "endpoints": 0,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": false,
-   "pruebas": 58,
+   "pruebas": 60,
    "despliegue_verificado": false,
    "limites": [
     "Solo 2D en esfuerzo plano, elástico lineal, espesor constante y una condición de carga (docs/investigacion/TOPOLOGIA_PUNTAL_TENSOR_F0_2026-12.md §7).",
