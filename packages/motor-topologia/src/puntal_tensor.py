@@ -13,10 +13,16 @@ equilibrio de nudos y comprueba, con los numerales leídos en el PDF oficial (de
 - C-A.5.1–C-A.5.2: Fnn = fce·Anz en las caras de apoyo y de carga, fce = 0,85·βn·f'c con βn = 1,0 (CCC), 0,80 (un
   tensor) y 0,60 (dos o más tensores).
 
+- C-A.4.3.2–C-A.4.3.3: en cada extremo donde termina un tensor, la longitud disponible desde la salida de la zona
+  nodal extendida debe ser ≥ la longitud de desarrollo de la fuerza del tensor: barra recta por C.12.2.2 (tabla) con
+  C.12.2.4, C.12.2.5 y el mínimo de 300 mm de C.12.2.1; gancho estándar por C.12.5.2 con C.12.5.3 y el mínimo
+  max(8db, 150 mm) de C.12.5.1; √f'c ≤ 8,3 MPa (C.12.1.2). Solo si el ingeniero declara el `AnclajeTensor`.
+
 Abstenciones (nunca «cumple»): cercha hiperestática o inestable (el sistema de nudos no es cuadrado o es singular),
 ángulo < 25°, barra declarada puntal que sale en tracción o al revés. Lo que NO se verifica queda en `pendientes`: el
-anclaje de los tensores (C-A.4.3), el refuerzo transversal de C-A.3.3 cuando se usa βs = 0,75 y las dimensiones de las
-zonas nodales extendidas. `cumple_lo_verificado` habla solo de lo verificado.
+anclaje de los extremos sin `AnclajeTensor` y los dispositivos mecánicos, la continuidad de C-A.4.3.1, el refuerzo
+transversal de C-A.3.3 cuando se usa βs = 0,75 y las dimensiones de las zonas nodales extendidas.
+`cumple_lo_verificado` habla solo de lo verificado.
 
 Los «apoyos» que son la unión con una columna o el corte hacia una región-B (C-A.2.1) se declaran sin cara de apoyo y
 quedan en pendientes; las barras de fuerza nula (estabilizadoras) no cuentan en C-A.2.5 ni en el tipo de nodo.
@@ -66,6 +72,83 @@ class Apoyo:
     cara_de_apoyo: bool = True
 
 
+TipoAnclaje = Literal["recto", "gancho", "mecanico"]
+_DIVISOR_C12_2_2 = {(True, "favorable"): 2.1, (False, "favorable"): 1.7, (True, "otros"): 1.4, (False, "otros"): 1.1}
+_DB_MAX_BARRA_PEQUENA_MM = 20.0                # C.12.2.2: barras No. 6 (3/4") ó 20M y menores
+_RAIZ_FC_MAX_MPA = 8.3                         # C.12.1.2
+_LD_MIN_RECTA_MM = 300.0                       # C.12.2.1
+
+
+@dataclass(frozen=True)
+class AnclajeTensor:
+    """Anclaje del tensor i-j en su extremo `nodo` (C-A.4.3).
+
+    `longitud_disponible_mm` va desde el punto donde el centroide del tensor sale de la zona nodal extendida
+    (C-A.4.3.2) hasta el extremo de la barra recta o el borde exterior del gancho, ya descontado el recubrimiento. La
+    NSR-10 no define en C-A.1 la «zona nodal extendida»: `longitud_disponible_nodo_apoyo` da una estimación con un
+    supuesto geométrico declarado, pero el dato lo fija el ingeniero."""
+    i: str
+    j: str
+    nodo: str
+    tipo: TipoAnclaje
+    diametro_barra_mm: float
+    longitud_disponible_mm: float
+    condicion_c12_2_2: Literal["favorable", "otros"] = "otros"   # favorable: separación y recubrimiento ≥ db con estribos mínimos, o separación ≥ 2db y recubrimiento ≥ db
+    psi_t: float = 1.0                         # C.12.2.4(a): 1,3 si hay más de 300 mm de concreto fresco debajo
+    psi_e: float = 1.0                         # C.12.2.4(b): 1,0 sin recubrimiento epóxico; 1,2 o 1,5 epóxico
+    gancho_recubrimiento_c12_5_3a: bool = False   # factor 0,7
+    gancho_confinado_c12_5_3bc: bool = False      # factor 0,8
+
+    def __post_init__(self):
+        for v in (self.diametro_barra_mm, self.longitud_disponible_mm):
+            if not (math.isfinite(v) and v > 0):
+                raise ValueError("anclaje: diámetro y longitud disponible finitos y positivos")
+        if self.psi_t not in (1.0, 1.3) or self.psi_e not in (1.0, 1.2, 1.5):
+            raise ValueError("anclaje: ψt ∈ {1,0; 1,3} y ψe ∈ {1,0; 1,2; 1,5} (C.12.2.4)")
+
+
+def longitud_disponible_nodo_apoyo(ancho_apoyo_mm: float, ancho_tensor_mm: float, theta_grados: float,
+                                   voladizo_mm: float, recubrimiento_mm: float) -> float:
+    """Longitud disponible en un nodo CCT sobre una placa de apoyo, medida desde el borde exterior de la placa.
+
+    SUPUESTO DECLARADO (no es texto de la NSR-10, que no define la zona nodal extendida): la zona nodal extendida se
+    limita por la prolongación del borde interior del puntal, que pasa por la esquina interior de la placa con el
+    ángulo θ del puntal; el centroide del tensor (a wt/2 de la cara) la cruza a ℓb + (wt/2)/tanθ del borde exterior.
+    Se suma el voladizo del elemento más allá de la placa y se resta el recubrimiento del extremo."""
+    if not (0 < theta_grados < 90) or min(ancho_apoyo_mm, ancho_tensor_mm) <= 0 or min(voladizo_mm, recubrimiento_mm) < 0:
+        raise ValueError("ancho de apoyo y de tensor positivos, 0 < θ < 90°, voladizo y recubrimiento ≥ 0")
+    return ancho_apoyo_mm + 0.5 * ancho_tensor_mm / math.tan(math.radians(theta_grados)) + voladizo_mm - recubrimiento_mm
+
+
+def longitud_desarrollo_mm(a: AnclajeTensor, fy_mpa: float, fc_mpa: float, lam: float,
+                           razon_as: float = 1.0) -> tuple[float, str] | str:
+    """ℓd o ℓdh requerida (mm) y la nota de cálculo, o el motivo de no calcularla.
+
+    `razon_as` = As requerido / As suministrado (C.12.2.5 y C.12.5.3(d)): C-A.4.3.2 pide desarrollar la fuerza del
+    tensor, no fy, así que la reducción aplica."""
+    raiz = min(math.sqrt(fc_mpa), _RAIZ_FC_MAX_MPA)
+    db = a.diametro_barra_mm
+    r = min(1.0, max(0.0, razon_as))
+    if a.tipo == "recto":
+        pequena = db <= _DB_MAX_BARRA_PEQUENA_MM
+        div = _DIVISOR_C12_2_2[(pequena, a.condicion_c12_2_2)]
+        psi = min(a.psi_t * a.psi_e, 1.7)
+        ld0 = fy_mpa * psi / (div * lam * raiz) * db
+        ld = max(ld0 * r, _LD_MIN_RECTA_MM)
+        return ld, (f"barra recta: ℓd = fy·ψtψe/({div}·λ·√f'c)·db = {ld0:.0f} mm (C.12.2.2, ψtψe = {psi:.2f}); "
+                    f"× As req/As sum = {r:.3f} (C.12.2.5); mínimo 300 mm (C.12.2.1)")
+    if a.tipo == "gancho":
+        if a.psi_e != 1.0:
+            return ("gancho con recubrimiento epóxico: C.12.5.2 de la NSR-10 publicada no da el factor ψe para "
+                    "ganchos epóxicos (el texto asigna 0,75 al concreto liviano, que es λ); no se calcula")
+        f = (0.7 if a.gancho_recubrimiento_c12_5_3a else 1.0) * (0.8 if a.gancho_confinado_c12_5_3bc else 1.0)
+        ldh0 = 0.24 * fy_mpa / (lam * raiz) * db
+        ldh = max(ldh0 * f * r, 8 * db, 150.0)
+        return ldh, (f"gancho estándar: ℓdh = 0,24·fy/(λ·√f'c)·db = {ldh0:.0f} mm (C.12.5.2); × {f:.2f} (C.12.5.3 a–c) "
+                     f"× {r:.3f} (C.12.5.3 d); mínimo max(8db, 150 mm) (C.12.5.1)")
+    return "dispositivo mecánico: su capacidad se demuestra con ensayos o datos del fabricante, no con C.12"
+
+
 @dataclass(frozen=True)
 class ModeloPuntalTensor:
     nodos: dict[str, tuple[float, float]]      # (x, z) en m, z hacia arriba
@@ -77,6 +160,7 @@ class ModeloPuntalTensor:
     fy_mpa: float = 420.0
     lambda_concreto: float = 1.0               # C.8.6.1
     anchos_carga_mm: dict[str, float] = field(default_factory=dict)   # placa de cada carga (cara de la zona nodal)
+    anclajes: tuple[AnclajeTensor, ...] = ()   # C-A.4.3: uno por extremo de tensor que se quiera verificar
 
     def __post_init__(self):
         for v in (self.espesor_mm, self.fc_mpa, self.fy_mpa, self.lambda_concreto):
@@ -94,6 +178,15 @@ class ModeloPuntalTensor:
         for n in list(self.cargas) + list(self.apoyos) + list(self.anchos_carga_mm):
             if n not in self.nodos:
                 raise ValueError(f"nodo {n} no existe")
+        tens = {frozenset((b.i, b.j)) for b in self.barras if b.tipo == "tensor"}
+        vistos = set()
+        for a in self.anclajes:
+            if frozenset((a.i, a.j)) not in tens or a.nodo not in (a.i, a.j):
+                raise ValueError(f"anclaje {a.i}-{a.j} en {a.nodo}: no es un extremo de un tensor del modelo")
+            clave = (frozenset((a.i, a.j)), a.nodo)
+            if clave in vistos:
+                raise ValueError(f"anclaje {a.i}-{a.j} en {a.nodo} repetido")
+            vistos.add(clave)
 
 
 @dataclass(frozen=True)
@@ -267,7 +360,40 @@ def verificar(m: ModeloPuntalTensor) -> ResultadoPuntalTensor:
         cap = PHI * 0.85 * beta_n[n] * fc * w * b_mm / 1e3
         verifs.append(Verificacion(f"Zona nodal de la carga {n} (cara de la placa)", Pn, cap, "kN", Pn <= cap,
                                    "C-A.5.1, C-A-7, C-A-8", f"βn = {beta_n[n]:.2f} ({tipo_nodo[n]})"))
-    pend = ["Anclaje de cada tensor más allá de la zona nodal extendida (C-A.4.3): NO VERIFICADO."]
+    # C-A.4.3: anclaje en cada extremo donde el tensor termina (sin otro tensor colineal que lo continúe)
+    pend = []
+    anclajes = {(frozenset((a.i, a.j)), a.nodo): a for a in m.anclajes}
+    for b, fb in zip(m.barras, fuerzas):
+        if b.tipo != "tensor" or id(b) in nula:
+            continue
+        for n in (b.i, b.j):
+            sigue = [t for t in tensores_en[n] if t is not b and _angulo_entre(m, n, b, t) < 1.0]
+            a = anclajes.get((frozenset((b.i, b.j)), n))
+            if sigue:
+                if a is None:
+                    pend.append(f"Tensor {b.i}-{b.j} continúa en el nodo {n}: la zona nodal debe desarrollar la "
+                                "diferencia de fuerzas a cada lado (C-A.4.3.1); NO VERIFICADO.")
+                continue
+            if a is None:
+                pend.append(f"Anclaje del tensor {b.i}-{b.j} en el nodo {n} (C-A.4.3): NO VERIFICADO; declare un "
+                            "AnclajeTensor con la barra y la longitud disponible.")
+                continue
+            as_sum = b.area_acero_mm2
+            razon = (fb.area_acero_requerida_mm2 / as_sum) if as_sum else 1.0
+            ld = longitud_desarrollo_mm(a, m.fy_mpa, m.fc_mpa, m.lambda_concreto, razon)
+            if isinstance(ld, str):
+                pend.append(f"Anclaje del tensor {b.i}-{b.j} en el nodo {n}: {ld}; NO VERIFICADO.")
+                continue
+            req, nota = ld
+            numeral = "C-A.4.3.3" if len(tensores_en[n]) >= 2 else "C-A.4.3.2"
+            verifs.append(Verificacion(f"Anclaje del tensor {b.i}-{b.j} en el nodo {n}", req, a.longitud_disponible_mm,
+                                       "mm", req <= a.longitud_disponible_mm,
+                                       f"{numeral}, " + ("C.12.2" if a.tipo == "recto" else "C.12.5") + ", C.12.1.2",
+                                       "demanda = longitud de desarrollo requerida; capacidad = longitud disponible "
+                                       "desde la zona nodal extendida (dato). " + nota))
+            if a.tipo == "gancho":
+                pend.append(f"Gancho del tensor {b.i}-{b.j} en {n}: la geometría del gancho estándar (C.7.1) y el "
+                            "confinamiento de C.12.5.4 no se verifican.")
     for n in sin_cara:
         rx, rz = reac[n]
         pend.append(f"Nodo {n}: unión con la columna o corte hacia la región-B (C-A.2.1); la región que recibe "
@@ -279,7 +405,8 @@ def verificar(m: ModeloPuntalTensor) -> ResultadoPuntalTensor:
     if any(b.tipo == "puntal" and b.tipo_puntal == "botella_con_refuerzo" for b in m.barras):
         pend.append("Se usó βs = 0,75: el refuerzo transversal de C-A.3.3 (ec. C-A-4 si f'c ≤ 40 MPa) NO se verificó.")
     if any(b.tipo == "tensor" and b.area_acero_mm2 is None for b in m.barras):
-        pend.append("Tensores sin área declarada: se da el área requerida Fu/(φ·fy); elija las barras y verifique el anclaje.")
+        pend.append("Tensores sin área declarada: se da el área requerida Fu/(φ·fy); elija las barras. En sus anclajes "
+                    "se tomó As requerido / As suministrado = 1.")
     pend.append("Ancho de los tensores, de las caras internas de los nodos y de la zona nodal extendida (C-A.2.3): "
                 "los anchos son dato del modelo.")
     acero = sum((b.area_acero_mm2 or fb.area_acero_requerida_mm2 or 0.0) * 1e-6 * fb.longitud_m * 7850.0
