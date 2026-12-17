@@ -38,7 +38,7 @@ ROUTERS = RAIZ / "apps" / "api" / "routers"
 MAX_MOTOR_SIN_ENDPOINT = 3       # optimizador 3D (324, 334: 73 s, no cabe en Lambda sin trabajo asíncrono) y zapata troncopiramidal (#1202)
 MAX_REGLAS_SIN_CONSUMIDOR = 26     # de 30; consumidas: caudal regional, licuación Mw<7 y las 2 de R_piso
 MAX_ROUTERS_SIN_PRUEBA = 3       # escombros, priorizacion, vulnerabilidad_vivienda (estructural con prueba desde #726)
-MAX_DEFINICIONES_SIN_API = 233     # 2026-12-17: +7 de topología (verificador 3D y extremo rebajado combinado, #1203; CANDIDATA sin endpoint hasta la F4 de #1195)
+MAX_DEFINICIONES_SIN_API = 240     # 2026-12-17: +7 de la F2b de topología (esqueleto.py, #1203; CANDIDATA sin endpoint hasta la F4 de #1195)
 
 METODOS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
 CLAVES_ACTIVACION = ("tema", "uso")
