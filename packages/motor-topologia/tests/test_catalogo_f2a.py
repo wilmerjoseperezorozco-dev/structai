@@ -212,6 +212,7 @@ def test_encepado_c1553_abstencion():
     assert isinstance(encepado(separacion_pilotes_m=3.6, h_mm=1000), PropuestaCatalogo)   # 1 800 = 2·900, límite
 
 
-def test_encepado_cuatro_pilotes_no_se_inventa():
-    a = encepado_cuatro_pilotes(separacion_pilotes_m=1.8)
-    assert isinstance(a, AbstencionCatalogo) and "tridimensional" in a.motivo
+def test_encepado_cuatro_pilotes_delega_en_3d():
+    from src.puntal_tensor_3d import PropuestaCatalogo3D
+    p = encepado_cuatro_pilotes(1.8, 1.8, 1000, 600, 1200, 500, 500, 200, 100, 28)
+    assert isinstance(p, PropuestaCatalogo3D)
