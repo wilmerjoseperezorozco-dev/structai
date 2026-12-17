@@ -29,7 +29,8 @@ quedan en pendientes; las barras de fuerza nula (estabilizadoras) no cuentan en 
 
 La geometría la propone el catálogo o la optimización topológica (F2b), y el ingeniero la puede editar: el verificador
 no la cambia. Catálogo (F2a): `viga_alta_carga_concentrada`, `viga_alta_carga_distribuida`, `mensula_corta` (C.11.8
-solo como advertencia), `extremo_rebajado` (solo el subsistema con colgante), `encepado_dos_pilotes` (C.15.5.3) y
+solo como advertencia), `extremo_rebajado` (colgante), `extremo_rebajado_barras_inclinadas` y su combinación
+`extremo_rebajado_combinado`, `encepado_dos_pilotes` (C.15.5.3) y
 `encepado_cuatro_pilotes`, que se abstiene (cercha 3D). Estado CANDIDATA, sin endpoint hasta la F4 de #1195.
 """
 from __future__ import annotations
@@ -633,7 +634,7 @@ def extremo_rebajado(h_mm: float, h_nariz_mm: float, b_mm: float, vu_kn: float, 
     Barras: puntal 1-2, tensor 1-3 (refuerzo de la nariz), puntales 2-3 y 4-3, tensor colgante 2-4, cordón superior
     2-5, diagonal 4-5 (45°), tensor inferior 4-6. El colgante toma Vu más la componente vertical del puntal 2-3.
 
-    El segundo subsistema (barras inclinadas en la esquina entrante) y la combinación de los dos NO se modelan."""
+    El segundo subsistema está en `extremo_rebajado_barras_inclinadas` y la combinación en `extremo_rebajado_combinado`."""
     if not _positivos(h_mm, h_nariz_mm, b_mm, vu_kn, distancia_apoyo_mm, longitud_rebaje_mm, distancia_colgante_mm,
                       ancho_apoyo_mm, ancho_tensor_nariz_mm, ancho_tensor_inferior_mm, profundidad_cordon_superior_mm):
         raise ValueError("dimensiones, anchos y Vu deben ser positivos")
@@ -664,14 +665,105 @@ def extremo_rebajado(h_mm: float, h_nariz_mm: float, b_mm: float, vu_kn: float, 
     m = ModeloPuntalTensor(nodos, barras, {"1": (-nuc_kn, vu_kn)},
                            {"5": Apoyo("fijo", wc, cara_de_apoyo=False), "6": Apoyo("fijo", wtb, cara_de_apoyo=False)},
                            b_mm, fc_mpa, fy_mpa, lambda_concreto, {"1": ancho_apoyo_mm})
-    adv = ("Solo el subsistema con colgante: el de barras inclinadas en la esquina entrante y la combinación de los dos "
-           "NO se modelan.",
+    adv = ("Solo el subsistema con colgante; con barras inclinadas, véase extremo_rebajado_combinado.",
            "El tensor inferior 4-6 se ancla en el nodo 4, junto a la esquina entrante: su anclaje (C-A.4.3) es crítico "
-           "en extremos rebajados y NO se verifica.",
+           "en extremos rebajados; declárelo con AnclajeTensor.",
            f"Anchos de los puntales interiores = {wi:.0f} mm (dato editable); la región-B desde el corte (nodos 5 y 6) "
            "se diseña aparte con las reacciones del corte.",
            "Si Nuc < 0,2·Vu, compárese con C.11.8.3.4 (escrito para ménsulas; aquí solo referencia).")
     return PropuestaCatalogo("extremo rebajado (subsistema con colgante)", m, math.degrees(theta), z2 - z1, adv)
+
+
+def extremo_rebajado_barras_inclinadas(h_mm: float, h_nariz_mm: float, b_mm: float, vu_kn: float,
+                                      distancia_apoyo_mm: float, longitud_rebaje_mm: float, ancho_apoyo_mm: float,
+                                      ancho_tensor_inferior_mm: float, profundidad_cordon_superior_mm: float,
+                                      fc_mpa: float, fy_mpa: float = 420.0,
+                                      ancho_puntales_interiores_mm: Optional[float] = None,
+                                      tipo_puntal: TipoPuntal = "botella", area_inclinada_mm2: Optional[float] = None,
+                                      lambda_concreto: float = 1.0) -> PropuestaCatalogo:
+    """Extremo rebajado, subsistema con barras inclinadas a 45° que cruzan la esquina entrante. Mismos ejes que
+    `extremo_rebajado`. Solo toma cortante: Nuc va al subsistema con colgante (tensor de la nariz).
+
+    Nodos: 1 = apoyo (x_ap, z1) con z1 = h − h_nariz; 7 = sobre el apoyo bajo el borde superior (x_ap, z2), z2 = h − wc/2;
+    8 = extremo inferior de la barra inclinada (x_ap + z2 − z4, z4), z4 = wtb/2; 9 y 10 = corte hacia la región-B a una
+    altura útil más (x8 + z2 − z4), arriba y abajo.
+    Barras: puntal vertical 1-7 sobre la placa, tensor inclinado 7-8 (45°), cordón superior 7-9, diagonal 8-9 (45°),
+    tensor inferior 8-10 y el puntal 1-9, de fuerza nula sin Nuc, que vuelve isostática la cercha (C-A.2.4 permite que
+    el tensor 7-8 lo atraviese). A mano: C17 = Vu, T78 = √2·Vu, C79 = Vu, C89 = √2·Vu, T8-10 = 2·Vu."""
+    if not _positivos(h_mm, h_nariz_mm, b_mm, vu_kn, distancia_apoyo_mm, longitud_rebaje_mm, ancho_apoyo_mm,
+                      ancho_tensor_inferior_mm, profundidad_cordon_superior_mm):
+        raise ValueError("dimensiones, anchos y Vu deben ser positivos")
+    if not (h_nariz_mm < h_mm and distancia_apoyo_mm < longitud_rebaje_mm):
+        raise ValueError("la nariz debe ser menos alta que la sección y el apoyo debe quedar sobre la nariz")
+    wtb, wc = ancho_tensor_inferior_mm, profundidad_cordon_superior_mm
+    wi = ancho_puntales_interiores_mm or wc
+    z1, z2, z4 = (h_mm - h_nariz_mm) / 1e3, (h_mm - wc / 2) / 1e3, wtb / 2e3
+    if not z4 < z1 < z2:
+        raise ValueError("el tensor inferior y el cordón superior no caben en las alturas dadas")
+    x1, xd = distancia_apoyo_mm / 1e3, longitud_rebaje_mm / 1e3
+    x8 = x1 + (z2 - z4)
+    z_en_rebaje = z2 - (xd - x1)
+    if z_en_rebaje < z1 or x8 <= xd:
+        raise ValueError(f"la barra a 45° desde el nodo sobre el apoyo no cruza la esquina entrante dentro del concreto "
+                         f"(a x = ℓd queda a z = {z_en_rebaje * 1e3:.0f} mm; la nariz empieza en {z1 * 1e3:.0f} mm): "
+                         "acerque el apoyo al rebaje o use solo el colgante")
+    x9 = x8 + (z2 - z4)
+    nodos = {"1": (x1, z1), "7": (x1, z2), "8": (x8, z4), "9": (x9, z2), "10": (x9, z4)}
+    barras = (Barra("1", "7", "puntal", ancho_apoyo_mm, wi, tipo_puntal),
+              Barra("7", "8", "tensor", area_acero_mm2=area_inclinada_mm2),
+              Barra("7", "9", "puntal", wc, wc, tipo_puntal),
+              Barra("8", "9", "puntal", wi, wi, tipo_puntal),
+              Barra("8", "10", "tensor"),
+              Barra("1", "9", "puntal", wi, wi, tipo_puntal))
+    m = ModeloPuntalTensor(nodos, barras, {"1": (0.0, vu_kn)},
+                           {"9": Apoyo("fijo", wc, cara_de_apoyo=False), "10": Apoyo("fijo", wtb, cara_de_apoyo=False)},
+                           b_mm, fc_mpa, fy_mpa, lambda_concreto, {"1": ancho_apoyo_mm})
+    adv = ("Subsistema con barras inclinadas: solo cortante; Nuc lo toma el tensor de la nariz del subsistema con colgante.",
+           "La barra inclinada 7-8 se ancla arriba en la nariz y abajo más allá de la esquina entrante: los dos anclajes "
+           "(C-A.4.3) son críticos; declárelos con AnclajeTensor.",
+           f"Anchos de los puntales interiores = {wi:.0f} mm (dato editable); la región-B desde el corte (nodos 9 y 10) "
+           "se diseña aparte.")
+    return PropuestaCatalogo("extremo rebajado (subsistema con barras inclinadas)", m, 45.0, z2 - z4, adv)
+
+
+@dataclass(frozen=True)
+class ExtremoRebajadoCombinado:
+    fraccion_colgante: float
+    colgante: ResultadoPuntalTensor
+    inclinadas: ResultadoPuntalTensor
+    apoyo_combinado: Verificacion
+    cumple_lo_verificado: bool
+    pendientes: tuple[str, ...]
+
+
+def extremo_rebajado_combinado(fraccion_colgante: float = 0.5, **kw) -> ExtremoRebajadoCombinado:
+    """Combina los dos subsistemas del extremo rebajado repartiendo Vu: `fraccion_colgante`·Vu y todo Nuc al colgante,
+    el resto de Vu a las barras inclinadas. Cada cercha está en equilibrio con su parte, así que su suma también lo está
+    (C-A.2.2). La placa de apoyo se reparte en la misma proporción para los anchos de los puntales de cada cercha, y la
+    cara de apoyo se verifica una vez con la reacción total (C-A.5.1, βn = 0,80: la nariz ancla el tensor 1-3).
+
+    `kw` son los argumentos de `extremo_rebajado`; el reparto es una decisión del ingeniero, no de la norma."""
+    if not 0.0 < fraccion_colgante < 1.0:
+        raise ValueError("fracción del colgante entre 0 y 1 (sin incluir: para un solo subsistema use su función)")
+    a = fraccion_colgante
+    vu, nuc, lb = kw["vu_kn"], kw["nuc_kn"], kw["ancho_apoyo_mm"]
+    p1 = extremo_rebajado(**{**kw, "vu_kn": a * vu, "ancho_apoyo_mm": a * lb})
+    claves = ("h_mm", "h_nariz_mm", "b_mm", "distancia_apoyo_mm", "longitud_rebaje_mm", "ancho_tensor_inferior_mm",
+              "profundidad_cordon_superior_mm", "fc_mpa", "fy_mpa", "ancho_puntales_interiores_mm", "tipo_puntal",
+              "lambda_concreto")
+    p2 = extremo_rebajado_barras_inclinadas(vu_kn=(1 - a) * vu, ancho_apoyo_mm=(1 - a) * lb,
+                                            **{k: kw[k] for k in claves if k in kw})
+    r1, r2 = verificar(p1.modelo), verificar(p2.modelo)
+    m = p1.modelo
+    R = math.hypot(vu, nuc)
+    cap = PHI * 0.85 * BETA_N[1] * m.fc_mpa * lb * m.espesor_mm / 1e3
+    v = Verificacion("Cara de apoyo de la nariz con la reacción total", R, cap, "kN", R <= cap, "C-A.5.1, C-A-7, C-A-8",
+                     f"βn = 0,80 (CCT por el tensor de la nariz); placa completa {lb:.0f} mm")
+    pend = ("Las dos cerchas se superponen como campos de esfuerzo; donde sus puntales comparten concreto (sobre la "
+            "placa y junto a la esquina entrante) la suma de esfuerzos NO se verifica.",
+            f"Reparto de Vu: {a:.0%} al colgante y {1 - a:.0%} a las barras inclinadas (decisión del ingeniero).")
+    ok = r1.estado == r2.estado == "VERIFICADO" and r1.cumple_lo_verificado and r2.cumple_lo_verificado and v.cumple
+    return ExtremoRebajadoCombinado(a, r1, r2, v, ok, pend)
 
 
 def encepado_dos_pilotes(separacion_pilotes_m: float, h_mm: float, ancho_encepado_mm: float, diametro_pilote_mm: float,
