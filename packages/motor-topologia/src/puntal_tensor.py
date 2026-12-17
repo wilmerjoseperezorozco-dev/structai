@@ -31,7 +31,7 @@ La geometría la propone el catálogo o la optimización topológica (F2b), y el
 no la cambia. Catálogo (F2a): `viga_alta_carga_concentrada`, `viga_alta_carga_distribuida`, `mensula_corta` (C.11.8
 solo como advertencia), `extremo_rebajado` (colgante), `extremo_rebajado_barras_inclinadas` y su combinación
 `extremo_rebajado_combinado`, `encepado_dos_pilotes` (C.15.5.3) y
-`encepado_cuatro_pilotes`, que se abstiene (cercha 3D). Estado CANDIDATA, sin endpoint hasta la F4 de #1195.
+`encepado_cuatro_pilotes`, que delega en el verificador 3D (`puntal_tensor_3d`). Estado CANDIDATA, sin endpoint hasta la F4 de #1195.
 """
 from __future__ import annotations
 
@@ -814,9 +814,8 @@ def encepado_dos_pilotes(separacion_pilotes_m: float, h_mm: float, ancho_encepad
     return PropuestaCatalogo(caso, m, math.degrees(theta), z, adv)
 
 
-def encepado_cuatro_pilotes(*_args, **_kwargs) -> AbstencionCatalogo:
-    """Encepado de 4 pilotes: el flujo de fuerzas es tridimensional (puntales de la columna a cada pilote en diagonal y
-    tensores en dos direcciones). Esta cercha plana no lo representa y el catálogo no inventa una reducción a 2D:
-    abstención, pendiente de un verificador 3D."""
-    return AbstencionCatalogo("encepado de 4 pilotes", "cercha tridimensional: el verificador plano no la representa "
-                              "(pendiente de un modelo 3D)", "C-A.2.1")
+def encepado_cuatro_pilotes(*args, **kwargs):
+    """Encepado de 4 pilotes: el flujo de fuerzas es tridimensional y lo resuelve `puntal_tensor_3d` (cercha espacial).
+    Se mantiene aquí por compatibilidad."""
+    from .puntal_tensor_3d import encepado_cuatro_pilotes as _f
+    return _f(*args, **kwargs)
