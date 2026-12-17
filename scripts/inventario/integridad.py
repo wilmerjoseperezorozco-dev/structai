@@ -38,7 +38,7 @@ ROUTERS = RAIZ / "apps" / "api" / "routers"
 MAX_MOTOR_SIN_ENDPOINT = 3       # optimizador 3D (324, 334: 73 s, no cabe en Lambda sin trabajo asíncrono) y zapata troncopiramidal (#1202)
 MAX_REGLAS_SIN_CONSUMIDOR = 26     # de 30; consumidas: caudal regional, licuación Mw<7 y las 2 de R_piso
 MAX_ROUTERS_SIN_PRUEBA = 3       # escombros, priorizacion, vulnerabilidad_vivienda (estructural con prueba desde #726)
-MAX_DEFINICIONES_SIN_API = 230     # 2026-12-16 (#1202 oleada 2): pedestal, figuras de acero y transporte del acero expuestos (incluye las 6 del catálogo F2a de puntal_tensor, CANDIDATA sin API hasta la F4 de #1195)
+MAX_DEFINICIONES_SIN_API = 226     # 2026-12-16: hidráulica de incendios expuesta con alcance tipado (#336; el resto de incendios sigue sin ruta hasta F0)
 
 METODOS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
 CLAVES_ACTIVACION = ("tema", "uso")

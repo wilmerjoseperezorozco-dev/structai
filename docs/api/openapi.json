@@ -350,6 +350,37 @@
     "title": "APUItem",
     "type": "object"
    },
+   "AccesorioApi": {
+    "additionalProperties": false,
+    "properties": {
+     "dn": {
+      "minLength": 1,
+      "title": "Dn",
+      "type": "string"
+     },
+     "largo_m": {
+      "maximum": 30.0,
+      "minimum": 0.0,
+      "title": "Largo M",
+      "type": "number"
+     },
+     "tipo": {
+      "enum": [
+       "codo90",
+       "te_lateral"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "dn",
+     "largo_m"
+    ],
+    "title": "AccesorioApi",
+    "type": "object"
+   },
    "Actividad": {
     "additionalProperties": false,
     "properties": {
@@ -801,6 +832,71 @@
      "absorcion_porcentaje"
     ],
     "title": "AgregadoLivianoInput",
+    "type": "object"
+   },
+   "AlcanceHidraulica": {
+    "additionalProperties": false,
+    "properties": {
+     "celdas_pendientes_titulo_j": {
+      "title": "Celdas Pendientes Titulo J",
+      "type": "integer"
+     },
+     "incluye_verificacion_resistencia_fuego": {
+      "const": false,
+      "default": false,
+      "title": "Incluye Verificacion Resistencia Fuego",
+      "type": "boolean"
+     },
+     "no_incluye": {
+      "items": {
+       "type": "string"
+      },
+      "title": "No Incluye",
+      "type": "array"
+     },
+     "pendientes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pendientes",
+      "type": "array"
+     },
+     "solo_hidraulica": {
+      "const": true,
+      "default": true,
+      "title": "Solo Hidraulica",
+      "type": "boolean"
+     },
+     "sustituye_firma_responsable": {
+      "const": false,
+      "default": false,
+      "title": "Sustituye Firma Responsable",
+      "type": "boolean"
+     },
+     "sustituye_revision_bomberos": {
+      "const": false,
+      "default": false,
+      "title": "Sustituye Revision Bomberos",
+      "type": "boolean"
+     },
+     "texto": {
+      "title": "Texto",
+      "type": "string"
+     },
+     "verifica_cumplimiento_titulos_j_k": {
+      "const": false,
+      "default": false,
+      "title": "Verifica Cumplimiento Titulos J K",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "celdas_pendientes_titulo_j",
+     "pendientes",
+     "no_incluye",
+     "texto"
+    ],
+    "title": "AlcanceHidraulica",
     "type": "object"
    },
    "AlcanceMedicion": {
@@ -19081,6 +19177,58 @@
     "title": "ResultadoFlexotension",
     "type": "object"
    },
+   "ResultadoHidraulica": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorHidraulica"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoHidraulica",
+    "type": "object"
+   },
    "ResultadoLagunas": {
     "properties": {
      "advertencias": {
@@ -20767,6 +20915,33 @@
      "xi_web"
     ],
     "title": "RigidecesDistorsionalFlexion",
+    "type": "object"
+   },
+   "RociadorOut": {
+    "additionalProperties": false,
+    "properties": {
+     "p_kpa": {
+      "title": "P Kpa",
+      "type": "number"
+     },
+     "punto": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Punto",
+      "type": "array"
+     },
+     "q_lpm": {
+      "title": "Q Lpm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "punto",
+     "p_kpa",
+     "q_lpm"
+    ],
+    "title": "RociadorOut",
     "type": "object"
    },
    "SalidaCurva": {
@@ -25059,6 +25234,126 @@
     "title": "SolicitudFlexotension",
     "type": "object"
    },
+   "SolicitudHidraulicaApi": {
+    "additionalProperties": false,
+    "description": "La misma solicitud por JSON: sin modo estricto (los puntos llegan como listas) y sin campos extra.",
+    "properties": {
+     "alimentacion": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Alimentacion",
+      "type": "array"
+     },
+     "fuente_demanda": {
+      "description": "Norma, edición y numeral de K, P_min y q_min",
+      "minLength": 3,
+      "title": "Fuente Demanda",
+      "type": "string"
+     },
+     "k_lpm_bar05": {
+      "description": "Factor K, L/(min·√bar)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 400.0,
+      "title": "K Lpm Bar05",
+      "type": "number"
+     },
+     "longitudes_equivalentes": {
+      "items": {
+       "$ref": "#/components/schemas/AccesorioApi"
+      },
+      "title": "Longitudes Equivalentes",
+      "type": "array"
+     },
+     "operan": {
+      "description": "Rociadores del área de diseño elegida por el diseñador",
+      "items": {
+       "maxItems": 3,
+       "minItems": 3,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Operan",
+      "type": "array"
+     },
+     "p_min_kpa": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1200.0,
+      "title": "P Min Kpa",
+      "type": "number"
+     },
+     "q_mangueras_lpm": {
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Q Mangueras Lpm",
+      "type": "number"
+     },
+     "q_min_lpm": {
+      "description": "Densidad × área de cobertura; 0 si no aplica",
+      "maximum": 2000.0,
+      "minimum": 0.0,
+      "title": "Q Min Lpm",
+      "type": "number"
+     },
+     "tramos": {
+      "items": {
+       "$ref": "#/components/schemas/TramoApi"
+      },
+      "maxItems": 2000,
+      "minItems": 1,
+      "title": "Tramos",
+      "type": "array"
+     },
+     "v_max_m_s": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 15.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Velocidad máxima declarada; si se da, se verifica",
+      "title": "V Max M S"
+     }
+    },
+    "required": [
+     "tramos",
+     "alimentacion",
+     "operan",
+     "k_lpm_bar05",
+     "p_min_kpa",
+     "q_min_lpm",
+     "q_mangueras_lpm",
+     "fuente_demanda"
+    ],
+    "title": "SolicitudHidraulicaApi",
+    "type": "object"
+   },
    "SolicitudLagunas": {
     "properties": {
      "alta_turbulencia_atmosferica": {
@@ -28797,6 +29092,55 @@
     "title": "TotalesZapatas",
     "type": "object"
    },
+   "TramoApi": {
+    "additionalProperties": false,
+    "properties": {
+     "a": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "A",
+      "type": "array"
+     },
+     "b": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "B",
+      "type": "array"
+     },
+     "tuberia": {
+      "$ref": "#/components/schemas/TuberiaApi"
+     }
+    },
+    "required": [
+     "a",
+     "b",
+     "tuberia"
+    ],
+    "title": "TramoApi",
+    "type": "object"
+   },
    "TramoDiferencial": {
     "additionalProperties": false,
     "properties": {
@@ -28844,6 +29188,69 @@
      "cumple"
     ],
     "title": "TramoDiferencial",
+    "type": "object"
+   },
+   "TramoOut": {
+    "additionalProperties": false,
+    "properties": {
+     "a": {
+      "items": {
+       "type": "number"
+      },
+      "title": "A",
+      "type": "array"
+     },
+     "accesorios": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Accesorios",
+      "type": "array"
+     },
+     "b": {
+      "items": {
+       "type": "number"
+      },
+      "title": "B",
+      "type": "array"
+     },
+     "dn": {
+      "title": "Dn",
+      "type": "string"
+     },
+     "largo_equivalente_m": {
+      "title": "Largo Equivalente M",
+      "type": "number"
+     },
+     "largo_m": {
+      "title": "Largo M",
+      "type": "number"
+     },
+     "perdida_friccion_kpa": {
+      "title": "Perdida Friccion Kpa",
+      "type": "number"
+     },
+     "q_lpm": {
+      "title": "Q Lpm",
+      "type": "number"
+     },
+     "v_m_s": {
+      "title": "V M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "a",
+     "b",
+     "dn",
+     "largo_m",
+     "largo_equivalente_m",
+     "accesorios",
+     "q_lpm",
+     "v_m_s",
+     "perdida_friccion_kpa"
+    ],
+    "title": "TramoOut",
     "type": "object"
    },
    "TramoRed": {
@@ -29065,6 +29472,38 @@
      "longitud_mm"
     ],
     "title": "TraslapoUsuario",
+    "type": "object"
+   },
+   "TuberiaApi": {
+    "additionalProperties": false,
+    "properties": {
+     "c_hw": {
+      "description": "Coeficiente C de Hazen-Williams declarado",
+      "maximum": 160.0,
+      "minimum": 60.0,
+      "title": "C Hw",
+      "type": "number"
+     },
+     "d_int_m": {
+      "description": "Diámetro interior (m)",
+      "exclusiveMinimum": 0.005,
+      "maximum": 0.5,
+      "title": "D Int M",
+      "type": "number"
+     },
+     "dn": {
+      "description": "Designación nominal, clave de las longitudes equivalentes",
+      "minLength": 1,
+      "title": "Dn",
+      "type": "string"
+     }
+    },
+    "required": [
+     "dn",
+     "d_int_m",
+     "c_hw"
+    ],
+    "title": "TuberiaApi",
     "type": "object"
    },
    "USCSFino": {
@@ -30995,6 +31434,83 @@
      "flexion_gobierna"
     ],
     "title": "ValorFlexotension",
+    "type": "object"
+   },
+   "ValorHidraulica": {
+    "additionalProperties": false,
+    "properties": {
+     "alcance": {
+      "$ref": "#/components/schemas/AlcanceHidraulica"
+     },
+     "iteraciones": {
+      "title": "Iteraciones",
+      "type": "integer"
+     },
+     "p_alimentacion_kpa": {
+      "title": "P Alimentacion Kpa",
+      "type": "number"
+     },
+     "p_requerida_rociador_kpa": {
+      "title": "P Requerida Rociador Kpa",
+      "type": "number"
+     },
+     "q_mangueras_lpm": {
+      "title": "Q Mangueras Lpm",
+      "type": "number"
+     },
+     "q_rociadores_lpm": {
+      "title": "Q Rociadores Lpm",
+      "type": "number"
+     },
+     "q_total_lpm": {
+      "title": "Q Total Lpm",
+      "type": "number"
+     },
+     "rociador_gobernante": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Rociador Gobernante",
+      "type": "array"
+     },
+     "rociadores": {
+      "items": {
+       "$ref": "#/components/schemas/RociadorOut"
+      },
+      "title": "Rociadores",
+      "type": "array"
+     },
+     "tramos": {
+      "items": {
+       "$ref": "#/components/schemas/TramoOut"
+      },
+      "title": "Tramos",
+      "type": "array"
+     },
+     "v_max_m_s": {
+      "title": "V Max M S",
+      "type": "number"
+     },
+     "velocidad_verificada": {
+      "title": "Velocidad Verificada",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "p_alimentacion_kpa",
+     "q_total_lpm",
+     "q_rociadores_lpm",
+     "q_mangueras_lpm",
+     "rociador_gobernante",
+     "p_requerida_rociador_kpa",
+     "v_max_m_s",
+     "velocidad_verificada",
+     "iteraciones",
+     "rociadores",
+     "tramos",
+     "alcance"
+    ],
+    "title": "ValorHidraulica",
     "type": "object"
    },
    "ValorLagunas": {
@@ -38292,6 +38808,48 @@
     ]
    }
   },
+  "/incendios/hidraulica": {
+   "post": {
+    "description": "K, P_min, q_min, C, diámetros y longitudes equivalentes los declara el proyecto con su fuente: no hay valores por\ndefecto. La respuesta trae `valor.alcance` con lo que no incluye.",
+    "operationId": "endpoint_hidraulica_incendios_hidraulica_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudHidraulicaApi"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoHidraulica"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Hidráulica de una red de rociadores en árbol (solo hidráulica: sin resistencia al fuego ni Títulos J/K)",
+    "tags": [
+     "Protección contra incendios"
+    ]
+   }
+  },
   "/licuacion/salud": {
    "get": {
     "operationId": "salud_licuacion_salud_get",
@@ -43383,6 +43941,48 @@
     "summary": "Health",
     "tags": [
      "Sistema"
+    ]
+   }
+  },
+  "/v1/incendios/hidraulica": {
+   "post": {
+    "description": "K, P_min, q_min, C, diámetros y longitudes equivalentes los declara el proyecto con su fuente: no hay valores por\ndefecto. La respuesta trae `valor.alcance` con lo que no incluye.",
+    "operationId": "endpoint_hidraulica_v1_incendios_hidraulica_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudHidraulicaApi"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoHidraulica"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Hidráulica de una red de rociadores en árbol (solo hidráulica: sin resistencia al fuego ni Títulos J/K)",
+    "tags": [
+     "Protección contra incendios"
     ]
    }
   },

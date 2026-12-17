@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 158 |
-| Con esquema de salida declarado | 124 |
+| Endpoints (sin contar la copia en `/v1`) | 159 |
+| Con esquema de salida declarado | 125 |
 | Sin esquema de salida (devuelven un `dict` libre) | 34 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 34 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -47,6 +47,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Noticias | 1 | 0 |
 | Pilotes | 3 | 0 |
 | Priorización de vivienda | 2 | 2 |
+| Protección contra incendios | 1 | 1 |
 | Proyecto (DAG) | 2 | 0 |
 | Redes hidráulicas | 4 | 0 |
 | Sistema | 2 | 0 |
@@ -285,6 +286,12 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 |---|---|---|---|---|
 | GET | `/priorizacion/salud` | — | SaludPriorizacion | Salud |
 | POST | `/priorizacion/vivienda` | PriorizacionRequest | PriorizacionResponse | Qué viviendas intervenir primero y con qué intervención, dado un presupuesto |
+
+## Protección contra incendios
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/incendios/hidraulica` | SolicitudHidraulicaApi | ResultadoHidraulica | Hidráulica de una red de rociadores en árbol (solo hidráulica: sin resistencia al fuego ni Títulos J/K) |
 
 ## Proyecto (DAG)
 
