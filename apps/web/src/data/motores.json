@@ -230,9 +230,9 @@
     "NSR-10 Títulos J y K",
     "Parámetros NFPA (solo valores numéricos)"
    ],
-   "estado": "sin endpoint",
-   "endpoints": 0,
-   "endpoints_con_salida_declarada": 0,
+   "estado": "con endpoint",
+   "endpoints": 1,
+   "endpoints_con_salida_declarada": 1,
    "contrato_uniforme": true,
    "pruebas": 121,
    "despliegue_verificado": false,
