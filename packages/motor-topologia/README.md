@@ -4,7 +4,7 @@
 
 ## Optimización topológica 2D (SIMP)
 
-Distribución óptima de material en 2D (SIMP modificado con criterio de optimalidad y filtro de sensibilidad o de densidad) para proponer la geometría de modelos puntal-tensor en regiones-D (#1195). F1: optimizador validado contra el benchmark MBB publicado. F2a: verificador puntal-tensor de cerchas planas isostáticas y catálogo (viga alta con carga concentrada o repartida, ménsula, extremo rebajado con colgante, con barras inclinadas o combinado, encepado de 2 pilotes) y verificador 3D para el encepado de 4 pilotes. Todavía no extrae la cercha de las densidades.
+Distribución óptima de material en 2D (SIMP modificado con criterio de optimalidad y filtro de sensibilidad o de densidad) para proponer la geometría de modelos puntal-tensor en regiones-D (#1195). F1: optimizador validado contra el benchmark MBB publicado. F2a: verificador puntal-tensor de cerchas planas isostáticas y catálogo (viga alta con carga concentrada o repartida, ménsula, extremo rebajado con colgante, con barras inclinadas o combinado, encepado de 2 pilotes) y verificador 3D para el encepado de 4 pilotes. F2b: extrae la cercha de las densidades (Zhang-Suen, grafo, análisis) y la verifica; si no es isostática, se abstiene.
 
 | Ficha | |
 |---|---|
@@ -12,7 +12,7 @@ Distribución óptima de material en 2D (SIMP modificado con criterio de optimal
 | Normas y métodos | NSR-10 Apéndice C-A (C-A.2.2, C-A.2.5, C-A.3, C-A.4.1, C-A.4.3 y C-A.5); NSR-10 C.12.2 y C.12.5 (anclaje de tensores); NSR-10 C.11.8 y C.15.5.3 (solo en el catálogo) |
 | Endpoints | 0 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | no |
-| Pruebas del paquete | 50 funciones en 6 archivos |
+| Pruebas del paquete | 58 funciones en 7 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
