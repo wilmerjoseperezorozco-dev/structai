@@ -391,6 +391,18 @@ jobs:
           # producción en Lambda, desde el 2026-12-09), esta
           # línea lo activa también aquí.
           OPENAI_API_KEY:       ${{ secrets.OPENAI_API_KEY }}
+      - name: Prueba de determinismo de los routers de motores (#1246)
+        if: github.actor != 'dependabot[bot]'
+        working-directory: apps/api
+        run: pytest -q -m "not llm" tests/test_router_*.py
+        env:
+          SUPABASE_URL:         ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GROQ_API_KEY:         ${{ secrets.GROQ_API_KEY }}
+          RAG_CACHE_DISABLED:   "true"
+          # Cada POST de las pruebas de routers se repite y las dos respuestas deben coincidir: misma solicitud, mismo
+          # resultado y misma abstención. Ver apps/api/tests/conftest.py (campos de hora excluidos, lista cerrada).
+          STRUCTAI_DETERMINISMO: "1"
       # Contrato de la API (docs/api/, #356): se genera de main.app.openapi() sin secretos reales. Falla si un router
       # cambió y docs/api/ no se regeneró, o si sube el número de endpoints sin response_model (trinquete).
       - name: Contrato de la API al día

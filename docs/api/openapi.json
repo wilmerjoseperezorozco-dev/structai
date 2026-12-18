@@ -3404,6 +3404,52 @@
     "title": "CasoIn",
     "type": "object"
    },
+   "CasoPorticoOut": {
+    "additionalProperties": false,
+    "properties": {
+     "desplazamiento_horizontal_max_m": {
+      "title": "Desplazamiento Horizontal Max M",
+      "type": "number"
+     },
+     "equilibrio": {
+      "$ref": "#/components/schemas/EquilibrioGlobal2D",
+      "description": "ΣFx, ΣFy y ΣM de cargas + reacciones (#1245)"
+     },
+     "flecha_max_m": {
+      "title": "Flecha Max M",
+      "type": "number"
+     },
+     "momento_max_knm": {
+      "title": "Momento Max Knm",
+      "type": "number"
+     },
+     "reacciones": {
+      "additionalProperties": {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      "description": "nodo → [Rx kN, Ry kN, Mz kN·m]",
+      "title": "Reacciones",
+      "type": "object"
+     },
+     "residuo_equilibrio_vertical_kn": {
+      "title": "Residuo Equilibrio Vertical Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "reacciones",
+     "flecha_max_m",
+     "desplazamiento_horizontal_max_m",
+     "momento_max_knm",
+     "residuo_equilibrio_vertical_kn",
+     "equilibrio"
+    ],
+    "title": "CasoPorticoOut",
+    "type": "object"
+   },
    "CatalogoCargas": {
     "additionalProperties": false,
     "properties": {
@@ -7574,6 +7620,55 @@
      "fuerza_kn_m"
     ],
     "title": "EnvolventeOut",
+    "type": "object"
+   },
+   "EquilibrioGlobal2D": {
+    "additionalProperties": false,
+    "properties": {
+     "cierra": {
+      "title": "Cierra",
+      "type": "boolean"
+     },
+     "escala_fuerza_kn": {
+      "title": "Escala Fuerza Kn",
+      "type": "number"
+     },
+     "escala_momento_knm": {
+      "title": "Escala Momento Knm",
+      "type": "number"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     },
+     "suma_fx_kn": {
+      "title": "Suma Fx Kn",
+      "type": "number"
+     },
+     "suma_fy_kn": {
+      "title": "Suma Fy Kn",
+      "type": "number"
+     },
+     "suma_m_knm": {
+      "title": "Suma M Knm",
+      "type": "number"
+     },
+     "tolerancia_relativa": {
+      "title": "Tolerancia Relativa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "suma_fx_kn",
+     "suma_fy_kn",
+     "suma_m_knm",
+     "escala_fuerza_kn",
+     "escala_momento_knm",
+     "residuo_relativo",
+     "tolerancia_relativa",
+     "cierra"
+    ],
+    "title": "EquilibrioGlobal2D",
     "type": "object"
    },
    "EquilibrioPantalla": {
@@ -19955,6 +20050,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoPortanteExcentrica",
+    "type": "object"
+   },
+   "ResultadoPortico": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorPortico"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPortico",
     "type": "object"
    },
    "ResultadoProgramacion": {
@@ -32723,6 +32870,28 @@
     "title": "ValorPortanteExcentrica",
     "type": "object"
    },
+   "ValorPortico": {
+    "additionalProperties": false,
+    "properties": {
+     "casos": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/CasoPorticoOut"
+      },
+      "title": "Casos",
+      "type": "object"
+     },
+     "numero_condicion": {
+      "title": "Numero Condicion",
+      "type": "number"
+     }
+    },
+    "required": [
+     "casos",
+     "numero_condicion"
+    ],
+    "title": "ValorPortico",
+    "type": "object"
+   },
    "ValorProgramacion": {
     "additionalProperties": false,
     "properties": {
@@ -35182,7 +35351,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPortico"
+        }
        }
       },
       "description": "Successful Response"
@@ -35198,7 +35369,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Pórtico plano por rigidez directa",
+    "summary": "Pórtico plano por rigidez directa, con verificación de equilibrio global (ΣF = 0, ΣM = 0)",
     "tags": [
      "Análisis estructural"
     ]
@@ -40318,7 +40489,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPortico"
+        }
        }
       },
       "description": "Successful Response"
@@ -40334,7 +40507,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Pórtico plano por rigidez directa",
+    "summary": "Pórtico plano por rigidez directa, con verificación de equilibrio global (ΣF = 0, ΣM = 0)",
     "tags": [
      "Análisis estructural"
     ]

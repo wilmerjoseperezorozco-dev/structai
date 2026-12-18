@@ -64,6 +64,7 @@ from starlette.concurrency import run_in_threadpool
 
 from auth import get_current_user, AuthenticatedUser
 from contrato_motor import ResultadoMotor
+from contrato_motor.huella import huella as _huella_solicitud
 from cache import TTLCache
 from rate_limit import limiter
 import apu_excel
@@ -814,6 +815,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-StructAI-Huella"],
 )
 
 
@@ -831,6 +833,17 @@ async def security_headers_middleware(request: Request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    return response
+
+@app.middleware("http")
+async def huella_middleware(request: Request, call_next):
+    """#1246: cada POST lleva la huella canónica de su solicitud (método, ruta sin /v1, versión de la API y cuerpo JSON
+    canónico). Misma huella → misma respuesta y misma abstención; sirve para reproducir y reportar un resultado."""
+    if request.method != "POST":
+        return await call_next(request)
+    cuerpo = await request.body()
+    response = await call_next(request)
+    response.headers["X-StructAI-Huella"] = _huella_solicitud(request.method, request.url.path, API_VERSION, cuerpo)
     return response
 
 # ── Rate limiting por usuario (o IP si no hay sesión) ────────────────────────
