@@ -21,7 +21,7 @@ motor_analisis = _ilu.module_from_spec(_spec)
 sys.modules["motor_analisis"] = motor_analisis
 _spec.loader.exec_module(motor_analisis)
 
-from motor_analisis.contrato_api import SolicitudPortico, resolver_portico_contrato  # noqa: E402
+from motor_analisis.contrato_api import ResultadoPortico, SolicitudPortico, resolver_portico_contrato  # noqa: E402
 from motor_analisis.contrato_3d import (  # noqa: E402
     SolicitudEdificio3D, SolicitudEspectral3D, edificio_3d_espectral_contrato, edificio_3d_fhe_contrato)
 from motor_analisis.schemas_salida_3d import ResultadoFHE3D, RespuestaEspectral3D  # noqa: E402
@@ -39,7 +39,8 @@ def salud():
                                       "se abstiene en plantas irregulares (#644)"}}
 
 
-@router.post("/portico", summary="Pórtico plano por rigidez directa")
+@router.post("/portico", response_model=ResultadoPortico,
+             summary="Pórtico plano por rigidez directa, con verificación de equilibrio global (ΣF = 0, ΣM = 0)")
 @limiter.limit("20/minute")
 def endpoint_portico(request: Request, req: SolicitudPortico, user: AuthenticatedUser = Depends(get_current_user)):
     try:

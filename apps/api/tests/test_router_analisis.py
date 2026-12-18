@@ -168,3 +168,27 @@ def test_edificio_3d_espectral_un_piso_contra_mano(cliente):
     assert dx["pisos"][0]["deriva_cm_m"] == pytest.approx(375.0 / k, rel=1e-3)
     assert j["espectral"]["valor"]["regularidad"] == "regular"
     assert max(f["deriva_cm_m"] for f in j["fhe_referencia"]["valor"]["derivas"]) == pytest.approx(375.0 / k, rel=1e-3)
+
+
+# ---------------------------------------------------------------- #1245: equilibrio global en cada caso
+def test_portico_trae_equilibrio_que_cierra(cliente):
+    j = cliente.post("/analisis/portico", json=VIGA).json()
+    eq = j["valor"]["casos"]["D"]["equilibrio"]
+    assert eq["cierra"] and eq["residuo_relativo"] <= eq["tolerancia_relativa"]
+    assert eq["suma_fx_kn"] == pytest.approx(0, abs=1e-6) and eq["suma_fy_kn"] == pytest.approx(0, abs=1e-6)
+    assert eq["suma_m_knm"] == pytest.approx(0, abs=1e-6)
+
+
+def test_portico_que_no_equilibra_se_abstiene(cliente, monkeypatch):
+    """Sabotaje: el solver devuelve reacciones con el doble de valor. ΣFy ≠ 0 y el endpoint se abstiene (422)."""
+    import motor_analisis.portico as p
+    original = p.Portico.resolver
+
+    def resolver_saboteado(self, caso):
+        r = original(self, caso)
+        mal = {k: tuple(2 * x for x in v) for k, v in r.reacciones.items()}
+        return p.ResultadoCaso(r.nombre, r.u, mal, r.f_extremos, r.q_local)
+
+    monkeypatch.setattr(p.Portico, "resolver", resolver_saboteado)
+    r = cliente.post("/analisis/portico", json=VIGA)
+    assert r.status_code == 422 and "equilibrio global" in r.json()["detail"]

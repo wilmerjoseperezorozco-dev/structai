@@ -111,9 +111,10 @@ def _analisis_fn(p: Mapping[str, Any], ent: Mapping[str, Artefacto]) -> Resultad
     casos = [dict(nombre="D", uniformes={k: p["carga_muerta_kn_m"] for k in vigas}),
              dict(nombre="L", uniformes={k: p["carga_viva_kn_m"] for k in vigas})]
     r = api.resolver_portico_contrato(api.SolicitudPortico(nodos=nodos, elementos=elementos, apoyos=apoyos, casos=casos))
-    v = r.valor
+    v = r.valor.model_dump()
     base = {c: max(react[1] for react in v["casos"][c]["reacciones"].values()) for c in ("D", "L")}
-    return r.model_copy(update={
+    return ResultadoMotor(**{
+        **r.model_dump(),
         "valor": {**v, "reaccion_base_max_kn": base},
         "supuestos": list(r.supuestos) + [
             "Solo cargas gravitacionales D y L sobre todas las vigas; sin sismo ni viento.",
