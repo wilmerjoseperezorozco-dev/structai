@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 159 |
-| Con esquema de salida declarado | 126 |
+| Endpoints (sin contar la copia en `/v1`) | 161 |
+| Con esquema de salida declarado | 128 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -38,6 +38,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Diseño integral | 6 | 3 |
 | Edificaciones existentes | 1 | 1 |
 | Escombros | 2 | 2 |
+| Estática | 2 | 2 |
 | Exploración geotécnica | 2 | 2 |
 | GeoPot | 19 | 16 |
 | Geotecnia | 8 | 8 |
@@ -190,6 +191,13 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 |---|---|---|---|---|
 | POST | `/escombros/estrategia` | EscombrosRequest | EscombrosResponse | Costo convencional contra mina urbana del escombro de un conjunto de edificaciones |
 | GET | `/escombros/salud` | — | SaludEscombros | Salud |
+
+## Estática
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/estatica/armadura` | SolicitudArmadura | ResultadoArmadura | Fuerzas en las barras y reacciones de una armadura plana por el método de los nudos |
+| POST | `/estatica/cuerpos-rigidos` | SolicitudCuerpos | ResultadoCuerpos | Reacciones, determinación (isostática, hiperestática, inestable) y diagramas N/V/M de cuerpos rígidos planos unidos por rótulas |
 
 ## Exploración geotécnica
 

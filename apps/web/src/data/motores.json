@@ -410,6 +410,24 @@
    ]
   },
   {
+   "paquete": "motor-estatica",
+   "nombre": "Estática (cuerpos rígidos y armaduras)",
+   "que_calcula": "Primer eslabón de la mecánica (#1238): reacciones de cuerpos rígidos planos unidos por rótulas, clasificación isostática/hiperestática/inestable por el rango de la matriz de equilibrio, diagramas N/V/M por secciones con el extremo exacto de M, y fuerzas en barras de armaduras planas por nudos; cada respuesta trae su chequeo de equilibrio y los pasos.",
+   "normas": [
+    "Estática de cuerpos rígidos (ΣFx = ΣFy = ΣM = 0) y método de las secciones; método de los nudos"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 2,
+   "endpoints_con_salida_declarada": 2,
+   "contrato_uniforme": true,
+   "pruebas": 23,
+   "despliegue_verificado": false,
+   "limites": [
+    "Solo plano (2D) y primer orden: cuerpos rígidos, sin material ni deformaciones; las hiperestáticas y los mecanismos se clasifican y se abstiene (hiperestáticas → /analisis/portico).",
+    "Sin cables parabólicos ni catenarias, equilibrio 3D, centroides, inercias ni fricción todavía (#1238 F3); las armaduras no verifican resistencia ni pandeo."
+   ]
+  },
+  {
    "paquete": "motor-existentes",
    "nombre": "Edificaciones existentes (NSR-10 A.10)",
    "que_calcula": "Índices de sobreesfuerzo y de flexibilidad de una edificación construida antes de la NSR-10: resistencia efectiva con φc·φe, R′ según la información disponible, E = Fs/R′ y límites según el uso y la época de A.10.9.2 (#549 F1).",

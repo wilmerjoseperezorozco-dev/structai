@@ -67,7 +67,10 @@
     "fuerza_axial_kn": {"unidad": "kN", "dominio": "no_negativo"},
     "fuerza_cortante_kn": {"unidad": "kN", "dominio": "no_negativo"},
     "resistencia_flexion_knm": {"unidad": "kN*m", "dominio": "positivo"},
-    "resistencia_axial_kn": {"unidad": "kN", "dominio": "positivo"}
+    "resistencia_axial_kn": {"unidad": "kN", "dominio": "positivo"},
+    "cuerpos_rigidos_planos": {"unidad": "m", "dominio": "compuesto"},
+    "armadura_plana": {"unidad": "m", "dominio": "compuesto"},
+    "fuerza_barra_kn": {"unidad": "kN", "dominio": "real"}
   },
   "nodos": [
     {
@@ -224,6 +227,7 @@
     {"id": "motor-cargas", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-escombros", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-existentes", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-estatica", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /estatica/armadura", "POST /estatica/cuerpos-rigidos"], "entradas": [{"magnitud": "cuerpos_rigidos_planos", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::class SolicitudCuerpos"}, {"magnitud": "armadura_plana", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::class SolicitudArmadura"}], "salidas": [{"magnitud": "reaccion_vertical_kn", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::    ry_kn: float"}, {"magnitud": "momento_flector_knm", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::    m_max_kn_m: float"}, {"magnitud": "fuerza_cortante_kn", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::    v_max_abs_kn: float"}, {"magnitud": "fuerza_axial_kn", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::    n_max_abs_kn: float"}, {"magnitud": "fuerza_barra_kn", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::    fuerza_kn: float"}]},
     {
       "id": "motor-estructural", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
       "endpoints": ["POST /estructural/analizar-nudo", "POST /estructural/inspeccion-estribos"],

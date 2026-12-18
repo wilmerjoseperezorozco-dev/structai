@@ -1,0 +1,61 @@
+"""
+══════════════════════════════════════════════════════════════
+ESTÁTICA ROUTER — primer eslabón de la secuencia de mecánica (#1238, épica #1237):
+equilibrio de cuerpos rígidos planos unidos por rótulas, determinación y estabilidad,
+reacciones, diagramas N/V/M por secciones y armaduras planas por nudos. Cada respuesta
+trae su chequeo independiente de equilibrio (#1245) y los pasos para el modo paso a paso.
+Montado bajo /estatica. Mismo patrón que routers/existentes.py.
+══════════════════════════════════════════════════════════════
+"""
+# Sin "from __future__ import annotations" a propósito: rompe la resolución de
+# tipos de @limiter.limit() de slowapi (ver routers/geopot.py).
+
+import sys
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+
+from auth import AuthenticatedUser, get_current_user
+from rate_limit import limiter
+
+ROOT = Path(__file__).resolve().parents[3]  # monorepo/
+
+import importlib.util as _ilu
+_motor_init = ROOT / "packages" / "motor-estatica" / "src" / "__init__.py"
+_spec = _ilu.spec_from_file_location(
+    "motor_estatica", _motor_init, submodule_search_locations=[str(_motor_init.parent)]
+)
+motor_estatica = _ilu.module_from_spec(_spec)
+sys.modules["motor_estatica"] = motor_estatica
+_spec.loader.exec_module(motor_estatica)
+
+router = APIRouter(prefix="/estatica", tags=["Estática"])
+
+
+@router.post("/cuerpos-rigidos", response_model=motor_estatica.ResultadoCuerpos,
+             summary="Reacciones, determinación (isostática, hiperestática, inestable) y diagramas N/V/M de cuerpos "
+                     "rígidos planos unidos por rótulas")
+@limiter.limit("30/minute")
+def endpoint_cuerpos(
+    request: Request,
+    req: motor_estatica.SolicitudCuerpos,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_estatica.cuerpos_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/armadura", response_model=motor_estatica.ResultadoArmadura,
+             summary="Fuerzas en las barras y reacciones de una armadura plana por el método de los nudos")
+@limiter.limit("30/minute")
+def endpoint_armadura(
+    request: Request,
+    req: motor_estatica.SolicitudArmadura,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_estatica.armadura_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))

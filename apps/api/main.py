@@ -571,6 +571,14 @@ except Exception as e:
     log.warning(f"✗ motor-existentes no disponible: {e}")
 
 try:
+    from routers.estatica import router as estatica_router
+    ESTATICA_AVAILABLE = True
+    log.info("✓ motor-estatica cargado")
+except Exception as e:
+    ESTATICA_AVAILABLE = False
+    log.warning(f"✗ motor-estatica no disponible: {e}")
+
+try:
     from routers.vias import router as vias_router
     VIAS_AVAILABLE = True
     log.info("✓ motor-vias cargado")
@@ -931,6 +939,9 @@ if ESCOMBROS_AVAILABLE:
 if EXISTENTES_AVAILABLE:
     app.include_router(existentes_router)
     app.include_router(existentes_router, prefix="/v1")
+if ESTATICA_AVAILABLE:
+    app.include_router(estatica_router)
+    app.include_router(estatica_router, prefix="/v1")
 if VIAS_AVAILABLE:
     app.include_router(vias_router)
     app.include_router(vias_router, prefix="/v1")
