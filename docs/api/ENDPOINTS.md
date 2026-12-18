@@ -13,7 +13,7 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 | Endpoints (sin contar la copia en `/v1`) | 159 |
 | Con esquema de salida declarado | 126 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
-| Máximo permitido sin esquema (trinquete, solo baja) | 34 |
+| Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
 | Máximo permitido con valor libre (trinquete, solo baja) | 9 |
 
