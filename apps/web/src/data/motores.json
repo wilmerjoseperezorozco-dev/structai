@@ -417,8 +417,8 @@
     "Estática de cuerpos rígidos (ΣF = 0, ΣM = 0, plano y espacio); método de las secciones y de los nudos; teorema general del cable; ejes paralelos; fricción de Coulomb"
    ],
    "estado": "con endpoint",
-   "endpoints": 2,
-   "endpoints_con_salida_declarada": 2,
+   "endpoints": 6,
+   "endpoints_con_salida_declarada": 6,
    "contrato_uniforme": true,
    "pruebas": 41,
    "despliegue_verificado": false,

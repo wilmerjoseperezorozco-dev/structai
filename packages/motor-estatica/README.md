@@ -10,7 +10,7 @@ Primer eslabón de la mecánica (#1238): reacciones de cuerpos rígidos planos u
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | Estática de cuerpos rígidos (ΣF = 0, ΣM = 0, plano y espacio); método de las secciones y de los nudos; teorema general del cable; ejes paralelos; fricción de Coulomb |
-| Endpoints | 2 (2 con salida declarada) |
+| Endpoints | 6 (6 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 41 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -21,7 +21,11 @@ Primer eslabón de la mecánica (#1238): reacciones de cuerpos rígidos planos u
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/estatica/armadura` | SolicitudArmadura | ResultadoArmadura | Fuerzas en las barras y reacciones de una armadura plana por el método de los nudos |
+| POST | `/estatica/cable` | CableConcentradas \| CableParabolico \| CableCatenaria | ResultadoCable | Cables con cargas concentradas, carga uniforme horizontal (parábola) o peso propio (catenaria): tensión horizontal, tensiones máximas, geometría y longitud |
+| POST | `/estatica/cuerpo-3d` | SolicitudCuerpo3D | ResultadoCuerpo3D | Reacciones y determinación de un cuerpo rígido en el espacio (6 ecuaciones de equilibrio) |
 | POST | `/estatica/cuerpos-rigidos` | SolicitudCuerpos | ResultadoCuerpos | Reacciones, determinación (isostática, hiperestática, inestable) y diagramas N/V/M de cuerpos rígidos planos unidos por rótulas |
+| POST | `/estatica/friccion` | FriccionBloque \| FriccionBanda | ResultadoFriccion | Fricción seca: bloque que desliza o vuelca sobre un plano, y banda sobre tambor |
+| POST | `/estatica/seccion` | SolicitudSeccion | ResultadoSeccion | Centroide, inercias centroidales, ejes principales, radios de giro y módulos de una sección compuesta |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 
