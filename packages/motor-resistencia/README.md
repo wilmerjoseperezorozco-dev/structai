@@ -10,7 +10,7 @@ Segundo eslabón de la mecánica (#1239): barras escalonadas con temperatura, hi
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | Mecánica de sólidos elástica lineal: σ = N/A, δ = NL/EA + αΔTL, τ = Tr/J, Bredt, Navier, VQ/Ib, Mohr, Tresca, von Mises, Rankine, Coulomb-Mohr, pr/t |
-| Endpoints | 6 (6 con salida declarada) |
+| Endpoints | 9 (9 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 32 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -21,9 +21,12 @@ Segundo eslabón de la mecánica (#1239): barras escalonadas con temperatura, hi
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/resistencia/axial` | SolicitudAxial | ResultadoAxial | Barras escalonadas con carga axial y temperatura, empotradas en uno o dos extremos (compatibilidad y holgura) |
+| POST | `/resistencia/combinada` | SolicitudCombinada | ResultadoCombinada | Carga combinada en un punto (axial, flexión biaxial, torsión y cortante): estado de esfuerzo y criterio de falla |
+| POST | `/resistencia/eje` | SolicitudEje | ResultadoEje | Ejes circulares en torsión por tramos, empotrados en uno o dos extremos (hiperestáticos por compatibilidad) |
 | POST | `/resistencia/esfuerzos` | SolicitudEsfuerzos | ResultadoEsfuerzos | Transformación de esfuerzos, círculo de Mohr, principales 3D y criterios de falla según el tipo de material |
 | POST | `/resistencia/flexion` | SolicitudFlexionSeccion | ResultadoFlexionSeccion | Esfuerzos por flexión biaxial y axial, cortante VQ/Ib y flujo de cortante en secciones de rectángulos, con sección transformada |
 | POST | `/resistencia/material` | SolicitudMaterial | ResultadoMaterial | Propiedades de una curva σ–ε de ensayo: E, fluencia al 0,2 %, fu, ductilidad, resiliencia y tenacidad |
+| POST | `/resistencia/pandeo` | SolicitudPandeo | ResultadoPandeo | Pandeo de columnas: K por apoyos, esbeltez, Euler o Johnson, factor de seguridad y viga-columna |
 | POST | `/resistencia/recipiente` | SolicitudRecipiente | ResultadoRecipiente | Esfuerzos en recipientes cilíndricos y esféricos de pared delgada a presión interna |
 | POST | `/resistencia/torsion` | SolicitudTorsion | ResultadoTorsion | Torsión de ejes circulares macizos o huecos y de secciones de pared delgada cerradas (Bredt) o abiertas |
 
