@@ -350,6 +350,35 @@
     "title": "APUItem",
     "type": "object"
    },
+   "Abstencion": {
+    "additionalProperties": false,
+    "properties": {
+     "motivo": {
+      "title": "Motivo",
+      "type": "string"
+     },
+     "que_hacer": {
+      "title": "Que Hacer",
+      "type": "string"
+     },
+     "regla": {
+      "enum": [
+       "mecanismo",
+       "hiperestatica",
+       "cable_en_compresion"
+      ],
+      "title": "Regla",
+      "type": "string"
+     }
+    },
+    "required": [
+     "regla",
+     "motivo",
+     "que_hacer"
+    ],
+    "title": "Abstencion",
+    "type": "object"
+   },
    "AccesorioApi": {
     "additionalProperties": false,
     "properties": {
@@ -1560,24 +1589,40 @@
     "title": "AplicacionAdoquin",
     "type": "string"
    },
-   "Apoyo": {
+   "ApoyoNudo": {
+    "additionalProperties": false,
     "properties": {
-     "asentamiento_mm": {
-      "minimum": 0.0,
-      "title": "Asentamiento Mm",
-      "type": "number"
+     "angulo_grados": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Rodillo: dirección de la reacción; obligatorio en rodillo",
+      "title": "Angulo Grados"
      },
-     "x_m": {
-      "description": "Posición del apoyo o columna a lo largo del eje",
-      "title": "X M",
-      "type": "number"
+     "nudo": {
+      "minimum": 0.0,
+      "title": "Nudo",
+      "type": "integer"
+     },
+     "tipo": {
+      "enum": [
+       "rodillo",
+       "articulacion"
+      ],
+      "title": "Tipo",
+      "type": "string"
      }
     },
     "required": [
-     "x_m",
-     "asentamiento_mm"
+     "nudo",
+     "tipo"
     ],
-    "title": "Apoyo",
+    "title": "ApoyoNudo",
     "type": "object"
    },
    "ArieteRequest": {
@@ -2084,6 +2129,37 @@
     "title": "ArmadoVigas",
     "type": "object"
    },
+   "ArticulacionInterna": {
+    "additionalProperties": false,
+    "properties": {
+     "cuerpos": {
+      "description": "Los dos cuerpos que une (rótula: transmite fuerza, no momento)",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Cuerpos",
+      "type": "array"
+     },
+     "id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "punto": {
+      "$ref": "#/components/schemas/Punto"
+     }
+    },
+    "required": [
+     "id",
+     "cuerpos",
+     "punto"
+    ],
+    "title": "ArticulacionInterna",
+    "type": "object"
+   },
    "AsentamientoGeotecnico": {
     "additionalProperties": false,
     "description": "#677: asentamientos calculados por el geotecnista (H.4.9). El motor no los calcula: solo los compara.",
@@ -2368,6 +2444,27 @@
      "destino_recomendado"
     ],
     "title": "BalanceLodos",
+    "type": "object"
+   },
+   "Barra": {
+    "additionalProperties": false,
+    "properties": {
+     "i": {
+      "minimum": 0.0,
+      "title": "I",
+      "type": "integer"
+     },
+     "j": {
+      "minimum": 0.0,
+      "title": "J",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "i",
+     "j"
+    ],
+    "title": "Barra",
     "type": "object"
    },
    "Body_apu_calculate_apu_calculate_post": {
@@ -3260,6 +3357,46 @@
     "title": "CapaMulticapa",
     "type": "object"
    },
+   "CargaDistribuida": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_grados": {
+      "description": "Dirección de la carga (−90 = hacia abajo)",
+      "title": "Angulo Grados",
+      "type": "number"
+     },
+     "cuerpo": {
+      "title": "Cuerpo",
+      "type": "string"
+     },
+     "desde": {
+      "$ref": "#/components/schemas/Punto"
+     },
+     "hasta": {
+      "$ref": "#/components/schemas/Punto"
+     },
+     "q_fin_kn_m": {
+      "description": "Intensidad en «hasta»; la variación es lineal (trapecio o triángulo)",
+      "title": "Q Fin Kn M",
+      "type": "number"
+     },
+     "q_inicio_kn_m": {
+      "description": "Intensidad en «desde», por metro de longitud del tramo cargado",
+      "title": "Q Inicio Kn M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "cuerpo",
+     "desde",
+     "hasta",
+     "q_inicio_kn_m",
+     "q_fin_kn_m",
+     "angulo_grados"
+    ],
+    "title": "CargaDistribuida",
+    "type": "object"
+   },
    "CargaInput": {
     "properties": {
      "cov_carga": {
@@ -3320,6 +3457,59 @@
      "magnitud"
     ],
     "title": "CargaInput",
+    "type": "object"
+   },
+   "CargaNudo": {
+    "additionalProperties": false,
+    "properties": {
+     "fx_kn": {
+      "title": "Fx Kn",
+      "type": "number"
+     },
+     "fy_kn": {
+      "title": "Fy Kn",
+      "type": "number"
+     },
+     "nudo": {
+      "minimum": 0.0,
+      "title": "Nudo",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "nudo",
+     "fx_kn",
+     "fy_kn"
+    ],
+    "title": "CargaNudo",
+    "type": "object"
+   },
+   "CargaPuntual": {
+    "additionalProperties": false,
+    "properties": {
+     "cuerpo": {
+      "title": "Cuerpo",
+      "type": "string"
+     },
+     "fx_kn": {
+      "title": "Fx Kn",
+      "type": "number"
+     },
+     "fy_kn": {
+      "title": "Fy Kn",
+      "type": "number"
+     },
+     "punto": {
+      "$ref": "#/components/schemas/Punto"
+     }
+    },
+    "required": [
+     "cuerpo",
+     "punto",
+     "fx_kn",
+     "fy_kn"
+    ],
+    "title": "CargaPuntual",
     "type": "object"
    },
    "CargasApoyosOut": {
@@ -5285,6 +5475,33 @@
     "title": "CubiertaViva",
     "type": "object"
    },
+   "Cuerpo": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "puntos": {
+      "description": "Eje del cuerpo como polilínea abierta (viga, marco en L, arco poligonal)",
+      "items": {
+       "$ref": "#/components/schemas/Punto"
+      },
+      "maxItems": 50,
+      "minItems": 2,
+      "title": "Puntos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "puntos"
+    ],
+    "title": "Cuerpo",
+    "type": "object"
+   },
    "CvEscalon": {
     "additionalProperties": false,
     "properties": {
@@ -6000,6 +6217,107 @@
      "modo"
     ],
     "title": "DetectResponse",
+    "type": "object"
+   },
+   "Determinacion": {
+    "additionalProperties": false,
+    "properties": {
+     "clasificacion": {
+      "enum": [
+       "isostatica",
+       "hiperestatica",
+       "inestable"
+      ],
+      "title": "Clasificacion",
+      "type": "string"
+     },
+     "ecuaciones": {
+      "description": "3 por cuerpo rígido",
+      "title": "Ecuaciones",
+      "type": "integer"
+     },
+     "explicacion": {
+      "title": "Explicacion",
+      "type": "string"
+     },
+     "grado_hiperestaticidad": {
+      "description": "incógnitas − ecuaciones; > 0 hiperestática",
+      "title": "Grado Hiperestaticidad",
+      "type": "integer"
+     },
+     "incognitas": {
+      "description": "Reacciones de apoyo + 2 por rótula interna",
+      "title": "Incognitas",
+      "type": "integer"
+     },
+     "rango_matriz_equilibrio": {
+      "title": "Rango Matriz Equilibrio",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "clasificacion",
+     "incognitas",
+     "ecuaciones",
+     "rango_matriz_equilibrio",
+     "grado_hiperestaticidad",
+     "explicacion"
+    ],
+    "title": "Determinacion",
+    "type": "object"
+   },
+   "DiagramaCuerpo": {
+    "additionalProperties": false,
+    "properties": {
+     "cuerpo": {
+      "title": "Cuerpo",
+      "type": "string"
+     },
+     "m_max_kn_m": {
+      "title": "M Max Kn M",
+      "type": "number"
+     },
+     "m_min_kn_m": {
+      "title": "M Min Kn M",
+      "type": "number"
+     },
+     "n_max_abs_kn": {
+      "title": "N Max Abs Kn",
+      "type": "number"
+     },
+     "puntos": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoDiagrama"
+      },
+      "title": "Puntos",
+      "type": "array"
+     },
+     "s_m_max_m": {
+      "description": "Posición de M máximo",
+      "title": "S M Max M",
+      "type": "number"
+     },
+     "s_m_min_m": {
+      "description": "Posición de M mínimo",
+      "title": "S M Min M",
+      "type": "number"
+     },
+     "v_max_abs_kn": {
+      "title": "V Max Abs Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "cuerpo",
+     "puntos",
+     "n_max_abs_kn",
+     "v_max_abs_kn",
+     "m_max_kn_m",
+     "m_min_kn_m",
+     "s_m_max_m",
+     "s_m_min_m"
+    ],
+    "title": "DiagramaCuerpo",
     "type": "object"
    },
    "DimDesinfeccion": {
@@ -10174,6 +10492,81 @@
     "title": "FuenteChunk",
     "type": "object"
    },
+   "FuerzaBarra": {
+    "additionalProperties": false,
+    "properties": {
+     "barra": {
+      "title": "Barra",
+      "type": "integer"
+     },
+     "estado": {
+      "enum": [
+       "traccion",
+       "compresion",
+       "fuerza_nula"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "fuerza_kn": {
+      "description": "> 0 tracción, < 0 compresión",
+      "title": "Fuerza Kn",
+      "type": "number"
+     },
+     "i": {
+      "title": "I",
+      "type": "integer"
+     },
+     "j": {
+      "title": "J",
+      "type": "integer"
+     },
+     "longitud_m": {
+      "title": "Longitud M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "barra",
+     "i",
+     "j",
+     "longitud_m",
+     "fuerza_kn",
+     "estado"
+    ],
+    "title": "FuerzaBarra",
+    "type": "object"
+   },
+   "FuerzaRotula": {
+    "additionalProperties": false,
+    "properties": {
+     "articulacion": {
+      "title": "Articulacion",
+      "type": "string"
+     },
+     "hx_kn": {
+      "title": "Hx Kn",
+      "type": "number"
+     },
+     "hy_kn": {
+      "title": "Hy Kn",
+      "type": "number"
+     },
+     "sobre_cuerpo": {
+      "description": "Fuerza que el otro cuerpo ejerce sobre este (el otro recibe la opuesta)",
+      "title": "Sobre Cuerpo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "articulacion",
+     "sobre_cuerpo",
+     "hx_kn",
+     "hy_kn"
+    ],
+    "title": "FuerzaRotula",
+    "type": "object"
+   },
    "GanchoUsuario": {
     "additionalProperties": false,
     "properties": {
@@ -12769,6 +13162,30 @@
      "estado"
     ],
     "title": "Microzonificacion",
+    "type": "object"
+   },
+   "MomentoAplicado": {
+    "additionalProperties": false,
+    "properties": {
+     "cuerpo": {
+      "title": "Cuerpo",
+      "type": "string"
+     },
+     "m_knm": {
+      "description": "Par aplicado, antihorario positivo",
+      "title": "M Knm",
+      "type": "number"
+     },
+     "punto": {
+      "$ref": "#/components/schemas/Punto"
+     }
+    },
+    "required": [
+     "cuerpo",
+     "punto",
+     "m_knm"
+    ],
+    "title": "MomentoAplicado",
     "type": "object"
    },
    "MuroIn": {
@@ -16653,6 +17070,27 @@
     "title": "Proyeccion28d",
     "type": "object"
    },
+   "Punto": {
+    "additionalProperties": false,
+    "properties": {
+     "x": {
+      "description": "m",
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "description": "m",
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y"
+    ],
+    "title": "Punto",
+    "type": "object"
+   },
    "PuntoCompensado": {
     "additionalProperties": false,
     "properties": {
@@ -16749,6 +17187,46 @@
      "factible"
     ],
     "title": "PuntoCurva",
+    "type": "object"
+   },
+   "PuntoDiagrama": {
+    "additionalProperties": false,
+    "properties": {
+     "m_knm": {
+      "title": "M Knm",
+      "type": "number"
+     },
+     "n_kn": {
+      "title": "N Kn",
+      "type": "number"
+     },
+     "s_m": {
+      "description": "Distancia medida sobre el eje del cuerpo desde su primer punto",
+      "title": "S M",
+      "type": "number"
+     },
+     "v_kn": {
+      "title": "V Kn",
+      "type": "number"
+     },
+     "x_m": {
+      "title": "X M",
+      "type": "number"
+     },
+     "y_m": {
+      "title": "Y M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "s_m",
+     "x_m",
+     "y_m",
+     "n_kn",
+     "v_kn",
+     "m_knm"
+    ],
+    "title": "PuntoDiagrama",
     "type": "object"
    },
    "PuntoEspectro": {
@@ -17153,6 +17631,84 @@
      "interaccion"
     ],
     "title": "RazonesViga",
+    "type": "object"
+   },
+   "Reaccion": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyo": {
+      "title": "Apoyo",
+      "type": "string"
+     },
+     "axial_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Biela o cable: fuerza hacia el anclaje (> 0 tracción)",
+      "title": "Axial Kn"
+     },
+     "m_knm": {
+      "description": "Solo en empotramientos; 0 en los demás",
+      "title": "M Knm",
+      "type": "number"
+     },
+     "rx_kn": {
+      "title": "Rx Kn",
+      "type": "number"
+     },
+     "ry_kn": {
+      "title": "Ry Kn",
+      "type": "number"
+     },
+     "tipo": {
+      "enum": [
+       "rodillo",
+       "articulacion",
+       "empotramiento",
+       "biela",
+       "cable"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "apoyo",
+     "tipo",
+     "rx_kn",
+     "ry_kn",
+     "m_knm"
+    ],
+    "title": "Reaccion",
+    "type": "object"
+   },
+   "ReaccionNudo": {
+    "additionalProperties": false,
+    "properties": {
+     "nudo": {
+      "title": "Nudo",
+      "type": "integer"
+     },
+     "rx_kn": {
+      "title": "Rx Kn",
+      "type": "number"
+     },
+     "ry_kn": {
+      "title": "Ry Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nudo",
+     "rx_kn",
+     "ry_kn"
+    ],
+    "title": "ReaccionNudo",
     "type": "object"
    },
    "ReduccionArea": {
@@ -17964,6 +18520,58 @@
     "title": "ResultadoAbrasionInput",
     "type": "object"
    },
+   "ResultadoArmadura": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorArmadura"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoArmadura",
+    "type": "object"
+   },
    "ResultadoArrugamiento": {
     "properties": {
      "advertencias": {
@@ -18642,6 +19250,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoCorteDirecto",
+    "type": "object"
+   },
+   "ResultadoCuerpos": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorCuerpos"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCuerpos",
     "type": "object"
    },
    "ResultadoDespiece": {
@@ -22862,6 +23522,53 @@
     "title": "SolicitudAriete",
     "type": "object"
    },
+   "SolicitudArmadura": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyos": {
+      "items": {
+       "$ref": "#/components/schemas/ApoyoNudo"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Apoyos",
+      "type": "array"
+     },
+     "barras": {
+      "items": {
+       "$ref": "#/components/schemas/Barra"
+      },
+      "maxItems": 600,
+      "minItems": 1,
+      "title": "Barras",
+      "type": "array"
+     },
+     "cargas": {
+      "items": {
+       "$ref": "#/components/schemas/CargaNudo"
+      },
+      "maxItems": 300,
+      "title": "Cargas",
+      "type": "array"
+     },
+     "nudos": {
+      "items": {
+       "$ref": "#/components/schemas/Punto"
+      },
+      "maxItems": 300,
+      "minItems": 2,
+      "title": "Nudos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "nudos",
+     "barras",
+     "apoyos"
+    ],
+    "title": "SolicitudArmadura",
+    "type": "object"
+   },
    "SolicitudArrugamiento": {
     "additionalProperties": false,
     "properties": {
@@ -24051,6 +24758,75 @@
     "title": "SolicitudCorteDirecto",
     "type": "object"
    },
+   "SolicitudCuerpos": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyos": {
+      "items": {
+       "$ref": "#/components/schemas/motor_estatica__schemas__Apoyo"
+      },
+      "maxItems": 40,
+      "minItems": 1,
+      "title": "Apoyos",
+      "type": "array"
+     },
+     "articulaciones_internas": {
+      "items": {
+       "$ref": "#/components/schemas/ArticulacionInterna"
+      },
+      "maxItems": 40,
+      "title": "Articulaciones Internas",
+      "type": "array"
+     },
+     "cargas_puntuales": {
+      "items": {
+       "$ref": "#/components/schemas/CargaPuntual"
+      },
+      "maxItems": 200,
+      "title": "Cargas Puntuales",
+      "type": "array"
+     },
+     "cuerpos": {
+      "items": {
+       "$ref": "#/components/schemas/Cuerpo"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Cuerpos",
+      "type": "array"
+     },
+     "distribuidas": {
+      "items": {
+       "$ref": "#/components/schemas/CargaDistribuida"
+      },
+      "maxItems": 200,
+      "title": "Distribuidas",
+      "type": "array"
+     },
+     "momentos": {
+      "items": {
+       "$ref": "#/components/schemas/MomentoAplicado"
+      },
+      "maxItems": 200,
+      "title": "Momentos",
+      "type": "array"
+     },
+     "puntos_por_tramo": {
+      "default": 21,
+      "description": "Puntos de muestreo de los diagramas por tramo recto",
+      "maximum": 201.0,
+      "minimum": 3.0,
+      "title": "Puntos Por Tramo",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "cuerpos",
+     "apoyos"
+    ],
+    "title": "SolicitudCuerpos",
+    "type": "object"
+   },
    "SolicitudCurva": {
     "properties": {
      "deflexion_deg": {
@@ -24188,7 +24964,7 @@
     "properties": {
      "apoyos": {
       "items": {
-       "$ref": "#/components/schemas/Apoyo"
+       "$ref": "#/components/schemas/motor_geotecnia__contrato_api__Apoyo"
       },
       "maxItems": 200,
       "minItems": 2,
@@ -30131,6 +30907,101 @@
     "title": "ValidationError",
     "type": "object"
    },
+   "ValorArmadura": {
+    "additionalProperties": false,
+    "properties": {
+     "abstencion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Abstencion"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "barras": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/FuerzaBarra"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Barras"
+     },
+     "barras_fuerza_nula": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Barras Fuerza Nula"
+     },
+     "determinacion": {
+      "$ref": "#/components/schemas/Determinacion"
+     },
+     "equilibrio": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EquilibrioGlobal2D"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "reacciones": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ReaccionNudo"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reacciones"
+     },
+     "residuo_nudos_max": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Máximo residuo relativo de ΣFx, ΣFy en los nudos",
+      "title": "Residuo Nudos Max"
+     }
+    },
+    "required": [
+     "determinacion",
+     "pasos"
+    ],
+    "title": "ValorArmadura",
+    "type": "object"
+   },
    "ValorArrugamiento": {
     "additionalProperties": false,
     "properties": {
@@ -30821,6 +31692,104 @@
      "pico"
     ],
     "title": "ValorCorteDirecto",
+    "type": "object"
+   },
+   "ValorCuerpos": {
+    "additionalProperties": false,
+    "properties": {
+     "abstencion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Abstencion"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si existe, no hay reacciones ni diagramas"
+     },
+     "determinacion": {
+      "$ref": "#/components/schemas/Determinacion"
+     },
+     "diagramas": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/DiagramaCuerpo"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Diagramas"
+     },
+     "equilibrio": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EquilibrioGlobal2D"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "ΣF y ΣM de cargas + reacciones, aparte del sistema resuelto (#1245)"
+     },
+     "fuerzas_rotulas": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/FuerzaRotula"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fuerzas Rotulas"
+     },
+     "pasos": {
+      "description": "DCL, ecuaciones y solución, en orden, para el modo paso a paso (#1247)",
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "reacciones": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Reaccion"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reacciones"
+     },
+     "residuo_por_cuerpo_max": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Máximo residuo relativo de las 3 ecuaciones de cada cuerpo, rótulas incluidas",
+      "title": "Residuo Por Cuerpo Max"
+     }
+    },
+    "required": [
+     "determinacion",
+     "pasos"
+    ],
+    "title": "ValorCuerpos",
     "type": "object"
    },
    "ValorDespiece": {
@@ -34761,6 +35730,76 @@
     "title": "ZonaSismicaRequest",
     "type": "object"
    },
+   "motor_estatica__schemas__Apoyo": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_grados": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "rodillo: dirección de la reacción (normal a la superficie, hacia el cuerpo); biela/cable: dirección del punto hacia el anclaje. Obligatorio en esos tipos y prohibido en los demás",
+      "title": "Angulo Grados"
+     },
+     "cuerpo": {
+      "title": "Cuerpo",
+      "type": "string"
+     },
+     "id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "punto": {
+      "$ref": "#/components/schemas/Punto"
+     },
+     "tipo": {
+      "description": "rodillo: 1 reacción en la dirección dada; articulacion: Rx, Ry; empotramiento: Rx, Ry, M; biela/cable: fuerza axial hacia el anclaje (el cable solo admite tracción)",
+      "enum": [
+       "rodillo",
+       "articulacion",
+       "empotramiento",
+       "biela",
+       "cable"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "cuerpo",
+     "tipo",
+     "punto"
+    ],
+    "title": "Apoyo",
+    "type": "object"
+   },
+   "motor_geotecnia__contrato_api__Apoyo": {
+    "properties": {
+     "asentamiento_mm": {
+      "minimum": 0.0,
+      "title": "Asentamiento Mm",
+      "type": "number"
+     },
+     "x_m": {
+      "description": "Posición del apoyo o columna a lo largo del eje",
+      "title": "X M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x_m",
+     "asentamiento_mm"
+    ],
+    "title": "Apoyo",
+    "type": "object"
+   },
    "motor_vias__diseno_geometrico__TipoVia": {
     "description": "Clasificación de vías según INVIAS.",
     "enum": [
@@ -37429,6 +38468,88 @@
     "summary": "Salud",
     "tags": [
      "Escombros"
+    ]
+   }
+  },
+  "/estatica/armadura": {
+   "post": {
+    "operationId": "endpoint_armadura_estatica_armadura_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudArmadura"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoArmadura"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerzas en las barras y reacciones de una armadura plana por el método de los nudos",
+    "tags": [
+     "Estática"
+    ]
+   }
+  },
+  "/estatica/cuerpos-rigidos": {
+   "post": {
+    "operationId": "endpoint_cuerpos_estatica_cuerpos_rigidos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCuerpos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCuerpos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reacciones, determinación (isostática, hiperestática, inestable) y diagramas N/V/M de cuerpos rígidos planos unidos por rótulas",
+    "tags": [
+     "Estática"
     ]
    }
   },
@@ -42567,6 +43688,88 @@
     "summary": "Salud",
     "tags": [
      "Escombros"
+    ]
+   }
+  },
+  "/v1/estatica/armadura": {
+   "post": {
+    "operationId": "endpoint_armadura_v1_estatica_armadura_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudArmadura"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoArmadura"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerzas en las barras y reacciones de una armadura plana por el método de los nudos",
+    "tags": [
+     "Estática"
+    ]
+   }
+  },
+  "/v1/estatica/cuerpos-rigidos": {
+   "post": {
+    "operationId": "endpoint_cuerpos_v1_estatica_cuerpos_rigidos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCuerpos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCuerpos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reacciones, determinación (isostática, hiperestática, inestable) y diagramas N/V/M de cuerpos rígidos planos unidos por rótulas",
+    "tags": [
+     "Estática"
     ]
    }
   },
