@@ -419,7 +419,8 @@
       "enum": [
        "fuera_rango_elastico",
        "no_es_pared_delgada",
-       "pared_gruesa"
+       "pared_gruesa",
+       "pandeo"
       ],
       "title": "Regla",
       "type": "string"
@@ -16172,6 +16173,28 @@
     "title": "ParFloculador",
     "type": "object"
    },
+   "ParNudo": {
+    "additionalProperties": false,
+    "properties": {
+     "nudo": {
+      "minimum": 1.0,
+      "title": "Nudo",
+      "type": "integer"
+     },
+     "t_knm": {
+      "maximum": 1000000.0,
+      "minimum": -1000000.0,
+      "title": "T Knm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nudo",
+     "t_knm"
+    ],
+    "title": "ParNudo",
+    "type": "object"
+   },
    "ParSedimentador": {
     "additionalProperties": false,
     "properties": {
@@ -18626,6 +18649,35 @@
     "title": "ReaccionNudo",
     "type": "object"
    },
+   "RectangularMaciza": {
+    "additionalProperties": false,
+    "properties": {
+     "b_mm": {
+      "description": "Ancho (dirección x)",
+      "exclusiveMinimum": 0.0,
+      "title": "B Mm",
+      "type": "number"
+     },
+     "h_mm": {
+      "description": "Alto (dirección y)",
+      "exclusiveMinimum": 0.0,
+      "title": "H Mm",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "rectangular_maciza",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "b_mm",
+     "h_mm"
+    ],
+    "title": "RectangularMaciza",
+    "type": "object"
+   },
    "Rectangulo": {
     "additionalProperties": false,
     "properties": {
@@ -20146,6 +20198,58 @@
     "title": "ResultadoColumnaConcreto",
     "type": "object"
    },
+   "ResultadoCombinada": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorCombinada"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCombinada",
+    "type": "object"
+   },
    "ResultadoCompresion": {
     "properties": {
      "advertencias": {
@@ -20672,6 +20776,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoDisenoEdificio3D",
+    "type": "object"
+   },
+   "ResultadoEje": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorEje"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoEje",
     "type": "object"
    },
    "ResultadoElementosCurva": {
@@ -21816,6 +21972,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoPTAR",
+    "type": "object"
+   },
+   "ResultadoPandeo": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorPandeo"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPandeo",
     "type": "object"
    },
    "ResultadoPantallaMultinivel": {
@@ -26179,6 +26387,124 @@
     "title": "SolicitudColumnaConcreto",
     "type": "object"
    },
+   "SolicitudCombinada": {
+    "additionalProperties": false,
+    "properties": {
+     "material": {
+      "anyOf": [
+       {
+        "discriminator": {
+         "mapping": {
+          "ductil": "#/components/schemas/MaterialDuctil",
+          "fragil": "#/components/schemas/MaterialFragil"
+         },
+         "propertyName": "tipo"
+        },
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/MaterialDuctil"
+         },
+         {
+          "$ref": "#/components/schemas/MaterialFragil"
+         }
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Material"
+     },
+     "mx_knm": {
+      "description": "> 0 comprime las fibras con y > 0",
+      "maximum": 1000000.0,
+      "minimum": -1000000.0,
+      "title": "Mx Knm",
+      "type": "number"
+     },
+     "my_knm": {
+      "description": "> 0 comprime las fibras con x > 0",
+      "maximum": 1000000.0,
+      "minimum": -1000000.0,
+      "title": "My Knm",
+      "type": "number"
+     },
+     "n_kn": {
+      "description": "Axial, > 0 tracción",
+      "maximum": 1000000.0,
+      "minimum": -1000000.0,
+      "title": "N Kn",
+      "type": "number"
+     },
+     "seccion": {
+      "discriminator": {
+       "mapping": {
+        "circular_hueca": "#/components/schemas/CircularHueca",
+        "circular_maciza": "#/components/schemas/CircularMaciza",
+        "rectangular_maciza": "#/components/schemas/RectangularMaciza"
+       },
+       "propertyName": "tipo"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/CircularMaciza"
+       },
+       {
+        "$ref": "#/components/schemas/CircularHueca"
+       },
+       {
+        "$ref": "#/components/schemas/RectangularMaciza"
+       }
+      ],
+      "title": "Seccion"
+     },
+     "t_knm": {
+      "description": "Torsión alrededor del eje z, > 0 antihoraria vista desde +z",
+      "maximum": 1000000.0,
+      "minimum": -1000000.0,
+      "title": "T Knm",
+      "type": "number"
+     },
+     "vx_kn": {
+      "maximum": 1000000.0,
+      "minimum": -1000000.0,
+      "title": "Vx Kn",
+      "type": "number"
+     },
+     "vy_kn": {
+      "maximum": 1000000.0,
+      "minimum": -1000000.0,
+      "title": "Vy Kn",
+      "type": "number"
+     },
+     "x_mm": {
+      "description": "Punto evaluado respecto al centroide",
+      "maximum": 100000.0,
+      "minimum": -100000.0,
+      "title": "X Mm",
+      "type": "number"
+     },
+     "y_mm": {
+      "maximum": 100000.0,
+      "minimum": -100000.0,
+      "title": "Y Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "seccion",
+     "x_mm",
+     "y_mm",
+     "n_kn",
+     "mx_knm",
+     "my_knm",
+     "t_knm",
+     "vx_kn",
+     "vy_kn"
+    ],
+    "title": "SolicitudCombinada",
+    "type": "object"
+   },
    "SolicitudCompresion": {
     "additionalProperties": false,
     "properties": {
@@ -27122,6 +27448,44 @@
      "secciones_fisuradas"
     ],
     "title": "SolicitudEdificio3D",
+    "type": "object"
+   },
+   "SolicitudEje": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyos": {
+      "enum": [
+       "empotrado_libre",
+       "empotrado_empotrado"
+      ],
+      "title": "Apoyos",
+      "type": "string"
+     },
+     "pares": {
+      "items": {
+       "$ref": "#/components/schemas/ParNudo"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Pares",
+      "type": "array"
+     },
+     "tramos": {
+      "items": {
+       "$ref": "#/components/schemas/TramoEje"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Tramos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "tramos",
+     "pares",
+     "apoyos"
+    ],
+    "title": "SolicitudEje",
     "type": "object"
    },
    "SolicitudEsfuerzos": {
@@ -28693,6 +29057,96 @@
      "drenaje_inferior"
     ],
     "title": "SolicitudMulticapa",
+    "type": "object"
+   },
+   "SolicitudPandeo": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyos": {
+      "enum": [
+       "articulado_articulado",
+       "empotrado_libre",
+       "empotrado_articulado",
+       "empotrado_empotrado"
+      ],
+      "title": "Apoyos",
+      "type": "string"
+     },
+     "area_mm2": {
+      "exclusiveMinimum": 0.0,
+      "title": "Area Mm2",
+      "type": "number"
+     },
+     "e_mpa": {
+      "exclusiveMinimum": 0.0,
+      "title": "E Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "exclusiveMinimum": 0.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "inercia_mm4": {
+      "description": "Inercia del eje de pandeo (la menor si no hay arriostramiento)",
+      "exclusiveMinimum": 0.0,
+      "title": "Inercia Mm4",
+      "type": "number"
+     },
+     "longitud_m": {
+      "description": "Longitud no arriostrada",
+      "exclusiveMinimum": 0.0,
+      "title": "Longitud M",
+      "type": "number"
+     },
+     "modulo_s_mm3": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Modulo S Mm3"
+     },
+     "momento_knm": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Momento de primer orden (viga-columna)",
+      "title": "Momento Knm"
+     },
+     "p_kn": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Compresión aplicada",
+      "title": "P Kn"
+     }
+    },
+    "required": [
+     "e_mpa",
+     "fy_mpa",
+     "area_mm2",
+     "inercia_mm4",
+     "longitud_m",
+     "apoyos"
+    ],
+    "title": "SolicitudPandeo",
     "type": "object"
    },
    "SolicitudPantallaMultinivel": {
@@ -32172,6 +32626,87 @@
     "title": "TramoDiferencial",
     "type": "object"
    },
+   "TramoEje": {
+    "additionalProperties": false,
+    "properties": {
+     "g_mpa": {
+      "exclusiveMinimum": 0.0,
+      "title": "G Mpa",
+      "type": "number"
+     },
+     "longitud_m": {
+      "exclusiveMinimum": 0.0,
+      "title": "Longitud M",
+      "type": "number"
+     },
+     "seccion": {
+      "discriminator": {
+       "mapping": {
+        "circular_hueca": "#/components/schemas/CircularHueca",
+        "circular_maciza": "#/components/schemas/CircularMaciza"
+       },
+       "propertyName": "tipo"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/CircularMaciza"
+       },
+       {
+        "$ref": "#/components/schemas/CircularHueca"
+       }
+      ],
+      "title": "Seccion"
+     },
+     "tau_fluencia_mpa": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tau Fluencia Mpa"
+     }
+    },
+    "required": [
+     "seccion",
+     "longitud_m",
+     "g_mpa"
+    ],
+    "title": "TramoEje",
+    "type": "object"
+   },
+   "TramoEjeSalida": {
+    "additionalProperties": false,
+    "properties": {
+     "giro_rad": {
+      "title": "Giro Rad",
+      "type": "number"
+     },
+     "tau_max_mpa": {
+      "title": "Tau Max Mpa",
+      "type": "number"
+     },
+     "torsor_knm": {
+      "title": "Torsor Knm",
+      "type": "number"
+     },
+     "tramo": {
+      "title": "Tramo",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "tramo",
+     "torsor_knm",
+     "tau_max_mpa",
+     "giro_rad"
+    ],
+    "title": "TramoEjeSalida",
+    "type": "object"
+   },
    "TramoOut": {
     "additionalProperties": false,
     "properties": {
@@ -33861,6 +34396,71 @@
     "title": "ValorColumnaConcreto",
     "type": "object"
    },
+   "ValorCombinada": {
+    "additionalProperties": false,
+    "properties": {
+     "estado": {
+      "$ref": "#/components/schemas/ValorEsfuerzos",
+      "description": "Estado de esfuerzo en el punto con la convención x↦z, y↦x, z↦y"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "sigma_axial_mpa": {
+      "title": "Sigma Axial Mpa",
+      "type": "number"
+     },
+     "sigma_flexion_mpa": {
+      "title": "Sigma Flexion Mpa",
+      "type": "number"
+     },
+     "sigma_z_mpa": {
+      "description": "Normal por axial y flexión",
+      "title": "Sigma Z Mpa",
+      "type": "number"
+     },
+     "tau_cortante_x_mpa": {
+      "title": "Tau Cortante X Mpa",
+      "type": "number"
+     },
+     "tau_cortante_y_mpa": {
+      "title": "Tau Cortante Y Mpa",
+      "type": "number"
+     },
+     "tau_torsion_mpa": {
+      "title": "Tau Torsion Mpa",
+      "type": "number"
+     },
+     "tau_zx_mpa": {
+      "description": "Cortante en dirección x (torsión + Vx)",
+      "title": "Tau Zx Mpa",
+      "type": "number"
+     },
+     "tau_zy_mpa": {
+      "description": "Cortante en dirección y (torsión + Vy)",
+      "title": "Tau Zy Mpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "sigma_z_mpa",
+     "tau_zx_mpa",
+     "tau_zy_mpa",
+     "sigma_axial_mpa",
+     "sigma_flexion_mpa",
+     "tau_torsion_mpa",
+     "tau_cortante_x_mpa",
+     "tau_cortante_y_mpa",
+     "estado",
+     "pasos"
+    ],
+    "title": "ValorCombinada",
+    "type": "object"
+   },
    "ValorCompresion": {
     "additionalProperties": false,
     "properties": {
@@ -34355,6 +34955,110 @@
      "memoria"
     ],
     "title": "ValorDisenoEdificio3D",
+    "type": "object"
+   },
+   "ValorEje": {
+    "additionalProperties": false,
+    "properties": {
+     "abstencion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AbstencionResistencia"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "giros_nudos_rad": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Giros Nudos Rad"
+     },
+     "hiperestatico": {
+      "title": "Hiperestatico",
+      "type": "boolean"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "reaccion_derecha_knm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reaccion Derecha Knm"
+     },
+     "reaccion_izquierda_knm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reaccion Izquierda Knm"
+     },
+     "residuo_compatibilidad_rad": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residuo Compatibilidad Rad"
+     },
+     "residuo_equilibrio_knm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residuo Equilibrio Knm"
+     },
+     "tramos": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/TramoEjeSalida"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tramos"
+     }
+    },
+    "required": [
+     "hiperestatico",
+     "pasos"
+    ],
+    "title": "ValorEje",
     "type": "object"
    },
    "ValorElementosCurva": {
@@ -36207,6 +36911,111 @@
      "borde_dominio"
     ],
     "title": "ValorPTAR",
+    "type": "object"
+   },
+   "ValorPandeo": {
+    "additionalProperties": false,
+    "properties": {
+     "abstencion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AbstencionResistencia"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "carga_critica_kn": {
+      "title": "Carga Critica Kn",
+      "type": "number"
+     },
+     "esbeltez": {
+      "title": "Esbeltez",
+      "type": "number"
+     },
+     "esbeltez_transicion": {
+      "title": "Esbeltez Transicion",
+      "type": "number"
+     },
+     "esfuerzo_critico_mpa": {
+      "title": "Esfuerzo Critico Mpa",
+      "type": "number"
+     },
+     "excede_esbeltez_200": {
+      "title": "Excede Esbeltez 200",
+      "type": "boolean"
+     },
+     "factor_amplificacion": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Factor Amplificacion"
+     },
+     "factor_seguridad": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Factor Seguridad"
+     },
+     "k": {
+      "description": "Factor de longitud efectiva teórico de la ecuación diferencial",
+      "title": "K",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "radio_giro_mm": {
+      "title": "Radio Giro Mm",
+      "type": "number"
+     },
+     "regimen": {
+      "enum": [
+       "euler",
+       "johnson"
+      ],
+      "title": "Regimen",
+      "type": "string"
+     },
+     "sigma_viga_columna_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sigma Viga Columna Mpa"
+     }
+    },
+    "required": [
+     "k",
+     "radio_giro_mm",
+     "esbeltez",
+     "esbeltez_transicion",
+     "excede_esbeltez_200",
+     "regimen",
+     "esfuerzo_critico_mpa",
+     "carga_critica_kn",
+     "pasos"
+    ],
+    "title": "ValorPandeo",
     "type": "object"
    },
    "ValorPantallaMultinivel": {
@@ -44231,6 +45040,88 @@
     ]
    }
   },
+  "/resistencia/combinada": {
+   "post": {
+    "operationId": "endpoint_combinada_resistencia_combinada_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCombinada"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCombinada"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Carga combinada en un punto (axial, flexión biaxial, torsión y cortante): estado de esfuerzo y criterio de falla",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/resistencia/eje": {
+   "post": {
+    "operationId": "endpoint_eje_resistencia_eje_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEje"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEje"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ejes circulares en torsión por tramos, empotrados en uno o dos extremos (hiperestáticos por compatibilidad)",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
   "/resistencia/esfuerzos": {
    "post": {
     "operationId": "endpoint_esfuerzos_resistencia_esfuerzos_post",
@@ -44349,6 +45240,47 @@
      }
     },
     "summary": "Propiedades de una curva σ–ε de ensayo: E, fluencia al 0,2 %, fu, ductilidad, resiliencia y tenacidad",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/resistencia/pandeo": {
+   "post": {
+    "operationId": "endpoint_pandeo_resistencia_pandeo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPandeo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPandeo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pandeo de columnas: K por apoyos, esbeltez, Euler o Johnson, factor de seguridad y viga-columna",
     "tags": [
      "Resistencia de materiales"
     ]
@@ -49895,6 +50827,88 @@
     ]
    }
   },
+  "/v1/resistencia/combinada": {
+   "post": {
+    "operationId": "endpoint_combinada_v1_resistencia_combinada_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCombinada"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCombinada"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Carga combinada en un punto (axial, flexión biaxial, torsión y cortante): estado de esfuerzo y criterio de falla",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/v1/resistencia/eje": {
+   "post": {
+    "operationId": "endpoint_eje_v1_resistencia_eje_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEje"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEje"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ejes circulares en torsión por tramos, empotrados en uno o dos extremos (hiperestáticos por compatibilidad)",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
   "/v1/resistencia/esfuerzos": {
    "post": {
     "operationId": "endpoint_esfuerzos_v1_resistencia_esfuerzos_post",
@@ -50013,6 +51027,47 @@
      }
     },
     "summary": "Propiedades de una curva σ–ε de ensayo: E, fluencia al 0,2 %, fu, ductilidad, resiliencia y tenacidad",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/v1/resistencia/pandeo": {
+   "post": {
+    "operationId": "endpoint_pandeo_v1_resistencia_pandeo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPandeo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPandeo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pandeo de columnas: K por apoyos, esbeltez, Euler o Johnson, factor de seguridad y viga-columna",
     "tags": [
      "Resistencia de materiales"
     ]

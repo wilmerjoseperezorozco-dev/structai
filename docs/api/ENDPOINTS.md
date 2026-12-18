@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 171 |
-| Con esquema de salida declarado | 138 |
+| Endpoints (sin contar la copia en `/v1`) | 174 |
+| Con esquema de salida declarado | 141 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -51,7 +51,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Protección contra incendios | 1 | 1 |
 | Proyecto (DAG) | 2 | 0 |
 | Redes hidráulicas | 4 | 0 |
-| Resistencia de materiales | 6 | 6 |
+| Resistencia de materiales | 9 | 9 |
 | Sistema | 2 | 0 |
 | TopoVía | 4 | 4 |
 | Viento | 2 | 2 |
@@ -327,9 +327,12 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/resistencia/axial` | SolicitudAxial | ResultadoAxial | Barras escalonadas con carga axial y temperatura, empotradas en uno o dos extremos (compatibilidad y holgura) |
+| POST | `/resistencia/combinada` | SolicitudCombinada | ResultadoCombinada | Carga combinada en un punto (axial, flexión biaxial, torsión y cortante): estado de esfuerzo y criterio de falla |
+| POST | `/resistencia/eje` | SolicitudEje | ResultadoEje | Ejes circulares en torsión por tramos, empotrados en uno o dos extremos (hiperestáticos por compatibilidad) |
 | POST | `/resistencia/esfuerzos` | SolicitudEsfuerzos | ResultadoEsfuerzos | Transformación de esfuerzos, círculo de Mohr, principales 3D y criterios de falla según el tipo de material |
 | POST | `/resistencia/flexion` | SolicitudFlexionSeccion | ResultadoFlexionSeccion | Esfuerzos por flexión biaxial y axial, cortante VQ/Ib y flujo de cortante en secciones de rectángulos, con sección transformada |
 | POST | `/resistencia/material` | SolicitudMaterial | ResultadoMaterial | Propiedades de una curva σ–ε de ensayo: E, fluencia al 0,2 %, fu, ductilidad, resiliencia y tenacidad |
+| POST | `/resistencia/pandeo` | SolicitudPandeo | ResultadoPandeo | Pandeo de columnas: K por apoyos, esbeltez, Euler o Johnson, factor de seguridad y viga-columna |
 | POST | `/resistencia/recipiente` | SolicitudRecipiente | ResultadoRecipiente | Esfuerzos en recipientes cilíndricos y esféricos de pared delgada a presión interna |
 | POST | `/resistencia/torsion` | SolicitudTorsion | ResultadoTorsion | Torsión de ejes circulares macizos o huecos y de secciones de pared delgada cerradas (Bredt) o abiertas |
 
