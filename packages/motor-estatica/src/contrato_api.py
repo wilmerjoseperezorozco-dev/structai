@@ -1,9 +1,11 @@
 """Salida con contrato uniforme de motor-estatica (#1238)."""
 from __future__ import annotations
 
-from . import armaduras, cuerpos
+from . import armaduras, cables, cuerpo3d, cuerpos, friccion, secciones
 from .cuerpos import _u
 from .schemas import ResultadoArmadura, ResultadoCuerpos, SolicitudArmadura, SolicitudCuerpos
+from .schemas_f3 import ResultadoCable, ResultadoCuerpo3D, ResultadoFriccion, ResultadoSeccion, SolicitudSeccion, \
+    SolicitudCuerpo3D
 
 _REF = ("Estática de cuerpos rígidos (equilibrio en el plano, ΣFx = ΣFy = ΣM = 0) y método de las secciones; "
         "curso de Estática, primer eslabón de la secuencia de mecánica (épica #1237)")
@@ -46,3 +48,60 @@ def armadura_contrato(s: SolicitudArmadura) -> ResultadoArmadura:
                    "Peso propio de las barras incluido solo si se declara como carga en sus nudos.",
                    "No verifica resistencia ni pandeo de las barras: eso es diseño (acero, madera), no estática."],
         en_borde_dominio=bool(cond > cuerpos.COND_BORDE), advertencias=adv)
+
+
+def cable_contrato(s) -> ResultadoCable:
+    v = cables.resolver(s)
+    sup = ["Cable perfectamente flexible e inextensible: solo resiste tracción a lo largo de su eje.",
+           "Solo cargas verticales: la tensión horizontal H es constante."]
+    if s.modo == "parabolico":
+        sup.append("Carga uniforme por metro horizontal (tablero colgado); el peso propio del cable se desprecia o va en w.")
+    if s.modo == "catenaria":
+        sup.append("Solo peso propio uniforme por metro de cable, apoyos a la misma altura.")
+    return ResultadoCable(valor=v, unidad_si="fuerzas en kN, longitudes en m",
+                          ecuacion={"concentradas": "y(x) = cuerda(x) − M(x)/H (viga equivalente); T = H·√(1 + y'²)",
+                                    "parabolico": "H = wL²/(8d); y = cuerda − w·x(L − x)/(2H); T = H·√(1 + y'²)",
+                                    "catenaria": "y = c·cosh(x/c); d = c(cosh(L/2c) − 1); H = w0·c; Tmáx = w0(c + d)"}[s.modo],
+                          referencia_normativa=_REF, supuestos=sup, en_borde_dominio=False,
+                          advertencias=["No verifica la resistencia del cable, sus anclajes ni su alargamiento elástico."])
+
+
+def seccion_contrato(s: SolicitudSeccion) -> ResultadoSeccion:
+    v = secciones.resolver(s)
+    adv = []
+    if any(p.hueco for p in s.partes):
+        adv.append("El motor no comprueba que cada hueco quede dentro de una parte sólida ni que las partes no se "
+                   "superpongan: un traslape se cuenta dos veces.")
+    return ResultadoSeccion(valor=v, unidad_si="longitudes en m, áreas en m², inercias en m⁴, módulos en m³",
+                            ecuacion="x̄ = ΣAx/ΣA; Ix = Σ(Ix,i + Ai·dy,i²); I1,2 = (Ix+Iy)/2 ± √(((Ix−Iy)/2)² + Ixy²)",
+                            referencia_normativa=_REF,
+                            supuestos=["Sección bruta, homogénea; para concreto agrietado o secciones compuestas de "
+                                       "materiales distintos hace falta la sección transformada (#1239).",
+                                       "Polígonos simples (sin autointersección)."],
+                            en_borde_dominio=False, advertencias=adv)
+
+
+def cuerpo3d_contrato(s: SolicitudCuerpo3D) -> ResultadoCuerpo3D:
+    v, cond = cuerpo3d.resolver(s)
+    adv = [f"Abstención ({v.abstencion.regla}): {v.abstencion.motivo}"] if v.abstencion else []
+    return ResultadoCuerpo3D(valor=v, unidad_si="fuerzas en kN, momentos en kN·m, longitudes en m",
+                             ecuacion="ΣF = 0 y ΣM = Σ r × F + ΣM = 0 (6 ecuaciones)", referencia_normativa=_REF,
+                             supuestos=["Cuerpo rígido, primer orden.",
+                                        "Bisagra: 3 fuerzas y 2 momentos perpendiculares al eje; cojinete: 2 fuerzas "
+                                        "perpendiculares al eje (cojinetes alineados que no restringen momentos)."],
+                             en_borde_dominio=bool(cond > cuerpos.COND_BORDE), advertencias=adv)
+
+
+def friccion_contrato(s) -> ResultadoFriccion:
+    v = friccion.resolver(s)
+    adv = ["μ es un dato del par de superficies que declara quien llama; varía mucho con la humedad y el estado de "
+           "las superficies."]
+    if v.modo == "bloque" and v.se_vuelca_sin_fuerza:
+        adv.append("El bloque vuelca por sí solo sobre ese plano (tan θ > b/h).")
+    return ResultadoFriccion(valor=v, unidad_si="fuerzas en kN",
+                             ecuacion="F ≤ μs·N (Coulomb)" if v.modo == "bloque" else "T2 = T1·e^(μβ) (Euler-Eytelwein)",
+                             referencia_normativa=_REF,
+                             supuestos=["Fricción seca de Coulomb con coeficiente estático; sin fricción cinética.",
+                                        "Bloque rígido homogéneo con el centro de gravedad en su centro."] if v.modo == "bloque"
+                             else ["Banda flexible sin masa, deslizamiento inminente."],
+                             en_borde_dominio=False, advertencias=adv)

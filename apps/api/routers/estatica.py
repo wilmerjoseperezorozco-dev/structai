@@ -2,7 +2,8 @@
 ══════════════════════════════════════════════════════════════
 ESTÁTICA ROUTER — primer eslabón de la secuencia de mecánica (#1238, épica #1237):
 equilibrio de cuerpos rígidos planos unidos por rótulas, determinación y estabilidad,
-reacciones, diagramas N/V/M por secciones y armaduras planas por nudos. Cada respuesta
+reacciones, diagramas N/V/M por secciones, armaduras planas por nudos, cables, secciones
+compuestas, cuerpo rígido 3D y fricción seca. Cada respuesta
 trae su chequeo independiente de equilibrio (#1245) y los pasos para el modo paso a paso.
 Montado bajo /estatica. Mismo patrón que routers/existentes.py.
 ══════════════════════════════════════════════════════════════
@@ -57,5 +58,61 @@ def endpoint_armadura(
 ):
     try:
         return motor_estatica.armadura_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/cable", response_model=motor_estatica.ResultadoCable,
+             summary="Cables con cargas concentradas, carga uniforme horizontal (parábola) o peso propio (catenaria): tensión horizontal, tensiones máximas, geometría y longitud")
+@limiter.limit("30/minute")
+def endpoint_cable(
+    request: Request,
+    req: motor_estatica.SolicitudCable,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_estatica.cable_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/seccion", response_model=motor_estatica.ResultadoSeccion,
+             summary="Centroide, inercias centroidales, ejes principales, radios de giro y módulos de una sección compuesta")
+@limiter.limit("30/minute")
+def endpoint_seccion(
+    request: Request,
+    req: motor_estatica.SolicitudSeccion,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_estatica.seccion_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/cuerpo-3d", response_model=motor_estatica.ResultadoCuerpo3D,
+             summary="Reacciones y determinación de un cuerpo rígido en el espacio (6 ecuaciones de equilibrio)")
+@limiter.limit("30/minute")
+def endpoint_cuerpo_3d(
+    request: Request,
+    req: motor_estatica.SolicitudCuerpo3D,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_estatica.cuerpo3d_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/friccion", response_model=motor_estatica.ResultadoFriccion,
+             summary="Fricción seca: bloque que desliza o vuelca sobre un plano, y banda sobre tambor")
+@limiter.limit("30/minute")
+def endpoint_friccion(
+    request: Request,
+    req: motor_estatica.SolicitudFriccion,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_estatica.friccion_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))

@@ -4,7 +4,7 @@ Generado por `scripts/inventario/matriz_coherencia.py` desde [coherencia_motores
 
 - Motores implementados: 28; con declaración completa: 18; **pendientes de declarar: 10** (`motor-vias`, `motor-columnas`, `motor-topologia`, `motor-gerencia`, `motor-vulnerabilidad-vivienda`, `motor-priorizacion`, `motor-cargas`, `motor-escombros`, `motor-existentes`, `motor-deformacion`). Lo no declarado no genera conexiones: no se infiere nada.
 - Motores futuros (planificados o bloqueados): 5. Nunca se cuentan como funcionando.
-- Magnitudes del vocabulario: 70, cada una con unidad y dominio físico.
+- Magnitudes del vocabulario: 77, cada una con unidad y dominio físico.
 
 ## Cuántas conexiones y cadenas cierran
 
@@ -79,9 +79,9 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 
 ## Huecos
 
-**Magnitudes que algún nodo consume y ninguno produce** (las aporta el usuario o un estudio externo): `aceleracion_pico_g`, `angulo_friccion_deg`, `armadura_plana`, `carga_muerta_kn_m`, `carga_viva_kn_m`, `caudal_medio_m3_dia`, `cohesion_kpa`, `coliformes_fecales_nmp_100ml`, `cuerpos_rigidos_planos`, `dbo5_afluente_mg_l`, `estratos_arcilla`, `geometria_portico`, `grupo_uso`, `magnitud_momento_mw`, `modulo_balasto_kn_m3`, `municipio_codigo_dane`, `observaciones_poligonal`, `perfil_c_formado_frio`, `perfil_spt`, `perfil_suelo_clase`, `peso_unitario_kn_m3`, `red_hidraulica`, `red_rociadores`, `secciones_transversales`, `temperatura_agua_c`, `velocidad_basica_viento_m_s`.
+**Magnitudes que algún nodo consume y ninguno produce** (las aporta el usuario o un estudio externo): `aceleracion_pico_g`, `angulo_friccion_deg`, `armadura_plana`, `bloque_friccion`, `cable_cargado`, `carga_muerta_kn_m`, `carga_viva_kn_m`, `caudal_medio_m3_dia`, `cohesion_kpa`, `coliformes_fecales_nmp_100ml`, `cuerpo_rigido_3d`, `cuerpos_rigidos_planos`, `dbo5_afluente_mg_l`, `estratos_arcilla`, `geometria_portico`, `grupo_uso`, `magnitud_momento_mw`, `modulo_balasto_kn_m3`, `municipio_codigo_dane`, `observaciones_poligonal`, `perfil_c_formado_frio`, `perfil_spt`, `perfil_suelo_clase`, `peso_unitario_kn_m3`, `red_hidraulica`, `red_rociadores`, `seccion_compuesta`, `secciones_transversales`, `temperatura_agua_c`, `velocidad_basica_viento_m_s`.
 
-**Magnitudes que algún nodo produce y ninguno consume** (hoy salen de la cadena sin uso): `area_espejo_lagunas_m2`, `capacidad_pilote_kn`, `caudal_agua_lpm`, `caudal_m3s`, `coordenadas_planas_m`, `cortante_basal_kn`, `curva_horizontal`, `dbo5_efluente_mg_l`, `factor_seguridad_talud`, `frontera_pareto`, `fs_licuacion_minimo`, `fuerza_barra_kn`, `golpe_ariete_pico_m`, `lpi`, `presion_agua_kpa`, `presion_m`, `presion_viento_pa`, `q_ult_kpa`, `resistencia_axial_kn`, `resistencia_flexion_knm`, `velocidad_agua_tuberia_m_s`, `velocidad_ms`, `volumen_movimiento_tierra_m3`.
+**Magnitudes que algún nodo produce y ninguno consume** (hoy salen de la cadena sin uso): `area_espejo_lagunas_m2`, `capacidad_pilote_kn`, `caudal_agua_lpm`, `caudal_m3s`, `coordenadas_planas_m`, `cortante_basal_kn`, `curva_horizontal`, `dbo5_efluente_mg_l`, `factor_seguridad_talud`, `frontera_pareto`, `fs_licuacion_minimo`, `fuerza_barra_kn`, `fuerza_friccion_critica_kn`, `golpe_ariete_pico_m`, `lpi`, `momento_inercia_m4`, `presion_agua_kpa`, `presion_m`, `presion_viento_pa`, `q_ult_kpa`, `resistencia_axial_kn`, `resistencia_flexion_knm`, `tension_cable_kn`, `velocidad_agua_tuberia_m_s`, `velocidad_ms`, `volumen_movimiento_tierra_m3`.
 
 ## Nodos
 
@@ -98,7 +98,7 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 | `motor-concreto` | motor | implementado | completa | 10 | 7 | sí |
 | `motor-deformacion` | motor | implementado | **?** pendiente | 0 | 0 | no |
 | `motor-escombros` | motor | implementado | **?** pendiente | 0 | 0 | no |
-| `motor-estatica` | motor | implementado | completa | 2 | 5 | no |
+| `motor-estatica` | motor | implementado | completa | 6 | 8 | no |
 | `motor-estructural` | motor | implementado | completa | 1 | 1 | no |
 | `motor-existentes` | motor | implementado | **?** pendiente | 0 | 0 | no |
 | `motor-exploracion` | motor | implementado | completa | 1 | 1 | no |
