@@ -1,0 +1,76 @@
+"""Router /estatica (#1238): salida tipada, abstención tipada con 200 y 422 ante datos inconsistentes."""
+import os
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+os.environ.setdefault("SUPABASE_URL", "http://localhost:54321")  # valores de prueba locales: no se contacta ningún servicio
+os.environ.setdefault("SUPABASE_JWT_SECRET", "secreto-de-prueba-local")
+
+from auth import AuthenticatedUser, get_current_user  # noqa: E402
+from routers.estatica import router  # noqa: E402
+
+P = lambda x, y: {"x": x, "y": y}  # noqa: E731
+VIGA = {"cuerpos": [{"id": "AB", "puntos": [P(0, 0), P(6, 0)]}],
+        "apoyos": [{"id": "A", "cuerpo": "AB", "tipo": "articulacion", "punto": P(0, 0)},
+                   {"id": "B", "cuerpo": "AB", "tipo": "rodillo", "punto": P(6, 0), "angulo_grados": 90}],
+        "distribuidas": [{"cuerpo": "AB", "desde": P(0, 0), "hasta": P(6, 0), "q_inicio_kn_m": 10, "q_fin_kn_m": 10,
+                          "angulo_grados": -90}]}
+TRIANGULO = {"nudos": [P(0, 0), P(4, 0), P(2, 2)], "barras": [{"i": 0, "j": 1}, {"i": 0, "j": 2}, {"i": 1, "j": 2}],
+             "apoyos": [{"nudo": 0, "tipo": "articulacion"}, {"nudo": 1, "tipo": "rodillo", "angulo_grados": 90}],
+             "cargas": [{"nudo": 2, "fx_kn": 0, "fy_kn": -10}]}
+
+
+@pytest.fixture()
+def cliente():
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(id="u-prueba", email=None)
+    return TestClient(app)
+
+
+def test_viga_simple(cliente):
+    r = cliente.post("/estatica/cuerpos-rigidos", json=VIGA)
+    assert r.status_code == 200, r.text
+    v = r.json()["valor"]
+    assert v["determinacion"]["clasificacion"] == "isostatica"
+    assert [x["ry_kn"] for x in v["reacciones"]] == pytest.approx([30, 30])
+    assert v["diagramas"][0]["m_max_kn_m"] == pytest.approx(45) and v["equilibrio"]["cierra"]
+    assert v["pasos"] and r.json()["aviso_responsabilidad_profesional"]
+
+
+def test_hiperestatica_responde_200_con_abstencion_y_sin_numeros(cliente):
+    s = {**VIGA, "apoyos": [{"id": "A", "cuerpo": "AB", "tipo": "empotramiento", "punto": P(0, 0)},
+                            {"id": "B", "cuerpo": "AB", "tipo": "empotramiento", "punto": P(6, 0)}]}
+    v = cliente.post("/estatica/cuerpos-rigidos", json=s).json()["valor"]
+    assert v["abstencion"]["regla"] == "hiperestatica" and v["determinacion"]["grado_hiperestaticidad"] == 3
+    assert v["reacciones"] is None and v["diagramas"] is None
+
+
+@pytest.mark.parametrize("cambio", [
+    {"apoyos": [{"id": "B", "cuerpo": "AB", "tipo": "rodillo", "punto": P(6, 0)}]},          # rodillo sin dirección
+    {"apoyos": [{"id": "A", "cuerpo": "XX", "tipo": "articulacion", "punto": P(0, 0)}]},     # cuerpo inexistente
+    {"cargas_puntuales": [{"cuerpo": "AB", "punto": P(3, 2), "fx_kn": 0, "fy_kn": -1}]},     # fuera del cuerpo
+    {"cargas_puntuales": [{"cuerpo": "AB", "punto": P(3, 0), "fx_kn": True, "fy_kn": -1}]},  # booleano no es fuerza
+    {"extra": 1},
+])
+def test_entradas_invalidas_son_422(cliente, cambio):
+    assert cliente.post("/estatica/cuerpos-rigidos", json={**VIGA, **cambio}).status_code == 422
+
+
+def test_armadura(cliente):
+    r = cliente.post("/estatica/armadura", json=TRIANGULO)
+    assert r.status_code == 200, r.text
+    b = r.json()["valor"]["barras"]
+    assert b[0]["fuerza_kn"] == pytest.approx(5) and b[1]["estado"] == "compresion"
+
+
+def test_armadura_mecanismo_y_nudo_inexistente(cliente):
+    s = {**TRIANGULO, "barras": [{"i": 0, "j": 1}, {"i": 0, "j": 2}]}
+    assert cliente.post("/estatica/armadura", json=s).json()["valor"]["abstencion"]["regla"] == "mecanismo"
+    s = {**TRIANGULO, "cargas": [{"nudo": 7, "fx_kn": 0, "fy_kn": -1}]}
+    assert cliente.post("/estatica/armadura", json=s).status_code == 422
