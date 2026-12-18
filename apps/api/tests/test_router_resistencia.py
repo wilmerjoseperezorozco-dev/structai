@@ -69,3 +69,29 @@ def test_material(cliente):
     r = cliente.post("/resistencia/material", json={"puntos": [{"deformacion": e, "esfuerzo_mpa": s} for e, s in pts]})
     assert r.status_code == 200, r.text
     assert r.json()["valor"]["fy_mpa"] == pytest.approx(250)
+
+
+# ───────────── F3 ─────────────
+def test_combinada(cliente):
+    r = cliente.post("/resistencia/combinada", json={"seccion": {"tipo": "circular_maciza", "d_mm": 60}, "x_mm": 0,
+                                                     "y_mm": 30, "n_kn": 0, "mx_knm": 1, "my_knm": 0, "t_knm": 1.5,
+                                                     "vx_kn": 0, "vy_kn": 0,
+                                                     "material": {"tipo": "ductil", "fy_mpa": 250}})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["estado"]["criterios"][1]["criterio"] == "von_mises"
+
+
+def test_pandeo(cliente):
+    r = cliente.post("/resistencia/pandeo", json={"e_mpa": 2e5, "fy_mpa": 250, "area_mm2": 2000, "inercia_mm4": 2e6,
+                                                  "longitud_m": 4, "apoyos": "articulado_articulado", "p_kn": 300})
+    assert r.status_code == 200 and r.json()["valor"]["abstencion"]["regla"] == "pandeo"
+
+
+def test_eje_hiperestatico(cliente):
+    t = {"seccion": {"tipo": "circular_maciza", "d_mm": 50}, "g_mpa": 8e4}
+    r = cliente.post("/resistencia/eje", json={"tramos": [{"longitud_m": 1, **t}, {"longitud_m": 2, **t}],
+                                               "pares": [{"nudo": 1, "t_knm": 3}], "apoyos": "empotrado_empotrado"})
+    assert r.status_code == 200, r.text
+    assert [x["torsor_knm"] for x in r.json()["valor"]["tramos"]] == pytest.approx([2, -1])
+    assert cliente.post("/resistencia/eje", json={"tramos": [{"longitud_m": 1, **t}], "pares": [{"nudo": 4, "t_knm": 1}],
+                                                  "apoyos": "empotrado_libre"}).status_code == 422
