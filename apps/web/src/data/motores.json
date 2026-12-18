@@ -416,9 +416,9 @@
    "normas": [
     "Estática de cuerpos rígidos (ΣFx = ΣFy = ΣM = 0) y método de las secciones; método de los nudos"
    ],
-   "estado": "sin endpoint",
-   "endpoints": 0,
-   "endpoints_con_salida_declarada": 0,
+   "estado": "con endpoint",
+   "endpoints": 2,
+   "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
    "pruebas": 23,
    "despliegue_verificado": false,
