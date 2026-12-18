@@ -48,7 +48,7 @@ CENTINELAS_TEXTO = re.compile(r'"(?:simbolo\w*|valor|resultado|clase|grupo\w*)"\
 
 # Trinquete (R3): campos numéricos de entrada sin ningún límite declarado. Solo
 # puede bajar; si agregas un campo, ponle ge/gt/le/lt. Era 179 el 2026-11-28, antes de acotar porcentajes, USCS, AASHTO y cierre.
-MAX_NUMERICOS_SIN_LIMITE = 141
+MAX_NUMERICOS_SIN_LIMITE = 127  # 2026-12-18: −14 con las cotas de dominio de motor-resistencia (#1239)
 # Porcentajes que pueden pasar de 100 con razón física (no es un descuido).
 PORCENTAJES_SIN_MAXIMO_JUSTIFICADOS = {
     "humedad_pct": "la humedad gravimétrica de arcillas y suelos orgánicos pasa de 100 %",

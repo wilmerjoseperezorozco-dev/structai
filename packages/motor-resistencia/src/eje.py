@@ -6,11 +6,17 @@ from __future__ import annotations
 
 import math
 
+from . import torsion_rectangular
 from .schemas import AbstencionResistencia
 from .schemas_f3 import SolicitudEje, TramoEjeSalida, ValorEje
 
 
 def _jr(sec):
+    """(J, c) con τmáx = T·c/J."""
+    if sec.tipo == "rectangular_maciza":
+        b, t = max(sec.b_mm, sec.h_mm), min(sec.b_mm, sec.h_mm)
+        beta, _, k = torsion_rectangular.coeficientes(b, t)
+        return beta * b * t ** 3, k * t
     if sec.tipo == "circular_maciza":
         return math.pi * sec.d_mm ** 4 / 32, sec.d_mm / 2
     return math.pi * (sec.d_ext_mm ** 4 - sec.d_int_mm ** 4) / 32, sec.d_ext_mm / 2

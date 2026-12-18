@@ -35,6 +35,11 @@ def axial_contrato(s: SolicitudAxial) -> ResultadoAxial:
 def torsion_contrato(s: SolicitudTorsion) -> ResultadoTorsion:
     v = torsion.resolver(s)
     sup = ["Elástico lineal, sección constante, torsión uniforme (sin alabeo restringido)."]
+    adv = _adv(v)
+    if s.seccion.tipo == "rectangular_maciza":
+        sup.append("Rectángulo: solución exacta en serie de St. Venant (Timoshenko y Goodier); la sección alabea.")
+        adv.append("En un empotramiento el alabeo queda impedido: en secciones macizas solo cambia los esfuerzos cerca "
+                   "del apoyo (principio de Saint-Venant, del orden de la dimensión mayor de la sección).")
     if s.seccion.tipo == "abierta_pared_delgada":
         sup.append("Las secciones abiertas son muy flexibles en torsión: si el alabeo está restringido en los apoyos "
                    "aparecen esfuerzos normales que este cálculo no incluye.")
@@ -42,8 +47,9 @@ def torsion_contrato(s: SolicitudTorsion) -> ResultadoTorsion:
                             ecuacion={"circular_maciza": "τ = T·r/J, J = πd⁴/32; φ = TL/(GJ)",
                                       "circular_hueca": "τ = T·r/J, J = π(D⁴ − d⁴)/32; φ = TL/(GJ)",
                                       "cerrada_pared_delgada": "q = T/(2Am); τ = q/t; J = 4Am²/Σ(L/t) (Bredt)",
+                                      "rectangular_maciza": "J = β·b·t³; τmáx = T/(α·b·t²) (St. Venant, serie exacta)",
                                       "abierta_pared_delgada": "J = ΣLt³/3; τ = T·t/J"}[s.seccion.tipo],
-                            referencia_normativa=_REF, supuestos=sup, en_borde_dominio=False, advertencias=_adv(v))
+                            referencia_normativa=_REF, supuestos=sup, en_borde_dominio=False, advertencias=adv)
 
 
 def flexion_contrato(s: SolicitudFlexionSeccion) -> ResultadoFlexionSeccion:
@@ -111,7 +117,7 @@ def combinada_contrato(s: SolicitudCombinada) -> ResultadoCombinada:
                               ecuacion="σz = N/A − Mx·y/Ix − My·x/Iy; τ = Tρ/J + VQ/(Ib); estado y criterio en el punto",
                               referencia_normativa=_REF,
                               supuestos=["Elástico lineal, superposición de efectos, sección prismática.",
-                                         "Torsión solo en secciones circulares (sin alabeo)."],
+                                         "Torsión: círculo sin alabeo; rectángulo por la serie de St. Venant."],
                               en_borde_dominio=False, advertencias=adv)
 
 
@@ -120,11 +126,27 @@ def pandeo_contrato(s: SolicitudPandeo) -> ResultadoPandeo:
     adv = _adv(v)
     if v.excede_esbeltez_200:
         adv.append("KL/r > 200: NSR-10 F.2.5.2 recomienda no superarlo en miembros a compresión.")
-    adv.append("K teórico de borde ideal; los valores de diseño para empotramientos reales son mayores. No reemplaza "
-               "el diseño por F.2.5 (acero) ni C.10.10 (concreto).")
+    if s.criterio_k == "teorico":
+        adv.append("K teórico de bordes ideales: en el diseño práctico los empotramientos no son perfectos y los "
+                   "valores de diseño son mayores (ver k_recomendado). No reemplaza la NSR-10 (F.2.5 acero, C.10.10 "
+                   "concreto).")
+    if s.criterio_k == "recomendado":
+        adv.append("K recomendado del Comentario de AISC 360 (Tabla C-A-7.1): no está en el texto de la NSR-10; úselo "
+                   "como referencia de diseño, no como requisito normativo.")
+    if s.criterio_k == "nomograma":
+        adv.append("El nomograma supone que todas las columnas del piso pandean a la vez y vigas en curvatura doble "
+                   "(arriostrado simple); corrija G si las vigas lejanas están articuladas o empotradas.")
+    if s.material_columna == "generico":
+        adv.append("Sin material de columna no se calcula la resistencia de diseño: Pcr es la carga crítica teórica de "
+                   "una columna perfecta, no una resistencia (use material_columna = acero para F.2.5.3).")
+    if s.material_columna == "concreto":
+        adv.append("Concreto: Euler/Johnson con E y fy declarados es solo referencia; el diseño usa EI efectivo y la "
+                   "magnificación de momentos de C.10.10.6/C.10.10.7 con cargas mayoradas.")
     return ResultadoPandeo(valor=v, unidad_si="fuerzas en kN, esfuerzos en MPa, dimensiones en mm, longitud en m",
                            ecuacion="Pcr = π²EI/(KL)²; Johnson σcr = fy[1 − fy(KL/r)²/(4π²E)] si KL/r ≤ π√(2E/fy)",
-                           referencia_normativa=_REF + "; NSR-10 F.2.5.2 (KL/r ≤ 200 preferible)",
+                           referencia_normativa=_REF + "; NSR-10 F.2.3.2, F.2.5.1–F.2.5.3, F.2.21.2.3, C.10.10.1, "
+                                                       "C.10.10.6.3 y C.10.10.7.2; Comentario AISC 360 Tabla C-A-7.1 y "
+                                                       "ecuaciones C-A-7-1/C-A-7-2 (nomograma)",
                            supuestos=["Columna recta, prismática, carga centrada, pandeo por flexión en el plano de la "
                                       "inercia dada.", "Teoría de columnas de motor-deformacion (Euler y Johnson)."],
                            en_borde_dominio=bool(abs(v.esbeltez - v.esbeltez_transicion) < 0.05 * v.esbeltez_transicion),
@@ -136,6 +158,7 @@ def eje_contrato(s: SolicitudEje) -> ResultadoEje:
     return ResultadoEje(valor=v, unidad_si="torsores en kN·m, esfuerzos en MPa, giros en rad",
                         ecuacion="φ = TL/(GJ); compatibilidad Σφ = 0 con dos empotramientos; τ = T·r/J",
                         referencia_normativa=_REF,
-                        supuestos=["Ejes circulares elásticos, tramos prismáticos, empotramientos rígidos.",
+                        supuestos=["Ejes elásticos circulares o rectangulares macizos (St. Venant), tramos "
+                                   "prismáticos, empotramientos rígidos.",
                                    "Concentración de esfuerzos en los cambios de diámetro no incluida."],
                         en_borde_dominio=False, advertencias=_adv(v))

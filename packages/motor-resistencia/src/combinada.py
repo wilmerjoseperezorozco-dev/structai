@@ -1,13 +1,13 @@
 """Carga combinada en un punto (#1239 F3): axial + flexión biaxial + torsión + cortante → estado de esfuerzo y falla.
 
-σz = N/A − Mx·y/Ix − My·x/Iy. Torsión (solo circular): τ = T·ρ/J en dirección tangente (−y, x)/ρ.
+σz = N/A − Mx·y/Ix − My·x/Iy. Torsión: en el círculo τ = T·ρ/J tangente (−y, x)/ρ; en el rectángulo, la solución en serie de St. Venant.
 Cortante: τ = V·Q/(I·b) promedio sobre la cuerda que pasa por el punto (Jourawski).
 """
 from __future__ import annotations
 
 import math
 
-from . import esfuerzos
+from . import esfuerzos, torsion_rectangular
 from .schemas import SolicitudEsfuerzos
 from .schemas_f3 import SolicitudCombinada, ValorCombinada
 
@@ -26,15 +26,12 @@ def resolver(s: SolicitudCombinada) -> ValorCombinada:
         b, h = sec.b_mm, sec.h_mm
         if abs(x) > b / 2 * (1 + 1e-12) or abs(y) > h / 2 * (1 + 1e-12):
             raise ValueError("El punto queda fuera de la sección")
-        if T != 0:
-            raise ValueError("Torsión en sección rectangular maciza no implementada: use sección circular o "
-                             "POST /resistencia/torsion con pared delgada")
         A, Ix, Iy = b * h, b * h ** 3 / 12, h * b ** 3 / 12
         ty = Vy * (b * (h / 2 - abs(y)) * (h / 2 + abs(y)) / 2) / (Ix * b)
         tx = Vx * (h * (b / 2 - abs(x)) * (b / 2 + abs(x)) / 2) / (Iy * h)
-        tt = 0.0
-        tor_x = tor_y = 0.0
-        geo = f"rectángulo {b:g} × {h:g} mm"
+        tor_x, tor_y = torsion_rectangular.esfuerzos_en(x, y, b, h, T) if T else (0.0, 0.0)
+        tt = math.hypot(tor_x, tor_y)
+        geo = f"rectángulo {b:g} × {h:g} mm (torsión de St. Venant en serie)"
     else:
         R = (sec.d_mm if sec.tipo == "circular_maciza" else sec.d_ext_mm) / 2
         r = 0.0 if sec.tipo == "circular_maciza" else sec.d_int_mm / 2
@@ -59,7 +56,7 @@ def resolver(s: SolicitudCombinada) -> ValorCombinada:
                                                 tau_xz_mpa=tzy, tau_yz_mpa=0.0, material=s.material))
     pasos = [f"Sección: {geo}; A = {A:.6g} mm², Ix = {Ix:.6g}, Iy = {Iy:.6g} mm⁴; punto ({x:g}, {y:g}) mm.",
              f"σz = N/A − Mx·y/Ix − My·x/Iy = {sa:.4g} + {sf:.4g} = {sz:.4g} MPa.",
-             f"Torsión τ = Tρ/J = {tt:.4g} MPa (componentes {tor_x:.4g}, {tor_y:.4g}); cortante VQ/(Ib): "
+             f"Torsión τ = {tt:.4g} MPa (componentes {tor_x:.4g}, {tor_y:.4g}); cortante VQ/(Ib): "
              f"τx = {tx:.4g}, τy = {ty:.4g} MPa.",
              f"En el punto: σz = {sz:.4g}, τzx = {tzx:.4g}, τzy = {tzy:.4g} MPa."] + est.pasos
     return ValorCombinada(sigma_z_mpa=sz, tau_zx_mpa=tzx, tau_zy_mpa=tzy, sigma_axial_mpa=sa, sigma_flexion_mpa=sf,

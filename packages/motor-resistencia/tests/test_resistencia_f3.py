@@ -48,8 +48,8 @@ def test_axial_y_flexion_biaxial_en_esquina():
 def test_combinada_entradas_invalidas():
     with pytest.raises(ValueError, match="fuera de la sección"):
         comb(dict(tipo="circular_hueca", d_ext_mm=100, d_int_mm=80), 0, 10)
-    with pytest.raises(ValueError, match="no implementada"):
-        comb(dict(tipo="rectangular_maciza", b_mm=100, h_mm=200), 0, 0, t_knm=1)
+    with pytest.raises(ValidationError):
+        comb(dict(tipo="rectangular_maciza", b_mm=100, h_mm=200), 0, 0, n_kn=2e6)          # cota de dominio
 
 
 # ───────────── pandeo ─────────────
