@@ -1589,6 +1589,52 @@
     "title": "AplicacionAdoquin",
     "type": "string"
    },
+   "Apoyo3D": {
+    "additionalProperties": false,
+    "properties": {
+     "direccion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Vector"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Eje de la bisagra o del cojinete; dirección de la fuerza de biela, cable (hacia el anclaje) o rodillo (normal)"
+     },
+     "id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "punto": {
+      "$ref": "#/components/schemas/Vector"
+     },
+     "tipo": {
+      "description": "rotula: Fx, Fy, Fz; empotramiento: 3 fuerzas y 3 momentos; bisagra: 3 fuerzas y 2 momentos perpendiculares al eje; cojinete: 2 fuerzas perpendiculares al eje; biela, cable y rodillo: 1 fuerza en la dirección dada (el cable solo tracción)",
+      "enum": [
+       "rotula",
+       "empotramiento",
+       "bisagra",
+       "cojinete",
+       "biela",
+       "cable",
+       "rodillo"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "tipo",
+     "punto"
+    ],
+    "title": "Apoyo3D",
+    "type": "object"
+   },
    "ApoyoNudo": {
     "additionalProperties": false,
     "properties": {
@@ -3159,6 +3205,118 @@
     "title": "CBRResponse",
     "type": "object"
    },
+   "CableCatenaria": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyo_a": {
+      "$ref": "#/components/schemas/Punto"
+     },
+     "apoyo_b": {
+      "$ref": "#/components/schemas/Punto"
+     },
+     "flecha_m": {
+      "description": "Flecha a mitad de luz (apoyos a la misma altura)",
+      "exclusiveMinimum": 0.0,
+      "title": "Flecha M",
+      "type": "number"
+     },
+     "modo": {
+      "const": "catenaria",
+      "title": "Modo",
+      "type": "string"
+     },
+     "w0_kn_m": {
+      "description": "Peso propio por metro de LONGITUD del cable",
+      "exclusiveMinimum": 0.0,
+      "title": "W0 Kn M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "modo",
+     "apoyo_a",
+     "apoyo_b",
+     "w0_kn_m",
+     "flecha_m"
+    ],
+    "title": "CableCatenaria",
+    "type": "object"
+   },
+   "CableConcentradas": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyo_a": {
+      "$ref": "#/components/schemas/Punto"
+     },
+     "apoyo_b": {
+      "$ref": "#/components/schemas/Punto"
+     },
+     "cargas": {
+      "items": {
+       "$ref": "#/components/schemas/CargaCable"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Cargas",
+      "type": "array"
+     },
+     "modo": {
+      "const": "concentradas",
+      "title": "Modo",
+      "type": "string"
+     },
+     "punto_conocido": {
+      "$ref": "#/components/schemas/Punto",
+      "description": "Un punto del cable con su altura conocida, en la abscisa de una carga (fija la tensión horizontal)"
+     }
+    },
+    "required": [
+     "modo",
+     "apoyo_a",
+     "apoyo_b",
+     "cargas",
+     "punto_conocido"
+    ],
+    "title": "CableConcentradas",
+    "type": "object"
+   },
+   "CableParabolico": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyo_a": {
+      "$ref": "#/components/schemas/Punto"
+     },
+     "apoyo_b": {
+      "$ref": "#/components/schemas/Punto"
+     },
+     "flecha_m": {
+      "description": "Flecha a mitad de luz, medida en vertical desde la cuerda",
+      "exclusiveMinimum": 0.0,
+      "title": "Flecha M",
+      "type": "number"
+     },
+     "modo": {
+      "const": "parabolico",
+      "title": "Modo",
+      "type": "string"
+     },
+     "w_kn_m": {
+      "description": "Carga uniforme por metro HORIZONTAL (tablero de puente colgante)",
+      "exclusiveMinimum": 0.0,
+      "title": "W Kn M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "modo",
+     "apoyo_a",
+     "apoyo_b",
+     "w_kn_m",
+     "flecha_m"
+    ],
+    "title": "CableParabolico",
+    "type": "object"
+   },
    "Calendario": {
     "additionalProperties": false,
     "properties": {
@@ -3355,6 +3513,27 @@
      "delta_sigma_kpa"
     ],
     "title": "CapaMulticapa",
+    "type": "object"
+   },
+   "CargaCable": {
+    "additionalProperties": false,
+    "properties": {
+     "p_kn": {
+      "description": "Carga vertical hacia abajo",
+      "exclusiveMinimum": 0.0,
+      "title": "P Kn",
+      "type": "number"
+     },
+     "x_m": {
+      "title": "X M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x_m",
+     "p_kn"
+    ],
+    "title": "CargaCable",
     "type": "object"
    },
    "CargaDistribuida": {
@@ -4121,6 +4300,36 @@
      "fc_kgcm2"
     ],
     "title": "CilindroResumen",
+    "type": "object"
+   },
+   "Circulo": {
+    "additionalProperties": false,
+    "properties": {
+     "centro": {
+      "$ref": "#/components/schemas/Punto"
+     },
+     "forma": {
+      "const": "circulo",
+      "title": "Forma",
+      "type": "string"
+     },
+     "hueco": {
+      "title": "Hueco",
+      "type": "boolean"
+     },
+     "radio_m": {
+      "exclusiveMinimum": 0.0,
+      "title": "Radio M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "forma",
+     "centro",
+     "radio_m",
+     "hueco"
+    ],
+    "title": "Circulo",
     "type": "object"
    },
    "CirculoMohr": {
@@ -7940,6 +8149,48 @@
     "title": "EnvolventeOut",
     "type": "object"
    },
+   "Equilibrio3D": {
+    "additionalProperties": false,
+    "properties": {
+     "cierra": {
+      "title": "Cierra",
+      "type": "boolean"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     },
+     "suma_f_kn": {
+      "description": "ΣFx, ΣFy, ΣFz de cargas + reacciones",
+      "items": {
+       "type": "number"
+      },
+      "title": "Suma F Kn",
+      "type": "array"
+     },
+     "suma_m_knm": {
+      "description": "ΣMx, ΣMy, ΣMz respecto al origen",
+      "items": {
+       "type": "number"
+      },
+      "title": "Suma M Knm",
+      "type": "array"
+     },
+     "tolerancia_relativa": {
+      "title": "Tolerancia Relativa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "suma_f_kn",
+     "suma_m_knm",
+     "residuo_relativo",
+     "tolerancia_relativa",
+     "cierra"
+    ],
+    "title": "Equilibrio3D",
+    "type": "object"
+   },
    "EquilibrioGlobal2D": {
     "additionalProperties": false,
     "properties": {
@@ -10453,6 +10704,96 @@
     "title": "ForecastResponse",
     "type": "object"
    },
+   "FriccionBanda": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_contacto_grados": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 36000.0,
+      "title": "Angulo Contacto Grados",
+      "type": "number"
+     },
+     "modo": {
+      "const": "banda",
+      "title": "Modo",
+      "type": "string"
+     },
+     "mu_estatico": {
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Mu Estatico",
+      "type": "number"
+     },
+     "tension_floja_kn": {
+      "exclusiveMinimum": 0.0,
+      "title": "Tension Floja Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "modo",
+     "tension_floja_kn",
+     "mu_estatico",
+     "angulo_contacto_grados"
+    ],
+    "title": "FriccionBanda",
+    "type": "object"
+   },
+   "FriccionBloque": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_fuerza_m": {
+      "description": "Altura, sobre el plano, de la fuerza P paralela al plano que empuja el bloque hacia arriba de la pendiente",
+      "exclusiveMinimum": 0.0,
+      "title": "Altura Fuerza M",
+      "type": "number"
+     },
+     "altura_m": {
+      "exclusiveMinimum": 0.0,
+      "title": "Altura M",
+      "type": "number"
+     },
+     "angulo_plano_grados": {
+      "exclusiveMaximum": 90.0,
+      "minimum": 0.0,
+      "title": "Angulo Plano Grados",
+      "type": "number"
+     },
+     "base_m": {
+      "description": "Dimensión del bloque paralela al plano",
+      "exclusiveMinimum": 0.0,
+      "title": "Base M",
+      "type": "number"
+     },
+     "modo": {
+      "const": "bloque",
+      "title": "Modo",
+      "type": "string"
+     },
+     "mu_estatico": {
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Mu Estatico",
+      "type": "number"
+     },
+     "peso_kn": {
+      "exclusiveMinimum": 0.0,
+      "title": "Peso Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "modo",
+     "peso_kn",
+     "base_m",
+     "altura_m",
+     "altura_fuerza_m",
+     "mu_estatico",
+     "angulo_plano_grados"
+    ],
+    "title": "FriccionBloque",
+    "type": "object"
+   },
    "FuenteAgua": {
     "enum": [
      "potable",
@@ -10490,6 +10831,23 @@
      "score"
     ],
     "title": "FuenteChunk",
+    "type": "object"
+   },
+   "Fuerza3D": {
+    "additionalProperties": false,
+    "properties": {
+     "fuerza_kn": {
+      "$ref": "#/components/schemas/Vector"
+     },
+     "punto": {
+      "$ref": "#/components/schemas/Vector"
+     }
+    },
+    "required": [
+     "punto",
+     "fuerza_kn"
+    ],
+    "title": "Fuerza3D",
     "type": "object"
    },
    "FuerzaBarra": {
@@ -15312,6 +15670,19 @@
     "title": "PTARRequest",
     "type": "object"
    },
+   "Par3D": {
+    "additionalProperties": false,
+    "properties": {
+     "momento_knm": {
+      "$ref": "#/components/schemas/Vector"
+     }
+    },
+    "required": [
+     "momento_knm"
+    ],
+    "title": "Par3D",
+    "type": "object"
+   },
    "ParDesinfeccion": {
     "additionalProperties": false,
     "properties": {
@@ -15460,6 +15831,61 @@
      "tipo"
     ],
     "title": "ParSedimentador",
+    "type": "object"
+   },
+   "ParteSalida": {
+    "additionalProperties": false,
+    "properties": {
+     "area_m2": {
+      "description": "Con signo: negativa si es hueco",
+      "title": "Area M2",
+      "type": "number"
+     },
+     "forma": {
+      "title": "Forma",
+      "type": "string"
+     },
+     "hueco": {
+      "title": "Hueco",
+      "type": "boolean"
+     },
+     "indice": {
+      "title": "Indice",
+      "type": "integer"
+     },
+     "ix_propio_m4": {
+      "title": "Ix Propio M4",
+      "type": "number"
+     },
+     "ixy_propio_m4": {
+      "title": "Ixy Propio M4",
+      "type": "number"
+     },
+     "iy_propio_m4": {
+      "title": "Iy Propio M4",
+      "type": "number"
+     },
+     "xc_m": {
+      "title": "Xc M",
+      "type": "number"
+     },
+     "yc_m": {
+      "title": "Yc M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "indice",
+     "forma",
+     "hueco",
+     "area_m2",
+     "xc_m",
+     "yc_m",
+     "ix_propio_m4",
+     "iy_propio_m4",
+     "ixy_propio_m4"
+    ],
+    "title": "ParteSalida",
     "type": "object"
    },
    "Partida": {
@@ -16457,6 +16883,37 @@
      "notas"
     ],
     "title": "PoblacionResponse",
+    "type": "object"
+   },
+   "Poligono": {
+    "additionalProperties": false,
+    "properties": {
+     "forma": {
+      "const": "poligono",
+      "title": "Forma",
+      "type": "string"
+     },
+     "hueco": {
+      "title": "Hueco",
+      "type": "boolean"
+     },
+     "vertices": {
+      "description": "En orden, horario o antihorario",
+      "items": {
+       "$ref": "#/components/schemas/Punto"
+      },
+      "maxItems": 200,
+      "minItems": 3,
+      "title": "Vertices",
+      "type": "array"
+     }
+    },
+    "required": [
+     "forma",
+     "vertices",
+     "hueco"
+    ],
+    "title": "Poligono",
     "type": "object"
    },
    "PortafolioResponse": {
@@ -17687,6 +18144,76 @@
     "title": "Reaccion",
     "type": "object"
    },
+   "Reaccion3D": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyo": {
+      "title": "Apoyo",
+      "type": "string"
+     },
+     "axial_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Axial Kn"
+     },
+     "fuerza_kn": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Fuerza Kn",
+      "type": "array"
+     },
+     "momento_knm": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Momento Knm",
+      "type": "array"
+     },
+     "tipo": {
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "apoyo",
+     "tipo",
+     "fuerza_kn",
+     "momento_knm"
+    ],
+    "title": "Reaccion3D",
+    "type": "object"
+   },
+   "ReaccionCable": {
+    "additionalProperties": false,
+    "properties": {
+     "rx_kn": {
+      "title": "Rx Kn",
+      "type": "number"
+     },
+     "ry_kn": {
+      "title": "Ry Kn",
+      "type": "number"
+     },
+     "tension_kn": {
+      "title": "Tension Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "rx_kn",
+     "ry_kn",
+     "tension_kn"
+    ],
+    "title": "ReaccionCable",
+    "type": "object"
+   },
    "ReaccionNudo": {
     "additionalProperties": false,
     "properties": {
@@ -17709,6 +18236,43 @@
      "ry_kn"
     ],
     "title": "ReaccionNudo",
+    "type": "object"
+   },
+   "Rectangulo": {
+    "additionalProperties": false,
+    "properties": {
+     "b_m": {
+      "exclusiveMinimum": 0.0,
+      "title": "B M",
+      "type": "number"
+     },
+     "centro": {
+      "$ref": "#/components/schemas/Punto"
+     },
+     "forma": {
+      "const": "rectangulo",
+      "title": "Forma",
+      "type": "string"
+     },
+     "h_m": {
+      "exclusiveMinimum": 0.0,
+      "title": "H M",
+      "type": "number"
+     },
+     "hueco": {
+      "description": "true resta el área (perforación); false la suma",
+      "title": "Hueco",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "forma",
+     "centro",
+     "b_m",
+     "h_m",
+     "hueco"
+    ],
+    "title": "Rectangulo",
     "type": "object"
    },
    "ReduccionArea": {
@@ -18780,6 +19344,58 @@
     "title": "ResultadoAvaluo",
     "type": "object"
    },
+   "ResultadoCable": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorCable"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCable",
+    "type": "object"
+   },
    "ResultadoCierreAngular": {
     "properties": {
      "advertencias": {
@@ -19250,6 +19866,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoCorteDirecto",
+    "type": "object"
+   },
+   "ResultadoCuerpo3D": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorCuerpo3D"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCuerpo3D",
     "type": "object"
    },
    "ResultadoCuerpos": {
@@ -19930,6 +20598,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoFlexotension",
+    "type": "object"
+   },
+   "ResultadoFriccion": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorFriccion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoFriccion",
     "type": "object"
    },
    "ResultadoHidraulica": {
@@ -20922,6 +21642,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoReplanteo",
+    "type": "object"
+   },
+   "ResultadoSeccion": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorSeccion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoSeccion",
     "type": "object"
    },
    "ResultadoTablestaca": {
@@ -24756,6 +25528,41 @@
      "probetas"
     ],
     "title": "SolicitudCorteDirecto",
+    "type": "object"
+   },
+   "SolicitudCuerpo3D": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyos": {
+      "items": {
+       "$ref": "#/components/schemas/Apoyo3D"
+      },
+      "maxItems": 30,
+      "minItems": 1,
+      "title": "Apoyos",
+      "type": "array"
+     },
+     "fuerzas": {
+      "items": {
+       "$ref": "#/components/schemas/Fuerza3D"
+      },
+      "maxItems": 200,
+      "title": "Fuerzas",
+      "type": "array"
+     },
+     "pares": {
+      "items": {
+       "$ref": "#/components/schemas/Par3D"
+      },
+      "maxItems": 50,
+      "title": "Pares",
+      "type": "array"
+     }
+    },
+    "required": [
+     "apoyos"
+    ],
+    "title": "SolicitudCuerpo3D",
     "type": "object"
    },
    "SolicitudCuerpos": {
@@ -28606,6 +29413,43 @@
     "title": "SolicitudRed",
     "type": "object"
    },
+   "SolicitudSeccion": {
+    "additionalProperties": false,
+    "properties": {
+     "partes": {
+      "items": {
+       "discriminator": {
+        "mapping": {
+         "circulo": "#/components/schemas/Circulo",
+         "poligono": "#/components/schemas/Poligono",
+         "rectangulo": "#/components/schemas/Rectangulo"
+        },
+        "propertyName": "forma"
+       },
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/Rectangulo"
+        },
+        {
+         "$ref": "#/components/schemas/Circulo"
+        },
+        {
+         "$ref": "#/components/schemas/Poligono"
+        }
+       ]
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Partes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "partes"
+    ],
+    "title": "SolicitudSeccion",
+    "type": "object"
+   },
    "SolicitudTablestaca": {
     "additionalProperties": false,
     "properties": {
@@ -30064,6 +30908,35 @@
     "title": "TramoApi",
     "type": "object"
    },
+   "TramoCable": {
+    "additionalProperties": false,
+    "properties": {
+     "pendiente": {
+      "title": "Pendiente",
+      "type": "number"
+     },
+     "tension_kn": {
+      "title": "Tension Kn",
+      "type": "number"
+     },
+     "x_fin_m": {
+      "title": "X Fin M",
+      "type": "number"
+     },
+     "x_inicio_m": {
+      "title": "X Inicio M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x_inicio_m",
+     "x_fin_m",
+     "pendiente",
+     "tension_kn"
+    ],
+    "title": "TramoCable",
+    "type": "object"
+   },
    "TramoDiferencial": {
     "additionalProperties": false,
     "properties": {
@@ -31251,6 +32124,100 @@
     "title": "ValorAvaluo",
     "type": "object"
    },
+   "ValorCable": {
+    "additionalProperties": false,
+    "properties": {
+     "equilibrio": {
+      "$ref": "#/components/schemas/Equilibrio3D"
+     },
+     "flecha_max_bajo_cuerda_m": {
+      "title": "Flecha Max Bajo Cuerda M",
+      "type": "number"
+     },
+     "geometria": {
+      "items": {
+       "$ref": "#/components/schemas/Punto"
+      },
+      "title": "Geometria",
+      "type": "array"
+     },
+     "longitud_m": {
+      "title": "Longitud M",
+      "type": "number"
+     },
+     "modo": {
+      "enum": [
+       "concentradas",
+       "parabolico",
+       "catenaria"
+      ],
+      "title": "Modo",
+      "type": "string"
+     },
+     "parabola_equivalente_h_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Catenaria: H de la parábola con la misma carga total repartida en la luz, para comparar",
+      "title": "Parabola Equivalente H Kn"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "reaccion_a": {
+      "$ref": "#/components/schemas/ReaccionCable"
+     },
+     "reaccion_b": {
+      "$ref": "#/components/schemas/ReaccionCable"
+     },
+     "tension_horizontal_kn": {
+      "description": "H, constante en todo el cable (solo cargas verticales)",
+      "title": "Tension Horizontal Kn",
+      "type": "number"
+     },
+     "tension_max_kn": {
+      "title": "Tension Max Kn",
+      "type": "number"
+     },
+     "tramos": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/TramoCable"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tramos"
+     }
+    },
+    "required": [
+     "modo",
+     "tension_horizontal_kn",
+     "tension_max_kn",
+     "reaccion_a",
+     "reaccion_b",
+     "longitud_m",
+     "flecha_max_bajo_cuerda_m",
+     "geometria",
+     "equilibrio",
+     "pasos"
+    ],
+    "title": "ValorCable",
+    "type": "object"
+   },
    "ValorCierreAngular": {
     "additionalProperties": false,
     "properties": {
@@ -31692,6 +32659,61 @@
      "pico"
     ],
     "title": "ValorCorteDirecto",
+    "type": "object"
+   },
+   "ValorCuerpo3D": {
+    "additionalProperties": false,
+    "properties": {
+     "abstencion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Abstencion"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "determinacion": {
+      "$ref": "#/components/schemas/Determinacion"
+     },
+     "equilibrio": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Equilibrio3D"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "reacciones": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Reaccion3D"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reacciones"
+     }
+    },
+    "required": [
+     "determinacion",
+     "pasos"
+    ],
+    "title": "ValorCuerpo3D",
     "type": "object"
    },
    "ValorCuerpos": {
@@ -32550,6 +33572,151 @@
      "flexion_gobierna"
     ],
     "title": "ValorFlexotension",
+    "type": "object"
+   },
+   "ValorFriccion": {
+    "additionalProperties": false,
+    "properties": {
+     "falla": {
+      "anyOf": [
+       {
+        "enum": [
+         "desliza",
+         "vuelca",
+         "simultanea"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Falla"
+     },
+     "modo": {
+      "enum": [
+       "bloque",
+       "banda"
+      ],
+      "title": "Modo",
+      "type": "string"
+     },
+     "normal_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Normal Kn"
+     },
+     "p_critica_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P Critica Kn"
+     },
+     "p_deslizamiento_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "P que inicia el deslizamiento hacia arriba",
+      "title": "P Deslizamiento Kn"
+     },
+     "p_minima_para_sostener_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "P mínima para que no baje (0 si se sostiene solo por fricción)",
+      "title": "P Minima Para Sostener Kn"
+     },
+     "p_vuelco_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "P que inicia el vuelco sobre la arista de arriba",
+      "title": "P Vuelco Kn"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "razon_tensiones": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Razon Tensiones"
+     },
+     "se_desliza_sin_fuerza": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Se Desliza Sin Fuerza"
+     },
+     "se_vuelca_sin_fuerza": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Se Vuelca Sin Fuerza"
+     },
+     "tension_tensa_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Banda: T2 = T1·e^(μβ)",
+      "title": "Tension Tensa Kn"
+     }
+    },
+    "required": [
+     "modo",
+     "pasos"
+    ],
+    "title": "ValorFriccion",
     "type": "object"
    },
    "ValorHidraulica": {
@@ -33984,6 +35151,109 @@
     "title": "ValorPropiedades",
     "type": "object"
    },
+   "ValorSeccion": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_principal_grados": {
+      "description": "Del eje x al eje principal de I1, antihorario",
+      "title": "Angulo Principal Grados",
+      "type": "number"
+     },
+     "area_m2": {
+      "title": "Area M2",
+      "type": "number"
+     },
+     "i1_m4": {
+      "description": "Momento principal máximo",
+      "title": "I1 M4",
+      "type": "number"
+     },
+     "i2_m4": {
+      "title": "I2 M4",
+      "type": "number"
+     },
+     "ix_m4": {
+      "description": "Respecto al eje x centroidal",
+      "title": "Ix M4",
+      "type": "number"
+     },
+     "ixy_m4": {
+      "title": "Ixy M4",
+      "type": "number"
+     },
+     "iy_m4": {
+      "title": "Iy M4",
+      "type": "number"
+     },
+     "partes": {
+      "items": {
+       "$ref": "#/components/schemas/ParteSalida"
+      },
+      "title": "Partes",
+      "type": "array"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "rx_m": {
+      "title": "Rx M",
+      "type": "number"
+     },
+     "ry_m": {
+      "title": "Ry M",
+      "type": "number"
+     },
+     "sx_inferior_m3": {
+      "title": "Sx Inferior M3",
+      "type": "number"
+     },
+     "sx_superior_m3": {
+      "title": "Sx Superior M3",
+      "type": "number"
+     },
+     "sy_derecho_m3": {
+      "title": "Sy Derecho M3",
+      "type": "number"
+     },
+     "sy_izquierdo_m3": {
+      "title": "Sy Izquierdo M3",
+      "type": "number"
+     },
+     "xc_m": {
+      "title": "Xc M",
+      "type": "number"
+     },
+     "yc_m": {
+      "title": "Yc M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "area_m2",
+     "xc_m",
+     "yc_m",
+     "ix_m4",
+     "iy_m4",
+     "ixy_m4",
+     "i1_m4",
+     "i2_m4",
+     "angulo_principal_grados",
+     "rx_m",
+     "ry_m",
+     "sx_superior_m3",
+     "sx_inferior_m3",
+     "sy_izquierdo_m3",
+     "sy_derecho_m3",
+     "partes",
+     "pasos"
+    ],
+    "title": "ValorSeccion",
+    "type": "object"
+   },
    "ValorTablestaca": {
     "additionalProperties": false,
     "properties": {
@@ -34520,6 +35790,30 @@
      "tipo"
     ],
     "title": "VanoDDM",
+    "type": "object"
+   },
+   "Vector": {
+    "additionalProperties": false,
+    "properties": {
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     },
+     "z": {
+      "title": "Z",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y",
+     "z"
+    ],
+    "title": "Vector",
     "type": "object"
    },
    "VehiculoIn": {
@@ -38512,6 +39806,107 @@
     ]
    }
   },
+  "/estatica/cable": {
+   "post": {
+    "operationId": "endpoint_cable_estatica_cable_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "discriminator": {
+         "mapping": {
+          "catenaria": "#/components/schemas/CableCatenaria",
+          "concentradas": "#/components/schemas/CableConcentradas",
+          "parabolico": "#/components/schemas/CableParabolico"
+         },
+         "propertyName": "modo"
+        },
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/CableConcentradas"
+         },
+         {
+          "$ref": "#/components/schemas/CableParabolico"
+         },
+         {
+          "$ref": "#/components/schemas/CableCatenaria"
+         }
+        ],
+        "title": "Req"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCable"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cables con cargas concentradas, carga uniforme horizontal (parábola) o peso propio (catenaria): tensión horizontal, tensiones máximas, geometría y longitud",
+    "tags": [
+     "Estática"
+    ]
+   }
+  },
+  "/estatica/cuerpo-3d": {
+   "post": {
+    "operationId": "endpoint_cuerpo_3d_estatica_cuerpo_3d_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCuerpo3D"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCuerpo3D"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reacciones y determinación de un cuerpo rígido en el espacio (6 ecuaciones de equilibrio)",
+    "tags": [
+     "Estática"
+    ]
+   }
+  },
   "/estatica/cuerpos-rigidos": {
    "post": {
     "operationId": "endpoint_cuerpos_estatica_cuerpos_rigidos_post",
@@ -38548,6 +39943,103 @@
      }
     },
     "summary": "Reacciones, determinación (isostática, hiperestática, inestable) y diagramas N/V/M de cuerpos rígidos planos unidos por rótulas",
+    "tags": [
+     "Estática"
+    ]
+   }
+  },
+  "/estatica/friccion": {
+   "post": {
+    "operationId": "endpoint_friccion_estatica_friccion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "discriminator": {
+         "mapping": {
+          "banda": "#/components/schemas/FriccionBanda",
+          "bloque": "#/components/schemas/FriccionBloque"
+         },
+         "propertyName": "modo"
+        },
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/FriccionBloque"
+         },
+         {
+          "$ref": "#/components/schemas/FriccionBanda"
+         }
+        ],
+        "title": "Req"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFriccion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fricción seca: bloque que desliza o vuelca sobre un plano, y banda sobre tambor",
+    "tags": [
+     "Estática"
+    ]
+   }
+  },
+  "/estatica/seccion": {
+   "post": {
+    "operationId": "endpoint_seccion_estatica_seccion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudSeccion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoSeccion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Centroide, inercias centroidales, ejes principales, radios de giro y módulos de una sección compuesta",
     "tags": [
      "Estática"
     ]
@@ -43732,6 +45224,107 @@
     ]
    }
   },
+  "/v1/estatica/cable": {
+   "post": {
+    "operationId": "endpoint_cable_v1_estatica_cable_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "discriminator": {
+         "mapping": {
+          "catenaria": "#/components/schemas/CableCatenaria",
+          "concentradas": "#/components/schemas/CableConcentradas",
+          "parabolico": "#/components/schemas/CableParabolico"
+         },
+         "propertyName": "modo"
+        },
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/CableConcentradas"
+         },
+         {
+          "$ref": "#/components/schemas/CableParabolico"
+         },
+         {
+          "$ref": "#/components/schemas/CableCatenaria"
+         }
+        ],
+        "title": "Req"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCable"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cables con cargas concentradas, carga uniforme horizontal (parábola) o peso propio (catenaria): tensión horizontal, tensiones máximas, geometría y longitud",
+    "tags": [
+     "Estática"
+    ]
+   }
+  },
+  "/v1/estatica/cuerpo-3d": {
+   "post": {
+    "operationId": "endpoint_cuerpo_3d_v1_estatica_cuerpo_3d_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCuerpo3D"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCuerpo3D"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reacciones y determinación de un cuerpo rígido en el espacio (6 ecuaciones de equilibrio)",
+    "tags": [
+     "Estática"
+    ]
+   }
+  },
   "/v1/estatica/cuerpos-rigidos": {
    "post": {
     "operationId": "endpoint_cuerpos_v1_estatica_cuerpos_rigidos_post",
@@ -43768,6 +45361,103 @@
      }
     },
     "summary": "Reacciones, determinación (isostática, hiperestática, inestable) y diagramas N/V/M de cuerpos rígidos planos unidos por rótulas",
+    "tags": [
+     "Estática"
+    ]
+   }
+  },
+  "/v1/estatica/friccion": {
+   "post": {
+    "operationId": "endpoint_friccion_v1_estatica_friccion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "discriminator": {
+         "mapping": {
+          "banda": "#/components/schemas/FriccionBanda",
+          "bloque": "#/components/schemas/FriccionBloque"
+         },
+         "propertyName": "modo"
+        },
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/FriccionBloque"
+         },
+         {
+          "$ref": "#/components/schemas/FriccionBanda"
+         }
+        ],
+        "title": "Req"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFriccion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fricción seca: bloque que desliza o vuelca sobre un plano, y banda sobre tambor",
+    "tags": [
+     "Estática"
+    ]
+   }
+  },
+  "/v1/estatica/seccion": {
+   "post": {
+    "operationId": "endpoint_seccion_v1_estatica_seccion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudSeccion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoSeccion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Centroide, inercias centroidales, ejes principales, radios de giro y módulos de una sección compuesta",
     "tags": [
      "Estática"
     ]

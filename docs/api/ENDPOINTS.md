@@ -10,8 +10,8 @@ API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 161 |
-| Con esquema de salida declarado | 128 |
+| Endpoints (sin contar la copia en `/v1`) | 165 |
+| Con esquema de salida declarado | 132 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -38,7 +38,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Diseño integral | 6 | 3 |
 | Edificaciones existentes | 1 | 1 |
 | Escombros | 2 | 2 |
-| Estática | 2 | 2 |
+| Estática | 6 | 6 |
 | Exploración geotécnica | 2 | 2 |
 | GeoPot | 19 | 16 |
 | Geotecnia | 8 | 8 |
@@ -197,7 +197,11 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/estatica/armadura` | SolicitudArmadura | ResultadoArmadura | Fuerzas en las barras y reacciones de una armadura plana por el método de los nudos |
+| POST | `/estatica/cable` | CableConcentradas \| CableParabolico \| CableCatenaria | ResultadoCable | Cables con cargas concentradas, carga uniforme horizontal (parábola) o peso propio (catenaria): tensión horizontal, tensiones máximas, geometría y longitud |
+| POST | `/estatica/cuerpo-3d` | SolicitudCuerpo3D | ResultadoCuerpo3D | Reacciones y determinación de un cuerpo rígido en el espacio (6 ecuaciones de equilibrio) |
 | POST | `/estatica/cuerpos-rigidos` | SolicitudCuerpos | ResultadoCuerpos | Reacciones, determinación (isostática, hiperestática, inestable) y diagramas N/V/M de cuerpos rígidos planos unidos por rótulas |
+| POST | `/estatica/friccion` | FriccionBloque \| FriccionBanda | ResultadoFriccion | Fricción seca: bloque que desliza o vuelca sobre un plano, y banda sobre tambor |
+| POST | `/estatica/seccion` | SolicitudSeccion | ResultadoSeccion | Centroide, inercias centroidales, ejes principales, radios de giro y módulos de una sección compuesta |
 
 ## Exploración geotécnica
 
