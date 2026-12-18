@@ -95,3 +95,19 @@ def test_eje_hiperestatico(cliente):
     assert [x["torsor_knm"] for x in r.json()["valor"]["tramos"]] == pytest.approx([2, -1])
     assert cliente.post("/resistencia/eje", json={"tramos": [{"longitud_m": 1, **t}], "pares": [{"nudo": 4, "t_knm": 1}],
                                                   "apoyos": "empotrado_libre"}).status_code == 422
+
+
+def test_pandeo_nomograma_acero(cliente):
+    r = cliente.post("/resistencia/pandeo", json={"e_mpa": 2e5, "fy_mpa": 250, "area_mm2": 2000, "inercia_mm4": 2e6,
+                                                  "longitud_m": 3, "criterio_k": "nomograma", "g_a": 1, "g_b": 1,
+                                                  "desplazable": True, "material_columna": "acero"})
+    assert r.status_code == 200, r.text
+    v = r.json()["valor"]
+    assert v["k"] == pytest.approx(1.3173, abs=1e-4) and v["resistencia_acero"]["phi_c"] == 0.9
+
+
+def test_torsion_rectangular(cliente):
+    r = cliente.post("/resistencia/torsion", json={"seccion": {"tipo": "rectangular_maciza", "b_mm": 100, "h_mm": 50},
+                                                   "t_knm": 1, "g_mpa": 8e4, "longitud_m": 1})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["alfa_st_venant"] == pytest.approx(0.246, abs=1e-3)

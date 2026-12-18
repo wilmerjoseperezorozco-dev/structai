@@ -20,6 +20,11 @@ from contrato_motor.entradas import MagnitudFinita  # noqa: E402
 
 Positivo = Annotated[MagnitudFinita, Field(gt=0)]
 NoNegativo = Annotated[MagnitudFinita, Field(ge=0)]
+# Cotas de dominio (no de diseño): rechazan entradas absurdas sin recortar ninguna estructura real.
+Fuerza = Annotated[MagnitudFinita, Field(ge=-1e6, le=1e6)]        # kN
+Momento = Annotated[MagnitudFinita, Field(ge=-1e6, le=1e6)]       # kN·m
+Coordenada = Annotated[MagnitudFinita, Field(ge=-1e5, le=1e5)]    # mm
+Esfuerzo = Annotated[MagnitudFinita, Field(ge=-1e5, le=1e5)]      # MPa
 
 
 class _Entrada(BaseModel):
@@ -55,7 +60,7 @@ class TramoAxial(_Entrada):
 
 class CargaNudoAxial(_Entrada):
     nudo: int = Field(..., ge=1, description="Nudo entre tramos (1 … n); el nudo 0 es el empotramiento izquierdo")
-    p_kn: MagnitudFinita = Field(..., description="Positiva hacia la derecha (aleja del empotramiento izquierdo)")
+    p_kn: Fuerza = Field(..., description="Positiva hacia la derecha (aleja del empotramiento izquierdo)")
 
 
 class SolicitudAxial(_Entrada):
@@ -126,12 +131,21 @@ class AbiertaPared(_Entrada):
     tramos: List[TramoPared] = Field(..., min_length=1, max_length=50)
 
 
+class RectangularMaciza(_Entrada):
+    tipo: Literal["rectangular_maciza"]
+    b_mm: Positivo = Field(..., description="Ancho (dirección x)")
+    h_mm: Positivo = Field(..., description="Alto (dirección y)")
+
+
 class SolicitudTorsion(_Entrada):
-    seccion: Annotated[Union[CircularMaciza, CircularHueca, CerradaPared, AbiertaPared], Field(discriminator="tipo")]
-    t_knm: MagnitudFinita
+    seccion: Annotated[Union[CircularMaciza, CircularHueca, RectangularMaciza, CerradaPared, AbiertaPared],
+                       Field(discriminator="tipo")]
+    t_knm: Momento
     g_mpa: Positivo
     longitud_m: Positivo
     tau_fluencia_mpa: Optional[Positivo] = Field(None, description="Si se da, se abstiene cuando τmáx > τy")
+    densidad_kg_m3: Optional[Annotated[MagnitudFinita, Field(gt=0, le=25000)]] = Field(
+        None, description="Densidad del material, para la masa por metro (acero ≈ 7850, concreto ≈ 2400)")
 
 
 class TramoTorsionSalida(_Salida):
@@ -147,6 +161,14 @@ class ValorTorsion(_Salida):
     angulo_giro_grados: Optional[float] = None
     rigidez_torsional_knm_rad: Optional[float] = Field(None, description="GJ/L")
     flujo_cortante_n_mm: Optional[float] = Field(None, description="Pared delgada cerrada: q = T/(2·Am)")
+    area_mm2: Optional[float] = None
+    eficiencia_relativa_circulo: Optional[float] = Field(
+        None, description="(J/A²)/(J/A² del círculo macizo): rigidez torsional por cantidad de material frente a un "
+                          "círculo macizo de la misma área (1 = igual)")
+    masa_kg_m: Optional[float] = Field(None, description="Solo si se declara la densidad")
+    alfa_st_venant: Optional[float] = Field(None, description="Rectangular: τmáx = T/(α·b·t²)")
+    beta_st_venant: Optional[float] = Field(None, description="Rectangular: J = β·b·t³")
+    tau_lado_corto_mpa: Optional[float] = Field(None, description="Rectangular: τ en el centro del lado corto")
     tramos: Optional[List[TramoTorsionSalida]] = None
     pasos: List[str]
 
@@ -159,8 +181,8 @@ class ResultadoTorsion(ResultadoMotor):
 class RectanguloSeccion(_Entrada):
     b_mm: Positivo
     h_mm: Positivo
-    x_mm: MagnitudFinita = Field(..., description="Centro del rectángulo")
-    y_mm: MagnitudFinita
+    x_mm: Coordenada = Field(..., description="Centro del rectángulo")
+    y_mm: Coordenada
     hueco: bool
     e_mpa: Optional[Positivo] = Field(None, description="Módulo del material de este rectángulo (sección "
                                                          "transformada); todos o ninguno")
@@ -168,11 +190,11 @@ class RectanguloSeccion(_Entrada):
 
 class SolicitudFlexionSeccion(_Entrada):
     rectangulos: List[RectanguloSeccion] = Field(..., min_length=1, max_length=60)
-    mx_knm: MagnitudFinita = Field(..., description="> 0 comprime las fibras con y > ȳ (flexión positiva de viga)")
-    my_knm: MagnitudFinita = Field(..., description="> 0 comprime las fibras con x > x̄")
-    n_kn: MagnitudFinita = Field(..., description="Fuerza axial en el centroide, > 0 tracción")
-    vy_kn: MagnitudFinita = Field(..., description="Cortante vertical")
-    cortes_y_mm: List[MagnitudFinita] = Field(default_factory=list, max_length=20,
+    mx_knm: Momento = Field(..., description="> 0 comprime las fibras con y > ȳ (flexión positiva de viga)")
+    my_knm: Momento = Field(..., description="> 0 comprime las fibras con x > x̄")
+    n_kn: Fuerza = Field(..., description="Fuerza axial en el centroide, > 0 tracción")
+    vy_kn: Fuerza = Field(..., description="Cortante vertical")
+    cortes_y_mm: List[Coordenada] = Field(default_factory=list, max_length=20,
                                               description="Alturas donde se pide el flujo de cortante q = VQ/I "
                                                           "(conectores, soldaduras, pernos)")
 
@@ -236,12 +258,12 @@ class MaterialFragil(_Entrada):
 
 
 class SolicitudEsfuerzos(_Entrada):
-    sigma_x_mpa: MagnitudFinita
-    sigma_y_mpa: MagnitudFinita
-    tau_xy_mpa: MagnitudFinita
-    sigma_z_mpa: Optional[MagnitudFinita] = Field(None, description="Si faltan σz, τxz y τyz: estado plano")
-    tau_xz_mpa: Optional[MagnitudFinita] = None
-    tau_yz_mpa: Optional[MagnitudFinita] = None
+    sigma_x_mpa: Esfuerzo
+    sigma_y_mpa: Esfuerzo
+    tau_xy_mpa: Esfuerzo
+    sigma_z_mpa: Optional[Esfuerzo] = Field(None, description="Si faltan σz, τxz y τyz: estado plano")
+    tau_xz_mpa: Optional[Esfuerzo] = None
+    tau_yz_mpa: Optional[Esfuerzo] = None
     angulos_grados: List[Annotated[MagnitudFinita, Field(ge=-360, le=360)]] = Field(default_factory=list, max_length=36,
                                                  description="Ángulos a los que se pide el estado rotado (en el plano xy)")
     material: Optional[Annotated[Union[MaterialDuctil, MaterialFragil], Field(discriminator="tipo")]] = Field(
