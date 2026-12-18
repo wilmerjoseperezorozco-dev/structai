@@ -350,6 +350,31 @@
     "title": "APUItem",
     "type": "object"
    },
+   "AbiertaPared": {
+    "additionalProperties": false,
+    "properties": {
+     "tipo": {
+      "const": "abierta_pared_delgada",
+      "title": "Tipo",
+      "type": "string"
+     },
+     "tramos": {
+      "items": {
+       "$ref": "#/components/schemas/TramoPared"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Tramos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "tipo",
+     "tramos"
+    ],
+    "title": "AbiertaPared",
+    "type": "object"
+   },
    "Abstencion": {
     "additionalProperties": false,
     "properties": {
@@ -377,6 +402,35 @@
      "que_hacer"
     ],
     "title": "Abstencion",
+    "type": "object"
+   },
+   "AbstencionResistencia": {
+    "additionalProperties": false,
+    "properties": {
+     "motivo": {
+      "title": "Motivo",
+      "type": "string"
+     },
+     "que_hacer": {
+      "title": "Que Hacer",
+      "type": "string"
+     },
+     "regla": {
+      "enum": [
+       "fuera_rango_elastico",
+       "no_es_pared_delgada",
+       "pared_gruesa"
+      ],
+      "title": "Regla",
+      "type": "string"
+     }
+    },
+    "required": [
+     "regla",
+     "motivo",
+     "que_hacer"
+    ],
+    "title": "AbstencionResistencia",
     "type": "object"
    },
    "AccesorioApi": {
@@ -3663,6 +3717,28 @@
     "title": "CargaNudo",
     "type": "object"
    },
+   "CargaNudoAxial": {
+    "additionalProperties": false,
+    "properties": {
+     "nudo": {
+      "description": "Nudo entre tramos (1 … n); el nudo 0 es el empotramiento izquierdo",
+      "minimum": 1.0,
+      "title": "Nudo",
+      "type": "integer"
+     },
+     "p_kn": {
+      "description": "Positiva hacia la derecha (aleja del empotramiento izquierdo)",
+      "title": "P Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nudo",
+     "p_kn"
+    ],
+    "title": "CargaNudoAxial",
+    "type": "object"
+   },
    "CargaPuntual": {
     "additionalProperties": false,
     "properties": {
@@ -4139,6 +4215,38 @@
     "title": "CaudalesResponse",
     "type": "object"
    },
+   "CerradaPared": {
+    "additionalProperties": false,
+    "properties": {
+     "area_encerrada_mm2": {
+      "description": "Área encerrada por la línea media de la pared (Am)",
+      "exclusiveMinimum": 0.0,
+      "title": "Area Encerrada Mm2",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "cerrada_pared_delgada",
+      "title": "Tipo",
+      "type": "string"
+     },
+     "tramos": {
+      "items": {
+       "$ref": "#/components/schemas/TramoPared"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Tramos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "tipo",
+     "area_encerrada_mm2",
+     "tramos"
+    ],
+    "title": "CerradaPared",
+    "type": "object"
+   },
    "CierreNivelacionRequest": {
     "properties": {
      "distancia_km": {
@@ -4300,6 +4408,54 @@
      "fc_kgcm2"
     ],
     "title": "CilindroResumen",
+    "type": "object"
+   },
+   "CircularHueca": {
+    "additionalProperties": false,
+    "properties": {
+     "d_ext_mm": {
+      "exclusiveMinimum": 0.0,
+      "title": "D Ext Mm",
+      "type": "number"
+     },
+     "d_int_mm": {
+      "exclusiveMinimum": 0.0,
+      "title": "D Int Mm",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "circular_hueca",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "d_ext_mm",
+     "d_int_mm"
+    ],
+    "title": "CircularHueca",
+    "type": "object"
+   },
+   "CircularMaciza": {
+    "additionalProperties": false,
+    "properties": {
+     "d_mm": {
+      "exclusiveMinimum": 0.0,
+      "title": "D Mm",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "circular_maciza",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "d_mm"
+    ],
+    "title": "CircularMaciza",
     "type": "object"
    },
    "Circulo": {
@@ -5474,6 +5630,35 @@
     "title": "CorrelacionResponse",
     "type": "object"
    },
+   "CortanteAltura": {
+    "additionalProperties": false,
+    "properties": {
+     "ancho_mm": {
+      "title": "Ancho Mm",
+      "type": "number"
+     },
+     "q_mm3": {
+      "title": "Q Mm3",
+      "type": "number"
+     },
+     "tau_mpa": {
+      "title": "Tau Mpa",
+      "type": "number"
+     },
+     "y_mm": {
+      "title": "Y Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "y_mm",
+     "ancho_mm",
+     "q_mm3",
+     "tau_mpa"
+    ],
+    "title": "CortanteAltura",
+    "type": "object"
+   },
    "CortanteLosa": {
     "additionalProperties": false,
     "properties": {
@@ -5577,6 +5762,55 @@
      "costo_celda_asbesto_t"
     ],
     "title": "Costos",
+    "type": "object"
+   },
+   "CriterioFalla": {
+    "additionalProperties": false,
+    "properties": {
+     "criterio": {
+      "enum": [
+       "tresca",
+       "von_mises",
+       "rankine",
+       "coulomb_mohr"
+      ],
+      "title": "Criterio",
+      "type": "string"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "esfuerzo_equivalente_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Tresca: σ1 − σ3; von Mises: σvm",
+      "title": "Esfuerzo Equivalente Mpa"
+     },
+     "factor_seguridad": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None si el estado es nulo (no hay falla posible)",
+      "title": "Factor Seguridad"
+     }
+    },
+    "required": [
+     "criterio",
+     "cumple"
+    ],
+    "title": "CriterioFalla",
     "type": "object"
    },
    "CriterioFcMin": {
@@ -8642,6 +8876,35 @@
     "title": "EscombrosResponse",
     "type": "object"
    },
+   "EsfuerzoPunto": {
+    "additionalProperties": false,
+    "properties": {
+     "rectangulo": {
+      "title": "Rectangulo",
+      "type": "integer"
+     },
+     "sigma_mpa": {
+      "title": "Sigma Mpa",
+      "type": "number"
+     },
+     "x_mm": {
+      "title": "X Mm",
+      "type": "number"
+     },
+     "y_mm": {
+      "title": "Y Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x_mm",
+     "y_mm",
+     "rectangulo",
+     "sigma_mpa"
+    ],
+    "title": "EsfuerzoPunto",
+    "type": "object"
+   },
    "EspectroRequest": {
     "additionalProperties": false,
     "properties": {
@@ -9186,6 +9449,35 @@
      "Cb"
     ],
     "title": "EstadoLateralTorsional",
+    "type": "object"
+   },
+   "EstadoRotado": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_grados": {
+      "title": "Angulo Grados",
+      "type": "number"
+     },
+     "sigma_x_mpa": {
+      "title": "Sigma X Mpa",
+      "type": "number"
+     },
+     "sigma_y_mpa": {
+      "title": "Sigma Y Mpa",
+      "type": "number"
+     },
+     "tau_xy_mpa": {
+      "title": "Tau Xy Mpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "angulo_grados",
+     "sigma_x_mpa",
+     "sigma_y_mpa",
+     "tau_xy_mpa"
+    ],
+    "title": "EstadoRotado",
     "type": "object"
    },
    "EstadoSeccion": {
@@ -10629,6 +10921,31 @@
      "rank_score"
     ],
     "title": "FilaPortafolio",
+    "type": "object"
+   },
+   "FlujoCorte": {
+    "additionalProperties": false,
+    "properties": {
+     "flujo_n_mm": {
+      "title": "Flujo N Mm",
+      "type": "number"
+     },
+     "q_mm3": {
+      "description": "Primer momento del área sobre el corte",
+      "title": "Q Mm3",
+      "type": "number"
+     },
+     "y_mm": {
+      "title": "Y Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "y_mm",
+     "q_mm3",
+     "flujo_n_mm"
+    ],
+    "title": "FlujoCorte",
     "type": "object"
    },
    "ForecastResponse": {
@@ -13096,6 +13413,56 @@
      "sugerencias"
     ],
     "title": "MantenimientoResponse",
+    "type": "object"
+   },
+   "MaterialDuctil": {
+    "additionalProperties": false,
+    "properties": {
+     "fy_mpa": {
+      "exclusiveMinimum": 0.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "ductil",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "fy_mpa"
+    ],
+    "title": "MaterialDuctil",
+    "type": "object"
+   },
+   "MaterialFragil": {
+    "additionalProperties": false,
+    "properties": {
+     "fc_mpa": {
+      "description": "Resistencia a compresión (valor positivo)",
+      "exclusiveMinimum": 0.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "ft_mpa": {
+      "description": "Resistencia a tracción",
+      "exclusiveMinimum": 0.0,
+      "title": "Ft Mpa",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "fragil",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "ft_mpa",
+     "fc_mpa"
+    ],
+    "title": "MaterialFragil",
     "type": "object"
    },
    "MaterialTuberia": {
@@ -17686,6 +18053,27 @@
     "title": "PuntoDiagrama",
     "type": "object"
    },
+   "PuntoEnsayo": {
+    "additionalProperties": false,
+    "properties": {
+     "deformacion": {
+      "minimum": 0.0,
+      "title": "Deformacion",
+      "type": "number"
+     },
+     "esfuerzo_mpa": {
+      "minimum": 0.0,
+      "title": "Esfuerzo Mpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "deformacion",
+     "esfuerzo_mpa"
+    ],
+    "title": "PuntoEnsayo",
+    "type": "object"
+   },
    "PuntoEspectro": {
     "additionalProperties": false,
     "properties": {
@@ -18273,6 +18661,56 @@
      "hueco"
     ],
     "title": "Rectangulo",
+    "type": "object"
+   },
+   "RectanguloSeccion": {
+    "additionalProperties": false,
+    "properties": {
+     "b_mm": {
+      "exclusiveMinimum": 0.0,
+      "title": "B Mm",
+      "type": "number"
+     },
+     "e_mpa": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Módulo del material de este rectángulo (sección transformada); todos o ninguno",
+      "title": "E Mpa"
+     },
+     "h_mm": {
+      "exclusiveMinimum": 0.0,
+      "title": "H Mm",
+      "type": "number"
+     },
+     "hueco": {
+      "title": "Hueco",
+      "type": "boolean"
+     },
+     "x_mm": {
+      "description": "Centro del rectángulo",
+      "title": "X Mm",
+      "type": "number"
+     },
+     "y_mm": {
+      "title": "Y Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "b_mm",
+     "h_mm",
+     "x_mm",
+     "y_mm",
+     "hueco"
+    ],
+    "title": "RectanguloSeccion",
     "type": "object"
    },
    "ReduccionArea": {
@@ -19344,6 +19782,58 @@
     "title": "ResultadoAvaluo",
     "type": "object"
    },
+   "ResultadoAxial": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorAxial"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoAxial",
+    "type": "object"
+   },
    "ResultadoCable": {
     "properties": {
      "advertencias": {
@@ -20236,6 +20726,58 @@
     "title": "ResultadoElementosCurva",
     "type": "object"
    },
+   "ResultadoEsfuerzos": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorEsfuerzos"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoEsfuerzos",
+    "type": "object"
+   },
    "ResultadoEspectral3D": {
     "properties": {
      "advertencias": {
@@ -20494,6 +21036,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoFlexion",
+    "type": "object"
+   },
+   "ResultadoFlexionSeccion": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorFlexionSeccion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoFlexionSeccion",
     "type": "object"
    },
    "ResultadoFlexocompresion": {
@@ -20858,6 +21452,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoLosaUnaDireccion",
+    "type": "object"
+   },
+   "ResultadoMaterial": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorMaterial"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoMaterial",
     "type": "object"
    },
    "ResultadoModal3D": {
@@ -21588,6 +22234,58 @@
     "title": "ResultadoPropiedades",
     "type": "object"
    },
+   "ResultadoRecipiente": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorRecipiente"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoRecipiente",
+    "type": "object"
+   },
    "ResultadoReplanteo": {
     "properties": {
      "advertencias": {
@@ -21798,6 +22496,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoTension",
+    "type": "object"
+   },
+   "ResultadoTorsion": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorTorsion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoTorsion",
     "type": "object"
    },
    "ResultadoTransporte": {
@@ -24834,6 +25584,55 @@
     "title": "SolicitudAvaluo",
     "type": "object"
    },
+   "SolicitudAxial": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyos": {
+      "enum": [
+       "empotrado_libre",
+       "empotrado_empotrado"
+      ],
+      "title": "Apoyos",
+      "type": "string"
+     },
+     "cargas": {
+      "items": {
+       "$ref": "#/components/schemas/CargaNudoAxial"
+      },
+      "maxItems": 50,
+      "title": "Cargas",
+      "type": "array"
+     },
+     "holgura_mm": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo empotrado_empotrado: separación inicial entre el extremo derecho y su muro",
+      "title": "Holgura Mm"
+     },
+     "tramos": {
+      "items": {
+       "$ref": "#/components/schemas/TramoAxial"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Tramos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "tramos",
+     "apoyos"
+    ],
+    "title": "SolicitudAxial",
+    "type": "object"
+   },
    "SolicitudCaudalRegional": {
     "additionalProperties": false,
     "properties": {
@@ -26325,6 +27124,101 @@
     "title": "SolicitudEdificio3D",
     "type": "object"
    },
+   "SolicitudEsfuerzos": {
+    "additionalProperties": false,
+    "properties": {
+     "angulos_grados": {
+      "description": "Ángulos a los que se pide el estado rotado (en el plano xy)",
+      "items": {
+       "maximum": 360.0,
+       "minimum": -360.0,
+       "type": "number"
+      },
+      "maxItems": 36,
+      "title": "Angulos Grados",
+      "type": "array"
+     },
+     "material": {
+      "anyOf": [
+       {
+        "discriminator": {
+         "mapping": {
+          "ductil": "#/components/schemas/MaterialDuctil",
+          "fragil": "#/components/schemas/MaterialFragil"
+         },
+         "propertyName": "tipo"
+        },
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/MaterialDuctil"
+         },
+         {
+          "$ref": "#/components/schemas/MaterialFragil"
+         }
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "El tipo de material decide los criterios: dúctil → Tresca y von Mises; frágil → Rankine y Coulomb-Mohr",
+      "title": "Material"
+     },
+     "sigma_x_mpa": {
+      "title": "Sigma X Mpa",
+      "type": "number"
+     },
+     "sigma_y_mpa": {
+      "title": "Sigma Y Mpa",
+      "type": "number"
+     },
+     "sigma_z_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si faltan σz, τxz y τyz: estado plano",
+      "title": "Sigma Z Mpa"
+     },
+     "tau_xy_mpa": {
+      "title": "Tau Xy Mpa",
+      "type": "number"
+     },
+     "tau_xz_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tau Xz Mpa"
+     },
+     "tau_yz_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tau Yz Mpa"
+     }
+    },
+    "required": [
+     "sigma_x_mpa",
+     "sigma_y_mpa",
+     "tau_xy_mpa"
+    ],
+    "title": "SolicitudEsfuerzos",
+    "type": "object"
+   },
    "SolicitudEspectral3D": {
     "properties": {
      "deriva_con_I_unitario": {
@@ -26752,6 +27646,58 @@
      "perfil"
     ],
     "title": "SolicitudFlexion",
+    "type": "object"
+   },
+   "SolicitudFlexionSeccion": {
+    "additionalProperties": false,
+    "properties": {
+     "cortes_y_mm": {
+      "description": "Alturas donde se pide el flujo de cortante q = VQ/I (conectores, soldaduras, pernos)",
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 20,
+      "title": "Cortes Y Mm",
+      "type": "array"
+     },
+     "mx_knm": {
+      "description": "> 0 comprime las fibras con y > ȳ (flexión positiva de viga)",
+      "title": "Mx Knm",
+      "type": "number"
+     },
+     "my_knm": {
+      "description": "> 0 comprime las fibras con x > x̄",
+      "title": "My Knm",
+      "type": "number"
+     },
+     "n_kn": {
+      "description": "Fuerza axial en el centroide, > 0 tracción",
+      "title": "N Kn",
+      "type": "number"
+     },
+     "rectangulos": {
+      "items": {
+       "$ref": "#/components/schemas/RectanguloSeccion"
+      },
+      "maxItems": 60,
+      "minItems": 1,
+      "title": "Rectangulos",
+      "type": "array"
+     },
+     "vy_kn": {
+      "description": "Cortante vertical",
+      "title": "Vy Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "rectangulos",
+     "mx_knm",
+     "my_knm",
+     "n_kn",
+     "vy_kn"
+    ],
+    "title": "SolicitudFlexionSeccion",
     "type": "object"
    },
    "SolicitudFlexocompresion": {
@@ -27587,6 +28533,26 @@
      "fy_mpa"
     ],
     "title": "SolicitudLosaUnaDireccion",
+    "type": "object"
+   },
+   "SolicitudMaterial": {
+    "additionalProperties": false,
+    "properties": {
+     "puntos": {
+      "description": "Ensayo de tracción desde (0, 0) hasta la rotura, ε creciente",
+      "items": {
+       "$ref": "#/components/schemas/PuntoEnsayo"
+      },
+      "maxItems": 2000,
+      "minItems": 4,
+      "title": "Puntos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "puntos"
+    ],
+    "title": "SolicitudMaterial",
     "type": "object"
    },
    "SolicitudMonteCarlo": {
@@ -29328,6 +30294,54 @@
     "title": "SolicitudRPiso",
     "type": "object"
    },
+   "SolicitudRecipiente": {
+    "additionalProperties": false,
+    "properties": {
+     "espesor_mm": {
+      "exclusiveMinimum": 0.0,
+      "title": "Espesor Mm",
+      "type": "number"
+     },
+     "forma": {
+      "enum": [
+       "cilindrico",
+       "esferico"
+      ],
+      "title": "Forma",
+      "type": "string"
+     },
+     "fy_mpa": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fy Mpa"
+     },
+     "presion_mpa": {
+      "exclusiveMinimum": 0.0,
+      "title": "Presion Mpa",
+      "type": "number"
+     },
+     "radio_interior_mm": {
+      "exclusiveMinimum": 0.0,
+      "title": "Radio Interior Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "forma",
+     "presion_mpa",
+     "radio_interior_mm",
+     "espesor_mm"
+    ],
+    "title": "SolicitudRecipiente",
+    "type": "object"
+   },
    "SolicitudRed": {
     "additionalProperties": false,
     "properties": {
@@ -29715,6 +30729,72 @@
      "An_mm2"
     ],
     "title": "SolicitudTension",
+    "type": "object"
+   },
+   "SolicitudTorsion": {
+    "additionalProperties": false,
+    "properties": {
+     "g_mpa": {
+      "exclusiveMinimum": 0.0,
+      "title": "G Mpa",
+      "type": "number"
+     },
+     "longitud_m": {
+      "exclusiveMinimum": 0.0,
+      "title": "Longitud M",
+      "type": "number"
+     },
+     "seccion": {
+      "discriminator": {
+       "mapping": {
+        "abierta_pared_delgada": "#/components/schemas/AbiertaPared",
+        "cerrada_pared_delgada": "#/components/schemas/CerradaPared",
+        "circular_hueca": "#/components/schemas/CircularHueca",
+        "circular_maciza": "#/components/schemas/CircularMaciza"
+       },
+       "propertyName": "tipo"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/CircularMaciza"
+       },
+       {
+        "$ref": "#/components/schemas/CircularHueca"
+       },
+       {
+        "$ref": "#/components/schemas/CerradaPared"
+       },
+       {
+        "$ref": "#/components/schemas/AbiertaPared"
+       }
+      ],
+      "title": "Seccion"
+     },
+     "t_knm": {
+      "title": "T Knm",
+      "type": "number"
+     },
+     "tau_fluencia_mpa": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si se da, se abstiene cuando τmáx > τy",
+      "title": "Tau Fluencia Mpa"
+     }
+    },
+    "required": [
+     "seccion",
+     "t_knm",
+     "g_mpa",
+     "longitud_m"
+    ],
+    "title": "SolicitudTorsion",
     "type": "object"
    },
    "SolicitudTransporte": {
@@ -30908,6 +31988,112 @@
     "title": "TramoApi",
     "type": "object"
    },
+   "TramoAxial": {
+    "additionalProperties": false,
+    "properties": {
+     "alfa_por_c": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Coeficiente de dilatación térmica (1/°C)",
+      "title": "Alfa Por C"
+     },
+     "area_mm2": {
+      "exclusiveMinimum": 0.0,
+      "title": "Area Mm2",
+      "type": "number"
+     },
+     "delta_t_c": {
+      "anyOf": [
+       {
+        "maximum": 1500.0,
+        "minimum": -300.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cambio de temperatura del tramo (°C); de −300 a 1500 °C",
+      "title": "Delta T C"
+     },
+     "e_mpa": {
+      "exclusiveMinimum": 0.0,
+      "title": "E Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si se da, el motor se abstiene cuando |σ| > fy",
+      "title": "Fy Mpa"
+     },
+     "longitud_m": {
+      "exclusiveMinimum": 0.0,
+      "title": "Longitud M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "longitud_m",
+     "area_mm2",
+     "e_mpa"
+    ],
+    "title": "TramoAxial",
+    "type": "object"
+   },
+   "TramoAxialSalida": {
+    "additionalProperties": false,
+    "properties": {
+     "alargamiento_mm": {
+      "title": "Alargamiento Mm",
+      "type": "number"
+     },
+     "alargamiento_termico_mm": {
+      "title": "Alargamiento Termico Mm",
+      "type": "number"
+     },
+     "deformacion_unitaria": {
+      "title": "Deformacion Unitaria",
+      "type": "number"
+     },
+     "esfuerzo_mpa": {
+      "title": "Esfuerzo Mpa",
+      "type": "number"
+     },
+     "normal_kn": {
+      "title": "Normal Kn",
+      "type": "number"
+     },
+     "tramo": {
+      "title": "Tramo",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "tramo",
+     "normal_kn",
+     "esfuerzo_mpa",
+     "deformacion_unitaria",
+     "alargamiento_mm",
+     "alargamiento_termico_mm"
+    ],
+    "title": "TramoAxialSalida",
+    "type": "object"
+   },
    "TramoCable": {
     "additionalProperties": false,
     "properties": {
@@ -31049,6 +32235,28 @@
     "title": "TramoOut",
     "type": "object"
    },
+   "TramoPared": {
+    "additionalProperties": false,
+    "properties": {
+     "espesor_mm": {
+      "exclusiveMinimum": 0.0,
+      "title": "Espesor Mm",
+      "type": "number"
+     },
+     "longitud_mm": {
+      "description": "Longitud sobre la línea media",
+      "exclusiveMinimum": 0.0,
+      "title": "Longitud Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "longitud_mm",
+     "espesor_mm"
+    ],
+    "title": "TramoPared",
+    "type": "object"
+   },
    "TramoRed": {
     "additionalProperties": false,
     "properties": {
@@ -31099,6 +32307,25 @@
      "c_hw"
     ],
     "title": "TramoRed",
+    "type": "object"
+   },
+   "TramoTorsionSalida": {
+    "additionalProperties": false,
+    "properties": {
+     "tau_mpa": {
+      "title": "Tau Mpa",
+      "type": "number"
+     },
+     "tramo": {
+      "title": "Tramo",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "tramo",
+     "tau_mpa"
+    ],
+    "title": "TramoTorsionSalida",
     "type": "object"
    },
    "TramoVolumen": {
@@ -32124,6 +33351,123 @@
     "title": "ValorAvaluo",
     "type": "object"
    },
+   "ValorAxial": {
+    "additionalProperties": false,
+    "properties": {
+     "abstencion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AbstencionResistencia"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "contacto_muro_derecho": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contacto Muro Derecho"
+     },
+     "desplazamientos_nudos_mm": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Desplazamientos Nudos Mm"
+     },
+     "hiperestatica": {
+      "title": "Hiperestatica",
+      "type": "boolean"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "reaccion_derecha_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reaccion Derecha Kn"
+     },
+     "reaccion_izquierda_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Fuerza del muro izquierdo sobre la barra (+ derecha)",
+      "title": "Reaccion Izquierda Kn"
+     },
+     "residuo_compatibilidad_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residuo Compatibilidad Mm"
+     },
+     "residuo_equilibrio_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residuo Equilibrio Kn"
+     },
+     "tramos": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/TramoAxialSalida"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tramos"
+     }
+    },
+    "required": [
+     "hiperestatica",
+     "contacto_muro_derecho",
+     "pasos"
+    ],
+    "title": "ValorAxial",
+    "type": "object"
+   },
    "ValorCable": {
     "additionalProperties": false,
     "properties": {
@@ -33057,6 +34401,95 @@
     "title": "ValorElementosCurva",
     "type": "object"
    },
+   "ValorEsfuerzos": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_principal_grados": {
+      "description": "De x a la dirección de σ1 del plano, antihorario",
+      "title": "Angulo Principal Grados",
+      "type": "number"
+     },
+     "centro_mohr_mpa": {
+      "title": "Centro Mohr Mpa",
+      "type": "number"
+     },
+     "criterios": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/CriterioFalla"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Criterios"
+     },
+     "estado_plano": {
+      "title": "Estado Plano",
+      "type": "boolean"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "principales_mpa": {
+      "description": "σ1 ≥ σ2 ≥ σ3 (en estado plano incluye el 0 de la dirección z)",
+      "items": {
+       "type": "number"
+      },
+      "title": "Principales Mpa",
+      "type": "array"
+     },
+     "radio_mohr_mpa": {
+      "title": "Radio Mohr Mpa",
+      "type": "number"
+     },
+     "rotados": {
+      "items": {
+       "$ref": "#/components/schemas/EstadoRotado"
+      },
+      "title": "Rotados",
+      "type": "array"
+     },
+     "sigma_1_plano_mpa": {
+      "title": "Sigma 1 Plano Mpa",
+      "type": "number"
+     },
+     "sigma_2_plano_mpa": {
+      "title": "Sigma 2 Plano Mpa",
+      "type": "number"
+     },
+     "tau_max_absoluto_mpa": {
+      "title": "Tau Max Absoluto Mpa",
+      "type": "number"
+     },
+     "tau_max_plano_mpa": {
+      "title": "Tau Max Plano Mpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "estado_plano",
+     "centro_mohr_mpa",
+     "radio_mohr_mpa",
+     "sigma_1_plano_mpa",
+     "sigma_2_plano_mpa",
+     "angulo_principal_grados",
+     "tau_max_plano_mpa",
+     "principales_mpa",
+     "tau_max_absoluto_mpa",
+     "rotados",
+     "pasos"
+    ],
+    "title": "ValorEsfuerzos",
+    "type": "object"
+   },
    "ValorEspectral3D": {
     "additionalProperties": false,
     "properties": {
@@ -33455,6 +34888,141 @@
      "estados_limite"
     ],
     "title": "ValorFlexion",
+    "type": "object"
+   },
+   "ValorFlexionSeccion": {
+    "additionalProperties": false,
+    "properties": {
+     "area_mm2": {
+      "description": "Transformada al material de referencia (el del primer rectángulo)",
+      "title": "Area Mm2",
+      "type": "number"
+     },
+     "cortante": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/CortanteAltura"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "τ = VQ/(I·b); None si la sección no es simétrica respecto a y (Ixy ≠ 0)",
+      "title": "Cortante"
+     },
+     "eje_neutro_angulo_grados": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Ángulo del eje neutro respecto a x; None si no hay flexión",
+      "title": "Eje Neutro Angulo Grados"
+     },
+     "esfuerzos_esquinas": {
+      "items": {
+       "$ref": "#/components/schemas/EsfuerzoPunto"
+      },
+      "title": "Esfuerzos Esquinas",
+      "type": "array"
+     },
+     "flujos": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/FlujoCorte"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Flujos"
+     },
+     "ix_mm4": {
+      "title": "Ix Mm4",
+      "type": "number"
+     },
+     "ixy_mm4": {
+      "title": "Ixy Mm4",
+      "type": "number"
+     },
+     "iy_mm4": {
+      "title": "Iy Mm4",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_relativo": {
+      "description": "Chequeo independiente: N, Mx y My recuperados al integrar σ sobre la sección, frente a los aplicados",
+      "title": "Residuo Relativo",
+      "type": "number"
+     },
+     "sigma_max_mpa": {
+      "title": "Sigma Max Mpa",
+      "type": "number"
+     },
+     "sigma_min_mpa": {
+      "title": "Sigma Min Mpa",
+      "type": "number"
+     },
+     "tau_max_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tau Max Mpa"
+     },
+     "xc_mm": {
+      "title": "Xc Mm",
+      "type": "number"
+     },
+     "y_tau_max_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Y Tau Max Mm"
+     },
+     "yc_mm": {
+      "title": "Yc Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "area_mm2",
+     "xc_mm",
+     "yc_mm",
+     "ix_mm4",
+     "iy_mm4",
+     "ixy_mm4",
+     "esfuerzos_esquinas",
+     "sigma_max_mpa",
+     "sigma_min_mpa",
+     "residuo_relativo",
+     "pasos"
+    ],
+    "title": "ValorFlexionSeccion",
     "type": "object"
    },
    "ValorFlexocompresion": {
@@ -34082,6 +35650,105 @@
      "cortantes"
     ],
     "title": "ValorLosaUnaDireccion",
+    "type": "object"
+   },
+   "ValorMaterial": {
+    "additionalProperties": false,
+    "properties": {
+     "clasificacion": {
+      "enum": [
+       "ductil",
+       "fragil"
+      ],
+      "title": "Clasificacion",
+      "type": "string"
+     },
+     "deformacion_fluencia": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deformacion Fluencia"
+     },
+     "deformacion_fu": {
+      "title": "Deformacion Fu",
+      "type": "number"
+     },
+     "deformacion_rotura": {
+      "title": "Deformacion Rotura",
+      "type": "number"
+     },
+     "ductilidad": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "μ = εrotura / εy",
+      "title": "Ductilidad"
+     },
+     "e_mpa": {
+      "title": "E Mpa",
+      "type": "number"
+     },
+     "fu_mpa": {
+      "title": "Fu Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Fluencia por el método del 0,2 %; None si la curva no la cruza",
+      "title": "Fy Mpa"
+     },
+     "modulo_resiliencia_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "fy²/(2E), energía elástica por volumen (MJ/m³)",
+      "title": "Modulo Resiliencia Mpa"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "tenacidad_mpa": {
+      "description": "Área bajo la curva hasta la rotura (MJ/m³)",
+      "title": "Tenacidad Mpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "e_mpa",
+     "fu_mpa",
+     "deformacion_fu",
+     "deformacion_rotura",
+     "tenacidad_mpa",
+     "clasificacion",
+     "pasos"
+    ],
+    "title": "ValorMaterial",
     "type": "object"
    },
    "ValorModal3D": {
@@ -35151,6 +36818,93 @@
     "title": "ValorPropiedades",
     "type": "object"
    },
+   "ValorRecipiente": {
+    "additionalProperties": false,
+    "properties": {
+     "abstencion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AbstencionResistencia"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "factor_seguridad_von_mises": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Factor Seguridad Von Mises"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "relacion_t_r": {
+      "title": "Relacion T R",
+      "type": "number"
+     },
+     "sigma_circunferencial_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sigma Circunferencial Mpa"
+     },
+     "sigma_longitudinal_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sigma Longitudinal Mpa"
+     },
+     "sigma_von_mises_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sigma Von Mises Mpa"
+     },
+     "tau_max_absoluto_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tau Max Absoluto Mpa"
+     }
+    },
+    "required": [
+     "relacion_t_r",
+     "pasos"
+    ],
+    "title": "ValorRecipiente",
+    "type": "object"
+   },
    "ValorSeccion": {
     "additionalProperties": false,
     "properties": {
@@ -35347,6 +37101,116 @@
      "gobierna"
     ],
     "title": "ValorTension",
+    "type": "object"
+   },
+   "ValorTorsion": {
+    "additionalProperties": false,
+    "properties": {
+     "abstencion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AbstencionResistencia"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "angulo_giro_grados": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Angulo Giro Grados"
+     },
+     "angulo_giro_rad": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Angulo Giro Rad"
+     },
+     "flujo_cortante_n_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Pared delgada cerrada: q = T/(2·Am)",
+      "title": "Flujo Cortante N Mm"
+     },
+     "j_mm4": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Constante torsional (J polar en secciones circulares)",
+      "title": "J Mm4"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "rigidez_torsional_knm_rad": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "GJ/L",
+      "title": "Rigidez Torsional Knm Rad"
+     },
+     "tau_max_mpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tau Max Mpa"
+     },
+     "tramos": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/TramoTorsionSalida"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tramos"
+     }
+    },
+    "required": [
+     "pasos"
+    ],
+    "title": "ValorTorsion",
     "type": "object"
    },
    "ValorTransporte": {
@@ -42326,6 +44190,252 @@
     ]
    }
   },
+  "/resistencia/axial": {
+   "post": {
+    "operationId": "endpoint_axial_resistencia_axial_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAxial"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAxial"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Barras escalonadas con carga axial y temperatura, empotradas en uno o dos extremos (compatibilidad y holgura)",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/resistencia/esfuerzos": {
+   "post": {
+    "operationId": "endpoint_esfuerzos_resistencia_esfuerzos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEsfuerzos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEsfuerzos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Transformación de esfuerzos, círculo de Mohr, principales 3D y criterios de falla según el tipo de material",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/resistencia/flexion": {
+   "post": {
+    "operationId": "endpoint_flexion_resistencia_flexion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudFlexionSeccion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFlexionSeccion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Esfuerzos por flexión biaxial y axial, cortante VQ/Ib y flujo de cortante en secciones de rectángulos, con sección transformada",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/resistencia/material": {
+   "post": {
+    "operationId": "endpoint_material_resistencia_material_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudMaterial"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMaterial"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Propiedades de una curva σ–ε de ensayo: E, fluencia al 0,2 %, fu, ductilidad, resiliencia y tenacidad",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/resistencia/recipiente": {
+   "post": {
+    "operationId": "endpoint_recipiente_resistencia_recipiente_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudRecipiente"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoRecipiente"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Esfuerzos en recipientes cilíndricos y esféricos de pared delgada a presión interna",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/resistencia/torsion": {
+   "post": {
+    "operationId": "endpoint_torsion_resistencia_torsion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTorsion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTorsion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Torsión de ejes circulares macizos o huecos y de secciones de pared delgada cerradas (Bredt) o abiertas",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
   "/sitio": {
    "get": {
     "description": "La misma ficha por código DIVIPOLA (5 dígitos), sin ubicación del usuario. Sin coordenada no se consultan la\nestación IDEAM ni los movimientos en masa cercanos.",
@@ -47741,6 +49851,252 @@
     "summary": "Salud",
     "tags": [
      "Redes hidráulicas"
+    ]
+   }
+  },
+  "/v1/resistencia/axial": {
+   "post": {
+    "operationId": "endpoint_axial_v1_resistencia_axial_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAxial"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAxial"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Barras escalonadas con carga axial y temperatura, empotradas en uno o dos extremos (compatibilidad y holgura)",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/v1/resistencia/esfuerzos": {
+   "post": {
+    "operationId": "endpoint_esfuerzos_v1_resistencia_esfuerzos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEsfuerzos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEsfuerzos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Transformación de esfuerzos, círculo de Mohr, principales 3D y criterios de falla según el tipo de material",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/v1/resistencia/flexion": {
+   "post": {
+    "operationId": "endpoint_flexion_v1_resistencia_flexion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudFlexionSeccion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFlexionSeccion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Esfuerzos por flexión biaxial y axial, cortante VQ/Ib y flujo de cortante en secciones de rectángulos, con sección transformada",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/v1/resistencia/material": {
+   "post": {
+    "operationId": "endpoint_material_v1_resistencia_material_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudMaterial"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMaterial"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Propiedades de una curva σ–ε de ensayo: E, fluencia al 0,2 %, fu, ductilidad, resiliencia y tenacidad",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/v1/resistencia/recipiente": {
+   "post": {
+    "operationId": "endpoint_recipiente_v1_resistencia_recipiente_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudRecipiente"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoRecipiente"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Esfuerzos en recipientes cilíndricos y esféricos de pared delgada a presión interna",
+    "tags": [
+     "Resistencia de materiales"
+    ]
+   }
+  },
+  "/v1/resistencia/torsion": {
+   "post": {
+    "operationId": "endpoint_torsion_v1_resistencia_torsion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTorsion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTorsion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Torsión de ejes circulares macizos o huecos y de secciones de pared delgada cerradas (Bredt) o abiertas",
+    "tags": [
+     "Resistencia de materiales"
     ]
    }
   },
