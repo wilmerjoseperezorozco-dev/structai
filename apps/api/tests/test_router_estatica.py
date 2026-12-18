@@ -74,3 +74,39 @@ def test_armadura_mecanismo_y_nudo_inexistente(cliente):
     assert cliente.post("/estatica/armadura", json=s).json()["valor"]["abstencion"]["regla"] == "mecanismo"
     s = {**TRIANGULO, "cargas": [{"nudo": 7, "fx_kn": 0, "fy_kn": -1}]}
     assert cliente.post("/estatica/armadura", json=s).status_code == 422
+
+
+# ───────────── F3 ─────────────
+def test_cable_parabolico(cliente):
+    r = cliente.post("/estatica/cable", json={"modo": "parabolico", "apoyo_a": P(0, 0), "apoyo_b": P(100, 0),
+                                              "w_kn_m": 20, "flecha_m": 10})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["tension_horizontal_kn"] == pytest.approx(2500)
+
+
+def test_cable_modo_desconocido_es_422(cliente):
+    assert cliente.post("/estatica/cable", json={"modo": "otro", "apoyo_a": P(0, 0), "apoyo_b": P(1, 0)}).status_code == 422
+
+
+def test_seccion_rectangular(cliente):
+    r = cliente.post("/estatica/seccion", json={"partes": [{"forma": "rectangulo", "centro": P(0, 0), "b_m": 0.3,
+                                                            "h_m": 0.5, "hueco": False}]})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["ix_m4"] == pytest.approx(0.3 * 0.5 ** 3 / 12)
+
+
+def test_cuerpo_3d_voladizo(cliente):
+    V = lambda x, y, z: {"x": x, "y": y, "z": z}  # noqa: E731
+    r = cliente.post("/estatica/cuerpo-3d", json={"apoyos": [{"id": "E", "tipo": "empotramiento", "punto": V(0, 0, 0)}],
+                                                  "fuerzas": [{"punto": V(2, 1, 0), "fuerza_kn": V(0, 0, -10)}]})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["reacciones"][0]["momento_knm"] == pytest.approx([10, -20, 0])
+
+
+def test_friccion_bloque_y_banda(cliente):
+    r = cliente.post("/estatica/friccion", json={"modo": "bloque", "peso_kn": 10, "base_m": 1, "altura_m": 2,
+                                                 "altura_fuerza_m": 1.5, "mu_estatico": 0.4, "angulo_plano_grados": 0})
+    assert r.status_code == 200 and r.json()["valor"]["falla"] == "vuelca"
+    r = cliente.post("/estatica/friccion", json={"modo": "banda", "tension_floja_kn": 1, "mu_estatico": 0.3,
+                                                 "angulo_contacto_grados": 180})
+    assert r.status_code == 200 and r.json()["valor"]["razon_tensiones"] > 2.5
