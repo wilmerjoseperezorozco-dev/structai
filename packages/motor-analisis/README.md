@@ -10,9 +10,9 @@ Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones) |
-| Endpoints | 5 (3 con salida declarada) |
+| Endpoints | 5 (4 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 119 funciones en 13 archivos |
+| Pruebas del paquete | 120 funciones en 13 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -22,7 +22,7 @@ Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza
 |---|---|---|---|---|
 | POST | `/analisis/edificio-3d/espectral` | SolicitudEspectral3D | RespuestaEspectral3D | Edificio 3D por análisis dinámico elástico espectral (A.5.4): modos, ajuste A.5.4.5 y derivas |
 | POST | `/analisis/edificio-3d/fhe` | SolicitudEdificio3D | ResultadoFHE3D | Edificio 3D por fuerza horizontal equivalente: torsión accidental, irregularidad torsional y derivas |
-| POST | `/analisis/portico` | SolicitudPortico | sin esquema | Pórtico plano por rigidez directa |
+| POST | `/analisis/portico` | SolicitudPortico | ResultadoPortico | Pórtico plano por rigidez directa, con verificación de equilibrio global (ΣF = 0, ΣM = 0) |
 | POST | `/analisis/r-piso` | SolicitudRPiso | VerificacionRPiso | Indicador R_piso: ¿el diafragma rígido equivocará en 5 % o más? (CANDIDATA, tamizaje) |
 | GET | `/analisis/salud` | — | sin esquema | Salud |
 
