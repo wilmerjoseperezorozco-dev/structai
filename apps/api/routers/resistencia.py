@@ -114,3 +114,45 @@ def endpoint_material(
         return motor_resistencia.material_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/combinada", response_model=motor_resistencia.ResultadoCombinada,
+             summary="Carga combinada en un punto (axial, flexión biaxial, torsión y cortante): estado de esfuerzo y criterio de falla")
+@limiter.limit("30/minute")
+def endpoint_combinada(
+    request: Request,
+    req: motor_resistencia.SolicitudCombinada,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_resistencia.combinada_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/pandeo", response_model=motor_resistencia.ResultadoPandeo,
+             summary="Pandeo de columnas: K por apoyos, esbeltez, Euler o Johnson, factor de seguridad y viga-columna")
+@limiter.limit("30/minute")
+def endpoint_pandeo(
+    request: Request,
+    req: motor_resistencia.SolicitudPandeo,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_resistencia.pandeo_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/eje", response_model=motor_resistencia.ResultadoEje,
+             summary="Ejes circulares en torsión por tramos, empotrados en uno o dos extremos (hiperestáticos por compatibilidad)")
+@limiter.limit("30/minute")
+def endpoint_eje(
+    request: Request,
+    req: motor_resistencia.SolicitudEje,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_resistencia.eje_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))

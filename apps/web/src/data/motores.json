@@ -430,19 +430,19 @@
   {
    "paquete": "motor-resistencia",
    "nombre": "Resistencia de materiales (axial, torsión, flexión, esfuerzos y falla)",
-   "que_calcula": "Segundo eslabón de la mecánica (#1239): barras escalonadas con temperatura, hiperestáticas por compatibilidad y holgura; torsión de ejes circulares y pared delgada (Bredt y abierta); flexión biaxial con axial, cortante VQ/Ib, flujo de cortante y sección transformada; transformación de esfuerzos, Mohr, principales 3D y criterios de falla fijados por el tipo de material; recipientes de pared delgada; propiedades de una curva σ–ε. Cada respuesta trae su chequeo y los pasos.",
+   "que_calcula": "Segundo eslabón de la mecánica (#1239): barras escalonadas con temperatura, hiperestáticas por compatibilidad y holgura; torsión de ejes circulares y pared delgada (Bredt y abierta); flexión biaxial con axial, cortante VQ/Ib, flujo de cortante y sección transformada; transformación de esfuerzos, Mohr, principales 3D y criterios de falla fijados por el tipo de material; recipientes de pared delgada; propiedades de una curva σ–ε; carga combinada en un punto; pandeo con K por apoyos (Euler/Johnson de motor-deformacion) y ejes torsionales hiperestáticos. Cada respuesta trae su chequeo y los pasos.",
    "normas": [
     "Mecánica de sólidos elástica lineal: σ = N/A, δ = NL/EA + αΔTL, τ = Tr/J, Bredt, Navier, VQ/Ib, Mohr, Tresca, von Mises, Rankine, Coulomb-Mohr, pr/t"
    ],
    "estado": "con endpoint",
-   "endpoints": 6,
-   "endpoints_con_salida_declarada": 6,
+   "endpoints": 9,
+   "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 21,
+   "pruebas": 32,
    "despliegue_verificado": false,
    "limites": [
     "Elástico lineal y prismático: se abstiene sobre fluencia declarada, con pared gruesa (t/r > 0,1) o pared delgada abierta con L/t < 10.",
-    "Sin ejes torsionales hiperestáticos, carga combinada ni pandeo todavía (F3 de #1239); cortante VQ/Ib solo con Ixy = 0."
+    "Cortante VQ/Ib solo con Ixy = 0; torsión en la carga combinada solo en secciones circulares; K teórico de bordes ideales."
    ]
   },
   {

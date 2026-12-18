@@ -31,7 +31,7 @@ class _Salida(BaseModel):
 
 
 class AbstencionResistencia(_Salida):
-    regla: Literal["fuera_rango_elastico", "no_es_pared_delgada", "pared_gruesa"]
+    regla: Literal["fuera_rango_elastico", "no_es_pared_delgada", "pared_gruesa", "pandeo"]
     motivo: str
     que_hacer: str
 

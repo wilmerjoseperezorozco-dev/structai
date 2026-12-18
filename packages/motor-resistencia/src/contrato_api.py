@@ -1,10 +1,12 @@
 """Salida con contrato uniforme de motor-resistencia (#1239)."""
 from __future__ import annotations
 
-from . import axial, esfuerzos, flexion, material, recipientes, torsion
+from . import axial, combinada, eje, esfuerzos, flexion, material, pandeo, recipientes, torsion
 from .schemas import (ResultadoAxial, ResultadoEsfuerzos, ResultadoFlexionSeccion, ResultadoMaterial, ResultadoRecipiente,
                       ResultadoTorsion, SolicitudAxial, SolicitudEsfuerzos, SolicitudFlexionSeccion, SolicitudMaterial,
                       SolicitudRecipiente, SolicitudTorsion)
+from .schemas_f3 import (ResultadoCombinada, ResultadoEje, ResultadoPandeo, SolicitudCombinada, SolicitudEje,
+                         SolicitudPandeo)
 
 _REF = ("Resistencia de materiales (mecánica de sólidos elástica lineal), segundo eslabón de la secuencia de mecánica "
         "(épica #1237): esfuerzo y deformación, torsión, flexión y cortante, transformación de esfuerzos, criterios de falla")
@@ -95,3 +97,45 @@ def material_contrato(s: SolicitudMaterial) -> ResultadoMaterial:
                              referencia_normativa=_REF,
                              supuestos=["Clasificación dúctil si εrotura ≥ 5 % (criterio de texto, no normativo)."],
                              en_borde_dominio=False, advertencias=adv)
+
+
+def combinada_contrato(s: SolicitudCombinada) -> ResultadoCombinada:
+    v = combinada.resolver(s)
+    adv = []
+    if s.material is None:
+        adv.append("Sin material declarado no se evalúa ningún criterio de falla.")
+    if s.vx_kn or s.vy_kn:
+        adv.append("El cortante VQ/(Ib) es el promedio sobre la cuerda que pasa por el punto; en secciones "
+                   "circulares el real varía a lo ancho de la cuerda.")
+    return ResultadoCombinada(valor=v, unidad_si=_UN,
+                              ecuacion="σz = N/A − Mx·y/Ix − My·x/Iy; τ = Tρ/J + VQ/(Ib); estado y criterio en el punto",
+                              referencia_normativa=_REF,
+                              supuestos=["Elástico lineal, superposición de efectos, sección prismática.",
+                                         "Torsión solo en secciones circulares (sin alabeo)."],
+                              en_borde_dominio=False, advertencias=adv)
+
+
+def pandeo_contrato(s: SolicitudPandeo) -> ResultadoPandeo:
+    v = pandeo.resolver(s)
+    adv = _adv(v)
+    if v.excede_esbeltez_200:
+        adv.append("KL/r > 200: NSR-10 F.2.5.2 recomienda no superarlo en miembros a compresión.")
+    adv.append("K teórico de borde ideal; los valores de diseño para empotramientos reales son mayores. No reemplaza "
+               "el diseño por F.2.5 (acero) ni C.10.10 (concreto).")
+    return ResultadoPandeo(valor=v, unidad_si="fuerzas en kN, esfuerzos en MPa, dimensiones en mm, longitud en m",
+                           ecuacion="Pcr = π²EI/(KL)²; Johnson σcr = fy[1 − fy(KL/r)²/(4π²E)] si KL/r ≤ π√(2E/fy)",
+                           referencia_normativa=_REF + "; NSR-10 F.2.5.2 (KL/r ≤ 200 preferible)",
+                           supuestos=["Columna recta, prismática, carga centrada, pandeo por flexión en el plano de la "
+                                      "inercia dada.", "Teoría de columnas de motor-deformacion (Euler y Johnson)."],
+                           en_borde_dominio=bool(abs(v.esbeltez - v.esbeltez_transicion) < 0.05 * v.esbeltez_transicion),
+                           advertencias=adv)
+
+
+def eje_contrato(s: SolicitudEje) -> ResultadoEje:
+    v = eje.resolver(s)
+    return ResultadoEje(valor=v, unidad_si="torsores en kN·m, esfuerzos en MPa, giros en rad",
+                        ecuacion="φ = TL/(GJ); compatibilidad Σφ = 0 con dos empotramientos; τ = T·r/J",
+                        referencia_normativa=_REF,
+                        supuestos=["Ejes circulares elásticos, tramos prismáticos, empotramientos rígidos.",
+                                   "Concentración de esfuerzos en los cambios de diámetro no incluida."],
+                        en_borde_dominio=False, advertencias=_adv(v))
