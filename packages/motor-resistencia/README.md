@@ -1,6 +1,48 @@
 # motor-resistencia
 
 <!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
+
+## Resistencia de materiales (axial, torsión, flexión, esfuerzos y falla)
+
+Segundo eslabón de la mecánica (#1239): barras escalonadas con temperatura, hiperestáticas por compatibilidad y holgura; torsión de ejes circulares y pared delgada (Bredt y abierta); flexión biaxial con axial, cortante VQ/Ib, flujo de cortante y sección transformada; transformación de esfuerzos, Mohr, principales 3D y criterios de falla fijados por el tipo de material; recipientes de pared delgada; propiedades de una curva σ–ε. Cada respuesta trae su chequeo y los pasos.
+
+| Ficha | |
+|---|---|
+| Estado | **con endpoint, despliegue sin verificar** |
+| Normas y métodos | Mecánica de sólidos elástica lineal: σ = N/A, δ = NL/EA + αΔTL, τ = Tr/J, Bredt, Navier, VQ/Ib, Mohr, Tresca, von Mises, Rankine, Coulomb-Mohr, pr/t |
+| Endpoints | 6 (6 con salida declarada) |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 21 funciones en 1 archivos |
+| En el CI (job `test-motores`) | sí |
+| Despliegue en producción | sin atestar |
+
+### Endpoints
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/resistencia/axial` | SolicitudAxial | ResultadoAxial | Barras escalonadas con carga axial y temperatura, empotradas en uno o dos extremos (compatibilidad y holgura) |
+| POST | `/resistencia/esfuerzos` | SolicitudEsfuerzos | ResultadoEsfuerzos | Transformación de esfuerzos, círculo de Mohr, principales 3D y criterios de falla según el tipo de material |
+| POST | `/resistencia/flexion` | SolicitudFlexionSeccion | ResultadoFlexionSeccion | Esfuerzos por flexión biaxial y axial, cortante VQ/Ib y flujo de cortante en secciones de rectángulos, con sección transformada |
+| POST | `/resistencia/material` | SolicitudMaterial | ResultadoMaterial | Propiedades de una curva σ–ε de ensayo: E, fluencia al 0,2 %, fu, ductilidad, resiliencia y tenacidad |
+| POST | `/resistencia/recipiente` | SolicitudRecipiente | ResultadoRecipiente | Esfuerzos en recipientes cilíndricos y esféricos de pared delgada a presión interna |
+| POST | `/resistencia/torsion` | SolicitudTorsion | ResultadoTorsion | Torsión de ejes circulares macizos o huecos y de secciones de pared delgada cerradas (Bredt) o abiertas |
+
+Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
+
+### Límites conocidos
+
+- Elástico lineal y prismático: se abstiene sobre fluencia declarada, con pared gruesa (t/r > 0,1) o pared delgada abierta con L/t < 10.
+- Sin ejes torsionales hiperestáticos, carga combinada ni pandeo todavía (F3 de #1239); cortante VQ/Ib solo con Ixy = 0.
+
+### Cómo correr las pruebas
+
+```bash
+cd packages/motor-resistencia
+pytest tests/ -q
+```
+
+Resultado de apoyo al diseño: orienta y no autoriza. La responsabilidad del diseño es del ingeniero (Ley 400 de 1997).
+
 <!-- ficha-catalogo:fin -->
 
 Primer eslabón de la secuencia de mecánica de la épica de fundamentos (#1237, #1238).

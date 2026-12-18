@@ -434,9 +434,9 @@
    "normas": [
     "Mecánica de sólidos elástica lineal: σ = N/A, δ = NL/EA + αΔTL, τ = Tr/J, Bredt, Navier, VQ/Ib, Mohr, Tresca, von Mises, Rankine, Coulomb-Mohr, pr/t"
    ],
-   "estado": "sin endpoint",
-   "endpoints": 0,
-   "endpoints_con_salida_declarada": 0,
+   "estado": "con endpoint",
+   "endpoints": 6,
+   "endpoints_con_salida_declarada": 6,
    "contrato_uniforme": true,
    "pruebas": 21,
    "despliegue_verificado": false,
