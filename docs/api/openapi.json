@@ -15927,6 +15927,11 @@
       "title": "Busqueda Completa",
       "type": "boolean"
      },
+     "busqueda_por_pisos_ejecutada": {
+      "description": "False si el tiempo se agotó antes de la primera iteración del MILP: la asignación es entonces el mejor pórtico UNIFORME verificado (#1264)",
+      "title": "Busqueda Por Pisos Ejecutada",
+      "type": "boolean"
+     },
      "iteraciones": {
       "title": "Iteraciones",
       "type": "integer"
@@ -15946,6 +15951,11 @@
       "title": "Tiempo Agotado",
       "type": "boolean"
      },
+     "tiempo_biblioteca_s": {
+      "description": "Tiempo de la fase de biblioteca (evaluación de pórticos uniformes)",
+      "title": "Tiempo Biblioteca S",
+      "type": "number"
+     },
      "tipo": {
       "const": "solucion_factible_acotada",
       "default": "solucion_factible_acotada",
@@ -15956,7 +15966,9 @@
     "required": [
      "busqueda_completa",
      "tiempo_agotado",
-     "iteraciones"
+     "iteraciones",
+     "busqueda_por_pisos_ejecutada",
+     "tiempo_biblioteca_s"
     ],
     "title": "Optimalidad",
     "type": "object"
