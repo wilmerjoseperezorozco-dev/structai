@@ -23,6 +23,7 @@ import main  # noqa: E402
     ],
 )
 def test_endpoint_dinamico_rechaza_valores_no_finitos(valor, ruta, campo, envolver):
+    valor_numerico = {"NaN": float("nan"), "Infinity": float("inf"), "-Infinity": -float("inf")}[valor]
     payload = {
         "tipo": "columna",
         "base_m": 0.30,
