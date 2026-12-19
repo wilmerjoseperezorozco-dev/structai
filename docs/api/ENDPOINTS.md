@@ -3,7 +3,7 @@
 > Archivo **generado** por `scripts/inventario/contrato_api.py` desde `main.app.openapi()`. No lo edites a mano:
 > cambia el router y regenera. El CI falla si este archivo y el código no coinciden.
 
-API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, está en
+API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, está en
 [`openapi.json`](openapi.json). Cada ruta existe además con el prefijo `/v1` (mismo comportamiento).
 
 ## Resumen
