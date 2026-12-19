@@ -65,7 +65,7 @@ def pytest_configure(config):
 # 2026-12-18 encontró exactamente estos): `timestamp` (normas NTC de vías), `generado` (memoria del edificio 3D) y los
 # tiempos de pared. Los PDF llevan la fecha de emisión impresa: de ellos se compara código y tipo, no los bytes.
 # El limitador de tasa se apaga en la repetición: la segunda llamada no es un usuario nuevo y no debe gastar cupo.
-CAMPOS_TIEMPO = {"timestamp", "generado", "tiempo_s", "duracion_s", "tiempo_busqueda_s"}
+CAMPOS_TIEMPO = {"timestamp", "generado", "tiempo_s", "duracion_s", "tiempo_busqueda_s", "tiempo_biblioteca_s"}
 
 
 def _sin_tiempo(x):
