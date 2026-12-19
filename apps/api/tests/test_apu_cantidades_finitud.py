@@ -36,9 +36,9 @@ def test_endpoint_dinamico_rechaza_valores_no_finitos(valor, ruta, campo, envolv
             "espaciamiento_m": 0.15,
             "gancho_desarrollo_m": 0.10,
         }
-        payload["estribos"][campo] = valor
+        payload["estribos"][campo] = valor_numerico
     else:
-        payload[campo] = valor
+        payload[campo] = valor_numerico
 
     respuesta = TestClient(main.app).post(
         ruta,
