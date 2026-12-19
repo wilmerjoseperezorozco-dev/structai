@@ -1,18 +1,18 @@
 cff-version: 1.2.0
 message: "If you use StructAI in your research or practice, please cite it as below."
 type: software
-title: "StructAI: AI-Powered Civil Engineering Platform for Colombia"
+title: "StructAI: Civil Engineering Decision-Support Platform for Colombia"
 abstract: >
-  StructAI is a freemium SaaS platform that provides AI-assisted engineering
-  calculations with full normative traceability for Colombian civil engineering
-  standards (NSR-10, RAS 2000 / Res. 0330-2017, INVIAS, NTC, SGSST). It
-  integrates six domain engines — unit price analysis (APU), structural
-  mechanics, water and sanitation (AquAI), geotechnics (GeoPot), road design
-  (Vías), and project management (Gerencia) — with a retrieval-augmented
-  generation (RAG) pipeline that cites the exact norm, chapter, and article
-  for every answer. The system uses local multilingual embeddings (sentence-
-  transformers) stored in pgvector (Supabase/PostgreSQL) and Groq as the
-  LLM synthesis backend.
+  StructAI is a civil engineering decision-support platform developed in
+  Colombia. It brings together engineering calculation tools, normative
+  references, territorial data, and AI-assisted document search. Its current
+  scope includes unit price analysis (APU), structural mechanics, water and
+  sanitation (AquAI), geotechnics (GeoPot), roads (Vías), and project
+  management (Gerencia). For water and sanitation, the regulatory reference is
+  the RAS adopted by Resolution 0330 of 2017 and applicable amendments; the
+  superseded 2000 regulation is not presented as current. Source references
+  are provided where available. Outputs support professional review and do
+  not replace responsible engineering judgment.
 authors:
   - family-names: "Pérez Orozco"
     given-names: "Wilmer José"
@@ -39,11 +39,10 @@ keywords:
   - RAG
   - normative traceability
   - NSR-10
-  - RAS 2000
+  - RAS (Resolution 0330 of 2017)
   - INVIAS
   - NTC
   - SGSST
-  - SaaS
   - FastAPI
   - Next.js
   - pgvector

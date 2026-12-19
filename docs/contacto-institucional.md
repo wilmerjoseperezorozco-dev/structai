@@ -12,9 +12,12 @@ Ofrezco acceso educativo gratuito a StructAI para estudiantes y docentes de
 programas de ingeniería civil, como material de apoyo para cursos de
 estructuras, hidráulica, geotecnia, vías o gerencia de proyectos — las
 áreas que cubren los motores del sistema. La idea es simple: un estudiante
-que consulta la NSR-10 o el RAS 2000 a través de StructAI ve la norma
-citada exacta (sección, artículo), no una síntesis genérica, y puede
-verificarla contra el texto oficial en el mismo momento.
+que consulta contenidos de la NSR-10 o del RAS adoptado mediante la
+[Resolución 0330 de 2017](https://www.minvivienda.gov.co/normativa/resolucion-0330-2017-0)
+—que derogó la Resolución 1096 de 2000— y sus modificaciones aplicables puede
+revisar las referencias que StructAI presenta y contrastarlas con las
+[fuentes oficiales vigentes](https://www.minvivienda.gov.co/viceministerio-de-agua-y-saneamiento-basico-reglamento-tecnico-sector-reglamento-tecnico-del-sector-de-agua-potable-y-saneamiento-basico-ras).
+La cobertura disponible depende del módulo y de los contenidos publicados.
 
 Si diriges o participas en un programa académico (UNAL, Universidad de los
 Andes, Javeriana, o cualquier otra universidad colombiana con programa de
