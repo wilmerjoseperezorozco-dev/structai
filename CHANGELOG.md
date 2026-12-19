@@ -6,24 +6,32 @@ Cada versión corresponde a un tag `vX.Y.Z` sobre `master`. Los estados cerrados
 
 ## [Sin publicar]
 
-Periodo: 9–10 de noviembre de 2026. Borrador: se redacta a mano al publicar (`python scripts/mantenimiento/changelog.py --borrador --desde cca89c0` lista los commits).
+### Candidato v1.17.0
+
+Periodo de cambios: 7 de noviembre–7 de diciembre de 2026. `v1.17.0` es la sugerencia de `changelog.py --siguiente`; confirmar versión, fecha y limitaciones antes de etiquetar.
 
 ### Agregado
-- **motor-pilotes** (#118): endpoints `POST /pilotes/capacidad` y `POST /pilotes/asentamiento`. El asentamiento de grupos usa la zapata equivalente del CCP-14 §10.7.2.3 (consolidación de motor-geotecnia o Meyerhof con SPT) más el acortamiento del fuste, contra H.4.9.2.
-- **motor-redes** (#138): red mallada permanente (método del gradiente), bombas, válvulas, periodo extendido con tanques y golpe de ariete, con contrato `ResultadoMotor`, endpoint y dos revisiones adversarias.
-- **Registro de motores medidos a producción** (`docs/REGISTRO_MOTORES.md`), **matriz de madurez** por subsistema, **inventario de licencias** y cobertura de líneas medida con `pytest-cov`; todos generados y verificables por script.
-- **Vigilancia de vigencia normativa** semanal (`scripts/mantenimiento/vigencia_normas.py`) que solo avisa.
-- `SECURITY.md`, Dependabot, CODEOWNERS y plantillas de issues y de PR.
-- Automatización de releases: `changelog.py` (borrador, notas, verificación) y el workflow `release.yml`, que crea el release en borrador.
+- **Diseño estructural NSR-10:** cálculo y verificación de vigas, columnas, losas, zapatas y pórticos 2D/3D; análisis modal/espectral, viento B.6, detallado sísmico DMO/DES y optimización de secciones por costo.
+- **Geotecnia y cimentaciones:** capacidad portante y asentamientos por consolidación multicapa, pilotes, licuación SPT y estabilidad/contención de excavaciones. Se incorporan memoria de cálculo, límites de dominio y abstención cuando faltan datos requeridos.
+- **Proyecto y costos:** DAG de artefactos versionados con caché por contenido, persistencia y endpoint de proyecto; programación CPM/PDM; APU por cantidades, mano de obra, acero, transporte, costo y CO₂.
+- **Motores de agua e infraestructura:** redes malladas con bombas, válvulas, tanques y golpe de ariete; verificación de la Resolución 0330/RAS; ampliaciones en vías, puentes y evaluación de obras.
+- **Contrato común de motores:** resultados `ResultadoMotor` y esquemas tipados se extienden a motores y endpoints; se agregan ejemplos ejecutables, catálogo de motores y documentación de cobertura normativa generados desde el repositorio.
+- **Trazabilidad normativa y RVI:** registro central de hipótesis y reglas de abstención, protocolo de graduación y evidencia vinculada a los motores; se amplía la ingesta y auditoría de numerales de la NSR-10.
+- Fuentes de precios y datos de obra, inventarios de datos abiertos y licencias; análisis de SECOP II y actualización de la portada y páginas públicas.
 
 ### Corregido
-- **Pavimentos (#106):** la losa de concreto se calcula con la ecuación AASHTO-93 de pavimento rígido, que exige k y S'c; sustituye la conversión desde el SN, que no tenía fuente. La rodadura asfáltica mínima depende del tránsito (INVIAS bajos volúmenes y AASHTO-93), y ningún espesor se redondea ya hacia abajo. Sigue pendiente el cotejo con los catálogos INVIAS y la validación de un ingeniero de pavimentos.
-- Dependencias de CI de `motor-analisis`, `motor-concreto` y `orquestador`; ambos últimos entran en la matriz de CI.
-- Alertas altas de `js-yaml`.
+- Auditoría de motores estructurales: correcciones de flexión biaxial, punzonamiento, cortante, confinamiento, anclajes, límites de materiales, estabilidad de columnas y entradas no finitas; se añaden cotejos con ejemplos independientes.
+- Validaciones geotécnicas y de infraestructura: límites de dominio, presión de agua, estabilidad de excavaciones, ecuaciones AASHTO-93 y fuentes normativas; errores de entrada ahora fallan explícitamente en vez de producir resultados fuera de dominio.
+- Mejoras de consistencia en los esquemas de salida y en la documentación OpenAPI; ajustes de seguridad, SEO, dependencias y CI.
+
+### Investigación y evaluación
+- Se publican protocolos preregistrados y resultados —incluidos resultados nulos o no confirmados— sobre caudales, lluvia y ENSO, susceptibilidad y sismicidad, precios, RAG y transporte vial. Las hipótesis que no superan sus criterios no se presentan como mejoras de producción.
+- Se gradúa como línea base un método regional de caudales específicos, validado a ciegas en 257 estaciones (cobertura del intervalo del 90 %: 0,90); el resultado todavía no tiene endpoint.
+- La auditoría de RAG, motores y datos amplía las métricas reproducibles y deja explícitos los límites de evidencia y de cobertura.
 
 ### Limitaciones documentadas
-- Ningún motor cumple aún las cuatro condiciones de «medido a producción»: falta desplegar y verificar con una llamada real.
-- Tres alertas altas de Dependabot (`decode-uri-component`, `image-size`) en `apps/native` sin corrección aplicable; ver `SECURITY.md`.
+- El método de caudal graduado aún no se expone mediante un endpoint. Algunos desarrollos y optimizadores permanecen como prototipos o no están activados en la API; consultar sus fichas y advertencias antes de usarlos.
+- Los resultados de investigación son específicos a sus datos, dominios y protocolos; los resultados nulos y las limitaciones se conservan en sus informes y no implican validación general.
 
 ## [1.16.0] — Precios y costos de obra, plugins del chat y comparación de métodos
 
