@@ -27,6 +27,16 @@ StructAI es una plataforma de ingeniería civil desarrollada en Colombia, con un
 
 > **Piloto en producción.** StructAI orienta la evaluación de alternativas y la revisión técnica. La verificación y la firma del diseño corresponden al profesional responsable.
 
+## El mismo sismo, tres pórticos
+
+<p align="center"><img src="docs/img/sismo_tres_porticos.gif" alt="Tres pórticos de concreto de 3, 5 y 8 pisos, dibujados como péndulos de masas, se mueven bajo el registro de El Centro 1940; los pisos con deriva mayor de 1 % se pintan en amarillo" width="860"></p>
+
+Tres pórticos de concreto de 3, 5 y 8 pisos reciben el registro real de El Centro 1940 sin escalar. Cada uno responde a su propio periodo: 0,72 s, 1,24 s y 2,03 s. El de 3 pisos recibe la mayor aceleración, el 58 % de su peso en cortante basal. El de 8 se desplaza más: 238 mm en el techo. Los pisos se pintan de amarillo cuando su deriva pasa el 1 % de la NSR-10 (A.6.4.1).
+
+**Cómo se calculó.** La rigidez sale del motor de análisis de StructAI y se condensa a una masa por piso. La respuesta en el tiempo se integra por Newmark con un amortiguamiento de Rayleigh del 5 %.
+
+**Lo que no es.** Es una respuesta elástica sin R, con pórticos de ejemplo sin muros, así que no es un diseño. Se reproduce con [`scripts/demo/simulacion_sismo.py`](scripts/demo/simulacion_sismo.py) y [`scripts/demo/gif_sismo.py`](scripts/demo/gif_sismo.py).
+
 ## Del satélite a la memoria de cálculo
 
 ```mermaid
