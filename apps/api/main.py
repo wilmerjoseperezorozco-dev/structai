@@ -785,7 +785,7 @@ async def _lifespan(_app: FastAPI):
 
 
 # Versión pública de la API: coincide con el tag del monorepo (docs/VERSIONES.md). Se actualiza en cada release.
-API_VERSION = "1.16.0"
+API_VERSION = "1.17.0"
 
 app = FastAPI(
     title="Construdata API",

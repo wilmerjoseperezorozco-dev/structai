@@ -1,25 +1,30 @@
 cff-version: 1.2.0
 message: "If you use StructAI in your research or practice, please cite it as below."
 type: software
-title: "StructAI: AI-Powered Civil Engineering Platform for Colombia"
+title: "StructAI: Verifiable Engineering Reasoning for Civil Engineering in Colombia"
 abstract: >
-  StructAI is a freemium SaaS platform that provides AI-assisted engineering
-  calculations with full normative traceability for Colombian civil engineering
-  standards (NSR-10, RAS 2000 / Res. 0330-2017, INVIAS, NTC, SGSST). It
-  integrates six domain engines — unit price analysis (APU), structural
-  mechanics, water and sanitation (AquAI), geotechnics (GeoPot), road design
-  (Vías), and project management (Gerencia) — with a retrieval-augmented
-  generation (RAG) pipeline that cites the exact norm, chapter, and article
-  for every answer. The system uses local multilingual embeddings (sentence-
-  transformers) stored in pgvector (Supabase/PostgreSQL) and Groq as the
-  LLM synthesis backend.
+  StructAI is a civil engineering platform for Colombia built on Verifiable
+  Engineering Reasoning (RVI): deterministic calculation engines verify every
+  number, the language model only proposes and explains, and the licensed
+  engineer signs. It provides 29 calculation engines with fully typed results,
+  exposed through a FastAPI REST API: statics, mechanics of materials,
+  structural analysis (2D and 3D frames, modal and spectral analysis, member
+  end releases and N/V/M diagrams), reinforced concrete design and bar
+  detailing under NSR-10, cold-formed steel, geotechnics, piles, liquefaction,
+  retaining structures, wind, sprinkler hydraulics, water and sanitation (RAS,
+  Res. 0330 of 2017), roads (INVIAS), unit price analysis and construction
+  management. Every result carries its NSR-10 clause, declared assumptions,
+  an independent check and a typed abstention outside its validated domain.
+  A retrieval-augmented generation pipeline over the verbatim NSR-10 cites
+  the exact article. Research claims are preregistered and negative results
+  are published.
 authors:
   - family-names: "Pérez Orozco"
     given-names: "Wilmer José"
     email: "wilmerjoseperezorozco@gmail.com"
     affiliation: "Tubará Labs, Barranquilla, Colombia"
-version: "1.16.0"
-date-released: "2026-11-07"
+version: "1.17.0"
+date-released: "2026-12-19"
 license: "LicenseRef-proprietary"
 repository-code: "https://github.com/wilmerjoseperezorozco-dev/structai"
 url: "https://github.com/wilmerjoseperezorozco-dev/structai"
@@ -33,20 +38,20 @@ identifiers:
 doi: "10.5281/zenodo.21851529"
 keywords:
   - civil engineering
+  - structural engineering
+  - structural analysis
   - Colombia
-  - artificial intelligence
-  - retrieval-augmented generation
-  - RAG
-  - normative traceability
   - NSR-10
+  - verifiable reasoning
+  - neuro-symbolic
+  - abstention
+  - preregistration
+  - retrieval-augmented generation
+  - normative traceability
   - RAS 2000
   - INVIAS
   - NTC
-  - SGSST
-  - SaaS
   - FastAPI
-  - Next.js
-  - pgvector
   - construction
   - infrastructure
 languages:
