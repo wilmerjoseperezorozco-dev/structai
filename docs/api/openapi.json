@@ -3859,6 +3859,20 @@
       "title": "Desplazamiento Horizontal Max M",
       "type": "number"
      },
+     "diagramas": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/DiagramaElementoPortico"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Diagramas"
+     },
      "equilibrio": {
       "$ref": "#/components/schemas/EquilibrioGlobal2D",
       "description": "ΣFx, ΣFy y ΣM de cargas + reacciones (#1245)"
@@ -6766,6 +6780,97 @@
     "title": "DiagramaCuerpo",
     "type": "object"
    },
+   "DiagramaElementoPortico": {
+    "additionalProperties": false,
+    "properties": {
+     "deformada_m": {
+      "description": "Desplazamiento transversal local v(x)",
+      "items": {
+       "type": "number"
+      },
+      "title": "Deformada M",
+      "type": "array"
+     },
+     "elemento": {
+      "title": "Elemento",
+      "type": "integer"
+     },
+     "longitud_m": {
+      "title": "Longitud M",
+      "type": "number"
+     },
+     "m_knm": {
+      "description": "Momento, + tracción en la fibra inferior local",
+      "items": {
+       "type": "number"
+      },
+      "title": "M Knm",
+      "type": "array"
+     },
+     "momento_max_knm": {
+      "description": "Momento de mayor valor absoluto, con su signo",
+      "title": "Momento Max Knm",
+      "type": "number"
+     },
+     "n_kn": {
+      "description": "Axial, + tracción",
+      "items": {
+       "type": "number"
+      },
+      "title": "N Kn",
+      "type": "array"
+     },
+     "v_kn": {
+      "items": {
+       "type": "number"
+      },
+      "title": "V Kn",
+      "type": "array"
+     },
+     "x_cortante_cero_m": {
+      "items": {
+       "type": "number"
+      },
+      "title": "X Cortante Cero M",
+      "type": "array"
+     },
+     "x_inflexion_m": {
+      "description": "Puntos de inflexión (M = 0 con cambio de signo)",
+      "items": {
+       "type": "number"
+      },
+      "title": "X Inflexion M",
+      "type": "array"
+     },
+     "x_m": {
+      "description": "Abscisa local desde el nudo i",
+      "items": {
+       "type": "number"
+      },
+      "title": "X M",
+      "type": "array"
+     },
+     "x_momento_max_m": {
+      "title": "X Momento Max M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "elemento",
+     "longitud_m",
+     "x_m",
+     "n_kn",
+     "v_kn",
+     "m_knm",
+     "deformada_m",
+     "x_momento_max_m",
+     "momento_max_knm",
+     "x_cortante_cero_m",
+     "x_inflexion_m"
+    ],
+    "title": "DiagramaElementoPortico",
+    "type": "object"
+   },
    "DimDesinfeccion": {
     "additionalProperties": false,
     "properties": {
@@ -8012,6 +8117,18 @@
       "minimum": 0.0,
       "title": "J",
       "type": "integer"
+     },
+     "rotula_i": {
+      "default": false,
+      "description": "Extremo i articulado (momento nulo): rótula o barra biarticulada",
+      "title": "Rotula I",
+      "type": "boolean"
+     },
+     "rotula_j": {
+      "default": false,
+      "description": "Extremo j articulado (momento nulo)",
+      "title": "Rotula J",
+      "type": "boolean"
      }
     },
     "required": [
@@ -30544,6 +30661,12 @@
       "title": "Casos",
       "type": "array"
      },
+     "diagramas": {
+      "default": false,
+      "description": "Entregar N, V, M y deformada de cada elemento con sus puntos notables",
+      "title": "Diagramas",
+      "type": "boolean"
+     },
      "elementos": {
       "items": {
        "$ref": "#/components/schemas/ElementoIn"
@@ -30570,6 +30693,14 @@
       "minItems": 2,
       "title": "Nodos",
       "type": "array"
+     },
+     "puntos_diagrama": {
+      "default": 21,
+      "description": "Puntos por elemento en los diagramas",
+      "maximum": 201.0,
+      "minimum": 3.0,
+      "title": "Puntos Diagrama",
+      "type": "integer"
      }
     },
     "required": [
@@ -37842,6 +37973,14 @@
       },
       "title": "Casos",
       "type": "object"
+     },
+     "nudos_giro_liberado": {
+      "description": "Nudos con todas las barras articuladas: su giro no entra al sistema",
+      "items": {
+       "type": "integer"
+      },
+      "title": "Nudos Giro Liberado",
+      "type": "array"
      },
      "numero_condicion": {
       "title": "Numero Condicion",
