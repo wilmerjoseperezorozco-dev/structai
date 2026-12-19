@@ -77,6 +77,9 @@ class Optimalidad(_Valor):
                                                 "aun así NO demuestra el óptimo global")
     tiempo_agotado: bool
     iteraciones: int
+    busqueda_por_pisos_ejecutada: bool = Field(description="False si el tiempo se agotó antes de la primera iteración del "
+                                               "MILP: la asignación es entonces el mejor pórtico UNIFORME verificado (#1264)")
+    tiempo_biblioteca_s: float = Field(description="Tiempo de la fase de biblioteca (evaluación de pórticos uniformes)")
     texto: str = TEXTO_OPTIMALIDAD
 
 
@@ -167,13 +170,20 @@ def disenar_por_pisos_contrato(s: SolicitudPorPisos) -> ResultadoPorPisos:
                            vigencia=_texto(z.get("vigencia")), capacidad_aplicada=_texto(z.get("capacidad_aplicada")))
     valor = ValorPorPisos(
         optimalidad=Optimalidad(busqueda_completa=bool(d["busqueda_completa"]), tiempo_agotado=agotado,
-                                iteraciones=int(d["iteraciones"])),
+                                iteraciones=int(d["iteraciones"]),
+                                busqueda_por_pisos_ejecutada=int(d["milp_iteraciones"]) > 0,
+                                tiempo_biblioteca_s=float(d["t_biblioteca_s"])),
         capacidad=inf.capacidad, zona=zona, asignacion=_asig(inf.optimo), uniforme=_asig(inf.uniforme),
         ahorro_frente_uniforme_pct=_f(inf.ahorro_pct), biblioteca=int(d["biblioteca"]),
         uniformes_factibles=int(d["uniformes_factibles"]), tiempo_s=float(d["t_total_s"]))
     adv = [TEXTO_OPTIMALIDAD]
     if agotado:
         adv.append(f"La búsqueda se cortó a los {LIMITE_BUSQUEDA_S:.0f} s: se devuelve la mejor asignación verificada hasta ahí.")
+    if int(d["milp_iteraciones"]) == 0 and inf.optimo is not None:
+        adv.append("La preparación (biblioteca de pórticos uniformes y linealización de la deriva) agotó el tiempo antes de la "
+                   "búsqueda por pisos: "
+                   "la asignación es el mejor pórtico con la MISMA sección en todos los pisos, verificado, no una "
+                   "asignación optimizada por piso. Reduzca la biblioteca (columnas_mm, bases_mm, alturas_viga_mm).")
     if inf.optimo is None:
         adv.append("Ninguna asignación de la biblioteca cumple: ampliar la biblioteca de secciones o reducir las cargas.")
     return ResultadoPorPisos(

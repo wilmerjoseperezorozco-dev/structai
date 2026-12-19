@@ -464,7 +464,8 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
         if ev.factible:
             uniformes.append((s, ev))
     uniforme = min((e for _s, e in uniformes), key=lambda e: e.costo, default=None)
-    if ctx is not None:        # razón deriva/cortante OPTIMISTA: el piso j con la sección s y los demás con la más rígida de la biblioteca
+    if ctx is not None and uniforme is None:   # razón OPTIMISTA (piso j con s, el resto con la más rígida); con un uniforme
+        # verificado se re-linealiza abajo alrededor de él y esta razón se sobrescribiría sin usarse (#1264: 240 análisis)
         rig = Seccion(max(x.c for x in secciones), max(x.b for x in secciones), max(x.h for x in secciones))
         for j in range(n):
             for s, sec in enumerate(secciones):
@@ -484,6 +485,7 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
     completa = True
     sobreestima = 0.0          # mayor sobreestimación observada del costo del MILP frente al exacto (cota calibrada)
     observado = False
+    milp_iteraciones = 0
     for it in range(max_iter):
         if time.perf_counter() - t0 > limite_tiempo_s:
             log.append({"iteracion": it, "estado": "tiempo agotado"})
@@ -495,6 +497,7 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
                 for s in range(S):
                     r = razon[j][s]
                     permitido[j][s] = (not math.isnan(r)) and r * v_star[j] <= limite * (1 + 1e-9)
+        milp_iteraciones += 1
         sel, obj = _resolver_milp(costo, permitido, secciones, n, max_columnas_distintas, max_vigas_distintas,
                                   columna_no_crece, cortes)
         if sel is None:
@@ -534,5 +537,6 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
     if mejor is not None and uniforme is not None:
         ahorro = 100.0 * (uniforme.costo - mejor.costo) / uniforme.costo
     diag = {"biblioteca": S, "uniformes_factibles": len(uniformes), "t_biblioteca_s": round(t_bib, 2),
-            "t_total_s": round(time.perf_counter() - t0, 2), "iteraciones": len(log), "busqueda_completa": completa and len(log) < max_iter}
+            "t_total_s": round(time.perf_counter() - t0, 2), "iteraciones": len(log), "busqueda_completa": completa and len(log) < max_iter,
+            "milp_iteraciones": milp_iteraciones}
     return InformePisos(cap, info, mejor, uniforme, ahorro, S, tuple(log), diag)
