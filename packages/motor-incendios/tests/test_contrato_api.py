@@ -35,6 +35,10 @@ def test_un_rociador_coincide_con_hazen_williams():
     assert r["presion_alimentacion"].aviso_responsabilidad_profesional
     assert not r["presion_alimentacion"].en_borde_dominio
 
+    nodo = (10.0, 0.0, 0.0)
+    with pytest.raises(ValidationError, match="puntos de rociador duplicados"):
+        _sol([((0.0, 0.0, 0.0), nodo)], [nodo, nodo])
+
 
 def test_subida_suma_presion_estatica_y_mangueras():
     tr = [((0.0, 0.0, 0.0), (0.0, 0.0, 3.0)), ((0.0, 0.0, 3.0), (10.0, 0.0, 3.0))]
