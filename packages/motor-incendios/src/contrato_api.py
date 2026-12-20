@@ -80,7 +80,9 @@ class SolicitudHidraulica(BaseModel):
                                        description="Velocidad máxima declarada; si se da, se verifica")
 
     @model_validator(mode="after")
-    def _accesorios_unicos(self):
+    def _entradas_unicas(self):
+        if len(self.operan) != len(set(self.operan)):
+            raise ValueError("La lista operan contiene puntos de rociador duplicados.")
         claves = [(x.tipo, x.dn) for x in self.longitudes_equivalentes]
         if len(claves) != len(set(claves)):
             raise ValueError("Longitud equivalente repetida para el mismo (tipo, dn).")
