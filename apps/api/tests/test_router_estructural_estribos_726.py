@@ -59,3 +59,16 @@ def test_escala_y_limite_obligatorios(cliente, campo):
 
 def test_posicion_fuera_de_la_imagen_es_422(cliente):
     assert _post(cliente, _png(), posiciones_y_csv="10,80,900").status_code == 422
+
+def test_openapi_y_health_no_anuncian_pinn(cliente):
+    esquema = cliente.get("/openapi.json").json()
+    resumen = esquema["paths"]["/estructural/analizar-nudo"]["post"]["summary"]
+    assert "determinista" in resumen.lower()
+    assert "nsr-10" in resumen.lower()
+    assert "pinn" not in resumen.lower()
+
+    salud = cliente.get("/estructural/salud")
+    assert salud.status_code == 200
+    capas = " ".join(salud.json()["capas_activas"])
+    assert "pinn" not in capas.lower()
+    assert "nsr-10" in capas.lower()
