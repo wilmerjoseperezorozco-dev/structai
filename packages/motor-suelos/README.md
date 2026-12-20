@@ -1,0 +1,23 @@
+# motor-suelos — F1 (#1243)
+
+Paquete determinista independiente para relaciones de fase y perfil 1D de esfuerzo vertical total `σv`, presión de poros hidrostática `u` y esfuerzo efectivo `σ′`. Todas las propiedades del suelo y del agua se reciben declaradas; los valores se expresan en SI (m, kN/m³ y kPa = kN/m²). Los modelos prohíben campos extra y NaN/inf.
+
+## Dominio de validez de F1
+
+- Relaciones de fase con `Gs`, `e`, `w` y `γw`: rechaza estados que implican `S > 1`; no corrige entradas.
+- Perfil estratificado 1D con `γ` sobre el freático y `γsat` bajo este; `u=γw(z−zw)` bajo el freático y cero encima.
+- Presión positiva hacia abajo, sin succión/capilaridad, sin filtración ascendente/descendente y sin esfuerzo horizontal.
+- El nivel freático y cada profundidad de consulta deben quedar dentro del perfil declarado.
+
+F1 no reemplaza ensayos ni identifica parámetros. F2 deberá incorporar permeámetros, permeabilidad equivalente y redes de flujo; F3 tratará consolidación/trayectorias y endpoints, conforme al issue. Empujes Rankine/Coulomb y análisis sísmico requieren contratos y validación propios; no quedan cubiertos por estos dos cálculos.
+
+## Ecuaciones
+
+`n=e/(1+e)`, `S=w·Gs/e`, `γd=Gs·γw/(1+e)`, `γ=γd(1+w)`, `γsat=(Gs+e)γw/(1+e)`, `γ′=γsat−γw`; en el perfil, `σv=q₀+∫γ dz`, `u=γw max(z−zw,0)`, `σ′=σv−u`.
+
+Fundamentos para contraste: [MIT OpenCourseWare, Soil Behavior](https://ocw.mit.edu/courses/1-322-soil-behavior-spring-2005/), y Terzaghi, Peck & Mesri, *Soil Mechanics in Engineering Practice*, 3.ª ed. Los parámetros de entrada deben provenir de ensayos o una fuente de proyecto que se registre en las siguientes fases.
+
+## Pruebas
+
+`python -m pytest -q packages/motor-suelos/tests`
+
