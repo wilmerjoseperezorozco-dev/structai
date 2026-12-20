@@ -29,6 +29,9 @@ def test_un_rociador_en_tramo_horizontal():
     assert res.tramos[0].v_m_s == pytest.approx(1.6966, abs=1e-3)
     assert h.verificar(res, D) == []
 
+    res.q_rociadores_lpm += 1.0
+    assert any("caudal de rociadores no concilia" in e for e in h.verificar(res, D))
+
 
 def test_subida_y_codo():
     tr = [((0, 0, 0), (0, 0, 3)), ((0, 0, 3), (10, 0, 3))]
@@ -76,6 +79,10 @@ def test_falta_longitud_equivalente_o_fuente():
         h.calcular(tr, (0, 0, 0), [(10, 0, 3)], D, T25, {})
     with pytest.raises(ValueError):
         h.Demanda(80.0, 50.0, 0.0, 0.0, fuente="")
+
+    tramo = ((0, 0, 0), (10, 0, 0))
+    with pytest.raises(ValueError, match="duplicados"):
+        h.calcular([tramo], (0, 0, 0), [(10, 0, 0), (10, 0, 0)], D, T25, LE)
 
 
 def test_velocidad_maxima_declarada():
