@@ -152,6 +152,8 @@ def calcular(tramos: list, alimentacion: tuple, operan: list, demanda: Demanda,
         for c in (*p, *q):
             if isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c):
                 raise ValueError(f"coordenada no finita en el tramo {p}–{q}")
+    if len(operan) != len(set(operan)):
+        raise ValueError("operan contiene puntos de rociador duplicados")
     orden, ady = _orientar(tramos, alimentacion)
     padre = {b: a for a, b in orden}
     ops = set(operan)
@@ -258,6 +260,15 @@ def verificar(res: Resultado, demanda: Demanda, v_max_m_s: Optional[float] = Non
     """Revisión independiente: requisito en cada rociador, balance de caudal en cada nodo, energía tramo a tramo y,
     si se declara, la velocidad máxima."""
     err = []
+    nodos_rociadores = [n for n, _, _ in res.rociadores]
+    if len(nodos_rociadores) != len(set(nodos_rociadores)):
+        err.append("la salida contiene puntos de rociador duplicados")
+    caudal_rociadores_salida = sum(Q for _, _, Q in res.rociadores)
+    if abs(res.q_rociadores_lpm - caudal_rociadores_salida) > tol:
+        err.append(
+            f"caudal de rociadores no concilia: declarado {res.q_rociadores_lpm:.6g} L/min, "
+            f"suma de puntos {caudal_rociadores_salida:.6g} L/min"
+        )
     pres = {n: P for n, P, _ in res.rociadores}
     for n, P, Q in res.rociadores:
         if P < demanda.p_requerida_kpa - tol:
