@@ -57,7 +57,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFi
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from openai import APIConnectionError, APIStatusError, InternalServerError, RateLimitError
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from starlette.concurrency import run_in_threadpool
@@ -1101,11 +1101,15 @@ class RefuerzoLongitudinalRequest(BaseModel):
     diametro_pulg: str = Field(..., description="Clave del diámetro: 3, 4, 5, 6, 7 u 8 (octavos de pulgada)")
 
 class EstribosRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     diametro_pulg: str = Field(..., description="Clave del diámetro del estribo")
     espaciamiento_m: float = Field(..., gt=0, description="Separación entre estribos (m)")
     gancho_desarrollo_m: float = Field(0.10, ge=0, description="Longitud extra por los 2 ganchos a 135°")
 
 class APUCantidadesRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     tipo: str = Field(..., description="'columna' o 'viga'")
     base_m: float = Field(..., gt=0, description="Base de la sección (m)")
     altura_m: float = Field(..., gt=0, description="Altura de la sección (m)")
