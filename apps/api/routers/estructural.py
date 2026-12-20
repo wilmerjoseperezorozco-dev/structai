@@ -5,7 +5,7 @@ Empresa física: Infracortex | App: StructAI
 ──────────────────────────────────────────────────────────────
 Endpoints:
   GET  /estructural/salud              → Health check del motor
-  POST /estructural/analizar-nudo      → IFC → PINN → NSR-10 (upload .ifc)
+  POST /estructural/analizar-nudo      → IFC → topología → cálculo determinista NSR-10 (upload .ifc)
   POST /estructural/inspeccion-estribos → posiciones marcadas a mano → separación → límite de diseño (sin detección, #726)
 
 Patrón: carga motor-estructural vía importlib (mismo estilo motor-aquai).
@@ -91,7 +91,7 @@ def salud():
         "app":             "StructAI",
         "norma_base":      "NSR-10 Títulos A, B y C",
         "zona_sismica":    "Departamento del Atlántico",
-        "capas_activas":   ["IFC→Tensores", "SciPy 12GDL", "PINN float64", "Cargas NSR-10", "Separación de estribos (marcas manuales)"],
+        "capas_activas":   ["IFC y topología del nudo", "Cálculo matricial (SciPy)", "Cargas y chequeo NSR-10", "Separación de estribos (marcas manuales)"],
     }
 
 
@@ -102,7 +102,7 @@ def salud():
 @router.post(
     "/analizar-nudo",
     response_model=AnalisisNudoResponse,
-    summary="Análisis completo BIM → PINN → NSR-10 de un nudo estructural",
+    summary="Análisis determinista de nudo estructural IFC y verificación NSR-10",
 )
 @limiter.limit("10/minute")
 async def analizar_nudo(

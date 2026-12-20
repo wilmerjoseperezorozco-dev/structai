@@ -1,4 +1,4 @@
-"""Tests motor-estructural (InfraCortex) — IFC → PINN → NSR-10 Títulos A/B/C.
+"""Tests motor-estructural (InfraCortex) — IFC → topología → chequeo determinista NSR-10 Títulos A/B/C.
 
 Mismo patrón que el resto de motores: cada aserción verifica contra el
 valor real observado al correr el motor, no un número supuesto. Los
