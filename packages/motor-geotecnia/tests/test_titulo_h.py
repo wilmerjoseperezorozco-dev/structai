@@ -89,12 +89,18 @@ def test_excentricidad_y_horizontal_reducen_la_carga_ultima():
     assert Q() > Q(eL_m=0.4)
 
 
-@pytest.mark.parametrize("kw,msg", [(dict(eB_m=1.0), "fuera de la base"), (dict(H_kn=900.0), "carga horizontal"),
-                                    (dict(H_kn=-1.0), "negativa"), (dict(eB_m=float("nan")), "finito")])
+@pytest.mark.parametrize("kw,msg", [
+    (dict(eB_m=1.0), "fuera de la base"),
+    (dict(H_kn=900.0), "carga horizontal"),
+    (dict(H_kn=-1.0), "negativa"),
+    (dict(eB_m=float("nan")), "finito"),
+    (dict(nivel_freatico_m=2.0), "peso unitario saturado"),
+    (dict(nivel_freatico_m=2.0, gamma_sat_kn_m3=17.0), "peso unitario saturado"),
+])
 def test_excentrica_rechaza_casos_fuera_de_dominio(kw, msg):
-    base = dict(B_m=2.0, L_m=3.0, V_kn=800.0, H_kn=0.0, eB_m=0.0, eL_m=0.0)
+    base = {**SUELO, "B_m": 2.0, "L_m": 3.0, "V_kn": 800.0, "H_kn": 0.0, "eB_m": 0.0, "eL_m": 0.0}
     with pytest.raises(ValueError, match=msg):
-        capacidad_portante_excentrica_inclinada(**{**base, **kw}, **SUELO)
+        capacidad_portante_excentrica_inclinada(**{**base, **kw})
 
 
 def _sol_exc(**kw):
@@ -292,6 +298,57 @@ def test_correccion_freatica_excentrica_usa_b_real_1096():
     assert r["B_ef_m"] == pytest.approx(B - 2 * eB)
     assert r["gamma_efectivo_kn_m3"] == pytest.approx(con_b, rel=1e-3)
     assert con_b < con_bef and r["ancho_influencia_freatico_m"] == B
+
+    # #1231: la fracción de agua usa B real. En Df + B_ef aún queda una
+    # fracción de γ' por interpolar; la saturación completa ocurre en Df + B.
+    eps = 1e-6
+    b_ef = B - 2 * eB
+    en_b_ef = capacidad_portante_excentrica_inclinada(
+        c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+        nivel_freatico_m=Df + b_ef, V_kn=600.0, H_kn=0.0, eB_m=eB, eL_m=0.0,
+        gamma_sat_kn_m3=gsat,
+    )
+    gamma_sumergido = gsat - 9.81
+    esperado_en_b_ef = gamma_sumergido + b_ef / B * (g - gamma_sumergido)
+    assert en_b_ef["gamma_efectivo_kn_m3"] == pytest.approx(esperado_en_b_ef, rel=1e-12)
+    assert en_b_ef["gamma_efectivo_kn_m3"] < g
+
+    # Continuidad declarada: tolerancia relativa 1e-6 a ambos lados de los tres umbrales.
+    for frontera in (Df, Df + b_ef, Df + B):
+        centro = capacidad_portante_excentrica_inclinada(
+            c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+            nivel_freatico_m=frontera, V_kn=600.0, H_kn=0.0, eB_m=eB, eL_m=0.0,
+            gamma_sat_kn_m3=gsat,
+        )
+        antes = capacidad_portante_excentrica_inclinada(
+            c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+            nivel_freatico_m=frontera - eps, V_kn=600.0, H_kn=0.0, eB_m=eB, eL_m=0.0,
+            gamma_sat_kn_m3=gsat,
+        )
+        despues = capacidad_portante_excentrica_inclinada(
+            c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+            nivel_freatico_m=frontera + eps, V_kn=600.0, H_kn=0.0, eB_m=eB, eL_m=0.0,
+            gamma_sat_kn_m3=gsat,
+        )
+        for magnitud in ("sobrecarga_kpa", "gamma_efectivo_kn_m3", "q_ult_kpa", "Q_ult_kn"):
+            assert antes[magnitud] == pytest.approx(centro[magnitud], rel=1e-6)
+            assert despues[magnitud] == pytest.approx(centro[magnitud], rel=1e-6)
+
+    # eB = 0: con la misma geometría y freático, el caso excéntrico coincide
+    # con la formulación centrada; solo desaparece la transformación B' = B - 2eB.
+    centro = capacidad_portante_general(
+        c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+        nivel_freatico_m=nf, gamma_sat_kn_m3=gsat,
+    )
+    sin_excentricidad = capacidad_portante_excentrica_inclinada(
+        c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+        nivel_freatico_m=nf, V_kn=600.0, H_kn=0.0, eB_m=0.0, eL_m=0.0,
+        gamma_sat_kn_m3=gsat,
+    )
+    assert sin_excentricidad["gamma_efectivo_kn_m3"] == pytest.approx(centro["gamma_efectivo_kn_m3"])
+    assert sin_excentricidad["sobrecarga_kpa"] == pytest.approx(centro["sobrecarga_kpa"])
+    assert sin_excentricidad["q_ult_kpa"] == pytest.approx(centro["q_ult_kpa"], rel=1e-12)
+    assert sin_excentricidad["Q_ult_kn"] == pytest.approx(centro["q_ult_kpa"] * B * 3.0, rel=1e-12)
 
 
 # ── #821: booleanos no son magnitudes en las funciones de dominio ─────────────────────────────────────────────────
