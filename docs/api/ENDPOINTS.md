@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 220 |
-| Con esquema de salida declarado | 187 |
+| Endpoints (sin contar la copia en `/v1`) | 222 |
+| Con esquema de salida declarado | 189 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -44,7 +44,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Fluidos | 18 | 18 |
 | GeoPot | 19 | 16 |
 | Geotecnia | 8 | 8 |
-| Gerencia | 15 | 15 |
+| Gerencia | 17 | 17 |
 | Licuación | 2 | 0 |
 | Normativa | 3 | 2 |
 | Noticias | 1 | 0 |
@@ -309,6 +309,8 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/gerencia/ml/fecha-termino` | ProjectSeriesRequest | FechaTerminoResponse | Estimación de fecha de término revisada según SPI actual |
 | POST | `/gerencia/ml/forecast` | ProjectSeriesRequest | ForecastResponse | Proyección de KPIs para los próximos N períodos (regresión lineal) |
 | POST | `/gerencia/ml/riesgo` | ProjectSeriesRequest | RiesgoResponse | Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI |
+| POST | `/gerencia/obra/flujo-caja` | SolicitudFlujoObra | ResultadoFlujoObraMotor | Flujo de caja de obra con anticipo, actas y retención, capital de trabajo, curva S y avance real |
+| POST | `/gerencia/obra/recursos` | SolicitudRecursos | ResultadoRecursosMotor | Nivelación de recursos en las holguras o asignación con capacidad limitada |
 | POST | `/gerencia/programacion/cpm` | SolicitudProgramacion | ResultadoProgramacion | Programación de obra: ruta crítica CPM/PDM (FC, CC, FF, CF con desfases), holguras y fechas con festivos de Colombia |
 | GET | `/gerencia/programacion/festivos/{anio}` | — | FestivosColombia | Festivos de Colombia de un año (Ley 51 de 1983) |
 | GET | `/gerencia/salud` | — | SaludGerencia | Salud |

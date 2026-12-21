@@ -19,6 +19,10 @@ from .economia import (  # noqa: E402,F401  (#1244)
     SolicitudAlternativas, SolicitudDepreciacion, SolicitudSensibilidad, SolicitudTasas,
     alternativas_contrato, depreciacion_contrato, sensibilidad_contrato, tasas_contrato,
 )
+from .obra import (  # noqa: E402,F401  (#1244 F2)
+    ResultadoFlujoObraMotor, ResultadoRecursosMotor, SolicitudFlujoObra, SolicitudRecursos,
+    flujo_obra_contrato, recursos_contrato,
+)
 from .programacion import SolicitudProgramacion, programar, festivos_respuesta  # noqa: E402,F401  (#446)
 
 def _snapshot_from_input(s: SnapshotInput, bac: float) -> Snapshot:

@@ -49,3 +49,22 @@ def test_vidas_distintas_y_tasa_sin_periodo_dan_422(cliente):
     assert r.status_code == 422 and "vidas distintas" in r.text
     sin = {k: v for k, v in CASOS["alternativas"].items() if k != "periodo"}
     assert cliente.post("/gerencia/economia/alternativas", json=sin).status_code == 422
+
+
+def test_obra_flujo_y_recursos(cliente):
+    limiter.reset()
+    prog = {"actividades": [{"id": "A", "duracion_dias": 60}]}
+    pago = {"anticipo": 0.3, "retencion_garantia": 0.1, "deducciones": 0, "desfase_actas_periodos": 1,
+            "devolucion_retencion_periodos": 2}
+    flujo = {"programacion": prog, "valores": [{"id": "A", "costo_directo": 240, "valor_contrato": 300}],
+             "dias_laborables_por_periodo": 20, "fechas": "tempranas", "forma_pago": pago,
+             "costo_indirecto_por_periodo": 0, "desfase_pago_costos_periodos": 0}
+    r = cliente.post("/gerencia/obra/flujo-caja", json=flujo)
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["capital_de_trabajo_maximo"] == pytest.approx(30)
+    assert any("capital de trabajo" in a for a in r.json()["advertencias"])
+    rec = {"programacion": prog, "modo": "limitada", "demandas": [{"actividad": "A", "recurso": "oficial", "cantidad": 3}],
+           "capacidades": [{"recurso": "oficial", "capacidad": 4}]}
+    assert cliente.post("/gerencia/obra/recursos", json=rec).json()["valor"]["optimo_demostrado"] is True
+    rec["capacidades"][0]["capacidad"] = 2
+    assert cliente.post("/gerencia/obra/recursos", json=rec).status_code == 422
