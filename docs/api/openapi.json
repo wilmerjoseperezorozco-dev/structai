@@ -2261,6 +2261,68 @@
     "title": "ArmadoVigas",
     "type": "object"
    },
+   "ArranqueCartilla": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_cimentacion_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "La declarada; None si no se declaró",
+      "title": "Altura Cimentacion Mm"
+     },
+     "altura_minima_cimentacion_mm": {
+      "description": "Embebido exigido + 75 mm de recubrimiento (C.7.7.1)",
+      "title": "Altura Minima Cimentacion Mm",
+      "type": "number"
+     },
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "embebido_mm": {
+      "description": "Del nivel superior de la cimentación al exterior del gancho de 90°",
+      "title": "Embebido Mm",
+      "type": "number"
+     },
+     "ldc_compresion_mm": {
+      "description": "C.12.3.2; se compara con el tramo recto (el gancho no cuenta, C.12.5.5)",
+      "title": "Ldc Compresion Mm",
+      "type": "number"
+     },
+     "ldh_traccion_mm": {
+      "description": "C.12.5; la barra se desarrolla en tracción en la interfaz (C.21.12.2.1)",
+      "title": "Ldh Traccion Mm",
+      "type": "number"
+     },
+     "proyeccion_mm": {
+      "description": "Sobre la cimentación: inicio del traslapo (hp/4 en DES) + traslapo",
+      "title": "Proyeccion Mm",
+      "type": "number"
+     },
+     "tramo_recto_mm": {
+      "title": "Tramo Recto Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "barra",
+     "embebido_mm",
+     "ldh_traccion_mm",
+     "ldc_compresion_mm",
+     "tramo_recto_mm",
+     "altura_minima_cimentacion_mm",
+     "altura_cimentacion_mm",
+     "proyeccion_mm"
+    ],
+    "title": "ArranqueCartilla",
+    "type": "object"
+   },
    "ArticulacionInterna": {
     "additionalProperties": false,
     "properties": {
@@ -15928,6 +15990,143 @@
     "title": "NudoRed",
     "type": "object"
    },
+   "NudoVerificado": {
+    "additionalProperties": false,
+    "properties": {
+     "anclaje_cumple": {
+      "title": "Anclaje Cumple",
+      "type": "boolean"
+     },
+     "ash_provisto_mm2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ash Provisto Mm2"
+     },
+     "ash_requerido_mm2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ash Requerido Mm2"
+     },
+     "disponible_anclaje_mm": {
+      "title": "Disponible Anclaje Mm",
+      "type": "number"
+     },
+     "gamma": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Coeficiente de confinamiento de C.21.7.4.1",
+      "title": "Gamma"
+     },
+     "juegos_estribo": {
+      "description": "Juegos de estribo dentro de la altura de la viga (C.21.7.3 / C.11.10.2)",
+      "title": "Juegos Estribo",
+      "type": "integer"
+     },
+     "ldh_anclaje_viga_mm": {
+      "description": "Anclaje con gancho de 90° de la viga en el nudo exterior (C.21.7.5.1 / C.12.5)",
+      "title": "Ldh Anclaje Viga Mm",
+      "type": "number"
+     },
+     "nivel": {
+      "title": "Nivel",
+      "type": "string"
+     },
+     "phi_vn_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "φ·γ·√f'c·Aj (C.21.7.4.1), φ = 0,85; solo DES",
+      "title": "Phi Vn Kn"
+     },
+     "piso": {
+      "description": "Nudo de la cabeza de este piso",
+      "title": "Piso",
+      "type": "integer"
+     },
+     "refuerzo_cumple": {
+      "title": "Refuerzo Cumple",
+      "type": "boolean"
+     },
+     "separacion_juegos_mm": {
+      "title": "Separacion Juegos Mm",
+      "type": "number"
+     },
+     "tipo": {
+      "enum": [
+       "exterior",
+       "interior"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     },
+     "utilizacion_cortante": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Vu/φVn; > 1 no cumple",
+      "title": "Utilizacion Cortante"
+     },
+     "vu_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cortante del nudo con 1,25·fy (C.21.7.2.1); solo DES",
+      "title": "Vu Kn"
+     }
+    },
+    "required": [
+     "piso",
+     "tipo",
+     "nivel",
+     "vu_kn",
+     "phi_vn_kn",
+     "utilizacion_cortante",
+     "gamma",
+     "juegos_estribo",
+     "separacion_juegos_mm",
+     "ash_provisto_mm2",
+     "ash_requerido_mm2",
+     "refuerzo_cumple",
+     "ldh_anclaje_viga_mm",
+     "disponible_anclaje_mm",
+     "anclaje_cumple"
+    ],
+    "title": "NudoVerificado",
+    "type": "object"
+   },
    "ObraGrupo": {
     "description": "Una obra que cubre TODAS las viviendas del grupo (p. ej. estabilización de la ladera, drenaje, muro) (#394).",
     "properties": {
@@ -19667,7 +19866,9 @@
      "elemento": {
       "enum": [
        "viga",
-       "columna"
+       "columna",
+       "nudo",
+       "arranque"
       ],
       "title": "Elemento",
       "type": "string"
@@ -31417,6 +31618,20 @@
    "SolicitudPuntaAPunta": {
     "additionalProperties": false,
     "properties": {
+     "altura_cimentacion_mm": {
+      "anyOf": [
+       {
+        "maximum": 3000.0,
+        "minimum": 250.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Altura de la zapata o viga de cimentación donde se anclan los arranques. Si no se da, la respuesta informa la altura mínima que los desarrolla",
+      "title": "Altura Cimentacion Mm"
+     },
      "alturas_piso_m": {
       "description": "De abajo hacia arriba (al menos 2 pisos)",
       "items": {
@@ -38782,6 +38997,16 @@
        }
       ]
      },
+     "arranque": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ArranqueCartilla"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "cartilla": {
       "items": {
        "$ref": "#/components/schemas/RenglonCartilla"
@@ -38841,6 +39066,14 @@
       "title": "Kg Cartilla",
       "type": "number"
      },
+     "nudos": {
+      "description": "Verificación y refuerzo de cada nudo viga–columna (DES y DMO)",
+      "items": {
+       "$ref": "#/components/schemas/NudoVerificado"
+      },
+      "title": "Nudos",
+      "type": "array"
+     },
      "por_pisos": {
       "$ref": "#/components/schemas/ValorPorPisos"
      },
@@ -38868,6 +39101,8 @@
      "refuerzo_vigas",
      "refuerzo_columnas",
      "cartilla",
+     "arranque",
+     "nudos",
      "kg_cartilla",
      "despiece",
      "duracion_s"

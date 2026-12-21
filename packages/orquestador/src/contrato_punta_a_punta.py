@@ -19,6 +19,7 @@ from . import diseno_portico as _dp
 from . import diseno_por_pisos as pp
 from . import cartilla_portico as cart
 from .contrato_por_pisos import SolicitudPorPisos, ValorPorPisos
+from . import diseno_integral as _di
 from .diseno_inverso import FC_MPA_POR_CALIDAD
 from contrato_motor import ResultadoMotor  # noqa: E402
 from contrato_motor.equilibrio import EquilibrioGlobal2D, equilibrio_2d  # noqa: E402
@@ -26,6 +27,7 @@ from contrato_motor.equilibrio import EquilibrioGlobal2D, equilibrio_2d  # noqa:
 import importlib
 
 _desp = importlib.import_module("motor_concreto.contrato_despiece")
+_viga = importlib.import_module("motor_concreto.viga")
 
 Fase = Literal["diseno_por_pisos", "analisis_final", "cartilla", "despiece"]
 FASES: tuple[str, ...] = ("diseno_por_pisos", "analisis_final", "cartilla", "despiece")
@@ -37,6 +39,10 @@ class SolicitudPuntaAPunta(SolicitudPorPisos):
         description="Longitudes de barra que se pueden comprar (6, 9 y 12 m son usuales, no fijadas por la norma)")
     precio_acero_cop_kg: Optional[float] = Field(None, gt=0, le=50000.0,
                                                  description="Si se da, se valora la compra del despiece")
+    altura_cimentacion_mm: Optional[float] = Field(
+        None, ge=250.0, le=3000.0, allow_inf_nan=False,
+        description="Altura de la zapata o viga de cimentación donde se anclan los arranques. Si no se da, la respuesta "
+                    "informa la altura mínima que los desarrolla")
 
 
 class _Valor(BaseModel):
@@ -89,7 +95,7 @@ class RefuerzoColumnaPiso(_Valor):
 
 class RenglonCartilla(_Valor):
     marca: str
-    elemento: Literal["viga", "columna"]
+    elemento: Literal["viga", "columna", "nudo", "arranque"]
     piso: int
     uso: Literal["superior", "inferior", "longitudinal", "estribo", "gancho_suplementario"]
     barra: str
@@ -98,6 +104,35 @@ class RenglonCartilla(_Valor):
     longitud_corte_m: float = Field(gt=0)
     kg: float = Field(gt=0)
     norma: str
+
+
+class ArranqueCartilla(_Valor):
+    barra: str
+    embebido_mm: float = Field(description="Del nivel superior de la cimentación al exterior del gancho de 90°")
+    ldh_traccion_mm: float = Field(description="C.12.5; la barra se desarrolla en tracción en la interfaz (C.21.12.2.1)")
+    ldc_compresion_mm: float = Field(description="C.12.3.2; se compara con el tramo recto (el gancho no cuenta, C.12.5.5)")
+    tramo_recto_mm: float
+    altura_minima_cimentacion_mm: float = Field(description="Embebido exigido + 75 mm de recubrimiento (C.7.7.1)")
+    altura_cimentacion_mm: Optional[float] = Field(description="La declarada; None si no se declaró")
+    proyeccion_mm: float = Field(description="Sobre la cimentación: inicio del traslapo (hp/4 en DES) + traslapo")
+
+
+class NudoVerificado(_Valor):
+    piso: int = Field(description="Nudo de la cabeza de este piso")
+    tipo: Literal["exterior", "interior"]
+    nivel: str
+    vu_kn: Optional[float] = Field(description="Cortante del nudo con 1,25·fy (C.21.7.2.1); solo DES")
+    phi_vn_kn: Optional[float] = Field(description="φ·γ·√f'c·Aj (C.21.7.4.1), φ = 0,85; solo DES")
+    utilizacion_cortante: Optional[float] = Field(description="Vu/φVn; > 1 no cumple")
+    gamma: Optional[float] = Field(description="Coeficiente de confinamiento de C.21.7.4.1")
+    juegos_estribo: int = Field(description="Juegos de estribo dentro de la altura de la viga (C.21.7.3 / C.11.10.2)")
+    separacion_juegos_mm: float
+    ash_provisto_mm2: Optional[float]
+    ash_requerido_mm2: Optional[float]
+    refuerzo_cumple: bool
+    ldh_anclaje_viga_mm: float = Field(description="Anclaje con gancho de 90° de la viga en el nudo exterior (C.21.7.5.1 / C.12.5)")
+    disponible_anclaje_mm: float
+    anclaje_cumple: bool
 
 
 class ValorPuntaAPunta(_Valor):
@@ -109,6 +144,8 @@ class ValorPuntaAPunta(_Valor):
     refuerzo_vigas: List[RefuerzoVigaPiso]
     refuerzo_columnas: List[RefuerzoColumnaPiso]
     cartilla: List[RenglonCartilla]
+    arranque: Optional[ArranqueCartilla]
+    nudos: List[NudoVerificado] = Field(description="Verificación y refuerzo de cada nudo viga–columna (DES y DMO)")
     kg_cartilla: float = Field(ge=0, description="Peso de las barras cortadas según la cartilla (sin desperdicio)")
     despiece: Optional[_desp.ValorDespiece]
     duracion_s: float = Field(ge=0, description="Tiempo de reloj del flujo completo")
@@ -157,6 +194,32 @@ def _refuerzo(ev) -> tuple[list[RefuerzoVigaPiso], list[RefuerzoColumnaPiso]]:
     return vigas, cols
 
 
+def _nudos(p, ev) -> list[NudoVerificado]:
+    cap = ev.pisos[0].viga.nivel
+    if cap not in ("DES", "DMO"):
+        return []
+    fc = FC_MPA_POR_CALIDAD[p.calidad_concreto]
+    mat = _viga.Materiales(fc=fc, fy=p.fy_mpa, fyt=p.fy_mpa)
+    nx = len(p.luces_m) + 1
+    out = []
+    for j, rp in enumerate(ev.pisos):
+        dv, dc, c = rp.viga, rp.columna, rp.seccion.c
+        ref = (_di.refuerzo_nudo_des(dc, dv, mat, p.recubrimiento_mm) if cap == "DES" else _di.refuerzo_nudo_dmo(dc, dv, mat))
+        an = _di._nudo.anclaje_gancho_nudo(nivel=cap, dia=dv.dia, fy=mat.fy, fc=mat.fc, hc=c, recubrimiento=p.recubrimiento_mm)
+        chequeos = (_di.chequeos_nudo_des(dv, c, mat, max(p.alturas_piso_m), nx) if cap == "DES"
+                    else [("ext", None, None)] + ([("int", None, None)] if nx > 2 else []))
+        for tipo, _conf, r in chequeos:
+            out.append(NudoVerificado(
+                piso=j + 1, tipo="exterior" if tipo == "ext" else "interior", nivel=cap,
+                vu_kn=r.vu_n / 1000 if r else None, phi_vn_kn=r.phi_vn_n / 1000 if r else None,
+                utilizacion_cortante=r.utilizacion if r else None, gamma=r.gamma if r else None,
+                juegos_estribo=ref.n_juegos, separacion_juegos_mm=ref.s_mm,
+                ash_provisto_mm2=getattr(ref, "ash_prov_mm2", None), ash_requerido_mm2=getattr(ref, "ash_req_mm2", None),
+                refuerzo_cumple=ref.cumple, ldh_anclaje_viga_mm=an.ldh_mm, disponible_anclaje_mm=an.disponible_mm,
+                anclaje_cumple=an.cumple))
+    return out
+
+
 def punta_a_punta_contrato(s: SolicitudPuntaAPunta) -> ResultadoPuntaAPunta:
     t0 = time.perf_counter()
     estados: dict[str, EstadoFasePuntaAPunta] = {f: EstadoFasePuntaAPunta(fase=f, estado="no_ejecutada", tiempo_s=0.0)
@@ -176,7 +239,7 @@ def punta_a_punta_contrato(s: SolicitudPuntaAPunta) -> ResultadoPuntaAPunta:
     ev = inf.optimo
     _marcar("diseno_por_pisos", t, None if ev is not None and ev.factible else
             "ninguna asignación de la biblioteca cumple (ver por_pisos y las advertencias)")
-    analisis, vigas, cols, renglones, despiece = None, [], [], [], None
+    analisis, vigas, cols, renglones, despiece, arr, nudos = None, [], [], [], None, None, []
     # 2. análisis del pórtico final con equilibrio global
     if detenida is None:
         t = time.perf_counter()
@@ -187,8 +250,15 @@ def punta_a_punta_contrato(s: SolicitudPuntaAPunta) -> ResultadoPuntaAPunta:
     if detenida is None:
         t = time.perf_counter()
         vigas, cols = _refuerzo(ev)
+        nudos = _nudos(p, ev)
         try:
-            renglones = cart.cartilla(p, ev.pisos, FC_MPA_POR_CALIDAD[p.calidad_concreto])
+            fc = FC_MPA_POR_CALIDAD[p.calidad_concreto]
+            a = cart.arranque(p, ev.pisos[0], fc, s.altura_cimentacion_mm)
+            arr = ArranqueCartilla(barra=a.barra, embebido_mm=a.embebido_mm, ldh_traccion_mm=a.ldh_mm,
+                                   ldc_compresion_mm=a.ldc_mm, tramo_recto_mm=a.tramo_recto_mm,
+                                   altura_minima_cimentacion_mm=a.altura_minima_cimentacion_mm,
+                                   altura_cimentacion_mm=a.altura_cimentacion_mm, proyeccion_mm=a.proyeccion_mm)
+            renglones = cart.cartilla(p, ev.pisos, fc, s.altura_cimentacion_mm)
             _marcar("cartilla", t)
         except ValueError as e:
             renglones = []
@@ -214,15 +284,18 @@ def punta_a_punta_contrato(s: SolicitudPuntaAPunta) -> ResultadoPuntaAPunta:
                   for r in renglones]
     valor = ValorPuntaAPunta(
         completo=detenida is None, fase_detenida=detenida, fases=[estados[f] for f in FASES], por_pisos=rpp.valor,
-        analisis=analisis, refuerzo_vigas=vigas, refuerzo_columnas=cols, cartilla=cartilla_t,
+        analisis=analisis, refuerzo_vigas=vigas, refuerzo_columnas=cols, cartilla=cartilla_t, arranque=arr, nudos=nudos,
         kg_cartilla=sum(r.kg for r in cartilla_t), despiece=despiece, duracion_s=time.perf_counter() - t0)
     adv = list(rpp.advertencias)
     if detenida is not None:
         adv.append(f"El flujo se detuvo en la fase «{detenida}»: {estados[detenida].motivo}. Las fases siguientes no se "
                    "ejecutaron.")
     else:
-        adv.append("La cartilla usa barras corridas en las vigas (sin bastones cortados por momento) y no incluye el arranque "
-                   "de las columnas desde la cimentación ni el refuerzo de la losa: revísela contra el plano antes de figurar.")
+        adv.append("La cartilla usa barras corridas en las vigas (sin bastones cortados por momento) y no incluye el refuerzo "
+                   "de la cimentación ni el de la losa: revísela contra el plano antes de figurar.")
+        if s.altura_cimentacion_mm is None and arr is not None:
+            adv.append(f"No se declaró la altura de la cimentación: los arranques se figuraron con la mínima que los desarrolla "
+                       f"({arr.altura_minima_cimentacion_mm:.0f} mm). Declárela para verificarla.")
     return ResultadoPuntaAPunta(
         valor=valor,
         unidad_si="secciones y separaciones en mm, longitudes de corte en m, masa en kg, costos en COP, tiempos en s",
