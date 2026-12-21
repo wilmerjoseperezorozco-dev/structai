@@ -1,0 +1,87 @@
+"""
+══════════════════════════════════════════════════════════════
+FLUIDOS ROUTER — mecánica de fluidos F1 (#1242, épica #1237): presión hidrostática,
+fuerza y centro de presión sobre una compuerta rectangular vertical, ecuación de energía
+entre dos secciones y cantidad de movimiento 1D. Cada respuesta trae su verificación
+independiente (#1245). Montado bajo /fluidos. Mismo patrón que routers/estatica.py.
+══════════════════════════════════════════════════════════════
+"""
+# Sin "from __future__ import annotations" a propósito: rompe la resolución de
+# tipos de @limiter.limit() de slowapi (ver routers/geopot.py).
+
+import sys
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+
+from auth import AuthenticatedUser, get_current_user
+from rate_limit import limiter
+
+ROOT = Path(__file__).resolve().parents[3]  # monorepo/
+
+import importlib.util as _ilu
+_motor_init = ROOT / "packages" / "motor-fluidos" / "src" / "motor_fluidos" / "__init__.py"
+_spec = _ilu.spec_from_file_location(
+    "motor_fluidos", _motor_init, submodule_search_locations=[str(_motor_init.parent)]
+)
+motor_fluidos = _ilu.module_from_spec(_spec)
+sys.modules["motor_fluidos"] = motor_fluidos
+_spec.loader.exec_module(motor_fluidos)
+
+router = APIRouter(prefix="/fluidos", tags=["Fluidos"])
+
+
+@router.post("/presion", response_model=motor_fluidos.ResultadoPresionMotor,
+             summary="Presión absoluta y manométrica a una profundidad en un líquido en reposo")
+@limiter.limit("30/minute")
+def endpoint_presion(
+    request: Request,
+    req: motor_fluidos.EstadoHidrostatico,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.presion_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/compuerta", response_model=motor_fluidos.ResultadoCompuertaMotor,
+             summary="Fuerza hidrostática y centro de presión sobre una compuerta rectangular vertical")
+@limiter.limit("30/minute")
+def endpoint_compuerta(
+    request: Request,
+    req: motor_fluidos.FuerzaHidrostatica,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.compuerta_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/energia", response_model=motor_fluidos.ResultadoEnergiaMotor,
+             summary="Presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad")
+@limiter.limit("30/minute")
+def endpoint_energia(
+    request: Request,
+    req: motor_fluidos.SolicitudEnergia,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.energia_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/momento", response_model=motor_fluidos.ResultadoMomentoMotor,
+             summary="Fuerza de la pared sobre el fluido por cantidad de movimiento 1D")
+@limiter.limit("30/minute")
+def endpoint_momento(
+    request: Request,
+    req: motor_fluidos.SolicitudMomento,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.momento_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))

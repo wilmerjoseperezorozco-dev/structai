@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 177 |
-| Con esquema de salida declarado | 144 |
+| Endpoints (sin contar la copia en `/v1`) | 179 |
+| Con esquema de salida declarado | 146 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -40,6 +40,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Escombros | 2 | 2 |
 | Estática | 6 | 6 |
 | Exploración geotécnica | 2 | 2 |
+| Fluidos | 4 | 4 |
 | GeoPot | 19 | 16 |
 | Geotecnia | 8 | 8 |
 | Gerencia | 11 | 11 |
@@ -53,7 +54,6 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Redes hidráulicas | 4 | 0 |
 | Resistencia de materiales | 9 | 9 |
 | Sistema | 2 | 0 |
-| Suelos | 2 | 2 |
 | TopoVía | 4 | 4 |
 | Viento | 2 | 2 |
 | Vulnerabilidad Vivienda | 3 | 0 |
@@ -213,6 +213,15 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/exploracion/pre-diseno` | SolicitudExploracion | Dict[str, ResultadoMotor] · valor libre | Pre-diseño del estudio geotécnico: categoría, sondeos y profundidad (NSR-10 H.3) |
 | GET | `/exploracion/salud` | — | SaludMotor | Salud |
 
+## Fluidos
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/fluidos/compuerta` | FuerzaHidrostatica | ResultadoCompuertaMotor | Fuerza hidrostática y centro de presión sobre una compuerta rectangular vertical |
+| POST | `/fluidos/energia` | SolicitudEnergia | ResultadoEnergiaMotor | Presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad |
+| POST | `/fluidos/momento` | SolicitudMomento | ResultadoMomentoMotor | Fuerza de la pared sobre el fluido por cantidad de movimiento 1D |
+| POST | `/fluidos/presion` | EstadoHidrostatico | ResultadoPresionMotor | Presión absoluta y manométrica a una profundidad en un líquido en reposo |
+
 ## GeoPot
 
 | Método | Ruta | Entrada | Salida | Resumen |
@@ -344,13 +353,6 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 |---|---|---|---|---|
 | GET | `/data-status` | — | — | Data Status |
 | GET | `/health` | — | — | Health |
-
-## Suelos
-
-| Método | Ruta | Entrada | Salida | Resumen |
-|---|---|---|---|---|
-| POST | `/suelos/fases` | EntradaFases | ResultadoFasesMotor | Relaciones de fase (n, S, γd, γ, γsat, γ′) desde Gs, e y w, verificadas con el diagrama de fases |
-| POST | `/suelos/perfil` | SolicitudPerfil | ResultadoPerfilMotor | Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática |
 
 ## TopoVía
 
