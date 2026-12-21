@@ -1341,6 +1341,37 @@
     "title": "AnalisisEscoriaInput",
     "type": "object"
    },
+   "AnalisisPorticoFinal": {
+    "additionalProperties": false,
+    "properties": {
+     "casos": {
+      "description": "ΣFx, ΣFy y ΣM de cargas + reacciones por caso (#1245)",
+      "items": {
+       "$ref": "#/components/schemas/EquilibrioCasoFinal"
+      },
+      "title": "Casos",
+      "type": "array"
+     },
+     "deriva_max": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Deriva máxima de piso (fracción de hp) del pórtico final",
+      "title": "Deriva Max"
+     }
+    },
+    "required": [
+     "casos",
+     "deriva_max"
+    ],
+    "title": "AnalisisPorticoFinal",
+    "type": "object"
+   },
    "AnchoAlma": {
     "additionalProperties": false,
     "properties": {
@@ -8545,6 +8576,24 @@
     "title": "Equilibrio3D",
     "type": "object"
    },
+   "EquilibrioCasoFinal": {
+    "additionalProperties": false,
+    "properties": {
+     "caso": {
+      "title": "Caso",
+      "type": "string"
+     },
+     "equilibrio": {
+      "$ref": "#/components/schemas/EquilibrioGlobal2D"
+     }
+    },
+    "required": [
+     "caso",
+     "equilibrio"
+    ],
+    "title": "EquilibrioCasoFinal",
+    "type": "object"
+   },
    "EquilibrioGlobal2D": {
     "additionalProperties": false,
     "properties": {
@@ -9496,6 +9545,54 @@
      "rigideces"
     ],
     "title": "EstadoDistorsionalFlexion",
+    "type": "object"
+   },
+   "EstadoFasePuntaAPunta": {
+    "additionalProperties": false,
+    "properties": {
+     "estado": {
+      "enum": [
+       "completa",
+       "abstencion",
+       "no_ejecutada"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "fase": {
+      "enum": [
+       "diseno_por_pisos",
+       "analisis_final",
+       "cartilla",
+       "despiece"
+      ],
+      "title": "Fase",
+      "type": "string"
+     },
+     "motivo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motivo"
+     },
+     "tiempo_s": {
+      "description": "Tiempo de reloj de la fase (0 si no se ejecutó)",
+      "minimum": 0.0,
+      "title": "Tiempo S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "fase",
+     "estado",
+     "tiempo_s"
+    ],
+    "title": "EstadoFasePuntaAPunta",
     "type": "object"
    },
    "EstadoGlobalLocal": {
@@ -19050,6 +19147,66 @@
     "title": "ReduccionCargaViva",
     "type": "object"
    },
+   "RefuerzoColumnaPiso": {
+    "additionalProperties": false,
+    "properties": {
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "estribo": {
+      "title": "Estribo",
+      "type": "string"
+     },
+     "estribos_por_columna": {
+      "description": "En la luz libre más los juegos dentro del nudo de la cabeza",
+      "title": "Estribos Por Columna",
+      "type": "integer"
+     },
+     "lado_mm": {
+      "title": "Lado Mm",
+      "type": "number"
+     },
+     "lo_mm": {
+      "title": "Lo Mm",
+      "type": "number"
+     },
+     "n_barras": {
+      "title": "N Barras",
+      "type": "integer"
+     },
+     "nivel": {
+      "title": "Nivel",
+      "type": "string"
+     },
+     "piso": {
+      "title": "Piso",
+      "type": "integer"
+     },
+     "s_confinamiento_mm": {
+      "title": "S Confinamiento Mm",
+      "type": "number"
+     },
+     "s_fuera_mm": {
+      "title": "S Fuera Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "piso",
+     "lado_mm",
+     "barra",
+     "n_barras",
+     "estribo",
+     "s_confinamiento_mm",
+     "s_fuera_mm",
+     "lo_mm",
+     "estribos_por_columna",
+     "nivel"
+    ],
+    "title": "RefuerzoColumnaPiso",
+    "type": "object"
+   },
    "RefuerzoLongitudinalRequest": {
     "properties": {
      "diametro_pulg": {
@@ -19295,6 +19452,70 @@
     "title": "RefuerzoRetraccion",
     "type": "object"
    },
+   "RefuerzoVigaPiso": {
+    "additionalProperties": false,
+    "properties": {
+     "b_mm": {
+      "title": "B Mm",
+      "type": "number"
+     },
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "estribo": {
+      "title": "Estribo",
+      "type": "string"
+     },
+     "ganchos_por_estribo": {
+      "title": "Ganchos Por Estribo",
+      "type": "integer"
+     },
+     "h_mm": {
+      "title": "H Mm",
+      "type": "number"
+     },
+     "n_inferior": {
+      "title": "N Inferior",
+      "type": "integer"
+     },
+     "n_superior": {
+      "title": "N Superior",
+      "type": "integer"
+     },
+     "nivel": {
+      "title": "Nivel",
+      "type": "string"
+     },
+     "piso": {
+      "title": "Piso",
+      "type": "integer"
+     },
+     "s_centro_mm": {
+      "title": "S Centro Mm",
+      "type": "number"
+     },
+     "s_confinamiento_mm": {
+      "title": "S Confinamiento Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "piso",
+     "b_mm",
+     "h_mm",
+     "barra",
+     "n_superior",
+     "n_inferior",
+     "estribo",
+     "s_confinamiento_mm",
+     "s_centro_mm",
+     "ganchos_por_estribo",
+     "nivel"
+    ],
+    "title": "RefuerzoVigaPiso",
+    "type": "object"
+   },
    "Relacion": {
     "additionalProperties": false,
     "properties": {
@@ -19429,6 +19650,86 @@
      "w_t_aleta"
     ],
     "title": "RelacionesPerfil",
+    "type": "object"
+   },
+   "RenglonCartilla": {
+    "additionalProperties": false,
+    "properties": {
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "cantidad": {
+      "minimum": 1.0,
+      "title": "Cantidad",
+      "type": "integer"
+     },
+     "elemento": {
+      "enum": [
+       "viga",
+       "columna"
+      ],
+      "title": "Elemento",
+      "type": "string"
+     },
+     "figura": {
+      "enum": [
+       "recta",
+       "L",
+       "C",
+       "estribo",
+       "gancho_suplementario"
+      ],
+      "title": "Figura",
+      "type": "string"
+     },
+     "kg": {
+      "exclusiveMinimum": 0.0,
+      "title": "Kg",
+      "type": "number"
+     },
+     "longitud_corte_m": {
+      "exclusiveMinimum": 0.0,
+      "title": "Longitud Corte M",
+      "type": "number"
+     },
+     "marca": {
+      "title": "Marca",
+      "type": "string"
+     },
+     "norma": {
+      "title": "Norma",
+      "type": "string"
+     },
+     "piso": {
+      "title": "Piso",
+      "type": "integer"
+     },
+     "uso": {
+      "enum": [
+       "superior",
+       "inferior",
+       "longitudinal",
+       "estribo",
+       "gancho_suplementario"
+      ],
+      "title": "Uso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "marca",
+     "elemento",
+     "piso",
+     "uso",
+     "barra",
+     "figura",
+     "cantidad",
+     "longitud_corte_m",
+     "kg",
+     "norma"
+    ],
+    "title": "RenglonCartilla",
     "type": "object"
    },
    "ReporteSUIRequest": {
@@ -22721,6 +23022,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoPropiedades",
+    "type": "object"
+   },
+   "ResultadoPuntaAPunta": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorPuntaAPunta"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPuntaAPunta",
     "type": "object"
    },
    "ResultadoRecipiente": {
@@ -31061,6 +31414,273 @@
     "title": "SolicitudProyectoEstructural",
     "type": "object"
    },
+   "SolicitudPuntaAPunta": {
+    "additionalProperties": false,
+    "properties": {
+     "alturas_piso_m": {
+      "description": "De abajo hacia arriba (al menos 2 pisos)",
+      "items": {
+       "exclusiveMinimum": 0.0,
+       "maximum": 6.0,
+       "type": "number"
+      },
+      "maxItems": 6,
+      "minItems": 2,
+      "title": "Alturas Piso M",
+      "type": "array"
+     },
+     "alturas_viga_mm": {
+      "default": [
+       500.0,
+       600.0,
+       700.0,
+       800.0
+      ],
+      "items": {
+       "maximum": 1200.0,
+       "minimum": 300.0,
+       "type": "number"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Alturas Viga Mm",
+      "type": "array"
+     },
+     "bases_mm": {
+      "default": [
+       250.0,
+       300.0,
+       350.0
+      ],
+      "items": {
+       "maximum": 800.0,
+       "minimum": 200.0,
+       "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Bases Mm",
+      "type": "array"
+     },
+     "calidad_concreto": {
+      "default": "3000",
+      "title": "Calidad Concreto",
+      "type": "string"
+     },
+     "capacidad": {
+      "anyOf": [
+       {
+        "enum": [
+         "DES",
+         "DMO",
+         "DMI"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Sin municipio es obligatoria",
+      "title": "Capacidad"
+     },
+     "carga_muerta_kn_m": {
+      "maximum": 150.0,
+      "minimum": 0.0,
+      "title": "Carga Muerta Kn M",
+      "type": "number"
+     },
+     "carga_viva_kn_m": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Carga Viva Kn M",
+      "type": "number"
+     },
+     "codigo_dane": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{5}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Codigo Dane"
+     },
+     "columna_no_crece": {
+      "default": true,
+      "description": "La columna no crece hacia arriba (regla constructiva)",
+      "title": "Columna No Crece",
+      "type": "boolean"
+     },
+     "columnas_mm": {
+      "default": [
+       400,
+       500,
+       600,
+       700
+      ],
+      "items": {
+       "maximum": 1200.0,
+       "minimum": 250.0,
+       "type": "number"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Columnas Mm",
+      "type": "array"
+     },
+     "departamento": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Departamento"
+     },
+     "deposito_o_bodega": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deposito O Bodega"
+     },
+     "fy_mpa": {
+      "default": 420.0,
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "grupo_uso": {
+      "default": "I",
+      "enum": [
+       "I",
+       "II",
+       "III",
+       "IV"
+      ],
+      "title": "Grupo Uso",
+      "type": "string"
+     },
+     "longitudes_comerciales_m": {
+      "default": [
+       6.0,
+       9.0,
+       12.0
+      ],
+      "description": "Longitudes de barra que se pueden comprar (6, 9 y 12 m son usuales, no fijadas por la norma)",
+      "items": {
+       "maximum": 14.0,
+       "minimum": 3.0,
+       "type": "number"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Longitudes Comerciales M",
+      "type": "array"
+     },
+     "luces_m": {
+      "items": {
+       "exclusiveMinimum": 0.0,
+       "maximum": 12.0,
+       "type": "number"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Luces M",
+      "type": "array"
+     },
+     "max_columnas_distintas": {
+      "anyOf": [
+       {
+        "maximum": 6.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Columnas Distintas"
+     },
+     "max_vigas_distintas": {
+      "anyOf": [
+       {
+        "maximum": 6.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Vigas Distintas"
+     },
+     "municipio": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Municipio"
+     },
+     "perfil_suelo": {
+      "enum": [
+       "A",
+       "B",
+       "C",
+       "D",
+       "E"
+      ],
+      "title": "Perfil Suelo",
+      "type": "string"
+     },
+     "precio_acero_cop_kg": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 50000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si se da, se valora la compra del despiece",
+      "title": "Precio Acero Cop Kg"
+     },
+     "recubrimiento_mm": {
+      "default": 40.0,
+      "maximum": 100.0,
+      "minimum": 20.0,
+      "title": "Recubrimiento Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "luces_m",
+     "alturas_piso_m",
+     "carga_muerta_kn_m",
+     "carga_viva_kn_m",
+     "perfil_suelo"
+    ],
+    "title": "SolicitudPuntaAPunta",
+    "type": "object"
+   },
    "SolicitudRPiso": {
     "additionalProperties": false,
     "properties": {
@@ -38149,6 +38769,112 @@
     "title": "ValorPropiedades",
     "type": "object"
    },
+   "ValorPuntaAPunta": {
+    "additionalProperties": false,
+    "properties": {
+     "analisis": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AnalisisPorticoFinal"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "cartilla": {
+      "items": {
+       "$ref": "#/components/schemas/RenglonCartilla"
+      },
+      "title": "Cartilla",
+      "type": "array"
+     },
+     "completo": {
+      "description": "True solo si las cuatro fases terminaron",
+      "title": "Completo",
+      "type": "boolean"
+     },
+     "despiece": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ValorDespiece"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "duracion_s": {
+      "description": "Tiempo de reloj del flujo completo",
+      "minimum": 0.0,
+      "title": "Duracion S",
+      "type": "number"
+     },
+     "fase_detenida": {
+      "anyOf": [
+       {
+        "enum": [
+         "diseno_por_pisos",
+         "analisis_final",
+         "cartilla",
+         "despiece"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Primera fase que se abstuvo; None si el flujo terminó",
+      "title": "Fase Detenida"
+     },
+     "fases": {
+      "items": {
+       "$ref": "#/components/schemas/EstadoFasePuntaAPunta"
+      },
+      "title": "Fases",
+      "type": "array"
+     },
+     "kg_cartilla": {
+      "description": "Peso de las barras cortadas según la cartilla (sin desperdicio)",
+      "minimum": 0.0,
+      "title": "Kg Cartilla",
+      "type": "number"
+     },
+     "por_pisos": {
+      "$ref": "#/components/schemas/ValorPorPisos"
+     },
+     "refuerzo_columnas": {
+      "items": {
+       "$ref": "#/components/schemas/RefuerzoColumnaPiso"
+      },
+      "title": "Refuerzo Columnas",
+      "type": "array"
+     },
+     "refuerzo_vigas": {
+      "items": {
+       "$ref": "#/components/schemas/RefuerzoVigaPiso"
+      },
+      "title": "Refuerzo Vigas",
+      "type": "array"
+     }
+    },
+    "required": [
+     "completo",
+     "fase_detenida",
+     "fases",
+     "por_pisos",
+     "analisis",
+     "refuerzo_vigas",
+     "refuerzo_columnas",
+     "cartilla",
+     "kg_cartilla",
+     "despiece",
+     "duracion_s"
+    ],
+    "title": "ValorPuntaAPunta",
+    "type": "object"
+   },
    "ValorRecipiente": {
     "additionalProperties": false,
     "properties": {
@@ -45220,6 +45946,48 @@
     ]
    }
   },
+  "/orquestador/portico-punta-a-punta": {
+   "post": {
+    "description": "#1269. Las fases se encadenan y el flujo se detiene en la primera que se abstiene: `valor.fase_detenida` y\n`valor.fases` lo declaran (con el tiempo de cada fase). Una abstención es una respuesta 200 con `completo` = false;\nuna solicitud inválida es 422.",
+    "operationId": "endpoint_portico_punta_a_punta_orquestador_portico_punta_a_punta_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPuntaAPunta"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPuntaAPunta"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pórtico de punta a punta: diseño por pisos, equilibrio del pórtico final, cartilla de hierros y despiece",
+    "tags": [
+     "Diseño integral"
+    ]
+   }
+  },
   "/orquestador/salud": {
    "get": {
     "operationId": "salud_orquestador_salud_get",
@@ -51002,6 +51770,48 @@
      }
     },
     "summary": "Pórtico con secciones por piso (MILP + verificación exacta): solución factible acotada, no óptimo global",
+    "tags": [
+     "Diseño integral"
+    ]
+   }
+  },
+  "/v1/orquestador/portico-punta-a-punta": {
+   "post": {
+    "description": "#1269. Las fases se encadenan y el flujo se detiene en la primera que se abstiene: `valor.fase_detenida` y\n`valor.fases` lo declaran (con el tiempo de cada fase). Una abstención es una respuesta 200 con `completo` = false;\nuna solicitud inválida es 422.",
+    "operationId": "endpoint_portico_punta_a_punta_v1_orquestador_portico_punta_a_punta_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPuntaAPunta"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPuntaAPunta"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pórtico de punta a punta: diseño por pisos, equilibrio del pórtico final, cartilla de hierros y despiece",
     "tags": [
      "Diseño integral"
     ]

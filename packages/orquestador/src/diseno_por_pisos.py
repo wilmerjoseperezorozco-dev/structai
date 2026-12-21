@@ -263,7 +263,7 @@ def _analizar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], ctx
     factor = cbz.r * cbz.sa_deriva / cbz.sa if cbz is not None else 1.0
     ux0 = [0.0] + list(ux)
     derivas = [abs(ux0[j + 1] - ux0[j]) * factor / p.alturas_piso_m[j] for j in range(n)] if fe is not None else [math.nan] * n
-    return dict(modelo=modelo, vigas_p=vigas_p, w_pp=w_pp, res=res, fe=fe, cbz=cbz, nx=nx, ny=ny, f=f, ux=ux, derivas=derivas)
+    return dict(modelo=modelo, vigas_p=vigas_p, w_pp=w_pp, res=res, fe=fe, cbz=cbz, nx=nx, ny=ny, f=f, ux=ux, derivas=derivas, casos=casos)
 
 
 def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: str, ctx, mat,
