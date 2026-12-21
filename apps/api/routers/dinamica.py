@@ -1,0 +1,75 @@
+"""
+══════════════════════════════════════════════════════════════
+DINÁMICA ROUTER — dinámica estructural F1 (#1241, épica #1237): sistema de 1 GDL en
+vibración libre, carga armónica y cargas generales (impulso, escalón, rampa, pulso
+rectangular y carga tabulada). Cada respuesta trae su verificación independiente
+(integración Runge–Kutta 4 o sustitución en la ecuación de movimiento, #1245) y los
+pasos para el modo paso a paso. Montado bajo /dinamica. Mismo patrón que
+routers/estatica.py.
+══════════════════════════════════════════════════════════════
+"""
+# Sin "from __future__ import annotations" a propósito: rompe la resolución de
+# tipos de @limiter.limit() de slowapi (ver routers/geopot.py).
+
+import sys
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+
+from auth import AuthenticatedUser, get_current_user
+from rate_limit import limiter
+
+ROOT = Path(__file__).resolve().parents[3]  # monorepo/
+
+import importlib.util as _ilu
+_motor_init = ROOT / "packages" / "motor-dinamica" / "src" / "__init__.py"
+_spec = _ilu.spec_from_file_location(
+    "motor_dinamica", _motor_init, submodule_search_locations=[str(_motor_init.parent)]
+)
+motor_dinamica = _ilu.module_from_spec(_spec)
+sys.modules["motor_dinamica"] = motor_dinamica
+_spec.loader.exec_module(motor_dinamica)
+
+router = APIRouter(prefix="/dinamica", tags=["Dinámica"])
+
+
+@router.post("/vibracion-libre", response_model=motor_dinamica.ResultadoVibracionLibre,
+             summary="Vibración libre de 1 GDL (sin, sub, crítico y sobreamortiguado), decremento logarítmico")
+@limiter.limit("30/minute")
+def endpoint_vibracion_libre(
+    request: Request,
+    req: motor_dinamica.SolicitudVibracionLibre,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_dinamica.vibracion_libre_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/armonica", response_model=motor_dinamica.ResultadoArmonica,
+             summary="Respuesta estacionaria a carga armónica o desbalance rotatorio: Rd, fase y transmisibilidad")
+@limiter.limit("30/minute")
+def endpoint_armonica(
+    request: Request,
+    req: motor_dinamica.SolicitudArmonica,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_dinamica.armonica_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/carga-general", response_model=motor_dinamica.ResultadoCargaGeneral,
+             summary="Respuesta a impulso, escalón, rampa, pulso rectangular o carga tabulada (Duhamel exacta)")
+@limiter.limit("30/minute")
+def endpoint_carga_general(
+    request: Request,
+    req: motor_dinamica.SolicitudCargaGeneral,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_dinamica.carga_general_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))

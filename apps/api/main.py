@@ -591,6 +591,14 @@ except Exception as e:
     log.warning(f"✗ motor-fluidos no disponible: {e}")
 
 try:
+    from routers.dinamica import router as dinamica_router
+    DINAMICA_AVAILABLE = True
+    log.info("✓ motor-dinamica cargado")
+except Exception as e:
+    DINAMICA_AVAILABLE = False
+    log.warning(f"✗ motor-dinamica no disponible: {e}")
+
+try:
     from routers.resistencia import router as resistencia_router
     RESISTENCIA_AVAILABLE = True
     log.info("✓ motor-resistencia cargado")
@@ -965,6 +973,9 @@ if ESTATICA_AVAILABLE:
 if FLUIDOS_AVAILABLE:
     app.include_router(fluidos_router)
     app.include_router(fluidos_router, prefix="/v1")
+if DINAMICA_AVAILABLE:
+    app.include_router(dinamica_router)
+    app.include_router(dinamica_router, prefix="/v1")
 if RESISTENCIA_AVAILABLE:
     app.include_router(resistencia_router)
     app.include_router(resistencia_router, prefix="/v1")
