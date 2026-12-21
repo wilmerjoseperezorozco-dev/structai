@@ -1,9 +1,10 @@
 """
 ══════════════════════════════════════════════════════════════
-DINÁMICA ROUTER — dinámica estructural F1–F2 (#1241, épica #1237): sistema de 1 GDL en
+DINÁMICA ROUTER — dinámica estructural F1–F3 (#1241, épica #1237): sistema de 1 GDL en
 vibración libre, carga armónica, cargas generales (impulso, escalón, rampa, pulso
 rectangular y carga tabulada), integración Newmark / diferencia central y espectro de
-respuesta desde un acelerograma comparado con NSR-10 A.2.6. Cada respuesta trae su verificación independiente
+respuesta desde un acelerograma comparado con NSR-10 A.2.6, edificio de cortante de varios
+GDL y 1 GDL elastoplástico. Cada respuesta trae su verificación independiente
 (integración Runge–Kutta 4 o sustitución en la ecuación de movimiento, #1245) y los
 pasos para el modo paso a paso. Montado bajo /dinamica. Mismo patrón que
 routers/estatica.py.
@@ -101,5 +102,34 @@ def endpoint_espectro(
 ):
     try:
         return motor_dinamica.espectro_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/edificio-cortante", response_model=motor_dinamica.ResultadoEdificioCortante,
+             summary="Edificio de cortante de varios GDL: modos, masas efectivas, respuesta espectral NSR-10 (SRSS y "
+                     "CQC) y superposición modal en el tiempo")
+@limiter.limit("10/minute")
+def endpoint_edificio_cortante(
+    request: Request,
+    req: motor_dinamica.SolicitudEdificioCortante,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_dinamica.edificio_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/elastoplastico", response_model=motor_dinamica.ResultadoElastoplastico,
+             summary="1 GDL elastoplástico bilineal ante un acelerograma: ductilidad demandada, R–μ–T y balance de energía")
+@limiter.limit("10/minute")
+def endpoint_elastoplastico(
+    request: Request,
+    req: motor_dinamica.SolicitudElastoplastico,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_dinamica.elastoplastico_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))

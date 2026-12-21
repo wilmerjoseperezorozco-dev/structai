@@ -1,18 +1,18 @@
-# motor-dinamica — F1 y F2 (#1241)
+# motor-dinamica — F1, F2 y F3 (#1241)
 
 <!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
 
 ## Dinámica estructural (1 GDL)
 
-Fundamento de dinámica (#1241 F1): sistema de un grado de libertad en vibración libre (sin, sub, crítico y sobreamortiguado, decremento logarítmico), respuesta estacionaria a carga armónica y desbalance rotatorio (Rd, Rv, Ra, fase, transmisibilidad) y respuesta a impulso, escalón, rampa, pulso rectangular y carga tabulada por la integral de Duhamel exacta (F1); integración paso a paso por Newmark (aceleración promedio y lineal) y diferencia central con su criterio de estabilidad, y espectro de respuesta Sd/PSv/PSa desde un acelerograma declarado comparado con el espectro de diseño NSR-10 A.2.6 (F2). Cada respuesta se verifica con el equilibrio dinámico o la integración Runge–Kutta 4 de la ecuación de movimiento.
+Fundamento de dinámica (#1241 F1): sistema de un grado de libertad en vibración libre (sin, sub, crítico y sobreamortiguado, decremento logarítmico), respuesta estacionaria a carga armónica y desbalance rotatorio (Rd, Rv, Ra, fase, transmisibilidad) y respuesta a impulso, escalón, rampa, pulso rectangular y carga tabulada por la integral de Duhamel exacta (F1); integración paso a paso por Newmark (aceleración promedio y lineal) y diferencia central con su criterio de estabilidad, y espectro de respuesta Sd/PSv/PSa desde un acelerograma declarado comparado con el espectro de diseño NSR-10 A.2.6 (F2); edificio de cortante de varios GDL con modos, masas efectivas, respuesta espectral SRSS/CQC y superposición modal en el tiempo, y 1 GDL elastoplástico con ductilidad demandada y R–μ–T (F3). Cada respuesta se verifica con el equilibrio dinámico o la integración Runge–Kutta 4 de la ecuación de movimiento.
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel, Newmark; fundamento del espectro NSR-10 A.2 y del análisis modal; NSR-10 A.2.6 (A.2.6-1 a A.2.6-6) para la comparación del espectro |
-| Endpoints | 5 (5 con salida declarada) |
+| Endpoints | 7 (7 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 26 funciones en 2 archivos |
+| Pruebas del paquete | 38 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -22,6 +22,8 @@ Fundamento de dinámica (#1241 F1): sistema de un grado de libertad en vibració
 |---|---|---|---|---|
 | POST | `/dinamica/armonica` | SolicitudArmonica | ResultadoArmonica | Respuesta estacionaria a carga armónica o desbalance rotatorio: Rd, fase y transmisibilidad |
 | POST | `/dinamica/carga-general` | SolicitudCargaGeneral | ResultadoCargaGeneral | Respuesta a impulso, escalón, rampa, pulso rectangular o carga tabulada (Duhamel exacta) |
+| POST | `/dinamica/edificio-cortante` | SolicitudEdificioCortante | ResultadoEdificioCortante | Edificio de cortante de varios GDL: modos, masas efectivas, respuesta espectral NSR-10 (SRSS y CQC) y superposición modal en el tiempo |
+| POST | `/dinamica/elastoplastico` | SolicitudElastoplastico | ResultadoElastoplastico | 1 GDL elastoplástico bilineal ante un acelerograma: ductilidad demandada, R–μ–T y balance de energía |
 | POST | `/dinamica/espectro` | SolicitudEspectro | ResultadoEspectro | Espectro de respuesta (Sd, PSv, PSa) desde un acelerograma declarado, comparado con NSR-10 A.2.6 |
 | POST | `/dinamica/integracion` | SolicitudIntegracion | ResultadoIntegracion | Integración paso a paso de 1 GDL: Newmark (aceleración promedio o lineal) o diferencia central, con criterio de estabilidad |
 | POST | `/dinamica/vibracion-libre` | SolicitudVibracionLibre | ResultadoVibracionLibre | Vibración libre de 1 GDL (sin, sub, crítico y sobreamortiguado), decremento logarítmico |
@@ -33,7 +35,8 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 - Sistema lineal elástico de 1 GDL con amortiguamiento viscoso; m, k y ξ los declara quien llama.
 - Cargas generales solo con ξ < 1 y condiciones iniciales nulas; la duración se limita a 200 periodos naturales.
 - Espectro: Sd durante el registro (no la vibración libre posterior), pseudoespectros y comparación con A.2.6 solo con ξ = 5 %; un registro sin escalar no es un sismo de diseño.
-- Varios GDL y el 1 GDL elastoplástico quedan para F3.
+- Edificio de cortante: losas rígidas, masa por piso, sin torsión; respuesta elástica sin R ni ajuste de A.5.4.5.
+- Elastoplástico bilineal con endurecimiento cinemático: sin degradación ni estrangulamiento; R aquí es f0/fy, no el R0 de la NSR-10.
 
 ### Cómo correr las pruebas
 
@@ -95,10 +98,24 @@ La masa, la rigidez y la razón de amortiguamiento ξ las declara quien llama; n
 - Acelerograma sin unidad o sin fuente, o con muestras por encima de 100 m/s² (unidad equivocada).
 - Cotas: m ≤ 10⁹ kg, k ≤ 10¹³ N/m, ξ ≤ 10, fuerzas ≤ 10¹⁰ N.
 
-## Pendiente (F3 del issue)
+## F3: varios GDL y no linealidad
 
-Edificio de cortante de varios GDL verificado contra el modal existente, y 1 GDL elastoplástico (ductilidad, R–μ–T).
-Un registro real (por ejemplo, de la Red Nacional de Acelerógrafos) se usa solo si quien llama lo declara con su fuente.
+- **Edificio de cortante** (`POST /dinamica/edificio-cortante`): masas por piso y rigideces de entrepiso. Calcula los
+  modos (K·φ = ω²·M·φ), los factores de participación, las masas efectivas y cuántos modos se necesitan para el 90 %
+  (A.5.4-1/2). Con `nsr10` y ξ = 5 % da la respuesta espectral por modo y combinada por SRSS y CQC. Con `acelerograma`
+  da la superposición modal en el tiempo: desplazamientos y derivas máximos por piso y cortante basal.
+- **1 GDL elastoplástico** (`POST /dinamica/elastoplastico`): ley bilineal con endurecimiento cinemático (α). La
+  resistencia se da como fy o como R = f0/fy. Calcula la ductilidad demandada μ, el desplazamiento residual, las
+  incursiones en fluencia y el balance de energía, y lo compara con las reglas de igual desplazamiento (μ = R) y de
+  igual energía (μ = (R² + 1)/2).
+
+Verificación independiente:
+- **Edificio de cortante:**
+  - residuo de K·φ = ω²·M·φ, ortogonalidad ΦᵀMΦ = I y ΣM̄ = M;
+  - la superposición modal se compara con la integración directa del sistema acoplado por Newmark con Δt ≤ Tmín/200;
+  - la CQC coincide con la del modal 3D existente (`motor-analisis`, prueba del router).
+- **Elastoplástico:** balance de energía E_K + E_D + E_S = E_I, y el máximo se compara con una diferencia central
+  explícita con Δt ≤ T/400.
 
 ## Pruebas
 

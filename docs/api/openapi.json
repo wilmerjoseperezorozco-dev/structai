@@ -2675,6 +2675,46 @@
     "title": "AskResponse",
     "type": "object"
    },
+   "BalanceEnergia": {
+    "additionalProperties": false,
+    "properties": {
+     "amortiguamiento_j": {
+      "title": "Amortiguamiento J",
+      "type": "number"
+     },
+     "cinetica_j": {
+      "title": "Cinetica J",
+      "type": "number"
+     },
+     "deformacion_j": {
+      "description": "∫ fs du: recuperable + histerética",
+      "title": "Deformacion J",
+      "type": "number"
+     },
+     "entrada_j": {
+      "title": "Entrada J",
+      "type": "number"
+     },
+     "histeretica_j": {
+      "title": "Histeretica J",
+      "type": "number"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     }
+    },
+    "required": [
+     "entrada_j",
+     "cinetica_j",
+     "amortiguamiento_j",
+     "deformacion_j",
+     "histeretica_j",
+     "residuo_relativo"
+    ],
+    "title": "BalanceEnergia",
+    "type": "object"
+   },
    "BalanceLodos": {
     "properties": {
      "destino_recomendado": {
@@ -14654,6 +14694,55 @@
     "title": "Microzonificacion",
     "type": "object"
    },
+   "Modo": {
+    "additionalProperties": false,
+    "properties": {
+     "factor_participacion": {
+      "description": "Γ = φᵀM1/φᵀMφ con la forma normalizada",
+      "title": "Factor Participacion",
+      "type": "number"
+     },
+     "forma": {
+      "description": "Normalizada con el piso superior = 1",
+      "items": {
+       "type": "number"
+      },
+      "title": "Forma",
+      "type": "array"
+     },
+     "fraccion_masa": {
+      "title": "Fraccion Masa",
+      "type": "number"
+     },
+     "frecuencia_rad_s": {
+      "title": "Frecuencia Rad S",
+      "type": "number"
+     },
+     "masa_efectiva_kg": {
+      "title": "Masa Efectiva Kg",
+      "type": "number"
+     },
+     "numero": {
+      "title": "Numero",
+      "type": "integer"
+     },
+     "periodo_s": {
+      "title": "Periodo S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "numero",
+     "periodo_s",
+     "frecuencia_rad_s",
+     "forma",
+     "factor_participacion",
+     "masa_efectiva_kg",
+     "fraccion_masa"
+    ],
+    "title": "Modo",
+    "type": "object"
+   },
    "MomentoAplicado": {
     "additionalProperties": false,
     "properties": {
@@ -19369,6 +19458,54 @@
     "title": "PuntoHistoria",
     "type": "object"
    },
+   "PuntoHistoriaEdificio": {
+    "additionalProperties": false,
+    "properties": {
+     "cortante_basal_n": {
+      "title": "Cortante Basal N",
+      "type": "number"
+     },
+     "desplazamiento_techo_m": {
+      "title": "Desplazamiento Techo M",
+      "type": "number"
+     },
+     "t_s": {
+      "title": "T S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "t_s",
+     "desplazamiento_techo_m",
+     "cortante_basal_n"
+    ],
+    "title": "PuntoHistoriaEdificio",
+    "type": "object"
+   },
+   "PuntoHistoriaInelastica": {
+    "additionalProperties": false,
+    "properties": {
+     "fuerza_resistente_n": {
+      "title": "Fuerza Resistente N",
+      "type": "number"
+     },
+     "t_s": {
+      "title": "T S",
+      "type": "number"
+     },
+     "u_m": {
+      "title": "U M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "t_s",
+     "u_m",
+     "fuerza_resistente_n"
+    ],
+    "title": "PuntoHistoriaInelastica",
+    "type": "object"
+   },
    "PuntoIntegracion": {
     "additionalProperties": false,
     "properties": {
@@ -21245,6 +21382,55 @@
     "title": "ResistenciaParaMotores",
     "type": "object"
    },
+   "RespuestaEspectral": {
+    "additionalProperties": false,
+    "properties": {
+     "cortante_basal_cqc_n": {
+      "title": "Cortante Basal Cqc N",
+      "type": "number"
+     },
+     "cortante_basal_srss_n": {
+      "title": "Cortante Basal Srss N",
+      "type": "number"
+     },
+     "desplazamientos_cqc_m": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Desplazamientos Cqc M",
+      "type": "array"
+     },
+     "desplazamientos_srss_m": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Desplazamientos Srss M",
+      "type": "array"
+     },
+     "modos_para_90_por_ciento": {
+      "description": "Modos necesarios para M̄ ≥ 0,90·M (A.5.4-1/2)",
+      "title": "Modos Para 90 Por Ciento",
+      "type": "integer"
+     },
+     "por_modo": {
+      "items": {
+       "$ref": "#/components/schemas/RespuestaEspectralModo"
+      },
+      "title": "Por Modo",
+      "type": "array"
+     }
+    },
+    "required": [
+     "por_modo",
+     "desplazamientos_srss_m",
+     "desplazamientos_cqc_m",
+     "cortante_basal_srss_n",
+     "cortante_basal_cqc_n",
+     "modos_para_90_por_ciento"
+    ],
+    "title": "RespuestaEspectral",
+    "type": "object"
+   },
    "RespuestaEspectral3D": {
     "additionalProperties": false,
     "properties": {
@@ -21265,6 +21451,97 @@
      "fhe_referencia"
     ],
     "title": "RespuestaEspectral3D",
+    "type": "object"
+   },
+   "RespuestaEspectralModo": {
+    "additionalProperties": false,
+    "properties": {
+     "cortante_basal_n": {
+      "title": "Cortante Basal N",
+      "type": "number"
+     },
+     "desplazamiento_techo_m": {
+      "title": "Desplazamiento Techo M",
+      "type": "number"
+     },
+     "numero": {
+      "title": "Numero",
+      "type": "integer"
+     },
+     "sa_g": {
+      "title": "Sa G",
+      "type": "number"
+     }
+    },
+    "required": [
+     "numero",
+     "sa_g",
+     "desplazamiento_techo_m",
+     "cortante_basal_n"
+    ],
+    "title": "RespuestaEspectralModo",
+    "type": "object"
+   },
+   "RespuestaTiempo": {
+    "additionalProperties": false,
+    "properties": {
+     "cortante_basal_max_n": {
+      "title": "Cortante Basal Max N",
+      "type": "number"
+     },
+     "deriva_max_m": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Deriva Max M",
+      "type": "array"
+     },
+     "deriva_relativa_max": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Δ/h, si se dieron las alturas",
+      "title": "Deriva Relativa Max"
+     },
+     "desplazamiento_max_m": {
+      "description": "Máximo |u| de cada piso relativo a la base",
+      "items": {
+       "type": "number"
+      },
+      "title": "Desplazamiento Max M",
+      "type": "array"
+     },
+     "error_integracion_directa": {
+      "description": "Diferencia con Newmark del sistema acoplado, relativa al máximo del techo",
+      "title": "Error Integracion Directa",
+      "type": "number"
+     },
+     "historia": {
+      "description": "Submuestreada a ≤ 2001 puntos",
+      "items": {
+       "$ref": "#/components/schemas/PuntoHistoriaEdificio"
+      },
+      "title": "Historia",
+      "type": "array"
+     }
+    },
+    "required": [
+     "historia",
+     "desplazamiento_max_m",
+     "deriva_max_m",
+     "deriva_relativa_max",
+     "cortante_basal_max_n",
+     "error_integracion_directa"
+    ],
+    "title": "RespuestaTiempo",
     "type": "object"
    },
    "ResultadoAbrasionInput": {
@@ -22671,6 +22948,58 @@
     "title": "ResultadoDisenoEdificio3D",
     "type": "object"
    },
+   "ResultadoEdificioCortante": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorEdificioCortante"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoEdificioCortante",
+    "type": "object"
+   },
    "ResultadoEje": {
     "properties": {
      "advertencias": {
@@ -22721,6 +23050,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoEje",
+    "type": "object"
+   },
+   "ResultadoElastoplastico": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorElastoplastico"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoElastoplastico",
     "type": "object"
    },
    "ResultadoElementosCurva": {
@@ -30429,6 +30810,82 @@
     "title": "SolicitudEdificio3D",
     "type": "object"
    },
+   "SolicitudEdificioCortante": {
+    "additionalProperties": false,
+    "properties": {
+     "acelerograma": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Acelerograma"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Para la respuesta en el tiempo"
+     },
+     "alturas_entrepiso_m": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Para la deriva relativa (Δ/h)",
+      "title": "Alturas Entrepiso M"
+     },
+     "masas_kg": {
+      "description": "Masa de cada piso, de abajo hacia arriba",
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 30,
+      "minItems": 1,
+      "title": "Masas Kg",
+      "type": "array"
+     },
+     "nsr10": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EspectroNSR10"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Para la respuesta espectral con A.2.6 (ξ = 5 %)"
+     },
+     "razon_amortiguamiento": {
+      "description": "ξ modal, igual en todos los modos",
+      "exclusiveMaximum": 1.0,
+      "minimum": 0.0,
+      "title": "Razon Amortiguamiento",
+      "type": "number"
+     },
+     "rigideces_n_m": {
+      "description": "Rigidez lateral de cada entrepiso (el 1 es entre la base y el piso 1)",
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 30,
+      "minItems": 1,
+      "title": "Rigideces N M",
+      "type": "array"
+     }
+    },
+    "required": [
+     "masas_kg",
+     "rigideces_n_m",
+     "razon_amortiguamiento"
+    ],
+    "title": "SolicitudEdificioCortante",
+    "type": "object"
+   },
    "SolicitudEje": {
     "additionalProperties": false,
     "properties": {
@@ -30465,6 +30922,66 @@
      "apoyos"
     ],
     "title": "SolicitudEje",
+    "type": "object"
+   },
+   "SolicitudElastoplastico": {
+    "additionalProperties": false,
+    "properties": {
+     "acelerograma": {
+      "$ref": "#/components/schemas/Acelerograma"
+     },
+     "factor_reduccion": {
+      "anyOf": [
+       {
+        "maximum": 20.0,
+        "minimum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "R = f0/fy, con f0 la fuerza elástica máxima",
+      "title": "Factor Reduccion"
+     },
+     "fuerza_fluencia_n": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fuerza Fluencia N"
+     },
+     "resistencia": {
+      "enum": [
+       "fuerza_fluencia",
+       "factor_reduccion"
+      ],
+      "title": "Resistencia",
+      "type": "string"
+     },
+     "rigidez_post_fluencia_relativa": {
+      "description": "α: rigidez tras la fluencia = α·k (0 = elastoplástico perfecto)",
+      "exclusiveMaximum": 1.0,
+      "minimum": 0.0,
+      "title": "Rigidez Post Fluencia Relativa",
+      "type": "number"
+     },
+     "sistema": {
+      "$ref": "#/components/schemas/Sistema1GDL"
+     }
+    },
+    "required": [
+     "sistema",
+     "acelerograma",
+     "resistencia",
+     "rigidez_post_fluencia_relativa"
+    ],
+    "title": "SolicitudElastoplastico",
     "type": "object"
    },
    "SolicitudEnergia": {
@@ -38912,6 +39429,67 @@
     "title": "ValorDisenoEdificio3D",
     "type": "object"
    },
+   "ValorEdificioCortante": {
+    "additionalProperties": false,
+    "properties": {
+     "espectral": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RespuestaEspectral"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "masa_total_kg": {
+      "title": "Masa Total Kg",
+      "type": "number"
+     },
+     "modos": {
+      "items": {
+       "$ref": "#/components/schemas/Modo"
+      },
+      "title": "Modos",
+      "type": "array"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "suma_fraccion_masa": {
+      "title": "Suma Fraccion Masa",
+      "type": "number"
+     },
+     "tiempo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RespuestaTiempo"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "verificacion": {
+      "$ref": "#/components/schemas/motor_dinamica__schemas__Verificacion"
+     }
+    },
+    "required": [
+     "modos",
+     "masa_total_kg",
+     "suma_fraccion_masa",
+     "espectral",
+     "tiempo",
+     "verificacion",
+     "pasos"
+    ],
+    "title": "ValorEdificioCortante",
+    "type": "object"
+   },
    "ValorEje": {
     "additionalProperties": false,
     "properties": {
@@ -39014,6 +39592,110 @@
      "pasos"
     ],
     "title": "ValorEje",
+    "type": "object"
+   },
+   "ValorElastoplastico": {
+    "additionalProperties": false,
+    "properties": {
+     "desplazamiento_elastico_max_m": {
+      "description": "u0 del sistema lineal con la misma k (recurrencia exacta)",
+      "title": "Desplazamiento Elastico Max M",
+      "type": "number"
+     },
+     "desplazamiento_fluencia_m": {
+      "title": "Desplazamiento Fluencia M",
+      "type": "number"
+     },
+     "desplazamiento_max_m": {
+      "title": "Desplazamiento Max M",
+      "type": "number"
+     },
+     "desplazamiento_max_referencia_m": {
+      "description": "Diferencia central explícita con Δt ≤ T/400",
+      "title": "Desplazamiento Max Referencia M",
+      "type": "number"
+     },
+     "desplazamiento_residual_m": {
+      "title": "Desplazamiento Residual M",
+      "type": "number"
+     },
+     "ductilidad": {
+      "description": "μ = max|u|/uy",
+      "title": "Ductilidad",
+      "type": "number"
+     },
+     "ductilidad_igual_desplazamiento": {
+      "description": "Regla de igual desplazamiento: μ = R",
+      "title": "Ductilidad Igual Desplazamiento",
+      "type": "number"
+     },
+     "ductilidad_igual_energia": {
+      "description": "Regla de igual energía: μ = (R² + 1)/2",
+      "title": "Ductilidad Igual Energia",
+      "type": "number"
+     },
+     "energia": {
+      "$ref": "#/components/schemas/BalanceEnergia"
+     },
+     "factor_reduccion": {
+      "title": "Factor Reduccion",
+      "type": "number"
+     },
+     "fuerza_elastica_max_n": {
+      "title": "Fuerza Elastica Max N",
+      "type": "number"
+     },
+     "fuerza_fluencia_n": {
+      "title": "Fuerza Fluencia N",
+      "type": "number"
+     },
+     "historia": {
+      "description": "Submuestreada a ≤ 2001 puntos",
+      "items": {
+       "$ref": "#/components/schemas/PuntoHistoriaInelastica"
+      },
+      "title": "Historia",
+      "type": "array"
+     },
+     "incursiones_fluencia": {
+      "title": "Incursiones Fluencia",
+      "type": "integer"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "periodo_s": {
+      "title": "Periodo S",
+      "type": "number"
+     },
+     "verificacion": {
+      "$ref": "#/components/schemas/motor_dinamica__schemas__Verificacion"
+     }
+    },
+    "required": [
+     "periodo_s",
+     "desplazamiento_elastico_max_m",
+     "fuerza_elastica_max_n",
+     "fuerza_fluencia_n",
+     "desplazamiento_fluencia_m",
+     "factor_reduccion",
+     "desplazamiento_max_m",
+     "ductilidad",
+     "desplazamiento_residual_m",
+     "incursiones_fluencia",
+     "ductilidad_igual_desplazamiento",
+     "ductilidad_igual_energia",
+     "energia",
+     "historia",
+     "desplazamiento_max_referencia_m",
+     "verificacion",
+     "pasos"
+    ],
+    "title": "ValorElastoplastico",
     "type": "object"
    },
    "ValorElementosCurva": {
@@ -47001,6 +47683,88 @@
     ]
    }
   },
+  "/dinamica/edificio-cortante": {
+   "post": {
+    "operationId": "endpoint_edificio_cortante_dinamica_edificio_cortante_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEdificioCortante"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEdificioCortante"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edificio de cortante de varios GDL: modos, masas efectivas, respuesta espectral NSR-10 (SRSS y CQC) y superposición modal en el tiempo",
+    "tags": [
+     "Dinámica"
+    ]
+   }
+  },
+  "/dinamica/elastoplastico": {
+   "post": {
+    "operationId": "endpoint_elastoplastico_dinamica_elastoplastico_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudElastoplastico"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoElastoplastico"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "1 GDL elastoplástico bilineal ante un acelerograma: ductilidad demandada, R–μ–T y balance de energía",
+    "tags": [
+     "Dinámica"
+    ]
+   }
+  },
   "/dinamica/espectro": {
    "post": {
     "operationId": "endpoint_espectro_dinamica_espectro_post",
@@ -53276,6 +54040,88 @@
      }
     },
     "summary": "Respuesta a impulso, escalón, rampa, pulso rectangular o carga tabulada (Duhamel exacta)",
+    "tags": [
+     "Dinámica"
+    ]
+   }
+  },
+  "/v1/dinamica/edificio-cortante": {
+   "post": {
+    "operationId": "endpoint_edificio_cortante_v1_dinamica_edificio_cortante_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEdificioCortante"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEdificioCortante"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edificio de cortante de varios GDL: modos, masas efectivas, respuesta espectral NSR-10 (SRSS y CQC) y superposición modal en el tiempo",
+    "tags": [
+     "Dinámica"
+    ]
+   }
+  },
+  "/v1/dinamica/elastoplastico": {
+   "post": {
+    "operationId": "endpoint_elastoplastico_v1_dinamica_elastoplastico_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudElastoplastico"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoElastoplastico"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "1 GDL elastoplástico bilineal ante un acelerograma: ductilidad demandada, R–μ–T y balance de energía",
     "tags": [
      "Dinámica"
     ]
