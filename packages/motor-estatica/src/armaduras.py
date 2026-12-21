@@ -1,4 +1,4 @@
-"""Armaduras planas por el método de los nudos (#1238 F2).
+"""Armaduras planas por el método de los nudos, con el de las secciones y las barras nulas por inspección (#1238).
 
 Cada nudo aporta 2 ecuaciones (ΣFx = 0, ΣFy = 0); las incógnitas son la fuerza axial de cada barra (> 0 tracción) y
 las reacciones. Con j nudos, m barras y r reacciones: m + r < 2j o rango incompleto → mecanismo; m + r > 2j con rango
@@ -11,7 +11,8 @@ import math
 
 import numpy as np
 
-from .schemas import Abstencion, Determinacion, FuerzaBarra, ReaccionNudo, SolicitudArmadura, ValorArmadura
+from .schemas import (Abstencion, BarraNulaInspeccion, Determinacion, FuerzaBarra, FuerzaCorte, ReaccionNudo, SeccionArmadura,
+                      SolicitudArmadura, ValorArmadura)
 from contrato_motor.equilibrio import equilibrio_2d  # noqa: E402  (schemas pone contrato-motor en sys.path)
 from .cuerpos import TOL_RANGO, TOL_RESIDUO, _u  # noqa: E402
 
@@ -121,9 +122,100 @@ def resolver(sol: SolicitudArmadura) -> tuple[ValorArmadura, float]:
     if not eq.cierra or res > TOL_RESIDUO:
         raise ValueError(f"Abstención: el equilibrio no cierra (residuo global {eq.residuo_relativo:.2e}, en nudos "
                          f"{res:.2e}); el sistema está mal condicionado.")
+    nulas = [fb.barra for fb in barras if fb.estado == "fuerza_nula"]
+    insp = inspeccion_fuerza_nula(sol, xy)
+    if not {i.barra for i in insp} <= set(nulas):
+        raise ValueError("Abstención: las reglas de inspección marcan como nula una barra con fuerza: revise la geometría")
+    if insp:
+        pasos.append("Por inspección (sin resolver): " + "; ".join(
+            f"barra {i.barra} en el nudo {i.nudo} ({i.regla.replace('_', ' ')})" for i in insp))
+    seccion = _secciones(sol, xy, x[:m], reacciones) if sol.corte else None
+    if seccion:
+        pasos += seccion.pasos
     return ValorArmadura(
         determinacion=Determinacion(clasificacion="isostatica", incognitas=nunk, ecuaciones=neq,
                                     rango_matriz_equilibrio=rango, grado_hiperestaticidad=0,
                                     explicacion="Isostática: m + r = 2j y la matriz de equilibrio tiene rango completo."),
-        barras=barras, reacciones=reacciones, barras_fuerza_nula=[fb.barra for fb in barras if fb.estado == "fuerza_nula"],
-        equilibrio=eq, residuo_nudos_max=res, pasos=pasos), cond
+        barras=barras, reacciones=reacciones, barras_fuerza_nula=nulas, fuerza_nula_por_inspeccion=insp,
+        seccion=seccion, equilibrio=eq, residuo_nudos_max=res, pasos=pasos), cond
+
+
+def _colineales(e1: np.ndarray, e2: np.ndarray) -> bool:
+    return abs(float(e1[0] * e2[1] - e1[1] * e2[0])) <= 1e-9
+
+
+def inspeccion_fuerza_nula(sol: SolicitudArmadura, xy: np.ndarray) -> list[BarraNulaInspeccion]:
+    """Reglas de nudo, aplicadas una y otra vez quitando las barras ya nulas, en nudos sin carga ni apoyo."""
+    cargados = {c.nudo for c in sol.cargas if (c.fx_kn, c.fy_kn) != (0.0, 0.0)} | {a.nudo for a in sol.apoyos}
+    activas = set(range(len(sol.barras)))
+    salida: list[BarraNulaInspeccion] = []
+    cambio = True
+    while cambio:
+        cambio = False
+        for n in range(len(sol.nudos)):
+            if n in cargados:
+                continue
+            inc = [k for k in sorted(activas) if n in (sol.barras[k].i, sol.barras[k].j)]
+            dirs = {}
+            for k in inc:
+                b = sol.barras[k]
+                e = xy[b.j if b.i == n else b.i] - xy[n]
+                dirs[k] = e / np.hypot(*e)
+            nuevas: list[tuple[int, str]] = []
+            if len(inc) == 2 and not _colineales(dirs[inc[0]], dirs[inc[1]]):
+                nuevas = [(k, "dos_barras_no_colineales") for k in inc]
+            elif len(inc) == 3:
+                for a_, b_, c_ in ((0, 1, 2), (0, 2, 1), (1, 2, 0)):
+                    if _colineales(dirs[inc[a_]], dirs[inc[b_]]) and not _colineales(dirs[inc[a_]], dirs[inc[c_]]):
+                        nuevas = [(inc[c_], "tres_barras_dos_colineales")]
+                        break
+            for k, regla in nuevas:
+                salida.append(BarraNulaInspeccion(barra=k, nudo=n, regla=regla))
+                activas.discard(k)
+                cambio = True
+    return salida
+
+
+def _secciones(sol: SolicitudArmadura, xy: np.ndarray, fuerzas: np.ndarray, reacciones) -> SeccionArmadura:
+    """Método de las secciones: ΣFx, ΣFy y ΣM del lado aislado, con las barras cortadas como incógnitas."""
+    corte = sol.corte
+    lado = set(corte.nudos_lado)
+    if any(n >= len(sol.nudos) for n in lado):
+        raise ValueError("Corte: hay nudos inexistentes en nudos_lado")
+    if len(set(corte.barras)) != len(corte.barras) or any(k >= len(sol.barras) for k in corte.barras):
+        raise ValueError("Corte: barras repetidas o inexistentes")
+    cruzan = {k for k, b in enumerate(sol.barras) if (b.i in lado) != (b.j in lado)}
+    if cruzan != set(corte.barras):
+        raise ValueError(f"Corte: la sección debe cortar exactamente las barras que unen el lado con el resto; cruzan "
+                         f"{sorted(cruzan)}")
+    if len(lado) == len(sol.nudos):
+        raise ValueError("Corte: el lado aislado no puede contener todos los nudos")
+    filas = []
+    for k in corte.barras:
+        b = sol.barras[k]
+        dentro, fuera = (b.i, b.j) if b.i in lado else (b.j, b.i)
+        e = xy[fuera] - xy[dentro]
+        e = e / np.hypot(*e)
+        p = xy[dentro]
+        filas.append([e[0], e[1], p[0] * e[1] - p[1] * e[0]])   # la barra en tracción tira del lado hacia afuera
+    A = np.array(filas).T
+    if np.linalg.matrix_rank(A, tol=1e-9) < len(corte.barras):
+        raise ValueError("Corte: las barras cortadas son concurrentes o paralelas y la sección no las determina")
+    ext = [(xy[c.nudo], np.array([c.fx_kn, c.fy_kn])) for c in sol.cargas if c.nudo in lado]
+    ext += [(xy[r.nudo], np.array([r.rx_kn, r.ry_kn])) for r in reacciones if r.nudo in lado]
+    bvec = -np.array([sum(f[0] for _, f in ext), sum(f[1] for _, f in ext),
+                      sum(p[0] * f[1] - p[1] * f[0] for p, f in ext)])
+    x, *_ = np.linalg.lstsq(A, bvec, rcond=None)
+    escala = max(float(np.abs(bvec).max()), float(np.abs(A * x).max()) if len(x) else 0.0, 1e-12)
+    res = float(np.abs(A @ x - bvec).max()) / escala
+    dif = max(abs(float(x[i]) - float(fuerzas[k])) for i, k in enumerate(corte.barras))
+    if res > TOL_RESIDUO or dif > TOL_RESIDUO * max(escala, 1.0):
+        raise ValueError(f"Abstención: el método de las secciones no coincide con el de los nudos (residuo {res:.2e}, "
+                         f"diferencia {dif:.2e} kN)")
+    pasos = [f"Sección: se aíslan los nudos {sorted(lado)} y se cortan las barras {corte.barras}; cargas y reacciones "
+             "del lado aislado, más una fuerza de tracción supuesta en cada barra cortada.",
+             "ΣFx = 0, ΣFy = 0, ΣM(origen) = 0 → " + ", ".join(
+                 f"F{k} = {float(x[i]):.4g} kN" for i, k in enumerate(corte.barras)),
+             f"Comprobación cruzada con el método de los nudos: diferencia máxima {dif:.2e} kN."]
+    return SeccionArmadura(barras=[FuerzaCorte(barra=k, fuerza_kn=float(x[i])) for i, k in enumerate(corte.barras)],
+                           diferencia_max_con_nudos_kn=dif, residuo_relativo=res, pasos=pasos)

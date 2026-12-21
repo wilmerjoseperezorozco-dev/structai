@@ -4,15 +4,15 @@
 
 ## Estática (cuerpos rígidos, armaduras, cables, secciones y fricción)
 
-Primer eslabón de la mecánica (#1238): reacciones de cuerpos rígidos planos unidos por rótulas y de cuerpos rígidos 3D, clasificación isostática/hiperestática/inestable por el rango de la matriz de equilibrio, diagramas N/V/M por secciones, armaduras planas por nudos, cables (concentradas, parábola, catenaria), centroide e inercias de secciones compuestas y fricción seca (deslizar o volcar, banda); cada respuesta trae su chequeo de equilibrio y los pasos.
+Primer eslabón de la mecánica (#1238): reacciones de cuerpos rígidos planos unidos por rótulas y de cuerpos rígidos 3D, clasificación isostática/hiperestática/inestable por el rango de la matriz de equilibrio, diagramas N/V/M por secciones, armaduras planas por nudos y por secciones con las barras nulas reconocidas por inspección, armaduras espaciales, cables (concentradas, parábola, catenaria con apoyos a cualquier altura), centroide e inercias de secciones compuestas y fricción seca (deslizar o volcar, banda, cuñas con autobloqueo); cada respuesta trae su chequeo de equilibrio y los pasos.
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
-| Normas y métodos | Estática de cuerpos rígidos (ΣF = 0, ΣM = 0, plano y espacio); método de las secciones y de los nudos; teorema general del cable; ejes paralelos; fricción de Coulomb |
-| Endpoints | 6 (6 con salida declarada) |
+| Normas y métodos | Estática de cuerpos rígidos (ΣF = 0, ΣM = 0, plano y espacio); método de las secciones y de los nudos (planos y espaciales); teorema general del cable; ejes paralelos; fricción de Coulomb |
+| Endpoints | 7 (7 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 41 funciones en 2 archivos |
+| Pruebas del paquete | 52 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -21,10 +21,11 @@ Primer eslabón de la mecánica (#1238): reacciones de cuerpos rígidos planos u
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/estatica/armadura` | SolicitudArmadura | ResultadoArmadura | Fuerzas en las barras y reacciones de una armadura plana por el método de los nudos |
+| POST | `/estatica/armadura-espacial` | SolicitudArmadura3D | ResultadoArmadura3D | Armadura espacial por el método de los nudos: determinación 3j, reacciones, fuerzas y barras nulas |
 | POST | `/estatica/cable` | CableConcentradas \| CableParabolico \| CableCatenaria | ResultadoCable | Cables con cargas concentradas, carga uniforme horizontal (parábola) o peso propio (catenaria): tensión horizontal, tensiones máximas, geometría y longitud |
 | POST | `/estatica/cuerpo-3d` | SolicitudCuerpo3D | ResultadoCuerpo3D | Reacciones y determinación de un cuerpo rígido en el espacio (6 ecuaciones de equilibrio) |
 | POST | `/estatica/cuerpos-rigidos` | SolicitudCuerpos | ResultadoCuerpos | Reacciones, determinación (isostática, hiperestática, inestable) y diagramas N/V/M de cuerpos rígidos planos unidos por rótulas |
-| POST | `/estatica/friccion` | FriccionBloque \| FriccionBanda | ResultadoFriccion | Fricción seca: bloque que desliza o vuelca sobre un plano, y banda sobre tambor |
+| POST | `/estatica/friccion` | FriccionBloque \| FriccionBanda \| FriccionCuna | ResultadoFriccion | Fricción seca: bloque que desliza o vuelca sobre un plano, y banda sobre tambor |
 | POST | `/estatica/seccion` | SolicitudSeccion | ResultadoSeccion | Centroide, inercias centroidales, ejes principales, radios de giro y módulos de una sección compuesta |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
@@ -32,7 +33,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 ### Límites conocidos
 
 - Primer orden y cuerpos rígidos, sin material ni deformaciones; las hiperestáticas y los mecanismos se clasifican y se abstiene (hiperestáticas → /analisis).
-- Catenaria solo con apoyos a la misma altura; secciones sin comprobar huecos ni traslapes; armaduras y cables sin verificar resistencia, pandeo ni alargamiento.
+- Catenaria desnivelada solo con la longitud del cable dada; cuñas con fuerzas concurrentes (sin vuelco del bloque); secciones sin comprobar huecos ni traslapes; armaduras y cables sin verificar resistencia, pandeo ni alargamiento.
 
 ### Cómo correr las pruebas
 
