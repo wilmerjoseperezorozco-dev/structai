@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 202 |
-| Con esquema de salida declarado | 169 |
+| Endpoints (sin contar la copia en `/v1`) | 208 |
+| Con esquema de salida declarado | 175 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -41,7 +41,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Escombros | 2 | 2 |
 | Estática | 7 | 7 |
 | Exploración geotécnica | 2 | 2 |
-| Fluidos | 4 | 4 |
+| Fluidos | 10 | 10 |
 | GeoPot | 19 | 16 |
 | Geotecnia | 8 | 8 |
 | Gerencia | 11 | 11 |
@@ -237,10 +237,16 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/fluidos/aceleracion` | SolicitudAceleracion | ResultadoAceleracionMotor | Superficie libre y presión en un tanque con aceleración lineal o rotación, conservando el volumen |
+| POST | `/fluidos/codo` | SolicitudCodo | ResultadoCodoMotor | Fuerza de anclaje de un codo o reducción por cantidad de movimiento 2D, verificada en ejes girados |
 | POST | `/fluidos/compuerta` | FuerzaHidrostatica | ResultadoCompuertaMotor | Fuerza hidrostática y centro de presión sobre una compuerta rectangular vertical |
 | POST | `/fluidos/energia` | SolicitudEnergia | ResultadoEnergiaMotor | Presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad |
+| POST | `/fluidos/flotacion` | SolicitudFlotacion | ResultadoFlotacionMotor | Calado, metacentro y estabilidad inicial de un cajón flotante, verificados con el brazo adrizante exacto |
+| POST | `/fluidos/manometro` | SolicitudManometro | ResultadoManometroMotor | Presión al final de un manómetro de varios fluidos, verificada por el recorrido inverso |
 | POST | `/fluidos/momento` | SolicitudMomento | ResultadoMomentoMotor | Fuerza de la pared sobre el fluido por cantidad de movimiento 1D |
+| POST | `/fluidos/plano-inclinado` | SolicitudPlanoInclinado | ResultadoPlanoInclinadoMotor | Fuerza y centro de presión sobre una placa inclinada (rectángulo, círculo o triángulo), verificados por integración |
 | POST | `/fluidos/presion` | EstadoHidrostatico | ResultadoPresionMotor | Presión absoluta y manométrica a una profundidad en un líquido en reposo |
+| POST | `/fluidos/superficie-curva` | SolicitudSuperficieCurva | ResultadoSuperficieCurvaMotor | Fuerza sobre una compuerta de arco circular, con proyecciones verificadas por integración de la presión |
 
 ## GeoPot
 

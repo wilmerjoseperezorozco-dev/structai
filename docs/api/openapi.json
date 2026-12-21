@@ -22885,6 +22885,128 @@
     "title": "ResultadoAbrasionInput",
     "type": "object"
    },
+   "ResultadoAceleracion": {
+    "additionalProperties": false,
+    "properties": {
+     "derrama": {
+      "title": "Derrama",
+      "type": "boolean"
+     },
+     "fondo_descubierto": {
+      "title": "Fondo Descubierto",
+      "type": "boolean"
+     },
+     "nivel_maximo_m": {
+      "title": "Nivel Maximo M",
+      "type": "number"
+     },
+     "nivel_minimo_m": {
+      "title": "Nivel Minimo M",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "pendiente_superficie": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Lineal: dz/dx = −ax/(g + az)",
+      "title": "Pendiente Superficie"
+     },
+     "presion_maxima_fondo_pa": {
+      "title": "Presion Maxima Fondo Pa",
+      "type": "number"
+     },
+     "residuo_volumen": {
+      "title": "Residuo Volumen",
+      "type": "number"
+     },
+     "volumen_final_m3_por_m": {
+      "title": "Volumen Final M3 Por M",
+      "type": "number"
+     },
+     "volumen_inicial_m3_por_m": {
+      "description": "Por metro de ancho (lineal) o volumen total (rotación)",
+      "title": "Volumen Inicial M3 Por M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nivel_maximo_m",
+     "nivel_minimo_m",
+     "presion_maxima_fondo_pa",
+     "derrama",
+     "fondo_descubierto",
+     "volumen_inicial_m3_por_m",
+     "volumen_final_m3_por_m",
+     "residuo_volumen",
+     "pasos"
+    ],
+    "title": "ResultadoAceleracion",
+    "type": "object"
+   },
+   "ResultadoAceleracionMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoAceleracion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoAceleracionMotor",
+    "type": "object"
+   },
    "ResultadoArmadura": {
     "properties": {
      "advertencias": {
@@ -23559,6 +23681,111 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoCimentacion3D",
+    "type": "object"
+   },
+   "ResultadoCodo": {
+    "additionalProperties": false,
+    "properties": {
+     "fuerza_anclaje_n": {
+      "title": "Fuerza Anclaje N",
+      "type": "number"
+     },
+     "fuerza_anclaje_x_n": {
+      "description": "Del anclaje sobre el codo",
+      "title": "Fuerza Anclaje X N",
+      "type": "number"
+     },
+     "fuerza_anclaje_y_n": {
+      "title": "Fuerza Anclaje Y N",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "presion_salida_pa": {
+      "title": "Presion Salida Pa",
+      "type": "number"
+     },
+     "residuo_ejes_girados": {
+      "title": "Residuo Ejes Girados",
+      "type": "number"
+     },
+     "velocidad_entrada_m_s": {
+      "title": "Velocidad Entrada M S",
+      "type": "number"
+     },
+     "velocidad_salida_m_s": {
+      "title": "Velocidad Salida M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "velocidad_entrada_m_s",
+     "velocidad_salida_m_s",
+     "presion_salida_pa",
+     "fuerza_anclaje_x_n",
+     "fuerza_anclaje_y_n",
+     "fuerza_anclaje_n",
+     "residuo_ejes_girados",
+     "pasos"
+    ],
+    "title": "ResultadoCodo",
+    "type": "object"
+   },
+   "ResultadoCodoMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoCodo"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCodoMotor",
     "type": "object"
    },
    "ResultadoColumnaBiaxial": {
@@ -25706,6 +25933,122 @@
     "title": "ResultadoFlexotension",
     "type": "object"
    },
+   "ResultadoFlotacion": {
+    "additionalProperties": false,
+    "properties": {
+     "bm_m": {
+      "title": "Bm M",
+      "type": "number"
+     },
+     "brazo_adrizante_1grado_m": {
+      "description": "GZ de la sección escorada 1°, geometría exacta",
+      "title": "Brazo Adrizante 1Grado M",
+      "type": "number"
+     },
+     "calado_m": {
+      "title": "Calado M",
+      "type": "number"
+     },
+     "estable": {
+      "title": "Estable",
+      "type": "boolean"
+     },
+     "francobordo_m": {
+      "title": "Francobordo M",
+      "type": "number"
+     },
+     "gm_desde_gz_m": {
+      "description": "GZ/sen 1° − ½·BM·tan² 1° (costados verticales)",
+      "title": "Gm Desde Gz M",
+      "type": "number"
+     },
+     "gm_m": {
+      "title": "Gm M",
+      "type": "number"
+     },
+     "kb_m": {
+      "title": "Kb M",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     }
+    },
+    "required": [
+     "calado_m",
+     "francobordo_m",
+     "kb_m",
+     "bm_m",
+     "gm_m",
+     "estable",
+     "brazo_adrizante_1grado_m",
+     "gm_desde_gz_m",
+     "residuo_relativo",
+     "pasos"
+    ],
+    "title": "ResultadoFlotacion",
+    "type": "object"
+   },
+   "ResultadoFlotacionMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoFlotacion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoFlotacionMotor",
+    "type": "object"
+   },
    "ResultadoFriccion": {
     "properties": {
      "advertencias": {
@@ -26210,6 +26553,99 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoLosaUnaDireccion",
+    "type": "object"
+   },
+   "ResultadoManometro": {
+    "additionalProperties": false,
+    "properties": {
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "presion_a_recalculada_pa": {
+      "title": "Presion A Recalculada Pa",
+      "type": "number"
+     },
+     "presion_b_pa": {
+      "title": "Presion B Pa",
+      "type": "number"
+     },
+     "presiones_pa": {
+      "description": "En A y al final de cada tramo",
+      "items": {
+       "type": "number"
+      },
+      "title": "Presiones Pa",
+      "type": "array"
+     },
+     "residuo_pa": {
+      "title": "Residuo Pa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "presiones_pa",
+     "presion_b_pa",
+     "presion_a_recalculada_pa",
+     "residuo_pa",
+     "pasos"
+    ],
+    "title": "ResultadoManometro",
+    "type": "object"
+   },
+   "ResultadoManometroMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoManometro"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoManometroMotor",
     "type": "object"
    },
    "ResultadoMaterial": {
@@ -27107,6 +27543,126 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoPermeametroMotor",
+    "type": "object"
+   },
+   "ResultadoPlanoInclinado": {
+    "additionalProperties": false,
+    "properties": {
+     "area_m2": {
+      "title": "Area M2",
+      "type": "number"
+     },
+     "distancia_centro_presion_integrada_m": {
+      "title": "Distancia Centro Presion Integrada M",
+      "type": "number"
+     },
+     "distancia_centro_presion_m": {
+      "title": "Distancia Centro Presion M",
+      "type": "number"
+     },
+     "distancia_centroide_m": {
+      "description": "A lo largo del plano desde la superficie libre",
+      "title": "Distancia Centroide M",
+      "type": "number"
+     },
+     "fuerza_integrada_n": {
+      "title": "Fuerza Integrada N",
+      "type": "number"
+     },
+     "fuerza_n": {
+      "title": "Fuerza N",
+      "type": "number"
+     },
+     "inercia_centroidal_m4": {
+      "title": "Inercia Centroidal M4",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "profundidad_centro_presion_m": {
+      "title": "Profundidad Centro Presion M",
+      "type": "number"
+     },
+     "profundidad_centroide_m": {
+      "title": "Profundidad Centroide M",
+      "type": "number"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     }
+    },
+    "required": [
+     "area_m2",
+     "distancia_centroide_m",
+     "profundidad_centroide_m",
+     "inercia_centroidal_m4",
+     "fuerza_n",
+     "distancia_centro_presion_m",
+     "profundidad_centro_presion_m",
+     "fuerza_integrada_n",
+     "distancia_centro_presion_integrada_m",
+     "residuo_relativo",
+     "pasos"
+    ],
+    "title": "ResultadoPlanoInclinado",
+    "type": "object"
+   },
+   "ResultadoPlanoInclinadoMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoPlanoInclinado"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPlanoInclinadoMotor",
     "type": "object"
    },
    "ResultadoPorPisos": {
@@ -28016,6 +28572,120 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoSeccion",
+    "type": "object"
+   },
+   "ResultadoSuperficieCurva": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_resultante_grados": {
+      "title": "Angulo Resultante Grados",
+      "type": "number"
+     },
+     "fuerza_horizontal_n": {
+      "description": "+x: sobre la superficie",
+      "title": "Fuerza Horizontal N",
+      "type": "number"
+     },
+     "fuerza_horizontal_proyeccion_n": {
+      "description": "γ·hc·A de la proyección vertical",
+      "title": "Fuerza Horizontal Proyeccion N",
+      "type": "number"
+     },
+     "fuerza_resultante_n": {
+      "title": "Fuerza Resultante N",
+      "type": "number"
+     },
+     "fuerza_vertical_n": {
+      "description": "+z hacia arriba",
+      "title": "Fuerza Vertical N",
+      "type": "number"
+     },
+     "fuerza_vertical_volumen_n": {
+      "description": "γ·volumen entre el arco y la superficie libre (con signo)",
+      "title": "Fuerza Vertical Volumen N",
+      "type": "number"
+     },
+     "momento_respecto_centro_nm": {
+      "description": "~0: la presión es radial y la resultante pasa por el centro",
+      "title": "Momento Respecto Centro Nm",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     }
+    },
+    "required": [
+     "fuerza_horizontal_n",
+     "fuerza_vertical_n",
+     "fuerza_resultante_n",
+     "angulo_resultante_grados",
+     "fuerza_horizontal_proyeccion_n",
+     "fuerza_vertical_volumen_n",
+     "momento_respecto_centro_nm",
+     "residuo_relativo",
+     "pasos"
+    ],
+    "title": "ResultadoSuperficieCurva",
+    "type": "object"
+   },
+   "ResultadoSuperficieCurvaMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoSuperficieCurva"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoSuperficieCurvaMotor",
     "type": "object"
    },
    "ResultadoTablestaca": {
@@ -30874,6 +31544,110 @@
     "title": "SnapshotKPIResponse",
     "type": "object"
    },
+   "SolicitudAceleracion": {
+    "additionalProperties": false,
+    "properties": {
+     "aceleracion_horizontal_m_s2": {
+      "anyOf": [
+       {
+        "maximum": 50.0,
+        "minimum": -50.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Aceleracion Horizontal M S2"
+     },
+     "aceleracion_vertical_m_s2": {
+      "anyOf": [
+       {
+        "maximum": 50.0,
+        "minimum": -9.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "+ hacia arriba",
+      "title": "Aceleracion Vertical M S2"
+     },
+     "altura_tanque_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 200.0,
+      "title": "Altura Tanque M",
+      "type": "number"
+     },
+     "largo_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 200.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Lineal: longitud en la dirección de ax",
+      "title": "Largo M"
+     },
+     "profundidad_inicial_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 100.0,
+      "title": "Profundidad Inicial M",
+      "type": "number"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     },
+     "radio_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 100.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Rotación: tanque cilíndrico",
+      "title": "Radio M"
+     },
+     "tipo": {
+      "enum": [
+       "lineal",
+       "rotacion"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     },
+     "velocidad_angular_rad_s": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 500.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Velocidad Angular Rad S"
+     }
+    },
+    "required": [
+     "propiedades",
+     "tipo",
+     "profundidad_inicial_m",
+     "altura_tanque_m"
+    ],
+    "title": "SolicitudAceleracion",
+    "type": "object"
+   },
    "SolicitudAriete": {
     "additionalProperties": false,
     "properties": {
@@ -32173,6 +32947,80 @@
      "q_adm_kpa"
     ],
     "title": "SolicitudCimentacionEdificio3D",
+    "type": "object"
+   },
+   "SolicitudCodo": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_desvio_grados": {
+      "description": "Del flujo entre entrada (+x) y salida",
+      "maximum": 180.0,
+      "minimum": 0.0,
+      "title": "Angulo Desvio Grados",
+      "type": "number"
+     },
+     "caudal_m3_s": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Caudal M3 S",
+      "type": "number"
+     },
+     "diametro_entrada_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Diametro Entrada M",
+      "type": "number"
+     },
+     "diametro_salida_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Diametro Salida M",
+      "type": "number"
+     },
+     "diferencia_elevacion_m": {
+      "default": 0,
+      "description": "z2 − z1 (codo en plano vertical); 0 en planta",
+      "maximum": 20.0,
+      "minimum": -20.0,
+      "title": "Diferencia Elevacion M",
+      "type": "number"
+     },
+     "perdida_carga_m": {
+      "description": "h_L del codo, declarada",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Perdida Carga M",
+      "type": "number"
+     },
+     "peso_fluido_y_codo_n": {
+      "default": 0,
+      "description": "Solo si el codo está en un plano vertical",
+      "maximum": 1000000000.0,
+      "minimum": 0.0,
+      "title": "Peso Fluido Y Codo N",
+      "type": "number"
+     },
+     "presion_entrada_pa": {
+      "description": "Manométrica",
+      "maximum": 1000000000.0,
+      "minimum": -100000.0,
+      "title": "Presion Entrada Pa",
+      "type": "number"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     }
+    },
+    "required": [
+     "propiedades",
+     "caudal_m3_s",
+     "diametro_entrada_m",
+     "diametro_salida_m",
+     "presion_entrada_pa",
+     "angulo_desvio_grados",
+     "perdida_carga_m"
+    ],
+    "title": "SolicitudCodo",
     "type": "object"
    },
    "SolicitudColumnaBiaxial": {
@@ -34713,6 +35561,58 @@
     "title": "SolicitudFlexotension",
     "type": "object"
    },
+   "SolicitudFlotacion": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_centro_gravedad_m": {
+      "description": "KG: obligatoria (sin ella no hay estabilidad)",
+      "maximum": 200.0,
+      "minimum": 0.0,
+      "title": "Altura Centro Gravedad M",
+      "type": "number"
+     },
+     "eslora_m": {
+      "description": "Longitud del cajón (perpendicular a la sección escorada)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 500.0,
+      "title": "Eslora M",
+      "type": "number"
+     },
+     "manga_m": {
+      "description": "Ancho de la sección que se escora",
+      "exclusiveMinimum": 0.0,
+      "maximum": 200.0,
+      "title": "Manga M",
+      "type": "number"
+     },
+     "peso_n": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000000000.0,
+      "title": "Peso N",
+      "type": "number"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     },
+     "puntal_m": {
+      "description": "Altura del cajón",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100.0,
+      "title": "Puntal M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "propiedades",
+     "eslora_m",
+     "manga_m",
+     "puntal_m",
+     "peso_n",
+     "altura_centro_gravedad_m"
+    ],
+    "title": "SolicitudFlotacion",
+    "type": "object"
+   },
    "SolicitudHidraulicaApi": {
     "additionalProperties": false,
     "description": "La misma solicitud por JSON: sin modo estricto (los puntos llegan como listas) y sin campos extra.",
@@ -35520,6 +36420,47 @@
      "fy_mpa"
     ],
     "title": "SolicitudLosaUnaDireccion",
+    "type": "object"
+   },
+   "SolicitudManometro": {
+    "additionalProperties": false,
+    "properties": {
+     "fuente_propiedades": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Propiedades",
+      "type": "string"
+     },
+     "gravedad_m_s2": {
+      "maximum": 9.9,
+      "minimum": 9.7,
+      "title": "Gravedad M S2",
+      "type": "number"
+     },
+     "presion_a_pa": {
+      "description": "Manométrica o absoluta, la misma referencia en B",
+      "maximum": 1000000000.0,
+      "minimum": -100000.0,
+      "title": "Presion A Pa",
+      "type": "number"
+     },
+     "tramos": {
+      "items": {
+       "$ref": "#/components/schemas/TramoManometro"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Tramos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "presion_a_pa",
+     "tramos",
+     "gravedad_m_s2",
+     "fuente_propiedades"
+    ],
+    "title": "SolicitudManometro",
     "type": "object"
    },
    "SolicitudMaterial": {
@@ -36819,6 +37760,75 @@
      "reaccion_vertical_kn"
     ],
     "title": "SolicitudPilotes",
+    "type": "object"
+   },
+   "SolicitudPlanoInclinado": {
+    "additionalProperties": false,
+    "properties": {
+     "alto_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 500.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Rectángulo y triángulo, medido sobre el plano",
+      "title": "Alto M"
+     },
+     "ancho_m": {
+      "description": "Rectángulo y triángulo: base; círculo: diámetro",
+      "exclusiveMinimum": 0.0,
+      "maximum": 500.0,
+      "title": "Ancho M",
+      "type": "number"
+     },
+     "angulo_con_horizontal_grados": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 90.0,
+      "title": "Angulo Con Horizontal Grados",
+      "type": "number"
+     },
+     "distancia_borde_superior_m": {
+      "description": "Desde la superficie libre a lo largo del plano",
+      "maximum": 5000.0,
+      "minimum": 0.0,
+      "title": "Distancia Borde Superior M",
+      "type": "number"
+     },
+     "forma": {
+      "enum": [
+       "rectangulo",
+       "circulo",
+       "triangulo_vertice_arriba",
+       "triangulo_vertice_abajo"
+      ],
+      "title": "Forma",
+      "type": "string"
+     },
+     "presion_superficie_pa": {
+      "description": "Manométrica sobre la superficie libre",
+      "maximum": 1000000000.0,
+      "minimum": 0.0,
+      "title": "Presion Superficie Pa",
+      "type": "number"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     }
+    },
+    "required": [
+     "propiedades",
+     "forma",
+     "ancho_m",
+     "angulo_con_horizontal_grados",
+     "distancia_borde_superior_m",
+     "presion_superficie_pa"
+    ],
+    "title": "SolicitudPlanoInclinado",
     "type": "object"
    },
    "SolicitudPoligonal": {
@@ -38466,6 +39476,79 @@
      "partes"
     ],
     "title": "SolicitudSeccion",
+    "type": "object"
+   },
+   "SolicitudSuperficieCurva": {
+    "additionalProperties": false,
+    "properties": {
+     "ancho_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 500.0,
+      "title": "Ancho M",
+      "type": "number"
+     },
+     "angulo_final_grados": {
+      "maximum": 360.0,
+      "minimum": -360.0,
+      "title": "Angulo Final Grados",
+      "type": "number"
+     },
+     "angulo_inicial_grados": {
+      "description": "Desde +x, antihorario",
+      "maximum": 360.0,
+      "minimum": -360.0,
+      "title": "Angulo Inicial Grados",
+      "type": "number"
+     },
+     "centro_x_m": {
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Centro X M",
+      "type": "number"
+     },
+     "centro_z_m": {
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Centro Z M",
+      "type": "number"
+     },
+     "elevacion_superficie_libre_m": {
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Elevacion Superficie Libre M",
+      "type": "number"
+     },
+     "lado_fluido": {
+      "description": "concavo: el fluido está del lado del centro",
+      "enum": [
+       "concavo",
+       "convexo"
+      ],
+      "title": "Lado Fluido",
+      "type": "string"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     },
+     "radio_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 200.0,
+      "title": "Radio M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "propiedades",
+     "radio_m",
+     "ancho_m",
+     "centro_x_m",
+     "centro_z_m",
+     "angulo_inicial_grados",
+     "angulo_final_grados",
+     "elevacion_superficie_libre_m",
+     "lado_fluido"
+    ],
+    "title": "SolicitudSuperficieCurva",
     "type": "object"
    },
    "SolicitudTablestaca": {
@@ -40640,6 +41723,37 @@
      "giro_rad"
     ],
     "title": "TramoEjeSalida",
+    "type": "object"
+   },
+   "TramoManometro": {
+    "additionalProperties": false,
+    "properties": {
+     "cambio_elevacion_m": {
+      "description": "Δz del tramo al recorrer de A hacia B (+ sube)",
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Cambio Elevacion M",
+      "type": "number"
+     },
+     "densidad_kg_m3": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 20000.0,
+      "title": "Densidad Kg M3",
+      "type": "number"
+     },
+     "descripcion": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Descripcion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "densidad_kg_m3",
+     "cambio_elevacion_m",
+     "descripcion"
+    ],
+    "title": "TramoManometro",
     "type": "object"
    },
    "TramoOut": {
@@ -53156,6 +54270,88 @@
     ]
    }
   },
+  "/fluidos/aceleracion": {
+   "post": {
+    "operationId": "endpoint_aceleracion_fluidos_aceleracion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAceleracion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAceleracionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Superficie libre y presión en un tanque con aceleración lineal o rotación, conservando el volumen",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/fluidos/codo": {
+   "post": {
+    "operationId": "endpoint_codo_fluidos_codo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCodo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCodoMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza de anclaje de un codo o reducción por cantidad de movimiento 2D, verificada en ejes girados",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
   "/fluidos/compuerta": {
    "post": {
     "operationId": "endpoint_compuerta_fluidos_compuerta_post",
@@ -53238,6 +54434,88 @@
     ]
    }
   },
+  "/fluidos/flotacion": {
+   "post": {
+    "operationId": "endpoint_flotacion_fluidos_flotacion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudFlotacion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFlotacionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Calado, metacentro y estabilidad inicial de un cajón flotante, verificados con el brazo adrizante exacto",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/fluidos/manometro": {
+   "post": {
+    "operationId": "endpoint_manometro_fluidos_manometro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudManometro"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoManometroMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Presión al final de un manómetro de varios fluidos, verificada por el recorrido inverso",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
   "/fluidos/momento": {
    "post": {
     "operationId": "endpoint_momento_fluidos_momento_post",
@@ -53279,6 +54557,47 @@
     ]
    }
   },
+  "/fluidos/plano-inclinado": {
+   "post": {
+    "operationId": "endpoint_plano_inclinado_fluidos_plano_inclinado_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPlanoInclinado"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPlanoInclinadoMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza y centro de presión sobre una placa inclinada (rectángulo, círculo o triángulo), verificados por integración",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
   "/fluidos/presion": {
    "post": {
     "operationId": "endpoint_presion_fluidos_presion_post",
@@ -53315,6 +54634,47 @@
      }
     },
     "summary": "Presión absoluta y manométrica a una profundidad en un líquido en reposo",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/fluidos/superficie-curva": {
+   "post": {
+    "operationId": "endpoint_superficie_curva_fluidos_superficie_curva_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudSuperficieCurva"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoSuperficieCurvaMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza sobre una compuerta de arco circular, con proyecciones verificadas por integración de la presión",
     "tags": [
      "Fluidos"
     ]
@@ -60096,6 +61456,88 @@
     ]
    }
   },
+  "/v1/fluidos/aceleracion": {
+   "post": {
+    "operationId": "endpoint_aceleracion_v1_fluidos_aceleracion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAceleracion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAceleracionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Superficie libre y presión en un tanque con aceleración lineal o rotación, conservando el volumen",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/v1/fluidos/codo": {
+   "post": {
+    "operationId": "endpoint_codo_v1_fluidos_codo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCodo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCodoMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza de anclaje de un codo o reducción por cantidad de movimiento 2D, verificada en ejes girados",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
   "/v1/fluidos/compuerta": {
    "post": {
     "operationId": "endpoint_compuerta_v1_fluidos_compuerta_post",
@@ -60178,6 +61620,88 @@
     ]
    }
   },
+  "/v1/fluidos/flotacion": {
+   "post": {
+    "operationId": "endpoint_flotacion_v1_fluidos_flotacion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudFlotacion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFlotacionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Calado, metacentro y estabilidad inicial de un cajón flotante, verificados con el brazo adrizante exacto",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/v1/fluidos/manometro": {
+   "post": {
+    "operationId": "endpoint_manometro_v1_fluidos_manometro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudManometro"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoManometroMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Presión al final de un manómetro de varios fluidos, verificada por el recorrido inverso",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
   "/v1/fluidos/momento": {
    "post": {
     "operationId": "endpoint_momento_v1_fluidos_momento_post",
@@ -60219,6 +61743,47 @@
     ]
    }
   },
+  "/v1/fluidos/plano-inclinado": {
+   "post": {
+    "operationId": "endpoint_plano_inclinado_v1_fluidos_plano_inclinado_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPlanoInclinado"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPlanoInclinadoMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza y centro de presión sobre una placa inclinada (rectángulo, círculo o triángulo), verificados por integración",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
   "/v1/fluidos/presion": {
    "post": {
     "operationId": "endpoint_presion_v1_fluidos_presion_post",
@@ -60255,6 +61820,47 @@
      }
     },
     "summary": "Presión absoluta y manométrica a una profundidad en un líquido en reposo",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/v1/fluidos/superficie-curva": {
+   "post": {
+    "operationId": "endpoint_superficie_curva_v1_fluidos_superficie_curva_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudSuperficieCurva"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoSuperficieCurvaMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza sobre una compuerta de arco circular, con proyecciones verificadas por integración de la presión",
     "tags": [
      "Fluidos"
     ]
