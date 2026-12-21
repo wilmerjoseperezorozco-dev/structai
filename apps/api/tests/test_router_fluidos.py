@@ -62,3 +62,23 @@ def test_energia_y_momento(cliente):
 ])
 def test_422(cliente, ruta, datos):
     assert cliente.post(ruta, json=datos).status_code == 422
+
+
+def test_hidrostatica_completa_y_codo(cliente):
+    agua = {"densidad_kg_m3": 1000, "viscosidad_dinamica_pa_s": 0.001, "fuente_propiedades": "agua 20 °C",
+            "gravedad_m_s2": 9.81}
+    r = cliente.post("/fluidos/flotacion", json={"propiedades": agua, "eslora_m": 10, "manga_m": 4, "puntal_m": 2,
+                                                 "peso_n": 400000, "altura_centro_gravedad_m": 1.2})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["estable"] is True
+    r = cliente.post("/fluidos/plano-inclinado", json={"propiedades": agua, "forma": "rectangulo", "ancho_m": 2,
+                                                       "alto_m": 3, "angulo_con_horizontal_grados": 90,
+                                                       "distancia_borde_superior_m": 1, "presion_superficie_pa": 0})
+    assert r.status_code == 200 and abs(r.json()["valor"]["distancia_centro_presion_m"] - 2.8) < 1e-9
+    r = cliente.post("/fluidos/codo", json={"propiedades": agua, "caudal_m3_s": 0.1, "diametro_entrada_m": 0.2,
+                                            "diametro_salida_m": 0.2, "presion_entrada_pa": 200000,
+                                            "angulo_desvio_grados": 90, "perdida_carga_m": 0})
+    assert r.status_code == 200 and r.json()["valor"]["fuerza_anclaje_x_n"] < 0
+    hunde = {"propiedades": agua, "eslora_m": 10, "manga_m": 4, "puntal_m": 2, "peso_n": 900000,
+             "altura_centro_gravedad_m": 1}
+    assert cliente.post("/fluidos/flotacion", json=hunde).status_code == 422

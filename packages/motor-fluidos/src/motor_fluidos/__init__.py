@@ -1,4 +1,4 @@
-"""Mecánica de fluidos: base determinista F1 (#1242). Capa pública consumida por apps/api/routers/fluidos.py."""
+"""Mecánica de fluidos: base determinista F1 (#1242): hidrostática, energía y cantidad de movimiento. Capa pública consumida por apps/api/routers/fluidos.py."""
 
 from .calculos import (
     Continuidad,
@@ -26,6 +26,8 @@ from .contrato_api import (
     momento_contrato,
     presion_contrato,
 )
+from .contrato_api import (ResultadoManometroMotor, ResultadoPlanoInclinadoMotor, ResultadoSuperficieCurvaMotor, ResultadoFlotacionMotor, ResultadoAceleracionMotor, ResultadoCodoMotor, manometro_contrato, plano_inclinado_contrato, superficie_curva_contrato, flotacion_contrato, aceleracion_contrato, codo_contrato)  # noqa: E402
+from .hidrostatica import (SolicitudManometro, TramoManometro, SolicitudPlanoInclinado, SolicitudSuperficieCurva, SolicitudFlotacion, SolicitudAceleracion, SolicitudCodo)  # noqa: E402
 
 __all__ = [
     "Continuidad", "EstadoHidrostatico", "FuerzaHidrostatica", "PropiedadesFluido", "ResultadoCompuertaMotor",
@@ -33,4 +35,5 @@ __all__ = [
     "ResultadoMomento", "ResultadoMomentoMotor", "ResultadoPresionMotor", "SolicitudEnergia", "SolicitudMomento",
     "compuerta_contrato", "energia_contrato", "energia_entre_secciones", "fuerza_sobre_plano_vertical",
     "momento_contrato", "momento_lineal_1d", "presion_a_profundidad", "presion_contrato",
+    "ResultadoManometroMotor", "ResultadoPlanoInclinadoMotor", "ResultadoSuperficieCurvaMotor", "ResultadoFlotacionMotor", "ResultadoAceleracionMotor", "ResultadoCodoMotor", "manometro_contrato", "plano_inclinado_contrato", "superficie_curva_contrato", "flotacion_contrato", "aceleracion_contrato", "codo_contrato", "SolicitudManometro", "TramoManometro", "SolicitudPlanoInclinado", "SolicitudSuperficieCurva", "SolicitudFlotacion", "SolicitudAceleracion", "SolicitudCodo",
 ]
