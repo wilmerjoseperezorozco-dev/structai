@@ -49,8 +49,8 @@
     "Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal)"
    ],
    "estado": "con endpoint",
-   "endpoints": 5,
-   "endpoints_con_salida_declarada": 4,
+   "endpoints": 7,
+   "endpoints_con_salida_declarada": 6,
    "contrato_uniforme": true,
    "pruebas": 137,
    "despliegue_verificado": false,

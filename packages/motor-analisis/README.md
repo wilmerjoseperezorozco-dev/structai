@@ -10,7 +10,7 @@ Análisis por rigidez directa de pórticos 2D (con rótulas de extremo y diagram
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones); Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal) |
-| Endpoints | 5 (4 con salida declarada) |
+| Endpoints | 7 (6 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 137 funciones en 15 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -22,9 +22,11 @@ Análisis por rigidez directa de pórticos 2D (con rótulas de extremo y diagram
 |---|---|---|---|---|
 | POST | `/analisis/edificio-3d/espectral` | SolicitudEspectral3D | RespuestaEspectral3D | Edificio 3D por análisis dinámico elástico espectral (A.5.4): modos, ajuste A.5.4.5 y derivas |
 | POST | `/analisis/edificio-3d/fhe` | SolicitudEdificio3D | ResultadoFHE3D | Edificio 3D por fuerza horizontal equivalente: torsión accidental, irregularidad torsional y derivas |
+| POST | `/analisis/metodo-fuerzas` | SolicitudMetodoFuerzas | ResultadoMetodoFuerzas | Método de las fuerzas (flexibilidad) con las redundantes declaradas, verificado contra la rigidez directa |
 | POST | `/analisis/portico` | SolicitudPortico | ResultadoPortico | Pórtico plano por rigidez directa, con verificación de equilibrio global (ΣF = 0, ΣM = 0) |
 | POST | `/analisis/r-piso` | SolicitudRPiso | VerificacionRPiso | Indicador R_piso: ¿el diafragma rígido equivocará en 5 % o más? (CANDIDATA, tamizaje) |
 | GET | `/analisis/salud` | — | sin esquema | Salud |
+| POST | `/analisis/trabajo-virtual` | SolicitudTrabajoVirtual | ResultadoTrabajoVirtual | Desplazamiento o giro de un nudo por trabajo virtual (carga unitaria), con temperatura y errores de fabricación; verificado contra la rigidez directa y Castigliano |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 
