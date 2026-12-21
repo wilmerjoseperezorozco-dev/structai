@@ -274,3 +274,60 @@ def compuerta_fondo_contrato(s: SolicitudCompuertaFondo) -> ResultadoCompuertaFo
     return _env2(ResultadoCompuertaFondoMotor, v, _REF_M, "caudal en m³/s, longitudes en m, fuerzas en N",
                  "q = y₁y₂√(2g/(y₁ + y₂)), y₂ = Cc·a", ["Canal rectangular horizontal, compuerta plana vertical, sin pérdida "
                                                         "entre y₁ y la vena contraída."], adv)
+
+
+# ───────── propiedades del agua y F3: análisis dimensional y similitud ─────────
+from .agua import FUENTE, ResultadoAgua, SolicitudAgua, resolver_agua  # noqa: E402
+from .similitud import (ResultadoBuckingham, ResultadoSimilitud, SolicitudBuckingham, SolicitudSimilitud,  # noqa: E402
+                        resolver_buckingham, resolver_similitud)
+
+
+class ResultadoAguaMotor(ResultadoMotor):
+    valor: ResultadoAgua
+
+
+class ResultadoBuckinghamMotor(ResultadoMotor):
+    valor: ResultadoBuckingham
+
+
+class ResultadoSimilitudMotor(ResultadoMotor):
+    valor: ResultadoSimilitud
+
+
+def agua_contrato(s: SolicitudAgua) -> ResultadoAguaMotor:
+    return _env2(ResultadoAguaMotor, resolver_agua(s), FUENTE,
+                 "densidad en kg/m³, viscosidad en Pa·s y m²/s, presión en Pa, tensión en N/m",
+                 "ρ y μ a 0,1 MPa (SR6-08); pv (SR1-86); σ = 235,8·τ^1,256·(1 − 0,625τ) mN/m (R1-76)",
+                 ["Agua pura a 0,1 MPa: el agua de mar, residual o con sedimentos tiene otra densidad y viscosidad.",
+                  "La tensión superficial es la de la interfaz agua–vapor."], [])
+
+
+def buckingham_contrato(s: SolicitudBuckingham) -> ResultadoBuckinghamMotor:
+    v = resolver_buckingham(s)
+    adv = ["El teorema π no dice si faltan o sobran variables: eso depende de la física del problema."]
+    if v.variables_sin_grupo:
+        adv.append(f"{', '.join(v.variables_sin_grupo)} no entra en ningún grupo: no influye, o falta otra variable con "
+                   "la misma dimensión.")
+    if s.variables_repetidas is None:
+        adv.append("Las variables repetidas las eligió el motor por orden; otra elección da grupos equivalentes.")
+    return _env2(ResultadoBuckinghamMotor, v, "Teorema π de Buckingham (1914); sin norma", "adimensional",
+                 "Número de grupos = n − rango de la matriz dimensional", ["Dimensiones base M, L, T y Θ."], adv)
+
+
+def similitud_contrato(s: SolicitudSimilitud) -> ResultadoSimilitudMotor:
+    v = resolver_similitud(s)
+    adv = []
+    if s.criterio == "froude":
+        if s.escala_longitud > 1 and v.reynolds_modelo < 0.99 * v.reynolds_prototipo:
+            adv.append(f"Froude y Reynolds no se cumplen a la vez: el Re del modelo es {v.reynolds_modelo:.3g} y el del "
+                       f"prototipo {v.reynolds_prototipo:.3g}; la fricción no queda a escala.")
+        if v.reynolds_modelo < 1e4:
+            adv.append("Re del modelo menor que 10⁴: los efectos viscosos pueden falsear la medición.")
+        if not s.superficie_libre:
+            adv.append("Sin superficie libre suele gobernar Reynolds, no Froude.")
+    elif v.velocidad_modelo_m_s > 10 * s.velocidad_prototipo_m_s:
+        adv.append(f"El modelo exige {v.velocidad_modelo_m_s:.3g} m/s: revise que sea realizable y que no cavite.")
+    return _env2(ResultadoSimilitudMotor, v, "Similitud de Froude y Reynolds; sin norma",
+                 "escalas prototipo/modelo, velocidades en m/s, longitudes en m",
+                 "Froude: λv = √(λg·λ); Reynolds: λv = λν/λ", ["Similitud geométrica completa, sin distorsión vertical."],
+                 adv)

@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 213 |
-| Con esquema de salida declarado | 180 |
+| Endpoints (sin contar la copia en `/v1`) | 216 |
+| Con esquema de salida declarado | 183 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -41,7 +41,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Escombros | 2 | 2 |
 | Estática | 7 | 7 |
 | Exploración geotécnica | 2 | 2 |
-| Fluidos | 15 | 15 |
+| Fluidos | 18 | 18 |
 | GeoPot | 19 | 16 |
 | Geotecnia | 8 | 8 |
 | Gerencia | 11 | 11 |
@@ -238,6 +238,8 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/fluidos/aceleracion` | SolicitudAceleracion | ResultadoAceleracionMotor | Superficie libre y presión en un tanque con aceleración lineal o rotación, conservando el volumen |
+| POST | `/fluidos/agua` | SolicitudAgua | ResultadoAguaMotor | Densidad, viscosidad, tensión superficial y presión de vapor del agua por temperatura (IAPWS) |
+| POST | `/fluidos/buckingham` | SolicitudBuckingham | ResultadoBuckinghamMotor | Grupos adimensionales por el teorema π, verificados con un cambio de unidades |
 | POST | `/fluidos/codo` | SolicitudCodo | ResultadoCodoMotor | Fuerza de anclaje de un codo o reducción por cantidad de movimiento 2D, verificada en ejes girados |
 | POST | `/fluidos/compuerta` | FuerzaHidrostatica | ResultadoCompuertaMotor | Fuerza hidrostática y centro de presión sobre una compuerta rectangular vertical |
 | POST | `/fluidos/compuerta-fondo` | SolicitudCompuertaFondo | ResultadoCompuertaFondoMotor | Caudal y fuerza en una compuerta de fondo con descarga libre, con chequeo de ahogamiento |
@@ -249,6 +251,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/fluidos/orificio` | SolicitudOrificio | ResultadoOrificioMotor | Caudal por un orificio de pared libre o sumergido, comparado con la integral de la velocidad |
 | POST | `/fluidos/plano-inclinado` | SolicitudPlanoInclinado | ResultadoPlanoInclinadoMotor | Fuerza y centro de presión sobre una placa inclinada (rectángulo, círculo o triángulo), verificados por integración |
 | POST | `/fluidos/presion` | EstadoHidrostatico | ResultadoPresionMotor | Presión absoluta y manométrica a una profundidad en un líquido en reposo |
+| POST | `/fluidos/similitud` | SolicitudSimilitud | ResultadoSimilitudMotor | Escalas modelo–prototipo por Froude o Reynolds, con los dos números en ambos |
 | POST | `/fluidos/superficie-curva` | SolicitudSuperficieCurva | ResultadoSuperficieCurvaMotor | Fuerza sobre una compuerta de arco circular, con proyecciones verificadas por integración de la presión |
 | POST | `/fluidos/tuberia` | SolicitudTuberia | ResultadoTuberiaMotor | Pérdida, caudal o diámetro de una tubería por Darcy-Weisbach (laminar o Colebrook) con pérdidas menores, comparado con Hazen-Williams |
 | POST | `/fluidos/vertedero` | SolicitudVertedero | ResultadoVertederoMotor | Caudal de un vertedero rectangular, triangular o Cipolletti, verificado por integración |
