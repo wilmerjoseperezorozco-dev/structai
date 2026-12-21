@@ -5685,6 +5685,36 @@
     "title": "ConteoZonasDepartamento",
     "type": "object"
    },
+   "Continuidad": {
+    "additionalProperties": false,
+    "properties": {
+     "area_1_m2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000.0,
+      "title": "Area 1 M2",
+      "type": "number"
+     },
+     "area_2_m2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000.0,
+      "title": "Area 2 M2",
+      "type": "number"
+     },
+     "caudal_m3_s": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000.0,
+      "title": "Caudal M3 S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "caudal_m3_s",
+     "area_1_m2",
+     "area_2_m2"
+    ],
+    "title": "Continuidad",
+    "type": "object"
+   },
    "CorrelacionResponse": {
     "description": "Matriz de Pearson: cada KPI contra cpi, spi, qpi y ppi.",
     "properties": {
@@ -9813,6 +9843,33 @@
     "title": "EstadoGlobalLocal",
     "type": "object"
    },
+   "EstadoHidrostatico": {
+    "additionalProperties": false,
+    "properties": {
+     "presion_superficie_pa_abs": {
+      "maximum": 1000000000.0,
+      "minimum": 0.0,
+      "title": "Presion Superficie Pa Abs",
+      "type": "number"
+     },
+     "profundidad_m": {
+      "maximum": 11000.0,
+      "minimum": 0.0,
+      "title": "Profundidad M",
+      "type": "number"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     }
+    },
+    "required": [
+     "propiedades",
+     "profundidad_m",
+     "presion_superficie_pa_abs"
+    ],
+    "title": "EstadoHidrostatico",
+    "type": "object"
+   },
    "EstadoLateralTorsional": {
     "additionalProperties": false,
     "properties": {
@@ -11617,6 +11674,49 @@
      "estado"
     ],
     "title": "FuerzaBarra",
+    "type": "object"
+   },
+   "FuerzaHidrostatica": {
+    "additionalProperties": false,
+    "description": "Compuerta rectangular plana y vertical con su borde superior horizontal.",
+    "properties": {
+     "alto_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Alto M",
+      "type": "number"
+     },
+     "ancho_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Ancho M",
+      "type": "number"
+     },
+     "presion_superficie_diferencial_pa": {
+      "default": 0.0,
+      "description": "Presión sobre la superficie libre menos la de la cara posterior",
+      "maximum": 1000000000.0,
+      "minimum": 0.0,
+      "title": "Presion Superficie Diferencial Pa",
+      "type": "number"
+     },
+     "profundidad_borde_superior_m": {
+      "maximum": 11000.0,
+      "minimum": 0.0,
+      "title": "Profundidad Borde Superior M",
+      "type": "number"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     }
+    },
+    "required": [
+     "propiedades",
+     "ancho_m",
+     "alto_m",
+     "profundidad_borde_superior_m"
+    ],
+    "title": "FuerzaHidrostatica",
     "type": "object"
    },
    "FuerzaRotula": {
@@ -18413,6 +18513,46 @@
     "title": "ProjectSeriesRequest",
     "type": "object"
    },
+   "PropiedadesFluido": {
+    "additionalProperties": false,
+    "properties": {
+     "densidad_kg_m3": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 20000.0,
+      "title": "Densidad Kg M3",
+      "type": "number"
+     },
+     "fuente_propiedades": {
+      "description": "De dónde salen ρ y μ (tabla, temperatura, ensayo)",
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Propiedades",
+      "type": "string"
+     },
+     "gravedad_m_s2": {
+      "default": 9.80665,
+      "description": "Gravedad terrestre",
+      "maximum": 9.9,
+      "minimum": 9.7,
+      "title": "Gravedad M S2",
+      "type": "number"
+     },
+     "viscosidad_dinamica_pa_s": {
+      "description": "Se declara con su fuente; F1 no la usa en los balances",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Viscosidad Dinamica Pa S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "densidad_kg_m3",
+     "viscosidad_dinamica_pa_s",
+     "fuente_propiedades"
+    ],
+    "title": "PropiedadesFluido",
+    "type": "object"
+   },
    "ProporcionesM3": {
     "properties": {
      "agregado_fino_kg": {
@@ -21368,6 +21508,58 @@
     "title": "ResultadoCompresion",
     "type": "object"
    },
+   "ResultadoCompuertaMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoFuerzaHidrostatica"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCompuertaMotor",
+    "type": "object"
+   },
    "ResultadoConsolidacion": {
     "properties": {
      "advertencias": {
@@ -21948,6 +22140,130 @@
     "title": "ResultadoElementosCurva",
     "type": "object"
    },
+   "ResultadoEnergia": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_1_m": {
+      "title": "Carga 1 M",
+      "type": "number"
+     },
+     "carga_2_m": {
+      "title": "Carga 2 M",
+      "type": "number"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "perdida_carga_m": {
+      "title": "Perdida Carga M",
+      "type": "number"
+     },
+     "presion_2_pa_abs": {
+      "title": "Presion 2 Pa Abs",
+      "type": "number"
+     },
+     "residuo_continuidad_m3_s": {
+      "title": "Residuo Continuidad M3 S",
+      "type": "number"
+     },
+     "residuo_energia_m": {
+      "title": "Residuo Energia M",
+      "type": "number"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "tolerancia_residuo_m": {
+      "title": "Tolerancia Residuo M",
+      "type": "number"
+     },
+     "velocidad_1_m_s": {
+      "title": "Velocidad 1 M S",
+      "type": "number"
+     },
+     "velocidad_2_m_s": {
+      "title": "Velocidad 2 M S",
+      "type": "number"
+     },
+     "verificacion": {
+      "title": "Verificacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "velocidad_1_m_s",
+     "velocidad_2_m_s",
+     "presion_2_pa_abs",
+     "carga_1_m",
+     "carga_2_m",
+     "perdida_carga_m",
+     "residuo_energia_m",
+     "tolerancia_residuo_m",
+     "residuo_continuidad_m3_s",
+     "ecuacion",
+     "verificacion",
+     "supuestos"
+    ],
+    "title": "ResultadoEnergia",
+    "type": "object"
+   },
+   "ResultadoEnergiaMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoEnergia"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoEnergiaMotor",
+    "type": "object"
+   },
    "ResultadoEsfuerzos": {
     "properties": {
      "advertencias": {
@@ -22468,6 +22784,90 @@
     "title": "ResultadoFriccion",
     "type": "object"
    },
+   "ResultadoFuerzaHidrostatica": {
+    "additionalProperties": false,
+    "properties": {
+     "area_m2": {
+      "title": "Area M2",
+      "type": "number"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "fuerza_integrada_n": {
+      "description": "∫ p b dy por Gauss–Legendre (camino independiente)",
+      "title": "Fuerza Integrada N",
+      "type": "number"
+     },
+     "fuerza_normal_n": {
+      "title": "Fuerza Normal N",
+      "type": "number"
+     },
+     "profundidad_centro_presion_integrada_m": {
+      "description": "∫ p y b dy / ∫ p b dy por Gauss–Legendre",
+      "title": "Profundidad Centro Presion Integrada M",
+      "type": "number"
+     },
+     "profundidad_centro_presion_m": {
+      "title": "Profundidad Centro Presion M",
+      "type": "number"
+     },
+     "profundidad_centroide_m": {
+      "title": "Profundidad Centroide M",
+      "type": "number"
+     },
+     "residuo_fuerza_n": {
+      "title": "Residuo Fuerza N",
+      "type": "number"
+     },
+     "residuo_momento_nm": {
+      "title": "Residuo Momento Nm",
+      "type": "number"
+     },
+     "segundo_momento_area_centroidal_m4": {
+      "title": "Segundo Momento Area Centroidal M4",
+      "type": "number"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "tolerancia_residuo_n": {
+      "title": "Tolerancia Residuo N",
+      "type": "number"
+     },
+     "tolerancia_residuo_nm": {
+      "title": "Tolerancia Residuo Nm",
+      "type": "number"
+     },
+     "verificacion": {
+      "title": "Verificacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "area_m2",
+     "profundidad_centroide_m",
+     "segundo_momento_area_centroidal_m4",
+     "fuerza_normal_n",
+     "profundidad_centro_presion_m",
+     "fuerza_integrada_n",
+     "profundidad_centro_presion_integrada_m",
+     "residuo_fuerza_n",
+     "residuo_momento_nm",
+     "tolerancia_residuo_n",
+     "tolerancia_residuo_nm",
+     "ecuacion",
+     "verificacion",
+     "supuestos"
+    ],
+    "title": "ResultadoFuerzaHidrostatica",
+    "type": "object"
+   },
    "ResultadoHidraulica": {
     "properties": {
      "advertencias": {
@@ -22518,6 +22918,64 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoHidraulica",
+    "type": "object"
+   },
+   "ResultadoHidrostatico": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_m": {
+      "title": "Carga M",
+      "type": "number"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "presion_integrada_pa_abs": {
+      "description": "p₀ + ∫₀ʰ ρg dz por Gauss–Legendre (camino independiente)",
+      "title": "Presion Integrada Pa Abs",
+      "type": "number"
+     },
+     "presion_manometrica_pa": {
+      "title": "Presion Manometrica Pa",
+      "type": "number"
+     },
+     "presion_pa_abs": {
+      "title": "Presion Pa Abs",
+      "type": "number"
+     },
+     "residuo_equilibrio_pa": {
+      "title": "Residuo Equilibrio Pa",
+      "type": "number"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "tolerancia_residuo_pa": {
+      "title": "Tolerancia Residuo Pa",
+      "type": "number"
+     },
+     "verificacion": {
+      "title": "Verificacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "presion_pa_abs",
+     "presion_manometrica_pa",
+     "carga_m",
+     "presion_integrada_pa_abs",
+     "residuo_equilibrio_pa",
+     "tolerancia_residuo_pa",
+     "ecuacion",
+     "verificacion",
+     "supuestos"
+    ],
+    "title": "ResultadoHidrostatico",
     "type": "object"
    },
    "ResultadoLagunas": {
@@ -22778,6 +23236,122 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoModal3D",
+    "type": "object"
+   },
+   "ResultadoMomento": {
+    "additionalProperties": false,
+    "properties": {
+     "cambio_cantidad_movimiento_n": {
+      "title": "Cambio Cantidad Movimiento N",
+      "type": "number"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "flujo_entrada_n": {
+      "description": "ṁ·V₁, cantidad de movimiento que entra por unidad de tiempo",
+      "title": "Flujo Entrada N",
+      "type": "number"
+     },
+     "flujo_salida_n": {
+      "description": "ṁ·V₂, cantidad de movimiento que sale por unidad de tiempo",
+      "title": "Flujo Salida N",
+      "type": "number"
+     },
+     "fuerza_pared_sobre_fluido_n": {
+      "title": "Fuerza Pared Sobre Fluido N",
+      "type": "number"
+     },
+     "gasto_masico_kg_s": {
+      "title": "Gasto Masico Kg S",
+      "type": "number"
+     },
+     "residuo_balance_n": {
+      "title": "Residuo Balance N",
+      "type": "number"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "tolerancia_residuo_n": {
+      "title": "Tolerancia Residuo N",
+      "type": "number"
+     },
+     "verificacion": {
+      "title": "Verificacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "gasto_masico_kg_s",
+     "cambio_cantidad_movimiento_n",
+     "fuerza_pared_sobre_fluido_n",
+     "flujo_salida_n",
+     "flujo_entrada_n",
+     "residuo_balance_n",
+     "tolerancia_residuo_n",
+     "ecuacion",
+     "verificacion",
+     "supuestos"
+    ],
+    "title": "ResultadoMomento",
+    "type": "object"
+   },
+   "ResultadoMomentoMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoMomento"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoMomentoMotor",
     "type": "object"
    },
    "ResultadoMonteCarlo": {
@@ -23402,6 +23976,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoPortico",
+    "type": "object"
+   },
+   "ResultadoPresionMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoHidrostatico"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPresionMotor",
     "type": "object"
    },
    "ResultadoProgramacion": {
@@ -28606,6 +29232,52 @@
     "title": "SolicitudEje",
     "type": "object"
    },
+   "SolicitudEnergia": {
+    "additionalProperties": false,
+    "properties": {
+     "continuidad": {
+      "$ref": "#/components/schemas/Continuidad"
+     },
+     "elevacion_1_m": {
+      "maximum": 10000.0,
+      "minimum": -10000.0,
+      "title": "Elevacion 1 M",
+      "type": "number"
+     },
+     "elevacion_2_m": {
+      "maximum": 10000.0,
+      "minimum": -10000.0,
+      "title": "Elevacion 2 M",
+      "type": "number"
+     },
+     "perdida_carga_m": {
+      "description": "h_L declarada; el motor no supone pérdidas",
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Perdida Carga M",
+      "type": "number"
+     },
+     "presion_1_pa_abs": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000000.0,
+      "title": "Presion 1 Pa Abs",
+      "type": "number"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     }
+    },
+    "required": [
+     "propiedades",
+     "continuidad",
+     "presion_1_pa_abs",
+     "elevacion_1_m",
+     "elevacion_2_m",
+     "perdida_carga_m"
+    ],
+    "title": "SolicitudEnergia",
+    "type": "object"
+   },
    "SolicitudEsfuerzos": {
     "additionalProperties": false,
     "properties": {
@@ -30057,6 +30729,53 @@
      "puntos"
     ],
     "title": "SolicitudMaterial",
+    "type": "object"
+   },
+   "SolicitudMomento": {
+    "additionalProperties": false,
+    "properties": {
+     "caudal_m3_s": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000.0,
+      "title": "Caudal M3 S",
+      "type": "number"
+     },
+     "densidad_kg_m3": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 20000.0,
+      "title": "Densidad Kg M3",
+      "type": "number"
+     },
+     "fuerzas_no_pared_x_n": {
+      "description": "Suma de presiones en las secciones y peso en x (todo salvo la pared)",
+      "maximum": 1000000000000.0,
+      "minimum": -1000000000000.0,
+      "title": "Fuerzas No Pared X N",
+      "type": "number"
+     },
+     "velocidad_1_m_s": {
+      "description": "Media en la entrada, +x",
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Velocidad 1 M S",
+      "type": "number"
+     },
+     "velocidad_2_m_s": {
+      "description": "Media en la salida, +x",
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Velocidad 2 M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "densidad_kg_m3",
+     "caudal_m3_s",
+     "velocidad_1_m_s",
+     "velocidad_2_m_s",
+     "fuerzas_no_pared_x_n"
+    ],
+    "title": "SolicitudMomento",
     "type": "object"
    },
    "SolicitudMonteCarlo": {
@@ -44802,6 +45521,170 @@
     ]
    }
   },
+  "/fluidos/compuerta": {
+   "post": {
+    "operationId": "endpoint_compuerta_fluidos_compuerta_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FuerzaHidrostatica"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCompuertaMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza hidrostática y centro de presión sobre una compuerta rectangular vertical",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/fluidos/energia": {
+   "post": {
+    "operationId": "endpoint_energia_fluidos_energia_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEnergia"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEnergiaMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/fluidos/momento": {
+   "post": {
+    "operationId": "endpoint_momento_fluidos_momento_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudMomento"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMomentoMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza de la pared sobre el fluido por cantidad de movimiento 1D",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/fluidos/presion": {
+   "post": {
+    "operationId": "endpoint_presion_fluidos_presion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EstadoHidrostatico"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPresionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Presión absoluta y manométrica a una profundidad en un líquido en reposo",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
   "/geopot/espectro": {
    "post": {
     "operationId": "endpoint_espectro_geopot_espectro_post",
@@ -50628,6 +51511,170 @@
     "summary": "Salud",
     "tags": [
      "Exploración geotécnica"
+    ]
+   }
+  },
+  "/v1/fluidos/compuerta": {
+   "post": {
+    "operationId": "endpoint_compuerta_v1_fluidos_compuerta_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FuerzaHidrostatica"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCompuertaMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza hidrostática y centro de presión sobre una compuerta rectangular vertical",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/v1/fluidos/energia": {
+   "post": {
+    "operationId": "endpoint_energia_v1_fluidos_energia_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEnergia"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEnergiaMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/v1/fluidos/momento": {
+   "post": {
+    "operationId": "endpoint_momento_v1_fluidos_momento_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudMomento"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMomentoMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza de la pared sobre el fluido por cantidad de movimiento 1D",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/v1/fluidos/presion": {
+   "post": {
+    "operationId": "endpoint_presion_v1_fluidos_presion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EstadoHidrostatico"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPresionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Presión absoluta y manométrica a una profundidad en un líquido en reposo",
+    "tags": [
+     "Fluidos"
     ]
    }
   },
