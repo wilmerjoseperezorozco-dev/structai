@@ -1,13 +1,15 @@
 """Armaduras espaciales (#1238, cierre): entradas y salidas tipadas."""
 from __future__ import annotations
 
-from typing import List, Literal, Optional
+from typing import Annotated, List, Literal, Optional
 
 from pydantic import Field, model_validator
 
 from .schemas import (Abstencion, Barra, Determinacion, FuerzaBarra, MagnitudFinita, ResultadoMotor, _Entrada,
                       _Salida)
 from .schemas_f3 import Equilibrio3D, Vector
+
+CARGA_MAX_KN = 1e6      # tope de robustez de la entrada, no un límite físico
 
 
 class ApoyoNudo3D(_Entrada):
@@ -29,9 +31,9 @@ class ApoyoNudo3D(_Entrada):
 
 class CargaNudo3D(_Entrada):
     nudo: int = Field(..., ge=0)
-    fx_kn: MagnitudFinita
-    fy_kn: MagnitudFinita
-    fz_kn: MagnitudFinita
+    fx_kn: Annotated[MagnitudFinita, Field(ge=-CARGA_MAX_KN, le=CARGA_MAX_KN)]
+    fy_kn: Annotated[MagnitudFinita, Field(ge=-CARGA_MAX_KN, le=CARGA_MAX_KN)]
+    fz_kn: Annotated[MagnitudFinita, Field(ge=-CARGA_MAX_KN, le=CARGA_MAX_KN)]
 
 
 class SolicitudArmadura3D(_Entrada):
