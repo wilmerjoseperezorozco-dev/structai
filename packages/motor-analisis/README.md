@@ -4,15 +4,15 @@
 
 ## Análisis estructural matricial
 
-Análisis por rigidez directa de pórticos 2D (con rótulas de extremo y diagramas N, V, M y deformada) y 3D con diafragma rígido; fuerza horizontal equivalente 3D con torsión, derivas, combinaciones y envolventes; desplazamientos por trabajo virtual con temperatura y errores de fabricación, verificados contra la rigidez y Castigliano, y método de las fuerzas con redundantes declaradas verificado contra la rigidez (#1240 F2).
+Análisis por rigidez directa de pórticos 2D (con rótulas de extremo y diagramas N, V, M y deformada) y 3D con diafragma rígido; fuerza horizontal equivalente 3D con torsión, derivas, combinaciones y envolventes; desplazamientos por trabajo virtual con temperatura y errores de fabricación, verificados contra la rigidez y Castigliano, y método de las fuerzas con redundantes declaradas verificado contra la rigidez (#1240 F2); Cross y pendiente-deflexión en pórticos sin ladeo, y líneas de influencia de vigas continuas con carga móvil declarada, verificadas por Müller-Breslau o equilibrio (#1240 F3).
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones); Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal) |
-| Endpoints | 7 (6 con salida declarada) |
+| Endpoints | 9 (8 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 137 funciones en 15 archivos |
+| Pruebas del paquete | 145 funciones en 16 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -20,8 +20,10 @@ Análisis por rigidez directa de pórticos 2D (con rótulas de extremo y diagram
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/analisis/cross` | SolicitudCross | ResultadoCross | Distribución de momentos de Cross y pendiente-deflexión en pórticos sin ladeo, verificados contra la rigidez directa |
 | POST | `/analisis/edificio-3d/espectral` | SolicitudEspectral3D | RespuestaEspectral3D | Edificio 3D por análisis dinámico elástico espectral (A.5.4): modos, ajuste A.5.4.5 y derivas |
 | POST | `/analisis/edificio-3d/fhe` | SolicitudEdificio3D | ResultadoFHE3D | Edificio 3D por fuerza horizontal equivalente: torsión accidental, irregularidad torsional y derivas |
+| POST | `/analisis/lineas-influencia` | SolicitudInfluencia | ResultadoInfluencia | Líneas de influencia de reacciones, cortante y momento en vigas continuas, con carga móvil declarada; verificadas por Müller-Breslau o equilibrio |
 | POST | `/analisis/metodo-fuerzas` | SolicitudMetodoFuerzas | ResultadoMetodoFuerzas | Método de las fuerzas (flexibilidad) con las redundantes declaradas, verificado contra la rigidez directa |
 | POST | `/analisis/portico` | SolicitudPortico | ResultadoPortico | Pórtico plano por rigidez directa, con verificación de equilibrio global (ΣF = 0, ΣM = 0) |
 | POST | `/analisis/r-piso` | SolicitudRPiso | VerificacionRPiso | Indicador R_piso: ¿el diafragma rígido equivocará en 5 % o más? (CANDIDATA, tamizaje) |
@@ -32,6 +34,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 ### Límites conocidos
 
+- Cross y pendiente-deflexión solo sin ladeo (se abstiene si algún nudo puede trasladarse); líneas de influencia solo en vigas continuas rectas de hasta 60 elementos; la carga móvil la declara quien llama, sin impacto ni carril de CCP-14.
 - Método de las fuerzas solo hasta grado 6 y con redundantes que sean reacciones de apoyo; sin asentamientos. Trabajo virtual sin deformación por cortante.
 - Indicador R_piso del diafragma rígido (src/diafragma_r_piso.py, #642): CANDIDATA, solo plantas regulares con al menos dos líneas de muros por dirección; en plantas irregulares se abstiene (E3 NO PASA, #644); umbral validado solo en edificios simulados.
 

@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 191 |
-| Con esquema de salida declarado | 158 |
+| Endpoints (sin contar la copia en `/v1`) | 193 |
+| Con esquema de salida declarado | 160 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -28,7 +28,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | APU | 5 | 3 |
 | Acero formado en frío | 9 | 9 |
 | Admin | 2 | 0 |
-| Análisis estructural | 7 | 6 |
+| Análisis estructural | 9 | 8 |
 | AquAI | 19 | 19 |
 | Cargas | 3 | 3 |
 | Concreto y excavación | 15 | 12 |
@@ -96,8 +96,10 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/analisis/cross` | SolicitudCross | ResultadoCross | Distribución de momentos de Cross y pendiente-deflexión en pórticos sin ladeo, verificados contra la rigidez directa |
 | POST | `/analisis/edificio-3d/espectral` | SolicitudEspectral3D | RespuestaEspectral3D | Edificio 3D por análisis dinámico elástico espectral (A.5.4): modos, ajuste A.5.4.5 y derivas |
 | POST | `/analisis/edificio-3d/fhe` | SolicitudEdificio3D | ResultadoFHE3D | Edificio 3D por fuerza horizontal equivalente: torsión accidental, irregularidad torsional y derivas |
+| POST | `/analisis/lineas-influencia` | SolicitudInfluencia | ResultadoInfluencia | Líneas de influencia de reacciones, cortante y momento en vigas continuas, con carga móvil declarada; verificadas por Müller-Breslau o equilibrio |
 | POST | `/analisis/metodo-fuerzas` | SolicitudMetodoFuerzas | ResultadoMetodoFuerzas | Método de las fuerzas (flexibilidad) con las redundantes declaradas, verificado contra la rigidez directa |
 | POST | `/analisis/portico` | SolicitudPortico | ResultadoPortico | Pórtico plano por rigidez directa, con verificación de equilibrio global (ΣF = 0, ΣM = 0) |
 | POST | `/analisis/r-piso` | SolicitudRPiso | VerificacionRPiso | Indicador R_piso: ¿el diafragma rígido equivocará en 5 % o más? (CANDIDATA, tamizaje) |
