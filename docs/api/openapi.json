@@ -20369,6 +20369,15 @@
    "ResistenciaAceroF253": {
     "additionalProperties": false,
     "properties": {
+     "alcance": {
+      "description": "resistencia_de_diseno: F.2.5.3 es el único estado límite aplicable (tubular sin elementos esbeltos, Tabla F.2.5.1-1); si no, φcPn es solo el pandeo por flexión y puede no ser el menor (F.2.5.1)",
+      "enum": [
+       "resistencia_de_diseno",
+       "solo_pandeo_por_flexion"
+      ],
+      "title": "Alcance",
+      "type": "string"
+     },
      "cumple": {
       "anyOf": [
        {
@@ -20378,7 +20387,7 @@
         "type": "null"
        }
       ],
-      "description": "Pu ≤ φPn, si se declaró p_kn como carga mayorada",
+      "description": "Pu ≤ φcPn; solo con alcance = resistencia_de_diseno y p_kn mayorada",
       "title": "Cumple"
      },
      "ecuacion": {
@@ -20388,6 +20397,14 @@
       ],
       "title": "Ecuacion",
       "type": "string"
+     },
+     "estados_limite_sin_verificar": {
+      "description": "Estados límite de la Tabla F.2.5.1-1 que no se calcularon",
+      "items": {
+       "type": "string"
+      },
+      "title": "Estados Limite Sin Verificar",
+      "type": "array"
      },
      "fcr_mpa": {
       "title": "Fcr Mpa",
@@ -20402,6 +20419,17 @@
       "description": "4,71·√(E/Fy)",
       "title": "Limite Esbeltez",
       "type": "number"
+     },
+     "motivo_sin_veredicto": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motivo Sin Veredicto"
      },
      "phi_c": {
       "description": "φc = 0,90 (F.2.5.1)",
@@ -20426,7 +20454,9 @@
      "fcr_mpa",
      "pn_kn",
      "phi_c",
-     "phi_pn_kn"
+     "phi_pn_kn",
+     "alcance",
+     "estados_limite_sin_verificar"
     ],
     "title": "ResistenciaAceroF253",
     "type": "object"
@@ -30226,10 +30256,30 @@
       "title": "E Mpa",
       "type": "number"
      },
+     "elementos_esbeltos": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Acero: si la sección tiene elementos esbeltos (Tabla F.2.4.1a), declarado por el usuario",
+      "title": "Elementos Esbeltos"
+     },
      "fy_mpa": {
-      "exclusiveMinimum": 0.0,
-      "title": "Fy Mpa",
-      "type": "number"
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Obligatorio en generico y acero (Johnson, F.2.5.3); no se usa en concreto",
+      "title": "Fy Mpa"
      },
      "g_a": {
       "anyOf": [
@@ -30320,6 +30370,12 @@
       "description": "Momento de primer orden (viga-columna)",
       "title": "Momento Knm"
      },
+     "p_es_mayorada": {
+      "default": false,
+      "description": "Acero: True si p_kn es Pu de una combinación mayorada (B.2.4); solo así se da el veredicto Pu ≤ φcPn",
+      "title": "P Es Mayorada",
+      "type": "boolean"
+     },
      "p_kn": {
       "anyOf": [
        {
@@ -30330,13 +30386,35 @@
         "type": "null"
        }
       ],
-      "description": "Compresión aplicada",
+      "description": "Compresión aplicada (en acero, con p_es_mayorada = true es Pu)",
       "title": "P Kn"
+     },
+     "seccion_acero": {
+      "anyOf": [
+       {
+        "enum": [
+         "tubular_rectangular",
+         "tubular_circular",
+         "i_doble_simetria",
+         "i_simetria_simple",
+         "canal",
+         "t",
+         "angulo_doble",
+         "angulo_sencillo",
+         "otra"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Acero: forma de la sección (Tabla F.2.5.1-1). F.2.5.3 cubre solo el pandeo por flexión: es la resistencia completa únicamente en tubulares sin elementos esbeltos",
+      "title": "Seccion Acero"
      }
     },
     "required": [
      "e_mpa",
-     "fy_mpa",
      "area_mm2",
      "inercia_mm4",
      "longitud_m"
@@ -38466,8 +38544,16 @@
       ]
      },
      "carga_critica_kn": {
-      "title": "Carga Critica Kn",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Carga crítica teórica Euler/Johnson; None en concreto",
+      "title": "Carga Critica Kn"
      },
      "criterio_k": {
       "title": "Criterio K",
@@ -38514,12 +38600,27 @@
       ]
      },
      "esbeltez_transicion": {
-      "title": "Esbeltez Transicion",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "π√(2E/fy); None en concreto",
+      "title": "Esbeltez Transicion"
      },
      "esfuerzo_critico_mpa": {
-      "title": "Esfuerzo Critico Mpa",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Esfuerzo Critico Mpa"
      },
      "excede_esbeltez_200": {
       "title": "Excede Esbeltez 200",
@@ -38600,12 +38701,20 @@
       "type": "number"
      },
      "regimen": {
-      "enum": [
-       "euler",
-       "johnson"
+      "anyOf": [
+       {
+        "enum": [
+         "euler",
+         "johnson"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
       ],
-      "title": "Regimen",
-      "type": "string"
+      "description": "Teoría de columna perfecta; None en concreto (no aplica a la NSR-10 C.10.10)",
+      "title": "Regimen"
      },
      "resistencia_acero": {
       "anyOf": [
@@ -38634,11 +38743,7 @@
      "criterio_k",
      "radio_giro_mm",
      "esbeltez",
-     "esbeltez_transicion",
      "excede_esbeltez_200",
-     "regimen",
-     "esfuerzo_critico_mpa",
-     "carga_critica_kn",
      "pasos"
     ],
     "title": "ValorPandeo",
