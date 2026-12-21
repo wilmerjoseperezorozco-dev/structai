@@ -30,10 +30,15 @@ REC_CONTRA_SUELO_MM = 75.0      # C.7.7.1(a): concreto colocado contra el suelo 
 LDC_MINIMO_MM = 200.0           # C.12.3.1
 
 SUPUESTOS_CARTILLA = (
-    "Vigas: barras superiores e inferiores corridas de cara exterior a cara exterior del pórtico (menos el recubrimiento), "
-    "con gancho estándar de 90° en los dos extremos (C.7.1.2: 12db; doblado de la Tabla C.7.2). No se cortan bastones por "
-    "momento: del lado conservador en peso. Los empalmes de las barras largas los ubica el despiece.",
-    "Columnas: traslapo clase B en tracción (C.12.15.1), con el mayor de los dos diámetros que se empalman. En DES, el "
+    "Traslapos de columna: ℓd de C.12.2.2 con la fila de buenas condiciones solo cuando la geometría la demuestra "
+    "(separación libre entre empalmes ≥ db contando las dos barras lado a lado, recubrimiento libre ≥ db y los estribos "
+    "mínimos que impone el diseño de la columna); si no, la fila de otros casos (#1300).",
+    "Vigas: las barras continuas van de cara exterior a cara exterior del pórtico (menos el recubrimiento), con gancho "
+    "estándar de 90° en los extremos (C.7.1.2: 12db; doblado de la Tabla C.7.2); el resto se corta en bastones por la "
+    "envolvente de momentos (#1294; con bastones=False, todas corridas). Los empalmes de las barras largas los ubica el "
+    "despiece.",
+    "Columnas: traslapo clase B en tracción (C.12.15.1); entre diámetros distintos, el mayor entre ℓd de la barra mayor y "
+    "el traslapo de la menor (C.12.15.3). En DES, el "
     "traslapo empieza a hp/4 sobre la losa, dentro de la mitad central (C.21.6.3.2); en DMO y DMI, sobre la losa. En el "
     "último piso la barra termina en el nudo con gancho de 90° bajo el recubrimiento. Si el piso de arriba tiene menos "
     "barras, todas las de abajo se prolongan el traslapo (del lado conservador en peso).",
@@ -94,14 +99,49 @@ def ldc_mm(dia: str, fc: float, fy: float) -> float:
     return max(0.24 * fy / math.sqrt(fc) * db, 0.043 * fy * db, LDC_MINIMO_MM)
 
 
-def _traslapo_mm(dias: tuple[str, ...], fc: float, fy: float) -> float:
+def _traslapo_mm(dias: tuple[str, ...], fc: float, fy: float, buenas_condiciones: bool = False) -> float:
     """Traslapo clase B en tracción. Entre barras de diámetro distinto, C.12.15.3: el mayor entre ℓd de la barra mayor y
-    el traslapo de la menor (antes se tomaba 1,3·ℓd de la mayor, #1300)."""
+    el traslapo de la menor (antes se tomaba 1,3·ℓd de la mayor, #1300). `buenas_condiciones`: primera fila de C.12.2.2,
+    solo si `condiciones_ld_columna` la demuestra."""
+    bc = buenas_condiciones
     if len(set(dias)) == 1:
-        return _fig.traslapo_traccion_mm(dias[0], fc, fy, "B")
+        return _fig.traslapo_traccion_mm(dias[0], fc, fy, "B", bc)
     mayor = max(dias, key=_fig._db)
     menor = min(dias, key=_fig._db)
-    return max(_fig.longitud_desarrollo_traccion_mm(mayor, fc, fy), _fig.traslapo_traccion_mm(menor, fc, fy, "B"))
+    return max(_fig.longitud_desarrollo_traccion_mm(mayor, fc, fy, bc), _fig.traslapo_traccion_mm(menor, fc, fy, "B", bc))
+
+
+@dataclass(frozen=True)
+class CondicionesLd:
+    buenas: bool
+    separacion_libre_mm: float
+    recubrimiento_libre_mm: float
+    db_mayor_mm: float
+    fila: str                      # "espaciamiento ≥ db con estribos mínimos", "espaciamiento ≥ 2db" u "otros casos"
+
+
+def condiciones_ld_columna(columnas: tuple, lados_mm: tuple[float, ...], recubrimiento_mm: float) -> CondicionesLd:
+    """C.12.2.2 para el traslapo de las barras de columna (#1300). Se demuestra con la geometría, no se supone:
+
+    - separación libre entre empalmes adyacentes: las dos barras del traslapo se cuentan lado a lado sobre la cara (lado
+      seguro), con la menor separación centro a centro de las columnas que se empalman: s − db₁ − db₂;
+    - recubrimiento libre de la barra longitudinal: recubrimiento al estribo + diámetro del estribo;
+    - estribos a lo largo de ℓd no menores que el mínimo del Título C: los impone el motor de columnas (C.7.10.5, C.21.3.5
+      o C.21.6.4) en toda la altura del diseño.
+    Primera fila si separación ≥ db y recubrimiento ≥ db (con esos estribos); segunda si separación ≥ 2db; si no, 'otros'."""
+    dbs = [_fig._db(c.dia) for c in columnas]
+    db = max(dbs)
+    db_sum = dbs[0] + dbs[-1] if len(dbs) > 1 else 2 * dbs[0]
+    seps = []
+    for c, lado in zip(columnas, lados_mm):
+        d_borde = recubrimiento_mm + _fig._db(c.estribo) + _fig._db(c.dia) / 2
+        seps.append((lado - 2 * d_borde) / (c.n_cara - 1))
+    libre = min(seps) - db_sum
+    rec_libre = recubrimiento_mm + min(_fig._db(c.estribo) for c in columnas)
+    if rec_libre + 1e-9 >= db and libre + 1e-9 >= db:
+        fila = "espaciamiento ≥ 2db" if libre + 1e-9 >= 2 * db else "espaciamiento ≥ db con estribos mínimos"
+        return CondicionesLd(True, libre, rec_libre, db, fila)
+    return CondicionesLd(False, libre, rec_libre, db, "otros casos")
 
 
 def inicio_traslapo_mm(nivel: str, hp_mm: float) -> float:
@@ -146,7 +186,8 @@ def arranque(p: _dp.ProyectoPortico, piso1, fc_mpa: float, altura_cimentacion_mm
         raise ArranqueNoCabe(dc.dia, altura_cimentacion_mm, h_min, ldh, ldc)
     emb = (altura_cimentacion_mm if altura_cimentacion_mm is not None else h_min) - REC_CONTRA_SUELO_MM
     hp = p.alturas_piso_m[0] * 1000.0
-    lap = _fig.traslapo_traccion_mm(dc.dia, fc_mpa, p.fy_mpa, "B")
+    cond = condiciones_ld_columna((dc,), (piso1.seccion.c,), p.recubrimiento_mm)
+    lap = _traslapo_mm((dc.dia,), fc_mpa, p.fy_mpa, cond.buenas)
     _verificar_mitad_central(dc.nivel, hp, lap, 1, (dc.dia,))
     return Arranque(barra=dc.dia, embebido_mm=emb, ldh_mm=ldh, ldc_mm=ldc, tramo_recto_mm=emb - radio_mas_db,
                     altura_minima_cimentacion_mm=h_min, altura_cimentacion_mm=altura_cimentacion_mm,
@@ -182,10 +223,11 @@ def cartilla(p: _dp.ProyectoPortico, pisos, fc_mpa: float, altura_cimentacion_mm
         if j + 1 < n:
             arriba = pisos[j + 1].columna
             hp_sup = p.alturas_piso_m[j + 1] * 1000.0
-            lap = _traslapo_mm((dc.dia, arriba.dia), fc_mpa, p.fy_mpa)
+            cond = condiciones_ld_columna((dc, arriba), (c, pisos[j + 1].seccion.c), rec)
+            lap = _traslapo_mm((dc.dia, arriba.dia), fc_mpa, p.fy_mpa, cond.buenas)
             _verificar_mitad_central(arriba.nivel, hp_sup, lap, k + 1, (dc.dia, arriba.dia))
             fig_l = _fig.barra_recta(dc.dia, (hp - z0 + inicio_traslapo_mm(arriba.nivel, hp_sup) + lap) / 1000.0)
-            norma_l = "C.12.15.1, C.21.6.3.2"
+            norma_l = "C.12.15.1, " + ("C.12.2.2 (" + cond.fila + "), " if cond.buenas else "") + "C.21.6.3.2"
         else:
             fig_l = _fig.barra_L(dc.dia, (hp - z0 - rec) / 1000.0, pierna_gancho_90_m(dc.dia))
             norma_l = "C.7.1.2, C.12.5"
