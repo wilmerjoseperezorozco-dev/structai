@@ -10,9 +10,9 @@ Encadena motores en cascada (análisis, concreto, geotecnia, APU) y busca el dis
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 (vía los motores que encadena) |
-| Endpoints | 6 (3 con salida declarada) |
+| Endpoints | 7 (4 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 247 funciones en 29 archivos |
+| Pruebas del paquete | 298 funciones en 31 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -25,6 +25,7 @@ Encadena motores en cascada (análisis, concreto, geotecnia, APU) y busca el dis
 | POST | `/orquestador/portico-integral` | SolicitudDisenoIntegral | sin esquema | Diseño integral de pórtico: mínimo costo sobre una rejilla acotada |
 | POST | `/orquestador/portico-pareto` | SolicitudParetoPortico | sin esquema | Optimizador de pórtico: frontera de Pareto exacta (costo, acero, concreto, CO₂e, deriva, D/C) |
 | POST | `/orquestador/portico-por-pisos` | SolicitudPorPisos | ResultadoPorPisos | Pórtico con secciones por piso (MILP + verificación exacta): solución factible acotada, no óptimo global |
+| POST | `/orquestador/portico-punta-a-punta` | SolicitudPuntaAPunta | ResultadoPuntaAPunta | Pórtico de punta a punta: diseño por pisos, equilibrio del pórtico final, cartilla de hierros y despiece |
 | GET | `/orquestador/salud` | — | sin esquema | Salud |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).

@@ -76,6 +76,7 @@ class ProyectoPortico:
     factor_deriva_fisurada: float = 1.0         # 0,7 solo si se quiere usar el permiso de A.6.4.1.1 (por defecto conservador)
     preseleccion: Optional[int] = None          # None = diseño exacto de todas; K = recorrer por proxy hasta reunir K diseños factibles
     factor_precio_barra_grande: float = 1.0     # #460 F4: multiplica el precio del acero longitudinal de #9 en adelante
+    empalme_mecanico_columnas: bool = False    # #1300: en DES, empalme mecánico tipo 2 (C.21.1.6) donde el traslapo no cabe en la mitad central
     traslapo_columnas: bool = True              # #460: un traslapo clase B en tracción por barra y por piso en el costo (por defecto desde la decisión de Wilmer, 2026-12-04)
     mano_obra_acero: Optional[object] = None    # #528 F1: motor-apu `ManoObraAcero` (destajo COP/kg o jornal kg/día) sumada a la cuadrilla por ml; None = solo la cuadrilla por ml
     items_obra: Optional[object] = None         # #528 F2: motor-apu `ItemsObra` (formaleta m², concreto m³, acero kg); None = cuadrilla por ml
