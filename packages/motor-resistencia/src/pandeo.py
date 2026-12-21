@@ -1,9 +1,13 @@
 """Pandeo de columnas (#1239) enlazado con motor-deformacion (column_theory: Euler y parábola de Johnson).
 
 K por cuatro criterios (ver longitud_efectiva.py). Con material_columna:
-- acero: resistencia nominal Pn = Fcr·Ag y de diseño φc·Pn (NSR-10 F.2.5.1 y F.2.5.3), que incluye el efecto de
-  esfuerzos residuales y de la falta de rectitud inicial; por eso queda por debajo de Euler y de Johnson;
-- concreto: si se pueden ignorar los efectos de esbeltez (C.10.10.1) y K ≥ 1,0 en pórtico desplazable (C.10.10.7.2).
+- acero: Fcr, Pn = Fcr·Ag y φc·Pn por pandeo por flexión (F.2.5.3), que incluye esfuerzos residuales y falta de
+  rectitud. Es la resistencia de diseño completa solo si la Tabla F.2.5.1-1 no exige otro estado límite (tubulares sin
+  elementos esbeltos); si no, se devuelve como «solo pandeo por flexión», con los estados límite pendientes y sin
+  veredicto (#1259). El veredicto Pu ≤ φcPn exige además que p_kn se declare mayorada;
+- concreto: solo el tamiz de C.10.10.1 (se pueden o no ignorar los efectos de esbeltez) y K ≥ 1,0 en pórtico
+  desplazable (C.10.10.7.2). No se calculan Euler/Johnson, factor de seguridad ni magnificación genéricos, que no son
+  el procedimiento de C.10.10.6/C.10.10.7 (#1260).
 Esbeltez preferible KL/r ≤ 200 en miembros de acero a compresión (F.2.5.2).
 """
 from __future__ import annotations
@@ -25,6 +29,31 @@ _spec.loader.exec_module(column_theory)
 
 ESBELTEZ_LIMITE = 200.0
 PHI_C = 0.90                      # NSR-10 F.2.5.1
+
+
+# Tabla F.2.5.1-1: estados límite distintos del pandeo por flexión (F.2.5.3) que exige cada sección sin elementos esbeltos
+_OTROS_SIN_ESBELTOS = {
+    "tubular_rectangular": [], "tubular_circular": [],
+    "i_doble_simetria": ["PT: pandeo por torsión (F.2.5.4)"],
+    "i_simetria_simple": ["PFT: pandeo por flexo-torsión (F.2.5.4)"],
+    "canal": ["PFT: pandeo por flexo-torsión (F.2.5.4)"],
+    "t": ["PFT: pandeo por flexo-torsión (F.2.5.4)"],
+    "angulo_doble": ["PFT: pandeo por flexo-torsión (F.2.5.4)", "miembro armado (F.2.5.6)"],
+    "angulo_sencillo": ["ángulo sencillo a compresión (F.2.5.5, reemplaza a F.2.5.3)"],
+    "otra": ["PT/PFT según la sección (F.2.5.4, Tabla F.2.5.1-1)"],
+}
+
+
+def estados_pendientes(seccion, esbeltos) -> list[str]:
+    """Estados límite de la Tabla F.2.5.1-1 que F.2.5.3 no cubre para esta sección."""
+    pend = list(_OTROS_SIN_ESBELTOS["otra" if seccion is None else seccion])
+    if seccion is None:
+        pend[0] = "PT/PFT: no se declaró seccion_acero (Tabla F.2.5.1-1)"
+    if esbeltos is None:
+        pend.append("PL: no se declaró si la sección tiene elementos esbeltos (Tabla F.2.4.1a)")
+    elif esbeltos:
+        pend.append("PL: pandeo local de elementos esbeltos (F.2.5.7)")
+    return pend
 
 
 def fcr_f253(e: float, fy: float, esbeltez: float) -> tuple[float, float, str]:
@@ -65,6 +94,8 @@ def resolver(s: SolicitudPandeo) -> ValorPandeo:
         k, k_a_1 = 1.0, True
         pasos.append("C.10.10.7.2: en concreto con desplazamiento lateral K no puede ser menor de 1,0 → K = 1,0.")
     L = s.longitud_m * 1e3
+    if s.material_columna == "concreto":
+        return _concreto(s, k, kt, kr, ka, desp, k_a_1, L, pasos)
     P = (s.p_kn or 0.0) * 1e3
     res = column_theory.analizar_columna(P_aplicada=P, E=s.e_mpa, I=s.inercia_mm4, A=s.area_mm2, fy=s.fy_mpa, K=k, L=L)
     r = math.sqrt(s.inercia_mm4 / s.area_mm2)
@@ -84,9 +115,23 @@ def resolver(s: SolicitudPandeo) -> ValorPandeo:
     if s.material_columna == "acero":
         fe, fcr, ec = fcr_f253(s.e_mpa, s.fy_mpa, res.esbeltez)
         pn = fcr * s.area_mm2 / 1e3
+        pend = estados_pendientes(s.seccion_acero, s.elementos_esbeltos)
+        completo = not pend
+        if s.p_kn is None:
+            motivo = None
+        elif not completo:
+            motivo = ("φcPn de F.2.5.3 es solo el pandeo por flexión; F.2.5.1 exige el menor de todos los estados límite "
+                      "aplicables y faltan: " + "; ".join(pend) + ".")
+        elif not s.p_es_mayorada:
+            motivo = "p_kn no se declaró mayorada (p_es_mayorada = false): Pu ≤ φcPn exige la carga de diseño."
+        else:
+            motivo = None
         acero = ResistenciaAceroF253(fe_mpa=fe, limite_esbeltez=4.71 * math.sqrt(s.e_mpa / s.fy_mpa), ecuacion=ec,
                                      fcr_mpa=fcr, pn_kn=pn, phi_c=PHI_C, phi_pn_kn=PHI_C * pn,
-                                     cumple=None if s.p_kn is None else s.p_kn <= PHI_C * pn)
+                                     alcance="resistencia_de_diseno" if completo else "solo_pandeo_por_flexion",
+                                     estados_limite_sin_verificar=pend,
+                                     cumple=None if (s.p_kn is None or motivo) else s.p_kn <= PHI_C * pn,
+                                     motivo_sin_veredicto=motivo)
         curva = []
         for lam in [0.0] + [10.0 * i for i in range(1, 21)]:
             f = s.fy_mpa if lam == 0 else fcr_f253(s.e_mpa, s.fy_mpa, lam)[1]
@@ -94,17 +139,12 @@ def resolver(s: SolicitudPandeo) -> ValorPandeo:
         pasos.append(f"Acero NSR-10 F.2.5.3: Fe = {fe:.4g} MPa; KL/r {'≤' if ec == 'F.2.5.3-2' else '>'} 4,71√(E/Fy) = "
                      f"{acero.limite_esbeltez:.4g} → {ec}: Fcr = {fcr:.4g} MPa; Pn = {pn:.4g} kN (nominal), "
                      f"φcPn = {PHI_C * pn:.4g} kN (diseño, φc = 0,90).")
-    if s.material_columna == "concreto":
-        if desp:
-            lim, m = 22.0, None
-        else:
-            m = 1.0 if s.m1_m2 is None else s.m1_m2
-            lim = min(34 - 12 * m, 40.0)
-        conc = EsbeltezConcretoC1010(limite=lim, m1_m2_usado=m, puede_ignorar_esbeltez=res.esbeltez <= lim,
-                                     k_llevado_a_1=k_a_1)
-        pasos.append(f"Concreto C.10.10.1: kℓu/r = {res.esbeltez:.4g} {'≤' if conc.puede_ignorar_esbeltez else '>'} "
-                     f"{lim:.4g} → {'se pueden ignorar' if conc.puede_ignorar_esbeltez else 'hay que considerar'} los "
-                     "efectos de esbeltez (magnificación de momentos C.10.10.6/C.10.10.7).")
+        pasos.append("Tabla F.2.5.1-1: " + ("F.2.5.3 es el único estado límite aplicable a esta sección; φcPn es la "
+                                            "resistencia de diseño." if completo else
+                                            "faltan " + "; ".join(pend) + ". φcPn queda como pandeo por flexión, sin "
+                                            "veredicto."))
+        if motivo and s.p_kn is not None:
+            pasos.append("Sin veredicto: " + motivo)
     base = dict(k=k, criterio_k=s.criterio_k, desplazable=desp, k_teorico=kt, k_recomendado=kr,
                 k_aproximado_dumonteil=ka, radio_giro_mm=r, esbeltez=res.esbeltez,
                 esbeltez_transicion=res.esbeltez_transicion, excede_esbeltez_200=excede, regimen=res.regimen,
@@ -126,3 +166,23 @@ def resolver(s: SolicitudPandeo) -> ValorPandeo:
         pasos.append(f"Viga-columna: σ = P/A + M·amplificación/S = {sv:.4g} MPa.")
     return ValorPandeo(**base, factor_seguridad=res.factor_seguridad, factor_amplificacion=fa,
                        sigma_viga_columna_mpa=sv, pasos=pasos)
+
+
+def _concreto(s: SolicitudPandeo, k, kt, kr, ka, desp, k_a_1, L, pasos) -> ValorPandeo:
+    """Solo el tamiz de C.10.10.1: kℓu/r contra 22 (desplazable, C.10-6) o 34 − 12·M1/M2 ≤ 40 (arriostrado, C.10-7)."""
+    r = math.sqrt(s.inercia_mm4 / s.area_mm2)
+    lam = k * L / r
+    if desp:
+        lim, m = 22.0, None
+    else:
+        m = 1.0 if s.m1_m2 is None else s.m1_m2
+        lim = min(34 - 12 * m, 40.0)
+    conc = EsbeltezConcretoC1010(limite=lim, m1_m2_usado=m, puede_ignorar_esbeltez=lam <= lim, k_llevado_a_1=k_a_1)
+    pasos += [f"K = {k:.4g}, r = √(I/A) = {r:.4g} mm, kℓu/r = {lam:.4g}.",
+              f"Concreto C.10.10.1: kℓu/r = {lam:.4g} {'≤' if conc.puede_ignorar_esbeltez else '>'} {lim:.4g} → "
+              f"{'se pueden ignorar' if conc.puede_ignorar_esbeltez else 'hay que considerar'} los efectos de esbeltez "
+              "(C.10.10.2: análisis de segundo orden o magnificación de momentos C.10.10.6/C.10.10.7 con cargas "
+              "mayoradas, no implementados aquí)."]
+    return ValorPandeo(k=k, criterio_k=s.criterio_k, desplazable=desp, k_teorico=kt, k_recomendado=kr,
+                       k_aproximado_dumonteil=ka, radio_giro_mm=r, esbeltez=lam, excede_esbeltez_200=lam > ESBELTEZ_LIMITE,
+                       esbeltez_concreto=conc, pasos=pasos)
