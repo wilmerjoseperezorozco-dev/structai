@@ -126,3 +126,49 @@ def endpoint_programacion_cpm(request: Request, req: motor_gerencia.SolicitudPro
 @limiter.limit("60/minute")
 def endpoint_festivos(request: Request, anio: int = PathParam(..., ge=1984, le=2100)):
     return motor_gerencia.festivos_respuesta(anio)
+
+
+# ── Ingeniería económica (#1244) ───────────────────────────────────────────
+
+@router.post("/economia/tasas", response_model=motor_gerencia.ResultadoTasasMotor,
+             summary="Conversión de tasas (nominal, efectiva, anticipada) y factores de interés compuesto")
+@limiter.limit("30/minute")
+def endpoint_economia_tasas(request: Request, req: motor_gerencia.SolicitudTasas,
+                          user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return motor_gerencia.tasas_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/economia/alternativas", response_model=motor_gerencia.ResultadoAlternativasMotor,
+             summary="VPN, CAUE, TIR, TIR modificada, beneficio/costo y recuperación, con vidas distintas")
+@limiter.limit("30/minute")
+def endpoint_economia_alternativas(request: Request, req: motor_gerencia.SolicitudAlternativas,
+                          user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return motor_gerencia.alternativas_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/economia/sensibilidad", response_model=motor_gerencia.ResultadoSensibilidadMotor,
+             summary="Sensibilidad del VPN y punto de equilibrio por variable")
+@limiter.limit("30/minute")
+def endpoint_economia_sensibilidad(request: Request, req: motor_gerencia.SolicitudSensibilidad,
+                          user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return motor_gerencia.sensibilidad_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/economia/depreciacion", response_model=motor_gerencia.ResultadoDepreciacionMotor,
+             summary="Depreciación en línea recta, saldo decreciente o unidades de producción")
+@limiter.limit("30/minute")
+def endpoint_economia_depreciacion(request: Request, req: motor_gerencia.SolicitudDepreciacion,
+                          user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return motor_gerencia.depreciacion_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
