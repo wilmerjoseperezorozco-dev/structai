@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 199 |
-| Con esquema de salida declarado | 166 |
+| Endpoints (sin contar la copia en `/v1`) | 202 |
+| Con esquema de salida declarado | 169 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -55,7 +55,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Redes hidráulicas | 4 | 0 |
 | Resistencia de materiales | 9 | 9 |
 | Sistema | 2 | 0 |
-| Suelos | 7 | 7 |
+| Suelos | 10 | 10 |
 | TopoVía | 4 | 4 |
 | Viento | 2 | 2 |
 | Vulnerabilidad Vivienda | 3 | 0 |
@@ -254,7 +254,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/geopot/laboratorio/mezcla` | MezclaACIRequest | MezclaACIResponse | Diseño de mezcla de concreto (ACI 211.1, referencial) |
 | POST | `/geopot/laboratorio/suelos/aashto` | AASHTORequest | AASHTOResponse | Clasificación AASHTO M145 |
 | POST | `/geopot/laboratorio/suelos/cbr` | CBRRequest | CBRResponse | CBR de laboratorio (INV E-148) + espesor referencial de pavimento |
-| POST | `/geopot/laboratorio/suelos/consolidacion` | SolicitudConsolidacion | ResultadoConsolidacion | Consolidación unidimensional: Cc, Cr, σ'p (Casagrande y Pacheco Silva), OCR y Cv (Taylor y Casagrande) (INV E-151) |
+| POST | `/geopot/laboratorio/suelos/consolidacion` | motor_geopot__consolidacion__SolicitudConsolidacion | motor_geopot__schemas_salida__ResultadoConsolidacion | Consolidación unidimensional: Cc, Cr, σ'p (Casagrande y Pacheco Silva), OCR y Cv (Taylor y Casagrande) (INV E-151) |
 | POST | `/geopot/laboratorio/suelos/corte-directo` | SolicitudCorteDirecto | ResultadoCorteDirecto | Corte directo: envolvente de Mohr-Coulomb, c y φ de pico y residual (INV E-154) |
 | POST | `/geopot/laboratorio/suelos/granulometria` | GranulometriaRequest | GranulometriaResponse | Granulometría por tamizado (INV E-123 / NTC 77) |
 | POST | `/geopot/laboratorio/suelos/proctor` | ProctorRequest | ProctorResponse | Compactación Proctor (INV E-141/142) |
@@ -378,13 +378,16 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/suelos/consolidacion` | motor_suelos__consolidacion__SolicitudConsolidacion | ResultadoConsolidacionMotor | Asentamiento por consolidación (e–log σ′), tiempo de Terzaghi verificado con Crank-Nicolson y secundaria |
 | POST | `/suelos/empuje-coulomb` | SolicitudCoulomb | ResultadoCoulombMotor | Empuje de Coulomb o Mononobe-Okabe con trasdós y relleno inclinados, verificado con la cuña de prueba |
 | POST | `/suelos/empuje-rankine` | SolicitudRankine | ResultadoRankineMotor | Empuje de Rankine activo, pasivo o en reposo por estratos, con agua, sobrecarga y grieta; verificado con Mohr-Coulomb |
+| POST | `/suelos/envolvente` | SolicitudEnvolvente | ResultadoEnvolventeMotor | Envolvente de Mohr-Coulomb (c′, φ′) ajustada a varios ensayos de falla |
 | POST | `/suelos/fases` | EntradaFases | ResultadoFasesMotor | Relaciones de fase (n, S, γd, γ, γsat, γ′) desde Gs, e y w, verificadas con el diagrama de fases |
 | POST | `/suelos/filtracion` | SolicitudFiltracion | ResultadoFiltracionMotor | Flujo vertical en estratos: k equivalentes, pérdidas, u y σ′ con filtración, sifonamiento |
 | POST | `/suelos/perfil` | SolicitudPerfil | ResultadoPerfilMotor | Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática |
 | POST | `/suelos/permeametro` | SolicitudPermeametro | ResultadoPermeametroMotor | Permeabilidad por permeámetro de carga constante o variable, verificada por Darcy o integración RK4 |
 | POST | `/suelos/red-flujo` | SolicitudRedFlujo | ResultadoRedFlujoMotor | Red de flujo 2D bajo tablestaca (Laplace): caudal, gradiente de salida, sifonamiento y levantamiento |
+| POST | `/suelos/trayectoria` | SolicitudTrayectoria | ResultadoTrayectoriaMotor | Trayectoria de esfuerzos s′–t y p′–q de un triaxial drenado o no drenado (Skempton), con la falla en Mohr-Coulomb |
 
 ## TopoVía
 

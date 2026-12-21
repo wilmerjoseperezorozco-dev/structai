@@ -10,7 +10,7 @@ Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, 
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi); Darcy, ecuación de Laplace y levantamiento de Terzaghi; Rankine, Coulomb, Jaky y Mononobe-Okabe; Consolidación de Terzaghi, Skempton y Mohr-Coulomb |
-| Endpoints | 7 (7 con salida declarada) |
+| Endpoints | 10 (10 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 34 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -20,13 +20,16 @@ Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, 
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/suelos/consolidacion` | motor_suelos__consolidacion__SolicitudConsolidacion | ResultadoConsolidacionMotor | Asentamiento por consolidación (e–log σ′), tiempo de Terzaghi verificado con Crank-Nicolson y secundaria |
 | POST | `/suelos/empuje-coulomb` | SolicitudCoulomb | ResultadoCoulombMotor | Empuje de Coulomb o Mononobe-Okabe con trasdós y relleno inclinados, verificado con la cuña de prueba |
 | POST | `/suelos/empuje-rankine` | SolicitudRankine | ResultadoRankineMotor | Empuje de Rankine activo, pasivo o en reposo por estratos, con agua, sobrecarga y grieta; verificado con Mohr-Coulomb |
+| POST | `/suelos/envolvente` | SolicitudEnvolvente | ResultadoEnvolventeMotor | Envolvente de Mohr-Coulomb (c′, φ′) ajustada a varios ensayos de falla |
 | POST | `/suelos/fases` | EntradaFases | ResultadoFasesMotor | Relaciones de fase (n, S, γd, γ, γsat, γ′) desde Gs, e y w, verificadas con el diagrama de fases |
 | POST | `/suelos/filtracion` | SolicitudFiltracion | ResultadoFiltracionMotor | Flujo vertical en estratos: k equivalentes, pérdidas, u y σ′ con filtración, sifonamiento |
 | POST | `/suelos/perfil` | SolicitudPerfil | ResultadoPerfilMotor | Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática |
 | POST | `/suelos/permeametro` | SolicitudPermeametro | ResultadoPermeametroMotor | Permeabilidad por permeámetro de carga constante o variable, verificada por Darcy o integración RK4 |
 | POST | `/suelos/red-flujo` | SolicitudRedFlujo | ResultadoRedFlujoMotor | Red de flujo 2D bajo tablestaca (Laplace): caudal, gradiente de salida, sifonamiento y levantamiento |
+| POST | `/suelos/trayectoria` | SolicitudTrayectoria | ResultadoTrayectoriaMotor | Trayectoria de esfuerzos s′–t y p′–q de un triaxial drenado o no drenado (Skempton), con la falla en Mohr-Coulomb |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 

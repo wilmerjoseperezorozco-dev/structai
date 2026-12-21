@@ -483,8 +483,8 @@
     "Consolidación de Terzaghi, Skempton y Mohr-Coulomb"
    ],
    "estado": "con endpoint",
-   "endpoints": 7,
-   "endpoints_con_salida_declarada": 7,
+   "endpoints": 10,
+   "endpoints_con_salida_declarada": 10,
    "contrato_uniforme": true,
    "pruebas": 34,
    "despliegue_verificado": false,
