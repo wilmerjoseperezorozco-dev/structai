@@ -8261,7 +8261,7 @@
      },
      "verificaciones": {
       "items": {
-       "$ref": "#/components/schemas/Verificacion"
+       "$ref": "#/components/schemas/contrato_motor__memoria_calculo__Verificacion"
       },
       "title": "Verificaciones",
       "type": "array"
@@ -18675,6 +18675,76 @@
     "title": "PropiedadesFluido",
     "type": "object"
    },
+   "PropiedadesSistema": {
+    "additionalProperties": false,
+    "properties": {
+     "amortiguamiento_critico_n_s_m": {
+      "title": "Amortiguamiento Critico N S M",
+      "type": "number"
+     },
+     "amortiguamiento_n_s_m": {
+      "title": "Amortiguamiento N S M",
+      "type": "number"
+     },
+     "frecuencia_amortiguada_rad_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo si ξ < 1",
+      "title": "Frecuencia Amortiguada Rad S"
+     },
+     "frecuencia_natural_hz": {
+      "title": "Frecuencia Natural Hz",
+      "type": "number"
+     },
+     "frecuencia_natural_rad_s": {
+      "title": "Frecuencia Natural Rad S",
+      "type": "number"
+     },
+     "periodo_amortiguado_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Periodo Amortiguado S"
+     },
+     "periodo_natural_s": {
+      "title": "Periodo Natural S",
+      "type": "number"
+     },
+     "regimen": {
+      "enum": [
+       "sin_amortiguamiento",
+       "subamortiguado",
+       "critico",
+       "sobreamortiguado"
+      ],
+      "title": "Regimen",
+      "type": "string"
+     }
+    },
+    "required": [
+     "frecuencia_natural_rad_s",
+     "frecuencia_natural_hz",
+     "periodo_natural_s",
+     "amortiguamiento_n_s_m",
+     "amortiguamiento_critico_n_s_m",
+     "regimen",
+     "frecuencia_amortiguada_rad_s",
+     "periodo_amortiguado_s"
+    ],
+    "title": "PropiedadesSistema",
+    "type": "object"
+   },
    "ProporcionesM3": {
     "properties": {
      "agregado_fino_kg": {
@@ -18773,6 +18843,28 @@
      "y"
     ],
     "title": "Punto",
+    "type": "object"
+   },
+   "PuntoCarga": {
+    "additionalProperties": false,
+    "properties": {
+     "p_n": {
+      "maximum": 10000000000.0,
+      "minimum": -10000000000.0,
+      "title": "P N",
+      "type": "number"
+     },
+     "t_s": {
+      "minimum": 0.0,
+      "title": "T S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "t_s",
+     "p_n"
+    ],
+    "title": "PuntoCarga",
     "type": "object"
    },
    "PuntoCompensado": {
@@ -19035,6 +19127,25 @@
      "sa_g"
     ],
     "title": "PuntoEspectro",
+    "type": "object"
+   },
+   "PuntoHistoria": {
+    "additionalProperties": false,
+    "properties": {
+     "t_s": {
+      "title": "T S",
+      "type": "number"
+     },
+     "u_m": {
+      "title": "U M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "t_s",
+     "u_m"
+    ],
+    "title": "PuntoHistoria",
     "type": "object"
    },
    "PuntoInteraccion": {
@@ -21001,6 +21112,58 @@
     "title": "ResultadoArmadura",
     "type": "object"
    },
+   "ResultadoArmonica": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorArmonica"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoArmonica",
+    "type": "object"
+   },
    "ResultadoArrugamiento": {
     "properties": {
      "advertencias": {
@@ -21311,6 +21474,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoCable",
+    "type": "object"
+   },
+   "ResultadoCargaGeneral": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorCargaGeneral"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCargaGeneral",
     "type": "object"
    },
    "ResultadoCierreAngular": {
@@ -25062,6 +25277,58 @@
     "title": "ResultadoVecinos",
     "type": "object"
    },
+   "ResultadoVibracionLibre": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorVibracionLibre"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoVibracionLibre",
+    "type": "object"
+   },
    "ResultadoViga": {
     "properties": {
      "advertencias": {
@@ -26890,6 +27157,37 @@
     "title": "SismoDireccion",
     "type": "object"
    },
+   "Sistema1GDL": {
+    "additionalProperties": false,
+    "properties": {
+     "masa_kg": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000000.0,
+      "title": "Masa Kg",
+      "type": "number"
+     },
+     "razon_amortiguamiento": {
+      "description": "ξ = c/c_cr, declarada (sin valor por defecto)",
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Razon Amortiguamiento",
+      "type": "number"
+     },
+     "rigidez_n_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000000000000.0,
+      "title": "Rigidez N M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "masa_kg",
+     "rigidez_n_m",
+     "razon_amortiguamiento"
+    ],
+    "title": "Sistema1GDL",
+    "type": "object"
+   },
    "SitioRequest": {
     "properties": {
      "lat": {
@@ -27447,6 +27745,76 @@
     "title": "SolicitudArmadura",
     "type": "object"
    },
+   "SolicitudArmonica": {
+    "additionalProperties": false,
+    "properties": {
+     "amplitud_fuerza_n": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "p0 si excitacion = fuerza",
+      "title": "Amplitud Fuerza N"
+     },
+     "excentricidad_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 100.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Excentricidad M"
+     },
+     "excitacion": {
+      "enum": [
+       "fuerza",
+       "desbalance"
+      ],
+      "title": "Excitacion",
+      "type": "string"
+     },
+     "frecuencia_excitacion_rad_s": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000.0,
+      "title": "Frecuencia Excitacion Rad S",
+      "type": "number"
+     },
+     "masa_excentrica_kg": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "me si excitacion = desbalance",
+      "title": "Masa Excentrica Kg"
+     },
+     "sistema": {
+      "$ref": "#/components/schemas/Sistema1GDL"
+     }
+    },
+    "required": [
+     "sistema",
+     "excitacion",
+     "frecuencia_excitacion_rad_s"
+    ],
+    "title": "SolicitudArmonica",
+    "type": "object"
+   },
    "SolicitudArrugamiento": {
     "additionalProperties": false,
     "properties": {
@@ -27987,6 +28355,114 @@
      "apoyos"
     ],
     "title": "SolicitudAxial",
+    "type": "object"
+   },
+   "SolicitudCargaGeneral": {
+    "additionalProperties": false,
+    "properties": {
+     "amplitud_n": {
+      "anyOf": [
+       {
+        "maximum": 10000000000.0,
+        "minimum": -10000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "p0 de escalón, rampa_escalon o pulso_rectangular",
+      "title": "Amplitud N"
+     },
+     "carga_tabulada": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/PuntoCarga"
+        },
+        "maxItems": 2000,
+        "minItems": 2,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Lineal entre puntos y nula fuera de ellos",
+      "title": "Carga Tabulada"
+     },
+     "duracion_pulso_s": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "pulso_rectangular",
+      "title": "Duracion Pulso S"
+     },
+     "duracion_s": {
+      "exclusiveMinimum": 0.0,
+      "title": "Duracion S",
+      "type": "number"
+     },
+     "impulso_n_s": {
+      "anyOf": [
+       {
+        "maximum": 10000000000.0,
+        "minimum": -10000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Impulso N S"
+     },
+     "puntos": {
+      "maximum": 4001.0,
+      "minimum": 2.0,
+      "title": "Puntos",
+      "type": "integer"
+     },
+     "sistema": {
+      "$ref": "#/components/schemas/Sistema1GDL"
+     },
+     "tiempo_subida_s": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "rampa_escalon",
+      "title": "Tiempo Subida S"
+     },
+     "tipo": {
+      "enum": [
+       "impulso",
+       "escalon",
+       "rampa_escalon",
+       "pulso_rectangular",
+       "tabulada"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sistema",
+     "tipo",
+     "duracion_s",
+     "puntos"
+    ],
+    "title": "SolicitudCargaGeneral",
     "type": "object"
    },
    "SolicitudCaudalRegional": {
@@ -34253,6 +34729,46 @@
     "title": "SolicitudVecinos",
     "type": "object"
    },
+   "SolicitudVibracionLibre": {
+    "additionalProperties": false,
+    "properties": {
+     "desplazamiento_inicial_m": {
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Desplazamiento Inicial M",
+      "type": "number"
+     },
+     "duracion_s": {
+      "exclusiveMinimum": 0.0,
+      "title": "Duracion S",
+      "type": "number"
+     },
+     "puntos": {
+      "maximum": 4001.0,
+      "minimum": 2.0,
+      "title": "Puntos",
+      "type": "integer"
+     },
+     "sistema": {
+      "$ref": "#/components/schemas/Sistema1GDL"
+     },
+     "velocidad_inicial_m_s": {
+      "maximum": 10000.0,
+      "minimum": -10000.0,
+      "title": "Velocidad Inicial M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "sistema",
+     "desplazamiento_inicial_m",
+     "velocidad_inicial_m_s",
+     "duracion_s",
+     "puntos"
+    ],
+    "title": "SolicitudVibracionLibre",
+    "type": "object"
+   },
    "SolicitudViga": {
     "additionalProperties": false,
     "properties": {
@@ -36425,6 +36941,106 @@
     "title": "ValorArmadura",
     "type": "object"
    },
+   "ValorArmonica": {
+    "additionalProperties": false,
+    "properties": {
+     "amplitud_estacionaria_m": {
+      "title": "Amplitud Estacionaria M",
+      "type": "number"
+     },
+     "amplitud_fuerza_n": {
+      "description": "p0; con desbalance, me·e·ω²",
+      "title": "Amplitud Fuerza N",
+      "type": "number"
+     },
+     "angulo_fase_grados": {
+      "title": "Angulo Fase Grados",
+      "type": "number"
+     },
+     "angulo_fase_rad": {
+      "title": "Angulo Fase Rad",
+      "type": "number"
+     },
+     "desplazamiento_estatico_m": {
+      "description": "u_st = p0/k",
+      "title": "Desplazamiento Estatico M",
+      "type": "number"
+     },
+     "factor_amplificacion_aceleracion": {
+      "description": "Ra = r²·Rd",
+      "title": "Factor Amplificacion Aceleracion",
+      "type": "number"
+     },
+     "factor_amplificacion_desplazamiento": {
+      "description": "Rd = 1/√((1−r²)² + (2ξr)²)",
+      "title": "Factor Amplificacion Desplazamiento",
+      "type": "number"
+     },
+     "factor_amplificacion_velocidad": {
+      "description": "Rv = r·Rd",
+      "title": "Factor Amplificacion Velocidad",
+      "type": "number"
+     },
+     "frecuencia_resonancia_rad_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "ωn√(1−2ξ²), máximo de Rd; solo si ξ < 1/√2",
+      "title": "Frecuencia Resonancia Rad S"
+     },
+     "fuerza_transmitida_max_n": {
+      "title": "Fuerza Transmitida Max N",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesSistema"
+     },
+     "razon_frecuencias": {
+      "description": "r = ω/ωn",
+      "title": "Razon Frecuencias",
+      "type": "number"
+     },
+     "transmisibilidad": {
+      "description": "TR = Rd·√(1 + (2ξr)²)",
+      "title": "Transmisibilidad",
+      "type": "number"
+     },
+     "verificacion": {
+      "$ref": "#/components/schemas/motor_dinamica__schemas__Verificacion"
+     }
+    },
+    "required": [
+     "propiedades",
+     "razon_frecuencias",
+     "amplitud_fuerza_n",
+     "desplazamiento_estatico_m",
+     "factor_amplificacion_desplazamiento",
+     "factor_amplificacion_velocidad",
+     "factor_amplificacion_aceleracion",
+     "angulo_fase_rad",
+     "angulo_fase_grados",
+     "amplitud_estacionaria_m",
+     "transmisibilidad",
+     "fuerza_transmitida_max_n",
+     "frecuencia_resonancia_rad_s",
+     "verificacion",
+     "pasos"
+    ],
+    "title": "ValorArmonica",
+    "type": "object"
+   },
    "ValorArrugamiento": {
     "additionalProperties": false,
     "properties": {
@@ -36883,6 +37499,75 @@
      "pasos"
     ],
     "title": "ValorCable",
+    "type": "object"
+   },
+   "ValorCargaGeneral": {
+    "additionalProperties": false,
+    "properties": {
+     "desplazamiento_estatico_ref_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "max|p|/k; no aplica al impulso",
+      "title": "Desplazamiento Estatico Ref M"
+     },
+     "desplazamiento_max_abs_m": {
+      "title": "Desplazamiento Max Abs M",
+      "type": "number"
+     },
+     "factor_respuesta_dinamica": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Rd = max|u| / u_st,ref, en los puntos de salida",
+      "title": "Factor Respuesta Dinamica"
+     },
+     "historia": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoHistoria"
+      },
+      "title": "Historia",
+      "type": "array"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesSistema"
+     },
+     "tiempo_desplazamiento_max_s": {
+      "title": "Tiempo Desplazamiento Max S",
+      "type": "number"
+     },
+     "verificacion": {
+      "$ref": "#/components/schemas/motor_dinamica__schemas__Verificacion"
+     }
+    },
+    "required": [
+     "propiedades",
+     "desplazamiento_estatico_ref_m",
+     "historia",
+     "desplazamiento_max_abs_m",
+     "tiempo_desplazamiento_max_s",
+     "factor_respuesta_dinamica",
+     "verificacion",
+     "pasos"
+    ],
+    "title": "ValorCargaGeneral",
     "type": "object"
    },
    "ValorCierreAngular": {
@@ -41400,6 +42085,70 @@
     "title": "ValorVecinos",
     "type": "object"
    },
+   "ValorVibracionLibre": {
+    "additionalProperties": false,
+    "properties": {
+     "decremento_logaritmico": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "δ = 2πξ/√(1−ξ²), solo si 0 < ξ < 1",
+      "title": "Decremento Logaritmico"
+     },
+     "decremento_logaritmico_integrado": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "ln(u(t)/u(t+Td)) con la integración numérica",
+      "title": "Decremento Logaritmico Integrado"
+     },
+     "desplazamiento_max_abs_m": {
+      "title": "Desplazamiento Max Abs M",
+      "type": "number"
+     },
+     "historia": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoHistoria"
+      },
+      "title": "Historia",
+      "type": "array"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesSistema"
+     },
+     "verificacion": {
+      "$ref": "#/components/schemas/motor_dinamica__schemas__Verificacion"
+     }
+    },
+    "required": [
+     "propiedades",
+     "decremento_logaritmico",
+     "decremento_logaritmico_integrado",
+     "historia",
+     "desplazamiento_max_abs_m",
+     "verificacion",
+     "pasos"
+    ],
+    "title": "ValorVibracionLibre",
+    "type": "object"
+   },
    "ValorViga": {
     "additionalProperties": false,
     "properties": {
@@ -41690,49 +42439,6 @@
      "rendimiento_km_gal"
     ],
     "title": "VehiculoIn",
-    "type": "object"
-   },
-   "Verificacion": {
-    "properties": {
-     "capacidad": {
-      "title": "Capacidad",
-      "type": "number"
-     },
-     "cumple": {
-      "title": "Cumple",
-      "type": "boolean"
-     },
-     "demanda": {
-      "title": "Demanda",
-      "type": "number"
-     },
-     "nombre": {
-      "title": "Nombre",
-      "type": "string"
-     },
-     "nota": {
-      "default": "",
-      "title": "Nota",
-      "type": "string"
-     },
-     "referencia": {
-      "title": "Referencia",
-      "type": "string"
-     },
-     "unidad": {
-      "title": "Unidad",
-      "type": "string"
-     }
-    },
-    "required": [
-     "nombre",
-     "demanda",
-     "capacidad",
-     "unidad",
-     "cumple",
-     "referencia"
-    ],
-    "title": "Verificacion",
     "type": "object"
    },
    "VerificacionCampo": {
@@ -42844,6 +43550,78 @@
      }
     },
     "title": "ZonaSismicaRequest",
+    "type": "object"
+   },
+   "contrato_motor__memoria_calculo__Verificacion": {
+    "properties": {
+     "capacidad": {
+      "title": "Capacidad",
+      "type": "number"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "demanda": {
+      "title": "Demanda",
+      "type": "number"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "nota": {
+      "default": "",
+      "title": "Nota",
+      "type": "string"
+     },
+     "referencia": {
+      "title": "Referencia",
+      "type": "string"
+     },
+     "unidad": {
+      "title": "Unidad",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nombre",
+     "demanda",
+     "capacidad",
+     "unidad",
+     "cumple",
+     "referencia"
+    ],
+    "title": "Verificacion",
+    "type": "object"
+   },
+   "motor_dinamica__schemas__Verificacion": {
+    "additionalProperties": false,
+    "properties": {
+     "metodo": {
+      "title": "Metodo",
+      "type": "string"
+     },
+     "pasos_integracion": {
+      "title": "Pasos Integracion",
+      "type": "integer"
+     },
+     "residuo_max": {
+      "title": "Residuo Max",
+      "type": "number"
+     },
+     "tolerancia": {
+      "title": "Tolerancia",
+      "type": "number"
+     }
+    },
+    "required": [
+     "metodo",
+     "residuo_max",
+     "tolerancia",
+     "pasos_integracion"
+    ],
+    "title": "Verificacion",
     "type": "object"
    },
    "motor_estatica__schemas__Apoyo": {
@@ -45522,6 +46300,129 @@
     "summary": "Detect Structural",
     "tags": [
      "Detección"
+    ]
+   }
+  },
+  "/dinamica/armonica": {
+   "post": {
+    "operationId": "endpoint_armonica_dinamica_armonica_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudArmonica"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoArmonica"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Respuesta estacionaria a carga armónica o desbalance rotatorio: Rd, fase y transmisibilidad",
+    "tags": [
+     "Dinámica"
+    ]
+   }
+  },
+  "/dinamica/carga-general": {
+   "post": {
+    "operationId": "endpoint_carga_general_dinamica_carga_general_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCargaGeneral"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCargaGeneral"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Respuesta a impulso, escalón, rampa, pulso rectangular o carga tabulada (Duhamel exacta)",
+    "tags": [
+     "Dinámica"
+    ]
+   }
+  },
+  "/dinamica/vibracion-libre": {
+   "post": {
+    "operationId": "endpoint_vibracion_libre_dinamica_vibracion_libre_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudVibracionLibre"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoVibracionLibre"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Vibración libre de 1 GDL (sin, sub, crítico y sobreamortiguado), decremento logarítmico",
+    "tags": [
+     "Dinámica"
     ]
    }
   },
@@ -51597,6 +52498,129 @@
     "summary": "Detect Structural",
     "tags": [
      "Detección"
+    ]
+   }
+  },
+  "/v1/dinamica/armonica": {
+   "post": {
+    "operationId": "endpoint_armonica_v1_dinamica_armonica_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudArmonica"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoArmonica"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Respuesta estacionaria a carga armónica o desbalance rotatorio: Rd, fase y transmisibilidad",
+    "tags": [
+     "Dinámica"
+    ]
+   }
+  },
+  "/v1/dinamica/carga-general": {
+   "post": {
+    "operationId": "endpoint_carga_general_v1_dinamica_carga_general_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCargaGeneral"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCargaGeneral"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Respuesta a impulso, escalón, rampa, pulso rectangular o carga tabulada (Duhamel exacta)",
+    "tags": [
+     "Dinámica"
+    ]
+   }
+  },
+  "/v1/dinamica/vibracion-libre": {
+   "post": {
+    "operationId": "endpoint_vibracion_libre_v1_dinamica_vibracion_libre_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudVibracionLibre"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoVibracionLibre"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Vibración libre de 1 GDL (sin, sub, crítico y sobreamortiguado), decremento logarítmico",
+    "tags": [
+     "Dinámica"
     ]
    }
   },
