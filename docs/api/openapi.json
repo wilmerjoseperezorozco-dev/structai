@@ -4000,14 +4000,20 @@
     "additionalProperties": false,
     "properties": {
      "fx_kn": {
+      "maximum": 1000000.0,
+      "minimum": -1000000.0,
       "title": "Fx Kn",
       "type": "number"
      },
      "fy_kn": {
+      "maximum": 1000000.0,
+      "minimum": -1000000.0,
       "title": "Fy Kn",
       "type": "number"
      },
      "fz_kn": {
+      "maximum": 1000000.0,
+      "minimum": -1000000.0,
       "title": "Fz Kn",
       "type": "number"
      },
