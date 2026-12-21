@@ -10,7 +10,7 @@ Fundamento de fluidos (#1242 F1): presión absoluta y manométrica en un líquid
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁); IAPWS SR6-08(2011), SR1-86(1992) y R1-76(2014); Teorema π de Buckingham; similitud de Froude y Reynolds; Darcy-Weisbach, Colebrook-White, Swamee-Jain, Hazen-Williams; Torricelli, Francis y Cipolletti; Arquímedes y metacentro (GM = KB + BM − KG), equilibrio relativo en tanques acelerados |
-| Endpoints | 18 (18 con salida declarada) |
+| Endpoints | 19 (19 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 37 funciones en 5 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -23,6 +23,7 @@ Fundamento de fluidos (#1242 F1): presión absoluta y manométrica en un líquid
 | POST | `/fluidos/aceleracion` | SolicitudAceleracion | ResultadoAceleracionMotor | Superficie libre y presión en un tanque con aceleración lineal o rotación, conservando el volumen |
 | POST | `/fluidos/agua` | SolicitudAgua | ResultadoAguaMotor | Densidad, viscosidad, tensión superficial y presión de vapor del agua por temperatura (IAPWS) |
 | POST | `/fluidos/buckingham` | SolicitudBuckingham | ResultadoBuckinghamMotor | Grupos adimensionales por el teorema π, verificados con un cambio de unidades |
+| POST | `/fluidos/chorro` | SolicitudChorro | ResultadoChorroMotor | Fuerza y potencia de un chorro libre sobre una placa o un álabe, fijos o móviles, verificadas por energía |
 | POST | `/fluidos/codo` | SolicitudCodo | ResultadoCodoMotor | Fuerza de anclaje de un codo o reducción por cantidad de movimiento 2D, verificada en ejes girados |
 | POST | `/fluidos/compuerta` | FuerzaHidrostatica | ResultadoCompuertaMotor | Fuerza hidrostática y centro de presión sobre una compuerta rectangular vertical |
 | POST | `/fluidos/compuerta-fondo` | SolicitudCompuertaFondo | ResultadoCompuertaFondoMotor | Caudal y fuerza en una compuerta de fondo con descarga libre, con chequeo de ahogamiento |
