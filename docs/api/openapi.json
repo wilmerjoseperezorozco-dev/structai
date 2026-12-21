@@ -5804,6 +5804,65 @@
     "title": "CortanteLosa",
     "type": "object"
    },
+   "CorteVigaPiso": {
+    "additionalProperties": false,
+    "properties": {
+     "continuas_inferior": {
+      "title": "Continuas Inferior",
+      "type": "integer"
+     },
+     "continuas_superior": {
+      "description": "Barras corridas arriba (continuidad mínima del nivel de disipación)",
+      "title": "Continuas Superior",
+      "type": "integer"
+     },
+     "kg_con_bastones": {
+      "title": "Kg Con Bastones",
+      "type": "number"
+     },
+     "kg_corridas": {
+      "description": "Barras longitudinales de la viga si fueran todas corridas",
+      "title": "Kg Corridas",
+      "type": "number"
+     },
+     "ld_inferior_mm": {
+      "title": "Ld Inferior Mm",
+      "type": "number"
+     },
+     "ld_superior_mm": {
+      "description": "ℓd de los bastones superiores, con ψt = 1,3 (C.12.2.4(a))",
+      "title": "Ld Superior Mm",
+      "type": "number"
+     },
+     "margen_inferior_knm": {
+      "description": "mín(φMn de las barras presentes − Mu⁺) en la malla del vano",
+      "title": "Margen Inferior Knm",
+      "type": "number"
+     },
+     "margen_superior_knm": {
+      "description": "mín(φMn de las barras presentes − Mu⁻) en la malla del vano",
+      "title": "Margen Superior Knm",
+      "type": "number"
+     },
+     "piso": {
+      "title": "Piso",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "piso",
+     "continuas_superior",
+     "continuas_inferior",
+     "ld_superior_mm",
+     "ld_inferior_mm",
+     "margen_superior_knm",
+     "margen_inferior_knm",
+     "kg_corridas",
+     "kg_con_bastones"
+    ],
+    "title": "CorteVigaPiso",
+    "type": "object"
+   },
    "Costos": {
     "properties": {
      "costo_celda_asbesto_t": {
@@ -19910,6 +19969,8 @@
       "enum": [
        "superior",
        "inferior",
+       "superior_baston",
+       "inferior_baston",
        "longitudinal",
        "estribo",
        "gancho_suplementario"
@@ -31677,6 +31738,12 @@
       "title": "Bases Mm",
       "type": "array"
      },
+     "bastones": {
+      "default": true,
+      "description": "Cortar el refuerzo de vigas por la envolvente de momentos (#1294); False deja todas las barras corridas",
+      "title": "Bastones",
+      "type": "boolean"
+     },
      "calidad_concreto": {
       "default": "3000",
       "title": "Calidad Concreto",
@@ -39019,6 +39086,14 @@
       "title": "Completo",
       "type": "boolean"
      },
+     "cortes_vigas": {
+      "description": "Continuidad mínima, bastones y verificación por nivel (#1294)",
+      "items": {
+       "$ref": "#/components/schemas/CorteVigaPiso"
+      },
+      "title": "Cortes Vigas",
+      "type": "array"
+     },
      "despiece": {
       "anyOf": [
        {
@@ -39102,6 +39177,7 @@
      "refuerzo_columnas",
      "cartilla",
      "arranque",
+     "cortes_vigas",
      "nudos",
      "kg_cartilla",
      "despiece",
