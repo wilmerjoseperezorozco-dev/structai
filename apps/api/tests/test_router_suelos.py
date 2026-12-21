@@ -49,3 +49,23 @@ def test_perfil(cliente):
                                                             "sobrecarga_superficie_kn_m2": 0})])
 def test_422(cliente, ruta, datos):
     assert cliente.post(ruta, json=datos).status_code == 422
+
+
+def test_flujo_f2(cliente):
+    r = cliente.post("/suelos/permeametro", json={"tipo": "carga_constante", "longitud_muestra_m": 0.2,
+                                                  "area_muestra_m2": 0.01, "tiempo_s": 300, "volumen_recogido_m3": 5e-4,
+                                                  "carga_m": 0.5, "fuente_datos": "lab"})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["permeabilidad_m_s"] == pytest.approx(6.6667e-5, rel=1e-4)
+    est = {"espesor_m": 2, "permeabilidad_vertical_m_s": 1e-4, "permeabilidad_horizontal_m_s": 1e-4,
+           "peso_especifico_saturado_kn_m3": 20, "fuente_datos": "caso"}
+    r = cliente.post("/suelos/filtracion", json={"estratos": [est], "lamina_agua_superior_m": 0,
+                                                 "carga_piezometrica_base_m": 4.5, "peso_especifico_agua_kn_m3": 9.81})
+    assert r.status_code == 200 and r.json()["valor"]["sifonamiento"] is True
+    red = {"espesor_estrato_m": 10, "ancho_aguas_arriba_m": 30, "ancho_aguas_abajo_m": 30, "hincado_m": 5,
+           "carga_aguas_arriba_m": 4, "carga_aguas_abajo_m": 0, "permeabilidad_horizontal_m_s": 1e-5,
+           "permeabilidad_vertical_m_s": 1e-5, "peso_especifico_saturado_kn_m3": 20, "peso_especifico_agua_kn_m3": 9.81}
+    r = cliente.post("/suelos/red-flujo", json=red)
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["carga_punta_m"] == pytest.approx(2.0, abs=1e-6)
+    assert cliente.post("/suelos/red-flujo", json={**red, "hincado_m": 10}).status_code == 422

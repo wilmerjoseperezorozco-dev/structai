@@ -2,17 +2,17 @@
 
 <!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
 
-## Mecánica de suelos (relaciones de fase y esfuerzos efectivos)
+## Mecánica de suelos (fases, esfuerzos efectivos y flujo)
 
-Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, natural, saturado y sumergido desde Gs, e y w, verificados con el diagrama de fases; perfil 1D de esfuerzo total, presión de poros y esfuerzo efectivo en estratos con nivel freático, verificado con pesos unitarios efectivos y con la suma de γᵢhᵢ en la base.
+Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, natural, saturado y sumergido desde Gs, e y w, verificados con el diagrama de fases; perfil 1D de esfuerzo total, presión de poros y esfuerzo efectivo en estratos con nivel freático, verificado con pesos unitarios efectivos y con la suma de γᵢhᵢ en la base. Flujo (#1243 F2): permeámetros de carga constante y variable (verificados por Darcy y por integración RK4), permeabilidad equivalente de estratos, filtración vertical con u, σ′ y sifonamiento (verificada por pesos efectivos con fuerza de filtración) y red de flujo 2D bajo tablestaca por Laplace con caudal, gradiente de salida y levantamiento de Terzaghi (verificada por conservación de masa y con una malla de control).
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
-| Normas y métodos | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi) |
-| Endpoints | 2 (2 con salida declarada) |
+| Normas y métodos | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi); Darcy, ecuación de Laplace y levantamiento de Terzaghi |
+| Endpoints | 5 (5 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 9 funciones en 1 archivos |
+| Pruebas del paquete | 17 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -21,14 +21,19 @@ Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/suelos/fases` | EntradaFases | ResultadoFasesMotor | Relaciones de fase (n, S, γd, γ, γsat, γ′) desde Gs, e y w, verificadas con el diagrama de fases |
+| POST | `/suelos/filtracion` | SolicitudFiltracion | ResultadoFiltracionMotor | Flujo vertical en estratos: k equivalentes, pérdidas, u y σ′ con filtración, sifonamiento |
 | POST | `/suelos/perfil` | SolicitudPerfil | ResultadoPerfilMotor | Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática |
+| POST | `/suelos/permeametro` | SolicitudPermeametro | ResultadoPermeametroMotor | Permeabilidad por permeámetro de carga constante o variable, verificada por Darcy o integración RK4 |
+| POST | `/suelos/red-flujo` | SolicitudRedFlujo | ResultadoRedFlujoMotor | Red de flujo 2D bajo tablestaca (Laplace): caudal, gradiente de salida, sifonamiento y levantamiento |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 
 ### Límites conocidos
 
 - Tres fases sin aire ocluido; Gs, e, w y los pesos unitarios los declara el usuario con su fuente (no reemplaza ensayos).
-- Condición hidrostática sin flujo ni capilaridad; permeabilidad, redes de flujo y consolidación quedan para F2 y F3.
+- El perfil de /suelos/perfil es hidrostático; el flujo vertical va en /suelos/filtracion. Sin capilaridad.
+- Red de flujo solo con una tablestaca en un estrato homogéneo (anisótropo) sobre base impermeable; la malla converge por debajo (FS algo altos) y se informa la diferencia con la malla de la mitad; se abstiene si pasa del 10 %.
+- Empujes de tierra y consolidación quedan para las fases siguientes.
 
 ### Cómo correr las pruebas
 
