@@ -47,9 +47,14 @@ CasoApoyo = Literal["empotrado_empotrado", "empotrado_articulado", "empotrado_gu
 GNudo = Annotated[MagnitudFinita, Field(ge=0, le=1e4)]
 
 
+SeccionAcero = Literal["tubular_rectangular", "tubular_circular", "i_doble_simetria", "i_simetria_simple", "canal", "t",
+                       "angulo_doble", "angulo_sencillo", "otra"]
+
+
 class SolicitudPandeo(_Entrada):
     e_mpa: Positivo
-    fy_mpa: Positivo
+    fy_mpa: Optional[Positivo] = Field(None, description="Obligatorio en generico y acero (Johnson, F.2.5.3); no se usa "
+                                                         "en concreto")
     area_mm2: Positivo
     inercia_mm4: Positivo = Field(..., description="Inercia del eje de pandeo (la menor si no hay arriostramiento)")
     longitud_m: Positivo = Field(..., description="Longitud no arriostrada")
@@ -64,7 +69,14 @@ class SolicitudPandeo(_Entrada):
         "generico", description="acero: añade Fcr, Pn y φPn de NSR-10 F.2.5.3; concreto: límites de esbeltez C.10.10.1")
     m1_m2: Optional[Annotated[MagnitudFinita, Field(ge=-1, le=1)]] = Field(
         None, description="Concreto arriostrado: M1/M2 (+ curvatura simple, − doble) para kℓu/r ≤ 34 − 12·M1/M2")
-    p_kn: Optional[NoNegativo] = Field(None, description="Compresión aplicada")
+    p_kn: Optional[NoNegativo] = Field(None, description="Compresión aplicada (en acero, con p_es_mayorada = true es Pu)")
+    p_es_mayorada: bool = Field(False, description="Acero: True si p_kn es Pu de una combinación mayorada (B.2.4); solo "
+                                                   "así se da el veredicto Pu ≤ φcPn")
+    seccion_acero: Optional[SeccionAcero] = Field(
+        None, description="Acero: forma de la sección (Tabla F.2.5.1-1). F.2.5.3 cubre solo el pandeo por flexión: es la "
+                          "resistencia completa únicamente en tubulares sin elementos esbeltos")
+    elementos_esbeltos: Optional[bool] = Field(None, description="Acero: si la sección tiene elementos esbeltos "
+                                                                 "(Tabla F.2.4.1a), declarado por el usuario")
     momento_knm: Optional[NoNegativo] = Field(None, description="Momento de primer orden (viga-columna)")
     modulo_s_mm3: Optional[Positivo] = None
 
@@ -81,6 +93,15 @@ class SolicitudPandeo(_Entrada):
             raise ValueError(f"criterio_k = {self.criterio_k} necesita apoyos")
         if self.criterio_k == "nsr10_arriostrado" and self.desplazable:
             raise ValueError("K = 1,0 de la NSR-10 solo aplica a pórticos arriostrados (desplazable = false)")
+        if self.material_columna != "concreto" and self.fy_mpa is None:
+            raise ValueError(f"material_columna = {self.material_columna} necesita fy_mpa")
+        if self.material_columna == "concreto" and (self.p_kn is not None or self.momento_knm is not None):
+            raise ValueError("En concreto el motor solo hace el tamiz de esbeltez de C.10.10.1: la magnificación de "
+                             "momentos con cargas mayoradas (C.10.10.6/C.10.10.7) no está implementada; no envíe p_kn ni "
+                             "momento_knm")
+        if self.material_columna != "acero" and (self.seccion_acero is not None or self.elementos_esbeltos is not None
+                                                 or self.p_es_mayorada):
+            raise ValueError("seccion_acero, elementos_esbeltos y p_es_mayorada son solo para material_columna = acero")
         return self
 
 
@@ -92,7 +113,13 @@ class ResistenciaAceroF253(_Salida):
     pn_kn: float = Field(description="Resistencia nominal Pn = Fcr·Ag (F.2.5.3-1)")
     phi_c: float = Field(description="φc = 0,90 (F.2.5.1)")
     phi_pn_kn: float = Field(description="Resistencia de diseño φc·Pn")
-    cumple: Optional[bool] = Field(None, description="Pu ≤ φPn, si se declaró p_kn como carga mayorada")
+    alcance: Literal["resistencia_de_diseno", "solo_pandeo_por_flexion"] = Field(
+        description="resistencia_de_diseno: F.2.5.3 es el único estado límite aplicable (tubular sin elementos esbeltos, "
+                    "Tabla F.2.5.1-1); si no, φcPn es solo el pandeo por flexión y puede no ser el menor (F.2.5.1)")
+    estados_limite_sin_verificar: List[str] = Field(description="Estados límite de la Tabla F.2.5.1-1 que no se "
+                                                                "calcularon")
+    cumple: Optional[bool] = Field(None, description="Pu ≤ φcPn; solo con alcance = resistencia_de_diseno y p_kn mayorada")
+    motivo_sin_veredicto: Optional[str] = None
 
 
 class EsbeltezConcretoC1010(_Salida):
@@ -121,11 +148,12 @@ class ValorPandeo(_Salida):
     curva_columna: Optional[List[PuntoCurvaColumna]] = Field(None, description="Acero: Fcr y φFcr contra KL/r (0–200)")
     radio_giro_mm: float
     esbeltez: float
-    esbeltez_transicion: float
+    esbeltez_transicion: Optional[float] = Field(None, description="π√(2E/fy); None en concreto")
     excede_esbeltez_200: bool
-    regimen: Literal["euler", "johnson"]
-    esfuerzo_critico_mpa: float
-    carga_critica_kn: float
+    regimen: Optional[Literal["euler", "johnson"]] = Field(None, description="Teoría de columna perfecta; None en "
+                                                                             "concreto (no aplica a la NSR-10 C.10.10)")
+    esfuerzo_critico_mpa: Optional[float] = None
+    carga_critica_kn: Optional[float] = Field(None, description="Carga crítica teórica Euler/Johnson; None en concreto")
     factor_seguridad: Optional[float] = None
     factor_amplificacion: Optional[float] = None
     sigma_viga_columna_mpa: Optional[float] = None

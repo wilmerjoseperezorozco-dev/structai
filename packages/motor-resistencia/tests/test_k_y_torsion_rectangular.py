@@ -74,7 +74,7 @@ def test_acero_f253_inelastico_y_elastico():
     a = v.resistencia_acero
     assert a.ecuacion == "F.2.5.3-2" and a.fcr_mpa == pytest.approx(0.658 ** (250 / fe) * 250)
     assert a.pn_kn == pytest.approx(a.fcr_mpa * 2000 / 1e3) and a.phi_pn_kn == pytest.approx(0.9 * a.pn_kn)
-    assert a.cumple == (300 <= a.phi_pn_kn)
+    assert a.cumple is None and a.alcance == "solo_pandeo_por_flexion"       # sin sección declarada: sin veredicto (#1259)
     assert a.fcr_mpa < v.esfuerzo_critico_mpa                  # la curva de diseño queda bajo Johnson/Euler
     e = pan(longitud_m=6, criterio_k="nsr10_arriostrado", material_columna="acero").valor.resistencia_acero
     assert e.ecuacion == "F.2.5.3-3" and e.fcr_mpa == pytest.approx(0.877 * e.fe_mpa)
@@ -90,6 +90,48 @@ def test_concreto_c1010():
     assert d.k >= 1.0 and d.esbeltez_concreto.limite == 22
     c = pan(apoyos="empotrado_empotrado", desplazable=True, material_columna="concreto").valor
     assert c.k == 1.0 and c.esbeltez_concreto.k_llevado_a_1
+
+
+# ───────────── alcance de F.2.5.3 (#1259) y concreto solo C.10.10.1 (#1260) ─────────────
+TUBO = dict(criterio_k="nsr10_arriostrado", material_columna="acero", seccion_acero="tubular_rectangular",
+            elementos_esbeltos=False)
+
+
+def test_tubular_sin_esbeltos_da_veredicto_solo_con_pu():
+    """Tabla F.2.5.1-1: el tubo rectangular sin elementos esbeltos solo tiene PF (F.2.5.3). KL/r = 3000/√1000 = 94,87,
+    Fe = π²·2e5/94,87² = 219,3 MPa, Fcr = 0,658^(250/219,3)·250 = 155,2 MPa, φcPn = 0,9·155,2·2000/1000 = 279,3 kN."""
+    a = pan(**TUBO, p_kn=250, p_es_mayorada=True).valor.resistencia_acero
+    assert a.alcance == "resistencia_de_diseno" and a.estados_limite_sin_verificar == []
+    assert a.phi_pn_kn == pytest.approx(279.26, abs=0.01) and a.cumple is True
+    assert pan(**TUBO, p_kn=300, p_es_mayorada=True).valor.resistencia_acero.cumple is False
+    n = pan(**TUBO, p_kn=250).valor.resistencia_acero                          # carga no declarada mayorada
+    assert n.cumple is None and "mayorada" in n.motivo_sin_veredicto
+
+
+@pytest.mark.parametrize("cambio,falta", [({"seccion_acero": "i_doble_simetria"}, "PT"),
+                                          ({"seccion_acero": "canal"}, "PFT"),
+                                          ({"seccion_acero": "angulo_sencillo"}, "F.2.5.5"),
+                                          ({"elementos_esbeltos": True}, "F.2.5.7"),
+                                          ({"elementos_esbeltos": None}, "Tabla F.2.4.1a")])
+def test_otras_secciones_quedan_como_solo_pandeo_por_flexion(cambio, falta):
+    r = pan(**{**TUBO, **cambio}, p_kn=100, p_es_mayorada=True)
+    a = r.valor.resistencia_acero
+    assert a.alcance == "solo_pandeo_por_flexion" and a.cumple is None
+    assert any(falta in e for e in a.estados_limite_sin_verificar)
+    assert any("solo el pandeo por flexión" in x for x in r.advertencias)
+
+
+def test_concreto_solo_tamiz_c1010_sin_euler_ni_fy():
+    """kℓu/r = 1,0·3000/31,62 = 94,87 > 40: hay que considerar esbeltez. No hay Pcr, régimen ni FS en concreto."""
+    v = pan(criterio_k="nsr10_arriostrado", material_columna="concreto", fy_mpa=None, m1_m2=-0.5).valor
+    assert v.esbeltez == pytest.approx(3000 / math.sqrt(1000)) and v.esbeltez_concreto.puede_ignorar_esbeltez is False
+    assert v.carga_critica_kn is None and v.regimen is None and v.factor_seguridad is None
+    with pytest.raises(ValidationError):
+        SolicitudPandeo(**{**BASE, "criterio_k": "nsr10_arriostrado", "material_columna": "concreto", "p_kn": 100})
+    with pytest.raises(ValidationError):
+        SolicitudPandeo(**{**BASE, "criterio_k": "nsr10_arriostrado", "fy_mpa": None})          # genérico sin fy
+    with pytest.raises(ValidationError):
+        SolicitudPandeo(**{**BASE, "criterio_k": "nsr10_arriostrado", "seccion_acero": "tubular_circular"})
 
 
 # ───────────── torsión rectangular ─────────────
