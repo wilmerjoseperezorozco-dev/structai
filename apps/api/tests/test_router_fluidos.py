@@ -111,3 +111,58 @@ def test_tuberia_y_medidores_f2(cliente):
         r = cliente.post(f"/fluidos/{ruta}", json=cuerpo)
         assert r.status_code == 200, (ruta, r.text)
         assert r.json()["valor"]["caudal_m3_s"] > 0
+
+
+def test_agua_buckingham_y_similitud_f3(cliente):
+    r = cliente.post("/fluidos/agua", json={"temperatura_c": 25})
+    assert r.status_code == 200, r.text
+    agua = r.json()["valor"]["propiedades"]
+    assert agua["densidad_kg_m3"] == pytest.approx(997.047, abs=1e-3)
+    assert cliente.post("/fluidos/agua", json={"temperatura_c": 120}).status_code == 422
+    var = [{"nombre": n, "masa": m, "longitud": lo, "tiempo": t, "temperatura": 0}
+           for n, m, lo, t in (("F", 1, 1, -2), ("rho", 1, -3, 0), ("V", 0, 1, -1), ("D", 0, 1, 0), ("mu", 1, -1, -1))]
+    r = cliente.post("/fluidos/buckingham", json={"variables": var, "variable_dependiente": "F"})
+    assert r.status_code == 200 and r.json()["valor"]["numero_grupos"] == 2
+    sim = {"criterio": "froude", "superficie_libre": True, "escala_longitud": 25, "longitud_prototipo_m": 5,
+           "velocidad_prototipo_m_s": 10, "propiedades_prototipo": agua, "propiedades_modelo": agua}
+    r = cliente.post("/fluidos/similitud", json=sim)
+    assert r.status_code == 200 and r.json()["valor"]["escala_velocidad"] == pytest.approx(5)
+    assert cliente.post("/fluidos/similitud", json={**sim, "criterio": "reynolds"}).status_code == 422
+
+
+def test_verificacion_cruzada_con_aquai_y_redes(cliente):
+    """La misma tubería en motor-fluidos, motor-aquai (Hazen-Williams y Manning) y motor-redes (red y ariete)."""
+    import math
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "construdata"))   # ideam_client, de aquai
+    import routers.aquai  # noqa: F401  registra motor_aquai
+    import routers.redes  # noqa: F401  registra motor_redes
+    from motor_aquai.hidraulica import _hazen_perdida_total
+    from motor_aquai.manning import _hidraulica_seccion_llena
+    gradiente = next(m for n, m in sys.modules.items() if n.endswith("gradiente") and hasattr(m, "resolver_red"))
+    ariete = next(m for n, m in sys.modules.items() if n.endswith("ariete") and hasattr(m, "simular_ariete"))
+
+    q, d, largo, g = 0.05, 0.2, 500.0, 9.80665
+    r = cliente.post("/fluidos/tuberia", json={
+        "propiedades": {"densidad_kg_m3": 998.2, "viscosidad_dinamica_pa_s": 0.001002, "fuente_propiedades": "caso",
+                        "gravedad_m_s2": g},
+        "fluido_newtoniano": True, "incognita": "perdida", "longitud_m": largo, "rugosidad_m": 0.0001,
+        "fuente_rugosidad": "caso", "caudal_m3_s": q, "diametro_m": d, "coeficiente_hazen_williams": 130})
+    v = r.json()["valor"]
+    f, hf = v["factor_friccion"], v["perdida_friccion_m"]
+    # Hazen-Williams: aquai usa el mismo exponente 4,87; redes usa 4,871 (cambia D^-0,001, 0,16 %)
+    assert v["perdida_hazen_williams_m"] == pytest.approx(_hazen_perdida_total(q, 130, d, largo), rel=1e-12)
+    red = gradiente.resolver_red(
+        [{"id": "E", "cota_m": 0.0, "carga_fija_m": 100.0}, {"id": "N", "cota_m": 0.0, "demanda_m3s": q}],
+        [{"id": "T", "desde": "E", "hasta": "N", "longitud_m": largo, "diametro_m": d, "c_hw": 130.0}])
+    assert red["tramos"]["T"]["perdida_m"] == pytest.approx(v["perdida_hazen_williams_m"], rel=2e-3)
+    # Manning a tubo lleno con el n equivalente de f = 8gn²/R^(1/3) da el mismo caudal
+    radio = d / 4
+    n = radio ** (1 / 6) * math.sqrt(f / (8 * g))
+    assert _hidraulica_seccion_llena(d, hf / largo, n)[0] == pytest.approx(q, rel=1e-9)
+    # Ariete: con el f de Darcy, la carga permanente en la válvula es H0 − hf
+    tr = ariete.simular_ariete(longitud_m=largo, diametro_m=d, celeridad_ms=1000.0, f_darcy=f, caudal_m3s=q,
+                               carga_embalse_m=100.0, t_cierre_s=10.0, t_fin_s=0.1)
+    assert tr["carga_valvula_inicial_m"] == pytest.approx(100.0 - hf, rel=1e-12)

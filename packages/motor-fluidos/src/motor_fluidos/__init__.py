@@ -50,6 +50,22 @@ from .tuberias import (  # noqa: E402
     SolicitudTuberia,
     PerdidaMenor,
 )
+from .agua import (  # noqa: E402
+    SolicitudAgua,
+)
+from .contrato_api import (  # noqa: E402
+    ResultadoAguaMotor,
+    ResultadoBuckinghamMotor,
+    ResultadoSimilitudMotor,
+    agua_contrato,
+    buckingham_contrato,
+    similitud_contrato,
+)
+from .similitud import (  # noqa: E402
+    SolicitudBuckingham,
+    SolicitudSimilitud,
+    VariableDimensional,
+)
 
 __all__ = [
     "Continuidad", "EstadoHidrostatico", "FuerzaHidrostatica", "PropiedadesFluido", "ResultadoCompuertaMotor",
@@ -74,4 +90,14 @@ __all__ = [
     "SolicitudCompuertaFondo",
     "SolicitudTuberia",
     "PerdidaMenor",
+    "ResultadoAguaMotor",
+    "ResultadoBuckinghamMotor",
+    "ResultadoSimilitudMotor",
+    "agua_contrato",
+    "buckingham_contrato",
+    "similitud_contrato",
+    "SolicitudAgua",
+    "SolicitudBuckingham",
+    "SolicitudSimilitud",
+    "VariableDimensional",
 ]

@@ -239,3 +239,45 @@ def endpoint_compuerta_fondo(
         return motor_fluidos.compuerta_fondo_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/agua", response_model=motor_fluidos.ResultadoAguaMotor,
+             summary="Densidad, viscosidad, tensión superficial y presión de vapor del agua por temperatura (IAPWS)")
+@limiter.limit("30/minute")
+def endpoint_agua(
+    request: Request,
+    req: motor_fluidos.SolicitudAgua,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.agua_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/buckingham", response_model=motor_fluidos.ResultadoBuckinghamMotor,
+             summary="Grupos adimensionales por el teorema π, verificados con un cambio de unidades")
+@limiter.limit("30/minute")
+def endpoint_buckingham(
+    request: Request,
+    req: motor_fluidos.SolicitudBuckingham,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.buckingham_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/similitud", response_model=motor_fluidos.ResultadoSimilitudMotor,
+             summary="Escalas modelo–prototipo por Froude o Reynolds, con los dos números en ambos")
+@limiter.limit("30/minute")
+def endpoint_similitud(
+    request: Request,
+    req: motor_fluidos.SolicitudSimilitud,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.similitud_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
