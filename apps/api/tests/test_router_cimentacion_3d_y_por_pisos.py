@@ -108,7 +108,7 @@ def test_por_pisos_verificado_y_no_peor_que_el_uniforme(pisos):
     assert v["biblioteca"] == 3 * 1 * 3 and v["capacidad"] == "DES"
 
 
-@pytest.mark.parametrize("cambio", [{"alturas_piso_m": [3.0]}, {"alturas_piso_m": [3.0] * 7},
+@pytest.mark.parametrize("cambio", [{"alturas_piso_m": [3.0]}, {"alturas_piso_m": [3.0] * 11},
                                     {"columnas_mm": [400] * 5}, {"capacidad": None, "municipio": None, "departamento": None},
                                     {"calidad_concreto": "9999"}, {"perfil_suelo": "F"}])
 def test_por_pisos_422(cliente, cambio):
