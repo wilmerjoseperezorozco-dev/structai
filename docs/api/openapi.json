@@ -11237,6 +11237,50 @@
     "title": "EstratoEntrada",
     "type": "object"
    },
+   "EstratoFlujo": {
+    "additionalProperties": false,
+    "properties": {
+     "espesor_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 200.0,
+      "title": "Espesor M",
+      "type": "number"
+     },
+     "fuente_datos": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Datos",
+      "type": "string"
+     },
+     "permeabilidad_horizontal_m_s": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Permeabilidad Horizontal M S",
+      "type": "number"
+     },
+     "permeabilidad_vertical_m_s": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Permeabilidad Vertical M S",
+      "type": "number"
+     },
+     "peso_especifico_saturado_kn_m3": {
+      "maximum": 30.0,
+      "minimum": 9.7,
+      "title": "Peso Especifico Saturado Kn M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "espesor_m",
+     "permeabilidad_vertical_m_s",
+     "permeabilidad_horizontal_m_s",
+     "peso_especifico_saturado_kn_m3",
+     "fuente_datos"
+    ],
+    "title": "EstratoFlujo",
+    "type": "object"
+   },
    "EstratoIn": {
     "additionalProperties": false,
     "properties": {
@@ -11288,6 +11332,59 @@
      "phi_deg"
     ],
     "title": "EstratoIn",
+    "type": "object"
+   },
+   "EstratoResultado": {
+    "additionalProperties": false,
+    "properties": {
+     "caudal_horizontal_m3_s_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Por metro de ancho, con el gradiente horizontal",
+      "title": "Caudal Horizontal M3 S M"
+     },
+     "factor_seguridad_sifonamiento": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo con flujo ascendente: ic/i",
+      "title": "Factor Seguridad Sifonamiento"
+     },
+     "gradiente": {
+      "title": "Gradiente",
+      "type": "number"
+     },
+     "gradiente_critico": {
+      "title": "Gradiente Critico",
+      "type": "number"
+     },
+     "indice": {
+      "title": "Indice",
+      "type": "integer"
+     },
+     "perdida_carga_m": {
+      "title": "Perdida Carga M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "indice",
+     "perdida_carga_m",
+     "gradiente",
+     "gradiente_critico"
+    ],
+    "title": "EstratoResultado",
     "type": "object"
    },
    "EstratoSPT": {
@@ -20261,6 +20358,46 @@
     "title": "PuntoEspectro",
     "type": "object"
    },
+   "PuntoFiltracion": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_total_m": {
+      "description": "Respecto a la base del perfil",
+      "title": "Carga Total M",
+      "type": "number"
+     },
+     "esfuerzo_efectivo_independiente_kn_m2": {
+      "title": "Esfuerzo Efectivo Independiente Kn M2",
+      "type": "number"
+     },
+     "esfuerzo_efectivo_kn_m2": {
+      "title": "Esfuerzo Efectivo Kn M2",
+      "type": "number"
+     },
+     "esfuerzo_total_kn_m2": {
+      "title": "Esfuerzo Total Kn M2",
+      "type": "number"
+     },
+     "presion_poros_kn_m2": {
+      "title": "Presion Poros Kn M2",
+      "type": "number"
+     },
+     "profundidad_m": {
+      "title": "Profundidad M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "profundidad_m",
+     "carga_total_m",
+     "presion_poros_kn_m2",
+     "esfuerzo_total_kn_m2",
+     "esfuerzo_efectivo_kn_m2",
+     "esfuerzo_efectivo_independiente_kn_m2"
+    ],
+    "title": "PuntoFiltracion",
+    "type": "object"
+   },
    "PuntoHistoria": {
     "additionalProperties": false,
     "properties": {
@@ -24771,6 +24908,145 @@
     "title": "ResultadoFiguras",
     "type": "object"
    },
+   "ResultadoFiltracion": {
+    "additionalProperties": false,
+    "properties": {
+     "caudal_vertical_m3_s_m2": {
+      "description": "Velocidad de descarga v = kv·Δh/H",
+      "title": "Caudal Vertical M3 S M2",
+      "type": "number"
+     },
+     "direccion": {
+      "enum": [
+       "descendente",
+       "ascendente",
+       "sin_flujo"
+      ],
+      "title": "Direccion",
+      "type": "string"
+     },
+     "estratos": {
+      "items": {
+       "$ref": "#/components/schemas/EstratoResultado"
+      },
+      "title": "Estratos",
+      "type": "array"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "permeabilidad_horizontal_equivalente_m_s": {
+      "title": "Permeabilidad Horizontal Equivalente M S",
+      "type": "number"
+     },
+     "permeabilidad_vertical_equivalente_m_s": {
+      "title": "Permeabilidad Vertical Equivalente M S",
+      "type": "number"
+     },
+     "puntos": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoFiltracion"
+      },
+      "title": "Puntos",
+      "type": "array"
+     },
+     "residuo_efectivo_kn_m2": {
+      "title": "Residuo Efectivo Kn M2",
+      "type": "number"
+     },
+     "residuo_paralelo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residuo Paralelo"
+     },
+     "residuo_serie": {
+      "title": "Residuo Serie",
+      "type": "number"
+     },
+     "sifonamiento": {
+      "description": "σ′ ≤ 0 en algún punto con flujo ascendente",
+      "title": "Sifonamiento",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "direccion",
+     "permeabilidad_vertical_equivalente_m_s",
+     "permeabilidad_horizontal_equivalente_m_s",
+     "caudal_vertical_m3_s_m2",
+     "estratos",
+     "puntos",
+     "sifonamiento",
+     "residuo_serie",
+     "residuo_paralelo",
+     "residuo_efectivo_kn_m2",
+     "pasos"
+    ],
+    "title": "ResultadoFiltracion",
+    "type": "object"
+   },
+   "ResultadoFiltracionMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoFiltracion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoFiltracionMotor",
+    "type": "object"
+   },
    "ResultadoFlexion": {
     "properties": {
      "advertencias": {
@@ -26281,6 +26557,107 @@
     "title": "ResultadoPerfilMotor",
     "type": "object"
    },
+   "ResultadoPermeametro": {
+    "additionalProperties": false,
+    "properties": {
+     "caudal_m3_s": {
+      "description": "Carga constante: V/t; variable: caudal inicial k·i·A",
+      "title": "Caudal M3 S",
+      "type": "number"
+     },
+     "gradiente_inicial": {
+      "title": "Gradiente Inicial",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "permeabilidad_m_s": {
+      "title": "Permeabilidad M S",
+      "type": "number"
+     },
+     "residuo": {
+      "title": "Residuo",
+      "type": "number"
+     },
+     "verificacion": {
+      "title": "Verificacion",
+      "type": "string"
+     },
+     "verificacion_valor": {
+      "description": "Constante: Q = k·i·A; variable: h2 integrado por RK4",
+      "title": "Verificacion Valor",
+      "type": "number"
+     }
+    },
+    "required": [
+     "permeabilidad_m_s",
+     "gradiente_inicial",
+     "caudal_m3_s",
+     "verificacion_valor",
+     "residuo",
+     "verificacion",
+     "pasos"
+    ],
+    "title": "ResultadoPermeametro",
+    "type": "object"
+   },
+   "ResultadoPermeametroMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoPermeametro"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPermeametroMotor",
+    "type": "object"
+   },
    "ResultadoPorPisos": {
     "properties": {
      "advertencias": {
@@ -26747,6 +27124,184 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoRecipiente",
+    "type": "object"
+   },
+   "ResultadoRedFlujo": {
+    "additionalProperties": false,
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "carga_punta_m": {
+      "description": "Carga total en la punta de la tablestaca (sobre la superficie)",
+      "title": "Carga Punta M",
+      "type": "number"
+     },
+     "caudal_bajo_punta_m3_s_m": {
+      "title": "Caudal Bajo Punta M3 S M",
+      "type": "number"
+     },
+     "caudal_entrada_m3_s_m": {
+      "title": "Caudal Entrada M3 S M",
+      "type": "number"
+     },
+     "caudal_m3_s_m": {
+      "title": "Caudal M3 S M",
+      "type": "number"
+     },
+     "caudal_salida_m3_s_m": {
+      "title": "Caudal Salida M3 S M",
+      "type": "number"
+     },
+     "diferencia_malla_caudal": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "|q − q_malla_mitad|/q",
+      "title": "Diferencia Malla Caudal"
+     },
+     "diferencia_malla_gradiente": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "|i − i_malla_mitad|/i",
+      "title": "Diferencia Malla Gradiente"
+     },
+     "divisiones_usadas": {
+      "title": "Divisiones Usadas",
+      "type": "integer"
+     },
+     "exceso_carga_medio_prisma_m": {
+      "title": "Exceso Carga Medio Prisma M",
+      "type": "number"
+     },
+     "factor_forma": {
+      "description": "q/(k·ΔH) con k = √(kx·kz): equivale a Nf/Nd de una red dibujada",
+      "title": "Factor Forma",
+      "type": "number"
+     },
+     "factor_seguridad_levantamiento": {
+      "title": "Factor Seguridad Levantamiento",
+      "type": "number"
+     },
+     "factor_seguridad_sifonamiento": {
+      "title": "Factor Seguridad Sifonamiento",
+      "type": "number"
+     },
+     "gradiente_critico": {
+      "title": "Gradiente Critico",
+      "type": "number"
+     },
+     "gradiente_salida": {
+      "title": "Gradiente Salida",
+      "type": "number"
+     },
+     "malla": {
+      "title": "Malla",
+      "type": "string"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_laplace": {
+      "title": "Residuo Laplace",
+      "type": "number"
+     },
+     "residuo_masa": {
+      "title": "Residuo Masa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "caudal_m3_s_m",
+     "factor_forma",
+     "carga_punta_m",
+     "gradiente_salida",
+     "gradiente_critico",
+     "factor_seguridad_sifonamiento",
+     "exceso_carga_medio_prisma_m",
+     "factor_seguridad_levantamiento",
+     "caudal_entrada_m3_s_m",
+     "caudal_bajo_punta_m3_s_m",
+     "caudal_salida_m3_s_m",
+     "residuo_masa",
+     "residuo_laplace",
+     "malla",
+     "divisiones_usadas",
+     "pasos",
+     "advertencias"
+    ],
+    "title": "ResultadoRedFlujo",
+    "type": "object"
+   },
+   "ResultadoRedFlujoMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoRedFlujo"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoRedFlujoMotor",
     "type": "object"
    },
    "ResultadoReplanteo": {
@@ -32938,6 +33493,62 @@
     "title": "SolicitudFiguras",
     "type": "object"
    },
+   "SolicitudFiltracion": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_piezometrica_base_m": {
+      "description": "Altura del agua en un piezómetro en la base, medida desde la base",
+      "maximum": 300.0,
+      "minimum": 0.0,
+      "title": "Carga Piezometrica Base M",
+      "type": "number"
+     },
+     "estratos": {
+      "items": {
+       "$ref": "#/components/schemas/EstratoFlujo"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Estratos",
+      "type": "array"
+     },
+     "gradiente_horizontal": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si se da, caudal horizontal por estrato (paralelo)",
+      "title": "Gradiente Horizontal"
+     },
+     "lamina_agua_superior_m": {
+      "description": "Agua sobre la superficie del perfil saturado",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Lamina Agua Superior M",
+      "type": "number"
+     },
+     "peso_especifico_agua_kn_m3": {
+      "maximum": 10.2,
+      "minimum": 9.7,
+      "title": "Peso Especifico Agua Kn M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "estratos",
+     "lamina_agua_superior_m",
+     "carga_piezometrica_base_m",
+     "peso_especifico_agua_kn_m3"
+    ],
+    "title": "SolicitudFiltracion",
+    "type": "object"
+   },
    "SolicitudFlexion": {
     "additionalProperties": false,
     "properties": {
@@ -35164,6 +35775,120 @@
     "title": "SolicitudPeriodo",
     "type": "object"
    },
+   "SolicitudPermeametro": {
+    "additionalProperties": false,
+    "properties": {
+     "area_muestra_m2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Area Muestra M2",
+      "type": "number"
+     },
+     "area_tubo_m2": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Carga variable: área de la bureta",
+      "title": "Area Tubo M2"
+     },
+     "carga_final_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 20.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Carga Final M"
+     },
+     "carga_inicial_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 20.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Carga Inicial M"
+     },
+     "carga_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 20.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Carga constante: diferencia de niveles",
+      "title": "Carga M"
+     },
+     "fuente_datos": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Datos",
+      "type": "string"
+     },
+     "longitud_muestra_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 2.0,
+      "title": "Longitud Muestra M",
+      "type": "number"
+     },
+     "tiempo_s": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000000.0,
+      "title": "Tiempo S",
+      "type": "number"
+     },
+     "tipo": {
+      "enum": [
+       "carga_constante",
+       "carga_variable"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     },
+     "volumen_recogido_m3": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Carga constante",
+      "title": "Volumen Recogido M3"
+     }
+    },
+    "required": [
+     "tipo",
+     "longitud_muestra_m",
+     "area_muestra_m2",
+     "tiempo_s",
+     "fuente_datos"
+    ],
+    "title": "SolicitudPermeametro",
+    "type": "object"
+   },
    "SolicitudPilotes": {
     "properties": {
      "ancho_m": {
@@ -36728,6 +37453,98 @@
      "tramos"
     ],
     "title": "SolicitudRed",
+    "type": "object"
+   },
+   "SolicitudRedFlujo": {
+    "additionalProperties": false,
+    "properties": {
+     "ancho_aguas_abajo_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 500.0,
+      "title": "Ancho Aguas Abajo M",
+      "type": "number"
+     },
+     "ancho_aguas_arriba_m": {
+      "description": "Del borde izquierdo a la tablestaca",
+      "exclusiveMinimum": 0.0,
+      "maximum": 500.0,
+      "title": "Ancho Aguas Arriba M",
+      "type": "number"
+     },
+     "carga_aguas_abajo_m": {
+      "description": "H2: lámina aguas abajo",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Carga Aguas Abajo M",
+      "type": "number"
+     },
+     "carga_aguas_arriba_m": {
+      "description": "H1: lámina de agua aguas arriba",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Carga Aguas Arriba M",
+      "type": "number"
+     },
+     "divisiones_hincado": {
+      "default": 20,
+      "description": "Celdas de malla en la longitud d",
+      "maximum": 80.0,
+      "minimum": 8.0,
+      "title": "Divisiones Hincado",
+      "type": "integer"
+     },
+     "espesor_estrato_m": {
+      "description": "T, hasta la base impermeable",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100.0,
+      "title": "Espesor Estrato M",
+      "type": "number"
+     },
+     "hincado_m": {
+      "description": "d, penetración de la tablestaca bajo la superficie",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100.0,
+      "title": "Hincado M",
+      "type": "number"
+     },
+     "permeabilidad_horizontal_m_s": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Permeabilidad Horizontal M S",
+      "type": "number"
+     },
+     "permeabilidad_vertical_m_s": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Permeabilidad Vertical M S",
+      "type": "number"
+     },
+     "peso_especifico_agua_kn_m3": {
+      "maximum": 10.2,
+      "minimum": 9.7,
+      "title": "Peso Especifico Agua Kn M3",
+      "type": "number"
+     },
+     "peso_especifico_saturado_kn_m3": {
+      "maximum": 30.0,
+      "minimum": 9.7,
+      "title": "Peso Especifico Saturado Kn M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "espesor_estrato_m",
+     "ancho_aguas_arriba_m",
+     "ancho_aguas_abajo_m",
+     "hincado_m",
+     "carga_aguas_arriba_m",
+     "carga_aguas_abajo_m",
+     "permeabilidad_horizontal_m_s",
+     "permeabilidad_vertical_m_s",
+     "peso_especifico_saturado_kn_m3",
+     "peso_especifico_agua_kn_m3"
+    ],
+    "title": "SolicitudRedFlujo",
     "type": "object"
    },
    "SolicitudSeccion": {
@@ -53781,6 +54598,47 @@
     ]
    }
   },
+  "/suelos/filtracion": {
+   "post": {
+    "operationId": "endpoint_filtracion_suelos_filtracion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudFiltracion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFiltracionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Flujo vertical en estratos: k equivalentes, pérdidas, u y σ′ con filtración, sifonamiento",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
   "/suelos/perfil": {
    "post": {
     "operationId": "endpoint_perfil_suelos_perfil_post",
@@ -53817,6 +54675,88 @@
      }
     },
     "summary": "Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
+  "/suelos/permeametro": {
+   "post": {
+    "operationId": "endpoint_permeametro_suelos_permeametro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPermeametro"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPermeametroMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Permeabilidad por permeámetro de carga constante o variable, verificada por Darcy o integración RK4",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
+  "/suelos/red-flujo": {
+   "post": {
+    "operationId": "endpoint_red_flujo_suelos_red_flujo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudRedFlujo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoRedFlujoMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Red de flujo 2D bajo tablestaca (Laplace): caudal, gradiente de salida, sifonamiento y levantamiento",
     "tags": [
      "Suelos"
     ]
@@ -60393,6 +61333,47 @@
     ]
    }
   },
+  "/v1/suelos/filtracion": {
+   "post": {
+    "operationId": "endpoint_filtracion_v1_suelos_filtracion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudFiltracion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFiltracionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Flujo vertical en estratos: k equivalentes, pérdidas, u y σ′ con filtración, sifonamiento",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
   "/v1/suelos/perfil": {
    "post": {
     "operationId": "endpoint_perfil_v1_suelos_perfil_post",
@@ -60429,6 +61410,88 @@
      }
     },
     "summary": "Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
+  "/v1/suelos/permeametro": {
+   "post": {
+    "operationId": "endpoint_permeametro_v1_suelos_permeametro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPermeametro"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPermeametroMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Permeabilidad por permeámetro de carga constante o variable, verificada por Darcy o integración RK4",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
+  "/v1/suelos/red-flujo": {
+   "post": {
+    "operationId": "endpoint_red_flujo_v1_suelos_red_flujo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudRedFlujo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoRedFlujoMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Red de flujo 2D bajo tablestaca (Laplace): caudal, gradiente de salida, sifonamiento y levantamiento",
     "tags": [
      "Suelos"
     ]

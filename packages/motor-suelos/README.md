@@ -10,7 +10,7 @@ Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, 
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi); Darcy, ecuación de Laplace y levantamiento de Terzaghi |
-| Endpoints | 2 (2 con salida declarada) |
+| Endpoints | 5 (5 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 17 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -21,7 +21,10 @@ Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/suelos/fases` | EntradaFases | ResultadoFasesMotor | Relaciones de fase (n, S, γd, γ, γsat, γ′) desde Gs, e y w, verificadas con el diagrama de fases |
+| POST | `/suelos/filtracion` | SolicitudFiltracion | ResultadoFiltracionMotor | Flujo vertical en estratos: k equivalentes, pérdidas, u y σ′ con filtración, sifonamiento |
 | POST | `/suelos/perfil` | SolicitudPerfil | ResultadoPerfilMotor | Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática |
+| POST | `/suelos/permeametro` | SolicitudPermeametro | ResultadoPermeametroMotor | Permeabilidad por permeámetro de carga constante o variable, verificada por Darcy o integración RK4 |
+| POST | `/suelos/red-flujo` | SolicitudRedFlujo | ResultadoRedFlujoMotor | Red de flujo 2D bajo tablestaca (Laplace): caudal, gradiente de salida, sifonamiento y levantamiento |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 
