@@ -2,7 +2,7 @@
 
 Generado por `scripts/inventario/matriz_coherencia.py` desde [coherencia_motores.json](coherencia_motores.json); no editar a mano. Dos nodos se conectan cuando una magnitud que produce uno (con su unidad) es una que consume el otro. **Coherente no significa probado**: solo las cadenas de la sección «Cadenas probadas» tienen una prueba que las ejecuta.
 
-- Motores implementados: 29; con declaración completa: 19; **pendientes de declarar: 10** (`motor-vias`, `motor-columnas`, `motor-topologia`, `motor-gerencia`, `motor-vulnerabilidad-vivienda`, `motor-priorizacion`, `motor-cargas`, `motor-escombros`, `motor-existentes`, `motor-deformacion`). Lo no declarado no genera conexiones: no se infiere nada.
+- Motores implementados: 30; con declaración completa: 19; **pendientes de declarar: 11** (`motor-suelos`, `motor-vias`, `motor-columnas`, `motor-topologia`, `motor-gerencia`, `motor-vulnerabilidad-vivienda`, `motor-priorizacion`, `motor-cargas`, `motor-escombros`, `motor-existentes`, `motor-deformacion`). Lo no declarado no genera conexiones: no se infiere nada.
 - Motores futuros (planificados o bloqueados): 5. Nunca se cuentan como funcionando.
 - Magnitudes del vocabulario: 87, cada una con unidad y dominio físico.
 
@@ -111,6 +111,7 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 | `motor-priorizacion` | motor | implementado | **?** pendiente | 0 | 0 | no |
 | `motor-redes` | motor | implementado | completa | 1 | 4 | no |
 | `motor-resistencia` | motor | implementado | completa | 4 | 5 | no |
+| `motor-suelos` | motor | implementado | **?** pendiente | 0 | 0 | no |
 | `motor-topologia` | motor | implementado | **?** pendiente | 0 | 0 | no |
 | `motor-topovia` | motor | implementado | completa | 2 | 3 | no |
 | `motor-vias` | motor | implementado | **?** pendiente | 0 | 0 | no |
@@ -134,3 +135,4 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 
 - La coincidencia de magnitudes es condición necesaria, no suficiente: una conexión puede exigir un adaptador (columna «vía») o supuestos que el contrato de cada motor declara.
 - La matriz no mide si una cadena es correcta; eso lo hacen las condiciones 1 y 2 del [registro de motores](REGISTRO_MOTORES.md).
+
