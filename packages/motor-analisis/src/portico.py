@@ -47,6 +47,8 @@ class Caso:
     nombre: str
     nodales: dict[int, tuple[float, float, float]] = field(default_factory=dict)
     uniformes: dict[int, float] = field(default_factory=dict)
+    # Fuerzas de empotramiento adicionales en ejes locales por elemento (temperatura, errores de fabricación, #1240 F2)
+    empotramiento_extra: dict[int, np.ndarray] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -147,6 +149,10 @@ class Portico:
         """Reacciones de empotramiento sobre el elemento por carga uniforme local q."""
         return np.array([0.0, -q * L / 2, -q * L**2 / 12, 0.0, -q * L / 2, q * L**2 / 12])
 
+    def _f0_total(self, idx: int, qs: dict[int, float], extra: dict[int, np.ndarray], L: float) -> np.ndarray:
+        f0 = self._f0(qs[idx], L) if idx in qs else np.zeros(6)
+        return f0 + extra[idx] if idx in extra else f0
+
     def resolver(self, caso: Caso) -> ResultadoCaso:
         n = len(self.nodos)
         F = np.zeros(3 * n)
@@ -155,13 +161,12 @@ class Portico:
                 raise ValueError(f"Mecanismo: momento aplicado en el nudo {nodo}, al que todas las barras llegan "
                                  "articuladas y sin restricción de giro")
             F[3 * nodo: 3 * nodo + 3] += (fx, fy, mz)
-        qs: dict[int, float] = {}
-        for idx, w in caso.uniformes.items():
+        qs: dict[int, float] = {idx: self._q_local(idx, w) for idx, w in caso.uniformes.items()}
+        extra = caso.empotramiento_extra
+        for idx in sorted(set(qs) | set(extra)):
             e = self.elementos[idx]
-            q = self._q_local(idx, w)
-            qs[idx] = q
             L = self.longitud(e)
-            f0g = self._T(e).T @ self._condensar(e, self._k_local(e, L), self._f0(q, L))[1]
+            f0g = self._T(e).T @ self._condensar(e, self._k_local(e, L), self._f0_total(idx, qs, extra, L))[1]
             F[self._gdl(e)] -= f0g           # carga nodal equivalente = -T'·f0
         u = np.zeros(3 * n)
         lib = self._libres
@@ -172,7 +177,7 @@ class Portico:
         for idx, e in enumerate(self.elementos):
             L = self.longitud(e)
             q = qs[idx] if idx in qs else 0.0          # elemento sin carga uniforme: q = 0 exacto
-            k, f0 = self._k_local(e, L), self._f0(q, L)
+            k, f0 = self._k_local(e, L), self._f0_total(idx, qs, extra, L)
             kc, fc = self._condensar(e, k, f0)
             ul = self._T(e) @ u[self._gdl(e)]
             r = e.liberados
