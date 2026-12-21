@@ -216,8 +216,8 @@
     "Ley 51 de 1983 (festivos)"
    ],
    "estado": "con endpoint",
-   "endpoints": 15,
-   "endpoints_con_salida_declarada": 15,
+   "endpoints": 17,
+   "endpoints_con_salida_declarada": 17,
    "contrato_uniforme": true,
    "pruebas": 70,
    "despliegue_verificado": false,

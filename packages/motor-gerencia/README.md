@@ -10,7 +10,7 @@ Programación de obra por ruta crítica (CPM/PDM con relaciones FC, CC, FF y CF,
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | PMI, Practice Standard for Earned Value Management; Ley 51 de 1983 (festivos) |
-| Endpoints | 15 (15 con salida declarada) |
+| Endpoints | 17 (17 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 70 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -32,6 +32,8 @@ Programación de obra por ruta crítica (CPM/PDM con relaciones FC, CC, FF y CF,
 | POST | `/gerencia/ml/fecha-termino` | ProjectSeriesRequest | FechaTerminoResponse | Estimación de fecha de término revisada según SPI actual |
 | POST | `/gerencia/ml/forecast` | ProjectSeriesRequest | ForecastResponse | Proyección de KPIs para los próximos N períodos (regresión lineal) |
 | POST | `/gerencia/ml/riesgo` | ProjectSeriesRequest | RiesgoResponse | Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI |
+| POST | `/gerencia/obra/flujo-caja` | SolicitudFlujoObra | ResultadoFlujoObraMotor | Flujo de caja de obra con anticipo, actas y retención, capital de trabajo, curva S y avance real |
+| POST | `/gerencia/obra/recursos` | SolicitudRecursos | ResultadoRecursosMotor | Nivelación de recursos en las holguras o asignación con capacidad limitada |
 | POST | `/gerencia/programacion/cpm` | SolicitudProgramacion | ResultadoProgramacion | Programación de obra: ruta crítica CPM/PDM (FC, CC, FF, CF con desfases), holguras y fechas con festivos de Colombia |
 | GET | `/gerencia/programacion/festivos/{anio}` | — | FestivosColombia | Festivos de Colombia de un año (Ley 51 de 1983) |
 | GET | `/gerencia/salud` | — | SaludGerencia | Salud |
