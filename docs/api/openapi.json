@@ -18697,6 +18697,37 @@
     "title": "PavimentosRequest",
     "type": "object"
    },
+   "PerdidaMenor": {
+    "additionalProperties": false,
+    "properties": {
+     "cantidad": {
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "Cantidad",
+      "type": "integer"
+     },
+     "descripcion": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Descripcion",
+      "type": "string"
+     },
+     "k": {
+      "description": "Coeficiente K sobre V²/2g de esta tubería",
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "K",
+      "type": "number"
+     }
+    },
+    "required": [
+     "descripcion",
+     "k",
+     "cantidad"
+    ],
+    "title": "PerdidaMenor",
+    "type": "object"
+   },
    "PerfilC": {
     "additionalProperties": false,
     "description": "Perfil C formado en frío, dimensiones externas.",
@@ -23996,6 +24027,124 @@
     "title": "ResultadoCompresion",
     "type": "object"
    },
+   "ResultadoCompuertaFondo": {
+    "additionalProperties": false,
+    "properties": {
+     "caudal_m3_s": {
+      "title": "Caudal M3 S",
+      "type": "number"
+     },
+     "coeficiente_descarga_equivalente": {
+      "description": "Cd en Q = Cd·b·a·√(2g·y₁)",
+      "title": "Coeficiente Descarga Equivalente",
+      "type": "number"
+     },
+     "froude_vena": {
+      "title": "Froude Vena",
+      "type": "number"
+     },
+     "fuerza_hidrostatica_n": {
+      "description": "½ρgb(y₁ − a)², como referencia superior",
+      "title": "Fuerza Hidrostatica N",
+      "type": "number"
+     },
+     "fuerza_sobre_compuerta_n": {
+      "description": "Por cantidad de movimiento, hacia aguas abajo",
+      "title": "Fuerza Sobre Compuerta N",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "profundidad_conjugada_m": {
+      "description": "Tirante aguas abajo desde el que se ahoga la vena",
+      "title": "Profundidad Conjugada M",
+      "type": "number"
+     },
+     "profundidad_vena_contraida_m": {
+      "title": "Profundidad Vena Contraida M",
+      "type": "number"
+     },
+     "residuo_energia_relativo": {
+      "title": "Residuo Energia Relativo",
+      "type": "number"
+     },
+     "velocidad_vena_m_s": {
+      "title": "Velocidad Vena M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "caudal_m3_s",
+     "profundidad_vena_contraida_m",
+     "velocidad_vena_m_s",
+     "froude_vena",
+     "profundidad_conjugada_m",
+     "coeficiente_descarga_equivalente",
+     "fuerza_sobre_compuerta_n",
+     "fuerza_hidrostatica_n",
+     "residuo_energia_relativo",
+     "pasos"
+    ],
+    "title": "ResultadoCompuertaFondo",
+    "type": "object"
+   },
+   "ResultadoCompuertaFondoMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoCompuertaFondo"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCompuertaFondoMotor",
+    "type": "object"
+   },
    "ResultadoCompuertaMotor": {
     "properties": {
      "advertencias": {
@@ -26700,6 +26849,116 @@
     "title": "ResultadoMaterial",
     "type": "object"
    },
+   "ResultadoMedidorPresion": {
+    "additionalProperties": false,
+    "properties": {
+     "beta": {
+      "title": "Beta",
+      "type": "number"
+     },
+     "caudal_ideal_m3_s": {
+      "title": "Caudal Ideal M3 S",
+      "type": "number"
+     },
+     "caudal_m3_s": {
+      "title": "Caudal M3 S",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "presion_garganta_pa_abs": {
+      "title": "Presion Garganta Pa Abs",
+      "type": "number"
+     },
+     "presion_garganta_por_energia_pa_abs": {
+      "title": "Presion Garganta Por Energia Pa Abs",
+      "type": "number"
+     },
+     "residuo_relativo": {
+      "description": "Sobre la diferencia de presión",
+      "title": "Residuo Relativo",
+      "type": "number"
+     },
+     "reynolds_tuberia": {
+      "title": "Reynolds Tuberia",
+      "type": "number"
+     },
+     "velocidad_garganta_m_s": {
+      "title": "Velocidad Garganta M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "beta",
+     "caudal_m3_s",
+     "caudal_ideal_m3_s",
+     "velocidad_garganta_m_s",
+     "reynolds_tuberia",
+     "presion_garganta_pa_abs",
+     "presion_garganta_por_energia_pa_abs",
+     "residuo_relativo",
+     "pasos"
+    ],
+    "title": "ResultadoMedidorPresion",
+    "type": "object"
+   },
+   "ResultadoMedidorPresionMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoMedidorPresion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoMedidorPresionMotor",
+    "type": "object"
+   },
    "ResultadoMetodoFuerzas": {
     "properties": {
      "advertencias": {
@@ -27074,6 +27333,101 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoMulticapa",
+    "type": "object"
+   },
+   "ResultadoOrificio": {
+    "additionalProperties": false,
+    "properties": {
+     "area_m2": {
+      "title": "Area M2",
+      "type": "number"
+     },
+     "caudal_integrado_m3_s": {
+      "title": "Caudal Integrado M3 S",
+      "type": "number"
+     },
+     "caudal_m3_s": {
+      "title": "Caudal M3 S",
+      "type": "number"
+     },
+     "diferencia_relativa": {
+      "description": "Error de suponer velocidad uniforme (orificio pequeño)",
+      "title": "Diferencia Relativa",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "velocidad_teorica_m_s": {
+      "title": "Velocidad Teorica M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "area_m2",
+     "velocidad_teorica_m_s",
+     "caudal_m3_s",
+     "caudal_integrado_m3_s",
+     "diferencia_relativa",
+     "pasos"
+    ],
+    "title": "ResultadoOrificio",
+    "type": "object"
+   },
+   "ResultadoOrificioMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoOrificio"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoOrificioMotor",
     "type": "object"
    },
    "ResultadoPTAP": {
@@ -29182,6 +29536,215 @@
     "title": "ResultadoTributarias",
     "type": "object"
    },
+   "ResultadoTuberia": {
+    "additionalProperties": false,
+    "properties": {
+     "c_hazen_williams_equivalente": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "C Hazen Williams Equivalente"
+     },
+     "caida_presion_pa": {
+      "description": "ρgh por pérdidas, sin cambio de elevación",
+      "title": "Caida Presion Pa",
+      "type": "number"
+     },
+     "caudal_m3_s": {
+      "title": "Caudal M3 S",
+      "type": "number"
+     },
+     "diametro_m": {
+      "title": "Diametro M",
+      "type": "number"
+     },
+     "diferencia_hazen_williams": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "(HW − Darcy)/Darcy, solo fricción",
+      "title": "Diferencia Hazen Williams"
+     },
+     "factor_friccion": {
+      "title": "Factor Friccion",
+      "type": "number"
+     },
+     "factor_friccion_laminar_en_transicion": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "64/Re, la otra cota",
+      "title": "Factor Friccion Laminar En Transicion"
+     },
+     "factor_friccion_swamee_jain": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo en su rango de validez",
+      "title": "Factor Friccion Swamee Jain"
+     },
+     "gradiente_hidraulico": {
+      "title": "Gradiente Hidraulico",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "perdida_friccion_m": {
+      "title": "Perdida Friccion M",
+      "type": "number"
+     },
+     "perdida_hazen_williams_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Perdida Hazen Williams M"
+     },
+     "perdida_total_m": {
+      "title": "Perdida Total M",
+      "type": "number"
+     },
+     "perdidas_menores_m": {
+      "title": "Perdidas Menores M",
+      "type": "number"
+     },
+     "potencia_disipada_w": {
+      "title": "Potencia Disipada W",
+      "type": "number"
+     },
+     "regimen": {
+      "enum": [
+       "laminar",
+       "transicion",
+       "turbulento"
+      ],
+      "title": "Regimen",
+      "type": "string"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     },
+     "reynolds": {
+      "title": "Reynolds",
+      "type": "number"
+     },
+     "rugosidad_relativa": {
+      "title": "Rugosidad Relativa",
+      "type": "number"
+     },
+     "valor_verificacion": {
+      "description": "Turbulento: f por la omega de Wright; laminar: Q del perfil",
+      "title": "Valor Verificacion",
+      "type": "number"
+     },
+     "velocidad_m_s": {
+      "title": "Velocidad M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "caudal_m3_s",
+     "diametro_m",
+     "velocidad_m_s",
+     "reynolds",
+     "regimen",
+     "rugosidad_relativa",
+     "factor_friccion",
+     "perdida_friccion_m",
+     "perdidas_menores_m",
+     "perdida_total_m",
+     "gradiente_hidraulico",
+     "caida_presion_pa",
+     "potencia_disipada_w",
+     "valor_verificacion",
+     "residuo_relativo",
+     "pasos"
+    ],
+    "title": "ResultadoTuberia",
+    "type": "object"
+   },
+   "ResultadoTuberiaMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoTuberia"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoTuberiaMotor",
+    "type": "object"
+   },
    "ResultadoVecinos": {
     "properties": {
      "advertencias": {
@@ -29232,6 +29795,111 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoVecinos",
+    "type": "object"
+   },
+   "ResultadoVertedero": {
+    "additionalProperties": false,
+    "properties": {
+     "ancho_efectivo_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ancho Efectivo M"
+     },
+     "carga_velocidad_m": {
+      "title": "Carga Velocidad M",
+      "type": "number"
+     },
+     "caudal_integrado_m3_s": {
+      "title": "Caudal Integrado M3 S",
+      "type": "number"
+     },
+     "caudal_m3_s": {
+      "title": "Caudal M3 S",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     },
+     "velocidad_aproximacion_m_s": {
+      "title": "Velocidad Aproximacion M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "caudal_m3_s",
+     "caudal_integrado_m3_s",
+     "residuo_relativo",
+     "velocidad_aproximacion_m_s",
+     "carga_velocidad_m",
+     "pasos"
+    ],
+    "title": "ResultadoVertedero",
+    "type": "object"
+   },
+   "ResultadoVertederoMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoVertedero"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoVertederoMotor",
     "type": "object"
    },
    "ResultadoVibracionLibre": {
@@ -33415,6 +34083,63 @@
     "title": "SolicitudCompresion",
     "type": "object"
    },
+   "SolicitudCompuertaFondo": {
+    "additionalProperties": false,
+    "properties": {
+     "ancho_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 500.0,
+      "title": "Ancho M",
+      "type": "number"
+     },
+     "apertura_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Apertura M",
+      "type": "number"
+     },
+     "coeficiente_contraccion": {
+      "description": "Cc = y₂/a",
+      "maximum": 1.0,
+      "minimum": 0.5,
+      "title": "Coeficiente Contraccion",
+      "type": "number"
+     },
+     "fuente_coeficiente": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Coeficiente",
+      "type": "string"
+     },
+     "profundidad_aguas_abajo_m": {
+      "description": "Tirante del canal aguas abajo (0 si es caída libre)",
+      "maximum": 200.0,
+      "minimum": 0.0,
+      "title": "Profundidad Aguas Abajo M",
+      "type": "number"
+     },
+     "profundidad_aguas_arriba_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 200.0,
+      "title": "Profundidad Aguas Arriba M",
+      "type": "number"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     }
+    },
+    "required": [
+     "propiedades",
+     "ancho_m",
+     "apertura_m",
+     "profundidad_aguas_arriba_m",
+     "profundidad_aguas_abajo_m",
+     "coeficiente_contraccion",
+     "fuente_coeficiente"
+    ],
+    "title": "SolicitudCompuertaFondo",
+    "type": "object"
+   },
    "SolicitudCorteDirecto": {
     "additionalProperties": false,
     "properties": {
@@ -36483,6 +37208,81 @@
     "title": "SolicitudMaterial",
     "type": "object"
    },
+   "SolicitudMedidorPresion": {
+    "additionalProperties": false,
+    "properties": {
+     "coeficiente_descarga": {
+      "description": "C sin incluir 1/√(1 − β⁴)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Coeficiente Descarga",
+      "type": "number"
+     },
+     "diametro_garganta_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Diametro Garganta M",
+      "type": "number"
+     },
+     "diametro_tuberia_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Diametro Tuberia M",
+      "type": "number"
+     },
+     "diferencia_presion_pa": {
+      "description": "p₁ − p₂ corregida por elevación",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000000.0,
+      "title": "Diferencia Presion Pa",
+      "type": "number"
+     },
+     "fuente_coeficiente": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Coeficiente",
+      "type": "string"
+     },
+     "presion_entrada_pa_abs": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000000.0,
+      "title": "Presion Entrada Pa Abs",
+      "type": "number"
+     },
+     "presion_vapor_pa_abs": {
+      "description": "Del líquido a su temperatura",
+      "maximum": 1000000000.0,
+      "minimum": 0.0,
+      "title": "Presion Vapor Pa Abs",
+      "type": "number"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     },
+     "tipo": {
+      "enum": [
+       "venturi",
+       "boquilla",
+       "placa_orificio"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "propiedades",
+     "tipo",
+     "diametro_tuberia_m",
+     "diametro_garganta_m",
+     "diferencia_presion_pa",
+     "presion_entrada_pa_abs",
+     "presion_vapor_pa_abs",
+     "coeficiente_descarga",
+     "fuente_coeficiente"
+    ],
+    "title": "SolicitudMedidorPresion",
+    "type": "object"
+   },
    "SolicitudMetodoFuerzas": {
     "additionalProperties": false,
     "properties": {
@@ -36756,6 +37556,81 @@
      "drenaje_inferior"
     ],
     "title": "SolicitudMulticapa",
+    "type": "object"
+   },
+   "SolicitudOrificio": {
+    "additionalProperties": false,
+    "properties": {
+     "alto_m": {
+      "description": "Diámetro si es circular",
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Alto M",
+      "type": "number"
+     },
+     "ancho_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 100.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo rectangular",
+      "title": "Ancho M"
+     },
+     "carga_centro_m": {
+      "description": "Del centro a la superficie libre, o el desnivel si es sumergido",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Carga Centro M",
+      "type": "number"
+     },
+     "coeficiente_descarga": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Coeficiente Descarga",
+      "type": "number"
+     },
+     "forma": {
+      "enum": [
+       "circular",
+       "rectangular"
+      ],
+      "title": "Forma",
+      "type": "string"
+     },
+     "fuente_coeficiente": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Coeficiente",
+      "type": "string"
+     },
+     "gravedad_m_s2": {
+      "maximum": 9.9,
+      "minimum": 9.7,
+      "title": "Gravedad M S2",
+      "type": "number"
+     },
+     "sumergido": {
+      "description": "true: descarga bajo agua y la carga es la diferencia de niveles",
+      "title": "Sumergido",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "forma",
+     "alto_m",
+     "carga_centro_m",
+     "sumergido",
+     "gravedad_m_s2",
+     "coeficiente_descarga",
+     "fuente_coeficiente"
+    ],
+    "title": "SolicitudOrificio",
     "type": "object"
    },
    "SolicitudPandeo": {
@@ -40299,6 +41174,134 @@
     "title": "SolicitudTributariasApi",
     "type": "object"
    },
+   "SolicitudTuberia": {
+    "additionalProperties": false,
+    "properties": {
+     "caudal_m3_s": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 100000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Caudal M3 S"
+     },
+     "coeficiente_hazen_williams": {
+      "anyOf": [
+       {
+        "maximum": 160.0,
+        "minimum": 40.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "C, solo para comparar",
+      "title": "Coeficiente Hazen Williams"
+     },
+     "diametro_m": {
+      "anyOf": [
+       {
+        "maximum": 20.0,
+        "minimum": 0.001,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Interior",
+      "title": "Diametro M"
+     },
+     "fluido_newtoniano": {
+      "description": "Declaración obligatoria: con false el motor se abstiene",
+      "title": "Fluido Newtoniano",
+      "type": "boolean"
+     },
+     "fuente_perdidas_menores": {
+      "anyOf": [
+       {
+        "maxLength": 240,
+        "minLength": 3,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fuente Perdidas Menores"
+     },
+     "fuente_rugosidad": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Rugosidad",
+      "type": "string"
+     },
+     "incognita": {
+      "enum": [
+       "perdida",
+       "caudal",
+       "diametro"
+      ],
+      "title": "Incognita",
+      "type": "string"
+     },
+     "longitud_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "Longitud M",
+      "type": "number"
+     },
+     "perdida_disponible_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Fricción más menores",
+      "title": "Perdida Disponible M"
+     },
+     "perdidas_menores": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/PerdidaMenor"
+      },
+      "maxItems": 50,
+      "title": "Perdidas Menores",
+      "type": "array"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     },
+     "rugosidad_m": {
+      "description": "ε absoluta",
+      "maximum": 0.05,
+      "minimum": 0.0,
+      "title": "Rugosidad M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "propiedades",
+     "fluido_newtoniano",
+     "incognita",
+     "longitud_m",
+     "rugosidad_m",
+     "fuente_rugosidad"
+    ],
+    "title": "SolicitudTuberia",
+    "type": "object"
+   },
    "SolicitudVecinos": {
     "additionalProperties": false,
     "properties": {
@@ -40397,6 +41400,117 @@
      "d_lejano_m"
     ],
     "title": "SolicitudVecinos",
+    "type": "object"
+   },
+   "SolicitudVertedero": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_cresta_m": {
+      "description": "P, de la solera del canal a la cresta",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100.0,
+      "title": "Altura Cresta M",
+      "type": "number"
+     },
+     "ancho_canal_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Ancho Canal M",
+      "type": "number"
+     },
+     "ancho_cresta_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 500.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Rectangular y Cipolletti",
+      "title": "Ancho Cresta M"
+     },
+     "angulo_vertice_grados": {
+      "anyOf": [
+       {
+        "maximum": 150.0,
+        "minimum": 10.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo triangular",
+      "title": "Angulo Vertice Grados"
+     },
+     "carga_m": {
+      "description": "H sobre la cresta o el vértice, aguas arriba de la caída",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10.0,
+      "title": "Carga M",
+      "type": "number"
+     },
+     "coeficiente_descarga": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Coeficiente Descarga",
+      "type": "number"
+     },
+     "contracciones_laterales": {
+      "anyOf": [
+       {
+        "maximum": 2.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo rectangular (Francis)",
+      "title": "Contracciones Laterales"
+     },
+     "descarga_libre": {
+      "description": "Lámina aireada y nivel aguas abajo por debajo de la cresta",
+      "title": "Descarga Libre",
+      "type": "boolean"
+     },
+     "fuente_coeficiente": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Coeficiente",
+      "type": "string"
+     },
+     "gravedad_m_s2": {
+      "maximum": 9.9,
+      "minimum": 9.7,
+      "title": "Gravedad M S2",
+      "type": "number"
+     },
+     "tipo": {
+      "enum": [
+       "rectangular",
+       "triangular",
+       "cipolletti"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "carga_m",
+     "altura_cresta_m",
+     "ancho_canal_m",
+     "descarga_libre",
+     "gravedad_m_s2",
+     "coeficiente_descarga",
+     "fuente_coeficiente"
+    ],
+    "title": "SolicitudVertedero",
     "type": "object"
    },
    "SolicitudVibracionLibre": {
@@ -54393,6 +55507,47 @@
     ]
    }
   },
+  "/fluidos/compuerta-fondo": {
+   "post": {
+    "operationId": "endpoint_compuerta_fondo_fluidos_compuerta_fondo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCompuertaFondo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCompuertaFondoMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal y fuerza en una compuerta de fondo con descarga libre, con chequeo de ahogamiento",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
   "/fluidos/energia": {
    "post": {
     "operationId": "endpoint_energia_fluidos_energia_post",
@@ -54516,6 +55671,47 @@
     ]
    }
   },
+  "/fluidos/medidor-presion": {
+   "post": {
+    "operationId": "endpoint_medidor_presion_fluidos_medidor_presion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudMedidorPresion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMedidorPresionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal de un Venturi, boquilla o placa de orificio con el coeficiente declarado, verificado por energía",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
   "/fluidos/momento": {
    "post": {
     "operationId": "endpoint_momento_fluidos_momento_post",
@@ -54552,6 +55748,47 @@
      }
     },
     "summary": "Fuerza de la pared sobre el fluido por cantidad de movimiento 1D",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/fluidos/orificio": {
+   "post": {
+    "operationId": "endpoint_orificio_fluidos_orificio_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudOrificio"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoOrificioMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal por un orificio de pared libre o sumergido, comparado con la integral de la velocidad",
     "tags": [
      "Fluidos"
     ]
@@ -54675,6 +55912,88 @@
      }
     },
     "summary": "Fuerza sobre una compuerta de arco circular, con proyecciones verificadas por integración de la presión",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/fluidos/tuberia": {
+   "post": {
+    "operationId": "endpoint_tuberia_fluidos_tuberia_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTuberia"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTuberiaMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pérdida, caudal o diámetro de una tubería por Darcy-Weisbach (laminar o Colebrook) con pérdidas menores, comparado con Hazen-Williams",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/fluidos/vertedero": {
+   "post": {
+    "operationId": "endpoint_vertedero_fluidos_vertedero_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudVertedero"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoVertederoMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal de un vertedero rectangular, triangular o Cipolletti, verificado por integración",
     "tags": [
      "Fluidos"
     ]
@@ -61579,6 +62898,47 @@
     ]
    }
   },
+  "/v1/fluidos/compuerta-fondo": {
+   "post": {
+    "operationId": "endpoint_compuerta_fondo_v1_fluidos_compuerta_fondo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCompuertaFondo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCompuertaFondoMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal y fuerza en una compuerta de fondo con descarga libre, con chequeo de ahogamiento",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
   "/v1/fluidos/energia": {
    "post": {
     "operationId": "endpoint_energia_v1_fluidos_energia_post",
@@ -61702,6 +63062,47 @@
     ]
    }
   },
+  "/v1/fluidos/medidor-presion": {
+   "post": {
+    "operationId": "endpoint_medidor_presion_v1_fluidos_medidor_presion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudMedidorPresion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMedidorPresionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal de un Venturi, boquilla o placa de orificio con el coeficiente declarado, verificado por energía",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
   "/v1/fluidos/momento": {
    "post": {
     "operationId": "endpoint_momento_v1_fluidos_momento_post",
@@ -61738,6 +63139,47 @@
      }
     },
     "summary": "Fuerza de la pared sobre el fluido por cantidad de movimiento 1D",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/v1/fluidos/orificio": {
+   "post": {
+    "operationId": "endpoint_orificio_v1_fluidos_orificio_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudOrificio"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoOrificioMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal por un orificio de pared libre o sumergido, comparado con la integral de la velocidad",
     "tags": [
      "Fluidos"
     ]
@@ -61861,6 +63303,88 @@
      }
     },
     "summary": "Fuerza sobre una compuerta de arco circular, con proyecciones verificadas por integración de la presión",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/v1/fluidos/tuberia": {
+   "post": {
+    "operationId": "endpoint_tuberia_v1_fluidos_tuberia_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTuberia"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTuberiaMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pérdida, caudal o diámetro de una tubería por Darcy-Weisbach (laminar o Colebrook) con pérdidas menores, comparado con Hazen-Williams",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/v1/fluidos/vertedero": {
+   "post": {
+    "operationId": "endpoint_vertedero_v1_fluidos_vertedero_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudVertedero"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoVertederoMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caudal de un vertedero rectangular, triangular o Cipolletti, verificado por integración",
     "tags": [
      "Fluidos"
     ]

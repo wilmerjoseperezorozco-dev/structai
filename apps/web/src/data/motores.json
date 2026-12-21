@@ -464,8 +464,8 @@
     "Arquímedes y metacentro (GM = KB + BM − KG), equilibrio relativo en tanques acelerados"
    ],
    "estado": "con endpoint",
-   "endpoints": 10,
-   "endpoints_con_salida_declarada": 10,
+   "endpoints": 15,
+   "endpoints_con_salida_declarada": 15,
    "contrato_uniforme": true,
    "pruebas": 24,
    "despliegue_verificado": false,
