@@ -549,6 +549,60 @@
     "title": "Actividad",
     "type": "object"
    },
+   "ActividadAsignada": {
+    "additionalProperties": false,
+    "properties": {
+     "desplazamiento": {
+      "description": "Días respecto al inicio temprano",
+      "title": "Desplazamiento",
+      "type": "integer"
+     },
+     "fecha_fin": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fecha Fin"
+     },
+     "fecha_inicio": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fecha Inicio"
+     },
+     "fin": {
+      "title": "Fin",
+      "type": "integer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "inicio": {
+      "title": "Inicio",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "inicio",
+     "fin",
+     "desplazamiento"
+    ],
+    "title": "ActividadAsignada",
+    "type": "object"
+   },
    "ActividadProgramada": {
     "additionalProperties": false,
     "properties": {
@@ -582,7 +636,7 @@
         "type": "null"
        }
       ],
-      "description": "Último día laborable de trabajo",
+      "description": "Último día laborable de trabajo; en un hito, el día que cierra",
       "title": "Fecha Fin Temprano"
      },
      "fecha_inicio_tardio": {
@@ -2889,6 +2943,31 @@
     "title": "AskResponse",
     "type": "object"
    },
+   "AvanceReal": {
+    "additionalProperties": false,
+    "properties": {
+     "costo_real_acumulado": {
+      "description": "AC",
+      "maximum": 1000000000000000.0,
+      "minimum": 0.0,
+      "title": "Costo Real Acumulado",
+      "type": "number"
+     },
+     "valor_ganado_acumulado": {
+      "description": "EV, a costo directo presupuestado",
+      "maximum": 1000000000000000.0,
+      "minimum": 0.0,
+      "title": "Valor Ganado Acumulado",
+      "type": "number"
+     }
+    },
+    "required": [
+     "valor_ganado_acumulado",
+     "costo_real_acumulado"
+    ],
+    "title": "AvanceReal",
+    "type": "object"
+   },
    "BalanceEnergia": {
     "additionalProperties": false,
     "properties": {
@@ -4023,6 +4102,29 @@
      "delta_sigma_kpa"
     ],
     "title": "CapaMulticapa",
+    "type": "object"
+   },
+   "CapacidadRecurso": {
+    "additionalProperties": false,
+    "properties": {
+     "capacidad": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "Capacidad",
+      "type": "number"
+     },
+     "recurso": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Recurso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "recurso",
+     "capacidad"
+    ],
+    "title": "CapacidadRecurso",
     "type": "object"
    },
    "CargaCable": {
@@ -6993,6 +7095,37 @@
      "mnb_ext"
     ],
     "title": "DemandaColumnas",
+    "type": "object"
+   },
+   "DemandaRecurso": {
+    "additionalProperties": false,
+    "properties": {
+     "actividad": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Actividad",
+      "type": "string"
+     },
+     "cantidad": {
+      "description": "Unidades simultáneas durante toda la actividad",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "Cantidad",
+      "type": "number"
+     },
+     "recurso": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Recurso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "actividad",
+     "recurso",
+     "cantidad"
+    ],
+    "title": "DemandaRecurso",
     "type": "object"
    },
    "DemandaVigaEntrada": {
@@ -12404,6 +12537,56 @@
     "title": "FilaDeriva3D",
     "type": "object"
    },
+   "FilaFlujo": {
+    "additionalProperties": false,
+    "properties": {
+     "acta": {
+      "title": "Acta",
+      "type": "number"
+     },
+     "egreso": {
+      "title": "Egreso",
+      "type": "number"
+     },
+     "ingreso": {
+      "title": "Ingreso",
+      "type": "number"
+     },
+     "interes": {
+      "title": "Interes",
+      "type": "number"
+     },
+     "neto": {
+      "title": "Neto",
+      "type": "number"
+     },
+     "periodo": {
+      "title": "Periodo",
+      "type": "integer"
+     },
+     "saldo_acumulado": {
+      "description": "Sin costo de financiación",
+      "title": "Saldo Acumulado",
+      "type": "number"
+     },
+     "saldo_con_financiacion": {
+      "title": "Saldo Con Financiacion",
+      "type": "number"
+     }
+    },
+    "required": [
+     "periodo",
+     "acta",
+     "ingreso",
+     "egreso",
+     "neto",
+     "saldo_acumulado",
+     "interes",
+     "saldo_con_financiacion"
+    ],
+    "title": "FilaFlujo",
+    "type": "object"
+   },
    "FilaPisoEspectral": {
     "additionalProperties": false,
     "properties": {
@@ -12772,6 +12955,55 @@
      "qpi_r2"
     ],
     "title": "ForecastResponse",
+    "type": "object"
+   },
+   "FormaPago": {
+    "additionalProperties": false,
+    "properties": {
+     "anticipo": {
+      "description": "Fracción del contrato, pagada en el periodo 0",
+      "exclusiveMaximum": 1.0,
+      "minimum": 0.0,
+      "title": "Anticipo",
+      "type": "number"
+     },
+     "deducciones": {
+      "description": "Impuestos y otros descuentos definitivos de cada acta",
+      "exclusiveMaximum": 1.0,
+      "minimum": 0.0,
+      "title": "Deducciones",
+      "type": "number"
+     },
+     "desfase_actas_periodos": {
+      "description": "Periodos entre el corte y el pago del acta",
+      "maximum": 36.0,
+      "minimum": 0.0,
+      "title": "Desfase Actas Periodos",
+      "type": "integer"
+     },
+     "devolucion_retencion_periodos": {
+      "description": "Después del último periodo de obra",
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Devolucion Retencion Periodos",
+      "type": "integer"
+     },
+     "retencion_garantia": {
+      "description": "Fracción retenida de cada acta",
+      "exclusiveMaximum": 1.0,
+      "minimum": 0.0,
+      "title": "Retencion Garantia",
+      "type": "number"
+     }
+    },
+    "required": [
+     "anticipo",
+     "retencion_garantia",
+     "deducciones",
+     "desfase_actas_periodos",
+     "devolucion_retencion_periodos"
+    ],
+    "title": "FormaPago",
     "type": "object"
    },
    "FriccionBanda": {
@@ -19118,6 +19350,60 @@
     "title": "PerfilC",
     "type": "object"
    },
+   "PerfilRecurso": {
+    "additionalProperties": false,
+    "properties": {
+     "capacidad": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Capacidad"
+     },
+     "pico_final": {
+      "title": "Pico Final",
+      "type": "number"
+     },
+     "pico_inicial": {
+      "description": "Con fechas tempranas",
+      "title": "Pico Inicial",
+      "type": "number"
+     },
+     "recurso": {
+      "title": "Recurso",
+      "type": "string"
+     },
+     "suma_cuadrados_final": {
+      "title": "Suma Cuadrados Final",
+      "type": "number"
+     },
+     "suma_cuadrados_inicial": {
+      "title": "Suma Cuadrados Inicial",
+      "type": "number"
+     },
+     "uso_diario": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Uso Diario",
+      "type": "array"
+     }
+    },
+    "required": [
+     "recurso",
+     "pico_inicial",
+     "pico_final",
+     "suma_cuadrados_inicial",
+     "suma_cuadrados_final",
+     "uso_diario"
+    ],
+    "title": "PerfilRecurso",
+    "type": "object"
+   },
    "PeriodoDireccion": {
     "additionalProperties": false,
     "properties": {
@@ -20453,6 +20739,67 @@
     "title": "Punto",
     "type": "object"
    },
+   "PuntoAvance": {
+    "additionalProperties": false,
+    "properties": {
+     "ac": {
+      "title": "Ac",
+      "type": "number"
+     },
+     "cpi": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cpi"
+     },
+     "cv": {
+      "title": "Cv",
+      "type": "number"
+     },
+     "ev": {
+      "title": "Ev",
+      "type": "number"
+     },
+     "periodo": {
+      "title": "Periodo",
+      "type": "integer"
+     },
+     "pv": {
+      "title": "Pv",
+      "type": "number"
+     },
+     "spi": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spi"
+     },
+     "sv": {
+      "title": "Sv",
+      "type": "number"
+     }
+    },
+    "required": [
+     "periodo",
+     "pv",
+     "ev",
+     "ac",
+     "sv",
+     "cv"
+    ],
+    "title": "PuntoAvance",
+    "type": "object"
+   },
    "PuntoCarga": {
     "additionalProperties": false,
     "properties": {
@@ -20595,6 +20942,52 @@
      "phi_fcr_mpa"
     ],
     "title": "PuntoCurvaColumna",
+    "type": "object"
+   },
+   "PuntoCurvaS": {
+    "additionalProperties": false,
+    "properties": {
+     "fraccion_tardia": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fraccion Tardia"
+     },
+     "fraccion_temprana": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fraccion Temprana"
+     },
+     "periodo": {
+      "title": "Periodo",
+      "type": "integer"
+     },
+     "planeado_tardio": {
+      "title": "Planeado Tardio",
+      "type": "number"
+     },
+     "planeado_temprano": {
+      "title": "Planeado Temprano",
+      "type": "number"
+     }
+    },
+    "required": [
+     "periodo",
+     "planeado_temprano",
+     "planeado_tardio"
+    ],
+    "title": "PuntoCurvaS",
     "type": "object"
    },
    "PuntoDiagrama": {
@@ -26962,6 +27355,158 @@
     "title": "ResultadoFlotacionMotor",
     "type": "object"
    },
+   "ResultadoFlujoObra": {
+    "additionalProperties": false,
+    "properties": {
+     "avance": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoAvance"
+      },
+      "title": "Avance",
+      "type": "array"
+     },
+     "capital_de_trabajo_maximo": {
+      "description": "Mayor saldo negativo, en positivo; 0 si nunca hay déficit",
+      "title": "Capital De Trabajo Maximo",
+      "type": "number"
+     },
+     "costo_financiacion": {
+      "title": "Costo Financiacion",
+      "type": "number"
+     },
+     "costo_total": {
+      "title": "Costo Total",
+      "type": "number"
+     },
+     "curva_s": {
+      "description": "Costo directo acumulado",
+      "items": {
+       "$ref": "#/components/schemas/PuntoCurvaS"
+      },
+      "title": "Curva S",
+      "type": "array"
+     },
+     "duracion_dias": {
+      "title": "Duracion Dias",
+      "type": "integer"
+     },
+     "flujo": {
+      "items": {
+       "$ref": "#/components/schemas/FilaFlujo"
+      },
+      "title": "Flujo",
+      "type": "array"
+     },
+     "margen": {
+      "description": "Valor − deducciones − costos, antes de financiación",
+      "title": "Margen",
+      "type": "number"
+     },
+     "margen_con_financiacion": {
+      "title": "Margen Con Financiacion",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "periodo_de_mayor_deficit": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Periodo De Mayor Deficit"
+     },
+     "periodos_de_obra": {
+      "title": "Periodos De Obra",
+      "type": "integer"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     },
+     "valor_contrato": {
+      "title": "Valor Contrato",
+      "type": "number"
+     }
+    },
+    "required": [
+     "duracion_dias",
+     "periodos_de_obra",
+     "valor_contrato",
+     "costo_total",
+     "margen",
+     "capital_de_trabajo_maximo",
+     "costo_financiacion",
+     "margen_con_financiacion",
+     "flujo",
+     "curva_s",
+     "avance",
+     "residuo_relativo",
+     "pasos"
+    ],
+    "title": "ResultadoFlujoObra",
+    "type": "object"
+   },
+   "ResultadoFlujoObraMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoFlujoObra"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoFlujoObraMotor",
+    "type": "object"
+   },
    "ResultadoFriccion": {
     "properties": {
      "advertencias": {
@@ -29404,6 +29949,112 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoRecipiente",
+    "type": "object"
+   },
+   "ResultadoRecursos": {
+    "additionalProperties": false,
+    "properties": {
+     "actividades": {
+      "items": {
+       "$ref": "#/components/schemas/ActividadAsignada"
+      },
+      "title": "Actividades",
+      "type": "array"
+     },
+     "cota_inferior_duracion": {
+      "title": "Cota Inferior Duracion",
+      "type": "integer"
+     },
+     "duracion_cpm": {
+      "title": "Duracion Cpm",
+      "type": "integer"
+     },
+     "duracion_final": {
+      "title": "Duracion Final",
+      "type": "integer"
+     },
+     "optimo_demostrado": {
+      "description": "Solo limitada: la duración alcanza la cota inferior",
+      "title": "Optimo Demostrado",
+      "type": "boolean"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "recursos": {
+      "items": {
+       "$ref": "#/components/schemas/PerfilRecurso"
+      },
+      "title": "Recursos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "duracion_cpm",
+     "duracion_final",
+     "cota_inferior_duracion",
+     "optimo_demostrado",
+     "actividades",
+     "recursos",
+     "pasos"
+    ],
+    "title": "ResultadoRecursos",
+    "type": "object"
+   },
+   "ResultadoRecursosMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoRecursos"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoRecursosMotor",
     "type": "object"
    },
    "ResultadoRedFlujo": {
@@ -37845,6 +38496,90 @@
     "title": "SolicitudFlotacion",
     "type": "object"
    },
+   "SolicitudFlujoObra": {
+    "additionalProperties": false,
+    "properties": {
+     "avance_real": {
+      "default": [],
+      "description": "Uno por periodo cerrado",
+      "items": {
+       "$ref": "#/components/schemas/AvanceReal"
+      },
+      "maxItems": 600,
+      "title": "Avance Real",
+      "type": "array"
+     },
+     "costo_indirecto_por_periodo": {
+      "maximum": 1000000000000000.0,
+      "minimum": 0.0,
+      "title": "Costo Indirecto Por Periodo",
+      "type": "number"
+     },
+     "desfase_pago_costos_periodos": {
+      "description": "Crédito de proveedores y nómina",
+      "maximum": 36.0,
+      "minimum": 0.0,
+      "title": "Desfase Pago Costos Periodos",
+      "type": "integer"
+     },
+     "dias_laborables_por_periodo": {
+      "description": "P. ej. los días laborables de un mes",
+      "maximum": 366.0,
+      "minimum": 1.0,
+      "title": "Dias Laborables Por Periodo",
+      "type": "integer"
+     },
+     "fechas": {
+      "description": "Con cuáles se calcula el flujo de caja",
+      "enum": [
+       "tempranas",
+       "tardias"
+      ],
+      "title": "Fechas",
+      "type": "string"
+     },
+     "forma_pago": {
+      "$ref": "#/components/schemas/FormaPago"
+     },
+     "programacion": {
+      "$ref": "#/components/schemas/SolicitudProgramacion"
+     },
+     "tasa_financiacion": {
+      "anyOf": [
+       {
+        "maximum": 10.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Efectiva por periodo, sobre saldo negativo",
+      "title": "Tasa Financiacion"
+     },
+     "valores": {
+      "items": {
+       "$ref": "#/components/schemas/ValorActividad"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Valores",
+      "type": "array"
+     }
+    },
+    "required": [
+     "programacion",
+     "valores",
+     "dias_laborables_por_periodo",
+     "fechas",
+     "forma_pago",
+     "costo_indirecto_por_periodo",
+     "desfase_pago_costos_periodos"
+    ],
+    "title": "SolicitudFlujoObra",
+    "type": "object"
+   },
    "SolicitudHidraulicaApi": {
     "additionalProperties": false,
     "description": "La misma solicitud por JSON: sin modo estricto (los puntos llegan como listas) y sin campos extra.",
@@ -41644,6 +42379,48 @@
      "espesor_mm"
     ],
     "title": "SolicitudRecipiente",
+    "type": "object"
+   },
+   "SolicitudRecursos": {
+    "additionalProperties": false,
+    "properties": {
+     "capacidades": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/CapacidadRecurso"
+      },
+      "maxItems": 50,
+      "title": "Capacidades",
+      "type": "array"
+     },
+     "demandas": {
+      "items": {
+       "$ref": "#/components/schemas/DemandaRecurso"
+      },
+      "maxItems": 2000,
+      "minItems": 1,
+      "title": "Demandas",
+      "type": "array"
+     },
+     "modo": {
+      "description": "nivelacion: suaviza sin alargar la obra; limitada: respeta la capacidad aunque se alargue",
+      "enum": [
+       "nivelacion",
+       "limitada"
+      ],
+      "title": "Modo",
+      "type": "string"
+     },
+     "programacion": {
+      "$ref": "#/components/schemas/SolicitudProgramacion"
+     }
+    },
+    "required": [
+     "programacion",
+     "demandas",
+     "modo"
+    ],
+    "title": "SolicitudRecursos",
     "type": "object"
    },
    "SolicitudRed": {
@@ -45506,6 +46283,37 @@
      "type"
     ],
     "title": "ValidationError",
+    "type": "object"
+   },
+   "ValorActividad": {
+    "additionalProperties": false,
+    "properties": {
+     "costo_directo": {
+      "maximum": 1000000000000000.0,
+      "minimum": 0.0,
+      "title": "Costo Directo",
+      "type": "number"
+     },
+     "id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "valor_contrato": {
+      "description": "Lo que se factura por la actividad (con AIU)",
+      "maximum": 1000000000000000.0,
+      "minimum": 0.0,
+      "title": "Valor Contrato",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "costo_directo",
+     "valor_contrato"
+    ],
+    "title": "ValorActividad",
     "type": "object"
    },
    "ValorArmadura": {
@@ -50414,6 +51222,7 @@
         "type": "null"
        }
       ],
+      "description": "Último día laborable; nunca antes de un hito terminal",
       "title": "Fecha Fin Proyecto"
      },
      "festivos_en_el_periodo": {
@@ -59324,6 +60133,88 @@
     ]
    }
   },
+  "/gerencia/obra/flujo-caja": {
+   "post": {
+    "operationId": "endpoint_obra_flujo_obra_gerencia_obra_flujo_caja_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudFlujoObra"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFlujoObraMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Flujo de caja de obra con anticipo, actas y retención, capital de trabajo, curva S y avance real",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
+  "/gerencia/obra/recursos": {
+   "post": {
+    "operationId": "endpoint_obra_recursos_gerencia_obra_recursos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudRecursos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoRecursosMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Nivelación de recursos en las holguras o asignación con capacidad limitada",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
   "/gerencia/programacion/cpm": {
    "post": {
     "operationId": "endpoint_programacion_cpm_gerencia_programacion_cpm_post",
@@ -66997,6 +67888,88 @@
      }
     },
     "summary": "Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
+  "/v1/gerencia/obra/flujo-caja": {
+   "post": {
+    "operationId": "endpoint_obra_flujo_obra_v1_gerencia_obra_flujo_caja_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudFlujoObra"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFlujoObraMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Flujo de caja de obra con anticipo, actas y retención, capital de trabajo, curva S y avance real",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
+  "/v1/gerencia/obra/recursos": {
+   "post": {
+    "operationId": "endpoint_obra_recursos_v1_gerencia_obra_recursos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudRecursos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoRecursosMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Nivelación de recursos en las holguras o asignación con capacidad limitada",
     "tags": [
      "Gerencia"
     ]

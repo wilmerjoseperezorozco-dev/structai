@@ -183,7 +183,7 @@ def test_calendario_salta_fines_de_semana_y_festivos():
     a = _por_id(r)
     assert a["A"].fecha_inicio_temprano == date(2026, 3, 16) and a["A"].fecha_fin_temprano == date(2026, 3, 24)
     assert r.valor.fecha_fin_proyecto == date(2026, 3, 24)
-    assert a["H"].fecha_inicio_temprano == date(2026, 3, 25)  # el hito ocurre al comenzar el día siguiente
+    assert a["H"].fecha_inicio_temprano == a["H"].fecha_fin_temprano == date(2026, 3, 24)  # #799: cierra el mismo día
     assert r.valor.festivos_en_el_periodo == [date(2026, 3, 23)]
     r = programar(_red([("A", 6, [])], calendario=dict(fecha_inicio="2026-03-16", dias_laborables=[0, 1, 2, 3, 4, 5],
                                                        festivos_colombia=False)))
@@ -195,3 +195,21 @@ def test_salida_tipada_rechaza_claves_no_declaradas():
     d["valor"]["actividades"][0]["campo_nuevo"] = 1
     with pytest.raises(ValidationError):
         sal.ResultadoProgramacion.model_validate(d)
+
+
+def test_fin_del_proyecto_nunca_antes_de_un_hito_ni_de_una_actividad():
+    """#799. Con hito intermedio, terminal, de arranque, desfase, y una red solo de hitos."""
+    cal = dict(fecha_inicio="2026-03-20")            # viernes; el lunes 23 es festivo
+    red = [("I", 0, []), ("A", 1, [("I", "FC", 0)]), ("H", 0, [("A", "FC", 0)]), ("B", 2, [("H", "FC", 0)]),
+           ("F", 0, [("B", "FC", 1)])]
+    r = programar(_red(red, calendario=cal))
+    a = _por_id(r)
+    assert a["I"].fecha_inicio_temprano == a["A"].fecha_inicio_temprano == date(2026, 3, 20)
+    assert a["H"].fecha_fin_temprano == date(2026, 3, 20)                     # viernes, no el martes siguiente
+    assert a["B"].fecha_inicio_temprano == date(2026, 3, 24)
+    assert a["F"].fecha_fin_temprano == r.valor.fecha_fin_proyecto == date(2026, 3, 26)
+    for tipo in ("FC", "CC", "FF", "CF"):
+        r = programar(_red([("A", 3, []), ("M", 0, [("A", tipo, 2)])], calendario=cal))
+        assert all(x.fecha_fin_temprano <= r.valor.fecha_fin_proyecto for x in r.valor.actividades), tipo
+    r = programar(_red([("X", 0, []), ("Y", 0, [("X", "FC", 0)])], calendario=cal))
+    assert r.valor.fecha_fin_proyecto == _por_id(r)["Y"].fecha_fin_temprano == date(2026, 3, 20)

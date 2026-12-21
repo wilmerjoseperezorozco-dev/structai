@@ -172,3 +172,27 @@ def endpoint_economia_depreciacion(request: Request, req: motor_gerencia.Solicit
         return motor_gerencia.depreciacion_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+
+# ── Flujo de caja y recursos de obra (#1244 F2) ────────────────────────────
+
+@router.post("/obra/flujo-caja", response_model=motor_gerencia.ResultadoFlujoObraMotor,
+             summary="Flujo de caja de obra con anticipo, actas y retención, capital de trabajo, curva S y avance real")
+@limiter.limit("20/minute")
+def endpoint_obra_flujo_obra(request: Request, req: motor_gerencia.SolicitudFlujoObra,
+                       user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return motor_gerencia.flujo_obra_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/obra/recursos", response_model=motor_gerencia.ResultadoRecursosMotor,
+             summary="Nivelación de recursos en las holguras o asignación con capacidad limitada")
+@limiter.limit("20/minute")
+def endpoint_obra_recursos(request: Request, req: motor_gerencia.SolicitudRecursos,
+                       user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return motor_gerencia.recursos_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
