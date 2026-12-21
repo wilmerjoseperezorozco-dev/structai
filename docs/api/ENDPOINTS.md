@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 182 |
-| Con esquema de salida declarado | 149 |
+| Endpoints (sin contar la copia en `/v1`) | 181 |
+| Con esquema de salida declarado | 148 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -35,7 +35,6 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Debug | 1 | 0 |
 | Deformación | 1 | 1 |
 | Detección | 1 | 1 |
-| Dinámica | 3 | 3 |
 | Diseño integral | 7 | 4 |
 | Edificaciones existentes | 1 | 1 |
 | Escombros | 2 | 2 |
@@ -55,6 +54,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Redes hidráulicas | 4 | 0 |
 | Resistencia de materiales | 9 | 9 |
 | Sistema | 2 | 0 |
+| Suelos | 2 | 2 |
 | TopoVía | 4 | 4 |
 | Viento | 2 | 2 |
 | Vulnerabilidad Vivienda | 3 | 0 |
@@ -170,14 +170,6 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/detect` | — | DetectResponse | Detect Structural |
-
-## Dinámica
-
-| Método | Ruta | Entrada | Salida | Resumen |
-|---|---|---|---|---|
-| POST | `/dinamica/armonica` | SolicitudArmonica | ResultadoArmonica | Respuesta estacionaria a carga armónica o desbalance rotatorio: Rd, fase y transmisibilidad |
-| POST | `/dinamica/carga-general` | SolicitudCargaGeneral | ResultadoCargaGeneral | Respuesta a impulso, escalón, rampa, pulso rectangular o carga tabulada (Duhamel exacta) |
-| POST | `/dinamica/vibracion-libre` | SolicitudVibracionLibre | ResultadoVibracionLibre | Vibración libre de 1 GDL (sin, sub, crítico y sobreamortiguado), decremento logarítmico |
 
 ## Diseño integral
 
@@ -362,6 +354,13 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 |---|---|---|---|---|
 | GET | `/data-status` | — | — | Data Status |
 | GET | `/health` | — | — | Health |
+
+## Suelos
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/suelos/fases` | EntradaFases | ResultadoFasesMotor | Relaciones de fase (n, S, γd, γ, γsat, γ′) desde Gs, e y w, verificadas con el diagrama de fases |
+| POST | `/suelos/perfil` | SolicitudPerfil | ResultadoPerfilMotor | Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática |
 
 ## TopoVía
 
