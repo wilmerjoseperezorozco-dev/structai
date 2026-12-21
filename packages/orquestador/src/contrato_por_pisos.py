@@ -22,7 +22,7 @@ from contrato_motor import ResultadoMotor  # noqa: E402
 from . import diseno_por_pisos as pp  # noqa: E402
 from .diseno_portico import ProyectoPortico  # noqa: E402
 
-MAX_PISOS, MAX_VANOS = 6, 4
+MAX_PISOS, MAX_VANOS = 10, 4               # #1300: 10 pisos (estrés: 10–12 s con 4 vanos)
 LIMITE_BUSQUEDA_S = 90.0      # freno de emergencia por reloj (Lambda corta a los 120 s); el corte normal es por trabajo
 PRESUPUESTO_BUSQUEDA = 2000   # unidades de trabajo (pp.PESO_EVALUACION): el caso de #1264 completa su búsqueda con ~1770 (#1268)
 
@@ -55,6 +55,9 @@ class SolicitudPorPisos(BaseModel):
     columnas_mm: List[_Col] = Field(list(pp.COLUMNAS_MM), min_length=1, max_length=4)
     bases_mm: List[_Base] = Field(list(pp.BASES_MM), min_length=1, max_length=3)
     alturas_viga_mm: List[_Alt] = Field(list(pp.ALTURAS_MM), min_length=1, max_length=4)
+    empalmes_mecanicos: bool = Field(
+        False, description="En DES, usar empalmes mecánicos tipo 2 (C.21.1.6) en las columnas cuyo traslapo no cabe en la "
+                           "mitad central del piso (C.21.6.3.2). Su costo no entra en el diseño (sin precio verificado)")
     max_columnas_distintas: Optional[int] = Field(None, ge=1, le=MAX_PISOS)
     max_vigas_distintas: Optional[int] = Field(None, ge=1, le=MAX_PISOS)
     columna_no_crece: bool = Field(True, description="La columna no crece hacia arriba (regla constructiva)")
@@ -159,7 +162,8 @@ def proyecto_por_pisos(s: SolicitudPorPisos) -> ProyectoPortico:
         luces_m=tuple(s.luces_m), alturas_piso_m=tuple(s.alturas_piso_m), carga_muerta_kn_m=s.carga_muerta_kn_m,
         carga_viva_kn_m=s.carga_viva_kn_m, calidad_concreto=s.calidad_concreto, fy_mpa=s.fy_mpa,
         recubrimiento_mm=s.recubrimiento_mm, municipio=s.municipio, departamento=s.departamento, codigo_dane=s.codigo_dane,
-        capacidad=s.capacidad, perfil_suelo=s.perfil_suelo, grupo_uso=s.grupo_uso, deposito_o_bodega=s.deposito_o_bodega)
+        capacidad=s.capacidad, perfil_suelo=s.perfil_suelo, grupo_uso=s.grupo_uso, deposito_o_bodega=s.deposito_o_bodega,
+        empalme_mecanico_columnas=s.empalmes_mecanicos)
 
 
 def disenar_por_pisos_contrato(s: SolicitudPorPisos) -> ResultadoPorPisos:
