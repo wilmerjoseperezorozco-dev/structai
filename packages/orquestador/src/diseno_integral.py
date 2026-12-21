@@ -193,11 +193,17 @@ def _mn_viga(d, m) -> tuple[float, float]:
 
 def nudos_des(dv, c: float, mat, h_max_m: float, nx: int) -> float:
     """Mayor utilización Vu/φVn de los nudos del pórtico plano DES (#418); > 1 = no cumple. nx: número de ejes de columna."""
+    return max(r.utilizacion for _t, _c, r in chequeos_nudo_des(dv, c, mat, h_max_m, nx))
+
+
+def chequeos_nudo_des(dv, c: float, mat, h_max_m: float, nx: int) -> list:
+    """[(tipo 'ext'|'int', confinamiento, ResultadoNudo)] de los nudos del pórtico plano DES (#418); los expone la cartilla
+    de punta a punta (#1296)."""
     a = _viga.AREA_MM2[dv.dia]
     as_neg, as_pos = dv.n_sup * a, dv.n_inf * a
     dd = _dv._d(dv.h, dv.dia, dv.estribo_dia, 40.0)
     mpr = [_dv._mn_nominal(x, dv.b, dd, mat.fc, _nudo.FACTOR_FY_PROBABLE * mat.fy)[0] for x in (as_neg, as_pos)]
-    util = 0.0
+    out = []
     casos = [("ext", "otro")]
     if nx > 2:
         casos.append(("int", "tres_caras_o_dos_opuestas" if dv.b >= 0.75 * c else "otro"))
@@ -210,8 +216,8 @@ def nudos_des(dv, c: float, mat, h_max_m: float, nx: int) -> float:
             vcol = max(mpr) / h_max_m * 1000 if VCOL_COMPATIBLE else 0.0
             r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, confinamiento=conf,
                                     as_neg_izq=as_neg, as_pos_izq=as_pos, vcol_n=vcol)
-        util = max(util, r.utilizacion)
-    return util
+        out.append((tipo, conf, r))
+    return out
 
 
 def _ks(p, c: float, b_v: float, h_v: float, nx: int, fc: float):

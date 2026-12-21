@@ -153,3 +153,94 @@ def test_dos_llamadas_iguales_dan_la_misma_respuesta(resultado):
             return [sin_tiempo(v) for v in x]
         return x
     assert sin_tiempo(otra.model_dump()) == sin_tiempo(resultado.model_dump())
+
+
+# ---------------------------------------------------------------- #1295 arranques y #1296 nudos
+DES = dict(BASE, luces_m=[5.0, 5.0], municipio="Cali", departamento="Valle del Cauca", columnas_mm=[450.0, 550.0])
+
+
+@pytest.fixture(scope="module")
+def des():
+    return punta_a_punta_contrato(SolicitudPuntaAPunta(**DES))
+
+
+def test_arranque_dmi_a_mano(resultado):
+    v = resultado.valor
+    rc = v.refuerzo_columnas[0]
+    db = DB[rc.barra]
+    fc, fy = 28.0, 420.0
+    ldh = max(0.24 * fy / math.sqrt(fc) * db, 8 * db, 150.0)               # C.12.5
+    ldc = max(0.24 * fy / math.sqrt(fc) * db, 0.043 * fy * db, 200.0)      # C.12.3.2 y C.12.3.1
+    D = 6 * db
+    emb = max(ldh, ldc + D / 2 + db)            # el gancho no cuenta en compresión (C.12.5.5)
+    a = v.arranque
+    assert a.embebido_mm == pytest.approx(emb) and a.altura_minima_cimentacion_mm == pytest.approx(emb + 75.0)
+    den = 1.4 if rc.barra in ("3", "4", "5", "6") else 1.1
+    lap = max(1.3 * max(fy / (den * math.sqrt(fc)) * db, 300.0), 300.0)
+    assert a.proyeccion_mm == pytest.approx(lap)                            # DMI: el traslapo empieza sobre la cimentación
+    r = _renglon(resultado, "A-L")
+    assert r.figura == "L" and r.cantidad == 2 * rc.n_barras
+    esperado = (emb + lap + 12 * db + D / 2 + db - _deduccion_90(D, db)) / 1000
+    assert r.longitud_corte_m == pytest.approx(esperado, abs=1e-6)
+    assert any("altura de la cimentación" in x for x in resultado.advertencias)
+
+
+def test_cimentacion_que_no_desarrolla_el_arranque_se_abstiene(resultado):
+    h_min = resultado.valor.arranque.altura_minima_cimentacion_mm
+    v = punta_a_punta_contrato(SolicitudPuntaAPunta(**{**BASE, "altura_cimentacion_mm": h_min - 10})).valor
+    assert v.fase_detenida == "cartilla" and v.despiece is None and "no desarrolla el arranque" in v.fases[2].motivo
+    ok = punta_a_punta_contrato(SolicitudPuntaAPunta(**{**BASE, "altura_cimentacion_mm": h_min + 200})).valor
+    assert ok.completo and ok.arranque.embebido_mm == pytest.approx(h_min + 200 - 75)
+
+
+def test_des_traslapo_en_la_mitad_central(des):
+    v = des.valor
+    rc = v.refuerzo_columnas[0]
+    assert rc.nivel == "DES"
+    db = DB[rc.barra]
+    hp = 3000.0
+    lap = max(1.3 * max(420 / ((1.4 if rc.barra in ("3", "4", "5", "6") else 1.1) * math.sqrt(28)) * db, 300.0), 300.0)
+    assert hp / 4 + lap <= 3 * hp / 4                               # cabe en la mitad central (C.21.6.3.2)
+    assert v.arranque.proyeccion_mm == pytest.approx(hp / 4 + lap)
+    assert _renglon(des, "C1-L").longitud_corte_m == pytest.approx((hp + lap) / 1000, abs=1e-6)
+    D = 6 * db
+    arriba = (hp - hp / 4 - REC + 12 * db + D / 2 + db - _deduccion_90(D, db)) / 1000
+    assert _renglon(des, "C2-L").longitud_corte_m == pytest.approx(arriba, abs=1e-6)
+
+
+def test_traslapo_que_no_cabe_en_la_mitad_central_se_rechaza():
+    with pytest.raises(ValueError, match="C.21.6.3.2"):
+        cart._verificar_mitad_central("DES", 3000.0, 1600.0, 2, "8")
+    cart._verificar_mitad_central("DMO", 3000.0, 1600.0, 2, "8")    # fuera de DES no aplica
+
+
+def test_nudo_des_cortante_a_mano(des):
+    """Vu = 1,25·fy·(As⁻ [+ As⁺]) − Vcol; Vcol = ΣMpr/h; φVn = 0,85·γ·√f'c·Aj (C.21.7.2.1, C.21.7.4.1)."""
+    v = des.valor
+    rv, rc = v.refuerzo_vigas[0], v.refuerzo_columnas[0]
+    fc, fy = 28.0, 420.0
+    a1 = math.pi / 4 * DB[rv.barra] ** 2
+    d = rv.h_mm - 40.0 - DB[rv.estribo] - DB[rv.barra] / 2
+    T, C = 1.25 * fy * rv.n_superior * a1, 1.25 * fy * rv.n_inferior * a1
+    mpr = lambda f: f * (d - f / (0.85 * fc * rv.b_mm) / 2) / 1e6      # noqa: E731
+    ext = next(n for n in v.nudos if n.piso == 1 and n.tipo == "exterior")
+    inte = next(n for n in v.nudos if n.piso == 1 and n.tipo == "interior")
+    assert ext.vu_kn == pytest.approx((T - max(mpr(T), mpr(C)) / 3.0 * 1000) / 1000, rel=1e-3)
+    assert inte.vu_kn == pytest.approx((T + C - (mpr(T) + mpr(C)) / 3.0 * 1000) / 1000, rel=1e-3)
+    for n in (ext, inte):
+        assert n.gamma in (1.0, 1.2, 1.7) and n.phi_vn_kn <= 0.85 * n.gamma * math.sqrt(fc) * rc.lado_mm ** 2 / 1000 + 1e-6
+        assert n.utilizacion_cortante == pytest.approx(n.vu_kn / n.phi_vn_kn) and n.utilizacion_cortante <= 1.0
+        assert n.refuerzo_cumple and n.anclaje_cumple
+
+
+def test_estribos_del_nudo_tienen_renglon_propio_y_no_se_pierden(des):
+    v = des.valor
+    for k, rc in enumerate(v.refuerzo_columnas, start=1):
+        juegos = next(n.juegos_estribo for n in v.nudos if n.piso == k)
+        ne, ce = _renglon(des, f"N{k}-E"), _renglon(des, f"C{k}-E")
+        assert ne.elemento == "nudo" and ne.cantidad == 3 * juegos and ne.longitud_corte_m == ce.longitud_corte_m
+        assert ce.cantidad + ne.cantidad == 3 * rc.estribos_por_columna    # lo mismo que costea el diseño
+
+
+def test_dmi_no_trae_tabla_de_nudos(resultado):
+    assert resultado.valor.nudos == [] and not any(x.elemento == "nudo" for x in resultado.valor.cartilla)

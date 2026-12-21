@@ -2,14 +2,23 @@
 cortan, con su figura, cantidad y longitud de corte.
 
 Cada regla sale de una función de `motor_concreto.figuras_acero`, que cita su numeral y está cotejada con el PDF oficial
-(C.7.1 ganchos, C.7.2 doblado, C.12.2 ℓd, C.12.15 traslapos). Lo que la v1 NO detalla se declara en SUPUESTOS_CARTILLA:
-las barras de viga son corridas (sin bastones cortados por momento), las columnas del primer piso no traen el arranque
-de la cimentación y el traslapo de columna se cuenta una vez por barra y por piso.
+(C.7.1 ganchos, C.7.2 doblado, C.12.2 ℓd, C.12.3 ℓdc, C.12.5 ℓdh, C.12.15 traslapos). Además:
+
+- Arranques (#1295): el primer piso arranca con barras ancladas en la cimentación con gancho de 90° (C.21.12.2.2), con un
+  embebido que desarrolla la barra en tracción (ℓdh, C.12.5; C.21.12.2.1) y en compresión (ℓdc, C.12.3.2, solo el tramo
+  recto: C.12.5.5).
+- Traslapos de columna: en DES solo en la mitad central del piso (C.21.6.3.2); se ubican a hp/4 sobre la losa y el flujo
+  se abstiene si el traslapo no cabe en hp/2 (hay que usar empalme mecánico). En DMO y DMI, sobre la losa.
+- Nudos (#1296): los juegos de estribo dentro del núcleo de cada nudo tienen renglón propio.
+
+Lo que la v1 NO detalla se declara en SUPUESTOS_CARTILLA.
 """
 from __future__ import annotations
 
 import importlib
+import math
 from dataclasses import dataclass
+from typing import Optional
 
 from . import diseno_portico as _dp
 
@@ -17,30 +26,38 @@ _fig = importlib.import_module("motor_concreto.figuras_acero")
 _dv = _dp._dv
 _KG_M3 = 7850.0
 _AREA_MM2 = importlib.import_module("motor_concreto.viga").AREA_MM2
+REC_CONTRA_SUELO_MM = 75.0      # C.7.7.1(a): concreto colocado contra el suelo y expuesto permanentemente a él
+LDC_MINIMO_MM = 200.0           # C.12.3.1
 
 SUPUESTOS_CARTILLA = (
     "Vigas: barras superiores e inferiores corridas de cara exterior a cara exterior del pórtico (menos el recubrimiento), "
     "con gancho estándar de 90° en los dos extremos (C.7.1.2: 12db; doblado de la Tabla C.7.2). No se cortan bastones por "
     "momento: del lado conservador en peso. Los empalmes de las barras largas los ubica el despiece.",
-    "Columnas: una barra por piso de longitud igual a la altura del piso más un traslapo clase B en tracción (C.12.15.1; en DES "
-    "los empalmes de columna se diseñan como de tracción, C.21.6.3.2); en el último piso, la barra termina en el nudo con "
-    "gancho de 90° bajo el recubrimiento. El arranque desde la cimentación del primer piso no se incluye (la cimentación no "
-    "se diseña aquí).",
+    "Columnas: traslapo clase B en tracción (C.12.15.1), con el mayor de los dos diámetros que se empalman. En DES, el "
+    "traslapo empieza a hp/4 sobre la losa, dentro de la mitad central (C.21.6.3.2); en DMO y DMI, sobre la losa. En el "
+    "último piso la barra termina en el nudo con gancho de 90° bajo el recubrimiento. Si el piso de arriba tiene menos "
+    "barras, todas las de abajo se prolongan el traslapo (del lado conservador en peso).",
+    "Arranques: tantos como barras tenga la columna del primer piso, del mismo diámetro, con gancho de 90° en el fondo de la "
+    "cimentación orientado hacia el centro de la columna (C.21.12.2.2), embebido = altura de la cimentación − 75 mm "
+    "(C.7.7.1) y proyección hasta el final del traslapo con la columna. No se incluye el refuerzo de la cimentación ni el "
+    "transversal dentro de ella (C.21.12.2.3).",
     "Estribos cerrados con ganchos sísmicos de 135° (C.7.1.3, C.21.6.4.2) medidos sobre el núcleo; ganchos suplementarios "
-    "135°/90° (C.21.5.3.6) los que supuso el diseño de cada elemento.",
+    "135°/90° (C.21.5.3.6) los que supuso el diseño de cada elemento. Los juegos dentro del nudo usan el estribo de la "
+    "columna (C.21.7.3).",
     "Luz libre de viga entre caras de la columna más angosta de las dos que llegan al nudo (la misma del diseño por pisos).",
 )
-
 
 # Numeral del refuerzo transversal según la capacidad de disipación del elemento
 _NORMA_ESTRIBO_VIGA = {"DES": "C.21.5.3", "DMO": "C.21.3.4", "DMI": "C.11.4.5"}
 _NORMA_ESTRIBO_COLUMNA = {"DES": "C.21.6.4", "DMO": "C.21.3.5", "DMI": "C.7.10.5"}
+_NORMA_NUDO = {"DES": "C.21.7.3", "DMO": "C.11.10.2", "DMI": "C.11.10.2"}
+
 
 @dataclass(frozen=True)
 class Renglon:
     marca: str
-    elemento: str          # "viga" | "columna"
-    piso: int              # 1 = el primero desde la base
+    elemento: str          # "viga" | "columna" | "nudo" | "arranque"
+    piso: int              # 1 = el primero desde la base (el nudo k es el de la cabeza del piso k; el arranque es el piso 1)
     uso: str               # "superior" | "inferior" | "longitudinal" | "estribo" | "gancho_suplementario"
     barra: str
     figura: str            # "recta" | "L" | "C" | "estribo" | "gancho_suplementario"
@@ -53,15 +70,70 @@ class Renglon:
         return _AREA_MM2[self.barra] * 1e-6 * _KG_M3 * self.longitud_corte_m * self.cantidad
 
 
+@dataclass(frozen=True)
+class Arranque:
+    barra: str
+    embebido_mm: float           # del nivel superior de la cimentación al exterior del gancho
+    ldh_mm: float                # C.12.5 (tracción, C.21.12.2.1)
+    ldc_mm: float                # C.12.3.2 (compresión; solo el tramo recto cuenta, C.12.5.5)
+    tramo_recto_mm: float        # embebido − (radio interior + db)
+    altura_minima_cimentacion_mm: float
+    altura_cimentacion_mm: Optional[float]   # la declarada; None si no se declaró (se usa la mínima)
+    proyeccion_mm: float         # sobre la cimentación: inicio del traslapo + traslapo
+
+
 def pierna_gancho_90_m(dia: str) -> float:
     """Dimensión exterior de la pierna de un gancho estándar de 90°: 12db (C.7.1.2) + radio interior + db (C.7.2)."""
     db = _fig._db(dia)
     return (_fig.extension_90_mm(dia) + _fig.diametro_doblado_mm(dia) / 2.0 + db) / 1000.0
 
 
-def cartilla(p: _dp.ProyectoPortico, pisos, fc_mpa: float) -> list[Renglon]:
+def ldc_mm(dia: str, fc: float, fy: float) -> float:
+    """C.12.3.2: máx(0,24·fy/√f'c·db; 0,043·fy·db), nunca menor que 200 mm (C.12.3.1)."""
+    db = _fig._db(dia)
+    return max(0.24 * fy / math.sqrt(fc) * db, 0.043 * fy * db, LDC_MINIMO_MM)
+
+
+def _traslapo_mm(dias: tuple[str, ...], fc: float, fy: float) -> float:
+    return max(_fig.traslapo_traccion_mm(d, fc, fy, "B") for d in dias)
+
+
+def inicio_traslapo_mm(nivel: str, hp_mm: float) -> float:
+    """Altura sobre la losa a la que empieza el traslapo de la columna: hp/4 en DES (mitad central, C.21.6.3.2)."""
+    return hp_mm / 4.0 if nivel == "DES" else 0.0
+
+
+def _verificar_mitad_central(nivel: str, hp_mm: float, lap_mm: float, piso: int, dia: str) -> None:
+    if nivel == "DES" and lap_mm > hp_mm / 2.0 + 1e-9:
+        raise ValueError(f"C.21.6.3.2: el traslapo de la barra #{dia} ({lap_mm:.0f} mm) no cabe en la mitad central del piso "
+                         f"{piso} (hp/2 = {hp_mm / 2:.0f} mm); use empalme mecánico (C.21.1.6) o una barra menor")
+
+
+def arranque(p: _dp.ProyectoPortico, piso1, fc_mpa: float, altura_cimentacion_mm: Optional[float]) -> Arranque:
+    """Arranque del primer piso. Abstención (ValueError) si la cimentación declarada no desarrolla la barra."""
+    dc = piso1.columna
+    db = _fig._db(dc.dia)
+    radio_mas_db = _fig.diametro_doblado_mm(dc.dia) / 2.0 + db
+    ldh = _fig.longitud_gancho_ldh_mm(dc.dia, fc_mpa, p.fy_mpa)
+    ldc = ldc_mm(dc.dia, fc_mpa, p.fy_mpa)
+    emb_req = max(ldh, ldc + radio_mas_db)
+    h_min = emb_req + REC_CONTRA_SUELO_MM
+    if altura_cimentacion_mm is not None and altura_cimentacion_mm + 1e-9 < h_min:
+        raise ValueError(f"La cimentación de {altura_cimentacion_mm:.0f} mm no desarrolla el arranque #{dc.dia}: exige "
+                         f"{h_min:.0f} mm (ℓdh = {ldh:.0f} mm por C.12.5, ℓdc = {ldc:.0f} mm por C.12.3.2 en el tramo recto, "
+                         f"más 75 mm de recubrimiento, C.7.7.1)")
+    emb = (altura_cimentacion_mm if altura_cimentacion_mm is not None else h_min) - REC_CONTRA_SUELO_MM
+    hp = p.alturas_piso_m[0] * 1000.0
+    lap = _fig.traslapo_traccion_mm(dc.dia, fc_mpa, p.fy_mpa, "B")
+    _verificar_mitad_central(dc.nivel, hp, lap, 1, dc.dia)
+    return Arranque(barra=dc.dia, embebido_mm=emb, ldh_mm=ldh, ldc_mm=ldc, tramo_recto_mm=emb - radio_mas_db,
+                    altura_minima_cimentacion_mm=h_min, altura_cimentacion_mm=altura_cimentacion_mm,
+                    proyeccion_mm=inicio_traslapo_mm(dc.nivel, hp) + lap)
+
+
+def cartilla(p: _dp.ProyectoPortico, pisos, fc_mpa: float, altura_cimentacion_mm: Optional[float] = None) -> list[Renglon]:
     """`pisos`: los `ResultadoPiso` factibles de la evaluación (viga y columna diseñadas). Devuelve los renglones de la
-    cartilla de arriba abajo del pórtico: por piso, las vigas de su cabeza y sus columnas."""
+    cartilla de abajo arriba: arranques y, por piso, sus columnas, sus vigas y el nudo de su cabeza."""
     n = len(pisos)
     if n != len(p.alturas_piso_m):
         raise ValueError("Un resultado por piso")
@@ -70,9 +142,38 @@ def cartilla(p: _dp.ProyectoPortico, pisos, fc_mpa: float) -> list[Renglon]:
     rec = p.recubrimiento_mm
     nx = len(p.luces_m) + 1
     out: list[Renglon] = []
+    # --- arranques del primer piso
+    a = arranque(p, pisos[0], fc_mpa, altura_cimentacion_mm)
+    d0 = pisos[0].columna
+    fa = _fig.barra_L(a.barra, (a.embebido_mm + a.proyeccion_mm) / 1000.0, pierna_gancho_90_m(a.barra))
+    out.append(Renglon("A-L", "arranque", 1, "longitudinal", a.barra, "L", nx * d0.n_barras, fa.longitud_corte_m,
+                       "C.21.12.2.1, C.21.12.2.2, C.12.5, C.12.3.2"))
     for j, rp in enumerate(pisos):
         k = j + 1
         dv, dc, c = rp.viga, rp.columna, rp.seccion.c
+        hp = p.alturas_piso_m[j] * 1000.0
+        z0 = inicio_traslapo_mm(dc.nivel, hp)
+        # --- columnas del piso j (nx líneas de columna)
+        if j + 1 < n:
+            arriba = pisos[j + 1].columna
+            hp_sup = p.alturas_piso_m[j + 1] * 1000.0
+            lap = _traslapo_mm((dc.dia, arriba.dia), fc_mpa, p.fy_mpa)
+            _verificar_mitad_central(arriba.nivel, hp_sup, lap, k + 1, dc.dia)
+            fig_l = _fig.barra_recta(dc.dia, (hp - z0 + inicio_traslapo_mm(arriba.nivel, hp_sup) + lap) / 1000.0)
+            norma_l = "C.12.15.1, C.21.6.3.2"
+        else:
+            fig_l = _fig.barra_L(dc.dia, (hp - z0 - rec) / 1000.0, pierna_gancho_90_m(dc.dia))
+            norma_l = "C.7.1.2, C.12.5"
+        out.append(Renglon(f"C{k}-L", "columna", k, "longitudinal", dc.dia, fig_l.tipo, nx * dc.n_barras,
+                           fig_l.longitud_corte_m, norma_l))
+        ec = _fig.estribo_cerrado(dc.estribo, c, c, rec)
+        gan_por_estribo = 2 * max(dc.n_cara - 2, 0)
+        g_col = _fig.gancho_suplementario(dc.estribo, c - 2.0 * rec) if gan_por_estribo else None
+        out.append(Renglon(f"C{k}-E", "columna", k, "estribo", dc.estribo, "estribo", nx * dc.n_estribos,
+                           ec.longitud_corte_m, "C.7.1.3, " + _NORMA_ESTRIBO_COLUMNA[dc.nivel]))
+        if g_col is not None:
+            out.append(Renglon(f"C{k}-G", "columna", k, "gancho_suplementario", dc.estribo, "gancho_suplementario",
+                               nx * gan_por_estribo * dc.n_estribos, g_col.longitud_corte_m, "C.7.10.5.3, C.21.5.3.6"))
         # --- vigas de la cabeza del piso j: barras corridas con gancho de 90° en los extremos
         alma = (sum(p.luces_m) * 1000.0 + c - 2.0 * rec) / 1000.0
         pierna = pierna_gancho_90_m(dv.dia)
@@ -93,24 +194,12 @@ def cartilla(p: _dp.ProyectoPortico, pisos, fc_mpa: float) -> list[Renglon]:
             g = _fig.gancho_suplementario(dv.estribo_dia, dv.h - 2.0 * rec)
             out.append(Renglon(f"V{k}-G", "viga", k, "gancho_suplementario", dv.estribo_dia, "gancho_suplementario",
                                n_gan, g.longitud_corte_m, "C.21.5.3.6"))
-        # --- columnas del piso j (nx líneas de columna)
-        hp = p.alturas_piso_m[j]
-        if j + 1 < n:
-            lap = _fig.traslapo_traccion_mm(dc.dia, fc_mpa, p.fy_mpa, "B") / 1000.0
-            fig_l = _fig.barra_recta(dc.dia, hp + lap)
-            norma_l = "C.12.15.1, C.21.6.3.2"
-        else:
-            fig_l = _fig.barra_L(dc.dia, hp - rec / 1000.0, pierna_gancho_90_m(dc.dia))
-            norma_l = "C.7.1.2, C.12.5"
-        out.append(Renglon(f"C{k}-L", "columna", k, "longitudinal", dc.dia, fig_l.tipo, nx * dc.n_barras,
-                           fig_l.longitud_corte_m, norma_l))
-        ec = _fig.estribo_cerrado(dc.estribo, c, c, rec)
-        n_ec = dc.n_estribos + rp.juegos_nudo
-        out.append(Renglon(f"C{k}-E", "columna", k, "estribo", dc.estribo, "estribo", nx * n_ec, ec.longitud_corte_m,
-                           "C.7.1.3, " + _NORMA_ESTRIBO_COLUMNA[dc.nivel]))
-        n_gc = 2 * max(dc.n_cara - 2, 0) * n_ec
-        if n_gc:
-            g = _fig.gancho_suplementario(dc.estribo, c - 2.0 * rec)
-            out.append(Renglon(f"C{k}-G", "columna", k, "gancho_suplementario", dc.estribo, "gancho_suplementario",
-                               nx * n_gc, g.longitud_corte_m, "C.7.10.5.3, C.21.5.3.6"))
+        # --- nudo de la cabeza del piso j: juegos de estribo (y ganchos) dentro del núcleo, en las nx líneas
+        if rp.juegos_nudo:
+            out.append(Renglon(f"N{k}-E", "nudo", k, "estribo", dc.estribo, "estribo", nx * rp.juegos_nudo,
+                               ec.longitud_corte_m, "C.7.1.3, " + _NORMA_NUDO[dc.nivel]))
+            if g_col is not None:
+                out.append(Renglon(f"N{k}-G", "nudo", k, "gancho_suplementario", dc.estribo, "gancho_suplementario",
+                                   nx * gan_por_estribo * rp.juegos_nudo, g_col.longitud_corte_m,
+                                   _NORMA_NUDO[dc.nivel] + ", C.21.5.3.6"))
     return out
