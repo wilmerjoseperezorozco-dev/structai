@@ -100,6 +100,8 @@ RUN python -c "from sentence_transformers import SentenceTransformer, CrossEncod
 ENV PORT=8000
 ENV ENV=production
 ENV PYTHONUNBUFFERED=1
+# #1268: BLAS de un hilo; los solves de pórticos son pequeños y los hilos se estorban (ver apps/api/main.py)
+ENV OPENBLAS_NUM_THREADS=1
 
 EXPOSE 8000
 

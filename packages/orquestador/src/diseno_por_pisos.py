@@ -45,6 +45,10 @@ ALTURAS_MM = (500.0, 600.0, 700.0, 800.0)
 Q_MAX = _di.Q_MAX
 MAX_ITER = 400
 LIMITE_TIEMPO_S = 60.0          # tope de la búsqueda MILP+verificación; si se agota se devuelve el mejor verificado y se avisa
+# Presupuesto de TRABAJO (#1268): la búsqueda se corta por trabajo hecho, no por reloj, para que la misma solicitud dé la misma
+# respuesta en cualquier máquina (#1246). Unidad = un análisis solo lateral (caso E) del pórtico; una evaluación completa
+# (D, L, E y diseño de cada piso) cuesta PESO_EVALUACION unidades (medido: ~0,46 s frente a ~0,03 s en el caso de #1264).
+PESO_EVALUACION = 15
 PISO_TOLERANCIA = 0.03          # tolerancia mínima de la cota aun con costos calibrados
 TOLERANCIA_COTA = 0.05          # el costo del MILP viene de pórticos uniformes: puede sobreestimar el real hasta ~esta fracción
 
@@ -228,8 +232,11 @@ def _costo_col_piso(p, d, c: float, nx: int, j: int, juegos_nudo: int = 0) -> fl
                  + _di.costo_acero_extra_columna(p, d, p.alturas_piso_m[j]))           # #460 F4
 
 
-def _analizar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], ctx):
-    """Análisis matricial exacto de una asignación: fuerzas sísmicas, D/L/E, fuerzas de columna y derivas por piso."""
+def _analizar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], ctx, solo_lateral: bool = False):
+    """Análisis matricial exacto de una asignación: fuerzas sísmicas, D/L/E, fuerzas de columna y derivas por piso.
+
+    solo_lateral=True resuelve solo el caso E: las derivas y las fuerzas sísmicas son las mismas (no dependen de D ni de L),
+    pero `res` y `f` traen solo E. Lo usan la linealización y la razón optimista, que solo leen derivas y fe (#1268)."""
     n = len(p.alturas_piso_m)
     if len(asign) != n:
         raise ValueError("Una sección por piso")
@@ -242,8 +249,9 @@ def _analizar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], ctx
     elif p.fuerzas_laterales_kn:
         fe = tuple(p.fuerzas_laterales_kn)
     modelo, vigas_p, w_pp, nid, nx, ny = _modelo_pisos(p, asign)
-    casos = {"D": _pt.Caso("D", uniformes={k: p.carga_muerta_kn_m + w_pp[j] for j in range(n) for k in vigas_p[j]}),
-             "L": _pt.Caso("L", uniformes={k: p.carga_viva_kn_m for j in range(n) for k in vigas_p[j]})}
+    casos = {} if solo_lateral and fe is not None else {
+        "D": _pt.Caso("D", uniformes={k: p.carga_muerta_kn_m + w_pp[j] for j in range(n) for k in vigas_p[j]}),
+        "L": _pt.Caso("L", uniformes={k: p.carga_viva_kn_m for j in range(n) for k in vigas_p[j]})}
     if fe is not None:
         casos["E"] = _pt.Caso("E", nodales={nid(i, j): (fe[j - 1] / nx, 0.0, 0.0) for j in range(1, ny) for i in range(nx)})
     res = {k: modelo.resolver(c) for k, c in casos.items()}
@@ -427,7 +435,7 @@ def _linealizar(p, ctx, secciones, ref: tuple[Seccion, ...]) -> list[list[float]
     out = [[math.nan] * len(secciones) for _ in range(n)]
     for j in range(n):
         for s_, sec in enumerate(secciones):
-            a = _analizar_asignacion(p, tuple(sec if jj == j else ref[jj] for jj in range(n)), ctx)
+            a = _analizar_asignacion(p, tuple(sec if jj == j else ref[jj] for jj in range(n)), ctx, solo_lateral=True)
             v = float(sum(a["fe"][j:]))
             out[j][s_] = a["derivas"][j] / v if v > 0 else math.nan
     return out
@@ -436,7 +444,10 @@ def _linealizar(p, ctx, secciones, ref: tuple[Seccion, ...]) -> list[list[float]
 def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_mm=BASES_MM, alturas_mm=ALTURAS_MM,
                      max_columnas_distintas: Optional[int] = None, max_vigas_distintas: Optional[int] = None,
                      columna_no_crece: bool = True, max_iter: int = MAX_ITER,
-                     tolerancia_cota: float = TOLERANCIA_COTA, limite_tiempo_s: float = LIMITE_TIEMPO_S) -> InformePisos:
+                     tolerancia_cota: float = TOLERANCIA_COTA, limite_tiempo_s: float = LIMITE_TIEMPO_S,
+                     presupuesto_trabajo: Optional[int] = None) -> InformePisos:
+    """presupuesto_trabajo (unidades, ver PESO_EVALUACION): None = sin tope de trabajo. limite_tiempo_s es un freno de
+    emergencia; si actúa, el resultado depende de la velocidad de la máquina y el diagnóstico lo declara."""
     t0 = time.perf_counter()
     if p.calidad_concreto not in FC_MPA_POR_CALIDAD:
         raise ValueError(f"calidad_concreto '{p.calidad_concreto}' no soportada: {sorted(FC_MPA_POR_CALIDAD)}")
@@ -448,6 +459,8 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
     n = len(p.alturas_piso_m)
     secciones = [Seccion(float(c), float(b), float(h)) for c in columnas_mm for b in bases_mm for h in alturas_mm]
     S = len(secciones)
+    usado = 0                                          # trabajo consumido (unidades), determinista
+    cabe = lambda u: presupuesto_trabajo is None or usado + u <= presupuesto_trabajo
     # 1. biblioteca (pórticos uniformes)
     costo = [[math.nan] * S for _ in range(n)]
     razon = [[math.nan] * S for _ in range(n)]
@@ -455,6 +468,7 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
     uniformes: list[tuple[int, Evaluacion]] = []
     for s, sec in enumerate(secciones):
         ev = evaluar_asignacion(p, (sec,) * n, cap, ctx, mat)
+        usado += PESO_EVALUACION
         for j, pj in enumerate(ev.pisos):
             deriva_u[j][s] = pj.deriva
             if pj.factible:
@@ -467,9 +481,10 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
     if ctx is not None and uniforme is None:   # razón OPTIMISTA (piso j con s, el resto con la más rígida); con un uniforme
         # verificado se re-linealiza abajo alrededor de él y esta razón se sobrescribiría sin usarse (#1264: 240 análisis)
         rig = Seccion(max(x.c for x in secciones), max(x.b for x in secciones), max(x.h for x in secciones))
+        usado += n * S
         for j in range(n):
             for s, sec in enumerate(secciones):
-                a = _analizar_asignacion(p, tuple(sec if jj == j else rig for jj in range(n)), ctx)
+                a = _analizar_asignacion(p, tuple(sec if jj == j else rig for jj in range(n)), ctx, solo_lateral=True)
                 v = float(sum(a["fe"][j:]))
                 razon[j][s] = a["derivas"][j] / v if v > 0 else math.nan
     t_bib = time.perf_counter() - t0
@@ -477,8 +492,13 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
     limite = _dp.DERIVA_MAX / max(p.factor_deriva_fisurada, 1e-9)
     v_star = ([pj.cortante_diseno_kn for pj in uniforme.pisos] if uniforme is not None
               else [0.0] * n)
+    presupuesto_agotado = False
     if ctx is not None and uniforme is not None:       # re-linealiza la deriva alrededor del mejor verificado (incumbente)
-        razon = _linealizar(p, ctx, secciones, uniforme.asignacion)
+        if cabe(n * S):
+            razon = _linealizar(p, ctx, secciones, uniforme.asignacion)
+            usado += n * S
+        else:
+            presupuesto_agotado = True
     cortes: list[tuple[int, ...]] = []
     mejor: Optional[Evaluacion] = uniforme        # el mejor pórtico uniforme ya está verificado: es la cota de partida
     log: list[dict] = []
@@ -487,6 +507,10 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
     observado = False
     milp_iteraciones = 0
     for it in range(max_iter):
+        if presupuesto_agotado or not cabe(PESO_EVALUACION):
+            log.append({"iteracion": it, "estado": "presupuesto de trabajo agotado"})
+            presupuesto_agotado, completa = True, False
+            break
         if time.perf_counter() - t0 > limite_tiempo_s:
             log.append({"iteracion": it, "estado": "tiempo agotado"})
             completa = False
@@ -509,6 +533,7 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
             break
         asign = tuple(secciones[s] for s in sel)
         ev = evaluar_asignacion(p, asign, cap, ctx, mat, descartar_por_deriva=True)
+        usado += PESO_EVALUACION
         cortes.append(tuple(sel))
         entrada = {"iteracion": it, "asignacion": [(a.c, a.b, a.h) for a in asign], "costo_milp": obj,
                    "factible": ev.factible, "costo_exacto": ev.costo if ev.factible else None}
@@ -519,7 +544,9 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
                 mejor = ev
                 if ctx is not None:
                     v_star = [pj.cortante_diseno_kn for pj in ev.pisos]
-                    razon = _linealizar(p, ctx, secciones, ev.asignacion)
+                    if cabe(n * S):                # sin presupuesto se conserva la linealización anterior (determinista)
+                        razon = _linealizar(p, ctx, secciones, ev.asignacion)
+                        usado += n * S
         else:
             entrada["motivos"] = [pj.motivo for pj in ev.pisos if pj.motivo] + ([] if ev.deriva_ok else ["deriva"])
             if ctx is not None:
@@ -538,5 +565,6 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
         ahorro = 100.0 * (uniforme.costo - mejor.costo) / uniforme.costo
     diag = {"biblioteca": S, "uniformes_factibles": len(uniformes), "t_biblioteca_s": round(t_bib, 2),
             "t_total_s": round(time.perf_counter() - t0, 2), "iteraciones": len(log), "busqueda_completa": completa and len(log) < max_iter,
-            "milp_iteraciones": milp_iteraciones}
+            "milp_iteraciones": milp_iteraciones, "trabajo_usado": usado, "presupuesto_trabajo": presupuesto_trabajo,
+            "presupuesto_agotado": presupuesto_agotado}
     return InformePisos(cap, info, mejor, uniforme, ahorro, S, tuple(log), diag)
