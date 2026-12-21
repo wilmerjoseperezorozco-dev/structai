@@ -12,6 +12,12 @@ class Estrato(_Modelo):
     espesor_m: float = Field(gt=0)
     peso_especifico_natural_kn_m3: float = Field(gt=0)
     peso_especifico_saturado_kn_m3: float = Field(gt=0)
+    fuente_datos: str = Field(min_length=3, max_length=240, description="Identificador del sondeo/ensayo o fuente del peso unitario")
+    @model_validator(mode="after")
+    def valida_pesos(self):
+        if self.peso_especifico_saturado_kn_m3 < self.peso_especifico_natural_kn_m3:
+            raise ValueError("En el mismo estrato y estructura de vacíos, γsat no puede ser menor que γ natural")
+        return self
 
 
 class PuntoEsfuerzo(_Modelo):
@@ -20,6 +26,7 @@ class PuntoEsfuerzo(_Modelo):
     presion_poros_kn_m2: float
     esfuerzo_efectivo_kn_m2: float
     residuo_tension_kn_m2: float
+    tolerancia_residuo_kn_m2: float
 
 
 class SolicitudPerfil(_Modelo):
@@ -70,9 +77,13 @@ def resolver_perfil(s: SolicitudPerfil) -> ResultadoPerfil:
         sigma = s.sobrecarga_superficie_kn_m2 + _integral_gamma(s.estratos, z, s.profundidad_freatico_m)
         u = s.peso_especifico_agua_kn_m3 * max(z - s.profundidad_freatico_m, 0.0)
         sigma_eff = sigma - u
+        residual = sigma - u - sigma_eff
+        tol = 1e-10 * max(abs(sigma), abs(u), abs(sigma_eff), 1.0)
+        if abs(residual) > tol:
+            raise ValueError(f"Abstención: residuo de σ′ {residual:g} kPa supera tolerancia {tol:g} kPa")
         puntos.append(PuntoEsfuerzo(profundidad_m=z, esfuerzo_total_kn_m2=sigma,
                                     presion_poros_kn_m2=u, esfuerzo_efectivo_kn_m2=sigma_eff,
-                                    residuo_tension_kn_m2=sigma - u - sigma_eff))
+                                    residuo_tension_kn_m2=residual, tolerancia_residuo_kn_m2=tol))
     return ResultadoPerfil(
         puntos=tuple(puntos), convencion="Compresión positiva; profundidad z positiva hacia abajo; presión manométrica.",
         supuestos=("Flujo nulo y distribución hidrostática; sin succión/capilaridad sobre el freático. Los γ se declaran por estrato.",),
