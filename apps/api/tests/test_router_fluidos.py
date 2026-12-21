@@ -1,0 +1,64 @@
+"""Router /fluidos (#1242): salida tipada con verificación independiente y 422 ante datos fuera de dominio."""
+import os
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+os.environ.setdefault("SUPABASE_URL", "http://localhost:54321")  # valores de prueba locales: no se contacta ningún servicio
+os.environ.setdefault("SUPABASE_JWT_SECRET", "secreto-de-prueba-local")
+
+from auth import AuthenticatedUser, get_current_user  # noqa: E402
+from routers.fluidos import router  # noqa: E402
+
+AGUA = {"densidad_kg_m3": 1000, "viscosidad_dinamica_pa_s": 0.001, "fuente_propiedades": "agua a 20 °C (supuesto)"}
+
+
+@pytest.fixture()
+def cliente():
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(id="u-prueba", email=None)
+    return TestClient(app)
+
+
+def test_presion(cliente):
+    r = cliente.post("/fluidos/presion", json={"propiedades": AGUA, "profundidad_m": 2, "presion_superficie_pa_abs": 0})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["presion_manometrica_pa"] == pytest.approx(19613.3)
+
+
+def test_compuerta(cliente):
+    r = cliente.post("/fluidos/compuerta", json={"propiedades": AGUA, "ancho_m": 1, "alto_m": 2,
+                                                 "profundidad_borde_superior_m": 0})
+    assert r.status_code == 200, r.text
+    v = r.json()["valor"]
+    assert v["profundidad_centro_presion_m"] == pytest.approx(4 / 3)
+    assert v["profundidad_centro_presion_integrada_m"] == pytest.approx(4 / 3)
+
+
+def test_energia_y_momento(cliente):
+    r = cliente.post("/fluidos/energia", json={"propiedades": AGUA,
+                                               "continuidad": {"caudal_m3_s": 0.01, "area_1_m2": 0.01, "area_2_m2": 0.02},
+                                               "presion_1_pa_abs": 200000, "elevacion_1_m": 3, "elevacion_2_m": 1,
+                                               "perdida_carga_m": 0.5})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["velocidad_2_m_s"] == pytest.approx(0.5)
+    m = cliente.post("/fluidos/momento", json={"densidad_kg_m3": 1000, "caudal_m3_s": 0.01, "velocidad_1_m_s": 2,
+                                               "velocidad_2_m_s": -1, "fuerzas_no_pared_x_n": 0})
+    assert m.status_code == 200 and m.json()["valor"]["fuerza_pared_sobre_fluido_n"] == pytest.approx(-30)
+
+
+@pytest.mark.parametrize("ruta,datos", [
+    ("/fluidos/presion", {"propiedades": {**AGUA, "densidad_kg_m3": 30000}, "profundidad_m": 1,
+                          "presion_superficie_pa_abs": 0}),
+    ("/fluidos/compuerta", {"propiedades": AGUA, "ancho_m": 1, "alto_m": 2, "profundidad_borde_superior_m": 0,
+                            "campo_inventado": 1}),
+    ("/fluidos/energia", {"propiedades": AGUA, "continuidad": {"caudal_m3_s": 0.01, "area_1_m2": 0.01, "area_2_m2": 0.02},
+                          "presion_1_pa_abs": 1000, "elevacion_1_m": 0, "elevacion_2_m": 10, "perdida_carga_m": 0}),
+])
+def test_422(cliente, ruta, datos):
+    assert cliente.post(ruta, json=datos).status_code == 422
