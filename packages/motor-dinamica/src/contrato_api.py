@@ -74,3 +74,40 @@ def espectro_contrato(s: SolicitudEspectro) -> ResultadoEspectro:
                                                   "espectro de respuesta elástico de 1 GDL",
                              supuestos=["Sistemas lineales elásticos de 1 GDL; el registro lo declara quien llama con su "
                                         "fuente y unidad."], en_borde_dominio=False, advertencias=adv)
+
+
+# ───────── F3: edificio de cortante y 1 GDL elastoplástico ─────────
+from . import edificio as _edificio, inelastico as _inelastico  # noqa: E402
+from .schemas_f3 import (ResultadoEdificioCortante, ResultadoElastoplastico, SolicitudEdificioCortante,  # noqa: E402
+                         SolicitudElastoplastico)
+
+
+def edificio_contrato(s: SolicitudEdificioCortante) -> ResultadoEdificioCortante:
+    v = _edificio.edificio(s)
+    adv = ["Modelo de cortante: losas infinitamente rígidas a flexión y masa concentrada por piso; no incluye torsión "
+           "ni la flexibilidad de las vigas (para eso está /analisis/edificio-3d/espectral)."]
+    if v.espectral is not None:
+        adv.append("Respuesta espectral elástica sin R ni el ajuste de A.5.4.5 al cortante de la FHE.")
+    if v.tiempo is not None:
+        adv.append(f"Respuesta elástica al registro «{s.acelerograma.fuente}»; desplazamientos relativos a la base.")
+    return ResultadoEdificioCortante(valor=v, unidad_si="masas en kg, rigideces en N/m, u en m, V en N, T en s",
+                                     ecuacion="M·ü + C·u̇ + K·u = −M·1·ag; K·φ = ω²·M·φ; u = Σ φn·Γn·Dn(t)",
+                                     referencia_normativa="NSR-10 A.2.6 (espectro) y A.5.4 (masa participativa, CQC) "
+                                                          "para la respuesta espectral; dinámica de varios GDL",
+                                     supuestos=["Sistema lineal elástico, amortiguamiento clásico con el mismo ξ en todos "
+                                                "los modos; masas y rigideces declaradas por quien llama."],
+                                     en_borde_dominio=False, advertencias=adv)
+
+
+def elastoplastico_contrato(s: SolicitudElastoplastico) -> ResultadoElastoplastico:
+    v = _inelastico.elastoplastico(s)
+    adv = ["Modelo bilineal con endurecimiento cinemático: no representa degradación de rigidez ni de resistencia, ni "
+           "estrangulamiento (concreto con mucho ciclo)."]
+    if v.ductilidad > 8:
+        adv.append(f"μ = {v.ductilidad:.3g} es una demanda muy alta: revise si el elemento tiene esa capacidad.")
+    return ResultadoElastoplastico(valor=v, unidad_si="u en m, fuerzas en N, energía en J, T en s",
+                                   ecuacion="m·ü + c·u̇ + fs(u) = −m·ag; μ = umax/uy; R = f0/fy",
+                                   referencia_normativa="Dinámica no lineal de 1 GDL (relación R–μ–T); no es el R0 de "
+                                                        "la NSR-10 (A.3), que incluye sobrerresistencia y otros factores",
+                                   supuestos=_SUP + ["Ley fuerza–desplazamiento bilineal declarada (fy y α)."],
+                                   en_borde_dominio=False, advertencias=adv)
