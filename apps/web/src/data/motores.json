@@ -434,9 +434,9 @@
    "normas": [
     "Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel; fundamento del espectro NSR-10 A.2 y del análisis modal"
    ],
-   "estado": "sin endpoint",
-   "endpoints": 0,
-   "endpoints_con_salida_declarada": 0,
+   "estado": "con endpoint",
+   "endpoints": 3,
+   "endpoints_con_salida_declarada": 3,
    "contrato_uniforme": true,
    "pruebas": 16,
    "despliegue_verificado": false,
