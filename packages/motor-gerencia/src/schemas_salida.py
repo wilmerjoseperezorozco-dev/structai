@@ -183,14 +183,14 @@ class ActividadProgramada(_ValorProg):
     holgura_libre: int
     critica: bool
     fecha_inicio_temprano: Optional[date] = None
-    fecha_fin_temprano: Optional[date] = Field(None, description="Último día laborable de trabajo")
+    fecha_fin_temprano: Optional[date] = Field(None, description="Último día laborable de trabajo; en un hito, el día que cierra")
     fecha_inicio_tardio: Optional[date] = None
     fecha_fin_tardio: Optional[date] = None
 
 
 class ValorProgramacion(_ValorProg):
     duracion_proyecto_dias: int
-    fecha_fin_proyecto: Optional[date] = None
+    fecha_fin_proyecto: Optional[date] = Field(None, description="Último día laborable; nunca antes de un hito terminal")
     actividades: List[ActividadProgramada] = Field(description="En orden topológico")
     rutas_criticas: List[List[str]]
     rutas_truncadas: bool

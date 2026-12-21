@@ -4,7 +4,7 @@
 
 ## Gerencia de obra
 
-Programación de obra por ruta crítica (CPM/PDM con relaciones FC, CC, FF y CF, holguras y fechas con festivos de Colombia), valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, pronóstico, fecha de término y anomalías sobre el avance de obra. Ingeniería económica (#1244 F1): conversión de tasas nominales, efectivas y anticipadas, factores de interés compuesto, comparación de alternativas (VPN, equivalente anual, TIR, TIR modificada, beneficio/costo y recuperación, con vidas distintas por MCM u horizonte común), sensibilidad y punto de equilibrio, y depreciación.
+Programación de obra por ruta crítica (CPM/PDM con relaciones FC, CC, FF y CF, holguras y fechas con festivos de Colombia), valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, pronóstico, fecha de término y anomalías sobre el avance de obra. Ingeniería económica (#1244 F1): conversión de tasas nominales, efectivas y anticipadas, factores de interés compuesto, comparación de alternativas (VPN, equivalente anual, TIR, TIR modificada, beneficio/costo y recuperación, con vidas distintas por MCM u horizonte común), sensibilidad y punto de equilibrio, y depreciación. Obra (#1244 F2): flujo de caja sobre el programa con anticipo, actas, retención y deducciones declaradas, capital de trabajo máximo y su costo, curva S temprana y tardía con avance real (SPI, CPI), y nivelación o asignación limitada de recursos revisada relación por relación.
 
 | Ficha | |
 |---|---|
@@ -12,7 +12,7 @@ Programación de obra por ruta crítica (CPM/PDM con relaciones FC, CC, FF y CF,
 | Normas y métodos | PMI, Practice Standard for Earned Value Management; Ley 51 de 1983 (festivos) |
 | Endpoints | 15 (15 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 61 funciones en 3 archivos |
+| Pruebas del paquete | 70 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -42,8 +42,9 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 - QPI y PPI son índices propios, fuera del estándar del PMI (src/contrato_api.py).
 - El contrato uniforme cubre /gerencia/evm/snapshot; los modelos de /gerencia/ml/* son regresiones y z-score sin validación contra obras reales.
-- Programación (#446): días laborables enteros, sin fechas impuestas ni nivelación de recursos; falta validar contra redes de textos publicados y enlazar con APU, EVM y PERT (src/programacion.py).
+- Programación (#446): días laborables enteros, sin fechas impuestas; falta validar contra redes de textos publicados y enlazar con APU y PERT (src/programacion.py).
 - Ingeniería económica (#1244): todas las tasas las declara el usuario; no da TIR con varios cambios de signo ni compara vidas distintas sin método declarado. No es asesoría financiera ni tributaria (src/economia.py).
+- Obra (#1244 F2): costos uniformes en cada actividad, periodos de igual número de días laborables y precios sin reajuste; los recursos se asignan con heurísticas que no garantizan el óptimo (src/obra.py).
 
 ### Cómo correr las pruebas
 
