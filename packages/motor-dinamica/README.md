@@ -1,18 +1,18 @@
-# motor-dinamica — F1 (#1241)
+# motor-dinamica — F1 y F2 (#1241)
 
 <!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
 
 ## Dinámica estructural (1 GDL)
 
-Fundamento de dinámica (#1241 F1): sistema de un grado de libertad en vibración libre (sin, sub, crítico y sobreamortiguado, decremento logarítmico), respuesta estacionaria a carga armónica y desbalance rotatorio (Rd, Rv, Ra, fase, transmisibilidad) y respuesta a impulso, escalón, rampa, pulso rectangular y carga tabulada por la integral de Duhamel exacta; cada respuesta se verifica con la integración Runge–Kutta 4 de la ecuación de movimiento.
+Fundamento de dinámica (#1241 F1): sistema de un grado de libertad en vibración libre (sin, sub, crítico y sobreamortiguado, decremento logarítmico), respuesta estacionaria a carga armónica y desbalance rotatorio (Rd, Rv, Ra, fase, transmisibilidad) y respuesta a impulso, escalón, rampa, pulso rectangular y carga tabulada por la integral de Duhamel exacta (F1); integración paso a paso por Newmark (aceleración promedio y lineal) y diferencia central con su criterio de estabilidad, y espectro de respuesta Sd/PSv/PSa desde un acelerograma declarado comparado con el espectro de diseño NSR-10 A.2.6 (F2). Cada respuesta se verifica con el equilibrio dinámico o la integración Runge–Kutta 4 de la ecuación de movimiento.
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
-| Normas y métodos | Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel; fundamento del espectro NSR-10 A.2 y del análisis modal |
-| Endpoints | 3 (3 con salida declarada) |
+| Normas y métodos | Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel, Newmark; fundamento del espectro NSR-10 A.2 y del análisis modal; NSR-10 A.2.6 (A.2.6-1 a A.2.6-6) para la comparación del espectro |
+| Endpoints | 5 (5 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 16 funciones en 1 archivos |
+| Pruebas del paquete | 26 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -22,6 +22,8 @@ Fundamento de dinámica (#1241 F1): sistema de un grado de libertad en vibració
 |---|---|---|---|---|
 | POST | `/dinamica/armonica` | SolicitudArmonica | ResultadoArmonica | Respuesta estacionaria a carga armónica o desbalance rotatorio: Rd, fase y transmisibilidad |
 | POST | `/dinamica/carga-general` | SolicitudCargaGeneral | ResultadoCargaGeneral | Respuesta a impulso, escalón, rampa, pulso rectangular o carga tabulada (Duhamel exacta) |
+| POST | `/dinamica/espectro` | SolicitudEspectro | ResultadoEspectro | Espectro de respuesta (Sd, PSv, PSa) desde un acelerograma declarado, comparado con NSR-10 A.2.6 |
+| POST | `/dinamica/integracion` | SolicitudIntegracion | ResultadoIntegracion | Integración paso a paso de 1 GDL: Newmark (aceleración promedio o lineal) o diferencia central, con criterio de estabilidad |
 | POST | `/dinamica/vibracion-libre` | SolicitudVibracionLibre | ResultadoVibracionLibre | Vibración libre de 1 GDL (sin, sub, crítico y sobreamortiguado), decremento logarítmico |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
@@ -30,7 +32,8 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 - Sistema lineal elástico de 1 GDL con amortiguamiento viscoso; m, k y ξ los declara quien llama.
 - Cargas generales solo con ξ < 1 y condiciones iniciales nulas; la duración se limita a 200 periodos naturales.
-- Integración numérica (Newmark), espectro desde acelerograma, varios GDL y no linealidad quedan para F2 y F3.
+- Espectro: Sd durante el registro (no la vibración libre posterior), pseudoespectros y comparación con A.2.6 solo con ξ = 5 %; un registro sin escalar no es un sismo de diseño.
+- Varios GDL y el 1 GDL elastoplástico quedan para F3.
 
 ### Cómo correr las pruebas
 
@@ -58,6 +61,19 @@ La masa, la rigidez y la razón de amortiguamiento ξ las declara quien llama; n
   tabulada lineal por tramos. La respuesta se obtiene superponiendo las respuestas cerradas a escalón, rampa e
   impulso, que equivale a la integral de Duhamel exacta para una carga lineal por tramos.
 
+## F2: integración numérica y espectro
+
+- **Integración paso a paso** (`POST /dinamica/integracion`): Newmark de aceleración promedio (γ = 1/2, β = 1/4,
+  incondicionalmente estable), Newmark de aceleración lineal (β = 1/6, estable si Δt/Tn < √3/π = 0,551) y diferencia
+  central (explícito, estable si Δt/Tn < 1/π = 0,318). Si Δt viola el criterio, el motor se abstiene. La carga es una
+  fuerza tabulada o una aceleración de la base (p = −m·ag). Para aceleración promedio se informa el alargamiento del
+  periodo ≈ (π²/12)(Δt/Tn)².
+- **Espectro de respuesta** (`POST /dinamica/espectro`): desde un acelerograma con fuente y unidad declaradas, Sd,
+  PSv = ωn·Sd y PSa = ωn²·Sd para cada periodo. Se calculan con la recurrencia exacta para excitación lineal entre
+  muestras. Con ξ = 5 % y los parámetros Aa, Av, Fa, Fv e I declarados, se compara con el espectro de diseño de
+  NSR-10 A.2.6: meseta 2,5·Aa·Fa·I hasta TC (A.2.6-3), 1,2·Av·Fv·I/T hasta TL (A.2.6-1) y 1,2·Av·Fv·TL·I/T² después
+  (A.2.6-5, rama de la figura A.2.6-1). Se informan también T0, TC y TL.
+
 ## Verificación independiente (#1245)
 
 - Vibración libre y cargas generales: la ecuación de movimiento se integra con Runge–Kutta de 4.º orden, con
@@ -65,6 +81,9 @@ La masa, la rigidez y la razón de amortiguamiento ξ las declara quien llama; n
   decremento se recalcula como ln(u(t)/u(t + Td)) con la integración.
 - Armónica: la solución u(t) = A·sin(ωt − φ) se sustituye en la ecuación con derivadas por diferencias centrales, y la
   fuerza transmitida k·u + c·u̇ se muestrea en un periodo contra p0·TR.
+- Integración: el equilibrio m·ü + c·u̇ + k·u = p se comprueba en cada paso, y la historia se compara con una referencia
+  RK4 fina. Esa diferencia es el error de discretización del método: se informa, y se advierte si pasa de 5 %.
+- Espectro: en el periodo del máximo de PSa y en los dos extremos, Sd se recalcula con RK4 de paso T/200.
 - Si un residuo supera la tolerancia (10⁻⁵ relativa en desplazamientos, 10⁻⁴ en la armónica), el motor se abstiene.
 
 ## Abstenciones y cotas
@@ -72,12 +91,14 @@ La masa, la rigidez y la razón de amortiguamiento ξ las declara quien llama; n
 - Cargas generales con ξ ≥ 1: las fórmulas son las del sistema subamortiguado.
 - Resonancia sin amortiguamiento (ξ = 0 y ω = ωn): la amplitud estacionaria no está acotada.
 - Duración mayor que 200 periodos naturales; hasta 4001 puntos de salida.
+- Diferencia central y aceleración lineal con Δt fuera de su límite de estabilidad.
+- Acelerograma sin unidad o sin fuente, o con muestras por encima de 100 m/s² (unidad equivocada).
 - Cotas: m ≤ 10⁹ kg, k ≤ 10¹³ N/m, ξ ≤ 10, fuerzas ≤ 10¹⁰ N.
 
-## Pendiente (F2 y F3 del issue)
+## Pendiente (F3 del issue)
 
-Newmark y diferencia central con su criterio de estabilidad, espectro desde un acelerograma declarado comparado con
-NSR-10 A.2, edificio de cortante de varios GDL verificado contra el modal existente, y 1 GDL elastoplástico (R–μ–T).
+Edificio de cortante de varios GDL verificado contra el modal existente, y 1 GDL elastoplástico (ductilidad, R–μ–T).
+Un registro real (por ejemplo, de la Red Nacional de Acelerógrafos) se usa solo si quien llama lo declara con su fuente.
 
 ## Pruebas
 

@@ -430,20 +430,22 @@
   {
    "paquete": "motor-dinamica",
    "nombre": "Dinámica estructural (1 GDL)",
-   "que_calcula": "Fundamento de dinámica (#1241 F1): sistema de un grado de libertad en vibración libre (sin, sub, crítico y sobreamortiguado, decremento logarítmico), respuesta estacionaria a carga armónica y desbalance rotatorio (Rd, Rv, Ra, fase, transmisibilidad) y respuesta a impulso, escalón, rampa, pulso rectangular y carga tabulada por la integral de Duhamel exacta; cada respuesta se verifica con la integración Runge–Kutta 4 de la ecuación de movimiento.",
+   "que_calcula": "Fundamento de dinámica (#1241 F1): sistema de un grado de libertad en vibración libre (sin, sub, crítico y sobreamortiguado, decremento logarítmico), respuesta estacionaria a carga armónica y desbalance rotatorio (Rd, Rv, Ra, fase, transmisibilidad) y respuesta a impulso, escalón, rampa, pulso rectangular y carga tabulada por la integral de Duhamel exacta (F1); integración paso a paso por Newmark (aceleración promedio y lineal) y diferencia central con su criterio de estabilidad, y espectro de respuesta Sd/PSv/PSa desde un acelerograma declarado comparado con el espectro de diseño NSR-10 A.2.6 (F2). Cada respuesta se verifica con el equilibrio dinámico o la integración Runge–Kutta 4 de la ecuación de movimiento.",
    "normas": [
-    "Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel; fundamento del espectro NSR-10 A.2 y del análisis modal"
+    "Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel, Newmark; fundamento del espectro NSR-10 A.2 y del análisis modal",
+    "NSR-10 A.2.6 (A.2.6-1 a A.2.6-6) para la comparación del espectro"
    ],
    "estado": "con endpoint",
-   "endpoints": 3,
-   "endpoints_con_salida_declarada": 3,
+   "endpoints": 5,
+   "endpoints_con_salida_declarada": 5,
    "contrato_uniforme": true,
-   "pruebas": 16,
+   "pruebas": 26,
    "despliegue_verificado": false,
    "limites": [
     "Sistema lineal elástico de 1 GDL con amortiguamiento viscoso; m, k y ξ los declara quien llama.",
     "Cargas generales solo con ξ < 1 y condiciones iniciales nulas; la duración se limita a 200 periodos naturales.",
-    "Integración numérica (Newmark), espectro desde acelerograma, varios GDL y no linealidad quedan para F2 y F3."
+    "Espectro: Sd durante el registro (no la vibración libre posterior), pseudoespectros y comparación con A.2.6 solo con ξ = 5 %; un registro sin escalar no es un sismo de diseño.",
+    "Varios GDL y el 1 GDL elastoplástico quedan para F3."
    ]
   },
   {

@@ -37,3 +37,40 @@ def carga_general_contrato(s: SolicitudCargaGeneral) -> ResultadoCargaGeneral:
                                  ecuacion="m·ü + c·u̇ + k·u = p(t); u(t) = ∫ p(τ)·h(t − τ) dτ (Duhamel)",
                                  referencia_normativa=_REF, supuestos=_SUP + ["Condiciones iniciales nulas."],
                                  en_borde_dominio=False, advertencias=adv)
+
+
+# ───────── F2: integración numérica y espectro ─────────
+from . import espectro as _espectro, integracion as _integracion  # noqa: E402
+from .schemas_f2 import ResultadoEspectro, ResultadoIntegracion, SolicitudEspectro, SolicitudIntegracion  # noqa: E402
+
+
+def integracion_contrato(s: SolicitudIntegracion) -> ResultadoIntegracion:
+    v = _integracion.integrar(s)
+    adv = []
+    if v.estabilidad.paso_sobre_tn > 0.1:
+        adv.append(f"Δt/Tn = {v.estabilidad.paso_sobre_tn:.3g} > 0,1: el método es estable pero poco preciso "
+                   f"(error contra la referencia {100 * v.error_relativo_contra_referencia:.3g} %).")
+    if v.error_relativo_contra_referencia > 0.05:
+        adv.append("El error de discretización supera el 5 % del máximo: reduzca Δt.")
+    if s.excitacion == "aceleracion_base":
+        adv.append(f"Acelerograma de «{s.acelerograma.fuente}»: u, u̇ y ü son relativos a la base.")
+    return ResultadoIntegracion(valor=v, unidad_si="u en m, u̇ en m/s, ü en m/s², t en s",
+                                ecuacion="m·ü + c·u̇ + k·u = p(t) (o −m·ag(t)); Newmark γ = 1/2, β = 1/4 o 1/6; "
+                                         "diferencia central",
+                                referencia_normativa=_REF, supuestos=_SUP + ["Carga lineal entre puntos y nula fuera de ellos."],
+                                en_borde_dominio=False, advertencias=adv)
+
+
+def espectro_contrato(s: SolicitudEspectro) -> ResultadoEspectro:
+    v = _espectro.espectro(s)
+    adv = ["Sd se toma durante el registro; con periodos largos el máximo puede ocurrir después de que termina.",
+           "PSv y PSa son pseudoespectros (ωn·Sd y ωn²·Sd), no la velocidad relativa ni la aceleración absoluta máximas."]
+    if s.acelerograma.paso_s > 0.1 * s.periodos_s[0]:
+        adv.append("El paso del registro es mayor que T/10 en los periodos cortos: la recurrencia es exacta para la "
+                   "excitación interpolada, pero el registro puede no representar bien esas frecuencias.")
+    return ResultadoEspectro(valor=v, unidad_si="Sd en m, PSv en m/s, PSa en m/s² y en g, T en s",
+                             ecuacion="ü + 2ξωn·u̇ + ωn²·u = −ag(t); Sd = max|u|; PSa = ωn²·Sd",
+                             referencia_normativa="NSR-10 A.2.6 (ecuaciones A.2.6-1 a A.2.6-6) para la comparación; "
+                                                  "espectro de respuesta elástico de 1 GDL",
+                             supuestos=["Sistemas lineales elásticos de 1 GDL; el registro lo declara quien llama con su "
+                                        "fuente y unidad."], en_borde_dominio=False, advertencias=adv)
