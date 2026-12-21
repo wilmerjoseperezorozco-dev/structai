@@ -465,6 +465,52 @@
     "title": "AccesorioApi",
     "type": "object"
    },
+   "Acelerograma": {
+    "additionalProperties": false,
+    "properties": {
+     "fuente": {
+      "description": "Estación, evento y componente, o archivo de origen",
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente",
+      "type": "string"
+     },
+     "paso_s": {
+      "description": "Δt de muestreo del registro",
+      "maximum": 0.1,
+      "minimum": 0.001,
+      "title": "Paso S",
+      "type": "number"
+     },
+     "unidad": {
+      "description": "Sin unidad declarada no se procesa",
+      "enum": [
+       "m/s2",
+       "g"
+      ],
+      "title": "Unidad",
+      "type": "string"
+     },
+     "valores": {
+      "description": "Aceleración del terreno, en la unidad declarada",
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 20000,
+      "minItems": 2,
+      "title": "Valores",
+      "type": "array"
+     }
+    },
+    "required": [
+     "paso_s",
+     "valores",
+     "unidad",
+     "fuente"
+    ],
+    "title": "Acelerograma",
+    "type": "object"
+   },
    "Actividad": {
     "additionalProperties": false,
     "properties": {
@@ -9377,6 +9423,51 @@
     "title": "EsfuerzoPunto",
     "type": "object"
    },
+   "EspectroNSR10": {
+    "additionalProperties": false,
+    "description": "Parámetros de A.2.6 que declara quien llama (sin valores por defecto).",
+    "properties": {
+     "aa": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.5,
+      "title": "Aa",
+      "type": "number"
+     },
+     "av": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.5,
+      "title": "Av",
+      "type": "number"
+     },
+     "coef_importancia": {
+      "maximum": 1.5,
+      "minimum": 1.0,
+      "title": "Coef Importancia",
+      "type": "number"
+     },
+     "fa": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 3.0,
+      "title": "Fa",
+      "type": "number"
+     },
+     "fv": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 4.0,
+      "title": "Fv",
+      "type": "number"
+     }
+    },
+    "required": [
+     "aa",
+     "av",
+     "fa",
+     "fv",
+     "coef_importancia"
+    ],
+    "title": "EspectroNSR10",
+    "type": "object"
+   },
    "EspectroRequest": {
     "additionalProperties": false,
     "properties": {
@@ -9622,6 +9713,51 @@
      "norma_ref"
     ],
     "title": "EspectroResponse",
+    "type": "object"
+   },
+   "Estabilidad": {
+    "additionalProperties": false,
+    "properties": {
+     "alargamiento_periodo_estimado": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "ΔT/T ≈ (π²/12)(Δt/Tn)² para aceleración promedio",
+      "title": "Alargamiento Periodo Estimado"
+     },
+     "condicional": {
+      "title": "Condicional",
+      "type": "boolean"
+     },
+     "limite_paso_sobre_tn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Δt/Tn máximo: 1/π (diferencia central), √3/π (aceleración lineal)",
+      "title": "Limite Paso Sobre Tn"
+     },
+     "paso_sobre_tn": {
+      "title": "Paso Sobre Tn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "condicional",
+     "limite_paso_sobre_tn",
+     "paso_sobre_tn",
+     "alargamiento_periodo_estimado"
+    ],
+    "title": "Estabilidad",
     "type": "object"
    },
    "EstacionesIdeamResponse": {
@@ -17569,6 +17705,33 @@
     "title": "PeriodoDireccion",
     "type": "object"
    },
+   "PeriodosNSR10": {
+    "additionalProperties": false,
+    "properties": {
+     "t0_s": {
+      "description": "T0 = 0,1·Av·Fv/(Aa·Fa), A.2.6-6",
+      "title": "T0 S",
+      "type": "number"
+     },
+     "tc_s": {
+      "description": "TC = 0,48·Av·Fv/(Aa·Fa), A.2.6-2",
+      "title": "Tc S",
+      "type": "number"
+     },
+     "tl_s": {
+      "description": "TL = 2,4·Fv, A.2.6-4",
+      "title": "Tl S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "t0_s",
+     "tc_s",
+     "tl_s"
+    ],
+    "title": "PeriodosNSR10",
+    "type": "object"
+   },
    "PestanaComprimida": {
     "additionalProperties": false,
     "properties": {
@@ -19097,6 +19260,64 @@
     "title": "PuntoEsfuerzo",
     "type": "object"
    },
+   "PuntoEspectral": {
+    "additionalProperties": false,
+    "properties": {
+     "periodo_s": {
+      "title": "Periodo S",
+      "type": "number"
+     },
+     "psa_g": {
+      "title": "Psa G",
+      "type": "number"
+     },
+     "psa_m_s2": {
+      "description": "Pseudoaceleración ωn²·Sd",
+      "title": "Psa M S2",
+      "type": "number"
+     },
+     "psv_m_s": {
+      "description": "Pseudovelocidad ωn·Sd",
+      "title": "Psv M S",
+      "type": "number"
+     },
+     "relacion_registro_diseno": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Relacion Registro Diseno"
+     },
+     "sa_diseno_nsr10_g": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sa Diseno Nsr10 G"
+     },
+     "sd_m": {
+      "title": "Sd M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "periodo_s",
+     "sd_m",
+     "psv_m_s",
+     "psa_m_s2",
+     "psa_g"
+    ],
+    "title": "PuntoEspectral",
+    "type": "object"
+   },
    "PuntoEspectro": {
     "additionalProperties": false,
     "properties": {
@@ -19146,6 +19367,36 @@
      "u_m"
     ],
     "title": "PuntoHistoria",
+    "type": "object"
+   },
+   "PuntoIntegracion": {
+    "additionalProperties": false,
+    "properties": {
+     "a_m_s2": {
+      "description": "Aceleración relativa ü",
+      "title": "A M S2",
+      "type": "number"
+     },
+     "t_s": {
+      "title": "T S",
+      "type": "number"
+     },
+     "u_m": {
+      "title": "U M",
+      "type": "number"
+     },
+     "v_m_s": {
+      "title": "V M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "t_s",
+     "u_m",
+     "v_m_s",
+     "a_m_s2"
+    ],
+    "title": "PuntoIntegracion",
     "type": "object"
    },
    "PuntoInteraccion": {
@@ -22752,6 +23003,58 @@
     "title": "ResultadoEspectral3D",
     "type": "object"
    },
+   "ResultadoEspectro": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorEspectro"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoEspectro",
+    "type": "object"
+   },
    "ResultadoEvaluacionExistente": {
     "properties": {
      "advertencias": {
@@ -23487,6 +23790,58 @@
      "supuestos"
     ],
     "title": "ResultadoHidrostatico",
+    "type": "object"
+   },
+   "ResultadoIntegracion": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorIntegracion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoIntegracion",
     "type": "object"
    },
    "ResultadoLagunas": {
@@ -30300,6 +30655,47 @@
     "title": "SolicitudEspectral3D",
     "type": "object"
    },
+   "SolicitudEspectro": {
+    "additionalProperties": false,
+    "properties": {
+     "acelerograma": {
+      "$ref": "#/components/schemas/Acelerograma"
+     },
+     "nsr10": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EspectroNSR10"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si se da, compara con el espectro de diseño A.2.6"
+     },
+     "periodos_s": {
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Periodos S",
+      "type": "array"
+     },
+     "razon_amortiguamiento": {
+      "exclusiveMaximum": 1.0,
+      "minimum": 0.0,
+      "title": "Razon Amortiguamiento",
+      "type": "number"
+     }
+    },
+    "required": [
+     "acelerograma",
+     "razon_amortiguamiento",
+     "periodos_s"
+    ],
+    "title": "SolicitudEspectro",
+    "type": "object"
+   },
    "SolicitudEvaluacionExistente": {
     "additionalProperties": false,
     "properties": {
@@ -31084,6 +31480,91 @@
      "fuente_demanda"
     ],
     "title": "SolicitudHidraulicaApi",
+    "type": "object"
+   },
+   "SolicitudIntegracion": {
+    "additionalProperties": false,
+    "properties": {
+     "acelerograma": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Acelerograma"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "carga_tabulada": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/PuntoCarga"
+        },
+        "maxItems": 2000,
+        "minItems": 2,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Carga Tabulada"
+     },
+     "desplazamiento_inicial_m": {
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Desplazamiento Inicial M",
+      "type": "number"
+     },
+     "duracion_s": {
+      "exclusiveMinimum": 0.0,
+      "title": "Duracion S",
+      "type": "number"
+     },
+     "excitacion": {
+      "enum": [
+       "fuerza",
+       "aceleracion_base"
+      ],
+      "title": "Excitacion",
+      "type": "string"
+     },
+     "metodo": {
+      "enum": [
+       "newmark_promedio",
+       "newmark_lineal",
+       "diferencia_central"
+      ],
+      "title": "Metodo",
+      "type": "string"
+     },
+     "paso_s": {
+      "description": "Δt de la integración",
+      "exclusiveMinimum": 0.0,
+      "title": "Paso S",
+      "type": "number"
+     },
+     "sistema": {
+      "$ref": "#/components/schemas/Sistema1GDL"
+     },
+     "velocidad_inicial_m_s": {
+      "maximum": 10000.0,
+      "minimum": -10000.0,
+      "title": "Velocidad Inicial M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "sistema",
+     "metodo",
+     "paso_s",
+     "duracion_s",
+     "excitacion",
+     "desplazamiento_inicial_m",
+     "velocidad_inicial_m_s"
+    ],
+    "title": "SolicitudIntegracion",
     "type": "object"
    },
    "SolicitudLagunas": {
@@ -38743,6 +39224,78 @@
     "title": "ValorEspectral3D",
     "type": "object"
    },
+   "ValorEspectro": {
+    "additionalProperties": false,
+    "properties": {
+     "aceleracion_maxima_terreno_g": {
+      "title": "Aceleracion Maxima Terreno G",
+      "type": "number"
+     },
+     "aceleracion_maxima_terreno_m_s2": {
+      "title": "Aceleracion Maxima Terreno M S2",
+      "type": "number"
+     },
+     "comparacion_nsr10": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comparacion Nsr10"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "periodo_psa_max_s": {
+      "title": "Periodo Psa Max S",
+      "type": "number"
+     },
+     "periodos_nsr10": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PeriodosNSR10"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "psa_max_g": {
+      "title": "Psa Max G",
+      "type": "number"
+     },
+     "puntos": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoEspectral"
+      },
+      "title": "Puntos",
+      "type": "array"
+     },
+     "verificacion": {
+      "$ref": "#/components/schemas/motor_dinamica__schemas__Verificacion"
+     }
+    },
+    "required": [
+     "puntos",
+     "aceleracion_maxima_terreno_m_s2",
+     "aceleracion_maxima_terreno_g",
+     "periodo_psa_max_s",
+     "psa_max_g",
+     "periodos_nsr10",
+     "comparacion_nsr10",
+     "verificacion",
+     "pasos"
+    ],
+    "title": "ValorEspectro",
+    "type": "object"
+   },
    "ValorEvaluacionExistente": {
     "additionalProperties": false,
     "properties": {
@@ -39540,6 +40093,69 @@
      "alcance"
     ],
     "title": "ValorHidraulica",
+    "type": "object"
+   },
+   "ValorIntegracion": {
+    "additionalProperties": false,
+    "properties": {
+     "desplazamiento_max_abs_m": {
+      "title": "Desplazamiento Max Abs M",
+      "type": "number"
+     },
+     "error_max_contra_referencia_m": {
+      "description": "Contra RK4 con Δt ≤ Tn/400: error de discretización del método",
+      "title": "Error Max Contra Referencia M",
+      "type": "number"
+     },
+     "error_relativo_contra_referencia": {
+      "title": "Error Relativo Contra Referencia",
+      "type": "number"
+     },
+     "estabilidad": {
+      "$ref": "#/components/schemas/Estabilidad"
+     },
+     "historia": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoIntegracion"
+      },
+      "title": "Historia",
+      "type": "array"
+     },
+     "metodo": {
+      "title": "Metodo",
+      "type": "string"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesSistema"
+     },
+     "tiempo_desplazamiento_max_s": {
+      "title": "Tiempo Desplazamiento Max S",
+      "type": "number"
+     },
+     "verificacion": {
+      "$ref": "#/components/schemas/motor_dinamica__schemas__Verificacion"
+     }
+    },
+    "required": [
+     "propiedades",
+     "metodo",
+     "estabilidad",
+     "historia",
+     "desplazamiento_max_abs_m",
+     "tiempo_desplazamiento_max_s",
+     "error_max_contra_referencia_m",
+     "error_relativo_contra_referencia",
+     "verificacion",
+     "pasos"
+    ],
+    "title": "ValorIntegracion",
     "type": "object"
    },
    "ValorLagunas": {
@@ -46385,6 +47001,88 @@
     ]
    }
   },
+  "/dinamica/espectro": {
+   "post": {
+    "operationId": "endpoint_espectro_dinamica_espectro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEspectro"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEspectro"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Espectro de respuesta (Sd, PSv, PSa) desde un acelerograma declarado, comparado con NSR-10 A.2.6",
+    "tags": [
+     "Dinámica"
+    ]
+   }
+  },
+  "/dinamica/integracion": {
+   "post": {
+    "operationId": "endpoint_integracion_dinamica_integracion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudIntegracion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoIntegracion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Integración paso a paso de 1 GDL: Newmark (aceleración promedio o lineal) o diferencia central, con criterio de estabilidad",
+    "tags": [
+     "Dinámica"
+    ]
+   }
+  },
   "/dinamica/vibracion-libre": {
    "post": {
     "operationId": "endpoint_vibracion_libre_dinamica_vibracion_libre_post",
@@ -52578,6 +53276,88 @@
      }
     },
     "summary": "Respuesta a impulso, escalón, rampa, pulso rectangular o carga tabulada (Duhamel exacta)",
+    "tags": [
+     "Dinámica"
+    ]
+   }
+  },
+  "/v1/dinamica/espectro": {
+   "post": {
+    "operationId": "endpoint_espectro_v1_dinamica_espectro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEspectro"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEspectro"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Espectro de respuesta (Sd, PSv, PSa) desde un acelerograma declarado, comparado con NSR-10 A.2.6",
+    "tags": [
+     "Dinámica"
+    ]
+   }
+  },
+  "/v1/dinamica/integracion": {
+   "post": {
+    "operationId": "endpoint_integracion_v1_dinamica_integracion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudIntegracion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoIntegracion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Integración paso a paso de 1 GDL: Newmark (aceleración promedio o lineal) o diferencia central, con criterio de estabilidad",
     "tags": [
      "Dinámica"
     ]
