@@ -11741,6 +11741,30 @@
     "title": "EvaluacionVulnerabilidadRequest",
     "type": "object"
    },
+   "ExponenteGrupo": {
+    "additionalProperties": false,
+    "properties": {
+     "exponente": {
+      "title": "Exponente",
+      "type": "number"
+     },
+     "exponente_exacto": {
+      "title": "Exponente Exacto",
+      "type": "string"
+     },
+     "variable": {
+      "title": "Variable",
+      "type": "string"
+     }
+    },
+    "required": [
+     "variable",
+     "exponente",
+     "exponente_exacto"
+    ],
+    "title": "ExponenteGrupo",
+    "type": "object"
+   },
    "FactorDistribucion": {
     "additionalProperties": false,
     "properties": {
@@ -13089,6 +13113,44 @@
      "largo_m"
     ],
     "title": "GrupoBarras",
+    "type": "object"
+   },
+   "GrupoPi": {
+    "additionalProperties": false,
+    "properties": {
+     "exponentes": {
+      "items": {
+       "$ref": "#/components/schemas/ExponenteGrupo"
+      },
+      "title": "Exponentes",
+      "type": "array"
+     },
+     "expresion": {
+      "title": "Expresion",
+      "type": "string"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "valor": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valor"
+     }
+    },
+    "required": [
+     "nombre",
+     "expresion",
+     "exponentes"
+    ],
+    "title": "GrupoPi",
     "type": "object"
    },
    "GrupoVivienda": {
@@ -23038,6 +23100,111 @@
     "title": "ResultadoAceleracionMotor",
     "type": "object"
    },
+   "ResultadoAgua": {
+    "additionalProperties": false,
+    "properties": {
+     "densidad_saturada_kg_m3": {
+      "description": "Por SR1-86, camino independiente",
+      "title": "Densidad Saturada Kg M3",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "peso_especifico_n_m3": {
+      "title": "Peso Especifico N M3",
+      "type": "number"
+     },
+     "presion_vapor_pa_abs": {
+      "title": "Presion Vapor Pa Abs",
+      "type": "number"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido",
+      "description": "Lista para usar en los demás endpoints de /fluidos"
+     },
+     "residuo_relativo_densidad": {
+      "title": "Residuo Relativo Densidad",
+      "type": "number"
+     },
+     "tension_superficial_n_m": {
+      "title": "Tension Superficial N M",
+      "type": "number"
+     },
+     "viscosidad_cinematica_m2_s": {
+      "title": "Viscosidad Cinematica M2 S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "propiedades",
+     "peso_especifico_n_m3",
+     "viscosidad_cinematica_m2_s",
+     "tension_superficial_n_m",
+     "presion_vapor_pa_abs",
+     "densidad_saturada_kg_m3",
+     "residuo_relativo_densidad",
+     "pasos"
+    ],
+    "title": "ResultadoAgua",
+    "type": "object"
+   },
+   "ResultadoAguaMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoAgua"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoAguaMotor",
+    "type": "object"
+   },
    "ResultadoArmadura": {
     "properties": {
      "advertencias": {
@@ -23452,6 +23619,119 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoAxial",
+    "type": "object"
+   },
+   "ResultadoBuckingham": {
+    "additionalProperties": false,
+    "properties": {
+     "grupos": {
+      "items": {
+       "$ref": "#/components/schemas/GrupoPi"
+      },
+      "title": "Grupos",
+      "type": "array"
+     },
+     "numero_grupos": {
+      "title": "Numero Grupos",
+      "type": "integer"
+     },
+     "numero_variables": {
+      "title": "Numero Variables",
+      "type": "integer"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "rango": {
+      "title": "Rango",
+      "type": "integer"
+     },
+     "residuo_cambio_unidades": {
+      "title": "Residuo Cambio Unidades",
+      "type": "number"
+     },
+     "variables_repetidas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Variables Repetidas",
+      "type": "array"
+     },
+     "variables_sin_grupo": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Variables Sin Grupo",
+      "type": "array"
+     }
+    },
+    "required": [
+     "numero_variables",
+     "rango",
+     "numero_grupos",
+     "variables_repetidas",
+     "grupos",
+     "variables_sin_grupo",
+     "residuo_cambio_unidades",
+     "pasos"
+    ],
+    "title": "ResultadoBuckingham",
+    "type": "object"
+   },
+   "ResultadoBuckinghamMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoBuckingham"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoBuckinghamMotor",
     "type": "object"
    },
    "ResultadoCable": {
@@ -28928,6 +29208,141 @@
     "title": "ResultadoSeccion",
     "type": "object"
    },
+   "ResultadoSimilitud": {
+    "additionalProperties": false,
+    "properties": {
+     "escala_caudal": {
+      "title": "Escala Caudal",
+      "type": "number"
+     },
+     "escala_fuerza": {
+      "title": "Escala Fuerza",
+      "type": "number"
+     },
+     "escala_potencia": {
+      "title": "Escala Potencia",
+      "type": "number"
+     },
+     "escala_presion": {
+      "title": "Escala Presion",
+      "type": "number"
+     },
+     "escala_tiempo": {
+      "title": "Escala Tiempo",
+      "type": "number"
+     },
+     "escala_velocidad": {
+      "description": "Todas las escalas son prototipo / modelo",
+      "title": "Escala Velocidad",
+      "type": "number"
+     },
+     "froude_modelo": {
+      "title": "Froude Modelo",
+      "type": "number"
+     },
+     "froude_prototipo": {
+      "title": "Froude Prototipo",
+      "type": "number"
+     },
+     "longitud_modelo_m": {
+      "title": "Longitud Modelo M",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     },
+     "reynolds_modelo": {
+      "title": "Reynolds Modelo",
+      "type": "number"
+     },
+     "reynolds_prototipo": {
+      "title": "Reynolds Prototipo",
+      "type": "number"
+     },
+     "velocidad_modelo_m_s": {
+      "title": "Velocidad Modelo M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "longitud_modelo_m",
+     "velocidad_modelo_m_s",
+     "escala_velocidad",
+     "escala_tiempo",
+     "escala_caudal",
+     "escala_fuerza",
+     "escala_presion",
+     "escala_potencia",
+     "froude_prototipo",
+     "froude_modelo",
+     "reynolds_prototipo",
+     "reynolds_modelo",
+     "residuo_relativo",
+     "pasos"
+    ],
+    "title": "ResultadoSimilitud",
+    "type": "object"
+   },
+   "ResultadoSimilitudMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoSimilitud"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoSimilitudMotor",
+    "type": "object"
+   },
    "ResultadoSuperficieCurva": {
     "additionalProperties": false,
     "properties": {
@@ -32316,6 +32731,30 @@
     "title": "SolicitudAceleracion",
     "type": "object"
    },
+   "SolicitudAgua": {
+    "additionalProperties": false,
+    "properties": {
+     "gravedad_m_s2": {
+      "default": 9.80665,
+      "maximum": 9.9,
+      "minimum": 9.7,
+      "title": "Gravedad M S2",
+      "type": "number"
+     },
+     "temperatura_c": {
+      "description": "Agua líquida a presión cercana a la atmosférica",
+      "maximum": 99.0,
+      "minimum": 0.01,
+      "title": "Temperatura C",
+      "type": "number"
+     }
+    },
+    "required": [
+     "temperatura_c"
+    ],
+    "title": "SolicitudAgua",
+    "type": "object"
+   },
    "SolicitudAriete": {
     "additionalProperties": false,
     "properties": {
@@ -33179,6 +33618,49 @@
      "apoyos"
     ],
     "title": "SolicitudAxial",
+    "type": "object"
+   },
+   "SolicitudBuckingham": {
+    "additionalProperties": false,
+    "properties": {
+     "variable_dependiente": {
+      "description": "No puede ser repetida",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Variable Dependiente",
+      "type": "string"
+     },
+     "variables": {
+      "items": {
+       "$ref": "#/components/schemas/VariableDimensional"
+      },
+      "maxItems": 15,
+      "minItems": 2,
+      "title": "Variables",
+      "type": "array"
+     },
+     "variables_repetidas": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 4,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None: las elige el motor",
+      "title": "Variables Repetidas"
+     }
+    },
+    "required": [
+     "variables",
+     "variable_dependiente"
+    ],
+    "title": "SolicitudBuckingham",
     "type": "object"
    },
    "SolicitudCargaGeneral": {
@@ -40351,6 +40833,61 @@
      "partes"
     ],
     "title": "SolicitudSeccion",
+    "type": "object"
+   },
+   "SolicitudSimilitud": {
+    "additionalProperties": false,
+    "properties": {
+     "criterio": {
+      "enum": [
+       "froude",
+       "reynolds"
+      ],
+      "title": "Criterio",
+      "type": "string"
+     },
+     "escala_longitud": {
+      "description": "λ = L prototipo / L modelo",
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "Escala Longitud",
+      "type": "number"
+     },
+     "longitud_prototipo_m": {
+      "description": "Longitud característica de Re y Fr",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000.0,
+      "title": "Longitud Prototipo M",
+      "type": "number"
+     },
+     "propiedades_modelo": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     },
+     "propiedades_prototipo": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     },
+     "superficie_libre": {
+      "description": "true si hay ondas, vertederos o canales",
+      "title": "Superficie Libre",
+      "type": "boolean"
+     },
+     "velocidad_prototipo_m_s": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Velocidad Prototipo M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "criterio",
+     "superficie_libre",
+     "escala_longitud",
+     "longitud_prototipo_m",
+     "velocidad_prototipo_m_s",
+     "propiedades_prototipo",
+     "propiedades_modelo"
+    ],
+    "title": "SolicitudSimilitud",
     "type": "object"
    },
    "SolicitudSuperficieCurva": {
@@ -50042,6 +50579,64 @@
     "title": "VanoDDM",
     "type": "object"
    },
+   "VariableDimensional": {
+    "additionalProperties": false,
+    "properties": {
+     "longitud": {
+      "maximum": 6.0,
+      "minimum": -6.0,
+      "title": "Longitud",
+      "type": "integer"
+     },
+     "masa": {
+      "maximum": 6.0,
+      "minimum": -6.0,
+      "title": "Masa",
+      "type": "integer"
+     },
+     "nombre": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Nombre",
+      "type": "string"
+     },
+     "temperatura": {
+      "maximum": 6.0,
+      "minimum": -6.0,
+      "title": "Temperatura",
+      "type": "integer"
+     },
+     "tiempo": {
+      "maximum": 6.0,
+      "minimum": -6.0,
+      "title": "Tiempo",
+      "type": "integer"
+     },
+     "valor": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "En SI; con todos los valores se evalúan los grupos",
+      "title": "Valor"
+     }
+    },
+    "required": [
+     "nombre",
+     "masa",
+     "longitud",
+     "tiempo",
+     "temperatura"
+    ],
+    "title": "VariableDimensional",
+    "type": "object"
+   },
    "Vector": {
     "additionalProperties": false,
     "properties": {
@@ -55425,6 +56020,88 @@
     ]
    }
   },
+  "/fluidos/agua": {
+   "post": {
+    "operationId": "endpoint_agua_fluidos_agua_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAgua"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAguaMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Densidad, viscosidad, tensión superficial y presión de vapor del agua por temperatura (IAPWS)",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/fluidos/buckingham": {
+   "post": {
+    "operationId": "endpoint_buckingham_fluidos_buckingham_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudBuckingham"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoBuckinghamMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Grupos adimensionales por el teorema π, verificados con un cambio de unidades",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
   "/fluidos/codo": {
    "post": {
     "operationId": "endpoint_codo_fluidos_codo_post",
@@ -55871,6 +56548,47 @@
      }
     },
     "summary": "Presión absoluta y manométrica a una profundidad en un líquido en reposo",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/fluidos/similitud": {
+   "post": {
+    "operationId": "endpoint_similitud_fluidos_similitud_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudSimilitud"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoSimilitudMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Escalas modelo–prototipo por Froude o Reynolds, con los dos números en ambos",
     "tags": [
      "Fluidos"
     ]
@@ -62816,6 +63534,88 @@
     ]
    }
   },
+  "/v1/fluidos/agua": {
+   "post": {
+    "operationId": "endpoint_agua_v1_fluidos_agua_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAgua"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAguaMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Densidad, viscosidad, tensión superficial y presión de vapor del agua por temperatura (IAPWS)",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/v1/fluidos/buckingham": {
+   "post": {
+    "operationId": "endpoint_buckingham_v1_fluidos_buckingham_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudBuckingham"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoBuckinghamMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Grupos adimensionales por el teorema π, verificados con un cambio de unidades",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
   "/v1/fluidos/codo": {
    "post": {
     "operationId": "endpoint_codo_v1_fluidos_codo_post",
@@ -63262,6 +64062,47 @@
      }
     },
     "summary": "Presión absoluta y manométrica a una profundidad en un líquido en reposo",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/v1/fluidos/similitud": {
+   "post": {
+    "operationId": "endpoint_similitud_v1_fluidos_similitud_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudSimilitud"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoSimilitudMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Escalas modelo–prototipo por Froude o Reynolds, con los dos números en ambos",
     "tags": [
      "Fluidos"
     ]
