@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 10333)
-Total output lines: 417
-
 {
   "_nota": "Declaraciones de qué magnitud físicas consume y produce cada motor. Una evidencia tiene la forma «ruta::texto»: el archivo debe existir y contener el texto, o la verificación falla. «acceso» dice cómo se obtiene la magnitud: endpoint (campo del contrato HTTP), adaptador (exige una transformación escrita aparte, p. ej. combinar cargas o armar la malla) o paquete (solo desde Python, sin endpoint). Un nodo con declaracion «pendiente» figura en la matriz pero no genera conexiones. Los motores futuros (estado planificado o bloqueado) se declaran con su intención y la evidencia es el documento que los plantea; nunca cuentan como funcionando.",
   "magnitudes": {
@@ -234,7 +231,14 @@ Total output lines: 417
       ],
       "salidas": [
         {"magnitud": "area_espejo_lagunas_m2", "acceso": "endpoint", "evidencia": "packages/motor-aquai/src/lagunas.py::\"area_espejo_total_m2\""},
-        {"magnitud": "dbo5_efluente_mg_l", "acceso": "endpoint", "evidencia": "packages/motor-aquai/src/lagunas.py::\"dbo5_…333 tokens truncated…/src/contrato_api.py::v_max_m_s: float"}]},
+        {"magnitud": "dbo5_efluente_mg_l", "acceso": "endpoint", "evidencia": "packages/motor-aquai/src/lagunas.py::\"dbo5_efluente_mg_l\""}
+      ]
+    },
+    {"id": "motor-vias", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-columnas", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-topologia", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-gerencia", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-incendios", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /incendios/hidraulica"], "entradas": [{"magnitud": "red_rociadores", "acceso": "endpoint", "evidencia": "packages/motor-incendios/src/contrato_api.py::class SolicitudHidraulicaApi"}], "salidas": [{"magnitud": "presion_agua_kpa", "acceso": "endpoint", "evidencia": "packages/motor-incendios/src/contrato_api.py::p_alimentacion_kpa: float"}, {"magnitud": "caudal_agua_lpm", "acceso": "endpoint", "evidencia": "packages/motor-incendios/src/contrato_api.py::q_total_lpm: float"}, {"magnitud": "velocidad_agua_tuberia_m_s", "acceso": "endpoint", "evidencia": "packages/motor-incendios/src/contrato_api.py::v_max_m_s: float"}]},
     {"id": "motor-viento", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /viento/presiones-componentes"], "entradas": [{"magnitud": "velocidad_basica_viento_m_s", "acceso": "endpoint", "evidencia": "packages/motor-viento/src/contrato_api.py::v_m_s"}], "salidas": [{"magnitud": "presion_viento_pa", "acceso": "endpoint", "evidencia": "packages/motor-viento/src/contrato_api.py::succion_neta_pa"}]},
     {"id": "motor-vulnerabilidad-vivienda", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
     {"id": "motor-priorizacion", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
@@ -410,4 +414,3 @@ Total output lines: 417
     }
   ]
 }
-
