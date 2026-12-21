@@ -2,9 +2,9 @@
 
 Generado por `scripts/inventario/matriz_coherencia.py` desde [coherencia_motores.json](coherencia_motores.json); no editar a mano. Dos nodos se conectan cuando una magnitud que produce uno (con su unidad) es una que consume el otro. **Coherente no significa probado**: solo las cadenas de la sección «Cadenas probadas» tienen una prueba que las ejecuta.
 
-- Motores implementados: 30; con declaración completa: 19; **pendientes de declarar: 11** (`motor-suelos`, `motor-vias`, `motor-columnas`, `motor-topologia`, `motor-gerencia`, `motor-vulnerabilidad-vivienda`, `motor-priorizacion`, `motor-cargas`, `motor-escombros`, `motor-existentes`, `motor-deformacion`). Lo no declarado no genera conexiones: no se infiere nada.
+- Motores implementados: 30; con declaración completa: 20; **pendientes de declarar: 10** (`motor-vias`, `motor-columnas`, `motor-topologia`, `motor-gerencia`, `motor-vulnerabilidad-vivienda`, `motor-priorizacion`, `motor-cargas`, `motor-escombros`, `motor-existentes`, `motor-deformacion`). Lo no declarado no genera conexiones: no se infiere nada.
 - Motores futuros (planificados o bloqueados): 5. Nunca se cuentan como funcionando.
-- Magnitudes del vocabulario: 87, cada una con unidad y dominio físico.
+- Magnitudes del vocabulario: 88, cada una con unidad y dominio físico.
 
 ## Cuántas conexiones y cadenas cierran
 
@@ -12,9 +12,9 @@ Camino simple = sin repetir nodo. «Solo implementados» no incluye ningún moto
 
 | Nodos en la cadena | Solo implementados | Adicionales con motores futuros |
 |---|---|---|
-| 2 (pares) | 26 | 17 |
-| 3 (cadenas) | 38 | 25 |
-| 4 (cadenas) | 32 | 29 |
+| 2 (pares) | 30 | 17 |
+| 3 (cadenas) | 48 | 25 |
+| 4 (cadenas) | 45 | 29 |
 
 Probadas de extremo a extremo: **1**.
 
@@ -38,6 +38,9 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 | `orquestador` | `optimizador-portico` | costo_directo_cop, deriva_relativa | paquete |
 | `motor-concreto` | `motor-geotecnia` | presion_contacto_kpa | adaptador |
 | `motor-concreto` | `optimizador-portico` | co2e_kg, costo_directo_cop, masa_acero_kg, razon_demanda_capacidad, volumen_concreto_m3 | paquete |
+| `motor-suelos` | `motor-concreto` | peso_unitario_kn_m3 | endpoint |
+| `motor-suelos` | `motor-geotecnia` | peso_unitario_kn_m3 | endpoint |
+| `motor-suelos` | `motor-pilotes` | peso_unitario_kn_m3 | endpoint |
 | `motor-geotecnia` | `motor-concreto` | asentamiento_admisible_mm, q_adm_kpa | endpoint |
 | `motor-geotecnia` | `optimizador-portico` | razon_demanda_capacidad | paquete |
 | `motor-apu` | `optimizador-portico` | costo_directo_cop | paquete |
@@ -46,6 +49,7 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 | `motor-estatica` | `motor-pilotes` | reaccion_vertical_kn | endpoint |
 | `motor-estatica` | `motor-acero-frio` | fuerza_axial_kn, fuerza_cortante_kn, momento_flector_knm | endpoint |
 | `motor-exploracion` | `motor-concreto` | nivel_freatico_m | endpoint |
+| `motor-exploracion` | `motor-suelos` | nivel_freatico_m | endpoint |
 | `motor-exploracion` | `motor-geotecnia` | nivel_freatico_m | endpoint |
 | `motor-exploracion` | `motor-licuacion` | nivel_freatico_m | endpoint |
 | `motor-exploracion` | `motor-pilotes` | nivel_freatico_m | endpoint |
@@ -79,9 +83,9 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 
 ## Huecos
 
-**Magnitudes que algún nodo consume y ninguno produce** (las aporta el usuario o un estudio externo): `aceleracion_pico_g`, `angulo_friccion_deg`, `armadura_plana`, `barra_axial`, `bloque_friccion`, `cable_cargado`, `carga_muerta_kn_m`, `carga_viva_kn_m`, `caudal_medio_m3_dia`, `cohesion_kpa`, `coliformes_fecales_nmp_100ml`, `columna_pandeo`, `cuerpo_rigido_3d`, `cuerpos_rigidos_planos`, `dbo5_afluente_mg_l`, `estado_esfuerzos`, `estratos_arcilla`, `geometria_portico`, `grupo_uso`, `magnitud_momento_mw`, `modulo_balasto_kn_m3`, `municipio_codigo_dane`, `observaciones_poligonal`, `perfil_c_formado_frio`, `perfil_spt`, `perfil_suelo_clase`, `peso_unitario_kn_m3`, `red_hidraulica`, `red_rociadores`, `seccion_compuesta`, `seccion_rectangulos`, `secciones_transversales`, `temperatura_agua_c`, `velocidad_basica_viento_m_s`.
+**Magnitudes que algún nodo consume y ninguno produce** (las aporta el usuario o un estudio externo): `aceleracion_pico_g`, `angulo_friccion_deg`, `armadura_plana`, `barra_axial`, `bloque_friccion`, `cable_cargado`, `carga_muerta_kn_m`, `carga_viva_kn_m`, `caudal_medio_m3_dia`, `cohesion_kpa`, `coliformes_fecales_nmp_100ml`, `columna_pandeo`, `cuerpo_rigido_3d`, `cuerpos_rigidos_planos`, `dbo5_afluente_mg_l`, `estado_esfuerzos`, `estratos_arcilla`, `geometria_portico`, `grupo_uso`, `magnitud_momento_mw`, `modulo_balasto_kn_m3`, `municipio_codigo_dane`, `observaciones_poligonal`, `perfil_c_formado_frio`, `perfil_spt`, `perfil_suelo_clase`, `red_hidraulica`, `red_rociadores`, `seccion_compuesta`, `seccion_rectangulos`, `secciones_transversales`, `temperatura_agua_c`, `velocidad_basica_viento_m_s`.
 
-**Magnitudes que algún nodo produce y ninguno consume** (hoy salen de la cadena sin uso): `angulo_giro_rad`, `area_espejo_lagunas_m2`, `capacidad_pilote_kn`, `carga_critica_pandeo_kn`, `caudal_agua_lpm`, `caudal_m3s`, `coordenadas_planas_m`, `cortante_basal_kn`, `curva_horizontal`, `dbo5_efluente_mg_l`, `esfuerzo_cortante_mpa`, `esfuerzo_normal_mpa`, `esfuerzo_principal_mpa`, `factor_seguridad_talud`, `frontera_pareto`, `fs_licuacion_minimo`, `fuerza_barra_kn`, `fuerza_friccion_critica_kn`, `golpe_ariete_pico_m`, `lpi`, `momento_inercia_m4`, `presion_agua_kpa`, `presion_m`, `presion_viento_pa`, `q_ult_kpa`, `resistencia_axial_kn`, `resistencia_flexion_knm`, `tension_cable_kn`, `velocidad_agua_tuberia_m_s`, `velocidad_ms`, `volumen_movimiento_tierra_m3`.
+**Magnitudes que algún nodo produce y ninguno consume** (hoy salen de la cadena sin uso): `angulo_giro_rad`, `area_espejo_lagunas_m2`, `capacidad_pilote_kn`, `carga_critica_pandeo_kn`, `caudal_agua_lpm`, `caudal_m3s`, `coordenadas_planas_m`, `cortante_basal_kn`, `curva_horizontal`, `dbo5_efluente_mg_l`, `esfuerzo_cortante_mpa`, `esfuerzo_efectivo_vertical_kpa`, `esfuerzo_normal_mpa`, `esfuerzo_principal_mpa`, `factor_seguridad_talud`, `frontera_pareto`, `fs_licuacion_minimo`, `fuerza_barra_kn`, `fuerza_friccion_critica_kn`, `golpe_ariete_pico_m`, `lpi`, `momento_inercia_m4`, `presion_agua_kpa`, `presion_m`, `presion_viento_pa`, `q_ult_kpa`, `resistencia_axial_kn`, `resistencia_flexion_knm`, `tension_cable_kn`, `velocidad_agua_tuberia_m_s`, `velocidad_ms`, `volumen_movimiento_tierra_m3`.
 
 ## Nodos
 
@@ -111,7 +115,7 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 | `motor-priorizacion` | motor | implementado | **?** pendiente | 0 | 0 | no |
 | `motor-redes` | motor | implementado | completa | 1 | 4 | no |
 | `motor-resistencia` | motor | implementado | completa | 4 | 5 | no |
-| `motor-suelos` | motor | implementado | **?** pendiente | 0 | 0 | no |
+| `motor-suelos` | motor | implementado | completa | 1 | 2 | no |
 | `motor-topologia` | motor | implementado | **?** pendiente | 0 | 0 | no |
 | `motor-topovia` | motor | implementado | completa | 2 | 3 | no |
 | `motor-vias` | motor | implementado | **?** pendiente | 0 | 0 | no |
@@ -135,4 +139,3 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 
 - La coincidencia de magnitudes es condición necesaria, no suficiente: una conexión puede exigir un adaptador (columna «vía») o supuestos que el contrato de cada motor declara.
 - La matriz no mide si una cadena es correcta; eso lo hacen las condiciones 1 y 2 del [registro de motores](REGISTRO_MOTORES.md).
-
