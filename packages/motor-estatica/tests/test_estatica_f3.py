@@ -60,7 +60,7 @@ def test_catenaria():
 
 
 def test_cable_entradas_invalidas():
-    with pytest.raises(ValueError, match="distinta altura"):
+    with pytest.raises(ValueError, match="longitud_m"):
         cable(modo="catenaria", apoyo_a=P(0, 0), apoyo_b=P(100, 5), w0_kn_m=2, flecha_m=10)
     with pytest.raises(ValueError, match="sobre la cuerda"):
         cable(modo="concentradas", apoyo_a=P(0, 0), apoyo_b=P(12, 0), punto_conocido=P(4, 1), cargas=[dict(x_m=4, p_kn=10)])

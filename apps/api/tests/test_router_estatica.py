@@ -110,3 +110,26 @@ def test_friccion_bloque_y_banda(cliente):
     r = cliente.post("/estatica/friccion", json={"modo": "banda", "tension_floja_kn": 1, "mu_estatico": 0.3,
                                                  "angulo_contacto_grados": 180})
     assert r.status_code == 200 and r.json()["valor"]["razon_tensiones"] > 2.5
+
+
+def test_armadura_espacial_tripode(cliente):
+    import math
+    base = [{"x": 3 * math.cos(a), "y": 3 * math.sin(a), "z": 0} for a in (0, 2 * math.pi / 3, 4 * math.pi / 3)]
+    r = cliente.post("/estatica/armadura-espacial", json={
+        "nudos": base + [{"x": 0, "y": 0, "z": 4}], "barras": [{"i": k, "j": 3} for k in range(3)],
+        "apoyos": [{"nudo": k, "tipo": "rotula"} for k in range(3)],
+        "cargas": [{"nudo": 3, "fx_kn": 0, "fy_kn": 0, "fz_kn": -12}]})
+    assert r.status_code == 200, r.text
+    assert [b["fuerza_kn"] for b in r.json()["valor"]["barras"]] == pytest.approx([-5, -5, -5])
+
+
+def test_cuna_y_catenaria_desnivelada(cliente):
+    r = cliente.post("/estatica/friccion", json={"modo": "cuna", "peso_bloque_kn": 10, "peso_cuna_kn": 0,
+                                                 "angulo_cuna_grados": 10, "mu_pared": 0, "mu_cuna_bloque": 0,
+                                                 "mu_piso": 0})
+    assert r.status_code == 200 and r.json()["valor"]["p_subir_kn"] == pytest.approx(10 * 0.17632698, rel=1e-6)
+    r = cliente.post("/estatica/cable", json={"modo": "catenaria", "apoyo_a": {"x": 0, "y": 0},
+                                              "apoyo_b": {"x": 100, "y": 30}, "w0_kn_m": 1.5, "longitud_m": 130})
+    assert r.status_code == 200, r.text
+    v = r.json()["valor"]
+    assert v["reaccion_b"]["tension_kn"] - v["reaccion_a"]["tension_kn"] == pytest.approx(45, rel=1e-9)

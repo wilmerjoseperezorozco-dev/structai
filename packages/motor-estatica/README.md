@@ -4,15 +4,15 @@
 
 ## Estática (cuerpos rígidos, armaduras, cables, secciones y fricción)
 
-Primer eslabón de la mecánica (#1238): reacciones de cuerpos rígidos planos unidos por rótulas y de cuerpos rígidos 3D, clasificación isostática/hiperestática/inestable por el rango de la matriz de equilibrio, diagramas N/V/M por secciones, armaduras planas por nudos, cables (concentradas, parábola, catenaria), centroide e inercias de secciones compuestas y fricción seca (deslizar o volcar, banda); cada respuesta trae su chequeo de equilibrio y los pasos.
+Primer eslabón de la mecánica (#1238): reacciones de cuerpos rígidos planos unidos por rótulas y de cuerpos rígidos 3D, clasificación isostática/hiperestática/inestable por el rango de la matriz de equilibrio, diagramas N/V/M por secciones, armaduras planas por nudos y por secciones con las barras nulas reconocidas por inspección, armaduras espaciales, cables (concentradas, parábola, catenaria con apoyos a cualquier altura), centroide e inercias de secciones compuestas y fricción seca (deslizar o volcar, banda, cuñas con autobloqueo); cada respuesta trae su chequeo de equilibrio y los pasos.
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
-| Normas y métodos | Estática de cuerpos rígidos (ΣF = 0, ΣM = 0, plano y espacio); método de las secciones y de los nudos; teorema general del cable; ejes paralelos; fricción de Coulomb |
+| Normas y métodos | Estática de cuerpos rígidos (ΣF = 0, ΣM = 0, plano y espacio); método de las secciones y de los nudos (planos y espaciales); teorema general del cable; ejes paralelos; fricción de Coulomb |
 | Endpoints | 6 (6 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 41 funciones en 2 archivos |
+| Pruebas del paquete | 52 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -32,7 +32,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 ### Límites conocidos
 
 - Primer orden y cuerpos rígidos, sin material ni deformaciones; las hiperestáticas y los mecanismos se clasifican y se abstiene (hiperestáticas → /analisis).
-- Catenaria solo con apoyos a la misma altura; secciones sin comprobar huecos ni traslapes; armaduras y cables sin verificar resistencia, pandeo ni alargamiento.
+- Catenaria desnivelada solo con la longitud del cable dada; cuñas con fuerzas concurrentes (sin vuelco del bloque); secciones sin comprobar huecos ni traslapes; armaduras y cables sin verificar resistencia, pandeo ni alargamiento.
 
 ### Cómo correr las pruebas
 
