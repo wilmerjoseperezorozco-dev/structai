@@ -154,12 +154,21 @@ def _texto(x) -> Optional[str]:
     return None if x is None else str(x)
 
 
-def disenar_por_pisos_contrato(s: SolicitudPorPisos) -> ResultadoPorPisos:
-    p = ProyectoPortico(
+def proyecto_por_pisos(s: SolicitudPorPisos) -> ProyectoPortico:
+    return ProyectoPortico(
         luces_m=tuple(s.luces_m), alturas_piso_m=tuple(s.alturas_piso_m), carga_muerta_kn_m=s.carga_muerta_kn_m,
         carga_viva_kn_m=s.carga_viva_kn_m, calidad_concreto=s.calidad_concreto, fy_mpa=s.fy_mpa,
         recubrimiento_mm=s.recubrimiento_mm, municipio=s.municipio, departamento=s.departamento, codigo_dane=s.codigo_dane,
         capacidad=s.capacidad, perfil_suelo=s.perfil_suelo, grupo_uso=s.grupo_uso, deposito_o_bodega=s.deposito_o_bodega)
+
+
+def disenar_por_pisos_contrato(s: SolicitudPorPisos) -> ResultadoPorPisos:
+    return ejecutar_por_pisos(s)[2]
+
+
+def ejecutar_por_pisos(s: SolicitudPorPisos):
+    """(proyecto, informe interno con los diseños de cada piso, resultado del contrato). Lo usa el flujo de punta a punta (#1269)."""
+    p = proyecto_por_pisos(s)
     inf = pp.diseno_por_pisos(p, columnas_mm=tuple(s.columnas_mm), bases_mm=tuple(s.bases_mm),
                               alturas_mm=tuple(s.alturas_viga_mm), max_columnas_distintas=s.max_columnas_distintas,
                               max_vigas_distintas=s.max_vigas_distintas, columna_no_crece=s.columna_no_crece,
@@ -200,7 +209,7 @@ def disenar_por_pisos_contrato(s: SolicitudPorPisos) -> ResultadoPorPisos:
                    "asignación optimizada por piso. Reduzca la biblioteca (columnas_mm, bases_mm, alturas_viga_mm).")
     if inf.optimo is None:
         adv.append("Ninguna asignación de la biblioteca cumple: ampliar la biblioteca de secciones o reducir las cargas.")
-    return ResultadoPorPisos(
+    return p, inf, ResultadoPorPisos(
         valor=valor,
         unidad_si="secciones en mm, cortante en kN, costos en COP (APU), deriva y estabilidad adimensionales",
         ecuacion="mín Σ costo(piso, sección) por MILP (HiGHS) sujeto a deriva A.6.4 linealizada, columna no creciente y tope "
