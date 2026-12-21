@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 216 |
-| Con esquema de salida declarado | 183 |
+| Endpoints (sin contar la copia en `/v1`) | 220 |
+| Con esquema de salida declarado | 187 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -44,7 +44,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Fluidos | 18 | 18 |
 | GeoPot | 19 | 16 |
 | Geotecnia | 8 | 8 |
-| Gerencia | 11 | 11 |
+| Gerencia | 15 | 15 |
 | Licuación | 2 | 0 |
 | Normativa | 3 | 2 |
 | Noticias | 1 | 0 |
@@ -297,6 +297,10 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/gerencia/economia/alternativas` | SolicitudAlternativas | ResultadoAlternativasMotor | VPN, CAUE, TIR, TIR modificada, beneficio/costo y recuperación, con vidas distintas |
+| POST | `/gerencia/economia/depreciacion` | SolicitudDepreciacion | ResultadoDepreciacionMotor | Depreciación en línea recta, saldo decreciente o unidades de producción |
+| POST | `/gerencia/economia/sensibilidad` | SolicitudSensibilidad | ResultadoSensibilidadMotor | Sensibilidad del VPN y punto de equilibrio por variable |
+| POST | `/gerencia/economia/tasas` | SolicitudTasas | ResultadoTasasMotor | Conversión de tasas (nominal, efectiva, anticipada) y factores de interés compuesto |
 | POST | `/gerencia/evm/portafolio` | PortfolioRequest | PortafolioResponse | Trazabilidad cruzada multi-obra: rankings, agregados y alertas |
 | POST | `/gerencia/evm/snapshot` | SnapshotKPIRequest | SnapshotKPIResponse · valor libre | KPIs EVM (CPI/SPI/QPI/PPI/SV/CV/TCPI/EAC) de un único período |
 | GET | `/gerencia/glosario` | — | Dict[str, MetaKPI] | Metadatos de los KPIs EVM (fórmula, unidad, rangos) |

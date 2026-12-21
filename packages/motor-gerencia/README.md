@@ -10,7 +10,7 @@ Programación de obra por ruta crítica (CPM/PDM con relaciones FC, CC, FF y CF,
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | PMI, Practice Standard for Earned Value Management; Ley 51 de 1983 (festivos) |
-| Endpoints | 11 (11 con salida declarada) |
+| Endpoints | 15 (15 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 61 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -20,6 +20,10 @@ Programación de obra por ruta crítica (CPM/PDM con relaciones FC, CC, FF y CF,
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/gerencia/economia/alternativas` | SolicitudAlternativas | ResultadoAlternativasMotor | VPN, CAUE, TIR, TIR modificada, beneficio/costo y recuperación, con vidas distintas |
+| POST | `/gerencia/economia/depreciacion` | SolicitudDepreciacion | ResultadoDepreciacionMotor | Depreciación en línea recta, saldo decreciente o unidades de producción |
+| POST | `/gerencia/economia/sensibilidad` | SolicitudSensibilidad | ResultadoSensibilidadMotor | Sensibilidad del VPN y punto de equilibrio por variable |
+| POST | `/gerencia/economia/tasas` | SolicitudTasas | ResultadoTasasMotor | Conversión de tasas (nominal, efectiva, anticipada) y factores de interés compuesto |
 | POST | `/gerencia/evm/portafolio` | PortfolioRequest | PortafolioResponse | Trazabilidad cruzada multi-obra: rankings, agregados y alertas |
 | POST | `/gerencia/evm/snapshot` | SnapshotKPIRequest | SnapshotKPIResponse | KPIs EVM (CPI/SPI/QPI/PPI/SV/CV/TCPI/EAC) de un único período |
 | GET | `/gerencia/glosario` | — | Dict[str, MetaKPI] | Metadatos de los KPIs EVM (fórmula, unidad, rangos) |
