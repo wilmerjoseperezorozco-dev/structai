@@ -331,3 +331,23 @@ def similitud_contrato(s: SolicitudSimilitud) -> ResultadoSimilitudMotor:
                  "escalas prototipo/modelo, velocidades en m/s, longitudes en m",
                  "Froude: λv = √(λg·λ); Reynolds: λv = λν/λ", ["Similitud geométrica completa, sin distorsión vertical."],
                  adv)
+
+
+# ───────── chorros sobre placas y álabes (#1324) ─────────
+from .chorros import ResultadoChorro, SolicitudChorro, resolver_chorro  # noqa: E402
+
+
+class ResultadoChorroMotor(ResultadoMotor):
+    valor: ResultadoChorro
+
+
+def chorro_contrato(s: SolicitudChorro) -> ResultadoChorroMotor:
+    adv = []
+    if s.relacion_velocidad_salida == 1:
+        adv.append("k = 1: álabe sin fricción; el real tiene k < 1 y recibe algo menos de fuerza y potencia.")
+    if s.serie:
+        adv.append("Serie ideal: supone que siempre hay un álabe recibiendo todo el chorro.")
+    return _env2(ResultadoChorroMotor, resolver_chorro(s), "Cantidad de movimiento en volumen de control (Newton); sin norma",
+                 "fuerzas en N, velocidades en m/s, potencia en W", "ΣF = ṁ(w_salida − w_entrada), con w = V − u",
+                 ["Chorro libre a presión atmosférica, flujo permanente respecto al sólido, sin gravedad ni salpicadura.",
+                  "El sólido se mueve en la dirección del chorro; la placa es lisa."], adv)
