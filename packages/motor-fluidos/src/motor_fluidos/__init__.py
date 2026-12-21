@@ -28,6 +28,28 @@ from .contrato_api import (
 )
 from .contrato_api import (ResultadoManometroMotor, ResultadoPlanoInclinadoMotor, ResultadoSuperficieCurvaMotor, ResultadoFlotacionMotor, ResultadoAceleracionMotor, ResultadoCodoMotor, manometro_contrato, plano_inclinado_contrato, superficie_curva_contrato, flotacion_contrato, aceleracion_contrato, codo_contrato)  # noqa: E402
 from .hidrostatica import (SolicitudManometro, TramoManometro, SolicitudPlanoInclinado, SolicitudSuperficieCurva, SolicitudFlotacion, SolicitudAceleracion, SolicitudCodo)  # noqa: E402
+from .contrato_api import (  # noqa: E402
+    ResultadoTuberiaMotor,
+    ResultadoMedidorPresionMotor,
+    ResultadoOrificioMotor,
+    ResultadoVertederoMotor,
+    ResultadoCompuertaFondoMotor,
+    tuberia_contrato,
+    medidor_presion_contrato,
+    orificio_contrato,
+    vertedero_contrato,
+    compuerta_fondo_contrato,
+)
+from .medidores import (  # noqa: E402
+    SolicitudMedidorPresion,
+    SolicitudOrificio,
+    SolicitudVertedero,
+    SolicitudCompuertaFondo,
+)
+from .tuberias import (  # noqa: E402
+    SolicitudTuberia,
+    PerdidaMenor,
+)
 
 __all__ = [
     "Continuidad", "EstadoHidrostatico", "FuerzaHidrostatica", "PropiedadesFluido", "ResultadoCompuertaMotor",
@@ -36,4 +58,20 @@ __all__ = [
     "compuerta_contrato", "energia_contrato", "energia_entre_secciones", "fuerza_sobre_plano_vertical",
     "momento_contrato", "momento_lineal_1d", "presion_a_profundidad", "presion_contrato",
     "ResultadoManometroMotor", "ResultadoPlanoInclinadoMotor", "ResultadoSuperficieCurvaMotor", "ResultadoFlotacionMotor", "ResultadoAceleracionMotor", "ResultadoCodoMotor", "manometro_contrato", "plano_inclinado_contrato", "superficie_curva_contrato", "flotacion_contrato", "aceleracion_contrato", "codo_contrato", "SolicitudManometro", "TramoManometro", "SolicitudPlanoInclinado", "SolicitudSuperficieCurva", "SolicitudFlotacion", "SolicitudAceleracion", "SolicitudCodo",
+    "ResultadoTuberiaMotor",
+    "ResultadoMedidorPresionMotor",
+    "ResultadoOrificioMotor",
+    "ResultadoVertederoMotor",
+    "ResultadoCompuertaFondoMotor",
+    "tuberia_contrato",
+    "medidor_presion_contrato",
+    "orificio_contrato",
+    "vertedero_contrato",
+    "compuerta_fondo_contrato",
+    "SolicitudMedidorPresion",
+    "SolicitudOrificio",
+    "SolicitudVertedero",
+    "SolicitudCompuertaFondo",
+    "SolicitudTuberia",
+    "PerdidaMenor",
 ]

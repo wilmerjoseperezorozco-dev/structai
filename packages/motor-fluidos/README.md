@@ -2,17 +2,17 @@
 
 <!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
 
-## Mecánica de fluidos (hidrostática, energía y cantidad de movimiento)
+## Mecánica de fluidos (hidrostática, energía, tuberías y medidores)
 
-Fundamento de fluidos (#1242 F1): presión absoluta y manométrica en un líquido en reposo, fuerza y centro de presión sobre una compuerta rectangular vertical, presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad, y fuerza de pared por cantidad de movimiento 1D; cada respuesta trae su verificación por otro camino (integral de Gauss–Legendre, cargas sumadas término a término o flujos de entrada y salida). Hidrostática completa (#1242 F1): manómetros de varios fluidos (verificados por el recorrido inverso), fuerza y centro de presión sobre placas inclinadas rectangulares, circulares y triangulares (verificados por integración por franjas), compuertas de arco circular (proyecciones en forma cerrada contra la integral de la presión), flotación y metacentro de cajones (GM contra el brazo adrizante exacto a 1°), aceleración lineal y rotación de tanques (con conservación del volumen) y fuerza de anclaje de codos y reducciones en 2D (verificada en ejes girados).
+Fundamento de fluidos (#1242 F1): presión absoluta y manométrica en un líquido en reposo, fuerza y centro de presión sobre una compuerta rectangular vertical, presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad, y fuerza de pared por cantidad de movimiento 1D; cada respuesta trae su verificación por otro camino (integral de Gauss–Legendre, cargas sumadas término a término o flujos de entrada y salida). Hidrostática completa (#1242 F1): manómetros de varios fluidos (verificados por el recorrido inverso), fuerza y centro de presión sobre placas inclinadas rectangulares, circulares y triangulares (verificados por integración por franjas), compuertas de arco circular (proyecciones en forma cerrada contra la integral de la presión), flotación y metacentro de cajones (GM contra el brazo adrizante exacto a 1°), aceleración lineal y rotación de tanques (con conservación del volumen) y fuerza de anclaje de codos y reducciones en 2D (verificada en ejes girados). Tuberías y medidores (#1242 F2): pérdida, caudal o diámetro por Darcy-Weisbach con flujo laminar o Colebrook-White (verificado con la solución cerrada por la omega de Wright o con el perfil de Poiseuille) y pérdidas menores, comparado con Hazen-Williams; Venturi, boquilla, placa de orificio, orificio de pared, vertederos rectangular, triangular y Cipolletti, y compuerta de fondo con fuerza y chequeo de ahogamiento.
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
-| Normas y métodos | Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁); Arquímedes y metacentro (GM = KB + BM − KG), equilibrio relativo en tanques acelerados |
-| Endpoints | 10 (10 con salida declarada) |
+| Normas y métodos | Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁); Darcy-Weisbach, Colebrook-White, Swamee-Jain, Hazen-Williams; Torricelli, Francis y Cipolletti; Arquímedes y metacentro (GM = KB + BM − KG), equilibrio relativo en tanques acelerados |
+| Endpoints | 15 (15 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 15 funciones en 2 archivos |
+| Pruebas del paquete | 24 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -23,13 +23,18 @@ Fundamento de fluidos (#1242 F1): presión absoluta y manométrica en un líquid
 | POST | `/fluidos/aceleracion` | SolicitudAceleracion | ResultadoAceleracionMotor | Superficie libre y presión en un tanque con aceleración lineal o rotación, conservando el volumen |
 | POST | `/fluidos/codo` | SolicitudCodo | ResultadoCodoMotor | Fuerza de anclaje de un codo o reducción por cantidad de movimiento 2D, verificada en ejes girados |
 | POST | `/fluidos/compuerta` | FuerzaHidrostatica | ResultadoCompuertaMotor | Fuerza hidrostática y centro de presión sobre una compuerta rectangular vertical |
+| POST | `/fluidos/compuerta-fondo` | SolicitudCompuertaFondo | ResultadoCompuertaFondoMotor | Caudal y fuerza en una compuerta de fondo con descarga libre, con chequeo de ahogamiento |
 | POST | `/fluidos/energia` | SolicitudEnergia | ResultadoEnergiaMotor | Presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad |
 | POST | `/fluidos/flotacion` | SolicitudFlotacion | ResultadoFlotacionMotor | Calado, metacentro y estabilidad inicial de un cajón flotante, verificados con el brazo adrizante exacto |
 | POST | `/fluidos/manometro` | SolicitudManometro | ResultadoManometroMotor | Presión al final de un manómetro de varios fluidos, verificada por el recorrido inverso |
+| POST | `/fluidos/medidor-presion` | SolicitudMedidorPresion | ResultadoMedidorPresionMotor | Caudal de un Venturi, boquilla o placa de orificio con el coeficiente declarado, verificado por energía |
 | POST | `/fluidos/momento` | SolicitudMomento | ResultadoMomentoMotor | Fuerza de la pared sobre el fluido por cantidad de movimiento 1D |
+| POST | `/fluidos/orificio` | SolicitudOrificio | ResultadoOrificioMotor | Caudal por un orificio de pared libre o sumergido, comparado con la integral de la velocidad |
 | POST | `/fluidos/plano-inclinado` | SolicitudPlanoInclinado | ResultadoPlanoInclinadoMotor | Fuerza y centro de presión sobre una placa inclinada (rectángulo, círculo o triángulo), verificados por integración |
 | POST | `/fluidos/presion` | EstadoHidrostatico | ResultadoPresionMotor | Presión absoluta y manométrica a una profundidad en un líquido en reposo |
 | POST | `/fluidos/superficie-curva` | SolicitudSuperficieCurva | ResultadoSuperficieCurvaMotor | Fuerza sobre una compuerta de arco circular, con proyecciones verificadas por integración de la presión |
+| POST | `/fluidos/tuberia` | SolicitudTuberia | ResultadoTuberiaMotor | Pérdida, caudal o diámetro de una tubería por Darcy-Weisbach (laminar o Colebrook) con pérdidas menores, comparado con Hazen-Williams |
+| POST | `/fluidos/vertedero` | SolicitudVertedero | ResultadoVertederoMotor | Caudal de un vertedero rectangular, triangular o Cipolletti, verificado por integración |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 
@@ -37,7 +42,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 - Líquido de densidad uniforme, estacionario e incompresible; placas planas rectangulares, circulares o triangulares y arcos circulares; flotación solo de cajones prismáticos con KG declarado y estabilidad inicial; sin bombas ni turbinas.
 - Aceleración rígida sin descubrir el fondo; el codo usa velocidades uniformes (β = 1). La tabla de propiedades por temperatura queda pendiente: ρ y μ se declaran con su fuente.
-- Las pérdidas de carga y las fuerzas distintas de la pared las declara el usuario; Colebrook, pérdidas locales y medidores quedan para F2.
+- En energía y momento, las pérdidas y las fuerzas distintas de la pared las declara el usuario; en tuberías se declaran ε y K, y en medidores el coeficiente, siempre con su fuente. Solo fluidos newtonianos; en transición (Re 2000–4000) usa Colebrook con advertencia. Vertedero y compuerta solo con descarga libre.
 
 ### Cómo correr las pruebas
 

@@ -169,3 +169,73 @@ def endpoint_codo(
         return motor_fluidos.codo_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/tuberia", response_model=motor_fluidos.ResultadoTuberiaMotor,
+             summary="Pérdida, caudal o diámetro de una tubería por Darcy-Weisbach (laminar o Colebrook) con pérdidas menores, comparado con Hazen-Williams")
+@limiter.limit("30/minute")
+def endpoint_tuberia(
+    request: Request,
+    req: motor_fluidos.SolicitudTuberia,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.tuberia_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/medidor-presion", response_model=motor_fluidos.ResultadoMedidorPresionMotor,
+             summary="Caudal de un Venturi, boquilla o placa de orificio con el coeficiente declarado, verificado por energía")
+@limiter.limit("30/minute")
+def endpoint_medidor_presion(
+    request: Request,
+    req: motor_fluidos.SolicitudMedidorPresion,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.medidor_presion_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/orificio", response_model=motor_fluidos.ResultadoOrificioMotor,
+             summary="Caudal por un orificio de pared libre o sumergido, comparado con la integral de la velocidad")
+@limiter.limit("30/minute")
+def endpoint_orificio(
+    request: Request,
+    req: motor_fluidos.SolicitudOrificio,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.orificio_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/vertedero", response_model=motor_fluidos.ResultadoVertederoMotor,
+             summary="Caudal de un vertedero rectangular, triangular o Cipolletti, verificado por integración")
+@limiter.limit("30/minute")
+def endpoint_vertedero(
+    request: Request,
+    req: motor_fluidos.SolicitudVertedero,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.vertedero_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/compuerta-fondo", response_model=motor_fluidos.ResultadoCompuertaFondoMotor,
+             summary="Caudal y fuerza en una compuerta de fondo con descarga libre, con chequeo de ahogamiento")
+@limiter.limit("30/minute")
+def endpoint_compuerta_fondo(
+    request: Request,
+    req: motor_fluidos.SolicitudCompuertaFondo,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.compuerta_fondo_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))

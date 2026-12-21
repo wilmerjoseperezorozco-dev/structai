@@ -7,7 +7,7 @@ name = "motor-fluidos"
 version = "0.1.0"
 description = "Fundamentos deterministas de mecánica de fluidos (#1242 F1)"
 requires-python = ">=3.11"
-dependencies = ["pydantic>=2.9.2", "numpy>=1.26"]
+dependencies = ["pydantic>=2.9.2", "numpy>=1.26", "scipy>=1.11"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.3.3"]
