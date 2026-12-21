@@ -22,11 +22,12 @@ from contrato_motor import ResultadoMotor  # noqa: E402
 from . import diseno_por_pisos as pp  # noqa: E402
 from .diseno_portico import ProyectoPortico  # noqa: E402
 
-MAX_PISOS, MAX_VANOS = 6, 4
-LIMITE_BUSQUEDA_S = 40.0
+MAX_PISOS, MAX_VANOS = 10, 4               # #1300: 10 pisos (estrés: 10–12 s con 4 vanos)
+LIMITE_BUSQUEDA_S = 90.0      # freno de emergencia por reloj (Lambda corta a los 120 s); el corte normal es por trabajo
+PRESUPUESTO_BUSQUEDA = 2000   # unidades de trabajo (pp.PESO_EVALUACION): el caso de #1264 completa su búsqueda con ~1770 (#1268)
 
 TEXTO_OPTIMALIDAD = ("El optimizador entrega una SOLUCIÓN FACTIBLE ACOTADA: la mejor asignación verificada entre las "
-                     "exploradas con la biblioteca y el tiempo dados. No es un óptimo global demostrado; otra biblioteca o "
+                     "exploradas con la biblioteca y el presupuesto de trabajo dados. No es un óptimo global demostrado; otra biblioteca o "
                      "más tiempo pueden dar una asignación más barata.")
 
 _Col = Annotated[float, Field(ge=250.0, le=1200.0, allow_inf_nan=False)]
@@ -54,6 +55,9 @@ class SolicitudPorPisos(BaseModel):
     columnas_mm: List[_Col] = Field(list(pp.COLUMNAS_MM), min_length=1, max_length=4)
     bases_mm: List[_Base] = Field(list(pp.BASES_MM), min_length=1, max_length=3)
     alturas_viga_mm: List[_Alt] = Field(list(pp.ALTURAS_MM), min_length=1, max_length=4)
+    empalmes_mecanicos: bool = Field(
+        False, description="En DES, usar empalmes mecánicos tipo 2 (C.21.1.6) en las columnas cuyo traslapo no cabe en la "
+                           "mitad central del piso (C.21.6.3.2). Su costo no entra en el diseño (sin precio verificado)")
     max_columnas_distintas: Optional[int] = Field(None, ge=1, le=MAX_PISOS)
     max_vigas_distintas: Optional[int] = Field(None, ge=1, le=MAX_PISOS)
     columna_no_crece: bool = Field(True, description="La columna no crece hacia arriba (regla constructiva)")
@@ -73,13 +77,18 @@ def _f(x) -> Optional[float]:
 class Optimalidad(_Valor):
     tipo: Literal["solucion_factible_acotada"] = "solucion_factible_acotada"
     optimo_global_demostrado: Literal[False] = False
-    busqueda_completa: bool = Field(description="True si la cota del MILP cerró antes del tiempo y de las iteraciones; "
+    busqueda_completa: bool = Field(description="True si la cota del MILP cerró antes del presupuesto, del tiempo y de las "
+                                                "iteraciones; "
                                                 "aun así NO demuestra el óptimo global")
     tiempo_agotado: bool
     iteraciones: int
     busqueda_por_pisos_ejecutada: bool = Field(description="False si el tiempo se agotó antes de la primera iteración del "
                                                "MILP: la asignación es entonces el mejor pórtico UNIFORME verificado (#1264)")
     tiempo_biblioteca_s: float = Field(description="Tiempo de la fase de biblioteca (evaluación de pórticos uniformes)")
+    presupuesto_agotado: bool = Field(description="True si la búsqueda se cortó por el presupuesto de trabajo (corte "
+                                      "determinista: la misma solicitud da la misma respuesta, #1268)")
+    trabajo_usado: int = Field(ge=0, description="Trabajo consumido, en análisis laterales equivalentes del pórtico")
+    presupuesto_trabajo: int = Field(ge=1, description="Presupuesto de trabajo de la búsqueda, en las mismas unidades")
     texto: str = TEXTO_OPTIMALIDAD
 
 
@@ -148,16 +157,26 @@ def _texto(x) -> Optional[str]:
     return None if x is None else str(x)
 
 
-def disenar_por_pisos_contrato(s: SolicitudPorPisos) -> ResultadoPorPisos:
-    p = ProyectoPortico(
+def proyecto_por_pisos(s: SolicitudPorPisos) -> ProyectoPortico:
+    return ProyectoPortico(
         luces_m=tuple(s.luces_m), alturas_piso_m=tuple(s.alturas_piso_m), carga_muerta_kn_m=s.carga_muerta_kn_m,
         carga_viva_kn_m=s.carga_viva_kn_m, calidad_concreto=s.calidad_concreto, fy_mpa=s.fy_mpa,
         recubrimiento_mm=s.recubrimiento_mm, municipio=s.municipio, departamento=s.departamento, codigo_dane=s.codigo_dane,
-        capacidad=s.capacidad, perfil_suelo=s.perfil_suelo, grupo_uso=s.grupo_uso, deposito_o_bodega=s.deposito_o_bodega)
+        capacidad=s.capacidad, perfil_suelo=s.perfil_suelo, grupo_uso=s.grupo_uso, deposito_o_bodega=s.deposito_o_bodega,
+        empalme_mecanico_columnas=s.empalmes_mecanicos)
+
+
+def disenar_por_pisos_contrato(s: SolicitudPorPisos) -> ResultadoPorPisos:
+    return ejecutar_por_pisos(s)[2]
+
+
+def ejecutar_por_pisos(s: SolicitudPorPisos):
+    """(proyecto, informe interno con los diseños de cada piso, resultado del contrato). Lo usa el flujo de punta a punta (#1269)."""
+    p = proyecto_por_pisos(s)
     inf = pp.diseno_por_pisos(p, columnas_mm=tuple(s.columnas_mm), bases_mm=tuple(s.bases_mm),
                               alturas_mm=tuple(s.alturas_viga_mm), max_columnas_distintas=s.max_columnas_distintas,
                               max_vigas_distintas=s.max_vigas_distintas, columna_no_crece=s.columna_no_crece,
-                              limite_tiempo_s=LIMITE_BUSQUEDA_S)
+                              limite_tiempo_s=LIMITE_BUSQUEDA_S, presupuesto_trabajo=PRESUPUESTO_BUSQUEDA)
     d = inf.diagnostico
     agotado = any(x.get("estado") == "tiempo agotado" for x in inf.iteraciones)
     zona = None
@@ -172,21 +191,29 @@ def disenar_por_pisos_contrato(s: SolicitudPorPisos) -> ResultadoPorPisos:
         optimalidad=Optimalidad(busqueda_completa=bool(d["busqueda_completa"]), tiempo_agotado=agotado,
                                 iteraciones=int(d["iteraciones"]),
                                 busqueda_por_pisos_ejecutada=int(d["milp_iteraciones"]) > 0,
+                                presupuesto_agotado=bool(d["presupuesto_agotado"]),
+                                trabajo_usado=int(d["trabajo_usado"]), presupuesto_trabajo=PRESUPUESTO_BUSQUEDA,
                                 tiempo_biblioteca_s=float(d["t_biblioteca_s"])),
         capacidad=inf.capacidad, zona=zona, asignacion=_asig(inf.optimo), uniforme=_asig(inf.uniforme),
         ahorro_frente_uniforme_pct=_f(inf.ahorro_pct), biblioteca=int(d["biblioteca"]),
         uniformes_factibles=int(d["uniformes_factibles"]), tiempo_s=float(d["t_total_s"]))
     adv = [TEXTO_OPTIMALIDAD]
     if agotado:
-        adv.append(f"La búsqueda se cortó a los {LIMITE_BUSQUEDA_S:.0f} s: se devuelve la mejor asignación verificada hasta ahí.")
+        adv.append(f"La búsqueda se cortó por el freno de emergencia de {LIMITE_BUSQUEDA_S:.0f} s: se devuelve la mejor "
+                   "asignación verificada hasta ahí. Este resultado depende de la velocidad del servidor y puede no repetirse "
+                   "igual en otra llamada.")
+    if bool(d["presupuesto_agotado"]):
+        adv.append(f"La búsqueda se cortó al agotar el presupuesto de trabajo ({PRESUPUESTO_BUSQUEDA} unidades): se devuelve "
+                   "la mejor asignación verificada hasta ahí. El corte es determinista: la misma solicitud da la misma "
+                   "respuesta. Reduzca la biblioteca para explorar más a fondo.")
     if int(d["milp_iteraciones"]) == 0 and inf.optimo is not None:
         adv.append("La preparación (biblioteca de pórticos uniformes y linealización de la deriva) agotó el tiempo antes de la "
-                   "búsqueda por pisos: "
+                   "búsqueda por pisos (por tiempo o por presupuesto de trabajo): "
                    "la asignación es el mejor pórtico con la MISMA sección en todos los pisos, verificado, no una "
                    "asignación optimizada por piso. Reduzca la biblioteca (columnas_mm, bases_mm, alturas_viga_mm).")
     if inf.optimo is None:
         adv.append("Ninguna asignación de la biblioteca cumple: ampliar la biblioteca de secciones o reducir las cargas.")
-    return ResultadoPorPisos(
+    return p, inf, ResultadoPorPisos(
         valor=valor,
         unidad_si="secciones en mm, cortante en kN, costos en COP (APU), deriva y estabilidad adimensionales",
         ecuacion="mín Σ costo(piso, sección) por MILP (HiGHS) sujeto a deriva A.6.4 linealizada, columna no creciente y tope "

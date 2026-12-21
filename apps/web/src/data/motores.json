@@ -439,7 +439,7 @@
    "endpoints": 9,
    "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 43,
+   "pruebas": 46,
    "despliegue_verificado": false,
    "limites": [
     "Elástico lineal y prismático: se abstiene sobre fluencia declarada, con pared gruesa (t/r > 0,1) o pared delgada abierta con L/t < 10.",
@@ -510,10 +510,10 @@
     "NSR-10 (vía los motores que encadena)"
    ],
    "estado": "con endpoint",
-   "endpoints": 6,
-   "endpoints_con_salida_declarada": 3,
+   "endpoints": 7,
+   "endpoints_con_salida_declarada": 4,
    "contrato_uniforme": true,
-   "pruebas": 247,
+   "pruebas": 298,
    "despliegue_verificado": false,
    "limites": []
   },

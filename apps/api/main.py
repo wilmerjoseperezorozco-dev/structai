@@ -33,6 +33,10 @@ import asyncio
 import io
 import math
 import os
+# #1268: OpenBLAS reparte cada solve entre todos los núcleos; con los sistemas pequeños de los pórticos (decenas a cientos de
+# GDL) los hilos se estorban y el solve tarda 50 veces más (0,19 s frente a 0,004 s). Debe fijarse antes de importar numpy.
+# No toca torch (embeddings), que usa sus propios hilos. Un valor explícito en el entorno manda.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import sys
 import logging
 import time
