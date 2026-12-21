@@ -189,3 +189,57 @@ def test_punta_a_punta_que_se_abstiene_trae_remedios():
     assert any(r.verificado and r.seccion_mm for r in v.remedios)
     assert {r.parametro for r in v.remedios} >= {"columna_mm", "fc_mpa", "viga_b_mm", "seccion_uniforme"}
     assert p2p.punta_a_punta_contrato(p2p.SolicitudPuntaAPunta(**base, remediar=False)).valor.remedios == []
+
+
+# ------------------------------------------------------------------ C.21.6.3.2 dentro del diseño de la columna
+_COL8 = type("c", (), {"dia": "8", "estribo": "3", "n_cara": 4})
+_COL7 = type("c", (), {"dia": "7", "estribo": "3", "n_cara": 4})
+
+
+def test_traslapo_columna_cabe_a_mano():
+    """#8 en columna de 500 con 4 por cara: buenas condiciones (libre 74,4 ≥ 2db) → traslapo 1,3·420/(1,7·√28)·25,4 =
+    1541,7 mm. No cabe en un piso de 3,0 m (hp/2 = 1500) y sí en uno de 3,2 m (1600). En DMO no aplica."""
+    lap = 1.3 * 420 / (1.7 * math.sqrt(28.0)) * 25.4
+    assert lap == pytest.approx(1541.7, abs=0.05)
+    kw = dict(c=500.0, c_arriba=500.0, hp_mm=3000.0, primer_piso=False, recubrimiento_mm=40.0, fc=28.0, fy=420.0)
+    assert not pp.traslapo_columna_cabe("DES", _COL8, arriba=_COL8, hp_arriba_mm=3000.0, **kw)
+    assert pp.traslapo_columna_cabe("DES", _COL8, arriba=_COL8, hp_arriba_mm=3200.0, **kw)
+    assert pp.traslapo_columna_cabe("DMO", _COL8, arriba=_COL8, hp_arriba_mm=3000.0, **kw)
+    # #7 con #8 arriba: C.12.15.3 → max(ℓd #8 = 1186, traslapo #7 = 1,3·ℓd #7 = 1350) = 1350 ≤ 1500
+    assert pp.traslapo_columna_cabe("DES", _COL7, arriba=_COL8, hp_arriba_mm=3000.0, **kw)
+
+
+def test_traslapo_del_arranque_en_el_primer_piso():
+    kw = dict(c=500.0, arriba=None, c_arriba=None, hp_arriba_mm=None, recubrimiento_mm=40.0, fc=28.0, fy=420.0)
+    assert not pp.traslapo_columna_cabe("DES", _COL8, hp_mm=3000.0, primer_piso=True, **kw)
+    assert pp.traslapo_columna_cabe("DES", _COL8, hp_mm=3400.0, primer_piso=True, **kw)
+    assert pp.traslapo_columna_cabe("DES", _COL8, hp_mm=3000.0, primer_piso=False, **kw)
+
+
+@pytest.fixture(scope="module")
+def ocho_pisos():
+    base = dict(luces_m=[6.0, 6.0], alturas_piso_m=[3.4] + [3.0] * 7, carga_muerta_kn_m=24.0, carga_viva_kn_m=9.0,
+                calidad_concreto="4000", perfil_suelo="D", municipio="Pereira", departamento="Risaralda",
+                columnas_mm=[500.0, 650.0, 800.0, 950.0], bases_mm=[300.0, 400.0, 500.0],
+                alturas_viga_mm=[500.0, 650.0, 800.0, 950.0])
+    d = p2p.SolicitudPuntaAPunta(**{**base, "alturas_piso_m": [3.4, 3.0]}).model_dump()
+    d.update(base)                                   # 8 pisos: por encima del tope de la API (MAX_PISOS)
+    return p2p.punta_a_punta_contrato(p2p.SolicitudPuntaAPunta.model_construct(**d)).valor
+
+
+def test_ocho_pisos_des_completo_con_traslapos_en_la_mitad_central(ocho_pisos):
+    """Cada traslapo de la cartilla, despejado de la longitud de corte (hp − hp/4 + hp_arriba/4 + traslapo), cabe en la
+    mitad central del piso de arriba, y es el de C.12.15.3 con la fila de C.12.2.2 que demuestra la geometría."""
+    v = ocho_pisos
+    assert v.completo and v.fase_detenida is None
+    hp = [3400.0] + [3000.0] * 7
+    cols = {c.piso: c for c in v.refuerzo_columnas}
+    for k in range(1, 8):
+        r = next(x for x in v.cartilla if x.marca == f"C{k}-L")
+        lap = r.longitud_corte_m * 1000 - (hp[k - 1] - hp[k - 1] / 4 + hp[k] / 4)
+        assert lap <= hp[k] / 2 + 1e-6
+        abajo, arriba = cols[k], cols[k + 1]
+        ca = type("c", (), {"dia": abajo.barra, "estribo": abajo.estribo, "n_cara": (abajo.n_barras + 4) // 4})
+        cb = type("c", (), {"dia": arriba.barra, "estribo": arriba.estribo, "n_cara": (arriba.n_barras + 4) // 4})
+        cond = cart.condiciones_ld_columna((ca, cb), (abajo.lado_mm, arriba.lado_mm), 40.0)
+        assert lap == pytest.approx(cart._traslapo_mm((abajo.barra, arriba.barra), 28.0, 420.0, cond.buenas), abs=1e-3)

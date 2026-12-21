@@ -33,6 +33,7 @@ from scipy.sparse import coo_matrix
 
 from . import diseno_integral as _di
 from . import diseno_portico as _dp
+from . import cartilla_portico as _cart
 from . import grilla_vectorizada as _gv
 from . import sismo_portico as _sp
 from .diseno_inverso import FC_MPA_POR_CALIDAD
@@ -68,6 +69,26 @@ RECHAZO_ANCLAJE = "anclaje de la viga en el nudo exterior (C.21.7.5.1 / C.12.5)"
 RECHAZO_NUDO_CORTANTE = "cortante del nudo (C.21.7.4.1)"
 RECHAZO_COLUMNA = "columna (flexocompresión o columna fuerte–viga débil, C.21.6.2)"
 RECHAZO_NUDO_REFUERZO = "refuerzo transversal del nudo (C.21.7.3 / C.11.10.2)"
+RECHAZO_TRASLAPO = "traslapo de la columna fuera de la mitad central (C.21.6.3.2)"
+
+
+def traslapo_columna_cabe(cap: str, dc, c: float, arriba, c_arriba: Optional[float], hp_arriba_mm: Optional[float],
+                          hp_mm: float, primer_piso: bool, recubrimiento_mm: float, fc: float, fy: float) -> bool:
+    """C.21.6.3.2 dentro del diseño (#1300): en DES el traslapo de las barras de la columna va en la mitad central del
+    piso. Se exige que quepa el traslapo con la columna de arriba (en la mitad central del piso de arriba) y, en el primer
+    piso, el del arranque (en la mitad central del primer piso). Mismo cálculo que la cartilla: C.12.15.3 y la fila de
+    C.12.2.2 demostrada con la geometría."""
+    if cap != "DES":
+        return True
+    if arriba is not None and hp_arriba_mm is not None:
+        cond = _cart.condiciones_ld_columna((dc, arriba), (c, c_arriba), recubrimiento_mm)
+        if _cart._traslapo_mm((dc.dia, arriba.dia), fc, fy, cond.buenas) > hp_arriba_mm / 2.0 + 1e-9:
+            return False
+    if primer_piso:
+        cond = _cart.condiciones_ld_columna((dc,), (c,), recubrimiento_mm)
+        if _cart._traslapo_mm((dc.dia,), fc, fy, cond.buenas) > hp_mm / 2.0 + 1e-9:
+            return False
+    return True
 
 
 @dataclass(frozen=True)
@@ -293,6 +314,7 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
         return Evaluacion(tuple(vac), False, None)
     resultados: dict[int, ResultadoPiso] = {}
     cv_sup, c_sup = None, None
+    dc_sup = None            # diseño de la columna de arriba (para el traslapo de C.21.6.3.2)
     for j in range(n - 1, -1, -1):
         s = asign[j]
         v_dis = float(sum(fe[j:])) if fe is not None else math.nan
@@ -304,14 +326,14 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
         disenos = _dv.disenar(s.b, s.h, dem_v, cap, mat, recubrimiento=p.recubrimiento_mm, columna_c1=c_eff, columna_c2=c_eff)
         if not disenos:
             resultados[j] = ResultadoPiso(**base, motivo="sin diseño de viga")
-            cv_sup = None
+            cv_sup = dc_sup = None
             continue
         baratos = sorted(((_dp._costo_nivel(pj, x), x) for x in disenos), key=lambda t: t[0])[:vigas_por_seccion]
         dem_c, q = _demanda_columna_piso(p, asign, f, fe, ux, nx, j, mat, con_sismo)
         base["q"] = q
         if dem_c is None:
             resultados[j] = ResultadoPiso(**base, motivo="Q > 1/3 (requiere segundo orden)")
-            cv_sup = None
+            cv_sup = dc_sup = None
             continue
         mejor = None
         rechazos: list[str] = []      # por qué se descartó cada viga candidata (#1300: diagnóstico accionable)
@@ -328,6 +350,13 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
             if not cols:
                 rechazos.append(RECHAZO_COLUMNA)
                 continue
+            hp_sup = p.alturas_piso_m[j + 1] * 1000.0 if j + 1 < n else None
+            cols = [x for x in cols if traslapo_columna_cabe(cap, x, s.c, dc_sup, asign[j + 1].c if j + 1 < n else None,
+                                                           hp_sup, p.alturas_piso_m[j] * 1000.0, j == 0,
+                                                           p.recubrimiento_mm, mat.fc, mat.fy)]
+            if not cols:
+                rechazos.append(RECHAZO_TRASLAPO)
+                continue
             opciones = [(_costo_col_piso(p, x, s.c, nx, j, jn), x, jn) for x in cols
                         if (jn := _di._juegos_nudo(cap, x, dv, mat, p.recubrimiento_mm)) is not None]   # C.21.7.3 / C.11.10.2
             if not opciones:
@@ -340,13 +369,14 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
             causas = ", ".join(dict.fromkeys(rechazos))
             resultados[j] = ResultadoPiso(**base, motivo="sin diseño de columna (o columna fuerte–viga débil)"
                                           + (f": {causas}" if causas else ""))
-            cv_sup = None
+            cv_sup = dc_sup = None
             continue
         _t, c_viga, c_col, dv, dc, jn = mejor
         razon = next((v.capacidad for v in dc.verificaciones if v.norma == "C.21.6.2.2"), math.nan)
         base.update(viga=dv, columna=dc, costo_viga=c_viga, costo_columna=c_col, razon_scwb=razon, juegos_nudo=jn)
         resultados[j] = ResultadoPiso(**base)
         cv_sup = _col.curva(s.c, s.c, dc.n_cara, dc.dia, dc.estribo, p.recubrimiento_mm, mat.fc, mat.fy)
+        dc_sup = dc
     basal = None
     if cbz is not None:
         _fz = tuple(float(x) for x in cbz.fuerzas_elasticas_kn)
