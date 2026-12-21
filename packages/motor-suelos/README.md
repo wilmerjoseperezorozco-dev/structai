@@ -1,6 +1,6 @@
 # motor-suelos — F1 (#1243)
 
-Paquete determinista independiente para relaciones de fase y perfil 1D de esfuerzo vertical total `σv`, presión de poros hidrostática `u` y esfuerzo efectivo `σ′`. Todas las propiedades del suelo y del agua se reciben declaradas; los valores se expresan en SI (m, kN/m³ y kPa = kN/m²). Los modelos prohíben campos extra y NaN/inf.
+Paquete determinista independiente para relaciones de fase y perfil 1D de esfuerzo vertical total `σv`, presión de poros hidrostática `u` y esfuerzo efectivo `σ′`. Todas las propiedades del suelo y del agua se reciben declaradas, con identificador de fuente; los valores se expresan en SI (m, kN/m³ y kPa = kN/m²). Los modelos prohíben campos extra y NaN/inf.
 
 ## Dominio de validez de F1
 
