@@ -10,7 +10,7 @@ Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, 
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi); Darcy, ecuación de Laplace y levantamiento de Terzaghi; Rankine, Coulomb, Jaky y Mononobe-Okabe |
-| Endpoints | 5 (5 con salida declarada) |
+| Endpoints | 7 (7 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 26 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -20,6 +20,8 @@ Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, 
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/suelos/empuje-coulomb` | SolicitudCoulomb | ResultadoCoulombMotor | Empuje de Coulomb o Mononobe-Okabe con trasdós y relleno inclinados, verificado con la cuña de prueba |
+| POST | `/suelos/empuje-rankine` | SolicitudRankine | ResultadoRankineMotor | Empuje de Rankine activo, pasivo o en reposo por estratos, con agua, sobrecarga y grieta; verificado con Mohr-Coulomb |
 | POST | `/suelos/fases` | EntradaFases | ResultadoFasesMotor | Relaciones de fase (n, S, γd, γ, γsat, γ′) desde Gs, e y w, verificadas con el diagrama de fases |
 | POST | `/suelos/filtracion` | SolicitudFiltracion | ResultadoFiltracionMotor | Flujo vertical en estratos: k equivalentes, pérdidas, u y σ′ con filtración, sifonamiento |
 | POST | `/suelos/perfil` | SolicitudPerfil | ResultadoPerfilMotor | Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática |

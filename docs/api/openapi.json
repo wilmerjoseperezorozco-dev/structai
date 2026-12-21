@@ -11098,6 +11098,57 @@
     "title": "EstratoCompresible",
     "type": "object"
    },
+   "EstratoEmpuje": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_friccion_grados": {
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Angulo Friccion Grados",
+      "type": "number"
+     },
+     "cohesion_kn_m2": {
+      "maximum": 500.0,
+      "minimum": 0.0,
+      "title": "Cohesion Kn M2",
+      "type": "number"
+     },
+     "espesor_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 100.0,
+      "title": "Espesor M",
+      "type": "number"
+     },
+     "fuente_datos": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Datos",
+      "type": "string"
+     },
+     "peso_especifico_natural_kn_m3": {
+      "maximum": 30.0,
+      "minimum": 5.0,
+      "title": "Peso Especifico Natural Kn M3",
+      "type": "number"
+     },
+     "peso_especifico_saturado_kn_m3": {
+      "maximum": 30.0,
+      "minimum": 9.7,
+      "title": "Peso Especifico Saturado Kn M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "espesor_m",
+     "peso_especifico_natural_kn_m3",
+     "peso_especifico_saturado_kn_m3",
+     "angulo_friccion_grados",
+     "cohesion_kn_m2",
+     "fuente_datos"
+    ],
+    "title": "EstratoEmpuje",
+    "type": "object"
+   },
    "EstratoEntrada": {
     "properties": {
      "c_kpa": {
@@ -20200,6 +20251,64 @@
     "title": "PuntoDiagrama",
     "type": "object"
    },
+   "PuntoEmpuje": {
+    "additionalProperties": false,
+    "properties": {
+     "coeficiente": {
+      "title": "Coeficiente",
+      "type": "number"
+     },
+     "esfuerzo_horizontal_efectivo_kn_m2": {
+      "description": "Antes de anular tracciones",
+      "title": "Esfuerzo Horizontal Efectivo Kn M2",
+      "type": "number"
+     },
+     "esfuerzo_vertical_efectivo_kn_m2": {
+      "title": "Esfuerzo Vertical Efectivo Kn M2",
+      "type": "number"
+     },
+     "estrato": {
+      "title": "Estrato",
+      "type": "integer"
+     },
+     "presion_poros_kn_m2": {
+      "title": "Presion Poros Kn M2",
+      "type": "number"
+     },
+     "presion_total_kn_m2": {
+      "description": "max(σh′, 0) en activo + u",
+      "title": "Presion Total Kn M2",
+      "type": "number"
+     },
+     "profundidad_m": {
+      "title": "Profundidad M",
+      "type": "number"
+     },
+     "residuo_mohr_coulomb": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo activo y pasivo con σh′ > 0",
+      "title": "Residuo Mohr Coulomb"
+     }
+    },
+    "required": [
+     "profundidad_m",
+     "estrato",
+     "esfuerzo_vertical_efectivo_kn_m2",
+     "presion_poros_kn_m2",
+     "coeficiente",
+     "esfuerzo_horizontal_efectivo_kn_m2",
+     "presion_total_kn_m2"
+    ],
+    "title": "PuntoEmpuje",
+    "type": "object"
+   },
    "PuntoEnsayo": {
     "additionalProperties": false,
     "properties": {
@@ -23769,6 +23878,135 @@
     "title": "ResultadoCorteDirecto",
     "type": "object"
    },
+   "ResultadoCoulomb": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_plano_falla_grados": {
+      "description": "Del plano crítico de la cuña, sobre la horizontal",
+      "title": "Angulo Plano Falla Grados",
+      "type": "number"
+     },
+     "angulo_sismico_grados": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Angulo Sismico Grados"
+     },
+     "coeficiente": {
+      "description": "Ka, Kp o K_AE por la fórmula cerrada",
+      "title": "Coeficiente",
+      "type": "number"
+     },
+     "coeficiente_cuna": {
+      "title": "Coeficiente Cuna",
+      "type": "number"
+     },
+     "componente_horizontal_kn_m": {
+      "title": "Componente Horizontal Kn M",
+      "type": "number"
+     },
+     "componente_vertical_kn_m": {
+      "title": "Componente Vertical Kn M",
+      "type": "number"
+     },
+     "empuje_cuna_kn_m": {
+      "description": "Con la sobrecarga, por la cuña de prueba",
+      "title": "Empuje Cuna Kn M",
+      "type": "number"
+     },
+     "empuje_kn_m": {
+      "title": "Empuje Kn M",
+      "type": "number"
+     },
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_cuna": {
+      "title": "Residuo Cuna",
+      "type": "number"
+     }
+    },
+    "required": [
+     "estado",
+     "coeficiente",
+     "coeficiente_cuna",
+     "angulo_plano_falla_grados",
+     "empuje_kn_m",
+     "empuje_cuna_kn_m",
+     "componente_horizontal_kn_m",
+     "componente_vertical_kn_m",
+     "angulo_sismico_grados",
+     "residuo_cuna",
+     "pasos"
+    ],
+    "title": "ResultadoCoulomb",
+    "type": "object"
+   },
+   "ResultadoCoulombMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoCoulomb"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCoulombMotor",
+    "type": "object"
+   },
    "ResultadoCross": {
     "properties": {
      "advertencias": {
@@ -27072,6 +27310,161 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoPuntaAPunta",
+    "type": "object"
+   },
+   "ResultadoRankine": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_m": {
+      "title": "Altura M",
+      "type": "number"
+     },
+     "brazo_desde_base_m": {
+      "title": "Brazo Desde Base M",
+      "type": "number"
+     },
+     "brazo_simpson_m": {
+      "title": "Brazo Simpson M",
+      "type": "number"
+     },
+     "coeficientes": {
+      "description": "K por estrato",
+      "items": {
+       "type": "number"
+      },
+      "title": "Coeficientes",
+      "type": "array"
+     },
+     "empuje_agua_kn_m": {
+      "title": "Empuje Agua Kn M",
+      "type": "number"
+     },
+     "empuje_suelo_kn_m": {
+      "title": "Empuje Suelo Kn M",
+      "type": "number"
+     },
+     "empuje_total_kn_m": {
+      "title": "Empuje Total Kn M",
+      "type": "number"
+     },
+     "empuje_total_simpson_kn_m": {
+      "title": "Empuje Total Simpson Kn M",
+      "type": "number"
+     },
+     "estado": {
+      "title": "Estado",
+      "type": "string"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "profundidad_grieta_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Activo con cohesión: hasta donde σh′ ≤ 0",
+      "title": "Profundidad Grieta M"
+     },
+     "puntos": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoEmpuje"
+      },
+      "title": "Puntos",
+      "type": "array"
+     },
+     "residuo_integral": {
+      "title": "Residuo Integral",
+      "type": "number"
+     },
+     "residuo_mohr_coulomb_maximo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residuo Mohr Coulomb Maximo"
+     }
+    },
+    "required": [
+     "estado",
+     "altura_m",
+     "coeficientes",
+     "puntos",
+     "empuje_suelo_kn_m",
+     "empuje_agua_kn_m",
+     "empuje_total_kn_m",
+     "brazo_desde_base_m",
+     "empuje_total_simpson_kn_m",
+     "brazo_simpson_m",
+     "residuo_integral",
+     "residuo_mohr_coulomb_maximo",
+     "pasos"
+    ],
+    "title": "ResultadoRankine",
+    "type": "object"
+   },
+   "ResultadoRankineMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoRankine"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoRankineMotor",
     "type": "object"
    },
    "ResultadoRecipiente": {
@@ -31923,6 +32316,100 @@
      "probetas"
     ],
     "title": "SolicitudCorteDirecto",
+    "type": "object"
+   },
+   "SolicitudCoulomb": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_m": {
+      "description": "Altura vertical del trasdós",
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Altura M",
+      "type": "number"
+     },
+     "angulo_friccion_grados": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Angulo Friccion Grados",
+      "type": "number"
+     },
+     "estado": {
+      "enum": [
+       "activo",
+       "pasivo"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "friccion_muro_grados": {
+      "description": "δ",
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Friccion Muro Grados",
+      "type": "number"
+     },
+     "fuente_datos": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Datos",
+      "type": "string"
+     },
+     "inclinacion_relleno_grados": {
+      "description": "α del relleno sobre la horizontal",
+      "maximum": 40.0,
+      "minimum": -30.0,
+      "title": "Inclinacion Relleno Grados",
+      "type": "number"
+     },
+     "inclinacion_trasdos_grados": {
+      "description": "θ desde la vertical (ver convención)",
+      "maximum": 30.0,
+      "minimum": -30.0,
+      "title": "Inclinacion Trasdos Grados",
+      "type": "number"
+     },
+     "kh": {
+      "default": 0,
+      "description": "Coeficiente sísmico horizontal declarado (Mononobe-Okabe)",
+      "maximum": 0.6,
+      "minimum": 0.0,
+      "title": "Kh",
+      "type": "number"
+     },
+     "kv": {
+      "default": 0,
+      "description": "Vertical, + hacia arriba (reduce el peso)",
+      "maximum": 0.3,
+      "minimum": -0.3,
+      "title": "Kv",
+      "type": "number"
+     },
+     "peso_especifico_kn_m3": {
+      "maximum": 30.0,
+      "minimum": 5.0,
+      "title": "Peso Especifico Kn M3",
+      "type": "number"
+     },
+     "sobrecarga_kn_m2": {
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Sobrecarga Kn M2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "estado",
+     "altura_m",
+     "peso_especifico_kn_m3",
+     "angulo_friccion_grados",
+     "friccion_muro_grados",
+     "inclinacion_trasdos_grados",
+     "inclinacion_relleno_grados",
+     "sobrecarga_kn_m2",
+     "fuente_datos"
+    ],
+    "title": "SolicitudCoulomb",
     "type": "object"
    },
    "SolicitudCross": {
@@ -37320,6 +37807,77 @@
      "irregularidades_planta"
     ],
     "title": "SolicitudRPiso",
+    "type": "object"
+   },
+   "SolicitudRankine": {
+    "additionalProperties": false,
+    "properties": {
+     "estado": {
+      "enum": [
+       "activo",
+       "pasivo",
+       "reposo"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "estratos": {
+      "items": {
+       "$ref": "#/components/schemas/EstratoEmpuje"
+      },
+      "maxItems": 30,
+      "minItems": 1,
+      "title": "Estratos",
+      "type": "array"
+     },
+     "ocr": {
+      "anyOf": [
+       {
+        "maximum": 50.0,
+        "minimum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Reposo: relación de sobreconsolidación (1 = NC)",
+      "title": "Ocr"
+     },
+     "peso_especifico_agua_kn_m3": {
+      "maximum": 10.2,
+      "minimum": 9.7,
+      "title": "Peso Especifico Agua Kn M3",
+      "type": "number"
+     },
+     "profundidad_freatico_m": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None: sin agua en la altura del muro",
+      "title": "Profundidad Freatico M"
+     },
+     "sobrecarga_kn_m2": {
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Sobrecarga Kn M2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "estado",
+     "estratos",
+     "sobrecarga_kn_m2",
+     "peso_especifico_agua_kn_m3"
+    ],
+    "title": "SolicitudRankine",
     "type": "object"
    },
    "SolicitudRecipiente": {
@@ -54557,6 +55115,88 @@
     ]
    }
   },
+  "/suelos/empuje-coulomb": {
+   "post": {
+    "operationId": "endpoint_coulomb_suelos_empuje_coulomb_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCoulomb"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCoulombMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Empuje de Coulomb o Mononobe-Okabe con trasdós y relleno inclinados, verificado con la cuña de prueba",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
+  "/suelos/empuje-rankine": {
+   "post": {
+    "operationId": "endpoint_rankine_suelos_empuje_rankine_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudRankine"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoRankineMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Empuje de Rankine activo, pasivo o en reposo por estratos, con agua, sobrecarga y grieta; verificado con Mohr-Coulomb",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
   "/suelos/fases": {
    "post": {
     "operationId": "endpoint_fases_suelos_fases_post",
@@ -61289,6 +61929,88 @@
     "summary": "Sitio Por Coordenada",
     "tags": [
      "GeoPot"
+    ]
+   }
+  },
+  "/v1/suelos/empuje-coulomb": {
+   "post": {
+    "operationId": "endpoint_coulomb_v1_suelos_empuje_coulomb_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCoulomb"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCoulombMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Empuje de Coulomb o Mononobe-Okabe con trasdós y relleno inclinados, verificado con la cuña de prueba",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
+  "/v1/suelos/empuje-rankine": {
+   "post": {
+    "operationId": "endpoint_rankine_v1_suelos_empuje_rankine_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudRankine"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoRankineMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Empuje de Rankine activo, pasivo o en reposo por estratos, con agua, sobrecarga y grieta; verificado con Mohr-Coulomb",
+    "tags": [
+     "Suelos"
     ]
    }
   },

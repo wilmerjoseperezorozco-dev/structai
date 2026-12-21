@@ -482,8 +482,8 @@
     "Rankine, Coulomb, Jaky y Mononobe-Okabe"
    ],
    "estado": "con endpoint",
-   "endpoints": 5,
-   "endpoints_con_salida_declarada": 5,
+   "endpoints": 7,
+   "endpoints_con_salida_declarada": 7,
    "contrato_uniforme": true,
    "pruebas": 26,
    "despliegue_verificado": false,
