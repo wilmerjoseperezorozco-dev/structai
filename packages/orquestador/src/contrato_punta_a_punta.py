@@ -220,14 +220,16 @@ def _grupos(renglones) -> list:
     """Agrupa por (barra, longitud de corte) y parte los grupos en lotes del tope por grupo del despiece."""
     tope = _desp.GrupoBarras.model_fields["cantidad"].metadata
     tope = min(m.le for m in tope if getattr(m, "le", None) is not None)
-    acum: dict[tuple[str, float], int] = {}
+    acum: dict[tuple[str, float, bool], int] = {}
     for r in renglones:
-        clave = (r.barra, round(r.longitud_corte_m, 3))
+        # C.12.2.4(a): las barras superiores de viga tienen más de 300 mm de concreto fresco debajo (ψt = 1,3).
+        superior = r.elemento == "viga" and r.uso in ("superior", "superior_baston")
+        clave = (r.barra, round(r.longitud_corte_m, 3), superior)
         acum[clave] = acum.get(clave, 0) + r.cantidad
     out = []
-    for (b, L), c in sorted(acum.items()):
+    for (b, L, sup), c in sorted(acum.items()):
         while c > 0:
-            out.append(_desp.GrupoBarras(barra=b, largo_m=L, cantidad=min(c, tope)))
+            out.append(_desp.GrupoBarras(barra=b, largo_m=L, cantidad=min(c, tope), superior=sup))
             c -= tope
     return out
 
