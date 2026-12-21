@@ -85,3 +85,87 @@ def endpoint_momento(
         return motor_fluidos.momento_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/manometro", response_model=motor_fluidos.ResultadoManometroMotor,
+             summary="Presión al final de un manómetro de varios fluidos, verificada por el recorrido inverso")
+@limiter.limit("30/minute")
+def endpoint_manometro(
+    request: Request,
+    req: motor_fluidos.SolicitudManometro,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.manometro_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/plano-inclinado", response_model=motor_fluidos.ResultadoPlanoInclinadoMotor,
+             summary="Fuerza y centro de presión sobre una placa inclinada (rectángulo, círculo o triángulo), verificados por integración")
+@limiter.limit("30/minute")
+def endpoint_plano_inclinado(
+    request: Request,
+    req: motor_fluidos.SolicitudPlanoInclinado,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.plano_inclinado_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/superficie-curva", response_model=motor_fluidos.ResultadoSuperficieCurvaMotor,
+             summary="Fuerza sobre una compuerta de arco circular, con proyecciones verificadas por integración de la presión")
+@limiter.limit("30/minute")
+def endpoint_superficie_curva(
+    request: Request,
+    req: motor_fluidos.SolicitudSuperficieCurva,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.superficie_curva_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/flotacion", response_model=motor_fluidos.ResultadoFlotacionMotor,
+             summary="Calado, metacentro y estabilidad inicial de un cajón flotante, verificados con el brazo adrizante exacto")
+@limiter.limit("30/minute")
+def endpoint_flotacion(
+    request: Request,
+    req: motor_fluidos.SolicitudFlotacion,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.flotacion_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/aceleracion", response_model=motor_fluidos.ResultadoAceleracionMotor,
+             summary="Superficie libre y presión en un tanque con aceleración lineal o rotación, conservando el volumen")
+@limiter.limit("30/minute")
+def endpoint_aceleracion(
+    request: Request,
+    req: motor_fluidos.SolicitudAceleracion,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.aceleracion_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/codo", response_model=motor_fluidos.ResultadoCodoMotor,
+             summary="Fuerza de anclaje de un codo o reducción por cantidad de movimiento 2D, verificada en ejes girados")
+@limiter.limit("30/minute")
+def endpoint_codo(
+    request: Request,
+    req: motor_fluidos.SolicitudCodo,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.codo_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
