@@ -12,7 +12,7 @@ Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, 
 | Normas y métodos | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi); Darcy, ecuación de Laplace y levantamiento de Terzaghi; Rankine, Coulomb, Jaky y Mononobe-Okabe; Consolidación de Terzaghi, Skempton y Mohr-Coulomb |
 | Endpoints | 10 (10 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 34 funciones en 4 archivos |
+| Pruebas del paquete | 39 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -37,7 +37,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 - Tres fases sin aire ocluido; Gs, e, w y los pesos unitarios los declara el usuario con su fuente (no reemplaza ensayos).
 - El perfil de /suelos/perfil es hidrostático, con franja capilar saturada opcional (χ = 1); el flujo vertical va en /suelos/filtracion.
-- Red de flujo solo con una tablestaca en un estrato homogéneo (anisótropo) sobre base impermeable; la malla converge por debajo (FS algo altos) y se informa la diferencia con la malla de la mitad; se abstiene si pasa del 10 %.
+- Red de flujo solo con una tablestaca en un estrato homogéneo (anisótropo) sobre base impermeable; el resultado se corrige por error de malla del lado seguro y se contrasta con la solución exacta por transformación conforme (con anchos distintos, solo el caudal; al gradiente se le suma un margen de 3 %); se abstiene si no converge o si el dominio es muy angosto.
 - Coulomb solo con suelo granular seco y homogéneo; pasivo con δ > φ′/3 sobrestima Kp (advertencia); Mononobe-Okabe solo activo con kh y kv declarados.
 - Consolidación 1D con cv constante y exceso inicial uniforme; se abstiene si σ′p < σ′0 o Cr ≥ Cc.
 - Trayectorias solo de triaxial de compresión con σ3 constante y A constante; la envolvente exige dos o más ensayos (uno solo con c′ = 0 declarado).
