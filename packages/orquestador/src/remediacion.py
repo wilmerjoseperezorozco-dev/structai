@@ -98,6 +98,13 @@ def _cerrados_piso(p, asign, j, motivo, cap, mat, a) -> list[Remedio]:
                                float(menores[0].dia), False, "C.21.7.5.1",
                                f"O usar barras #{menores[0].dia} en la viga ({menores[0].n_sup} arriba, {menores[0].n_inf} "
                                f"abajo), cuyo gancho cabe en la columna de {s.c:.0f} mm. Verifique el resto del piso."))
+    if pp.RECHAZO_TRASLAPO in motivo:
+        hp = p.alturas_piso_m[min(j + 1, len(p.alturas_piso_m) - 1)] * 1000.0
+        out.append(Remedio("diseno_por_pisos", "traslapo de la columna fuera de la mitad central", k, "empalme", "-", None,
+                           None, False, "C.21.6.3.2, C.21.1.6",
+                           f"Ningún armado de la columna de {s.c:.0f} mm del piso {k} tiene un traslapo que quepa en la mitad "
+                           f"central (hp/2 = {hp / 2:.0f} mm). Use empalmes mecánicos de tipo 2 (C.21.1.6), una altura de "
+                           "piso mayor o una columna con más barras de menor diámetro."))
     if pp.RECHAZO_NUDO_CORTANTE in motivo and cap == "DES":
         hmax = max(p.alturas_piso_m)
         peor = max(_di.chequeos_nudo_des(dv, s.c, mat, hmax, nx), key=lambda t: t[2].utilizacion)

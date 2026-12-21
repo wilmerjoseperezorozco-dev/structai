@@ -513,7 +513,7 @@
    "endpoints": 7,
    "endpoints_con_salida_declarada": 4,
    "contrato_uniforme": true,
-   "pruebas": 291,
+   "pruebas": 294,
    "despliegue_verificado": false,
    "limites": []
   },
