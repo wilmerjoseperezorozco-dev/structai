@@ -434,9 +434,9 @@
    "normas": [
     "Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁)"
    ],
-   "estado": "sin endpoint",
-   "endpoints": 0,
-   "endpoints_con_salida_declarada": 0,
+   "estado": "con endpoint",
+   "endpoints": 4,
+   "endpoints_con_salida_declarada": 4,
    "contrato_uniforme": true,
    "pruebas": 9,
    "despliegue_verificado": false,

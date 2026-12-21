@@ -1,5 +1,48 @@
 # motor-fluidos — F1 (#1242)
 
+<!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
+
+## Mecánica de fluidos (hidrostática, energía y cantidad de movimiento)
+
+Fundamento de fluidos (#1242 F1): presión absoluta y manométrica en un líquido en reposo, fuerza y centro de presión sobre una compuerta rectangular vertical, presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad, y fuerza de pared por cantidad de movimiento 1D; cada respuesta trae su verificación por otro camino (integral de Gauss–Legendre, cargas sumadas término a término o flujos de entrada y salida).
+
+| Ficha | |
+|---|---|
+| Estado | **con endpoint, despliegue sin verificar** |
+| Normas y métodos | Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁) |
+| Endpoints | 4 (4 con salida declarada) |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 9 funciones en 1 archivos |
+| En el CI (job `test-motores`) | sí |
+| Despliegue en producción | sin atestar |
+
+### Endpoints
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/fluidos/compuerta` | FuerzaHidrostatica | ResultadoCompuertaMotor | Fuerza hidrostática y centro de presión sobre una compuerta rectangular vertical |
+| POST | `/fluidos/energia` | SolicitudEnergia | ResultadoEnergiaMotor | Presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad |
+| POST | `/fluidos/momento` | SolicitudMomento | ResultadoMomentoMotor | Fuerza de la pared sobre el fluido por cantidad de movimiento 1D |
+| POST | `/fluidos/presion` | EstadoHidrostatico | ResultadoPresionMotor | Presión absoluta y manométrica a una profundidad en un líquido en reposo |
+
+Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
+
+### Límites conocidos
+
+- Líquido de densidad uniforme, estacionario e incompresible; compuerta solo rectangular, plana y vertical; sin bombas ni turbinas.
+- Las pérdidas de carga y las fuerzas distintas de la pared las declara el usuario; Colebrook, pérdidas locales y medidores quedan para F2.
+
+### Cómo correr las pruebas
+
+```bash
+cd packages/motor-fluidos
+pytest tests/ -q
+```
+
+Resultado de apoyo al diseño: orienta y no autoriza. La responsabilidad del diseño es del ingeniero (Ley 400 de 1997).
+
+<!-- ficha-catalogo:fin -->
+
 Núcleo determinista en SI para presión hidrostática, fuerza resultante sobre una placa vertical, continuidad, ecuación de energía entre dos secciones y cantidad de movimiento 1D. Los esquemas rechazan campos adicionales y valores no finitos. Las elevaciones, la presión de entrada y la pérdida de carga de energía se deben indicar explícitamente; el solver no supone pérdidas nulas.
 
 ## Dominio de validez de F1
