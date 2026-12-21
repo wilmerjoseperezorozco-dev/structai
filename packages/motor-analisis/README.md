@@ -4,7 +4,7 @@
 
 ## Análisis estructural matricial
 
-Análisis por rigidez directa de pórticos 2D (con rótulas de extremo y diagramas N, V, M y deformada) y 3D con diafragma rígido; fuerza horizontal equivalente 3D con torsión, derivas, combinaciones y envolventes; desplazamientos por trabajo virtual con temperatura y errores de fabricación, verificados contra la rigidez y Castigliano, y método de las fuerzas con redundantes declaradas verificado contra la rigidez (#1240 F2).
+Análisis por rigidez directa de pórticos 2D (con rótulas de extremo y diagramas N, V, M y deformada) y 3D con diafragma rígido; fuerza horizontal equivalente 3D con torsión, derivas, combinaciones y envolventes; desplazamientos por trabajo virtual con temperatura y errores de fabricación, verificados contra la rigidez y Castigliano, y método de las fuerzas con redundantes declaradas verificado contra la rigidez (#1240 F2); Cross y pendiente-deflexión en pórticos sin ladeo, y líneas de influencia de vigas continuas con carga móvil declarada, verificadas por Müller-Breslau o equilibrio (#1240 F3).
 
 | Ficha | |
 |---|---|
@@ -12,7 +12,7 @@ Análisis por rigidez directa de pórticos 2D (con rótulas de extremo y diagram
 | Normas y métodos | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones); Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal) |
 | Endpoints | 7 (6 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 137 funciones en 15 archivos |
+| Pruebas del paquete | 145 funciones en 16 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -32,6 +32,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 ### Límites conocidos
 
+- Cross y pendiente-deflexión solo sin ladeo (se abstiene si algún nudo puede trasladarse); líneas de influencia solo en vigas continuas rectas de hasta 60 elementos; la carga móvil la declara quien llama, sin impacto ni carril de CCP-14.
 - Método de las fuerzas solo hasta grado 6 y con redundantes que sean reacciones de apoyo; sin asentamientos. Trabajo virtual sin deformación por cortante.
 - Indicador R_piso del diafragma rígido (src/diafragma_r_piso.py, #642): CANDIDATA, solo plantas regulares con al menos dos líneas de muros por dirección; en plantas irregulares se abstiene (E3 NO PASA, #644); umbral validado solo en edificios simulados.
 

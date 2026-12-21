@@ -210,3 +210,18 @@ def test_trabajo_virtual_y_metodo_fuerzas(cliente):
         "nodos": [[0, 0], [6, 0]], "elementos": [el], "apoyos": {"0": [True, True, True], "1": [False, True, False]},
         "caso": {"nombre": "w", "uniformes": {"0": 10}}, "redundantes": [{"nudo": 1, "gdl": "ux"}]})
     assert r.status_code == 422
+
+
+def test_cross_y_lineas_de_influencia(cliente):
+    el = lambda i, j: {"i": i, "j": j, "E": 2e8, "A": 1e-2, "I": 1e-4}  # noqa: E731
+    base = {"nodos": [[0, 0], [6, 0], [12, 0]], "elementos": [el(0, 1), el(1, 2)],
+            "apoyos": {"0": [True, True, False], "1": [False, True, False], "2": [False, True, False]}}
+    r = cliente.post("/analisis/cross", json={**base, "caso": {"nombre": "w", "uniformes": {"0": 10, "1": 10}}})
+    assert r.status_code == 200, r.text
+    assert abs(r.json()["valor"]["momentos"][0]["cross_knm"][1]) == pytest.approx(45)
+    r = cliente.post("/analisis/lineas-influencia", json={**base, "respuestas": [{"tipo": "reaccion", "nudo": 1, "gdl": "uy"}]})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["lineas"][0]["maximo"] == pytest.approx(1.0)
+    ladeo = {"nodos": [[0, 0], [0, 4], [6, 4], [6, 0]], "elementos": [el(0, 1), el(1, 2), el(3, 2)],
+             "apoyos": {"0": [True, True, True], "3": [True, True, True]}, "caso": {"nombre": "w", "uniformes": {"1": 10}}}
+    assert cliente.post("/analisis/cross", json=ladeo).status_code == 422

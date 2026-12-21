@@ -26,6 +26,8 @@ from motor_analisis.contrato_3d import (  # noqa: E402
     SolicitudEdificio3D, SolicitudEspectral3D, edificio_3d_espectral_contrato, edificio_3d_fhe_contrato)
 from motor_analisis.schemas_salida_3d import ResultadoFHE3D, RespuestaEspectral3D  # noqa: E402
 from motor_analisis.diafragma_r_piso import SolicitudRPiso, VerificacionRPiso, verificar_r_piso  # noqa: E402
+from motor_analisis.contrato_clasicos import (  # noqa: E402
+    ResultadoCross, ResultadoInfluencia, SolicitudCross, SolicitudInfluencia, cross_contrato, influencia_contrato)
 from motor_analisis.contrato_energia import (  # noqa: E402
     ResultadoMetodoFuerzas, ResultadoTrabajoVirtual, SolicitudMetodoFuerzas, SolicitudTrabajoVirtual,
     metodo_fuerzas_contrato, trabajo_virtual_contrato)
@@ -71,6 +73,29 @@ def endpoint_metodo_fuerzas(request: Request, req: SolicitudMetodoFuerzas,
                             user: AuthenticatedUser = Depends(get_current_user)):
     try:
         return metodo_fuerzas_contrato(req)
+    except (ValueError, IndexError) as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/cross", response_model=ResultadoCross,
+             summary="Distribución de momentos de Cross y pendiente-deflexión en pórticos sin ladeo, verificados contra "
+                     "la rigidez directa")
+@limiter.limit("20/minute")
+def endpoint_cross(request: Request, req: SolicitudCross, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return cross_contrato(req)
+    except (ValueError, IndexError) as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/lineas-influencia", response_model=ResultadoInfluencia,
+             summary="Líneas de influencia de reacciones, cortante y momento en vigas continuas, con carga móvil "
+                     "declarada; verificadas por Müller-Breslau o equilibrio")
+@limiter.limit("10/minute")
+def endpoint_lineas_influencia(request: Request, req: SolicitudInfluencia,
+                               user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return influencia_contrato(req)
     except (ValueError, IndexError) as e:
         raise HTTPException(status_code=422, detail=str(e))
 
