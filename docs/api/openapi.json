@@ -8388,6 +8388,35 @@
     "title": "EdificacionSalida",
     "type": "object"
    },
+   "EfectoMovil": {
+    "additionalProperties": false,
+    "properties": {
+     "maximo": {
+      "title": "Maximo",
+      "type": "number"
+     },
+     "minimo": {
+      "title": "Minimo",
+      "type": "number"
+     },
+     "x_primer_eje_maximo_m": {
+      "title": "X Primer Eje Maximo M",
+      "type": "number"
+     },
+     "x_primer_eje_minimo_m": {
+      "title": "X Primer Eje Minimo M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "maximo",
+     "x_primer_eje_maximo_m",
+     "minimo",
+     "x_primer_eje_minimo_m"
+    ],
+    "title": "EfectoMovil",
+    "type": "object"
+   },
    "EfectoVecinoOut": {
     "additionalProperties": false,
     "properties": {
@@ -8480,6 +8509,30 @@
      "referencia_asentamiento_m"
     ],
     "title": "EfectoVecinoOut",
+    "type": "object"
+   },
+   "Eje": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_kn": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 5000.0,
+      "title": "Carga Kn",
+      "type": "number"
+     },
+     "distancia_m": {
+      "description": "Distancia detrás del primer eje",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Distancia M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "carga_kn",
+     "distancia_m"
+    ],
+    "title": "Eje",
     "type": "object"
    },
    "Elemento3DIn": {
@@ -11377,6 +11430,50 @@
     "title": "EvaluacionVulnerabilidadRequest",
     "type": "object"
    },
+   "FactorDistribucion": {
+    "additionalProperties": false,
+    "properties": {
+     "elemento": {
+      "title": "Elemento",
+      "type": "integer"
+     },
+     "extremo": {
+      "enum": [
+       "i",
+       "j"
+      ],
+      "title": "Extremo",
+      "type": "string"
+     },
+     "factor": {
+      "title": "Factor",
+      "type": "number"
+     },
+     "nudo": {
+      "title": "Nudo",
+      "type": "integer"
+     },
+     "rigidez": {
+      "description": "kN·m/rad (4EI/L, o 3EI/L con el otro extremo articulado)",
+      "title": "Rigidez",
+      "type": "number"
+     },
+     "transporte": {
+      "title": "Transporte",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nudo",
+     "elemento",
+     "extremo",
+     "rigidez",
+     "factor",
+     "transporte"
+    ],
+    "title": "FactorDistribucion",
+    "type": "object"
+   },
    "FallaFondoIn": {
     "additionalProperties": false,
     "properties": {
@@ -12448,6 +12545,30 @@
      "extension_mm"
     ],
     "title": "GanchoUsuario",
+    "type": "object"
+   },
+   "GiroNudo": {
+    "additionalProperties": false,
+    "properties": {
+     "nudo": {
+      "title": "Nudo",
+      "type": "integer"
+     },
+     "pendiente_deflexion_rad": {
+      "title": "Pendiente Deflexion Rad",
+      "type": "number"
+     },
+     "rigidez_directa_rad": {
+      "title": "Rigidez Directa Rad",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nudo",
+     "pendiente_deflexion_rad",
+     "rigidez_directa_rad"
+    ],
+    "title": "GiroNudo",
     "type": "object"
    },
    "GradoEscoria": {
@@ -13817,6 +13938,93 @@
     "title": "Linea",
     "type": "object"
    },
+   "LineaInfluencia": {
+    "additionalProperties": false,
+    "properties": {
+     "area_negativa": {
+      "title": "Area Negativa",
+      "type": "number"
+     },
+     "area_positiva": {
+      "description": "Por trapecios en la malla: × w da el efecto de una carga repartida",
+      "title": "Area Positiva",
+      "type": "number"
+     },
+     "carga_movil": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EfectoMovil"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "maximo": {
+      "title": "Maximo",
+      "type": "number"
+     },
+     "minimo": {
+      "title": "Minimo",
+      "type": "number"
+     },
+     "ordenada": {
+      "description": "Por carga unitaria hacia abajo (kN/kN o kN·m/kN)",
+      "items": {
+       "type": "number"
+      },
+      "title": "Ordenada",
+      "type": "array"
+     },
+     "residuo": {
+      "title": "Residuo",
+      "type": "number"
+     },
+     "respuesta": {
+      "$ref": "#/components/schemas/RespuestaInfluencia"
+     },
+     "verificacion": {
+      "enum": [
+       "muller_breslau",
+       "equilibrio_global",
+       "equilibrio_tramo_izquierdo"
+      ],
+      "title": "Verificacion",
+      "type": "string"
+     },
+     "x_m": {
+      "items": {
+       "type": "number"
+      },
+      "title": "X M",
+      "type": "array"
+     },
+     "x_maximo_m": {
+      "title": "X Maximo M",
+      "type": "number"
+     },
+     "x_minimo_m": {
+      "title": "X Minimo M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "respuesta",
+     "x_m",
+     "ordenada",
+     "maximo",
+     "x_maximo_m",
+     "minimo",
+     "x_minimo_m",
+     "area_positiva",
+     "area_negativa",
+     "verificacion",
+     "residuo",
+     "carga_movil"
+    ],
+    "title": "LineaInfluencia",
+    "type": "object"
+   },
    "LodosLagunas": {
     "additionalProperties": false,
     "properties": {
@@ -15143,6 +15351,53 @@
      "m_knm"
     ],
     "title": "MomentoAplicado",
+    "type": "object"
+   },
+   "MomentosElemento": {
+    "additionalProperties": false,
+    "properties": {
+     "cross_knm": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Cross Knm",
+      "type": "array"
+     },
+     "elemento": {
+      "title": "Elemento",
+      "type": "integer"
+     },
+     "empotramiento_knm": {
+      "description": "[Mi, Mj] de empotramiento perfecto, antihorario +",
+      "items": {
+       "type": "number"
+      },
+      "title": "Empotramiento Knm",
+      "type": "array"
+     },
+     "pendiente_deflexion_knm": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Pendiente Deflexion Knm",
+      "type": "array"
+     },
+     "rigidez_directa_knm": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Rigidez Directa Knm",
+      "type": "array"
+     }
+    },
+    "required": [
+     "elemento",
+     "empotramiento_knm",
+     "cross_knm",
+     "pendiente_deflexion_knm",
+     "rigidez_directa_knm"
+    ],
+    "title": "MomentosElemento",
     "type": "object"
    },
    "MuroIn": {
@@ -21948,6 +22203,68 @@
     "title": "RespuestaEspectralModo",
     "type": "object"
    },
+   "RespuestaInfluencia": {
+    "additionalProperties": false,
+    "properties": {
+     "gdl": {
+      "anyOf": [
+       {
+        "enum": [
+         "uy",
+         "rz"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Reacción: vertical o momento",
+      "title": "Gdl"
+     },
+     "nudo": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Reacción: nudo del apoyo",
+      "title": "Nudo"
+     },
+     "tipo": {
+      "enum": [
+       "reaccion",
+       "cortante",
+       "momento"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     },
+     "x_m": {
+      "anyOf": [
+       {
+        "maximum": 10000.0,
+        "minimum": -10000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cortante o momento: abscisa global de la sección",
+      "title": "X M"
+     }
+    },
+    "required": [
+     "tipo"
+    ],
+    "title": "RespuestaInfluencia",
+    "type": "object"
+   },
    "RespuestaTiempo": {
     "additionalProperties": false,
     "properties": {
@@ -23148,6 +23465,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoCorteDirecto",
+    "type": "object"
+   },
+   "ResultadoCross": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorCross"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCross",
     "type": "object"
    },
    "ResultadoCuerpo3D": {
@@ -24689,6 +25058,58 @@
      "supuestos"
     ],
     "title": "ResultadoHidrostatico",
+    "type": "object"
+   },
+   "ResultadoInfluencia": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorInfluencia"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoInfluencia",
     "type": "object"
    },
    "ResultadoIntegracion": {
@@ -30732,6 +31153,75 @@
     "title": "SolicitudCorteDirecto",
     "type": "object"
    },
+   "SolicitudCross": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyos": {
+      "additionalProperties": {
+       "maxItems": 3,
+       "minItems": 3,
+       "prefixItems": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Apoyos",
+      "type": "object"
+     },
+     "caso": {
+      "$ref": "#/components/schemas/CasoIn"
+     },
+     "elementos": {
+      "items": {
+       "$ref": "#/components/schemas/ElementoIn"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Elementos",
+      "type": "array"
+     },
+     "nodos": {
+      "description": "(x m, y m)",
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "maximum": 10000.0,
+         "minimum": -10000.0,
+         "type": "number"
+        },
+        {
+         "maximum": 10000.0,
+         "minimum": -10000.0,
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 200,
+      "minItems": 2,
+      "title": "Nodos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "nodos",
+     "elementos",
+     "apoyos",
+     "caso"
+    ],
+    "title": "SolicitudCross",
+    "type": "object"
+   },
    "SolicitudCuerpo3D": {
     "additionalProperties": false,
     "properties": {
@@ -32714,6 +33204,105 @@
      "fuente_demanda"
     ],
     "title": "SolicitudHidraulicaApi",
+    "type": "object"
+   },
+   "SolicitudInfluencia": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyos": {
+      "additionalProperties": {
+       "maxItems": 3,
+       "minItems": 3,
+       "prefixItems": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Apoyos",
+      "type": "object"
+     },
+     "carga_movil": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Eje"
+        },
+        "maxItems": 20,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Ejes declarados por quien llama (p. ej. el camión CCP-14)",
+      "title": "Carga Movil"
+     },
+     "elementos": {
+      "items": {
+       "$ref": "#/components/schemas/ElementoIn"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Elementos",
+      "type": "array"
+     },
+     "nodos": {
+      "description": "(x m, y m)",
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "maximum": 10000.0,
+         "minimum": -10000.0,
+         "type": "number"
+        },
+        {
+         "maximum": 10000.0,
+         "minimum": -10000.0,
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 200,
+      "minItems": 2,
+      "title": "Nodos",
+      "type": "array"
+     },
+     "puntos_por_elemento": {
+      "default": 10,
+      "maximum": 40.0,
+      "minimum": 4.0,
+      "title": "Puntos Por Elemento",
+      "type": "integer"
+     },
+     "respuestas": {
+      "items": {
+       "$ref": "#/components/schemas/RespuestaInfluencia"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Respuestas",
+      "type": "array"
+     }
+    },
+    "required": [
+     "nodos",
+     "elementos",
+     "apoyos",
+     "respuestas"
+    ],
+    "title": "SolicitudInfluencia",
     "type": "object"
    },
    "SolicitudIntegracion": {
@@ -40082,6 +40671,62 @@
     "title": "ValorCorteDirecto",
     "type": "object"
    },
+   "ValorCross": {
+    "additionalProperties": false,
+    "properties": {
+     "ciclos_cross": {
+      "title": "Ciclos Cross",
+      "type": "integer"
+     },
+     "factores": {
+      "items": {
+       "$ref": "#/components/schemas/FactorDistribucion"
+      },
+      "title": "Factores",
+      "type": "array"
+     },
+     "giros": {
+      "items": {
+       "$ref": "#/components/schemas/GiroNudo"
+      },
+      "title": "Giros",
+      "type": "array"
+     },
+     "momentos": {
+      "items": {
+       "$ref": "#/components/schemas/MomentosElemento"
+      },
+      "title": "Momentos",
+      "type": "array"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_cross": {
+      "title": "Residuo Cross",
+      "type": "number"
+     },
+     "residuo_pendiente_deflexion": {
+      "title": "Residuo Pendiente Deflexion",
+      "type": "number"
+     }
+    },
+    "required": [
+     "factores",
+     "momentos",
+     "giros",
+     "ciclos_cross",
+     "residuo_cross",
+     "residuo_pendiente_deflexion",
+     "pasos"
+    ],
+    "title": "ValorCross",
+    "type": "object"
+   },
    "ValorCuerpo3D": {
     "additionalProperties": false,
     "properties": {
@@ -41839,6 +42484,31 @@
      "alcance"
     ],
     "title": "ValorHidraulica",
+    "type": "object"
+   },
+   "ValorInfluencia": {
+    "additionalProperties": false,
+    "properties": {
+     "lineas": {
+      "items": {
+       "$ref": "#/components/schemas/LineaInfluencia"
+      },
+      "title": "Lineas",
+      "type": "array"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "lineas",
+     "pasos"
+    ],
+    "title": "ValorInfluencia",
     "type": "object"
    },
    "ValorIntegracion": {
@@ -46693,6 +47363,47 @@
     ]
    }
   },
+  "/analisis/cross": {
+   "post": {
+    "operationId": "endpoint_cross_analisis_cross_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCross"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCross"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Distribución de momentos de Cross y pendiente-deflexión en pórticos sin ladeo, verificados contra la rigidez directa",
+    "tags": [
+     "Análisis estructural"
+    ]
+   }
+  },
   "/analisis/edificio-3d/espectral": {
    "post": {
     "description": "El espectro se arma con A.2.6 desde Aa, Av, el perfil y el grupo de uso; Vs usa T = mín(T del modelo, Cu·Ta).",
@@ -46772,6 +47483,47 @@
      }
     },
     "summary": "Edificio 3D por fuerza horizontal equivalente: torsión accidental, irregularidad torsional y derivas",
+    "tags": [
+     "Análisis estructural"
+    ]
+   }
+  },
+  "/analisis/lineas-influencia": {
+   "post": {
+    "operationId": "endpoint_lineas_influencia_analisis_lineas_influencia_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudInfluencia"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoInfluencia"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Líneas de influencia de reacciones, cortante y momento en vigas continuas, con carga móvil declarada; verificadas por Müller-Breslau o equilibrio",
     "tags": [
      "Análisis estructural"
     ]
@@ -53182,6 +53934,47 @@
     ]
    }
   },
+  "/v1/analisis/cross": {
+   "post": {
+    "operationId": "endpoint_cross_v1_analisis_cross_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudCross"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoCross"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Distribución de momentos de Cross y pendiente-deflexión en pórticos sin ladeo, verificados contra la rigidez directa",
+    "tags": [
+     "Análisis estructural"
+    ]
+   }
+  },
   "/v1/analisis/edificio-3d/espectral": {
    "post": {
     "description": "El espectro se arma con A.2.6 desde Aa, Av, el perfil y el grupo de uso; Vs usa T = mín(T del modelo, Cu·Ta).",
@@ -53261,6 +54054,47 @@
      }
     },
     "summary": "Edificio 3D por fuerza horizontal equivalente: torsión accidental, irregularidad torsional y derivas",
+    "tags": [
+     "Análisis estructural"
+    ]
+   }
+  },
+  "/v1/analisis/lineas-influencia": {
+   "post": {
+    "operationId": "endpoint_lineas_influencia_v1_analisis_lineas_influencia_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudInfluencia"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoInfluencia"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Líneas de influencia de reacciones, cortante y momento en vigas continuas, con carga móvil declarada; verificadas por Müller-Breslau o equilibrio",
     "tags": [
      "Análisis estructural"
     ]
