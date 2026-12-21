@@ -40,8 +40,10 @@ def perfil_contrato(s: SolicitudPerfil) -> ResultadoPerfilMotor:
     return ResultadoPerfilMotor(valor=v, unidad_si="esfuerzos en kPa (kN/m²), profundidades en m",
                                 ecuacion="σv = q₀ + ∫γ dz; u = γw·max(z − zw, 0); σ′ = σv − u",
                                 referencia_normativa=_REF, supuestos=list(v.supuestos), en_borde_dominio=False,
-                                advertencias=["Condición hidrostática sin flujo ni capilaridad: con filtración, u no es "
-                                              "γw(z − zw)."])
+                                advertencias=["Condición hidrostática sin flujo: con filtración, u no es γw(z − zw); "
+                                              "use /suelos/filtracion."]
+                                + (["La succión capilar aumenta σ′ sobre el freático; puede perderse si el suelo se "
+                                    "humedece o se seca."] if s.altura_capilar_m else []))
 
 
 # ───────── F2: flujo ─────────
@@ -153,4 +155,73 @@ def coulomb_contrato(s: SolicitudCoulomb) -> ResultadoCoulombMotor:
         referencia_normativa=_REF_EMPUJE,
         supuestos=["Suelo granular homogéneo y seco (c′ = 0); plano de falla recto.",
                    "θ desde la vertical, positivo si la parte alta del trasdós se aleja del relleno."],
+        en_borde_dominio=False, advertencias=adv)
+
+
+# ───────── F3: consolidación y resistencia ─────────
+from .consolidacion import ResultadoConsolidacion, SolicitudConsolidacion, resolver_consolidacion  # noqa: E402
+from .trayectorias import (ResultadoEnvolvente, ResultadoTrayectoria, SolicitudEnvolvente,  # noqa: E402
+                           SolicitudTrayectoria, resolver_envolvente, resolver_trayectoria)
+
+_REF_F3 = ("Terzaghi (1925) consolidación 1D; curva e–log σ′ con Cc, Cr y σ′p; Skempton (1954) A y B; trayectorias "
+           "s′–t (Lambe) y p′–q (Cambridge); Mohr-Coulomb; sin norma")
+
+
+class ResultadoConsolidacionMotor(ResultadoMotor):
+    valor: ResultadoConsolidacion
+
+
+class ResultadoTrayectoriaMotor(ResultadoMotor):
+    valor: ResultadoTrayectoria
+
+
+class ResultadoEnvolventeMotor(ResultadoMotor):
+    valor: ResultadoEnvolvente
+
+
+def consolidacion_contrato(s: SolicitudConsolidacion) -> ResultadoConsolidacionMotor:
+    v = resolver_consolidacion(s)
+    adv = []
+    if s.subcapas < 4 and s.peso_especifico_sumergido_kn_m3 > 0:
+        adv.append("Con pocas subcapas el asentamiento se evalúa en pocos puntos; compruebe con más subcapas.")
+    if v.asentamiento_primario_m > 0.1 * s.espesor_m:
+        adv.append("El asentamiento supera el 10 % del espesor: la teoría de pequeñas deformaciones pierde precisión.")
+    return ResultadoConsolidacionMotor(
+        valor=v, unidad_si="esfuerzos en kPa, asentamientos en m, tiempos en s",
+        ecuacion="s = H/(1 + e0)·[Cr log(σ′p/σ′0) + Cc log(σ′f/σ′p)]; U(Tv) = 1 − Σ2/M²·e^(−M²Tv); "
+                 "s_s = Cα·H/(1 + ep)·log(t/t95)",
+        referencia_normativa=_REF_F3,
+        supuestos=["Consolidación 1D, cv constante, exceso de presión inicial uniforme en el espesor.",
+                   "Curva e–log σ′ bilineal; la secundaria empieza en t95 de la primaria."],
+        en_borde_dominio=False, advertencias=adv)
+
+
+def trayectoria_contrato(s: SolicitudTrayectoria) -> ResultadoTrayectoriaMotor:
+    v = resolver_trayectoria(s)
+    adv = []
+    if s.condicion == "no_drenado":
+        adv.append("A de Skempton se supone constante durante el corte; en suelos reales A varía con la deformación "
+                   "(declare el A en la falla).")
+    return ResultadoTrayectoriaMotor(
+        valor=v, unidad_si="esfuerzos en kPa",
+        ecuacion="s′ = (σ′1 + σ′3)/2; t = (σ1 − σ3)/2; p′ = (σ′1 + 2σ′3)/3; q = σ1 − σ3; Δu = B[Δσ3 + A(Δσ1 − Δσ3)]",
+        referencia_normativa=_REF_F3,
+        supuestos=["Triaxial de compresión con σ3 constante tras consolidación isotrópica; contrapresión como cero."],
+        en_borde_dominio=False, advertencias=adv)
+
+
+def envolvente_contrato(s: SolicitudEnvolvente) -> ResultadoEnvolventeMotor:
+    v = resolver_envolvente(s)
+    adv = []
+    if len(s.ensayos) == 1:
+        adv.append("φ′ desde un solo ensayo con c′ = 0 declarado: sin redundancia para comprobar la envolvente.")
+    elif len(s.ensayos) == 2:
+        adv.append("Con dos ensayos la recta pasa exactamente por ambos: no hay grado de libertad para detectar un "
+                   "ensayo anómalo (lo usual son tres).")
+    if v.coeficiente_determinacion is not None and v.coeficiente_determinacion < 0.95:
+        adv.append(f"R² = {v.coeficiente_determinacion:.3f}: los ensayos se apartan de una envolvente recta.")
+    return ResultadoEnvolventeMotor(
+        valor=v, unidad_si="esfuerzos en kPa, ángulos en grados",
+        ecuacion="t = a + s′·tan α; φ′ = asin(tan α); c′ = a/cos φ′", referencia_normativa=_REF_F3,
+        supuestos=["Envolvente recta de Mohr-Coulomb en el rango de esfuerzos ensayado."],
         en_borde_dominio=False, advertencias=adv)

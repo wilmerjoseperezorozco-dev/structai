@@ -27,7 +27,7 @@ Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo, triaxial U
 | POST | `/geopot/laboratorio/mezcla` | MezclaACIRequest | MezclaACIResponse | Diseño de mezcla de concreto (ACI 211.1, referencial) |
 | POST | `/geopot/laboratorio/suelos/aashto` | AASHTORequest | AASHTOResponse | Clasificación AASHTO M145 |
 | POST | `/geopot/laboratorio/suelos/cbr` | CBRRequest | CBRResponse | CBR de laboratorio (INV E-148) + espesor referencial de pavimento |
-| POST | `/geopot/laboratorio/suelos/consolidacion` | SolicitudConsolidacion | ResultadoConsolidacion | Consolidación unidimensional: Cc, Cr, σ'p (Casagrande y Pacheco Silva), OCR y Cv (Taylor y Casagrande) (INV E-151) |
+| POST | `/geopot/laboratorio/suelos/consolidacion` | motor_geopot__consolidacion__SolicitudConsolidacion | motor_geopot__schemas_salida__ResultadoConsolidacion | Consolidación unidimensional: Cc, Cr, σ'p (Casagrande y Pacheco Silva), OCR y Cv (Taylor y Casagrande) (INV E-151) |
 | POST | `/geopot/laboratorio/suelos/corte-directo` | SolicitudCorteDirecto | ResultadoCorteDirecto | Corte directo: envolvente de Mohr-Coulomb, c y φ de pico y residual (INV E-154) |
 | POST | `/geopot/laboratorio/suelos/granulometria` | GranulometriaRequest | GranulometriaResponse | Granulometría por tamizado (INV E-123 / NTC 77) |
 | POST | `/geopot/laboratorio/suelos/proctor` | ProctorRequest | ProctorResponse | Compactación Proctor (INV E-141/142) |

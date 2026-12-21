@@ -8,6 +8,8 @@ Si algún residuo supera la tolerancia, el motor se abstiene.
 """
 from __future__ import annotations
 
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
@@ -46,6 +48,8 @@ class SolicitudPerfil(_Modelo):
     profundidad_freatico_m: float = Field(ge=0)
     peso_especifico_agua_kn_m3: float = Field(ge=9.7, le=10.2)
     sobrecarga_superficie_kn_m2: float = Field(ge=0, le=10_000.0)
+    altura_capilar_m: Optional[float] = Field(None, gt=0, le=50, description="Franja capilar saturada sobre el freático "
+                                                                            "(u = −γw·(zw − z)); None: sin capilaridad")
     @model_validator(mode="after")
     def valida_cobertura(self):
         if any(d < 0 for d in self.puntos_profundidad_m):
@@ -55,6 +59,8 @@ class SolicitudPerfil(_Modelo):
             raise ValueError("Hay una profundidad de evaluación fuera del perfil de estratos")
         if self.profundidad_freatico_m > H:
             raise ValueError("El nivel freático debe quedar dentro del perfil especificado")
+        if self.altura_capilar_m is not None and self.altura_capilar_m > self.profundidad_freatico_m:
+            raise ValueError("La franja capilar no puede subir por encima de la superficie del terreno")
         if any(x.peso_especifico_saturado_kn_m3 <= self.peso_especifico_agua_kn_m3 for x in self.estratos):
             raise ValueError("γsat debe superar a γw (γ′ > 0)")
         return self
@@ -71,17 +77,29 @@ class ResultadoPerfil(_Modelo):
     supuestos: tuple[str, ...]
 
 
+def _z_saturado(s: "SolicitudPerfil") -> float:
+    """Cota desde la que el suelo está saturado: el freático, o el tope de la franja capilar."""
+    return s.profundidad_freatico_m - (s.altura_capilar_m or 0.0)
+
+
 def _efectivo_independiente(s: "SolicitudPerfil", z: float) -> float:
-    """σ′ por pesos unitarios efectivos, sin calcular u."""
+    """σ′ por pesos unitarios efectivos, sin calcular u: γ sobre la franja saturada, γsat en la franja capilar,
+    γ′ bajo el freático, más la succión γw·(zw − z) si z está dentro de la franja capilar."""
     total, z0, zw, gw = s.sobrecarga_superficie_kn_m2, 0.0, s.profundidad_freatico_m, s.peso_especifico_agua_kn_m3
+    zs = _z_saturado(s)
     for e in s.estratos:
         z1 = min(z0 + e.espesor_m, z)
         if z1 > z0:
-            seco = max(0.0, min(z1, zw) - z0)
-            total += e.peso_especifico_natural_kn_m3 * seco + (e.peso_especifico_saturado_kn_m3 - gw) * (z1 - z0 - seco)
+            seco = max(0.0, min(z1, zs) - z0)
+            capilar = max(0.0, min(z1, zw) - max(z0, zs))
+            sumergido = z1 - z0 - seco - capilar
+            total += (e.peso_especifico_natural_kn_m3 * seco + e.peso_especifico_saturado_kn_m3 * capilar
+                      + (e.peso_especifico_saturado_kn_m3 - gw) * sumergido)
         z0 += e.espesor_m
         if z0 >= z:
             break
+    if zs <= z < zw:
+        total += gw * (zw - z)
     return total
 
 
@@ -90,9 +108,10 @@ def _suma_tramos(s: "SolicitudPerfil") -> float:
     total, z0 = s.sobrecarga_superficie_kn_m2, 0.0
     for e in s.estratos:
         z1 = z0 + e.espesor_m
-        cortes = sorted({z0, z1, min(max(s.profundidad_freatico_m, z0), z1)})
+        zs = _z_saturado(s)
+        cortes = sorted({z0, z1, min(max(zs, z0), z1)})
         for a, b in zip(cortes, cortes[1:]):
-            g = e.peso_especifico_natural_kn_m3 if b <= s.profundidad_freatico_m else e.peso_especifico_saturado_kn_m3
+            g = e.peso_especifico_natural_kn_m3 if b <= zs else e.peso_especifico_saturado_kn_m3
             total += g * (b - a)
         z0 = z1
     return total
@@ -119,8 +138,8 @@ def _integral_gamma(estratos: tuple[Estrato, ...], z: float, z_w: float) -> floa
 def resolver_perfil(s: SolicitudPerfil) -> ResultadoPerfil:
     puntos = []
     for z in s.puntos_profundidad_m:
-        sigma = s.sobrecarga_superficie_kn_m2 + _integral_gamma(s.estratos, z, s.profundidad_freatico_m)
-        u = s.peso_especifico_agua_kn_m3 * max(z - s.profundidad_freatico_m, 0.0)
+        sigma = s.sobrecarga_superficie_kn_m2 + _integral_gamma(s.estratos, z, _z_saturado(s))
+        u = s.peso_especifico_agua_kn_m3 * (z - s.profundidad_freatico_m) if z >= _z_saturado(s) else 0.0
         sigma_eff = sigma - u
         indep = _efectivo_independiente(s, z)
         residual = sigma - u - indep
@@ -132,7 +151,7 @@ def resolver_perfil(s: SolicitudPerfil) -> ResultadoPerfil:
                                     esfuerzo_efectivo_kn_m2=sigma_eff, esfuerzo_efectivo_independiente_kn_m2=indep,
                                     residuo_tension_kn_m2=residual, tolerancia_residuo_kn_m2=tol))
     H = sum(x.espesor_m for x in s.estratos)
-    base = s.sobrecarga_superficie_kn_m2 + _integral_gamma(s.estratos, H, s.profundidad_freatico_m)
+    base = s.sobrecarga_superficie_kn_m2 + _integral_gamma(s.estratos, H, _z_saturado(s))
     suma = _suma_tramos(s)
     r_base = base - suma
     if abs(r_base) > TOL_REL * max(abs(base), 1.0):
@@ -143,6 +162,9 @@ def resolver_perfil(s: SolicitudPerfil) -> ResultadoPerfil:
         convencion="Compresión positiva; profundidad z positiva hacia abajo; presión manométrica.",
         verificacion="σ′ por pesos unitarios efectivos (γ sobre el freático, γsat − γw bajo él) contra σv − u en cada "
                      "cota; σv en la base contra q₀ + Σ γᵢhᵢ tramo a tramo.",
-        supuestos=("Flujo nulo y distribución hidrostática; sin succión/capilaridad sobre el freático. Los γ se declaran por estrato.",),
+        supuestos=(("Flujo nulo y distribución hidrostática. "
+                    + (f"Franja capilar saturada de {s.altura_capilar_m:g} m con u = −γw·(zw − z) (succión transmitida "
+                       "por completo, χ = 1)." if s.altura_capilar_m else "Sin capilaridad sobre el freático.")
+                    + " Los γ se declaran por estrato."),),
     )
 

@@ -85,3 +85,20 @@ def test_empujes_f2(cliente):
     assert r.status_code == 200, r.text
     assert r.json()["valor"]["coeficiente"] == pytest.approx(0.2973, abs=1e-4)
     assert cliente.post("/suelos/empuje-coulomb", json={**co, "friccion_muro_grados": 35}).status_code == 422
+
+
+def test_consolidacion_y_resistencia_f3(cliente):
+    con = {"espesor_m": 4, "subcapas": 1, "indice_vacios_inicial": 1.0, "indice_compresion": 0.4,
+           "indice_recompresion": 0.05, "esfuerzo_efectivo_inicial_superior_kn_m2": 100,
+           "peso_especifico_sumergido_kn_m3": 0, "presion_preconsolidacion_superior_kn_m2": 100,
+           "preconsolidacion": "constante_ocr", "incremento_superior_kn_m2": 100, "incremento_inferior_kn_m2": 100,
+           "coeficiente_consolidacion_m2_s": 1e-7, "drenaje": "doble", "tiempos_s": [1e7], "fuente_datos": "caso"}
+    r = cliente.post("/suelos/consolidacion", json=con)
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["asentamiento_primario_m"] == pytest.approx(0.24082, abs=1e-5)
+    r = cliente.post("/suelos/trayectoria", json={"condicion": "drenado", "esfuerzo_consolidacion_kn_m2": 100,
+                                                  "angulo_friccion_grados": 30, "cohesion_kn_m2": 0, "fuente_datos": "caso"})
+    assert r.status_code == 200 and r.json()["valor"]["desviador_falla_kn_m2"] == pytest.approx(200)
+    uno = {"ensayos": [{"sigma1_efectivo_kn_m2": 300, "sigma3_efectivo_kn_m2": 100, "identificador": "T1"}],
+           "cohesion_nula_declarada": False, "fuente_datos": "caso"}
+    assert cliente.post("/suelos/envolvente", json=uno).status_code == 422

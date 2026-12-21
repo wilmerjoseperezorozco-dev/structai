@@ -9038,6 +9038,36 @@
     "title": "ElementoVertical",
     "type": "object"
    },
+   "EnsayoFalla": {
+    "additionalProperties": false,
+    "properties": {
+     "identificador": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Identificador",
+      "type": "string"
+     },
+     "sigma1_efectivo_kn_m2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 20000.0,
+      "title": "Sigma1 Efectivo Kn M2",
+      "type": "number"
+     },
+     "sigma3_efectivo_kn_m2": {
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "Sigma3 Efectivo Kn M2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "sigma1_efectivo_kn_m2",
+     "sigma3_efectivo_kn_m2",
+     "identificador"
+    ],
+    "title": "EnsayoFalla",
+    "type": "object"
+   },
    "EnsayoResistencia": {
     "additionalProperties": false,
     "description": "Ensayo de C.5.6.2.4: promedio de ≥2 cilindros de 150×300 o ≥3 de 100×200 de la misma muestra (#524 F0).",
@@ -20666,6 +20696,79 @@
     "title": "PuntoReplanteo",
     "type": "object"
    },
+   "PuntoTiempo": {
+    "additionalProperties": false,
+    "properties": {
+     "asentamiento_m": {
+      "title": "Asentamiento M",
+      "type": "number"
+     },
+     "factor_tiempo": {
+      "title": "Factor Tiempo",
+      "type": "number"
+     },
+     "grado_consolidacion": {
+      "title": "Grado Consolidacion",
+      "type": "number"
+     },
+     "grado_numerico": {
+      "title": "Grado Numerico",
+      "type": "number"
+     },
+     "tiempo_s": {
+      "title": "Tiempo S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "tiempo_s",
+     "factor_tiempo",
+     "grado_consolidacion",
+     "grado_numerico",
+     "asentamiento_m"
+    ],
+    "title": "PuntoTiempo",
+    "type": "object"
+   },
+   "PuntoTrayectoria": {
+    "additionalProperties": false,
+    "properties": {
+     "incremento_desviador_kn_m2": {
+      "title": "Incremento Desviador Kn M2",
+      "type": "number"
+     },
+     "p_efectivo_kn_m2": {
+      "title": "P Efectivo Kn M2",
+      "type": "number"
+     },
+     "presion_poros_exceso_kn_m2": {
+      "title": "Presion Poros Exceso Kn M2",
+      "type": "number"
+     },
+     "q_kn_m2": {
+      "title": "Q Kn M2",
+      "type": "number"
+     },
+     "s_efectivo_kn_m2": {
+      "title": "S Efectivo Kn M2",
+      "type": "number"
+     },
+     "t_kn_m2": {
+      "title": "T Kn M2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "incremento_desviador_kn_m2",
+     "s_efectivo_kn_m2",
+     "t_kn_m2",
+     "p_efectivo_kn_m2",
+     "q_kn_m2",
+     "presion_poros_exceso_kn_m2"
+    ],
+    "title": "PuntoTrayectoria",
+    "type": "object"
+   },
    "PunzonamientoColumna": {
     "additionalProperties": false,
     "properties": {
@@ -23718,7 +23821,7 @@
     "title": "ResultadoCompuertaMotor",
     "type": "object"
    },
-   "ResultadoConsolidacion": {
+   "ResultadoConsolidacionMotor": {
     "properties": {
      "advertencias": {
       "items": {
@@ -23756,7 +23859,7 @@
       "type": "string"
      },
      "valor": {
-      "$ref": "#/components/schemas/ValorConsolidacion"
+      "$ref": "#/components/schemas/motor_suelos__consolidacion__ResultadoConsolidacion"
      }
     },
     "required": [
@@ -23767,7 +23870,7 @@
      "supuestos",
      "en_borde_dominio"
     ],
-    "title": "ResultadoConsolidacion",
+    "title": "ResultadoConsolidacionMotor",
     "type": "object"
    },
    "ResultadoCoordenadas": {
@@ -24705,6 +24808,116 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoEnergiaMotor",
+    "type": "object"
+   },
+   "ResultadoEnvolvente": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_friccion_grados": {
+      "title": "Angulo Friccion Grados",
+      "type": "number"
+     },
+     "coeficiente_determinacion": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "R² (con tres o más ensayos)",
+      "title": "Coeficiente Determinacion"
+     },
+     "cohesion_kn_m2": {
+      "title": "Cohesion Kn M2",
+      "type": "number"
+     },
+     "linea_kf_a_kn_m2": {
+      "title": "Linea Kf A Kn M2",
+      "type": "number"
+     },
+     "linea_kf_tan_alfa": {
+      "title": "Linea Kf Tan Alfa",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuos_tangencia_kn_m2": {
+      "description": "Radio − distancia del centro a la envolvente",
+      "items": {
+       "type": "number"
+      },
+      "title": "Residuos Tangencia Kn M2",
+      "type": "array"
+     }
+    },
+    "required": [
+     "angulo_friccion_grados",
+     "cohesion_kn_m2",
+     "linea_kf_a_kn_m2",
+     "linea_kf_tan_alfa",
+     "residuos_tangencia_kn_m2",
+     "pasos"
+    ],
+    "title": "ResultadoEnvolvente",
+    "type": "object"
+   },
+   "ResultadoEnvolventeMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoEnvolvente"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoEnvolventeMotor",
     "type": "object"
    },
    "ResultadoEsfuerzos": {
@@ -28063,6 +28276,136 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoTransporte",
+    "type": "object"
+   },
+   "ResultadoTrayectoria": {
+    "additionalProperties": false,
+    "properties": {
+     "desviador_falla_kn_m2": {
+      "title": "Desviador Falla Kn M2",
+      "type": "number"
+     },
+     "linea_kf_a_kn_m2": {
+      "title": "Linea Kf A Kn M2",
+      "type": "number"
+     },
+     "linea_kf_tan_alfa": {
+      "title": "Linea Kf Tan Alfa",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "pendiente_m_cambridge": {
+      "description": "M = 6 sin φ′/(3 − sin φ′) en compresión",
+      "title": "Pendiente M Cambridge",
+      "type": "number"
+     },
+     "presion_poros_falla_kn_m2": {
+      "title": "Presion Poros Falla Kn M2",
+      "type": "number"
+     },
+     "residuo_mohr_coulomb": {
+      "title": "Residuo Mohr Coulomb",
+      "type": "number"
+     },
+     "resistencia_no_drenada_kn_m2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Su = t en falla (no drenado)",
+      "title": "Resistencia No Drenada Kn M2"
+     },
+     "sigma1_efectivo_falla_kn_m2": {
+      "title": "Sigma1 Efectivo Falla Kn M2",
+      "type": "number"
+     },
+     "sigma3_efectivo_falla_kn_m2": {
+      "title": "Sigma3 Efectivo Falla Kn M2",
+      "type": "number"
+     },
+     "trayectoria": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoTrayectoria"
+      },
+      "title": "Trayectoria",
+      "type": "array"
+     }
+    },
+    "required": [
+     "linea_kf_a_kn_m2",
+     "linea_kf_tan_alfa",
+     "pendiente_m_cambridge",
+     "trayectoria",
+     "desviador_falla_kn_m2",
+     "sigma1_efectivo_falla_kn_m2",
+     "sigma3_efectivo_falla_kn_m2",
+     "presion_poros_falla_kn_m2",
+     "residuo_mohr_coulomb",
+     "pasos"
+    ],
+    "title": "ResultadoTrayectoria",
+    "type": "object"
+   },
+   "ResultadoTrayectoriaMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoTrayectoria"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoTrayectoriaMotor",
     "type": "object"
    },
    "ResultadoTriaxial": {
@@ -32224,69 +32567,6 @@
     "title": "SolicitudCompresion",
     "type": "object"
    },
-   "SolicitudConsolidacion": {
-    "additionalProperties": false,
-    "properties": {
-     "e0": {
-      "description": "Relación de vacíos inicial de la probeta",
-      "exclusiveMinimum": 0.0,
-      "maximum": 10.0,
-      "title": "E0",
-      "type": "number"
-     },
-     "escalones_tiempo": {
-      "items": {
-       "$ref": "#/components/schemas/EscalonTiempo"
-      },
-      "maxItems": 20,
-      "title": "Escalones Tiempo",
-      "type": "array"
-     },
-     "id_muestra": {
-      "default": "",
-      "maxLength": 80,
-      "title": "Id Muestra",
-      "type": "string"
-     },
-     "puntos": {
-      "items": {
-       "$ref": "#/components/schemas/PuntoCompresibilidad"
-      },
-      "maxItems": 40,
-      "minItems": 4,
-      "title": "Puntos",
-      "type": "array"
-     },
-     "puntos_tramo_virgen": {
-      "default": 3,
-      "description": "Últimos puntos de carga usados para Cc",
-      "maximum": 10.0,
-      "minimum": 2.0,
-      "title": "Puntos Tramo Virgen",
-      "type": "integer"
-     },
-     "sigma_v0_kpa": {
-      "anyOf": [
-       {
-        "exclusiveMinimum": 0.0,
-        "maximum": 50000.0,
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "Esfuerzo efectivo de campo, para el OCR",
-      "title": "Sigma V0 Kpa"
-     }
-    },
-    "required": [
-     "e0",
-     "puntos"
-    ],
-    "title": "SolicitudConsolidacion",
-    "type": "object"
-   },
    "SolicitudCorteDirecto": {
     "additionalProperties": false,
     "properties": {
@@ -33494,6 +33774,38 @@
      "perdida_carga_m"
     ],
     "title": "SolicitudEnergia",
+    "type": "object"
+   },
+   "SolicitudEnvolvente": {
+    "additionalProperties": false,
+    "properties": {
+     "cohesion_nula_declarada": {
+      "description": "Solo con un ensayo: suelo granular, c′ = 0 declarado",
+      "title": "Cohesion Nula Declarada",
+      "type": "boolean"
+     },
+     "ensayos": {
+      "items": {
+       "$ref": "#/components/schemas/EnsayoFalla"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Ensayos",
+      "type": "array"
+     },
+     "fuente_datos": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Datos",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ensayos",
+     "cohesion_nula_declarada",
+     "fuente_datos"
+    ],
+    "title": "SolicitudEnvolvente",
     "type": "object"
    },
    "SolicitudEsfuerzos": {
@@ -36090,6 +36402,20 @@
    "SolicitudPerfil": {
     "additionalProperties": false,
     "properties": {
+     "altura_capilar_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 50.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Franja capilar saturada sobre el freático (u = −γw·(zw − z)); None: sin capilaridad",
+      "title": "Altura Capilar M"
+     },
      "estratos": {
       "items": {
        "$ref": "#/components/schemas/Estrato"
@@ -38653,6 +38979,89 @@
     "title": "SolicitudTransporte",
     "type": "object"
    },
+   "SolicitudTrayectoria": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_friccion_grados": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Angulo Friccion Grados",
+      "type": "number"
+     },
+     "cohesion_kn_m2": {
+      "maximum": 500.0,
+      "minimum": 0.0,
+      "title": "Cohesion Kn M2",
+      "type": "number"
+     },
+     "condicion": {
+      "enum": [
+       "drenado",
+       "no_drenado"
+      ],
+      "title": "Condicion",
+      "type": "string"
+     },
+     "esfuerzo_consolidacion_kn_m2": {
+      "description": "σ′3c isotrópico",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000.0,
+      "title": "Esfuerzo Consolidacion Kn M2",
+      "type": "number"
+     },
+     "fuente_datos": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Datos",
+      "type": "string"
+     },
+     "puntos": {
+      "default": 20,
+      "description": "Puntos de la trayectoria hasta la falla",
+      "maximum": 200.0,
+      "minimum": 2.0,
+      "title": "Puntos",
+      "type": "integer"
+     },
+     "skempton_a": {
+      "anyOf": [
+       {
+        "maximum": 3.0,
+        "minimum": -0.5,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "No drenado: A en falla (constante)",
+      "title": "Skempton A"
+     },
+     "skempton_b": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "No drenado: B (1 si está saturado)",
+      "title": "Skempton B"
+     }
+    },
+    "required": [
+     "condicion",
+     "esfuerzo_consolidacion_kn_m2",
+     "angulo_friccion_grados",
+     "cohesion_kn_m2",
+     "fuente_datos"
+    ],
+    "title": "SolicitudTrayectoria",
+    "type": "object"
+   },
    "SolicitudTriaxial": {
     "additionalProperties": false,
     "properties": {
@@ -39272,6 +39681,50 @@
      "fy_mpa"
     ],
     "title": "SolicitudZapata",
+    "type": "object"
+   },
+   "Subcapa": {
+    "additionalProperties": false,
+    "properties": {
+     "asentamiento_m": {
+      "title": "Asentamiento M",
+      "type": "number"
+     },
+     "esfuerzo_final_kn_m2": {
+      "title": "Esfuerzo Final Kn M2",
+      "type": "number"
+     },
+     "esfuerzo_inicial_kn_m2": {
+      "title": "Esfuerzo Inicial Kn M2",
+      "type": "number"
+     },
+     "preconsolidacion_kn_m2": {
+      "title": "Preconsolidacion Kn M2",
+      "type": "number"
+     },
+     "profundidad_media_m": {
+      "title": "Profundidad Media M",
+      "type": "number"
+     },
+     "tramo": {
+      "enum": [
+       "recompresion",
+       "virgen",
+       "ambos"
+      ],
+      "title": "Tramo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "profundidad_media_m",
+     "esfuerzo_inicial_kn_m2",
+     "preconsolidacion_kn_m2",
+     "esfuerzo_final_kn_m2",
+     "tramo",
+     "asentamiento_m"
+    ],
+    "title": "Subcapa",
     "type": "object"
    },
    "Superficie": {
@@ -48672,6 +49125,121 @@
     "title": "Apoyo",
     "type": "object"
    },
+   "motor_geopot__consolidacion__SolicitudConsolidacion": {
+    "additionalProperties": false,
+    "properties": {
+     "e0": {
+      "description": "Relación de vacíos inicial de la probeta",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10.0,
+      "title": "E0",
+      "type": "number"
+     },
+     "escalones_tiempo": {
+      "items": {
+       "$ref": "#/components/schemas/EscalonTiempo"
+      },
+      "maxItems": 20,
+      "title": "Escalones Tiempo",
+      "type": "array"
+     },
+     "id_muestra": {
+      "default": "",
+      "maxLength": 80,
+      "title": "Id Muestra",
+      "type": "string"
+     },
+     "puntos": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoCompresibilidad"
+      },
+      "maxItems": 40,
+      "minItems": 4,
+      "title": "Puntos",
+      "type": "array"
+     },
+     "puntos_tramo_virgen": {
+      "default": 3,
+      "description": "Últimos puntos de carga usados para Cc",
+      "maximum": 10.0,
+      "minimum": 2.0,
+      "title": "Puntos Tramo Virgen",
+      "type": "integer"
+     },
+     "sigma_v0_kpa": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 50000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Esfuerzo efectivo de campo, para el OCR",
+      "title": "Sigma V0 Kpa"
+     }
+    },
+    "required": [
+     "e0",
+     "puntos"
+    ],
+    "title": "SolicitudConsolidacion",
+    "type": "object"
+   },
+   "motor_geopot__schemas_salida__ResultadoConsolidacion": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorConsolidacion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoConsolidacion",
+    "type": "object"
+   },
    "motor_geotecnia__contrato_api__Apoyo": {
     "properties": {
      "asentamiento_mm": {
@@ -48690,6 +49258,307 @@
      "asentamiento_mm"
     ],
     "title": "Apoyo",
+    "type": "object"
+   },
+   "motor_suelos__consolidacion__ResultadoConsolidacion": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_drenaje_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Altura Drenaje M"
+     },
+     "asentamiento_por_curva_m": {
+      "description": "Caminando la curva e–log σ′ (camino independiente)",
+      "title": "Asentamiento Por Curva M",
+      "type": "number"
+     },
+     "asentamiento_primario_m": {
+      "title": "Asentamiento Primario M",
+      "type": "number"
+     },
+     "asentamiento_secundario_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Asentamiento Secundario M"
+     },
+     "asentamiento_total_m": {
+      "title": "Asentamiento Total M",
+      "type": "number"
+     },
+     "indice_vacios_final": {
+      "description": "Promedio ponderado al final de la primaria",
+      "title": "Indice Vacios Final",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_curva": {
+      "title": "Residuo Curva",
+      "type": "number"
+     },
+     "residuo_tiempo_maximo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residuo Tiempo Maximo"
+     },
+     "subcapas": {
+      "items": {
+       "$ref": "#/components/schemas/Subcapa"
+      },
+      "title": "Subcapas",
+      "type": "array"
+     },
+     "tiempo_50_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tiempo 50 S"
+     },
+     "tiempo_90_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tiempo 90 S"
+     },
+     "tiempo_95_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tiempo 95 S"
+     },
+     "tiempos": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoTiempo"
+      },
+      "title": "Tiempos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "subcapas",
+     "asentamiento_primario_m",
+     "asentamiento_por_curva_m",
+     "residuo_curva",
+     "indice_vacios_final",
+     "altura_drenaje_m",
+     "tiempo_50_s",
+     "tiempo_90_s",
+     "tiempo_95_s",
+     "tiempos",
+     "residuo_tiempo_maximo",
+     "asentamiento_secundario_m",
+     "asentamiento_total_m",
+     "pasos"
+    ],
+    "title": "ResultadoConsolidacion",
+    "type": "object"
+   },
+   "motor_suelos__consolidacion__SolicitudConsolidacion": {
+    "additionalProperties": false,
+    "properties": {
+     "coeficiente_consolidacion_m2_s": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.01,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "cv, para el tiempo",
+      "title": "Coeficiente Consolidacion M2 S"
+     },
+     "drenaje": {
+      "anyOf": [
+       {
+        "enum": [
+         "simple",
+         "doble"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Drenaje"
+     },
+     "esfuerzo_efectivo_inicial_superior_kn_m2": {
+      "description": "σ′0 en la cara superior",
+      "exclusiveMinimum": 0.0,
+      "maximum": 5000.0,
+      "title": "Esfuerzo Efectivo Inicial Superior Kn M2",
+      "type": "number"
+     },
+     "espesor_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 100.0,
+      "title": "Espesor M",
+      "type": "number"
+     },
+     "fuente_datos": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Datos",
+      "type": "string"
+     },
+     "incremento_inferior_kn_m2": {
+      "description": "Δσ en la cara inferior (lineal entre ambas)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 5000.0,
+      "title": "Incremento Inferior Kn M2",
+      "type": "number"
+     },
+     "incremento_superior_kn_m2": {
+      "description": "Δσ en la cara superior",
+      "exclusiveMinimum": 0.0,
+      "maximum": 5000.0,
+      "title": "Incremento Superior Kn M2",
+      "type": "number"
+     },
+     "indice_compresion": {
+      "description": "Cc",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10.0,
+      "title": "Indice Compresion",
+      "type": "number"
+     },
+     "indice_compresion_secundaria": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.5,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cα",
+      "title": "Indice Compresion Secundaria"
+     },
+     "indice_recompresion": {
+      "description": "Cr (o Cs)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 2.0,
+      "title": "Indice Recompresion",
+      "type": "number"
+     },
+     "indice_vacios_inicial": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 15.0,
+      "title": "Indice Vacios Inicial",
+      "type": "number"
+     },
+     "peso_especifico_sumergido_kn_m3": {
+      "description": "γ′ del estrato (variación de σ′0)",
+      "maximum": 20.0,
+      "minimum": 0.0,
+      "title": "Peso Especifico Sumergido Kn M3",
+      "type": "number"
+     },
+     "preconsolidacion": {
+      "description": "Cómo varía σ′p con la profundidad: OCR constante, o σ′p − σ′0 constante",
+      "enum": [
+       "constante_ocr",
+       "constante_diferencia"
+      ],
+      "title": "Preconsolidacion",
+      "type": "string"
+     },
+     "presion_preconsolidacion_superior_kn_m2": {
+      "description": "σ′p en la cara superior",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000.0,
+      "title": "Presion Preconsolidacion Superior Kn M2",
+      "type": "number"
+     },
+     "subcapas": {
+      "description": "Divisiones del estrato para el cálculo",
+      "maximum": 100.0,
+      "minimum": 1.0,
+      "title": "Subcapas",
+      "type": "integer"
+     },
+     "tiempo_servicio_s": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tiempo Servicio S"
+     },
+     "tiempos_s": {
+      "default": [],
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 30,
+      "title": "Tiempos S",
+      "type": "array"
+     }
+    },
+    "required": [
+     "espesor_m",
+     "subcapas",
+     "indice_vacios_inicial",
+     "indice_compresion",
+     "indice_recompresion",
+     "esfuerzo_efectivo_inicial_superior_kn_m2",
+     "peso_especifico_sumergido_kn_m3",
+     "presion_preconsolidacion_superior_kn_m2",
+     "preconsolidacion",
+     "incremento_superior_kn_m2",
+     "incremento_inferior_kn_m2",
+     "fuente_datos"
+    ],
+    "title": "SolicitudConsolidacion",
     "type": "object"
    },
    "motor_vias__diseno_geometrico__TipoVia": {
@@ -52745,7 +53614,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/SolicitudConsolidacion"
+        "$ref": "#/components/schemas/motor_geopot__consolidacion__SolicitudConsolidacion"
        }
       }
      },
@@ -52756,7 +53625,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoConsolidacion"
+         "$ref": "#/components/schemas/motor_geopot__schemas_salida__ResultadoConsolidacion"
         }
        }
       },
@@ -55115,6 +55984,47 @@
     ]
    }
   },
+  "/suelos/consolidacion": {
+   "post": {
+    "operationId": "endpoint_consolidacion_suelos_consolidacion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/motor_suelos__consolidacion__SolicitudConsolidacion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoConsolidacionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Asentamiento por consolidación (e–log σ′), tiempo de Terzaghi verificado con Crank-Nicolson y secundaria",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
   "/suelos/empuje-coulomb": {
    "post": {
     "operationId": "endpoint_coulomb_suelos_empuje_coulomb_post",
@@ -55192,6 +56102,47 @@
      }
     },
     "summary": "Empuje de Rankine activo, pasivo o en reposo por estratos, con agua, sobrecarga y grieta; verificado con Mohr-Coulomb",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
+  "/suelos/envolvente": {
+   "post": {
+    "operationId": "endpoint_envolvente_suelos_envolvente_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEnvolvente"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEnvolventeMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Envolvente de Mohr-Coulomb (c′, φ′) ajustada a varios ensayos de falla",
     "tags": [
      "Suelos"
     ]
@@ -55397,6 +56348,47 @@
      }
     },
     "summary": "Red de flujo 2D bajo tablestaca (Laplace): caudal, gradiente de salida, sifonamiento y levantamiento",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
+  "/suelos/trayectoria": {
+   "post": {
+    "operationId": "endpoint_trayectoria_suelos_trayectoria_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTrayectoria"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTrayectoriaMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Trayectoria de esfuerzos s′–t y p′–q de un triaxial drenado o no drenado (Skempton), con la falla en Mohr-Coulomb",
     "tags": [
      "Suelos"
     ]
@@ -59562,7 +60554,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/SolicitudConsolidacion"
+        "$ref": "#/components/schemas/motor_geopot__consolidacion__SolicitudConsolidacion"
        }
       }
      },
@@ -59573,7 +60565,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ResultadoConsolidacion"
+         "$ref": "#/components/schemas/motor_geopot__schemas_salida__ResultadoConsolidacion"
         }
        }
       },
@@ -61932,6 +62924,47 @@
     ]
    }
   },
+  "/v1/suelos/consolidacion": {
+   "post": {
+    "operationId": "endpoint_consolidacion_v1_suelos_consolidacion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/motor_suelos__consolidacion__SolicitudConsolidacion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoConsolidacionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Asentamiento por consolidación (e–log σ′), tiempo de Terzaghi verificado con Crank-Nicolson y secundaria",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
   "/v1/suelos/empuje-coulomb": {
    "post": {
     "operationId": "endpoint_coulomb_v1_suelos_empuje_coulomb_post",
@@ -62009,6 +63042,47 @@
      }
     },
     "summary": "Empuje de Rankine activo, pasivo o en reposo por estratos, con agua, sobrecarga y grieta; verificado con Mohr-Coulomb",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
+  "/v1/suelos/envolvente": {
+   "post": {
+    "operationId": "endpoint_envolvente_v1_suelos_envolvente_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEnvolvente"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEnvolventeMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Envolvente de Mohr-Coulomb (c′, φ′) ajustada a varios ensayos de falla",
     "tags": [
      "Suelos"
     ]
@@ -62214,6 +63288,47 @@
      }
     },
     "summary": "Red de flujo 2D bajo tablestaca (Laplace): caudal, gradiente de salida, sifonamiento y levantamiento",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
+  "/v1/suelos/trayectoria": {
+   "post": {
+    "operationId": "endpoint_trayectoria_v1_suelos_trayectoria_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTrayectoria"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTrayectoriaMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Trayectoria de esfuerzos s′–t y p′–q de un triaxial drenado o no drenado (Skempton), con la falla en Mohr-Coulomb",
     "tags": [
      "Suelos"
     ]
