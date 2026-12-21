@@ -95,7 +95,13 @@ def ldc_mm(dia: str, fc: float, fy: float) -> float:
 
 
 def _traslapo_mm(dias: tuple[str, ...], fc: float, fy: float) -> float:
-    return max(_fig.traslapo_traccion_mm(d, fc, fy, "B") for d in dias)
+    """Traslapo clase B en tracción. Entre barras de diámetro distinto, C.12.15.3: el mayor entre ℓd de la barra mayor y
+    el traslapo de la menor (antes se tomaba 1,3·ℓd de la mayor, #1300)."""
+    if len(set(dias)) == 1:
+        return _fig.traslapo_traccion_mm(dias[0], fc, fy, "B")
+    mayor = max(dias, key=_fig._db)
+    menor = min(dias, key=_fig._db)
+    return max(_fig.longitud_desarrollo_traccion_mm(mayor, fc, fy), _fig.traslapo_traccion_mm(menor, fc, fy, "B"))
 
 
 def inicio_traslapo_mm(nivel: str, hp_mm: float) -> float:
@@ -103,10 +109,28 @@ def inicio_traslapo_mm(nivel: str, hp_mm: float) -> float:
     return hp_mm / 4.0 if nivel == "DES" else 0.0
 
 
-def _verificar_mitad_central(nivel: str, hp_mm: float, lap_mm: float, piso: int, dia: str) -> None:
-    if nivel == "DES" and lap_mm > hp_mm / 2.0 + 1e-9:
-        raise ValueError(f"C.21.6.3.2: el traslapo de la barra #{dia} ({lap_mm:.0f} mm) no cabe en la mitad central del piso "
+class TraslapoNoCabe(ValueError):
+    """Abstención de C.21.6.3.2 con sus números, para el diagnóstico accionable (#1300)."""
+
+    def __init__(self, piso: int, dias: tuple[str, ...], lap_mm: float, hp_mm: float):
+        self.piso, self.dias, self.lap_mm, self.hp_mm = piso, tuple(dias), lap_mm, hp_mm
+        self.dia = max(dias, key=_fig._db)                 # la barra mayor gobierna (C.12.15.3)
+        barras = " con #".join(dict.fromkeys(dias))
+        super().__init__(f"C.21.6.3.2: el traslapo de la barra #{barras} ({lap_mm:.0f} mm) no cabe en la mitad central del piso "
                          f"{piso} (hp/2 = {hp_mm / 2:.0f} mm); use empalme mecánico (C.21.1.6) o una barra menor")
+
+
+class ArranqueNoCabe(ValueError):
+    def __init__(self, dia: str, altura_mm: float, minima_mm: float, ldh_mm: float, ldc_mm: float):
+        self.dia, self.altura_mm, self.minima_mm = dia, altura_mm, minima_mm
+        super().__init__(f"La cimentación de {altura_mm:.0f} mm no desarrolla el arranque #{dia}: exige "
+                         f"{minima_mm:.0f} mm (ℓdh = {ldh_mm:.0f} mm por C.12.5, ℓdc = {ldc_mm:.0f} mm por C.12.3.2 en el "
+                         "tramo recto, más 75 mm de recubrimiento, C.7.7.1)")
+
+
+def _verificar_mitad_central(nivel: str, hp_mm: float, lap_mm: float, piso: int, dias: tuple[str, ...]) -> None:
+    if nivel == "DES" and lap_mm > hp_mm / 2.0 + 1e-9:
+        raise TraslapoNoCabe(piso, dias, lap_mm, hp_mm)
 
 
 def arranque(p: _dp.ProyectoPortico, piso1, fc_mpa: float, altura_cimentacion_mm: Optional[float]) -> Arranque:
@@ -119,13 +143,11 @@ def arranque(p: _dp.ProyectoPortico, piso1, fc_mpa: float, altura_cimentacion_mm
     emb_req = max(ldh, ldc + radio_mas_db)
     h_min = emb_req + REC_CONTRA_SUELO_MM
     if altura_cimentacion_mm is not None and altura_cimentacion_mm + 1e-9 < h_min:
-        raise ValueError(f"La cimentación de {altura_cimentacion_mm:.0f} mm no desarrolla el arranque #{dc.dia}: exige "
-                         f"{h_min:.0f} mm (ℓdh = {ldh:.0f} mm por C.12.5, ℓdc = {ldc:.0f} mm por C.12.3.2 en el tramo recto, "
-                         f"más 75 mm de recubrimiento, C.7.7.1)")
+        raise ArranqueNoCabe(dc.dia, altura_cimentacion_mm, h_min, ldh, ldc)
     emb = (altura_cimentacion_mm if altura_cimentacion_mm is not None else h_min) - REC_CONTRA_SUELO_MM
     hp = p.alturas_piso_m[0] * 1000.0
     lap = _fig.traslapo_traccion_mm(dc.dia, fc_mpa, p.fy_mpa, "B")
-    _verificar_mitad_central(dc.nivel, hp, lap, 1, dc.dia)
+    _verificar_mitad_central(dc.nivel, hp, lap, 1, (dc.dia,))
     return Arranque(barra=dc.dia, embebido_mm=emb, ldh_mm=ldh, ldc_mm=ldc, tramo_recto_mm=emb - radio_mas_db,
                     altura_minima_cimentacion_mm=h_min, altura_cimentacion_mm=altura_cimentacion_mm,
                     proyeccion_mm=inicio_traslapo_mm(dc.nivel, hp) + lap)
@@ -161,7 +183,7 @@ def cartilla(p: _dp.ProyectoPortico, pisos, fc_mpa: float, altura_cimentacion_mm
             arriba = pisos[j + 1].columna
             hp_sup = p.alturas_piso_m[j + 1] * 1000.0
             lap = _traslapo_mm((dc.dia, arriba.dia), fc_mpa, p.fy_mpa)
-            _verificar_mitad_central(arriba.nivel, hp_sup, lap, k + 1, dc.dia)
+            _verificar_mitad_central(arriba.nivel, hp_sup, lap, k + 1, (dc.dia, arriba.dia))
             fig_l = _fig.barra_recta(dc.dia, (hp - z0 + inicio_traslapo_mm(arriba.nivel, hp_sup) + lap) / 1000.0)
             norma_l = "C.12.15.1, C.21.6.3.2"
         else:
