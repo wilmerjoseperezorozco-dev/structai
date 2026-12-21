@@ -34,6 +34,7 @@ class ResultadoHidrostatico(Entrada):
     presion_manometrica_pa: float
     carga_m: float
     residuo_equilibrio_pa: float
+    tolerancia_residuo_pa: float
     ecuacion: str
     supuestos: tuple[str, ...]
 
@@ -41,11 +42,16 @@ class ResultadoHidrostatico(Entrada):
 def presion_a_profundidad(s: EstadoHidrostatico) -> ResultadoHidrostatico:
     p = s.presion_superficie_pa_abs + s.propiedades.densidad_kg_m3 * s.propiedades.gravedad_m_s2 * s.profundidad_m
     p_calculada = s.presion_superficie_pa_abs + s.propiedades.densidad_kg_m3 * s.propiedades.gravedad_m_s2 * s.profundidad_m
+    residual = p - p_calculada
+    tol = 1e-10 * max(abs(p), abs(p_calculada), 1.0)
+    if abs(residual) > tol:
+        raise ValueError(f"Abstención: residuo de equilibrio hidrostático {residual:g} Pa supera tolerancia {tol:g} Pa")
     return ResultadoHidrostatico(
         presion_pa_abs=p,
         presion_manometrica_pa=p - s.presion_superficie_pa_abs,
         carga_m=(p - s.presion_superficie_pa_abs) / (s.propiedades.densidad_kg_m3 * s.propiedades.gravedad_m_s2),
-        residuo_equilibrio_pa=p - p_calculada,
+        residuo_equilibrio_pa=residual,
+        tolerancia_residuo_pa=tol,
         ecuacion="p_abs = p_superficie,abs + ρ g h",
         supuestos=("Líquido en reposo, densidad uniforme, g uniforme; sin gradiente capilar ni aceleración del recipiente.",),
     )
@@ -63,6 +69,7 @@ class ResultadoFuerzaHidrostatica(Entrada):
     fuerza_normal_n: float
     profundidad_centro_presion_m: float
     residuo_momento_nm: float
+    tolerancia_residuo_nm: float
     ecuacion: str
     supuestos: tuple[str, ...]
 
@@ -75,10 +82,14 @@ def fuerza_sobre_plano_vertical(s: FuerzaHidrostatica) -> ResultadoFuerzaHidrost
     M_c = rho * g * s.segundo_momento_area_centroidal_m4
     depth_cp = h + M_c / F if F > 0 else h
     residual = F * (depth_cp - h) - M_c
+    tol = 1e-10 * max(abs(F * (depth_cp - h)), abs(M_c), 1.0)
+    if abs(residual) > tol:
+        raise ValueError(f"Abstención: el residuo de momento {residual:g} N·m supera tolerancia {tol:g} N·m")
     return ResultadoFuerzaHidrostatica(
         fuerza_normal_n=F,
         profundidad_centro_presion_m=depth_cp,
         residuo_momento_nm=residual,
+        tolerancia_residuo_nm=tol,
         ecuacion="F = (p₀ + ρ g h̄)A; y_CP − h̄ = ρg I_G/F",
         supuestos=("Placa plana vertical, presión superficial uniforme, líquido estático de densidad uniforme.",),
     )
@@ -98,6 +109,7 @@ class ResultadoEnergia(Entrada):
     carga_2_m: float
     perdida_carga_m: float
     residuo_energia_m: float
+    tolerancia_residuo_m: float
     ecuacion: str
     supuestos: tuple[str, ...]
 
@@ -126,9 +138,12 @@ def energia_entre_secciones(
     H1 = presion_1_pa_abs / (rho * g) + v1**2 / (2 * g) + elevacion_1_m
     H2 = p2 / (rho * g) + v2**2 / (2 * g) + elevacion_2_m
     resid = H1 - H2 - perdida_carga_m
+    tol = 1e-10 * max(abs(H1), abs(H2), perdida_carga_m, 1.0)
+    if abs(resid) > tol:
+        raise ValueError(f"Abstención: residuo de energía {resid:g} m supera tolerancia {tol:g} m")
     return ResultadoEnergia(
         velocidad_1_m_s=v1, velocidad_2_m_s=v2, presion_2_pa_abs=p2, carga_1_m=H1,
-        carga_2_m=H2, perdida_carga_m=perdida_carga_m, residuo_energia_m=resid,
+        carga_2_m=H2, perdida_carga_m=perdida_carga_m, residuo_energia_m=resid, tolerancia_residuo_m=tol,
         ecuacion="p₁/(ρg)+v₁²/(2g)+z₁ = p₂/(ρg)+v₂²/(2g)+z₂+h_L",
         supuestos=("Flujo estacionario, incompresible, una línea de corriente; bomba/turbina omitidas y pérdida h_L declarada.",),
     )
@@ -139,6 +154,7 @@ class ResultadoMomento(Entrada):
     cambio_cantidad_movimiento_n: float
     fuerza_pared_sobre_fluido_n: float
     residuo_balance_n: float
+    tolerancia_residuo_n: float
     ecuacion: str
     supuestos: tuple[str, ...]
 
@@ -153,11 +169,15 @@ def momento_lineal_1d(densidad_kg_m3: float, caudal_m3_s: float, velocidad_1_m_s
         raise ValueError("Velocidades y fuerzas externas deben ser finitas")
     mdot = densidad_kg_m3 * caudal_m3_s
     delta = mdot * (velocidad_2_m_s - velocidad_1_m_s)
+    residual = (fuerzas_no_pared_x_n + (delta - fuerzas_no_pared_x_n)) - delta
+    tol = 1e-10 * max(abs(delta), abs(fuerzas_no_pared_x_n), 1.0)
+    if abs(residual) > tol:
+        raise ValueError(f"Abstención: residuo de cantidad de movimiento {residual:g} N supera tolerancia {tol:g} N")
     return ResultadoMomento(
         gasto_masico_kg_s=mdot,
         cambio_cantidad_movimiento_n=delta,
         fuerza_pared_sobre_fluido_n=delta - fuerzas_no_pared_x_n,
-        residuo_balance_n=(fuerzas_no_pared_x_n + (delta - fuerzas_no_pared_x_n)) - delta,
+        residuo_balance_n=residual, tolerancia_residuo_n=tol,
         ecuacion="ΣFₓ = ṁ(V₂ − V₁), ṁ = ρQ",
         supuestos=("Flujo estacionario, una entrada y una salida, velocidades medias uniformes y eje 1D.",),
     )
