@@ -434,9 +434,9 @@
    "normas": [
     "Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi)"
    ],
-   "estado": "sin endpoint",
-   "endpoints": 0,
-   "endpoints_con_salida_declarada": 0,
+   "estado": "con endpoint",
+   "endpoints": 2,
+   "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
    "pruebas": 9,
    "despliegue_verificado": false,

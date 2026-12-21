@@ -1,5 +1,46 @@
 # motor-suelos — F1 (#1243)
 
+<!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
+
+## Mecánica de suelos (relaciones de fase y esfuerzos efectivos)
+
+Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, natural, saturado y sumergido desde Gs, e y w, verificados con el diagrama de fases; perfil 1D de esfuerzo total, presión de poros y esfuerzo efectivo en estratos con nivel freático, verificado con pesos unitarios efectivos y con la suma de γᵢhᵢ en la base.
+
+| Ficha | |
+|---|---|
+| Estado | **con endpoint, despliegue sin verificar** |
+| Normas y métodos | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi) |
+| Endpoints | 2 (2 con salida declarada) |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 9 funciones en 1 archivos |
+| En el CI (job `test-motores`) | sí |
+| Despliegue en producción | sin atestar |
+
+### Endpoints
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/suelos/fases` | EntradaFases | ResultadoFasesMotor | Relaciones de fase (n, S, γd, γ, γsat, γ′) desde Gs, e y w, verificadas con el diagrama de fases |
+| POST | `/suelos/perfil` | SolicitudPerfil | ResultadoPerfilMotor | Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática |
+
+Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
+
+### Límites conocidos
+
+- Tres fases sin aire ocluido; Gs, e, w y los pesos unitarios los declara el usuario con su fuente (no reemplaza ensayos).
+- Condición hidrostática sin flujo ni capilaridad; permeabilidad, redes de flujo y consolidación quedan para F2 y F3.
+
+### Cómo correr las pruebas
+
+```bash
+cd packages/motor-suelos
+pytest tests/ -q
+```
+
+Resultado de apoyo al diseño: orienta y no autoriza. La responsabilidad del diseño es del ingeniero (Ley 400 de 1997).
+
+<!-- ficha-catalogo:fin -->
+
 Paquete determinista independiente para relaciones de fase y perfil 1D de esfuerzo vertical total `σv`, presión de poros hidrostática `u` y esfuerzo efectivo `σ′`. Todas las propiedades del suelo y del agua se reciben declaradas, con identificador de fuente; los valores se expresan en SI (m, kN/m³ y kPa = kN/m²). Los modelos prohíben campos extra y NaN/inf.
 
 ## Dominio de validez de F1
