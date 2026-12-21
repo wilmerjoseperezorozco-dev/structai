@@ -28,6 +28,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from .numeros import es_finito, _sin_booleanos
 from .ancho_efectivo import E_ACERO_MPA, MU_ACERO
 from .seccion import GeometriaC, propiedades_brutas
 
@@ -77,13 +78,14 @@ def _kphi_fg(a: PropiedadesAleta, L: float) -> float:
     return (math.pi / L) ** 2 * (a.Af * (d * d * r * r - 2 * a.yo * d * r + a.hx ** 2 + a.yo ** 2) + a.Ixf + a.Iyf)
 
 
+@_sin_booleanos
 def factor_beta_flexion(L: float, Lm: float, M1_sobre_M2: float | None) -> float:
     """F.4.3.3-38: 1,0 ≤ 1 + 0,4·(L/Lm)^0,7·(1 − M1/M2)^0,7 ≤ 1,3. M1/M2 > 0 en curvatura sencilla y < 0 en doble
     (#436: el signo se cotejó con la página impresa; con momento uniforme, M1/M2 = +1, no hay beneficio).
     Sin M1/M2 se toma 1,0, el valor conservador que la norma permite."""
     if M1_sobre_M2 is None:
         return 1.0
-    if not (math.isfinite(M1_sobre_M2) and -1.0 <= M1_sobre_M2 <= 1.0):
+    if not (es_finito(M1_sobre_M2) and -1.0 <= M1_sobre_M2 <= 1.0):
         raise ValueError(f"M1/M2 = {M1_sobre_M2} fuera de [−1, 1] (F.4.3.3-38).")
     return min(1.3, max(1.0, 1 + 0.4 * (L / Lm) ** 0.7 * (1 - M1_sobre_M2) ** 0.7))
 
@@ -103,16 +105,17 @@ class ResultadoDistorsional:
 
 
 def _validar(Lm: float, kphi: float, Fy: float) -> None:
-    if not (Lm > 0 and math.isfinite(Lm)):
+    if not (Lm > 0 and es_finito(Lm)):
         raise ValueError(f"Lm = {Lm} inválido: distancia positiva entre restricciones al pandeo distorsional "
                          "(NSR-10 F.4.3.3.1.4(a)).")
-    if not (kphi >= 0 and math.isfinite(kphi)):
+    if not (kphi >= 0 and es_finito(kphi)):
         raise ValueError(f"kφ = {kphi} inválido: rigidez rotacional ≥ 0, cero si la aleta no está restringida "
                          "(NSR-10 F.4.3.3.1.4(b)).")
-    if not (Fy > 0 and math.isfinite(Fy)):
+    if not (Fy > 0 and es_finito(Fy)):
         raise ValueError(f"Fy = {Fy} inválido (NSR-10 F.4.1.6.1).")
 
 
+@_sin_booleanos
 def distorsional_flexion_c(g: GeometriaC, Fy: float, Lm: float, kphi: float = 0.0,
                            E: float = E_ACERO_MPA, mu: float = MU_ACERO,
                            M1_sobre_M2: float | None = None) -> ResultadoDistorsional:
@@ -160,6 +163,7 @@ def distorsional_flexion_c(g: GeometriaC, Fy: float, Lm: float, kphi: float = 0.
                                             "Kphi_wg": kwg, "xi_web": xi})
 
 
+@_sin_booleanos
 def distorsional_compresion_c(g: GeometriaC, Fy: float, Lm: float, kphi: float = 0.0,
                               E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> ResultadoDistorsional:
     """Pn distorsional de una C en compresión: Fd por F.4.3.4-21 a -24; Pn por F.4.3.4-12/-13 con Py = Ag·Fy."""
