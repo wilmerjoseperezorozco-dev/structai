@@ -9,6 +9,7 @@ Cada fase reporta su tiempo, para medir el flujo completo con el mismo protocolo
 """
 from __future__ import annotations
 
+import dataclasses
 import time
 from typing import Annotated, List, Literal, Optional
 
@@ -19,6 +20,7 @@ from . import diseno_portico as _dp
 from . import diseno_por_pisos as pp
 from . import cartilla_portico as cart
 from . import bastones_viga as bast
+from . import remediacion as _rem
 from .contrato_por_pisos import SolicitudPorPisos, ValorPorPisos
 from . import diseno_integral as _di
 from .diseno_inverso import FC_MPA_POR_CALIDAD
@@ -40,6 +42,8 @@ class SolicitudPuntaAPunta(SolicitudPorPisos):
         description="Longitudes de barra que se pueden comprar (6, 9 y 12 m son usuales, no fijadas por la norma)")
     precio_acero_cop_kg: Optional[float] = Field(None, gt=0, le=50000.0,
                                                  description="Si se da, se valora la compra del despiece")
+    remediar: bool = Field(True, description="Si el flujo se abstiene, calcular qué cambiar (columna mínima, f'c, barra, "
+                                             "altura de cimentación) y buscar una sección verificada (#1300)")
     bastones: bool = Field(True, description="Cortar el refuerzo de vigas por la envolvente de momentos (#1294); False "
                                              "deja todas las barras corridas")
     altura_cimentacion_mm: Optional[float] = Field(
@@ -151,6 +155,27 @@ class CorteVigaPiso(_Valor):
     kg_con_bastones: float
 
 
+class DespiecePiso(_Valor):
+    piso: int
+    despiece: _desp.ValorDespiece
+
+
+class RemedioAbstencion(_Valor):
+    fase: Fase
+    causa: str
+    piso: Optional[int] = Field(description="Piso (1 = el de abajo); None si aplica a todo el pórtico")
+    parametro: str = Field(description="Qué cambiar: columna_mm, seccion_uniforme, fc_mpa, barra_viga, barra_columna, "
+                                       "empalme, altura_cimentacion_mm, deriva, q_estabilidad")
+    unidad: str
+    valor_actual: Optional[float]
+    valor_sugerido: Optional[float]
+    verificado: bool = Field(description="True si se volvió a correr el cálculo con el cambio y cumple; False si es una "
+                                         "cota cerrada que deja fijo lo demás")
+    numeral: str
+    mensaje: str
+    seccion_mm: Optional[List[float]] = Field(None, description="[columna, b de viga, h de viga] de la sección verificada")
+
+
 class ValorPuntaAPunta(_Valor):
     completo: bool = Field(description="True solo si las cuatro fases terminaron")
     fase_detenida: Optional[Fase] = Field(description="Primera fase que se abstuvo; None si el flujo terminó")
@@ -164,12 +189,44 @@ class ValorPuntaAPunta(_Valor):
     cortes_vigas: List[CorteVigaPiso] = Field(description="Continuidad mínima, bastones y verificación por nivel (#1294)")
     nudos: List[NudoVerificado] = Field(description="Verificación y refuerzo de cada nudo viga–columna (DES y DMO)")
     kg_cartilla: float = Field(ge=0, description="Peso de las barras cortadas según la cartilla (sin desperdicio)")
-    despiece: Optional[_desp.ValorDespiece]
+    despiece: Optional[_desp.ValorDespiece] = Field(description="Compra del proyecto completo, si cabe en un solo despiece")
+    despiece_por_piso: List[DespiecePiso] = Field(description="Compra por etapa (piso) cuando el proyecto completo pasa los "
+                                                              "topes del despiece; vacío si `despiece` existe")
+    kg_comprados: Optional[float] = Field(description="Acero comprado (ILP), sumado sobre las etapas")
+    remedios: List[RemedioAbstencion] = Field(description="Qué cambiar para que el flujo no se abstenga (#1300)")
     duracion_s: float = Field(ge=0, description="Tiempo de reloj del flujo completo")
 
 
 class ResultadoPuntaAPunta(ResultadoMotor):
     valor: ValorPuntaAPunta
+
+
+def _cabe_en_un_despiece(renglones) -> bool:
+    return (sum(r.cantidad for r in renglones) <= _desp.MAX_PIEZAS_TOTALES
+            and len(_grupos(renglones)) <= _desp.MAX_GRUPOS)
+
+
+def _grupos(renglones) -> list:
+    """Agrupa por (barra, longitud de corte) y parte los grupos en lotes del tope por grupo del despiece."""
+    tope = _desp.GrupoBarras.model_fields["cantidad"].metadata
+    tope = min(m.le for m in tope if getattr(m, "le", None) is not None)
+    acum: dict[tuple[str, float], int] = {}
+    for r in renglones:
+        clave = (r.barra, round(r.longitud_corte_m, 3))
+        acum[clave] = acum.get(clave, 0) + r.cantidad
+    out = []
+    for (b, L), c in sorted(acum.items()):
+        while c > 0:
+            out.append(_desp.GrupoBarras(barra=b, largo_m=L, cantidad=min(c, tope)))
+            c -= tope
+    return out
+
+
+def _despiece(renglones, s, p):
+    sd = _desp.SolicitudDespiece(barras=_grupos(renglones), longitudes_comerciales_m=s.longitudes_comerciales_m,
+                                 fc_mpa=FC_MPA_POR_CALIDAD[p.calidad_concreto], fy_mpa=p.fy_mpa,
+                                 precio_acero_cop_kg=s.precio_acero_cop_kg)
+    return _desp.despiece_contrato(sd).valor
 
 
 def _cargas(modelo, caso) -> list[tuple[float, float, float, float, float]]:
@@ -261,6 +318,10 @@ def punta_a_punta_contrato(s: SolicitudPuntaAPunta) -> ResultadoPuntaAPunta:
     _marcar("diseno_por_pisos", t, None if ev is not None and ev.factible else
             "ninguna asignación de la biblioteca cumple (ver por_pisos y las advertencias)")
     analisis, vigas, cols, renglones, despiece, arr, nudos, cortes = None, [], [], [], None, None, [], []
+    por_piso: list[DespiecePiso] = []
+    remedios: list = []
+    if detenida is not None and s.remediar:
+        remedios = _rem.remediar_diseno(p, s.columnas_mm, s.bases_mm, s.alturas_viga_mm)
     # 2. análisis del pórtico final con equilibrio global
     if detenida is None:
         t = time.perf_counter()
@@ -294,19 +355,17 @@ def punta_a_punta_contrato(s: SolicitudPuntaAPunta) -> ResultadoPuntaAPunta:
         except ValueError as e:
             renglones = []
             _marcar("cartilla", t, str(e))
+            if s.remediar:
+                remedios = _rem.remediar_cartilla(e, p, ev.pisos, fc)
     # 4. despiece
     if detenida is None:
         t = time.perf_counter()
-        grupos: dict[tuple[str, float], int] = {}
-        for r in renglones:
-            clave = (r.barra, round(r.longitud_corte_m, 3))
-            grupos[clave] = grupos.get(clave, 0) + r.cantidad
         try:
-            sd = _desp.SolicitudDespiece(
-                barras=[_desp.GrupoBarras(barra=b, largo_m=L, cantidad=c) for (b, L), c in sorted(grupos.items())],
-                longitudes_comerciales_m=s.longitudes_comerciales_m, fc_mpa=FC_MPA_POR_CALIDAD[p.calidad_concreto],
-                fy_mpa=p.fy_mpa, precio_acero_cop_kg=s.precio_acero_cop_kg)
-            despiece = _desp.despiece_contrato(sd).valor
+            if _cabe_en_un_despiece(renglones):
+                despiece = _despiece(renglones, s, p)
+            else:                       # compra por etapa: cada piso con sus columnas, su viga y su nudo (y los arranques)
+                por_piso = [DespiecePiso(piso=k, despiece=_despiece([r for r in renglones if r.piso == k], s, p))
+                            for k in sorted({r.piso for r in renglones})]
             _marcar("despiece", t)
         except ValueError as e:     # incluye la validación de pydantic (p. ej. una barra #14 o #18) y los topes de piezas
             _marcar("despiece", t, str(e).splitlines()[0])
@@ -316,7 +375,10 @@ def punta_a_punta_contrato(s: SolicitudPuntaAPunta) -> ResultadoPuntaAPunta:
     valor = ValorPuntaAPunta(
         completo=detenida is None, fase_detenida=detenida, fases=[estados[f] for f in FASES], por_pisos=rpp.valor,
         analisis=analisis, refuerzo_vigas=vigas, refuerzo_columnas=cols, cartilla=cartilla_t, arranque=arr, cortes_vigas=cortes, nudos=nudos,
-        kg_cartilla=sum(r.kg for r in cartilla_t), despiece=despiece, duracion_s=time.perf_counter() - t0)
+        kg_cartilla=sum(r.kg for r in cartilla_t), despiece=despiece, despiece_por_piso=por_piso,
+        kg_comprados=(despiece.kg_comprados_ilp if despiece is not None else
+                      sum(d.despiece.kg_comprados_ilp for d in por_piso) if por_piso else None),
+        remedios=[RemedioAbstencion(**dataclasses.asdict(r)) for r in remedios], duracion_s=time.perf_counter() - t0)
     adv = list(rpp.advertencias)
     if detenida is not None:
         adv.append(f"El flujo se detuvo en la fase «{detenida}»: {estados[detenida].motivo}. Las fases siguientes no se "
@@ -325,6 +387,9 @@ def punta_a_punta_contrato(s: SolicitudPuntaAPunta) -> ResultadoPuntaAPunta:
         adv.append(("Las vigas llevan bastones cortados por la envolvente de momentos; " if s.bastones else
                     "La cartilla usa barras corridas en las vigas (sin bastones); ") +
                    "no incluye el refuerzo de la cimentación ni el de la losa: revísela contra el plano antes de figurar.")
+        if por_piso:
+            adv.append(f"El proyecto pasa los topes de un solo despiece ({_desp.MAX_PIEZAS_TOTALES} barras): la compra se "
+                       "optimizó por etapa (piso). Se pierde el aprovechamiento de retazos entre pisos.")
         if s.altura_cimentacion_mm is None and arr is not None:
             adv.append(f"No se declaró la altura de la cimentación: los arranques se figuraron con la mínima que los desarrolla "
                        f"({arr.altura_minima_cimentacion_mm:.0f} mm). Declárela para verificarla.")

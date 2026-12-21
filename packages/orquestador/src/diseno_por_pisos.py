@@ -63,6 +63,13 @@ SUPUESTOS = (
 ) + _di.SUPUESTOS[2:]
 
 
+# Causas de descarte de una viga candidata en el diseño del piso (#1300); el diagnóstico las lee del motivo
+RECHAZO_ANCLAJE = "anclaje de la viga en el nudo exterior (C.21.7.5.1 / C.12.5)"
+RECHAZO_NUDO_CORTANTE = "cortante del nudo (C.21.7.4.1)"
+RECHAZO_COLUMNA = "columna (flexocompresión o columna fuerte–viga débil, C.21.6.2)"
+RECHAZO_NUDO_REFUERZO = "refuerzo transversal del nudo (C.21.7.3 / C.11.10.2)"
+
+
 @dataclass(frozen=True)
 class Seccion:
     c: float
@@ -307,25 +314,32 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
             cv_sup = None
             continue
         mejor = None
+        rechazos: list[str] = []      # por qué se descartó cada viga candidata (#1300: diagnóstico accionable)
         for c_viga, dv in baratos:
             if not _di.anclaje_nudo(cap, dv, s.c, mat, p.recubrimiento_mm):      # C.21.7.5.1 / C.12.5 (#516)
+                rechazos.append(RECHAZO_ANCLAJE)
                 continue
             if cap == "DES" and _di.nudos_des(dv, s.c, mat, max(p.alturas_piso_m), nx) > 1.0:   # #418, nudo en la cabeza del piso j
+                rechazos.append(RECHAZO_NUDO_CORTANTE)
                 continue
             mneg, mpos = _di._mn_viga(dv, mat)
             cols = _col.disenar_columna(s.c, s.c, dem_c, cap, mat, recubrimiento=p.recubrimiento_mm,
                                         mnb_int=mneg + mpos, mnb_ext=max(mneg, mpos), cv_sup=cv_sup)
             if not cols:
+                rechazos.append(RECHAZO_COLUMNA)
                 continue
             opciones = [(_costo_col_piso(p, x, s.c, nx, j, jn), x, jn) for x in cols
                         if (jn := _di._juegos_nudo(cap, x, dv, mat, p.recubrimiento_mm)) is not None]   # C.21.7.3 / C.11.10.2
             if not opciones:
+                rechazos.append(RECHAZO_NUDO_REFUERZO)
                 continue
             c_col, dc, jn = min(opciones, key=lambda t: t[0])
             if mejor is None or c_viga + c_col < mejor[0]:
                 mejor = (c_viga + c_col, c_viga, c_col, dv, dc, jn)
         if mejor is None:
-            resultados[j] = ResultadoPiso(**base, motivo="sin diseño de columna (o columna fuerte–viga débil)")
+            causas = ", ".join(dict.fromkeys(rechazos))
+            resultados[j] = ResultadoPiso(**base, motivo="sin diseño de columna (o columna fuerte–viga débil)"
+                                          + (f": {causas}" if causas else ""))
             cv_sup = None
             continue
         _t, c_viga, c_col, dv, dc, jn = mejor

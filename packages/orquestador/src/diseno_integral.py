@@ -204,17 +204,21 @@ def chequeos_nudo_des(dv, c: float, mat, h_max_m: float, nx: int) -> list:
     dd = _dv._d(dv.h, dv.dia, dv.estribo_dia, 40.0)
     mpr = [_dv._mn_nominal(x, dv.b, dd, mat.fc, _nudo.FACTOR_FY_PROBABLE * mat.fy)[0] for x in (as_neg, as_pos)]
     out = []
-    casos = [("ext", "otro")]
+    # #1300: γ sale de la geometría (C.21.7.4.1, regla de ¾ de la cara). En el pórtico plano llegan vigas por las caras
+    # paralelas: una en el nudo exterior, dos opuestas en el interior; las ortogonales no se conocen (lado seguro). Antes se
+    # pasaba solo una etiqueta, que el motor ignora sin `vigas` (#559 N-03): todo nudo interior quedaba con γ = 1,0.
+    casos = [("ext", _nudo.VigasNudo(paralela_1=dv.b))]
     if nx > 2:
-        casos.append(("int", "tres_caras_o_dos_opuestas" if dv.b >= 0.75 * c else "otro"))
-    for tipo, conf in casos:
+        casos.append(("int", _nudo.VigasNudo(paralela_1=dv.b, paralela_2=dv.b)))
+    for tipo, vigas in casos:
+        conf = _nudo.caras_confinadas(c, c, vigas).confinamiento
         if tipo == "int":
             vcol = (mpr[0] + mpr[1]) / h_max_m * 1000 if VCOL_COMPATIBLE else 0.0
-            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, confinamiento=conf,
+            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, vigas=vigas,
                                     as_neg_izq=as_neg, as_pos_izq=as_pos, as_neg_der=as_neg, as_pos_der=as_pos, vcol_n=vcol)
         else:
             vcol = max(mpr) / h_max_m * 1000 if VCOL_COMPATIBLE else 0.0
-            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, confinamiento=conf,
+            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, vigas=vigas,
                                     as_neg_izq=as_neg, as_pos_izq=as_pos, vcol_n=vcol)
         out.append((tipo, conf, r))
     return out
