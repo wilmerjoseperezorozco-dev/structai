@@ -15923,7 +15923,7 @@
     "additionalProperties": false,
     "properties": {
      "busqueda_completa": {
-      "description": "True si la cota del MILP cerró antes del tiempo y de las iteraciones; aun así NO demuestra el óptimo global",
+      "description": "True si la cota del MILP cerró antes del presupuesto, del tiempo y de las iteraciones; aun así NO demuestra el óptimo global",
       "title": "Busqueda Completa",
       "type": "boolean"
      },
@@ -15942,8 +15942,19 @@
       "title": "Optimo Global Demostrado",
       "type": "boolean"
      },
+     "presupuesto_agotado": {
+      "description": "True si la búsqueda se cortó por el presupuesto de trabajo (corte determinista: la misma solicitud da la misma respuesta, #1268)",
+      "title": "Presupuesto Agotado",
+      "type": "boolean"
+     },
+     "presupuesto_trabajo": {
+      "description": "Presupuesto de trabajo de la búsqueda, en las mismas unidades",
+      "minimum": 1.0,
+      "title": "Presupuesto Trabajo",
+      "type": "integer"
+     },
      "texto": {
-      "default": "El optimizador entrega una SOLUCIÓN FACTIBLE ACOTADA: la mejor asignación verificada entre las exploradas con la biblioteca y el tiempo dados. No es un óptimo global demostrado; otra biblioteca o más tiempo pueden dar una asignación más barata.",
+      "default": "El optimizador entrega una SOLUCIÓN FACTIBLE ACOTADA: la mejor asignación verificada entre las exploradas con la biblioteca y el presupuesto de trabajo dados. No es un óptimo global demostrado; otra biblioteca o más tiempo pueden dar una asignación más barata.",
       "title": "Texto",
       "type": "string"
      },
@@ -15961,6 +15972,12 @@
       "default": "solucion_factible_acotada",
       "title": "Tipo",
       "type": "string"
+     },
+     "trabajo_usado": {
+      "description": "Trabajo consumido, en análisis laterales equivalentes del pórtico",
+      "minimum": 0.0,
+      "title": "Trabajo Usado",
+      "type": "integer"
      }
     },
     "required": [
@@ -15968,7 +15985,10 @@
      "tiempo_agotado",
      "iteraciones",
      "busqueda_por_pisos_ejecutada",
-     "tiempo_biblioteca_s"
+     "tiempo_biblioteca_s",
+     "presupuesto_agotado",
+     "trabajo_usado",
+     "presupuesto_trabajo"
     ],
     "title": "Optimalidad",
     "type": "object"
