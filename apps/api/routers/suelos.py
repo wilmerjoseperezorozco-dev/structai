@@ -127,3 +127,45 @@ def endpoint_coulomb(
         return motor_suelos.coulomb_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/consolidacion", response_model=motor_suelos.ResultadoConsolidacionMotor,
+             summary="Asentamiento por consolidación (e–log σ′), tiempo de Terzaghi verificado con Crank-Nicolson y secundaria")
+@limiter.limit("30/minute")
+def endpoint_consolidacion(
+    request: Request,
+    req: motor_suelos.SolicitudConsolidacion,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_suelos.consolidacion_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/trayectoria", response_model=motor_suelos.ResultadoTrayectoriaMotor,
+             summary="Trayectoria de esfuerzos s′–t y p′–q de un triaxial drenado o no drenado (Skempton), con la falla en Mohr-Coulomb")
+@limiter.limit("30/minute")
+def endpoint_trayectoria(
+    request: Request,
+    req: motor_suelos.SolicitudTrayectoria,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_suelos.trayectoria_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/envolvente", response_model=motor_suelos.ResultadoEnvolventeMotor,
+             summary="Envolvente de Mohr-Coulomb (c′, φ′) ajustada a varios ensayos de falla")
+@limiter.limit("30/minute")
+def endpoint_envolvente(
+    request: Request,
+    req: motor_suelos.SolicitudEnvolvente,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_suelos.envolvente_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
