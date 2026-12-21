@@ -25,6 +25,7 @@
     "angulo_friccion_deg": {"unidad": "grados", "dominio": "no_negativo", "max": 90},
     "peso_unitario_kn_m3": {"unidad": "kN/m3", "dominio": "positivo"},
     "nivel_freatico_m": {"unidad": "m", "dominio": "no_negativo"},
+    "esfuerzo_efectivo_vertical_kpa": {"unidad": "kPa", "dominio": "no_negativo"},
     "q_adm_kpa": {"unidad": "kPa", "dominio": "positivo"},
     "q_ult_kpa": {"unidad": "kPa", "dominio": "positivo"},
     "presion_contacto_kpa": {"unidad": "kPa", "dominio": "positivo"},
@@ -150,6 +151,7 @@
         {"magnitud": "co2e_kg", "acceso": "paquete", "evidencia": "packages/motor-concreto/src/cantidades_costo.py::def costo_co2"}
       ]
     },
+    {"id": "motor-suelos", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /suelos/fases", "POST /suelos/perfil"], "entradas": [{"magnitud": "nivel_freatico_m", "acceso": "endpoint", "evidencia": "packages/motor-suelos/src/motor_suelos/perfil.py::    profundidad_freatico_m: float = Field(ge=0)"}], "salidas": [{"magnitud": "peso_unitario_kn_m3", "acceso": "endpoint", "evidencia": "packages/motor-suelos/src/motor_suelos/fases.py::    peso_especifico_natural_kn_m3: float"}, {"magnitud": "esfuerzo_efectivo_vertical_kpa", "acceso": "endpoint", "evidencia": "packages/motor-suelos/src/motor_suelos/perfil.py::    esfuerzo_efectivo_kn_m2: float"}]},
     {
       "id": "motor-geotecnia", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
       "endpoints": ["POST /geotecnia/asentamiento", "POST /geotecnia/portante", "POST /geotecnia/asentamiento-total", "POST /geotecnia/diferencial", "POST /geotecnia/multicapa", "POST /geotecnia/asentamiento-montecarlo", "POST /geotecnia/portante-excentrica"],

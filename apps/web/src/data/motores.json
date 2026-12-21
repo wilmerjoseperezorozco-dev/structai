@@ -446,6 +446,24 @@
    ]
   },
   {
+   "paquete": "motor-suelos",
+   "nombre": "Mecánica de suelos (relaciones de fase y esfuerzos efectivos)",
+   "que_calcula": "Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, natural, saturado y sumergido desde Gs, e y w, verificados con el diagrama de fases; perfil 1D de esfuerzo total, presión de poros y esfuerzo efectivo en estratos con nivel freático, verificado con pesos unitarios efectivos y con la suma de γᵢhᵢ en la base.",
+   "normas": [
+    "Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi)"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 2,
+   "endpoints_con_salida_declarada": 2,
+   "contrato_uniforme": true,
+   "pruebas": 9,
+   "despliegue_verificado": false,
+   "limites": [
+    "Tres fases sin aire ocluido; Gs, e, w y los pesos unitarios los declara el usuario con su fuente (no reemplaza ensayos).",
+    "Condición hidrostática sin flujo ni capilaridad; permeabilidad, redes de flujo y consolidación quedan para F2 y F3."
+   ]
+  },
+  {
    "paquete": "motor-resistencia",
    "nombre": "Resistencia de materiales (axial, torsión, flexión, esfuerzos y falla)",
    "que_calcula": "Segundo eslabón de la mecánica (#1239): barras escalonadas con temperatura, hiperestáticas por compatibilidad y holgura; torsión de ejes circulares, rectangulares macizos (St. Venant en serie) y pared delgada (Bredt y abierta); flexión biaxial con axial, cortante VQ/Ib, flujo de cortante y sección transformada; transformación de esfuerzos, Mohr, principales 3D y criterios de falla fijados por el tipo de material; recipientes de pared delgada; propiedades de una curva σ–ε; carga combinada en un punto; pandeo con K teórico, recomendado (AISC C-A-7.1), del nomograma o K = 1 de la NSR-10, resistencia nominal y de diseño del acero (F.2.5.3) y límites de esbeltez del concreto (C.10.10.1) y ejes torsionales hiperestáticos. Cada respuesta trae su chequeo y los pasos.",

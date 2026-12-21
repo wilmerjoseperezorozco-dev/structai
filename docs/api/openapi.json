@@ -7085,6 +7085,41 @@
     "title": "DiagramaElementoPortico",
     "type": "object"
    },
+   "DiagramaFases": {
+    "additionalProperties": false,
+    "description": "Modelo de fases explícito con Vs = 1 m³ (camino independiente).",
+    "properties": {
+     "peso_agua_kn": {
+      "title": "Peso Agua Kn",
+      "type": "number"
+     },
+     "peso_solidos_kn": {
+      "title": "Peso Solidos Kn",
+      "type": "number"
+     },
+     "volumen_agua_m3": {
+      "title": "Volumen Agua M3",
+      "type": "number"
+     },
+     "volumen_solidos_m3": {
+      "title": "Volumen Solidos M3",
+      "type": "number"
+     },
+     "volumen_vacios_m3": {
+      "title": "Volumen Vacios M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "volumen_solidos_m3",
+     "volumen_vacios_m3",
+     "volumen_agua_m3",
+     "peso_solidos_kn",
+     "peso_agua_kn"
+    ],
+    "title": "DiagramaFases",
+    "type": "object"
+   },
    "DimDesinfeccion": {
     "additionalProperties": false,
     "properties": {
@@ -8511,6 +8546,54 @@
      "desviador_falla_kpa"
     ],
     "title": "EnsayoTriaxial",
+    "type": "object"
+   },
+   "EntradaFases": {
+    "additionalProperties": false,
+    "properties": {
+     "contenido_agua": {
+      "description": "w = Mw/Ms, adimensional (0,10 = 10 %)",
+      "maximum": 15.0,
+      "minimum": 0.0,
+      "title": "Contenido Agua",
+      "type": "number"
+     },
+     "fuente_datos": {
+      "description": "Ensayo o fuente trazable de Gs, e, w y γw",
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Datos",
+      "type": "string"
+     },
+     "gravedad_especifica_solidos": {
+      "description": "Gs adimensional (minerales: 2,6–2,8)",
+      "maximum": 4.0,
+      "minimum": 1.0,
+      "title": "Gravedad Especifica Solidos",
+      "type": "number"
+     },
+     "indice_vacios": {
+      "description": "e = Vv/Vs, adimensional (turbas hasta ≈ 15)",
+      "maximum": 15.0,
+      "minimum": 0.0,
+      "title": "Indice Vacios",
+      "type": "number"
+     },
+     "peso_especifico_agua_kn_m3": {
+      "maximum": 10.2,
+      "minimum": 9.7,
+      "title": "Peso Especifico Agua Kn M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "gravedad_especifica_solidos",
+     "indice_vacios",
+     "contenido_agua",
+     "peso_especifico_agua_kn_m3",
+     "fuente_datos"
+    ],
+    "title": "EntradaFases",
     "type": "object"
    },
    "EnvolventeIn": {
@@ -10134,6 +10217,45 @@
      "factible"
     ],
     "title": "Estrategia",
+    "type": "object"
+   },
+   "Estrato": {
+    "additionalProperties": false,
+    "properties": {
+     "espesor_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 200.0,
+      "title": "Espesor M",
+      "type": "number"
+     },
+     "fuente_datos": {
+      "description": "Identificador del sondeo/ensayo o fuente del peso unitario",
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Fuente Datos",
+      "type": "string"
+     },
+     "peso_especifico_natural_kn_m3": {
+      "description": "Turbas ≈ 10; rocas ≈ 27",
+      "maximum": 30.0,
+      "minimum": 5.0,
+      "title": "Peso Especifico Natural Kn M3",
+      "type": "number"
+     },
+     "peso_especifico_saturado_kn_m3": {
+      "maximum": 30.0,
+      "minimum": 9.7,
+      "title": "Peso Especifico Saturado Kn M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "espesor_m",
+     "peso_especifico_natural_kn_m3",
+     "peso_especifico_saturado_kn_m3",
+     "fuente_datos"
+    ],
+    "title": "Estrato",
     "type": "object"
    },
    "EstratoArcilla": {
@@ -18836,6 +18958,53 @@
     "title": "PuntoEnsayo",
     "type": "object"
    },
+   "PuntoEsfuerzo": {
+    "additionalProperties": false,
+    "properties": {
+     "esfuerzo_efectivo_independiente_kn_m2": {
+      "description": "q₀ + Σ γ·h sobre el freático + Σ γ′·h bajo él",
+      "title": "Esfuerzo Efectivo Independiente Kn M2",
+      "type": "number"
+     },
+     "esfuerzo_efectivo_kn_m2": {
+      "title": "Esfuerzo Efectivo Kn M2",
+      "type": "number"
+     },
+     "esfuerzo_total_kn_m2": {
+      "title": "Esfuerzo Total Kn M2",
+      "type": "number"
+     },
+     "presion_poros_kn_m2": {
+      "title": "Presion Poros Kn M2",
+      "type": "number"
+     },
+     "profundidad_m": {
+      "minimum": 0.0,
+      "title": "Profundidad M",
+      "type": "number"
+     },
+     "residuo_tension_kn_m2": {
+      "description": "σv − u − σ′ independiente",
+      "title": "Residuo Tension Kn M2",
+      "type": "number"
+     },
+     "tolerancia_residuo_kn_m2": {
+      "title": "Tolerancia Residuo Kn M2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "profundidad_m",
+     "esfuerzo_total_kn_m2",
+     "presion_poros_kn_m2",
+     "esfuerzo_efectivo_kn_m2",
+     "esfuerzo_efectivo_independiente_kn_m2",
+     "residuo_tension_kn_m2",
+     "tolerancia_residuo_kn_m2"
+    ],
+    "title": "PuntoEsfuerzo",
+    "type": "object"
+   },
    "PuntoEspectro": {
     "additionalProperties": false,
     "properties": {
@@ -22472,6 +22641,133 @@
     "title": "ResultadoFHE3D",
     "type": "object"
    },
+   "ResultadoFases": {
+    "additionalProperties": false,
+    "properties": {
+     "diagrama": {
+      "$ref": "#/components/schemas/DiagramaFases"
+     },
+     "ecuaciones": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Ecuaciones",
+      "type": "array"
+     },
+     "peso_especifico_natural_kn_m3": {
+      "title": "Peso Especifico Natural Kn M3",
+      "type": "number"
+     },
+     "peso_especifico_saturado_kn_m3": {
+      "title": "Peso Especifico Saturado Kn M3",
+      "type": "number"
+     },
+     "peso_especifico_seco_kn_m3": {
+      "title": "Peso Especifico Seco Kn M3",
+      "type": "number"
+     },
+     "peso_especifico_sumergido_kn_m3": {
+      "title": "Peso Especifico Sumergido Kn M3",
+      "type": "number"
+     },
+     "porosidad": {
+      "title": "Porosidad",
+      "type": "number"
+     },
+     "residuo_maximo": {
+      "description": "Mayor diferencia entre fórmulas cerradas y el diagrama de fases",
+      "title": "Residuo Maximo",
+      "type": "number"
+     },
+     "saturacion": {
+      "title": "Saturacion",
+      "type": "number"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "tolerancia_residuo": {
+      "title": "Tolerancia Residuo",
+      "type": "number"
+     },
+     "verificacion": {
+      "title": "Verificacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "porosidad",
+     "saturacion",
+     "peso_especifico_seco_kn_m3",
+     "peso_especifico_natural_kn_m3",
+     "peso_especifico_saturado_kn_m3",
+     "peso_especifico_sumergido_kn_m3",
+     "diagrama",
+     "residuo_maximo",
+     "tolerancia_residuo",
+     "ecuaciones",
+     "verificacion",
+     "supuestos"
+    ],
+    "title": "ResultadoFases",
+    "type": "object"
+   },
+   "ResultadoFasesMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoFases"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoFasesMotor",
+    "type": "object"
+   },
    "ResultadoFiguras": {
     "properties": {
      "advertencias": {
@@ -23768,6 +24064,114 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoPedestal",
+    "type": "object"
+   },
+   "ResultadoPerfil": {
+    "additionalProperties": false,
+    "properties": {
+     "convencion": {
+      "title": "Convencion",
+      "type": "string"
+     },
+     "esfuerzo_total_base_kn_m2": {
+      "title": "Esfuerzo Total Base Kn M2",
+      "type": "number"
+     },
+     "profundidad_base_m": {
+      "title": "Profundidad Base M",
+      "type": "number"
+     },
+     "puntos": {
+      "items": {
+       "$ref": "#/components/schemas/PuntoEsfuerzo"
+      },
+      "title": "Puntos",
+      "type": "array"
+     },
+     "residuo_base_kn_m2": {
+      "title": "Residuo Base Kn M2",
+      "type": "number"
+     },
+     "suma_gamma_h_base_kn_m2": {
+      "description": "q₀ + Σ γᵢhᵢ tramo a tramo (camino independiente)",
+      "title": "Suma Gamma H Base Kn M2",
+      "type": "number"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "verificacion": {
+      "title": "Verificacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "puntos",
+     "profundidad_base_m",
+     "esfuerzo_total_base_kn_m2",
+     "suma_gamma_h_base_kn_m2",
+     "residuo_base_kn_m2",
+     "convencion",
+     "verificacion",
+     "supuestos"
+    ],
+    "title": "ResultadoPerfil",
+    "type": "object"
+   },
+   "ResultadoPerfilMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoPerfil"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPerfilMotor",
     "type": "object"
    },
    "ResultadoPorPisos": {
@@ -31498,6 +31902,55 @@
      "h_zapata_mm"
     ],
     "title": "SolicitudPedestal",
+    "type": "object"
+   },
+   "SolicitudPerfil": {
+    "additionalProperties": false,
+    "properties": {
+     "estratos": {
+      "items": {
+       "$ref": "#/components/schemas/Estrato"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Estratos",
+      "type": "array"
+     },
+     "peso_especifico_agua_kn_m3": {
+      "maximum": 10.2,
+      "minimum": 9.7,
+      "title": "Peso Especifico Agua Kn M3",
+      "type": "number"
+     },
+     "profundidad_freatico_m": {
+      "minimum": 0.0,
+      "title": "Profundidad Freatico M",
+      "type": "number"
+     },
+     "puntos_profundidad_m": {
+      "items": {
+       "type": "number"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Puntos Profundidad M",
+      "type": "array"
+     },
+     "sobrecarga_superficie_kn_m2": {
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Sobrecarga Superficie Kn M2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "estratos",
+     "puntos_profundidad_m",
+     "profundidad_freatico_m",
+     "peso_especifico_agua_kn_m3",
+     "sobrecarga_superficie_kn_m2"
+    ],
+    "title": "SolicitudPerfil",
     "type": "object"
    },
    "SolicitudPeriodo": {
@@ -48349,6 +48802,88 @@
     ]
    }
   },
+  "/suelos/fases": {
+   "post": {
+    "operationId": "endpoint_fases_suelos_fases_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EntradaFases"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFasesMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Relaciones de fase (n, S, γd, γ, γsat, γ′) desde Gs, e y w, verificadas con el diagrama de fases",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
+  "/suelos/perfil": {
+   "post": {
+    "operationId": "endpoint_perfil_suelos_perfil_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPerfil"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPerfilMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
   "/topovia/curva-circular": {
    "post": {
     "operationId": "endpoint_curva_topovia_curva_circular_post",
@@ -54339,6 +54874,88 @@
     "summary": "Sitio Por Coordenada",
     "tags": [
      "GeoPot"
+    ]
+   }
+  },
+  "/v1/suelos/fases": {
+   "post": {
+    "operationId": "endpoint_fases_v1_suelos_fases_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EntradaFases"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoFasesMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Relaciones de fase (n, S, γd, γ, γsat, γ′) desde Gs, e y w, verificadas con el diagrama de fases",
+    "tags": [
+     "Suelos"
+    ]
+   }
+  },
+  "/v1/suelos/perfil": {
+   "post": {
+    "operationId": "endpoint_perfil_v1_suelos_perfil_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPerfil"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoPerfilMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática",
+    "tags": [
+     "Suelos"
     ]
    }
   },

@@ -1,0 +1,59 @@
+"""
+══════════════════════════════════════════════════════════════
+SUELOS ROUTER — mecánica de suelos F1 (#1243, épica #1237): relaciones de fase y
+perfil 1D de esfuerzo total, presión de poros y esfuerzo efectivo. Cada respuesta
+trae su verificación independiente (#1245). Montado bajo /suelos. Mismo patrón que
+routers/estatica.py.
+══════════════════════════════════════════════════════════════
+"""
+# Sin "from __future__ import annotations" a propósito: rompe la resolución de
+# tipos de @limiter.limit() de slowapi (ver routers/geopot.py).
+
+import sys
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+
+from auth import AuthenticatedUser, get_current_user
+from rate_limit import limiter
+
+ROOT = Path(__file__).resolve().parents[3]  # monorepo/
+
+import importlib.util as _ilu
+_motor_init = ROOT / "packages" / "motor-suelos" / "src" / "motor_suelos" / "__init__.py"
+_spec = _ilu.spec_from_file_location(
+    "motor_suelos", _motor_init, submodule_search_locations=[str(_motor_init.parent)]
+)
+motor_suelos = _ilu.module_from_spec(_spec)
+sys.modules["motor_suelos"] = motor_suelos
+_spec.loader.exec_module(motor_suelos)
+
+router = APIRouter(prefix="/suelos", tags=["Suelos"])
+
+
+@router.post("/fases", response_model=motor_suelos.ResultadoFasesMotor,
+             summary="Relaciones de fase (n, S, γd, γ, γsat, γ′) desde Gs, e y w, verificadas con el diagrama de fases")
+@limiter.limit("30/minute")
+def endpoint_fases(
+    request: Request,
+    req: motor_suelos.EntradaFases,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_suelos.fases_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/perfil", response_model=motor_suelos.ResultadoPerfilMotor,
+             summary="Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática")
+@limiter.limit("30/minute")
+def endpoint_perfil(
+    request: Request,
+    req: motor_suelos.SolicitudPerfil,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_suelos.perfil_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
