@@ -57,3 +57,45 @@ def endpoint_perfil(
         return motor_suelos.perfil_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/permeametro", response_model=motor_suelos.ResultadoPermeametroMotor,
+             summary="Permeabilidad por permeámetro de carga constante o variable, verificada por Darcy o integración RK4")
+@limiter.limit("30/minute")
+def endpoint_permeametro(
+    request: Request,
+    req: motor_suelos.SolicitudPermeametro,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_suelos.permeametro_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/filtracion", response_model=motor_suelos.ResultadoFiltracionMotor,
+             summary="Flujo vertical en estratos: k equivalentes, pérdidas, u y σ′ con filtración, sifonamiento")
+@limiter.limit("30/minute")
+def endpoint_filtracion(
+    request: Request,
+    req: motor_suelos.SolicitudFiltracion,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_suelos.filtracion_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/red-flujo", response_model=motor_suelos.ResultadoRedFlujoMotor,
+             summary="Red de flujo 2D bajo tablestaca (Laplace): caudal, gradiente de salida, sifonamiento y levantamiento")
+@limiter.limit("10/minute")
+def endpoint_red_flujo(
+    request: Request,
+    req: motor_suelos.SolicitudRedFlujo,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_suelos.red_flujo_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))

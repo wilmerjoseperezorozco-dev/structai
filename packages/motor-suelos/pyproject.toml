@@ -5,9 +5,9 @@ build-backend = "hatchling.build"
 [project]
 name = "motor-suelos"
 version = "0.1.0"
-description = "Mecánica de suelos fundamental determinista (#1243 F1)"
+description = "Mecánica de suelos fundamental determinista (#1243 F1 y F2)"
 requires-python = ">=3.11"
-dependencies = ["pydantic>=2.9.2"]
+dependencies = ["pydantic>=2.9.2", "numpy>=1.26", "scipy>=1.11"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.3.3"]
