@@ -82,3 +82,32 @@ def test_hidrostatica_completa_y_codo(cliente):
     hunde = {"propiedades": agua, "eslora_m": 10, "manga_m": 4, "puntal_m": 2, "peso_n": 900000,
              "altura_centro_gravedad_m": 1}
     assert cliente.post("/fluidos/flotacion", json=hunde).status_code == 422
+
+
+def test_tuberia_y_medidores_f2(cliente):
+    agua = {"densidad_kg_m3": 1000, "viscosidad_dinamica_pa_s": 0.001, "fuente_propiedades": "agua 20 °C",
+            "gravedad_m_s2": 9.81}
+    coef = {"coeficiente_descarga": 0.62, "fuente_coeficiente": "caso"}
+    tubo = {"propiedades": agua, "fluido_newtoniano": True, "incognita": "perdida", "longitud_m": 100,
+            "rugosidad_m": 0.0001, "fuente_rugosidad": "caso", "caudal_m3_s": 0.05, "diametro_m": 0.2,
+            "coeficiente_hazen_williams": 130}
+    r = cliente.post("/fluidos/tuberia", json=tubo)
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["regimen"] == "turbulento"
+    assert cliente.post("/fluidos/tuberia", json={**tubo, "fluido_newtoniano": False}).status_code == 422
+    casos = {
+        "medidor-presion": {"propiedades": agua, "tipo": "placa_orificio", "diametro_tuberia_m": 0.2,
+                            "diametro_garganta_m": 0.1, "diferencia_presion_pa": 30000, "presion_entrada_pa_abs": 200000,
+                            "presion_vapor_pa_abs": 2339, **coef},
+        "orificio": {"forma": "circular", "alto_m": 0.1, "carga_centro_m": 2, "sumergido": False, "gravedad_m_s2": 9.81,
+                     **coef},
+        "vertedero": {"tipo": "triangular", "carga_m": 0.25, "angulo_vertice_grados": 90, "altura_cresta_m": 1,
+                      "ancho_canal_m": 2, "descarga_libre": True, "gravedad_m_s2": 9.81, **coef},
+        "compuerta-fondo": {"propiedades": agua, "ancho_m": 1, "apertura_m": 0.5, "profundidad_aguas_arriba_m": 2,
+                            "profundidad_aguas_abajo_m": 0.5, "coeficiente_contraccion": 0.6,
+                            "fuente_coeficiente": "caso"},
+    }
+    for ruta, cuerpo in casos.items():
+        r = cliente.post(f"/fluidos/{ruta}", json=cuerpo)
+        assert r.status_code == 200, (ruta, r.text)
+        assert r.json()["valor"]["caudal_m3_s"] > 0

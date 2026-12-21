@@ -164,3 +164,113 @@ def codo_contrato(s: SolicitudCodo) -> ResultadoCodoMotor:
     return _env(ResultadoCodoMotor, v, "fuerzas en N, presiones en Pa, velocidades en m/s",
                 "ΣF = ṁ(V2 − V1): R = ṁ(V2e2 − V1e1) − p1A1e1 + p2A2e2 − W",
                 ["Flujo permanente incompresible, velocidades uniformes en las secciones (β = 1)."], adv)
+
+
+# ───────── F2: tuberías y medidores ─────────
+from .medidores import (ResultadoCompuertaFondo, ResultadoMedidorPresion, ResultadoOrificio,  # noqa: E402
+                        ResultadoVertedero, SolicitudCompuertaFondo, SolicitudMedidorPresion, SolicitudOrificio,
+                        SolicitudVertedero, resolver_compuerta_fondo, resolver_medidor_presion, resolver_orificio,
+                        resolver_vertedero)
+from .tuberias import ResultadoTuberia, SolicitudTuberia, resolver_tuberia  # noqa: E402
+
+_REF_T = ("Darcy-Weisbach, Hagen-Poiseuille, Colebrook-White (1939), Swamee-Jain (1976) y Hazen-Williams (solo "
+          "comparación); sin norma de diseño")
+_REF_M = "Bernoulli, Torricelli, Poleni, Francis y Cipolletti, con coeficiente declarado; sin norma de medición"
+
+
+class ResultadoTuberiaMotor(ResultadoMotor):
+    valor: ResultadoTuberia
+
+
+class ResultadoMedidorPresionMotor(ResultadoMotor):
+    valor: ResultadoMedidorPresion
+
+
+class ResultadoOrificioMotor(ResultadoMotor):
+    valor: ResultadoOrificio
+
+
+class ResultadoVertederoMotor(ResultadoMotor):
+    valor: ResultadoVertedero
+
+
+class ResultadoCompuertaFondoMotor(ResultadoMotor):
+    valor: ResultadoCompuertaFondo
+
+
+def _env2(cls, v, ref, unidad, ecuacion, supuestos, adv, borde=False):
+    return cls(valor=v, unidad_si=unidad, ecuacion=ecuacion, referencia_normativa=ref, supuestos=supuestos,
+               en_borde_dominio=borde, advertencias=adv)
+
+
+def tuberia_contrato(s: SolicitudTuberia) -> ResultadoTuberiaMotor:
+    v = resolver_tuberia(s)
+    adv = []
+    if v.regimen == "transicion":
+        adv.append(f"Re = {v.reynolds:.0f} está en transición (2000–4000): f no está definido. Se usa Colebrook, que da "
+                   f"más pérdida; con flujo laminar sería f = {v.factor_friccion_laminar_en_transicion:.4g}.")
+    if not s.perdidas_menores:
+        adv.append("Sin pérdidas menores declaradas: si hay accesorios, la pérdida total es mayor.")
+    if v.diferencia_hazen_williams is not None:
+        nu = s.propiedades.viscosidad_dinamica_pa_s / s.propiedades.densidad_kg_m3
+        if not 0.7e-6 <= nu <= 1.5e-6 or v.regimen != "turbulento":
+            adv.append("Hazen-Williams solo vale para agua a temperatura ambiente en flujo turbulento; la comparación "
+                       "no es representativa.")
+        elif abs(v.diferencia_hazen_williams) > 0.1:
+            adv.append(f"Hazen-Williams difiere {100 * v.diferencia_hazen_williams:+.0f} % de Darcy-Weisbach; el C "
+                       f"equivalente en este punto es {v.c_hazen_williams_equivalente:.0f}.")
+    if s.incognita == "diametro":
+        adv.append("El diámetro es el teórico interior: elija el comercial siguiente y recalcule la pérdida.")
+    return _env2(ResultadoTuberiaMotor, v, _REF_T, "longitudes y cargas en m, caudal en m³/s, presión en Pa, potencia en W",
+                 "h = (f·L/D + ΣK)·V²/2g; f = 64/Re o 1/√f = −2·log₁₀(ε/3,7D + 2,51/(Re√f))",
+                 ["Tubería circular llena, flujo permanente desarrollado, fluido newtoniano e incompresible.",
+                  "ε y K los declara el usuario; ε aumenta con la edad de la tubería."], adv,
+                 borde=v.regimen == "transicion")
+
+
+def medidor_presion_contrato(s: SolicitudMedidorPresion) -> ResultadoMedidorPresionMotor:
+    v = resolver_medidor_presion(s)
+    adv = []
+    if not 0.2 <= v.beta <= 0.75:
+        adv.append(f"β = {v.beta:.2f} fuera de 0,2–0,75: confirme que la fuente del coeficiente cubre esa relación.")
+    if v.reynolds_tuberia < 1e4:
+        adv.append(f"Re = {v.reynolds_tuberia:.0f} bajo: el coeficiente depende de Re y puede no ser constante.")
+    return _env2(ResultadoMedidorPresionMotor, v, _REF_M, "caudal en m³/s, presión en Pa",
+                 "Q = C·A₂·√(2Δp/(ρ(1 − β⁴)))",
+                 ["Líquido incompresible; C declarado sin incluir 1/√(1 − β⁴); tramos rectos suficientes antes del "
+                  "medidor."], adv)
+
+
+def orificio_contrato(s: SolicitudOrificio) -> ResultadoOrificioMotor:
+    v = resolver_orificio(s)
+    adv = []
+    if v.diferencia_relativa > 0.01:
+        adv.append(f"La carga es baja para la altura del orificio: la fórmula se aparta {100 * v.diferencia_relativa:.1f} % "
+                   "de la integral.")
+    return _env2(ResultadoOrificioMotor, v, _REF_M, "caudal en m³/s", "Q = C·A·√(2gh)",
+                 ["Nivel constante, velocidad de aproximación despreciable, descarga a la atmósfera o sumergida."], adv)
+
+
+def vertedero_contrato(s: SolicitudVertedero) -> ResultadoVertederoMotor:
+    v = resolver_vertedero(s)
+    adv = []
+    if v.carga_velocidad_m > 0.01 * s.carga_m:
+        adv.append("La velocidad de aproximación supera el 1 % de H y no está incluida: el caudal real es algo mayor.")
+    if s.carga_m < 0.03:
+        adv.append("H menor que 3 cm: la tensión superficial y la adherencia de la lámina alteran el caudal.")
+    if s.tipo == "rectangular" and s.contracciones_laterales == 0 and s.ancho_cresta_m < 0.99 * s.ancho_canal_m:
+        adv.append("Sin contracciones, la cresta debería ocupar todo el ancho del canal.")
+    return _env2(ResultadoVertederoMotor, v, _REF_M, "caudal en m³/s, longitudes en m",
+                 "Rectangular: (2/3)C√(2g)(b − 0,1nH)H^1,5; triangular: (8/15)C√(2g)tan(θ/2)H^2,5; Cipolletti: "
+                 "(2/3)C√(2g)bH^1,5",
+                 ["Pared delgada, lámina aireada y descarga libre."], adv)
+
+
+def compuerta_fondo_contrato(s: SolicitudCompuertaFondo) -> ResultadoCompuertaFondoMotor:
+    v = resolver_compuerta_fondo(s)
+    adv = []
+    if s.apertura_m > 0.5 * s.profundidad_aguas_arriba_m:
+        adv.append("a/y₁ mayor que 0,5: el coeficiente de contracción deja de ser casi constante.")
+    return _env2(ResultadoCompuertaFondoMotor, v, _REF_M, "caudal en m³/s, longitudes en m, fuerzas en N",
+                 "q = y₁y₂√(2g/(y₁ + y₂)), y₂ = Cc·a", ["Canal rectangular horizontal, compuerta plana vertical, sin pérdida "
+                                                        "entre y₁ y la vena contraída."], adv)

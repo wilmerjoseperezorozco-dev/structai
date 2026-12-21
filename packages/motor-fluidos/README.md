@@ -2,17 +2,17 @@
 
 <!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
 
-## Mecánica de fluidos (hidrostática, energía y cantidad de movimiento)
+## Mecánica de fluidos (hidrostática, energía, tuberías y medidores)
 
-Fundamento de fluidos (#1242 F1): presión absoluta y manométrica en un líquido en reposo, fuerza y centro de presión sobre una compuerta rectangular vertical, presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad, y fuerza de pared por cantidad de movimiento 1D; cada respuesta trae su verificación por otro camino (integral de Gauss–Legendre, cargas sumadas término a término o flujos de entrada y salida). Hidrostática completa (#1242 F1): manómetros de varios fluidos (verificados por el recorrido inverso), fuerza y centro de presión sobre placas inclinadas rectangulares, circulares y triangulares (verificados por integración por franjas), compuertas de arco circular (proyecciones en forma cerrada contra la integral de la presión), flotación y metacentro de cajones (GM contra el brazo adrizante exacto a 1°), aceleración lineal y rotación de tanques (con conservación del volumen) y fuerza de anclaje de codos y reducciones en 2D (verificada en ejes girados).
+Fundamento de fluidos (#1242 F1): presión absoluta y manométrica en un líquido en reposo, fuerza y centro de presión sobre una compuerta rectangular vertical, presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad, y fuerza de pared por cantidad de movimiento 1D; cada respuesta trae su verificación por otro camino (integral de Gauss–Legendre, cargas sumadas término a término o flujos de entrada y salida). Hidrostática completa (#1242 F1): manómetros de varios fluidos (verificados por el recorrido inverso), fuerza y centro de presión sobre placas inclinadas rectangulares, circulares y triangulares (verificados por integración por franjas), compuertas de arco circular (proyecciones en forma cerrada contra la integral de la presión), flotación y metacentro de cajones (GM contra el brazo adrizante exacto a 1°), aceleración lineal y rotación de tanques (con conservación del volumen) y fuerza de anclaje de codos y reducciones en 2D (verificada en ejes girados). Tuberías y medidores (#1242 F2): pérdida, caudal o diámetro por Darcy-Weisbach con flujo laminar o Colebrook-White (verificado con la solución cerrada por la omega de Wright o con el perfil de Poiseuille) y pérdidas menores, comparado con Hazen-Williams; Venturi, boquilla, placa de orificio, orificio de pared, vertederos rectangular, triangular y Cipolletti, y compuerta de fondo con fuerza y chequeo de ahogamiento.
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
-| Normas y métodos | Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁); Arquímedes y metacentro (GM = KB + BM − KG), equilibrio relativo en tanques acelerados |
+| Normas y métodos | Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁); Darcy-Weisbach, Colebrook-White, Swamee-Jain, Hazen-Williams; Torricelli, Francis y Cipolletti; Arquímedes y metacentro (GM = KB + BM − KG), equilibrio relativo en tanques acelerados |
 | Endpoints | 10 (10 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 15 funciones en 2 archivos |
+| Pruebas del paquete | 24 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -37,7 +37,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 - Líquido de densidad uniforme, estacionario e incompresible; placas planas rectangulares, circulares o triangulares y arcos circulares; flotación solo de cajones prismáticos con KG declarado y estabilidad inicial; sin bombas ni turbinas.
 - Aceleración rígida sin descubrir el fondo; el codo usa velocidades uniformes (β = 1). La tabla de propiedades por temperatura queda pendiente: ρ y μ se declaran con su fuente.
-- Las pérdidas de carga y las fuerzas distintas de la pared las declara el usuario; Colebrook, pérdidas locales y medidores quedan para F2.
+- En energía y momento, las pérdidas y las fuerzas distintas de la pared las declara el usuario; en tuberías se declaran ε y K, y en medidores el coeficiente, siempre con su fuente. Solo fluidos newtonianos; en transición (Re 2000–4000) usa Colebrook con advertencia. Vertedero y compuerta solo con descarga libre.
 
 ### Cómo correr las pruebas
 
