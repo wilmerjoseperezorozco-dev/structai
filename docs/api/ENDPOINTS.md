@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 188 |
-| Con esquema de salida declarado | 155 |
+| Endpoints (sin contar la copia en `/v1`) | 189 |
+| Con esquema de salida declarado | 156 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -39,7 +39,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Diseño integral | 7 | 4 |
 | Edificaciones existentes | 1 | 1 |
 | Escombros | 2 | 2 |
-| Estática | 6 | 6 |
+| Estática | 7 | 7 |
 | Exploración geotécnica | 2 | 2 |
 | Fluidos | 4 | 4 |
 | GeoPot | 19 | 16 |
@@ -214,10 +214,11 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/estatica/armadura` | SolicitudArmadura | ResultadoArmadura | Fuerzas en las barras y reacciones de una armadura plana por el método de los nudos |
+| POST | `/estatica/armadura-espacial` | SolicitudArmadura3D | ResultadoArmadura3D | Armadura espacial por el método de los nudos: determinación 3j, reacciones, fuerzas y barras nulas |
 | POST | `/estatica/cable` | CableConcentradas \| CableParabolico \| CableCatenaria | ResultadoCable | Cables con cargas concentradas, carga uniforme horizontal (parábola) o peso propio (catenaria): tensión horizontal, tensiones máximas, geometría y longitud |
 | POST | `/estatica/cuerpo-3d` | SolicitudCuerpo3D | ResultadoCuerpo3D | Reacciones y determinación de un cuerpo rígido en el espacio (6 ecuaciones de equilibrio) |
 | POST | `/estatica/cuerpos-rigidos` | SolicitudCuerpos | ResultadoCuerpos | Reacciones, determinación (isostática, hiperestática, inestable) y diagramas N/V/M de cuerpos rígidos planos unidos por rótulas |
-| POST | `/estatica/friccion` | FriccionBloque \| FriccionBanda | ResultadoFriccion | Fricción seca: bloque que desliza o vuelca sobre un plano, y banda sobre tambor |
+| POST | `/estatica/friccion` | FriccionBloque \| FriccionBanda \| FriccionCuna | ResultadoFriccion | Fricción seca: bloque que desliza o vuelca sobre un plano, y banda sobre tambor |
 | POST | `/estatica/seccion` | SolicitudSeccion | ResultadoSeccion | Centroide, inercias centroidales, ejes principales, radios de giro y módulos de una sección compuesta |
 
 ## Exploración geotécnica

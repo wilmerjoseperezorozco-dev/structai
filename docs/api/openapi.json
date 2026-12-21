@@ -1803,6 +1803,43 @@
     "title": "ApoyoNudo",
     "type": "object"
    },
+   "ApoyoNudo3D": {
+    "additionalProperties": false,
+    "properties": {
+     "direccion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Vector"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "guia: dirección en que el nudo puede moverse; rodillo: dirección de la reacción. Prohibida en la rótula"
+     },
+     "nudo": {
+      "minimum": 0.0,
+      "title": "Nudo",
+      "type": "integer"
+     },
+     "tipo": {
+      "description": "rotula: Rx, Ry, Rz; guia: 2 reacciones perpendiculares a la dirección libre; rodillo: 1 reacción en la dirección dada (normal a la superficie)",
+      "enum": [
+       "rotula",
+       "guia",
+       "rodillo"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nudo",
+     "tipo"
+    ],
+    "title": "ApoyoNudo3D",
+    "type": "object"
+   },
    "ArieteRequest": {
     "properties": {
      "altitud_msnm": {
@@ -2761,6 +2798,35 @@
     "title": "Barra",
     "type": "object"
    },
+   "BarraNulaInspeccion": {
+    "additionalProperties": false,
+    "properties": {
+     "barra": {
+      "title": "Barra",
+      "type": "integer"
+     },
+     "nudo": {
+      "title": "Nudo",
+      "type": "integer"
+     },
+     "regla": {
+      "description": "Nudo sin carga ni apoyo con 2 barras no colineales (las dos son nulas) o con 3 barras de las que 2 son colineales (la tercera es nula)",
+      "enum": [
+       "dos_barras_no_colineales",
+       "tres_barras_dos_colineales"
+      ],
+      "title": "Regla",
+      "type": "string"
+     }
+    },
+    "required": [
+     "barra",
+     "nudo",
+     "regla"
+    ],
+    "title": "BarraNulaInspeccion",
+    "type": "object"
+   },
    "Body_apu_calculate_apu_calculate_post": {
     "properties": {
      "actividad_id": {
@@ -3463,10 +3529,30 @@
       "$ref": "#/components/schemas/Punto"
      },
      "flecha_m": {
-      "description": "Flecha a mitad de luz (apoyos a la misma altura)",
-      "exclusiveMinimum": 0.0,
-      "title": "Flecha M",
-      "type": "number"
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Flecha a mitad de luz; solo con apoyos a la misma altura",
+      "title": "Flecha M"
+     },
+     "longitud_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Longitud del cable; obligatoria con apoyos desnivelados",
+      "title": "Longitud M"
      },
      "modo": {
       "const": "catenaria",
@@ -3484,8 +3570,7 @@
      "modo",
      "apoyo_a",
      "apoyo_b",
-     "w0_kn_m",
-     "flecha_m"
+     "w0_kn_m"
     ],
     "title": "CableCatenaria",
     "type": "object"
@@ -3909,6 +3994,36 @@
      "fy_kn"
     ],
     "title": "CargaNudo",
+    "type": "object"
+   },
+   "CargaNudo3D": {
+    "additionalProperties": false,
+    "properties": {
+     "fx_kn": {
+      "title": "Fx Kn",
+      "type": "number"
+     },
+     "fy_kn": {
+      "title": "Fy Kn",
+      "type": "number"
+     },
+     "fz_kn": {
+      "title": "Fz Kn",
+      "type": "number"
+     },
+     "nudo": {
+      "minimum": 0.0,
+      "title": "Nudo",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "nudo",
+     "fx_kn",
+     "fy_kn",
+     "fz_kn"
+    ],
+    "title": "CargaNudo3D",
     "type": "object"
    },
    "CargaNudoAxial": {
@@ -5932,6 +6047,37 @@
      "cumple"
     ],
     "title": "CortanteLosa",
+    "type": "object"
+   },
+   "CorteArmadura": {
+    "additionalProperties": false,
+    "properties": {
+     "barras": {
+      "description": "Barras que corta la sección (hasta 3, las incógnitas de ΣFx, ΣFy y ΣM)",
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Barras",
+      "type": "array"
+     },
+     "nudos_lado": {
+      "description": "Nudos del lado que se aísla",
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 300,
+      "minItems": 1,
+      "title": "Nudos Lado",
+      "type": "array"
+     }
+    },
+    "required": [
+     "barras",
+     "nudos_lado"
+    ],
+    "title": "CorteArmadura",
     "type": "object"
    },
    "CorteVigaPiso": {
@@ -11887,6 +12033,62 @@
     "title": "FriccionBloque",
     "type": "object"
    },
+   "FriccionCuna": {
+    "additionalProperties": false,
+    "description": "Bloque guiado por una pared vertical, apoyado en la cara inclinada de una cuña que se empuja en horizontal\nsobre el piso. Fricción en las tres superficies: pared–bloque, cuña–bloque y piso–cuña.",
+    "properties": {
+     "angulo_cuna_grados": {
+      "exclusiveMaximum": 60.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Angulo Cuna Grados",
+      "type": "number"
+     },
+     "modo": {
+      "const": "cuna",
+      "title": "Modo",
+      "type": "string"
+     },
+     "mu_cuna_bloque": {
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Mu Cuna Bloque",
+      "type": "number"
+     },
+     "mu_pared": {
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Mu Pared",
+      "type": "number"
+     },
+     "mu_piso": {
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Mu Piso",
+      "type": "number"
+     },
+     "peso_bloque_kn": {
+      "exclusiveMinimum": 0.0,
+      "title": "Peso Bloque Kn",
+      "type": "number"
+     },
+     "peso_cuna_kn": {
+      "minimum": 0.0,
+      "title": "Peso Cuna Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "modo",
+     "peso_bloque_kn",
+     "peso_cuna_kn",
+     "angulo_cuna_grados",
+     "mu_pared",
+     "mu_cuna_bloque",
+     "mu_piso"
+    ],
+    "title": "FriccionCuna",
+    "type": "object"
+   },
    "FuenteAgua": {
     "enum": [
      "potable",
@@ -11986,6 +12188,26 @@
      "estado"
     ],
     "title": "FuerzaBarra",
+    "type": "object"
+   },
+   "FuerzaCorte": {
+    "additionalProperties": false,
+    "properties": {
+     "barra": {
+      "title": "Barra",
+      "type": "integer"
+     },
+     "fuerza_kn": {
+      "description": "> 0 tracción",
+      "title": "Fuerza Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "barra",
+     "fuerza_kn"
+    ],
+    "title": "FuerzaCorte",
     "type": "object"
    },
    "FuerzaHidrostatica": {
@@ -16464,6 +16686,30 @@
     "title": "NoEstructuralesMinimos",
     "type": "object"
    },
+   "NormalesCuna": {
+    "additionalProperties": false,
+    "properties": {
+     "cuna_bloque_kn": {
+      "title": "Cuna Bloque Kn",
+      "type": "number"
+     },
+     "pared_kn": {
+      "title": "Pared Kn",
+      "type": "number"
+     },
+     "piso_kn": {
+      "title": "Piso Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "pared_kn",
+     "cuna_bloque_kn",
+     "piso_kn"
+    ],
+    "title": "NormalesCuna",
+    "type": "object"
+   },
    "NudoColumna": {
     "additionalProperties": false,
     "properties": {
@@ -20076,6 +20322,35 @@
     "title": "ReaccionNudo",
     "type": "object"
    },
+   "ReaccionNudo3D": {
+    "additionalProperties": false,
+    "properties": {
+     "nudo": {
+      "title": "Nudo",
+      "type": "integer"
+     },
+     "rx_kn": {
+      "title": "Rx Kn",
+      "type": "number"
+     },
+     "ry_kn": {
+      "title": "Ry Kn",
+      "type": "number"
+     },
+     "rz_kn": {
+      "title": "Rz Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nudo",
+     "rx_kn",
+     "ry_kn",
+     "rz_kn"
+    ],
+    "title": "ReaccionNudo3D",
+    "type": "object"
+   },
    "RectangularMaciza": {
     "additionalProperties": false,
     "properties": {
@@ -21658,6 +21933,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoArmadura",
+    "type": "object"
+   },
+   "ResultadoArmadura3D": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorArmadura3D"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoArmadura3D",
     "type": "object"
    },
    "ResultadoArmonica": {
@@ -27065,6 +27392,43 @@
     "title": "SeccionAceroOut",
     "type": "object"
    },
+   "SeccionArmadura": {
+    "additionalProperties": false,
+    "properties": {
+     "barras": {
+      "items": {
+       "$ref": "#/components/schemas/FuerzaCorte"
+      },
+      "title": "Barras",
+      "type": "array"
+     },
+     "diferencia_max_con_nudos_kn": {
+      "description": "Diferencia con el método de los nudos (comprobación cruzada)",
+      "title": "Diferencia Max Con Nudos Kn",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_relativo": {
+      "description": "Residuo de ΣFx, ΣFy, ΣM del lado aislado",
+      "title": "Residuo Relativo",
+      "type": "number"
+     }
+    },
+    "required": [
+     "barras",
+     "diferencia_max_con_nudos_kn",
+     "residuo_relativo",
+     "pasos"
+    ],
+    "title": "SeccionArmadura",
+    "type": "object"
+   },
    "SeccionConcretoOut": {
     "additionalProperties": false,
     "properties": {
@@ -28483,6 +28847,17 @@
       "title": "Cargas",
       "type": "array"
      },
+     "corte": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CorteArmadura"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si se da, resuelve también por el método de las secciones"
+     },
      "nudos": {
       "items": {
        "$ref": "#/components/schemas/Punto"
@@ -28499,6 +28874,53 @@
      "apoyos"
     ],
     "title": "SolicitudArmadura",
+    "type": "object"
+   },
+   "SolicitudArmadura3D": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyos": {
+      "items": {
+       "$ref": "#/components/schemas/ApoyoNudo3D"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Apoyos",
+      "type": "array"
+     },
+     "barras": {
+      "items": {
+       "$ref": "#/components/schemas/Barra"
+      },
+      "maxItems": 900,
+      "minItems": 1,
+      "title": "Barras",
+      "type": "array"
+     },
+     "cargas": {
+      "items": {
+       "$ref": "#/components/schemas/CargaNudo3D"
+      },
+      "maxItems": 300,
+      "title": "Cargas",
+      "type": "array"
+     },
+     "nudos": {
+      "items": {
+       "$ref": "#/components/schemas/Vector"
+      },
+      "maxItems": 300,
+      "minItems": 2,
+      "title": "Nudos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "nudos",
+     "barras",
+     "apoyos"
+    ],
+    "title": "SolicitudArmadura3D",
     "type": "object"
    },
    "SolicitudArmonica": {
@@ -37918,6 +38340,21 @@
        }
       ]
      },
+     "fuerza_nula_por_inspeccion": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/BarraNulaInspeccion"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Las que se reconocen sin resolver, por las dos reglas de nudo (subconjunto de barras_fuerza_nula)",
+      "title": "Fuerza Nula Por Inspeccion"
+     },
      "pasos": {
       "items": {
        "type": "string"
@@ -37950,6 +38387,16 @@
       ],
       "description": "Máximo residuo relativo de ΣFx, ΣFy en los nudos",
       "title": "Residuo Nudos Max"
+     },
+     "seccion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SeccionArmadura"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -37957,6 +38404,100 @@
      "pasos"
     ],
     "title": "ValorArmadura",
+    "type": "object"
+   },
+   "ValorArmadura3D": {
+    "additionalProperties": false,
+    "properties": {
+     "abstencion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Abstencion"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "barras": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/FuerzaBarra"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Barras"
+     },
+     "barras_fuerza_nula": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Barras Fuerza Nula"
+     },
+     "determinacion": {
+      "$ref": "#/components/schemas/Determinacion"
+     },
+     "equilibrio": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Equilibrio3D"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "reacciones": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ReaccionNudo3D"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reacciones"
+     },
+     "residuo_nudos_max": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residuo Nudos Max"
+     }
+    },
+    "required": [
+     "determinacion",
+     "pasos"
+    ],
+    "title": "ValorArmadura3D",
     "type": "object"
    },
    "ValorArmonica": {
@@ -40578,6 +41119,18 @@
    "ValorFriccion": {
     "additionalProperties": false,
     "properties": {
+     "autobloqueante": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cuña: sin empuje, el bloque no la expulsa",
+      "title": "Autobloqueante"
+     },
      "falla": {
       "anyOf": [
        {
@@ -40597,7 +41150,8 @@
      "modo": {
       "enum": [
        "bloque",
-       "banda"
+       "banda",
+       "cuna"
       ],
       "title": "Modo",
       "type": "string"
@@ -40612,6 +41166,28 @@
        }
       ],
       "title": "Normal Kn"
+     },
+     "normales_subir": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NormalesCuna"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "p_bajar_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cuña: fuerza en la cuña con la bajada inminente; ≤ 0 significa que hay que tirar de ella (autobloqueante)",
+      "title": "P Bajar Kn"
      },
      "p_critica_kn": {
       "anyOf": [
@@ -40648,6 +41224,18 @@
       "description": "P mínima para que no baje (0 si se sostiene solo por fricción)",
       "title": "P Minima Para Sostener Kn"
      },
+     "p_subir_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cuña: empuje que inicia la subida del bloque",
+      "title": "P Subir Kn"
+     },
      "p_vuelco_kn": {
       "anyOf": [
        {
@@ -40677,6 +41265,18 @@
        }
       ],
       "title": "Razon Tensiones"
+     },
+     "residuo_equilibrio": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cuña: residuo del equilibrio del conjunto",
+      "title": "Residuo Equilibrio"
      },
      "se_desliza_sin_fuerza": {
       "anyOf": [
@@ -48011,6 +48611,47 @@
     ]
    }
   },
+  "/estatica/armadura-espacial": {
+   "post": {
+    "operationId": "endpoint_armadura_espacial_estatica_armadura_espacial_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudArmadura3D"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoArmadura3D"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Armadura espacial por el método de los nudos: determinación 3j, reacciones, fuerzas y barras nulas",
+    "tags": [
+     "Estática"
+    ]
+   }
+  },
   "/estatica/cable": {
    "post": {
     "operationId": "endpoint_cable_estatica_cable_post",
@@ -48163,7 +48804,8 @@
         "discriminator": {
          "mapping": {
           "banda": "#/components/schemas/FriccionBanda",
-          "bloque": "#/components/schemas/FriccionBloque"
+          "bloque": "#/components/schemas/FriccionBloque",
+          "cuna": "#/components/schemas/FriccionCuna"
          },
          "propertyName": "modo"
         },
@@ -48173,6 +48815,9 @@
          },
          {
           "$ref": "#/components/schemas/FriccionBanda"
+         },
+         {
+          "$ref": "#/components/schemas/FriccionCuna"
          }
         ],
         "title": "Req"
@@ -54373,6 +55018,47 @@
     ]
    }
   },
+  "/v1/estatica/armadura-espacial": {
+   "post": {
+    "operationId": "endpoint_armadura_espacial_v1_estatica_armadura_espacial_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudArmadura3D"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoArmadura3D"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Armadura espacial por el método de los nudos: determinación 3j, reacciones, fuerzas y barras nulas",
+    "tags": [
+     "Estática"
+    ]
+   }
+  },
   "/v1/estatica/cable": {
    "post": {
     "operationId": "endpoint_cable_v1_estatica_cable_post",
@@ -54525,7 +55211,8 @@
         "discriminator": {
          "mapping": {
           "banda": "#/components/schemas/FriccionBanda",
-          "bloque": "#/components/schemas/FriccionBloque"
+          "bloque": "#/components/schemas/FriccionBloque",
+          "cuna": "#/components/schemas/FriccionCuna"
          },
          "propertyName": "modo"
         },
@@ -54535,6 +55222,9 @@
          },
          {
           "$ref": "#/components/schemas/FriccionBanda"
+         },
+         {
+          "$ref": "#/components/schemas/FriccionCuna"
          }
         ],
         "title": "Req"
