@@ -6,6 +6,8 @@ import math
 import os
 import sys
 
+import numpy as np
+
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -18,7 +20,7 @@ from src.contrato_punta_a_punta import SolicitudPuntaAPunta, punta_a_punta_contr
 BASE = dict(luces_m=[5.0], alturas_piso_m=[3.0, 3.0], carga_muerta_kn_m=20.0, carga_viva_kn_m=8.0, calidad_concreto="4000",
             perfil_suelo="D", municipio="Barranquilla", departamento="Atlántico", columnas_mm=[400.0, 500.0],
             bases_mm=[300.0], alturas_viga_mm=[450.0, 550.0])
-DB = {"3": 9.5, "5": 15.9, "6": 19.1}          # mm, Tabla C.3.5.3-2
+DB = {"3": 9.5, "4": 12.7, "5": 15.9, "6": 19.1, "8": 25.4}     # mm, Tabla C.3.5.3-2
 REC = 40.0
 
 
@@ -55,9 +57,10 @@ def test_barra_de_viga_corrida_con_ganchos_a_mano(resultado):
     alma = 5000 + rc.lado_mm - 2 * REC
     esperado = (alma + 2 * pierna - 2 * _deduccion_90(D, db)) / 1000
     s = _renglon(resultado, "V1-S")
-    assert s.figura == "C" and s.cantidad == rv.n_superior
+    corte = resultado.valor.cortes_vigas[0]
+    assert s.figura == "C" and s.cantidad == corte.continuas_superior          # las continuas van de cara a cara
     assert s.longitud_corte_m == pytest.approx(esperado, abs=1e-6)
-    assert _renglon(resultado, "V1-I").cantidad == rv.n_inferior
+    assert _renglon(resultado, "V1-I").cantidad == corte.continuas_inferior
 
 
 def test_estribos_de_viga_dmi_a_mano(resultado):
@@ -244,3 +247,99 @@ def test_estribos_del_nudo_tienen_renglon_propio_y_no_se_pierden(des):
 
 def test_dmi_no_trae_tabla_de_nudos(resultado):
     assert resultado.valor.nudos == [] and not any(x.elemento == "nudo" for x in resultado.valor.cartilla)
+
+
+# ---------------------------------------------------------------- #1294 bastones por envolvente
+import dataclasses  # noqa: E402
+
+from src import bastones_viga as bast  # noqa: E402
+from src import diseno_portico as _dp  # noqa: E402
+
+_V = __import__("importlib").import_module("motor_concreto.viga")
+_DV = _dp._dv
+
+
+def _mn(n, dv, fc=28.0, fy=420.0):
+    d = dv.h - REC - DB[dv.estribo_dia] - DB[dv.dia] / 2
+    As = n * math.pi / 4 * DB[dv.dia] ** 2
+    a = As * fy / (0.85 * fc * dv.b)
+    return As * fy * (d - a / 2) / 1e6
+
+
+def _crudo(r, sol):
+    p = p2p.cpp.proyecto_por_pisos(sol)
+    _ev = p2p.cpp.ejecutar_por_pisos(sol)[1].optimo
+    return p, _ev, p2p._analisis(p, _ev.asignacion)[1]
+
+
+def test_bastones_cubren_la_envolvente_y_ahorran(resultado, des):
+    for r in (resultado, des):
+        for c in r.valor.cortes_vigas:
+            assert c.margen_superior_knm >= 0 and c.margen_inferior_knm >= 0
+            assert c.kg_con_bastones <= c.kg_corridas + 1e-9
+
+
+def test_continuidad_minima_des(des):
+    """C.21.5.2.1: ≥ 2 barras continuas; C.21.5.2.2: ¼ de la mayor resistencia de cara y Mn⁺ ≥ ½·Mn⁻ en la cara."""
+    for rv, c in zip(des.valor.refuerzo_vigas, des.valor.cortes_vigas):
+        assert c.continuas_superior >= 2 and c.continuas_inferior >= 2
+        dv = type("dv", (), {"h": rv.h_mm, "b": rv.b_mm, "dia": rv.barra, "estribo_dia": rv.estribo})
+        cara = max(_mn(rv.n_superior, dv), _mn(rv.n_inferior, dv))
+        assert _mn(c.continuas_superior, dv) >= cara / 4 - 1e-9 and _mn(c.continuas_inferior, dv) >= cara / 4 - 1e-9
+        assert _mn(c.continuas_inferior, dv) >= _mn(rv.n_superior, dv) / 2 - 1e-9
+        assert c.ld_superior_mm == pytest.approx(1.3 * c.ld_inferior_mm)         # ψt = 1,3 (C.12.2.4(a))
+
+
+def test_baston_exterior_pasa_el_punto_de_inflexion_a_mano(des):
+    """C.12.12.3: el bastón del apoyo exterior va más allá del punto de inflexión max(d, 12db, ln/16), y ≥ ℓd."""
+    sol = SolicitudPuntaAPunta(**DES)
+    p, ev, a = _crudo(des, sol)
+    dv = ev.pisos[0].viga
+    c = ev.pisos[0].seccion.c
+    c_cara = min(c, ev.pisos[1].seccion.c)
+    env = _dp._cb.envolvente(a["modelo"], a["res"], a["vigas_p"][0][0], n=4001)
+    xi, xf = c_cara / 2000, 5.0 - c_cara / 2000
+    xs = env.x[(env.x >= xi) & (env.x <= xf)]
+    neg = -env.M_min[(env.x >= xi) & (env.x <= xf)]
+    x_pi = xs[np.argmax(neg <= 1e-9)]
+    d = dv.h - REC - DB[dv.estribo_dia] - DB[dv.dia] / 2
+    db = DB[dv.dia]
+    minimo = max(x_pi - xi + max(d, 12 * db, (xf - xi) * 1000 / 16) / 1000, des.valor.cortes_vigas[0].ld_superior_mm / 1000)
+    sb = _renglon(des, "V1-SB1")
+    assert sb.figura == "L" and sb.uso == "superior_baston"
+    D = 6 * db
+    tramo = sb.longitud_corte_m - (12 * db + D / 2 + db - _deduccion_90(D, db)) / 1000    # se descuenta el gancho
+    desde_cara = tramo - (c / 2000 - REC / 1000) - c / 2000 + c_cara / 2000
+    assert desde_cara >= minimo - 2e-3                                                 # malla de 401 puntos
+
+
+def test_bastones_inferiores_cuando_la_demanda_supera_las_continuas():
+    """DMI, luces de 7 m: la viga se rearma con #5 (11 arriba, 6 abajo, más área que la original). Las 2 continuas
+    de abajo no alcanzan el momento del vano: aparecen bastones dentro del vano que cubren la envolvente."""
+    sol = SolicitudPuntaAPunta(**{**BASE, "luces_m": [7.0, 7.0], "carga_muerta_kn_m": 45.0, "carga_viva_kn_m": 15.0,
+                                  "columnas_mm": [450.0, 550.0], "alturas_viga_mm": [450.0, 550.0, 650.0]})
+    p, ev, a = _crudo(None, sol)
+    v0 = ev.pisos[0].viga
+    area = lambda dia: math.pi / 4 * DB[dia] ** 2      # noqa: E731
+    assert 11 * area("5") >= v0.n_sup * area(v0.dia) and 6 * area("5") >= v0.n_inf * area(v0.dia)
+    pisos = list(ev.pisos)
+    pisos[0] = dataclasses.replace(pisos[0], viga=dataclasses.replace(v0, dia="5", n_sup=11, n_inf=6))
+    cp = bast.cortar_nivel(p, pisos, 0, a["modelo"], a["res"], a["vigas_p"][0], 28.0)
+    inf = [r for r in cp.renglones if r.uso == "inferior_baston"]
+    d = v0.h - REC - DB[v0.estribo_dia] - DB["5"] / 2
+    as_min = max(math.sqrt(28.0) / (4 * 420.0), 1.4 / 420.0) * v0.b * d                 # C.10.5.1
+    n_c = max(2, math.ceil(6 / 4), math.ceil(as_min / area("5")))                       # C.12.11.1 y As,mín
+    assert cp.continuas_inferior == n_c and 1 <= len(inf) <= 2                          # a lo sumo un bastón por vano
+    assert all(r.cantidad <= 6 - n_c and r.figura == "recta" and r.longitud_corte_m < 7.0 + 0.3 for r in inf)
+    assert cp.margen_inferior_knm >= 0 and cp.margen_superior_knm >= 0
+    assert cp.kg_con_bastones < cp.kg_corridas
+
+
+def test_sin_bastones_quedan_corridas():
+    v = punta_a_punta_contrato(SolicitudPuntaAPunta(**{**BASE, "bastones": False})).valor
+    assert v.cortes_vigas == [] and not any(r.uso.endswith("baston") for r in v.cartilla)
+    assert _renglon_v(v, "V1-S").cantidad == v.refuerzo_vigas[0].n_superior
+
+
+def _renglon_v(v, marca):
+    return next(x for x in v.cartilla if x.marca == marca)

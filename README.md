@@ -146,7 +146,7 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Edificaciones existentes (NSR-10 A.10)](packages/motor-existentes/README.md) | NSR-10 Capítulo A.10 (A.10.2.2, A.10.4, A.10.9.2) | 1 | sí | 17 | con endpoint |
 | [Avalúo de cargas](packages/motor-cargas/README.md) | NSR-10 Título B, capítulos B.2.4, B.3 y B.4 | 3 | sí | 24 | con endpoint |
 | [Optimización topológica 2D (SIMP)](packages/motor-topologia/README.md) | NSR-10 Apéndice C-A (C-A.2.2, C-A.2.5, C-A.3, C-A.4.1, C-A.4.3 y C-A.5); NSR-10 C.12.2 y C.12.5 (anclaje de tensores); NSR-10 C.11.8 y C.15.5.3 (solo en el catálogo) | 0 | no | 60 | sin endpoint |
-| [Orquestador y diseño inverso](packages/orquestador/README.md) | NSR-10 (vía los motores que encadena) | 7 | sí | 269 | con endpoint |
+| [Orquestador y diseño inverso](packages/orquestador/README.md) | NSR-10 (vía los motores que encadena) | 7 | sí | 274 | con endpoint |
 | [Grafo del proyecto](packages/dag-proyecto/README.md) | No aplica (infraestructura de trazabilidad) | 2 | sí | 42 | con endpoint |
 
 29 motores; 27 entregan el contrato uniforme. Los límites conocidos de cada uno están en su ficha y en [`docs/motores.json`](docs/motores.json).

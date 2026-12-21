@@ -58,7 +58,7 @@ class Renglon:
     marca: str
     elemento: str          # "viga" | "columna" | "nudo" | "arranque"
     piso: int              # 1 = el primero desde la base (el nudo k es el de la cabeza del piso k; el arranque es el piso 1)
-    uso: str               # "superior" | "inferior" | "longitudinal" | "estribo" | "gancho_suplementario"
+    uso: str               # "superior" | "inferior" | "superior_baston" | "inferior_baston" | "longitudinal" | "estribo" | ...
     barra: str
     figura: str            # "recta" | "L" | "C" | "estribo" | "gancho_suplementario"
     cantidad: int
@@ -131,9 +131,12 @@ def arranque(p: _dp.ProyectoPortico, piso1, fc_mpa: float, altura_cimentacion_mm
                     proyeccion_mm=inicio_traslapo_mm(dc.nivel, hp) + lap)
 
 
-def cartilla(p: _dp.ProyectoPortico, pisos, fc_mpa: float, altura_cimentacion_mm: Optional[float] = None) -> list[Renglon]:
+def cartilla(p: _dp.ProyectoPortico, pisos, fc_mpa: float, altura_cimentacion_mm: Optional[float] = None,
+             vigas_cortadas: Optional[dict] = None) -> list[Renglon]:
     """`pisos`: los `ResultadoPiso` factibles de la evaluación (viga y columna diseñadas). Devuelve los renglones de la
-    cartilla de abajo arriba: arranques y, por piso, sus columnas, sus vigas y el nudo de su cabeza."""
+    cartilla de abajo arriba: arranques y, por piso, sus columnas, sus vigas y el nudo de su cabeza.
+
+    `vigas_cortadas` (piso k → renglones longitudinales de su viga, de `bastones_viga`) reemplaza las barras corridas."""
     n = len(pisos)
     if n != len(p.alturas_piso_m):
         raise ValueError("Un resultado por piso")
@@ -174,12 +177,15 @@ def cartilla(p: _dp.ProyectoPortico, pisos, fc_mpa: float, altura_cimentacion_mm
         if g_col is not None:
             out.append(Renglon(f"C{k}-G", "columna", k, "gancho_suplementario", dc.estribo, "gancho_suplementario",
                                nx * gan_por_estribo * dc.n_estribos, g_col.longitud_corte_m, "C.7.10.5.3, C.21.5.3.6"))
-        # --- vigas de la cabeza del piso j: barras corridas con gancho de 90° en los extremos
-        alma = (sum(p.luces_m) * 1000.0 + c - 2.0 * rec) / 1000.0
-        pierna = pierna_gancho_90_m(dv.dia)
-        lc = _fig.barra_C(dv.dia, alma, pierna, pierna).longitud_corte_m
-        out.append(Renglon(f"V{k}-S", "viga", k, "superior", dv.dia, "C", dv.n_sup, lc, "C.7.1.2, C.7.2, C.12.5"))
-        out.append(Renglon(f"V{k}-I", "viga", k, "inferior", dv.dia, "C", dv.n_inf, lc, "C.7.1.2, C.7.2, C.12.5"))
+        # --- vigas de la cabeza del piso j: barras corridas con gancho de 90° en los extremos, o cortadas (#1294)
+        if vigas_cortadas is not None:
+            out.extend(vigas_cortadas[k])
+        else:
+            alma = (sum(p.luces_m) * 1000.0 + c - 2.0 * rec) / 1000.0
+            pierna = pierna_gancho_90_m(dv.dia)
+            lc = _fig.barra_C(dv.dia, alma, pierna, pierna).longitud_corte_m
+            out.append(Renglon(f"V{k}-S", "viga", k, "superior", dv.dia, "C", dv.n_sup, lc, "C.7.1.2, C.7.2, C.12.5"))
+            out.append(Renglon(f"V{k}-I", "viga", k, "inferior", dv.dia, "C", dv.n_inf, lc, "C.7.1.2, C.7.2, C.12.5"))
         c_cara = min(c, pisos[j + 1].seccion.c) if j + 1 < n else c
         n_est = n_gan = 0
         for L in p.luces_m:
