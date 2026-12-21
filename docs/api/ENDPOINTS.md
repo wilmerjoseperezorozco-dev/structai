@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 174 |
-| Con esquema de salida declarado | 141 |
+| Endpoints (sin contar la copia en `/v1`) | 175 |
+| Con esquema de salida declarado | 142 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -35,7 +35,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Debug | 1 | 0 |
 | Deformación | 1 | 1 |
 | Detección | 1 | 1 |
-| Diseño integral | 6 | 3 |
+| Diseño integral | 7 | 4 |
 | Edificaciones existentes | 1 | 1 |
 | Escombros | 2 | 2 |
 | Estática | 6 | 6 |
@@ -178,6 +178,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/orquestador/portico-integral` | SolicitudDisenoIntegral | — | Diseño integral de pórtico: mínimo costo sobre una rejilla acotada |
 | POST | `/orquestador/portico-pareto` | SolicitudParetoPortico | — | Optimizador de pórtico: frontera de Pareto exacta (costo, acero, concreto, CO₂e, deriva, D/C) |
 | POST | `/orquestador/portico-por-pisos` | SolicitudPorPisos | ResultadoPorPisos | Pórtico con secciones por piso (MILP + verificación exacta): solución factible acotada, no óptimo global |
+| POST | `/orquestador/portico-punta-a-punta` | SolicitudPuntaAPunta | ResultadoPuntaAPunta | Pórtico de punta a punta: diseño por pisos, equilibrio del pórtico final, cartilla de hierros y despiece |
 | GET | `/orquestador/salud` | — | — | Salud |
 
 ## Edificaciones existentes
