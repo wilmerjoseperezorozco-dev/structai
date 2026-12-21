@@ -6720,6 +6720,24 @@
     "title": "DespieceDiametro",
     "type": "object"
    },
+   "DespiecePiso": {
+    "additionalProperties": false,
+    "properties": {
+     "despiece": {
+      "$ref": "#/components/schemas/ValorDespiece"
+     },
+     "piso": {
+      "title": "Piso",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "piso",
+     "despiece"
+    ],
+    "title": "DespiecePiso",
+    "type": "object"
+   },
    "DeteccionElemento": {
     "properties": {
      "alerta_seguridad": {
@@ -19910,6 +19928,110 @@
     "title": "RelacionesPerfil",
     "type": "object"
    },
+   "RemedioAbstencion": {
+    "additionalProperties": false,
+    "properties": {
+     "causa": {
+      "title": "Causa",
+      "type": "string"
+     },
+     "fase": {
+      "enum": [
+       "diseno_por_pisos",
+       "analisis_final",
+       "cartilla",
+       "despiece"
+      ],
+      "title": "Fase",
+      "type": "string"
+     },
+     "mensaje": {
+      "title": "Mensaje",
+      "type": "string"
+     },
+     "numeral": {
+      "title": "Numeral",
+      "type": "string"
+     },
+     "parametro": {
+      "description": "Qué cambiar: columna_mm, seccion_uniforme, fc_mpa, barra_viga, barra_columna, empalme, altura_cimentacion_mm, deriva, q_estabilidad",
+      "title": "Parametro",
+      "type": "string"
+     },
+     "piso": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Piso (1 = el de abajo); None si aplica a todo el pórtico",
+      "title": "Piso"
+     },
+     "seccion_mm": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "[columna, b de viga, h de viga] de la sección verificada",
+      "title": "Seccion Mm"
+     },
+     "unidad": {
+      "title": "Unidad",
+      "type": "string"
+     },
+     "valor_actual": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valor Actual"
+     },
+     "valor_sugerido": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valor Sugerido"
+     },
+     "verificado": {
+      "description": "True si se volvió a correr el cálculo con el cambio y cumple; False si es una cota cerrada que deja fijo lo demás",
+      "title": "Verificado",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "fase",
+     "causa",
+     "piso",
+     "parametro",
+     "unidad",
+     "valor_actual",
+     "valor_sugerido",
+     "verificado",
+     "numeral",
+     "mensaje"
+    ],
+    "title": "RemedioAbstencion",
+    "type": "object"
+   },
    "RenglonCartilla": {
     "additionalProperties": false,
     "properties": {
@@ -31951,6 +32073,12 @@
       "minimum": 20.0,
       "title": "Recubrimiento Mm",
       "type": "number"
+     },
+     "remediar": {
+      "default": true,
+      "description": "Si el flujo se abstiene, calcular qué cambiar (columna mínima, f'c, barra, altura de cimentación) y buscar una sección verificada (#1300)",
+      "title": "Remediar",
+      "type": "boolean"
      }
     },
     "required": [
@@ -39102,7 +39230,16 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "Compra del proyecto completo, si cabe en un solo despiece"
+     },
+     "despiece_por_piso": {
+      "description": "Compra por etapa (piso) cuando el proyecto completo pasa los topes del despiece; vacío si `despiece` existe",
+      "items": {
+       "$ref": "#/components/schemas/DespiecePiso"
+      },
+      "title": "Despiece Por Piso",
+      "type": "array"
      },
      "duracion_s": {
       "description": "Tiempo de reloj del flujo completo",
@@ -39141,6 +39278,18 @@
       "title": "Kg Cartilla",
       "type": "number"
      },
+     "kg_comprados": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Acero comprado (ILP), sumado sobre las etapas",
+      "title": "Kg Comprados"
+     },
      "nudos": {
       "description": "Verificación y refuerzo de cada nudo viga–columna (DES y DMO)",
       "items": {
@@ -39165,6 +39314,14 @@
       },
       "title": "Refuerzo Vigas",
       "type": "array"
+     },
+     "remedios": {
+      "description": "Qué cambiar para que el flujo no se abstenga (#1300)",
+      "items": {
+       "$ref": "#/components/schemas/RemedioAbstencion"
+      },
+      "title": "Remedios",
+      "type": "array"
      }
     },
     "required": [
@@ -39181,6 +39338,9 @@
      "nudos",
      "kg_cartilla",
      "despiece",
+     "despiece_por_piso",
+     "kg_comprados",
+     "remedios",
      "duracion_s"
     ],
     "title": "ValorPuntaAPunta",
