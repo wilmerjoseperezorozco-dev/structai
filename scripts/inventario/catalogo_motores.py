@@ -4,6 +4,8 @@ Qué sale de dónde:
   * docs/motores.json (escrito a mano): qué calcula, normas, rutas y límites conocidos, cada límite con su fuente.
   * El código, siempre recalculado: endpoints y si declaran su salida (docs/api/openapi.json), archivos y funciones de
     prueba del paquete, si el paquete usa el contrato uniforme (`contrato_motor`) y si está en el CI (ci.yml).
+  * README.md de la raíz: la tabla del catálogo y las cifras de los badges (motores catalogados, pruebas de motores,
+    hipótesis y reglas de abstención) se recalculan aquí, y --verificar falla si no coinciden (#1220, #1138).
   * docs/registro_motores.json: si el despliegue en producción (AWS Lambda) está atestado con evidencia. Sin atestar = «sin atestar».
 
 La ficha va entre dos marcas en el README. Lo que esté fuera de las marcas (texto escrito a mano) no se toca; si el
@@ -221,6 +223,35 @@ def tabla_raiz(cat: List[dict], spec: dict, registro: dict) -> str:
     return "\n".join(lin)
 
 
+HIPOTESIS = RAIZ / "docs" / "hipotesis" / "registro_hipotesis.json"
+# Métricas del README de la raíz (#1220, #1138). Definiciones:
+#  * motores catalogados = paquetes de docs/motores.json que existen en packages/ (incluye orquestador y dag-proyecto);
+#  * pruebas de motores  = funciones test_* distintas por archivo en esos paquetes (la misma cuenta de las fichas);
+#  * hipótesis           = entradas de docs/hipotesis/registro_hipotesis.json; reglas = las que tienen «regla».
+_METRICAS = (
+    (re.compile(r"(badge/motores(?:%20catalogados)?-)\d+(-)"), "motores"),
+    (re.compile(r"(badge/pruebas%20de%20motores-)[\d%20]+(-)"), "pruebas_badge"),
+    (re.compile(r"(badge/hip%C3%B3tesis%20registradas-)\d+(-)"), "hipotesis"),
+    (re.compile(r"(registro central\]\(docs/hipotesis/REGISTRO_HIPOTESIS\.md\), que lleva )\d+( hipótesis)"), "hipotesis"),
+    (re.compile(r"(dejaron \*\*)\d+( reglas de abstención registradas\*\*)"), "reglas"),
+)
+
+
+def metricas(cat: List[dict]) -> Dict[str, str]:
+    n_pruebas = sum(pruebas(m["paquete"])[1] for m in cat)
+    hs = json.loads(HIPOTESIS.read_text(encoding="utf-8"))["hipotesis"]
+    return {"motores": str(len(cat)), "pruebas_badge": f"{n_pruebas:,}".replace(",", "%20"),
+            "hipotesis": str(len(hs)), "reglas": str(sum(1 for h in hs if h.get("regla")))}
+
+
+def aplicar_metricas(texto: str, valores: Dict[str, str]) -> str:
+    for patron, clave in _METRICAS:
+        texto, n = patron.subn(lambda m, v=valores[clave]: m.group(1) + v + m.group(2), texto)
+        if n != 1:
+            raise SystemExit(f"README.md: la métrica «{clave}» aparece {n} veces con el patrón {patron.pattern!r}")
+    return texto
+
+
 def aplicar_raiz(texto: str, bloque: str) -> str:
     if INICIO_RAIZ not in texto or FIN_RAIZ not in texto:
         raise SystemExit("README.md no tiene las marcas del catálogo de motores")
@@ -286,10 +317,12 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"escrito {ruta.relative_to(RAIZ)}")
     raiz = leer(README_RAIZ)
     if raiz is not None and INICIO_RAIZ in raiz:
-        nueva = aplicar_raiz(raiz, tabla_raiz([m for m in cat if m["paquete"] in existentes], spec, registro))
+        vigentes = [m for m in cat if m["paquete"] in existentes]
+        nueva = aplicar_metricas(aplicar_raiz(raiz, tabla_raiz(vigentes, spec, registro)), metricas(vigentes))
         if nueva != raiz:
             if args.verificar:
-                errores.append("README.md: la tabla del catálogo está desactualizada: corre "
+                errores.append("README.md: la tabla del catálogo o sus métricas (motores, pruebas, hipótesis, reglas) "
+                               "están desactualizadas: corre "
                                "`python scripts/inventario/catalogo_motores.py`")
             else:
                 README_RAIZ.write_text(nueva, encoding="utf-8", newline="\n")
