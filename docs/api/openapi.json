@@ -1759,6 +1759,73 @@
     "title": "AporteElemento",
     "type": "object"
    },
+   "AporteTributario": {
+    "additionalProperties": false,
+    "properties": {
+     "area_aferente_m2": {
+      "description": "Área real que llega a la viga",
+      "title": "Area Aferente M2",
+      "type": "number"
+     },
+     "area_equivalente_m2": {
+      "description": "Área que se usa para la uniforme (igual a la real salvo criterio 'momento')",
+      "title": "Area Equivalente M2",
+      "type": "number"
+     },
+     "elemento": {
+      "title": "Elemento",
+      "type": "integer"
+     },
+     "longitud_m": {
+      "title": "Longitud M",
+      "type": "number"
+     },
+     "momento_simple_real_d_knm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Dos direcciones: M al centro con la distribución real (triángulo/trapecio) y D, como apoyo simple",
+      "title": "Momento Simple Real D Knm"
+     },
+     "momento_simple_uniforme_d_knm": {
+      "description": "M al centro con la uniforme equivalente y D, apoyo simple",
+      "title": "Momento Simple Uniforme D Knm",
+      "type": "number"
+     },
+     "muerta_kn_m": {
+      "title": "Muerta Kn M",
+      "type": "number"
+     },
+     "traza": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Traza",
+      "type": "array"
+     },
+     "viva_kn_m": {
+      "title": "Viva Kn M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "elemento",
+     "longitud_m",
+     "area_aferente_m2",
+     "area_equivalente_m2",
+     "muerta_kn_m",
+     "viva_kn_m",
+     "momento_simple_uniforme_d_knm",
+     "traza"
+    ],
+    "title": "AporteTributario",
+    "type": "object"
+   },
    "Apoyo3D": {
     "additionalProperties": false,
     "properties": {
@@ -4162,6 +4229,39 @@
     "title": "CargasApoyosOut",
     "type": "object"
    },
+   "CargasSuperficie": {
+    "additionalProperties": false,
+    "properties": {
+     "muerta_kn_m2": {
+      "description": "D sobre la losa, incluido su peso propio",
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Muerta Kn M2",
+      "type": "number"
+     },
+     "origen": {
+      "description": "De dónde salen D y L (avalúo, memoria, tabla)",
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Origen",
+      "type": "string"
+     },
+     "viva_kn_m2": {
+      "description": "L₀ (o la reducida, si aplica)",
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Viva Kn M2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "muerta_kn_m2",
+     "viva_kn_m2",
+     "origen"
+    ],
+    "title": "CargasSuperficie",
+    "type": "object"
+   },
    "CasoIn": {
     "properties": {
      "nodales": {
@@ -5240,6 +5340,39 @@
      "con_sismo"
     ],
     "title": "CombinacionColumna",
+    "type": "object"
+   },
+   "CombinacionTributaria": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_total_kn": {
+      "title": "Carga Total Kn",
+      "type": "number"
+     },
+     "caso": {
+      "$ref": "#/components/schemas/CasoIn"
+     },
+     "reaccion_vertical_total_kn": {
+      "title": "Reaccion Vertical Total Kn",
+      "type": "number"
+     },
+     "referencia": {
+      "title": "Referencia",
+      "type": "string"
+     },
+     "residuo": {
+      "title": "Residuo",
+      "type": "number"
+     }
+    },
+    "required": [
+     "caso",
+     "referencia",
+     "carga_total_kn",
+     "reaccion_vertical_total_kn",
+     "residuo"
+    ],
+    "title": "CombinacionTributaria",
     "type": "object"
    },
    "Combinaciones": {
@@ -17717,6 +17850,38 @@
     "title": "PTARRequest",
     "type": "object"
    },
+   "Panel": {
+    "additionalProperties": false,
+    "properties": {
+     "lado_corto_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 30.0,
+      "title": "Lado Corto M",
+      "type": "number"
+     },
+     "lado_largo_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 30.0,
+      "title": "Lado Largo M",
+      "type": "number"
+     },
+     "viga_en": {
+      "enum": [
+       "lado_corto",
+       "lado_largo"
+      ],
+      "title": "Viga En",
+      "type": "string"
+     }
+    },
+    "required": [
+     "lado_corto_m",
+     "lado_largo_m",
+     "viga_en"
+    ],
+    "title": "Panel",
+    "type": "object"
+   },
    "Par3D": {
     "additionalProperties": false,
     "properties": {
@@ -27002,6 +27167,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoTriaxial",
+    "type": "object"
+   },
+   "ResultadoTributarias": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorTributarias"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoTributarias",
     "type": "object"
    },
    "ResultadoVecinos": {
@@ -37102,6 +37319,119 @@
     "title": "SolicitudTriaxial",
     "type": "object"
    },
+   "SolicitudTributariasApi": {
+    "additionalProperties": false,
+    "description": "Como SolicitudTributarias, pero D y L pueden venir del avalúo de /cargas/avaluo en vez de declarados.",
+    "properties": {
+     "apoyos": {
+      "additionalProperties": {
+       "maxItems": 3,
+       "minItems": 3,
+       "prefixItems": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Apoyos",
+      "type": "object"
+     },
+     "avaluo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SolicitudAvaluo"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Avalúo de motor-cargas: D = carga muerta, L = viva (la reducida si se pidió la reducción)"
+     },
+     "cargas": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CargasSuperficie"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "elementos": {
+      "items": {
+       "$ref": "#/components/schemas/ElementoIn"
+      },
+      "maxItems": 300,
+      "minItems": 1,
+      "title": "Elementos",
+      "type": "array"
+     },
+     "equivalente_dos_direcciones": {
+      "anyOf": [
+       {
+        "enum": [
+         "carga_total",
+         "momento"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Obligatorio si hay reparto en dos direcciones: uniforme de igual carga total o de igual momento",
+      "title": "Equivalente Dos Direcciones"
+     },
+     "nodos": {
+      "description": "(x m, y m)",
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "maximum": 10000.0,
+         "minimum": -10000.0,
+         "type": "number"
+        },
+        {
+         "maximum": 10000.0,
+         "minimum": -10000.0,
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 300,
+      "minItems": 2,
+      "title": "Nodos",
+      "type": "array"
+     },
+     "tributarias": {
+      "items": {
+       "$ref": "#/components/schemas/Tributaria"
+      },
+      "maxItems": 300,
+      "minItems": 1,
+      "title": "Tributarias",
+      "type": "array"
+     }
+    },
+    "required": [
+     "nodos",
+     "elementos",
+     "apoyos",
+     "tributarias"
+    ],
+    "title": "SolicitudTributariasApi",
+    "type": "object"
+   },
    "SolicitudVecinos": {
     "additionalProperties": false,
     "properties": {
@@ -38807,6 +39137,81 @@
      "longitud_mm"
     ],
     "title": "TraslapoUsuario",
+    "type": "object"
+   },
+   "Tributaria": {
+    "additionalProperties": false,
+    "properties": {
+     "ancho_aferente_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 30.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Una dirección: suma de medias luces",
+      "title": "Ancho Aferente M"
+     },
+     "descripcion_lineal": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Descripcion Lineal"
+     },
+     "elemento": {
+      "minimum": 0.0,
+      "title": "Elemento",
+      "type": "integer"
+     },
+     "lineal_muerta_kn_m": {
+      "default": 0,
+      "description": "Peso propio de la viga, muros encima (D)",
+      "maximum": 300.0,
+      "minimum": 0.0,
+      "title": "Lineal Muerta Kn M",
+      "type": "number"
+     },
+     "paneles": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Panel"
+        },
+        "maxItems": 2,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Dos direcciones: 1 o 2 paneles",
+      "title": "Paneles"
+     },
+     "reparto": {
+      "enum": [
+       "una_direccion",
+       "dos_direcciones"
+      ],
+      "title": "Reparto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "elemento",
+     "reparto"
+    ],
+    "title": "Tributaria",
     "type": "object"
    },
    "TuberiaApi": {
@@ -45236,6 +45641,44 @@
     "title": "ValorTriaxial",
     "type": "object"
    },
+   "ValorTributarias": {
+    "additionalProperties": false,
+    "properties": {
+     "aportes": {
+      "items": {
+       "$ref": "#/components/schemas/AporteTributario"
+      },
+      "title": "Aportes",
+      "type": "array"
+     },
+     "combinaciones": {
+      "items": {
+       "$ref": "#/components/schemas/CombinacionTributaria"
+      },
+      "title": "Combinaciones",
+      "type": "array"
+     },
+     "origen_cargas": {
+      "title": "Origen Cargas",
+      "type": "string"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     }
+    },
+    "required": [
+     "origen_cargas",
+     "aportes",
+     "combinaciones",
+     "pasos"
+    ],
+    "title": "ValorTributarias",
+    "type": "object"
+   },
    "ValorVecinos": {
     "additionalProperties": false,
     "properties": {
@@ -47360,6 +47803,47 @@
     "summary": "Amenaza Sismica Municipio",
     "tags": [
      "GeoPot"
+    ]
+   }
+  },
+  "/analisis/cargas-tributarias": {
+   "post": {
+    "operationId": "endpoint_cargas_tributarias_analisis_cargas_tributarias_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTributariasApi"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTributarias"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cargas de piso (declaradas o del avalúo de motor-cargas) trasladadas a las vigas del pórtico por áreas aferentes, con traza y combinaciones gravitacionales verificadas por equilibrio",
+    "tags": [
+     "Análisis estructural"
     ]
    }
   },
@@ -53931,6 +54415,47 @@
     "summary": "Amenaza Sismica Municipio",
     "tags": [
      "GeoPot"
+    ]
+   }
+  },
+  "/v1/analisis/cargas-tributarias": {
+   "post": {
+    "operationId": "endpoint_cargas_tributarias_v1_analisis_cargas_tributarias_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTributariasApi"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTributarias"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cargas de piso (declaradas o del avalúo de motor-cargas) trasladadas a las vigas del pórtico por áreas aferentes, con traza y combinaciones gravitacionales verificadas por equilibrio",
+    "tags": [
+     "Análisis estructural"
     ]
    }
   },
