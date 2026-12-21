@@ -26,6 +26,34 @@ from motor_analisis.contrato_3d import (  # noqa: E402
     SolicitudEdificio3D, SolicitudEspectral3D, edificio_3d_espectral_contrato, edificio_3d_fhe_contrato)
 from motor_analisis.schemas_salida_3d import ResultadoFHE3D, RespuestaEspectral3D  # noqa: E402
 from motor_analisis.diafragma_r_piso import SolicitudRPiso, VerificacionRPiso, verificar_r_piso  # noqa: E402
+from motor_analisis.contrato_tributarias import (  # noqa: E402
+    CargasSuperficie, ResultadoTributarias, SolicitudTributarias, tributarias_contrato)
+
+if "motor_cargas" not in sys.modules:       # mismo cargador que routers/cargas.py
+    _init_c = ROOT / "packages" / "motor-cargas" / "src" / "__init__.py"
+    _spec_c = _ilu.spec_from_file_location("motor_cargas", _init_c, submodule_search_locations=[str(_init_c.parent)])
+    _mc = _ilu.module_from_spec(_spec_c)
+    sys.modules["motor_cargas"] = _mc
+    _spec_c.loader.exec_module(_mc)
+import motor_cargas  # noqa: E402
+from motor_cargas.solicitudes import SolicitudAvaluo  # noqa: E402
+from typing import Optional  # noqa: E402
+from pydantic import Field, model_validator  # noqa: E402
+
+
+class SolicitudTributariasApi(SolicitudTributarias):
+    """Como SolicitudTributarias, pero D y L pueden venir del avalúo de /cargas/avaluo en vez de declarados."""
+    cargas: Optional[CargasSuperficie] = None
+    avaluo: Optional[SolicitudAvaluo] = Field(None, description="Avalúo de motor-cargas: D = carga muerta, L = viva "
+                                                                "(la reducida si se pidió la reducción)")
+
+    @model_validator(mode="after")
+    def _una_fuente(self):
+        if (self.cargas is None) == (self.avaluo is None):
+            raise ValueError("Dé las cargas de superficie en 'cargas' o en 'avaluo', no en ambos ni en ninguno")
+        return self
+
+
 from motor_analisis.contrato_clasicos import (  # noqa: E402
     ResultadoCross, ResultadoInfluencia, SolicitudCross, SolicitudInfluencia, cross_contrato, influencia_contrato)
 from motor_analisis.contrato_energia import (  # noqa: E402
@@ -96,6 +124,27 @@ def endpoint_lineas_influencia(request: Request, req: SolicitudInfluencia,
                                user: AuthenticatedUser = Depends(get_current_user)):
     try:
         return influencia_contrato(req)
+    except (ValueError, IndexError) as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/cargas-tributarias", response_model=ResultadoTributarias,
+             summary="Cargas de piso (declaradas o del avalúo de motor-cargas) trasladadas a las vigas del pórtico por "
+                     "áreas aferentes, con traza y combinaciones gravitacionales verificadas por equilibrio")
+@limiter.limit("20/minute")
+def endpoint_cargas_tributarias(request: Request, req: SolicitudTributariasApi,
+                                user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        cargas = req.cargas
+        if req.avaluo is not None:
+            v = motor_cargas.avaluo(req.avaluo).valor
+            viva = v.reduccion.carga_kn_m2 if v.reduccion is not None else v.carga_viva_kn_m2
+            cargas = CargasSuperficie(muerta_kn_m2=v.carga_muerta_kn_m2, viva_kn_m2=viva,
+                                      origen=f"/cargas/avaluo (uso {v.uso}): D = {v.carga_muerta_kn_m2:g} kN/m² con "
+                                             f"{len(v.partidas_muerta)} partidas, L = {viva:g} kN/m²"
+                                             + (" reducida B.4.5.1" if v.reduccion is not None else ""))
+        datos = req.model_dump(exclude={"cargas", "avaluo"})
+        return tributarias_contrato(SolicitudTributarias(**datos, cargas=cargas))
     except (ValueError, IndexError) as e:
         raise HTTPException(status_code=422, detail=str(e))
 

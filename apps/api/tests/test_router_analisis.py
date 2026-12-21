@@ -225,3 +225,25 @@ def test_cross_y_lineas_de_influencia(cliente):
     ladeo = {"nodos": [[0, 0], [0, 4], [6, 4], [6, 0]], "elementos": [el(0, 1), el(1, 2), el(3, 2)],
              "apoyos": {"0": [True, True, True], "3": [True, True, True]}, "caso": {"nombre": "w", "uniformes": {"1": 10}}}
     assert cliente.post("/analisis/cross", json=ladeo).status_code == 422
+
+
+def test_cargas_tributarias_declaradas_y_desde_avaluo(cliente):
+    el = lambda i, j: {"i": i, "j": j, "E": 2e8, "A": 1e-2, "I": 1e-4}  # noqa: E731
+    base = {"nodos": [[0, 0], [0, 3], [6, 3], [6, 0]], "elementos": [el(0, 1), el(1, 2), el(3, 2)],
+            "apoyos": {"0": [True, True, True], "3": [True, True, True]},
+            "tributarias": [{"elemento": 1, "reparto": "una_direccion", "ancho_aferente_m": 4}]}
+    r = cliente.post("/analisis/cargas-tributarias",
+                     json={**base, "cargas": {"muerta_kn_m2": 5, "viva_kn_m2": 2, "origen": "prueba"}})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["aportes"][0]["muerta_kn_m"] == pytest.approx(20)
+    avaluo = {"losa": {"tipo": "maciza", "espesor_mm": 120},
+              "no_estructurales": {"modo": "minimos_alternativos", "ocupacion": "residencial.fachada_particiones_mamposteria",
+                                   "altura_entre_pisos_m": 2.6},
+              "uso": "residencial.cuartos_privados_y_corredores"}
+    r = cliente.post("/analisis/cargas-tributarias", json={**base, "avaluo": avaluo})
+    assert r.status_code == 200, r.text
+    v = r.json()["valor"]
+    assert v["origen_cargas"].startswith("/cargas/avaluo")
+    assert v["aportes"][0]["viva_kn_m"] == pytest.approx(1.8 * 4)        # L₀ = 1,8 kN/m² residencial
+    r = cliente.post("/analisis/cargas-tributarias", json=base)
+    assert r.status_code == 422

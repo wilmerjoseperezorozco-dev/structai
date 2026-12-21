@@ -96,7 +96,7 @@
   "nodos": [
     {
       "id": "motor-analisis", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
-      "endpoints": ["POST /analisis/edificio-3d/espectral", "POST /analisis/edificio-3d/fhe", "POST /analisis/cross", "POST /analisis/lineas-influencia", "POST /analisis/metodo-fuerzas", "POST /analisis/portico", "POST /analisis/r-piso", "POST /analisis/trabajo-virtual"],
+      "endpoints": ["POST /analisis/edificio-3d/espectral", "POST /analisis/edificio-3d/fhe", "POST /analisis/cargas-tributarias", "POST /analisis/cross", "POST /analisis/lineas-influencia", "POST /analisis/metodo-fuerzas", "POST /analisis/portico", "POST /analisis/r-piso", "POST /analisis/trabajo-virtual"],
       "entradas": [
         {"magnitud": "geometria_portico", "acceso": "endpoint", "evidencia": "packages/motor-analisis/src/contrato_api.py::class SolicitudPortico"},
         {"magnitud": "carga_muerta_kn_m", "acceso": "endpoint", "evidencia": "packages/motor-analisis/src/contrato_api.py::uniformes"},

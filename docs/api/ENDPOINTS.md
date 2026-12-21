@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 193 |
-| Con esquema de salida declarado | 160 |
+| Endpoints (sin contar la copia en `/v1`) | 194 |
+| Con esquema de salida declarado | 161 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -28,7 +28,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | APU | 5 | 3 |
 | Acero formado en frío | 9 | 9 |
 | Admin | 2 | 0 |
-| Análisis estructural | 9 | 8 |
+| Análisis estructural | 10 | 9 |
 | AquAI | 19 | 19 |
 | Cargas | 3 | 3 |
 | Concreto y excavación | 15 | 12 |
@@ -96,6 +96,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/analisis/cargas-tributarias` | SolicitudTributariasApi | ResultadoTributarias | Cargas de piso (declaradas o del avalúo de motor-cargas) trasladadas a las vigas del pórtico por áreas aferentes, con traza y combinaciones gravitacionales verificadas por equilibrio |
 | POST | `/analisis/cross` | SolicitudCross | ResultadoCross | Distribución de momentos de Cross y pendiente-deflexión en pórticos sin ladeo, verificados contra la rigidez directa |
 | POST | `/analisis/edificio-3d/espectral` | SolicitudEspectral3D | RespuestaEspectral3D | Edificio 3D por análisis dinámico elástico espectral (A.5.4): modos, ajuste A.5.4.5 y derivas |
 | POST | `/analisis/edificio-3d/fhe` | SolicitudEdificio3D | ResultadoFHE3D | Edificio 3D por fuerza horizontal equivalente: torsión accidental, irregularidad torsional y derivas |
