@@ -2,17 +2,17 @@
 
 <!-- ficha-catalogo:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->
 
-## Mecánica de suelos (fases, esfuerzos efectivos y flujo)
+## Mecánica de suelos (fases, esfuerzos efectivos, flujo y empujes)
 
-Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, natural, saturado y sumergido desde Gs, e y w, verificados con el diagrama de fases; perfil 1D de esfuerzo total, presión de poros y esfuerzo efectivo en estratos con nivel freático, verificado con pesos unitarios efectivos y con la suma de γᵢhᵢ en la base. Flujo (#1243 F2): permeámetros de carga constante y variable (verificados por Darcy y por integración RK4), permeabilidad equivalente de estratos, filtración vertical con u, σ′ y sifonamiento (verificada por pesos efectivos con fuerza de filtración) y red de flujo 2D bajo tablestaca por Laplace con caudal, gradiente de salida y levantamiento de Terzaghi (verificada por conservación de masa y con una malla de control).
+Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, natural, saturado y sumergido desde Gs, e y w, verificados con el diagrama de fases; perfil 1D de esfuerzo total, presión de poros y esfuerzo efectivo en estratos con nivel freático, verificado con pesos unitarios efectivos y con la suma de γᵢhᵢ en la base. Flujo (#1243 F2): permeámetros de carga constante y variable (verificados por Darcy y por integración RK4), permeabilidad equivalente de estratos, filtración vertical con u, σ′ y sifonamiento (verificada por pesos efectivos con fuerza de filtración) y red de flujo 2D bajo tablestaca por Laplace con caudal, gradiente de salida y levantamiento de Terzaghi (verificada por conservación de masa y con una malla de control). Empujes (#1243 F2): Rankine activo, pasivo y en reposo por estratos con freático, sobrecarga y grieta de tracción (verificado con Mohr-Coulomb en cada cota y Simpson), y Coulomb o Mononobe-Okabe con trasdós y relleno inclinados (verificado con la cuña de prueba).
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
-| Normas y métodos | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi); Darcy, ecuación de Laplace y levantamiento de Terzaghi |
+| Normas y métodos | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi); Darcy, ecuación de Laplace y levantamiento de Terzaghi; Rankine, Coulomb, Jaky y Mononobe-Okabe |
 | Endpoints | 5 (5 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 17 funciones en 2 archivos |
+| Pruebas del paquete | 26 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -33,7 +33,8 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 - Tres fases sin aire ocluido; Gs, e, w y los pesos unitarios los declara el usuario con su fuente (no reemplaza ensayos).
 - El perfil de /suelos/perfil es hidrostático; el flujo vertical va en /suelos/filtracion. Sin capilaridad.
 - Red de flujo solo con una tablestaca en un estrato homogéneo (anisótropo) sobre base impermeable; la malla converge por debajo (FS algo altos) y se informa la diferencia con la malla de la mitad; se abstiene si pasa del 10 %.
-- Empujes de tierra y consolidación quedan para las fases siguientes.
+- Coulomb solo con suelo granular seco y homogéneo; pasivo con δ > φ′/3 sobrestima Kp (advertencia); Mononobe-Okabe solo activo con kh y kv declarados.
+- Consolidación y trayectorias de esfuerzo quedan para F3.
 
 ### Cómo correr las pruebas
 

@@ -69,3 +69,19 @@ def test_flujo_f2(cliente):
     assert r.status_code == 200, r.text
     assert r.json()["valor"]["carga_punta_m"] == pytest.approx(2.0, abs=1e-6)
     assert cliente.post("/suelos/red-flujo", json={**red, "hincado_m": 10}).status_code == 422
+
+
+def test_empujes_f2(cliente):
+    est = {"espesor_m": 6, "peso_especifico_natural_kn_m3": 18, "peso_especifico_saturado_kn_m3": 18,
+           "angulo_friccion_grados": 30, "cohesion_kn_m2": 0, "fuente_datos": "caso"}
+    r = cliente.post("/suelos/empuje-rankine", json={"estado": "activo", "estratos": [est], "sobrecarga_kn_m2": 10,
+                                                     "peso_especifico_agua_kn_m3": 9.81})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["empuje_total_kn_m"] == pytest.approx(128)
+    co = {"estado": "activo", "altura_m": 6, "peso_especifico_kn_m3": 18, "angulo_friccion_grados": 30,
+          "friccion_muro_grados": 20, "inclinacion_trasdos_grados": 0, "inclinacion_relleno_grados": 0,
+          "sobrecarga_kn_m2": 0, "fuente_datos": "caso"}
+    r = cliente.post("/suelos/empuje-coulomb", json=co)
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["coeficiente"] == pytest.approx(0.2973, abs=1e-4)
+    assert cliente.post("/suelos/empuje-coulomb", json={**co, "friccion_muro_grados": 35}).status_code == 422

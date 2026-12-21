@@ -99,3 +99,31 @@ def endpoint_red_flujo(
         return motor_suelos.red_flujo_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/empuje-rankine", response_model=motor_suelos.ResultadoRankineMotor,
+             summary="Empuje de Rankine activo, pasivo o en reposo por estratos, con agua, sobrecarga y grieta; verificado con Mohr-Coulomb")
+@limiter.limit("30/minute")
+def endpoint_rankine(
+    request: Request,
+    req: motor_suelos.SolicitudRankine,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_suelos.rankine_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/empuje-coulomb", response_model=motor_suelos.ResultadoCoulombMotor,
+             summary="Empuje de Coulomb o Mononobe-Okabe con trasdós y relleno inclinados, verificado con la cuña de prueba")
+@limiter.limit("30/minute")
+def endpoint_coulomb(
+    request: Request,
+    req: motor_suelos.SolicitudCoulomb,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_suelos.coulomb_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))

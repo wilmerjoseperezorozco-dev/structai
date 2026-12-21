@@ -102,3 +102,55 @@ def red_flujo_contrato(s: SolicitudRedFlujo) -> ResultadoRedFlujoMotor:
         supuestos=["Estrato homogéneo (anisotropía kx, kz) sobre base impermeable; tablestaca delgada e impermeable.",
                    "Bordes laterales impermeables a la distancia declarada; flujo estacionario."],
         en_borde_dominio=False, advertencias=adv)
+
+
+# ───────── F2: empujes ─────────
+from .empujes import ResultadoCoulomb, ResultadoRankine, SolicitudCoulomb, SolicitudRankine  # noqa: E402
+from .empujes import resolver_coulomb, resolver_rankine  # noqa: E402
+
+_REF_EMPUJE = ("Rankine (1857), Coulomb (1776), Jaky (1944), Mayne y Kulhawy (1982) para K0 con OCR; Mononobe-Okabe "
+               "con coeficientes sísmicos declarados; sin norma")
+
+
+class ResultadoRankineMotor(ResultadoMotor):
+    valor: ResultadoRankine
+
+
+class ResultadoCoulombMotor(ResultadoMotor):
+    valor: ResultadoCoulomb
+
+
+def rankine_contrato(s: SolicitudRankine) -> ResultadoRankineMotor:
+    v = resolver_rankine(s)
+    adv = []
+    if v.profundidad_grieta_m is not None:
+        adv.append(f"Grieta de tracción hasta {v.profundidad_grieta_m:.3g} m: se anularon las tracciones. Si la grieta "
+                   "puede llenarse de agua, su empuje hidrostático no está incluido.")
+    if s.estado == "pasivo":
+        adv.append("El empuje pasivo exige desplazamientos grandes; suele afectarse con un factor de seguridad o "
+                   "despreciarse cerca de la superficie.")
+    return ResultadoRankineMotor(
+        valor=v, unidad_si="esfuerzos en kPa, empujes en kN/m, brazos en m",
+        ecuacion="Ka = tan²(45 − φ′/2); Kp = tan²(45 + φ′/2); K0 = (1 − sin φ′)·OCR^sin φ′; σh′ = K·σv′ ∓ 2c′√K",
+        referencia_normativa=_REF_EMPUJE,
+        supuestos=["Trasdós vertical y liso, relleno horizontal (Rankine); u hidrostática bajo el freático.",
+                   "Parámetros efectivos (φ′, c′) declarados por estrato con su fuente."],
+        en_borde_dominio=False, advertencias=adv)
+
+
+def coulomb_contrato(s: SolicitudCoulomb) -> ResultadoCoulombMotor:
+    v = resolver_coulomb(s)
+    adv = []
+    if s.estado == "pasivo" and s.friccion_muro_grados > s.angulo_friccion_grados / 3:
+        adv.append("Coulomb pasivo con δ > φ′/3 sobrestima Kp (la superficie real de falla es curva): del lado "
+                   "inseguro. Use una solución de espiral logarítmica para diseñar.")
+    if s.kh:
+        adv.append("kh y kv son datos declarados (no se derivan del espectro de NSR-10 aquí); Mononobe-Okabe supone "
+                   "un relleno granular seco y un muro que se desplaza lo suficiente para el estado activo.")
+    return ResultadoCoulombMotor(
+        valor=v, unidad_si="empujes en kN/m, ángulos en grados",
+        ecuacion="P = ½γH²(1 − kv)K + qHK·cos θ/cos(θ − α); K de Coulomb o de Mononobe-Okabe; cuña de prueba",
+        referencia_normativa=_REF_EMPUJE,
+        supuestos=["Suelo granular homogéneo y seco (c′ = 0); plano de falla recto.",
+                   "θ desde la vertical, positivo si la parte alta del trasdós se aleja del relleno."],
+        en_borde_dominio=False, advertencias=adv)
