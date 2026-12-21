@@ -93,9 +93,8 @@ def test_columna_con_traslapo_clase_b_y_gancho_arriba(resultado):
 
 def test_kg_de_la_cartilla_es_la_suma_de_sus_renglones(resultado):
     v = resultado.valor
-    area = {"3": 71.0, "4": 129.0, "5": 199.0, "6": 284.0, "7": 387.0, "8": 510.0}   # Tabla C.3.5.3-2, redondeadas
-    for x in v.cartilla:
-        assert x.kg == pytest.approx(area[x.barra] * 1e-6 * 7850 * x.longitud_corte_m * x.cantidad, rel=5e-3)
+    for x in v.cartilla:     # área nominal π/4·db² con el diámetro de la Tabla C.3.5.3-2; acero 7850 kg/m³
+        assert x.kg == pytest.approx(math.pi / 4 * DB[x.barra] ** 2 * 1e-6 * 7850 * x.longitud_corte_m * x.cantidad, rel=1e-9)
     assert v.kg_cartilla == pytest.approx(sum(x.kg for x in v.cartilla))
     # el despiece corta exactamente las piezas de la cartilla, más los traslapos de las barras que no caben en 12 m
     util = sum(d.longitud_util_m for d in v.despiece.por_diametro)
