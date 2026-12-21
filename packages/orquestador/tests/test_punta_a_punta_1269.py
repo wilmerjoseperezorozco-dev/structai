@@ -77,12 +77,23 @@ def test_estribos_de_viga_dmi_a_mano(resultado):
     assert e.norma.endswith("C.11.4.5")
 
 
+def _den_ld(rc, rec=REC):
+    """Denominador de C.12.2.2 demostrado a mano con la sección: separación libre entre empalmes (las dos barras lado a
+    lado) ≥ db y recubrimiento libre ≥ db → buenas condiciones (2,1 / 1,7); si no, otros casos (1,4 / 1,1)."""
+    db, de = DB[rc.barra], DB[rc.estribo]
+    n_cara = (rc.n_barras + 4) // 4
+    libre = (rc.lado_mm - 2 * (rec + de + db / 2)) / (n_cara - 1) - 2 * db
+    buenas = libre >= db and rec + de >= db
+    pequena = rc.barra in ("3", "4", "5", "6")
+    return (2.1 if pequena else 1.7) if buenas else (1.4 if pequena else 1.1)
+
+
 def test_columna_con_traslapo_clase_b_y_gancho_arriba(resultado):
     v = resultado.valor
     rc = v.refuerzo_columnas[0]
     db = DB[rc.barra]
     fc, fy = 28.0, 420.0
-    den = 1.4 if rc.barra in ("3", "4", "5", "6") else 1.1    # C.12.2.2, "otros casos"
+    den = _den_ld(rc)                                           # C.12.2.2, fila demostrada a mano
     ld = max(fy / (den * math.sqrt(fc)) * db, 300.0)
     lap = max(1.3 * ld, 300.0)                                  # C.12.15.1 clase B
     c1 = _renglon(resultado, "C1-L")
@@ -178,7 +189,7 @@ def test_arranque_dmi_a_mano(resultado):
     emb = max(ldh, ldc + D / 2 + db)            # el gancho no cuenta en compresión (C.12.5.5)
     a = v.arranque
     assert a.embebido_mm == pytest.approx(emb) and a.altura_minima_cimentacion_mm == pytest.approx(emb + 75.0)
-    den = 1.4 if rc.barra in ("3", "4", "5", "6") else 1.1
+    den = _den_ld(rc)
     lap = max(1.3 * max(fy / (den * math.sqrt(fc)) * db, 300.0), 300.0)
     assert a.proyeccion_mm == pytest.approx(lap)                            # DMI: el traslapo empieza sobre la cimentación
     r = _renglon(resultado, "A-L")
@@ -202,7 +213,7 @@ def test_des_traslapo_en_la_mitad_central(des):
     assert rc.nivel == "DES"
     db = DB[rc.barra]
     hp = 3000.0
-    lap = max(1.3 * max(420 / ((1.4 if rc.barra in ("3", "4", "5", "6") else 1.1) * math.sqrt(28)) * db, 300.0), 300.0)
+    lap = max(1.3 * max(420 / (_den_ld(rc) * math.sqrt(28)) * db, 300.0), 300.0)
     assert hp / 4 + lap <= 3 * hp / 4                               # cabe en la mitad central (C.21.6.3.2)
     assert v.arranque.proyeccion_mm == pytest.approx(hp / 4 + lap)
     assert _renglon(des, "C1-L").longitud_corte_m == pytest.approx((hp + lap) / 1000, abs=1e-6)
@@ -343,3 +354,23 @@ def test_sin_bastones_quedan_corridas():
 
 def _renglon_v(v, marca):
     return next(x for x in v.cartilla if x.marca == marca)
+
+
+# ---------------------------------------------------------------- #1300 C.12.2.2 demostrada con la geometría
+def test_condiciones_ld_columna_a_mano():
+    col = type("c", (), {"dia": "8", "estribo": "3", "n_cara": 4})
+    # 500 mm, 4 barras #8 por cara: s = (500 − 2·(40 + 9,5 + 12,7))/3 = 125,2; libre = 125,2 − 2·25,4 = 74,4 ≥ 2db = 50,8
+    c = cart.condiciones_ld_columna((col,), (500.0,), 40.0)
+    assert c.buenas and c.fila == "espaciamiento ≥ 2db"
+    assert c.separacion_libre_mm == pytest.approx((500 - 2 * (40 + 9.5 + 25.4 / 2)) / 3 - 2 * 25.4)
+    # 400 mm, 6 barras #8 por cara: s = 55,1; libre = 4,3 < db → otros casos
+    apretada = type("c", (), {"dia": "8", "estribo": "3", "n_cara": 6})
+    c2 = cart.condiciones_ld_columna((apretada,), (400.0,), 40.0)
+    assert not c2.buenas and c2.fila == "otros casos"
+    assert cart._traslapo_mm(("8",), 28.0, 420.0, True) == pytest.approx(1.3 * 420 / (1.7 * math.sqrt(28)) * 25.4)
+
+
+def test_la_cartilla_cita_la_fila_de_c_12_2_2(des):
+    rc = des.valor.refuerzo_columnas[0]
+    c1 = _renglon(des, "C1-L")
+    assert ("C.12.2.2" in c1.norma) == (_den_ld(rc) in (2.1, 1.7))

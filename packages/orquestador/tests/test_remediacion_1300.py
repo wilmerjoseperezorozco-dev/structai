@@ -175,7 +175,9 @@ def test_despiece_por_piso_cuando_no_cabe_en_uno(monkeypatch):
     assert v.kg_comprados == pytest.approx(sum(d.despiece.kg_comprados_ilp for d in v.despiece_por_piso))
     for d in v.despiece_por_piso:              # cada etapa corta las piezas de su piso (más traslapos de las que no caben)
         util = sum(x.longitud_util_m for x in d.despiece.por_diametro)
-        assert util >= sum(r.cantidad * r.longitud_corte_m for r in v.cartilla if r.piso == d.piso) - 1e-6
+        piezas = [r for r in v.cartilla if r.piso == d.piso]
+        tol = 5e-4 * sum(r.cantidad for r in piezas)            # el despiece agrupa las longitudes al milímetro
+        assert util >= sum(r.cantidad * r.longitud_corte_m for r in piezas) - tol
 
 
 def test_punta_a_punta_que_se_abstiene_trae_remedios():
