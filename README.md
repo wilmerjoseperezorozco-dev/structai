@@ -10,7 +10,7 @@
 [![CI](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 ![Motores](https://img.shields.io/badge/motores%20catalogados-32-b45309)
-![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-2%20824-15803d)
+![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-2%20834-15803d)
 ![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-94-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
@@ -142,7 +142,7 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Priorización de vivienda](packages/motor-priorizacion/README.md) | Sin norma que fije el método (literatura de carteras de reforzamiento) | 2 | sí | 44 | con endpoint |
 | [Escombros y plantas de trituración](packages/motor-escombros/README.md) | Res. 0472 de 2017 modificada por la Res. 1257 de 2021; Ley 1968 de 2019 (asbesto) | 2 | sí | 11 | con endpoint |
 | [Estática (cuerpos rígidos, armaduras, cables, secciones y fricción)](packages/motor-estatica/README.md) | Estática de cuerpos rígidos (ΣF = 0, ΣM = 0, plano y espacio); método de las secciones y de los nudos; teorema general del cable; ejes paralelos; fricción de Coulomb | 6 | sí | 41 | con endpoint |
-| [Dinámica estructural (1 GDL)](packages/motor-dinamica/README.md) | Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel; fundamento del espectro NSR-10 A.2 y del análisis modal | 3 | sí | 16 | con endpoint |
+| [Dinámica estructural (1 GDL)](packages/motor-dinamica/README.md) | Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel, Newmark; fundamento del espectro NSR-10 A.2 y del análisis modal; NSR-10 A.2.6 (A.2.6-1 a A.2.6-6) para la comparación del espectro | 3 | sí | 26 | con endpoint |
 | [Mecánica de fluidos (hidrostática, energía y cantidad de movimiento)](packages/motor-fluidos/README.md) | Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁) | 4 | sí | 9 | con endpoint |
 | [Mecánica de suelos (relaciones de fase y esfuerzos efectivos)](packages/motor-suelos/README.md) | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi) | 2 | sí | 9 | con endpoint |
 | [Resistencia de materiales (axial, torsión, flexión, esfuerzos y falla)](packages/motor-resistencia/README.md) | Mecánica de sólidos elástica lineal: σ = N/A, δ = NL/EA + αΔTL, τ = Tr/J, Bredt, Navier, VQ/Ib, Mohr, Tresca, von Mises, Rankine, Coulomb-Mohr, pr/t; NSR-10 F.2.3.2, F.2.5.1–F.2.5.3, F.2.21.2.3, C.10.10.1, C.10.10.6.3, C.10.10.7.2; Comentario AISC 360 Tabla C-A-7.1 y ecuaciones del nomograma | 9 | sí | 46 | con endpoint |

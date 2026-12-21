@@ -48,7 +48,30 @@ def test_carga_general(cliente):
     assert r.json()["valor"]["factor_respuesta_dinamica"] == pytest.approx(2, rel=1e-6)
 
 
+ACEL = {"paso_s": 0.01, "valores": [0.1] * 201, "unidad": "g", "fuente": "registro sintético de prueba"}
+
+
+def test_integracion(cliente):
+    r = cliente.post("/dinamica/integracion", json={
+        "sistema": {**SIS, "razon_amortiguamiento": 0}, "metodo": "newmark_promedio", "paso_s": TN / 100,
+        "duracion_s": TN, "excitacion": "fuerza", "carga_tabulada": [{"t_s": 0, "p_n": 1000}, {"t_s": 5, "p_n": 1000}],
+        "desplazamiento_inicial_m": 0, "velocidad_inicial_m_s": 0})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["desplazamiento_max_abs_m"] == pytest.approx(0.02, rel=1e-3)
+
+
+def test_espectro(cliente):
+    r = cliente.post("/dinamica/espectro", json={"acelerograma": ACEL, "razon_amortiguamiento": 0,
+                                                  "periodos_s": [0.2, 0.5, 1.0]})
+    assert r.status_code == 200, r.text
+    assert [p["psa_g"] for p in r.json()["valor"]["puntos"]] == pytest.approx([0.2] * 3, rel=1e-9)
+
+
 @pytest.mark.parametrize("ruta,datos", [
+    ("/dinamica/integracion", {"sistema": SIS, "metodo": "diferencia_central", "paso_s": 0.25, "duracion_s": 2.5,
+                               "excitacion": "fuerza", "carga_tabulada": [{"t_s": 0, "p_n": 1}, {"t_s": 1, "p_n": 1}],
+                               "desplazamiento_inicial_m": 0, "velocidad_inicial_m_s": 0}),
+    ("/dinamica/espectro", {"acelerograma": {**ACEL, "unidad": None}, "razon_amortiguamiento": 0.05, "periodos_s": [1]}),
     ("/dinamica/carga-general", {"sistema": {**SIS, "razon_amortiguamiento": 1}, "tipo": "escalon", "amplitud_n": 1,
                                  "duracion_s": 1, "puntos": 11}),
     ("/dinamica/armonica", {"sistema": {**SIS, "razon_amortiguamiento": 0}, "excitacion": "fuerza",

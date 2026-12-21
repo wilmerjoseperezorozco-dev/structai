@@ -1,8 +1,9 @@
 """
 ══════════════════════════════════════════════════════════════
-DINÁMICA ROUTER — dinámica estructural F1 (#1241, épica #1237): sistema de 1 GDL en
-vibración libre, carga armónica y cargas generales (impulso, escalón, rampa, pulso
-rectangular y carga tabulada). Cada respuesta trae su verificación independiente
+DINÁMICA ROUTER — dinámica estructural F1–F2 (#1241, épica #1237): sistema de 1 GDL en
+vibración libre, carga armónica, cargas generales (impulso, escalón, rampa, pulso
+rectangular y carga tabulada), integración Newmark / diferencia central y espectro de
+respuesta desde un acelerograma comparado con NSR-10 A.2.6. Cada respuesta trae su verificación independiente
 (integración Runge–Kutta 4 o sustitución en la ecuación de movimiento, #1245) y los
 pasos para el modo paso a paso. Montado bajo /dinamica. Mismo patrón que
 routers/estatica.py.
@@ -71,5 +72,34 @@ def endpoint_carga_general(
 ):
     try:
         return motor_dinamica.carga_general_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/integracion", response_model=motor_dinamica.ResultadoIntegracion,
+             summary="Integración paso a paso de 1 GDL: Newmark (aceleración promedio o lineal) o diferencia central, "
+                     "con criterio de estabilidad")
+@limiter.limit("30/minute")
+def endpoint_integracion(
+    request: Request,
+    req: motor_dinamica.SolicitudIntegracion,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_dinamica.integracion_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/espectro", response_model=motor_dinamica.ResultadoEspectro,
+             summary="Espectro de respuesta (Sd, PSv, PSa) desde un acelerograma declarado, comparado con NSR-10 A.2.6")
+@limiter.limit("10/minute")
+def endpoint_espectro(
+    request: Request,
+    req: motor_dinamica.SolicitudEspectro,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_dinamica.espectro_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
