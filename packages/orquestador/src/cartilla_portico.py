@@ -84,7 +84,19 @@ class Arranque:
     tramo_recto_mm: float        # embebido − (radio interior + db)
     altura_minima_cimentacion_mm: float
     altura_cimentacion_mm: Optional[float]   # la declarada; None si no se declaró (se usa la mínima)
-    proyeccion_mm: float         # sobre la cimentación: inicio del traslapo + traslapo
+    proyeccion_mm: float         # sobre la cimentación: inicio del empalme + traslapo (0 si es mecánico)
+    empalme: "Empalme" = None    # con las barras del primer piso
+
+
+@dataclass(frozen=True)
+class Empalme:
+    """Empalme de las barras de una columna con las de arriba (o del arranque con las del primer piso), #1300."""
+    tipo: str                    # "traslapo" | "mecanico_tipo_2" | "no_cabe" (solo informativo, abstenerse=False)
+    traslapo_mm: float           # el que exigiría el traslapo (C.12.15.3 con la fila de C.12.2.2 demostrada)
+    fila_c_12_2_2: str
+    hp_mm: float                 # altura del piso donde queda el empalme
+    hp_minima_traslapo_mm: Optional[float]   # DES: 2·traslapo, la altura de piso con la que el traslapo cabría
+    n_mecanicos: int             # empalmes mecánicos de este nivel (todas las líneas de columna)
 
 
 def pierna_gancho_90_m(dia: str) -> float:
@@ -173,6 +185,25 @@ def _verificar_mitad_central(nivel: str, hp_mm: float, lap_mm: float, piso: int,
         raise TraslapoNoCabe(piso, dias, lap_mm, hp_mm)
 
 
+def empalme(p: _dp.ProyectoPortico, nivel: str, hp_mm: float, columnas: tuple, lados_mm: tuple[float, ...], fc_mpa: float,
+            piso: int, n_lineas: int, abstenerse: bool = True) -> Empalme:
+    """Traslapo si cabe (en DES, en la mitad central, C.21.6.3.2); si no y el proyecto lo permite, empalme mecánico tipo 2
+    (C.21.1.6.1(b): desarrolla la resistencia a tracción especificada; C.21.1.6.2: en cualquier localización). Si no se
+    permite: abstención TraslapoNoCabe. `columnas`: (de abajo, de arriba) o solo la del arranque."""
+    cond = condiciones_ld_columna(columnas, lados_mm, p.recubrimiento_mm)
+    dias = tuple(c.dia for c in columnas)
+    lap = _traslapo_mm(dias, fc_mpa, p.fy_mpa, cond.buenas)
+    des = nivel == "DES"
+    hp_min = 2.0 * lap if des else None
+    if not des or lap <= hp_mm / 2.0 + 1e-9:
+        return Empalme("traslapo", lap, cond.fila, hp_mm, hp_min, 0)
+    if not p.empalme_mecanico_columnas:
+        if abstenerse:
+            raise TraslapoNoCabe(piso, dias, lap, hp_mm)
+        return Empalme("no_cabe", lap, cond.fila, hp_mm, hp_min, 0)
+    return Empalme("mecanico_tipo_2", lap, cond.fila, hp_mm, hp_min, n_lineas * columnas[0].n_barras)
+
+
 def arranque(p: _dp.ProyectoPortico, piso1, fc_mpa: float, altura_cimentacion_mm: Optional[float]) -> Arranque:
     """Arranque del primer piso. Abstención (ValueError) si la cimentación declarada no desarrolla la barra."""
     dc = piso1.columna
@@ -186,12 +217,25 @@ def arranque(p: _dp.ProyectoPortico, piso1, fc_mpa: float, altura_cimentacion_mm
         raise ArranqueNoCabe(dc.dia, altura_cimentacion_mm, h_min, ldh, ldc)
     emb = (altura_cimentacion_mm if altura_cimentacion_mm is not None else h_min) - REC_CONTRA_SUELO_MM
     hp = p.alturas_piso_m[0] * 1000.0
-    cond = condiciones_ld_columna((dc,), (piso1.seccion.c,), p.recubrimiento_mm)
-    lap = _traslapo_mm((dc.dia,), fc_mpa, p.fy_mpa, cond.buenas)
-    _verificar_mitad_central(dc.nivel, hp, lap, 1, (dc.dia,))
+    emp = empalme(p, dc.nivel, hp, (dc,), (piso1.seccion.c,), fc_mpa, 1, len(p.luces_m) + 1)
+    lap = emp.traslapo_mm if emp.tipo == "traslapo" else 0.0
     return Arranque(barra=dc.dia, embebido_mm=emb, ldh_mm=ldh, ldc_mm=ldc, tramo_recto_mm=emb - radio_mas_db,
                     altura_minima_cimentacion_mm=h_min, altura_cimentacion_mm=altura_cimentacion_mm,
-                    proyeccion_mm=inicio_traslapo_mm(dc.nivel, hp) + lap)
+                    proyeccion_mm=inicio_traslapo_mm(dc.nivel, hp) + lap, empalme=emp)
+
+
+def empalmes(p: _dp.ProyectoPortico, pisos, fc_mpa: float) -> list[Optional[Empalme]]:
+    """Empalme de las barras de cada piso con las del de arriba (None en el último), sin abstenerse: para informar."""
+    nx = len(p.luces_m) + 1
+    out: list[Optional[Empalme]] = []
+    for j, rp in enumerate(pisos):
+        if j + 1 >= len(pisos):
+            out.append(None)
+            continue
+        arriba = pisos[j + 1]
+        out.append(empalme(p, arriba.columna.nivel, p.alturas_piso_m[j + 1] * 1000.0, (rp.columna, arriba.columna),
+                           (rp.seccion.c, arriba.seccion.c), fc_mpa, j + 2, nx, abstenerse=False))
+    return out
 
 
 def cartilla(p: _dp.ProyectoPortico, pisos, fc_mpa: float, altura_cimentacion_mm: Optional[float] = None,
@@ -223,11 +267,12 @@ def cartilla(p: _dp.ProyectoPortico, pisos, fc_mpa: float, altura_cimentacion_mm
         if j + 1 < n:
             arriba = pisos[j + 1].columna
             hp_sup = p.alturas_piso_m[j + 1] * 1000.0
-            cond = condiciones_ld_columna((dc, arriba), (c, pisos[j + 1].seccion.c), rec)
-            lap = _traslapo_mm((dc.dia, arriba.dia), fc_mpa, p.fy_mpa, cond.buenas)
-            _verificar_mitad_central(arriba.nivel, hp_sup, lap, k + 1, (dc.dia, arriba.dia))
+            emp = empalme(p, arriba.nivel, hp_sup, (dc, arriba), (c, pisos[j + 1].seccion.c), fc_mpa, k + 1, nx)
+            lap = emp.traslapo_mm if emp.tipo == "traslapo" else 0.0
             fig_l = _fig.barra_recta(dc.dia, (hp - z0 + inicio_traslapo_mm(arriba.nivel, hp_sup) + lap) / 1000.0)
-            norma_l = "C.12.15.1, " + ("C.12.2.2 (" + cond.fila + "), " if cond.buenas else "") + "C.21.6.3.2"
+            norma_l = ("C.21.1.6 (empalme mecánico tipo 2), C.21.6.3.2" if emp.tipo != "traslapo" else
+                       "C.12.15.1, " + ("C.12.2.2 (" + emp.fila_c_12_2_2 + "), " if emp.fila_c_12_2_2 != "otros casos"
+                                        else "") + "C.21.6.3.2")
         else:
             fig_l = _fig.barra_L(dc.dia, (hp - z0 - rec) / 1000.0, pierna_gancho_90_m(dc.dia))
             norma_l = "C.7.1.2, C.12.5"

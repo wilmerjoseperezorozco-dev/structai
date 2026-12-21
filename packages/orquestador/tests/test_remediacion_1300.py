@@ -14,6 +14,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from src import cartilla_portico as cart  # noqa: E402
+from src import diseno_portico as _dp  # noqa: E402
 from src import contrato_por_pisos as cpp  # noqa: E402
 from src import contrato_punta_a_punta as p2p  # noqa: E402
 from src import diseno_integral as di  # noqa: E402
@@ -243,3 +244,79 @@ def test_ocho_pisos_des_completo_con_traslapos_en_la_mitad_central(ocho_pisos):
         cb = type("c", (), {"dia": arriba.barra, "estribo": arriba.estribo, "n_cara": (arriba.n_barras + 4) // 4})
         cond = cart.condiciones_ld_columna((ca, cb), (abajo.lado_mm, arriba.lado_mm), 40.0)
         assert lap == pytest.approx(cart._traslapo_mm((abajo.barra, arriba.barra), 28.0, 420.0, cond.buenas), abs=1e-3)
+
+
+# ------------------------------------------------------------------ empalmes mecánicos tipo 2 (C.21.1.6) y tope de 10 pisos
+def _proy(**kw):
+    base = dict(luces_m=(6.0,), alturas_piso_m=(3.0, 3.0), carga_muerta_kn_m=24.0, carga_viva_kn_m=9.0,
+                calidad_concreto="4000", capacidad="DES")
+    base.update(kw)
+    return _dp.ProyectoPortico(**base)
+
+
+def test_empalme_a_mano():
+    """#8 en 500 mm, 4 por cara (buenas condiciones): traslapo 1541,7 mm > hp/2 = 1500. Sin empalmes mecánicos se abstiene;
+    con ellos es tipo 2 en las 2 líneas × 12 barras = 24, y el piso con el que cabría es 2·1541,7 = 3083 mm."""
+    a = [_COL8, _COL8]
+    a[0] = type("c", (), {"dia": "8", "estribo": "3", "n_cara": 4, "n_barras": 12})
+    with pytest.raises(cart.TraslapoNoCabe):
+        cart.empalme(_proy(), "DES", 3000.0, (a[0], _COL8), (500.0, 500.0), 28.0, 2, 2)
+    e = cart.empalme(_proy(empalme_mecanico_columnas=True), "DES", 3000.0, (a[0], _COL8), (500.0, 500.0), 28.0, 2, 2)
+    assert e.tipo == "mecanico_tipo_2" and e.n_mecanicos == 24
+    assert e.traslapo_mm == pytest.approx(1541.7, abs=0.05) and e.hp_minima_traslapo_mm == pytest.approx(3083.4, abs=0.1)
+    assert cart.empalme(_proy(), "DES", 3200.0, (a[0], _COL8), (500.0, 500.0), 28.0, 2, 2).tipo == "traslapo"
+    assert cart.empalme(_proy(), "DMO", 3000.0, (a[0], _COL8), (500.0, 500.0), 28.0, 2, 2).tipo == "traslapo"
+    info = cart.empalme(_proy(), "DES", 3000.0, (a[0], _COL8), (500.0, 500.0), 28.0, 2, 2, abstenerse=False)
+    assert info.tipo == "no_cabe" and info.n_mecanicos == 0
+
+
+def test_api_acepta_10_pisos_y_no_11():
+    base = dict(luces_m=[6.0], carga_muerta_kn_m=24.0, carga_viva_kn_m=9.0, calidad_concreto="4000", capacidad="DES",
+                perfil_suelo="D", municipio="Pereira", departamento="Risaralda",
+                columnas_mm=[500.0], bases_mm=[300.0], alturas_viga_mm=[500.0])
+    assert len(p2p.SolicitudPuntaAPunta(alturas_piso_m=[3.0] * 10, **base).alturas_piso_m) == 10
+    with pytest.raises(ValueError, match="at most 10"):
+        p2p.SolicitudPuntaAPunta(alturas_piso_m=[3.0] * 11, **base)
+
+
+@pytest.fixture(scope="module")
+def doce_pisos_mecanicos():
+    base = dict(luces_m=[6.0, 6.0], alturas_piso_m=[3.4] + [3.0] * 11, carga_muerta_kn_m=24.0, carga_viva_kn_m=9.0,
+                calidad_concreto="4000", perfil_suelo="D", municipio="Pereira", departamento="Risaralda",
+                columnas_mm=[500.0, 650.0, 800.0, 950.0], bases_mm=[300.0, 400.0, 500.0],
+                alturas_viga_mm=[500.0, 650.0, 800.0, 950.0])
+    d = p2p.SolicitudPuntaAPunta(**{**base, "alturas_piso_m": [3.4, 3.0]}).model_dump()
+    d.update(base, empalmes_mecanicos=True)          # 12 pisos: por encima del tope de la API
+    return p2p.punta_a_punta_contrato(p2p.SolicitudPuntaAPunta.model_construct(**d)), d
+
+
+def test_doce_pisos_con_empalmes_mecanicos_solo_donde_el_traslapo_no_cabe(doce_pisos_mecanicos):
+    """El empalme mecánico aparece solo donde ningún traslapo cabe: cada piso con mecánico tiene traslapo > hp/2 del de
+    arriba y hp mínima = 2·traslapo; los demás traslapan dentro de hp/2. El conteo = líneas × barras."""
+    res, d = doce_pisos_mecanicos
+    v = res.valor
+    assert v.completo
+    hp = [h * 1000 for h in d["alturas_piso_m"]]
+    mec = 0
+    for c in v.refuerzo_columnas[:-1]:
+        arriba = hp[c.piso]
+        assert c.hp_minima_traslapo_mm == pytest.approx(2 * c.traslapo_mm)
+        if c.empalme == "mecanico_tipo_2":
+            assert c.traslapo_mm > arriba / 2 and c.empalmes_mecanicos == 3 * c.n_barras
+            mec += 1
+        else:
+            assert c.empalme == "traslapo" and c.traslapo_mm <= arriba / 2 + 1e-6
+    assert mec >= 1 and v.refuerzo_columnas[-1].empalme == "ninguno"
+    assert any("empalmes mecánicos tipo 2" in a for a in res.advertencias)
+
+
+def test_doce_pisos_sin_empalmes_mecanicos_se_abstiene_y_lo_propone():
+    base = dict(luces_m=[6.0, 6.0], alturas_piso_m=[3.4] + [3.0] * 11, carga_muerta_kn_m=24.0, carga_viva_kn_m=9.0,
+                calidad_concreto="4000", perfil_suelo="D", municipio="Pereira", departamento="Risaralda",
+                columnas_mm=[500.0, 650.0, 800.0, 950.0], bases_mm=[300.0, 400.0, 500.0],
+                alturas_viga_mm=[500.0, 650.0, 800.0, 950.0])
+    d = p2p.SolicitudPuntaAPunta(**{**base, "alturas_piso_m": [3.4, 3.0]}).model_dump()
+    d.update(base)
+    v = p2p.punta_a_punta_contrato(p2p.SolicitudPuntaAPunta.model_construct(**d)).valor
+    assert not v.completo and v.fase_detenida == "diseno_por_pisos"
+    assert any(r.parametro == "empalme" and "empalmes_mecanicos = true" in r.mensaje for r in v.remedios)

@@ -98,6 +98,13 @@ class RefuerzoColumnaPiso(_Valor):
     lo_mm: float
     estribos_por_columna: int = Field(description="En la luz libre más los juegos dentro del nudo de la cabeza")
     nivel: str
+    empalme: Literal["traslapo", "mecanico_tipo_2", "no_cabe", "ninguno"] = Field(
+        description="De estas barras con las del piso de arriba (ninguno en el último piso)")
+    traslapo_mm: Optional[float] = Field(description="Traslapo que exigiría (C.12.15.3 con la fila de C.12.2.2 demostrada)")
+    fila_c_12_2_2: Optional[str]
+    hp_minima_traslapo_mm: Optional[float] = Field(description="DES: altura del piso de arriba con la que el traslapo "
+                                                               "cabría en su mitad central (2·traslapo)")
+    empalmes_mecanicos: int = Field(description="Empalmes mecánicos tipo 2 de este nivel (todas las líneas de columna)")
 
 
 class RenglonCartilla(_Valor):
@@ -122,7 +129,10 @@ class ArranqueCartilla(_Valor):
     tramo_recto_mm: float
     altura_minima_cimentacion_mm: float = Field(description="Embebido exigido + 75 mm de recubrimiento (C.7.7.1)")
     altura_cimentacion_mm: Optional[float] = Field(description="La declarada; None si no se declaró")
-    proyeccion_mm: float = Field(description="Sobre la cimentación: inicio del traslapo (hp/4 en DES) + traslapo")
+    proyeccion_mm: float = Field(description="Sobre la cimentación: inicio del empalme (hp/4 en DES) + traslapo (0 si "
+                                             "es mecánico)")
+    empalme: Literal["traslapo", "mecanico_tipo_2"]
+    empalmes_mecanicos: int
 
 
 class NudoVerificado(_Valor):
@@ -259,16 +269,22 @@ def _analisis(p: _dp.ProyectoPortico, asign):
     return AnalisisPorticoFinal(casos=casos, deriva_max=max(der) if der else None), a
 
 
-def _refuerzo(ev) -> tuple[list[RefuerzoVigaPiso], list[RefuerzoColumnaPiso]]:
+def _refuerzo(p, ev) -> tuple[list[RefuerzoVigaPiso], list[RefuerzoColumnaPiso]]:
     vigas, cols = [], []
+    emps = cart.empalmes(p, ev.pisos, FC_MPA_POR_CALIDAD[p.calidad_concreto])
     for j, rp in enumerate(ev.pisos):
+        e = emps[j]
         dv, dc = rp.viga, rp.columna
         vigas.append(RefuerzoVigaPiso(piso=j + 1, b_mm=dv.b, h_mm=dv.h, barra=dv.dia, n_superior=dv.n_sup, n_inferior=dv.n_inf,
                                       estribo=dv.estribo_dia, s_confinamiento_mm=dv.s_conf, s_centro_mm=dv.s_centro,
                                       ganchos_por_estribo=dv.ganchos_por_estribo, nivel=dv.nivel))
         cols.append(RefuerzoColumnaPiso(piso=j + 1, lado_mm=dc.h, barra=dc.dia, n_barras=dc.n_barras, estribo=dc.estribo,
                                         s_confinamiento_mm=dc.s_conf, s_fuera_mm=dc.s_fuera, lo_mm=dc.lo_mm,
-                                        estribos_por_columna=dc.n_estribos + rp.juegos_nudo, nivel=dc.nivel))
+                                        estribos_por_columna=dc.n_estribos + rp.juegos_nudo, nivel=dc.nivel,
+                                        empalme=e.tipo if e else "ninguno", traslapo_mm=e.traslapo_mm if e else None,
+                                        fila_c_12_2_2=e.fila_c_12_2_2 if e else None,
+                                        hp_minima_traslapo_mm=e.hp_minima_traslapo_mm if e else None,
+                                        empalmes_mecanicos=e.n_mecanicos if e else 0))
     return vigas, cols
 
 
@@ -331,7 +347,7 @@ def punta_a_punta_contrato(s: SolicitudPuntaAPunta) -> ResultadoPuntaAPunta:
     # 3. refuerzo por elemento y cartilla
     if detenida is None:
         t = time.perf_counter()
-        vigas, cols = _refuerzo(ev)
+        vigas, cols = _refuerzo(p, ev)
         nudos = _nudos(p, ev)
         try:
             fc = FC_MPA_POR_CALIDAD[p.calidad_concreto]
@@ -339,7 +355,8 @@ def punta_a_punta_contrato(s: SolicitudPuntaAPunta) -> ResultadoPuntaAPunta:
             arr = ArranqueCartilla(barra=a.barra, embebido_mm=a.embebido_mm, ldh_traccion_mm=a.ldh_mm,
                                    ldc_compresion_mm=a.ldc_mm, tramo_recto_mm=a.tramo_recto_mm,
                                    altura_minima_cimentacion_mm=a.altura_minima_cimentacion_mm,
-                                   altura_cimentacion_mm=a.altura_cimentacion_mm, proyeccion_mm=a.proyeccion_mm)
+                                   altura_cimentacion_mm=a.altura_cimentacion_mm, proyeccion_mm=a.proyeccion_mm,
+                                   empalme=a.empalme.tipo, empalmes_mecanicos=a.empalme.n_mecanicos)
             cortadas = None
             if s.bastones:
                 cps = [bast.cortar_nivel(p, ev.pisos, j, crudo["modelo"], crudo["res"], crudo["vigas_p"][j], fc)
@@ -390,6 +407,15 @@ def punta_a_punta_contrato(s: SolicitudPuntaAPunta) -> ResultadoPuntaAPunta:
         if por_piso:
             adv.append(f"El proyecto pasa los topes de un solo despiece ({_desp.MAX_PIEZAS_TOTALES} barras): la compra se "
                        "optimizó por etapa (piso). Se pierde el aprovechamiento de retazos entre pisos.")
+        mec = [c for c in valor.refuerzo_columnas if c.empalme == "mecanico_tipo_2"]
+        n_mec = sum(c.empalmes_mecanicos for c in mec) + (arr.empalmes_mecanicos if arr is not None else 0)
+        if n_mec:
+            pisos_mec = ", ".join(f"{c.piso}→{c.piso + 1} (#{c.barra}, traslapo {c.traslapo_mm:.0f} mm; cabría con un "
+                                  f"piso de {c.hp_minima_traslapo_mm:.0f} mm)" for c in mec)
+            adv.append(f"{n_mec} empalmes mecánicos tipo 2 (C.21.1.6.1(b): desarrollan la resistencia a tracción "
+                       "especificada y al menos 1,25fy, C.12.14.3.2) donde el traslapo no cabe en la mitad central "
+                       f"(C.21.6.3.2): {pisos_mec}. Su costo NO está en el diseño (sin precio verificado) y el producto "
+                       "debe tener ensayos que lo certifiquen como tipo 2.")
         if s.altura_cimentacion_mm is None and arr is not None:
             adv.append(f"No se declaró la altura de la cimentación: los arranques se figuraron con la mínima que los desarrolla "
                        f"({arr.altura_minima_cimentacion_mm:.0f} mm). Declárela para verificarla.")

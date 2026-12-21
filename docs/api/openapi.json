@@ -2290,6 +2290,18 @@
       "title": "Embebido Mm",
       "type": "number"
      },
+     "empalme": {
+      "enum": [
+       "traslapo",
+       "mecanico_tipo_2"
+      ],
+      "title": "Empalme",
+      "type": "string"
+     },
+     "empalmes_mecanicos": {
+      "title": "Empalmes Mecanicos",
+      "type": "integer"
+     },
      "ldc_compresion_mm": {
       "description": "C.12.3.2; se compara con el tramo recto (el gancho no cuenta, C.12.5.5)",
       "title": "Ldc Compresion Mm",
@@ -2301,7 +2313,7 @@
       "type": "number"
      },
      "proyeccion_mm": {
-      "description": "Sobre la cimentación: inicio del traslapo (hp/4 en DES) + traslapo",
+      "description": "Sobre la cimentación: inicio del empalme (hp/4 en DES) + traslapo (0 si es mecánico)",
       "title": "Proyeccion Mm",
       "type": "number"
      },
@@ -2318,7 +2330,9 @@
      "tramo_recto_mm",
      "altura_minima_cimentacion_mm",
      "altura_cimentacion_mm",
-     "proyeccion_mm"
+     "proyeccion_mm",
+     "empalme",
+     "empalmes_mecanicos"
     ],
     "title": "ArranqueCartilla",
     "type": "object"
@@ -19430,6 +19444,22 @@
       "title": "Barra",
       "type": "string"
      },
+     "empalme": {
+      "description": "De estas barras con las del piso de arriba (ninguno en el último piso)",
+      "enum": [
+       "traslapo",
+       "mecanico_tipo_2",
+       "no_cabe",
+       "ninguno"
+      ],
+      "title": "Empalme",
+      "type": "string"
+     },
+     "empalmes_mecanicos": {
+      "description": "Empalmes mecánicos tipo 2 de este nivel (todas las líneas de columna)",
+      "title": "Empalmes Mecanicos",
+      "type": "integer"
+     },
      "estribo": {
       "title": "Estribo",
       "type": "string"
@@ -19438,6 +19468,29 @@
       "description": "En la luz libre más los juegos dentro del nudo de la cabeza",
       "title": "Estribos Por Columna",
       "type": "integer"
+     },
+     "fila_c_12_2_2": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fila C 12 2 2"
+     },
+     "hp_minima_traslapo_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "DES: altura del piso de arriba con la que el traslapo cabría en su mitad central (2·traslapo)",
+      "title": "Hp Minima Traslapo Mm"
      },
      "lado_mm": {
       "title": "Lado Mm",
@@ -19466,6 +19519,18 @@
      "s_fuera_mm": {
       "title": "S Fuera Mm",
       "type": "number"
+     },
+     "traslapo_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Traslapo que exigiría (C.12.15.3 con la fila de C.12.2.2 demostrada)",
+      "title": "Traslapo Mm"
      }
     },
     "required": [
@@ -19478,7 +19543,12 @@
      "s_fuera_mm",
      "lo_mm",
      "estribos_por_columna",
-     "nivel"
+     "nivel",
+     "empalme",
+     "traslapo_mm",
+     "fila_c_12_2_2",
+     "hp_minima_traslapo_mm",
+     "empalmes_mecanicos"
     ],
     "title": "RefuerzoColumnaPiso",
     "type": "object"
@@ -30945,7 +31015,7 @@
        "maximum": 6.0,
        "type": "number"
       },
-      "maxItems": 6,
+      "maxItems": 10,
       "minItems": 2,
       "title": "Alturas Piso M",
       "type": "array"
@@ -31075,6 +31145,12 @@
       ],
       "title": "Deposito O Bodega"
      },
+     "empalmes_mecanicos": {
+      "default": false,
+      "description": "En DES, usar empalmes mecánicos tipo 2 (C.21.1.6) en las columnas cuyo traslapo no cabe en la mitad central del piso (C.21.6.3.2). Su costo no entra en el diseño (sin precio verificado)",
+      "title": "Empalmes Mecanicos",
+      "type": "boolean"
+     },
      "fy_mpa": {
       "default": 420.0,
       "maximum": 550.0,
@@ -31107,7 +31183,7 @@
      "max_columnas_distintas": {
       "anyOf": [
        {
-        "maximum": 6.0,
+        "maximum": 10.0,
         "minimum": 1.0,
         "type": "integer"
        },
@@ -31120,7 +31196,7 @@
      "max_vigas_distintas": {
       "anyOf": [
        {
-        "maximum": 6.0,
+        "maximum": 10.0,
         "minimum": 1.0,
         "type": "integer"
        },
@@ -31822,7 +31898,7 @@
        "maximum": 6.0,
        "type": "number"
       },
-      "maxItems": 6,
+      "maxItems": 10,
       "minItems": 2,
       "title": "Alturas Piso M",
       "type": "array"
@@ -31958,6 +32034,12 @@
       ],
       "title": "Deposito O Bodega"
      },
+     "empalmes_mecanicos": {
+      "default": false,
+      "description": "En DES, usar empalmes mecánicos tipo 2 (C.21.1.6) en las columnas cuyo traslapo no cabe en la mitad central del piso (C.21.6.3.2). Su costo no entra en el diseño (sin precio verificado)",
+      "title": "Empalmes Mecanicos",
+      "type": "boolean"
+     },
      "fy_mpa": {
       "default": 420.0,
       "maximum": 550.0,
@@ -32007,7 +32089,7 @@
      "max_columnas_distintas": {
       "anyOf": [
        {
-        "maximum": 6.0,
+        "maximum": 10.0,
         "minimum": 1.0,
         "type": "integer"
        },
@@ -32020,7 +32102,7 @@
      "max_vigas_distintas": {
       "anyOf": [
        {
-        "maximum": 6.0,
+        "maximum": 10.0,
         "minimum": 1.0,
         "type": "integer"
        },

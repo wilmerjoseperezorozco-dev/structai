@@ -351,9 +351,12 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
                 rechazos.append(RECHAZO_COLUMNA)
                 continue
             hp_sup = p.alturas_piso_m[j + 1] * 1000.0 if j + 1 < n else None
-            cols = [x for x in cols if traslapo_columna_cabe(cap, x, s.c, dc_sup, asign[j + 1].c if j + 1 < n else None,
+            caben = [x for x in cols if traslapo_columna_cabe(cap, x, s.c, dc_sup, asign[j + 1].c if j + 1 < n else None,
                                                            hp_sup, p.alturas_piso_m[j] * 1000.0, j == 0,
                                                            p.recubrimiento_mm, mat.fc, mat.fy)]
+            # Con empalmes mecánicos permitidos (C.21.1.6) se usan solo si ningún armado traslapado cabe: su costo no está
+            # en el objetivo (sin precio verificado), así que no se dejan competir con los traslapos.
+            cols = caben if caben or not p.empalme_mecanico_columnas else cols
             if not cols:
                 rechazos.append(RECHAZO_TRASLAPO)
                 continue

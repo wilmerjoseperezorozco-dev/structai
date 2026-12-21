@@ -41,6 +41,6 @@ def test_punta_a_punta_completo_con_cartilla_y_compra(cliente):
 
 
 @pytest.mark.parametrize("cambio", [{"longitudes_comerciales_m": [2.0]}, {"precio_acero_cop_kg": -1},
-                                    {"alturas_piso_m": [3.0] * 7}, {"campo_inventado": 1}])
+                                    {"alturas_piso_m": [3.0] * 11}, {"campo_inventado": 1}])
 def test_punta_a_punta_422(cliente, cambio):
     assert cliente.post(RUTA, json={**PORT, **cambio}).status_code == 422
