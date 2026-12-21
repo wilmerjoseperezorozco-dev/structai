@@ -14,6 +14,11 @@ from .ml_engine import (
 
 
 from .contrato_api import resultados_con_contrato  # noqa: E402
+from .economia import (  # noqa: E402,F401  (#1244)
+    ResultadoAlternativasMotor, ResultadoDepreciacionMotor, ResultadoSensibilidadMotor, ResultadoTasasMotor,
+    SolicitudAlternativas, SolicitudDepreciacion, SolicitudSensibilidad, SolicitudTasas,
+    alternativas_contrato, depreciacion_contrato, sensibilidad_contrato, tasas_contrato,
+)
 from .programacion import SolicitudProgramacion, programar, festivos_respuesta  # noqa: E402,F401  (#446)
 
 def _snapshot_from_input(s: SnapshotInput, bac: float) -> Snapshot:

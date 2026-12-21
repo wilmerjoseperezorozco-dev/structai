@@ -1148,6 +1148,78 @@
     "title": "AletaSinPestana",
     "type": "object"
    },
+   "Alternativa": {
+    "additionalProperties": false,
+    "properties": {
+     "costos": {
+      "description": "Uno por periodo, en positivo",
+      "items": {
+       "maximum": 1000000000000000.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      "maxItems": 600,
+      "minItems": 1,
+      "title": "Costos",
+      "type": "array"
+     },
+     "ingresos": {
+      "description": "Uno por periodo; 0 si no hay",
+      "items": {
+       "maximum": 1000000000000000.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      "maxItems": 600,
+      "minItems": 1,
+      "title": "Ingresos",
+      "type": "array"
+     },
+     "inversion_inicial": {
+      "description": "Desembolso en el periodo 0",
+      "maximum": 1000000000000000.0,
+      "minimum": 0.0,
+      "title": "Inversion Inicial",
+      "type": "number"
+     },
+     "nombre": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Nombre",
+      "type": "string"
+     },
+     "valor_residual": {
+      "description": "Al final de la vida; 0 si no hay",
+      "maximum": 1000000000000000.0,
+      "minimum": 0.0,
+      "title": "Valor Residual",
+      "type": "number"
+     },
+     "valor_residual_horizonte": {
+      "anyOf": [
+       {
+        "maximum": 1000000000000000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Al cortar en el horizonte común",
+      "title": "Valor Residual Horizonte"
+     }
+    },
+    "required": [
+     "nombre",
+     "inversion_inicial",
+     "ingresos",
+     "costos",
+     "valor_residual"
+    ],
+    "title": "Alternativa",
+    "type": "object"
+   },
    "AmplificacionTorsional": {
     "additionalProperties": false,
     "properties": {
@@ -11711,6 +11783,116 @@
     "title": "EtapasIn",
     "type": "object"
    },
+   "EvaluacionAlternativa": {
+    "additionalProperties": false,
+    "properties": {
+     "cambios_de_signo": {
+      "title": "Cambios De Signo",
+      "type": "integer"
+     },
+     "motivo_sin_tir": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motivo Sin Tir"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "recuperacion_descontada_periodos": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recuperacion Descontada Periodos"
+     },
+     "recuperacion_simple_periodos": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None: no se recupera",
+      "title": "Recuperacion Simple Periodos"
+     },
+     "relacion_beneficio_costo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "VP(ingresos + residual)/VP(inversión + costos)",
+      "title": "Relacion Beneficio Costo"
+     },
+     "tir": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tir"
+     },
+     "tir_modificada": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tir Modificada"
+     },
+     "valor_periodico_equivalente": {
+      "description": "VPN·(A/P) de una vida; si es negativo, su magnitud es el CAUE",
+      "title": "Valor Periodico Equivalente",
+      "type": "number"
+     },
+     "vida_periodos": {
+      "title": "Vida Periodos",
+      "type": "integer"
+     },
+     "vpn": {
+      "description": "De una vida",
+      "title": "Vpn",
+      "type": "number"
+     },
+     "vpn_horizonte": {
+      "description": "Sobre el horizonte de comparación",
+      "title": "Vpn Horizonte",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nombre",
+     "vida_periodos",
+     "vpn",
+     "vpn_horizonte",
+     "valor_periodico_equivalente",
+     "cambios_de_signo"
+    ],
+    "title": "EvaluacionAlternativa",
+    "type": "object"
+   },
    "EvaluacionVulnerabilidadRequest": {
     "description": "Las 15 respuestas del checklist AIS, cada una 1=baja, 2=media o\n3=alta. Usar GET /vulnerabilidad-vivienda/checklist para obtener la\nlista completa de criterios con sus 3 descripciones antes de calificar.",
     "properties": {
@@ -11807,6 +11989,58 @@
      "transporte"
     ],
     "title": "FactorDistribucion",
+    "type": "object"
+   },
+   "Factores": {
+    "additionalProperties": false,
+    "properties": {
+     "a_f": {
+      "title": "A F",
+      "type": "number"
+     },
+     "a_g": {
+      "title": "A G",
+      "type": "number"
+     },
+     "a_p": {
+      "title": "A P",
+      "type": "number"
+     },
+     "f_a": {
+      "title": "F A",
+      "type": "number"
+     },
+     "f_p": {
+      "description": "F/P: valor futuro de un pago hoy",
+      "title": "F P",
+      "type": "number"
+     },
+     "p_a": {
+      "description": "P/A: valor presente de una serie uniforme vencida",
+      "title": "P A",
+      "type": "number"
+     },
+     "p_f": {
+      "title": "P F",
+      "type": "number"
+     },
+     "p_g": {
+      "description": "P/G: gradiente aritmético que empieza en el periodo 2",
+      "title": "P G",
+      "type": "number"
+     }
+    },
+    "required": [
+     "f_p",
+     "p_f",
+     "p_a",
+     "a_p",
+     "f_a",
+     "a_f",
+     "p_g",
+     "a_g"
+    ],
+    "title": "Factores",
     "type": "object"
    },
    "FallaFondoIn": {
@@ -12056,6 +12290,35 @@
      "fuente"
     ],
     "title": "FestivosColombia",
+    "type": "object"
+   },
+   "FilaDepreciacion": {
+    "additionalProperties": false,
+    "properties": {
+     "acumulada": {
+      "title": "Acumulada",
+      "type": "number"
+     },
+     "depreciacion": {
+      "title": "Depreciacion",
+      "type": "number"
+     },
+     "periodo": {
+      "title": "Periodo",
+      "type": "integer"
+     },
+     "valor_en_libros": {
+      "title": "Valor En Libros",
+      "type": "number"
+     }
+    },
+    "required": [
+     "periodo",
+     "depreciacion",
+     "acumulada",
+     "valor_en_libros"
+    ],
+    "title": "FilaDepreciacion",
     "type": "object"
    },
    "FilaDeriva3D": {
@@ -23205,6 +23468,123 @@
     "title": "ResultadoAguaMotor",
     "type": "object"
    },
+   "ResultadoAlternativas": {
+    "additionalProperties": false,
+    "properties": {
+     "evaluaciones": {
+      "items": {
+       "$ref": "#/components/schemas/EvaluacionAlternativa"
+      },
+      "title": "Evaluaciones",
+      "type": "array"
+     },
+     "horizonte_periodos": {
+      "title": "Horizonte Periodos",
+      "type": "integer"
+     },
+     "motivo_seleccion": {
+      "title": "Motivo Seleccion",
+      "type": "string"
+     },
+     "orden_por_vpn": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Orden Por Vpn",
+      "type": "array"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     },
+     "seleccion": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None: ninguna conviene, o hay empate",
+      "title": "Seleccion"
+     },
+     "tir_ordena_distinto": {
+      "title": "Tir Ordena Distinto",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "horizonte_periodos",
+     "evaluaciones",
+     "orden_por_vpn",
+     "motivo_seleccion",
+     "tir_ordena_distinto",
+     "residuo_relativo",
+     "pasos"
+    ],
+    "title": "ResultadoAlternativas",
+    "type": "object"
+   },
+   "ResultadoAlternativasMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoAlternativas"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoAlternativasMotor",
+    "type": "object"
+   },
    "ResultadoArmadura": {
     "properties": {
      "advertencias": {
@@ -24920,6 +25300,110 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoCuerpos",
+    "type": "object"
+   },
+   "ResultadoDepreciacion": {
+    "additionalProperties": false,
+    "properties": {
+     "ahorro_fiscal_valor_presente": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ahorro Fiscal Valor Presente"
+     },
+     "depreciacion_total": {
+      "title": "Depreciacion Total",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     },
+     "saldo_sin_depreciar": {
+      "description": "Valor en libros final menos valor residual",
+      "title": "Saldo Sin Depreciar",
+      "type": "number"
+     },
+     "tabla": {
+      "items": {
+       "$ref": "#/components/schemas/FilaDepreciacion"
+      },
+      "title": "Tabla",
+      "type": "array"
+     }
+    },
+    "required": [
+     "tabla",
+     "depreciacion_total",
+     "saldo_sin_depreciar",
+     "residuo_relativo",
+     "pasos"
+    ],
+    "title": "ResultadoDepreciacion",
+    "type": "object"
+   },
+   "ResultadoDepreciacionMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoDepreciacion"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoDepreciacionMotor",
     "type": "object"
    },
    "ResultadoDespiece": {
@@ -29208,6 +29692,114 @@
     "title": "ResultadoSeccion",
     "type": "object"
    },
+   "ResultadoSensibilidad": {
+    "additionalProperties": false,
+    "properties": {
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "variable_mas_critica": {
+      "anyOf": [
+       {
+        "enum": [
+         "inversion",
+         "ingresos",
+         "costos",
+         "valor_residual"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "La que con menor cambio anula el VPN",
+      "title": "Variable Mas Critica"
+     },
+     "variables": {
+      "items": {
+       "$ref": "#/components/schemas/SensibilidadVariable"
+      },
+      "title": "Variables",
+      "type": "array"
+     },
+     "variaciones": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Variaciones",
+      "type": "array"
+     },
+     "vpn_base": {
+      "title": "Vpn Base",
+      "type": "number"
+     }
+    },
+    "required": [
+     "vpn_base",
+     "variaciones",
+     "variables",
+     "pasos"
+    ],
+    "title": "ResultadoSensibilidad",
+    "type": "object"
+   },
+   "ResultadoSensibilidadMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoSensibilidad"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoSensibilidadMotor",
+    "type": "object"
+   },
    "ResultadoSimilitud": {
     "additionalProperties": false,
     "properties": {
@@ -29507,6 +30099,106 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoTablestaca",
+    "type": "object"
+   },
+   "ResultadoTasas": {
+    "additionalProperties": false,
+    "properties": {
+     "f_p_interes_simple": {
+      "description": "1 + i·n, para comparar",
+      "title": "F P Interes Simple",
+      "type": "number"
+     },
+     "factores": {
+      "$ref": "#/components/schemas/Factores"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     },
+     "tasa_efectiva_anual": {
+      "title": "Tasa Efectiva Anual",
+      "type": "number"
+     },
+     "tasa_efectiva_objetivo": {
+      "title": "Tasa Efectiva Objetivo",
+      "type": "number"
+     },
+     "tasa_nominal_anual_equivalente": {
+      "description": "Capitalizable en el periodo objetivo, vencida",
+      "title": "Tasa Nominal Anual Equivalente",
+      "type": "number"
+     }
+    },
+    "required": [
+     "tasa_efectiva_objetivo",
+     "tasa_efectiva_anual",
+     "tasa_nominal_anual_equivalente",
+     "factores",
+     "f_p_interes_simple",
+     "residuo_relativo",
+     "pasos"
+    ],
+    "title": "ResultadoTasas",
+    "type": "object"
+   },
+   "ResultadoTasasMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoTasas"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoTasasMotor",
     "type": "object"
    },
    "ResultadoTension": {
@@ -31812,6 +32504,62 @@
     "title": "SecuenciaOut",
     "type": "object"
    },
+   "SensibilidadVariable": {
+    "additionalProperties": false,
+    "properties": {
+     "residuo_equilibrio": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residuo Equilibrio"
+     },
+     "valor_presente": {
+      "title": "Valor Presente",
+      "type": "number"
+     },
+     "variable": {
+      "enum": [
+       "inversion",
+       "ingresos",
+       "costos",
+       "valor_residual"
+      ],
+      "title": "Variable",
+      "type": "string"
+     },
+     "variacion_de_equilibrio": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cambio en fracción que lleva el VPN a cero",
+      "title": "Variacion De Equilibrio"
+     },
+     "vpn_por_variacion": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Vpn Por Variacion",
+      "type": "array"
+     }
+    },
+    "required": [
+     "variable",
+     "valor_presente",
+     "vpn_por_variacion"
+    ],
+    "title": "SensibilidadVariable",
+    "type": "object"
+   },
    "ServicioTarifario": {
     "enum": [
      "acueducto",
@@ -32753,6 +33501,120 @@
      "temperatura_c"
     ],
     "title": "SolicitudAgua",
+    "type": "object"
+   },
+   "SolicitudAlternativas": {
+    "additionalProperties": false,
+    "properties": {
+     "alternativas": {
+      "items": {
+       "$ref": "#/components/schemas/Alternativa"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Alternativas",
+      "type": "array"
+     },
+     "base_precios": {
+      "description": "corrientes: tasa con inflación; constantes: tasa real",
+      "enum": [
+       "corrientes",
+       "constantes"
+      ],
+      "title": "Base Precios",
+      "type": "string"
+     },
+     "horizonte_periodos": {
+      "anyOf": [
+       {
+        "maximum": 600.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Horizonte Periodos"
+     },
+     "metodo_vidas": {
+      "anyOf": [
+       {
+        "enum": [
+         "repeticion_mcm",
+         "horizonte_comun"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Obligatorio si las vidas son distintas",
+      "title": "Metodo Vidas"
+     },
+     "periodo": {
+      "description": "Periodo de los flujos y de la tasa",
+      "enum": [
+       "dia",
+       "mes",
+       "bimestre",
+       "trimestre",
+       "semestre",
+       "anio"
+      ],
+      "title": "Periodo",
+      "type": "string"
+     },
+     "permite_no_hacer": {
+      "description": "true si es válido no elegir ninguna alternativa",
+      "title": "Permite No Hacer",
+      "type": "boolean"
+     },
+     "tasa_descuento": {
+      "description": "Efectiva por periodo de los flujos, en fracción",
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Tasa Descuento",
+      "type": "number"
+     },
+     "tasa_financiacion": {
+      "anyOf": [
+       {
+        "maximum": 10.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Para la TIR modificada",
+      "title": "Tasa Financiacion"
+     },
+     "tasa_reinversion": {
+      "anyOf": [
+       {
+        "maximum": 10.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Para la TIR modificada",
+      "title": "Tasa Reinversion"
+     }
+    },
+    "required": [
+     "alternativas",
+     "tasa_descuento",
+     "periodo",
+     "base_precios",
+     "permite_no_hacer"
+    ],
+    "title": "SolicitudAlternativas",
     "type": "object"
    },
    "SolicitudAriete": {
@@ -34956,6 +35818,130 @@
      "intervalo_m"
     ],
     "title": "SolicitudCurva",
+    "type": "object"
+   },
+   "SolicitudDepreciacion": {
+    "additionalProperties": false,
+    "properties": {
+     "cambiar_a_linea_recta": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo saldo decreciente",
+      "title": "Cambiar A Linea Recta"
+     },
+     "capacidad_total_unidades": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Capacidad Total Unidades"
+     },
+     "costo": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000000000000.0,
+      "title": "Costo",
+      "type": "number"
+     },
+     "factor_saldo_decreciente": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 3.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "d = factor/vida; 2 = doble",
+      "title": "Factor Saldo Decreciente"
+     },
+     "metodo": {
+      "enum": [
+       "linea_recta",
+       "saldo_decreciente",
+       "unidades_produccion"
+      ],
+      "title": "Metodo",
+      "type": "string"
+     },
+     "tasa_descuento": {
+      "anyOf": [
+       {
+        "maximum": 10.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Para el valor presente del ahorro fiscal",
+      "title": "Tasa Descuento"
+     },
+     "tasa_impuesto": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "La declara el usuario",
+      "title": "Tasa Impuesto"
+     },
+     "unidades_por_periodo": {
+      "anyOf": [
+       {
+        "items": {
+         "maximum": 1000000000000.0,
+         "minimum": 0.0,
+         "type": "number"
+        },
+        "maxItems": 600,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unidades Por Periodo"
+     },
+     "valor_residual": {
+      "maximum": 1000000000000000.0,
+      "minimum": 0.0,
+      "title": "Valor Residual",
+      "type": "number"
+     },
+     "vida_periodos": {
+      "maximum": 600.0,
+      "minimum": 1.0,
+      "title": "Vida Periodos",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "metodo",
+     "costo",
+     "valor_residual",
+     "vida_periodos"
+    ],
+    "title": "SolicitudDepreciacion",
     "type": "object"
    },
    "SolicitudDespiece": {
@@ -40835,6 +41821,52 @@
     "title": "SolicitudSeccion",
     "type": "object"
    },
+   "SolicitudSensibilidad": {
+    "additionalProperties": false,
+    "properties": {
+     "alternativa": {
+      "$ref": "#/components/schemas/Alternativa"
+     },
+     "periodo": {
+      "enum": [
+       "dia",
+       "mes",
+       "bimestre",
+       "trimestre",
+       "semestre",
+       "anio"
+      ],
+      "title": "Periodo",
+      "type": "string"
+     },
+     "tasa_descuento": {
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Tasa Descuento",
+      "type": "number"
+     },
+     "variaciones": {
+      "description": "En fracción: −0,2 = 20 % menos",
+      "items": {
+       "maximum": 10.0,
+       "minimum": -1.0,
+       "type": "number"
+      },
+      "maxItems": 21,
+      "minItems": 1,
+      "title": "Variaciones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "alternativa",
+     "tasa_descuento",
+     "periodo",
+     "variaciones"
+    ],
+    "title": "SolicitudSensibilidad",
+    "type": "object"
+   },
    "SolicitudSimilitud": {
     "additionalProperties": false,
     "properties": {
@@ -41208,6 +42240,57 @@
      "estado"
     ],
     "title": "SolicitudTalud",
+    "type": "object"
+   },
+   "SolicitudTasas": {
+    "additionalProperties": false,
+    "properties": {
+     "base_dias_anio": {
+      "anyOf": [
+       {
+        "enum": [
+         360,
+         365
+        ],
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Obligatoria si interviene el día",
+      "title": "Base Dias Anio"
+     },
+     "numero_periodos": {
+      "description": "n, en periodos objetivo",
+      "maximum": 1200.0,
+      "minimum": 1.0,
+      "title": "Numero Periodos",
+      "type": "integer"
+     },
+     "periodo_objetivo": {
+      "description": "Periodo de los flujos",
+      "enum": [
+       "dia",
+       "mes",
+       "bimestre",
+       "trimestre",
+       "semestre",
+       "anio"
+      ],
+      "title": "Periodo Objetivo",
+      "type": "string"
+     },
+     "tasa": {
+      "$ref": "#/components/schemas/Tasa"
+     }
+    },
+    "required": [
+     "tasa",
+     "periodo_objetivo",
+     "numero_periodos"
+    ],
+    "title": "SolicitudTasas",
     "type": "object"
    },
    "SolicitudTension": {
@@ -42734,6 +43817,75 @@
      "ejemplo_factura"
     ],
     "title": "TarifaResponse",
+    "type": "object"
+   },
+   "Tasa": {
+    "additionalProperties": false,
+    "properties": {
+     "capitalizacion": {
+      "anyOf": [
+       {
+        "enum": [
+         "dia",
+         "mes",
+         "bimestre",
+         "trimestre",
+         "semestre",
+         "anio"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Obligatoria si es nominal",
+      "title": "Capitalizacion"
+     },
+     "modalidad": {
+      "enum": [
+       "vencida",
+       "anticipada"
+      ],
+      "title": "Modalidad",
+      "type": "string"
+     },
+     "periodo": {
+      "description": "Periodo al que se refiere el valor (12 % anual → anio)",
+      "enum": [
+       "dia",
+       "mes",
+       "bimestre",
+       "trimestre",
+       "semestre",
+       "anio"
+      ],
+      "title": "Periodo",
+      "type": "string"
+     },
+     "tipo": {
+      "enum": [
+       "efectiva",
+       "nominal"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     },
+     "valor": {
+      "description": "En fracción: 0,12 = 12 %",
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Valor",
+      "type": "number"
+     }
+    },
+    "required": [
+     "valor",
+     "tipo",
+     "periodo",
+     "modalidad"
+    ],
+    "title": "Tasa",
     "type": "object"
    },
    "TecnologiaPTAR": {
@@ -57657,6 +58809,170 @@
     ]
    }
   },
+  "/gerencia/economia/alternativas": {
+   "post": {
+    "operationId": "endpoint_economia_alternativas_gerencia_economia_alternativas_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAlternativas"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAlternativasMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "VPN, CAUE, TIR, TIR modificada, beneficio/costo y recuperación, con vidas distintas",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
+  "/gerencia/economia/depreciacion": {
+   "post": {
+    "operationId": "endpoint_economia_depreciacion_gerencia_economia_depreciacion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudDepreciacion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoDepreciacionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Depreciación en línea recta, saldo decreciente o unidades de producción",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
+  "/gerencia/economia/sensibilidad": {
+   "post": {
+    "operationId": "endpoint_economia_sensibilidad_gerencia_economia_sensibilidad_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudSensibilidad"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoSensibilidadMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sensibilidad del VPN y punto de equilibrio por variable",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
+  "/gerencia/economia/tasas": {
+   "post": {
+    "operationId": "endpoint_economia_tasas_gerencia_economia_tasas_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTasas"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTasasMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Conversión de tasas (nominal, efectiva, anticipada) y factores de interés compuesto",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
   "/gerencia/evm/portafolio": {
    "post": {
     "operationId": "endpoint_portafolio_gerencia_evm_portafolio_post",
@@ -65168,6 +66484,170 @@
     "summary": "Salud",
     "tags": [
      "Geotecnia"
+    ]
+   }
+  },
+  "/v1/gerencia/economia/alternativas": {
+   "post": {
+    "operationId": "endpoint_economia_alternativas_v1_gerencia_economia_alternativas_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAlternativas"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAlternativasMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "VPN, CAUE, TIR, TIR modificada, beneficio/costo y recuperación, con vidas distintas",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
+  "/v1/gerencia/economia/depreciacion": {
+   "post": {
+    "operationId": "endpoint_economia_depreciacion_v1_gerencia_economia_depreciacion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudDepreciacion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoDepreciacionMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Depreciación en línea recta, saldo decreciente o unidades de producción",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
+  "/v1/gerencia/economia/sensibilidad": {
+   "post": {
+    "operationId": "endpoint_economia_sensibilidad_v1_gerencia_economia_sensibilidad_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudSensibilidad"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoSensibilidadMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sensibilidad del VPN y punto de equilibrio por variable",
+    "tags": [
+     "Gerencia"
+    ]
+   }
+  },
+  "/v1/gerencia/economia/tasas": {
+   "post": {
+    "operationId": "endpoint_economia_tasas_v1_gerencia_economia_tasas_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTasas"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTasasMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Conversión de tasas (nominal, efectiva, anticipada) y factores de interés compuesto",
+    "tags": [
+     "Gerencia"
     ]
    }
   },
