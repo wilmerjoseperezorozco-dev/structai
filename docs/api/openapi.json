@@ -1721,6 +1721,44 @@
     "title": "AplicacionAdoquin",
     "type": "string"
    },
+   "AporteElemento": {
+    "additionalProperties": false,
+    "properties": {
+     "axial": {
+      "description": "n·N·L/EA",
+      "title": "Axial",
+      "type": "number"
+     },
+     "elemento": {
+      "title": "Elemento",
+      "type": "integer"
+     },
+     "fabricacion": {
+      "description": "n·e",
+      "title": "Fabricacion",
+      "type": "number"
+     },
+     "flexion": {
+      "description": "∫ m·M/EI dx",
+      "title": "Flexion",
+      "type": "number"
+     },
+     "temperatura": {
+      "description": "∫ m·κ_T dx + n·α·ΔT·L",
+      "title": "Temperatura",
+      "type": "number"
+     }
+    },
+    "required": [
+     "elemento",
+     "flexion",
+     "axial",
+     "temperatura",
+     "fabricacion"
+    ],
+    "title": "AporteElemento",
+    "type": "object"
+   },
    "Apoyo3D": {
     "additionalProperties": false,
     "properties": {
@@ -6645,6 +6683,73 @@
     "title": "DeformResponse",
     "type": "object"
    },
+   "DeformacionIn": {
+    "additionalProperties": false,
+    "properties": {
+     "alfa_por_c": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.001,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Coeficiente de dilatación (1/°C); obligatorio con temperatura (acero y concreto ≈ 1,0–1,2·10⁻⁵)",
+      "title": "Alfa Por C"
+     },
+     "delta_t_gradiente_c": {
+      "default": 0.0,
+      "description": "T inferior − T superior (cara −y local) (°C)",
+      "maximum": 200.0,
+      "minimum": -200.0,
+      "title": "Delta T Gradiente C",
+      "type": "number"
+     },
+     "delta_t_uniforme_c": {
+      "default": 0.0,
+      "description": "Cambio uniforme de temperatura (°C)",
+      "maximum": 200.0,
+      "minimum": -200.0,
+      "title": "Delta T Uniforme C",
+      "type": "number"
+     },
+     "elemento": {
+      "minimum": 0.0,
+      "title": "Elemento",
+      "type": "integer"
+     },
+     "error_fabricacion_m": {
+      "default": 0.0,
+      "description": "Barra más larga (+) o más corta (−) que lo previsto",
+      "maximum": 1.0,
+      "minimum": -1.0,
+      "title": "Error Fabricacion M",
+      "type": "number"
+     },
+     "peralte_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Obligatorio con gradiente",
+      "title": "Peralte M"
+     }
+    },
+    "required": [
+     "elemento"
+    ],
+    "title": "DeformacionIn",
+    "type": "object"
+   },
    "DemandaColumnas": {
     "additionalProperties": false,
     "properties": {
@@ -7032,6 +7137,31 @@
      "despiece"
     ],
     "title": "DespiecePiso",
+    "type": "object"
+   },
+   "Desplazamiento": {
+    "additionalProperties": false,
+    "properties": {
+     "gdl": {
+      "enum": [
+       "ux",
+       "uy",
+       "rz"
+      ],
+      "title": "Gdl",
+      "type": "string"
+     },
+     "nudo": {
+      "minimum": 0.0,
+      "title": "Nudo",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "nudo",
+     "gdl"
+    ],
+    "title": "Desplazamiento",
     "type": "object"
    },
    "DeteccionElemento": {
@@ -20546,6 +20676,41 @@
     "title": "ReduccionCargaViva",
     "type": "object"
    },
+   "Redundante": {
+    "additionalProperties": false,
+    "properties": {
+     "gdl": {
+      "enum": [
+       "ux",
+       "uy",
+       "rz"
+      ],
+      "title": "Gdl",
+      "type": "string"
+     },
+     "metodo_fuerzas": {
+      "description": "kN o kN·m",
+      "title": "Metodo Fuerzas",
+      "type": "number"
+     },
+     "nudo": {
+      "title": "Nudo",
+      "type": "integer"
+     },
+     "rigidez_directa": {
+      "title": "Rigidez Directa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nudo",
+     "gdl",
+     "metodo_fuerzas",
+     "rigidez_directa"
+    ],
+    "title": "Redundante",
+    "type": "object"
+   },
    "RefuerzoColumnaPiso": {
     "additionalProperties": false,
     "properties": {
@@ -24786,6 +24951,58 @@
     "title": "ResultadoMaterial",
     "type": "object"
    },
+   "ResultadoMetodoFuerzas": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorMetodoFuerzas"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoMetodoFuerzas",
+    "type": "object"
+   },
    "ResultadoModal3D": {
     "properties": {
      "advertencias": {
@@ -26208,6 +26425,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoTorsion",
+    "type": "object"
+   },
+   "ResultadoTrabajoVirtual": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorTrabajoVirtual"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoTrabajoVirtual",
     "type": "object"
    },
    "ResultadoTransporte": {
@@ -33057,6 +33326,94 @@
     "title": "SolicitudMaterial",
     "type": "object"
    },
+   "SolicitudMetodoFuerzas": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyos": {
+      "additionalProperties": {
+       "maxItems": 3,
+       "minItems": 3,
+       "prefixItems": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Apoyos",
+      "type": "object"
+     },
+     "caso": {
+      "$ref": "#/components/schemas/CasoIn"
+     },
+     "deformaciones": {
+      "items": {
+       "$ref": "#/components/schemas/DeformacionIn"
+      },
+      "maxItems": 600,
+      "title": "Deformaciones",
+      "type": "array"
+     },
+     "elementos": {
+      "items": {
+       "$ref": "#/components/schemas/ElementoIn"
+      },
+      "maxItems": 600,
+      "minItems": 1,
+      "title": "Elementos",
+      "type": "array"
+     },
+     "nodos": {
+      "description": "(x m, y m)",
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "maximum": 10000.0,
+         "minimum": -10000.0,
+         "type": "number"
+        },
+        {
+         "maximum": 10000.0,
+         "minimum": -10000.0,
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 300,
+      "minItems": 2,
+      "title": "Nodos",
+      "type": "array"
+     },
+     "redundantes": {
+      "description": "Reacciones de apoyo que se liberan (nudo y dirección)",
+      "items": {
+       "$ref": "#/components/schemas/Desplazamiento"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Redundantes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "nodos",
+     "elementos",
+     "apoyos",
+     "caso",
+     "redundantes"
+    ],
+    "title": "SolicitudMetodoFuerzas",
+    "type": "object"
+   },
    "SolicitudMomento": {
     "additionalProperties": false,
     "properties": {
@@ -35955,6 +36312,87 @@
      "longitud_m"
     ],
     "title": "SolicitudTorsion",
+    "type": "object"
+   },
+   "SolicitudTrabajoVirtual": {
+    "additionalProperties": false,
+    "properties": {
+     "apoyos": {
+      "additionalProperties": {
+       "maxItems": 3,
+       "minItems": 3,
+       "prefixItems": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "boolean"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Apoyos",
+      "type": "object"
+     },
+     "caso": {
+      "$ref": "#/components/schemas/CasoIn"
+     },
+     "deformaciones": {
+      "items": {
+       "$ref": "#/components/schemas/DeformacionIn"
+      },
+      "maxItems": 600,
+      "title": "Deformaciones",
+      "type": "array"
+     },
+     "elementos": {
+      "items": {
+       "$ref": "#/components/schemas/ElementoIn"
+      },
+      "maxItems": 600,
+      "minItems": 1,
+      "title": "Elementos",
+      "type": "array"
+     },
+     "nodos": {
+      "description": "(x m, y m)",
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "maximum": 10000.0,
+         "minimum": -10000.0,
+         "type": "number"
+        },
+        {
+         "maximum": 10000.0,
+         "minimum": -10000.0,
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 300,
+      "minItems": 2,
+      "title": "Nodos",
+      "type": "array"
+     },
+     "objetivo": {
+      "$ref": "#/components/schemas/Desplazamiento"
+     }
+    },
+    "required": [
+     "nodos",
+     "elementos",
+     "apoyos",
+     "caso",
+     "objetivo"
+    ],
+    "title": "SolicitudTrabajoVirtual",
     "type": "object"
    },
    "SolicitudTransporte": {
@@ -41853,6 +42291,74 @@
     "title": "ValorMaterial",
     "type": "object"
    },
+   "ValorMetodoFuerzas": {
+    "additionalProperties": false,
+    "properties": {
+     "desplazamientos_primaria": {
+      "description": "Δi0 de la estructura primaria con las cargas",
+      "items": {
+       "type": "number"
+      },
+      "title": "Desplazamientos Primaria",
+      "type": "array"
+     },
+     "flexibilidad": {
+      "description": "δij = Σ ∫ mi·mj/EI + ni·nj·L/EA",
+      "items": {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      "title": "Flexibilidad",
+      "type": "array"
+     },
+     "grado_hiperestaticidad": {
+      "title": "Grado Hiperestaticidad",
+      "type": "integer"
+     },
+     "momentos_extremo_knm": {
+      "description": "[Mi, Mj] por elemento, ejes locales, antihorario +",
+      "items": {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      "title": "Momentos Extremo Knm",
+      "type": "array"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "redundantes": {
+      "items": {
+       "$ref": "#/components/schemas/Redundante"
+      },
+      "title": "Redundantes",
+      "type": "array"
+     },
+     "residuo_relativo": {
+      "title": "Residuo Relativo",
+      "type": "number"
+     }
+    },
+    "required": [
+     "grado_hiperestaticidad",
+     "flexibilidad",
+     "desplazamientos_primaria",
+     "redundantes",
+     "momentos_extremo_knm",
+     "residuo_relativo",
+     "pasos"
+    ],
+    "title": "ValorMetodoFuerzas",
+    "type": "object"
+   },
    "ValorModal3D": {
     "additionalProperties": false,
     "properties": {
@@ -43778,6 +44284,86 @@
      "pasos"
     ],
     "title": "ValorTorsion",
+    "type": "object"
+   },
+   "ValorTrabajoVirtual": {
+    "additionalProperties": false,
+    "properties": {
+     "aportes": {
+      "items": {
+       "$ref": "#/components/schemas/AporteElemento"
+      },
+      "title": "Aportes",
+      "type": "array"
+     },
+     "castigliano": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "∂U/∂P; null con temperatura o errores de fabricación",
+      "title": "Castigliano"
+     },
+     "desplazamiento": {
+      "description": "m (ux, uy) o rad (rz); positivo en el sentido de +x, +y o antihorario",
+      "title": "Desplazamiento",
+      "type": "number"
+     },
+     "grado_hiperestaticidad": {
+      "title": "Grado Hiperestaticidad",
+      "type": "integer"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "residuo_castigliano": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Residuo Castigliano"
+     },
+     "residuo_rigidez": {
+      "title": "Residuo Rigidez",
+      "type": "number"
+     },
+     "rigidez_directa": {
+      "title": "Rigidez Directa",
+      "type": "number"
+     },
+     "unidad": {
+      "enum": [
+       "m",
+       "rad"
+      ],
+      "title": "Unidad",
+      "type": "string"
+     }
+    },
+    "required": [
+     "desplazamiento",
+     "unidad",
+     "aportes",
+     "rigidez_directa",
+     "castigliano",
+     "residuo_rigidez",
+     "residuo_castigliano",
+     "grado_hiperestaticidad",
+     "pasos"
+    ],
+    "title": "ValorTrabajoVirtual",
     "type": "object"
    },
    "ValorTransporte": {
@@ -46191,6 +46777,47 @@
     ]
    }
   },
+  "/analisis/metodo-fuerzas": {
+   "post": {
+    "operationId": "endpoint_metodo_fuerzas_analisis_metodo_fuerzas_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudMetodoFuerzas"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMetodoFuerzas"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Método de las fuerzas (flexibilidad) con las redundantes declaradas, verificado contra la rigidez directa",
+    "tags": [
+     "Análisis estructural"
+    ]
+   }
+  },
   "/analisis/portico": {
    "post": {
     "operationId": "endpoint_portico_analisis_portico_post",
@@ -46288,6 +46915,47 @@
      }
     },
     "summary": "Salud",
+    "tags": [
+     "Análisis estructural"
+    ]
+   }
+  },
+  "/analisis/trabajo-virtual": {
+   "post": {
+    "operationId": "endpoint_trabajo_virtual_analisis_trabajo_virtual_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTrabajoVirtual"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTrabajoVirtual"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Desplazamiento o giro de un nudo por trabajo virtual (carga unitaria), con temperatura y errores de fabricación; verificado contra la rigidez directa y Castigliano",
     "tags": [
      "Análisis estructural"
     ]
@@ -52598,6 +53266,47 @@
     ]
    }
   },
+  "/v1/analisis/metodo-fuerzas": {
+   "post": {
+    "operationId": "endpoint_metodo_fuerzas_v1_analisis_metodo_fuerzas_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudMetodoFuerzas"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMetodoFuerzas"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Método de las fuerzas (flexibilidad) con las redundantes declaradas, verificado contra la rigidez directa",
+    "tags": [
+     "Análisis estructural"
+    ]
+   }
+  },
   "/v1/analisis/portico": {
    "post": {
     "operationId": "endpoint_portico_v1_analisis_portico_post",
@@ -52695,6 +53404,47 @@
      }
     },
     "summary": "Salud",
+    "tags": [
+     "Análisis estructural"
+    ]
+   }
+  },
+  "/v1/analisis/trabajo-virtual": {
+   "post": {
+    "operationId": "endpoint_trabajo_virtual_v1_analisis_trabajo_virtual_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTrabajoVirtual"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTrabajoVirtual"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Desplazamiento o giro de un nudo por trabajo virtual (carga unitaria), con temperatura y errores de fabricación; verificado contra la rigidez directa y Castigliano",
     "tags": [
      "Análisis estructural"
     ]

@@ -42,18 +42,20 @@
   {
    "paquete": "motor-analisis",
    "nombre": "Análisis estructural matricial",
-   "que_calcula": "Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza horizontal equivalente 3D con torsión, derivas, combinaciones y envolventes.",
+   "que_calcula": "Análisis por rigidez directa de pórticos 2D (con rótulas de extremo y diagramas N, V, M y deformada) y 3D con diafragma rígido; fuerza horizontal equivalente 3D con torsión, derivas, combinaciones y envolventes; desplazamientos por trabajo virtual con temperatura y errores de fabricación, verificados contra la rigidez y Castigliano, y método de las fuerzas con redundantes declaradas verificado contra la rigidez (#1240 F2).",
    "normas": [
     "NSR-10 Título A (FHE, derivas)",
-    "NSR-10 Título B (combinaciones)"
+    "NSR-10 Título B (combinaciones)",
+    "Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal)"
    ],
    "estado": "con endpoint",
-   "endpoints": 5,
-   "endpoints_con_salida_declarada": 4,
+   "endpoints": 7,
+   "endpoints_con_salida_declarada": 6,
    "contrato_uniforme": true,
-   "pruebas": 127,
+   "pruebas": 137,
    "despliegue_verificado": false,
    "limites": [
+    "Método de las fuerzas solo hasta grado 6 y con redundantes que sean reacciones de apoyo; sin asentamientos. Trabajo virtual sin deformación por cortante.",
     "Indicador R_piso del diafragma rígido (src/diafragma_r_piso.py, #642): CANDIDATA, solo plantas regulares con al menos dos líneas de muros por dirección; en plantas irregulares se abstiene (E3 NO PASA, #644); umbral validado solo en edificios simulados."
    ]
   },

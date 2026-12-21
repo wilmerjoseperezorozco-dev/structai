@@ -4,15 +4,15 @@
 
 ## Análisis estructural matricial
 
-Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza horizontal equivalente 3D con torsión, derivas, combinaciones y envolventes.
+Análisis por rigidez directa de pórticos 2D (con rótulas de extremo y diagramas N, V, M y deformada) y 3D con diafragma rígido; fuerza horizontal equivalente 3D con torsión, derivas, combinaciones y envolventes; desplazamientos por trabajo virtual con temperatura y errores de fabricación, verificados contra la rigidez y Castigliano, y método de las fuerzas con redundantes declaradas verificado contra la rigidez (#1240 F2).
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
-| Normas y métodos | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones) |
-| Endpoints | 5 (4 con salida declarada) |
+| Normas y métodos | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones); Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal) |
+| Endpoints | 7 (6 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 127 funciones en 14 archivos |
+| Pruebas del paquete | 137 funciones en 15 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -22,14 +22,17 @@ Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza
 |---|---|---|---|---|
 | POST | `/analisis/edificio-3d/espectral` | SolicitudEspectral3D | RespuestaEspectral3D | Edificio 3D por análisis dinámico elástico espectral (A.5.4): modos, ajuste A.5.4.5 y derivas |
 | POST | `/analisis/edificio-3d/fhe` | SolicitudEdificio3D | ResultadoFHE3D | Edificio 3D por fuerza horizontal equivalente: torsión accidental, irregularidad torsional y derivas |
+| POST | `/analisis/metodo-fuerzas` | SolicitudMetodoFuerzas | ResultadoMetodoFuerzas | Método de las fuerzas (flexibilidad) con las redundantes declaradas, verificado contra la rigidez directa |
 | POST | `/analisis/portico` | SolicitudPortico | ResultadoPortico | Pórtico plano por rigidez directa, con verificación de equilibrio global (ΣF = 0, ΣM = 0) |
 | POST | `/analisis/r-piso` | SolicitudRPiso | VerificacionRPiso | Indicador R_piso: ¿el diafragma rígido equivocará en 5 % o más? (CANDIDATA, tamizaje) |
 | GET | `/analisis/salud` | — | sin esquema | Salud |
+| POST | `/analisis/trabajo-virtual` | SolicitudTrabajoVirtual | ResultadoTrabajoVirtual | Desplazamiento o giro de un nudo por trabajo virtual (carga unitaria), con temperatura y errores de fabricación; verificado contra la rigidez directa y Castigliano |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 
 ### Límites conocidos
 
+- Método de las fuerzas solo hasta grado 6 y con redundantes que sean reacciones de apoyo; sin asentamientos. Trabajo virtual sin deformación por cortante.
 - Indicador R_piso del diafragma rígido (src/diafragma_r_piso.py, #642): CANDIDATA, solo plantas regulares con al menos dos líneas de muros por dirección; en plantas irregulares se abstiene (E3 NO PASA, #644); umbral validado solo en edificios simulados.
 
 ### Cómo correr las pruebas

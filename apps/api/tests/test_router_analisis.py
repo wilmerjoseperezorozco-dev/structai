@@ -192,3 +192,21 @@ def test_portico_que_no_equilibra_se_abstiene(cliente, monkeypatch):
     monkeypatch.setattr(p.Portico, "resolver", resolver_saboteado)
     r = cliente.post("/analisis/portico", json=VIGA)
     assert r.status_code == 422 and "equilibrio global" in r.json()["detail"]
+
+
+def test_trabajo_virtual_y_metodo_fuerzas(cliente):
+    el = {"i": 0, "j": 1, "E": 2e8, "A": 1e-2, "I": 1e-4}
+    r = cliente.post("/analisis/trabajo-virtual", json={
+        "nodos": [[0, 0], [4, 0]], "elementos": [el], "apoyos": {"0": [True, True, True]},
+        "caso": {"nombre": "P", "nodales": {"1": [0, -10, 0]}}, "objetivo": {"nudo": 1, "gdl": "uy"}})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["desplazamiento"] == pytest.approx(-10 * 64 / (3 * 2e4))
+    r = cliente.post("/analisis/metodo-fuerzas", json={
+        "nodos": [[0, 0], [6, 0]], "elementos": [el], "apoyos": {"0": [True, True, True], "1": [False, True, False]},
+        "caso": {"nombre": "w", "uniformes": {"0": 10}}, "redundantes": [{"nudo": 1, "gdl": "uy"}]})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["redundantes"][0]["metodo_fuerzas"] == pytest.approx(22.5)
+    r = cliente.post("/analisis/metodo-fuerzas", json={
+        "nodos": [[0, 0], [6, 0]], "elementos": [el], "apoyos": {"0": [True, True, True], "1": [False, True, False]},
+        "caso": {"nombre": "w", "uniformes": {"0": 10}}, "redundantes": [{"nudo": 1, "gdl": "ux"}]})
+    assert r.status_code == 422
