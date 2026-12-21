@@ -34,7 +34,8 @@ def test_punta_a_punta_completo_con_cartilla_y_compra(cliente):
     assert v["completo"] is True and v["fase_detenida"] is None
     assert [f["fase"] for f in v["fases"]] == ["diseno_por_pisos", "analisis_final", "cartilla", "despiece"]
     assert all(c["equilibrio"]["cierra"] for c in v["analisis"]["casos"])
-    assert {x["marca"][:2] for x in v["cartilla"]} == {"V1", "V2", "C1", "C2"}
+    assert {x["marca"][:2] for x in v["cartilla"]} == {"A-", "V1", "V2", "C1", "C2"}     # A-: arranques (#1295)
+    assert v["arranque"]["altura_minima_cimentacion_mm"] > v["arranque"]["embebido_mm"]
     assert v["despiece"]["por_diametro"] and all(d["cop_ilp"] > 0 for d in v["despiece"]["por_diametro"])
     assert v["por_pisos"]["optimalidad"]["optimo_global_demostrado"] is False
 
