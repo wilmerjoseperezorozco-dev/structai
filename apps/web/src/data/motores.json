@@ -436,8 +436,8 @@
     "NSR-10 A.2.6 (A.2.6-1 a A.2.6-6) para la comparación del espectro"
    ],
    "estado": "con endpoint",
-   "endpoints": 5,
-   "endpoints_con_salida_declarada": 5,
+   "endpoints": 7,
+   "endpoints_con_salida_declarada": 7,
    "contrato_uniforme": true,
    "pruebas": 38,
    "despliegue_verificado": false,

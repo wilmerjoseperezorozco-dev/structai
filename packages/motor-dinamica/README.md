@@ -10,7 +10,7 @@ Fundamento de dinámica (#1241 F1): sistema de un grado de libertad en vibració
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel, Newmark; fundamento del espectro NSR-10 A.2 y del análisis modal; NSR-10 A.2.6 (A.2.6-1 a A.2.6-6) para la comparación del espectro |
-| Endpoints | 5 (5 con salida declarada) |
+| Endpoints | 7 (7 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 38 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -22,6 +22,8 @@ Fundamento de dinámica (#1241 F1): sistema de un grado de libertad en vibració
 |---|---|---|---|---|
 | POST | `/dinamica/armonica` | SolicitudArmonica | ResultadoArmonica | Respuesta estacionaria a carga armónica o desbalance rotatorio: Rd, fase y transmisibilidad |
 | POST | `/dinamica/carga-general` | SolicitudCargaGeneral | ResultadoCargaGeneral | Respuesta a impulso, escalón, rampa, pulso rectangular o carga tabulada (Duhamel exacta) |
+| POST | `/dinamica/edificio-cortante` | SolicitudEdificioCortante | ResultadoEdificioCortante | Edificio de cortante de varios GDL: modos, masas efectivas, respuesta espectral NSR-10 (SRSS y CQC) y superposición modal en el tiempo |
+| POST | `/dinamica/elastoplastico` | SolicitudElastoplastico | ResultadoElastoplastico | 1 GDL elastoplástico bilineal ante un acelerograma: ductilidad demandada, R–μ–T y balance de energía |
 | POST | `/dinamica/espectro` | SolicitudEspectro | ResultadoEspectro | Espectro de respuesta (Sd, PSv, PSa) desde un acelerograma declarado, comparado con NSR-10 A.2.6 |
 | POST | `/dinamica/integracion` | SolicitudIntegracion | ResultadoIntegracion | Integración paso a paso de 1 GDL: Newmark (aceleración promedio o lineal) o diferencia central, con criterio de estabilidad |
 | POST | `/dinamica/vibracion-libre` | SolicitudVibracionLibre | ResultadoVibracionLibre | Vibración libre de 1 GDL (sin, sub, crítico y sobreamortiguado), decremento logarítmico |
