@@ -13,7 +13,7 @@ _REF = ("Estática de cuerpos rígidos (equilibrio en el plano, ΣFx = ΣFy = Σ
 
 
 def cuerpos_contrato(s: SolicitudCuerpos) -> ResultadoCuerpos:
-    valor, cond = cuerpos.resolver(s)
+    valor, kappa = cuerpos.resolver(s)
     adv = []
     if valor.abstencion:
         adv.append(f"Abstención ({valor.abstencion.regla}): {valor.abstencion.motivo}")
@@ -32,11 +32,12 @@ def cuerpos_contrato(s: SolicitudCuerpos) -> ResultadoCuerpos:
                    "Rótulas sin fricción; los rodillos y bielas transmiten fuerza solo en su dirección.",
                    "Cargas distribuidas lineales por tramo recto, por metro de longitud del tramo.",
                    "Momentos antihorarios positivos; N > 0 en tracción; M > 0 comprime la fibra del lado +n."],
-        en_borde_dominio=bool(cond > cuerpos.COND_BORDE), advertencias=adv)
+        en_borde_dominio=kappa > cuerpos.SENSIBILIDAD_AVISO,
+        advertencias=adv + cuerpos.aviso_sensibilidad(kappa))
 
 
 def armadura_contrato(s: SolicitudArmadura) -> ResultadoArmadura:
-    valor, cond = armaduras.resolver(s)
+    valor, kappa = armaduras.resolver(s)
     adv = [f"Abstención ({valor.abstencion.regla}): {valor.abstencion.motivo}"] if valor.abstencion else []
     if valor.barras_fuerza_nula:
         adv.append("Las barras de fuerza nula no sobran: estabilizan la armadura ante otras cargas y reducen la longitud "
@@ -48,7 +49,8 @@ def armadura_contrato(s: SolicitudArmadura) -> ResultadoArmadura:
         supuestos=["Nudos articulados sin fricción y cargas solo en los nudos: cada barra trabaja solo a fuerza axial.",
                    "Peso propio de las barras incluido solo si se declara como carga en sus nudos.",
                    "No verifica resistencia ni pandeo de las barras: eso es diseño (acero, madera), no estática."],
-        en_borde_dominio=bool(cond > cuerpos.COND_BORDE), advertencias=adv)
+        en_borde_dominio=kappa > cuerpos.SENSIBILIDAD_AVISO,
+        advertencias=adv + cuerpos.aviso_sensibilidad(kappa))
 
 
 def cable_contrato(s) -> ResultadoCable:
@@ -84,14 +86,15 @@ def seccion_contrato(s: SolicitudSeccion) -> ResultadoSeccion:
 
 
 def cuerpo3d_contrato(s: SolicitudCuerpo3D) -> ResultadoCuerpo3D:
-    v, cond = cuerpo3d.resolver(s)
+    v, kappa = cuerpo3d.resolver(s)
     adv = [f"Abstención ({v.abstencion.regla}): {v.abstencion.motivo}"] if v.abstencion else []
     return ResultadoCuerpo3D(valor=v, unidad_si="fuerzas en kN, momentos en kN·m, longitudes en m",
                              ecuacion="ΣF = 0 y ΣM = Σ r × F + ΣM = 0 (6 ecuaciones)", referencia_normativa=_REF,
                              supuestos=["Cuerpo rígido, primer orden.",
                                         "Bisagra: 3 fuerzas y 2 momentos perpendiculares al eje; cojinete: 2 fuerzas "
                                         "perpendiculares al eje (cojinetes alineados que no restringen momentos)."],
-                             en_borde_dominio=bool(cond > cuerpos.COND_BORDE), advertencias=adv)
+                             en_borde_dominio=kappa > cuerpos.SENSIBILIDAD_AVISO,
+        advertencias=adv + cuerpos.aviso_sensibilidad(kappa))
 
 
 def friccion_contrato(s) -> ResultadoFriccion:
@@ -115,7 +118,7 @@ def friccion_contrato(s) -> ResultadoFriccion:
 
 
 def armadura3d_contrato(s: SolicitudArmadura3D) -> ResultadoArmadura3D:
-    valor, cond = armadura3d.resolver(s)
+    valor, kappa = armadura3d.resolver(s)
     adv = [f"Abstención ({valor.abstencion.regla}): {valor.abstencion.motivo}"] if valor.abstencion else []
     return ResultadoArmadura3D(
         valor=valor, unidad_si="fuerzas en kN, longitudes en m",
@@ -123,4 +126,5 @@ def armadura3d_contrato(s: SolicitudArmadura3D) -> ResultadoArmadura3D:
         referencia_normativa=_REF,
         supuestos=["Nudos de rótula esférica sin fricción y cargas solo en los nudos: las barras trabajan a fuerza axial.",
                    "No verifica resistencia ni pandeo de las barras."],
-        en_borde_dominio=bool(cond > cuerpos.COND_BORDE), advertencias=adv)
+        en_borde_dominio=kappa > cuerpos.SENSIBILIDAD_AVISO,
+        advertencias=adv + cuerpos.aviso_sensibilidad(kappa))

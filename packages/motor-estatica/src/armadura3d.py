@@ -10,7 +10,7 @@ import math
 
 import numpy as np
 
-from .cuerpos import TOL_RANGO, TOL_RESIDUO
+from .cuerpos import TOL_RANGO, TOL_RESIDUO, sensibilidad
 from .equilibrio3d import equilibrio_3d
 from .schemas import Abstencion, Determinacion, FuerzaBarra
 from .schemas_f4 import ReaccionNudo3D, SolicitudArmadura3D, ValorArmadura3D
@@ -76,7 +76,6 @@ def resolver(sol: SolicitudArmadura3D) -> tuple[ValorArmadura3D, float]:
     nunk = A.shape[1]
     sv = np.linalg.svd(A, compute_uv=False)
     rango = int(np.sum(sv > TOL_RANGO * sv.max()))
-    cond = float(sv.max() / sv[rango - 1]) if rango else math.inf
     m, r, j = len(sol.barras), len(meta), nn
     pasos = [f"DCL: {j} nudos, {m} barras, {r} reacciones. Cada nudo: ΣFx = ΣFy = ΣFz = 0.",
              f"Incógnitas m + r = {nunk}; ecuaciones 3j = {neq}; rango de la matriz = {rango}."]
@@ -92,7 +91,7 @@ def resolver(sol: SolicitudArmadura3D) -> tuple[ValorArmadura3D, float]:
             abstencion=Abstencion(regla="mecanismo", motivo=expl,
                                   que_hacer="Forme tetraedros (cada nudo nuevo con 3 barras no coplanares) y restrinja "
                                             "los seis movimientos de cuerpo rígido."),
-            pasos=pasos), cond
+            pasos=pasos), 0.0
     if nunk > neq:
         expl = f"Hiperestática de grado {grado}: m + r = {nunk} > 3j = {neq}; las fuerzas dependen de EA."
         pasos.append(expl)
@@ -101,7 +100,7 @@ def resolver(sol: SolicitudArmadura3D) -> tuple[ValorArmadura3D, float]:
                                         rango_matriz_equilibrio=rango, grado_hiperestaticidad=grado, explicacion=expl),
             abstencion=Abstencion(regla="hiperestatica", motivo=expl,
                                   que_hacer="Quite las barras o apoyos redundantes, o resuélvala por rigidez (#1240)."),
-            pasos=pasos), cond
+            pasos=pasos), 0.0
     x = np.linalg.solve(A, bvec)
     escala = max(float(np.abs(bvec).max()), 1e-12)
     res = float(np.abs(A @ x - bvec).max() / escala)
@@ -130,4 +129,4 @@ def resolver(sol: SolicitudArmadura3D) -> tuple[ValorArmadura3D, float]:
                                     rango_matriz_equilibrio=rango, grado_hiperestaticidad=0,
                                     explicacion="Isostática: m + r = 3j y la matriz de equilibrio tiene rango completo."),
         barras=barras, reacciones=reacciones, barras_fuerza_nula=[fb.barra for fb in barras if fb.estado == "fuerza_nula"],
-        equilibrio=eq, residuo_nudos_max=res, pasos=pasos), cond
+        equilibrio=eq, residuo_nudos_max=res, pasos=pasos), sensibilidad(A)
