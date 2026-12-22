@@ -25,9 +25,8 @@ def test_reacciones_de_d_suman_el_peso_y_hay_casos_de_viento():
     assert len(nodos) == 9
     m = de.construir_modelo(p)
     peso = de.analisis_sismico(p, m)["W_kn"]
-    # W sísmico no incluye la mitad inferior de las columnas del primer piso; la reacción sí
-    medio_piso = 9 * 0.35 ** 2 * de.GAMMA_CONCRETO * 3.0 / 2
-    assert sum(r["D"][n["k"]][0] for n in nodos) == pytest.approx(peso + medio_piso, rel=1e-6)
+    # #1049: W es la masa total de la estructura (A.4.3), así que coincide con la reacción de D
+    assert sum(r["D"][n["k"]][0] for n in nodos) == pytest.approx(peso, rel=1e-6)
     assert sum(abs(r["Ex+e"][n["k"]][0]) for n in nodos) < 1e9 and any(c.startswith("W") for c in r)
 
 

@@ -49,8 +49,9 @@ class SolicitudRedFlujo(_Modelo):
     hincado_m: float = Field(gt=0, le=100, description="d, penetración de la tablestaca bajo la superficie")
     carga_aguas_arriba_m: float = Field(ge=0, le=100, description="H1: lámina de agua aguas arriba")
     carga_aguas_abajo_m: float = Field(ge=0, le=100, description="H2: lámina aguas abajo")
-    permeabilidad_horizontal_m_s: float = Field(gt=0, le=1)
-    permeabilidad_vertical_m_s: float = Field(gt=0, le=1)
+    # #1326: por debajo de 1e-15 m/s no hay suelo que medir (una arcilla compacta ronda 1e-11) y el producto kx·kz se anula
+    permeabilidad_horizontal_m_s: float = Field(ge=1e-15, le=1)
+    permeabilidad_vertical_m_s: float = Field(ge=1e-15, le=1)
     peso_especifico_saturado_kn_m3: float = Field(ge=9.7, le=30)
     peso_especifico_agua_kn_m3: float = Field(ge=9.7, le=10.2)
     divisiones_hincado: int = Field(20, ge=8, le=80, description="Celdas de malla en la longitud d")
@@ -166,7 +167,7 @@ def _resolver(s: SolicitudRedFlujo, malla: tuple[int, int, int, int]) -> Resulta
     ha = float(np.average(base, weights=peso)) - H2
     fs_lev = gp * d / (gw * ha) if ha > 0 else math.inf
     punta = float((hg[bloqueo - 1, nl - 1] + hg[bloqueo - 1, nl] + hg[bloqueo, nl - 1] + hg[bloqueo, nl]) / 4)
-    k_eq = math.sqrt(kx * kz)
+    k_eq = math.sqrt(kx) * math.sqrt(kz)
     dH = H1 - H2
     adv = []
     if nd < s.divisiones_hincado:
@@ -239,7 +240,7 @@ def resolver_red_flujo(s: SolicitudRedFlujo) -> ResultadoRedFlujo:
     def extrapolar(a: float, b: float) -> float:          # Richardson de orden 1 con la mitad exacta
         return 2 * a - b
 
-    k_eq = math.sqrt(s.permeabilidad_horizontal_m_s * s.permeabilidad_vertical_m_s)
+    k_eq = math.sqrt(s.permeabilidad_horizontal_m_s) * math.sqrt(s.permeabilidad_vertical_m_s)
     dH = s.carga_aguas_arriba_m - s.carga_aguas_abajo_m
     q_ex = extrapolar(fina.caudal_m3_s_m, gruesa.caudal_m3_s_m)
     i_ex = extrapolar(fina.gradiente_salida, gruesa.gradiente_salida)

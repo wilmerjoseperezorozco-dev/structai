@@ -85,6 +85,14 @@ def resolver(s: SolicitudFlexionSeccion) -> ValorFlexionSeccion:
                       *np.linspace(ymin, ymax, 21).tolist()})
         alt = [y for y in alt if ymin <= y <= ymax]
         cort = []
+        # #1342: entre dos alturas donde cambia la geometría, b es constante y Q'(y) = −B(y)·(y − ȳ), con B el ancho
+        # transformado: el único extremo interior posible es ȳ. Con los cambios de ancho (tomando el menor de los dos lados)
+        # y ȳ en la lista, el máximo es exacto; las 21 alturas uniformes solo dibujan el diagrama.
+        quiebres = sorted({y for p in parts for y in (p["y0"], p["y1"]) if ymin <= y <= ymax})
+        for y0, y1 in zip(quiebres, quiebres[1:]):
+            if y1 - y0 > 1e-9 * (ymax - ymin) and ancho((y0 + y1) / 2) <= 0:
+                raise ValueError(f"Abstención: la sección no tiene material entre y = {y0:g} y {y1:g} mm; no hay por dónde pasar "
+                                 "el flujo de cortante (revise los huecos o analice cada parte por separado)")
         for y in alt:
             w = ancho(y)
             qv = q_sobre(y)

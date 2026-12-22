@@ -55,7 +55,7 @@ def test_sismo_contra_el_calculo_a_mano(base):
 
 
 def test_peso_sismico_entre_las_cotas_a_mano(base):
-    """W = losa + vigas + columnas. Cota superior: longitudes entre ejes; inferior: luces y alturas libres (sin nudos)."""
+    """W = losa + vigas + columnas completas, con longitudes entre ejes (#1049). Cota inferior: luces y alturas libres."""
     g = 23.52                                                        # kN/m³, concreto reforzado (B.3, #464)
     losa = 6.0 * 18.0 * 10.0                                         # 1 080 kN por piso
     viga = 0.40 * 0.65 * g
@@ -63,7 +63,7 @@ def test_peso_sismico_entre_las_cotas_a_mano(base):
     col = 12 * 0.75 ** 2 * g
     sup = 5 * (losa + viga * (vx * 6.0 + vy * 5.0) + col * 3.0)
     inf = 5 * (losa + viga * (vx * 5.25 + vy * 4.25) + col * (3.0 - 0.65))
-    assert inf < base["valor"]["sismo"]["W_kn"] < sup
+    assert inf < sup and base["valor"]["sismo"]["W_kn"] == pytest.approx(sup, rel=1e-6)
 
 
 def test_cumple_con_refuerzo_y_verificaciones(base):

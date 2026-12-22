@@ -18,7 +18,7 @@ GAMMA = 1000 * G
 
 def test_manometro_diferencial_de_mercurio():
     """De A (agua) baja 0,5 m, sube 0,2 m en mercurio, baja 0,2 m en agua hasta B... pB = pA + γ(0,5) − γHg(0,2) − γ(−0,2)."""
-    r = resolver_manometro(SolicitudManometro(presion_a_pa=50_000, gravedad_m_s2=G, fuente_propiedades="tabla", tramos=(
+    r = resolver_manometro(SolicitudManometro(referencia="manometrica", presion_a_pa=50_000, gravedad_m_s2=G, fuente_propiedades="tabla", tramos=(
         TramoManometro(densidad_kg_m3=1000, cambio_elevacion_m=-0.5, descripcion="agua"),
         TramoManometro(densidad_kg_m3=13_600, cambio_elevacion_m=0.2, descripcion="mercurio"),
         TramoManometro(densidad_kg_m3=1000, cambio_elevacion_m=0.3, descripcion="agua"))))
@@ -108,3 +108,19 @@ def test_codo_90_grados():
     recto = resolver_codo(SolicitudCodo(propiedades=AGUA, caudal_m3_s=0.1, diametro_entrada_m=0.2, diametro_salida_m=0.2,
                                         presion_entrada_pa=200e3, angulo_desvio_grados=0, perdida_carga_m=0))
     assert recto.fuerza_anclaje_n == pytest.approx(0, abs=1e-6)
+
+
+def test_manometro_referencia_1340():
+    """#1340: 20 kPa y 5 m de agua hacia arriba dan −29 kPa: válido desde la atmósfera, imposible en absoluto."""
+    s = dict(presion_a_pa=20_000, gravedad_m_s2=G, fuente_propiedades="tabla")
+    sube = TramoManometro(densidad_kg_m3=1000, cambio_elevacion_m=5, descripcion="agua")
+    baja = TramoManometro(densidad_kg_m3=1000, cambio_elevacion_m=-5, descripcion="agua")
+    r = resolver_manometro(SolicitudManometro(**s, referencia="manometrica", tramos=(sube,)))
+    assert r.presion_b_pa == pytest.approx(20_000 - 5 * GAMMA) and r.referencia == "manometrica"
+    for tramos in ((sube,), (sube, baja)):                     # también si solo un punto intermedio es negativo
+        with pytest.raises(ValueError, match="no puede ser negativa"):
+            resolver_manometro(SolicitudManometro(**s, referencia="absoluta", tramos=tramos))
+    with pytest.raises(ValueError, match="vacío total"):
+        resolver_manometro(SolicitudManometro(**s, referencia="manometrica", tramos=(sube,) * 3))
+    with pytest.raises(ValidationError, match="referencia"):
+        SolicitudManometro(**s, tramos=(baja,))

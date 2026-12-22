@@ -159,6 +159,21 @@ class SolicitudSimilitud(Entrada):
     velocidad_prototipo_m_s: float = Field(gt=0, le=VELOCIDAD_MAX)
     propiedades_prototipo: PropiedadesFluido
     propiedades_modelo: PropiedadesFluido
+    que_longitud: str = Field(min_length=3, max_length=80,
+                              description="Qué longitud es: tirante, radio hidráulico, diámetro… De ella dependen Re, Fr y We (#1339)")
+    reynolds_minimo_modelo: Optional[float] = Field(
+        None, gt=0, le=1e9, description="Criterio de independencia viscosa del ensayo, con esa misma longitud")
+    fuente_reynolds_minimo: Optional[str] = Field(None, min_length=5, max_length=240)
+    tension_superficial_prototipo_n_m: Optional[float] = Field(None, gt=0, le=1, description="Con la del modelo, da Weber")
+    tension_superficial_modelo_n_m: Optional[float] = Field(None, gt=0, le=1)
+
+    @model_validator(mode="after")
+    def _pares(self):
+        if (self.reynolds_minimo_modelo is None) != (self.fuente_reynolds_minimo is None):
+            raise ValueError("reynolds_minimo_modelo exige fuente_reynolds_minimo, y al revés")
+        if (self.tension_superficial_prototipo_n_m is None) != (self.tension_superficial_modelo_n_m is None):
+            raise ValueError("Weber exige la tensión superficial del prototipo y la del modelo")
+        return self
 
 
 class ResultadoSimilitud(Entrada):
@@ -174,6 +189,11 @@ class ResultadoSimilitud(Entrada):
     froude_modelo: float
     reynolds_prototipo: float
     reynolds_modelo: float
+    razon_reynolds: float = Field(description="Re modelo / Re prototipo; 1 solo si la viscosidad queda a escala")
+    weber_prototipo: Optional[float] = Field(None, description="ρV²L/σ")
+    weber_modelo: Optional[float] = None
+    efectos_viscosos: Literal["a_escala", "criterio_declarado_cumple", "criterio_declarado_no_cumple", "no_evaluados"] = Field(
+        description="La igualdad de Froude es matemática; esto dice si la fricción se puede transferir (#1339)")
     residuo_relativo: float
     pasos: tuple[str, ...]
 
@@ -204,11 +224,24 @@ def resolver_similitud(s: SolicitudSimilitud) -> ResultadoSimilitud:
     res = max(res, abs(fr_p - fr_m) / fr_p if s.criterio == "froude" else abs(re_p - re_m) / re_p)
     if res > TOL:
         raise ValueError(f"Abstención: las escalas no son coherentes ({res:.2e})")
-    pasos = (f"Criterio de {s.criterio.capitalize()}: λv = {ev:.6g}, λt = λ/λv = {eT:.6g}",
+    razon = re_m / re_p
+    if abs(razon - 1) <= 1e-6:
+        viscosos = "a_escala"
+    elif s.reynolds_minimo_modelo is None:
+        viscosos = "no_evaluados"
+    else:
+        viscosos = "criterio_declarado_cumple" if min(re_m, re_p) >= s.reynolds_minimo_modelo else "criterio_declarado_no_cumple"
+    we_p = we_m = None
+    if s.tension_superficial_modelo_n_m is not None:
+        we_p = p.densidad_kg_m3 * vp ** 2 * lp / s.tension_superficial_prototipo_n_m
+        we_m = m.densidad_kg_m3 * vm ** 2 * lm / s.tension_superficial_modelo_n_m
+    pasos = (f"Longitud característica: {s.que_longitud}",
+             f"Criterio de {s.criterio.capitalize()}: λv = {ev:.6g}, λt = λ/λv = {eT:.6g}",
              f"λQ = λv·λ² = {eq:.6g}; λF = λρ·λv²·λ² = {ef:.6g}; λp = {ep:.6g}; λP = {ew:.6g}",
              f"Froude: {fr_p:.4g} prototipo, {fr_m:.4g} modelo; Reynolds: {re_p:.4g} y {re_m:.4g}",
              f"Escalas rehechas con masa, longitud y tiempo: residuo {res:.1e}")
     return ResultadoSimilitud(longitud_modelo_m=lm, velocidad_modelo_m_s=vm, escala_velocidad=ev, escala_tiempo=eT,
                               escala_caudal=eq, escala_fuerza=ef, escala_presion=ep, escala_potencia=ew,
                               froude_prototipo=fr_p, froude_modelo=fr_m, reynolds_prototipo=re_p, reynolds_modelo=re_m,
+                              razon_reynolds=razon, weber_prototipo=we_p, weber_modelo=we_m, efectos_viscosos=viscosos,
                               residuo_relativo=res, pasos=pasos)
