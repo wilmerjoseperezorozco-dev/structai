@@ -242,7 +242,8 @@ class Sismo3D(_Valor):
     Ta_s: float
     CuTa_s: float
     R: float
-    W_kn: float
+    W_kn: float = Field(description="Masa total de la edificación (A.4.3): niveles más la mitad inferior de las columnas del primer piso")
+    W_niveles_kn: float = Field(description="Suma de los pesos de los niveles")
     periodos_modales_s: List[float]
     x: SismoDireccion
     y: SismoDireccion
