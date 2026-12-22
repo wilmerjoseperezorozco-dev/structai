@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Literal, Optional
 
 import numpy as np
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
@@ -57,6 +57,7 @@ def _en_banda_df_b(df_m: float, b_m: float) -> bool:
 
 
 class EstratoArcilla(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     espesor_m: MagnitudFinita = Field(..., gt=0)
     z_medio_m: MagnitudFinita = Field(..., gt=0, description="Profundidad del punto medio bajo la base de la zapata")
     sigma0_kpa: MagnitudFinita = Field(..., gt=0, description="Esfuerzo efectivo vertical inicial en el punto medio")
@@ -69,6 +70,7 @@ class EstratoArcilla(BaseModel):
 
 
 class SolicitudAsentamiento(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     q_kpa: MagnitudFinita = Field(..., gt=0, description="Presión neta aplicada por la zapata")
     B_m: MagnitudFinita = Field(..., gt=0)
     L_m: Optional[MagnitudFinita] = Field(..., description="null = corrida (solo método 2a1)")
@@ -127,6 +129,7 @@ def asentamiento_contrato(s: SolicitudAsentamiento) -> ResultadoMotor:
 
 
 class SolicitudPortante(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     c_kpa: MagnitudFinita = Field(..., ge=0)
     phi_deg: MagnitudFinita = Field(..., ge=0, le=45)
     gamma_kn_m3: MagnitudFinita = Field(..., gt=0)
@@ -205,6 +208,7 @@ class EstratoTotal(EstratoArcilla):
 
 
 class SolicitudAsentamientoTotal(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     q_kpa: MagnitudFinita = Field(..., gt=0, description="Presión neta aplicada por la zapata")
     B_m: MagnitudFinita = Field(..., gt=0)
     L_m: MagnitudFinita = Field(..., gt=0, description="L ≥ B (rectangular; el inmediato elástico no admite zapata corrida)")
@@ -291,6 +295,7 @@ def asentamiento_total_contrato(s: SolicitudAsentamientoTotal) -> ResultadoMotor
 
 # ── Asentamiento diferencial y giro (Tabla H.4.9-1, H.4.9.4) ────────────────────────────────────────────────────────
 class Apoyo(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     x_m: MagnitudFinita = Field(..., allow_inf_nan=False, description="Posición del apoyo o columna a lo largo del eje")
     asentamiento_mm: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False)
 
@@ -341,6 +346,7 @@ def diferencial_contrato(s: SolicitudDiferencial) -> ResultadoMotor:
 
 # ── Consolidación multicapa ─────────────────────────────────────────────────────────────────────────────────────────
 class CapaMulticapa(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     espesor_m: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
     cv_m2_dia: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
     mv_kpa_inv: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False, description="Coeficiente de compresibilidad volumétrica")
@@ -348,6 +354,7 @@ class CapaMulticapa(BaseModel):
 
 
 class SolicitudMulticapa(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     capas: list[CapaMulticapa] = Field(..., min_length=1, max_length=20)
     tiempos_dias: list[MagnitudFinita] = Field(..., min_length=1, max_length=200)
     drenaje_superior: bool
@@ -397,6 +404,7 @@ def multicapa_contrato(s: SolicitudMulticapa) -> ResultadoMotor:
 
 # ── Monte Carlo del asentamiento primario ───────────────────────────────────────────────────────────────────────────
 class SolicitudMonteCarlo(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     espesor_m: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
     sigma0_kpa: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
     delta_kpa: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False)
@@ -443,6 +451,7 @@ def montecarlo_contrato(s: SolicitudMonteCarlo) -> ResultadoMotor:
 
 # ── Capacidad portante con excentricidad e inclinación (H.4.10) ─────────────────────────────────────────────────────
 class SolicitudPortanteExcentrica(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     c_kpa: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False)
     phi_deg: MagnitudFinita = Field(..., ge=0, le=45)
     gamma_kn_m3: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)

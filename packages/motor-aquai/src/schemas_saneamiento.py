@@ -10,7 +10,7 @@ Referencia normativa:
 from __future__ import annotations
 from enum import Enum
 from typing import Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 # ─── Enumeraciones ────────────────────────────────────────────────────────────
@@ -37,6 +37,7 @@ class TipoCuerpoReceptor(str, Enum):
 # ─── PTAP ────────────────────────────────────────────────────────────────────
 
 class PTAPRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     caudal_diseno_ls: float     = Field(..., gt=0, description="Qmd de diseño (L/s) — salida del módulo hidráulico")
     turbidez_cruda_ntu: float   = Field(..., ge=0, description="Turbidez agua cruda (NTU) — dato IDEAM o aforo")
     color_crudo_uc: float       = Field(..., ge=0, description="Color aparente agua cruda (UC)")
@@ -72,6 +73,7 @@ class PTAPResponse(BaseModel):
 # ─── PTAR ────────────────────────────────────────────────────────────────────
 
 class PTARRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     poblacion_diseno: int           = Field(..., gt=0)
     caudal_acueducto_ls: float      = Field(..., gt=0, allow_inf_nan=False, description="Qmd del acueducto (L/s)")
     factor_retorno: float           = Field(..., ge=0.60, le=0.95,

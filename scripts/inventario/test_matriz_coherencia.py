@@ -209,3 +209,13 @@ def test_cli_validar_declaracion(tmp_path):
     nuevo["salidas"][0]["magnitud"] = "magnitud_inventada"
     f.write_text(json.dumps(nuevo), encoding="utf-8")
     assert mc.main(["--validar-declaracion", str(f)]) == 1
+
+
+def test_los_motores_sin_declarar_solo_pueden_bajar_1338(datos, monkeypatch):
+    todos = set(mc.SIN_DECLARAR)
+    assert len(todos) <= 7
+    uno = sorted(todos)[0]
+    monkeypatch.setattr(mc, "SIN_DECLARAR", todos - {uno})
+    assert any(uno in p and "pendiente" in p for p in mc.validar_global(datos))
+    monkeypatch.setattr(mc, "SIN_DECLARAR", todos | {"motor-concreto"})
+    assert mc.validar_global(datos) == ["motor-concreto ya tiene la declaración completa: quítelo de SIN_DECLARAR"]

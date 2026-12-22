@@ -134,7 +134,7 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 
 ## Qué se valida hacia el futuro
 
-- `--verificar` (en CI) falla si el documento está desactualizado, si una evidencia («ruta::texto») ya no existe en el código, si aparece un paquete `motor-*` sin figurar aquí, si un motor con contrato queda «pendiente» o sus endpoints difieren de los del router, o si una cadena probada no apunta a una prueba que el CI ejecuta y que declara esos mismos nodos (`@pytest.mark.cadena`).
+- `--verificar` (en CI) falla si el documento está desactualizado, si una evidencia («ruta::texto») ya no existe en el código, si aparece un paquete `motor-*` sin figurar aquí, si un motor con endpoints queda «pendiente» sin estar en la lista `SIN_DECLARAR` (que solo puede bajar) o sus endpoints difieren de los del router, o si una cadena probada no apunta a una prueba que el CI ejecuta y que declara esos mismos nodos (`@pytest.mark.cadena`).
 - `--validar-declaracion` revisa la declaración de un motor o dato nuevo antes de añadirlo: magnitudes del vocabulario, accesos y evidencia vigente.
 - `--validar-valores` (y la función `validar_valor`) rechaza datos fuera del dominio físico de su magnitud: negativos donde no cabe, no finitos, por encima del máximo (p. ej. aceleración pico > 2 g, ángulo de fricción > 90°).
 

@@ -49,7 +49,7 @@ NORMA_REF = ("NSR-10 A.2.4 (Tablas A.2.4-3 y A.2.4-4), A.2.5 (Tabla A.2.5-1), A.
 
 
 class EspectroRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
     municipio: Optional[str] = Field(None, description="Municipio tal como aparece en el Apéndice A-4 (tildes opcionales)")
     departamento: Optional[str] = Field(None, description="Departamento, para desambiguar el municipio")
     codigo_dane: Optional[str] = Field(None, pattern=r"^\d{5}$", description="Código DANE de 5 dígitos")

@@ -21,6 +21,7 @@ from typing import Dict, List, Optional, Set
 RAIZ = Path(__file__).resolve().parents[2]
 RUTAS = RAIZ / "apps" / "api" / "routers"
 PRUEBAS_API = RAIZ / "apps" / "api" / "tests"
+CATALOGO = RAIZ / "docs" / "motores.json"
 ATESTACIONES = RAIZ / "docs" / "registro_motores.json"
 SALIDA = RAIZ / "docs" / "REGISTRO_MOTORES.md"
 CI = RAIZ / ".github" / "workflows" / "ci.yml"
@@ -109,26 +110,44 @@ def _contar_pruebas(directorio: Path) -> int:
                for p in directorio.rglob("test_*.py"))
 
 
+def _duenos() -> Dict[str, str]:
+    """Prefijo de ruta → paquete que lo declara en el catálogo, incluidas las `rutas_apagadas` (router que existe pero no se publica)."""
+    return {r: m["paquete"] for m in json.loads(CATALOGO.read_text(encoding="utf-8"))["motores"]
+            for r in m["rutas"] + m.get("rutas_apagadas", [])}
+
+
+def _paquete_del_router(archivo: str, prefijo: Optional[str], cargados: Set[str], duenos: Dict[str, str]) -> str:
+    """El paquete dueño del prefijo, que además el router debe cargar. Lo que no encaja detiene el inventario, no se omite."""
+    if prefijo is None:
+        raise ErrorRegistro(f"{archivo}: el router no declara un prefijo literal; no se puede inventariar")
+    candidatos = {p for r, p in duenos.items() if r == prefijo or r.startswith(prefijo + "/")} & cargados
+    if len(candidatos) != 1:
+        raise ErrorRegistro(f"{archivo}: {prefijo} debe tener un solo paquete dueño en docs/motores.json entre los que carga "
+                            f"({', '.join(sorted(cargados)) or 'ninguno'}); hay {sorted(candidatos)}")
+    return candidatos.pop()
+
+
 def descubrir() -> List[dict]:
+    """Todo router que carga un paquete del catálogo (docs/motores.json), tenga o no contrato uniforme (#1338): sin contrato aparece
+    con la condición 3 en «no», no desaparece del denominador."""
     en_matriz = paquetes_en_matriz()
+    duenos = _duenos()
     motores = []
     for ruta in sorted(RUTAS.glob("*.py")):
         texto = ruta.read_text(encoding="utf-8")
-        if "ResultadoMotor" not in texto and "contrato_" not in texto:
-            continue                                    # router sin contrato uniforme: aún no es candidato
-        prefijo = _RE_PREFIJO.search(texto)
-        paquete = _RE_PAQUETE.search(texto)
-        if not prefijo or not paquete:
+        if "APIRouter(" not in texto:
             continue
+        prefijo = _RE_PREFIJO.search(texto)
+        paquete = _paquete_del_router(ruta.name, prefijo.group(1) if prefijo else None, set(_RE_PAQUETE.findall(texto)), duenos)
         eps = _endpoints(texto)
-        carpeta = RAIZ / "packages" / paquete.group(1)
-        usa_resultado = any("ResultadoMotor" in p.read_text(encoding="utf-8") for p in (carpeta / "src").glob("*.py")) \
-            if (carpeta / "src").is_dir() else False
+        carpeta = RAIZ / "packages" / paquete
+        usa_resultado = any("ResultadoMotor" in p.read_text(encoding="utf-8") for p in carpeta.rglob("*.py")
+                            if "tests" not in p.parts)
         motores.append({
-            "id": ruta.stem, "prefijo": prefijo.group(1), "paquete": paquete.group(1), "endpoints": eps,
+            "id": ruta.stem, "prefijo": prefijo.group(1), "paquete": paquete, "endpoints": eps,
             "pruebas_paquete": _contar_pruebas(carpeta / "tests"),
             "pruebas_router": _contar_pruebas_router(ruta.stem),
-            "en_ci": paquete.group(1) in en_matriz,
+            "en_ci": paquete in en_matriz,
             "condicion_3": _condicion_3(eps, usa_resultado),
         })
     return motores
@@ -154,7 +173,7 @@ def validar_atestaciones(motores: List[dict], atest: Dict[str, dict]) -> List[st
     conocidos = {m["id"] for m in motores}
     for mid, a in atest.items():
         if mid not in conocidos:
-            problemas.append(f"{mid}: atestado pero no existe un router con contrato con ese nombre")
+            problemas.append(f"{mid}: atestado pero no existe un router de motor con ese nombre")
             continue
         for c in CONDICIONES:
             e = a.get(c)
@@ -246,7 +265,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 1
         return 0
     SALIDA.write_text(texto, encoding="utf-8", newline="\n")
-    print(f"{SALIDA.relative_to(RAIZ)} escrito: {len(motores)} motores con contrato")
+    print(f"{SALIDA.relative_to(RAIZ)} escrito: {len(motores)} routers de motor")
     return 0
 
 

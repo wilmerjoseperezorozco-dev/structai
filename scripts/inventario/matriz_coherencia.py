@@ -43,6 +43,9 @@ ESTADOS = {"implementado", "planificado", "bloqueado"}
 TIPOS = {"motor", "dato"}
 DECLARACIONES = {"completa", "pendiente"}
 LONGITUDES = (2, 3, 4)
+# Motores con endpoints cuyas magnitudes de entrada y salida nadie ha declarado todavía. Estaban ocultos porque el inventario no veía
+# sus routers (#1338). La lista solo puede bajar: un motor nuevo se declara completo, y uno que se complete sale de aquí.
+SIN_DECLARAR = {"motor-cargas", "motor-escombros", "motor-existentes", "motor-gerencia", "motor-priorizacion", "motor-vias", "motor-vulnerabilidad-vivienda"}
 
 
 # --------------------------------------------------------------------------- validación
@@ -168,7 +171,10 @@ def validar_global(datos: dict, raiz: Path = RAIZ) -> List[str]:
         if nodo is None:
             continue
         reales = {f"{e['metodo']} {m['prefijo']}{e['ruta']}" for e in m["endpoints"]}
-        if nodo.get("declaracion") != "completa":
+        if nodo.get("declaracion") == "completa":
+            if m["paquete"] in SIN_DECLARAR:
+                problemas.append(f"{m['paquete']} ya tiene la declaración completa: quítelo de SIN_DECLARAR")
+        elif m["paquete"] not in SIN_DECLARAR:
             problemas.append(f"{m['paquete']} tiene contrato y endpoints: su declaración no puede quedar pendiente")
         if set(nodo.get("endpoints", [])) != reales:
             problemas.append(f"{m['paquete']}: endpoints declarados {sorted(nodo.get('endpoints', []))} difieren de los del router {sorted(reales)}")
@@ -352,7 +358,7 @@ def renderizar(datos: dict) -> str:
         "## Qué se valida hacia el futuro",
         "",
         "- `--verificar` (en CI) falla si el documento está desactualizado, si una evidencia («ruta::texto») ya no existe en el código, "
-        "si aparece un paquete `motor-*` sin figurar aquí, si un motor con contrato queda «pendiente» o sus endpoints difieren de los del router, "
+        "si aparece un paquete `motor-*` sin figurar aquí, si un motor con endpoints queda «pendiente» sin estar en la lista `SIN_DECLARAR` (que solo puede bajar) o sus endpoints difieren de los del router, "
         "o si una cadena probada no apunta a una prueba que el CI ejecuta y que declara esos mismos nodos (`@pytest.mark.cadena`).",
         "- `--validar-declaracion` revisa la declaración de un motor o dato nuevo antes de añadirlo: magnitudes del vocabulario, accesos y evidencia vigente.",
         "- `--validar-valores` (y la función `validar_valor`) rechaza datos fuera del dominio físico de su magnitud: negativos donde no cabe, "

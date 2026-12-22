@@ -26,7 +26,7 @@ _PHI_MAXIMO_RAZONABLE = 50.0
 
 
 class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
 
 
 # ── Entradas ────────────────────────────────────────────────────────────────

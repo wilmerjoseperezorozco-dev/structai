@@ -14,7 +14,8 @@ README no existe, se crea solo con la ficha.
 Uso:
     python scripts/inventario/catalogo_motores.py             # reescribe las fichas
     python scripts/inventario/catalogo_motores.py --verificar # falla si una ficha está desactualizada, si falta un
-                                                              # motor en el catálogo o si una ruta no existe en la API
+                                                              # motor en el catálogo, si una ruta no existe en la API o
+                                                              # si una ruta de la API no tiene dueño declarado (#1330)
 """
 from __future__ import annotations
 
@@ -85,6 +86,26 @@ def endpoints_por_ruta(spec: dict, rutas: List[str]) -> List[Dict[str, str]]:
                 out.append({"metodo": m.upper(), "ruta": ruta, "salida": salida_200(op),
                             "entrada": _ref(cuerpo.get("schema", {})), "resumen": (op.get("summary") or "").strip()})
     return sorted(out, key=lambda e: (e["ruta"], e["metodo"]))
+
+
+def problemas_de_propiedad(spec: dict, cat: List[dict], sin_motor: Dict[str, str]) -> List[str]:
+    """Cada ruta de la API tiene exactamente un motor dueño o está en `rutas_sin_motor` con su motivo (#1330).
+
+    `/v1/...` repite las mismas rutas: solo se exige que cada una tenga su gemela sin versión."""
+    rutas = set(spec.get("paths", {}))
+    errores = [f"{r}: alias /v1 sin su ruta base" for r in sorted(rutas) if r.startswith("/v1/") and r[3:] not in rutas]
+    for r in sorted(r for r in rutas if not r.startswith("/v1/")):
+        duenos = sorted({m["paquete"] for m in cat for p in m.get("rutas", []) if r == p or r.startswith(p + "/")})
+        if r in sin_motor and duenos:
+            errores.append(f"{r}: está en rutas_sin_motor y también es de {', '.join(duenos)}")
+        elif len(duenos) > 1:
+            errores.append(f"{r}: tiene varios dueños en docs/motores.json: {', '.join(duenos)}")
+        elif not duenos and r not in sin_motor:
+            errores.append(f"{r}: no tiene motor dueño; agréguela a «rutas» de su motor o a «rutas_sin_motor» con el motivo")
+    errores += [f"{a}: está en rutas_apagadas de {m['paquete']} pero la API la publica; pásela a «rutas»"
+                for m in cat for a in m.get("rutas_apagadas", []) if any(r == a or r.startswith(a + "/") for r in rutas)]
+    errores += [f"{r}: está en rutas_sin_motor pero la API no la tiene" for r in sorted(set(sin_motor) - rutas)]
+    return errores + [f"{r}: falta el motivo en rutas_sin_motor" for r, v in sin_motor.items() if not v.strip()]
 
 
 def _archivos_py(paquete: str):
@@ -283,11 +304,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--verificar", action="store_true")
     args = ap.parse_args(argv)
-    cat = json.loads(CATALOGO.read_text(encoding="utf-8"))["motores"]
+    catalogo = json.loads(CATALOGO.read_text(encoding="utf-8"))
+    cat = catalogo["motores"]
     spec = json.loads(OPENAPI.read_text(encoding="utf-8"))
     registro = json.loads(REGISTRO.read_text(encoding="utf-8"))
     existentes = paquetes_motor()
-    errores = []
+    errores = problemas_de_propiedad(spec, cat, catalogo.get("rutas_sin_motor", {}))
     en_cat = [m["paquete"] for m in cat]
     for falta in sorted(set(existentes) - set(en_cat)):
         errores.append(f"{falta} existe en packages/ pero no está en docs/motores.json")
