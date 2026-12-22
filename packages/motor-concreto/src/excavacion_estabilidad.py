@@ -288,20 +288,44 @@ def factor_seguridad_talud(perfil: Perfil, suelo: SueloExc, prof_freatico: float
                           zw_grieta)
 
 
+def _rechazar_franja_fija(kw: dict, que_cambia: str) -> None:
+    """#1208: con la franja en coordenadas fijas, al cambiar la geometría la corona se mueve y la carga puede entrar o salir de la masa
+    deslizante; el FS deja de ser monótono y la bisección puede devolver un valor que no es el mayor admisible."""
+    if kw.get("sobrecarga_x") is not None:
+        raise ValueError(f"sobrecarga_x fija no se admite al buscar {que_cambia}: la corona se desplaza y la bisección no garantiza el máximo. "
+                         "Omítala (la franja sigue a la corona) o evalúe cada geometría con factor_seguridad_talud")
+
+
+def _exigir_fs_decreciente(evaluados: dict[float, float], que_cambia: str, tol: float = 0.01) -> None:
+    """La bisección supone que el FS no sube al crecer la variable. Se comprueba en los puntos evaluados (tolerancia: ruido de la búsqueda del círculo)."""
+    puntos = sorted(evaluados.items())
+    for (a, fa), (b, fb) in zip(puntos, puntos[1:]):
+        if fb > fa * (1.0 + tol):
+            raise ValueError(f"El FS no decrece con {que_cambia} (FS {fa:.3f} en {a:.4g} y {fb:.3f} en {b:.4g}): no se puede afirmar el máximo")
+
+
 def altura_critica_bishop(suelo: SueloExc, angulo_deg: float = 90.0, h_max: float = 200.0, tol: float = 1e-3, **kw) -> float:
     """Altura para FS = 1 con el ángulo dado (bisección; el FS decrece con la altura)."""
     _exigir_finitos(angulo_deg=angulo_deg, h_max=h_max, tol=tol)
     if h_max <= 0.05 or not 0.0 < tol < 1.0:
         raise ValueError("h_max > 0,05 m y tol en (0, 1)")
-    if factor_seguridad_talud(perfil_talud(h_max, angulo_deg), suelo, **kw).fs > 1.0:
+    _rechazar_franja_fija(kw, "la altura crítica")
+    fs_en: dict[float, float] = {}
+
+    def fs(h: float) -> float:
+        fs_en[h] = factor_seguridad_talud(perfil_talud(h, angulo_deg), suelo, **kw).fs
+        return fs_en[h]
+
+    if fs(h_max) > 1.0:
         return float("inf")
     lo, hi = 0.05, h_max
     while hi - lo > tol * hi:
         mid = 0.5 * (lo + hi)
-        if factor_seguridad_talud(perfil_talud(mid, angulo_deg), suelo, **kw).fs > 1.0:
+        if fs(mid) > 1.0:
             lo = mid
         else:
             hi = mid
+    _exigir_fs_decreciente(fs_en, "la altura")
     return 0.5 * (lo + hi)
 
 
@@ -312,21 +336,29 @@ def angulo_maximo_seguro(*args, **kw) -> float | None:
 
 
 def angulo_maximo_con_fs(altura: float, suelo: SueloExc, fs_requerido: float, angulo_min_deg: float = 10.0, resolucion_deg: float = 0.1, **kw) -> float | None:
-    """Mayor ángulo de talud (grados desde la horizontal, 90 = vertical) con FS >= fs_requerido; None si ni el ángulo mínimo cumple. El FS decrece con el ángulo (bisección); esto deja de valer si `sobrecarga_x` se da en coordenadas absolutas (la corona se desplaza al cambiar el ángulo): use el valor por defecto, que sigue a la corona."""
+    """Mayor ángulo de talud (grados desde la horizontal, 90 = vertical) con FS >= fs_requerido; None si ni el ángulo mínimo cumple. Bisección: supone que el FS no crece con el ángulo y lo comprueba en los puntos evaluados. `sobrecarga_x` fija se rechaza (#1208); por defecto la franja sigue a la corona."""
     _exigir_finitos(altura=altura, fs_requerido=fs_requerido, angulo_min_deg=angulo_min_deg, resolucion_deg=resolucion_deg)
     if fs_requerido <= 0 or resolucion_deg <= 0 or not 0.0 < angulo_min_deg < 90.0:
         raise ValueError("fs_requerido > 0, resolucion_deg > 0 y angulo_min_deg en (0°, 90°)")
-    if factor_seguridad_talud(perfil_talud(altura, 90.0), suelo, **kw).fs >= fs_requerido:
+    _rechazar_franja_fija(kw, "el ángulo máximo")
+    fs_en: dict[float, float] = {}
+
+    def fs(angulo: float) -> float:
+        fs_en[angulo] = factor_seguridad_talud(perfil_talud(altura, angulo), suelo, **kw).fs
+        return fs_en[angulo]
+
+    if fs(90.0) >= fs_requerido:
         return 90.0
-    if factor_seguridad_talud(perfil_talud(altura, angulo_min_deg), suelo, **kw).fs < fs_requerido:
+    if fs(angulo_min_deg) < fs_requerido:
         return None
     lo, hi = angulo_min_deg, 90.0
     while hi - lo > resolucion_deg:
         mid = 0.5 * (lo + hi)
-        if factor_seguridad_talud(perfil_talud(altura, mid), suelo, **kw).fs >= fs_requerido:
+        if fs(mid) >= fs_requerido:
             lo = mid
         else:
             hi = mid
+    _exigir_fs_decreciente(fs_en, "el ángulo")
     return math.floor(lo / resolucion_deg) * resolucion_deg
 
 
