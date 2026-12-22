@@ -244,10 +244,14 @@ jobs:
         run: python scripts/inventario/matriz_coherencia.py --verificar
       - name: Ficha de cada motor al día (README desde docs/motores.json, #357)
         run: python scripts/inventario/catalogo_motores.py --verificar
+      - name: Pruebas del respaldo de Supabase
+        run: |
+          pip install -q pytest
+          python -m pytest -q scripts/respaldo/test_respaldar_proyecto.py
       - name: Pruebas de los scripts de versión, título de PR y métricas (#360)
         run: |
           pip install -q pytest
-          python -m pytest -q scripts/mantenimiento/test_changelog.py scripts/mantenimiento/test_titulo_pr.py scripts/respaldo/test_respaldar_proyecto.py scripts/inventario/test_metricas_publicas.py
+          python -m pytest -q scripts/mantenimiento/test_changelog.py scripts/mantenimiento/test_titulo_pr.py scripts/inventario/test_metricas_publicas.py
       - name: Matriz de cobertura de numerales NSR-10 coherente (#473)
         run: |
           python scripts/inventario/cobertura_numerales.py --verificar
