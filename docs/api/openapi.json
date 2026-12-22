@@ -13475,15 +13475,71 @@
    },
    "FuenteChunk": {
     "properties": {
+     "aviso_vigencia": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Aviso para mostrar junto a la fuente; None si está vigente",
+      "title": "Aviso Vigencia"
+     },
+     "chunk_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Id del fragmento en el corpus; puede cambiar si la norma se vuelve a cargar",
+      "title": "Chunk Id"
+     },
      "contenido_preview": {
       "title": "Contenido Preview",
       "type": "string"
+     },
+     "estado_vigencia": {
+      "anyOf": [
+       {
+        "enum": [
+         "vigente",
+         "no_confirmada",
+         "modificada",
+         "derogada_parcial",
+         "derogada_total"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Según el registro de normas; «no_confirmada» no afirma ni niega la vigencia",
+      "title": "Estado Vigencia"
+     },
+     "huella": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Primeros 16 hex del SHA-256 del fragmento completo recuperado",
+      "title": "Huella"
      },
      "norma": {
       "title": "Norma",
       "type": "string"
      },
      "score": {
+      "description": "Orden relativo dentro de esta consulta; no es una probabilidad ni se compara entre consultas",
       "title": "Score",
       "type": "number"
      },
