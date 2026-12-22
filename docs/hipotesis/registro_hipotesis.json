@@ -1932,6 +1932,23 @@
    "motor": null,
    "regla": null,
    "nota": "Preregistrado en #1398 antes de calcular. HC1b sola no distingue subregistro de menor densidad."
+  },
+  {
+   "id": "RVI-HL1-1398",
+   "titulo": "Un índice a mano de vuelco (λ) anticipa la tracción neta última en la cimentación de pórticos regulares",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 1398,
+   "fuentes": [
+    "scripts/memorias_sinteticas/RESULTADOS_HL1_LEVANTAMIENTO.md",
+    "scripts/memorias_sinteticas/hl1_levantamiento.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "AUC 0,871 [0,813; 0,921] frente al 0,90 exigido; ventaja de 0,099 [0,008; 0,194] sobre Aa·Fa",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "400 edificios sintéticos, la mitad para evaluar. Exploratorio: más tracción con Aa = 0,10 y DMI que con Aa = 0,30 y DES."
   }
  ],
  "fuentes_sin_hipotesis": {}

@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1073,
- "funciones": 5312,
+ "modulos": 1074,
+ "funciones": 5316,
  "resolucion": {
-  "externo": 1532,
+  "externo": 1533,
   "import": 514,
   "local": 767,
   "por_nombre": 196
@@ -40420,6 +40420,31 @@
      ],
      "via": "local",
      "linea": "scripts/medicion/comparar_flujo.py:87",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/memorias_sinteticas/hl1_levantamiento.py",
+   "clase": "pipeline",
+   "familia": "scripts/memorias_sinteticas",
+   "funcion": "scripts/memorias_sinteticas/hl1_levantamiento.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/memorias_sinteticas/hl1_levantamiento.py:88",
      "norma": false
     }
    ]
