@@ -121,3 +121,58 @@ def fallas_de_rechazo(enviar: Any, esquema: dict, comp: dict, cuerpos: list[dict
                 if r.status_code != 422:
                     fallas.append(f"{clave[0]} {clase} ({malo}): {r.status_code} {r.text[:120]}")
     return len(vistos), fallas
+def alternos(v: Any, ops: list[dict]) -> list[Any]:
+    """Otros valores plausibles para la misma hoja; el endpoint dirá con 422 cuáles no son válidos."""
+    lista = [x for o in ops for x in o.get("enum", [])]
+    if lista:
+        candidatos: list[Any] = lista[:8]
+    elif isinstance(v, bool):
+        candidatos = [not v]
+    elif isinstance(v, (int, float)):
+        entero = not any(o.get("type") == "number" for o in ops)
+        candidatos = [v + 1, v - 1, v * 2, v + 5] if entero else [v * 1.1, v * 0.9, v * 2, v * 0.5, 1.0, 0.1, -0.1]
+    else:
+        candidatos = [v + " bis"] if isinstance(v, str) else []
+    return [x for x in candidatos if x != v]
+
+
+def aplanar(o: Any, ruta: Ruta = ()) -> Iterator[tuple[Ruta, Any]]:
+    if isinstance(o, dict):
+        for k, v in o.items():
+            yield from aplanar(v, ruta + (k,))
+    elif isinstance(o, list):
+        yield ruta + ("#",), len(o)
+        for i, v in enumerate(o):
+            yield from aplanar(v, ruta + (i,))
+    else:
+        yield ruta, o
+
+
+def _salida(r: Any) -> dict[Ruta, Any]:
+    if "json" in r.headers.get("content-type", ""):
+        return dict(aplanar(r.json()))
+    return {("bytes",): len(r.content)}
+
+
+def efectos(enviar: Any, cuerpo: dict, hojas_: list, ya: set[str]) -> dict[str, bool]:
+    """Por cada hoja con al menos un valor alterno aceptado: ¿cambia algo de la respuesta? Ignora lo que varía al repetir (uuid, hora)."""
+    r1, r2 = enviar(cuerpo), enviar(cuerpo)
+    if r1.status_code != 200:
+        return {}
+    a, b = _salida(r1), _salida(r2)
+    ruido = {k for k in a if a[k] != b.get(k)}
+    base = {k: v for k, v in a.items() if k not in ruido}
+    res: dict[str, bool] = {}
+    for ruta, v, ops in hojas_:
+        n = nombre(ruta)
+        if n in ya or res.get(n):
+            continue
+        for x in alternos(v, ops):
+            r = enviar(cambiar(cuerpo, ruta, x))
+            if r.status_code == 200:
+                res[n] = {k: z for k, z in _salida(r).items() if k not in ruido} != base
+                if res[n]:
+                    break
+    return res
+
+

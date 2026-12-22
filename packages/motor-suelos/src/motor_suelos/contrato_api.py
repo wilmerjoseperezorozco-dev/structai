@@ -12,6 +12,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.procedencia import con_procedencia  # noqa: E402
 
 _REF = "Mecánica de suelos elemental (Terzaghi, Peck & Mesri, Soil Mechanics in Engineering Practice, 3.ª ed.); sin norma"
 
@@ -24,6 +25,7 @@ class ResultadoPerfilMotor(ResultadoMotor):
     valor: ResultadoPerfil
 
 
+@con_procedencia
 def fases_contrato(s: EntradaFases) -> ResultadoFasesMotor:
     v = resolver_fases(s)
     adv = []
@@ -35,6 +37,7 @@ def fases_contrato(s: EntradaFases) -> ResultadoFasesMotor:
                                en_borde_dominio=False, advertencias=adv)
 
 
+@con_procedencia
 def perfil_contrato(s: SolicitudPerfil) -> ResultadoPerfilMotor:
     v = resolver_perfil(s)
     return ResultadoPerfilMotor(valor=v, unidad_si="esfuerzos en kPa (kN/m²), profundidades en m",
@@ -67,6 +70,7 @@ class ResultadoRedFlujoMotor(ResultadoMotor):
     valor: ResultadoRedFlujo
 
 
+@con_procedencia
 def permeametro_contrato(s: SolicitudPermeametro) -> ResultadoPermeametroMotor:
     v = resolver_permeametro(s)
     return ResultadoPermeametroMotor(
@@ -76,6 +80,7 @@ def permeametro_contrato(s: SolicitudPermeametro) -> ResultadoPermeametroMotor:
         en_borde_dominio=False, advertencias=[])
 
 
+@con_procedencia
 def filtracion_contrato(s: SolicitudFiltracion) -> ResultadoFiltracionMotor:
     v = resolver_filtracion(s)
     adv = []
@@ -92,6 +97,7 @@ def filtracion_contrato(s: SolicitudFiltracion) -> ResultadoFiltracionMotor:
         en_borde_dominio=False, advertencias=adv)
 
 
+@con_procedencia
 def red_flujo_contrato(s: SolicitudRedFlujo) -> ResultadoRedFlujoMotor:
     v = resolver_red_flujo(s)
     adv = list(v.advertencias)
@@ -122,6 +128,7 @@ class ResultadoCoulombMotor(ResultadoMotor):
     valor: ResultadoCoulomb
 
 
+@con_procedencia
 def rankine_contrato(s: SolicitudRankine) -> ResultadoRankineMotor:
     v = resolver_rankine(s)
     adv = []
@@ -140,6 +147,7 @@ def rankine_contrato(s: SolicitudRankine) -> ResultadoRankineMotor:
         en_borde_dominio=False, advertencias=adv)
 
 
+@con_procedencia
 def coulomb_contrato(s: SolicitudCoulomb) -> ResultadoCoulombMotor:
     v = resolver_coulomb(s)
     adv = []
@@ -179,6 +187,7 @@ class ResultadoEnvolventeMotor(ResultadoMotor):
     valor: ResultadoEnvolvente
 
 
+@con_procedencia
 def consolidacion_contrato(s: SolicitudConsolidacion) -> ResultadoConsolidacionMotor:
     v = resolver_consolidacion(s)
     adv = []
@@ -196,6 +205,7 @@ def consolidacion_contrato(s: SolicitudConsolidacion) -> ResultadoConsolidacionM
         en_borde_dominio=False, advertencias=adv)
 
 
+@con_procedencia
 def trayectoria_contrato(s: SolicitudTrayectoria) -> ResultadoTrayectoriaMotor:
     v = resolver_trayectoria(s)
     adv = []
@@ -210,6 +220,7 @@ def trayectoria_contrato(s: SolicitudTrayectoria) -> ResultadoTrayectoriaMotor:
         en_borde_dominio=False, advertencias=adv)
 
 
+@con_procedencia
 def envolvente_contrato(s: SolicitudEnvolvente) -> ResultadoEnvolventeMotor:
     v = resolver_envolvente(s)
     adv = []
