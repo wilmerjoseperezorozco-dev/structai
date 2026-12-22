@@ -5875,6 +5875,7 @@
       "items": {
        "$ref": "#/components/schemas/CilindroInput"
       },
+      "maxItems": 2000,
       "title": "Cilindros",
       "type": "array"
      },
@@ -5904,6 +5905,7 @@
       "items": {
        "$ref": "#/components/schemas/SlumpInput"
       },
+      "maxItems": 2000,
       "title": "Slumps",
       "type": "array"
      },
@@ -6805,6 +6807,7 @@
       "items": {
        "type": "string"
       },
+      "maxItems": 50,
       "minItems": 1,
       "title": "Usos Resto Edificacion",
       "type": "array"
@@ -7119,6 +7122,7 @@
       "items": {
        "$ref": "#/components/schemas/CargaInput"
       },
+      "maxItems": 100,
       "minItems": 1,
       "title": "Cargas",
       "type": "array"
@@ -13738,6 +13742,7 @@
        ],
        "type": "array"
       },
+      "maxItems": 100,
       "title": "Tamices",
       "type": "array"
      }
@@ -17020,6 +17025,7 @@
       "items": {
        "type": "string"
       },
+      "maxItems": 50,
       "title": "Aplicaciones",
       "type": "array"
      },
@@ -18495,6 +18501,7 @@
       "items": {
        "$ref": "#/components/schemas/ElementoVertical"
       },
+      "maxItems": 200,
       "minItems": 1,
       "title": "Verticales",
       "type": "array"
@@ -18577,6 +18584,7 @@
          "minimum": -50000.0,
          "type": "number"
         },
+        "maxItems": 500,
         "type": "array"
        },
        {
@@ -20366,6 +20374,7 @@
       "items": {
        "type": "integer"
       },
+      "maxItems": 1000,
       "minItems": 1,
       "title": "Nodos",
       "type": "array"
@@ -20638,6 +20647,7 @@
       "items": {
        "$ref": "#/components/schemas/ProjectInput"
       },
+      "maxItems": 200,
       "minItems": 1,
       "title": "Projects",
       "type": "array"
@@ -20972,6 +20982,7 @@
        ],
        "type": "array"
       },
+      "maxItems": 100,
       "title": "Puntos",
       "type": "array"
      },
@@ -21053,6 +21064,7 @@
      },
      "duration_months": {
       "default": 12,
+      "maximum": 1200.0,
       "title": "Duration Months",
       "type": "integer"
      },
@@ -21088,6 +21100,7 @@
       "items": {
        "$ref": "#/components/schemas/SnapshotInput"
       },
+      "maxItems": 1200,
       "title": "Snapshots",
       "type": "array"
      },
@@ -21123,6 +21136,8 @@
      "n_ahead": {
       "default": 3,
       "description": "Períodos a proyectar (forecast)",
+      "maximum": 120.0,
+      "minimum": 0.0,
       "title": "N Ahead",
       "type": "integer"
      },
@@ -33723,6 +33738,7 @@
        "items": {
         "type": "number"
        },
+       "maxItems": 2,
        "type": "array"
       },
       "maxItems": 200,
@@ -35874,6 +35890,7 @@
         }
        ]
       },
+      "maxItems": 200,
       "title": "Elementos",
       "type": "array"
      },
@@ -35882,6 +35899,7 @@
       "items": {
        "$ref": "#/components/schemas/ElementoDeclarado"
       },
+      "maxItems": 200,
       "title": "Equipos Fijos",
       "type": "array"
      },
@@ -38157,7 +38175,7 @@
       "items": {
        "$ref": "#/components/schemas/Elemento3DIn"
       },
-      "maxItems": 40000,
+      "maxItems": 4000,
       "minItems": 1,
       "title": "Elementos",
       "type": "array"
@@ -38179,7 +38197,7 @@
        ],
        "type": "array"
       },
-      "maxItems": 20000,
+      "maxItems": 1000,
       "minItems": 2,
       "title": "Nodos",
       "type": "array"
@@ -38246,6 +38264,7 @@
         "items": {
          "type": "number"
         },
+        "maxItems": 30,
         "type": "array"
        },
        {
@@ -39565,6 +39584,7 @@
       "items": {
        "$ref": "#/components/schemas/AccesorioApi"
       },
+      "maxItems": 200,
       "title": "Longitudes Equivalentes",
       "type": "array"
      },
@@ -42480,6 +42500,7 @@
       "items": {
        "$ref": "#/components/schemas/CasoIn"
       },
+      "maxItems": 50,
       "minItems": 1,
       "title": "Casos",
       "type": "array"
@@ -42494,6 +42515,7 @@
       "items": {
        "$ref": "#/components/schemas/ElementoIn"
       },
+      "maxItems": 1600,
       "minItems": 1,
       "title": "Elementos",
       "type": "array"
@@ -42513,6 +42535,7 @@
        ],
        "type": "array"
       },
+      "maxItems": 800,
       "minItems": 2,
       "title": "Nodos",
       "type": "array"
@@ -43195,6 +43218,7 @@
        ],
        "type": "string"
       },
+      "maxItems": 20,
       "title": "Irregularidades Planta",
       "type": "array"
      },
@@ -55954,6 +55978,7 @@
       "name": "municipio",
       "required": true,
       "schema": {
+       "maxLength": 200,
        "title": "Municipio",
        "type": "string"
       }
@@ -62709,6 +62734,7 @@
       "name": "codigo_municipio",
       "required": true,
       "schema": {
+       "maxLength": 10,
        "title": "Codigo Municipio",
        "type": "string"
       }
@@ -63753,6 +63779,7 @@
       "name": "municipio",
       "required": true,
       "schema": {
+       "maxLength": 200,
        "title": "Municipio",
        "type": "string"
       }
@@ -70508,6 +70535,7 @@
       "name": "codigo_municipio",
       "required": true,
       "schema": {
+       "maxLength": 10,
        "title": "Codigo Municipio",
        "type": "string"
       }
