@@ -76,7 +76,7 @@ LIMITES_MEDIDOS_328 = (
 
 
 class EstratoSPT(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False, strict=True)
+    model_config = ConfigDict(strict=True)
 
     z_top_m: float = Field(..., ge=0, le=1000, allow_inf_nan=False)
     z_base_m: float = Field(..., gt=0, le=1000, allow_inf_nan=False)
@@ -88,7 +88,7 @@ class EstratoSPT(BaseModel):
 
 
 class SolicitudLicuacionSPT(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False, strict=True)
+    model_config = ConfigDict(strict=True)
 
     amax_g: float = Field(..., gt=0, le=2.0, allow_inf_nan=False, description="Aceleración máxima en superficie, en g")
     mw: float = Field(..., allow_inf_nan=False)

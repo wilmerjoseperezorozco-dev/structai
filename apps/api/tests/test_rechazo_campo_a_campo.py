@@ -77,14 +77,15 @@ def _tiene_decimal(t) -> bool:
     return t is float or any(_tiene_decimal(a) for a in typing.get_args(t))
 
 
-# Archivos cubiertos por un paquete de evidencia revisado: cambiarlos exige una versión nueva de la evidencia. Solo se
-# aceptan aquí si todos sus decimales tienen mínimo y máximo, que también rechazan NaN e infinito.
-CON_EVIDENCIA = {"SolicitudCaudalRegional"}
+def _protegido(f) -> bool:
+    """El campo escalar se protege solo: `allow_inf_nan=False` propio, o mínimo y máximo (que también rechazan NaN e infinito).
 
-
-def _acotado(f) -> bool:
+    Así no hay que tocar archivos fijados por un paquete de evidencia revisado (caudal_regional, licuación SPT)."""
+    if any(typing.get_origin(a) in (list, tuple, dict) for a in (f.annotation, *typing.get_args(f.annotation))):
+        return False
     limites = {type(m).__name__ for m in f.metadata}
-    return bool(limites & {"Ge", "Gt"}) and bool(limites & {"Le", "Lt"})
+    return (any(getattr(m, "allow_inf_nan", None) is False for m in f.metadata)
+            or (bool(limites & {"Ge", "Gt"}) and bool(limites & {"Le", "Lt"})))
 
 
 def test_todo_modelo_de_entrada_con_decimales_prohibe_nan_e_infinito():
@@ -93,7 +94,7 @@ def test_todo_modelo_de_entrada_con_decimales_prohibe_nan_e_infinito():
     faltan = sorted(f"{m.__module__}.{m.__name__}" for m in modelos
                     if not m.__name__.startswith("Body_")                          # formularios: el límite va en cada Form(...)
                     and m.model_config.get("allow_inf_nan") is not False
-                    and any(_tiene_decimal(f.annotation) and not (m.__name__ in CON_EVIDENCIA and _acotado(f))
+                    and any(_tiene_decimal(f.annotation) and not _protegido(f)
                             for f in m.model_fields.values()))
     assert not faltan, f"agregue model_config = ConfigDict(allow_inf_nan=False): {faltan}"
 
@@ -101,6 +102,16 @@ def test_todo_modelo_de_entrada_con_decimales_prohibe_nan_e_infinito():
 def test_el_formulario_de_apu_rechaza_nan_e_infinito(cliente):  # noqa: F811
     for malo in ("nan", "inf"):
         assert cliente.post("/apu/calculate", data={"actividad_id": "C.COL.40X30", "cantidad": malo}).status_code == 422
+
+
+def test_protegido_distingue_los_campos_que_dejan_pasar_nan_o_infinito():
+    class M(BaseModel):
+        a: float = Field(ge=0, le=1)
+        b: typing.Optional[float] = Field(None, ge=0, allow_inf_nan=False)
+        c: float = Field(ge=0)
+        d: typing.List[float] = Field(min_length=1)
+
+    assert [_protegido(f) for f in M.model_fields.values()] == [True, True, False, False]
 
 
 # ── La guarda detecta lo que dice detectar ─────────────────────────────────────────────────────────────────────────
