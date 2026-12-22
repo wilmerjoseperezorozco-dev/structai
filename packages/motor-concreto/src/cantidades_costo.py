@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 from .columna import DisenoColumna
 from .diseno_viga import DisenoViga
-from .economia_concreto import Economia, co2_m3, costo_m3
+from .economia_concreto import FE_CEM, Economia, co2_m3, costo_m3, mezcla
 from .figuras_acero import gancho_suplementario
 from .viga import AREA_MM2, DIAMETRO_MM
 
@@ -93,3 +93,9 @@ def costo_co2(q: Cantidades, fc: float, eco: Economia | None = None, ceniza: flo
     cop = q.volumen_m3 * costo_m3(fc, ceniza, e.p_ceniza, e.mult_concreto) + q.acero_kg * e.p_acero + q.encofrado_m2 * e.p_encofrado
     co2 = q.volumen_m3 * co2_m3(fc, ceniza, e.fe_cemento) + q.acero_kg * e.fe_acero
     return cop, co2
+
+
+def sensibilidad_cemento(co2_kg: float, volumen_m3: float, fc: float, fe_cemento: float, ceniza: float = 0.0) -> dict[str, float]:
+    """kg CO₂e del mismo diseño con cada factor de cemento del registro. El cemento domina la incertidumbre: sus dos valores difieren 13 %."""
+    cemento_kg = volumen_m3 * mezcla(fc, ceniza)["cem"]
+    return {k: co2_kg + cemento_kg * (v - fe_cemento) for k, v in FE_CEM.items()}

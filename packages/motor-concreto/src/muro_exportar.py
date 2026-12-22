@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .cantidades_costo import sensibilidad_cemento
 from .muro_contencion import GeometriaMuro, _perfil_trasero
 from .muro_contencion_estructural import DisenoMuro, SUPUESTOS
 from .muro_optimizador import CasoMuro
@@ -35,7 +36,9 @@ def cantidades_json(caso: CasoMuro, d: DisenoMuro) -> dict:
                          {"partida": "Acero de refuerzo fy " + f"{caso.materiales.fy:g} MPa", "unidad": "kg", "cantidad": round(d.acero_kg_m, 1), "precio_cop_kg": e.p_acero},
                          {"partida": "Encofrado (solo material)", "unidad": "m2", "cantidad": round(d.encofrado_m2_m, 2), "precio_cop_m2": e.p_encofrado}],
             "costo_cop_m": round(d.costo_cop_m), "co2e_kg_m": round(d.co2_kg_m, 1), "mult_concreto": e.mult_concreto,
-            "factores_co2": {"cemento": e.fe_cemento, "acero": e.fe_acero}}
+            "factores_co2": {"cemento": e.fe_cemento, "acero": e.fe_acero} | e.procedencia_co2(caso.x_ceniza),
+            "co2e_kg_m_segun_factor_cemento": {k: round(v, 1) for k, v in sensibilidad_cemento(
+                d.co2_kg_m, d.concreto_m3_m, caso.materiales.fc, e.fe_cemento, caso.x_ceniza).items()}}
 
 
 def memoria(caso: CasoMuro, g: GeometriaMuro, d: DisenoMuro) -> dict:

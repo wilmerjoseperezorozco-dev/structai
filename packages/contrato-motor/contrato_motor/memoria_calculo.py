@@ -75,6 +75,8 @@ class Cantidades(BaseModel):
     area_construida_m2: float
     fuente_precios: str
     fecha_precios: Optional[str] = None
+    factores_co2: Optional[dict[str, Any]] = None                       # #1381: edición, huella y nivel de cada factor usado
+    co2_kg_segun_factor_cemento: Optional[dict[str, float]] = None
 
     @property
     def por_m2(self) -> dict[str, float]:
@@ -193,6 +195,14 @@ class MemoriaCalculo(BaseModel):
                           f"<p>Por m² construido ({c.area_construida_m2:,.0f} m²): {pm['concreto_m3_m2']:.3f} m³ · "
                           f"{pm['acero_kg_m2']:.1f} kg · {pm['costo_cop_m2']:,.0f} COP · {pm['co2_kg_m2']:.1f} kg CO₂e. "
                           f"Precios: {e(c.fuente_precios)}</p>")
+            if c.factores_co2 is not None:
+                f = c.factores_co2
+                partes.append(f"<p>Factores de emisión {e(f['frontera'])}, registro {e(f['edicion'])}, huella {e(f['huella'][:16])}: "
+                              + "; ".join(f"{e(x['rol'])} {x['valor']:g} ({e(x['nivel'] or 'declarado por quien llama')})" for x in f["factores"])
+                              + ".</p>" + "".join(f"<p>{e(a)}</p>" for a in f["advertencias"]))
+            if c.co2_kg_segun_factor_cemento:
+                partes.append("<p>kg CO₂e según el factor de cemento: " + "; ".join(
+                    f"{e(k)} → {v:,.0f}" for k, v in c.co2_kg_segun_factor_cemento.items()) + ".</p>")
         partes.append("<h2>6. Lo que este cálculo NO verifica</h2><ul>" + "".join(f"<li>{e(x)}</li>" for x in self.no_verifica) + "</ul>")
         if self.advertencias:
             partes.append("<h2>Advertencias</h2><ul>" + "".join(f"<li>{e(x)}</li>" for x in self.advertencias) + "</ul>")

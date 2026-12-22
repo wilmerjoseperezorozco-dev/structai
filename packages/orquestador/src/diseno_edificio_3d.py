@@ -1458,7 +1458,9 @@ def memoria(inf: InformeEdificio3D, m: Modelo, nombres_comb: list[str]):
     q = inf.cantidades
     cant = mc.Cantidades(concreto_m3=q["concreto_m3"], acero_kg=q["acero_kg"], encofrado_m2=q["encofrado_m2"],
                          costo_cop=q["costo_cop"], co2_kg=q["co2_kg"], area_construida_m2=q["area_construida_m2"],
-                         fuente_precios="motor-concreto.Economia (línea base 2026-11; solo vigas y columnas, costo directo)")
+                         fuente_precios="motor-concreto.Economia (línea base 2026-11; solo vigas y columnas, costo directo)",
+                         factores_co2=_cc.Economia().procedencia_co2(),
+                         co2_kg_segun_factor_cemento=_cc.sensibilidad_cemento(q["co2_kg"], q["concreto_m3"], p.fc_mpa, _cc.Economia().fe_cemento))
     resultados = {"cumple_deriva": bool(d["cumple"]), "deriva_por_piso": d["por_piso"],
                   "periodos_modales_s": s["periodos_modales_s"], "Vs_kn": {"x": s["x"]["Vs_kn"], "y": s["y"]["Vs_kn"]},
                   "fallas": list(inf.fallas)}
