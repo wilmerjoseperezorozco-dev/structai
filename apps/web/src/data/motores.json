@@ -12,7 +12,7 @@
    "endpoints": 9,
    "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 73,
+   "pruebas": 75,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -204,7 +204,7 @@
    "endpoints": 8,
    "endpoints_con_salida_declarada": 8,
    "contrato_uniforme": true,
-   "pruebas": 148,
+   "pruebas": 149,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -494,12 +494,12 @@
    "endpoints": 10,
    "endpoints_con_salida_declarada": 10,
    "contrato_uniforme": true,
-   "pruebas": 34,
+   "pruebas": 39,
    "despliegue_verificado": false,
    "limites": [
     "Tres fases sin aire ocluido; Gs, e, w y los pesos unitarios los declara el usuario con su fuente (no reemplaza ensayos).",
     "El perfil de /suelos/perfil es hidrostático, con franja capilar saturada opcional (χ = 1); el flujo vertical va en /suelos/filtracion.",
-    "Red de flujo solo con una tablestaca en un estrato homogéneo (anisótropo) sobre base impermeable; la malla converge por debajo (FS algo altos) y se informa la diferencia con la malla de la mitad; se abstiene si pasa del 10 %.",
+    "Red de flujo solo con una tablestaca en un estrato homogéneo (anisótropo) sobre base impermeable; el resultado se corrige por error de malla del lado seguro y se contrasta con la solución exacta por transformación conforme (con anchos distintos, solo el caudal; al gradiente se le suma un margen de 3 %); se abstiene si no converge o si el dominio es muy angosto.",
     "Coulomb solo con suelo granular seco y homogéneo; pasivo con δ > φ′/3 sobrestima Kp (advertencia); Mononobe-Okabe solo activo con kh y kv declarados.",
     "Consolidación 1D con cv constante y exceso inicial uniforme; se abstiene si σ′p < σ′0 o Cr ≥ Cc.",
     "Trayectorias solo de triaxial de compresión con σ3 constante y A constante; la envolvente exige dos o más ensayos (uno solo con c′ = 0 declarado)."
