@@ -102,3 +102,18 @@ def test_denominador_es_el_inventario_y_el_umbral_va_aparte_1092():
 
 def test_el_documento_versionado_esta_al_dia():
     assert rm.main(["--verificar"]) == 0
+
+
+def test_descubre_todo_router_de_motor_aunque_no_tenga_contrato_1338():
+    ids = {m["id"] for m in rm.descubrir()}
+    assert {"resistencia", "estatica", "fluidos", "suelos"} <= ids
+    con_router = {r.stem for r in rm.RUTAS.glob("*.py") if "APIRouter(" in r.read_text(encoding="utf-8")}
+    assert ids == con_router and "__init__" not in ids
+
+
+def test_un_router_sin_dueno_claro_detiene_el_inventario_1338():
+    duenos = {"/a": "motor-a", "/b": "motor-b"}
+    assert rm._paquete_del_router("a.py", "/a", {"motor-a", "motor-b"}, duenos) == "motor-a"
+    for prefijo, cargados in ((None, {"motor-a"}), ("/a", {"motor-b"}), ("/nuevo", {"motor-a"}), ("/a", set())):
+        with pytest.raises(rm.ErrorRegistro):
+            rm._paquete_del_router("x.py", prefijo, cargados, duenos)
