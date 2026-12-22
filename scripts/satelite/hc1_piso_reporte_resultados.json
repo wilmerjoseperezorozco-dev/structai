@@ -1,0 +1,32 @@
+{
+  "issue": 1398,
+  "eventos_leidos": 41893,
+  "sin_codigo_municipio": 169,
+  "municipios_sisben": 1099,
+  "HC1a": {
+    "n_eventos": 10767,
+    "n_municipios": 945,
+    "proporcion_pequenos": 0.4537940001857528,
+    "departamentos_sin_variacion": 1,
+    "razon": 0.940031387281557,
+    "ic95": [
+      0.8545735875386846,
+      1.0340350110978447
+    ],
+    "cumple": false
+  },
+  "HC1b": {
+    "n_municipios": 1099,
+    "n_incendios": 2218,
+    "municipios_con_cero": 627,
+    "alfa": 2.07630089137389,
+    "departamentos_sin_incendios": 0,
+    "razon": 0.6623205823728981,
+    "ic95": [
+      0.5666406997622985,
+      0.7741564522611827
+    ],
+    "cumple": true
+  },
+  "HC1": "NO_CONFIRMADA"
+}
