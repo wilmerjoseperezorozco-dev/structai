@@ -57,6 +57,7 @@ def _max_len_paginado(sb, tabla: str, columna: str) -> tuple[int, str]:
     return max_len, max_id
 
 
+@pytest.mark.servicio
 @pytest.mark.parametrize("tabla,columna", TABLAS)
 def test_ningun_chunk_supera_el_umbral_seguro(tabla: str, columna: str) -> None:
     from supabase import create_client
