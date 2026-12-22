@@ -1,8 +1,8 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1079,
- "funciones": 5355,
+ "modulos": 1080,
+ "funciones": 5358,
  "resolucion": {
   "externo": 1497,
   "import": 534,
