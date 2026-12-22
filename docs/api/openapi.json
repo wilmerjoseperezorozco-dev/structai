@@ -25096,6 +25096,153 @@
     "title": "ResultadoCargaGeneral",
     "type": "object"
    },
+   "ResultadoChorro": {
+    "additionalProperties": false,
+    "properties": {
+     "caudal_chorro_m3_s": {
+      "title": "Caudal Chorro M3 S",
+      "type": "number"
+     },
+     "caudal_masico_interceptado_kg_s": {
+      "title": "Caudal Masico Interceptado Kg S",
+      "type": "number"
+     },
+     "fuerza_sobre_solido_n": {
+      "title": "Fuerza Sobre Solido N",
+      "type": "number"
+     },
+     "fuerza_sobre_solido_x_n": {
+      "description": "Del fluido sobre el sólido",
+      "title": "Fuerza Sobre Solido X N",
+      "type": "number"
+     },
+     "fuerza_sobre_solido_y_n": {
+      "title": "Fuerza Sobre Solido Y N",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "potencia_disipada_w": {
+      "title": "Potencia Disipada W",
+      "type": "number"
+     },
+     "potencia_w": {
+      "description": "F·u; 0 si está fijo",
+      "title": "Potencia W",
+      "type": "number"
+     },
+     "reaccion_x_n": {
+      "description": "La que sostiene el sólido: contraria a la del fluido",
+      "title": "Reaccion X N",
+      "type": "number"
+     },
+     "reaccion_y_n": {
+      "title": "Reaccion Y N",
+      "type": "number"
+     },
+     "rendimiento": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Potencia / potencia cinética del chorro; solo si se mueve",
+      "title": "Rendimiento"
+     },
+     "residuo_energia": {
+      "title": "Residuo Energia",
+      "type": "number"
+     },
+     "salidas": {
+      "items": {
+       "$ref": "#/components/schemas/SalidaChorro"
+      },
+      "title": "Salidas",
+      "type": "array"
+     },
+     "velocidad_relativa_m_s": {
+      "title": "Velocidad Relativa M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "velocidad_relativa_m_s",
+     "caudal_chorro_m3_s",
+     "caudal_masico_interceptado_kg_s",
+     "salidas",
+     "fuerza_sobre_solido_x_n",
+     "fuerza_sobre_solido_y_n",
+     "fuerza_sobre_solido_n",
+     "reaccion_x_n",
+     "reaccion_y_n",
+     "potencia_w",
+     "potencia_disipada_w",
+     "residuo_energia",
+     "pasos"
+    ],
+    "title": "ResultadoChorro",
+    "type": "object"
+   },
+   "ResultadoChorroMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoChorro"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoChorroMotor",
+    "type": "object"
+   },
    "ResultadoCierreAngular": {
     "properties": {
      "advertencias": {
@@ -28524,12 +28671,21 @@
       "title": "Presiones Pa",
       "type": "array"
      },
+     "referencia": {
+      "enum": [
+       "absoluta",
+       "manometrica"
+      ],
+      "title": "Referencia",
+      "type": "string"
+     },
      "residuo_pa": {
       "title": "Residuo Pa",
       "type": "number"
      }
     },
     "required": [
+     "referencia",
      "presiones_pa",
      "presion_b_pa",
      "presion_a_recalculada_pa",
@@ -30978,6 +31134,17 @@
    "ResultadoSimilitud": {
     "additionalProperties": false,
     "properties": {
+     "efectos_viscosos": {
+      "description": "La igualdad de Froude es matemática; esto dice si la fricción se puede transferir (#1339)",
+      "enum": [
+       "a_escala",
+       "criterio_declarado_cumple",
+       "criterio_declarado_no_cumple",
+       "no_evaluados"
+      ],
+      "title": "Efectos Viscosos",
+      "type": "string"
+     },
      "escala_caudal": {
       "title": "Escala Caudal",
       "type": "number"
@@ -31022,6 +31189,11 @@
       "title": "Pasos",
       "type": "array"
      },
+     "razon_reynolds": {
+      "description": "Re modelo / Re prototipo; 1 solo si la viscosidad queda a escala",
+      "title": "Razon Reynolds",
+      "type": "number"
+     },
      "residuo_relativo": {
       "title": "Residuo Relativo",
       "type": "number"
@@ -31037,6 +31209,29 @@
      "velocidad_modelo_m_s": {
       "title": "Velocidad Modelo M S",
       "type": "number"
+     },
+     "weber_modelo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weber Modelo"
+     },
+     "weber_prototipo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "ρV²L/σ",
+      "title": "Weber Prototipo"
      }
     },
     "required": [
@@ -31052,6 +31247,8 @@
      "froude_modelo",
      "reynolds_prototipo",
      "reynolds_modelo",
+     "razon_reynolds",
+     "efectos_viscosos",
      "residuo_relativo",
      "pasos"
     ],
@@ -32801,6 +32998,40 @@
      "q_lpm"
     ],
     "title": "RociadorOut",
+    "type": "object"
+   },
+   "SalidaChorro": {
+    "additionalProperties": false,
+    "properties": {
+     "caudal_masico_kg_s": {
+      "title": "Caudal Masico Kg S",
+      "type": "number"
+     },
+     "velocidad_absoluta_x_m_s": {
+      "title": "Velocidad Absoluta X M S",
+      "type": "number"
+     },
+     "velocidad_absoluta_y_m_s": {
+      "title": "Velocidad Absoluta Y M S",
+      "type": "number"
+     },
+     "velocidad_relativa_x_m_s": {
+      "title": "Velocidad Relativa X M S",
+      "type": "number"
+     },
+     "velocidad_relativa_y_m_s": {
+      "title": "Velocidad Relativa Y M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "caudal_masico_kg_s",
+     "velocidad_relativa_x_m_s",
+     "velocidad_relativa_y_m_s",
+     "velocidad_absoluta_x_m_s",
+     "velocidad_absoluta_y_m_s"
+    ],
+    "title": "SalidaChorro",
     "type": "object"
    },
    "SalidaCurva": {
@@ -35848,6 +36079,99 @@
      "region"
     ],
     "title": "SolicitudCaudalRegional",
+    "type": "object"
+   },
+   "SolicitudChorro": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_desvio_grados": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 180.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Álabe: giro del chorro; 180 lo devuelve",
+      "title": "Angulo Desvio Grados"
+     },
+     "angulo_placa_grados": {
+      "anyOf": [
+       {
+        "maximum": 90.0,
+        "minimum": 5.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Entre el chorro y la placa; 90 = perpendicular",
+      "title": "Angulo Placa Grados"
+     },
+     "diametro_chorro_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 5.0,
+      "title": "Diametro Chorro M",
+      "type": "number"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     },
+     "relacion_velocidad_salida": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Álabe: k = w salida / w entrada",
+      "title": "Relacion Velocidad Salida"
+     },
+     "serie": {
+      "description": "true: rueda o serie de placas o álabes que recibe todo el caudal",
+      "title": "Serie",
+      "type": "boolean"
+     },
+     "solido": {
+      "enum": [
+       "placa",
+       "alabe"
+      ],
+      "title": "Solido",
+      "type": "string"
+     },
+     "velocidad_chorro_m_s": {
+      "description": "V absoluta, en +x",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Velocidad Chorro M S",
+      "type": "number"
+     },
+     "velocidad_solido_m_s": {
+      "description": "u en +x; 0 si está fijo",
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Velocidad Solido M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "propiedades",
+     "solido",
+     "diametro_chorro_m",
+     "velocidad_chorro_m_s",
+     "velocidad_solido_m_s",
+     "serie"
+    ],
+    "title": "SolicitudChorro",
     "type": "object"
    },
    "SolicitudCimentacionEdificio3D": {
@@ -39890,11 +40214,19 @@
       "type": "number"
      },
      "presion_a_pa": {
-      "description": "Manométrica o absoluta, la misma referencia en B",
       "maximum": 1000000000.0,
-      "minimum": -100000.0,
+      "minimum": -110000.0,
       "title": "Presion A Pa",
       "type": "number"
+     },
+     "referencia": {
+      "description": "De presion_a_pa y de todos los resultados. Absoluta: desde el vacío, nunca negativa (#1340)",
+      "enum": [
+       "absoluta",
+       "manometrica"
+      ],
+      "title": "Referencia",
+      "type": "string"
      },
      "tramos": {
       "items": {
@@ -39907,6 +40239,7 @@
      }
     },
     "required": [
+     "referencia",
      "presion_a_pa",
      "tramos",
      "gravedad_m_s2",
@@ -43066,14 +43399,14 @@
       "type": "number"
      },
      "permeabilidad_horizontal_m_s": {
-      "exclusiveMinimum": 0.0,
       "maximum": 1.0,
+      "minimum": 1e-15,
       "title": "Permeabilidad Horizontal M S",
       "type": "number"
      },
      "permeabilidad_vertical_m_s": {
-      "exclusiveMinimum": 0.0,
       "maximum": 1.0,
+      "minimum": 1e-15,
       "title": "Permeabilidad Vertical M S",
       "type": "number"
      },
@@ -43206,6 +43539,19 @@
       "title": "Escala Longitud",
       "type": "number"
      },
+     "fuente_reynolds_minimo": {
+      "anyOf": [
+       {
+        "maxLength": 240,
+        "minLength": 5,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fuente Reynolds Minimo"
+     },
      "longitud_prototipo_m": {
       "description": "Longitud característica de Re y Fr",
       "exclusiveMinimum": 0.0,
@@ -43219,10 +43565,58 @@
      "propiedades_prototipo": {
       "$ref": "#/components/schemas/PropiedadesFluido"
      },
+     "que_longitud": {
+      "description": "Qué longitud es: tirante, radio hidráulico, diámetro… De ella dependen Re, Fr y We (#1339)",
+      "maxLength": 80,
+      "minLength": 3,
+      "title": "Que Longitud",
+      "type": "string"
+     },
+     "reynolds_minimo_modelo": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Criterio de independencia viscosa del ensayo, con esa misma longitud",
+      "title": "Reynolds Minimo Modelo"
+     },
      "superficie_libre": {
       "description": "true si hay ondas, vertederos o canales",
       "title": "Superficie Libre",
       "type": "boolean"
+     },
+     "tension_superficial_modelo_n_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tension Superficial Modelo N M"
+     },
+     "tension_superficial_prototipo_n_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Con la del modelo, da Weber",
+      "title": "Tension Superficial Prototipo N M"
      },
      "velocidad_prototipo_m_s": {
       "exclusiveMinimum": 0.0,
@@ -43238,7 +43632,8 @@
      "longitud_prototipo_m",
      "velocidad_prototipo_m_s",
      "propiedades_prototipo",
-     "propiedades_modelo"
+     "propiedades_modelo",
+     "que_longitud"
     ],
     "title": "SolicitudSimilitud",
     "type": "object"
@@ -51105,6 +51500,7 @@
         "type": "null"
        }
       ],
+      "description": "Pcr/P; None sin carga aplicada o con P = 0",
       "title": "Factor Seguridad"
      },
      "k": {
@@ -58600,6 +58996,47 @@
      }
     },
     "summary": "Grupos adimensionales por el teorema π, verificados con un cambio de unidades",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/fluidos/chorro": {
+   "post": {
+    "operationId": "endpoint_chorro_fluidos_chorro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudChorro"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoChorroMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza y potencia de un chorro libre sobre una placa o un álabe, fijos o móviles, verificadas por energía",
     "tags": [
      "Fluidos"
     ]
@@ -66358,6 +66795,47 @@
      }
     },
     "summary": "Grupos adimensionales por el teorema π, verificados con un cambio de unidades",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/v1/fluidos/chorro": {
+   "post": {
+    "operationId": "endpoint_chorro_v1_fluidos_chorro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudChorro"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoChorroMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza y potencia de un chorro libre sobre una placa o un álabe, fijos o móviles, verificadas por energía",
     "tags": [
      "Fluidos"
     ]

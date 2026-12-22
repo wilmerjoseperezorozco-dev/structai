@@ -154,7 +154,7 @@ class ValorPandeo(_Salida):
                                                                              "concreto (no aplica a la NSR-10 C.10.10)")
     esfuerzo_critico_mpa: Optional[float] = None
     carga_critica_kn: Optional[float] = Field(None, description="Carga crítica teórica Euler/Johnson; None en concreto")
-    factor_seguridad: Optional[float] = None
+    factor_seguridad: Optional[float] = Field(None, description="Pcr/P; None sin carga aplicada o con P = 0")
     factor_amplificacion: Optional[float] = None
     sigma_viga_columna_mpa: Optional[float] = None
     pasos: List[str]

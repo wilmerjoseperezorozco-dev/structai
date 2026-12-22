@@ -110,7 +110,7 @@ def test_triangulo_rectangulo_con_producto_de_inercia():
 
 
 def test_hueco_mayor_que_la_seccion_es_error():
-    with pytest.raises(ValueError, match="área neta"):
+    with pytest.raises(ValueError, match="sale de la parte sólida"):
         seccion(dict(forma="rectangulo", centro=P(0, 0), b_m=0.1, h_m=0.1, hueco=False),
                 dict(forma="circulo", centro=P(0, 0), radio_m=0.2, hueco=True))
 

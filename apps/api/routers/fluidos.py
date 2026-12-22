@@ -281,3 +281,17 @@ def endpoint_similitud(
         return motor_fluidos.similitud_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/chorro", response_model=motor_fluidos.ResultadoChorroMotor,
+             summary="Fuerza y potencia de un chorro libre sobre una placa o un álabe, fijos o móviles, verificadas por energía")
+@limiter.limit("30/minute")
+def endpoint_chorro(
+    request: Request,
+    req: motor_fluidos.SolicitudChorro,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_fluidos.chorro_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
