@@ -19665,6 +19665,9 @@
      "tipo_pavimento": {
       "title": "Tipo Pavimento",
       "type": "string"
+     },
+     "transito": {
+      "$ref": "#/components/schemas/TransitoDiseno"
      }
     },
     "required": [
@@ -19679,6 +19682,7 @@
      "mensaje",
      "restricciones",
      "sugerencias",
+     "transito",
      "resultados"
     ],
     "title": "PavimentoResponse",
@@ -19775,7 +19779,7 @@
         "type": "null"
        }
       ],
-      "description": "Factor acumulado alternativo a n/r",
+      "description": "Factor acumulado (años equivalentes) alternativo a n/r; no se combina con ellos",
       "title": "Factor Proyeccion"
      },
      "ip_subrasante": {
@@ -46815,6 +46819,57 @@
      "motivo"
     ],
     "title": "TransicionMedida",
+    "type": "object"
+   },
+   "TransitoDiseno": {
+    "properties": {
+     "esals_millones": {
+      "description": "Ejes equivalentes de 8,2 t acumulados (millones) con que se diseñó",
+      "title": "Esals Millones",
+      "type": "number"
+     },
+     "factor_acumulado": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Años equivalentes de tránsito; null si el ESAL se declaró",
+      "title": "Factor Acumulado"
+     },
+     "fraccion_camiones": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Supuesta por banda de TPD; null si el ESAL se declaró",
+      "title": "Fraccion Camiones"
+     },
+     "modo": {
+      "description": "Fuente del ESAL de diseño",
+      "enum": [
+       "esal_declarado",
+       "tpd_con_n_y_r",
+       "tpd_y_factor_proyeccion"
+      ],
+      "title": "Modo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "modo",
+     "esals_millones",
+     "factor_acumulado",
+     "fraccion_camiones"
+    ],
+    "title": "TransitoDiseno",
     "type": "object"
    },
    "TraslapoUsuario": {

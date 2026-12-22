@@ -1,11 +1,12 @@
 """
 AquaAI — Módulo hidráulica de tuberías
-Referencia: RAS 2000 Título B, Sección B.6 / Resolución 0330-2017
+Ecuación: Hazen-Williams con las constantes de EPANET 2.2 (USEPA). Marco vigente: Resolución 0330 de 2017 y sus modificaciones.
+Antecedente histórico: RAS 2000 Título B, Sección B.6 (Res. 1096 de 2000, derogada). Este cálculo no verifica por sí solo la 0330.
 
 Fórmula de Hazen-Williams:
     V  = 0.8492 · C · R^0.63 · S^0.54          (m/s)
     Q  = V · A                                    (m³/s)
-    hf = 10.67 · L · Q^1.852 / (C^1.852 · D^4.87)  (m)
+    hf = 10.67 · L · Q^1.852 / (C^1.852 · D^4.871)  (m), en contrato_motor.hazen_williams
 
 Donde:
     C  = coeficiente de rugosidad (adimensional)
@@ -21,6 +22,14 @@ El motor calcula el diámetro mínimo que cumpla:
 """
 
 import math
+import sys
+from pathlib import Path
+
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+from contrato_motor import hazen_williams as _hw  # noqa: E402
+
 from .schemas import HazenWilliamsRequest, HazenWilliamsResponse
 from .ras2000_tablas import (
     COEF_HAZEN_WILLIAMS,
@@ -32,7 +41,7 @@ from .ras2000_tablas import (
 
 def _hazen_perdida_total(Q_m3s: float, C: int, D_m: float, L_m: float) -> float:
     """Pérdida de carga total por Hazen-Williams (m)."""
-    return 10.67 * L_m * (Q_m3s ** 1.852) / ((C ** 1.852) * (D_m ** 4.87))
+    return _hw.perdida_m(Q_m3s, L_m, C, D_m)
 
 
 def _velocidad(Q_m3s: float, D_m: float) -> float:

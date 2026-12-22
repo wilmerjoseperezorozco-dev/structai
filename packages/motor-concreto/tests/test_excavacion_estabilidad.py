@@ -173,3 +173,36 @@ def test_empuje_del_agua_en_la_grieta_a_mano_1056():
     assert llena.fs < seca.fs
     sin_grieta = factor_seguridad_talud(p, suelo, prof_estrato_firme=6.0, grieta_traccion=False, grieta_llena=True)
     assert sin_grieta.agua_grieta_m == 0
+
+
+# ── #1208: la bisección no se usa con una franja en coordenadas fijas ───────────────────────────────────────────────
+def test_franja_fija_hace_no_monotono_el_fs_y_la_busqueda_la_rechaza():
+    """Franja en x = 7–10 m: a 35° (cresta en 8,6 m) carga la masa deslizante; a 55° (cresta en 4,2 m) queda detrás y el FS sube.
+    La bisección miraba primero el ángulo mínimo, no cumplía, y respondía que ningún ángulo sirve aunque 55° sí cumple."""
+    suelo = SueloExc(gamma=18.0, c_kpa=12.0, phi_deg=26.0)
+    franja = dict(sobrecarga_kpa=120.0, sobrecarga_x=(7.0, 10.0))
+    fs35, fs55 = (factor_seguridad_talud(perfil_talud(6.0, b), suelo, **franja).fs for b in (35.0, 55.0))
+    assert fs35 < 1.22 < 1.25 < fs55
+    with pytest.raises(ValueError, match="bisección no garantiza"):
+        angulo_maximo_con_fs(6.0, suelo, 1.22, angulo_min_deg=35.0, **franja)
+    with pytest.raises(ValueError, match="bisección no garantiza"):
+        altura_critica_bishop(suelo, 60.0, **franja)
+
+
+def test_con_la_franja_por_defecto_el_angulo_devuelto_cumple_y_el_siguiente_no():
+    suelo = SueloExc(gamma=18.0, c_kpa=12.0, phi_deg=26.0)
+    a = angulo_maximo_con_fs(6.0, suelo, 1.10, sobrecarga_kpa=20.0)
+    fs = lambda b: factor_seguridad_talud(perfil_talud(6.0, b), suelo, sobrecarga_kpa=20.0).fs
+    assert fs(a) >= 1.10 > fs(a + 1.0)
+
+
+def test_un_fs_que_sube_con_el_angulo_detiene_la_busqueda(monkeypatch):
+    import src.excavacion_estabilidad as ee
+    from types import SimpleNamespace
+    # pie de 6 m: x_cresta decrece al empinar; FS inventado con un valle a mitad de camino
+    def falso(perfil, suelo, **kw):
+        a = math.degrees(math.atan2(perfil.altura, perfil.x_cresta))
+        return SimpleNamespace(fs=2.0 if a < 20 else 1.0 if a > 80 else 1.3 if a < 55 else 1.6)
+    monkeypatch.setattr(ee, "factor_seguridad_talud", falso)
+    with pytest.raises(ValueError, match="no decrece con el ángulo"):
+        angulo_maximo_con_fs(6.0, SueloExc(gamma=18.0, c_kpa=12.0, phi_deg=26.0), 1.25)
