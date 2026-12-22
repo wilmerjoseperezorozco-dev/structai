@@ -18,7 +18,7 @@ _BANDA_CRITICA = (0.8, 1.25)   # Tc cerca de 2L/a: la transición cierre rápido
 
 
 class SolicitudAriete(BaseModel):
-    model_config = ConfigDict(strict=True, extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, strict=True, extra="forbid")
 
     longitud_m: float = Field(..., ge=1e-2, le=200000, allow_inf_nan=False)
     diametro_m: float = Field(..., ge=1e-3, le=5, allow_inf_nan=False)

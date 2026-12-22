@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import Annotated, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
@@ -29,6 +29,7 @@ _Positiva = Annotated[MagnitudFinita, Field(gt=0)]     # #1048: cada elemento fi
 
 
 class SolicitudDisenoIntegral(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     luces_m: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_VANOS)
     alturas_piso_m: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_PISOS)
     carga_muerta_kn_m: MagnitudFinita = Field(..., ge=0)
@@ -94,6 +95,7 @@ _DC_BORDE = 0.95
 
 
 class SolicitudParetoPortico(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     luces_m: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_VANOS)
     alturas_piso_m: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_PISOS)
     carga_muerta_kn_m: MagnitudFinita = Field(..., ge=0)

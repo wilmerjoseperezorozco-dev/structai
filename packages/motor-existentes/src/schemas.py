@@ -22,7 +22,7 @@ Nivel = Literal["equivalente_nueva", "limitada"]
 
 
 class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
 
 
 class ElementoEvaluado(_Entrada):
