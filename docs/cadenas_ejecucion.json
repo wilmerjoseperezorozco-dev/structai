@@ -2,7 +2,7 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1075,
- "funciones": 5325,
+ "funciones": 5329,
  "resolucion": {
   "externo": 1497,
   "import": 531,
@@ -40501,7 +40501,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/registro_motores.py:197",
+     "linea": "scripts/inventario/registro_motores.py:248",
      "norma": false
     }
    ]
