@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 import sys
 from pathlib import Path
-from typing import List, Literal
+from typing import Annotated, List, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -120,7 +120,7 @@ class SeccionEntrada(BaseModel):
     model_config = ConfigDict(strict=True)
 
     abscisa_m: float = Field(..., ge=0, le=1_000_000, allow_inf_nan=False)
-    puntos: List[List[float]] = Field(
+    puntos: List[Annotated[List[float], Field(max_length=2)]] = Field(
         ..., min_length=2, max_length=200,
         description="(distancia al eje m, terreno − plantilla m); positivo = corte, negativo = relleno. La plantilla "
                     "incluye corona y taludes de diseño")

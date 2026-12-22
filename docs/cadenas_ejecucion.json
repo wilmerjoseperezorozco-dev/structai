@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1073,
- "funciones": 5308,
+ "modulos": 1072,
+ "funciones": 5301,
  "resolucion": {
-  "externo": 1531,
+  "externo": 1528,
   "import": 513,
   "local": 766,
   "por_nombre": 195
@@ -2273,7 +2273,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:304",
+     "linea": "apps/api/main.py:308",
      "norma": false
     },
     {
@@ -2283,7 +2283,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:307",
+     "linea": "apps/api/main.py:311",
      "norma": false
     },
     {
@@ -2293,7 +2293,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1939",
+     "linea": "apps/api/main.py:1919",
      "norma": false
     },
     {
@@ -2303,7 +2303,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:1946",
+     "linea": "apps/api/main.py:1926",
      "norma": false
     },
     {
@@ -2315,7 +2315,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3247",
+     "linea": "packages/construdata/rag_multi_norma.py:3252",
      "norma": true
     },
     {
@@ -2326,7 +2326,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1100",
+     "linea": "packages/construdata/rag_multi_norma.py:1105",
      "norma": true
     },
     {
@@ -2357,7 +2357,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -2368,7 +2368,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -2379,7 +2379,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -2389,7 +2389,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -2399,7 +2399,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3140",
+     "linea": "packages/construdata/rag_multi_norma.py:3145",
      "norma": false
     },
     {
@@ -2409,7 +2409,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3147",
+     "linea": "packages/construdata/rag_multi_norma.py:3152",
      "norma": false
     },
     {
@@ -2421,7 +2421,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3148",
+     "linea": "packages/construdata/rag_multi_norma.py:3153",
      "norma": true
     },
     {
@@ -2431,7 +2431,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3157",
+     "linea": "packages/construdata/rag_multi_norma.py:3162",
      "norma": false
     },
     {
@@ -2441,7 +2441,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3180",
+     "linea": "packages/construdata/rag_multi_norma.py:3185",
      "norma": false
     },
     {
@@ -2451,7 +2451,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3224",
+     "linea": "packages/construdata/rag_multi_norma.py:3229",
      "norma": false
     },
     {
@@ -2461,7 +2461,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1747",
+     "linea": "packages/construdata/rag_multi_norma.py:1752",
      "norma": false
     },
     {
@@ -2471,7 +2471,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1754",
+     "linea": "packages/construdata/rag_multi_norma.py:1759",
      "norma": false
     },
     {
@@ -2481,7 +2481,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1801",
+     "linea": "packages/construdata/rag_multi_norma.py:1806",
      "norma": false
     },
     {
@@ -2491,7 +2491,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1807",
+     "linea": "packages/construdata/rag_multi_norma.py:1812",
      "norma": false
     },
     {
@@ -2541,7 +2541,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:3327",
+     "linea": "packages/construdata/rag_multi_norma.py:3332",
      "norma": false
     },
     {
@@ -2551,7 +2551,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3329",
+     "linea": "packages/construdata/rag_multi_norma.py:3334",
      "norma": false
     },
     {
@@ -2561,7 +2561,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3333",
+     "linea": "packages/construdata/rag_multi_norma.py:3338",
      "norma": false
     },
     {
@@ -2571,7 +2571,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -2582,7 +2582,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -2593,7 +2593,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -2603,7 +2603,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -2613,7 +2613,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -2624,7 +2624,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -2635,7 +2635,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -2645,7 +2645,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -2655,7 +2655,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -2666,7 +2666,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -2677,7 +2677,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -2687,7 +2687,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -2699,7 +2699,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2672",
+     "linea": "packages/construdata/rag_multi_norma.py:2677",
      "norma": true
     },
     {
@@ -2710,7 +2710,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2678",
+     "linea": "packages/construdata/rag_multi_norma.py:2683",
      "norma": false
     },
     {
@@ -2722,7 +2722,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2680",
+     "linea": "packages/construdata/rag_multi_norma.py:2685",
      "norma": true
     },
     {
@@ -2732,7 +2732,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2701",
+     "linea": "packages/construdata/rag_multi_norma.py:2706",
      "norma": false
     },
     {
@@ -2744,7 +2744,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2705",
+     "linea": "packages/construdata/rag_multi_norma.py:2710",
      "norma": true
     },
     {
@@ -2754,7 +2754,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2720",
+     "linea": "packages/construdata/rag_multi_norma.py:2725",
      "norma": false
     },
     {
@@ -2766,7 +2766,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2731",
+     "linea": "packages/construdata/rag_multi_norma.py:2736",
      "norma": true
     },
     {
@@ -2778,7 +2778,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2733",
+     "linea": "packages/construdata/rag_multi_norma.py:2738",
      "norma": false
     },
     {
@@ -2788,7 +2788,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2741",
+     "linea": "packages/construdata/rag_multi_norma.py:2746",
      "norma": false
     },
     {
@@ -2798,7 +2798,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2752",
+     "linea": "packages/construdata/rag_multi_norma.py:2757",
      "norma": false
     },
     {
@@ -2810,7 +2810,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2834",
+     "linea": "packages/construdata/rag_multi_norma.py:2839",
      "norma": false
     },
     {
@@ -2822,7 +2822,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2838",
+     "linea": "packages/construdata/rag_multi_norma.py:2843",
      "norma": true
     },
     {
@@ -2834,7 +2834,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:3413",
+     "linea": "packages/construdata/rag_multi_norma.py:3418",
      "norma": true
     },
     {
@@ -2844,7 +2844,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1531",
+     "linea": "packages/construdata/rag_multi_norma.py:1536",
      "norma": false
     },
     {
@@ -2854,7 +2854,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1535",
+     "linea": "packages/construdata/rag_multi_norma.py:1540",
      "norma": false
     },
     {
@@ -2865,7 +2865,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2537",
+     "linea": "packages/construdata/rag_multi_norma.py:2542",
      "norma": false
     },
     {
@@ -2875,7 +2875,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2547",
      "norma": false
     },
     {
@@ -2886,7 +2886,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2545",
+     "linea": "packages/construdata/rag_multi_norma.py:2550",
      "norma": false
     },
     {
@@ -2897,7 +2897,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2552",
+     "linea": "packages/construdata/rag_multi_norma.py:2557",
      "norma": false
     },
     {
@@ -2907,7 +2907,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2554",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -2917,7 +2917,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2562",
      "norma": false
     },
     {
@@ -2927,7 +2927,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -2937,7 +2937,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2572",
      "norma": false
     },
     {
@@ -2948,7 +2948,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2572",
+     "linea": "packages/construdata/rag_multi_norma.py:2577",
      "norma": false
     },
     {
@@ -2958,7 +2958,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3453",
+     "linea": "packages/construdata/rag_multi_norma.py:3458",
      "norma": false
     },
     {
@@ -2968,7 +2968,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3462",
+     "linea": "packages/construdata/rag_multi_norma.py:3467",
      "norma": false
     },
     {
@@ -2978,7 +2978,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3466",
+     "linea": "packages/construdata/rag_multi_norma.py:3471",
      "norma": false
     },
     {
@@ -2990,7 +2990,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3263",
+     "linea": "packages/construdata/rag_multi_norma.py:3268",
      "norma": true
     },
     {
@@ -3000,7 +3000,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:1967",
+     "linea": "apps/api/main.py:1947",
      "norma": false
     },
     {
@@ -3011,7 +3011,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1979",
+     "linea": "apps/api/main.py:1959",
      "norma": false
     }
    ]
@@ -3604,7 +3604,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:304",
+     "linea": "apps/api/main.py:308",
      "norma": false
     },
     {
@@ -3614,7 +3614,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:307",
+     "linea": "apps/api/main.py:311",
      "norma": false
     },
     {
@@ -3624,7 +3624,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1847",
+     "linea": "apps/api/main.py:1827",
      "norma": false
     },
     {
@@ -3634,7 +3634,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:1854",
+     "linea": "apps/api/main.py:1834",
      "norma": false
     },
     {
@@ -3646,7 +3646,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2672",
+     "linea": "packages/construdata/rag_multi_norma.py:2677",
      "norma": true
     },
     {
@@ -3688,7 +3688,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2680",
+     "linea": "packages/construdata/rag_multi_norma.py:2685",
      "norma": true
     },
     {
@@ -3718,7 +3718,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -3729,7 +3729,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -3740,7 +3740,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -3750,7 +3750,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -3760,7 +3760,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -3771,7 +3771,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -3782,7 +3782,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -3792,7 +3792,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -3802,7 +3802,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -3813,7 +3813,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -3824,7 +3824,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -3834,7 +3834,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -3844,7 +3844,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2720",
+     "linea": "packages/construdata/rag_multi_norma.py:2725",
      "norma": false
     },
     {
@@ -3855,7 +3855,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -3865,7 +3865,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -3876,7 +3876,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2537",
+     "linea": "packages/construdata/rag_multi_norma.py:2542",
      "norma": false
     },
     {
@@ -3886,7 +3886,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2547",
      "norma": false
     },
     {
@@ -3947,7 +3947,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2554",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -3957,7 +3957,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2562",
      "norma": false
     },
     {
@@ -3967,7 +3967,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -4017,7 +4017,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2741",
+     "linea": "packages/construdata/rag_multi_norma.py:2746",
      "norma": false
     },
     {
@@ -4081,7 +4081,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2838",
+     "linea": "packages/construdata/rag_multi_norma.py:2843",
      "norma": true
     },
     {
@@ -4091,7 +4091,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:1879",
+     "linea": "apps/api/main.py:1859",
      "norma": false
     },
     {
@@ -4102,7 +4102,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1891",
+     "linea": "apps/api/main.py:1871",
      "norma": false
     }
    ]
@@ -5065,7 +5065,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:304",
+     "linea": "apps/api/main.py:308",
      "norma": false
     },
     {
@@ -5075,7 +5075,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:307",
+     "linea": "apps/api/main.py:311",
      "norma": false
     },
     {
@@ -5085,7 +5085,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2257",
+     "linea": "apps/api/main.py:2237",
      "norma": false
     },
     {
@@ -5095,7 +5095,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2264",
+     "linea": "apps/api/main.py:2244",
      "norma": false
     },
     {
@@ -5105,7 +5105,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2266",
+     "linea": "apps/api/main.py:2246",
      "norma": false
     },
     {
@@ -5115,7 +5115,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2291",
+     "linea": "apps/api/main.py:2271",
      "norma": true
     },
     {
@@ -5126,7 +5126,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2298",
+     "linea": "apps/api/main.py:2278",
      "norma": true
     }
    ]
@@ -5268,7 +5268,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:304",
+     "linea": "apps/api/main.py:308",
      "norma": false
     },
     {
@@ -5278,7 +5278,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:307",
+     "linea": "apps/api/main.py:311",
      "norma": false
     },
     {
@@ -5288,7 +5288,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2325",
+     "linea": "apps/api/main.py:2305",
      "norma": false
     },
     {
@@ -5298,7 +5298,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2367",
+     "linea": "apps/api/main.py:2347",
      "norma": true
     },
     {
@@ -5308,7 +5308,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2397",
+     "linea": "apps/api/main.py:2377",
      "norma": true
     },
     {
@@ -5319,7 +5319,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2399",
+     "linea": "apps/api/main.py:2379",
      "norma": true
     }
    ]
@@ -5345,7 +5345,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:138",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:143",
      "norma": false
     },
     {
@@ -5355,7 +5355,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:151",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:156",
      "norma": false
     },
     {
@@ -5365,7 +5365,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:178",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:183",
      "norma": true
     },
     {
@@ -5375,7 +5375,7 @@
       "red"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:193",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:198",
      "norma": false
     },
     {
@@ -5385,7 +5385,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:244",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:249",
      "norma": true
     },
     {
@@ -5395,7 +5395,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -5405,7 +5405,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2673",
+     "linea": "apps/api/main.py:2653",
      "norma": false
     }
    ]
@@ -5430,7 +5430,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1746",
+     "linea": "apps/api/main.py:1726",
      "norma": false
     },
     {
@@ -5440,7 +5440,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1747",
+     "linea": "apps/api/main.py:1727",
      "norma": false
     },
     {
@@ -5450,7 +5450,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1751",
+     "linea": "apps/api/main.py:1731",
      "norma": false
     },
     {
@@ -5460,7 +5460,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1752",
+     "linea": "apps/api/main.py:1732",
      "norma": false
     },
     {
@@ -5470,7 +5470,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1756",
+     "linea": "apps/api/main.py:1736",
      "norma": false
     },
     {
@@ -5480,7 +5480,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1757",
+     "linea": "apps/api/main.py:1737",
      "norma": false
     },
     {
@@ -5490,7 +5490,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1764",
+     "linea": "apps/api/main.py:1744",
      "norma": false
     }
    ]
@@ -5517,7 +5517,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:304",
+     "linea": "apps/api/main.py:308",
      "norma": false
     },
     {
@@ -5527,7 +5527,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:307",
+     "linea": "apps/api/main.py:311",
      "norma": false
     },
     {
@@ -5537,7 +5537,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2422",
+     "linea": "apps/api/main.py:2402",
      "norma": false
     },
     {
@@ -5547,7 +5547,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2468",
+     "linea": "apps/api/main.py:2448",
      "norma": true
     },
     {
@@ -5557,7 +5557,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2626",
+     "linea": "apps/api/main.py:2606",
      "norma": false
     },
     {
@@ -5568,7 +5568,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2627",
+     "linea": "apps/api/main.py:2607",
      "norma": false
     }
    ]
@@ -5594,7 +5594,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:138",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:143",
      "norma": false
     },
     {
@@ -5604,7 +5604,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:151",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:156",
      "norma": false
     },
     {
@@ -5614,7 +5614,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:178",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:183",
      "norma": true
     },
     {
@@ -5624,7 +5624,7 @@
       "red"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:193",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:198",
      "norma": false
     },
     {
@@ -5634,7 +5634,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:244",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:249",
      "norma": true
     },
     {
@@ -5644,7 +5644,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     }
    ]
@@ -5669,7 +5669,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2793",
+     "linea": "apps/api/main.py:2773",
      "norma": false
     },
     {
@@ -5679,7 +5679,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2797",
+     "linea": "apps/api/main.py:2777",
      "norma": false
     },
     {
@@ -5689,7 +5689,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2806",
+     "linea": "apps/api/main.py:2786",
      "norma": false
     },
     {
@@ -5699,7 +5699,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2807",
+     "linea": "apps/api/main.py:2787",
      "norma": false
     }
    ]
@@ -5725,7 +5725,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:1475",
+     "linea": "apps/api/main.py:1455",
      "norma": false
     },
     {
@@ -5782,7 +5782,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2215",
+     "linea": "apps/api/main.py:2195",
      "norma": false
     },
     {
@@ -5792,7 +5792,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2220",
+     "linea": "apps/api/main.py:2200",
      "norma": true
     },
     {
@@ -5802,7 +5802,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2226",
+     "linea": "apps/api/main.py:2206",
      "norma": false
     }
    ]
@@ -5918,7 +5918,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2765",
+     "linea": "apps/api/main.py:2745",
      "norma": false
     },
     {
@@ -5928,7 +5928,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2768",
+     "linea": "apps/api/main.py:2748",
      "norma": false
     }
    ]
@@ -6059,7 +6059,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2528",
+     "linea": "apps/api/main.py:2508",
      "norma": true
     }
    ]
@@ -6111,7 +6111,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1657",
+     "linea": "apps/api/main.py:1637",
      "norma": true
     }
    ]
@@ -6136,7 +6136,7 @@
       "bd"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2734",
+     "linea": "apps/api/main.py:2714",
      "norma": false
     }
    ]
@@ -7167,7 +7167,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2024",
+     "linea": "apps/api/main.py:2004",
      "norma": false
     }
    ]
@@ -7192,7 +7192,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2153",
+     "linea": "apps/api/main.py:2133",
      "norma": true
     }
    ]
@@ -7217,7 +7217,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2089",
+     "linea": "apps/api/main.py:2069",
      "norma": true
     }
    ]
@@ -10732,7 +10732,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2672",
+     "linea": "packages/construdata/rag_multi_norma.py:2677",
      "norma": true
     },
     {
@@ -10774,7 +10774,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2680",
+     "linea": "packages/construdata/rag_multi_norma.py:2685",
      "norma": true
     },
     {
@@ -10804,7 +10804,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -10815,7 +10815,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -10826,7 +10826,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -10836,7 +10836,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -10846,7 +10846,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -10857,7 +10857,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -10868,7 +10868,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -10878,7 +10878,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -10888,7 +10888,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -10899,7 +10899,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -10910,7 +10910,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -10920,7 +10920,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -10930,7 +10930,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2720",
+     "linea": "packages/construdata/rag_multi_norma.py:2725",
      "norma": false
     },
     {
@@ -10941,7 +10941,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -10951,7 +10951,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -10962,7 +10962,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2537",
+     "linea": "packages/construdata/rag_multi_norma.py:2542",
      "norma": false
     },
     {
@@ -10972,7 +10972,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2547",
      "norma": false
     },
     {
@@ -11033,7 +11033,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2554",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -11043,7 +11043,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2562",
      "norma": false
     },
     {
@@ -11053,7 +11053,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -11103,7 +11103,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2741",
+     "linea": "packages/construdata/rag_multi_norma.py:2746",
      "norma": false
     },
     {
@@ -11167,7 +11167,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2838",
+     "linea": "packages/construdata/rag_multi_norma.py:2843",
      "norma": true
     },
     {
@@ -11179,7 +11179,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3247",
+     "linea": "packages/construdata/rag_multi_norma.py:3252",
      "norma": true
     },
     {
@@ -11190,7 +11190,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1100",
+     "linea": "packages/construdata/rag_multi_norma.py:1105",
      "norma": true
     },
     {
@@ -11221,7 +11221,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -11232,7 +11232,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -11243,7 +11243,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -11253,7 +11253,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -11263,7 +11263,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3140",
+     "linea": "packages/construdata/rag_multi_norma.py:3145",
      "norma": false
     },
     {
@@ -11273,7 +11273,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3147",
+     "linea": "packages/construdata/rag_multi_norma.py:3152",
      "norma": false
     },
     {
@@ -11285,7 +11285,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3148",
+     "linea": "packages/construdata/rag_multi_norma.py:3153",
      "norma": true
     },
     {
@@ -11295,7 +11295,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3157",
+     "linea": "packages/construdata/rag_multi_norma.py:3162",
      "norma": false
     },
     {
@@ -11305,7 +11305,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3180",
+     "linea": "packages/construdata/rag_multi_norma.py:3185",
      "norma": false
     },
     {
@@ -11315,7 +11315,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3224",
+     "linea": "packages/construdata/rag_multi_norma.py:3229",
      "norma": false
     },
     {
@@ -11325,7 +11325,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1747",
+     "linea": "packages/construdata/rag_multi_norma.py:1752",
      "norma": false
     },
     {
@@ -11335,7 +11335,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1754",
+     "linea": "packages/construdata/rag_multi_norma.py:1759",
      "norma": false
     },
     {
@@ -11345,7 +11345,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1801",
+     "linea": "packages/construdata/rag_multi_norma.py:1806",
      "norma": false
     },
     {
@@ -11355,7 +11355,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1807",
+     "linea": "packages/construdata/rag_multi_norma.py:1812",
      "norma": false
     },
     {
@@ -11405,7 +11405,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:3327",
+     "linea": "packages/construdata/rag_multi_norma.py:3332",
      "norma": false
     },
     {
@@ -11415,7 +11415,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3329",
+     "linea": "packages/construdata/rag_multi_norma.py:3334",
      "norma": false
     },
     {
@@ -11425,7 +11425,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3333",
+     "linea": "packages/construdata/rag_multi_norma.py:3338",
      "norma": false
     },
     {
@@ -11435,7 +11435,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -11446,7 +11446,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -11457,7 +11457,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -11467,7 +11467,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -11477,7 +11477,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -11488,7 +11488,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -11499,7 +11499,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -11509,7 +11509,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -11519,7 +11519,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -11530,7 +11530,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -11541,7 +11541,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -11551,7 +11551,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -11563,7 +11563,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2672",
+     "linea": "packages/construdata/rag_multi_norma.py:2677",
      "norma": true
     },
     {
@@ -11574,7 +11574,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2678",
+     "linea": "packages/construdata/rag_multi_norma.py:2683",
      "norma": false
     },
     {
@@ -11586,7 +11586,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2680",
+     "linea": "packages/construdata/rag_multi_norma.py:2685",
      "norma": true
     },
     {
@@ -11596,7 +11596,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2701",
+     "linea": "packages/construdata/rag_multi_norma.py:2706",
      "norma": false
     },
     {
@@ -11608,7 +11608,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2705",
+     "linea": "packages/construdata/rag_multi_norma.py:2710",
      "norma": true
     },
     {
@@ -11618,7 +11618,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2720",
+     "linea": "packages/construdata/rag_multi_norma.py:2725",
      "norma": false
     },
     {
@@ -11630,7 +11630,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2731",
+     "linea": "packages/construdata/rag_multi_norma.py:2736",
      "norma": true
     },
     {
@@ -11642,7 +11642,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2733",
+     "linea": "packages/construdata/rag_multi_norma.py:2738",
      "norma": false
     },
     {
@@ -11652,7 +11652,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2741",
+     "linea": "packages/construdata/rag_multi_norma.py:2746",
      "norma": false
     },
     {
@@ -11662,7 +11662,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2752",
+     "linea": "packages/construdata/rag_multi_norma.py:2757",
      "norma": false
     },
     {
@@ -11674,7 +11674,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2834",
+     "linea": "packages/construdata/rag_multi_norma.py:2839",
      "norma": false
     },
     {
@@ -11686,7 +11686,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2838",
+     "linea": "packages/construdata/rag_multi_norma.py:2843",
      "norma": true
     },
     {
@@ -11698,7 +11698,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:3413",
+     "linea": "packages/construdata/rag_multi_norma.py:3418",
      "norma": true
     },
     {
@@ -11708,7 +11708,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1531",
+     "linea": "packages/construdata/rag_multi_norma.py:1536",
      "norma": false
     },
     {
@@ -11718,7 +11718,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1535",
+     "linea": "packages/construdata/rag_multi_norma.py:1540",
      "norma": false
     },
     {
@@ -11729,7 +11729,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2537",
+     "linea": "packages/construdata/rag_multi_norma.py:2542",
      "norma": false
     },
     {
@@ -11739,7 +11739,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2547",
      "norma": false
     },
     {
@@ -11750,7 +11750,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2545",
+     "linea": "packages/construdata/rag_multi_norma.py:2550",
      "norma": false
     },
     {
@@ -11761,7 +11761,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2552",
+     "linea": "packages/construdata/rag_multi_norma.py:2557",
      "norma": false
     },
     {
@@ -11771,7 +11771,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2554",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -11781,7 +11781,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2562",
      "norma": false
     },
     {
@@ -11791,7 +11791,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -11801,7 +11801,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2572",
      "norma": false
     },
     {
@@ -11812,7 +11812,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2572",
+     "linea": "packages/construdata/rag_multi_norma.py:2577",
      "norma": false
     },
     {
@@ -11822,7 +11822,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3453",
+     "linea": "packages/construdata/rag_multi_norma.py:3458",
      "norma": false
     },
     {
@@ -11832,7 +11832,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3462",
+     "linea": "packages/construdata/rag_multi_norma.py:3467",
      "norma": false
     },
     {
@@ -11842,7 +11842,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3466",
+     "linea": "packages/construdata/rag_multi_norma.py:3471",
      "norma": false
     },
     {
@@ -11854,7 +11854,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3263",
+     "linea": "packages/construdata/rag_multi_norma.py:3268",
      "norma": true
     },
     {
@@ -11894,7 +11894,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2672",
+     "linea": "packages/construdata/rag_multi_norma.py:2677",
      "norma": true
     },
     {
@@ -11936,7 +11936,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2680",
+     "linea": "packages/construdata/rag_multi_norma.py:2685",
      "norma": true
     },
     {
@@ -11966,7 +11966,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -11977,7 +11977,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -11988,7 +11988,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -11998,7 +11998,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -12008,7 +12008,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -12019,7 +12019,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -12030,7 +12030,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -12040,7 +12040,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -12050,7 +12050,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -12061,7 +12061,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -12072,7 +12072,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -12082,7 +12082,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -12092,7 +12092,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2720",
+     "linea": "packages/construdata/rag_multi_norma.py:2725",
      "norma": false
     },
     {
@@ -12103,7 +12103,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -12113,7 +12113,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -12124,7 +12124,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2537",
+     "linea": "packages/construdata/rag_multi_norma.py:2542",
      "norma": false
     },
     {
@@ -12134,7 +12134,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2547",
      "norma": false
     },
     {
@@ -12195,7 +12195,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2554",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -12205,7 +12205,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2562",
      "norma": false
     },
     {
@@ -12215,7 +12215,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -12265,7 +12265,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2741",
+     "linea": "packages/construdata/rag_multi_norma.py:2746",
      "norma": false
     },
     {
@@ -12329,7 +12329,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2838",
+     "linea": "packages/construdata/rag_multi_norma.py:2843",
      "norma": true
     },
     {
@@ -12341,7 +12341,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3247",
+     "linea": "packages/construdata/rag_multi_norma.py:3252",
      "norma": true
     },
     {
@@ -12352,7 +12352,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1100",
+     "linea": "packages/construdata/rag_multi_norma.py:1105",
      "norma": true
     },
     {
@@ -12383,7 +12383,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -12394,7 +12394,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -12405,7 +12405,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -12415,7 +12415,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -12425,7 +12425,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3140",
+     "linea": "packages/construdata/rag_multi_norma.py:3145",
      "norma": false
     },
     {
@@ -12435,7 +12435,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3147",
+     "linea": "packages/construdata/rag_multi_norma.py:3152",
      "norma": false
     },
     {
@@ -12447,7 +12447,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3148",
+     "linea": "packages/construdata/rag_multi_norma.py:3153",
      "norma": true
     },
     {
@@ -12457,7 +12457,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3157",
+     "linea": "packages/construdata/rag_multi_norma.py:3162",
      "norma": false
     },
     {
@@ -12467,7 +12467,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3180",
+     "linea": "packages/construdata/rag_multi_norma.py:3185",
      "norma": false
     },
     {
@@ -12477,7 +12477,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3224",
+     "linea": "packages/construdata/rag_multi_norma.py:3229",
      "norma": false
     },
     {
@@ -12487,7 +12487,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1747",
+     "linea": "packages/construdata/rag_multi_norma.py:1752",
      "norma": false
     },
     {
@@ -12497,7 +12497,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1754",
+     "linea": "packages/construdata/rag_multi_norma.py:1759",
      "norma": false
     },
     {
@@ -12507,7 +12507,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1801",
+     "linea": "packages/construdata/rag_multi_norma.py:1806",
      "norma": false
     },
     {
@@ -12517,7 +12517,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1807",
+     "linea": "packages/construdata/rag_multi_norma.py:1812",
      "norma": false
     },
     {
@@ -12567,7 +12567,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:3327",
+     "linea": "packages/construdata/rag_multi_norma.py:3332",
      "norma": false
     },
     {
@@ -12577,7 +12577,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3329",
+     "linea": "packages/construdata/rag_multi_norma.py:3334",
      "norma": false
     },
     {
@@ -12587,7 +12587,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3333",
+     "linea": "packages/construdata/rag_multi_norma.py:3338",
      "norma": false
     },
     {
@@ -12597,7 +12597,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -12608,7 +12608,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -12619,7 +12619,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -12629,7 +12629,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -12639,7 +12639,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -12650,7 +12650,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -12661,7 +12661,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -12671,7 +12671,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -12681,7 +12681,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -12692,7 +12692,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -12703,7 +12703,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -12713,7 +12713,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -12725,7 +12725,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2672",
+     "linea": "packages/construdata/rag_multi_norma.py:2677",
      "norma": true
     },
     {
@@ -12736,7 +12736,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2678",
+     "linea": "packages/construdata/rag_multi_norma.py:2683",
      "norma": false
     },
     {
@@ -12748,7 +12748,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2680",
+     "linea": "packages/construdata/rag_multi_norma.py:2685",
      "norma": true
     },
     {
@@ -12758,7 +12758,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2701",
+     "linea": "packages/construdata/rag_multi_norma.py:2706",
      "norma": false
     },
     {
@@ -12770,7 +12770,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2705",
+     "linea": "packages/construdata/rag_multi_norma.py:2710",
      "norma": true
     },
     {
@@ -12780,7 +12780,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2720",
+     "linea": "packages/construdata/rag_multi_norma.py:2725",
      "norma": false
     },
     {
@@ -12792,7 +12792,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2731",
+     "linea": "packages/construdata/rag_multi_norma.py:2736",
      "norma": true
     },
     {
@@ -12804,7 +12804,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2733",
+     "linea": "packages/construdata/rag_multi_norma.py:2738",
      "norma": false
     },
     {
@@ -12814,7 +12814,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2741",
+     "linea": "packages/construdata/rag_multi_norma.py:2746",
      "norma": false
     },
     {
@@ -12824,7 +12824,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2752",
+     "linea": "packages/construdata/rag_multi_norma.py:2757",
      "norma": false
     },
     {
@@ -12836,7 +12836,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2834",
+     "linea": "packages/construdata/rag_multi_norma.py:2839",
      "norma": false
     },
     {
@@ -12848,7 +12848,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2838",
+     "linea": "packages/construdata/rag_multi_norma.py:2843",
      "norma": true
     },
     {
@@ -12860,7 +12860,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:3413",
+     "linea": "packages/construdata/rag_multi_norma.py:3418",
      "norma": true
     },
     {
@@ -12870,7 +12870,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1531",
+     "linea": "packages/construdata/rag_multi_norma.py:1536",
      "norma": false
     },
     {
@@ -12880,7 +12880,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1535",
+     "linea": "packages/construdata/rag_multi_norma.py:1540",
      "norma": false
     },
     {
@@ -12891,7 +12891,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2537",
+     "linea": "packages/construdata/rag_multi_norma.py:2542",
      "norma": false
     },
     {
@@ -12901,7 +12901,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2547",
      "norma": false
     },
     {
@@ -12912,7 +12912,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2545",
+     "linea": "packages/construdata/rag_multi_norma.py:2550",
      "norma": false
     },
     {
@@ -12923,7 +12923,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2552",
+     "linea": "packages/construdata/rag_multi_norma.py:2557",
      "norma": false
     },
     {
@@ -12933,7 +12933,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2554",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -12943,7 +12943,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2562",
      "norma": false
     },
     {
@@ -12953,7 +12953,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -12963,7 +12963,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2572",
      "norma": false
     },
     {
@@ -12974,7 +12974,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2572",
+     "linea": "packages/construdata/rag_multi_norma.py:2577",
      "norma": false
     },
     {
@@ -12984,7 +12984,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3453",
+     "linea": "packages/construdata/rag_multi_norma.py:3458",
      "norma": false
     },
     {
@@ -12994,7 +12994,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3462",
+     "linea": "packages/construdata/rag_multi_norma.py:3467",
      "norma": false
     },
     {
@@ -13004,7 +13004,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3466",
+     "linea": "packages/construdata/rag_multi_norma.py:3471",
      "norma": false
     },
     {
@@ -13016,7 +13016,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3263",
+     "linea": "packages/construdata/rag_multi_norma.py:3268",
      "norma": true
     }
    ]
@@ -13046,7 +13046,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2672",
+     "linea": "packages/construdata/rag_multi_norma.py:2677",
      "norma": true
     },
     {
@@ -13088,7 +13088,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2680",
+     "linea": "packages/construdata/rag_multi_norma.py:2685",
      "norma": true
     },
     {
@@ -13118,7 +13118,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -13129,7 +13129,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -13140,7 +13140,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -13150,7 +13150,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -13160,7 +13160,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -13171,7 +13171,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -13182,7 +13182,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -13192,7 +13192,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -13202,7 +13202,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -13213,7 +13213,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -13224,7 +13224,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -13234,7 +13234,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -13244,7 +13244,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2720",
+     "linea": "packages/construdata/rag_multi_norma.py:2725",
      "norma": false
     },
     {
@@ -13255,7 +13255,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -13265,7 +13265,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -13276,7 +13276,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2537",
+     "linea": "packages/construdata/rag_multi_norma.py:2542",
      "norma": false
     },
     {
@@ -13286,7 +13286,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2547",
      "norma": false
     },
     {
@@ -13347,7 +13347,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2554",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -13357,7 +13357,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2562",
      "norma": false
     },
     {
@@ -13367,7 +13367,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -13417,7 +13417,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2741",
+     "linea": "packages/construdata/rag_multi_norma.py:2746",
      "norma": false
     },
     {
@@ -13481,7 +13481,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2838",
+     "linea": "packages/construdata/rag_multi_norma.py:2843",
      "norma": true
     },
     {
@@ -13493,7 +13493,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3247",
+     "linea": "packages/construdata/rag_multi_norma.py:3252",
      "norma": true
     },
     {
@@ -13504,7 +13504,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1100",
+     "linea": "packages/construdata/rag_multi_norma.py:1105",
      "norma": true
     },
     {
@@ -13535,7 +13535,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -13546,7 +13546,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -13557,7 +13557,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -13567,7 +13567,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -13577,7 +13577,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3140",
+     "linea": "packages/construdata/rag_multi_norma.py:3145",
      "norma": false
     },
     {
@@ -13587,7 +13587,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3147",
+     "linea": "packages/construdata/rag_multi_norma.py:3152",
      "norma": false
     },
     {
@@ -13599,7 +13599,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3148",
+     "linea": "packages/construdata/rag_multi_norma.py:3153",
      "norma": true
     },
     {
@@ -13609,7 +13609,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3157",
+     "linea": "packages/construdata/rag_multi_norma.py:3162",
      "norma": false
     },
     {
@@ -13619,7 +13619,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3180",
+     "linea": "packages/construdata/rag_multi_norma.py:3185",
      "norma": false
     },
     {
@@ -13629,7 +13629,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3224",
+     "linea": "packages/construdata/rag_multi_norma.py:3229",
      "norma": false
     },
     {
@@ -13639,7 +13639,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1747",
+     "linea": "packages/construdata/rag_multi_norma.py:1752",
      "norma": false
     },
     {
@@ -13649,7 +13649,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1754",
+     "linea": "packages/construdata/rag_multi_norma.py:1759",
      "norma": false
     },
     {
@@ -13659,7 +13659,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1801",
+     "linea": "packages/construdata/rag_multi_norma.py:1806",
      "norma": false
     },
     {
@@ -13669,7 +13669,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1807",
+     "linea": "packages/construdata/rag_multi_norma.py:1812",
      "norma": false
     },
     {
@@ -13719,7 +13719,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:3327",
+     "linea": "packages/construdata/rag_multi_norma.py:3332",
      "norma": false
     },
     {
@@ -13729,7 +13729,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3329",
+     "linea": "packages/construdata/rag_multi_norma.py:3334",
      "norma": false
     },
     {
@@ -13739,7 +13739,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3333",
+     "linea": "packages/construdata/rag_multi_norma.py:3338",
      "norma": false
     },
     {
@@ -13749,7 +13749,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -13760,7 +13760,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -13771,7 +13771,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -13781,7 +13781,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -13791,7 +13791,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -13802,7 +13802,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -13813,7 +13813,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -13823,7 +13823,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -13833,7 +13833,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -13844,7 +13844,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -13855,7 +13855,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -13865,7 +13865,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -13877,7 +13877,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2672",
+     "linea": "packages/construdata/rag_multi_norma.py:2677",
      "norma": true
     },
     {
@@ -13888,7 +13888,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2678",
+     "linea": "packages/construdata/rag_multi_norma.py:2683",
      "norma": false
     },
     {
@@ -13900,7 +13900,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2680",
+     "linea": "packages/construdata/rag_multi_norma.py:2685",
      "norma": true
     },
     {
@@ -13910,7 +13910,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2701",
+     "linea": "packages/construdata/rag_multi_norma.py:2706",
      "norma": false
     },
     {
@@ -13922,7 +13922,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2705",
+     "linea": "packages/construdata/rag_multi_norma.py:2710",
      "norma": true
     },
     {
@@ -13932,7 +13932,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2720",
+     "linea": "packages/construdata/rag_multi_norma.py:2725",
      "norma": false
     },
     {
@@ -13944,7 +13944,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2731",
+     "linea": "packages/construdata/rag_multi_norma.py:2736",
      "norma": true
     },
     {
@@ -13956,7 +13956,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2733",
+     "linea": "packages/construdata/rag_multi_norma.py:2738",
      "norma": false
     },
     {
@@ -13966,7 +13966,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2741",
+     "linea": "packages/construdata/rag_multi_norma.py:2746",
      "norma": false
     },
     {
@@ -13976,7 +13976,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2752",
+     "linea": "packages/construdata/rag_multi_norma.py:2757",
      "norma": false
     },
     {
@@ -13988,7 +13988,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2834",
+     "linea": "packages/construdata/rag_multi_norma.py:2839",
      "norma": false
     },
     {
@@ -14000,7 +14000,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2838",
+     "linea": "packages/construdata/rag_multi_norma.py:2843",
      "norma": true
     },
     {
@@ -14012,7 +14012,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:3413",
+     "linea": "packages/construdata/rag_multi_norma.py:3418",
      "norma": true
     },
     {
@@ -14022,7 +14022,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1531",
+     "linea": "packages/construdata/rag_multi_norma.py:1536",
      "norma": false
     },
     {
@@ -14032,7 +14032,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1535",
+     "linea": "packages/construdata/rag_multi_norma.py:1540",
      "norma": false
     },
     {
@@ -14043,7 +14043,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2537",
+     "linea": "packages/construdata/rag_multi_norma.py:2542",
      "norma": false
     },
     {
@@ -14053,7 +14053,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2547",
      "norma": false
     },
     {
@@ -14064,7 +14064,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2545",
+     "linea": "packages/construdata/rag_multi_norma.py:2550",
      "norma": false
     },
     {
@@ -14075,7 +14075,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2552",
+     "linea": "packages/construdata/rag_multi_norma.py:2557",
      "norma": false
     },
     {
@@ -14085,7 +14085,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2554",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -14095,7 +14095,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2562",
      "norma": false
     },
     {
@@ -14105,7 +14105,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -14115,7 +14115,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2572",
      "norma": false
     },
     {
@@ -14126,7 +14126,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2572",
+     "linea": "packages/construdata/rag_multi_norma.py:2577",
      "norma": false
     },
     {
@@ -14136,7 +14136,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3453",
+     "linea": "packages/construdata/rag_multi_norma.py:3458",
      "norma": false
     },
     {
@@ -14146,7 +14146,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3462",
+     "linea": "packages/construdata/rag_multi_norma.py:3467",
      "norma": false
     },
     {
@@ -14156,7 +14156,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3466",
+     "linea": "packages/construdata/rag_multi_norma.py:3471",
      "norma": false
     },
     {
@@ -14168,7 +14168,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3263",
+     "linea": "packages/construdata/rag_multi_norma.py:3268",
      "norma": true
     }
    ]
@@ -16008,7 +16008,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2672",
+     "linea": "packages/construdata/rag_multi_norma.py:2677",
      "norma": true
     },
     {
@@ -16050,7 +16050,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2680",
+     "linea": "packages/construdata/rag_multi_norma.py:2685",
      "norma": true
     },
     {
@@ -16080,7 +16080,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -16091,7 +16091,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -16102,7 +16102,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -16112,7 +16112,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -16122,7 +16122,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -16133,7 +16133,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -16144,7 +16144,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -16154,7 +16154,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -16164,7 +16164,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -16175,7 +16175,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -16186,7 +16186,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -16196,7 +16196,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -16206,7 +16206,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2720",
+     "linea": "packages/construdata/rag_multi_norma.py:2725",
      "norma": false
     },
     {
@@ -16217,7 +16217,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -16227,7 +16227,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -16238,7 +16238,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2537",
+     "linea": "packages/construdata/rag_multi_norma.py:2542",
      "norma": false
     },
     {
@@ -16248,7 +16248,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2547",
      "norma": false
     },
     {
@@ -16309,7 +16309,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2554",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -16319,7 +16319,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2562",
      "norma": false
     },
     {
@@ -16329,7 +16329,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -16379,7 +16379,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2741",
+     "linea": "packages/construdata/rag_multi_norma.py:2746",
      "norma": false
     },
     {
@@ -16443,7 +16443,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2838",
+     "linea": "packages/construdata/rag_multi_norma.py:2843",
      "norma": true
     },
     {
@@ -16493,7 +16493,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2672",
+     "linea": "packages/construdata/rag_multi_norma.py:2677",
      "norma": true
     },
     {
@@ -16535,7 +16535,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2680",
+     "linea": "packages/construdata/rag_multi_norma.py:2685",
      "norma": true
     },
     {
@@ -16565,7 +16565,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -16576,7 +16576,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -16587,7 +16587,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -16597,7 +16597,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -16607,7 +16607,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -16618,7 +16618,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -16629,7 +16629,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -16639,7 +16639,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -16649,7 +16649,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -16660,7 +16660,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -16671,7 +16671,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -16681,7 +16681,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -16691,7 +16691,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2720",
+     "linea": "packages/construdata/rag_multi_norma.py:2725",
      "norma": false
     },
     {
@@ -16702,7 +16702,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -16712,7 +16712,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -16723,7 +16723,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2537",
+     "linea": "packages/construdata/rag_multi_norma.py:2542",
      "norma": false
     },
     {
@@ -16733,7 +16733,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2547",
      "norma": false
     },
     {
@@ -16794,7 +16794,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2554",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -16804,7 +16804,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2562",
      "norma": false
     },
     {
@@ -16814,7 +16814,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -16864,7 +16864,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2741",
+     "linea": "packages/construdata/rag_multi_norma.py:2746",
      "norma": false
     },
     {
@@ -16928,7 +16928,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2838",
+     "linea": "packages/construdata/rag_multi_norma.py:2843",
      "norma": true
     },
     {
@@ -16978,7 +16978,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2672",
+     "linea": "packages/construdata/rag_multi_norma.py:2677",
      "norma": true
     },
     {
@@ -17020,7 +17020,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2680",
+     "linea": "packages/construdata/rag_multi_norma.py:2685",
      "norma": true
     },
     {
@@ -17050,7 +17050,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -17061,7 +17061,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -17072,7 +17072,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -17082,7 +17082,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -17092,7 +17092,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -17103,7 +17103,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -17114,7 +17114,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -17124,7 +17124,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -17134,7 +17134,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -17145,7 +17145,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -17156,7 +17156,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -17166,7 +17166,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -17176,7 +17176,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2720",
+     "linea": "packages/construdata/rag_multi_norma.py:2725",
      "norma": false
     },
     {
@@ -17187,7 +17187,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -17197,7 +17197,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -17208,7 +17208,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2537",
+     "linea": "packages/construdata/rag_multi_norma.py:2542",
      "norma": false
     },
     {
@@ -17218,7 +17218,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2547",
      "norma": false
     },
     {
@@ -17279,7 +17279,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2554",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -17289,7 +17289,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2562",
      "norma": false
     },
     {
@@ -17299,7 +17299,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -17349,7 +17349,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2741",
+     "linea": "packages/construdata/rag_multi_norma.py:2746",
      "norma": false
     },
     {
@@ -17413,7 +17413,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2838",
+     "linea": "packages/construdata/rag_multi_norma.py:2843",
      "norma": true
     },
     {
@@ -17480,7 +17480,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -17491,7 +17491,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -17502,7 +17502,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -17512,7 +17512,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -17522,7 +17522,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -17533,7 +17533,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -17544,7 +17544,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -17554,7 +17554,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -17564,7 +17564,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -17575,7 +17575,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -17586,7 +17586,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -17596,7 +17596,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -17606,7 +17606,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -17617,7 +17617,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -17628,7 +17628,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -17638,7 +17638,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -17648,7 +17648,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -17659,7 +17659,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -17670,7 +17670,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -17680,7 +17680,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -17690,7 +17690,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -17701,7 +17701,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -17712,7 +17712,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -17722,7 +17722,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -17762,7 +17762,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2672",
+     "linea": "packages/construdata/rag_multi_norma.py:2677",
      "norma": true
     },
     {
@@ -17804,7 +17804,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2680",
+     "linea": "packages/construdata/rag_multi_norma.py:2685",
      "norma": true
     },
     {
@@ -17814,7 +17814,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2701",
+     "linea": "packages/construdata/rag_multi_norma.py:2706",
      "norma": false
     },
     {
@@ -17826,7 +17826,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2705",
+     "linea": "packages/construdata/rag_multi_norma.py:2710",
      "norma": true
     },
     {
@@ -17836,7 +17836,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2720",
+     "linea": "packages/construdata/rag_multi_norma.py:2725",
      "norma": false
     },
     {
@@ -17848,7 +17848,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2731",
+     "linea": "packages/construdata/rag_multi_norma.py:2736",
      "norma": true
     },
     {
@@ -17859,7 +17859,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2537",
+     "linea": "packages/construdata/rag_multi_norma.py:2542",
      "norma": false
     },
     {
@@ -17869,7 +17869,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2547",
      "norma": false
     },
     {
@@ -17880,7 +17880,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2545",
+     "linea": "packages/construdata/rag_multi_norma.py:2550",
      "norma": false
     },
     {
@@ -17891,7 +17891,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2552",
+     "linea": "packages/construdata/rag_multi_norma.py:2557",
      "norma": false
     },
     {
@@ -17901,7 +17901,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2554",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -17911,7 +17911,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2562",
      "norma": false
     },
     {
@@ -17921,7 +17921,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -17931,7 +17931,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2572",
      "norma": false
     },
     {
@@ -17942,7 +17942,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2572",
+     "linea": "packages/construdata/rag_multi_norma.py:2577",
      "norma": false
     },
     {
@@ -17952,7 +17952,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2741",
+     "linea": "packages/construdata/rag_multi_norma.py:2746",
      "norma": false
     },
     {
@@ -17962,7 +17962,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2752",
+     "linea": "packages/construdata/rag_multi_norma.py:2757",
      "norma": false
     },
     {
@@ -18006,7 +18006,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2838",
+     "linea": "packages/construdata/rag_multi_norma.py:2843",
      "norma": true
     },
     {
@@ -18066,7 +18066,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2672",
+     "linea": "packages/construdata/rag_multi_norma.py:2677",
      "norma": true
     },
     {
@@ -18108,7 +18108,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2680",
+     "linea": "packages/construdata/rag_multi_norma.py:2685",
      "norma": true
     },
     {
@@ -18118,7 +18118,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2701",
+     "linea": "packages/construdata/rag_multi_norma.py:2706",
      "norma": false
     },
     {
@@ -18130,7 +18130,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2705",
+     "linea": "packages/construdata/rag_multi_norma.py:2710",
      "norma": true
     },
     {
@@ -18140,7 +18140,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2720",
+     "linea": "packages/construdata/rag_multi_norma.py:2725",
      "norma": false
     },
     {
@@ -18152,7 +18152,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2731",
+     "linea": "packages/construdata/rag_multi_norma.py:2736",
      "norma": true
     },
     {
@@ -18163,7 +18163,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2537",
+     "linea": "packages/construdata/rag_multi_norma.py:2542",
      "norma": false
     },
     {
@@ -18173,7 +18173,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2547",
      "norma": false
     },
     {
@@ -18184,7 +18184,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2545",
+     "linea": "packages/construdata/rag_multi_norma.py:2550",
      "norma": false
     },
     {
@@ -18195,7 +18195,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2552",
+     "linea": "packages/construdata/rag_multi_norma.py:2557",
      "norma": false
     },
     {
@@ -18205,7 +18205,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2554",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -18215,7 +18215,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2562",
      "norma": false
     },
     {
@@ -18225,7 +18225,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -18235,7 +18235,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2572",
      "norma": false
     },
     {
@@ -18246,7 +18246,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2572",
+     "linea": "packages/construdata/rag_multi_norma.py:2577",
      "norma": false
     },
     {
@@ -18256,7 +18256,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2741",
+     "linea": "packages/construdata/rag_multi_norma.py:2746",
      "norma": false
     },
     {
@@ -18266,7 +18266,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2752",
+     "linea": "packages/construdata/rag_multi_norma.py:2757",
      "norma": false
     },
     {
@@ -18310,7 +18310,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2838",
+     "linea": "packages/construdata/rag_multi_norma.py:2843",
      "norma": true
     },
     {
@@ -18593,7 +18593,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/construdata/indice_local.py:575",
+     "linea": "packages/construdata/indice_local.py:579",
      "norma": false
     },
     {
@@ -18603,7 +18603,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/construdata/indice_local.py:580",
+     "linea": "packages/construdata/indice_local.py:584",
      "norma": false
     },
     {
@@ -18623,7 +18623,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -18634,7 +18634,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -18644,7 +18644,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -18654,7 +18654,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -18665,7 +18665,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -18675,7 +18675,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -18685,7 +18685,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -18696,7 +18696,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -18706,7 +18706,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -18726,7 +18726,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -18737,7 +18737,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -18747,7 +18747,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     }
    ]
@@ -18920,7 +18920,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -18931,7 +18931,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -18942,7 +18942,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -18952,7 +18952,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -18962,7 +18962,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -18973,7 +18973,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -18984,7 +18984,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -18994,7 +18994,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -19217,7 +19217,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -19228,7 +19228,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -19239,7 +19239,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -19249,7 +19249,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -19259,7 +19259,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -19270,7 +19270,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -19281,7 +19281,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -19291,7 +19291,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -19579,7 +19579,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/construdata/indice_local.py:575",
+     "linea": "packages/construdata/indice_local.py:579",
      "norma": false
     },
     {
@@ -19589,7 +19589,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/construdata/indice_local.py:580",
+     "linea": "packages/construdata/indice_local.py:584",
      "norma": false
     },
     {
@@ -19659,7 +19659,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/construdata/indice_local.py:575",
+     "linea": "packages/construdata/indice_local.py:579",
      "norma": false
     },
     {
@@ -19669,7 +19669,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/construdata/indice_local.py:580",
+     "linea": "packages/construdata/indice_local.py:584",
      "norma": false
     }
    ]
@@ -20027,7 +20027,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1747",
+     "linea": "packages/construdata/rag_multi_norma.py:1752",
      "norma": false
     },
     {
@@ -20037,7 +20037,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1531",
+     "linea": "packages/construdata/rag_multi_norma.py:1536",
      "norma": false
     },
     {
@@ -20047,7 +20047,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1535",
+     "linea": "packages/construdata/rag_multi_norma.py:1540",
      "norma": false
     },
     {
@@ -20057,7 +20057,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1801",
+     "linea": "packages/construdata/rag_multi_norma.py:1806",
      "norma": false
     },
     {
@@ -20124,7 +20124,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1747",
+     "linea": "packages/construdata/rag_multi_norma.py:1752",
      "norma": false
     },
     {
@@ -20134,7 +20134,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1531",
+     "linea": "packages/construdata/rag_multi_norma.py:1536",
      "norma": false
     },
     {
@@ -20144,7 +20144,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1535",
+     "linea": "packages/construdata/rag_multi_norma.py:1540",
      "norma": false
     },
     {
@@ -20154,7 +20154,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1801",
+     "linea": "packages/construdata/rag_multi_norma.py:1806",
      "norma": false
     },
     {
@@ -20433,7 +20433,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -20444,7 +20444,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -20455,7 +20455,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -20465,7 +20465,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -20532,7 +20532,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -20543,7 +20543,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -20554,7 +20554,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -20564,7 +20564,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -20803,7 +20803,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -20814,7 +20814,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -20825,7 +20825,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -20835,7 +20835,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -20980,7 +20980,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -20991,7 +20991,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -21002,7 +21002,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -21012,7 +21012,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -21157,7 +21157,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -21168,7 +21168,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -21179,7 +21179,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -21189,7 +21189,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -22026,7 +22026,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -22037,7 +22037,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -22048,7 +22048,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -22058,7 +22058,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -22106,7 +22106,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -22117,7 +22117,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -22128,7 +22128,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -22138,7 +22138,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -22186,7 +22186,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -22197,7 +22197,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -22208,7 +22208,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -22218,7 +22218,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -22265,7 +22265,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -22276,7 +22276,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -22287,7 +22287,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -22297,7 +22297,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -22421,7 +22421,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -22432,7 +22432,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -22443,7 +22443,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -22453,7 +22453,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -22956,7 +22956,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -22967,7 +22967,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -22978,7 +22978,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -22988,7 +22988,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -24446,7 +24446,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -24457,7 +24457,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -24468,7 +24468,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -24478,7 +24478,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -24719,7 +24719,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -24730,7 +24730,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -24741,7 +24741,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -24751,7 +24751,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -25125,7 +25125,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -25136,7 +25136,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -25147,7 +25147,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -25157,7 +25157,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -25531,7 +25531,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -25542,7 +25542,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -25553,7 +25553,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -25563,7 +25563,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -25600,7 +25600,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -25611,7 +25611,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -25622,7 +25622,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -25632,7 +25632,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     },
     {
@@ -31474,7 +31474,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -31485,7 +31485,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -31496,7 +31496,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -31506,7 +31506,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     }
    ]
@@ -31532,7 +31532,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -31543,7 +31543,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -31554,7 +31554,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "linea": "packages/construdata/rag_multi_norma.py:1911",
      "norma": true
     },
     {
@@ -31564,7 +31564,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     }
    ]
@@ -31771,7 +31771,7 @@
       "red"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:193",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:198",
      "norma": false
     },
     {
@@ -31781,7 +31781,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:244",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:249",
      "norma": true
     },
     {
@@ -31996,7 +31996,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
      "norma": false
     },
     {
@@ -32007,7 +32007,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "linea": "packages/construdata/rag_multi_norma.py:1907",
      "norma": true
     },
     {
@@ -32017,7 +32017,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "linea": "packages/construdata/rag_multi_norma.py:1915",
      "norma": false
     }
    ]
@@ -36712,52 +36712,6 @@
      ],
      "via": "externo",
      "linea": "scripts/precios/periodo_retorno_alcantarilla.py:116",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/respaldo/respaldar_proyecto.py",
-   "clase": "pipeline",
-   "familia": "scripts/respaldo",
-   "funcion": "scripts/respaldo/respaldar_proyecto.py::main",
-   "pasos": 3,
-   "puntual": false,
-   "candidata": false,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "httpx.HTTPTransport",
-     "tipo": "red",
-     "tipos": [
-      "red"
-     ],
-     "via": "externo",
-     "linea": "scripts/respaldo/respaldar_proyecto.py:112",
-     "norma": false
-    },
-    {
-     "paso": "httpx.Client",
-     "tipo": "red",
-     "tipos": [
-      "red"
-     ],
-     "via": "externo",
-     "linea": "scripts/respaldo/respaldar_proyecto.py:112",
-     "norma": false
-    },
-    {
-     "paso": "?.write_text",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/respaldo/respaldar_proyecto.py:145",
      "norma": false
     }
    ]

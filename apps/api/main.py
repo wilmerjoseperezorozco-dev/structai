@@ -1212,7 +1212,7 @@ class CargaInput(BaseModel):
 
 class DeformRequest(BaseModel):
     clase: str = Field(..., description="Clase detectada por /detect: columna, viga, placa_aligerada, muro_bloque_15, muro_bloque_10, muro_concreto")
-    cargas: list[CargaInput] = Field(..., min_length=1)
+    cargas: list[CargaInput] = Field(..., min_length=1, max_length=100)
     longitud: Optional[float] = Field(None, gt=0, description="Luz/altura libre en metros (si no se envía, usa el valor típico de catálogo)")
     run_montecarlo: bool = True
 
@@ -2512,7 +2512,7 @@ def _calcular_fila_apu(fila: dict) -> tuple[dict, Optional["APUDesglose"]]:
     except Exception as e:
         log.error(f"Error inesperado calculando fila de lote APU: {e}", exc_info=True)
         resultado["estado"] = "ERROR"
-        resultado["error_detalle"] = f"Error interno: {e}"
+        resultado["error_detalle"] = "Error interno al calcular esta fila. Ya quedó registrado."
         return resultado, None
 
 
@@ -2649,7 +2649,7 @@ def apu_calculate_batch(
 @app.get("/amenaza-sismica", tags=["GeoPot"])
 @app.get("/v1/amenaza-sismica", tags=["GeoPot"])
 @limiter.limit("30/minute")
-def amenaza_sismica_municipio(request: Request, municipio: str):
+def amenaza_sismica_municipio(request: Request, municipio: str = Query(..., max_length=200)):
     """Busca el municipio mencionado en `municipio` (texto libre, ej. 'Sincelejo'
     o 'Tuchín, Córdoba') contra el servicio geográfico del SGC y devuelve
     Aa/Av/Ae/Ad/zona de amenaza sísmica NSR-10, más (si hay coordenadas)
@@ -2710,7 +2710,7 @@ def sitio_por_coordenada(request: Request, body: SitioRequest):
 @app.get("/sitio", tags=["GeoPot"])
 @app.get("/v1/sitio", tags=["GeoPot"])
 @limiter.limit("20/minute")
-def sitio_por_municipio(request: Request, codigo_municipio: str):
+def sitio_por_municipio(request: Request, codigo_municipio: str = Query(..., max_length=10)):
     """La misma ficha por código DIVIPOLA (5 dígitos), sin ubicación del usuario. Sin coordenada no se consultan la
     estación IDEAM ni los movimientos en masa cercanos."""
     return _ficha_sitio_o_error(codigo_municipio=codigo_municipio)
@@ -2731,7 +2731,7 @@ def noticias(request: Request, categoria: Optional[str] = None, limite: int = 10
         raise HTTPException(status_code=503, detail="Servicio de noticias no disponible")
     if categoria not in (None, "desastre", "regulatoria"):
         raise HTTPException(status_code=422, detail="categoria debe ser 'desastre' o 'regulatoria'")
-    return noticias_colombia.noticias_recientes(supabase_client, categoria=categoria, limite=min(limite, 50))
+    return noticias_colombia.noticias_recientes(supabase_client, categoria=categoria, limite=max(1, min(limite, 50)))
 
 
 # ── /ask/route — Debug: ver qué normas detecta el router ──────────────────────
@@ -2798,7 +2798,7 @@ def admin_feedback(request: Request, limite: int = 50):
         .select("id, pregunta, respuesta, normas_citadas, norma_hint, created_at, feedback_comentario") \
         .eq("feedback_util", False) \
         .order("created_at", desc=True) \
-        .limit(limite) \
+        .limit(max(1, min(limite, 500))) \
         .execute()
 
     # count="exact" con head=True -- pide solo el conteo (HEAD request, cero

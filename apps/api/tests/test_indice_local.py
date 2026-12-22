@@ -151,7 +151,7 @@ def test_ilike_como_postgres():
 
 @pytest.fixture()
 def indice_rrf(tmp_path):
-    """Ids que chocan entre tablas ('7' en nsr10 y en motor), como en producción: search_knowledge une por id en texto."""
+    """Ids que chocan entre tablas ('7' en nsr10 y en motor), como ocurre en producción entre ntc_chunks y motor_chunks."""
     filas = [
         _fila("nsr10", "7", "viga de concreto", [1.0, 0.0, 0.0], norma="NSR-10 C.21", norma_id="nid-1"),
         _fila("nsr10", "8", "columna de acero", [0.9, 0.1, 0.0], norma="NSR-10 F.2"),
@@ -167,18 +167,28 @@ def indice_rrf(tmp_path):
     return il.IndiceLocal.cargar(ruta)
 
 
-def test_rrf_full_join_por_id_texto(indice_rrf):
+def test_rrf_no_mezcla_ids_iguales_de_tablas_distintas(indice_rrf):
     r = indice_rrf.search_knowledge([1.0, 0.0, 0.0], "concreto", None, 10, 60)
     # semántica: nsr10/7 (1), nsr10/8 (2), motor/7 (3), motor/9 (4); léxica ('concret'): nsr10/7 y motor/7 (empatan)
-    # nsr10/7 semántico se une con AMBOS '7' léxicos (FULL JOIN por texto): dos filas con 1/61 + 1/61 y 1/61 + 1/62
+    # #1377: cada '7' se une solo con el suyo; ninguno hereda el puntaje léxico del otro ni desaparece
     puntajes = sorted((round(x.score, 12) for x in r), reverse=True)
-    esperado = sorted([float(Fraction(1, 61) + Fraction(1, 61)), float(Fraction(1, 61) + Fraction(1, 62)),
-                       float(Fraction(1, 62)), float(Fraction(1, 63) + Fraction(1, 61)),
+    lexicos = {x.norma: x.score for x in r if x.chunk_id == "7"}
+    assert set(lexicos) == {"NSR-10 C.21", "INV E-100"} and len(r) == 4
+    esperado = sorted([float(Fraction(1, 61) + Fraction(1, 61)), float(Fraction(1, 62)),
                        float(Fraction(1, 63) + Fraction(1, 62)), float(Fraction(1, 64))], reverse=True)
     assert puntajes == [round(x, 12) for x in esperado]
     assert {x.chunk_id for x in r} == {"7", "8", "9"}
     # la metadata de vigencia sale de normas_registro (COALESCE(s.norma_id, l.norma_id))
     assert r[0].metadata == {"estado_vigencia": "vigente", "derogada_por": None, "alcance_derogacion": None}
+
+
+def test_la_fusion_no_descarta_un_fragmento_por_tener_el_id_de_otro():
+    import rag_multi_norma as rag
+    ntc = rag.ChunkResult("37", "NTC 121", "NTC121_10", "cemento", 0.4)
+    motor = rag.ChunkResult("37", "ACI 211.1", "Diseño de mezcla", "mezcla", 0.3)
+    repetido = rag.ChunkResult("37", "NTC 121", "NTC121_10", "cemento", 0.6)
+    r = rag._fusionar_candidatos([[ntc, motor], [repetido]])
+    assert [(c.norma, c.score) for c in r] == [("NTC 121", 0.6), ("ACI 211.1", 0.3)]
 
 
 def test_filtros_motor_y_norma(indice_rrf):
