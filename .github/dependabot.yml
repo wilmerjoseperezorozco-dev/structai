@@ -11,6 +11,56 @@ updates:
       python-menores:
         update-types: [minor, patch]
 
+  # Paquetes de motores (#1375). La lista se comprueba en CI (scripts/inventario/test_dependabot.py): un manifiesto nuevo con
+  # dependencias debe entrar aquí o quedar excluido con su motivo. Casi todos declaran mínimos («numpy>=1.26»): Dependabot solo
+  # propone cambios donde la versión está fijada o el rango excluye la más reciente. Cada PR corre la suite del paquete.
+  # excluido: /packages/ai-gateway — experimental, sin CI y no lo usa la API
+  # excluido: /packages/bim-intelligence — experimental, sin CI y no lo usa la API
+  - package-ecosystem: pip
+    directories:
+      - /packages/cartografia
+      - /packages/contrato-motor
+      - /packages/dag-proyecto
+      - /packages/eval-stats
+      - /packages/motor-acero-frio
+      - /packages/motor-analisis
+      - /packages/motor-apu
+      - /packages/motor-aquai
+      - /packages/motor-cargas
+      - /packages/motor-columnas
+      - /packages/motor-concreto
+      - /packages/motor-deformacion
+      - /packages/motor-dinamica
+      - /packages/motor-escombros
+      - /packages/motor-estatica
+      - /packages/motor-estructural
+      - /packages/motor-existentes
+      - /packages/motor-exploracion
+      - /packages/motor-fluidos
+      - /packages/motor-geopot
+      - /packages/motor-geotecnia
+      - /packages/motor-gerencia
+      - /packages/motor-incendios
+      - /packages/motor-licuacion
+      - /packages/motor-pilotes
+      - /packages/motor-priorizacion
+      - /packages/motor-redes
+      - /packages/motor-resistencia
+      - /packages/motor-suelos
+      - /packages/motor-topologia
+      - /packages/motor-topovia
+      - /packages/motor-vias
+      - /packages/motor-viento
+      - /packages/motor-vulnerabilidad-vivienda
+      - /packages/orquestador
+      - /packages/yolo
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 2
+    labels: [dependencias]
+    groups:
+      motores-menores:
+        update-types: [minor, patch]
+
   - package-ecosystem: npm
     directory: /apps/web
     schedule: { interval: weekly, day: monday }

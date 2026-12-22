@@ -57,6 +57,7 @@ def test_precio_cero_no_es_precio() -> None:
     assert pv.precio_utilizable(None, 120000.0)   # solo mano de obra si es un dato
 
 
+@pytest.mark.servicio
 def test_contexto_real_acpm_barranquilla_advierte_y_sin_filas_en_cero() -> None:
     import rag_multi_norma as rm
 
