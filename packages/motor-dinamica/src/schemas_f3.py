@@ -18,7 +18,7 @@ class SolicitudEdificioCortante(_M):
     rigideces_n_m: List[float] = Field(min_length=1, max_length=PISOS_MAX,
                                        description="Rigidez lateral de cada entrepiso (el 1 es entre la base y el piso 1)")
     razon_amortiguamiento: float = Field(ge=0, lt=1, description="ξ modal, igual en todos los modos")
-    alturas_entrepiso_m: Optional[List[float]] = Field(default=None, description="Para la deriva relativa (Δ/h)")
+    alturas_entrepiso_m: Optional[List[float]] = Field(default=None, max_length=PISOS_MAX, description="Para la deriva relativa (Δ/h)")
     acelerograma: Optional[Acelerograma] = Field(default=None, description="Para la respuesta en el tiempo")
     nsr10: Optional[EspectroNSR10] = Field(default=None, description="Para la respuesta espectral con A.2.6 (ξ = 5 %)")
 

@@ -78,7 +78,7 @@ class NudoColumna(_Base):
     interior: bool = Field(..., description="Nudo interior (vigas a ambos lados) o exterior")
     suma_mnb_kn_m: MagnitudFinita = Field(..., gt=0, le=50_000, description="ΣMnb de las vigas que llegan al nudo (C.21.6.2.2)")
     pu_columna_superior_kn: Optional[List[Annotated[MagnitudFinita, Field(ge=-50_000, le=100_000)]]] = Field(
-        None, description="Pu de la columna de arriba en las mismas combinaciones con sismo; ausente en el último piso")
+        None, max_length=500, description="Pu de la columna de arriba en las mismas combinaciones con sismo; ausente en el último piso")
 
 
 class SolicitudColumnaConcreto(_Base):

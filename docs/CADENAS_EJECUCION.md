@@ -2,32 +2,32 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,068 módulos, 5,275 funciones (sin pruebas).
-- Puntos de entrada: 227 endpoints y 481 pipelines fuera de línea.
-- **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 139** (18 endpoints, 121 pipelines).
+- Código analizado: 1,072 módulos, 5,300 funciones (sin pruebas).
+- Puntos de entrada: 227 endpoints y 483 pipelines fuera de línea.
+- **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 144** (18 endpoints, 126 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1514, import 441, local 762, por_nombre 193 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1528, import 513, local 766, por_nombre 195 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
 | Etiqueta | Candidatas | Qué permite |
 |---|---|---|
-| `con_efectos` | 126 | llave de idempotencia (no caché) |
+| `con_efectos` | 128 | llave de idempotencia (no caché) |
 | `con_LLM` | 8 | caché por hash de prompt + modelo + contexto, con aviso |
-| `dependiente_de_norma` | 41 | caché con la versión de la norma en la llave (#193) |
-| `dependiente_de_datos` | 125 | caché con la versión/fecha del dato (catálogo, tabla) en la llave |
+| `dependiente_de_norma` | 45 | caché con la versión de la norma en la llave (#193) |
+| `dependiente_de_datos` | 130 | caché con la versión/fecha del dato (catálogo, tabla) en la llave |
 | `pura` | 1 | caché directa |
 | `sin_clasificar` | 0 | revisar a mano |
 
-Con caché ya existente en la secuencia: 30 de 139.
+Con caché ya existente en la secuencia: 34 de 144.
 
 ## Por familia
 
 | Familia | Cadenas | Candidatas | Con LLM | Con efectos |
 |---|---|---|---|---|
-| scripts/ingesta | 242 | 46 | 0 | 235 |
+| scripts/ingesta | 243 | 49 | 0 | 236 |
 | motor | 207 | 6 | 0 | 2 |
-| scripts/satelite | 69 | 24 | 0 | 65 |
+| scripts/satelite | 70 | 25 | 0 | 66 |
 | scripts/evaluacion | 35 | 13 | 10 | 24 |
 | scripts/hidro | 25 | 8 | 0 | 23 |
 | scripts/precios | 19 | 5 | 0 | 18 |
@@ -42,7 +42,7 @@ Con caché ya existente en la secuencia: 30 de 139.
 | scripts/aeronautico | 5 | 0 | 0 | 4 |
 | scripts/macro | 4 | 2 | 0 | 3 |
 | rag | 3 | 2 | 2 | 2 |
-| scripts/rag | 3 | 1 | 0 | 1 |
+| scripts/rag | 3 | 2 | 0 | 1 |
 | scripts/datos | 3 | 0 | 0 | 3 |
 | sistema | 2 | 1 | 0 | 0 |
 | scripts/excavacion | 2 | 2 | 0 | 2 |
@@ -62,9 +62,9 @@ Con caché ya existente en la secuencia: 30 de 139.
 |---|---|---|---|---|
 | `POST /orquestador/portico-punta-a-punta` | 132 | dependiente_de_norma | no | proyecto_por_pisos[motor] → _capacidad[motor] → _ctx_sismico[motor] → evaluar_asignacion[motor] → _analizar_asignacion[motor] → _linealizar[motor] → _resolver_milp[motor] → evaluar_asignacion[motor] → _linealizar[motor] → _texto[motor] → _f[motor] → _texto[motor] → … (+120) |
 | `POST /orquestador/edificio-3d/diseno` | 88 | dependiente_de_norma | no | _masa_nivel[motor] → lados_columna[motor] → _rect[motor] → cargas_nivel[motor] → _area_45[motor] → cargas_nivel[motor] → lados_columna[motor] → modos[motor] → _periodos_dir[motor] → analizar_fhe[motor] → _derivas_piso[motor] → cubierta_liviana[motor] → … (+76) |
-| `POST /consultar` | 66 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | sí | _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → _devolver_cupo[bd] → _cache_consultar.get[cache] → _informe_sitio_directo[bd] → embed_query[cache] → _centroides[embeddings] → embed_query[cache] → search_knowledge[bd] → sb.rpc().execute[bd] → buscar_precios_apu[bd] → buscar_precios_invias_vias[bd] → … (+54) |
+| `POST /consultar` | 71 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | sí | _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → _devolver_cupo[bd] → _cache_consultar.get[cache] → _informe_sitio_directo[bd] → es_urbanismo_local[bd] → embed_query[cache] → _centroides[embeddings] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → … (+59) |
 | `POST /orquestador/edificio-3d/cimentacion` | 55 | dependiente_de_norma | no | _masa_nivel[motor] → lados_columna[motor] → _rect[motor] → cargas_nivel[motor] → _area_45[motor] → cargas_nivel[motor] → lados_columna[motor] → modos[motor] → _periodos_dir[motor] → _resolver_casos[motor] → _casos_viento_general[motor] → kz[motor] → … (+43) |
-| `POST /ask` | 46 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | sí | _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → _devolver_cupo[bd] → _cache_ask.get[cache] → _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → embed_query[cache] → … (+34) |
+| `POST /ask` | 49 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | sí | _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → _devolver_cupo[bd] → _cache_ask.get[cache] → _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → embed_query[cache] → … (+37) |
 | `POST /orquestador/portico-integral` | 33 | dependiente_de_norma | no | _capacidad[motor] → _ctx_sismico[motor] → _tabla_secciones[motor] → _modelo[motor] → construir_plantilla[motor] → alturas_nivel_m[motor] → viva_sismica_kn_m[motor] → pesos_nivel_kn[motor] → parametros_espectro[motor] → peso_base_kn[motor] → fuerzas_vectorizadas[motor] → analizar_lote[motor] → … (+21) |
 | `POST /orquestador/portico-pareto` | 29 | dependiente_de_norma | no | _capacidad[motor] → _ctx_sismico[motor] → _tabla_secciones[motor] → _lote_vectorizado[motor] → disenar[motor] → _costo_nivel[motor] → demanda_columnas[motor] → anclaje_nudo[motor] → nudos_des[motor] → _mn_viga[motor] → disenar_columna[motor] → costo_columnas[motor] → … (+17) |
 | `POST /orquestador/portico-por-pisos` | 14 | dependiente_de_norma | no | proyecto_por_pisos[motor] → _capacidad[motor] → _ctx_sismico[motor] → evaluar_asignacion[motor] → _analizar_asignacion[motor] → _linealizar[motor] → _resolver_milp[motor] → evaluar_asignacion[motor] → _linealizar[motor] → _texto[motor] → _f[motor] → _texto[motor] → … (+2) |
@@ -81,25 +81,26 @@ Con caché ya existente en la secuencia: 30 de 139.
 
 ## Pipelines recurrentes candidatos (fuera de línea)
 
-121 pipelines recurrentes llegan al umbral; 165 scripts puntuales (prefijo `_`, fecha en el nombre, fix/parche/reintento) no cuentan como candidatos. Los 25 más largos:
+126 pipelines recurrentes llegan al umbral; 165 scripts puntuales (prefijo `_`, fecha en el nombre, fix/parche/reintento) no cuentan como candidatos. Los 25 más largos:
 
 | Entrada | Pasos | Etiquetas | Secuencia |
 |---|---|---|---|
-| `scripts/evaluacion/indice_local/fase2_generacion.py` | 101 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → … (+94) |
+| `scripts/evaluacion/indice_local/fase2_generacion.py` | 109 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → … (+102) |
 | `scripts/memorias_sinteticas/rect_541.py` | 91 | con_efectos, dependiente_de_norma | _secciones[motor] → _forma_valida[motor] → _secciones[motor] → _largo[motor] → _masa_nivel[motor] → lados_columna[motor] → _rect[motor] → … (+84) |
 | `scripts/memorias_sinteticas/entrenar_f2.py` | 86 | con_efectos, dependiente_de_norma | _secciones[motor] → _masa_nivel[motor] → lados_columna[motor] → _rect[motor] → cargas_nivel[motor] → _area_45[motor] → cargas_nivel[motor] → … (+79) |
-| `scripts/evaluacion/comparar_groq_vs_gemini_vertex.py` | 42 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → … (+35) |
-| `scripts/evaluacion/comparar_groq_vs_ollama_local.py` | 42 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → … (+35) |
+| `scripts/evaluacion/comparar_groq_vs_gemini_vertex.py` | 45 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → … (+38) |
+| `scripts/evaluacion/comparar_groq_vs_ollama_local.py` | 45 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → … (+38) |
+| `scripts/secop/demoliciones_post_sismo.py` | 28 | con_efectos, dependiente_de_norma, dependiente_de_datos | urllib.request.Request[red] → urllib.request.urlopen[red] → f.write_text[efecto] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → … (+21) |
 | `scripts/evaluacion/ragas_52preguntas.py` | 27 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → _descomponer_pregunta[llm] → _recuperar_candidatos_normativa[bd] → … (+20) |
 | `scripts/evaluacion/ragas_baseline_nsr10.py` | 26 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → _descomponer_pregunta[llm] → _recuperar_candidatos_normativa[bd] → … (+19) |
-| `scripts/secop/demoliciones_post_sismo.py` | 22 | con_efectos, dependiente_de_norma, dependiente_de_datos | urllib.request.Request[red] → urllib.request.urlopen[red] → f.write_text[efecto] → embed_query[cache] → search_knowledge[bd] → sb.rpc().execute[bd] → embed_query[cache] → … (+15) |
 | `scripts/excavacion/comparar_alternativas_sintetico.py` | 21 | con_efectos, dependiente_de_norma | factor_seguridad_requerido[motor] → angulo_maximo_con_fs[motor] → perfil_talud[motor] → costo_riesgo_geotecnico[motor] → intensidad_energetica[motor] → indice_eficiencia_geometrica[motor] → perfil_talud[motor] → … (+14) |
+| `scripts/ingesta/pot/medir_pot_barranquilla.py` | 17 | con_efectos, dependiente_de_norma, dependiente_de_datos | modelo.encode[embeddings] → ruta.write_bytes[efecto] → ruta.with_suffix().write_text[efecto] → modelo.encode[embeddings] → embed_query[cache] → search_knowledge[bd] → sb.rpc().execute[bd] → … (+10) |
 | `scripts/precios/agregados_canteras.py` | 13 | con_efectos, dependiente_de_datos | httpx.Client[red] → client.get[red] → requests.get[red] → CACHE_ANM.write_text[efecto] → httpx.Client[red] → client.get[red] → httpx.Client[red] → … (+6) |
+| `scripts/ingesta/secop_sgr/perfil_secop_sgr.py` | 12 | con_efectos, dependiente_de_norma, dependiente_de_datos | embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → … (+5) |
 | `scripts/precios/geografia_precios_invias.py` | 12 | con_efectos, dependiente_de_datos | create_client[bd] → sb.table().select().range().execute[bd] → f.write_text[efecto] → sb.table().select().range().execute[bd] → f.write_text[efecto] → sb.table().select().range().execute[bd] → f.write_text[efecto] → … (+5) |
+| `scripts/presupuesto/clasificador_etapas.py` | 12 | con_efectos, dependiente_de_norma, dependiente_de_datos | create_client[bd] → sb.table().select().range().execute[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → embed_query[cache] → … (+5) |
 | `scripts/incendios/ejemplo_presupuesto.py` | 11 | con_efectos, dependiente_de_norma | desde_porticos[motor] → panos_entre_vigas[motor] → distribuir[motor] → trazar[motor] → optimizar[motor] → disenar[motor] → dimensionar_tanque[motor] → … (+4) |
 | `scripts/evaluacion/fase2b_geologia_cauces.py` | 10 | con_efectos, dependiente_de_datos | reconstruir_grupos[bd] → httpx.Client[red] → client.get[red] → resolver_departamento[red] → httpx.Client[red] → client.get[red] → resolver_departamento[red] → … (+3) |
-| `scripts/ingesta/secop_sgr/perfil_secop_sgr.py` | 10 | con_efectos, dependiente_de_norma, dependiente_de_datos | embed_query[cache] → search_knowledge[bd] → sb.rpc().execute[bd] → embed_query[cache] → search_knowledge[bd] → sb.rpc().execute[bd] → limpio[].to_csv[efecto] → … (+3) |
-| `scripts/presupuesto/clasificador_etapas.py` | 10 | con_efectos, dependiente_de_norma, dependiente_de_datos | create_client[bd] → sb.table().select().range().execute[bd] → embed_query[cache] → search_knowledge[bd] → sb.rpc().execute[bd] → embed_query[cache] → search_knowledge[bd] → … (+3) |
 | `scripts/rag/construir_indice_local.py` | 10 | con_efectos, dependiente_de_datos | ruta.write_bytes[efecto] → ruta.with_suffix().write_text[efecto] → _cliente[red] → _conteo[red] → _ultimo[red] → _conteo[red] → _ultimo[red] → … (+3) |
 | `scripts/secop/extraer_obras_secop.py` | 10 | con_efectos, dependiente_de_datos | urllib.request.Request[red] → urllib.request.urlopen[red] → f.write_text[efecto] → urllib.request.Request[red] → urllib.request.urlopen[red] → urllib.request.Request[red] → urllib.request.urlopen[red] → … (+3) |
 | `scripts/evaluacion/fase2_elevacion_continua.py` | 9 | con_efectos, dependiente_de_datos | reconstruir_grupos[bd] → httpx.Client[red] → client.get[red] → resolver_departamento[red] → httpx.Client[red] → client.get[red] → resolver_departamento[red] → … (+2) |
@@ -107,14 +108,13 @@ Con caché ya existente en la secuencia: 30 de 139.
 | `scripts/evaluacion/ragas_precios.py` | 8 | con_efectos, con_LLM, dependiente_de_datos | buscar_precios_apu[bd] → _detectar_ubicacion_invias[bd] → sb.rpc().execute[bd] → _format_precio_context[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → df.to_csv[efecto] → … (+1) |
 | `scripts/ingesta/epc/analizar_epc.py` | 8 | con_efectos, dependiente_de_datos | w.writerow[efecto] → create_client[bd] → sb.table().select().ilike().execute[bd] → create_client[bd] → sb.table().select().range().execute[bd] → w.writerow[efecto] → w.writerows[efecto] → … (+1) |
 | `scripts/ingesta/secop_sgr/anillos_4_5.py` | 8 | con_efectos, dependiente_de_datos | httpx.Client[red] → cli.get[red] → w.writerow[efecto] → w.writerows[efecto] → marca.write_text[efecto] → w.writerow[efecto] → w.writerows[efecto] → … (+1) |
-| `scripts/satelite/auditar_datos_caribe.py` | 8 | con_efectos, dependiente_de_datos | _sb[bd] → sb.table().select().in_().range().execute[bd] → _sb[bd] → sb.table().select().in_().range().execute[bd] → _sb[bd] → sb.table().select().in_().range().execute[bd] → fig.savefig[efecto] → … (+1) |
-| `scripts/satelite/barrido_caribe.py` | 8 | con_efectos, dependiente_de_datos | _sb[bd] → sb.table().select().in_().range().execute[bd] → _sb[bd] → sb.table().select().in_().range().execute[bd] → _sb[bd] → sb.table().select().in_().range().execute[bd] → panel.to_csv[efecto] → … (+1) |
-| `scripts/ingesta/ideam_caudal/cargar_caudal_historico.py` | 7 | con_efectos, dependiente_de_datos | create_client[bd] → httpx.Client[red] → client.get[red] → sb.table().upsert().execute[efecto] → httpx.Client[red] → client.get[red] → sb.table().upsert().execute[efecto] |
+| `scripts/presupuesto/clasificador_etapas_v2.py` | 8 | con_efectos, dependiente_de_norma, dependiente_de_datos | create_client[bd] → sb.table().select().range().execute[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → w.writerow[efecto] → … (+1) |
+| `scripts/presupuesto/cobertura_etapas.py` | 8 | con_efectos, dependiente_de_norma, dependiente_de_datos | create_client[bd] → sb.table().select().range().execute[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → SALIDA_MD.write_text[efecto] → … (+1) |
 
 | Carpeta | Pipelines candidatos | Con efectos | Con LLM |
 |---|---|---|---|
-| `scripts/ingesta` | 46 | 46 | 0 |
-| `scripts/satelite` | 24 | 24 | 0 |
+| `scripts/ingesta` | 49 | 47 | 0 |
+| `scripts/satelite` | 25 | 25 | 0 |
 | `scripts/evaluacion` | 13 | 12 | 6 |
 | `scripts/hidro` | 8 | 8 | 0 |
 | `scripts/precios` | 5 | 5 | 0 |
@@ -124,10 +124,10 @@ Con caché ya existente en la secuencia: 30 de 139.
 | `scripts/mantenimiento` | 3 | 3 | 0 |
 | `scripts/memorias_sinteticas` | 2 | 2 | 0 |
 | `scripts/excavacion` | 2 | 2 | 0 |
-| `scripts/macro` | 2 | 2 | 0 |
+| `scripts/rag` | 2 | 1 | 0 |
 | `scripts/regional` | 2 | 2 | 0 |
+| `scripts/macro` | 2 | 2 | 0 |
 | `scripts/incendios` | 1 | 1 | 0 |
-| `scripts/rag` | 1 | 1 | 0 |
 | `scripts/clima` | 1 | 1 | 0 |
 
 ## Cadenas futuras (motores planificados o bloqueados)
@@ -188,4 +188,4 @@ Un motor futuro que aparece en muchas cadenas desbloquea más flujos al implemen
 
 ## Cadenas cortas (< 4 pasos)
 
-569 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.
+566 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.
