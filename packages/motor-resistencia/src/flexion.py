@@ -13,6 +13,45 @@ import numpy as np
 from .schemas import CortanteAltura, EsfuerzoPunto, FlujoCorte, SolicitudFlexionSeccion, ValorFlexionSeccion
 
 
+TOL_CONTACTO = 1e-9        # relativa al tamaño de la sección: dos rectángulos pueden tocarse
+
+
+def _exigir_partes_coherentes(rs) -> None:
+    """Cada punto de la sección tiene a lo sumo un material y ningún hueco está vacío (#1355).
+
+    Los bordes de los rectángulos dividen el plano en celdas donde nada cambia, así que revisar el centro de cada celda es
+    exacto. En cada una, los huecos quitan sólidos del mismo módulo; debe quedar uno o ninguno. Por eso una pieza de otro
+    material dentro de la sección se declara con un hueco del material que reemplaza y encima el rectángulo del nuevo."""
+    if len(rs) == 1:
+        return
+    caja = [(r.x_mm - r.b_mm / 2, r.x_mm + r.b_mm / 2, r.y_mm - r.h_mm / 2, r.y_mm + r.h_mm / 2) for r in rs]
+    tam = max(max(c[1] for c in caja) - min(c[0] for c in caja), max(c[3] for c in caja) - min(c[2] for c in caja))
+
+    def cortes(i):
+        orden, out = sorted(v for c in caja for v in c[i:i + 2]), []
+        for v in orden:
+            if not out or v - out[-1] > TOL_CONTACTO * tam:
+                out.append(v)
+        return out
+    xs, ys = cortes(0), cortes(2)
+    for x0, x1 in zip(xs, xs[1:]):
+        x = (x0 + x1) / 2
+        columna = [k for k, c in enumerate(caja) if c[0] < x < c[1]]
+        for y0, y1 in zip(ys, ys[1:]):
+            y = (y0 + y1) / 2
+            aqui = [k for k in columna if caja[k][2] < y < caja[k][3]]
+            solidos = [k for k in aqui if not rs[k].hueco]
+            for k in (k for k in aqui if rs[k].hueco):
+                igual = next((s for s in solidos if rs[s].e_mpa == rs[k].e_mpa), None)
+                if igual is None:
+                    raise ValueError(f"El hueco {k} sale de la parte sólida de su mismo material cerca de ({x:.4g}, {y:.4g}) mm")
+                solidos.remove(igual)
+            if len(solidos) > 1:
+                raise ValueError(f"Los rectángulos {solidos[0]} y {solidos[1]} se superponen cerca de ({x:.4g}, {y:.4g}) mm y se "
+                                 "contarían dos veces. Si uno está embebido en el otro, agregue un hueco con el e_mpa del "
+                                 "material que reemplaza")
+
+
 def resolver(s: SolicitudFlexionSeccion) -> ValorFlexionSeccion:
     rs = s.rectangulos
     con_e = [r.e_mpa is not None for r in rs]
@@ -21,6 +60,7 @@ def resolver(s: SolicitudFlexionSeccion) -> ValorFlexionSeccion:
     eref = rs[0].e_mpa if all(con_e) else 1.0
     if rs[0].hueco:
         raise ValueError("El primer rectángulo (material de referencia) debe ser sólido")
+    _exigir_partes_coherentes(rs)
     parts = []
     for r in rs:
         nmod = (r.e_mpa / eref) if r.e_mpa else 1.0
@@ -90,7 +130,7 @@ def resolver(s: SolicitudFlexionSeccion) -> ValorFlexionSeccion:
         # y ȳ en la lista, el máximo es exacto; las 21 alturas uniformes solo dibujan el diagrama.
         quiebres = sorted({y for p in parts for y in (p["y0"], p["y1"]) if ymin <= y <= ymax})
         for y0, y1 in zip(quiebres, quiebres[1:]):
-            if y1 - y0 > 1e-9 * (ymax - ymin) and ancho((y0 + y1) / 2) <= 0:
+            if V != 0 and y1 - y0 > 1e-9 * (ymax - ymin) and ancho((y0 + y1) / 2) <= 0:   # sin cortante, σ sí vale
                 raise ValueError(f"Abstención: la sección no tiene material entre y = {y0:g} y {y1:g} mm; no hay por dónde pasar "
                                  "el flujo de cortante (revise los huecos o analice cada parte por separado)")
         for y in alt:

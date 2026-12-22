@@ -517,11 +517,11 @@
    "endpoints": 9,
    "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 50,
+   "pruebas": 56,
    "despliegue_verificado": false,
    "limites": [
     "Elástico lineal y prismático: se abstiene sobre fluencia declarada, con pared gruesa (t/r > 0,1) o pared delgada abierta con L/t < 10.",
-    "Cortante VQ/Ib solo con Ixy = 0; K recomendado de AISC como referencia (no está en la NSR-10); el concreto solo verifica si se puede ignorar la esbeltez (la magnificación queda en el diseño)."
+    "Sección de rectángulos sin traslapes y con los huecos dentro de su material (lo comprueba). Cortante VQ/Ib solo con Ixy = 0 y material en toda la altura; K recomendado de AISC como referencia (no está en la NSR-10); el concreto solo verifica si se puede ignorar la esbeltez (la magnificación queda en el diseño)."
    ]
   },
   {

@@ -183,9 +183,10 @@ class RectanguloSeccion(_Entrada):
     h_mm: Positivo
     x_mm: Coordenada = Field(..., description="Centro del rectángulo")
     y_mm: Coordenada
-    hueco: bool
+    hueco: bool = Field(..., description="Resta. Debe quedar dentro de un sólido con el mismo e_mpa")
     e_mpa: Optional[Positivo] = Field(None, description="Módulo del material de este rectángulo (sección "
-                                                         "transformada); todos o ninguno")
+                                                         "transformada); todos o ninguno. Una pieza embebida se declara con "
+                                                         "un hueco del material que reemplaza y encima su rectángulo")
 
 
 class SolicitudFlexionSeccion(_Entrada):
