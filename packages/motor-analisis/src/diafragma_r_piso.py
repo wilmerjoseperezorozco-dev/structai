@@ -51,7 +51,7 @@ Irregularidad = Literal["1aP", "1bP", "2P", "3P", "4P", "5P"]
 
 
 class MuroIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
 
     direccion: Literal["x", "y"] = Field(description="Dirección del plano del muro: resiste la carga en esa dirección")
     posicion_m: float = Field(ge=0, le=1000, allow_inf_nan=False,
@@ -61,7 +61,7 @@ class MuroIn(BaseModel):
 
 
 class SolicitudRPiso(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
 
     largo_x_m: float = Field(gt=0, le=500, allow_inf_nan=False, description="Rectángulo envolvente de la planta")
     largo_y_m: float = Field(gt=0, le=500, allow_inf_nan=False)

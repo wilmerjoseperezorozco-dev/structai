@@ -9,9 +9,9 @@
 #     compitiendo por la misma build.
 #   - apps/api corre en AWS Lambda (us-east-2, función structai-api) desde el
 #     2026-12-09 (#651); antes Cloud Run (2026-09-01) y DigitalOcean, ambos
-#     retirados. El despliegue es manual con un comando
-#     (bash infra/aws/desplegar.sh, #664), no dispara con este workflow ni
-#     con el push a master.
+#     retirados. Se despliega a mano con el workflow «Desplegar»
+#     (desplegar.yml: CI en verde, aprobación humana y OIDC); no dispara con
+#     este workflow ni con el push a master. Guía: infra/aws/README.md.
 #   - Migraciones de Supabase: NO se automatizan aquí (nota actualizada
 #     2026-08-20 — la nota anterior de "solo 1 migración vieja" quedó
 #     obsoleta: infra/supabase/migrations/ ya tiene las 65 migraciones
@@ -238,6 +238,8 @@ jobs:
         run: |
           pip install -q pytest
           python -m pytest -q scripts/inventario/test_registro_motores.py
+      - name: BIM — carpetas configurables y vigencia de normas (#1350, #1351; sin dependencias)
+        run: python -m pytest -q packages/bim-intelligence/tests
       - name: Registro central de hipótesis (RVI + DVT) completo y reglas de abstención al día
         run: python scripts/inventario/registro_hipotesis.py --verificar
       - name: Paquetes de evidencia de motores (#613) coinciden con el código, los datos y el informe
@@ -251,7 +253,9 @@ jobs:
           pip install -q pytest
           python -m pytest -q scripts/inventario/test_matriz_coherencia.py
       - name: Ficha de cada motor al día (README desde docs/motores.json, #357)
-        run: python scripts/inventario/catalogo_motores.py --verificar
+        run: |
+          python scripts/inventario/catalogo_motores.py --verificar
+          python -m pytest -q scripts/inventario/test_catalogo_motores.py
       - name: Carga segura de los scripts de ingesta (#1380)
         run: |
           pip install -q pytest

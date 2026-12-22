@@ -30,24 +30,26 @@
 
 ## Por qué existe esto
 
-El 10 de agosto de 2026 un terremoto de magnitud 7.4 dejó 289 muertos en Colombia (cifra oficial final del Gobierno). No fue una sorpresa geológica — el país entero está sobre zona de amenaza sísmica, y buena parte de su vivienda se construyó antes de que existieran normas sismo-resistentes estrictas, o después pero sin que nadie verificara en obra que se cumplían. Soy ingeniero civil, y llevo meses construyendo StructAI sobre una convicción simple: si un ingeniero puede consultar la norma exacta —no una aproximación, no un resumen genérico de una IA que nunca vio el reglamento colombiano— en el momento en que está calculando, se cometen menos errores. En este país, un error de cálculo estructural no es un detalle técnico. Es una vida.
+El 10 de agosto de 2026 un terremoto de magnitud 7.4 dejó al menos 335 muertos y 103 desaparecidos en Colombia ([balance de la UNGRD con corte al 10 de octubre de 2026](https://www.lafm.com.co/sociedad/terremoto-colombia-dos-menses-ultimo-balance-ungrd-octubre-10-413627); puede cambiar). No fue una sorpresa geológica — el país entero está sobre zona de amenaza sísmica, y buena parte de su vivienda se construyó antes de que existieran normas sismo-resistentes estrictas, o después pero sin que nadie verificara en obra que se cumplían. Soy ingeniero civil, y llevo meses construyendo StructAI sobre una convicción simple: si un ingeniero puede consultar la norma exacta —no una aproximación, no un resumen genérico de una IA que nunca vio el reglamento colombiano— en el momento en que está calculando, se cometen menos errores. En este país, un error de cálculo estructural no es un detalle técnico. Es una vida.
 
-Esa es la apuesta completa: una plataforma de IA que responde preguntas de ingeniería civil citando la norma real —NSR-10, RAS 2000, INVIAS, NTC— con capítulo y artículo, nunca con una cita inventada. Si no tiene la información cargada, lo dice.
+Esa es la apuesta completa: una plataforma de IA que responde preguntas de ingeniería civil citando la norma real —NSR-10, RAS (Res. 0330 de 2017), INVIAS, NTC— con capítulo y artículo, nunca con una cita inventada. Si no tiene la información cargada, lo dice.
 
 <details>
-<summary><b>La región tiene un patrón, no es solo Colombia</b> — comparación con Ecuador y Venezuela</summary>
+<summary><b>No es solo Colombia</b> — comparación con Ecuador y Venezuela</summary>
 
-Seis semanas antes del terremoto de Chocó, Venezuela sufrió el suyo: un sismo doble de magnitud 7,2/7,5 el 24 de junio de 2026, epicentro frente a La Guaira, a solo 10 km de profundidad. Cruzando los tres sismos más recientes y mejor documentados de la región andino-caribeña con datos públicos de USGS, informes oficiales de cada país y una estimación del Banco Mundial, aparece un patrón que no depende de la magnitud:
+Casi siete semanas antes del terremoto de Chocó, Venezuela sufrió el suyo: dos sismos separados por 32 segundos el 24 de junio de 2026, de magnitud 7,2 y 7,5. La tabla describe los tres eventos; cada cifra lleva su fuente y su fecha de corte.
 
-| Evento | Fecha | Magnitud | Profundidad | Muertos | Pérdidas económicas |
-|---|---|---|---|---|---|
-| Ecuador — Pedernales | abr-2016 | 7,8 | 20 km | 656 | US$3.000M+ |
-| Colombia — Chocó | ago-2026 | 7,4 | ~103–110 km | 289 | US$9.571M |
-| Venezuela — La Guaira | jun-2026 | 7,2 / 7,5 | 10 km | 6.301–6.438 | US$19.600M |
+| Evento | Magnitud y profundidad (USGS) | Fallecidos | Corte del conteo | Cifra económica y qué mide |
+|---|---|---|---|---|
+| Ecuador — Pedernales, 16-abr-2016 | [7,8 · 21 km](https://earthquake.usgs.gov/earthquakes/eventpage/us20005j32) | [676](https://www.worldbank.org/en/news/feature/2021/04/27/a-cinco-a-os-del-terremoto-ecuador-sigue-trabajando-en-su-resiliencia-frente-a-desastres) | Banco Mundial, abr-2021 | [US$3.300 M](https://www.worldbank.org/en/news/feature/2021/04/27/a-cinco-a-os-del-terremoto-ecuador-sigue-trabajando-en-su-resiliencia-frente-a-desastres): costo de **reconstrucción**, estimado por el Gobierno |
+| Colombia — Chocó, 10-ago-2026 | [7,4 · 116 km](https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2) | [335, y 103 desaparecidos](https://www.lafm.com.co/sociedad/terremoto-colombia-dos-menses-ultimo-balance-ungrd-octubre-10-413627) | UNGRD, 10-oct-2026; puede cambiar | [US$9.570 M](https://expansion.mx/mundo/2026/08/18/terremoto-en-colombia-danos-9570-millones-dolares): estimación **preliminar** de una firma privada, anunciada por el Presidente el 18-ago-2026 |
+| Venezuela — La Guaira y Yaracuy, 24-jun-2026 | [7,2 · 10 km](https://earthquake.usgs.gov/earthquakes/eventpage/us6000t7zc) y [7,5 · 10 km](https://earthquake.usgs.gov/earthquakes/eventpage/us6000t7zp) | [6.301](https://www.paho.org/sites/default/files/2026/09/sitrep-10-ven-earthquake-2026-september3.pdf) | OPS, 3-sep-2026; información parcial | [US$19.600 M](https://www.worldbank.org/en/news/press-release/2026/07/23/world-bank-group-estimates-venezuela-earthquakes-damage): **daño físico directo** (GRADE, Banco Mundial), evaluación temprana |
 
-Venezuela tuvo el sismo de *menor* magnitud de los tres y, aun así, más de nueve veces las muertes de Ecuador y más de veinte veces las de Colombia. La variable que explica la diferencia no es cuán fuerte tembló en el hipocentro — es cuán cerca de la superficie ocurrió, y cuánta población densamente construida estaba directamente encima. Profundidad y exposición poblacional ya se pueden mapear hoy con datos públicos. Lo que ningún país de la región tiene mapeado sistemáticamente todavía es la tercera variable: qué tan vulnerable es, edificio por edificio, lo que ya está construido. Colombia (autoconstrucción sin supervisión técnica) y Venezuela (edificios con planta baja flexible, señalados por su propio Colegio de Ingenieros al pedir la actualización de su norma) tienen el mismo vacío, con nombres distintos. Esa tercera variable es la línea de trabajo real descrita en ["Hacia dónde va esto"](#hacia-dónde-va-esto--lo-aplicativo-y-lo-que-viene).
+**Qué no se puede concluir de esta tabla.** Las tres cifras económicas miden cosas distintas, así que no se comparan entre sí. Tres eventos tampoco bastan para decir por qué murió más gente en uno que en otro: influyen a la vez la magnitud, la profundidad, la distancia a las ciudades, la población expuesta, la vulnerabilidad de las edificaciones, la hora y la respuesta. La profundidad y la exposición son explicaciones posibles, no demostradas aquí. La profundidad de 10 km es un valor que los catálogos suelen fijar cuando los datos no la resuelven bien, y la de Chocó varía según la agencia (el Servicio Geológico Colombiano reportó 103 km y después 96 km).
 
-*Fuentes: USGS; Servicio Geológico Colombiano y UNGRD; informes oficiales de Ecuador y Venezuela; Banco Mundial. Cifras a la última actualización oficial disponible; deliberadamente no se citan nombres de víctimas ni de edificaciones específicas.*
+Lo que motiva este trabajo no depende de esa comparación: en la región falta un inventario sistemático, edificio por edificio, de qué tan vulnerable es lo ya construido. Esa es la línea de trabajo descrita en ["Hacia dónde va esto"](#hacia-dónde-va-esto--lo-aplicativo-y-lo-que-viene).
+
+*Cifras consultadas el 22 de diciembre de 2026. Los conteos de fallecidos son provisionales salvo que la fuente diga lo contrario; no se citan nombres de víctimas ni de edificaciones.*
 
 </details>
 
@@ -61,7 +63,7 @@ Todo lo que sigue se comprueba ahora mismo contra producción: [`GET /data-statu
 |---|---|---|
 | **NSR-10** | Los 11 títulos (A–K) cargados. Los 11 ya pasaron auditoría estricta numeral por numeral (barrido completo) — detalle título por título [más abajo ↓](#auditoría-verbatim-de-la-nsr-10-título-por-título) | 10.443 chunks |
 | **NTC + SGSST** | 18 normas técnicas colombianas (ICONTEC) + marco de Seguridad y Salud en el Trabajo (Decreto 1072/2015, Ley 1562/2012, Res. 0312/2019) | 294 chunks |
-| **Motores de dominio** (AquAI/RAS 2000, GeoPot, Vías/INVIAS, Gerencia) | Corpus propio por motor, normativa específica de cada disciplina | 4.060 chunks |
+| **Motores de dominio** (AquAI/RAS (Res. 0330 de 2017), GeoPot, Vías/INVIAS, Gerencia) | Corpus propio por motor, normativa específica de cada disciplina | 4.060 chunks |
 | **Precios de referencia** | Actividades de construcción con desglose de insumos. Para 927 de 4.566 actividades (20,3%) el chat ya devuelve el desglose material/mano de obra/equipo real, no solo el precio todo-costo | 4.566 actividades · 10.281 insumos |
 | **Proveedores con precio verificado** | 24 ferreterías del Atlántico con SKU real + 78 proveedores mipyme nacionales (IAD MIPYMES / Colombia Compra Eficiente), 114.616 precios individuales — 70 de 78 (90%) con ciudad/departamento real, cruzados contra SECOP II y RUES, en 22 departamentos | 102 proveedores |
 | **Datos oficiales en vivo, cobertura nacional** | Amenaza sísmica NSR-10 (SGC, Aa/Av/zona) · anomalía estadística de caudal (IDEAM, 60+ años de histórico, nunca una alerta oficial) · suelos rurales (IGAC/UPRA) · señal de vulnerabilidad de vivienda por material de pared (Sisbén IV, nunca una evaluación estructural) · histórico real de emergencias (UNGRD, 2019-2024 — lo que ya pasó, nunca un pronóstico) | 1.121 municipios (SGC) · 949 estaciones (IDEAM) · 169.088 unidades de suelo (IGAC) · 1.099 municipios (Sisbén) · 41.893 eventos (UNGRD) |
@@ -173,7 +175,7 @@ La verificación automática ya encontró y excluyó ejemplos reales que un filt
 |---|---|
 | **APU** | Análisis de Precios Unitarios — la base de precios reales de arriba |
 | **Estructural** (`motor-deformacion`) | Deformación de vigas (Euler-Bernoulli), pandeo de columnas (Euler/Johnson), incertidumbre Monte Carlo |
-| **AquAI** | Acueducto y alcantarillado — RAS 2000 / Res. 0330-2017 (11 módulos), con datos hidrometeorológicos reales del IDEAM |
+| **AquAI** | Acueducto y alcantarillado — RAS, Res. 0330 de 2017 (reemplazó al RAS 2000) (11 módulos), con datos hidrometeorológicos reales del IDEAM |
 | **GeoPot** | Geotecnia y laboratorio: suelos, concreto, agregados, sísmica NSR-10 |
 | **Vías** | Diseño vial INVIAS: geometría, pavimentos, mantenimiento, topografía, NTC de materiales |
 | **Gerencia** | Earned Value Management (PMBOK) + aprendizaje automático predictivo sobre avance de obra |
@@ -269,7 +271,7 @@ cd apps/native && npm install && npm start
 | Componente | Estado |
 |---|---|
 | `apps/web` | ✅ Desplegado en Vercel (PWA), deploy automático en cada push a `master` |
-| `apps/api` | ✅ Desplegado en AWS Lambda (`us-east-2`, imagen de contenedor) desde el 2026-12-09, despliegue manual con `infra/aws/desplegar.sh` — CI/CD automático todavía no armado. Login requerido (Supabase Auth) para `/ask`, `/apu/calculate` y `/detect` |
+| `apps/api` | ✅ Desplegado en AWS Lambda (`us-east-2`, imagen de contenedor) desde el 2026-12-09, despliegue manual desde GitHub Actions (workflow **Desplegar**: exige CI en verde, aprobación humana y OIDC, sin claves de AWS); un push a master no lo dispara. Procedimiento y respaldo desde la PC: [`infra/aws/README.md`](../infra/aws/README.md). Login requerido (Supabase Auth) para `/ask`, `/apu/calculate` y `/detect` |
 | `apps/native` | 🔄 Fase 0 de un roadmap más largo — shell nativo, sin sensores todavía |
 | Supabase | ✅ En producción, RLS activo en todas las tablas, `pgvector`/HNSW para los 3 corpus RAG |
 
@@ -309,20 +311,24 @@ Propiedad de Wilmer José Pérez Orozco — ver [LICENSE](../LICENSE). El reposi
 
 *Full detail above is in Spanish, my working language for this project. This is a condensed mirror covering the same ground, not just an intro.*
 
-**Why this exists.** On August 10, 2026, a magnitude-7.4 earthquake killed 289 people in Colombia (the government's final official count). It wasn't a geological surprise — the whole country sits on seismic-hazard zones, and much of its housing predates strict seismic codes, or was built afterward without on-site verification. I'm a civil engineer; StructAI exists because if an engineer can look up the exact regulation — not a generic AI approximation that never saw the Colombian code — at the moment of calculating, fewer errors get made. A structural miscalculation here isn't a technical detail. It's a life.
+**Why this exists.** On August 10, 2026, a magnitude-7.4 earthquake killed at least 335 people in Colombia, with 103 still missing ([UNGRD count as of October 10, 2026](https://www.lafm.com.co/sociedad/terremoto-colombia-dos-menses-ultimo-balance-ungrd-octubre-10-413627); it may change). It wasn't a geological surprise — the whole country sits on seismic-hazard zones, and much of its housing predates strict seismic codes, or was built afterward without on-site verification. I'm a civil engineer; StructAI exists because if an engineer can look up the exact regulation — not a generic AI approximation that never saw the Colombian code — at the moment of calculating, fewer errors get made. A structural miscalculation here isn't a technical detail. It's a life.
 
 <details>
-<summary><b>The region has a pattern, not just Colombia</b></summary>
+<summary><b>Not just Colombia</b></summary>
 
-Six weeks before the Chocó earthquake, Venezuela had its own: a magnitude-7.2/7.5 doublet on June 24, 2026, off La Guaira at 10 km depth. Cross-referencing the three most recent, best-documented Andean-Caribbean earthquakes (USGS data, official reports, World Bank estimates):
+Almost seven weeks before the Chocó earthquake, Venezuela had its own: two shocks 32 seconds apart on June 24, 2026, magnitudes 7.2 and 7.5. The table is descriptive; every figure carries its source and cut-off date.
 
-| Event | Date | Magnitude | Depth | Deaths | Economic losses |
-|---|---|---|---|---|---|
-| Ecuador — Pedernales | Apr-2016 | 7.8 | 20 km | 656 | US$3,000M+ |
-| Colombia — Chocó | Aug-2026 | 7.4 | ~103–110 km | 289 | US$9,571M |
-| Venezuela — La Guaira | Jun-2026 | 7.2 / 7.5 | 10 km | 6,301–6,438 | US$19,600M |
+| Event | Magnitude and depth (USGS) | Deaths | Count as of | Economic figure and what it measures |
+|---|---|---|---|---|
+| Ecuador — Pedernales, 2016-04-16 | [7.8 · 21 km](https://earthquake.usgs.gov/earthquakes/eventpage/us20005j32) | [676](https://www.worldbank.org/en/news/feature/2021/04/27/a-cinco-a-os-del-terremoto-ecuador-sigue-trabajando-en-su-resiliencia-frente-a-desastres) | World Bank, Apr 2021 | [US$3.3B](https://www.worldbank.org/en/news/feature/2021/04/27/a-cinco-a-os-del-terremoto-ecuador-sigue-trabajando-en-su-resiliencia-frente-a-desastres): **reconstruction** cost, government estimate |
+| Colombia — Chocó, 2026-08-10 | [7.4 · 116 km](https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2) | [335, plus 103 missing](https://www.lafm.com.co/sociedad/terremoto-colombia-dos-menses-ultimo-balance-ungrd-octubre-10-413627) | UNGRD, 2026-10-10; may change | [US$9.57B](https://expansion.mx/mundo/2026/08/18/terremoto-en-colombia-danos-9570-millones-dolares): **preliminary** private-firm estimate announced by the President on 2026-08-18 |
+| Venezuela — La Guaira and Yaracuy, 2026-06-24 | [7.2 · 10 km](https://earthquake.usgs.gov/earthquakes/eventpage/us6000t7zc) and [7.5 · 10 km](https://earthquake.usgs.gov/earthquakes/eventpage/us6000t7zp) | [6,301](https://www.paho.org/sites/default/files/2026/09/sitrep-10-ven-earthquake-2026-september3.pdf) | PAHO, 2026-09-03; partial data | [US$19.6B](https://www.worldbank.org/en/news/press-release/2026/07/23/world-bank-group-estimates-venezuela-earthquakes-damage): **direct physical damage** (World Bank GRADE), early assessment |
 
-Venezuela had the *smallest* magnitude and still more than nine times Ecuador's death toll. What explains the gap isn't shaking strength — it's depth and how much densely built population sat above it. What no country maps systematically yet: how vulnerable, building by building, what's already standing is. Colombia (informal construction) and Venezuela (soft-story buildings) share the same gap under different names.
+**What this table cannot show.** The three economic figures measure different things and are not comparable. Three events are not enough to explain why one killed more people than another: magnitude, depth, distance to cities, exposed population, building vulnerability, time of day and response all act together. Depth and exposure are possible explanations, not demonstrated here.
+
+The motivation does not rest on that comparison: the region lacks a systematic, building-by-building inventory of how vulnerable existing construction is.
+
+*Figures checked on December 22, 2026.*
 
 </details>
 
@@ -387,7 +393,7 @@ cd apps/web  && npm install && npm run dev
 cd apps/api  && pip install -r requirements.txt && uvicorn main:app --reload
 ```
 
-**Deploy status:** `apps/web` on Vercel (auto-deploy on push) · `apps/api` on AWS Lambda (manual deploy, login required via Supabase Auth) · `apps/native` Phase 0 · Supabase in production, RLS everywhere, `pgvector`/HNSW. Verify: [`/health?deep=true`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/health) · [`/data-status`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status).
+**Deploy status:** `apps/web` on Vercel (auto-deploy on push) · `apps/api` on AWS Lambda (manual deploy from GitHub Actions with human approval and OIDC; login required via Supabase Auth) · `apps/native` Phase 0 · Supabase in production, RLS everywhere, `pgvector`/HNSW. Verify: [`/health?deep=true`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/health) · [`/data-status`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status).
 
 **License.** Owned by Wilmer José Pérez Orozco — see [LICENSE](../LICENSE). Public for technical demonstration, portfolio, and academic collaboration; not open-source software.
 

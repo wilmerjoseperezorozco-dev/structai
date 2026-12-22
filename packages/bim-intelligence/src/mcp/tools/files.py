@@ -9,16 +9,19 @@ import json
 from pathlib import Path
 from typing import Optional
 
-from ...ingest.projects import discover_projects, SCAN_ROOTS
+from ...ingest.projects import VARIABLE_RAICES, discover_projects, missing_roots, scan_roots
 
 
 def listar_proyectos() -> list[dict]:
     """
     Lista todos los proyectos del workspace con tipo, tamaño y última modificación.
-    Escanea: tubara/, optimizacion para negocios en el atlantico/, ~/.claude/projects/
+    Escanea las carpetas de BIM_PROJECT_ROOTS (por defecto ~/.claude/projects). Si una no está disponible, la lista empieza
+    con un aviso que dice cuál.
     """
-    projects = discover_projects()
-    return [
+    roots = scan_roots()
+    projects = discover_projects(roots)
+    avisos = [{"aviso": f"Raíz no disponible: {r}. Revise {VARIABLE_RAICES}."} for r in missing_roots(roots)]
+    return avisos + [
         {
             "nombre": p.name,
             "tipo": p.type,
@@ -113,8 +116,10 @@ def sincronizar_ahora() -> dict:
     """
     from ...ingest.sync import run_delta_sync
 
-    count = run_delta_sync(SCAN_ROOTS)
+    roots = scan_roots()
+    count = run_delta_sync(roots)
     return {
+        "raices_no_disponibles": [str(r) for r in missing_roots(roots)],
         "archivos_actualizados": count,
         "estado": "ok" if count >= 0 else "error",
         "mensaje": f"{count} archivos re-indexados en Qdrant",

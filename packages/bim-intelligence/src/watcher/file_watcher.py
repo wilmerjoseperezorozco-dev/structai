@@ -19,12 +19,6 @@ from rich.console import Console
 
 console = Console()
 
-# Carpetas que el watcher monitorea
-WATCH_PATHS: list[Path] = [
-    Path(r"C:\Users\HP\Desktop\optimizacion para negocios en el atlantico"),
-    Path.home() / ".claude" / "projects",
-]
-
 IGNORED_EXTENSIONS = {
     ".pyc", ".pyo", ".pyd", ".so", ".dll", ".exe",
     ".jpg", ".jpeg", ".png", ".gif", ".mp4", ".mp3",
@@ -168,7 +162,9 @@ def _reindex_chat(path: Path) -> None:
 
 def run_watcher(paths: list[Path] | None = None) -> None:
     """Inicia el observador de archivos. Bloqueante."""
-    targets = paths or WATCH_PATHS
+    from ..ingest.projects import scan_roots
+
+    targets = scan_roots() if paths is None else paths
     observer = Observer()
     handler = ReindexHandler(on_change=_reindex_file)
 

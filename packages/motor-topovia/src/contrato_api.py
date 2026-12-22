@@ -42,7 +42,7 @@ _AVISO_TOL = ("Las tolerancias por orden son parámetros del paquete (models.py)
 # ── Poligonal cerrada ────────────────────────────────────────────────────────────────────────────────────────────────
 
 class VerticeEntrada(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True)
 
     id: str = Field(..., min_length=1, max_length=40)
     angulo_interior_deg: float = Field(..., gt=0, lt=360, allow_inf_nan=False,
@@ -52,7 +52,7 @@ class VerticeEntrada(BaseModel):
 
 
 class SolicitudPoligonal(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True)
 
     vertices: List[VerticeEntrada] = Field(..., min_length=3, max_length=200)
     azimut_inicial_deg: float = Field(..., ge=0, lt=360, allow_inf_nan=False,
@@ -117,7 +117,7 @@ def poligonal_cerrada(s: SolicitudPoligonal) -> dict[str, ResultadoMotor]:
 # ── Volúmenes y diagrama de masas ────────────────────────────────────────────────────────────────────────────────────
 
 class SeccionEntrada(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True)
 
     abscisa_m: float = Field(..., ge=0, le=1_000_000, allow_inf_nan=False)
     puntos: List[Annotated[List[float], Field(max_length=2)]] = Field(
@@ -138,7 +138,7 @@ class SeccionEntrada(BaseModel):
 
 
 class SolicitudVolumenes(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True)
 
     secciones: List[SeccionEntrada] = Field(..., min_length=2, max_length=2000)
     factor_conversion_corte: float = Field(
@@ -193,7 +193,7 @@ def volumenes_masas(s: SolicitudVolumenes) -> dict[str, ResultadoMotor]:
 # ── Curva circular simple ────────────────────────────────────────────────────────────────────────────────────────────
 
 class SolicitudCurva(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True)
 
     radio_m: float = Field(..., gt=0, le=10_000, allow_inf_nan=False)
     deflexion_deg: float = Field(..., gt=0, lt=180, allow_inf_nan=False, description="Ángulo de deflexión Δ en el PI")

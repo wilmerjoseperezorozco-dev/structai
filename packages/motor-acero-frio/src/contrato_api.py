@@ -56,7 +56,7 @@ BORDE = 0.95   # fracción del límite normativo a partir de la cual se informa 
 
 class PerfilC(BaseModel):
     """Perfil C formado en frío, dimensiones externas."""
-    model_config = ConfigDict(strict=True, extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, strict=True, extra="forbid")
 
     H_mm: MagnitudFinita = Field(..., gt=0, le=1000, allow_inf_nan=False, description="Altura total")
     B_mm: MagnitudFinita = Field(..., gt=0, le=500, allow_inf_nan=False, description="Ancho total de la aleta")

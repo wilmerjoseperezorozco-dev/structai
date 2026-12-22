@@ -36,7 +36,7 @@ _Alt = Annotated[float, Field(ge=300.0, le=1200.0, allow_inf_nan=False)]
 
 
 class SolicitudPorPisos(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
     luces_m: List[Annotated[float, Field(gt=0, le=12.0, allow_inf_nan=False)]] = Field(min_length=1, max_length=MAX_VANOS)
     alturas_piso_m: List[Annotated[float, Field(gt=0, le=6.0, allow_inf_nan=False)]] = Field(
         min_length=2, max_length=MAX_PISOS, description="De abajo hacia arriba (al menos 2 pisos)")

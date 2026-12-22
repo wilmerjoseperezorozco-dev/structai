@@ -75,8 +75,9 @@ def main(
     if initial_sync:
         console.print("\n[cyan]2. Sincronización inicial...[/]")
         try:
-            from ingest.sync import run_delta_sync, SCAN_ROOTS
-            count = run_delta_sync(SCAN_ROOTS)
+            from ingest.projects import scan_roots
+            from ingest.sync import run_delta_sync
+            count = run_delta_sync(scan_roots())
             console.print(f"[green]{count} archivos actualizados en Qdrant[/]")
         except Exception as e:
             console.print(f"[yellow]Sync inicial omitido: {e}[/]")
@@ -85,7 +86,7 @@ def main(
     if watch:
         console.print("\n[cyan]3. Iniciando file watcher...[/]")
         try:
-            from watcher.file_watcher import run_watcher, WATCH_PATHS
+            from watcher.file_watcher import run_watcher
             import threading
             watcher_thread = threading.Thread(
                 target=run_watcher, daemon=True, name="file-watcher"

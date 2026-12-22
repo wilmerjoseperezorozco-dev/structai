@@ -35,7 +35,7 @@ _H_MIN = {"simple": 20.0, "un_extremo": 24.0, "ambos": 28.0, "voladizo": 10.0}
 
 
 class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
 
 
 class SolicitudLosaUnaDireccion(_Entrada):
