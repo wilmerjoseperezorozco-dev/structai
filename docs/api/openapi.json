@@ -30545,7 +30545,7 @@
         "type": "null"
        }
       ],
-      "description": "Activo con cohesión: hasta donde σh′ ≤ 0",
+      "description": "Activo con cohesión: profundidad donde termina la primera zona con σh′ < 0. Es igual a la altura si no hay cruce.",
       "title": "Profundidad Grieta M"
      },
      "puntos": {
