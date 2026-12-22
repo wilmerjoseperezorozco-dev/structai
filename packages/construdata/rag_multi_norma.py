@@ -2134,6 +2134,23 @@ def aviso_vigencia(c: ChunkResult) -> Optional[str]:
     return "⚠️ " + _ETIQUETA_VIGENCIA["desconocido"]
 
 
+MAX_PREVIEW = 200
+
+
+def fuente_citable(c: ChunkResult) -> dict:
+    """Lo que acompaña a cada cita para poder comprobarla (#1371).
+
+    `huella` identifica el texto exacto que se recuperó: es estable aunque una recarga del corpus cambie `chunk_id`.
+    `score` ordena los fragmentos de ESTA consulta (RRF y reordenador normalizados min–max): no es una probabilidad."""
+    estado = vigencia_evidencia.estado_publicable(c.estado_vigencia, c.derogada_por, c.alcance_derogacion)
+    return {
+        "norma": c.norma, "seccion": c.seccion, "score": round(c.score, 4), "contenido": c.contenido[:MAX_PREVIEW],
+        "chunk_id": str(c.chunk_id), "huella": hashlib.sha256(c.contenido.encode("utf-8")).hexdigest()[:16],
+        "estado_vigencia": {None: "vigente", "desconocido": "no_confirmada"}.get(estado, estado),
+        "aviso_vigencia": aviso_vigencia(c),
+    }
+
+
 def _format_chunk_context(c: ChunkResult) -> str:
     """Antepone una advertencia visible cuando el chunk viene de una norma no vigente según el registro
     (normas_registro.estado_vigencia vía search_knowledge), solo con el respaldo que fija aviso_vigencia()."""
@@ -2787,7 +2804,7 @@ def ask(question: str, norma_hint: Optional[str] = None, top_k: int = TOP_K_DEFA
 
     normas_citadas = list({c.norma for c in chunks})
     fuentes = [
-        {"norma": c.norma, "seccion": c.seccion, "score": round(c.score, 4)}
+        fuente_citable(c)
         for c in chunks
     ]
     if sgc_registro:
@@ -3185,12 +3202,7 @@ def _ask_delegado_compuesto(question: str, motores: list[str], top_k: int) -> di
     respuesta = _generar_respuesta(contexto, question, system_prompt=MOTOR_SYSTEM_PROMPT.get(otro_motor))
 
     fuentes = [
-        {
-            "norma": c.norma,
-            "seccion": c.seccion,
-            "contenido": c.contenido[:400],
-            "score": round(c.score, 4),
-        }
+        fuente_citable(c)
         for c in chunks
     ] + [
         {
@@ -3338,7 +3350,7 @@ def _ask_delegado_interno(question: str, motores: list[str], top_k: int) -> dict
         respuesta = _generar_respuesta(contexto, question, system_prompt=MOTOR_SYSTEM_PROMPT.get(motor))
         normas_citadas = list({c.norma for c in chunks})
         fuentes = [
-            {"norma": c.norma, "seccion": c.seccion, "score": round(c.score, 4)}
+            fuente_citable(c)
             for c in chunks
         ]
         if dato_zona:
@@ -3472,7 +3484,7 @@ def _ask_delegado_interno(question: str, motores: list[str], top_k: int) -> dict
 
     normas_citadas = list({c.norma for c in chunks})
     fuentes = [
-        {"norma": c.norma, "seccion": c.seccion, "score": round(c.score, 4)}
+        fuente_citable(c)
         for c in chunks
     ]
     if sgc_registro:

@@ -43,7 +43,7 @@ import time
 import zipfile
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, Literal, Optional
 
 # OpenCV acepta por defecto imágenes de hasta 2^30 píxeles (unos 3 GB decodificada a color). Una foto de obra cabe
 # holgada en 100 MP; el tope se fija antes de que cualquier módulo importe cv2.
@@ -1077,7 +1077,20 @@ class FuenteChunk(BaseModel):
     norma: str
     seccion: str
     contenido_preview: str
-    score: float
+    score: float = Field(description="Orden relativo dentro de esta consulta; no es una probabilidad ni se compara entre consultas")
+    # #1371: con qué comprobar la cita. None en las fuentes que no salen del corpus (precios, consultas en vivo, plugins)
+    # y en respuestas guardadas en caché antes del 2026-12-22.
+    chunk_id: Optional[str] = Field(None, description="Id del fragmento en el corpus; puede cambiar si la norma se vuelve a cargar")
+    huella: Optional[str] = Field(None, description="Primeros 16 hex del SHA-256 del fragmento completo recuperado")
+    estado_vigencia: Optional[Literal["vigente", "no_confirmada", "modificada", "derogada_parcial", "derogada_total"]] = Field(
+        None, description="Según el registro de normas; «no_confirmada» no afirma ni niega la vigencia")
+    aviso_vigencia: Optional[str] = Field(None, description="Aviso para mostrar junto a la fuente; None si está vigente")
+
+    @classmethod
+    def de_resultado(cls, f: dict) -> "FuenteChunk":
+        return cls(norma=f.get("norma", ""), seccion=f.get("seccion", ""), contenido_preview=(f.get("contenido") or "")[:200],
+                   score=round(float(f.get("score", 0.0)), 4),
+                   **{k: f.get(k) for k in ("chunk_id", "huella", "estado_vigencia", "aviso_vigencia")})
 
 class AskResponse(BaseModel):
     respuesta: str
@@ -1878,15 +1891,7 @@ def ask_norma(request: Request, req: AskRequest):
         latencia = int((time.perf_counter() - t0) * 1000)
         _cache_ask.set(clave_cache, result)
 
-    fuentes = [
-        FuenteChunk(
-            norma=f.get("norma", ""),
-            seccion=f.get("seccion", ""),
-            contenido_preview=f.get("contenido", "")[:200],
-            score=round(float(f.get("score", 0.0)), 4),
-        )
-        for f in result.get("fuentes", [])
-    ]
+    fuentes = [FuenteChunk.de_resultado(f) for f in result.get("fuentes", [])]
 
     consulta_id = registrar_consulta(
         user.id, req.pregunta, result.get("respuesta", ""),
@@ -1966,15 +1971,7 @@ def consultar_delegado(request: Request, req: ConsultarRequest):
         latencia = int((time.perf_counter() - t0) * 1000)
         _cache_consultar.set(clave_cache, result)
 
-    fuentes = [
-        FuenteChunk(
-            norma=f.get("norma", ""),
-            seccion=f.get("seccion", ""),
-            contenido_preview=f.get("contenido", "")[:200],
-            score=round(float(f.get("score", 0.0)), 4),
-        )
-        for f in result.get("fuentes", [])
-    ]
+    fuentes = [FuenteChunk.de_resultado(f) for f in result.get("fuentes", [])]
 
     consulta_id = registrar_consulta(
         user.id, req.pregunta, result.get("respuesta", ""),
