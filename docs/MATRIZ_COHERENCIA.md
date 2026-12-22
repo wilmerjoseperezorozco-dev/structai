@@ -1,6 +1,6 @@
 # Matriz de coherencia entre motores y datos
 
-Generado por `scripts/inventario/matriz_coherencia.py` desde [coherencia_motores.json](coherencia_motores.json); no editar a mano. Dos nodos se conectan cuando una magnitud que produce uno (con su unidad) es una que consume el otro. **Coherente no significa probado**: solo las cadenas de la sección «Cadenas probadas» tienen una prueba que las ejecuta.
+Generado por `scripts/inventario/matriz_coherencia.py` desde [coherencia_motores.json](coherencia_motores.json); no editar a mano. Dos nodos se conectan cuando una magnitud que produce uno (con su unidad) es una que consume el otro. **Coherente no significa probado**: una conexión coherente dice que la magnitud y la unidad coinciden; una cadena probada tiene una prueba, ejecutada en CI, que pasa el resultado de un motor al siguiente.
 
 - Motores implementados: 32; con declaración completa: 22; **pendientes de declarar: 10** (`motor-vias`, `motor-columnas`, `motor-topologia`, `motor-gerencia`, `motor-vulnerabilidad-vivienda`, `motor-priorizacion`, `motor-cargas`, `motor-escombros`, `motor-existentes`, `motor-deformacion`). Lo no declarado no genera conexiones: no se infiere nada.
 - Motores futuros (planificados o bloqueados): 5. Nunca se cuentan como funcionando.
@@ -20,7 +20,7 @@ Probadas de extremo a extremo: **1**.
 
 ## Cadenas probadas
 
-- `orquestador -> motor-analisis -> motor-concreto` — prueba: `packages/dag-proyecto/tests/test_motores_reales.py::def test_la_cadena_produce_los_tres_artefactos_con_linaje`
+- `orquestador -> motor-analisis -> motor-concreto` — prueba: `packages/dag-proyecto/tests/test_motores_reales.py::test_la_cadena_recorre_los_tres_motores_en_orden`
 
 ## Conexiones entre nodos implementados
 
@@ -134,7 +134,7 @@ Vía: **endpoint** = ambos lados son campos del contrato HTTP; **adaptador** = e
 
 ## Qué se valida hacia el futuro
 
-- `--verificar` (en CI) falla si el documento está desactualizado, si una evidencia («ruta::texto») ya no existe en el código, si aparece un paquete `motor-*` sin figurar aquí, si un motor con contrato queda «pendiente» o sus endpoints difieren de los del router, o si una cadena probada pierde su prueba.
+- `--verificar` (en CI) falla si el documento está desactualizado, si una evidencia («ruta::texto») ya no existe en el código, si aparece un paquete `motor-*` sin figurar aquí, si un motor con contrato queda «pendiente» o sus endpoints difieren de los del router, o si una cadena probada no apunta a una prueba que el CI ejecuta y que declara esos mismos nodos (`@pytest.mark.cadena`).
 - `--validar-declaracion` revisa la declaración de un motor o dato nuevo antes de añadirlo: magnitudes del vocabulario, accesos y evidencia vigente.
 - `--validar-valores` (y la función `validar_valor`) rechaza datos fuera del dominio físico de su magnitud: negativos donde no cabe, no finitos, por encima del máximo (p. ej. aceleración pico > 2 g, ángulo de fricción > 90°).
 
