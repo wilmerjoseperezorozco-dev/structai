@@ -149,6 +149,8 @@ class ParametrosPavimento:
             invalid.append("factor_proyeccion")
         if invalid:
             raise ValueError("Entradas inválidas (deben ser positivas): " + ", ".join(invalid))
+        if self.factor_proyeccion is not None and (self.periodo_diseno_anios is not None or self.tasa_crecimiento_anual is not None):
+            raise ValueError("factor_proyeccion y n/r son dos fuentes de la misma proyección: informe solo una (#1201)")
         if self.esals_millones == 0:
             tiene_nr = self.periodo_diseno_anios is not None and self.tasa_crecimiento_anual is not None
             if not (tiene_nr or self.factor_proyeccion is not None):
@@ -169,6 +171,7 @@ class ResultadoDisenoPavimento:
     mensaje: str
     restricciones: List[Dict[str, Any]] = field(default_factory=list)
     sugerencias: List[str] = field(default_factory=list)
+    transito: Dict[str, Any] = field(default_factory=dict)      # modo, esals_millones, factor_acumulado (años), fraccion_camiones
 
 
 # ============================================================================
@@ -331,7 +334,10 @@ class DisenadorPavimentos:
         self._validar_entradas(params, errores, sugerencias)
 
         # 2. Determinar ESALs de diseño
-        esals = self._calcular_esals_diseno(params)
+        transito = self.derivar_transito(params)
+        esals = transito["esals_millones"]
+        if transito["modo"] == "esal_declarado" and (params.factor_proyeccion is not None or params.periodo_diseno_anios is not None):
+            sugerencias.append("El ESAL de diseño se declaró directamente: el TPD y la proyección (n, r o factor) no se usaron para calcularlo.")
         esal_min, esal_max = min(self.manual.sn_requerido), max(self.manual.sn_requerido)
         # Por encima de la última fila, usarla subdiseña (#969): es error. Por debajo de la primera, redondear
         # hacia arriba a esa fila es conservador: se diseña con ella y se dice.
@@ -390,6 +396,7 @@ class DisenadorPavimentos:
 
         return ResultadoDisenoPavimento(
             tipo_pavimento=params.tipo_pavimento.value,
+            transito=transito,
             espesor_total=resultado["espesor_total"],
             espesor_rodadura=resultado["espesor_rodadura"],
             espesor_base=resultado["espesor_base"],
@@ -419,10 +426,13 @@ class DisenadorPavimentos:
             sugerencias.append("Para tránsito muy bajo (<50 veh/día), considere el Manual de Bajos Volúmenes de Tránsito (2007)")
 
     def _calcular_esals_diseno(self, params: ParametrosPavimento) -> float:
-        """Calcula ESAL acumulado con n/r explícitos o un factor de proyección."""
+        return self.derivar_transito(params)["esals_millones"]
+
+    def derivar_transito(self, params: ParametrosPavimento) -> Dict[str, Any]:
+        """ESAL acumulado y de dónde salió: declarado, o TPD × 365 × factor acumulado × fracción de camiones (#1201)."""
         # Si el usuario proporcionó ESALs directamente, usarlos
         if params.esals_millones > 0:
-            return params.esals_millones
+            return {"modo": "esal_declarado", "esals_millones": params.esals_millones, "factor_acumulado": None, "fraccion_camiones": None}
 
         # Estimación simplificada: ESALs = TPD * 365 * factor_crecimiento * factor_camiones
         tpd = params.tpd
@@ -435,6 +445,7 @@ class DisenadorPavimentos:
         else:
             factor_camiones = 0.20
 
+        modo = "tpd_y_factor_proyeccion" if params.factor_proyeccion is not None else "tpd_con_n_y_r"
         if params.factor_proyeccion is not None:
             factor_acumulado = params.factor_proyeccion
         elif params.periodo_diseno_anios is not None and params.tasa_crecimiento_anual is not None:
@@ -446,7 +457,7 @@ class DisenadorPavimentos:
         esals = tpd * 365 * factor_acumulado * factor_camiones / 1_000_000
         if esals <= 0:
             raise ValueError("El tránsito acumulado ESAL debe ser mayor que cero")
-        return esals
+        return {"modo": modo, "esals_millones": esals, "factor_acumulado": factor_acumulado, "fraccion_camiones": factor_camiones}
 
     def _calcular_sn(self, esals_millones: float, cbr: float) -> float:
         """Calcula el Número Estructural requerido (SN) por tabla (ábacos

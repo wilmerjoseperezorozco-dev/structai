@@ -57,7 +57,7 @@ class PavimentosRequest(BaseModel):
     cbr_subrasante: float = Field(..., gt=0, allow_inf_nan=False, description="CBR de la subrasante (%)")
     periodo_diseno_anios: Optional[int] = Field(None, gt=0, description="n, años de diseño")
     tasa_crecimiento_anual: Optional[float] = Field(None, ge=0, allow_inf_nan=False, description="r, fracción anual (0.025 = 2,5 %)")
-    factor_proyeccion: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="Factor acumulado alternativo a n/r")
+    factor_proyeccion: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="Factor acumulado (años equivalentes) alternativo a n/r; no se combina con ellos")
     modulo_subrasante: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="MPa")
     ip_subrasante: Optional[float] = None
     temperatura_media: Optional[float] = Field(None, description="°C")
@@ -77,6 +77,9 @@ class PavimentosRequest(BaseModel):
 
     @model_validator(mode="after")
     def validar_fuente_transito(self):
+        if self.factor_proyeccion is not None and (self.periodo_diseno_anios is not None or self.tasa_crecimiento_anual is not None):
+            raise ValueError("factor_proyeccion y periodo_diseno_anios/tasa_crecimiento_anual son dos fuentes de la misma proyección: "
+                             "informe solo una (#1201)")
         if self.esals_millones == 0:
             tiene_nr = self.periodo_diseno_anios is not None and self.tasa_crecimiento_anual is not None
             if not (tiene_nr or self.factor_proyeccion is not None):
@@ -84,10 +87,10 @@ class PavimentosRequest(BaseModel):
                     "ESAL=0 solo es válido como derivación desde TPD si se informa "
                     "periodo_diseno_anios+tasa_crecimiento_anual o factor_proyeccion"
                 )
-        if self.periodo_diseno_anios is not None and self.tasa_crecimiento_anual is None and self.factor_proyeccion is None:
-            raise ValueError("periodo_diseno_anios exige tasa_crecimiento_anual o factor_proyeccion")
-        if self.tasa_crecimiento_anual is not None and self.periodo_diseno_anios is None and self.factor_proyeccion is None:
-            raise ValueError("tasa_crecimiento_anual exige periodo_diseno_anios o factor_proyeccion")
+        if self.periodo_diseno_anios is not None and self.tasa_crecimiento_anual is None:
+            raise ValueError("periodo_diseno_anios exige tasa_crecimiento_anual")
+        if self.tasa_crecimiento_anual is not None and self.periodo_diseno_anios is None:
+            raise ValueError("tasa_crecimiento_anual exige periodo_diseno_anios")
         return self
 
 
