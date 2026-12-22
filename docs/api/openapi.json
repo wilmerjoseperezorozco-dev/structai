@@ -4751,6 +4751,50 @@
       "description": "L/hab/día. Si se provee, omite la tabla normativa y usa este valor directamente (debe sustentarse en datos históricos reales de consumo — Art. 43).",
       "title": "Dotacion Manual"
      },
+     "factor_k1": {
+      "anyOf": [
+       {
+        "maximum": 5.0,
+        "minimum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Día máximo / día promedio, de macromedición o justificado (Art. 47, #1222)",
+      "title": "Factor K1"
+     },
+     "factor_k2": {
+      "anyOf": [
+       {
+        "maximum": 5.0,
+        "minimum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Hora máxima / promedio del día máximo, de macromedición o justificado",
+      "title": "Factor K2"
+     },
+     "origen_factores": {
+      "anyOf": [
+       {
+        "enum": [
+         "macromedicion",
+         "seleccion_justificada"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Obligatorio con factor_k1 y factor_k2",
+      "title": "Origen Factores"
+     },
      "perdidas_pct": {
       "default": 25.0,
       "description": "% de pérdidas técnicas máximas para diseño — tope legal 25% (Res. 0330/2017 Art. 44, Parágrafo)",
@@ -4763,6 +4807,20 @@
       "exclusiveMinimum": 0.0,
       "title": "Poblacion Diseno",
       "type": "integer"
+     },
+     "respaldo_factores": {
+      "anyOf": [
+       {
+        "maxLength": 600,
+        "minLength": 15,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Macromedición: período, cobertura y método. Selección: por qué no hay registros y de dónde sale el valor",
+      "title": "Respaldo Factores"
      },
      "zona_incendio": {
       "$ref": "#/components/schemas/ZonaIncendio",
@@ -4840,6 +4898,28 @@
       ],
       "title": "Origen Dotacion",
       "type": "string"
+     },
+     "origen_factores": {
+      "description": "De dónde salieron K1 y K2. tope_normativo: escenario preliminar (#1222)",
+      "enum": [
+       "tope_normativo",
+       "macromedicion",
+       "seleccion_justificada"
+      ],
+      "title": "Origen Factores",
+      "type": "string"
+     },
+     "respaldo_factores": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "El que declaró el usuario",
+      "title": "Respaldo Factores"
      }
     },
     "required": [
@@ -4852,6 +4932,7 @@
      "fmd",
      "fmh",
      "norma_ref",
+     "origen_factores",
      "origen_dotacion",
      "advertencias"
     ],
@@ -6741,6 +6822,93 @@
     "title": "Cuerpo",
     "type": "object"
    },
+   "CurvaIDFEstacion": {
+    "additionalProperties": false,
+    "description": "Curva IDF de una estación con su procedencia (#1198): I = C1/(D + X0)^C2, D en minutos e I en mm/h.",
+    "properties": {
+     "c1": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "C1",
+      "type": "number"
+     },
+     "c2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 3.0,
+      "title": "C2",
+      "type": "number"
+     },
+     "duracion_max_min": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1440.0,
+      "title": "Duracion Max Min",
+      "type": "number"
+     },
+     "duracion_min_min": {
+      "description": "Menor duración con la que se ajustó la curva",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1440.0,
+      "title": "Duracion Min Min",
+      "type": "number"
+     },
+     "estacion": {
+      "description": "Nombre y código de la estación",
+      "maxLength": 120,
+      "minLength": 3,
+      "title": "Estacion",
+      "type": "string"
+     },
+     "fuente": {
+      "description": "Documento o entidad, con versión o fecha",
+      "maxLength": 240,
+      "minLength": 5,
+      "title": "Fuente",
+      "type": "string"
+     },
+     "metodo_ajuste": {
+      "description": "P. ej. Gumbel, regresión por mínimos cuadrados",
+      "maxLength": 160,
+      "minLength": 3,
+      "title": "Metodo Ajuste",
+      "type": "string"
+     },
+     "periodo_datos": {
+      "description": "P. ej. 1985-2015",
+      "maxLength": 60,
+      "minLength": 4,
+      "title": "Periodo Datos",
+      "type": "string"
+     },
+     "periodo_retorno_anos": {
+      "description": "Al que corresponden C1, X0 y C2",
+      "maximum": 1000.0,
+      "minimum": 2.0,
+      "title": "Periodo Retorno Anos",
+      "type": "integer"
+     },
+     "x0": {
+      "description": "min",
+      "maximum": 500.0,
+      "minimum": 0.0,
+      "title": "X0",
+      "type": "number"
+     }
+    },
+    "required": [
+     "c1",
+     "x0",
+     "c2",
+     "periodo_retorno_anos",
+     "duracion_min_min",
+     "duracion_max_min",
+     "estacion",
+     "periodo_datos",
+     "metodo_ajuste",
+     "fuente"
+    ],
+    "title": "CurvaIDFEstacion",
+    "type": "object"
+   },
    "CvEscalon": {
     "additionalProperties": false,
     "properties": {
@@ -6802,6 +6970,97 @@
      "altura_drenaje_mm"
     ],
     "title": "CvEscalon",
+    "type": "object"
+   },
+   "DatosProyecto": {
+    "additionalProperties": false,
+    "properties": {
+     "codigo_dane": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Codigo Dane"
+     },
+     "departamento": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Departamento"
+     },
+     "ingeniero_nombre": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ingeniero Nombre"
+     },
+     "municipio": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Municipio"
+     },
+     "nombre_prestador": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nombre Prestador"
+     },
+     "nombre_proyecto": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nombre Proyecto"
+     },
+     "version": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Version"
+     }
+    },
+    "title": "DatosProyecto",
     "type": "object"
    },
    "DeflexionEvaluada": {
@@ -14072,6 +14331,17 @@
       "title": "Coeficiente Escorrentia",
       "type": "number"
      },
+     "curva_idf": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CurvaIDFEstacion"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Curva de la estación representativa, con su procedencia. Reemplaza a region_idf (#1198)"
+     },
      "longitud_cauce_m": {
       "description": "Longitud del cauce principal (m)",
       "exclusiveMinimum": 0.0,
@@ -14098,9 +14368,16 @@
       "type": "integer"
      },
      "region_idf": {
-      "description": "Región IDF Colombia: 'caribe', 'andina_norte', 'andina_sur', 'pacifico', 'orinoquia', 'amazonia'",
-      "title": "Region Idf",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo sin curva_idf: curva ilustrativa, no dimensionable. Región IDF Colombia: 'caribe', 'andina_norte', 'andina_sur', 'pacifico', 'orinoquia', 'amazonia'",
+      "title": "Region Idf"
      },
      "tipo_tramo": {
       "anyOf": [
@@ -14119,14 +14396,21 @@
      "area_cuenca_ha",
      "longitud_cauce_m",
      "pendiente_media",
-     "coeficiente_escorrentia",
-     "region_idf"
+     "coeficiente_escorrentia"
     ],
     "title": "HidrologiaRequest",
     "type": "object"
    },
    "HidrologiaResponse": {
     "properties": {
+     "advertencias": {
+      "description": "Todas las que el diseñador debe leer antes de usar el caudal",
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
      "advertencias_tc": {
       "description": "Extrapolación del método de Tc fuera de su rango de calibración (#1090)",
       "items": {
@@ -14179,8 +14463,22 @@
       "description": "Por qué Tc adoptado difiere del calculado (#1091)",
       "title": "Criterio Tc Adoptado"
      },
+     "estado_idf": {
+      "description": "NO_DIMENSIONABLE: curva ilustrativa sin fuente verificable; el caudal no sirve para diseñar. FUENTE_DECLARADA: curva de estación con procedencia completa, declarada por el usuario (#1198)",
+      "enum": [
+       "NO_DIMENSIONABLE",
+       "FUENTE_DECLARADA"
+      ],
+      "title": "Estado Idf",
+      "type": "string"
+     },
      "formula_racional": {
       "title": "Formula Racional",
+      "type": "string"
+     },
+     "fuente_idf": {
+      "description": "Procedencia de la curva usada",
+      "title": "Fuente Idf",
       "type": "string"
      },
      "intensidad_mm_h": {
@@ -14273,6 +14571,9 @@
     "required": [
      "tiempo_concentracion_min",
      "intensidad_mm_h",
+     "estado_idf",
+     "fuente_idf",
+     "advertencias",
      "caudal_diseno_m3s",
      "caudal_diseno_ls",
      "metodo_tc_usado",
@@ -14405,6 +14706,73 @@
      "indice_flexibilidad"
     ],
     "title": "IndicePiso",
+    "type": "object"
+   },
+   "Ingeniero": {
+    "additionalProperties": false,
+    "properties": {
+     "empresa": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Empresa"
+     },
+     "fecha": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fecha"
+     },
+     "matricula": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Matricula"
+     },
+     "nit": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nit"
+     },
+     "nombre": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nombre"
+     }
+    },
+    "title": "Ingeniero",
     "type": "object"
    },
    "IntegridadC13385": {
@@ -16195,6 +16563,123 @@
      "fraccion_masa"
     ],
     "title": "Modo",
+    "type": "object"
+   },
+   "ModulosMemoria": {
+    "additionalProperties": false,
+    "properties": {
+     "ariete": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ArieteRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "bombeo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BombeoRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "caudales": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CaudalesRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "hidraulica": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HazenWilliamsRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "hidrologia": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HidrologiaRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "manning": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ManningRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "poblacion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PoblacionRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ptap": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PTAPRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ptar": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PTARRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sui": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ReporteSUIRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "tarifas": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TarifaRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "title": "ModulosMemoria",
     "type": "object"
    },
    "MomentoAplicado": {
@@ -39525,6 +40010,26 @@
     "title": "SolicitudMedidorPresion",
     "type": "object"
    },
+   "SolicitudMemoria": {
+    "additionalProperties": false,
+    "properties": {
+     "ingeniero": {
+      "$ref": "#/components/schemas/Ingeniero"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/DatosProyecto"
+     },
+     "modulos": {
+      "$ref": "#/components/schemas/ModulosMemoria",
+      "description": "Datos de entrada de cada módulo, los mismos de su endpoint"
+     }
+    },
+    "required": [
+     "modulos"
+    ],
+    "title": "SolicitudMemoria",
+    "type": "object"
+   },
    "SolicitudMetodoFuerzas": {
     "additionalProperties": false,
     "properties": {
@@ -55936,15 +56441,13 @@
   },
   "/aquai/reporte/memoria": {
    "post": {
-    "description": "Body: {\"meta\": {...datos del proyecto...}, \"modulos\": {...resultados calculados...}, \"ingeniero\": {...}}\nVer packages/motor-aquai/src/pdf_memoria.py para el detalle de campos esperados.",
+    "description": "Recibe los DATOS DE ENTRADA de cada módulo (los mismos de su endpoint), los calcula con el motor y escribe la memoria.\nNo acepta resultados ya calculados: lo que imprime la memoria es siempre lo que da el motor con esas entradas (#1199).",
     "operationId": "endpoint_memoria_pdf_aquai_reporte_memoria_post",
     "requestBody": {
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
-        "title": "Payload",
-        "type": "object"
+        "$ref": "#/components/schemas/SolicitudMemoria"
        }
       }
      },
@@ -63696,15 +64199,13 @@
   },
   "/v1/aquai/reporte/memoria": {
    "post": {
-    "description": "Body: {\"meta\": {...datos del proyecto...}, \"modulos\": {...resultados calculados...}, \"ingeniero\": {...}}\nVer packages/motor-aquai/src/pdf_memoria.py para el detalle de campos esperados.",
+    "description": "Recibe los DATOS DE ENTRADA de cada módulo (los mismos de su endpoint), los calcula con el motor y escribe la memoria.\nNo acepta resultados ya calculados: lo que imprime la memoria es siempre lo que da el motor con esas entradas (#1199).",
     "operationId": "endpoint_memoria_pdf_v1_aquai_reporte_memoria_post",
     "requestBody": {
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
-        "title": "Payload",
-        "type": "object"
+        "$ref": "#/components/schemas/SolicitudMemoria"
        }
       }
      },

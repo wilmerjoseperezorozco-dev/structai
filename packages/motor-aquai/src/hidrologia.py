@@ -108,6 +108,16 @@ def _intensidad_idf(region: str, TR: int, Tc_min: float) -> tuple[float, dict]:
     return round(I, 2), {"TR_usado": TR_usar, "a": a, "b": b, "n": n, "formula": f"I = {a} / (Tc^{n} + {b})"}
 
 
+def _intensidad_estacion(c, Tc_min: float) -> tuple[float, dict]:
+    """I = C1/(D + X0)^C2 con la curva declarada; no extrapola fuera de las duraciones con las que se ajustó."""
+    if not c.duracion_min_min <= Tc_min <= c.duracion_max_min:
+        raise ValueError(f"Tc = {Tc_min:.1f} min está fuera de las duraciones de la curva ({c.duracion_min_min:g} a "
+                         f"{c.duracion_max_min:g} min): no se extrapola")
+    i = c.c1 / (Tc_min + c.x0) ** c.c2
+    return round(i, 2), {"TR_usado": c.periodo_retorno_anos, "c1": c.c1, "x0": c.x0, "c2": c.c2,
+                         "formula": f"I = {c.c1:g} / (D + {c.x0:g})^{c.c2:g}"}
+
+
 # ── Motor principal ───────────────────────────────────────────────────────────
 
 def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
@@ -116,16 +126,23 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
     S     = req.pendiente_media   # m/m
     TR    = req.periodo_retorno
     C     = req.coeficiente_escorrentia
-    region = req.region_idf.lower().replace(" ", "_")
+    curva = req.curva_idf
+    if (curva is None) == (req.region_idf is None):
+        raise ValueError("Declare la curva de la estación (curva_idf) o una región ilustrativa (region_idf), no ambas ni ninguna")
+    region = req.region_idf.lower().replace(" ", "_") if curva is None else ""
 
-    if not req.acepta_idf_referencial:
+    if curva is not None:
+        if curva.periodo_retorno_anos != TR:
+            raise ValueError(f"La curva declarada es para {curva.periodo_retorno_anos} años y se pidió un período de retorno de "
+                             f"{TR}: use los coeficientes de {TR} años")
+    elif not req.acepta_idf_referencial:
         raise ValueError(
             "Las curvas IDF embebidas son de referencia/ilustrativas, sin cita verificable a un estudio "
             "IDEAM/UNGRD; el diseño pluvial requiere curvas IDF de la estación representativa (Res. 0330/2017 Art. 135). "
             "Use la curva oficial o ponga acepta_idf_referencial=True para reconocer que el resultado "
             "NO es dimensionable."
         )
-    if req.periodo_retorno > max(PERIODOS_RETORNO_DISPONIBLES):
+    if curva is None and req.periodo_retorno > max(PERIODOS_RETORNO_DISPONIBLES):
         raise ValueError(
             f"Período de retorno {req.periodo_retorno} años excede el máximo tabulado "
             f"({max(PERIODOS_RETORNO_DISPONIBLES)} años): no se extrapola en silencio."
@@ -180,7 +197,7 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
                    if Tc_calculado < TC_MINIMO_ADOPTADO_MIN else None)
 
     # 2. Intensidad de diseño
-    I, params_idf = _intensidad_idf(region, TR, Tc)
+    I, params_idf = _intensidad_idf(region, TR, Tc) if curva is None else _intensidad_estacion(curva, Tc)
     TR_aplicado = params_idf["TR_usado"]
     criterio_tr = (None if TR_aplicado == TR else
                    f"TR solicitado {TR} años no está tabulado: se aplica la curva de {TR_aplicado} años "
@@ -200,7 +217,10 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
     sensibilidad = {}
     for clave, tc_min in (("tc_3_min", 3.0), ("tc_10_min", 10.0)):
         tc_s = max(Tc_calculado, tc_min)
-        i_s, _ = _intensidad_idf(region, TR, tc_s)
+        if curva is not None and not curva.duracion_min_min <= tc_s <= curva.duracion_max_min:
+            adv_tc.append(f"Sensibilidad del Art. 135 con Tc = {tc_s:g} min no evaluada: queda fuera de las duraciones de la curva.")
+            continue
+        i_s, _ = _intensidad_idf(region, TR, tc_s) if curva is None else _intensidad_estacion(curva, tc_s)
         q_s = (C * i_s * A_ha) / 360.0
         sensibilidad[clave] = {"tc_min": round(tc_s, 2), "intensidad_mm_h": i_s, "caudal_m3s": round(q_s, 5),
                                "variacion_caudal_pct": round((q_s / Q_m3s - 1.0) * 100.0, 2)}
@@ -209,6 +229,19 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
     v_tr = verificar_periodo_retorno(TR, req.tipo_tramo)          # #742: siempre presente, «no_evaluado» sin tramo
     verificaciones.append(v_tr)
     conformidad_tr = {"cumple": "cumple", "no_cumple": "no_cumple"}.get(v_tr.estado, "no_evaluada")
+
+    if curva is None:
+        estado_idf = "NO_DIMENSIONABLE"
+        fuente_idf = f"Curva ilustrativa de la región {region}, sin estación, período de datos ni fuente verificable"
+        adv_idf = ["NO DIMENSIONABLE: se usó una curva IDF ilustrativa sin fuente verificable. El caudal no sirve para diseñar; "
+                   "use la curva de la estación representativa (Res. 0330/2017, Art. 135)."]
+    else:
+        estado_idf = "FUENTE_DECLARADA"
+        fuente_idf = (f"Estación {curva.estacion}; datos {curva.periodo_datos}; ajuste: {curva.metodo_ajuste}; {curva.fuente}; "
+                      f"válida de {curva.duracion_min_min:g} a {curva.duracion_max_min:g} min")
+        adv_idf = ["La procedencia de la curva IDF la declaró el usuario; StructAI no la comprobó contra la fuente."]
+    advertencias = adv_idf + ([advertencia_cuenca] if advertencia_cuenca else []) + adv_tc
+    advertencias += [x for x in (criterio_tc, criterio_tr) if x]
 
     nota_region = NOTAS_REGIONALES.get(region, "")
     if advertencia_cuenca:
@@ -225,6 +258,9 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
         conformidad_periodo_retorno=conformidad_tr,
         periodo_retorno_aplicado_anos=TR_aplicado,
         criterio_periodo_retorno=criterio_tr,
+        estado_idf=estado_idf,
+        fuente_idf=fuente_idf,
+        advertencias=advertencias,
         caudal_diseno_m3s=round(Q_m3s, 5),
         caudal_diseno_ls=round(Q_ls, 2),
         metodo_tc_usado=metodo_usado,
