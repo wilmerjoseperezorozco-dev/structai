@@ -40,6 +40,36 @@ def test_evento_de_tanque_vacio_activa_borde_y_se_declara():
     assert r.valor["completo"] is False and r.en_borde_dominio is True and r.valor["eventos"]
 
 
+_TANQUE = dict(id="T", cota_fondo_m=40.0, area_m2=10.0, nivel_inicial_m=1.0, nivel_min_m=0.5, nivel_max_m=10.0)
+_NODOS = [dict(id="T", cota_m=40.0), dict(id="N", cota_m=30.0, demanda_m3s=0.05)]
+
+
+@pytest.mark.parametrize("caso", ["vacio", "lleno"])
+def test_periodo_truncado_no_afirma_cumplimiento(caso):
+    """#967: límites holgados en el tramo simulado y un evento antes del final: 'cumple' no puede ser True."""
+    if caso == "vacio":
+        kw = dict(nodos=_NODOS, tanques=[_TANQUE])
+    else:                                               # un embalse 20 m más alto llena el tanque
+        kw = dict(nodos=[*_NODOS[:1], {**_NODOS[1], "demanda_m3s": 0.001}, dict(id="E", cota_m=60.0, carga_fija_m=61.0)],
+                  tramos=[dict(id="p", desde="T", hasta="N", longitud_m=500.0, diametro_m=0.2, c_hw=130.0),
+                          dict(id="q", desde="E", hasta="T", longitud_m=500.0, diametro_m=0.2, c_hw=130.0)],
+                  tanques=[{**_TANQUE, "nivel_max_m": 1.5}])
+    r = periodo_extendido_contrato(_s(**kw, paso_s=60.0, n_pasos=20, presion_min_m=0.0, velocidad_max_ms=20.0))
+    assert r.valor["completo"] is False and r.valor["eventos"]
+    assert r.valor["cumple_tramo_simulado"] is True and r.valor["cumple"] is None
+    assert any("periodo completo" in x for x in r.advertencias)
+
+
+def test_periodo_truncado_con_incumplimiento_si_niega():
+    r = periodo_extendido_contrato(_s(nodos=_NODOS, tanques=[_TANQUE], paso_s=60.0, n_pasos=20, presion_min_m=400.0))
+    assert r.valor["completo"] is False and r.valor["cumple"] is False and r.valor["cumple_tramo_simulado"] is False
+
+
+def test_periodo_completo_conserva_el_veredicto():
+    r = periodo_extendido_contrato(_s(presion_min_m=0.0))
+    assert r.valor["completo"] is True and r.valor["cumple"] is True and r.advertencias == []
+
+
 def test_tanque_cerca_de_su_limite_activa_borde():
     r = periodo_extendido_contrato(_s(tanques=[dict(id="T", cota_fondo_m=40.0, area_m2=100.0, nivel_inicial_m=5.0,
                                                     nivel_min_m=0.5, nivel_max_m=5.2)]))

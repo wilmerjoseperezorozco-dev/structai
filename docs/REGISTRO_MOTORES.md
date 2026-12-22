@@ -21,7 +21,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `licuacion` | `motor-licuacion` | ? | ? | sí | no | 74 / 8 | sí | POST /licuacion/spt |
 | `orquestador_api` | `orquestador` | ? | ? | sí | ? | 305 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto, POST /orquestador/edificio-3d/diseno, POST /orquestador/edificio-3d/cimentacion, POST /orquestador/portico-por-pisos, POST /orquestador/portico-punta-a-punta |
 | `pilotes` | `motor-pilotes` | ? | ? | sí | ? | 76 / 5 | sí | POST /pilotes/capacidad, POST /pilotes/asentamiento |
-| `redes` | `motor-redes` | sí | sí | sí | no | 112 / 11 | sí | POST /redes/permanente, POST /redes/periodo, POST /redes/ariete |
+| `redes` | `motor-redes` | sí | sí | sí | no | 115 / 11 | sí | POST /redes/permanente, POST /redes/periodo, POST /redes/ariete |
 | `topovia` | `motor-topovia` | ? | ? | no | ? | 40 / 11 | sí | POST /topovia/poligonal-cerrada, POST /topovia/volumenes, POST /topovia/curva-circular |
 | `viento` | `motor-viento` | ? | ? | sí | ? | 36 / 5 | sí | POST /viento/presiones-componentes |
 
