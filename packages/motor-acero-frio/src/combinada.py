@@ -5,20 +5,20 @@ evalúan con ese término nulo, y la función lo deja explícito en su nombre (u
 """
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
+from .numeros import es_finito
 
 PHI_T_COMBINADA = 0.95      # F.4.3.5.1.1
 UMBRAL_EC6 = 0.15           # F.4.3.5-6
 
 
 def _no_neg(nombre: str, v: float, norma: str) -> None:
-    if not (v >= 0 and math.isfinite(v)):
+    if not (v >= 0 and es_finito(v)):
         raise ValueError(f"{nombre} = {v} inválido: use la magnitud de la solicitación ({norma}).")
 
 
 def _pos(nombre: str, v: float, norma: str) -> None:
-    if not (v > 0 and math.isfinite(v)):
+    if not (v > 0 and es_finito(v)):
         raise ValueError(f"{nombre} = {v} inválido: debe ser positivo ({norma}).")
 
 
@@ -37,7 +37,7 @@ def coeficiente_cm(M1_sobre_M2: float | None, *, traslacion_nudos: bool, carga_t
         if carga_transversal not in valores:
             raise ValueError("carga_transversal debe ser 'extremos_restringidos' o 'extremos_libres' (F.4.3.5.2.1 c).")
         return valores[carga_transversal]
-    if M1_sobre_M2 is None or not (math.isfinite(M1_sobre_M2) and -1.0 <= M1_sobre_M2 <= 1.0):
+    if M1_sobre_M2 is None or not (es_finito(M1_sobre_M2) and -1.0 <= M1_sobre_M2 <= 1.0):
         raise ValueError(f"M1/M2 = {M1_sobre_M2} inválido: debe estar en [−1, 1] (F.4.3.5-11).")
     return 0.6 - 0.4 * M1_sobre_M2
 

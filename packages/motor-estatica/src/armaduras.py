@@ -14,7 +14,7 @@ import numpy as np
 from .schemas import (Abstencion, BarraNulaInspeccion, Determinacion, FuerzaBarra, FuerzaCorte, ReaccionNudo, SeccionArmadura,
                       SolicitudArmadura, ValorArmadura)
 from contrato_motor.equilibrio import equilibrio_2d  # noqa: E402  (schemas pone contrato-motor en sys.path)
-from .cuerpos import TOL_RANGO, TOL_RESIDUO, _u  # noqa: E402
+from .cuerpos import TOL_RANGO, TOL_RESIDUO, _u, sensibilidad  # noqa: E402
 
 
 def resolver(sol: SolicitudArmadura) -> tuple[ValorArmadura, float]:
@@ -69,7 +69,6 @@ def resolver(sol: SolicitudArmadura) -> tuple[ValorArmadura, float]:
     nunk = A.shape[1]
     sv = np.linalg.svd(A, compute_uv=False)
     rango = int(np.sum(sv > TOL_RANGO * sv.max()))
-    cond = float(sv.max() / sv[rango - 1]) if rango else math.inf
     m, r, j = len(sol.barras), len(meta_r), nn
     pasos = [f"DCL: {j} nudos, {m} barras, {r} reacciones. Cada nudo: ΣFx = 0 y ΣFy = 0.",
              f"Incógnitas m + r = {m} + {r} = {nunk}; ecuaciones 2j = {neq}; rango de la matriz = {rango}."]
@@ -85,7 +84,7 @@ def resolver(sol: SolicitudArmadura) -> tuple[ValorArmadura, float]:
             abstencion=Abstencion(regla="mecanismo", motivo=expl,
                                   que_hacer="Triangule la armadura (cada panel con su diagonal) y restrinja los tres "
                                             "movimientos de cuerpo rígido con apoyos no concurrentes."),
-            pasos=pasos), cond
+            pasos=pasos), 0.0
     if nunk > neq:
         expl = (f"Hiperestática de grado {grado}: m + r = {nunk} > 2j = {neq}. La fuerza en las barras redundantes "
                 "depende de su rigidez axial (EA).")
@@ -96,7 +95,7 @@ def resolver(sol: SolicitudArmadura) -> tuple[ValorArmadura, float]:
             abstencion=Abstencion(regla="hiperestatica", motivo=expl,
                                   que_hacer="Quite las barras o apoyos redundantes si sobran, o resuélvala con rigidez "
                                             "(elementos biarticulados, #1240)."),
-            pasos=pasos), cond
+            pasos=pasos), 0.0
 
     x = np.linalg.solve(A, b)
     escala = max(float(np.abs(b).max()), 1e-12)
@@ -137,7 +136,7 @@ def resolver(sol: SolicitudArmadura) -> tuple[ValorArmadura, float]:
                                     rango_matriz_equilibrio=rango, grado_hiperestaticidad=0,
                                     explicacion="Isostática: m + r = 2j y la matriz de equilibrio tiene rango completo."),
         barras=barras, reacciones=reacciones, barras_fuerza_nula=nulas, fuerza_nula_por_inspeccion=insp,
-        seccion=seccion, equilibrio=eq, residuo_nudos_max=res, pasos=pasos), cond
+        seccion=seccion, equilibrio=eq, residuo_nudos_max=res, pasos=pasos), sensibilidad(A)
 
 
 def _colineales(e1: np.ndarray, e2: np.ndarray) -> bool:
