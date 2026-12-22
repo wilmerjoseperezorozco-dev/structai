@@ -10,7 +10,7 @@
 [![CI](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 ![Motores](https://img.shields.io/badge/motores%20catalogados-32-b45309)
-![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-2%20973-15803d)
+![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-2%20983-15803d)
 ![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-94-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
@@ -141,7 +141,7 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Vulnerabilidad de vivienda](packages/motor-vulnerabilidad-vivienda/README.md) | NSR-10 Título E; AIS (2004), manual de evaluación de vivienda | 3 | sí | 18 | con endpoint |
 | [Priorización de vivienda](packages/motor-priorizacion/README.md) | Sin norma que fije el método (literatura de carteras de reforzamiento) | 2 | sí | 44 | con endpoint |
 | [Escombros y plantas de trituración](packages/motor-escombros/README.md) | Res. 0472 de 2017 modificada por la Res. 1257 de 2021; Ley 1968 de 2019 (asbesto) | 2 | sí | 11 | con endpoint |
-| [Estática (cuerpos rígidos, armaduras, cables, secciones y fricción)](packages/motor-estatica/README.md) | Estática de cuerpos rígidos (ΣF = 0, ΣM = 0, plano y espacio); método de las secciones y de los nudos (planos y espaciales); teorema general del cable; ejes paralelos; fricción de Coulomb | 7 | sí | 52 | con endpoint |
+| [Estática (cuerpos rígidos, armaduras, cables, secciones y fricción)](packages/motor-estatica/README.md) | Estática de cuerpos rígidos (ΣF = 0, ΣM = 0, plano y espacio); método de las secciones y de los nudos (planos y espaciales); teorema general del cable; ejes paralelos; fricción de Coulomb | 7 | sí | 62 | con endpoint |
 | [Dinámica estructural (1 GDL)](packages/motor-dinamica/README.md) | Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel, Newmark; fundamento del espectro NSR-10 A.2 y del análisis modal; NSR-10 A.2.6 (A.2.6-1 a A.2.6-6) para la comparación del espectro | 7 | sí | 38 | con endpoint |
 | [Mecánica de fluidos (hidrostática, energía, tuberías, medidores y similitud)](packages/motor-fluidos/README.md) | Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁); IAPWS SR6-08(2011), SR1-86(1992) y R1-76(2014); Teorema π de Buckingham; similitud de Froude y Reynolds; Darcy-Weisbach, Colebrook-White, Swamee-Jain, Hazen-Williams; Torricelli, Francis y Cipolletti; Arquímedes y metacentro (GM = KB + BM − KG), equilibrio relativo en tanques acelerados | 19 | sí | 39 | con endpoint |
 | [Mecánica de suelos (fases, esfuerzos, flujo, empujes, consolidación y resistencia)](packages/motor-suelos/README.md) | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi); Darcy, ecuación de Laplace y levantamiento de Terzaghi; Rankine, Coulomb, Jaky y Mononobe-Okabe; Consolidación de Terzaghi, Skempton y Mohr-Coulomb | 10 | sí | 39 | con endpoint |
