@@ -496,8 +496,12 @@ class IndiceLocal:
 
     # -- RPC equivalentes ----------------------------------------------------------------------------------------------
     def search_knowledge(self, query_embedding, query_text: str, p_norma: Optional[str] = None, match_count: int = 8,
-                         rrf_k: int = 60, p_motor: Optional[str] = None) -> list[Fila]:
+                         rrf_k: int = 60, p_motor: Optional[str] = None, excluir_normas: tuple[str, ...] = ()) -> list[Fila]:
+        """excluir_normas: normas municipales que no aplican a esta pregunta (alcance_territorial.py). Se quitan antes de
+        ordenar, así el resultado es idéntico al de un corpus que no las tuviera."""
         mascara = self._filtro(COLOMBIA, p_norma, p_motor)
+        if excluir_normas:
+            mascara &= np.array([x not in excluir_normas for x in self.normas], dtype=bool)
         q = np.asarray(query_embedding, dtype=np.float32)
         sem = self._semantica(q, mascara, 300)
         lex = self._lexica(consulta_or_colombia(query_text or ""), mascara, 300)
