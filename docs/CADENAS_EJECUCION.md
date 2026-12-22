@@ -2,7 +2,7 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,076 módulos, 5,341 funciones (sin pruebas).
+- Código analizado: 1,076 módulos, 5,342 funciones (sin pruebas).
 - Puntos de entrada: 227 endpoints y 485 pipelines fuera de línea.
 - **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 144** (18 endpoints, 126 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
