@@ -31,7 +31,7 @@ Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe
 | GET | `/aquai/hidrologia/estaciones-ideam` | — | EstacionesIdeamResponse | Estaciones IDEAM cercanas al proyecto (dato real de referencia) |
 | GET | `/aquai/hidrologia/precipitacion-ideam` | — | PrecipitacionIdeamResponse | Observaciones recientes de precipitación IDEAM (dato real, sin validar) |
 | POST | `/aquai/poblacion` | PoblacionRequest | PoblacionResponse | Proyección de población de diseño |
-| POST | `/aquai/reporte/memoria` | — | archivo application/pdf | Generar memoria de cálculo en PDF |
+| POST | `/aquai/reporte/memoria` | SolicitudMemoria | archivo application/pdf | Generar memoria de cálculo en PDF |
 | GET | `/aquai/salud` | — | SaludAquAI | Salud |
 | POST | `/aquai/saneamiento/lagunas` | SolicitudLagunas | ResultadoLagunas | Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330) |
 | POST | `/aquai/saneamiento/ptap` | PTAPRequest | ResultadoPTAP | Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`) |
