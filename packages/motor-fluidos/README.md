@@ -4,15 +4,15 @@
 
 ## Mecánica de fluidos (hidrostática, energía, tuberías, medidores y similitud)
 
-Fundamento de fluidos (#1242 F1): presión absoluta y manométrica en un líquido en reposo, fuerza y centro de presión sobre una compuerta rectangular vertical, presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad, y fuerza de pared por cantidad de movimiento 1D; cada respuesta trae su verificación por otro camino (integral de Gauss–Legendre, cargas sumadas término a término o flujos de entrada y salida). Hidrostática completa (#1242 F1): manómetros de varios fluidos (verificados por el recorrido inverso), fuerza y centro de presión sobre placas inclinadas rectangulares, circulares y triangulares (verificados por integración por franjas), compuertas de arco circular (proyecciones en forma cerrada contra la integral de la presión), flotación y metacentro de cajones (GM contra el brazo adrizante exacto a 1°), aceleración lineal y rotación de tanques (con conservación del volumen) y fuerza de anclaje de codos y reducciones en 2D (verificada en ejes girados). Tuberías y medidores (#1242 F2): pérdida, caudal o diámetro por Darcy-Weisbach con flujo laminar o Colebrook-White (verificado con la solución cerrada por la omega de Wright o con el perfil de Poiseuille) y pérdidas menores, comparado con Hazen-Williams; Venturi, boquilla, placa de orificio, orificio de pared, vertederos rectangular, triangular y Cipolletti, y compuerta de fondo con fuerza y chequeo de ahogamiento. Propiedades del agua por temperatura con las formulaciones de IAPWS, grupos adimensionales por el teorema π (exponentes exactos) y escalas modelo–prototipo por Froude o Reynolds (#1242 F3).
+Fundamento de fluidos (#1242 F1): presión absoluta y manométrica en un líquido en reposo, fuerza y centro de presión sobre una compuerta rectangular vertical, presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad, y fuerza de pared por cantidad de movimiento 1D; cada respuesta trae su verificación por otro camino (integral de Gauss–Legendre, cargas sumadas término a término o flujos de entrada y salida). Hidrostática completa (#1242 F1): manómetros de varios fluidos (verificados por el recorrido inverso), fuerza y centro de presión sobre placas inclinadas rectangulares, circulares y triangulares (verificados por integración por franjas), compuertas de arco circular (proyecciones en forma cerrada contra la integral de la presión), flotación y metacentro de cajones (GM contra el brazo adrizante exacto a 1°), aceleración lineal y rotación de tanques (con conservación del volumen) fuerza de anclaje de codos y reducciones en 2D (verificada en ejes girados) y fuerza y potencia de chorros libres sobre placas y álabes fijos o móviles (verificada por energía en ejes fijos). Tuberías y medidores (#1242 F2): pérdida, caudal o diámetro por Darcy-Weisbach con flujo laminar o Colebrook-White (verificado con la solución cerrada por la omega de Wright o con el perfil de Poiseuille) y pérdidas menores, comparado con Hazen-Williams; Venturi, boquilla, placa de orificio, orificio de pared, vertederos rectangular, triangular y Cipolletti, y compuerta de fondo con fuerza y chequeo de ahogamiento. Propiedades del agua por temperatura con las formulaciones de IAPWS, grupos adimensionales por el teorema π (exponentes exactos) y escalas modelo–prototipo por Froude o Reynolds (#1242 F3).
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁); IAPWS SR6-08(2011), SR1-86(1992) y R1-76(2014); Teorema π de Buckingham; similitud de Froude y Reynolds; Darcy-Weisbach, Colebrook-White, Swamee-Jain, Hazen-Williams; Torricelli, Francis y Cipolletti; Arquímedes y metacentro (GM = KB + BM − KG), equilibrio relativo en tanques acelerados |
-| Endpoints | 18 (18 con salida declarada) |
+| Endpoints | 19 (19 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 31 funciones en 4 archivos |
+| Pruebas del paquete | 39 funciones en 5 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -23,6 +23,7 @@ Fundamento de fluidos (#1242 F1): presión absoluta y manométrica en un líquid
 | POST | `/fluidos/aceleracion` | SolicitudAceleracion | ResultadoAceleracionMotor | Superficie libre y presión en un tanque con aceleración lineal o rotación, conservando el volumen |
 | POST | `/fluidos/agua` | SolicitudAgua | ResultadoAguaMotor | Densidad, viscosidad, tensión superficial y presión de vapor del agua por temperatura (IAPWS) |
 | POST | `/fluidos/buckingham` | SolicitudBuckingham | ResultadoBuckinghamMotor | Grupos adimensionales por el teorema π, verificados con un cambio de unidades |
+| POST | `/fluidos/chorro` | SolicitudChorro | ResultadoChorroMotor | Fuerza y potencia de un chorro libre sobre una placa o un álabe, fijos o móviles, verificadas por energía |
 | POST | `/fluidos/codo` | SolicitudCodo | ResultadoCodoMotor | Fuerza de anclaje de un codo o reducción por cantidad de movimiento 2D, verificada en ejes girados |
 | POST | `/fluidos/compuerta` | FuerzaHidrostatica | ResultadoCompuertaMotor | Fuerza hidrostática y centro de presión sobre una compuerta rectangular vertical |
 | POST | `/fluidos/compuerta-fondo` | SolicitudCompuertaFondo | ResultadoCompuertaFondoMotor | Caudal y fuerza en una compuerta de fondo con descarga libre, con chequeo de ahogamiento |
@@ -44,7 +45,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 ### Límites conocidos
 
 - Líquido de densidad uniforme, estacionario e incompresible; placas planas rectangulares, circulares o triangulares y arcos circulares; flotación solo de cajones prismáticos con KG declarado y estabilidad inicial; sin bombas ni turbinas.
-- Aceleración rígida sin descubrir el fondo; el codo usa velocidades uniformes (β = 1). Las propiedades por temperatura son solo de agua pura entre 0,01 y 99 °C a presión atmosférica; de otro líquido, ρ y μ se declaran con su fuente. Similitud sin distorsión vertical; el teorema π no dice si falta una variable.
+- Aceleración rígida sin descubrir el fondo; el codo usa velocidades uniformes (β = 1); el chorro, un álabe de una sola salida y movimiento en la dirección del chorro. Las propiedades por temperatura son solo de agua pura entre 0,01 y 99 °C a presión atmosférica; de otro líquido, ρ y μ se declaran con su fuente. Similitud sin distorsión vertical; el teorema π no dice si falta una variable.
 - En energía y momento, las pérdidas y las fuerzas distintas de la pared las declara el usuario; en tuberías se declaran ε y K, y en medidores el coeficiente, siempre con su fuente. Solo fluidos newtonianos; en transición (Re 2000–4000) usa Colebrook con advertencia. Vertedero y compuerta solo con descarga libre.
 
 ### Cómo correr las pruebas

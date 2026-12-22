@@ -124,7 +124,7 @@ def test_agua_buckingham_y_similitud_f3(cliente):
     r = cliente.post("/fluidos/buckingham", json={"variables": var, "variable_dependiente": "F"})
     assert r.status_code == 200 and r.json()["valor"]["numero_grupos"] == 2
     sim = {"criterio": "froude", "superficie_libre": True, "escala_longitud": 25, "longitud_prototipo_m": 5,
-           "velocidad_prototipo_m_s": 10, "propiedades_prototipo": agua, "propiedades_modelo": agua}
+           "velocidad_prototipo_m_s": 10, "propiedades_prototipo": agua, "propiedades_modelo": agua, "que_longitud": "tirante"}
     r = cliente.post("/fluidos/similitud", json=sim)
     assert r.status_code == 200 and r.json()["valor"]["escala_velocidad"] == pytest.approx(5)
     assert cliente.post("/fluidos/similitud", json={**sim, "criterio": "reynolds"}).status_code == 422
@@ -166,3 +166,13 @@ def test_verificacion_cruzada_con_aquai_y_redes(cliente):
     tr = ariete.simular_ariete(longitud_m=largo, diametro_m=d, celeridad_ms=1000.0, f_darcy=f, caudal_m3s=q,
                                carga_embalse_m=100.0, t_cierre_s=10.0, t_fin_s=0.1)
     assert tr["carga_valvula_inicial_m"] == pytest.approx(100.0 - hf, rel=1e-12)
+
+
+def test_chorro_1324(cliente):
+    agua = {"densidad_kg_m3": 1000, "viscosidad_dinamica_pa_s": 0.001, "fuente_propiedades": "agua 20 °C"}
+    c = {"propiedades": agua, "solido": "alabe", "diametro_chorro_m": 0.05, "velocidad_chorro_m_s": 20,
+         "velocidad_solido_m_s": 10, "serie": True, "angulo_desvio_grados": 180, "relacion_velocidad_salida": 1}
+    r = cliente.post("/fluidos/chorro", json=c)
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["rendimiento"] == pytest.approx(1)
+    assert cliente.post("/fluidos/chorro", json={**c, "velocidad_solido_m_s": 25}).status_code == 422

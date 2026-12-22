@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from .numeros import es_finito
 
 N_MIN_MM = 19.0            # F.4.3.3.4.1: longitud de apoyo mínima
 H_T_MAX = 200.0            # Tabla F.4.3.3-2
@@ -51,7 +52,7 @@ class CoeficientesArrugamiento:
     def __post_init__(self) -> None:
         for nombre in ("C", "CR", "CN", "Ch", "R_t_max"):
             v = getattr(self, nombre)
-            if not (v >= 0 and math.isfinite(v)):
+            if not (v >= 0 and es_finito(v)):
                 raise ValueError(f"{nombre} = {v} inválido (Tabla F.4.3.3-2).")
         if not self.C > 0:
             raise ValueError("C debe ser positivo (Tabla F.4.3.3-2).")
@@ -73,7 +74,7 @@ def alfa_voladizo(Lo: float, h: float, t: float) -> float:
     """α de F.4.3.3-58 para carga de extremo sobre una aleta con voladizo. Vale 1 fuera de 0,5 ≤ Lo/h ≤ 1,5 o con
     h/t > 154 (F.4.3.3.4.1)."""
     for nombre, v in (("Lo", Lo), ("h", h), ("t", t)):
-        if not (v > 0 and math.isfinite(v)):
+        if not (v > 0 and es_finito(v)):
             raise ValueError(f"{nombre} = {v} inválido (F.4.3.3-58).")
     if not (0.5 <= Lo / h <= 1.5) or h / t > 154:
         return 1.0
@@ -89,9 +90,9 @@ def arrugamiento_alma(h: float, t: float, Fy: float, N: float, R: float, coef: C
     valor de carga interior (F.4.3.3.4.1)."""
     norma = "NSR-10 F.4.3.3.4.1"
     for nombre, v in (("h", h), ("t", t), ("Fy", Fy), ("N", N)):
-        if not (v > 0 and math.isfinite(v)):
+        if not (v > 0 and es_finito(v)):
             raise ValueError(f"{nombre} = {v} inválido: debe ser positivo ({norma}).")
-    if not (R >= 0 and math.isfinite(R)):
+    if not (R >= 0 and es_finito(R)):
         raise ValueError(f"R = {R} inválido ({norma}).")
     if theta_grados != 90.0:
         raise ValueError("La Tabla F.4.3.3-2 (C de alma sencilla) exige θ = 90°.")
@@ -114,10 +115,10 @@ def interaccion_flexion_arrugamiento(Pu: float, Mu: float, Pn: float, Mnxo: floa
     """0,91·(P̄/Pn) + M̄/Mnxo ≤ 1,33·φ, φ = 0,90 (F.4.3.3-61), alma sencilla no reforzada. Devuelve la razón respecto
     a 1,33·φ (≤ 1 cumple)."""
     for nombre, v in (("Pu", Pu), ("Mu", Mu)):
-        if not (v >= 0 and math.isfinite(v)):
+        if not (v >= 0 and es_finito(v)):
             raise ValueError(f"{nombre} = {v} inválido: use la magnitud (F.4.3.3-61).")
     for nombre, v in (("Pn", Pn), ("Mnxo", Mnxo)):
-        if not (v > 0 and math.isfinite(v)):
+        if not (v > 0 and es_finito(v)):
             raise ValueError(f"{nombre} = {v} inválido (F.4.3.3-61).")
     return (0.91 * Pu / Pn + Mu / Mnxo) / (1.33 * PHI_INTERACCION)
 
