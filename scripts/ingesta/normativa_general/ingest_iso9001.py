@@ -12,17 +12,20 @@ nunca dé a entender que tiene el contenido normativo completo — ver
 normas_registro.notas_vigencia (codigo='ISO-9001-2015') para el detalle
 de la decisión de alcance.
 
-Uso: python scripts/ingesta/normativa_general/ingest_iso9001.py
+Uso: python scripts/ingesta/normativa_general/ingest_iso9001.py              # simulación: no escribe
+     (con --escribir carga en Supabase)
 """
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import argumentos, conectar, raiz_repo, reemplazar  # noqa: E402
+
+ROOT = raiz_repo(__file__)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from dotenv import load_dotenv
@@ -150,12 +153,8 @@ FICHA_TECNICA = [
 
 
 def main():
-    from sentence_transformers import SentenceTransformer
-    from supabase import create_client
-
-    supabase_url = os.environ["SUPABASE_URL"]
-    supabase_key = os.environ["SUPABASE_SERVICE_KEY"]
-    sb = create_client(supabase_url, supabase_key)
+    args = argumentos(__doc__.strip().splitlines()[0])
+    sb = conectar()
 
     norma_row = sb.table("normas_registro").select("id").eq("codigo", "ISO-9001-2015").execute()
     if not norma_row.data:
@@ -171,23 +170,7 @@ def main():
         "motor": "gerencia",
     } for f in FICHA_TECNICA]
 
-    os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    print("Cargando modelo de embeddings local...")
-    model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
-
-    print("Generando embeddings...")
-    textos = [f"{r['titulo']}. {r['contenido']}" for r in rows]
-    vectores = model.encode(textos, normalize_embeddings=True, show_progress_bar=True)
-    for row, vec in zip(rows, vectores):
-        row["embedding"] = vec.tolist()
-
-    print("Borrando ficha técnica previa de ISO 9001 (idempotente, por norma_id)...")
-    borrado = sb.table("motor_chunks").delete().eq("norma_id", norma_id).execute()
-    print(f"  limpiados {len(borrado.data)} chunks previos")
-
-    print("Subiendo a motor_chunks...")
-    sb.table("motor_chunks").insert(rows).execute()
-    print(f"OK: {len(rows)} chunks de ficha técnica ISO 9001 cargados (motor='gerencia', norma_id={norma_id})")
+    reemplazar(sb, "motor_chunks", "norma_id", rows, args, esperados=[norma_id])
 
 
 if __name__ == "__main__":

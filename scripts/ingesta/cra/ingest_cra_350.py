@@ -15,17 +15,20 @@ Ley 142/1994), con la tarifa 2019 (0.65%, Res. CRA 884/2019) como
 contexto. Ver normas_registro.notas_vigencia (codigo='RES-CRA-350-2022')
 para el detalle completo de esta decisión de alcance.
 
-Uso: python scripts/ingesta/cra/ingest_cra_350.py
+Uso: python scripts/ingesta/cra/ingest_cra_350.py              # simulación: no escribe
+     (con --escribir carga en Supabase)
 """
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import argumentos, conectar, raiz_repo, reemplazar  # noqa: E402
+
+ROOT = raiz_repo(__file__)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from dotenv import load_dotenv
@@ -54,12 +57,8 @@ CHUNK = {
 
 
 def main():
-    from sentence_transformers import SentenceTransformer
-    from supabase import create_client
-
-    supabase_url = os.environ["SUPABASE_URL"]
-    supabase_key = os.environ["SUPABASE_SERVICE_KEY"]
-    sb = create_client(supabase_url, supabase_key)
+    args = argumentos(__doc__.strip().splitlines()[0])
+    sb = conectar()
 
     norma_row = sb.table("normas_registro").select("id").eq("codigo", "RES-CRA-350-2022").execute()
     if not norma_row.data:
@@ -69,19 +68,7 @@ def main():
     row = dict(CHUNK)
     row["norma_id"] = norma_id
 
-    os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    print("Cargando modelo de embeddings local...")
-    model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
-
-    texto = f"{row['titulo']}. {row['contenido']}"
-    vector = model.encode([texto], normalize_embeddings=True)[0]
-    row["embedding"] = vector.tolist()
-
-    borrado = sb.table("motor_chunks").delete().eq("norma_id", norma_id).execute()
-    print(f"Limpiados {len(borrado.data)} chunks previos")
-
-    sb.table("motor_chunks").insert(row).execute()
-    print("OK: 1 chunk cargado en motor_chunks (motor='aquai', RES-CRA-350-2022)")
+    reemplazar(sb, "motor_chunks", "norma_id", [row], args, esperados=[norma_id])
 
 
 if __name__ == "__main__":
