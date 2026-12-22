@@ -58,3 +58,18 @@ def test_divipola_homonimo_sin_departamento_es_none():
     assert divipola.resolver_municipio("san luis") is None                 # Antioquia y Tolima
     assert divipola.resolver_municipio("san luis", "tolima")["departamento"].lower().startswith("tolima")
     assert divipola.resolver_municipio("repelon", "atlantico") is not None
+
+
+def test_sin_divipola_no_se_pierden_los_municipios(monkeypatch):
+    """datos.gov.co caído: se conservan los municipios con el departamento del SGC y solo se intenta una vez."""
+    intentos = []
+
+    def _caido(nombre):
+        intentos.append(nombre)
+        raise RuntimeError("503 Service Unavailable")
+    monkeypatch.setattr(sgc.divipola, "resolver_departamento", _caido)
+    cache = sgc._agrupar([CAND_VALLE, CAND_ATL, TUCHIN])
+    assert {r["departamento"] for v in cache.values() for r in v} == {"Valle del Cauca", "Atlántico", "Córdoba"}
+    assert len(intentos) == 1
+    monkeypatch.setattr(sgc, "_cache", cache)
+    assert sgc.detectar_municipio_en_texto("Candelaria, Atlántico")["aa"] == 0.10
