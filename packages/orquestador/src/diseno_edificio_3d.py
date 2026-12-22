@@ -19,7 +19,7 @@ import importlib
 import itertools
 import math
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Optional
 
@@ -260,6 +260,9 @@ class Modelo:
     meta: list[tuple]                 # por elemento: ("col", piso, i, j) | ("vx"/"vy", nivel, i, j)
     pisos: list                       # sismo3d.Piso (carga vertical D + L)
     pesos: list[float]                # peso sísmico por nivel (D + peso propio [+ 0,25·L en bodegas, #709]), kN
+    peso_base: float                  # mitad inferior de las columnas del primer piso: entra en M (A.4.3), sin nivel (#1049)
+    cm: list[tuple[float, float]]     # centro de masa de cada nivel, nodo maestro del diafragma (A.5.2.1.1, #1050)
+    inercia_m2: list[float]           # radio de giro² de la masa del nivel respecto a su CM (J = m·este valor)
     cargas_d: dict[int, tuple]
     cargas_l: dict[int, tuple]
     w_viga: dict[int, tuple[float, float]]    # elemento viga → (wD, wL) kN/m hacia abajo
@@ -309,6 +312,38 @@ def _area_45(a: float, b: float) -> float:
     return s * s / 4 if a <= b else a * b / 2 - b * b / 4
 
 
+def _masa_nivel(p, xs, ys, piso: int) -> tuple[float, float, float, float]:
+    """(W, x_cm, y_cm, J/m) del nivel `piso`: losa uniforme, vigas en sus ejes y media columna de arriba y de abajo en cada
+    nudo. J con los ejes paralelos: cada parte aporta su inercia propia más W·d² (#1050)."""
+    lx, ly = xs[-1], ys[-1]
+    n = len(p.alturas_piso_m)
+    b, h = (v / 1000 for v in p.vigas_mm[piso])
+    qD, qL = cargas_nivel(p, piso + 1)
+    if p.deposito_o_bodega and piso + 1 < n:            # #709: depósito o bodega, 25 % de la viva de piso (no la cubierta)
+        qD += 0.25 * qL
+    col = lambda s: GAMMA_CONCRETO * math.prod(lados_columna(p, s)) / 1e6 * p.alturas_piso_m[s]  # noqa: E731
+    wc = 0.5 * col(piso) + (0.5 * col(piso + 1) if piso + 1 < n else 0.0)
+    pv = GAMMA_CONCRETO * b * h
+    partes = [(qD * lx * ly, lx / 2, ly / 2, (lx ** 2 + ly ** 2) / 12)]              # (W, x, y, J propia / m)
+    partes += [(pv * lx, lx / 2, y, lx ** 2 / 12) for y in ys] + [(pv * ly, x, ly / 2, ly ** 2 / 12) for x in xs]
+    partes += [(wc, x, y, 0.0) for x in xs for y in ys]
+    W = math.fsum(w for w, *_ in partes)
+    xc, yc = math.fsum(w * x for w, x, _, _ in partes) / W, math.fsum(w * y for w, _, y, _ in partes) / W
+    return W, xc, yc, math.fsum(w * (j + (x - xc) ** 2 + (y - yc) ** 2) for w, x, y, j in partes) / W
+
+
+def _al_centro_de_masa(casos, m) -> list:
+    """Las fuerzas de viento se calculan en el centro geométrico de la planta; el nodo maestro está en el centro de masa.
+    Trasladarlas agrega Mz = (xg − xcm)·Fy − (yg − ycm)·Fx (#1050). Devuelve casos nuevos: varios comparten el mismo
+    diccionario de fuerzas y modificarlo en su sitio sumaría el momento más de una vez."""
+    gx, gy = m.xs[-1] / 2, m.ys[-1] / 2
+
+    def mover(nombre, f):
+        xc, yc = m.cm[int(nombre[1:]) - 1]
+        return f[0], f[1], f[2] + (gx - xc) * f[1] - (gy - yc) * f[0]
+    return [(nom, replace(caso, maestros={k: mover(k, f) for k, f in caso.maestros.items()}), w) for nom, caso, w in casos]
+
+
 def construir_modelo(p: ProyectoEdificio3D) -> Modelo:
     ec = 4700 * math.sqrt(p.fc_mpa) * 1000.0
     gc = ec / (2 * (1 + 0.2))
@@ -316,6 +351,7 @@ def construir_modelo(p: ProyectoEdificio3D) -> Modelo:
     ys = [0.0] + list(itertools.accumulate(p.luces_y_m))
     nodos, els, meta, apoyos, dia = [], [], [], {}, []
     cd, cl, wv = {}, {}, {}
+    masas_nivel = [_masa_nivel(p, xs, ys, piso) for piso in range(len(p.alturas_piso_m))]
     prev = None
     for nv in range(len(p.alturas_piso_m) + 1):
         z = sum(p.alturas_piso_m[:nv])
@@ -357,25 +393,19 @@ def construir_modelo(p: ProyectoEdificio3D) -> Modelo:
                     els.append(_p3.Elemento3D(fila[(i, j)], fila[(i, j + 1)], ec, gc, Av, FI_VIGA * Ivd, FI_VIGA * Ivf, Jv))
                     meta.append(("vy", nv, i, j))
                     cd[k], cl[k], wv[k] = (0.0, 0.0, -wD), (0.0, 0.0, -wL), (wD, wL)
-            dia.append(_p3.Diafragma(f"P{nv}", tuple(fila.values()), xs[-1] / 2, ys[-1] / 2))
+            dia.append(_p3.Diafragma(f"P{nv}", tuple(fila.values()), *masas_nivel[nv - 1][1:3]))
         prev = fila
     lx, ly = xs[-1], ys[-1]
     area = lx * ly
-    n = len(p.alturas_piso_m)
-    nnod = len(xs) * len(ys)
-    long_vigas = len(ys) * lx + len(xs) * ly
     pesos, pisos = [], []
-    for piso in range(n):
-        b, h = (v / 1000 for v in p.vigas_mm[piso])
-        col = lambda s: GAMMA_CONCRETO * math.prod(lados_columna(p, s)) / 1e6 * p.alturas_piso_m[s] * nnod  # noqa: E731
-        qD, qL = cargas_nivel(p, piso + 1)
-        w = qD * area + GAMMA_CONCRETO * b * h * long_vigas + 0.5 * col(piso) + (0.5 * col(piso + 1) if piso + 1 < n else 0.0)
-        if p.deposito_o_bodega and piso + 1 < n:        # #709: depósito o bodega, 25 % de la viva de piso (no la cubierta)
-            w += 0.25 * qL * area
+    for piso, (w, *_) in enumerate(masas_nivel):
+        _, qL = cargas_nivel(p, piso + 1)
         pesos.append(w)
         pisos.append(_s3.Piso(f"P{piso + 1}", p.alturas_piso_m[piso], lx, ly, w + qL * area))
+    base = 0.5 * GAMMA_CONCRETO * math.prod(lados_columna(p, 0)) / 1e6 * p.alturas_piso_m[0] * len(xs) * len(ys)
     mod = _p3.Portico3D(nodos, els, apoyos, dia)
-    return Modelo(mod, xs, ys, meta, pisos, pesos, cd, cl, wv)
+    return Modelo(mod, xs, ys, meta, pisos, pesos, base, [(x, y) for _, x, y, _ in masas_nivel],
+                  [j for *_, j in masas_nivel], cd, cl, wv)
 
 
 # ---------------------------------------------------------------------------------------------------- sismo
@@ -390,18 +420,21 @@ def analisis_sismico(p: ProyectoEdificio3D, m: Modelo) -> dict:
     alturas = tuple(itertools.accumulate(p.alturas_piso_m))
     ta = _gp.periodo_aproximado(alturas[-1], "porticos_concreto")
     cuta = _gp.cu(p.av, fv) * ta
-    masas = [(w / _gp.G, w / _gp.G * (q.dim_x_m**2 + q.dim_y_m**2) / 12) for w, q in zip(m.pesos, m.pisos)]
+    masas = [(w / _gp.G, w / _gp.G * j) for w, j in zip(m.pesos, m.inercia_m2)]
     md = _m3.modos(m.portico, masas)
     tx, ty = _periodos_dir(md)
     r = _gp.r_reducido(p.capacidad)
-    out = {"fa": fa, "fv": fv, "I": I, "Ta_s": ta, "CuTa_s": cuta, "R": r, "W_kn": sum(m.pesos),
+    # #1049: A.4.3 define M como «la masa total de la estructura más…»: el cortante basal usa también la mitad inferior de las
+    # columnas del primer piso, que no pertenece a ningún nivel. A.4.3-2 lo reparte entre los niveles por su propia masa.
+    W = sum(m.pesos) + m.peso_base
+    out = {"fa": fa, "fv": fv, "I": I, "Ta_s": ta, "CuTa_s": cuta, "R": r, "W_kn": W, "W_niveles_kn": sum(m.pesos),
            "periodos_modales_s": md.periodos[:6].tolist()}
     for d, t in (("x", tx), ("y", ty)):
         T = min(t, cuta)
         sa, sa_d = _gp.sa_espectro(T, p.aa, p.av, fa, fv, I), _gp.sa_espectro(T, p.aa, p.av, fa, fv, 1.0)
-        fs = _gp.distribuir_fuerzas(sa * sum(m.pesos), tuple(m.pesos), alturas, T)
-        fs_d = _gp.distribuir_fuerzas(sa_d * sum(m.pesos), tuple(m.pesos), alturas, T)
-        out[d] = {"T_modelo_s": t, "T_s": T, "gobierna_CuTa": t > cuta, "Sa": sa, "Vs_kn": sa * sum(m.pesos),
+        fs = _gp.distribuir_fuerzas(sa * W, tuple(m.pesos), alturas, T)
+        fs_d = _gp.distribuir_fuerzas(sa_d * W, tuple(m.pesos), alturas, T)
+        out[d] = {"T_modelo_s": t, "T_s": T, "gobierna_CuTa": t > cuta, "Sa": sa, "Vs_kn": sa * W,
                   "Fs_kn": list(fs), "Fs_deriva_kn": list(fs_d), "E_kn": [f / r for f in fs], "k": _gp.exponente_k(T)}
     return out
 
@@ -570,7 +603,7 @@ def _casos_viento(p, m: Modelo, sis: Optional[dict] = None):
     info = {"evaluado": True, "V_m_s": v.v_m_s, "exposicion": v.exposicion, "Kz": kz, "Kzt": v.kzt, "Kd": _b6.KD_EDIFICIOS,
             "I": imp, "qh_kpa": qh, "a_m": a, "GCpi": gcpi, "h_m": h, "torsion_bajos": torsion,
             "succion_max_vigas_kn_m": max(max(w.values()) for _, _, w in casos) if techo else 0.0}
-    return casos, info
+    return _al_centro_de_masa(casos, m), info
 
 
 F_TORSION_BAJOS = 0.25    # Fig. B.6.5-7, nota 5: zonas 1T–4T al 25 % de la presión total de diseño
@@ -673,7 +706,7 @@ def _casos_viento_general(p, m: Modelo, sis: Optional[dict]):
             "fuerzas_kn": {"x": rx["fuerzas_kn"], "y": ry["fuerzas_kn"]},
             "cortante_basal_kn": {"x": rx["cortante_basal_kn"], "y": ry["cortante_basal_kn"]},
             "succion_max_vigas_kn_m": succion, "casos_fig_b656": (1, 2, 3, 4) if v.casos_parciales else (1,), "excentricidad_rel": EXC_VIENTO}
-    return casos, info
+    return _al_centro_de_masa(casos, m), info
 
 
 def _extender_viento(nombres, C, es_e, nombres_w):
@@ -1278,7 +1311,9 @@ def memoria(inf: InformeEdificio3D, m: Modelo, nombres_comb: list[str]):
         L(concepto="Peso propio de vigas y columnas", valor=GAMMA_CONCRETO, unidad="kN/m³", referencia="B.3", estado="HIPÓTESIS"),
         L(concepto="Reparto de la losa a las vigas", valor="líneas de rotura a 45°, uniforme equivalente con la misma resultante", estado="HIPÓTESIS"),
         L(concepto="Peso sísmico total W (D + peso propio" + (" + 0,25·L de pisos, depósito o bodega)" if p.deposito_o_bodega else ")"),
-          valor=s["W_kn"], unidad="kN", referencia="A.4.2; Título A, definición de M", estado="CALCULADO"),
+          valor=s["W_kn"], unidad="kN", referencia="A.4.3; Título A, definición de M", estado="CALCULADO"),
+        L(concepto="Peso de los niveles (W sin la mitad inferior de las columnas del primer piso, que carga directo a la base)",
+          valor=s["W_niveles_kn"], unidad="kN", referencia="A.4.3-2/-3, #1049", estado="CALCULADO"),
         L(concepto="Uso como depósito o bodega (25 % de la masa de la carga viva)",
           valor={True: "sí: incluido", False: "no (declarado)", None: "NO declarado: no se incluye"}[p.deposito_o_bodega],
           referencia="Título A, definición de M (#709)", estado="ENTRADA" if p.deposito_o_bodega is not None else "HIPÓTESIS"),

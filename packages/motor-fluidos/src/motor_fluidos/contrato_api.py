@@ -318,16 +318,46 @@ def similitud_contrato(s: SolicitudSimilitud) -> ResultadoSimilitudMotor:
     v = resolver_similitud(s)
     adv = []
     if s.criterio == "froude":
-        if s.escala_longitud > 1 and v.reynolds_modelo < 0.99 * v.reynolds_prototipo:
-            adv.append(f"Froude y Reynolds no se cumplen a la vez: el Re del modelo es {v.reynolds_modelo:.3g} y el del "
-                       f"prototipo {v.reynolds_prototipo:.3g}; la fricción no queda a escala.")
-        if v.reynolds_modelo < 1e4:
-            adv.append("Re del modelo menor que 10⁴: los efectos viscosos pueden falsear la medición.")
+        if v.efectos_viscosos != "a_escala":
+            adv.append(f"Froude y Reynolds no se cumplen a la vez: el Re del modelo ({v.reynolds_modelo:.3g}) es "
+                       f"{100 * v.razon_reynolds:.2g} % del prototipo ({v.reynolds_prototipo:.3g}); la fricción no queda a escala.")
+        if v.efectos_viscosos == "no_evaluados":
+            adv.append("No se declaró un criterio de Reynolds mínimo para este ensayo: la similitud es solo geométrica y de "
+                       "Froude, y no demuestra que los efectos viscosos sean despreciables.")
+        elif v.efectos_viscosos == "criterio_declarado_no_cumple":
+            adv.append(f"DISTORSIÓN VISCOSA: no se alcanza el Re mínimo declarado ({s.reynolds_minimo_modelo:.3g}, "
+                       f"{s.fuente_reynolds_minimo}). No transfiera pérdidas ni fuerzas de fricción al prototipo.")
+        if v.weber_modelo is None:
+            adv.append("Sin tensión superficial no se evaluó Weber: con láminas delgadas el modelo puede no ser representativo.")
+        elif v.weber_modelo < 0.99 * v.weber_prototipo:
+            adv.append(f"Weber no queda a escala ({v.weber_modelo:.3g} en el modelo, {v.weber_prototipo:.3g} en el prototipo): "
+                       "compruebe que la tensión superficial no influya en el ensayo.")
         if not s.superficie_libre:
             adv.append("Sin superficie libre suele gobernar Reynolds, no Froude.")
     elif v.velocidad_modelo_m_s > 10 * s.velocidad_prototipo_m_s:
         adv.append(f"El modelo exige {v.velocidad_modelo_m_s:.3g} m/s: revise que sea realizable y que no cavite.")
     return _env2(ResultadoSimilitudMotor, v, "Similitud de Froude y Reynolds; sin norma",
                  "escalas prototipo/modelo, velocidades en m/s, longitudes en m",
-                 "Froude: λv = √(λg·λ); Reynolds: λv = λν/λ", ["Similitud geométrica completa, sin distorsión vertical."],
+                 "Froude: λv = √(λg·λ); Reynolds: λv = λν/λ", ["Similitud geométrica completa, sin distorsión vertical, incluida la rugosidad.",
+                  "La igualdad del número que gobierna es una condición necesaria, no una prueba de similitud física completa."],
                  adv)
+
+
+# ───────── chorros sobre placas y álabes (#1324) ─────────
+from .chorros import ResultadoChorro, SolicitudChorro, resolver_chorro  # noqa: E402
+
+
+class ResultadoChorroMotor(ResultadoMotor):
+    valor: ResultadoChorro
+
+
+def chorro_contrato(s: SolicitudChorro) -> ResultadoChorroMotor:
+    adv = []
+    if s.relacion_velocidad_salida == 1:
+        adv.append("k = 1: álabe sin fricción; el real tiene k < 1 y recibe algo menos de fuerza y potencia.")
+    if s.serie:
+        adv.append("Serie ideal: supone que siempre hay un álabe recibiendo todo el chorro.")
+    return _env2(ResultadoChorroMotor, resolver_chorro(s), "Cantidad de movimiento en volumen de control (Newton); sin norma",
+                 "fuerzas en N, velocidades en m/s, potencia en W", "ΣF = ṁ(w_salida − w_entrada), con w = V − u",
+                 ["Chorro libre a presión atmosférica, flujo permanente respecto al sólido, sin gravedad ni salpicadura.",
+                  "El sólido se mueve en la dirección del chorro; la placa es lisa."], adv)

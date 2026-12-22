@@ -66,6 +66,8 @@ from .similitud import (  # noqa: E402
     SolicitudSimilitud,
     VariableDimensional,
 )
+from .chorros import SolicitudChorro  # noqa: E402
+from .contrato_api import ResultadoChorroMotor, chorro_contrato  # noqa: E402
 
 __all__ = [
     "Continuidad", "EstadoHidrostatico", "FuerzaHidrostatica", "PropiedadesFluido", "ResultadoCompuertaMotor",
@@ -100,4 +102,5 @@ __all__ = [
     "SolicitudBuckingham",
     "SolicitudSimilitud",
     "VariableDimensional",
+    "ResultadoChorroMotor", "SolicitudChorro", "chorro_contrato",
 ]

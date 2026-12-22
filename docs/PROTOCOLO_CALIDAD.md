@@ -22,6 +22,9 @@ No eran errores de una fórmula aislada. Eran cinco **clases** de error que se r
 | Umami programado pero apagado en producción; `.env.example` con 5 de 31 variables y sin archivo para la web | Configuración no documentada | El código funciona sin las variables | R8 |
 | `motor-apu` y `motor-deformacion` sin `pydantic` declarado (#368) | Dependencia implícita | Funcionaba porque el venv local la tenía | R10 |
 | (2026-12-09, #656) 11 de 20 hipótesis graduadas a motor sin endpoint; 26 de 30 reglas de abstención registradas que ningún código aplicaba, y la portada anunciaba las 30 como activas; 4 routers sin prueba propia | Graduado que no se usa | Cada guarda miraba su capa: el registro verificaba fuentes, el CI de API verificaba rutas, nadie cruzaba registro → código → API | R12, R13, R14, R15 |
+| (2026-12-21, #1325) El gradiente de salida bajo tablestaca salía hasta 7 % corto y el factor de seguridad, optimista; la diferencia entre dos mallas era menor que el error real | Error numérico sin acotar | La guarda comparaba el método consigo mismo; la prueba miraba el caudal, no la magnitud de seguridad | R21 |
+| (2026-12-21, #1324) #1242 se cerró como completo sin chorros ni álabes, que estaban en su alcance | Cierre sin cotejar | Nadie comparó punto por punto el alcance con lo entregado | R20 |
+| (2026-12-21, #1199) La memoria PDF de AquAI buscaba campos que los motores no devuelven: casi todas las celdas salían con «—», y afirmaba una calibración del IDEAM inexistente | Consumidor sin actualizar | La prueba solo miraba que el archivo fuera un PDF | R22 |
 
 ## 2. Reglas
 
@@ -48,6 +51,9 @@ Cada regla dice cómo se verifica. **Auto** = el CI falla si se rompe. **Revisi�
 | **R17** | **Una pieza está terminada solo cuando se puede usar**: motor + endpoint con prueba de router + entrada en el catálogo (`docs/motores.json`) + pantalla web, o el motivo escrito para no tenerla + desplegada. Lo que falte se escribe en el PR como «no terminado: falta X» y queda en un issue abierto. | Revisión. Lista de §3.9. |
 | **R18** | **Ninguna rama vive sola.** Una rama con commits que no están en master tiene PR (borrador vale) o se borra. Un PR abierto más de 30 días sin movimiento se revisa: se cierra con motivo o se rescata. | Revisión mensual (§6), con `git for-each-ref` y `gh pr list`. |
 | **R19** | **Antes de crear, buscar.** Antes de afirmar «no existe» o de escribir un motor, se busca en el repositorio (`git grep`, `docs/MAPA_CAPACIDADES.md`, issues). Lo que se encuentra se reutiliza o se conecta; no se duplica. | Revisión. El 2026-12-16 se afirmó «no hay subrogados» cuando existían desde #275. |
+| **R20** | **Un issue se cierra solo con su alcance cotejado punto por punto.** El PR que dice «Closes #N» lista cada punto del alcance con el endpoint y la prueba que lo cubren. Lo que falte se queda en el issue abierto o pasa a uno nuevo enlazado; no se resume como «completo». | Revisión: casilla de la plantilla del PR. |
+| **R21** | **Un método numérico se valida contra algo que no sea él mismo.** Mallas, series, integraciones e iteraciones se comparan con una solución exacta, publicada o de otro método, **en la magnitud que decide** (el factor de seguridad, no solo el caudal) y en un barrido que incluya los extremos del dominio. Dos mallas del mismo método no acotan el error. El sesgo que quede se corrige hacia el lado seguro y se declara. | Revisión, con el barrido como prueba del paquete (ejemplo: `test_barrido_contra_la_exacta` en `motor-suelos`). |
+| **R22** | **Un informe se arma desde la salida tipada del motor y se prueba leyendo su contenido.** Nada de nombres de campo copiados a mano ni valores por defecto como «—» para un dato que debería existir. El informe calcula con las entradas; no recibe resultados. La prueba extrae el texto y busca los valores. | Revisión (ejemplo: `test_memoria_1199.py` en `motor-aquai`). |
 
 ## 3. Pasos por tipo de cambio
 

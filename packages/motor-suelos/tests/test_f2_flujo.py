@@ -188,3 +188,15 @@ def test_anchos_distintos_contra_malla_fina(d_T, b1, b2, razon):
 def test_dominio_angosto_se_abstiene():
     with pytest.raises(ValueError, match="amplíe los anchos"):
         _barrido(0.5, 0.5, 0.5, 50)
+
+
+@pytest.mark.parametrize("escala", [1e-15, 1e-9, 1e-3])
+def test_permeabilidades_extremas_1326(escala):
+    """#1326: el factor de forma y el gradiente no dependen de multiplicar kx y kz por lo mismo, y el caudal es proporcional."""
+    base = _red(permeabilidad_horizontal_m_s=4e-5, permeabilidad_vertical_m_s=1e-5)
+    v = _red(permeabilidad_horizontal_m_s=4 * escala, permeabilidad_vertical_m_s=escala)
+    assert v.factor_forma == pytest.approx(base.factor_forma, rel=1e-9)
+    assert v.gradiente_salida == pytest.approx(base.gradiente_salida, rel=1e-9) and v.residuo_masa < 1e-6
+    assert v.caudal_m3_s_m == pytest.approx(base.caudal_m3_s_m * escala / 1e-5, rel=1e-9)
+    with pytest.raises(ValidationError):
+        _red(permeabilidad_vertical_m_s=1e-200)
