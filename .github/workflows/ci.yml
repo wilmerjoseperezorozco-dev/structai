@@ -244,6 +244,10 @@ jobs:
         run: python scripts/inventario/matriz_coherencia.py --verificar
       - name: Ficha de cada motor al día (README desde docs/motores.json, #357)
         run: python scripts/inventario/catalogo_motores.py --verificar
+      - name: Carga segura de los scripts de ingesta (#1380)
+        run: |
+          pip install -q pytest
+          python -m pytest -q scripts/ingesta/test_carga_segura.py
       - name: Pruebas del respaldo de Supabase
         run: |
           pip install -q pytest

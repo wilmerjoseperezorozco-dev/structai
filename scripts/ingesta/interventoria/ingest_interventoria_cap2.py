@@ -3,20 +3,23 @@ Carga el Capítulo 2 (Supervisión de Contratos y Convenios) del Manual de
 Interventoría INVIAS a motor_chunks (motor='gerencia'), vinculado a la
 norma que lo adopta (RES-970-2024).
 
-Uso: python scripts/ingesta/interventoria/ingest_interventoria_cap2.py
+Uso: python scripts/ingesta/interventoria/ingest_interventoria_cap2.py              # simulación: no escribe
+     (con --escribir carga en Supabase)
 """
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import argumentos, conectar, exigir_fuentes, raiz_repo, reemplazar  # noqa: E402
+
+ROOT = raiz_repo(__file__)
 RAW_PATH = ROOT / "packages" / "construdata" / "normativa_raw" / "gerencia_leyes" / "interventoria_cap2_supervision.txt"
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "normativa_general"))
 from ingest_normativa import _clean, extract_chunks
 
 from dotenv import load_dotenv
@@ -27,12 +30,9 @@ NORMA_LABEL = "Manual de Interventoría y Supervisión de Obra Pública — Cap�
 
 
 def main():
-    from sentence_transformers import SentenceTransformer
-    from supabase import create_client
-
-    supabase_url = os.environ["SUPABASE_URL"]
-    supabase_key = os.environ["SUPABASE_SERVICE_KEY"]
-    sb = create_client(supabase_url, supabase_key)
+    args = argumentos(__doc__.strip().splitlines()[0])
+    exigir_fuentes([RAW_PATH])
+    sb = conectar()
 
     row = sb.table("normas_registro").select("id").eq("codigo", CODIGO).execute()
     if not row.data:
@@ -54,26 +54,7 @@ def main():
             "motor": "gerencia",
         })
 
-    os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    print("Cargando modelo de embeddings local...")
-    model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
-
-    print("Generando embeddings...")
-    textos = [f"{r['titulo']}. {r['contenido']}" for r in all_rows]
-    vectores = model.encode(textos, normalize_embeddings=True, show_progress_bar=True, batch_size=64)
-    for row_, vec in zip(all_rows, vectores):
-        row_["embedding"] = vec.tolist()
-
-    print("Borrando chunks previos del Capítulo 2 (idempotente, por norma_id)...")
-    borrado = sb.table("motor_chunks").delete().eq("norma_id", norma_id).execute()
-    print(f"  limpiados {len(borrado.data)} chunks previos")
-
-    print("Subiendo a motor_chunks...")
-    for i in range(0, len(all_rows), 50):
-        batch = all_rows[i:i + 50]
-        sb.table("motor_chunks").insert(batch).execute()
-        print(f"  {min(i + 50, len(all_rows))}/{len(all_rows)}")
-    print(f"OK: {len(all_rows)} chunks del Capítulo 2 cargados en motor_chunks (motor='gerencia')")
+    reemplazar(sb, "motor_chunks", "norma_id", all_rows, args, esperados=[norma_id])
 
 
 if __name__ == "__main__":
