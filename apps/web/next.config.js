@@ -48,8 +48,22 @@ const withPWA = withPWAInit({
   },
 });
 
+// Cabeceras de seguridad de todas las páginas (la API ya envía las suyas desde main.py; HSTS lo pone Vercel).
+// La CSP solo fija lo que no depende de scripts ni estilos: nadie puede incrustar la web en un marco, ni cambiar la
+// base de las URL, ni cargar plugins. Restringir script-src exige nonces y se trataría aparte.
+const CABECERAS_SEGURIDAD = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig = {
   reactStrictMode: true,
+  async headers() {
+    return [{ source: "/:path*", headers: CABECERAS_SEGURIDAD }];
+  },
   // shared-types (packages/shared-types) se consume como dependencia local
   // vía "file:" — no publica JS compilado, así que Next debe transpilar su
   // TypeScript fuente igual que el resto de la app.
