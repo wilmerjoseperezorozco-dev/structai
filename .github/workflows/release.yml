@@ -8,15 +8,22 @@ on:
 
 permissions:
   contents: write
+  actions: read      # consultar el CI del commit etiquetado (#1396)
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: El commit del tag está en master y su CI terminó en verde (#1396)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/mantenimiento/commit_release.py "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY"
       - name: Verificar coherencia tag / CHANGELOG / API_VERSION
         run: python scripts/mantenimiento/changelog.py --verificar-release "$GITHUB_REF_NAME"
       - name: Extraer notas

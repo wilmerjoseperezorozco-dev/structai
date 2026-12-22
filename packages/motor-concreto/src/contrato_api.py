@@ -32,7 +32,7 @@ _H_MAX_MM = 1000.0
 
 class AsentamientoGeotecnico(BaseModel):
     """#677: asentamientos calculados por el geotecnista (H.4.9). El motor no los calcula: solo los compara."""
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
     total_mm: MagnitudFinita = Field(..., ge=0, description="Asentamiento total calculado a 20 años (H.4.9.2), mm")
     diferencial_mm: MagnitudFinita = Field(..., ge=0, description="Asentamiento diferencial entre apoyos vecinos (H.4.9.3), mm")
     luz_entre_apoyos_m: MagnitudFinita = Field(..., gt=0, description="Luz entre los apoyos del diferencial, m (Tabla H.4.9-1)")
@@ -45,7 +45,7 @@ class AsentamientoGeotecnico(BaseModel):
 
 
 class SolicitudZapata(BaseModel):
-    model_config = ConfigDict(extra="forbid")   # #1083: un campo mal escrito (Mx_ser) no puede quedar en 0 sin avisar
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")   # #1083: un campo mal escrito (Mx_ser) no puede quedar en 0 sin avisar
     c1_mm: MagnitudFinita = Field(..., gt=0)
     c2_mm: MagnitudFinita = Field(..., gt=0)
     P_serv: MagnitudFinita = Field(..., gt=0, description="kN, compresión positiva")
@@ -66,7 +66,7 @@ class SolicitudZapata(BaseModel):
 
 
 class SolicitudTalud(BaseModel):
-    model_config = ConfigDict(extra="forbid")   # #1083: un campo mal escrito (Mx_ser) no puede quedar en 0 sin avisar
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")   # #1083: un campo mal escrito (Mx_ser) no puede quedar en 0 sin avisar
     altura_m: MagnitudFinita = Field(..., gt=0)
     angulo_deg: MagnitudFinita = Field(..., gt=0, le=90)
     gamma_kn_m3: MagnitudFinita = Field(..., gt=0)
