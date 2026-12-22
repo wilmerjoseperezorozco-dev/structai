@@ -124,7 +124,7 @@ def test_agua_buckingham_y_similitud_f3(cliente):
     r = cliente.post("/fluidos/buckingham", json={"variables": var, "variable_dependiente": "F"})
     assert r.status_code == 200 and r.json()["valor"]["numero_grupos"] == 2
     sim = {"criterio": "froude", "superficie_libre": True, "escala_longitud": 25, "longitud_prototipo_m": 5,
-           "velocidad_prototipo_m_s": 10, "propiedades_prototipo": agua, "propiedades_modelo": agua}
+           "velocidad_prototipo_m_s": 10, "propiedades_prototipo": agua, "propiedades_modelo": agua, "que_longitud": "tirante"}
     r = cliente.post("/fluidos/similitud", json=sim)
     assert r.status_code == 200 and r.json()["valor"]["escala_velocidad"] == pytest.approx(5)
     assert cliente.post("/fluidos/similitud", json={**sim, "criterio": "reynolds"}).status_code == 422

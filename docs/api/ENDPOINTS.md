@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 221 |
-| Con esquema de salida declarado | 188 |
+| Endpoints (sin contar la copia en `/v1`) | 222 |
+| Con esquema de salida declarado | 189 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -41,10 +41,10 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Escombros | 2 | 2 |
 | Estática | 7 | 7 |
 | Exploración geotécnica | 2 | 2 |
-| Fluidos | 19 | 19 |
+| Fluidos | 18 | 18 |
 | GeoPot | 19 | 16 |
 | Geotecnia | 8 | 8 |
-| Gerencia | 15 | 15 |
+| Gerencia | 17 | 17 |
 | Licuación | 2 | 0 |
 | Normativa | 3 | 2 |
 | Noticias | 1 | 0 |
@@ -240,7 +240,6 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/fluidos/aceleracion` | SolicitudAceleracion | ResultadoAceleracionMotor | Superficie libre y presión en un tanque con aceleración lineal o rotación, conservando el volumen |
 | POST | `/fluidos/agua` | SolicitudAgua | ResultadoAguaMotor | Densidad, viscosidad, tensión superficial y presión de vapor del agua por temperatura (IAPWS) |
 | POST | `/fluidos/buckingham` | SolicitudBuckingham | ResultadoBuckinghamMotor | Grupos adimensionales por el teorema π, verificados con un cambio de unidades |
-| POST | `/fluidos/chorro` | SolicitudChorro | ResultadoChorroMotor | Fuerza y potencia de un chorro libre sobre una placa o un álabe, fijos o móviles, verificadas por energía |
 | POST | `/fluidos/codo` | SolicitudCodo | ResultadoCodoMotor | Fuerza de anclaje de un codo o reducción por cantidad de movimiento 2D, verificada en ejes girados |
 | POST | `/fluidos/compuerta` | FuerzaHidrostatica | ResultadoCompuertaMotor | Fuerza hidrostática y centro de presión sobre una compuerta rectangular vertical |
 | POST | `/fluidos/compuerta-fondo` | SolicitudCompuertaFondo | ResultadoCompuertaFondoMotor | Caudal y fuerza en una compuerta de fondo con descarga libre, con chequeo de ahogamiento |
@@ -310,6 +309,8 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/gerencia/ml/fecha-termino` | ProjectSeriesRequest | FechaTerminoResponse | Estimación de fecha de término revisada según SPI actual |
 | POST | `/gerencia/ml/forecast` | ProjectSeriesRequest | ForecastResponse | Proyección de KPIs para los próximos N períodos (regresión lineal) |
 | POST | `/gerencia/ml/riesgo` | ProjectSeriesRequest | RiesgoResponse | Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI |
+| POST | `/gerencia/obra/flujo-caja` | SolicitudFlujoObra | ResultadoFlujoObraMotor | Flujo de caja de obra con anticipo, actas y retención, capital de trabajo, curva S y avance real |
+| POST | `/gerencia/obra/recursos` | SolicitudRecursos | ResultadoRecursosMotor | Nivelación de recursos en las holguras o asignación con capacidad limitada |
 | POST | `/gerencia/programacion/cpm` | SolicitudProgramacion | ResultadoProgramacion | Programación de obra: ruta crítica CPM/PDM (FC, CC, FF, CF con desfases), holguras y fechas con festivos de Colombia |
 | GET | `/gerencia/programacion/festivos/{anio}` | — | FestivosColombia | Festivos de Colombia de un año (Ley 51 de 1983) |
 | GET | `/gerencia/salud` | — | SaludGerencia | Salud |
