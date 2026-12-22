@@ -292,18 +292,14 @@ def _plan_usuario(user_id: str) -> str:
     return (perfil.data or {}).get("plan", "free") if perfil else "free"
 
 
-def reservar_cupo(user_id: str, recurso: str, cantidad: int = 1) -> Optional[int]:
-    """Reserva hasta `cantidad` unidades del cupo mensual del plan Gratis y devuelve cuántas otorgó (0 = sin cupo).
+class CupoNoVerificable(Exception):
+    """Supabase no respondió: no se sabe el plan del usuario ni cuánto cupo le queda."""
 
-    None = sin límite: plan de pago, o Supabase no disponible (mismo modo best-effort de siempre: preferible dejar
-    pasar a tumbar el servicio por un fallo de la trazabilidad).
 
-    La reserva es atómica (función reservar_cupo en Postgres, migración 20261214120000): bloquea la fila del
-    contador del mes, así que dos peticiones simultáneas ya no pueden gastar el mismo saldo. Antes se contaban las
-    filas del mes, se calculaba y se registraba al final. Si el trabajo falla, liberar_cupo() devuelve lo reservado.
-    """
+def _reservar_cupo_estricto(user_id: str, recurso: str, cantidad: int) -> Optional[int]:
+    """Como reservar_cupo, pero lanza CupoNoVerificable en vez de dejar pasar."""
     if _uso_sb is None:
-        return None
+        raise CupoNoVerificable("cliente de Supabase no disponible")
     try:
         if _plan_usuario(user_id) != "free":
             return None
@@ -313,6 +309,22 @@ def reservar_cupo(user_id: str, recurso: str, cantidad: int = 1) -> Optional[int
         }).execute()
         return int(res.data)
     except Exception as e:
+        raise CupoNoVerificable(str(e)) from e
+
+
+def reservar_cupo(user_id: str, recurso: str, cantidad: int = 1) -> Optional[int]:
+    """Reserva hasta `cantidad` unidades del cupo mensual del plan Gratis y devuelve cuántas otorgó (0 = sin cupo).
+
+    None = sin límite: plan de pago, o Supabase no disponible. Solo para cálculos, que no cuestan por uso: ante una
+    caída se dejan pasar. El chat paga por token y usa la versión estricta (#1378).
+
+    La reserva es atómica (función reservar_cupo en Postgres, migración 20261214120000): bloquea la fila del
+    contador del mes, así que dos peticiones simultáneas ya no pueden gastar el mismo saldo. Antes se contaban las
+    filas del mes, se calculaba y se registraba al final. Si el trabajo falla, liberar_cupo() devuelve lo reservado.
+    """
+    try:
+        return _reservar_cupo_estricto(user_id, recurso, cantidad)
+    except CupoNoVerificable as e:
         log.warning(f"No se pudo reservar cupo de {recurso} (se deja pasar): {e}")
         return None
 
@@ -361,9 +373,17 @@ LIMITE_CHAT_MES_FREE = 10
 
 
 def verificar_limite_chat_mes(user_id: str) -> bool:
-    """Reserva una consulta de chat del cupo del mes; lanza 402 si el plan Gratis ya lo agotó. Fail-open igual que
-    APU: si Supabase falla, se deja pasar. Devuelve True si quedó una unidad reservada."""
-    otorgado = reservar_cupo(user_id, "chat", 1)
+    """Reserva una consulta de chat del cupo del mes; lanza 402 si el plan Gratis ya lo agotó.
+    Si Supabase no responde, el chat se pausa con 503 (decisión de 2026-12-22, #1378): cada respuesta cuesta dinero y
+    sin contador no habría tope. Devuelve True si quedó una unidad reservada."""
+    try:
+        otorgado = _reservar_cupo_estricto(user_id, "chat", 1)
+    except CupoNoVerificable as e:
+        log.warning(f"Chat en pausa: no se pudo verificar el cupo: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="El chat está en pausa por unos minutos: no podemos consultar tu cuenta. Los cálculos siguen disponibles.",
+        )
     if otorgado == 0:
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
