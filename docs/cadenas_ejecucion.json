@@ -3855,7 +3855,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -3865,7 +3865,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -5345,7 +5345,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:138",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:143",
      "norma": false
     },
     {
@@ -5355,7 +5355,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:151",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:156",
      "norma": false
     },
     {
@@ -5365,7 +5365,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:178",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:183",
      "norma": true
     },
     {
@@ -5375,7 +5375,7 @@
       "red"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:193",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:198",
      "norma": false
     },
     {
@@ -5385,7 +5385,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:244",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:249",
      "norma": true
     },
     {
@@ -5395,7 +5395,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -5594,7 +5594,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:138",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:143",
      "norma": false
     },
     {
@@ -5604,7 +5604,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:151",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:156",
      "norma": false
     },
     {
@@ -5614,7 +5614,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:178",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:183",
      "norma": true
     },
     {
@@ -5624,7 +5624,7 @@
       "red"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:193",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:198",
      "norma": false
     },
     {
@@ -5634,7 +5634,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:244",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:249",
      "norma": true
     },
     {
@@ -5644,7 +5644,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     }
    ]
@@ -10941,7 +10941,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -10951,7 +10951,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -12103,7 +12103,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -12113,7 +12113,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -13255,7 +13255,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -13265,7 +13265,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -16217,7 +16217,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -16227,7 +16227,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -16702,7 +16702,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -16712,7 +16712,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -17187,7 +17187,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:282",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:287",
      "norma": true
     },
     {
@@ -17197,7 +17197,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:294",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:299",
      "norma": false
     },
     {
@@ -31771,7 +31771,7 @@
       "red"
      ],
      "via": "externo",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:193",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:198",
      "norma": false
     },
     {
@@ -31781,7 +31781,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/sgc_amenaza_sismica.py:244",
+     "linea": "packages/construdata/sgc_amenaza_sismica.py:249",
      "norma": true
     },
     {
