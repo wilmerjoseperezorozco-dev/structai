@@ -31,7 +31,7 @@ _Indice = Annotated[int, Field(strict=False, ge=0)]
 
 
 class Elemento3DIn(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True)
     i: int = Field(..., ge=0)
     j: int = Field(..., ge=0)
     E: float = Field(..., le=1e9, description="kN/m²", **_POS)
@@ -44,7 +44,7 @@ class Elemento3DIn(BaseModel):
 
 
 class PisoIn(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True)
     nombre: str = Field(..., min_length=1, max_length=40)
     nodos: list[int] = Field(..., min_length=1, max_length=NODOS_MAX)
     x_cm: float = Field(..., allow_inf_nan=False)
@@ -62,7 +62,7 @@ class PisoIn(BaseModel):
 
 
 class SolicitudEdificio3D(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True)
     nodos: list[_Terna] = Field(..., min_length=2, max_length=NODOS_MAX)
     elementos: list[Elemento3DIn] = Field(..., min_length=1, max_length=ELEMENTOS_MAX)
     apoyos: dict[_Indice, _Apoyo]
@@ -137,7 +137,7 @@ def _geopot():
 
 
 class SitioSismico(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True)
     aa: float = Field(..., gt=0, le=0.6, allow_inf_nan=False)
     av: float = Field(..., gt=0, le=0.6, allow_inf_nan=False)
     perfil: Literal["A", "B", "C", "D", "E"]
@@ -146,7 +146,7 @@ class SitioSismico(BaseModel):
 
 
 class SolicitudEspectral3D(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True)
     edificio: SolicitudEdificio3D = Field(..., description="fs_x_kn/fs_y_kn se ignoran: se recalculan con el periodo del modelo")
     sitio: SitioSismico
     peso_base_kn: float = Field(..., ge=0, le=1e8, allow_inf_nan=False, description=(

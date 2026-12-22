@@ -39,11 +39,12 @@ class SyncScheduler(threading.Thread):
         self._stop_event.set()
 
     def _cycle(self) -> None:
-        from ..ingest.sync import run_delta_sync, SCAN_ROOTS
+        from ..ingest.projects import scan_roots
+        from ..ingest.sync import run_delta_sync
 
         start = time.monotonic()
         try:
-            count = run_delta_sync(SCAN_ROOTS)
+            count = run_delta_sync(scan_roots())
             elapsed = round(time.monotonic() - start, 2)
             veedor.sync_delta(archivos=count, duracion_s=elapsed)
             console.print(

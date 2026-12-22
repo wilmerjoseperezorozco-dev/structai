@@ -20,7 +20,7 @@ from __future__ import annotations
 import math
 from typing import Annotated, Dict, List, Literal, Optional, Tuple
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from . import schemas_salida as sal
 from .losa_maciza import (GAMMA_CONCRETO_KN_M3, PHI_CORTANTE, _diseno_seccion, _Entrada, cuantia_retraccion)
@@ -51,6 +51,7 @@ Luz = Annotated[float, Field(ge=1.5, le=12, allow_inf_nan=False)]
 
 
 class SolicitudLosaDosDirecciones(_Entrada):
+    model_config = ConfigDict(allow_inf_nan=False)
     luces_x_m: List[Luz] = Field(..., min_length=1, max_length=15,
                                  description="Luces centro a centro de columnas en X, de izquierda a derecha (m)")
     luces_y_m: List[Luz] = Field(..., min_length=1, max_length=15,

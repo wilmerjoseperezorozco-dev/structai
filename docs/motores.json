@@ -32,7 +32,7 @@
                  "Los muros de bloque se modelan como concreto de 21 MPa (src/clasificador.py)."]},
     {"paquete": "motor-estructural", "nombre": "Motor estructural (BIM)",
      "que_calcula": "Análisis estructural a partir de modelos BIM con verificación NSR-10.",
-     "normas": ["NSR-10"], "rutas": [],
+     "normas": ["NSR-10"], "rutas": [], "rutas_apagadas": ["/estructural"],
      "limites": ["Apagado en producción por falta de RAM (AWS Lambda, 2 GB) (ENABLE_ESTRUCTURAL=false en apps/api/main.py)."]},
     {"paquete": "motor-exploracion", "nombre": "Exploración geotécnica",
      "que_calcula": "Pre-diseño del estudio de suelos: categoría de la unidad de construcción, número y profundidad mínima de sondeos, nivel freático esperado y mediciones adicionales recomendadas.",
@@ -130,5 +130,19 @@
      "que_calcula": "Cada motor es un nodo que produce un artefacto versionado con hash; un cambio aguas arriba invalida lo que depende de él.",
      "normas": ["No aplica (infraestructura de trazabilidad)"], "rutas": ["/proyecto"],
      "limites": ["El DAG todavía no está conectado a todos los motores (docs/REGISTRO_MOTORES.md)."]}
-  ]
+  ],
+  "rutas_sin_motor": {
+    "/admin/feedback": "administración del producto",
+    "/admin/usuarios": "administración del producto",
+    "/amenaza-sismica": "consulta de datos del SGC; no calcula con un motor",
+    "/ask": "asistente (RAG)",
+    "/ask/route": "asistente (RAG): solo dice a qué dominio va la pregunta",
+    "/consultar": "asistente que delega por dominio",
+    "/consultas/{consulta_id}/feedback": "opinión del usuario sobre una respuesta",
+    "/data-status": "estado de los datos del servicio",
+    "/detect": "visión por computador (packages/yolo), no es un motor de cálculo",
+    "/health": "salud del servicio",
+    "/noticias": "contenido del producto",
+    "/sitio": "consulta de datos geográficos del sitio; no calcula con un motor"
+  }
 }

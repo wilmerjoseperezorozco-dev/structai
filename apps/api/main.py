@@ -1212,6 +1212,7 @@ class DetectResponse(BaseModel):
 
 
 class CargaInput(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     tipo: str = Field(..., description="'puntual' o 'distribuida_uniforme'")
     magnitud: float = Field(..., gt=0, description="N (puntual) o N/m (distribuida)")
     posicion: Optional[float] = Field(None, ge=0, le=1, description="Fracción 0..1 de la luz (solo puntual)")
@@ -1224,6 +1225,7 @@ class CargaInput(BaseModel):
 
 
 class DeformRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     clase: str = Field(..., description="Clase detectada por /detect: columna, viga, placa_aligerada, muro_bloque_15, muro_bloque_10, muro_concreto")
     cargas: list[CargaInput] = Field(..., min_length=1, max_length=100)
     longitud: Optional[float] = Field(None, gt=0, description="Luz/altura libre en metros (si no se envía, usa el valor típico de catálogo)")
@@ -2232,7 +2234,7 @@ def apu_list():
 def apu_calculate(
     request: Request,
     actividad_id: str = Form(..., description="ID de la actividad APU, ej: C.COL.40X30"),
-    cantidad: float = Form(1.0, ge=0.01, description="Cantidad de unidades a calcular"),
+    cantidad: float = Form(1.0, ge=0.01, allow_inf_nan=False, description="Cantidad de unidades a calcular"),
     proyecto_nombre: Optional[str] = Form(None, description="Nombre opcional del proyecto para agrupar en /proyectos"),
 ):
     """
@@ -2678,6 +2680,7 @@ def amenaza_sismica_municipio(request: Request, municipio: str = Query(..., max_
 # otra vez antes de cualquier consulta externa y nunca la registra.
 
 class SitioRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     lat: float = Field(..., ge=-4.3, le=13.6, description="Latitud WGS84; se redondea a 0,01° (~1 km)")
     lon: float = Field(..., ge=-82.0, le=-66.8, description="Longitud WGS84; se redondea a 0,01° (~1 km)")
 
