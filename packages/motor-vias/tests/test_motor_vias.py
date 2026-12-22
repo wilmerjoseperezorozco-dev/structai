@@ -325,24 +325,34 @@ def test_indice_condicion_critico_fuerza_prioridad_critica():
     assert r.prioridad == PrioridadIntervencion.CRITICO.value
 
 
-def test_prioridad_por_tpd_hallazgo_comparacion_lexicografica():
-    """
-    Hallazgo real (no un bug que se corrige aquí, solo se documenta el
-    comportamiento real): _determinar_prioridad compara `prioridad.value <
-    "alto"` como STRING, no por severidad. "bajo" < "alto" es False
-    lexicográficamente (b > a), así que el TPD > 5000 nunca sube una
-    prioridad ya en "bajo" directo a "alto" -- cae al elif de "medio"
-    en su lugar porque "bajo" < "medio" sí es True lexicográficamente.
-    Se verifica el comportamiento real tal como está, no el que "debería" ser.
-    """
-    diag = _diagnosticador()
-    params = ParametrosMantenimiento(
-        tipo_via=TipoViaM.PRIMARIA, tipo_mantenimiento=TipoMantenimiento.RUTINARIO,
-        deterioro_tipo=TipoDeterioro.GRIETA, deterioro_gravedad=GravedadDeterioro.BAJA,
-        volumen_transito=6000,   # > umbral "alto" (5000)
-    )
-    r = diag.diagnosticar(params)
-    assert r.prioridad == PrioridadIntervencion.MEDIO.value   # no "alto", por el hallazgo de arriba
+@pytest.mark.parametrize("gravedad,tpd,pci,esperada", [
+    ("BAJA", None, None, "bajo"), ("BAJA", 3000, None, "medio"), ("BAJA", 6000, None, "alto"), ("BAJA", 20000, None, "critico"),
+    ("MEDIA", 6000, None, "alto"), ("ALTA", 3000, None, "alto"), ("CRITICA", 3000, None, "critico"), ("CRITICA", 6000, None, "critico"),
+    ("BAJA", None, 40, "alto"), ("CRITICA", None, 40, "critico"), ("BAJA", None, 20, "critico"),
+])
+def test_el_transito_y_el_pci_solo_suben_la_prioridad(gravedad, tpd, pci, esperada):
+    """#1356: se comparaba el texto ("critico" < "medio"), y 3.000 veh/día bajaban un daño crítico a prioridad media."""
+    r = _diagnosticador().diagnosticar(ParametrosMantenimiento(
+        tipo_via=TipoViaM.PRIMARIA, tipo_mantenimiento=TipoMantenimiento.RUTINARIO, deterioro_tipo=TipoDeterioro.GRIETA,
+        deterioro_gravedad=GravedadDeterioro[gravedad], volumen_transito=tpd, indice_condicion=pci))
+    assert r.prioridad == esperada
+
+
+def test_avisa_si_las_medidas_indican_mas_gravedad_que_la_declarada():
+    def sugerencias(**k):
+        return " ".join(_diagnosticador().diagnosticar(ParametrosMantenimiento(
+            tipo_via=TipoViaM.PRIMARIA, tipo_mantenimiento=TipoMantenimiento.RUTINARIO, deterioro_tipo=TipoDeterioro.BACHE,
+            deterioro_gravedad=GravedadDeterioro.BAJA, **k)).sugerencias)
+    assert "corresponden a critica" in sugerencias(profundidad=12.0)
+    assert "corresponden a" not in sugerencias(profundidad=2.0)
+    assert "corresponden a" not in sugerencias(ancho=500.0)                 # el bache no tiene umbral de ancho
+
+
+def test_el_veredicto_ntc_lista_lo_que_no_evaluo():
+    r = verificar_ntc121(NTC121Request(
+        nombre="CE", tipo="UG", resistencia_compresion_mpa={3: 13.0, 7: 20.0, 28: 29.0}, tiempo_fraguado_inicial_min=120.0,
+        tiempo_fraguado_final_min=9000.0, expansion_autoclave_porcentaje=0.3, finura_blaine_m2_kg=1.0, densidad_g_cm3=3.15))
+    assert r["datos_no_evaluados"] == {"tiempo_fraguado_final_min": 9000.0, "finura_blaine_m2_kg": 1.0, "densidad_g_cm3": 3.15}
 
 
 def test_actividades_no_duplicadas_y_no_vacias():

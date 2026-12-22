@@ -19,6 +19,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.procedencia import con_procedencia  # noqa: E402
 
 _REF = "Mecánica de fluidos elemental (OpenStax University Physics 1, §14.1–14.6); sin norma de diseño"
 
@@ -62,14 +63,17 @@ def _envolver(cls, v, unidad: str, adv: list[str] | None = None):
                en_borde_dominio=False, advertencias=adv or [])
 
 
+@con_procedencia
 def presion_contrato(s: EstadoHidrostatico) -> ResultadoPresionMotor:
     return _envolver(ResultadoPresionMotor, presion_a_profundidad(s), "presiones en Pa, profundidad en m")
 
 
+@con_procedencia
 def compuerta_contrato(s: FuerzaHidrostatica) -> ResultadoCompuertaMotor:
     return _envolver(ResultadoCompuertaMotor, fuerza_sobre_plano_vertical(s), "fuerzas en N, longitudes en m")
 
 
+@con_procedencia
 def energia_contrato(s: SolicitudEnergia) -> ResultadoEnergiaMotor:
     v = energia_entre_secciones(s.propiedades, s.continuidad, s.presion_1_pa_abs, s.elevacion_1_m, s.elevacion_2_m,
                                 s.perdida_carga_m)
@@ -77,6 +81,7 @@ def energia_contrato(s: SolicitudEnergia) -> ResultadoEnergiaMotor:
     return _envolver(ResultadoEnergiaMotor, v, "presiones en Pa, cargas en m, velocidades en m/s", adv)
 
 
+@con_procedencia
 def momento_contrato(s: SolicitudMomento) -> ResultadoMomentoMotor:
     v = momento_lineal_1d(s.densidad_kg_m3, s.caudal_m3_s, s.velocidad_1_m_s, s.velocidad_2_m_s, s.fuerzas_no_pared_x_n)
     return _envolver(ResultadoMomentoMotor, v, "fuerzas en N, gasto másico en kg/s")
@@ -121,23 +126,27 @@ def _env(cls, v, unidad, ecuacion, supuestos, adv=None):
                en_borde_dominio=False, advertencias=adv or [])
 
 
+@con_procedencia
 def manometro_contrato(s: SolicitudManometro) -> ResultadoManometroMotor:
     return _env(ResultadoManometroMotor, resolver_manometro(s), "presiones en Pa", "p_B = p_A − Σ ρᵢ g Δzᵢ",
                 ["Fluidos en reposo de densidad uniforme por tramo; tubos sin capilaridad."])
 
 
+@con_procedencia
 def plano_inclinado_contrato(s: SolicitudPlanoInclinado) -> ResultadoPlanoInclinadoMotor:
     return _env(ResultadoPlanoInclinadoMotor, resolver_plano_inclinado(s), "fuerzas en N, longitudes en m",
                 "F = (p0 + γ·yc·sen θ)·A; yp = yc + γ sen θ·I/F",
                 ["Placa plana sumergida por completo; distancias medidas sobre el plano desde la superficie libre."])
 
 
+@con_procedencia
 def superficie_curva_contrato(s: SolicitudSuperficieCurva) -> ResultadoSuperficieCurvaMotor:
     return _env(ResultadoSuperficieCurvaMotor, resolver_superficie_curva(s), "fuerzas en N",
                 "Fh = γ·b∫h dz; Fv = γ·b∫h dx (volumen sobre el arco)",
                 ["Arco circular sumergido de ancho constante; solo el líquido de un lado (presión manométrica)."])
 
 
+@con_procedencia
 def flotacion_contrato(s: SolicitudFlotacion) -> ResultadoFlotacionMotor:
     v = resolver_flotacion(s)
     adv = [] if v.gm_m > 0 else ["GM ≤ 0: el cajón es inestable y se escora hasta otra posición de equilibrio."]
@@ -148,6 +157,7 @@ def flotacion_contrato(s: SolicitudFlotacion) -> ResultadoFlotacionMotor:
                  "alrededor del eje longitudinal."], adv)
 
 
+@con_procedencia
 def aceleracion_contrato(s: SolicitudAceleracion) -> ResultadoAceleracionMotor:
     v = resolver_aceleracion(s)
     adv = ["El líquido derrama: el nivel máximo supera la altura del tanque."] if v.derrama else []
@@ -156,6 +166,7 @@ def aceleracion_contrato(s: SolicitudAceleracion) -> ResultadoAceleracionMotor:
                 ["Movimiento de cuerpo rígido ya establecido (sin oleaje transitorio)."], adv)
 
 
+@con_procedencia
 def codo_contrato(s: SolicitudCodo) -> ResultadoCodoMotor:
     v = resolver_codo(s)
     adv = ["Codo en plano vertical: el peso del fluido y del codo va declarado."] if s.peso_fluido_y_codo_n else []
@@ -203,6 +214,7 @@ def _env2(cls, v, ref, unidad, ecuacion, supuestos, adv, borde=False):
                en_borde_dominio=borde, advertencias=adv)
 
 
+@con_procedencia
 def tuberia_contrato(s: SolicitudTuberia) -> ResultadoTuberiaMotor:
     v = resolver_tuberia(s)
     adv = []
@@ -228,6 +240,7 @@ def tuberia_contrato(s: SolicitudTuberia) -> ResultadoTuberiaMotor:
                  borde=v.regimen == "transicion")
 
 
+@con_procedencia
 def medidor_presion_contrato(s: SolicitudMedidorPresion) -> ResultadoMedidorPresionMotor:
     v = resolver_medidor_presion(s)
     adv = []
@@ -237,10 +250,12 @@ def medidor_presion_contrato(s: SolicitudMedidorPresion) -> ResultadoMedidorPres
         adv.append(f"Re = {v.reynolds_tuberia:.0f} bajo: el coeficiente depende de Re y puede no ser constante.")
     return _env2(ResultadoMedidorPresionMotor, v, _REF_M, "caudal en m³/s, presión en Pa",
                  "Q = C·A₂·√(2Δp/(ρ(1 − β⁴)))",
-                 ["Líquido incompresible; C declarado sin incluir 1/√(1 − β⁴); tramos rectos suficientes antes del "
+                 [f"Medidor declarado: {s.tipo.replace('_', ' ')}. El tipo no cambia la ecuación: su efecto entra solo por C.",
+                  "Líquido incompresible; C declarado sin incluir 1/√(1 − β⁴); tramos rectos suficientes antes del "
                   "medidor."], adv)
 
 
+@con_procedencia
 def orificio_contrato(s: SolicitudOrificio) -> ResultadoOrificioMotor:
     v = resolver_orificio(s)
     adv = []
@@ -251,6 +266,7 @@ def orificio_contrato(s: SolicitudOrificio) -> ResultadoOrificioMotor:
                  ["Nivel constante, velocidad de aproximación despreciable, descarga a la atmósfera o sumergida."], adv)
 
 
+@con_procedencia
 def vertedero_contrato(s: SolicitudVertedero) -> ResultadoVertederoMotor:
     v = resolver_vertedero(s)
     adv = []
@@ -266,6 +282,7 @@ def vertedero_contrato(s: SolicitudVertedero) -> ResultadoVertederoMotor:
                  ["Pared delgada, lámina aireada y descarga libre."], adv)
 
 
+@con_procedencia
 def compuerta_fondo_contrato(s: SolicitudCompuertaFondo) -> ResultadoCompuertaFondoMotor:
     v = resolver_compuerta_fondo(s)
     adv = []
@@ -294,6 +311,7 @@ class ResultadoSimilitudMotor(ResultadoMotor):
     valor: ResultadoSimilitud
 
 
+@con_procedencia
 def agua_contrato(s: SolicitudAgua) -> ResultadoAguaMotor:
     return _env2(ResultadoAguaMotor, resolver_agua(s), FUENTE,
                  "densidad en kg/m³, viscosidad en Pa·s y m²/s, presión en Pa, tensión en N/m",
@@ -302,6 +320,7 @@ def agua_contrato(s: SolicitudAgua) -> ResultadoAguaMotor:
                   "La tensión superficial es la de la interfaz agua–vapor."], [])
 
 
+@con_procedencia
 def buckingham_contrato(s: SolicitudBuckingham) -> ResultadoBuckinghamMotor:
     v = resolver_buckingham(s)
     adv = ["El teorema π no dice si faltan o sobran variables: eso depende de la física del problema."]
@@ -314,6 +333,7 @@ def buckingham_contrato(s: SolicitudBuckingham) -> ResultadoBuckinghamMotor:
                  "Número de grupos = n − rango de la matriz dimensional", ["Dimensiones base M, L, T y Θ."], adv)
 
 
+@con_procedencia
 def similitud_contrato(s: SolicitudSimilitud) -> ResultadoSimilitudMotor:
     v = resolver_similitud(s)
     adv = []
@@ -351,6 +371,7 @@ class ResultadoChorroMotor(ResultadoMotor):
     valor: ResultadoChorro
 
 
+@con_procedencia
 def chorro_contrato(s: SolicitudChorro) -> ResultadoChorroMotor:
     adv = []
     if s.relacion_velocidad_salida == 1:

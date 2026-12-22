@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Dict, List, Literal, Optional, Tuple, Union
+from typing import Any, Dict, List, Literal, Optional, Tuple, Union
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -288,6 +288,8 @@ class GranulometriaResponse(BaseModel):
 # ── Agregados y mezcla ─────────────────────────────────────────────────────
 
 class AgregadoGruesoResponse(BaseModel):
+    datos_no_evaluados: Dict[str, Any] = Field(description="Datos recibidos que esta verificación no compara con ningún requisito: "
+                                                           "el veredicto no los cubre")
     id: str
     uso: str
     densidad_sss_gcm3: float

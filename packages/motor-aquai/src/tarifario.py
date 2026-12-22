@@ -146,6 +146,11 @@ def calcular_tarifa(req: TarifaRequest) -> TarifaResponse:
             "Los municipios pueden aportar subsidios directos adicionales vía transferencias del SGP."
         )
 
+    advertencias.append(
+        f"Costos y tarifas en pesos de {req.anio_calculo}, el año declarado: el cálculo no los indexa por inflación "
+        "ni elige la resolución por el año."
+    )
+
     # ── 6. Ejemplo de factura (estrato 3, consumo medio) ──────────────────
     consumo_ej = req.consumo_medio_facturado_m3
     if consumo_ej <= cb:

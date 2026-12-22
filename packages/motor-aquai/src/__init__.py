@@ -4,7 +4,7 @@ from .schemas import (
     CaudalesRequest, CaudalesResponse,
     HazenWilliamsRequest, HazenWilliamsResponse,
     CurvaIDFEstacion, HidrologiaRequest, HidrologiaResponse, MetodoConcentracion,
-    RegistroConsultaRequest, RegistroConsultaResponse, VerificacionNormativa,
+    VerificacionNormativa,
     VerificacionRes0330Request, VerificacionRes0330Response,
 )
 from .schemas_hidraulica_avanzada import (
@@ -48,7 +48,7 @@ __all__ = [
     "CaudalesRequest", "CaudalesResponse",
     "HazenWilliamsRequest", "HazenWilliamsResponse",
     "CurvaIDFEstacion", "HidrologiaRequest", "HidrologiaResponse", "MetodoConcentracion",
-    "RegistroConsultaRequest", "RegistroConsultaResponse", "VerificacionNormativa",
+    "VerificacionNormativa",
     "VerificacionRes0330Request", "VerificacionRes0330Response", "verificar_res0330",
     "MaterialTuberia", "TipoFluidoBombeo",
     "ManningRequest", "ManningResponse",
