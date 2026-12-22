@@ -23,6 +23,7 @@ from dataclasses import dataclass
 
 from scipy.optimize import brentq
 
+from .numeros import es_finito, _sin_booleanos
 from .ancho_efectivo import E_ACERO_MPA, MU_ACERO
 from .elementos import alma_gradiente, aleta_con_pestana, no_rigidizado_gradiente, no_rigidizado_uniforme
 from .seccion import GeometriaC
@@ -143,10 +144,11 @@ def _resolver_eje_neutro(g: GeometriaC, Fy: float, E: float, mu: float, f_comp: 
     return y_na, _estado(g, y_na, Fy, E, mu, f_comp)
 
 
+@_sin_booleanos
 def resistencia_flexion_c(g: GeometriaC, Fy: float, E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> ResultadoFlexion:
     """Resistencia de la sección: Mn = Se·Fy (F.4.3.3-1), flexión alrededor del eje fuerte. No incluye el pandeo
     lateral-torsional ni el distorsional: el contrato los combina."""
-    if not (Fy > 0 and math.isfinite(Fy)):
+    if not (Fy > 0 and es_finito(Fy)):
         raise ValueError(f"Fy = {Fy} inválido (NSR-10 F.4.1.6.1).")
     t, hc = g.t, g.hc
     y_na, (ycg, Ix, fibra, d_comp, d_tens, tramos, anchos, f_aleta) = _resolver_eje_neutro(g, Fy, E, mu)
@@ -158,9 +160,10 @@ def resistencia_flexion_c(g: GeometriaC, Fy: float, E: float = E_ACERO_MPA, mu: 
                             f_aleta=f_aleta, anchos=anchos, tramos=tramos)
 
 
+@_sin_booleanos
 def modulo_efectivo_a_esfuerzo(g: GeometriaC, f_comp: float, E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> float:
     """Sc: módulo de la sección efectiva respecto a la fibra extrema comprimida, con esa fibra a f_comp (F.4.3.3-7)."""
-    if not (f_comp > 0 and math.isfinite(f_comp)):
+    if not (f_comp > 0 and es_finito(f_comp)):
         raise ValueError(f"Esfuerzo {f_comp} inválido (F.4.3.3-7).")
     _, (ycg, Ix, fibra, d_comp, *_resto) = _resolver_eje_neutro(g, f_comp, E, mu, f_comp)
     return Ix / d_comp
@@ -170,7 +173,7 @@ def coeficiente_cb(Mmax: float, MA: float, MB: float, MC: float) -> float:
     """Cb = 12.5·Mmax/(2.5·Mmax + 3MA + 4MB + 3MC) (F.4.3.3-12), con valores absolutos. Puede tomarse 1 (conservador);
     en voladizos con el extremo libre sin arriostrar debe ser 1."""
     for nombre, v in (("Mmax", Mmax), ("MA", MA), ("MB", MB), ("MC", MC)):
-        if isinstance(v, bool) or not (v >= 0 and math.isfinite(v)):   # #825
+        if not (v >= 0 and es_finito(v)):   # #825
             raise ValueError(f"{nombre} = {v} inválido: use valores absolutos (F.4.3.3-12).")
     if Mmax <= 0 or max(MA, MB, MC) > Mmax:
         raise ValueError("Mmax debe ser positivo y el mayor de los momentos del segmento (F.4.3.3-12).")
@@ -190,13 +193,14 @@ class ResultadoLTB:
     sigma_t: float
 
 
+@_sin_booleanos
 def resistencia_ltb_c(g: GeometriaC, Fy: float, KyLy: float, KtLt: float, Cb: float,
                       E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> ResultadoLTB:
     """Mn = Sc·Fc (F.4.3.3-7) con Fe = Cb·ro·A·√(σey·σt)/Sf (F.4.3.3-10). G = E/(2(1+μ))."""
     for nombre, v in (("Fy", Fy), ("KyLy", KyLy), ("KtLt", KtLt)):
-        if isinstance(v, bool) or not (v > 0 and math.isfinite(v)):
+        if not (v > 0 and es_finito(v)):
             raise ValueError(f"{nombre} = {v} inválido: debe ser positivo (NSR-10 F.4.3.3.1.2.1).")
-    if not (math.isfinite(Cb) and 1.0 <= Cb <= 5.0):
+    if not (es_finito(Cb) and 1.0 <= Cb <= 5.0):
         raise ValueError(f"Cb = {Cb} fuera de [1, 5]: F.4.3.3-12 no da otros valores (NSR-10 F.4.3.3.1.2.1).")
     p = g.propiedades()
     G = E / (2 * (1 + mu))
@@ -221,9 +225,9 @@ def resistencia_ltb_c(g: GeometriaC, Fy: float, KyLy: float, KtLt: float, Cb: fl
 def interaccion_flexion_cortante(Mu: float, Vu: float, phi_Mnxo: float, phi_Vn: float) -> float:
     """√[(Mu/φbMnxo)² + (Vu/φvVn)²] (F.4.3.3-54), almas no reforzadas. Debe ser ≤ 1.0."""
     for nombre, v in (("Mu", Mu), ("Vu", Vu)):
-        if isinstance(v, bool) or not (v >= 0 and math.isfinite(v)):   # #825
+        if not (v >= 0 and es_finito(v)):   # #825
             raise ValueError(f"{nombre} = {v} inválido: use el valor absoluto de la solicitación (F.4.3.3.3).")
     for nombre, v in (("φbMnxo", phi_Mnxo), ("φvVn", phi_Vn)):
-        if isinstance(v, bool) or not (v > 0 and math.isfinite(v)):
+        if not (v > 0 and es_finito(v)):
             raise ValueError(f"{nombre} = {v} inválido (F.4.3.3.3).")
     return math.sqrt((Mu / phi_Mnxo) ** 2 + (Vu / phi_Vn) ** 2)

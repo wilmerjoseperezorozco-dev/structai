@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from .numeros import es_finito, _sin_booleanos
 from .ancho_efectivo import (
     E_ACERO_MPA,
     K_NO_RIGIDIZADO,
@@ -33,7 +34,7 @@ D_W_MAX_TABLA = 0.80             # Tabla F.4.2.4-1
 
 
 def _positivo(nombre: str, v: float, norma: str) -> None:
-    if not (v > 0 and math.isfinite(v)):
+    if not (v > 0 and es_finito(v)):
         raise ValueError(f"{nombre} = {v} inválido: debe ser positivo y finito ({norma}).")
 
 
@@ -47,6 +48,7 @@ class AnchosGradiente:
     totalmente_efectiva: bool
 
 
+@_sin_booleanos
 def alma_gradiente(f1: float, f2: float, w: float, t: float, ho: float, bo: float,
                    E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> AnchosGradiente:
     """F.4.2.2.3(a). f1 > 0 en el borde más comprimido; f2 con signo (negativo = tensión). w = ancho plano del alma."""
@@ -84,6 +86,7 @@ def alma_gradiente(f1: float, f2: float, w: float, t: float, ho: float, bo: floa
 
 # ── Elementos no rigidizados y pestañas (F.4.2.3) ─────────────────────────────────────────────────────────
 
+@_sin_booleanos
 def no_rigidizado_gradiente(f1: float, f2: float, w: float, t: float,
                             E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> float:
     """F.4.2.3.2(a) con f1 en el borde soportado (≥ f2) y el esfuerzo decreciendo hacia el borde libre.
@@ -111,6 +114,7 @@ def no_rigidizado_gradiente(f1: float, f2: float, w: float, t: float,
     return min(rho, 1.0) * w
 
 
+@_sin_booleanos
 def no_rigidizado_uniforme(f: float, w: float, t: float, E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> float:
     """F.4.2.3.1: k = 0.43."""
     if w / t > W_T_MAX_NO_RIGIDIZADO:
@@ -132,6 +136,7 @@ class AnchosAletaPestana:
     S: float
 
 
+@_sin_booleanos
 def aleta_con_pestana(f: float, w: float, t: float, d: float, D: float, ds_prima: float,
                       E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> AnchosAletaPestana:
     """F.4.2.4(a), pestaña a 90° (sen θ = 1). w = ancho plano de la aleta, d = ancho plano de la pestaña,
