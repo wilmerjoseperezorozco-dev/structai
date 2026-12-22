@@ -2148,6 +2148,14 @@
    },
    "ArieteResponse": {
     "properties": {
+     "advertencias": {
+      "description": "Límites del cálculo que afectan este resultado",
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
      "carga_vapor_manometrica_m": {
       "anyOf": [
        {
@@ -2204,8 +2212,20 @@
       "title": "Presion Maxima Total M",
       "type": "number"
      },
+     "presion_minima_fisica_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "máx(H_min, carga de vapor), manométrica (m.c.a.): al llegar al vapor se forma una cavidad y la presión deja de bajar. null si no se dio la altitud. No se simula el cierre de la cavidad ni su pico",
+      "title": "Presion Minima Fisica M"
+     },
      "presion_minima_m": {
-      "description": "H_min = H_estatica - ΔH, manométrica (m.c.a.)",
+      "description": "H_min = H_estatica − ΔH, manométrica (m.c.a.), si el agua siguiera líquida. Por debajo de carga_vapor_manometrica_m es un valor teórico, no una presión que se alcance (#755)",
       "title": "Presion Minima M",
       "type": "number"
      },
@@ -2244,11 +2264,13 @@
      "sobrepresion_maxima_m",
      "presion_maxima_total_m",
      "presion_minima_m",
+     "presion_minima_fisica_m",
      "carga_vapor_manometrica_m",
      "estado_cavitacion",
      "riesgo_cavitacion",
      "clase_presion_recomendada",
      "medidas_mitigacion",
+     "advertencias",
      "normas_aplicadas"
     ],
     "title": "ArieteResponse",
