@@ -238,6 +238,8 @@ jobs:
         run: |
           pip install -q pytest
           python -m pytest -q scripts/inventario/test_registro_motores.py
+      - name: BIM — carpetas configurables y vigencia de normas (#1350, #1351; sin dependencias)
+        run: python -m pytest -q packages/bim-intelligence/tests
       - name: Registro central de hipótesis (RVI + DVT) completo y reglas de abstención al día
         run: python scripts/inventario/registro_hipotesis.py --verificar
       - name: Paquetes de evidencia de motores (#613) coinciden con el código, los datos y el informe
