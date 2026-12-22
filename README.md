@@ -10,7 +10,7 @@
 [![CI](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 ![Motores](https://img.shields.io/badge/motores%20catalogados-32-b45309)
-![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20002-15803d)
+![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20005-15803d)
 ![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-94-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
@@ -134,7 +134,7 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Protección contra incendios](packages/motor-incendios/README.md) | NSR-10 Títulos J y K; Parámetros NFPA (solo valores numéricos) | 1 | sí | 121 | con endpoint |
 | [Potencial de licuación](packages/motor-licuacion/README.md) | NSR-10 Título H; Procedimiento simplificado NCEER con SPT; LPI de Iwasaki | 2 | sí | 74 | con endpoint |
 | [Cimentaciones profundas](packages/motor-pilotes/README.md) | NSR-10 Título H.4.4 y H.4.7; CCP-14 §10.7 | 3 | sí | 76 | con endpoint |
-| [Redes hidráulicas](packages/motor-redes/README.md) | Resolución 0330 de 2017 | 4 | sí | 112 | con endpoint |
+| [Redes hidráulicas](packages/motor-redes/README.md) | Resolución 0330 de 2017 | 4 | sí | 115 | con endpoint |
 | [TopoVía — topografía vial](packages/motor-topovia/README.md) | Topografía clásica (poligonales, áreas medias, Brückner); MAGNA-SIRGAS / IGAC; INVIAS; AASHTO-93 | 4 | sí | 40 | con endpoint |
 | [Diseño vial INVIAS](packages/motor-vias/README.md) | INVIAS 2008; AASHTO-93; NTC de materiales | 20 | sí | 100 | con endpoint |
 | [Cargas de viento](packages/motor-viento/README.md) | NSR-10 Título B.6 | 2 | sí | 36 | con endpoint |
