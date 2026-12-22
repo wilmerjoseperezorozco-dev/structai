@@ -136,6 +136,11 @@ def test_caudales_dotacion_manual_omite_tabla():
     assert resp.dotacion_bruta_lhd == pytest.approx(100.0 / 0.8, rel=1e-6)
 
 
+def _de_dotacion(r):
+    """Las advertencias de la dotación; la de K1/K2 se prueba en test_memoria_1199.py (#1222)."""
+    return [a for a in r.advertencias if "PRELIMINAR" not in a]
+
+
 def test_caudales_sin_dotacion_usa_el_tope_y_lo_advierte():
     """#435: el Art. 43 pide consumos históricos; la Tabla 1 es un máximo. Sin dato se usa el tope, dicho explícitamente.
     A mano: 500 m s.n.m. → tope 140 L/hab·día; bruta = 140/(1−0,25) = 186,67; Qp = 186,67·1 000/86 400 = 2,1605 L/s."""
@@ -143,17 +148,17 @@ def test_caudales_sin_dotacion_usa_el_tope_y_lo_advierte():
     assert resp.origen_dotacion == "tope_normativo"
     assert resp.dotacion_lhd == 140.0
     assert resp.Qp_ls == pytest.approx(140.0 / 0.75 * 1_000 / 86_400, abs=1e-4)
-    assert len(resp.advertencias) == 1
-    assert "TOPE" in resp.advertencias[0] and "Art. 43" in resp.advertencias[0] and "históricos" in resp.advertencias[0]
+    assert len(_de_dotacion(resp)) == 1
+    assert "TOPE" in _de_dotacion(resp)[0] and "Art. 43" in _de_dotacion(resp)[0] and "históricos" in _de_dotacion(resp)[0]
 
 
 def test_caudales_dotacion_historica_no_advierte_y_por_encima_del_tope_si():
     """100 L/hab·día a 2 800 m (tope 120): sin advertencia. 150 a 2 800 m supera el máximo del Art. 43: se advierte."""
     bajo = calcular_caudales(CaudalesRequest(poblacion_diseno=1_000, altura_msnm=2800, dotacion_manual=100.0))
-    assert bajo.origen_dotacion == "dato_del_usuario" and bajo.advertencias == []
+    assert bajo.origen_dotacion == "dato_del_usuario" and _de_dotacion(bajo) == []
     alto = calcular_caudales(CaudalesRequest(poblacion_diseno=1_000, altura_msnm=2800, dotacion_manual=150.0))
     assert alto.dotacion_lhd == 150.0
-    assert len(alto.advertencias) == 1 and "supera el máximo" in alto.advertencias[0] and "120" in alto.advertencias[0]
+    assert len(_de_dotacion(alto)) == 1 and "supera el máximo" in _de_dotacion(alto)[0] and "120" in _de_dotacion(alto)[0]
 
 
 def test_caudales_factores_consumo_por_tamano_poblacion():

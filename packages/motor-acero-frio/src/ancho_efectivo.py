@@ -30,6 +30,7 @@ en flexion.py (seccion efectiva por brentq) y miembros.py (Ae con Fn)."""
 from __future__ import annotations
 
 import math
+from .numeros import es_finito, _sin_booleanos
 
 E_ACERO_MPA = 203000.0  # F.4.4.6.1.3
 MU_ACERO = 0.3
@@ -40,16 +41,19 @@ K_NO_RIGIDIZADO = 0.43
 LAMBDA_LIMITE = 0.673
 
 
+@_sin_booleanos
 def esfuerzo_pandeo_critico(k: float, w: float, t: float, E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> float:
     """Fcr, ecuacion F.4.2.2-5. w, t en las mismas unidades (mm), E en MPa."""
     return k * math.pi**2 * E / (12 * (1 - mu**2) * (w / t) ** 2)
 
 
+@_sin_booleanos
 def factor_esbeltez(f: float, fcr: float) -> float:
     """lambda, ecuacion F.4.2.2-4."""
     return math.sqrt(f / fcr)
 
 
+@_sin_booleanos
 def factor_reduccion(lam: float) -> float:
     """rho, ecuacion F.4.2.2-3. Valido solo para lambda > 0.673 -- para
     lambda <= 0.673, rho no aplica (b=w directamente, ver F.4.2.2-1)."""
@@ -58,12 +62,13 @@ def factor_reduccion(lam: float) -> float:
 
 def _validar(k: float, f: float, w: float, t: float, E: float, mu: float) -> None:
     for nombre, v in (("k", k), ("f", f), ("w", w), ("t", t), ("E", E)):
-        if not (v > 0 and math.isfinite(v)):
+        if not (v > 0 and es_finito(v)):
             raise ValueError(f"{nombre} = {v} invalido: debe ser positivo y finito (NSR-10 F.4.2.2.1).")
     if not (0 <= mu < 0.5):
         raise ValueError(f"mu = {mu} fuera de rango fisico [0; 0.5) (NSR-10 F.4.3.3.2.1).")
 
 
+@_sin_booleanos
 def ancho_efectivo(k: float, f: float, w: float, t: float, E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> float:
     """Ancho efectivo b (F.4.2.2-1/-2) con el coeficiente de pandeo k que corresponda al elemento."""
     return _ancho_efectivo(k, f, w, t, E, mu)
@@ -78,6 +83,7 @@ def _ancho_efectivo(k: float, f: float, w: float, t: float, E: float, mu: float)
     return factor_reduccion(lam) * w
 
 
+@_sin_booleanos
 def ancho_efectivo_rigidizado(f: float, w: float, t: float, E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> float:
     """Ancho efectivo b de un elemento rigidizado bajo compresion uniforme
     (F.4.2.2.1) -- apoyado por un alma en cada borde longitudinal, ej. el
@@ -86,6 +92,7 @@ def ancho_efectivo_rigidizado(f: float, w: float, t: float, E: float = E_ACERO_M
     return _ancho_efectivo(K_RIGIDIZADO, f, w, t, E, mu)
 
 
+@_sin_booleanos
 def ancho_efectivo_no_rigidizado(f: float, w: float, t: float, E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> float:
     """Ancho efectivo b de un elemento no rigidizado bajo compresion
     uniforme (F.4.2.3.1) -- ej. el ala libre de una seccion C sin

@@ -9,11 +9,11 @@ import math
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest
 
-from ancho_efectivo import (
+from src.ancho_efectivo import (
     ancho_efectivo_no_rigidizado,
     ancho_efectivo_rigidizado,
     esfuerzo_pandeo_critico,
