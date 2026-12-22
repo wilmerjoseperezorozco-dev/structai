@@ -1,15 +1,1356 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 984,
- "funciones": 4779,
+ "modulos": 1066,
+ "funciones": 5255,
  "resolucion": {
-  "externo": 1513,
-  "import": 373,
-  "local": 710,
-  "por_nombre": 135
+  "externo": 1514,
+  "import": 441,
+  "local": 752,
+  "por_nombre": 192
  },
  "cadenas": [
+  {
+   "entrada": "POST /orquestador/portico-punta-a-punta",
+   "clase": "endpoint",
+   "familia": "orquestador",
+   "funcion": "apps/api/routers/orquestador_api.py::endpoint_portico_punta_a_punta",
+   "pasos": 132,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/orquestador/src/contrato_por_pisos.py::proyecto_por_pisos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_por_pisos.py:175",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_portico.py::_capacidad",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:503",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_portico.py::_ctx_sismico",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:505",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::evaluar_asignacion",
+     "tipo": "motor",
+     "tipos": [
+      "cache",
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:519",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_analizar_asignacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:536",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_linealizar",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:547",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_resolver_milp",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:574",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::evaluar_asignacion",
+     "tipo": "motor",
+     "tipos": [
+      "cache",
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:584",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_linealizar",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:597",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_por_pisos.py::_texto",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_por_pisos.py:185",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_por_pisos.py::_f",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_por_pisos.py:186",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_por_pisos.py::_texto",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_por_pisos.py:187",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_por_pisos.py::_asig",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_por_pisos.py:197",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_por_pisos.py::_f",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_por_pisos.py:198",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_portico.py::_capacidad",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/remediacion.py:59",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_portico.py::_ctx_sismico",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/remediacion.py:60",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_analizar_asignacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:306",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_portico.py::_demanda",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:327",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/diseno_viga.py::disenar",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:328",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_portico.py::_costo_nivel",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:333",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_demanda_columna_piso",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:334",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_integral.py::anclaje_nudo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:343",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_integral.py::nudos_des",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:346",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_integral.py::_mn_viga",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:349",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/columna.py::disenar_columna",
+     "tipo": "motor",
+     "tipos": [
+      "cache",
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:350",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::traslapo_columna_cabe",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:356",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_costo_col_piso",
+     "tipo": "motor",
+     "tipos": [
+      "cache",
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:365",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_integral.py::_juegos_nudo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:366",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/columna.py::curva",
+     "tipo": "motor",
+     "tipos": [
+      "cache",
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:383",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/remediacion.py::_arriba",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/remediacion.py:201",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_pesos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:275",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/sismo_portico.py::alturas_nivel_m",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:276",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/sismo_portico.py::peso_base_kn",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:277",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/sismo_portico.py::fuerzas_escalar",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:276",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_modelo_pisos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:281",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_portico.py::_ux_niveles",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:292",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/remediacion.py::_viga_mas_barata",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/remediacion.py:82",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/nudo.py::anclaje_gancho_nudo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/remediacion.py:88",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/remediacion.py::_arriba",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/remediacion.py:89",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/nudo.py::anclaje_gancho_nudo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/remediacion.py:94",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_integral.py::chequeos_nudo_des",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/remediacion.py:110",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_integral.py::nudos_des",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/remediacion.py:113",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/remediacion.py::_arriba",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/remediacion.py:125",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_integral.py::nudos_des",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/remediacion.py:128",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/remediacion.py::_agrupar",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/remediacion.py:218",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/remediacion.py::_uniforme_verificado",
+     "tipo": "motor",
+     "tipos": [
+      "cache",
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/remediacion.py:222",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_portico.py::_capacidad",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/contrato_punta_a_punta.py:261",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_portico.py::_ctx_sismico",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/contrato_punta_a_punta.py:262",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_pesos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:275",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/sismo_portico.py::alturas_nivel_m",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:276",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/sismo_portico.py::peso_base_kn",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:277",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/sismo_portico.py::fuerzas_escalar",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:276",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_modelo_pisos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:281",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_portico.py::_ux_niveles",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:292",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_punta_a_punta.py::_cargas",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_punta_a_punta.py:268",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_punta_a_punta.py::_refuerzo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_punta_a_punta.py:352",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_integral.py::refuerzo_nudo_des",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/contrato_punta_a_punta.py:303",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_integral.py::refuerzo_nudo_dmo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/contrato_punta_a_punta.py:303",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/diseno_viga.py::_d",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_integral.py:204",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/diseno_viga.py::_mn_nominal",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_integral.py:205",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/nudo.py::caras_confinadas",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_integral.py:214",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/nudo.py::chequear_nudo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_integral.py:217",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::_db",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:210",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::diametro_doblado_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:211",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::longitud_gancho_ldh_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:212",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::ldc_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cartilla_portico.py:213",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::condiciones_ld_columna",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cartilla_portico.py:193",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::_traslapo_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cartilla_portico.py:195",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::inicio_traslapo_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cartilla_portico.py:224",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::_db",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:93",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/diseno_viga.py::_d",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:94",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/diseno_viga.py::_mn_nominal",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:95",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::longitud_desarrollo_traccion_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:98",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-analisis/src/combinaciones.py::envolvente",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:115",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/bastones_viga.py::_n_para",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/bastones_viga.py:123",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::pierna_gancho_90_m",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:71",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_C",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:73",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_L",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:75",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_recta",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:77",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::pierna_gancho_90_m",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:71",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_C",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:73",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_L",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:75",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_recta",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:77",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/bastones_viga.py::_n_para",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/bastones_viga.py:145",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/bastones_viga.py::_primera",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/bastones_viga.py:161",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::pierna_gancho_90_m",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:71",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_C",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:73",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_L",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:75",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_recta",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:77",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/bastones_viga.py::_n_para",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/bastones_viga.py:193",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::pierna_gancho_90_m",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:71",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_C",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:73",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_L",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:75",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_recta",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:77",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::pierna_gancho_90_m",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:71",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_C",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:73",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_L",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:75",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_recta",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/bastones_viga.py:77",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::_db",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:210",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::diametro_doblado_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:211",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::longitud_gancho_ldh_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:212",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::ldc_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cartilla_portico.py:213",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::empalme",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cartilla_portico.py:220",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::inicio_traslapo_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cartilla_portico.py:224",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::_db",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:104",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::extension_90_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:105",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::diametro_doblado_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:105",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_L",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:258",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::inicio_traslapo_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cartilla_portico.py:265",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::condiciones_ld_columna",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cartilla_portico.py:193",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::_traslapo_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cartilla_portico.py:195",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cartilla_portico.py::inicio_traslapo_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cartilla_portico.py:272",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_recta",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:272",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::_db",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:104",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::extension_90_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:105",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::diametro_doblado_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:105",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_L",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:277",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::estribo_cerrado",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:281",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::gancho_suplementario",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:283",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::_db",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:104",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::extension_90_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:105",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::diametro_doblado_mm",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:105",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::barra_C",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:295",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:302",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos_confinamiento",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:304",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::estribo_cerrado",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:305",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/figuras_acero.py::gancho_suplementario",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/cartilla_portico.py:309",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_punta_a_punta.py::_cabe_en_un_despiece",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_punta_a_punta.py:383",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_punta_a_punta.py::_grupos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_punta_a_punta.py:238",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/contrato_despiece.py::despiece_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/contrato_punta_a_punta.py:241",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_punta_a_punta.py::_grupos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_punta_a_punta.py:238",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/contrato_despiece.py::despiece_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/contrato_punta_a_punta.py:241",
+     "norma": true
+    }
+   ]
+  },
   {
    "entrada": "POST /orquestador/edificio-3d/diseno",
    "clase": "endpoint",
@@ -912,7 +2253,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:303",
+     "linea": "apps/api/main.py:308",
      "norma": false
     },
     {
@@ -922,7 +2263,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:306",
+     "linea": "apps/api/main.py:311",
      "norma": false
     },
     {
@@ -932,7 +2273,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1843",
+     "linea": "apps/api/main.py:1919",
      "norma": false
     },
     {
@@ -942,7 +2283,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:1850",
+     "linea": "apps/api/main.py:1926",
      "norma": false
     },
     {
@@ -1584,7 +2925,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:1871",
+     "linea": "apps/api/main.py:1947",
      "norma": false
     },
     {
@@ -1595,7 +2936,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1883",
+     "linea": "apps/api/main.py:1959",
      "norma": false
     }
    ]
@@ -2148,7 +3489,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:303",
+     "linea": "apps/api/main.py:308",
      "norma": false
     },
     {
@@ -2158,7 +3499,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:306",
+     "linea": "apps/api/main.py:311",
      "norma": false
     },
     {
@@ -2168,7 +3509,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1751",
+     "linea": "apps/api/main.py:1827",
      "norma": false
     },
     {
@@ -2178,7 +3519,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:1758",
+     "linea": "apps/api/main.py:1834",
      "norma": false
     },
     {
@@ -2602,7 +3943,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:1783",
+     "linea": "apps/api/main.py:1859",
      "norma": false
     },
     {
@@ -2613,419 +3954,8 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1795",
+     "linea": "apps/api/main.py:1871",
      "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "POST /orquestador/portico-por-pisos",
-   "clase": "endpoint",
-   "familia": "orquestador",
-   "funcion": "apps/api/routers/orquestador_api.py::endpoint_portico_por_pisos",
-   "pasos": 39,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "dependiente_de_norma"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "packages/orquestador/src/diseno_portico.py::_capacidad",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:443",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_portico.py::_ctx_sismico",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:445",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_por_pisos.py::_analizar_asignacion",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:268",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_portico.py::_demanda",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:288",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/diseno_viga.py::disenar",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:289",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_portico.py::_costo_nivel",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:294",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_por_pisos.py::_demanda_columna_piso",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:295",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_integral.py::anclaje_nudo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:303",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_integral.py::nudos_des",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:305",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_integral.py::_mn_viga",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:307",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/columna.py::disenar_columna",
-     "tipo": "motor",
-     "tipos": [
-      "cache",
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:308",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_por_pisos.py::_costo_col_piso",
-     "tipo": "motor",
-     "tipos": [
-      "cache",
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:312",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_integral.py::_juegos_nudo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:313",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/columna.py::curva",
-     "tipo": "motor",
-     "tipos": [
-      "cache",
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:327",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_por_pisos.py::_pesos",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:239",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/sismo_portico.py::alturas_nivel_m",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:240",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/sismo_portico.py::fuerzas_escalar",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:240",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_por_pisos.py::_modelo_pisos",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:244",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_portico.py::_ux_niveles",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:254",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_por_pisos.py::_linealizar",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:480",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_por_pisos.py::_resolver_milp",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:498",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_por_pisos.py::_analizar_asignacion",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:268",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_portico.py::_demanda",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:288",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/diseno_viga.py::disenar",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:289",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_portico.py::_costo_nivel",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:294",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_por_pisos.py::_demanda_columna_piso",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:295",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_integral.py::anclaje_nudo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:303",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_integral.py::nudos_des",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:305",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_integral.py::_mn_viga",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:307",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/columna.py::disenar_columna",
-     "tipo": "motor",
-     "tipos": [
-      "cache",
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:308",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_por_pisos.py::_costo_col_piso",
-     "tipo": "motor",
-     "tipos": [
-      "cache",
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:312",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_integral.py::_juegos_nudo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:313",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/columna.py::curva",
-     "tipo": "motor",
-     "tipos": [
-      "cache",
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:327",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_por_pisos.py::_linealizar",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:519",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/contrato_por_pisos.py::_texto",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/contrato_por_pisos.py:163",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/contrato_por_pisos.py::_f",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/contrato_por_pisos.py:164",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/contrato_por_pisos.py::_texto",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/contrato_por_pisos.py:165",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/contrato_por_pisos.py::_asig",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/contrato_por_pisos.py:171",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/contrato_por_pisos.py::_f",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/contrato_por_pisos.py:172",
-     "norma": true
     }
    ]
   },
@@ -3034,7 +3964,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_portico",
-   "pasos": 34,
+   "pasos": 33,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -3049,7 +3979,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:306",
+     "linea": "packages/orquestador/src/diseno_integral.py:316",
      "norma": true
     },
     {
@@ -3059,7 +3989,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:308",
+     "linea": "packages/orquestador/src/diseno_integral.py:318",
      "norma": true
     },
     {
@@ -3069,7 +3999,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_integral.py:312",
+     "linea": "packages/orquestador/src/diseno_integral.py:322",
      "norma": true
     },
     {
@@ -3079,7 +4009,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_portico.py:342",
+     "linea": "packages/orquestador/src/diseno_portico.py:344",
      "norma": true
     },
     {
@@ -3089,7 +4019,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:343",
+     "linea": "packages/orquestador/src/diseno_portico.py:345",
      "norma": true
     },
     {
@@ -3099,7 +4029,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:345",
+     "linea": "packages/orquestador/src/diseno_portico.py:347",
      "norma": true
     },
     {
@@ -3109,7 +4039,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_portico.py:350",
+     "linea": "packages/orquestador/src/diseno_portico.py:352",
      "norma": true
     },
     {
@@ -3119,7 +4049,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:349",
+     "linea": "packages/orquestador/src/diseno_portico.py:351",
      "norma": true
     },
     {
@@ -3129,7 +4059,17 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:351",
+     "linea": "packages/orquestador/src/diseno_portico.py:353",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/sismo_portico.py::peso_base_kn",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_portico.py:354",
      "norma": true
     },
     {
@@ -3139,7 +4079,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:352",
+     "linea": "packages/orquestador/src/diseno_portico.py:354",
      "norma": true
     },
     {
@@ -3149,7 +4089,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:356",
+     "linea": "packages/orquestador/src/diseno_portico.py:358",
      "norma": true
     },
     {
@@ -3159,7 +4099,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:332",
+     "linea": "packages/orquestador/src/diseno_integral.py:342",
      "norma": true
     },
     {
@@ -3169,7 +4109,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:246",
+     "linea": "packages/orquestador/src/diseno_portico.py:247",
      "norma": true
     },
     {
@@ -3179,7 +4119,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:248",
+     "linea": "packages/orquestador/src/diseno_portico.py:249",
      "norma": true
     },
     {
@@ -3189,7 +4129,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:249",
+     "linea": "packages/orquestador/src/diseno_portico.py:250",
      "norma": true
     },
     {
@@ -3199,7 +4139,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:245",
+     "linea": "packages/orquestador/src/diseno_integral.py:255",
      "norma": true
     },
     {
@@ -3209,7 +4149,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_integral.py:286",
+     "linea": "packages/orquestador/src/diseno_integral.py:296",
      "norma": true
     },
     {
@@ -3219,37 +4159,17 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_integral.py:342",
+     "linea": "packages/orquestador/src/diseno_integral.py:352",
      "norma": true
     },
     {
-     "paso": "packages/motor-concreto/src/diseno_viga.py::_d",
+     "paso": "packages/orquestador/src/diseno_integral.py::nudos_des",
      "tipo": "motor",
      "tipos": [
       "motor"
      ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:198",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/diseno_viga.py::_mn_nominal",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:199",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/nudo.py::chequear_nudo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:207",
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_integral.py:354",
      "norma": true
     },
     {
@@ -3280,7 +4200,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:347",
+     "linea": "packages/orquestador/src/diseno_integral.py:357",
      "norma": true
     },
     {
@@ -3331,7 +4251,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:382",
+     "linea": "packages/orquestador/src/diseno_integral.py:392",
      "norma": true
     },
     {
@@ -3341,7 +4261,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:384",
+     "linea": "packages/orquestador/src/diseno_integral.py:394",
      "norma": true
     },
     {
@@ -3351,7 +4271,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:385",
+     "linea": "packages/orquestador/src/diseno_integral.py:395",
      "norma": true
     },
     {
@@ -3361,7 +4281,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:388",
+     "linea": "packages/orquestador/src/diseno_integral.py:398",
      "norma": true
     },
     {
@@ -3371,7 +4291,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:401",
+     "linea": "packages/orquestador/src/diseno_integral.py:411",
      "norma": true
     },
     {
@@ -3381,7 +4301,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:373",
+     "linea": "packages/orquestador/src/diseno_integral.py:383",
      "norma": true
     }
    ]
@@ -3406,7 +4326,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:306",
+     "linea": "packages/orquestador/src/diseno_integral.py:316",
      "norma": true
     },
     {
@@ -3416,7 +4336,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:308",
+     "linea": "packages/orquestador/src/diseno_integral.py:318",
      "norma": true
     },
     {
@@ -3426,7 +4346,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_integral.py:312",
+     "linea": "packages/orquestador/src/diseno_integral.py:322",
      "norma": true
     },
     {
@@ -3436,7 +4356,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:320",
+     "linea": "packages/orquestador/src/diseno_integral.py:330",
      "norma": true
     },
     {
@@ -3446,7 +4366,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:332",
+     "linea": "packages/orquestador/src/diseno_integral.py:342",
      "norma": true
     },
     {
@@ -3456,7 +4376,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:336",
+     "linea": "packages/orquestador/src/diseno_integral.py:346",
      "norma": true
     },
     {
@@ -3466,7 +4386,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_integral.py:337",
+     "linea": "packages/orquestador/src/diseno_integral.py:347",
      "norma": true
     },
     {
@@ -3476,7 +4396,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_integral.py:342",
+     "linea": "packages/orquestador/src/diseno_integral.py:352",
      "norma": true
     },
     {
@@ -3486,7 +4406,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_integral.py:344",
+     "linea": "packages/orquestador/src/diseno_integral.py:354",
      "norma": true
     },
     {
@@ -3496,7 +4416,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_integral.py:346",
+     "linea": "packages/orquestador/src/diseno_integral.py:356",
      "norma": true
     },
     {
@@ -3507,7 +4427,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:347",
+     "linea": "packages/orquestador/src/diseno_integral.py:357",
      "norma": true
     },
     {
@@ -3518,7 +4438,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_integral.py:351",
+     "linea": "packages/orquestador/src/diseno_integral.py:361",
      "norma": true
     },
     {
@@ -3528,7 +4448,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_integral.py:352",
+     "linea": "packages/orquestador/src/diseno_integral.py:362",
      "norma": true
     },
     {
@@ -3538,7 +4458,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_integral.py:369",
+     "linea": "packages/orquestador/src/diseno_integral.py:379",
      "norma": true
     },
     {
@@ -3548,7 +4468,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:373",
+     "linea": "packages/orquestador/src/diseno_integral.py:383",
      "norma": true
     },
     {
@@ -3628,7 +4548,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:382",
+     "linea": "packages/orquestador/src/diseno_integral.py:392",
      "norma": true
     },
     {
@@ -3638,7 +4558,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:384",
+     "linea": "packages/orquestador/src/diseno_integral.py:394",
      "norma": true
     },
     {
@@ -3648,7 +4568,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:385",
+     "linea": "packages/orquestador/src/diseno_integral.py:395",
      "norma": true
     },
     {
@@ -3658,7 +4578,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:388",
+     "linea": "packages/orquestador/src/diseno_integral.py:398",
      "norma": true
     },
     {
@@ -3668,7 +4588,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_integral.py:401",
+     "linea": "packages/orquestador/src/diseno_integral.py:411",
      "norma": true
     },
     {
@@ -3689,6 +4609,163 @@
      ],
      "via": "import",
      "linea": "packages/orquestador/src/contrato_api.py:149",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /orquestador/portico-por-pisos",
+   "clase": "endpoint",
+   "familia": "orquestador",
+   "funcion": "apps/api/routers/orquestador_api.py::endpoint_portico_por_pisos",
+   "pasos": 14,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/orquestador/src/contrato_por_pisos.py::proyecto_por_pisos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_por_pisos.py:175",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_portico.py::_capacidad",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:503",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_portico.py::_ctx_sismico",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:505",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::evaluar_asignacion",
+     "tipo": "motor",
+     "tipos": [
+      "cache",
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:519",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_analizar_asignacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:536",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_linealizar",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:547",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_resolver_milp",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:574",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::evaluar_asignacion",
+     "tipo": "motor",
+     "tipos": [
+      "cache",
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:584",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_por_pisos.py::_linealizar",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:597",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_por_pisos.py::_texto",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_por_pisos.py:185",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_por_pisos.py::_f",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_por_pisos.py:186",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_por_pisos.py::_texto",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_por_pisos.py:187",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_por_pisos.py::_asig",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_por_pisos.py:197",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/contrato_por_pisos.py::_f",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/contrato_por_pisos.py:198",
      "norma": true
     }
    ]
@@ -3820,7 +4897,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:250",
+     "linea": "apps/api/main.py:255",
      "norma": false
     },
     {
@@ -3830,7 +4907,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:255",
+     "linea": "apps/api/main.py:260",
      "norma": false
     },
     {
@@ -3840,7 +4917,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:303",
+     "linea": "apps/api/main.py:308",
      "norma": false
     },
     {
@@ -3850,7 +4927,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:306",
+     "linea": "apps/api/main.py:311",
      "norma": false
     },
     {
@@ -3860,7 +4937,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2161",
+     "linea": "apps/api/main.py:2237",
      "norma": false
     },
     {
@@ -3870,7 +4947,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2168",
+     "linea": "apps/api/main.py:2244",
      "norma": false
     },
     {
@@ -3880,7 +4957,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2170",
+     "linea": "apps/api/main.py:2246",
      "norma": false
     },
     {
@@ -3890,7 +4967,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2195",
+     "linea": "apps/api/main.py:2271",
      "norma": true
     },
     {
@@ -3901,7 +4978,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2202",
+     "linea": "apps/api/main.py:2278",
      "norma": true
     }
    ]
@@ -4023,7 +5100,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:250",
+     "linea": "apps/api/main.py:255",
      "norma": false
     },
     {
@@ -4033,7 +5110,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:255",
+     "linea": "apps/api/main.py:260",
      "norma": false
     },
     {
@@ -4043,7 +5120,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:303",
+     "linea": "apps/api/main.py:308",
      "norma": false
     },
     {
@@ -4053,7 +5130,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:306",
+     "linea": "apps/api/main.py:311",
      "norma": false
     },
     {
@@ -4063,7 +5140,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2229",
+     "linea": "apps/api/main.py:2305",
      "norma": false
     },
     {
@@ -4073,7 +5150,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2271",
+     "linea": "apps/api/main.py:2347",
      "norma": true
     },
     {
@@ -4083,7 +5160,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2301",
+     "linea": "apps/api/main.py:2377",
      "norma": true
     },
     {
@@ -4094,7 +5171,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2303",
+     "linea": "apps/api/main.py:2379",
      "norma": true
     }
    ]
@@ -4180,7 +5257,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2577",
+     "linea": "apps/api/main.py:2653",
      "norma": false
     }
    ]
@@ -4205,7 +5282,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1650",
+     "linea": "apps/api/main.py:1726",
      "norma": false
     },
     {
@@ -4215,7 +5292,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1651",
+     "linea": "apps/api/main.py:1727",
      "norma": false
     },
     {
@@ -4225,7 +5302,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1655",
+     "linea": "apps/api/main.py:1731",
      "norma": false
     },
     {
@@ -4235,7 +5312,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1656",
+     "linea": "apps/api/main.py:1732",
      "norma": false
     },
     {
@@ -4245,7 +5322,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1660",
+     "linea": "apps/api/main.py:1736",
      "norma": false
     },
     {
@@ -4255,7 +5332,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1661",
+     "linea": "apps/api/main.py:1737",
      "norma": false
     },
     {
@@ -4265,7 +5342,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1668",
+     "linea": "apps/api/main.py:1744",
      "norma": false
     }
    ]
@@ -4292,7 +5369,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:303",
+     "linea": "apps/api/main.py:308",
      "norma": false
     },
     {
@@ -4302,7 +5379,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:306",
+     "linea": "apps/api/main.py:311",
      "norma": false
     },
     {
@@ -4312,7 +5389,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2326",
+     "linea": "apps/api/main.py:2402",
      "norma": false
     },
     {
@@ -4322,7 +5399,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2372",
+     "linea": "apps/api/main.py:2448",
      "norma": true
     },
     {
@@ -4332,7 +5409,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2530",
+     "linea": "apps/api/main.py:2606",
      "norma": false
     },
     {
@@ -4343,7 +5420,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2531",
+     "linea": "apps/api/main.py:2607",
      "norma": false
     }
    ]
@@ -4444,7 +5521,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2697",
+     "linea": "apps/api/main.py:2773",
      "norma": false
     },
     {
@@ -4454,7 +5531,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2701",
+     "linea": "apps/api/main.py:2777",
      "norma": false
     },
     {
@@ -4464,7 +5541,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2710",
+     "linea": "apps/api/main.py:2786",
      "norma": false
     },
     {
@@ -4474,7 +5551,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2711",
+     "linea": "apps/api/main.py:2787",
      "norma": false
     }
    ]
@@ -4500,7 +5577,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:1379",
+     "linea": "apps/api/main.py:1455",
      "norma": false
     },
     {
@@ -4557,7 +5634,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2119",
+     "linea": "apps/api/main.py:2195",
      "norma": false
     },
     {
@@ -4567,7 +5644,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2124",
+     "linea": "apps/api/main.py:2200",
      "norma": true
     },
     {
@@ -4577,7 +5654,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2130",
+     "linea": "apps/api/main.py:2206",
      "norma": false
     }
    ]
@@ -4693,7 +5770,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2669",
+     "linea": "apps/api/main.py:2745",
      "norma": false
     },
     {
@@ -4703,7 +5780,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2672",
+     "linea": "apps/api/main.py:2748",
      "norma": false
     }
    ]
@@ -4834,7 +5911,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2432",
+     "linea": "apps/api/main.py:2508",
      "norma": true
     }
    ]
@@ -4886,7 +5963,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1561",
+     "linea": "apps/api/main.py:1637",
      "norma": true
     }
    ]
@@ -4911,7 +5988,7 @@
       "bd"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2638",
+     "linea": "apps/api/main.py:2714",
      "norma": false
     }
    ]
@@ -4967,6 +6044,56 @@
    ]
   },
   {
+   "entrada": "POST /analisis/cargas-tributarias",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/analisis.py::endpoint_cargas_tributarias",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-analisis/src/contrato_tributarias.py::tributarias_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "apps/api/routers/analisis.py:147",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /analisis/cross",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/analisis.py::endpoint_cross",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-analisis/src/contrato_clasicos.py::cross_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "apps/api/routers/analisis.py:114",
+     "norma": true
+    }
+   ]
+  },
+  {
    "entrada": "POST /analisis/edificio-3d/espectral",
    "clase": "endpoint",
    "familia": "motor",
@@ -4986,7 +6113,57 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/analisis.py:84",
+     "linea": "apps/api/routers/analisis.py:185",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /analisis/lineas-influencia",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/analisis.py::endpoint_lineas_influencia",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-analisis/src/contrato_clasicos.py::influencia_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "apps/api/routers/analisis.py:126",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /analisis/metodo-fuerzas",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/analisis.py::endpoint_metodo_fuerzas",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-analisis/src/contrato_energia.py::metodo_fuerzas_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "apps/api/routers/analisis.py:103",
      "norma": true
     }
    ]
@@ -5011,7 +6188,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/analisis.py:46",
+     "linea": "apps/api/routers/analisis.py:80",
      "norma": true
     }
    ]
@@ -5037,7 +6214,32 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/analisis.py:60",
+     "linea": "apps/api/routers/analisis.py:161",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /analisis/trabajo-virtual",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/analisis.py::endpoint_trabajo_virtual",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-analisis/src/contrato_energia.py::trabajo_virtual_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "apps/api/routers/analisis.py:92",
      "norma": true
     }
    ]
@@ -5062,7 +6264,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:105",
+     "linea": "apps/api/routers/aquai.py:92",
      "norma": true
     }
    ]
@@ -5087,7 +6289,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:114",
+     "linea": "apps/api/routers/aquai.py:101",
      "norma": true
     }
    ]
@@ -5112,7 +6314,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:279",
+     "linea": "apps/api/routers/aquai.py:266",
      "norma": true
     }
    ]
@@ -5137,7 +6339,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:288",
+     "linea": "apps/api/routers/aquai.py:275",
      "norma": true
     }
    ]
@@ -5162,7 +6364,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:270",
+     "linea": "apps/api/routers/aquai.py:257",
      "norma": true
     }
    ]
@@ -5187,7 +6389,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:123",
+     "linea": "apps/api/routers/aquai.py:110",
      "norma": true
     }
    ]
@@ -5213,7 +6415,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/aquai.py:138",
+     "linea": "apps/api/routers/aquai.py:125",
      "norma": true
     }
    ]
@@ -5238,7 +6440,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:96",
+     "linea": "apps/api/routers/aquai.py:83",
      "norma": true
     }
    ]
@@ -5263,7 +6465,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:363",
+     "linea": "apps/api/routers/aquai.py:344",
      "norma": true
     }
    ]
@@ -5288,7 +6490,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:318",
+     "linea": "apps/api/routers/aquai.py:305",
      "norma": true
     }
    ]
@@ -5313,7 +6515,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:298",
+     "linea": "apps/api/routers/aquai.py:285",
      "norma": true
     }
    ]
@@ -5338,7 +6540,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:308",
+     "linea": "apps/api/routers/aquai.py:295",
      "norma": true
     }
    ]
@@ -5363,7 +6565,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:336",
+     "linea": "apps/api/routers/aquai.py:323",
      "norma": true
     }
    ]
@@ -5388,7 +6590,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:327",
+     "linea": "apps/api/routers/aquai.py:314",
      "norma": true
     }
    ]
@@ -5413,7 +6615,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/aquai.py:147",
+     "linea": "apps/api/routers/aquai.py:134",
      "norma": true
     }
    ]
@@ -5817,7 +7019,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:1928",
+     "linea": "apps/api/main.py:2004",
      "norma": false
     }
    ]
@@ -5842,7 +7044,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2057",
+     "linea": "apps/api/main.py:2133",
      "norma": true
     }
    ]
@@ -5867,7 +7069,182 @@
       "motor"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1993",
+     "linea": "apps/api/main.py:2069",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /dinamica/armonica",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/dinamica.py::endpoint_armonica",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-dinamica/src/contrato_api.py::armonica_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/dinamica.py:61",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /dinamica/carga-general",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/dinamica.py::endpoint_carga_general",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-dinamica/src/contrato_api.py::carga_general_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/dinamica.py:75",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /dinamica/edificio-cortante",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/dinamica.py::endpoint_edificio_cortante",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-dinamica/src/contrato_api.py::edificio_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/dinamica.py:119",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /dinamica/elastoplastico",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/dinamica.py::endpoint_elastoplastico",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-dinamica/src/contrato_api.py::elastoplastico_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/dinamica.py:133",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /dinamica/espectro",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/dinamica.py::endpoint_espectro",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-dinamica/src/contrato_api.py::espectro_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/dinamica.py:104",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /dinamica/integracion",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/dinamica.py::endpoint_integracion",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-dinamica/src/contrato_api.py::integracion_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/dinamica.py:90",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /dinamica/vibracion-libre",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/dinamica.py::endpoint_vibracion_libre",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-dinamica/src/contrato_api.py::vibracion_libre_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/dinamica.py:47",
      "norma": true
     }
    ]
@@ -5893,6 +7270,181 @@
      ],
      "via": "por_nombre",
      "linea": "apps/api/routers/escombros.py:55",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /estatica/armadura",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/estatica.py::endpoint_armadura",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-estatica/src/contrato_api.py::armadura_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/estatica.py:60",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /estatica/armadura-espacial",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/estatica.py::endpoint_armadura_espacial",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-estatica/src/contrato_api.py::armadura3d_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/estatica.py:74",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /estatica/cable",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/estatica.py::endpoint_cable",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-estatica/src/contrato_api.py::cable_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/estatica.py:88",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /estatica/cuerpo-3d",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/estatica.py::endpoint_cuerpo_3d",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-estatica/src/contrato_api.py::cuerpo3d_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/estatica.py:116",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /estatica/cuerpos-rigidos",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/estatica.py::endpoint_cuerpos",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-estatica/src/contrato_api.py::cuerpos_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/estatica.py:46",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /estatica/friccion",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/estatica.py::endpoint_friccion",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-estatica/src/contrato_api.py::friccion_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/estatica.py:130",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /estatica/seccion",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/estatica.py::endpoint_seccion",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-estatica/src/contrato_api.py::seccion_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/estatica.py:102",
      "norma": true
     }
    ]
@@ -5968,6 +7520,456 @@
      ],
      "via": "import",
      "linea": "apps/api/routers/exploracion.py:56",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/aceleracion",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_aceleracion",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::aceleracion_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:155",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/agua",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_agua",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::agua_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:253",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/buckingham",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_buckingham",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::buckingham_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:267",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/codo",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_codo",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::codo_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:169",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/compuerta",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_compuerta",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::compuerta_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:57",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/compuerta-fondo",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_compuerta_fondo",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::compuerta_fondo_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:239",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/energia",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_energia",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::energia_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:71",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/flotacion",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_flotacion",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::flotacion_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:141",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/manometro",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_manometro",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::manometro_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:99",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/medidor-presion",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_medidor_presion",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::medidor_presion_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:197",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/momento",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_momento",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::momento_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:85",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/orificio",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_orificio",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::orificio_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:211",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/plano-inclinado",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_plano_inclinado",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::plano_inclinado_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:113",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/presion",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_presion",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::presion_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:43",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/similitud",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_similitud",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::similitud_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:281",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/superficie-curva",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_superficie_curva",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::superficie_curva_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:127",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/tuberia",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_tuberia",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::tuberia_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:183",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /fluidos/vertedero",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/fluidos.py::endpoint_vertedero",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-fluidos/src/motor_fluidos/contrato_api.py::vertedero_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/fluidos.py:225",
      "norma": true
     }
    ]
@@ -6500,6 +8502,110 @@
    ]
   },
   {
+   "entrada": "POST /gerencia/economia/alternativas",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/gerencia.py::endpoint_economia_alternativas",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_datos",
+    "pura"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-gerencia/src/economia.py::alternativas_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/gerencia.py:150",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "POST /gerencia/economia/depreciacion",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/gerencia.py::endpoint_economia_depreciacion",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_datos",
+    "pura"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-gerencia/src/economia.py::depreciacion_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/gerencia.py:172",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "POST /gerencia/economia/sensibilidad",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/gerencia.py::endpoint_economia_sensibilidad",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_datos",
+    "pura"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-gerencia/src/economia.py::sensibilidad_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/gerencia.py:161",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "POST /gerencia/economia/tasas",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/gerencia.py::endpoint_economia_tasas",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_datos",
+    "pura"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-gerencia/src/economia.py::tasas_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/gerencia.py:139",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "POST /gerencia/evm/portafolio",
    "clase": "endpoint",
    "familia": "motor",
@@ -6677,6 +8783,58 @@
      ],
      "via": "por_nombre",
      "linea": "apps/api/routers/gerencia.py:75",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "POST /gerencia/obra/flujo-caja",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/gerencia.py::endpoint_obra_flujo_obra",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_datos",
+    "pura"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-gerencia/src/obra.py::flujo_obra_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/gerencia.py:185",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "POST /gerencia/obra/recursos",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/gerencia.py::endpoint_obra_recursos",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_datos",
+    "pura"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-gerencia/src/obra.py::recursos_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/gerencia.py:196",
      "norma": false
     }
    ]
@@ -6904,6 +9062,481 @@
      ],
      "via": "import",
      "linea": "apps/api/routers/redes.py:41",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /resistencia/axial",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/resistencia.py::endpoint_axial",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-resistencia/src/contrato_api.py::axial_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/resistencia.py:44",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /resistencia/combinada",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/resistencia.py::endpoint_combinada",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-resistencia/src/contrato_api.py::combinada_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/resistencia.py:128",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /resistencia/eje",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/resistencia.py::endpoint_eje",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-resistencia/src/contrato_api.py::eje_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/resistencia.py:156",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /resistencia/esfuerzos",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/resistencia.py::endpoint_esfuerzos",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-resistencia/src/contrato_api.py::esfuerzos_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/resistencia.py:86",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /resistencia/flexion",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/resistencia.py::endpoint_flexion",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-resistencia/src/contrato_api.py::flexion_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/resistencia.py:72",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /resistencia/material",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/resistencia.py::endpoint_material",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-resistencia/src/contrato_api.py::material_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/resistencia.py:114",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /resistencia/pandeo",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/resistencia.py::endpoint_pandeo",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-resistencia/src/contrato_api.py::pandeo_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/resistencia.py:142",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /resistencia/recipiente",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/resistencia.py::endpoint_recipiente",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-resistencia/src/contrato_api.py::recipiente_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/resistencia.py:100",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /resistencia/torsion",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/resistencia.py::endpoint_torsion",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-resistencia/src/contrato_api.py::torsion_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/resistencia.py:58",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /suelos/consolidacion",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/suelos.py::endpoint_consolidacion",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-suelos/src/motor_suelos/contrato_api.py::consolidacion_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/suelos.py:141",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /suelos/empuje-coulomb",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/suelos.py::endpoint_coulomb",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-suelos/src/motor_suelos/contrato_api.py::coulomb_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/suelos.py:127",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /suelos/empuje-rankine",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/suelos.py::endpoint_rankine",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-suelos/src/motor_suelos/contrato_api.py::rankine_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/suelos.py:113",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /suelos/envolvente",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/suelos.py::endpoint_envolvente",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-suelos/src/motor_suelos/contrato_api.py::envolvente_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/suelos.py:169",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /suelos/fases",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/suelos.py::endpoint_fases",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-suelos/src/motor_suelos/contrato_api.py::fases_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/suelos.py:43",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /suelos/filtracion",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/suelos.py::endpoint_filtracion",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-suelos/src/motor_suelos/contrato_api.py::filtracion_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/suelos.py:85",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /suelos/perfil",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/suelos.py::endpoint_perfil",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-suelos/src/motor_suelos/contrato_api.py::perfil_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/suelos.py:57",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /suelos/permeametro",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/suelos.py::endpoint_permeametro",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-suelos/src/motor_suelos/contrato_api.py::permeametro_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/suelos.py:71",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /suelos/red-flujo",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/suelos.py::endpoint_red_flujo",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-suelos/src/motor_suelos/contrato_api.py::red_flujo_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/suelos.py:99",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /suelos/trayectoria",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/suelos.py::endpoint_trayectoria",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-suelos/src/motor_suelos/contrato_api.py::trayectoria_contrato",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/suelos.py:155",
      "norma": true
     }
    ]
@@ -32583,7 +35216,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/catalogo_motores.py:285",
+     "linea": "scripts/inventario/catalogo_motores.py:316",
      "norma": false
     },
     {
@@ -32593,7 +35226,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/catalogo_motores.py:295",
+     "linea": "scripts/inventario/catalogo_motores.py:328",
      "norma": false
     },
     {
@@ -32603,7 +35236,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/catalogo_motores.py:303",
+     "linea": "scripts/inventario/catalogo_motores.py:336",
      "norma": false
     }
    ]
@@ -32743,6 +35376,51 @@
      ],
      "via": "externo",
      "linea": "scripts/mantenimiento/borrar_titulo_a_h_lote_no_verbatim.py:59",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/mantenimiento/changelog.py",
+   "clase": "pipeline",
+   "familia": "scripts/mantenimiento",
+   "funcion": "scripts/mantenimiento/changelog.py::main",
+   "pasos": 3,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "MAIN.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/mantenimiento/changelog.py:200",
+     "norma": false
+    },
+    {
+     "paso": "CITATION.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/mantenimiento/changelog.py:201",
+     "norma": false
+    },
+    {
+     "paso": "ZENODO.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/mantenimiento/changelog.py:203",
      "norma": false
     }
    ]
@@ -34643,41 +37321,6 @@
    ]
   },
   {
-   "entrada": "scripts/mantenimiento/changelog.py",
-   "clase": "pipeline",
-   "familia": "scripts/mantenimiento",
-   "funcion": "scripts/mantenimiento/changelog.py::main",
-   "pasos": 2,
-   "puntual": false,
-   "candidata": false,
-   "etiquetas": [
-    "con_efectos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "MAIN.write_text",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/mantenimiento/changelog.py:182",
-     "norma": false
-    },
-    {
-     "paso": "CITATION.write_text",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/mantenimiento/changelog.py:183",
-     "norma": false
-    }
-   ]
-  },
-  {
    "entrada": "scripts/medicion/medir_cadenas.py",
    "clase": "pipeline",
    "familia": "scripts/medicion",
@@ -35585,31 +38228,6 @@
      "via": "externo",
      "linea": "scripts/datos/registro_costos.py:59",
      "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/evaluacion/adversarial/buscar_fallas.py",
-   "clase": "pipeline",
-   "familia": "scripts/evaluacion",
-   "funcion": "scripts/evaluacion/adversarial/buscar_fallas.py::main",
-   "pasos": 1,
-   "puntual": false,
-   "candidata": false,
-   "etiquetas": [
-    "dependiente_de_norma"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "scripts/evaluacion/adversarial/buscar_fallas.py::objetivos",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "scripts/evaluacion/adversarial/buscar_fallas.py:229",
-     "norma": true
     }
    ]
   },
@@ -37596,6 +40214,34 @@
    "clase": "pipeline",
    "familia": "scripts/aeronautico",
    "funcion": "scripts/aeronautico/clasificar_u16.py::main",
+   "pasos": 0,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "pura"
+   ],
+   "cache_existente": false,
+   "secuencia": []
+  },
+  {
+   "entrada": "scripts/demo/gif_sismo.py",
+   "clase": "pipeline",
+   "familia": "scripts/demo",
+   "funcion": "scripts/demo/gif_sismo.py::main",
+   "pasos": 0,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "pura"
+   ],
+   "cache_existente": false,
+   "secuencia": []
+  },
+  {
+   "entrada": "scripts/evaluacion/adversarial/buscar_fallas.py",
+   "clase": "pipeline",
+   "familia": "scripts/evaluacion",
+   "funcion": "scripts/evaluacion/adversarial/buscar_fallas.py::main",
    "pasos": 0,
    "puntual": false,
    "candidata": false,

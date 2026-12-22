@@ -157,7 +157,8 @@ class InformePisos:
 # --------------------------------------------------------------------- modelo por pisos
 def _pesos(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], nx: int) -> tuple[float, ...]:
     n = len(asign)
-    vigas = [(p.carga_muerta_kn_m + _dp.PESO_UNIT_KN_M3 * s.b / 1000 * s.h / 1000) * sum(p.luces_m) for s in asign]
+    viva = _dp.viva_sismica_kn_m(p)                       # 0,25·L en depósitos o bodegas (#709); antes se omitía aquí (#1352)
+    vigas = [(p.carga_muerta_kn_m + viva + _dp.PESO_UNIT_KN_M3 * s.b / 1000 * s.h / 1000) * sum(p.luces_m) for s in asign]
     col = [_dp.PESO_UNIT_KN_M3 * (s.c / 1000) ** 2 * p.alturas_piso_m[j] * nx for j, s in enumerate(asign)]
     return tuple(vigas[i] + 0.5 * col[i] + (0.5 * col[i + 1] if i + 1 < n else 0.0) for i in range(n))
 
@@ -272,7 +273,8 @@ def _analizar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], ctx
     fe, cbz, pesos = None, None, None
     if ctx is not None:
         pesos = _pesos(p, asign, nx)
-        cbz = _sp.fuerzas_escalar(ctx, pesos, _sp.alturas_nivel_m(p.alturas_piso_m))
+        cbz = _sp.fuerzas_escalar(ctx, pesos, _sp.alturas_nivel_m(p.alturas_piso_m),
+                                   _sp.peso_base_kn(p.alturas_piso_m[0], nx, (asign[0].c, asign[0].c)))
         fe = tuple(cbz.fuerzas_diseno_kn)
     elif p.fuerzas_laterales_kn:
         fe = tuple(p.fuerzas_laterales_kn)

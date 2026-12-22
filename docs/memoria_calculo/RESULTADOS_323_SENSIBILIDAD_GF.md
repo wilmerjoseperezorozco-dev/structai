@@ -1,5 +1,7 @@
 # Resultados #323: sensibilidad del factor de ráfaga Gf al amortiguamiento y al periodo
 
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 - **Prerregistro:** [`PRERREGISTRO_323_SENSIBILIDAD_GF.md`](PRERREGISTRO_323_SENSIBILIDAD_GF.md), publicado en #323 antes de correr.
 - **Corrida:** 1.088 diseños (272 × 4 brazos), 0 errores, 8,6 min.
 - **Población:** 245 de los 272 edificios tienen ráfaga flexible en b02.
