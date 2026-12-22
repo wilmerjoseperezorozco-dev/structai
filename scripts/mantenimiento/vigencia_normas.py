@@ -83,6 +83,20 @@ def descargar(url: str) -> bytes:
         return r.read(8_000_000)
 
 
+def fuentes_ilegibles(informe: List[str]) -> int:
+    return sum(1 for linea in informe if linea.startswith("- [ERROR]"))
+
+
+def codigo_salida(alguna_ok: bool, hay_novedad: bool, ilegibles: int) -> int:
+    """0: todas las fuentes leídas y sin novedades. 3: todas leídas, con novedades. 4: vigilancia parcial (alguna fuente
+    no se leyó, haya o no novedades en las demás). 2: ninguna fuente legible. (#1386)"""
+    if not alguna_ok:
+        return 2
+    if ilegibles:
+        return 4
+    return 3 if hay_novedad else 0
+
+
 def vigilar(config: dict, estado: dict) -> Tuple[List[str], dict, bool, bool]:
     informe, nuevo_estado, alguna_ok, hay_novedad = [], {"fuentes": {}}, False, False
     for f in config["fuentes"]:
@@ -122,9 +136,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.actualizar:
         ESTADO.write_text(json.dumps(nuevo, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
         print(f"Foto guardada en {ESTADO.name}")
-    if not alguna_ok:
-        return 2
-    return 3 if hay_novedad else 0
+    ilegibles = fuentes_ilegibles(informe)
+    if ilegibles:
+        print(f"VIGILANCIA PARCIAL: {ilegibles} de {len(config['fuentes'])} fuentes no se pudieron leer; «sin cambios» "
+              "solo vale para las demás.")
+    return codigo_salida(alguna_ok, hay_novedad, ilegibles)
 
 
 if __name__ == "__main__":

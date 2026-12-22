@@ -37,3 +37,30 @@ def test_pendiente_conocido_siempre_se_reporta(monkeypatch):
     cfg = {"fuentes": [{"id": "f", "norma": "n", "url": "u"}], "pendientes_conocidos": [{"id": "p", "norma": "n", "nota": "x"}]}
     informe, _, _, hay_novedad = vn.vigilar(cfg, {})
     assert hay_novedad is True and any("PENDIENTE CONOCIDO p" in l for l in informe)
+
+
+def _dos_fuentes(monkeypatch, fallan, pagina=b"<p>Decreto 1 de 2020</p>"):
+    def descargar(url):
+        if url in fallan:
+            raise OSError("sin red")
+        return pagina
+    monkeypatch.setattr(vn, "descargar", descargar)
+    base = {"fuentes": {"a": ["decreto-1-2020"], "b": ["decreto-9-2019"]}}
+    fuentes = [{"id": "a", "norma": "n", "url": "a"}, {"id": "b", "norma": "n", "url": "b"}]
+    informe, estado, alguna_ok, novedad = vn.vigilar({"fuentes": fuentes if fallan else fuentes[:1]}, base)
+    return vn.codigo_salida(alguna_ok, novedad, vn.fuentes_ilegibles(informe)), estado
+
+
+def test_vigilancia_parcial_no_se_confunde_con_completa(monkeypatch):
+    codigo, estado = _dos_fuentes(monkeypatch, {"b"})
+    assert codigo == 4 and estado["fuentes"]["b"] == ["decreto-9-2019"]       # conserva la última línea base
+
+
+def test_parcial_con_novedad_sigue_siendo_parcial(monkeypatch):
+    assert _dos_fuentes(monkeypatch, {"b"}, b"<p>Decreto 2 de 2021</p>")[0] == 4
+
+
+def test_codigos_de_vigilancia_completa_y_nula(monkeypatch):
+    assert _dos_fuentes(monkeypatch, set())[0] == 0
+    assert _dos_fuentes(monkeypatch, set(), b"<p>Decreto 2 de 2021</p>")[0] == 3
+    assert _dos_fuentes(monkeypatch, {"a", "b"})[0] == 2
