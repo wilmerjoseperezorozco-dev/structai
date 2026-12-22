@@ -75,7 +75,7 @@ class SolicitudHidraulica(BaseModel):
     q_min_lpm: float = Field(..., ge=0, le=2000, allow_inf_nan=False, description="Densidad × área de cobertura; 0 si no aplica")
     q_mangueras_lpm: float = Field(..., ge=0, le=10000, allow_inf_nan=False)
     fuente_demanda: str = Field(..., min_length=3, description="Norma, edición y numeral de K, P_min y q_min")
-    longitudes_equivalentes: List[AccesorioIn] = Field(default_factory=list)
+    longitudes_equivalentes: List[AccesorioIn] = Field(default_factory=list, max_length=200)
     v_max_m_s: Optional[float] = Field(None, gt=0, le=15, allow_inf_nan=False,
                                        description="Velocidad máxima declarada; si se da, se verifica")
 
@@ -164,7 +164,7 @@ class SolicitudHidraulicaApi(SolicitudHidraulica):
     """La misma solicitud por JSON: sin modo estricto (los puntos llegan como listas) y sin campos extra."""
     model_config = _LAXO
     tramos: List[TramoApi] = Field(..., min_length=1, max_length=2000)
-    longitudes_equivalentes: List[AccesorioApi] = Field(default_factory=list)
+    longitudes_equivalentes: List[AccesorioApi] = Field(default_factory=list, max_length=200)
 
 
 class AlcanceHidraulica(_Salida):
