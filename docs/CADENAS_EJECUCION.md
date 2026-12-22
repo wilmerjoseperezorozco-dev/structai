@@ -2,11 +2,11 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,071 módulos, 5,289 funciones (sin pruebas).
+- Código analizado: 1,071 módulos, 5,291 funciones (sin pruebas).
 - Puntos de entrada: 227 endpoints y 482 pipelines fuera de línea.
 - **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 143** (18 endpoints, 125 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1523, import 513, local 766, por_nombre 195 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1524, import 514, local 767, por_nombre 196 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
@@ -105,11 +105,11 @@ Con caché ya existente en la secuencia: 34 de 143.
 | `scripts/secop/extraer_obras_secop.py` | 10 | con_efectos, dependiente_de_datos | urllib.request.Request[red] → urllib.request.urlopen[red] → f.write_text[efecto] → urllib.request.Request[red] → urllib.request.urlopen[red] → urllib.request.Request[red] → urllib.request.urlopen[red] → … (+3) |
 | `scripts/evaluacion/fase2_elevacion_continua.py` | 9 | con_efectos, dependiente_de_datos | reconstruir_grupos[bd] → httpx.Client[red] → client.get[red] → resolver_departamento[red] → httpx.Client[red] → client.get[red] → resolver_departamento[red] → … (+2) |
 | `scripts/ingesta/ungrd_emergencias/cargar_ungrd_emergencias.py` | 9 | con_efectos, dependiente_de_datos | create_client[bd] → httpx.Client[red] → descargar_fuente[red] → _contar[bd] → sb.table().insert().execute[efecto] → _contar[bd] → sb.table().update().eq().execute[efecto] → … (+2) |
+| `scripts/inventario/registro_hipotesis.py` | 9 | con_efectos, dependiente_de_norma, dependiente_de_datos | embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → … (+2) |
 | `scripts/evaluacion/ragas_precios.py` | 8 | con_efectos, con_LLM, dependiente_de_datos | buscar_precios_apu[bd] → _detectar_ubicacion_invias[bd] → sb.rpc().execute[bd] → _format_precio_context[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → df.to_csv[efecto] → … (+1) |
 | `scripts/ingesta/epc/analizar_epc.py` | 8 | con_efectos, dependiente_de_datos | w.writerow[efecto] → create_client[bd] → sb.table().select().ilike().execute[bd] → create_client[bd] → sb.table().select().range().execute[bd] → w.writerow[efecto] → w.writerows[efecto] → … (+1) |
 | `scripts/ingesta/secop_sgr/anillos_4_5.py` | 8 | con_efectos, dependiente_de_datos | httpx.Client[red] → cli.get[red] → w.writerow[efecto] → w.writerows[efecto] → marca.write_text[efecto] → w.writerow[efecto] → w.writerows[efecto] → … (+1) |
 | `scripts/presupuesto/clasificador_etapas_v2.py` | 8 | con_efectos, dependiente_de_norma, dependiente_de_datos | create_client[bd] → sb.table().select().range().execute[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → w.writerow[efecto] → … (+1) |
-| `scripts/presupuesto/cobertura_etapas.py` | 8 | con_efectos, dependiente_de_norma, dependiente_de_datos | create_client[bd] → sb.table().select().range().execute[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → SALIDA_MD.write_text[efecto] → … (+1) |
 
 | Carpeta | Pipelines candidatos | Con efectos | Con LLM |
 |---|---|---|---|

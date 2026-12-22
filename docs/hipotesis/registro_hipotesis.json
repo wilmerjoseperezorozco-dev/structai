@@ -1232,7 +1232,7 @@
     "packages/motor-analisis/validacion/RESULTADOS_HE1_HE3.md"
    ],
    "veredicto": "CONFIRMADA",
-   "efecto": "",
+   "efecto": "Vt/Vs < 0,80 en 433 de 500 (86,6 %, IC95 [83,3 %; 89,3 %]); mediana de Vt/Vs 0,70 y factor de ajuste mediano 1,14",
    "destino": "MOTOR",
    "motor": "packages/motor-analisis",
    "endpoints": [

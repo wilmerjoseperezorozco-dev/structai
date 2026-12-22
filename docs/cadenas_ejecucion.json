@@ -2,12 +2,12 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1071,
- "funciones": 5289,
+ "funciones": 5291,
  "resolucion": {
-  "externo": 1523,
-  "import": 513,
-  "local": 766,
-  "por_nombre": 195
+  "externo": 1524,
+  "import": 514,
+  "local": 767,
+  "por_nombre": 196
  },
  "cadenas": [
   {
@@ -20006,6 +20006,117 @@
    ]
   },
   {
+   "entrada": "scripts/inventario/registro_hipotesis.py",
+   "clase": "pipeline",
+   "familia": "scripts/inventario",
+   "funcion": "scripts/inventario/registro_hipotesis.py::main",
+   "pasos": 9,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_norma",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": true,
+   "secuencia": [
+    {
+     "paso": "packages/construdata/rag_multi_norma.py::embed_query",
+     "tipo": "cache",
+     "tipos": [
+      "cache"
+     ],
+     "via": "local",
+     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "norma": false
+    },
+    {
+     "paso": "packages/construdata/alcance_territorial.py::normas_fuera_de_alcance",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "import",
+     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "norma": true
+    },
+    {
+     "paso": "packages/bim-intelligence/src/mcp/tools/search.py::search_knowledge",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "por_nombre",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "norma": true
+    },
+    {
+     "paso": "sb.rpc().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "norma": false
+    },
+    {
+     "paso": "packages/construdata/rag_multi_norma.py::embed_query",
+     "tipo": "cache",
+     "tipos": [
+      "cache"
+     ],
+     "via": "local",
+     "linea": "packages/construdata/rag_multi_norma.py:1901",
+     "norma": false
+    },
+    {
+     "paso": "packages/construdata/alcance_territorial.py::normas_fuera_de_alcance",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "import",
+     "linea": "packages/construdata/rag_multi_norma.py:1902",
+     "norma": true
+    },
+    {
+     "paso": "packages/bim-intelligence/src/mcp/tools/search.py::search_knowledge",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "por_nombre",
+     "linea": "packages/construdata/rag_multi_norma.py:1906",
+     "norma": true
+    },
+    {
+     "paso": "sb.rpc().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "packages/construdata/rag_multi_norma.py:1910",
+     "norma": false
+    },
+    {
+     "paso": "ruta.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/inventario/registro_hipotesis.py:201",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/evaluacion/ragas_precios.py",
    "clase": "pipeline",
    "familia": "scripts/evaluacion",
@@ -25099,75 +25210,6 @@
      ],
      "via": "externo",
      "linea": "scripts/inventario/metadatos_fuentes_332.py:136",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/inventario/registro_hipotesis.py",
-   "clase": "pipeline",
-   "familia": "scripts/inventario",
-   "funcion": "scripts/inventario/registro_hipotesis.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_norma",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": true,
-   "secuencia": [
-    {
-     "paso": "packages/construdata/rag_multi_norma.py::embed_query",
-     "tipo": "cache",
-     "tipos": [
-      "cache"
-     ],
-     "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:1901",
-     "norma": false
-    },
-    {
-     "paso": "packages/construdata/alcance_territorial.py::normas_fuera_de_alcance",
-     "tipo": "bd",
-     "tipos": [
-      "bd",
-      "embeddings"
-     ],
-     "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:1902",
-     "norma": true
-    },
-    {
-     "paso": "packages/bim-intelligence/src/mcp/tools/search.py::search_knowledge",
-     "tipo": "bd",
-     "tipos": [
-      "bd",
-      "embeddings"
-     ],
-     "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:1906",
-     "norma": true
-    },
-    {
-     "paso": "sb.rpc().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "packages/construdata/rag_multi_norma.py:1910",
-     "norma": false
-    },
-    {
-     "paso": "ruta.write_text",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/inventario/registro_hipotesis.py:181",
      "norma": false
     }
    ]
@@ -36599,7 +36641,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/mantenimiento/vigencia_normas.py:123",
+     "linea": "scripts/mantenimiento/vigencia_normas.py:137",
      "norma": false
     }
    ]
