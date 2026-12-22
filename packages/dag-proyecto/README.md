@@ -12,7 +12,7 @@ Cada motor es un nodo que produce un artefacto versionado con hash; un cambio ag
 | Normas y métodos | No aplica (infraestructura de trazabilidad) |
 | Endpoints | 2 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 42 funciones en 5 archivos |
+| Pruebas del paquete | 43 funciones en 5 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

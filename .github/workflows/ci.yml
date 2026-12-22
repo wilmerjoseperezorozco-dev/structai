@@ -242,6 +242,10 @@ jobs:
           python scripts/inventario/paquete_evidencia.py --verificar
       - name: Verificar la matriz de coherencia (evidencias vigentes, ningún motor sin declarar)
         run: python scripts/inventario/matriz_coherencia.py --verificar
+      - name: Pruebas de la matriz de coherencia (#1369)
+        run: |
+          pip install -q pytest
+          python -m pytest -q scripts/inventario/test_matriz_coherencia.py
       - name: Ficha de cada motor al día (README desde docs/motores.json, #357)
         run: python scripts/inventario/catalogo_motores.py --verificar
       - name: Pruebas del respaldo de Supabase

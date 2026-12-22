@@ -416,7 +416,7 @@
   "cadenas_probadas": [
     {
       "nodos": ["orquestador", "motor-analisis", "motor-concreto"],
-      "evidencia": "packages/dag-proyecto/tests/test_motores_reales.py::def test_la_cadena_produce_los_tres_artefactos_con_linaje"
+      "evidencia": "packages/dag-proyecto/tests/test_motores_reales.py::test_la_cadena_recorre_los_tres_motores_en_orden"
     }
   ]
 }

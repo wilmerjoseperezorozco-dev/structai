@@ -2,7 +2,7 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1074,
- "funciones": 5316,
+ "funciones": 5317,
  "resolucion": {
   "externo": 1533,
   "import": 514,
@@ -40294,7 +40294,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/matriz_coherencia.py:381",
+     "linea": "scripts/inventario/matriz_coherencia.py:418",
      "norma": false
     }
    ]
