@@ -1915,6 +1915,23 @@
    "motor": null,
    "regla": null,
    "nota": "Preregistrado en #642 (comentario 7553732256). Según la tabla fijada: en 2P/3P R_piso solo como filtro; la abstención del motor en plantas irregulares no cambia. Control regular en la malla nueva: AUC 0,882, sensibilidad 0,72 (descriptivo)."
+  },
+  {
+   "id": "RVI-HL1-1398",
+   "titulo": "Un índice a mano de vuelco (λ) anticipa la tracción neta última en la cimentación de pórticos regulares",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 1398,
+   "fuentes": [
+    "scripts/memorias_sinteticas/RESULTADOS_HL1_LEVANTAMIENTO.md",
+    "scripts/memorias_sinteticas/hl1_levantamiento.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "AUC 0,871 [0,813; 0,921] frente al 0,90 exigido; ventaja de 0,099 [0,008; 0,194] sobre Aa·Fa",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "400 edificios sintéticos, la mitad para evaluar. Exploratorio: más tracción con Aa = 0,10 y DMI que con Aa = 0,30 y DES."
   }
  ],
  "fuentes_sin_hipotesis": {}
