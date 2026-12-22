@@ -519,14 +519,18 @@ def combinaciones() -> tuple[list[str], np.ndarray, np.ndarray]:
 
 # ---------------------------------------------------------------------------------------------------- viento
 H_ADVERTENCIA_VIENTO = 20.0
+# #1361: estas cifras se midieron antes de corregir la masa sísmica (#1353). Se quitan de aquí cuando se repitan los experimentos (#1360).
+NOTA_MASA_ANTERIOR = ("Cifras medidas con la masa sísmica anterior al 2026-12-21, que era menor; con la actual el viento puede gobernar en "
+                      "menos casos y no se ha vuelto a medir (docs/memoria_calculo/VERSION_MASA_SISMICA.md).")
+
 ADVERTENCIA_VIENTO_ALTO = ("Viento no evaluado en un edificio de más de 20 m en zona sísmica baja: en el corpus de #242 el "
                            "viento B.6 cambió el refuerzo del 9 % de estos edificios con V = 36 m/s y exposición D, y el 4 % "
-                           "dejó de cumplir. Declare VientoB6 con la V de la Fig. B.6.4-1 del sitio (#320, #321).")
+                           "dejó de cumplir. Declare VientoB6 con la V de la Fig. B.6.4-1 del sitio (#320, #321). " + NOTA_MASA_ANTERIOR)
 
 ADVERTENCIA_GF_BETA = ("Gf de estructura flexible depende del amortiguamiento β, que la NSR-10 no fija (aquí β = {beta}, "
                        "HIPÓTESIS). Sensibilidad medida en #323 (272 pórticos de zona baja, V = 36 m/s, exposición D): con "
                        "β = 0,01 en lugar de 0,02, ρ = 1,6W/E sube 4,9 % (mediana) y cambia el refuerzo del 10,7 % de los "
-                       "edificios (29/272); 3 más dejan de cumplir. Justifique β para el sistema estructural del proyecto.")
+                       "edificios (29/272); 3 más dejan de cumplir. Justifique β para el sistema estructural del proyecto. " + NOTA_MASA_ANTERIOR)
 
 
 def _casos_viento(p, m: Modelo, sis: Optional[dict] = None):
