@@ -75,9 +75,12 @@ class ZapataMedida(_Valor):
     acero_kg: float
     encofrado_m2: float
     lado_minimo_portante_mm: Optional[float] = Field(description="Menor lado con q_máx ≤ q_adm en todas las combinaciones")
-    lado_minimo_nucleo_mm: Optional[float] = Field(description="Menor lado sin despegue (q_mín ≥ 0) en servicio")
+    lado_minimo_nucleo_mm: Optional[float] = Field(description="Menor lado sin despegue, en servicio y con cargas últimas")
     gobierna: Literal["portante", "excentricidad", "estructural", ""]
-    traccion_neta: bool = Field(description="Alguna combinación de servicio levanta la columna (P < 0)")
+    traccion_neta: bool = Field(description="Alguna combinación de servicio deja la columna sin compresión (P ≤ 0)")
+    traccion_ultima: bool = Field(description="Alguna combinación última deja la columna sin compresión (P_u ≤ 0)")
+    combinacion_traccion: str = Field(description="Combinación con el menor P entre las que levantan la columna")
+    p_traccion_kn: Optional[float] = Field(description="Ese P con su signo (negativo = tracción)")
     combinacion_gobierna: str
     motivo: str
 
@@ -90,6 +93,9 @@ class LosaMedida(_Valor):
     by_m: Optional[float]
     q_max_servicio_kpa: Optional[float]
     q_min_servicio_kpa: Optional[float]
+    q_min_ultima_kpa: Optional[float] = Field(description="Con cargas últimas y 0,9 del peso de losa y relleno (C.15.4)")
+    combinacion_q_min_ultima: str
+    columnas_con_traccion_ultima: int = Field(description="El anclaje de estas columnas en la losa no se verifica")
     as_cara_x_mm2_m: Optional[float]
     as_cara_y_mm2_m: Optional[float]
     volumen_m3: float
@@ -124,7 +130,8 @@ class ValorCimentacion3D(_Valor):
     zapatas: List[ZapataMedida]
     no_caben: int
     sin_solucion: int
-    columnas_con_traccion: int
+    columnas_con_traccion: int = Field(description="En servicio")
+    columnas_con_traccion_ultima: int
     totales_aisladas: TotalesZapatas
     transicion: Optional[TransicionMedida]
 
@@ -138,14 +145,16 @@ def _zapata(z: ci.Zapata) -> ZapataMedida:
         nodo=z.k, x_m=z.x, y_m=z.y, cumple=z.cumple, lado_mm=_f(z.L_mm), altura_cara_mm=_f(z.h_c_mm),
         altura_borde_mm=_f(z.h_e_mm), volumen_m3=z.volumen_m3, acero_kg=z.acero_kg, encofrado_m2=z.encofrado_m2,
         lado_minimo_portante_mm=_f(z.L_portante_mm), lado_minimo_nucleo_mm=_f(z.L_nucleo_mm), gobierna=z.gobierna,
-        traccion_neta=z.traccion_neta, combinacion_gobierna=z.comb_gobierna, motivo=z.motivo)
+        traccion_neta=z.traccion_neta, traccion_ultima=z.traccion_ultima, combinacion_traccion=z.comb_traccion,
+        p_traccion_kn=_f(z.p_traccion_kn), combinacion_gobierna=z.comb_gobierna, motivo=z.motivo)
 
 
 def _losa(x: tr.Losa) -> LosaMedida:
     return LosaMedida(
         cumple=x.cumple, espesor_mm=_f(x.h_mm), voladizo_m=_f(x.voladizo_m), bx_m=_f(x.Bx_m), by_m=_f(x.By_m),
         q_max_servicio_kpa=_f(x.q_max_serv_kpa), q_min_servicio_kpa=_f(x.q_min_serv_kpa),
-        as_cara_x_mm2_m=_f(x.As_cara_x_mm2_m), as_cara_y_mm2_m=_f(x.As_cara_y_mm2_m), volumen_m3=x.volumen_m3,
+        q_min_ultima_kpa=_f(x.q_min_ult_kpa), combinacion_q_min_ultima=x.comb_q_min_ult,
+        columnas_con_traccion_ultima=x.columnas_traccion_ultima, as_cara_x_mm2_m=_f(x.As_cara_x_mm2_m), as_cara_y_mm2_m=_f(x.As_cara_y_mm2_m), volumen_m3=x.volumen_m3,
         acero_kg=x.acero_kg, encofrado_m2=x.encofrado_m2, costo_material_cop=x.costo_cop, motivo=x.motivo)
 
 
@@ -168,6 +177,7 @@ def medir_cimentacion_3d_contrato(s: SolicitudCimentacionEdificio3D) -> Resultad
     valor = ValorCimentacion3D(
         alcance=AlcanceMedicion(), q_adm_kpa=s.q_adm_kpa, desplante_m=s.desplante_m, zapatas=zs, no_caben=z.no_caben,
         sin_solucion=z.sin_solucion, columnas_con_traccion=sum(x.traccion_neta for x in zs),
+        columnas_con_traccion_ultima=sum(x.traccion_ultima for x in zs),
         totales_aisladas=TotalesZapatas(volumen_m3=sum(x.volumen_m3 for x in zs), acero_kg=sum(x.acero_kg for x in zs),
                                         encofrado_m2=sum(x.encofrado_m2 for x in zs), costo_material_cop=z.costo_cop),
         transicion=trans)
@@ -177,17 +187,21 @@ def medir_cimentacion_3d_contrato(s: SolicitudCimentacionEdificio3D) -> Resultad
                    "(la transición medida es una referencia, no un diseño).")
     if z.sin_solucion:
         adv.append(f"{z.sin_solucion} zapata(s) sin solución en la rejilla de medición.")
-    if valor.columnas_con_traccion:
-        adv.append(f"{valor.columnas_con_traccion} columna(s) con tracción neta en servicio: la zapata aislada no resiste "
-                   "levantamiento; revisar con el diseñador.")
+    n_lev = sum(x.traccion_neta or x.traccion_ultima for x in zs)
+    if n_lev:
+        adv.append(f"{n_lev} columna(s) sin compresión en alguna combinación de servicio o última: su zapata aislada no se "
+                   "evalúa ni entra en los totales; hace falta un análisis de levantamiento (contacto parcial o anclaje).")
+    if trans is not None and trans.losa is not None and trans.losa.cumple and trans.losa.columnas_con_traccion_ultima:
+        adv.append(f"La losa medida recibe {trans.losa.columnas_con_traccion_ultima} columna(s) en tracción última: se revisa "
+                   "el punzonamiento hacia arriba, pero no el anclaje de su refuerzo en la losa.")
     return ResultadoCimentacion3D(
         valor=valor,
         unidad_si="dimensiones en mm y m, presiones en kPa, cantidades en m³, kg y m², costo de solo material en COP",
-        ecuacion="q = P/A ± M/S en servicio (B.2.3) con q_máx ≤ q_adm y q_mín ≥ 0; zapata troncopiramidal por flexión, "
+        ecuacion="q = P/A ± M/S en servicio (B.2.3) con q_máx ≤ q_adm y q_mín ≥ 0, y q_mín,u ≥ 0 con cargas últimas; zapata troncopiramidal por flexión, "
                  "cortante y punzonamiento con las combinaciones últimas (B.2.4)",
         referencia_normativa="NSR-10 B.2.3, B.2.4, C.15 (zapatas), C.11.11 (punzonamiento); q_adm del estudio de suelos (H.4)",
         supuestos=[ci.__doc__.split("Es una herramienta de MEDICIÓN, no de diseño de cimentaciones:")[1].strip(),
                    "Columna cuadrada en todos los pisos (la rectangular se rechaza con 422, #541).",
                    "El costo es de solo material; no se expone el costo por ítems de obra."],
-        en_borde_dominio=bool(z.no_caben or z.sin_solucion or valor.columnas_con_traccion),
+        en_borde_dominio=bool(z.no_caben or z.sin_solucion or n_lev),
         advertencias=adv)

@@ -178,9 +178,39 @@ def test_arcilla_lenta_solo_cuenta_lo_consolidado_a_20_anios_y_advierte_el_ultim
         assert any("último" in a for a in r.advertencias)
 
 
-def test_total_contra_el_limite_de_h492_y_sin_calpha_queda_declarado():
-    r = asentamiento_total_contrato(_total(estratos=[_estrato(c_alfa=None)]))
-    assert r.valor["secundario_20_anios_mm"] == 0.0 and any("Sin Cα" in x for x in r.supuestos)
+def test_secundaria_medida_descartada_o_pendiente():
+    """#1232: los tres casos dan cifras calculables, pero solo dos permiten afirmar que cumple."""
+    medida = asentamiento_total_contrato(_total())
+    descartada = asentamiento_total_contrato(_total(estratos=[_estrato(
+        c_alfa=None, secundaria_no_aplicable="Arcilla inorgánica CL, contenido orgánico de 0,8 % (ensayo 12)")]))
+    pendiente = asentamiento_total_contrato(_total(estratos=[_estrato(c_alfa=None)]))
+    estado = lambda r: r.valor["estratos"][0]["estado_secundaria"]  # noqa: E731
+    assert [estado(r) for r in (medida, descartada, pendiente)] == ["medida", "no_aplicable_declarada", "pendiente"]
+    assert medida.valor["cumple_asentamiento_total"] is True and medida.valor["secundario_20_anios_mm"] > 0
+    assert descartada.valor["cumple_asentamiento_total"] is True and descartada.advertencias == []
+    assert any("ensayo 12" in x for x in descartada.supuestos)
+    assert pendiente.valor["cumple_asentamiento_total"] is None and pendiente.valor["secundaria_pendiente"] is True
+    assert any("PENDIENTE" in x and "sin evaluar" in x for x in pendiente.advertencias)
+    assert pendiente.valor["asentamiento_total_20_anios_mm"] == descartada.valor["asentamiento_total_20_anios_mm"]
+
+
+def test_secundaria_pendiente_no_oculta_un_incumplimiento_ni_un_estrato_que_no_llega_a_secundaria():
+    malo = asentamiento_total_contrato(_total(q_kpa=600.0, es_kpa=1000.0, tipo_cimentacion="medianera",
+                                              estratos=[_estrato(c_alfa=None)]))
+    assert malo.valor["cumple_asentamiento_total"] is False and malo.valor["secundaria_pendiente"] is True
+    lento = asentamiento_total_contrato(_total(estratos=[_estrato(c_alfa=None, cv_m2_dia=1e-5)]))    # tp > 20 años
+    assert lento.valor["estratos"][0]["estado_secundaria"] == "no_inicia_en_20_anios"
+    assert lento.valor["cumple_asentamiento_total"] is True and lento.valor["secundaria_pendiente"] is False
+
+
+@pytest.mark.parametrize("kw", [dict(c_alfa=0.01, secundaria_no_aplicable="Arcilla inorgánica CL, ensayo 12"),
+                                dict(c_alfa=None, secundaria_no_aplicable="no"), dict(c_alfa=None, secundaria_no_aplicable=" " * 20)])
+def test_declaracion_de_secundaria_incoherente_o_vacia_se_rechaza(kw):
+    with pytest.raises(ValueError):
+        _estrato(**kw)
+
+
+def test_total_contra_el_limite_de_h492():
     malo = asentamiento_total_contrato(_total(q_kpa=400.0, es_kpa=2000.0, tipo_cimentacion="medianera"))
     assert malo.valor["cumple_asentamiento_total"] is (malo.valor["asentamiento_total_20_anios_mm"] <= 150.0)
     with pytest.raises(ValueError, match="L ≥ B"):

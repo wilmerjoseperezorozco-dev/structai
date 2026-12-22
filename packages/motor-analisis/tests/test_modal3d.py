@@ -43,7 +43,7 @@ def _cortante(npisos=1, xs=(0.0, 6.0), ys=(0.0, 4.0)):
 
 
 def _pisos(n, W=1000.0, dx=6.0, dy=4.0):
-    return [Piso(f"P{i + 1}", h, dx, dy, W) for i in range(n)]
+    return [Piso(f"P{i + 1}", h, dx, dy, W, W) for i in range(n)]
 
 
 def test_un_piso_periodos_traslacional_y_torsional():
@@ -125,10 +125,10 @@ def _solicitud(**kw):
                 elementos=[dict(i=e.i, j=e.j, E=e.E, G=e.G, A=e.A, Iy=e.Iy, Iz=e.Iz, J=e.J) for e in m.elementos],
                 apoyos={q: tuple(v) for q, v in m.apoyos.items()},
                 pisos=[dict(nombre=d.nombre, nodos=list(d.nodos), x_cm=d.x_cm, y_cm=d.y_cm, altura_entrepiso_m=h,
-                            dim_x_m=10.0, dim_y_m=6.0, carga_vertical_kn=600.0, fs_x_kn=0.0, fs_y_kn=0.0)
+                            dim_x_m=10.0, dim_y_m=6.0, carga_vertical_kn=600.0, peso_sismico_kn=600.0, fs_x_kn=0.0, fs_y_kn=0.0)
                        for d in m.diafragmas],
                 sistema_deriva="general", secciones_fisuradas=False)
-    base = dict(edificio=edif, sitio=dict(aa=0.25, av=0.25, perfil="D", grupo_uso="I", sistema_periodo="porticos_concreto"),
+    base = dict(edificio=edif, peso_base_kn=0.0, sitio=dict(aa=0.25, av=0.25, perfil="D", grupo_uso="I", sistema_periodo="porticos_concreto"),
                 otras_irregularidades=False, torsion_accidental=True, deriva_con_I_unitario=False)
     base.update(kw)
     return SolicitudEspectral3D(**base)

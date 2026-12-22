@@ -56,7 +56,9 @@ class EstratoEmpuje(_Modelo):
 class SolicitudRankine(_Modelo):
     estado: Literal["activo", "pasivo", "reposo"]
     estratos: tuple[EstratoEmpuje, ...] = Field(min_length=1, max_length=30)
-    profundidad_freatico_m: Optional[float] = Field(None, ge=0, le=100, description="None: sin agua en la altura del muro")
+    profundidad_freatico_m: Optional[float] = Field(None, ge=0, le=100, description=(
+        "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del relleno (el cero de los estratos). "
+        "None: sin agua en la altura del muro"))
     sobrecarga_kn_m2: float = Field(ge=0, le=1000)
     peso_especifico_agua_kn_m3: float = Field(ge=9.7, le=10.2)
     ocr: Optional[float] = Field(None, ge=1, le=50, description="Reposo: relación de sobreconsolidación (1 = NC)")

@@ -67,3 +67,14 @@ def test_edificio_3d_suma_un_cuarto_de_la_viva_en_pisos_no_en_cubierta():
     for piso in range(n - 1):
         assert dif[piso] == pytest.approx(0.25 * de.cargas_nivel(p, piso + 1)[1] * area)
     assert dif[-1] == pytest.approx(0.0)                                  # la cubierta no es almacenamiento
+
+
+def test_en_bodega_pi_es_muerta_mas_viva_sin_repetir_el_25_por_ciento():
+    """#1234: la masa lleva D + 0,25·L; Pi (A.6.2-2) es D + L. Antes sumaba L completa a un peso que ya traía 0,25·L."""
+    from src import diseno_edificio_3d as de
+    from test_edificio_3d import proyecto
+    sin, con = de.construir_modelo(proyecto()), de.construir_modelo(proyecto(deposito_o_bodega=True))
+    assert [q.carga_vertical_kn for q in con.pisos] == pytest.approx([q.carga_vertical_kn for q in sin.pisos], rel=1e-12)
+    for m in (sin, con):
+        assert [q.peso_sismico_kn for q in m.pisos] == pytest.approx(m.pesos)
+    assert con.pesos[0] > sin.pesos[0] and con.pesos[-1] == pytest.approx(sin.pesos[-1])      # la cubierta no la suma

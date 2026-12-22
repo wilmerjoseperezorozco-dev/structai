@@ -28,6 +28,7 @@ from .viga import (AREA_MM2, DIAMETRO_MM, GAMMA_CONCRETO_REFORZADO_KN_M3, PHI_CO
 
 PHI_APLASTAMIENTO = 0.65
 PESO_CONCRETO_KN_M3 = GAMMA_CONCRETO_REFORZADO_KN_M3   # B.3.2, una sola constante (#463)
+RECUBRIMIENTO_SUELO_MM = 75.0            # C.7.7.1(a): concreto colocado contra el suelo
 H_MIN_D_MM = 150.0
 SEP_MAX_ABS_MM = 450.0
 LIMITES_ASENT_TOTAL_MM = {"aislada": 300.0, "medianera": 150.0}          # H.4.9.2 (20 años)
@@ -109,6 +110,7 @@ class DisenoZapata:
     advertencias: tuple
     cumple: bool = field(default=False)
     q_min_ult: float = 0.0          # presión mínima con cargas últimas (kPa, #1057); < 0 = despegue, no se diseña
+    recubrimiento_mm: float = 75.0  # recubrimiento libre con que se colocó el refuerzo (C.7.7.1(a))
 
 
 def _lado_equivalente(c1: float, c2: float, circular: bool) -> tuple[float, float]:
@@ -160,13 +162,23 @@ def _momento_cara(p_prom_kpa: float, pendiente_kpa_m: float, L: float, B: float,
     return mejor
 
 
-def _barras(As_req: float, ancho_mm: float, h: float, fy: float, sep_max: float) -> Optional[tuple[str, float, int]]:
-    """Menor área de acero que cumple separación máx y mínima práctica (≥ max(db, 25) + db). Devuelve (texto, As, n)."""
+def _exigir_recubrimiento(recubrimiento_mm: float, ancho_min_mm: float) -> None:
+    """C.7.7.1(a): el concreto colocado contra el suelo pide 75 mm; la zapata no admite menos (#766)."""
+    if not (math.isfinite(recubrimiento_mm) and recubrimiento_mm >= RECUBRIMIENTO_SUELO_MM):
+        raise ValueError(f"El recubrimiento contra el suelo debe ser ≥ {RECUBRIMIENTO_SUELO_MM:g} mm (NSR-10 C.7.7.1(a)); "
+                         f"se recibió {recubrimiento_mm!r}")
+    if 2 * recubrimiento_mm >= ancho_min_mm:
+        raise ValueError(f"El recubrimiento de {recubrimiento_mm:g} mm no deja ancho para el refuerzo en {ancho_min_mm:g} mm")
+
+
+def _barras(As_req: float, ancho_mm: float, sep_max: float, recubrimiento_mm: float) -> Optional[tuple[str, float, int]]:
+    """Menor área de acero que cumple separación máx y mínima práctica (≥ max(db, 25) + db). Devuelve (texto, As, n).
+    El recubrimiento es libre: el eje de la primera y la última barra queda a recubrimiento + db/2 del borde (#766)."""
     mejor = None
     for dia in ("4", "5", "6", "7", "8"):
         a1, db = AREA_MM2[dia], DIAMETRO_MM[dia]
         n = max(math.ceil(As_req / a1), math.ceil(ancho_mm / sep_max) + 1)
-        sep = (ancho_mm - 150.0) / (n - 1) if n > 1 else ancho_mm
+        sep = (ancho_mm - 2 * recubrimiento_mm - db) / (n - 1) if n > 1 else ancho_mm
         if sep < max(db, 25.0) + db:
             continue
         cand = (n * a1, f"{n}#{dia} c/{int(sep // 10 * 10)} mm", n)
@@ -180,6 +192,7 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
     """Diseña el refuerzo mínimo que cumple y verifica todo para una geometría dada."""
     if not (cargas.P_serv > 0 and cargas.P_u > 0):
         raise ValueError("P_serv y P_u deben ser > 0 (#767: mismo contrato que disenar)")
+    _exigir_recubrimiento(recubrimiento_mm, min(Lx_m, Ly_m) * 1000)
     c1, c2 = _lado_equivalente(c1_mm, c2_mm, columna_circular)
     fc, fy = m.fc, m.fy
     adv: list[str] = []
@@ -225,7 +238,7 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
         if math.isinf(as_nec):
             res[eje] = None
             continue
-        res[eje] = _barras(as_nec, ancho, h_mm, fy, sep_max) or ("sin arreglo", math.inf, 0)
+        res[eje] = _barras(as_nec, ancho, sep_max, recubrimiento_mm) or ("sin arreglo", math.inf, 0)
         ver.append(Verif("C.15.4.2/C.9.3.2.1", f"Flexión dir. {eje}: As provisto ≥ requerido", res[eje][1], max(as_req, as_min), "mm²",
                          res[eje][1] >= max(as_req, as_min) * 0.9999))
         ver.append(Verif("C.15.10.4/C.10.5.4", f"As mín dir. {eje}", res[eje][1], as_min, "mm²", res[eje][1] >= as_min * 0.9999))
@@ -275,10 +288,11 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
     adv.append(f"Largo disponible para desarrollo en x: {ldisp:.0f} mm; ld NO verificada (C.12).")
 
     vol = Lx_m * Ly_m * h_mm / 1000
-    long_x, long_y = Lx - 2 * 75.0, Ly - 2 * 75.0
+    long_x, long_y = Lx - 2 * recubrimiento_mm, Ly - 2 * recubrimiento_mm
     masa = 7850e-9 * (res["x"][1] * long_x + res["y"][1] * long_y) if math.isfinite(res["x"][1] + res["y"][1]) else math.inf
     ok = all(v.cumple for v in ver)
-    return DisenoZapata(Lx, Ly, h_mm, d_x, res["x"][0], res["y"][0], res["x"][1], res["y"][1], qmax, qmin, vol, masa, tuple(ver), tuple(adv), ok, q_min_u)
+    return DisenoZapata(Lx, Ly, h_mm, d_x, res["x"][0], res["y"][0], res["x"][1], res["y"][1], qmax, qmin, vol, masa, tuple(ver), tuple(adv), ok, q_min_u,
+                        recubrimiento_mm)
 
 
 def disenar(c1_mm: float, c2_mm: float, cargas: CargasZapata, suelo: Suelo, m: Materiales, *, columna_circular: bool = False,
