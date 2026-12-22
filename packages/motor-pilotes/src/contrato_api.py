@@ -13,6 +13,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.datum import DATUM_NIVEL_FREATICO, declarar_nivel_freatico  # noqa: E402
 from contrato_motor.entradas import EnteroEstricto, MagnitudFinita  # noqa: E402
 
 from .arena_spt import EstratoSPT  # noqa: E402
@@ -54,7 +55,9 @@ class EstratoEntrada(BaseModel):
 
 class SolicitudPilotes(BaseModel):
     estratos: list[EstratoEntrada] = Field(..., min_length=1, max_length=30)
-    nivel_freatico_m: Optional[MagnitudFinita] = Field(..., ge=0, description="null = sin nivel freático (queda declarado)")
+    nivel_freatico_m: Optional[MagnitudFinita] = Field(
+        ..., ge=0, description=DATUM_NIVEL_FREATICO + ", el mismo cero que los estratos y la longitud del pilote; "
+                               "null = sin nivel freático (queda declarado)")
     seccion: Literal["circular", "cuadrada"]
     ancho_m: MagnitudFinita = Field(..., gt=0, le=3.0)
     longitud_m: MagnitudFinita = Field(..., gt=0, le=80.0)
@@ -149,6 +152,8 @@ def pilotes_contrato(s: SolicitudPilotes) -> ResultadoMotor:
     ]
     if s.nivel_freatico_m is None:
         supuestos.append("Sin nivel freático: σ'v = σv en todo el perfil.")
+    else:
+        supuestos.append(declarar_nivel_freatico(s.nivel_freatico_m, "los estratos y la cabeza del pilote"))
     return ResultadoMotor(
         valor={"capacidad_pilote_kn": ind["q_adm_kn"], "capacidad_grupo_kn": g["q_adm_grupo_kn"],
                "razon_demanda_capacidad": razon, "cumple": {"cumple": True, "no_cumple": False}.get(estado),

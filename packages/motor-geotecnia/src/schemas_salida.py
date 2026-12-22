@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -44,7 +44,8 @@ class ValorAsentamiento(_Valor):
     asentamiento_total_mm: float
     limite_total_mm: float
     utilizacion: float
-    cumple_asentamiento_total: bool
+    cumple_asentamiento_total: Optional[bool] = Field(
+        description="false si la primaria sola ya supera el límite; si no, null: faltan el inmediato y la secundaria")
     estratos: List[EstratoAsentamiento]
 
 
@@ -111,6 +112,7 @@ class EstratoAsentamientoTotal(_Valor):
     primario_20_anios_mm: float
     tp95_dias: float
     secundario_20_anios_mm: float
+    estado_secundaria: Literal["medida", "no_aplicable_declarada", "no_inicia_en_20_anios", "pendiente"]
 
 
 class ValorAsentamientoTotal(_Valor):
@@ -122,7 +124,9 @@ class ValorAsentamientoTotal(_Valor):
     secundario_20_anios_mm: float
     limite_total_mm: float
     utilizacion: float
-    cumple_asentamiento_total: bool
+    cumple_asentamiento_total: Optional[bool] = Field(
+        description="null = no evaluable: dentro del límite, pero con compresión secundaria pendiente en algún estrato")
+    secundaria_pendiente: bool
     estratos: List[EstratoAsentamientoTotal]
 
 

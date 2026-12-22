@@ -45,7 +45,8 @@ class PuntoEsfuerzo(_Modelo):
 class SolicitudPerfil(_Modelo):
     estratos: tuple[Estrato, ...] = Field(min_length=1, max_length=100)
     puntos_profundidad_m: tuple[float, ...] = Field(min_length=1, max_length=500)
-    profundidad_freatico_m: float = Field(ge=0)
+    profundidad_freatico_m: float = Field(ge=0, description=(
+        "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del terreno (el cero de los estratos)"))
     peso_especifico_agua_kn_m3: float = Field(ge=9.7, le=10.2)
     sobrecarga_superficie_kn_m2: float = Field(ge=0, le=10_000.0)
     altura_capilar_m: Optional[float] = Field(None, gt=0, le=50, description="Franja capilar saturada sobre el freático "

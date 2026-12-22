@@ -11507,6 +11507,16 @@
       "title": "Delta Sigma Kpa",
       "type": "number"
      },
+     "estado_secundaria": {
+      "enum": [
+       "medida",
+       "no_aplicable_declarada",
+       "no_inicia_en_20_anios",
+       "pendiente"
+      ],
+      "title": "Estado Secundaria",
+      "type": "string"
+     },
      "grado_20_anios": {
       "title": "Grado 20 Anios",
       "type": "number"
@@ -11534,7 +11544,8 @@
      "grado_20_anios",
      "primario_20_anios_mm",
      "tp95_dias",
-     "secundario_20_anios_mm"
+     "secundario_20_anios_mm",
+     "estado_secundaria"
     ],
     "title": "EstratoAsentamientoTotal",
     "type": "object"
@@ -12002,7 +12013,7 @@
         "type": "null"
        }
       ],
-      "description": "Cα; null = sin compresión secundaria (queda declarado)",
+      "description": "Cα medido; null = sin medir. Si además no hay secundaria_no_aplicable, queda pendiente",
       "title": "C Alfa"
      },
      "cc": {
@@ -12035,6 +12046,20 @@
       "exclusiveMinimum": 0.0,
       "title": "Hdr M",
       "type": "number"
+     },
+     "secundaria_no_aplicable": {
+      "anyOf": [
+       {
+        "maxLength": 400,
+        "minLength": 15,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo con c_alfa null: clasificación o ensayo con que el geotecnista descarta la secundaria (H.4.8.3)",
+      "title": "Secundaria No Aplicable"
      },
      "sigma0_kpa": {
       "description": "Esfuerzo efectivo vertical inicial en el punto medio",
@@ -41336,6 +41361,7 @@
       "type": "number"
      },
      "profundidad_freatico_m": {
+      "description": "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del terreno (el cero de los estratos)",
       "minimum": 0.0,
       "title": "Profundidad Freatico M",
       "type": "number"
@@ -41669,7 +41695,7 @@
         "type": "null"
        }
       ],
-      "description": "null = sin nivel freático (queda declarado)",
+      "description": "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del terreno (0 = agua en la superficie), el mismo cero que los estratos y la longitud del pilote; null = sin nivel freático (queda declarado)",
       "title": "Nivel Freatico M"
      },
      "reaccion_vertical_kn": {
@@ -42173,7 +42199,7 @@
         "type": "null"
        }
       ],
-      "description": "null = sin nivel freático (queda declarado)",
+      "description": "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del terreno (0 = agua en la superficie), el mismo cero que Df_m; null = sin nivel freático (queda declarado)",
       "title": "Nivel Freatico M"
      },
      "phi_deg": {
@@ -42294,6 +42320,7 @@
         "type": "null"
        }
       ],
+      "description": "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del terreno (0 = agua en la superficie), el mismo cero que Df_m; null = sin nivel freático (queda declarado)",
       "title": "Nivel Freatico M"
      },
      "phi_deg": {
@@ -43160,7 +43187,7 @@
         "type": "null"
        }
       ],
-      "description": "None: sin agua en la altura del muro",
+      "description": "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del relleno (el cero de los estratos). None: sin agua en la altura del muro",
       "title": "Profundidad Freatico M"
      },
      "sobrecarga_kn_m2": {
@@ -43943,7 +43970,7 @@
         "type": "null"
        }
       ],
-      "description": "null = sin agua (queda declarado)",
+      "description": "Profundidad del agua en m, positiva hacia abajo desde la corona del talud (superficie del terreno arriba); null = sin agua (queda declarado)",
       "title": "Prof Freatico M"
      },
      "sobrecarga_kpa": {
@@ -45663,6 +45690,7 @@
         "type": "null"
        }
       ],
+      "description": "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del terreno (0 = agua en la superficie), en el punto donde se midió",
       "title": "Nivel Freatico Medido M"
      },
      "relieve_5km_m": {
@@ -47600,8 +47628,16 @@
       "type": "number"
      },
      "cumple_asentamiento_total": {
-      "title": "Cumple Asentamiento Total",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "false si la primaria sola ya supera el límite; si no, null: faltan el inmediato y la secundaria",
+      "title": "Cumple Asentamiento Total"
      },
      "estratos": {
       "items": {
@@ -47641,8 +47677,16 @@
       "type": "number"
      },
      "cumple_asentamiento_total": {
-      "title": "Cumple Asentamiento Total",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null = no evaluable: dentro del límite, pero con compresión secundaria pendiente en algún estrato",
+      "title": "Cumple Asentamiento Total"
      },
      "estratos": {
       "items": {
@@ -47667,6 +47711,10 @@
       "title": "Primario Ultimo Mm",
       "type": "number"
      },
+     "secundaria_pendiente": {
+      "title": "Secundaria Pendiente",
+      "type": "boolean"
+     },
      "secundario_20_anios_mm": {
       "title": "Secundario 20 Anios Mm",
       "type": "number"
@@ -47686,6 +47734,7 @@
      "limite_total_mm",
      "utilizacion",
      "cumple_asentamiento_total",
+     "secundaria_pendiente",
      "estratos"
     ],
     "title": "ValorAsentamientoTotal",

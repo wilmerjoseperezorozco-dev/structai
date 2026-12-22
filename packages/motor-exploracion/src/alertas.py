@@ -39,7 +39,7 @@ def es_llanura(frac_pendiente_suave: float, relieve_5km_m: float) -> bool:
 def nivel_freatico(ubicacion: str, relieve_1km_m, frac_suave_5km, relieve_5km_m, nivel_medido_m) -> dict:
     if nivel_medido_m is not None:
         return {"estado": "medido", "nivel_m": nivel_medido_m,
-                "mensaje": f"Nivel freático medido: {nivel_medido_m:g} m. Use el medido y confirme su variación "
+                "mensaje": f"Nivel freático medido: {nivel_medido_m:g} m bajo la superficie del terreno. Use el medido y confirme su variación "
                            "estacional (H.10.2.1)."}
     if ubicacion == "municipio":
         return {"estado": "sin_dato_lote",
