@@ -4,7 +4,7 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**95 hipótesis** · DVT: 56 · RVI: 39 · reglas de abstención: 31
+**96 hipótesis** · DVT: 57 · RVI: 39 · reglas de abstención: 31
 
 | Veredicto | n |
 |---|---:|
@@ -13,7 +13,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | EN_CONTRA | 7 |
 | EXPLORATORIA | 1 |
 | NO_CONCLUYENTE | 3 |
-| NO_CONFIRMADA | 26 |
+| NO_CONFIRMADA | 27 |
 | NO_EVALUABLE | 1 |
 | VALIDACION | 3 |
 
@@ -97,7 +97,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (33)
+## Resultado informativo (no cambia el comportamiento) (34)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -108,6 +108,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-SIMMA-DET` | DVT | Amenaza por movimientos en masa a mayor detalle con SIMMA | DESCRIPTIVA | Inventario de detalle; sin validación | — | — | [RESULTADOS_SIMMA_DETALLE.md](../../scripts/satelite/RESULTADOS_SIMMA_DETALLE.md) |
 | `DVT-BARRIDO-CARIBE` | DVT | Barrido exploratorio de relaciones municipales del Caribe | EXPLORATORIA | 39 candidatos y 3 hipótesis para preregistrar | — | — | [RESULTADOS_BARRIDO_CARIBE.md](../../scripts/satelite/RESULTADOS_BARRIDO_CARIBE.md) |
 | `DVT-ESA-CCI` | DVT | Cobertura de la humedad del suelo ESA CCI sobre Colombia | DESCRIPTIVA | Barranquilla 99 % de días con dato; vacíos en selva y relieve sin causa verificada | — | — | [RESULTADOS_ESA_CCI_COBERTURA.md](../../scripts/satelite/RESULTADOS_ESA_CCI_COBERTURA.md) |
+| `DVT-HC1-1398` | DVT | El reporte de emergencias tiene un piso más alto donde hay menos capacidad (HC1a tamaño y HC1b incendios) | NO_CONFIRMADA | HC1a: OR 0,94 [0,85; 1,03] por desviación estándar (no cumple). HC1b: IRR 0,66 [0,57; 0,77] (cumple). Se exigían las dos | #1398 | — | [RESULTADOS_HC1_PISO_REPORTE.md](../../scripts/satelite/RESULTADOS_HC1_PISO_REPORTE.md) |
 | `DVT-SESGO-REP` | DVT | El sesgo de reporte de la UNGRD explica el efecto del Caribe | NO_CONFIRMADA | Atenuación 6 %; descarte débil | — | — | [RESULTADOS_SESGO_REPORTE.md](../../scripts/satelite/RESULTADOS_SESGO_REPORTE.md) |
 | `DVT-VALOR-INFO` | DVT | Valor informativo y costo de los datos (P0-P1) | CONFIRMADA | Las estrategias simples ya logran lo posible; no hace falta un método sofisticado | — | — | [RESULTADOS_VALOR_INFORMATIVO.md](../../scripts/datos/RESULTADOS_VALOR_INFORMATIVO.md) |
 | `DVT-ANOM-COMP` | DVT | Modelos no medidos para anomalías de caudal (AR(2), bosque de aislamiento) | CONFIRMADA | AR(2) gana por 0,001 de AUC: no vale el cambio | — | — | [RESULTADOS_COMPARATIVO.md](../../scripts/datos/RESULTADOS_COMPARATIVO.md) |

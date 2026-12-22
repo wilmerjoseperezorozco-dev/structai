@@ -1,12 +1,12 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-09",
- "total": 95,
+ "total": 96,
  "confirmadas": 47,
- "adversas": 33,
+ "adversas": 34,
  "por_veredicto": {
   "CONFIRMADA": 47,
-  "NO_CONFIRMADA": 26,
+  "NO_CONFIRMADA": 27,
   "DESCRIPTIVA": 7,
   "EN_CONTRA": 7,
   "NO_CONCLUYENTE": 3,
@@ -20,6 +20,14 @@
    "titulo": "Un índice a mano de vuelco (λ) anticipa la tracción neta última en la cimentación de pórticos regulares",
    "veredicto": "NO_CONFIRMADA",
    "dominio": "estructural",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1398"
+  },
+  {
+   "id": "DVT-HC1-1398",
+   "titulo": "El reporte de emergencias tiene un piso más alto donde hay menos capacidad (HC1a tamaño y HC1b incendios)",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "datos",
    "adversa": true,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1398"
   },
@@ -54,14 +62,6 @@
    "dominio": "amenaza",
    "adversa": true,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/603"
-  },
-  {
-   "id": "DVT-AV2-631",
-   "titulo": "Teoría A-v2: una segunda medida del mismo mecanismo físico (F_torr) no agrega información sobre la pendiente municipal para crecientes súbitas en la región Andina",
-   "veredicto": "CONFIRMADA",
-   "dominio": "amenaza",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
   }
  ]
 }

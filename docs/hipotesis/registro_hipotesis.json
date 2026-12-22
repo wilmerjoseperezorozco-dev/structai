@@ -1917,6 +1917,23 @@
    "nota": "Preregistrado en #642 (comentario 7553732256). Según la tabla fijada: en 2P/3P R_piso solo como filtro; la abstención del motor en plantas irregulares no cambia. Control regular en la malla nueva: AUC 0,882, sensibilidad 0,72 (descriptivo)."
   },
   {
+   "id": "DVT-HC1-1398",
+   "titulo": "El reporte de emergencias tiene un piso más alto donde hay menos capacidad (HC1a tamaño y HC1b incendios)",
+   "ciclo": "DVT",
+   "dominio": "datos",
+   "issue": 1398,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_HC1_PISO_REPORTE.md",
+    "scripts/satelite/hc1_piso_reporte.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "HC1a: OR 0,94 [0,85; 1,03] por desviación estándar (no cumple). HC1b: IRR 0,66 [0,57; 0,77] (cumple). Se exigían las dos",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Preregistrado en #1398 antes de calcular. HC1b sola no distingue subregistro de menor densidad."
+  },
+  {
    "id": "RVI-HL1-1398",
    "titulo": "Un índice a mano de vuelco (λ) anticipa la tracción neta última en la cimentación de pórticos regulares",
    "ciclo": "RVI",
