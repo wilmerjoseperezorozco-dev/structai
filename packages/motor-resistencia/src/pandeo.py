@@ -158,13 +158,17 @@ def resolver(s: SolicitudPandeo) -> ValorPandeo:
             regla="pandeo", motivo=expl, que_hacer="Aumente la inercia, arriostre o acorte la longitud no arriostrada."),
             pasos=pasos + [expl])
     fa = res.factor_amplificacion
-    pasos.append(f"FS = Pcr/P = {res.factor_seguridad:.4g}; amplificación de segundo orden 1/(1 − P/Pcr) = {fa:.4g}.")
+    # #1335: con P = 0 no hay demanda que dividir: el factor de seguridad no existe (no es infinito ni un número grande)
+    fs = res.factor_seguridad if math.isfinite(res.factor_seguridad) else None
+    pasos.append("P ≈ 0: sin demanda de compresión no hay factor de seguridad; la amplificación de segundo orden es 1."
+                 if fs is None else
+                 f"FS = Pcr/P = {fs:.4g}; amplificación de segundo orden 1/(1 − P/Pcr) = {fa:.4g}.")
     sv = None
     if s.momento_knm is not None:
         sv, _ = column_theory.esfuerzo_combinado_viga_columna(P, s.area_mm2, s.momento_knm * 1e6, s.modulo_s_mm3,
                                                               res.carga_critica)
         pasos.append(f"Viga-columna: σ = P/A + M·amplificación/S = {sv:.4g} MPa.")
-    return ValorPandeo(**base, factor_seguridad=res.factor_seguridad, factor_amplificacion=fa,
+    return ValorPandeo(**base, factor_seguridad=fs, factor_amplificacion=fa,
                        sigma_viga_columna_mpa=sv, pasos=pasos)
 
 

@@ -51500,6 +51500,7 @@
         "type": "null"
        }
       ],
+      "description": "Pcr/P; None sin carga aplicada o con P = 0",
       "title": "Factor Seguridad"
      },
      "k": {
