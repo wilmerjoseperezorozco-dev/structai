@@ -15636,6 +15636,15 @@
       ],
       "title": "By M"
      },
+     "columnas_con_traccion_ultima": {
+      "description": "El anclaje de estas columnas en la losa no se verifica",
+      "title": "Columnas Con Traccion Ultima",
+      "type": "integer"
+     },
+     "combinacion_q_min_ultima": {
+      "title": "Combinacion Q Min Ultima",
+      "type": "string"
+     },
      "costo_material_cop": {
       "title": "Costo Material Cop",
       "type": "number"
@@ -15685,6 +15694,18 @@
       ],
       "title": "Q Min Servicio Kpa"
      },
+     "q_min_ultima_kpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Con cargas últimas y 0,9 del peso de losa y relleno (C.15.4)",
+      "title": "Q Min Ultima Kpa"
+     },
      "voladizo_m": {
       "anyOf": [
        {
@@ -15709,6 +15730,9 @@
      "by_m",
      "q_max_servicio_kpa",
      "q_min_servicio_kpa",
+     "q_min_ultima_kpa",
+     "combinacion_q_min_ultima",
+     "columnas_con_traccion_ultima",
      "as_cara_x_mm2_m",
      "as_cara_y_mm2_m",
      "volumen_m3",
@@ -48268,7 +48292,12 @@
       "$ref": "#/components/schemas/AlcanceMedicion"
      },
      "columnas_con_traccion": {
+      "description": "En servicio",
       "title": "Columnas Con Traccion",
+      "type": "integer"
+     },
+     "columnas_con_traccion_ultima": {
+      "title": "Columnas Con Traccion Ultima",
       "type": "integer"
      },
      "desplante_m": {
@@ -48316,6 +48345,7 @@
      "no_caben",
      "sin_solucion",
      "columnas_con_traccion",
+     "columnas_con_traccion_ultima",
      "totales_aisladas",
      "transicion"
     ],
@@ -54581,6 +54611,11 @@
       "title": "Combinacion Gobierna",
       "type": "string"
      },
+     "combinacion_traccion": {
+      "description": "Combinación con el menor P entre las que levantan la columna",
+      "title": "Combinacion Traccion",
+      "type": "string"
+     },
      "cumple": {
       "title": "Cumple",
       "type": "boolean"
@@ -54608,7 +54643,7 @@
         "type": "null"
        }
       ],
-      "description": "Menor lado sin despegue (q_mín ≥ 0) en servicio",
+      "description": "Menor lado sin despegue, en servicio y con cargas últimas",
       "title": "Lado Minimo Nucleo Mm"
      },
      "lado_minimo_portante_mm": {
@@ -54642,9 +54677,26 @@
       "title": "Nodo",
       "type": "integer"
      },
+     "p_traccion_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Ese P con su signo (negativo = tracción)",
+      "title": "P Traccion Kn"
+     },
      "traccion_neta": {
-      "description": "Alguna combinación de servicio levanta la columna (P < 0)",
+      "description": "Alguna combinación de servicio deja la columna sin compresión (P ≤ 0)",
       "title": "Traccion Neta",
+      "type": "boolean"
+     },
+     "traccion_ultima": {
+      "description": "Alguna combinación última deja la columna sin compresión (P_u ≤ 0)",
+      "title": "Traccion Ultima",
       "type": "boolean"
      },
      "volumen_m3": {
@@ -54675,6 +54727,9 @@
      "lado_minimo_nucleo_mm",
      "gobierna",
      "traccion_neta",
+     "traccion_ultima",
+     "combinacion_traccion",
+     "p_traccion_kn",
      "combinacion_gobierna",
      "motivo"
     ],
