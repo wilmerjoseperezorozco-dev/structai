@@ -2,11 +2,11 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,074 módulos, 5,318 funciones (sin pruebas).
+- Código analizado: 1,075 módulos, 5,330 funciones (sin pruebas).
 - Puntos de entrada: 227 endpoints y 485 pipelines fuera de línea.
 - **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 144** (18 endpoints, 126 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1533, import 514, local 767, por_nombre 196 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1497, import 531, local 801, por_nombre 196 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
@@ -25,7 +25,7 @@ Con caché ya existente en la secuencia: 34 de 144.
 
 | Familia | Cadenas | Candidatas | Con LLM | Con efectos |
 |---|---|---|---|---|
-| scripts/ingesta | 243 | 49 | 0 | 236 |
+| scripts/ingesta | 241 | 48 | 0 | 234 |
 | motor | 207 | 6 | 0 | 2 |
 | scripts/satelite | 70 | 25 | 0 | 66 |
 | scripts/evaluacion | 35 | 13 | 10 | 24 |
@@ -47,6 +47,7 @@ Con caché ya existente en la secuencia: 34 de 144.
 | sistema | 2 | 1 | 0 | 0 |
 | scripts/excavacion | 2 | 2 | 0 | 2 |
 | scripts/clima | 2 | 1 | 0 | 2 |
+| scripts/_archivo | 2 | 1 | 0 | 2 |
 | scripts/respaldo | 2 | 0 | 0 | 2 |
 | scripts/medicion | 2 | 0 | 0 | 1 |
 | scripts/surrogate_zapata | 2 | 0 | 0 | 2 |
@@ -113,7 +114,7 @@ Con caché ya existente en la secuencia: 34 de 144.
 
 | Carpeta | Pipelines candidatos | Con efectos | Con LLM |
 |---|---|---|---|
-| `scripts/ingesta` | 49 | 47 | 0 |
+| `scripts/ingesta` | 48 | 46 | 0 |
 | `scripts/satelite` | 25 | 25 | 0 |
 | `scripts/evaluacion` | 13 | 12 | 6 |
 | `scripts/hidro` | 8 | 8 | 0 |
@@ -129,6 +130,7 @@ Con caché ya existente en la secuencia: 34 de 144.
 | `scripts/macro` | 2 | 2 | 0 |
 | `scripts/incendios` | 1 | 1 | 0 |
 | `scripts/clima` | 1 | 1 | 0 |
+| `scripts/_archivo` | 1 | 1 | 0 |
 
 ## Cadenas futuras (motores planificados o bloqueados)
 

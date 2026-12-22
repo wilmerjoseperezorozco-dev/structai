@@ -21,6 +21,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
 
@@ -46,6 +48,7 @@ def test_expandir_sinonimos_no_toca_consulta_sin_termino_conocido() -> None:
     assert r._expandir_sinonimos_precios(original) == original
 
 
+@pytest.mark.servicio
 def test_buscar_pañete_encuentra_filas_guardadas_como_revoque() -> None:
     """Caso real: antes del fix, buscar 'pañete' nunca traía las filas
     de insumos/actividades guardadas literalmente como 'revoque' o

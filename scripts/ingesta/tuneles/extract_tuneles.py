@@ -16,9 +16,13 @@ Gobierno (Iván Duque Márquez, Ángela María Orozco Gómez).
 Uso: python scripts/ingesta/tuneles/extract_tuneles.py
 """
 import re
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import raiz_repo  # noqa: E402
+
+ROOT = raiz_repo(__file__)
 RAW_PATH = ROOT / "scripts" / "_tuneles_raw_drive_dump" / "tuneles_raw.txt"
 OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "tuneles"
 OUT_DIR.mkdir(parents=True, exist_ok=True)

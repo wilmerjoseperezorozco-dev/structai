@@ -25,9 +25,13 @@ Permanente — mismo emisor real que el resto de títulos NSR-10.
 Uso: python scripts/ingesta/nsr10/extract_nsr10_titulo_g.py
 """
 import re
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import raiz_repo  # noqa: E402
+
+ROOT = raiz_repo(__file__)
 RAW_PATH = ROOT / "scripts" / "_nsr10_titulo_g_raw_drive_dump" / "titulo_g_raw.txt"
 OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "nsr10"
 OUT_DIR.mkdir(parents=True, exist_ok=True)

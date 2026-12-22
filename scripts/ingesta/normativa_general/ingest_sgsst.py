@@ -11,20 +11,23 @@ directamente de Google Drive (carpeta SGSST) con el formato "RAG+CAG" que
 ya se usó para el resto del corpus normativo — no se inventa contenido, se
 reutiliza el mismo pipeline de extracción ya probado.
 
-Uso: python scripts/ingesta/normativa_general/ingest_sgsst.py
+Uso: python scripts/ingesta/normativa_general/ingest_sgsst.py              # simulación: no escribe
+     (con --escribir carga en Supabase)
 """
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import argumentos, conectar, exigir_fuentes, raiz_repo, reemplazar  # noqa: E402
+
+ROOT = raiz_repo(__file__)
 RAW_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "sgsst"
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "normativa_general"))
 from ingest_normativa import _clean, extract_chunks  # reutiliza el extractor ya probado
 
 from dotenv import load_dotenv
@@ -52,16 +55,9 @@ def parse_sgsst_file(path: Path, norma: str) -> list[dict]:
 
 
 def main():
-    from sentence_transformers import SentenceTransformer
-    from supabase import create_client
-
-    supabase_url = os.environ["SUPABASE_URL"]
-    supabase_key = os.environ["SUPABASE_SERVICE_KEY"]
-    sb = create_client(supabase_url, supabase_key)
-
-    os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    print("Cargando modelo de embeddings local...")
-    model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
+    args = argumentos(__doc__.strip().splitlines()[0])
+    exigir_fuentes(RAW_DIR / f for f in SGSST_FILES)
+    sb = conectar()
 
     all_rows: list[dict] = []
     for filename, norma in SGSST_FILES.items():
@@ -71,26 +67,9 @@ def main():
         all_rows.extend(rows)
 
     print(f"\nTotal SGSST: {len(all_rows)} chunks")
-    if not all_rows:
-        print("Nada que cargar.")
-        return
-
-    print("\nGenerando embeddings...")
-    textos = [r["contenido"] for r in all_rows]
-    vectores = model.encode(textos, normalize_embeddings=True, show_progress_bar=True)
-    for row, vec in zip(all_rows, vectores):
-        row["embedding"] = vec.tolist()
-
-    print("Borrando contenido SGSST previo de ntc_chunks (idempotencia)...")
-    normas_nuevas = list({r["norma"] for r in all_rows})
-    for norma in normas_nuevas:
-        sb.table("ntc_chunks").delete().eq("norma", norma).execute()
-
-    print("Subiendo a ntc_chunks...")
-    for i in range(0, len(all_rows), 50):
-        batch = all_rows[i:i + 50]
-        sb.table("ntc_chunks").insert(batch).execute()
-    print(f"OK: {len(all_rows)} chunks SGSST cargados")
+    # «Decreto 1072 de 2015» también es la etiqueta de los 49 artículos oficiales del Capítulo 6 (ingest_decreto_1072_sgsst.py),
+    # vinculados al registro: reemplazar() detiene la carga antes de quitarlos.
+    reemplazar(sb, "ntc_chunks", "norma", all_rows, args, esperados=SGSST_FILES.values(), texto=lambda r: r["contenido"])
 
 
 if __name__ == "__main__":
