@@ -89,6 +89,8 @@ class CierreNivelacionResponse(BaseModel):
 # ── NTC materiales, parte 1 (dicts armados a mano) ──────────────────────────
 
 class _VeredictoNTC(BaseModel):
+    datos_no_evaluados: Dict[str, Any] = Field(description="Datos recibidos que esta verificación no compara con ningún requisito: "
+                                                           "el veredicto no los cubre")
     id: str
     fallas: List[str]
     veredicto: str
@@ -160,6 +162,8 @@ class NTC3493Response(_VeredictoNTC):
 # ── NTC materiales, parte 2 (dataclasses ResultadoVerificacionNTC*) ─────────
 
 class _VerificacionNTC(BaseModel):
+    datos_no_evaluados: Dict[str, Any] = Field(description="Datos recibidos que esta verificación no compara con ningún requisito: "
+                                                           "el veredicto no los cubre")
     cumple: bool
     requisitos: List[Dict[str, Any]]
     mensaje: str

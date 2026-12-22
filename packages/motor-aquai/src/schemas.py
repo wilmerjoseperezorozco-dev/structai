@@ -330,23 +330,3 @@ class HidrologiaResponse(BaseModel):
     notas_region: str
     verificaciones_normativas: list[VerificacionNormativa] = Field(default_factory=list, description="Verificación frente a la Res. 0330/2017 (Art. 135)")
     sensibilidad_tc: dict = Field(default_factory=dict, description="Caudal con Tc mínimo de 3 y de 10 min (Art. 135); el caudal principal no cambia")
-
-
-# ─── Bucle ↻ — registro de consulta ─────────────────────────────────────────
-
-class RegistroConsultaRequest(BaseModel):
-    municipio_id: Optional[str]   = None
-    tipo_consulta: str             = Field(..., description="hidraulico | hidrologico | normativa | sui")
-    pregunta: str
-    respuesta: str
-    normas_citadas: list[str]      = Field(default_factory=list, description="Lista de UUIDs de normas.id")
-    parametros_calculo: dict       = Field(
-        default_factory=dict,
-        description="Inputs y outputs del cálculo: {caudal_diseno_ls: 42.3, metodo: 'racional', ...}"
-    )
-
-
-class RegistroConsultaResponse(BaseModel):
-    consulta_id: str
-    guardado: bool
-    mensaje: str

@@ -9,6 +9,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.procedencia import procedencias  # noqa: E402
 
 from .modelo import Masa, ResultadoEstrategia  # noqa: E402
 
@@ -29,7 +30,7 @@ _SUPUESTOS = [
 
 
 def resultados_con_contrato(masas: list[Masa], conv: ResultadoEstrategia, mina: ResultadoEstrategia, sens: dict,
-                            meta: float | None) -> dict[str, ResultadoMotor]:
+                            meta: float | None, fuentes: list[str]) -> dict[str, ResultadoMotor]:
     adv = [AVISO_ESCOMBROS]
     ganadores = {e["gana"] for e in sens.values()}
     base = "mina urbana" if (mina.factible and conv.factible and mina.costo_total < conv.costo_total) else "convencional"
@@ -59,12 +60,12 @@ def resultados_con_contrato(masas: list[Masa], conv: ResultadoEstrategia, mina: 
             ecuacion="mín Σ_p F_p·y_p + Σ f·(τ·d + c_destino) + Σ g·(τ·d + c_escombrera)  s.a.  Σ_d f[b,d] = M_b;  "
                      "Σ_e g[p,e] = (1 − ρ_p)·Σ_b f[b,p];  Σ_b f[b,p] ≤ K_p·y_p;  Σ llegadas a e ≤ K_e;  "
                      "[Σ ρ_p·f + acero ≥ meta·total];  c_planta = proceso − ρ·valor_agregado;  τ = costo_tkm·factor_ruta",
-            referencia_normativa=_REF, supuestos=_SUPUESTOS, en_borde_dominio=inestable, advertencias=adv),
+            referencia_normativa=_REF, supuestos=[*_SUPUESTOS, *fuentes], en_borde_dominio=inestable, advertencias=adv),
         "edificaciones": ResultadoMotor(
             valor=[{"id": m.id, "zona": m.zona, "toneladas": m.toneladas, "volumen_m3": m.volumen_m3, "petreo_t": m.petreo_t,
                     "acero_t": m.acero_t, "resto_t": m.resto_t, "asbesto_t": m.asbesto_t, "sospecha_asbesto": m.sospecha_asbesto}
                    for m in masas],
             unidad_si="toneladas (t); metros cúbicos (m³)",
             ecuacion="M = t_por_m2·área;  pétreo, acero y resto = M·fracción;  asbesto = fibrocemento_m2·kg_m2/1000 si año < 2021",
-            referencia_normativa=_REF, supuestos=_SUPUESTOS, en_borde_dominio=False, advertencias=adv),
+            referencia_normativa=_REF, supuestos=[*_SUPUESTOS, *fuentes], en_borde_dominio=False, advertencias=adv),
     }
