@@ -698,12 +698,12 @@ def _fusionar_candidatos(chunks_por_pregunta: list[list["ChunkResult"]], limite:
     anterior. El cross-encoder sigue siendo el que decide el orden final
     (ver PESO_RERANKER) -- esto solo le da margen real para considerar
     candidatos que antes se descartaban ANTES de que pudiera evaluarlos."""
-    mejores: dict[str, "ChunkResult"] = {}
+    mejores: dict[tuple[str, str, str], "ChunkResult"] = {}
     for chunks in chunks_por_pregunta:
         for c in chunks:
-            actual = mejores.get(c.chunk_id)
+            actual = mejores.get(c.identidad)
             if actual is None or c.score > actual.score:
-                mejores[c.chunk_id] = c
+                mejores[c.identidad] = c
     return sorted(mejores.values(), key=lambda x: x.score, reverse=True)[:limite]
 
 
@@ -717,6 +717,11 @@ class ChunkResult:
     estado_vigencia: Optional[str] = None
     derogada_por: Optional[str] = None
     alcance_derogacion: Optional[str] = None
+
+    @property
+    def identidad(self) -> tuple[str, str, str]:
+        """Con qué se deduplica (#1377). El id solo no basta: ntc_chunks y motor_chunks numeran por separado."""
+        return (str(self.chunk_id), self.norma, self.seccion)
 
     @property
     def vigente(self) -> bool:
@@ -2599,14 +2604,14 @@ def _recuperar_candidatos_normativa(pregunta_busqueda: str, norma_hint: Optional
     for norma in (target_normas or [None]):
         results = search(pregunta_busqueda, norma_filter=norma, top_k=pool_k)
         for c in results:
-            if c.chunk_id not in seen_ids:
+            if c.identidad not in seen_ids:
                 all_chunks.append(c)
-                seen_ids.add(c.chunk_id)
+                seen_ids.add(c.identidad)
     if target_normas:
         for c in search(pregunta_busqueda, norma_filter=None, top_k=pool_k):
-            if c.chunk_id not in seen_ids:
+            if c.identidad not in seen_ids:
                 all_chunks.append(c)
-                seen_ids.add(c.chunk_id)
+                seen_ids.add(c.identidad)
     return target_normas, all_chunks
 
 
@@ -3364,8 +3369,8 @@ def _ask_delegado_interno(question: str, motores: list[str], top_k: int) -> dict
         if norma_explicita:
             chunks_norma = search(question, top_k=top_k, motor_filter=motor, norma_filter=norma_explicita)
             chunks_global = search(question, top_k=top_k, motor_filter=motor)
-            seen_ids = {c.chunk_id for c in chunks_norma}
-            chunks = chunks_norma + [c for c in chunks_global if c.chunk_id not in seen_ids]
+            seen_ids = {c.identidad for c in chunks_norma}
+            chunks = chunks_norma + [c for c in chunks_global if c.identidad not in seen_ids]
         else:
             chunks = search(question, top_k=top_k, motor_filter=motor)
         # Para vias, un precio INVIAS encontrado también cuenta como "sí hay

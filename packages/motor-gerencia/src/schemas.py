@@ -33,8 +33,8 @@ class ProjectInput(BaseModel):
     bac: float = Field(..., description="Budget at Completion")
     scope_quantity: float = 0.0
     unit: str = ""
-    duration_months: int = 12
-    snapshots: list[SnapshotInput] = Field(default_factory=list)
+    duration_months: int = Field(default=12, le=1200)
+    snapshots: list[SnapshotInput] = Field(default_factory=list, max_length=1200)
 
 
 class SnapshotKPIRequest(BaseModel):
@@ -44,12 +44,12 @@ class SnapshotKPIRequest(BaseModel):
 
 
 class PortfolioRequest(BaseModel):
-    projects: list[ProjectInput] = Field(..., min_length=1)
+    projects: list[ProjectInput] = Field(..., min_length=1, max_length=200)
 
 
 class ProjectSeriesRequest(BaseModel):
     """Serie histórica de una sola obra — usada por los endpoints de ML."""
     project: ProjectInput
-    n_ahead: int = Field(default=3, description="Períodos a proyectar (forecast)")
+    n_ahead: int = Field(default=3, ge=0, le=120, description="Períodos a proyectar (forecast)")
     kpi: str = Field(default="cpi", description="cpi | spi | qpi | ppi — para anomalías")
     anomaly_threshold: float = Field(default=2.0, description="Umbral de z-score")

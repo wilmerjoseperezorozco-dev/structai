@@ -76,7 +76,7 @@ class NoEstructuralesMinimos(_Base):
 class NoEstructuralesDetallado(_Base):
     modo: Literal["detallado"]
     area_planta_m2: float = Field(..., gt=0, le=1_000_000, description="Área en planta sobre la que se reparten")
-    verticales: List[ElementoVertical] = Field(..., min_length=1)
+    verticales: List[ElementoVertical] = Field(..., min_length=1, max_length=200)
 
 
 NoEstructurales = Annotated[Union[NoEstructuralesMinimos, NoEstructuralesDetallado], Field(discriminator="modo")]
@@ -93,7 +93,7 @@ class ReduccionArea(_Base):
 class CubiertaViva(_Base):
     tipo: Literal["azotea_o_terraza", "jardin_o_reuniones", "inclinada_mas_15_grados_liviana",
                   "inclinada_hasta_15_grados_liviana"]
-    usos_resto_edificacion: List[str] = Field(..., min_length=1,
+    usos_resto_edificacion: List[str] = Field(..., min_length=1, max_length=50,
                                               description="Usos (Tabla B.4.2.1-1) del resto de la edificación")
     estructura: Optional[Literal["metalica", "madera", "otra"]] = Field(
         None, description="Material de la estructura de la cubierta; las cubiertas livianas solo aplican a metálica o madera")
@@ -115,9 +115,9 @@ class CubiertaViva(_Base):
 class SolicitudAvaluo(_Base):
     losa: Losa
     elementos: List[Union[ElementoTabla, ElementoDeclarado]] = Field(
-        default_factory=list, description="Pisos, rellenos, cielo raso, cubierta (tabla) o declarados con fuente")
+        default_factory=list, max_length=200, description="Pisos, rellenos, cielo raso, cubierta (tabla) o declarados con fuente")
     no_estructurales: Optional[NoEstructurales] = None
-    equipos_fijos: List[ElementoDeclarado] = Field(default_factory=list, description="B.3.5, repartidos por m²")
+    equipos_fijos: List[ElementoDeclarado] = Field(default_factory=list, max_length=200, description="B.3.5, repartidos por m²")
     uso: str = Field(..., description="Uso del piso (Tabla B.4.2.1-1)")
     carga_viva_esperada_kn_m2: Optional[float] = Field(
         None, gt=0, le=50, description="Máxima carga viva esperada por el uso real; nunca rige por debajo del mínimo")

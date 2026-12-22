@@ -74,6 +74,7 @@ class SolicitudRPiso(BaseModel):
     altura_entrepiso_m: float = Field(gt=0, le=10, allow_inf_nan=False)
     muros: List[MuroIn] = Field(min_length=1, max_length=400)
     irregularidades_planta: List[Irregularidad] = Field(
+        max_length=20,
         description="Irregularidades en planta de la Tabla A.3-6 que el ingeniero identificó; [] si la planta es regular")
 
     @model_validator(mode="after")
