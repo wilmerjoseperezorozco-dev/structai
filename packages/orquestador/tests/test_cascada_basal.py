@@ -28,7 +28,7 @@ def lote_para(p, b, h, ctx=None):
     if ctx is not None:
         pesos = sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, p.carga_muerta_kn_m, p.columna_mm, b, h)
         par = sp.parametros_espectro(ctx, alt)
-        fuerzas = sp.fuerzas_vectorizadas(par, pesos, alt)
+        fuerzas = sp.fuerzas_vectorizadas(par, pesos, alt, sp.peso_base_kn(p.alturas_piso_m[0], nx, p.columna_mm))
         r_der = par["r"] * par["sa_deriva"] / par["sa"]
     return gv.analizar_lote(tpl, b_mm=b, h_mm=h, Ec=4700 * np.sqrt(21.0) * 1000, factor_i_viga=dp.FACTOR_I_VIGA,
                             carga_muerta=p.carga_muerta_kn_m, carga_viva=p.carga_viva_kn_m, peso_unit=dp.PESO_UNIT_KN_M3,
@@ -57,14 +57,25 @@ def test_fuerzas_vectorizadas_igualan_las_del_modulo_escalar():
     par = sp.parametros_espectro(CTX, alt)
     for b, h in SECCIONES:
         pesos = sp.pesos_nivel_kn(BASE["luces_m"], BASE["alturas_piso_m"], 3, 18.0, (450.0, 450.0), b, h)
-        vec = sp.fuerzas_vectorizadas(par, pesos[None, :], alt)[0]
-        esc = sp.fuerzas_escalar(CTX, tuple(float(x) for x in pesos), alt).fuerzas_diseno_kn
+        vec = sp.fuerzas_vectorizadas(par, pesos[None, :], alt, 30.0)[0]
+        esc = sp.fuerzas_escalar(CTX, tuple(float(x) for x in pesos), alt, 30.0).fuerzas_diseno_kn
         assert vec == pytest.approx(esc, rel=1e-12)
 
 
 def test_la_suma_de_E_es_sa_por_peso_sobre_r():
     cbz, pesos = dp._basal_escalar(proyecto(capacidad="DES"), CTX, 300.0, 600.0)
-    assert sum(cbz.fuerzas_diseno_kn) == pytest.approx(0.8125 * sum(pesos) / 7.0)
+    # #1352: más la mitad inferior de las 3 columnas de 450 × 450 del primer piso, de 3,2 m: 3·0,45²·1,6·γc
+    base = 3 * 0.45 ** 2 * 1.6 * dp.PESO_UNIT_KN_M3
+    assert sum(cbz.fuerzas_diseno_kn) == pytest.approx(0.8125 * (sum(pesos) + base) / 7.0)
+
+
+def test_peso_total_es_la_reaccion_de_la_carga_muerta_1352():
+    """W = vigas con su carga + columnas COMPLETAS de los tres pisos: lo que llega a la base."""
+    p = proyecto(capacidad="DES")
+    cbz, _ = dp._basal_escalar(p, CTX, 300.0, 500.0)
+    g = dp.PESO_UNIT_KN_M3
+    total = 3 * (18.0 + 0.3 * 0.5 * g) * sum(p.luces_m) + 3 * 0.45 ** 2 * sum(p.alturas_piso_m) * g
+    assert cbz.peso_total_kn == pytest.approx(total)
 
 
 @pytest.mark.parametrize("b,h", SECCIONES)
@@ -106,7 +117,7 @@ def test_el_lote_no_depende_del_tamano_del_bloque():
     pesos = sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, 18.0, p.columna_mm, b, h)
     par = sp.parametros_espectro(CTX, alt)
     c = gv.analizar_lote(tpl, b_mm=b, h_mm=h, Ec=4700 * np.sqrt(21.0) * 1000, factor_i_viga=dp.FACTOR_I_VIGA, carga_muerta=18.0,
-                         carga_viva=8.0, peso_unit=dp.PESO_UNIT_KN_M3, c1_m=0.45, fuerzas_e=sp.fuerzas_vectorizadas(par, pesos, alt),
+                         carga_viva=8.0, peso_unit=dp.PESO_UNIT_KN_M3, c1_m=0.45, fuerzas_e=sp.fuerzas_vectorizadas(par, pesos, alt, sp.peso_base_kn(p.alturas_piso_m[0], nx, p.columna_mm)),
                          alturas_piso_m=p.alturas_piso_m, combinaciones=dp._cb.COMBINACIONES_NSR10,
                          r_deriva=par["r"], pesos=pesos, chunk=3)
     assert c.m_neg == pytest.approx(a.m_neg) and c.deriva_max == pytest.approx(a.deriva_max)
@@ -188,6 +199,6 @@ def test_grilla_de_cincuenta_mil_secciones_se_analiza_y_es_finita():
     pesos = sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, 18.0, p.columna_mm, b, h)
     par = sp.parametros_espectro(CTX, alt)
     r = gv.analizar_lote(tpl, b_mm=b, h_mm=h, Ec=4700 * np.sqrt(21.0) * 1000, factor_i_viga=dp.FACTOR_I_VIGA, carga_muerta=18.0,
-                         carga_viva=8.0, peso_unit=dp.PESO_UNIT_KN_M3, c1_m=0.45, fuerzas_e=sp.fuerzas_vectorizadas(par, pesos, alt),
+                         carga_viva=8.0, peso_unit=dp.PESO_UNIT_KN_M3, c1_m=0.45, fuerzas_e=sp.fuerzas_vectorizadas(par, pesos, alt, sp.peso_base_kn(p.alturas_piso_m[0], nx, p.columna_mm)),
                          alturas_piso_m=p.alturas_piso_m, combinaciones=dp._cb.COMBINACIONES_NSR10, r_deriva=par["r"], pesos=pesos)
     assert np.isfinite(r.m_neg).all() and np.isfinite(r.deriva_max).all() and r.m_neg.shape == (50_000,)

@@ -1,5 +1,7 @@
 # Resultados #333 (H5 y H6): costo real de la transición de cimentación
 
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 - **Prerregistro:** [`PRERREGISTRO_333_H5_H6.md`](PRERREGISTRO_333_H5_H6.md), publicado en #333 antes de correr.
 - **Corrida:** 22 diseños, 0 errores, 100 s.
 

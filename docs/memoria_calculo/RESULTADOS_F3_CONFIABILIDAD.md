@@ -1,5 +1,7 @@
 # Resultados F3 (#275, #276): confiabilidad bajo gravedad de los pórticos diseñados con la NSR-10
 
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 Corrida única según [`PRERREGISTRO_F3_CONFIABILIDAD.md`](PRERREGISTRO_F3_CONFIABILIDAD.md), 2026-11-20.
 
 - **Edificios:** los 1.348 con solución del corpus F1. La F4 reprodujo `cumple` en los 1.348 (0 excluidos).

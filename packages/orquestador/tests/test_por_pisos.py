@@ -161,3 +161,17 @@ def test_mismo_presupuesto_misma_asignacion_aunque_cambie_el_reloj():
     b = pp.diseno_por_pisos(p, limite_tiempo_s=5e5, **kw)
     assert a.diagnostico["trabajo_usado"] == b.diagnostico["trabajo_usado"] <= 600
     assert (a.optimo.asignacion if a.optimo else None) == (b.optimo.asignacion if b.optimo else None)
+
+
+def test_bodega_y_peso_de_la_base_en_el_diseno_por_pisos_1352():
+    """Un depósito suma 0,25·L al peso de cada nivel, igual que la ruta uniforme, y Vs usa la masa total (A.4.3)."""
+    p = proyecto(deposito_o_bodega=True)
+    sec = pp.Seccion(500.0, 300.0, 700.0)
+    ref = dp._sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, 3, p.carga_muerta_kn_m, (500.0, 500.0), 300.0, 700.0, 2.0)
+    assert np.allclose(pp._pesos(p, (sec,) * 3, 3), ref, rtol=1e-12)
+    cap, ctx, mat = contexto(p)
+    pc = p.__class__(**{**p.__dict__, "columna_mm": (500.0, 500.0)})
+    uniforme, _ = dp._basal_escalar(pc, ctx, 300.0, 700.0)
+    r = pp._analizar_asignacion(p, (sec,) * 3, ctx)
+    cbz = next(x for x in r if hasattr(x, "peso_total_kn")) if isinstance(r, tuple) else r["cbz"]
+    assert cbz.peso_total_kn == pytest.approx(uniforme.peso_total_kn) and cbz.vs_kn == pytest.approx(uniforme.vs_kn)

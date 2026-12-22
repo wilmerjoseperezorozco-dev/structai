@@ -1359,7 +1359,7 @@
    "destino": "CANDIDATA_MOTOR",
    "motor": null,
    "regla": null,
-   "nota": "Graduación en #594."
+   "nota": "Graduación en #594. Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-F3-275",
@@ -1375,7 +1375,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-F3B-275",
@@ -1391,7 +1391,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-292-UMAX",
@@ -1407,7 +1407,7 @@
    "destino": "LIMITE",
    "motor": "packages/orquestador/src/diseno_edificio_3d.py",
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-292A-VIGAS",
@@ -1423,7 +1423,7 @@
    "destino": "MOTOR",
    "motor": "packages/orquestador/src/diseno_edificio_3d.py",
    "regla": null,
-   "nota": "En el motor desde 2026-11-21; aprobado por Wilmer 2026-12-07 como perfil_diseno='confiabilidad_optima' por defecto (criterio de buena práctica, distinto del límite normativo u_máx = 1,00), declarado en MemoriaCalculo y desactivable con perfil_diseno='norma_estricta'.",
+   "nota": "En el motor desde 2026-11-21; aprobado por Wilmer 2026-12-07 como perfil_diseno='confiabilidad_optima' por defecto (criterio de buena práctica, distinto del límite normativo u_máx = 1,00), declarado en MemoriaCalculo y desactivable con perfil_diseno='norma_estricta'. Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md.",
    "endpoints": [
     "POST /orquestador/edificio-3d/diseno"
    ]
@@ -1442,7 +1442,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-242-ALTURA",
@@ -1458,7 +1458,7 @@
    "destino": "MOTOR",
    "motor": "packages/motor-viento",
    "regla": null,
-   "nota": "",
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md.",
    "endpoints": [
     "POST /orquestador/edificio-3d/diseno"
    ]
@@ -1477,7 +1477,7 @@
    "destino": "MOTOR",
    "motor": "packages/motor-viento",
    "regla": null,
-   "nota": "",
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md.",
    "endpoints": [
     "POST /orquestador/edificio-3d/diseno"
    ]
@@ -1496,7 +1496,7 @@
    "destino": "LIMITE",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-324-REDIM",
@@ -1512,7 +1512,7 @@
    "destino": "MOTOR",
    "motor": "packages/orquestador",
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-324C-CIM",
@@ -1528,7 +1528,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-333-H5H6",
@@ -1544,7 +1544,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-333-H7H8",
@@ -1560,7 +1560,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-334-BUSQ",
@@ -1576,7 +1576,7 @@
    "destino": "MOTOR",
    "motor": "packages/orquestador",
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-328-LIC-M0",

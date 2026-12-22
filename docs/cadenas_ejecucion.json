@@ -2,10 +2,10 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1067,
- "funciones": 5266,
+ "funciones": 5267,
  "resolucion": {
   "externo": 1514,
-  "import": 438,
+  "import": 441,
   "local": 760,
   "por_nombre": 193
  },
@@ -15,7 +15,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_portico_punta_a_punta",
-   "pasos": 130,
+   "pasos": 132,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -40,7 +40,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:501",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:503",
      "norma": true
     },
     {
@@ -50,7 +50,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:503",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:505",
      "norma": true
     },
     {
@@ -61,7 +61,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:517",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:519",
      "norma": true
     },
     {
@@ -71,7 +71,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:534",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:536",
      "norma": true
     },
     {
@@ -81,7 +81,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:545",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:547",
      "norma": true
     },
     {
@@ -91,7 +91,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:572",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:574",
      "norma": true
     },
     {
@@ -102,7 +102,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:582",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:584",
      "norma": true
     },
     {
@@ -112,7 +112,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:595",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:597",
      "norma": true
     },
     {
@@ -192,7 +192,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:304",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:306",
      "norma": true
     },
     {
@@ -202,7 +202,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:325",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:327",
      "norma": true
     },
     {
@@ -212,7 +212,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:326",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:328",
      "norma": true
     },
     {
@@ -222,7 +222,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:331",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:333",
      "norma": true
     },
     {
@@ -232,7 +232,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:332",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:334",
      "norma": true
     },
     {
@@ -242,7 +242,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:341",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:343",
      "norma": true
     },
     {
@@ -252,7 +252,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:344",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:346",
      "norma": true
     },
     {
@@ -262,7 +262,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:347",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:349",
      "norma": true
     },
     {
@@ -273,7 +273,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:348",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:350",
      "norma": true
     },
     {
@@ -283,7 +283,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:354",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:356",
      "norma": true
     },
     {
@@ -294,7 +294,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:363",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:365",
      "norma": true
     },
     {
@@ -304,7 +304,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:364",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:366",
      "norma": true
     },
     {
@@ -315,7 +315,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:381",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:383",
      "norma": true
     },
     {
@@ -335,7 +335,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:274",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:275",
      "norma": true
     },
     {
@@ -345,7 +345,17 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:275",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:276",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/sismo_portico.py::peso_base_kn",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:277",
      "norma": true
     },
     {
@@ -355,7 +365,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:275",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:276",
      "norma": true
     },
     {
@@ -365,7 +375,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:279",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:281",
      "norma": true
     },
     {
@@ -375,7 +385,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:290",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:292",
      "norma": true
     },
     {
@@ -506,7 +516,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:274",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:275",
      "norma": true
     },
     {
@@ -516,7 +526,17 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:275",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:276",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/sismo_portico.py::peso_base_kn",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:277",
      "norma": true
     },
     {
@@ -526,7 +546,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:275",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:276",
      "norma": true
     },
     {
@@ -536,7 +556,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:279",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:281",
      "norma": true
     },
     {
@@ -546,7 +566,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:290",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:292",
      "norma": true
     },
     {
@@ -3984,7 +4004,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_portico",
-   "pasos": 32,
+   "pasos": 33,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -4029,7 +4049,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_portico.py:343",
+     "linea": "packages/orquestador/src/diseno_portico.py:344",
      "norma": true
     },
     {
@@ -4039,7 +4059,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:344",
+     "linea": "packages/orquestador/src/diseno_portico.py:345",
      "norma": true
     },
     {
@@ -4049,7 +4069,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:346",
+     "linea": "packages/orquestador/src/diseno_portico.py:347",
      "norma": true
     },
     {
@@ -4059,7 +4079,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_portico.py:351",
+     "linea": "packages/orquestador/src/diseno_portico.py:352",
      "norma": true
     },
     {
@@ -4069,7 +4089,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:350",
+     "linea": "packages/orquestador/src/diseno_portico.py:351",
      "norma": true
     },
     {
@@ -4079,7 +4099,17 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:352",
+     "linea": "packages/orquestador/src/diseno_portico.py:353",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/sismo_portico.py::peso_base_kn",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_portico.py:354",
      "norma": true
     },
     {
@@ -4089,7 +4119,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:353",
+     "linea": "packages/orquestador/src/diseno_portico.py:354",
      "norma": true
     },
     {
@@ -4099,7 +4129,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_portico.py:357",
+     "linea": "packages/orquestador/src/diseno_portico.py:358",
      "norma": true
     },
     {
@@ -4653,7 +4683,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:501",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:503",
      "norma": true
     },
     {
@@ -4663,7 +4693,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:503",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:505",
      "norma": true
     },
     {
@@ -4674,7 +4704,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:517",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:519",
      "norma": true
     },
     {
@@ -4684,7 +4714,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:534",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:536",
      "norma": true
     },
     {
@@ -4694,7 +4724,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:545",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:547",
      "norma": true
     },
     {
@@ -4704,7 +4734,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:572",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:574",
      "norma": true
     },
     {
@@ -4715,7 +4745,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:582",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:584",
      "norma": true
     },
     {
@@ -4725,7 +4755,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_por_pisos.py:595",
+     "linea": "packages/orquestador/src/diseno_por_pisos.py:597",
      "norma": true
     },
     {

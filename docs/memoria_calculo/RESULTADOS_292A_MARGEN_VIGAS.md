@@ -1,5 +1,7 @@
 # Resultados #292-A: margen u_máx = 0,90 solo en vigas, zona sísmica baja
 
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 Corrida del 2026-11-21 contra el [prerregistro](PRERREGISTRO_292A_MARGEN_VIGAS.md). Datos: `data/memorias_sinteticas/f3b_292a/` (`resultados_292a.json`, `brazos.csv`). Script: `scripts/memorias_sinteticas/reserva_292.py --experimento A`.
 
 **Recordatorio del sesgo declarado:** la variante se eligió después de ver #292 con el mismo corpus. No es una confirmación ciega.

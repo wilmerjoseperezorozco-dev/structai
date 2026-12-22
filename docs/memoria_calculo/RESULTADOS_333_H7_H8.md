@@ -1,5 +1,7 @@
 # Resultados #333 (H8 y H7): qué explica que las zapatas no quepan
 
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 - **Prerregistro:** [`PRERREGISTRO_333_H7_H8.md`](PRERREGISTRO_333_H7_H8.md), publicado en #333 antes de correr.
 - **Corrida:** 25 trabajos, 0 errores, 53 s. q_adm = 200 kPa.
 - **Reproducción:** igual que en #324-C, 5/11 edificios tienen alguna zapata que no cabe (414, 1106, 1278, 1701 y 1762). Coincide en W36D y en sin_viento.
