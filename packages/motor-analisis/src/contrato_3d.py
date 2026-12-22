@@ -17,6 +17,8 @@ from .portico3d import Diafragma, Elemento3D, Nodo3D, Portico3D  # noqa: E402
 from .sismo3d import Piso, analizar_fhe  # noqa: E402
 
 _COND_BORDE = 1e10
+NODOS_MAX = 1000       # la rigidez se ensambla densa: 6 GDL por nodo → 6000² y el costo crece con el cubo
+ELEMENTOS_MAX = 4000
 _POS = dict(gt=0, allow_inf_nan=False)
 
 # #1202: los modelos son estrictos (un "3" no pasa por 3.0, ni un 1 por True), pero un JSON no tiene tuplas ni claves
@@ -44,7 +46,7 @@ class Elemento3DIn(BaseModel):
 class PisoIn(BaseModel):
     model_config = ConfigDict(strict=True)
     nombre: str = Field(..., min_length=1, max_length=40)
-    nodos: list[int] = Field(..., min_length=1)
+    nodos: list[int] = Field(..., min_length=1, max_length=NODOS_MAX)
     x_cm: float = Field(..., allow_inf_nan=False)
     y_cm: float = Field(..., allow_inf_nan=False)
     altura_entrepiso_m: float = Field(..., le=50, **_POS)
@@ -61,8 +63,8 @@ class PisoIn(BaseModel):
 
 class SolicitudEdificio3D(BaseModel):
     model_config = ConfigDict(strict=True)
-    nodos: list[_Terna] = Field(..., min_length=2, max_length=20000)
-    elementos: list[Elemento3DIn] = Field(..., min_length=1, max_length=40000)
+    nodos: list[_Terna] = Field(..., min_length=2, max_length=NODOS_MAX)
+    elementos: list[Elemento3DIn] = Field(..., min_length=1, max_length=ELEMENTOS_MAX)
     apoyos: dict[_Indice, _Apoyo]
     pisos: list[PisoIn] = Field(..., min_length=1, max_length=200, description="De abajo hacia arriba")
     sistema_deriva: Literal["general", "mamposteria_cortante"] = Field(

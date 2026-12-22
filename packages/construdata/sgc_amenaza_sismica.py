@@ -79,7 +79,7 @@ def _normalizar(texto: str) -> str:
 _PAGINA = 1000  # el servicio reporta maxRecordCount=1000 pese a tener 1.123 registros
 
 
-def _canonicalizar_departamento(registro: dict) -> dict:
+def _canonicalizar_departamentos(registros: list[dict]) -> list[dict]:
     """Reemplaza registro['departamento'] por la forma canónica DIVIPOLA/DANE
     (issue #17) -- el SGC (Supabase cacheado o servicio ArcGIS en vivo) no
     garantiza la misma grafía exacta que otras fuentes (IDEAM/IGAC), y este
@@ -89,13 +89,19 @@ def _canonicalizar_departamento(registro: dict) -> dict:
     del pipeline geográfico, evita que cada cliente downstream tenga que
     adivinar por separado. Nunca reemplaza 'municipio' (la clave de matching
     de este módulo sigue siendo el nombre tal cual lo trae el SGC) ni pierde
-    el dato si DIVIPOLA no lo reconoce -- se queda con el original."""
-    depto = registro.get("departamento")
-    if depto:
-        canon = divipola.resolver_departamento(depto)
-        if canon:
-            registro = {**registro, "departamento": canon}
-    return registro
+    el dato si DIVIPOLA no lo reconoce -- se queda con el original.
+
+    DIVIPOLA se lee de datos.gov.co: si ese portal falla se conservan los
+    nombres del SGC. Antes su error se propagaba y se descartaban los 1.121
+    municipios ya leídos de Supabase. Se consulta una vez por departamento y
+    se deja de intentar al primer fallo, para no esperar el plazo por fila."""
+    canon: dict[str, str] = {}
+    try:
+        for depto in {r.get("departamento") for r in registros} - {None, ""}:
+            canon[depto] = divipola.resolver_departamento(depto) or depto
+    except Exception as e:
+        log.warning(f"DIVIPOLA no disponible ({e}) -- se conservan los nombres de departamento del SGC")
+    return [{**r, "departamento": canon[r["departamento"]]} if r.get("departamento") in canon else r for r in registros]
 
 
 def _agrupar(registros: list[dict]) -> dict[str, list[dict]]:
@@ -104,8 +110,7 @@ def _agrupar(registros: list[dict]) -> dict[str, list[dict]]:
     repiten entre departamentos, sobrescribir con una clave simple pierde
     86 de los 1.123 municipios reales (bug encontrado 2026-08-22)."""
     agrupado: dict[str, list[dict]] = {}
-    for r in registros:
-        r = _canonicalizar_departamento(r)
+    for r in _canonicalizar_departamentos(registros):
         agrupado.setdefault(_normalizar(r["municipio"]), []).append(r)
     # Alias real: "Bogotá" sola casi nunca se escribe con el sufijo ", D.C."
     # en una pregunta normal ("sismo en Bogotá hoy") -- es demasiado

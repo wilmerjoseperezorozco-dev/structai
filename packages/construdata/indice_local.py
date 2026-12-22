@@ -469,21 +469,25 @@ class IndiceLocal:
                 "alcance_derogacion": nr.get("alcance_derogacion")}
 
     def _rrf(self, sem: list[int], lex: list[int], rrf_k: int, limite: int, con_metadata: bool) -> list[Fila]:
-        """FULL OUTER JOIN por id en texto (como en SQL: ids de tablas distintas pueden coincidir) y suma RRF."""
-        por_id_lex: dict[str, list[tuple[int, int]]] = defaultdict(list)
+        """FULL OUTER JOIN por (corpus, id) y suma RRF.
+
+        #1377: ntc_chunks y motor_chunks numeran por separado, así que el mismo id puede nombrar dos fragmentos. Unir
+        solo por id le daba a uno el puntaje léxico del otro y podía sacar al segundo del resultado."""
+        clave = {i: (int(self.corpus[i]), self.ids[i]) for i in (*sem, *lex)}
+        por_id_lex: dict[tuple[int, str], list[tuple[int, int]]] = defaultdict(list)
         for r, i in enumerate(lex, 1):
-            por_id_lex[self.ids[i]].append((r, i))
+            por_id_lex[clave[i]].append((r, i))
         filas, usados = [], set()
         for rs, i in enumerate(sem, 1):
-            pares = por_id_lex.get(self.ids[i])
+            pares = por_id_lex.get(clave[i])
             if pares:
-                usados.add(self.ids[i])
+                usados.add(clave[i])
                 for rl, il in pares:
                     filas.append((Fraction(1, rrf_k + rs) + Fraction(1, rrf_k + rl), i, il))
             else:
                 filas.append((Fraction(1, rrf_k + rs), i, None))
         for r, i in enumerate(lex, 1):
-            if self.ids[i] not in usados:
+            if clave[i] not in usados:
                 filas.append((Fraction(1, rrf_k + r), i, None))
         filas.sort(key=lambda t: t[0], reverse=True)
         out = []

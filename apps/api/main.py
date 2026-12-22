@@ -292,18 +292,14 @@ def _plan_usuario(user_id: str) -> str:
     return (perfil.data or {}).get("plan", "free") if perfil else "free"
 
 
-def reservar_cupo(user_id: str, recurso: str, cantidad: int = 1) -> Optional[int]:
-    """Reserva hasta `cantidad` unidades del cupo mensual del plan Gratis y devuelve cuántas otorgó (0 = sin cupo).
+class CupoNoVerificable(Exception):
+    """Supabase no respondió: no se sabe el plan del usuario ni cuánto cupo le queda."""
 
-    None = sin límite: plan de pago, o Supabase no disponible (mismo modo best-effort de siempre: preferible dejar
-    pasar a tumbar el servicio por un fallo de la trazabilidad).
 
-    La reserva es atómica (función reservar_cupo en Postgres, migración 20261214120000): bloquea la fila del
-    contador del mes, así que dos peticiones simultáneas ya no pueden gastar el mismo saldo. Antes se contaban las
-    filas del mes, se calculaba y se registraba al final. Si el trabajo falla, liberar_cupo() devuelve lo reservado.
-    """
+def _reservar_cupo_estricto(user_id: str, recurso: str, cantidad: int) -> Optional[int]:
+    """Como reservar_cupo, pero lanza CupoNoVerificable en vez de dejar pasar."""
     if _uso_sb is None:
-        return None
+        raise CupoNoVerificable("cliente de Supabase no disponible")
     try:
         if _plan_usuario(user_id) != "free":
             return None
@@ -313,6 +309,22 @@ def reservar_cupo(user_id: str, recurso: str, cantidad: int = 1) -> Optional[int
         }).execute()
         return int(res.data)
     except Exception as e:
+        raise CupoNoVerificable(str(e)) from e
+
+
+def reservar_cupo(user_id: str, recurso: str, cantidad: int = 1) -> Optional[int]:
+    """Reserva hasta `cantidad` unidades del cupo mensual del plan Gratis y devuelve cuántas otorgó (0 = sin cupo).
+
+    None = sin límite: plan de pago, o Supabase no disponible. Solo para cálculos, que no cuestan por uso: ante una
+    caída se dejan pasar. El chat paga por token y usa la versión estricta (#1378).
+
+    La reserva es atómica (función reservar_cupo en Postgres, migración 20261214120000): bloquea la fila del
+    contador del mes, así que dos peticiones simultáneas ya no pueden gastar el mismo saldo. Antes se contaban las
+    filas del mes, se calculaba y se registraba al final. Si el trabajo falla, liberar_cupo() devuelve lo reservado.
+    """
+    try:
+        return _reservar_cupo_estricto(user_id, recurso, cantidad)
+    except CupoNoVerificable as e:
         log.warning(f"No se pudo reservar cupo de {recurso} (se deja pasar): {e}")
         return None
 
@@ -361,9 +373,17 @@ LIMITE_CHAT_MES_FREE = 10
 
 
 def verificar_limite_chat_mes(user_id: str) -> bool:
-    """Reserva una consulta de chat del cupo del mes; lanza 402 si el plan Gratis ya lo agotó. Fail-open igual que
-    APU: si Supabase falla, se deja pasar. Devuelve True si quedó una unidad reservada."""
-    otorgado = reservar_cupo(user_id, "chat", 1)
+    """Reserva una consulta de chat del cupo del mes; lanza 402 si el plan Gratis ya lo agotó.
+    Si Supabase no responde, el chat se pausa con 503 (decisión de 2026-12-22, #1378): cada respuesta cuesta dinero y
+    sin contador no habría tope. Devuelve True si quedó una unidad reservada."""
+    try:
+        otorgado = _reservar_cupo_estricto(user_id, "chat", 1)
+    except CupoNoVerificable as e:
+        log.warning(f"Chat en pausa: no se pudo verificar el cupo: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="El chat está en pausa por unos minutos: no podemos consultar tu cuenta. Los cálculos siguen disponibles.",
+        )
     if otorgado == 0:
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
@@ -1192,7 +1212,7 @@ class CargaInput(BaseModel):
 
 class DeformRequest(BaseModel):
     clase: str = Field(..., description="Clase detectada por /detect: columna, viga, placa_aligerada, muro_bloque_15, muro_bloque_10, muro_concreto")
-    cargas: list[CargaInput] = Field(..., min_length=1)
+    cargas: list[CargaInput] = Field(..., min_length=1, max_length=100)
     longitud: Optional[float] = Field(None, gt=0, description="Luz/altura libre en metros (si no se envía, usa el valor típico de catálogo)")
     run_montecarlo: bool = True
 
@@ -2492,7 +2512,7 @@ def _calcular_fila_apu(fila: dict) -> tuple[dict, Optional["APUDesglose"]]:
     except Exception as e:
         log.error(f"Error inesperado calculando fila de lote APU: {e}", exc_info=True)
         resultado["estado"] = "ERROR"
-        resultado["error_detalle"] = f"Error interno: {e}"
+        resultado["error_detalle"] = "Error interno al calcular esta fila. Ya quedó registrado."
         return resultado, None
 
 
@@ -2629,7 +2649,7 @@ def apu_calculate_batch(
 @app.get("/amenaza-sismica", tags=["GeoPot"])
 @app.get("/v1/amenaza-sismica", tags=["GeoPot"])
 @limiter.limit("30/minute")
-def amenaza_sismica_municipio(request: Request, municipio: str):
+def amenaza_sismica_municipio(request: Request, municipio: str = Query(..., max_length=200)):
     """Busca el municipio mencionado en `municipio` (texto libre, ej. 'Sincelejo'
     o 'Tuchín, Córdoba') contra el servicio geográfico del SGC y devuelve
     Aa/Av/Ae/Ad/zona de amenaza sísmica NSR-10, más (si hay coordenadas)
@@ -2690,7 +2710,7 @@ def sitio_por_coordenada(request: Request, body: SitioRequest):
 @app.get("/sitio", tags=["GeoPot"])
 @app.get("/v1/sitio", tags=["GeoPot"])
 @limiter.limit("20/minute")
-def sitio_por_municipio(request: Request, codigo_municipio: str):
+def sitio_por_municipio(request: Request, codigo_municipio: str = Query(..., max_length=10)):
     """La misma ficha por código DIVIPOLA (5 dígitos), sin ubicación del usuario. Sin coordenada no se consultan la
     estación IDEAM ni los movimientos en masa cercanos."""
     return _ficha_sitio_o_error(codigo_municipio=codigo_municipio)
@@ -2711,7 +2731,7 @@ def noticias(request: Request, categoria: Optional[str] = None, limite: int = 10
         raise HTTPException(status_code=503, detail="Servicio de noticias no disponible")
     if categoria not in (None, "desastre", "regulatoria"):
         raise HTTPException(status_code=422, detail="categoria debe ser 'desastre' o 'regulatoria'")
-    return noticias_colombia.noticias_recientes(supabase_client, categoria=categoria, limite=min(limite, 50))
+    return noticias_colombia.noticias_recientes(supabase_client, categoria=categoria, limite=max(1, min(limite, 50)))
 
 
 # ── /ask/route — Debug: ver qué normas detecta el router ──────────────────────
@@ -2778,7 +2798,7 @@ def admin_feedback(request: Request, limite: int = 50):
         .select("id, pregunta, respuesta, normas_citadas, norma_hint, created_at, feedback_comentario") \
         .eq("feedback_util", False) \
         .order("created_at", desc=True) \
-        .limit(limite) \
+        .limit(max(1, min(limite, 500))) \
         .execute()
 
     # count="exact" con head=True -- pide solo el conteo (HEAD request, cero

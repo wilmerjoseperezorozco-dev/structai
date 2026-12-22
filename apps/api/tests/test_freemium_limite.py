@@ -77,11 +77,24 @@ def test_sin_uso_sb_disponible_no_bloquea_fail_open():
         assert main_module.verificar_limite_apu_mes("user-5") is False
 
 
-def test_si_la_rpc_falla_deja_pasar_fail_open():
+def _supabase_caido():
     sb = _mock_uso_sb("free")
     sb.rpc.side_effect = RuntimeError("Supabase caído")
-    with patch.object(main_module, "_uso_sb", sb):
-        assert main_module.verificar_limite_chat_mes("user-6") is False
+    return sb
+
+
+def test_si_la_rpc_falla_los_calculos_siguen():
+    with patch.object(main_module, "_uso_sb", _supabase_caido()):
+        assert main_module.verificar_limite_apu_mes("user-6") is False
+
+
+@pytest.mark.parametrize("cliente", [None, "caido"])
+def test_sin_contador_el_chat_se_pausa_con_503(cliente):
+    """#1378: el chat paga por token; sin poder contar no se responde."""
+    with patch.object(main_module, "_uso_sb", None if cliente is None else _supabase_caido()):
+        with pytest.raises(HTTPException) as exc_info:
+            main_module.verificar_limite_chat_mes("user-6")
+    assert exc_info.value.status_code == 503 and "cálculos siguen" in exc_info.value.detail
 
 
 def test_lote_pide_todas_las_filas_y_devuelve_las_no_calculadas():
