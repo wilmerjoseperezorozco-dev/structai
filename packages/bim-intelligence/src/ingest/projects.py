@@ -12,12 +12,23 @@ from datetime import datetime
 from pathlib import Path
 from typing import Iterator
 
-# Raíces a escanear (orden de prioridad)
-SCAN_ROOTS: list[Path] = [
-    Path(r"C:\Users\HP\Desktop\optimizacion para negocios en el atlantico\tubara"),
-    Path(r"C:\Users\HP\Desktop\optimizacion para negocios en el atlantico"),
-    Path.home() / ".claude" / "projects",
-]
+VARIABLE_RAICES = "BIM_PROJECT_ROOTS"
+
+
+def scan_roots() -> list[Path]:
+    """Carpetas a escanear, en orden y sin repetir (#1350).
+
+    Salen de BIM_PROJECT_ROOTS (varias rutas separadas por «;» en Windows o «:» en Linux y macOS). Sin la variable, solo
+    ~/.claude/projects. Se lee en cada llamada: el .env se carga después de importar este módulo.
+    """
+    configuradas = [r.strip() for r in os.environ.get(VARIABLE_RAICES, "").split(os.pathsep) if r.strip()]
+    rutas = [Path(r).expanduser() for r in configuradas] or [Path.home() / ".claude" / "projects"]
+    return list({str(r.resolve()): r for r in rutas}.values())
+
+
+def missing_roots(roots: list[Path] | None = None) -> list[Path]:
+    """Raíces que no se pueden recorrer: no existen o no son una carpeta."""
+    return [r for r in (scan_roots() if roots is None else roots) if not r.is_dir()]
 
 PROJECT_MARKERS = {
     "node":    {"package.json", "pnpm-workspace.yaml"},
@@ -45,13 +56,13 @@ class ProjectInfo:
 
 def discover_projects(roots: list[Path] | None = None) -> list[ProjectInfo]:
     """Escanea raíces y retorna lista de proyectos detectados."""
-    targets = roots or SCAN_ROOTS
+    targets = scan_roots() if roots is None else roots
     found: list[ProjectInfo] = []
     seen: set[str] = set()
 
     for root in targets:
-        if not root.exists():
-            continue
+        if not root.is_dir():
+            continue                    # missing_roots() las informa
         for entry in root.iterdir():
             if not entry.is_dir() or entry.name in IGNORED_DIRS:
                 continue

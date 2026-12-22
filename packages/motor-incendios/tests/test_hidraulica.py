@@ -1,5 +1,5 @@
 """Cálculo hidráulico (#336 F5). Valores de referencia calculados con la fórmula de Hazen-Williams escrita aparte
-(h_f = 10,67·L·Q^1,852/(C^1,852·d^4,8704), γ = 9,81 kPa/m). Los datos son ILUSTRATIVOS, no normativos:
+(h_f = 10,67·L·Q^1,852/(C^1,852·d^4,871), γ = 9,81 kPa/m). Los datos son ILUSTRATIVOS, no normativos:
 K = 80 L/(min·√bar), P_min = 50 kPa, C = 120, d = 26,6 y 35,1 mm, codo 0,6 m, te lateral 1,5 m."""
 import math
 import os
@@ -24,7 +24,7 @@ Q1 = 80 * math.sqrt(0.5)                                  # 56,57 L/min a 50 kPa
 
 def test_un_rociador_en_tramo_horizontal():
     res = h.calcular([((0, 0, 0), (10, 0, 0))], (0, 0, 0), [(10, 0, 0)], D, T25, LE)
-    assert res.p_alimentacion_kpa == pytest.approx(67.2695, abs=1e-3)
+    assert res.p_alimentacion_kpa == pytest.approx(67.3071, abs=1e-3)
     assert res.q_total_lpm == pytest.approx(Q1, abs=1e-3)
     assert res.tramos[0].v_m_s == pytest.approx(1.6966, abs=1e-3)
     assert h.verificar(res, D) == []
@@ -37,7 +37,7 @@ def test_subida_y_codo():
     tr = [((0, 0, 0), (0, 0, 3)), ((0, 0, 3), (10, 0, 3))]
     res = h.calcular(tr, (0, 0, 0), [(10, 0, 3)], D, T25, LE)
     assert res.tramos[1].accesorios == ["codo90"]
-    assert res.p_alimentacion_kpa == pytest.approx(102.9165, abs=1e-3)    # incluye 3 m × 9,81 kPa/m
+    assert res.p_alimentacion_kpa == pytest.approx(102.9676, abs=1e-3)    # incluye 3 m × 9,81 kPa/m
     assert h.verificar(res, D) == []
 
 
@@ -46,7 +46,7 @@ def test_te_simetrica_reparte_por_igual():
     tubs = {frozenset(tr[0]): T32, frozenset(tr[1]): T25, frozenset(tr[2]): T25}
     res = h.calcular(tr, (0, 0, 0), [(5, 3, 0), (5, -3, 0)], D, tubs, LE)
     assert [x.accesorios for x in res.tramos] == [[], ["te_lateral"], ["te_lateral"]]
-    assert res.p_alimentacion_kpa == pytest.approx(65.8480, abs=1e-3)
+    assert res.p_alimentacion_kpa == pytest.approx(65.8812, abs=1e-3)
     assert res.rociadores[0][2] == pytest.approx(res.rociadores[1][2], abs=1e-6)
     assert h.verificar(res, D) == []
 

@@ -28,7 +28,7 @@ def _sol(tramos, operan, **kw):
 
 def test_un_rociador_coincide_con_hazen_williams():
     r = hidraulica_red(_sol([((0.0, 0.0, 0.0), (10.0, 0.0, 0.0))], [(10.0, 0.0, 0.0)]))
-    assert r["presion_alimentacion"].valor["p_kpa"] == pytest.approx(67.27, abs=0.01)   # test_hidraulica: 67,2695
+    assert r["presion_alimentacion"].valor["p_kpa"] == pytest.approx(67.31, abs=0.01)   # test_hidraulica: 67,3071
     assert r["caudal_alimentacion"].valor["q_total_lpm"] == pytest.approx(80 * math.sqrt(0.5), abs=0.01)
     assert r["velocidad_maxima"].valor == pytest.approx(1.697, abs=1e-3)
     assert r["presion_alimentacion"].unidad_si == "kPa"
@@ -43,7 +43,7 @@ def test_un_rociador_coincide_con_hazen_williams():
 def test_subida_suma_presion_estatica_y_mangueras():
     tr = [((0.0, 0.0, 0.0), (0.0, 0.0, 3.0)), ((0.0, 0.0, 3.0), (10.0, 0.0, 3.0))]
     r = hidraulica_red(_sol(tr, [(10.0, 0.0, 3.0)], q_mangueras_lpm=100.0))
-    assert r["presion_alimentacion"].valor["p_kpa"] == pytest.approx(102.92, abs=0.01)  # test_hidraulica: 102,9165
+    assert r["presion_alimentacion"].valor["p_kpa"] == pytest.approx(102.97, abs=0.01)  # test_hidraulica: 102,9676
     c = r["caudal_alimentacion"].valor
     assert c["q_total_lpm"] == pytest.approx(c["q_rociadores_lpm"] + 100.0, abs=0.01)
 

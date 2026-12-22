@@ -89,7 +89,7 @@ Para un cambio grande/riesgoso en el frontend:
 2. Abrir un PR hacia `master` — el preview aparece solo, sin config adicional.
 3. Revisar el preview, y recién ahí mergear.
 
-`apps/api` en AWS Lambda (desde el 2026-12-09; antes Cloud Run y DigitalOcean) no tiene este flujo todavía — el despliegue es manual con `bash infra/aws/desplegar.sh` (ver `infra/aws/README.md`), sin trigger de CI/CD ni de staging. Un ambiente de staging real de backend requeriría una segunda función de Lambda y, para no arriesgar datos de producción, un segundo proyecto de Supabase — evaluado, no implementado por costo/complejidad frente al beneficio en esta etapa del piloto.
+`apps/api` en AWS Lambda (desde el 2026-12-09; antes Cloud Run y DigitalOcean) no tiene previews ni staging. Se despliega a mano desde GitHub: **Actions → Desplegar → Run workflow** sobre `master`. El workflow (`.github/workflows/desplegar.yml`) exige el CI de ese commit en verde y la aprobación del responsable, y entra a AWS por OIDC, sin claves guardadas. Un push a `master` no despliega la API; la web sí se publica sola en Vercel. El procedimiento completo, la reversión y el respaldo desde la PC están en `infra/aws/README.md`, que es la única guía: aquí no se repiten los pasos. Un ambiente de staging real de backend requeriría una segunda función de Lambda y, para no arriesgar datos de producción, un segundo proyecto de Supabase — evaluado, no implementado por costo/complejidad frente al beneficio en esta etapa del piloto.
 
 ## Secretos
 

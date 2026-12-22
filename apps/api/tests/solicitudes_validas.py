@@ -121,6 +121,8 @@ def fallas_de_rechazo(enviar: Any, esquema: dict, comp: dict, cuerpos: list[dict
                 if r.status_code != 422:
                     fallas.append(f"{clave[0]} {clase} ({malo}): {r.status_code} {r.text[:120]}")
     return len(vistos), fallas
+
+
 def alternos(v: Any, ops: list[dict]) -> list[Any]:
     """Otros valores plausibles para la misma hoja; el endpoint dirá con 422 cuáles no son válidos."""
     lista = [x for o in ops for x in o.get("enum", [])]
