@@ -143,14 +143,19 @@ function Fuentes({
                   <div className="flex justify-between items-center gap-2 mb-1">
                     <span className="font-mono font-medium text-brand-300 truncate">{f.norma}</span>
                     <span className="font-mono text-concrete-500 flex-shrink-0">§ {f.seccion}</span>
-                    <span className="font-mono tabular-nums text-concrete-600 flex-shrink-0">
-                      {(f.score * 100).toFixed(0)}%
-                    </span>
                   </div>
+                  {f.aviso_vigencia ? (
+                    <p className="text-amber-400 mb-1">{f.aviso_vigencia}</p>
+                  ) : f.estado_vigencia === "vigente" ? (
+                    <p className="text-concrete-500 mb-1">Vigente según el registro de normas</p>
+                  ) : null}
                   <p className="text-concrete-400 leading-relaxed">
                     {f.contenido_preview}
                     {f.contenido_preview.length >= 200 && "…"}
                   </p>
+                  {f.huella && (
+                    <p className="font-mono text-concrete-600 mt-1">Referencia del fragmento: {f.huella}</p>
+                  )}
                 </>
               )}
             </div>

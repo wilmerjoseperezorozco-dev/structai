@@ -8,7 +8,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ.parent / "contrato-motor"))
 
-from dag_proyecto import Orquestador
+from dag_proyecto import Orquestador, motores
 from dag_proyecto.motores import PARAMETROS_REQUERIDOS, nodos_estructurales
 
 PROYECTO = dict(
@@ -24,6 +24,17 @@ PROYECTO = dict(
 def corrida():
     o = Orquestador(nodos_estructurales(), norma_version="NSR-10 (Decreto 926/2010)")
     return o, o.ejecutar(PROYECTO)
+
+
+@pytest.mark.cadena("orquestador", "motor-analisis", "motor-concreto")
+def test_la_cadena_recorre_los_tres_motores_en_orden(request, monkeypatch):
+    """Evidencia de la cadena en docs/coherencia_motores.json: se comprueba qué paquetes se usan de verdad, no solo la marca."""
+    usados, cargar = [], motores._cargar
+    monkeypatch.setattr(motores, "_cargar", lambda carpeta, alias: (usados.append(carpeta), cargar(carpeta, alias))[1])
+    a = Orquestador(nodos_estructurales(), norma_version="NSR-10 (Decreto 926/2010)").ejecutar(PROYECTO)
+    en_orden = list(dict.fromkeys(reversed(usados)))[::-1]        # último uso de cada paquete: el orquestador también carga concreto
+    assert tuple(en_orden) == request.node.get_closest_marker("cadena").args
+    assert a["analisis"].entradas == (a["orquestador"].id,) and a["analisis"].id in a["zapata"].entradas
 
 
 def test_la_cadena_produce_los_tres_artefactos_con_linaje(corrida):

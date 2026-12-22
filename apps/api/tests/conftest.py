@@ -58,6 +58,40 @@ def pytest_configure(config):
         __import__("pytest").PytestWarning(f"LLM local activo para las pruebas: {MODELO_LOCAL} ({url})"), stacklevel=2)
 
 
+# ── #1383: suite sin red ─────────────────────────────────────────────────────────────────────────────────────────
+# Con STRUCTAI_SIN_RED=1 toda conexión que no sea a este equipo falla en el acto. Es lo que demuestra que la suite de los PR
+# de Dependabot no usa servicios externos: si una prueba nueva los necesita, falla y hay que marcarla `servicio`.
+if os.environ.get("STRUCTAI_SIN_RED") == "1":
+    import socket as _socket
+
+    _LOCALES = {"127.0.0.1", "::1", "localhost", "testserver", "", None}
+    _BLOQUEADOS: set = set()
+    _connect, _connect_ex, _getaddrinfo = _socket.socket.connect, _socket.socket.connect_ex, _socket.getaddrinfo
+
+    def _exigir_local(destino):
+        destino = destino.decode() if isinstance(destino, bytes) else destino
+        if destino not in _LOCALES:
+            _BLOQUEADOS.add(str(destino))
+            raise _socket.gaierror(f"STRUCTAI_SIN_RED: conexión externa bloqueada ({destino})")
+
+    def _solo_local(original):
+        def conectar(self, direccion):
+            if isinstance(direccion, tuple):
+                _exigir_local(direccion[0])
+            return original(self, direccion)
+        return conectar
+
+    def _resolver_solo_local(host, *args, **kwargs):
+        _exigir_local(host)
+        return _getaddrinfo(host, *args, **kwargs)
+
+    _socket.socket.connect, _socket.socket.connect_ex = _solo_local(_connect), _solo_local(_connect_ex)
+    _socket.getaddrinfo = _resolver_solo_local
+
+    def pytest_terminal_summary(terminalreporter):
+        terminalreporter.write_line("Sin red: conexiones externas intentadas y bloqueadas: " + (", ".join(sorted(_BLOQUEADOS)) or "ninguna"))
+
+
 # ── #1246: prueba de determinismo ───────────────────────────────────────────────────────────────────────────────
 # Con STRUCTAI_DETERMINISMO=1 cada POST de las pruebas se repite y las dos respuestas deben coincidir (código y JSON
 # completo). Así toda prueba de router es también una prueba de idempotencia, sin escribir casos nuevos.

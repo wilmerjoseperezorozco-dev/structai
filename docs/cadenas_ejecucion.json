@@ -2,11 +2,11 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1075,
- "funciones": 5324,
+ "funciones": 5332,
  "resolucion": {
-  "externo": 1533,
-  "import": 517,
-  "local": 768,
+  "externo": 1497,
+  "import": 531,
+  "local": 801,
   "por_nombre": 196
  },
  "cadenas": [
@@ -1356,7 +1356,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_edificio_3d_diseno",
-   "pasos": 89,
+   "pasos": 88,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -2199,16 +2199,6 @@
      "norma": true
     },
     {
-     "paso": "packages/motor-concreto/src/cantidades_costo.py::sensibilidad_cemento",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1463",
-     "norma": true
-    },
-    {
      "paso": "packages/orquestador/src/contrato_edificio_3d.py::_verifs",
      "tipo": "motor",
      "tipos": [
@@ -2303,7 +2293,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1939",
+     "linea": "apps/api/main.py:1944",
      "norma": false
     },
     {
@@ -2313,7 +2303,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:1946",
+     "linea": "apps/api/main.py:1951",
      "norma": false
     },
     {
@@ -2325,7 +2315,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3252",
+     "linea": "packages/construdata/rag_multi_norma.py:3264",
      "norma": true
     },
     {
@@ -2409,7 +2399,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3145",
+     "linea": "packages/construdata/rag_multi_norma.py:3162",
      "norma": false
     },
     {
@@ -2419,7 +2409,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3152",
+     "linea": "packages/construdata/rag_multi_norma.py:3169",
      "norma": false
     },
     {
@@ -2431,7 +2421,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3153",
+     "linea": "packages/construdata/rag_multi_norma.py:3170",
      "norma": true
     },
     {
@@ -2441,7 +2431,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3162",
+     "linea": "packages/construdata/rag_multi_norma.py:3179",
      "norma": false
     },
     {
@@ -2451,7 +2441,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3185",
+     "linea": "packages/construdata/rag_multi_norma.py:3202",
      "norma": false
     },
     {
@@ -2461,7 +2451,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3229",
+     "linea": "packages/construdata/rag_multi_norma.py:3241",
      "norma": false
     },
     {
@@ -2551,7 +2541,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:3332",
+     "linea": "packages/construdata/rag_multi_norma.py:3344",
      "norma": false
     },
     {
@@ -2561,7 +2551,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3334",
+     "linea": "packages/construdata/rag_multi_norma.py:3346",
      "norma": false
     },
     {
@@ -2571,7 +2561,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3338",
+     "linea": "packages/construdata/rag_multi_norma.py:3350",
      "norma": false
     },
     {
@@ -2709,7 +2699,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2677",
+     "linea": "packages/construdata/rag_multi_norma.py:2694",
      "norma": true
     },
     {
@@ -2720,7 +2710,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2683",
+     "linea": "packages/construdata/rag_multi_norma.py:2700",
      "norma": false
     },
     {
@@ -2732,7 +2722,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2685",
+     "linea": "packages/construdata/rag_multi_norma.py:2702",
      "norma": true
     },
     {
@@ -2742,7 +2732,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2706",
+     "linea": "packages/construdata/rag_multi_norma.py:2723",
      "norma": false
     },
     {
@@ -2754,7 +2744,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2710",
+     "linea": "packages/construdata/rag_multi_norma.py:2727",
      "norma": true
     },
     {
@@ -2764,7 +2754,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2725",
+     "linea": "packages/construdata/rag_multi_norma.py:2742",
      "norma": false
     },
     {
@@ -2776,7 +2766,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2736",
+     "linea": "packages/construdata/rag_multi_norma.py:2753",
      "norma": true
     },
     {
@@ -2788,7 +2778,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2738",
+     "linea": "packages/construdata/rag_multi_norma.py:2755",
      "norma": false
     },
     {
@@ -2798,7 +2788,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2746",
+     "linea": "packages/construdata/rag_multi_norma.py:2763",
      "norma": false
     },
     {
@@ -2808,7 +2798,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2757",
+     "linea": "packages/construdata/rag_multi_norma.py:2774",
      "norma": false
     },
     {
@@ -2820,7 +2810,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2839",
+     "linea": "packages/construdata/rag_multi_norma.py:2856",
      "norma": false
     },
     {
@@ -2832,7 +2822,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2843",
+     "linea": "packages/construdata/rag_multi_norma.py:2860",
      "norma": true
     },
     {
@@ -2844,7 +2834,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:3418",
+     "linea": "packages/construdata/rag_multi_norma.py:3430",
      "norma": true
     },
     {
@@ -2875,7 +2865,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -2885,7 +2875,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2547",
+     "linea": "packages/construdata/rag_multi_norma.py:2564",
      "norma": false
     },
     {
@@ -2896,7 +2886,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2550",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -2907,7 +2897,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2574",
      "norma": false
     },
     {
@@ -2917,7 +2907,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2559",
+     "linea": "packages/construdata/rag_multi_norma.py:2576",
      "norma": false
     },
     {
@@ -2927,7 +2917,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2579",
      "norma": false
     },
     {
@@ -2937,7 +2927,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2584",
      "norma": false
     },
     {
@@ -2947,7 +2937,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2572",
+     "linea": "packages/construdata/rag_multi_norma.py:2589",
      "norma": false
     },
     {
@@ -2958,7 +2948,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2577",
+     "linea": "packages/construdata/rag_multi_norma.py:2594",
      "norma": false
     },
     {
@@ -2968,7 +2958,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3458",
+     "linea": "packages/construdata/rag_multi_norma.py:3470",
      "norma": false
     },
     {
@@ -2978,7 +2968,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3467",
+     "linea": "packages/construdata/rag_multi_norma.py:3479",
      "norma": false
     },
     {
@@ -2988,7 +2978,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3471",
+     "linea": "packages/construdata/rag_multi_norma.py:3483",
      "norma": false
     },
     {
@@ -3000,7 +2990,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3268",
+     "linea": "packages/construdata/rag_multi_norma.py:3280",
      "norma": true
     },
     {
@@ -3010,7 +3000,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:1967",
+     "linea": "apps/api/main.py:1972",
      "norma": false
     },
     {
@@ -3021,7 +3011,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1979",
+     "linea": "apps/api/main.py:1976",
      "norma": false
     }
    ]
@@ -3634,7 +3624,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1847",
+     "linea": "apps/api/main.py:1860",
      "norma": false
     },
     {
@@ -3644,7 +3634,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:1854",
+     "linea": "apps/api/main.py:1867",
      "norma": false
     },
     {
@@ -3656,7 +3646,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2677",
+     "linea": "packages/construdata/rag_multi_norma.py:2694",
      "norma": true
     },
     {
@@ -3698,7 +3688,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2685",
+     "linea": "packages/construdata/rag_multi_norma.py:2702",
      "norma": true
     },
     {
@@ -3854,7 +3844,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2725",
+     "linea": "packages/construdata/rag_multi_norma.py:2742",
      "norma": false
     },
     {
@@ -3886,7 +3876,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -3896,7 +3886,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2547",
+     "linea": "packages/construdata/rag_multi_norma.py:2564",
      "norma": false
     },
     {
@@ -3957,7 +3947,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2559",
+     "linea": "packages/construdata/rag_multi_norma.py:2576",
      "norma": false
     },
     {
@@ -3967,7 +3957,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2579",
      "norma": false
     },
     {
@@ -3977,7 +3967,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2584",
      "norma": false
     },
     {
@@ -4027,7 +4017,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2746",
+     "linea": "packages/construdata/rag_multi_norma.py:2763",
      "norma": false
     },
     {
@@ -4091,7 +4081,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2843",
+     "linea": "packages/construdata/rag_multi_norma.py:2860",
      "norma": true
     },
     {
@@ -4101,7 +4091,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:1879",
+     "linea": "apps/api/main.py:1892",
      "norma": false
     },
     {
@@ -4112,7 +4102,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1891",
+     "linea": "apps/api/main.py:1896",
      "norma": false
     }
    ]
@@ -4469,7 +4459,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_pareto",
-   "pasos": 30,
+   "pasos": 29,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -4666,7 +4656,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/optimizador_pareto.py:204",
+     "linea": "packages/orquestador/src/optimizador_pareto.py:192",
      "norma": true
     },
     {
@@ -4676,7 +4666,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/optimizador_pareto.py:206",
+     "linea": "packages/orquestador/src/optimizador_pareto.py:194",
      "norma": true
     },
     {
@@ -4686,7 +4676,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/optimizador_pareto.py:208",
+     "linea": "packages/orquestador/src/optimizador_pareto.py:196",
      "norma": true
     },
     {
@@ -4696,7 +4686,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/optimizador_pareto.py:209",
+     "linea": "packages/orquestador/src/optimizador_pareto.py:197",
      "norma": true
     },
     {
@@ -4747,16 +4737,6 @@
      ],
      "via": "import",
      "linea": "packages/orquestador/src/diseno_integral.py:411",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/optimizador_pareto.py::sensibilidad_min_co2e",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/optimizador_pareto.py:214",
      "norma": true
     },
     {
@@ -5105,7 +5085,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2257",
+     "linea": "apps/api/main.py:2254",
      "norma": false
     },
     {
@@ -5115,7 +5095,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2264",
+     "linea": "apps/api/main.py:2261",
      "norma": false
     },
     {
@@ -5125,7 +5105,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2266",
+     "linea": "apps/api/main.py:2263",
      "norma": false
     },
     {
@@ -5135,7 +5115,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2291",
+     "linea": "apps/api/main.py:2288",
      "norma": true
     },
     {
@@ -5146,7 +5126,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2298",
+     "linea": "apps/api/main.py:2295",
      "norma": true
     }
    ]
@@ -5308,7 +5288,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2325",
+     "linea": "apps/api/main.py:2322",
      "norma": false
     },
     {
@@ -5318,7 +5298,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2367",
+     "linea": "apps/api/main.py:2364",
      "norma": true
     },
     {
@@ -5328,7 +5308,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2397",
+     "linea": "apps/api/main.py:2394",
      "norma": true
     },
     {
@@ -5339,7 +5319,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2399",
+     "linea": "apps/api/main.py:2396",
      "norma": true
     }
    ]
@@ -5425,7 +5405,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2673",
+     "linea": "apps/api/main.py:2670",
      "norma": false
     }
    ]
@@ -5450,7 +5430,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1746",
+     "linea": "apps/api/main.py:1759",
      "norma": false
     },
     {
@@ -5460,47 +5440,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1747",
-     "norma": false
-    },
-    {
-     "paso": "apps/api/main.py::_contar_filas",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "local",
-     "linea": "apps/api/main.py:1751",
-     "norma": false
-    },
-    {
-     "paso": "apps/api/main.py::_ultima_fila",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "local",
-     "linea": "apps/api/main.py:1752",
-     "norma": false
-    },
-    {
-     "paso": "apps/api/main.py::_contar_filas",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "local",
-     "linea": "apps/api/main.py:1756",
-     "norma": false
-    },
-    {
-     "paso": "apps/api/main.py::_ultima_fila",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "local",
-     "linea": "apps/api/main.py:1757",
+     "linea": "apps/api/main.py:1760",
      "norma": false
     },
     {
@@ -5511,6 +5451,46 @@
      ],
      "via": "local",
      "linea": "apps/api/main.py:1764",
+     "norma": false
+    },
+    {
+     "paso": "apps/api/main.py::_ultima_fila",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "apps/api/main.py:1765",
+     "norma": false
+    },
+    {
+     "paso": "apps/api/main.py::_contar_filas",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "apps/api/main.py:1769",
+     "norma": false
+    },
+    {
+     "paso": "apps/api/main.py::_ultima_fila",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "apps/api/main.py:1770",
+     "norma": false
+    },
+    {
+     "paso": "apps/api/main.py::_contar_filas",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "apps/api/main.py:1777",
      "norma": false
     }
    ]
@@ -5557,7 +5537,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2422",
+     "linea": "apps/api/main.py:2419",
      "norma": false
     },
     {
@@ -5567,7 +5547,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2468",
+     "linea": "apps/api/main.py:2465",
      "norma": true
     },
     {
@@ -5577,7 +5557,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2626",
+     "linea": "apps/api/main.py:2623",
      "norma": false
     },
     {
@@ -5588,7 +5568,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2627",
+     "linea": "apps/api/main.py:2624",
      "norma": false
     }
    ]
@@ -5689,7 +5669,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2793",
+     "linea": "apps/api/main.py:2790",
      "norma": false
     },
     {
@@ -5699,7 +5679,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2797",
+     "linea": "apps/api/main.py:2794",
      "norma": false
     },
     {
@@ -5709,7 +5689,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2806",
+     "linea": "apps/api/main.py:2803",
      "norma": false
     },
     {
@@ -5719,7 +5699,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2807",
+     "linea": "apps/api/main.py:2804",
      "norma": false
     }
    ]
@@ -5745,7 +5725,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:1475",
+     "linea": "apps/api/main.py:1488",
      "norma": false
     },
     {
@@ -5802,7 +5782,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2215",
+     "linea": "apps/api/main.py:2212",
      "norma": false
     },
     {
@@ -5812,7 +5792,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2220",
+     "linea": "apps/api/main.py:2217",
      "norma": true
     },
     {
@@ -5822,7 +5802,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2226",
+     "linea": "apps/api/main.py:2223",
      "norma": false
     }
    ]
@@ -5938,7 +5918,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2765",
+     "linea": "apps/api/main.py:2762",
      "norma": false
     },
     {
@@ -5948,7 +5928,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2768",
+     "linea": "apps/api/main.py:2765",
      "norma": false
     }
    ]
@@ -6079,7 +6059,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2528",
+     "linea": "apps/api/main.py:2525",
      "norma": true
     }
    ]
@@ -6131,7 +6111,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1657",
+     "linea": "apps/api/main.py:1670",
      "norma": true
     }
    ]
@@ -6156,7 +6136,7 @@
       "bd"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2734",
+     "linea": "apps/api/main.py:2731",
      "norma": false
     }
    ]
@@ -7107,7 +7087,6 @@
      "paso": "packages/motor-concreto/src/contrato_extras.py::transporte_contrato",
      "tipo": "motor",
      "tipos": [
-      "cache",
       "motor"
      ],
      "via": "import",
@@ -7188,7 +7167,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2024",
+     "linea": "apps/api/main.py:2021",
      "norma": false
     }
    ]
@@ -7213,7 +7192,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2153",
+     "linea": "apps/api/main.py:2150",
      "norma": true
     }
    ]
@@ -7238,7 +7217,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2089",
+     "linea": "apps/api/main.py:2086",
      "norma": true
     }
    ]
@@ -10753,7 +10732,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2677",
+     "linea": "packages/construdata/rag_multi_norma.py:2694",
      "norma": true
     },
     {
@@ -10795,7 +10774,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2685",
+     "linea": "packages/construdata/rag_multi_norma.py:2702",
      "norma": true
     },
     {
@@ -10951,7 +10930,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2725",
+     "linea": "packages/construdata/rag_multi_norma.py:2742",
      "norma": false
     },
     {
@@ -10983,7 +10962,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -10993,7 +10972,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2547",
+     "linea": "packages/construdata/rag_multi_norma.py:2564",
      "norma": false
     },
     {
@@ -11054,7 +11033,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2559",
+     "linea": "packages/construdata/rag_multi_norma.py:2576",
      "norma": false
     },
     {
@@ -11064,7 +11043,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2579",
      "norma": false
     },
     {
@@ -11074,7 +11053,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2584",
      "norma": false
     },
     {
@@ -11124,7 +11103,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2746",
+     "linea": "packages/construdata/rag_multi_norma.py:2763",
      "norma": false
     },
     {
@@ -11188,7 +11167,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2843",
+     "linea": "packages/construdata/rag_multi_norma.py:2860",
      "norma": true
     },
     {
@@ -11200,7 +11179,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3252",
+     "linea": "packages/construdata/rag_multi_norma.py:3264",
      "norma": true
     },
     {
@@ -11284,7 +11263,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3145",
+     "linea": "packages/construdata/rag_multi_norma.py:3162",
      "norma": false
     },
     {
@@ -11294,7 +11273,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3152",
+     "linea": "packages/construdata/rag_multi_norma.py:3169",
      "norma": false
     },
     {
@@ -11306,7 +11285,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3153",
+     "linea": "packages/construdata/rag_multi_norma.py:3170",
      "norma": true
     },
     {
@@ -11316,7 +11295,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3162",
+     "linea": "packages/construdata/rag_multi_norma.py:3179",
      "norma": false
     },
     {
@@ -11326,7 +11305,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3185",
+     "linea": "packages/construdata/rag_multi_norma.py:3202",
      "norma": false
     },
     {
@@ -11336,7 +11315,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3229",
+     "linea": "packages/construdata/rag_multi_norma.py:3241",
      "norma": false
     },
     {
@@ -11426,7 +11405,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:3332",
+     "linea": "packages/construdata/rag_multi_norma.py:3344",
      "norma": false
     },
     {
@@ -11436,7 +11415,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3334",
+     "linea": "packages/construdata/rag_multi_norma.py:3346",
      "norma": false
     },
     {
@@ -11446,7 +11425,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3338",
+     "linea": "packages/construdata/rag_multi_norma.py:3350",
      "norma": false
     },
     {
@@ -11584,7 +11563,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2677",
+     "linea": "packages/construdata/rag_multi_norma.py:2694",
      "norma": true
     },
     {
@@ -11595,7 +11574,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2683",
+     "linea": "packages/construdata/rag_multi_norma.py:2700",
      "norma": false
     },
     {
@@ -11607,7 +11586,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2685",
+     "linea": "packages/construdata/rag_multi_norma.py:2702",
      "norma": true
     },
     {
@@ -11617,7 +11596,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2706",
+     "linea": "packages/construdata/rag_multi_norma.py:2723",
      "norma": false
     },
     {
@@ -11629,7 +11608,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2710",
+     "linea": "packages/construdata/rag_multi_norma.py:2727",
      "norma": true
     },
     {
@@ -11639,7 +11618,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2725",
+     "linea": "packages/construdata/rag_multi_norma.py:2742",
      "norma": false
     },
     {
@@ -11651,7 +11630,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2736",
+     "linea": "packages/construdata/rag_multi_norma.py:2753",
      "norma": true
     },
     {
@@ -11663,7 +11642,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2738",
+     "linea": "packages/construdata/rag_multi_norma.py:2755",
      "norma": false
     },
     {
@@ -11673,7 +11652,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2746",
+     "linea": "packages/construdata/rag_multi_norma.py:2763",
      "norma": false
     },
     {
@@ -11683,7 +11662,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2757",
+     "linea": "packages/construdata/rag_multi_norma.py:2774",
      "norma": false
     },
     {
@@ -11695,7 +11674,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2839",
+     "linea": "packages/construdata/rag_multi_norma.py:2856",
      "norma": false
     },
     {
@@ -11707,7 +11686,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2843",
+     "linea": "packages/construdata/rag_multi_norma.py:2860",
      "norma": true
     },
     {
@@ -11719,7 +11698,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:3418",
+     "linea": "packages/construdata/rag_multi_norma.py:3430",
      "norma": true
     },
     {
@@ -11750,7 +11729,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -11760,7 +11739,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2547",
+     "linea": "packages/construdata/rag_multi_norma.py:2564",
      "norma": false
     },
     {
@@ -11771,7 +11750,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2550",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -11782,7 +11761,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2574",
      "norma": false
     },
     {
@@ -11792,7 +11771,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2559",
+     "linea": "packages/construdata/rag_multi_norma.py:2576",
      "norma": false
     },
     {
@@ -11802,7 +11781,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2579",
      "norma": false
     },
     {
@@ -11812,7 +11791,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2584",
      "norma": false
     },
     {
@@ -11822,7 +11801,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2572",
+     "linea": "packages/construdata/rag_multi_norma.py:2589",
      "norma": false
     },
     {
@@ -11833,7 +11812,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2577",
+     "linea": "packages/construdata/rag_multi_norma.py:2594",
      "norma": false
     },
     {
@@ -11843,7 +11822,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3458",
+     "linea": "packages/construdata/rag_multi_norma.py:3470",
      "norma": false
     },
     {
@@ -11853,7 +11832,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3467",
+     "linea": "packages/construdata/rag_multi_norma.py:3479",
      "norma": false
     },
     {
@@ -11863,7 +11842,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3471",
+     "linea": "packages/construdata/rag_multi_norma.py:3483",
      "norma": false
     },
     {
@@ -11875,7 +11854,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3268",
+     "linea": "packages/construdata/rag_multi_norma.py:3280",
      "norma": true
     },
     {
@@ -11915,7 +11894,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2677",
+     "linea": "packages/construdata/rag_multi_norma.py:2694",
      "norma": true
     },
     {
@@ -11957,7 +11936,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2685",
+     "linea": "packages/construdata/rag_multi_norma.py:2702",
      "norma": true
     },
     {
@@ -12113,7 +12092,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2725",
+     "linea": "packages/construdata/rag_multi_norma.py:2742",
      "norma": false
     },
     {
@@ -12145,7 +12124,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -12155,7 +12134,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2547",
+     "linea": "packages/construdata/rag_multi_norma.py:2564",
      "norma": false
     },
     {
@@ -12216,7 +12195,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2559",
+     "linea": "packages/construdata/rag_multi_norma.py:2576",
      "norma": false
     },
     {
@@ -12226,7 +12205,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2579",
      "norma": false
     },
     {
@@ -12236,7 +12215,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2584",
      "norma": false
     },
     {
@@ -12286,7 +12265,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2746",
+     "linea": "packages/construdata/rag_multi_norma.py:2763",
      "norma": false
     },
     {
@@ -12350,7 +12329,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2843",
+     "linea": "packages/construdata/rag_multi_norma.py:2860",
      "norma": true
     },
     {
@@ -12362,7 +12341,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3252",
+     "linea": "packages/construdata/rag_multi_norma.py:3264",
      "norma": true
     },
     {
@@ -12446,7 +12425,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3145",
+     "linea": "packages/construdata/rag_multi_norma.py:3162",
      "norma": false
     },
     {
@@ -12456,7 +12435,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3152",
+     "linea": "packages/construdata/rag_multi_norma.py:3169",
      "norma": false
     },
     {
@@ -12468,7 +12447,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3153",
+     "linea": "packages/construdata/rag_multi_norma.py:3170",
      "norma": true
     },
     {
@@ -12478,7 +12457,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3162",
+     "linea": "packages/construdata/rag_multi_norma.py:3179",
      "norma": false
     },
     {
@@ -12488,7 +12467,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3185",
+     "linea": "packages/construdata/rag_multi_norma.py:3202",
      "norma": false
     },
     {
@@ -12498,7 +12477,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3229",
+     "linea": "packages/construdata/rag_multi_norma.py:3241",
      "norma": false
     },
     {
@@ -12588,7 +12567,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:3332",
+     "linea": "packages/construdata/rag_multi_norma.py:3344",
      "norma": false
     },
     {
@@ -12598,7 +12577,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3334",
+     "linea": "packages/construdata/rag_multi_norma.py:3346",
      "norma": false
     },
     {
@@ -12608,7 +12587,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3338",
+     "linea": "packages/construdata/rag_multi_norma.py:3350",
      "norma": false
     },
     {
@@ -12746,7 +12725,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2677",
+     "linea": "packages/construdata/rag_multi_norma.py:2694",
      "norma": true
     },
     {
@@ -12757,7 +12736,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2683",
+     "linea": "packages/construdata/rag_multi_norma.py:2700",
      "norma": false
     },
     {
@@ -12769,7 +12748,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2685",
+     "linea": "packages/construdata/rag_multi_norma.py:2702",
      "norma": true
     },
     {
@@ -12779,7 +12758,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2706",
+     "linea": "packages/construdata/rag_multi_norma.py:2723",
      "norma": false
     },
     {
@@ -12791,7 +12770,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2710",
+     "linea": "packages/construdata/rag_multi_norma.py:2727",
      "norma": true
     },
     {
@@ -12801,7 +12780,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2725",
+     "linea": "packages/construdata/rag_multi_norma.py:2742",
      "norma": false
     },
     {
@@ -12813,7 +12792,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2736",
+     "linea": "packages/construdata/rag_multi_norma.py:2753",
      "norma": true
     },
     {
@@ -12825,7 +12804,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2738",
+     "linea": "packages/construdata/rag_multi_norma.py:2755",
      "norma": false
     },
     {
@@ -12835,7 +12814,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2746",
+     "linea": "packages/construdata/rag_multi_norma.py:2763",
      "norma": false
     },
     {
@@ -12845,7 +12824,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2757",
+     "linea": "packages/construdata/rag_multi_norma.py:2774",
      "norma": false
     },
     {
@@ -12857,7 +12836,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2839",
+     "linea": "packages/construdata/rag_multi_norma.py:2856",
      "norma": false
     },
     {
@@ -12869,7 +12848,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2843",
+     "linea": "packages/construdata/rag_multi_norma.py:2860",
      "norma": true
     },
     {
@@ -12881,7 +12860,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:3418",
+     "linea": "packages/construdata/rag_multi_norma.py:3430",
      "norma": true
     },
     {
@@ -12912,7 +12891,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -12922,7 +12901,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2547",
+     "linea": "packages/construdata/rag_multi_norma.py:2564",
      "norma": false
     },
     {
@@ -12933,7 +12912,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2550",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -12944,7 +12923,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2574",
      "norma": false
     },
     {
@@ -12954,7 +12933,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2559",
+     "linea": "packages/construdata/rag_multi_norma.py:2576",
      "norma": false
     },
     {
@@ -12964,7 +12943,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2579",
      "norma": false
     },
     {
@@ -12974,7 +12953,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2584",
      "norma": false
     },
     {
@@ -12984,7 +12963,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2572",
+     "linea": "packages/construdata/rag_multi_norma.py:2589",
      "norma": false
     },
     {
@@ -12995,7 +12974,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2577",
+     "linea": "packages/construdata/rag_multi_norma.py:2594",
      "norma": false
     },
     {
@@ -13005,7 +12984,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3458",
+     "linea": "packages/construdata/rag_multi_norma.py:3470",
      "norma": false
     },
     {
@@ -13015,7 +12994,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3467",
+     "linea": "packages/construdata/rag_multi_norma.py:3479",
      "norma": false
     },
     {
@@ -13025,7 +13004,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3471",
+     "linea": "packages/construdata/rag_multi_norma.py:3483",
      "norma": false
     },
     {
@@ -13037,7 +13016,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3268",
+     "linea": "packages/construdata/rag_multi_norma.py:3280",
      "norma": true
     }
    ]
@@ -13067,7 +13046,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2677",
+     "linea": "packages/construdata/rag_multi_norma.py:2694",
      "norma": true
     },
     {
@@ -13109,7 +13088,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2685",
+     "linea": "packages/construdata/rag_multi_norma.py:2702",
      "norma": true
     },
     {
@@ -13265,7 +13244,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2725",
+     "linea": "packages/construdata/rag_multi_norma.py:2742",
      "norma": false
     },
     {
@@ -13297,7 +13276,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -13307,7 +13286,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2547",
+     "linea": "packages/construdata/rag_multi_norma.py:2564",
      "norma": false
     },
     {
@@ -13368,7 +13347,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2559",
+     "linea": "packages/construdata/rag_multi_norma.py:2576",
      "norma": false
     },
     {
@@ -13378,7 +13357,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2579",
      "norma": false
     },
     {
@@ -13388,7 +13367,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2584",
      "norma": false
     },
     {
@@ -13438,7 +13417,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2746",
+     "linea": "packages/construdata/rag_multi_norma.py:2763",
      "norma": false
     },
     {
@@ -13502,7 +13481,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2843",
+     "linea": "packages/construdata/rag_multi_norma.py:2860",
      "norma": true
     },
     {
@@ -13514,7 +13493,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3252",
+     "linea": "packages/construdata/rag_multi_norma.py:3264",
      "norma": true
     },
     {
@@ -13598,7 +13577,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3145",
+     "linea": "packages/construdata/rag_multi_norma.py:3162",
      "norma": false
     },
     {
@@ -13608,7 +13587,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3152",
+     "linea": "packages/construdata/rag_multi_norma.py:3169",
      "norma": false
     },
     {
@@ -13620,7 +13599,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3153",
+     "linea": "packages/construdata/rag_multi_norma.py:3170",
      "norma": true
     },
     {
@@ -13630,7 +13609,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3162",
+     "linea": "packages/construdata/rag_multi_norma.py:3179",
      "norma": false
     },
     {
@@ -13640,7 +13619,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3185",
+     "linea": "packages/construdata/rag_multi_norma.py:3202",
      "norma": false
     },
     {
@@ -13650,7 +13629,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3229",
+     "linea": "packages/construdata/rag_multi_norma.py:3241",
      "norma": false
     },
     {
@@ -13740,7 +13719,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "packages/construdata/rag_multi_norma.py:3332",
+     "linea": "packages/construdata/rag_multi_norma.py:3344",
      "norma": false
     },
     {
@@ -13750,7 +13729,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3334",
+     "linea": "packages/construdata/rag_multi_norma.py:3346",
      "norma": false
     },
     {
@@ -13760,7 +13739,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3338",
+     "linea": "packages/construdata/rag_multi_norma.py:3350",
      "norma": false
     },
     {
@@ -13898,7 +13877,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2677",
+     "linea": "packages/construdata/rag_multi_norma.py:2694",
      "norma": true
     },
     {
@@ -13909,7 +13888,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2683",
+     "linea": "packages/construdata/rag_multi_norma.py:2700",
      "norma": false
     },
     {
@@ -13921,7 +13900,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2685",
+     "linea": "packages/construdata/rag_multi_norma.py:2702",
      "norma": true
     },
     {
@@ -13931,7 +13910,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2706",
+     "linea": "packages/construdata/rag_multi_norma.py:2723",
      "norma": false
     },
     {
@@ -13943,7 +13922,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2710",
+     "linea": "packages/construdata/rag_multi_norma.py:2727",
      "norma": true
     },
     {
@@ -13953,7 +13932,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2725",
+     "linea": "packages/construdata/rag_multi_norma.py:2742",
      "norma": false
     },
     {
@@ -13965,7 +13944,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2736",
+     "linea": "packages/construdata/rag_multi_norma.py:2753",
      "norma": true
     },
     {
@@ -13977,7 +13956,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2738",
+     "linea": "packages/construdata/rag_multi_norma.py:2755",
      "norma": false
     },
     {
@@ -13987,7 +13966,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2746",
+     "linea": "packages/construdata/rag_multi_norma.py:2763",
      "norma": false
     },
     {
@@ -13997,7 +13976,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2757",
+     "linea": "packages/construdata/rag_multi_norma.py:2774",
      "norma": false
     },
     {
@@ -14009,7 +13988,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2839",
+     "linea": "packages/construdata/rag_multi_norma.py:2856",
      "norma": false
     },
     {
@@ -14021,7 +14000,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2843",
+     "linea": "packages/construdata/rag_multi_norma.py:2860",
      "norma": true
     },
     {
@@ -14033,7 +14012,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:3418",
+     "linea": "packages/construdata/rag_multi_norma.py:3430",
      "norma": true
     },
     {
@@ -14064,7 +14043,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -14074,7 +14053,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2547",
+     "linea": "packages/construdata/rag_multi_norma.py:2564",
      "norma": false
     },
     {
@@ -14085,7 +14064,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2550",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -14096,7 +14075,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2574",
      "norma": false
     },
     {
@@ -14106,7 +14085,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2559",
+     "linea": "packages/construdata/rag_multi_norma.py:2576",
      "norma": false
     },
     {
@@ -14116,7 +14095,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2579",
      "norma": false
     },
     {
@@ -14126,7 +14105,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2584",
      "norma": false
     },
     {
@@ -14136,7 +14115,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2572",
+     "linea": "packages/construdata/rag_multi_norma.py:2589",
      "norma": false
     },
     {
@@ -14147,7 +14126,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2577",
+     "linea": "packages/construdata/rag_multi_norma.py:2594",
      "norma": false
     },
     {
@@ -14157,7 +14136,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3458",
+     "linea": "packages/construdata/rag_multi_norma.py:3470",
      "norma": false
     },
     {
@@ -14167,7 +14146,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3467",
+     "linea": "packages/construdata/rag_multi_norma.py:3479",
      "norma": false
     },
     {
@@ -14177,7 +14156,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3471",
+     "linea": "packages/construdata/rag_multi_norma.py:3483",
      "norma": false
     },
     {
@@ -14189,7 +14168,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:3268",
+     "linea": "packages/construdata/rag_multi_norma.py:3280",
      "norma": true
     }
    ]
@@ -14199,7 +14178,7 @@
    "clase": "pipeline",
    "familia": "scripts/memorias_sinteticas",
    "funcion": "scripts/memorias_sinteticas/rect_541.py::main",
-   "pasos": 92,
+   "pasos": 91,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -15083,16 +15062,6 @@
      "norma": true
     },
     {
-     "paso": "packages/motor-concreto/src/cantidades_costo.py::sensibilidad_cemento",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1463",
-     "norma": true
-    },
-    {
      "paso": "packages/orquestador/src/optimizar_edificio_3d.py::_gravedad",
      "tipo": "motor",
      "tipos": [
@@ -15139,7 +15108,7 @@
    "clase": "pipeline",
    "familia": "scripts/memorias_sinteticas",
    "funcion": "scripts/memorias_sinteticas/entrenar_f2.py::main",
-   "pasos": 87,
+   "pasos": 86,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -15993,16 +15962,6 @@
      "norma": true
     },
     {
-     "paso": "packages/motor-concreto/src/cantidades_costo.py::sensibilidad_cemento",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1463",
-     "norma": true
-    },
-    {
      "paso": "g.to_csv",
      "tipo": "efecto",
      "tipos": [
@@ -16049,7 +16008,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2677",
+     "linea": "packages/construdata/rag_multi_norma.py:2694",
      "norma": true
     },
     {
@@ -16091,7 +16050,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2685",
+     "linea": "packages/construdata/rag_multi_norma.py:2702",
      "norma": true
     },
     {
@@ -16247,7 +16206,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2725",
+     "linea": "packages/construdata/rag_multi_norma.py:2742",
      "norma": false
     },
     {
@@ -16279,7 +16238,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -16289,7 +16248,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2547",
+     "linea": "packages/construdata/rag_multi_norma.py:2564",
      "norma": false
     },
     {
@@ -16350,7 +16309,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2559",
+     "linea": "packages/construdata/rag_multi_norma.py:2576",
      "norma": false
     },
     {
@@ -16360,7 +16319,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2579",
      "norma": false
     },
     {
@@ -16370,7 +16329,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2584",
      "norma": false
     },
     {
@@ -16420,7 +16379,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2746",
+     "linea": "packages/construdata/rag_multi_norma.py:2763",
      "norma": false
     },
     {
@@ -16484,7 +16443,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2843",
+     "linea": "packages/construdata/rag_multi_norma.py:2860",
      "norma": true
     },
     {
@@ -16534,7 +16493,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2677",
+     "linea": "packages/construdata/rag_multi_norma.py:2694",
      "norma": true
     },
     {
@@ -16576,7 +16535,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2685",
+     "linea": "packages/construdata/rag_multi_norma.py:2702",
      "norma": true
     },
     {
@@ -16732,7 +16691,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2725",
+     "linea": "packages/construdata/rag_multi_norma.py:2742",
      "norma": false
     },
     {
@@ -16764,7 +16723,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -16774,7 +16733,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2547",
+     "linea": "packages/construdata/rag_multi_norma.py:2564",
      "norma": false
     },
     {
@@ -16835,7 +16794,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2559",
+     "linea": "packages/construdata/rag_multi_norma.py:2576",
      "norma": false
     },
     {
@@ -16845,7 +16804,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2579",
      "norma": false
     },
     {
@@ -16855,7 +16814,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2584",
      "norma": false
     },
     {
@@ -16905,7 +16864,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2746",
+     "linea": "packages/construdata/rag_multi_norma.py:2763",
      "norma": false
     },
     {
@@ -16969,7 +16928,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2843",
+     "linea": "packages/construdata/rag_multi_norma.py:2860",
      "norma": true
     },
     {
@@ -17019,7 +16978,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2677",
+     "linea": "packages/construdata/rag_multi_norma.py:2694",
      "norma": true
     },
     {
@@ -17061,7 +17020,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2685",
+     "linea": "packages/construdata/rag_multi_norma.py:2702",
      "norma": true
     },
     {
@@ -17217,7 +17176,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2725",
+     "linea": "packages/construdata/rag_multi_norma.py:2742",
      "norma": false
     },
     {
@@ -17249,7 +17208,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -17259,7 +17218,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2547",
+     "linea": "packages/construdata/rag_multi_norma.py:2564",
      "norma": false
     },
     {
@@ -17320,7 +17279,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2559",
+     "linea": "packages/construdata/rag_multi_norma.py:2576",
      "norma": false
     },
     {
@@ -17330,7 +17289,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2579",
      "norma": false
     },
     {
@@ -17340,7 +17299,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2584",
      "norma": false
     },
     {
@@ -17390,7 +17349,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2746",
+     "linea": "packages/construdata/rag_multi_norma.py:2763",
      "norma": false
     },
     {
@@ -17454,7 +17413,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2843",
+     "linea": "packages/construdata/rag_multi_norma.py:2860",
      "norma": true
     },
     {
@@ -17803,7 +17762,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2677",
+     "linea": "packages/construdata/rag_multi_norma.py:2694",
      "norma": true
     },
     {
@@ -17845,7 +17804,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2685",
+     "linea": "packages/construdata/rag_multi_norma.py:2702",
      "norma": true
     },
     {
@@ -17855,7 +17814,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2706",
+     "linea": "packages/construdata/rag_multi_norma.py:2723",
      "norma": false
     },
     {
@@ -17867,7 +17826,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2710",
+     "linea": "packages/construdata/rag_multi_norma.py:2727",
      "norma": true
     },
     {
@@ -17877,7 +17836,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2725",
+     "linea": "packages/construdata/rag_multi_norma.py:2742",
      "norma": false
     },
     {
@@ -17889,7 +17848,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2736",
+     "linea": "packages/construdata/rag_multi_norma.py:2753",
      "norma": true
     },
     {
@@ -17900,7 +17859,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -17910,7 +17869,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2547",
+     "linea": "packages/construdata/rag_multi_norma.py:2564",
      "norma": false
     },
     {
@@ -17921,7 +17880,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2550",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -17932,7 +17891,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2574",
      "norma": false
     },
     {
@@ -17942,7 +17901,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2559",
+     "linea": "packages/construdata/rag_multi_norma.py:2576",
      "norma": false
     },
     {
@@ -17952,7 +17911,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2579",
      "norma": false
     },
     {
@@ -17962,7 +17921,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2584",
      "norma": false
     },
     {
@@ -17972,7 +17931,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2572",
+     "linea": "packages/construdata/rag_multi_norma.py:2589",
      "norma": false
     },
     {
@@ -17983,7 +17942,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2577",
+     "linea": "packages/construdata/rag_multi_norma.py:2594",
      "norma": false
     },
     {
@@ -17993,7 +17952,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2746",
+     "linea": "packages/construdata/rag_multi_norma.py:2763",
      "norma": false
     },
     {
@@ -18003,7 +17962,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2757",
+     "linea": "packages/construdata/rag_multi_norma.py:2774",
      "norma": false
     },
     {
@@ -18047,7 +18006,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2843",
+     "linea": "packages/construdata/rag_multi_norma.py:2860",
      "norma": true
     },
     {
@@ -18107,7 +18066,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2677",
+     "linea": "packages/construdata/rag_multi_norma.py:2694",
      "norma": true
     },
     {
@@ -18149,7 +18108,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2685",
+     "linea": "packages/construdata/rag_multi_norma.py:2702",
      "norma": true
     },
     {
@@ -18159,7 +18118,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2706",
+     "linea": "packages/construdata/rag_multi_norma.py:2723",
      "norma": false
     },
     {
@@ -18171,7 +18130,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2710",
+     "linea": "packages/construdata/rag_multi_norma.py:2727",
      "norma": true
     },
     {
@@ -18181,7 +18140,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2725",
+     "linea": "packages/construdata/rag_multi_norma.py:2742",
      "norma": false
     },
     {
@@ -18193,7 +18152,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2736",
+     "linea": "packages/construdata/rag_multi_norma.py:2753",
      "norma": true
     },
     {
@@ -18204,7 +18163,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2542",
+     "linea": "packages/construdata/rag_multi_norma.py:2559",
      "norma": false
     },
     {
@@ -18214,7 +18173,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2547",
+     "linea": "packages/construdata/rag_multi_norma.py:2564",
      "norma": false
     },
     {
@@ -18225,7 +18184,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2550",
+     "linea": "packages/construdata/rag_multi_norma.py:2567",
      "norma": false
     },
     {
@@ -18236,7 +18195,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2557",
+     "linea": "packages/construdata/rag_multi_norma.py:2574",
      "norma": false
     },
     {
@@ -18246,7 +18205,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2559",
+     "linea": "packages/construdata/rag_multi_norma.py:2576",
      "norma": false
     },
     {
@@ -18256,7 +18215,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2562",
+     "linea": "packages/construdata/rag_multi_norma.py:2579",
      "norma": false
     },
     {
@@ -18266,7 +18225,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2567",
+     "linea": "packages/construdata/rag_multi_norma.py:2584",
      "norma": false
     },
     {
@@ -18276,7 +18235,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2572",
+     "linea": "packages/construdata/rag_multi_norma.py:2589",
      "norma": false
     },
     {
@@ -18287,7 +18246,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/construdata/rag_multi_norma.py:2577",
+     "linea": "packages/construdata/rag_multi_norma.py:2594",
      "norma": false
     },
     {
@@ -18297,7 +18256,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2746",
+     "linea": "packages/construdata/rag_multi_norma.py:2763",
      "norma": false
     },
     {
@@ -18307,7 +18266,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2757",
+     "linea": "packages/construdata/rag_multi_norma.py:2774",
      "norma": false
     },
     {
@@ -18351,7 +18310,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/construdata/rag_multi_norma.py:2843",
+     "linea": "packages/construdata/rag_multi_norma.py:2860",
      "norma": true
     },
     {
@@ -21111,6 +21070,94 @@
    ]
   },
   {
+   "entrada": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py::main",
+   "pasos": 7,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:84",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:57",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().insert().execute",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:61",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/ingesta/nsr10/_ingest_titulo_c_etapa1_truncados.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
@@ -21844,6 +21891,545 @@
    ]
   },
   {
+   "entrada": "scripts/ingesta/ccp14/ingest_ccp14.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/ccp14/ingest_ccp14.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:32",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:34",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/cra/ingest_cra_350.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/cra/ingest_cra_350.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/cra/ingest_cra_350.py:61",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/cra/ingest_cra_350.py:63",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/cra/ingest_cra_resoluciones.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/cra/ingest_cra_resoluciones.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:36",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:40",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:39",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:43",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/interventoria/ingest_interventoria.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/interventoria/ingest_interventoria.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:36",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:38",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:35",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:37",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:37",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:41",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo_secciones.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
@@ -21922,10 +22508,10 @@
    ]
   },
   {
-   "entrada": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py",
+   "entrada": "scripts/ingesta/normativa_general/ingest_iso9001.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py::main",
+   "funcion": "scripts/ingesta/normativa_general/ingest_iso9001.py::main",
    "pasos": 6,
    "puntual": false,
    "candidata": true,
@@ -21936,13 +22522,13 @@
    "cache_existente": false,
    "secuencia": [
     {
-     "paso": "create_client",
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
      "tipo": "bd",
      "tipos": [
       "bd"
      ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:84",
+     "via": "import",
+     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:157",
      "norma": false
     },
     {
@@ -21952,59 +22538,57 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:54",
+     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:159",
      "norma": false
     },
     {
-     "paso": "sb.table().insert().execute",
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
      "tipo": "efecto",
      "tipos": [
       "bd",
       "efecto"
      ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:58",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:108",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:113",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:119",
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
      "norma": false
     }
    ]
   },
   {
-   "entrada": "scripts/ingesta/normativa_general/ingest_normativa.py",
+   "entrada": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normativa_general/ingest_normativa.py::main",
+   "funcion": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py::main",
    "pasos": 6,
    "puntual": false,
    "candidata": true,
@@ -22015,66 +22599,141 @@
    "cache_existente": false,
    "secuencia": [
     {
-     "paso": "create_client",
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:225",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
      "tipo": "bd",
      "tipos": [
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:143",
+     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:236",
      "norma": false
     },
     {
-     "paso": "model.encode",
-     "tipo": "embeddings",
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
      "tipos": [
-      "embeddings"
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:167",
+     "linea": "scripts/ingesta/carga_segura.py:123",
      "norma": false
     },
     {
-     "paso": "sb.table().upsert().execute",
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
      "tipo": "efecto",
      "tipos": [
       "bd",
       "efecto"
      ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:173",
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/normativa_general/ingest_ntc1500.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/normativa_general/ingest_ntc1500.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:174",
      "norma": false
     },
     {
-     "paso": "model.encode",
-     "tipo": "embeddings",
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
      "tipos": [
-      "embeddings"
+      "bd"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:179",
+     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:176",
      "norma": false
     },
     {
-     "paso": "sb.table().delete().eq().execute",
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
      "tipo": "efecto",
      "tipos": [
       "bd",
       "efecto"
      ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:185",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:189",
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
      "norma": false
     }
    ]
@@ -22317,6 +22976,237 @@
    ]
   },
   {
+   "entrada": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:37",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:39",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/pavimentos/ingest_pavimentos.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/pavimentos/ingest_pavimentos.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:39",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:43",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/pot/ingest_pot.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/pot/ingest_pot.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/pot/ingest_pot.py:168",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/pot/ingest_pot.py:170",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/ingesta/res0330/preparar_reingesta_consolidada.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
@@ -22547,6 +23437,83 @@
      ],
      "via": "externo",
      "linea": "scripts/ingesta/sisben_vulnerabilidad/cargar_vulnerabilidad_vivienda.py:96",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/tuneles/ingest_tuneles.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/tuneles/ingest_tuneles.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:34",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:36",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
      "norma": false
     }
    ]
@@ -23491,74 +24458,6 @@
    ]
   },
   {
-   "entrada": "scripts/ingesta/ccp14/ingest_ccp14.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/ccp14/ingest_ccp14.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:32",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:34",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:58",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:63",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:69",
-     "norma": false
-    }
-   ]
-  },
-  {
    "entrada": "scripts/ingesta/ccp14/ingest_ccp14_s10_pilotes.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
@@ -23626,10 +24525,10 @@
    ]
   },
   {
-   "entrada": "scripts/ingesta/cra/ingest_cra_350.py",
+   "entrada": "scripts/ingesta/normativa_general/ingest_normativa.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/cra/ingest_cra_350.py::main",
+   "funcion": "scripts/ingesta/normativa_general/ingest_normativa.py::main",
    "pasos": 5,
    "puntual": false,
    "candidata": true,
@@ -23640,64 +24539,63 @@
    "cache_existente": false,
    "secuencia": [
     {
-     "paso": "create_client",
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:119",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
      "tipo": "bd",
      "tipos": [
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_350.py:62",
+     "linea": "scripts/ingesta/carga_segura.py:123",
      "norma": false
     },
     {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
+     "paso": "t.upsert",
+     "tipo": "efecto",
      "tipos": [
-      "bd"
+      "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_350.py:64",
+     "linea": "scripts/ingesta/carga_segura.py:124",
      "norma": false
     },
     {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_350.py:77",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
      "tipo": "efecto",
      "tipos": [
       "bd",
       "efecto"
      ],
-     "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_350.py:80",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_350.py:83",
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
      "norma": false
     }
    ]
   },
   {
-   "entrada": "scripts/ingesta/cra/ingest_cra_resoluciones.py",
+   "entrada": "scripts/ingesta/normativa_general/ingest_sgsst.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/cra/ingest_cra_resoluciones.py::main",
+   "funcion": "scripts/ingesta/normativa_general/ingest_sgsst.py::main",
    "pasos": 5,
    "puntual": false,
    "candidata": true,
@@ -23708,531 +24606,54 @@
    "cache_existente": false,
    "secuencia": [
     {
-     "paso": "create_client",
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/normativa_general/ingest_sgsst.py:60",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
      "tipo": "bd",
      "tipos": [
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:36",
+     "linea": "scripts/ingesta/carga_segura.py:123",
      "norma": false
     },
     {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
+     "paso": "t.upsert",
+     "tipo": "efecto",
      "tipos": [
-      "bd"
+      "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:40",
+     "linea": "scripts/ingesta/carga_segura.py:124",
      "norma": false
     },
     {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:72",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
      "tipo": "efecto",
      "tipos": [
       "bd",
       "efecto"
      ],
-     "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:78",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:84",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:39",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:43",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:75",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:81",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:87",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/interventoria/ingest_interventoria.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/interventoria/ingest_interventoria.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:36",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:38",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:66",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:71",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:77",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:35",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:37",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:63",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:68",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:74",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:37",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:41",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:73",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:79",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:85",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/normativa_general/ingest_iso9001.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normativa_general/ingest_iso9001.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:158",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:160",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:180",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:185",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:189",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:226",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:241",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:252",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:256",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:259",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/normativa_general/ingest_ntc1500.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normativa_general/ingest_ntc1500.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:175",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:177",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:197",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:202",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:206",
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
      "norma": false
     }
    ]
@@ -24782,74 +25203,6 @@
    ]
   },
   {
-   "entrada": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:37",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:39",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:64",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:69",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().upsert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:75",
-     "norma": false
-    }
-   ]
-  },
-  {
    "entrada": "scripts/ingesta/pavimentos/extract_pavimentos.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
@@ -24913,143 +25266,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/pavimentos/extract_pavimentos.py:141",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/pavimentos/ingest_pavimentos.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/pavimentos/ingest_pavimentos.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:39",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:43",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:75",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:81",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:87",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/pot/ingest_pot.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/pot/ingest_pot.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pot/ingest_pot.py:168",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pot/ingest_pot.py:170",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pot/ingest_pot.py:202",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pot/ingest_pot.py:208",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pot/ingest_pot.py:214",
+     "linea": "scripts/ingesta/pavimentos/extract_pavimentos.py:145",
      "norma": false
     }
    ]
@@ -25117,74 +25334,6 @@
      ],
      "via": "externo",
      "linea": "scripts/ingesta/res0330/reingestar_consolidada.py:108",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/tuneles/ingest_tuneles.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/tuneles/ingest_tuneles.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:34",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:36",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:60",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:65",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:71",
      "norma": false
     }
    ]
@@ -26523,6 +26672,64 @@
    ]
   },
   {
+   "entrada": "scripts/_archivo/ingest_ras2000.OBSOLETO.py",
+   "clase": "pipeline",
+   "familia": "scripts/_archivo",
+   "funcion": "scripts/_archivo/ingest_ras2000.OBSOLETO.py::main",
+   "pasos": 4,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "create_client",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/_archivo/ingest_ras2000.OBSOLETO.py:66",
+     "norma": false
+    },
+    {
+     "paso": "model.encode",
+     "tipo": "embeddings",
+     "tipos": [
+      "embeddings"
+     ],
+     "via": "externo",
+     "linea": "scripts/_archivo/ingest_ras2000.OBSOLETO.py:89",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().delete().eq().execute",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/_archivo/ingest_ras2000.OBSOLETO.py:95",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().insert().execute",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/_archivo/ingest_ras2000.OBSOLETO.py:101",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/evaluacion/comparar_enrutador_keyword_vs_contrastivo.py",
    "clase": "pipeline",
    "familia": "scripts/evaluacion",
@@ -27140,64 +27347,6 @@
      ],
      "via": "externo",
      "linea": "scripts/ingesta/motores/ingest_motor_chunks.py:729",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/normativa_general/ingest_sgsst.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normativa_general/ingest_sgsst.py::main",
-   "pasos": 4,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_sgsst.py:60",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_sgsst.py:80",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_sgsst.py:87",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_sgsst.py:92",
      "norma": false
     }
    ]
@@ -31648,64 +31797,6 @@
      ],
      "via": "externo",
      "linea": "packages/construdata/rag_multi_norma.py:1915",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/ras2000/ingest_ras2000.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/ras2000/ingest_ras2000.py::main",
-   "pasos": 4,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ras2000/ingest_ras2000.py:66",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ras2000/ingest_ras2000.py:89",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ras2000/ingest_ras2000.py:95",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ras2000/ingest_ras2000.py:101",
      "norma": false
     }
    ]
@@ -39338,6 +39429,31 @@
    ]
   },
   {
+   "entrada": "scripts/_archivo/extract_ras2000.OBSOLETO.py",
+   "clase": "pipeline",
+   "familia": "scripts/_archivo",
+   "funcion": "scripts/_archivo/extract_ras2000.OBSOLETO.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/_archivo/extract_ras2000.OBSOLETO.py::write_chunk_file",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/_archivo/extract_ras2000.OBSOLETO.py:157",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/aeronautico/cruce_pot_techo.py",
    "clase": "pipeline",
    "familia": "scripts/aeronautico",
@@ -39785,7 +39901,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/ccp14/extract_ccp14.py:149",
+     "linea": "scripts/ingesta/ccp14/extract_ccp14.py:153",
      "norma": false
     }
    ]
@@ -39810,7 +39926,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/cra/extract_cra_resoluciones.py:107",
+     "linea": "scripts/ingesta/cra/extract_cra_resoluciones.py:111",
      "norma": false
     }
    ]
@@ -39835,7 +39951,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/gerencia/extract_leyes_gerencia.py:134",
+     "linea": "scripts/ingesta/gerencia/extract_leyes_gerencia.py:138",
      "norma": false
     }
    ]
@@ -39860,7 +39976,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/interventoria/extract_interventoria.py:176",
+     "linea": "scripts/ingesta/interventoria/extract_interventoria.py:180",
      "norma": false
     }
    ]
@@ -39885,7 +40001,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/interventoria/extract_interventoria_cap2.py:107",
+     "linea": "scripts/ingesta/interventoria/extract_interventoria_cap2.py:111",
      "norma": false
     }
    ]
@@ -39935,7 +40051,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/normas_ensayo/extract_normas_ensayo.py:124",
+     "linea": "scripts/ingesta/normas_ensayo/extract_normas_ensayo.py:128",
      "norma": false
     }
    ]
@@ -40110,32 +40226,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/pot/extract_pot.py:124",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/ras2000/extract_ras2000.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/ras2000/extract_ras2000.py::main",
-   "pasos": 1,
-   "puntual": false,
-   "candidata": false,
-   "etiquetas": [
-    "con_efectos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "scripts/ingesta/ras2000/extract_ras2000.py::write_chunk_file",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "local",
-     "linea": "scripts/ingesta/ras2000/extract_ras2000.py:157",
+     "linea": "scripts/ingesta/pot/extract_pot.py:128",
      "norma": false
     }
    ]
@@ -40160,7 +40251,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/res0330/extract_res0330.py:112",
+     "linea": "scripts/ingesta/res0330/extract_res0330.py:116",
      "norma": false
     }
    ]
@@ -40185,7 +40276,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/tuneles/extract_tuneles.py:112",
+     "linea": "scripts/ingesta/tuneles/extract_tuneles.py:116",
      "norma": false
     }
    ]
@@ -40335,7 +40426,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/matriz_coherencia.py:381",
+     "linea": "scripts/inventario/matriz_coherencia.py:418",
      "norma": false
     }
    ]
@@ -40410,7 +40501,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/registro_motores.py:197",
+     "linea": "scripts/inventario/registro_motores.py:248",
      "norma": false
     }
    ]
