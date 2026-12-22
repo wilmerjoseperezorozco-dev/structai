@@ -17,7 +17,7 @@ from .contrato_api import (
 )
 from contrato_motor.entradas import MagnitudFinita  # noqa: E402  (#825: rechaza true, NaN, ±inf)
 
-_CFG = ConfigDict(extra="forbid")
+_CFG = ConfigDict(allow_inf_nan=False, extra="forbid")
 _L = dict(gt=0, le=30000, allow_inf_nan=False)           # longitudes en mm
 
 

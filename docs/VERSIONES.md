@@ -55,7 +55,7 @@ Con eso, `changelog.py --siguiente` sugiere la versión: un `!` o «BREAKING CHA
 3. `python scripts/mantenimiento/changelog.py --fijar-version X.Y.Z` (escribe `API_VERSION` y `CITATION.cff`).
 4. Comprobar en local: `python scripts/mantenimiento/changelog.py --verificar-release vX.Y.Z` (tag, sección del CHANGELOG, `API_VERSION` y `CITATION.cff` deben coincidir).
 5. Tag anotado: `git tag -a vX.Y.Z -m "…"` y `git push origin vX.Y.Z`.
-6. El workflow `release.yml` repite la verificación y crea el release en **borrador** con las notas del CHANGELOG. Revisarlo en GitHub y publicarlo a mano; no se publica solo.
+6. El workflow `release.yml` comprueba que el commit del tag esté en `master` y que su CI haya terminado en verde (`commit_release.py`; si falta, falló, sigue corriendo o no se puede consultar, no crea nada), repite la verificación y crea el release en **borrador** con las notas del CHANGELOG. Revisarlo en GitHub y publicarlo a mano; no se publica solo.
 7. Cerrar el milestone de la fase y abrir el siguiente.
 
 ## Mantenimiento mensual

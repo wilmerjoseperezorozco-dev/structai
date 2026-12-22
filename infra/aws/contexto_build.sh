@@ -19,7 +19,9 @@ git archive --format=tar HEAD | tar -x -C "$DEST"
 
 INDICE="$INDICE_DIR/indice_rag.npz"
 MANI="$INDICE_DIR/indice_rag.manifiesto.json"
-if [ -f "$INDICE" ]; then
+if [ "${SIN_INDICE_RAG:-}" = "1" ]; then
+  echo "  contexto: solo el commit (SIN_INDICE_RAG=1: índice RAG omitido; el archivo local no se modifica)"
+elif [ -f "$INDICE" ]; then
   [ -f "$MANI" ] || { echo "Hay índice RAG sin manifiesto: no se arma el contexto." >&2; exit 1; }
   mkdir -p "$DEST/apps/api/datos_indice"
   cp "$INDICE" "$MANI" "$DEST/apps/api/datos_indice/"

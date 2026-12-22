@@ -37,6 +37,7 @@ FASES: tuple[str, ...] = ("diseno_por_pisos", "analisis_final", "cartilla", "des
 
 
 class SolicitudPuntaAPunta(SolicitudPorPisos):
+    model_config = ConfigDict(allow_inf_nan=False)
     longitudes_comerciales_m: List[Annotated[float, Field(ge=3.0, le=14.0)]] = Field(
         default=[6.0, 9.0, 12.0], min_length=1, max_length=4,
         description="Longitudes de barra que se pueden comprar (6, 9 y 12 m son usuales, no fijadas por la norma)")

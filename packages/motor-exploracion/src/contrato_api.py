@@ -23,7 +23,7 @@ Suelo = Literal["cohesivo", "granular", "mixto", "desconocido"]
 
 class TerrenoLote(BaseModel):
     """Métricas del lote ya calculadas por /sitio. El motor nunca recibe coordenadas."""
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True)
 
     ubicacion: Literal["lote", "municipio"] = Field(..., description="'municipio' si el usuario no dio el punto del lote")
     relieve_local_1km_m: Optional[float] = Field(None, ge=0, le=5000, allow_inf_nan=False,
@@ -46,7 +46,7 @@ class TerrenoLote(BaseModel):
 
 
 class SolicitudExploracion(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True)
 
     niveles: int = Field(..., ge=1, le=200, description="Total de niveles, incluidos sótanos, terrazas y pisos técnicos")
     carga_max_servicio_kn: float = Field(..., gt=0, le=1e6, allow_inf_nan=False,

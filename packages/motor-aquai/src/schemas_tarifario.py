@@ -11,7 +11,7 @@ Referencia normativa:
 from __future__ import annotations
 from enum import Enum
 from typing import Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 # ─── Enumeraciones ────────────────────────────────────────────────────────────
@@ -43,6 +43,7 @@ class ServicioTarifario(str, Enum):
 # ─── Request: cálculo de tarifa ───────────────────────────────────────────────
 
 class TarifaRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     tipo_prestador: TipoPrestador
     clima: str = Field(
         ...,
@@ -108,6 +109,7 @@ class TarifaResponse(BaseModel):
 # ─── Request: reporte SUI ─────────────────────────────────────────────────────
 
 class ReporteSUIRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     municipio: str
     departamento: str
     nit_prestador: str          = Field(..., description="NIT del prestador registrado en SUI")
