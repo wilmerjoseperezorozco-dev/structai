@@ -311,7 +311,7 @@ jobs:
         with: { python-version: '${{ env.PYTHON_VERSION }}' }
       - name: Instalar dependencias
         working-directory: apps/api
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-dev.txt
       # rag_multi_norma.py fuerza HF_HUB_OFFLINE=1 al importarse (correcto:
       # /ask y /consultar nunca deben depender de la red en producción — el
       # Dockerfile ya hornea AMBOS modelos en la imagen por el mismo motivo,
