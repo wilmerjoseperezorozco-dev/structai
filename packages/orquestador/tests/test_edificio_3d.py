@@ -102,6 +102,10 @@ def test_memoria_f0(informe):
     assert sum(e.cantidad for e in mem.diseno if e.tipo == "columna") == 12 * 5
     d = json.loads(mem.a_json())
     assert d["cumple"] is True and d["cantidades"]["por_m2"]["acero_kg_m2"] > 0
+    fac, seg = d["cantidades"]["factores_co2"], d["cantidades"]["co2_kg_segun_factor_cemento"]          # #1381
+    assert len(fac["huella"]) == 64 and {f["rol"]: f["nivel"] for f in fac["factores"]}["cemento"] == "PRIMARIA_VERIFICADA"
+    assert seg["1.010"] == pytest.approx(d["cantidades"]["co2_kg"]) and seg["0.892"] < seg["1.010"]
+    assert fac["huella"][:16] in mem.a_html() and "según el factor de cemento" in mem.a_html()
     c = mem.caracteristicas
     assert c["n_pisos"] == 5 and 5 < c["acero_kg_m2"] < 80 and c["costo_cop_m2"] > 0
     assert mc.MemoriaCalculo.model_validate_json(mem.model_dump_json()).cumple

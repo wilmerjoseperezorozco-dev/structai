@@ -115,6 +115,14 @@ def test_puntos_nombrados_estan_en_la_frontera_y_cumplen(informe):
     assert informe.puntos["mayor_holgura"].razon_dc_max == min(c.razon_dc_max for c in informe.factibles)
 
 
+def test_declara_los_factores_y_si_el_minimo_de_co2_depende_del_cemento_1381(informe):
+    s = informe.diagnostico["sensibilidad_co2e"]
+    base = s["min_co2e_por_factor_cemento"]["1.010"]
+    assert base["co2e_kg"] == pytest.approx(min(c.co2e_kg for c in informe.factibles))
+    assert s["min_co2e_por_factor_cemento"]["0.892"]["co2e_kg"] < base["co2e_kg"] and isinstance(s["mismo_diseno"], bool)
+    assert informe.diagnostico["factores_co2"]["edicion"] == "2026-11-08"
+
+
 def test_todo_factible_cumple_resistencia_y_deriva(informe):
     for c in informe.factibles:
         assert 0 < c.razon_dc_max <= 1.0 + 1e-9

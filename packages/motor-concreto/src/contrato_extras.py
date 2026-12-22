@@ -25,7 +25,9 @@ from contrato_motor import ResultadoMotor  # noqa: E402
 
 from . import figuras_acero as fa  # noqa: E402
 from . import pedestal as pd  # noqa: E402
+from . import factores_emision as _fe  # noqa: E402
 from . import transporte_acero as ta  # noqa: E402
+from .economia_concreto import FE  # noqa: E402
 from .viga import admite_traslapo  # noqa: E402
 
 Barra = Literal["3", "4", "5", "6", "7", "8", "9", "10", "11", "14", "18"]
@@ -275,6 +277,8 @@ def transporte_contrato(s: SolicitudTransporte) -> ResultadoTransporte:
         referencia_normativa="NSR-10 C.12.15.1 (traslapo clase B), C.12.14.2.1; factores de CO₂ FECOC 2016 / EPA",
         supuestos=[f"Vehículo declarado por quien llama ({s.vehiculo.fuente}): largo, capacidad y rendimiento sin valores por defecto.",
                    "Corte de las varillas por ILP (mínima longitud comprada).",
-                   "Los empalmes, si se aceptan, los aprueba el diseñador (ubicación y escalonamiento)."],
+                   "Los empalmes, si se aceptan, los aprueba el diseñador (ubicación y escalonamiento).",
+                   f"Acero extra: {FE['acero']:g} kg CO₂e/kg («{_fe.ACERO}», {_fe.registro().factor(_fe.ACERO).nivel}), registro de factores "
+                   f"{_fe.registro().edicion}, huella {_fe.registro().huella[:16]}."],
         en_borde_dominio=bool(p.estrategia == "inviable" or not p.corte_optimo),
         advertencias=list(p.advertencias))

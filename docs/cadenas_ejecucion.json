@@ -1,12 +1,12 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1075,
- "funciones": 5332,
+ "modulos": 1076,
+ "funciones": 5340,
  "resolucion": {
   "externo": 1497,
-  "import": 531,
-  "local": 801,
+  "import": 534,
+  "local": 802,
   "por_nombre": 196
  },
  "cadenas": [
@@ -1356,7 +1356,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_edificio_3d_diseno",
-   "pasos": 88,
+   "pasos": 89,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -2196,6 +2196,16 @@
      ],
      "via": "local",
      "linea": "packages/orquestador/src/diseno_edificio_3d.py:1419",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/cantidades_costo.py::sensibilidad_cemento",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1463",
      "norma": true
     },
     {
@@ -4459,7 +4469,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_pareto",
-   "pasos": 29,
+   "pasos": 30,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -4656,7 +4666,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/optimizador_pareto.py:192",
+     "linea": "packages/orquestador/src/optimizador_pareto.py:204",
      "norma": true
     },
     {
@@ -4666,7 +4676,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/optimizador_pareto.py:194",
+     "linea": "packages/orquestador/src/optimizador_pareto.py:206",
      "norma": true
     },
     {
@@ -4676,7 +4686,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/optimizador_pareto.py:196",
+     "linea": "packages/orquestador/src/optimizador_pareto.py:208",
      "norma": true
     },
     {
@@ -4686,7 +4696,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/optimizador_pareto.py:197",
+     "linea": "packages/orquestador/src/optimizador_pareto.py:209",
      "norma": true
     },
     {
@@ -4737,6 +4747,16 @@
      ],
      "via": "import",
      "linea": "packages/orquestador/src/diseno_integral.py:411",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/optimizador_pareto.py::sensibilidad_min_co2e",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/optimizador_pareto.py:214",
      "norma": true
     },
     {
@@ -7087,6 +7107,7 @@
      "paso": "packages/motor-concreto/src/contrato_extras.py::transporte_contrato",
      "tipo": "motor",
      "tipos": [
+      "cache",
       "motor"
      ],
      "via": "import",
@@ -14178,7 +14199,7 @@
    "clase": "pipeline",
    "familia": "scripts/memorias_sinteticas",
    "funcion": "scripts/memorias_sinteticas/rect_541.py::main",
-   "pasos": 91,
+   "pasos": 92,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -15062,6 +15083,16 @@
      "norma": true
     },
     {
+     "paso": "packages/motor-concreto/src/cantidades_costo.py::sensibilidad_cemento",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1463",
+     "norma": true
+    },
+    {
      "paso": "packages/orquestador/src/optimizar_edificio_3d.py::_gravedad",
      "tipo": "motor",
      "tipos": [
@@ -15108,7 +15139,7 @@
    "clase": "pipeline",
    "familia": "scripts/memorias_sinteticas",
    "funcion": "scripts/memorias_sinteticas/entrenar_f2.py::main",
-   "pasos": 86,
+   "pasos": 87,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -15959,6 +15990,16 @@
      ],
      "via": "local",
      "linea": "packages/orquestador/src/diseno_edificio_3d.py:1419",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/cantidades_costo.py::sensibilidad_cemento",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1463",
      "norma": true
     },
     {

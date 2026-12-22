@@ -153,7 +153,8 @@ def optimizar_portico_contrato(s: SolicitudParetoPortico) -> ResultadoMotor:
     return ResultadoMotor(
         valor={"puntos": puntos, "frontera": frontera, "en_frontera": len(inf.frontera), "factibles": len(inf.factibles),
                "evaluadas": inf.evaluadas, "objetivos": inf.diagnostico["objetivos"], "capacidad": inf.capacidad,
-               "version_protocolo": VERSION_PROTOCOLO},
+               "version_protocolo": VERSION_PROTOCOLO, "factores_co2": inf.diagnostico["factores_co2"],
+               "sensibilidad_co2e": inf.diagnostico["sensibilidad_co2e"]},
         unidad_si="Secciones en mm; costos en COP (APU); acero en kg; concreto en m³; CO₂e en kg (A1–A3); deriva y D/C adimensionales",
         ecuacion="Conjunto no dominado exacto (minimización de costo, acero, concreto, CO₂e, deriva y D/C máx) por enumeración de la "
                  "rejilla (c, b, h, f'c), sujeto a deriva Δ/hp ≤ 1,0 %, estabilidad Q, flexo-compresión, ΣMnc ≥ 1,2·ΣMnb y cortante "

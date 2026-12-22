@@ -3989,6 +3989,20 @@
       "title": "Co2 Kg",
       "type": "number"
      },
+     "co2_kg_segun_factor_cemento": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "number"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Co2 Kg Segun Factor Cemento"
+     },
      "concreto_m3": {
       "title": "Concreto M3",
       "type": "number"
@@ -4000,6 +4014,18 @@
      "encofrado_m2": {
       "title": "Encofrado M2",
       "type": "number"
+     },
+     "factores_co2": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Factores Co2"
      },
      "fecha_precios": {
       "anyOf": [

@@ -2,17 +2,20 @@
 
 Mezcla: Abrams f_cm = 90/9^(a/c_ef), f_cm = f'c + 8.5 MPa, agua 190 kg/m3, ligante efectivo = cemento + 0.4·ceniza (k de EN 206), resistencia a 28 d.
 Costo: ancla APU Barranquilla (consulta 2026-11-08) a ceniza = 0 + delta de cemento + ceniza (precio SUPUESTO, el APU no la tiene); el precio de 35 MPa
-está extrapolado linealmente. CO2 (A1-A3): data/factores_emision/factores_emision_2026-11.json (cemento EPD 857 Argos 1.010; Pardo 2022 el resto).
+está extrapolado linealmente. CO2 (A1-A3): leído del registro data/factores_emision con factores_emision.py (cemento EPD 857 Argos Cartagena; Pardo 2022 el resto).
 """
 from __future__ import annotations
 
 import math
 
+from . import factores_emision as _fe
+
 PRECIO_ANCLA = {21.0: 688_796.0, 28.0: 822_510.0, 35.0: 822_510.0 + (822_510.0 - 688_796.0)}  # 35 extrapolado linealmente (SUPUESTO)
 PRECIO_CEMENTO = 223.5; PRECIO_ACERO = 4_151.0; PRECIO_ENC = 23_500.0   # COP/kg, COP/kg, COP/m2 (encofrado solo material, punto medio 20-27 mil)
 PRECIO_CENIZA = {"ceniza_150": 150.0, "ceniza_300": 300.0}                # COP/kg SUPUESTOS (sin dato)
-FE = {"grueso": 0.0020, "fino": 0.0080, "agua": 0.0013, "ceniza": 0.015, "aditivo": 0.511, "acero": 1.322}
-FE_CEM = {"0.892": 0.892, "1.010": 1.010}
+FE = {rol: _fe.registro().factor(m).valor for rol, m in (_fe.MEZCLA | {"acero": _fe.ACERO}).items()}
+FE_CEMENTO, FE_CEMENTO_BAJO = (_fe.registro().factor(m).valor for m in (_fe.CEMENTO, _fe.CEMENTO_BAJO))
+FE_CEM = {f"{v:.3f}": v for v in (FE_CEMENTO_BAJO, FE_CEMENTO)}
 AGUA, ADITIVO_FRAC = 190.0, 0.008
 
 
@@ -35,7 +38,7 @@ def costo_m3(fc, x, p_ash, mult=1.0):
     return mult * ancla(fc) + (m["cem"] - m["ref_cem"]) * PRECIO_CEMENTO + m["ash"] * p_ash
 
 
-def co2_m3(fc, x, fe_cem=1.010):
+def co2_m3(fc, x, fe_cem=FE_CEMENTO):
     m = mezcla(fc, x)
     return m["cem"] * fe_cem + m["ash"] * FE["ceniza"] + m["gru"] * FE["grueso"] + m["fin"] * FE["fino"] + AGUA * FE["agua"] + (m["cem"] + m["ash"]) * ADITIVO_FRAC * FE["aditivo"]
 
@@ -50,7 +53,7 @@ class Economia:
     p_acero: float = PRECIO_ACERO       # COP/kg
     p_encofrado: float = PRECIO_ENC     # COP/m2 (solo material)
     p_ceniza: float = 150.0             # COP/kg SUPUESTO
-    fe_cemento: float = 1.010           # EPD 857 Argos Cartagena
+    fe_cemento: float = FE_CEMENTO      # EPD 857 Argos Cartagena
     fe_acero: float = FE["acero"]       # Pardo 2022
     lam_co2: float = 0.0                # COP por kg CO2e (precio sombra) para el objetivo mixto
     # INVIAS APU 2026-1, Atlántico Norte (0802): actividad 623,1 = 549.776 COP/m con 5,53 kg/m de torón a 10.790 COP/kg
@@ -59,6 +62,10 @@ class Economia:
     p_cabeza_anclaje: float = 114_571.0  # COP por cabezal de tensionamiento de 12 torones (INVIAS B0033264)
     factor_precio_cordon: float = 2.6   # torón 10.790 COP/kg (INVIAS B0015150) / p_acero 4.151 = 2,6
     fecha_precios: str | None = None    # AAAA-MM a la que están expresados los precios; None = no declarada (no se puede indexar)
+
+    def procedencia_co2(self, x_ceniza: float = 0.0) -> dict:
+        """Edición del registro, material y nivel de verificación de los factores con que esta economía calcula el CO₂e (#1381)."""
+        return _fe.procedencia(self.fe_cemento, self.fe_acero, ceniza=x_ceniza > 0)
 
     def indexar_a(self, fecha: str, dominio: str = "Barranquilla AM", ruta=None) -> "Economia":
         """Copia con los precios llevados de `fecha_precios` a `fecha` (AAAA-MM) con el ICOCED del DANE por grupo de insumos.
