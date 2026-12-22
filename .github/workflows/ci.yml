@@ -263,7 +263,8 @@ jobs:
       - name: Pruebas de los scripts de versión, título de PR y métricas (#360)
         run: |
           pip install -q pytest
-          python -m pytest -q scripts/mantenimiento/test_changelog.py scripts/mantenimiento/test_titulo_pr.py scripts/mantenimiento/test_vigencia_normas.py scripts/inventario/test_registro_hipotesis.py scripts/inventario/test_metricas_publicas.py
+          pip install -q pyyaml
+          python -m pytest -q scripts/mantenimiento/test_changelog.py scripts/mantenimiento/test_commit_release.py scripts/mantenimiento/test_titulo_pr.py scripts/mantenimiento/test_vigencia_normas.py scripts/inventario/test_registro_hipotesis.py scripts/inventario/test_metricas_publicas.py
       - name: Dependabot cubre los manifiestos Python (#1375)
         run: |
           pip install -q pytest pyyaml
@@ -399,7 +400,7 @@ jobs:
         working-directory: apps/api
         # infra/aws/test_llamadas_reales.py: el cálculo a mano del despliegue contra el motor (#664). Fuera del CI quedó
         # desactualizado un mes (licuación v2, #600) sin que nadie lo viera.
-        run: pytest -v -m "not llm" tests ../../infra/aws/test_llamadas_reales.py ../../infra/aws/test_workflow_desplegar.py
+        run: pytest -v -m "not llm" tests ../../infra/aws/test_llamadas_reales.py ../../infra/aws/test_workflow_desplegar.py ../../infra/aws/test_contexto_build.py
         env:
           SUPABASE_URL:         ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
