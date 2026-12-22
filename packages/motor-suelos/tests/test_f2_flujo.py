@@ -1,13 +1,15 @@
 """#1243 F2: permeámetros, estratos, filtración vertical y red de flujo bajo tablestaca."""
+import cmath
 import math
 
 import pytest
 from pydantic import ValidationError
+from scipy.integrate import quad
 from scipy.special import ellipk
 
 from motor_suelos.flujo import (EstratoFlujo, SolicitudFiltracion, SolicitudPermeametro, resolver_filtracion,
                                 resolver_permeametro)
-from motor_suelos.red_flujo import SolicitudRedFlujo, resolver_red_flujo
+from motor_suelos.red_flujo import SolicitudRedFlujo, _malla, _resolver, exacta_simetrica, resolver_red_flujo
 
 GW = 9.81
 
@@ -106,3 +108,83 @@ def test_red_informa_convergencia_y_se_abstiene_si_no_converge():
     # hueco de 0,2 m bajo la punta con malla gruesa: la malla de control difiere más del 10 %
     with pytest.raises(ValueError, match="no ha convergido"):
         _red(hincado_m=9.8, divisiones_hincado=8)
+
+
+# ───────── #1325: error real de malla contra la solución exacta ─────────
+def _solicitud_barrido(d_T, b1, b2, razon, nd=20):
+    return SolicitudRedFlujo(espesor_estrato_m=10, hincado_m=10 * d_T, ancho_aguas_arriba_m=10 * b1,
+                             ancho_aguas_abajo_m=10 * b2, carga_aguas_arriba_m=1, carga_aguas_abajo_m=0,
+                             permeabilidad_horizontal_m_s=razon * 1e-5, permeabilidad_vertical_m_s=1e-5,
+                             peso_especifico_saturado_kn_m3=20, peso_especifico_agua_kn_m3=GW, divisiones_hincado=nd)
+
+
+def _barrido(d_T, b1, b2, razon, nd=20):
+    return resolver_red_flujo(_solicitud_barrido(d_T, b1, b2, razon, nd))
+
+
+def _ha_exacta(T, d, f):
+    """Exceso de carga medio en la base del prisma con dominio ancho e isótropo tras x′ = f·x, integrando el potencial
+    complejo desde la tablestaca: h − H2 = Im ∫ C dr/√((r² − a²)(b² − r²)), r = √(tanh²(πZ/2T) + a²)."""
+    a = math.tan(math.pi * d / (2 * T))
+    b = math.hypot(1, a)
+    C = b / (2 * ellipk((a / b) ** 2))
+
+    def h(x):
+        s = cmath.tanh(math.pi * complex(x * f, d) / (2 * T))
+        r = cmath.sqrt(s * s + a * a)
+
+        def g(u):
+            z = a + (r - a) * u * u
+            return (2 * C * (r - a) * u / (cmath.sqrt(z - a) * cmath.sqrt(z + a) * cmath.sqrt(b - z) * cmath.sqrt(b + z))).imag
+        return abs(quad(g, 0, 1, limit=200)[0])
+    return quad(h, 1e-9, d / 2, limit=100)[0] / (d / 2)
+
+
+def test_exacta_tiende_a_la_solucion_de_estrato_infinito():
+    """T → ∞: i_salida = ΔH/(πd). Y el dominio ancho finito tiende al infinito."""
+    assert exacta_simetrica(1000, 1, 1e5, 1, 1)[1] == pytest.approx(1 / math.pi, rel=1e-5)
+    a, b = exacta_simetrica(10, 5, 49.9, 1, 1), exacta_simetrica(10, 5, 1000, 1, 1)
+    assert a == pytest.approx(b, rel=1e-5)
+    assert b[0] == pytest.approx(0.5, rel=1e-9)            # d = T/2: K = K′, q/(kΔH) = 1/2
+
+
+def test_la_malla_subestima_y_el_resultado_corregido_no():
+    """El defecto de #1325: con la punta cerca de la base la malla sola se queda más de 5 % corta en i_salida."""
+    v = _barrido(0.95, 3, 3, 1)
+    assert v.gradiente_salida_malla < 0.95 * v.gradiente_salida_exacto <= 0.95 * v.gradiente_salida
+    assert v.factor_seguridad_sifonamiento == pytest.approx(v.gradiente_critico / v.gradiente_salida)
+
+
+@pytest.mark.parametrize("d_T", [0.1, 0.3, 0.5, 0.8, 0.95])
+@pytest.mark.parametrize("razon", [0.25, 1, 10])
+def test_barrido_contra_la_exacta(d_T, razon):
+    for b in (1, 3):
+        try:
+            v = _barrido(d_T, b, b, razon)
+        except ValueError as e:
+            assert "Abstención" in str(e) and d_T > 0.9
+            continue
+        assert v.diferencia_con_exacta <= 0.03
+        assert v.gradiente_salida >= v.gradiente_salida_exacto
+        assert v.gradiente_salida <= 1.03 * v.gradiente_salida_exacto
+        if b * razon ** -0.5 >= 2.5:
+            ha = _ha_exacta(10, 10 * d_T, razon ** -0.5)
+            assert ha <= v.exceso_carga_medio_prisma_m <= 1.05 * ha
+
+
+@pytest.mark.parametrize("d_T,b1,b2,razon", [(0.3, 1, 3, 1), (0.3, 3, 0.5, 1), (0.5, 3, 0.5, 10), (0.5, 1, 3, 10),
+                                             (0.8, 3, 0.5, 1), (0.8, 1, 3, 1)])
+def test_anchos_distintos_contra_malla_fina(d_T, b1, b2, razon):
+    """Sin solución cerrada: la referencia es Richardson con mallas de 60 y 30 divisiones. El margen debe cubrir el error."""
+    v = _barrido(d_T, b1, b2, razon)
+    s = _solicitud_barrido(d_T, b1, b2, razon, 60)
+    m = _malla(s)
+    f, g = _resolver(s, m), _resolver(s, tuple(n // 2 for n in m))
+    for campo in ("gradiente_salida", "exceso_carga_medio_prisma_m"):
+        ref = 2 * getattr(f, campo) - getattr(g, campo)
+        assert ref <= getattr(v, campo) <= 1.05 * ref, campo
+
+
+def test_dominio_angosto_se_abstiene():
+    with pytest.raises(ValueError, match="amplíe los anchos"):
+        _barrido(0.5, 0.5, 0.5, 50)
