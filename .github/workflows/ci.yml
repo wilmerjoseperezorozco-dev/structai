@@ -9,9 +9,9 @@
 #     compitiendo por la misma build.
 #   - apps/api corre en AWS Lambda (us-east-2, función structai-api) desde el
 #     2026-12-09 (#651); antes Cloud Run (2026-09-01) y DigitalOcean, ambos
-#     retirados. El despliegue es manual con un comando
-#     (bash infra/aws/desplegar.sh, #664), no dispara con este workflow ni
-#     con el push a master.
+#     retirados. Se despliega a mano con el workflow «Desplegar»
+#     (desplegar.yml: CI en verde, aprobación humana y OIDC); no dispara con
+#     este workflow ni con el push a master. Guía: infra/aws/README.md.
 #   - Migraciones de Supabase: NO se automatizan aquí (nota actualizada
 #     2026-08-20 — la nota anterior de "solo 1 migración vieja" quedó
 #     obsoleta: infra/supabase/migrations/ ya tiene las 65 migraciones
