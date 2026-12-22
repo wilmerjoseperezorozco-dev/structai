@@ -110,7 +110,12 @@ class ArieteResponse(BaseModel):
     cierre_rapido: bool             = Field(description="True si T_cierre < Tc (golpe severo)")
     sobrepresion_maxima_m: float    = Field(description="ΔH = a·ΔV/g (m.c.a.) — Joukowski")
     presion_maxima_total_m: float   = Field(description="H_max = H_estatica + ΔH (m.c.a.)")
-    presion_minima_m: float         = Field(description="H_min = H_estatica - ΔH, manométrica (m.c.a.)")
+    presion_minima_m: float         = Field(
+        description="H_min = H_estatica − ΔH, manométrica (m.c.a.), si el agua siguiera líquida. Por debajo de "
+                    "carga_vapor_manometrica_m es un valor teórico, no una presión que se alcance (#755)")
+    presion_minima_fisica_m: Optional[float] = Field(
+        description="máx(H_min, carga de vapor), manométrica (m.c.a.): al llegar al vapor se forma una cavidad y la "
+                    "presión deja de bajar. null si no se dio la altitud. No se simula el cierre de la cavidad ni su pico")
     carga_vapor_manometrica_m: Optional[float] = Field(
         description="(p_vapor(T) − p_atm(altitud))/(ρg): carga manométrica a la que el agua llega a la presión de "
                     "vapor; null si no se dio la altitud")
@@ -121,6 +126,7 @@ class ArieteResponse(BaseModel):
         description="True si p_abs,min ≤ p_vapor(T); null si no es evaluable (sin altitud)")
     clase_presion_recomendada: str  = Field(description="Clase de presión mínima de la tubería según norma NTC")
     medidas_mitigacion: list[str]
+    advertencias: list[str] = Field(description="Límites del cálculo que afectan este resultado")
     normas_aplicadas: list[str]
 
 
