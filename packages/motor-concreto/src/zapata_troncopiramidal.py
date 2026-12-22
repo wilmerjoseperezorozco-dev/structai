@@ -15,7 +15,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .viga import AREA_MM2, DIAMETRO_MM, PHI_CORTANTE, PHI_FLEXION, Materiales  # noqa: F401
-from .zapata import (H_MIN_D_MM, RECUBRIMIENTO_SUELO_MM, SEP_MAX_ABS_MM, CargasZapata, Suelo, _barras, _exigir_recubrimiento, _rho_min, asentamiento_balasto_mm,
+from .zapata import (H_MIN_D_MM, PESO_CONCRETO_KN_M3, RECUBRIMIENTO_SUELO_MM, SEP_MAX_ABS_MM, CargasZapata, Suelo, _barras, _exigir_recubrimiento, _rho_min, asentamiento_balasto_mm,
                      presiones_servicio)
 
 RADIO_BARRA_MM = 10.0                    # radio de barra (#6 supuesta), igual que zapata.py
@@ -96,6 +96,9 @@ def verificar(L_mm: float, h_c_mm: float, h_e_mm: float, c_mm: float, cargas: Ca
               *, lam: float = 1.0, recubrimiento_mm: float = RECUBRIMIENTO_SUELO_MM) -> ResultadoTroncopiramidal:
     """Verifica y diseña el refuerzo mínimo. Con momentos (Mx_u, My_u, Mx_serv, My_serv de `cargas`) usa presión lineal (sin despegue en servicio) y,
     como en zapata.verificar, la presión del lado más cargado para flexión y cortante. Con suelo.ks_kn_m3 (no None) verifica el asentamiento q_neta/ks."""
+    if not (cargas.P_serv > 0 and cargas.P_u > 0):
+        raise ValueError("P_serv y P_u deben ser > 0: con la columna en tracción hace falta un modelo de contacto parcial o "
+                         "anclaje que este motor no tiene (#1385; mismo contrato que zapata.verificar)")
     _exigir_recubrimiento(recubrimiento_mm, L_mm)
     fc, fy = m.fc, m.fy
     off_x, off_y, off_p = _offsets(recubrimiento_mm)
@@ -120,8 +123,11 @@ def verificar(L_mm: float, h_c_mm: float, h_e_mm: float, c_mm: float, cargas: Ca
     p0 = cargas.P_u / A                                   # kPa
     kx = 12 * cargas.My_u / (Lm ** 3 * Lm)                # kPa/m, variación lineal en x
     ky = 12 * cargas.Mx_u / (Lm ** 3 * Lm)
-    if p0 - (abs(kx) + abs(ky)) * Lm / 2 < 0 and abs(kx) + abs(ky) > 0:
-        pass                                              # despegue en el estado último: la presión del lado cargado ya es la envolvente usada
+    # C.15.4: contacto completo también con cargas últimas, igual que zapata.verificar (#1057). La recta recortada a 0 no
+    # cumple equilibrio, así que la presión del lado cargado NO era una envolvente. 0,9 del peso propio y del relleno.
+    peso_ext = PESO_CONCRETO_KN_M3 * h_med + suelo.peso_unitario_relleno_kn_m3 * max(suelo.profundidad_desplante_m - h_med, 0.0)
+    if p0 + 0.9 * peso_ext - (abs(kx) + abs(ky)) * Lm / 2 < 0:
+        fallos.append("despegue con cargas últimas (C.15.4, contacto parcial no modelado)")
     s = np.linspace(0.0, a, 201)
     h_s = _espesor(s, a, h_c_mm, h_e_mm)
     rmin = _rho_min(fy)

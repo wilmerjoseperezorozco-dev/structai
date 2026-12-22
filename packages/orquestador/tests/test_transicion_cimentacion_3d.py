@@ -59,3 +59,42 @@ def test_rectangular_se_alarga_en_la_direccion_con_espacio():
     assert r is not None
     Lx, Ly, h, *_ = r
     assert Ly <= 2500 and Lx > Ly and Lx * Ly / 1e6 * 200 >= 2000
+
+
+def _cuatro(D, W):
+    """Cuatro columnas en 5 × 5 m; el viento carga dos y levanta las otras dos (par de volcamiento puro)."""
+    nodos = [{"k": i, "x": x, "y": y} for i, (x, y) in enumerate([(0.0, 0.0), (0.0, 5.0), (5.0, 0.0), (5.0, 5.0)])]
+    cero = np.zeros(3)
+    return nodos, {"D": {i: np.array([D, 0.0, 0.0]) for i in range(4)}, "L": {i: cero for i in range(4)},
+                   "W": {i: np.array([W if i > 1 else -W, 0.0, 0.0]) for i in range(4)}}
+
+
+def test_losa_recibe_una_columna_en_traccion_y_lo_informa():
+    """#1385: nueve columnas con D = 1000 y una esquina que el viento levanta 590 → P_u = 900 − 944 = −44 kN. La losa mantiene
+    el contacto y se mide, pero dice que hay una columna en tracción; las rectangulares quedan descartadas."""
+    nodos = [{"k": 3 * i + j, "x": 5.0 * i, "y": 5.0 * j} for i in range(3) for j in range(3)]
+    cero = np.zeros(3)
+    reac = nodos, {"D": {k: np.array([1000.0, 0.0, 0.0]) for k in range(9)}, "L": {k: cero for k in range(9)},
+                   "W": {k: np.array([-590.0, 0.0, 0.0]) if k == 0 else cero for k in range(9)}}
+    t = tr.disenar_transicion(proyecto(), 300.0, reac=reac)
+    assert t.solucion == "losa" and math.isnan(t.costo_rectangulares_cop) and "levantamiento" in t.motivo
+    assert t.losa.columnas_traccion_ultima == 1 and t.losa.q_min_ult_kpa >= 0
+    # equilibrio a mano de 0,9D + 1,6W, la de menor contacto: ΣP = 9·900 − 944; M = 944·5 en cada dirección
+    B, h = t.losa.Bx_m, t.losa.h_mm / 1000
+    peso = 0.9 * (tr.GAMMA_CONCRETO * h + tr.GAMMA_RELLENO * (1.5 - h))
+    a_mano = (9 * 900 - 944) / B ** 2 - 2 * 6 * (944 * 5) / B ** 3 + peso
+    assert t.losa.q_min_ult_kpa == pytest.approx(a_mano, rel=1e-9) and t.losa.comb_q_min_ult == "0.6D+W[W]"
+
+
+def test_losa_con_despegue_ultimo_no_cumple_y_nombra_la_combinacion():
+    """Relleno de 0,5 m para que el peso no tape el efecto. Servicio 0,6D + W apoya y 0,9D + 1,6W no."""
+    nodos, r = _cuatro(100.0, 70.0)
+    casos = [(w, tr.disenar_losa(proyecto(), 300.0, desplante_m=0.5, reac=_cuatro(100.0, w))) for w in (10.0, 400.0)]
+    assert casos[0][1].cumple and casos[0][1].q_min_ult_kpa >= 0
+    malo = casos[1][1]
+    assert not malo.cumple and "despega" in malo.motivo and "W" in malo.motivo
+
+
+def test_punzonamiento_hacia_arriba_suma_la_presion_del_suelo():
+    menos_area, _ = tr.punzonamiento(0.0, 1.0, 500.0, 500.0, 0, 1000.0, 28.0)
+    assert 200.0 - 100.0 * menos_area == pytest.approx(200.0 + 100.0 * 1.0)               # |P_u| + q·(c + d)²
