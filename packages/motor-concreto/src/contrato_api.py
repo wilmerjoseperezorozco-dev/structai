@@ -72,7 +72,9 @@ class SolicitudTalud(BaseModel):
     gamma_kn_m3: MagnitudFinita = Field(..., gt=0)
     c_kpa: MagnitudFinita = Field(..., ge=0)
     phi_deg: MagnitudFinita = Field(..., ge=0, lt=60)
-    prof_freatico_m: Optional[MagnitudFinita] = Field(..., ge=0, description="null = sin agua (queda declarado)")
+    prof_freatico_m: Optional[MagnitudFinita] = Field(
+        ..., ge=0, description="Profundidad del agua en m, positiva hacia abajo desde la corona del talud (superficie del "
+                               "terreno arriba); null = sin agua (queda declarado)")
     sobrecarga_kpa: MagnitudFinita = Field(..., ge=0)
     kh: MagnitudFinita = Field(..., ge=0)
     estado: Literal["diseno", "construccion"]
