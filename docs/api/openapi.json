@@ -22574,7 +22574,7 @@
         "type": "null"
        }
       ],
-      "description": "Módulo del material de este rectángulo (sección transformada); todos o ninguno",
+      "description": "Módulo del material de este rectángulo (sección transformada); todos o ninguno. Una pieza embebida se declara con un hueco del material que reemplaza y encima su rectángulo",
       "title": "E Mpa"
      },
      "h_mm": {
@@ -22583,6 +22583,7 @@
       "type": "number"
      },
      "hueco": {
+      "description": "Resta. Debe quedar dentro de un sólido con el mismo e_mpa",
       "title": "Hueco",
       "type": "boolean"
      },
