@@ -10,12 +10,19 @@ Verificación independiente (#1245):
 from __future__ import annotations
 
 import math
+import sys
+from pathlib import Path
 from typing import Literal, Optional
 
 from pydantic import Field, model_validator
 from scipy.special import wrightomega
 
 from .calculos import CAUDAL_MAX, Entrada, PropiedadesFluido, _gauss
+
+_RUTA = str(Path(__file__).resolve().parents[3] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+from contrato_motor import hazen_williams as _hw  # noqa: E402
 
 RE_LAMINAR = 2000.0        # debajo: f = 64/Re
 RE_TURBULENTO = 4000.0     # entre los dos: transición, f no está definido por la teoría
@@ -177,9 +184,9 @@ def resolver_tuberia(s: SolicitudTuberia) -> ResultadoTuberia:
         raise ValueError(f"Abstención: la verificación del factor de fricción no cierra ({res:.2e})")
 
     hw = dif = None
-    c_eq = (10.67 * s.longitud_m * q ** 1.852 / (d ** 4.87 * hf)) ** (1 / 1.852)
+    c_eq = _hw.coeficiente_equivalente(hf, q, s.longitud_m, d)
     if s.coeficiente_hazen_williams is not None:
-        hw = 10.67 * s.longitud_m * q ** 1.852 / (s.coeficiente_hazen_williams ** 1.852 * d ** 4.87)
+        hw = _hw.perdida_m(q, s.longitud_m, s.coeficiente_hazen_williams, d)
         dif = (hw - hf) / hf
     h = hf + hm
     pasos = (f"V = 4Q/(πD²) = {v:.5g} m/s; Re = ρVD/μ = {re:.5g} ({regimen})", paso_f, paso_v,
