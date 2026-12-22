@@ -4751,6 +4751,50 @@
       "description": "L/hab/día. Si se provee, omite la tabla normativa y usa este valor directamente (debe sustentarse en datos históricos reales de consumo — Art. 43).",
       "title": "Dotacion Manual"
      },
+     "factor_k1": {
+      "anyOf": [
+       {
+        "maximum": 5.0,
+        "minimum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Día máximo / día promedio, de macromedición o justificado (Art. 47, #1222)",
+      "title": "Factor K1"
+     },
+     "factor_k2": {
+      "anyOf": [
+       {
+        "maximum": 5.0,
+        "minimum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Hora máxima / promedio del día máximo, de macromedición o justificado",
+      "title": "Factor K2"
+     },
+     "origen_factores": {
+      "anyOf": [
+       {
+        "enum": [
+         "macromedicion",
+         "seleccion_justificada"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Obligatorio con factor_k1 y factor_k2",
+      "title": "Origen Factores"
+     },
      "perdidas_pct": {
       "default": 25.0,
       "description": "% de pérdidas técnicas máximas para diseño — tope legal 25% (Res. 0330/2017 Art. 44, Parágrafo)",
@@ -4763,6 +4807,20 @@
       "exclusiveMinimum": 0.0,
       "title": "Poblacion Diseno",
       "type": "integer"
+     },
+     "respaldo_factores": {
+      "anyOf": [
+       {
+        "maxLength": 600,
+        "minLength": 15,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Macromedición: período, cobertura y método. Selección: por qué no hay registros y de dónde sale el valor",
+      "title": "Respaldo Factores"
      },
      "zona_incendio": {
       "$ref": "#/components/schemas/ZonaIncendio",
@@ -4840,6 +4898,28 @@
       ],
       "title": "Origen Dotacion",
       "type": "string"
+     },
+     "origen_factores": {
+      "description": "De dónde salieron K1 y K2. tope_normativo: escenario preliminar (#1222)",
+      "enum": [
+       "tope_normativo",
+       "macromedicion",
+       "seleccion_justificada"
+      ],
+      "title": "Origen Factores",
+      "type": "string"
+     },
+     "respaldo_factores": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "El que declaró el usuario",
+      "title": "Respaldo Factores"
      }
     },
     "required": [
@@ -4852,6 +4932,7 @@
      "fmd",
      "fmh",
      "norma_ref",
+     "origen_factores",
      "origen_dotacion",
      "advertencias"
     ],
@@ -6741,6 +6822,93 @@
     "title": "Cuerpo",
     "type": "object"
    },
+   "CurvaIDFEstacion": {
+    "additionalProperties": false,
+    "description": "Curva IDF de una estación con su procedencia (#1198): I = C1/(D + X0)^C2, D en minutos e I en mm/h.",
+    "properties": {
+     "c1": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "C1",
+      "type": "number"
+     },
+     "c2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 3.0,
+      "title": "C2",
+      "type": "number"
+     },
+     "duracion_max_min": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1440.0,
+      "title": "Duracion Max Min",
+      "type": "number"
+     },
+     "duracion_min_min": {
+      "description": "Menor duración con la que se ajustó la curva",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1440.0,
+      "title": "Duracion Min Min",
+      "type": "number"
+     },
+     "estacion": {
+      "description": "Nombre y código de la estación",
+      "maxLength": 120,
+      "minLength": 3,
+      "title": "Estacion",
+      "type": "string"
+     },
+     "fuente": {
+      "description": "Documento o entidad, con versión o fecha",
+      "maxLength": 240,
+      "minLength": 5,
+      "title": "Fuente",
+      "type": "string"
+     },
+     "metodo_ajuste": {
+      "description": "P. ej. Gumbel, regresión por mínimos cuadrados",
+      "maxLength": 160,
+      "minLength": 3,
+      "title": "Metodo Ajuste",
+      "type": "string"
+     },
+     "periodo_datos": {
+      "description": "P. ej. 1985-2015",
+      "maxLength": 60,
+      "minLength": 4,
+      "title": "Periodo Datos",
+      "type": "string"
+     },
+     "periodo_retorno_anos": {
+      "description": "Al que corresponden C1, X0 y C2",
+      "maximum": 1000.0,
+      "minimum": 2.0,
+      "title": "Periodo Retorno Anos",
+      "type": "integer"
+     },
+     "x0": {
+      "description": "min",
+      "maximum": 500.0,
+      "minimum": 0.0,
+      "title": "X0",
+      "type": "number"
+     }
+    },
+    "required": [
+     "c1",
+     "x0",
+     "c2",
+     "periodo_retorno_anos",
+     "duracion_min_min",
+     "duracion_max_min",
+     "estacion",
+     "periodo_datos",
+     "metodo_ajuste",
+     "fuente"
+    ],
+    "title": "CurvaIDFEstacion",
+    "type": "object"
+   },
    "CvEscalon": {
     "additionalProperties": false,
     "properties": {
@@ -6802,6 +6970,97 @@
      "altura_drenaje_mm"
     ],
     "title": "CvEscalon",
+    "type": "object"
+   },
+   "DatosProyecto": {
+    "additionalProperties": false,
+    "properties": {
+     "codigo_dane": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Codigo Dane"
+     },
+     "departamento": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Departamento"
+     },
+     "ingeniero_nombre": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ingeniero Nombre"
+     },
+     "municipio": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Municipio"
+     },
+     "nombre_prestador": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nombre Prestador"
+     },
+     "nombre_proyecto": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nombre Proyecto"
+     },
+     "version": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Version"
+     }
+    },
+    "title": "DatosProyecto",
     "type": "object"
    },
    "DeflexionEvaluada": {
@@ -14072,6 +14331,17 @@
       "title": "Coeficiente Escorrentia",
       "type": "number"
      },
+     "curva_idf": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CurvaIDFEstacion"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Curva de la estación representativa, con su procedencia. Reemplaza a region_idf (#1198)"
+     },
      "longitud_cauce_m": {
       "description": "Longitud del cauce principal (m)",
       "exclusiveMinimum": 0.0,
@@ -14098,9 +14368,16 @@
       "type": "integer"
      },
      "region_idf": {
-      "description": "Región IDF Colombia: 'caribe', 'andina_norte', 'andina_sur', 'pacifico', 'orinoquia', 'amazonia'",
-      "title": "Region Idf",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo sin curva_idf: curva ilustrativa, no dimensionable. Región IDF Colombia: 'caribe', 'andina_norte', 'andina_sur', 'pacifico', 'orinoquia', 'amazonia'",
+      "title": "Region Idf"
      },
      "tipo_tramo": {
       "anyOf": [
@@ -14119,14 +14396,21 @@
      "area_cuenca_ha",
      "longitud_cauce_m",
      "pendiente_media",
-     "coeficiente_escorrentia",
-     "region_idf"
+     "coeficiente_escorrentia"
     ],
     "title": "HidrologiaRequest",
     "type": "object"
    },
    "HidrologiaResponse": {
     "properties": {
+     "advertencias": {
+      "description": "Todas las que el diseñador debe leer antes de usar el caudal",
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
      "advertencias_tc": {
       "description": "Extrapolación del método de Tc fuera de su rango de calibración (#1090)",
       "items": {
@@ -14179,8 +14463,22 @@
       "description": "Por qué Tc adoptado difiere del calculado (#1091)",
       "title": "Criterio Tc Adoptado"
      },
+     "estado_idf": {
+      "description": "NO_DIMENSIONABLE: curva ilustrativa sin fuente verificable; el caudal no sirve para diseñar. FUENTE_DECLARADA: curva de estación con procedencia completa, declarada por el usuario (#1198)",
+      "enum": [
+       "NO_DIMENSIONABLE",
+       "FUENTE_DECLARADA"
+      ],
+      "title": "Estado Idf",
+      "type": "string"
+     },
      "formula_racional": {
       "title": "Formula Racional",
+      "type": "string"
+     },
+     "fuente_idf": {
+      "description": "Procedencia de la curva usada",
+      "title": "Fuente Idf",
       "type": "string"
      },
      "intensidad_mm_h": {
@@ -14273,6 +14571,9 @@
     "required": [
      "tiempo_concentracion_min",
      "intensidad_mm_h",
+     "estado_idf",
+     "fuente_idf",
+     "advertencias",
      "caudal_diseno_m3s",
      "caudal_diseno_ls",
      "metodo_tc_usado",
@@ -14405,6 +14706,73 @@
      "indice_flexibilidad"
     ],
     "title": "IndicePiso",
+    "type": "object"
+   },
+   "Ingeniero": {
+    "additionalProperties": false,
+    "properties": {
+     "empresa": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Empresa"
+     },
+     "fecha": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fecha"
+     },
+     "matricula": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Matricula"
+     },
+     "nit": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nit"
+     },
+     "nombre": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nombre"
+     }
+    },
+    "title": "Ingeniero",
     "type": "object"
    },
    "IntegridadC13385": {
@@ -16195,6 +16563,123 @@
      "fraccion_masa"
     ],
     "title": "Modo",
+    "type": "object"
+   },
+   "ModulosMemoria": {
+    "additionalProperties": false,
+    "properties": {
+     "ariete": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ArieteRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "bombeo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BombeoRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "caudales": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CaudalesRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "hidraulica": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HazenWilliamsRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "hidrologia": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HidrologiaRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "manning": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ManningRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "poblacion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PoblacionRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ptap": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PTAPRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ptar": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PTARRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sui": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ReporteSUIRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "tarifas": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TarifaRequest"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "title": "ModulosMemoria",
     "type": "object"
    },
    "MomentoAplicado": {
@@ -24611,6 +25096,153 @@
     "title": "ResultadoCargaGeneral",
     "type": "object"
    },
+   "ResultadoChorro": {
+    "additionalProperties": false,
+    "properties": {
+     "caudal_chorro_m3_s": {
+      "title": "Caudal Chorro M3 S",
+      "type": "number"
+     },
+     "caudal_masico_interceptado_kg_s": {
+      "title": "Caudal Masico Interceptado Kg S",
+      "type": "number"
+     },
+     "fuerza_sobre_solido_n": {
+      "title": "Fuerza Sobre Solido N",
+      "type": "number"
+     },
+     "fuerza_sobre_solido_x_n": {
+      "description": "Del fluido sobre el sólido",
+      "title": "Fuerza Sobre Solido X N",
+      "type": "number"
+     },
+     "fuerza_sobre_solido_y_n": {
+      "title": "Fuerza Sobre Solido Y N",
+      "type": "number"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "potencia_disipada_w": {
+      "title": "Potencia Disipada W",
+      "type": "number"
+     },
+     "potencia_w": {
+      "description": "F·u; 0 si está fijo",
+      "title": "Potencia W",
+      "type": "number"
+     },
+     "reaccion_x_n": {
+      "description": "La que sostiene el sólido: contraria a la del fluido",
+      "title": "Reaccion X N",
+      "type": "number"
+     },
+     "reaccion_y_n": {
+      "title": "Reaccion Y N",
+      "type": "number"
+     },
+     "rendimiento": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Potencia / potencia cinética del chorro; solo si se mueve",
+      "title": "Rendimiento"
+     },
+     "residuo_energia": {
+      "title": "Residuo Energia",
+      "type": "number"
+     },
+     "salidas": {
+      "items": {
+       "$ref": "#/components/schemas/SalidaChorro"
+      },
+      "title": "Salidas",
+      "type": "array"
+     },
+     "velocidad_relativa_m_s": {
+      "title": "Velocidad Relativa M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "velocidad_relativa_m_s",
+     "caudal_chorro_m3_s",
+     "caudal_masico_interceptado_kg_s",
+     "salidas",
+     "fuerza_sobre_solido_x_n",
+     "fuerza_sobre_solido_y_n",
+     "fuerza_sobre_solido_n",
+     "reaccion_x_n",
+     "reaccion_y_n",
+     "potencia_w",
+     "potencia_disipada_w",
+     "residuo_energia",
+     "pasos"
+    ],
+    "title": "ResultadoChorro",
+    "type": "object"
+   },
+   "ResultadoChorroMotor": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ResultadoChorro"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoChorroMotor",
+    "type": "object"
+   },
    "ResultadoCierreAngular": {
     "properties": {
      "advertencias": {
@@ -28039,12 +28671,21 @@
       "title": "Presiones Pa",
       "type": "array"
      },
+     "referencia": {
+      "enum": [
+       "absoluta",
+       "manometrica"
+      ],
+      "title": "Referencia",
+      "type": "string"
+     },
      "residuo_pa": {
       "title": "Residuo Pa",
       "type": "number"
      }
     },
     "required": [
+     "referencia",
      "presiones_pa",
      "presion_b_pa",
      "presion_a_recalculada_pa",
@@ -30493,6 +31134,17 @@
    "ResultadoSimilitud": {
     "additionalProperties": false,
     "properties": {
+     "efectos_viscosos": {
+      "description": "La igualdad de Froude es matemática; esto dice si la fricción se puede transferir (#1339)",
+      "enum": [
+       "a_escala",
+       "criterio_declarado_cumple",
+       "criterio_declarado_no_cumple",
+       "no_evaluados"
+      ],
+      "title": "Efectos Viscosos",
+      "type": "string"
+     },
      "escala_caudal": {
       "title": "Escala Caudal",
       "type": "number"
@@ -30537,6 +31189,11 @@
       "title": "Pasos",
       "type": "array"
      },
+     "razon_reynolds": {
+      "description": "Re modelo / Re prototipo; 1 solo si la viscosidad queda a escala",
+      "title": "Razon Reynolds",
+      "type": "number"
+     },
      "residuo_relativo": {
       "title": "Residuo Relativo",
       "type": "number"
@@ -30552,6 +31209,29 @@
      "velocidad_modelo_m_s": {
       "title": "Velocidad Modelo M S",
       "type": "number"
+     },
+     "weber_modelo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weber Modelo"
+     },
+     "weber_prototipo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "ρV²L/σ",
+      "title": "Weber Prototipo"
      }
     },
     "required": [
@@ -30567,6 +31247,8 @@
      "froude_modelo",
      "reynolds_prototipo",
      "reynolds_modelo",
+     "razon_reynolds",
+     "efectos_viscosos",
      "residuo_relativo",
      "pasos"
     ],
@@ -32316,6 +32998,40 @@
      "q_lpm"
     ],
     "title": "RociadorOut",
+    "type": "object"
+   },
+   "SalidaChorro": {
+    "additionalProperties": false,
+    "properties": {
+     "caudal_masico_kg_s": {
+      "title": "Caudal Masico Kg S",
+      "type": "number"
+     },
+     "velocidad_absoluta_x_m_s": {
+      "title": "Velocidad Absoluta X M S",
+      "type": "number"
+     },
+     "velocidad_absoluta_y_m_s": {
+      "title": "Velocidad Absoluta Y M S",
+      "type": "number"
+     },
+     "velocidad_relativa_x_m_s": {
+      "title": "Velocidad Relativa X M S",
+      "type": "number"
+     },
+     "velocidad_relativa_y_m_s": {
+      "title": "Velocidad Relativa Y M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "caudal_masico_kg_s",
+     "velocidad_relativa_x_m_s",
+     "velocidad_relativa_y_m_s",
+     "velocidad_absoluta_x_m_s",
+     "velocidad_absoluta_y_m_s"
+    ],
+    "title": "SalidaChorro",
     "type": "object"
    },
    "SalidaCurva": {
@@ -35363,6 +36079,99 @@
      "region"
     ],
     "title": "SolicitudCaudalRegional",
+    "type": "object"
+   },
+   "SolicitudChorro": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_desvio_grados": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 180.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Álabe: giro del chorro; 180 lo devuelve",
+      "title": "Angulo Desvio Grados"
+     },
+     "angulo_placa_grados": {
+      "anyOf": [
+       {
+        "maximum": 90.0,
+        "minimum": 5.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Entre el chorro y la placa; 90 = perpendicular",
+      "title": "Angulo Placa Grados"
+     },
+     "diametro_chorro_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 5.0,
+      "title": "Diametro Chorro M",
+      "type": "number"
+     },
+     "propiedades": {
+      "$ref": "#/components/schemas/PropiedadesFluido"
+     },
+     "relacion_velocidad_salida": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Álabe: k = w salida / w entrada",
+      "title": "Relacion Velocidad Salida"
+     },
+     "serie": {
+      "description": "true: rueda o serie de placas o álabes que recibe todo el caudal",
+      "title": "Serie",
+      "type": "boolean"
+     },
+     "solido": {
+      "enum": [
+       "placa",
+       "alabe"
+      ],
+      "title": "Solido",
+      "type": "string"
+     },
+     "velocidad_chorro_m_s": {
+      "description": "V absoluta, en +x",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Velocidad Chorro M S",
+      "type": "number"
+     },
+     "velocidad_solido_m_s": {
+      "description": "u en +x; 0 si está fijo",
+      "maximum": 1000.0,
+      "minimum": 0.0,
+      "title": "Velocidad Solido M S",
+      "type": "number"
+     }
+    },
+    "required": [
+     "propiedades",
+     "solido",
+     "diametro_chorro_m",
+     "velocidad_chorro_m_s",
+     "velocidad_solido_m_s",
+     "serie"
+    ],
+    "title": "SolicitudChorro",
     "type": "object"
    },
    "SolicitudCimentacionEdificio3D": {
@@ -39405,11 +40214,19 @@
       "type": "number"
      },
      "presion_a_pa": {
-      "description": "Manométrica o absoluta, la misma referencia en B",
       "maximum": 1000000000.0,
-      "minimum": -100000.0,
+      "minimum": -110000.0,
       "title": "Presion A Pa",
       "type": "number"
+     },
+     "referencia": {
+      "description": "De presion_a_pa y de todos los resultados. Absoluta: desde el vacío, nunca negativa (#1340)",
+      "enum": [
+       "absoluta",
+       "manometrica"
+      ],
+      "title": "Referencia",
+      "type": "string"
      },
      "tramos": {
       "items": {
@@ -39422,6 +40239,7 @@
      }
     },
     "required": [
+     "referencia",
      "presion_a_pa",
      "tramos",
      "gravedad_m_s2",
@@ -39523,6 +40341,26 @@
      "fuente_coeficiente"
     ],
     "title": "SolicitudMedidorPresion",
+    "type": "object"
+   },
+   "SolicitudMemoria": {
+    "additionalProperties": false,
+    "properties": {
+     "ingeniero": {
+      "$ref": "#/components/schemas/Ingeniero"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/DatosProyecto"
+     },
+     "modulos": {
+      "$ref": "#/components/schemas/ModulosMemoria",
+      "description": "Datos de entrada de cada módulo, los mismos de su endpoint"
+     }
+    },
+    "required": [
+     "modulos"
+    ],
+    "title": "SolicitudMemoria",
     "type": "object"
    },
    "SolicitudMetodoFuerzas": {
@@ -42701,6 +43539,19 @@
       "title": "Escala Longitud",
       "type": "number"
      },
+     "fuente_reynolds_minimo": {
+      "anyOf": [
+       {
+        "maxLength": 240,
+        "minLength": 5,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fuente Reynolds Minimo"
+     },
      "longitud_prototipo_m": {
       "description": "Longitud característica de Re y Fr",
       "exclusiveMinimum": 0.0,
@@ -42714,10 +43565,58 @@
      "propiedades_prototipo": {
       "$ref": "#/components/schemas/PropiedadesFluido"
      },
+     "que_longitud": {
+      "description": "Qué longitud es: tirante, radio hidráulico, diámetro… De ella dependen Re, Fr y We (#1339)",
+      "maxLength": 80,
+      "minLength": 3,
+      "title": "Que Longitud",
+      "type": "string"
+     },
+     "reynolds_minimo_modelo": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Criterio de independencia viscosa del ensayo, con esa misma longitud",
+      "title": "Reynolds Minimo Modelo"
+     },
      "superficie_libre": {
       "description": "true si hay ondas, vertederos o canales",
       "title": "Superficie Libre",
       "type": "boolean"
+     },
+     "tension_superficial_modelo_n_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tension Superficial Modelo N M"
+     },
+     "tension_superficial_prototipo_n_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Con la del modelo, da Weber",
+      "title": "Tension Superficial Prototipo N M"
      },
      "velocidad_prototipo_m_s": {
       "exclusiveMinimum": 0.0,
@@ -42733,7 +43632,8 @@
      "longitud_prototipo_m",
      "velocidad_prototipo_m_s",
      "propiedades_prototipo",
-     "propiedades_modelo"
+     "propiedades_modelo",
+     "que_longitud"
     ],
     "title": "SolicitudSimilitud",
     "type": "object"
@@ -50600,6 +51500,7 @@
         "type": "null"
        }
       ],
+      "description": "Pcr/P; None sin carga aplicada o con P = 0",
       "title": "Factor Seguridad"
      },
      "k": {
@@ -55936,15 +56837,13 @@
   },
   "/aquai/reporte/memoria": {
    "post": {
-    "description": "Body: {\"meta\": {...datos del proyecto...}, \"modulos\": {...resultados calculados...}, \"ingeniero\": {...}}\nVer packages/motor-aquai/src/pdf_memoria.py para el detalle de campos esperados.",
+    "description": "Recibe los DATOS DE ENTRADA de cada módulo (los mismos de su endpoint), los calcula con el motor y escribe la memoria.\nNo acepta resultados ya calculados: lo que imprime la memoria es siempre lo que da el motor con esas entradas (#1199).",
     "operationId": "endpoint_memoria_pdf_aquai_reporte_memoria_post",
     "requestBody": {
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
-        "title": "Payload",
-        "type": "object"
+        "$ref": "#/components/schemas/SolicitudMemoria"
        }
       }
      },
@@ -58097,6 +58996,47 @@
      }
     },
     "summary": "Grupos adimensionales por el teorema π, verificados con un cambio de unidades",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/fluidos/chorro": {
+   "post": {
+    "operationId": "endpoint_chorro_fluidos_chorro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudChorro"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoChorroMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza y potencia de un chorro libre sobre una placa o un álabe, fijos o móviles, verificadas por energía",
     "tags": [
      "Fluidos"
     ]
@@ -63696,15 +64636,13 @@
   },
   "/v1/aquai/reporte/memoria": {
    "post": {
-    "description": "Body: {\"meta\": {...datos del proyecto...}, \"modulos\": {...resultados calculados...}, \"ingeniero\": {...}}\nVer packages/motor-aquai/src/pdf_memoria.py para el detalle de campos esperados.",
+    "description": "Recibe los DATOS DE ENTRADA de cada módulo (los mismos de su endpoint), los calcula con el motor y escribe la memoria.\nNo acepta resultados ya calculados: lo que imprime la memoria es siempre lo que da el motor con esas entradas (#1199).",
     "operationId": "endpoint_memoria_pdf_v1_aquai_reporte_memoria_post",
     "requestBody": {
      "content": {
       "application/json": {
        "schema": {
-        "additionalProperties": true,
-        "title": "Payload",
-        "type": "object"
+        "$ref": "#/components/schemas/SolicitudMemoria"
        }
       }
      },
@@ -65857,6 +66795,47 @@
      }
     },
     "summary": "Grupos adimensionales por el teorema π, verificados con un cambio de unidades",
+    "tags": [
+     "Fluidos"
+    ]
+   }
+  },
+  "/v1/fluidos/chorro": {
+   "post": {
+    "operationId": "endpoint_chorro_v1_fluidos_chorro_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudChorro"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoChorroMotor"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fuerza y potencia de un chorro libre sobre una placa o un álabe, fijos o móviles, verificadas por energía",
     "tags": [
      "Fluidos"
     ]

@@ -4,7 +4,7 @@
 
 ## AquAI — acueducto y alcantarillado
 
-Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe de ariete, bombeo), hidrología con datos IDEAM, PTAP, PTAR, lagunas, tarifas CRA y verificación normativa.
+Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe de ariete, bombeo), hidrología por el método racional (con la curva IDF de la estación que declare el usuario; consulta aparte de estaciones y precipitación del IDEAM), PTAP, PTAR, lagunas, tarifas CRA y verificación normativa.
 
 | Ficha | |
 |---|---|
@@ -12,7 +12,7 @@ Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe
 | Normas y métodos | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA |
 | Endpoints | 19 (19 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 156 funciones en 7 archivos |
+| Pruebas del paquete | 168 funciones en 8 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | pendiente de re-verificar (ver `docs/registro_motores.json`) |
 
@@ -31,7 +31,7 @@ Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe
 | GET | `/aquai/hidrologia/estaciones-ideam` | — | EstacionesIdeamResponse | Estaciones IDEAM cercanas al proyecto (dato real de referencia) |
 | GET | `/aquai/hidrologia/precipitacion-ideam` | — | PrecipitacionIdeamResponse | Observaciones recientes de precipitación IDEAM (dato real, sin validar) |
 | POST | `/aquai/poblacion` | PoblacionRequest | PoblacionResponse | Proyección de población de diseño |
-| POST | `/aquai/reporte/memoria` | — | archivo application/pdf | Generar memoria de cálculo en PDF |
+| POST | `/aquai/reporte/memoria` | SolicitudMemoria | archivo application/pdf | Generar memoria de cálculo en PDF |
 | GET | `/aquai/salud` | — | SaludAquAI | Salud |
 | POST | `/aquai/saneamiento/lagunas` | SolicitudLagunas | ResultadoLagunas | Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330) |
 | POST | `/aquai/saneamiento/ptap` | PTAPRequest | ResultadoPTAP | Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`) |
@@ -44,7 +44,8 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 ### Límites conocidos
 
-- Los coeficientes IDF de ras2000_tablas.py no tienen fuente citable y se marcan como referencia no verificada (CLAUDE.md).
+- Las curvas IDF embebidas son ilustrativas, sin fuente citable: el resultado sale NO_DIMENSIONABLE. Con la curva de una estación, la procedencia la declara el usuario y StructAI no la comprueba (#1198).
+- Sin K1 y K2 de macromedición o justificados usa los topes del Art. 47 y lo declara escenario preliminar (#1222).
 
 ### Cómo correr las pruebas
 

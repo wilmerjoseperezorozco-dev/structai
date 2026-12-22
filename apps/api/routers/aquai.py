@@ -34,18 +34,6 @@ from pathlib import Path
 log = logging.getLogger(__name__)
 
 
-def _texto_sin_marcado(valor):
-    """ReportLab lee '<' y '&' dentro de un Paragraph como marcado (negrita, imágenes, enlaces). Los textos que llegan
-    en el cuerpo se escapan para que la memoria los imprima tal cual y nunca los interprete."""
-    if isinstance(valor, str):
-        return _escapar_xml(valor)
-    if isinstance(valor, dict):
-        return {(_escapar_xml(k) if isinstance(k, str) else k): _texto_sin_marcado(v) for k, v in valor.items()}
-    if isinstance(valor, list):
-        return [_texto_sin_marcado(v) for v in valor]
-    return valor
-
-
 def _borrar_temporal(ruta: str) -> None:
     try:
         os.remove(ruta)
@@ -55,7 +43,6 @@ def _borrar_temporal(ruta: str) -> None:
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
-from xml.sax.saxutils import escape as _escapar_xml
 
 # apps/api ya está en sys.path para cuando este módulo se importa (main.py lo
 # agrega antes de hacer `from routers.aquai import router`).
@@ -341,35 +328,32 @@ def endpoint_reporte_sui(request: Request, req: motor_aquai.ReporteSUIRequest, u
 @router.post("/reporte/memoria", response_class=FileResponse, summary="Generar memoria de cálculo en PDF",
              responses={200: {"content": {"application/pdf": {}}, "description": "Memoria de cálculo en PDF"}})
 @limiter.limit("20/minute")
-def endpoint_memoria_pdf(request: Request, payload: dict, user: AuthenticatedUser = Depends(get_current_user)):
+def endpoint_memoria_pdf(request: Request, req: motor_aquai.SolicitudMemoria, user: AuthenticatedUser = Depends(get_current_user)):
     """
-    Body: {"meta": {...datos del proyecto...}, "modulos": {...resultados calculados...}, "ingeniero": {...}}
-    Ver packages/motor-aquai/src/pdf_memoria.py para el detalle de campos esperados.
+    Recibe los DATOS DE ENTRADA de cada módulo (los mismos de su endpoint), los calcula con el motor y escribe la memoria.
+    No acepta resultados ya calculados: lo que imprime la memoria es siempre lo que da el motor con esas entradas (#1199).
     """
     ruta = None
     try:
-        meta = _texto_sin_marcado(payload.get("meta", {}))
-        modulos = _texto_sin_marcado(payload.get("modulos", {}))
-        ingeniero = _texto_sin_marcado(payload.get("ingeniero", {}))
-
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False, prefix="aquai_memoria_") as tmp:
             ruta = tmp.name
-
         motor_aquai_pdf = sys.modules.get("motor_aquai.pdf_memoria")
         if motor_aquai_pdf is None:
             import importlib
             motor_aquai_pdf = importlib.import_module("motor_aquai.pdf_memoria")
-
-        motor_aquai_pdf.generar_memoria_pdf(meta, modulos, ruta, ingeniero)
+        motor_aquai_pdf.generar_memoria_pdf(req, ruta)
 
         # Solo letras ASCII, dígitos, _ y - en el nombre: el municipio llega del cliente y va a una cabecera HTTP.
-        municipio = re.sub(r"[^A-Za-z0-9_-]+", "_", str(payload.get("meta", {}).get("municipio") or "proyecto"))[:60]
+        municipio = re.sub(r"[^A-Za-z0-9_-]+", "_", req.meta.municipio or "proyecto")[:60]
         nombre_archivo = f"AquAI_Memoria_{municipio}_{datetime.now().strftime('%Y%m%d')}.pdf"
         return FileResponse(
             path=ruta, media_type="application/pdf", filename=nombre_archivo,
             headers={"Content-Disposition": f'attachment; filename="{nombre_archivo}"'},
             background=BackgroundTask(_borrar_temporal, ruta),
         )
+    except ValueError as ex:                       # un módulo se abstuvo o sus datos no son válidos
+        _borrar_temporal(ruta)
+        raise HTTPException(status_code=422, detail=str(ex))
     except Exception as ex:
         if ruta:
             _borrar_temporal(ruta)
