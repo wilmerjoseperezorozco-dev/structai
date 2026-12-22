@@ -1,0 +1,31 @@
+name: Dato de campo (práctica de obra)
+description: Rendimientos, desperdicios, precios, errores frecuentes o prácticas regionales para validar StructAI.
+labels: ["area: datos-normativos"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por compartir tu experiencia. Se registra como **reportado** (no medido) con fecha y región, y sirve para formular hipótesis y validar los motores. **No incluyas** nombres de personas o empresas, direcciones, planos ni presupuestos completos: si tienes documentos, dilo aquí y se coordina su manejo privado con autorización escrita.
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo de dato
+      options: [Rendimiento de mano de obra, Desperdicio o reutilización de material, Precio o modalidad de pago, Error frecuente de ejecución, Práctica constructiva regional, Otro]
+    validations: { required: true }
+  - type: input
+    id: region
+    attributes: { label: Región o municipio, placeholder: "Atlántico / Barranquilla" }
+    validations: { required: true }
+  - type: textarea
+    id: dato
+    attributes: { label: El dato, description: "Valores con unidad (kg/día, COP/kg, %, usos), condiciones (cuadrilla, tipo de obra, material) y de qué depende." }
+    validations: { required: true }
+  - type: dropdown
+    id: base
+    attributes:
+      label: ¿En qué se basa?
+      options: [Experiencia propia en obra, Medición propia (planilla o registro), Presupuesto o cotización, Documento publicado (cítalo abajo)]
+    validations: { required: true }
+  - type: textarea
+    id: fuente
+    attributes: { label: Fuente o contexto adicional, description: "Si es un documento publicado, la cita completa. Solo números con cita: no pegues texto con derechos de autor." }

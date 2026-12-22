@@ -1,6 +1,51 @@
-# Convenciones de este repositorio
+# Cómo participar y convenciones de este repositorio
 
-Documento vivo — refleja cómo se trabaja realmente en `construdata`/StructAI, no un ideal aspiracional. Si algo aquí deja de ser cierto, se corrige aquí primero.
+Documento vivo: refleja cómo se trabaja realmente en `construdata`/StructAI, no un ideal. Si algo aquí deja de ser cierto, se corrige aquí primero. Por encima de este documento están la [Constitución](CONSTITUCION.md) y el [Código de conducta](CODE_OF_CONDUCT.md).
+
+## Cómo participar
+
+### Formas de aportar (no todas requieren programar)
+
+| Aporte | Para quién | Dónde |
+|---|---|---|
+| Reportar un error de norma, cálculo o precio | Cualquier persona que use StructAI | Plantillas de issue "Error normativo" y "Error de cálculo" |
+| Aportar conocimiento de obra (rendimientos, desperdicios, errores frecuentes, prácticas regionales) | Ingenieros, residentes, maestros de obra | Plantilla "Dato de campo" |
+| Proponer una pregunta de investigación | Estudiantes, docentes, semilleros | Plantilla "Propuesta de investigación (preregistro)" |
+| Etiquetar o validar a ciegas | Ingenieros y estudiantes con criterio técnico | Tablero de validación (#532) |
+| Revisión técnica independiente de un motor o de la extracción normativa | Ingenieros con experiencia en el área | [Colaboración institucional](docs/contacto-institucional.md) |
+| Código, pruebas, documentación | Programadores | Pull request (pasos abajo) |
+
+### Pasos para un pull request
+
+1. **Busca o abre un issue antes de programar.** Si el cambio toca un cálculo o una medición, el issue lleva la referencia (norma, numeral o ejemplo publicado). Si es una hipótesis, lleva también su preregistro.
+2. **Haz un fork y crea una rama desde `master`** con un nombre descriptivo (`fix/viga-cortante-c11`, `docs/guia-etiquetado`).
+3. **Programa con las reglas de [`docs/PROTOCOLO_CALIDAD.md`](docs/PROTOCOLO_CALIDAD.md):**
+   - pruebas contra una referencia independiente;
+   - nunca adivinar un dato faltante;
+   - toda entrada con frontera;
+   - salida tipada.
+4. **Corre las pruebas** del paquete que tocaste y los `--verificar` de los documentos generados (sección "Desarrollo local" del README).
+5. **Abre el pull request** con la plantilla:
+   - título convencional (`tipo(scope): descripción`, ≤ 120 caracteres);
+   - `Closes #N` o `Refs #N`;
+   - marca con honestidad las casillas que apliquen.
+6. **Espera el CI y la revisión.** Solo el titular mergea, por squash.
+
+### Términos de las contribuciones
+
+Este repositorio **no es de código abierto**: su código es propiedad del titular ([`LICENSE`](LICENSE)). Para incorporar una contribución externa hacen falta términos escritos que cedan o licencien esa contribución. **El titular aún no ha definido esos términos.** Mientras tanto:
+
+- los pull requests externos se reciben como **propuesta** y se discuten, pero **no se mergean**;
+- los reportes, datos de campo y validaciones se agradecen y se citan en el issue. No se publican datos personales, salvo que la persona pida ser nombrada.
+
+### Lo que nunca debe ir en un aporte
+
+- Secretos, claves o archivos `.env`.
+- Datos personales, presupuestos, planos o memorias de terceros sin autorización escrita.
+- Texto de la NSR-10, de las NTC o de documentos con derechos de autor; solo números, ecuaciones y la referencia al numeral.
+- Nombres de empresas o marcas en comparaciones o rankings.
+
+# Convenciones técnicas
 
 ## Commits
 
