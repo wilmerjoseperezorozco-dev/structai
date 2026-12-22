@@ -73,15 +73,13 @@ def cable_contrato(s) -> ResultadoCable:
 def seccion_contrato(s: SolicitudSeccion) -> ResultadoSeccion:
     v = secciones.resolver(s)
     adv = []
-    if any(p.hueco for p in s.partes):
-        adv.append("El motor no comprueba que cada hueco quede dentro de una parte sólida ni que las partes no se "
-                   "superpongan: un traslape se cuenta dos veces.")
     return ResultadoSeccion(valor=v, unidad_si="longitudes en m, áreas en m², inercias en m⁴, módulos en m³",
                             ecuacion="x̄ = ΣAx/ΣA; Ix = Σ(Ix,i + Ai·dy,i²); I1,2 = (Ix+Iy)/2 ± √(((Ix−Iy)/2)² + Ixy²)",
                             referencia_normativa=_REF,
                             supuestos=["Sección bruta, homogénea; para concreto agrietado o secciones compuestas de "
                                        "materiales distintos hace falta la sección transformada (#1239).",
-                                       "Polígonos simples (sin autointersección)."],
+                                       "Los huecos quedan dentro de los sólidos y las partes no se superponen: el motor lo comprueba; "
+                                       "pueden tocarse."],
                             en_borde_dominio=False, advertencias=adv)
 
 

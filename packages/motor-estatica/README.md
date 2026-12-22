@@ -12,7 +12,7 @@ Primer eslabón de la mecánica (#1238): reacciones de cuerpos rígidos planos u
 | Normas y métodos | Estática de cuerpos rígidos (ΣF = 0, ΣM = 0, plano y espacio); método de las secciones y de los nudos (planos y espaciales); teorema general del cable; ejes paralelos; fricción de Coulomb |
 | Endpoints | 7 (7 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 56 funciones en 4 archivos |
+| Pruebas del paquete | 62 funciones en 5 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

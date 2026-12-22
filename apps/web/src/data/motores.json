@@ -426,7 +426,7 @@
    "endpoints": 7,
    "endpoints_con_salida_declarada": 7,
    "contrato_uniforme": true,
-   "pruebas": 56,
+   "pruebas": 62,
    "despliegue_verificado": false,
    "limites": [
     "Primer orden y cuerpos rígidos, sin material ni deformaciones; las hiperestáticas y los mecanismos se clasifican y se abstiene (hiperestáticas → /analisis).",
