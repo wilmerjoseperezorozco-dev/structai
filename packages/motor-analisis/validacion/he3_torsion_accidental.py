@@ -79,7 +79,7 @@ def edificio(N, L, k, v):
         prev = fila
     lado = xs[-1] + 2 * v
     w = h6.D_KPA * lado**2                              # masa sísmica = carga muerta sobre toda la losa
-    pisos = [Piso(f"P{i + 1}", h6.H, lado, lado, w) for i in range(N)]
+    pisos = [Piso(f"P{i + 1}", h6.H, lado, lado, w, w) for i in range(N)]
     return Portico3D(nodos, els, apoyos, dia), pisos
 
 

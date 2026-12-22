@@ -121,6 +121,20 @@ def test_cubierta():
     assert v.carga_viva_cubierta_kn_m2 == 5.0 and len(v.coeficientes_reduccion_pisos) == 6
 
 
+def test_nota_1_tambien_en_jardin_o_reuniones():
+    """#796: los 5,0 kN/m² de la tabla son un piso; manda la mayor viva usada en el resto (12,0 en almacenamiento pesado)."""
+    jardin = "jardin_o_reuniones"
+    assert carga_viva_cubierta(jardin, ["almacenamiento.pesado"]) == 12.0
+    assert carga_viva_cubierta(jardin, ["oficinas.oficinas"]) == 5.0
+    assert carga_viva_cubierta(jardin, ["oficinas.oficinas"], cargas_usadas=(7.5,)) == 7.5     # carga adoptada, no la mínima
+    assert carga_viva_cubierta(jardin, ["oficinas.oficinas", "almacenamiento.pesado"]) == 12.0
+    for liviana, w in (("inclinada_mas_15_grados_liviana", 0.35), ("inclinada_hasta_15_grados_liviana", 0.50)):
+        assert carga_viva_cubierta(liviana, ["almacenamiento.pesado"]) == w                    # excepción física de su fila
+    v = _v({**CASO_A, "carga_viva_esperada_kn_m2": 9.0,
+            "cubierta": dict(tipo=jardin, usos_resto_edificacion=["oficinas.oficinas"])})
+    assert v.carga_viva_cubierta_kn_m2 == 9.0
+
+
 def test_gobierna_1_4d_con_carga_muerta_alta():
     v = _v(dict(losa=dict(tipo="declarada", peso_kn_m2=15, fuente="caso de prueba"),
                 uso="residencial.cuartos_privados_y_corredores"))
