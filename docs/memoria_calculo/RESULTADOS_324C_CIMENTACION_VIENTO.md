@@ -1,5 +1,7 @@
 # Resultados #324-C: cimentación de los edificios que se redimensionan por viento
 
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 - **Prerregistro:** [`PRERREGISTRO_324C_CIMENTACION_VIENTO.md`](PRERREGISTRO_324C_CIMENTACION_VIENTO.md), publicado en #324 antes de correr.
 - **Corrida:** 22 diseños × 3 estratos de q_adm, 0 errores, 0 zapatas sin solución, 28 s.
 

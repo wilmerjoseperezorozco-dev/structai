@@ -57,6 +57,11 @@ def pesos_nivel_kn(luces_m, alturas_piso_m, nx: int, carga_muerta_kn_m: float, c
     return np.stack(pesos, axis=-1)
 
 
+def peso_base_kn(altura_primer_piso_m: float, nx: int, columna_mm) -> float:
+    """Mitad inferior de las columnas del primer piso: pesa y carga la base, pero no pertenece a ningún nivel (A.4.3, #1352)."""
+    return 0.5 * PESO_UNIT_KN_M3 * columna_mm[0] / 1000 * columna_mm[1] / 1000 * altura_primer_piso_m * nx
+
+
 def alturas_nivel_m(alturas_piso_m) -> tuple[float, ...]:
     acc, out = 0.0, []
     for hp in alturas_piso_m:
@@ -65,24 +70,24 @@ def alturas_nivel_m(alturas_piso_m) -> tuple[float, ...]:
     return tuple(out)
 
 
-def fuerzas_escalar(ctx: ContextoSismico, pesos: tuple[float, ...], alturas: tuple[float, ...]):
+def fuerzas_escalar(ctx: ContextoSismico, pesos: tuple[float, ...], alturas: tuple[float, ...], peso_base: float):
     """Referencia escalar (módulo cortante_basal) → CortanteBasal."""
     return _cb.cortante_basal(aa=ctx.aa, av=ctx.av, perfil=ctx.perfil, capacidad=ctx.capacidad,
-                              pesos_nivel_kn=pesos, alturas_nivel_m=alturas, grupo_uso=ctx.grupo_uso,
+                              pesos_nivel_kn=pesos, alturas_nivel_m=alturas, grupo_uso=ctx.grupo_uso, peso_base_kn=peso_base,
                               phi_a=ctx.phi_a, phi_p=ctx.phi_p, phi_r=ctx.phi_r)
 
 
 def parametros_espectro(ctx: ContextoSismico, alturas: tuple[float, ...]) -> dict:
     """Constantes que no dependen de la sección (Fa, Fv, T, Sa, k, R) para la versión vectorizada."""
-    ref = fuerzas_escalar(ctx, tuple(1.0 for _ in alturas), alturas)
+    ref = fuerzas_escalar(ctx, tuple(1.0 for _ in alturas), alturas, 0.0)      # solo se leen T, Sa, k y R
     return {"sa": ref.sa, "sa_deriva": ref.sa_deriva, "k": ref.k, "r": ref.r, "T": ref.T, "cu_ta": ref.cu_ta,
             "fa": ref.fa, "fv": ref.fv, "I": ref.I, "tc": ref.tc, "tl": ref.tl}
 
 
-def fuerzas_vectorizadas(par: dict, pesos: np.ndarray, alturas: tuple[float, ...]) -> np.ndarray:
+def fuerzas_vectorizadas(par: dict, pesos: np.ndarray, alturas: tuple[float, ...], peso_base: float) -> np.ndarray:
     """E de diseño por nivel (Fs/R) para muchos pesos a la vez. pesos: (N, n_niveles). Devuelve (N, n_niveles)."""
     h = np.asarray(alturas, dtype=float) ** par["k"]
-    vs = par["sa"] * pesos.sum(axis=1, keepdims=True)
+    vs = par["sa"] * (pesos.sum(axis=1, keepdims=True) + peso_base)
     reparto = pesos * h / (pesos * h).sum(axis=1, keepdims=True)
     return vs * reparto / par["r"]
 

@@ -34283,7 +34283,13 @@
       "type": "number"
      },
      "W_kn": {
+      "description": "Masa total de la edificación (A.4.3): niveles más la mitad inferior de las columnas del primer piso",
       "title": "W Kn",
+      "type": "number"
+     },
+     "W_niveles_kn": {
+      "description": "Suma de los pesos de los niveles",
+      "title": "W Niveles Kn",
       "type": "number"
      },
      "fa": {
@@ -34316,6 +34322,7 @@
      "CuTa_s",
      "R",
      "W_kn",
+     "W_niveles_kn",
      "periodos_modales_s",
      "x",
      "y"

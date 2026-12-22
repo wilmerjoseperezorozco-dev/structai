@@ -288,7 +288,8 @@ def _basal_escalar(p: ProyectoPortico, ctx, b: float, h: float):
     nx = len(p.luces_m) + 1
     pesos = tuple(float(x) for x in _sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, p.carga_muerta_kn_m, p.columna_mm, b, h,
                                                        viva_sismica_kn_m(p)))
-    return _sp.fuerzas_escalar(ctx, pesos, _sp.alturas_nivel_m(p.alturas_piso_m)), pesos
+    base = _sp.peso_base_kn(p.alturas_piso_m[0], nx, p.columna_mm)
+    return _sp.fuerzas_escalar(ctx, pesos, _sp.alturas_nivel_m(p.alturas_piso_m), base), pesos
 
 
 def _ux_niveles(res, nid, nx: int, ny: int) -> list[float]:
@@ -350,7 +351,7 @@ def _lote_vectorizado(p: ProyectoPortico, ctx, b_all: np.ndarray, h_all: np.ndar
         pesos = _sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, nx, p.carga_muerta_kn_m, p.columna_mm, b_all, h_all,
                                    viva_sismica_kn_m(p))
         par = _sp.parametros_espectro(ctx, alt_niv)
-        fuerzas = _sp.fuerzas_vectorizadas(par, pesos, alt_niv)
+        fuerzas = _sp.fuerzas_vectorizadas(par, pesos, alt_niv, _sp.peso_base_kn(p.alturas_piso_m[0], nx, p.columna_mm))
         r_deriva = par["r"] * par["sa_deriva"] / par["sa"]
     elif p.fuerzas_laterales_kn:
         fuerzas = np.broadcast_to(np.asarray(p.fuerzas_laterales_kn, dtype=float), (N, n_lev)).copy()
