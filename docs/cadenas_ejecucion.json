@@ -1461,7 +1461,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1100",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1104",
      "norma": true
     },
     {
@@ -1471,7 +1471,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1104",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1108",
      "norma": true
     },
     {
@@ -1481,7 +1481,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1107",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1111",
      "norma": true
     },
     {
@@ -1491,7 +1491,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1113",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1117",
      "norma": true
     },
     {
@@ -1501,7 +1501,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1114",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1118",
      "norma": true
     },
     {
@@ -1511,7 +1511,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1115",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1119",
      "norma": true
     },
     {
@@ -1521,7 +1521,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1116",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1120",
      "norma": true
     },
     {
@@ -1531,7 +1531,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1117",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1121",
      "norma": true
     },
     {
@@ -1541,7 +1541,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:541",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:545",
      "norma": true
     },
     {
@@ -1551,7 +1551,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:543",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:547",
      "norma": true
     },
     {
@@ -1561,7 +1561,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:544",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:548",
      "norma": true
     },
     {
@@ -1571,7 +1571,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:550",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:554",
      "norma": true
     },
     {
@@ -1581,7 +1581,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:577",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:581",
      "norma": true
     },
     {
@@ -1591,7 +1591,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:597",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:601",
      "norma": true
     },
     {
@@ -1601,7 +1601,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:607",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:611",
      "norma": true
     },
     {
@@ -1611,7 +1611,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1133",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1137",
      "norma": true
     },
     {
@@ -1621,7 +1621,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1150",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1154",
      "norma": true
     },
     {
@@ -1631,7 +1631,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:755",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:759",
      "norma": true
     },
     {
@@ -1641,7 +1641,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1153",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1157",
      "norma": true
     },
     {
@@ -1651,7 +1651,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:906",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:910",
      "norma": true
     },
     {
@@ -1661,7 +1661,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:912",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:916",
      "norma": true
     },
     {
@@ -1671,7 +1671,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:924",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:928",
      "norma": true
     },
     {
@@ -1681,7 +1681,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:931",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:935",
      "norma": true
     },
     {
@@ -1691,7 +1691,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:931",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:935",
      "norma": true
     },
     {
@@ -1701,7 +1701,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:932",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:936",
      "norma": true
     },
     {
@@ -1711,7 +1711,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:932",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:936",
      "norma": true
     },
     {
@@ -1721,7 +1721,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:941",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:945",
      "norma": true
     },
     {
@@ -1731,7 +1731,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:906",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:910",
      "norma": true
     },
     {
@@ -1741,7 +1741,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:912",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:916",
      "norma": true
     },
     {
@@ -1751,7 +1751,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:924",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:928",
      "norma": true
     },
     {
@@ -1761,7 +1761,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:931",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:935",
      "norma": true
     },
     {
@@ -1771,7 +1771,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:931",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:935",
      "norma": true
     },
     {
@@ -1781,7 +1781,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:932",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:936",
      "norma": true
     },
     {
@@ -1791,7 +1791,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:932",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:936",
      "norma": true
     },
     {
@@ -1801,7 +1801,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:941",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:945",
      "norma": true
     },
     {
@@ -1811,7 +1811,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:786",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:790",
      "norma": true
     },
     {
@@ -1821,7 +1821,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:787",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:791",
      "norma": true
     },
     {
@@ -1831,47 +1831,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:788",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_costo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1168",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:786",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos_confinamiento",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:787",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/cantidades_costo.py::cantidades_viga",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:788",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:792",
      "norma": true
     },
     {
@@ -1885,27 +1845,57 @@
      "norma": true
     },
     {
+     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:790",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos_confinamiento",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:791",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/cantidades_costo.py::cantidades_viga",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:792",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_costo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1176",
+     "norma": true
+    },
+    {
      "paso": "packages/orquestador/src/diseno_edificio_3d.py::lados_columna",
      "tipo": "motor",
      "tipos": [
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1178",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1182",
      "norma": true
     },
     {
      "paso": "packages/orquestador/src/diseno_edificio_3d.py::_klu",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1042",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::lados_columna",
      "tipo": "motor",
      "tipos": [
       "motor"
@@ -1915,13 +1905,23 @@
      "norma": true
     },
     {
+     "paso": "packages/orquestador/src/diseno_edificio_3d.py::lados_columna",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1050",
+     "norma": true
+    },
+    {
      "paso": "packages/orquestador/src/diseno_edificio_3d.py::_klu",
      "tipo": "motor",
      "tipos": [
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1052",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1056",
      "norma": true
     },
     {
@@ -1931,7 +1931,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:793",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:797",
      "norma": true
     },
     {
@@ -1941,7 +1941,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:795",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:799",
      "norma": true
     },
     {
@@ -1951,7 +1951,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:808",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:812",
      "norma": true
     },
     {
@@ -1961,7 +1961,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:809",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:813",
      "norma": true
     },
     {
@@ -1971,7 +1971,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:833",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:837",
      "norma": true
     },
     {
@@ -1981,7 +1981,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1201",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1205",
      "norma": true
     },
     {
@@ -1992,7 +1992,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1211",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1215",
      "norma": true
     },
     {
@@ -2003,7 +2003,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1213",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1217",
      "norma": true
     },
     {
@@ -2014,7 +2014,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1082",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1086",
      "norma": true
     },
     {
@@ -2024,7 +2024,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1084",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1088",
      "norma": true
     },
     {
@@ -2034,7 +2034,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1088",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1092",
      "norma": true
     },
     {
@@ -2044,7 +2044,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1220",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1224",
      "norma": true
     },
     {
@@ -2054,7 +2054,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:853",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:857",
      "norma": true
     },
     {
@@ -2064,7 +2064,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:860",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:864",
      "norma": true
     },
     {
@@ -2074,7 +2074,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:863",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:867",
      "norma": true
     },
     {
@@ -2084,7 +2084,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:874",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:878",
      "norma": true
     },
     {
@@ -2094,7 +2094,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1226",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1230",
      "norma": true
     },
     {
@@ -2104,7 +2104,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1237",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1241",
      "norma": true
     },
     {
@@ -2114,7 +2114,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:853",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:857",
      "norma": true
     },
     {
@@ -2124,7 +2124,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:860",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:864",
      "norma": true
     },
     {
@@ -2134,7 +2134,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:863",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:867",
      "norma": true
     },
     {
@@ -2144,7 +2144,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:874",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:878",
      "norma": true
     },
     {
@@ -2154,7 +2154,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1245",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1249",
      "norma": true
     },
     {
@@ -2165,7 +2165,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1247",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1251",
      "norma": true
     },
     {
@@ -2175,7 +2175,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1250",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1254",
      "norma": true
     },
     {
@@ -2185,7 +2185,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1309",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1313",
      "norma": true
     },
     {
@@ -2195,7 +2195,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1419",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1423",
      "norma": true
     },
     {
@@ -2205,7 +2205,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1463",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1467",
      "norma": true
     },
     {
@@ -3146,7 +3146,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:541",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:545",
      "norma": true
     },
     {
@@ -3156,7 +3156,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:543",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:547",
      "norma": true
     },
     {
@@ -3166,7 +3166,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:544",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:548",
      "norma": true
     },
     {
@@ -3176,7 +3176,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:550",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:554",
      "norma": true
     },
     {
@@ -3186,7 +3186,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:577",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:581",
      "norma": true
     },
     {
@@ -3196,7 +3196,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:597",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:601",
      "norma": true
     },
     {
@@ -3206,7 +3206,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:607",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:611",
      "norma": true
     },
     {
@@ -14345,7 +14345,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1100",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1104",
      "norma": true
     },
     {
@@ -14355,7 +14355,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1104",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1108",
      "norma": true
     },
     {
@@ -14365,7 +14365,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1107",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1111",
      "norma": true
     },
     {
@@ -14375,7 +14375,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1113",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1117",
      "norma": true
     },
     {
@@ -14385,7 +14385,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1114",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1118",
      "norma": true
     },
     {
@@ -14395,7 +14395,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1115",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1119",
      "norma": true
     },
     {
@@ -14405,7 +14405,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1116",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1120",
      "norma": true
     },
     {
@@ -14415,7 +14415,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1117",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1121",
      "norma": true
     },
     {
@@ -14425,7 +14425,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:541",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:545",
      "norma": true
     },
     {
@@ -14435,7 +14435,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:543",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:547",
      "norma": true
     },
     {
@@ -14445,7 +14445,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:544",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:548",
      "norma": true
     },
     {
@@ -14455,7 +14455,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:550",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:554",
      "norma": true
     },
     {
@@ -14465,7 +14465,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:577",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:581",
      "norma": true
     },
     {
@@ -14475,7 +14475,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:597",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:601",
      "norma": true
     },
     {
@@ -14485,7 +14485,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:607",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:611",
      "norma": true
     },
     {
@@ -14495,7 +14495,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1133",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1137",
      "norma": true
     },
     {
@@ -14505,7 +14505,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1150",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1154",
      "norma": true
     },
     {
@@ -14515,7 +14515,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:755",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:759",
      "norma": true
     },
     {
@@ -14525,7 +14525,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1153",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1157",
      "norma": true
     },
     {
@@ -14535,7 +14535,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:906",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:910",
      "norma": true
     },
     {
@@ -14545,7 +14545,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:912",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:916",
      "norma": true
     },
     {
@@ -14555,7 +14555,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:924",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:928",
      "norma": true
     },
     {
@@ -14565,7 +14565,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:931",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:935",
      "norma": true
     },
     {
@@ -14575,7 +14575,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:931",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:935",
      "norma": true
     },
     {
@@ -14585,7 +14585,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:932",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:936",
      "norma": true
     },
     {
@@ -14595,7 +14595,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:932",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:936",
      "norma": true
     },
     {
@@ -14605,7 +14605,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:941",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:945",
      "norma": true
     },
     {
@@ -14615,7 +14615,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:906",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:910",
      "norma": true
     },
     {
@@ -14625,7 +14625,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:912",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:916",
      "norma": true
     },
     {
@@ -14635,7 +14635,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:924",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:928",
      "norma": true
     },
     {
@@ -14645,7 +14645,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:931",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:935",
      "norma": true
     },
     {
@@ -14655,7 +14655,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:931",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:935",
      "norma": true
     },
     {
@@ -14665,7 +14665,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:932",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:936",
      "norma": true
     },
     {
@@ -14675,7 +14675,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:932",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:936",
      "norma": true
     },
     {
@@ -14685,7 +14685,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:941",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:945",
      "norma": true
     },
     {
@@ -14695,7 +14695,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:786",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:790",
      "norma": true
     },
     {
@@ -14705,7 +14705,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:787",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:791",
      "norma": true
     },
     {
@@ -14715,47 +14715,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:788",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_costo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1168",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:786",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos_confinamiento",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:787",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/cantidades_costo.py::cantidades_viga",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:788",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:792",
      "norma": true
     },
     {
@@ -14769,27 +14729,57 @@
      "norma": true
     },
     {
+     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:790",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos_confinamiento",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:791",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/cantidades_costo.py::cantidades_viga",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:792",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_costo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1176",
+     "norma": true
+    },
+    {
      "paso": "packages/orquestador/src/diseno_edificio_3d.py::lados_columna",
      "tipo": "motor",
      "tipos": [
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1178",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1182",
      "norma": true
     },
     {
      "paso": "packages/orquestador/src/diseno_edificio_3d.py::_klu",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1042",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::lados_columna",
      "tipo": "motor",
      "tipos": [
       "motor"
@@ -14799,13 +14789,23 @@
      "norma": true
     },
     {
+     "paso": "packages/orquestador/src/diseno_edificio_3d.py::lados_columna",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1050",
+     "norma": true
+    },
+    {
      "paso": "packages/orquestador/src/diseno_edificio_3d.py::_klu",
      "tipo": "motor",
      "tipos": [
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1052",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1056",
      "norma": true
     },
     {
@@ -14815,7 +14815,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:793",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:797",
      "norma": true
     },
     {
@@ -14825,7 +14825,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:795",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:799",
      "norma": true
     },
     {
@@ -14835,7 +14835,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:808",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:812",
      "norma": true
     },
     {
@@ -14845,7 +14845,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:809",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:813",
      "norma": true
     },
     {
@@ -14855,7 +14855,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:833",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:837",
      "norma": true
     },
     {
@@ -14865,7 +14865,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1201",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1205",
      "norma": true
     },
     {
@@ -14876,7 +14876,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1211",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1215",
      "norma": true
     },
     {
@@ -14887,7 +14887,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1213",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1217",
      "norma": true
     },
     {
@@ -14898,7 +14898,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1082",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1086",
      "norma": true
     },
     {
@@ -14908,7 +14908,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1084",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1088",
      "norma": true
     },
     {
@@ -14918,7 +14918,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1088",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1092",
      "norma": true
     },
     {
@@ -14928,7 +14928,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1220",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1224",
      "norma": true
     },
     {
@@ -14938,7 +14938,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:853",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:857",
      "norma": true
     },
     {
@@ -14948,7 +14948,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:860",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:864",
      "norma": true
     },
     {
@@ -14958,7 +14958,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:863",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:867",
      "norma": true
     },
     {
@@ -14968,7 +14968,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:874",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:878",
      "norma": true
     },
     {
@@ -14978,7 +14978,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1226",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1230",
      "norma": true
     },
     {
@@ -14988,7 +14988,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1237",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1241",
      "norma": true
     },
     {
@@ -14998,7 +14998,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:853",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:857",
      "norma": true
     },
     {
@@ -15008,7 +15008,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:860",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:864",
      "norma": true
     },
     {
@@ -15018,7 +15018,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:863",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:867",
      "norma": true
     },
     {
@@ -15028,7 +15028,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:874",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:878",
      "norma": true
     },
     {
@@ -15038,7 +15038,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1245",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1249",
      "norma": true
     },
     {
@@ -15049,7 +15049,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1247",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1251",
      "norma": true
     },
     {
@@ -15059,7 +15059,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1250",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1254",
      "norma": true
     },
     {
@@ -15069,7 +15069,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1309",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1313",
      "norma": true
     },
     {
@@ -15079,7 +15079,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1419",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1423",
      "norma": true
     },
     {
@@ -15089,7 +15089,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1463",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1467",
      "norma": true
     },
     {
@@ -15255,7 +15255,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1100",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1104",
      "norma": true
     },
     {
@@ -15265,7 +15265,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1104",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1108",
      "norma": true
     },
     {
@@ -15275,7 +15275,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1107",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1111",
      "norma": true
     },
     {
@@ -15285,7 +15285,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1113",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1117",
      "norma": true
     },
     {
@@ -15295,7 +15295,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1114",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1118",
      "norma": true
     },
     {
@@ -15305,7 +15305,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1115",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1119",
      "norma": true
     },
     {
@@ -15315,7 +15315,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1116",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1120",
      "norma": true
     },
     {
@@ -15325,7 +15325,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1117",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1121",
      "norma": true
     },
     {
@@ -15335,7 +15335,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:541",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:545",
      "norma": true
     },
     {
@@ -15345,7 +15345,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:543",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:547",
      "norma": true
     },
     {
@@ -15355,7 +15355,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:544",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:548",
      "norma": true
     },
     {
@@ -15365,7 +15365,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:550",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:554",
      "norma": true
     },
     {
@@ -15375,7 +15375,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:577",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:581",
      "norma": true
     },
     {
@@ -15385,7 +15385,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:597",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:601",
      "norma": true
     },
     {
@@ -15395,7 +15395,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:607",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:611",
      "norma": true
     },
     {
@@ -15405,7 +15405,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1133",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1137",
      "norma": true
     },
     {
@@ -15415,7 +15415,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1150",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1154",
      "norma": true
     },
     {
@@ -15425,7 +15425,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:755",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:759",
      "norma": true
     },
     {
@@ -15435,7 +15435,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1153",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1157",
      "norma": true
     },
     {
@@ -15445,7 +15445,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:906",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:910",
      "norma": true
     },
     {
@@ -15455,7 +15455,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:912",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:916",
      "norma": true
     },
     {
@@ -15465,7 +15465,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:924",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:928",
      "norma": true
     },
     {
@@ -15475,7 +15475,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:931",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:935",
      "norma": true
     },
     {
@@ -15485,7 +15485,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:931",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:935",
      "norma": true
     },
     {
@@ -15495,7 +15495,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:932",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:936",
      "norma": true
     },
     {
@@ -15505,7 +15505,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:932",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:936",
      "norma": true
     },
     {
@@ -15515,7 +15515,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:941",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:945",
      "norma": true
     },
     {
@@ -15525,7 +15525,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:906",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:910",
      "norma": true
     },
     {
@@ -15535,7 +15535,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:912",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:916",
      "norma": true
     },
     {
@@ -15545,7 +15545,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:924",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:928",
      "norma": true
     },
     {
@@ -15555,7 +15555,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:931",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:935",
      "norma": true
     },
     {
@@ -15565,7 +15565,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:931",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:935",
      "norma": true
     },
     {
@@ -15575,7 +15575,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:932",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:936",
      "norma": true
     },
     {
@@ -15585,7 +15585,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:932",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:936",
      "norma": true
     },
     {
@@ -15595,7 +15595,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:941",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:945",
      "norma": true
     },
     {
@@ -15605,7 +15605,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:786",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:790",
      "norma": true
     },
     {
@@ -15615,7 +15615,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:787",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:791",
      "norma": true
     },
     {
@@ -15625,47 +15625,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:788",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_costo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1168",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:786",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos_confinamiento",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:787",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/cantidades_costo.py::cantidades_viga",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:788",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:792",
      "norma": true
     },
     {
@@ -15679,27 +15639,57 @@
      "norma": true
     },
     {
+     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:790",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/diseno_viga.py::contar_estribos_confinamiento",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:791",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/cantidades_costo.py::cantidades_viga",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:792",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_costo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1176",
+     "norma": true
+    },
+    {
      "paso": "packages/orquestador/src/diseno_edificio_3d.py::lados_columna",
      "tipo": "motor",
      "tipos": [
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1178",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1182",
      "norma": true
     },
     {
      "paso": "packages/orquestador/src/diseno_edificio_3d.py::_klu",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1042",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::lados_columna",
      "tipo": "motor",
      "tipos": [
       "motor"
@@ -15709,13 +15699,23 @@
      "norma": true
     },
     {
+     "paso": "packages/orquestador/src/diseno_edificio_3d.py::lados_columna",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1050",
+     "norma": true
+    },
+    {
      "paso": "packages/orquestador/src/diseno_edificio_3d.py::_klu",
      "tipo": "motor",
      "tipos": [
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1052",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1056",
      "norma": true
     },
     {
@@ -15725,7 +15725,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:793",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:797",
      "norma": true
     },
     {
@@ -15735,7 +15735,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:795",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:799",
      "norma": true
     },
     {
@@ -15745,7 +15745,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:808",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:812",
      "norma": true
     },
     {
@@ -15755,7 +15755,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:809",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:813",
      "norma": true
     },
     {
@@ -15765,7 +15765,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:833",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:837",
      "norma": true
     },
     {
@@ -15775,7 +15775,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1201",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1205",
      "norma": true
     },
     {
@@ -15786,7 +15786,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1211",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1215",
      "norma": true
     },
     {
@@ -15797,7 +15797,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1213",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1217",
      "norma": true
     },
     {
@@ -15808,7 +15808,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1082",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1086",
      "norma": true
     },
     {
@@ -15818,7 +15818,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1084",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1088",
      "norma": true
     },
     {
@@ -15828,7 +15828,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1088",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1092",
      "norma": true
     },
     {
@@ -15838,7 +15838,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1220",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1224",
      "norma": true
     },
     {
@@ -15848,7 +15848,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:853",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:857",
      "norma": true
     },
     {
@@ -15858,7 +15858,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:860",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:864",
      "norma": true
     },
     {
@@ -15868,7 +15868,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:863",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:867",
      "norma": true
     },
     {
@@ -15878,7 +15878,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:874",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:878",
      "norma": true
     },
     {
@@ -15888,7 +15888,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1226",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1230",
      "norma": true
     },
     {
@@ -15898,7 +15898,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1237",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1241",
      "norma": true
     },
     {
@@ -15908,7 +15908,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:853",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:857",
      "norma": true
     },
     {
@@ -15918,7 +15918,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:860",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:864",
      "norma": true
     },
     {
@@ -15928,7 +15928,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:863",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:867",
      "norma": true
     },
     {
@@ -15938,7 +15938,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:874",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:878",
      "norma": true
     },
     {
@@ -15948,7 +15948,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1245",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1249",
      "norma": true
     },
     {
@@ -15959,7 +15959,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1247",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1251",
      "norma": true
     },
     {
@@ -15969,7 +15969,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1250",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1254",
      "norma": true
     },
     {
@@ -15979,7 +15979,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1309",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1313",
      "norma": true
     },
     {
@@ -15989,7 +15989,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1419",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1423",
      "norma": true
     },
     {
@@ -15999,7 +15999,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1463",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1467",
      "norma": true
     },
     {
