@@ -140,8 +140,9 @@ openai_client = (
     OpenAI(api_key=_openai_api_key, timeout=20.0, max_retries=0)
     if _openai_api_key else None
 )
+AVISO_SIN_RESPALDO = ("OPENAI_API_KEY no configurada: la cadena es Groq -> OpenAI y falta el respaldo. Si Groq falla, el chat responde que la IA no está disponible.")
 if openai_client is None:
-    log.warning("OPENAI_API_KEY no configurada — sin tercer respaldo si Groq y NVIDIA fallan.")
+    log.warning(AVISO_SIN_RESPALDO)
 
 # Issue #53 (2026-09-17): GROQ_API_KEY es la MISMA en CI y en producción --
 # cada corrida de la batería de regresión de CI (~125 preguntas, cada una

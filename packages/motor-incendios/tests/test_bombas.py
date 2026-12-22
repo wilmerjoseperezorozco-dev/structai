@@ -35,8 +35,8 @@ def test_atmosfera_y_presion_de_vapor():
 
 def test_npsh_con_succion_positiva_a_2600_m():
     s = _succ()                                                             # agua 0,5 m sobre el eje
-    assert b.npsh_disponible_m(s, 1000) == pytest.approx(7.3731, abs=1e-3)
-    assert b.npsh_disponible_m(s, 1500) == pytest.approx(6.9175, abs=1e-3)
+    assert b.npsh_disponible_m(s, 1000) == pytest.approx(7.3725, abs=1e-3)
+    assert b.npsh_disponible_m(s, 1500) == pytest.approx(6.9163, abs=1e-3)
 
 
 def test_seleccion_de_la_principal_y_motor():
@@ -62,7 +62,7 @@ def test_tanque_subterraneo_con_succion_negativa():
     with pytest.raises(ValueError, match="succión negativa"):
         b.disenar(1100, 450, [B1], s, C, JK, HOLG)
     v = b.verificar_bomba(B1, 1100, 450, _succ(z_eje=0.0, admite=True), C)
-    assert v.npsha_m[1.5] == pytest.approx(3.4175, abs=1e-3) and not v.cumple   # 3,42 < 5,0 + 1,0
+    assert v.npsha_m[1.5] == pytest.approx(3.4163, abs=1e-3) and not v.cumple   # 3,42 < 5,0 + 1,0
 
 
 def test_la_altitud_decide_el_npsh():

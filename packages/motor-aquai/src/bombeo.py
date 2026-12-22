@@ -6,7 +6,7 @@ Curva del sistema:
   H_sistema = Hg + hf_succion + hf_descarga + hf_menores
 
 Pérdidas por fricción — Hazen-Williams (líneas a presión):
-  hf = 10.67 · L · Q^1.852 / (C^1.852 · D^4.87)
+  hf = 10.67 · L · Q^1.852 / (C^1.852 · D^4.871)
 
 Pérdidas menores (codos, válvulas):
   hf_menor = K · V² / (2g)   con K estimado por accesorios
@@ -33,6 +33,7 @@ import math
 from .schemas_hidraulica_avanzada import (
     BombeoRequest, BombeoResponse, MaterialTuberia, TipoFluidoBombeo
 )
+from .hidraulica import _hazen_perdida_total
 from .ariete import presion_vapor_pa, presion_atmosferica_pa
 
 G   = 9.81
@@ -62,7 +63,7 @@ def _hf_hw(Q_m3s: float, L: float, D_mm: float, C: int) -> float:
     D_m = D_mm / 1000.0
     if D_m <= 0 or Q_m3s <= 0:
         return 0.0
-    return 10.67 * L * Q_m3s**1.852 / (C**1.852 * D_m**4.87)
+    return _hazen_perdida_total(Q_m3s, C, D_m, L)
 
 
 def _carga_velocidad(Q_m3s: float, D_mm: float) -> float:

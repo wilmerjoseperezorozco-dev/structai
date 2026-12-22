@@ -47,7 +47,8 @@ echo "[3/7] Índice RAG local"
 INDICE="apps/api/datos_indice/indice_rag.npz"
 if [ "${SIN_INDICE_RAG:-}" = "1" ]; then
   echo "  SIN_INDICE_RAG=1: imagen sin índice local (la API usará las RPC de Supabase)."
-  rm -f "$INDICE" "${INDICE%.npz}.manifiesto.json"
+  # #1345: el índice del checkout no se toca; contexto_build.sh lo omite del contexto (hereda la variable).
+  export SIN_INDICE_RAG
 else
   [ -f "$ENV_API" ] || { echo "No existe ENV_API=$ENV_API (hace falta para leer Supabase)."; exit 1; }
   "$PY" scripts/rag/construir_indice_local.py --si-cambio --env "$ENV_API" \

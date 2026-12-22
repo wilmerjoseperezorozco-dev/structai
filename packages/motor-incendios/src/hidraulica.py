@@ -1,7 +1,7 @@
 """Cálculo hidráulico de la red de rociadores (#336 F5).
 
 Física (no normativa):
-  - Hazen-Williams en SI: h_f [m] = 10,67 · L · Q^1,852 / (C^1,852 · d^4,8704), con Q en m³/s y d interior en m.
+  - Hazen-Williams en SI: h_f [m] = 10,67 · L · Q^1,852 / (C^1,852 · d^4,871), con Q en m³/s y d interior en m.
   - Presión estática: ΔP = γ · Δz, con γ = 9,81 kPa/m (agua; dato declarable).
   - Rociador: Q = K · √P, con K en L/(min·√bar) y P en bar. Internamente P está en kPa (1 bar = 100 kPa).
 Datos del proyecto, sin valores por defecto:
@@ -26,11 +26,18 @@ equilibrio por ramales con factor K equivalente (no hace falta: la solución es 
 from __future__ import annotations
 
 import math
+import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Optional, Union
 
 import numpy as np
+
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+from contrato_motor import hazen_williams as _hw  # noqa: E402
 
 GAMMA_AGUA_KPA_M = 9.81
 
@@ -80,7 +87,7 @@ class Demanda:
 
 def perdida_hw_kpa(q_lpm: float, d_m: float, c: float, largo_m: float, gamma: float = GAMMA_AGUA_KPA_M) -> float:
     q = abs(q_lpm) / 60000.0
-    return gamma * 10.67 * largo_m * q ** 1.852 / (c ** 1.852 * d_m ** 4.8704)
+    return gamma * _hw.perdida_m(q, largo_m, c, d_m)
 
 
 @dataclass
@@ -216,7 +223,7 @@ def calcular(tramos: list, alimentacion: tuple, operan: list, demanda: Demanda,
             nF = float(np.max(np.abs(F)))
             if nF < tol_kpa:
                 return x, p, it
-            dh = np.array([1.852 * t.dp_friccion_kpa / t.q_lpm if t.q_lpm > 0 else 0.0 for t in th])
+            dh = np.array([_hw.N_CAUDAL * t.dp_friccion_kpa / t.q_lpm if t.q_lpm > 0 else 0.0 for t in th])
             dq = np.array([demanda.k_lpm_bar05 / (200.0 * math.sqrt(Pj / 100.0)) if Pj > 1e-9 else 0.0 for Pj in x[:m]])
             J = np.zeros((m + 1, m + 1))
             J[:m, :m] = np.eye(m) + (A * dh) @ A.T * dq
