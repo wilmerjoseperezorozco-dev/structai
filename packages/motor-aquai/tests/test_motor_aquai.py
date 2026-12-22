@@ -189,7 +189,7 @@ def test_hazen_williams_helpers_formula_directa():
     assert v == pytest.approx(Q_m3s / (math.pi * (D_m / 2) ** 2))
 
     hf = _hazen_perdida_total(Q_m3s, C, D_m, L_m)
-    assert hf == pytest.approx(10.67 * L_m * Q_m3s ** 1.852 / (C ** 1.852 * D_m ** 4.87))
+    assert hf == pytest.approx(10.67 * L_m * Q_m3s ** 1.852 / (C ** 1.852 * D_m ** 4.871))
 
 
 def test_hazen_williams_autoseleccion_cumple_velocidad():
@@ -516,7 +516,7 @@ def test_hazen_perdida_monotona_y_homogenea():
     verificar_monotonia(lambda q: _hazen_perdida_total(q, 140, 0.2, 300.0), [0.005, 0.01, 0.02, 0.04], estricta=True)
     verificar_monotonia(lambda d: _hazen_perdida_total(0.02, 140, d, 300.0), [0.1, 0.15, 0.2, 0.3], creciente=False, estricta=True)
     verificar_homogeneidad(_hazen_perdida_total, base, "Q_m3s", 1.852)
-    verificar_homogeneidad(_hazen_perdida_total, base, "D_m", -4.87)
+    verificar_homogeneidad(_hazen_perdida_total, base, "D_m", -4.871)
     verificar_homogeneidad(_hazen_perdida_total, base, "L_m", 1.0)
     verificar_homogeneidad(_hazen_perdida_total, base, "C", -1.852)
 

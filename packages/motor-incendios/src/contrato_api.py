@@ -34,7 +34,7 @@ from . import hidraulica as h  # noqa: E402
 from .tablas_j import VERIFICAR  # noqa: E402
 
 Punto = Tuple[float, float, float]
-_ECU_HW = "h_f = 10,67·L·Q^1,852/(C^1,852·d^4,8704) (Hazen-Williams, SI); ΔP = γ·Δz; Q = K·√P"
+_ECU_HW = "h_f = 10,67·L·Q^1,852/(C^1,852·d^4,871) (Hazen-Williams, SI); ΔP = γ·Δz; Q = K·√P"
 _REF = ("Física de tuberías (Hazen-Williams) con parámetros del proyecto; la demanda viene de la fuente declarada "
         "(NSR-10 J/K o parámetros NFPA como números). No es una verificación de cumplimiento normativo (#336).")
 
