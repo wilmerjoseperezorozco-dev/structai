@@ -35,6 +35,7 @@ import vigencia_evidencia
 import noticias_colombia
 import pais_zonificacion
 import plugins_chat
+import alcance_territorial
 import referencia_internacional
 
 log = logging.getLogger(__name__)
@@ -1067,7 +1068,7 @@ def _route_con_metodo(query: str) -> tuple[list[str], str, Optional[float]]:
     consultas_history, criterio de aceptación del issue #35) y, si fue el
     contrastivo, con qué score de similitud coseno. Devuelve
     (dominios, metodo, score) donde metodo es uno de:
-    "keyword" | "contrastivo" | "ninguno" (cayó a normativa_general).
+    "keyword" | "norma_local" | "contrastivo" | "ninguno" (cayó a normativa_general).
 
     Como route_motores_multiples() pero devuelve TODOS los dominios con
     score > 0, ordenados de mayor a menor. Detecta preguntas compuestas —
@@ -1096,6 +1097,8 @@ def _route_con_metodo(query: str) -> tuple[list[str], str, Optional[float]]:
     if scores:
         dominios = [m for m, _ in sorted(scores.items(), key=lambda x: -x[1])]
         return dominios, "keyword", None
+    if alcance_territorial.es_urbanismo_local(query):
+        return ["geopot"], "norma_local", None
 
     try:
         # Import local: motor_router_contrastivo.py importa embed_query de
@@ -1896,21 +1899,23 @@ def search(query: str, norma_filter: Optional[str] = None, top_k: int = TOP_K_DE
     """Búsqueda híbrida RRF en Supabase. motor_filter restringe a motor_chunks.motor
     (ej. 'aquai') — deja fuera nsr10_chunks/ntc_chunks cuando se usa."""
     embedding = embed_query(query)
+    fuera = alcance_territorial.normas_fuera_de_alcance(query)     # un POT solo compite si se pregunta por su municipio
     idx = _indice_local()
     if idx is not None:
         try:
-            return [_chunk_de_fila(r) for r in idx.search_knowledge(embedding, query, norma_filter, top_k, p_motor=motor_filter)]
+            return [_chunk_de_fila(r) for r in idx.search_knowledge(embedding, query, norma_filter, top_k, p_motor=motor_filter,
+                                                                    excluir_normas=fuera)]
         except Exception as e:
             log.warning(f"Índice RAG local falló en search(); se usa la RPC: {e}")
     result = sb.rpc("search_knowledge", {
         "query_embedding": embedding,
         "query_text": query,
         "p_norma": norma_filter,
-        "match_count": top_k,
+        "match_count": top_k * 3 if fuera else top_k,      # la RPC no excluye normas: se piden más y se filtra aquí
         "p_motor": motor_filter,
     }).execute()
     chunks = []
-    for r in result.data:
+    for r in [x for x in result.data if x["norma"] not in fuera][:top_k]:
         meta = r.get("metadata") or {}
         chunks.append(ChunkResult(
             chunk_id=r["chunk_id"],
