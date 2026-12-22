@@ -152,6 +152,27 @@ def test_cv_terzaghi_taylor_y_casagrande_10_por_ciento():
     assert not malos, malos[:10]
 
 
+@pytest.mark.parametrize("cv", [3e-5, 7e-5, 1e-4, 1.7e-4, 3e-4, 4.5e-4, 6e-4, 8e-4, 1e-3, 3e-3, 3e-2])
+@pytest.mark.parametrize("secundaria", [0.0, 0.15, 0.3])
+def test_casagrande_se_abstiene_si_la_primaria_no_ha_terminado(cv, secundaria):
+    """Curva exacta de Terzaghi con secundaria opcional: el Cv por log t se acepta con error < 10 % o no se entrega.
+    Antes, con cv = 1e-4 m²/día y lecturas hasta 24 h, salía 3,7 veces el real."""
+    esc = _escalon(cv)
+    fin = 1e-4 / (cv / 1440)                         # Tv = 1
+    for x in esc["lecturas"]:
+        if x["t_min"] > fin:
+            x["deformacion_mm"] += 1.2 * secundaria * L(x["t_min"] / fin)
+    pares = [(s, 1.0 - 0.4 * max(0, L(s / 100))) for s in [25, 50, 100, 200, 400, 800]]
+    r = consolidacion(_sol(pares, 1.0, escalones_tiempo=[esc]))
+    v = r.valor.cv_por_escalon[0]
+    if v.cv_casagrande_m2_dia is None:
+        assert cv < 1.5e-3                           # solo se abstiene en suelos lentos
+    else:
+        assert v.cv_casagrande_m2_dia == pytest.approx(cv, rel=0.10)
+    if v.cv_taylor_m2_dia is not None:
+        assert v.cv_taylor_m2_dia == pytest.approx(cv, rel=0.10)
+
+
 # ── F4 y salida ─────────────────────────────────────────────────────────────
 
 def test_para_motores_regla_conservadora():
