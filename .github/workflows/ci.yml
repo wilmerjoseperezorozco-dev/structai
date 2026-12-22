@@ -234,6 +234,10 @@ jobs:
         with: { python-version: '${{ env.PYTHON_VERSION }}' }
       - name: Verificar que el registro coincide con el código
         run: python scripts/inventario/registro_motores.py --verificar
+      - name: Pruebas del registro de motores (#1368, #1376)
+        run: |
+          pip install -q pytest
+          python -m pytest -q scripts/inventario/test_registro_motores.py
       - name: Registro central de hipótesis (RVI + DVT) completo y reglas de abstención al día
         run: python scripts/inventario/registro_hipotesis.py --verificar
       - name: Paquetes de evidencia de motores (#613) coinciden con el código, los datos y el informe

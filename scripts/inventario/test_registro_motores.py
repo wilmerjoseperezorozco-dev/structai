@@ -1,6 +1,8 @@
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.dirname(__file__))
 
 import registro_motores as rm
@@ -19,6 +21,51 @@ def test_endpoints_detecta_limite_y_422_y_excluye_salud():
     eps = rm._endpoints(texto)
     assert [e["ruta"] for e in eps] == ["/a", "/b"]
     assert eps[0]["limite"] and eps[0]["falla_422"] and not eps[1]["limite"] and not eps[1]["falla_422"]
+
+
+_CAB = '@router.post("/a", summary="x")\n'
+
+
+def _uno(texto):
+    (e,) = rm._endpoints(texto)
+    return e
+
+
+def test_comentarios_y_docstrings_no_demuestran_nada_1376():
+    e = _uno(_CAB + 'def a():\n    """Responde 422 y usa limiter.limit(10)."""\n    # raise HTTPException(status_code=422); limiter.limit("1/s")\n    return 422\n')
+    assert e["limite"] is False and e["falla_422"] is False
+    assert rm._condicion_3([e], True) is False
+
+
+def test_el_limitador_de_otra_funcion_no_cuenta_1376():
+    texto = (_CAB + 'def a():\n    raise HTTPException(status_code=422)\n\n'
+             '@limiter.limit("5/minute")\ndef ayudante(): ...\n')
+    assert _uno(texto)["limite"] is False
+
+
+def test_ruta_con_limite_y_rechazo_reales_pasa_1376():
+    e = _uno(_CAB + '@limiter.limit(LIMITE)\nasync def a():\n    try:\n        return f()\n    except ValueError as x:\n'
+                    '        raise HTTPException(status_code=422, detail=str(x))\n')
+    assert rm._condicion_3([e], True) is True and rm._condicion_3([e], False) is False
+
+
+def test_el_rechazo_puede_estar_en_una_funcion_del_mismo_router_1376():
+    ayuda = 'def _llamar(f):\n    try:\n        return f()\n    except ValueError as e:\n        raise HTTPException(422, str(e))\n\n'
+    assert _uno(ayuda + _CAB + 'def a():\n    return _llamar(g)\n')["falla_422"] is True
+    assert _uno(ayuda + _CAB + 'def a():\n    return g()\n')["falla_422"] is False              # existe, pero no la llama
+    assert _uno(_CAB + 'def a():\n    def interna():\n        raise HTTPException(422)\n    return 1\n')["falla_422"] is False
+
+
+def test_un_codigo_que_no_es_literal_queda_sin_demostrar_1376():
+    e = _uno(_CAB + '@limiter.limit("1/s")\ndef a():\n    raise HTTPException(status_code=codigo)\n')
+    assert e["falla_422"] is None and rm._condicion_3([e], True) is None
+    assert "| ? |" in rm.renderizar([_motor(condicion_3=None)], {})
+    assert _uno(_CAB + 'def a():\n    raise HTTPException(status_code=404)\n')["falla_422"] is False
+
+
+def test_una_ruta_no_literal_detiene_el_inventario_1376():
+    with pytest.raises(rm.ErrorRegistro):
+        rm._endpoints('@router.post(RUTA)\ndef a(): ...\n')
 
 
 def test_un_si_en_condicion_4_exige_revision_y_fecha():
