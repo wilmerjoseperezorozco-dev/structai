@@ -2,11 +2,11 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1067,
- "funciones": 5268,
+ "funciones": 5270,
  "resolucion": {
   "externo": 1514,
   "import": 441,
-  "local": 760,
+  "local": 762,
   "por_nombre": 193
  },
  "cadenas": [
@@ -2966,7 +2966,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_edificio_3d_cimentacion",
-   "pasos": 53,
+   "pasos": 55,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -3071,7 +3071,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:38",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:40",
      "norma": true
     },
     {
@@ -3151,7 +3151,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:35",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:37",
      "norma": true
     },
     {
@@ -3161,7 +3161,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:36",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:38",
      "norma": true
     },
     {
@@ -3171,7 +3171,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:38",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:40",
      "norma": true
     },
     {
@@ -3181,7 +3181,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:42",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:44",
      "norma": true
     },
     {
@@ -3191,17 +3191,17 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:149",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:183",
      "norma": true
     },
     {
-     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::_comb",
+     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::cargas_de_columna",
      "tipo": "motor",
      "tipos": [
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:164",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:196",
      "norma": true
     },
     {
@@ -3211,7 +3211,17 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:176",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:211",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::_l_contacto_ultimo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:212",
      "norma": true
     },
     {
@@ -3221,7 +3231,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:180",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:215",
      "norma": true
     },
     {
@@ -3231,7 +3241,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:182",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:217",
      "norma": true
     },
     {
@@ -3241,7 +3251,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:185",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:220",
      "norma": true
     },
     {
@@ -3251,7 +3261,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:35",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:37",
      "norma": true
     },
     {
@@ -3261,7 +3271,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:36",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:38",
      "norma": true
     },
     {
@@ -3271,7 +3281,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:38",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:40",
      "norma": true
     },
     {
@@ -3281,61 +3291,11 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:42",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:44",
      "norma": true
     },
     {
      "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::reacciones_por_caso",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:148",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::combinaciones",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:149",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::_comb",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:164",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::_l_minimo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:176",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::_representativas",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:180",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::_buscar",
      "tipo": "motor",
      "tipos": [
       "motor"
@@ -3345,13 +3305,73 @@
      "norma": true
     },
     {
+     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::combinaciones",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:183",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::cargas_de_columna",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:196",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::_l_minimo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:211",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::_l_contacto_ultimo",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:212",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::_representativas",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:215",
+     "norma": true
+    },
+    {
+     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::_buscar",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "local",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:217",
+     "norma": true
+    },
+    {
      "paso": "packages/motor-concreto/src/zapata_troncopiramidal.py::verificar",
      "tipo": "motor",
      "tipos": [
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:185",
+     "linea": "packages/orquestador/src/cimentacion_edificio_3d.py:220",
      "norma": true
     },
     {
@@ -3361,17 +3381,17 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:210",
+     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:234",
      "norma": true
     },
     {
-     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::_comb",
+     "paso": "packages/orquestador/src/cimentacion_edificio_3d.py::cargas_de_columna",
      "tipo": "motor",
      "tipos": [
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:221",
+     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:243",
      "norma": true
     },
     {
@@ -3381,7 +3401,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:159",
+     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:183",
      "norma": true
     },
     {
@@ -3391,7 +3411,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:167",
+     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:191",
      "norma": true
     },
     {
@@ -3401,7 +3421,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:232",
+     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:255",
      "norma": true
     },
     {
@@ -3411,7 +3431,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:92",
+     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:98",
      "norma": true
     },
     {
@@ -3421,7 +3441,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:93",
+     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:99",
      "norma": true
     },
     {
@@ -3431,7 +3451,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:99",
+     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:105",
      "norma": true
     },
     {
@@ -3441,7 +3461,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:101",
+     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:107",
      "norma": true
     },
     {
@@ -3451,7 +3471,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:107",
+     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:117",
      "norma": true
     },
     {
@@ -3461,7 +3481,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:120",
+     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:136",
      "norma": true
     },
     {
@@ -3471,7 +3491,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:133",
+     "linea": "packages/orquestador/src/transicion_cimentacion_3d.py:152",
      "norma": true
     },
     {
@@ -3481,7 +3501,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/contrato_cimentacion_3d.py:164",
+     "linea": "packages/orquestador/src/contrato_cimentacion_3d.py:173",
      "norma": true
     },
     {
@@ -3491,7 +3511,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/contrato_cimentacion_3d.py:166",
+     "linea": "packages/orquestador/src/contrato_cimentacion_3d.py:175",
      "norma": true
     },
     {
@@ -3501,7 +3521,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/contrato_cimentacion_3d.py:167",
+     "linea": "packages/orquestador/src/contrato_cimentacion_3d.py:176",
      "norma": true
     }
    ]
