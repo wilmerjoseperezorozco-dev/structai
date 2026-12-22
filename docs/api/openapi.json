@@ -43399,14 +43399,14 @@
       "type": "number"
      },
      "permeabilidad_horizontal_m_s": {
-      "exclusiveMinimum": 0.0,
       "maximum": 1.0,
+      "minimum": 1e-15,
       "title": "Permeabilidad Horizontal M S",
       "type": "number"
      },
      "permeabilidad_vertical_m_s": {
-      "exclusiveMinimum": 0.0,
       "maximum": 1.0,
+      "minimum": 1e-15,
       "title": "Permeabilidad Vertical M S",
       "type": "number"
      },
