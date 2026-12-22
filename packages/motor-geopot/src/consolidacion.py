@@ -30,7 +30,7 @@ _DISCLAIMER = "El FS del motor nunca reemplaza el estudio de suelos ni la firma 
 
 
 class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
 
 
 class PuntoCompresibilidad(_Entrada):

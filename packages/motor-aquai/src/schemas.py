@@ -57,6 +57,7 @@ class VariableHidro(str, Enum):
 # ─── Proyección de población ──────────────────────────────────────────────────
 
 class PoblacionRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     poblacion_censal: int = Field(..., gt=0, description="Población del último censo disponible")
     anio_censo: int       = Field(..., ge=1900, le=2100)
     anio_diseno: int      = Field(..., ge=1900, le=2100)
@@ -86,6 +87,7 @@ class PoblacionResponse(BaseModel):
 # ─── Dotación y caudales ──────────────────────────────────────────────────────
 
 class CaudalesRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     poblacion_diseno: int          = Field(..., gt=0)
     altura_msnm: float = Field(
         ..., ge=0, le=6000,
@@ -143,6 +145,7 @@ class CaudalesResponse(BaseModel):
 # ─── Hidráulica de tuberías ───────────────────────────────────────────────────
 
 class HazenWilliamsRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     caudal_ls: float        = Field(..., gt=0, description="Caudal de diseño (L/s)")
     longitud_m: float       = Field(..., gt=0, description="Longitud del tramo (m)")
     diametro_mm: Optional[float] = Field(
@@ -249,6 +252,7 @@ class CurvaIDFEstacion(BaseModel):
 
 
 class HidrologiaRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     area_cuenca_ha: float       = Field(..., gt=0, description="Área de la cuenca en hectáreas")
     longitud_cauce_m: float     = Field(..., gt=0, description="Longitud del cauce principal (m)")
     pendiente_media: float      = Field(..., gt=0, le=1.0, description="Pendiente media del cauce (m/m)")
@@ -280,6 +284,7 @@ class HidrologiaRequest(BaseModel):
 
 class VerificacionRes0330Request(BaseModel):
     """Verificación independiente de requisitos de la Res. 0330/2017. Solo se evalúa lo que se informe."""
+    model_config = ConfigDict(allow_inf_nan=False)
     desnivel_caida_m: Optional[float] = Field(None, ge=0, description="Diferencia de cotas batea en una estructura de conexión (Art. 155).")
     diametro_entrada_mm: Optional[float] = Field(None, gt=0, description="Diámetro interno real de la tubería de entrada (Tabla 20).")
     reduccion_pico_suds_pct: Optional[float] = Field(None, ge=0, le=100, description="Reducción del caudal pico lograda con SUDS (Art. 153).")

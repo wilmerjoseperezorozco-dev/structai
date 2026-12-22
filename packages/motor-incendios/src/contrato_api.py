@@ -144,7 +144,7 @@ class _Salida(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
 
-_LAXO = ConfigDict(strict=False, extra="forbid")
+_LAXO = ConfigDict(allow_inf_nan=False, strict=False, extra="forbid")
 
 
 class TuberiaApi(TuberiaIn):

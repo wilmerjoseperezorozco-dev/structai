@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
@@ -28,6 +28,7 @@ from .axial import ZONA_PUNTA_DIAMETROS as _ZONA_PUNTA_DIAMETROS  # noqa: E402  
 
 
 class EstratoEntrada(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     espesor_m: MagnitudFinita = Field(..., gt=0)
     gamma_kn_m3: MagnitudFinita = Field(..., gt=0, le=30)
     gamma_sat_kn_m3: Optional[MagnitudFinita] = Field(default=None, gt=0, le=30)
@@ -54,6 +55,7 @@ class EstratoEntrada(BaseModel):
 
 
 class SolicitudPilotes(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     estratos: list[EstratoEntrada] = Field(..., min_length=1, max_length=30)
     nivel_freatico_m: Optional[MagnitudFinita] = Field(
         ..., ge=0, description=DATUM_NIVEL_FREATICO + ", el mismo cero que los estratos y la longitud del pilote; "
@@ -178,6 +180,7 @@ LIMITES_ASENT_TOTAL_MM = {"aislada": 300.0, "medianera": 150.0}
 
 
 class EstratoCompresible(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     z_tope_m: MagnitudFinita = Field(..., ge=0, description="Profundidad del tope bajo la zapata equivalente")
     espesor_m: MagnitudFinita = Field(..., gt=0)
     sigma0_kpa: MagnitudFinita = Field(..., gt=0, description="Esfuerzo efectivo vertical inicial en el punto medio")
@@ -188,6 +191,7 @@ class EstratoCompresible(BaseModel):
 
 
 class SolicitudAsentamientoPilotes(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     carga_permanente_kn: MagnitudFinita = Field(..., gt=0, description="Carga permanente de servicio sobre el grupo (§10.7.2.3.1)")
     seccion: Literal["circular", "cuadrada"]
     ancho_m: MagnitudFinita = Field(..., gt=0, le=3.0)

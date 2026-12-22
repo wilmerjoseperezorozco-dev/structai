@@ -35,7 +35,7 @@ _FACTOR_CM, _FACTOR_CV = 1.2, 1.6      # NSR-10 B.2.4.2, combinación 1,2D + 1,6
 
 class SolicitudProyectoEstructural(BaseModel):
     """Proyecto de entrada del DAG estructural. Sin valores por defecto físicos; rejilla acotada como en el orquestador."""
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
     luces_m: list[float] = Field(..., min_length=1, max_length=6)
     alturas_piso_m: list[float] = Field(..., min_length=1, max_length=8)
     carga_muerta_kn_m: float = Field(..., ge=0)
