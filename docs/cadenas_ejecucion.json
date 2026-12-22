@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1068,
- "funciones": 5275,
+ "modulos": 1069,
+ "funciones": 5285,
  "resolucion": {
-  "externo": 1514,
+  "externo": 1519,
   "import": 441,
   "local": 762,
   "por_nombre": 193
@@ -24895,6 +24895,72 @@
      ],
      "via": "externo",
      "linea": "scripts/satelite/h3_descargar_insumos.py:42",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/satelite/hc1_piso_reporte.py",
+   "clase": "pipeline",
+   "familia": "scripts/satelite",
+   "funcion": "scripts/satelite/hc1_piso_reporte.py::main",
+   "pasos": 5,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "httpx.Client",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "externo",
+     "linea": "scripts/satelite/hc1_piso_reporte.py:127",
+     "norma": false
+    },
+    {
+     "paso": "cli.get",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "externo",
+     "linea": "scripts/satelite/hc1_piso_reporte.py:129",
+     "norma": false
+    },
+    {
+     "paso": "httpx.Client",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "externo",
+     "linea": "scripts/satelite/hc1_piso_reporte.py:127",
+     "norma": false
+    },
+    {
+     "paso": "cli.get",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "externo",
+     "linea": "scripts/satelite/hc1_piso_reporte.py:129",
+     "norma": false
+    },
+    {
+     "paso": "SALIDA.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/satelite/hc1_piso_reporte.py:175",
      "norma": false
     }
    ]
