@@ -28671,12 +28671,21 @@
       "title": "Presiones Pa",
       "type": "array"
      },
+     "referencia": {
+      "enum": [
+       "absoluta",
+       "manometrica"
+      ],
+      "title": "Referencia",
+      "type": "string"
+     },
      "residuo_pa": {
       "title": "Residuo Pa",
       "type": "number"
      }
     },
     "required": [
+     "referencia",
      "presiones_pa",
      "presion_b_pa",
      "presion_a_recalculada_pa",
@@ -31125,6 +31134,17 @@
    "ResultadoSimilitud": {
     "additionalProperties": false,
     "properties": {
+     "efectos_viscosos": {
+      "description": "La igualdad de Froude es matemática; esto dice si la fricción se puede transferir (#1339)",
+      "enum": [
+       "a_escala",
+       "criterio_declarado_cumple",
+       "criterio_declarado_no_cumple",
+       "no_evaluados"
+      ],
+      "title": "Efectos Viscosos",
+      "type": "string"
+     },
      "escala_caudal": {
       "title": "Escala Caudal",
       "type": "number"
@@ -31169,6 +31189,11 @@
       "title": "Pasos",
       "type": "array"
      },
+     "razon_reynolds": {
+      "description": "Re modelo / Re prototipo; 1 solo si la viscosidad queda a escala",
+      "title": "Razon Reynolds",
+      "type": "number"
+     },
      "residuo_relativo": {
       "title": "Residuo Relativo",
       "type": "number"
@@ -31184,6 +31209,29 @@
      "velocidad_modelo_m_s": {
       "title": "Velocidad Modelo M S",
       "type": "number"
+     },
+     "weber_modelo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weber Modelo"
+     },
+     "weber_prototipo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "ρV²L/σ",
+      "title": "Weber Prototipo"
      }
     },
     "required": [
@@ -31199,6 +31247,8 @@
      "froude_modelo",
      "reynolds_prototipo",
      "reynolds_modelo",
+     "razon_reynolds",
+     "efectos_viscosos",
      "residuo_relativo",
      "pasos"
     ],
@@ -40164,11 +40214,19 @@
       "type": "number"
      },
      "presion_a_pa": {
-      "description": "Manométrica o absoluta, la misma referencia en B",
       "maximum": 1000000000.0,
-      "minimum": -100000.0,
+      "minimum": -110000.0,
       "title": "Presion A Pa",
       "type": "number"
+     },
+     "referencia": {
+      "description": "De presion_a_pa y de todos los resultados. Absoluta: desde el vacío, nunca negativa (#1340)",
+      "enum": [
+       "absoluta",
+       "manometrica"
+      ],
+      "title": "Referencia",
+      "type": "string"
      },
      "tramos": {
       "items": {
@@ -40181,6 +40239,7 @@
      }
     },
     "required": [
+     "referencia",
      "presion_a_pa",
      "tramos",
      "gravedad_m_s2",
@@ -43480,6 +43539,19 @@
       "title": "Escala Longitud",
       "type": "number"
      },
+     "fuente_reynolds_minimo": {
+      "anyOf": [
+       {
+        "maxLength": 240,
+        "minLength": 5,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fuente Reynolds Minimo"
+     },
      "longitud_prototipo_m": {
       "description": "Longitud característica de Re y Fr",
       "exclusiveMinimum": 0.0,
@@ -43493,10 +43565,58 @@
      "propiedades_prototipo": {
       "$ref": "#/components/schemas/PropiedadesFluido"
      },
+     "que_longitud": {
+      "description": "Qué longitud es: tirante, radio hidráulico, diámetro… De ella dependen Re, Fr y We (#1339)",
+      "maxLength": 80,
+      "minLength": 3,
+      "title": "Que Longitud",
+      "type": "string"
+     },
+     "reynolds_minimo_modelo": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Criterio de independencia viscosa del ensayo, con esa misma longitud",
+      "title": "Reynolds Minimo Modelo"
+     },
      "superficie_libre": {
       "description": "true si hay ondas, vertederos o canales",
       "title": "Superficie Libre",
       "type": "boolean"
+     },
+     "tension_superficial_modelo_n_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tension Superficial Modelo N M"
+     },
+     "tension_superficial_prototipo_n_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Con la del modelo, da Weber",
+      "title": "Tension Superficial Prototipo N M"
      },
      "velocidad_prototipo_m_s": {
       "exclusiveMinimum": 0.0,
@@ -43512,7 +43632,8 @@
      "longitud_prototipo_m",
      "velocidad_prototipo_m_s",
      "propiedades_prototipo",
-     "propiedades_modelo"
+     "propiedades_modelo",
+     "que_longitud"
     ],
     "title": "SolicitudSimilitud",
     "type": "object"
