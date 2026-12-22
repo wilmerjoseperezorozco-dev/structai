@@ -10,7 +10,7 @@
 [![CI](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 ![Motores](https://img.shields.io/badge/motores%20catalogados-32-b45309)
-![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20005-15803d)
+![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20003-15803d)
 ![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-94-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
@@ -134,7 +134,7 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Protección contra incendios](packages/motor-incendios/README.md) | NSR-10 Títulos J y K; Parámetros NFPA (solo valores numéricos) | 1 | sí | 121 | con endpoint |
 | [Potencial de licuación](packages/motor-licuacion/README.md) | NSR-10 Título H; Procedimiento simplificado NCEER con SPT; LPI de Iwasaki | 2 | sí | 74 | con endpoint |
 | [Cimentaciones profundas](packages/motor-pilotes/README.md) | NSR-10 Título H.4.4 y H.4.7; CCP-14 §10.7 | 3 | sí | 76 | con endpoint |
-| [Redes hidráulicas](packages/motor-redes/README.md) | Resolución 0330 de 2017 | 4 | sí | 115 | con endpoint |
+| [Redes hidráulicas](packages/motor-redes/README.md) | Resolución 0330 de 2017 | 4 | sí | 112 | con endpoint |
 | [TopoVía — topografía vial](packages/motor-topovia/README.md) | Topografía clásica (poligonales, áreas medias, Brückner); MAGNA-SIRGAS / IGAC; INVIAS; AASHTO-93 | 4 | sí | 40 | con endpoint |
 | [Diseño vial INVIAS](packages/motor-vias/README.md) | INVIAS 2008; AASHTO-93; NTC de materiales | 20 | sí | 100 | con endpoint |
 | [Cargas de viento](packages/motor-viento/README.md) | NSR-10 Título B.6 | 2 | sí | 36 | con endpoint |
@@ -147,7 +147,7 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Mecánica de suelos (fases, esfuerzos, flujo, empujes, consolidación y resistencia)](packages/motor-suelos/README.md) | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi); Darcy, ecuación de Laplace y levantamiento de Terzaghi; Rankine, Coulomb, Jaky y Mononobe-Okabe; Consolidación de Terzaghi, Skempton y Mohr-Coulomb | 10 | sí | 40 | con endpoint |
 | [Resistencia de materiales (axial, torsión, flexión, esfuerzos y falla)](packages/motor-resistencia/README.md) | Mecánica de sólidos elástica lineal: σ = N/A, δ = NL/EA + αΔTL, τ = Tr/J, Bredt, Navier, VQ/Ib, Mohr, Tresca, von Mises, Rankine, Coulomb-Mohr, pr/t; NSR-10 F.2.3.2, F.2.5.1–F.2.5.3, F.2.21.2.3, C.10.10.1, C.10.10.6.3, C.10.10.7.2; Comentario AISC 360 Tabla C-A-7.1 y ecuaciones del nomograma | 9 | sí | 56 | con endpoint |
 | [Edificaciones existentes (NSR-10 A.10)](packages/motor-existentes/README.md) | NSR-10 Capítulo A.10 (A.10.2.2, A.10.4, A.10.9.2) | 1 | sí | 17 | con endpoint |
-| [Avalúo de cargas](packages/motor-cargas/README.md) | NSR-10 Título B, capítulos B.2.4, B.3 y B.4 | 3 | sí | 24 | con endpoint |
+| [Avalúo de cargas](packages/motor-cargas/README.md) | NSR-10 Título B, capítulos B.2.4, B.3 y B.4 | 3 | sí | 25 | con endpoint |
 | [Optimización topológica 2D (SIMP)](packages/motor-topologia/README.md) | NSR-10 Apéndice C-A (C-A.2.2, C-A.2.5, C-A.3, C-A.4.1, C-A.4.3 y C-A.5); NSR-10 C.12.2 y C.12.5 (anclaje de tensores); NSR-10 C.11.8 y C.15.5.3 (solo en el catálogo) | 0 | no | 60 | sin endpoint |
 | [Orquestador y diseño inverso](packages/orquestador/README.md) | NSR-10 (vía los motores que encadena) | 7 | sí | 305 | con endpoint |
 | [Grafo del proyecto](packages/dag-proyecto/README.md) | No aplica (infraestructura de trazabilidad) | 2 | sí | 42 | con endpoint |
