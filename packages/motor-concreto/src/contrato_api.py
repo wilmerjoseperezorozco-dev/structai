@@ -128,7 +128,7 @@ def disenar_zapata_contrato(s: SolicitudZapata) -> ResultadoMotor:
         valor={"Lx_m": z.Lx, "Ly_m": z.Ly, "h_mm": z.h, "d_mm": z.d, "barras_x": z.barras_x, "barras_y": z.barras_y,
                "q_max_serv_kpa": z.q_max_serv, "q_min_serv_kpa": z.q_min_serv, "q_min_ult_kpa": z.q_min_ult, "volumen_concreto_m3": z.volumen_concreto_m3,
                "masa_acero_kg": z.masa_acero_kg, "cumple": cumple_global, "cumple_verificaciones_ejecutadas": cumple_ejec,
-               "estado_asentamiento": estado_asent, "utilizacion_maxima": utilizacion,
+               "recubrimiento_mm": z.recubrimiento_mm, "estado_asentamiento": estado_asent, "utilizacion_maxima": utilizacion,
                "verificaciones": [{"norma": v.norma, "nombre": v.nombre, "demanda": v.demanda, "capacidad": v.capacidad,
                                    "unidad": v.unidad, "cumple": v.cumple} for v in verifs]},
         unidad_si="Lx, Ly en m; h, d en mm; presiones en kPa; volumen en m³; masa en kg",
