@@ -54,7 +54,7 @@ REFERENCIA = ("StructAI #151 (validación ciega, 257 estaciones IDEAM) graduado 
 
 
 class SolicitudCaudalRegional(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
+    model_config = ConfigDict(extra="forbid")
 
     area_km2: float = Field(ge=AREA_MIN_KM2, le=AREA_MAX_KM2,
                             description="Área de la cuenca en km². Rango de validez de las 257 cuencas calibradas: 5,05 a 18 624 km²")

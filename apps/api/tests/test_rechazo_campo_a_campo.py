@@ -77,13 +77,24 @@ def _tiene_decimal(t) -> bool:
     return t is float or any(_tiene_decimal(a) for a in typing.get_args(t))
 
 
+# Archivos cubiertos por un paquete de evidencia revisado: cambiarlos exige una versión nueva de la evidencia. Solo se
+# aceptan aquí si todos sus decimales tienen mínimo y máximo, que también rechazan NaN e infinito.
+CON_EVIDENCIA = {"SolicitudCaudalRegional"}
+
+
+def _acotado(f) -> bool:
+    limites = {type(m).__name__ for m in f.metadata}
+    return bool(limites & {"Ge", "Gt"}) and bool(limites & {"Le", "Lt"})
+
+
 def test_todo_modelo_de_entrada_con_decimales_prohibe_nan_e_infinito():
     modelos = _modelos_de_entrada()
     assert len(modelos) > 300, f"solo {len(modelos)} modelos: ¿cambió la forma de recorrer las rutas?"
     faltan = sorted(f"{m.__module__}.{m.__name__}" for m in modelos
                     if not m.__name__.startswith("Body_")                          # formularios: el límite va en cada Form(...)
                     and m.model_config.get("allow_inf_nan") is not False
-                    and any(_tiene_decimal(f.annotation) for f in m.model_fields.values()))
+                    and any(_tiene_decimal(f.annotation) and not (m.__name__ in CON_EVIDENCIA and _acotado(f))
+                            for f in m.model_fields.values()))
     assert not faltan, f"agregue model_config = ConfigDict(allow_inf_nan=False): {faltan}"
 
 
