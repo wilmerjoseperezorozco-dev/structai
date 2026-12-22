@@ -30077,16 +30077,30 @@
       "type": "number"
      },
      "caudal_entrada_m3_s_m": {
+      "description": "Balance en la malla fina, sin corregir",
       "title": "Caudal Entrada M3 S M",
       "type": "number"
      },
      "caudal_m3_s_m": {
+      "description": "Corregido por error de malla (nunca menor que el de la malla)",
       "title": "Caudal M3 S M",
       "type": "number"
      },
      "caudal_salida_m3_s_m": {
       "title": "Caudal Salida M3 S M",
       "type": "number"
+     },
+     "diferencia_con_exacta": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Desvío relativo de lo extrapolado: de q e i con anchos iguales; solo de q con anchos distintos",
+      "title": "Diferencia Con Exacta"
      },
      "diferencia_malla_caudal": {
       "anyOf": [
@@ -30138,8 +30152,33 @@
       "type": "number"
      },
      "gradiente_salida": {
+      "description": "Junto a la tablestaca, corregido por error de malla",
       "title": "Gradiente Salida",
       "type": "number"
+     },
+     "gradiente_salida_exacto": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Transformación conforme; solo con anchos iguales",
+      "title": "Gradiente Salida Exacto"
+     },
+     "gradiente_salida_malla": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "El de la malla fina, sin corregir",
+      "title": "Gradiente Salida Malla"
      },
      "malla": {
       "title": "Malla",
