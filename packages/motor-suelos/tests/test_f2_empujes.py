@@ -59,6 +59,33 @@ def test_rankine_cohesion_y_grieta():
     assert r.brazo_desde_base_m == pytest.approx((6 - zc) / 3)
 
 
+@pytest.mark.parametrize("espesores", [(3.0,), (1.5, 1.5), (0.5, 0.7, 1.8), (1.9, 1.1), (1.95, 1.05)])
+def test_grieta_no_depende_de_como_se_parta_el_perfil(espesores):
+    """#1382: γ = 18, φ′ = 30°, c′ = 10: σh′ = 6z − 20·√(1/3), cero en 1,9245 m con cualquier división de capas iguales."""
+    r = rk("activo", [_e(h, 18, 30, c=10) for h in espesores])
+    zc = 20 * math.sqrt(1 / 3) / 6
+    assert r.profundidad_grieta_m == pytest.approx(zc, rel=1e-9)
+    assert r.empuje_total_kn_m == pytest.approx(0.5 * 6 * (3 - zc) ** 2, rel=1e-9)
+    assert r.brazo_desde_base_m == pytest.approx((3 - zc) / 3, rel=1e-9)
+
+
+def test_grieta_con_el_cero_en_la_interfaz_y_sin_cruce():
+    # φ = 0, c = 18, γ = 18: σh = 18z − 36, cero exacto en z = 2, que es la interfaz
+    assert rk("activo", [_e(2, 18, 0, c=18), _e(3, 18, 0, c=18)]).profundidad_grieta_m == pytest.approx(2.0)
+    # la arcilla no llega a comprimir el muro: la zona en tracción ocupa toda la altura y no hay empuje
+    r = rk("activo", [_e(1, 18, 0, c=30), _e(1, 18, 0, c=30)])
+    assert r.profundidad_grieta_m == pytest.approx(2.0) and r.empuje_total_kn_m == 0
+    assert rk("activo", [_e(3, 18, 30)]).profundidad_grieta_m is None
+
+
+def test_grieta_que_cierra_en_un_estrato_granular_y_no_se_reabre():
+    """Arcilla (σh = 18z − 40, negativa hasta 1 m) sobre arena (σh′ > 0 desde la interfaz) sobre arcilla otra vez en tracción:
+    se informa el fin de la primera zona, 1 m, no el de la segunda."""
+    r = rk("activo", [_e(1, 18, 0, c=20), _e(1, 18, 30), _e(1, 18, 0, c=40)])
+    assert r.profundidad_grieta_m == pytest.approx(1.0)
+    assert r.residuo_integral < 1e-4
+
+
 def co(**kw):
     base = dict(estado="activo", altura_m=6, peso_especifico_kn_m3=18, angulo_friccion_grados=30, friccion_muro_grados=0,
                 inclinacion_trasdos_grados=0, inclinacion_relleno_grados=0, sobrecarga_kn_m2=0, fuente_datos="caso")
