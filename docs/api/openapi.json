@@ -16067,6 +16067,42 @@
     "title": "MantenimientoResponse",
     "type": "object"
    },
+   "MasaPiso": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_vertical_kn": {
+      "description": "Muerta + viva: define Pi en P-Delta, no la masa",
+      "title": "Carga Vertical Kn",
+      "type": "number"
+     },
+     "inercia_rotacional_mg_m2": {
+      "description": "Planta rectangular uniforme: m·(a² + b²)/12",
+      "title": "Inercia Rotacional Mg M2",
+      "type": "number"
+     },
+     "masa_mg": {
+      "title": "Masa Mg",
+      "type": "number"
+     },
+     "peso_sismico_kn": {
+      "title": "Peso Sismico Kn",
+      "type": "number"
+     },
+     "piso": {
+      "title": "Piso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "piso",
+     "peso_sismico_kn",
+     "carga_vertical_kn",
+     "masa_mg",
+     "inercia_rotacional_mg_m2"
+    ],
+    "title": "MasaPiso",
+    "type": "object"
+   },
    "MaterialDuctil": {
     "additionalProperties": false,
     "properties": {
@@ -20249,6 +20285,7 @@
       "type": "number"
      },
      "carga_vertical_kn": {
+      "description": "Carga vertical muerta + viva del piso, sin mayorar por encima de 1: define Pi en P-Delta (A.6.2-2). No es la masa",
       "maximum": 100000000.0,
       "minimum": 0.0,
       "title": "Carga Vertical Kn",
@@ -20292,6 +20329,20 @@
       "minLength": 1,
       "title": "Nombre",
       "type": "string"
+     },
+     "peso_sismico_kn": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 100000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Peso de la masa sísmica del piso (A.5.2.2): la muerta con muros, particiones y equipos, más el 25 % de la viva en depósitos o bodegas. Obligatorio en el análisis espectral; en fuerza horizontal equivalente la masa ya viene en Fs",
+      "title": "Peso Sismico Kn"
      },
      "x_cm": {
       "title": "X Cm",
@@ -38504,6 +38555,13 @@
       "title": "Otras Irregularidades",
       "type": "boolean"
      },
+     "peso_base_kn": {
+      "description": "Peso de la estructura que no está en ningún piso, como la mitad inferior de las columnas del primero: entra en la masa total del cortante basal (A.4.3). Use 0 solo si ya lo incluyó en los pisos",
+      "maximum": 100000000.0,
+      "minimum": 0.0,
+      "title": "Peso Base Kn",
+      "type": "number"
+     },
      "sitio": {
       "$ref": "#/components/schemas/SitioSismico"
      },
@@ -38516,6 +38574,7 @@
     "required": [
      "edificio",
      "sitio",
+     "peso_base_kn",
      "otras_irregularidades",
      "torsion_accidental",
      "deriva_con_I_unitario"
@@ -50990,6 +51049,13 @@
       "$ref": "#/components/schemas/XY",
       "description": "Fracción acumulada de la masa en cada dirección (A.5.4.2: ≥ 0,90)"
      },
+     "masa_por_piso": {
+      "items": {
+       "$ref": "#/components/schemas/MasaPiso"
+      },
+      "title": "Masa Por Piso",
+      "type": "array"
+     },
      "periodo_por_direccion": {
       "items": {
        "$ref": "#/components/schemas/PeriodoDireccion"
@@ -51003,12 +51069,23 @@
       },
       "title": "Periodos S",
       "type": "array"
+     },
+     "peso_base_kn": {
+      "title": "Peso Base Kn",
+      "type": "number"
+     },
+     "peso_total_kn": {
+      "title": "Peso Total Kn",
+      "type": "number"
      }
     },
     "required": [
      "periodos_s",
      "masa_participante",
-     "periodo_por_direccion"
+     "periodo_por_direccion",
+     "peso_base_kn",
+     "peso_total_kn",
+     "masa_por_piso"
     ],
     "title": "ValorModal3D",
     "type": "object"
