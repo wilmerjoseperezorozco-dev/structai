@@ -1,12 +1,12 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-09",
- "total": 94,
+ "total": 95,
  "confirmadas": 47,
- "adversas": 32,
+ "adversas": 33,
  "por_veredicto": {
   "CONFIRMADA": 47,
-  "NO_CONFIRMADA": 25,
+  "NO_CONFIRMADA": 26,
   "DESCRIPTIVA": 7,
   "EN_CONTRA": 7,
   "NO_CONCLUYENTE": 3,
@@ -15,6 +15,14 @@
   "NO_EVALUABLE": 1
  },
  "ultimas": [
+  {
+   "id": "RVI-HL1-1398",
+   "titulo": "Un índice a mano de vuelco (λ) anticipa la tracción neta última en la cimentación de pórticos regulares",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "estructural",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1398"
+  },
   {
    "id": "RVI-TEORIA-E4-642",
    "titulo": "Teoría E, prueba E4: R_piso en plantas irregulares (2P/3P) con al menos dos líneas de muros por dirección",
@@ -54,14 +62,6 @@
    "dominio": "amenaza",
    "adversa": false,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/631"
-  },
-  {
-   "id": "DVT-PA2-629",
-   "titulo": "Teoría A, P-A2: la fracción en microcuencas torrenciales explica las crecientes súbitas del Caribe y la pendiente media municipal no",
-   "veredicto": "EN_CONTRA",
-   "dominio": "amenaza",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/629"
   }
  ]
 }
