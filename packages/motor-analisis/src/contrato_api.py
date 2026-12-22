@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Optional
 
 import numpy as np
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
@@ -19,6 +19,10 @@ from .portico import Caso, Elemento, Nodo, Portico  # noqa: E402
 
 _COND_BORDE = 1e10           # el solver rechaza > 1e14; entre ambos el resultado pierde ≥ 10 cifras
 _PUNTOS_DIAGRAMA = 41
+NODOS_MAX = 800              # rigidez densa: el tiempo crece con el cubo de los nodos
+ELEMENTOS_MAX = 1600
+CASOS_MAX = 50
+VALORES_DIAGRAMA_MAX = 100_000   # elementos × casos × puntos
 
 
 class ElementoIn(BaseModel):
@@ -38,12 +42,20 @@ class CasoIn(BaseModel):
 
 
 class SolicitudPortico(BaseModel):
-    nodos: list[tuple[float, float]] = Field(..., min_length=2, description="(x m, y m)")
-    elementos: list[ElementoIn] = Field(..., min_length=1)
+    nodos: list[tuple[float, float]] = Field(..., min_length=2, max_length=NODOS_MAX, description="(x m, y m)")
+    elementos: list[ElementoIn] = Field(..., min_length=1, max_length=ELEMENTOS_MAX)
     apoyos: dict[int, tuple[bool, bool, bool]] = Field(..., description="nodo → (ux, uy, rz) restringidos")
-    casos: list[CasoIn] = Field(..., min_length=1)
+    casos: list[CasoIn] = Field(..., min_length=1, max_length=CASOS_MAX)
     diagramas: bool = Field(False, description="Entregar N, V, M y deformada de cada elemento con sus puntos notables")
     puntos_diagrama: int = Field(21, ge=3, le=201, description="Puntos por elemento en los diagramas")
+
+    @model_validator(mode="after")
+    def _tamano_de_los_diagramas(self):
+        n = len(self.elementos) * len(self.casos) * self.puntos_diagrama
+        if self.diagramas and n > VALORES_DIAGRAMA_MAX:
+            raise ValueError(f"Los diagramas pedidos suman {n} puntos y el máximo es {VALORES_DIAGRAMA_MAX}: reduzca "
+                             "puntos_diagrama, los casos o los elementos")
+        return self
 
 
 class DiagramaElementoPortico(BaseModel):

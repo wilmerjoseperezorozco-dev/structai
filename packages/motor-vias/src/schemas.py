@@ -159,7 +159,7 @@ class NTC1299Request(BaseModel):
     nombre: str
     tipo: TipoAditivo
     descripcion: str
-    aplicaciones: list[str] = Field(default_factory=list)
+    aplicaciones: list[str] = Field(default_factory=list, max_length=50)
     fabricante: Optional[str] = None
     dosificacion_recomendada: Optional[str] = None
 

@@ -45,8 +45,8 @@ class ConcretoRequest(BaseModel):
     muros_carga_hasta_3_pisos: bool = Field(False, description=_DESC_EXCEPCION)
     proyecto: str = ""
     elemento: str = ""
-    cilindros: list[CilindroInput] = Field(default_factory=list)
-    slumps: list[SlumpInput] = Field(default_factory=list)
+    cilindros: list[CilindroInput] = Field(default_factory=list, max_length=2000)
+    slumps: list[SlumpInput] = Field(default_factory=list, max_length=2000)
 
 
 _PCT = dict(ge=0, le=100, allow_inf_nan=False)
@@ -93,7 +93,7 @@ class AASHTORequest(BaseModel):
 class ProctorRequest(BaseModel):
     id_muestra: str
     tipo: str = Field(default="MODIFICADO", description="ESTANDAR | MODIFICADO")
-    puntos: list[tuple[float, float]] = Field(..., description="[(humedad_%, densidad_seca_g_cm3), ...], mínimo 3 puntos")
+    puntos: list[tuple[float, float]] = Field(..., max_length=100, description="[(humedad_%, densidad_seca_g_cm3), ...], mínimo 3 puntos")
     densidad_campo_gcm3: Optional[float] = Field(None, description="Si se provee, verifica compactación de campo")
     porcentaje_minimo: float = Field(95.0, ge=0, le=100, allow_inf_nan=False)
 
@@ -115,7 +115,7 @@ class CBRRequest(BaseModel):
 
 class GranulometriaRequest(BaseModel):
     id_muestra: str
-    tamices: list[tuple[float, float]] = Field(..., description="[(abertura_mm, %_que_pasa), ...]")
+    tamices: list[tuple[float, float]] = Field(..., max_length=100, description="[(abertura_mm, %_que_pasa), ...]")
 
 
 class AgregadoGruesoRequest(BaseModel):
