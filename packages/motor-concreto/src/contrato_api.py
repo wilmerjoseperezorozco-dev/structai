@@ -167,7 +167,7 @@ def evaluar_talud_contrato(s: SolicitudTalud) -> ResultadoMotor:
         estado = "no_evaluable_borde_busqueda"
         advertencias.append(
             "El círculo crítico toca el límite de la búsqueda (radio máximo o profundidad de 1,2·H sin estrato firme "
-            "declarado): el FS depende de ese límite y puede ser menor. No se aprueba el talud; declare "
+            "declarado), o uno más profundo daría menos: el FS depende de ese límite y puede ser menor. No se aprueba el talud; declare "
             "prof_estrato_firme_m con el dato del estudio geotécnico.")
     else:
         estado = "cumple" if res.fs >= fs_req else "no_cumple"

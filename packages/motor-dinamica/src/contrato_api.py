@@ -4,6 +4,7 @@ from __future__ import annotations
 from . import un_gdl
 from .schemas import (ResultadoArmonica, ResultadoCargaGeneral, ResultadoVibracionLibre, SolicitudArmonica,
                       SolicitudCargaGeneral, SolicitudVibracionLibre)
+from contrato_motor.procedencia import con_procedencia  # noqa: E402  (schemas agrega la ruta)
 
 _REF = ("Dinámica estructural de 1 GDL (vibración libre, régimen armónico, integral de Duhamel); fundamento del "
         "espectro y del análisis modal, sin norma propia (épica #1237)")
@@ -11,6 +12,7 @@ _SUP = ["Sistema lineal elástico de 1 GDL con amortiguamiento viscoso; m, k y �
         "Unidades SI: kg, N/m, N, m, s."]
 
 
+@con_procedencia
 def vibracion_libre_contrato(s: SolicitudVibracionLibre) -> ResultadoVibracionLibre:
     v = un_gdl.vibracion_libre(s)
     adv = []
@@ -20,6 +22,7 @@ def vibracion_libre_contrato(s: SolicitudVibracionLibre) -> ResultadoVibracionLi
                                    referencia_normativa=_REF, supuestos=_SUP, en_borde_dominio=False, advertencias=adv)
 
 
+@con_procedencia
 def armonica_contrato(s: SolicitudArmonica) -> ResultadoArmonica:
     v = un_gdl.armonica(s)
     adv = ["Respuesta estacionaria: no incluye el transitorio inicial, que se amortigua con e^(−ξωn t)."]
@@ -30,6 +33,7 @@ def armonica_contrato(s: SolicitudArmonica) -> ResultadoArmonica:
                              referencia_normativa=_REF, supuestos=_SUP, en_borde_dominio=False, advertencias=adv)
 
 
+@con_procedencia
 def carga_general_contrato(s: SolicitudCargaGeneral) -> ResultadoCargaGeneral:
     v = un_gdl.carga_general(s)
     adv = ["El máximo se toma en los puntos de salida: con pocos puntos puede quedar por debajo del pico real."]
@@ -44,6 +48,7 @@ from . import espectro as _espectro, integracion as _integracion  # noqa: E402
 from .schemas_f2 import ResultadoEspectro, ResultadoIntegracion, SolicitudEspectro, SolicitudIntegracion  # noqa: E402
 
 
+@con_procedencia
 def integracion_contrato(s: SolicitudIntegracion) -> ResultadoIntegracion:
     v = _integracion.integrar(s)
     adv = []
@@ -61,6 +66,7 @@ def integracion_contrato(s: SolicitudIntegracion) -> ResultadoIntegracion:
                                 en_borde_dominio=False, advertencias=adv)
 
 
+@con_procedencia
 def espectro_contrato(s: SolicitudEspectro) -> ResultadoEspectro:
     v = _espectro.espectro(s)
     adv = ["Sd se toma durante el registro; con periodos largos el máximo puede ocurrir después de que termina.",
@@ -82,6 +88,7 @@ from .schemas_f3 import (ResultadoEdificioCortante, ResultadoElastoplastico, Sol
                          SolicitudElastoplastico)
 
 
+@con_procedencia
 def edificio_contrato(s: SolicitudEdificioCortante) -> ResultadoEdificioCortante:
     v = _edificio.edificio(s)
     adv = ["Modelo de cortante: losas infinitamente rígidas a flexión y masa concentrada por piso; no incluye torsión "
@@ -99,6 +106,7 @@ def edificio_contrato(s: SolicitudEdificioCortante) -> ResultadoEdificioCortante
                                      en_borde_dominio=False, advertencias=adv)
 
 
+@con_procedencia
 def elastoplastico_contrato(s: SolicitudElastoplastico) -> ResultadoElastoplastico:
     v = _inelastico.elastoplastico(s)
     adv = ["Modelo bilineal con endurecimiento cinemático: no representa degradación de rigidez ni de resistencia, ni "

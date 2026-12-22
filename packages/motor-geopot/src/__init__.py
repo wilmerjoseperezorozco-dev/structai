@@ -12,6 +12,7 @@ from .schemas_salida import (  # noqa: F401  (esquemas de salida declarados, #35
 from .sismica import zona_sismica, listar_zonas
 from .espectro import EspectroRequest, EspectroResponse, espectro_diseno  # noqa: F401  (#135)
 from .contrato_api import sismica_con_contrato
+from contrato_motor.procedencia import declara_no_evaluados  # noqa: E402
 from .lab_concreto import CilindroConcreto, EnsayoSlump, AnalisisConcreto
 from .lab_suelos import ClasificadorUSCS, LimitesAtterberg, EnsayoProctor, EnsayoCBR, GranulometriaAgregado
 from .lab_agregados import AgregadoGrueso, AgregadoFino, DisenoMezclaACI
@@ -88,6 +89,7 @@ def analizar_granulometria(req: GranulometriaRequest) -> dict:
     return GranulometriaAgregado(id_muestra=req.id_muestra, tamices=req.tamices).resumen()
 
 
+@declara_no_evaluados("particulas_alargadas_pct")
 def verificar_agregado_grueso(req: AgregadoGruesoRequest) -> dict:
     agregado = AgregadoGrueso(
         id_muestra=req.id_muestra, origen=req.origen,

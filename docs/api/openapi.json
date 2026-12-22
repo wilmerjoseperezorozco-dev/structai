@@ -892,6 +892,12 @@
       "title": "Absorcion Pct",
       "type": "number"
      },
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "densidad_aparente_gcm3": {
       "title": "Densidad Aparente Gcm3",
       "type": "number"
@@ -932,6 +938,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "id",
      "uso",
      "densidad_sss_gcm3",
@@ -17054,6 +17061,12 @@
    },
    "NTC121Response": {
     "properties": {
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "expansion_autoclave_pct": {
       "title": "Expansion Autoclave Pct",
       "type": "number"
@@ -17090,6 +17103,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "id",
      "fallas",
      "veredicto",
@@ -17166,6 +17180,12 @@
       ],
       "title": "Clasificacion"
      },
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "efecto_fraguado": {
       "anyOf": [
        {
@@ -17213,6 +17233,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "id",
      "fallas",
      "veredicto",
@@ -17310,6 +17331,12 @@
       "title": "Blancura Pct",
       "type": "number"
      },
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "expansion_autoclave_pct": {
       "title": "Expansion Autoclave Pct",
       "type": "number"
@@ -17350,6 +17377,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "id",
      "fallas",
      "veredicto",
@@ -17436,6 +17464,12 @@
       "title": "Aplicacion",
       "type": "string"
      },
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "espesor_minimo_mm": {
       "anyOf": [
        {
@@ -17472,6 +17506,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "id",
      "fallas",
      "veredicto",
@@ -17539,6 +17574,12 @@
       "title": "Cloruros Mg L",
       "type": "number"
      },
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "fallas": {
       "items": {
        "type": "string"
@@ -17572,6 +17613,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "id",
      "fallas",
      "veredicto",
@@ -17638,6 +17680,12 @@
       "title": "Clase",
       "type": "string"
      },
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "fallas": {
       "items": {
        "type": "string"
@@ -17675,6 +17723,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "id",
      "fallas",
      "veredicto",
@@ -17772,6 +17821,12 @@
       "title": "Cumple",
       "type": "boolean"
      },
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "mensaje": {
       "title": "Mensaje",
       "type": "string"
@@ -17790,6 +17845,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "cumple",
      "requisitos",
      "mensaje",
@@ -17873,6 +17929,12 @@
       "title": "Cumple",
       "type": "boolean"
      },
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "mensaje": {
       "title": "Mensaje",
       "type": "string"
@@ -17895,6 +17957,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "cumple",
      "requisitos",
      "mensaje",
@@ -17953,6 +18016,12 @@
       "title": "Cumple",
       "type": "boolean"
      },
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "escoria": {
       "title": "Escoria",
       "type": "string"
@@ -17975,6 +18044,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "cumple",
      "requisitos",
      "mensaje",
@@ -18068,6 +18138,12 @@
       "title": "Cumple",
       "type": "boolean"
      },
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "mensaje": {
       "title": "Mensaje",
       "type": "string"
@@ -18095,6 +18171,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "cumple",
      "requisitos",
      "mensaje",
@@ -18155,6 +18232,12 @@
       "title": "Composicion Pct",
       "type": "number"
      },
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "fallas": {
       "items": {
        "type": "string"
@@ -18180,6 +18263,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "id",
      "fallas",
      "veredicto",
@@ -18329,6 +18413,12 @@
       "title": "Cumple",
       "type": "boolean"
      },
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "material": {
       "title": "Material",
       "type": "string"
@@ -18351,6 +18441,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "cumple",
      "requisitos",
      "mensaje",
@@ -18420,6 +18511,12 @@
       "title": "Cumple",
       "type": "boolean"
      },
+     "datos_no_evaluados": {
+      "additionalProperties": true,
+      "description": "Datos recibidos que esta verificación no compara con ningún requisito: el veredicto no los cubre",
+      "title": "Datos No Evaluados",
+      "type": "object"
+     },
      "mensaje": {
       "title": "Mensaje",
       "type": "string"
@@ -18442,6 +18539,7 @@
      }
     },
     "required": [
+     "datos_no_evaluados",
      "cumple",
      "requisitos",
      "mensaje",
@@ -45673,6 +45771,7 @@
     "properties": {
      "anio_calculo": {
       "default": 2025,
+      "description": "Año de los pesos en que se declaran los costos. No indexa por inflación ni elige la resolución",
       "maximum": 2030.0,
       "minimum": 2021.0,
       "title": "Anio Calculo",
