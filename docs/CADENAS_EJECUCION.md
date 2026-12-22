@@ -2,11 +2,11 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,067 módulos, 5,268 funciones (sin pruebas).
+- Código analizado: 1,068 módulos, 5,275 funciones (sin pruebas).
 - Puntos de entrada: 227 endpoints y 481 pipelines fuera de línea.
 - **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 139** (18 endpoints, 121 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1514, import 441, local 760, por_nombre 193 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1514, import 441, local 762, por_nombre 193 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
@@ -63,7 +63,7 @@ Con caché ya existente en la secuencia: 30 de 139.
 | `POST /orquestador/portico-punta-a-punta` | 132 | dependiente_de_norma | no | proyecto_por_pisos[motor] → _capacidad[motor] → _ctx_sismico[motor] → evaluar_asignacion[motor] → _analizar_asignacion[motor] → _linealizar[motor] → _resolver_milp[motor] → evaluar_asignacion[motor] → _linealizar[motor] → _texto[motor] → _f[motor] → _texto[motor] → … (+120) |
 | `POST /orquestador/edificio-3d/diseno` | 88 | dependiente_de_norma | no | _masa_nivel[motor] → lados_columna[motor] → _rect[motor] → cargas_nivel[motor] → _area_45[motor] → cargas_nivel[motor] → lados_columna[motor] → modos[motor] → _periodos_dir[motor] → analizar_fhe[motor] → _derivas_piso[motor] → cubierta_liviana[motor] → … (+76) |
 | `POST /consultar` | 66 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | sí | _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → _devolver_cupo[bd] → _cache_consultar.get[cache] → _informe_sitio_directo[bd] → embed_query[cache] → _centroides[embeddings] → embed_query[cache] → search_knowledge[bd] → sb.rpc().execute[bd] → buscar_precios_apu[bd] → buscar_precios_invias_vias[bd] → … (+54) |
-| `POST /orquestador/edificio-3d/cimentacion` | 53 | dependiente_de_norma | no | _masa_nivel[motor] → lados_columna[motor] → _rect[motor] → cargas_nivel[motor] → _area_45[motor] → cargas_nivel[motor] → lados_columna[motor] → modos[motor] → _periodos_dir[motor] → _resolver_casos[motor] → _casos_viento_general[motor] → kz[motor] → … (+41) |
+| `POST /orquestador/edificio-3d/cimentacion` | 55 | dependiente_de_norma | no | _masa_nivel[motor] → lados_columna[motor] → _rect[motor] → cargas_nivel[motor] → _area_45[motor] → cargas_nivel[motor] → lados_columna[motor] → modos[motor] → _periodos_dir[motor] → _resolver_casos[motor] → _casos_viento_general[motor] → kz[motor] → … (+43) |
 | `POST /ask` | 46 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | sí | _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → _devolver_cupo[bd] → _cache_ask.get[cache] → _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → embed_query[cache] → … (+34) |
 | `POST /orquestador/portico-integral` | 33 | dependiente_de_norma | no | _capacidad[motor] → _ctx_sismico[motor] → _tabla_secciones[motor] → _modelo[motor] → construir_plantilla[motor] → alturas_nivel_m[motor] → viva_sismica_kn_m[motor] → pesos_nivel_kn[motor] → parametros_espectro[motor] → peso_base_kn[motor] → fuerzas_vectorizadas[motor] → analizar_lote[motor] → … (+21) |
 | `POST /orquestador/portico-pareto` | 29 | dependiente_de_norma | no | _capacidad[motor] → _ctx_sismico[motor] → _tabla_secciones[motor] → _lote_vectorizado[motor] → disenar[motor] → _costo_nivel[motor] → demanda_columnas[motor] → anclaje_nudo[motor] → nudos_des[motor] → _mn_viga[motor] → disenar_columna[motor] → costo_columnas[motor] → … (+17) |

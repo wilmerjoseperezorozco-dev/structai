@@ -11507,6 +11507,16 @@
       "title": "Delta Sigma Kpa",
       "type": "number"
      },
+     "estado_secundaria": {
+      "enum": [
+       "medida",
+       "no_aplicable_declarada",
+       "no_inicia_en_20_anios",
+       "pendiente"
+      ],
+      "title": "Estado Secundaria",
+      "type": "string"
+     },
      "grado_20_anios": {
       "title": "Grado 20 Anios",
       "type": "number"
@@ -11534,7 +11544,8 @@
      "grado_20_anios",
      "primario_20_anios_mm",
      "tp95_dias",
-     "secundario_20_anios_mm"
+     "secundario_20_anios_mm",
+     "estado_secundaria"
     ],
     "title": "EstratoAsentamientoTotal",
     "type": "object"
@@ -12002,7 +12013,7 @@
         "type": "null"
        }
       ],
-      "description": "Cα; null = sin compresión secundaria (queda declarado)",
+      "description": "Cα medido; null = sin medir. Si además no hay secundaria_no_aplicable, queda pendiente",
       "title": "C Alfa"
      },
      "cc": {
@@ -12035,6 +12046,20 @@
       "exclusiveMinimum": 0.0,
       "title": "Hdr M",
       "type": "number"
+     },
+     "secundaria_no_aplicable": {
+      "anyOf": [
+       {
+        "maxLength": 400,
+        "minLength": 15,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo con c_alfa null: clasificación o ensayo con que el geotecnista descarta la secundaria (H.4.8.3)",
+      "title": "Secundaria No Aplicable"
      },
      "sigma0_kpa": {
       "description": "Esfuerzo efectivo vertical inicial en el punto medio",
@@ -15611,6 +15636,15 @@
       ],
       "title": "By M"
      },
+     "columnas_con_traccion_ultima": {
+      "description": "El anclaje de estas columnas en la losa no se verifica",
+      "title": "Columnas Con Traccion Ultima",
+      "type": "integer"
+     },
+     "combinacion_q_min_ultima": {
+      "title": "Combinacion Q Min Ultima",
+      "type": "string"
+     },
      "costo_material_cop": {
       "title": "Costo Material Cop",
       "type": "number"
@@ -15660,6 +15694,18 @@
       ],
       "title": "Q Min Servicio Kpa"
      },
+     "q_min_ultima_kpa": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Con cargas últimas y 0,9 del peso de losa y relleno (C.15.4)",
+      "title": "Q Min Ultima Kpa"
+     },
      "voladizo_m": {
       "anyOf": [
        {
@@ -15684,6 +15730,9 @@
      "by_m",
      "q_max_servicio_kpa",
      "q_min_servicio_kpa",
+     "q_min_ultima_kpa",
+     "combinacion_q_min_ultima",
+     "columnas_con_traccion_ultima",
      "as_cara_x_mm2_m",
      "as_cara_y_mm2_m",
      "volumen_m3",
@@ -16040,6 +16089,42 @@
      "sugerencias"
     ],
     "title": "MantenimientoResponse",
+    "type": "object"
+   },
+   "MasaPiso": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_vertical_kn": {
+      "description": "Muerta + viva: define Pi en P-Delta, no la masa",
+      "title": "Carga Vertical Kn",
+      "type": "number"
+     },
+     "inercia_rotacional_mg_m2": {
+      "description": "Planta rectangular uniforme: m·(a² + b²)/12",
+      "title": "Inercia Rotacional Mg M2",
+      "type": "number"
+     },
+     "masa_mg": {
+      "title": "Masa Mg",
+      "type": "number"
+     },
+     "peso_sismico_kn": {
+      "title": "Peso Sismico Kn",
+      "type": "number"
+     },
+     "piso": {
+      "title": "Piso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "piso",
+     "peso_sismico_kn",
+     "carga_vertical_kn",
+     "masa_mg",
+     "inercia_rotacional_mg_m2"
+    ],
+    "title": "MasaPiso",
     "type": "object"
    },
    "MaterialDuctil": {
@@ -20224,6 +20309,7 @@
       "type": "number"
      },
      "carga_vertical_kn": {
+      "description": "Carga vertical muerta + viva del piso, sin mayorar por encima de 1: define Pi en P-Delta (A.6.2-2). No es la masa",
       "maximum": 100000000.0,
       "minimum": 0.0,
       "title": "Carga Vertical Kn",
@@ -20267,6 +20353,20 @@
       "minLength": 1,
       "title": "Nombre",
       "type": "string"
+     },
+     "peso_sismico_kn": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 100000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Peso de la masa sísmica del piso (A.5.2.2): la muerta con muros, particiones y equipos, más el 25 % de la viva en depósitos o bodegas. Obligatorio en el análisis espectral; en fuerza horizontal equivalente la masa ya viene en Fs",
+      "title": "Peso Sismico Kn"
      },
      "x_cm": {
       "title": "X Cm",
@@ -30445,7 +30545,7 @@
         "type": "null"
        }
       ],
-      "description": "Activo con cohesión: hasta donde σh′ ≤ 0",
+      "description": "Activo con cohesión: profundidad donde termina la primera zona con σh′ < 0. Es igual a la altura si no hay cruce.",
       "title": "Profundidad Grieta M"
      },
      "puntos": {
@@ -38479,6 +38579,13 @@
       "title": "Otras Irregularidades",
       "type": "boolean"
      },
+     "peso_base_kn": {
+      "description": "Peso de la estructura que no está en ningún piso, como la mitad inferior de las columnas del primero: entra en la masa total del cortante basal (A.4.3). Use 0 solo si ya lo incluyó en los pisos",
+      "maximum": 100000000.0,
+      "minimum": 0.0,
+      "title": "Peso Base Kn",
+      "type": "number"
+     },
      "sitio": {
       "$ref": "#/components/schemas/SitioSismico"
      },
@@ -38491,6 +38598,7 @@
     "required": [
      "edificio",
      "sitio",
+     "peso_base_kn",
      "otras_irregularidades",
      "torsion_accidental",
      "deriva_con_I_unitario"
@@ -41336,6 +41444,7 @@
       "type": "number"
      },
      "profundidad_freatico_m": {
+      "description": "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del terreno (el cero de los estratos)",
       "minimum": 0.0,
       "title": "Profundidad Freatico M",
       "type": "number"
@@ -41669,7 +41778,7 @@
         "type": "null"
        }
       ],
-      "description": "null = sin nivel freático (queda declarado)",
+      "description": "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del terreno (0 = agua en la superficie), el mismo cero que los estratos y la longitud del pilote; null = sin nivel freático (queda declarado)",
       "title": "Nivel Freatico M"
      },
      "reaccion_vertical_kn": {
@@ -42173,7 +42282,7 @@
         "type": "null"
        }
       ],
-      "description": "null = sin nivel freático (queda declarado)",
+      "description": "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del terreno (0 = agua en la superficie), el mismo cero que Df_m; null = sin nivel freático (queda declarado)",
       "title": "Nivel Freatico M"
      },
      "phi_deg": {
@@ -42294,6 +42403,7 @@
         "type": "null"
        }
       ],
+      "description": "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del terreno (0 = agua en la superficie), el mismo cero que Df_m; null = sin nivel freático (queda declarado)",
       "title": "Nivel Freatico M"
      },
      "phi_deg": {
@@ -43160,7 +43270,7 @@
         "type": "null"
        }
       ],
-      "description": "None: sin agua en la altura del muro",
+      "description": "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del relleno (el cero de los estratos). None: sin agua en la altura del muro",
       "title": "Profundidad Freatico M"
      },
      "sobrecarga_kn_m2": {
@@ -43943,7 +44053,7 @@
         "type": "null"
        }
       ],
-      "description": "null = sin agua (queda declarado)",
+      "description": "Profundidad del agua en m, positiva hacia abajo desde la corona del talud (superficie del terreno arriba); null = sin agua (queda declarado)",
       "title": "Prof Freatico M"
      },
      "sobrecarga_kpa": {
@@ -45663,6 +45773,7 @@
         "type": "null"
        }
       ],
+      "description": "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del terreno (0 = agua en la superficie), en el punto donde se midió",
       "title": "Nivel Freatico Medido M"
      },
      "relieve_5km_m": {
@@ -47600,8 +47711,16 @@
       "type": "number"
      },
      "cumple_asentamiento_total": {
-      "title": "Cumple Asentamiento Total",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "false si la primaria sola ya supera el límite; si no, null: faltan el inmediato y la secundaria",
+      "title": "Cumple Asentamiento Total"
      },
      "estratos": {
       "items": {
@@ -47641,8 +47760,16 @@
       "type": "number"
      },
      "cumple_asentamiento_total": {
-      "title": "Cumple Asentamiento Total",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null = no evaluable: dentro del límite, pero con compresión secundaria pendiente en algún estrato",
+      "title": "Cumple Asentamiento Total"
      },
      "estratos": {
       "items": {
@@ -47667,6 +47794,10 @@
       "title": "Primario Ultimo Mm",
       "type": "number"
      },
+     "secundaria_pendiente": {
+      "title": "Secundaria Pendiente",
+      "type": "boolean"
+     },
      "secundario_20_anios_mm": {
       "title": "Secundario 20 Anios Mm",
       "type": "number"
@@ -47686,6 +47817,7 @@
      "limite_total_mm",
      "utilizacion",
      "cumple_asentamiento_total",
+     "secundaria_pendiente",
      "estratos"
     ],
     "title": "ValorAsentamientoTotal",
@@ -48160,7 +48292,12 @@
       "$ref": "#/components/schemas/AlcanceMedicion"
      },
      "columnas_con_traccion": {
+      "description": "En servicio",
       "title": "Columnas Con Traccion",
+      "type": "integer"
+     },
+     "columnas_con_traccion_ultima": {
+      "title": "Columnas Con Traccion Ultima",
       "type": "integer"
      },
      "desplante_m": {
@@ -48208,6 +48345,7 @@
      "no_caben",
      "sin_solucion",
      "columnas_con_traccion",
+     "columnas_con_traccion_ultima",
      "totales_aisladas",
      "transicion"
     ],
@@ -50941,6 +51079,13 @@
       "$ref": "#/components/schemas/XY",
       "description": "Fracción acumulada de la masa en cada dirección (A.5.4.2: ≥ 0,90)"
      },
+     "masa_por_piso": {
+      "items": {
+       "$ref": "#/components/schemas/MasaPiso"
+      },
+      "title": "Masa Por Piso",
+      "type": "array"
+     },
      "periodo_por_direccion": {
       "items": {
        "$ref": "#/components/schemas/PeriodoDireccion"
@@ -50954,12 +51099,23 @@
       },
       "title": "Periodos S",
       "type": "array"
+     },
+     "peso_base_kn": {
+      "title": "Peso Base Kn",
+      "type": "number"
+     },
+     "peso_total_kn": {
+      "title": "Peso Total Kn",
+      "type": "number"
      }
     },
     "required": [
      "periodos_s",
      "masa_participante",
-     "periodo_por_direccion"
+     "periodo_por_direccion",
+     "peso_base_kn",
+     "peso_total_kn",
+     "masa_por_piso"
     ],
     "title": "ValorModal3D",
     "type": "object"
@@ -54455,6 +54611,11 @@
       "title": "Combinacion Gobierna",
       "type": "string"
      },
+     "combinacion_traccion": {
+      "description": "Combinación con el menor P entre las que levantan la columna",
+      "title": "Combinacion Traccion",
+      "type": "string"
+     },
      "cumple": {
       "title": "Cumple",
       "type": "boolean"
@@ -54482,7 +54643,7 @@
         "type": "null"
        }
       ],
-      "description": "Menor lado sin despegue (q_mín ≥ 0) en servicio",
+      "description": "Menor lado sin despegue, en servicio y con cargas últimas",
       "title": "Lado Minimo Nucleo Mm"
      },
      "lado_minimo_portante_mm": {
@@ -54516,9 +54677,26 @@
       "title": "Nodo",
       "type": "integer"
      },
+     "p_traccion_kn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Ese P con su signo (negativo = tracción)",
+      "title": "P Traccion Kn"
+     },
      "traccion_neta": {
-      "description": "Alguna combinación de servicio levanta la columna (P < 0)",
+      "description": "Alguna combinación de servicio deja la columna sin compresión (P ≤ 0)",
       "title": "Traccion Neta",
+      "type": "boolean"
+     },
+     "traccion_ultima": {
+      "description": "Alguna combinación última deja la columna sin compresión (P_u ≤ 0)",
+      "title": "Traccion Ultima",
       "type": "boolean"
      },
      "volumen_m3": {
@@ -54549,6 +54727,9 @@
      "lado_minimo_nucleo_mm",
      "gobierna",
      "traccion_neta",
+     "traccion_ultima",
+     "combinacion_traccion",
+     "p_traccion_kn",
      "combinacion_gobierna",
      "motivo"
     ],

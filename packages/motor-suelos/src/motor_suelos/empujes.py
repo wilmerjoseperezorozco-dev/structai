@@ -56,7 +56,9 @@ class EstratoEmpuje(_Modelo):
 class SolicitudRankine(_Modelo):
     estado: Literal["activo", "pasivo", "reposo"]
     estratos: tuple[EstratoEmpuje, ...] = Field(min_length=1, max_length=30)
-    profundidad_freatico_m: Optional[float] = Field(None, ge=0, le=100, description="None: sin agua en la altura del muro")
+    profundidad_freatico_m: Optional[float] = Field(None, ge=0, le=100, description=(
+        "Profundidad del nivel freático en m, positiva hacia abajo desde la superficie del relleno (el cero de los estratos). "
+        "None: sin agua en la altura del muro"))
     sobrecarga_kn_m2: float = Field(ge=0, le=1000)
     peso_especifico_agua_kn_m3: float = Field(ge=9.7, le=10.2)
     ocr: Optional[float] = Field(None, ge=1, le=50, description="Reposo: relación de sobreconsolidación (1 = NC)")
@@ -88,7 +90,8 @@ class ResultadoRankine(_Modelo):
     altura_m: float
     coeficientes: tuple[float, ...] = Field(description="K por estrato")
     puntos: tuple[PuntoEmpuje, ...]
-    profundidad_grieta_m: Optional[float] = Field(None, description="Activo con cohesión: hasta donde σh′ ≤ 0")
+    profundidad_grieta_m: Optional[float] = Field(None, description=(
+        "Activo con cohesión: profundidad donde termina la primera zona con σh′ < 0. Es igual a la altura si no hay cruce."))
     empuje_suelo_kn_m: float
     empuje_agua_kn_m: float
     empuje_total_kn_m: float
@@ -165,6 +168,7 @@ def resolver_rankine(s: SolicitudRankine) -> ResultadoRankine:
     puntos, res_mc = [], []
     F = M = Fw = Mw = 0.0
     grieta = None
+    cerrada = False                                  # ya se pasó de la primera zona en tracción a compresión (#1382)
     for a, b in zip(cortes, cortes[1:]):
         k = p.estrato((a + b) / 2)
         e = s.estratos[k]
@@ -185,20 +189,24 @@ def resolver_rankine(s: SolicitudRankine) -> ResultadoRankine:
         if s.estado == "activo" and (s_a < 0 or s_b < 0):
             if s_a < 0 and s_b > 0:
                 zc = a + (b - a) * (-s_a) / (s_b - s_a)
-                grieta = zc if grieta is None else grieta
+                if not cerrada:
+                    grieta, cerrada = zc, True       # el cero real, aunque la tracción venga de un tramo anterior
                 a_eff, s_a = zc, 0.0
             elif s_a <= 0 and s_b <= 0:
-                if grieta is None or grieta == a:
+                if not cerrada:
                     grieta = b
                 a_eff, s_a, s_b = b, 0.0, 0.0
             else:                                  # s_a ≥ 0 > s_b: positivo arriba, recorta abajo
                 zc = a + (b - a) * s_a / (s_a - s_b)
+                if not cerrada:
+                    grieta = b                       # la tracción empieza en zc y llega al menos hasta b
                 F += s_a * (zc - a) / 2
                 M += s_a * (zc - a) / 2 * (H - (a + (zc - a) / 3))
                 a_eff = b
                 s_a = s_b = 0.0
         else:
             a_eff = a
+            cerrada = cerrada or grieta is not None
         L = b - a_eff
         if L > 0:
             F += (s_a + s_b) / 2 * L

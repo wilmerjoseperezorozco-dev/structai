@@ -12,7 +12,7 @@ Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, 
 | Normas y métodos | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi); Darcy, ecuación de Laplace y levantamiento de Terzaghi; Rankine, Coulomb, Jaky y Mononobe-Okabe; Consolidación de Terzaghi, Skempton y Mohr-Coulomb |
 | Endpoints | 10 (10 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 40 funciones en 4 archivos |
+| Pruebas del paquete | 43 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

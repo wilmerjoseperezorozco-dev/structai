@@ -19,6 +19,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.datum import DATUM_NIVEL_FREATICO, declarar_nivel_freatico  # noqa: E402
 from contrato_motor.entradas import EnteroEstricto, MagnitudFinita  # noqa: E402
 
 from .consolidacion import asentamiento_primario, factor_tiempo, grado_consolidacion, tiempo_para_grado  # noqa: E402
@@ -106,7 +107,7 @@ def asentamiento_contrato(s: SolicitudAsentamiento) -> ResultadoMotor:
     utilizacion = total_mm / limite
     return ResultadoMotor(
         valor={"asentamiento_total_mm": total_mm, "limite_total_mm": limite, "utilizacion": utilizacion,
-               "cumple_asentamiento_total": total_mm <= limite, "estratos": capas},
+               "cumple_asentamiento_total": None if total_mm <= limite else False, "estratos": capas},
         unidad_si="Asentamientos en mm; esfuerzos en kPa; tiempos en días",
         ecuacion="S = Σ [H/(1+e0)]·[Cr·log10(σ'p/σ'0) + Cc·log10(σ'f/σ'p)] (ramal de recompresión hasta σ'p); "
                  "Δσ por Boussinesq (Newmark) o 2:1; t90 de Terzaghi con U(Tv) = 1 − Σ 2/M²·exp(−M²·Tv)",
@@ -118,6 +119,9 @@ def asentamiento_contrato(s: SolicitudAsentamiento) -> ResultadoMotor:
                    "H.4.9.2 aplica 'siempre y cuando no se afecte la funcionalidad de conducciones/accesos': esa condición NO se verifica. "
                    "El límite es sobre el asentamiento total a 20 años; el motor solo calcula la consolidación primaria última.",
                    "σ'0 y σ'p provienen del estudio geotécnico; el motor no calcula el perfil geostático ni la historia de esfuerzos."],
+        advertencias=([f"La consolidación primaria sola ({total_mm:.1f} mm) no supera el límite de {limite:.0f} mm, pero H.4.9.2 "
+                       "limita el total: faltan el inmediato y la secundaria (H.4.8.4). Use /geotecnia/asentamiento-total."]
+                      if total_mm <= limite else []),
         en_borde_dominio=bool(utilizacion >= _UTILIZACION_BORDE),
     )
 
@@ -129,7 +133,8 @@ class SolicitudPortante(BaseModel):
     B_m: MagnitudFinita = Field(..., gt=0)
     L_m: Optional[MagnitudFinita] = Field(..., description="null = corrida")
     Df_m: MagnitudFinita = Field(..., ge=0)
-    nivel_freatico_m: Optional[MagnitudFinita] = Field(..., ge=0, description="null = sin nivel freático (queda declarado)")
+    nivel_freatico_m: Optional[MagnitudFinita] = Field(
+        ..., ge=0, description=DATUM_NIVEL_FREATICO + ", el mismo cero que Df_m; null = sin nivel freático (queda declarado)")
     gamma_sat_kn_m3: Optional[MagnitudFinita] = Field(default=None, gt=0, description="Obligatorio si hay nivel freático")
     factor_seguridad: MagnitudFinita = Field(..., ge=1.0, allow_inf_nan=False, description="NSR-10 Tabla H.4.7-1")
     q_aplicada_kpa: MagnitudFinita = Field(..., gt=0)
@@ -168,6 +173,8 @@ def portante_contrato(s: SolicitudPortante) -> ResultadoMotor:
                   "Los factores de profundidad de Hansen/Vesić cambian de forma en Df = B (k=Df/B → atan(Df/B)): q_ult puede caer al cruzar Df = B."]
     if s.nivel_freatico_m is None:
         supuestos.append("Sin nivel freático: no se reduce el peso unitario ni la sobrecarga.")
+    else:
+        supuestos.append(declarar_nivel_freatico(s.nivel_freatico_m, "Df"))
     return ResultadoMotor(
         valor={**r, "q_adm_kpa": q_adm, "q_aplicada_kpa": s.q_aplicada_kpa, "utilizacion": utilizacion, "cumple": s.q_aplicada_kpa <= q_adm},
         unidad_si="Presiones en kPa",
@@ -181,7 +188,20 @@ def portante_contrato(s: SolicitudPortante) -> ResultadoMotor:
 
 # ── Asentamiento total a 20 años (H.4.8.4, H.4.9.2) ─────────────────────────────────────────────────────────────────
 class EstratoTotal(EstratoArcilla):
-    c_alfa: Optional[MagnitudFinita] = Field(..., ge=0, description="Cα; null = sin compresión secundaria (queda declarado)")
+    c_alfa: Optional[MagnitudFinita] = Field(
+        ..., ge=0, description="Cα medido; null = sin medir. Si además no hay secundaria_no_aplicable, queda pendiente")
+    secundaria_no_aplicable: Optional[str] = Field(
+        default=None, min_length=15, max_length=400,
+        description="Solo con c_alfa null: clasificación o ensayo con que el geotecnista descarta la secundaria (H.4.8.3)")
+
+    @model_validator(mode="after")
+    def _medida_o_descartada(self):
+        if self.secundaria_no_aplicable is not None:
+            if self.c_alfa is not None:
+                raise ValueError("Con Cα medido no se declara secundaria_no_aplicable: use una de las dos (NSR-10 H.4.8.3).")
+            if not self.secundaria_no_aplicable.strip():
+                raise ValueError("secundaria_no_aplicable debe decir con qué clasificación o ensayo se descarta (NSR-10 H.4.8.3).")
+        return self
 
 
 class SolicitudAsentamientoTotal(BaseModel):
@@ -203,7 +223,7 @@ def asentamiento_total_contrato(s: SolicitudAsentamientoTotal) -> ResultadoMotor
     si_m = asentamiento_inmediato_flexible(q_kpa=s.q_kpa, B_m=s.B_m, L_m=s.L_m, es_kpa=s.es_kpa, nu=s.nu,
                                            ubicacion="centro")
     capas, prim_ult, prim_20, sec_20 = [], 0.0, 0.0, 0.0
-    sin_secundario = []
+    pendientes, descartados = [], []
     for i, e in enumerate(s.estratos):
         delta = (esfuerzo_boussinesq_centro_rect(s.q_kpa, s.B_m, s.L_m, e.z_medio_m) if s.metodo == "boussinesq"
                  else esfuerzo_2a1(s.q_kpa, s.B_m, s.L_m, e.z_medio_m))
@@ -211,19 +231,24 @@ def asentamiento_total_contrato(s: SolicitudAsentamientoTotal) -> ResultadoMotor
                                     delta_kpa=delta, sigma_p_kpa=e.sigma_p_kpa)
         u20 = grado_consolidacion(factor_tiempo(e.cv_m2_dia, HORIZONTE_DIAS, e.hdr_m))
         tp = tiempo_para_grado(GRADO_FIN_PRIMARIA, cv_m2_dia=e.cv_m2_dia, hdr_m=e.hdr_m)
-        if e.c_alfa is None:
-            sec = 0.0
-            sin_secundario.append(i)
-        elif tp >= HORIZONTE_DIAS:
-            sec = 0.0
+        if tp >= HORIZONTE_DIAS:                       # la secundaria no empieza antes de 20 años con ningún Cα
+            sec, estado_sec = 0.0, "no_inicia_en_20_anios"
+        elif e.secundaria_no_aplicable is not None:
+            sec, estado_sec = 0.0, "no_aplicable_declarada"
+            descartados.append(f"estrato {i}: {e.secundaria_no_aplicable.strip()}")
+        elif e.c_alfa is None:
+            sec, estado_sec = 0.0, "pendiente"
+            pendientes.append(i)
         else:
+            estado_sec = "medida"
             sec = asentamiento_secundario(c_alfa=e.c_alfa, e0=e.e0, espesor_m=e.espesor_m,
                                           t_fin_dias=HORIZONTE_DIAS, t_primaria_dias=tp)
         prim_ult += ult
         prim_20 += u20 * ult
         sec_20 += sec
         capas.append({"delta_sigma_kpa": delta, "primario_ultimo_mm": ult * 1e3, "grado_20_anios": u20,
-                      "primario_20_anios_mm": u20 * ult * 1e3, "tp95_dias": tp, "secundario_20_anios_mm": sec * 1e3})
+                      "primario_20_anios_mm": u20 * ult * 1e3, "tp95_dias": tp, "secundario_20_anios_mm": sec * 1e3,
+                      "estado_secundaria": estado_sec})
     total_20_mm = (si_m + prim_20 + sec_20) * 1e3
     total_ult_mm = (si_m + prim_ult + sec_20) * 1e3
     limite = LIMITES_ASENT_TOTAL_MM[s.tipo_cimentacion]
@@ -241,14 +266,19 @@ def asentamiento_total_contrato(s: SolicitudAsentamientoTotal) -> ResultadoMotor
         f"Límite de {limite:.0f} mm para cimentación {s.tipo_cimentacion} (H.4.9.2), 'siempre y cuando no se afecte' la "
         "funcionalidad de servicios y vecinos: esa condición NO se verifica.",
     ]
-    if sin_secundario:
-        supuestos.append(f"Sin Cα en los estratos {sin_secundario}: su compresión secundaria se toma como nula; H.4.8.3 pide "
-                         "comprobarla en laboratorio si hay contenido orgánico.")
+    supuestos += [f"Secundaria no aplicable por declaración del geotecnista, {d}" for d in descartados]
+    # #1232: la secundaria pendiente solo puede aumentar el total. Superar el límite ya niega; no superarlo no alcanza para afirmar.
+    dentro = total_20_mm <= limite
+    if pendientes:
+        advertencias.append(f"Compresión secundaria PENDIENTE en los estratos {pendientes}: no se midió Cα ni se declaró no "
+                            "aplicable. Los totales no la incluyen y pueden aumentar; H.4.8.3 pide comprobarla en laboratorio."
+                            + (" El cumplimiento queda sin evaluar." if dentro else ""))
     return ResultadoMotor(
         valor={"asentamiento_total_20_anios_mm": total_20_mm, "asentamiento_total_ultimo_mm": total_ult_mm,
                "inmediato_mm": si_m * 1e3, "primario_20_anios_mm": prim_20 * 1e3, "primario_ultimo_mm": prim_ult * 1e3,
                "secundario_20_anios_mm": sec_20 * 1e3, "limite_total_mm": limite, "utilizacion": utilizacion,
-               "cumple_asentamiento_total": total_20_mm <= limite, "estratos": capas},
+               "cumple_asentamiento_total": None if (dentro and pendientes) else dentro,
+               "secundaria_pendiente": bool(pendientes), "estratos": capas},
         unidad_si="Asentamientos en mm; esfuerzos en kPa; tiempos en días",
         ecuacion="S20 = q·B·(1−ν²)/Es·Iw + Σ U(Tv20)·Sc + Σ Cα·H/(1+e0)·log10(t20/tp); "
                  "Sc = H/(1+e0)·[Cr·log10(σ'p/σ'0) + Cc·log10(σ'f/σ'p)]",
@@ -419,7 +449,8 @@ class SolicitudPortanteExcentrica(BaseModel):
     B_m: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False)
     L_m: Optional[MagnitudFinita] = Field(..., description="null = corrida (cargas por metro)")
     Df_m: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False)
-    nivel_freatico_m: Optional[MagnitudFinita] = Field(..., ge=0)
+    nivel_freatico_m: Optional[MagnitudFinita] = Field(
+        ..., ge=0, description=DATUM_NIVEL_FREATICO + ", el mismo cero que Df_m; null = sin nivel freático (queda declarado)")
     gamma_sat_kn_m3: Optional[MagnitudFinita] = Field(default=None, gt=0)
     V_kn: MagnitudFinita = Field(..., gt=0, allow_inf_nan=False, description="Carga vertical (kN; kN/m en corrida)")
     H_kn: MagnitudFinita = Field(..., ge=0, allow_inf_nan=False, description="Carga horizontal en la dirección de B")
@@ -455,6 +486,7 @@ def portante_excentrica_contrato(s: SolicitudPortanteExcentrica) -> ResultadoMot
     else:
         supuestos.append(f"Nivel freático: γ' bajo la base se interpola entre Df y Df + B con el ancho real B = {s.B_m:g} m "
                          f"(no con B' = {r['B_ef_m']:g} m); da el γ' menor y queda del lado seguro (#1096).")
+        supuestos.append(declarar_nivel_freatico(s.nivel_freatico_m, "Df"))
     return ResultadoMotor(
         valor={**r, "Q_adm_kn": Q_adm, "V_kn": s.V_kn, "utilizacion": utilizacion, "cumple": s.V_kn <= Q_adm,
                "fs_minimo_tabla": FS_MINIMO[s.condicion_carga]},

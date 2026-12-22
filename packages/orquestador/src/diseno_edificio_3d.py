@@ -401,7 +401,8 @@ def construir_modelo(p: ProyectoEdificio3D) -> Modelo:
     for piso, (w, *_) in enumerate(masas_nivel):
         _, qL = cargas_nivel(p, piso + 1)
         pesos.append(w)
-        pisos.append(_s3.Piso(f"P{piso + 1}", p.alturas_piso_m[piso], lx, ly, w + qL * area))
+        en_masa = 0.25 if p.deposito_o_bodega and piso + 1 < len(masas_nivel) else 0.0     # viva que w ya lleva (_masa_nivel)
+        pisos.append(_s3.Piso(f"P{piso + 1}", p.alturas_piso_m[piso], lx, ly, w + (1.0 - en_masa) * qL * area, w))   # Pi = D + L
     base = 0.5 * GAMMA_CONCRETO * math.prod(lados_columna(p, 0)) / 1e6 * p.alturas_piso_m[0] * len(xs) * len(ys)
     mod = _p3.Portico3D(nodos, els, apoyos, dia)
     return Modelo(mod, xs, ys, meta, pisos, pesos, base, [(x, y) for _, x, y, _ in masas_nivel],

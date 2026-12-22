@@ -12,6 +12,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.datum import DATUM_NIVEL_FREATICO  # noqa: E402
 
 from . import alertas, sondeos  # noqa: E402
 from . import categoria as cat_mod  # noqa: E402
@@ -31,7 +32,8 @@ class TerrenoLote(BaseModel):
                                                           description="Fracción de la vecindad de 5 km con pendiente < 8 %")
     relieve_5km_m: Optional[float] = Field(None, ge=0, le=9000, allow_inf_nan=False,
                                            description="Máximo − mínimo en la vecindad de 5 km")
-    nivel_freatico_medido_m: Optional[float] = Field(None, ge=0, le=200, allow_inf_nan=False)
+    nivel_freatico_medido_m: Optional[float] = Field(
+        None, ge=0, le=200, allow_inf_nan=False, description=DATUM_NIVEL_FREATICO + ", en el punto donde se midió")
     eventos_remocion_5km: Optional[int] = Field(None, ge=0, le=100000)
 
     @model_validator(mode="after")

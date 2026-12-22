@@ -53,7 +53,7 @@ def evaluar(f, gp):
         if nombre == "fisurada":
             Tfhe = min(T, cuta)
             vs = sa(Tfhe) * sum(pesos)
-            pis_m = [Piso(p.diafragma, h6.H, p.dim_x_m, p.dim_y_m, w) for p, w in zip(pisos, pesos)]
+            pis_m = [Piso(p.diafragma, h6.H, p.dim_x_m, p.dim_y_m, w, w) for p, w in zip(pisos, pesos)]
             r = espectral(m, pis_m, sa, (vs, vs), "regular", "general", True, torsion_accidental=False)
             razon = min(d["razon_Vt_Vs"] for d in r["direcciones"].values())
             out.update({"Vs_kn": vs, "Vt_sin_ajuste_kn": min(d["Vt_sin_ajuste_kn"] for d in r["direcciones"].values()),

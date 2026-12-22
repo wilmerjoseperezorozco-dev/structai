@@ -118,7 +118,7 @@ def _edificio_un_piso(fs=100.0):
             apoyos[str(k0 + 1)] = [False, False, True, True, True, False]
             cab.append(k0 + 1)
     piso = dict(nombre="P1", nodos=cab, x_cm=3.0, y_cm=2.0, altura_entrepiso_m=3.0, dim_x_m=6.0, dim_y_m=4.0,
-                carga_vertical_kn=1000.0, fs_x_kn=fs, fs_y_kn=fs)
+                carga_vertical_kn=1000.0, peso_sismico_kn=1000.0, fs_x_kn=fs, fs_y_kn=fs)
     return dict(nodos=nodos, elementos=els, apoyos=apoyos, pisos=[piso], sistema_deriva="general",
                 secciones_fisuradas=False)
 
@@ -148,7 +148,7 @@ def test_edificio_3d_espectral_un_piso_contra_mano(cliente):
     entre T0 = 0,1·Av/Aa = 0,133 s y TC = 0,48·Av/Aa = 0,64 s (A.2.6). Un piso: un modo por dirección con toda la masa,
     T = 2π√(m/k). Ta = 0,047·3^0,9 (A.4.2-3, pórticos de concreto); Cu = 1,75 − 1,2·Av = 1,51."""
     import math
-    sol = {"edificio": _edificio_un_piso(), "otras_irregularidades": False, "torsion_accidental": False,
+    sol = {"edificio": _edificio_un_piso(), "peso_base_kn": 0.0, "otras_irregularidades": False, "torsion_accidental": False,
            "deriva_con_I_unitario": False,
            "sitio": {"aa": 0.15, "av": 0.20, "perfil": "B", "grupo_uso": "I", "sistema_periodo": "porticos_concreto"}}
     r = cliente.post("/analisis/edificio-3d/espectral", json=sol)
