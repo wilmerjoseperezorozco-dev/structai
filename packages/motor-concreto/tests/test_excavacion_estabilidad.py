@@ -43,9 +43,8 @@ def test_corte_vertical_cohesivo_coincide_con_calculo_independiente_de_momentos(
     suelo = SueloExc(gamma=18.0, c_kpa=30.0, phi_deg=0.0)
     h_b = altura_critica_bishop(suelo, angulo_deg=90.0, grieta_traccion=False)
     ns = suelo.gamma * h_b / suelo.c_kpa
-    assert 4.15 <= ns <= 4.35            # 4,25 con intersección de polígonos (shapely) y búsqueda en malla + Nelder-Mead
-    # el mecanismo planar (Culmann, Ns=4,0) es más crítico que el mejor círculo: el módulo lo reporta aparte con la altura de Rankine
-    assert altura_critica_vertical_rankine(suelo) < h_b
+    assert ns == pytest.approx(3.83, abs=0.01)       # Taylor/Fellenius, círculo por el pie. #1430: antes daba 4,25 y esta prueba lo daba por bueno
+    assert h_b < altura_critica_vertical_rankine(suelo)            # el círculo es más crítico que el plano (Culmann, Ns = 4,0)
 
 
 def test_la_grieta_de_traccion_baja_el_fs_del_corte_vertical_cohesivo():
@@ -182,7 +181,7 @@ def test_franja_fija_hace_no_monotono_el_fs_y_la_busqueda_la_rechaza():
     suelo = SueloExc(gamma=18.0, c_kpa=12.0, phi_deg=26.0)
     franja = dict(sobrecarga_kpa=120.0, sobrecarga_x=(7.0, 10.0))
     fs35, fs55 = (factor_seguridad_talud(perfil_talud(6.0, b), suelo, **franja).fs for b in (35.0, 55.0))
-    assert fs35 < 1.22 < 1.25 < fs55
+    assert fs35 < 1.20 < 1.22 < 1.24 < fs55
     with pytest.raises(ValueError, match="bisección no garantiza"):
         angulo_maximo_con_fs(6.0, suelo, 1.22, angulo_min_deg=35.0, **franja)
     with pytest.raises(ValueError, match="bisección no garantiza"):
