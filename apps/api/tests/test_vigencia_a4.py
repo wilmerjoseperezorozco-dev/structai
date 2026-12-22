@@ -14,6 +14,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 from dotenv import load_dotenv
 
 API_DIR = Path(__file__).resolve().parents[1]
@@ -24,6 +26,7 @@ load_dotenv(API_DIR / ".env")
 import rag_multi_norma as r  # noqa: E402
 
 
+@pytest.mark.servicio
 def test_supia_tiene_el_valor_del_decreto_1711():
     fila = r.sb.table("nsr10_apendice_a4_municipios").select("aa,modificado_por,valores_originales_2010").eq("codigo", "17777").single().execute().data
     assert fila["aa"] == 0.25
@@ -31,6 +34,7 @@ def test_supia_tiene_el_valor_del_decreto_1711():
     assert fila["valores_originales_2010"]["aa"] == 0.15
 
 
+@pytest.mark.servicio
 def test_el_chat_advierte_cuando_el_sgc_muestra_el_valor_de_2010():
     reg = {"municipio": "Supía", "departamento": "Caldas", "aa": 0.15, "av": 0.3, "ae": 0.2, "ad": 0.1}
     aviso = r._advertencia_a4_modificado(reg)

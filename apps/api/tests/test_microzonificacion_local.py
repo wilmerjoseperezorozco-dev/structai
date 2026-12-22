@@ -14,6 +14,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
 
@@ -27,6 +29,7 @@ load_dotenv(API_DIR / ".env")
 import microzonificacion_local as mz  # noqa: E402
 
 
+@pytest.mark.servicio
 def test_bogota_cali_pereira_tienen_microzonificacion() -> None:
     casos = {
         "Bogotá, D.C.": ("Bogotá, D.C.", 16),
