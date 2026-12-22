@@ -19,6 +19,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
 
@@ -32,6 +34,7 @@ load_dotenv(API_DIR / ".env")
 import pais_zonificacion as pz  # noqa: E402
 
 
+@pytest.mark.servicio
 def test_cache_peru_carga_mas_de_1000_filas() -> None:
     """La tabla real tiene 1.884 filas -- si el caché se queda en <=1000,
     `.select('*').execute()` volvió a truncarse en silencio (regresión del
@@ -45,6 +48,7 @@ def test_cache_peru_carga_mas_de_1000_filas() -> None:
     )
 
 
+@pytest.mark.servicio
 def test_detecta_coracora_parinacochas_zona_3() -> None:
     """Coracora (Parinacochas, Ayacucho) es el distrito real del epicentro
     del sismo M6.7/7.2 del 2026-08-20 -- caso real que expuso el bug de
