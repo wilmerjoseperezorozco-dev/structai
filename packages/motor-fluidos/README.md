@@ -12,7 +12,7 @@ Fundamento de fluidos (#1242 F1): presión absoluta y manométrica en un líquid
 | Normas y métodos | Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁); IAPWS SR6-08(2011), SR1-86(1992) y R1-76(2014); Teorema π de Buckingham; similitud de Froude y Reynolds; Darcy-Weisbach, Colebrook-White, Swamee-Jain, Hazen-Williams; Torricelli, Francis y Cipolletti; Arquímedes y metacentro (GM = KB + BM − KG), equilibrio relativo en tanques acelerados |
 | Endpoints | 19 (19 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 37 funciones en 5 archivos |
+| Pruebas del paquete | 39 funciones en 5 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
