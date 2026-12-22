@@ -1,12 +1,12 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1074,
- "funciones": 5317,
+ "modulos": 1075,
+ "funciones": 5329,
  "resolucion": {
-  "externo": 1533,
-  "import": 514,
-  "local": 767,
+  "externo": 1497,
+  "import": 531,
+  "local": 801,
   "por_nombre": 196
  },
  "cadenas": [
@@ -21070,6 +21070,94 @@
    ]
   },
   {
+   "entrada": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py::main",
+   "pasos": 7,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:84",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:57",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().insert().execute",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:61",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/ingesta/nsr10/_ingest_titulo_c_etapa1_truncados.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
@@ -21803,6 +21891,545 @@
    ]
   },
   {
+   "entrada": "scripts/ingesta/ccp14/ingest_ccp14.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/ccp14/ingest_ccp14.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:32",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:34",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/cra/ingest_cra_350.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/cra/ingest_cra_350.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/cra/ingest_cra_350.py:61",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/cra/ingest_cra_350.py:63",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/cra/ingest_cra_resoluciones.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/cra/ingest_cra_resoluciones.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:36",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:40",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:39",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:43",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/interventoria/ingest_interventoria.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/interventoria/ingest_interventoria.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:36",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:38",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:35",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:37",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:37",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:41",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo_secciones.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
@@ -21881,10 +22508,10 @@
    ]
   },
   {
-   "entrada": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py",
+   "entrada": "scripts/ingesta/normativa_general/ingest_iso9001.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py::main",
+   "funcion": "scripts/ingesta/normativa_general/ingest_iso9001.py::main",
    "pasos": 6,
    "puntual": false,
    "candidata": true,
@@ -21895,13 +22522,13 @@
    "cache_existente": false,
    "secuencia": [
     {
-     "paso": "create_client",
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
      "tipo": "bd",
      "tipos": [
       "bd"
      ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:84",
+     "via": "import",
+     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:157",
      "norma": false
     },
     {
@@ -21911,59 +22538,57 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:54",
+     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:159",
      "norma": false
     },
     {
-     "paso": "sb.table().insert().execute",
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
      "tipo": "efecto",
      "tipos": [
       "bd",
       "efecto"
      ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:58",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:108",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:113",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_decreto_1072_sgsst.py:119",
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
      "norma": false
     }
    ]
   },
   {
-   "entrada": "scripts/ingesta/normativa_general/ingest_normativa.py",
+   "entrada": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normativa_general/ingest_normativa.py::main",
+   "funcion": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py::main",
    "pasos": 6,
    "puntual": false,
    "candidata": true,
@@ -21974,66 +22599,141 @@
    "cache_existente": false,
    "secuencia": [
     {
-     "paso": "create_client",
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:225",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
      "tipo": "bd",
      "tipos": [
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:143",
+     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:236",
      "norma": false
     },
     {
-     "paso": "model.encode",
-     "tipo": "embeddings",
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
      "tipos": [
-      "embeddings"
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:167",
+     "linea": "scripts/ingesta/carga_segura.py:123",
      "norma": false
     },
     {
-     "paso": "sb.table().upsert().execute",
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
      "tipo": "efecto",
      "tipos": [
       "bd",
       "efecto"
      ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:173",
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/normativa_general/ingest_ntc1500.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/normativa_general/ingest_ntc1500.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:174",
      "norma": false
     },
     {
-     "paso": "model.encode",
-     "tipo": "embeddings",
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
      "tipos": [
-      "embeddings"
+      "bd"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:179",
+     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:176",
      "norma": false
     },
     {
-     "paso": "sb.table().delete().eq().execute",
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
      "tipo": "efecto",
      "tipos": [
       "bd",
       "efecto"
      ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:185",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:189",
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
      "norma": false
     }
    ]
@@ -22276,6 +22976,237 @@
    ]
   },
   {
+   "entrada": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:37",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:39",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/pavimentos/ingest_pavimentos.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/pavimentos/ingest_pavimentos.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:39",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:43",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/pot/ingest_pot.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/pot/ingest_pot.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/pot/ingest_pot.py:168",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/pot/ingest_pot.py:170",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/ingesta/res0330/preparar_reingesta_consolidada.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
@@ -22506,6 +23437,83 @@
      ],
      "via": "externo",
      "linea": "scripts/ingesta/sisben_vulnerabilidad/cargar_vulnerabilidad_vivienda.py:96",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/ingesta/tuneles/ingest_tuneles.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/tuneles/ingest_tuneles.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:34",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:36",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:123",
+     "norma": false
+    },
+    {
+     "paso": "t.upsert",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/carga_segura.py:124",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
      "norma": false
     }
    ]
@@ -23450,74 +24458,6 @@
    ]
   },
   {
-   "entrada": "scripts/ingesta/ccp14/ingest_ccp14.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/ccp14/ingest_ccp14.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:32",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:34",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:58",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:63",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ccp14/ingest_ccp14.py:69",
-     "norma": false
-    }
-   ]
-  },
-  {
    "entrada": "scripts/ingesta/ccp14/ingest_ccp14_s10_pilotes.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
@@ -23585,10 +24525,10 @@
    ]
   },
   {
-   "entrada": "scripts/ingesta/cra/ingest_cra_350.py",
+   "entrada": "scripts/ingesta/normativa_general/ingest_normativa.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/cra/ingest_cra_350.py::main",
+   "funcion": "scripts/ingesta/normativa_general/ingest_normativa.py::main",
    "pasos": 5,
    "puntual": false,
    "candidata": true,
@@ -23599,64 +24539,63 @@
    "cache_existente": false,
    "secuencia": [
     {
-     "paso": "create_client",
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/normativa_general/ingest_normativa.py:119",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
      "tipo": "bd",
      "tipos": [
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_350.py:62",
+     "linea": "scripts/ingesta/carga_segura.py:123",
      "norma": false
     },
     {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
+     "paso": "t.upsert",
+     "tipo": "efecto",
      "tipos": [
-      "bd"
+      "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_350.py:64",
+     "linea": "scripts/ingesta/carga_segura.py:124",
      "norma": false
     },
     {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_350.py:77",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
      "tipo": "efecto",
      "tipos": [
       "bd",
       "efecto"
      ],
-     "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_350.py:80",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_350.py:83",
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
      "norma": false
     }
    ]
   },
   {
-   "entrada": "scripts/ingesta/cra/ingest_cra_resoluciones.py",
+   "entrada": "scripts/ingesta/normativa_general/ingest_sgsst.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/cra/ingest_cra_resoluciones.py::main",
+   "funcion": "scripts/ingesta/normativa_general/ingest_sgsst.py::main",
    "pasos": 5,
    "puntual": false,
    "candidata": true,
@@ -23667,531 +24606,54 @@
    "cache_existente": false,
    "secuencia": [
     {
-     "paso": "create_client",
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/normativa_general/ingest_sgsst.py:60",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::_existentes",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:108",
+     "norma": false
+    },
+    {
+     "paso": "sb.table",
      "tipo": "bd",
      "tipos": [
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:36",
+     "linea": "scripts/ingesta/carga_segura.py:123",
      "norma": false
     },
     {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
+     "paso": "t.upsert",
+     "tipo": "efecto",
      "tipos": [
-      "bd"
+      "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:40",
+     "linea": "scripts/ingesta/carga_segura.py:124",
      "norma": false
     },
     {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:72",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
+     "paso": "scripts/ingesta/carga_segura.py::_borrar",
      "tipo": "efecto",
      "tipos": [
       "bd",
       "efecto"
      ],
-     "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:78",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/cra/ingest_cra_resoluciones.py:84",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:39",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:43",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:75",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:81",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/gerencia/ingest_leyes_gerencia.py:87",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/interventoria/ingest_interventoria.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/interventoria/ingest_interventoria.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:36",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:38",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:66",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:71",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria.py:77",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:35",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:37",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:63",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:68",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/interventoria/ingest_interventoria_cap2.py:74",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:37",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:41",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:73",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:79",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normas_ensayo/ingest_normas_ensayo.py:85",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/normativa_general/ingest_iso9001.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normativa_general/ingest_iso9001.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:158",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:160",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:180",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:185",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso9001.py:189",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:226",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:241",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:252",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:256",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_iso_fichas_2.py:259",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/normativa_general/ingest_ntc1500.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normativa_general/ingest_ntc1500.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:175",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:177",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:197",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:202",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_ntc1500.py:206",
+     "via": "local",
+     "linea": "scripts/ingesta/carga_segura.py:135",
      "norma": false
     }
    ]
@@ -24741,74 +25203,6 @@
    ]
   },
   {
-   "entrada": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:37",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:39",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:64",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:69",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().upsert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/nsr10/ingest_nsr10_titulo_g.py:75",
-     "norma": false
-    }
-   ]
-  },
-  {
    "entrada": "scripts/ingesta/pavimentos/extract_pavimentos.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
@@ -24872,143 +25266,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/pavimentos/extract_pavimentos.py:141",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/pavimentos/ingest_pavimentos.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/pavimentos/ingest_pavimentos.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:39",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:43",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:75",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:81",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pavimentos/ingest_pavimentos.py:87",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/pot/ingest_pot.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/pot/ingest_pot.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pot/ingest_pot.py:168",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pot/ingest_pot.py:170",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pot/ingest_pot.py:202",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pot/ingest_pot.py:208",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/pot/ingest_pot.py:214",
+     "linea": "scripts/ingesta/pavimentos/extract_pavimentos.py:145",
      "norma": false
     }
    ]
@@ -25076,74 +25334,6 @@
      ],
      "via": "externo",
      "linea": "scripts/ingesta/res0330/reingestar_consolidada.py:108",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/tuneles/ingest_tuneles.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/tuneles/ingest_tuneles.py::main",
-   "pasos": 5,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:34",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().eq().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:36",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:60",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:65",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/tuneles/ingest_tuneles.py:71",
      "norma": false
     }
    ]
@@ -26482,6 +26672,64 @@
    ]
   },
   {
+   "entrada": "scripts/_archivo/ingest_ras2000.OBSOLETO.py",
+   "clase": "pipeline",
+   "familia": "scripts/_archivo",
+   "funcion": "scripts/_archivo/ingest_ras2000.OBSOLETO.py::main",
+   "pasos": 4,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "create_client",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/_archivo/ingest_ras2000.OBSOLETO.py:66",
+     "norma": false
+    },
+    {
+     "paso": "model.encode",
+     "tipo": "embeddings",
+     "tipos": [
+      "embeddings"
+     ],
+     "via": "externo",
+     "linea": "scripts/_archivo/ingest_ras2000.OBSOLETO.py:89",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().delete().eq().execute",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/_archivo/ingest_ras2000.OBSOLETO.py:95",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().insert().execute",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/_archivo/ingest_ras2000.OBSOLETO.py:101",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/evaluacion/comparar_enrutador_keyword_vs_contrastivo.py",
    "clase": "pipeline",
    "familia": "scripts/evaluacion",
@@ -27099,64 +27347,6 @@
      ],
      "via": "externo",
      "linea": "scripts/ingesta/motores/ingest_motor_chunks.py:729",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/normativa_general/ingest_sgsst.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/normativa_general/ingest_sgsst.py::main",
-   "pasos": 4,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_sgsst.py:60",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_sgsst.py:80",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_sgsst.py:87",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/normativa_general/ingest_sgsst.py:92",
      "norma": false
     }
    ]
@@ -31607,64 +31797,6 @@
      ],
      "via": "externo",
      "linea": "packages/construdata/rag_multi_norma.py:1915",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/ras2000/ingest_ras2000.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/ras2000/ingest_ras2000.py::main",
-   "pasos": 4,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "create_client",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ras2000/ingest_ras2000.py:66",
-     "norma": false
-    },
-    {
-     "paso": "model.encode",
-     "tipo": "embeddings",
-     "tipos": [
-      "embeddings"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ras2000/ingest_ras2000.py:89",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().delete().eq().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ras2000/ingest_ras2000.py:95",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/ras2000/ingest_ras2000.py:101",
      "norma": false
     }
    ]
@@ -39297,6 +39429,31 @@
    ]
   },
   {
+   "entrada": "scripts/_archivo/extract_ras2000.OBSOLETO.py",
+   "clase": "pipeline",
+   "familia": "scripts/_archivo",
+   "funcion": "scripts/_archivo/extract_ras2000.OBSOLETO.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "scripts/_archivo/extract_ras2000.OBSOLETO.py::write_chunk_file",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "local",
+     "linea": "scripts/_archivo/extract_ras2000.OBSOLETO.py:157",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/aeronautico/cruce_pot_techo.py",
    "clase": "pipeline",
    "familia": "scripts/aeronautico",
@@ -39744,7 +39901,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/ccp14/extract_ccp14.py:149",
+     "linea": "scripts/ingesta/ccp14/extract_ccp14.py:153",
      "norma": false
     }
    ]
@@ -39769,7 +39926,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/cra/extract_cra_resoluciones.py:107",
+     "linea": "scripts/ingesta/cra/extract_cra_resoluciones.py:111",
      "norma": false
     }
    ]
@@ -39794,7 +39951,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/gerencia/extract_leyes_gerencia.py:134",
+     "linea": "scripts/ingesta/gerencia/extract_leyes_gerencia.py:138",
      "norma": false
     }
    ]
@@ -39819,7 +39976,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/interventoria/extract_interventoria.py:176",
+     "linea": "scripts/ingesta/interventoria/extract_interventoria.py:180",
      "norma": false
     }
    ]
@@ -39844,7 +40001,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/interventoria/extract_interventoria_cap2.py:107",
+     "linea": "scripts/ingesta/interventoria/extract_interventoria_cap2.py:111",
      "norma": false
     }
    ]
@@ -39894,7 +40051,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/normas_ensayo/extract_normas_ensayo.py:124",
+     "linea": "scripts/ingesta/normas_ensayo/extract_normas_ensayo.py:128",
      "norma": false
     }
    ]
@@ -40069,32 +40226,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/pot/extract_pot.py:124",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/ras2000/extract_ras2000.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/ras2000/extract_ras2000.py::main",
-   "pasos": 1,
-   "puntual": false,
-   "candidata": false,
-   "etiquetas": [
-    "con_efectos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "scripts/ingesta/ras2000/extract_ras2000.py::write_chunk_file",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "local",
-     "linea": "scripts/ingesta/ras2000/extract_ras2000.py:157",
+     "linea": "scripts/ingesta/pot/extract_pot.py:128",
      "norma": false
     }
    ]
@@ -40119,7 +40251,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/res0330/extract_res0330.py:112",
+     "linea": "scripts/ingesta/res0330/extract_res0330.py:116",
      "norma": false
     }
    ]
@@ -40144,7 +40276,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/tuneles/extract_tuneles.py:112",
+     "linea": "scripts/ingesta/tuneles/extract_tuneles.py:116",
      "norma": false
     }
    ]
@@ -40294,7 +40426,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/matriz_coherencia.py:418",
+     "linea": "scripts/inventario/matriz_coherencia.py:381",
      "norma": false
     }
    ]
@@ -40369,7 +40501,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/registro_motores.py:197",
+     "linea": "scripts/inventario/registro_motores.py:248",
      "norma": false
     }
    ]

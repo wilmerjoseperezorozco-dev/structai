@@ -53,6 +53,7 @@ def test_endpoint_publico_responde_422_con_opciones(monkeypatch):
     assert r.status_code == 422 and "Atlántico" in r.json()["detail"] and "valle del cauca" in r.json()["detail"].lower()
 
 
+@pytest.mark.servicio
 def test_divipola_homonimo_sin_departamento_es_none():
     import divipola
     assert divipola.resolver_municipio("san luis") is None                 # Antioquia y Tolima

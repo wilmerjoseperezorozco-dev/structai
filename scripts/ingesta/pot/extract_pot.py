@@ -19,9 +19,13 @@ Fuente real (Google Drive, carpeta compartida por el usuario 2026-07-14):
 Uso: python scripts/ingesta/pot/extract_pot.py
 """
 import re
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import raiz_repo  # noqa: E402
+
+ROOT = raiz_repo(__file__)
 RAW_DIR = ROOT / "scripts" / "_pot_raw_drive_dump"
 OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "pot"
 OUT_DIR.mkdir(parents=True, exist_ok=True)

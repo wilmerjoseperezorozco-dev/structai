@@ -18,6 +18,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
 
@@ -31,6 +33,7 @@ load_dotenv(API_DIR / ".env")
 import sgc_amenaza_sismica as sgc  # noqa: E402
 
 
+@pytest.mark.servicio
 def test_carga_mas_de_1000_municipios() -> None:
     """La tabla real tiene 1.121 municipios -- si el cache se queda en
     <=1000, `.select('*').execute()` volvió a truncarse en silencio
@@ -43,6 +46,7 @@ def test_carga_mas_de_1000_municipios() -> None:
     )
 
 
+@pytest.mark.servicio
 def test_bogota_sin_sufijo_dc_resuelve() -> None:
     """Bug real encontrado 2026-09-30 investigando la integración de
     microzonificación local (issue #76): el nombre oficial del SGC es

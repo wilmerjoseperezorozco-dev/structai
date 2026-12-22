@@ -234,6 +234,10 @@ jobs:
         with: { python-version: '${{ env.PYTHON_VERSION }}' }
       - name: Verificar que el registro coincide con el código
         run: python scripts/inventario/registro_motores.py --verificar
+      - name: Pruebas del registro de motores (#1368, #1376)
+        run: |
+          pip install -q pytest
+          python -m pytest -q scripts/inventario/test_registro_motores.py
       - name: Registro central de hipótesis (RVI + DVT) completo y reglas de abstención al día
         run: python scripts/inventario/registro_hipotesis.py --verificar
       - name: Paquetes de evidencia de motores (#613) coinciden con el código, los datos y el informe
@@ -248,6 +252,10 @@ jobs:
           python -m pytest -q scripts/inventario/test_matriz_coherencia.py
       - name: Ficha de cada motor al día (README desde docs/motores.json, #357)
         run: python scripts/inventario/catalogo_motores.py --verificar
+      - name: Carga segura de los scripts de ingesta (#1380)
+        run: |
+          pip install -q pytest
+          python -m pytest -q scripts/ingesta/test_carga_segura.py
       - name: Pruebas del respaldo de Supabase
         run: |
           pip install -q pytest
@@ -256,6 +264,10 @@ jobs:
         run: |
           pip install -q pytest
           python -m pytest -q scripts/mantenimiento/test_changelog.py scripts/mantenimiento/test_titulo_pr.py scripts/mantenimiento/test_vigencia_normas.py scripts/inventario/test_registro_hipotesis.py scripts/inventario/test_metricas_publicas.py
+      - name: Dependabot cubre los manifiestos Python (#1375)
+        run: |
+          pip install -q pytest pyyaml
+          python -m pytest -q scripts/inventario/test_dependabot.py
       - name: Matriz de cobertura de numerales NSR-10 coherente (#473)
         run: |
           python scripts/inventario/cobertura_numerales.py --verificar
@@ -352,10 +364,36 @@ jobs:
       # (STRUCTAI_LLM_LOCAL, ver apps/api/tests/conftest.py); el modelo local
       # nunca va a producción. El resto de las pruebas de la API sigue aquí.
       # En los PR de Dependabot (sin secretos) se conserva la instalación de arriba, que es la que detecta conflictos
-      # de versiones, más una revisión de dependencias rotas; las pruebas que necesitan Supabase y la API corren en master.
+      # de versiones, más una revisión de dependencias rotas y la suite sin red de abajo; las que necesitan Supabase no corren.
       - name: Revisar dependencias instaladas (PR de Dependabot)
         if: github.actor == 'dependabot[bot]'
         run: pip check
+      # #1383: todo lo de la API que no necesita secretos ni servicios externos, con la red bloqueada. Es la suite de los PR de
+      # Dependabot; corre también en los demás para que una prueba nueva que use un servicio sin marcarlo falle en su propio PR.
+      - name: Suite de la API sin red ni secretos (#1383)
+        working-directory: apps/api
+        run: |
+          pytest -q -m "not llm and not servicio" tests 2>&1 | tee /tmp/sin_red.txt; estado=${PIPESTATUS[0]}
+          {
+            echo "### API sin red ni secretos"
+            echo ""
+            echo "Resultado: $(tail -n 1 /tmp/sin_red.txt | tr -d '=')"
+            echo ""
+            if [ "$ACTOR" = "dependabot[bot]" ]; then
+              echo "PR de Dependabot, sin secretos. No se ejecutaron las pruebas marcadas \`servicio\` (Supabase y datos abiertos) ni \`llm\`."
+            else
+              echo "Las pruebas marcadas \`servicio\` corren en el paso siguiente; las \`llm\`, solo en el proceso local."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $estado
+        env:
+          ACTOR:                ${{ github.actor }}
+          STRUCTAI_SIN_RED:     "1"
+          SUPABASE_URL:         https://sin-secretos.invalid
+          SUPABASE_SERVICE_KEY: sin-secretos
+          SUPABASE_JWT_SECRET:  sin-secretos
+          GROQ_API_KEY:         sin-secretos
+          RAG_CACHE_DISABLED:   "true"
       - name: Correr pytest (sin las pruebas que llaman a un LLM)
         if: github.actor != 'dependabot[bot]'
         working-directory: apps/api
