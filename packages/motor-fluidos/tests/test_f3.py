@@ -77,7 +77,7 @@ AGUA = PropiedadesFluido(densidad_kg_m3=1000, viscosidad_dinamica_pa_s=1e-3, fue
 
 def _sim(**kw):
     base = dict(criterio="froude", superficie_libre=True, escala_longitud=25, longitud_prototipo_m=5,
-                velocidad_prototipo_m_s=10, propiedades_prototipo=AGUA, propiedades_modelo=AGUA)
+                velocidad_prototipo_m_s=10, propiedades_prototipo=AGUA, propiedades_modelo=AGUA, que_longitud="tirante")
     return SolicitudSimilitud(**{**base, **kw})
 
 
@@ -98,3 +98,22 @@ def test_similitud_reynolds_y_abstenciones():
         similitud_contrato(_sim(criterio="reynolds"))
     with pytest.raises(ValueError, match="sería laminar"):
         similitud_contrato(_sim(escala_longitud=500, longitud_prototipo_m=1, velocidad_prototipo_m_s=1))
+
+
+def test_similitud_efectos_viscosos_y_weber_1339():
+    """#1339: Froude idéntico no basta. Con λ = 25 el Re del modelo es 1/125 del prototipo, aunque ambos sean turbulentos."""
+    r = similitud_contrato(_sim())
+    assert r.valor.efectos_viscosos == "no_evaluados" and r.valor.razon_reynolds == pytest.approx(1 / 125)
+    assert any("no demuestra" in a for a in r.advertencias) and any("Weber" in a for a in r.advertencias)
+    cri = dict(fuente_reynolds_minimo="criterio del laboratorio")
+    assert similitud_contrato(_sim(reynolds_minimo_modelo=1e5, **cri)).valor.efectos_viscosos == "criterio_declarado_cumple"
+    mal = similitud_contrato(_sim(reynolds_minimo_modelo=1e6, **cri))
+    assert mal.valor.efectos_viscosos == "criterio_declarado_no_cumple"
+    assert any("DISTORSIÓN VISCOSA" in a for a in mal.advertencias)
+    w = similitud_contrato(_sim(tension_superficial_prototipo_n_m=0.073, tension_superficial_modelo_n_m=0.073)).valor
+    assert w.weber_modelo == pytest.approx(w.weber_prototipo / 25 ** 2)
+    rey = similitud_contrato(_sim(criterio="reynolds", superficie_libre=False, escala_longitud=5)).valor
+    assert rey.efectos_viscosos == "a_escala"
+    for mal in (dict(reynolds_minimo_modelo=1e5), dict(tension_superficial_modelo_n_m=0.07)):
+        with pytest.raises(ValidationError):
+            _sim(**mal)

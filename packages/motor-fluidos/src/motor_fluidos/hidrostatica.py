@@ -24,6 +24,7 @@ from pydantic import Field, model_validator
 from .calculos import DENSIDAD_MAX, PRESION_MAX, Entrada, PropiedadesFluido
 
 TOL = 1e-9
+PRESION_ATM_MAX = 1.1e5     # Pa: cota de la presión atmosférica; ningún vacío manométrico la supera
 
 
 def _gl(n: int = 40):
@@ -39,13 +40,16 @@ class TramoManometro(Entrada):
 
 
 class SolicitudManometro(Entrada):
-    presion_a_pa: float = Field(ge=-1e5, le=PRESION_MAX, description="Manométrica o absoluta, la misma referencia en B")
+    referencia: Literal["absoluta", "manometrica"] = Field(
+        description="De presion_a_pa y de todos los resultados. Absoluta: desde el vacío, nunca negativa (#1340)")
+    presion_a_pa: float = Field(ge=-1.1e5, le=PRESION_MAX)
     tramos: tuple[TramoManometro, ...] = Field(min_length=1, max_length=20)
     gravedad_m_s2: float = Field(ge=9.7, le=9.9)
     fuente_propiedades: str = Field(min_length=3, max_length=240)
 
 
 class ResultadoManometro(Entrada):
+    referencia: Literal["absoluta", "manometrica"]
     presiones_pa: tuple[float, ...] = Field(description="En A y al final de cada tramo")
     presion_b_pa: float
     presion_a_recalculada_pa: float
@@ -55,9 +59,19 @@ class ResultadoManometro(Entrada):
 
 def resolver_manometro(s: SolicitudManometro) -> ResultadoManometro:
     g, p = s.gravedad_m_s2, s.presion_a_pa
-    ps, pasos = [p], []
+    ps, pasos = [p], [f"Presiones {'absolutas' if s.referencia == 'absoluta' else 'manométricas'}: p_A = {p:.6g} Pa"]
+
+    def exigir(valor: float, donde: str) -> None:
+        if s.referencia == "absoluta" and valor < 0:
+            raise ValueError(f"Abstención: la presión absoluta {donde} da {valor:.4g} Pa; no puede ser negativa. Revise los "
+                             "datos, o declare referencia = manometrica si p_A está medida desde la atmósfera")
+        if s.referencia == "manometrica" and valor < -PRESION_ATM_MAX:
+            raise ValueError(f"Abstención: la presión manométrica {donde} da {valor:.4g} Pa, por debajo del vacío total")
+
+    exigir(p, "en A")
     for t in s.tramos:
         p -= t.densidad_kg_m3 * g * t.cambio_elevacion_m
+        exigir(p, f"al final de «{t.descripcion}»")
         ps.append(p)
         pasos.append(f"{t.descripcion}: p −= ρgΔz = {t.densidad_kg_m3:g}·{g:g}·{t.cambio_elevacion_m:g} → {p:.6g} Pa")
     vuelta = p
@@ -66,7 +80,7 @@ def resolver_manometro(s: SolicitudManometro) -> ResultadoManometro:
     res = abs(vuelta - s.presion_a_pa)
     if res > TOL * max(abs(s.presion_a_pa), max(map(abs, ps)), 1.0):
         raise ValueError(f"Abstención: el recorrido inverso del manómetro no devuelve p_A ({res:.2e} Pa)")
-    return ResultadoManometro(presiones_pa=tuple(ps), presion_b_pa=p, presion_a_recalculada_pa=vuelta, residuo_pa=res,
+    return ResultadoManometro(referencia=s.referencia, presiones_pa=tuple(ps), presion_b_pa=p, presion_a_recalculada_pa=vuelta, residuo_pa=res,
                               pasos=tuple(pasos))
 
 
