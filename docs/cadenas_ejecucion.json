@@ -2,7 +2,7 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1077,
- "funciones": 5346,
+ "funciones": 5349,
  "resolucion": {
   "externo": 1497,
   "import": 534,
@@ -36630,7 +36630,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/catalogo_motores.py:316",
+     "linea": "scripts/inventario/catalogo_motores.py:338",
      "norma": false
     },
     {
@@ -36640,7 +36640,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/catalogo_motores.py:328",
+     "linea": "scripts/inventario/catalogo_motores.py:350",
      "norma": false
     },
     {
@@ -36650,7 +36650,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/catalogo_motores.py:336",
+     "linea": "scripts/inventario/catalogo_motores.py:358",
      "norma": false
     }
    ]
@@ -40467,7 +40467,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/matriz_coherencia.py:418",
+     "linea": "scripts/inventario/matriz_coherencia.py:424",
      "norma": false
     }
    ]
@@ -40542,7 +40542,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/registro_motores.py:248",
+     "linea": "scripts/inventario/registro_motores.py:267",
      "norma": false
     }
    ]

@@ -251,7 +251,9 @@ jobs:
           pip install -q pytest
           python -m pytest -q scripts/inventario/test_matriz_coherencia.py
       - name: Ficha de cada motor al día (README desde docs/motores.json, #357)
-        run: python scripts/inventario/catalogo_motores.py --verificar
+        run: |
+          python scripts/inventario/catalogo_motores.py --verificar
+          python -m pytest -q scripts/inventario/test_catalogo_motores.py
       - name: Carga segura de los scripts de ingesta (#1380)
         run: |
           pip install -q pytest
