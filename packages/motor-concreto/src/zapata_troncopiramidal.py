@@ -15,10 +15,9 @@ from dataclasses import dataclass
 import numpy as np
 
 from .viga import AREA_MM2, DIAMETRO_MM, PHI_CORTANTE, PHI_FLEXION, Materiales  # noqa: F401
-from .zapata import (H_MIN_D_MM, SEP_MAX_ABS_MM, CargasZapata, Suelo, _barras, _rho_min, asentamiento_balasto_mm,
+from .zapata import (H_MIN_D_MM, RECUBRIMIENTO_SUELO_MM, SEP_MAX_ABS_MM, CargasZapata, Suelo, _barras, _exigir_recubrimiento, _rho_min, asentamiento_balasto_mm,
                      presiones_servicio)
 
-RECUBRIMIENTO_SUELO_MM = 75.0            # C.7.7.1(a): concreto colocado contra el suelo
 RADIO_BARRA_MM = 10.0                    # radio de barra (#6 supuesta), igual que zapata.py
 SEGUNDA_CAPA_MM = 19.1
 MEDIA_CAPA_MM = 9.55                     # d promedio de ambas direcciones para punzonamiento
@@ -97,6 +96,7 @@ def verificar(L_mm: float, h_c_mm: float, h_e_mm: float, c_mm: float, cargas: Ca
               *, lam: float = 1.0, recubrimiento_mm: float = RECUBRIMIENTO_SUELO_MM) -> ResultadoTroncopiramidal:
     """Verifica y diseña el refuerzo mínimo. Con momentos (Mx_u, My_u, Mx_serv, My_serv de `cargas`) usa presión lineal (sin despegue en servicio) y,
     como en zapata.verificar, la presión del lado más cargado para flexión y cortante. Con suelo.ks_kn_m3 (no None) verifica el asentamiento q_neta/ks."""
+    _exigir_recubrimiento(recubrimiento_mm, L_mm)
     fc, fy = m.fc, m.fy
     off_x, off_y, off_p = _offsets(recubrimiento_mm)
     a = (L_mm - c_mm) / 2
@@ -131,7 +131,7 @@ def verificar(L_mm: float, h_c_mm: float, h_e_mm: float, c_mm: float, cargas: Ca
         M = _momento_seccion(p0, k, am, cm, Lm, s / 1000)
         req = float(np.max(_as_flexion_vec(M, L_mm, h_s - off, fc, fy)))
         nec = max(req, rmin * L_mm * h_med * 1000)
-        barras[eje] = (None if math.isinf(nec) else _barras(nec, L_mm, h_med * 1000, fy, sep_max))
+        barras[eje] = (None if math.isinf(nec) else _barras(nec, L_mm, sep_max, recubrimiento_mm))
         if barras[eje] is None:
             fallos.append(f"flexión dir. {eje} sin solución")
     kk = (h_c_mm - h_e_mm) / a
@@ -158,7 +158,7 @@ def verificar(L_mm: float, h_c_mm: float, h_e_mm: float, c_mm: float, cargas: Ca
     enc = area_encofrado_m2(L_mm, c_mm, h_c_mm, h_e_mm)
     if fallos or barras["x"] is None or barras["y"] is None:
         return ResultadoTroncopiramidal(L_mm, h_c_mm, h_e_mm, False, "; ".join(fallos), V, math.inf, enc, ang, q, "-", "-")
-    masa = 7850e-9 * (barras["x"][1] * (L_mm - 150) + barras["y"][1] * (L_mm - 150))
+    masa = 7850e-9 * (barras["x"][1] + barras["y"][1]) * (L_mm - 2 * recubrimiento_mm)
     return ResultadoTroncopiramidal(L_mm, h_c_mm, h_e_mm, True, "", V, masa, enc, ang, q, barras["x"][0], barras["y"][0])
 
 
