@@ -493,7 +493,7 @@
    "endpoints": 10,
    "endpoints_con_salida_declarada": 10,
    "contrato_uniforme": true,
-   "pruebas": 39,
+   "pruebas": 40,
    "despliegue_verificado": false,
    "limites": [
     "Tres fases sin aire ocluido; Gs, e, w y los pesos unitarios los declara el usuario con su fuente (no reemplaza ensayos).",
