@@ -5,11 +5,11 @@ import PanelModulos from "@/components/PanelModulos";
 import { AQUAI_MODULES, type ModuleSpec } from "@/components/aquai/moduleSpecs";
 
 const GRUPO_COLOR: Record<ModuleSpec["grupo"], string> = {
-  Demanda: "border-purple-600 text-purple-300 bg-purple-950/30",
-  Hidráulica: "border-blue-600 text-blue-300 bg-blue-950/30",
-  Hidrología: "border-cyan-600 text-cyan-300 bg-cyan-950/30",
-  Saneamiento: "border-green-600 text-green-300 bg-green-950/30",
-  Tarifario: "border-amber-600 text-amber-300 bg-amber-950/30",
+  Demanda: "border-purple-300 text-purple-800 bg-purple-50",
+  Hidráulica: "border-blue-300 text-blue-800 bg-blue-50",
+  Hidrología: "border-cyan-300 text-cyan-800 bg-cyan-50",
+  Saneamiento: "border-green-300 text-green-800 bg-green-50",
+  Tarifario: "border-amber-300 text-amber-800 bg-amber-50",
 };
 
 // Columnas propias de aquai_proyectos que se llenan desde el resultado.

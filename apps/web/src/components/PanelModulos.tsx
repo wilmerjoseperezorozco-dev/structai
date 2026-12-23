@@ -92,7 +92,7 @@ function Campo({ field, value, onChange }: { field: CampoSpec; value: string; on
     <label className="flex flex-col gap-1">
       <span className="text-xs text-concrete-400">
         {field.label}
-        {field.required === false && <span className="text-concrete-600"> (opcional)</span>}
+        {field.required === false && <span className="text-concrete-500"> (opcional)</span>}
       </span>
       {field.type === "select" ? (
         <select value={value} onChange={(e) => onChange(e.target.value)} className={ENTRADA}>
@@ -115,7 +115,7 @@ function Campo({ field, value, onChange }: { field: CampoSpec; value: string; on
           className={clsx(ENTRADA, "tabular-nums")}
         />
       )}
-      {field.help && <span className="text-[10px] text-concrete-600">{field.help}</span>}
+      {field.help && <span className="text-[10px] text-concrete-500">{field.help}</span>}
     </label>
   );
 }
@@ -305,14 +305,14 @@ export default function PanelModulos({
       </button>
 
       {error && (
-        <div role="alert" className="text-xs text-red-300 bg-red-900/30 border border-red-700 rounded-xl px-3 py-2">{error}</div>
+        <div role="alert" className="text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2">{error}</div>
       )}
 
       {resultadoVisible && (
         <div className="bg-concrete-900 border border-brand-700/50 rounded-2xl p-4">
           <p className="font-bold text-concrete-50 text-sm mb-3">Resultado — {active.label}</p>
           {desactualizado && (
-            <p role="status" className="text-xs text-amber-300 border border-amber-700/60 bg-amber-900/20 rounded-lg px-2 py-1.5 mb-3">
+            <p role="status" className="text-xs text-amber-800 border border-amber-300 bg-amber-50 rounded-lg px-2 py-1.5 mb-3">
               Cambiaste datos después de calcular: este resultado es del cálculo anterior. Recalcula para ver el nuevo.
               Si lo guardas, se guardan los datos con que se calculó.
             </p>
@@ -333,11 +333,11 @@ export default function PanelModulos({
                 disabled={saving}
                 className="flex items-center gap-1.5 text-xs bg-concrete-800 hover:bg-concrete-700 disabled:opacity-50 border border-concrete-700 rounded-lg px-3 py-1.5 text-concrete-200 transition"
               >
-                {saving ? <Loader2 size={12} className="animate-spin" /> : saved ? <Check size={12} className="text-green-400" /> : <Save size={12} />}
+                {saving ? <Loader2 size={12} className="animate-spin" /> : saved ? <Check size={12} className="text-green-800" /> : <Save size={12} />}
                 {saved ? "Guardado" : "Guardar en Proyectos"}
               </button>
             </div>
-            {saveError && <p className="text-[10px] text-red-400">{saveError}</p>}
+            {saveError && <p className="text-[10px] text-red-800">{saveError}</p>}
           </div>
         </div>
       )}

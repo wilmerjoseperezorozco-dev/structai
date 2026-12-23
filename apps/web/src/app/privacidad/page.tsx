@@ -165,7 +165,7 @@ export default function PrivacidadPage() {
 
         </div>
 
-        <p className="text-center text-xs text-concrete-600 mt-6">
+        <p className="text-center text-xs text-concrete-500 mt-6">
           Ver también los{" "}
           <Link href="/terminos" className="text-brand-400 hover:underline">
             Términos de Uso

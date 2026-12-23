@@ -19,10 +19,10 @@ function CatalogCard({
 }) {
   const incColor =
     item.incertidumbre_pct < 5
-      ? "text-green-400"
+      ? "text-green-800"
       : item.incertidumbre_pct < 10
-      ? "text-yellow-400"
-      : "text-orange-400";
+      ? "text-yellow-800"
+      : "text-orange-800";
 
   return (
     <button
@@ -180,14 +180,14 @@ function DesglosePanel({ d, cantidad, onClose }: { d: APUDesglose; cantidad: num
             onClick={copyUUID}
             className="flex items-center gap-1 text-[10px] text-concrete-400 hover:text-brand-300 transition"
           >
-            {copied ? <Check size={10} className="text-green-400" /> : <Copy size={10} />}
+            {copied ? <Check size={10} className="text-green-800" /> : <Copy size={10} />}
             {copied ? "Copiado" : copyError ? "No se pudo copiar" : "Copiar"}
           </button>
         </div>
         <p className="text-[10px] font-mono text-concrete-400 break-all mt-0.5">
           {d.uuid_trazabilidad}
         </p>
-        <p className="text-[10px] font-mono tabular-nums text-concrete-600 mt-0.5">
+        <p className="text-[10px] font-mono tabular-nums text-concrete-500 mt-0.5">
           {formatearFechaColombia(d.timestamp)}
         </p>
       </div>
@@ -333,7 +333,7 @@ export default function APUPanel() {
           onChange={(e) => setCantidadTxt(e.target.value)}
           className={clsx(
             "w-20 bg-transparent text-sm tabular-nums outline-none",
-            cantidadValida ? "text-concrete-50" : "text-red-300"
+            cantidadValida ? "text-concrete-50" : "text-red-800"
           )}
         />
         <span className="text-xs text-concrete-500 ml-auto">
@@ -349,12 +349,12 @@ export default function APUPanel() {
       )}
 
       {errorCatalogo && (
-        <div role="alert" className="flex items-center justify-between gap-3 text-xs text-red-300 bg-red-900/30 border border-red-700 rounded-xl px-3 py-2">
+        <div role="alert" className="flex items-center justify-between gap-3 text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2">
           <span>No se pudo cargar el catálogo: {errorCatalogo}</span>
           <button
             type="button"
             onClick={() => setIntentoCatalogo((i) => i + 1)}
-            className="flex-shrink-0 font-semibold underline underline-offset-2 hover:text-red-100"
+            className="flex-shrink-0 font-semibold underline underline-offset-2 hover:text-red-950"
           >
             Reintentar
           </button>
@@ -394,7 +394,7 @@ export default function APUPanel() {
                           </div>
                         )}
                         {errorCalculo && !loadingCalc && (
-                          <p role="alert" className="mt-2 text-xs text-red-300 bg-red-900/30 border border-red-700 rounded-xl px-3 py-2">
+                          <p role="alert" className="mt-2 text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2">
                             {errorCalculo}
                           </p>
                         )}
