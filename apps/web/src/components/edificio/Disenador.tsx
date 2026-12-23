@@ -335,10 +335,10 @@ export default function Disenador() {
                     : "Las cantidades aparecen cuando todas las vigas y columnas tienen un diseño que cumple."}
                 </p>
                 {avisos.length > 0 && (
-                  <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-                    <p className="font-semibold">Falta por revisar</p>
-                    <ul className="mt-1 list-disc space-y-1 pl-5">{avisos.map((a) => <li key={a}>{a}</li>)}</ul>
-                  </div>
+                  <details className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                    <summary className={clsx("cursor-pointer font-semibold", foco)}>Por revisar: {avisos.length} {avisos.length === 1 ? "advertencia" : "advertencias"} del motor</summary>
+                    <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed">{avisos.map((a) => <li key={a}>{a}</li>)}</ul>
+                  </details>
                 )}
                 <details className="mt-3 text-sm text-concrete-300">
                   <summary className={clsx("cursor-pointer text-navy-600 underline underline-offset-2", foco)}>Qué no verifica el motor</summary>

@@ -10,6 +10,7 @@ import {
   SeccionCatalogo,
   SeccionCierre,
   SeccionComprobacion,
+  SeccionDisenador,
   SeccionHipotesis,
   SeccionReproducir,
 } from "@/components/portada/Secciones";
@@ -120,6 +121,8 @@ export function Hero() {
           ; reducida de tamaño.
         </figcaption>
       </figure>
+
+      <SeccionDisenador />
 
       <section aria-labelledby="titulo-python" className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 sm:py-20 lg:grid-cols-[1fr_1.35fr] lg:gap-12">
         <div>

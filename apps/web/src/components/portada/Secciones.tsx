@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import catalogo from "@/data/motores.json";
@@ -31,6 +32,37 @@ function Seccion({ id, titulo, children, entrada }: { id: string; titulo: string
         <div className="mt-10">{children}</div>
       </div>
     </section>
+  );
+}
+
+// ── El diseñador ────────────────────────────────────────────────────────────────────────────────────────────────
+// Capturas de /edificio con la plantilla de Barranquilla, calculada por el motor. Si cambia la pantalla, hay que repetirlas.
+export function SeccionDisenador() {
+  return (
+    <Seccion
+      id="titulo-disenador"
+      titulo="Tu edificio, diseñado y en papel"
+      entrada="Escribe luces, pisos y secciones. El motor busca el refuerzo de cada viga y columna, pinta las piezas más exigidas y deja lista la memoria con los numerales de la NSR-10. Prueba otra sección y compara concreto, acero y CO₂."
+    >
+      <div className="grid gap-8 lg:grid-cols-[2.05fr_1fr] lg:items-start">
+        <figure className="min-w-0">
+          <Image src="/portada/disenador.webp" width={2040} height={1350} sizes="(min-width: 1152px) 740px, 100vw"
+            alt="Pantalla del diseñador: a la izquierda los datos de un edificio de 5 pisos en Barranquilla; a la derecha las cantidades y el pórtico en 3D, coloreado según la flexión que usa cada pieza"
+            className="h-auto w-full rounded-2xl border border-concrete-700" />
+          <figcaption className="mt-3 text-sm text-concrete-400">Mientras más oscura la pieza, más cerca está de su resistencia.</figcaption>
+        </figure>
+        <figure className="mx-auto w-full max-w-xs min-w-0 lg:max-w-none">
+          <Image src="/portada/memoria.webp" width={1224} height={1584} sizes="(min-width: 1024px) 360px, 320px"
+            alt="Primera página de la memoria de cálculo: vista del edificio, resultado, cantidades y datos de entrada con su numeral"
+            className="h-auto w-full border border-concrete-700" />
+          <figcaption className="mt-3 text-sm text-concrete-400">La memoria también lista lo que el motor no verifica.</figcaption>
+        </figure>
+      </div>
+      <Link href="/edificio"
+        className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-xl bg-navy-900 px-5 text-sm font-semibold text-white transition hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500">
+        Diseñar mi edificio
+      </Link>
+    </Seccion>
   );
 }
 
@@ -294,7 +326,7 @@ export function SeccionCierre() {
             Pregunta, calcula y revisa la fuente.
           </h2>
           <p className="mt-2 max-w-xl text-sm text-navy-100">
-            Acceso abierto durante el piloto. La firma sigue siendo del ingeniero responsable.
+            Empiezas sin pagar y sin tarjeta. La firma sigue siendo del ingeniero responsable.
           </p>
         </div>
         <Link

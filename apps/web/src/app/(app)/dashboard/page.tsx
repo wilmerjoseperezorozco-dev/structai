@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Calculator, Boxes, FolderOpen, TrendingUp, ChevronRight, MessageSquare, Scan } from "lucide-react";
+import { Building, Calculator, Boxes, FolderOpen, TrendingUp, ChevronRight, MessageSquare, Scan } from "lucide-react";
 import Link from "next/link";
 import { CalculadoraViga } from "@/components/CalculadoraViga";
 import { VEREDICTO } from "@/components/portada/Secciones";
@@ -28,6 +28,13 @@ function textoPlan(plan: UserPlan): string {
 const PRUEBAS = catalogo.motores.reduce((s, m) => s + m.pruebas, 0);
 
 const ACCESOS_RAPIDOS = [
+  {
+    href: "/edificio",
+    icon: <Building size={22} className="text-navy-700" />,
+    titulo: "Diseñar un edificio",
+    sub: "Pórtico en 3D, con refuerzo y memoria para imprimir",
+    bg: "bg-navy-50 border-navy-200",
+  },
   {
     href: "/?tab=chat",
     icon: <MessageSquare size={22} className="text-cyan-400" />,

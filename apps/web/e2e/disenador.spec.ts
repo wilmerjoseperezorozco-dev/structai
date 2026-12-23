@@ -43,6 +43,7 @@ test("abre con un edificio diseñado; al fallar una viga lo dice, no muestra can
   await page.goto("/edificio");
   await expect(page.getByText("Cumple lo que el motor verifica")).toBeVisible({ timeout: 40_000 });
   await expect(page.getByText("115,2 m³").first()).toBeVisible();
+  await page.getByText("Por revisar: 1 advertencia del motor").click();
   await expect(page.getByText(/Viento no evaluado/)).toBeVisible();
   await expect(page.locator("figure canvas")).toBeVisible({ timeout: 30_000 });
 

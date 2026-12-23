@@ -59,7 +59,11 @@ export function VisorEdificio({ modelo, etiqueta, imagen, resumen, pie, alEscena
   const escena = useRef<Escena | null>(null);
   const aviso = useRef(alEscena);
   aviso.current = alEscena;
-  const [listo, setListo] = useState(false);
+  // Número de la escena lista, 0 si no hay. Con un sí/no, dos diseños seguidos quedarían en el mismo valor y la escena nueva no
+  // recibiría el color ni el sismo elegidos.
+  const [version, setVersion] = useState(0);
+  const cuenta = useRef(0);
+  const listo = version > 0;
   const [modo, setModo] = useState<Modo>("concreto");
   const [sismo, setSismo] = useState<Direccion | null>(null);
   const [sel, setSel] = useState<Seleccion | null>(null);
@@ -74,7 +78,7 @@ export function VisorEdificio({ modelo, etiqueta, imagen, resumen, pie, alEscena
         if (!vivo || !caja.current) return;
         const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         escena.current = crearEscena(caja.current, modelo, { quieto, alElegir: setSel });
-        setListo(true);
+        setVersion(++cuenta.current);
         aviso.current?.(escena.current);
       })
       .catch(() => { if (vivo) setSin3D(true); }); // sin 3D quedan la imagen fija y los botones por piso
@@ -83,14 +87,14 @@ export function VisorEdificio({ modelo, etiqueta, imagen, resumen, pie, alEscena
       escena.current?.destruir();
       aviso.current?.(null);
       escena.current = null;
-      setListo(false);
+      setVersion(0);
       setSel(null);
     };
   }, [modelo]);
 
-  useEffect(() => { if (listo) escena.current?.modo(modo); }, [listo, modo]);
-  useEffect(() => { if (listo) escena.current?.sismo(sismo); }, [listo, sismo]);
-  useEffect(() => { if (listo) escena.current?.seleccionar(sel); }, [listo, sel]);
+  useEffect(() => { if (version) escena.current?.modo(modo); }, [version, modo]);
+  useEffect(() => { if (version) escena.current?.sismo(sismo); }, [version, sismo]);
+  useEffect(() => { if (version) escena.current?.seleccionar(sel); }, [version, sel]);
 
   const columnasRejilla = { gridTemplateColumns: `4.6rem repeat(${PISOS}, minmax(3.1rem, 1fr))` };
   return (
