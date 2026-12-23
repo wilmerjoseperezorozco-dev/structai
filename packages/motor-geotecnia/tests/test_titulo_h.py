@@ -230,13 +230,14 @@ def _dif(asent, tipo="porticos_concreto", xs=(0.0, 6.0, 12.0)):
 
 
 def test_diferencial_y_giro_a_mano():
-    """ℓ = 6 m, pórticos: Δmax = 6000/300 = 20 mm. Giro: pendiente de mínimos cuadrados = 30 000/72·10⁶ = 4,1667·10⁻⁴."""
+    """ℓ = 6 m, pórticos: Δmax = 6000/300 = 20 mm. Inclinación global: 30 000/72·10⁶ = 4,1667·10⁻⁴.
+    Giro: la mayor pendiente local, 15/6000 (#686)."""
     r = _dif([20.0, 35.0, 25.0])
     t1, t2 = r.valor["tramos"]
     assert t1["limite_mm"] == pytest.approx(20.0) and t1["diferencial_mm"] == pytest.approx(15.0) and t1["cumple"]
     assert t2["diferencial_mm"] == pytest.approx(10.0)
-    assert r.valor["giro"] == pytest.approx(30000 / 72e6, rel=1e-9)
-    assert r.valor["utilizacion_giro"] == pytest.approx(250 * 30000 / 72e6, rel=1e-9)
+    assert r.valor["inclinacion_global"] == pytest.approx(30000 / 72e6, rel=1e-9)
+    assert r.valor["giro"] == pytest.approx(15 / 6000) and r.valor["utilizacion_giro"] == pytest.approx(250 * 15 / 6000)
     assert r.valor["cumple"] is True and r.valor["asentamiento_maximo_mm"] == 35.0
 
 

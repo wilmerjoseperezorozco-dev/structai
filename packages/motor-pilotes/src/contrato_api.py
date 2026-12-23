@@ -220,6 +220,11 @@ class SolicitudAsentamientoPilotes(BaseModel):
             raise ValueError("Suelo cohesivo: faltan estratos_compresibles con Cc, Cr, e0, σ'0 y σ'p (CCP-14 §10.7.2.3.2).")
         if self.suelo_bajo_zapata == "granular_spt" and self.n1_60_bajo_zapata is None:
             raise ValueError("Suelo granular: falta n1_60_bajo_zapata (CCP-14 Ec. 10.7.2.3.2-1).")
+        orden = sorted(self.estratos_compresibles or [], key=lambda e: e.z_tope_m)
+        for a, b in zip(orden, orden[1:]):                        # #689: un tramo repetido sumaba su asentamiento dos veces
+            if a.z_tope_m + a.espesor_m > b.z_tope_m + 1e-9:
+                raise ValueError(f"Los estratos compresibles se solapan: uno va de {a.z_tope_m:g} a {a.z_tope_m + a.espesor_m:g} m y "
+                                 f"otro empieza en {b.z_tope_m:g} m.")
         return self
 
 

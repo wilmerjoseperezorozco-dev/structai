@@ -5108,15 +5108,23 @@
    "CilindroInput": {
     "properties": {
      "carga_kN": {
+      "description": "Carga máxima de rotura (kN)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 20000.0,
       "title": "Carga Kn",
       "type": "number"
      },
      "diametro_mm": {
+      "description": "Diámetro del cilindro (mm)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
       "title": "Diametro Mm",
       "type": "number"
      },
      "edad_dias": {
       "description": "3, 7, 14 o 28 días",
+      "maximum": 3650.0,
+      "minimum": 1.0,
       "title": "Edad Dias",
       "type": "integer"
      },
@@ -8710,6 +8718,7 @@
      "ancho_carril": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -8722,6 +8731,7 @@
      "bombeo": {
       "anyOf": [
        {
+        "minimum": 0.0,
         "type": "number"
        },
        {
@@ -8746,18 +8756,20 @@
      "peralte": {
       "anyOf": [
        {
+        "minimum": 0.0,
         "type": "number"
        },
        {
         "type": "null"
        }
       ],
-      "description": "%",
+      "description": "%; máximo 8 en primarias y secundarias y 6 en terciarias",
       "title": "Peralte"
      },
      "radio_curva": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -19211,6 +19223,17 @@
    "OptimoProctor": {
     "description": "Con menos de 3 puntos el motor devuelve solo `error`.",
     "properties": {
+     "advertencia": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Advertencia"
+     },
      "error": {
       "anyOf": [
        {
@@ -19221,6 +19244,18 @@
        }
       ],
       "title": "Error"
+     },
+     "maximo_definido": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "False si los puntos no encierran un máximo (#789)",
+      "title": "Maximo Definido"
      },
      "metodo": {
       "anyOf": [
@@ -46550,7 +46585,17 @@
    "TramoDiferencial": {
     "additionalProperties": false,
     "properties": {
+     "criterio": {
+      "description": "Cuál de las dos gobierna en el vano",
+      "enum": [
+       "pendiente_local",
+       "distorsion_angular"
+      ],
+      "title": "Criterio",
+      "type": "string"
+     },
      "cumple": {
+      "description": "utilizacion_envolvente ≤ 1",
       "title": "Cumple",
       "type": "boolean"
      },
@@ -46559,7 +46604,13 @@
       "type": "number"
      },
      "distorsion": {
+      "description": "|ΔS|/ℓ del vano, sin descontar la inclinación global (pendiente local)",
       "title": "Distorsion",
+      "type": "number"
+     },
+     "distorsion_angular": {
+      "description": "|ΔS/ℓ − inclinación global|",
+      "title": "Distorsion Angular",
       "type": "number"
      },
      "limite_mm": {
@@ -46571,7 +46622,18 @@
       "type": "number"
      },
      "utilizacion": {
+      "description": "|ΔS|/ℓ entre el límite de la Tabla H.4.9-1",
       "title": "Utilizacion",
+      "type": "number"
+     },
+     "utilizacion_envolvente": {
+      "description": "La peor de las dos entre el límite adoptado",
+      "title": "Utilizacion Envolvente",
+      "type": "number"
+     },
+     "utilizacion_giro": {
+      "description": "|ΔS|/ℓ entre 1/250 (H.4.9.4)",
+      "title": "Utilizacion Giro",
       "type": "number"
      },
      "x_fin_m": {
@@ -46591,6 +46653,10 @@
      "limite_mm",
      "distorsion",
      "utilizacion",
+     "distorsion_angular",
+     "utilizacion_giro",
+     "criterio",
+     "utilizacion_envolvente",
      "cumple"
     ],
     "title": "TramoDiferencial",
@@ -49364,6 +49430,7 @@
       "type": "number"
      },
      "cumple": {
+      "description": "Todos los vanos cumplen el límite adoptado",
       "title": "Cumple",
       "type": "boolean"
      },
@@ -49376,12 +49443,31 @@
       "type": "boolean"
      },
      "giro": {
+      "description": "Mayor pendiente local |ΔS|/ℓ entre todos los vanos (#686)",
       "title": "Giro",
+      "type": "number"
+     },
+     "inclinacion_global": {
+      "description": "Inclinación de cuerpo rígido con signo; diagnóstico, no se verifica sola",
+      "title": "Inclinacion Global",
+      "type": "number"
+     },
+     "limite_adoptado": {
+      "description": "El más estricto entre la Tabla H.4.9-1 y 1/250",
+      "title": "Limite Adoptado",
       "type": "number"
      },
      "limite_giro": {
       "title": "Limite Giro",
       "type": "number"
+     },
+     "norma_limite_adoptado": {
+      "enum": [
+       "Tabla H.4.9-1",
+       "H.4.9.4"
+      ],
+      "title": "Norma Limite Adoptado",
+      "type": "string"
      },
      "tramos": {
       "items": {
@@ -49394,9 +49480,16 @@
       "title": "Utilizacion Diferencial Max",
       "type": "number"
      },
+     "utilizacion_envolvente": {
+      "title": "Utilizacion Envolvente",
+      "type": "number"
+     },
      "utilizacion_giro": {
       "title": "Utilizacion Giro",
       "type": "number"
+     },
+     "vano_critico": {
+      "$ref": "#/components/schemas/VanoCritico"
      }
     },
     "required": [
@@ -49407,6 +49500,11 @@
      "limite_giro",
      "utilizacion_giro",
      "cumple_giro",
+     "inclinacion_global",
+     "limite_adoptado",
+     "norma_limite_adoptado",
+     "utilizacion_envolvente",
+     "vano_critico",
      "cumple",
      "asentamiento_maximo_mm"
     ],
@@ -53970,6 +54068,50 @@
      "k"
     ],
     "title": "ValvulaRed",
+    "type": "object"
+   },
+   "VanoCritico": {
+    "additionalProperties": false,
+    "properties": {
+     "criterio": {
+      "enum": [
+       "pendiente_local",
+       "distorsion_angular"
+      ],
+      "title": "Criterio",
+      "type": "string"
+     },
+     "demanda": {
+      "title": "Demanda",
+      "type": "number"
+     },
+     "indice": {
+      "description": "Posición en `tramos`, desde 0",
+      "title": "Indice",
+      "type": "integer"
+     },
+     "utilizacion": {
+      "title": "Utilizacion",
+      "type": "number"
+     },
+     "x_fin_m": {
+      "title": "X Fin M",
+      "type": "number"
+     },
+     "x_inicio_m": {
+      "title": "X Inicio M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "indice",
+     "x_inicio_m",
+     "x_fin_m",
+     "criterio",
+     "demanda",
+     "utilizacion"
+    ],
+    "title": "VanoCritico",
     "type": "object"
    },
    "VanoDDM": {

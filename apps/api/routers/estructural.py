@@ -25,7 +25,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 import numpy as np
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
@@ -136,8 +136,8 @@ async def analizar_nudo(
     altura_piso_mm: float    = Form(3000.0, gt=0, le=10000, allow_inf_nan=False,
                                     description="Altura de ENTREPISO [mm] para el período Ta = Ct·(n·h)^α. No se deriva de la "
                                                 "cota global del nudo en el IFC (#771): esa cota ya acumula los pisos inferiores"),
-    xi_pct:       float      = Form(5.0,  description="Amortiguamiento viscoso real [%] para aislamiento sísmico/disipadores; 5.0 = estándar NSR-10, sin efecto"),
-    metodo_amortiguamiento: str = Form("eurocodigo", description="'eurocodigo' (extensión NO normativa, issue #75) o 'asce_fema' (trazable a NSR-10 A.3.8.1, issue #77)"),
+    xi_pct:       float      = Form(5.0, gt=0, le=100, allow_inf_nan=False, description="Amortiguamiento viscoso real [%] para aislamiento sísmico/disipadores; 5.0 = estándar NSR-10, sin efecto"),
+    metodo_amortiguamiento: Literal["eurocodigo", "asce_fema"] = Form("eurocodigo", description="'eurocodigo' (extensión NO normativa, issue #75) o 'asce_fema' (trazable a NSR-10 A.3.8.1, issue #77)"),
     user:         AuthenticatedUser = Depends(get_current_user),
 ):
     """

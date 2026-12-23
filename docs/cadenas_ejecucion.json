@@ -2,10 +2,10 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1081,
- "funciones": 5374,
+ "funciones": 5378,
  "resolucion": {
   "externo": 1497,
-  "import": 534,
+  "import": 538,
   "local": 802,
   "por_nombre": 196
  },
@@ -1356,7 +1356,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_edificio_3d_diseno",
-   "pasos": 89,
+   "pasos": 90,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -1892,6 +1892,16 @@
      ],
      "via": "local",
      "linea": "packages/orquestador/src/diseno_edificio_3d.py:1182",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/columna.py::beta_dns_por_combinacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1044",
      "norma": true
     },
     {
@@ -4122,7 +4132,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_portico",
-   "pasos": 33,
+   "pasos": 34,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -4298,6 +4308,16 @@
      ],
      "via": "import",
      "linea": "packages/orquestador/src/diseno_integral.py:255",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/columna.py::beta_dns_por_combinacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_integral.py:295",
      "norma": true
     },
     {
@@ -14199,7 +14219,7 @@
    "clase": "pipeline",
    "familia": "scripts/memorias_sinteticas",
    "funcion": "scripts/memorias_sinteticas/rect_541.py::main",
-   "pasos": 92,
+   "pasos": 93,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -14779,6 +14799,16 @@
      "norma": true
     },
     {
+     "paso": "packages/motor-concreto/src/columna.py::beta_dns_por_combinacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1044",
+     "norma": true
+    },
+    {
      "paso": "packages/orquestador/src/diseno_edificio_3d.py::_klu",
      "tipo": "motor",
      "tipos": [
@@ -15139,7 +15169,7 @@
    "clase": "pipeline",
    "familia": "scripts/memorias_sinteticas",
    "funcion": "scripts/memorias_sinteticas/entrenar_f2.py::main",
-   "pasos": 87,
+   "pasos": 88,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -15686,6 +15716,16 @@
      ],
      "via": "local",
      "linea": "packages/orquestador/src/diseno_edificio_3d.py:1182",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/columna.py::beta_dns_por_combinacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1044",
      "norma": true
     },
     {

@@ -306,41 +306,71 @@ class SolicitudDiferencial(BaseModel):
 
 
 def diferencial_contrato(s: SolicitudDiferencial) -> ResultadoMotor:
-    """Δ entre apoyos contiguos contra ℓ/divisor (Tabla H.4.9-1) y giro de cuerpo rígido contra 1/250 (H.4.9.4)."""
+    """Revisión vano por vano (#686): la peor entre la pendiente local y la distorsión angular de cada vano contra el límite más
+    estricto de la Tabla H.4.9-1 (según el tipo de construcción) y ℓ/250 (H.4.9.4).
+
+    La distorsión angular descuenta la inclinación de cuerpo rígido (recta de mínimos cuadrados de S(x)). La pendiente local no
+    la descuenta: H.4.9.3 limita el diferencial calculado sin restarle nada y H.4.9.1(c) define el giro como la rotación de la
+    edificación, así que un edificio que se inclina entero también tiene que cumplir aunque su distorsión sea nula."""
     ap = sorted(s.apoyos, key=lambda a: a.x_m)
     for a, b in zip(ap, ap[1:]):
         if b.x_m - a.x_m <= 0:
             raise ValueError("Dos apoyos comparten la misma posición x: la distancia ℓ entre apoyos debe ser positiva (NSR-10 Tabla H.4.9-1).")
     divisor = DIVISOR_DIFERENCIAL[s.tipo_construccion]
-    tramos, peor = [], 0.0
-    for a, b in zip(ap, ap[1:]):
-        luz_mm = (b.x_m - a.x_m) * 1e3
-        delta = abs(b.asentamiento_mm - a.asentamiento_mm)
-        limite = luz_mm / divisor
-        util = delta / limite
-        peor = max(peor, util)
-        tramos.append({"x_inicio_m": a.x_m, "x_fin_m": b.x_m, "luz_m": luz_mm / 1e3, "diferencial_mm": delta,
-                       "limite_mm": limite, "distorsion": delta / luz_mm, "utilizacion": util, "cumple": delta <= limite})
+    adoptado = max(divisor, DIVISOR_GIRO)                                      # umbral más estricto de los dos
+    norma = "Tabla H.4.9-1" if divisor > DIVISOR_GIRO else "H.4.9.4"
     x = np.array([a.x_m for a in ap]) * 1e3
     y = np.array([a.asentamiento_mm for a in ap])
-    giro = float(abs(np.polyfit(x, y, 1)[0])) if len(ap) >= 2 else 0.0      # pendiente del ajuste lineal (mm/mm)
+    xc = x - x.mean()
+    inclinacion = float(xc @ (y - y.mean()) / (xc @ xc))                       # cuerpo rígido (mm/mm, con signo)
+    tol = 1.0 + 1e-9                                                           # redondeo en el límite exacto
+    tramos = []
+    for a, b in zip(ap, ap[1:]):
+        luz_mm = (b.x_m - a.x_m) * 1e3
+        pendiente = (b.asentamiento_mm - a.asentamiento_mm) / luz_mm
+        angular = abs(pendiente - inclinacion)
+        demanda = max(abs(pendiente), angular)
+        tramos.append({
+            "x_inicio_m": a.x_m, "x_fin_m": b.x_m, "luz_m": luz_mm / 1e3, "diferencial_mm": abs(pendiente) * luz_mm,
+            "limite_mm": luz_mm / divisor, "distorsion": abs(pendiente), "utilizacion": abs(pendiente) * divisor,
+            "distorsion_angular": angular, "utilizacion_giro": abs(pendiente) * DIVISOR_GIRO,
+            "criterio": "distorsion_angular" if angular > abs(pendiente) * tol else "pendiente_local",
+            "utilizacion_envolvente": demanda * adoptado, "cumple": demanda * adoptado <= tol})
+    peor = max(t["utilizacion"] for t in tramos)
+    giro = max(t["distorsion"] for t in tramos)
     util_giro = giro * DIVISOR_GIRO
+    env = max(t["utilizacion_envolvente"] for t in tramos)
+    ic = next(i for i, t in enumerate(tramos) if t["utilizacion_envolvente"] * tol >= env)      # el primero si hay empate
+    c = tramos[ic]
+    cumple = all(t["cumple"] for t in tramos)
+    advertencias = []
+    if not cumple:
+        fallan = [f"{t['x_inicio_m']:g}–{t['x_fin_m']:g} m" for t in tramos if not t["cumple"]]
+        advertencias.append(f"No cumplen {len(fallan)} de {len(tramos)} vanos: {', '.join(fallan[:10])}"
+                            f"{' y otros' if len(fallan) > 10 else ''}. Gobierna {c['x_inicio_m']:g}–{c['x_fin_m']:g} m.")
     return ResultadoMotor(
-        valor={"tramos": tramos, "utilizacion_diferencial_max": peor, "cumple_diferencial": peor <= 1.0,
-               "giro": giro, "limite_giro": 1.0 / DIVISOR_GIRO, "utilizacion_giro": util_giro,
-               "cumple_giro": util_giro <= 1.0, "cumple": peor <= 1.0 and util_giro <= 1.0,
-               "asentamiento_maximo_mm": float(y.max())},
-        unidad_si="Asentamientos en mm; distancias en m; distorsión y giro adimensionales",
-        ecuacion=f"Δmax = ℓ/{divisor:g} entre apoyos contiguos (Tabla H.4.9-1); giro = |pendiente del ajuste lineal "
-                 f"S(x)| ≤ 1/{DIVISOR_GIRO:g} (H.4.9.4)",
+        valor={"tramos": tramos, "utilizacion_diferencial_max": peor, "cumple_diferencial": peor <= tol,
+               "giro": giro, "limite_giro": 1.0 / DIVISOR_GIRO, "utilizacion_giro": util_giro, "cumple_giro": util_giro <= tol,
+               "inclinacion_global": inclinacion, "limite_adoptado": 1.0 / adoptado, "norma_limite_adoptado": norma,
+               "utilizacion_envolvente": env,
+               "vano_critico": {"indice": ic, "x_inicio_m": c["x_inicio_m"], "x_fin_m": c["x_fin_m"], "criterio": c["criterio"],
+                                "demanda": env / adoptado, "utilizacion": env},
+               "cumple": cumple, "asentamiento_maximo_mm": float(y.max())},
+        unidad_si="Asentamientos en mm; distancias en m; distorsión, giro e inclinación adimensionales",
+        ecuacion=f"En cada vano: máx(|ΔS/ℓ|, |ΔS/ℓ − ω|) ≤ 1/{adoptado:g} = mín(1/{divisor:g} Tabla H.4.9-1; 1/{DIVISOR_GIRO:g} H.4.9.4); "
+                 "ω = pendiente de la recta de mínimos cuadrados de S(x)",
         referencia_normativa="NSR-10 H.4.9.1, H.4.9.3 (Tabla H.4.9-1) y H.4.9.4",
         supuestos=[
             "Apoyos sobre un mismo eje (análisis en una dirección); un edificio se revisa eje por eje.",
             "ℓ es la distancia entre apoyos contiguos del eje; los asentamientos vienen de un cálculo previo.",
-            "El giro se estima como la rotación de cuerpo rígido: pendiente de la recta de mínimos cuadrados de S(x).",
+            "Se aplica el límite más estricto entre la Tabla H.4.9-1 y ℓ/250. La envolvente con la distorsión angular es un criterio "
+            "adicional de StructAI; la NSR-10 no pide descontar la inclinación.",
+            "La inclinación global ω es solo un diagnóstico y el término que se descuenta: ya no se compara sola contra ℓ/250. Con dos "
+            "apoyos la distorsión angular es nula por construcción y gobierna la pendiente del vano.",
             "H.4.9.4 pide además que el giro no produzca efectos estéticos o funcionales: eso no se verifica.",
         ],
-        en_borde_dominio=bool(peor >= _UTILIZACION_BORDE or util_giro >= _UTILIZACION_BORDE),
+        advertencias=advertencias,
+        en_borde_dominio=bool(env >= _UTILIZACION_BORDE),
     )
 
 

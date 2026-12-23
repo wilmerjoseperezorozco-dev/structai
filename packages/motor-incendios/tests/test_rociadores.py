@@ -89,3 +89,13 @@ def test_verificar_detecta_una_malla_alterada():
     err = r.verificar(r.Distribucion([m], [], 4), C)
     assert any("< mínima" in e and "borde" in e for e in err)
     assert any("separación" in e for e in err)
+
+
+def test_criterios_y_deflector_imposibles_784_979():
+    base = dict(s_max_m=4.6, s_min_m=1.8, d_muro_max_m=2.3, d_muro_min_m=0.1, area_max_m2=20.9, deflector_m=0.1, fuente="prueba")
+    with pytest.raises(ValueError, match="incoherentes"):
+        r.Criterios(**{**base, "d_muro_max_m": 0.0, "d_muro_min_m": 0.0})
+    pano = r.Pano(0.0, 0.0, 6.0, 6.0, 3.0, "p")
+    assert r.malla(pano, r.Criterios(**base))[0] is not None
+    m, motivo = r.malla(pano, r.Criterios(**{**base, "deflector_m": 3.1}))
+    assert m is None and "deflector" in motivo
