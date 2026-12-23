@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { Loader2, Save, Check, ChevronDown, ChevronUp } from "lucide-react";
 import clsx from "clsx";
@@ -342,6 +343,7 @@ export default function PanelModulos({
                 {saved ? "Guardado" : "Guardar en Proyectos"}
               </button>
             </div>
+            {saved && <Link href="/proyectos" className="text-xs text-navy-600 underline underline-offset-2">Verlo en Proyectos</Link>}
             {saveError && <p className="text-[10px] text-red-800">{saveError}</p>}
           </div>
         </div>
