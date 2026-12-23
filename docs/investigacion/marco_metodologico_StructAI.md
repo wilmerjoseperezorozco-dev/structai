@@ -138,7 +138,7 @@ Las dos son **propuestas** para la comunidad de investigación con agentes.
 Cada hipótesis que falló o que solo vale en un ámbito puede llevar una regla (`regla.cuando`, `regla.mensaje`) que se publica en [`packages/contrato-motor/contrato_motor/reglas_abstencion.json`](../../packages/contrato-motor/contrato_motor/reglas_abstencion.json).
 
 - Los motores la consultan con `reglas_aplicables(contexto)` ([`abstencion.py`](../../packages/contrato-motor/contrato_motor/abstencion.py)).
-- Hoy hay 30 reglas: 13 ABSTENERSE, 12 ADVERTIR y 5 NO_PREDECIR.
+- Hoy hay 31 reglas: 13 ABSTENERSE, 13 ADVERTIR y 5 NO_PREDECIR.
 
 **Ejemplo reciente:**
 1. E3 falló en plantas irregulares.

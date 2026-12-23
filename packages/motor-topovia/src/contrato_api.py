@@ -192,6 +192,9 @@ def volumenes_masas(s: SolicitudVolumenes) -> dict[str, ResultadoMotor]:
 
 # ── Curva circular simple ────────────────────────────────────────────────────────────────────────────────────────────
 
+MAX_ESTACAS = 5000
+
+
 class SolicitudCurva(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False, strict=True)
 
@@ -204,6 +207,9 @@ class SolicitudCurva(BaseModel):
     def _pc_no_negativo(self):
         if self.pi_abscisa_m - self.radio_m * math.tan(math.radians(self.deflexion_deg) / 2) < 0:
             raise ValueError("La tangente es mayor que la abscisa del PI: el PC quedaría en abscisa negativa.")
+        n = self.radio_m * math.radians(self.deflexion_deg) / self.intervalo_m
+        if n > MAX_ESTACAS:                                      # #737: un intervalo diminuto pedía hasta 1e14 puntos
+            raise ValueError(f"El intervalo pide {n:,.0f} estacas y el máximo es {MAX_ESTACAS}: aumente intervalo_m.")
         return self
 
 

@@ -87,8 +87,8 @@ class RefuerzoLongitudinal:
     diametro_pulg: str  # clave de DIAMETRO_BARRA_M
 
     def __post_init__(self) -> None:
-        if self.numero_barras <= 0:
-            raise ValueError("numero_barras debe ser positivo")
+        if isinstance(self.numero_barras, bool) or self.numero_barras != int(self.numero_barras) or self.numero_barras <= 0:   # #775
+            raise ValueError("numero_barras debe ser un entero positivo")
 
 
 @dataclass

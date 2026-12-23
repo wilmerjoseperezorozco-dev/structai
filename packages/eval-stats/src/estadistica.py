@@ -26,7 +26,11 @@ ALFA_NORMALIDAD = 0.05
 
 
 def _a_float(valores) -> np.ndarray:
-    return np.asarray(valores, dtype=float)
+    """NaN es «faltante»; ±inf no es una observación y se rechaza (#872)."""
+    arr = np.asarray(valores, dtype=float)
+    if np.isinf(arr).any():
+        raise ValueError("hay valores infinitos: no son observaciones ni faltantes")
+    return arr
 
 
 def _validos(valores) -> np.ndarray:
@@ -210,7 +214,10 @@ def mcnemar_exacto(a, b, *, nivel: float = NIVEL) -> dict:
     if a.shape != b.shape:
         raise ValueError("a y b deben tener la misma longitud (un valor por pregunta)")
     ok = ~(np.isnan(a) | np.isnan(b))
-    a, b = a[ok] > 0.5, b[ok] > 0.5
+    a, b = a[ok], b[ok]
+    if not (np.isin(a, (0.0, 1.0)).all() and np.isin(b, (0.0, 1.0)).all()):                                   # #872
+        raise ValueError("McNemar compara clasificadores binarios: los valores deben ser 0 o 1")
+    a, b = a > 0.5, b > 0.5
     n = len(a)
     n11 = int((a & b).sum()); n10 = int((a & ~b).sum()); n01 = int((~a & b).sum()); n00 = n - n11 - n10 - n01
     disc = n01 + n10
@@ -236,6 +243,8 @@ def holm(pvalores) -> list:
     """Corrección de Holm-Bonferroni. Los None se ignoran y se devuelven como None."""
     p = list(pvalores)
     idx = [i for i, x in enumerate(p) if x is not None and not (isinstance(x, float) and math.isnan(x))]
+    if any(not 0.0 <= p[i] <= 1.0 for i in idx):                                                             # #872
+        raise ValueError("los p-valores deben estar entre 0 y 1")
     m = len(idx)
     ajustados = [None] * len(p)
     orden = sorted(idx, key=lambda i: p[i])

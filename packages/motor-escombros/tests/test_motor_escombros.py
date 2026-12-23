@@ -255,6 +255,15 @@ def test_cartera_maxima_responde_rapido():
     assert time.perf_counter() - t < 60
 
 
+def test_agotar_el_tiempo_no_es_inviable_739(monkeypatch):
+    from types import SimpleNamespace
+
+    from src import modelo
+    monkeypatch.setattr(modelo, "milp", lambda *a, **k: SimpleNamespace(status=1, x=None, message="Time limit reached"))
+    with pytest.raises(modelo.SinResolver, match="No significa que sea inviable"):
+        calcular_escombros(_caso())
+
+
 def test_la_masa_repartida_suma_la_generada_990():
     c = {**COEF, "fraccion_petreo": 0.9, "fraccion_acero": 0.02, "fraccion_resto": 0.075}
     m = estimar(_caso(coeficientes=[c]))[0]

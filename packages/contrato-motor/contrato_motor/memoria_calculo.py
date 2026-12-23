@@ -20,7 +20,7 @@ import json
 from datetime import datetime, timezone
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from . import AVISO_RESPONSABILIDAD
 
@@ -67,12 +67,15 @@ class ElementoDisenado(BaseModel):
 
 
 class Cantidades(BaseModel):
-    concreto_m3: float
-    acero_kg: float
-    encofrado_m2: float
-    costo_cop: float
-    co2_kg: float
-    area_construida_m2: float
+    """#1002: sin dominio, un área 0 rompía el informe y una negativa daba indicadores por m² sin sentido."""
+    model_config = ConfigDict(allow_inf_nan=False)
+
+    concreto_m3: float = Field(ge=0)
+    acero_kg: float = Field(ge=0)
+    encofrado_m2: float = Field(ge=0)
+    costo_cop: float = Field(ge=0)
+    co2_kg: float = Field(ge=0)
+    area_construida_m2: float = Field(gt=0)
     fuente_precios: str
     fecha_precios: Optional[str] = None
     factores_co2: Optional[dict[str, Any]] = None                       # #1381: edición, huella y nivel de cada factor usado

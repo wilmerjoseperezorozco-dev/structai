@@ -70,8 +70,8 @@ class SueloExc:
             _exigir_finitos(gamma_sat=self.gamma_sat)
         if self.gamma <= 0 or self.c_kpa < 0 or not 0.0 <= self.phi_deg < 60.0:
             raise ValueError("suelo: gamma > 0, c >= 0 y 0 <= phi < 60°")
-        if self.gamma_sat is not None and self.gamma_sat <= 0:
-            raise ValueError("suelo: gamma_sat > 0")
+        if self.gamma_sat is not None and not (self.gamma_sat > GAMMA_AGUA_KN_M3 and self.gamma_sat >= self.gamma):    # #679
+            raise ValueError(f"suelo: gamma_sat debe ser mayor que el peso del agua ({GAMMA_AGUA_KN_M3} kN/m³) y no menor que gamma")
 
     @property
     def gamma_saturado(self) -> float:
