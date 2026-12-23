@@ -1,8 +1,8 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1085,
- "funciones": 5410,
+ "modulos": 1087,
+ "funciones": 5421,
  "resolucion": {
   "externo": 1500,
   "import": 547,
@@ -42566,6 +42566,20 @@
    "secuencia": []
   },
   {
+   "entrada": "scripts/investigacion/tamiz_municipal.py",
+   "clase": "pipeline",
+   "familia": "scripts/investigacion",
+   "funcion": "scripts/investigacion/tamiz_municipal.py::main",
+   "pasos": 0,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "pura"
+   ],
+   "cache_existente": false,
+   "secuencia": []
+  },
+  {
    "entrada": "scripts/macro/enso_energia_diagnostico.py",
    "clase": "pipeline",
    "familia": "scripts/macro",
@@ -42696,6 +42710,20 @@
    "clase": "pipeline",
    "familia": "scripts/satelite",
    "funcion": "scripts/satelite/indice_vial_extraer.py::main",
+   "pasos": 0,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "pura"
+   ],
+   "cache_existente": false,
+   "secuencia": []
+  },
+  {
+   "entrada": "scripts/tierras/explorar_t0.py",
+   "clase": "pipeline",
+   "familia": "scripts/tierras",
+   "funcion": "scripts/tierras/explorar_t0.py::main",
    "pasos": 0,
    "puntual": false,
    "candidata": false,

@@ -2,8 +2,8 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,085 módulos, 5,410 funciones (sin pruebas).
-- Puntos de entrada: 229 endpoints y 487 pipelines fuera de línea.
+- Código analizado: 1,087 módulos, 5,421 funciones (sin pruebas).
+- Puntos de entrada: 229 endpoints y 489 pipelines fuera de línea.
 - **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 145** (18 endpoints, 127 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
 - Resolución de los pasos: externo 1500, import 547, local 849, por_nombre 196 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
@@ -57,6 +57,8 @@ Con caché ya existente en la secuencia: 34 de 145.
 | scripts/viento | 1 | 0 | 0 | 1 |
 | scripts/forense | 1 | 0 | 0 | 1 |
 | scripts/demo | 1 | 0 | 0 | 0 |
+| scripts/investigacion | 1 | 0 | 0 | 0 |
+| scripts/tierras | 1 | 0 | 0 | 0 |
 
 ## Endpoints candidatos (los que ve el usuario)
 
@@ -192,4 +194,4 @@ Un motor futuro que aparece en muchas cadenas desbloquea más flujos al implemen
 
 ## Cadenas cortas (< 4 pasos)
 
-571 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.
+573 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.
