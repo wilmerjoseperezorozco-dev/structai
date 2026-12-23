@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Calculator, Boxes, FolderOpen, User, Droplets, Mountain, Route, LineChart, Plug, Home, BookOpen, MessageSquare, LifeBuoy, Settings, Code2,
-  Building, NotebookPen, type LucideIcon,
+  Building, Layers, NotebookPen, type LucideIcon,
 } from "lucide-react";
 
 // Sección de la barra lateral (escritorio). La barra inferior del celular muestra solo NAV_CELULAR.
@@ -18,6 +18,7 @@ export interface ItemNav {
 const NAV_ITEMS: ItemNav[] = [
   { href: "/dashboard", label: "Inicio", icon: LayoutDashboard, seccion: null, descripcion: "Viga de prueba, tu plan y lo último que comprobamos" },
   { href: "/edificio", label: "Edificio 3D", icon: Building, seccion: "Calcular", descripcion: "Diseña un pórtico de concreto, míralo en 3D e imprime su memoria" },
+  { href: "/cimentaciones", label: "Cimentaciones", icon: Layers, seccion: "Calcular", descripcion: "Zapatas, muros de contención y pilotes con dibujo y memoria" },
   { href: "/bitacora", label: "Bitácora", icon: NotebookPen, seccion: "Obra y costos", descripcion: "Dicta lo que pasó en la obra, corrígelo e imprímelo" },
   { href: "/apu", label: "APU", icon: Calculator, seccion: "Obra y costos", descripcion: "Análisis de precios unitarios, individual o por lote en Excel" },
   { href: "/aquai", label: "Acueducto", icon: Droplets, seccion: "Calcular", descripcion: "AquAI: acueducto y alcantarillado, Res. 0330" },
@@ -71,6 +72,8 @@ const PANTALLA_POR_PAQUETE: Record<string, string> = {
   "orquestador": "/edificio",
   "motor-aquai": "/aquai",
   "motor-geopot": "/geopot",
+  "motor-concreto": "/cimentaciones",
+  "motor-pilotes": "/cimentaciones",
   "motor-vias": "/vias",
   "motor-gerencia": "/gerencia",
   "motor-priorizacion": "/priorizacion",

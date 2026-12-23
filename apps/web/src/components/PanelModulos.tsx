@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { Loader2, Save, Check, ChevronDown, ChevronUp } from "lucide-react";
 import clsx from "clsx";
 import ResultView from "@/components/aquai/ResultView";
+import VistaInforme from "@/components/VistaInforme";
+import type { Informe } from "@/lib/informe";
 import { supabase } from "@/lib/supabase";
 
 // Panel común de los dominios con formulario por módulo (AquAI, GeoPot, Vías, Gerencia). Antes eran cuatro copias.
@@ -20,6 +22,8 @@ export interface CampoSpec {
   step?: number;
   required?: boolean; // por defecto true; si es false y queda vacío, se omite del envío
   help?: string;
+  /** Título bajo el que se agrupa; se escribe una vez, donde empieza el grupo. */
+  seccion?: string;
   /** Si existe y devuelve false, el campo no se muestra ni se exige. */
   visibleSi?: (raw: Record<string, string>) => boolean;
 }
@@ -35,6 +39,10 @@ export interface ModuloSpec {
   transform?: (raw: Record<string, string>) => Record<string, unknown>;
   /** Comprobación propia del módulo antes de enviar; devuelve el mensaje si falta algo. */
   validar?: (raw: Record<string, string>) => string | null;
+  /** Datos de muestra que el usuario puede cargar con un botón. */
+  ejemplo?: Record<string, string>;
+  /** Resultado con dibujo, verificaciones y memoria; sin él se listan los campos tal como llegan. */
+  informe?: (datos: Record<string, unknown>, entradas: Record<string, unknown>) => Informe;
 }
 
 export function campoVisible(campo: CampoSpec, raw: Record<string, string>): boolean {
@@ -85,6 +93,12 @@ export function construirEnvio(mod: ModuloSpec, raw: Record<string, string>): Re
   return payload;
 }
 
+function datosVisibles(mod: ModuloSpec, raw: Record<string, string>): { etiqueta: string; valor: string }[] {
+  return mod.fields
+    .filter((f) => campoVisible(f, raw) && (raw[f.key] ?? "").trim() !== "")
+    .map((f) => ({ etiqueta: f.label, valor: f.options?.find((o) => o.value === raw[f.key])?.label ?? raw[f.key].replace(".", f.type === "number" ? "," : ".") }));
+}
+
 const ENTRADA =
   "bg-concrete-800 border border-concrete-700 rounded-lg px-2 py-1.5 text-sm text-concrete-100 outline-none focus:border-brand-600";
 
@@ -123,6 +137,8 @@ function Campo({ field, value, onChange }: { field: CampoSpec; value: string; on
 
 interface Resultado {
   moduloId: string;
+  /** Los datos como se leían en el formulario, para la memoria. */
+  visibles: { etiqueta: string; valor: string }[];
   entradas: Record<string, unknown>;
   datos: Record<string, unknown>;
 }
@@ -178,6 +194,11 @@ export default function PanelModulos({
     if (resultado || loading) setDesactualizado(true);
   };
 
+  const cargarEjemplo = () => {
+    setFormState((prev) => ({ ...prev, [activeId]: { ...defaultsFor(active.fields), ...active.ejemplo } }));
+    if (resultado || loading) setDesactualizado(true);
+  };
+
   const handleSelectModule = (id: string) => {
     peticion.current += 1;
     setActiveId(id);
@@ -204,11 +225,12 @@ export default function PanelModulos({
       setError(e instanceof Error ? e.message : "Revisa los datos del formulario.");
       return;
     }
+    const visibles = datosVisibles(modulo, values);
     setLoading(true);
     try {
       const datos = await modulo.submit(entradas);
       if (id !== peticion.current) return;
-      setResultado({ moduloId: modulo.id, entradas, datos });
+      setResultado({ moduloId: modulo.id, entradas, datos, visibles });
     } catch (e: unknown) {
       if (id !== peticion.current) return;
       setError(e instanceof Error ? e.message : "Error calculando el módulo");
@@ -233,7 +255,7 @@ export default function PanelModulos({
         nombre_proyecto: nombreProyecto || `${prefijoNombre} · ${modulo.label}`,
         entradas: resultado.entradas,
         resultados: resultado.datos,
-        notas: { modulo: modulo.id },
+        notas: { modulo: modulo.id, ...(modulo.informe ? { datos: resultado.visibles } : {}) },
         ...(columnasExtra ? columnasExtra(resultado.datos) : {}),
       });
       if (insertError) throw new Error(insertError.message);
@@ -288,15 +310,25 @@ export default function PanelModulos({
         <h2 className="text-lg font-semibold text-concrete-50">{active.label}</h2>
         <p className="mt-0.5 text-sm text-concrete-300">{active.descripcion}</p>
         <p className="mt-0.5 text-xs text-navy-600">{active.normaRef}</p>
+        {active.ejemplo && (
+          <button type="button" onClick={cargarEjemplo} className="mt-1 min-h-10 text-sm text-navy-600 underline underline-offset-2 hover:text-navy-900">
+            Llenar con un ejemplo
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3 rounded-xl border border-concrete-700 bg-concrete-900 p-4">
         {active.fields
           .filter((f) => campoVisible(f, values))
-          .map((f) => (
-            <div key={f.key} className={f.type === "pairs" || (f.type === "select" && f.options && f.options.length > 3) ? "col-span-2" : ""}>
+          .map((f, i, visibles) => (
+            <Fragment key={f.key}>
+            {f.seccion && f.seccion !== visibles[i - 1]?.seccion && (
+              <h3 className={clsx("col-span-2 text-sm font-semibold text-navy-700", i > 0 && "mt-2 border-t border-concrete-700 pt-3")}>{f.seccion}</h3>
+            )}
+            <div className={f.type === "pairs" || (f.type === "select" && f.options && f.options.length > 3) ? "col-span-2" : ""}>
               <Campo field={f} value={values[f.key] ?? ""} onChange={(v) => handleField(f.key, v)} />
             </div>
+            </Fragment>
           ))}
       </div>
 
@@ -322,7 +354,11 @@ export default function PanelModulos({
               Si lo guardas, se guardan los datos con que se calculó.
             </p>
           )}
-          <ResultView data={resultadoVisible.datos} />
+          {active.informe ? (
+            <VistaInforme informe={active.informe(resultadoVisible.datos, resultadoVisible.entradas)} titulo={active.label} proyecto={nombreProyecto || `${prefijoNombre} · ${active.label}`} datos={resultadoVisible.visibles} />
+          ) : (
+            <ResultView data={resultadoVisible.datos} />
+          )}
 
           <div className="mt-4 border-t border-concrete-800 pt-3 flex flex-col gap-2">
             <div className="flex gap-2">
