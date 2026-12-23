@@ -69,3 +69,11 @@ def test_valor_rechaza_no_finitos_anidados(malo):
 def test_supuestos_no_puede_estar_vacio():
     with pytest.raises(ValidationError):
         _ok(supuestos=[])
+
+
+def test_valor_rechaza_decimal_no_finito_890():
+    from decimal import Decimal
+    for malo in (Decimal("NaN"), Decimal("sNaN"), Decimal("Infinity"), {"a": [Decimal("-Infinity")]}):
+        with pytest.raises(ValidationError):
+            _ok(valor=malo)
+    assert _ok(valor=Decimal("1.5")).valor == Decimal("1.5")

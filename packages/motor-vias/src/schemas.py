@@ -38,11 +38,11 @@ class DisenoGeometricoRequest(BaseModel):
     velocidad_diseno: float = Field(..., description="km/h, múltiplo de 10 entre 30 y 120")
     topografia: TopografiaGeometrico
     volumen_transito: int = Field(..., description="TPD")
-    radio_curva: Optional[float] = Field(None, description="metros")
+    radio_curva: Optional[float] = Field(None, gt=0, description="metros")
     pendiente_longitudinal: Optional[float] = Field(None, description="%")
-    peralte: Optional[float] = Field(None, description="%")
-    ancho_carril: Optional[float] = Field(None, description="metros")
-    bombeo: Optional[float] = Field(None, description="%")
+    peralte: Optional[float] = Field(None, ge=0, description="%; máximo 8 en primarias y secundarias y 6 en terciarias")
+    ancho_carril: Optional[float] = Field(None, gt=0, description="metros")
+    bombeo: Optional[float] = Field(None, ge=0, description="%")
     tipo_superficie: Optional[TipoSuperficie] = None
 
 

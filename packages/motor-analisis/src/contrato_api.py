@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Optional
 
 import numpy as np
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
@@ -51,6 +51,14 @@ class SolicitudPortico(BaseModel):
     casos: list[CasoIn] = Field(..., min_length=1, max_length=CASOS_MAX)
     diagramas: bool = Field(False, description="Entregar N, V, M y deformada de cada elemento con sus puntos notables")
     puntos_diagrama: int = Field(21, ge=3, le=201, description="Puntos por elemento en los diagramas")
+
+    @field_validator("casos")
+    @classmethod
+    def _nombres_unicos(cls, v):
+        repetidos = sorted({c.nombre for c in v if sum(x.nombre == c.nombre for x in v) > 1})
+        if repetidos:                                             # #772: el segundo borraba en silencio el resultado del primero
+            raise ValueError(f"nombres de caso repetidos: {repetidos}; cada caso necesita un nombre propio")
+        return v
 
     @model_validator(mode="after")
     def _tamano_de_los_diagramas(self):

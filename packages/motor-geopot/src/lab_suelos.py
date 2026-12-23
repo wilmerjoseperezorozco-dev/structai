@@ -240,6 +240,10 @@ class LimitesAtterberg:
 
 # ─── PROCTOR ──────────────────────────────────────────────────────────────────
 
+_ADV_SIN_MAXIMO = ("Los puntos no encierran un máximo: la densidad máxima real puede ser mayor que la observada. Ensaye más humedades "
+                   "a ambos lados del óptimo.")
+
+
 @dataclass
 class EnsayoProctor:
     """
@@ -279,14 +283,26 @@ class EnsayoProctor:
                 return {
                     "wopt_%": round(ws[idx_max], 1),
                     "rdmax_gcm3": round(rds[idx_max], 3),
-                    "metodo": "Valor observado (sin máximo cuadrático)"
+                    "metodo": "Valor observado (sin máximo cuadrático)",
+                    "maximo_definido": False,
+                    "advertencia": _ADV_SIN_MAXIMO,
                 }
             wopt = -b / (2 * a)
+            if not min(ws) <= wopt <= max(ws):          # #789: el vértice extrapolado no es un óptimo ensayado
+                idx_max = rds.index(max(rds))
+                return {
+                    "wopt_%": round(ws[idx_max], 1),
+                    "rdmax_gcm3": round(rds[idx_max], 3),
+                    "metodo": "Valor observado (el máximo cuadrático cae fuera de las humedades ensayadas)",
+                    "maximo_definido": False,
+                    "advertencia": _ADV_SIN_MAXIMO,
+                }
             rdmax = a * wopt**2 + b * wopt + c
             return {
                 "wopt_%": round(wopt, 1),
                 "rdmax_gcm3": round(rdmax, 3),
-                "metodo": "Ajuste cuadrático"
+                "metodo": "Ajuste cuadrático",
+                "maximo_definido": True,
             }
         except ImportError:
             idx_max = rds.index(max(rds))
@@ -307,8 +323,11 @@ class EnsayoProctor:
             "densidad_max_gcm3": rdmax,
             "compactacion_pct": pct,
             "minimo_requerido_pct": porcentaje_minimo,
-            "cumple": pct >= porcentaje_minimo,
-            "veredicto": "CONFORME" if pct >= porcentaje_minimo else f"NO CONFORME — Falta {round(porcentaje_minimo - pct, 1)}% de compactación",
+            # Sin máximo definido la densidad máxima real es mayor o igual que la observada: no llegar ya es NO CONFORME, pero
+            # llegar no demuestra conformidad (#789).
+            "cumple": (pct >= porcentaje_minimo) if opt.get("maximo_definido", True) or pct < porcentaje_minimo else None,
+            "veredicto": ("SIN EVALUAR — el ensayo no define la densidad máxima" if not opt.get("maximo_definido", True)
+                          and pct >= porcentaje_minimo else "CONFORME") if pct >= porcentaje_minimo else f"NO CONFORME — Falta {round(porcentaje_minimo - pct, 1)}% de compactación",
         }
 
     def resumen(self) -> dict:

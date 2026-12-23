@@ -257,8 +257,8 @@ def test_pearson_correlation_perfecta_positiva_y_negativa():
     assert pearson_correlation(x, [8.0, 6.0, 4.0, 2.0]) == pytest.approx(-1.0)
 
 
-def test_pearson_correlation_varianza_cero_retorna_cero():
-    assert pearson_correlation([1.0, 2.0, 3.0], [5.0, 5.0, 5.0]) == 0.0
+def test_pearson_correlation_varianza_cero_no_es_estimable_887():
+    assert pearson_correlation([1.0, 2.0, 3.0], [5.0, 5.0, 5.0]) is None
 
 
 def test_kpi_correlation_matrix_diagonal_autocorrelacion():
