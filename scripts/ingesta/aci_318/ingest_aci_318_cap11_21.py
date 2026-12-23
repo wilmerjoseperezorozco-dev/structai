@@ -3,7 +3,7 @@ Carga ficha técnica curada de ACI 318-05 (Cap. 11 — Cortante y Torsión,
 Cap. 21 — Disposiciones especiales para diseño sísmico) a ntc_chunks.
 
 Por qué ficha técnica y no texto verbatim completo: el PDF fuente (495
-páginas, packages/construdata/normativa_raw/aci/aci_318_05.pdf, extraído
+páginas, packages/structai/normativa_raw/aci/aci_318_05.pdf, extraído
 2026-08-19 desde Drive id=1cjSTClWoCledyeZAnIdEIZuJUKD_lehe) tiene layout
 a dos columnas con ecuaciones subindicadas -- pypdf revuelve el orden de
 lectura en fórmulas complejas (confirmado real: "φVn ≥ Vu (11-1)" se
@@ -14,7 +14,7 @@ verificar con alta confianza (son ecuaciones estándar de pregrado/
 práctica profesional, no coeficientes oscuros de una tabla específica).
 
 El texto crudo completo queda guardado en
-packages/construdata/normativa_raw/aci/aci_318_05_full.txt (1.6M
+packages/structai/normativa_raw/aci/aci_318_05_full.txt (1.6M
 caracteres, 495 páginas) para una futura pasada con verificación visual
 página por página (Read con `pages`) si se decide ampliar la cobertura
 -- especialmente el Capítulo 12 (Longitudes de desarrollo), que quedó

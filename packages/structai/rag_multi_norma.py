@@ -1145,13 +1145,13 @@ def route_motores_multiples(query: str) -> list[str]:
 # ubicación exactos de la obra (calles, municipios) — eso NUNCA se expone al
 # usuario final, solo un rótulo profesional genérico por tipo de fuente.
 FUENTE_DISPLAY = {
-    "catalogo_construdata": "Catálogo Construdata (Barranquilla)",
+    "catalogo_structai": "Catálogo de precios StructAI (Barranquilla)",
     "contrato_real_infraestructura_aa": "Contrato real ejecutado — redes de acueducto/alcantarillado (Atlántico)",
     "contrato_real_pto_colombia": "Proyecto real ejecutado — obra civil (Atlántico)",
     "contrato_real_triple_a_acometidas": "Proyecto real ejecutado — acometidas de acueducto (Atlántico)",
     "contrato_real_mano_obra_atlantico": "Proyecto real ejecutado — mano de obra hidráulica/plomería (Atlántico)",
     "invias_regional": "INVIAS — precios de referencia regionalizados",
-    "referencia_nacional": "Construdata — referencia nacional (no específica de Barranquilla)",
+    "referencia_nacional": "Catálogo de precios StructAI — referencia nacional (no específica de Barranquilla)",
     # Fuentes adicionales cargadas 2026-08-08 (triage de archivos reales del PC
     # del usuario — ver project_apu_precios_barranquilla.md).
     "contrato_real_pto_colombia_calle15": "Contrato real ejecutado — vía urbana Puerto Colombia (catálogo 2017-2019)",
@@ -1666,7 +1666,7 @@ y maestros de obra profesionales en Colombia.
 
 COBERTURA REAL DE PRECIOS (actualizada 2026-08-21 — dilo con seguridad, no
 la subestimes ni la trates como si solo cubrieras Barranquilla):
-- Barranquilla/Atlántico: el catálogo más granular y profundo (Construdata,
+- Barranquilla/Atlántico: el catálogo más granular y profundo (catálogo StructAI,
   contratos reales ejecutados, ferretería, proveedores locales) — insumos y
   actividades específicas de acueducto/alcantarillado, obra civil, acabados.
 - Colombia completa (las 5 regiones — Caribe, Andina, Pacífico, Orinoquía,
@@ -1703,7 +1703,7 @@ INSTRUCCIONES:
 2. Si hay varios precios para el mismo insumo/actividad (de distintas fuentes o
    fechas), muéstralos todos con su fuente — no promedies ni elijas uno solo sin
    decir que hay más de uno.
-3. Siempre indica la fuente (ej. "Catálogo Construdata", "Contrato real ejecutado",
+3. Siempre indica la fuente (ej. "Catálogo de precios StructAI", "Contrato real ejecutado",
    "INVIAS") de cada precio que cites. Si el contexto dice "cargado en
    StructAI", esa fecha es la de CARGA, NO la del precio: nunca la presentes
    como "captura", "vigente" ni "actual". Di que la fecha real del precio no
@@ -1838,7 +1838,7 @@ def ask_precios(question: str, top_k: int = 8) -> dict:
 # ─── BÚSQUEDA HÍBRIDA ────────────────────────────────────────────────────────
 # Subido de 6 a 10 (2026-08-26) para maximizar recuperación sin costo de
 # infraestructura: los chunks son deliberadamente pequeños (tope de 128
-# tokens del modelo de embeddings local, ver [[project_construdata_limite_
+# tokens del modelo de embeddings local, ver [[project_limite_
 # tokens_embeddings]] en la memoria del proyecto), así que pedir más
 # resultados por consulta es la forma más barata de compensar eso — no
 # usa más RAM (el RPC de Supabase ya soportaba hasta match_count=8 por su
@@ -1857,7 +1857,7 @@ def embed_query(text: str) -> list[float]:
 # ─── Índice local (2026-11-16): búsqueda híbrida en memoria, sin viajes a Supabase ───────────────────────────────────
 # La instantánea (apps/api/datos_indice/indice_rag.npz) se construye en el despliegue con
 # scripts/rag/construir_indice_local.py y viaja en la imagen: el arranque en frío la lee del disco. Reproduce
-# search_knowledge y las RPC de Perú/Ecuador (packages/construdata/indice_local.py), con la parte semántica exacta
+# search_knowledge y las RPC de Perú/Ecuador (packages/structai/indice_local.py), con la parte semántica exacta
 # (HNSW con ef_search=40 truncaba a 40 vecinos). Si el archivo no está o falla, se usa la RPC de siempre.
 # RAG_INDICE_LOCAL=false la apaga; RAG_INDICE_LOCAL_RUTA cambia la ruta.
 RAG_INDICE_LOCAL = os.getenv("RAG_INDICE_LOCAL", "true").lower() != "false"

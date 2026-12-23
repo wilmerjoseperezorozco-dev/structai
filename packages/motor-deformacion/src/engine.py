@@ -219,7 +219,7 @@ class MotorDeformacion:
         """
         Pipeline clasificación → deformación: toma la clase que devolvió el
         detector de visión (/detect) y arma un ElementoEstructural de partida
-        con dimensiones típicas del catálogo Construdata para analizarlo de
+        con dimensiones típicas del catálogo de referencia para analizarlo de
         inmediato. Retorna None si la clase no es analizable estructuralmente.
         """
         elemento = elemento_desde_deteccion(clase_detectada, longitud=longitud)

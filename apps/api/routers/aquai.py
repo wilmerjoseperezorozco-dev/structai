@@ -49,10 +49,10 @@ from starlette.background import BackgroundTask
 from auth import AuthenticatedUser, get_current_user
 from rate_limit import limiter
 
-# packages/construdata ya está en sys.path (main.py lo agrega antes de
+# packages/structai ya está en sys.path (main.py lo agrega antes de
 # cargar este router, igual que para rag_multi_norma). ideam_client expone
 # los datos abiertos hidrometeorológicos del IDEAM (datos.gov.co, API
-# pública sin key) — ver packages/construdata/ideam_client.py.
+# pública sin key) — ver packages/structai/ideam_client.py.
 import ideam_client
 
 ROOT = Path(__file__).resolve().parents[3]  # monorepo/
@@ -226,7 +226,7 @@ def endpoint_caudal_ideam(
     """Caudal medio mensual (m³/s) reciente de estaciones hidrológicas
     (Limnimétrica/Limnigráfica) del IDEAM cercanas al municipio dado —
     series históricas reales descargadas en vivo del bucket público del
-    IDEAM (ver packages/construdata/ideam_client.py, verificado en vivo
+    IDEAM (ver packages/structai/ideam_client.py, verificado en vivo
     2026-08-22). Útil como contexto de riesgo de inundación (un caudal muy
     por encima de lo típico para ese mes/río es indicio de crecida) — NO es
     una alerta oficial ni reemplaza el monitoreo del IDEAM/UNGRD. La red

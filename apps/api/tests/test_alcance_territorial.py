@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 RAIZ = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(RAIZ / "packages" / "construdata"))
+sys.path.insert(0, str(RAIZ / "packages" / "structai"))
 sys.path.insert(0, str(RAIZ / "scripts" / "ingesta" / "pot"))
 import alcance_territorial as at  # noqa: E402
 import indice_local as il  # noqa: E402

@@ -29,7 +29,7 @@ from carga_segura import raiz_repo  # noqa: E402
 
 ROOT = raiz_repo(__file__)
 RAW_DIR = ROOT / "scripts" / "_gerencia_raw_drive_dump"
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "gerencia_leyes"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "gerencia_leyes"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 LEYES = {

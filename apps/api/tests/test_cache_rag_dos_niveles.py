@@ -16,7 +16,7 @@ import pytest
 
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
-sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "structai"))
 for k, v in {"SUPABASE_URL": "http://localhost:54321", "SUPABASE_SERVICE_KEY": "clave-de-prueba-local",
              "SUPABASE_JWT_SECRET": "secreto-de-prueba-local", "GROQ_API_KEY": "clave-de-prueba-local"}.items():
     os.environ.setdefault(k, v)

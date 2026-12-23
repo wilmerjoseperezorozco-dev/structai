@@ -1,5 +1,5 @@
 """
-Regresión de packages/construdata/sgc_amenaza_sismica.py — paginación.
+Regresión de packages/structai/sgc_amenaza_sismica.py — paginación.
 
 Hallazgo real (2026-09-03, mismo audit que encontró el bug gemelo en
 pais_zonificacion.py para Perú): `_cargar_desde_supabase()` usaba
@@ -23,7 +23,7 @@ import pytest
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
 
-PACKAGES_DIR = API_DIR.parents[1] / "packages" / "construdata"
+PACKAGES_DIR = API_DIR.parents[1] / "packages" / "structai"
 sys.path.insert(0, str(PACKAGES_DIR))
 
 from dotenv import load_dotenv

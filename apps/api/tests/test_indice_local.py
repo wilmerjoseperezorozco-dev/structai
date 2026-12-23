@@ -1,4 +1,4 @@
-"""Índice RAG local (packages/construdata/indice_local.py) y su respaldo a la RPC de Supabase (2026-11-16).
+"""Índice RAG local (packages/structai/indice_local.py) y su respaldo a la RPC de Supabase (2026-11-16).
 
 Sin red ni Supabase. Los valores esperados de to_tsvector('spanish', ...) y de ts_rank salieron de Postgres 17
 (proyecto de producción, consulta de solo lectura sobre textos sintéticos), así que estas pruebas fijan la paridad del
@@ -18,7 +18,7 @@ import pytest
 
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
-sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "structai"))
 for k, v in {"SUPABASE_URL": "http://localhost:54321", "SUPABASE_SERVICE_KEY": "clave-de-prueba-local",
              "SUPABASE_JWT_SECRET": "secreto-de-prueba-local", "GROQ_API_KEY": "clave-de-prueba-local"}.items():
     os.environ.setdefault(k, v)

@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).parents[2] / ".env")
 
-MONOREPO_ROOT = Path(__file__).parents[3]          # tubara/construdata/
+MONOREPO_ROOT = Path(__file__).parents[3]          # tubara/structai/
 
 from bim_intelligence.ingest.pipeline import (
     _ingest_chat,
@@ -29,7 +29,7 @@ console = Console()
 
 
 if __name__ == "__main__":
-    console.print("[bold blue]Ingesta masiva — Construdata BIM[/]")
+    console.print("[bold blue]Ingesta masiva — StructAI BIM[/]")
 
     client = get_client()
     setup_collections(client)

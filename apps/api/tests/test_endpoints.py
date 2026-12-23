@@ -1,5 +1,5 @@
 """
-Tests de integración end-to-end para la API de Construdata.
+Tests de integración end-to-end para la API de StructAI.
 
 Cubre lo que existe de verdad en este backend (no ChromaDB/FAISS ni un
 endpoint de carga de PDF en runtime — el corpus normativo se ingesta con

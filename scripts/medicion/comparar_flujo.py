@@ -36,7 +36,7 @@ def _hijo(raiz: Path, variante: str, n: int, endpoint: str) -> dict:
     for k, v in ENTORNO_PRUEBA.items():
         os.environ[k] = v
     sys.path.insert(0, str(raiz / "apps" / "api"))
-    sys.path.insert(0, str(raiz / "packages" / "construdata"))
+    sys.path.insert(0, str(raiz / "packages" / "structai"))
     from pasos import sin_red_externa
     with sin_red_externa():
         import main

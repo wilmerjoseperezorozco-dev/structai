@@ -1,4 +1,4 @@
-"""packages/construdata/sitio_territorial.py (#273): ficha territorial y pre-diseño de exploración.
+"""packages/structai/sitio_territorial.py (#273): ficha territorial y pre-diseño de exploración.
 
 Unitarias con dobles de Supabase y del SGC (sin red): privacidad (redondeo antes de salir), cruces por DIVIPOLA,
 agregaciones, estación más cercana, método por zona, recomendaciones y degradación cuando una fuente falla.
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "construdata"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "structai"))
 
 import sitio_territorial as st  # noqa: E402
 

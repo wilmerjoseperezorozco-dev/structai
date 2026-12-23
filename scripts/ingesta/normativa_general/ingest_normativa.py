@@ -1,5 +1,5 @@
 """
-Carga los resúmenes de NTC desde packages/construdata/normativa_raw/ntc/ a Supabase (ntc_chunks), con embeddings locales,
+Carga los resúmenes de NTC desde packages/structai/normativa_raw/ntc/ a Supabase (ntc_chunks), con embeddings locales,
 y ofrece el extractor por regex (`extract_chunks`) que usan los demás cargadores.
 
 La parte de NSR-10 se retiró (#1380): cargaba resúmenes con `upsert`, y el corpus vigente es el texto oficial que cargan los
@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from carga_segura import argumentos, conectar, raiz_repo, reemplazar  # noqa: E402
 
 ROOT = raiz_repo(__file__)
-RAW_DIR = ROOT / "packages" / "construdata" / "normativa_raw"
+RAW_DIR = ROOT / "packages" / "structai" / "normativa_raw"
 
 from dotenv import load_dotenv
 load_dotenv(ROOT / "apps" / "api" / ".env")

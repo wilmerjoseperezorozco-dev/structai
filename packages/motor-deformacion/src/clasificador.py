@@ -7,7 +7,7 @@ poder correr el análisis de deformación inmediatamente después de
 clasificar un objeto en una foto.
 
 Las dimensiones por defecto son solo un punto de partida razonable
-(consistentes con el catálogo APU de Construdata) — deben reemplazarse por
+(consistentes con el catálogo APU) — deben reemplazarse por
 las dimensiones reales medidas/especificadas del elemento cuando se
 conozcan, porque la geometría real es el mayor factor de incertidumbre.
 ══════════════════════════════════════════════════════════════

@@ -22,7 +22,7 @@ from typing import Optional
 # Fuentes cuya fecha SI es la del dato: INVIAS publica una edicion fechada
 # ("2026-1" va en el nombre de la fuente), el catalogo IAD trae su periodo y
 # los proveedores de ferreteria se consultan en linea. El resto (catalogo
-# Construdata, contratos y cotizaciones reales cargados desde archivos) solo
+# precios de referencia, contratos y cotizaciones reales cargados desde archivos) solo
 # tiene la fecha de carga.
 _PREFIJOS_FECHA_REAL = ("invias_regional", "catalogo_iad_mipymes", "proveedor_")
 

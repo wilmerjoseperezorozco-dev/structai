@@ -19,7 +19,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Optional
 
-MARCADORES = ("apps/api/main.py", "packages/construdata")
+MARCADORES = ("apps/api/main.py", "packages/structai")
 MODELO = "paraphrase-multilingual-MiniLM-L12-v2"
 ETIQUETA = {"motor_chunks": "norma_ref", "ntc_chunks": "norma", "nsr10_chunks": "capitulo"}
 TABLAS_CON_ID_PROPIO = {"nsr10_chunks"}         # el id lo pone el cargador (upsert); en las demás lo genera la base

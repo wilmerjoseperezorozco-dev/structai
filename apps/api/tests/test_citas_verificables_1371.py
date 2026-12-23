@@ -7,7 +7,7 @@ import pytest
 
 API = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API))
-sys.path.insert(0, str(API.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(API.parents[1] / "packages" / "structai"))
 
 import rag_multi_norma as r  # noqa: E402
 from main import FuenteChunk  # noqa: E402

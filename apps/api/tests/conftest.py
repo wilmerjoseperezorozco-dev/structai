@@ -37,7 +37,7 @@ def pytest_configure(config):
 
     api_dir = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(api_dir))
-    sys.path.insert(0, str(api_dir.parents[1] / "packages" / "construdata"))
+    sys.path.insert(0, str(api_dir.parents[1] / "packages" / "structai"))
     load_dotenv(api_dir / ".env")
     import rag_multi_norma
 

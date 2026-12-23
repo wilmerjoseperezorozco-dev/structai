@@ -1,4 +1,4 @@
-"""Construye la instantánea del corpus RAG para la búsqueda híbrida en memoria (packages/construdata/indice_local.py).
+"""Construye la instantánea del corpus RAG para la búsqueda híbrida en memoria (packages/structai/indice_local.py).
 
     python scripts/rag/construir_indice_local.py [--si-cambio] [--env apps/api/.env]
 
@@ -28,7 +28,7 @@ import httpx
 from dotenv import dotenv_values
 
 RAIZ = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(RAIZ / "packages" / "construdata"))
+sys.path.insert(0, str(RAIZ / "packages" / "structai"))
 from indice_local import CORPUS, IndiceLocal, construir_archivo  # noqa: E402
 
 DESTINO = RAIZ / "apps" / "api" / "datos_indice" / "indice_rag.npz"
@@ -89,7 +89,7 @@ def huella_bd(cli, url) -> dict | None:
 
 def codigo() -> str:
     """Identifica el analizador léxico: con otro, los mismos datos dan otro índice."""
-    fuente = (RAIZ / "packages" / "construdata" / "indice_local.py").read_text(encoding="utf-8")
+    fuente = (RAIZ / "packages" / "structai" / "indice_local.py").read_text(encoding="utf-8")
     return hashlib.sha256(f"{version('snowballstemmer')}\n{fuente}".encode("utf-8")).hexdigest()
 
 

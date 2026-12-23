@@ -1,1 +1,1 @@
-"""AI Gateway — Claude + Gemini + OpenAI unificados para Construdata."""
+"""AI Gateway — Claude + Gemini + OpenAI unificados para StructAI."""

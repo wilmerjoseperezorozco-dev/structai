@@ -19,7 +19,7 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parents[3]
-VIAS_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "vias"
+VIAS_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "vias"
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "normativa_general"))
 from ingest_normativa import _clean, extract_chunks

@@ -33,7 +33,7 @@ from carga_segura import raiz_repo  # noqa: E402
 
 ROOT = raiz_repo(__file__)
 RAW_PATH = ROOT / "scripts" / "_res0330_raw_drive_dump" / "res0330_raw.md"
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "res0330"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "res0330"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 

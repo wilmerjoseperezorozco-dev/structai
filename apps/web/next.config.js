@@ -27,7 +27,7 @@ const runtimeCaching = [
       request.method === "GET" && url.pathname.match(/^\/(health|apu\/list)/),
     handler: "NetworkFirst",
     options: {
-      cacheName: "construdata-api-cache",
+      cacheName: "structai-api-cache",
       networkTimeoutSeconds: 5, // si no responde en 5s, sirve la caché
       expiration: {
         maxEntries: 32,

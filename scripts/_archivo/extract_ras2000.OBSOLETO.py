@@ -11,7 +11,7 @@ Los archivos fuente (RAW_DIR) son scripts Python completos de un chatbot
 RAG/CAG (LangChain/Ollama) descargados de Drive, cada uno con el texto
 oficial de su título embebido en una variable TEXTO_COMPLETO (string triple-comillas) —
 no se versionan en este repo (son material de trabajo intermedio, no el
-producto final); el resultado de este script (packages/construdata/
+producto final); el resultado de este script (packages/structai/
 normativa_raw/ras2000/titulo_*.txt) sí se versiona, igual que nsr10/ntc.
 
 Para volver a correr esto: descargar de nuevo los 8 Google Docs de la
@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "scripts" / "_ras2000_raw_drive_dump"  # material intermedio, no versionado (ver .gitignore)
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "ras2000"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "ras2000"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 TITULOS = {

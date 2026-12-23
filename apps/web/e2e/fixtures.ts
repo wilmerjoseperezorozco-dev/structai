@@ -4,7 +4,7 @@ import type { ConsultarResponse } from "../src/lib/api";
  * Respuestas de /consultar con la forma exacta de ConsultarResponse
  * (src/lib/api.ts). Los textos fijos (aviso de responsabilidad, etiquetas de
  * dominio, aviso de vigencia) se copian del backend
- * (packages/construdata/rag_multi_norma.py: AVISO_RESPONSABILIDAD_PROFESIONAL,
+ * (packages/structai/rag_multi_norma.py: AVISO_RESPONSABILIDAD_PROFESIONAL,
  * MOTOR_LABEL, _advertencia_a4_modificado) para que la prueba falle si el
  * frontend deja de mostrar lo que el backend realmente manda.
  */
@@ -127,10 +127,10 @@ export const precios: ConsultarResponse = {
   dominio: "apu_precios",
   dominio_label: LABEL_PRECIOS,
   respuesta: "El **cemento gris** (bulto de 50 kg) en Barranquilla está en **$ 32.900**.",
-  normas_citadas: ["Construdata 2026"],
+  normas_citadas: ["Catálogo de precios StructAI 2026"],
   fuentes: [
     {
-      norma: "Construdata 2026 — Barranquilla",
+      norma: "Catálogo de precios StructAI 2026 — Barranquilla",
       seccion: "Cemento gris 50 kg — $ 32.900 / bulto",
       contenido_preview: "",
       score: 1,

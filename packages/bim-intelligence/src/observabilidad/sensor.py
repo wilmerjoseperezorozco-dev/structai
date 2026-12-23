@@ -1,6 +1,6 @@
 """
 WPM Veedor de Fallas — Logger JSON estructurado para Claude/MCP.
-Módulo original sugerido por Gemini, integrado y expandido para Construdata.
+Módulo original sugerido por Gemini, integrado y expandido para StructAI.
 
 Características añadidas:
 - Niveles INFO/WARNING además de ERROR

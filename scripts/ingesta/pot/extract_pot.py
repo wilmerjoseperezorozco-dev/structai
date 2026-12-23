@@ -27,7 +27,7 @@ from carga_segura import raiz_repo  # noqa: E402
 
 ROOT = raiz_repo(__file__)
 RAW_DIR = ROOT / "scripts" / "_pot_raw_drive_dump"
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "pot"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "pot"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 DOCS = {

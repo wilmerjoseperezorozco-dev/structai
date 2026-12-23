@@ -1,5 +1,5 @@
 """
-Esquemas de colecciones Qdrant para Construdata BIM Intelligence.
+Esquemas de colecciones Qdrant para StructAI BIM Intelligence.
 
 Colecciones:
   bim_elements   — Elementos IFC con embedding semántico + coordenadas

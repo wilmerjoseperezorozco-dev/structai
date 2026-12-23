@@ -37,7 +37,7 @@ from pathlib import Path
 NSR10_DIR = Path(__file__).resolve().parent
 ROOT = NSR10_DIR.parents[2]
 RAW_PATH = NSR10_DIR / "raw" / "titulo_c_raw.txt"
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "nsr10"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "nsr10"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 DASH = r"[-–—−]"  # hyphen, en-dash, em-dash, signo menos

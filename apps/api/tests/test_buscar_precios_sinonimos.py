@@ -1,6 +1,6 @@
 """
 Regresión de la expansión de sinónimos regionales en
-packages/construdata/rag_multi_norma.py (buscar_precios_apu).
+packages/structai/rag_multi_norma.py (buscar_precios_apu).
 
 Hallazgo real (2026-09-03): buscar "pañete" en apu_precios_referencia
 traía 24 filas, pero "revoque" traía 3 y "friso" 1 -- mismo concepto de
@@ -26,7 +26,7 @@ import pytest
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
 
-PACKAGES_DIR = API_DIR.parents[1] / "packages" / "construdata"
+PACKAGES_DIR = API_DIR.parents[1] / "packages" / "structai"
 sys.path.insert(0, str(PACKAGES_DIR))
 
 from dotenv import load_dotenv

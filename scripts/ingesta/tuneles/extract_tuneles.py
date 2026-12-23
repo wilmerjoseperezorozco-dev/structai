@@ -24,7 +24,7 @@ from carga_segura import raiz_repo  # noqa: E402
 
 ROOT = raiz_repo(__file__)
 RAW_PATH = ROOT / "scripts" / "_tuneles_raw_drive_dump" / "tuneles_raw.txt"
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "tuneles"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "tuneles"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Numero de subseccion "N.N" o "N.N.N", tolerante a envoltura en negrita

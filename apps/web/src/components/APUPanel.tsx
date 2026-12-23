@@ -306,7 +306,7 @@ export default function APUPanel() {
         <h2 className="flex items-center gap-2 text-lg font-semibold text-concrete-50">
           <Calculator size={18} aria-hidden /> Catálogo de actividades
         </h2>
-        <span className="text-xs text-concrete-500">Construdata 2026 · Barranquilla</span>
+        <span className="text-xs text-concrete-500">Catálogo de precios StructAI 2026 · Barranquilla</span>
       </div>
 
       {/* Proyecto (opcional) — agrupa este cálculo en /proyectos */}

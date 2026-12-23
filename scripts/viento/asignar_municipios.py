@@ -2,7 +2,7 @@
 
 Entrada:
   - data/viento/regiones_b641.geojson (digitalizar_fig_b641.py);
-  - DIVIPOLA del DANE (datos.gov.co, recurso gdxc-w37w, el mismo que usa packages/construdata/divipola.py), con la
+  - DIVIPOLA del DANE (datos.gov.co, recurso gdxc-w37w, el mismo que usa packages/structai/divipola.py), con la
     coordenada de la cabecera municipal.
 Regla (v1, por cabecera; el polígono municipal del MGN sería una v2):
   - v_cabecera: V de la cara que contiene la cabecera (si cae fuera del contorno, por ejemplo en la costa, la cara más

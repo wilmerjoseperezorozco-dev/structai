@@ -122,7 +122,7 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Acero formado en frío](packages/motor-acero-frio/README.md) | NSR-10 Título F.4 | 9 | sí | 76 | con endpoint |
 | [Columnas multimaterial (compresión axial)](packages/motor-columnas/README.md) | NSR-10 F.2.5; NSR-10 F.2.9.2.2; NSR-10 G.4.3; NSR-10 G.12.9.2; NSR-10 C.10.10; NSR-10 B.2.3 y B.2.4 | 0 | no | 54 | sin endpoint |
 | [Análisis estructural matricial](packages/motor-analisis/README.md) | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones); Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal); NSR-10 B.2.4.2 (combinaciones gravitacionales de las cargas tributarias) | 10 | sí | 160 | con endpoint |
-| [Análisis de precios unitarios](packages/motor-apu/README.md) | Catálogo Construdata 2026 (Barranquilla) | 5 | sí | 87 | con endpoint |
+| [Análisis de precios unitarios](packages/motor-apu/README.md) | Catálogo de precios StructAI 2026 (Barranquilla) | 5 | sí | 87 | con endpoint |
 | [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 19 | sí | 172 | con endpoint |
 | [Concreto reforzado y excavación](packages/motor-concreto/README.md) | NSR-10 Título C; NSR-10 Título H | 16 | sí | 697 | con endpoint |
 | [Deformación y pandeo](packages/motor-deformacion/README.md) | Mecánica de materiales (Euler-Bernoulli, Euler, Johnson) | 1 | sí | 71 | con endpoint |
@@ -230,4 +230,4 @@ El flujo es `commit` → `issue` → `milestone` por fase → `tag` y `release` 
 
 Se buscan alianzas con universidades, gremios y cámaras de comercio, sobre todo para la revisión técnica independiente: [`contacto-institucional.md`](docs/contacto-institucional.md). Los programas de ingeniería civil tienen acceso educativo gratuito. Para citar, usa el DOI de arriba o [`CITATION.cff`](CITATION.cff).
 
-Propiedad de Wilmer José Pérez Orozco, ver [`LICENSE`](LICENSE). Es un repositorio público con fines de demostración técnica, portafolio y colaboración académica; no es software de código abierto. *Construdata* es el nombre interno del repositorio.
+Propiedad de Wilmer José Pérez Orozco, ver [`LICENSE`](LICENSE). Es un repositorio público con fines de demostración técnica, portafolio y colaboración académica; no es software de código abierto.

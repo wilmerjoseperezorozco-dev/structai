@@ -63,7 +63,7 @@ jobs:
 
       - name: Dependencias del script de despliegue
         # Las MISMAS versiones que la API (apps/api/requirements.txt): el índice RAG usa el Snowball español 2.2.0
-        # (packages/construdata/indice_local.py); otra versión cambiaría los lemas y el hash del índice.
+        # (packages/structai/indice_local.py); otra versión cambiaría los lemas y el hash del índice.
         run: |
           grep -iE '^(httpx|python-dotenv|numpy|snowballstemmer)==' apps/api/requirements.txt | sed 's/[[:space:]]*#.*//' > "$RUNNER_TEMP/deps.txt"
           [ "$(wc -l < "$RUNNER_TEMP/deps.txt")" -eq 4 ] || { echo "::error::Faltan dependencias fijadas en apps/api/requirements.txt"; cat "$RUNNER_TEMP/deps.txt"; exit 1; }

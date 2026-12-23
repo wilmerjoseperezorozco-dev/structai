@@ -8,7 +8,7 @@ B-H, los anexos técnicos, formato "X.N.N") — mismo nivel de trazabilidad
 que ya tiene el corpus de NSR-10/NTC/SGSST.
 
 Reutiliza el extractor por regex de ingest_normativa.py (extract_chunks):
-los archivos fuente de packages/construdata/normativa_raw/ras2000/ traen
+los archivos fuente de packages/structai/normativa_raw/ras2000/ traen
 la misma estructura chunk_id/seccion_origen/titulo/embedding_ready que
 NSR-10 — generada por scripts/ingesta/ras2000/extract_ras2000.py a partir del texto
 oficial descargado de Drive (Resolución 1096 de 2000 / OAS), no inventada.
@@ -24,7 +24,7 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "ras2000"
+RAW_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "ras2000"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ingest_normativa import _clean, extract_chunks  # reutiliza el extractor ya probado

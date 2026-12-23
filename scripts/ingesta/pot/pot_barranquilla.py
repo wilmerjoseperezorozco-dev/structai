@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-DESTINO = ROOT / "packages" / "construdata" / "normativa_raw" / "pot" / "barranquilla" / "DECRETO-0212-2014.json"
+DESTINO = ROOT / "packages" / "structai" / "normativa_raw" / "pot" / "barranquilla" / "DECRETO-0212-2014.json"
 CODIGO = "DECRETO-0212-2014-BARRANQUILLA"
 NORMA_REF = "Decreto 0212 de 2014 (POT de Barranquilla)"
 TITULO = "Decreto 0212 de 2014, POT de Barranquilla"

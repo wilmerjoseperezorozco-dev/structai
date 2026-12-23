@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from carga_segura import argumentos, conectar, exigir_fuentes, raiz_repo, reemplazar  # noqa: E402
 
 ROOT = raiz_repo(__file__)
-CHUNKS_PATH = ROOT / "packages" / "construdata" / "normativa_raw" / "nsr10" / "titulo_g_chunks.jsonl"
+CHUNKS_PATH = ROOT / "packages" / "structai" / "normativa_raw" / "nsr10" / "titulo_g_chunks.jsonl"
 
 from dotenv import load_dotenv
 load_dotenv(ROOT / "apps" / "api" / ".env")

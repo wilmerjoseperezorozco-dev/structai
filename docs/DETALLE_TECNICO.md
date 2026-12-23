@@ -6,7 +6,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 [![Estado en vivo](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Filofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws%2Fdata-status&query=%24.corpus_normativo.nsr10_chunks.chunks&label=chunks%20NSR-10%20en%20vivo&color=16a34a)](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status)
 
-**`Construdata`** es el nombre interno del repositorio; **StructAI** es la marca pública, en [structai.online](https://www.structai.online). Todo lo citado en este documento se puede verificar ahora mismo contra producción — [`/data-status`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status) y [`/health?deep=true`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/health) — sin tener que confiar en el texto.
+**StructAI** está en [structai.online](https://www.structai.online). Todo lo citado en este documento se puede verificar ahora mismo contra producción — [`/data-status`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status) y [`/health?deep=true`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/health) — sin tener que confiar en el texto.
 
 **Si esto te sirve:** [pruébalo en structai.online](https://www.structai.online) (plan gratis con NSR-10 completa) · una ⭐ ayuda a que más gente lo encuentre · para citarlo académicamente, usa el DOI del badge de arriba · acceso educativo gratuito para programas de ingeniería civil, ver [`docs/contacto-institucional.md`](contacto-institucional.md).
 
@@ -225,7 +225,7 @@ Detalle completo de cómo contactar: [`docs/contacto-institucional.md`](contacto
 ## Estructura del monorepo
 
 ```
-construdata/
+structai/
 ├── apps/
 │   ├── web/        → Next.js 14 (App Router) + PWA          → Vercel (desplegado)
 │   ├── native/      → React Native + Expo Router (Fase 0)    → sin publicar aún
@@ -234,7 +234,7 @@ construdata/
 │   ├── motor-apu/, motor-deformacion/, motor-aquai/,
 │   │   motor-geopot/, motor-vias/, motor-gerencia/  → cada uno con su pyproject.toml y sus tests
 │   ├── shared-types/    → tipos TS + cliente API compartidos entre web y native
-│   ├── construdata/     → schema SQL + RAG multi-norma + delegador de motores + clientes de datos abiertos (IDEAM)
+│   ├── structai/     → schema SQL + RAG multi-norma + delegador de motores + clientes de datos abiertos (IDEAM)
 │   ├── knowledge/       → _archivo/ con la fuente PDF descartada (ver nota de integridad arriba)
 │   ├── ai-gateway/      → gateway multi-proveedor — experimental
 │   ├── bim-intelligence/→ IFC + Qdrant — experimental, no conectado al producto

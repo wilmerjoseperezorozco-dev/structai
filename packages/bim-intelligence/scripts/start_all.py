@@ -53,8 +53,8 @@ def main(
     sync_interval: int = typer.Option(15, "--sync-interval", help="Minutos entre sync delta"),
     initial_sync: bool = typer.Option(True, "--initial-sync/--no-initial-sync", help="Sync al arrancar"),
 ):
-    """Sistema completo BIM Intelligence — Construdata."""
-    console.rule("[bold blue]Construdata BIM Intelligence[/]")
+    """Sistema completo BIM Intelligence — StructAI."""
+    console.rule("[bold blue]StructAI BIM Intelligence[/]")
 
     # 1. Verificar Qdrant
     console.print("\n[cyan]1. Verificando Qdrant...[/]")

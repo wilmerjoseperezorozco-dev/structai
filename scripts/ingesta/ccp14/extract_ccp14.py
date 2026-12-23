@@ -25,7 +25,7 @@ from carga_segura import raiz_repo  # noqa: E402
 
 ROOT = raiz_repo(__file__)
 RAW_DIR = ROOT / "scripts" / "_ccp14_raw_drive_dump"
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "ccp14"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "ccp14"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 SECCIONES = {

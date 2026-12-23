@@ -1,6 +1,6 @@
 """
 ══════════════════════════════════════════════════════════════
-CONSTRUDATA API — FastAPI Unificado
+STRUCTAI API — FastAPI Unificado
 Sprint 1: Backend que wirea RAG NTC + Motor APU + YOLO Detection
 ══════════════════════════════════════════════════════════════
 Endpoints:
@@ -11,7 +11,7 @@ Endpoints:
   GET  /health           → Health check + versión
 
 Wiring:
-  packages/construdata/rag_multi_norma.py  → /ask
+  packages/structai/rag_multi_norma.py  → /ask
   packages/motor-apu/src/catalogue.py     → /apu/*
   packages/yolo/model.onnx (entrenar con packages/yolo/train_rfdetr.py, RF-DETR Apache-2.0) → /detect
     — la inferencia real (_load_onnx_model/_detect_onnx) vive en este mismo
@@ -52,7 +52,7 @@ os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", str(100_000_000))
 
 # ── Path setup: permite imports de packages/ desde apps/api ───────────────────
 ROOT = Path(__file__).resolve().parents[2]          # monorepo/
-sys.path.insert(0, str(ROOT / "packages" / "construdata"))
+sys.path.insert(0, str(ROOT / "packages" / "structai"))
 sys.path.insert(0, str(ROOT / "packages" / "contrato-motor"))
 
 from dotenv import load_dotenv
@@ -78,7 +78,7 @@ import apu_excel
 from json_logging import setup_logging
 
 setup_logging(level=logging.INFO)
-log = logging.getLogger("construdata.api")
+log = logging.getLogger("structai.api")
 
 # ── Sentry: captura de errores en producción ───────────────────────────────
 # Se activa solo si SENTRY_DSN está seteado (no rompe dev local sin cuenta
@@ -850,7 +850,7 @@ async def _lifespan(_app: FastAPI):
     if RAG_AVAILABLE:
         asyncio.create_task(asyncio.to_thread(_prewarm_embeddings_blocking))
 
-    log.info("Construdata API lista ✓")
+    log.info("StructAI API lista ✓")
     yield
     # Sin lógica de shutdown por ahora -- el @app.on_event("startup") viejo
     # tampoco tenía un @app.on_event("shutdown") que reemplazar.
@@ -860,7 +860,7 @@ async def _lifespan(_app: FastAPI):
 API_VERSION = "1.17.0"
 
 app = FastAPI(
-    title="Construdata API",
+    title="StructAI API",
     version=API_VERSION,
     description="Backend unificado: RAG normativo NTC/NSR-10, Motor APU y detección estructural YOLO",
     docs_url="/docs",
@@ -1395,7 +1395,7 @@ def _version_modelo_vision() -> str:
     try:
         meta = _json_v.loads((ROOT / "packages" / "yolo" / "model.json").read_text(encoding="utf-8"))
         arq = str(meta.get("arquitectura", "onnx")).lower().replace(" ", "-")
-        return f"{arq}-construdata-{meta.get('fecha', 's-f')}"
+        return f"{arq}-structai-{meta.get('fecha', 's-f')}"
     except (OSError, ValueError):
         return "onnx-sin-metadatos"
 
@@ -2279,7 +2279,7 @@ _cache_apu_list = TTLCache(ttl_seconds=3600, max_size=1)
 @app.get("/v1/apu/list", response_model=list[APUItem], tags=["APU"])
 def apu_list():
     """
-    Lista todos los APUs disponibles en el catálogo Construdata 2026 Barranquilla.
+    Lista todos los APUs disponibles en el catálogo de precios StructAI 2026 Barranquilla.
 
     Incluye precio unitario, IC90 Monte Carlo e incertidumbre porcentual.
     """
@@ -2607,7 +2607,7 @@ def apu_plantilla(request: Request):
     return Response(
         content=xlsx_bytes,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": "attachment; filename=plantilla_apu_construdata.xlsx"},
+        headers={"Content-Disposition": "attachment; filename=plantilla_apu_structai.xlsx"},
     )
 
 
@@ -2714,14 +2714,14 @@ def apu_calculate_batch(
     return Response(
         content=out_bytes,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": "attachment; filename=presupuesto_apu_construdata.xlsx"},
+        headers={"Content-Disposition": "attachment; filename=presupuesto_apu_structai.xlsx"},
     )
 
 
 # ── /amenaza-sismica — dato en vivo del SGC por municipio ─────────────────────
 # Endpoint público (sin auth, sin Groq) para el diagnóstico de vulnerabilidad
 # y cualquier otro uso que necesite Aa/Av/zona de un municipio sin pasar por
-# el chat completo. Ver packages/construdata/sgc_amenaza_sismica.py.
+# el chat completo. Ver packages/structai/sgc_amenaza_sismica.py.
 
 @app.get("/amenaza-sismica", tags=["GeoPot"])
 @app.get("/v1/amenaza-sismica", tags=["GeoPot"])

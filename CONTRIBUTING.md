@@ -1,6 +1,6 @@
 # Convenciones de este repositorio
 
-Documento vivo — refleja cómo se trabaja realmente en `construdata`/StructAI, no un ideal aspiracional. Si algo aquí deja de ser cierto, se corrige aquí primero.
+Documento vivo — refleja cómo se trabaja realmente en StructAI, no un ideal aspiracional. Si algo aquí deja de ser cierto, se corrige aquí primero.
 
 ## Commits
 

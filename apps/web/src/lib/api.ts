@@ -251,7 +251,7 @@ export async function detectImage(file: File): Promise<DetectResponse> {
   return api<DetectResponse>("/detect", { method: "POST", body: form });
 }
 
-/** Lista todos los APUs del catálogo Construdata 2026 */
+/** Lista todos los APUs del catálogo de precios StructAI 2026 */
 export async function listAPU(): Promise<APUItem[]> {
   return api<APUItem[]>("/apu/list");
 }
