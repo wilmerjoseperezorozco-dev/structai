@@ -12,7 +12,7 @@ Escombro por edificación (toneladas, composición y sospecha de asbesto) y dón
 | Normas y métodos | Res. 0472 de 2017 modificada por la Res. 1257 de 2021; Ley 1968 de 2019 (asbesto) |
 | Endpoints | 2 (2 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 13 funciones en 1 archivos |
+| Pruebas del paquete | 14 funciones en 1 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
