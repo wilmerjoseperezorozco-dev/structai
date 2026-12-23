@@ -76,3 +76,34 @@ def test_sin_adaptador_en_la_imagen(falso, tmp_path):
 def test_la_version_es_la_del_dockerfile():
     with open(os.path.join(RAIZ, "apps", "api", "Dockerfile.lambda"), encoding="utf-8") as f:
         assert re.search(r"aws-lambda-adapter:(\S+)", f.read()).group(1) == a.VERSION
+
+
+# ── Índice RAG de la imagen de producción (indice_desde_ecr.py) ──────────────────────────────────────────────────────
+def capa_indice(npz: bytes, sha: str) -> bytes:
+    b = io.BytesIO()
+    with tarfile.open(fileobj=b, mode="w:gz") as t:
+        for n, d in (("indice_rag.npz", npz), ("indice_rag.manifiesto.json", json.dumps({"sha256": sha}).encode())):
+            m = tarfile.TarInfo("app/apps/api/datos_indice/" + n)
+            m.size = len(d)
+            t.addfile(m, io.BytesIO(d))
+    return b.getvalue()
+
+
+def test_indice_de_la_imagen_si_el_sha_coincide(falso, tmp_path):
+    import indice_desde_ecr as i
+
+    falso[0]["sha256:b"] = capa_indice(b"npz", hashlib.sha256(b"npz").hexdigest())
+    i.main(str(tmp_path / "datos"))
+    assert (tmp_path / "datos" / "indice_rag.npz").read_bytes() == b"npz"
+    assert (tmp_path / "datos" / "indice_rag.manifiesto.json").exists()
+
+
+@pytest.mark.parametrize("contenido", ["alterado", "sin_indice"])
+def test_indice_dudoso_no_escribe_nada(falso, tmp_path, monkeypatch, contenido):
+    import indice_desde_ecr as i
+
+    monkeypatch.setattr(i, "MAX_CAPA", 100)
+    falso[0]["sha256:b"] = capa_indice(b"npz", "0" * 64) if contenido == "alterado" else capa("otra/cosa", b"y")
+    with pytest.raises(SystemExit):
+        i.main(str(tmp_path / "datos"))
+    assert not (tmp_path / "datos").exists()

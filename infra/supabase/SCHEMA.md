@@ -105,6 +105,7 @@ exactos que similitud semántica.
 | `log_profile_plan_role_change()` | Trigger (`AFTER UPDATE` en `profiles`, `SECURITY DEFINER`, `EXECUTE` revocado de roles públicos): registra en `profiles_audit_log` cualquier cambio real a `plan`/`role`, agregado 2026-09-02 |
 | `reservar_cupo(p_user, p_recurso, p_limite, p_cantidad)` | Descuenta del cupo mensual y devuelve cuánto otorgó |
 | `aplicar_pago_wompi(...)` | Aplica el aviso firmado de Wompi y cambia el plan en la misma transacción; repetir el aviso no suma días. Solo `service_role` |
+| `huella_indice_rag(p_tabla)` | md5 y número de filas de lo que forma el índice RAG, calculados en la base. El despliegue los compara para no descargar tablas que no cambiaron. Solo lee; solo `service_role` |
 | `bitacora_cabe_otra_foto()` | Dice si quien pregunta puede subir otra foto |
 
 ## Row Level Security

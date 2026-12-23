@@ -41,19 +41,25 @@ def extraer(capa: bytes) -> bytes | None:
     return None
 
 
-def buscar() -> bytes:
+def capas() -> list[dict]:
+    """Capas de la imagen que corre en producción, de menor a mayor."""
     repo = os.environ["REPO_ECR"]
     uri = json.loads(aws("lambda", "get-function", "--function-name", os.environ["FUNCION"], "--query", "Code.ImageUri"))
     ident = f"imageDigest={uri.split('@')[1]}" if "@" in uri else f"imageTag={uri.rsplit(':', 1)[1]}"
     imagen = json.loads(aws("ecr", "batch-get-image", "--repository-name", repo, "--image-ids", ident))["images"][0]
-    capas = sorted(json.loads(imagen["imageManifest"])["layers"], key=lambda c: c["size"])
-    for c in capas:
+    return sorted(json.loads(imagen["imageManifest"])["layers"], key=lambda c: c["size"])
+
+
+def bajar_capa(digest: str) -> bytes:
+    orden = ("ecr", "get-download-url-for-layer", "--repository-name", os.environ["REPO_ECR"], "--layer-digest", digest)
+    return bajar(json.loads(aws(*orden))["downloadUrl"])
+
+
+def buscar() -> bytes:
+    for c in capas():
         if c["size"] > MAX_CAPA:
             break
-        url = json.loads(
-            aws("ecr", "get-download-url-for-layer", "--repository-name", repo, "--layer-digest", c["digest"])
-        )["downloadUrl"]
-        binario = extraer(bajar(url))
+        binario = extraer(bajar_capa(c["digest"]))
         if binario is not None:
             return binario
     raise SystemExit("X La imagen de producción no contiene el adaptador de Lambda.")
