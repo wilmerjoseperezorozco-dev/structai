@@ -254,6 +254,9 @@ _METRICAS = (
     (re.compile(r"(badge/pruebas%20de%20motores-)[\d%20]+(-)"), "pruebas_badge"),
     (re.compile(r"(badge/hip%C3%B3tesis%20registradas-)\d+(-)"), "hipotesis"),
     (re.compile(r"(registro central\]\(docs/hipotesis/REGISTRO_HIPOTESIS\.md\), que lleva )\d+( hipótesis)"), "hipotesis"),
+    (re.compile(r"(\n- )\d+( confirmadas;)"), "confirmadas"),
+    (re.compile(r"(\n- )\d+( no confirmadas;)"), "no_confirmadas"),
+    (re.compile(r"(\n- )\d+( con evidencia en contra;)"), "en_contra"),
     (re.compile(r"(dejaron \*\*)\d+( reglas de abstención registradas\*\*)"), "reglas"),
 )
 
@@ -262,7 +265,10 @@ def metricas(cat: List[dict]) -> Dict[str, str]:
     n_pruebas = sum(pruebas(m["paquete"])[1] for m in cat)
     hs = json.loads(HIPOTESIS.read_text(encoding="utf-8"))["hipotesis"]
     return {"motores": str(len(cat)), "pruebas_badge": f"{n_pruebas:,}".replace(",", "%20"),
-            "hipotesis": str(len(hs)), "reglas": str(sum(1 for h in hs if h.get("regla")))}
+            "hipotesis": str(len(hs)),
+            **{k: str(sum(1 for h in hs if h["veredicto"] == v)) for k, v in
+               (("confirmadas", "CONFIRMADA"), ("no_confirmadas", "NO_CONFIRMADA"), ("en_contra", "EN_CONTRA"))},
+            "reglas": str(sum(1 for h in hs if h.get("regla")))}
 
 
 def aplicar_metricas(texto: str, valores: Dict[str, str]) -> str:

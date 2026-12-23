@@ -121,9 +121,10 @@ def boot_deptos(evaluables, dept, f):
 
 
 def holm(pvals: dict[str, float]):
-    orden = sorted(pvals.items(), key=lambda kv: kv[1]); sigue = True; out = {}
+    orden = sorted(pvals.items(), key=lambda kv: kv[1]); sigue = True; out = {}; maximo = 0.0
     for i, (n, p) in enumerate(orden):
-        aj = min(1.0, p * (len(orden) - i)); rech = sigue and aj < 0.05; sigue = rech
+        maximo = max(maximo, p * (len(orden) - i))               # #943: el p ajustado de Holm es monótono
+        aj = min(1.0, maximo); rech = sigue and aj < 0.05; sigue = rech
         out[n] = {"p": p, "p_holm": aj, "significativo": bool(rech)}
     return out
 

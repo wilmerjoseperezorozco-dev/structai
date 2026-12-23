@@ -40,6 +40,10 @@ class Masa:
     sospecha_asbesto: bool
 
 
+class SinResolver(ValueError):
+    """El optimizador terminó sin óptimo y sin demostrar inviabilidad (límite de tiempo o fallo numérico)."""
+
+
 @dataclass
 class ResultadoEstrategia:
     nombre: str
@@ -144,8 +148,11 @@ def resolver_estrategia(req: EscombrosRequest, masas: list[Masa], mina: bool, fa
         # antes de aceptar la infactibilidad se repite sin presolve.
         r = milp(np.array(costo), **args, options={"mip_rel_gap": 1e-9, "time_limit": 30, "presolve": False})
     nombre = "mina urbana" if mina else "convencional"
-    if r.x is None or r.status not in (0,):
+    if r.status == 2:
         return ResultadoEstrategia(nombre, False)
+    if r.x is None or r.status != 0:                             # #739: agotar el tiempo no demuestra que sea inviable
+        raise SinResolver(f"el optimizador no resolvió la estrategia «{nombre}» ({r.message}). No significa que sea inviable: "
+                          "reduzca el número de edificaciones, plantas o escombreras")
     x = r.x
     y_abierta = [i for i in range(len(P)) if x[idx[("y", i, 0)]] > 0.5]
 

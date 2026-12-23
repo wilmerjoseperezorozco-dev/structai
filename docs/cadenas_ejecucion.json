@@ -36630,7 +36630,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/catalogo_motores.py:338",
+     "linea": "scripts/inventario/catalogo_motores.py:344",
      "norma": false
     },
     {
@@ -36640,7 +36640,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/catalogo_motores.py:350",
+     "linea": "scripts/inventario/catalogo_motores.py:356",
      "norma": false
     },
     {
@@ -36650,7 +36650,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/catalogo_motores.py:358",
+     "linea": "scripts/inventario/catalogo_motores.py:364",
      "norma": false
     }
    ]
@@ -41167,7 +41167,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/generalizacion_departamentos.py:234",
+     "linea": "scripts/satelite/generalizacion_departamentos.py:235",
      "norma": false
     }
    ]

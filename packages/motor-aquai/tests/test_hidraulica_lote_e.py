@@ -210,3 +210,8 @@ def test_k_de_succion_usa_el_caudal_de_su_tramo():
     comun = calcular_bombeo(BombeoRequest(**BO, **par, tramo_succion="colector_comun"))
     # V² escala con Q²: el colector lleva 2 veces el caudal del ramal
     assert comun.perdidas_locales_succion_m == pytest.approx(4 * ramal.perdidas_locales_succion_m, rel=0.02)
+
+
+def test_tdh_no_positiva_no_da_potencia_negativa_723():
+    with pytest.raises(ValueError, match="gravedad"):
+        calcular_bombeo(BombeoRequest(**{**BO, "altura_geometrica_m": -500.0}))

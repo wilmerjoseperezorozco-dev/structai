@@ -1,0 +1,10 @@
+import pytest
+from pydantic import ValidationError
+
+from src.contrato_api import SolicitudCurva
+
+
+def test_intervalo_diminuto_se_rechaza():
+    SolicitudCurva(radio_m=100.0, deflexion_deg=60.0, pi_abscisa_m=500.0, intervalo_m=0.1)
+    with pytest.raises(ValidationError, match="estacas"):
+        SolicitudCurva(radio_m=100.0, deflexion_deg=60.0, pi_abscisa_m=500.0, intervalo_m=1e-12)

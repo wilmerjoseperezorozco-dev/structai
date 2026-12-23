@@ -253,3 +253,12 @@ def test_cartera_maxima_responde_rapido():
     r = calcular_escombros(req)
     assert r["mina_urbana"]["factible"]
     assert time.perf_counter() - t < 60
+
+
+def test_agotar_el_tiempo_no_es_inviable_739(monkeypatch):
+    from types import SimpleNamespace
+
+    from src import modelo
+    monkeypatch.setattr(modelo, "milp", lambda *a, **k: SimpleNamespace(status=1, x=None, message="Time limit reached"))
+    with pytest.raises(modelo.SinResolver, match="No significa que sea inviable"):
+        calcular_escombros(_caso())

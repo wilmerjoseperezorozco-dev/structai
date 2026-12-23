@@ -118,6 +118,9 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
 
     hf_total = hf_suc + hl_suc + hf_des + hf_men
     TDH      = req.altura_geometrica_m + hf_total
+    if not TDH > 0:                                              # #723: daba potencia y costo de energía negativos
+        raise ValueError(f"TDH = {TDH:.2f} m ≤ 0: el desnivel a favor supera las pérdidas y la línea fluye por gravedad; no hay "
+                         "bomba que dimensionar para este caudal")
 
     # ── Potencias ────────────────────────────────────────────────────────────
     eta_b = req.eficiencia_bomba_pct / 100.0

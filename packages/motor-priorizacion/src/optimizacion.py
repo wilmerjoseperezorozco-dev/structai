@@ -137,6 +137,9 @@ def _factible(m: _Modelo, v: np.ndarray) -> bool:
     lb, ub = np.asarray(m.lb, float), np.asarray(m.ub, float)
     tol_l = 1e-6 * np.maximum(1.0, np.abs(np.where(np.isfinite(lb), lb, 0.0)))
     tol_u = 1e-6 * np.maximum(1.0, np.abs(np.where(np.isfinite(ub), ub, 0.0)))
+    # #749: la fila 0 es el presupuesto en pesos; con la tolerancia relativa se admitían hasta 100 millones de más en 1e14 COP.
+    # Solo se tolera el redondeo de la suma en coma flotante.
+    tol_u[0] = max(0.01, 1e-12 * abs(ub[0]))
     return bool(np.all(ax >= lb - tol_l) and np.all(ax <= ub + tol_u))
 
 
@@ -150,8 +153,10 @@ def _heuristica(m: _Modelo, grupos: list[GrupoVivienda], presupuesto: float):
     n = len(m.tipo)
     lp = milp(-m.beneficio, integrality=np.zeros(n), bounds=Bounds(np.zeros(n), m.cota),
               constraints=LinearConstraint(m.A, m.lb, m.ub))
-    if lp.status != 0 or lp.x is None:
+    if lp.status == 2:                                           # demostrado: ni la relajación lineal tiene solución
         return None, None
+    if lp.status != 0 or lp.x is None:                           # #733: fallo del optimizador, que no demuestra inviabilidad
+        return None, float(m.beneficio @ m.cota)                 # cota superior trivial: todo intervenido
     v = np.floor(lp.x + 1e-9)
     obra: dict[int, int] = {}  # grupo → rama de la obra elegida (sin entrada = sin obra)
 
@@ -198,7 +203,7 @@ def resolver(grupos: list[GrupoVivienda], presupuesto: float, reduccion_minima_p
         r = milp(-m.beneficio, integrality=np.ones(n), bounds=Bounds(np.zeros(n), m.cota),
                  constraints=LinearConstraint(m.A, m.lb, m.ub),
                  options={"mip_rel_gap": 0.0, "presolve": True, "time_limit": LIMITE_SEGUNDOS})
-        if r.status == 0:
+        if r.status == 0 and _factible(m, np.rint(r.x)):
             v, exacta = np.rint(r.x), True
         elif r.status == 2:  # el optimizador demostró que no hay solución
             infactible = True

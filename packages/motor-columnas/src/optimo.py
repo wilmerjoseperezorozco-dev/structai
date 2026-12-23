@@ -72,6 +72,8 @@ class OptimoColumna(BaseModel):
     factibles: int
     en_borde_rejilla: bool = Field(description="el óptimo es la sección más liviana de la rejilla: el óptimo real puede ser "
                                                "menor y su λ* refleja el borde de la rejilla, no la mecánica")
+    parametros_en_tope: List[str] = Field(description="parámetros de la sección que quedaron en el máximo de la rejilla: el óptimo "
+                                                      "real puede estar fuera de ella (#787)")
 
 
 @dataclass(frozen=True)
@@ -82,6 +84,12 @@ class _Cand:
     area: float
     i_min: float
     rasgos: tuple = ()          # parámetros geométricos de la sección (entradas del sustituto de F2)
+
+
+_RASGOS = {"tubo_circular": ("diámetro", "espesor"), "tubo_rectangular": ("lado", "espesor"), "rectangular": ("lado",),
+           "circular": ("diámetro",), "perfil_i": ("peralte", "ancho de aleta", "espesor de aleta", "espesor de alma"),
+           "culmos": ("diámetro", "espesor", "número de culmos")}
+_RASGOS_CONCRETO = ("lado", "barras por cara", "diámetro de barra")
 
 
 def _rango(a: float, b: float, paso: float) -> Iterator[float]:
@@ -233,4 +241,6 @@ def optimo(familia: Familia, forma: Forma, altura_m: float, k: float, d_kN: floa
     return OptimoColumna(familia=familia, forma=forma, altura_m=altura_m, k=k, demanda_kN=dem, base=base,
                          seccion=c.seccion, masa_kg_m=c.masa_kg_m, resultado=r, utilizacion=dem / r.capacidad_kN,
                          eficiencia_forma=c.i_min / c.area ** 2, candidatos=len(cands), factibles=factibles,
-                         en_borde_rejilla=c is cands[0])
+                         en_borde_rejilla=c is cands[0],
+                         parametros_en_tope=[n for i, n in enumerate(_RASGOS[forma] if familia != "concreto" else _RASGOS_CONCRETO)
+                                             if c.rasgos[i] >= max(x.rasgos[i] for x in cands)])

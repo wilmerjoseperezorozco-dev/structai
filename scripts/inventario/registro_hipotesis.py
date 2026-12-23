@@ -140,7 +140,7 @@ def markdown(reg: dict) -> str:
         "<!-- generado por scripts/inventario/registro_hipotesis.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano -->",
         "",
         "Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como "
-        "motor ([protocolo](PROTOCOLO_GRADUACION.md)); las que fallaron se convierten en reglas de abstención para que "
+        "motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que "
         "StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.",
         "",
         f"**{len(hs)} hipótesis** · " + " · ".join(f"{c}: {n}" for c, n in sorted(Counter(h['ciclo'] for h in hs).items())) +

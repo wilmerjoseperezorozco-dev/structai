@@ -1767,7 +1767,7 @@ def data_status(request: Request):
             "ultima_actualizacion": _ultima_fila("ntc_chunks"),
         },
         "motor_chunks": {
-            "descripcion": "Corpus propio por motor: AquAI/RAS 2000, GeoPot, Vías/INVIAS, Gerencia",
+            "descripcion": "Corpus propio por motor: AquAI/RAS (Res. 0330 de 2017), GeoPot, Vías/INVIAS, Gerencia",
             "chunks": _contar_filas("motor_chunks"),
             "ultima_actualizacion": _ultima_fila("motor_chunks"),
         },
