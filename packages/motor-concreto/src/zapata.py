@@ -90,6 +90,7 @@ class Verif:
     capacidad: float
     unidad: str
     cumple: bool
+    minimo: bool = False      # True: la «demanda» es lo provisto y debe ser ≥ «capacidad» (As, d, contacto)
 
 
 @dataclass(frozen=True)
@@ -199,7 +200,7 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
     ver: list[Verif] = []
     qmax, qmin = presiones_servicio(cargas, suelo, Lx_m, Ly_m, h_mm / 1000)
     ver.append(Verif("C.15.2.2", "q máx de servicio ≤ q_adm", qmax, suelo.q_adm_kpa, "kPa", qmax <= suelo.q_adm_kpa))
-    ver.append(Verif("H.4 (contacto)", "q mín ≥ 0 (sin despegue)", qmin, 0.0, "kPa", qmin >= 0.0))
+    ver.append(Verif("H.4 (contacto)", "q mín ≥ 0 (sin despegue)", qmin, 0.0, "kPa", qmin >= 0.0, minimo=True))
     if suelo.ks_kn_m3 is not None:
         # #966: antes ks se recibía pero zapata.verificar nunca lo usaba (cumple=True con cualquier ks)
         w_mm = asentamiento_balasto_mm(qmax, suelo)
@@ -218,12 +219,12 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
     peso_ext = PESO_CONCRETO_KN_M3 * h_mm / 1000 + suelo.peso_unitario_relleno_kn_m3 * max(suelo.profundidad_desplante_m - h_mm / 1000, 0.0)
     q_min_u = p0 + 0.9 * peso_ext - (abs(kx) * Lx_m / 2 + abs(ky) * Ly_m / 2)
     ver.append(Verif("C.15.4 (contacto)", "q mín con cargas últimas ≥ 0 (contacto parcial no modelado)", q_min_u, 0.0, "kPa",
-                     q_min_u >= 0.0))
+                     q_min_u >= 0.0, minimo=True))
 
     # d efectivo con la capa inferior más cercana al suelo; la segunda capa se descuenta 1 diámetro (aprox. #6)
     d_x = h_mm - recubrimiento_mm - 10.0
     d_y = d_x - 19.1
-    ver.append(Verif("C.15.7", "d ≥ 150 mm sobre el suelo", min(d_x, d_y), H_MIN_D_MM, "mm", min(d_x, d_y) >= H_MIN_D_MM))
+    ver.append(Verif("C.15.7", "d ≥ 150 mm sobre el suelo", min(d_x, d_y), H_MIN_D_MM, "mm", min(d_x, d_y) >= H_MIN_D_MM, minimo=True))
 
     # --- flexión
     Mx_cara = _momento_cara(p0, kx, Lx_m, Ly_m, c1 / 1000)         # refuerzo paralelo a x, ancho Ly
@@ -240,11 +241,11 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
             continue
         res[eje] = _barras(as_nec, ancho, sep_max, recubrimiento_mm) or ("sin arreglo", math.inf, 0)
         if res[eje][2] == 0:                 # #685: sin arreglo, As = inf «cumplía» y la zapata salía factible con cero barras
-            ver.append(Verif("C.7.6.1", f"Flexión dir. {eje}: ningún arreglo de barras #4 a #8 cabe en el ancho", 0.0, as_nec, "mm²", False))
+            ver.append(Verif("C.7.6.1", f"Flexión dir. {eje}: ningún arreglo de barras #4 a #8 cabe en el ancho", 0.0, as_nec, "mm²", False, minimo=True))
             continue
         ver.append(Verif("C.15.4.2/C.9.3.2.1", f"Flexión dir. {eje}: As provisto ≥ requerido", res[eje][1], max(as_req, as_min), "mm²",
-                         res[eje][1] >= max(as_req, as_min) * 0.9999))
-        ver.append(Verif("C.15.10.4/C.10.5.4", f"As mín dir. {eje}", res[eje][1], as_min, "mm²", res[eje][1] >= as_min * 0.9999))
+                         res[eje][1] >= max(as_req, as_min) * 0.9999, minimo=True))
+        ver.append(Verif("C.15.10.4/C.10.5.4", f"As mín dir. {eje}", res[eje][1], as_min, "mm²", res[eje][1] >= as_min * 0.9999, minimo=True))
     if res["x"] is None or res["y"] is None:
         ver.append(Verif("C.9.3.2.1", "Sección a flexión insuficiente (aumentar h)", 1.0, 0.0, "-", False))
         res = {k: v or ("-", math.inf, 0) for k, v in res.items()}

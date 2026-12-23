@@ -146,6 +146,7 @@
 "/concreto/losa-una-direccion": [
   {"apoyo_extremo": "simple", "carga_muerta_adicional_kn_m2": 1.5, "carga_viva_kn_m2": 1.8, "fc_mpa": 21, "fy_mpa": 420, "luces_libres_m": [3.0]}
 ],
+"/concreto/muro-contencion": [{"altura_pantalla_m": 3.0, "tipologia": "estandar", "gamma_relleno_kn_m3": 18.0, "phi_relleno_deg": 30.0, "beta_deg": 0.0, "sobrecarga_kpa": 10.0, "phi_apoyo_deg": 28.0, "q_adm_kpa": 150.0, "a_max_g": 0.15, "fc_mpa": 28.0, "fy_mpa": 420.0}, {"altura_pantalla_m": 3.0, "tipologia": "dentellon", "gamma_relleno_kn_m3": 18.0, "phi_relleno_deg": 30.0, "beta_deg": 0.0, "sobrecarga_kpa": 10.0, "phi_apoyo_deg": 28.0, "q_adm_kpa": 150.0, "a_max_g": null, "fc_mpa": 28.0, "fy_mpa": 420.0}],
 "/concreto/pantalla-multinivel": [
   {"altura_m": 6, "anclajes": [{"aps_mm2": 560, "bulbo_m": 8, "d_perforacion_mm": 150, "d_tendon_mm": 30, "fpu_mpa": 1860, "fraccion_tensor": 0.6, "fs_bulbo": 2.0, "inclinacion_deg": 15, "nivel": 1, "separacion_m": 2.0, "tau_lechada_terreno_kpa": 150, "tau_tendon_lechada_kpa": 2000}], "envolvente": {"tipo": "arena"}, "estratos": [{"c_kpa": 0, "espesor_m": 20, "gamma_kn_m3": 18, "phi_deg": 30}], "etapas": {"factor_longitud": 1.0, "factorizar": "kp", "fs_pasivo": 1.0, "sobreexcavacion_m": 0.5}, "niveles_apoyo_m": [1.5, 4.0]},
   {"altura_m": 8, "envolvente": {"m": 1.0, "tipo": "arcilla_blanda"}, "estratos": [{"c_kpa": 20, "espesor_m": 20, "gamma_kn_m3": 17, "phi_deg": 0}], "niveles_apoyo_m": [1, 4]},
