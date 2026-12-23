@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { Loader2, Save, Check, ChevronDown, ChevronUp } from "lucide-react";
 import clsx from "clsx";
@@ -254,7 +255,7 @@ export default function PanelModulos({
         nombre_proyecto: nombreProyecto || `${prefijoNombre} · ${modulo.label}`,
         entradas: resultado.entradas,
         resultados: resultado.datos,
-        notas: { modulo: modulo.id },
+        notas: { modulo: modulo.id, ...(modulo.informe ? { datos: resultado.visibles } : {}) },
         ...(columnasExtra ? columnasExtra(resultado.datos) : {}),
       });
       if (insertError) throw new Error(insertError.message);
@@ -378,6 +379,7 @@ export default function PanelModulos({
                 {saved ? "Guardado" : "Guardar en Proyectos"}
               </button>
             </div>
+            {saved && <Link href="/proyectos" className="text-xs text-navy-600 underline underline-offset-2">Verlo en Proyectos</Link>}
             {saveError && <p className="text-[10px] text-red-800">{saveError}</p>}
           </div>
         </div>
