@@ -185,10 +185,9 @@ def propagar_pandeo(
 ) -> ResultadoIncertidumbrePandeo:
     """
     Propaga incertidumbre a la carga crítica de pandeo.
-    Régimen Euler:   Pcr ∝ E · I ∝ E · dimensión³  (independiente de fy)
-    Régimen Johnson: Pcr = σcr·A y σcr depende de fy y E — se recalcula
-                     el esfuerzo crítico por muestra para no perder la
-                     no linealidad de la parábola de Johnson.
+    El régimen se decide en CADA muestra (#684) con λ_i = λ/d_i frente a λc_i = √(2π²E_i/fy_i): Euler σcr = π²E/λ² o
+    parábola de Johnson. Con el régimen nominal para todas, cerca de la transición una muestra podía quedar por encima
+    de su curva real. `regimen` es el nominal, solo se valida.
     """
     rng = _rng()
     factor_dim = muestrear_normal(1.0, cov_dimension, N, rng)
@@ -197,14 +196,12 @@ def propagar_pandeo(
     carga_s = muestrear_normal(carga_aplicada_mean, cov_carga, N, rng)
     A_s = A_mean * factor_dim
 
-    if regimen == "euler":
-        I_rel = factor_dim ** 3
-        Pcr_s = Pcr_det * (E_s / E_mean) * I_rel
-    else:  # johnson — no linealidad respecto a fy y esbeltez, se recalcula
-        lam_s = esbeltez / factor_dim  # r ∝ dimensión ⇒ λ=KL/r se reduce si la dimensión crece
-        sigma_cr_s = fy_s * (1 - (fy_s * lam_s ** 2) / (4 * math.pi ** 2 * E_s))
-        sigma_cr_s = np.maximum(sigma_cr_s, 0.0)
-        Pcr_s = sigma_cr_s * A_s
+    if regimen not in ("euler", "johnson"):
+        raise ValueError(f"régimen de pandeo {regimen!r} no reconocido")
+    lam_s = esbeltez / factor_dim            # r ∝ dimensión ⇒ λ = KL/r se reduce si la dimensión crece
+    euler = math.pi ** 2 * E_s / lam_s ** 2
+    johnson = fy_s * (1 - (fy_s * lam_s ** 2) / (4 * math.pi ** 2 * E_s))
+    Pcr_s = np.where(lam_s > np.sqrt(2 * math.pi ** 2 * E_s / fy_s), euler, johnson) * A_s
 
     margen = Pcr_s - carga_s
     beta = indice_confiabilidad(margen)

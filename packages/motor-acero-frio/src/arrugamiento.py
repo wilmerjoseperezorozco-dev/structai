@@ -66,7 +66,7 @@ class CoeficientesArrugamiento:
 class ResultadoArrugamiento:
     Pn: float        # N
     phi_w: float
-    alfa: float      # F.4.3.3-58 (1 si no aplica el voladizo)
+    alfa: float      # Pnc/Pn efectivo: F.4.3.3-58 limitado por la carga interior (1 si no aplica el voladizo)
     relaciones: dict
 
 
@@ -82,12 +82,14 @@ def alfa_voladizo(Lo: float, h: float, t: float) -> float:
 
 
 def arrugamiento_alma(h: float, t: float, Fy: float, N: float, R: float, coef: CoeficientesArrugamiento,
-                      theta_grados: float = 90.0, Lo: float | None = None) -> ResultadoArrugamiento:
+                      theta_grados: float = 90.0, Lo: float | None = None,
+                      coef_interior: CoeficientesArrugamiento | None = None) -> ResultadoArrugamiento:
     """F.4.3.3-56 (y F.4.3.3-57 si se da Lo, para reacción de extremo sobre una aleta con voladizo).
 
     h = porción plana del alma; R = radio interior de doblez; N = longitud de apoyo. θ = 90° en la Tabla F.4.3.3-2.
-    Con Lo, quien llama responde por que la fila sea de carga de extremo sobre una aleta y por que Pnc no supere el
-    valor de carga interior (F.4.3.3.4.1)."""
+    Con Lo, quien llama responde por que la fila sea de carga de extremo sobre una aleta y entrega `coef_interior`, la fila
+    de carga interior sobre una aleta: Pnc no puede superar ese valor (F.4.3.3.4.1, #902). Si la geometría queda fuera de
+    la fila interior, el tope no se puede calcular y no se toma el aumento por voladizo (α = 1)."""
     norma = "NSR-10 F.4.3.3.4.1"
     for nombre, v in (("h", h), ("t", t), ("Fy", Fy), ("N", N)):
         if not (v > 0 and es_finito(v)):
@@ -107,7 +109,17 @@ def arrugamiento_alma(h: float, t: float, Fy: float, N: float, R: float, coef: C
           * (1 + coef.CN * math.sqrt(N / t)) * (1 - coef.Ch * math.sqrt(h / t)))
     if not Pn > 0:
         raise ValueError(f"Pn = {Pn} no positivo: coeficientes incompatibles con la geometría ({coef.fila}).")
-    alfa = alfa_voladizo(Lo, h, t) if Lo is not None else 1.0
+    alfa = 1.0
+    if Lo is not None:
+        if coef_interior is None:
+            raise ValueError("Con voladizo Lo falta la fila de carga interior sobre una aleta, que limita Pnc (F.4.3.3.4.1).")
+        alfa = alfa_voladizo(Lo, h, t)
+        if alfa > 1.0:
+            try:
+                tope = arrugamiento_alma(h, t, Fy, N, R, coef_interior, theta_grados).Pn
+            except ValueError:
+                tope = Pn
+            alfa = max(1.0, min(alfa, tope / Pn))
     return ResultadoArrugamiento(Pn=alfa * Pn, phi_w=coef.phi_w, alfa=alfa, relaciones=rel)
 
 

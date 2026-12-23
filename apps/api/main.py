@@ -1242,13 +1242,18 @@ class DeformResponse(BaseModel):
     cortante_max_N: float
     esfuerzo_flexion_max_MPa: float
     esfuerzo_cortante_max_MPa: float
-    factor_seguridad: float
+    factor_seguridad: Optional[float] = Field(None, description="null si no hay solicitación (infinito) (#879)")
     cumple_esfuerzo: bool
     carga_critica_pandeo_kN: Optional[float] = None
-    esfuerzo_p05_MPa: float
-    esfuerzo_p95_MPa: float
-    indice_confiabilidad: float
-    probabilidad_falla: float
+    esfuerzo_p05_MPa: Optional[float] = Field(None, description="null sin Monte Carlo y en columnas (#883)")
+    esfuerzo_p95_MPa: Optional[float] = Field(None, description="null sin Monte Carlo y en columnas (#883)")
+    indice_confiabilidad: Optional[float] = Field(
+        None, description="β del estado límite de RESISTENCIA; null si no se simuló o si no hay dispersión (en ese caso mire probabilidad_falla)")
+    probabilidad_falla: Optional[float] = Field(
+        None, description="Probabilidad aproximada Φ(−β) de superar la RESISTENCIA; null si no se simuló")
+    indice_confiabilidad_deflexion: Optional[float] = Field(None, description="β de la deflexión admisible, solo vigas (#884)")
+    probabilidad_falla_deflexion: Optional[float] = Field(
+        None, description="Probabilidad aproximada de superar la deflexión admisible, solo vigas; puede gobernar sobre la resistencia (#884)")
     notas: list[str]
     resultados: Optional[Dict[str, ResultadoMotor]] = Field(
         None, description="Los mismos resultados con contrato uniforme (unidad, ecuación, referencia, supuestos y "
@@ -2115,6 +2120,11 @@ async def detect_structural(
 
 # ── /deform — Motor Deformación (clasificación → análisis estructural) ────────
 
+def _redondeo_finito(x: Optional[float], escala: float = 1.0) -> Optional[float]:
+    """None si no se calculó o no es finito: −1 parecía un factor de seguridad y un β reales (#879)."""
+    return round(x / escala, 3) if x is not None and math.isfinite(x) else None
+
+
 @app.post("/deform", response_model=DeformResponse, tags=["Deformación"])
 @app.post("/v1/deform", response_model=DeformResponse, tags=["Deformación"])
 @limiter.limit("20/minute")
@@ -2175,13 +2185,15 @@ def deform_analyze(request: Request, req: DeformRequest):
         cortante_max_N=round(resultado.cortante_max, 1),
         esfuerzo_flexion_max_MPa=round(resultado.esfuerzo_flexion_max / 1e6, 3),
         esfuerzo_cortante_max_MPa=round(resultado.esfuerzo_cortante_max / 1e6, 3),
-        factor_seguridad=round(resultado.factor_seguridad, 3) if resultado.factor_seguridad != float("inf") else -1,
+        factor_seguridad=_redondeo_finito(resultado.factor_seguridad),
         cumple_esfuerzo=resultado.cumple_esfuerzo,
         carga_critica_pandeo_kN=round(resultado.carga_critica_pandeo / 1e3, 2) if resultado.carga_critica_pandeo else None,
-        esfuerzo_p05_MPa=round(resultado.esfuerzo_p05 / 1e6, 3),
-        esfuerzo_p95_MPa=round(resultado.esfuerzo_p95 / 1e6, 3),
-        indice_confiabilidad=round(resultado.indice_confiabilidad, 3) if resultado.indice_confiabilidad not in (float("inf"), float("-inf")) else -1,
+        esfuerzo_p05_MPa=_redondeo_finito(resultado.esfuerzo_p05, 1e6),
+        esfuerzo_p95_MPa=_redondeo_finito(resultado.esfuerzo_p95, 1e6),
+        indice_confiabilidad=_redondeo_finito(resultado.indice_confiabilidad),
         probabilidad_falla=resultado.probabilidad_falla,
+        indice_confiabilidad_deflexion=_redondeo_finito(resultado.indice_confiabilidad_deflexion),
+        probabilidad_falla_deflexion=resultado.probabilidad_falla_deflexion,
         notas=resultado.notas,
         resultados=resultados_contrato,
     )
