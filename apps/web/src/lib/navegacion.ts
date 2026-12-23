@@ -1,15 +1,9 @@
 import {
   LayoutDashboard, Calculator, Boxes, FolderOpen, User, Droplets, Mountain, Route, LineChart, Plug, Home, BookOpen, MessageSquare, LifeBuoy, Settings, Code2,
-  type LucideIcon,
+  Building, type LucideIcon,
 } from "lucide-react";
 
-// Lanzamiento piloto (2026-08): la barra se enfoca en consulta normativa + APU para no dispersar el feedback de
-// los primeros usuarios. AquAI, GeoPot, Vías, Gerencia y Vivienda siguen funcionales (código, rutas y datos
-// intactos); solo se ocultan de la barra y del catálogo de Motores. Reactivar: SOLO_ENFOQUE_PILOTO = false.
-export const SOLO_ENFOQUE_PILOTO = true;
-const RUTAS_OCULTAS_EN_PILOTO = new Set(["/aquai", "/geopot", "/vias", "/gerencia", "/priorizacion"]);
-
-// Sección de la barra lateral (escritorio). La barra inferior del celular muestra los mismos ítems sin secciones.
+// Sección de la barra lateral (escritorio). La barra inferior del celular muestra solo NAV_CELULAR.
 export type Seccion = "Calcular" | "Consultar" | "Conectar" | "Tu cuenta";
 
 export interface ItemNav {
@@ -21,8 +15,9 @@ export interface ItemNav {
   descripcion: string;
 }
 
-const NAV_ITEMS_COMPLETO: ItemNav[] = [
+const NAV_ITEMS: ItemNav[] = [
   { href: "/dashboard", label: "Inicio", icon: LayoutDashboard, seccion: null, descripcion: "Viga de prueba, tu plan y lo último que comprobamos" },
+  { href: "/edificio", label: "Edificio 3D", icon: Building, seccion: "Calcular", descripcion: "Diseña un pórtico de concreto, míralo en 3D e imprime su memoria" },
   { href: "/apu", label: "APU", icon: Calculator, seccion: "Calcular", descripcion: "Análisis de precios unitarios, individual o por lote en Excel" },
   { href: "/aquai", label: "AquAI", icon: Droplets, seccion: "Calcular", descripcion: "Acueducto y alcantarillado, Res. 0330" },
   { href: "/geopot", label: "GeoPot", icon: Mountain, seccion: "Calcular", descripcion: "Zona sísmica por municipio y ensayos de laboratorio" },
@@ -46,14 +41,12 @@ const EXTRAS: ItemNav[] = [
   { href: "/ayuda", label: "Ayuda", icon: LifeBuoy, seccion: "Tu cuenta", descripcion: "Soporte, preguntas frecuentes y reportar un resultado dudoso" },
 ];
 
-export function rutaVisible(href: string): boolean {
-  return !SOLO_ENFOQUE_PILOTO || !RUTAS_OCULTAS_EN_PILOTO.has(href);
-}
-
-export const NAV_ITEMS = NAV_ITEMS_COMPLETO.filter((item) => rutaVisible(item.href));
+/** Barra inferior del celular: solo caben cuatro; el resto se abre con «Más». */
+const EN_CELULAR = ["/dashboard", "/edificio", "/apu", "/catalogo"];
+export const NAV_CELULAR = NAV_ITEMS.filter((item) => EN_CELULAR.includes(item.href));
 
 /** Barra lateral y paleta: todo lo visible, con los accesos que no caben en la barra del celular. */
-export const NAV_LATERAL: ItemNav[] = [...NAV_ITEMS, ...EXTRAS.filter((item) => rutaVisible(item.href))];
+export const NAV_LATERAL: ItemNav[] = [...NAV_ITEMS, ...EXTRAS];
 
 const ORDEN_SECCIONES: (Seccion | null)[] = [null, "Calcular", "Consultar", "Conectar", "Tu cuenta"];
 
@@ -68,11 +61,12 @@ export function esRutaActiva(href: string, pathname: string | null): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-// Pantalla de la app que usa cada paquete. Un motor sin pantalla (o con la pantalla oculta en el piloto) se muestra
+// Pantalla de la app que usa cada paquete. Un motor sin pantalla se muestra
 // en el catálogo como «por API»: así un motor nuevo aparece solo, sin tocar este archivo, con el estado que declara
 // motores.json. Solo hay que agregar una línea aquí cuando un motor estrena pantalla propia.
 const PANTALLA_POR_PAQUETE: Record<string, string> = {
   "motor-apu": "/apu",
+  "orquestador": "/edificio",
   "motor-aquai": "/aquai",
   "motor-geopot": "/geopot",
   "motor-vias": "/vias",
@@ -82,6 +76,5 @@ const PANTALLA_POR_PAQUETE: Record<string, string> = {
 };
 
 export function pantallaDe(paquete: string): string | null {
-  const ruta = PANTALLA_POR_PAQUETE[paquete];
-  return ruta && rutaVisible(ruta) ? ruta : null;
+  return PANTALLA_POR_PAQUETE[paquete] ?? null;
 }

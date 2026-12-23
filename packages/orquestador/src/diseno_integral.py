@@ -292,7 +292,7 @@ def demanda_columnas(p: _dp.ProyectoPortico, tpl, lote, q: int, c: float, b_v: f
                 nudos.append((0 < i < nx - 1, p_inf, p_sup))
     gD = float(np.abs(f[:, 0, 0]).sum())
     gL = float(np.abs(f[:, 0, 1]).sum())
-    beta = 1.2 * gD / (1.2 * gD + 1.6 * gL) if (gD + gL) > 0 else 0.0
+    beta = _col.beta_dns_por_combinacion(Cc[:, 0], gD, Cc[:, 0] * gD + Cc[:, 1] * gL, P.shape[1])
     k_lu, lu_min, lu_max = _ks(p, c, b_v, h_v, nx, mat.fc)
     dem = _col.DemandaColumna(P=P.ravel(), M_ns=Mns.reshape(-1, 2), M_s=Ms.reshape(-1, 2), V=float(V), V_sismo=V_sismo,
                               delta_s=delta_s, k_lu_max_m=k_lu, lu_min_m=lu_min, lu_max_m=lu_max, beta_dns=beta,
