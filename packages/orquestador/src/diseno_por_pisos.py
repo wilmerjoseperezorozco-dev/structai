@@ -245,7 +245,7 @@ def _demanda_columna_piso(p, asign, f, fe, ux, nx, j: int, mat, con_sismo: bool)
         for i in range(nx):
             nudos.append((0 < i < nx - 1, P[es_e, i], P_up[es_e, i] if P_up is not None else None))
     gD, gL = float(np.abs(fj[:, 0, 0]).sum()), float(np.abs(fj[:, 0, 1]).sum())
-    beta = 1.2 * gD / (1.2 * gD + 1.6 * gL) if (gD + gL) > 0 else 0.0
+    beta = _col.beta_dns_por_combinacion(Cc[:, 0], gD, Cc[:, 0] * gD + Cc[:, 1] * gL, P.shape[1])
     lu = p.alturas_piso_m[j] - asign[j].h / 1000
     dem = _col.DemandaColumna(
         P=P.ravel(), M_ns=Mns.reshape(-1, 2), M_s=Ms.reshape(-1, 2), V=float(np.abs(V_ns + delta_s * Vs).max()),

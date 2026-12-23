@@ -1040,18 +1040,18 @@ def _demanda_columnas(p, m: Modelo, F, C, es_e, res, piso: int, mat, sis: dict, 
             p_sup = np.einsum("kc,c->k", C[es_e], F[:, arriba, 0])
         nudos.append((0 < i < len(m.xs) - 1, Pe[:, ic_], p_sup))
         nudos.append((0 < j < len(m.ys) - 1, Pe[:, ic_], p_sup))
-    gD, gL = float(np.abs(Fc[0, :, 0]).sum()), float(np.abs(Fc[1, :, 0]).sum())
-    beta = 1.2 * gD / (1.2 * gD + 1.6 * gL) if gD + gL > 0 else 0.0
+    # la axial de gravedad sale de D, L y los patrones de L de cada combinación
+    beta = _col.beta_dns_por_combinacion(C[:, 0], float(Fc[0, :, 0].sum()), np.einsum("kc,cn->k", Cg, Fc[:, :, 0]), P.shape[1])
     lu = p.alturas_piso_m[piso] - p.vigas_mm[piso][1] / 1000
-    base = dict(V=V, V_sismo=V_s, delta_s=ds, k_lu_max_m=_klu(p, m, piso), lu_min_m=lu, lu_max_m=lu, beta_dns=beta)
-    dem = _col.DemandaColumna(P=np.concatenate(P_all), M_ns=np.concatenate(Mns_all), M_s=np.concatenate(Ms_all),
+    base = dict(V=V, V_sismo=V_s, delta_s=ds, k_lu_max_m=_klu(p, m, piso), lu_min_m=lu, lu_max_m=lu)
+    dem = _col.DemandaColumna(P=np.concatenate(P_all), M_ns=np.concatenate(Mns_all), M_s=np.concatenate(Ms_all), beta_dns=np.tile(beta, 2),
                               nudos=tuple(nudos), P_sismo=np.tile(Pe.ravel(), 2) if es_e.any() else None,
                               pu_max_por_columna=P.max(axis=0), **base)         # alcance C.21.3.2 / C.21.6.1 (#487)
     cx, cy = lados_columna(p, piso)
     if cx == cy:
-        por_eje = {e: _col.DemandaColumna(P=v[0], M_ns=v[1], M_s=v[2], nudos=(), **base) for e, v in dems.items()}
+        por_eje = {e: _col.DemandaColumna(P=v[0], M_ns=v[1], M_s=v[2], beta_dns=beta, nudos=(), **base) for e, v in dems.items()}
     else:   # #541: demanda completa por eje (nudos de esa dirección, k·ℓu con la inercia de ese eje) para diseñar cada eje
-        por_eje = {e: _col.DemandaColumna(P=v[0], M_ns=v[1], M_s=v[2], nudos=tuple(nudos[(0 if e == "x" else 1)::2]),
+        por_eje = {e: _col.DemandaColumna(P=v[0], M_ns=v[1], M_s=v[2], beta_dns=beta, nudos=tuple(nudos[(0 if e == "x" else 1)::2]),
                                           P_sismo=Pe.ravel() if es_e.any() else None, pu_max_por_columna=P.max(axis=0),
                                           **dict(base, k_lu_max_m=_klu(p, m, piso, e)))
                    for e, v in dems.items()}
