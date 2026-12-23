@@ -4015,16 +4015,20 @@
     "type": "object"
    },
    "Cantidades": {
+    "description": "#1002: sin dominio, un área 0 rompía el informe y una negativa daba indicadores por m² sin sentido.",
     "properties": {
      "acero_kg": {
+      "minimum": 0.0,
       "title": "Acero Kg",
       "type": "number"
      },
      "area_construida_m2": {
+      "exclusiveMinimum": 0.0,
       "title": "Area Construida M2",
       "type": "number"
      },
      "co2_kg": {
+      "minimum": 0.0,
       "title": "Co2 Kg",
       "type": "number"
      },
@@ -4043,14 +4047,17 @@
       "title": "Co2 Kg Segun Factor Cemento"
      },
      "concreto_m3": {
+      "minimum": 0.0,
       "title": "Concreto M3",
       "type": "number"
      },
      "costo_cop": {
+      "minimum": 0.0,
       "title": "Costo Cop",
       "type": "number"
      },
      "encofrado_m2": {
+      "minimum": 0.0,
       "title": "Encofrado M2",
       "type": "number"
      },
@@ -12884,21 +12891,42 @@
    "FechaTerminoResponse": {
     "properties": {
      "delay_months": {
-      "title": "Delay Months",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delay Months"
      },
      "indice_spi_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
       "description": "min(100, SPI·100): heurística, NO probabilidad calibrada (#706)",
-      "title": "Indice Spi Pct",
-      "type": "number"
+      "title": "Indice Spi Pct"
      },
      "months_elapsed": {
       "title": "Months Elapsed",
       "type": "integer"
      },
      "months_remaining_revised": {
-      "title": "Months Remaining Revised",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Months Remaining Revised"
      },
      "nota_indice_spi": {
       "title": "Nota Indice Spi",
@@ -12909,8 +12937,16 @@
       "type": "integer"
      },
      "revised_duration": {
-      "title": "Revised Duration",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null si no hay ritmo de avance (SPI = 0 o sin definir)",
+      "title": "Revised Duration"
      },
      "spi_definido": {
       "title": "Spi Definido",
@@ -50570,8 +50606,16 @@
       "type": "string"
      },
      "cumple_todo": {
-      "title": "Cumple Todo",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "None si no se envió ningún detalle que verificar (#815)",
+      "title": "Cumple Todo"
      },
      "hallazgos": {
       "items": {
