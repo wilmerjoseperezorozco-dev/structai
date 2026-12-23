@@ -12,7 +12,7 @@
    "endpoints": 9,
    "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 75,
+   "pruebas": 76,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -32,7 +32,7 @@
    "endpoints": 0,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": false,
-   "pruebas": 51,
+   "pruebas": 53,
    "despliegue_verificado": false,
    "limites": [
     "Solo compresión axial centrada y pandeo por flexión; sin F.2.5.4 ni F.2.5.7 (packages/motor-columnas/README.md)",
@@ -53,7 +53,7 @@
    "endpoints": 10,
    "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 156,
+   "pruebas": 157,
    "despliegue_verificado": false,
    "limites": [
     "Cargas tributarias: solo gravitacionales (B.2.4-1 y B.2.4-2), losa con D y L uniformes, paneles con líneas a 45°; en dos direcciones quien llama elige uniforme de igual carga total (subestima el momento de tramo) o de igual momento (sobrestima reacciones).",
@@ -73,7 +73,7 @@
    "endpoints": 5,
    "endpoints_con_salida_declarada": 3,
    "contrato_uniforme": true,
-   "pruebas": 84,
+   "pruebas": 86,
    "despliegue_verificado": false,
    "limites": [
     "Los precios son del catálogo de Barranquilla; otras ciudades requieren ajuste.",
@@ -92,7 +92,7 @@
    "endpoints": 19,
    "endpoints_con_salida_declarada": 19,
    "contrato_uniforme": true,
-   "pruebas": 172,
+   "pruebas": 171,
    "despliegue_verificado": false,
    "limites": [
     "Las curvas IDF embebidas son ilustrativas, sin fuente citable: el resultado sale NO_DIMENSIONABLE. Con la curva de una estación, la procedencia la declara el usuario y StructAI no la comprueba (#1198).",
@@ -128,7 +128,7 @@
    "endpoints": 1,
    "endpoints_con_salida_declarada": 1,
    "contrato_uniforme": true,
-   "pruebas": 67,
+   "pruebas": 71,
    "despliegue_verificado": false,
    "limites": [
     "Las dimensiones y el material salen de una plantilla por clase detectada; solo la luz es dato (src/clasificador.py).",
@@ -147,7 +147,7 @@
    "endpoints": 0,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 42,
+   "pruebas": 43,
    "despliegue_verificado": false,
    "limites": [
     "Apagado en producción por falta de RAM (AWS Lambda, 2 GB) (ENABLE_ESTRUCTURAL=false en apps/api/main.py)."
@@ -184,7 +184,7 @@
    "endpoints": 16,
    "endpoints_con_salida_declarada": 16,
    "contrato_uniforme": true,
-   "pruebas": 148,
+   "pruebas": 152,
    "despliegue_verificado": false,
    "limites": [
     "USCS (ASTM D2487) y AASHTO M145 responden 422 si falta un dato que la norma pide (límites de Atterberg, D10–D60, tamices N.º 10 y 40); la condición de orgánico solo se evalúa con el LL secado al horno (src/lab_suelos.py).",
@@ -204,7 +204,7 @@
    "endpoints": 8,
    "endpoints_con_salida_declarada": 8,
    "contrato_uniforme": true,
-   "pruebas": 152,
+   "pruebas": 159,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -220,7 +220,7 @@
    "endpoints": 17,
    "endpoints_con_salida_declarada": 17,
    "contrato_uniforme": true,
-   "pruebas": 71,
+   "pruebas": 74,
    "despliegue_verificado": false,
    "limites": [
     "QPI y PPI son índices propios, fuera del estándar del PMI (src/contrato_api.py).",
@@ -242,7 +242,7 @@
    "endpoints": 1,
    "endpoints_con_salida_declarada": 1,
    "contrato_uniforme": true,
-   "pruebas": 121,
+   "pruebas": 123,
    "despliegue_verificado": false,
    "limites": [
     "Solo la hidráulica tiene endpoint, con alcance tipado: no incluye la verificación de resistencia al fuego ni la de los Títulos J y K hasta que el responsable del proyecto cierre las 6 celdas pendientes de la fase F0 (#336).",
@@ -278,7 +278,7 @@
    "endpoints": 3,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 76,
+   "pruebas": 77,
    "despliegue_verificado": false,
    "limites": [
     "La fricción negativa y las tablestacas no están implementadas (#118)."
@@ -295,7 +295,7 @@
    "endpoints": 4,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 115,
+   "pruebas": 116,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -313,7 +313,7 @@
    "endpoints": 4,
    "endpoints_con_salida_declarada": 4,
    "contrato_uniforme": true,
-   "pruebas": 41,
+   "pruebas": 42,
    "despliegue_verificado": false,
    "limites": [
     "El endpoint expone solo poligonal cerrada, volúmenes con diagrama de masas y curva circular; el radio mínimo y el SN se piden a /vias (src/contrato_api.py, #357).",
@@ -335,7 +335,7 @@
    "endpoints": 20,
    "endpoints_con_salida_declarada": 20,
    "contrato_uniforme": true,
-   "pruebas": 104,
+   "pruebas": 107,
    "despliegue_verificado": false,
    "limites": [
     "La losa de concreto usa la ecuación AASHTO-93 de pavimento rígido (exige k y S'c), pero los espesores no se han cotejado con los catálogos INVIAS ni los ha validado un ingeniero de pavimentos; no usar el costo paramétrico como diseño (#106)."
@@ -390,7 +390,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
-   "pruebas": 47,
+   "pruebas": 44,
    "despliegue_verificado": false,
    "limites": [
     "El índice de riesgo por vivienda lo declara el usuario. La calculadora de fragilidad (riesgo.py) está verificada solo analíticamente: ningún caso colombiano publicado fue reproducible (#379).",
@@ -410,7 +410,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
-   "pruebas": 12,
+   "pruebas": 13,
    "despliegue_verificado": false,
    "limites": [
     "Los coeficientes de generación y todos los costos los declara el usuario: el E0 (#389) no encontró coeficientes colombianos de demolición ni tarifas de escombrera.",

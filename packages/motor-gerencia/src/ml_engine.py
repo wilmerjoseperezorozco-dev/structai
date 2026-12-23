@@ -57,6 +57,11 @@ NOTA_INDICE_SPI = ("indice_spi_pct = min(100, SPI·100): heurística del desempe
                    "de terminar a tiempo. No está calibrada contra obras terminadas ni considera la duración restante "
                    "ni la variabilidad del SPI.")
 
+def z_maximo_posible(n: int) -> float:
+    """Cota de |z| con media y desviación de la misma serie de n datos: (n − 1)/√n (#889)."""
+    return (n - 1) / math.sqrt(n) if n >= 2 else 0.0
+
+
 # ── Predicción de fecha de término ────────────────────────────────────────────
 
 def predict_completion_date(
@@ -195,17 +200,18 @@ def forecast_kpis(snapshots, n_ahead: int = 3) -> Dict[str, List[float]]:
 
 # ── Análisis de correlación entre KPIs ────────────────────────────────────────
 
-def pearson_correlation(x: List[float], y: List[float]) -> float:
-    """Coeficiente de correlación de Pearson."""
+def pearson_correlation(x: List[float], y: List[float]) -> Optional[float]:
+    """Coeficiente de correlación de Pearson; None si no es estimable (n < 2 o una serie constante), que no es «sin
+    correlación» (#887)."""
     n = len(x)
     if n < 2:
-        return 0.0
+        return None
     mx, my = statistics.mean(x), statistics.mean(y)
     num = sum((xi - mx)*(yi - my) for xi, yi in zip(x, y))
     dx  = math.sqrt(sum((xi - mx)**2 for xi in x))
     dy  = math.sqrt(sum((yi - my)**2 for yi in y))
-    if dx == 0 or dy == 0:
-        return 0.0
+    if dx <= 1e-12 * max(1.0, abs(mx)) or dy <= 1e-12 * max(1.0, abs(my)):       # constante salvo redondeo
+        return None
     return round(num / (dx * dy), 3)
 
 

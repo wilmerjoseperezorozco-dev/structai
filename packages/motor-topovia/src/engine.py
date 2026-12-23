@@ -221,7 +221,6 @@ def area_seccion(puntos: list[tuple[float, float]], ancho_corona: float) -> tupl
 def calcular_volumenes(
     secciones: list[SeccionTransversal],
     ancho_corona: float = 7.3,
-    factor_abundamiento: float = 1.25,
     factor_compactacion: float = 0.90,
 ) -> tuple[list[ResultadoVolumen], list[DiagramaMasas]]:
     """
@@ -231,8 +230,8 @@ def calcular_volumenes(
     Args:
         secciones: lista de secciones transversales ordenadas por abscisa
         ancho_corona: ancho de corona de la vía (m)
-        factor_abundamiento: factor de expansión del material (INVÍAS)
-        factor_compactacion: factor de contracción al compactar
+        factor_compactacion: volumen de terraplén compactado que da 1 m³ de corte en banco. Todo el diagrama queda en m³
+            compactados (#793): el relleno ya lo está y no se multiplica por el abundamiento, que solo sirve para acarreo.
 
     Returns:
         (lista de volúmenes, diagrama de masas)
@@ -288,7 +287,7 @@ def calcular_volumenes(
 
         vol_corte_acum += vol_corte
         vol_relleno_acum += vol_relleno
-        masa_acum += vol_corte * factor_compactacion - vol_relleno * factor_abundamiento
+        masa_acum += vol_corte * factor_compactacion - vol_relleno
 
         diagrama.append(DiagramaMasas(
             abscisa=s2.abscisa,
@@ -510,6 +509,9 @@ def disenar_pavimento_flexible(
     sn_prov = a1 * d1_in + a2 * m2 * d2_in + a3 * m3 * d3_in
 
     # Ajustar subbase si SN insuficiente
+    if sn_prov < sn_req and not a3 * m3 > 0:                 # #736: la subbase no aporta y el ajuste no terminaría nunca
+        raise ValueError(f"La subbase no aporta (a3·m3 = {a3 * m3:g}) y el SN provisto {sn_prov:.2f} < requerido {sn_req:.2f}: "
+                         "no hay espesor de subbase que lo resuelva")
     while sn_prov < sn_req:
         d3_min += 5.0
         d3_in = d3_min / 2.54

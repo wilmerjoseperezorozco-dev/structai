@@ -7,7 +7,7 @@ from .evm import (
     forecast_eac, cross_project_summary,
 )
 from .ml_engine import (
-    linear_regression, predict_values, detect_anomalies,
+    linear_regression, predict_values, detect_anomalies, z_maximo_posible,
     predict_completion_date, risk_score, forecast_kpis,
     pearson_correlation, kpi_correlation_matrix,
 )
@@ -92,7 +92,13 @@ def detectar_anomalias(req: ProjectSeriesRequest) -> dict:
         return {"error": f"{req.kpi.upper()} no definido en {len(faltan)} períodos: "
                          + "; ".join(f"{s.period}: {s.ppi_motivo}" for s in faltan)}
     idx = detect_anomalies(series, threshold=req.anomaly_threshold)
+    zmax = z_maximo_posible(len(series))
+    evaluable = zmax > req.anomaly_threshold
     return {
+        "evaluable": evaluable,
+        "nota": None if evaluable else (
+            f"Con {len(series)} períodos |z| no puede pasar de {zmax:.2f} y el umbral es {req.anomaly_threshold:g}: ningún valor "
+            "se marcaría aunque fuera extremo. La lista vacía NO significa que no haya anomalías; agregue períodos."),
         "kpi": req.kpi,
         "indices_anomalos": idx,
         "periodos_anomalos": [proj.snapshots[i].period for i in idx],

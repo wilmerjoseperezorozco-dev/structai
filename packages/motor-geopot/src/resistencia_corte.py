@@ -49,6 +49,8 @@ class SolicitudCorteDirecto(_Entrada):
             raise ValueError("Con una sola probeta no hay envolvente: entregue al menos 2 o declare cohesion_nula.")
         if len({p.sigma_normal_kpa for p in self.probetas}) < min(n, 2):
             raise ValueError("Las probetas deben tener esfuerzos normales distintos.")
+        if self.cohesion_nula and not any(p.sigma_normal_kpa > 0 for p in self.probetas):      # #788: dividía por cero
+            raise ValueError("Con cohesion_nula hace falta al menos una probeta con esfuerzo normal mayor que cero.")
         residuales = [p.tau_residual_kpa is not None for p in self.probetas]
         if any(residuales) and not all(residuales):
             raise ValueError("El cortante residual va en todas las probetas o en ninguna.")

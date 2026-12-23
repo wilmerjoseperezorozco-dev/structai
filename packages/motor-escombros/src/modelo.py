@@ -63,9 +63,12 @@ def estimar(req: EscombrosRequest, escala_generacion: float = 1.0) -> list[Masa]
     for e in req.edificaciones:
         c = coef[e.tipologia]
         t = c.t_por_m2 * e.area_m2 * escala_generacion
+        # #990: el contrato acepta fracciones que suman 1 ± 0,01 (redondeo del estudio); se normalizan para que las masas
+        # repartidas sumen exactamente el escombro generado.
+        fs = t / (c.fraccion_petreo + c.fraccion_acero + c.fraccion_resto)
         sospecha = e.anio_construccion is None or e.anio_construccion < AÑO_PROHIBICION_ASBESTO
         out.append(Masa(e.id, e.zona, e.x_km, e.y_km, e.area_m2, t, c.m3_por_m2 * e.area_m2 * escala_generacion,
-                        t * c.fraccion_petreo, t * c.fraccion_acero, t * c.fraccion_resto,
+                        fs * c.fraccion_petreo, fs * c.fraccion_acero, fs * c.fraccion_resto,
                         e.fibrocemento_m2 * kg / 1000.0 if sospecha else 0.0, sospecha))
     return out
 

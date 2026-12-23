@@ -22,9 +22,9 @@ class ZonaSismicaRequest(BaseModel):
 class CilindroInput(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
     id_cilindro: str
-    edad_dias: int = Field(..., description="3, 7, 14 o 28 días")
-    diametro_mm: float
-    carga_kN: float
+    edad_dias: int = Field(..., ge=1, le=3650, description="3, 7, 14 o 28 días")
+    diametro_mm: float = Field(..., gt=0, le=1000, description="Diámetro del cilindro (mm)")
+    carga_kN: float = Field(..., gt=0, le=20000, description="Carga máxima de rotura (kN)")
     fecha_colada: date
     fecha_ensayo: date
     observaciones: str = ""
