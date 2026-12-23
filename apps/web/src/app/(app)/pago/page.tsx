@@ -12,7 +12,7 @@ type Estado = "PENDING" | "APPROVED" | "DECLINED" | "VOIDED" | "ERROR";
 type Vista = "consultando" | "pendiente" | "sin_pago" | "sin_activar" | "vencido" | "sin_consulta" | Estado;
 const INTENTOS = 20;
 const CADA_MS = 3000;
-const FALLOS = 5; // seguidos: sin conexión no se deja al usuario esperando el minuto completo
+const FALLOS = 2; // cada uno ya incluye los reintentos del cliente de Supabase (unos 7 s)
 
 const TEXTO: Record<Exclude<Vista, "consultando">, { titulo: string; detalle: string; tono: "bien" | "mal" | "espera" }> = {
   APPROVED: { titulo: "Pago aprobado", detalle: "Tu plan Pro ya está activo.", tono: "bien" },
