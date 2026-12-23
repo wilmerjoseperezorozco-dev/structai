@@ -19,3 +19,5 @@ jobs:
       - run: sudo systemctl start postgresql
       - run: sudo -u postgres createuser -s "$USER" && createdb prueba
       - run: psql -X -q -d prueba -f infra/supabase/pruebas/pagos_wompi.sql
+      # Los roles son del servidor, no de la base: cada prueba los crea si faltan.
+      - run: createdb bitacora && psql -X -q -d bitacora -f infra/supabase/pruebas/bitacora_voz.sql

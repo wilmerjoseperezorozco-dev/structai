@@ -97,7 +97,7 @@ export default function PrivacidadPage() {
             </p>
             <ul className="list-disc list-inside space-y-1">
               <li><strong className="text-concrete-50">Supabase</strong> — almacenamiento de la base de datos y autenticación de usuarios.</li>
-              <li><strong className="text-concrete-50">Groq</strong> — procesamiento de las consultas mediante modelos de inteligencia artificial. El texto de la consulta se envía a este proveedor para generar la respuesta.</li>
+              <li><strong className="text-concrete-50">Groq</strong> — procesamiento de las consultas mediante modelos de inteligencia artificial. El texto de la consulta se envía a este proveedor para generar la respuesta. Si dictas con el micrófono, también recibe el audio para convertirlo en texto; StructAI no guarda ese audio.</li>
               <li><strong className="text-concrete-50">Vercel</strong> — hospedaje de la aplicación web y analítica de uso (Vercel Analytics: páginas visitadas, sin cookies de terceros ni fines publicitarios).</li>
             </ul>
             <p className="mt-2">
