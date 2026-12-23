@@ -132,6 +132,6 @@ test("la hoja impresa lleva las fotos y avisa si falta una", async ({}, info) =>
   test.skip(info.project.name !== "escritorio", "sin navegador");
   const nota = { id: "1", obra: "Torre A", fecha: "2026-12-23", tipo: "novedad", texto: "Fisura", por_voz: false, creada_en: "2026-12-23T15:00:00Z", editada_en: null, fotos: ["a", "b"] };
   const html = bitacoraHtml("Torre A", [nota as Parameters<typeof bitacoraHtml>[1][number]], { a: 'https://x/a?t=1&u="2' });
-  expect(html).toMatch(/<img src="https:\/\/x\/a\?t=1&amp;u=&(quot|#34);2"/);
+  expect(html).toContain('<img src="https://x/a?t=1&#38;u=&#34;2"');
   expect(html).toContain("[Foto no disponible]");
 });
