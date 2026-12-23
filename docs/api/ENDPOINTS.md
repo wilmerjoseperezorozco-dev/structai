@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 225 |
-| Con esquema de salida declarado | 192 |
+| Endpoints (sin contar la copia en `/v1`) | 226 |
+| Con esquema de salida declarado | 193 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -59,6 +59,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Suelos | 10 | 10 |
 | TopoVía | 4 | 4 |
 | Viento | 2 | 2 |
+| Voz | 1 | 1 |
 | Vulnerabilidad Vivienda | 3 | 0 |
 | Vías | 20 | 20 |
 
@@ -433,6 +434,12 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 |---|---|---|---|---|
 | POST | `/viento/presiones-componentes` | SolicitudPresiones | Dict[str, ResultadoMotor] · valor libre | Presiones de viento en componentes y revestimientos de edificios bajos (NSR-10 B.6.5) |
 | GET | `/viento/salud` | — | SaludViento | Salud |
+
+## Voz
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/voz/transcribir` | — | Transcripcion | Convierte una nota de voz en texto |
 
 ## Vulnerabilidad Vivienda
 

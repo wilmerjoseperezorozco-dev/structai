@@ -3270,6 +3270,36 @@
     "title": "Body_detect_structural_v1_detect_post",
     "type": "object"
    },
+   "Body_transcribir_voz_v1_voz_transcribir_post": {
+    "properties": {
+     "audio": {
+      "contentMediaType": "application/octet-stream",
+      "description": "Nota de voz WebM, Ogg, MP4 o WAV, de hasta 4 MB",
+      "title": "Audio",
+      "type": "string"
+     }
+    },
+    "required": [
+     "audio"
+    ],
+    "title": "Body_transcribir_voz_v1_voz_transcribir_post",
+    "type": "object"
+   },
+   "Body_transcribir_voz_voz_transcribir_post": {
+    "properties": {
+     "audio": {
+      "contentMediaType": "application/octet-stream",
+      "description": "Nota de voz WebM, Ogg, MP4 o WAV, de hasta 4 MB",
+      "title": "Audio",
+      "type": "string"
+     }
+    },
+    "required": [
+     "audio"
+    ],
+    "title": "Body_transcribir_voz_voz_transcribir_post",
+    "type": "object"
+   },
    "BombaRed": {
     "additionalProperties": false,
     "properties": {
@@ -47184,6 +47214,27 @@
     "title": "TramoVolumen",
     "type": "object"
    },
+   "Transcripcion": {
+    "additionalProperties": false,
+    "properties": {
+     "duracion_s": {
+      "description": "Duración del audio en segundos",
+      "title": "Duracion S",
+      "type": "number"
+     },
+     "texto": {
+      "description": "Lo dictado, sin corregir. Los números deben confirmarse antes de usarlos",
+      "title": "Texto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "texto",
+     "duracion_s"
+    ],
+    "title": "Transcripcion",
+    "type": "object"
+   },
    "TransicionMedida": {
     "additionalProperties": false,
     "properties": {
@@ -72829,6 +72880,48 @@
     ]
    }
   },
+  "/v1/voz/transcribir": {
+   "post": {
+    "description": "Transcribe en español con Whisper (Groq). El audio no se guarda en StructAI. El texto puede traer números mal oídos.",
+    "operationId": "transcribir_voz_v1_voz_transcribir_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_transcribir_voz_v1_voz_transcribir_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Transcripcion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Convierte una nota de voz en texto",
+    "tags": [
+     "Voz"
+    ]
+   }
+  },
   "/v1/vulnerabilidad-vivienda/checklist": {
    "get": {
     "operationId": "endpoint_checklist_v1_vulnerabilidad_vivienda_checklist_get",
@@ -73769,6 +73862,48 @@
     "summary": "Salud",
     "tags": [
      "Viento"
+    ]
+   }
+  },
+  "/voz/transcribir": {
+   "post": {
+    "description": "Transcribe en español con Whisper (Groq). El audio no se guarda en StructAI. El texto puede traer números mal oídos.",
+    "operationId": "transcribir_voz_voz_transcribir_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_transcribir_voz_voz_transcribir_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Transcripcion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Convierte una nota de voz en texto",
+    "tags": [
+     "Voz"
     ]
    }
   },
