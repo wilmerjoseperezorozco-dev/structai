@@ -212,24 +212,35 @@ def optimo(familia: Familia, forma: Forma, altura_m: float, k: float, d_kN: floa
     if not (0 < altura_m <= 30) or not (0 < k <= 3):
         raise ValueError("altura entre 0 y 30 m y K entre 0 y 3")
     dem, base = demanda(familia, d_kN, l_kN)
-    beta = 1.2 * d_kN / (1.2 * d_kN + 1.6 * l_kN) if (d_kN + l_kN) > 0 else 0.0
-    cands = sorted(candidatos(familia, forma, m, beta), key=lambda c: c.masa_kg_m)
+    # #680: βdns es de la MISMA combinación que Pu (C.10.10.6.2). En 1,4D toda la carga es sostenida (βdns = 1) y el Pc baja, así
+    # que esa combinación puede gobernar aunque su Pu sea menor: en concreto se revisan las dos.
+    combos = [(dem, 0.0)]
+    if familia == "concreto":
+        pu = 1.2 * d_kN + 1.6 * l_kN
+        combos = [(pu, 1.2 * d_kN / pu)] + ([(1.4 * d_kN, 1.0)] if d_kN > 0 else [])
+    listas = [sorted(candidatos(familia, forma, m, b), key=lambda c: c.masa_kg_m) for _, b in combos]
+    cands = listas[0]
+    rechazos: List[str] = []
     factibles = 0
     mejor = None
-    for c in cands:
+    for i, c in enumerate(cands):
         try:
-            r = c.evaluar(k, altura_m * 1000)
-        except ValueError:
+            pares = [(p, lista[i].evaluar(k, altura_m * 1000)) for (p, _), lista in zip(combos, listas)]
+        except ValueError as e:
+            rechazos.append(str(e))
             continue                                                  # sección no admitida por la norma a esa altura
+        dem_c, r = max(pares, key=lambda x: x[0] / x[1].capacidad_kN if x[1].capacidad_kN > 0 else math.inf)
         if r.esbeltez > r.esbeltez_maxima:
             continue                                                  # KL/r > 200 en acero y CFST (F.2.5.2): no se propone
-        if r.capacidad_kN >= dem:
+        if r.capacidad_kN >= dem_c:
             factibles += 1
             if mejor is None:
-                mejor = (c, r)
+                mejor = (c, r, dem_c)
     if mejor is None:
+        if len(rechazos) == len(cands):                              # #768: nada se evaluó; no es «ninguna resiste»
+            raise ValueError(f"Ninguna sección de {familia}/{forma} es admisible con estos datos: {rechazos[0]}")
         return None
-    c, r = mejor
+    c, r, dem = mejor
     return OptimoColumna(familia=familia, forma=forma, altura_m=altura_m, k=k, demanda_kN=dem, base=base,
                          seccion=c.seccion, masa_kg_m=c.masa_kg_m, resultado=r, utilizacion=dem / r.capacidad_kN,
                          eficiencia_forma=c.i_min / c.area ** 2, candidatos=len(cands), factibles=factibles,
