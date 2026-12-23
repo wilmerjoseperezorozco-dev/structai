@@ -141,11 +141,11 @@ class ForecastResponse(BaseModel):
 
 class FechaTerminoResponse(BaseModel):
     planned_duration: int
-    revised_duration: float
+    revised_duration: Optional[float] = Field(..., description="null si no hay ritmo de avance (SPI = 0 o sin definir)")
     months_elapsed: int
-    months_remaining_revised: float
-    delay_months: float
-    indice_spi_pct: float = Field(..., description="min(100, SPI·100): heurística, NO probabilidad calibrada (#706)")
+    months_remaining_revised: Optional[float]
+    delay_months: Optional[float]
+    indice_spi_pct: Optional[float] = Field(..., description="min(100, SPI·100): heurística, NO probabilidad calibrada (#706)")
     nota_indice_spi: str
     spi_definido: bool
 
