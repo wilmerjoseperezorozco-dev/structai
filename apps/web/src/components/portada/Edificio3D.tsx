@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import clsx from "clsx";
-import { AMPLIFICACION, EDIFICIO, PISOS, RAMPA, RAMPA_DESDE, colorDe, elemento, utilizacion } from "./edificio";
-import type { Direccion, Modo, Seleccion, Tipo } from "./edificio";
+import { AMPLIFICACION, EDIFICIO, MODELO_PORTADA, NO_CUMPLE, RAMPA, RAMPA_DESDE, colorDe, elemento, utilizacion } from "./edificio";
+import type { Direccion, ModeloEdificio, Modo, Seleccion, Tipo } from "./edificio";
 import type { Escena } from "./escena3d";
 
-// Edificio de la portada (#210): lo diseñó el motor (ver edificio.ts) y aquí se puede girar, tocar y mover con su sismo.
+// Visor de un edificio diseñado por el motor (#210): se puede girar, tocar y mover con su sismo. VisorEdificio sirve para
+// cualquier edificio (portada y diseñador); Edificio3D es el de la portada.
 // Three.js se descarga después de la página y solo si el equipo tiene WebGL 2; mientras tanto, o si no puede, queda una
 // imagen fija. Los botones de abajo dan la misma información sin necesidad del 3D ni del ratón.
 
@@ -26,58 +28,78 @@ const puede3D = () => {
   return !!document.createElement("canvas").getContext("webgl2");
 };
 
-function armado(s: Seleccion): string {
+function armado(m: ModeloEdificio, s: Seleccion): string {
   if (s.tipo === "columna") {
-    const c = EDIFICIO.columnas[s.piso - 1];
+    const c = m.columnas[s.piso - 1];
     return `${cm(c.cx)} × ${cm(c.cy)} cm, ${c.barras} barras n.º ${c.barra} y estribos n.º ${c.estribo} cada ${cm(c.s_centro)} cm`;
   }
-  const v = EDIFICIO.vigas[s.piso - 1];
+  const v = m.vigas[s.piso - 1];
   return `${cm(v.b)} × ${cm(v.h)} cm, ${v.superiores} barras n.º ${v.barra} arriba, ${v.inferiores} abajo y estribos n.º ${v.estribo} cada ${cm(v.s_centro)} cm`;
 }
 
-export function Edificio3D() {
+type Props = {
+  modelo: ModeloEdificio;
+  etiqueta: string;
+  /** Imagen mientras carga el 3D, o si el equipo no puede con él. */
+  imagen?: { src: string; alt: string };
+  /** Texto cuando no hay ninguna pieza elegida. */
+  resumen: (listo: boolean) => ReactNode;
+  pie: string;
+  /** Recibe la escena cuando está lista, y null al cerrarse. */
+  alEscena?: (e: Escena | null) => void;
+};
+
+export function VisorEdificio({ modelo, etiqueta, imagen, resumen, pie, alEscena }: Props) {
+  const PISOS = modelo.columnas.length;
   const caja = useRef<HTMLDivElement>(null);
   const escena = useRef<Escena | null>(null);
+  const aviso = useRef(alEscena);
+  aviso.current = alEscena;
   const [listo, setListo] = useState(false);
   const [modo, setModo] = useState<Modo>("concreto");
   const [sismo, setSismo] = useState<Direccion | null>(null);
   const [sel, setSel] = useState<Seleccion | null>(null);
+  const [sin3D, setSin3D] = useState(false);
 
   useEffect(() => {
     let vivo = true;
-    if (!caja.current || !puede3D()) return;
+    if (!caja.current) return;
+    if (!puede3D()) { setSin3D(true); return; }
     import("./escena3d")
       .then(({ crearEscena }) => {
         if (!vivo || !caja.current) return;
         const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        escena.current = crearEscena(caja.current, { quieto, alElegir: setSel });
+        escena.current = crearEscena(caja.current, modelo, { quieto, alElegir: setSel });
         setListo(true);
+        aviso.current?.(escena.current);
       })
-      .catch(() => undefined); // sin 3D queda la imagen fija: la portada no depende de esto
+      .catch(() => { if (vivo) setSin3D(true); }); // sin 3D quedan la imagen fija y los botones por piso
     return () => {
       vivo = false;
       escena.current?.destruir();
+      aviso.current?.(null);
       escena.current = null;
       setListo(false);
+      setSel(null);
     };
-  }, []);
+  }, [modelo]);
 
   useEffect(() => { if (listo) escena.current?.modo(modo); }, [listo, modo]);
   useEffect(() => { if (listo) escena.current?.sismo(sismo); }, [listo, sismo]);
   useEffect(() => { if (listo) escena.current?.seleccionar(sel); }, [listo, sel]);
 
-  const e = EDIFICIO.entrada;
+  const columnasRejilla = { gridTemplateColumns: `4.6rem repeat(${PISOS}, minmax(3.1rem, 1fr))` };
   return (
-    <figure aria-label="Edificio de ejemplo diseñado por el motor" className="min-w-0">
+    <figure aria-label={etiqueta} className="min-w-0">
       <div className="relative h-[20rem] sm:h-[27rem] lg:h-[29rem]">
-        <Image
-          src="/portada/edificio.webp"
-          alt="Pórtico de concreto de cinco pisos en Barranquilla, con vigas y columnas coloreadas según qué tan exigidas están"
-          fill
-          priority
-          sizes="(min-width: 1024px) 640px, 100vw"
-          className={clsx("object-contain transition-opacity duration-500", listo && "opacity-0")}
-        />
+        {imagen ? (
+          <Image src={imagen.src} alt={imagen.alt} fill priority sizes="(min-width: 1024px) 640px, 100vw"
+            className={clsx("object-contain transition-opacity duration-500", listo && "opacity-0")} />
+        ) : !listo && (
+          <p className="absolute inset-0 grid place-items-center px-6 text-center text-sm text-concrete-500">
+            {sin3D ? "Este equipo no puede mostrar el 3D. Los resultados por piso están abajo." : "Dibujando el edificio…"}
+          </p>
+        )}
         <div ref={caja} className={clsx("absolute inset-0 transition-opacity duration-500", listo ? "opacity-100" : "opacity-0",
           // Con una pieza de cerca, el resto del edificio se desvanece hacia los bordes en vez de cortarse en seco.
           sel && "[mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_72%)]")} />
@@ -93,7 +115,7 @@ export function Edificio3D() {
             </button>
           ))}
         </div>
-        {listo && (
+        {listo && modelo.sismo && (
           <div role="group" aria-label="Mover con el sismo de diseño" className="flex items-center gap-2 text-sm">
             <span className="text-concrete-400">Sismo</span>
             {(["x", "y"] as const).map((d) => (
@@ -108,7 +130,7 @@ export function Edificio3D() {
       </div>
 
       {/* Cada piso, con su utilización; también es la forma de elegir sin ratón */}
-      <div className="mt-4 space-y-1.5">
+      <div className="mt-4 space-y-1.5 overflow-x-auto pb-1">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-concrete-400">
           <p>{modo === "concreto" ? "Resistencia usada, la mayor de cada pieza" : `Resistencia usada en ${modo === "flexion" ? "flexión" : "cortante"}`}</p>
           <p className="flex items-center gap-2">
@@ -117,22 +139,22 @@ export function Edificio3D() {
             <span>100 %</span>
           </p>
         </div>
-        <div aria-hidden="true" className="grid grid-cols-[4.6rem_repeat(5,minmax(0,1fr))] gap-1.5 text-center text-xs text-concrete-500">
+        <div aria-hidden="true" style={columnasRejilla} className="grid gap-1.5 text-center text-xs text-concrete-500">
           <span />
           {Array.from({ length: PISOS }, (_, i) => <span key={i}>Piso {i + 1}</span>)}
         </div>
         {FILAS.map(({ tipo, nombre }) => (
-          <div key={tipo} role="group" aria-label={`${nombre} por piso`} className="grid grid-cols-[4.6rem_repeat(5,minmax(0,1fr))] items-center gap-1.5">
+          <div key={tipo} role="group" aria-label={`${nombre} por piso`} style={columnasRejilla} className="grid items-center gap-1.5">
             <span className="text-sm text-concrete-400">{nombre}</span>
             {Array.from({ length: PISOS }, (_, i) => i + 1).map((piso) => {
-              const u = utilizacion({ tipo, piso }, modo);
+              const u = utilizacion(modelo, { tipo, piso }, modo);
               const activo = sel?.tipo === tipo && sel.piso === piso;
               return (
-                <button key={piso} type="button" aria-pressed={activo} aria-label={`${nombre} del piso ${piso}, ${pct(u)}`}
+                <button key={piso} type="button" aria-pressed={activo} aria-label={`${nombre} del piso ${piso}, ${u === null ? "no cumple" : pct(u)}`}
                   onClick={() => setSel(activo ? null : { tipo, piso })}
                   className={clsx("rounded-md border px-1 pb-1.5 pt-1 text-center text-xs transition", foco,
                     activo ? "border-navy-700 bg-navy-50" : "border-concrete-700 hover:border-navy-300")}>
-                  <span className="block text-sm font-medium tabular-nums text-concrete-100">{pct(u)}</span>
+                  <span className={clsx("block text-sm font-medium tabular-nums", u === null ? "text-red-800" : "text-concrete-100")}>{u === null ? "No" : pct(u)}</span>
                   <span aria-hidden="true" className="mx-auto mt-1 block h-1 w-4/5 rounded-full" style={{ background: colorDe(u) }} />
                 </button>
               );
@@ -150,9 +172,15 @@ export function Edificio3D() {
                 Ver todo el edificio
               </button>
             </div>
-            <p className="mt-1 text-sm text-concrete-400">{armado(sel)}. Las {elemento(sel).cantidad} del piso llevan lo mismo.</p>
+            {elemento(modelo, sel).cumple ? (
+              <p className="mt-1 text-sm text-concrete-400">{armado(modelo, sel)}. Las {elemento(modelo, sel).cantidad} del piso llevan lo mismo.</p>
+            ) : (
+              <p className="mt-1 text-sm" style={{ color: NO_CUMPLE }}>
+                Con esta sección ningún refuerzo cumple. Aumenta la sección de {sel.tipo === "columna" ? "la columna" : "la viga"} y vuelve a diseñar.
+              </p>
+            )}
             <dl className="mt-3 space-y-1.5">
-              {elemento(sel).verificaciones.map((v) => (
+              {elemento(modelo, sel).verificaciones.map((v) => (
                 <div key={v.nombre} className="grid grid-cols-[1fr_auto] gap-x-4 text-sm sm:grid-cols-[13rem_1fr_auto]">
                   <dt className="text-concrete-300">{v.nombre}</dt>
                   <dd className="order-last col-span-2 text-xs text-concrete-500 sm:order-none sm:col-span-1 sm:text-sm">
@@ -164,22 +192,40 @@ export function Edificio3D() {
             </dl>
           </>
         ) : (
-          <>
-            <p className="font-semibold text-concrete-50">Este edificio lo diseñó el motor</p>
-            <p className="mt-1 text-sm leading-relaxed text-concrete-400">
-              Ejemplo de {PISOS} pisos y {nf(EDIFICIO.cantidades.area_m2)} m² en Barranquilla, suelo {e.perfil_suelo}, con sismo y viento
-              de {nf(e.viento.v_m_s)} m/s. Vigas y columnas suman {nf(EDIFICIO.cantidades.concreto_m3)} m³ de concreto
-              y {nf(EDIFICIO.cantidades.acero_kg / 1000, 1)} t de acero.{" "}
-              {listo ? "Gíralo, o toca una viga o columna para ver su refuerzo." : "Elige un piso para ver su refuerzo."}
-            </p>
-          </>
+          resumen(listo)
         )}
       </div>
       <figcaption className="mt-3 text-xs leading-relaxed text-concrete-500">
         {sismo
-          ? `Desplazamientos calculados para el sismo de diseño, aumentados ${AMPLIFICACION} veces: la cubierta se mueve ${nf(EDIFICIO.sismo.cubierta_mm[sismo])} mm. El ritmo es ilustrativo.`
-          : "Prediseño de ejemplo, no apto para construir. El refuerzo dibujado no incluye ganchos, traslapos ni anclajes; losas y cimentación no están diseñadas."}
+          ? `Desplazamientos calculados para el sismo de diseño, aumentados ${AMPLIFICACION} veces: la cubierta se mueve ${nf(modelo.sismo?.cubierta_mm[sismo] ?? 0)} mm. El ritmo es ilustrativo.`
+          : pie}
       </figcaption>
     </figure>
+  );
+}
+
+export function Edificio3D() {
+  const e = EDIFICIO.entrada;
+  return (
+    <VisorEdificio
+      modelo={MODELO_PORTADA}
+      etiqueta="Edificio de ejemplo diseñado por el motor"
+      imagen={{ src: "/portada/edificio.webp", alt: "Pórtico de concreto de cinco pisos en Barranquilla, con vigas y columnas coloreadas según qué tan exigidas están" }}
+      pie="Prediseño de ejemplo, no apto para construir. El refuerzo dibujado no incluye ganchos, traslapos ni anclajes; losas y cimentación no están diseñadas."
+      resumen={(listo) => (
+        <>
+          <p className="font-semibold text-concrete-50">Este edificio lo diseñó el motor</p>
+          <p className="mt-1 text-sm leading-relaxed text-concrete-400">
+            Ejemplo de {EDIFICIO.columnas.length} pisos y {nf(EDIFICIO.cantidades.area_m2)} m² en Barranquilla, suelo {e.perfil_suelo}, con
+            sismo y viento de {nf(e.viento.v_m_s)} m/s. Vigas y columnas suman {nf(EDIFICIO.cantidades.concreto_m3)} m³ de concreto
+            y {nf(EDIFICIO.cantidades.acero_kg / 1000, 1)} t de acero.{" "}
+            {listo ? "Gíralo, o toca una viga o columna para ver su refuerzo." : "Elige un piso para ver su refuerzo."}{" "}
+            <Link href="/edificio" className={clsx("font-medium text-navy-600 underline underline-offset-2 hover:text-navy-700", foco)}>
+              Diseña el tuyo
+            </Link>
+          </p>
+        </>
+      )}
+    />
   );
 }

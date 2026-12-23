@@ -33,12 +33,12 @@ DE_COLUMNA = {"Cortante": "Cortante"}
 DE_VIGA = {"Flexión superior": "Flexión en el apoyo", "Flexión inferior": "Flexión en el vano", "Cortante": "Cortante"}
 
 
-def _motores():
+def _contrato():
     ruta = str(RAIZ / "packages" / "orquestador")
     if ruta not in sys.path:
         sys.path.insert(0, ruta)
-    from src import contrato_edificio_3d, diseno_edificio_3d
-    return contrato_edificio_3d, diseno_edificio_3d
+    from src import contrato_edificio_3d
+    return contrato_edificio_3d
 
 
 def _r(x: float, n: int = 3) -> float:
@@ -57,32 +57,17 @@ def _resistencia(verificaciones, cuales: dict[str, str]) -> list[dict]:
     return out
 
 
-def _desplazamientos(ce, de, solicitud) -> dict:
-    """Desplazamiento de cada nivel (centro de masa, mm) y giro medio de sus nudos (mrad), con las fuerzas de deriva: el
-    cortante sísmico sin dividir por R (A.6.2.1), más la torsión accidental."""
-    p = solicitud.proyecto()
-    m = de.construir_modelo(p)
-    sis = de.analisis_sismico(p, m)
-    valor = ce.disenar_edificio_3d_contrato(solicitud).valor
-    casos = de._s3._casos(m.pisos, sis["x"]["Fs_deriva_kn"], sis["y"]["Fs_deriva_kn"], valor.deriva.Ax)
-    por_nivel = len(m.xs) * len(m.ys)
-    out = {}
-    for nombre, _direccion, caso in casos:
-        if nombre not in ("Ex+e", "Ey+e"):
-            continue
-        r = m.portico.resolver(caso)
-        niveles = [{"ux": 0.0, "uy": 0.0, "rz": 0.0, "dux": 0.0, "duy": 0.0}]
-        for nv in range(1, len(p.alturas_piso_m) + 1):
-            ux, uy, rz = r.maestros[f"P{nv}"]
-            giros = r.u[nv * por_nivel:(nv + 1) * por_nivel]
-            niveles.append({"ux": _r(ux * 1e3), "uy": _r(uy * 1e3), "rz": _r(rz * 1e3, 4),
-                            "dux": _r(giros[:, 4].mean() * 1e3), "duy": _r(-giros[:, 3].mean() * 1e3)})
-        out[nombre[1]] = niveles
-    return {"centros": [[_r(x), _r(y)] for x, y in m.cm], "casos": out}
+def _nivel(n) -> dict:
+    return {"ux": _r(n.ux), "uy": _r(n.uy), "rz": _r(n.rz, 4), "dux": _r(n.dux), "duy": _r(n.duy)}
+
+
+def _desplazamientos(d) -> dict:
+    return {"centros": [[_r(x), _r(y)] for x, y in d.centros],
+            "casos": {k: [_nivel(n) for n in getattr(d.casos, k)] for k in ("x", "y")}}
 
 
 def generar() -> dict:
-    ce, de = _motores()
+    ce = _contrato()
     s = ce.SolicitudDisenoEdificio3D(**SOLICITUD)
     r = ce.disenar_edificio_3d_contrato(s)
     v = r.valor
@@ -106,7 +91,7 @@ def generar() -> dict:
                       "barra": d.barra, "estribo": d.estribo, "s_extremos": _r(d.s_confinamiento_mm, 0),
                       "s_centro": _r(d.s_centro_mm, 0), "verificaciones": checks, "comprobadas": len(d.verificaciones),
                       "u": max(k["u"] for k in checks)})
-    despl = _desplazamientos(ce, de, s)
+    despl = _desplazamientos(v.desplazamientos)
     q = v.cantidades
     return {
         "_nota": "Generado por scripts/web/edificio_portada.py con el motor; no editar a mano.",
