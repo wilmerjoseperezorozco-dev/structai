@@ -69,8 +69,18 @@ CTX="$(mktemp -d)"
 command -v cygpath >/dev/null 2>&1 && CTX_DOCKER="$(cygpath -m "$CTX")" || CTX_DOCKER="$CTX"
 PY="$PY" bash infra/aws/contexto_build.sh "$CTX" || { rm -rf "$CTX"; exit 1; }
 # Lambda no acepta índices OCI: sin atestaciones (provenance/SBOM) buildx sube un manifiesto simple (2026-12-09).
-docker build -q --platform linux/amd64 --provenance=false --sbom=false \
-  -f "$CTX_DOCKER/apps/api/Dockerfile.lambda" -t "$REPO_ECR:$SHA" "$CTX_DOCKER" >/dev/null || { rm -rf "$CTX"; exit 1; }
+# Los registros públicos limitan las descargas anónimas por IP y las máquinas de GitHub la comparten (2026-12-23):
+# solo ese rechazo se reintenta; cualquier otro error detiene el despliegue de inmediato.
+LOG_BUILD="$(mktemp)"
+for intento in 1 2 3 4; do
+  if docker build -q --platform linux/amd64 --provenance=false --sbom=false \
+    -f "$CTX_DOCKER/apps/api/Dockerfile.lambda" -t "$REPO_ECR:$SHA" "$CTX_DOCKER" >/dev/null 2>"$LOG_BUILD"; then break; fi
+  cat "$LOG_BUILD" >&2
+  if [ "$intento" = 4 ] || ! grep -qiE 'toomanyrequests|429 Too Many Requests' "$LOG_BUILD"; then rm -rf "$CTX" "$LOG_BUILD"; exit 1; fi
+  echo "  el registro público limitó la descarga; intento $((intento + 1)) de 4 en $((intento * 60)) s"
+  sleep $((intento * 60))
+done
+rm -f "$LOG_BUILD"
 rm -rf "$CTX"
 
 # Verificación de una URL. Sale 1 si algo falla; imprime solo códigos y el estado del índice, nunca secretos.
