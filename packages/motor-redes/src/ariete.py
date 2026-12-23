@@ -1,9 +1,9 @@
 """Golpe de ariete por el método de las características (MOC), tubería simple con embalse aguas arriba y válvula aguas abajo.
 
 Ecuaciones (Wylie y Streeter; Chaudhry), con B = a/(g·A) y R = f·Δx/(2g·D·A²):
-    C+:  H_P = C_P − B·Q_P,   C_P = H_{i−1} + B·Q_{i−1} − R·Q_{i−1}·|Q_{i−1}|
-    C−:  H_P = C_M + B·Q_P,   C_M = H_{i+1} − B·Q_{i+1} + R·Q_{i+1}·|Q_{i+1}|
-Malla con Courant = 1 (Δt = Δx/a). Fricción de Darcy-Weisbach cuasi-permanente concentrada al inicio del tramo (primer orden).
+    C+:  H_P = C_P − B_P·Q_P,   C_P = H_{i−1} + B·Q_{i−1},   B_P = B + R·|Q_{i−1}|
+    C−:  H_P = C_M + B_M·Q_P,   C_M = H_{i+1} − B·Q_{i+1},   B_M = B + R·|Q_{i+1}|
+Malla con Courant = 1 (Δt = Δx/a). Fricción de Darcy-Weisbach cuasi-permanente, integrada en el tramo como R·Q_P·|Q_A| (estable).
 Válvula: Q_P = τ(t)·Q0·√(H_P/H0v), cierre lineal τ = 1 − t/Tc. No se modela separación de columna: ante cavitación se avisa y los
 resultados posteriores a ella dejan de ser válidos."""
 import math
@@ -106,16 +106,19 @@ def simular_ariete(*, longitud_m: float, diametro_m: float, celeridad_ms: float,
     for k in range(1, pasos + 1):
         t = k * dt
         tau = max(0.0, 1.0 - t / t_cierre_s) if t_cierre_s > 0 else 0.0
-        cp = h[:-1] + b * q[:-1] - r * q[:-1] * np.abs(q[:-1])          # llega por C+ a los nodos 1..n
-        cm = h[1:] - b * q[1:] + r * q[1:] * np.abs(q[1:])              # llega por C− a los nodos 0..n−1
+        # Fricción semiimplícita r·Q_P·|Q_A| (#1357): con r·Q|Q| explícita el pico quedaba hasta 7 % corto en líneas largas y
+        # delgadas (50 tramos) y el cálculo divergía cuando la pérdida por tramo se acerca a la sobrepresión de Joukowsky.
+        cp = h[:-1] + b * q[:-1]                                        # llega por C+ a los nodos 1..n: H = cp − bp·Q
+        cm = h[1:] - b * q[1:]                                          # llega por C− a los nodos 0..n−1: H = cm + bm·Q
+        bp, bm = b + r * np.abs(q[:-1]), b + r * np.abs(q[1:])
         h_n, q_n = np.empty_like(h), np.empty_like(q)
-        h_n[1:-1] = 0.5 * (cp[:-1] + cm[1:])
-        q_n[1:-1] = (cp[:-1] - cm[1:]) / (2.0 * b)
+        q_n[1:-1] = (cp[:-1] - cm[1:]) / (bp[:-1] + bm[1:])
+        h_n[1:-1] = cp[:-1] - bp[:-1] * q_n[1:-1]
         h_n[0] = carga_embalse_m                                        # embalse de nivel constante
-        q_n[0] = (carga_embalse_m - cm[0]) / b
+        q_n[0] = (carga_embalse_m - cm[0]) / bm[0]
         c_v = tau * tau * cv                                            # válvula: Q² = (τ²·Cv)·H
-        q_n[-1] = 0.5 * (-b * c_v + math.sqrt((b * c_v) ** 2 + 4.0 * c_v * cp[-1])) if c_v > 0 else 0.0
-        h_n[-1] = cp[-1] - b * q_n[-1]
+        q_n[-1] = 0.5 * (-bp[-1] * c_v + math.sqrt((bp[-1] * c_v) ** 2 + 4.0 * c_v * max(cp[-1], 0.0))) if c_v > 0 else 0.0
+        h_n[-1] = cp[-1] - bp[-1] * q_n[-1]
         h, q = h_n, q_n
         if not (math.isfinite(float(h[-1])) and math.isfinite(float(q[-1]))):
             raise ValueError("el cálculo del transitorio divergió (resultado no finito)")

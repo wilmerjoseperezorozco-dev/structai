@@ -4,11 +4,16 @@ Para cada periodo se integra ü + 2ξωn·u̇ + ωn²·u = −ag(t) con la soluc
 muestras (recurrencia por interpolación de la excitación, coeficientes A–D y A′–D′). Sd = max|u|, PSv = ωn·Sd y
 PSa = ωn²·Sd. Verificación independiente (#1245): en tres periodos (el del máximo de PSa, el menor y el mayor) se
 repite la integración con Runge–Kutta 4 de paso fino y se compara Sd; si no cierra, el motor se abstiene.
+
+El máximo se busca también entre muestras (#1357), en instantes separados a lo sumo T/100: con solo las muestras del
+registro, en periodos cortos se perdía hasta el 15 % del pico (registro a 0,02 s).
 """
 from __future__ import annotations
 
 import math
 from typing import List, Optional
+
+import numpy as np
 
 from .schemas import Verificacion
 from .schemas_f2 import (G_ESTANDAR, EspectroNSR10, PeriodosNSR10, PuntoEspectral, SolicitudEspectro,
@@ -17,6 +22,12 @@ from .un_gdl import rk4
 
 TOL_REL = 1e-4
 PASOS_RK4_POR_PERIODO = 200
+PUNTOS_POR_PERIODO = 100   # instantes en que se busca el máximo: el error del pico queda por debajo de 0,05 %
+
+
+def subdivisiones(dt: float, periodo: float, por_periodo: int = PUNTOS_POR_PERIODO) -> int:
+    """Partes en que se divide cada intervalo del registro para no saltarse el pico."""
+    return max(1, math.ceil(dt * por_periodo / periodo - 1e-9))
 
 
 def _coeficientes(w: float, xi: float, dt: float):
@@ -42,19 +53,30 @@ def sd_exacto(ag: List[float], dt: float, periodo: float, xi: float) -> float:
     w = 2 * math.pi / periodo
     A, B, C, D, A1, B1, C1, D1 = _coeficientes(w, xi, dt)
     u = v = 0.0
-    umax = 0.0
     p = [-a for a in ag]
+    us, vs = [0.0], [0.0]
     for i in range(len(p) - 1):
         u, v = A * u + B * v + C * p[i] + D * p[i + 1], A1 * u + B1 * v + C1 * p[i] + D1 * p[i + 1]
-        if abs(u) > umax:
-            umax = abs(u)
+        us.append(u)
+        vs.append(v)
+    ua, va, pa = np.array(us), np.array(vs), np.array(p)
+    umax = float(np.max(np.abs(ua)))
+    sub = subdivisiones(dt, periodo)
+    for j in range(1, sub):                 # misma solución exacta, evaluada dentro de cada intervalo
+        A, B, C, D, *_ = _coeficientes(w, xi, dt * j / sub)
+        pj = pa[:-1] + (pa[1:] - pa[:-1]) * (j / sub)
+        umax = max(umax, float(np.max(np.abs(A * ua[:-1] + B * va[:-1] + C * pa[:-1] + D * pj))))
     return umax
 
 
 def sd_rk4(ag: List[float], dt: float, periodo: float, xi: float) -> float:
     w = 2 * math.pi / periodo
-    ts = [i * dt for i in range(len(ag))]
-    carga = lambda t, i: -(ag[i] + (ag[i + 1] - ag[i]) * (t - ts[i]) / dt)  # noqa: E731
+    sub = subdivisiones(dt, periodo)
+    ts = [i * dt / sub for i in range((len(ag) - 1) * sub + 1)]
+
+    def carga(t, i):
+        j = i // sub
+        return -(ag[j] + (ag[j + 1] - ag[j]) * (t - j * dt) / dt)
     out, _ = rk4(1.0, 2 * xi * w, w * w, carga, ts, 0.0, 0.0, [0.0] * len(ts), periodo / PASOS_RK4_POR_PERIODO)
     return max(abs(x[1]) for x in out)
 
@@ -118,7 +140,7 @@ def espectro(s: SolicitudEspectro) -> ValorEspectro:
         f"Registro: {len(ag)} muestras cada {dt:g} s ({(len(ag) - 1) * dt:g} s), fuente «{ac.fuente}»; PGA = {pga:.4g} m/s² "
         f"= {pga / G_ESTANDAR:.4g} g",
         f"Para cada T: ωn = 2π/T, ü + 2ξωn·u̇ + ωn²·u = −ag(t) con ξ = {xi:g}, resuelto exacto entre muestras",
-        "Sd = max|u|; PSv = ωn·Sd; PSa = ωn²·Sd",
+        "Sd = max|u|, buscado también entre muestras cada T/100 o menos; PSv = ωn·Sd; PSa = ωn²·Sd",
         f"PSa máxima {puntos[jmax].psa_m_s2 / G_ESTANDAR:.4g} g en T = {puntos[jmax].periodo_s:g} s",
     ]
     if per:

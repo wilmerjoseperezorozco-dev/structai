@@ -53,7 +53,7 @@
    "endpoints": 10,
    "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 157,
+   "pruebas": 160,
    "despliegue_verificado": false,
    "limites": [
     "Cargas tributarias: solo gravitacionales (B.2.4-1 y B.2.4-2), losa con D y L uniformes, paneles con líneas a 45°; en dos direcciones quien llama elige uniforme de igual carga total (subestima el momento de tramo) o de igual momento (sobrestima reacciones).",
@@ -296,7 +296,7 @@
    "endpoints": 4,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 116,
+   "pruebas": 117,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -448,7 +448,7 @@
    "endpoints": 7,
    "endpoints_con_salida_declarada": 7,
    "contrato_uniforme": true,
-   "pruebas": 38,
+   "pruebas": 42,
    "despliegue_verificado": false,
    "limites": [
     "Sistema lineal elástico de 1 GDL con amortiguamiento viscoso; m, k y ξ los declara quien llama.",

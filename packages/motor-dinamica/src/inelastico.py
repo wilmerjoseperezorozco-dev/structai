@@ -49,6 +49,7 @@ def _newmark_np(m, c, k, alfa, fy, ag, dt, sub):
     t_hist, u_hist, f_hist = [0.0], [0.0], [0.0]
     ek = ed = es = ei = 0.0
     incursiones, en_fluencia = 0, False
+    umax = 0.0                                   # en todos los pasos, no solo en las muestras (#1357)
     n = (len(ag) - 1) * sub
     for i in range(1, n + 1):
         t = i * h
@@ -75,10 +76,11 @@ def _newmark_np(m, c, k, alfa, fy, ag, dt, sub):
             incursiones += 1
         en_fluencia = fluye
         u, v, a, f = x, vn, an, fx
+        umax = max(umax, abs(u))
         if i % sub == 0:
             t_hist.append(t); u_hist.append(u); f_hist.append(f)
     ek = 0.5 * m * v * v
-    return t_hist, u_hist, f_hist, (ei, ek, ed, es), incursiones
+    return t_hist, u_hist, f_hist, (ei, ek, ed, es), incursiones, umax
 
 
 def _diferencia_central(m, c, k, alfa, fy, ag, dt, h) -> float:
@@ -121,8 +123,7 @@ def elastoplastico(s: SolicitudElastoplastico) -> ValorElastoplastico:
     if (len(ag) - 1) * dt / sub_ref > PASOS_MAX:
         raise ValueError("Registro demasiado largo para este periodo: la verificación pasaría de "
                          f"{PASOS_MAX} pasos")
-    th, uh, fh, (ei, ek, ed, es), inc = _newmark_np(m, c, k, alfa, fy, ag, dt, sub)
-    umax = max(abs(x) for x in uh)
+    th, uh, fh, (ei, ek, ed, es), inc, umax = _newmark_np(m, c, k, alfa, fy, ag, dt, sub)
     # Energía histerética: la de deformación menos la recuperable al final (con la rigidez elástica de descarga).
     eh = es - fh[-1] ** 2 / (2 * k)
     escala_e = max(abs(ei), ek + ed + abs(es), 1e-300)

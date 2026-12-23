@@ -14,7 +14,7 @@ from typing import List
 
 import numpy as np
 
-from .espectro import _coeficientes, sa_nsr10
+from .espectro import _coeficientes, sa_nsr10, subdivisiones
 from .schemas import Verificacion
 from .schemas_f2 import G_ESTANDAR
 from .schemas_f3 import (PUNTOS_HISTORIA_MAX, Modo, PuntoHistoriaEdificio, RespuestaEspectral,
@@ -23,6 +23,7 @@ from .schemas_f3 import (PUNTOS_HISTORIA_MAX, Modo, PuntoHistoriaEdificio, Respu
 TOL_MODOS = 1e-8
 TOL_TIEMPO = 5e-3
 PASOS_DIRECTA_MAX = 300_000
+PUNTOS_POR_PERIODO_MAX = 50   # búsqueda del máximo: el pico del modo más rígido queda con error menor que 0,2 %
 
 
 def matrices(masas: List[float], rigideces: List[float]):
@@ -54,14 +55,32 @@ def rho_cqc(w: np.ndarray, z: float) -> np.ndarray:
     return 8 * z ** 2 * (1 + r) * r ** 1.5 / ((1 - r ** 2) ** 2 + 4 * z ** 2 * r * (1 + r) ** 2)
 
 
-def _historia_modal(ag: List[float], dt: float, w: float, xi: float) -> np.ndarray:
+def _historia_modal(ag: List[float], dt: float, w: float, xi: float):
+    """D(t) y Ḋ(t) del modo en cada muestra del registro, exactos para excitación lineal entre muestras."""
     A, B, C, D, A1, B1, C1, D1 = _coeficientes(w, xi, dt)
-    u = np.zeros(len(ag))
+    u, v = np.zeros(len(ag)), np.zeros(len(ag))
     uu = vv = 0.0
     for i in range(len(ag) - 1):
         uu, vv = A * uu + B * vv - C * ag[i] - D * ag[i + 1], A1 * uu + B1 * vv - C1 * ag[i] - D1 * ag[i + 1]
-        u[i + 1] = uu
-    return u
+        u[i + 1], v[i + 1] = uu, vv
+    return u, v
+
+
+def _maximos(phi_l, w, xi, ag: List[float], dt: float, D: np.ndarray, V: np.ndarray):
+    """Máximos de |u| y |deriva| por piso, buscados también entre muestras cada T/50 o menos del modo más rígido (#1357)."""
+    sub = subdivisiones(dt, 2 * math.pi / float(w.max()), PUNTOS_POR_PERIODO_MAX)
+    a = np.asarray(ag)
+    umax = dmax = np.zeros(phi_l.shape[0])
+    for j in range(1, sub + 1):
+        aj = a[:-1] + (a[1:] - a[:-1]) * (j / sub)
+        Q = np.empty((len(w), len(a) - 1))
+        for n, wn in enumerate(w):
+            c = _coeficientes(float(wn), xi, dt * j / sub)
+            Q[n] = c[0] * D[n, :-1] + c[1] * V[n, :-1] - c[2] * a[:-1] - c[3] * aj
+        U = phi_l @ Q
+        umax = np.maximum(umax, np.max(np.abs(U), axis=1))
+        dmax = np.maximum(dmax, np.max(np.abs(np.vstack([U[0], np.diff(U, axis=0)])), axis=1))
+    return umax, dmax
 
 
 def _directa(M, K, C, ag: List[float], dt: float, sub: int) -> np.ndarray:
@@ -142,7 +161,8 @@ def edificio(s: SolicitudEdificioCortante) -> ValorEdificioCortante:
     if s.acelerograma is not None:
         ag = s.acelerograma.en_m_s2()
         dt = s.acelerograma.paso_s
-        Q = np.array([_historia_modal(ag, dt, float(wj), xi) for wj in w])     # D_n(t), modo × muestra
+        hist = [_historia_modal(ag, dt, float(wj), xi) for wj in w]
+        Q, Qv = np.array([h[0] for h in hist]), np.array([h[1] for h in hist])   # D_n(t) y su derivada, modo × muestra
         Umod = (phi * L[None, :]) @ Q                                            # piso × muestra
         tmin = 2 * math.pi / float(w.max())
         sub = max(1, math.ceil(dt / (tmin / 200)))
@@ -157,20 +177,20 @@ def edificio(s: SolicitudEdificioCortante) -> ValorEdificioCortante:
         if res_t > TOL_TIEMPO:
             raise ValueError(f"Abstención: la superposición modal no coincide con la integración directa del sistema "
                              f"acoplado (diferencia relativa {res_t:g}, tolerancia {TOL_TIEMPO:g})")
-        deriva = np.vstack([Umod[0], np.diff(Umod, axis=0)])
         vb = rig[0] * Umod[0]
         paso_h = max(1, math.ceil(len(ag) / PUNTOS_HISTORIA_MAX))
         idx = list(range(0, len(ag), paso_h))
-        dmax = np.max(np.abs(deriva), axis=1)
+        umax, dmax = _maximos(phi * L[None, :], w, xi, ag, dt, Q, Qv)
         tiempo = RespuestaTiempo(
             historia=[PuntoHistoriaEdificio(t_s=i * dt, desplazamiento_techo_m=float(Umod[-1, i]),
                                             cortante_basal_n=float(vb[i])) for i in idx],
-            desplazamiento_max_m=[float(x) for x in np.max(np.abs(Umod), axis=1)],
+            desplazamiento_max_m=[float(x) for x in umax],
             deriva_max_m=[float(x) for x in dmax],
             deriva_relativa_max=([float(d / h) for d, h in zip(dmax, s.alturas_entrepiso_m)]
                                  if s.alturas_entrepiso_m else None),
-            cortante_basal_max_n=float(np.max(np.abs(vb))), error_integracion_directa=res_t)
-        pasos.append(f"Tiempo: q̈n + 2ξωn·q̇n + ωn²·qn = −Γn·ag, exacto entre muestras; u = Σ φn·qn; Vb = k1·u1 "
+            cortante_basal_max_n=float(rig[0] * dmax[0]), error_integracion_directa=res_t)
+        pasos.append(f"Tiempo: q̈n + 2ξωn·q̇n + ωn²·qn = −Γn·ag, exacto entre muestras; u = Σ φn·qn; Vb = k1·u1; "
+                     "los máximos se buscan también entre muestras "
                      f"(máximo {tiempo.cortante_basal_max_n:.6g} N)")
     pasos.append(f"Verificación: modos (residuo {residuo:.2g})"
                  + (f"; superposición modal contra Newmark acoplado con {pasos_dir} pasos (diferencia {res_t:.2g})"
