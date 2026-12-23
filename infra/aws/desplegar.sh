@@ -51,6 +51,9 @@ if [ "${SIN_INDICE_RAG:-}" = "1" ]; then
   export SIN_INDICE_RAG
 else
   [ -f "$ENV_API" ] || { echo "No existe ENV_API=$ENV_API (hace falta para leer Supabase)."; exit 1; }
+  # Máquina nueva: se parte del índice que ya corre en producción y solo se lee Supabase si la huella de la base cambió.
+  [ -f "$INDICE" ] || "$PY" infra/aws/indice_desde_ecr.py "$(dirname "$INDICE")" \
+    || echo "  sin índice previo: se descargan las tablas de Supabase"
   "$PY" scripts/rag/construir_indice_local.py --si-cambio --env "$ENV_API" \
     || { echo "No se pudo construir el índice RAG local (SIN_INDICE_RAG=1 para omitirlo)."; exit 1; }
   "$PY" - "$INDICE" <<'PY' || { echo "El índice no pasó la verificación sha256: no se despliega."; exit 1; }

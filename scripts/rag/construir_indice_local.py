@@ -7,8 +7,9 @@
 * Escribe ``apps/api/datos_indice/indice_rag.npz`` + ``.manifiesto.json`` (sha256). La carpeta está en .gitignore (el
   texto de las normas no va a un repositorio público) pero NO en .dockerignore: viaja en la imagen y el
   arranque en frío de Lambda la lee del disco, sin egress de Supabase.
-* ``--si-cambio``: descarga las tablas y compara el hash de lo que forma el índice (texto, metadatos, embedding y
-  normas_registro, #1061) con el del manifiesto; si coincide, deja el índice y su sha256 como estaban. Lo usa
+* ``--si-cambio``: pide a la base la huella de lo que forma el índice (texto, metadatos, embedding y normas_registro,
+  #1061; función huella_indice_rag). Si es la del manifiesto no descarga nada; si solo cambió el analizador, rehace el
+  índice léxico sin red. Sin la función o sin huella guardada, descarga las tablas y compara su hash. Lo usa
   infra/aws/desplegar.sh antes de construir la imagen. La huella barata (conteo + último created_at) no basta: las
   correcciones in situ (UPDATE por id) no cambian ni el conteo ni created_at.
 * La clave se lee del .env y nunca se imprime.
@@ -20,6 +21,7 @@ import hashlib
 import json
 import os
 import sys
+from importlib.metadata import version
 from pathlib import Path
 
 import httpx
@@ -72,6 +74,35 @@ def huella(cli, url) -> dict:
     return h
 
 
+def huella_bd(cli, url) -> dict | None:
+    """Huella del contenido calculada dentro de la base, sin descargarlo. None si la base no la da: se leen las tablas."""
+    h = {}
+    for t in [t for t, *_ in TABLAS.values()] + ["normas_registro"]:
+        r = cli.post(f"{url}/rest/v1/rpc/huella_indice_rag", json={"p_tabla": t})
+        d = r.json() if r.status_code == 200 else None
+        if not (isinstance(d, dict) and d.get("md5")):
+            print(f"  la base no dio la huella de {t} (HTTP {r.status_code}): se leen las tablas", flush=True)
+            return None
+        h[t] = d
+    return h
+
+
+def codigo() -> str:
+    """Identifica el analizador léxico: con otro, los mismos datos dan otro índice."""
+    fuente = (RAIZ / "packages" / "construdata" / "indice_local.py").read_text(encoding="utf-8")
+    return hashlib.sha256(f"{version('snowballstemmer')}\n{fuente}".encode("utf-8")).hexdigest()
+
+
+def _manifiesto_util(destino: Path) -> dict:
+    """El manifiesto, o {} si falta, es de otra versión o el archivo no es el suyo."""
+    ruta = destino.with_suffix(".manifiesto.json")
+    if not (destino.exists() and ruta.exists()):
+        return {}
+    m = json.loads(ruta.read_text(encoding="utf-8"))
+    propio = hashlib.sha256(destino.read_bytes()).hexdigest() == m.get("sha256")
+    return m if propio and m.get("version_huella") == VERSION_HUELLA else {}
+
+
 def _leer(cli, url, tabla, columnas) -> list[dict]:
     filas, ini = [], 0
     while True:
@@ -96,17 +127,17 @@ def hash_datos(filas: list[dict], normas: dict) -> str:
     return h.hexdigest()
 
 
-def al_dia(man_ruta: Path, destino: Path, hd: str) -> bool:
-    if not (destino.exists() and man_ruta.exists()):
-        return False
-    m = json.loads(man_ruta.read_text(encoding="utf-8"))
-    return m.get("version_huella") == VERSION_HUELLA and m.get("hash_datos") == hd
-
-
 def construir(archivo_env: Path, destino: Path, si_cambio: bool) -> dict | None:
     cli, url = _cliente(archivo_env)
+    previo = _manifiesto_util(destino) if si_cambio else {}
+    hb = huella_bd(cli, url)
+    if hb and previo.get("huella_bd") == hb:
+        if previo.get("codigo") == codigo():
+            print("Índice local al día según la huella de la base: no se descargó nada.")
+            return None
+        print("Los datos no cambiaron, el analizador sí: se rehace el índice léxico sin descargar.")
+        return rehacer_sin_red(destino)
     h = huella(cli, url)
-    man_ruta = destino.with_suffix(".manifiesto.json")
     filas = []
     for corpus, (tabla, c_norma, c_cont, con_motor, con_nid) in TABLAS.items():
         cols = ["id", c_norma, "seccion", c_cont, "embedding"] + (["motor"] if con_motor else []) + (["norma_id"] if con_nid else [])
@@ -122,11 +153,16 @@ def construir(archivo_env: Path, destino: Path, si_cambio: bool) -> dict | None:
     normas = {n["id"]: {k: n.get(k) for k in ("nombre_completo", "estado_vigencia", "derogada_por", "alcance_derogacion")}
               for n in _leer(cli, url, "normas_registro", "id,nombre_completo,estado_vigencia,derogada_por,alcance_derogacion")}
     hd = hash_datos(filas, normas)
-    if si_cambio and al_dia(man_ruta, destino, hd):
+    # Solo se guarda si nada cambió mientras se leía: si no, la próxima vez se daría por bueno un índice a medias.
+    extra = {"huella_supabase": h, "hash_datos": hd, "version_huella": VERSION_HUELLA, "codigo": codigo()}
+    if hb and huella_bd(cli, url) == hb:
+        extra["huella_bd"] = hb
+    if previo.get("hash_datos") == hd and previo.get("codigo") == extra["codigo"]:
+        destino.with_suffix(".manifiesto.json").write_text(json.dumps({**previo, **extra}, indent=2, ensure_ascii=False),
+                                                           encoding="utf-8")
         print(f"Índice local al día: mismo contenido que la instantánea (hash_datos {hd[:12]}).")
         return None
-    man = construir_archivo(filas, normas, destino, {"huella_supabase": h, "hash_datos": hd,
-                                                     "version_huella": VERSION_HUELLA})
+    man = construir_archivo(filas, normas, destino, extra)
     print(json.dumps({k: man[k] for k in ("filas_por_corpus", "lexemas", "bytes", "sha256", "hash_datos")}, indent=2,
                      ensure_ascii=False))
     return man
@@ -141,8 +177,8 @@ def rehacer_sin_red(destino: Path) -> dict:
               "embedding": idx.emb[i] if idx.tiene_emb[i] else None} for i in range(idx.n)]
     # mismo contenido: se conservan la huella y el hash de datos (solo cambia el índice léxico derivado)
     man = construir_archivo(filas, idx.normas_registro, destino,
-                            {k: idx.manifiesto[k] for k in ("huella_supabase", "hash_datos", "version_huella")
-                             if k in idx.manifiesto})
+                            {k: idx.manifiesto[k] for k in ("huella_supabase", "hash_datos", "version_huella", "huella_bd")
+                             if k in idx.manifiesto} | {"codigo": codigo()})
     print(json.dumps({k: man[k] for k in ("filas_por_corpus", "lexemas", "bytes", "sha256")}, indent=2, ensure_ascii=False))
     return man
 

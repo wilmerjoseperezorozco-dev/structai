@@ -340,6 +340,8 @@ def falso(monkeypatch, tmp_path):
                                  "derogada_por": None, "alcance_derogacion": None}]
     monkeypatch.setattr(cil, "_cliente", lambda env: (None, "http://x"))
     monkeypatch.setattr(cil, "huella", lambda cli, url: {t: {"filas": len(datos[t]), "ultimo": "2026-12-15"} for t, *_ in cil.TABLAS.values()})
+    # Huella de mentira que cambia con el contenido, como la de la base
+    monkeypatch.setattr(cil, "huella_bd", lambda cli, url: {t: {"md5": json.dumps(f)} for t, f in datos.items()})
     monkeypatch.setattr(cil, "_leer", lambda cli, url, tabla, cols: [
         {k: v for k, v in d.items() if k in cols.split(",")} for d in datos[tabla]])
     return cil, datos, tmp_path / "indice_rag.npz"
@@ -388,3 +390,70 @@ def test_manifiesto_de_otra_version_no_se_da_por_al_dia(falso):
     m.pop("version_huella")
     man.write_text(json.dumps(m), encoding="utf-8")
     assert cil.construir(Path("x"), destino, si_cambio=True) is not None
+
+
+# ── Huella de la base: sin cambios no se descarga nada (cupo de transferencia de Supabase, 2026-12-23) ─────────────────
+def _prohibir_lectura(monkeypatch, cil):
+    def leer(*a):
+        raise AssertionError("descargó una tabla")
+    monkeypatch.setattr(cil, "_leer", leer)
+
+
+def test_misma_huella_no_descarga(falso, monkeypatch):
+    cil, _, destino = falso
+    m1 = cil.construir(Path("x"), destino, si_cambio=True)
+    _prohibir_lectura(monkeypatch, cil)
+    assert cil.construir(Path("x"), destino, si_cambio=True) is None
+    assert "huella_bd" in m1
+
+
+def test_otro_analizador_rehace_el_indice_sin_descargar(falso, monkeypatch):
+    cil, _, destino = falso
+    m1 = cil.construir(Path("x"), destino, si_cambio=True)
+    _prohibir_lectura(monkeypatch, cil)
+    monkeypatch.setattr(cil, "codigo", lambda: "otro")
+    m2 = cil.construir(Path("x"), destino, si_cambio=True)
+    assert m2["codigo"] == "otro" and m2["huella_bd"] == m1["huella_bd"] and m2["hash_datos"] == m1["hash_datos"]
+    assert il.IndiceLocal.cargar(destino).contenidos == ["velocidad del viento región 6", "madera R0 tres"]
+
+
+def test_archivo_alterado_no_se_reutiliza(falso):
+    cil, _, destino = falso
+    cil.construir(Path("x"), destino, si_cambio=True)
+    destino.write_bytes(destino.read_bytes() + b"x")
+    assert cil.construir(Path("x"), destino, si_cambio=True) is not None
+
+
+def test_indice_anterior_sin_huella_la_adopta(falso):
+    """El primer despliegue parte de un índice sin huella: descarga una vez, conserva el sha y queda listo."""
+    cil, _, destino = falso
+    m1 = cil.construir(Path("x"), destino, si_cambio=True)
+    man = destino.with_suffix(".manifiesto.json")
+    man.write_text(json.dumps({k: v for k, v in m1.items() if k != "huella_bd"}), encoding="utf-8")
+    assert cil.construir(Path("x"), destino, si_cambio=True) is None
+    m2 = json.loads(man.read_text(encoding="utf-8"))
+    assert m2["sha256"] == m1["sha256"] and m2["huella_bd"] == m1["huella_bd"]
+
+
+def test_sin_la_funcion_se_leen_las_tablas(falso, monkeypatch):
+    cil, datos, destino = falso
+    monkeypatch.setattr(cil, "huella_bd", lambda cli, url: None)
+    m1 = cil.construir(Path("x"), destino, si_cambio=True)
+    assert "huella_bd" not in m1 and cil.construir(Path("x"), destino, si_cambio=True) is None
+    datos["nsr10_chunks"][0]["texto"] = "otro"
+    assert cil.construir(Path("x"), destino, si_cambio=True) is not None
+
+
+def test_cambio_durante_la_lectura_no_guarda_huella(falso, monkeypatch):
+    cil, _, destino = falso
+    huellas = iter([{"a": 1}, {"a": 2}])
+    monkeypatch.setattr(cil, "huella_bd", lambda cli, url: next(huellas))
+    assert "huella_bd" not in cil.construir(Path("x"), destino, si_cambio=True)
+
+
+@pytest.mark.servicio
+def test_la_base_da_la_huella_de_todas_las_tablas() -> None:
+    cil = _cil()
+    cli, url = cil._cliente(API_DIR / ".env")
+    h = cil.huella_bd(cli, url)
+    assert h and h["motor_chunks"]["filas"] > 1000 and len({v["md5"] for v in h.values()}) == 6

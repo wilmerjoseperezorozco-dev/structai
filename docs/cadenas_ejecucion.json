@@ -2,11 +2,11 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1085,
- "funciones": 5406,
+ "funciones": 5408,
  "resolucion": {
-  "externo": 1497,
+  "externo": 1500,
   "import": 547,
-  "local": 847,
+  "local": 849,
   "por_nombre": 196
  },
  "cadenas": [
@@ -19424,6 +19424,172 @@
    ]
   },
   {
+   "entrada": "scripts/rag/construir_indice_local.py",
+   "clase": "pipeline",
+   "familia": "scripts/rag",
+   "funcion": "scripts/rag/construir_indice_local.py::main",
+   "pasos": 15,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "ruta.write_bytes",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "packages/construdata/indice_local.py:579",
+     "norma": false
+    },
+    {
+     "paso": "ruta.with_suffix().write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "packages/construdata/indice_local.py:584",
+     "norma": false
+    },
+    {
+     "paso": "scripts/rag/construir_indice_local.py::_cliente",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "local",
+     "linea": "scripts/rag/construir_indice_local.py:131",
+     "norma": false
+    },
+    {
+     "paso": "scripts/rag/construir_indice_local.py::huella_bd",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "local",
+     "linea": "scripts/rag/construir_indice_local.py:133",
+     "norma": false
+    },
+    {
+     "paso": "ruta.write_bytes",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "packages/construdata/indice_local.py:579",
+     "norma": false
+    },
+    {
+     "paso": "ruta.with_suffix().write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "packages/construdata/indice_local.py:584",
+     "norma": false
+    },
+    {
+     "paso": "scripts/rag/construir_indice_local.py::_conteo",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "local",
+     "linea": "scripts/rag/construir_indice_local.py:71",
+     "norma": false
+    },
+    {
+     "paso": "scripts/rag/construir_indice_local.py::_ultimo",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "local",
+     "linea": "scripts/rag/construir_indice_local.py:71",
+     "norma": false
+    },
+    {
+     "paso": "scripts/rag/construir_indice_local.py::_conteo",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "local",
+     "linea": "scripts/rag/construir_indice_local.py:72",
+     "norma": false
+    },
+    {
+     "paso": "scripts/rag/construir_indice_local.py::_ultimo",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "local",
+     "linea": "scripts/rag/construir_indice_local.py:73",
+     "norma": false
+    },
+    {
+     "paso": "scripts/rag/construir_indice_local.py::_leer",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "local",
+     "linea": "scripts/rag/construir_indice_local.py:144",
+     "norma": false
+    },
+    {
+     "paso": "scripts/rag/construir_indice_local.py::huella_bd",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "local",
+     "linea": "scripts/rag/construir_indice_local.py:158",
+     "norma": false
+    },
+    {
+     "paso": "destino.with_suffix().write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/rag/construir_indice_local.py:161",
+     "norma": false
+    },
+    {
+     "paso": "ruta.write_bytes",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "packages/construdata/indice_local.py:579",
+     "norma": false
+    },
+    {
+     "paso": "ruta.with_suffix().write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "packages/construdata/indice_local.py:584",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/precios/agregados_canteras.py",
    "clase": "pipeline",
    "familia": "scripts/precios",
@@ -20225,122 +20391,6 @@
      ],
      "via": "externo",
      "linea": "scripts/evaluacion/fase2b_geologia_cauces.py:202",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/rag/construir_indice_local.py",
-   "clase": "pipeline",
-   "familia": "scripts/rag",
-   "funcion": "scripts/rag/construir_indice_local.py::main",
-   "pasos": 10,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "ruta.write_bytes",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "packages/construdata/indice_local.py:579",
-     "norma": false
-    },
-    {
-     "paso": "ruta.with_suffix().write_text",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "packages/construdata/indice_local.py:584",
-     "norma": false
-    },
-    {
-     "paso": "scripts/rag/construir_indice_local.py::_cliente",
-     "tipo": "red",
-     "tipos": [
-      "red"
-     ],
-     "via": "local",
-     "linea": "scripts/rag/construir_indice_local.py:107",
-     "norma": false
-    },
-    {
-     "paso": "scripts/rag/construir_indice_local.py::_conteo",
-     "tipo": "red",
-     "tipos": [
-      "red"
-     ],
-     "via": "local",
-     "linea": "scripts/rag/construir_indice_local.py:69",
-     "norma": false
-    },
-    {
-     "paso": "scripts/rag/construir_indice_local.py::_ultimo",
-     "tipo": "red",
-     "tipos": [
-      "red"
-     ],
-     "via": "local",
-     "linea": "scripts/rag/construir_indice_local.py:69",
-     "norma": false
-    },
-    {
-     "paso": "scripts/rag/construir_indice_local.py::_conteo",
-     "tipo": "red",
-     "tipos": [
-      "red"
-     ],
-     "via": "local",
-     "linea": "scripts/rag/construir_indice_local.py:70",
-     "norma": false
-    },
-    {
-     "paso": "scripts/rag/construir_indice_local.py::_ultimo",
-     "tipo": "red",
-     "tipos": [
-      "red"
-     ],
-     "via": "local",
-     "linea": "scripts/rag/construir_indice_local.py:71",
-     "norma": false
-    },
-    {
-     "paso": "scripts/rag/construir_indice_local.py::_leer",
-     "tipo": "red",
-     "tipos": [
-      "red"
-     ],
-     "via": "local",
-     "linea": "scripts/rag/construir_indice_local.py:113",
-     "norma": false
-    },
-    {
-     "paso": "ruta.write_bytes",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "packages/construdata/indice_local.py:579",
-     "norma": false
-    },
-    {
-     "paso": "ruta.with_suffix().write_text",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "packages/construdata/indice_local.py:584",
      "norma": false
     }
    ]

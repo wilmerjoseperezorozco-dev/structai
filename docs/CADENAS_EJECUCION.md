@@ -2,11 +2,11 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,085 módulos, 5,406 funciones (sin pruebas).
+- Código analizado: 1,085 módulos, 5,408 funciones (sin pruebas).
 - Puntos de entrada: 229 endpoints y 487 pipelines fuera de línea.
 - **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 145** (18 endpoints, 127 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1497, import 547, local 847, por_nombre 196 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1500, import 547, local 849, por_nombre 196 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
@@ -98,13 +98,13 @@ Con caché ya existente en la secuencia: 34 de 145.
 | `scripts/evaluacion/ragas_baseline_nsr10.py` | 26 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → _descomponer_pregunta[llm] → _recuperar_candidatos_normativa[bd] → … (+19) |
 | `scripts/excavacion/comparar_alternativas_sintetico.py` | 21 | con_efectos, dependiente_de_norma | factor_seguridad_requerido[motor] → angulo_maximo_con_fs[motor] → perfil_talud[motor] → costo_riesgo_geotecnico[motor] → intensidad_energetica[motor] → indice_eficiencia_geometrica[motor] → perfil_talud[motor] → … (+14) |
 | `scripts/ingesta/pot/medir_pot_barranquilla.py` | 17 | con_efectos, dependiente_de_norma, dependiente_de_datos | modelo.encode[embeddings] → ruta.write_bytes[efecto] → ruta.with_suffix().write_text[efecto] → modelo.encode[embeddings] → embed_query[cache] → search_knowledge[bd] → sb.rpc().execute[bd] → … (+10) |
+| `scripts/rag/construir_indice_local.py` | 15 | con_efectos, dependiente_de_datos | ruta.write_bytes[efecto] → ruta.with_suffix().write_text[efecto] → _cliente[red] → huella_bd[red] → ruta.write_bytes[efecto] → ruta.with_suffix().write_text[efecto] → _conteo[red] → … (+8) |
 | `scripts/precios/agregados_canteras.py` | 13 | con_efectos, dependiente_de_datos | httpx.Client[red] → client.get[red] → requests.get[red] → CACHE_ANM.write_text[efecto] → httpx.Client[red] → client.get[red] → httpx.Client[red] → … (+6) |
 | `scripts/ingesta/secop_sgr/perfil_secop_sgr.py` | 12 | con_efectos, dependiente_de_norma, dependiente_de_datos | embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → … (+5) |
 | `scripts/precios/geografia_precios_invias.py` | 12 | con_efectos, dependiente_de_datos | create_client[bd] → sb.table().select().range().execute[bd] → f.write_text[efecto] → sb.table().select().range().execute[bd] → f.write_text[efecto] → sb.table().select().range().execute[bd] → f.write_text[efecto] → … (+5) |
 | `scripts/presupuesto/clasificador_etapas.py` | 12 | con_efectos, dependiente_de_norma, dependiente_de_datos | create_client[bd] → sb.table().select().range().execute[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → embed_query[cache] → … (+5) |
 | `scripts/incendios/ejemplo_presupuesto.py` | 11 | con_efectos, dependiente_de_norma | desde_porticos[motor] → panos_entre_vigas[motor] → distribuir[motor] → trazar[motor] → optimizar[motor] → disenar[motor] → dimensionar_tanque[motor] → … (+4) |
 | `scripts/evaluacion/fase2b_geologia_cauces.py` | 10 | con_efectos, dependiente_de_datos | reconstruir_grupos[bd] → httpx.Client[red] → client.get[red] → resolver_departamento[red] → httpx.Client[red] → client.get[red] → resolver_departamento[red] → … (+3) |
-| `scripts/rag/construir_indice_local.py` | 10 | con_efectos, dependiente_de_datos | ruta.write_bytes[efecto] → ruta.with_suffix().write_text[efecto] → _cliente[red] → _conteo[red] → _ultimo[red] → _conteo[red] → _ultimo[red] → … (+3) |
 | `scripts/secop/extraer_obras_secop.py` | 10 | con_efectos, dependiente_de_datos | urllib.request.Request[red] → urllib.request.urlopen[red] → f.write_text[efecto] → urllib.request.Request[red] → urllib.request.urlopen[red] → urllib.request.Request[red] → urllib.request.urlopen[red] → … (+3) |
 | `scripts/evaluacion/fase2_elevacion_continua.py` | 9 | con_efectos, dependiente_de_datos | reconstruir_grupos[bd] → httpx.Client[red] → client.get[red] → resolver_departamento[red] → httpx.Client[red] → client.get[red] → resolver_departamento[red] → … (+2) |
 | `scripts/ingesta/ungrd_emergencias/cargar_ungrd_emergencias.py` | 9 | con_efectos, dependiente_de_datos | create_client[bd] → httpx.Client[red] → descargar_fuente[red] → _contar[bd] → sb.table().insert().execute[efecto] → _contar[bd] → sb.table().update().eq().execute[efecto] → … (+2) |
