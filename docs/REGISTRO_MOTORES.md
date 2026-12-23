@@ -27,7 +27,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `gerencia` | `motor-gerencia` | ? | ? | no | ? | 74 / 12 | sí | GET /gerencia/glosario, POST /gerencia/evm/snapshot, POST /gerencia/evm/portafolio, POST /gerencia/ml/riesgo, POST /gerencia/ml/forecast, POST /gerencia/ml/fecha-termino, POST /gerencia/ml/anomalias, POST /gerencia/ml/correlacion, POST /gerencia/programacion/cpm, GET /gerencia/programacion/festivos/{anio}, POST /gerencia/economia/tasas, POST /gerencia/economia/alternativas, POST /gerencia/economia/sensibilidad, POST /gerencia/economia/depreciacion, POST /gerencia/obra/flujo-caja, POST /gerencia/obra/recursos |
 | `incendios` | `motor-incendios` | ? | ? | sí | ? | 121 / 6 | sí | POST /incendios/hidraulica |
 | `licuacion` | `motor-licuacion` | ? | ? | sí | no | 74 / 8 | sí | POST /licuacion/spt |
-| `orquestador_api` | `orquestador` | ? | ? | sí | ? | 316 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto, POST /orquestador/edificio-3d/diseno, POST /orquestador/edificio-3d/cimentacion, POST /orquestador/portico-por-pisos, POST /orquestador/portico-punta-a-punta |
+| `orquestador_api` | `orquestador` | ? | ? | sí | ? | 318 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto, POST /orquestador/edificio-3d/diseno, POST /orquestador/edificio-3d/cimentacion, POST /orquestador/portico-por-pisos, POST /orquestador/portico-punta-a-punta |
 | `pilotes` | `motor-pilotes` | ? | ? | sí | ? | 76 / 5 | sí | POST /pilotes/capacidad, POST /pilotes/asentamiento |
 | `priorizacion` | `motor-priorizacion` | ? | ? | sí | ? | 44 / 0 | sí | POST /priorizacion/vivienda |
 | `proyecto` | `dag-proyecto` | ? | ? | sí | ? | 43 / 8 | sí | POST /proyecto/estructural |
