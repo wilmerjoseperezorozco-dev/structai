@@ -4195,6 +4195,30 @@
     "title": "CantidadesElemento",
     "type": "object"
    },
+   "CantidadesMuro": {
+    "additionalProperties": false,
+    "properties": {
+     "acero_kg_m": {
+      "title": "Acero Kg M",
+      "type": "number"
+     },
+     "concreto_m3_m": {
+      "title": "Concreto M3 M",
+      "type": "number"
+     },
+     "encofrado_m2_m": {
+      "title": "Encofrado M2 M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "concreto_m3_m",
+     "acero_kg_m",
+     "encofrado_m2_m"
+    ],
+    "title": "CantidadesMuro",
+    "type": "object"
+   },
    "CapaMulticapa": {
     "properties": {
      "cv_m2_dia": {
@@ -14076,6 +14100,85 @@
     "title": "GanchoUsuario",
     "type": "object"
    },
+   "GeometriaMuroOut": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_pantalla_m": {
+      "title": "Altura Pantalla M",
+      "type": "number"
+     },
+     "ancho_base_m": {
+      "title": "Ancho Base M",
+      "type": "number"
+     },
+     "contorno": {
+      "description": "Vértices [x, y] de la sección en m, desde la punta de la puntera",
+      "items": {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      "title": "Contorno",
+      "type": "array"
+     },
+     "dentellon_ancho_m": {
+      "title": "Dentellon Ancho M",
+      "type": "number"
+     },
+     "dentellon_profundidad_m": {
+      "description": "0 = sin dentellón",
+      "title": "Dentellon Profundidad M",
+      "type": "number"
+     },
+     "desnivel_m": {
+      "description": "Diferencia entre el terreno de atrás y el de adelante",
+      "title": "Desnivel M",
+      "type": "number"
+     },
+     "desplante_m": {
+      "description": "Terreno supuesto frente al muro sobre la cara inferior de la zapata",
+      "title": "Desplante M",
+      "type": "number"
+     },
+     "espesor_base_m": {
+      "title": "Espesor Base M",
+      "type": "number"
+     },
+     "espesor_corona_m": {
+      "title": "Espesor Corona M",
+      "type": "number"
+     },
+     "espesor_zapata_m": {
+      "title": "Espesor Zapata M",
+      "type": "number"
+     },
+     "puntera_m": {
+      "title": "Puntera M",
+      "type": "number"
+     },
+     "talon_m": {
+      "title": "Talon M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "altura_pantalla_m",
+     "espesor_zapata_m",
+     "ancho_base_m",
+     "puntera_m",
+     "talon_m",
+     "espesor_corona_m",
+     "espesor_base_m",
+     "dentellon_profundidad_m",
+     "dentellon_ancho_m",
+     "desplante_m",
+     "desnivel_m",
+     "contorno"
+    ],
+    "title": "GeometriaMuroOut",
+    "type": "object"
+   },
    "GiroNudo": {
     "additionalProperties": false,
     "properties": {
@@ -23499,6 +23602,76 @@
     "title": "RefuerzoLongitudinalRequest",
     "type": "object"
    },
+   "RefuerzoMuro": {
+    "additionalProperties": false,
+    "properties": {
+     "as_minimo_mm2_m": {
+      "title": "As Minimo Mm2 M",
+      "type": "number"
+     },
+     "as_provisto_mm2_m": {
+      "title": "As Provisto Mm2 M",
+      "type": "number"
+     },
+     "as_requerido_mm2_m": {
+      "title": "As Requerido Mm2 M",
+      "type": "number"
+     },
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "cara": {
+      "title": "Cara",
+      "type": "string"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "elemento": {
+      "enum": [
+       "pantalla",
+       "puntera",
+       "talon",
+       "dentellon"
+      ],
+      "title": "Elemento",
+      "type": "string"
+     },
+     "mu_knm_m": {
+      "title": "Mu Knm M",
+      "type": "number"
+     },
+     "phi_vc_kn_m": {
+      "title": "Phi Vc Kn M",
+      "type": "number"
+     },
+     "separacion_mm": {
+      "title": "Separacion Mm",
+      "type": "number"
+     },
+     "vu_kn_m": {
+      "title": "Vu Kn M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "elemento",
+     "cara",
+     "barra",
+     "separacion_mm",
+     "as_requerido_mm2_m",
+     "as_provisto_mm2_m",
+     "as_minimo_mm2_m",
+     "mu_knm_m",
+     "vu_kn_m",
+     "phi_vc_kn_m",
+     "cumple"
+    ],
+    "title": "RefuerzoMuro",
+    "type": "object"
+   },
    "RefuerzoNudos": {
     "additionalProperties": false,
     "properties": {
@@ -29931,6 +30104,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoMulticapa",
+    "type": "object"
+   },
+   "ResultadoMuro": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorMuro"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoMuro",
     "type": "object"
    },
    "ResultadoOrificio": {
@@ -41314,6 +41539,130 @@
     "title": "SolicitudMulticapa",
     "type": "object"
    },
+   "SolicitudMuro": {
+    "additionalProperties": false,
+    "properties": {
+     "a_max_g": {
+      "anyOf": [
+       {
+        "maximum": 0.6,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Aceleración máxima del terreno en g; null = sismo NO revisado (queda declarado)",
+      "title": "A Max G"
+     },
+     "altura_pantalla_m": {
+      "description": "Altura de la pantalla sobre la cara superior de la zapata",
+      "maximum": 8.0,
+      "minimum": 1.0,
+      "title": "Altura Pantalla M",
+      "type": "number"
+     },
+     "beta_deg": {
+      "default": 0.0,
+      "description": "Inclinación de la superficie del relleno; menor que φ",
+      "maximum": 40.0,
+      "minimum": 0.0,
+      "title": "Beta Deg",
+      "type": "number"
+     },
+     "c_apoyo_kpa": {
+      "default": 0.0,
+      "description": "Adherencia en la base; 0 = no se cuenta",
+      "maximum": 200.0,
+      "minimum": 0.0,
+      "title": "C Apoyo Kpa",
+      "type": "number"
+     },
+     "fc_mpa": {
+      "maximum": 42.0,
+      "minimum": 21.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "maximum": 420.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "gamma_relleno_kn_m3": {
+      "maximum": 25.0,
+      "minimum": 10.0,
+      "title": "Gamma Relleno Kn M3",
+      "type": "number"
+     },
+     "mu_base": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 0.8,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Rozamiento de la base; null = tan(2φ/3) (HIPÓTESIS)",
+      "title": "Mu Base"
+     },
+     "phi_apoyo_deg": {
+      "description": "Fricción del suelo de apoyo (estudio geotécnico)",
+      "maximum": 45.0,
+      "minimum": 0.0,
+      "title": "Phi Apoyo Deg",
+      "type": "number"
+     },
+     "phi_relleno_deg": {
+      "description": "Ángulo de fricción efectivo del relleno, drenado",
+      "maximum": 45.0,
+      "minimum": 20.0,
+      "title": "Phi Relleno Deg",
+      "type": "number"
+     },
+     "q_adm_kpa": {
+      "description": "Capacidad admisible del estudio geotécnico (NSR-10 H.4.2.3)",
+      "maximum": 2000.0,
+      "minimum": 20.0,
+      "title": "Q Adm Kpa",
+      "type": "number"
+     },
+     "sobrecarga_kpa": {
+      "description": "Sobrecarga viva sobre el relleno; 0 = sin sobrecarga",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Sobrecarga Kpa",
+      "type": "number"
+     },
+     "tipologia": {
+      "default": "estandar",
+      "enum": [
+       "estandar",
+       "dentellon"
+      ],
+      "title": "Tipologia",
+      "type": "string"
+     }
+    },
+    "required": [
+     "altura_pantalla_m",
+     "gamma_relleno_kn_m3",
+     "phi_relleno_deg",
+     "sobrecarga_kpa",
+     "phi_apoyo_deg",
+     "q_adm_kpa",
+     "a_max_g",
+     "fc_mpa",
+     "fy_mpa"
+    ],
+    "title": "SolicitudMuro",
+    "type": "object"
+   },
    "SolicitudOrificio": {
     "additionalProperties": false,
     "properties": {
@@ -52015,6 +52364,96 @@
     "title": "ValorMulticapa",
     "type": "object"
    },
+   "ValorMuro": {
+    "additionalProperties": false,
+    "properties": {
+     "acero_horizontal_pantalla": {
+      "title": "Acero Horizontal Pantalla",
+      "type": "string"
+     },
+     "acero_vertical_frontal_pantalla": {
+      "title": "Acero Vertical Frontal Pantalla",
+      "type": "string"
+     },
+     "cantidades": {
+      "$ref": "#/components/schemas/CantidadesMuro",
+      "description": "Por metro lineal de muro"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "empuje_kn_m": {
+      "title": "Empuje Kn M",
+      "type": "number"
+     },
+     "geometria": {
+      "$ref": "#/components/schemas/GeometriaMuroOut"
+     },
+     "ka": {
+      "title": "Ka",
+      "type": "number"
+     },
+     "kh": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kh"
+     },
+     "mu_base": {
+      "title": "Mu Base",
+      "type": "number"
+     },
+     "refuerzo": {
+      "items": {
+       "$ref": "#/components/schemas/RefuerzoMuro"
+      },
+      "title": "Refuerzo",
+      "type": "array"
+     },
+     "sismo_revisado": {
+      "title": "Sismo Revisado",
+      "type": "boolean"
+     },
+     "tipologia": {
+      "enum": [
+       "estandar",
+       "dentellon"
+      ],
+      "title": "Tipologia",
+      "type": "string"
+     },
+     "verificaciones": {
+      "items": {
+       "$ref": "#/components/schemas/VerificacionMuro"
+      },
+      "title": "Verificaciones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "cumple",
+     "tipologia",
+     "sismo_revisado",
+     "geometria",
+     "ka",
+     "mu_base",
+     "kh",
+     "empuje_kn_m",
+     "verificaciones",
+     "refuerzo",
+     "acero_horizontal_pantalla",
+     "acero_vertical_frontal_pantalla",
+     "cantidades"
+    ],
+    "title": "ValorMuro",
+    "type": "object"
+   },
    "ValorPTAP": {
     "additionalProperties": false,
     "properties": {
@@ -54695,6 +55134,63 @@
      "nota"
     ],
     "title": "VerificacionElemento",
+    "type": "object"
+   },
+   "VerificacionMuro": {
+    "additionalProperties": false,
+    "properties": {
+     "condicion": {
+      "enum": [
+       "estatica",
+       "sismica"
+      ],
+      "title": "Condicion",
+      "type": "string"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "limite": {
+      "title": "Limite",
+      "type": "number"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "norma": {
+      "title": "Norma",
+      "type": "string"
+     },
+     "sentido": {
+      "enum": [
+       "minimo",
+       "maximo"
+      ],
+      "title": "Sentido",
+      "type": "string"
+     },
+     "unidad": {
+      "title": "Unidad",
+      "type": "string"
+     },
+     "valor": {
+      "title": "Valor",
+      "type": "number"
+     }
+    },
+    "required": [
+     "condicion",
+     "nombre",
+     "norma",
+     "valor",
+     "limite",
+     "sentido",
+     "unidad",
+     "cumple"
+    ],
+    "title": "VerificacionMuro",
     "type": "object"
    },
    "VerificacionNormativa": {
@@ -58556,6 +59052,48 @@
      }
     },
     "summary": "Losa maciza en una dirección: espesor, momentos por coeficientes, refuerzo y cortante (NSR-10 C.9.5, C.13.5.5.3)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/concreto/muro-contencion": {
+   "post": {
+    "description": "Busca un muro que cumple para la altura y los suelos dados. `a_max_g` es obligatorio: null declara que el sismo no se revisa.",
+    "operationId": "endpoint_muro_contencion_concreto_muro_contencion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudMuro"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMuro"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Muro de contención en voladizo: dimensiones, estabilidad, sismo y refuerzo (NSR-10 H.6 y Título C)",
     "tags": [
      "Concreto y excavación"
     ]
@@ -66420,6 +66958,48 @@
      }
     },
     "summary": "Losa maciza en una dirección: espesor, momentos por coeficientes, refuerzo y cortante (NSR-10 C.9.5, C.13.5.5.3)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/v1/concreto/muro-contencion": {
+   "post": {
+    "description": "Busca un muro que cumple para la altura y los suelos dados. `a_max_g` es obligatorio: null declara que el sismo no se revisa.",
+    "operationId": "endpoint_muro_contencion_v1_concreto_muro_contencion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudMuro"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoMuro"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Muro de contención en voladizo: dimensiones, estabilidad, sismo y refuerzo (NSR-10 H.6 y Título C)",
     "tags": [
      "Concreto y excavación"
     ]
