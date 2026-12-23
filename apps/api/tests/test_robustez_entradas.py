@@ -39,7 +39,7 @@ from rate_limit import limiter  # noqa: E402
 
 # Endpoints que no son cálculo puro: LLM, RAG, Supabase, visión, administración,
 # servicios externos. /v1/ es el mismo router con otro prefijo.
-EXCLUIDOS = ("/ask", "/consultar", "/consultas", "/detect", "/admin", "/proyecto", "/sitio", "/v1/")
+EXCLUIDOS = ("/ask", "/consultar", "/consultas", "/detect", "/admin", "/proyecto", "/sitio", "/pagos", "/v1/")
 MODOS = ("vacio", "cero", "negativo", "borde", "enorme")
 LIMITE_SEGUNDOS = 20
 CENTINELAS = re.compile(r'"(?:simbolo\w*|valor|resultado|clase|grupo\w*)"\s*:\s*(?:"\?"|"N/A"|-1\b)')
