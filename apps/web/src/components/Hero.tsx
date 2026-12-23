@@ -5,10 +5,12 @@ import { Marca, EnlacesProyecto } from "@/components/Marca";
 import { CodigoApi } from "@/components/CodigoApi";
 import { CalculadoraViga } from "@/components/CalculadoraViga";
 import { OBRAS } from "@/lib/obras";
+import { Edificio3D } from "@/components/portada/Edificio3D";
 import {
   SeccionCatalogo,
   SeccionCierre,
   SeccionComprobacion,
+  SeccionDisenador,
   SeccionHipotesis,
   SeccionReproducir,
 } from "@/components/portada/Secciones";
@@ -32,9 +34,9 @@ export function Hero() {
             </div>
           </header>
 
-          {/* Hero: RVI + DVT a la izquierda, una viga calculada desde Python a la derecha */}
-          <div className="grid items-start gap-10 px-5 pb-12 pt-8 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
-            <div>
+          {/* Hero: RVI + DVT a la izquierda, a la derecha, un edificio diseñado por el motor, en 3D */}
+          <div className="grid items-start gap-10 px-5 pb-12 pt-8 sm:pt-14 lg:grid-cols-[1fr_1.35fr] lg:gap-12">
+            <div className="min-w-0">
               <h1 className="font-display text-[3.4rem] font-semibold leading-none tracking-tight text-navy-900 sm:text-7xl">
                 RVI <span className="text-[#B4530C]" aria-hidden="true">+</span><span className="sr-only">y</span> DVT
               </h1>
@@ -86,7 +88,7 @@ export function Hero() {
               </div>
             </div>
 
-            <CodigoApi />
+            <Edificio3D />
           </div>
         </div>
       </div>
@@ -119,6 +121,21 @@ export function Hero() {
           ; reducida de tamaño.
         </figcaption>
       </figure>
+
+      <SeccionDisenador />
+
+      <section aria-labelledby="titulo-python" className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 sm:py-20 lg:grid-cols-[1fr_1.35fr] lg:gap-12">
+        <div>
+          <h2 id="titulo-python" className="font-display text-3xl font-semibold tracking-tight text-navy-900 sm:text-4xl">
+            El mismo cálculo, desde tu programa
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-concrete-300">
+            Los motores responden por una API. Aquí, una viga: cambia el caso y mira cómo el motor la calcula o se niega
+            y dice por qué.
+          </p>
+        </div>
+        <CodigoApi />
+      </section>
 
       <SeccionComprobacion />
 

@@ -4610,6 +4610,33 @@
     "title": "CasoPorticoOut",
     "type": "object"
    },
+   "CasosDesplazamiento": {
+    "additionalProperties": false,
+    "properties": {
+     "x": {
+      "description": "Sismo en x con excentricidad accidental positiva",
+      "items": {
+       "$ref": "#/components/schemas/DesplazamientoNivel"
+      },
+      "title": "X",
+      "type": "array"
+     },
+     "y": {
+      "description": "Sismo en y con excentricidad accidental positiva",
+      "items": {
+       "$ref": "#/components/schemas/DesplazamientoNivel"
+      },
+      "title": "Y",
+      "type": "array"
+     }
+    },
+    "required": [
+     "x",
+     "y"
+    ],
+    "title": "CasosDesplazamiento",
+    "type": "object"
+   },
    "CatalogoCargas": {
     "additionalProperties": false,
     "properties": {
@@ -7902,6 +7929,71 @@
      "gdl"
     ],
     "title": "Desplazamiento",
+    "type": "object"
+   },
+   "DesplazamientoNivel": {
+    "additionalProperties": false,
+    "properties": {
+     "dux": {
+      "description": "mrad, pendiente media dux/dz de los nudos del nivel",
+      "title": "Dux",
+      "type": "number"
+     },
+     "duy": {
+      "description": "mrad, pendiente media duy/dz de los nudos del nivel",
+      "title": "Duy",
+      "type": "number"
+     },
+     "rz": {
+      "description": "mrad, giro del diafragma",
+      "title": "Rz",
+      "type": "number"
+     },
+     "ux": {
+      "description": "mm, centro de masa del nivel",
+      "title": "Ux",
+      "type": "number"
+     },
+     "uy": {
+      "description": "mm",
+      "title": "Uy",
+      "type": "number"
+     }
+    },
+    "required": [
+     "ux",
+     "uy",
+     "rz",
+     "dux",
+     "duy"
+    ],
+    "title": "DesplazamientoNivel",
+    "type": "object"
+   },
+   "DesplazamientosSismo": {
+    "additionalProperties": false,
+    "description": "Forma desplazada para dibujar, base incluida, con las fuerzas de deriva (sin dividir por R, A.6.2.1) y secciones\nfisuradas, sin el 0,7 que A.6.4.1.1 permite al comparar con el límite. La verificación\nde deriva es la de `deriva`, que envuelve todos los casos.",
+    "properties": {
+     "casos": {
+      "$ref": "#/components/schemas/CasosDesplazamiento"
+     },
+     "centros": {
+      "description": "Centro de masa (x, y) de cada nivel, m",
+      "items": {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      "title": "Centros",
+      "type": "array"
+     }
+    },
+    "required": [
+     "centros",
+     "casos"
+    ],
+    "title": "DesplazamientosSismo",
     "type": "object"
    },
    "DeteccionElemento": {
@@ -49532,6 +49624,9 @@
      "deriva": {
       "$ref": "#/components/schemas/Deriva3D"
      },
+     "desplazamientos": {
+      "$ref": "#/components/schemas/DesplazamientosSismo"
+     },
      "fallas": {
       "items": {
        "type": "string"
@@ -49584,7 +49679,8 @@
      "vigas",
      "columnas",
      "cantidades",
-     "memoria"
+     "memoria",
+     "desplazamientos"
     ],
     "title": "ValorDisenoEdificio3D",
     "type": "object"
