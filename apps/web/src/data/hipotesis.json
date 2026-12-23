@@ -1,7 +1,7 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-09",
- "total": 96,
+ "total": 98,
  "confirmadas": 47,
  "adversas": 34,
  "por_veredicto": {
@@ -9,12 +9,28 @@
   "NO_CONFIRMADA": 27,
   "DESCRIPTIVA": 7,
   "EN_CONTRA": 7,
+  "EXPLORATORIA": 3,
   "NO_CONCLUYENTE": 3,
   "VALIDACION": 3,
-  "EXPLORATORIA": 1,
   "NO_EVALUABLE": 1
  },
  "ultimas": [
+  {
+   "id": "DVT-TAMIZ-2026-12-23",
+   "titulo": "Suelos, vivienda y Aa frente a la composición municipal de emergencias",
+   "veredicto": "EXPLORATORIA",
+   "dominio": "amenazas",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1459"
+  },
+  {
+   "id": "RVI-T0-1459",
+   "titulo": "El factor típico por clase sobrestima el banco necesario, y la curva de saturación se traslada mejor que la recta con la humedad",
+   "veredicto": "EXPLORATORIA",
+   "dominio": "geotecnia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1459"
+  },
   {
    "id": "RVI-HL1-1398",
    "titulo": "Un índice a mano de vuelco (λ) anticipa la tracción neta última en la cimentación de pórticos regulares",
@@ -46,22 +62,6 @@
    "dominio": "estructural",
    "adversa": true,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/642"
-  },
-  {
-   "id": "RVI-TEORIA-E-642",
-   "titulo": "Teoría E: R_piso (rigidez relativa losa–muro, calculada a mano) decide el error ≥ 5 % del diafragma rígido en sistemas con muros",
-   "veredicto": "CONFIRMADA",
-   "dominio": "estructural",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/642"
-  },
-  {
-   "id": "DVT-RESCATE-603",
-   "titulo": "En el Caribe, el máximo diario con humedad antecedente de 15 días (L1A) supera a la lluvia de 5 días para movimientos en masa",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "amenaza",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/603"
   }
  ]
 }

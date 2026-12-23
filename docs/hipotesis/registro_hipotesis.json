@@ -1949,6 +1949,40 @@
    "motor": null,
    "regla": null,
    "nota": "400 edificios sintéticos, la mitad para evaluar. Exploratorio: más tracción con Aa = 0,10 y DMI que con Aa = 0,30 y DES."
+  },
+  {
+   "id": "RVI-T0-1459",
+   "titulo": "El factor típico por clase sobrestima el banco necesario, y la curva de saturación se traslada mejor que la recta con la humedad",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 1459,
+   "fuentes": [
+    "docs/investigacion/tierras/RESULTADOS_T0_ESTADOS.md",
+    "scripts/tierras/explorar_t0.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "Tabla 14,4 puntos por encima de lo medido (12 de 12 suelos); MAE externo 0,080 frente a 0,140 g/cm³ con n = 5",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Sin preregistro. Da origen a HT1 y HT2 de la línea L3, que exigen datos nuevos."
+  },
+  {
+   "id": "DVT-TAMIZ-2026-12-23",
+   "titulo": "Suelos, vivienda y Aa frente a la composición municipal de emergencias",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 1459,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_TAMIZ_MUNICIPAL_2026-12-23.md",
+    "scripts/investigacion/tamiz_municipal.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "18 de 19 pares se repiten en departamentos no vistos; 6 conservan un efecto de 0,12 a 0,17 al descontar la pendiente",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El control por pendiente es post hoc. La pendiente sigue siendo la línea base."
   }
  ],
  "fuentes_sin_hipotesis": {}

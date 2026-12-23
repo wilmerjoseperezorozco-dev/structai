@@ -4,14 +4,14 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**96 hipótesis** · DVT: 57 · RVI: 39 · reglas de abstención: 31
+**98 hipótesis** · DVT: 58 · RVI: 40 · reglas de abstención: 31
 
 | Veredicto | n |
 |---|---:|
 | CONFIRMADA | 47 |
 | DESCRIPTIVA | 7 |
 | EN_CONTRA | 7 |
-| EXPLORATORIA | 1 |
+| EXPLORATORIA | 3 |
 | NO_CONCLUYENTE | 3 |
 | NO_CONFIRMADA | 27 |
 | NO_EVALUABLE | 1 |
@@ -97,7 +97,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (34)
+## Resultado informativo (no cambia el comportamiento) (36)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -106,6 +106,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-H3-LOG` | DVT | Variables en logaritmo mejoran la susceptibilidad a movimientos en masa | CONFIRMADA | ΔAUC +0,015 [+0,006; +0,029] | — | — | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
 | `DVT-PA2-629` | DVT | Teoría A, P-A2: la fracción en microcuencas torrenciales explica las crecientes súbitas del Caribe y la pendiente media municipal no | EN_CONTRA | Held-out 2023–24 (26 días-evento): pendiente municipal ΔLL +7,21 [2,30; 12,98]; F_torr +5,53 [1,50; 10,40]; ambas mejoran (Holm); Spearman 0,86 | #629 | — | [RESULTADOS_PA2_ARROYOS_629.md](../../scripts/satelite/RESULTADOS_PA2_ARROYOS_629.md) |
 | `DVT-SIMMA-DET` | DVT | Amenaza por movimientos en masa a mayor detalle con SIMMA | DESCRIPTIVA | Inventario de detalle; sin validación | — | — | [RESULTADOS_SIMMA_DETALLE.md](../../scripts/satelite/RESULTADOS_SIMMA_DETALLE.md) |
+| `DVT-TAMIZ-2026-12-23` | DVT | Suelos, vivienda y Aa frente a la composición municipal de emergencias | EXPLORATORIA | 18 de 19 pares se repiten en departamentos no vistos; 6 conservan un efecto de 0,12 a 0,17 al descontar la pendiente | #1459 | — | [RESULTADOS_TAMIZ_MUNICIPAL_2026-12-23.md](../../docs/investigacion/RESULTADOS_TAMIZ_MUNICIPAL_2026-12-23.md) |
 | `DVT-BARRIDO-CARIBE` | DVT | Barrido exploratorio de relaciones municipales del Caribe | EXPLORATORIA | 39 candidatos y 3 hipótesis para preregistrar | — | — | [RESULTADOS_BARRIDO_CARIBE.md](../../scripts/satelite/RESULTADOS_BARRIDO_CARIBE.md) |
 | `DVT-ESA-CCI` | DVT | Cobertura de la humedad del suelo ESA CCI sobre Colombia | DESCRIPTIVA | Barranquilla 99 % de días con dato; vacíos en selva y relieve sin causa verificada | — | — | [RESULTADOS_ESA_CCI_COBERTURA.md](../../scripts/satelite/RESULTADOS_ESA_CCI_COBERTURA.md) |
 | `DVT-HC1-1398` | DVT | El reporte de emergencias tiene un piso más alto donde hay menos capacidad (HC1a tamaño y HC1b incendios) | NO_CONFIRMADA | HC1a: OR 0,94 [0,85; 1,03] por desviación estándar (no cumple). HC1b: IRR 0,66 [0,57; 0,77] (cumple). Se exigían las dos | #1398 | — | [RESULTADOS_HC1_PISO_REPORTE.md](../../scripts/satelite/RESULTADOS_HC1_PISO_REPORTE.md) |
@@ -131,6 +132,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-333-H5H6` | RVI | Costo real de la transición de cimentación | CONFIRMADA | Zapata rectangular resuelve 5/5 con 200 kPa; losa rígida infactible 0/11 con 100 kPa | #333 | — | [RESULTADOS_333_H5_H6.md](../../docs/memoria_calculo/RESULTADOS_333_H5_H6.md) |
 | `RVI-333-H7H8` | RVI | Qué explica que las zapatas no quepan | NO_CONFIRMADA | La regla N ≥ 11 o P > 3.500 kN falla en ambos sentidos | #333 | — | [RESULTADOS_333_H7_H8.md](../../docs/memoria_calculo/RESULTADOS_333_H7_H8.md) |
 | `RVI-617-G2-ADV` | RVI | Búsqueda adversarial de invariantes encuentra violaciones que el muestreo aleatorio no ve | CONFIRMADA | B gana en 2 de 5 funciones (umbral preregistrado: 2); 1 error numérico del motor de pilotes corregido (fuste sobrestimado 0,3 %); 5 propiedades del método documentadas | #617 | — | [RESULTADOS_617_G2_ADVERSARIAL.md](../../scripts/evaluacion/adversarial/RESULTADOS_617_G2_ADVERSARIAL.md) |
+| `RVI-T0-1459` | RVI | El factor típico por clase sobrestima el banco necesario, y la curva de saturación se traslada mejor que la recta con la humedad | EXPLORATORIA | Tabla 14,4 puntos por encima de lo medido (12 de 12 suelos); MAE externo 0,080 frente a 0,140 g/cm³ con n = 5 | #1459 | — | [RESULTADOS_T0_ESTADOS.md](../../docs/investigacion/tierras/RESULTADOS_T0_ESTADOS.md) |
 | `RVI-DOCLING-A2` | RVI | Docling extrae mejor que pypdf las tablas del A.2 | CONFIRMADA | +3,4 puntos (2 de 59 fichas); 32/32 filas de la Tabla A.2.3-2; no decodifica ecuaciones | — | — | [RESULTADOS_DOCLING_A2.md](../../scripts/ingesta/nsr10/RESULTADOS_DOCLING_A2.md) |
 | `DVT-COSTO-PARAM` | RVI | Costo paramétrico de pavimentos y periodo de retorno de alcantarillas | CONFIRMADA | T* = 100 años en 56 de 60 combinaciones; encontró el error de unidades de motor-vias (#103) | #139 | — | [RESULTADOS_COSTO_PARAMETRICO.md](../../scripts/precios/RESULTADOS_COSTO_PARAMETRICO.md) |
 | `RVI-292W-VIENTO` | RVI | El viento B.6 no cambia el refuerzo de pórticos de zona baja con losa | CONFIRMADA | 0/86, IC95 [0; 4,3 %] | #292 | — | [RESULTADOS_292W_VIENTO_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292W_VIENTO_ZONA_BAJA.md) |
