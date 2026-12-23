@@ -41,6 +41,7 @@ import sys
 import logging
 import time
 import zipfile
+from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Dict, Literal, Optional
@@ -252,9 +253,7 @@ def verificar_limite_proyectos(user_id: str, proyecto_nombre: Optional[str]) -> 
     if _uso_sb is None or not proyecto_nombre:
         return
     try:
-        perfil = _uso_sb.table("profiles").select("plan").eq("id", user_id).maybe_single().execute()
-        plan = (perfil.data or {}).get("plan", "free") if perfil else "free"
-        if plan != "free":
+        if _plan_usuario(user_id) != "free":
             return
 
         existentes = _uso_sb.table("apu_calculations").select("proyecto_nombre") \
@@ -288,8 +287,14 @@ LIMITE_APU_MES_FREE = 5
 
 
 def _plan_usuario(user_id: str) -> str:
-    perfil = _uso_sb.table("profiles").select("plan").eq("id", user_id).maybe_single().execute()
-    return (perfil.data or {}).get("plan", "free") if perfil else "free"
+    """Plan vigente: un período pagado que ya venció cuenta como Gratis (#210)."""
+    # "*" y no las columnas: plan_vence no existe hasta aplicar la migración 20261223090000.
+    perfil = _uso_sb.table("profiles").select("*").eq("id", user_id).maybe_single().execute()
+    datos = (perfil.data or {}) if perfil else {}
+    vence = datos.get("plan_vence")
+    if vence and datetime.fromisoformat(vence) <= datetime.now(timezone.utc):
+        return "free"
+    return datos.get("plan", "free")
 
 
 class CupoNoVerificable(Exception):
@@ -301,9 +306,9 @@ def _reservar_cupo_estricto(user_id: str, recurso: str, cantidad: int) -> Option
     if _uso_sb is None:
         raise CupoNoVerificable("cliente de Supabase no disponible")
     try:
-        if _plan_usuario(user_id) != "free":
+        limite = LIMITES_MES[recurso][_plan_usuario(user_id)]
+        if limite is None:
             return None
-        limite = LIMITE_APU_MES_FREE if recurso == "apu" else LIMITE_CHAT_MES_FREE
         res = _uso_sb.rpc("reservar_cupo", {
             "p_user": user_id, "p_recurso": recurso, "p_limite": limite, "p_cantidad": cantidad,
         }).execute()
@@ -313,9 +318,9 @@ def _reservar_cupo_estricto(user_id: str, recurso: str, cantidad: int) -> Option
 
 
 def reservar_cupo(user_id: str, recurso: str, cantidad: int = 1) -> Optional[int]:
-    """Reserva hasta `cantidad` unidades del cupo mensual del plan Gratis y devuelve cuántas otorgó (0 = sin cupo).
+    """Reserva hasta `cantidad` unidades del cupo mensual del plan y devuelve cuántas otorgó (0 = sin cupo).
 
-    None = sin límite: plan de pago, o Supabase no disponible. Solo para cálculos, que no cuestan por uso: ante una
+    None = sin límite en ese plan, o Supabase no disponible. Solo para cálculos, que no cuestan por uso: ante una
     caída se dejan pasar. El chat paga por token y usa la versión estricta (#1378).
 
     La reserva es atómica (función reservar_cupo en Postgres, migración 20261214120000): bloquea la fila del
@@ -345,7 +350,7 @@ def _devolver_cupo(reservado: bool, user_id: str, recurso: str) -> None:
 
 
 def verificar_limite_apu_mes(user_id: str) -> bool:
-    """Reserva un cálculo de APU del cupo del mes; lanza 402 si el plan Gratis ya lo agotó.
+    """Reserva un cálculo de APU del cupo del mes; lanza 402 si el plan ya lo agotó.
     Devuelve True si quedó una unidad reservada, que hay que devolver con _devolver_cupo si el cálculo falla."""
     otorgado = reservar_cupo(user_id, "apu", 1)
     if otorgado == 0:
@@ -370,10 +375,18 @@ def verificar_limite_apu_mes(user_id: str) -> bool:
 # vía registrar_consulta) en vez de crear una tabla nueva. Desde 2026-12-14
 # esas filas solo siembran el contador atómico del mes (ver reservar_cupo).
 LIMITE_CHAT_MES_FREE = 10
+# Tope de Pro decidido el 2026-12-22 (#210): toda la plataforma comparte la cuota diaria del modelo de lenguaje, así que «sin
+# límite» no se podía cumplir. Los mismos valores que apps/web/src/lib/freemium.ts (test_pagos_wompi.py los compara).
+LIMITE_CHAT_MES_PRO = 300
+# Cupo mensual por recurso y plan; None = sin límite.
+LIMITES_MES: Dict[str, Dict[str, Optional[int]]] = {
+    "apu": {"free": LIMITE_APU_MES_FREE, "pro": None, "enterprise": None},
+    "chat": {"free": LIMITE_CHAT_MES_FREE, "pro": LIMITE_CHAT_MES_PRO, "enterprise": None},
+}
 
 
 def verificar_limite_chat_mes(user_id: str) -> bool:
-    """Reserva una consulta de chat del cupo del mes; lanza 402 si el plan Gratis ya lo agotó.
+    """Reserva una consulta de chat del cupo del mes; lanza 402 si el plan ya lo agotó.
     Si Supabase no responde, el chat se pausa con 503 (decisión de 2026-12-22, #1378): cada respuesta cuesta dinero y
     sin contador no habría tope. Devuelve True si quedó una unidad reservada."""
     try:
@@ -388,8 +401,8 @@ def verificar_limite_chat_mes(user_id: str) -> bool:
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
             detail=(
-                f"Alcanzaste el límite de {LIMITE_CHAT_MES_FREE} consultas de chat "
-                "del plan gratis este mes. Activa Pro en /pricing para consultas ilimitadas."
+                f"Ya usaste las consultas de chat de tu plan este mes (Gratis: {LIMITE_CHAT_MES_FREE}; Pro: {LIMITE_CHAT_MES_PRO}). "
+                "El conteo vuelve a cero el primer día del mes. Los planes están en /pricing."
             ),
         )
     return otorgado == 1
@@ -747,6 +760,14 @@ except Exception as e:
     log.warning(f"✗ orquestador no disponible: {e}")
 
 try:
+    from pagos import router as pagos_router
+    PAGOS_AVAILABLE = True
+    log.info("✓ pagos cargado")
+except Exception as e:
+    PAGOS_AVAILABLE = False
+    log.warning(f"✗ pagos no disponible: {e}")
+
+try:
     from routers.gerencia import router as gerencia_router
     GERENCIA_AVAILABLE = True
     log.info("✓ motor-gerencia cargado")
@@ -1056,6 +1077,9 @@ if PROYECTO_AVAILABLE:
 if ORQUESTADOR_AVAILABLE:
     app.include_router(orquestador_router)
     app.include_router(orquestador_router, prefix="/v1")
+if PAGOS_AVAILABLE:
+    app.include_router(pagos_router)
+    app.include_router(pagos_router, prefix="/v1")
 if GERENCIA_AVAILABLE:
     app.include_router(gerencia_router)
     app.include_router(gerencia_router, prefix="/v1")

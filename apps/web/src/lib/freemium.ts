@@ -1,18 +1,11 @@
 import type { UserPlan } from "./supabase";
 
-// Wompi payment link — activación manual del plan Pro (2026-08-01): el botón
-// "Activar Pro" abre este link de pago; cuando Wompi confirma el pago, el
-// plan se activa a mano en Supabase desde el panel del owner. Webhook
-// automático queda para cuando haya volumen suficiente para justificarlo
-// (ver notas de la sesión). Link de PRODUCCIÓN real generado 2026-08-27
-// desde el panel de Wompi (Cobros > Link de pago genérico) — no es un
-// secreto (es un link de cobro pensado para compartirse/imprimirse en QR),
-// así que vivir como default acá es correcto; NEXT_PUBLIC_WOMPI_CHECKOUT_URL
-// sigue permitiendo overridearlo por entorno si hace falta (ej. un link de
-// prueba en preview deployments).
-export const WOMPI_CHECKOUT_URL =
-  process.env.NEXT_PUBLIC_WOMPI_CHECKOUT_URL || "https://checkout.wompi.co/l/VPOS_9BlIZd";
-export const WOMPI_ES_MODO_PRUEBA = WOMPI_CHECKOUT_URL.includes("/l/test_");
+/** Links de pago de precio fijo, creados en el panel de Wompi el 2026-12-22. Respaldo de POST /pagos/checkout: aquí el plan
+ * se activa a mano, con el correo que el pagador escribe. Si cambia un precio hay que crear otro link: no se editan. */
+export const LINKS_WOMPI = {
+  mensual: "https://checkout.wompi.co/l/qXUqdN",
+  anual: "https://checkout.wompi.co/l/JcrLsr",
+};
 
 export const PLANES = {
   free: {
@@ -28,30 +21,17 @@ export const PLANES = {
     // en una semana.
     consultas_por_mes: 10,
     proyectos_max: 1,
-    export_pdf: false,
-    nsr10_completo: true,
-    historial_dias: 7,
-    badge: null,
   },
-  // Precio de lanzamiento ("fundador") decidido 2026-08-26 para maximizar
-  // adopción del primer semillero universitario: el costo real de LLM por
-  // consulta (respaldo OpenAI gpt-4o-mini cuando se agota la cuota gratis
-  // de Groq) es del orden de centavos de dólar por miles de consultas, así
-  // que el margen aguanta un precio bajo — la fricción de adopción es el
-  // riesgo real a este punto, no el costo. Antes: $19.900/mes. Antes de
-  // subirlo, comunicarlo explícitamente como "precio de lanzamiento" a
-  // quien ya esté pagando, para no generar mala voluntad.
+  // Precio decidido por Wilmer el 2026-12-22. Con el anterior ($9.900) la comisión de Wompi (2,65 % + $700, más IVA) se
+  // llevaba el 11,6 %; con este, el 4,5 %. El anual son diez meses.
+  // precio_mes son 30 días y precio_anual 365, sin renovación. pagos.py cobra estos mismos valores.
   pro: {
     nombre: "Pro",
-    precio_mes: 9900,
-    precio_anual: 79000,
+    precio_mes: 59900,
+    precio_anual: 599000,
     apu_por_mes: Infinity,
-    consultas_por_mes: Infinity,
+    consultas_por_mes: 300,
     proyectos_max: Infinity,
-    export_pdf: true,
-    nsr10_completo: true,
-    historial_dias: Infinity,
-    badge: "PRO",
   },
   // Cotización a medida, no autoservicio: todavía no hay ni un solo cliente
   // institucional (universidad, constructora) para calibrar un precio fijo
@@ -64,24 +44,8 @@ export const PLANES = {
     apu_por_mes: Infinity,
     consultas_por_mes: Infinity,
     proyectos_max: Infinity,
-    export_pdf: true,
-    nsr10_completo: true,
-    historial_dias: Infinity,
-    badge: "ENTERPRISE",
   },
 } satisfies Record<UserPlan, object>;
-
-// Variante de facturación anual de Pro — NO es un UserPlan real (ver el
-// comentario en supabase.ts): un usuario en esta modalidad igual queda
-// guardado con plan="pro" en la base, esto es solo para mostrar el precio
-// con descuento anual en /pricing. Mismo ~33% de descuento que ya existía
-// antes de bajar el precio mensual de Pro.
-export const PRO_ANUAL = {
-  ...PLANES.pro,
-  nombre: "Pro Anual",
-  precio_mes: 6583,
-  precio_anual: 79000,
-};
 
 export function puedeCalcularAPU(plan: UserPlan, usados: number): boolean {
   const limite = PLANES[plan].apu_por_mes;
@@ -100,4 +64,10 @@ export function formatCOP(n: number): string {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(n);
+}
+
+/** Plan vigente: un período pagado que ya venció cuenta como Gratis, igual que en la API (_plan_usuario). */
+export function planVigente(perfil: { plan?: string | null; plan_vence?: string | null } | null | undefined): UserPlan {
+  if (perfil?.plan_vence && new Date(perfil.plan_vence) <= new Date()) return "free";
+  return perfil?.plan === "pro" || perfil?.plan === "enterprise" ? perfil.plan : "free";
 }

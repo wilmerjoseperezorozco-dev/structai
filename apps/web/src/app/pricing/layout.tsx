@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-// pricing/page.tsx es un componente de cliente y no puede exportar metadata: va aquí. Sin este canonical la
+// Sin este canonical la
 // página heredaba el canonical "/" del layout raíz y le decía a Google que era una copia de la portada.
 export const metadata: Metadata = {
   title: "Planes y precios — StructAI",

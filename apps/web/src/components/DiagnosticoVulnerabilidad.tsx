@@ -147,7 +147,7 @@ export default function DiagnosticoVulnerabilidad() {
         </div>
 
         <div className="bg-concrete-950 border border-concrete-800 rounded-xl p-3 flex gap-2">
-          <AlertTriangle size={14} className="text-amber-400 flex-shrink-0 mt-0.5" />
+          <AlertTriangle size={14} className="text-amber-800 flex-shrink-0 mt-0.5" />
           <p className="text-[11px] text-concrete-500 leading-relaxed">
             Este diagnóstico es un tamizaje orientativo, no un peritaje estructural. No reemplaza la
             evaluación presencial de un ingeniero civil matriculado. StructAI no se hace responsable por
