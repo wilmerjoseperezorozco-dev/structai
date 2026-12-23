@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 223 |
-| Con esquema de salida declarado | 190 |
+| Endpoints (sin contar la copia en `/v1`) | 225 |
+| Con esquema de salida declarado | 192 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -48,6 +48,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Licuación | 2 | 0 |
 | Normativa | 3 | 2 |
 | Noticias | 1 | 0 |
+| Pagos | 2 | 2 |
 | Pilotes | 3 | 0 |
 | Priorización de vivienda | 2 | 2 |
 | Protección contra incendios | 1 | 1 |
@@ -336,6 +337,13 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | GET | `/noticias` | — | — | Noticias |
+
+## Pagos
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/pagos/checkout` | SolicitudPago | CobroFirmado | Crea el cobro del plan Pro y devuelve la página de pago |
+| POST | `/pagos/wompi/eventos` | — | AvisoRecibido | Recibe el aviso firmado de Wompi |
 
 ## Pilotes
 

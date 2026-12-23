@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Loader2, Settings } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { PLANES } from "@/lib/freemium";
+import { PLANES, planVigente } from "@/lib/freemium";
 import type { UserPlan } from "@/lib/supabase";
 
 // Ajustes de la cuenta (#210): datos editables, contraseña y uso del mes. La base solo deja al usuario cambiar
@@ -115,7 +115,7 @@ export default function AjustesPage() {
         }
         const desde = inicioMesUTC();
         const [perfil, consultas, apu] = await Promise.all([
-          supabase.from("profiles").select("nombre, empresa, ciudad, plan").eq("id", user.id).maybeSingle(),
+          supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
           supabase.from("consultas_history").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", desde),
           supabase.from("apu_calculations").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", desde),
         ]);
@@ -130,8 +130,7 @@ export default function AjustesPage() {
         };
         setDatos(d);
         setGuardados(d);
-        const p = perfil.data?.plan;
-        setPlan(p === "pro" || p === "enterprise" ? p : "free");
+        setPlan(planVigente(perfil.data));
         setUso({ consultas: consultas.error ? null : consultas.count ?? 0, apu: apu.error ? null : apu.count ?? 0 });
       } catch {
         if (!cancelado) setError("No se pudo verificar tu sesión. Recarga la página.");

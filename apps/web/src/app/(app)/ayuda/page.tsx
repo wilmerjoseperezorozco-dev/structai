@@ -58,8 +58,9 @@ const PREGUNTAS: { p: string; r: React.ReactNode }[] = [
     p: "Pagué Pro y sigo en Gratis",
     r: (
       <>
-        Por ahora el plan se activa a mano después de confirmar el pago en Wompi. Si ya pagaste y no ves el cambio, escríbenos
-        con el correo de tu cuenta y el comprobante a{" "}
+        Si pagaste desde tu cuenta, el plan se activa solo cuando Wompi confirma el pago; algunos medios, como PSE, tardan unos
+        minutos. Si pagaste con un link, lo activamos a mano. Si pasa un día y no ves el cambio, escríbenos con el correo de tu
+        cuenta y el comprobante a{" "}
         <a href={SOPORTE} className="text-brand-400 hover:underline">
           {CORREO}
         </a>

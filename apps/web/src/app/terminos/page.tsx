@@ -23,7 +23,7 @@ export default function TerminosPage() {
           <span className="text-xs text-brand-300 font-medium">StructAI</span>
         </div>
         <h1 className="text-3xl font-bold text-concrete-50 mb-2">Términos de Uso</h1>
-        <p className="text-concrete-500 text-xs mb-8">Última actualización: 28 de agosto de 2026</p>
+        <p className="text-concrete-500 text-xs mb-8">Última actualización: 22 de diciembre de 2026</p>
 
         <div className="bg-concrete-800 border border-concrete-700 rounded-2xl p-6 space-y-6 text-sm text-concrete-300 leading-relaxed">
 
@@ -82,14 +82,14 @@ export default function TerminosPage() {
           <section>
             <h2 className="text-concrete-50 font-semibold mb-2">5. Planes y pagos</h2>
             <p>
-              El plan gratuito tiene límites de uso mensual (APU, proyectos, historial) descritos
+              El plan gratuito tiene límites de uso mensual (consultas, APU y proyectos) descritos
               en la página de{" "}
               <Link href="/pricing" className="text-brand-400 hover:underline">planes</Link>.
-              El plan Pro es de pago recurrente. El procesamiento de pagos, cuando esté disponible,
-              se realizará a través de un proveedor de pagos certificado en Colombia. El usuario
-              puede cancelar su suscripción en cualquier momento; la cancelación aplica al ciclo de
-              facturación siguiente, sin reembolso del período ya iniciado salvo que la ley
-              disponga lo contrario.
+              El plan Pro se paga por períodos de 30 o de 365 días, según se elija al comprar. No se
+              renueva automáticamente: al terminar el período la cuenta vuelve al plan gratuito y
+              conserva su información. Si se paga antes del vencimiento, los días nuevos se suman a
+              los restantes. El pago se procesa en la página de Wompi. No hay reembolso del período
+              ya iniciado, salvo el derecho de retracto y lo demás que disponga la ley.
             </p>
           </section>
 
