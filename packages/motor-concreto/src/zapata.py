@@ -239,6 +239,9 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
             res[eje] = None
             continue
         res[eje] = _barras(as_nec, ancho, sep_max, recubrimiento_mm) or ("sin arreglo", math.inf, 0)
+        if res[eje][2] == 0:                 # #685: sin arreglo, As = inf «cumplía» y la zapata salía factible con cero barras
+            ver.append(Verif("C.7.6.1", f"Flexión dir. {eje}: ningún arreglo de barras #4 a #8 cabe en el ancho", 0.0, as_nec, "mm²", False))
+            continue
         ver.append(Verif("C.15.4.2/C.9.3.2.1", f"Flexión dir. {eje}: As provisto ≥ requerido", res[eje][1], max(as_req, as_min), "mm²",
                          res[eje][1] >= max(as_req, as_min) * 0.9999))
         ver.append(Verif("C.15.10.4/C.10.5.4", f"As mín dir. {eje}", res[eje][1], as_min, "mm²", res[eje][1] >= as_min * 0.9999))
