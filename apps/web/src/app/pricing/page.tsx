@@ -206,7 +206,7 @@ export default function PricingPage() {
               <ArrowRight size={15} />
             </a>
             {WOMPI_ES_MODO_PRUEBA && (
-              <p className="mt-2 text-center text-[10px] text-yellow-500">
+              <p className="mt-2 text-center text-[10px] text-yellow-800">
                 ⚠ Pago en modo prueba — reemplazar por el link de producción antes de cobrar real
               </p>
             )}
@@ -272,7 +272,7 @@ export default function PricingPage() {
           </div>
         </div>
 
-        <p className="mt-6 text-center text-xs text-ink-600">
+        <p className="mt-6 text-center text-xs text-ink-500">
           Pago seguro con Wompi · Cancela cuando quieras · Factura Colombia
         </p>
       </div>

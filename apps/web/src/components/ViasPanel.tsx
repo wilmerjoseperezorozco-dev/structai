@@ -5,11 +5,11 @@ import PanelModulos from "@/components/PanelModulos";
 import { VIAS_MODULES, type ModuleSpec } from "@/components/vias/moduleSpecs";
 
 const GRUPO_COLOR: Record<ModuleSpec["grupo"], string> = {
-  Geométrico: "border-blue-600 text-blue-300 bg-blue-950/30",
-  Topografía: "border-purple-600 text-purple-300 bg-purple-950/30",
-  Pavimentos: "border-amber-600 text-amber-300 bg-amber-950/30",
-  Mantenimiento: "border-red-600 text-red-300 bg-red-950/30",
-  "NTC Materiales": "border-green-600 text-green-300 bg-green-950/30",
+  Geométrico: "border-blue-300 text-blue-800 bg-blue-50",
+  Topografía: "border-purple-300 text-purple-800 bg-purple-50",
+  Pavimentos: "border-amber-300 text-amber-800 bg-amber-50",
+  Mantenimiento: "border-red-300 text-red-800 bg-red-50",
+  "NTC Materiales": "border-green-300 text-green-800 bg-green-50",
 };
 
 export default function ViasPanel() {

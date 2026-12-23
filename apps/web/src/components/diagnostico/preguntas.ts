@@ -160,9 +160,9 @@ export function calcularResultado(respuestas: Record<string, RespuestaPregunta>)
 export const NIVEL_INFO: Record<NivelRiesgo, { label: string; color: string; bg: string; border: string; mensaje: string; acciones: string[] }> = {
   bajo: {
     label: "Riesgo bajo",
-    color: "text-green-300",
-    bg: "bg-green-950/30",
-    border: "border-green-700",
+    color: "text-green-800",
+    bg: "bg-green-50",
+    border: "border-green-300",
     mensaje: "No se identificaron señales de alarma en este tamizaje. Eso NO significa que tu casa esté certificada como segura — solo que no aparecieron las señales más comunes de vulnerabilidad severa.",
     acciones: [
       "Igual conviene una revisión visual profesional cada pocos años, sobre todo tras un sismo fuerte.",
@@ -171,9 +171,9 @@ export const NIVEL_INFO: Record<NivelRiesgo, { label: string; color: string; bg:
   },
   medio: {
     label: "Riesgo medio",
-    color: "text-amber-300",
-    bg: "bg-amber-950/30",
-    border: "border-amber-700",
+    color: "text-amber-800",
+    bg: "bg-amber-50",
+    border: "border-amber-300",
     mensaje: "Aparecieron algunas señales de vulnerabilidad. Vale la pena que un profesional revise tu vivienda con más detalle, sin que sea necesariamente urgente.",
     acciones: [
       "Busca una evaluación estructural con un ingeniero civil matriculado.",
@@ -182,9 +182,9 @@ export const NIVEL_INFO: Record<NivelRiesgo, { label: string; color: string; bg:
   },
   alto: {
     label: "Riesgo alto",
-    color: "text-orange-300",
-    bg: "bg-orange-950/30",
-    border: "border-orange-700",
+    color: "text-orange-800",
+    bg: "bg-orange-50",
+    border: "border-orange-300",
     mensaje: "Se identificó al menos un factor de alto riesgo documentado en colapsos reales (falta de confinamiento y/o piso blando). Esto merece atención seria, no solo curiosidad.",
     acciones: [
       "Consigue una evaluación estructural presencial con un ingeniero civil lo antes posible — este diagnóstico no reemplaza esa visita.",
@@ -194,9 +194,9 @@ export const NIVEL_INFO: Record<NivelRiesgo, { label: string; color: string; bg:
   },
   critico: {
     label: "Riesgo crítico",
-    color: "text-red-300",
-    bg: "bg-red-950/40",
-    border: "border-red-700",
+    color: "text-red-800",
+    bg: "bg-red-50",
+    border: "border-red-300",
     mensaje: "Se combinan varios factores de alto riesgo. Este es exactamente el patrón que los expertos señalaron como agravante en las viviendas más dañadas del terremoto de agosto de 2026.",
     acciones: [
       "Busca cuanto antes una evaluación estructural presencial con un ingeniero civil matriculado — no lo dejes para después.",

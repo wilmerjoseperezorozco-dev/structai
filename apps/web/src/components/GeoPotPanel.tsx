@@ -5,10 +5,10 @@ import PanelModulos from "@/components/PanelModulos";
 import { GEOPOT_MODULES, type ModuleSpec } from "@/components/geopot/moduleSpecs";
 
 const GRUPO_COLOR: Record<ModuleSpec["grupo"], string> = {
-  Sísmica: "border-red-600 text-red-300 bg-red-950/30",
-  Concreto: "border-blue-600 text-blue-300 bg-blue-950/30",
-  Suelos: "border-amber-600 text-amber-300 bg-amber-950/30",
-  Agregados: "border-green-600 text-green-300 bg-green-950/30",
+  Sísmica: "border-red-300 text-red-800 bg-red-50",
+  Concreto: "border-blue-300 text-blue-800 bg-blue-50",
+  Suelos: "border-amber-300 text-amber-800 bg-amber-50",
+  Agregados: "border-green-300 text-green-800 bg-green-50",
 };
 
 export default function GeoPotPanel() {
