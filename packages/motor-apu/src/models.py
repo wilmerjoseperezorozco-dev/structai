@@ -54,7 +54,7 @@ class MaterialItem:
     descripcion:  str
     unidad:       UnidadMedida
     cantidad:     float          # cantidad por unidad de la actividad
-    precio_unit:  float          # COP/unidad — Construdata 2026 Barranquilla
+    precio_unit:  float          # COP/unidad — Precios de referencia 2026 Barranquilla
     desperdicio:  float = 0.05   # factor desperdicio (5% defecto)
     # Incertidumbre
     variacion_precio: float = 0.08  # ±8% variación mercado (σ/μ)
@@ -163,7 +163,7 @@ class APUResult:
     norma_ref:       str = ""       # referencia NSR-10 / NTC
     fecha:           str = ""
     ciudad:          str = "Barranquilla"
-    fuente_precios:  str = "Construdata 2026"
+    fuente_precios:  str = "Precios de referencia 2026"
     uuid_trazabilidad: str = ""     # identifica este cálculo específico, generado en MotorAPU.calcular_apu
 
     @property

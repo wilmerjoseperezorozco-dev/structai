@@ -35,7 +35,7 @@ RAIZ = reg.RAIZ
 ENTRADA = RAIZ / "docs" / "coherencia_motores.json"
 SALIDA = RAIZ / "docs" / "MATRIZ_COHERENCIA.md"
 PAQUETES = RAIZ / "packages"
-NO_MOTORES = {"contrato-motor", "dag-proyecto", "rag-audit-kit", "eval-stats", "shared-types", "knowledge", "logs", "construdata",
+NO_MOTORES = {"contrato-motor", "dag-proyecto", "rag-audit-kit", "eval-stats", "shared-types", "knowledge", "logs", "structai",
               "bim-intelligence", "ai-gateway", "ve", "yolo"}
 DOMINIOS = {"positivo", "no_negativo", "real", "categoria", "compuesto"}
 ACCESOS = {"endpoint": 0, "adaptador": 1, "paquete": 2}

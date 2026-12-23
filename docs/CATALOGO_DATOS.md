@@ -35,7 +35,7 @@ escribió cada `_ingest_*.py`, ahora está aquí.
 | `seccion` | `text` | SÍ | Numeral/sección específica dentro del capítulo (ej. `"F.4.7.5.3.1"`), en texto libre — más específico que `capitulo`, menos normalizado |
 | `titulo` | `text` | NO | Título corto/resumen de qué trata el chunk (para mostrar en UI o depurar) — **no confundir con "Título" de la norma** (A-K); pese al nombre, esta columna es más parecida a un subtítulo descriptivo |
 | `texto` | `text` | NO | El contenido verbatim real. Lo que se le muestra al LLM y al usuario cuando el chunk se recupera |
-| `embedding` | `vector(384)` | SÍ | Embedding de `paraphrase-multilingual-MiniLM-L12-v2` sobre `texto` — **debe medir ≤128 tokens reales del tokenizer del modelo**, no una estimación por caracteres (ver hallazgo real 2026-09-01 en `project_construdata_limite_tokens_embeddings`, memoria privada) |
+| `embedding` | `vector(384)` | SÍ | Embedding de `paraphrase-multilingual-MiniLM-L12-v2` sobre `texto` — **debe medir ≤128 tokens reales del tokenizer del modelo**, no una estimación por caracteres (ver hallazgo real 2026-09-01 en `project_limite_tokens_embeddings`, memoria privada) |
 | `created_at` | `timestamptz` | SÍ | Default `now()` |
 | `norma_id` | `uuid` | SÍ | FK a `normas_registro.id`, para trazabilidad de vigencia (`estado_vigencia`/`derogada_por`) — **confirmado que solo 3.350 de 7.243 filas (46%) lo tienen poblado hoy**, no asumir que siempre está seteado |
 

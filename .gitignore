@@ -40,7 +40,7 @@ Thumbs.db
 .idea/
 
 # ── Normativa fuente cruda (privada, no redistribuible) ───────────
-packages/construdata/normativa_raw/
+packages/structai/normativa_raw/
 scripts/_normas_ensayo_raw_drive_dump/
 scripts/ingesta/*/raw/
 scripts/ingesta/sgsst_raw/

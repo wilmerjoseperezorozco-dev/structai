@@ -74,7 +74,7 @@
     {
      "titulo": "Agregado",
      "items": [
-      "Plugins determinísticos del chat (packages/construdata/plugins_chat.py, issue #104): fase de ENSO por región, vigencia de normas, revisión de un precio, insumos de una actividad INVIAS, susceptibilidad a movimientos en masa por municipio e informe de sitio (reúne los datos oficiales del municipio, la susceptibilidad, el contexto de ENSO y los títulos de la NSR-10 a consultar). El modelo de lenguaje solo explica; cada plugin lleva su fuente, su fecha y sus límites, y nunca rompe el chat. 70 pruebas.",
+      "Plugins determinísticos del chat (packages/structai/plugins_chat.py, issue #104): fase de ENSO por región, vigencia de normas, revisión de un precio, insumos de una actividad INVIAS, susceptibilidad a movimientos en masa por municipio e informe de sitio (reúne los datos oficiales del municipio, la susceptibilidad, el contexto de ENSO y los títulos de la NSR-10 a consultar). El modelo de lenguaje solo explica; cada plugin lleva su fuente, su fecha y sus límites, y nunca rompe el chat. 70 pruebas.",
       "Modo degradado: si Groq y OpenAI no están disponibles y algún plugin respondió, se devuelve esa respuesta verificada en lugar de un error. El informe de sitio se entrega sin pasar por el modelo de lenguaje.",
       "Susceptibilidad municipal: mapa oficial del SGC más un índice relativo de StructAI validado contra él; se omite en las regiones donde no concuerda (Andina ρ = 0,10; Pacífica ρ = −0,26).",
       "Revisión de precios y recomendador de insumos (motor-apu): tamizaje robusto frente al catálogo IAD con umbral conforme, y sugerencia de insumos por vecinos.",

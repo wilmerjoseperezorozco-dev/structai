@@ -15,7 +15,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "construdata"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "structai"))
 os.environ.setdefault("SUPABASE_URL", "http://localhost:54321")  # valores de prueba locales: no se contacta ningún servicio
 os.environ.setdefault("SUPABASE_JWT_SECRET", "secreto-de-prueba-local")
 

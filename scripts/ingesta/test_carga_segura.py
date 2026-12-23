@@ -41,7 +41,7 @@ def test_toda_raiz_contada_a_mano_apunta_al_repositorio():
 
 
 def test_el_detector_de_raices_reconoce_el_defecto():
-    malo = 'ROOT = Path(__file__).resolve().parents[1]\nX = ROOT / "packages" / "construdata"\n'
+    malo = 'ROOT = Path(__file__).resolve().parents[1]\nX = ROOT / "packages" / "structai"\n'
     assert list(_raices_por_conteo(ast.parse(malo))) == [("ROOT", 1)]
 
 

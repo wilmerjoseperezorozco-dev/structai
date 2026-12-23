@@ -30,7 +30,7 @@ export default function TerminosPage() {
           <section>
             <h2 className="text-concrete-50 font-semibold mb-2">1. Quién presta el servicio</h2>
             <p>
-              StructAI (nombre de proyecto: Construdata) es operado por Wilmer José Pérez Orozco,
+              StructAI es operado por Wilmer José Pérez Orozco,
               persona natural comerciante, NIT 1.140.895.330-5, con domicilio en Tubará,
               Atlántico, Colombia. Contacto:{" "}
               <a href="mailto:ventas@structai.online" className="text-brand-400 hover:underline">
@@ -129,7 +129,7 @@ export default function TerminosPage() {
           <section>
             <h2 className="text-concrete-50 font-semibold mb-2">8. Propiedad intelectual</h2>
             <p>
-              El software, la marca &quot;StructAI&quot; (y el nombre de proyecto &quot;Construdata&quot;), y los contenidos propios de la
+              El software, la marca &quot;StructAI&quot;, y los contenidos propios de la
               plataforma son propiedad de su operador. Los proyectos, cálculos y datos que el
               usuario introduce en la plataforma siguen siendo de su propiedad; el operador no
               reclama derechos sobre ellos más allá de lo necesario para prestar el servicio.

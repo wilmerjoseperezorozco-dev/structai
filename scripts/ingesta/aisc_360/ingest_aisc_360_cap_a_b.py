@@ -8,7 +8,7 @@ ninguna cobertura de acero estructural (solo concreto vía NSR-10/ACI 318
 y geotecnia/hidráulica/vías).
 
 Por qué solo Cap. A y el arranque de B: el PDF fuente
-(packages/construdata/normativa_raw/aisc_360/, ignorado por git,
+(packages/structai/normativa_raw/aisc_360/, ignorado por git,
 11.3MB) supera el límite de 10MB de la herramienta de descarga
 disponible esta sesión (2026-08-20) -- no se pudo bajar el binario
 completo como sí se hizo con ACI 318-05 (7.5MB). La extracción vía

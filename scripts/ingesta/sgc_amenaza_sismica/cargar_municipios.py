@@ -4,7 +4,7 @@ nacional de amenaza sísmica NSR-10 por municipio a Supabase --
 sgc_amenaza_sismica_municipios (ver
 infra/supabase/migrations/20260822160000_crear_tabla_sgc_amenaza_sismica_municipios.sql).
 
-Por qué esto existe además de packages/construdata/sgc_amenaza_sismica.py:
+Por qué esto existe además de packages/structai/sgc_amenaza_sismica.py:
 ese módulo cachea en memoria del PROCESO (se pierde en cada arranque en frío)
 y depende de un endpoint no documentado, HTTP, no oficial
 (srvags.sgc.gov.co) en el camino crítico de cada respuesta -- si ese
@@ -30,7 +30,7 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 load_dotenv(PROJECT_ROOT / "apps" / "api" / ".env")
 
-sys.path.insert(0, str(PROJECT_ROOT / "packages" / "construdata"))
+sys.path.insert(0, str(PROJECT_ROOT / "packages" / "structai"))
 import sgc_amenaza_sismica  # noqa: E402
 
 

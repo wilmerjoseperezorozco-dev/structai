@@ -34,7 +34,7 @@ from scipy.stats import spearmanr
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 RAIZ = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(RAIZ / "packages" / "construdata"))
+sys.path.insert(0, str(RAIZ / "packages" / "structai"))
 import divipola  # noqa: E402
 
 STAC = "https://earth-search.aws.element84.com/v1/search"

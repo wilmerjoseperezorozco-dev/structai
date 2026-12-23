@@ -18,7 +18,7 @@ tabular real. El Apéndice A-4 (tabla de Aa/Av para TODOS los municipios
 de Colombia, al final del Título A) queda deliberadamente fuera de esta
 ingesta -- no es parte del cuerpo del Capítulo A.2 (no tiene numerales
 "A.2.x"), y StructAI ya sirve esa misma información en vivo desde el
-Servicio Geológico Colombiano (ver packages/construdata/sgc_amenaza_sismica.py).
+Servicio Geológico Colombiano (ver packages/structai/sgc_amenaza_sismica.py).
 
 Uso: python _ingest_titulo_a_a2_verbatim.py
 """

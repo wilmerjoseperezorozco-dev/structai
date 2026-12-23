@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from carga_segura import argumentos, conectar, exigir_fuentes, raiz_repo, reemplazar  # noqa: E402
 
 ROOT = raiz_repo(__file__)
-PAV_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "pavimentos"
+PAV_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "pavimentos"
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "normativa_general"))
 from ingest_normativa import _clean, extract_chunks

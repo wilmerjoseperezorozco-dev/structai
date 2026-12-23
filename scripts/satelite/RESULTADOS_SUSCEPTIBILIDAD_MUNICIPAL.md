@@ -1,6 +1,6 @@
 # Resultados: índice de susceptibilidad municipal y su validación contra el mapa del SGC
 
-Ejecutado el 2026-11-08 con `construir_susceptibilidad_municipal.py` (modelo de gradient boosting con las 7 capas, validación cruzada que deja grupos de departamentos fuera, 2 réplicas; 54.723 muestras). Produce `packages/construdata/data/susceptibilidad_municipal.json`, que lee el plugin de susceptibilidad del chat.
+Ejecutado el 2026-11-08 con `construir_susceptibilidad_municipal.py` (modelo de gradient boosting con las 7 capas, validación cruzada que deja grupos de departamentos fuera, 2 réplicas; 54.723 muestras). Produce `packages/structai/data/susceptibilidad_municipal.json`, que lee el plugin de susceptibilidad del chat.
 
 ## Qué es el índice
 Para cada municipio con al menos 20 puntos de fondo (381 de 1.122), el promedio de la probabilidad predicha fuera de muestra sobre sus puntos de fondo, expresado como **percentil entre municipios**. Los puntos de fondo son aleatorios sobre tierra (razón 5:1 con las presencias SIMMA), así que el índice **ordena municipios entre sí y no es una probabilidad**.

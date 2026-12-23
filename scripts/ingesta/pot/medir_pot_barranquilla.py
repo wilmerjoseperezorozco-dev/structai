@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "packages" / "construdata"))
+sys.path.insert(0, str(ROOT / "packages" / "structai"))
 from alcance_territorial import normas_fuera_de_alcance  # noqa: E402
 from indice_local import CORPUS, IndiceLocal, construir_archivo  # noqa: E402
 
@@ -52,7 +52,7 @@ PREGUNTAS = [
 def main() -> int:
     from sentence_transformers import SentenceTransformer
     base = IndiceLocal.cargar(ROOT / "apps" / "api" / "datos_indice" / "indice_rag.npz")
-    pot = json.loads((ROOT / "packages/construdata/normativa_raw/pot/barranquilla/DECRETO-0212-2014.json").read_text(encoding="utf-8"))["chunks"]
+    pot = json.loads((ROOT / "packages/structai/normativa_raw/pot/barranquilla/DECRETO-0212-2014.json").read_text(encoding="utf-8"))["chunks"]
     ajenas = sorted({json.loads(x)["user_input"] for x in (ROOT / "scripts/evaluacion/baseline_2026-09-09_278preguntas_muestras.jsonl")
                      .read_text(encoding="utf-8").splitlines() if x.strip()})
     modelo = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")

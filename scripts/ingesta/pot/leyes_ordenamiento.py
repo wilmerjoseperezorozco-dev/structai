@@ -7,7 +7,7 @@ notas de vigencia incorporadas). NO usar las compilaciones de editoriales con «
 
 Dos pasos, separados porque los PDF descargados son datos no confiables:
   1) python -I scripts/ingesta/pot/leyes_ordenamiento.py extraer C:/Users/wilme/dev/descargas/normas_pot
-     -> packages/construdata/normativa_raw/pot/leyes/<codigo>.json   (solo texto; no abre red ni base)
+     -> packages/structai/normativa_raw/pot/leyes/<codigo>.json   (solo texto; no abre red ni base)
   2) python scripts/ingesta/pot/leyes_ordenamiento.py cargar [--escribir]
      -> simulación por defecto; con --escribir inserta y SOLO después borra las filas previas de esa norma.
 
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "pot" / "leyes"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "pot" / "leyes"
 MAX_PALABRAS = 150
 
 LEYES = {

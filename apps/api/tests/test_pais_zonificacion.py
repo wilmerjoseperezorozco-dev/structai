@@ -1,5 +1,5 @@
 """
-Regresión de packages/construdata/pais_zonificacion.py.
+Regresión de packages/structai/pais_zonificacion.py.
 
 Hallazgo real (2026-09-03, investigando el sismo M6.7/7.2 de Ayacucho del
 2026-08-20): `_cargar_cache_peru()` usaba `.select("*").execute()` sin
@@ -24,7 +24,7 @@ import pytest
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
 
-PACKAGES_DIR = API_DIR.parents[1] / "packages" / "construdata"
+PACKAGES_DIR = API_DIR.parents[1] / "packages" / "structai"
 sys.path.insert(0, str(PACKAGES_DIR))
 
 from dotenv import load_dotenv

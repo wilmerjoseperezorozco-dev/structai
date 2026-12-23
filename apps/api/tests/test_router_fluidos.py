@@ -136,7 +136,7 @@ def test_verificacion_cruzada_con_aquai_y_redes(cliente):
     import sys
     from pathlib import Path
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "construdata"))   # ideam_client, de aquai
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "structai"))   # ideam_client, de aquai
     import routers.aquai  # noqa: F401  registra motor_aquai
     import routers.redes  # noqa: F401  registra motor_redes
     from motor_aquai.hidraulica import _hazen_perdida_total

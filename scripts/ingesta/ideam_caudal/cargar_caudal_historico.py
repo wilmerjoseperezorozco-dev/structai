@@ -40,7 +40,7 @@ load_dotenv(PROJECT_ROOT / "apps" / "api" / ".env")
 
 # Reusa el mismo cliente que ya está probado en producción -- no reinventar
 # la resolución de estaciones ni el parseo de CSV.
-sys.path.insert(0, str(PROJECT_ROOT / "packages" / "construdata"))
+sys.path.insert(0, str(PROJECT_ROOT / "packages" / "structai"))
 import ideam_client  # noqa: E402
 
 _TIMEOUT = 20.0

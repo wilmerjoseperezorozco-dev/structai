@@ -36,7 +36,7 @@ from supabase import create_client
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
-sys.path.insert(0, str(RAIZ / "packages" / "construdata"))
+sys.path.insert(0, str(RAIZ / "packages" / "structai"))
 import divipola  # noqa: E402
 
 CACHE = AQUI / "_cache"

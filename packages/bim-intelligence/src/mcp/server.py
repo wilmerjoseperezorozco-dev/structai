@@ -1,6 +1,6 @@
 """
 MCP Server BIM — punto de entrada principal.
-Expone todas las herramientas de Construdata a Claude Code.
+Expone todas las herramientas de StructAI a Claude Code.
 
 Herramientas disponibles:
   BIM/IFC:       buscar_elementos_bim
@@ -10,7 +10,7 @@ Herramientas disponibles:
   Proyectos:     listar_proyectos, listar_archivos, leer_archivo, sincronizar
   Diagnóstico:   ver_errores, estado_sistema
 
-Configurado en ~/.claude/settings.json como "construdata-bim"
+Configurado en ~/.claude/settings.json como "structai-bim"
 """
 from __future__ import annotations
 
@@ -37,9 +37,9 @@ from .tools.diagnostics import (
 )
 
 mcp = FastMCP(
-    name="construdata-bim",
+    name="structai-bim",
     instructions=(
-        "Servidor BIM + AI para Construdata. Acceso completo a:\n"
+        "Servidor BIM + AI para StructAI. Acceso completo a:\n"
         "• Modelos BIM/IFC (IfcOpenShell + Qdrant)\n"
         "• Normas técnicas colombianas (NSR-10, NTC, APU, RAS (Res. 0330 de 2017 y sus modificaciones))\n"
         "  Cada resultado trae «vigencia»: no presente como vigente un texto que no lo diga\n"

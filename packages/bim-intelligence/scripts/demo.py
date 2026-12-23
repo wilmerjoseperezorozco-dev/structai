@@ -1,5 +1,5 @@
 """
-DEMO — Construdata BIM Intelligence
+DEMO — StructAI BIM Intelligence
 Muestra el sistema completo funcionando:
   ✓ Qdrant in-memory (sin Docker)
   ✓ Indexado de archivos reales del proyecto
@@ -107,7 +107,7 @@ def demo_indexar(client):
          "Columnas con carga axial mayor al 10% de Ag*f'c deben cumplir cuantía 1-8%. "
          "Resistencia mínima concreto columnas: f'c=21 MPa."),
         ("APU Barranquilla — CONC-002",
-         "Concreto ciclópeo 3000 PSI. Precio unitario Construdata Ed.187: $485.000/m3. "
+         "Concreto ciclópeo 3000 PSI. Precio unitario de referencia 2018: $485.000/m3. "
          "Factor ciudad Barranquilla: 1.12. Incluye mano de obra, material y herramienta."),
         ("NTC 3318 — Acero Grado 60",
          "Acero de refuerzo Gr.60 (fy=420 MPa). Diámetros disponibles: #3, #4, #5, #6, #7, #8. "
@@ -360,7 +360,7 @@ def demo_proximos_pasos():
         "[bold]3. Ingestar todo el workspace:[/]\n"
         "   [green]python scripts/ingest_all.py[/]\n\n"
         "[bold]4. Reiniciar Claude Code[/]\n"
-        "   El MCP 'construdata-bim' se activa automáticamente\n"
+        "   El MCP 'structai-bim' se activa automáticamente\n"
         "   con 15 tools disponibles en esta conversación",
         title="[bold yellow]Para activar el sistema completo[/]",
         border_style="yellow",
@@ -373,7 +373,7 @@ def demo_proximos_pasos():
 
 if __name__ == "__main__":
     console.print(Panel(
-        "[bold blue]Construdata BIM Intelligence — Sistema de Demostración[/]\n"
+        "[bold blue]StructAI BIM Intelligence — Sistema de Demostración[/]\n"
         "IfcOpenShell + MCP + Qdrant + Claude + Gemini\n"
         "Módulos Gemini: WPM Veedor de Fallas + IFC Extractor + Diagnóstico RAG",
         box=box.DOUBLE,

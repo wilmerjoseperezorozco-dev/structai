@@ -1,5 +1,5 @@
 """
-Línea base RAGAS del pipeline RAG real (packages/construdata/rag_multi_norma.py)
+Línea base RAGAS del pipeline RAG real (packages/structai/rag_multi_norma.py)
 contra las 12 preguntas ya verificadas de NSR-10 Títulos A/B/C (ver
 dataset_baseline_nsr10.py -- mismas preguntas de
 apps/api/tests/test_rag_nsr10_regresion.py, no inventadas para esto).
@@ -31,7 +31,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parents[1]
 sys.path.insert(0, str(ROOT / "apps" / "api"))
-sys.path.insert(0, str(ROOT / "packages" / "construdata"))
+sys.path.insert(0, str(ROOT / "packages" / "structai"))
 sys.path.insert(0, str(SCRIPT_DIR))
 
 from dotenv import load_dotenv

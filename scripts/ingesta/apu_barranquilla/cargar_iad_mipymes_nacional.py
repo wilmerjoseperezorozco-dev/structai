@@ -10,7 +10,7 @@ identidad de cada uno de los 78 proveedores. Este script recupera esa
 granularidad en tablas nuevas, aditivas (no modifica apu_precios_referencia).
 
 Fuente local (copia canonica del proyecto, gitignored):
-    packages/construdata/normativa_raw/apu_nacional/
+    packages/structai/normativa_raw/apu_nacional/
     catalogo_ferreteria_iad_mipymes_v13.xlsx
 (descargado originalmente de colombiacompra.gov.co, catalogo derivado del
 IAD MIPYMES de materiales de construccion y ferreteria, cobertura nacional.
@@ -36,7 +36,7 @@ load_dotenv(PROJECT_ROOT / "apps" / "api" / ".env")
 
 XLSX_PATH = (
     PROJECT_ROOT
-    / "packages" / "construdata" / "normativa_raw" / "apu_nacional"
+    / "packages" / "structai" / "normativa_raw" / "apu_nacional"
     / "catalogo_ferreteria_iad_mipymes_v13.xlsx"
 )
 

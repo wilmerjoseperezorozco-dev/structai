@@ -43,7 +43,7 @@ Criterio de aceptación: sirven como **referencia comparada**, nunca como norma 
 5. **Verificar vigencia** de la fuente extranjera con el mismo rigor que la colombiana.
 
 ### Implementación de las reglas (2026-11-08)
-- `packages/construdata/referencia_internacional.py`: convención `norma_ref = INT/<PAIS>/<AÑO> — <nombre>`, validador y regla de prompt.
+- `packages/structai/referencia_internacional.py`: convención `norma_ref = INT/<PAIS>/<AÑO> — <nombre>`, validador y regla de prompt.
 - `rag_multi_norma.py`: el contexto marca los fragmentos con ese prefijo («🌐 REFERENCIA INTERNACIONAL») y, solo si hay alguno, el prompt agrega la regla de jerarquía (primero Colombia; decir si no hay valor; país, año y límite de aplicabilidad; no mezclar citas).
 - `apps/api/tests/test_referencia_internacional.py`: 8 pruebas, sin red. **No hay aún fragmentos extranjeros en la base**; las reglas no cambian ninguna respuesta actual. No se probó con un LLM real, porque no hay datos con los que probarlo.
 

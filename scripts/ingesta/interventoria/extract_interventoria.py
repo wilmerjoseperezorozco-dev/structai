@@ -39,7 +39,7 @@ from carga_segura import raiz_repo  # noqa: E402
 
 ROOT = raiz_repo(__file__)
 RAW_PATH = ROOT / "scripts" / "_interventoria_raw_drive_dump" / "manual_interventoria_2022.txt"
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "gerencia_leyes"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "gerencia_leyes"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 HEADER_FOOTER_RE = re.compile(

@@ -48,7 +48,7 @@ from fastapi import FastAPI
 from fastapi_mcp import FastApiMCP
 from fastapi_mcp.types import AuthConfig
 
-log = logging.getLogger("construdata.api")
+log = logging.getLogger("structai.api")
 
 
 def _auth_config_oauth() -> AuthConfig | None:

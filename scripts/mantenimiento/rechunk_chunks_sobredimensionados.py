@@ -9,7 +9,7 @@ aparecieron OTRAS 4 fallas por el mismo motivo en geopot/vías/gerencia — y un
 auditoría reveló ~96 chunks >5.000 caracteres repartidos en motor_chunks
 (geopot/gerencia/vías) y nsr10_chunks/ntc_chunks (normativa general, incluye
 el chunk de 38.301 caracteres del Título G ya documentado como pendiente en
-project_construdata_limite_tokens_embeddings.md). Este script generaliza el
+project_limite_tokens_embeddings.md). Este script generaliza el
 fix manual aplicado al chunk 617: divide cada chunk sobredimensionado en
 piezas de ~2.500 caracteres cortando en el último ". " antes del límite (no
 corta definiciones a la mitad salvo casos raros), calcula embedding nuevo por
@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 from dotenv import load_dotenv
 load_dotenv(ROOT / "apps" / "api" / ".env")
 
-sys.path.insert(0, str(ROOT / "packages" / "construdata"))
+sys.path.insert(0, str(ROOT / "packages" / "structai"))
 
 TARGET = 2500
 MIN_VENTANA = 300  # no cortar si el ". " mas cercano queda a menos de esto del inicio

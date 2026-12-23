@@ -1,1 +1,1 @@
-"""BIM Intelligence — IfcOpenShell + MCP + Qdrant para Construdata."""
+"""BIM Intelligence — IfcOpenShell + MCP + Qdrant para StructAI."""

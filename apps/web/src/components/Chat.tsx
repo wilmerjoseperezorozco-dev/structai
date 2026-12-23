@@ -107,7 +107,7 @@ function Fuentes({
 
   // Precios APU (dominio="apu_precios") usa un rótulo y estilo distinto al
   // de citas normativas: acá "norma" es en realidad la fuente del precio
-  // (Construdata, contrato real, INVIAS...) y "seccion" ya trae el ítem con
+  // (precios de referencia, contrato real, INVIAS...) y "seccion" ya trae el ítem con
   // su precio formateado — no tiene sentido mostrar "§" como si fuera un
   // artículo de norma.
   const esPrecios = dominio === "apu_precios";
@@ -422,7 +422,8 @@ const Bubble = memo(function Bubble({
 //
 // El historial se guarda por cuenta (clave con el id del usuario) y se carga cuando la sesión ya está verificada.
 // La clave de la versión anterior se borra al cargar.
-const HISTORY_KEY_LEGADO = "construdata_chat_history_v1";
+// Historial antiguo, sin separar por usuario: se borra para que nadie lea el chat de otra cuenta en el mismo navegador.
+const esHistorialAntiguo = (clave: string) => clave.endsWith("_chat_history_v1");
 const claveHistorial = (userId: string) => `structai_chat_historial_v2_${userId}`;
 const MENSAJE_BIENVENIDA: Message = {
   id: "welcome",
@@ -434,7 +435,7 @@ const MENSAJE_BIENVENIDA: Message = {
 function cargarHistorial(userId: string | null): Message[] {
   if (typeof window === "undefined" || !userId) return [MENSAJE_BIENVENIDA];
   try {
-    window.localStorage.removeItem(HISTORY_KEY_LEGADO);
+    Object.keys(window.localStorage).filter(esHistorialAntiguo).forEach((clave) => window.localStorage.removeItem(clave));
     const raw = window.localStorage.getItem(claveHistorial(userId));
     if (!raw) return [MENSAJE_BIENVENIDA];
     const parsed = JSON.parse(raw) as Message[];

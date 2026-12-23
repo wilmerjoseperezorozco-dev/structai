@@ -27,7 +27,7 @@ TS_LECTURA = re.compile(r"process\.env\.([A-Z][A-Z0-9_]+)")
 APPS = {
     "api": dict(
         ejemplo=RAIZ / "apps/api/.env.example",
-        fuentes=[RAIZ / "apps/api", RAIZ / "packages/construdata"],
+        fuentes=[RAIZ / "apps/api", RAIZ / "packages/structai"],
         patron=PY_LECTURA, sufijos=(".py",),
         # Carpetas de pruebas, scripts sueltos y código archivado no corren en el servidor.
         excluir=("tests", "_archivo", ".venv", "__pycache__", "scripts", "locustfile"),

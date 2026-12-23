@@ -380,7 +380,7 @@
       "endpoints": [],
       "entradas": [],
       "salidas": [
-        {"magnitud": "coef_espectro_local", "acceso": "paquete", "evidencia": "packages/construdata/microzonificacion_local.py"}
+        {"magnitud": "coef_espectro_local", "acceso": "paquete", "evidencia": "packages/structai/microzonificacion_local.py"}
       ]
     },
     {

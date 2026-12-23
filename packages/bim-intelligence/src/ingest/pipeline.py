@@ -75,7 +75,7 @@ def main(
     ),
 ):
     """Ingesta masiva de contenido hacia Qdrant."""
-    console.print("[bold blue]Construdata BIM Intelligence — Ingesta[/]")
+    console.print("[bold blue]StructAI BIM Intelligence — Ingesta[/]")
 
     client = get_client()
     setup_collections(client)

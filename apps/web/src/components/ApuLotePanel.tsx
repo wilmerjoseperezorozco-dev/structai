@@ -34,7 +34,7 @@ export default function ApuLotePanel() {
     setEstado({ fase: "descargando" });
     try {
       const blob = await descargarPlantillaAPU();
-      descargarBlob(blob, "plantilla_apu_construdata.xlsx");
+      descargarBlob(blob, "plantilla_apu_structai.xlsx");
       setEstado({ fase: "idle" });
     } catch (e: unknown) {
       setEstado({ fase: "error", mensaje: e instanceof Error ? e.message : "Error descargando plantilla" });

@@ -2,7 +2,7 @@
 StructAI — Carga de la Base Maestra de Precios APU Barranquilla/Atlántico a Supabase.
 
 Fuente: raw/Base_Maestra_Precios_Barranquilla.xlsx — construida por el usuario con
-Cowork (investigación de mercado + PDFs de Construdata + archivos reales de proyectos
+Cowork (investigación de mercado + PDFs de una publicación comercial de precios + archivos reales de proyectos
 ejecutados en Triple A/Puerto Colombia + INVIAS regional Atlántico). Ver la hoja
 "Resumen" del propio libro para la metodología completa (Rondas 1-5).
 
@@ -56,8 +56,8 @@ def _rows(ws, start_row=2):
             yield r
 
 
-def cargar_actividades_construdata(ws) -> list[dict]:
-    """APU_Actividades_Barranquilla — 1.115 actividades, catálogo Construdata."""
+def cargar_actividades_referencia(ws) -> list[dict]:
+    """APU_Actividades_Barranquilla — 1.115 actividades, catálogo de referencia."""
     filas = []
     for r in _rows(ws):
         if r[0] is None or r[3] is None:
@@ -78,15 +78,15 @@ def cargar_actividades_construdata(ws) -> list[dict]:
             "precio_medellin": _num(r[14]),
             "categoria_fuente": r[15],
             "region": "Barranquilla",
-            "tipo_fuente": "catalogo_construdata",
-            "fuente": r[16] or "Construdata (editorial Legis)",
+            "tipo_fuente": "catalogo_referencia",
+            "fuente": r[16] or "Publicación comercial de precios",
             "fecha_captura": _fecha(r[17]),
         })
     return filas
 
 
-def cargar_insumos_construdata(ws) -> list[dict]:
-    """APU_Insumos_Detalle_BQ — ~7.200 líneas de insumo, catálogo Construdata."""
+def cargar_insumos_referencia(ws) -> list[dict]:
+    """APU_Insumos_Detalle_BQ — ~7.200 líneas de insumo, catálogo de referencia."""
     filas = []
     for r in _rows(ws):
         if r[3] is None:
@@ -103,8 +103,8 @@ def cargar_insumos_construdata(ws) -> list[dict]:
             "valor_unitario_cali": _num(r[8]),
             "valor_unitario_medellin": _num(r[9]),
             "region": "Barranquilla",
-            "tipo_fuente": "catalogo_construdata",
-            "fuente": r[11] or "Construdata (editorial Legis)",
+            "tipo_fuente": "catalogo_referencia",
+            "fuente": r[11] or "Publicación comercial de precios",
             "fecha_captura": _fecha(r[12]),
         })
     return filas
@@ -272,7 +272,7 @@ def cargar_referencia_banos(ws) -> list[dict]:
             "region": None,  # explícitamente nacional, no Barranquilla
             "categoria_fuente": r[0],
             "tipo_fuente": "referencia_nacional",
-            "fuente": (r[6] or "Construdata") + " — " + (r[8] or "referencia nacional, no desglosada por ciudad"),
+            "fuente": (r[6] or "Publicación comercial de precios") + " — " + (r[8] or "referencia nacional, no desglosada por ciudad"),
             "fecha_captura": _fecha(r[7]),
         })
     return filas
@@ -336,8 +336,8 @@ def cargar(dry_run: bool = False):
 
     wb = openpyxl.load_workbook(RAW_XLSX, data_only=True)
 
-    actividades_construdata = cargar_actividades_construdata(wb["APU_Actividades_Barranquilla"])
-    insumos_construdata = cargar_insumos_construdata(wb["APU_Insumos_Detalle_BQ"])
+    actividades_referencia = cargar_actividades_referencia(wb["APU_Actividades_Barranquilla"])
+    insumos_referencia = cargar_insumos_referencia(wb["APU_Insumos_Detalle_BQ"])
     infraestructura = cargar_infraestructura_aa(wb["APU_Infraestructura_AA_BQ"])
     actividades_ptocol, insumos_ptocol = cargar_pto_colombia(wb["APU_Reales_PtoColombia"])
     actividades_tripleA, insumos_tripleA = cargar_triple_a_acometidas(wb["APU_Reales_TripleA_Acometidas"])
@@ -356,14 +356,14 @@ def cargar(dry_run: bool = False):
     ])
 
     todas_actividades = (
-        actividades_construdata + infraestructura + actividades_ptocol
+        actividades_referencia + infraestructura + actividades_ptocol
         + actividades_tripleA + actividades_mo_atl + referencia_banos
     )
-    todos_insumos = insumos_construdata + insumos_ptocol + insumos_tripleA + insumos_invias
+    todos_insumos = insumos_referencia + insumos_ptocol + insumos_tripleA + insumos_invias
 
     print("=== Resumen de carga (Base Maestra APU Barranquilla/Atlántico) ===")
     print(f"apu_precios_referencia:")
-    print(f"  Construdata (catálogo):            {len(actividades_construdata):5d}")
+    print(f"  Precios de referencia:            {len(actividades_referencia):5d}")
     print(f"  Infraestructura AA (contrato real): {len(infraestructura):5d}")
     print(f"  Puerto Colombia (contrato real):    {len(actividades_ptocol):5d}")
     print(f"  Triple A acometidas (contrato real):{len(actividades_tripleA):5d}")
@@ -371,7 +371,7 @@ def cargar(dry_run: bool = False):
     print(f"  Referencia nacional (baños):        {len(referencia_banos):5d}")
     print(f"  TOTAL:                              {len(todas_actividades):5d}")
     print(f"apu_insumos_referencia:")
-    print(f"  Construdata (catálogo):    {len(insumos_construdata):5d}")
+    print(f"  Precios de referencia:    {len(insumos_referencia):5d}")
     print(f"  Puerto Colombia:           {len(insumos_ptocol):5d}")
     print(f"  Triple A acometidas:       {len(insumos_tripleA):5d}")
     print(f"  INVIAS regional Atlántico: {len(insumos_invias):5d}")

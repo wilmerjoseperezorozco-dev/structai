@@ -1,10 +1,10 @@
 -- ══════════════════════════════════════════════════════════════
--- CONSTRUDATA 2026 — SCHEMA SUPABASE
+-- STRUCTAI 2026 — SCHEMA SUPABASE
 -- Base de precios construcción Barranquilla
 -- ══════════════════════════════════════════════════════════════
 
--- 1. MATERIALES CONSTRUDATA
-CREATE TABLE IF NOT EXISTS construdata_materiales (
+-- 1. MATERIALES STRUCTAI
+CREATE TABLE IF NOT EXISTS structai_materiales (
   id           TEXT PRIMARY KEY,          -- CD-MAT-001
   codigo       TEXT UNIQUE NOT NULL,
   descripcion  TEXT NOT NULL,
@@ -16,14 +16,14 @@ CREATE TABLE IF NOT EXISTS construdata_materiales (
   subcapitulo  TEXT,
   proveedor    TEXT,
   ciudad       TEXT DEFAULT 'Barranquilla',
-  fuente       TEXT DEFAULT 'Construdata',
+  fuente       TEXT DEFAULT 'Precios de referencia',
   mes_ref      TEXT DEFAULT '2026-01',
   created_at   TIMESTAMPTZ DEFAULT NOW(),
   updated_at   TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- 2. MANO DE OBRA
-CREATE TABLE IF NOT EXISTS construdata_mano_obra (
+CREATE TABLE IF NOT EXISTS structai_mano_obra (
   id                  TEXT PRIMARY KEY,
   categoria           TEXT NOT NULL,        -- Oficial, Ayudante, Maestro...
   salario_dia_cop     NUMERIC(10,2) NOT NULL,
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS construdata_mano_obra (
 );
 
 -- 3. EQUIPO Y MAQUINARIA
-CREATE TABLE IF NOT EXISTS construdata_equipo (
+CREATE TABLE IF NOT EXISTS structai_equipo (
   id            TEXT PRIMARY KEY,
   descripcion   TEXT NOT NULL,
   unidad        TEXT NOT NULL,              -- hr, dia, mes
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS apu_resultados (
   capitulo        TEXT,
   norma_ref       TEXT,
   ciudad          TEXT DEFAULT 'Barranquilla',
-  fuente_precios  TEXT DEFAULT 'Construdata 2026',
+  fuente_precios  TEXT DEFAULT 'Precios de referencia 2026',
   usuario         TEXT,
   proyecto        TEXT,
   created_at      TIMESTAMPTZ DEFAULT NOW()
@@ -124,8 +124,8 @@ CREATE TABLE IF NOT EXISTS knowledge_edges (
 );
 
 -- ÍNDICES
-CREATE INDEX IF NOT EXISTS idx_mat_capitulo  ON construdata_materiales(capitulo);
-CREATE INDEX IF NOT EXISTS idx_mat_ciudad    ON construdata_materiales(ciudad);
+CREATE INDEX IF NOT EXISTS idx_mat_capitulo  ON structai_materiales(capitulo);
+CREATE INDEX IF NOT EXISTS idx_mat_ciudad    ON structai_materiales(ciudad);
 CREATE INDEX IF NOT EXISTS idx_apu_act       ON apu_resultados(actividad_id);
 CREATE INDEX IF NOT EXISTS idx_pres_proy     ON presupuesto_items(proyecto_id);
 CREATE INDEX IF NOT EXISTS idx_kg_norma      ON knowledge_graph(norma);
