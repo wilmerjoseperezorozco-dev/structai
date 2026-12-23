@@ -41,6 +41,7 @@ import sys
 import logging
 import time
 import zipfile
+from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Dict, Literal, Optional
@@ -252,9 +253,7 @@ def verificar_limite_proyectos(user_id: str, proyecto_nombre: Optional[str]) -> 
     if _uso_sb is None or not proyecto_nombre:
         return
     try:
-        perfil = _uso_sb.table("profiles").select("plan").eq("id", user_id).maybe_single().execute()
-        plan = (perfil.data or {}).get("plan", "free") if perfil else "free"
-        if plan != "free":
+        if _plan_usuario(user_id) != "free":
             return
 
         existentes = _uso_sb.table("apu_calculations").select("proyecto_nombre") \
@@ -288,8 +287,14 @@ LIMITE_APU_MES_FREE = 5
 
 
 def _plan_usuario(user_id: str) -> str:
-    perfil = _uso_sb.table("profiles").select("plan").eq("id", user_id).maybe_single().execute()
-    return (perfil.data or {}).get("plan", "free") if perfil else "free"
+    """Plan vigente: un período pagado que ya venció cuenta como Gratis (#210)."""
+    # "*" y no las columnas: plan_vence no existe hasta aplicar la migración 20261223090000.
+    perfil = _uso_sb.table("profiles").select("*").eq("id", user_id).maybe_single().execute()
+    datos = (perfil.data or {}) if perfil else {}
+    vence = datos.get("plan_vence")
+    if vence and datetime.fromisoformat(vence) <= datetime.now(timezone.utc):
+        return "free"
+    return datos.get("plan", "free")
 
 
 class CupoNoVerificable(Exception):
@@ -747,6 +752,14 @@ except Exception as e:
     log.warning(f"✗ orquestador no disponible: {e}")
 
 try:
+    from routers.pagos import router as pagos_router
+    PAGOS_AVAILABLE = True
+    log.info("✓ pagos cargado")
+except Exception as e:
+    PAGOS_AVAILABLE = False
+    log.warning(f"✗ pagos no disponible: {e}")
+
+try:
     from routers.gerencia import router as gerencia_router
     GERENCIA_AVAILABLE = True
     log.info("✓ motor-gerencia cargado")
@@ -1056,6 +1069,9 @@ if PROYECTO_AVAILABLE:
 if ORQUESTADOR_AVAILABLE:
     app.include_router(orquestador_router)
     app.include_router(orquestador_router, prefix="/v1")
+if PAGOS_AVAILABLE:
+    app.include_router(pagos_router)
+    app.include_router(pagos_router, prefix="/v1")
 if GERENCIA_AVAILABLE:
     app.include_router(gerencia_router)
     app.include_router(gerencia_router, prefix="/v1")
