@@ -28,7 +28,7 @@ function respuesta(cuerpo: Cuerpo) {
         datos_entrada: [{ concepto: "Aa / Av", valor: "0.1 / 0.1", unidad: "", referencia: "A.2.3", estado: "ENTRADA", ecuacion: "" }], cargas: [], modelacion: [], diseno: [], no_verifica: ["Cimentación"], advertencias: [] },
       desplazamientos: datos.sismo,
     },
-    advertencias: [], supuestos: [],
+    advertencias: ["Viento no evaluado: queda en NO VERIFICA.", ...(falla ? ["NO CUMPLE: Vigas del nivel 2"] : [])], supuestos: [],
   };
 }
 
@@ -43,10 +43,13 @@ test("abre con un edificio diseñado; al fallar una viga lo dice, no muestra can
   await page.goto("/edificio");
   await expect(page.getByText("Cumple lo que el motor verifica")).toBeVisible({ timeout: 40_000 });
   await expect(page.getByText("115,2 m³").first()).toBeVisible();
+  await expect(page.getByText(/Viento no evaluado/)).toBeVisible();
   await expect(page.locator("figure canvas")).toBeVisible({ timeout: 30_000 });
 
   await page.getByRole("textbox", { name: "Altura de las vigas del piso 2, centímetros" }).fill("25");
   await expect(page.getByText(/Cambiaste los datos/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Imprimir memoria" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Copiar enlace" })).toBeDisabled();
   await page.getByRole("button", { name: "Diseñar", exact: true }).click();
   await expect(page.getByText("No cumple: 1 falla")).toBeVisible();
   await expect(page.getByText(/Las cantidades aparecen cuando/)).toBeVisible();
@@ -67,6 +70,8 @@ test("cambiar de municipio borra el código anterior hasta traer la amenaza nuev
   await expect(page.getByText("Cumple lo que el motor verifica")).toBeVisible({ timeout: 40_000 });
   await page.getByLabel("Municipio").fill("Cali");
   await expect(page.getByText(/Cambiaste el lugar/)).toBeVisible();
+  await expect(page.getByLabel("Aa", { exact: true })).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Diseñar", exact: true })).toBeDisabled();
   await page.getByRole("button", { name: "Traer amenaza sísmica" }).click();
   await expect(page.getByText(/amenaza alta, capacidad mínima DES/)).toBeVisible();
   await page.getByRole("button", { name: "Diseñar", exact: true }).click();

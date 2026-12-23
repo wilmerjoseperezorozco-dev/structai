@@ -29,7 +29,8 @@ function Numero({ etiqueta, unidad, valor, alCambiar, oculta, ...rango }: {
   const id = useId();
   const [texto, setTexto] = useState(nfSimple(valor));
   const n = leer(texto);
-  useEffect(() => { setTexto((t) => (leer(t) === valor ? t : nfSimple(valor))); }, [valor]);
+  // NaN y texto que no es un número son lo mismo: se deja lo que el usuario está escribiendo.
+  useEffect(() => { setTexto((t) => ((leer(t) ?? NaN) === valor || (Number.isNaN(valor) && leer(t) === null) ? t : nfSimple(valor))); }, [valor]);
   const mal = n === null || n < rango.min || n > rango.max;
   return (
     <div className="min-w-0">
@@ -113,6 +114,7 @@ export default function Disenador() {
   const [buscando, setBuscando] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const siguiente = useRef(1);
+  const busqueda = useRef(0);
   const escena = useRef<Escena | null>(null);
   const cambiar = (parte: Partial<Proyecto>) => setP((q) => ({ ...q, ...parte }));
   const cambiarPiso = (i: number, parte: Partial<Piso>) => setP((q) => ({ ...q, pisos: q.pisos.map((x, k) => (k === i ? { ...x, ...parte } : x)) }));
@@ -136,17 +138,27 @@ export default function Disenador() {
   const primera = useRef(true);
   useEffect(() => { if (primera.current) { primera.current = false; void correr(p); } }, [correr, p]);
 
+  // Aa y Av son del municipio: al cambiarlo se borran, para no diseñar un lugar con la amenaza de otro.
+  const cambiarLugar = (parte: { municipio: string } | { departamento: string }) => {
+    busqueda.current++;
+    setBuscando(false);
+    setZona(null);
+    cambiar({ ...parte, divipola: null, aa: NaN, av: NaN });
+  };
+
   const buscarZona = async () => {
+    const esta = ++busqueda.current;
     setBuscando(true);
     setZona(null);
     try {
       const z = await zonaSismica(p.municipio, p.departamento);
+      if (esta !== busqueda.current) return; // el lugar cambió mientras respondía
       cambiar({ municipio: z.municipio, departamento: z.departamento, divipola: z.codigo_dane, aa: z.aa, av: z.av, capacidad: z.capacidad_minima });
       setZona(`${z.municipio}, ${z.departamento}: amenaza ${z.zona.toLowerCase()}, capacidad mínima ${z.capacidad_minima} (Apéndice A-4).`);
     } catch (e) {
-      setZona((e as Error).message);
+      if (esta === busqueda.current) setZona((e as Error).message);
     } finally {
-      setBuscando(false);
+      if (esta === busqueda.current) setBuscando(false);
     }
   };
 
@@ -154,6 +166,8 @@ export default function Disenador() {
   const alEscena = useCallback((e: Escena | null) => { escena.current = e; }, []);
   const cambiado = !!actual && JSON.stringify(actual.proyecto) !== JSON.stringify(p);
   const valido = enRango(p);
+  // Lo que se imprime o se comparte es siempre lo que está en pantalla.
+  const alDia = !!actual && !cambiado && !calculando;
 
   const compartir = async () => {
     if (!actual) return;
@@ -167,6 +181,8 @@ export default function Disenador() {
   };
 
   const v = actual?.diseno.valor;
+  // Las fallas ya se listan aparte; aquí van las comprobaciones que quedan pendientes aunque «cumpla».
+  const avisos = (actual?.diseno.advertencias ?? []).filter((a) => !a.startsWith("NO CUMPLE"));
   const completo = !!actual && cantidadesCompletas(actual.diseno);
   return (
     <div className="mx-auto max-w-[90rem] px-4 py-6 lg:px-8">
@@ -174,12 +190,12 @@ export default function Disenador() {
         <div>
           <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-900">Diseña un edificio</h1>
           <p className="mt-1 max-w-2xl text-sm text-concrete-400">
-            Pórticos de concreto de hasta {MAX_PISOS} pisos. Tú pones luces y secciones; el motor diseña el refuerzo de vigas, columnas y nudos con la NSR-10.
+            Pórticos de concreto de hasta {MAX_PISOS} pisos. Tú pones luces y secciones; el motor diseña el refuerzo de vigas y columnas con la NSR-10, y revisa los nudos en DMO y DES.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={sutil} disabled={!actual} onClick={compartir}><Link2 size={15} aria-hidden /> {copiado ? "Enlace copiado" : "Copiar enlace"}</button>
-          <button type="button" className={sutil} disabled={!actual}
+          <button type="button" className={sutil} disabled={!alDia} onClick={compartir}><Link2 size={15} aria-hidden /> {copiado ? "Enlace copiado" : "Copiar enlace"}</button>
+          <button type="button" className={sutil} disabled={!alDia}
             onClick={() => actual && imprimir(memoriaHtml(actual.proyecto.nombre, `${actual.proyecto.municipio}, ${actual.proyecto.departamento}`, actual.diseno, escena.current?.foto() ?? null))}>
             <Printer size={15} aria-hidden /> Imprimir memoria
           </button>
@@ -193,7 +209,7 @@ export default function Disenador() {
             <p className="mb-2 text-xs text-concrete-400">Empezar desde un ejemplo</p>
             <div className="flex flex-wrap gap-2">
               {PLANTILLAS.map((t) => (
-                <button key={t.id} type="button" className={sutil} disabled={calculando} onClick={() => { setP(t.proyecto); setZona(null); void correr(t.proyecto); }}>{t.nombre}</button>
+                <button key={t.id} type="button" className={sutil} disabled={calculando} onClick={() => { busqueda.current++; setBuscando(false); setP(t.proyecto); setZona(null); void correr(t.proyecto); }}>{t.nombre}</button>
               ))}
             </div>
           </div>
@@ -204,10 +220,10 @@ export default function Disenador() {
             </label>
             <div className="grid grid-cols-2 gap-2">
               <label className="block text-xs text-concrete-400">Municipio
-                <input className={clsx(caja, "mt-1")} maxLength={80} value={p.municipio} onChange={(e) => cambiar({ municipio: e.target.value, divipola: null })} />
+                <input className={clsx(caja, "mt-1")} maxLength={80} value={p.municipio} onChange={(e) => cambiarLugar({ municipio: e.target.value })} />
               </label>
               <label className="block text-xs text-concrete-400">Departamento
-                <input className={clsx(caja, "mt-1")} maxLength={80} value={p.departamento} onChange={(e) => cambiar({ departamento: e.target.value, divipola: null })} />
+                <input className={clsx(caja, "mt-1")} maxLength={80} value={p.departamento} onChange={(e) => cambiarLugar({ departamento: e.target.value })} />
               </label>
             </div>
             <button type="button" className={clsx(sutil, "w-full")} disabled={buscando || !p.municipio.trim()} onClick={buscarZona}>
@@ -318,6 +334,16 @@ export default function Disenador() {
                     ? "Cantidades de vigas y columnas, sin losas ni cimentación. El acero no incluye traslapos ni desarrollos: cuenta entre 5 y 15 % más."
                     : "Las cantidades aparecen cuando todas las vigas y columnas tienen un diseño que cumple."}
                 </p>
+                {avisos.length > 0 && (
+                  <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                    <p className="font-semibold">Falta por revisar</p>
+                    <ul className="mt-1 list-disc space-y-1 pl-5">{avisos.map((a) => <li key={a}>{a}</li>)}</ul>
+                  </div>
+                )}
+                <details className="mt-3 text-sm text-concrete-300">
+                  <summary className={clsx("cursor-pointer text-navy-600 underline underline-offset-2", foco)}>Qué no verifica el motor</summary>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-concrete-400">{v.memoria.no_verifica.map((a) => <li key={a}>{a}</li>)}</ul>
+                </details>
               </section>
               {cambiado && !calculando && <p role="status" className="mb-3 text-sm text-bronze-300">Cambiaste los datos. Pulsa «Diseñar» para actualizar el edificio.</p>}
               <VisorEdificio
@@ -357,7 +383,7 @@ export default function Disenador() {
                       return (
                         <tr key={a.id} className={a.id === actual?.id ? "bg-navy-50" : undefined}>
                           <th scope="row" className="py-2 pr-4 font-normal">
-                            <button type="button" aria-pressed={a.id === actual?.id} onClick={() => { setActual(a); setP(a.proyecto); }}
+                            <button type="button" aria-pressed={a.id === actual?.id} onClick={() => { busqueda.current++; setBuscando(false); setZona(null); setActual(a); setP(a.proyecto); }}
                               className={clsx("min-h-8 text-left text-navy-600 underline underline-offset-2 hover:text-navy-900", foco)}>
                               {a.id}. {a.proyecto.pisos.length} pisos, columna {nf(a.proyecto.pisos[0].columna_mm / 10)} cm, viga {nf(a.proyecto.pisos[0].viga_b_mm / 10)} × {nf(a.proyecto.pisos[0].viga_h_mm / 10)} cm
                             </button>

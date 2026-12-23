@@ -28,13 +28,17 @@ const puede3D = () => {
   return !!document.createElement("canvas").getContext("webgl2");
 };
 
+/** Dos separaciones: la de los extremos (zona de confinamiento) y la del centro. Decir solo una haría armar mal la otra. */
+const estribos = (barra: string, extremos: number, centro: number, lo?: number) =>
+  `estribos n.º ${barra} cada ${cm(extremos)} cm` + (extremos === centro ? "" : ` en los extremos${lo ? ` (${cm(lo)} cm junto a cada nudo)` : ""} y cada ${cm(centro)} cm en el centro`);
+
 function armado(m: ModeloEdificio, s: Seleccion): string {
   if (s.tipo === "columna") {
     const c = m.columnas[s.piso - 1];
-    return `${cm(c.cx)} × ${cm(c.cy)} cm, ${c.barras} barras n.º ${c.barra} y estribos n.º ${c.estribo} cada ${cm(c.s_centro)} cm`;
+    return `${cm(c.cx)} × ${cm(c.cy)} cm, ${c.barras} barras n.º ${c.barra} y ${estribos(c.estribo, c.s_extremos, c.s_centro, c.lo)}`;
   }
   const v = m.vigas[s.piso - 1];
-  return `${cm(v.b)} × ${cm(v.h)} cm, ${v.superiores} barras n.º ${v.barra} arriba, ${v.inferiores} abajo y estribos n.º ${v.estribo} cada ${cm(v.s_centro)} cm`;
+  return `${cm(v.b)} × ${cm(v.h)} cm, ${v.superiores} barras n.º ${v.barra} arriba, ${v.inferiores} abajo y ${estribos(v.estribo, v.s_extremos, v.s_centro)}`;
 }
 
 type Props = {
