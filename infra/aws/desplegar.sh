@@ -69,17 +69,25 @@ CTX="$(mktemp -d)"
 command -v cygpath >/dev/null 2>&1 && CTX_DOCKER="$(cygpath -m "$CTX")" || CTX_DOCKER="$CTX"
 PY="$PY" bash infra/aws/contexto_build.sh "$CTX" || { rm -rf "$CTX"; exit 1; }
 # Lambda no acepta índices OCI: sin atestaciones (provenance/SBOM) buildx sube un manifiesto simple (2026-12-09).
-# Los registros públicos limitan las descargas anónimas por IP y las máquinas de GitHub la comparten (2026-12-23):
-# solo ese rechazo se reintenta; cualquier otro error detiene el despliegue de inmediato.
+construir() {
+  docker build -q --platform linux/amd64 --provenance=false --sbom=false "$@" \
+    -f "$CTX_DOCKER/apps/api/Dockerfile.lambda" -t "$REPO_ECR:$SHA" "$CTX_DOCKER" >/dev/null
+}
+# public.ecr.aws limita las descargas anónimas por IP y las máquinas de GitHub la comparten (2026-12-23). Solo ante ese
+# rechazo se usa el mismo adaptador, comprobado por sha256, sacado de la imagen que ya corre en producción.
 LOG_BUILD="$(mktemp)"
-for intento in 1 2 3 4; do
-  if docker build -q --platform linux/amd64 --provenance=false --sbom=false \
-    -f "$CTX_DOCKER/apps/api/Dockerfile.lambda" -t "$REPO_ECR:$SHA" "$CTX_DOCKER" >/dev/null 2>"$LOG_BUILD"; then break; fi
+if ! construir 2>"$LOG_BUILD"; then
   cat "$LOG_BUILD" >&2
-  if [ "$intento" = 4 ] || ! grep -qiE 'toomanyrequests|429 Too Many Requests' "$LOG_BUILD"; then rm -rf "$CTX" "$LOG_BUILD"; exit 1; fi
-  echo "  el registro público limitó la descarga; intento $((intento + 1)) de 4 en $((intento * 60)) s"
-  sleep $((intento * 60))
-done
+  grep -q 'aws-lambda-adapter' "$LOG_BUILD" && grep -qiE 'toomanyrequests|429 Too Many Requests' "$LOG_BUILD" \
+    || { rm -rf "$CTX" "$LOG_BUILD"; exit 1; }
+  echo "  el registro público limitó la descarga del adaptador: se toma de la imagen de producción"
+  ADAP="$(mktemp -d)"
+  command -v cygpath >/dev/null 2>&1 && ADAP="$(cygpath -m "$ADAP")"
+  "$PY" infra/aws/adaptador_desde_ecr.py "$ADAP" \
+    && construir --build-context "public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1=$ADAP" \
+    || { rm -rf "$CTX" "$LOG_BUILD" "$ADAP"; exit 1; }
+  rm -rf "$ADAP"
+fi
 rm -f "$LOG_BUILD"
 rm -rf "$CTX"
 
