@@ -1,4 +1,9 @@
 """#789 (óptimo Proctor extrapolado), #788 (corte directo sin esfuerzo normal) y #1007 (cilindros no físicos)."""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 import pytest
 from pydantic import ValidationError
 

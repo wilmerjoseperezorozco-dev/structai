@@ -1,4 +1,9 @@
 """#779 (peralte máximo por tipo de vía) y #780 (un 0 explícito no es «no informado»)."""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 import pytest
 from pydantic import ValidationError
 
