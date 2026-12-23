@@ -48,7 +48,7 @@ export default function ComprarPro() {
       <p className="mt-3 text-5xl font-semibold tracking-tight tabular-nums">{formatCOP(elegida.precio)}</p>
       <p className="mt-1 text-sm text-navy-100">Un solo pago por {elegida.nombre}</p>
 
-      <fieldset className="mt-6">
+      <fieldset disabled={ocupado} className="mt-6 disabled:opacity-70">
         <legend className="mb-2 text-sm text-navy-100">¿Por cuánto tiempo?</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {OPCIONES.map((o) => (

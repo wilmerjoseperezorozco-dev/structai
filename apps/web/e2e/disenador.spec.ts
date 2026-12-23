@@ -14,11 +14,11 @@ function respuesta(cuerpo: Cuerpo) {
     valor: {
       cumple: !falla, fallas: falla ? ["Vigas del nivel 2: ningún refuerzo cumple"] : [],
       deriva: { uso_max: falla ? 1.47 : 0.97, cumple: !falla },
-      columnas: datos.columnas.map((c) => ({
+      columnas: datos.columnas.slice(0, cuerpo.columnas_mm.length).map((c) => ({
         piso: c.piso, c: c.cx, c_y: null, n: c.cantidad, biaxial: c.verificaciones[0].demanda,
         diseno: { n_barras: c.barras, n_por_cara: c.por_cara, barra: c.barra, estribo: c.estribo, s_confinamiento_mm: c.s_extremos, s_fuera_mm: c.s_centro, lo_mm: c.lo, verificaciones: [verif("Cortante φ(Vc+Vs) ≥ Ve", c.verificaciones[1])] },
       })),
-      vigas: datos.vigas.map((v) => ({
+      vigas: datos.vigas.slice(0, cuerpo.columnas_mm.length).map((v) => ({
         nivel: v.nivel, b: v.b, h: v.h, n: v.cantidad,
         diseno: falla && v.nivel === 2 ? null : { barra: v.barra, n_superior: v.superiores, n_inferior: v.inferiores, estribo: v.estribo, s_confinamiento_mm: v.s_extremos, s_centro_mm: v.s_centro,
           verificaciones: [verif("Flexión superior φMn ≥ Mu", v.verificaciones[0]), verif("Flexión inferior φMn ≥ Mu", v.verificaciones[1]), verif("Cortante φ(Vc+Vs) ≥ Vu", v.verificaciones[2])] },
@@ -92,4 +92,16 @@ test("la memoria escapa el nombre que escribe el usuario, y un enlace dañado no
   await expect(memoria.getByText('<img src=x onerror="alert(1)">').first()).toBeAttached({ timeout: 15_000 });
   await expect(memoria.locator("img[src=x]")).toHaveCount(0);
   await expect(memoria.getByText("Lo que esta memoria no verifica")).toBeAttached();
+});
+
+test("quitar pisos con el último seleccionado no rompe la vista", async ({ page }) => {
+  await page.goto("/edificio");
+  await expect(page.getByText("Cumple lo que el motor verifica")).toBeVisible({ timeout: 40_000 });
+  await page.getByRole("button", { name: /^Columnas del piso 5/ }).click();
+  await expect(page.getByText("Columnas del piso 5", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Quitar piso" }).click();
+  await page.getByRole("button", { name: "Quitar piso" }).click();
+  await page.getByRole("button", { name: "Diseñar", exact: true }).click();
+  await expect(page.getByText(/^3 pisos y/)).toBeVisible();
+  await expect(page.getByText("Columnas del piso 5", { exact: true })).toHaveCount(0);
 });

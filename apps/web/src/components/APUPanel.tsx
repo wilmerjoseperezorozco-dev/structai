@@ -310,10 +310,11 @@ export default function APUPanel() {
       </div>
 
       {/* Proyecto (opcional) — agrupa este cálculo en /proyectos */}
-      <div className="flex items-center gap-3 bg-concrete-800 border border-concrete-700 rounded-xl px-3 py-2">
+      <div className="flex items-center gap-3 bg-concrete-800 border border-concrete-700 focus-within:border-brand-500 rounded-xl px-3 py-2">
         <span className="text-xs text-concrete-400 flex-shrink-0">Proyecto:</span>
         <input
           type="text"
+          aria-label="Proyecto"
           placeholder="Sin asignar (opcional)"
           value={proyectoNombre}
           onChange={(e) => setProyectoNombre(e.target.value)}
@@ -322,7 +323,7 @@ export default function APUPanel() {
       </div>
 
       {/* Cantidad multiplicador */}
-      <div className="flex items-center gap-3 bg-concrete-800 border border-concrete-700 rounded-xl px-3 py-2">
+      <div className="flex items-center gap-3 bg-concrete-800 border border-concrete-700 focus-within:border-brand-500 rounded-xl px-3 py-2">
         <span className="text-xs text-concrete-400">Cantidad:</span>
         <input
           type="text"

@@ -92,6 +92,37 @@ test("en el chat, lo dictado queda escrito y no se envía solo", async ({ page, 
   expect(backend.peticiones.filter((p) => p.ruta === "/consultar")).toHaveLength(0);
 });
 
+test("lo que se dicta mientras guarda no se pierde, y se cargan más de mil notas", async ({ page, backend }) => {
+  let soltar = () => {};
+  const espera = new Promise<void>((r) => { soltar = r; });
+  const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+  await page.route("**/rest/v1/bitacora_notas*", async (ruta) => {
+    const req = ruta.request();
+    if (req.method() === "OPTIONS") return ruta.fulfill({ status: 204, headers: cors });
+    if (req.method() === "POST") { await espera; return ruta.fulfill({ status: 201, headers: cors, json: [] }); }
+    const desde = Number(new URL(req.url()).searchParams.get("offset") ?? 0);
+    const n = desde === 0 ? 1000 : 5;
+    return ruta.fulfill({ headers: cors, json: Array.from({ length: n }, (_, i) => ({ id: `${desde + i}`, obra: desde ? "Obra antigua" : "Torre A", fecha: "2026-12-01", tipo: "clima", texto: `nota ${desde + i}`, por_voz: false, creada_en: "2026-12-01T10:00:00Z", editada_en: null })) });
+  });
+  backend.ruta("POST /voz/transcribir", () => ({ json: { texto: "Llegó el acero.", duracion_s: 2 } }));
+  await iniciarSesionFalsa(page);
+  await page.goto("/bitacora");
+  await expect(page.getByLabel("Ver obra").locator("option", { hasText: "Obra antigua" })).toHaveCount(1);
+  await page.getByLabel("Obra", { exact: true }).fill("Torre A");
+  await page.getByRole("button", { name: "Escribir a mano" }).click();
+  await page.getByLabel("Texto de la nota").fill("Primera.");
+  await page.getByRole("button", { name: "Dictar" }).click();
+  await page.getByRole("button", { name: "Autorizar y grabar" }).click();
+  await expect(page.getByText("0:01")).toBeVisible();
+  await page.getByRole("button", { name: "Guardar en la bitácora" }).click();
+  await expect(page.getByLabel("Texto de la nota")).toBeDisabled();
+  await page.getByRole("button", { name: "Terminar de dictar" }).click(); // guardando, pero el micrófono se puede apagar
+  await expect(page.getByLabel("Texto de la nota")).toHaveCount(2);
+  soltar();
+  await expect(page.getByText("Nota guardada.")).toBeVisible();
+  await expect(page.getByLabel("Texto de la nota")).toHaveValue("Llegó el acero.");
+});
+
 test("reglas de la bitácora", async ({}, info) => {
   test.skip(info.project.name !== "escritorio", "sin navegador");
   expect(ordenar("Se fundió la zapata de 1.50 m. Llegaron 40 bultos.").map((r) => r.tipo)).toEqual(["actividad", "material"]);
@@ -99,5 +130,11 @@ test("reglas de la bitácora", async ({}, info) => {
   expect(tipoProbable("Tomamos seis cilindros")).toBe("ensayo");
   expect(tipoProbable("Se instaló solera en el piso 2")).toBe("actividad");
   expect(cifras("Concreto de 21 MPa, 1,5 m y 3/8 de 12 mm")).toEqual(["21 MPa", "1,5 m", "3/8", "12 mm"]);
+  expect(cifras("Temperatura -5 °C, carga 2,5 kN/m², viga V-3, 210 kgf/cm2")).toEqual(["-5 °C", "2,5 kN/m²", "3", "210 kgf/cm2"]);
+  const largo = Array.from({ length: 900 }, (_, i) => `dato${i}`).join(" ");
+  const partes = ordenar(largo).map((r) => r.texto);
+  expect(partes.length).toBeGreaterThan(1);
+  expect(partes.every((x) => x.length <= 2000)).toBe(true);
+  expect(partes.join(" ")).toBe(largo);
   expect(textoHablado("## Cuantía\n\n- **0,01** según [C.10.9](http://x)\n\n| a | b |\n|---|---|\n")).toBe("Cuantía. 0,01 según C.10.9.");
 });

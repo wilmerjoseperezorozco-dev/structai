@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, KeyboardEvent, ReactNode } from "react";
+import { memo, useCallback, useState, useRef, useEffect, KeyboardEvent, ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import TextareaAutosize from "react-textarea-autosize";
 import { Escuchar } from "@/components/voz/Escuchar";
@@ -344,7 +344,8 @@ function FeedbackButtons({
   );
 }
 
-function Bubble({
+// memo: sin esto, cada tecla volvía a interpretar el Markdown de todo el historial.
+const Bubble = memo(function Bubble({
   msg,
   onFeedbackGiven,
 }: {
@@ -410,7 +411,7 @@ function Bubble({
       )}
     </div>
   );
-}
+});
 
 // ── Historial offline (localStorage) ──────────────────────────────────────────
 // Las respuestas del RAG vienen de un POST /ask, que el Service Worker no
@@ -493,6 +494,8 @@ export default function Chat() {
 
   // Carga el historial de la cuenta cuando se conoce la sesión, y lo cambia si cambia la cuenta o se cierra sesión.
   const userId = session?.user.id ?? null;
+  const cuenta = useRef(userId);
+  cuenta.current = userId;
   const [historialDe, setHistorialDe] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     if (session === undefined) return;
@@ -551,13 +554,17 @@ export default function Chat() {
     setInput("");
     setLoading(true);
 
+    // Si la cuenta cambia mientras responde (otra pestaña), la respuesta no se escribe en el historial de la nueva.
+    const deQuien = userId;
     try {
       const res = await consultarDelegado(text);
+      if (cuenta.current !== deQuien) return;
       setMessages((m) => [
         ...m,
         { id: Date.now().toString() + "_r", role: "assistant", text: res.respuesta, meta: res },
       ]);
     } catch (e: unknown) {
+      if (cuenta.current !== deQuien) return;
       const errMsg = e instanceof Error ? e.message : "Error desconocido";
       setMessages((m) => [
         ...m,
@@ -568,9 +575,9 @@ export default function Chat() {
     }
   };
 
-  const handleFeedback = (msgId: string, util: boolean) => {
+  const handleFeedback = useCallback((msgId: string, util: boolean) => {
     setMessages((m) => m.map((msg) => (msg.id === msgId ? { ...msg, feedbackUtil: util } : msg)));
-  };
+  }, []);
 
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -639,7 +646,7 @@ export default function Chat() {
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="text-xs bg-concrete-800/60 hover:bg-brand-900/50 border border-concrete-700 hover:border-brand-600 text-concrete-300 hover:text-brand-200 px-3 py-1.5 rounded-full transition-all text-left"
+                    className="text-xs bg-concrete-800/60 hover:bg-brand-900/50 border border-concrete-700 hover:border-brand-600 text-concrete-300 hover:text-brand-200 px-3 py-1.5 rounded-full transition-colors text-left"
                   >
                     {s.length > 60 ? s.slice(0, 60) + "…" : s}
                   </button>
@@ -679,6 +686,7 @@ export default function Chat() {
       <div className="px-4 pt-2 pb-4">
         <div className="flex items-end gap-2 bg-concrete-800 border border-concrete-700 focus-within:border-brand-500 rounded-2xl px-4 py-3 transition">
           <TextareaAutosize
+            aria-label="Tu pregunta"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKey}
@@ -698,6 +706,8 @@ export default function Chat() {
             <Microfono desactivado={loading} alTexto={(t) => setInput((x) => (x.trim() ? `${x.trim()} ${t}` : t))} />
           )}
           <button
+            type="button"
+            aria-label="Enviar pregunta"
             onClick={() => send(input)}
             disabled={!input.trim() || loading || session === undefined || offline}
             title={offline ? "Sin conexión — la consulta no se puede enviar ahora" : undefined}

@@ -90,7 +90,7 @@ export function Microfono({ alTexto, grande = false, desactivado = false }: { al
   const Icono = ocupado ? Loader2 : grabando ? Square : Mic;
   return (
     <div className={clsx("relative", grande && "w-full")}>
-      <button type="button" onClick={alPulsar} disabled={desactivado || ocupado} aria-label={grabando ? "Terminar de dictar" : "Dictar"}
+      <button type="button" onClick={alPulsar} disabled={ocupado || (desactivado && !grabando)} aria-label={grabando ? "Terminar de dictar" : "Dictar"}
         className={clsx("inline-flex items-center justify-center gap-2 font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-500 disabled:opacity-60",
           grande ? "min-h-14 w-full rounded-xl px-5 text-base sm:w-auto" : "h-8 rounded-xl px-2 text-xs",
           grabando ? "bg-red-700 text-white hover:bg-red-800" : grande ? "bg-navy-900 text-white hover:bg-navy-700" : "text-navy-700 hover:bg-concrete-700")}>

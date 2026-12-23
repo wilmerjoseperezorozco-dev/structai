@@ -66,7 +66,9 @@ export function VisorEdificio({ modelo, etiqueta, imagen, resumen, pie, alEscena
   const listo = version > 0;
   const [modo, setModo] = useState<Modo>("concreto");
   const [sismo, setSismo] = useState<Direccion | null>(null);
-  const [sel, setSel] = useState<Seleccion | null>(null);
+  const [elegida, setSel] = useState<Seleccion | null>(null);
+  // Un diseño nuevo puede tener menos pisos: la selección anterior se suelta antes de dibujar, no después.
+  const sel = elegida && elegida.piso <= modelo.columnas.length ? elegida : null;
   const [sin3D, setSin3D] = useState(false);
 
   useEffect(() => {
