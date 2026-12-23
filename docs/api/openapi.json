@@ -56777,7 +56777,7 @@
  },
  "info": {
   "description": "Backend unificado: RAG normativo NTC/NSR-10, Motor APU y detección estructural YOLO",
-  "title": "Construdata API",
+  "title": "StructAI API",
   "version": "1.17.0"
  },
  "openapi": "3.1.0",
@@ -57752,7 +57752,7 @@
   },
   "/apu/list": {
    "get": {
-    "description": "Lista todos los APUs disponibles en el catálogo Construdata 2026 Barranquilla.\n\nIncluye precio unitario, IC90 Monte Carlo e incertidumbre porcentual.",
+    "description": "Lista todos los APUs disponibles en el catálogo de precios StructAI 2026 Barranquilla.\n\nIncluye precio unitario, IC90 Monte Carlo e incertidumbre porcentual.",
     "operationId": "apu_list_apu_list_get",
     "responses": {
      "200": {
@@ -58044,7 +58044,7 @@
   },
   "/aquai/hidrologia/caudal-ideam": {
    "get": {
-    "description": "Caudal medio mensual (m³/s) reciente de estaciones hidrológicas\n(Limnimétrica/Limnigráfica) del IDEAM cercanas al municipio dado —\nseries históricas reales descargadas en vivo del bucket público del\nIDEAM (ver packages/construdata/ideam_client.py, verificado en vivo\n2026-08-22). Útil como contexto de riesgo de inundación (un caudal muy\npor encima de lo típico para ese mes/río es indicio de crecida) — NO es\nuna alerta oficial ni reemplaza el monitoreo del IDEAM/UNGRD. La red\nhidrológica es más rala que la de precipitación: es normal que un\nmunicipio sin río monitoreado directamente devuelva lista vacía.",
+    "description": "Caudal medio mensual (m³/s) reciente de estaciones hidrológicas\n(Limnimétrica/Limnigráfica) del IDEAM cercanas al municipio dado —\nseries históricas reales descargadas en vivo del bucket público del\nIDEAM (ver packages/structai/ideam_client.py, verificado en vivo\n2026-08-22). Útil como contexto de riesgo de inundación (un caudal muy\npor encima de lo típico para ese mes/río es indicio de crecida) — NO es\nuna alerta oficial ni reemplaza el monitoreo del IDEAM/UNGRD. La red\nhidrológica es más rala que la de precipitación: es normal que un\nmunicipio sin río monitoreado directamente devuelva lista vacía.",
     "operationId": "endpoint_caudal_ideam_aquai_hidrologia_caudal_ideam_get",
     "parameters": [
      {
@@ -65658,7 +65658,7 @@
   },
   "/v1/apu/list": {
    "get": {
-    "description": "Lista todos los APUs disponibles en el catálogo Construdata 2026 Barranquilla.\n\nIncluye precio unitario, IC90 Monte Carlo e incertidumbre porcentual.",
+    "description": "Lista todos los APUs disponibles en el catálogo de precios StructAI 2026 Barranquilla.\n\nIncluye precio unitario, IC90 Monte Carlo e incertidumbre porcentual.",
     "operationId": "apu_list_v1_apu_list_get",
     "responses": {
      "200": {
@@ -65950,7 +65950,7 @@
   },
   "/v1/aquai/hidrologia/caudal-ideam": {
    "get": {
-    "description": "Caudal medio mensual (m³/s) reciente de estaciones hidrológicas\n(Limnimétrica/Limnigráfica) del IDEAM cercanas al municipio dado —\nseries históricas reales descargadas en vivo del bucket público del\nIDEAM (ver packages/construdata/ideam_client.py, verificado en vivo\n2026-08-22). Útil como contexto de riesgo de inundación (un caudal muy\npor encima de lo típico para ese mes/río es indicio de crecida) — NO es\nuna alerta oficial ni reemplaza el monitoreo del IDEAM/UNGRD. La red\nhidrológica es más rala que la de precipitación: es normal que un\nmunicipio sin río monitoreado directamente devuelva lista vacía.",
+    "description": "Caudal medio mensual (m³/s) reciente de estaciones hidrológicas\n(Limnimétrica/Limnigráfica) del IDEAM cercanas al municipio dado —\nseries históricas reales descargadas en vivo del bucket público del\nIDEAM (ver packages/structai/ideam_client.py, verificado en vivo\n2026-08-22). Útil como contexto de riesgo de inundación (un caudal muy\npor encima de lo típico para ese mes/río es indicio de crecida) — NO es\nuna alerta oficial ni reemplaza el monitoreo del IDEAM/UNGRD. La red\nhidrológica es más rala que la de precipitación: es normal que un\nmunicipio sin río monitoreado directamente devuelva lista vacía.",
     "operationId": "endpoint_caudal_ideam_v1_aquai_hidrologia_caudal_ideam_get",
     "parameters": [
      {
