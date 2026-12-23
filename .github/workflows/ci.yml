@@ -404,7 +404,7 @@ jobs:
         working-directory: apps/api
         # infra/aws/test_llamadas_reales.py: el cálculo a mano del despliegue contra el motor (#664). Fuera del CI quedó
         # desactualizado un mes (licuación v2, #600) sin que nadie lo viera.
-        run: pytest -v -m "not llm" tests ../../infra/aws/test_llamadas_reales.py ../../infra/aws/test_workflow_desplegar.py ../../infra/aws/test_contexto_build.py
+        run: pytest -v -m "not llm" tests ../../infra/aws/test_llamadas_reales.py ../../infra/aws/test_workflow_desplegar.py ../../infra/aws/test_contexto_build.py ../../infra/aws/test_adaptador_desde_ecr.py
         env:
           SUPABASE_URL:         ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
