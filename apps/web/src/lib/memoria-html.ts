@@ -1,9 +1,10 @@
+import { escaparHtml } from "@/lib/escapar-html";
 import { cantidadesCompletas, type Diseno, type LineaMemoria } from "@/lib/edificio-api";
 
 /** Memoria de cálculo del motor como documento para imprimir o guardar en PDF (#210). Todo el texto se escapa: el nombre del
  * proyecto lo escribe el usuario. */
 
-const esc = (x: unknown) => String(x ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const esc = escaparHtml;
 const num = (x: number) => x.toLocaleString("es-CO", { maximumFractionDigits: Math.abs(x) < 1 ? 4 : 2 });
 const valor = (x: unknown) => esc(typeof x === "number" ? num(x) : typeof x === "object" && x ? JSON.stringify(x) : x);
 

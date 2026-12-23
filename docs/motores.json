@@ -145,6 +145,7 @@
     "/noticias": "contenido del producto",
     "/pagos/checkout": "cobro del plan Pro (Wompi)",
     "/pagos/wompi/eventos": "aviso de pago de Wompi",
+    "/voz/transcribir": "dictado: convierte voz en texto con Whisper (Groq)",
     "/sitio": "consulta de datos geográficos del sitio; no calcula con un motor"
   }
 }

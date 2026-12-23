@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Calculator, Boxes, FolderOpen, User, Droplets, Mountain, Route, LineChart, Plug, Home, BookOpen, MessageSquare, LifeBuoy, Settings, Code2,
-  Building, type LucideIcon,
+  Building, NotebookPen, type LucideIcon,
 } from "lucide-react";
 
 // Sección de la barra lateral (escritorio). La barra inferior del celular muestra solo NAV_CELULAR.
@@ -18,6 +18,7 @@ export interface ItemNav {
 const NAV_ITEMS: ItemNav[] = [
   { href: "/dashboard", label: "Inicio", icon: LayoutDashboard, seccion: null, descripcion: "Viga de prueba, tu plan y lo último que comprobamos" },
   { href: "/edificio", label: "Edificio 3D", icon: Building, seccion: "Calcular", descripcion: "Diseña un pórtico de concreto, míralo en 3D e imprime su memoria" },
+  { href: "/bitacora", label: "Bitácora", icon: NotebookPen, seccion: "Calcular", descripcion: "Dicta lo que pasó en la obra, corrígelo e imprímelo" },
   { href: "/apu", label: "APU", icon: Calculator, seccion: "Calcular", descripcion: "Análisis de precios unitarios, individual o por lote en Excel" },
   { href: "/aquai", label: "AquAI", icon: Droplets, seccion: "Calcular", descripcion: "Acueducto y alcantarillado, Res. 0330" },
   { href: "/geopot", label: "GeoPot", icon: Mountain, seccion: "Calcular", descripcion: "Zona sísmica por municipio y ensayos de laboratorio" },

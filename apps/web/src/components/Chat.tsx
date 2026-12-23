@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect, KeyboardEvent, ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import TextareaAutosize from "react-textarea-autosize";
+import { Escuchar } from "@/components/voz/Escuchar";
+import { Microfono } from "@/components/voz/Microfono";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -394,6 +396,7 @@ function Bubble({
           <p className="text-[11px] text-concrete-500 mt-1 px-1 tabular-nums">
             {msg.meta.chunks_usados} fuentes consultadas · {(msg.meta.latencia_ms / 1000).toFixed(1)}s
           </p>
+          <Escuchar texto={msg.text} />
           {msg.meta.consulta_id && (
             <div className="mt-1">
               <FeedbackButtons
@@ -691,6 +694,9 @@ export default function Chat() {
             className="flex-1 bg-transparent text-sm text-concrete-100 placeholder-concrete-500 resize-none outline-none leading-relaxed"
             disabled={loading}
           />
+          {session && !offline && (
+            <Microfono desactivado={loading} alTexto={(t) => setInput((x) => (x.trim() ? `${x.trim()} ${t}` : t))} />
+          )}
           <button
             onClick={() => send(input)}
             disabled={!input.trim() || loading || session === undefined || offline}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Building, Calculator, Boxes, FolderOpen, TrendingUp, ChevronRight, MessageSquare, Scan } from "lucide-react";
+import { Building, NotebookPen, Calculator, Boxes, FolderOpen, TrendingUp, ChevronRight, MessageSquare, Scan } from "lucide-react";
 import Link from "next/link";
 import { CalculadoraViga } from "@/components/CalculadoraViga";
 import { VEREDICTO } from "@/components/portada/Secciones";
@@ -34,6 +34,13 @@ const ACCESOS_RAPIDOS = [
     icon: <Building size={22} className="text-navy-700" />,
     titulo: "Diseñar un edificio",
     sub: "Pórtico en 3D, con refuerzo y memoria para imprimir",
+    bg: "bg-navy-50 border-navy-200",
+  },
+  {
+    href: "/bitacora",
+    icon: <NotebookPen size={22} className="text-navy-700" />,
+    titulo: "Dictar la bitácora de obra",
+    sub: "Habla y queda escrito, por tipo y por fecha",
     bg: "bg-navy-50 border-navy-200",
   },
   {

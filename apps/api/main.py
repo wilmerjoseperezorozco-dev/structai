@@ -67,6 +67,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from starlette.concurrency import run_in_threadpool
 
+import voz
 from auth import get_current_user, AuthenticatedUser
 from contrato_motor import ResultadoMotor
 from contrato_motor.huella import huella as _huella_solicitud
@@ -382,6 +383,8 @@ LIMITE_CHAT_MES_PRO = 300
 LIMITES_MES: Dict[str, Dict[str, Optional[int]]] = {
     "apu": {"free": LIMITE_APU_MES_FREE, "pro": None, "enterprise": None},
     "chat": {"free": LIMITE_CHAT_MES_FREE, "pro": LIMITE_CHAT_MES_PRO, "enterprise": None},
+    # La cuota de audio de Groq es por organización: 100 notas al día entre todos los usuarios.
+    "voz": {"free": 20, "pro": 200, "enterprise": None},
 }
 
 
@@ -2063,6 +2066,45 @@ def registrar_feedback(request: Request, consulta_id: str, req: FeedbackRequest)
         # es para que el frontend sepa que no se guardó nada.
         raise HTTPException(status_code=404, detail="Consulta no encontrada")
     return {"ok": True, "consulta_id": consulta_id}
+
+
+# ── /voz — dictado ───────────────────────────────────────────────────────────
+
+@app.post("/voz/transcribir", response_model=voz.Transcripcion, tags=["Voz"], summary="Convierte una nota de voz en texto")
+@app.post("/v1/voz/transcribir", response_model=voz.Transcripcion, tags=["Voz"], summary="Convierte una nota de voz en texto")
+@limiter.limit("6/minute")
+async def transcribir_voz(
+    request: Request,
+    audio: UploadFile = File(..., description="Nota de voz WebM, Ogg, MP4 o WAV, de hasta 4 MB"),
+) -> voz.Transcripcion:
+    """Transcribe en español con Whisper (Groq). El audio no se guarda en StructAI. El texto puede traer números mal oídos."""
+    user = get_current_user(request)
+    if not RAG_AVAILABLE:
+        raise HTTPException(503, "El dictado no está disponible ahora. Escribe la nota a mano.")
+    datos = await audio.read(voz.MAX_BYTES + 1)
+    if len(datos) > voz.MAX_BYTES:
+        raise HTTPException(413, "La nota de voz es muy larga. Graba hasta 3 minutos por nota.")
+    ext = voz.extension(datos)
+    if ext is None:
+        raise HTTPException(422, "El archivo no es una nota de voz en WebM, Ogg, MP4 o WAV.")
+    try:
+        otorgado = await run_in_threadpool(_reservar_cupo_estricto, user.id, "voz", 1)
+    except CupoNoVerificable as e:
+        log.warning(f"Dictado en pausa: no se pudo verificar el cupo: {e}")
+        raise HTTPException(503, "El dictado no está disponible ahora. Escribe la nota a mano.")
+    if otorgado == 0:
+        limites = LIMITES_MES["voz"]
+        raise HTTPException(402, f"Ya usaste las notas de voz de tu plan este mes (Gratis: {limites['free']}; Pro: {limites['pro']}). "
+                                 "Puedes seguir escribiendo a mano.")
+    try:
+        return await run_in_threadpool(voz.transcribir, groq_client, datos, ext)
+    except voz.SinVoz:
+        raise HTTPException(422, "No se oyó ninguna voz. Acerca el micrófono y graba otra vez.")
+    except Exception as e:
+        # Solo el tipo: el mensaje del proveedor podría traer parte de lo dictado.
+        log.warning(f"Falló la transcripción: {type(e).__name__}")
+        await run_in_threadpool(_devolver_cupo, otorgado == 1, user.id, "voz")
+        raise HTTPException(503, "No se pudo convertir la nota en texto. Inténtalo en unos minutos o escríbela a mano.")
 
 
 # ── /detect — YOLO Detección Estructural ─────────────────────────────────────

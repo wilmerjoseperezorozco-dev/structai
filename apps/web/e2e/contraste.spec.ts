@@ -5,7 +5,7 @@ import { expect, iniciarSesionFalsa, test } from "./soporte";
  * pensados para fondo oscuro: avisos y pestañas activas no se leían. Se mide el color ya compuesto, no el nombre de la clase.
  */
 
-const RUTAS = ["/nsr10", "/apu", "/aquai", "/geopot", "/vias", "/gerencia", "/priorizacion", "/dashboard", "/catalogo", "/edificio", "/pago"];
+const RUTAS = ["/nsr10", "/apu", "/aquai", "/geopot", "/vias", "/gerencia", "/priorizacion", "/dashboard", "/catalogo", "/edificio", "/pago", "/bitacora"];
 
 for (const ruta of RUTAS) {
   test(`${ruta}: todo el texto se lee`, async ({ page }, info) => {
