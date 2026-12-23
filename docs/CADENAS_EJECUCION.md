@@ -2,11 +2,11 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,081 módulos, 5,377 funciones (sin pruebas).
+- Código analizado: 1,082 módulos, 5,384 funciones (sin pruebas).
 - Puntos de entrada: 227 endpoints y 486 pipelines fuera de línea.
 - **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 144** (18 endpoints, 126 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1497, import 534, local 802, por_nombre 196 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1495, import 534, local 804, por_nombre 196 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
@@ -70,9 +70,9 @@ Con caché ya existente en la secuencia: 34 de 144.
 | `POST /orquestador/portico-pareto` | 30 | dependiente_de_norma | no | _capacidad[motor] → _ctx_sismico[motor] → _tabla_secciones[motor] → _lote_vectorizado[motor] → disenar[motor] → _costo_nivel[motor] → demanda_columnas[motor] → anclaje_nudo[motor] → nudos_des[motor] → _mn_viga[motor] → disenar_columna[motor] → costo_columnas[motor] → … (+18) |
 | `POST /orquestador/portico-por-pisos` | 14 | dependiente_de_norma | no | proyecto_por_pisos[motor] → _capacidad[motor] → _ctx_sismico[motor] → evaluar_asignacion[motor] → _analizar_asignacion[motor] → _linealizar[motor] → _resolver_milp[motor] → evaluar_asignacion[motor] → _linealizar[motor] → _texto[motor] → _f[motor] → _texto[motor] → … (+2) |
 | `GET /aquai/hidrologia/caudal-ideam` | 9 | dependiente_de_datos | sí | _get[red] → resolver_departamento[red] → _CACHE_DEPARTAMENTOS.get[cache] → httpx.Client[red] → client.get[red] → httpx.Client[red] → client.get[red] → httpx.Client[red] → client.get[red] |
-| `POST /apu/calculate` | 9 | con_efectos, dependiente_de_norma, dependiente_de_datos | no | _uso_sb.table().select().eq().maybe_single().execute[bd] → _uso_sb.table().select().eq().execute[bd] → _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → _devolver_cupo[bd] → get_apu[motor] → _devolver_cupo[bd] → resultados_con_contrato[motor] → registrar_apu_calculo[efecto] |
+| `POST /apu/calculate` | 9 | con_efectos, dependiente_de_norma, dependiente_de_datos | no | _plan_usuario[bd] → _uso_sb.table().select().eq().execute[bd] → _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → _devolver_cupo[bd] → get_apu[motor] → _devolver_cupo[bd] → resultados_con_contrato[motor] → registrar_apu_calculo[efecto] |
 | `GET /aquai/hidrologia/estaciones-ideam` | 8 | dependiente_de_datos | sí | httpx.Client[red] → client.get[red] → resolver_departamento[red] → _CACHE_DEPARTAMENTOS.get[cache] → httpx.Client[red] → client.get[red] → httpx.Client[red] → client.get[red] |
-| `POST /apu/calculate-dinamico` | 8 | con_efectos, dependiente_de_norma, dependiente_de_datos | no | _uso_sb.table().select().eq().maybe_single().execute[bd] → _uso_sb.table().select().eq().execute[bd] → _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → _devolver_cupo[bd] → calcular_apu_dinamico[motor] → resultados_con_contrato[motor] → registrar_apu_calculo[efecto] |
+| `POST /apu/calculate-dinamico` | 8 | con_efectos, dependiente_de_norma, dependiente_de_datos | no | _plan_usuario[bd] → _uso_sb.table().select().eq().execute[bd] → _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → _devolver_cupo[bd] → calcular_apu_dinamico[motor] → resultados_con_contrato[motor] → registrar_apu_calculo[efecto] |
 | `GET /amenaza-sismica` | 7 | dependiente_de_norma, dependiente_de_datos | sí | create_client[bd] → sb.table().select().range().execute[bd] → _agrupar[red] → httpx.get[red] → _agrupar[red] → cache.get[cache] → consultar_movimientos_cercanos[red] |
 | `GET /data-status` | 7 | dependiente_de_datos | no | _contar_filas[bd] → _ultima_fila[bd] → _contar_filas[bd] → _ultima_fila[bd] → _contar_filas[bd] → _ultima_fila[bd] → _contar_filas[bd] |
 | `POST /apu/calculate-batch` | 6 | con_efectos, dependiente_de_norma, dependiente_de_datos | no | _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → get_apu[motor] → calcular_apu_dinamico[motor] → liberar_cupo[bd] → registrar_apu_calculos_lote[efecto] |

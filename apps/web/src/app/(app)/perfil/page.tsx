@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { User, LogOut, Loader2, Crown, AlertCircle, ChevronRight, Settings, LifeBuoy, Code2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { PLANES, formatCOP } from "@/lib/freemium";
+import { PLANES, formatCOP, planVigente } from "@/lib/freemium";
 
 interface Perfil {
   email: string;
@@ -13,7 +13,8 @@ interface Perfil {
   empresa: string | null;
   ciudad: string | null;
   plan: string;
-  consultas_mes: number;
+  /** Fin del período pagado; no existe hasta aplicar la migración de pagos, y null = no vence. */
+  plan_vence?: string | null;
 }
 
 const PLAN_LABEL: Record<string, string> = {
@@ -63,7 +64,7 @@ export default function PerfilPage() {
 
       const { data, error: perfilError } = await supabase
         .from("profiles")
-        .select("email, nombre, empresa, ciudad, plan, consultas_mes")
+        .select("*")
         .eq("id", user.id)
         .maybeSingle();
 
@@ -88,13 +89,12 @@ export default function PerfilPage() {
       }
 
       setPerfil(
-        data ?? {
+        data ? { ...data, plan: planVigente(data) } : {
           email: user.email ?? "",
           nombre: null,
           empresa: null,
           ciudad: null,
           plan: "free",
-          consultas_mes: 0,
         }
       );
       setLoading(false);
@@ -155,6 +155,16 @@ export default function PerfilPage() {
             {PLAN_LABEL[perfil?.plan ?? "free"]}
           </span>
         </div>
+        {perfil?.plan === "pro" && perfil.plan_vence && (
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-concrete-400">Vence</span>
+            <span className="text-sm text-concrete-200">
+              {new Date(perfil.plan_vence).toLocaleDateString("es-CO", { dateStyle: "long" })}
+              {" · "}
+              <Link href="/pricing" className="text-brand-400 underline underline-offset-2">Agregar días</Link>
+            </span>
+          </div>
+        )}
         <div className="flex items-center justify-between">
           <span className="text-xs text-concrete-400">Consultas este mes</span>
           <span className="text-sm text-concrete-200 tabular-nums">
@@ -184,7 +194,7 @@ export default function PerfilPage() {
           href="/pricing"
           className="block w-full text-center bg-brand-600 hover:bg-brand-500 text-ink-950 text-sm font-semibold py-3 rounded-xl transition"
         >
-          Activa Pro por {formatCOP(PLANES.pro.precio_mes)}/mes
+          Activa Pro: {formatCOP(PLANES.pro.precio_mes)} por 30 días
         </a>
       )}
 

@@ -752,7 +752,7 @@ except Exception as e:
     log.warning(f"✗ orquestador no disponible: {e}")
 
 try:
-    from routers.pagos import router as pagos_router
+    from pagos import router as pagos_router
     PAGOS_AVAILABLE = True
     log.info("✓ pagos cargado")
 except Exception as e:

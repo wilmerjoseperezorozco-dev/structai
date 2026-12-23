@@ -19,7 +19,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 import main  # noqa: E402
 from auth import AuthenticatedUser  # noqa: E402
-from routers import pagos  # noqa: E402
+import pagos  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[3]
 LLAVES = {"WOMPI_LLAVE_PUBLICA": "pub_test_x", "WOMPI_SECRETO_INTEGRIDAD": "test_integrity_x", "WOMPI_SECRETO_EVENTOS": "test_events_x"}

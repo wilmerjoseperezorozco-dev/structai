@@ -7,7 +7,7 @@ import { CalculadoraViga } from "@/components/CalculadoraViga";
 import { VEREDICTO } from "@/components/portada/Secciones";
 import catalogo from "@/data/motores.json";
 import hipotesis from "@/data/hipotesis.json";
-import { PLANES, formatCOP } from "@/lib/freemium";
+import { PLANES, formatCOP, planVigente } from "@/lib/freemium";
 import { supabase, type UserPlan } from "@/lib/supabase";
 
 // Saludo según la hora de Colombia, no un «Buenos días» fijo.
@@ -89,9 +89,9 @@ export default function DashboardPage() {
         const { data } = await supabase.auth.getSession();
         const uid = data.session?.user.id;
         if (!uid) return;
-        const { data: perfil } = await supabase.from("profiles").select("plan, nombre").eq("id", uid).maybeSingle();
+        const { data: perfil } = await supabase.from("profiles").select("*").eq("id", uid).maybeSingle();
         if (cancelado || !perfil) return;
-        setPlan((perfil.plan as UserPlan) ?? "free");
+        setPlan(planVigente(perfil));
         setNombre(perfil.nombre ?? null);
       } catch {
         // Sin perfil no se muestra el plan; el resto de Inicio funciona igual.
