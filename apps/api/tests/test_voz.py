@@ -26,7 +26,8 @@ def tramo(texto, silencio=0.01):
 
 @pytest.fixture
 def groq(monkeypatch):
-    main.limiter.reset()
+    # Otra prueba recarga main y el límite queda registrado varias veces: cada petición contaría de más.
+    monkeypatch.setattr(main.limiter, "enabled", False)
     doble = MagicMock()
     doble.crear = doble.with_options.return_value.audio.transcriptions.create
     doble.crear.return_value = SimpleNamespace(duration=4.26, segments=[tramo(" Vaciamos columnas."), tramo(" Concreto de 21 MPa.")])
@@ -86,3 +87,8 @@ def test_fallo_del_proveedor_devuelve_el_cupo_y_no_filtra_el_error(groq, caplog)
     r = enviar()
     assert r.status_code == 503 and groq.liberado == [("u1", "voz", 1)]
     assert "secreto" not in r.text and "secreto" not in caplog.text
+
+
+def test_tiene_limite_por_minuto():
+    limites = main.limiter._route_limits[f"{main.transcribir_voz.__module__}.transcribir_voz"]
+    assert {str(x.limit) for x in limites} == {"6 per 1 minute"}
