@@ -7237,20 +7237,64 @@
       "type": "number"
      },
      "esfuerzo_p05_MPa": {
-      "title": "Esfuerzo P05 Mpa",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null sin Monte Carlo y en columnas (#883)",
+      "title": "Esfuerzo P05 Mpa"
      },
      "esfuerzo_p95_MPa": {
-      "title": "Esfuerzo P95 Mpa",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null sin Monte Carlo y en columnas (#883)",
+      "title": "Esfuerzo P95 Mpa"
      },
      "factor_seguridad": {
-      "title": "Factor Seguridad",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null si no hay solicitación (infinito) (#879)",
+      "title": "Factor Seguridad"
      },
      "indice_confiabilidad": {
-      "title": "Indice Confiabilidad",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "β del estado límite de RESISTENCIA; null si no se simuló o si no hay dispersión (en ese caso mire probabilidad_falla)",
+      "title": "Indice Confiabilidad"
+     },
+     "indice_confiabilidad_deflexion": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "β de la deflexión admisible, solo vigas (#884)",
+      "title": "Indice Confiabilidad Deflexion"
      },
      "momento_max_Nm": {
       "title": "Momento Max Nm",
@@ -7264,8 +7308,28 @@
       "type": "array"
      },
      "probabilidad_falla": {
-      "title": "Probabilidad Falla",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Probabilidad aproximada Φ(−β) de superar la RESISTENCIA; null si no se simuló",
+      "title": "Probabilidad Falla"
+     },
+     "probabilidad_falla_deflexion": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Probabilidad aproximada de superar la deflexión admisible, solo vigas; puede gobernar sobre la resistencia (#884)",
+      "title": "Probabilidad Falla Deflexion"
      },
      "resultados": {
       "anyOf": [
@@ -7297,12 +7361,7 @@
      "cortante_max_N",
      "esfuerzo_flexion_max_MPa",
      "esfuerzo_cortante_max_MPa",
-     "factor_seguridad",
      "cumple_esfuerzo",
-     "esfuerzo_p05_MPa",
-     "esfuerzo_p95_MPa",
-     "indice_confiabilidad",
-     "probabilidad_falla",
      "notas"
     ],
     "title": "DeformResponse",
@@ -47939,7 +47998,7 @@
       "type": "number"
      },
      "alfa_voladizo": {
-      "description": "F.4.3.3-58; 1 si no aplica el voladizo",
+      "description": "Pnc/Pn: F.4.3.3-58 limitado por la resistencia a carga interior (F.4.3.3.4.1); 1 si no aplica el voladizo",
       "title": "Alfa Voladizo",
       "type": "number"
      },

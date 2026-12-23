@@ -115,15 +115,12 @@ def _primer_momento_max_generico(vertices_centrados: list[Punto], cy_ref: float 
     polígono con cada franja (caso general de "cortes" de sección).
     """
     ys = [p[1] for p in vertices_centrados]
-    y_min, y_max = min(ys), max(ys)
-    h = (y_max - y_min) / n_franjas
+    # #748: las franjas van del eje neutro (y = 0) a la fibra extrema. Antes empezaban a media altura y, en secciones
+    # asimétricas, faltaba el tramo entre ambos.
+    h = max(ys) / n_franjas
     q = 0.0
-    for k in range(n_franjas // 2, n_franjas):  # desde el eje neutro (y=0) hacia arriba
-        y0 = y_min + k * h
-        y1 = y0 + h
-        y_mid = (y0 + y1) / 2.0
-        if y_mid < 0:
-            continue
+    for k in range(n_franjas):
+        y_mid = (k + 0.5) * h
         ancho = _ancho_en_y(vertices_centrados, y_mid)
         q += ancho * h * y_mid
     return abs(q)
