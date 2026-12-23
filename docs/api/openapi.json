@@ -5108,15 +5108,23 @@
    "CilindroInput": {
     "properties": {
      "carga_kN": {
+      "description": "Carga máxima de rotura (kN)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 20000.0,
       "title": "Carga Kn",
       "type": "number"
      },
      "diametro_mm": {
+      "description": "Diámetro del cilindro (mm)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
       "title": "Diametro Mm",
       "type": "number"
      },
      "edad_dias": {
       "description": "3, 7, 14 o 28 días",
+      "maximum": 3650.0,
+      "minimum": 1.0,
       "title": "Edad Dias",
       "type": "integer"
      },
@@ -8710,6 +8718,7 @@
      "ancho_carril": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -8722,6 +8731,7 @@
      "bombeo": {
       "anyOf": [
        {
+        "minimum": 0.0,
         "type": "number"
        },
        {
@@ -8746,18 +8756,20 @@
      "peralte": {
       "anyOf": [
        {
+        "minimum": 0.0,
         "type": "number"
        },
        {
         "type": "null"
        }
       ],
-      "description": "%",
+      "description": "%; máximo 8 en primarias y secundarias y 6 en terciarias",
       "title": "Peralte"
      },
      "radio_curva": {
       "anyOf": [
        {
+        "exclusiveMinimum": 0.0,
         "type": "number"
        },
        {
@@ -19211,6 +19223,17 @@
    "OptimoProctor": {
     "description": "Con menos de 3 puntos el motor devuelve solo `error`.",
     "properties": {
+     "advertencia": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Advertencia"
+     },
      "error": {
       "anyOf": [
        {
@@ -19221,6 +19244,18 @@
        }
       ],
       "title": "Error"
+     },
+     "maximo_definido": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "False si los puntos no encierran un máximo (#789)",
+      "title": "Maximo Definido"
      },
      "metodo": {
       "anyOf": [
