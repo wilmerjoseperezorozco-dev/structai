@@ -1,4 +1,9 @@
 """#685: una zapata sin ningún arreglo de barras posible no puede «cumplir» con As = ∞ y cero barras."""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 from src import zapata as z
 from src.viga import Materiales
 

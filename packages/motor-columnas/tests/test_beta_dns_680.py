@@ -1,4 +1,9 @@
 """#680 (βdns de la combinación que gobierna) y #768 (materiales inadmisibles no son «ninguna sección resiste»)."""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 import pytest
 
 from src import optimo as op
