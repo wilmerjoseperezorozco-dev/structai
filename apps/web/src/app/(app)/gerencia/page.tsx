@@ -6,7 +6,7 @@ const GerenciaPanel = dynamic(() => import("@/components/GerenciaPanel"), { ssr:
 
 export default function GerenciaPage() {
   return (
-    <div className="h-full min-h-[calc(100vh-80px)]">
+    <div>
       <GerenciaPanel />
     </div>
   );

@@ -12,6 +12,7 @@ import {
 import clsx from "clsx";
 import dynamic from "next/dynamic";
 import { supabase } from "@/lib/supabase";
+import CascaraApp from "@/app/(app)/cascara-app";
 import { Hero } from "@/components/Hero";
 import { Marca, EnlacesProyecto } from "@/components/Marca";
 
@@ -24,10 +25,10 @@ const APUPanel     = dynamic(() => import("@/components/APUPanel"),     { ssr: f
 
 type Tab = "chat" | "detect" | "apu";
 
-const TABS: { id: Tab; label: string; icon: React.ReactNode; short: string }[] = [
-  { id: "chat",   label: "Consulta normativa", short: "Chat",    icon: <MessageSquare size={18} /> },
-  { id: "detect", label: "Detección foto",     short: "Foto",    icon: <Scan size={18} /> },
-  { id: "apu",    label: "Catálogo APU",       short: "APU",     icon: <Calculator size={18} /> },
+const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
+  { id: "chat",   label: "Pregunta",       icon: <MessageSquare size={16} aria-hidden /> },
+  { id: "detect", label: "Analizar foto",  icon: <Scan size={16} aria-hidden /> },
+  { id: "apu",    label: "Catálogo APU",   icon: <Calculator size={16} aria-hidden /> },
 ];
 
 // ── Página principal ──────────────────────────────────────────────────────────
@@ -46,9 +47,8 @@ function HomeContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const tabParam = searchParams.get("tab");
-  const initialTab: Tab = VALID_TABS.includes(tabParam as Tab) ? (tabParam as Tab) : "chat";
+  const tab: Tab = VALID_TABS.includes(tabParam as Tab) ? (tabParam as Tab) : "chat";
 
-  const [tab, setTab] = useState<Tab>(initialTab);
   const [hasSession, setHasSession] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
@@ -81,51 +81,49 @@ function HomeContent() {
     return <Hero />;
   }
 
-  return (
-    <div className="flex flex-col h-full bg-concrete-900">
-      {/* ── Header ── */}
-      <header className="flex items-center gap-3 px-4 py-3 bg-concrete-900 border-b border-concrete-800">
-        <h1 className="flex-1 min-w-0"><Marca size={28} /></h1>
-        <div className="hidden sm:block"><EnlacesProyecto compacto /></div>
-        <button
-          onClick={() => router.push(hasSession ? "/dashboard" : "/login")}
-          className="flex items-center gap-1.5 text-xs text-concrete-400 hover:text-brand-300 border border-concrete-700 hover:border-brand-600 rounded-lg px-2.5 py-1.5 transition flex-shrink-0"
-        >
-          <LayoutDashboard size={13} />
-          {hasSession ? "Mi cuenta" : "Ingresar"}
-        </button>
-      </header>
-
-      {/* ── Panel activo ── */}
-      <main className="flex-1 overflow-hidden">
-        <div className={clsx("h-full", tab !== "chat"   && "hidden")}><Chat /></div>
-        <div className={clsx("h-full", tab !== "detect" && "hidden")}><DetectUpload /></div>
-        <div className={clsx("h-full", tab !== "apu"    && "hidden")}><APUPanel /></div>
-      </main>
-
-      {/* ── Bottom navigation ── */}
-      <nav className="flex border-t border-concrete-800 bg-concrete-900 pb-safe">
-        {TABS.map((t) => (
+  // La pestaña vive en la dirección y se cambia sin pedir nada al servidor, para que funcione con mala señal. APU tiene su propia pantalla en el menú.
+  const pestanas = TABS.filter((t) => !hasSession || t.id !== "apu" || tab === "apu");
+  const contenido = (
+    <div className="flex h-full flex-col">
+      <nav aria-label="Chat y fotos" className="flex shrink-0 gap-1 border-b border-concrete-800 px-3 py-2">
+        {pestanas.map((t) => (
           <button
             key={t.id}
-            onClick={() => setTab(t.id)}
+            type="button"
+            aria-current={tab === t.id ? "page" : undefined}
+            onClick={() => window.history.replaceState(null, "", `/?tab=${t.id}`)}
             className={clsx(
-              "flex-1 flex flex-col items-center justify-center gap-1 py-3 text-xs transition-colors",
-              tab === t.id
-                ? "text-brand-400"
-                : "text-concrete-500 hover:text-concrete-300"
+              "flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors",
+              tab === t.id ? "bg-brand-900/60 text-brand-400" : "text-concrete-400 hover:bg-concrete-800 hover:text-concrete-200"
             )}
           >
-            <span className={clsx(
-              "p-1.5 rounded-xl transition-colors",
-              tab === t.id ? "bg-brand-900/60" : ""
-            )}>
-              {t.icon}
-            </span>
-            <span className="font-medium">{t.short}</span>
+            {t.icon} {t.label}
           </button>
         ))}
       </nav>
+      <div className="mx-auto min-h-0 w-full max-w-4xl flex-1">
+        <div className={clsx("h-full", tab !== "chat"   && "hidden")}><Chat /></div>
+        <div className={clsx("h-full", tab !== "detect" && "hidden")}><DetectUpload /></div>
+        <div className={clsx("h-full", tab !== "apu"    && "hidden")}><APUPanel /></div>
+      </div>
+    </div>
+  );
+  if (hasSession) return <CascaraApp><h1 className="sr-only">Chat normativo</h1>{contenido}</CascaraApp>;
+
+  return (
+    <div className="flex h-full flex-col bg-concrete-900">
+      <header className="flex items-center gap-3 border-b border-concrete-800 px-4 py-3">
+        <h1 className="min-w-0 flex-1"><Marca size={28} /></h1>
+        <div className="hidden sm:block"><EnlacesProyecto compacto /></div>
+        <button
+          onClick={() => router.push("/login")}
+          className="flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-concrete-700 px-2.5 py-1.5 text-xs text-concrete-400 transition hover:border-brand-600 hover:text-brand-300"
+        >
+          <LayoutDashboard size={13} />
+          Ingresar
+        </button>
+      </header>
+      <main className="min-h-0 flex-1">{contenido}</main>
     </div>
   );
 }

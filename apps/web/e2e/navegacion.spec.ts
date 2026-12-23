@@ -14,8 +14,8 @@ test("escritorio: barra lateral por sección con la pantalla actual marcada", as
   await page.goto("/catalogo");
   const lateral = page.getByRole("navigation", { name: "Secciones de la app" });
   await expect(lateral).toBeVisible();
-  for (const seccion of ["Calcular", "Consultar", "Tu cuenta"]) await expect(lateral.getByText(seccion, { exact: true })).toBeVisible();
-  await expect(lateral.getByRole("link", { name: "Motores" })).toHaveAttribute("aria-current", "page");
+  for (const seccion of ["Calcular", "Obra y costos", "Consultar", "Tu cuenta"]) await expect(lateral.getByText(seccion, { exact: true })).toBeVisible();
+  await expect(lateral.getByRole("link", { name: "Catálogo de motores" })).toHaveAttribute("aria-current", "page");
   await expect(lateral.getByRole("link", { name: "Chat normativo" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Navegación principal" })).toBeHidden();
 });
@@ -26,6 +26,37 @@ test("celular: barra inferior y sin barra lateral", async ({ page }, info) => {
   await expect(page.getByRole("navigation", { name: "Navegación principal" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Secciones de la app" })).toBeHidden();
 });
+
+test("el chat conserva el mismo menú y las pestañas siguen la dirección", async ({ page }, info) => {
+  await page.goto("/?tab=chat");
+  const menu = page.getByRole("navigation", { name: info.project.name === "celular" ? "Navegación principal" : "Secciones de la app" });
+  await expect(menu.getByRole("link", { name: /^Chat/ })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByLabel("Tu pregunta")).toBeInViewport({ ratio: 1 });
+  await page.getByRole("button", { name: "Analizar foto" }).click();
+  await expect(page).toHaveURL(/tab=detect/);
+  await expect(page.getByLabel("Tu pregunta")).toBeHidden();
+  await page.getByRole("button", { name: "Pregunta", exact: true }).click();
+  await expect(page.getByLabel("Tu pregunta")).toBeVisible();
+  await page.getByRole("button", { name: "Analizar foto" }).click();
+  await menu.getByRole("link", { name: /^Chat/ }).click();
+  await expect(page.getByLabel("Tu pregunta")).toBeVisible({ timeout: 30_000 }); // en `next dev` el enlace sí pide la página
+  // El cuadro de la pregunta no queda debajo de la barra inferior.
+  const caja = (await page.getByLabel("Tu pregunta").boundingBox())!;
+  const barra = info.project.name === "celular" ? (await menu.boundingBox())!.y : page.viewportSize()!.height;
+  expect(caja.y + caja.height).toBeLessThanOrEqual(barra);
+});
+
+for (const ruta of ["/vias", "/geopot", "/aquai", "/gerencia"]) {
+  test(`${ruta}: al final de la página, la barra no tapa el botón`, async ({ page }, info) => {
+    test.skip(info.project.name !== "celular", "la barra inferior es del celular");
+    await page.goto(ruta);
+    const boton = page.getByRole("button", { name: "Calcular", exact: true });
+    await expect(boton).toBeVisible({ timeout: 30_000 });
+    await page.locator("main").evaluate((m) => m.scrollTo(0, m.scrollHeight));
+    const [b, barra] = [await boton.boundingBox(), await page.getByRole("navigation", { name: "Navegación principal" }).boundingBox()];
+    expect(b!.y + b!.height).toBeLessThanOrEqual(barra!.y);
+  });
+}
 
 test.describe("paleta Ctrl+K", () => {
   test.skip(({ isMobile }) => isMobile, "atajo de teclado de escritorio");

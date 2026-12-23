@@ -95,12 +95,10 @@ export default function ProyectosPage() {
   ).sort(([a], [b]) => (a === SIN_PROYECTO ? 1 : 0) - (b === SIN_PROYECTO ? 1 : 0));
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-6">
+    <div className="flex flex-col gap-6 px-4 py-6 lg:px-8">
       <div>
-        <h2 className="text-xl font-bold text-concrete-50 flex items-center gap-2">
-          <FolderOpen size={20} className="text-green-800" /> Mis proyectos
-        </h2>
-        <p className="text-xs text-concrete-400 mt-0.5">APU guardados, agrupados por proyecto</p>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-900">Mis proyectos</h1>
+        <p className="mt-1 text-sm text-concrete-400">APU guardados, agrupados por proyecto</p>
       </div>
 
       {loading && (
@@ -117,13 +115,13 @@ export default function ProyectosPage() {
       )}
 
       {vacio && (
-        <div className="text-center py-16 text-concrete-500 text-sm">
-          Todavía no tienes APU calculados.
-          <br />
-          <Link href="/apu" className="text-brand-400 underline underline-offset-4 hover:text-brand-300">
-            Calcula tu primer APU
-          </Link>{" "}
-          y ponle un nombre de proyecto para agruparlo aquí.
+        <div className="max-w-md rounded-xl border border-concrete-700 p-6">
+          <FolderOpen size={22} className="text-navy-500" aria-hidden />
+          <p className="mt-3 text-base font-semibold text-concrete-50">Todavía no tienes APU calculados</p>
+          <p className="mt-1 text-sm text-concrete-400">Calcula uno, ponle el nombre de tu proyecto y aparecerá aquí.</p>
+          <Link href="/apu" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-bronze-500 px-5 text-sm font-semibold text-white transition hover:bg-bronze-600">
+            Calcular mi primer APU
+          </Link>
         </div>
       )}
 

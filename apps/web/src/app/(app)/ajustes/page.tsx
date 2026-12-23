@@ -214,7 +214,7 @@ export default function AjustesPage() {
           <Settings size={26} className="text-ink-950" aria-hidden />
         </div>
         <div className="min-w-0">
-          <h1 className="text-lg font-bold text-concrete-50">Ajustes</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-900">Ajustes</h1>
           <p className="truncate text-xs text-concrete-400">{email}</p>
         </div>
       </div>

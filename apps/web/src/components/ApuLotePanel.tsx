@@ -62,7 +62,7 @@ export default function ApuLotePanel() {
 
   return (
     <div className="bg-concrete-800 border border-concrete-700 rounded-xl p-4">
-      <h2 className="text-sm font-semibold text-concrete-300 uppercase tracking-wide flex items-center gap-2 mb-1">
+      <h2 className="text-lg font-semibold text-concrete-50 flex items-center gap-2 mb-1">
         <FileSpreadsheet size={14} /> APU por lote (Excel)
       </h2>
       <p className="text-xs text-concrete-500 mb-3">
