@@ -78,8 +78,8 @@ def cargar_actividades_referencia(ws) -> list[dict]:
             "precio_medellin": _num(r[14]),
             "categoria_fuente": r[15],
             "region": "Barranquilla",
-            "tipo_fuente": "catalogo_referencia",
-            "fuente": r[16] or "Publicación comercial de precios",
+            "tipo_fuente": "catalogo_structai",
+            "fuente": "Catálogo de precios StructAI",
             "fecha_captura": _fecha(r[17]),
         })
     return filas
@@ -103,8 +103,8 @@ def cargar_insumos_referencia(ws) -> list[dict]:
             "valor_unitario_cali": _num(r[8]),
             "valor_unitario_medellin": _num(r[9]),
             "region": "Barranquilla",
-            "tipo_fuente": "catalogo_referencia",
-            "fuente": r[11] or "Publicación comercial de precios",
+            "tipo_fuente": "catalogo_structai",
+            "fuente": "Catálogo de precios StructAI",
             "fecha_captura": _fecha(r[12]),
         })
     return filas
@@ -272,7 +272,7 @@ def cargar_referencia_banos(ws) -> list[dict]:
             "region": None,  # explícitamente nacional, no Barranquilla
             "categoria_fuente": r[0],
             "tipo_fuente": "referencia_nacional",
-            "fuente": (r[6] or "Publicación comercial de precios") + " — " + (r[8] or "referencia nacional, no desglosada por ciudad"),
+            "fuente": "Catálogo de precios StructAI — " + (r[8] or "referencia nacional, no desglosada por ciudad"),
             "fecha_captura": _fecha(r[7]),
         })
     return filas
@@ -363,7 +363,7 @@ def cargar(dry_run: bool = False):
 
     print("=== Resumen de carga (Base Maestra APU Barranquilla/Atlántico) ===")
     print(f"apu_precios_referencia:")
-    print(f"  Precios de referencia:            {len(actividades_referencia):5d}")
+    print(f"  Catálogo StructAI:                {len(actividades_referencia):5d}")
     print(f"  Infraestructura AA (contrato real): {len(infraestructura):5d}")
     print(f"  Puerto Colombia (contrato real):    {len(actividades_ptocol):5d}")
     print(f"  Triple A acometidas (contrato real):{len(actividades_tripleA):5d}")
@@ -371,7 +371,7 @@ def cargar(dry_run: bool = False):
     print(f"  Referencia nacional (baños):        {len(referencia_banos):5d}")
     print(f"  TOTAL:                              {len(todas_actividades):5d}")
     print(f"apu_insumos_referencia:")
-    print(f"  Precios de referencia:    {len(insumos_referencia):5d}")
+    print(f"  Catálogo StructAI:        {len(insumos_referencia):5d}")
     print(f"  Puerto Colombia:           {len(insumos_ptocol):5d}")
     print(f"  Triple A acometidas:       {len(insumos_tripleA):5d}")
     print(f"  INVIAS regional Atlántico: {len(insumos_invias):5d}")

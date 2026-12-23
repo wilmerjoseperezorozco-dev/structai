@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "motor-apu"
 version = "0.1.0"
-description = "Cálculos de Análisis de Precios Unitarios (APU) — precios de referencia 2026, Barranquilla"
+description = "Cálculos de Análisis de Precios Unitarios (APU) — catálogo StructAI 2026, Barranquilla"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26.0",

@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS structai_materiales (
   subcapitulo  TEXT,
   proveedor    TEXT,
   ciudad       TEXT DEFAULT 'Barranquilla',
-  fuente       TEXT DEFAULT 'Precios de referencia',
+  fuente       TEXT DEFAULT 'Catálogo de precios StructAI',
   mes_ref      TEXT DEFAULT '2026-01',
   created_at   TIMESTAMPTZ DEFAULT NOW(),
   updated_at   TIMESTAMPTZ DEFAULT NOW()
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS apu_resultados (
   capitulo        TEXT,
   norma_ref       TEXT,
   ciudad          TEXT DEFAULT 'Barranquilla',
-  fuente_precios  TEXT DEFAULT 'Precios de referencia 2026',
+  fuente_precios  TEXT DEFAULT 'Catálogo de precios StructAI 2026',
   usuario         TEXT,
   proyecto        TEXT,
   created_at      TIMESTAMPTZ DEFAULT NOW()

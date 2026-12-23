@@ -51,14 +51,14 @@
       "id": "precio-actividad-cielo-raso-duracustic",
       "categoria": "precios",
       "pregunta": "¿Cuánto cuesta el cielo raso Duracustic en Barranquilla?",
-      "respuesta_structai": "$33.183 COP por m² en Barranquilla (Precios de referencia).",
+      "respuesta_structai": "$33.183 COP por m² en Barranquilla (Catálogo de precios StructAI).",
       "fuente": "Motor APU — apu_precios_referencia"
     },
     {
       "id": "precio-actividad-relleno-gravilla-rio",
       "categoria": "precios",
       "pregunta": "¿Cuánto vale el relleno con gravilla de río en Barranquilla?",
-      "respuesta_structai": "$51.557 COP por m³ en Barranquilla (Precios de referencia).",
+      "respuesta_structai": "$51.557 COP por m³ en Barranquilla (Catálogo de precios StructAI).",
       "fuente": "Motor APU — apu_precios_referencia"
     },
     {

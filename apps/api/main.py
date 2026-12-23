@@ -2279,7 +2279,7 @@ _cache_apu_list = TTLCache(ttl_seconds=3600, max_size=1)
 @app.get("/v1/apu/list", response_model=list[APUItem], tags=["APU"])
 def apu_list():
     """
-    Lista todos los APUs disponibles en el catálogo de precios de referencia 2026 Barranquilla.
+    Lista todos los APUs disponibles en el catálogo de precios StructAI 2026 Barranquilla.
 
     Incluye precio unitario, IC90 Monte Carlo e incertidumbre porcentual.
     """

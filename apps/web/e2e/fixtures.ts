@@ -127,10 +127,10 @@ export const precios: ConsultarResponse = {
   dominio: "apu_precios",
   dominio_label: LABEL_PRECIOS,
   respuesta: "El **cemento gris** (bulto de 50 kg) en Barranquilla está en **$ 32.900**.",
-  normas_citadas: ["Precios de referencia 2026"],
+  normas_citadas: ["Catálogo de precios StructAI 2026"],
   fuentes: [
     {
-      norma: "Precios de referencia 2026 — Barranquilla",
+      norma: "Catálogo de precios StructAI 2026 — Barranquilla",
       seccion: "Cemento gris 50 kg — $ 32.900 / bulto",
       contenido_preview: "",
       score: 1,

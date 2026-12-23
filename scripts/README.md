@@ -30,7 +30,7 @@ Reorganizado el 2026-08-02 (antes vivían sueltos en `scripts/`, ~35 archivos en
 
 | Carpeta | Corpus |
 |---|---|
-| `ccp14/` | Precios de referencia 2026 (precios APU) |
+| `ccp14/` | Catálogo de precios StructAI 2026 (precios APU) |
 | `cra/` | Resoluciones CRA (tarifas de acueducto/alcantarillado) |
 | `gerencia/` | Leyes de contratación pública (Ley 80/1150/1474) para motor-gerencia |
 | `interventoria/` | Contenido de interventoría de obra |

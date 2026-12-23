@@ -38,7 +38,7 @@ def test_otros_insumos_y_otras_unidades_no_se_tocan() -> None:
     assert pv.advertencia_plausibilidad("A.C.P.M.", "m3", 100.0) is None
 
 
-@pytest.mark.parametrize("tipo", ["catalogo_referencia", "contrato_real_triple_a_acometidas", None, ""])
+@pytest.mark.parametrize("tipo", ["catalogo_structai", "contrato_real_triple_a_acometidas", None, ""])
 def test_fecha_de_archivos_cargados_es_fecha_de_carga(tipo) -> None:
     txt = pv.etiqueta_fecha(tipo, "2026-08-08")
     assert "cargado en StructAI" in txt and "NO esta registrada" in txt

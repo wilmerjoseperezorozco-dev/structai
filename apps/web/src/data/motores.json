@@ -65,9 +65,9 @@
   {
    "paquete": "motor-apu",
    "nombre": "Análisis de precios unitarios",
-   "que_calcula": "Análisis de precios unitarios (APU) con el catálogo de precios de referencia 2026, desglose por insumo, cálculo dinámico y por lotes.",
+   "que_calcula": "Análisis de precios unitarios (APU) con el catálogo de precios StructAI 2026, desglose por insumo, cálculo dinámico y por lotes.",
    "normas": [
-    "Precios de referencia 2026 (Barranquilla)"
+    "Catálogo de precios StructAI 2026 (Barranquilla)"
    ],
    "estado": "con endpoint",
    "endpoints": 5,

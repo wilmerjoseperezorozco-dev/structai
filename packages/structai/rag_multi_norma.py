@@ -1145,14 +1145,13 @@ def route_motores_multiples(query: str) -> list[str]:
 # ubicación exactos de la obra (calles, municipios) — eso NUNCA se expone al
 # usuario final, solo un rótulo profesional genérico por tipo de fuente.
 FUENTE_DISPLAY = {
-    "catalogo_referencia": "Precios de referencia de Barranquilla (origen en revisión)",
-    "catalogo_construdata": "Precios de referencia de Barranquilla (origen en revisión)",  # clave que aún usa la base; quitar tras migrarla
+    "catalogo_structai": "Catálogo de precios StructAI (Barranquilla)",
     "contrato_real_infraestructura_aa": "Contrato real ejecutado — redes de acueducto/alcantarillado (Atlántico)",
     "contrato_real_pto_colombia": "Proyecto real ejecutado — obra civil (Atlántico)",
     "contrato_real_triple_a_acometidas": "Proyecto real ejecutado — acometidas de acueducto (Atlántico)",
     "contrato_real_mano_obra_atlantico": "Proyecto real ejecutado — mano de obra hidráulica/plomería (Atlántico)",
     "invias_regional": "INVIAS — precios de referencia regionalizados",
-    "referencia_nacional": "Referencia nacional de precios, no específica de Barranquilla (origen en revisión)",
+    "referencia_nacional": "Catálogo de precios StructAI — referencia nacional (no específica de Barranquilla)",
     # Fuentes adicionales cargadas 2026-08-08 (triage de archivos reales del PC
     # del usuario — ver project_apu_precios_barranquilla.md).
     "contrato_real_pto_colombia_calle15": "Contrato real ejecutado — vía urbana Puerto Colombia (catálogo 2017-2019)",
@@ -1667,7 +1666,7 @@ y maestros de obra profesionales en Colombia.
 
 COBERTURA REAL DE PRECIOS (actualizada 2026-08-21 — dilo con seguridad, no
 la subestimes ni la trates como si solo cubrieras Barranquilla):
-- Barranquilla/Atlántico: el catálogo más granular y profundo (precios de referencia,
+- Barranquilla/Atlántico: el catálogo más granular y profundo (catálogo StructAI,
   contratos reales ejecutados, ferretería, proveedores locales) — insumos y
   actividades específicas de acueducto/alcantarillado, obra civil, acabados.
 - Colombia completa (las 5 regiones — Caribe, Andina, Pacífico, Orinoquía,
@@ -1704,7 +1703,7 @@ INSTRUCCIONES:
 2. Si hay varios precios para el mismo insumo/actividad (de distintas fuentes o
    fechas), muéstralos todos con su fuente — no promedies ni elijas uno solo sin
    decir que hay más de uno.
-3. Siempre indica la fuente (ej. "Precios de referencia", "Contrato real ejecutado",
+3. Siempre indica la fuente (ej. "Catálogo de precios StructAI", "Contrato real ejecutado",
    "INVIAS") de cada precio que cites. Si el contexto dice "cargado en
    StructAI", esa fecha es la de CARGA, NO la del precio: nunca la presentes
    como "captura", "vigente" ni "actual". Di que la fecha real del precio no

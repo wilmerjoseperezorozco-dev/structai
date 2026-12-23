@@ -34,7 +34,7 @@ convención real de `id` de `nsr10_chunks`, ver `docs/CATALOGO_DATOS.md`
 
 | Tabla | Filas | Propósito |
 |---|---:|---|
-| `apu_precios_referencia` | 4.566 | Actividades con precio de referencia (precios de referencia, contratos reales, INVIAS, IAD MIPYMES) |
+| `apu_precios_referencia` | 4.566 | Actividades con precio de referencia (catálogo StructAI, contratos reales, INVIAS, IAD MIPYMES) |
 | `apu_insumos_referencia` | 10.281 | Insumos (material/mano de obra/equipo) desglosados por actividad |
 | `apu_proveedores_catalogo` | 24 | SKU con precio verificado, proveedores locales del Atlántico (Homecenter, Ferretería Samir) |
 | `apu_proveedores_nacional` | 78 | Proveedores mipyme reales a nivel nacional (IAD MIPYMES, Colombia Compra Eficiente) |

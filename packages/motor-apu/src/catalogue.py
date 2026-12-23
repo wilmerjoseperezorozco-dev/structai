@@ -1,6 +1,6 @@
 """
 ══════════════════════════════════════════════════════════════
-CATÁLOGO APU — precios de referencia 2026 · Barranquilla (factor 1.12)
+CATÁLOGO APU — precios StructAI 2026 · Barranquilla (factor 1.12)
 Fuente: APU_Master_2026_Colombia.xlsx
 NSR-10: f'c≥21 MPa · fy=420 MPa G-60 · Zona Intermedia Aa=0.15g
 24 actividades — Cap. 1 Preliminares · 2 Excavación · 3 Concreto
@@ -128,7 +128,7 @@ def apu_columna_40x30():
         unidad=UnidadMedida.ML,
         materiales=materiales, mano_obra=mano_obra, equipo=equipo,
         capitulo="C — Concreto Estructural",
-        norma_ref="NSR-10 C.21 f'c≥21MPa columnas DMO | Precios de referencia 2018 B/QUILLA ×1.82"
+        norma_ref="NSR-10 C.21 f'c≥21MPa columnas DMO | Catálogo de precios StructAI B/QUILLA (base 2018 ×1.82)"
     )
 
 def apu_concreto_columna_m3():
@@ -185,7 +185,7 @@ def apu_viga_30x40():
         unidad=UnidadMedida.ML,
         materiales=materiales, mano_obra=mano_obra, equipo=equipo,
         capitulo="C — Concreto Estructural",
-        norma_ref="NSR-10 C.11 — Vigas sismorresistentes | Precios de referencia 2018 B/QUILLA ×1.82"
+        norma_ref="NSR-10 C.11 — Vigas sismorresistentes | Catálogo de precios StructAI B/QUILLA (base 2018 ×1.82)"
     )
 
 def apu_acero_g60():
@@ -241,7 +241,7 @@ def apu_zapata_120x120x45():
         unidad=UnidadMedida.UN,
         materiales=materiales, mano_obra=mano_obra, equipo=equipo,
         capitulo="C — Cimentaciones",
-        norma_ref="NSR-10 C.15 — Cimentaciones superficiales | ref. 2018 B/QUILLA ×1.82"
+        norma_ref="NSR-10 C.15 — Cimentaciones superficiales | Catálogo de precios StructAI B/QUILLA (base 2018 ×1.82)"
     )
 
 def apu_placa_aligerada():
@@ -276,7 +276,7 @@ def apu_placa_aligerada():
         unidad=UnidadMedida.M2,
         materiales=materiales, mano_obra=mano_obra, equipo=equipo,
         capitulo="C — Concreto Estructural (Placas)",
-        norma_ref="NSR-10 C.13 — Losas de entrepiso | ref. 2018 B/QUILLA ×1.82"
+        norma_ref="NSR-10 C.13 — Losas de entrepiso | Catálogo de precios StructAI B/QUILLA (base 2018 ×1.82)"
     )
 
 def apu_muro_concreto_10cm():
@@ -303,7 +303,7 @@ def apu_muro_concreto_10cm():
         unidad=UnidadMedida.M2,
         materiales=materiales, mano_obra=mano_obra, equipo=equipo,
         capitulo="C — Concreto Estructural (Muros)",
-        norma_ref="NSR-10 C.14 — Muros estructurales de concreto | ref. 2018 B/QUILLA ×1.82"
+        norma_ref="NSR-10 C.14 — Muros estructurales de concreto | Catálogo de precios StructAI B/QUILLA (base 2018 ×1.82)"
     )
 
 # ══════════════════════════════════════════════════════════════

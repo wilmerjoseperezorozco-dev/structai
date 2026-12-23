@@ -54,7 +54,7 @@ const ACCESOS_RAPIDOS = [
     href: "/apu",
     icon: <Calculator size={22} className="text-brand-400" />,
     titulo: "Calcular APU",
-    sub: "Precios de referencia 2026 · Monte Carlo",
+    sub: "Catálogo de precios StructAI 2026 · Monte Carlo",
     bg: "bg-brand-900/30 border-brand-700/40",
   },
   {
