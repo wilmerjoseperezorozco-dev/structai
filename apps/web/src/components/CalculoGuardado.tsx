@@ -3,14 +3,26 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import ResultView from "@/components/aquai/ResultView";
+import VistaInforme from "@/components/VistaInforme";
+import type { Informe } from "@/lib/informe";
 import { formatearFechaColombia } from "@/lib/fecha";
 import { borrarGuardado, type Guardado } from "@/lib/guardados";
+
+/** Un resultado guardado con una versión anterior del motor puede no tener lo que pide el dibujo: entonces se listan los campos. */
+function informeDe(c: Guardado): Informe | null {
+  try {
+    return c.informe?.(c.resultados, c.entradas) ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /** Un cálculo guardado desde un panel: se abre para ver datos y resultado, y se puede borrar con confirmación. */
 export default function CalculoGuardado({ c, onBorrado }: { c: Guardado; onBorrado: () => void }) {
   const [abierto, setAbierto] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const informe = abierto ? informeDe(c) : null;
   const borrar = async () => {
     setError(null);
     const e = await borrarGuardado(c);
@@ -28,14 +40,20 @@ export default function CalculoGuardado({ c, onBorrado }: { c: Guardado; onBorra
       </summary>
       {abierto && (
         <div className="space-y-4 border-t border-concrete-700 p-3">
-          <div>
-            <h3 className="mb-1 text-sm font-semibold text-concrete-50">Datos con que se calculó</h3>
-            <ResultView data={c.entradas} />
-          </div>
-          <div>
-            <h3 className="mb-1 text-sm font-semibold text-concrete-50">Resultado</h3>
-            <ResultView data={c.resultados} />
-          </div>
+          {informe ? (
+            <VistaInforme informe={informe} titulo={c.modulo} proyecto={c.nombre} datos={c.datos} />
+          ) : (
+            <>
+              <div>
+                <h3 className="mb-1 text-sm font-semibold text-concrete-50">Datos con que se calculó</h3>
+                <ResultView data={c.entradas} />
+              </div>
+              <div>
+                <h3 className="mb-1 text-sm font-semibold text-concrete-50">Resultado</h3>
+                <ResultView data={c.resultados} />
+              </div>
+            </>
+          )}
           {confirmar ? (
             <div className="flex flex-wrap items-center gap-2 text-sm text-concrete-200">
               <span>¿Borrar este cálculo? No se puede recuperar.</span>

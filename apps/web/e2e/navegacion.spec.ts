@@ -46,7 +46,7 @@ test("el chat conserva el mismo menú y las pestañas siguen la dirección", asy
   expect(caja.y + caja.height).toBeLessThanOrEqual(barra);
 });
 
-for (const ruta of ["/vias", "/geopot", "/aquai", "/gerencia"]) {
+for (const ruta of ["/vias", "/geopot", "/cimentaciones", "/aquai", "/gerencia"]) {
   test(`${ruta}: al final de la página, la barra no tapa el botón`, async ({ page }, info) => {
     test.skip(info.project.name !== "celular", "la barra inferior es del celular");
     await page.goto(ruta);

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, iniciarSesionFalsa, test } from "./soporte";
 
 /** «Guardar en Proyectos» de los paneles: lo guardado aparece en Proyectos. Antes la página solo leía los APU. */
@@ -42,6 +44,24 @@ test("un cálculo guardado en un panel aparece en Proyectos", async ({ page, bac
   await expect(proyecto).toBeVisible({ timeout: 30_000 });
   await proyecto.getByText("Cierre de nivelación").click();
   await expect(proyecto.getByText("Error permitido (mm)")).toBeVisible();
+});
+
+test("una zapata guardada se abre con su dibujo y su memoria; una incompleta lista los campos", async ({ page }) => {
+  const c = JSON.parse(readFileSync(join(__dirname, "datos", "cimentaciones.json"), "utf-8")).zapata;
+  const base = { created_at: "2026-12-02T00:00:00Z", entradas: c.solicitud };
+  await simular(page, { geopot_proyectos: [
+    { ...base, id: "z1", nombre_proyecto: "Casa", notas: { modulo: "zapata", datos: [{ etiqueta: "Capacidad admisible (kPa)", valor: "200" }] }, resultados: c.respuesta },
+    { ...base, id: "z2", nombre_proyecto: "Vieja", notas: { modulo: "zapata" }, resultados: { cumple: true } },
+  ] });
+  await page.goto("/proyectos");
+  const casa = page.getByRole("region", { name: "Casa" }), vieja = page.getByRole("region", { name: "Vieja" });
+  await casa.locator("summary").first().click({ timeout: 30_000 });
+  await expect(casa.getByText("Zapata de 2,20 × 2,20 m, espesor 45 cm")).toBeVisible();
+  await expect(casa.locator("svg[role=img]")).toBeVisible();
+  await casa.getByRole("button", { name: "Imprimir memoria" }).click();
+  await expect(page.locator("#memoria-imprimir")).toHaveAttribute("srcdoc", /Capacidad admisible \(kPa\)/);
+  await vieja.locator("summary").first().click();
+  await expect(vieja.getByText("Datos con que se calculó")).toBeVisible();
 });
 
 test("APU y cálculos con el mismo nombre quedan en un solo proyecto", async ({ page }) => {

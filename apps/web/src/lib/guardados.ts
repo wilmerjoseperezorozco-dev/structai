@@ -1,5 +1,6 @@
 import type { ModuloSpec } from "@/components/PanelModulos";
 import { AQUAI_MODULES } from "@/components/aquai/moduleSpecs";
+import { CIMENTACIONES_MODULES } from "@/components/cimentaciones/moduleSpecs";
 import { GEOPOT_MODULES } from "@/components/geopot/moduleSpecs";
 import { GERENCIA_MODULES } from "@/components/gerencia/moduleSpecs";
 import { VIAS_MODULES } from "@/components/vias/moduleSpecs";
@@ -15,12 +16,15 @@ export interface Guardado {
   entradas: Record<string, unknown>;
   resultados: Record<string, unknown>;
   creado: string;
+  /** Con qué se dibuja el resultado y los datos como se leían en el formulario. Sin esto se listan los campos. */
+  informe?: ModuloSpec["informe"];
+  datos: { etiqueta: string; valor: string }[];
 }
 
-type Modulo = Pick<ModuloSpec, "id" | "label">;
+type Modulo = Pick<ModuloSpec, "id" | "label" | "informe">;
 const TABLAS: { tabla: string; area: string; modulos: readonly Modulo[] }[] = [
   { tabla: "aquai_proyectos", area: "Acueducto", modulos: AQUAI_MODULES },
-  { tabla: "geopot_proyectos", area: "Geotecnia y sismo", modulos: GEOPOT_MODULES },
+  { tabla: "geopot_proyectos", area: "Geotecnia y sismo", modulos: [...GEOPOT_MODULES, ...CIMENTACIONES_MODULES] },
   { tabla: "vias_proyectos", area: "Vías", modulos: VIAS_MODULES },
   { tabla: "gerencia_proyectos", area: "Gerencia", modulos: GERENCIA_MODULES },
 ];
@@ -37,11 +41,13 @@ export async function cargarGuardados(userId: string): Promise<{ calculos: Guard
         .order("created_at", { ascending: false });
       if (error) return { calculos: [], fallo: area };
       const calculos = (data ?? []).map((f): Guardado => {
-        const id = objeto(f.notas).modulo;
+        const notas = objeto(f.notas), mod = modulos.find((m) => m.id === notas.modulo);
         return {
           id: f.id, tabla, area, nombre: f.nombre_proyecto, creado: f.created_at,
-          modulo: modulos.find((m) => m.id === id)?.label ?? "Cálculo", // un módulo retirado conserva su resultado
+          modulo: mod?.label ?? "Cálculo", // un módulo retirado conserva su resultado
           entradas: objeto(f.entradas), resultados: objeto(f.resultados),
+          informe: mod?.informe,
+          datos: Array.isArray(notas.datos) ? notas.datos.map((d) => ({ etiqueta: String(objeto(d).etiqueta ?? ""), valor: String(objeto(d).valor ?? "") })) : [],
         };
       });
       return { calculos, fallo: null };

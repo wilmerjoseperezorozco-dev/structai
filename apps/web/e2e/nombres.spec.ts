@@ -1,7 +1,7 @@
 import { expect, iniciarSesionFalsa, test } from "./soporte";
 
 /** Todo campo, botón y enlace visible dice qué es a un lector de pantalla, y ningún campo hace que iOS amplíe la página. */
-const RUTAS = ["/?tab=chat", "/?tab=detect", "/nsr10", "/apu", "/aquai", "/geopot", "/vias", "/gerencia", "/priorizacion", "/dashboard", "/catalogo", "/edificio", "/bitacora", "/ajustes", "/perfil", "/proyectos", "/ayuda", "/motores", "/pricing", "/login"];
+const RUTAS = ["/?tab=chat", "/?tab=detect", "/nsr10", "/apu", "/aquai", "/geopot", "/cimentaciones", "/vias", "/gerencia", "/priorizacion", "/dashboard", "/catalogo", "/edificio", "/bitacora", "/ajustes", "/perfil", "/proyectos", "/ayuda", "/motores", "/pricing", "/login"];
 
 for (const ruta of RUTAS) {
   test(`${ruta}: los controles tienen nombre`, async ({ page }, info) => {
