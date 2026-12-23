@@ -48,7 +48,7 @@ function TituloCard({ titulo, expanded, onToggle }: {
   const lt = LETRA_TEXT[titulo.color] ?? "text-white";
 
   return (
-    <div className={clsx("border rounded-2xl overflow-hidden transition-all", cc)}>
+    <div className={clsx("border rounded-2xl overflow-hidden transition-colors", cc)}>
       <button
         onClick={onToggle}
         className="w-full flex items-center gap-3 p-4 text-left"
@@ -107,10 +107,11 @@ export default function NSR10Page() {
     <div className="flex flex-col h-full">
       {/* Buscador sticky */}
       <div className="sticky top-0 z-10 bg-concrete-900 px-4 pt-4 pb-3 border-b border-concrete-800">
-        <div className="flex items-center gap-2 bg-concrete-800 border border-concrete-700 rounded-xl px-3 py-2.5">
+        <div className="flex items-center gap-2 bg-concrete-800 border border-concrete-700 focus-within:border-brand-500 rounded-xl px-3 py-2.5">
           <Search size={15} className="text-concrete-500 flex-shrink-0" />
           <input
             type="search"
+            aria-label="Buscar un título o capítulo de la NSR-10"
             placeholder="Buscar un título o capítulo, por ejemplo C.21…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

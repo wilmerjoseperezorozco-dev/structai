@@ -11,6 +11,8 @@ import { supabase } from "@/lib/supabase";
 const CAMPOS = "id, obra, fecha, tipo, texto, por_voz, creada_en, editada_en";
 const caja = "w-full rounded-lg border border-concrete-700 bg-white px-3 py-2 text-base text-concrete-100 focus:border-navy-500 focus:outline-none focus:ring-1 focus:ring-navy-500 sm:text-sm";
 const sutil = "inline-flex min-h-11 items-center gap-2 rounded-lg border border-concrete-700 bg-white px-3 text-sm text-concrete-200 transition hover:border-navy-300 disabled:opacity-60";
+const PAGINA = 1000;
+const A_LA_VISTA = 200;
 const ERROR = "No se pudo conectar con tu bitácora. Lo que escribiste sigue en este equipo.";
 
 interface Borrador { obra: string; fecha: string; renglones: Renglon[] }
@@ -35,6 +37,7 @@ export default function Bitacora() {
   const [b, setB] = useState<Borrador>({ obra: "", fecha: hoy(), renglones: [] });
   const [notas, setNotas] = useState<Nota[] | null>(null);
   const [filtro, setFiltro] = useState("");
+  const [tope, setTope] = useState(A_LA_VISTA);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -42,9 +45,18 @@ export default function Bitacora() {
   const [borrar, setBorrar] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
-    const { data, error: e } = await supabase.from("bitacora_notas").select(CAMPOS).order("fecha", { ascending: false }).order("creada_en").limit(1000);
+    // Supabase entrega hasta 1000 filas por consulta: se piden todas, para que la impresión no salga incompleta.
+    const todas: Nota[] = [];
+    let e: unknown = null;
+    for (let desde = 0; ; desde += PAGINA) {
+      const r = await supabase.from("bitacora_notas").select(CAMPOS).order("fecha", { ascending: false }).order("creada_en").order("id").range(desde, desde + PAGINA - 1);
+      e = r.error;
+      if (e) break;
+      todas.push(...(r.data as Nota[]));
+      if (r.data!.length < PAGINA) break;
+    }
     if (e) { setError("No se pudo abrir tu bitácora. Puedes seguir dictando: lo que escribas queda en este equipo."); return; }
-    setNotas(data as Nota[]);
+    setNotas(todas);
     setError(null);
   }, []);
 
@@ -75,7 +87,8 @@ export default function Bitacora() {
     const { error: e } = await supabase.from("bitacora_notas").insert(listos.map((r) => ({ ...r, texto: r.texto.trim(), obra: b.obra.trim(), fecha: b.fecha })));
     if (e) setError(/5000/.test(e.message) ? e.message : ERROR);
     else {
-      setB((x) => ({ ...x, renglones: [] }));
+      // Solo salen los enviados: lo que se dictó mientras guardaba se queda.
+      setB((x) => ({ ...x, renglones: x.renglones.filter((r) => !listos.includes(r) && r.texto.trim()) }));
       setAviso(listos.length === 1 ? "Nota guardada." : `${listos.length} notas guardadas.`);
       await cargar();
     }
@@ -112,12 +125,12 @@ export default function Bitacora() {
         </div>
         <div className="mt-4 flex flex-wrap items-start gap-3">
           <Microfono grande alTexto={(t) => agregar(ordenar(t))} desactivado={guardando} />
-          <button type="button" className={`${sutil} min-h-14`} onClick={() => agregar([{ tipo: "actividad", texto: "", por_voz: false }])}><Plus size={16} aria-hidden /> Escribir a mano</button>
+          <button type="button" className={`${sutil} min-h-14`} disabled={guardando} onClick={() => agregar([{ tipo: "actividad", texto: "", por_voz: false }])}><Plus size={16} aria-hidden /> Escribir a mano</button>
         </div>
         <InterruptorSonido />
 
         {b.renglones.length > 0 && (
-          <div className="mt-3 space-y-4 border-y border-concrete-700 py-5">
+          <fieldset disabled={guardando} className="mt-3 space-y-4 border-y border-concrete-700 py-5">
             {b.renglones.map((r, i) => (
               <div key={i} className="flex items-start gap-2">
                 <div className="min-w-0 flex-1"><EditorRenglon r={r} cambiar={(n) => setB((x) => ({ ...x, renglones: x.renglones.map((y, j) => (j === i ? n : y)) }))} /></div>
@@ -132,7 +145,7 @@ export default function Bitacora() {
               </button>
               {!b.obra.trim() && <span className="text-sm text-concrete-300">Escribe el nombre de la obra para guardar.</span>}
             </div>
-          </div>
+          </fieldset>
         )}
         {error && <p role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
         {aviso && <p role="status" className="mt-3 text-sm text-green-800">{aviso}</p>}
@@ -153,7 +166,7 @@ export default function Bitacora() {
         {obras.length > 1 && !filtro && <p className="mt-2 text-sm text-concrete-300">Elige una obra para imprimir su bitácora.</p>}
         {!notas && !error && <p className="mt-4 text-sm text-concrete-300">Abriendo tu bitácora…</p>}
         {notas && !visibles.length && <p className="mt-4 text-sm text-concrete-300">Todavía no hay notas. Dicta la primera, por ejemplo: «Vaciamos las columnas del eje B. Llovió a las tres de la tarde».</p>}
-        {porFecha(visibles).map(([f, ns]) => (
+        {porFecha(visibles.slice(0, tope)).map(([f, ns]) => (
           <div key={f} className="mt-6">
             <h3 className="font-semibold text-navy-900 first-letter:uppercase">{fechaLarga(f)}</h3>
             <ul className="mt-2 divide-y divide-concrete-700 border-t border-concrete-700">
@@ -191,6 +204,7 @@ export default function Bitacora() {
             </ul>
           </div>
         ))}
+        {visibles.length > tope && <button type="button" className={`${sutil} mt-6`} onClick={() => setTope((t) => t + A_LA_VISTA)}>Ver notas más antiguas</button>}
       </section>
     </div>
   );

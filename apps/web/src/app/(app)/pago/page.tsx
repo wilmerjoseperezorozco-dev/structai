@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 // muestra el último.
 
 type Estado = "PENDING" | "APPROVED" | "DECLINED" | "VOIDED" | "ERROR";
-type Vista = "consultando" | "pendiente" | "sin_pago" | "sin_activar" | "vencido" | Estado;
+type Vista = "consultando" | "pendiente" | "sin_pago" | "sin_activar" | "vencido" | "sin_consulta" | Estado;
 const INTENTOS = 20;
 const CADA_MS = 3000;
 
@@ -22,11 +22,13 @@ const TEXTO: Record<Exclude<Vista, "consultando">, { titulo: string; detalle: st
   VOIDED: { titulo: "El pago fue anulado", detalle: "Los días de ese pago ya no están en tu plan.", tono: "mal" },
   PENDING: { titulo: "Esperando la confirmación", detalle: "Algunos medios, como PSE, tardan unos minutos.", tono: "espera" },
   pendiente: { titulo: "Todavía sin confirmar", detalle: "Puedes cerrar esta página: tu plan se activa solo cuando Wompi confirme. Si pasa un día y sigues en Gratis, escríbenos con el comprobante a ventas@structai.online.", tono: "espera" },
+  sin_consulta: { titulo: "No pudimos consultar tu pago", detalle: "Puede ser tu conexión. Si pagaste, el pago no se pierde: vuelve a consultar en un momento.", tono: "espera" },
   sin_pago: { titulo: "No encontramos un pago en tu cuenta", detalle: "Si pagaste con otra cuenta, entra con ella. Si no, escríbenos con el comprobante a ventas@structai.online.", tono: "mal" },
 };
 
 export default function PagoPage() {
   const [vista, setVista] = useState<Vista>("consultando");
+  const [ronda, setRonda] = useState(0);
 
   useEffect(() => {
     let reloj: ReturnType<typeof setTimeout> | undefined;
@@ -42,13 +44,13 @@ export default function PagoPage() {
       if (data && estado === "APPROVED" && !data.dias_aplicados) return setVista("sin_activar");
       if (data && estado === "APPROVED" && new Date(data.vigente_hasta) <= new Date()) return setVista("vencido");
       if (estado && estado !== "PENDING") return setVista(estado);
-      if (n >= INTENTOS) return setVista("pendiente");
-      setVista("PENDING");
+      if (n >= INTENTOS) return setVista(error ? "sin_consulta" : "pendiente");
+      if (!error) setVista("PENDING");
       reloj = setTimeout(() => void consultar(n + 1), CADA_MS);
     };
     void consultar(1);
     return () => { vivo = false; clearTimeout(reloj); };
-  }, []);
+  }, [ronda]);
 
   if (vista === "consultando") {
     return <p role="status" className="flex items-center justify-center gap-2 px-4 py-24 text-sm text-concrete-400"><Loader2 size={18} className="animate-spin" aria-hidden /> Consultando tu pago…</p>;
@@ -62,6 +64,10 @@ export default function PagoPage() {
         <h1 className="mt-4 text-2xl font-semibold text-navy-900">{titulo}</h1>
         <p className="mt-2 text-sm leading-relaxed text-concrete-300">{detalle}</p>
       </div>
+      {vista === "sin_consulta" && (
+        <button type="button" onClick={() => { setVista("consultando"); setRonda((r) => r + 1); }}
+          className="mr-3 mt-6 inline-flex min-h-11 items-center rounded-xl bg-navy-900 px-5 text-sm font-semibold text-white hover:bg-navy-700">Volver a consultar</button>
+      )}
       <Link href={tono === "mal" ? "/pricing" : "/dashboard"} className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-navy-900 px-5 text-sm font-semibold text-white hover:bg-navy-700">
         {tono === "mal" ? "Volver a los planes" : "Ir a Inicio"}
       </Link>

@@ -78,6 +78,23 @@ for (const [titulo, fila] of [
   });
 }
 
+test("si no se puede consultar el pago, no dice que está pendiente", async ({ page }) => {
+  await page.clock.install();
+  await iniciarSesionFalsa(page);
+  let caida = true;
+  await page.route(`${SUPABASE_FALSO}/**`, (r) => r.fulfill(caida
+    ? { status: 500, headers: cors, json: { message: "caída" } }
+    : { status: 200, headers: cors, json: [{ estado: "APPROVED", dias_aplicados: 30, vigente_hasta: "2099-01-01T00:00:00+00:00" }] }));
+  await page.goto("/pago?id=1-2-3");
+  await expect(page.getByText("Consultando tu pago…")).toBeVisible({ timeout: 30_000 });
+  const titulo = page.getByRole("heading", { name: "No pudimos consultar tu pago" });
+  for (let i = 0; i < 40 && !(await titulo.isVisible()); i++) { await page.clock.runFor(3000); await page.waitForTimeout(100); }
+  await expect(titulo).toBeVisible();
+  caida = false;
+  await page.getByRole("button", { name: "Volver a consultar" }).click();
+  await expect(page.getByRole("heading", { name: "Pago aprobado" })).toBeVisible();
+});
+
 test("un período vencido se muestra como Gratis", async ({ page }) => {
   await iniciarSesionFalsa(page);
   await supabaseCon(page, "profiles", () => [{ email: "a@e2e.test", nombre: "Ana", plan: "pro", plan_vence: "2026-01-01T00:00:00+00:00" }]);

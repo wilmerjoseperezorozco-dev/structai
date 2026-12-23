@@ -170,10 +170,14 @@ export default function PanelModulos({
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const values = formState[activeId];
+  // Un guardado que termina tarde solo marca «Guardado» si su resultado sigue en pantalla.
+  const enPantalla = useRef<Resultado | null>(null);
+  enPantalla.current = resultado;
 
   const handleField = (key: string, v: string) => {
     setFormState((prev) => ({ ...prev, [activeId]: { ...prev[activeId], [key]: v } }));
-    if (resultado) setDesactualizado(true);
+    // También mientras calcula: la respuesta será de los datos que se enviaron, no de los que se ven.
+    if (resultado || loading) setDesactualizado(true);
   };
 
   const handleSelectModule = (id: string) => {
@@ -235,9 +239,9 @@ export default function PanelModulos({
         ...(columnasExtra ? columnasExtra(resultado.datos) : {}),
       });
       if (insertError) throw new Error(insertError.message);
-      setSaved(true);
+      if (enPantalla.current === resultado) setSaved(true);
     } catch (e: unknown) {
-      setSaveError(e instanceof Error ? e.message : "Error guardando el proyecto");
+      if (enPantalla.current === resultado) setSaveError(e instanceof Error ? e.message : "Error guardando el proyecto");
     } finally {
       setSaving(false);
     }
@@ -323,6 +327,7 @@ export default function PanelModulos({
             <div className="flex gap-2">
               <input
                 type="text"
+                aria-label="Nombre del proyecto"
                 value={nombreProyecto}
                 onChange={(e) => setNombreProyecto(e.target.value)}
                 placeholder={`${prefijoNombre} · ${active.label}`}
