@@ -135,7 +135,7 @@ export default function PriorizacionPanel() {
               <label className="text-xs text-concrete-400">Ocupantes/vivienda<Numero valor={g.ocupantes_por_vivienda} cambiar={(v) => cambiarGrupo(i, { ocupantes_por_vivienda: v })} /></label>
               <label className="text-xs text-concrete-400">Riesgo base (0–1)<Numero valor={g.riesgo_base} cambiar={(v) => cambiarGrupo(i, { riesgo_base: v })} /></label>
               <button onClick={() => { setGrupos((gs) => gs.filter((_, k) => k !== i)); if (res) setDesactualizado(true); }} disabled={grupos.length === 1}
-                className="text-concrete-500 hover:text-red-400 disabled:opacity-30 justify-self-end" aria-label="Quitar grupo"><Trash2 size={16} /></button>
+                className="text-concrete-500 hover:text-red-800 disabled:opacity-30 justify-self-end" aria-label="Quitar grupo"><Trash2 size={16} /></button>
             </div>
             {g.opciones.map((o, j) => (
               <div key={j} className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end pl-3 border-l border-concrete-700">
@@ -155,16 +155,16 @@ export default function PriorizacionPanel() {
                   </label>
                 )}
                 <button onClick={() => cambiarGrupo(i, { opciones: g.opciones.filter((_, k) => k !== j) })} disabled={g.opciones.length === 1}
-                  className="text-concrete-500 hover:text-red-400 disabled:opacity-30 justify-self-end" aria-label="Quitar intervención"><Trash2 size={14} /></button>
+                  className="text-concrete-500 hover:text-red-800 disabled:opacity-30 justify-self-end" aria-label="Quitar intervención"><Trash2 size={14} /></button>
               </div>
             ))}
             {obrasDe(g).map((ob, j) => (
-              <div key={`obra-${j}`} className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end pl-3 border-l border-amber-700">
+              <div key={`obra-${j}`} className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end pl-3 border-l border-amber-300">
                 <label className="text-xs text-concrete-400 col-span-2">Obra de todo el grupo<input value={ob.nombre} onChange={(e) => cambiarObra(i, j, { nombre: e.target.value })} className={entrada} /></label>
                 <label className="text-xs text-concrete-400 col-span-2 sm:col-span-1">Costo total (COP)<Numero valor={ob.costo_total} cambiar={(v) => cambiarObra(i, j, { costo_total: v })} /></label>
                 <label className="text-xs text-concrete-400">Fracción de riesgo que queda<Numero valor={ob.factor_riesgo} cambiar={(v) => cambiarObra(i, j, { factor_riesgo: v })} /></label>
                 <button onClick={() => cambiarGrupo(i, { obras_grupo: obrasDe(g).filter((_, k) => k !== j) })}
-                  className="text-concrete-500 hover:text-red-400 justify-self-end" aria-label="Quitar obra"><Trash2 size={14} /></button>
+                  className="text-concrete-500 hover:text-red-800 justify-self-end" aria-label="Quitar obra"><Trash2 size={14} /></button>
               </div>
             ))}
             <div className="flex gap-4">
@@ -172,7 +172,7 @@ export default function PriorizacionPanel() {
                 className="text-xs text-brand-400 flex items-center gap-1"><Plus size={12} /> intervención</button>
               <button onClick={() => cambiarGrupo(i, { obras_grupo: [...obrasDe(g), { nombre: `obra ${obrasDe(g).length + 1}`, costo_total: 500_000_000, factor_riesgo: 0.5 }] })}
                 disabled={obrasDe(g).length >= 5}
-                className="text-xs text-amber-400 flex items-center gap-1 disabled:opacity-30"><Plus size={12} /> obra de todo el grupo</button>
+                className="text-xs text-amber-800 flex items-center gap-1 disabled:opacity-30"><Plus size={12} /> obra de todo el grupo</button>
             </div>
           </div>
         ))}
@@ -184,17 +184,17 @@ export default function PriorizacionPanel() {
         <label className="text-xs text-concrete-400">Presupuesto (COP)<Numero valor={presupuesto} cambiar={marcar(setPresupuesto)} /></label>
         <label className="text-xs text-concrete-400">Reducción mínima por zona (0–1, equidad)<Numero valor={equidad} cambiar={marcar(setEquidad)} /></label>
         <button onClick={calcular} disabled={cargando}
-          className="bg-brand-600 hover:bg-brand-500 disabled:opacity-50 rounded-lg px-4 py-2 text-sm font-medium flex items-center justify-center gap-2">
+          className="bg-brand-600 hover:bg-brand-500 text-white disabled:opacity-50 rounded-lg px-4 py-2 text-sm font-medium flex items-center justify-center gap-2">
           {cargando && <Loader2 size={14} className="animate-spin" />} Priorizar
         </button>
       </section>
 
-      {error && <p className="text-sm text-red-400 border border-red-900 rounded-lg p-3">{error}</p>}
+      {error && <p className="text-sm text-red-800 border border-red-300 rounded-lg p-3">{error}</p>}
 
       {res && (
         <section className="space-y-4">
           {desactualizado && (
-            <p role="status" className="text-xs text-amber-300 border border-amber-700/60 rounded-lg p-2">
+            <p role="status" className="text-xs text-amber-800 border border-amber-300 rounded-lg p-2">
               Cambiaste datos después de priorizar: esta asignación es del cálculo anterior. Vuelve a priorizar para ver la nueva.
             </p>
           )}
@@ -211,7 +211,7 @@ export default function PriorizacionPanel() {
             <tbody>
               {res.asignaciones.map((a, k) => (
                 <tr key={k} className="border-t border-concrete-800">
-                  <td>{k + 1}</td><td>{a.grupo}</td><td>{a.zona}</td><td>{a.opcion}{a.tipo === "grupo" && <span className="ml-1 text-amber-400">(obra de todo el grupo)</span>}</td>
+                  <td>{k + 1}</td><td>{a.grupo}</td><td>{a.zona}</td><td>{a.opcion}{a.tipo === "grupo" && <span className="ml-1 text-amber-800">(obra de todo el grupo)</span>}</td>
                   <td className="text-right">{a.viviendas}</td><td className="text-right">{cop(a.costo)}</td><td className="text-right">{num(a.eficiencia, 4)}</td>
                 </tr>
               ))}
@@ -246,7 +246,7 @@ export default function PriorizacionPanel() {
             </ul>
           </div>
 
-          <div className="text-xs text-amber-300 border border-amber-900 rounded-lg p-3 space-y-1">
+          <div className="text-xs text-amber-800 border border-amber-300 rounded-lg p-3 space-y-1">
             {(res.resultados.asignacion?.advertencias ?? [res.aviso_priorizacion]).map((a, k) => (
               <p key={k} className="flex gap-2"><AlertTriangle size={12} className="mt-0.5 shrink-0" />{a}</p>
             ))}

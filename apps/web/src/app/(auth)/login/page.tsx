@@ -106,10 +106,12 @@ function LoginContent() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-xs text-concrete-400 font-medium block mb-1.5">
+              <label htmlFor="correo" className="text-xs text-concrete-400 font-medium block mb-1.5">
                 Correo electrónico
               </label>
               <input
+                id="correo"
+                autoComplete="email"
                 type="email"
                 required
                 value={email}
@@ -128,11 +130,13 @@ function LoginContent() {
               )}
             </div>
             <div>
-              <label className="text-xs text-concrete-400 font-medium block mb-1.5">
+              <label htmlFor="clave" className="text-xs text-concrete-400 font-medium block mb-1.5">
                 Contraseña
               </label>
               <div className="relative">
                 <input
+                  id="clave"
+                  autoComplete={mode === "registro" ? "new-password" : "current-password"}
                   type={mostrarPassword ? "text" : "password"}
                   required
                   minLength={8}
@@ -164,7 +168,7 @@ function LoginContent() {
             </div>
 
             {error && (
-              <p className="text-xs text-red-400 bg-red-900/30 border border-red-700/50 rounded-xl px-3 py-2">
+              <p role="alert" className="text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2">
                 {error}
               </p>
             )}
@@ -198,7 +202,7 @@ function LoginContent() {
           </form>
         </div>
 
-        <p className="text-center text-xs text-concrete-600 mt-4">
+        <p className="text-center text-xs text-concrete-500 mt-4">
           Al registrarte aceptas los{" "}
           <Link href="/terminos" className="text-brand-400 hover:underline">
             términos de uso

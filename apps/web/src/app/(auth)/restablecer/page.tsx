@@ -83,7 +83,7 @@ export default function RestablecerPage() {
               <span>Contraseña actualizada. Entrando...</span>
             </div>
           ) : enlaceInvalido && !sesionLista ? (
-            <div className="text-xs text-red-400 bg-red-900/30 border border-red-700/50 rounded-xl px-3 py-2.5">
+            <div className="text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2.5">
               Este enlace ya no es válido o expiró. Solicita uno nuevo.
               <Link href="/recuperar" className="block mt-2 text-brand-400 hover:underline font-medium">
                 Pedir enlace nuevo
@@ -96,11 +96,13 @@ export default function RestablecerPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="text-xs text-concrete-400 font-medium block mb-1.5">
+                <label htmlFor="clave-nueva" className="text-xs text-concrete-400 font-medium block mb-1.5">
                   Contraseña nueva
                 </label>
                 <div className="relative">
                   <input
+                    id="clave-nueva"
+                    autoComplete="new-password"
                     type={mostrarPassword ? "text" : "password"}
                     required
                     minLength={8}
@@ -121,11 +123,13 @@ export default function RestablecerPage() {
                 </div>
               </div>
               <div>
-                <label className="text-xs text-concrete-400 font-medium block mb-1.5">
+                <label htmlFor="clave-repetida" className="text-xs text-concrete-400 font-medium block mb-1.5">
                   Confirmar contraseña
                 </label>
                 <div className="relative">
                   <input
+                    id="clave-repetida"
+                    autoComplete="new-password"
                     type={mostrarPassword ? "text" : "password"}
                     required
                     minLength={8}
@@ -148,7 +152,7 @@ export default function RestablecerPage() {
               </div>
 
               {error && (
-                <p className="text-xs text-red-400 bg-red-900/30 border border-red-700/50 rounded-xl px-3 py-2">
+                <p role="alert" className="text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2">
                   {error}
                 </p>
               )}

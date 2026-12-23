@@ -142,7 +142,7 @@ export default function PerfilPage() {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-xl border border-red-800/60 bg-red-950/40 px-3 py-2 text-xs text-red-300">
+        <p role="alert" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800">
           {error}
         </p>
       )}
@@ -212,7 +212,7 @@ export default function PerfilPage() {
       <button
         onClick={handleLogout}
         disabled={signingOut}
-        className="flex items-center justify-center gap-2 w-full border border-concrete-700 hover:border-red-700 text-concrete-400 hover:text-red-400 text-sm font-medium py-3 rounded-xl transition disabled:opacity-60"
+        className="flex items-center justify-center gap-2 w-full border border-concrete-700 hover:border-red-300 text-concrete-400 hover:text-red-800 text-sm font-medium py-3 rounded-xl transition disabled:opacity-60"
       >
         {signingOut ? <Loader2 size={15} className="animate-spin" /> : <LogOut size={15} />}
         Cerrar sesión

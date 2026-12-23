@@ -145,7 +145,7 @@ function Fuentes({
                     <span className="font-mono text-concrete-500 flex-shrink-0">§ {f.seccion}</span>
                   </div>
                   {f.aviso_vigencia ? (
-                    <p className="text-amber-400 mb-1">{f.aviso_vigencia}</p>
+                    <p className="text-amber-800 mb-1">{f.aviso_vigencia}</p>
                   ) : f.estado_vigencia === "vigente" ? (
                     <p className="text-concrete-500 mb-1">Vigente según el registro de normas</p>
                   ) : null}
@@ -154,7 +154,7 @@ function Fuentes({
                     {f.contenido_preview.length >= 200 && "…"}
                   </p>
                   {f.huella && (
-                    <p className="font-mono text-concrete-600 mt-1">Referencia del fragmento: {f.huella}</p>
+                    <p className="font-mono text-concrete-500 mt-1">Referencia del fragmento: {f.huella}</p>
                   )}
                 </>
               )}
@@ -274,8 +274,8 @@ const MARKDOWN_COMPONENTS = {
 // se pinta.
 function AvisoResponsabilidad({ texto }: { texto: string }) {
   return (
-    <div className="mt-2 flex gap-2 rounded-xl border border-amber-800/40 bg-amber-950/20 px-3 py-2.5 text-xs leading-relaxed text-amber-200/90">
-      <ShieldAlert size={14} className="mt-0.5 flex-shrink-0 text-amber-400" />
+    <div className="mt-2 flex gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">
+      <ShieldAlert size={14} className="mt-0.5 flex-shrink-0 text-amber-800" />
       <p>{texto}</p>
     </div>
   );
@@ -301,7 +301,7 @@ function FeedbackButtons({
 
   if (dado !== undefined) {
     return (
-      <p className="text-[11px] text-concrete-600 px-1">
+      <p className="text-[11px] text-concrete-500 px-1">
         {dado ? "Gracias, marcaste esta respuesta como útil." : "Gracias por el aviso — vamos a revisarla."}
       </p>
     );
@@ -321,7 +321,7 @@ function FeedbackButtons({
 
   return (
     <div className="flex items-center gap-1 px-1">
-      <span className="text-[11px] text-concrete-600 mr-1">¿Te sirvió esta respuesta?</span>
+      <span className="text-[11px] text-concrete-500 mr-1">¿Te sirvió esta respuesta?</span>
       <button
         onClick={() => enviar(true)}
         disabled={enviando !== null}
@@ -334,7 +334,7 @@ function FeedbackButtons({
         onClick={() => enviar(false)}
         disabled={enviando !== null}
         title="No útil"
-        className="p-1 rounded-lg text-concrete-500 hover:text-red-400 hover:bg-concrete-800 disabled:opacity-50 transition"
+        className="p-1 rounded-lg text-concrete-500 hover:text-red-800 hover:bg-concrete-800 disabled:opacity-50 transition"
       >
         {enviando === false ? <Loader2 size={13} className="animate-spin" /> : <ThumbsDown size={13} />}
       </button>
@@ -364,7 +364,7 @@ function Bubble({
 
   if (isError) {
     return (
-      <div className="rounded-xl border border-red-800/50 bg-red-950/30 text-red-300 px-4 py-3 text-sm leading-relaxed">
+      <div className="rounded-xl border border-red-300 bg-red-50 text-red-800 px-4 py-3 text-sm leading-relaxed">
         {msg.text}
       </div>
     );
@@ -391,7 +391,7 @@ function Bubble({
             dominio={msg.meta.dominio}
             dominioLabel={msg.meta.dominio_label}
           />
-          <p className="text-[11px] text-concrete-600 mt-1 px-1 tabular-nums">
+          <p className="text-[11px] text-concrete-500 mt-1 px-1 tabular-nums">
             {msg.meta.chunks_usados} fuentes consultadas · {(msg.meta.latencia_ms / 1000).toFixed(1)}s
           </p>
           {msg.meta.consulta_id && (
@@ -582,7 +582,7 @@ export default function Chat() {
     <div className="flex flex-col h-full">
       {/* Aviso de modo offline — el historial mostrado es el cacheado en localStorage */}
       {offline && (
-        <div className="flex items-center gap-2 px-4 py-1.5 text-xs bg-yellow-950/40 border-b border-yellow-900/40 text-yellow-400">
+        <div className="flex items-center gap-2 px-4 py-1.5 text-xs bg-yellow-50 border-b border-yellow-300 text-yellow-800">
           📡 Sin conexión: ves tu historial guardado. Lo que escribas queda en el cuadro para enviarlo cuando vuelva la señal.
         </div>
       )}
@@ -666,8 +666,8 @@ export default function Chat() {
           condicional por dominio (issue #18, solo diseño/cálculo), este
           aplica a TODA respuesta sin excepción. */}
       <div className="px-4 pt-1">
-        <p className="flex items-center gap-1.5 text-[11px] text-concrete-600">
-          <Sparkles size={11} className="flex-shrink-0 text-concrete-600" />
+        <p className="flex items-center gap-1.5 text-[11px] text-concrete-500">
+          <Sparkles size={11} className="flex-shrink-0 text-concrete-500" />
           Las respuestas de StructAI son generadas por inteligencia artificial.
         </p>
       </div>

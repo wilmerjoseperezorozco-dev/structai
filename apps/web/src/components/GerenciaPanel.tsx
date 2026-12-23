@@ -5,8 +5,8 @@ import PanelModulos from "@/components/PanelModulos";
 import { GERENCIA_MODULES, type ModuleSpec } from "@/components/gerencia/moduleSpecs";
 
 const GRUPO_COLOR: Record<ModuleSpec["grupo"], string> = {
-  EVM: "border-blue-600 text-blue-300 bg-blue-950/30",
-  "Predicción ML": "border-purple-600 text-purple-300 bg-purple-950/30",
+  EVM: "border-blue-300 text-blue-800 bg-blue-50",
+  "Predicción ML": "border-purple-300 text-purple-800 bg-purple-50",
 };
 
 export default function GerenciaPanel() {
