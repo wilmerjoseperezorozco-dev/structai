@@ -1,4 +1,9 @@
 """#889 (umbral inalcanzable con pocos períodos), #887 y #915 (dominio de los montos EVM)."""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 import math
 
 import pytest

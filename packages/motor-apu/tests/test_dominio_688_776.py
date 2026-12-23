@@ -1,4 +1,9 @@
 """#688 (rendimiento 0 = trabajo gratis) y #776 (porcentaje de accesorios aplicado dos veces)."""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
 import math
 
 import pytest
