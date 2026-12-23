@@ -4,6 +4,7 @@ MOTOR APU — MODELOS DE DATOS
 Análisis de Precios Unitarios Jerarquico — Colombia
 ══════════════════════════════════════════════════════════════
 """
+import math
 from dataclasses import dataclass, field
 from typing import Optional
 from enum import Enum
@@ -39,6 +40,13 @@ class CategoriaObrero(str, Enum):
     CONCRETO_M3   = "Vaciado y vibrado de concreto por m³"   # #528 F2: mano de obra por m³
 
 
+def _dominio(item: str, positivos: dict, no_negativos: dict) -> None:
+    """#688: un rendimiento 0 daba subtotal 0 (trabajo gratis) y un negativo restaba costo; ahora se rechazan."""
+    for k, v in {**positivos, **no_negativos}.items():
+        if isinstance(v, bool) or not math.isfinite(v) or v < 0 or (k in positivos and v == 0):
+            raise ValueError(f"{item}: {k} = {v!r} debe ser un número finito {'positivo' if k in positivos else 'no negativo'}")
+
+
 @dataclass
 class MaterialItem:
     """Componente de material en APU"""
@@ -51,6 +59,9 @@ class MaterialItem:
     # Incertidumbre
     variacion_precio: float = 0.08  # ±8% variación mercado (σ/μ)
     variacion_cant:   float = 0.03  # ±3% variación en medición
+
+    def __post_init__(self) -> None:
+        _dominio(f"material {self.codigo}", {}, {"cantidad": self.cantidad, "precio_unit": self.precio_unit, "desperdicio": self.desperdicio})
 
     @property
     def subtotal(self) -> float:
@@ -74,6 +85,10 @@ class ManoObraItem:
     # Incertidumbre en rendimiento
     variacion_rend:      float = 0.12   # ±12% variación de rendimiento
 
+    def __post_init__(self) -> None:
+        _dominio("mano de obra", {"rendimiento": self.rendimiento},
+                 {"cantidad_cuadrilla": self.cantidad_cuadrilla, "jornal_dia": self.jornal_dia, "factor_prestaciones": self.factor_prestaciones})
+
     @property
     def costo_cuadrilla_dia(self) -> float:
         return self.cantidad_cuadrilla * self.jornal_dia * self.factor_prestaciones
@@ -81,8 +96,6 @@ class ManoObraItem:
     @property
     def subtotal(self) -> float:
         """Costo MO por unidad de la actividad"""
-        if self.rendimiento <= 0:
-            return 0.0
         return self.costo_cuadrilla_dia / self.rendimiento
 
 
@@ -99,10 +112,12 @@ class EquipoItem:
     # Incertidumbre
     variacion_rend: float = 0.10      # ±10% variación rendimiento equipo
 
+    def __post_init__(self) -> None:
+        _dominio(f"equipo {self.codigo}", {"rendimiento": self.rendimiento, "horas_dia": self.horas_dia},
+                 {"cantidad": self.cantidad, "valor_hora": self.valor_hora})
+
     @property
     def subtotal(self) -> float:
-        if self.rendimiento <= 0:
-            return 0.0
         costo_por_dia = self.cantidad * self.valor_hora * self.horas_dia
         return costo_por_dia / (self.rendimiento * self.horas_dia)
 

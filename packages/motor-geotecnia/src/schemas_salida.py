@@ -142,20 +142,38 @@ class TramoDiferencial(_Valor):
     luz_m: float
     diferencial_mm: float
     limite_mm: float
-    distorsion: float
+    distorsion: float = Field(description="|ΔS|/ℓ del vano, sin descontar la inclinación global (pendiente local)")
+    utilizacion: float = Field(description="|ΔS|/ℓ entre el límite de la Tabla H.4.9-1")
+    distorsion_angular: float = Field(description="|ΔS/ℓ − inclinación global|")
+    utilizacion_giro: float = Field(description="|ΔS|/ℓ entre 1/250 (H.4.9.4)")
+    criterio: Literal["pendiente_local", "distorsion_angular"] = Field(description="Cuál de las dos gobierna en el vano")
+    utilizacion_envolvente: float = Field(description="La peor de las dos entre el límite adoptado")
+    cumple: bool = Field(description="utilizacion_envolvente ≤ 1")
+
+
+class VanoCritico(_Valor):
+    indice: int = Field(description="Posición en `tramos`, desde 0")
+    x_inicio_m: float
+    x_fin_m: float
+    criterio: Literal["pendiente_local", "distorsion_angular"]
+    demanda: float
     utilizacion: float
-    cumple: bool
 
 
 class ValorDiferencial(_Valor):
     tramos: List[TramoDiferencial]
     utilizacion_diferencial_max: float
     cumple_diferencial: bool
-    giro: float
+    giro: float = Field(description="Mayor pendiente local |ΔS|/ℓ entre todos los vanos (#686)")
     limite_giro: float
     utilizacion_giro: float
     cumple_giro: bool
-    cumple: bool
+    inclinacion_global: float = Field(description="Inclinación de cuerpo rígido con signo; diagnóstico, no se verifica sola")
+    limite_adoptado: float = Field(description="El más estricto entre la Tabla H.4.9-1 y 1/250")
+    norma_limite_adoptado: Literal["Tabla H.4.9-1", "H.4.9.4"]
+    utilizacion_envolvente: float
+    vano_critico: VanoCritico
+    cumple: bool = Field(description="Todos los vanos cumplen el límite adoptado")
     asentamiento_maximo_mm: float
 
 

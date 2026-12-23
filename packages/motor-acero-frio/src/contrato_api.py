@@ -423,7 +423,9 @@ def arrugamiento_perfil_c(perfil: PerfilC, Pu_kN: float, N_mm: float, R_mm: floa
     coef = coeficientes_tabla(apoyo, "rigidizada" if g.con_pestana else "no_rigidizada", carga, posicion)
     if Lo_mm is not None and (carga, posicion) != ("una_aleta", "extremo"):
         raise ValueError("F.4.3.3-57 (voladizo Lo) solo aplica a carga de extremo sobre una aleta.")
-    r = arrugamiento_alma(g.w_alma, g.t, perfil.Fy_MPa, N_mm, R_mm, coef, Lo=Lo_mm)
+    interior = (coeficientes_tabla(apoyo, "rigidizada" if g.con_pestana else "no_rigidizada", carga, "interior")
+                if Lo_mm is not None else None)
+    r = arrugamiento_alma(g.w_alma, g.t, perfil.Fy_MPa, N_mm, R_mm, coef, Lo=Lo_mm, coef_interior=interior)
     phi_Pn = coef.phi_w * r.Pn
     razones = {"arrugamiento": Pu_kN * 1e3 / phi_Pn}
     valor = {"phi_Pn_kN": phi_Pn / 1e3, "Pn_kN": r.Pn / 1e3, "phi_w": coef.phi_w, "alfa_voladizo": r.alfa,
