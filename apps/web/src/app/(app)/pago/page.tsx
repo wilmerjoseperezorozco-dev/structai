@@ -12,6 +12,7 @@ type Estado = "PENDING" | "APPROVED" | "DECLINED" | "VOIDED" | "ERROR";
 type Vista = "consultando" | "pendiente" | "sin_pago" | "sin_activar" | "vencido" | "sin_consulta" | Estado;
 const INTENTOS = 20;
 const CADA_MS = 3000;
+const FALLOS = 5; // seguidos: sin conexión no se deja al usuario esperando el minuto completo
 
 const TEXTO: Record<Exclude<Vista, "consultando">, { titulo: string; detalle: string; tono: "bien" | "mal" | "espera" }> = {
   APPROVED: { titulo: "Pago aprobado", detalle: "Tu plan Pro ya está activo.", tono: "bien" },
@@ -33,11 +34,14 @@ export default function PagoPage() {
   useEffect(() => {
     let reloj: ReturnType<typeof setTimeout> | undefined;
     let vivo = true;
+    let fallos = 0;
     const id = new URLSearchParams(window.location.search).get("id");
     const consultar = async (n: number) => {
       const pagos = supabase.from("pagos").select("estado, dias_aplicados, vigente_hasta");
       const { data, error } = await (id ? pagos.eq("transaccion_id", id) : pagos).order("creado_en", { ascending: false }).limit(1).maybeSingle();
       if (!vivo) return;
+      fallos = error ? fallos + 1 : 0;
+      if (fallos >= FALLOS) return setVista("sin_consulta");
       const estado = data?.estado as Estado | undefined;
       // Con id, que no haya fila es normal: el aviso de Wompi todavía no llega.
       if (!error && !estado && !id) return setVista("sin_pago");
