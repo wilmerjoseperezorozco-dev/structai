@@ -25,12 +25,16 @@ export function tipoProbable(texto: string): Tipo {
 /** Una frase por renglón. El punto de un decimal o de una abreviatura con número no corta. */
 export function ordenar(dictado: string): Renglon[] {
   return dictado.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/).map((f) => f.trim()).filter(Boolean)
-    .map((texto) => ({ tipo: tipoProbable(texto), texto: texto.slice(0, 2000), por_voz: true }));
+    // Una frase más larga que lo que admite una nota se reparte por palabras: nada de lo dictado se pierde.
+    .flatMap((f) => f.match(/\S[\s\S]{0,1999}(?=\s|$)|\S{1,2000}/g) ?? [])
+    .map((texto) => ({ tipo: tipoProbable(texto), texto: texto.trim(), por_voz: true }));
 }
 
 /** Cifras con su unidad: lo que un dictado puede oír mal y cambia el sentido técnico. */
+const UNIDAD = "(?:MPa|kPa|Pa|psi|kN|kgf?|N|t|L|cm[23²³]?|mm[2²]?|m[23²³]?|horas?|h|días?|min|s|pulgadas?)";
+const CIFRA = new RegExp(`(?:(?<![\\p{L}\\d])[-+−])?\\d+(?:[.,/]\\d+)*(?:\\s?(?:%|°C|${UNIDAD}(?:[/·]${UNIDAD})?)(?![\\p{L}\\d]))?`, "giu");
 export function cifras(texto: string): string[] {
-  return Array.from(new Set(texto.match(/\d+(?:[.,/]\d+)*(?:\s?(?:MPa|psi|kPa|kN|m3|m³|m2|m²|cm|mm|m|kg|t|%|°C|horas?|días?|pulgadas?)(?![\p{L}\d]))?/giu) ?? [])).map((c) => c.trim());
+  return Array.from(new Set(texto.match(CIFRA) ?? []));
 }
 
 export const hoy = () => new Date().toLocaleDateString("sv-SE"); // AAAA-MM-DD en la hora del equipo

@@ -56,6 +56,17 @@ test("una respuesta que llega después de cambiar de módulo no se muestra", asy
   await expect(page.getByText(/^Resultado — /)).toHaveCount(0);
 });
 
+test("si se cambia un dato mientras calcula, el resultado avisa que es del dato anterior", async ({ page, backend }) => {
+  backend.ruta("POST /vias/topografia/cierre", async () => {
+    await new Promise((r) => setTimeout(r, 1000));
+    return { json: { cumple: true } };
+  });
+  await abrirVias(page, "Cierre de nivelación");
+  await page.getByRole("button", { name: "Calcular" }).click();
+  await page.getByLabel("Error de cierre medido (mm)").fill("99");
+  await expect(page.getByText(/este resultado es del cálculo anterior/)).toBeVisible();
+});
+
 test("una bandera se muestra como Sí/No y solo «cumple» como veredicto", async ({ page, backend }) => {
   backend.ruta("POST /vias/topografia/cierre", () => ({ json: { cumple: false, requiere_municipio: true } }));
   await abrirVias(page, "Cierre de nivelación");

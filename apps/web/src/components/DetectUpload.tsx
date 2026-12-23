@@ -279,8 +279,10 @@ export default function DetectUpload() {
             className="w-full object-cover max-h-52 rounded-2xl"
           />
           <button
+            type="button"
+            aria-label="Quitar la foto"
             onClick={reset}
-            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-concrete-900/80 hover:bg-red-50 flex items-center justify-center transition"
+            className="absolute top-2 right-2 w-11 h-11 rounded-full bg-concrete-900/80 hover:bg-red-50 flex items-center justify-center transition"
           >
             <X size={14} className="text-concrete-50" />
           </button>
