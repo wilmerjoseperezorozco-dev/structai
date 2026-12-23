@@ -143,7 +143,7 @@ export default function Bitacora() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <div className="max-w-4xl px-4 py-6 lg:px-8">
       <h1 className="font-display text-3xl font-semibold text-navy-900">Bitácora de obra</h1>
       <p className="mt-2 max-w-2xl text-concrete-300">Cuenta lo que pasó hoy. StructAI lo escribe, lo separa por tipo y tú lo corriges antes de guardar.</p>
 

@@ -112,7 +112,7 @@ export default function CascaraApp({ children }: { children: React.ReactNode }) 
         <main className="flex-1 min-w-0 overflow-y-auto pb-20 md:pb-0">{children}</main>
       </div>
 
-      <nav aria-label="Navegación principal" className="md:hidden fixed bottom-0 inset-x-0 flex border-t border-concrete-800 bg-concrete-900 pb-safe">
+      <nav aria-label="Navegación principal" className="md:hidden fixed bottom-0 inset-x-0 z-20 flex border-t border-concrete-800 bg-concrete-900 pb-safe">
         {NAV_CELULAR.map(({ href, label, icon: Icon }) => {
           const active = esRutaActiva(href, pathname);
           return (

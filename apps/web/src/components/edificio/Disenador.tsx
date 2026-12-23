@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link2, Loader2, Minus, Plus, Printer, Search } from "lucide-react";
+import { Download, Link2, Loader2, Minus, Plus, Printer, Search } from "lucide-react";
 import clsx from "clsx";
 import { VisorEdificio } from "@/components/portada/Edificio3D";
 import type { Escena } from "@/components/portada/escena3d";
@@ -9,6 +9,7 @@ import {
   MAX_PISOS, MAX_VANOS, PLANTILLAS, aEnlace, cantidadesCompletas, deEnlace, disenar, modeloDe, zonaSismica,
   type Diseno, type Piso, type Proyecto,
 } from "@/lib/edificio-api";
+import { descargarDxf, edificioDxf } from "@/lib/edificio-dxf";
 import { imprimir, memoriaHtml } from "@/lib/memoria-html";
 
 // Diseñador de edificios (#210): el ingeniero cambia luces, pisos y secciones; el motor diseña vigas, columnas y nudos, y aquí
@@ -199,12 +200,16 @@ export default function Disenador() {
             onClick={() => actual && imprimir(memoriaHtml(actual.proyecto.nombre, `${actual.proyecto.municipio}, ${actual.proyecto.departamento}`, actual.diseno, escena.current?.foto() ?? null))}>
             <Printer size={15} aria-hidden /> Imprimir memoria
           </button>
+          <button type="button" className={sutil} disabled={!alDia || !v?.cumple || !completo} title={v && !v.cumple ? "Disponible cuando el edificio cumpla" : undefined}
+            onClick={() => modelo && actual && descargarDxf(edificioDxf(modelo, actual.proyecto.nombre, `${actual.proyecto.municipio}, ${actual.proyecto.departamento}`), actual.proyecto.nombre)}>
+            <Download size={15} aria-hidden /> Descargar DXF
+          </button>
         </div>
       </header>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
         {/* ── Datos ── */}
-        <form className="order-2 space-y-5 lg:order-1" onSubmit={(e) => { e.preventDefault(); if (valido) void correr(p); }}>
+        <form id="datos-edificio" className="order-2 scroll-mt-4 space-y-5 lg:order-1" onSubmit={(e) => { e.preventDefault(); if (valido) void correr(p); }}>
           <div>
             <p className="mb-2 text-xs text-concrete-400">Empezar desde un ejemplo</p>
             <div className="flex flex-wrap gap-2">
@@ -303,16 +308,18 @@ export default function Disenador() {
         </form>
 
         {/* ── Resultado ── */}
-        <div className="order-1 min-w-0 lg:order-2">
+        <div className="order-1 flex min-w-0 flex-col lg:order-2">
+          <a href="#datos-edificio" className={clsx(sutil, "mb-4 inline-flex w-full items-center justify-center lg:hidden")}>Cambiar los datos del edificio</a>
           {error && <p role="alert" className="mb-4 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
           {v && actual && modelo ? (
             <>
-              <section aria-label="Resultado" className={clsx("mb-5 transition-opacity", (calculando || cambiado) && "opacity-60")}>
+              {/* En el celular se ve primero el edificio y debajo sus números. */}
+              <section aria-label="Resultado" className={clsx("order-1 mb-5 mt-6 lg:order-none lg:mt-0 transition-opacity", (calculando || cambiado) && "opacity-60")}>
                 <p className={clsx("text-lg font-semibold", v.cumple ? "text-green-800" : "text-red-800")}>
                   {v.cumple ? "Cumple lo que el motor verifica" : `No cumple: ${v.fallas.length} ${v.fallas.length === 1 ? "falla" : "fallas"}`}
                 </p>
                 {!v.cumple && <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-red-800">{v.fallas.slice(0, 5).map((f) => <li key={f}>{f}</li>)}</ul>}
-                <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 xl:grid-cols-5">
+                <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 2xl:grid-cols-5">
                   {[
                     ["Deriva", `${nf(v.deriva.uso_max * 100)} %`, "del límite"],
                     ...(completo ? [
@@ -324,7 +331,7 @@ export default function Disenador() {
                   ].map(([k, x, s]) => (
                     <div key={k} className="border-l-2 border-navy-200 pl-3">
                       <dt className="text-xs text-concrete-500">{k}</dt>
-                      <dd className="text-xl font-semibold tabular-nums text-navy-900">{x}</dd>
+                      <dd className="whitespace-nowrap text-xl font-semibold tabular-nums text-navy-900">{x}</dd>
                       <dd className="text-xs text-concrete-500">{s}</dd>
                     </div>
                   ))}
@@ -369,7 +376,7 @@ export default function Disenador() {
           )}
 
           {alternativas.length > 1 && (
-            <section aria-labelledby="titulo-alternativas" className="mt-8 border-t border-concrete-700 pt-6">
+            <section aria-labelledby="titulo-alternativas" className="order-2 mt-8 lg:order-none border-t border-concrete-700 pt-6">
               <h2 id="titulo-alternativas" className="text-lg font-semibold text-concrete-50">Compara tus alternativas</h2>
               <p className="mt-1 text-sm text-concrete-400">Cada diseño de esta visita. Elige uno para volver a verlo.</p>
               <div className="mt-3 overflow-x-auto">
