@@ -42,6 +42,7 @@ from motor_concreto.contrato_contencion import (  # noqa: E402
     ResultadoPantallaMultinivel, ResultadoTablestaca, ResultadoVecinos, SolicitudPantallaMultinivel, SolicitudTablestaca,
     SolicitudVecinos, pantalla_multinivel_contrato, tablestaca_contrato, vecinos_contrato,
 )
+from motor_concreto.contrato_muro import ResultadoMuro, SolicitudMuro, muro_contrato  # noqa: E402
 
 router = APIRouter(prefix="/concreto", tags=["Concreto y excavación"])
 
@@ -146,6 +147,17 @@ def endpoint_tablestaca(request: Request, req: SolicitudTablestaca, user: Authen
     los dos lados; falla de fondo (Ec. H.5.1-2) si se declara Su."""
     try:
         return tablestaca_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/muro-contencion", response_model=ResultadoMuro,
+             summary="Muro de contención en voladizo: dimensiones, estabilidad, sismo y refuerzo (NSR-10 H.6 y Título C)")
+@limiter.limit("20/minute")
+def endpoint_muro_contencion(request: Request, req: SolicitudMuro, user: AuthenticatedUser = Depends(get_current_user)):
+    """Busca un muro que cumple para la altura y los suelos dados. `a_max_g` es obligatorio: null declara que el sismo no se revisa."""
+    try:
+        return muro_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
 
