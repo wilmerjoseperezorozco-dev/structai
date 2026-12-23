@@ -221,7 +221,7 @@ export default function AjustesPage() {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-xl border border-red-800 bg-red-950/40 px-3 py-2 text-xs text-red-300">
+        <p role="alert" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800">
           {error}
         </p>
       )}
@@ -261,7 +261,7 @@ export default function AjustesPage() {
               Guardar cambios
             </button>
             {msgDatos && (
-              <p role="status" className={msgDatos.ok ? "flex items-center gap-1 text-xs text-brand-400" : "text-xs text-red-300"}>
+              <p role="status" className={msgDatos.ok ? "flex items-center gap-1 text-xs text-brand-400" : "text-xs text-red-800"}>
                 {msgDatos.ok && <Check size={14} aria-hidden />}
                 {msgDatos.texto}
               </p>
@@ -276,7 +276,7 @@ export default function AjustesPage() {
             minLength={MIN_CONTRASENA} onChange={(e) => setClave(e.target.value)} aria-invalid={errorClave ? true : undefined} />
           <Campo id="clave2" etiqueta="Repite la nueva contraseña" type="password" value={clave2} autoComplete="new-password"
             onChange={(e) => setClave2(e.target.value)} aria-invalid={errorClave ? true : undefined} />
-          {errorClave && <p className="text-xs text-red-300">{errorClave}</p>}
+          {errorClave && <p className="text-xs text-red-800">{errorClave}</p>}
           <div className="flex items-center gap-3">
             <button
               type="submit"
@@ -287,7 +287,7 @@ export default function AjustesPage() {
               Cambiar contraseña
             </button>
             {msgClave && (
-              <p role="status" className={msgClave.ok ? "flex items-center gap-1 text-xs text-brand-400" : "text-xs text-red-300"}>
+              <p role="status" className={msgClave.ok ? "flex items-center gap-1 text-xs text-brand-400" : "text-xs text-red-800"}>
                 {msgClave.ok && <Check size={14} aria-hidden />}
                 {msgClave.texto}
               </p>

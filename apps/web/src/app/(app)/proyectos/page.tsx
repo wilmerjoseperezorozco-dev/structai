@@ -98,7 +98,7 @@ export default function ProyectosPage() {
     <div className="flex flex-col gap-6 px-4 py-6">
       <div>
         <h2 className="text-xl font-bold text-concrete-50 flex items-center gap-2">
-          <FolderOpen size={20} className="text-green-400" /> Mis proyectos
+          <FolderOpen size={20} className="text-green-800" /> Mis proyectos
         </h2>
         <p className="text-xs text-concrete-400 mt-0.5">APU guardados, agrupados por proyecto</p>
       </div>
@@ -111,7 +111,7 @@ export default function ProyectosPage() {
       )}
 
       {error && (
-        <div className="flex items-center gap-2 text-xs text-red-300 bg-red-900/30 border border-red-700 rounded-xl px-3 py-2">
+        <div className="flex items-center gap-2 text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2">
           <AlertCircle size={14} /> {error}
         </div>
       )}

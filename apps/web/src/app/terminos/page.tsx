@@ -168,7 +168,7 @@ export default function TerminosPage() {
 
         </div>
 
-        <p className="text-center text-xs text-concrete-600 mt-6">
+        <p className="text-center text-xs text-concrete-500 mt-6">
           Ver también la{" "}
           <Link href="/privacidad" className="text-brand-400 hover:underline">
             Política de Privacidad

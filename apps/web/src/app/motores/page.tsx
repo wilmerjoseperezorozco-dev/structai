@@ -29,7 +29,7 @@ function Estado({ m }: { m: Motor }) {
     );
   if (m.despliegue_verificado)
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
+      <span className="inline-flex items-center gap-1 text-[11px] text-emerald-800">
         <CheckCircle2 size={12} /> Despliegue verificado con una llamada real
       </span>
     );
@@ -64,9 +64,9 @@ export default function MotoresPage() {
           al diseño: orientan y no autorizan; la responsabilidad del diseño es del ingeniero (Ley 400 de 1997).
         </p>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {motores.map((m) => (
-            <article key={m.paquete} className="flex flex-col rounded-2xl border border-ink-800 bg-ink-900/60 p-5">
+            <article key={m.paquete} className="flex min-w-0 flex-col break-words rounded-2xl border border-ink-800 bg-ink-900/60 p-5">
               <h2 className="text-base font-semibold text-concrete-50">{m.nombre}</h2>
               <div className="mb-3 mt-1">
                 <Estado m={m} />

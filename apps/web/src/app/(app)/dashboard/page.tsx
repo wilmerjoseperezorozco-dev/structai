@@ -37,10 +37,10 @@ const ACCESOS_RAPIDOS = [
   },
   {
     href: "/?tab=chat",
-    icon: <MessageSquare size={22} className="text-cyan-400" />,
+    icon: <MessageSquare size={22} className="text-cyan-800" />,
     titulo: "Consulta normativa",
     sub: "Chat RAG · NTC/NSR-10",
-    bg: "bg-cyan-900/30 border-cyan-700/40",
+    bg: "bg-cyan-50 border-cyan-300",
   },
   {
     href: "/apu",
@@ -51,24 +51,24 @@ const ACCESOS_RAPIDOS = [
   },
   {
     href: "/?tab=detect",
-    icon: <Scan size={22} className="text-purple-400" />,
+    icon: <Scan size={22} className="text-purple-800" />,
     titulo: "Detección foto",
     sub: "Elementos estructurales en una foto",
-    bg: "bg-purple-900/30 border-purple-700/40",
+    bg: "bg-purple-50 border-purple-300",
   },
   {
     href: "/catalogo",
-    icon: <Boxes size={22} className="text-orange-400" />,
+    icon: <Boxes size={22} className="text-orange-800" />,
     titulo: "Motores",
     sub: `${catalogo.motores.length} motores · ${PRUEBAS.toLocaleString("es-CO")} pruebas automáticas`,
-    bg: "bg-orange-900/30 border-orange-700/40",
+    bg: "bg-orange-50 border-orange-300",
   },
   {
     href: "/proyectos",
-    icon: <FolderOpen size={22} className="text-green-400" />,
+    icon: <FolderOpen size={22} className="text-green-800" />,
     titulo: "Mis proyectos",
     sub: "APUs guardados y trazabilidad",
-    bg: "bg-green-900/30 border-green-700/40",
+    bg: "bg-green-50 border-green-300",
   },
 ];
 
@@ -136,7 +136,7 @@ export default function DashboardPage() {
               <p className="text-sm font-semibold text-concrete-50">{a.titulo}</p>
               <p className="text-xs text-concrete-400 mt-0.5">{a.sub}</p>
             </div>
-            <ChevronRight size={16} className="text-concrete-600 flex-shrink-0" />
+            <ChevronRight size={16} className="text-concrete-500 flex-shrink-0" />
           </Link>
         ))}
       </div>

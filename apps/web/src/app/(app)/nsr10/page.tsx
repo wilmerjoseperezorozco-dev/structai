@@ -8,16 +8,16 @@ import clsx from "clsx";
 
 const COLOR_MAP: Record<string, string> = {
   brand:  "bg-brand-900/40 border-brand-700/50 text-brand-300",
-  orange: "bg-orange-900/40 border-orange-700/50 text-orange-300",
-  slate:  "bg-slate-800/60 border-slate-600/50 text-slate-300",
-  amber:  "bg-amber-900/40 border-amber-700/50 text-amber-300",
-  green:  "bg-green-900/40 border-green-700/50 text-green-300",
-  cyan:   "bg-cyan-900/40 border-cyan-700/50 text-cyan-300",
-  yellow: "bg-yellow-900/40 border-yellow-700/50 text-yellow-300",
-  brown:  "bg-orange-950/60 border-orange-800/50 text-orange-200",
-  purple: "bg-purple-900/40 border-purple-700/50 text-purple-300",
-  red:    "bg-red-900/40 border-red-700/50 text-red-300",
-  teal:   "bg-teal-900/40 border-teal-700/50 text-teal-300",
+  orange: "bg-orange-50 border-orange-300 text-orange-800",
+  slate:  "bg-slate-50 border-slate-300 text-slate-800",
+  amber:  "bg-amber-50 border-amber-300 text-amber-800",
+  green:  "bg-green-50 border-green-300 text-green-800",
+  cyan:   "bg-cyan-50 border-cyan-300 text-cyan-800",
+  yellow: "bg-yellow-50 border-yellow-300 text-yellow-800",
+  brown:  "bg-orange-50 border-orange-300 text-orange-800",
+  purple: "bg-purple-50 border-purple-300 text-purple-800",
+  red:    "bg-red-50 border-red-300 text-red-800",
+  teal:   "bg-teal-50 border-teal-300 text-teal-800",
 };
 
 const LETRA_TEXT: Record<string, string> = {
@@ -26,13 +26,13 @@ const LETRA_TEXT: Record<string, string> = {
 
 const LETRA_BG: Record<string, string> = {
   brand:  "bg-brand-600",
-  orange: "bg-orange-600",
-  slate:  "bg-slate-600",
-  amber:  "bg-amber-600",
+  orange: "bg-orange-700",
+  slate:  "bg-slate-700",
+  amber:  "bg-amber-700",
   green:  "bg-green-700",
   cyan:   "bg-cyan-700",
-  yellow: "bg-yellow-600",
-  brown:  "bg-orange-800",
+  yellow: "bg-yellow-700",
+  brown:  "bg-[#7A3A08]",
   purple: "bg-purple-700",
   red:    "bg-red-700",
   teal:   "bg-teal-700",
@@ -45,7 +45,7 @@ function TituloCard({ titulo, expanded, onToggle }: {
 }) {
   const cc = COLOR_MAP[titulo.color] ?? COLOR_MAP.brand;
   const lb = LETRA_BG[titulo.color] ?? "bg-brand-600";
-  const lt = LETRA_TEXT[titulo.color] ?? "text-concrete-50";
+  const lt = LETRA_TEXT[titulo.color] ?? "text-white";
 
   return (
     <div className={clsx("border rounded-2xl overflow-hidden transition-all", cc)}>
