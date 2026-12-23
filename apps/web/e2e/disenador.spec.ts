@@ -1,5 +1,8 @@
 import { expect, iniciarSesionFalsa, test } from "./soporte";
+import { readFileSync } from "node:fs";
 import datos from "../src/data/edificio_portada.json";
+import { MODELO_PORTADA } from "../src/components/portada/edificio";
+import { edificioDxf } from "../src/lib/edificio-dxf";
 
 /** Diseñador de edificios (#210). La respuesta falsa se arma con el edificio de la portada, que generó el motor. */
 
@@ -92,4 +95,43 @@ test("la memoria escapa el nombre que escribe el usuario, y un enlace dañado no
   await expect(memoria.getByText('<img src=x onerror="alert(1)">').first()).toBeAttached({ timeout: 15_000 });
   await expect(memoria.locator("img[src=x]")).toHaveCount(0);
   await expect(memoria.getByText("Lo que esta memoria no verifica")).toBeAttached();
+});
+
+test("el DXF se descarga con el edificio en pantalla y no se ofrece si no cumple", async ({ page }) => {
+  await page.goto("/edificio");
+  const boton = page.getByRole("button", { name: "Descargar DXF" });
+  await expect(boton).toBeEnabled({ timeout: 40_000 });
+  await page.getByLabel("Nombre").fill("Torre Peñón/2");
+  await expect(boton).toBeDisabled(); // los datos ya no son los del dibujo
+  await page.getByRole("button", { name: "Diseñar", exact: true }).click();
+  await expect(boton).toBeEnabled();
+  const [bajada] = await Promise.all([page.waitForEvent("download"), boton.click()]);
+  expect(bajada.suggestedFilename()).toBe("Torre-Penon-2.dxf");
+  const dxf = readFileSync((await bajada.path())!, "latin1");
+  expect(dxf).toContain("AC1009");
+  expect(dxf).toContain("Torre Pe\\U+00F1\\U+00F3n/2");
+  await page.getByRole("textbox", { name: "Altura de las vigas del piso 2, centímetros" }).fill("25");
+  await page.getByRole("button", { name: "Diseñar", exact: true }).click();
+  await expect(page.getByText("No cumple: 1 falla")).toBeVisible();
+  await expect(boton).toBeDisabled();
+});
+
+test("el DXF dibuja las barras y las piezas que dio el motor", async ({}, info) => {
+  test.skip(info.project.name !== "escritorio", "sin navegador");
+  const dxf = edificioDxf(MODELO_PORTADA, "Ejemplo", "Barranquilla");
+  const pares = dxf.split("\r\n");
+  expect(pares.every((l) => /^[\x20-\x7e]*$/.test(l))).toBe(true);
+  const entidades: string[][] = [];
+  for (let i = 0; i + 1 < pares.length; i += 2) {
+    if (pares[i] === "0") entidades.push([pares[i + 1]]);
+    else entidades[entidades.length - 1]?.push(`${pares[i]}=${pares[i + 1]}`);
+  }
+  const cuantas = (tipo: string, capa: string) => entidades.filter((e) => e[0] === tipo && e.includes(`8=${capa}`)).length;
+  const m = MODELO_PORTADA;
+  const barras = m.columnas.reduce((s, c) => s + c.barras, 0) + m.vigas.reduce((s, v) => s + v.superiores + v.inferiores, 0);
+  expect(cuantas("CIRCLE", "ESTR-REFUERZO")).toBe(barras);
+  expect(() => edificioDxf({ ...m, vigas: m.vigas.map((v) => ({ ...v, cumple: false })) }, "x", "x")).toThrow(/sin un refuerzo/);
+  expect(dxf).not.toContain(" 0 mm"); // sin zona de confinamiento no se habla de extremos
+  const conZona = edificioDxf({ ...m, columnas: m.columnas.map((c) => ({ ...c, lo: 500, s_extremos: 100, s_centro: 150 })) }, "x", "x");
+  expect(conZona).toContain("cada 100 mm en 500 mm");
 });
