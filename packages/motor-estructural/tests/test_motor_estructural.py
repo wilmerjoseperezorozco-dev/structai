@@ -320,3 +320,10 @@ def test_reparto_con_k_suma_el_basal_y_coincide_con_a433():
     cvx = [x ** k / sum(y ** k for y in h) for x in h]
     assert sum(cvx) == pytest.approx(1.0) and all(c >= 0 for c in cvx)
     assert cvx[-1] > 4 / 10                     # con k = 1 el último piso tomaría 12/30 = 0,40
+
+
+@pytest.mark.parametrize("extra", [dict(xi_pct=-5.0), dict(xi_pct=0.0), dict(xi_pct=float("nan")), dict(xi_pct=150.0),
+                                   dict(metodo_amortiguamiento="asce-fema")])
+def test_amortiguamiento_invalido_se_rechaza_794(extra):
+    with pytest.raises(ValueError, match="amortiguamiento"):
+        calcular_demanda_cortante_nudo(CARGAS_GRAVEDAD_DEFAULT, ZONA_SISMICA_ATLANTICO, **extra)

@@ -1,12 +1,12 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1082,
- "funciones": 5381,
+ "modulos": 1081,
+ "funciones": 5378,
  "resolucion": {
-  "externo": 1498,
-  "import": 544,
-  "local": 846,
+  "externo": 1497,
+  "import": 538,
+  "local": 802,
   "por_nombre": 196
  },
  "cadenas": [
@@ -1356,7 +1356,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_edificio_3d_diseno",
-   "pasos": 89,
+   "pasos": 90,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -1892,6 +1892,16 @@
      ],
      "via": "local",
      "linea": "packages/orquestador/src/diseno_edificio_3d.py:1182",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/columna.py::beta_dns_por_combinacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1044",
      "norma": true
     },
     {
@@ -4122,7 +4132,7 @@
    "clase": "endpoint",
    "familia": "orquestador",
    "funcion": "apps/api/routers/orquestador_api.py::endpoint_portico",
-   "pasos": 33,
+   "pasos": 34,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -4298,6 +4308,16 @@
      ],
      "via": "import",
      "linea": "packages/orquestador/src/diseno_integral.py:255",
+     "norma": true
+    },
+    {
+     "paso": "packages/motor-concreto/src/columna.py::beta_dns_por_combinacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_integral.py:295",
      "norma": true
     },
     {
@@ -14199,7 +14219,7 @@
    "clase": "pipeline",
    "familia": "scripts/memorias_sinteticas",
    "funcion": "scripts/memorias_sinteticas/rect_541.py::main",
-   "pasos": 92,
+   "pasos": 93,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -14779,6 +14799,16 @@
      "norma": true
     },
     {
+     "paso": "packages/motor-concreto/src/columna.py::beta_dns_por_combinacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1044",
+     "norma": true
+    },
+    {
      "paso": "packages/orquestador/src/diseno_edificio_3d.py::_klu",
      "tipo": "motor",
      "tipos": [
@@ -15139,7 +15169,7 @@
    "clase": "pipeline",
    "familia": "scripts/memorias_sinteticas",
    "funcion": "scripts/memorias_sinteticas/entrenar_f2.py::main",
-   "pasos": 87,
+   "pasos": 88,
    "puntual": false,
    "candidata": true,
    "etiquetas": [
@@ -15689,6 +15719,16 @@
      "norma": true
     },
     {
+     "paso": "packages/motor-concreto/src/columna.py::beta_dns_por_combinacion",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1044",
+     "norma": true
+    },
+    {
      "paso": "packages/orquestador/src/diseno_edificio_3d.py::_klu",
      "tipo": "motor",
      "tipos": [
@@ -16020,577 +16060,6 @@
      ],
      "via": "externo",
      "linea": "scripts/memorias_sinteticas/entrenar_f2.py:207",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/web/edificio_portada.py",
-   "clase": "pipeline",
-   "familia": "scripts/web",
-   "funcion": "scripts/web/edificio_portada.py::main",
-   "pasos": 55,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_norma"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::construir_modelo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1102",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::analisis_sismico",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1103",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-analisis/src/sismo3d.py::analizar_fhe",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1104",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_derivas_piso",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1108",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::cubierta_liviana",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1111",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_resolver_casos",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1117",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::combinaciones",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1118",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_patrones_viva",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1119",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_resolver_patrones",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1120",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_extender_combinaciones",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1121",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_casos_viento",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1126",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_extender_viento",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1137",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::lados_columna",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1154",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_demanda_vigas",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1156",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/diseno_viga.py::disenar",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1157",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_deflexiones",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1160",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_cantidades_vigas",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1172",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_costo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1172",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_cantidades_vigas",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1174",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_costo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1176",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::lados_columna",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1182",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_demanda_columnas",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1188",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_mn_viga",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1196",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::nudos_des_3d",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1198",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/nudo.py::anclaje_gancho_nudo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1205",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_disenar_columna_rect",
-     "tipo": "motor",
-     "tipos": [
-      "cache",
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1215",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/columna.py::disenar_columna",
-     "tipo": "motor",
-     "tipos": [
-      "cache",
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1217",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_biaxial",
-     "tipo": "motor",
-     "tipos": [
-      "cache",
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1221",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/cantidades_costo.py::cantidades_columna",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1224",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::refuerzo_nudos_3d",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1226",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_costo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1230",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/cantidades_costo.py::cantidades_columna",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1241",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::refuerzo_nudos_3d",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1244",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_costo",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1249",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/columna.py::curva",
-     "tipo": "motor",
-     "tipos": [
-      "cache",
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1251",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-concreto/src/cantidades_costo.py::costo_co2",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1254",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::memoria",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:1263",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/contrato_edificio_3d.py::_verifs",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/contrato_edificio_3d.py:337",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/contrato_edificio_3d.py::_cant",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/contrato_edificio_3d.py:339",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/contrato_edificio_3d.py::_verifs",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/contrato_edificio_3d.py:347",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/contrato_edificio_3d.py::_f",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/contrato_edificio_3d.py:355",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/contrato_edificio_3d.py::_cant",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/contrato_edificio_3d.py:357",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_masa_nivel",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:354",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::lados_columna",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:367",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_rect",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:369",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::cargas_nivel",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:377",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_area_45",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:381",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::cargas_nivel",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:402",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::lados_columna",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:406",
-     "norma": true
-    },
-    {
-     "paso": "packages/motor-analisis/src/modal3d.py::modos",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:425",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::_periodos_dir",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/diseno_edificio_3d.py:426",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/diseno_edificio_3d.py::disenar_edificio",
-     "tipo": "motor",
-     "tipos": [
-      "cache",
-      "motor"
-     ],
-     "via": "import",
-     "linea": "packages/orquestador/src/contrato_edificio_3d.py:365",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/contrato_edificio_3d.py::_viga",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/contrato_edificio_3d.py:379",
-     "norma": true
-    },
-    {
-     "paso": "packages/orquestador/src/contrato_edificio_3d.py::_columna",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "local",
-     "linea": "packages/orquestador/src/contrato_edificio_3d.py:379",
-     "norma": true
-    },
-    {
-     "paso": "SALIDA.write_text",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/web/edificio_portada.py:141",
      "norma": false
     }
    ]

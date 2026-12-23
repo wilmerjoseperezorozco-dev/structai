@@ -272,7 +272,7 @@ class DemandaColumna:
     k_lu_max_m: float             # máx k·ℓu (m), k aportado por el llamador
     lu_min_m: float
     lu_max_m: float
-    beta_dns: float               # 1,2D / (1,2D + 1,6L)
+    beta_dns: float | np.ndarray  # axial sostenida / axial mayorada de la MISMA combinación (C.10.10.6.2): escalar o uno por punto
     nudos: tuple                  # ((interior: bool, p_inf (nE,), p_sup (nE,) | None), ...)
     P_sismo: Optional[np.ndarray] = None    # Pu de las combinaciones con E (para Ve); None = todas
     # Pu máximo de cada columna en todas las combinaciones (kN); None = una sola columna, máx(P). Fija el alcance de C.21.3.2 /
@@ -369,6 +369,15 @@ def contar_estribos_col(altura_mm: float, lo: float, s_conf: float, s_fuera: flo
 def k_lu_sin_desplazamiento_m(dem: DemandaColumna) -> float:
     """k·ℓu para Pc de δns: min(k·ℓu dado, ℓu máximo), es decir k ≤ 1 (C.10.10.6.3)."""
     return min(dem.k_lu_max_m, dem.lu_max_m)
+
+
+def beta_dns_por_combinacion(coef_d: np.ndarray, axial_d: float, axial_gravedad: np.ndarray, puntos: int) -> np.ndarray:
+    """βdns del piso en cada combinación (C.10.10.6.2), repetido para los `puntos` columna de esa combinación: carga permanente
+    mayorada entre carga axial mayorada por gravedad, ambas del piso. En 1,4D y 0,9D ± E vale 1 (#680). El sismo y el viento no
+    entran al denominador: su suma en el piso es casi nula y omitirla deja βdns del lado seguro."""
+    total = np.asarray(axial_gravedad, dtype=float)
+    beta = np.divide(np.asarray(coef_d, dtype=float) * axial_d, total, out=np.ones_like(total), where=total > 0)
+    return np.repeat(np.clip(beta, 0.0, 1.0), puntos)
 
 
 def segundo_orden(h: float, b: float, dem: DemandaColumna, m: Materiales) -> Optional[tuple[np.ndarray, float, float]]:

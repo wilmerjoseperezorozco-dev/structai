@@ -79,7 +79,9 @@ def simular_ariete(*, longitud_m: float, diametro_m: float, celeridad_ms: float,
     n = n_tramos
     dx = longitud_m / n
     dt = dx / celeridad_ms
-    pasos = int(math.ceil(t_fin_s / dt))
+    pasos = int(math.floor(t_fin_s / dt + 1e-9))                # #795: ni un paso más allá del horizonte pedido
+    if pasos < 1:
+        raise ValueError(f"t_fin_s = {t_fin_s:g} s es menor que un paso de tiempo ({dt:.4g} s): aumente t_fin_s o n_tramos")
     if pasos > _MAX_PASOS_TIEMPO or pasos * (n + 1) > _MAX_OPERACIONES:
         raise ValueError(f"la simulación pide {pasos} pasos de tiempo con {n} tramos: reduzca t_fin_s o n_tramos "
                          f"(máximo {_MAX_PASOS_TIEMPO} pasos)")
