@@ -154,11 +154,13 @@ class AnomaliasResponse(BaseModel):
     kpi: str
     indices_anomalos: List[int]
     periodos_anomalos: List[str]
+    evaluable: bool = Field(..., description="False si con tan pocos períodos el umbral es inalcanzable (#889)")
+    nota: Optional[str] = None
     valores: List[float]
 
 
 class CorrelacionResponse(BaseModel):
-    """Matriz de Pearson: cada KPI contra cpi, spi, qpi y ppi."""
+    """Matriz de Pearson: cada KPI contra cpi, spi, qpi y ppi. null = no estimable (serie constante o menos de 3 pares)."""
     cpi: Dict[str, Optional[float]]
     spi: Dict[str, Optional[float]]
     qpi: Dict[str, Optional[float]]

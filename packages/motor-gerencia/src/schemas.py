@@ -14,13 +14,13 @@ from pydantic import BaseModel, ConfigDict, Field
 class SnapshotInput(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
     period: str = Field(..., description="Etiqueta del período, ej. 'Ene', 'Feb'")
-    pv: float = Field(..., description="Planned Value — valor planificado acumulado")
-    ev: float = Field(..., description="Earned Value — valor ganado acumulado")
-    ac: float = Field(..., description="Actual Cost — costo real acumulado")
+    pv: float = Field(..., ge=0, description="Planned Value — valor planificado acumulado")
+    ev: float = Field(..., ge=0, description="Earned Value — valor ganado acumulado")
+    ac: float = Field(..., ge=0, description="Actual Cost — costo real acumulado")
     quality_pct: float = Field(..., ge=0, le=100, allow_inf_nan=False, description="% de calidad del período (0-100)")
-    resources_planned: float = Field(..., description="Recursos planificados del período")
-    resources_actual: float = Field(..., description="Recursos realmente empleados")
-    incidents: int = 0
+    resources_planned: float = Field(..., ge=0, description="Recursos planificados del período")
+    resources_actual: float = Field(..., ge=0, description="Recursos realmente empleados")
+    incidents: int = Field(0, ge=0)
     eac_method: Literal["cpi", "bac", "composite"] = Field(default="cpi", description="cpi | bac | composite")
 
 
@@ -32,7 +32,7 @@ class ProjectInput(BaseModel):
     icon: str = "🏗️"
     location: str = ""
     contractor: str = ""
-    bac: float = Field(..., description="Budget at Completion")
+    bac: float = Field(..., gt=0, description="Budget at Completion")
     scope_quantity: float = 0.0
     unit: str = ""
     duration_months: int = Field(default=12, le=1200)
@@ -42,7 +42,7 @@ class ProjectInput(BaseModel):
 class SnapshotKPIRequest(BaseModel):
     """Cálculo de KPIs para un único snapshot, sin necesidad de historial completo."""
     model_config = ConfigDict(allow_inf_nan=False)
-    bac: float
+    bac: float = Field(..., gt=0, description="Presupuesto al término (> 0)")
     snapshot: SnapshotInput
 
 
@@ -56,4 +56,4 @@ class ProjectSeriesRequest(BaseModel):
     project: ProjectInput
     n_ahead: int = Field(default=3, ge=0, le=120, description="Períodos a proyectar (forecast)")
     kpi: str = Field(default="cpi", description="cpi | spi | qpi | ppi — para anomalías")
-    anomaly_threshold: float = Field(default=2.0, description="Umbral de z-score")
+    anomaly_threshold: float = Field(default=2.0, gt=0, le=10, description="Umbral de z-score. Con n períodos |z| no puede pasar de (n − 1)/√n: para 2,0 hacen falta 6")

@@ -658,7 +658,7 @@ def apu_tuberia_pvc_2in():
         unidad=UnidadMedida.ML,
         materiales=[
             MaterialItem("TUB",  "Tuberia PVC PAVCO 2 pulgadas (m)",   UnidadMedida.ML, 1.0,  9_520, desperdicio=0.03),
-            MaterialItem("ACC",  "Accesorios codos/tees/uniones 2in",  UnidadMedida.GL, 0.15, 9_520 * 0.15),
+            MaterialItem("ACC",  "Accesorios codos/tees/uniones 2in",  UnidadMedida.GL, 0.15, 9_520),      # #776: 15 % del tubo, aplicado una sola vez
             MaterialItem("PEG",  "Pegante PVC 1/4 gal",                UnidadMedida.GL, 0.005,31_360),
         ],
         mano_obra=[
@@ -678,7 +678,7 @@ def apu_tuberia_sanitaria_4in():
         unidad=UnidadMedida.ML,
         materiales=[
             MaterialItem("TUB",  "Tuberia PVC sanitaria 4 pulgadas (m)", UnidadMedida.ML, 1.0,  17_024, desperdicio=0.03),
-            MaterialItem("ACC",  "Accesorios sanitarios 4in (12%)",       UnidadMedida.GL, 0.12, 17_024 * 0.12),
+            MaterialItem("ACC",  "Accesorios sanitarios 4in (12%)",       UnidadMedida.GL, 0.12, 17_024),     # #776: 12 % del tubo, una sola vez
             MaterialItem("SIL",  "Silla YEE 4x4 pulgadas",               UnidadMedida.UN, 0.05, 24_640),
         ],
         mano_obra=[

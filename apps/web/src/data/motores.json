@@ -73,7 +73,7 @@
    "endpoints": 5,
    "endpoints_con_salida_declarada": 3,
    "contrato_uniforme": true,
-   "pruebas": 83,
+   "pruebas": 86,
    "despliegue_verificado": false,
    "limites": [
     "Los precios son del catálogo de Barranquilla; otras ciudades requieren ajuste.",
@@ -220,7 +220,7 @@
    "endpoints": 17,
    "endpoints_con_salida_declarada": 17,
    "contrato_uniforme": true,
-   "pruebas": 70,
+   "pruebas": 74,
    "despliegue_verificado": false,
    "limites": [
     "QPI y PPI son índices propios, fuera del estándar del PMI (src/contrato_api.py).",
@@ -313,7 +313,7 @@
    "endpoints": 4,
    "endpoints_con_salida_declarada": 4,
    "contrato_uniforme": true,
-   "pruebas": 40,
+   "pruebas": 42,
    "despliegue_verificado": false,
    "limites": [
     "El endpoint expone solo poligonal cerrada, volúmenes con diagrama de masas y curva circular; el radio mínimo y el SN se piden a /vias (src/contrato_api.py, #357).",
@@ -410,7 +410,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
-   "pruebas": 11,
+   "pruebas": 13,
    "despliegue_verificado": false,
    "limites": [
     "Los coeficientes de generación y todos los costos los declara el usuario: el E0 (#389) no encontró coeficientes colombianos de demolición ni tarifas de escombrera.",
