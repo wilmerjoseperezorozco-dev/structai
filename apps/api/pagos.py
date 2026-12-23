@@ -1,7 +1,8 @@
 """Pagos del plan Pro con Wompi (#210): cobro firmado y aviso del resultado.
 
 Contrato de Wompi: https://docs.wompi.co/docs/colombia/widget-checkout-web/ y .../eventos/. El monto lo fija el servidor y va
-en la firma de integridad. El plan solo cambia con el aviso firmado, nunca con la vuelta del navegador.
+en la firma de integridad. El plan solo cambia con el aviso firmado, nunca con la vuelta del navegador. La firma del aviso no
+cubre la referencia, así que del aviso solo se toma el id: lo demás se le pregunta a Wompi (.../transacciones/).
 
 Sin `from __future__ import annotations`: slowapi rompe la resolución de los tipos de la ruta (ver main.py).
 """
@@ -10,11 +11,13 @@ import hmac
 import json
 import logging
 import os
+import re
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 from urllib.parse import urlencode
 
+import httpx
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -26,7 +29,8 @@ router = APIRouter(prefix="/pagos", tags=["Pagos"])
 
 CHECKOUT = "https://checkout.wompi.co/p/"
 # Los mismos precios que muestra apps/web/src/lib/freemium.ts (test_pagos_wompi.py los compara).
-PERIODOS = {"mensual": {"centavos": 9_900 * 100, "dias": 30}, "anual": {"centavos": 79_000 * 100, "dias": 365}}
+PERIODOS = {"mensual": {"centavos": 59_900 * 100, "dias": 30}, "anual": {"centavos": 599_000 * 100, "dias": 365}}
+API_WOMPI = {"test": "https://sandbox.wompi.co/v1", "prod": "https://production.wompi.co/v1"}
 MAX_BYTES_EVENTO = 64 * 1024
 _ESTADOS = {"PENDING", "APPROVED", "DECLINED", "VOIDED", "ERROR"}
 
@@ -51,14 +55,15 @@ class AvisoRecibido(BaseModel):
 
 
 class _Wompi:
-    """Llaves de Wompi. Las tres deben ser del mismo ambiente: mezclar prueba y producción regalaría planes."""
+    """Llaves de Wompi. Las cuatro deben ser del mismo ambiente: mezclar prueba y producción regalaría planes."""
 
     def __init__(self) -> None:
         self.publica = os.getenv("WOMPI_LLAVE_PUBLICA", "").strip()
+        self.privada = os.getenv("WOMPI_LLAVE_PRIVADA", "").strip()
         self.integridad = os.getenv("WOMPI_SECRETO_INTEGRIDAD", "").strip()
         self.eventos = os.getenv("WOMPI_SECRETO_EVENTOS", "").strip()
         self.ambiente: Optional[str] = next((a for a in ("test", "prod") if (
-            self.publica.startswith(f"pub_{a}_") and self.integridad.startswith(f"{a}_integrity_")
+            self.publica.startswith(f"pub_{a}_") and self.privada.startswith(f"prv_{a}_") and self.integridad.startswith(f"{a}_integrity_")
             and self.eventos.startswith(f"{a}_events_"))), None)
 
 
@@ -102,6 +107,19 @@ def firma_evento_valida(evento: dict, secreto: str) -> bool:
         return False
 
 
+def consultar_transaccion(w: _Wompi, id_transaccion: str) -> dict:
+    """La transacción según Wompi. Lanza si no se puede leer: el aviso se responde 503 y Wompi lo repite."""
+    if not re.fullmatch(r"[\w-]{1,100}", id_transaccion, re.ASCII):
+        raise ValueError("id de transacción inesperado")
+    r = httpx.get(f"{API_WOMPI[w.ambiente or '']}/transactions/{id_transaccion}",
+                  headers={"Authorization": f"Bearer {w.privada}"}, timeout=10)
+    r.raise_for_status()
+    t = r.json()["data"]
+    if t["id"] != id_transaccion or t["status"] not in _ESTADOS:
+        raise ValueError("respuesta inesperada de Wompi")
+    return {k: t[k] for k in ("id", "status", "reference", "amount_in_cents", "currency")}
+
+
 @router.post("/checkout", response_model=CobroFirmado, summary="Crea el cobro del plan Pro y devuelve la página de pago")
 @limiter.limit("10/minute")
 def crear_cobro(request: Request, solicitud: SolicitudPago) -> CobroFirmado:
@@ -111,8 +129,11 @@ def crear_cobro(request: Request, solicitud: SolicitudPago) -> CobroFirmado:
     referencia = f"structai-{secrets.token_hex(12)}"
     try:
         sb = _supabase()
-        perfil = sb.table("profiles").select("plan, plan_vence").eq("id", usuario.id).maybe_single().execute()
+        perfil = sb.table("profiles").select("plan, plan_vence, role").eq("id", usuario.id).maybe_single().execute()
         datos = perfil.data if perfil else None
+        # Con llaves de prueba se paga con tarjetas de mentira: solo el administrador puede ensayar, o cualquiera tendría Pro.
+        if w.ambiente == "test" and (datos or {}).get("role") != "admin":
+            raise HTTPException(503, "El pago en línea todavía no está activo. Escríbenos a ventas@structai.online.")
         if datos and datos["plan"] != "free" and not datos.get("plan_vence"):
             raise HTTPException(409, "Tu plan ya incluye todo lo de Pro y no vence. No necesitas pagar.")
         if not datos:
@@ -154,22 +175,26 @@ async def recibir_evento(request: Request) -> AvisoRecibido:
         raise HTTPException(401, "Firma inválida")
     if evento.get("event") != "transaction.updated":
         return AvisoRecibido(resultado="ignorado")
-    t = evento["data"]["transaction"]
-    if t["status"] not in _ESTADOS or evento.get("environment") != w.ambiente:
-        log.error("Aviso de Wompi con estado o ambiente inesperado")
+    if evento.get("environment") != w.ambiente:
+        log.error("Aviso de Wompi de otro ambiente")
         return AvisoRecibido(resultado="ignorado")
+
+    def aplicar() -> tuple[dict, str]:
+        t = consultar_transaccion(w, str(evento["data"]["transaction"]["id"]))
+        res = _supabase().rpc("aplicar_pago_wompi", {
+            "p_referencia": t["reference"], "p_transaccion": t["id"], "p_estado": t["status"],
+            "p_monto": t["amount_in_cents"], "p_moneda": t["currency"], "p_ambiente": w.ambiente,
+        }).execute()
+        return t, str(res.data)
 
     from starlette.concurrency import run_in_threadpool
     try:
-        res = await run_in_threadpool(lambda: _supabase().rpc("aplicar_pago_wompi", {
-            "p_referencia": t.get("reference"), "p_transaccion": t["id"], "p_estado": t["status"],
-            "p_monto": t["amount_in_cents"], "p_moneda": t.get("currency"), "p_ambiente": w.ambiente,
-        }).execute())
-        resultado = str(res.data)
+        t, resultado = await run_in_threadpool(aplicar)
     except Exception as e:
         # 503: Wompi vuelve a avisar (30 min, 3 h y 24 h).
         log.error("No se pudo aplicar un aviso de Wompi: %s", type(e).__name__)
         raise HTTPException(503, "No se pudo registrar el aviso") from e
-    if resultado in ("no_coincide", "sin_aplicar"):
+    # Dinero recibido que no sumó días (incluye los links de precio fijo, que se activan a mano).
+    if t["status"] == "APPROVED" and resultado not in ("aplicado", "repetido"):
         log.error("Pago de Wompi por revisar a mano: %s, transacción %s", resultado, t["id"])
     return AvisoRecibido(resultado=resultado)

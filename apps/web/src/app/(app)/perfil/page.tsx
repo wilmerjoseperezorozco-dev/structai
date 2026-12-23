@@ -170,9 +170,9 @@ export default function PerfilPage() {
           <span className="text-sm text-concrete-200 tabular-nums">
             {consultasMes === null
               ? "—"
-              : perfil?.plan === "free"
-                ? `${consultasMes} de ${PLANES.free.consultas_por_mes}`
-                : consultasMes}
+              : perfil?.plan === "enterprise"
+                ? consultasMes
+                : `${consultasMes} de ${PLANES[perfil?.plan === "pro" ? "pro" : "free"].consultas_por_mes}`}
           </span>
         </div>
         {perfil?.empresa && (

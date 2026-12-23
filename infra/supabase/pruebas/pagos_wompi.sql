@@ -23,7 +23,7 @@ end $$;
 create function pg_temp.dias(u uuid) returns text language sql as $$
   select plan || ' ' || coalesce(round(extract(epoch from plan_vence - now()) / 86400)::text, '-') from public.profiles where id = u
 $$;
-create function pg_temp.aviso(ref text, tx text, est text, monto bigint default 990000, amb text default 'prod') returns text language sql as $$
+create function pg_temp.aviso(ref text, tx text, est text, monto bigint default 5990000, amb text default 'prod') returns text language sql as $$
   select public.aplicar_pago_wompi(ref, tx, est, monto, 'COP', amb)
 $$;
 
@@ -32,8 +32,8 @@ insert into public.profiles values
   ('00000000-0000-4000-8000-000000000001', 'free'), ('00000000-0000-4000-8000-000000000002', 'free'),
   ('00000000-0000-4000-8000-000000000003', 'enterprise'), ('00000000-0000-4000-8000-000000000004', 'pro');
 insert into public.pagos (user_id, referencia, periodo, dias, monto_centavos, ambiente)
-select ('00000000-0000-4000-8000-00000000000' || u)::uuid, r, 'mensual', 30, 990000, 'prod'
-from (values (1, 'A'), (1, 'B'), (2, 'C'), (3, 'D'), (4, 'E')) x(u, r);
+select ('00000000-0000-4000-8000-00000000000' || u)::uuid, r, 'mensual', 30, 5990000, 'prod'
+from (values (1, 'A'), (1, 'B'), (2, 'C'), (2, 'F'), (3, 'D'), (4, 'E')) x(u, r);
 
 do $$
 declare
@@ -42,7 +42,7 @@ declare
 begin
   perform pg_temp.igual('referencia ajena', pg_temp.aviso('Z', 't0', 'APPROVED'), 'desconocido');
   perform pg_temp.igual('monto menor', pg_temp.aviso('A', 't1', 'APPROVED', 100), 'no_coincide');
-  perform pg_temp.igual('pago de prueba', pg_temp.aviso('A', 't1', 'APPROVED', 990000, 'test'), 'no_coincide');
+  perform pg_temp.igual('pago de prueba', pg_temp.aviso('A', 't1', 'APPROVED', 5990000, 'test'), 'no_coincide');
   perform pg_temp.igual('sin cambios', pg_temp.dias(u1), 'free -');
 
   perform pg_temp.igual('rechazo', pg_temp.aviso('A', 't1', 'DECLINED'), 'aplicado');
@@ -66,6 +66,18 @@ begin
   perform pg_temp.igual('vencido que paga', pg_temp.aviso('C', 't4', 'APPROVED'), 'aplicado');
   perform pg_temp.igual('mes completo', pg_temp.dias(u2), 'pro 30');
 
+  -- Anular un pago cuyo tiempo ya se usó no toca otro posterior.
+  update public.pagos set vigente_desde = now() - interval '60 days', vigente_hasta = now() - interval '30 days' where referencia = 'C';
+  update public.profiles set plan_vence = now() - interval '30 days' where id = u2;
+  perform pg_temp.igual('paga de nuevo', pg_temp.aviso('F', 't7', 'APPROVED'), 'aplicado');
+  perform pg_temp.igual('anulación tardía', pg_temp.aviso('C', 't4', 'VOIDED'), 'aplicado');
+  perform pg_temp.igual('conserva el pago nuevo', pg_temp.dias(u2), 'pro 30');
+  -- Y a medio usar quita solo lo que falta.
+  update public.pagos set vigente_desde = now() - interval '20 days', vigente_hasta = now() + interval '10 days' where referencia = 'F';
+  update public.profiles set plan_vence = now() + interval '25 days' where id = u2;
+  perform pg_temp.igual('anula a medio usar', pg_temp.aviso('F', 't7', 'VOIDED'), 'aplicado');
+  perform pg_temp.igual('quedan los otros días', pg_temp.dias(u2), 'pro 15');
+
   perform pg_temp.igual('Enterprise', pg_temp.aviso('D', 't5', 'APPROVED'), 'sin_aplicar');
   perform pg_temp.igual('no baja de plan', pg_temp.dias('00000000-0000-4000-8000-000000000003'), 'enterprise -');
   perform pg_temp.igual('Pro sin vencimiento', pg_temp.aviso('E', 't6', 'APPROVED'), 'sin_aplicar');
@@ -78,14 +90,14 @@ set role authenticated;
 set prueba.uid = '00000000-0000-4000-8000-000000000002';
 do $$
 begin
-  perform pg_temp.igual('ve solo lo suyo', (select string_agg(referencia, ',') from public.pagos), 'C');
+  perform pg_temp.igual('ve solo lo suyo', (select string_agg(referencia, ',' order by referencia) from public.pagos), 'C,F');
   begin
     update public.pagos set estado = 'APPROVED';
     raise exception 'un usuario pudo cambiar un pago';
   exception when insufficient_privilege then null;
   end;
   begin
-    perform public.aplicar_pago_wompi('C', 'x', 'APPROVED', 990000, 'COP', 'prod');
+    perform public.aplicar_pago_wompi('C', 'x', 'APPROVED', 5990000, 'COP', 'prod');
     raise exception 'un usuario pudo aplicar un pago';
   exception when insufficient_privilege then null;
   end;

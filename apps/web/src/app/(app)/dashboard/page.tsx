@@ -21,6 +21,7 @@ function textoPlan(plan: UserPlan): string {
   if (plan === "free") {
     return `Plan Gratis: ${PLANES.free.apu_por_mes} cálculos de APU y ${PLANES.free.consultas_por_mes} consultas al mes`;
   }
+  if (plan === "pro") return `Plan Pro: APU sin cupo mensual y ${PLANES.pro.consultas_por_mes} consultas al mes`;
   return `Plan ${PLANES[plan].nombre}: sin cupo mensual de APU ni de consultas`;
 }
 
@@ -173,7 +174,7 @@ export default function DashboardPage() {
             <div className="flex-1">
               <p className="text-sm font-semibold text-concrete-50">Activa Pro por {formatCOP(PLANES.pro.precio_mes)}/mes</p>
               <p className="text-xs text-concrete-400 mt-0.5">
-                Cálculos de APU y consultas sin cupo mensual, y proyectos ilimitados
+                APU y proyectos sin cupo, y {PLANES.pro.consultas_por_mes} consultas al chat por mes
               </p>
             </div>
           </div>

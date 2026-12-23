@@ -64,7 +64,7 @@ export default function ComprarPro() {
       </fieldset>
 
       <ul className="mt-6 space-y-2.5 text-[15px]">
-        {["Consultas al chat normativo sin cupo mensual", "APU sin cupo mensual, uno por uno o por lotes en Excel", "Todos los proyectos de APU que necesites"].map((t) => (
+        {[`${PLANES.pro.consultas_por_mes} consultas al chat normativo cada mes`, "APU sin cupo mensual, uno por uno o por lotes en Excel", "Todos los proyectos de APU que necesites"].map((t) => (
           <li key={t} className="flex gap-2.5"><Check size={18} className="mt-0.5 shrink-0 text-navy-200" aria-hidden /> {t}</li>
         ))}
       </ul>

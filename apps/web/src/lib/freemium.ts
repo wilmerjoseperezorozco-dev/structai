@@ -3,8 +3,8 @@ import type { UserPlan } from "./supabase";
 /** Links de pago de precio fijo, creados en el panel de Wompi el 2026-12-22. Respaldo de POST /pagos/checkout: aquí el plan
  * se activa a mano, con el correo que el pagador escribe. Si cambia un precio hay que crear otro link: no se editan. */
 export const LINKS_WOMPI = {
-  mensual: "https://checkout.wompi.co/l/669EgU",
-  anual: "https://checkout.wompi.co/l/c8byT9",
+  mensual: "https://checkout.wompi.co/l/qXUqdN",
+  anual: "https://checkout.wompi.co/l/JcrLsr",
 };
 
 export const PLANES = {
@@ -22,21 +22,15 @@ export const PLANES = {
     consultas_por_mes: 10,
     proyectos_max: 1,
   },
-  // Precio de lanzamiento ("fundador") decidido 2026-08-26 para maximizar
-  // adopción del primer semillero universitario: el costo real de LLM por
-  // consulta (respaldo OpenAI gpt-4o-mini cuando se agota la cuota gratis
-  // de Groq) es del orden de centavos de dólar por miles de consultas, así
-  // que el margen aguanta un precio bajo — la fricción de adopción es el
-  // riesgo real a este punto, no el costo. Antes: $19.900/mes. Antes de
-  // subirlo, comunicarlo explícitamente como "precio de lanzamiento" a
-  // quien ya esté pagando, para no generar mala voluntad.
+  // Precio decidido por Wilmer el 2026-12-22. Con el anterior ($9.900) la comisión de Wompi (2,65 % + $700, más IVA) se
+  // llevaba el 11,6 %; con este, el 4,5 %. El anual son diez meses.
   // precio_mes son 30 días y precio_anual 365, sin renovación. pagos.py cobra estos mismos valores.
   pro: {
     nombre: "Pro",
-    precio_mes: 9900,
-    precio_anual: 79000,
+    precio_mes: 59900,
+    precio_anual: 599000,
     apu_por_mes: Infinity,
-    consultas_por_mes: Infinity,
+    consultas_por_mes: 300,
     proyectos_max: Infinity,
   },
   // Cotización a medida, no autoservicio: todavía no hay ni un solo cliente

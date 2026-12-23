@@ -19,8 +19,11 @@ create table if not exists public.pagos (
   ambiente text not null check (ambiente in ('test', 'prod')),
   estado text not null default 'PENDING' check (estado in ('PENDING', 'APPROVED', 'DECLINED', 'VOIDED', 'ERROR')),
   transaccion_id text unique,
-  -- Días que sí se sumaron al plan: 0 si el usuario ya tenía un plan sin vencimiento. Una anulación resta estos.
+  -- Días que sí se sumaron al plan: 0 si el usuario ya tenía un plan sin vencimiento, o si el pago se anuló.
   dias_aplicados integer not null default 0,
+  -- Tramo del plan que cubre este pago. Una anulación quita solo lo que falta por usar de él.
+  vigente_desde timestamptz,
+  vigente_hasta timestamptz,
   creado_en timestamptz not null default now(),
   actualizado_en timestamptz not null default now()
 );
@@ -45,6 +48,9 @@ declare
   v_plan text;
   v_vence timestamptz;
   v_dias integer := 0;
+  v_desde timestamptz;
+  v_hasta timestamptz;
+  v_resto interval;
 begin
   if p_estado is null or p_estado not in ('PENDING', 'APPROVED', 'DECLINED', 'VOIDED', 'ERROR') or p_transaccion is null then
     raise exception 'aplicar_pago_wompi: aviso inválido';
@@ -74,16 +80,18 @@ begin
   if p_estado = 'APPROVED' then
     v_dias := v_pago.dias;
     if v_plan = 'free' or (v_plan = 'pro' and v_vence is not null) then
-      update public.profiles
-      set plan = 'pro',
-          plan_vence = (case when v_plan = 'pro' then greatest(v_vence, now()) else now() end) + make_interval(days => v_dias)
-      where id = v_pago.user_id;
+      v_desde := case when v_plan = 'pro' then greatest(v_vence, now()) else now() end;
+      v_hasta := v_desde + make_interval(days => v_dias);
+      update public.profiles set plan = 'pro', plan_vence = v_hasta where id = v_pago.user_id;
     else
       v_dias := 0; -- sin perfil, Enterprise o Pro sin vencimiento: el pago queda registrado y se resuelve a mano
     end if;
   elsif v_pago.estado = 'APPROVED' and v_pago.dias_aplicados > 0 and v_plan = 'pro' and v_vence is not null then
-    -- Anulación: se quitan los días de este pago y se conservan los de otros.
-    v_vence := v_vence - make_interval(days => v_pago.dias_aplicados);
+    -- Anulación: se quita lo que falta por usar de este pago; los pagos que iban después se adelantan ese mismo tiempo.
+    v_resto := greatest(v_pago.vigente_hasta - greatest(v_pago.vigente_desde, now()), interval '0');
+    v_vence := v_vence - v_resto;
+    update public.pagos set vigente_desde = vigente_desde - v_resto, vigente_hasta = vigente_hasta - v_resto
+    where user_id = v_pago.user_id and id <> v_pago.id and dias_aplicados > 0 and vigente_desde >= v_pago.vigente_hasta;
     if v_vence <= now() then
       update public.profiles set plan = 'free', plan_vence = null where id = v_pago.user_id;
     else
@@ -92,7 +100,8 @@ begin
   end if;
 
   update public.pagos
-  set estado = p_estado, transaccion_id = p_transaccion, dias_aplicados = v_dias, actualizado_en = now()
+  set estado = p_estado, transaccion_id = p_transaccion, dias_aplicados = v_dias,
+      vigente_desde = v_desde, vigente_hasta = v_hasta, actualizado_en = now()
   where id = v_pago.id;
 
   if p_estado = 'APPROVED' and v_dias = 0 then

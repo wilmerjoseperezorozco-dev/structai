@@ -5,16 +5,18 @@ import Link from "next/link";
 import { CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
-// Vuelta de Wompi (#210). La dirección trae el id de la transacción, pero no prueba nada: se muestra lo que la API ya registró
-// con el aviso firmado.
+// Vuelta de Wompi (#210). El id de la dirección solo dice cuál pago mirar; el resultado es el que la API ya registró. Sin id se
+// muestra el último.
 
 type Estado = "PENDING" | "APPROVED" | "DECLINED" | "VOIDED" | "ERROR";
-type Vista = "consultando" | "pendiente" | "sin_pago" | Estado;
+type Vista = "consultando" | "pendiente" | "sin_pago" | "sin_activar" | "vencido" | Estado;
 const INTENTOS = 20;
 const CADA_MS = 3000;
 
 const TEXTO: Record<Exclude<Vista, "consultando">, { titulo: string; detalle: string; tono: "bien" | "mal" | "espera" }> = {
   APPROVED: { titulo: "Pago aprobado", detalle: "Tu plan Pro ya está activo.", tono: "bien" },
+  sin_activar: { titulo: "Pago aprobado, plan por activar", detalle: "Recibimos el pago, pero no pudimos sumar los días a tu plan. Escríbenos a ventas@structai.online y lo resolvemos.", tono: "espera" },
+  vencido: { titulo: "Ese pago ya se usó", detalle: "Los días que compraste terminaron. Puedes volver a pagar cuando quieras.", tono: "mal" },
   DECLINED: { titulo: "El pago fue rechazado", detalle: "Tu banco o Wompi no lo aprobó. Puedes intentarlo con otro medio de pago.", tono: "mal" },
   ERROR: { titulo: "El pago no se completó", detalle: "Hubo un error en el medio de pago. Puedes intentarlo de nuevo.", tono: "mal" },
   VOIDED: { titulo: "El pago fue anulado", detalle: "Los días de ese pago ya no están en tu plan.", tono: "mal" },
@@ -29,11 +31,16 @@ export default function PagoPage() {
   useEffect(() => {
     let reloj: ReturnType<typeof setTimeout> | undefined;
     let vivo = true;
+    const id = new URLSearchParams(window.location.search).get("id");
     const consultar = async (n: number) => {
-      const { data, error } = await supabase.from("pagos").select("estado").order("creado_en", { ascending: false }).limit(1).maybeSingle();
+      const pagos = supabase.from("pagos").select("estado, dias_aplicados, vigente_hasta");
+      const { data, error } = await (id ? pagos.eq("transaccion_id", id) : pagos).order("creado_en", { ascending: false }).limit(1).maybeSingle();
       if (!vivo) return;
       const estado = data?.estado as Estado | undefined;
-      if (!error && !estado) return setVista("sin_pago");
+      // Con id, que no haya fila es normal: el aviso de Wompi todavía no llega.
+      if (!error && !estado && !id) return setVista("sin_pago");
+      if (data && estado === "APPROVED" && !data.dias_aplicados) return setVista("sin_activar");
+      if (data && estado === "APPROVED" && new Date(data.vigente_hasta) <= new Date()) return setVista("vencido");
       if (estado && estado !== "PENDING") return setVista(estado);
       if (n >= INTENTOS) return setVista("pendiente");
       setVista("PENDING");

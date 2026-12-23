@@ -31,8 +31,8 @@ export default function PricingPage() {
           Calcula gratis. Paga cuando los cupos te queden cortos.
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-concrete-300">
-          Los motores de cálculo y la consulta de la NSR-10 por capítulos están abiertos en los dos planes. Pro quita los límites del
-          chat, los APU y los proyectos.
+          Los motores de cálculo y la consulta de la NSR-10 por capítulos están abiertos en los dos planes. Pro quita los límites
+          de APU y proyectos, y te da 30 veces más consultas al chat.
         </p>
 
         <div className="mt-10 grid items-start gap-6 lg:grid-cols-[1.25fr_1fr]">
