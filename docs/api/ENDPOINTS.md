@@ -10,8 +10,8 @@ API: **Construdata API v1.17.0**. El contrato completo, legible por máquina, es
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 226 |
-| Con esquema de salida declarado | 193 |
+| Endpoints (sin contar la copia en `/v1`) | 227 |
+| Con esquema de salida declarado | 194 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -31,7 +31,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Análisis estructural | 10 | 9 |
 | AquAI | 19 | 19 |
 | Cargas | 3 | 3 |
-| Concreto y excavación | 15 | 12 |
+| Concreto y excavación | 16 | 13 |
 | Debug | 1 | 0 |
 | Deformación | 1 | 1 |
 | Detección | 1 | 1 |
@@ -152,6 +152,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/concreto/figuras-acero` | SolicitudFiguras | ResultadoFiguras | Longitudes normativas de una barra (ld, traslapos, ldh, ganchos, doblado) y verificación del detalle |
 | POST | `/concreto/losa-dos-direcciones` | SolicitudLosaDosDirecciones | ResultadoLosaDosDirecciones | Placa plana maciza en dos direcciones: diseño directo por franjas y punzonamiento (NSR-10 C.13.6, C.11.11) |
 | POST | `/concreto/losa-una-direccion` | SolicitudLosaUnaDireccion | ResultadoLosaUnaDireccion | Losa maciza en una dirección: espesor, momentos por coeficientes, refuerzo y cortante (NSR-10 C.9.5, C.13.5.5.3) |
+| POST | `/concreto/muro-contencion` | SolicitudMuro | ResultadoMuro | Muro de contención en voladizo: dimensiones, estabilidad, sismo y refuerzo (NSR-10 H.6 y Título C) |
 | POST | `/concreto/pantalla-multinivel` | SolicitudPantallaMultinivel | ResultadoPantallaMultinivel | Pantalla con varios apoyos: envolvente aparente, cargas en puntales o anclajes, etapas y anclaje (NSR-10 H.5.1.2) |
 | POST | `/concreto/pedestal` | SolicitudPedestal | ResultadoPedestal | Pedestal cuadrado bajo columna: refuerzo mínimo que cumple compresión, aplastamiento, esbeltez y cortante por fricción |
 | GET | `/concreto/salud` | — | — | Salud |
