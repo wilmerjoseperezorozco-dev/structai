@@ -7,7 +7,7 @@ import { CalculadoraViga } from "@/components/CalculadoraViga";
 import { VEREDICTO } from "@/components/portada/Secciones";
 import catalogo from "@/data/motores.json";
 import hipotesis from "@/data/hipotesis.json";
-import { PLANES, formatCOP, planVigente } from "@/lib/freemium";
+import { COBROS_ACTIVOS, PLANES, formatCOP, planVigente } from "@/lib/freemium";
 import { supabase, type UserPlan } from "@/lib/supabase";
 
 // Saludo según la hora de Colombia, no un «Buenos días» fijo.
@@ -181,7 +181,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Upgrade CTA — oculto durante el piloto de acceso abierto, ver nota arriba */}
-      {MOSTRAR_UPGRADE_CTA && plan === "free" && (
+      {COBROS_ACTIVOS && MOSTRAR_UPGRADE_CTA && plan === "free" && (
         <div className="bg-brand-950 border border-brand-700/50 rounded-2xl p-4">
           <div className="flex items-start gap-3">
             <TrendingUp size={20} className="text-brand-400 mt-0.5 flex-shrink-0" />

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { User, LogOut, Loader2, Crown, AlertCircle, ChevronRight, Settings, LifeBuoy, Code2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { PLANES, formatCOP, planVigente } from "@/lib/freemium";
+import { COBROS_ACTIVOS, PLANES, formatCOP, planVigente } from "@/lib/freemium";
 
 interface Perfil {
   email: string;
@@ -160,8 +160,12 @@ export default function PerfilPage() {
             <span className="text-xs text-concrete-400">Vence</span>
             <span className="text-sm text-concrete-200">
               {new Date(perfil.plan_vence).toLocaleDateString("es-CO", { dateStyle: "long" })}
-              {" · "}
-              <Link href="/pricing" className="text-brand-400 underline underline-offset-2">Agregar días</Link>
+              {COBROS_ACTIVOS && (
+                <>
+                  {" · "}
+                  <Link href="/pricing" className="text-brand-400 underline underline-offset-2">Agregar días</Link>
+                </>
+              )}
             </span>
           </div>
         )}
@@ -189,7 +193,7 @@ export default function PerfilPage() {
         )}
       </div>
 
-      {perfil?.plan === "free" && (
+      {COBROS_ACTIVOS && perfil?.plan === "free" && (
         <a
           href="/pricing"
           className="block w-full text-center bg-brand-600 hover:bg-brand-500 text-ink-950 text-sm font-semibold py-3 rounded-xl transition"

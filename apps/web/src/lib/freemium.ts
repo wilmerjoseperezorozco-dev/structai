@@ -1,5 +1,9 @@
 import type { UserPlan } from "./supabase";
 
+/** Compras de Pro en pausa por decisión de Wilmer (2026-12-23). Con `false` la web no muestra ningún camino para pagar. Es la
+ * misma decisión que COBROS_ACTIVOS en apps/api/pagos.py (test_pagos_wompi.py las compara). Los planes ya pagados siguen igual. */
+export const COBROS_ACTIVOS: boolean = false;
+
 /** Links de pago de precio fijo, creados en el panel de Wompi el 2026-12-22. Respaldo de POST /pagos/checkout: aquí el plan
  * se activa a mano, con el correo que el pagador escribe. Si cambia un precio hay que crear otro link: no se editan. */
 export const LINKS_WOMPI = {

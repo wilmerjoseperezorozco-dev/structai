@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LogoSimbolo } from "@/components/Marca";
 import ComprarPro from "@/components/ComprarPro";
-import { PLANES } from "@/lib/freemium";
+import { COBROS_ACTIVOS, PLANES } from "@/lib/freemium";
 
 const VENTAS = "mailto:ventas@structai.online";
 const g = PLANES.free;
@@ -28,7 +28,7 @@ export default function PricingPage() {
 
       <main className="mx-auto max-w-5xl px-4 pb-20 pt-12 sm:pt-16">
         <h1 className="max-w-3xl text-balance font-display text-4xl font-semibold tracking-tight text-navy-900 sm:text-5xl">
-          Calcula gratis. Paga cuando los cupos te queden cortos.
+          {COBROS_ACTIVOS ? "Calcula gratis. Paga cuando los cupos te queden cortos." : "Calcula gratis."}
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-concrete-300">
           Los motores de cálculo y la consulta de la NSR-10 por capítulos están abiertos en los dos planes. Pro quita los límites
@@ -71,7 +71,7 @@ export default function PricingPage() {
           </a>
         </section>
 
-        <section aria-labelledby="dudas" className="mt-14 max-w-3xl">
+        {COBROS_ACTIVOS && <section aria-labelledby="dudas" className="mt-14 max-w-3xl">
           <h2 id="dudas" className="text-2xl font-semibold tracking-tight text-navy-900">Antes de pagar</h2>
           <dl className="mt-5 space-y-6 text-[15px] leading-relaxed">
             {([
@@ -86,7 +86,7 @@ export default function PricingPage() {
               </div>
             ))}
           </dl>
-        </section>
+        </section>}
       </main>
     </div>
   );
