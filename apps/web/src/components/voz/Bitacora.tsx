@@ -1,20 +1,23 @@
 "use client";
 
 import { Loader2, Pencil, Plus, Printer, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FotosNota } from "@/components/voz/FotosNota";
 import { InterruptorSonido } from "@/components/voz/InterruptorSonido";
 import { Microfono } from "@/components/voz/Microfono";
 import { bitacoraHtml, cifras, fechaLarga, hoy, ordenar, porFecha, TIPOS, type Nota, type Renglon, type Tipo } from "@/lib/bitacora";
+import { borrarDelDeposito, descartar, enlaces, quitarDelEquipo, subir } from "@/lib/fotos";
 import { imprimir } from "@/lib/memoria-html";
 import { supabase } from "@/lib/supabase";
 
-const CAMPOS = "id, obra, fecha, tipo, texto, por_voz, creada_en, editada_en";
+const CAMPOS = "id, obra, fecha, tipo, texto, por_voz, fotos, creada_en, editada_en";
 const caja = "w-full rounded-lg border border-concrete-700 bg-white px-3 py-2 text-base text-concrete-100 focus:border-navy-500 focus:outline-none focus:ring-1 focus:ring-navy-500 sm:text-sm";
 const sutil = "inline-flex min-h-11 items-center gap-2 rounded-lg border border-concrete-700 bg-white px-3 text-sm text-concrete-200 transition hover:border-navy-300 disabled:opacity-60";
 const PAGINA = 1000;
 const A_LA_VISTA = 200;
 const ERROR = "No se pudo conectar con tu bitácora. Lo que escribiste sigue en este equipo.";
 
+const conClave = (r: Renglon): Renglon => ({ ...r, clave: r.clave ?? crypto.randomUUID() });
 interface Borrador { obra: string; fecha: string; renglones: Renglon[] }
 
 function EditorRenglon({ r, cambiar }: { r: Renglon; cambiar: (r: Renglon) => void }) {
@@ -42,6 +45,9 @@ export default function Bitacora() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [editando, setEditando] = useState<Nota | null>(null);
+  const [preparando, setPreparando] = useState(0); // fotos que se están reduciendo
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const pedidas = useRef(new Set<string>());
   const [borrar, setBorrar] = useState<string | null>(null);
 
   const cargar = useCallback(async () => {
@@ -66,7 +72,7 @@ export default function Bitacora() {
       const k = `structai_bitacora_borrador_${data.session?.user.id ?? "anonimo"}`;
       try {
         const g = JSON.parse(localStorage.getItem(k) ?? "null") as Borrador | null;
-        if (g && Array.isArray(g.renglones)) setB(g.renglones.length ? g : { ...g, fecha: hoy() });
+        if (g && Array.isArray(g.renglones)) setB({ ...g, fecha: g.renglones.length ? g.fecha : hoy(), renglones: g.renglones.map(conClave) });
       } catch { /* borrador dañado: se empieza de cero */ }
       setClave(k);
     });
@@ -77,18 +83,45 @@ export default function Bitacora() {
   }, [clave, b]);
 
   const obras = useMemo(() => Array.from(new Set((notas ?? []).map((n) => n.obra))).sort(), [notas]);
+  // Una foto tarda en reducirse: mientras tanto el renglón puede cambiar de lugar, así que se busca por su clave.
+  const ponerFotos = (r: Renglon, cambio: (f: string[]) => string[]) =>
+    setB((x) => ({ ...x, renglones: x.renglones.map((y) => (y.clave === r.clave ? { ...y, fotos: cambio(y.fotos ?? []) } : y)) }));
   const visibles = (notas ?? []).filter((n) => !filtro || n.obra === filtro);
   const obraImpresa = filtro || (obras.length === 1 ? obras[0] : "");
-  const agregar = (rs: Renglon[]) => { setAviso(null); setB((x) => ({ ...x, renglones: [...x.renglones, ...rs] })); };
+  const agregar = (rs: Renglon[]) => { setAviso(null); setB((x) => ({ ...x, renglones: [...x.renglones, ...rs.map(conClave)] })); };
   const listos = b.renglones.filter((r) => r.texto.trim());
+
+  // Los enlaces de las fotos a la vista se piden una sola vez.
+  const mostradas = visibles.slice(0, tope);
+  const porPedir = mostradas.flatMap((n) => n.fotos ?? []).filter((f) => !pedidas.current.has(f)).join();
+  useEffect(() => {
+    if (!porPedir) return;
+    const ids = porPedir.split(",");
+    ids.forEach((f) => pedidas.current.add(f));
+    enlaces(ids).then((u) => setUrls((x) => ({ ...x, ...u }))).catch(() => ids.forEach((f) => pedidas.current.delete(f)));
+  }, [porPedir]);
+  const imprimirBitacora = async () => {
+    setError(null);
+    try { imprimir(bitacoraHtml(obraImpresa, visibles, await enlaces(visibles.flatMap((n) => n.fotos ?? [])))); }
+    catch { setError("No se pudieron traer las fotos para imprimir. Inténtalo otra vez."); }
+  };
 
   const guardar = async () => {
     setGuardando(true); setError(null);
-    const { error: e } = await supabase.from("bitacora_notas").insert(listos.map((r) => ({ ...r, texto: r.texto.trim(), obra: b.obra.trim(), fecha: b.fecha })));
+    const fotos = listos.flatMap((r) => r.fotos ?? []);
+    // Primero las fotos: una nota nunca queda apuntando a una que no subió.
+    try { await subir(fotos); } catch (e) {
+      setError((e as Error).message);
+      setGuardando(false);
+      return;
+    }
+    const { error: e } = await supabase.from("bitacora_notas").insert(listos.map(({ tipo, texto, por_voz, fotos: f = [] }) => ({
+      tipo, texto: texto.trim(), por_voz, ...(f.length ? { fotos: f } : {}), obra: b.obra.trim(), fecha: b.fecha })));
     if (e) setError(/5000/.test(e.message) ? e.message : ERROR);
     else {
       // Solo salen los enviados: lo que se dictó mientras guardaba se queda.
-      setB((x) => ({ ...x, renglones: x.renglones.filter((r) => !listos.includes(r) && r.texto.trim()) }));
+      setB((x) => ({ ...x, renglones: x.renglones.filter((r) => !listos.includes(r) && (r.texto.trim() || r.fotos?.length)) }));
+      void quitarDelEquipo(fotos);
       setAviso(listos.length === 1 ? "Nota guardada." : `${listos.length} notas guardadas.`);
       await cargar();
     }
@@ -101,7 +134,8 @@ export default function Bitacora() {
     setEditando(null);
     await cargar();
   };
-  const eliminar = async (id: string) => {
+  const eliminar = async ({ id, fotos = [] }: Nota) => {
+    try { await borrarDelDeposito(fotos); } catch { setError("No se pudieron borrar las fotos de la nota. Inténtalo otra vez."); return; }
     const { error: e } = await supabase.from("bitacora_notas").delete().eq("id", id);
     if (e) { setError("No se pudo borrar la nota. Inténtalo otra vez."); return; }
     setBorrar(null);
@@ -132,14 +166,20 @@ export default function Bitacora() {
         {b.renglones.length > 0 && (
           <fieldset disabled={guardando} className="mt-3 space-y-4 border-y border-concrete-700 py-5">
             {b.renglones.map((r, i) => (
-              <div key={i} className="flex items-start gap-2">
-                <div className="min-w-0 flex-1"><EditorRenglon r={r} cambiar={(n) => setB((x) => ({ ...x, renglones: x.renglones.map((y, j) => (j === i ? n : y)) }))} /></div>
-                <button type="button" aria-label="Quitar renglón" onClick={() => setB((x) => ({ ...x, renglones: x.renglones.filter((_, j) => j !== i) }))}
+              <div key={r.clave ?? i} className="flex items-start gap-2">
+                <div className="min-w-0 flex-1"><EditorRenglon r={r} cambiar={(n) => setB((x) => ({ ...x, renglones: x.renglones.map((y, j) => (j === i ? n : y)) }))} />
+                  <div className="sm:pl-[11.5rem]">
+                    <FotosNota fotos={r.fotos ?? []} agregar={(id) => ponerFotos(r, (f) => [...f, id])} quitar={(id) => ponerFotos(r, (f) => f.filter((y) => y !== id))}
+                      alPreparar={(si) => setPreparando((k) => k + (si ? 1 : -1))} />
+                    {!!r.fotos?.length && !r.texto.trim() && <p className="text-sm text-concrete-300">Escribe o dicta qué muestra la foto para poder guardarla.</p>}
+                  </div>
+                </div>
+                <button type="button" aria-label="Quitar renglón" onClick={() => { void descartar(r.fotos ?? []); setB((x) => ({ ...x, renglones: x.renglones.filter((_, j) => j !== i) })); }}
                   className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-concrete-400 hover:bg-concrete-800 hover:text-red-800"><Trash2 size={16} aria-hidden /></button>
               </div>
             ))}
             <div className="flex flex-wrap items-center gap-3">
-              <button type="button" onClick={() => void guardar()} disabled={guardando || !listos.length || !b.obra.trim() || !b.fecha}
+              <button type="button" onClick={() => void guardar()} disabled={guardando || preparando > 0 || !listos.length || !b.obra.trim() || !b.fecha}
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-bronze-500 px-5 text-sm font-semibold text-white hover:bg-bronze-600 disabled:opacity-60">
                 {guardando && <Loader2 size={16} className="animate-spin" aria-hidden />} Guardar en la bitácora
               </button>
@@ -160,13 +200,13 @@ export default function Bitacora() {
                 <option value="">Todas las obras</option>{obras.map((o) => <option key={o}>{o}</option>)}
               </select>
             )}
-            <button type="button" className={sutil} disabled={!obraImpresa || !visibles.length} onClick={() => imprimir(bitacoraHtml(obraImpresa, visibles))}><Printer size={16} aria-hidden /> Imprimir</button>
+            <button type="button" className={sutil} disabled={!obraImpresa || !visibles.length} onClick={() => void imprimirBitacora()}><Printer size={16} aria-hidden /> Imprimir</button>
           </div>
         </div>
         {obras.length > 1 && !filtro && <p className="mt-2 text-sm text-concrete-300">Elige una obra para imprimir su bitácora.</p>}
         {!notas && !error && <p className="mt-4 text-sm text-concrete-300">Abriendo tu bitácora…</p>}
         {notas && !visibles.length && <p className="mt-4 text-sm text-concrete-300">Todavía no hay notas. Dicta la primera, por ejemplo: «Vaciamos las columnas del eje B. Llovió a las tres de la tarde».</p>}
-        {porFecha(visibles.slice(0, tope)).map(([f, ns]) => (
+        {porFecha(mostradas).map(([f, ns]) => (
           <div key={f} className="mt-6">
             <h3 className="font-semibold text-navy-900 first-letter:uppercase">{fechaLarga(f)}</h3>
             <ul className="mt-2 divide-y divide-concrete-700 border-t border-concrete-700">
@@ -185,10 +225,24 @@ export default function Bitacora() {
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium text-concrete-300">{TIPOS[n.tipo]}{!filtro && obras.length > 1 ? `, ${n.obra}` : ""}{n.editada_en ? " (editada)" : ""}</p>
                         <p className="whitespace-pre-wrap break-words text-concrete-100">{n.texto}</p>
+                        {!!n.fotos?.length && (
+                          <ul className="mt-2 flex flex-wrap gap-2">
+                            {n.fotos.map((f, i) => (
+                              <li key={f} className="h-24 w-24 overflow-hidden rounded-lg border border-concrete-700 bg-concrete-800">
+                                {urls[f] && (
+                                  <a href={urls[f]} target="_blank" rel="noopener noreferrer" aria-label={`Abrir la foto ${i + 1}`}>
+                                    {/* eslint-disable-next-line @next/next/no-img-element -- enlace privado que vence */}
+                                    <img src={urls[f]} width={96} height={96} loading="lazy" alt={`Foto ${i + 1}: ${n.texto.slice(0, 80)}`} className="h-full w-full object-cover" />
+                                  </a>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                       {borrar === n.id ? (
                         <div className="flex gap-2">
-                          <button type="button" autoFocus className={`${sutil} text-red-800`} onClick={() => void eliminar(n.id)}>Borrar</button>
+                          <button type="button" autoFocus className={`${sutil} text-red-800`} onClick={() => void eliminar(n)}>Borrar</button>
                           <button type="button" className={sutil} onClick={() => setBorrar(null)}>No</button>
                         </div>
                       ) : (
