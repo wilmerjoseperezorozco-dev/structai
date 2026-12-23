@@ -1808,6 +1808,11 @@
    },
    "AnomaliasResponse": {
     "properties": {
+     "evaluable": {
+      "description": "False si con tan pocos períodos el umbral es inalcanzable (#889)",
+      "title": "Evaluable",
+      "type": "boolean"
+     },
      "indices_anomalos": {
       "items": {
        "type": "integer"
@@ -1818,6 +1823,17 @@
      "kpi": {
       "title": "Kpi",
       "type": "string"
+     },
+     "nota": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nota"
      },
      "periodos_anomalos": {
       "items": {
@@ -1838,6 +1854,7 @@
      "kpi",
      "indices_anomalos",
      "periodos_anomalos",
+     "evaluable",
      "valores"
     ],
     "title": "AnomaliasResponse",
@@ -6406,7 +6423,7 @@
     "type": "object"
    },
    "CorrelacionResponse": {
-    "description": "Matriz de Pearson: cada KPI contra cpi, spi, qpi y ppi.",
+    "description": "Matriz de Pearson: cada KPI contra cpi, spi, qpi y ppi. null = no estimable (serie constante o menos de 3 pares).",
     "properties": {
      "cpi": {
       "additionalProperties": {
@@ -21297,6 +21314,7 @@
     "properties": {
      "bac": {
       "description": "Budget at Completion",
+      "exclusiveMinimum": 0.0,
       "title": "Bac",
       "type": "number"
      },
@@ -21366,7 +21384,9 @@
     "properties": {
      "anomaly_threshold": {
       "default": 2.0,
-      "description": "Umbral de z-score",
+      "description": "Umbral de z-score. Con n períodos |z| no puede pasar de (n − 1)/√n: para 2,0 hacen falta 6",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10.0,
       "title": "Anomaly Threshold",
       "type": "number"
      },
@@ -34963,6 +34983,7 @@
     "properties": {
      "ac": {
       "description": "Actual Cost — costo real acumulado",
+      "minimum": 0.0,
       "title": "Ac",
       "type": "number"
      },
@@ -34979,11 +35000,13 @@
      },
      "ev": {
       "description": "Earned Value — valor ganado acumulado",
+      "minimum": 0.0,
       "title": "Ev",
       "type": "number"
      },
      "incidents": {
       "default": 0,
+      "minimum": 0.0,
       "title": "Incidents",
       "type": "integer"
      },
@@ -34994,6 +35017,7 @@
      },
      "pv": {
       "description": "Planned Value — valor planificado acumulado",
+      "minimum": 0.0,
       "title": "Pv",
       "type": "number"
      },
@@ -35006,11 +35030,13 @@
      },
      "resources_actual": {
       "description": "Recursos realmente empleados",
+      "minimum": 0.0,
       "title": "Resources Actual",
       "type": "number"
      },
      "resources_planned": {
       "description": "Recursos planificados del período",
+      "minimum": 0.0,
       "title": "Resources Planned",
       "type": "number"
      }
@@ -35031,6 +35057,8 @@
     "description": "Cálculo de KPIs para un único snapshot, sin necesidad de historial completo.",
     "properties": {
      "bac": {
+      "description": "Presupuesto al término (> 0)",
+      "exclusiveMinimum": 0.0,
       "title": "Bac",
       "type": "number"
      },

@@ -253,3 +253,19 @@ def test_cartera_maxima_responde_rapido():
     r = calcular_escombros(req)
     assert r["mina_urbana"]["factible"]
     assert time.perf_counter() - t < 60
+
+
+def test_la_masa_repartida_suma_la_generada_990():
+    c = {**COEF, "fraccion_petreo": 0.9, "fraccion_acero": 0.02, "fraccion_resto": 0.075}
+    m = estimar(_caso(coeficientes=[c]))[0]
+    assert m.petreo_t + m.acero_t + m.resto_t == pytest.approx(m.toneladas, rel=1e-12) and m.toneladas == pytest.approx(50.0)
+
+
+def test_sin_estrategia_factible_no_hay_mas_barata_777():
+    chica = [{"id": "E", "x_km": 10, "y_km": 0, "costo_disposicion_t": 20_000, "capacidad_t": 6.0}]
+    r = calcular_escombros(_caso(escombreras=chica))                       # 50 t no caben, pero el rechazo (9 + 4 t) tampoco
+    assert r["resultados"]["comparacion"]["valor"]["mas_barata"] is None
+    media = [{**chica[0], "capacidad_t": 20.0}]
+    r = calcular_escombros(_caso(escombreras=media))                       # solo cabe el rechazo de la mina urbana
+    c = r["resultados"]["comparacion"]
+    assert not r["convencional"]["factible"] and c["valor"]["mas_barata"] == "mina urbana"
