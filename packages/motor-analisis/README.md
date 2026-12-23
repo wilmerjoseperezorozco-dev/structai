@@ -12,7 +12,7 @@ Análisis por rigidez directa de pórticos 2D (con rótulas de extremo y diagram
 | Normas y métodos | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones); Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal); NSR-10 B.2.4.2 (combinaciones gravitacionales de las cargas tributarias) |
 | Endpoints | 10 (9 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 156 funciones en 18 archivos |
+| Pruebas del paquete | 157 funciones en 19 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

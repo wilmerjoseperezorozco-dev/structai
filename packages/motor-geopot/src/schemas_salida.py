@@ -229,6 +229,8 @@ class OptimoProctor(BaseModel):
     wopt_pct: Optional[float] = Field(None, alias="wopt_%")
     rdmax_gcm3: Optional[float] = None
     metodo: Optional[str] = None
+    maximo_definido: Optional[bool] = Field(None, description="False si los puntos no encierran un máximo (#789)")
+    advertencia: Optional[str] = None
     error: Optional[str] = None
 
 
