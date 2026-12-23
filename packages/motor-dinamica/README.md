@@ -12,7 +12,7 @@ Fundamento de dinámica (#1241 F1): sistema de un grado de libertad en vibració
 | Normas y métodos | Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel, Newmark; fundamento del espectro NSR-10 A.2 y del análisis modal; NSR-10 A.2.6 (A.2.6-1 a A.2.6-6) para la comparación del espectro |
 | Endpoints | 7 (7 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 38 funciones en 3 archivos |
+| Pruebas del paquete | 42 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

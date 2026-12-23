@@ -15,9 +15,15 @@ Un método numérico no se valida comparándolo consigo mismo: dos mallas del mi
 | Pantalla de muro | Resistencia entre las secciones de diseño | 90 secciones por muro | 538 muros aprobados (el CI repite 200 intentos) | Ninguna sección excedida | Seguro | `motor-concreto/tests/test_pantalla_entre_secciones.py` |
 | Contrafuerte de muro | Presión de diseño de cada franja | Presión en 200 alturas | 400 muros con sismo | La real nunca supera la de su franja | Seguro | misma prueba |
 | Curva de interacción de columna | φMn para una carga dada | Raíz exacta de φPn(c) = Pu | 200 secciones × 25 cargas | A lo sumo +0,05 % por encima | Prácticamente nulo | `motor-concreto/tests/test_curva_exacta.py` |
+| Golpe de ariete con fricción | Carga máxima en la válvula | Malla escalonada con Runge–Kutta 4, sin características | Pérdida por fricción de 0,03 a 18 veces la sobrepresión de Joukowsky; cierre rápido y lento | Con 50 tramos quedaba hasta 7 % corto y con 10 se rompía; ahora menos de 0,3 % de la subida | Era inseguro; corregido | `motor-redes/tests/test_ariete_friccion_1357.py` |
+| Espectro, edificio y elastoplástico en el tiempo | Desplazamiento y cortante máximos | El mismo registro con 40 veces más puntos | Registros a 0,005, 0,01 y 0,02 s; T desde 1 muestra por periodo | El espectro perdía hasta 15 % del pico (0,02 s, T = 0,05 s); ahora menos de 0,1 %; edificio, menos de 0,3 % | Era inseguro; corregido | `motor-dinamica/tests/test_paso_de_tiempo_1357.py` |
+| Integración paso a paso (Newmark, diferencia central) | Desplazamiento | Vibración libre amortiguada, solución cerrada | Tn/20, Tn/40 y Tn/80, tres ciclos | Aceleración promedio: 9,9, 2,5 y 0,6 %; las otras dos: 5, 1,3 y 0,3 % | El motor informa ese mismo error en la respuesta | misma prueba |
+| P-Delta, factor 1/(1 − Q) de A.6.2 | Deriva y momento | Ecuación diferencial de la columna con carga axial, vigas rígidas | Q de 0,10 a 0,30 | En Q = 0,30: deriva −8,8 %, momento −2,8 %. En Q = 0,10 la norma no amplifica: la deriva real es 13,7 % mayor y el momento 11,4 % | Inseguro, propio del método de la norma | `motor-analisis/tests/test_p_delta_exacto_1357.py` |
 | Redes a presión | Carga y caudal | EPANET 2.2 | Dos redes, estado permanente | Carga: 0,0082 ft; caudal: 0,003 % | — | `docs/VALIDACION_REDES_EPANET_2026-11.md` |
 
 «Predice más lento» es conservador si se pregunta cuánto esperar para que el asentamiento ocurra, pero no si se pregunta cuánto se habrá asentado ya en una fecha. La diferencia con 40 celdas es menor que 2 puntos en el rango medido.
+
+P-Delta: el motor aplica la norma tal como está escrita. La diferencia sale de la curvatura de cada columna (efecto P-δ), que Q no incluye. Con vigas flexibles pesa menos. Por encima de Q = 0,30 el motor no da factor; la carga crítica exacta de ese entrepiso está en Q = 0,82.
 
 ### Taludes: factor de seguridad antes y después de la corrección
 
@@ -38,15 +44,12 @@ Se leyó contra qué comparan sus pruebas; no se volvió a medir el error en los
 | `motor-analisis`, modal y espectral | Frecuencias cerradas de edificios de cortante de uno y dos pisos |
 | `motor-analisis`, métodos clásicos y de energía | Soluciones cerradas de vigas, armaduras y pórticos |
 | `motor-deformacion`, elementos finitos | Fórmulas cerradas, integración independiente, viga sobre Winkler exacta y cargas de Euler |
-| `motor-dinamica`, integración en el tiempo y espectro | Cálculo a mano de un grado de libertad |
-| `motor-redes`, golpe de ariete | Joukowsky y onda cuadrada sin fricción, exactas; con fricción solo propiedades físicas |
 | `motor-topologia`, SIMP | Viga MBB publicada (Andreassen et al., 2011), error de 1 % o menos |
 | `motor-columnas` | Cálculo a mano y un caso publicado de madera; acero y compuestas sin caso publicado |
 | `motor-pilotes` | Cálculo a mano e integración independiente del fuste |
 
 ## Lo que falta
 
-- P-Delta y segundo orden: barrer cerca de la carga crítica, donde la amplificación decide.
-- Golpe de ariete con fricción: falta un caso numérico publicado.
-- `motor-dinamica`: medir el error según el tamaño del paso de tiempo.
+- Golpe de ariete con fricción: comparado con otro método; falta un caso medido o publicado.
+- P-Delta: medido en un entrepiso con vigas rígidas. Falta un pórtico completo con vigas flexibles.
 - `motor-taludes` no está en `master`; su validación está en pausa.
