@@ -30,6 +30,7 @@ cliente = TestClient(main.app)
 
 @pytest.fixture
 def llaves(monkeypatch):
+    monkeypatch.setattr(pagos, "COBROS_ACTIVOS", True)
     for k, v in LLAVES.items():
         monkeypatch.setenv(k, v)
 
@@ -83,6 +84,19 @@ def test_firma_de_evento_con_la_cadena_que_documenta_wompi():
     assert pagos.firma_evento_valida(evento, secreto)
     evento["data"]["transaction"]["amount_in_cents"] = 4490001
     assert not pagos.firma_evento_valida(evento, secreto)
+
+
+def test_la_pausa_es_la_misma_en_la_web_y_en_la_api():
+    ts = (RAIZ / "apps/web/src/lib/freemium.ts").read_text(encoding="utf-8")
+    assert re.search(r"COBROS_ACTIVOS: boolean = (\w+)", ts).group(1) == str(pagos.COBROS_ACTIVOS).lower()
+
+
+def test_en_pausa_no_se_crea_el_cobro_pero_el_aviso_se_aplica(llaves, sb, monkeypatch):
+    monkeypatch.setattr(pagos, "COBROS_ACTIVOS", False)
+    r = cliente.post("/pagos/checkout", json={"periodo": "mensual"})
+    assert r.status_code == 503 and "en pausa" in r.json()["detail"]
+    sb.table.return_value.insert.assert_not_called()
+    assert cliente.post("/pagos/wompi/eventos", json=aviso()).json() == {"resultado": "aplicado"}
 
 
 def test_los_precios_son_los_que_muestra_la_web():

@@ -27,6 +27,9 @@ from rate_limit import limiter
 log = logging.getLogger("structai.pagos")
 router = APIRouter(prefix="/pagos", tags=["Pagos"])
 
+# Compras en pausa por decisión de Wilmer (2026-12-23): no se crean cobros nuevos. Los avisos de Wompi se siguen aplicando, para no
+# perder un pago que ya estuviera en camino. La misma decisión que COBROS_ACTIVOS en apps/web/src/lib/freemium.ts.
+COBROS_ACTIVOS = False
 CHECKOUT = "https://checkout.wompi.co/p/"
 # Los mismos precios que muestra apps/web/src/lib/freemium.ts (test_pagos_wompi.py los compara).
 PERIODOS = {"mensual": {"centavos": 59_900 * 100, "dias": 30}, "anual": {"centavos": 599_000 * 100, "dias": 365}}
@@ -124,6 +127,8 @@ def consultar_transaccion(w: _Wompi, id_transaccion: str) -> dict:
 @limiter.limit("10/minute")
 def crear_cobro(request: Request, solicitud: SolicitudPago) -> CobroFirmado:
     usuario = get_current_user(request)
+    if not COBROS_ACTIVOS:
+        raise HTTPException(503, "Las compras del plan Pro están en pausa. No se te cobró nada.")
     w = _wompi()
     periodo = PERIODOS[solicitud.periodo]
     referencia = f"structai-{secrets.token_hex(12)}"

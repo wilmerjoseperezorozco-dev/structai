@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
 import clsx from "clsx";
-import { LINKS_WOMPI, PLANES, formatCOP } from "@/lib/freemium";
+import { COBROS_ACTIVOS, LINKS_WOMPI, PLANES, formatCOP } from "@/lib/freemium";
 import { crearCobro, type Periodo } from "@/lib/pagos-api";
 import { supabase } from "@/lib/supabase";
 
@@ -16,7 +16,36 @@ const OPCIONES: { id: Periodo; nombre: string; precio: number; nota: string }[] 
   { id: "mensual", nombre: "30 días", precio: precio_mes, nota: "Para un proyecto o una entrega" },
 ];
 
+const INCLUYE = [`${PLANES.pro.consultas_por_mes} consultas al chat normativo cada mes`, "APU sin cupo mensual, uno por uno o por lotes en Excel", "Todos los proyectos de APU que necesites"];
+
+function Incluye() {
+  return (
+    <ul className="mt-6 space-y-2.5 text-[15px]">
+      {INCLUYE.map((t) => (
+        <li key={t} className="flex gap-2.5"><Check size={18} className="mt-0.5 shrink-0 text-navy-200" aria-hidden /> {t}</li>
+      ))}
+    </ul>
+  );
+}
+
 export default function ComprarPro() {
+  return COBROS_ACTIVOS ? <Compra /> : <EnPausa />;
+}
+
+function EnPausa() {
+  return (
+    <section aria-labelledby="pro" className="rounded-2xl bg-navy-900 p-6 text-white sm:p-8">
+      <h2 id="pro" className="text-lg font-semibold">Pro</h2>
+      <p className="mt-3 text-3xl font-semibold tracking-tight">Compras en pausa</p>
+      <p className="mt-2 text-[15px] leading-relaxed text-navy-100">
+        Por ahora no estamos vendiendo Pro. El plan Gratis sigue funcionando igual. Si ya tienes Pro, lo conservas hasta su fecha.
+      </p>
+      <Incluye />
+    </section>
+  );
+}
+
+function Compra() {
   const router = useRouter();
   const [periodo, setPeriodo] = useState<Periodo>("anual");
   const [ocupado, setOcupado] = useState(false);
@@ -63,11 +92,7 @@ export default function ComprarPro() {
         </div>
       </fieldset>
 
-      <ul className="mt-6 space-y-2.5 text-[15px]">
-        {[`${PLANES.pro.consultas_por_mes} consultas al chat normativo cada mes`, "APU sin cupo mensual, uno por uno o por lotes en Excel", "Todos los proyectos de APU que necesites"].map((t) => (
-          <li key={t} className="flex gap-2.5"><Check size={18} className="mt-0.5 shrink-0 text-navy-200" aria-hidden /> {t}</li>
-        ))}
-      </ul>
+      <Incluye />
 
       <button type="button" onClick={pagar} disabled={ocupado}
         className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-bronze-500 px-4 font-semibold text-white transition hover:bg-bronze-600 disabled:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">

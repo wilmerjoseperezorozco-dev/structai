@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { COBROS_ACTIVOS } from "../src/lib/freemium";
 import { SUPABASE_FALSO } from "./constantes";
 import { expect, iniciarSesionFalsa, test } from "./soporte";
 
@@ -13,6 +14,23 @@ async function supabaseCon(page: Page, ruta: string, respuesta: () => unknown) {
     return route.fulfill({ status: esta ? 200 : 404, headers: cors, json: esta ? respuesta() : {} });
   });
 }
+
+test("con las compras en pausa no hay ningún camino para pagar", async ({ page, backend }) => {
+  test.skip(COBROS_ACTIVOS, "Las compras están activas");
+  await iniciarSesionFalsa(page);
+  await supabaseCon(page, "profiles", () => [{ email: "a@e2e.test", nombre: "Ana", plan: "free", plan_vence: null }]);
+  await page.goto("/pricing");
+  await expect(page.getByText("Compras en pausa")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Pagar/ })).toHaveCount(0);
+  expect(await page.content()).not.toContain("checkout.wompi.co");
+  await page.goto("/perfil");
+  await expect(page.getByText("Consultas este mes")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/Activa Pro/)).toHaveCount(0);
+  expect(backend.peticiones.some((r) => r.ruta === "/pagos/checkout")).toBe(false);
+});
+
+test.describe("compra activa", () => {
+test.skip(!COBROS_ACTIVOS, "Las compras están en pausa (COBROS_ACTIVOS en lib/freemium.ts)");
 
 test("comprar lleva a la página firmada de Wompi con el período elegido", async ({ page, backend }) => {
   await iniciarSesionFalsa(page);
@@ -53,6 +71,8 @@ test("quien ya no necesita pagar ve el motivo", async ({ page, backend }) => {
   await page.goto("/pricing");
   await page.getByRole("button", { name: /^Pagar/ }).click();
   await expect(page.getByText(/No necesitas pagar/)).toBeVisible();
+});
+
 });
 
 test("la vuelta del pago espera la confirmación registrada, aunque la dirección diga aprobado", async ({ page }) => {
@@ -99,5 +119,6 @@ test("un período vencido se muestra como Gratis", async ({ page }) => {
   await iniciarSesionFalsa(page);
   await supabaseCon(page, "profiles", () => [{ email: "a@e2e.test", nombre: "Ana", plan: "pro", plan_vence: "2026-01-01T00:00:00+00:00" }]);
   await page.goto("/perfil");
-  await expect(page.getByText(/^Activa Pro/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Gratis", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/^Activa Pro/)).toHaveCount(COBROS_ACTIVOS ? 1 : 0);
 });
