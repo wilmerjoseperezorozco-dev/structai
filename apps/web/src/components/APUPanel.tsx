@@ -303,8 +303,8 @@ export default function APUPanel() {
   return (
     <div className="flex flex-col gap-3 h-full overflow-y-auto px-4 py-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-concrete-300 uppercase tracking-wide flex items-center gap-2">
-          <Calculator size={14} /> Catálogo APU
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-concrete-50">
+          <Calculator size={18} aria-hidden /> Catálogo de actividades
         </h2>
         <span className="text-xs text-concrete-500">Construdata 2026 · Barranquilla</span>
       </div>
@@ -377,6 +377,11 @@ export default function APUPanel() {
       {/* Catálogo por capítulos */}
       {!loading && !errorCatalogo && (
         <>
+          {items.length === 0 && (
+            <p className="rounded-xl border border-concrete-700 px-4 py-8 text-center text-sm text-concrete-400">
+              El catálogo llegó sin actividades. Vuelve a cargar la página; si sigue vacío, escríbenos desde Ayuda.
+            </p>
+          )}
           {visibleChapters.map((cap) => (
             <div key={cap}>
               <p className="text-xs font-semibold text-brand-400 uppercase tracking-wide mb-2">

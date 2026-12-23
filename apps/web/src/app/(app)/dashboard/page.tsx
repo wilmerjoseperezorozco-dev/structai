@@ -118,12 +118,12 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-6">
+    <div className="flex flex-col gap-6 px-4 py-6 lg:px-8">
 
       {/* Saludo */}
       <div>
         <p className="text-xs text-concrete-500 mb-1">{hola}</p>
-        <h2 className="text-xl font-bold text-concrete-50">{nombre || "Ingeniero"}</h2>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-900">{nombre || "Ingeniero"}</h1>
         {plan && <p className="text-xs text-concrete-400 mt-0.5">{textoPlan(plan)}</p>}
       </div>
 

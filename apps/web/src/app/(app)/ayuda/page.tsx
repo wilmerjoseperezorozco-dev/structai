@@ -91,7 +91,7 @@ export default function AyudaPage() {
           <LifeBuoy size={26} className="text-ink-950" aria-hidden />
         </div>
         <div className="min-w-0">
-          <h1 className="text-lg font-bold text-concrete-50">Ayuda</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-900">Ayuda</h1>
           <p className="text-xs text-concrete-400">Soporte, preguntas frecuentes y reportes de resultados</p>
         </div>
       </div>

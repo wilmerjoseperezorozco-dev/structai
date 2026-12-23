@@ -101,7 +101,7 @@ export default function IntegracionesPage() {
           <Plug size={26} className="text-ink-950" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-lg font-bold text-concrete-50">Integraciones</h2>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-900">Integraciones</h1>
           <p className="text-xs text-concrete-400">Usa StructAI desde tus propias herramientas de IA</p>
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Loader2, Save, Check, ChevronDown, ChevronUp } from "lucide-react";
 import clsx from "clsx";
 import ResultView from "@/components/aquai/ResultView";
@@ -128,20 +128,17 @@ interface Resultado {
 
 export default function PanelModulos({
   modulos,
-  colores,
-  icono,
   titulo,
-  etiqueta,
+  entrada,
   tabla,
   prefijoNombre,
   limiteVisible,
   columnasExtra,
 }: {
   modulos: ModuloSpec[];
-  colores: Record<string, string>;
-  icono: ReactNode;
-  titulo: ReactNode;
-  etiqueta: string;
+  titulo: string;
+  /** Una línea: qué se resuelve en esta pantalla. */
+  entrada: string;
   tabla: string;
   prefijoNombre: string;
   limiteVisible?: number;
@@ -252,22 +249,22 @@ export default function PanelModulos({
   const resultadoVisible = resultado && resultado.moduloId === activeId && !loading ? resultado : null;
 
   return (
-    <div className="flex flex-col gap-3 h-full overflow-y-auto px-4 py-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-concrete-300 uppercase tracking-wide flex items-center gap-2">
-          {icono} {titulo}
-        </h2>
-        <span className="text-xs text-concrete-500">{etiqueta}</span>
-      </div>
+    <div className="flex w-full max-w-4xl flex-col gap-4 px-4 py-6 lg:px-8">
+      <header>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-900">{titulo}</h1>
+        <p className="mt-1 text-sm text-concrete-400">{entrada}</p>
+      </header>
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-2">
         {visibles.map((m) => (
           <button
             key={m.id}
+            type="button"
+            aria-pressed={activeId === m.id}
             onClick={() => handleSelectModule(m.id)}
             className={clsx(
-              "text-xs px-2.5 py-1 rounded-full border transition",
-              activeId === m.id ? colores[m.grupo] : "border-concrete-700 text-concrete-400 hover:border-concrete-500"
+              "min-h-10 rounded-lg border px-3 text-sm transition",
+              activeId === m.id ? "border-navy-700 bg-navy-700 font-medium text-white" : "border-concrete-700 text-concrete-300 hover:border-concrete-500 hover:text-concrete-100"
             )}
           >
             {m.label}
@@ -275,8 +272,10 @@ export default function PanelModulos({
         ))}
         {modulos.length > limite && (
           <button
+            type="button"
+            aria-expanded={mostrarTodos}
             onClick={() => setMostrarTodos((v) => !v)}
-            className="text-xs px-2.5 py-1 rounded-full border border-concrete-700 text-concrete-500 hover:text-concrete-300 flex items-center gap-1"
+            className="flex min-h-10 items-center gap-1 rounded-lg px-3 text-sm text-navy-600 hover:text-navy-900"
           >
             {mostrarTodos ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
             {mostrarTodos ? "Ver menos" : "Ver todos"}
@@ -284,12 +283,13 @@ export default function PanelModulos({
         )}
       </div>
 
-      <div className={clsx("rounded-xl border px-3 py-2", colores[active.grupo])}>
-        <p className="text-xs font-medium">{active.descripcion}</p>
-        <p className="text-[10px] mt-1 opacity-80">📐 {active.normaRef}</p>
+      <div>
+        <h2 className="text-lg font-semibold text-concrete-50">{active.label}</h2>
+        <p className="mt-0.5 text-sm text-concrete-300">{active.descripcion}</p>
+        <p className="mt-0.5 text-xs text-navy-600">{active.normaRef}</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 bg-concrete-900 border border-concrete-700 rounded-xl p-3">
+      <div className="grid grid-cols-2 gap-3 rounded-xl border border-concrete-700 bg-concrete-900 p-4">
         {active.fields
           .filter((f) => campoVisible(f, values))
           .map((f) => (
@@ -302,7 +302,7 @@ export default function PanelModulos({
       <button
         onClick={handleCalcular}
         disabled={loading}
-        className="bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-ink-950 text-sm font-medium rounded-xl py-2.5 flex items-center justify-center gap-2 transition"
+        className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-bronze-500 px-6 text-sm font-semibold text-white transition hover:bg-bronze-600 disabled:opacity-60 sm:self-start"
       >
         {loading ? <Loader2 size={16} className="animate-spin" /> : null}
         {loading ? "Calculando…" : "Calcular"}

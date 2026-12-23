@@ -395,7 +395,7 @@ const Bubble = memo(function Bubble({
             dominioLabel={msg.meta.dominio_label}
           />
           <p className="text-[11px] text-concrete-500 mt-1 px-1 tabular-nums">
-            {msg.meta.chunks_usados} fuentes consultadas · {(msg.meta.latencia_ms / 1000).toFixed(1)}s
+            {msg.meta.chunks_usados} {msg.meta.chunks_usados === 1 ? "fuente consultada" : "fuentes consultadas"} · {(msg.meta.latencia_ms / 1000).toFixed(1)}s
           </p>
           <Escuchar texto={msg.text} />
           {msg.meta.consulta_id && (
@@ -697,7 +697,7 @@ export default function Chat() {
                 ? "Sin conexión — viendo historial guardado"
                 : sinSesion
                 ? "Inicia sesión para preguntar — es gratis"
-                : "Pregunta como ingeniero civil... (Enter para enviar)"
+                : "Pregunta sobre una norma, un precio o un cálculo"
             }
             className="flex-1 bg-transparent text-sm text-concrete-100 placeholder-concrete-500 resize-none outline-none leading-relaxed"
             disabled={loading}
@@ -720,9 +720,6 @@ export default function Chat() {
             )}
           </button>
         </div>
-        <p className="text-xs text-concrete-500 mt-1.5 text-center">
-          NSR-10 · NTC · Seg. Industrial · Precios nacional (INVIAS) · Sismo en vivo (SGC)
-        </p>
       </div>
     </div>
   );
