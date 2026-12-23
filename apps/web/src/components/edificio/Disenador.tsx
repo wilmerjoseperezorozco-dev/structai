@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link2, Loader2, Minus, Plus, Printer, Search } from "lucide-react";
+import { Download, Link2, Loader2, Minus, Plus, Printer, Search } from "lucide-react";
 import clsx from "clsx";
 import { VisorEdificio } from "@/components/portada/Edificio3D";
 import type { Escena } from "@/components/portada/escena3d";
@@ -9,6 +9,7 @@ import {
   MAX_PISOS, MAX_VANOS, PLANTILLAS, aEnlace, cantidadesCompletas, deEnlace, disenar, modeloDe, zonaSismica,
   type Diseno, type Piso, type Proyecto,
 } from "@/lib/edificio-api";
+import { descargarDxf, edificioDxf } from "@/lib/edificio-dxf";
 import { imprimir, memoriaHtml } from "@/lib/memoria-html";
 
 // Diseñador de edificios (#210): el ingeniero cambia luces, pisos y secciones; el motor diseña vigas, columnas y nudos, y aquí
@@ -198,6 +199,10 @@ export default function Disenador() {
           <button type="button" className={sutil} disabled={!alDia}
             onClick={() => actual && imprimir(memoriaHtml(actual.proyecto.nombre, `${actual.proyecto.municipio}, ${actual.proyecto.departamento}`, actual.diseno, escena.current?.foto() ?? null))}>
             <Printer size={15} aria-hidden /> Imprimir memoria
+          </button>
+          <button type="button" className={sutil} disabled={!alDia || !v?.cumple || !completo} title={v && !v.cumple ? "Disponible cuando el edificio cumpla" : undefined}
+            onClick={() => modelo && actual && descargarDxf(edificioDxf(modelo, actual.proyecto.nombre, `${actual.proyecto.municipio}, ${actual.proyecto.departamento}`), actual.proyecto.nombre)}>
+            <Download size={15} aria-hidden /> Descargar DXF
           </button>
         </div>
       </header>
