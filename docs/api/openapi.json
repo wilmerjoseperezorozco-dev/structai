@@ -3014,6 +3014,21 @@
     "title": "AvanceReal",
     "type": "object"
    },
+   "AvisoRecibido": {
+    "additionalProperties": false,
+    "properties": {
+     "resultado": {
+      "description": "Qué se hizo con el aviso",
+      "title": "Resultado",
+      "type": "string"
+     }
+    },
+    "required": [
+     "resultado"
+    ],
+    "title": "AvisoRecibido",
+    "type": "object"
+   },
    "BalanceEnergia": {
     "additionalProperties": false,
     "properties": {
@@ -5369,6 +5384,45 @@
     ],
     "title": "CoagulanteType",
     "type": "string"
+   },
+   "CobroFirmado": {
+    "additionalProperties": false,
+    "properties": {
+     "dias": {
+      "description": "Días de Pro que se suman al aprobarse el pago",
+      "title": "Dias",
+      "type": "integer"
+     },
+     "es_prueba": {
+      "description": "true si las llaves son de prueba: no se cobra dinero",
+      "title": "Es Prueba",
+      "type": "boolean"
+     },
+     "monto_cop": {
+      "description": "Valor que se cobra, en pesos",
+      "title": "Monto Cop",
+      "type": "integer"
+     },
+     "referencia": {
+      "description": "Referencia del cobro en StructAI",
+      "title": "Referencia",
+      "type": "string"
+     },
+     "url": {
+      "description": "Página de pago de Wompi a la que se envía al usuario",
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url",
+     "referencia",
+     "monto_cop",
+     "dias",
+     "es_prueba"
+    ],
+    "title": "CobroFirmado",
+    "type": "object"
    },
    "CoeficientePiso": {
     "additionalProperties": false,
@@ -41269,6 +41323,25 @@
     "title": "SolicitudOrificio",
     "type": "object"
    },
+   "SolicitudPago": {
+    "additionalProperties": false,
+    "properties": {
+     "periodo": {
+      "description": "mensual = 30 días de Pro; anual = 365 días",
+      "enum": [
+       "mensual",
+       "anual"
+      ],
+      "title": "Periodo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "periodo"
+    ],
+    "title": "SolicitudPago",
+    "type": "object"
+   },
    "SolicitudPandeo": {
     "additionalProperties": false,
     "properties": {
@@ -62563,6 +62636,69 @@
     ]
    }
   },
+  "/pagos/checkout": {
+   "post": {
+    "operationId": "crear_cobro_pagos_checkout_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPago"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CobroFirmado"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Crea el cobro del plan Pro y devuelve la página de pago",
+    "tags": [
+     "Pagos"
+    ]
+   }
+  },
+  "/pagos/wompi/eventos": {
+   "post": {
+    "description": "Público porque lo llama Wompi: lo autentica la firma. Wompi reintenta si la respuesta no es 200.",
+    "operationId": "recibir_evento_pagos_wompi_eventos_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AvisoRecibido"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Recibe el aviso firmado de Wompi",
+    "tags": [
+     "Pagos"
+    ]
+   }
+  },
   "/pilotes/asentamiento": {
    "post": {
     "operationId": "endpoint_asentamiento_pilotes_asentamiento_post",
@@ -70361,6 +70497,69 @@
     "summary": "Salud",
     "tags": [
      "Diseño integral"
+    ]
+   }
+  },
+  "/v1/pagos/checkout": {
+   "post": {
+    "operationId": "crear_cobro_v1_pagos_checkout_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudPago"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CobroFirmado"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Crea el cobro del plan Pro y devuelve la página de pago",
+    "tags": [
+     "Pagos"
+    ]
+   }
+  },
+  "/v1/pagos/wompi/eventos": {
+   "post": {
+    "description": "Público porque lo llama Wompi: lo autentica la firma. Wompi reintenta si la respuesta no es 200.",
+    "operationId": "recibir_evento_v1_pagos_wompi_eventos_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AvisoRecibido"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Recibe el aviso firmado de Wompi",
+    "tags": [
+     "Pagos"
     ]
    }
   },
