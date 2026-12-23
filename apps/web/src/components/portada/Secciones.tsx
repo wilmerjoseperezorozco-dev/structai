@@ -66,6 +66,29 @@ export function SeccionDisenador() {
   );
 }
 
+// ── El método: RVI + DVT ────────────────────────────────────────────────────────────────────────────────────────
+export function SeccionMetodo() {
+  return (
+    <Seccion
+      id="titulo-metodo"
+      titulo="RVI + DVT: por qué puedes revisar cada resultado"
+      entrada="El asistente busca en las normas indexadas y cita la fuente. Si la pregunta es un cálculo que cubre un motor, la cuenta la hace el motor, y se abstiene cuando el caso cae fuera de lo que sabe resolver."
+    >
+      <dl className="grid gap-8 md:grid-cols-2">
+        <div className="border-l-2 border-navy-200 pl-5">
+          <dt className="font-display text-xl font-semibold text-navy-900">Razonamiento Verificable de Ingeniería</dt>
+          <dd className="mt-2 text-base leading-relaxed text-concrete-300">En cada cálculo de un motor: la ecuación, las unidades y los supuestos a la vista, o una abstención.</dd>
+        </div>
+        <div className="border-l-2 border-[#B4530C] pl-5">
+          <dt className="font-display text-xl font-semibold text-navy-900">Descubrimiento Verificable del Territorio</dt>
+          <dd className="mt-2 text-base leading-relaxed text-concrete-300">Hipótesis sobre suelo, agua y riesgo, registradas antes de medirlas. Solo entran al producto cuando los datos las sostienen.</dd>
+        </div>
+      </dl>
+      <p className="mt-10 font-display text-2xl text-navy-700">El lenguaje propone, la ecuación verifica, el ingeniero firma.</p>
+    </Seccion>
+  );
+}
+
 // ── De la entrada a la comprobación ─────────────────────────────────────────────────────────────────────────────
 // Los nombres de campo son los del esquema real (ResultadoVigaConcreto en docs/api/openapi.json), no una ilustración.
 const PASOS = [
