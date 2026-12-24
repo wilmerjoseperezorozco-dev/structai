@@ -2,24 +2,24 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,102 módulos, 5,526 funciones (sin pruebas).
-- Puntos de entrada: 234 endpoints y 493 pipelines fuera de línea.
-- **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 145** (18 endpoints, 127 pipelines).
+- Código analizado: 1,106 módulos, 5,546 funciones (sin pruebas).
+- Puntos de entrada: 234 endpoints y 495 pipelines fuera de línea.
+- **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 147** (18 endpoints, 129 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1504, import 547, local 849, por_nombre 201 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1512, import 550, local 852, por_nombre 204 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
 | Etiqueta | Candidatas | Qué permite |
 |---|---|---|
-| `con_efectos` | 129 | llave de idempotencia (no caché) |
+| `con_efectos` | 130 | llave de idempotencia (no caché) |
 | `con_LLM` | 8 | caché por hash de prompt + modelo + contexto, con aviso |
-| `dependiente_de_norma` | 46 | caché con la versión de la norma en la llave (#193) |
-| `dependiente_de_datos` | 130 | caché con la versión/fecha del dato (catálogo, tabla) en la llave |
+| `dependiente_de_norma` | 47 | caché con la versión de la norma en la llave (#193) |
+| `dependiente_de_datos` | 132 | caché con la versión/fecha del dato (catálogo, tabla) en la llave |
 | `pura` | 1 | caché directa |
 | `sin_clasificar` | 0 | revisar a mano |
 
-Con caché ya existente en la secuencia: 34 de 145.
+Con caché ya existente en la secuencia: 35 de 147.
 
 ## Por familia
 
@@ -28,8 +28,8 @@ Con caché ya existente en la secuencia: 34 de 145.
 | scripts/ingesta | 241 | 48 | 0 | 234 |
 | motor | 214 | 6 | 0 | 2 |
 | scripts/satelite | 73 | 25 | 0 | 69 |
-| scripts/evaluacion | 35 | 13 | 10 | 24 |
-| scripts/hidro | 26 | 8 | 0 | 24 |
+| scripts/evaluacion | 36 | 14 | 10 | 25 |
+| scripts/hidro | 27 | 9 | 0 | 24 |
 | scripts/precios | 19 | 5 | 0 | 18 |
 | scripts/inventario | 19 | 3 | 0 | 14 |
 | scripts/memorias_sinteticas | 16 | 2 | 0 | 16 |
@@ -85,7 +85,7 @@ Con caché ya existente en la secuencia: 34 de 145.
 
 ## Pipelines recurrentes candidatos (fuera de línea)
 
-127 pipelines recurrentes llegan al umbral; 165 scripts puntuales (prefijo `_`, fecha en el nombre, fix/parche/reintento) no cuentan como candidatos. Los 25 más largos:
+129 pipelines recurrentes llegan al umbral; 165 scripts puntuales (prefijo `_`, fecha en el nombre, fix/parche/reintento) no cuentan como candidatos. Los 25 más largos:
 
 | Entrada | Pasos | Etiquetas | Secuencia |
 |---|---|---|---|
@@ -101,6 +101,7 @@ Con caché ya existente en la secuencia: 34 de 145.
 | `scripts/excavacion/comparar_alternativas_sintetico.py` | 21 | con_efectos, dependiente_de_norma | factor_seguridad_requerido[motor] → angulo_maximo_con_fs[motor] → perfil_talud[motor] → costo_riesgo_geotecnico[motor] → intensidad_energetica[motor] → indice_eficiencia_geometrica[motor] → perfil_talud[motor] → … (+14) |
 | `scripts/ingesta/pot/medir_pot_barranquilla.py` | 17 | con_efectos, dependiente_de_norma, dependiente_de_datos | modelo.encode[embeddings] → ruta.write_bytes[efecto] → ruta.with_suffix().write_text[efecto] → modelo.encode[embeddings] → embed_query[cache] → search_knowledge[bd] → sb.rpc().execute[bd] → … (+10) |
 | `scripts/rag/construir_indice_local.py` | 15 | con_efectos, dependiente_de_datos | ruta.write_bytes[efecto] → ruta.with_suffix().write_text[efecto] → _cliente[red] → huella_bd[red] → ruta.write_bytes[efecto] → ruta.with_suffix().write_text[efecto] → _conteo[red] → … (+8) |
+| `scripts/evaluacion/fuzzing_contratos.py` | 13 | con_efectos, dependiente_de_norma, dependiente_de_datos | embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → … (+6) |
 | `scripts/precios/agregados_canteras.py` | 13 | con_efectos, dependiente_de_datos | httpx.Client[red] → client.get[red] → requests.get[red] → CACHE_ANM.write_text[efecto] → httpx.Client[red] → client.get[red] → httpx.Client[red] → … (+6) |
 | `scripts/ingesta/secop_sgr/perfil_secop_sgr.py` | 12 | con_efectos, dependiente_de_norma, dependiente_de_datos | embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → … (+5) |
 | `scripts/precios/geografia_precios_invias.py` | 12 | con_efectos, dependiente_de_datos | create_client[bd] → sb.table().select().range().execute[bd] → f.write_text[efecto] → sb.table().select().range().execute[bd] → f.write_text[efecto] → sb.table().select().range().execute[bd] → f.write_text[efecto] → … (+5) |
@@ -113,14 +114,13 @@ Con caché ya existente en la secuencia: 34 de 145.
 | `scripts/inventario/registro_hipotesis.py` | 9 | con_efectos, dependiente_de_norma, dependiente_de_datos | embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → … (+2) |
 | `scripts/evaluacion/ragas_precios.py` | 8 | con_efectos, con_LLM, dependiente_de_datos | buscar_precios_apu[bd] → _detectar_ubicacion_invias[bd] → sb.rpc().execute[bd] → _format_precio_context[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → df.to_csv[efecto] → … (+1) |
 | `scripts/ingesta/epc/analizar_epc.py` | 8 | con_efectos, dependiente_de_datos | w.writerow[efecto] → create_client[bd] → sb.table().select().ilike().execute[bd] → create_client[bd] → sb.table().select().range().execute[bd] → w.writerow[efecto] → w.writerows[efecto] → … (+1) |
-| `scripts/ingesta/secop_sgr/anillos_4_5.py` | 8 | con_efectos, dependiente_de_datos | httpx.Client[red] → cli.get[red] → w.writerow[efecto] → w.writerows[efecto] → marca.write_text[efecto] → w.writerow[efecto] → w.writerows[efecto] → … (+1) |
 
 | Carpeta | Pipelines candidatos | Con efectos | Con LLM |
 |---|---|---|---|
 | `scripts/ingesta` | 48 | 46 | 0 |
 | `scripts/satelite` | 25 | 25 | 0 |
-| `scripts/evaluacion` | 13 | 12 | 6 |
-| `scripts/hidro` | 8 | 8 | 0 |
+| `scripts/evaluacion` | 14 | 13 | 6 |
+| `scripts/hidro` | 9 | 8 | 0 |
 | `scripts/precios` | 5 | 5 | 0 |
 | `scripts/secop` | 4 | 4 | 0 |
 | `scripts/presupuesto` | 4 | 4 | 0 |

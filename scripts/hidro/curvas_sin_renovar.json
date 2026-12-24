@@ -1,0 +1,46 @@
+{
+ "poblacion": 935,
+ "muestra": 300,
+ "inactivas": 179,
+ "no_evaluables": {
+  "el nivel diario no reproduce el caudal": 56,
+  "pocos días recientes": 1
+ },
+ "evaluadas": 64,
+ "con_edad_minima": {
+  "2": 52,
+  "5": 36,
+  "10": 18
+ },
+ "proporcion_10": 0.28125,
+ "ic95_10": [
+  0.18593226105484584,
+  0.40134162399503504
+ ],
+ "ventana_menor_de_10_anos": 4,
+ "ultimo_dato": {
+  "2023": 10,
+  "2024": 7,
+  "2025": 4,
+  "2026": 43
+ },
+ "control": {
+  "Las Varas": {
+   "estado": "EVALUADA",
+   "edad": 6,
+   "desde": 2020,
+   "ultimo": 2026,
+   "ultimo_ano_distinto": 2019,
+   "primer_ano_leido": 2014
+  },
+  "Las Flores": {
+   "estado": "EVALUADA",
+   "edad": 4,
+   "desde": 2022,
+   "ultimo": 2026,
+   "ultimo_ano_distinto": 2021,
+   "primer_ano_leido": 2013
+  }
+ },
+ "veredicto": "CONFIRMADA"
+}

@@ -4,16 +4,16 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**108 hipótesis** · DVT: 68 · RVI: 40 · reglas de abstención: 36
+**112 hipótesis** · DVT: 69 · RVI: 43 · reglas de abstención: 36
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 47 |
+| CONFIRMADA | 49 |
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 7 |
 | EXPLORATORIA | 4 |
 | NO_CONCLUYENTE | 5 |
-| NO_CONFIRMADA | 30 |
+| NO_CONFIRMADA | 32 |
 | NO_EVALUABLE | 4 |
 | VALIDACION | 3 |
 
@@ -42,7 +42,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-324-REDIM` | RVI | Redimensionar por viento encuentra diseño en todos los que fallan | CONFIRMADA | 11/11; sobrecosto mediano +8,6 % [+1,5; +18,0] | #324 | packages/orquestador | [RESULTADOS_324_REDIMENSIONAR_VIENTO.md](../../docs/memoria_calculo/RESULTADOS_324_REDIMENSIONAR_VIENTO.md) |
 | `RVI-VIENTO-FEMA` | RVI | motor-viento B.6 frente a FEMA P-55, ejemplos 8.5 y 8.7 | VALIDACION | Pasa, con una corrección declarada del script | #292 | packages/motor-viento | [RESULTADOS_FEMA_P55.md](../../packages/motor-viento/validacion/RESULTADOS_FEMA_P55.md) |
 
-## Candidata a graduarse como motor (6)
+## Candidata a graduarse como motor (7)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -51,6 +51,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-AERO-332` | DVT | Techo aeronáutico de Barranquilla frente al POT | CONFIRMADA | Las superficies de SKBQ solo alcanzan el borde sur (221 ha, casi todo bajo la cónica); obstáculos sin poder estadístico | #332 | ADVERTIR | [RESULTADOS_TECHO_AERONAUTICO_BAQ.md](../../scripts/aeronautico/RESULTADOS_TECHO_AERONAUTICO_BAQ.md) |
 | `RVI-F2-275` | RVI | Subrogados entrenados con memorias sintéticas y guardia de reparación | CONFIRMADA | Factibilidad 0,920; costo MAPE 4,6 %; guardia 90,4 % [85,5; 93,8]; 0 diseños inseguros; ~40 veces más rápido | #275 | — | [RESULTADOS_F2_SUBROGADOS.md](../../docs/memoria_calculo/RESULTADOS_F2_SUBROGADOS.md) |
 | `RVI-TEORIA-E-642` | RVI | Teoría E: R_piso (rigidez relativa losa–muro, calculada a mano) decide el error ≥ 5 % del diafragma rígido en sistemas con muros | CONFIRMADA | Held-out nuevo (864 edificios, tw y fe nunca vistos): AUC 0,951 [0,942; 0,960]; exactitud balanceada 0,872 con R* = 0,0107; no inferior al cociente A.3.6.7.2(a) del modelo semirrígido (ΔAUC −0,008 [−0,019; +0,002]) | #642 | packages/motor-analisis/src/diafragma_r_piso.py · ADVERTIR | [RESULTADOS_TEORIA_E.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E.md) |
+| `RVI-FZ3-1509` | RVI | Una compuerta que lee el JSON Schema detiene toda solicitud incompleta o con campos desconocidos antes del motor | CONFIRMADA | 2.029 de 2.029 detenidas; 272 de 272 válidas pasan | #1509 | packages/contrato-motor/contrato_motor/compuerta.py | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
 | `RVI-352-EMB` | RVI | Embeddings sin truncar a 128 tokens recuperan mejor | CONFIRMADA | e5-small R@4 0,375 frente a 0,233; C-todo agrega 5 callejones y no es admisible | #352 | — | [RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md](../../docs/evaluacion/RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md) |
 
 ## Enseña a StructAI a decir que no (regla de abstención) (20)
@@ -97,7 +98,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (39)
+## Resultado informativo (no cambia el comportamiento) (40)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -118,6 +119,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-EN1-1479` | DVT | El Niño reduce la lluvia anual al menos 5 puntos más en la llanura costera que en la serranía cercana del Caribe | NO_CONFIRMADA | Caribe −0,5 puntos [−2,3; +1,4]; Atlántico +1,2 [−2,5; +5,0]; la sequía es pareja, cerca de −14 % en ambos terrenos | #1479 | — | [RESULTADOS_EN1_NINO_RELIEVE.md](../../docs/investigacion/RESULTADOS_EN1_NINO_RELIEVE.md) |
 | `DVT-EN17-1491` | DVT | El borde de las ciénagas se calienta al menos 1 °C cuando se secan | NO_CONFIRMADA | +0,33 °C [0,20; 0,49] en la mediana de cinco ciénagas | #1491 | — | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
 | `DVT-EN21-1488` | DVT | Perfil SWOT: desnivel del agua entre el Cauca y el San Jorge desde 2023 | DESCRIPTIVA | Cauca 8,0 m (latitud 8,17) y 6,6 m (8,25) por encima del San Jorge; 2,1 m en Achí | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
+| `DVT-EN25-1496` | DVT | Más del 10 % de las estaciones activas y evaluables publica el caudal con una curva sin cambio detectable en 10 años o más | CONFIRMADA | 18 de 64 (28 %) [19 %; 40 %]; unas 56 estaciones del país [36; 87] | #1496 | — | [RESULTADOS_CURVAS_VENCIDAS.md](../../docs/investigacion/RESULTADOS_CURVAS_VENCIDAS.md) |
 | `DVT-H3-TERMICO` | DVT | El régimen térmico (Holdridge) mejora la regionalización de caudales | NO_CONFIRMADA | No mejora fuera de muestra | — | — | [RESULTADOS_REGIMEN_TERMICO.md](../../scripts/hidro/RESULTADOS_REGIMEN_TERMICO.md) |
 | `DVT-H4A-ENSO` | DVT | Efecto de ENSO (ONI) sobre las crecientes máximas, dentro de la muestra | CONFIRMADA | 29,2 % de estaciones con efecto frente a 5 % esperado (p Holm 0,003) | — | — | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
 | `DVT-AGREGADOS-B1` | DVT | El precio de agregados se asocia con canteras ANM | NO_CONFIRMADA | Nulo en 140 provincias | — | — | [RESULTADOS_AGREGADOS_CANTERAS.md](../../scripts/precios/RESULTADOS_AGREGADOS_CANTERAS.md) |
@@ -141,7 +143,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-292W-VIENTO` | RVI | El viento B.6 no cambia el refuerzo de pórticos de zona baja con losa | CONFIRMADA | 0/86, IC95 [0; 4,3 %] | #292 | — | [RESULTADOS_292W_VIENTO_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292W_VIENTO_ZONA_BAJA.md) |
 | `RVI-CURADURIA-213` | RVI | Cuántas etiquetas hacen falta para clasificar fisuras | CONFIRMADA | Con 400 etiquetas, típicos 0,767 frente a azar 0,747: la curaduría aporta poco | #213 | — | [RESULTADO_CURADURIA.md](../../docs/forense/RESULTADO_CURADURIA.md) |
 
-## Abierta: falta evaluarla (9)
+## Abierta: falta evaluarla (11)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -154,6 +156,8 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-EN22-1488` | DVT | A igual nivel, el Cauca cambió de ancho después de 2021 (radar) | NO_CONFIRMADA | Achí +9,2 % (p de Holm 0,10); Las Varas +0,6 %; control −6,7 % | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
 | `DVT-EN23-1488` | DVT | El agua de más en el interior de La Mojana persiste al descontar la lluvia y el nivel del San Jorge | NO_CONCLUYENTE | +3,2 puntos [2,0; 4,6]; falla la rotura falsa de 2018 (−1,9) y el rango de Magangué (56 % < 80 %) | #1488 | — | [RESULTADOS_MOJANA_ATRIBUCION.md](../../docs/investigacion/RESULTADOS_MOJANA_ATRIBUCION.md) |
 | `DVT-LIT-CAUDAL` | DVT | Ecuaciones de caudal máximo de la literatura | NO_EVALUABLE | Ninguna evaluable (acceso al texto y rango de validez) | #154 | — | [RESULTADOS_LITERATURA_CAUDALES.md](../../scripts/hidro/RESULTADOS_LITERATURA_CAUDALES.md) |
+| `RVI-FZ1-1507` | RVI | Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx | NO_CONFIRMADA | 585 campos de 110 rutas aceptan true como número; un error 500 corregido; 0 fallos con datos faltantes o no finitos | #1507 | — | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
+| `RVI-FZ2-1506` | RVI | Ningún endpoint de cálculo ignora en silencio un campo desconocido | NO_CONFIRMADA | 134 niveles de 80 rutas; 108 esquemas abiertos | #1506 | — | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
 
 ## Reglas de abstención
 
