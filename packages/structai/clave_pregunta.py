@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-VERSION = 4   # subirla si cambian las reglas o el orden de la búsqueda (4: reparto y artículos fijos, #1540): lo guardado antes deja de servirse
+VERSION = 5   # subirla si cambian las reglas o el orden de la búsqueda (4: reparto y artículos fijos, #1540): lo guardado antes deja de servirse
 
 _ESPACIOS = re.compile(r"\s+")
 _PRIMERA = re.compile(r"^([¿¡\s]*)([^\W\d_]+)(?=\s)")

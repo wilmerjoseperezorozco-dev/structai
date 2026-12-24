@@ -47,9 +47,25 @@ def _formula(t: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+_SALTO = re.compile(r"\s*<br\s*/?>\s*", re.IGNORECASE)
+_SUBINDICE_PLANO = re.compile(r"https?://\S+|(?<![\w.])([A-Zfbdhρφℓ]['′]?)_([a-zí]{1,3})(?!\w|\.\w)")
+_EXTRACCION_C = ((re.compile(r"\byt f\b"), "fyt"), (re.compile(r"\byf\b"), "fy"), (re.compile(r"\bcf ?′"), "f′c"),
+                 (re.compile(r"ρA\b"), "ρℓ"), (re.compile(r"\bt ρ"), "ρt"))   # cuantías vertical y horizontal de muros
+
+
+def simbolos_de_norma(norma: str | None, texto: str | None) -> str | None:
+    """El PDF del Título C se extrajo con los subíndices delante («yf» por fy, «cf ′» por f′c)."""
+    if texto and (norma or "").startswith("NSR-10 Título C"):
+        for patron, bien in _EXTRACCION_C:
+            texto = patron.sub(bien, texto)
+    return texto
+
+
 def a_texto(respuesta: str) -> str:
-    """Solo toca lo que va entre delimitadores LaTeX. Si queda algo sin traducir, deja esa fórmula como llegó."""
+    """Fórmulas LaTeX, saltos <br> y subíndices «A_s» a texto. Si algo de una fórmula no se entiende, queda como llegó."""
     def cambiar(m: re.Match) -> str:
         t = _formula(next(g for g in m.groups() if g is not None))
         return m.group(0) if re.search(r"[\\{}]", t) else t
-    return _BLOQUE.sub(cambiar, respuesta)
+    texto = _SUBINDICE_PLANO.sub(lambda m: m.group(1) + m.group(2) if m.group(1) else m.group(0), _BLOQUE.sub(cambiar, respuesta))
+    # Dentro de una tabla Markdown un salto de línea la rompe: ahí el <br> pasa a espacio.
+    return "\n".join(_SALTO.sub(" " if x.lstrip().startswith("|") else "\n", x) for x in texto.split("\n"))

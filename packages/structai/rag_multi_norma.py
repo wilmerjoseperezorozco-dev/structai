@@ -575,16 +575,24 @@ def _con_articulos_fijos(query: str, chunks: list["ChunkResult"], top_k: int) ->
     numerales = articulos_fijos.numerales_para(query) if idx is not None else {}
     if not numerales:
         return chunks
-    fijos, con_formula = [], set()
+    fijos: dict[str, ChunkResult] = {}
+    vistos = set()
     for fila in idx.fragmentos_de_numerales(tuple(numerales)):
         c, num = _chunk_de_fila(fila), fila.metadata["numeral"]
-        c.contenido = f"[Aplica a: {numerales[num]}] {c.contenido}"
-        if num in articulos_fijos.FORMULAS and num not in con_formula:
-            con_formula.add(num)
+        vistos.add(c.identidad)
+        if num in fijos:                       # la continuación va pegada: el corte caía entre «No.» y «5»
+            fijos[num].contenido += f" {c.contenido}"
+        else:
+            c.contenido = f"[Aplica a: {numerales[num]}] {c.contenido}"
+            fijos[num] = c
+    for num, c in fijos.items():
+        if num in articulos_fijos.FORMULAS:
             c.contenido += f"\n{articulos_fijos.FORMULAS[num]}"
-        fijos.append(c)
-    vistos = {c.identidad for c in fijos}
-    return (fijos + [c for c in chunks if c.identidad not in vistos])[:max(top_k, len(fijos))]
+    resto = [c for c in chunks if c.identidad not in vistos]
+    for c in resto:                            # un artículo de cuantía de OTRO elemento también dice a cuál aplica
+        if caso := articulos_fijos.caso_de(c.contenido):
+            c.contenido = f"[Aplica a: {caso}] {c.contenido}"
+    return (list(fijos.values()) + resto)[:max(top_k, len(fijos))]
 
 
 def _rerank_chunks(query: str, chunks: list["ChunkResult"], top_k: int) -> list["ChunkResult"]:
@@ -1963,7 +1971,8 @@ def estado_indice_local() -> dict:
 
 def _chunk_de_fila(r) -> "ChunkResult":
     meta = r.metadata or {}
-    return ChunkResult(chunk_id=r.chunk_id, norma=r.norma, seccion=r.seccion, contenido=r.contenido, score=r.score,
+    return ChunkResult(chunk_id=r.chunk_id, norma=r.norma, seccion=r.seccion,
+                       contenido=formulas_texto.simbolos_de_norma(r.norma, r.contenido), score=r.score,
                        estado_vigencia=meta.get("estado_vigencia"), derogada_por=meta.get("derogada_por"),
                        alcance_derogacion=meta.get("alcance_derogacion"))
 
@@ -2285,7 +2294,8 @@ def _generar_respuesta(contexto: str, question: str, system_prompt: Optional[str
         {"role": "user", "content": f"CONTEXTO NORMATIVO:\n{contexto}\n\nPREGUNTA: {question}"}
     ]
     respuesta = _quitar_aviso_vigencia_sin_respaldo(_llamar_llm_con_respaldo(messages, max_tokens_groq=MAX_TOKENS_RESPUESTA), contexto)
-    return formulas_texto.a_texto(_quitar_titulo_inventado(respuesta))
+    respuesta = formulas_texto.a_texto(_quitar_titulo_inventado(respuesta))
+    return articulos_fijos.completar(question, respuesta) if "[Aplica a: " in contexto else respuesta
 
 
 # Aviso de vigencia que _format_chunk_context() pone bajo el encabezado de un fragmento no vigente
