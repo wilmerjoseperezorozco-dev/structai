@@ -31,7 +31,7 @@ class RevisionInvocacion(BaseModel):
     asumidos: list[Asumido]
 
 
-Hallazgos = tuple[list[str], list[str], list[str], list[Asumido]]  # faltantes, desconocidos, tipo inválido, asumidos
+Hallazgos = tuple[list[str], list[str], list[tuple[str, Any]], list[Asumido]]  # faltantes, desconocidos, tipo inválido (ruta, valor), asumidos
 
 
 def _resolver(s: Mapping[str, Any], comp: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -66,11 +66,12 @@ def _une(partes: list[Hallazgos]) -> Hallazgos:
 def _revisar(s: Mapping[str, Any], v: Any, comp: Mapping[str, Any], ruta: str) -> Hallazgos:
     s = _resolver(s, comp)
     for k in ("anyOf", "oneOf"):
-        if k in s:  # la variante con menos problemas; un tipo que no encaja pesa más que un campo que falta
+        if k in s:  # primero que sea de la misma clase (objeto, lista, número); luego, la variante con menos problemas en total
             ramas = [_revisar(o, v, comp, ruta) for o in s[k]]
-            return min(ramas, key=lambda h: (len(h[2]), len(h[0]) + len(h[1])))
+            propio = ruta or "(cuerpo)"
+            return min(ramas, key=lambda h: (any(r == propio for r, _ in h[2]), len(h[0]) + len(h[1]) + len(h[2])))
     if not _tipo_ok(s, v):
-        return [], [], [ruta or "(cuerpo)"], []
+        return [], [], [(ruta or "(cuerpo)", v)], []
     if isinstance(v, Mapping):
         props, extra = s.get("properties", {}), s.get("additionalProperties")
         pre = f"{ruta}." if ruta else ""
@@ -94,4 +95,9 @@ def revisar_invocacion(esquema: Mapping[str, Any], argumentos: Any, componentes:
     """¿Se puede llamar al motor con estos argumentos? `componentes` son los `components.schemas` del OpenAPI (o `$defs`)."""
     faltan, sobran, tipo, asumidos = _revisar(esquema, argumentos, componentes or esquema.get("$defs", {}), "")
     estado = "RECHAZADA" if sobran or tipo else "FALTAN_DATOS" if faltan else "LISTA"
-    return RevisionInvocacion(estado=estado, faltantes=faltan, desconocidos=sobran, tipo_invalido=tipo, asumidos=asumidos)
+    return RevisionInvocacion(estado=estado, faltantes=faltan, desconocidos=sobran, tipo_invalido=[r for r, _ in tipo], asumidos=asumidos)
+
+
+def booleanos_fuera_de_lugar(esquema: Mapping[str, Any], argumentos: Any, componentes: Mapping[str, Any] | None = None) -> list[str]:
+    """Rutas donde viene `true` o `false` y el contrato pide otra cosa. Pydantic los convertiría en 1 y 0 (#1507)."""
+    return [r for r, v in _revisar(esquema, argumentos, componentes or esquema.get("$defs", {}), "")[2] if isinstance(v, bool)]

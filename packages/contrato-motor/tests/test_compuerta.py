@@ -8,7 +8,7 @@ import pytest
 from pydantic import BaseModel, Field
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from contrato_motor.compuerta import revisar_invocacion  # noqa: E402
+from contrato_motor.compuerta import booleanos_fuera_de_lugar, revisar_invocacion  # noqa: E402
 
 
 class Capa(BaseModel):
@@ -58,3 +58,12 @@ def test_opcional_nulo_y_union():
 @pytest.mark.parametrize("cuerpo", [None, [], "x", 3])
 def test_el_cuerpo_tiene_que_ser_un_objeto(cuerpo):
     assert revisar_invocacion(ESQUEMA, cuerpo).estado == "RECHAZADA"
+
+
+def test_en_una_union_elige_la_variante_parecida_aunque_un_dato_sea_del_tipo_equivocado():
+    """La otra variante no tiene error de tipo, pero le faltan y le sobran campos: escogerla escondía el booleano (#1507)."""
+    tabla = {"type": "object", "properties": {"componente": {"type": "string"}, "espesor_mm": {"type": "number"}}, "required": ["componente"], "additionalProperties": False}
+    otra = {"type": "object", "properties": {"carga": {"type": "number"}, "fuente": {"type": "string"}}, "required": ["carga", "fuente"], "additionalProperties": False}
+    e = {"anyOf": [tabla, otra]}
+    assert booleanos_fuera_de_lugar(e, {"componente": "relleno", "espesor_mm": True}) == ["espesor_mm"]
+    assert booleanos_fuera_de_lugar(e, {"componente": "relleno", "espesor_mm": 40}) == []
