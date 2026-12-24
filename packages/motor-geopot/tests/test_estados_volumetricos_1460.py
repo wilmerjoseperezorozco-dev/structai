@@ -118,6 +118,17 @@ def test_rechaza_densidad_sobre_la_saturacion():
         _correr(**base, banco=dict(seca_gcm3=2.71))
 
 
+def test_grado_de_saturacion():
+    """γd = 1,60, w = 20 %, Gs = 2,70: e = 0,6875 y S = 0,20·2,70/0,6875 = 78,5 %. En la densidad de saturación, S = 100 %."""
+    base = dict(volumen_m3=10, estado="banco", suelto=dict(seca_gcm3=1.2))
+    r = _correr(**base, banco=dict(seca_gcm3=1.60, humedad_pct=20), gs=2.70)
+    assert _v(r, "banco").saturacion_pct == pytest.approx(78.545, abs=0.001)
+    assert _v(r, "suelto").saturacion_pct is None                                       # sin humedad
+    assert _v(_correr(**base, banco=dict(seca_gcm3=1.60, humedad_pct=20)), "banco").saturacion_pct is None   # sin Gs
+    tope = _correr(**base, banco=dict(seca_gcm3=densidad_seca_saturacion(2.70, 20), humedad_pct=20), gs=2.70)
+    assert _v(tope, "banco").saturacion_pct == pytest.approx(100)
+
+
 @pytest.mark.parametrize("malo", [
     dict(estado="banco", suelto=dict(seca_gcm3=1.2), compactado=dict(seca_gcm3=1.8)),            # sin el estado medido
     dict(estado="banco", banco=dict(seca_gcm3=1.6)),                                              # sin otro estado

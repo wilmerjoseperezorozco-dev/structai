@@ -66,7 +66,7 @@ class SolicitudEstadosVolumetricos(_Entrada):
     compactado: Optional[DensidadEstado] = Field(None, description="Relleno medido en campo")
     compactado_proctor: Optional[CompactadoPorProctor] = Field(None, description="Relleno según la especificación")
     gs: Optional[float] = Field(None, ge=2, le=5, allow_inf_nan=False,
-                                description="Gravedad específica de los sólidos; con ella se descartan densidades imposibles")
+                                description="Gravedad específica de los sólidos: da el grado de saturación y descarta densidades imposibles")
 
     @model_validator(mode="after")
     def _datos_suficientes(self):
@@ -85,6 +85,14 @@ class SolicitudEstadosVolumetricos(_Entrada):
 def densidad_seca_saturacion(gs: float, humedad_pct: float) -> float:
     """Densidad seca con todos los vacíos llenos de agua: ninguna muestra puede superarla a esa humedad."""
     return gs * RHO_AGUA / (1 + humedad_pct / 100 * gs)
+
+
+def _saturacion_pct(gs: Optional[float], seca: float, humedad_pct: Optional[float]) -> Optional[float]:
+    """S = w·Gs/e, con e = Gs·ρw/γd − 1."""
+    if gs is None or humedad_pct is None:
+        return None
+    e = gs * RHO_AGUA / seca - 1
+    return humedad_pct * gs / e if e > 0 else None
 
 
 def _cv(partes: list[tuple[Optional[float], float]]) -> Optional[float]:
@@ -143,7 +151,8 @@ def estados_volumetricos(s: SolicitudEstadosVolumetricos) -> sal.ResultadoEstado
                 k = math.exp(Z_80 * math.hypot(cv, cv0))
                 rango = sal.RangoVolumen(minimo_m3=v / k, maximo_m3=v * k)
         estados.append(sal.EstadoVolumetrico(estado=e, volumen_m3=v, densidad_seca_gcm3=seca, humedad_pct=w,
-                                             masa_humeda_t=None if w is None else masa * (1 + w / 100), rango_80=rango))
+                                             masa_humeda_t=None if w is None else masa * (1 + w / 100),
+                                             saturacion_pct=_saturacion_pct(s.gs, seca, w), rango_80=rango))
 
     adv, exp = [], _factor(d, "banco", "suelto")
     faltan = [e for e in _ORDEN if e not in d]
@@ -182,6 +191,6 @@ def estados_volumetricos(s: SolicitudEstadosVolumetricos) -> sal.ResultadoEstado
             estado_medido=s.estado, masa_seca_t=masa, estados=estados, estados_sin_densidad=faltan,
             expansion_banco_a_suelto_pct=None if exp is None else 100 * (exp - 1),
             banco_por_m3_compactado=banco_comp, suelto_por_m3_compactado=_factor(d, "compactado", "suelto")),
-        unidad_si="m³", ecuacion="V_destino = V_origen·γd_origen/γd_destino; γd = γ/(1 + w); γd_compactado = GC·γd_máx",
+        unidad_si="m³", ecuacion="V_destino = V_origen·γd_origen/γd_destino; γd = γ/(1 + w); γd_compactado = GC·γd_máx; S = w·Gs/(Gs·ρw/γd − 1)",
         referencia_normativa="Conservación de la masa seca; ensayos INV E-141, E-142, E-143, E-161 y E-162 (2012)",
         supuestos=sup, en_borde_dominio=denso or bool(p and p.grado_compactacion_pct > 100), advertencias=adv)

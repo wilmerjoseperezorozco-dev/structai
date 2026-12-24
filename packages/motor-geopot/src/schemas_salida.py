@@ -473,6 +473,7 @@ class EstadoVolumetrico(_ValorCorte):
     densidad_seca_gcm3: float
     humedad_pct: Optional[float] = None
     masa_humeda_t: Optional[float] = Field(None, description="Masa con agua (t); solo si se dio la humedad del estado")
+    saturacion_pct: Optional[float] = Field(None, description="Vacíos ocupados por agua (%); exige Gs y la humedad del estado")
     rango_80: Optional[RangoVolumen] = Field(None, description="Intervalo central del 80 %; exige las desviaciones estándar")
 
 
