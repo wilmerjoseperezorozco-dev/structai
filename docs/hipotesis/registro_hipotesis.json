@@ -2055,6 +2055,78 @@
    "motor": null,
    "regla": null,
    "nota": "El salto empieza al día siguiente de la rotura en ambas estaciones (exploratorio)."
+  },
+  {
+   "id": "DVT-EN17-1491",
+   "titulo": "El borde de las ciénagas se calienta al menos 1 °C cuando se secan",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1491,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_SATELITE_2026-12.md",
+    "scripts/satelite/mojana_satelite_analisis.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "+0,33 °C [0,20; 0,49] en la mediana de cinco ciénagas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Temperatura de superficie, no del aire; el lecho seco no se midió."
+  },
+  {
+   "id": "DVT-EN19-1488",
+   "titulo": "A igual nivel, el Cauca cambió de ancho después de 2021 (imágenes ópticas)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_SATELITE_2026-12.md",
+    "scripts/satelite/mojana_satelite_analisis.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "Las Varas: 2 escenas antes y 0 después; Achí: 7 y 8",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Nubosidad. El ancho no mide el fondo sumergido."
+  },
+  {
+   "id": "DVT-EN20-1488",
+   "titulo": "Con el boquete abierto hay más agua en el interior de La Mojana y menos junto a Achí y Guaranda, a igual río aguas arriba",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_SATELITE_2026-12.md",
+    "scripts/satelite/mojana_satelite_analisis.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "Interior +3,9 puntos [3,0; 4,9]; Achí +0,2 y Guaranda 0,0, sin cambio visible",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Sin control del San Jorge ni de la lluvia local; el radar no ve agua bajo vegetación ni entre casas."
+  },
+  {
+   "id": "DVT-EN22-1488",
+   "titulo": "A igual nivel, el Cauca cambió de ancho después de 2021 (radar)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_SATELITE_2026-12.md",
+    "scripts/satelite/mojana_satelite_analisis.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Achí +9,2 % (p de Holm 0,10); Las Varas +0,6 %; control −6,7 %",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "El radar ve la mitad del ancho óptico: medida débil."
   }
  ],
  "fuentes_sin_hipotesis": {}

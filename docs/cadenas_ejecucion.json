@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1098,
- "funciones": 5496,
+ "modulos": 1101,
+ "funciones": 5522,
  "resolucion": {
-  "externo": 1502,
+  "externo": 1504,
   "import": 547,
   "local": 849,
   "por_nombre": 201
@@ -42323,6 +42323,56 @@
      ],
      "via": "externo",
      "linea": "scripts/satelite/inventario_arroyos_atlantico.py:157",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/satelite/mojana_satelite_analisis.py",
+   "clase": "pipeline",
+   "familia": "scripts/satelite",
+   "funcion": "scripts/satelite/mojana_satelite_analisis.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/satelite/mojana_satelite_analisis.py:221",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/satelite/mojana_satelite_exploratorio.py",
+   "clase": "pipeline",
+   "familia": "scripts/satelite",
+   "funcion": "scripts/satelite/mojana_satelite_exploratorio.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/satelite/mojana_satelite_exploratorio.py:65",
      "norma": false
     }
    ]

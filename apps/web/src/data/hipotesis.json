@@ -1,20 +1,52 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-23",
- "total": 102,
+ "total": 106,
  "confirmadas": 47,
- "adversas": 35,
+ "adversas": 37,
  "por_veredicto": {
   "CONFIRMADA": 47,
-  "NO_CONFIRMADA": 28,
+  "NO_CONFIRMADA": 30,
   "DESCRIPTIVA": 7,
   "EN_CONTRA": 7,
+  "EXPLORATORIA": 4,
   "NO_CONCLUYENTE": 4,
-  "EXPLORATORIA": 3,
-  "NO_EVALUABLE": 3,
+  "NO_EVALUABLE": 4,
   "VALIDACION": 3
  },
  "ultimas": [
+  {
+   "id": "DVT-EN22-1488",
+   "titulo": "A igual nivel, el Cauca cambió de ancho después de 2021 (radar)",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "hidrologia",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
+  },
+  {
+   "id": "DVT-EN20-1488",
+   "titulo": "Con el boquete abierto hay más agua en el interior de La Mojana y menos junto a Achí y Guaranda, a igual río aguas arriba",
+   "veredicto": "EXPLORATORIA",
+   "dominio": "hidrologia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
+  },
+  {
+   "id": "DVT-EN19-1488",
+   "titulo": "A igual nivel, el Cauca cambió de ancho después de 2021 (imágenes ópticas)",
+   "veredicto": "NO_EVALUABLE",
+   "dominio": "hidrologia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
+  },
+  {
+   "id": "DVT-EN17-1491",
+   "titulo": "El borde de las ciénagas se calienta al menos 1 °C cuando se secan",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "hidrologia",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1491"
+  },
   {
    "id": "DVT-EN13-1488",
    "titulo": "Con el río alto, el boquete de Caregato mantiene el nivel al menos 0,10 m más bajo en Las Varas y Achí",
@@ -30,38 +62,6 @@
    "dominio": "hidrologia",
    "adversa": false,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
-  },
-  {
-   "id": "DVT-EN11-1488",
-   "titulo": "El lecho del Cauca subió aguas abajo de Caregato: para el mismo caudal, el nivel en Las Varas es al menos 0,25 m mayor",
-   "veredicto": "NO_EVALUABLE",
-   "dominio": "hidrologia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
-  },
-  {
-   "id": "DVT-EN1-1479",
-   "titulo": "El Niño reduce la lluvia anual al menos 5 puntos más en la llanura costera que en la serranía cercana del Caribe",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "hidrologia",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1479"
-  },
-  {
-   "id": "DVT-TAMIZ-2026-12-23",
-   "titulo": "Suelos, vivienda y Aa frente a la composición municipal de emergencias",
-   "veredicto": "EXPLORATORIA",
-   "dominio": "amenaza",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1459"
-  },
-  {
-   "id": "RVI-T0-1459",
-   "titulo": "El factor típico por clase sobrestima el banco necesario, y la curva de saturación se traslada mejor que la recta con la humedad",
-   "veredicto": "EXPLORATORIA",
-   "dominio": "geotecnia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1459"
   }
  ]
 }
