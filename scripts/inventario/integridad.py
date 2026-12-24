@@ -52,6 +52,8 @@ PAQUETES_SIN_API_A_PROPOSITO = {
     "shared-types": "tipos TypeScript generados del contrato",
     "bim-intelligence": "servidor MCP local de desarrollo (Qdrant, vigilante de archivos); no atiende al API. "
                         "Su extractor IFC se evalúa aparte para BIM (#934)",
+    "lectura-archivos": "lectores de SPT y DXF en validación (#1517); se conectan al expediente en la etapa C3. "
+                        "Al conectarlos hay que quitar esta línea",
 }
 # Rutas que existen pero no salen en el OpenAPI, con su motivo. Agregar aquí exige justificarlo en el PR.
 RUTAS_FUERA_DE_OPENAPI = {

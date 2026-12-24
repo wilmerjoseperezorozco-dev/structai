@@ -22,6 +22,7 @@ updates:
       - /packages/contrato-motor
       - /packages/dag-proyecto
       - /packages/eval-stats
+      - /packages/lectura-archivos
       - /packages/motor-acero-frio
       - /packages/motor-analisis
       - /packages/motor-apu
