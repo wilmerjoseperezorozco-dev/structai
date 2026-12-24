@@ -217,6 +217,9 @@ def avaluo(req: SolicitudAvaluo) -> ResultadoAvaluo:
         "puede tomarlos así; si no, van como cargas lineales o concentradas.",
         "Las combinaciones son por m² con L₀ sin reducir (B.2.4); la reducción por área es por elemento.",
     ]
+    if req.reduccion is not None and req.reduccion.pisos_soportados > 1:
+        supuestos.append(f"Aᵢ = {req.reduccion.area_influencia_m2:g} m² se toma como la suma de los {req.reduccion.pisos_soportados} "
+                         "pisos soportados (B.4.5.1.2); el motor no la multiplica.")
     if declaradas:
         avisos.append(f"{len(declaradas)} partida(s) usan valores declarados fuera de las tablas: verifique su fuente.")
     return ResultadoAvaluo(

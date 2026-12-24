@@ -5,7 +5,7 @@ __init__.py; apps/api/tests/test_router_geopot_salida.py verifica que no se pier
 """
 from __future__ import annotations
 from datetime import date
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 _DESC_CAPACIDAD = ("Capacidad de disipación del sistema (#1008). DMO/DES → f'c ≥ 21 MPa (C.21.1.4.2); DMI → 17 MPa "
@@ -99,10 +99,17 @@ class ProctorRequest(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
     id_muestra: str
     tipo: str = Field(default="MODIFICADO", description="ESTANDAR | MODIFICADO")
-    puntos: list[tuple[float, float]] = Field(..., max_length=100, description="[(humedad_%, densidad_seca_g_cm3), ...], mínimo 3 puntos")
+    # Sin cotas, un punto de 1e308 daba 500 en el ajuste cuadrático
+    puntos: list[tuple[Annotated[float, Field(ge=0, le=500)], Annotated[float, Field(gt=0, le=5)]]] = Field(..., min_length=3, max_length=100, description="[(humedad_%, densidad_seca_g_cm3), ...], mínimo 3 puntos")
     densidad_campo_gcm3: Optional[float] = Field(None, description="Si se provee, verifica compactación de campo")
     porcentaje_minimo: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False, description=(
         "Grado de compactación que exige la especificación del proyecto (%). Sin él se informa el porcentaje, sin veredicto (#1460)"))
+
+    @model_validator(mode="after")
+    def _humedades_distintas(self) -> "ProctorRequest":
+        if len({w for w, _ in self.puntos}) < 3:
+            raise ValueError("puntos: hacen falta al menos 3 humedades distintas para ajustar la curva")
+        return self
 
 
 class CBRRequest(BaseModel):
@@ -118,13 +125,11 @@ class CBRRequest(BaseModel):
     carga_508_repeticion_kN: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description=(
         "Ensayo repetido: carga a 5,08 mm [kN]; con la de 2,54 mm decide si se adopta el CBR a 5,08 mm (#791)"))
 
-    esal_millones: Optional[float] = Field(None, description="Si se provee, estima espesor de pavimento AASHTO 93")
-
 
 class GranulometriaRequest(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
     id_muestra: str
-    tamices: list[tuple[float, float]] = Field(..., max_length=100, description="[(abertura_mm, %_que_pasa), ...]")
+    tamices: list[tuple[Annotated[float, Field(gt=0, le=1000)], Annotated[float, Field(ge=0, le=100)]]] = Field(..., min_length=2, max_length=100, description="[(abertura_mm, %_que_pasa), ...]")
 
 
 class AgregadoGruesoRequest(BaseModel):

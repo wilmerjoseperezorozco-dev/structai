@@ -319,7 +319,7 @@
   {"ip": 18, "ll": 42, "pasa_200_pct": 65}
 ],
 "/geopot/laboratorio/suelos/cbr": [
-  {"carga_254_kN": 5.2, "carga_508_kN": 7.8, "densidad_seca": 1.9, "esal_millones": 5.0, "humedad_pct": 11.5, "id_muestra": "CBR-01"}
+  {"carga_254_kN": 5.2, "carga_508_kN": 7.8, "densidad_seca": 1.9, "humedad_pct": 11.5, "id_muestra": "CBR-01"}
 ],
 "/geopot/laboratorio/suelos/consolidacion": [
   {"e0": 1.0, "escalones_tiempo": [{"altura_drenaje_mm": 10.0, "lecturas": [{"deformacion_mm": 0.0, "t_min": 0}, {"deformacion_mm": 0.11283791670955114, "t_min": 0.1}, {"deformacion_mm": 0.17841241161527707, "t_min": 0.25}, {"deformacion_mm": 0.2523132522020134, "t_min": 0.5}, {"deformacion_mm": 0.3568248106544549, "t_min": 1}, {"deformacion_mm": 0.5045824615202049, "t_min": 2}, {"deformacion_mm": 0.709644260723654, "t_min": 4}, {"deformacion_mm": 0.9530262301119139, "t_min": 8}, {"deformacion_mm": 1.125570741314229, "t_min": 15}, {"deformacion_mm": 1.1943047092630723, "t_min": 30}, {"deformacion_mm": 1.1999666527280992, "t_min": 60}, {"deformacion_mm": 1.1999999988567291, "t_min": 120}, {"deformacion_mm": 1.2, "t_min": 240}, {"deformacion_mm": 1.2, "t_min": 480}, {"deformacion_mm": 1.2, "t_min": 1440}], "sigma_v_kpa": 600}], "id_muestra": "OED-1", "puntos": [{"e": 1.0, "sigma_v_kpa": 25}, {"e": 0.9879588001734407, "sigma_v_kpa": 50}, {"e": 0.9759176003468815, "sigma_v_kpa": 100}, {"e": 0.9688739499846543, "sigma_v_kpa": 150}, {"e": 0.8484619517190618, "sigma_v_kpa": 300}, {"e": 0.7280499534534692, "sigma_v_kpa": 600}, {"e": 0.6076379551878768, "sigma_v_kpa": 1200}, {"e": 0.4872259569222843, "sigma_v_kpa": 2400}, {"e": 0.5172259569222843, "rama": "descarga", "sigma_v_kpa": 600}], "sigma_v0_kpa": 75}

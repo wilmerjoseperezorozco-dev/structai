@@ -252,14 +252,6 @@ class ProctorResponse(BaseModel):
     verificacion_campo: Optional[VerificacionCampo] = None
 
 
-class PavimentoReferencial(BaseModel):
-    cbr_diseno_pct: float
-    Mr_MPa: float
-    SN_estimado: float
-    espesor_base_cm_ref: float
-    nota: str
-
-
 class CBRResponse(BaseModel):
     id: str
     cbr_254_pct: float = Field(..., alias="cbr_2.54mm_%")
@@ -273,7 +265,6 @@ class CBRResponse(BaseModel):
     densidad_seca: float
     humedad_pct: float = Field(..., alias="humedad_%")
     condicion: str
-    pavimento: Optional[PavimentoReferencial] = None
 
 
 class GranulometriaResponse(BaseModel):

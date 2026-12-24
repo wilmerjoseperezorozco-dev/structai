@@ -9,7 +9,7 @@ from enum import Enum
 from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .schemas import VerificacionNormativa
+from .schemas import EntradaSinBooleanos, VerificacionNormativa
 
 
 # ─── Enumeraciones ────────────────────────────────────────────────────────────
@@ -37,7 +37,7 @@ class TipoFluidoBombeo(str, Enum):
 
 # ─── Manning ──────────────────────────────────────────────────────────────────
 
-class ManningRequest(BaseModel):
+class ManningRequest(EntradaSinBooleanos):
     model_config = ConfigDict(allow_inf_nan=False)
     caudal_diseno_ls: float     = Field(..., gt=0, strict=True, allow_inf_nan=False, description="Caudal de diseño (L/s)")
     pendiente_m_m: float        = Field(..., gt=0, le=0.30, strict=True, allow_inf_nan=False,
@@ -83,7 +83,7 @@ class ManningResponse(BaseModel):
 
 # ─── Golpe de ariete ──────────────────────────────────────────────────────────
 
-class ArieteRequest(BaseModel):
+class ArieteRequest(EntradaSinBooleanos):
     model_config = ConfigDict(allow_inf_nan=False)
     caudal_ls: float            = Field(..., gt=0, description="Caudal circulante (L/s)")
     diametro_interno_mm: float  = Field(..., gt=0, description="Diámetro interno de la tubería (mm)")
@@ -134,7 +134,7 @@ class ArieteResponse(BaseModel):
 
 # ─── Estación de bombeo ───────────────────────────────────────────────────────
 
-class BombeoRequest(BaseModel):
+class BombeoRequest(EntradaSinBooleanos):
     model_config = ConfigDict(allow_inf_nan=False)
     caudal_diseno_ls: float     = Field(..., gt=0)
     altura_geometrica_m: float  = Field(..., description="Hg — diferencia de cotas succión-descarga (m)")

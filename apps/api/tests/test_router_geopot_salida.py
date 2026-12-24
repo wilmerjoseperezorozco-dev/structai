@@ -2,8 +2,7 @@
 
 Un `response_model` de FastAPI descarta en silencio los campos que no declara, y con campos opcionales puede agregar
 `null` donde antes no había clave. Por eso cada endpoint se llama con entradas que recorren sus variantes de salida
-(municipio o departamento, suelo grueso o fino, Proctor con y sin verificación de campo o con muy pocos puntos, CBR con y
-sin pavimento, concreto con cilindros de 28 días o con proyección) y su respuesta se compara con la salida cruda de la
+(municipio o departamento, suelo grueso o fino, Proctor con y sin verificación de campo, concreto con cilindros de 28 días o con proyección) y su respuesta se compara con la salida cruda de la
 función del motor. Deben ser idénticas, salvo `fecha_informe`, que es la hora de cada llamada.
 """
 import json
@@ -58,10 +57,9 @@ CASOS = [
         dict(id_muestra="M-01", tipo="MODIFICADO", puntos=PUNTOS, densidad_campo_gcm3=1.95),
         dict(id_muestra="M-02", tipo="ESTANDAR", puntos=PUNTOS[:3], densidad_campo_gcm3=1.70, porcentaje_minimo=98.0),
         dict(id_muestra="M-03", puntos=PUNTOS),
-        dict(id_muestra="M-04", puntos=PUNTOS[:2], densidad_campo_gcm3=1.9),
     ]),
     ("laboratorio/suelos/cbr", mg.analizar_cbr, mg.CBRRequest, [
-        dict(id_muestra="CBR-01", carga_254_kN=5.2, carga_508_kN=7.8, densidad_seca=1.90, humedad_pct=11.5, esal_millones=5.0),
+        dict(id_muestra="CBR-01", carga_254_kN=5.2, carga_508_kN=7.8, densidad_seca=1.90, humedad_pct=11.5),
         dict(id_muestra="CBR-02", carga_254_kN=0.5, carga_508_kN=0.6, densidad_seca=1.6, humedad_pct=20),
     ]),
     ("laboratorio/suelos/granulometria", mg.analizar_granulometria, mg.GranulometriaRequest, [
@@ -133,8 +131,6 @@ def test_los_casos_recorren_las_variantes_de_salida():
     proctor = salidas("laboratorio/suelos/proctor")
     assert any("verificacion_campo" not in x for x in proctor)
     assert any(x.get("verificacion_campo", {}).get("cumple") is False for x in proctor)
-    assert any("error" in x["optimo"] for x in proctor)
-    assert {"pavimento" in x for x in salidas("laboratorio/suelos/cbr")} == {True, False}
     concreto = salidas("laboratorio/concreto")
     assert any(x["conformidad"]["proyeccion_28d"] for x in concreto)
     assert any(x["conformidad"]["fallas"] for x in concreto)

@@ -414,25 +414,6 @@ class EnsayoCBR:
         if cbr < 30:  return "S4 — SUBRASANTE MUY BUENA"
         return "S5 — SUBRASANTE EXCELENTE"
 
-    def espesor_pavimento_cm(self, esal_millones: float) -> dict:
-        """
-        Estimación simplificada de espesores por método AASHTO 93.
-        Solo referencial — diseño final requiere análisis completo.
-        """
-        cbr = self.cbr_diseno
-        mr_mpa = round(10.33 * (cbr ** 0.65), 1)   # Correlación Mr = 10.33*CBR^0.65 (AASHTO)
-
-        # Número estructural simplificado
-        sn_requerido = 0.38 * (esal_millones ** 0.2) * (1 / (cbr ** 0.2))
-
-        return {
-            "cbr_diseno_pct": cbr,
-            "Mr_MPa": mr_mpa,
-            "SN_estimado": round(sn_requerido, 2),
-            "espesor_base_cm_ref": round(sn_requerido * 10, 0),
-            "nota": "Diseño referencial — verificar con método AASHTO 93 completo (INVIAS Manual de Diseño Geométrico)",
-        }
-
     def resumen(self) -> dict:
         return {
             "id": self.id_muestra,
@@ -597,4 +578,3 @@ if __name__ == "__main__":
         humedad_pct=11.5,
     )
     print(json.dumps(cbr.resumen(), ensure_ascii=False, indent=2))
-    print("Pavimento:", json.dumps(cbr.espesor_pavimento_cm(esal_millones=5.0), ensure_ascii=False, indent=2))
