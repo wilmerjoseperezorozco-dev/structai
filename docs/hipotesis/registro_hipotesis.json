@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-09",
+ "actualizado": "2026-12-24",
  "hipotesis": [
   {
    "id": "DVT-H5-273",
@@ -1216,6 +1216,9 @@
    "efecto": "487 de 500 (97,4 %), T/Cu·Ta mediano 1,23; refutada con inercias brutas",
    "destino": "MOTOR",
    "motor": "packages/motor-analisis",
+   "endpoints": [
+    "POST /analisis/edificio-3d/espectral"
+   ],
    "regla": null,
    "nota": ""
   },
@@ -1229,9 +1232,12 @@
     "packages/motor-analisis/validacion/RESULTADOS_HE1_HE3.md"
    ],
    "veredicto": "CONFIRMADA",
-   "efecto": "",
+   "efecto": "Vt/Vs < 0,80 en 433 de 500 (86,6 %, IC95 [83,3 %; 89,3 %]); mediana de Vt/Vs 0,70 y factor de ajuste mediano 1,14",
    "destino": "MOTOR",
    "motor": "packages/motor-analisis",
+   "endpoints": [
+    "POST /analisis/edificio-3d/espectral"
+   ],
    "regla": null,
    "nota": ""
   },
@@ -1248,6 +1254,9 @@
    "efecto": "No es exclusivo de plantas flexibles",
    "destino": "MOTOR",
    "motor": "packages/motor-analisis",
+   "endpoints": [
+    "POST /analisis/edificio-3d/espectral"
+   ],
    "regla": null,
    "nota": ""
   },
@@ -1264,6 +1273,9 @@
    "efecto": "2 de 162 con error ≥ 5 %; solo pórticos sin muros",
    "destino": "MOTOR",
    "motor": "packages/motor-analisis",
+   "endpoints": [
+    "POST /analisis/edificio-3d/espectral"
+   ],
    "regla": {
     "accion": "ADVERTIR",
     "cuando": {
@@ -1327,6 +1339,9 @@
    "efecto": "Raro en la malla con pesos iguales; el subgrupo exploratorio no",
    "destino": "MOTOR",
    "motor": "packages/motor-analisis",
+   "endpoints": [
+    "POST /analisis/edificio-3d/espectral"
+   ],
    "regla": null,
    "nota": ""
   },
@@ -1344,7 +1359,7 @@
    "destino": "CANDIDATA_MOTOR",
    "motor": null,
    "regla": null,
-   "nota": "Graduación en #594."
+   "nota": "Graduación en #594. Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-F3-275",
@@ -1360,7 +1375,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-F3B-275",
@@ -1376,7 +1391,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-292-UMAX",
@@ -1392,7 +1407,7 @@
    "destino": "LIMITE",
    "motor": "packages/orquestador/src/diseno_edificio_3d.py",
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-292A-VIGAS",
@@ -1408,7 +1423,10 @@
    "destino": "MOTOR",
    "motor": "packages/orquestador/src/diseno_edificio_3d.py",
    "regla": null,
-   "nota": "En el motor desde 2026-11-21; aprobado por Wilmer 2026-12-07 como perfil_diseno='confiabilidad_optima' por defecto (criterio de buena práctica, distinto del límite normativo u_máx = 1,00), declarado en MemoriaCalculo y desactivable con perfil_diseno='norma_estricta'."
+   "nota": "En el motor desde 2026-11-21; aprobado por Wilmer 2026-12-07 como perfil_diseno='confiabilidad_optima' por defecto (criterio de buena práctica, distinto del límite normativo u_máx = 1,00), declarado en MemoriaCalculo y desactivable con perfil_diseno='norma_estricta'. Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md.",
+   "endpoints": [
+    "POST /orquestador/edificio-3d/diseno"
+   ]
   },
   {
    "id": "RVI-292W-VIENTO",
@@ -1424,7 +1442,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-242-ALTURA",
@@ -1440,7 +1458,10 @@
    "destino": "MOTOR",
    "motor": "packages/motor-viento",
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md.",
+   "endpoints": [
+    "POST /orquestador/edificio-3d/diseno"
+   ]
   },
   {
    "id": "RVI-322-TORSION",
@@ -1456,7 +1477,10 @@
    "destino": "MOTOR",
    "motor": "packages/motor-viento",
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md.",
+   "endpoints": [
+    "POST /orquestador/edificio-3d/diseno"
+   ]
   },
   {
    "id": "RVI-323-GF",
@@ -1472,7 +1496,7 @@
    "destino": "LIMITE",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-324-REDIM",
@@ -1488,7 +1512,7 @@
    "destino": "MOTOR",
    "motor": "packages/orquestador",
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-324C-CIM",
@@ -1504,7 +1528,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-333-H5H6",
@@ -1520,7 +1544,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-333-H7H8",
@@ -1536,7 +1560,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-334-BUSQ",
@@ -1552,7 +1576,7 @@
    "destino": "MOTOR",
    "motor": "packages/orquestador",
    "regla": null,
-   "nota": ""
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
   },
   {
    "id": "RVI-328-LIC-M0",
@@ -1634,6 +1658,38 @@
    "motor": null,
    "regla": null,
    "nota": ""
+  },
+ {
+   "id": "RVI-PIL-BRASIL",
+   "titulo": "motor-pilotes frente a 168 pruebas de carga de Brasil (SPT)",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 118,
+   "fuentes": [
+    "packages/motor-pilotes/validacion/RESULTADOS_BRASIL_2022.md"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "Conservador en el centro (1,72), pero depende de la penetración en la capa de punta, que la base no trae",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+ {
+   "id": "RVI-GEO-ARCILLAS-NC",
+   "titulo": "Costo de suponer normalmente consolidada una arcilla (2.138 registros)",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 136,
+   "fuentes": [
+    "packages/motor-geotecnia/validacion/RESULTADOS_ARCILLAS_2026.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Con 50 kPa el asentamiento sale 4,5 a 8 veces mayor en la mediana; no calibra el motor",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": "El tope de 5 o 10 veces sale de la razón Cr/Cc supuesta"
   },
   {
    "id": "RVI-PIL-ELDORADO",
@@ -1830,6 +1886,9 @@
    "efecto": "Held-out nuevo (864 edificios, tw y fe nunca vistos): AUC 0,951 [0,942; 0,960]; exactitud balanceada 0,872 con R* = 0,0107; no inferior al cociente A.3.6.7.2(a) del modelo semirrígido (ΔAUC −0,008 [−0,019; +0,002])",
    "destino": "CANDIDATA_MOTOR",
    "motor": "packages/motor-analisis/src/diafragma_r_piso.py",
+   "endpoints": [
+    "POST /analisis/r-piso"
+   ],
    "regla": {
     "accion": "ADVERTIR",
     "cuando": {
@@ -1888,6 +1947,518 @@
    "motor": null,
    "regla": null,
    "nota": "Preregistrado en #642 (comentario 7553732256). Según la tabla fijada: en 2P/3P R_piso solo como filtro; la abstención del motor en plantas irregulares no cambia. Control regular en la malla nueva: AUC 0,882, sensibilidad 0,72 (descriptivo)."
+  },
+  {
+   "id": "DVT-HC1-1398",
+   "titulo": "El reporte de emergencias tiene un piso más alto donde hay menos capacidad (HC1a tamaño y HC1b incendios)",
+   "ciclo": "DVT",
+   "dominio": "datos",
+   "issue": 1398,
+   "fuentes": [
+    "scripts/satelite/RESULTADOS_HC1_PISO_REPORTE.md",
+    "scripts/satelite/hc1_piso_reporte.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "HC1a: OR 0,94 [0,85; 1,03] por desviación estándar (no cumple). HC1b: IRR 0,66 [0,57; 0,77] (cumple). Se exigían las dos",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Preregistrado en #1398 antes de calcular. HC1b sola no distingue subregistro de menor densidad."
+  },
+  {
+   "id": "RVI-HL1-1398",
+   "titulo": "Un índice a mano de vuelco (λ) anticipa la tracción neta última en la cimentación de pórticos regulares",
+   "ciclo": "RVI",
+   "dominio": "estructural",
+   "issue": 1398,
+   "fuentes": [
+    "scripts/memorias_sinteticas/RESULTADOS_HL1_LEVANTAMIENTO.md",
+    "scripts/memorias_sinteticas/hl1_levantamiento.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "AUC 0,871 [0,813; 0,921] frente al 0,90 exigido; ventaja de 0,099 [0,008; 0,194] sobre Aa·Fa",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "400 edificios sintéticos, la mitad para evaluar. Exploratorio: más tracción con Aa = 0,10 y DMI que con Aa = 0,30 y DES."
+  },
+  {
+   "id": "RVI-T0-1459",
+   "titulo": "El factor típico por clase sobrestima el banco necesario, y la curva de saturación se traslada mejor que la recta con la humedad",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 1459,
+   "fuentes": [
+    "docs/investigacion/tierras/RESULTADOS_T0_ESTADOS.md",
+    "scripts/tierras/explorar_t0.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "Tabla 14,4 puntos por encima de lo medido (12 de 12 suelos); MAE externo 0,080 frente a 0,140 g/cm³ con n = 5",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Sin preregistro. Da origen a HT1 y HT2 de la línea L3, que exigen datos nuevos."
+  },
+  {
+   "id": "DVT-TAMIZ-2026-12-23",
+   "titulo": "Suelos, vivienda y Aa frente a la composición municipal de emergencias",
+   "ciclo": "DVT",
+   "dominio": "amenaza",
+   "issue": 1459,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_TAMIZ_MUNICIPAL_2026-12-23.md",
+    "scripts/investigacion/tamiz_municipal.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "18 de 19 pares se repiten en departamentos no vistos; 6 conservan un efecto de 0,12 a 0,17 al descontar la pendiente",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El control por pendiente es post hoc. La pendiente sigue siendo la línea base."
+  },
+  {
+   "id": "DVT-EN1-1479",
+   "titulo": "El Niño reduce la lluvia anual al menos 5 puntos más en la llanura costera que en la serranía cercana del Caribe",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1479,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_EN1_NINO_RELIEVE.md",
+    "docs/investigacion/PREREGISTRO_ENSO_TERRITORIO_2026-12.md",
+    "scripts/satelite/en1_nino_relieve.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Caribe −0,5 puntos [−2,3; +1,4]; Atlántico +1,2 [−2,5; +5,0]; la sequía es pareja, cerca de −14 % en ambos terrenos",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Escala municipal con CHIRPS: no descarta un contraste local de brisa. De junio a noviembre hay un indicio de −2,2 puntos, solo descriptivo."
+  },
+  {
+   "id": "DVT-EN11-1488",
+   "titulo": "El lecho del Cauca subió aguas abajo de Caregato: para el mismo caudal, el nivel en Las Varas es al menos 0,25 m mayor",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_POST2021.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_POST2021_2026-12.md",
+    "scripts/hidro/mojana_post2021.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "El 100 % de los caudales de Las Varas posteriores a 2021 usa la curva anterior a la rotura",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "caudal_desde_nivel"
+     ],
+     "curva": [
+      "anterior_a_rotura",
+      "anterior_a_cambio_de_cauce"
+     ]
+    },
+    "mensaje": "No doy el caudal: la curva nivel-caudal es anterior a una rotura o a un cambio del cauce, y el error no se puede acotar. Se necesita un aforo posterior (EN11, Las Varas).",
+    "solo_registro": "Ningún motor recibe hoy este dato; queda legible por máquina hasta que uno lo consulte (#593). Pedida por Wilmer el 2026-12-24."
+   },
+   "nota": "Requiere aforos directos y batimetría posterior a 2021."
+  },
+  {
+   "id": "DVT-EN12-1488",
+   "titulo": "El sedimento que llega a Las Varas cayó más que el agua después de la rotura de Caregato",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_POST2021.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_POST2021_2026-12.md",
+    "scripts/hidro/mojana_post2021.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "El transporte publicado se explica en más de 99,9 % por el caudal: no es una medición independiente",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "transporte_sedimento"
+     ],
+     "fuente": [
+      "calculado_del_caudal"
+     ]
+    },
+    "mensaje": "No uso ese transporte de sedimento como evidencia aparte: se calculó con el caudal y repite su error (EN12). Se necesitan aforos sólidos.",
+    "solo_registro": "Ningún motor recibe hoy este dato; queda legible por máquina hasta que uno lo consulte (#593). Pedida por Wilmer el 2026-12-24."
+   },
+   "nota": "Requiere aforos sólidos; la turbidez satelital solo sería un indicio."
+  },
+  {
+   "id": "DVT-EN13-1488",
+   "titulo": "Con el río alto, el boquete de Caregato mantiene el nivel al menos 0,10 m más bajo en Las Varas y Achí",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_POST2021.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_POST2021_2026-12.md",
+    "scripts/hidro/mojana_post2021.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "Las Varas 1,96 m [1,31; 2,44] y Achí 1,35 m [1,16; 1,73]; Achí falla el control previo (−0,14 m, límite 0,10)",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "El salto empieza al día siguiente de la rotura en ambas estaciones (exploratorio)."
+  },
+  {
+   "id": "DVT-EN17-1491",
+   "titulo": "El borde de las ciénagas se calienta al menos 1 °C cuando se secan",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1491,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_SATELITE_2026-12.md",
+    "scripts/satelite/mojana_satelite_analisis.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "+0,33 °C [0,20; 0,49] en la mediana de cinco ciénagas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Temperatura de superficie, no del aire; el lecho seco no se midió."
+  },
+  {
+   "id": "DVT-EN19-1488",
+   "titulo": "A igual nivel, el Cauca cambió de ancho después de 2021 (imágenes ópticas)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_SATELITE_2026-12.md",
+    "scripts/satelite/mojana_satelite_analisis.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "Las Varas: 2 escenas antes y 0 después; Achí: 7 y 8",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Nubosidad. El ancho no mide el fondo sumergido."
+  },
+  {
+   "id": "DVT-EN20-1488",
+   "titulo": "Con el boquete abierto hay más agua en el interior de La Mojana y menos junto a Achí y Guaranda, a igual río aguas arriba",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_SATELITE_2026-12.md",
+    "scripts/satelite/mojana_satelite_analisis.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "Interior +3,9 puntos [3,0; 4,9]; Achí +0,2 y Guaranda 0,0, sin cambio visible",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "mancha_inundacion_radar"
+     ],
+     "cobertura": [
+      "urbana",
+      "vegetacion"
+     ]
+    },
+    "mensaje": "El radar no ve bien el agua entre casas ni bajo la vegetación: «sin agua» en esta zona no significa «sin inundación» (EN20).",
+    "solo_registro": "Ningún motor recibe hoy este dato; queda legible por máquina hasta que uno lo consulte (#593). Pedida por Wilmer el 2026-12-24."
+   },
+   "nota": "EN23 descontó lluvia y San Jorge: +3,2, no concluyente. El radar no ve agua bajo vegetación ni entre casas."
+  },
+  {
+   "id": "DVT-EN21-1488",
+   "titulo": "Perfil SWOT: desnivel del agua entre el Cauca y el San Jorge desde 2023",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_SATELITE_2026-12.md",
+    "scripts/satelite/mojana_satelite_exploratorio.py"
+   ],
+   "veredicto": "DESCRIPTIVA",
+   "efecto": "Cauca 8,0 m (latitud 8,17) y 6,6 m (8,25) por encima del San Jorge; 2,1 m en Achí",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "caudal_por_boquete"
+     ],
+     "profundidad": [
+      "desconocida"
+     ]
+    },
+    "mensaje": "No estimo el caudal que entra por el boquete: el ancho y la pendiente de satélite no bastan sin una profundidad medida (EN21).",
+    "solo_registro": "Ningún motor recibe hoy este dato; queda legible por máquina hasta que uno lo consulte (#593). Pedida por Wilmer el 2026-12-24."
+   },
+   "nota": "Pendiente a unos 54 km en línea recta: no es comparable con los umbrales publicados de avulsión, que miden la ladera junto al cauce."
+  },
+  {
+   "id": "DVT-EN22-1488",
+   "titulo": "A igual nivel, el Cauca cambió de ancho después de 2021 (radar)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_SATELITE_2026-12.md",
+    "scripts/satelite/mojana_satelite_analisis.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Achí +9,2 % (p de Holm 0,10); Las Varas +0,6 %; control −6,7 %",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "cambio_del_lecho"
+     ],
+     "fuente": [
+      "ancho_satelital"
+     ]
+    },
+    "mensaje": "No digo si el lecho subió o bajó a partir del ancho del agua: el ancho a igual nivel depende de las orillas, no del fondo sumergido (EN19, EN22). Se necesita batimetría.",
+    "solo_registro": "Ningún motor recibe hoy este dato; queda legible por máquina hasta que uno lo consulte (#593). Pedida por Wilmer el 2026-12-24."
+   },
+   "nota": "El radar ve la mitad del ancho óptico: medida débil."
+  },
+  {
+   "id": "DVT-EN23-1488",
+   "titulo": "El agua de más en el interior de La Mojana persiste al descontar la lluvia y el nivel del San Jorge",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_ATRIBUCION.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_ATRIBUCION_2026-12.md",
+    "scripts/satelite/mojana_atribucion_en23.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "+3,2 puntos [2,0; 4,6]; falla la rotura falsa de 2018 (−1,9) y el rango de Magangué (56 % < 80 %)",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "No atribuye el aumento a Caregato. Ayapel también subió (+13,5), sin efecto en el veredicto."
+  },
+  {
+   "id": "DVT-EN25-1496",
+   "titulo": "Más del 10 % de las estaciones activas y evaluables publica el caudal con una curva sin cambio detectable en 10 años o más",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1496,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CURVAS_VENCIDAS.md",
+    "docs/investigacion/PREREGISTRO_CURVAS_VENCIDAS_2026-12.md",
+    "scripts/hidro/curvas_sin_renovar.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "18 de 64 (28 %) [19 %; 40 %]; unas 56 estaciones del país [36; 87]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Curva antigua no es caudal falso. 57 de 121 activas no se pudieron evaluar. Función: contrato_motor.curva_gasto."
+  },
+  {
+   "id": "RVI-FZ1-1507",
+   "titulo": "Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx",
+   "ciclo": "RVI",
+   "dominio": "plataforma",
+   "issue": 1507,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md",
+    "docs/investigacion/PREREGISTRO_FUZZING_CONTRATOS_2026-12.md",
+    "scripts/evaluacion/fuzzing_contratos.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "585 campos de 110 rutas aceptan true como número; un error 500 corregido; 0 fallos con datos faltantes o no finitos",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Un campo dañado a la vez, desde solicitudes válidas grabadas."
+  },
+  {
+   "id": "RVI-FZ2-1506",
+   "titulo": "Ningún endpoint de cálculo ignora en silencio un campo desconocido",
+   "ciclo": "RVI",
+   "dominio": "plataforma",
+   "issue": 1506,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md",
+    "docs/investigacion/PREREGISTRO_FUZZING_CONTRATOS_2026-12.md",
+    "scripts/evaluacion/fuzzing_contratos.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "134 niveles de 80 rutas; 108 esquemas abiertos",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Medido antes de la corrección; los 108 esquemas se cerraron después (#1506, R23)."
+  },
+  {
+   "id": "RVI-FZ3-1509",
+   "titulo": "Una compuerta que lee el JSON Schema detiene toda solicitud incompleta o con campos desconocidos antes del motor",
+   "ciclo": "RVI",
+   "dominio": "plataforma",
+   "issue": 1509,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md",
+    "docs/investigacion/PREREGISTRO_FUZZING_CONTRATOS_2026-12.md",
+    "scripts/evaluacion/fuzzing_contratos.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "2.029 de 2.029 detenidas; 272 de 272 válidas pasan",
+   "destino": "CANDIDATA_MOTOR",
+   "motor": "packages/contrato-motor/contrato_motor/compuerta.py",
+   "regla": null,
+   "nota": "No está conectada al API. No reconoce un dato inventado con buen formato."
+  },
+  {
+   "id": "DVT-SM1-1525",
+   "titulo": "En 2026 hubo más sismos fuertes en el mundo que lo normal",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 1525,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+    "docs/investigacion/PREREGISTRO_RITMO_SISMICO_2026-12.md",
+    "scripts/investigacion/ritmo_sismico.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "15 con M ≥ 7 (rango normal 7–22) y 46 con M ≥ 6,5 (25–64)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El norte de Suramérica y Panamá sí tuvo cuatro M ≥ 7 (máximo previo 1 por año); exploratorio."
+  },
+  {
+   "id": "DVT-SM2-1525",
+   "titulo": "Los sismos M ≥ 7 sin réplicas tienen ciclos o rachas",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 1525,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+    "docs/investigacion/PREREGISTRO_RITMO_SISMICO_2026-12.md",
+    "scripts/investigacion/ritmo_sismico.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "n = 636; p = 0,30; p Holm 0,84",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "NO_PREDECIR",
+    "cuando": {
+     "tema": [
+      "pronostico_sismo"
+     ]
+    },
+    "mensaje": "No pronostico la fecha, el lugar ni la magnitud de un sismo: los grandes ocurren sin ciclos ni rachas detectables (SM2). Para diseñar rige la amenaza de la NSR-10.",
+    "solo_registro": "Ninguna ruta recibe hoy esta pregunta; queda legible por máquina hasta que el chat consulte las reglas (#593)."
+   },
+   "nota": "Tiempos de espera compatibles con una exponencial, 1976–2025."
+  },
+  {
+   "id": "DVT-SM3-1525",
+   "titulo": "Al menos el 85 % de los sismos M ≥ 5,5 de 2026 está a menos de 200 km de un límite de placa",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 1525,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+    "docs/investigacion/PREREGISTRO_RITMO_SISMICO_2026-12.md",
+    "scripts/investigacion/ritmo_sismico.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "83 %, en una franja que ocupa el 17 % de la Tierra (4,8 veces)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Falló el umbral, no la concentración: a 300 km es 93 %."
+  },
+  {
+   "id": "DVT-SM4-1525",
+   "titulo": "El Niño cambia al menos 5 % el ritmo mundial de sismos M ≥ 5,5",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 1525,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+    "docs/investigacion/PREREGISTRO_RITMO_SISMICO_2026-12.md",
+    "scripts/investigacion/ritmo_sismico.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "+3,1 %; p = 0,28; mínimo detectable 7,7 %",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "NO_PREDECIR",
+    "cuando": {
+     "tema": [
+      "sismos"
+     ],
+     "predictor": [
+      "ONI",
+      "ENSO"
+     ]
+    },
+    "mensaje": "No relaciono El Niño con los sismos: en 50 años de catálogo no hay un cambio detectable del ritmo mundial (SM4).",
+    "solo_registro": "Ninguna ruta recibe hoy esta pregunta; queda legible por máquina hasta que el chat consulte las reglas (#593)."
+   },
+   "nota": "Con ONI ≥ 1,5 el cambio es −0,7 % (34 meses)."
+  },
+  {
+   "id": "DVT-SM5-1525",
+   "titulo": "El 10 % de la superficie más activa en el pasado contiene al menos el 80 % de los sismos M ≥ 6 de 2026",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 1525,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+    "docs/investigacion/PREREGISTRO_RITMO_SISMICO_2026-12.md",
+    "scripts/investigacion/ritmo_sismico.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "98 % (134 de 137); 2006–2025: 95 % en promedio, 92 % el peor año",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Dice dónde es habitual, no cuándo. Función: contrato_motor.ritmo_sismico."
+  },
+  {
+   "id": "DVT-SM6-1525",
+   "titulo": "Un sismo M ≥ 7,5 aumenta los sismos a más de 1.500 km en los 3 días siguientes",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 1525,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+    "docs/investigacion/PREREGISTRO_RITMO_SISMICO_2026-12.md",
+    "scripts/investigacion/ritmo_sismico.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "0,97 [0,85; 1,11]; p = 0,67",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No se refiere a las réplicas cercanas."
   }
  ],
  "fuentes_sin_hipotesis": {}

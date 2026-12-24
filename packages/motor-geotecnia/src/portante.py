@@ -12,9 +12,15 @@ ic = iq − (1 − iq)/(Nc·tan φ) (φ > 0) o ic = 1 − m·H/(A'·c·Nc) (φ =
 from __future__ import annotations
 
 import math
+import numbers
 from typing import Optional
 
 from .esfuerzos import GAMMA_AGUA_KN_M3
+
+
+def _finito_real(v) -> bool:
+    """Real finito NO booleano (#821: True pasaba math.isfinite y entraba como 1)."""
+    return isinstance(v, numbers.Real) and not isinstance(v, bool) and math.isfinite(v)
 
 PHI_MAX_DEG = 45.0
 _REF = "Vesić (1973) / NSR-10 Título H (H.4)"
@@ -27,7 +33,7 @@ def _requerir(condicion: bool, mensaje: str) -> None:
 
 def factores_capacidad(phi_deg: float) -> tuple[float, float, float]:
     """(Nc, Nq, Nγ) de Vesić. Nc → π+2 cuando φ → 0."""
-    _requerir(0.0 <= phi_deg <= PHI_MAX_DEG, f"El ángulo de fricción debe estar en [0°, {PHI_MAX_DEG}°]; se recibió {phi_deg}")
+    _requerir(_finito_real(phi_deg) and 0.0 <= phi_deg <= PHI_MAX_DEG, f"El ángulo de fricción debe estar en [0°, {PHI_MAX_DEG}°]; se recibió {phi_deg}")
     phi = math.radians(phi_deg)
     nq = math.exp(math.pi * math.tan(phi)) * math.tan(math.pi / 4 + phi / 2) ** 2
     nc = math.pi + 2.0 if phi_deg == 0.0 else (nq - 1.0) / math.tan(phi)
@@ -40,9 +46,9 @@ def _pesos_con_agua(gamma: float, gamma_sat: Optional[float], nf: Optional[float
     if nf is None:
         return gamma * Df, gamma
     _requerir(gamma_sat is not None, "Con nivel freático se requiere el peso unitario saturado")
-    _requerir(math.isfinite(gamma_sat) and gamma_sat > GAMMA_AGUA_KN_M3 and gamma_sat >= gamma,
+    _requerir(_finito_real(gamma_sat) and gamma_sat > GAMMA_AGUA_KN_M3 and gamma_sat >= gamma,
               f"El peso unitario saturado debe ser finito, mayor que el del agua ({GAMMA_AGUA_KN_M3} kN/m³) y no menor que el seco; se recibió {gamma_sat!r}")
-    _requerir(math.isfinite(nf) and nf >= 0, "La profundidad del nivel freático debe ser finita y no negativa")
+    _requerir(_finito_real(nf) and nf >= 0, "La profundidad del nivel freático debe ser finita y no negativa")
     sumergido = gamma_sat - GAMMA_AGUA_KN_M3
     q = gamma * Df if nf >= Df else gamma * nf + sumergido * (Df - nf)
     if nf <= Df:
@@ -58,11 +64,11 @@ def capacidad_portante_general(*, c_kpa: float, phi_deg: float, gamma_kn_m3: flo
                                Df_m: float, nivel_freatico_m: Optional[float],
                                gamma_sat_kn_m3: Optional[float] = None) -> dict:
     """q_ult (kPa) de una zapata de ancho B (L_m=None → corrida). Todos los parámetros físicos son obligatorios."""
-    _requerir(math.isfinite(c_kpa) and c_kpa >= 0, "La cohesión debe ser finita y no negativa")
-    _requerir(math.isfinite(gamma_kn_m3) and gamma_kn_m3 > 0, "El peso unitario debe ser finito y positivo")
-    _requerir(math.isfinite(B_m) and B_m > 0, "El ancho B debe ser finito y positivo")
-    _requerir(math.isfinite(Df_m) and Df_m >= 0, "La profundidad de desplante debe ser finita y no negativa")
-    _requerir(L_m is None or (math.isfinite(L_m) and L_m >= B_m), "Para zapata rectangular se requiere L finita y L ≥ B (B es la dimensión menor)")
+    _requerir(_finito_real(c_kpa) and c_kpa >= 0, "La cohesión debe ser finita y no negativa")
+    _requerir(_finito_real(gamma_kn_m3) and gamma_kn_m3 > 0, "El peso unitario debe ser finito y positivo")
+    _requerir(_finito_real(B_m) and B_m > 0, "El ancho B debe ser finito y positivo")
+    _requerir(_finito_real(Df_m) and Df_m >= 0, "La profundidad de desplante debe ser finita y no negativa")
+    _requerir(L_m is None or (_finito_real(L_m) and L_m >= B_m), "Para zapata rectangular se requiere L finita y L ≥ B (B es la dimensión menor)")
     nc, nq, ng = factores_capacidad(phi_deg)
     phi = math.radians(phi_deg)
     t, s = math.tan(phi), math.sin(phi)
@@ -110,13 +116,13 @@ def capacidad_portante_excentrica_inclinada(*, c_kpa: float, phi_deg: float, gam
     de profundidad usan B real (Df/B) y los de forma, B'/L'.
     """
     for nombre, v in (("V", V_kn), ("H", H_kn), ("eB", eB_m), ("eL", eL_m)):
-        _requerir(math.isfinite(v), f"{nombre} debe ser finito")
+        _requerir(_finito_real(v), f"{nombre} debe ser finito")
     _requerir(V_kn > 0, "La carga vertical V debe ser positiva")
     _requerir(H_kn >= 0, "La carga horizontal H no puede ser negativa (se toma su magnitud en la dirección de B)")
     _requerir(eB_m >= 0 and eL_m >= 0, "Las excentricidades se dan en valor absoluto (≥ 0)")
-    _requerir(math.isfinite(B_m) and B_m > 0, "El ancho B debe ser finito y positivo")
+    _requerir(_finito_real(B_m) and B_m > 0, "El ancho B debe ser finito y positivo")
     _requerir(2.0 * eB_m < B_m, "eB ≥ B/2: la resultante cae fuera de la base")
-    _requerir(L_m is None or (math.isfinite(L_m) and L_m >= B_m),
+    _requerir(L_m is None or (_finito_real(L_m) and L_m >= B_m),
               "Para zapata rectangular se requiere L finita y L ≥ B (B es la dimensión menor)")
     _requerir(L_m is not None or eL_m == 0.0, "La zapata corrida no admite excentricidad en la dirección de L")
     _requerir(L_m is None or 2.0 * eL_m < L_m, "eL ≥ L/2: la resultante cae fuera de la base")
@@ -138,7 +144,13 @@ def capacidad_portante_excentrica_inclinada(*, c_kpa: float, phi_deg: float, gam
     sg = 1.0 - 0.4 * razon_ef
     ic, iq, ig, m = _factores_inclinacion(phi_deg=phi_deg, c_kpa=c_kpa, V_kn=V_kn, H_kn=H_kn, area_ef_m2=area_ef,
                                           nc=nc, razon_ef=razon_m)
+    # #1096: la corrección por nivel freático interpola γ' entre Df y Df + B con el ancho REAL B, no con B'. Es una elección
+    # deliberada: γ_ef decrece con el ancho de la zona de influencia, así que B (≥ B') da el γ_ef menor y la capacidad
+    # menor (cota conservadora). Usar B' subiría q_ult sin un ejemplo independiente que lo respalde.
     q, g_ef = base["sobrecarga_kpa"], base["gamma_efectivo_kn_m3"]
+    # Núcleo central con flexión biaxial (#1095): con presión lineal q = V/(BL)·(1 ± 6eB/B ± 6eL/L), la esquina
+    # menos cargada queda en compresión solo si 6eB/B + 6eL/L ≤ 1 (rombo); cada eje por separado no basta.
+    indice_nucleo = 6.0 * eB_m / B_m + (0.0 if L_m is None else 6.0 * eL_m / L_m)
     q_ult = (c_kpa * nc * sc * base["dc"] * ic + q * nq * sq * base["dq"] * iq
              + 0.5 * g_ef * b_ef * ng * sg * ig)
     _requerir(q_ult > 0, "La capacidad portante resultante es nula o negativa: no hay capacidad que verificar")
@@ -146,4 +158,5 @@ def capacidad_portante_excentrica_inclinada(*, c_kpa: float, phi_deg: float, gam
             "presion_ef_kpa": V_kn / area_ef, "Nc": nc, "Nq": nq, "Ng": ng, "sc": sc, "sq": sq, "sg": sg,
             "dc": base["dc"], "dq": base["dq"], "ic": ic, "iq": iq, "ig": ig, "m": m,
             "sobrecarga_kpa": q, "gamma_efectivo_kn_m3": g_ef,
-            "sin_traccion": eB_m <= B_m / 6.0 and (L_m is None or eL_m <= L_m / 6.0)}
+            "ancho_influencia_freatico_m": B_m if nivel_freatico_m is not None else None,
+            "sin_traccion": indice_nucleo <= 1.0 + 1e-12}

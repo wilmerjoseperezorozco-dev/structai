@@ -34,7 +34,7 @@ convención real de `id` de `nsr10_chunks`, ver `docs/CATALOGO_DATOS.md`
 
 | Tabla | Filas | Propósito |
 |---|---:|---|
-| `apu_precios_referencia` | 4.566 | Actividades con precio de referencia (Construdata, contratos reales, INVIAS, IAD MIPYMES) |
+| `apu_precios_referencia` | 4.566 | Actividades con precio de referencia (catálogo StructAI, contratos reales, INVIAS, IAD MIPYMES) |
 | `apu_insumos_referencia` | 10.281 | Insumos (material/mano de obra/equipo) desglosados por actividad |
 | `apu_proveedores_catalogo` | 24 | SKU con precio verificado, proveedores locales del Atlántico (Homecenter, Ferretería Samir) |
 | `apu_proveedores_nacional` | 78 | Proveedores mipyme reales a nivel nacional (IAD MIPYMES, Colombia Compra Eficiente) |
@@ -45,7 +45,7 @@ convención real de `id` de `nsr10_chunks`, ver `docs/CATALOGO_DATOS.md`
 
 | Tabla | Propósito |
 |---|---|
-| `profiles` | Perfil + plan (free/pro/enterprise) + role (user/admin, agregado 2026-08-26) + contador de consultas del mes |
+| `profiles` | Perfil + plan (free/pro/enterprise) + role (user/admin, agregado 2026-08-26) + contador de consultas del mes. `plan_vence` (2026-12-23): fin del período pagado; `null` = no vence. Solo lo escribe el servicio |
 | `apu_calculations` | Historial de cálculos APU guardados por el usuario |
 | `consultas_history` | Historial de chat (RAG) por usuario |
 | `consultas` | (legado/en desuso — 0 filas; política pública de lectura para `authenticated` cerrada 2026-08-25 en repaso de RLS, ver migración `cerrar_lectura_publica_tabla_consultas_legado`) |
@@ -57,6 +57,15 @@ convención real de `id` de `nsr10_chunks`, ver `docs/CATALOGO_DATOS.md`
 | `precio_submissions` | Agregada 2026-09-16 (migración `precio_submissions`, idea 4 del roadmap): reportes de precio crowdsourced desde `apps/native`. **Solo esquema — idea 4 se pausó inmediatamente después**, no hay pantalla de captura ni foto/QR/cifrado/incentivos/agregación construidos todavía. `estado='pendiente'` por defecto (no influye en precios mostrados sin moderación); sin política de UPDATE/DELETE para el usuario (envío inmutable una vez creado). |
 | `vulnerabilidad_vivienda_evaluaciones` | Agregada 2026-09-16 (migración `vulnerabilidad_vivienda_evaluaciones`, Fase 1 del issue #51): historial de evaluaciones del checklist AIS (15 criterios ponderados, Título E NSR-10) calculadas por `packages/motor-vulnerabilidad-vivienda`. RLS con CRUD completo por `user_id` (mismo patrón que `apu_calculations`). **Esquema listo, sin endpoint de guardado todavía** — `/vulnerabilidad-vivienda/evaluar` calcula y devuelve el resultado pero no lo persiste; conectar un endpoint de guardado queda como siguiente paso, no construido en esta misma sesión. |
 | `proyecto_artefactos` | Agregada 2026-11-09 (migración `proyecto_artefactos`, issue #150): artefactos versionados del DAG de proyecto (resultado de cada motor con id SHA-256 derivado de versión de motor, norma, parámetros y artefactos de entrada; `hash_contenido`, `entradas` como linaje, `estado` vigente/obsoleto). PK `(user_id, id)` porque dos usuarios con el mismo proyecto obtienen el mismo id. `resultado_texto` es la serialización canónica sobre la que se calcula el hash; `resultado` (jsonb) es solo para consultar. RLS con CRUD por `user_id`. La escribe `POST /proyecto/estructural` con la clave de servicio. |
+| `cupos_mensuales` | Consumo del mes por usuario y recurso (`apu`, `chat`, `voz`). Lo reserva `reservar_cupo()` de forma atómica |
+| `pagos` | Cobros del plan Pro con Wompi (`20261223090000_pagos_wompi.sql`). El usuario solo lee los suyos; crea la API y resuelve `aplicar_pago_wompi()`. Si se borra la cuenta, la fila queda sin `user_id` |
+| `bitacora_notas` | Bitácora de obra (`20261223150000_bitacora_voz.sql`). La web escribe con la sesión del usuario y permisos por columna; máximo 5.000 notas por cuenta. `fotos` guarda hasta 6 ids. El audio no se guarda |
+
+### Archivos (Storage)
+
+| Depósito | Propósito |
+|---|---|
+| `bitacora` | Privado. Fotos JPEG de hasta 700 KB en `<usuario>/<id>.jpg`; cada quien ve, sube y borra solo las suyas. Tope por cuenta en `bitacora_cabe_otra_foto()`: 50 gratis, 500 Pro, 5.000 Enterprise |
 
 ### Otros
 
@@ -94,6 +103,10 @@ exactos que similitud semántica.
 | `handle_new_user()` | Trigger: crea fila en `profiles` al registrarse un usuario nuevo |
 | `set_updated_at()` | Trigger genérico de `updated_at` |
 | `log_profile_plan_role_change()` | Trigger (`AFTER UPDATE` en `profiles`, `SECURITY DEFINER`, `EXECUTE` revocado de roles públicos): registra en `profiles_audit_log` cualquier cambio real a `plan`/`role`, agregado 2026-09-02 |
+| `reservar_cupo(p_user, p_recurso, p_limite, p_cantidad)` | Descuenta del cupo mensual y devuelve cuánto otorgó |
+| `aplicar_pago_wompi(...)` | Aplica el aviso firmado de Wompi y cambia el plan en la misma transacción; repetir el aviso no suma días. Solo `service_role` |
+| `huella_indice_rag(p_tabla)` | md5 y número de filas de lo que forma el índice RAG, calculados en la base. El despliegue los compara para no descargar tablas que no cambiaron. Solo lee; solo `service_role` |
+| `bitacora_cabe_otra_foto()` | Dice si quien pregunta puede subir otra foto |
 
 ## Row Level Security
 

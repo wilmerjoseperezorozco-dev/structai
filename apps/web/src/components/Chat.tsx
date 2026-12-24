@@ -1,8 +1,12 @@
 "use client";
 
-import { useState, useRef, useEffect, KeyboardEvent, ReactNode } from "react";
+import { memo, useCallback, useState, useRef, useEffect, KeyboardEvent, ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import TextareaAutosize from "react-textarea-autosize";
+import { Escuchar } from "@/components/voz/Escuchar";
+import { Microfono } from "@/components/voz/Microfono";
+import { TecladoMagnitudes } from "@/components/simbolos/TecladoMagnitudes";
+import { insertar, tecladoVisible, type Magnitud } from "@/lib/magnitudes";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -105,7 +109,7 @@ function Fuentes({
 
   // Precios APU (dominio="apu_precios") usa un rótulo y estilo distinto al
   // de citas normativas: acá "norma" es en realidad la fuente del precio
-  // (Construdata, contrato real, INVIAS...) y "seccion" ya trae el ítem con
+  // (precios de referencia, contrato real, INVIAS...) y "seccion" ya trae el ítem con
   // su precio formateado — no tiene sentido mostrar "§" como si fuera un
   // artículo de norma.
   const esPrecios = dominio === "apu_precios";
@@ -143,14 +147,19 @@ function Fuentes({
                   <div className="flex justify-between items-center gap-2 mb-1">
                     <span className="font-mono font-medium text-brand-300 truncate">{f.norma}</span>
                     <span className="font-mono text-concrete-500 flex-shrink-0">§ {f.seccion}</span>
-                    <span className="font-mono tabular-nums text-concrete-600 flex-shrink-0">
-                      {(f.score * 100).toFixed(0)}%
-                    </span>
                   </div>
+                  {f.aviso_vigencia ? (
+                    <p className="text-amber-800 mb-1">{f.aviso_vigencia}</p>
+                  ) : f.estado_vigencia === "vigente" ? (
+                    <p className="text-concrete-500 mb-1">Vigente según el registro de normas</p>
+                  ) : null}
                   <p className="text-concrete-400 leading-relaxed">
                     {f.contenido_preview}
                     {f.contenido_preview.length >= 200 && "…"}
                   </p>
+                  {f.huella && (
+                    <p className="font-mono text-concrete-500 mt-1">Referencia del fragmento: {f.huella}</p>
+                  )}
                 </>
               )}
             </div>
@@ -269,8 +278,8 @@ const MARKDOWN_COMPONENTS = {
 // se pinta.
 function AvisoResponsabilidad({ texto }: { texto: string }) {
   return (
-    <div className="mt-2 flex gap-2 rounded-xl border border-amber-800/40 bg-amber-950/20 px-3 py-2.5 text-xs leading-relaxed text-amber-200/90">
-      <ShieldAlert size={14} className="mt-0.5 flex-shrink-0 text-amber-400" />
+    <div className="mt-2 flex gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800">
+      <ShieldAlert size={14} className="mt-0.5 flex-shrink-0 text-amber-800" />
       <p>{texto}</p>
     </div>
   );
@@ -296,7 +305,7 @@ function FeedbackButtons({
 
   if (dado !== undefined) {
     return (
-      <p className="text-[11px] text-concrete-600 px-1">
+      <p className="text-[11px] text-concrete-500 px-1">
         {dado ? "Gracias, marcaste esta respuesta como útil." : "Gracias por el aviso — vamos a revisarla."}
       </p>
     );
@@ -316,7 +325,7 @@ function FeedbackButtons({
 
   return (
     <div className="flex items-center gap-1 px-1">
-      <span className="text-[11px] text-concrete-600 mr-1">¿Te sirvió esta respuesta?</span>
+      <span className="text-[11px] text-concrete-500 mr-1">¿Te sirvió esta respuesta?</span>
       <button
         onClick={() => enviar(true)}
         disabled={enviando !== null}
@@ -329,7 +338,7 @@ function FeedbackButtons({
         onClick={() => enviar(false)}
         disabled={enviando !== null}
         title="No útil"
-        className="p-1 rounded-lg text-concrete-500 hover:text-red-400 hover:bg-concrete-800 disabled:opacity-50 transition"
+        className="p-1 rounded-lg text-concrete-500 hover:text-red-800 hover:bg-concrete-800 disabled:opacity-50 transition"
       >
         {enviando === false ? <Loader2 size={13} className="animate-spin" /> : <ThumbsDown size={13} />}
       </button>
@@ -337,7 +346,8 @@ function FeedbackButtons({
   );
 }
 
-function Bubble({
+// memo: sin esto, cada tecla volvía a interpretar el Markdown de todo el historial.
+const Bubble = memo(function Bubble({
   msg,
   onFeedbackGiven,
 }: {
@@ -359,7 +369,7 @@ function Bubble({
 
   if (isError) {
     return (
-      <div className="rounded-xl border border-red-800/50 bg-red-950/30 text-red-300 px-4 py-3 text-sm leading-relaxed">
+      <div className="rounded-xl border border-red-300 bg-red-50 text-red-800 px-4 py-3 text-sm leading-relaxed">
         {msg.text}
       </div>
     );
@@ -386,9 +396,10 @@ function Bubble({
             dominio={msg.meta.dominio}
             dominioLabel={msg.meta.dominio_label}
           />
-          <p className="text-[11px] text-concrete-600 mt-1 px-1 tabular-nums">
-            {msg.meta.chunks_usados} fuentes consultadas · {(msg.meta.latencia_ms / 1000).toFixed(1)}s
+          <p className="text-[11px] text-concrete-500 mt-1 px-1 tabular-nums">
+            {msg.meta.chunks_usados} {msg.meta.chunks_usados === 1 ? "fuente consultada" : "fuentes consultadas"} · {(msg.meta.latencia_ms / 1000).toFixed(1)}s
           </p>
+          <Escuchar texto={msg.text} />
           {msg.meta.consulta_id && (
             <div className="mt-1">
               <FeedbackButtons
@@ -402,7 +413,7 @@ function Bubble({
       )}
     </div>
   );
-}
+});
 
 // ── Historial offline (localStorage) ──────────────────────────────────────────
 // Las respuestas del RAG vienen de un POST /ask, que el Service Worker no
@@ -413,7 +424,8 @@ function Bubble({
 //
 // El historial se guarda por cuenta (clave con el id del usuario) y se carga cuando la sesión ya está verificada.
 // La clave de la versión anterior se borra al cargar.
-const HISTORY_KEY_LEGADO = "construdata_chat_history_v1";
+// Historial antiguo, sin separar por usuario: se borra para que nadie lea el chat de otra cuenta en el mismo navegador.
+const esHistorialAntiguo = (clave: string) => clave.endsWith("_chat_history_v1");
 const claveHistorial = (userId: string) => `structai_chat_historial_v2_${userId}`;
 const MENSAJE_BIENVENIDA: Message = {
   id: "welcome",
@@ -425,7 +437,7 @@ const MENSAJE_BIENVENIDA: Message = {
 function cargarHistorial(userId: string | null): Message[] {
   if (typeof window === "undefined" || !userId) return [MENSAJE_BIENVENIDA];
   try {
-    window.localStorage.removeItem(HISTORY_KEY_LEGADO);
+    Object.keys(window.localStorage).filter(esHistorialAntiguo).forEach((clave) => window.localStorage.removeItem(clave));
     const raw = window.localStorage.getItem(claveHistorial(userId));
     if (!raw) return [MENSAJE_BIENVENIDA];
     const parsed = JSON.parse(raw) as Message[];
@@ -464,6 +476,17 @@ export default function Chat() {
   // pone en el cuadro de texto: el usuario la revisa y decide si la envía, así no se gasta cupo sin querer.
   const searchParams = useSearchParams();
   const [input, setInput] = useState(() => (searchParams.get("pregunta") ?? "").slice(0, 500));
+  const [teclado, setTeclado] = useState(false);
+  const [insertado, setInsertado] = useState("");
+  const cuadro = useRef<HTMLTextAreaElement>(null);
+  const botonTeclado = useRef<HTMLButtonElement>(null);
+  const cerrarTeclado = () => { setTeclado(false); botonTeclado.current?.focus(); };
+  const ponerMagnitud = (m: Magnitud) => {
+    const c = cuadro.current;
+    const r = insertar(input, c?.selectionStart ?? input.length, c?.selectionEnd ?? input.length, m);
+    setInput(r.texto); setTeclado(false); setInsertado(`Se escribió ${m.nombre}`);
+    requestAnimationFrame(() => { c?.focus(); c?.setSelectionRange(r.cursor, r.cursor); });
+  };
   const [loading, setLoading] = useState(false);
   const [offline, setOffline] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -485,6 +508,8 @@ export default function Chat() {
 
   // Carga el historial de la cuenta cuando se conoce la sesión, y lo cambia si cambia la cuenta o se cierra sesión.
   const userId = session?.user.id ?? null;
+  const cuenta = useRef(userId);
+  cuenta.current = userId;
   const [historialDe, setHistorialDe] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     if (session === undefined) return;
@@ -543,13 +568,17 @@ export default function Chat() {
     setInput("");
     setLoading(true);
 
+    // Si la cuenta cambia mientras responde (otra pestaña), la respuesta no se escribe en el historial de la nueva.
+    const deQuien = userId;
     try {
       const res = await consultarDelegado(text);
+      if (cuenta.current !== deQuien) return;
       setMessages((m) => [
         ...m,
         { id: Date.now().toString() + "_r", role: "assistant", text: res.respuesta, meta: res },
       ]);
     } catch (e: unknown) {
+      if (cuenta.current !== deQuien) return;
       const errMsg = e instanceof Error ? e.message : "Error desconocido";
       setMessages((m) => [
         ...m,
@@ -560,9 +589,9 @@ export default function Chat() {
     }
   };
 
-  const handleFeedback = (msgId: string, util: boolean) => {
+  const handleFeedback = useCallback((msgId: string, util: boolean) => {
     setMessages((m) => m.map((msg) => (msg.id === msgId ? { ...msg, feedbackUtil: util } : msg)));
-  };
+  }, []);
 
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -577,7 +606,7 @@ export default function Chat() {
     <div className="flex flex-col h-full">
       {/* Aviso de modo offline — el historial mostrado es el cacheado en localStorage */}
       {offline && (
-        <div className="flex items-center gap-2 px-4 py-1.5 text-xs bg-yellow-950/40 border-b border-yellow-900/40 text-yellow-400">
+        <div className="flex items-center gap-2 px-4 py-1.5 text-xs bg-yellow-50 border-b border-yellow-300 text-yellow-800">
           📡 Sin conexión: ves tu historial guardado. Lo que escribas queda en el cuadro para enviarlo cuando vuelva la señal.
         </div>
       )}
@@ -631,7 +660,7 @@ export default function Chat() {
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="text-xs bg-concrete-800/60 hover:bg-brand-900/50 border border-concrete-700 hover:border-brand-600 text-concrete-300 hover:text-brand-200 px-3 py-1.5 rounded-full transition-all text-left"
+                    className="text-xs bg-concrete-800/60 hover:bg-brand-900/50 border border-concrete-700 hover:border-brand-600 text-concrete-300 hover:text-brand-200 px-3 py-1.5 rounded-full transition-colors text-left"
                   >
                     {s.length > 60 ? s.slice(0, 60) + "…" : s}
                   </button>
@@ -661,16 +690,20 @@ export default function Chat() {
           condicional por dominio (issue #18, solo diseño/cálculo), este
           aplica a TODA respuesta sin excepción. */}
       <div className="px-4 pt-1">
-        <p className="flex items-center gap-1.5 text-[11px] text-concrete-600">
-          <Sparkles size={11} className="flex-shrink-0 text-concrete-600" />
+        <p className="flex items-center gap-1.5 text-[11px] text-concrete-500">
+          <Sparkles size={11} className="flex-shrink-0 text-concrete-500" />
           Las respuestas de StructAI son generadas por inteligencia artificial.
         </p>
       </div>
 
       {/* Input */}
-      <div className="px-4 pt-2 pb-4">
+      <div className="relative px-4 pt-2 pb-4">
+        {teclado && <TecladoMagnitudes alElegir={ponerMagnitud} alCerrar={cerrarTeclado} />}
+        <p role="status" className="sr-only">{insertado}</p>
         <div className="flex items-end gap-2 bg-concrete-800 border border-concrete-700 focus-within:border-brand-500 rounded-2xl px-4 py-3 transition">
           <TextareaAutosize
+            ref={cuadro}
+            aria-label="Tu pregunta"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKey}
@@ -681,12 +714,24 @@ export default function Chat() {
                 ? "Sin conexión — viendo historial guardado"
                 : sinSesion
                 ? "Inicia sesión para preguntar — es gratis"
-                : "Pregunta como ingeniero civil... (Enter para enviar)"
+                : "Pregunta sobre una norma, un precio o un cálculo"
             }
             className="flex-1 bg-transparent text-sm text-concrete-100 placeholder-concrete-500 resize-none outline-none leading-relaxed"
             disabled={loading}
           />
+          {tecladoVisible(process.env.NEXT_PUBLIC_TECLADO_MAGNITUDES) && (
+            <button ref={botonTeclado} type="button" aria-label="Insertar una magnitud" aria-expanded={teclado} disabled={loading}
+              onClick={() => { setInsertado(""); setTeclado((x) => !x); }}
+              className="h-8 min-w-[32px] flex-shrink-0 rounded-xl px-2 text-base text-concrete-200 hover:bg-concrete-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">
+              <span aria-hidden="true">φ</span>
+            </button>
+          )}
+          {session && !offline && (
+            <Microfono desactivado={loading} alTexto={(t) => setInput((x) => (x.trim() ? `${x.trim()} ${t}` : t))} />
+          )}
           <button
+            type="button"
+            aria-label="Enviar pregunta"
             onClick={() => send(input)}
             disabled={!input.trim() || loading || session === undefined || offline}
             title={offline ? "Sin conexión — la consulta no se puede enviar ahora" : undefined}
@@ -699,9 +744,6 @@ export default function Chat() {
             )}
           </button>
         </div>
-        <p className="text-xs text-concrete-500 mt-1.5 text-center">
-          NSR-10 · NTC · Seg. Industrial · Precios nacional (INVIAS) · Sismo en vivo (SGC)
-        </p>
       </div>
     </div>
   );

@@ -245,8 +245,11 @@ def columna_biaxial(s: SolicitudColumnaBiaxial) -> sal.ResultadoColumnaBiaxial:
     if s.b_mm - 2 * sec.d_borde <= 0 or s.h_mm - 2 * sec.d_borde <= 0 or min(sep_b, sep_h) < 0:
         raise ValueError(f"El recubrimiento y las barras no caben en la sección (separación libre "
                          f"{min(sep_b, sep_h):.0f} mm).")
-    if min(sep_b, sep_h) < max(1.5 * DIAMETRO_MM[s.barra], 40):
-        avisos.append(f"Separación libre entre barras {min(sep_b, sep_h):.0f} mm menor que 1,5·db y 40 mm (C.7.6.3).")
+    sep_min = max(1.5 * DIAMETRO_MM[s.barra], 40)
+    sep_ok = min(sep_b, sep_h) >= sep_min - 1e-9            # #718: incumplir C.7.6.3 hace la columna no conforme, no un aviso
+    if not sep_ok:
+        avisos.append(f"Separación libre entre barras {min(sep_b, sep_h):.0f} mm menor que {sep_min:.0f} mm = máx(1,5·db, "
+                      "40 mm) (C.7.6.3): la columna NO cumple; reduzca barras por cara o use barras mayores.")
     notas: List[str] = []      # avisos de detallado que no ponen el resultado en el borde del dominio
     if not admite_traslapo(s.barra):
         notas.append(f"Barra No. {s.barra}: no se permiten empalmes por traslapo (C.12.14.2.1); usar empalmes mecánicos "
@@ -283,7 +286,8 @@ def columna_biaxial(s: SolicitudColumnaBiaxial) -> sal.ResultadoColumnaBiaxial:
     valor = sal.ValorColumnaBiaxial(
         b_mm=s.b_mm, h_mm=s.h_mm, n_barras=len(sec.xs), ast_mm2=sec.ast, cuantia=rho, cuantia_cumple=rho_ok,
         po_kn=sec.po, phi_pn_max_kn=phi_pn_max, phi_pn_traccion_kn=phi_pn_traccion,
-        relacion_maxima=max(rel) if rel else None, cumple=cumple and rho_ok, combinaciones=salidas)
+        relacion_maxima=max(rel) if rel else None, cumple=cumple and rho_ok and sep_ok, combinaciones=salidas,
+        separacion_libre_mm=min(sep_b, sep_h), separacion_cumple=sep_ok)
     return sal.ResultadoColumnaBiaxial(
         valor=valor, unidad_si="mm, mm², kN, kN·m",
         ecuacion="Compatibilidad de deformaciones con eje neutro inclinado (C.10.2); φ de C.9.3.2.2; φPn,max = 0,75·φ·Po (C.10-2)",

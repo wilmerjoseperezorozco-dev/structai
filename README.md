@@ -9,9 +9,9 @@
 [![Versión](https://img.shields.io/github/v/release/wilmerjoseperezorozco-dev/structai?label=versi%C3%B3n&color=0ea5e9)](https://github.com/wilmerjoseperezorozco-dev/structai/releases)
 [![CI](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
-![Motores](https://img.shields.io/badge/motores-25-b45309)
-![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-2%20210-15803d)
-![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-93-7c3aed)
+![Motores](https://img.shields.io/badge/motores%20catalogados-33-b45309)
+![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20202-15803d)
+![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-120-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
 
@@ -22,10 +22,20 @@
 StructAI es una plataforma de ingeniería civil desarrollada en Colombia, con una agenda de investigación para Sudamérica. Hace tres cosas que casi nunca aparecen juntas:
 
 1. **Calcula con motores deterministas.** Cada número sale de código con ecuación, unidades, supuestos y el numeral de la norma que lo exige. Nunca sale del modelo de lenguaje.
-2. **Sabe cuándo no responder.** Cuando falta un dato, StructAI lo pide en vez de inventarlo, y cuando el método se sale de su rango de validez, lo advierte. Las hipótesis que fallaron dejaron **30 reglas de abstención registradas**. Hoy **3 se aplican en los motores** (caudal regional, licuación con Mw < 7 y R_piso) y el resto está en integración ([#656](https://github.com/wilmerjoseperezorozco-dev/structai/issues/656)).
+2. **Sabe cuándo no responder.** Cuando falta un dato, StructAI lo pide en vez de inventarlo, y cuando el método se sale de su rango de validez, lo advierte. Las hipótesis que fallaron dejaron **38 reglas de abstención registradas**. Hoy **3 se aplican en los motores** (caudal regional, licuación con Mw < 7 y R_piso) y el resto está en integración ([#656](https://github.com/wilmerjoseperezorozco-dev/structai/issues/656)).
 3. **Investiga el territorio con datos satelitales y abiertos.** Las hipótesis confirmatorias se preregistran antes de mirar los datos y se validan fuera de muestra; las exploratorias y descriptivas se marcan como tales en el registro. Los resultados negativos se publican igual que los positivos.
 
 > **Piloto en producción.** StructAI orienta la evaluación de alternativas y la revisión técnica. La verificación y la firma del diseño corresponden al profesional responsable.
+
+## El mismo sismo, tres pórticos
+
+<p align="center"><img src="docs/img/sismo_tres_porticos.gif" alt="Tres pórticos de concreto de 3, 5 y 8 pisos, dibujados como péndulos de masas, se mueven bajo el registro de El Centro 1940; los pisos con deriva mayor de 1 % se pintan en amarillo" width="860"></p>
+
+Tres pórticos de concreto de 3, 5 y 8 pisos reciben el registro real de El Centro 1940 sin escalar. Cada uno responde a su propio periodo: 0,72 s, 1,24 s y 2,03 s. El de 3 pisos recibe la mayor aceleración, el 58 % de su peso en cortante basal. El de 8 se desplaza más: 238 mm en el techo. Los pisos se pintan de amarillo cuando su deriva pasa el 1 % de la NSR-10 (A.6.4.1).
+
+**Cómo se calculó.** La rigidez sale del motor de análisis de StructAI y se condensa a una masa por piso. La respuesta en el tiempo se integra por Newmark con un amortiguamiento de Rayleigh del 5 %.
+
+**Lo que no es.** Es una respuesta elástica sin R, con pórticos de ejemplo sin muros, así que no es un diseño. Se reproduce con [`scripts/demo/simulacion_sismo.py`](scripts/demo/simulacion_sismo.py) y [`scripts/demo/gif_sismo.py`](scripts/demo/gif_sismo.py).
 
 ## Del satélite a la memoria de cálculo
 
@@ -48,9 +58,9 @@ Los dos marcos que sostienen el proyecto:
 
 ## Hallazgos que se pueden reproducir
 
-Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 93 hipótesis evaluadas:
-- 46 confirmadas;
-- 25 no confirmadas;
+Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 120 hipótesis evaluadas:
+- 51 confirmadas;
+- 36 no confirmadas;
 - 7 con evidencia en contra;
 - el resto descriptivas, de validación o no concluyentes.
 
@@ -109,33 +119,41 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 
 | Motor | Normas y métodos | Endpoints | Contrato `ResultadoMotor` | Pruebas | Estado |
 |---|---|---:|:---:|---:|---|
-| [Acero formado en frío](packages/motor-acero-frio/README.md) | NSR-10 Título F.4 | 9 | sí | 72 | con endpoint |
-| [Columnas multimaterial (compresión axial)](packages/motor-columnas/README.md) | NSR-10 F.2.5; NSR-10 F.2.9.2.2; NSR-10 G.4.3; NSR-10 G.12.9.2; NSR-10 C.10.10; NSR-10 B.2.3 y B.2.4 | 0 | no | 50 | sin endpoint |
-| [Análisis estructural matricial](packages/motor-analisis/README.md) | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones) | 2 | sí | 110 | con endpoint |
-| [Análisis de precios unitarios](packages/motor-apu/README.md) | Catálogo Construdata 2026 (Barranquilla) | 5 | sí | 81 | con endpoint |
-| [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 19 | sí | 126 | con endpoint |
-| [Concreto reforzado y excavación](packages/motor-concreto/README.md) | NSR-10 Título C; NSR-10 Título H | 8 | sí | 617 | con endpoint |
-| [Deformación y pandeo](packages/motor-deformacion/README.md) | Mecánica de materiales (Euler-Bernoulli, Euler, Johnson) | 1 | sí | 58 | con endpoint |
-| [Motor estructural (BIM)](packages/motor-estructural/README.md) | NSR-10 | 0 | sí | 32 | apagado en producción |
+| [Acero formado en frío](packages/motor-acero-frio/README.md) | NSR-10 Título F.4 | 9 | sí | 76 | con endpoint |
+| [Columnas multimaterial (compresión axial)](packages/motor-columnas/README.md) | NSR-10 F.2.5; NSR-10 F.2.9.2.2; NSR-10 G.4.3; NSR-10 G.12.9.2; NSR-10 C.10.10; NSR-10 B.2.3 y B.2.4 | 0 | no | 54 | sin endpoint |
+| [Análisis estructural matricial](packages/motor-analisis/README.md) | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones); Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal); NSR-10 B.2.4.2 (combinaciones gravitacionales de las cargas tributarias) | 10 | sí | 160 | con endpoint |
+| [Análisis de precios unitarios](packages/motor-apu/README.md) | Catálogo de precios StructAI 2026 (Barranquilla) | 5 | sí | 87 | con endpoint |
+| [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 19 | sí | 177 | con endpoint |
+| [Concreto reforzado y excavación](packages/motor-concreto/README.md) | NSR-10 Título C; NSR-10 Título H | 16 | sí | 697 | con endpoint |
+| [Deformación y pandeo](packages/motor-deformacion/README.md) | Mecánica de materiales (Euler-Bernoulli, Euler, Johnson) | 1 | sí | 71 | con endpoint |
+| [Motor estructural (BIM)](packages/motor-estructural/README.md) | NSR-10 | 0 | sí | 43 | apagado en producción |
 | [Exploración geotécnica](packages/motor-exploracion/README.md) | NSR-10 Título H.3 | 2 | sí | 27 | con endpoint |
-| [GeoPot — laboratorio y sísmica](packages/motor-geopot/README.md) | NSR-10 Título A, Apéndice A-4 (zonificación por municipio); ACI 318; NTC 174; ASTM / INV E | 16 | sí | 113 | con endpoint |
-| [Cimentaciones superficiales](packages/motor-geotecnia/README.md) | NSR-10 Título H.4 | 8 | sí | 136 | con endpoint |
-| [Gerencia de obra](packages/motor-gerencia/README.md) | PMI, Practice Standard for Earned Value Management; Ley 51 de 1983 (festivos) | 11 | sí | 49 | con endpoint |
-| [Protección contra incendios](packages/motor-incendios/README.md) | NSR-10 Títulos J y K; Parámetros NFPA (solo valores numéricos) | 0 | sí | 97 | sin endpoint |
+| [GeoPot — laboratorio y sísmica](packages/motor-geopot/README.md) | NSR-10 Título A, Apéndice A-4 (zonificación por municipio); ACI 318; NTC 174; ASTM / INV E | 17 | sí | 168 | con endpoint |
+| [Cimentaciones superficiales](packages/motor-geotecnia/README.md) | NSR-10 Título H.4 | 8 | sí | 164 | con endpoint |
+| [Gerencia de obra](packages/motor-gerencia/README.md) | PMI, Practice Standard for Earned Value Management; Ley 51 de 1983 (festivos) | 17 | sí | 75 | con endpoint |
+| [Protección contra incendios](packages/motor-incendios/README.md) | NSR-10 Títulos J y K; Parámetros NFPA (solo valores numéricos) | 1 | sí | 123 | con endpoint |
 | [Potencial de licuación](packages/motor-licuacion/README.md) | NSR-10 Título H; Procedimiento simplificado NCEER con SPT; LPI de Iwasaki | 2 | sí | 78 | con endpoint |
-| [Cimentaciones profundas](packages/motor-pilotes/README.md) | NSR-10 Título H.4.4 y H.4.7; CCP-14 §10.7 | 3 | sí | 66 | con endpoint |
-| [Redes hidráulicas](packages/motor-redes/README.md) | Resolución 0330 de 2017 | 4 | sí | 105 | con endpoint |
-| [TopoVía — topografía vial](packages/motor-topovia/README.md) | Topografía clásica (poligonales, áreas medias, Brückner); MAGNA-SIRGAS / IGAC; INVIAS; AASHTO-93 | 4 | sí | 40 | con endpoint |
-| [Diseño vial INVIAS](packages/motor-vias/README.md) | INVIAS 2008; AASHTO-93; NTC de materiales | 20 | sí | 76 | con endpoint |
-| [Cargas de viento](packages/motor-viento/README.md) | NSR-10 Título B.6 | 2 | sí | 29 | con endpoint |
+| [Cimentaciones profundas](packages/motor-pilotes/README.md) | NSR-10 Título H.4.4 y H.4.7; CCP-14 §10.7 | 3 | sí | 82 | con endpoint |
+| [Redes hidráulicas](packages/motor-redes/README.md) | Resolución 0330 de 2017 | 4 | sí | 117 | con endpoint |
+| [TopoVía — topografía vial](packages/motor-topovia/README.md) | Topografía clásica (poligonales, áreas medias, Brückner); MAGNA-SIRGAS / IGAC; INVIAS; AASHTO-93 | 4 | sí | 43 | con endpoint |
+| [Diseño vial INVIAS](packages/motor-vias/README.md) | INVIAS 2008; AASHTO-93; NTC de materiales | 20 | sí | 107 | con endpoint |
+| [Cargas de viento](packages/motor-viento/README.md) | NSR-10 Título B.6 | 2 | sí | 36 | con endpoint |
 | [Vulnerabilidad de vivienda](packages/motor-vulnerabilidad-vivienda/README.md) | NSR-10 Título E; AIS (2004), manual de evaluación de vivienda | 3 | sí | 18 | con endpoint |
-| [Priorización de vivienda](packages/motor-priorizacion/README.md) | Sin norma que fije el método (literatura de carteras de reforzamiento) | 2 | sí | 44 | con endpoint |
-| [Escombros y plantas de trituración](packages/motor-escombros/README.md) | Res. 0472 de 2017 modificada por la Res. 1257 de 2021; Ley 1968 de 2019 (asbesto) | 2 | sí | 11 | con endpoint |
-| [Avalúo de cargas](packages/motor-cargas/README.md) | NSR-10 Título B, capítulos B.2.4, B.3 y B.4 | 3 | sí | 24 | con endpoint |
-| [Orquestador y diseño inverso](packages/orquestador/README.md) | NSR-10 (vía los motores que encadena) | 3 | sí | 232 | con endpoint |
-| [Grafo del proyecto](packages/dag-proyecto/README.md) | No aplica (infraestructura de trazabilidad) | 2 | sí | 42 | con endpoint |
+| [Priorización de vivienda](packages/motor-priorizacion/README.md) | Sin norma que fije el método (literatura de carteras de reforzamiento) | 2 | sí | 47 | con endpoint |
+| [Escombros y plantas de trituración](packages/motor-escombros/README.md) | Res. 0472 de 2017 modificada por la Res. 1257 de 2021; Ley 1968 de 2019 (asbesto) | 2 | sí | 14 | con endpoint |
+| [Geometría (ángulos, triángulos, semejanza y componentes)](packages/motor-geometria/README.md) | Geometría y trigonometría plana: ley de senos, ley de cosenos, ley de tangentes, Mollweide, Herón; 360° = 400 gon = 2π rad | 4 | sí | 26 | con endpoint |
+| [Estática (cuerpos rígidos, armaduras, cables, secciones y fricción)](packages/motor-estatica/README.md) | Estática de cuerpos rígidos (ΣF = 0, ΣM = 0, plano y espacio); método de las secciones y de los nudos (planos y espaciales); teorema general del cable; ejes paralelos; fricción de Coulomb | 7 | sí | 62 | con endpoint |
+| [Dinámica estructural (1 GDL)](packages/motor-dinamica/README.md) | Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel, Newmark; fundamento del espectro NSR-10 A.2 y del análisis modal; NSR-10 A.2.6 (A.2.6-1 a A.2.6-6) para la comparación del espectro | 7 | sí | 42 | con endpoint |
+| [Mecánica de fluidos (hidrostática, energía, tuberías, medidores y similitud)](packages/motor-fluidos/README.md) | Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁); IAPWS SR6-08(2011), SR1-86(1992) y R1-76(2014); Teorema π de Buckingham; similitud de Froude y Reynolds; Darcy-Weisbach, Colebrook-White, Swamee-Jain, Hazen-Williams; Torricelli, Francis y Cipolletti; Arquímedes y metacentro (GM = KB + BM − KG), equilibrio relativo en tanques acelerados | 19 | sí | 39 | con endpoint |
+| [Mecánica de suelos (fases, esfuerzos, flujo, empujes, consolidación y resistencia)](packages/motor-suelos/README.md) | Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi); Darcy, ecuación de Laplace y levantamiento de Terzaghi; Rankine, Coulomb, Jaky y Mononobe-Okabe; Consolidación de Terzaghi, Skempton y Mohr-Coulomb | 10 | sí | 46 | con endpoint |
+| [Resistencia de materiales (axial, torsión, flexión, esfuerzos y falla)](packages/motor-resistencia/README.md) | Mecánica de sólidos elástica lineal: σ = N/A, δ = NL/EA + αΔTL, τ = Tr/J, Bredt, Navier, VQ/Ib, Mohr, Tresca, von Mises, Rankine, Coulomb-Mohr, pr/t; NSR-10 F.2.3.2, F.2.5.1–F.2.5.3, F.2.21.2.3, C.10.10.1, C.10.10.6.3, C.10.10.7.2; Comentario AISC 360 Tabla C-A-7.1 y ecuaciones del nomograma | 9 | sí | 56 | con endpoint |
+| [Edificaciones existentes (NSR-10 A.10)](packages/motor-existentes/README.md) | NSR-10 Capítulo A.10 (A.10.2.2, A.10.4, A.10.9.2) | 1 | sí | 17 | con endpoint |
+| [Avalúo de cargas](packages/motor-cargas/README.md) | NSR-10 Título B, capítulos B.2.4, B.3 y B.4 | 3 | sí | 25 | con endpoint |
+| [Optimización topológica 2D (SIMP)](packages/motor-topologia/README.md) | NSR-10 Apéndice C-A (C-A.2.2, C-A.2.5, C-A.3, C-A.4.1, C-A.4.3 y C-A.5); NSR-10 C.12.2 y C.12.5 (anclaje de tensores); NSR-10 C.11.8 y C.15.5.3 (solo en el catálogo) | 0 | no | 60 | sin endpoint |
+| [Orquestador y diseño inverso](packages/orquestador/README.md) | NSR-10 (vía los motores que encadena) | 7 | sí | 322 | con endpoint |
+| [Grafo del proyecto](packages/dag-proyecto/README.md) | No aplica (infraestructura de trazabilidad) | 2 | sí | 43 | con endpoint |
 
-25 motores; 24 entregan el contrato uniforme. Los límites conocidos de cada uno están en su ficha y en [`docs/motores.json`](docs/motores.json).
+33 motores; 31 entregan el contrato uniforme. Los límites conocidos de cada uno están en su ficha y en [`docs/motores.json`](docs/motores.json).
 
 <!-- catalogo-motores:fin -->
 
@@ -213,4 +231,4 @@ El flujo es `commit` → `issue` → `milestone` por fase → `tag` y `release` 
 
 Se buscan alianzas con universidades, gremios y cámaras de comercio, sobre todo para la revisión técnica independiente: [`contacto-institucional.md`](docs/contacto-institucional.md). Los programas de ingeniería civil tienen acceso educativo gratuito. Para citar, usa el DOI de arriba o [`CITATION.cff`](CITATION.cff).
 
-Propiedad de Wilmer José Pérez Orozco, ver [`LICENSE`](LICENSE). Es un repositorio público con fines de demostración técnica, portafolio y colaboración académica; no es software de código abierto. *Construdata* es el nombre interno del repositorio.
+Propiedad de Wilmer José Pérez Orozco, ver [`LICENSE`](LICENSE). Es un repositorio público con fines de demostración técnica, portafolio y colaboración académica; no es software de código abierto.

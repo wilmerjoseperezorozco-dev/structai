@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(RAIZ / "packages" / "construdata"))
+sys.path.insert(0, str(RAIZ / "packages" / "structai"))
 INSTANTANEA = Path(os.environ.get("INDICE_352", r"C:\Users\wilme\dev\structai-deploy\apps\api\datos_indice\indice_rag.npz"))
 SALIDA = RAIZ / "data" / "evaluacion" / "embeddings_352"
 PRIVADO = Path(os.environ.get("PRIVADO_352", r"C:\Users\wilme\dev\structai\_privado\embeddings_352"))  # textos: no se versionan

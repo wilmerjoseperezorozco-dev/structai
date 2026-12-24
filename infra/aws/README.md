@@ -13,7 +13,29 @@ Desde el **2026-12-09** la API (`apps/api`) corre en **AWS Lambda** como imagen 
 | Registros | CloudWatch `/aws/lambda/structai-api`, retención 7 días |
 | Presupuesto | AWS Budgets `structai-1usd`, con aviso al 50 %, al 100 % y al pronóstico |
 
-## Desplegar
+## Desplegar desde GitHub, sin iniciar sesión en AWS (recomendado)
+
+El workflow **Desplegar** (`.github/workflows/desplegar.yml`) corre el mismo `desplegar.sh` en un runner de GitHub:
+
+1. En GitHub: **Actions → Desplegar → Run workflow** (rama `master`).
+2. GitHub pide la **aprobación** del responsable (environment `produccion`). Sin ella no empieza.
+3. Comprueba que el CI de ese commit terminó en verde.
+4. Cambia el token OIDC del job por credenciales de AWS **de una hora**, con el rol `structai-github-despliegue`. Ese rol solo sube imágenes a ECR `structai-api` y actualiza el código de la función `structai-api`: no toca variables de entorno, permisos ni la URL.
+5. Sigue los pasos 3 a 7 de `desplegar.sh`: índice, imagen, prueba local, subida y verificación en producción, con reversión automática. El resumen del job deja la imagen anterior y el comando de reversión.
+
+No hay claves de AWS guardadas en GitHub. Si master avanza mientras el despliegue espera la aprobación, `desplegar.sh` se detiene («HEAD no es origin/master») y hay que lanzarlo otra vez.
+
+### Preparación (una sola vez)
+
+```bash
+aws login                                                # administrador, por última vez para esto
+bash infra/aws/crear_rol_oidc.sh                         # proveedor OIDC + rol mínimo; imprime el ARN
+bash infra/aws/preparar_entorno_github.sh <ARN del rol>  # environment produccion (revisor, solo master) + variable
+```
+
+Para quitarlo: `bash infra/aws/crear_rol_oidc.sh --quitar` borra el rol, y desde ese momento el workflow ya no puede desplegar.
+
+## Desplegar desde la PC (respaldo)
 
 ```bash
 git fetch origin && git worktree add ../structai-deploy-$(date +%F) origin/master
@@ -26,7 +48,7 @@ El script hace siete pasos y se detiene en el primero que falle:
 
 1. Verifica requisitos y que el árbol esté limpio en `origin/master`.
 2. Corre las pruebas mínimas.
-3. Actualiza el índice RAG local con una lectura de **solo lectura** a Supabase, y solo si las tablas cambiaron. Después verifica su sha256.
+3. Actualiza el índice RAG local. En una máquina nueva parte del que trae la imagen de producción (`indice_desde_ecr.py`). La base calcula una huella del contenido (`huella_indice_rag`) y solo si cambió se descargan las tablas, unos 70 MB comprimidos del cupo de transferencia. Después verifica su sha256.
 4. Construye la imagen.
 5. **La prueba en local** con sistema de archivos de solo lectura y usuario sin privilegios, igual que en Lambda.
 6. La sube a ECR y actualiza la función.

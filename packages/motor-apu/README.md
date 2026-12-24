@@ -4,15 +4,15 @@
 
 ## Análisis de precios unitarios
 
-Análisis de precios unitarios (APU) con el catálogo Construdata 2026, desglose por insumo, cálculo dinámico y por lotes.
+Análisis de precios unitarios (APU) con el catálogo de precios StructAI 2026, desglose por insumo, cálculo dinámico y por lotes.
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
-| Normas y métodos | Catálogo Construdata 2026 (Barranquilla) |
+| Normas y métodos | Catálogo de precios StructAI 2026 (Barranquilla) |
 | Endpoints | 5 (3 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 81 funciones en 8 archivos |
+| Pruebas del paquete | 87 funciones en 11 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

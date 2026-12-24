@@ -7,9 +7,9 @@ AquaAI — Schemas Pydantic: Hidráulica Avanzada
 from __future__ import annotations
 from enum import Enum
 from typing import Literal, Optional
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .schemas import VerificacionNormativa
+from .schemas import EntradaSinBooleanos, VerificacionNormativa
 
 
 # ─── Enumeraciones ────────────────────────────────────────────────────────────
@@ -37,7 +37,8 @@ class TipoFluidoBombeo(str, Enum):
 
 # ─── Manning ──────────────────────────────────────────────────────────────────
 
-class ManningRequest(BaseModel):
+class ManningRequest(EntradaSinBooleanos):
+    model_config = ConfigDict(allow_inf_nan=False)
     caudal_diseno_ls: float     = Field(..., gt=0, strict=True, allow_inf_nan=False, description="Caudal de diseño (L/s)")
     pendiente_m_m: float        = Field(..., gt=0, le=0.30, strict=True, allow_inf_nan=False,
                                         description="Pendiente longitudinal (m/m), ej. 0.005 = 5‰")
@@ -53,7 +54,7 @@ class ManningRequest(BaseModel):
                      "un valor mayor queda advertido en la salida, no se acepta en silencio (#1022)")
     )
     pendiente_terreno_m_m: Optional[float] = Field(
-        None, ge=0, strict=True, allow_inf_nan=False,
+        None, le=5, ge=0, strict=True, allow_inf_nan=False,
         description="Pendiente del terreno (m/m). Si supera 0.30, la Res. 0330/2017 Art. 142 permite velocidades > 5 m/s con disipación de energía."
     )
 
@@ -67,7 +68,7 @@ class ManningResponse(BaseModel):
     relacion_tirante_d_D: float         = Field(description="d/D — relación de tirante real")
     velocidad_real_ms: float            = Field(description="Velocidad real en el tubo (m/s)")
     cumple_velocidad_min: bool          = Field(description="V ≥ 0.45 m/s (autolimpieza RAS D.3.5)")
-    cumple_velocidad_max: bool          = Field(description="V ≤ 3.0 m/s (PVC/HDPE) o 5.0 m/s (concreto), límites del material del motor")
+    cumple_velocidad_max: bool          = Field(description="V ≤ límite del material del motor Y ≤ máximo de la Res. 0330/2017 Art. 142 (5 m/s, o la excepción acreditada hasta el tope absoluto); coherente con verificaciones_normativas (#1058)")
     cumple_tirante: bool                = Field(description="d/D ≤ relacion_tirante_max")
     estado_seleccion: Literal["cumple_capacidad_y_tirante", "sin_diametro_que_cumpla_tirante",
                               "capacidad_insuficiente"] = Field(
@@ -82,18 +83,19 @@ class ManningResponse(BaseModel):
 
 # ─── Golpe de ariete ──────────────────────────────────────────────────────────
 
-class ArieteRequest(BaseModel):
+class ArieteRequest(EntradaSinBooleanos):
+    model_config = ConfigDict(allow_inf_nan=False)
     caudal_ls: float            = Field(..., gt=0, description="Caudal circulante (L/s)")
-    diametro_interno_mm: float  = Field(..., gt=0, description="Diámetro interno de la tubería (mm)")
-    longitud_m: float           = Field(..., gt=0, description="Longitud de la línea (m)")
+    diametro_interno_mm: float  = Field(..., le=15_000, gt=0, description="Diámetro interno de la tubería (mm)")
+    longitud_m: float           = Field(..., le=500_000, gt=0, description="Longitud de la línea (m)")
     velocidad_cierre_s: float   = Field(
         ..., gt=0,
         description="Tiempo de cierre de la válvula o paro de bomba (s)"
     )
     material: MaterialTuberia   = MaterialTuberia.PVC
-    espesor_pared_mm: float     = Field(..., gt=0, description="Espesor de pared de la tubería (mm)")
+    espesor_pared_mm: float     = Field(..., le=1000, gt=0, description="Espesor de pared de la tubería (mm)")
     presion_estatica_m: float   = Field(
-        ..., gt=0,
+        ..., le=3000, gt=0,
         description="Presión estática de trabajo (m.c.a.) — necesaria para verificar clase de tubería"
     )
     temperatura_agua_c: float   = Field(default=20.0, ge=0, le=40.0)
@@ -110,7 +112,12 @@ class ArieteResponse(BaseModel):
     cierre_rapido: bool             = Field(description="True si T_cierre < Tc (golpe severo)")
     sobrepresion_maxima_m: float    = Field(description="ΔH = a·ΔV/g (m.c.a.) — Joukowski")
     presion_maxima_total_m: float   = Field(description="H_max = H_estatica + ΔH (m.c.a.)")
-    presion_minima_m: float         = Field(description="H_min = H_estatica - ΔH, manométrica (m.c.a.)")
+    presion_minima_m: float         = Field(
+        description="H_min = H_estatica − ΔH, manométrica (m.c.a.), si el agua siguiera líquida. Por debajo de "
+                    "carga_vapor_manometrica_m es un valor teórico, no una presión que se alcance (#755)")
+    presion_minima_fisica_m: Optional[float] = Field(
+        description="máx(H_min, carga de vapor), manométrica (m.c.a.): al llegar al vapor se forma una cavidad y la "
+                    "presión deja de bajar. null si no se dio la altitud. No se simula el cierre de la cavidad ni su pico")
     carga_vapor_manometrica_m: Optional[float] = Field(
         description="(p_vapor(T) − p_atm(altitud))/(ρg): carga manométrica a la que el agua llega a la presión de "
                     "vapor; null si no se dio la altitud")
@@ -121,23 +128,31 @@ class ArieteResponse(BaseModel):
         description="True si p_abs,min ≤ p_vapor(T); null si no es evaluable (sin altitud)")
     clase_presion_recomendada: str  = Field(description="Clase de presión mínima de la tubería según norma NTC")
     medidas_mitigacion: list[str]
+    advertencias: list[str] = Field(description="Límites del cálculo que afectan este resultado")
     normas_aplicadas: list[str]
 
 
 # ─── Estación de bombeo ───────────────────────────────────────────────────────
 
-class BombeoRequest(BaseModel):
+class BombeoRequest(EntradaSinBooleanos):
+    model_config = ConfigDict(allow_inf_nan=False)
     caudal_diseno_ls: float     = Field(..., gt=0)
     altura_geometrica_m: float  = Field(..., description="Hg — diferencia de cotas succión-descarga (m)")
     longitud_succion_m: float   = Field(default=10.0, ge=0, description="Longitud línea de succión (m)")
     longitud_descarga_m: float  = Field(..., gt=0, description="Longitud línea de impulsión (m)")
-    diametro_succion_mm: float  = Field(..., gt=0, description="Diámetro interno tubería succión (mm)")
-    diametro_descarga_mm: float = Field(..., gt=0, description="Diámetro interno tubería impulsión (mm)")
+    diametro_succion_mm: float  = Field(..., le=15_000, gt=0, description="Diámetro interno tubería succión (mm)")
+    diametro_descarga_mm: float = Field(..., le=15_000, gt=0, description="Diámetro interno tubería impulsión (mm)")
     material_succion: MaterialTuberia  = MaterialTuberia.HDPE
     material_descarga: MaterialTuberia = MaterialTuberia.HDPE
-    n_accesorios_codos: int     = Field(default=2, ge=0)
-    n_accesorios_valvulas: int  = Field(default=2, ge=0)
-    altitud_msnm: float         = Field(default=1000.0, ge=0,
+    n_accesorios_codos: int     = Field(default=2, ge=0, description="Codos de 90° en la impulsión (K = 0,9 c/u)")
+    n_accesorios_valvulas: int  = Field(default=2, ge=0,
+                                        description="Juegos cheque + compuerta en la impulsión (K = 2,5 + 0,3 c/u)")
+    suma_k_succion: Optional[float] = Field(
+        None, ge=0, le=100, allow_inf_nan=False,
+        description="ΣK de las pérdidas locales de la succión con su velocidad: entrada, codos, válvula de pie, "
+                    "colador, reducciones (#1059). Sin él la cavitación NO se evalúa y en la TDH se usa solo la "
+                    "entrada (K = 0,5). 0 = sin accesorios (también sin entrada).")
+    altitud_msnm: float         = Field(default=1000.0, ge=0, le=6000,
                                         description="Altitud de la estación (msnm) — afecta NPSH y presión de vapor")
     tipo_fluido: TipoFluidoBombeo = TipoFluidoBombeo.AGUA_POTABLE
     eficiencia_bomba_pct: float  = Field(default=75.0, ge=40.0, le=95.0,
@@ -179,8 +194,10 @@ class BombeoResponse(BaseModel):
     caudal_por_bomba_ls: float
     # Curva del sistema
     perdidas_friccion_succion_m: float
+    perdidas_locales_succion_m: float = Field(
+        description="ΣK_succión·V_succión²/2g (m); con ΣK sin declarar, solo la entrada (K = 0,5) (#1059)")
     perdidas_friccion_descarga_m: float
-    perdidas_menores_m: float
+    perdidas_menores_m: float = Field(description="Accesorios de la impulsión y salida (K = 1), con su velocidad (m)")
     perdidas_totales_m: float
     tdh_m: float                = Field(description="TDH — Altura Dinámica Total (m)")
     # Potencia
@@ -192,11 +209,13 @@ class BombeoResponse(BaseModel):
     caudal_descarga_ls: float   = Field(description="Caudal con el que se calcularon las pérdidas de impulsión y accesorios (L/s)")
     # NPSH
     npsh_disponible_m: Optional[float] = Field(
-        description="NPSHa = (p_atm − p_vapor)/γ − (z_eje − z_agua,mín) − hf_succión (m); null si falta geometría o temperatura")
+        description="NPSHa = (p_atm − p_vapor)/γ − (z_eje − z_agua,mín) − hf_succión − ΣK·V²/2g (m); null si falta "
+                    "geometría, temperatura o ΣK de la succión (#1059)")
     npsh_recomendado_min_m: Optional[float] = Field(
         description="NPSHr del fabricante + margen adoptado (m); null si no se dio NPSHr")
     estado_cavitacion: Literal["no_evaluable", "riesgo_cavitacion", "margen_suficiente"] = Field(
-        description="no_evaluable si falta NPSHr del fabricante, la cota del eje sobre el agua o la temperatura (#722)")
+        description="no_evaluable si falta NPSHr del fabricante, la cota del eje sobre el agua, la temperatura (#722) "
+                    "o la ΣK de la succión (#1059)")
     alerta_cavitacion: Optional[bool] = Field(description="True si NPSHa < NPSHr + margen; null si no es evaluable")
     # Configuración
     n_bombas_operacion: int

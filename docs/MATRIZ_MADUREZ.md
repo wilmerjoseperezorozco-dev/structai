@@ -10,14 +10,14 @@ Generado por `scripts/inventario/matriz_madurez.py`; no editar a mano. No existe
 
 | Subsistema | TRL (autoevaluado) | Calidad de software | Cobertura de líneas | Operación | Licencias (dependencias directas) |
 |---|---|---|---|---|---|
-| Corpus normativo y consulta con citas (NSR-10, NTC, SG-SST, RAS) | TRL 6 | 31 pruebas · CI sí · job test-api de integración (RAG, límites de tasa, salud) | 95,1 % (solo rag-audit-kit y eval-stats; el pipeline RAG y apps/api no se miden) | en producción | sin verificar (fastapi, starlette, opentelemetry-api) |
-| Motor de redes hidráulicas (permanente, periodo extendido, golpe de ariete) | TRL 4 | 105 pruebas · CI sí · contrato/422/límite sí | 95,0 % | no desplegado | sin dependencias directas declaradas |
-| Motor de geotecnia (asentamiento, capacidad portante) | TRL 4 | 111 pruebas · CI sí · contrato/422/límite sí | 98,6 % | no desplegado | sin dependencias directas declaradas |
-| Motor estructural / BIM por visión (InfraCortex, YOLO) | ? | 32 pruebas · CI sí | 90,5 % | desactivado por defecto en producción | permisiva |
+| Corpus normativo y consulta con citas (NSR-10, NTC, SG-SST, RAS) | TRL 6 | 31 pruebas · CI sí · job test-api de integración (RAG, límites de tasa, salud) | 95,1 % (solo rag-audit-kit y eval-stats; el pipeline RAG y apps/api no se miden) | en producción | sin verificar (opentelemetry-api) |
+| Motor de redes hidráulicas (permanente, periodo extendido, golpe de ariete) | TRL 4 | 112 pruebas · CI sí · contrato/422/límite sí | 95,0 % | no desplegado | sin dependencias directas declaradas |
+| Motor de geotecnia (asentamiento, capacidad portante) | TRL 4 | 148 pruebas · CI sí · contrato/422/límite sí | 98,6 % | no desplegado | sin dependencias directas declaradas |
+| Motor estructural / BIM por visión (InfraCortex, YOLO) | ? | 40 pruebas · CI sí | 90,5 % | desactivado por defecto en producción | sin verificar (opencv-python) |
 | Motor `licuacion` | ? | 74 pruebas · CI sí · contrato/422/límite sí | 100,0 % | ? | sin dependencias directas declaradas |
-| Motor `concreto` | ? | 588 pruebas · CI sí · contrato/422/límite sí | 96,3 % | ? | sin dependencias directas declaradas |
-| Motor `analisis` | ? | 98 pruebas · CI sí · contrato/422/límite sí | 98,4 % | ? | sin dependencias directas declaradas |
-| Motor `orquestador_api` | ? | 232 pruebas · CI sí · contrato/422/límite sí | 97,4 % | ? | sin dependencias directas declaradas |
+| Motor `concreto` | ? | 649 pruebas · CI sí · contrato/422/límite sí | 96,3 % | ? | sin dependencias directas declaradas |
+| Motor `analisis` | ? | 115 pruebas · CI sí · contrato/422/límite sí | 98,4 % | ? | sin dependencias directas declaradas |
+| Motor `orquestador_api` | ? | 240 pruebas · CI sí · contrato/422/límite sí | 97,4 % | ? | sin dependencias directas declaradas |
 
 ## Evidencia y límites de los TRL atestados
 

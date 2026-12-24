@@ -3,6 +3,7 @@
   "magnitudes": {
     "velocidad_basica_viento_m_s": {"unidad": "m/s", "dominio": "positivo"},
     "presion_viento_pa": {"unidad": "Pa", "dominio": "real"},
+    "presion_absoluta_pa": {"unidad": "Pa", "dominio": "positivo"},
     "observaciones_poligonal": {"unidad": "-", "dominio": "compuesto"},
     "coordenadas_planas_m": {"unidad": "m", "dominio": "compuesto"},
     "secciones_transversales": {"unidad": "m", "dominio": "compuesto"},
@@ -24,6 +25,7 @@
     "angulo_friccion_deg": {"unidad": "grados", "dominio": "no_negativo", "max": 90},
     "peso_unitario_kn_m3": {"unidad": "kN/m3", "dominio": "positivo"},
     "nivel_freatico_m": {"unidad": "m", "dominio": "no_negativo"},
+    "esfuerzo_efectivo_vertical_kpa": {"unidad": "kPa", "dominio": "no_negativo"},
     "q_adm_kpa": {"unidad": "kPa", "dominio": "positivo"},
     "q_ult_kpa": {"unidad": "kPa", "dominio": "positivo"},
     "presion_contacto_kpa": {"unidad": "kPa", "dominio": "positivo"},
@@ -43,8 +45,14 @@
     "co2e_kg": {"unidad": "kgCO2e", "dominio": "no_negativo"},
     "factor_emision_kgco2e_kg": {"unidad": "kgCO2e/kg", "dominio": "no_negativo"},
     "deriva_relativa": {"unidad": "-", "dominio": "no_negativo"},
+    "periodo_natural_s": {"unidad": "s", "dominio": "positivo"},
+    "razon_amortiguamiento": {"unidad": "-", "dominio": "no_negativo"},
     "razon_demanda_capacidad": {"unidad": "-", "dominio": "no_negativo"},
     "red_hidraulica": {"unidad": "-", "dominio": "compuesto"},
+    "red_rociadores": {"unidad": "-", "dominio": "compuesto"},
+    "presion_agua_kpa": {"unidad": "kPa", "dominio": "no_negativo"},
+    "caudal_agua_lpm": {"unidad": "L/min", "dominio": "no_negativo"},
+    "velocidad_agua_tuberia_m_s": {"unidad": "m/s", "dominio": "no_negativo"},
     "caudal_m3s": {"unidad": "m3/s", "dominio": "real"},
     "caudal_medio_m3_dia": {"unidad": "m3/d", "dominio": "positivo"},
     "dbo5_afluente_mg_l": {"unidad": "mg/L", "dominio": "positivo"},
@@ -63,12 +71,38 @@
     "fuerza_axial_kn": {"unidad": "kN", "dominio": "no_negativo"},
     "fuerza_cortante_kn": {"unidad": "kN", "dominio": "no_negativo"},
     "resistencia_flexion_knm": {"unidad": "kN*m", "dominio": "positivo"},
-    "resistencia_axial_kn": {"unidad": "kN", "dominio": "positivo"}
+    "resistencia_axial_kn": {"unidad": "kN", "dominio": "positivo"},
+    "angulo_medido": {"unidad": "grados", "dominio": "compuesto"},
+    "triangulo_medido": {"unidad": "m", "dominio": "compuesto"},
+    "vector_sobre_plano": {"unidad": "-", "dominio": "compuesto"},
+    "triangulo_resuelto": {"unidad": "m", "dominio": "compuesto"},
+    "direccion_plana": {"unidad": "grados", "dominio": "compuesto"},
+    "componentes_vector": {"unidad": "-", "dominio": "compuesto"},
+    "cuerpos_rigidos_planos": {"unidad": "m", "dominio": "compuesto"},
+    "armadura_plana": {"unidad": "m", "dominio": "compuesto"},
+    "fuerza_barra_kn": {"unidad": "kN", "dominio": "real"},
+    "cable_cargado": {"unidad": "m", "dominio": "compuesto"},
+    "tension_cable_kn": {"unidad": "kN", "dominio": "positivo"},
+    "seccion_compuesta": {"unidad": "m", "dominio": "compuesto"},
+    "momento_inercia_m4": {"unidad": "m4", "dominio": "positivo"},
+    "cuerpo_rigido_3d": {"unidad": "m", "dominio": "compuesto"},
+    "bloque_friccion": {"unidad": "-", "dominio": "compuesto"},
+    "fuerza_friccion_critica_kn": {"unidad": "kN", "dominio": "no_negativo"},
+    "barra_axial": {"unidad": "m", "dominio": "compuesto"},
+    "seccion_rectangulos": {"unidad": "mm", "dominio": "compuesto"},
+    "estado_esfuerzos": {"unidad": "MPa", "dominio": "compuesto"},
+    "esfuerzo_normal_mpa": {"unidad": "MPa", "dominio": "real"},
+    "esfuerzo_cortante_mpa": {"unidad": "MPa", "dominio": "no_negativo"},
+    "esfuerzo_principal_mpa": {"unidad": "MPa", "dominio": "real"},
+    "factor_seguridad": {"unidad": "-", "dominio": "positivo"},
+    "angulo_giro_rad": {"unidad": "rad", "dominio": "real"},
+    "columna_pandeo": {"unidad": "m", "dominio": "compuesto"},
+    "carga_critica_pandeo_kn": {"unidad": "kN", "dominio": "positivo"}
   },
   "nodos": [
     {
       "id": "motor-analisis", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
-      "endpoints": ["POST /analisis/portico"],
+      "endpoints": ["POST /analisis/edificio-3d/espectral", "POST /analisis/edificio-3d/fhe", "POST /analisis/cargas-tributarias", "POST /analisis/cross", "POST /analisis/lineas-influencia", "POST /analisis/metodo-fuerzas", "POST /analisis/portico", "POST /analisis/r-piso", "POST /analisis/trabajo-virtual"],
       "entradas": [
         {"magnitud": "geometria_portico", "acceso": "endpoint", "evidencia": "packages/motor-analisis/src/contrato_api.py::class SolicitudPortico"},
         {"magnitud": "carga_muerta_kn_m", "acceso": "endpoint", "evidencia": "packages/motor-analisis/src/contrato_api.py::uniformes"},
@@ -83,7 +117,7 @@
     },
     {
       "id": "orquestador", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
-      "endpoints": ["POST /orquestador/portico-integral", "POST /orquestador/portico-pareto"],
+      "endpoints": ["POST /orquestador/edificio-3d/cimentacion", "POST /orquestador/edificio-3d/diseno", "POST /orquestador/portico-integral", "POST /orquestador/portico-pareto", "POST /orquestador/portico-por-pisos", "POST /orquestador/portico-punta-a-punta"],
       "entradas": [
         {"magnitud": "carga_muerta_kn_m", "acceso": "endpoint", "evidencia": "packages/orquestador/src/contrato_api.py::carga_muerta_kn_m"},
         {"magnitud": "carga_viva_kn_m", "acceso": "endpoint", "evidencia": "packages/orquestador/src/contrato_api.py::carga_viva_kn_m"},
@@ -102,7 +136,7 @@
     },
     {
       "id": "motor-concreto", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
-      "endpoints": ["POST /concreto/columna", "POST /concreto/columna-biaxial", "POST /concreto/losa-dos-direcciones", "POST /concreto/losa-una-direccion", "POST /concreto/talud", "POST /concreto/viga", "POST /concreto/zapata"],
+      "endpoints": ["POST /concreto/columna", "POST /concreto/columna-biaxial", "POST /concreto/despiece", "POST /concreto/excavacion-vecinos", "POST /concreto/figuras-acero", "POST /concreto/losa-dos-direcciones", "POST /concreto/losa-una-direccion", "POST /concreto/muro-contencion", "POST /concreto/pantalla-multinivel", "POST /concreto/pedestal", "POST /concreto/tablestaca", "POST /concreto/talud", "POST /concreto/transporte-acero", "POST /concreto/viga", "POST /concreto/zapata"],
       "entradas": [
         {"magnitud": "seccion_columna_mm", "acceso": "endpoint", "evidencia": "packages/motor-concreto/src/contrato_api.py::c1_mm"},
         {"magnitud": "reaccion_vertical_kn", "acceso": "adaptador", "evidencia": "packages/dag-proyecto/dag_proyecto/motores.py::p_serv, p_u"},
@@ -125,6 +159,7 @@
         {"magnitud": "co2e_kg", "acceso": "paquete", "evidencia": "packages/motor-concreto/src/cantidades_costo.py::def costo_co2"}
       ]
     },
+    {"id": "motor-suelos", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /suelos/consolidacion", "POST /suelos/empuje-coulomb", "POST /suelos/empuje-rankine", "POST /suelos/envolvente", "POST /suelos/fases", "POST /suelos/filtracion", "POST /suelos/perfil", "POST /suelos/permeametro", "POST /suelos/red-flujo", "POST /suelos/trayectoria"], "entradas": [{"magnitud": "nivel_freatico_m", "acceso": "endpoint", "evidencia": "packages/motor-suelos/src/motor_suelos/perfil.py::    profundidad_freatico_m: float = Field(ge=0, description=("}], "salidas": [{"magnitud": "peso_unitario_kn_m3", "acceso": "endpoint", "evidencia": "packages/motor-suelos/src/motor_suelos/fases.py::    peso_especifico_natural_kn_m3: float"}, {"magnitud": "esfuerzo_efectivo_vertical_kpa", "acceso": "endpoint", "evidencia": "packages/motor-suelos/src/motor_suelos/perfil.py::    esfuerzo_efectivo_kn_m2: float"}]},
     {
       "id": "motor-geotecnia", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
       "endpoints": ["POST /geotecnia/asentamiento", "POST /geotecnia/portante", "POST /geotecnia/asentamiento-total", "POST /geotecnia/diferencial", "POST /geotecnia/multicapa", "POST /geotecnia/asentamiento-montecarlo", "POST /geotecnia/portante-excentrica"],
@@ -185,7 +220,7 @@
     },
     {
       "id": "motor-geopot", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
-      "endpoints": [],
+      "endpoints": ["GET /geopot/sismica/resumen", "POST /geopot/espectro", "POST /geopot/laboratorio/agregados/fino", "POST /geopot/laboratorio/agregados/grueso", "POST /geopot/laboratorio/concreto", "POST /geopot/laboratorio/mezcla", "POST /geopot/laboratorio/suelos/aashto", "POST /geopot/laboratorio/suelos/cbr", "POST /geopot/laboratorio/suelos/consolidacion", "POST /geopot/laboratorio/suelos/corte-directo", "POST /geopot/laboratorio/suelos/granulometria", "POST /geopot/laboratorio/suelos/proctor", "POST /geopot/laboratorio/suelos/triaxial", "POST /geopot/laboratorio/suelos/uscs", "POST /geopot/sismica", "POST /geopot/tierras/estados-volumetricos"],
       "entradas": [
         {"magnitud": "municipio_codigo_dane", "acceso": "paquete", "evidencia": "packages/motor-geopot/src/a4.py::def buscar"}
       ],
@@ -209,15 +244,22 @@
         {"magnitud": "dbo5_efluente_mg_l", "acceso": "endpoint", "evidencia": "packages/motor-aquai/src/lagunas.py::\"dbo5_efluente_mg_l\""}
       ]
     },
-    {"id": "motor-vias", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-vias", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": ["POST /vias/geometrico", "POST /vias/mantenimiento", "POST /vias/ntc/121", "POST /vias/ntc/1299", "POST /vias/ntc/1362", "POST /vias/ntc/2017", "POST /vias/ntc/3459", "POST /vias/ntc/3493", "POST /vias/ntc/3502", "POST /vias/ntc/3760", "POST /vias/ntc/4018", "POST /vias/ntc/4024", "POST /vias/ntc/4342", "POST /vias/ntc/4924/agregado", "POST /vias/ntc/4924/mamposteria", "POST /vias/ntc/5147", "POST /vias/ntc/6008", "POST /vias/pavimentos", "POST /vias/topografia/cierre"], "entradas": [], "salidas": []},
     {"id": "motor-columnas", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
-    {"id": "motor-gerencia", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
-    {"id": "motor-incendios", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-topologia", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-gerencia", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": ["GET /gerencia/glosario", "GET /gerencia/programacion/festivos/{anio}", "POST /gerencia/economia/alternativas", "POST /gerencia/economia/depreciacion", "POST /gerencia/economia/sensibilidad", "POST /gerencia/economia/tasas", "POST /gerencia/evm/portafolio", "POST /gerencia/evm/snapshot", "POST /gerencia/ml/anomalias", "POST /gerencia/ml/correlacion", "POST /gerencia/ml/fecha-termino", "POST /gerencia/ml/forecast", "POST /gerencia/ml/riesgo", "POST /gerencia/obra/flujo-caja", "POST /gerencia/obra/recursos", "POST /gerencia/programacion/cpm"], "entradas": [], "salidas": []},
+    {"id": "motor-incendios", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /incendios/hidraulica"], "entradas": [{"magnitud": "red_rociadores", "acceso": "endpoint", "evidencia": "packages/motor-incendios/src/contrato_api.py::class SolicitudHidraulicaApi"}], "salidas": [{"magnitud": "presion_agua_kpa", "acceso": "endpoint", "evidencia": "packages/motor-incendios/src/contrato_api.py::p_alimentacion_kpa: float"}, {"magnitud": "caudal_agua_lpm", "acceso": "endpoint", "evidencia": "packages/motor-incendios/src/contrato_api.py::q_total_lpm: float"}, {"magnitud": "velocidad_agua_tuberia_m_s", "acceso": "endpoint", "evidencia": "packages/motor-incendios/src/contrato_api.py::v_max_m_s: float"}]},
     {"id": "motor-viento", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /viento/presiones-componentes"], "entradas": [{"magnitud": "velocidad_basica_viento_m_s", "acceso": "endpoint", "evidencia": "packages/motor-viento/src/contrato_api.py::v_m_s"}], "salidas": [{"magnitud": "presion_viento_pa", "acceso": "endpoint", "evidencia": "packages/motor-viento/src/contrato_api.py::succion_neta_pa"}]},
-    {"id": "motor-vulnerabilidad-vivienda", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
-    {"id": "motor-priorizacion", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
-    {"id": "motor-cargas", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
-    {"id": "motor-escombros", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": [], "entradas": [], "salidas": []},
+    {"id": "motor-vulnerabilidad-vivienda", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": ["GET /vulnerabilidad-vivienda/checklist", "POST /vulnerabilidad-vivienda/evaluar"], "entradas": [], "salidas": []},
+    {"id": "motor-priorizacion", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": ["POST /priorizacion/vivienda"], "entradas": [], "salidas": []},
+    {"id": "motor-cargas", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": ["GET /cargas/tablas", "POST /cargas/avaluo"], "entradas": [], "salidas": []},
+    {"id": "motor-escombros", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": ["POST /escombros/estrategia"], "entradas": [], "salidas": []},
+    {"id": "motor-existentes", "tipo": "motor", "estado": "implementado", "declaracion": "pendiente", "endpoints": ["POST /existentes/evaluacion"], "entradas": [], "salidas": []},
+    {"id": "motor-dinamica", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /dinamica/armonica", "POST /dinamica/carga-general", "POST /dinamica/edificio-cortante", "POST /dinamica/elastoplastico", "POST /dinamica/espectro", "POST /dinamica/integracion", "POST /dinamica/vibracion-libre"], "entradas": [{"magnitud": "razon_amortiguamiento", "acceso": "endpoint", "evidencia": "packages/motor-dinamica/src/schemas.py::    razon_amortiguamiento: float = Field(ge=0, le=XI_MAX"}], "salidas": [{"magnitud": "periodo_natural_s", "acceso": "endpoint", "evidencia": "packages/motor-dinamica/src/schemas.py::    periodo_natural_s: float"}]},
+    {"id": "motor-fluidos", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /fluidos/aceleracion", "POST /fluidos/agua", "POST /fluidos/buckingham", "POST /fluidos/chorro", "POST /fluidos/codo", "POST /fluidos/compuerta", "POST /fluidos/compuerta-fondo", "POST /fluidos/energia", "POST /fluidos/flotacion", "POST /fluidos/manometro", "POST /fluidos/medidor-presion", "POST /fluidos/momento", "POST /fluidos/orificio", "POST /fluidos/plano-inclinado", "POST /fluidos/presion", "POST /fluidos/similitud", "POST /fluidos/superficie-curva", "POST /fluidos/tuberia", "POST /fluidos/vertedero"], "entradas": [{"magnitud": "caudal_m3s", "acceso": "paquete", "evidencia": "packages/motor-fluidos/src/motor_fluidos/calculos.py::    caudal_m3_s: float = Field(gt=0, le=CAUDAL_MAX)"}], "salidas": [{"magnitud": "presion_absoluta_pa", "acceso": "paquete", "evidencia": "packages/motor-fluidos/src/motor_fluidos/calculos.py::    presion_pa_abs: float"}, {"magnitud": "presion_m", "acceso": "paquete", "evidencia": "packages/motor-fluidos/src/motor_fluidos/calculos.py::    carga_2_m: float"}]},
+    {"id": "motor-geometria", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /geometria/angulo", "POST /geometria/componentes", "POST /geometria/semejanza", "POST /geometria/triangulo"], "entradas": [{"magnitud": "angulo_medido", "acceso": "endpoint", "evidencia": "packages/motor-geometria/src/schemas.py::class SolicitudAngulo"}, {"magnitud": "triangulo_medido", "acceso": "endpoint", "evidencia": "packages/motor-geometria/src/schemas.py::class SolicitudTriangulo"}, {"magnitud": "vector_sobre_plano", "acceso": "endpoint", "evidencia": "packages/motor-geometria/src/schemas.py::class SolicitudComponentes"}], "salidas": [{"magnitud": "triangulo_resuelto", "acceso": "endpoint", "evidencia": "packages/motor-geometria/src/schemas.py::class Triangulo(_Salida)"}, {"magnitud": "direccion_plana", "acceso": "endpoint", "evidencia": "packages/motor-geometria/src/schemas.py::class Direccion"}, {"magnitud": "componentes_vector", "acceso": "endpoint", "evidencia": "packages/motor-geometria/src/schemas.py::class ValorComponentes"}]},
+    {"id": "motor-estatica", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /estatica/armadura", "POST /estatica/armadura-espacial", "POST /estatica/cable", "POST /estatica/cuerpo-3d", "POST /estatica/cuerpos-rigidos", "POST /estatica/friccion", "POST /estatica/seccion"], "entradas": [{"magnitud": "cuerpos_rigidos_planos", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::class SolicitudCuerpos"}, {"magnitud": "armadura_plana", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::class SolicitudArmadura"}, {"magnitud": "cable_cargado", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas_f3.py::class CableConcentradas"}, {"magnitud": "seccion_compuesta", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas_f3.py::class SolicitudSeccion"}, {"magnitud": "cuerpo_rigido_3d", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas_f3.py::class SolicitudCuerpo3D"}, {"magnitud": "bloque_friccion", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas_f3.py::class FriccionBloque"}], "salidas": [{"magnitud": "reaccion_vertical_kn", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::    ry_kn: float"}, {"magnitud": "momento_flector_knm", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::    m_max_kn_m: float"}, {"magnitud": "fuerza_cortante_kn", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::    v_max_abs_kn: float"}, {"magnitud": "fuerza_axial_kn", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::    n_max_abs_kn: float"}, {"magnitud": "fuerza_barra_kn", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas.py::    fuerza_kn: float"}, {"magnitud": "tension_cable_kn", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas_f3.py::    tension_max_kn: float"}, {"magnitud": "momento_inercia_m4", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas_f3.py::    ix_m4: float"}, {"magnitud": "fuerza_friccion_critica_kn", "acceso": "endpoint", "evidencia": "packages/motor-estatica/src/schemas_f3.py::    p_critica_kn: Optional[float]"}]},
+    {"id": "motor-resistencia", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /resistencia/axial", "POST /resistencia/combinada", "POST /resistencia/eje", "POST /resistencia/esfuerzos", "POST /resistencia/flexion", "POST /resistencia/material", "POST /resistencia/pandeo", "POST /resistencia/recipiente", "POST /resistencia/torsion"], "entradas": [{"magnitud": "barra_axial", "acceso": "endpoint", "evidencia": "packages/motor-resistencia/src/schemas.py::class SolicitudAxial"}, {"magnitud": "seccion_rectangulos", "acceso": "endpoint", "evidencia": "packages/motor-resistencia/src/schemas.py::class SolicitudFlexionSeccion"}, {"magnitud": "estado_esfuerzos", "acceso": "endpoint", "evidencia": "packages/motor-resistencia/src/schemas.py::class SolicitudEsfuerzos"}, {"magnitud": "columna_pandeo", "acceso": "endpoint", "evidencia": "packages/motor-resistencia/src/schemas_f3.py::class SolicitudPandeo"}], "salidas": [{"magnitud": "esfuerzo_normal_mpa", "acceso": "endpoint", "evidencia": "packages/motor-resistencia/src/schemas.py::    sigma_max_mpa: float"}, {"magnitud": "esfuerzo_cortante_mpa", "acceso": "endpoint", "evidencia": "packages/motor-resistencia/src/schemas.py::    tau_max_absoluto_mpa: float"}, {"magnitud": "esfuerzo_principal_mpa", "acceso": "endpoint", "evidencia": "packages/motor-resistencia/src/schemas.py::    principales_mpa: List[float]"}, {"magnitud": "angulo_giro_rad", "acceso": "endpoint", "evidencia": "packages/motor-resistencia/src/schemas.py::    angulo_giro_rad: Optional[float] = None"}, {"magnitud": "carga_critica_pandeo_kn", "acceso": "endpoint", "evidencia": "packages/motor-resistencia/src/schemas_f3.py::    carga_critica_kn: Optional[float]"}]},
     {
       "id": "motor-estructural", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
       "endpoints": ["POST /estructural/analizar-nudo", "POST /estructural/inspeccion-estribos"],
@@ -254,9 +296,9 @@
       "endpoints": ["POST /acero-frio/perfil-c/propiedades", "POST /acero-frio/perfil-c/flexion", "POST /acero-frio/perfil-c/viga", "POST /acero-frio/perfil-c/compresion", "POST /acero-frio/perfil-c/tension", "POST /acero-frio/perfil-c/flexocompresion", "POST /acero-frio/perfil-c/flexotension", "POST /acero-frio/perfil-c/arrugamiento"],
       "entradas": [
         {"magnitud": "perfil_c_formado_frio", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/contrato_api.py::class PerfilC"},
-        {"magnitud": "momento_flector_knm", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/solicitudes.py::Mu_kNm: float"},
-        {"magnitud": "fuerza_cortante_kn", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/solicitudes.py::Vu_kN: float"},
-        {"magnitud": "fuerza_axial_kn", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/solicitudes.py::Pu_kN: float"}
+        {"magnitud": "momento_flector_knm", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/solicitudes.py::Mu_kNm: MagnitudFinita"},
+        {"magnitud": "fuerza_cortante_kn", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/solicitudes.py::Vu_kN: MagnitudFinita"},
+        {"magnitud": "fuerza_axial_kn", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/solicitudes.py::Pu_kN: MagnitudFinita"}
       ],
       "salidas": [
         {"magnitud": "resistencia_flexion_knm", "acceso": "endpoint", "evidencia": "packages/motor-acero-frio/src/contrato_api.py::\"phi_Mn_kNm\": f.phi_Mn / 1e6"},
@@ -345,7 +387,7 @@
       "endpoints": [],
       "entradas": [],
       "salidas": [
-        {"magnitud": "coef_espectro_local", "acceso": "paquete", "evidencia": "packages/construdata/microzonificacion_local.py"}
+        {"magnitud": "coef_espectro_local", "acceso": "paquete", "evidencia": "packages/structai/microzonificacion_local.py"}
       ]
     },
     {
@@ -381,7 +423,7 @@
   "cadenas_probadas": [
     {
       "nodos": ["orquestador", "motor-analisis", "motor-concreto"],
-      "evidencia": "packages/dag-proyecto/tests/test_motores_reales.py::def test_la_cadena_produce_los_tres_artefactos_con_linaje"
+      "evidencia": "packages/dag-proyecto/tests/test_motores_reales.py::test_la_cadena_recorre_los_tres_motores_en_orden"
     }
   ]
 }

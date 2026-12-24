@@ -1,5 +1,5 @@
 """
-Regresión de packages/construdata/microzonificacion_local.py -- issue #76.
+Regresión de packages/structai/microzonificacion_local.py -- issue #76.
 
 Golpea Supabase real, no mocks -- mismo criterio que el resto de tests de
 integración de este proyecto. Verifica el camino completo: nombre de
@@ -14,10 +14,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
 
-PACKAGES_DIR = API_DIR.parents[1] / "packages" / "construdata"
+PACKAGES_DIR = API_DIR.parents[1] / "packages" / "structai"
 sys.path.insert(0, str(PACKAGES_DIR))
 
 from dotenv import load_dotenv
@@ -27,6 +29,7 @@ load_dotenv(API_DIR / ".env")
 import microzonificacion_local as mz  # noqa: E402
 
 
+@pytest.mark.servicio
 def test_bogota_cali_pereira_tienen_microzonificacion() -> None:
     casos = {
         "Bogotá, D.C.": ("Bogotá, D.C.", 16),

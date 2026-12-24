@@ -14,11 +14,15 @@ texto, INVIAS.
 Uso: python scripts/ingesta/normas_ensayo/extract_normas_ensayo.py
 """
 import re
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import raiz_repo  # noqa: E402
+
+ROOT = raiz_repo(__file__)
 RAW_DIR = ROOT / "scripts" / "_normas_ensayo_raw_drive_dump"
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "vias"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "vias"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 NORMAS = {

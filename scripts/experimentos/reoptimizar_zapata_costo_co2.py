@@ -3,7 +3,7 @@
 Variables: geometría (prismática o troncopiramidal), f'c ∈ {21,28,35} MPa y fracción de ceniza volante x ∈ {0,.1,.2,.3} del ligante.
 Modelo de mezcla (supuestos SIN verificar contra el corpus ni ensayos): Abrams f_cm = 90/9^(a/c_ef); f_cm = f'c + 8.5 MPa; agua 190 kg/m3;
 ligante efectivo = cemento + 0.4·ceniza (k de EN 206); resistencia a 28 d. Costo: ancla APU Barranquilla del concreto a x=0 + delta de cemento (223.5 COP/kg)
-+ ceniza (precio SUPUESTO por escenario; no hay precio en el APU). CO2: factores de data/factores_emision (cemento 0.892 / 1.010).
++ ceniza (precio SUPUESTO por escenario; no hay precio en el APU). CO2: factores de data/factores_emision (leídos del registro).
 Línea base = zapata PRISMÁTICA de mínimo costo con x=0 (mejor f'c). Uso: python scripts/experimentos/reoptimizar_zapata_costo_co2.py
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ from src import zapata_troncopiramidal as t  # noqa: E402
 from src.viga import Materiales  # noqa: E402
 
 CARGAS = (300.0, 600.0, 1000.0, 1500.0, 2500.0); QADM = (120.0, 200.0, 300.0); FCS = (21.0, 28.0, 35.0); FA_X = (0.0, 0.1, 0.2, 0.25, 0.3)
-from src.economia_concreto import (AGUA, ADITIVO_FRAC, FE, FE_CEM, PRECIO_ACERO, PRECIO_ANCLA, PRECIO_CEMENTO, PRECIO_CENIZA, PRECIO_ENC,  # noqa: E402
+from src.economia_concreto import (AGUA, ADITIVO_FRAC, FE, FE_CEM, FE_CEMENTO, PRECIO_ACERO, PRECIO_ANCLA, PRECIO_CEMENTO, PRECIO_CENIZA, PRECIO_ENC,  # noqa: E402
                                        co2_m3, costo_m3, mezcla)
 
 def candidatos(args):
@@ -90,7 +90,7 @@ if __name__ == "__main__":
         bloques = pool.map(candidatos, list(product(CARGAS, QADM, FCS)))
     res = {}
     for esc_n, esc in ESCENARIOS.items():
-        pa, fe = 150.0, ("1.010", 1.010)
+        pa, fe = 150.0, (f"{FE_CEMENTO:.3f}", FE_CEMENTO)
         filas = [analizar(bloques, p, q, pa, fe[1], esc) for p, q in product(CARGAS, QADM)]
         clave = f"{esc_n}"
         res[clave] = {"casos": filas, "mediana": {k: round(st.median(f[k] for f in filas), 1) for k in
@@ -99,4 +99,4 @@ if __name__ == "__main__":
     print(json.dumps({k: v["mediana"] for k, v in res.items()}, indent=1))
     ej = res["costa_C2_S1_con_ensayo"]["casos"]
     print(json.dumps([e for e in ej if e["q"] == 200.0], ensure_ascii=False, indent=0))
-    print({fc: {x: (round(mezcla(fc, x)["cem"]), round(co2_m3(fc, x, 1.01))) for x in FA_X} for fc in FCS})
+    print({fc: {x: (round(mezcla(fc, x)["cem"]), round(co2_m3(fc, x, FE_CEMENTO))) for x in FA_X} for fc in FCS})

@@ -1,6 +1,9 @@
 """
-Carga el corpus normativo (NSR-10 + NTC) desde packages/construdata/normativa_raw/
-a Supabase (nsr10_chunks / ntc_chunks), generando embeddings locales.
+Carga los resúmenes de NTC desde packages/structai/normativa_raw/ntc/ a Supabase (ntc_chunks), con embeddings locales,
+y ofrece el extractor por regex (`extract_chunks`) que usan los demás cargadores.
+
+La parte de NSR-10 se retiró (#1380): cargaba resúmenes con `upsert`, y el corpus vigente es el texto oficial que cargan los
+scripts de `scripts/ingesta/nsr10/`. Volver a correrla habría mezclado los resúmenes con el texto oficial.
 
 Los archivos fuente no son JSON válido de forma confiable: pasaron por un
 formateador que escapó con backslash caracteres markdown (_ [ ] * ~ ` & ...),
@@ -11,19 +14,22 @@ relajado. Como el único campo que de verdad usamos es `embedding_ready`
 por regex directamente en vez de exigir que el documento entero sea JSON
 válido — es inmune al desorden de contenido_latex.
 
-Uso: python scripts/ingesta/normativa_general/ingest_normativa.py
+Uso: python scripts/ingesta/normativa_general/ingest_normativa.py              # simulación: no escribe
+     (con --escribir carga en Supabase)
 """
 from __future__ import annotations
 
-import os
 import re
 import sys
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parents[1]
-RAW_DIR = ROOT / "packages" / "construdata" / "normativa_raw"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import argumentos, conectar, raiz_repo, reemplazar  # noqa: E402
+
+ROOT = raiz_repo(__file__)
+RAW_DIR = ROOT / "packages" / "structai" / "normativa_raw"
 
 from dotenv import load_dotenv
 load_dotenv(ROOT / "apps" / "api" / ".env")
@@ -77,32 +83,6 @@ def extract_chunks(cleaned: str) -> list[dict]:
     return chunks
 
 
-NSR10_TITULOS = {
-    "capitulo_a": "A", "capitulo_b": "B", "capitulo_c": "C", "capitulo_d": "D",
-    "capitulo_e": "E", "capitulo_f": "F", "capitulo_h": "H", "capitulo_i": "I",
-    "capitulo_j": "J", "capitulo_k": "K",
-}
-
-
-def parse_nsr10_file(path: Path) -> list[dict]:
-    cleaned = _clean(path.read_text(encoding="utf-8"))
-    letra = NSR10_TITULOS.get(path.stem, path.stem.upper())
-    titulo_m = _TITULO_COMPLETO.search(cleaned)
-    titulo_completo = _unescape_value(titulo_m.group(1)) if titulo_m else ""
-    norma_label = f"NSR-10 Título {letra} — {titulo_completo}".rstrip(" —")
-
-    rows = []
-    for chunk in extract_chunks(cleaned):
-        rows.append({
-            "id": chunk["chunk_id"] or f"{path.stem}-{len(rows)}",
-            "capitulo": norma_label,
-            "seccion": chunk["seccion_origen"],
-            "titulo": chunk["titulo"][:500],
-            "texto": chunk["embedding_ready"],
-        })
-    return rows
-
-
 # Los .txt de NTC son un array plano de objetos {id, capitulo, norma, titulo,
 # contenido, ...} — formato distinto y más simple que el de NSR-10 (sin LaTeX).
 _NTC_ID = _field("id")
@@ -135,59 +115,15 @@ def parse_ntc_file(path: Path) -> list[dict]:
 
 
 def main():
-    from sentence_transformers import SentenceTransformer
-    from supabase import create_client
-
-    supabase_url = os.environ["SUPABASE_URL"]
-    supabase_key = os.environ["SUPABASE_SERVICE_KEY"]
-    sb = create_client(supabase_url, supabase_key)
-
-    print("Cargando modelo de embeddings local (paraphrase-multilingual-MiniLM-L12-v2)...")
-    model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
-
-    nsr10_rows: list[dict] = []
-    for path in sorted((RAW_DIR / "nsr10").glob("*.txt")):
-        if path.stem not in NSR10_TITULOS:
-            continue
-        rows = parse_nsr10_file(path)
-        print(f"  {path.name}: {len(rows)} chunks")
-        nsr10_rows.extend(rows)
+    args = argumentos(__doc__.strip().splitlines()[0])
+    sb = conectar()
 
     ntc_rows: list[dict] = []
     for path in sorted((RAW_DIR / "ntc").glob("*.txt")):
         rows = parse_ntc_file(path)
         print(f"  {path.name}: {len(rows)} chunks")
         ntc_rows.extend(rows)
-
-    print(f"\nTotal NSR-10: {len(nsr10_rows)} chunks | Total NTC: {len(ntc_rows)} chunks")
-
-    if nsr10_rows:
-        print("\nGenerando embeddings NSR-10...")
-        textos = [r["texto"] for r in nsr10_rows]
-        vectores = model.encode(textos, normalize_embeddings=True, show_progress_bar=True)
-        for row, vec in zip(nsr10_rows, vectores):
-            row["embedding"] = vec.tolist()
-        print("Subiendo a nsr10_chunks...")
-        for i in range(0, len(nsr10_rows), 50):
-            batch = nsr10_rows[i:i + 50]
-            sb.table("nsr10_chunks").upsert(batch, on_conflict="id").execute()
-        print(f"OK: {len(nsr10_rows)} chunks NSR-10 cargados")
-
-    if ntc_rows:
-        print("\nGenerando embeddings NTC...")
-        textos = [r["contenido"] for r in ntc_rows]
-        vectores = model.encode(textos, normalize_embeddings=True, show_progress_bar=True)
-        for row, vec in zip(ntc_rows, vectores):
-            row["embedding"] = vec.tolist()
-        print("Borrando contenido previo de ntc_chunks (idempotencia, sin llave natural)...")
-        normas_nuevas = list({r["norma"] for r in ntc_rows})
-        for norma in normas_nuevas:
-            sb.table("ntc_chunks").delete().eq("norma", norma).execute()
-        print("Subiendo a ntc_chunks...")
-        for i in range(0, len(ntc_rows), 50):
-            batch = ntc_rows[i:i + 50]
-            sb.table("ntc_chunks").insert(batch).execute()
-        print(f"OK: {len(ntc_rows)} chunks NTC cargados")
+    reemplazar(sb, "ntc_chunks", "norma", ntc_rows, args, esperados={r["norma"] for r in ntc_rows}, texto=lambda r: r["contenido"])
 
 
 if __name__ == "__main__":

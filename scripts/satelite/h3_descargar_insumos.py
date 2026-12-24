@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(AQUI.parents[1] / "packages" / "structai"))
 ENV = Path(r"C:\Users\wilme\dev\structai\apps\api\.env")
 SALIDA = AQUI / "_cache" / "h3_insumos.json"
 

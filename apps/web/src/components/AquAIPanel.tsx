@@ -1,16 +1,7 @@
 "use client";
 
-import { Droplets } from "lucide-react";
 import PanelModulos from "@/components/PanelModulos";
-import { AQUAI_MODULES, type ModuleSpec } from "@/components/aquai/moduleSpecs";
-
-const GRUPO_COLOR: Record<ModuleSpec["grupo"], string> = {
-  Demanda: "border-purple-600 text-purple-300 bg-purple-950/30",
-  Hidráulica: "border-blue-600 text-blue-300 bg-blue-950/30",
-  Hidrología: "border-cyan-600 text-cyan-300 bg-cyan-950/30",
-  Saneamiento: "border-green-600 text-green-300 bg-green-950/30",
-  Tarifario: "border-amber-600 text-amber-300 bg-amber-950/30",
-};
+import { AQUAI_MODULES } from "@/components/aquai/moduleSpecs";
 
 // Columnas propias de aquai_proyectos que se llenan desde el resultado.
 function columnasAquai(datos: Record<string, unknown>) {
@@ -26,10 +17,8 @@ export default function AquAIPanel() {
   return (
     <PanelModulos
       modulos={AQUAI_MODULES}
-      colores={GRUPO_COLOR}
-      icono={<Droplets size={14} />}
-      titulo="AquAI · Res. 0330"
-      etiqueta="Hidrosanitario · Tubará"
+      titulo="Acueducto y alcantarillado"
+      entrada="AquAI: caudales, redes y tratamiento con la Resolución 0330 de 2017."
       tabla="aquai_proyectos"
       prefijoNombre="AquAI"
       limiteVisible={6}

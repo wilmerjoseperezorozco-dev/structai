@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "motor-dinamica"
+version = "0.1.0"
+description = "Dinámica estructural F1: sistema de 1 GDL en vibración libre, carga armónica y cargas generales (#1241)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pydantic>=2.9.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.3"]

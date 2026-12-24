@@ -40,6 +40,10 @@ class Masa:
     sospecha_asbesto: bool
 
 
+class SinResolver(ValueError):
+    """El optimizador terminó sin óptimo y sin demostrar inviabilidad (límite de tiempo o fallo numérico)."""
+
+
 @dataclass
 class ResultadoEstrategia:
     nombre: str
@@ -59,9 +63,12 @@ def estimar(req: EscombrosRequest, escala_generacion: float = 1.0) -> list[Masa]
     for e in req.edificaciones:
         c = coef[e.tipologia]
         t = c.t_por_m2 * e.area_m2 * escala_generacion
+        # #990: el contrato acepta fracciones que suman 1 ± 0,01 (redondeo del estudio); se normalizan para que las masas
+        # repartidas sumen exactamente el escombro generado.
+        fs = t / (c.fraccion_petreo + c.fraccion_acero + c.fraccion_resto)
         sospecha = e.anio_construccion is None or e.anio_construccion < AÑO_PROHIBICION_ASBESTO
         out.append(Masa(e.id, e.zona, e.x_km, e.y_km, e.area_m2, t, c.m3_por_m2 * e.area_m2 * escala_generacion,
-                        t * c.fraccion_petreo, t * c.fraccion_acero, t * c.fraccion_resto,
+                        fs * c.fraccion_petreo, fs * c.fraccion_acero, fs * c.fraccion_resto,
                         e.fibrocemento_m2 * kg / 1000.0 if sospecha else 0.0, sospecha))
     return out
 
@@ -144,8 +151,11 @@ def resolver_estrategia(req: EscombrosRequest, masas: list[Masa], mina: bool, fa
         # antes de aceptar la infactibilidad se repite sin presolve.
         r = milp(np.array(costo), **args, options={"mip_rel_gap": 1e-9, "time_limit": 30, "presolve": False})
     nombre = "mina urbana" if mina else "convencional"
-    if r.x is None or r.status not in (0,):
+    if r.status == 2:
         return ResultadoEstrategia(nombre, False)
+    if r.x is None or r.status != 0:                             # #739: agotar el tiempo no demuestra que sea inviable
+        raise SinResolver(f"el optimizador no resolvió la estrategia «{nombre}» ({r.message}). No significa que sea inviable: "
+                          "reduzca el número de edificaciones, plantas o escombreras")
     x = r.x
     y_abierta = [i for i in range(len(P)) if x[idx[("y", i, 0)]] > 0.5]
 

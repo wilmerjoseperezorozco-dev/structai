@@ -29,7 +29,7 @@ function Estado({ m }: { m: Motor }) {
     );
   if (m.despliegue_verificado)
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
+      <span className="inline-flex items-center gap-1 text-[11px] text-emerald-800">
         <CheckCircle2 size={12} /> Despliegue verificado con una llamada real
       </span>
     );
@@ -53,7 +53,7 @@ export default function MotoresPage() {
           <ArrowLeft size={14} />
           Inicio
         </Link>
-        <h1 className="mb-2 text-3xl font-bold text-concrete-50">Motores de cálculo</h1>
+        <h1 className="mb-2 font-display text-4xl font-semibold tracking-tight text-navy-900">Motores de cálculo</h1>
         <p className="mb-2 max-w-2xl text-sm leading-relaxed text-ink-300">
           Cada motor es código que calcula, no un modelo de lenguaje que redacta. Esta página sale del catálogo del
           repositorio y se regenera con él. Los límites conocidos van en cada tarjeta, porque saber dónde no sirve un
@@ -64,9 +64,9 @@ export default function MotoresPage() {
           al diseño: orientan y no autorizan; la responsabilidad del diseño es del ingeniero (Ley 400 de 1997).
         </p>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {motores.map((m) => (
-            <article key={m.paquete} className="flex flex-col rounded-2xl border border-ink-800 bg-ink-900/60 p-5">
+            <article key={m.paquete} className="flex min-w-0 flex-col break-words rounded-2xl border border-ink-800 bg-ink-900/60 p-5">
               <h2 className="text-base font-semibold text-concrete-50">{m.nombre}</h2>
               <div className="mb-3 mt-1">
                 <Estado m={m} />

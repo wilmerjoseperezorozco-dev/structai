@@ -24,13 +24,14 @@ from .resistencia_corte import recta
 
 T90_TAYLOR = 0.848
 T50_CASAGRANDE = 0.197
+PRIMARIA_INCOMPLETA = 0.05      # cambio de pendiente entre los dos últimos tramos (log t), en fracción de la pendiente máxima
 _MIN_POR_DIA = 1440.0
 _FRACCION_CR = 0.8
 _DISCLAIMER = "El FS del motor nunca reemplaza el estudio de suelos ni la firma del ingeniero."
 
 
 class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
 
 
 class PuntoCompresibilidad(_Entrada):
@@ -241,6 +242,10 @@ def casagrande_log(t: np.ndarray, d: np.ndarray, h_mm: float) -> Tuple[Optional[
     pend = np.diff(dd) / np.diff(lt)
     j = int(np.argmax(pend))
     m1 = float(pend[j])
+    # Si la primaria no ha terminado, las 3 últimas lecturas aún están en la S: su recta no es la secundaria, d100 queda corto y Cv sale
+    # alto (hasta varias veces). Terminada la primaria, los dos últimos tramos tienen la misma pendiente aunque haya secundaria.
+    if pend[-2] - pend[-1] > PRIMARIA_INCOMPLETA * m1 or j >= len(pend) - 2:
+        return None, None
     xm, ym = (lt[j] + lt[j + 1]) / 2, (dd[j] + dd[j + 1]) / 2
     rs = recta(list(lt[-3:]), list(dd[-3:]))
     if m1 - rs.b <= 1e-12:
@@ -271,8 +276,8 @@ def coeficientes_cv(s: SolicitudConsolidacion) -> Tuple[List[sal.CvEscalon], Lis
             avisos.append(f"Escalón {esc.sigma_v_kpa:.0f} kPa: Taylor no encontró t90 (faltan lecturas tempranas o la "
                           "curva no llega al 90 %).")
         if cv_c is None:
-            avisos.append(f"Escalón {esc.sigma_v_kpa:.0f} kPa: Casagrande no encontró t50 (faltan lecturas al final "
-                          "o al comienzo).")
+            avisos.append(f"Escalón {esc.sigma_v_kpa:.0f} kPa: Casagrande no entrega t50 (la primaria no ha terminado en las "
+                          "últimas lecturas, o faltan lecturas al comienzo).")
         out.append(sal.CvEscalon(sigma_v_kpa=esc.sigma_v_kpa, altura_drenaje_mm=esc.altura_drenaje_mm,
                                  t90_taylor_min=t90, cv_taylor_m2_dia=cv_t, t50_casagrande_min=t50,
                                  cv_casagrande_m2_dia=cv_c))

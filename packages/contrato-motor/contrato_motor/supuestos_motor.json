@@ -1,0 +1,442 @@
+{
+ "_nota": "Qué hace cada motor cuando falta un dato opcional (#1508). «supone»: calcula con ese valor. «no_revisa»: entrega el resultado sin esa verificación. «cuando»: solo aplica si se dio alguno de esos datos. Cada línea se leyó en el código del motor.",
+ "rutas": {
+  "/acero-frio/perfil-c/arrugamiento": {
+   "Mu_kNm": {
+    "nombre": "Momento en la sección",
+    "tipo": "no_revisa",
+    "texto": "la flexión de la sección ni su interacción con el arrugamiento (F.4.3.3-61)"
+   }
+  },
+  "/acero-frio/perfil-c/flexion": {
+   "M1_M2": {
+    "nombre": "Relación de momentos M1/M2",
+    "tipo": "supone",
+    "texto": "β = 1,0 en el pandeo distorsional, sin beneficio por gradiente de momento (F.4.3.3-38)"
+   }
+  },
+  "/acero-frio/perfil-c/flexotension": {
+   "M1_M2": {
+    "nombre": "Relación de momentos M1/M2",
+    "tipo": "supone",
+    "texto": "β = 1,0 en el pandeo distorsional, sin beneficio por gradiente de momento (F.4.3.3-38)"
+   }
+  },
+  "/acero-frio/perfil-c/viga": {
+   "M1_M2": {
+    "nombre": "Relación de momentos M1/M2",
+    "tipo": "supone",
+    "texto": "β = 1,0 en el pandeo distorsional, sin beneficio por gradiente de momento (F.4.3.3-38)"
+   }
+  },
+  "/analisis/cargas-tributarias": {
+   "avaluo.no_estructurales": {
+    "nombre": "Cargas no estructurales",
+    "tipo": "supone",
+    "texto": "que no hay muros divisorios, acabados ni otras cargas no estructurales"
+   }
+  },
+  "/aquai/caudales": {
+   "dotacion_manual": {
+    "nombre": "Dotación neta medida",
+    "tipo": "supone",
+    "texto": "la dotación neta máxima de la Res. 0330 (Art. 43, Tabla 1), que es un tope y no un consumo medido"
+   },
+   "factor_k1": {
+    "nombre": "Factor K1",
+    "tipo": "supone",
+    "texto": "el tope de K1 (Art. 47)"
+   },
+   "factor_k2": {
+    "nombre": "Factor K2",
+    "tipo": "supone",
+    "texto": "el tope de K2 (Art. 47)"
+   }
+  },
+  "/aquai/hidraulica": {
+   "presion_maxima_mca": {
+    "nombre": "Presión máxima del proyecto",
+    "tipo": "no_revisa",
+    "texto": "la presión dinámica contra un máximo del proyecto"
+   },
+   "poblacion_diseno_hab": {
+    "nombre": "Población de diseño",
+    "tipo": "no_revisa",
+    "texto": "en distribución, el mínimo de presión del Art. 61, que depende de la población"
+   }
+  },
+  "/aquai/poblacion": {
+   "tasa_crecimiento": {
+    "nombre": "Tasa de crecimiento",
+    "tipo": "supone",
+    "texto": "una tasa de crecimiento de referencia según el nivel de complejidad (entre 2,5 % y 4 % anual); no es la del municipio"
+   }
+  },
+  "/aquai/saneamiento/lagunas": {
+   "periodo_min_remocion_lodos_anos": {
+    "nombre": "Período mínimo de remoción de lodos",
+    "tipo": "no_revisa",
+    "texto": "el período de remoción de lodos contra un mínimo del proyecto"
+   }
+  },
+  "/aquai/saneamiento/ptar": {
+   "dbo5_cruda_mg_l": {
+    "nombre": "DBO₅ del agua cruda",
+    "tipo": "supone",
+    "texto": "50 g de DBO₅ por habitante al día, sin caracterizar el agua"
+   },
+   "sst_crudo_mg_l": {
+    "nombre": "Sólidos suspendidos del agua cruda",
+    "tipo": "supone",
+    "texto": "60 g de sólidos suspendidos por habitante al día, sin caracterizar el agua"
+   },
+   "factor_pico": {
+    "nombre": "Factor pico",
+    "tipo": "no_revisa",
+    "texto": "la velocidad del UASB a caudal máximo"
+   },
+   "eficiencia_requerida_dbo_pct": {
+    "nombre": "Eficiencia exigida por la autoridad",
+    "tipo": "no_revisa",
+    "texto": "una eficiencia exigida por la autoridad ambiental, distinta de la Res. 0631"
+   }
+  },
+  "/aquai/verificar/res0330": {
+   "diametro_entrada_mm": {
+    "nombre": "Diámetro de la tubería de entrada",
+    "tipo": "no_revisa",
+    "texto": "el diámetro de la cámara de caída (Tabla 20)",
+    "cuando": [
+     "desnivel_caida_m"
+    ]
+   }
+  },
+  "/cargas/avaluo": {
+   "no_estructurales": {
+    "nombre": "Cargas no estructurales",
+    "tipo": "supone",
+    "texto": "que no hay muros divisorios, acabados ni otras cargas no estructurales"
+   }
+  },
+  "/concreto/columna": {
+   "nudo.pu_columna_superior_kn": {
+    "nombre": "Carga de la columna de arriba",
+    "tipo": "supone",
+    "texto": "que es el último piso: no hay columna encima del nudo"
+   }
+  },
+  "/concreto/excavacion-vecinos": {
+   "asentamiento_pared_m": {
+    "nombre": "Asentamiento junto a la pared",
+    "tipo": "supone",
+    "texto": "el asentamiento junto a la pared de la Fig. 59 para la clase de suelo"
+   },
+   "columnas_m": {
+    "nombre": "Columnas del vecino",
+    "tipo": "no_revisa",
+    "texto": "la distorsión entre las columnas del vecino"
+   }
+  },
+  "/concreto/losa-dos-direcciones": {
+   "espesor_mm": {
+    "nombre": "Espesor",
+    "tipo": "supone",
+    "texto": "el espesor mínimo de la tabla C.9.5(c), redondeado a 10 mm"
+   },
+   "barra": {
+    "nombre": "Barra",
+    "tipo": "supone",
+    "texto": "la menor barra con separación de al menos 100 mm"
+   }
+  },
+  "/concreto/losa-una-direccion": {
+   "espesor_mm": {
+    "nombre": "Espesor",
+    "tipo": "supone",
+    "texto": "el espesor mínimo de la tabla C.9.5(a), redondeado a 10 mm"
+   },
+   "barra": {
+    "nombre": "Barra",
+    "tipo": "supone",
+    "texto": "la menor barra con separación de al menos 100 mm"
+   }
+  },
+  "/concreto/muro-contencion": {
+   "mu_base": {
+    "nombre": "Rozamiento de la base",
+    "tipo": "supone",
+    "texto": "un rozamiento de la base igual a tan(2φ/3) del suelo de apoyo (HIPÓTESIS)"
+   }
+  },
+  "/concreto/pantalla-multinivel": {
+   "nf_activo_m": {
+    "nombre": "Nivel freático del lado retenido",
+    "tipo": "supone",
+    "texto": "que no hay agua del lado retenido"
+   },
+   "estratos[].gamma_sat_kn_m3": {
+    "nombre": "Peso unitario saturado",
+    "tipo": "supone",
+    "texto": "para el suelo bajo el agua, el mismo peso unitario húmedo: el suelo pesa más saturado y el empuje sale menor",
+    "cuando": [
+     "nf_activo_m",
+     "nf_pasivo_m"
+    ]
+   }
+  },
+  "/concreto/tablestaca": {
+   "nf_activo_m": {
+    "nombre": "Nivel freático del lado retenido",
+    "tipo": "supone",
+    "texto": "que no hay agua del lado retenido"
+   },
+   "estratos[].gamma_sat_kn_m3": {
+    "nombre": "Peso unitario saturado",
+    "tipo": "supone",
+    "texto": "para el suelo bajo el agua, el mismo peso unitario húmedo: el suelo pesa más saturado y el empuje sale menor",
+    "cuando": [
+     "nf_activo_m",
+     "nf_pasivo_m"
+    ]
+   },
+   "nf_pasivo_m": {
+    "nombre": "Nivel del agua del lado excavado",
+    "tipo": "no_revisa",
+    "texto": "el sifonamiento del fondo",
+    "cuando": [
+     "nf_activo_m"
+    ]
+   },
+   "prof_impermeable_bajo_fondo_m": {
+    "nombre": "Estrato impermeable",
+    "tipo": "supone",
+    "texto": "que no hay un estrato impermeable cerca bajo el fondo",
+    "cuando": [
+     "nf_activo_m"
+    ]
+   },
+   "seccion": {
+    "nombre": "Sección de la pantalla",
+    "tipo": "no_revisa",
+    "texto": "la resistencia de la sección de la pantalla"
+   },
+   "falla_fondo": {
+    "nombre": "Datos de la falla de fondo",
+    "tipo": "no_revisa",
+    "texto": "la falla de fondo de la excavación (H.5.1-2)"
+   },
+   "falla_fondo.nc": {
+    "nombre": "Factor Nc",
+    "tipo": "supone",
+    "texto": "el Nc de Skempton (HIPÓTESIS)"
+   },
+   "falla_fondo.largo_m": {
+    "nombre": "Largo de la excavación",
+    "tipo": "supone",
+    "texto": "una excavación muy larga (franja)"
+   }
+  },
+  "/concreto/talud": {
+   "prof_estrato_firme_m": {
+    "nombre": "Profundidad del estrato firme",
+    "tipo": "supone",
+    "texto": "una superficie de falla de hasta 1,2 veces la altura, porque no hay estrato firme declarado"
+   }
+  },
+  "/concreto/zapata": {
+   "asentamiento_geotecnico.giro_rad": {
+    "nombre": "Giro de la zapata",
+    "tipo": "no_revisa",
+    "texto": "el giro de la zapata (H.4.9.4)"
+   }
+  },
+  "/deform": {
+   "longitud": {
+    "nombre": "Longitud del elemento",
+    "tipo": "supone",
+    "texto": "la longitud típica del catálogo para esa clase de elemento, no la de la obra"
+   }
+  },
+  "/escombros/estrategia": {
+   "edificaciones[].anio_construccion": {
+    "nombre": "Año de construcción",
+    "tipo": "supone",
+    "texto": "que la edificación puede tener asbesto"
+   },
+   "meta_aprovechamiento": {
+    "nombre": "Meta de aprovechamiento",
+    "tipo": "no_revisa",
+    "texto": "la meta de aprovechamiento de la Res. 0472"
+   }
+  },
+  "/geopot/laboratorio/agregados/grueso": {
+   "perdida_LA_pct": {
+    "nombre": "Desgaste Los Ángeles",
+    "tipo": "no_revisa",
+    "texto": "el desgaste en la máquina de Los Ángeles"
+   },
+   "particulas_planas_pct": {
+    "nombre": "Partículas planas",
+    "tipo": "no_revisa",
+    "texto": "las partículas planas"
+   }
+  },
+  "/geotecnia/portante": {
+   "condicion_carga": {
+    "nombre": "Condición de carga",
+    "tipo": "no_revisa",
+    "texto": "el factor de seguridad contra el mínimo de la Tabla H.4.7-1"
+   }
+  },
+  "/orquestador/edificio-3d/cimentacion": {
+   "carga_muerta_cubierta_kpa": {
+    "nombre": "Carga muerta de la cubierta",
+    "tipo": "supone",
+    "texto": "la carga muerta de los pisos también en la cubierta"
+   },
+   "carga_viva_cubierta_kpa": {
+    "nombre": "Carga viva de la cubierta",
+    "tipo": "supone",
+    "texto": "la carga viva de los pisos también en la cubierta"
+   },
+   "columnas_y_mm": {
+    "nombre": "Lado en y de las columnas",
+    "tipo": "supone",
+    "texto": "columnas cuadradas: el lado en y igual al lado en x"
+   },
+   "deposito_o_bodega": {
+    "nombre": "Uso como depósito o bodega",
+    "tipo": "supone",
+    "texto": "que el edificio no es depósito ni bodega: no suma el 25 % de la carga viva a la masa sísmica (Título A, definición de M)"
+   }
+  },
+  "/orquestador/edificio-3d/diseno": {
+   "carga_muerta_cubierta_kpa": {
+    "nombre": "Carga muerta de la cubierta",
+    "tipo": "supone",
+    "texto": "la carga muerta de los pisos también en la cubierta"
+   },
+   "carga_viva_cubierta_kpa": {
+    "nombre": "Carga viva de la cubierta",
+    "tipo": "supone",
+    "texto": "la carga viva de los pisos también en la cubierta"
+   },
+   "columnas_y_mm": {
+    "nombre": "Lado en y de las columnas",
+    "tipo": "supone",
+    "texto": "columnas cuadradas: el lado en y igual al lado en x"
+   },
+   "deposito_o_bodega": {
+    "nombre": "Uso como depósito o bodega",
+    "tipo": "supone",
+    "texto": "que el edificio no es depósito ni bodega: no suma el 25 % de la carga viva a la masa sísmica (Título A, definición de M)"
+   }
+  },
+  "/orquestador/portico-integral": {
+   "deposito_o_bodega": {
+    "nombre": "Uso como depósito o bodega",
+    "tipo": "supone",
+    "texto": "que el edificio no es depósito ni bodega: no suma el 25 % de la carga viva a la masa sísmica (Título A, definición de M)"
+   }
+  },
+  "/orquestador/portico-pareto": {
+   "deposito_o_bodega": {
+    "nombre": "Uso como depósito o bodega",
+    "tipo": "supone",
+    "texto": "que el edificio no es depósito ni bodega: no suma el 25 % de la carga viva a la masa sísmica (Título A, definición de M)"
+   }
+  },
+  "/orquestador/portico-por-pisos": {
+   "deposito_o_bodega": {
+    "nombre": "Uso como depósito o bodega",
+    "tipo": "supone",
+    "texto": "que el edificio no es depósito ni bodega: no suma el 25 % de la carga viva a la masa sísmica (Título A, definición de M)"
+   }
+  },
+  "/orquestador/portico-punta-a-punta": {
+   "deposito_o_bodega": {
+    "nombre": "Uso como depósito o bodega",
+    "tipo": "supone",
+    "texto": "que el edificio no es depósito ni bodega: no suma el 25 % de la carga viva a la masa sísmica (Título A, definición de M)"
+   },
+   "altura_cimentacion_mm": {
+    "nombre": "Altura de la cimentación",
+    "tipo": "supone",
+    "texto": "la altura mínima de cimentación en la que cabe el anclaje de los arranques"
+   }
+  },
+  "/resistencia/esfuerzos": {
+   "sigma_z_mpa": {
+    "nombre": "Esfuerzo σz",
+    "tipo": "supone",
+    "texto": "σz = 0"
+   },
+   "tau_xz_mpa": {
+    "nombre": "Esfuerzo τxz",
+    "tipo": "supone",
+    "texto": "τxz = 0"
+   },
+   "tau_yz_mpa": {
+    "nombre": "Esfuerzo τyz",
+    "tipo": "supone",
+    "texto": "τyz = 0"
+   }
+  },
+  "/suelos/empuje-rankine": {
+   "profundidad_freatico_m": {
+    "nombre": "Nivel freático",
+    "tipo": "supone",
+    "texto": "que no hay agua en el relleno"
+   }
+  },
+  "/vias/geometrico": {
+   "radio_curva": {
+    "nombre": "Radio de la curva",
+    "tipo": "no_revisa",
+    "texto": "el radio mínimo"
+   },
+   "peralte": {
+    "nombre": "Peralte",
+    "tipo": "no_revisa",
+    "texto": "el peralte máximo"
+   },
+   "pendiente_longitudinal": {
+    "nombre": "Pendiente longitudinal",
+    "tipo": "no_revisa",
+    "texto": "la pendiente máxima"
+   },
+   "ancho_carril": {
+    "nombre": "Ancho de carril",
+    "tipo": "no_revisa",
+    "texto": "el ancho mínimo de carril"
+   }
+  },
+  "/vias/pavimentos": {
+   "confiabilidad": {
+    "nombre": "Confiabilidad",
+    "tipo": "supone",
+    "texto": "en pavimento rígido, la confiabilidad de referencia del tipo de vía"
+   },
+   "modulo_elastico_concreto": {
+    "nombre": "Módulo elástico del concreto",
+    "tipo": "supone",
+    "texto": "en pavimento rígido, Ec = 27.580 MPa"
+   },
+   "ip_subrasante": {
+    "nombre": "Índice de plasticidad de la subrasante",
+    "tipo": "no_revisa",
+    "texto": "si la subrasante es expansiva (IP mayor que 20 %)"
+   },
+   "espesor_base": {
+    "nombre": "Espesor de la base",
+    "tipo": "supone",
+    "texto": "el espesor mínimo de base"
+   },
+   "espesor_subbase": {
+    "nombre": "Espesor de la subbase",
+    "tipo": "supone",
+    "texto": "en pavimento rígido, el espesor mínimo de subbase"
+   }
+  }
+ }
+}

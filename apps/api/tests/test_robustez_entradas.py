@@ -39,7 +39,7 @@ from rate_limit import limiter  # noqa: E402
 
 # Endpoints que no son cálculo puro: LLM, RAG, Supabase, visión, administración,
 # servicios externos. /v1/ es el mismo router con otro prefijo.
-EXCLUIDOS = ("/ask", "/consultar", "/consultas", "/detect", "/admin", "/proyecto", "/sitio", "/v1/")
+EXCLUIDOS = ("/ask", "/consultar", "/consultas", "/detect", "/admin", "/proyecto", "/sitio", "/pagos", "/voz", "/v1/")
 MODOS = ("vacio", "cero", "negativo", "borde", "enorme")
 LIMITE_SEGUNDOS = 20
 CENTINELAS = re.compile(r'"(?:simbolo\w*|valor|resultado|clase|grupo\w*)"\s*:\s*(?:"\?"|"N/A"|-1\b)')
@@ -48,7 +48,7 @@ CENTINELAS_TEXTO = re.compile(r'"(?:simbolo\w*|valor|resultado|clase|grupo\w*)"\
 
 # Trinquete (R3): campos numéricos de entrada sin ningún límite declarado. Solo
 # puede bajar; si agregas un campo, ponle ge/gt/le/lt. Era 179 el 2026-11-28, antes de acotar porcentajes, USCS, AASHTO y cierre.
-MAX_NUMERICOS_SIN_LIMITE = 141
+MAX_NUMERICOS_SIN_LIMITE = 64  # 2026-12-24: −63 con las cotas físicas de #1508
 # Porcentajes que pueden pasar de 100 con razón física (no es un descuido).
 PORCENTAJES_SIN_MAXIMO_JUSTIFICADOS = {
     "humedad_pct": "la humedad gravimétrica de arcillas y suelos orgánicos pasa de 100 %",
@@ -214,6 +214,8 @@ def _tiene(tipos, *claves):
 def test_trinquete_campos_numericos_sin_limite():
     sin_limite = [f"{n}.{c}" for n, c, t in _campos_de_entrada()
                   if not _tiene(t, "minimum", "exclusiveMinimum", "maximum", "exclusiveMaximum", "enum", "const")]  # un enum está acotado
+    protocolo = (API_DIR.parents[1] / "docs" / "PROTOCOLO_CALIDAD.md").read_text(encoding="utf-8")
+    assert protocolo.count(f"({MAX_NUMERICOS_SIN_LIMITE} y solo puede bajar") == 1, "PROTOCOLO_CALIDAD.md (R3) cita otra cifra"
     assert len(sin_limite) <= MAX_NUMERICOS_SIN_LIMITE, (
         f"{len(sin_limite)} campos numéricos de entrada sin límite (máximo {MAX_NUMERICOS_SIN_LIMITE}). "
         "Declara ge/gt/le/lt en el campo nuevo; si bajaste la cifra, baja también el trinquete.")

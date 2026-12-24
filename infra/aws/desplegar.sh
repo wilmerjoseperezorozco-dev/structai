@@ -47,9 +47,13 @@ echo "[3/7] Índice RAG local"
 INDICE="apps/api/datos_indice/indice_rag.npz"
 if [ "${SIN_INDICE_RAG:-}" = "1" ]; then
   echo "  SIN_INDICE_RAG=1: imagen sin índice local (la API usará las RPC de Supabase)."
-  rm -f "$INDICE" "${INDICE%.npz}.manifiesto.json"
+  # #1345: el índice del checkout no se toca; contexto_build.sh lo omite del contexto (hereda la variable).
+  export SIN_INDICE_RAG
 else
   [ -f "$ENV_API" ] || { echo "No existe ENV_API=$ENV_API (hace falta para leer Supabase)."; exit 1; }
+  # Máquina nueva: se parte del índice que ya corre en producción y solo se lee Supabase si la huella de la base cambió.
+  [ -f "$INDICE" ] || "$PY" infra/aws/indice_desde_ecr.py "$(dirname "$INDICE")" \
+    || echo "  sin índice previo: se descargan las tablas de Supabase"
   "$PY" scripts/rag/construir_indice_local.py --si-cambio --env "$ENV_API" \
     || { echo "No se pudo construir el índice RAG local (SIN_INDICE_RAG=1 para omitirlo)."; exit 1; }
   "$PY" - "$INDICE" <<'PY' || { echo "El índice no pasó la verificación sha256: no se despliega."; exit 1; }
@@ -57,7 +61,8 @@ import hashlib, json, sys
 from pathlib import Path
 r = Path(sys.argv[1]); m = json.loads(r.with_suffix(".manifiesto.json").read_text(encoding="utf-8"))
 assert hashlib.sha256(r.read_bytes()).hexdigest() == m["sha256"], "sha256"
-print(f"  {r.name}: {m['bytes'] / 1e6:.1f} MB, {sum(m['filas_por_corpus'].values()):,} filas, construido {m['construido_en']}")
+print(f"  {r.name}: {m['bytes'] / 1e6:.1f} MB, {sum(m['filas_por_corpus'].values()):,} filas, construido {m['construido_en']}, "
+      f"sha256 {m['sha256'][:12]}, datos {m.get('hash_datos', 'sin hash (manifiesto viejo)')[:12]}")
 PY
 fi
 
@@ -67,8 +72,26 @@ CTX="$(mktemp -d)"
 command -v cygpath >/dev/null 2>&1 && CTX_DOCKER="$(cygpath -m "$CTX")" || CTX_DOCKER="$CTX"
 PY="$PY" bash infra/aws/contexto_build.sh "$CTX" || { rm -rf "$CTX"; exit 1; }
 # Lambda no acepta índices OCI: sin atestaciones (provenance/SBOM) buildx sube un manifiesto simple (2026-12-09).
-docker build -q --platform linux/amd64 --provenance=false --sbom=false \
-  -f "$CTX_DOCKER/apps/api/Dockerfile.lambda" -t "$REPO_ECR:$SHA" "$CTX_DOCKER" >/dev/null || { rm -rf "$CTX"; exit 1; }
+construir() {
+  docker build -q --platform linux/amd64 --provenance=false --sbom=false "$@" \
+    -f "$CTX_DOCKER/apps/api/Dockerfile.lambda" -t "$REPO_ECR:$SHA" "$CTX_DOCKER" >/dev/null
+}
+# public.ecr.aws limita las descargas anónimas por IP y las máquinas de GitHub la comparten (2026-12-23). Solo ante ese
+# rechazo se usa el mismo adaptador, comprobado por sha256, sacado de la imagen que ya corre en producción.
+LOG_BUILD="$(mktemp)"
+if ! construir 2>"$LOG_BUILD"; then
+  cat "$LOG_BUILD" >&2
+  grep -q 'aws-lambda-adapter' "$LOG_BUILD" && grep -qiE 'toomanyrequests|429 Too Many Requests' "$LOG_BUILD" \
+    || { rm -rf "$CTX" "$LOG_BUILD"; exit 1; }
+  echo "  el registro público limitó la descarga del adaptador: se toma de la imagen de producción"
+  ADAP="$(mktemp -d)"
+  command -v cygpath >/dev/null 2>&1 && ADAP="$(cygpath -m "$ADAP")"
+  "$PY" infra/aws/adaptador_desde_ecr.py "$ADAP" \
+    && construir --build-context "public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1=$ADAP" \
+    || { rm -rf "$CTX" "$LOG_BUILD" "$ADAP"; exit 1; }
+  rm -rf "$ADAP"
+fi
+rm -f "$LOG_BUILD"
 rm -rf "$CTX"
 
 # Verificación de una URL. Sale 1 si algo falla; imprime solo códigos y el estado del índice, nunca secretos.

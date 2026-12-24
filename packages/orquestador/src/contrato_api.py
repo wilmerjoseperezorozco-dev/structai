@@ -6,41 +6,51 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import Annotated, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.entradas import MagnitudFinita  # noqa: E402
 
 from .diseno_integral import diseno_integral  # noqa: E402
-from .diseno_portico import DERIVA_MAX, ProyectoPortico  # noqa: E402
+from .diseno_portico import DERIVA_MAX, ProyectoPortico, supuesto_bodega  # noqa: E402
 
 _MAX_COLUMNAS, _MAX_B, _MAX_H, _MAX_VANOS, _MAX_PISOS = 8, 8, 12, 6, 8
 _FRACCION_DERIVA_BORDE = 0.95
 _SCWB_BORDE = 1.05           # razón ΣMnc/(1,2·ΣMnb) − 1 menor a 5 %
 
 
+_Positiva = Annotated[MagnitudFinita, Field(gt=0)]     # #1048: cada elemento finito, no booleano y > 0
+_Ancho = Annotated[MagnitudFinita, Field(gt=0, le=3000)]        # #1508: sección de viga, en mm
+_Altura = Annotated[MagnitudFinita, Field(gt=0, le=5000)]
+
+
 class SolicitudDisenoIntegral(BaseModel):
-    luces_m: list[float] = Field(..., min_length=1, max_length=_MAX_VANOS)
-    alturas_piso_m: list[float] = Field(..., min_length=1, max_length=_MAX_PISOS)
-    carga_muerta_kn_m: float = Field(..., ge=0)
-    carga_viva_kn_m: float = Field(..., ge=0)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    luces_m: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_VANOS)
+    alturas_piso_m: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_PISOS)
+    carga_muerta_kn_m: MagnitudFinita = Field(..., ge=0)
+    carga_viva_kn_m: MagnitudFinita = Field(..., ge=0)
     calidad_concreto: str
-    fy_mpa: float = Field(..., gt=0)
-    recubrimiento_mm: float = Field(..., gt=0)
+    fy_mpa: MagnitudFinita = Field(..., gt=0, le=550)
+    recubrimiento_mm: MagnitudFinita = Field(..., gt=0)
     municipio: Optional[str] = None
     departamento: Optional[str] = None
     codigo_dane: Optional[str] = None
     capacidad: Optional[str] = Field(default=None, description="DMI | DMO | DES; sin municipio es obligatoria")
     perfil_suelo: str = Field(..., description="A..E (NSR-10 A.2.4)")
     grupo_uso: str = Field(..., description="I, II, III, IV (Tabla A.2.5-1)")
-    columnas_mm: list[float] = Field(..., min_length=1, max_length=_MAX_COLUMNAS)
-    b_mm: list[float] = Field(..., min_length=1, max_length=_MAX_B)
-    h_mm: list[float] = Field(..., min_length=1, max_length=_MAX_H)
+    deposito_o_bodega: Optional[bool] = Field(
+        default=None, description="Depósito o bodega: suma el 25 % de la carga viva a la masa sísmica (NSR-10 Título A, "
+                                  "definición de M; #709). Sin declarar no se suma y la respuesta lo advierte")
+    columnas_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_COLUMNAS)
+    b_mm: list[_Ancho] = Field(..., min_length=1, max_length=_MAX_B)
+    h_mm: list[_Altura] = Field(..., min_length=1, max_length=_MAX_H)
 
 
 def disenar_integral_contrato(s: SolicitudDisenoIntegral) -> ResultadoMotor:
@@ -48,7 +58,7 @@ def disenar_integral_contrato(s: SolicitudDisenoIntegral) -> ResultadoMotor:
         luces_m=tuple(s.luces_m), alturas_piso_m=tuple(s.alturas_piso_m), carga_muerta_kn_m=s.carga_muerta_kn_m,
         carga_viva_kn_m=s.carga_viva_kn_m, calidad_concreto=s.calidad_concreto, fy_mpa=s.fy_mpa,
         recubrimiento_mm=s.recubrimiento_mm, municipio=s.municipio, departamento=s.departamento, codigo_dane=s.codigo_dane,
-        capacidad=s.capacidad, perfil_suelo=s.perfil_suelo, grupo_uso=s.grupo_uso)
+        capacidad=s.capacidad, perfil_suelo=s.perfil_suelo, grupo_uso=s.grupo_uso, deposito_o_bodega=s.deposito_o_bodega)
     informe = diseno_integral(p, top=1, columnas_mm=tuple(s.columnas_mm), grilla=(tuple(s.b_mm), tuple(s.h_mm)), verificar_escalar=True)
     o = informe.optimo
     if o is None:
@@ -87,22 +97,26 @@ _DC_BORDE = 0.95
 
 
 class SolicitudParetoPortico(BaseModel):
-    luces_m: list[float] = Field(..., min_length=1, max_length=_MAX_VANOS)
-    alturas_piso_m: list[float] = Field(..., min_length=1, max_length=_MAX_PISOS)
-    carga_muerta_kn_m: float = Field(..., ge=0)
-    carga_viva_kn_m: float = Field(..., ge=0)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    luces_m: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_VANOS)
+    alturas_piso_m: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_PISOS)
+    carga_muerta_kn_m: MagnitudFinita = Field(..., ge=0)
+    carga_viva_kn_m: MagnitudFinita = Field(..., ge=0)
     calidades_concreto: list[str] = Field(..., min_length=1, max_length=_MAX_CALIDADES, description="f'c es variable de diseño")
-    fy_mpa: float = Field(..., gt=0)
-    recubrimiento_mm: float = Field(..., gt=0)
+    fy_mpa: MagnitudFinita = Field(..., gt=0, le=550)
+    recubrimiento_mm: MagnitudFinita = Field(..., gt=0)
     municipio: Optional[str] = None
     departamento: Optional[str] = None
     codigo_dane: Optional[str] = None
     capacidad: Optional[str] = Field(default=None, description="DMI | DMO | DES; sin municipio es obligatoria")
     perfil_suelo: str = Field(..., description="A..E (NSR-10 A.2.4)")
     grupo_uso: str = Field(..., description="I, II, III, IV (Tabla A.2.5-1)")
-    columnas_mm: list[float] = Field(..., min_length=1, max_length=_MAX_COLUMNAS)
-    b_mm: list[float] = Field(..., min_length=1, max_length=_MAX_B)
-    h_mm: list[float] = Field(..., min_length=1, max_length=_MAX_H)
+    deposito_o_bodega: Optional[bool] = Field(
+        default=None, description="Depósito o bodega: suma el 25 % de la carga viva a la masa sísmica (NSR-10 Título A, "
+                                  "definición de M; #709). Sin declarar no se suma y la respuesta lo advierte")
+    columnas_mm: list[_Positiva] = Field(..., min_length=1, max_length=_MAX_COLUMNAS)
+    b_mm: list[_Ancho] = Field(..., min_length=1, max_length=_MAX_B)
+    h_mm: list[_Altura] = Field(..., min_length=1, max_length=_MAX_H)
 
 
 def _fila(c) -> dict:
@@ -116,7 +130,7 @@ def optimizar_portico_contrato(s: SolicitudParetoPortico) -> ResultadoMotor:
         luces_m=tuple(s.luces_m), alturas_piso_m=tuple(s.alturas_piso_m), carga_muerta_kn_m=s.carga_muerta_kn_m,
         carga_viva_kn_m=s.carga_viva_kn_m, calidad_concreto=s.calidades_concreto[0], fy_mpa=s.fy_mpa,
         recubrimiento_mm=s.recubrimiento_mm, municipio=s.municipio, departamento=s.departamento, codigo_dane=s.codigo_dane,
-        capacidad=s.capacidad, perfil_suelo=s.perfil_suelo, grupo_uso=s.grupo_uso)
+        capacidad=s.capacidad, perfil_suelo=s.perfil_suelo, grupo_uso=s.grupo_uso, deposito_o_bodega=s.deposito_o_bodega)
     inf = optimizar_portico(p, tuple(s.calidades_concreto), columnas_mm=tuple(s.columnas_mm), grilla=(tuple(s.b_mm), tuple(s.h_mm)),
                             verificar_escalar=True)
     fcs = sorted({c.fc_mpa for c in inf.factibles} | {c.fc_mpa for c in inf.puntos.values()})
@@ -135,13 +149,16 @@ def optimizar_portico_contrato(s: SolicitudParetoPortico) -> ResultadoMotor:
               for n, c in inf.puntos.items()}
     frontera = [_fila(c) for c in inf.frontera]
     supuestos = list(inf.supuestos)
+    if not any("depósito o bodega" in x.lower() for x in supuestos):        # #709
+        supuestos.append(supuesto_bodega(s.deposito_o_bodega))
     if len(frontera) > _MAX_FRONTERA:
         supuestos.append(f"La frontera tiene {len(frontera)} puntos; se entregan los {_MAX_FRONTERA} más baratos (los puntos con nombre van completos).")
         frontera = frontera[:_MAX_FRONTERA]
     return ResultadoMotor(
         valor={"puntos": puntos, "frontera": frontera, "en_frontera": len(inf.frontera), "factibles": len(inf.factibles),
                "evaluadas": inf.evaluadas, "objetivos": inf.diagnostico["objetivos"], "capacidad": inf.capacidad,
-               "version_protocolo": VERSION_PROTOCOLO},
+               "version_protocolo": VERSION_PROTOCOLO, "factores_co2": inf.diagnostico["factores_co2"],
+               "sensibilidad_co2e": inf.diagnostico["sensibilidad_co2e"]},
         unidad_si="Secciones en mm; costos en COP (APU); acero en kg; concreto en m³; CO₂e en kg (A1–A3); deriva y D/C adimensionales",
         ecuacion="Conjunto no dominado exacto (minimización de costo, acero, concreto, CO₂e, deriva y D/C máx) por enumeración de la "
                  "rejilla (c, b, h, f'c), sujeto a deriva Δ/hp ≤ 1,0 %, estabilidad Q, flexo-compresión, ΣMnc ≥ 1,2·ΣMnb y cortante "

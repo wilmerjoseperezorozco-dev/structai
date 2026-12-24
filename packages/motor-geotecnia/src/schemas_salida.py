@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -44,7 +44,8 @@ class ValorAsentamiento(_Valor):
     asentamiento_total_mm: float
     limite_total_mm: float
     utilizacion: float
-    cumple_asentamiento_total: bool
+    cumple_asentamiento_total: Optional[bool] = Field(
+        description="false si la primaria sola ya supera el límite; si no, null: faltan el inmediato y la secundaria")
     estratos: List[EstratoAsentamiento]
 
 
@@ -90,6 +91,7 @@ class ValorPortanteExcentrica(_FactoresPortante):
     ig: float
     m: float
     sin_traccion: bool
+    ancho_influencia_freatico_m: Optional[float] = None   # ancho con que se corrige γ' por el freático (#1096)
     Q_adm_kn: float
     V_kn: float
     utilizacion: float
@@ -110,18 +112,22 @@ class EstratoAsentamientoTotal(_Valor):
     primario_20_anios_mm: float
     tp95_dias: float
     secundario_20_anios_mm: float
+    estado_secundaria: Literal["medida", "no_aplicable_declarada", "no_inicia_en_20_anios", "pendiente"]
 
 
 class ValorAsentamientoTotal(_Valor):
     asentamiento_total_20_anios_mm: float
-    asentamiento_total_ultimo_mm: float
+    total_con_primario_ultimo_mm: float = Field(
+        description="Inmediato + primario último + secundario hasta 20 años. No es un asentamiento final: el secundario sigue (#1094)")
     inmediato_mm: float
     primario_20_anios_mm: float
     primario_ultimo_mm: float
     secundario_20_anios_mm: float
     limite_total_mm: float
     utilizacion: float
-    cumple_asentamiento_total: bool
+    cumple_asentamiento_total: Optional[bool] = Field(
+        description="null = no evaluable: dentro del límite, pero con compresión secundaria pendiente en algún estrato")
+    secundaria_pendiente: bool
     estratos: List[EstratoAsentamientoTotal]
 
 
@@ -137,20 +143,38 @@ class TramoDiferencial(_Valor):
     luz_m: float
     diferencial_mm: float
     limite_mm: float
-    distorsion: float
+    distorsion: float = Field(description="|ΔS|/ℓ del vano, sin descontar la inclinación global (pendiente local)")
+    utilizacion: float = Field(description="|ΔS|/ℓ entre el límite de la Tabla H.4.9-1")
+    distorsion_angular: float = Field(description="|ΔS/ℓ − inclinación global|")
+    utilizacion_giro: float = Field(description="|ΔS|/ℓ entre 1/250 (H.4.9.4)")
+    criterio: Literal["pendiente_local", "distorsion_angular"] = Field(description="Cuál de las dos gobierna en el vano")
+    utilizacion_envolvente: float = Field(description="La peor de las dos entre el límite adoptado")
+    cumple: bool = Field(description="utilizacion_envolvente ≤ 1")
+
+
+class VanoCritico(_Valor):
+    indice: int = Field(description="Posición en `tramos`, desde 0")
+    x_inicio_m: float
+    x_fin_m: float
+    criterio: Literal["pendiente_local", "distorsion_angular"]
+    demanda: float
     utilizacion: float
-    cumple: bool
 
 
 class ValorDiferencial(_Valor):
     tramos: List[TramoDiferencial]
     utilizacion_diferencial_max: float
     cumple_diferencial: bool
-    giro: float
+    giro: float = Field(description="Mayor pendiente local |ΔS|/ℓ entre todos los vanos (#686)")
     limite_giro: float
     utilizacion_giro: float
     cumple_giro: bool
-    cumple: bool
+    inclinacion_global: float = Field(description="Inclinación de cuerpo rígido con signo; diagnóstico, no se verifica sola")
+    limite_adoptado: float = Field(description="El más estricto entre la Tabla H.4.9-1 y 1/250")
+    norma_limite_adoptado: Literal["Tabla H.4.9-1", "H.4.9.4"]
+    utilizacion_envolvente: float
+    vano_critico: VanoCritico
+    cumple: bool = Field(description="Todos los vanos cumplen el límite adoptado")
     asentamiento_maximo_mm: float
 
 
@@ -168,6 +192,10 @@ class ValorMulticapa(_Valor):
     asentamiento_final_m: float
     asentamiento_mm: List[float]
     asentamiento_final_mm: float
+    celdas_totales: int = Field(description="Capas × celdas por capa de la malla resuelta (#757)")
+    diferencia_grado_malla_mitad: Optional[float] = Field(
+        description="Máx |U(n) − U(n/2)| entre la malla pedida y la de la mitad de celdas por capa: estimación medida "
+                    "del error espacial; None con menos de 8 celdas por capa (#757)")
 
 
 class ResultadoMulticapa(ResultadoMotor):
@@ -187,7 +215,8 @@ class ValorMonteCarlo(_Valor):
     semilla: int
     prob_exceder_limite: float
     limite_total_mm: float
-    cumple_p95: bool
+    cumple_p95: Optional[bool] = Field(
+        description="false si el primario solo ya supera el límite; null si no, porque faltan el inmediato y la secundaria (#730)")
     rho_latente: float
     correlacion_pearson_inducida: Optional[float]
     correlacion_pearson_muestral: Optional[float]

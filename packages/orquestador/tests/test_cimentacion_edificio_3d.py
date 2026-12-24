@@ -25,9 +25,8 @@ def test_reacciones_de_d_suman_el_peso_y_hay_casos_de_viento():
     assert len(nodos) == 9
     m = de.construir_modelo(p)
     peso = de.analisis_sismico(p, m)["W_kn"]
-    # W sísmico no incluye la mitad inferior de las columnas del primer piso; la reacción sí
-    medio_piso = 9 * 0.35 ** 2 * de.GAMMA_CONCRETO * 3.0 / 2
-    assert sum(r["D"][n["k"]][0] for n in nodos) == pytest.approx(peso + medio_piso, rel=1e-6)
+    # #1049: W es la masa total de la estructura (A.4.3), así que coincide con la reacción de D
+    assert sum(r["D"][n["k"]][0] for n in nodos) == pytest.approx(peso, rel=1e-6)
     assert sum(abs(r["Ex+e"][n["k"]][0]) for n in nodos) < 1e9 and any(c.startswith("W") for c in r)
 
 
@@ -57,3 +56,59 @@ def test_sin_momento_gobierna_la_capacidad_portante():
     z = ci.disenar_zapatas(p, 200.0, reac=(nodos, r)).zapatas[0]
     assert z.cumple and z.gobierna in ("portante", "estructural") and z.L_nucleo_mm <= z.L_portante_mm
     assert z.L_portante_mm == pytest.approx(math.ceil(math.sqrt(2000 / (200 - 25)) * 20) * 50, abs=150)
+
+
+def _una(D, E, My_D=0.0, viva=0.0):
+    """Una columna con D, L y un caso de viento de axial E (positivo comprime)."""
+    return ([{"k": 0, "x": 0.0, "y": 0.0}],
+            {"D": {0: np.array([D, 0.0, My_D])}, "L": {0: np.array([viva, 0.0, 0.0])}, "W": {0: np.array([E, 0.0, 0.0])}})
+
+
+def test_ultima_en_traccion_con_servicio_comprimido_no_cumple():
+    """#1385: D = 1000, W = −590. Servicio 0,6D + W = +10 kN; última 0,9D + 1,6W = 900 − 944 = −44 kN. Antes se cambiaba por
+    P_u ≈ 0 y la zapata salía «cumple»."""
+    res = ci.disenar_zapatas(proyecto(), 200.0, reac=_una(1000.0, -590.0))
+    z = res.zapatas[0]
+    assert not z.cumple and res.sin_solucion == 1 and res.costo_cop == 0
+    assert z.traccion_ultima and not z.traccion_neta
+    assert z.p_traccion_kn == pytest.approx(-44.0) and z.comb_traccion == "0.6D+W[W]"
+    assert "levantamiento" in z.motivo and "-44.0 kN" in z.motivo
+
+
+def test_servicio_en_traccion_tampoco_se_salta():
+    # 0,6D + W = 600 − 700 = −100 kN: antes la combinación se omitía y la zapata podía salir «cumple»
+    z = ci.disenar_zapatas(proyecto(), 200.0, reac=_una(1000.0, -700.0)).zapatas[0]
+    assert not z.cumple and z.traccion_neta and z.traccion_ultima
+
+
+def test_p_u_exactamente_cero_no_se_evalua_y_un_poco_mas_si():
+    # 0,9·1600 = 1,6·900: P_u = 0 exacto, con servicio 0,6·1600 − 900 = 60 kN
+    z = ci.disenar_zapatas(proyecto(), 200.0, reac=_una(1600.0, -900.0)).zapatas[0]
+    assert not z.cumple and z.traccion_ultima and z.p_traccion_kn == pytest.approx(0.0, abs=1e-9)
+    z = ci.disenar_zapatas(proyecto(), 200.0, reac=_una(1600.0, -895.0)).zapatas[0]       # P_u = +8 kN
+    assert z.cumple and not z.traccion_ultima and z.comb_traccion == ""
+
+
+def test_peso_que_equilibra_el_levantamiento_por_equilibrio_de_fuerzas():
+    """Zapata de 2 × 2 × 0,5 m a 1,5 m: 0,9·(γc·0,5 + 17·1,0)·4 m² es el levantamiento que anula la presión. Se compara el
+    signo de q_mín,u de la recta con ΣFz a mano, a los dos lados de ese umbral."""
+    gc = ci._zp.PESO_CONCRETO_KN_M3
+    W = 0.9 * (gc * 0.5 + 17.0 * 1.0) * 4.0
+    from src import transicion_cimentacion_3d as tr
+    for P in (-W - 1.0, -W + 1.0):
+        q = tr.presiones_losa([(P, 0.0, 0.0)], 2.0, 2.0)[1] + 0.9 * (gc * 0.5 + 17.0)
+        assert q * 4.0 == pytest.approx(P + W) and (q < 0) == (P < -W)
+
+
+def test_troncopiramidal_rechaza_el_despegue_ultimo():
+    """P_serv = 1000 sin momento y P_u = 900 con M_u = 900 kN·m en L = 3 m: q_mín,u = 100 + 0,9·peso − 200 < 0 (peso ≈ 29)."""
+    suelo, mat = ci._zp.Suelo(q_adm_kpa=300.0), de._vg.Materiales(fc=28.0, fy=420.0, fyt=420.0)
+    ok = ci._zp.CargasZapata(P_serv=1000.0, P_u=900.0, My_u=300.0)
+    mal = ci._zp.CargasZapata(P_serv=1000.0, P_u=900.0, My_u=900.0)
+    assert ci._zt.verificar(3000.0, 700.0, 700.0, 400.0, ok, suelo, mat).cumple
+    r = ci._zt.verificar(3000.0, 700.0, 700.0, 400.0, mal, suelo, mat)
+    assert not r.cumple and "C.15.4" in r.motivo_fallo
+    prism = ci._zp.verificar(3.0, 3.0, 700.0, 400.0, 400.0, mal, suelo, mat)                # el mismo veredicto que la prismática
+    assert not prism.cumple and prism.q_min_ult < 0
+    with pytest.raises(ValueError, match="tracción"):
+        ci._zt.verificar(3000.0, 700.0, 700.0, 400.0, ci._zp.CargasZapata(P_serv=10.0, P_u=-5.0), suelo, mat)

@@ -5,8 +5,8 @@ Empresa física: Infracortex | App: StructAI
 ──────────────────────────────────────────────────────────────
 Endpoints:
   GET  /estructural/salud              → Health check del motor
-  POST /estructural/analizar-nudo      → IFC → PINN → NSR-10 (upload .ifc)
-  POST /estructural/inspeccion-estribos → Imagen → YOLO → NSR-10 C.21.4.4
+  POST /estructural/analizar-nudo      → IFC → topología → cálculo determinista NSR-10 (upload .ifc)
+  POST /estructural/inspeccion-estribos → posiciones marcadas a mano → separación → límite de diseño (sin detección, #726)
 
 Patrón: carga motor-estructural vía importlib (mismo estilo motor-aquai).
 ══════════════════════════════════════════════════════════════
@@ -25,7 +25,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 import numpy as np
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
@@ -91,7 +91,7 @@ def salud():
         "app":             "StructAI",
         "norma_base":      "NSR-10 Títulos A, B y C",
         "zona_sismica":    "Departamento del Atlántico",
-        "capas_activas":   ["IFC→Tensores", "SciPy 12GDL", "PINN float64", "Cargas NSR-10", "YOLO Estribos"],
+        "capas_activas":   ["IFC y topología del nudo", "Cálculo matricial (SciPy)", "Cargas y chequeo NSR-10", "Separación de estribos (marcas manuales)"],
     }
 
 
@@ -102,7 +102,7 @@ def salud():
 @router.post(
     "/analizar-nudo",
     response_model=AnalisisNudoResponse,
-    summary="Análisis completo BIM → PINN → NSR-10 de un nudo estructural",
+    summary="Análisis determinista de nudo estructural IFC y verificación NSR-10",
 )
 @limiter.limit("10/minute")
 async def analizar_nudo(
@@ -132,9 +132,12 @@ async def analizar_nudo(
     recubrimiento: float     = Form(40.0,   description="Recubrimiento libre al estribo [mm]"),
     capacidad:    str        = Form("DES",  description="Capacidad de disipación: DES (C.21.7) o DMO (C.21.3.5.12 → C.11.10.2, sin chequeo de cortante)"),
     dia_viga:     str        = Form("6",    description="Número de la barra longitudinal de la viga: anclaje con gancho en el nudo exterior (C.21.7.5.1 / C.12.5)"),
-    num_pisos:    int        = Form(3,    description="Pisos que convergen al nudo"),
-    xi_pct:       float      = Form(5.0,  description="Amortiguamiento viscoso real [%] para aislamiento sísmico/disipadores; 5.0 = estándar NSR-10, sin efecto"),
-    metodo_amortiguamiento: str = Form("eurocodigo", description="'eurocodigo' (extensión NO normativa, issue #75) o 'asce_fema' (trazable a NSR-10 A.3.8.1, issue #77)"),
+    num_pisos:    int        = Form(3,    ge=1, le=60, description="Pisos que convergen al nudo"),
+    altura_piso_mm: float    = Form(3000.0, gt=0, le=10000, allow_inf_nan=False,
+                                    description="Altura de ENTREPISO [mm] para el período Ta = Ct·(n·h)^α. No se deriva de la "
+                                                "cota global del nudo en el IFC (#771): esa cota ya acumula los pisos inferiores"),
+    xi_pct:       float      = Form(5.0, gt=0, le=100, allow_inf_nan=False, description="Amortiguamiento viscoso real [%] para aislamiento sísmico/disipadores; 5.0 = estándar NSR-10, sin efecto"),
+    metodo_amortiguamiento: Literal["eurocodigo", "asce_fema"] = Form("eurocodigo", description="'eurocodigo' (extensión NO normativa, issue #75) o 'asce_fema' (trazable a NSR-10 A.3.8.1, issue #77)"),
     user:         AuthenticatedUser = Depends(get_current_user),
 ):
     """
@@ -164,6 +167,8 @@ async def analizar_nudo(
     try:
         try:
             motor = InfracortexEngine(ruta_ifc)
+        except ValueError as e:   # #770: IFC sin unidad de longitud declarada
+            raise HTTPException(status_code=422, detail=f"IFC no válido: {e}")
         except Exception as e:
             raise HTTPException(status_code=422, detail=f"Error abriendo IFC: {e}")
 
@@ -178,7 +183,7 @@ async def analizar_nudo(
         # Cargas y demanda sísmica
         cargas = {**CARGAS_DEFAULT, "numero_pisos": num_pisos}
         resultado = calcular_demanda_cortante(
-            cargas, ZONA_SISMICA, altura_piso_mm=float(posicion_mm[2]),
+            cargas, ZONA_SISMICA, altura_piso_mm=altura_piso_mm,   # #771: dato de entrepiso, no la cota del nudo
             xi_pct=xi_pct, metodo_amortiguamiento=metodo_amortiguamiento,
         )
 
@@ -199,6 +204,7 @@ async def analizar_nudo(
 
         return AnalisisNudoResponse(
             posicion_nudo_mm=[float(x) for x in posicion_mm],
+            altura_entrepiso_mm=altura_piso_mm,
             matriz_T12_shape=list(T12_viga.shape),
             matriz_T12_columna_shape=list(T12_columna.shape),
             periodo_T_seg=round(resultado["T_seg"], 4),
@@ -232,7 +238,7 @@ async def analizar_nudo(
             chequeo_nsr10=chequeo,
             veredicto=veredicto,
             norma_referencia="NSR-10 Títulos A (A.2.6, A.4.1, A.4.3) y C (C.21.7.2.1, C.21.7.3, C.21.7.4.1, C.9.3.4(c))",
-            resultados=_contrato.resultados_nudo(resultado, chequeo, entrada, num_pisos),
+            resultados=_contrato.resultados_nudo(resultado, chequeo, entrada, num_pisos, altura_piso_mm),
         )
     finally:
         os.unlink(ruta_ifc)
@@ -245,23 +251,23 @@ async def analizar_nudo(
 @router.post(
     "/inspeccion-estribos",
     response_model=InspeccionEstribosResponse,
-    summary="Inspección visual de estribos: imagen → separación real → NSR-10 C.21.4.4",
+    summary="Separación de estribos desde posiciones marcadas a mano sobre la foto (sin detección automática)",
 )
 @limiter.limit("20/minute")
 async def inspeccion_estribos(
     request:            Request,
     imagen:             UploadFile = File(...,   description="Foto JPG/PNG de la armadura"),
-    posiciones_y_csv:   str        = Form(...,   description="Posiciones Y de estribos en px, separadas por coma: '60,130,200'"),
-    s_max_diseno_mm:    float      = Form(75.0,  description="Separación máxima de diseño [mm] (del modelo IFC)"),
-    escala_mm_por_px:   float      = Form(1.0,   description="Calibración: mm por pixel de la imagen"),
+    posiciones_y_csv:   str        = Form(...,   description="Posiciones Y de estribos en px MARCADAS por el usuario, separadas por coma: '60,130,200'"),
+    s_max_diseno_mm:    float      = Form(...,   gt=0, description="Separación máxima de diseño [mm] (del diseño firmado o del modelo IFC); obligatoria (#726)"),
+    escala_mm_por_px:   float      = Form(...,   gt=0, description="Calibración: mm por pixel en el plano de los estribos (sin corrección de perspectiva); obligatoria (#726)"),
     user:               AuthenticatedUser = Depends(get_current_user),
 ):
     """
     Valida que la separación real de estribos en obra cumpla con la
     separación de diseño del modelo BIM (NSR-10 C.21.4.4 zona de confinamiento).
 
-    `posiciones_y_csv`: coordenadas verticales (px) de cada estribo detectado
-    por YOLO (o anotadas manualmente). Ejemplo: "60,130,200,280".
+    `posiciones_y_csv`: coordenadas verticales (px) de cada estribo, marcadas por el usuario. Ejemplo: "60,130,200,280".
+    #726: no hay detector entrenado; la imagen solo se valida y no aporta evidencia al veredicto.
     """
     # Leer imagen
     img_bytes = await imagen.read()
@@ -275,8 +281,8 @@ async def inspeccion_estribos(
     except Exception:
         pass
 
-    if img is None:
-        img = np.zeros((400, 600, 3), dtype=np.uint8)
+    if img is None:   # #726: antes se reemplazaba por una imagen negra y el cálculo seguía
+        raise HTTPException(status_code=422, detail="La imagen no se pudo leer (JPG/PNG válido)")
 
     # Parsear posiciones
     try:
@@ -284,6 +290,9 @@ async def inspeccion_estribos(
     except ValueError:
         raise HTTPException(status_code=422, detail="posiciones_y_csv debe ser números separados por coma")
 
+    import math as _math
+    if not all(_math.isfinite(p) and 0 <= p < img.shape[0] for p in posiciones):
+        raise HTTPException(status_code=422, detail=f"Cada posición debe estar dentro de la imagen (0 a {img.shape[0]} px)")
     if len(posiciones) < 2:
         raise HTTPException(status_code=422, detail="Se necesitan al menos 2 posiciones de estribos para calcular separación")
 

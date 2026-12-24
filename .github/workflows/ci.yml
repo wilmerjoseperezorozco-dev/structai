@@ -9,9 +9,9 @@
 #     compitiendo por la misma build.
 #   - apps/api corre en AWS Lambda (us-east-2, función structai-api) desde el
 #     2026-12-09 (#651); antes Cloud Run (2026-09-01) y DigitalOcean, ambos
-#     retirados. El despliegue es manual con un comando
-#     (bash infra/aws/desplegar.sh, #664), no dispara con este workflow ni
-#     con el push a master.
+#     retirados. Se despliega a mano con el workflow «Desplegar»
+#     (desplegar.yml: CI en verde, aprobación humana y OIDC); no dispara con
+#     este workflow ni con el push a master. Guía: infra/aws/README.md.
 #   - Migraciones de Supabase: NO se automatizan aquí (nota actualizada
 #     2026-08-20 — la nota anterior de "solo 1 migración vieja" quedó
 #     obsoleta: infra/supabase/migrations/ ya tiene las 65 migraciones
@@ -193,7 +193,7 @@ jobs:
         # solo. Su test de validación real contra un PDF de NSR-10 se
         # auto-salta en CI (@pytest.mark.skipif) porque ese PDF es fuente
         # gitignored, no viaja con el checkout.
-        paquete: [motor-apu, motor-deformacion, motor-aquai, motor-geopot, motor-vulnerabilidad-vivienda, motor-priorizacion, motor-escombros, motor-cargas, motor-vias, motor-gerencia, motor-estructural, motor-acero-frio, motor-topovia, motor-analisis, motor-geotecnia, motor-licuacion, motor-exploracion, motor-pilotes, motor-incendios, motor-viento, motor-redes, motor-concreto, motor-columnas, orquestador, contrato-motor, dag-proyecto, eval-stats, rag-audit-kit, cartografia, yolo]
+        paquete: [motor-apu, motor-fluidos, motor-dinamica, motor-suelos, motor-deformacion, motor-aquai, motor-geopot, motor-vulnerabilidad-vivienda, motor-priorizacion, motor-escombros, motor-existentes, motor-geometria, motor-estatica, motor-resistencia, motor-cargas, motor-vias, motor-gerencia, motor-estructural, motor-acero-frio, motor-topovia, motor-analisis, motor-geotecnia, motor-licuacion, motor-exploracion, motor-pilotes, motor-incendios, motor-viento, motor-redes, motor-concreto, motor-columnas, motor-topologia, orquestador, contrato-motor, dag-proyecto, eval-stats, rag-audit-kit, cartografia, lectura-archivos, yolo]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v7
@@ -234,6 +234,12 @@ jobs:
         with: { python-version: '${{ env.PYTHON_VERSION }}' }
       - name: Verificar que el registro coincide con el código
         run: python scripts/inventario/registro_motores.py --verificar
+      - name: Pruebas del registro de motores (#1368, #1376)
+        run: |
+          pip install -q pytest
+          python -m pytest -q scripts/inventario/test_registro_motores.py
+      - name: BIM — carpetas configurables y vigencia de normas (#1350, #1351; sin dependencias)
+        run: python -m pytest -q packages/bim-intelligence/tests
       - name: Registro central de hipótesis (RVI + DVT) completo y reglas de abstención al día
         run: python scripts/inventario/registro_hipotesis.py --verificar
       - name: Paquetes de evidencia de motores (#613) coinciden con el código, los datos y el informe
@@ -242,12 +248,31 @@ jobs:
           python scripts/inventario/paquete_evidencia.py --verificar
       - name: Verificar la matriz de coherencia (evidencias vigentes, ningún motor sin declarar)
         run: python scripts/inventario/matriz_coherencia.py --verificar
+      - name: Pruebas de la matriz de coherencia (#1369)
+        run: |
+          pip install -q pytest
+          python -m pytest -q scripts/inventario/test_matriz_coherencia.py
       - name: Ficha de cada motor al día (README desde docs/motores.json, #357)
-        run: python scripts/inventario/catalogo_motores.py --verificar
+        run: |
+          python scripts/inventario/catalogo_motores.py --verificar
+          python -m pytest -q scripts/inventario/test_catalogo_motores.py
+      - name: Carga segura de los scripts de ingesta (#1380)
+        run: |
+          pip install -q pytest
+          python -m pytest -q scripts/ingesta/test_carga_segura.py
+      - name: Pruebas del respaldo de Supabase
+        run: |
+          pip install -q pytest
+          python -m pytest -q scripts/respaldo/test_respaldar_proyecto.py
       - name: Pruebas de los scripts de versión, título de PR y métricas (#360)
         run: |
           pip install -q pytest
-          python -m pytest -q scripts/mantenimiento/test_changelog.py scripts/mantenimiento/test_titulo_pr.py scripts/inventario/test_metricas_publicas.py
+          pip install -q pyyaml
+          python -m pytest -q scripts/mantenimiento/test_changelog.py scripts/mantenimiento/test_commit_release.py scripts/mantenimiento/test_titulo_pr.py scripts/mantenimiento/test_vigencia_normas.py scripts/inventario/test_registro_hipotesis.py scripts/inventario/test_metricas_publicas.py
+      - name: Dependabot cubre los manifiestos Python (#1375)
+        run: |
+          pip install -q pytest pyyaml
+          python -m pytest -q scripts/inventario/test_dependabot.py
       - name: Matriz de cobertura de numerales NSR-10 coherente (#473)
         run: |
           python scripts/inventario/cobertura_numerales.py --verificar
@@ -311,7 +336,7 @@ jobs:
         with: { python-version: '${{ env.PYTHON_VERSION }}' }
       - name: Instalar dependencias
         working-directory: apps/api
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-dev.txt
       # rag_multi_norma.py fuerza HF_HUB_OFFLINE=1 al importarse (correcto:
       # /ask y /consultar nunca deben depender de la red en producción — el
       # Dockerfile ya hornea AMBOS modelos en la imagen por el mismo motivo,
@@ -344,16 +369,42 @@ jobs:
       # (STRUCTAI_LLM_LOCAL, ver apps/api/tests/conftest.py); el modelo local
       # nunca va a producción. El resto de las pruebas de la API sigue aquí.
       # En los PR de Dependabot (sin secretos) se conserva la instalación de arriba, que es la que detecta conflictos
-      # de versiones, más una revisión de dependencias rotas; las pruebas que necesitan Supabase y la API corren en master.
+      # de versiones, más una revisión de dependencias rotas y la suite sin red de abajo; las que necesitan Supabase no corren.
       - name: Revisar dependencias instaladas (PR de Dependabot)
         if: github.actor == 'dependabot[bot]'
         run: pip check
+      # #1383: todo lo de la API que no necesita secretos ni servicios externos, con la red bloqueada. Es la suite de los PR de
+      # Dependabot; corre también en los demás para que una prueba nueva que use un servicio sin marcarlo falle en su propio PR.
+      - name: Suite de la API sin red ni secretos (#1383)
+        working-directory: apps/api
+        run: |
+          pytest -q -m "not llm and not servicio" tests 2>&1 | tee /tmp/sin_red.txt; estado=${PIPESTATUS[0]}
+          {
+            echo "### API sin red ni secretos"
+            echo ""
+            echo "Resultado: $(tail -n 1 /tmp/sin_red.txt | tr -d '=')"
+            echo ""
+            if [ "$ACTOR" = "dependabot[bot]" ]; then
+              echo "PR de Dependabot, sin secretos. No se ejecutaron las pruebas marcadas \`servicio\` (Supabase y datos abiertos) ni \`llm\`."
+            else
+              echo "Las pruebas marcadas \`servicio\` corren en el paso siguiente; las \`llm\`, solo en el proceso local."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $estado
+        env:
+          ACTOR:                ${{ github.actor }}
+          STRUCTAI_SIN_RED:     "1"
+          SUPABASE_URL:         https://sin-secretos.invalid
+          SUPABASE_SERVICE_KEY: sin-secretos
+          SUPABASE_JWT_SECRET:  sin-secretos
+          GROQ_API_KEY:         sin-secretos
+          RAG_CACHE_DISABLED:   "true"
       - name: Correr pytest (sin las pruebas que llaman a un LLM)
         if: github.actor != 'dependabot[bot]'
         working-directory: apps/api
         # infra/aws/test_llamadas_reales.py: el cálculo a mano del despliegue contra el motor (#664). Fuera del CI quedó
         # desactualizado un mes (licuación v2, #600) sin que nadie lo viera.
-        run: pytest -v -m "not llm" tests ../../infra/aws/test_llamadas_reales.py
+        run: pytest -v -m "not llm" tests ../../infra/aws/test_llamadas_reales.py ../../infra/aws/test_workflow_desplegar.py ../../infra/aws/test_contexto_build.py ../../infra/aws/test_adaptador_desde_ecr.py
         env:
           SUPABASE_URL:         ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -391,6 +442,18 @@ jobs:
           # producción en Lambda, desde el 2026-12-09), esta
           # línea lo activa también aquí.
           OPENAI_API_KEY:       ${{ secrets.OPENAI_API_KEY }}
+      - name: Prueba de determinismo de los routers de motores (#1246)
+        if: github.actor != 'dependabot[bot]'
+        working-directory: apps/api
+        run: pytest -q -m "not llm" tests/test_router_*.py
+        env:
+          SUPABASE_URL:         ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GROQ_API_KEY:         ${{ secrets.GROQ_API_KEY }}
+          RAG_CACHE_DISABLED:   "true"
+          # Cada POST de las pruebas de routers se repite y las dos respuestas deben coincidir: misma solicitud, mismo
+          # resultado y misma abstención. Ver apps/api/tests/conftest.py (campos de hora excluidos, lista cerrada).
+          STRUCTAI_DETERMINISMO: "1"
       # Contrato de la API (docs/api/, #356): se genera de main.app.openapi() sin secretos reales. Falla si un router
       # cambió y docs/api/ no se regeneró, o si sube el número de endpoints sin response_model (trinquete).
       - name: Contrato de la API al día

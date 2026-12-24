@@ -1,6 +1,6 @@
 """
 ══════════════════════════════════════════════════════════════
-CONSTRUDATA API — FastAPI Unificado
+STRUCTAI API — FastAPI Unificado
 Sprint 1: Backend que wirea RAG NTC + Motor APU + YOLO Detection
 ══════════════════════════════════════════════════════════════
 Endpoints:
@@ -11,7 +11,7 @@ Endpoints:
   GET  /health           → Health check + versión
 
 Wiring:
-  packages/construdata/rag_multi_norma.py  → /ask
+  packages/structai/rag_multi_norma.py  → /ask
   packages/motor-apu/src/catalogue.py     → /apu/*
   packages/yolo/model.onnx (entrenar con packages/yolo/train_rfdetr.py, RF-DETR Apache-2.0) → /detect
     — la inferencia real (_load_onnx_model/_detect_onnx) vive en este mismo
@@ -33,13 +33,18 @@ import asyncio
 import io
 import math
 import os
+# #1268: OpenBLAS reparte cada solve entre todos los núcleos; con los sistemas pequeños de los pórticos (decenas a cientos de
+# GDL) los hilos se estorban y el solve tarda 50 veces más (0,19 s frente a 0,004 s). Debe fijarse antes de importar numpy.
+# No toca torch (embeddings), que usa sus propios hilos. Un valor explícito en el entorno manda.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import sys
 import logging
 import time
 import zipfile
+from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, Literal, Optional
 
 # OpenCV acepta por defecto imágenes de hasta 2^30 píxeles (unos 3 GB decodificada a color). Una foto de obra cabe
 # holgada en 100 MP; el tope se fija antes de que cualquier módulo importe cv2.
@@ -47,31 +52,34 @@ os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", str(100_000_000))
 
 # ── Path setup: permite imports de packages/ desde apps/api ───────────────────
 ROOT = Path(__file__).resolve().parents[2]          # monorepo/
-sys.path.insert(0, str(ROOT / "packages" / "construdata"))
+sys.path.insert(0, str(ROOT / "packages" / "structai"))
 sys.path.insert(0, str(ROOT / "packages" / "contrato-motor"))
 
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
-from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile, status
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from openai import APIConnectionError, APIStatusError, InternalServerError, RateLimitError
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from starlette.concurrency import run_in_threadpool
 
+import voz
 from auth import get_current_user, AuthenticatedUser
 from contrato_motor import ResultadoMotor
+from contrato_motor.huella import huella as _huella_solicitud
 from cache import TTLCache
+from clave_pregunta import clave_pregunta
 from rate_limit import limiter
 import apu_excel
 
 from json_logging import setup_logging
 
 setup_logging(level=logging.INFO)
-log = logging.getLogger("construdata.api")
+log = logging.getLogger("structai.api")
 
 # ── Sentry: captura de errores en producción ───────────────────────────────
 # Se activa solo si SENTRY_DSN está seteado (no rompe dev local sin cuenta
@@ -247,9 +255,7 @@ def verificar_limite_proyectos(user_id: str, proyecto_nombre: Optional[str]) -> 
     if _uso_sb is None or not proyecto_nombre:
         return
     try:
-        perfil = _uso_sb.table("profiles").select("plan").eq("id", user_id).maybe_single().execute()
-        plan = (perfil.data or {}).get("plan", "free") if perfil else "free"
-        if plan != "free":
+        if _plan_usuario(user_id) != "free":
             return
 
         existentes = _uso_sb.table("apu_calculations").select("proyecto_nombre") \
@@ -283,31 +289,49 @@ LIMITE_APU_MES_FREE = 5
 
 
 def _plan_usuario(user_id: str) -> str:
-    perfil = _uso_sb.table("profiles").select("plan").eq("id", user_id).maybe_single().execute()
-    return (perfil.data or {}).get("plan", "free") if perfil else "free"
+    """Plan vigente: un período pagado que ya venció cuenta como Gratis (#210)."""
+    # "*" y no las columnas: plan_vence no existe hasta aplicar la migración 20261223090000.
+    perfil = _uso_sb.table("profiles").select("*").eq("id", user_id).maybe_single().execute()
+    datos = (perfil.data or {}) if perfil else {}
+    vence = datos.get("plan_vence")
+    if vence and datetime.fromisoformat(vence) <= datetime.now(timezone.utc):
+        return "free"
+    return datos.get("plan", "free")
 
 
-def reservar_cupo(user_id: str, recurso: str, cantidad: int = 1) -> Optional[int]:
-    """Reserva hasta `cantidad` unidades del cupo mensual del plan Gratis y devuelve cuántas otorgó (0 = sin cupo).
+class CupoNoVerificable(Exception):
+    """Supabase no respondió: no se sabe el plan del usuario ni cuánto cupo le queda."""
 
-    None = sin límite: plan de pago, o Supabase no disponible (mismo modo best-effort de siempre: preferible dejar
-    pasar a tumbar el servicio por un fallo de la trazabilidad).
 
-    La reserva es atómica (función reservar_cupo en Postgres, migración 20261214120000): bloquea la fila del
-    contador del mes, así que dos peticiones simultáneas ya no pueden gastar el mismo saldo. Antes se contaban las
-    filas del mes, se calculaba y se registraba al final. Si el trabajo falla, liberar_cupo() devuelve lo reservado.
-    """
+def _reservar_cupo_estricto(user_id: str, recurso: str, cantidad: int) -> Optional[int]:
+    """Como reservar_cupo, pero lanza CupoNoVerificable en vez de dejar pasar."""
     if _uso_sb is None:
-        return None
+        raise CupoNoVerificable("cliente de Supabase no disponible")
     try:
-        if _plan_usuario(user_id) != "free":
+        limite = LIMITES_MES[recurso][_plan_usuario(user_id)]
+        if limite is None:
             return None
-        limite = LIMITE_APU_MES_FREE if recurso == "apu" else LIMITE_CHAT_MES_FREE
         res = _uso_sb.rpc("reservar_cupo", {
             "p_user": user_id, "p_recurso": recurso, "p_limite": limite, "p_cantidad": cantidad,
         }).execute()
         return int(res.data)
     except Exception as e:
+        raise CupoNoVerificable(str(e)) from e
+
+
+def reservar_cupo(user_id: str, recurso: str, cantidad: int = 1) -> Optional[int]:
+    """Reserva hasta `cantidad` unidades del cupo mensual del plan y devuelve cuántas otorgó (0 = sin cupo).
+
+    None = sin límite en ese plan, o Supabase no disponible. Solo para cálculos, que no cuestan por uso: ante una
+    caída se dejan pasar. El chat paga por token y usa la versión estricta (#1378).
+
+    La reserva es atómica (función reservar_cupo en Postgres, migración 20261214120000): bloquea la fila del
+    contador del mes, así que dos peticiones simultáneas ya no pueden gastar el mismo saldo. Antes se contaban las
+    filas del mes, se calculaba y se registraba al final. Si el trabajo falla, liberar_cupo() devuelve lo reservado.
+    """
+    try:
+        return _reservar_cupo_estricto(user_id, recurso, cantidad)
+    except CupoNoVerificable as e:
         log.warning(f"No se pudo reservar cupo de {recurso} (se deja pasar): {e}")
         return None
 
@@ -328,7 +352,7 @@ def _devolver_cupo(reservado: bool, user_id: str, recurso: str) -> None:
 
 
 def verificar_limite_apu_mes(user_id: str) -> bool:
-    """Reserva un cálculo de APU del cupo del mes; lanza 402 si el plan Gratis ya lo agotó.
+    """Reserva un cálculo de APU del cupo del mes; lanza 402 si el plan ya lo agotó.
     Devuelve True si quedó una unidad reservada, que hay que devolver con _devolver_cupo si el cálculo falla."""
     otorgado = reservar_cupo(user_id, "apu", 1)
     if otorgado == 0:
@@ -353,18 +377,36 @@ def verificar_limite_apu_mes(user_id: str) -> bool:
 # vía registrar_consulta) en vez de crear una tabla nueva. Desde 2026-12-14
 # esas filas solo siembran el contador atómico del mes (ver reservar_cupo).
 LIMITE_CHAT_MES_FREE = 10
+# Tope de Pro decidido el 2026-12-22 (#210): toda la plataforma comparte la cuota diaria del modelo de lenguaje, así que «sin
+# límite» no se podía cumplir. Los mismos valores que apps/web/src/lib/freemium.ts (test_pagos_wompi.py los compara).
+LIMITE_CHAT_MES_PRO = 300
+# Cupo mensual por recurso y plan; None = sin límite.
+LIMITES_MES: Dict[str, Dict[str, Optional[int]]] = {
+    "apu": {"free": LIMITE_APU_MES_FREE, "pro": None, "enterprise": None},
+    "chat": {"free": LIMITE_CHAT_MES_FREE, "pro": LIMITE_CHAT_MES_PRO, "enterprise": None},
+    # La cuota de audio de Groq es por organización: 100 notas al día entre todos los usuarios.
+    "voz": {"free": 20, "pro": 200, "enterprise": None},
+}
 
 
 def verificar_limite_chat_mes(user_id: str) -> bool:
-    """Reserva una consulta de chat del cupo del mes; lanza 402 si el plan Gratis ya lo agotó. Fail-open igual que
-    APU: si Supabase falla, se deja pasar. Devuelve True si quedó una unidad reservada."""
-    otorgado = reservar_cupo(user_id, "chat", 1)
+    """Reserva una consulta de chat del cupo del mes; lanza 402 si el plan ya lo agotó.
+    Si Supabase no responde, el chat se pausa con 503 (decisión de 2026-12-22, #1378): cada respuesta cuesta dinero y
+    sin contador no habría tope. Devuelve True si quedó una unidad reservada."""
+    try:
+        otorgado = _reservar_cupo_estricto(user_id, "chat", 1)
+    except CupoNoVerificable as e:
+        log.warning(f"Chat en pausa: no se pudo verificar el cupo: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="El chat está en pausa por unos minutos: no podemos consultar tu cuenta. Los cálculos siguen disponibles.",
+        )
     if otorgado == 0:
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
             detail=(
-                f"Alcanzaste el límite de {LIMITE_CHAT_MES_FREE} consultas de chat "
-                "del plan gratis este mes. Activa Pro en /pricing para consultas ilimitadas."
+                f"Ya usaste las consultas de chat de tu plan este mes (Gratis: {LIMITE_CHAT_MES_FREE}; Pro: {LIMITE_CHAT_MES_PRO}). "
+                "El conteo vuelve a cero el primer día del mes. Los planes están en /pricing."
             ),
         )
     return otorgado == 1
@@ -562,6 +604,62 @@ except Exception as e:
     log.warning(f"✗ motor-escombros no disponible: {e}")
 
 try:
+    from routers.existentes import router as existentes_router
+    EXISTENTES_AVAILABLE = True
+    log.info("✓ motor-existentes cargado")
+except Exception as e:
+    EXISTENTES_AVAILABLE = False
+    log.warning(f"✗ motor-existentes no disponible: {e}")
+
+try:
+    from routers.geometria import router as geometria_router
+    GEOMETRIA_AVAILABLE = True
+    log.info("✓ motor-geometria cargado")
+except Exception as e:
+    GEOMETRIA_AVAILABLE = False
+    log.warning(f"✗ motor-geometria no disponible: {e}")
+
+try:
+    from routers.estatica import router as estatica_router
+    ESTATICA_AVAILABLE = True
+    log.info("✓ motor-estatica cargado")
+except Exception as e:
+    ESTATICA_AVAILABLE = False
+    log.warning(f"✗ motor-estatica no disponible: {e}")
+
+try:
+    from routers.suelos import router as suelos_router
+    SUELOS_AVAILABLE = True
+    log.info("✓ motor-suelos cargado")
+except Exception as e:
+    SUELOS_AVAILABLE = False
+    log.warning(f"✗ motor-suelos no disponible: {e}")
+
+try:
+    from routers.fluidos import router as fluidos_router
+    FLUIDOS_AVAILABLE = True
+    log.info("✓ motor-fluidos cargado")
+except Exception as e:
+    FLUIDOS_AVAILABLE = False
+    log.warning(f"✗ motor-fluidos no disponible: {e}")
+
+try:
+    from routers.dinamica import router as dinamica_router
+    DINAMICA_AVAILABLE = True
+    log.info("✓ motor-dinamica cargado")
+except Exception as e:
+    DINAMICA_AVAILABLE = False
+    log.warning(f"✗ motor-dinamica no disponible: {e}")
+
+try:
+    from routers.resistencia import router as resistencia_router
+    RESISTENCIA_AVAILABLE = True
+    log.info("✓ motor-resistencia cargado")
+except Exception as e:
+    RESISTENCIA_AVAILABLE = False
+    log.warning(f"✗ motor-resistencia no disponible: {e}")
+
+try:
     from routers.vias import router as vias_router
     VIAS_AVAILABLE = True
     log.info("✓ motor-vias cargado")
@@ -634,6 +732,14 @@ except Exception as e:
     log.warning(f"✗ motor-licuacion no disponible: {e}")
 
 try:
+    from routers.incendios import router as incendios_router
+    INCENDIOS_AVAILABLE = True
+    log.info("✓ motor-incendios (solo hidráulica) cargado")
+except Exception as e:
+    INCENDIOS_AVAILABLE = False
+    log.warning(f"✗ motor-incendios no disponible: {e}")
+
+try:
     from routers.acero_frio import router as acero_frio_router
     ACERO_FRIO_AVAILABLE = True
     log.info("✓ motor-acero-frio cargado")
@@ -664,6 +770,14 @@ try:
 except Exception as e:
     ORQUESTADOR_AVAILABLE = False
     log.warning(f"✗ orquestador no disponible: {e}")
+
+try:
+    from pagos import router as pagos_router
+    PAGOS_AVAILABLE = True
+    log.info("✓ pagos cargado")
+except Exception as e:
+    PAGOS_AVAILABLE = False
+    log.warning(f"✗ pagos no disponible: {e}")
 
 try:
     from routers.gerencia import router as gerencia_router
@@ -745,22 +859,25 @@ async def _lifespan(_app: FastAPI):
     if RAG_AVAILABLE:
         asyncio.create_task(asyncio.to_thread(_prewarm_embeddings_blocking))
 
-    log.info("Construdata API lista ✓")
+    log.info("StructAI API lista ✓")
     yield
     # Sin lógica de shutdown por ahora -- el @app.on_event("startup") viejo
     # tampoco tenía un @app.on_event("shutdown") que reemplazar.
 
 
 # Versión pública de la API: coincide con el tag del monorepo (docs/VERSIONES.md). Se actualiza en cada release.
-API_VERSION = "1.16.0"
+API_VERSION = "1.17.0"
+
+from entrada_estricta import decir_supuestos, sin_booleanos_como_numero  # noqa: E402
 
 app = FastAPI(
-    title="Construdata API",
+    title="StructAI API",
     version=API_VERSION,
     description="Backend unificado: RAG normativo NTC/NSR-10, Motor APU y detección estructural YOLO",
     docs_url="/docs",
     redoc_url="/redoc",
     lifespan=_lifespan,
+    dependencies=[Depends(sin_booleanos_como_numero), Depends(decir_supuestos)],  # en un solo sitio para todas las rutas (#1507, #1508)
 )
 
 # allow_origins=["*"] + allow_credentials=True es una combinación insegura
@@ -798,6 +915,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-StructAI-Huella", "X-StructAI-Supuestos"],
 )
 
 
@@ -815,6 +933,17 @@ async def security_headers_middleware(request: Request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    return response
+
+@app.middleware("http")
+async def huella_middleware(request: Request, call_next):
+    """#1246: cada POST lleva la huella canónica de su solicitud (método, ruta sin /v1, versión de la API y cuerpo JSON
+    canónico). Misma huella → misma respuesta y misma abstención; sirve para reproducir y reportar un resultado."""
+    if request.method != "POST":
+        return await call_next(request)
+    cuerpo = await request.body()
+    response = await call_next(request)
+    response.headers["X-StructAI-Huella"] = _huella_solicitud(request.method, request.url.path, API_VERSION, cuerpo)
     return response
 
 # ── Rate limiting por usuario (o IP si no hay sesión) ────────────────────────
@@ -899,6 +1028,27 @@ if CARGAS_AVAILABLE:
 if ESCOMBROS_AVAILABLE:
     app.include_router(escombros_router)
     app.include_router(escombros_router, prefix="/v1")
+if EXISTENTES_AVAILABLE:
+    app.include_router(existentes_router)
+    app.include_router(existentes_router, prefix="/v1")
+if GEOMETRIA_AVAILABLE:
+    app.include_router(geometria_router)
+    app.include_router(geometria_router, prefix="/v1")
+if ESTATICA_AVAILABLE:
+    app.include_router(estatica_router)
+    app.include_router(estatica_router, prefix="/v1")
+if SUELOS_AVAILABLE:
+    app.include_router(suelos_router)
+    app.include_router(suelos_router, prefix="/v1")
+if FLUIDOS_AVAILABLE:
+    app.include_router(fluidos_router)
+    app.include_router(fluidos_router, prefix="/v1")
+if DINAMICA_AVAILABLE:
+    app.include_router(dinamica_router)
+    app.include_router(dinamica_router, prefix="/v1")
+if RESISTENCIA_AVAILABLE:
+    app.include_router(resistencia_router)
+    app.include_router(resistencia_router, prefix="/v1")
 if VIAS_AVAILABLE:
     app.include_router(vias_router)
     app.include_router(vias_router, prefix="/v1")
@@ -930,6 +1080,9 @@ if TOPOVIA_AVAILABLE:
 if LICUACION_AVAILABLE:
     app.include_router(licuacion_router)
     app.include_router(licuacion_router, prefix="/v1")
+if INCENDIOS_AVAILABLE:
+    app.include_router(incendios_router)
+    app.include_router(incendios_router, prefix="/v1")
 if ACERO_FRIO_AVAILABLE:
     app.include_router(acero_frio_router)
     app.include_router(acero_frio_router, prefix="/v1")
@@ -942,6 +1095,9 @@ if PROYECTO_AVAILABLE:
 if ORQUESTADOR_AVAILABLE:
     app.include_router(orquestador_router)
     app.include_router(orquestador_router, prefix="/v1")
+if PAGOS_AVAILABLE:
+    app.include_router(pagos_router)
+    app.include_router(pagos_router, prefix="/v1")
 if GERENCIA_AVAILABLE:
     app.include_router(gerencia_router)
     app.include_router(gerencia_router, prefix="/v1")
@@ -955,6 +1111,7 @@ if ESTRUCTURAL_AVAILABLE:
 # ════════════════════════════════════════════════════════════════════════════════
 
 class AskRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     pregunta: str = Field(..., description="Pregunta en lenguaje natural del ingeniero civil")
     norma_hint: Optional[str] = Field(None, description="Filtro de norma explícito, ej: 'NTC 673'")
     top_k: int = Field(10, ge=1, le=20, description="Chunks a recuperar por norma")
@@ -963,7 +1120,20 @@ class FuenteChunk(BaseModel):
     norma: str
     seccion: str
     contenido_preview: str
-    score: float
+    score: float = Field(description="Orden relativo dentro de esta consulta; no es una probabilidad ni se compara entre consultas")
+    # #1371: con qué comprobar la cita. None en las fuentes que no salen del corpus (precios, consultas en vivo, plugins)
+    # y en respuestas guardadas en caché antes del 2026-12-22.
+    chunk_id: Optional[str] = Field(None, description="Id del fragmento en el corpus; puede cambiar si la norma se vuelve a cargar")
+    huella: Optional[str] = Field(None, description="Primeros 16 hex del SHA-256 del fragmento completo recuperado")
+    estado_vigencia: Optional[Literal["vigente", "no_confirmada", "modificada", "derogada_parcial", "derogada_total"]] = Field(
+        None, description="Según el registro de normas; «no_confirmada» no afirma ni niega la vigencia")
+    aviso_vigencia: Optional[str] = Field(None, description="Aviso para mostrar junto a la fuente; None si está vigente")
+
+    @classmethod
+    def de_resultado(cls, f: dict) -> "FuenteChunk":
+        return cls(norma=f.get("norma", ""), seccion=f.get("seccion", ""), contenido_preview=(f.get("contenido") or "")[:200],
+                   score=round(float(f.get("score", 0.0)), 4),
+                   **{k: f.get(k) for k in ("chunk_id", "huella", "estado_vigencia", "aviso_vigencia")})
 
 class AskResponse(BaseModel):
     respuesta: str
@@ -984,6 +1154,7 @@ class AskResponse(BaseModel):
 
 
 class ConsultarRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     pregunta: str = Field(..., description="Pregunta en lenguaje natural, de cualquier dominio de ingeniería")
     top_k: int = Field(10, ge=1, le=20, description="Chunks a recuperar")
 
@@ -1009,8 +1180,11 @@ class APUItem(BaseModel):
     unidad: str
     capitulo: str
     precio_unitario: float
-    ic90_inf: float
-    ic90_sup: float
+    # #751: nombre histórico; NO es un intervalo de confianza sino la banda P05–P95 de la distribución simulada
+    ic90_inf: float = Field(..., description="P05 de la distribución simulada del PU (Monte Carlo); el nombre es histórico: "
+                                             "no es un intervalo de confianza (#751)")
+    ic90_sup: float = Field(..., description="P95 de la distribución simulada del PU (Monte Carlo); el nombre es histórico: "
+                                             "no es un intervalo de confianza (#751)")
     incertidumbre_pct: float
     norma_ref: Optional[str] = None
 
@@ -1025,8 +1199,8 @@ class APUDesglose(BaseModel):
     costo_directo: float
     aiu: float
     precio_unitario: float
-    pu_p05: float
-    pu_p95: float
+    pu_p05: float = Field(..., description="P05 de la distribución simulada del PU (no es un límite de confianza, #751)")
+    pu_p95: float = Field(..., description="P95 de la distribución simulada del PU (no es un límite de confianza, #751)")
     pu_std: float
     norma_ref: Optional[str] = None
     uuid_trazabilidad: str
@@ -1037,15 +1211,20 @@ class APUDesglose(BaseModel):
                           "apu_calculations.")
 
 class RefuerzoLongitudinalRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     numero_barras: int = Field(..., gt=0, description="Número de barras longitudinales")
     diametro_pulg: str = Field(..., description="Clave del diámetro: 3, 4, 5, 6, 7 u 8 (octavos de pulgada)")
 
 class EstribosRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
     diametro_pulg: str = Field(..., description="Clave del diámetro del estribo")
     espaciamiento_m: float = Field(..., gt=0, description="Separación entre estribos (m)")
     gancho_desarrollo_m: float = Field(0.10, ge=0, description="Longitud extra por los 2 ganchos a 135°")
 
 class APUCantidadesRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
     tipo: str = Field(..., description="'columna' o 'viga'")
     base_m: float = Field(..., gt=0, description="Base de la sección (m)")
     altura_m: float = Field(..., gt=0, description="Altura de la sección (m)")
@@ -1078,16 +1257,22 @@ class DetectResponse(BaseModel):
 
 
 class CargaInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     tipo: str = Field(..., description="'puntual' o 'distribuida_uniforme'")
     magnitud: float = Field(..., gt=0, description="N (puntual) o N/m (distribuida)")
     posicion: Optional[float] = Field(None, ge=0, le=1, description="Fracción 0..1 de la luz (solo puntual)")
     cov_carga: float = Field(0.15, ge=0, le=1, description="Coeficiente de variación de la carga")
+    grupo_correlacion: Optional[str] = Field(
+        None, min_length=1, max_length=40,
+        description="Cargas con el mismo grupo comparten el factor aleatorio en Monte Carlo (correlación perfecta, "
+                    "ρ = 1). Sin grupo, la carga es independiente de las demás (#783).")
     descripcion: str = ""
 
 
 class DeformRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     clase: str = Field(..., description="Clase detectada por /detect: columna, viga, placa_aligerada, muro_bloque_15, muro_bloque_10, muro_concreto")
-    cargas: list[CargaInput] = Field(..., min_length=1)
+    cargas: list[CargaInput] = Field(..., min_length=1, max_length=100)
     longitud: Optional[float] = Field(None, gt=0, description="Luz/altura libre en metros (si no se envía, usa el valor típico de catálogo)")
     run_montecarlo: bool = True
 
@@ -1102,13 +1287,18 @@ class DeformResponse(BaseModel):
     cortante_max_N: float
     esfuerzo_flexion_max_MPa: float
     esfuerzo_cortante_max_MPa: float
-    factor_seguridad: float
+    factor_seguridad: Optional[float] = Field(None, description="null si no hay solicitación (infinito) (#879)")
     cumple_esfuerzo: bool
     carga_critica_pandeo_kN: Optional[float] = None
-    esfuerzo_p05_MPa: float
-    esfuerzo_p95_MPa: float
-    indice_confiabilidad: float
-    probabilidad_falla: float
+    esfuerzo_p05_MPa: Optional[float] = Field(None, description="null sin Monte Carlo y en columnas (#883)")
+    esfuerzo_p95_MPa: Optional[float] = Field(None, description="null sin Monte Carlo y en columnas (#883)")
+    indice_confiabilidad: Optional[float] = Field(
+        None, description="β del estado límite de RESISTENCIA; null si no se simuló o si no hay dispersión (en ese caso mire probabilidad_falla)")
+    probabilidad_falla: Optional[float] = Field(
+        None, description="Probabilidad aproximada Φ(−β) de superar la RESISTENCIA; null si no se simuló")
+    indice_confiabilidad_deflexion: Optional[float] = Field(None, description="β de la deflexión admisible, solo vigas (#884)")
+    probabilidad_falla_deflexion: Optional[float] = Field(
+        None, description="Probabilidad aproximada de superar la deflexión admisible, solo vigas; puede gobernar sobre la resistencia (#884)")
     notas: list[str]
     resultados: Optional[Dict[str, ResultadoMotor]] = Field(
         None, description="Los mismos resultados con contrato uniforme (unidad, ecuación, referencia, supuestos y "
@@ -1223,7 +1413,7 @@ def _version_modelo_vision() -> str:
     try:
         meta = _json_v.loads((ROOT / "packages" / "yolo" / "model.json").read_text(encoding="utf-8"))
         arq = str(meta.get("arquitectura", "onnx")).lower().replace(" ", "-")
-        return f"{arq}-construdata-{meta.get('fecha', 's-f')}"
+        return f"{arq}-structai-{meta.get('fecha', 's-f')}"
     except (OSError, ValueError):
         return "onnx-sin-metadatos"
 
@@ -1627,7 +1817,7 @@ def data_status(request: Request):
             "ultima_actualizacion": _ultima_fila("ntc_chunks"),
         },
         "motor_chunks": {
-            "descripcion": "Corpus propio por motor: AquAI/RAS 2000, GeoPot, Vías/INVIAS, Gerencia",
+            "descripcion": "Corpus propio por motor: AquAI/RAS (Res. 0330 de 2017), GeoPot, Vías/INVIAS, Gerencia",
             "chunks": _contar_filas("motor_chunks"),
             "ultima_actualizacion": _ultima_fila("motor_chunks"),
         },
@@ -1697,7 +1887,7 @@ _cache_ask = TTLCache(ttl_seconds=6 * 3600, max_size=1000)
 
 
 def _clave_cache_ask(pregunta: str, norma_hint: Optional[str], top_k: int) -> str:
-    return f"{pregunta.strip().lower()}|{(norma_hint or '').strip().lower()}|{top_k}"
+    return f"{clave_pregunta(pregunta)}|{(norma_hint or '').strip().lower()}|{top_k}"
 
 
 @app.post("/ask", response_model=AskResponse, tags=["Normativa"])
@@ -1753,15 +1943,7 @@ def ask_norma(request: Request, req: AskRequest):
         latencia = int((time.perf_counter() - t0) * 1000)
         _cache_ask.set(clave_cache, result)
 
-    fuentes = [
-        FuenteChunk(
-            norma=f.get("norma", ""),
-            seccion=f.get("seccion", ""),
-            contenido_preview=f.get("contenido", "")[:200],
-            score=round(float(f.get("score", 0.0)), 4),
-        )
-        for f in result.get("fuentes", [])
-    ]
+    fuentes = [FuenteChunk.de_resultado(f) for f in result.get("fuentes", [])]
 
     consulta_id = registrar_consulta(
         user.id, req.pregunta, result.get("respuesta", ""),
@@ -1817,7 +1999,7 @@ def consultar_delegado(request: Request, req: ConsultarRequest):
             detail="Módulo RAG no disponible. Verificar SUPABASE_URL/SUPABASE_SERVICE_KEY y GROQ_API_KEY."
         )
 
-    clave_cache = f"{req.pregunta.strip().lower()}|{req.top_k}"
+    clave_cache = _clave_cache_ask(req.pregunta, None, req.top_k)
     result = _cache_consultar.get(clave_cache)
     cache_hit = result is not None
 
@@ -1841,15 +2023,7 @@ def consultar_delegado(request: Request, req: ConsultarRequest):
         latencia = int((time.perf_counter() - t0) * 1000)
         _cache_consultar.set(clave_cache, result)
 
-    fuentes = [
-        FuenteChunk(
-            norma=f.get("norma", ""),
-            seccion=f.get("seccion", ""),
-            contenido_preview=f.get("contenido", "")[:200],
-            score=round(float(f.get("score", 0.0)), 4),
-        )
-        for f in result.get("fuentes", [])
-    ]
+    fuentes = [FuenteChunk.de_resultado(f) for f in result.get("fuentes", [])]
 
     consulta_id = registrar_consulta(
         user.id, req.pregunta, result.get("respuesta", ""),
@@ -1881,6 +2055,7 @@ def consultar_delegado(request: Request, req: ConsultarRequest):
 # dashboard agregado vive en /admin/feedback más abajo (solo lectura).
 
 class FeedbackRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     util: bool
     comentario: Optional[str] = Field(None, max_length=1000)
 
@@ -1910,6 +2085,45 @@ def registrar_feedback(request: Request, consulta_id: str, req: FeedbackRequest)
         # es para que el frontend sepa que no se guardó nada.
         raise HTTPException(status_code=404, detail="Consulta no encontrada")
     return {"ok": True, "consulta_id": consulta_id}
+
+
+# ── /voz — dictado ───────────────────────────────────────────────────────────
+
+@app.post("/voz/transcribir", response_model=voz.Transcripcion, tags=["Voz"], summary="Convierte una nota de voz en texto")
+@app.post("/v1/voz/transcribir", response_model=voz.Transcripcion, tags=["Voz"], summary="Convierte una nota de voz en texto")
+@limiter.limit("6/minute")
+async def transcribir_voz(
+    request: Request,
+    audio: UploadFile = File(..., description="Nota de voz WebM, Ogg, MP4 o WAV, de hasta 4 MB"),
+) -> voz.Transcripcion:
+    """Transcribe en español con Whisper (Groq). El audio no se guarda en StructAI. El texto puede traer números mal oídos."""
+    user = get_current_user(request)
+    if not RAG_AVAILABLE:
+        raise HTTPException(503, "El dictado no está disponible ahora. Escribe la nota a mano.")
+    datos = await audio.read(voz.MAX_BYTES + 1)
+    if len(datos) > voz.MAX_BYTES:
+        raise HTTPException(413, "La nota de voz es muy larga. Graba hasta 3 minutos por nota.")
+    ext = voz.extension(datos)
+    if ext is None:
+        raise HTTPException(422, "El archivo no es una nota de voz en WebM, Ogg, MP4 o WAV.")
+    try:
+        otorgado = await run_in_threadpool(_reservar_cupo_estricto, user.id, "voz", 1)
+    except CupoNoVerificable as e:
+        log.warning(f"Dictado en pausa: no se pudo verificar el cupo: {e}")
+        raise HTTPException(503, "El dictado no está disponible ahora. Escribe la nota a mano.")
+    if otorgado == 0:
+        limites = LIMITES_MES["voz"]
+        raise HTTPException(402, f"Ya usaste las notas de voz de tu plan este mes (Gratis: {limites['free']}; Pro: {limites['pro']}). "
+                                 "Puedes seguir escribiendo a mano.")
+    try:
+        return await run_in_threadpool(voz.transcribir, groq_client, datos, ext)
+    except voz.SinVoz:
+        raise HTTPException(422, "No se oyó ninguna voz. Acerca el micrófono y graba otra vez.")
+    except Exception as e:
+        # Solo el tipo: el mensaje del proveedor podría traer parte de lo dictado.
+        log.warning(f"Falló la transcripción: {type(e).__name__}")
+        await run_in_threadpool(_devolver_cupo, otorgado == 1, user.id, "voz")
+        raise HTTPException(503, "No se pudo convertir la nota en texto. Inténtalo en unos minutos o escríbela a mano.")
 
 
 # ── /detect — YOLO Detección Estructural ─────────────────────────────────────
@@ -1991,6 +2205,11 @@ async def detect_structural(
 
 # ── /deform — Motor Deformación (clasificación → análisis estructural) ────────
 
+def _redondeo_finito(x: Optional[float], escala: float = 1.0) -> Optional[float]:
+    """None si no se calculó o no es finito: −1 parecía un factor de seguridad y un β reales (#879)."""
+    return round(x / escala, 3) if x is not None and math.isfinite(x) else None
+
+
 @app.post("/deform", response_model=DeformResponse, tags=["Deformación"])
 @app.post("/v1/deform", response_model=DeformResponse, tags=["Deformación"])
 @limiter.limit("20/minute")
@@ -2021,6 +2240,7 @@ def deform_analyze(request: Request, req: DeformRequest):
             CargaAplicada(
                 tipo=TipoCarga.PUNTUAL if c.tipo == "puntual" else TipoCarga.DISTRIBUIDA_UNIFORME,
                 magnitud=c.magnitud, posicion=c.posicion, cov_carga=c.cov_carga, descripcion=c.descripcion,
+                grupo_correlacion=c.grupo_correlacion,
             )
             for c in req.cargas
         ]
@@ -2050,13 +2270,15 @@ def deform_analyze(request: Request, req: DeformRequest):
         cortante_max_N=round(resultado.cortante_max, 1),
         esfuerzo_flexion_max_MPa=round(resultado.esfuerzo_flexion_max / 1e6, 3),
         esfuerzo_cortante_max_MPa=round(resultado.esfuerzo_cortante_max / 1e6, 3),
-        factor_seguridad=round(resultado.factor_seguridad, 3) if resultado.factor_seguridad != float("inf") else -1,
+        factor_seguridad=_redondeo_finito(resultado.factor_seguridad),
         cumple_esfuerzo=resultado.cumple_esfuerzo,
         carga_critica_pandeo_kN=round(resultado.carga_critica_pandeo / 1e3, 2) if resultado.carga_critica_pandeo else None,
-        esfuerzo_p05_MPa=round(resultado.esfuerzo_p05 / 1e6, 3),
-        esfuerzo_p95_MPa=round(resultado.esfuerzo_p95 / 1e6, 3),
-        indice_confiabilidad=round(resultado.indice_confiabilidad, 3) if resultado.indice_confiabilidad not in (float("inf"), float("-inf")) else -1,
+        esfuerzo_p05_MPa=_redondeo_finito(resultado.esfuerzo_p05, 1e6),
+        esfuerzo_p95_MPa=_redondeo_finito(resultado.esfuerzo_p95, 1e6),
+        indice_confiabilidad=_redondeo_finito(resultado.indice_confiabilidad),
         probabilidad_falla=resultado.probabilidad_falla,
+        indice_confiabilidad_deflexion=_redondeo_finito(resultado.indice_confiabilidad_deflexion),
+        probabilidad_falla_deflexion=resultado.probabilidad_falla_deflexion,
         notas=resultado.notas,
         resultados=resultados_contrato,
     )
@@ -2076,7 +2298,7 @@ _cache_apu_list = TTLCache(ttl_seconds=3600, max_size=1)
 @app.get("/v1/apu/list", response_model=list[APUItem], tags=["APU"])
 def apu_list():
     """
-    Lista todos los APUs disponibles en el catálogo Construdata 2026 Barranquilla.
+    Lista todos los APUs disponibles en el catálogo de precios StructAI 2026 Barranquilla.
 
     Incluye precio unitario, IC90 Monte Carlo e incertidumbre porcentual.
     """
@@ -2109,7 +2331,7 @@ def apu_list():
 def apu_calculate(
     request: Request,
     actividad_id: str = Form(..., description="ID de la actividad APU, ej: C.COL.40X30"),
-    cantidad: float = Form(1.0, ge=0.01, description="Cantidad de unidades a calcular"),
+    cantidad: float = Form(1.0, ge=0.01, allow_inf_nan=False, description="Cantidad de unidades a calcular"),
     proyecto_nombre: Optional[str] = Form(None, description="Nombre opcional del proyecto para agrupar en /proyectos"),
 ):
     """
@@ -2386,7 +2608,7 @@ def _calcular_fila_apu(fila: dict) -> tuple[dict, Optional["APUDesglose"]]:
     except Exception as e:
         log.error(f"Error inesperado calculando fila de lote APU: {e}", exc_info=True)
         resultado["estado"] = "ERROR"
-        resultado["error_detalle"] = f"Error interno: {e}"
+        resultado["error_detalle"] = "Error interno al calcular esta fila. Ya quedó registrado."
         return resultado, None
 
 
@@ -2404,7 +2626,7 @@ def apu_plantilla(request: Request):
     return Response(
         content=xlsx_bytes,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": "attachment; filename=plantilla_apu_construdata.xlsx"},
+        headers={"Content-Disposition": "attachment; filename=plantilla_apu_structai.xlsx"},
     )
 
 
@@ -2511,19 +2733,19 @@ def apu_calculate_batch(
     return Response(
         content=out_bytes,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": "attachment; filename=presupuesto_apu_construdata.xlsx"},
+        headers={"Content-Disposition": "attachment; filename=presupuesto_apu_structai.xlsx"},
     )
 
 
 # ── /amenaza-sismica — dato en vivo del SGC por municipio ─────────────────────
 # Endpoint público (sin auth, sin Groq) para el diagnóstico de vulnerabilidad
 # y cualquier otro uso que necesite Aa/Av/zona de un municipio sin pasar por
-# el chat completo. Ver packages/construdata/sgc_amenaza_sismica.py.
+# el chat completo. Ver packages/structai/sgc_amenaza_sismica.py.
 
 @app.get("/amenaza-sismica", tags=["GeoPot"])
 @app.get("/v1/amenaza-sismica", tags=["GeoPot"])
 @limiter.limit("30/minute")
-def amenaza_sismica_municipio(request: Request, municipio: str):
+def amenaza_sismica_municipio(request: Request, municipio: str = Query(..., max_length=200)):
     """Busca el municipio mencionado en `municipio` (texto libre, ej. 'Sincelejo'
     o 'Tuchín, Córdoba') contra el servicio geográfico del SGC y devuelve
     Aa/Av/Ae/Ad/zona de amenaza sísmica NSR-10, más (si hay coordenadas)
@@ -2532,9 +2754,14 @@ def amenaza_sismica_municipio(request: Request, municipio: str):
     SGC no respondió -- nunca 500, ninguno de los dos módulos lanza."""
     if not SGC_AVAILABLE:
         raise HTTPException(status_code=503, detail="Servicio de amenaza sísmica no disponible")
-    registro = sgc_amenaza_sismica.detectar_municipio_en_texto(municipio)
-    if not registro:
+    busqueda = sgc_amenaza_sismica.buscar_municipio_en_texto(municipio)
+    if not busqueda:
         raise HTTPException(status_code=404, detail=f"No se encontró un municipio de Colombia en '{municipio}'")
+    if busqueda["estado"] == "ambiguo":   # #930: homónimo sin departamento → no se elige por orden de filas
+        opciones = "; ".join(f"{o['municipio']} ({o['departamento']})" for o in busqueda["opciones"])
+        raise HTTPException(status_code=422, detail=f"'{municipio}' existe en varios departamentos: {opciones}. "
+                                                    "Agregue el departamento (p. ej. 'Candelaria, Atlántico').")
+    registro = busqueda["registro"]
 
     resultado = dict(registro)
     lat, lon = registro.get("latitud"), registro.get("longitud")
@@ -2550,6 +2777,7 @@ def amenaza_sismica_municipio(request: Request, municipio: str):
 # otra vez antes de cualquier consulta externa y nunca la registra.
 
 class SitioRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     lat: float = Field(..., ge=-4.3, le=13.6, description="Latitud WGS84; se redondea a 0,01° (~1 km)")
     lon: float = Field(..., ge=-82.0, le=-66.8, description="Longitud WGS84; se redondea a 0,01° (~1 km)")
 
@@ -2561,6 +2789,10 @@ def _ficha_sitio_o_error(**kwargs):
         ficha = sitio_territorial.ficha_sitio(_uso_sb, **kwargs)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+    if ficha.get("municipio") is None and ficha["estado_fuentes"].get("sgc_municipio") == sitio_territorial.ERROR:
+        raise HTTPException(status_code=503, detail="No se pudo consultar el mapa de municipios del SGC. Intente de nuevo o escoja el municipio")
+    if ficha.get("municipios_candidatos"):          # la celda toca varios municipios (#1102): escoge el usuario
+        return ficha
     if ficha.get("municipio") is None or (ficha.get("punto") is None and ficha.get("sismo_nsr10") is None):
         raise HTTPException(status_code=404, detail="No se encontró un municipio de Colombia para esa ubicación o código")
     return ficha
@@ -2579,7 +2811,7 @@ def sitio_por_coordenada(request: Request, body: SitioRequest):
 @app.get("/sitio", tags=["GeoPot"])
 @app.get("/v1/sitio", tags=["GeoPot"])
 @limiter.limit("20/minute")
-def sitio_por_municipio(request: Request, codigo_municipio: str):
+def sitio_por_municipio(request: Request, codigo_municipio: str = Query(..., max_length=10)):
     """La misma ficha por código DIVIPOLA (5 dígitos), sin ubicación del usuario. Sin coordenada no se consultan la
     estación IDEAM ni los movimientos en masa cercanos."""
     return _ficha_sitio_o_error(codigo_municipio=codigo_municipio)
@@ -2600,7 +2832,7 @@ def noticias(request: Request, categoria: Optional[str] = None, limite: int = 10
         raise HTTPException(status_code=503, detail="Servicio de noticias no disponible")
     if categoria not in (None, "desastre", "regulatoria"):
         raise HTTPException(status_code=422, detail="categoria debe ser 'desastre' o 'regulatoria'")
-    return noticias_colombia.noticias_recientes(supabase_client, categoria=categoria, limite=min(limite, 50))
+    return noticias_colombia.noticias_recientes(supabase_client, categoria=categoria, limite=max(1, min(limite, 50)))
 
 
 # ── /ask/route — Debug: ver qué normas detecta el router ──────────────────────
@@ -2667,7 +2899,7 @@ def admin_feedback(request: Request, limite: int = 50):
         .select("id, pregunta, respuesta, normas_citadas, norma_hint, created_at, feedback_comentario") \
         .eq("feedback_util", False) \
         .order("created_at", desc=True) \
-        .limit(limite) \
+        .limit(max(1, min(limite, 500))) \
         .execute()
 
     # count="exact" con head=True -- pide solo el conteo (HEAD request, cero

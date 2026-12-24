@@ -87,8 +87,8 @@ class RefuerzoLongitudinal:
     diametro_pulg: str  # clave de DIAMETRO_BARRA_M
 
     def __post_init__(self) -> None:
-        if self.numero_barras <= 0:
-            raise ValueError("numero_barras debe ser positivo")
+        if isinstance(self.numero_barras, bool) or self.numero_barras != int(self.numero_barras) or self.numero_barras <= 0:   # #775
+            raise ValueError("numero_barras debe ser un entero positivo")
 
 
 @dataclass
@@ -105,8 +105,13 @@ class Estribos:
     longitud_ganchos_m: float = 0.0
 
     def __post_init__(self) -> None:
+        for nombre in ("espaciamiento_m", "gancho_desarrollo_m", "longitud_ganchos_m"):
+            if not math.isfinite(getattr(self, nombre)):
+                raise ValueError(f"{nombre} debe ser finito")
         if self.espaciamiento_m <= 0:
             raise ValueError("espaciamiento_m debe ser positivo")
+        if self.gancho_desarrollo_m < 0:
+            raise ValueError("gancho_desarrollo_m no puede ser negativa")
         if self.longitud_ganchos_m < 0:
             raise ValueError("longitud_ganchos_m no puede ser negativa")
 
@@ -127,8 +132,13 @@ class GeometriaElementoConcreto:
     incluye_cara_superior_formaleta: bool = False
 
     def __post_init__(self) -> None:
+        for nombre in ("base_m", "altura_m", "longitud_m", "recubrimiento_m"):
+            if not math.isfinite(getattr(self, nombre)):
+                raise ValueError(f"{nombre} debe ser finito")
         if self.base_m <= 0 or self.altura_m <= 0 or self.longitud_m <= 0:
             raise ValueError("base_m, altura_m y longitud_m deben ser positivos")
+        if self.recubrimiento_m <= 0:
+            raise ValueError("recubrimiento_m debe ser positivo")
         if self.recubrimiento_m * 2 >= min(self.base_m, self.altura_m):
             raise ValueError("El recubrimiento es demasiado grande para esta sección")
 
@@ -161,7 +171,10 @@ def calcular_cantidades(geo: GeometriaElementoConcreto) -> CantidadesConcreto:
     numero_estribos = 0
     if geo.estribos is not None:
         est = geo.estribos
-        numero_estribos = math.floor(geo.longitud_m / est.espaciamiento_m) + 1
+        razon_estribos = geo.longitud_m / est.espaciamiento_m
+        if not math.isfinite(razon_estribos):
+            raise ValueError("La razón longitud/espaciamiento de estribos debe ser finita")
+        numero_estribos = math.floor(razon_estribos) + 1
         perimetro_estribo = 2 * (
             (geo.base_m - 2 * geo.recubrimiento_m) + (geo.altura_m - 2 * geo.recubrimiento_m)
         )
@@ -179,6 +192,17 @@ def calcular_cantidades(geo: GeometriaElementoConcreto) -> CantidadesConcreto:
         if geo.incluye_cara_superior_formaleta:
             caras_m += geo.base_m
         area_formaleta = caras_m * geo.longitud_m
+
+    magnitudes = {
+        "volumen_concreto_m3": volumen,
+        "peso_acero_longitudinal_kg": peso_longitudinal,
+        "peso_acero_estribos_kg": peso_estribos,
+        "peso_acero_total_kg": peso_longitudinal + peso_estribos,
+        "area_formaleta_m2": area_formaleta,
+    }
+    for nombre, valor in magnitudes.items():
+        if not math.isfinite(valor):
+            raise ValueError(f"{nombre} calculado debe ser finito")
 
     return CantidadesConcreto(
         volumen_concreto_m3=round(volumen, 4),

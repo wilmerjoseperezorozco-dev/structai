@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Search } from "lucide-react";
+import { Loader2, Menu, Search } from "lucide-react";
 import clsx from "clsx";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { NAV_ITEMS, esRutaActiva, navPorSeccion } from "@/lib/navegacion";
+import { NAV_CELULAR, esRutaActiva, navPorSeccion } from "@/lib/navegacion";
 import { Marca } from "@/components/Marca";
 import PaletaComandos from "@/components/PaletaComandos";
 
@@ -112,8 +112,8 @@ export default function CascaraApp({ children }: { children: React.ReactNode }) 
         <main className="flex-1 min-w-0 overflow-y-auto pb-20 md:pb-0">{children}</main>
       </div>
 
-      <nav aria-label="Navegación principal" className="md:hidden fixed bottom-0 inset-x-0 flex border-t border-concrete-800 bg-concrete-900 pb-safe">
-        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+      <nav aria-label="Navegación principal" className="md:hidden fixed bottom-0 inset-x-0 z-20 flex border-t border-concrete-800 bg-concrete-900 pb-safe">
+        {NAV_CELULAR.map(({ href, label, icon: Icon }) => {
           const active = esRutaActiva(href, pathname);
           return (
             <Link
@@ -132,6 +132,10 @@ export default function CascaraApp({ children }: { children: React.ReactNode }) 
             </Link>
           );
         })}
+        <button type="button" onClick={() => setPaleta(true)} className="flex-1 flex flex-col items-center justify-center gap-1 py-3 text-xs text-concrete-500">
+          <span className="p-1.5"><Menu size={18} aria-hidden /></span>
+          <span className="font-medium">Más</span>
+        </button>
       </nav>
 
       <PaletaComandos abierta={paleta} cerrar={() => setPaleta(false)} />

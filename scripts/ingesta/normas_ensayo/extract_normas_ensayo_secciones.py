@@ -31,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 RAW_DIR = ROOT / "scripts" / "_normas_ensayo_raw_drive_dump"
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "vias"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "vias"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 SECCIONES = {

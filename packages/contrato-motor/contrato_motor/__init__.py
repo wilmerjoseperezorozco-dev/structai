@@ -7,6 +7,7 @@ normativa, supuestos, bandera de borde de dominio y aviso de responsabilidad pro
 from __future__ import annotations
 
 import math
+from decimal import Decimal
 from typing import Any, Mapping
 
 from pydantic import BaseModel, Field, field_validator
@@ -55,7 +56,7 @@ def _normalizar(v: Any) -> Any:
         return {k: _normalizar(x) for k, x in v.items()}
     if isinstance(v, (list, tuple)):
         return [_normalizar(x) for x in v]
-    if isinstance(v, float) and not math.isfinite(v):
+    if (isinstance(v, float) and not math.isfinite(v)) or (isinstance(v, Decimal) and not v.is_finite()):      # #890
         raise ValueError("el valor debe ser finito")
     return v
 

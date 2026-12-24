@@ -157,12 +157,16 @@ def coeficientes_por_pisos(n: int) -> list[CoeficientePiso]:
 
 
 def carga_viva_cubierta(tipo: str, usos_resto: list[str], cargas_usadas: tuple[float, ...] = ()) -> float:
-    """Tabla B.4.2.1-2 (pág. 235). Azotea o terraza, Nota 1: no menor que el máximo de las cargas vivas USADAS en el resto
-    de la edificación. `cargas_usadas` lleva las adoptadas (p. ej. una carga esperada mayor que el mínimo); L2c-04 (#559)."""
+    """Tabla B.4.2.1-2 (pág. 235). Nota 1: no menor que el máximo de las cargas vivas USADAS en el resto de la edificación.
+    `cargas_usadas` lleva las adoptadas (p. ej. una carga esperada mayor que el mínimo); L2c-04 (#559).
+
+    La tabla llama a la Nota 1 desde la fila de azoteas, pero su texto habla de «la cubierta» sin distinguir filas: se aplica
+    también a jardines y reuniones, donde los 5,0 kN/m² son un piso (#796). Las livianas inclinadas quedan fuera porque su
+    propia fila exige la imposibilidad física de recibir cargas mayores."""
     valor = exigir(tipo, T.CUBIERTA_VIVA, "NSR-10 Tabla B.4.2.1-2", "Tipo de cubierta")
-    if valor is not None:
+    if valor is not None and tipo not in T.CUBIERTA_CON_NOTA_1:
         return valor
-    return max([exigir(u, T.CARGA_VIVA, "NSR-10 Tabla B.4.2.1-1", "Uso") for u in usos_resto] + list(cargas_usadas))
+    return max([valor or 0.0] + [exigir(u, T.CARGA_VIVA, "NSR-10 Tabla B.4.2.1-1", "Uso") for u in usos_resto] + list(cargas_usadas))
 
 
 # ── Avalúo completo ─────────────────────────────────────────────────────────
@@ -213,6 +217,9 @@ def avaluo(req: SolicitudAvaluo) -> ResultadoAvaluo:
         "puede tomarlos así; si no, van como cargas lineales o concentradas.",
         "Las combinaciones son por m² con L₀ sin reducir (B.2.4); la reducción por área es por elemento.",
     ]
+    if req.reduccion is not None and req.reduccion.pisos_soportados > 1:
+        supuestos.append(f"Aᵢ = {req.reduccion.area_influencia_m2:g} m² se toma como la suma de los {req.reduccion.pisos_soportados} "
+                         "pisos soportados (B.4.5.1.2); el motor no la multiplica.")
     if declaradas:
         avisos.append(f"{len(declaradas)} partida(s) usan valores declarados fuera de las tablas: verifique su fuente.")
     return ResultadoAvaluo(

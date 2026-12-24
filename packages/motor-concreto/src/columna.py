@@ -272,7 +272,7 @@ class DemandaColumna:
     k_lu_max_m: float             # máx k·ℓu (m), k aportado por el llamador
     lu_min_m: float
     lu_max_m: float
-    beta_dns: float               # 1,2D / (1,2D + 1,6L)
+    beta_dns: float | np.ndarray  # axial sostenida / axial mayorada de la MISMA combinación (C.10.10.6.2): escalar o uno por punto
     nudos: tuple                  # ((interior: bool, p_inf (nE,), p_sup (nE,) | None), ...)
     P_sismo: Optional[np.ndarray] = None    # Pu de las combinaciones con E (para Ve); None = todas
     # Pu máximo de cada columna en todas las combinaciones (kN); None = una sola columna, máx(P). Fija el alcance de C.21.3.2 /
@@ -344,7 +344,10 @@ def _redondeo(s: float) -> float:
 def ash_requerido(sec: SeccionColumna, s: float, m: Materiales, nivel: str) -> float:
     """Área total de estribos por dirección (mm²). DES: C.21-7/-8 (verificadas en C.21.6.4.4); DMO: C.21-2/-3 (verificadas)."""
     cov = sec.recubrimiento
-    bc = max(sec.h, sec.b) - 2 * (cov + DIAMETRO_MM[sec.estribo] / 2)
+    # #716: bc y Ach se miden entre los bordes EXTERNOS del refuerzo transversal (NSR-10 C.2, notación de bc y Ach).
+    # `recubrimiento` es libre hasta la cara exterior del estribo (ver d_borde), así que bc = lado − 2·cov, sin restar
+    # medio estribo (antes se restaba y subestimaba Ash). Se usa el lado mayor: Ash por dirección queda conservador.
+    bc = max(sec.h, sec.b) - 2 * cov
     ag, ach = sec.h * sec.b, (sec.h - 2 * cov) * (sec.b - 2 * cov)
     k1, k2 = (0.3, 0.09) if nivel == "DES" else (0.2, 0.06)
     return max(k1 * s * bc * m.fc / m.fyt * (ag / ach - 1), k2 * s * bc * m.fc / m.fyt)
@@ -366,6 +369,15 @@ def contar_estribos_col(altura_mm: float, lo: float, s_conf: float, s_fuera: flo
 def k_lu_sin_desplazamiento_m(dem: DemandaColumna) -> float:
     """k·ℓu para Pc de δns: min(k·ℓu dado, ℓu máximo), es decir k ≤ 1 (C.10.10.6.3)."""
     return min(dem.k_lu_max_m, dem.lu_max_m)
+
+
+def beta_dns_por_combinacion(coef_d: np.ndarray, axial_d: float, axial_gravedad: np.ndarray, puntos: int) -> np.ndarray:
+    """βdns del piso en cada combinación (C.10.10.6.2), repetido para los `puntos` columna de esa combinación: carga permanente
+    mayorada entre carga axial mayorada por gravedad, ambas del piso. En 1,4D y 0,9D ± E vale 1 (#680). El sismo y el viento no
+    entran al denominador: su suma en el piso es casi nula y omitirla deja βdns del lado seguro."""
+    total = np.asarray(axial_gravedad, dtype=float)
+    beta = np.divide(np.asarray(coef_d, dtype=float) * axial_d, total, out=np.ones_like(total), where=total > 0)
+    return np.repeat(np.clip(beta, 0.0, 1.0), puntos)
 
 
 def segundo_orden(h: float, b: float, dem: DemandaColumna, m: Materiales) -> Optional[tuple[np.ndarray, float, float]]:
@@ -466,13 +478,20 @@ def axial_bajo(h: float, b: float, dem: DemandaColumna, m: Materiales) -> bool:
     return float(np.min(pmax)) <= AXIAL_BAJO * h * b * m.fc / 1000.0
 
 
+# Alcance del Ve por capacidad: 2·máx Mpr sobre todo el rango de Pu y la luz libre mínima acota Mpr,inf + Mpr,sup de una
+# columna prismática (#717).
+NOTA_EXTREMOS_IGUALES = "Ve = 2·máx Mpr/ℓu supone la misma sección y el mismo refuerzo en los dos extremos de la columna"
+
+
 def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Materiales, *, recubrimiento: float = 40.0,
                     mnb_int: float = 0.0, mnb_ext: float = 0.0, cv_sup: Optional[Curva] = None) -> list[DisenoColumna]:
     """Diseños factibles (uno por combinación de barras y estribo que cumple) para una columna h×b; vacío si ninguno.
 
     mnb_int / mnb_ext: ΣMnb de las vigas que llegan a un nudo interior / exterior (kN·m); se usa en DES (C.21.6.2.2) y en
     DMO si `dem.nudos` no está vacío (C.21.3.6.2, #484).
-    cv_sup: curva de la columna del piso superior (si difiere de esta); None = misma sección."""
+    cv_sup: curva de la columna del piso superior (si difiere de esta); None = misma sección. Solo entra en columna
+    fuerte–viga débil: el Ve de C.21.6.5.1 usa las Mpr de los dos extremos de ESTA columna, que es prismática (misma sección
+    y mismo refuerzo arriba y abajo). Un tramo con sección o refuerzo distinto entre extremos no está representado (#717)."""
     if nivel not in NIVELES:
         raise ValueError(f"nivel '{nivel}' no válido: {NIVELES}")
     verificar_fc_capacidad(m.fc, nivel)
@@ -578,6 +597,7 @@ def disenar_columna(h: float, b: float, dem: DemandaColumna, nivel: str, m: Mate
                         s_norma = min(8 * DIAMETRO_MM[dia], 16 * d_est, min(h, b) / 3, 150.0)
                         lo = max(lu_max / 6, max(h, b), 500.0)
                         ref_c, nota_c = "C.21.3.3", "C.21.3.3(a)/(b) y C.21.3.5.6 verificados en el corpus"
+                    nota_c += "; " + NOTA_EXTREMOS_IGUALES
                     if reglas_viga:
                         # C.21.3.4.6 / C.21.5.3.1-2: zona de 2h con s ≤ mín(d/4; 8db; 24·dest; 300); fuera, s ≤ d/2
                         # (C.21.3.4.8 / C.21.5.3.4). Se suman a las de columna, que se conservan (#487)

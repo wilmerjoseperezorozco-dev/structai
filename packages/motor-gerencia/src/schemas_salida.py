@@ -49,7 +49,7 @@ class SnapshotKPIResponse(BaseModel):
     cpi: float
     spi: float
     qpi: float
-    ppi: float
+    ppi: Optional[float]
     sv: float
     cv: float
     tcpi: float
@@ -58,7 +58,7 @@ class SnapshotKPIResponse(BaseModel):
     quality_pct: float
     incidents: int
     clasificacion: Dict[str, str]
-    score_compuesto: float
+    score_compuesto: Optional[float]
     resultados: Dict[str, ResultadoMotor]
 
 
@@ -70,19 +70,20 @@ class FilaPortafolio(BaseModel):
     cpi: float
     spi: float
     qpi: float
-    ppi: float
+    ppi: Optional[float]
+    ppi_motivo: Optional[str] = None
     sv: float
     cv: float
     tcpi: float
     eac: Optional[float]
     percent_complete: float
-    score: float
+    score: Optional[float]
     status: str
-    rank_cpi: int
-    rank_spi: int
-    rank_qpi: int
-    rank_ppi: int
-    rank_score: int
+    rank_cpi: Optional[int]
+    rank_spi: Optional[int]
+    rank_qpi: Optional[int]
+    rank_ppi: Optional[int]
+    rank_score: Optional[int]
 
 
 class ResumenPortafolio(BaseModel):
@@ -94,6 +95,8 @@ class ResumenPortafolio(BaseModel):
     avg_qpi: Optional[float] = None
     avg_ppi: Optional[float] = None
     avg_score: Optional[float] = None
+    n_sin_ppi: Optional[int] = None
+    motivos_sin_ppi: Optional[Dict[str, str]] = None
     best_cpi: Optional[str] = None
     worst_cpi: Optional[str] = None
     best_spi: Optional[str] = None
@@ -132,32 +135,36 @@ class ForecastResponse(BaseModel):
     spi_r2: float
     qpi: List[float]
     qpi_r2: float
-    ppi: List[float]
-    ppi_r2: float
+    ppi: Optional[List[float]] = None
+    ppi_r2: Optional[float] = None
 
 
 class FechaTerminoResponse(BaseModel):
     planned_duration: int
-    revised_duration: float
+    revised_duration: Optional[float] = Field(..., description="null si no hay ritmo de avance (SPI = 0 o sin definir)")
     months_elapsed: int
-    months_remaining_revised: float
-    delay_months: float
-    on_time_probability: float
+    months_remaining_revised: Optional[float]
+    delay_months: Optional[float]
+    indice_spi_pct: Optional[float] = Field(..., description="min(100, SPI·100): heurística, NO probabilidad calibrada (#706)")
+    nota_indice_spi: str
+    spi_definido: bool
 
 
 class AnomaliasResponse(BaseModel):
     kpi: str
     indices_anomalos: List[int]
     periodos_anomalos: List[str]
+    evaluable: bool = Field(..., description="False si con tan pocos períodos el umbral es inalcanzable (#889)")
+    nota: Optional[str] = None
     valores: List[float]
 
 
 class CorrelacionResponse(BaseModel):
-    """Matriz de Pearson: cada KPI contra cpi, spi, qpi y ppi."""
-    cpi: Dict[str, float]
-    spi: Dict[str, float]
-    qpi: Dict[str, float]
-    ppi: Dict[str, float]
+    """Matriz de Pearson: cada KPI contra cpi, spi, qpi y ppi. null = no estimable (serie constante o menos de 3 pares)."""
+    cpi: Dict[str, Optional[float]]
+    spi: Dict[str, Optional[float]]
+    qpi: Dict[str, Optional[float]]
+    ppi: Dict[str, Optional[float]]
 
 
 # ── Programación de obra CPM/PDM y calendario (#446) ────────────────────────
@@ -178,14 +185,14 @@ class ActividadProgramada(_ValorProg):
     holgura_libre: int
     critica: bool
     fecha_inicio_temprano: Optional[date] = None
-    fecha_fin_temprano: Optional[date] = Field(None, description="Último día laborable de trabajo")
+    fecha_fin_temprano: Optional[date] = Field(None, description="Último día laborable de trabajo; en un hito, el día que cierra")
     fecha_inicio_tardio: Optional[date] = None
     fecha_fin_tardio: Optional[date] = None
 
 
 class ValorProgramacion(_ValorProg):
     duracion_proyecto_dias: int
-    fecha_fin_proyecto: Optional[date] = None
+    fecha_fin_proyecto: Optional[date] = Field(None, description="Último día laborable; nunca antes de un hito terminal")
     actividades: List[ActividadProgramada] = Field(description="En orden topológico")
     rutas_criticas: List[List[str]]
     rutas_truncadas: bool

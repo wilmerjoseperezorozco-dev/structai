@@ -23,7 +23,12 @@ def verificar_metodo_racional(area_ha: float) -> VerificacionNormativa:
               "usar un modelo lluvia-escorrentía basado en abstracciones.")
 
 
-def verificar_periodo_retorno(tr_anios: float, tipo_tramo: str) -> VerificacionNormativa:
+def verificar_periodo_retorno(tr_anios: float, tipo_tramo: str | None) -> VerificacionNormativa:
+    if tipo_tramo is None:
+        # #742: sin tipo de tramo no se puede aplicar la Tabla 16; queda declarado, no se calla
+        return _v("periodo_retorno_minimo", "no_evaluado",
+                  f"TR = {tr_anios:g} años sin tipo de tramo: no se verificó el mínimo de la Tabla 16 (3, 5, 10, 50 o "
+                  "100 años según tramo y área). Indique tipo_tramo para evaluarlo; el caudal no es «conforme».")
     if tipo_tramo not in TABLA_16:
         raise ValueError(f"Tipo de tramo '{tipo_tramo}' no reconocido. Opciones: {sorted(TABLA_16)}")
     descripcion, minimo = TABLA_16[tipo_tramo]
@@ -92,7 +97,7 @@ def verificar_suds(reduccion_pico_pct: float, viable: bool | None = None) -> Ver
     viable=False significa que la evaluación de viabilidad concluyó que no lo es (debe estar documentada); None = no informado, se exige el porcentaje."""
     m = regla("suds_reduccion_pico").valor
     if viable is False:
-        return _v("suds_reduccion_pico", "cumple", "Se informó que la evaluación de viabilidad de SUDS concluyó que no es viable; debe estar documentada con los seis aspectos del Art. 153.")
+        return _v("suds_reduccion_pico", "requiere_criterio", "Se informó que los SUDS no son viables. El motor no lo comprueba: la evaluación debe estar documentada con los seis aspectos del Art. 153 (#819).")
     if reduccion_pico_pct >= m:
         return _v("suds_reduccion_pico", "cumple", f"Reducción del pico {reduccion_pico_pct:g} % ≥ {m:g} %.")
     return _v("suds_reduccion_pico", "no_cumple", f"Reducción del pico {reduccion_pico_pct:g} % < {m:g} % exigido si los SUDS son viables.")

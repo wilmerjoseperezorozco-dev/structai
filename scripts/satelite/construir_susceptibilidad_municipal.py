@@ -1,4 +1,4 @@
-"""Construye packages/construdata/data/susceptibilidad_municipal.json para el plugin de susceptibilidad del chat.
+"""Construye packages/structai/data/susceptibilidad_municipal.json para el plugin de susceptibilidad del chat.
 
 Para cada municipio: (a) el mapa OFICIAL del SGC de amenaza por movimientos en masa (porcentaje de área por clase) y (b) un índice RELATIVO de StructAI:
 promedio de la probabilidad predicha, fuera de muestra (validación cruzada que deja grupos de departamentos fuera), sobre los puntos de fondo del municipio, expresado
@@ -26,7 +26,7 @@ try:
 except Exception:
     pass
 
-SALIDA = RAIZ / "packages" / "construdata" / "data" / "susceptibilidad_municipal.json"
+SALIDA = RAIZ / "packages" / "structai" / "data" / "susceptibilidad_municipal.json"
 MIN_FONDO = 20
 REGIONES = {"08": "Caribe", "13": "Caribe", "20": "Caribe", "23": "Caribe", "44": "Caribe", "47": "Caribe", "70": "Caribe",
             "05": "Andina", "11": "Andina", "15": "Andina", "17": "Andina", "25": "Andina", "41": "Andina", "54": "Andina", "63": "Andina", "66": "Andina", "68": "Andina", "73": "Andina",

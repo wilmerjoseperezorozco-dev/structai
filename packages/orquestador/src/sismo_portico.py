@@ -3,7 +3,9 @@
 Supuestos declarados (no verificados como "los reales" de un edificio completo):
   - El pórtico plano representa su ancho tributario: las cargas lineales que el usuario entrega (kN/m) son las que
     llegan a ese pórtico, y su peso sísmico es el de esas cargas + el peso propio de vigas y columnas.
-  - Peso sísmico = carga muerta + peso propio. La carga viva NO se incluye (la norma pide 25 % solo en depósitos y bodegas).
+  - Peso sísmico = carga muerta + peso propio. En depósitos o bodegas se suma además el 25 % de la carga viva (definición
+    de M en el Título A: "un 25 por ciento de la masa correspondiente a los elementos que causan la carga viva del piso";
+    #709). En los demás usos la carga viva no se incluye.
   - Estructura regular en planta y altura (φa = φp = 1,0) y redundante (φr = 1,0), sin torsión accidental.
   - T = Ta = Ct·hⁿ^α (A.4.2.2, permitido); se reporta además el T de Rayleigh (A.4.2-1) como comprobación.
 """
@@ -34,11 +36,16 @@ class ContextoSismico:
     phi_r: float = 1.0
 
 
-def pesos_nivel_kn(luces_m, alturas_piso_m, nx: int, carga_muerta_kn_m: float, columna_mm, b, h):
-    """Peso sísmico por nivel (kN), arreglo (..., n_niveles). `b`, `h` en mm (escalares o arreglos)."""
+FRACCION_VIVA_BODEGA = 0.25      # NSR-10 Título A, definición de M (depósitos o bodegas)
+
+
+def pesos_nivel_kn(luces_m, alturas_piso_m, nx: int, carga_muerta_kn_m: float, columna_mm, b, h,
+                   carga_viva_sismica_kn_m: float = 0.0):
+    """Peso sísmico por nivel (kN), arreglo (..., n_niveles). `b`, `h` en mm (escalares o arreglos).
+    `carga_viva_sismica_kn_m`: la parte de la carga viva que entra en la masa (0,25·L en depósitos o bodegas, #709)."""
     b, h = np.asarray(b, dtype=float), np.asarray(h, dtype=float)
     w_pp = PESO_UNIT_KN_M3 * b / 1000 * h / 1000
-    vigas = (carga_muerta_kn_m + w_pp) * float(sum(luces_m))
+    vigas = (carga_muerta_kn_m + carga_viva_sismica_kn_m + w_pp) * float(sum(luces_m))
     c1, c2 = columna_mm[0] / 1000, columna_mm[1] / 1000
     col_piso = [PESO_UNIT_KN_M3 * c1 * c2 * hp * nx for hp in alturas_piso_m]      # kN, todas las columnas de un entrepiso
     n = len(alturas_piso_m)
@@ -50,6 +57,11 @@ def pesos_nivel_kn(luces_m, alturas_piso_m, nx: int, carga_muerta_kn_m: float, c
     return np.stack(pesos, axis=-1)
 
 
+def peso_base_kn(altura_primer_piso_m: float, nx: int, columna_mm) -> float:
+    """Mitad inferior de las columnas del primer piso: pesa y carga la base, pero no pertenece a ningún nivel (A.4.3, #1352)."""
+    return 0.5 * PESO_UNIT_KN_M3 * columna_mm[0] / 1000 * columna_mm[1] / 1000 * altura_primer_piso_m * nx
+
+
 def alturas_nivel_m(alturas_piso_m) -> tuple[float, ...]:
     acc, out = 0.0, []
     for hp in alturas_piso_m:
@@ -58,24 +70,24 @@ def alturas_nivel_m(alturas_piso_m) -> tuple[float, ...]:
     return tuple(out)
 
 
-def fuerzas_escalar(ctx: ContextoSismico, pesos: tuple[float, ...], alturas: tuple[float, ...]):
+def fuerzas_escalar(ctx: ContextoSismico, pesos: tuple[float, ...], alturas: tuple[float, ...], peso_base: float):
     """Referencia escalar (módulo cortante_basal) → CortanteBasal."""
     return _cb.cortante_basal(aa=ctx.aa, av=ctx.av, perfil=ctx.perfil, capacidad=ctx.capacidad,
-                              pesos_nivel_kn=pesos, alturas_nivel_m=alturas, grupo_uso=ctx.grupo_uso,
+                              pesos_nivel_kn=pesos, alturas_nivel_m=alturas, grupo_uso=ctx.grupo_uso, peso_base_kn=peso_base,
                               phi_a=ctx.phi_a, phi_p=ctx.phi_p, phi_r=ctx.phi_r)
 
 
 def parametros_espectro(ctx: ContextoSismico, alturas: tuple[float, ...]) -> dict:
     """Constantes que no dependen de la sección (Fa, Fv, T, Sa, k, R) para la versión vectorizada."""
-    ref = fuerzas_escalar(ctx, tuple(1.0 for _ in alturas), alturas)
+    ref = fuerzas_escalar(ctx, tuple(1.0 for _ in alturas), alturas, 0.0)      # solo se leen T, Sa, k y R
     return {"sa": ref.sa, "sa_deriva": ref.sa_deriva, "k": ref.k, "r": ref.r, "T": ref.T, "cu_ta": ref.cu_ta,
             "fa": ref.fa, "fv": ref.fv, "I": ref.I, "tc": ref.tc, "tl": ref.tl}
 
 
-def fuerzas_vectorizadas(par: dict, pesos: np.ndarray, alturas: tuple[float, ...]) -> np.ndarray:
+def fuerzas_vectorizadas(par: dict, pesos: np.ndarray, alturas: tuple[float, ...], peso_base: float) -> np.ndarray:
     """E de diseño por nivel (Fs/R) para muchos pesos a la vez. pesos: (N, n_niveles). Devuelve (N, n_niveles)."""
     h = np.asarray(alturas, dtype=float) ** par["k"]
-    vs = par["sa"] * pesos.sum(axis=1, keepdims=True)
+    vs = par["sa"] * (pesos.sum(axis=1, keepdims=True) + peso_base)
     reparto = pesos * h / (pesos * h).sum(axis=1, keepdims=True)
     return vs * reparto / par["r"]
 

@@ -12,7 +12,7 @@ Perfiles C de acero formado en frío: propiedades, sección efectiva, flexión (
 | Normas y métodos | NSR-10 Título F.4 |
 | Endpoints | 9 (9 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 72 funciones en 5 archivos |
+| Pruebas del paquete | 76 funciones en 6 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

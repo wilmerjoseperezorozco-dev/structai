@@ -8,6 +8,9 @@ Es una herramienta de MEDICIÓN, no de diseño:
   - momentos de la losa por franja con coeficiente declarado m_u = q_u,máx·L²/10 en las dos caras y las dos direcciones
     (refuerzo uniforme: cota superior del acero);
   - punzonamiento C.11.11.2.1 sin transferencia de momento (C.11.11.7 no modelado), con la presión media mínima;
+  - una columna con P_u < 0 se revisa a punzonamiento hacia arriba (|P_u| más la presión máxima del suelo); el anclaje
+    de su refuerzo en la losa NO se verifica;
+  - contacto completo también con cargas últimas (C.15.4): sin él la losa no se acepta, no hay modelo de contacto parcial;
   - cortante como viga por metro de ancho;
   - voladizo de la losa más allá de la cara de las columnas de borde: HIPÓTESIS (lo limitan los linderos);
   - q_adm BRUTA, el mismo dato declarado por estrato de #324-C (sin losa compensada).
@@ -43,6 +46,9 @@ class Losa:
     By_m: float = math.nan
     q_max_serv_kpa: float = math.nan
     q_min_serv_kpa: float = math.nan
+    q_min_ult_kpa: float = math.nan      # con cargas últimas y 0,9 del peso de losa y relleno (C.15.4, #1385)
+    comb_q_min_ult: str = ""
+    columnas_traccion_ultima: int = 0    # columnas con P_u < 0 en alguna combinación
     As_cara_x_mm2_m: float = math.nan
     As_cara_y_mm2_m: float = math.nan
     volumen_m3: float = 0.0
@@ -98,7 +104,11 @@ def disenar_losa(p: de.ProyectoEdificio3D, q_adm_kpa: float, *, desplante_m: flo
     luz_y = max((b - a for a, b in zip(ys, ys[1:])), default=0.0)
     serv = [resultantes(nodos, r, cs, xc, yc) for _n, cs, _cu in combs]
     ult = [resultantes(nodos, r, cu, xc, yc) for _n, _cs, cu in combs]
-    pu_col = {n["k"]: max(float(ci._comb(r, cu, n["k"])[0]) for _n, _cs, cu in combs) for n in nodos}
+    pu_todas = {n["k"]: [float(ci._comb(r, cu, n["k"])[0]) for _n, _cs, cu in combs] for n in nodos}
+    pu_col = {k: max(v) for k, v in pu_todas.items()}
+    pu_tr = {k: max(-min(v), 0.0) for k, v in pu_todas.items()}                 # tracción última de cada columna
+    n_tr = sum(t > 0 for t in pu_tr.values())
+    despegue: Optional[tuple[float, str]] = None                               # peor despegue que descartó una losa
     rho = _zp._rho_min(fy)
     mejor = Losa(False, motivo="q_máx > q_adm con todos los voladizos (haría falta pilotes o losa compensada)")
     for v in VOLADIZOS_LOSA_M:
@@ -106,18 +116,27 @@ def disenar_losa(p: de.ProyectoEdificio3D, q_adm_kpa: float, *, desplante_m: flo
         A = Bx * By
         q_s = presiones_losa(serv, Bx, By)
         qu_max, _ = presiones_losa(ult, Bx, By)
+        qu_min, nom_min = min((presiones_losa([u], Bx, By)[1], combs[i][0]) for i, u in enumerate(ult))
         q_ref = max(min(P / A for P, _a, _b in ult), 0.0)
         candidatos = []
         for h in H_LOSA_MM:
             extra = GAMMA_CONCRETO * h / 1000 + GAMMA_RELLENO * max(desplante_m - h / 1000, 0.0)
             qmax, qmin = q_s[0] + extra, q_s[1] + extra
-            if qmax > q_adm_kpa or qmin < 0:
+            if qmax > q_adm_kpa:
                 break                                      # más espesor solo sube la presión
+            q_min_u = qu_min + 0.9 * extra                 # misma regla de motor_concreto.zapata (#1057)
+            if qmin < 0 or q_min_u < 0:
+                peor = min((qmin, "servicio"), (q_min_u, nom_min))
+                despegue = peor if despegue is None else max(despegue, peor)    # el que más cerca estuvo de apoyar
+                continue                                   # una losa más gruesa pesa más y puede cerrar el contacto
             d = h - 75.0 - 19.0
             punz = True
             for n in nodos:
                 abiertos = int(n["x"] in (xs[0], xs[-1]) and v * 1000 < d / 2) + int(n["y"] in (ys[0], ys[-1]) and v * 1000 < d / 2)
                 vu, fvc = punzonamiento(pu_col[n["k"]], q_ref, c, d, abiertos, v * 1000, fc)
+                if pu_tr[n["k"]] > 0:                      # la columna hala hacia arriba y el suelo empuja en el mismo sentido
+                    menos_area, _ = punzonamiento(0.0, 1.0, c, d, abiertos, v * 1000, fc)
+                    vu = max(vu, pu_tr[n["k"]] - max(qu_max, 0.0) * menos_area)
                 if vu > fvc:
                     punz = False
                     break
@@ -137,13 +156,18 @@ def disenar_losa(p: de.ProyectoEdificio3D, q_adm_kpa: float, *, desplante_m: flo
             acero = 7850.0 * 2 * 1e-6 * (As["x"] + As["y"]) * Bx * By               # dos caras, dos direcciones
             enc = 2 * (Bx + By) * h / 1000
             costo = de._cc.costo_co2(de._cc.Cantidades(vol, acero, enc), fc)[0]
-            candidatos.append(Losa(True, float(h), v, Bx, By, qmax, qmin, As["x"], As["y"], vol, acero, enc, costo))
+            candidatos.append(Losa(True, float(h), v, Bx, By, qmax, qmin, q_min_u, nom_min, n_tr, As["x"], As["y"], vol, acero, enc, costo))
             if len(candidatos) >= 5:                       # el primer h que cumple y cuatro más (puede bajar el acero)
                 break
         if candidatos:
             mas_barata = min(candidatos, key=lambda x: x.costo_cop)
             if not mejor.cumple or mas_barata.costo_cop < mejor.costo_cop:
                 mejor = mas_barata
+    mejor.columnas_traccion_ultima = n_tr
+    if not mejor.cumple and despegue is not None:
+        mejor.motivo = (f"la losa se despega del suelo ({despegue[1]}, q_mín = {despegue[0]:.1f} kPa) o no cumple q_adm: haría "
+                        "falta un modelo de contacto parcial, anclajes o pilotes")
+        mejor.comb_q_min_ult = "" if despegue[1] == "servicio" else despegue[1]
     return mejor
 
 
@@ -216,12 +240,11 @@ def disenar_transicion(p: de.ProyectoEdificio3D, q_adm_kpa: float, *, desplante_
     for zp_ in z.zapatas:
         if zp_.cumple and not zp_.motivo.startswith("no cabe"):
             continue
-        cargas = []
-        for _nom, cs, cu in combs:
-            s, u = ci._comb(r, cs, zp_.k), ci._comb(r, cu, zp_.k)
-            if s[0] > 0:
-                cargas.append(_zp.CargasZapata(P_serv=float(s[0]), P_u=float(max(u[0], 1e-6)), Mx_serv=float(s[1]),
-                                               My_serv=float(s[2]), Mx_u=float(u[1]), My_u=float(u[2])))
+        cargas, _nombres, lev = ci.cargas_de_columna(combs, r, zp_.k)
+        if lev:                                            # tampoco la rectangular tiene modelo de levantamiento (#1385)
+            ok_rect = False
+            t.motivo = f"columna {zp_.k}: {zp_.motivo}"
+            break
         dx = min((abs(x - zp_.x) for x in xs if x != zp_.x), default=12.3) * 1000 - ci.SEPARACION_MIN_MM
         dy = min((abs(y - zp_.y) for y in ys if y != zp_.y), default=12.3) * 1000 - ci.SEPARACION_MIN_MM
         rect = rectangular(cargas, c_mm, dx, dy, suelo, mat)
@@ -239,7 +262,8 @@ def disenar_transicion(p: de.ProyectoEdificio3D, q_adm_kpa: float, *, desplante_
     opciones = [(c, s) for c, s in ((t.costo_rectangulares_cop, "rectangulares"), (t.costo_losa_cop, "losa")) if math.isfinite(c)]
     if not opciones:
         t.solucion, t.costo_cop = "sin_solucion", math.nan
-        t.motivo = "ni rectangulares ni losa" + (": " + t.losa.motivo if t.losa else "")
+        previo = t.motivo
+        t.motivo = "ni rectangulares ni losa" + (": " + t.losa.motivo if t.losa else "") + (f"; {previo}" if previo else "")
     else:
         t.costo_cop, t.solucion = min(opciones)
     return t

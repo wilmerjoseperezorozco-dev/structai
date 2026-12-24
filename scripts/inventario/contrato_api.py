@@ -34,7 +34,7 @@ METODOS = ("get", "post", "put", "patch", "delete")
 # Línea base del 28 nov 2026: 100 de 117 endpoints sin esquema de respuesta. Solo puede bajar.
 # 2 dic 2026: Vías tipado (20 endpoints, #356) → 80; GeoPot (12) → 68; 3 dic: Gerencia → 59, Acero → 50, AquAI → 42,
 # Geotecnia (8, con valor tipado) → 34.
-MAX_SIN_SALIDA_TIPADA = 34
+MAX_SIN_SALIDA_TIPADA = 33
 
 # Segundo trinquete (3 dic 2026, #356): endpoints cuya salida alcanza el `ResultadoMotor` genérico, cuyo `valor` es
 # `Any`. Declaran esquema, pero un cliente no sabe qué trae `valor` sin leer el código. Se tipan con una subclase por

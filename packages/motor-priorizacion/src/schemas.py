@@ -7,13 +7,14 @@ from __future__ import annotations
 
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 _TEXTO = dict(min_length=1, max_length=80)
 
 
 class OpcionIntervencion(BaseModel):
     """Una intervención posible para las viviendas de un grupo (p. ej. «reforzamiento de muros», «reconstrucción»)."""
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     nombre: str = Field(..., **_TEXTO)
     costo_por_vivienda: float = Field(..., gt=0, le=1e10, description="Costo por vivienda en pesos (COP), por ejemplo desde los APU.")
@@ -38,6 +39,7 @@ class OpcionIntervencion(BaseModel):
 
 class ObraGrupo(BaseModel):
     """Una obra que cubre TODAS las viviendas del grupo (p. ej. estabilización de la ladera, drenaje, muro) (#394)."""
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     nombre: str = Field(..., **_TEXTO)
     costo_total: float = Field(..., gt=0, le=1e13, description="Costo total de la obra en pesos (COP), no por vivienda.")
@@ -47,6 +49,7 @@ class ObraGrupo(BaseModel):
 
 class GrupoVivienda(BaseModel):
     """Viviendas parecidas de una misma zona. El índice de riesgo lo define y lo declara quien usa el motor."""
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     id: str = Field(..., **_TEXTO)
     zona: str = Field(..., **_TEXTO, description="Barrio o manzana; se usa para la restricción de equidad.")
@@ -71,6 +74,7 @@ class GrupoVivienda(BaseModel):
 
 
 class PriorizacionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     grupos: list[GrupoVivienda] = Field(..., min_length=1, max_length=200)
     presupuesto: float = Field(..., gt=0, le=1e14, description="Presupuesto total en pesos (COP).")
     reduccion_minima_por_zona: float = Field(0.0, ge=0, le=1, description="Fracción mínima del riesgo de CADA zona que "

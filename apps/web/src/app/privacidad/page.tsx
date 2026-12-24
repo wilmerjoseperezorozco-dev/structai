@@ -34,8 +34,7 @@ export default function PrivacidadPage() {
             <h2 className="text-concrete-50 font-semibold mb-2">1. Responsable del tratamiento</h2>
             <p>
               Wilmer José Pérez Orozco, persona natural comerciante, NIT 1.140.895.330-5,
-              domiciliado en Tubará, Atlántico, Colombia, operador de StructAI (nombre de
-              proyecto: Construdata). Correo de contacto
+              domiciliado en Tubará, Atlántico, Colombia, operador de StructAI. Correo de contacto
               para asuntos de datos personales:{" "}
               <a href="mailto:ventas@structai.online" className="text-brand-400 hover:underline">
                 ventas@structai.online
@@ -96,8 +95,8 @@ export default function PrivacidadPage() {
               encargo nuestro:
             </p>
             <ul className="list-disc list-inside space-y-1">
-              <li><strong className="text-concrete-50">Supabase</strong> — almacenamiento de la base de datos y autenticación de usuarios.</li>
-              <li><strong className="text-concrete-50">Groq</strong> — procesamiento de las consultas mediante modelos de inteligencia artificial. El texto de la consulta se envía a este proveedor para generar la respuesta.</li>
+              <li><strong className="text-concrete-50">Supabase</strong> — almacenamiento de la base de datos, de las fotos de la bitácora de obra y autenticación de usuarios. Las fotos quedan privadas en tu cuenta y se guardan sin la ubicación que agrega la cámara.</li>
+              <li><strong className="text-concrete-50">Groq</strong> — procesamiento de las consultas mediante modelos de inteligencia artificial. El texto de la consulta se envía a este proveedor para generar la respuesta. Si dictas con el micrófono, también recibe el audio para convertirlo en texto; StructAI no guarda ese audio.</li>
               <li><strong className="text-concrete-50">Vercel</strong> — hospedaje de la aplicación web y analítica de uso (Vercel Analytics: páginas visitadas, sin cookies de terceros ni fines publicitarios).</li>
             </ul>
             <p className="mt-2">
@@ -165,7 +164,7 @@ export default function PrivacidadPage() {
 
         </div>
 
-        <p className="text-center text-xs text-concrete-600 mt-6">
+        <p className="text-center text-xs text-concrete-500 mt-6">
           Ver también los{" "}
           <Link href="/terminos" className="text-brand-400 hover:underline">
             Términos de Uso

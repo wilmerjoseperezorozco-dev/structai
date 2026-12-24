@@ -22,7 +22,7 @@ from dotenv import load_dotenv
 
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
-sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "structai"))
 load_dotenv(API_DIR / ".env")
 
 import motor_router_contrastivo  # noqa: E402
@@ -61,16 +61,17 @@ def test_vias_explicitas_siguen_en_vias(q):
     assert r._route_con_metodo(q)[0][0] == "vias"
 
 
-def test_contrastivo_hacia_vias_sin_vocabulario_de_edificacion_se_respeta(contrastivo):
+def test_contrastivo_hacia_vias_va_al_camino_general_que_tambien_busca_en_vias(contrastivo):
+    # #1540: el parecido solo es una suposición; el camino general busca en vías y en las normas a la vez.
     contrastivo("vias", 0.61)
-    assert r._route_con_metodo("¿cada cuánto se hace mantenimiento a una berma?") == (["vias"], "contrastivo", 0.61)
+    assert r._route_con_metodo("¿cada cuánto se hace mantenimiento a una berma?") == ([], "contrastivo_sin_confirmar", 0.61)
 
 
 @pytest.mark.parametrize("motor", ["vulnerabilidad_vivienda", "geopot", "gerencia"])
-def test_la_regla_no_le_quita_preguntas_a_otros_motores(contrastivo, motor):
+def test_la_vivienda_con_columnas_va_al_camino_general(contrastivo, motor):
     contrastivo(motor, 0.5)
     q = "¿Qué tan preparada está mi vivienda de dos pisos para un terremoto si tiene columnas delgadas?"
-    assert r._route_con_metodo(q) == ([motor], "contrastivo", 0.5)
+    assert r._route_con_metodo(q) == ([], "contrastivo_sin_confirmar", 0.5)
 
 
 def test_palabra_clave_de_otro_motor_gana_sobre_la_regla():

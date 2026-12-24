@@ -1,13 +1,13 @@
 """
 ══════════════════════════════════════════════════════════════
-CATÁLOGO APU — Construdata 2026 · Barranquilla (factor 1.12)
+CATÁLOGO APU — precios StructAI 2026 · Barranquilla (factor 1.12)
 Fuente: APU_Master_2026_Colombia.xlsx
 NSR-10: f'c≥21 MPa · fy=420 MPa G-60 · Zona Intermedia Aa=0.15g
 24 actividades — Cap. 1 Preliminares · 2 Excavación · 3 Concreto
 4 Acero · 5 Mampostería · 6 Redes Hid. · 7 Eléctricas · 8 Cubiertas
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Fuentes:
-  • Construdata Edición 187 (Jun-Ago 2018) columna B/QUILLA
+  • Publicación comercial de precios (Jun-Ago 2018) columna B/QUILLA
     Factor ICCV 2018→2026 aplicado: ×1.82
   • Contrato CANGREJERA TRIPLE-A Barranquilla 2025-2026
     (precios directos, ya en COP 2026)
@@ -33,12 +33,12 @@ P = {
     # Acero
     "ACE_G60_KG":      5_100,   # Acero corrugado G-60 fy=420 MPa (kg)
     "ALM_18_KG":       8_500,   # Alambre negro #18 (kg)
-    "BARR_38_6M":     19_500,   # Barra corrugada G-60 3/8"×6m (un) Ed.187×1.82
-    "ACE_FIG_KG":      4_765,   # Acero figurado 60000 PSI (kg) Ed.187 $2,618×1.82
+    "BARR_38_6M":     19_500,   # Barra corrugada G-60 3/8"×6m (un) ref. 2018×1.82
+    "ACE_FIG_KG":      4_765,   # Acero figurado 60000 PSI (kg) ref. 2018 $2,618×1.82
     # Concreto premezclado en planta (puesto en obra)
     "CTO_2000":      430_000,   # 2000 PSI (m³)
     "CTO_2500":      465_000,   # 2500 PSI (m³)
-    "CTO_3000":      504_700,   # 3000 PSI (m³)  Ed.187 $277,317×1.82
+    "CTO_3000":      504_700,   # 3000 PSI (m³)  ref. 2018 $277,317×1.82
     "CTO_4000":      560_000,   # 4000 PSI (m³)
     # Morteros y aditivos
     "MOR_1_4":        35_000,   # Mortero premezclado 1:4 (m³)
@@ -52,14 +52,14 @@ P = {
     "BLQ_20":          5_800,   # Bloque concreto 20×20×40 cm (un)
     "LAD_TOLETE":      1_800,   # Ladrillo tolete recocido (un)
     # Formaleta y apuntalamiento
-    "FORM_M2":        14_200,   # Formaleta m² con accesorios (día) Ed.187×1.82
+    "FORM_M2":        14_200,   # Formaleta m² con accesorios (día) ref. 2018×1.82
     "PARAL_3M":        4_400,   # Paral metálico hasta 3.30 m (ms)
     "DESENC_LT":      16_000,   # Desencofrante emulsionado 16 kg (un)
     # Distanciadores
     "DIST_58":           260,   # Distanciador CM-20 6.5mm-5/8" (un)
     "DIST_14":           340,   # Distanciador CP-30 clip pinza 1/4" (un)
     # Madera y tablas
-    "TABLA_CHAPA":    41_650,   # Tabla chapa ordinaria 30×2cm×2.9m (un) Ed.187×1.82
+    "TABLA_CHAPA":    41_650,   # Tabla chapa ordinaria 30×2cm×2.9m (un) ref. 2018×1.82
     "REPISA_4CM":      6_250,   # Repisa 8×4cm×2.9m ordinario (un)
     "DURMIENTE_4CM":  10_430,   # Durmiente 4×4cm×2.9m ordinario (un)
     "PUNTILLA_2":      2_100,   # Puntilla con cabeza 2" (lb)
@@ -101,7 +101,7 @@ FACTOR_PREST = 1.6084   # Factor prestaciones sociales Colombia 2026
 
 def apu_columna_40x30():
     """Columna 40×30cm — Concreto 3000 PSI armada y vaciada (m)
-    Fuente: Construdata Ed.187 B/QUILLA COLUMNA 40×30CM × ICCV 1.82"""
+    Fuente: Precios de referencia 2018 B/QUILLA COLUMNA 40×30CM × ICCV 1.82"""
     materiales = [
         MaterialItem("CTO",   "Concreto CTE. Grava Común 3000 PSI",      UnidadMedida.M3, 0.12, P["CTO_3000"], desperdicio=0.03),
         MaterialItem("ACE",   "Acero corrugado Fig. 60000 PSI",           UnidadMedida.KG, 1.0,  P["ACE_FIG_KG"], desperdicio=0.03),
@@ -128,7 +128,7 @@ def apu_columna_40x30():
         unidad=UnidadMedida.ML,
         materiales=materiales, mano_obra=mano_obra, equipo=equipo,
         capitulo="C — Concreto Estructural",
-        norma_ref="NSR-10 C.21 f'c≥21MPa columnas DMO | Construdata Ed.187 B/QUILLA ×1.82"
+        norma_ref="NSR-10 C.21 f'c≥21MPa columnas DMO | Catálogo de precios StructAI B/QUILLA (base 2018 ×1.82)"
     )
 
 def apu_concreto_columna_m3():
@@ -159,7 +159,7 @@ def apu_concreto_columna_m3():
 
 def apu_viga_30x40():
     """Viga 30×40cm — Concreto 3000 PSI armada y vaciada (m)
-    Fuente: Construdata Ed.187 B/QUILLA VIGA 30×40CM × ICCV 1.82"""
+    Fuente: Precios de referencia 2018 B/QUILLA VIGA 30×40CM × ICCV 1.82"""
     materiales = [
         MaterialItem("CTO",   "Concreto CTE. Grava Común 3000 PSI", UnidadMedida.M3, 0.12, P["CTO_3000"], desperdicio=0.03),
         MaterialItem("ACE",   "Acero figurado 60000 PSI",            UnidadMedida.KG, 1.0,  P["ACE_FIG_KG"], desperdicio=0.03),
@@ -185,12 +185,12 @@ def apu_viga_30x40():
         unidad=UnidadMedida.ML,
         materiales=materiales, mano_obra=mano_obra, equipo=equipo,
         capitulo="C — Concreto Estructural",
-        norma_ref="NSR-10 C.11 — Vigas sismorresistentes | Construdata Ed.187 B/QUILLA ×1.82"
+        norma_ref="NSR-10 C.11 — Vigas sismorresistentes | Catálogo de precios StructAI B/QUILLA (base 2018 ×1.82)"
     )
 
 def apu_acero_g60():
     """Suministro e instalación acero Grado 60 fy=420 MPa (kg)
-    Fuente: Construdata Ed.187 — ACERO CORR. FIG. 60000 PSI $2,618×1.82"""
+    Fuente: Precios de referencia 2018 — ACERO CORR. FIG. 60000 PSI $2,618×1.82"""
     materiales = [
         MaterialItem("ACE", "Acero corrugado G-60 A706 (fy=420 MPa)", UnidadMedida.KG, 1.0,   P["ACE_G60_KG"], desperdicio=0.05),
         MaterialItem("ALM", "Alambre negro #18 para amarre",           UnidadMedida.KG, 0.015, P["ALM_18_KG"],  desperdicio=0.10),
@@ -213,7 +213,7 @@ def apu_acero_g60():
 
 def apu_zapata_120x120x45():
     """Zapata aislada 1.20×1.20×0.45m — Cimentación puntual (un)
-    Ed.187 B/QUILLA $411,552 × 1.82 = $749,025/un"""
+    ref. 2018 B/QUILLA $411,552 × 1.82 = $749,025/un"""
     materiales = [
         MaterialItem("CTO",   "Concreto CTE. Grava Común 3000 PSI",  UnidadMedida.M3, 0.65, P["CTO_3000"], desperdicio=0.02),
         MaterialItem("ACE",   "Acero figurado 60000 PSI",             UnidadMedida.KG, 1.0,  P["ACE_FIG_KG"], desperdicio=0.03),
@@ -241,12 +241,12 @@ def apu_zapata_120x120x45():
         unidad=UnidadMedida.UN,
         materiales=materiales, mano_obra=mano_obra, equipo=equipo,
         capitulo="C — Cimentaciones",
-        norma_ref="NSR-10 C.15 — Cimentaciones superficiales | Ed.187 B/QUILLA ×1.82"
+        norma_ref="NSR-10 C.15 — Cimentaciones superficiales | Catálogo de precios StructAI B/QUILLA (base 2018 ×1.82)"
     )
 
 def apu_placa_aligerada():
     """Placa aligerada casetón icopor recuperable — entrepiso (m²)
-    Ed.187 B/QUILLA $142,102/m² × 1.82 = $258,626/m²"""
+    ref. 2018 B/QUILLA $142,102/m² × 1.82 = $258,626/m²"""
     materiales = [
         MaterialItem("CTO",   "Concreto CTE. Grava Común 3000 PSI", UnidadMedida.M3, 0.20, P["CTO_3000"], desperdicio=0.03),
         MaterialItem("ACE",   "Acero figurado 60000 PSI",            UnidadMedida.KG, 1.0,  P["ACE_FIG_KG"], desperdicio=0.03),
@@ -276,12 +276,12 @@ def apu_placa_aligerada():
         unidad=UnidadMedida.M2,
         materiales=materiales, mano_obra=mano_obra, equipo=equipo,
         capitulo="C — Concreto Estructural (Placas)",
-        norma_ref="NSR-10 C.13 — Losas de entrepiso | Ed.187 B/QUILLA ×1.82"
+        norma_ref="NSR-10 C.13 — Losas de entrepiso | Catálogo de precios StructAI B/QUILLA (base 2018 ×1.82)"
     )
 
 def apu_muro_concreto_10cm():
     """Muro en concreto 3000 PSI, espesor 10cm — vaciado en sitio (m²)
-    Ed.187 B/QUILLA $126,823/m × 1.82 = $230,819/m²"""
+    ref. 2018 B/QUILLA $126,823/m × 1.82 = $230,819/m²"""
     materiales = [
         MaterialItem("CTO",   "Concreto CTE. Grava Común 3000 PSI", UnidadMedida.M3, 0.11, P["CTO_3000"], desperdicio=0.03),
         MaterialItem("DESENC","Desencofrante emulsionado 16 kg",      UnidadMedida.UN, 0.03, P["DESENC_LT"]),
@@ -303,7 +303,7 @@ def apu_muro_concreto_10cm():
         unidad=UnidadMedida.M2,
         materiales=materiales, mano_obra=mano_obra, equipo=equipo,
         capitulo="C — Concreto Estructural (Muros)",
-        norma_ref="NSR-10 C.14 — Muros estructurales de concreto | Ed.187 B/QUILLA ×1.82"
+        norma_ref="NSR-10 C.14 — Muros estructurales de concreto | Catálogo de precios StructAI B/QUILLA (base 2018 ×1.82)"
     )
 
 # ══════════════════════════════════════════════════════════════
@@ -658,7 +658,7 @@ def apu_tuberia_pvc_2in():
         unidad=UnidadMedida.ML,
         materiales=[
             MaterialItem("TUB",  "Tuberia PVC PAVCO 2 pulgadas (m)",   UnidadMedida.ML, 1.0,  9_520, desperdicio=0.03),
-            MaterialItem("ACC",  "Accesorios codos/tees/uniones 2in",  UnidadMedida.GL, 0.15, 9_520 * 0.15),
+            MaterialItem("ACC",  "Accesorios codos/tees/uniones 2in",  UnidadMedida.GL, 0.15, 9_520),      # #776: 15 % del tubo, aplicado una sola vez
             MaterialItem("PEG",  "Pegante PVC 1/4 gal",                UnidadMedida.GL, 0.005,31_360),
         ],
         mano_obra=[
@@ -678,7 +678,7 @@ def apu_tuberia_sanitaria_4in():
         unidad=UnidadMedida.ML,
         materiales=[
             MaterialItem("TUB",  "Tuberia PVC sanitaria 4 pulgadas (m)", UnidadMedida.ML, 1.0,  17_024, desperdicio=0.03),
-            MaterialItem("ACC",  "Accesorios sanitarios 4in (12%)",       UnidadMedida.GL, 0.12, 17_024 * 0.12),
+            MaterialItem("ACC",  "Accesorios sanitarios 4in (12%)",       UnidadMedida.GL, 0.12, 17_024),     # #776: 12 % del tubo, una sola vez
             MaterialItem("SIL",  "Silla YEE 4x4 pulgadas",               UnidadMedida.UN, 0.05, 24_640),
         ],
         mano_obra=[
@@ -879,14 +879,14 @@ def listar_actividades() -> list[dict]:
 PRECIOS_MATERIALES_2026 = [
     # (codigo, descripcion, unidad, precio_cop, fuente)
     ("CEM-50KG",  "Cemento Portland tipo I 50 kg",                    "bulto",  P["CEM_50KG"],   "mercado B/QUILLA 2026"),
-    ("ARENA-RIO", "Arena de río lavada (Juan de Acosta)",             "m³",     P["ARENA_RIO"],  "Ed.187×1.82 + mercado"),
-    ("GRAVA-12",  "Grava ½\" triturada",                             "m³",     P["GRAVA_12"],   "Ed.187×1.82 + mercado"),
-    ("ACE-G60",   "Acero corrugado G-60 fy=420 MPa",                 "kg",     P["ACE_G60_KG"], "Ed.187 $2,618×1.82"),
+    ("ARENA-RIO", "Arena de río lavada (Juan de Acosta)",             "m³",     P["ARENA_RIO"],  "ref. 2018×1.82 + mercado"),
+    ("GRAVA-12",  "Grava ½\" triturada",                             "m³",     P["GRAVA_12"],   "ref. 2018×1.82 + mercado"),
+    ("ACE-G60",   "Acero corrugado G-60 fy=420 MPa",                 "kg",     P["ACE_G60_KG"], "ref. 2018 $2,618×1.82"),
     ("BLQ-15",    "Bloque concreto 15×20×40 cm",                     "un",     P["BLQ_15"],     "mercado B/QUILLA 2026"),
     ("BLQ-10",    "Bloque concreto 10×20×40 cm",                     "un",     P["BLQ_10"],     "mercado B/QUILLA 2026"),
-    ("CTO-3000",  "Concreto premezclado 3000 PSI en planta",         "m³",     P["CTO_3000"],   "Ed.187 $277,317×1.82"),
-    ("CTO-2500",  "Concreto premezclado 2500 PSI en planta",         "m³",     P["CTO_2500"],   "Ed.187 interpolado×1.82"),
-    ("CTO-2000",  "Concreto premezclado 2000 PSI en planta",         "m³",     P["CTO_2000"],   "Ed.187 interpolado×1.82"),
+    ("CTO-3000",  "Concreto premezclado 3000 PSI en planta",         "m³",     P["CTO_3000"],   "ref. 2018 $277,317×1.82"),
+    ("CTO-2500",  "Concreto premezclado 2500 PSI en planta",         "m³",     P["CTO_2500"],   "ref. 2018 interpolado×1.82"),
+    ("CTO-2000",  "Concreto premezclado 2000 PSI en planta",         "m³",     P["CTO_2000"],   "ref. 2018 interpolado×1.82"),
     ("EXC-MAN",   "Excavación a mano material común (APU completo)", "m³",     P["EXC_MAN_M3"], "CANGREJERA 2026"),
     ("EXC-MAQ",   "Excavación a máquina material común",             "m³",     P["EXC_MAQ_M3"], "CANGREJERA 2026"),
 ]

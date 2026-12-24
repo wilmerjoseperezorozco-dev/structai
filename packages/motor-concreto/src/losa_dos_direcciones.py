@@ -20,7 +20,7 @@ from __future__ import annotations
 import math
 from typing import Annotated, Dict, List, Literal, Optional, Tuple
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from . import schemas_salida as sal
 from .losa_maciza import (GAMMA_CONCRETO_KN_M3, PHI_CORTANTE, _diseno_seccion, _Entrada, cuantia_retraccion)
@@ -51,6 +51,7 @@ Luz = Annotated[float, Field(ge=1.5, le=12, allow_inf_nan=False)]
 
 
 class SolicitudLosaDosDirecciones(_Entrada):
+    model_config = ConfigDict(allow_inf_nan=False)
     luces_x_m: List[Luz] = Field(..., min_length=1, max_length=15,
                                  description="Luces centro a centro de columnas en X, de izquierda a derecha (m)")
     luces_y_m: List[Luz] = Field(..., min_length=1, max_length=15,
@@ -423,7 +424,9 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
             f"coordinar con la columna caben piso(ancho/s); núcleo a {s.nucleo_columna_mm:.0f} mm de cada cara.")
     h_tabla = espesor_minimo_mm(lx, ly, c1, c2, s.fy_mpa)
     h = s.espesor_mm if s.espesor_mm is not None else math.ceil(h_tabla / 10 - 1e-9) * 10
+    deflexion = "cumple_por_espesor_minimo"
     if s.espesor_mm is not None and s.espesor_mm < h_tabla - 1e-9:
+        deflexion = "pendiente"
         avisos.append(f"El espesor dado ({s.espesor_mm:.0f} mm) es menor que el mínimo de la tabla C.9.5(c) "
                       f"({h_tabla:.0f} mm): solo se admite si las deflexiones calculadas cumplen la tabla C.9.5(b) "
                       "(C.9.5.3.4), que este motor no calcula todavía.")
@@ -609,11 +612,15 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
                 gamma_f_aumentado=aumentado, jc_x_mm4=jx, jc_y_mm4=jy, vu_max_mpa=peor[0], phi_vc_mpa=phi_v, ecuacion_vc=ec,
                 relacion_capacidad=phi_v / peor[0], cumple=cumple, refuerzo=refuerzo, integridad=integridad))
 
+    factible_resistencia = not motivos
+    if deflexion == "pendiente":                                # #713: no hay factible global con deflexión pendiente
+        motivos.append("Deflexión pendiente: espesor bajo la tabla C.9.5(c) y el motor no calcula C.9.5.3.4 todavía.")
     factible = not motivos
     return sal.ResultadoLosaDosDirecciones(
         valor=sal.ValorLosaDosDirecciones(
             espesor_mm=h, espesor_minimo_tabla_mm=h_tabla, carga_muerta_kn_m2=d_kn, carga_viva_kn_m2=l_kn,
             wu_kn_m2=wu, metodo="diseño directo C.13.6", factible=factible,
+            factible_resistencia=factible_resistencia, estado_deflexion=deflexion,
             motivo_no_factible=None if factible else " | ".join(motivos[:5]) + (
                 f" | y {len(motivos) - 5} más" if len(motivos) > 5 else ""),
             direccion_capa_exterior=capa_ext, porticos=porticos, punzonamiento=punz),

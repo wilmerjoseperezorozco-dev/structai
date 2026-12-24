@@ -1,6 +1,6 @@
 """
 Regresión de la expansión de sinónimos regionales en
-packages/construdata/rag_multi_norma.py (buscar_precios_apu).
+packages/structai/rag_multi_norma.py (buscar_precios_apu).
 
 Hallazgo real (2026-09-03): buscar "pañete" en apu_precios_referencia
 traía 24 filas, pero "revoque" traía 3 y "friso" 1 -- mismo concepto de
@@ -21,10 +21,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
 
-PACKAGES_DIR = API_DIR.parents[1] / "packages" / "construdata"
+PACKAGES_DIR = API_DIR.parents[1] / "packages" / "structai"
 sys.path.insert(0, str(PACKAGES_DIR))
 
 from dotenv import load_dotenv
@@ -46,6 +48,7 @@ def test_expandir_sinonimos_no_toca_consulta_sin_termino_conocido() -> None:
     assert r._expandir_sinonimos_precios(original) == original
 
 
+@pytest.mark.servicio
 def test_buscar_pañete_encuentra_filas_guardadas_como_revoque() -> None:
     """Caso real: antes del fix, buscar 'pañete' nunca traía las filas
     de insumos/actividades guardadas literalmente como 'revoque' o

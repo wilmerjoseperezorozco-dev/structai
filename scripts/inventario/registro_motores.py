@@ -1,7 +1,7 @@
 """Genera docs/REGISTRO_MOTORES.md: registro de motores «medidos a producción» (docs/REGLAS_MOTORES_DE_CALCULO.md).
 
 Qué se comprueba solo y qué no:
-  * Condición 3 (contrato, 422, límite de tasa) se deduce del código de cada router: es verificable y se recalcula siempre.
+  * Condición 3 (contrato, 422, límite de tasa) se deduce del árbol del código de cada router (#1376): se recalcula siempre.
   * Condiciones 1, 2 y 4 (referencia independiente, revisión adversaria, despliegue verificado) NO se pueden deducir del
     código. Se leen de docs/registro_motores.json, donde alguien las atestigua con evidencia. Sin atestar = «?», nunca «sí».
   * Un «sí» en la condición 4 exige la versión desplegada (digest en Lambda; antes revisión de Cloud Run), fecha y evidencia; sin ellas el script falla.
@@ -11,6 +11,7 @@ Uso:
     python scripts/inventario/registro_motores.py --verificar # falla si el documento está desactualizado o es inconsistente
 """
 import argparse
+import ast
 import json
 import re
 import sys
@@ -20,6 +21,7 @@ from typing import Dict, List, Optional, Set
 RAIZ = Path(__file__).resolve().parents[2]
 RUTAS = RAIZ / "apps" / "api" / "routers"
 PRUEBAS_API = RAIZ / "apps" / "api" / "tests"
+CATALOGO = RAIZ / "docs" / "motores.json"
 ATESTACIONES = RAIZ / "docs" / "registro_motores.json"
 SALIDA = RAIZ / "docs" / "REGISTRO_MOTORES.md"
 CI = RAIZ / ".github" / "workflows" / "ci.yml"
@@ -27,7 +29,6 @@ UMBRAL_DAG = 10
 CONDICIONES = ("condicion_1", "condicion_2", "condicion_4")
 
 _RE_PREFIJO = re.compile(r'APIRouter\(\s*prefix="([^"]+)"')
-_RE_ENDPOINT = re.compile(r'@router\.(get|post)\(\s*"([^"]+)"')
 _RE_PAQUETE = re.compile(r'"packages"\s*/\s*"([a-z0-9-]+)"')
 
 
@@ -41,16 +42,65 @@ def paquetes_en_matriz() -> Set[str]:
     return {p.strip() for p in m.group(1).split(",")} if m else set()
 
 
+def _es_llamada(nodo: ast.AST, objeto: str, atributos: Set[str]) -> bool:
+    """¿El nodo es `objeto.atributo(...)`? Se mira el árbol del código: un comentario o un docstring nunca cuentan (#1376)."""
+    return (isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Attribute) and nodo.func.attr in atributos
+            and isinstance(nodo.func.value, ast.Name) and nodo.func.value.id == objeto)
+
+
+def _propios(nodo: ast.AST):
+    """Nodos del cuerpo de una función sin entrar en funciones o clases definidas dentro (podrían no ejecutarse)."""
+    for hijo in ast.iter_child_nodes(nodo):
+        if not isinstance(hijo, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            yield hijo
+            yield from _propios(hijo)
+
+
+def _rechazo_422(fn: ast.AST, funciones: Dict[str, ast.AST], vistas: Set[str]) -> Optional[bool]:
+    """True: lanza HTTPException 422 en su cuerpo o en una función del mismo router que llama. None: hay un código de estado que
+    no es literal y no se puede saber sin ejecutar. False: no hay rechazo explícito."""
+    dudoso = False
+    for n in _propios(fn):
+        if isinstance(n, ast.Raise) and isinstance(n.exc, ast.Call) and ast.unparse(n.exc.func).split(".")[-1] == "HTTPException":
+            codigo = next((k.value for k in n.exc.keywords if k.arg == "status_code"), n.exc.args[0] if n.exc.args else None)
+            if isinstance(codigo, ast.Constant):
+                if codigo.value == 422:
+                    return True
+            elif codigo is not None and "HTTP_422" in ast.unparse(codigo):
+                return True
+            elif codigo is None or not ast.unparse(codigo).startswith("status.HTTP_"):
+                dudoso = True
+        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in funciones and n.func.id not in vistas:
+            interno = _rechazo_422(funciones[n.func.id], funciones, vistas | {n.func.id})
+            if interno:
+                return True
+            dudoso = dudoso or interno is None
+    return None if dudoso else False
+
+
 def _endpoints(texto: str) -> List[dict]:
-    """Cada endpoint con lo que el código demuestra: límite de tasa y respuesta 422 explícita."""
-    posiciones = [(m.start(), m.group(1), m.group(2)) for m in _RE_ENDPOINT.finditer(texto)]
+    """Cada endpoint con lo que el código demuestra: límite de tasa aplicado a ESA función y rechazo 422 explícito."""
+    arbol = ast.parse(texto)
+    funciones = {n.name: n for n in arbol.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
     filas = []
-    for i, (ini, metodo, ruta) in enumerate(posiciones):
-        fin = posiciones[i + 1][0] if i + 1 < len(posiciones) else len(texto)
-        bloque = texto[ini:fin]
-        filas.append({"metodo": metodo.upper(), "ruta": ruta, "limite": "limiter.limit(" in bloque,
-                      "falla_422": "422" in bloque})
-    return [f for f in filas if f["ruta"] != "/salud"]
+    for fn in funciones.values():
+        limite = any(_es_llamada(d, "limiter", {"limit"}) for d in fn.decorator_list)
+        for d in fn.decorator_list:
+            if not _es_llamada(d, "router", {"get", "post"}):
+                continue
+            ruta = d.args[0] if d.args else next((k.value for k in d.keywords if k.arg == "path"), None)
+            if not (isinstance(ruta, ast.Constant) and isinstance(ruta.value, str)):
+                raise ErrorRegistro(f"{fn.name}: la ruta del endpoint no es un texto literal; no se puede inventariar")
+            filas.append({"metodo": d.func.attr.upper(), "ruta": ruta.value, "limite": limite,
+                          "falla_422": _rechazo_422(fn, funciones, {fn.name}), "linea": d.lineno})
+    return [f for f in sorted(filas, key=lambda f: f["linea"]) if f["ruta"] != "/salud"]
+
+
+def _condicion_3(endpoints: List[dict], usa_resultado: bool) -> Optional[bool]:
+    """None («?») si lo único que falta por demostrar es un código de estado que el análisis no puede leer."""
+    if not endpoints or not usa_resultado or any(not e["limite"] or e["falla_422"] is False for e in endpoints):
+        return False
+    return None if any(e["falla_422"] is None for e in endpoints) else True
 
 
 def _contar_pruebas(directorio: Path) -> int:
@@ -60,27 +110,45 @@ def _contar_pruebas(directorio: Path) -> int:
                for p in directorio.rglob("test_*.py"))
 
 
+def _duenos() -> Dict[str, str]:
+    """Prefijo de ruta → paquete que lo declara en el catálogo, incluidas las `rutas_apagadas` (router que existe pero no se publica)."""
+    return {r: m["paquete"] for m in json.loads(CATALOGO.read_text(encoding="utf-8"))["motores"]
+            for r in m["rutas"] + m.get("rutas_apagadas", [])}
+
+
+def _paquete_del_router(archivo: str, prefijo: Optional[str], cargados: Set[str], duenos: Dict[str, str]) -> str:
+    """El paquete dueño del prefijo, que además el router debe cargar. Lo que no encaja detiene el inventario, no se omite."""
+    if prefijo is None:
+        raise ErrorRegistro(f"{archivo}: el router no declara un prefijo literal; no se puede inventariar")
+    candidatos = {p for r, p in duenos.items() if r == prefijo or r.startswith(prefijo + "/")} & cargados
+    if len(candidatos) != 1:
+        raise ErrorRegistro(f"{archivo}: {prefijo} debe tener un solo paquete dueño en docs/motores.json entre los que carga "
+                            f"({', '.join(sorted(cargados)) or 'ninguno'}); hay {sorted(candidatos)}")
+    return candidatos.pop()
+
+
 def descubrir() -> List[dict]:
+    """Todo router que carga un paquete del catálogo (docs/motores.json), tenga o no contrato uniforme (#1338): sin contrato aparece
+    con la condición 3 en «no», no desaparece del denominador."""
     en_matriz = paquetes_en_matriz()
+    duenos = _duenos()
     motores = []
     for ruta in sorted(RUTAS.glob("*.py")):
         texto = ruta.read_text(encoding="utf-8")
-        if "ResultadoMotor" not in texto and "contrato_" not in texto:
-            continue                                    # router sin contrato uniforme: aún no es candidato
-        prefijo = _RE_PREFIJO.search(texto)
-        paquete = _RE_PAQUETE.search(texto)
-        if not prefijo or not paquete:
+        if "APIRouter(" not in texto:
             continue
+        prefijo = _RE_PREFIJO.search(texto)
+        paquete = _paquete_del_router(ruta.name, prefijo.group(1) if prefijo else None, set(_RE_PAQUETE.findall(texto)), duenos)
         eps = _endpoints(texto)
-        carpeta = RAIZ / "packages" / paquete.group(1)
-        usa_resultado = any("ResultadoMotor" in p.read_text(encoding="utf-8") for p in (carpeta / "src").glob("*.py")) \
-            if (carpeta / "src").is_dir() else False
+        carpeta = RAIZ / "packages" / paquete
+        usa_resultado = any("ResultadoMotor" in p.read_text(encoding="utf-8") for p in carpeta.rglob("*.py")
+                            if "tests" not in p.parts)
         motores.append({
-            "id": ruta.stem, "prefijo": prefijo.group(1), "paquete": paquete.group(1), "endpoints": eps,
+            "id": ruta.stem, "prefijo": prefijo.group(1), "paquete": paquete, "endpoints": eps,
             "pruebas_paquete": _contar_pruebas(carpeta / "tests"),
             "pruebas_router": _contar_pruebas_router(ruta.stem),
-            "en_ci": paquete.group(1) in en_matriz,
-            "condicion_3": bool(eps) and usa_resultado and all(e["limite"] and e["falla_422"] for e in eps),
+            "en_ci": paquete in en_matriz,
+            "condicion_3": _condicion_3(eps, usa_resultado),
         })
     return motores
 
@@ -105,7 +173,7 @@ def validar_atestaciones(motores: List[dict], atest: Dict[str, dict]) -> List[st
     conocidos = {m["id"] for m in motores}
     for mid, a in atest.items():
         if mid not in conocidos:
-            problemas.append(f"{mid}: atestado pero no existe un router con contrato con ese nombre")
+            problemas.append(f"{mid}: atestado pero no existe un router de motor con ese nombre")
             continue
         for c in CONDICIONES:
             e = a.get(c)
@@ -130,7 +198,7 @@ def renderizar(motores: List[dict], atest: Dict[str, dict]) -> str:
     filas, completos = [], []
     for m in motores:
         a = atest.get(m["id"], {})
-        c = [_celda(a, "condicion_1"), _celda(a, "condicion_2"), "sí" if m["condicion_3"] else "no", _celda(a, "condicion_4")]
+        c = [_celda(a, "condicion_1"), _celda(a, "condicion_2"), {True: "sí", False: "no", None: "?"}[m["condicion_3"]], _celda(a, "condicion_4")]
         if all(x == "sí" for x in c):
             completos.append(m["id"])
         eps = ", ".join(f"{e['metodo']} {m['prefijo']}{e['ruta']}" for e in m["endpoints"]) or "—"
@@ -145,7 +213,7 @@ def renderizar(motores: List[dict], atest: Dict[str, dict]) -> str:
         if m["endpoints"]:
             faltan = [f"{e['metodo']} {m['prefijo']}{e['ruta']}" for e in m["endpoints"] if not (e["limite"] and e["falla_422"])]
             if faltan:
-                notas.append("- condición 3: sin límite de tasa o sin 422 explícito en " + ", ".join(faltan))
+                notas.append("- condición 3: sin límite de tasa o sin 422 explícito (o sin poder demostrarlo) en " + ", ".join(faltan))
         if notas:
             detalle.append(f"### `{m['id']}`\n" + "\n".join(notas))
     return "\n".join([
@@ -157,12 +225,16 @@ def renderizar(motores: List[dict], atest: Dict[str, dict]) -> str:
         "1. Pruebas rojo→verde contra referencia independiente · 2. Revisión adversaria corregida · 3. Contrato, 422 y límite de tasa · "
         "4. Desplegado en producción (AWS Lambda) y verificado con llamada real.",
         "",
-        "**Cómo se llenan las celdas.** La condición 3 se deduce del código de cada router. Las condiciones 1, 2 y 4 no se pueden "
+        "**Cómo se llenan las celdas.** La condición 3 se deduce del árbol del código de cada router: el límite de tasa debe "
+        "decorar la función del endpoint y el 422 debe lanzarse en ella o en una función del mismo router que llama; comentarios y "
+        "docstrings no cuentan, y la validación automática del esquema tampoco. No se ejecuta la ruta. Las condiciones 1, 2 y 4 no se pueden "
         "deducir: se atestiguan con evidencia en [registro_motores.json](registro_motores.json). «?» significa sin atestar, "
         "**no** que cumpla; «no» significa que se comprobó que no cumple.",
         "",
-        f"**Estado: {len(completos)} de {UMBRAL_DAG} motores cumplen las cuatro condiciones** "
-        f"({'el DAG de `packages/dag-proyecto` puede conectarse' if len(completos) >= UMBRAL_DAG else 'el DAG sigue sin conectarse'}).",
+        # #1092: el total sale del inventario; UMBRAL_DAG es el mínimo para conectar el DAG, no el universo auditado
+        f"**Estado: {len(completos)} de {len(motores)} motores inventariados cumplen las cuatro condiciones.** "
+        f"Para conectar el DAG de `packages/dag-proyecto` se requieren {UMBRAL_DAG}: "
+        f"{'umbral alcanzado, el DAG puede conectarse' if len(completos) >= UMBRAL_DAG else f'faltan {UMBRAL_DAG - len(completos)}, el DAG sigue sin conectarse'}.",
         "",
         "| Motor (router) | Paquete | 1 | 2 | 3 | 4 | Pruebas paquete / router | CI | Endpoints |",
         "|---|---|---|---|---|---|---|---|---|",
@@ -193,7 +265,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 1
         return 0
     SALIDA.write_text(texto, encoding="utf-8", newline="\n")
-    print(f"{SALIDA.relative_to(RAIZ)} escrito: {len(motores)} motores con contrato")
+    print(f"{SALIDA.relative_to(RAIZ)} escrito: {len(motores)} routers de motor")
     return 0
 
 

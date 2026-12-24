@@ -4,20 +4,23 @@ y asfáltico) a motor_chunks (motor='vias'), generando embeddings locales.
 Reemplazan/complementan el "AASHTO-93 adaptado" genérico que hoy usa
 motor-vias/pavimentos.py con los métodos oficiales colombianos específicos.
 
-Uso: python scripts/ingesta/pavimentos/ingest_pavimentos.py
+Uso: python scripts/ingesta/pavimentos/ingest_pavimentos.py              # simulación: no escribe
+     (con --escribir carga en Supabase)
 """
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parents[1]
-PAV_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "pavimentos"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import argumentos, conectar, exigir_fuentes, raiz_repo, reemplazar  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+ROOT = raiz_repo(__file__)
+PAV_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "pavimentos"
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "normativa_general"))
 from ingest_normativa import _clean, extract_chunks
 
 from dotenv import load_dotenv
@@ -31,12 +34,9 @@ DOCS = {
 
 
 def main():
-    from sentence_transformers import SentenceTransformer
-    from supabase import create_client
-
-    supabase_url = os.environ["SUPABASE_URL"]
-    supabase_key = os.environ["SUPABASE_SERVICE_KEY"]
-    sb = create_client(supabase_url, supabase_key)
+    args = argumentos(__doc__.strip().splitlines()[0])
+    exigir_fuentes(PAV_DIR / f"{d}.txt" for d in DOCS)
+    sb = conectar()
 
     norma_ids = {}
     for doc_code, codigo in DOCS.items():
@@ -66,26 +66,7 @@ def main():
 
     print(f"\nTotal chunks pavimentos: {len(all_rows)}")
 
-    os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    print("Cargando modelo de embeddings local...")
-    model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
-
-    print("Generando embeddings...")
-    textos = [f"{r['titulo']}. {r['contenido']}" for r in all_rows]
-    vectores = model.encode(textos, normalize_embeddings=True, show_progress_bar=True)
-    for row, vec in zip(all_rows, vectores):
-        row["embedding"] = vec.tolist()
-
-    print("Borrando chunks previos de pavimentos (idempotente, por norma_id)...")
-    for doc_code, norma_id in norma_ids.items():
-        borrado = sb.table("motor_chunks").delete().eq("norma_id", norma_id).execute()
-        print(f"  limpiados {len(borrado.data)} chunks previos ({doc_code})")
-
-    print("Subiendo a motor_chunks...")
-    for i in range(0, len(all_rows), 50):
-        batch = all_rows[i:i + 50]
-        sb.table("motor_chunks").insert(batch).execute()
-    print(f"OK: {len(all_rows)} chunks de pavimentos cargados en motor_chunks (motor='vias')")
+    reemplazar(sb, "motor_chunks", "norma_id", all_rows, args, esperados=norma_ids.values())
 
 
 if __name__ == "__main__":

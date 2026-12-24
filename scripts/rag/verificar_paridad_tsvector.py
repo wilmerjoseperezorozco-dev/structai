@@ -15,7 +15,7 @@ from collections import defaultdict
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(RAIZ / "packages" / "construdata"))
+sys.path.insert(0, str(RAIZ / "packages" / "structai"))
 from indice_local import CORPUS, IndiceLocal, huella_tsvector  # noqa: E402
 
 TABLA = {"nsr10": ("nsr10_chunks", "texto"), "ntc": ("ntc_chunks", "contenido"), "motor": ("motor_chunks", "contenido"),

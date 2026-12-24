@@ -22,6 +22,15 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+import sys as _sys
+from pathlib import Path as _Path
+
+_RUTA = str(_Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in _sys.path:
+    _sys.path.insert(0, _RUTA)
+
+from contrato_motor.entradas import exigir_magnitud  # noqa: E402
+
 G = 9.8                                  # m/s², valor de la nomenclatura A.4.0
 PERFILES = ("A", "B", "C", "D", "E")     # el perfil F exige estudio geotécnico particular (A.2.10)
 COEF_COLUMNAS = (0.1, 0.2, 0.3, 0.4, 0.5)   # Aa o Av: ≤0,1 | 0,2 | 0,3 | 0,4 | ≥0,5
@@ -129,6 +138,12 @@ def distribuir_fuerzas(vs: float, masas: tuple[float, ...], alturas_m: tuple[flo
     """Fx = Cvx·Vs con Cvx = mx·hx^k / Σ mi·hi^k (A.4.3-2/-3). `alturas_m`: altura de cada nivel sobre la base."""
     if len(masas) != len(alturas_m) or not masas:
         raise ValueError("masas y alturas deben tener la misma longitud (≥ 1)")
+    # #974: magnitudes finitas, no booleanas; Vs ≥ 0, masas y alturas > 0, T > 0
+    exigir_magnitud(vs, "Vs", minimo=0.0, minimo_incluido=True)
+    exigir_magnitud(T, "T", minimo=0.0)
+    for i, (m, h) in enumerate(zip(masas, alturas_m)):
+        exigir_magnitud(m, f"masa del nivel {i + 1}", minimo=0.0)
+        exigir_magnitud(h, f"altura del nivel {i + 1}", minimo=0.0)
     k = exponente_k(T)
     pesos = [m * h ** k for m, h in zip(masas, alturas_m)]
     s = sum(pesos)
@@ -160,23 +175,35 @@ class CortanteBasal:
 
 
 def cortante_basal(*, aa: float, av: float, perfil: str, capacidad: str, pesos_nivel_kn: tuple[float, ...],
-                   alturas_nivel_m: tuple[float, ...], grupo_uso: str = "I", phi_a: float = 1.0, phi_p: float = 1.0,
+                   alturas_nivel_m: tuple[float, ...], grupo_uso: str, peso_base_kn: float, phi_a: float = 1.0, phi_p: float = 1.0,
                    phi_r: float = 1.0, sistema: str = "porticos_concreto") -> CortanteBasal:
     """Vs, fuerzas por nivel y E de diseño. T = Ta (A.4.2.2); `alturas_nivel_m[-1]` es hn.
 
     pesos_nivel_kn: peso sísmico de cada nivel (kN) = masa·g, de abajo hacia arriba.
+    peso_base_kn: peso de la estructura que no pertenece a ningún nivel (la mitad inferior de las columnas y muros del primer
+    piso). A.4.3 define M como la masa total de la estructura, así que entra en Vs; A.4.3-2/-3 reparte Vs entre los niveles
+    por su propia masa. Es obligatorio: 0 solo si los pesos por nivel ya suman toda la estructura (#1352).
     """
     if grupo_uso not in COEF_IMPORTANCIA:
         raise ValueError(f"grupo de uso '{grupo_uso}' no válido: {tuple(COEF_IMPORTANCIA)}")
-    if any(w <= 0 for w in pesos_nivel_kn):
-        raise ValueError("Los pesos por nivel deben ser positivos")
+    # #974: NaN no cumple w <= 0 e infinito es positivo: se exige finitud y tipo, no solo el signo
+    if not pesos_nivel_kn or len(pesos_nivel_kn) != len(alturas_nivel_m):
+        raise ValueError("pesos_nivel_kn y alturas_nivel_m deben tener la misma longitud (≥ 1)")
+    for i, (w_i, h_i) in enumerate(zip(pesos_nivel_kn, alturas_nivel_m)):
+        exigir_magnitud(w_i, f"peso del nivel {i + 1} (kN)", minimo=0.0)
+        exigir_magnitud(h_i, f"altura del nivel {i + 1} (m)", minimo=0.0)
+    if any(b <= a for a, b in zip(alturas_nivel_m, alturas_nivel_m[1:])):
+        raise ValueError("alturas_nivel_m debe crecer de abajo hacia arriba (alturas sobre la base)")
+    for nombre, v in (("Aa", aa), ("Av", av), ("phi_a", phi_a), ("phi_p", phi_p), ("phi_r", phi_r)):
+        exigir_magnitud(v, nombre, minimo=0.0)
     fa, fv = coef_fa(aa, perfil), coef_fv(av, perfil)
     I = COEF_IMPORTANCIA[grupo_uso]
     T = periodo_aproximado(alturas_nivel_m[-1], sistema)
     tc, tl = periodos_espectro(aa, av, fa, fv)
     sa = sa_espectro(T, aa, av, fa, fv, I)
     r = r_reducido(capacidad, phi_a=phi_a, phi_p=phi_p, phi_r=phi_r)
-    w = float(sum(pesos_nivel_kn))
+    exigir_magnitud(peso_base_kn, "peso_base_kn", minimo=0.0, minimo_incluido=True)
+    w = float(sum(pesos_nivel_kn)) + peso_base_kn
     vs = sa * w                                   # Vs = Sa·g·M = Sa·W
     fx = distribuir_fuerzas(vs, pesos_nivel_kn, alturas_nivel_m, T)
     return CortanteBasal(aa, av, perfil.upper(), grupo_uso, capacidad, fa, fv, I, T, cu(av, fv) * T, tc, tl, sa,

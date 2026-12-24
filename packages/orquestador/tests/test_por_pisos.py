@@ -129,3 +129,49 @@ def test_topes_de_secciones_distintas_se_respetan():
 def test_error_con_calidad_no_soportada():
     with pytest.raises(ValueError):
         pp.diseno_por_pisos(proyecto(calidad_concreto="9999"), columnas_mm=COLS)
+
+
+def test_analisis_solo_lateral_da_las_mismas_derivas_y_fuerzas_que_el_completo():
+    """#1268: la linealización resuelve solo E; las derivas y las fuerzas sísmicas no dependen de D ni de L."""
+    p = proyecto(pisos=4)
+    _cap, ctx, _mat = contexto(p)
+    asign = (pp.Seccion(650.0, 300.0, 800.0), pp.Seccion(550.0, 300.0, 600.0),
+             pp.Seccion(550.0, 250.0, 600.0), pp.Seccion(450.0, 250.0, 600.0))
+    completo = pp._analizar_asignacion(p, asign, ctx)
+    lateral = pp._analizar_asignacion(p, asign, ctx, solo_lateral=True)
+    assert set(lateral["res"]) == {"E"} and set(completo["res"]) == {"D", "L", "E"}
+    assert lateral["fe"] == completo["fe"]
+    assert np.allclose(lateral["derivas"], completo["derivas"], rtol=1e-12, atol=0.0)
+    assert np.allclose(lateral["ux"], completo["ux"], rtol=1e-12, atol=0.0)
+
+
+def test_solo_lateral_sin_sismo_conserva_los_casos_de_gravedad():
+    """Sin fuerzas laterales no hay caso E: el atajo no aplica y se resuelven D y L como siempre."""
+    p = proyecto(pisos=2, municipio=None, departamento=None, perfil_suelo=None, capacidad="DMI")
+    sec = pp.Seccion(450.0, 250.0, 600.0)
+    a = pp._analizar_asignacion(p, (sec, sec), None, solo_lateral=True)
+    assert set(a["res"]) == {"D", "L"}
+
+
+def test_mismo_presupuesto_misma_asignacion_aunque_cambie_el_reloj():
+    """#1268: con presupuesto de trabajo, un reloj holgado o ajustado no cambia el resultado mientras no actúe el freno."""
+    p = proyecto(pisos=3)
+    kw = dict(columnas_mm=COLS, bases_mm=BASES, alturas_mm=ALTS, presupuesto_trabajo=600)
+    a = pp.diseno_por_pisos(p, limite_tiempo_s=1e6, **kw)
+    b = pp.diseno_por_pisos(p, limite_tiempo_s=5e5, **kw)
+    assert a.diagnostico["trabajo_usado"] == b.diagnostico["trabajo_usado"] <= 600
+    assert (a.optimo.asignacion if a.optimo else None) == (b.optimo.asignacion if b.optimo else None)
+
+
+def test_bodega_y_peso_de_la_base_en_el_diseno_por_pisos_1352():
+    """Un depósito suma 0,25·L al peso de cada nivel, igual que la ruta uniforme, y Vs usa la masa total (A.4.3)."""
+    p = proyecto(deposito_o_bodega=True)
+    sec = pp.Seccion(500.0, 300.0, 700.0)
+    ref = dp._sp.pesos_nivel_kn(p.luces_m, p.alturas_piso_m, 3, p.carga_muerta_kn_m, (500.0, 500.0), 300.0, 700.0, 2.0)
+    assert np.allclose(pp._pesos(p, (sec,) * 3, 3), ref, rtol=1e-12)
+    cap, ctx, mat = contexto(p)
+    pc = p.__class__(**{**p.__dict__, "columna_mm": (500.0, 500.0)})
+    uniforme, _ = dp._basal_escalar(pc, ctx, 300.0, 700.0)
+    r = pp._analizar_asignacion(p, (sec,) * 3, ctx)
+    cbz = next(x for x in r if hasattr(x, "peso_total_kn")) if isinstance(r, tuple) else r["cbz"]
+    assert cbz.peso_total_kn == pytest.approx(uniforme.peso_total_kn) and cbz.vs_kn == pytest.approx(uniforme.vs_kn)

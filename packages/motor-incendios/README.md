@@ -8,17 +8,25 @@ Red de rociadores y gabinetes: hidráulica Hazen-Williams, verificación de bomb
 
 | Ficha | |
 |---|---|
-| Estado | **sin endpoint** |
+| Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Títulos J y K; Parámetros NFPA (solo valores numéricos) |
-| Endpoints | 0 (0 con salida declarada) |
+| Endpoints | 1 (1 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 97 funciones en 10 archivos |
+| Pruebas del paquete | 123 funciones en 10 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
+### Endpoints
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/incendios/hidraulica` | SolicitudHidraulicaApi | ResultadoHidraulica | Hidráulica de una red de rociadores en árbol (solo hidráulica: sin resistencia al fuego ni Títulos J/K) |
+
+Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
+
 ### Límites conocidos
 
-- Sin endpoint: espera la verificación de la fase F0 por el responsable del proyecto (#336).
+- Solo la hidráulica tiene endpoint, con alcance tipado: no incluye la verificación de resistencia al fuego ni la de los Títulos J y K hasta que el responsable del proyecto cierre las 6 celdas pendientes de la fase F0 (#336).
 - Los precios reales no viajan con el repositorio.
 
 ### Cómo correr las pruebas

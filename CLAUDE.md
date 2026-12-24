@@ -1,4 +1,4 @@
-# StructAI (construdata) — contexto para quien trabaje aquí con Claude
+# StructAI — contexto para quien trabaje aquí con Claude
 
 Este archivo es la **memoria portátil** del proyecto: vive en git, viaja con
 el repo, y cualquier sesión de Claude Code que abra este directorio lo carga
@@ -11,7 +11,7 @@ cualquiera necesita saber de inmediato para no repetir errores ya resueltos.
 
 SaaS PWA (`apps/web`, Next.js) + API (`apps/api`, FastAPI) + Supabase, para
 ingenieros civiles y maestros de obra en Colombia. Nombre público: **StructAI**
-(marca) — "Construdata" es el nombre interno del repo/código. Lleva la NSR-10
+(también en el repo y el código). Lleva la NSR-10
 (norma sismo-resistente colombiana) y otras normas técnicas a un RAG
 consultable, más una base de precios (APU) con trazabilidad normativa.
 Repo público: `wilmerjoseperezorozco-dev/structai`.
@@ -69,7 +69,7 @@ oficial.
 
 ## Respaldo de IA (síntesis LLM)
 
-`packages/construdata/rag_multi_norma.py` — Groq (principal, cuota gratis
+`packages/structai/rag_multi_norma.py` — Groq (principal, cuota gratis
 200K tokens/día, se agota con uso real) → **OpenAI** (respaldo, `gpt-4o-mini`,
 financiado con crédito propio del usuario). NVIDIA NIM se probó como segundo
 nivel y se retiró el 2026-08-20 por latencia inconsistente (20s–199s). Los
@@ -136,9 +136,9 @@ verificar que siga siendo cierto. Detalle, recursos y límites (arranque en frí
   y `scripts/ingesta/verificar_cobertura_baseline.py` (este último corre en
   CI, job `test-cobertura-ingesta`, bloqueando regresiones de cobertura en
   títulos con baseline guardado).
-- `packages/construdata/rag_multi_norma.py` — RAG multi-norma + delegador de
+- `packages/structai/rag_multi_norma.py` — RAG multi-norma + delegador de
   motores + respaldo LLM.
-- `packages/construdata/ideam_client.py` — datos abiertos IDEAM (datos.gov.co),
+- `packages/structai/ideam_client.py` — datos abiertos IDEAM (datos.gov.co),
   sin API key. Ojo: el catálogo de estaciones mezcla departamentos con y sin
   tilde en el dato real (Bogotá/Boyacá/Guainía/Nariño/Quindío sí la llevan) —
   `_resolver_departamento()` ya lo resuelve, no reinventar el filtro.

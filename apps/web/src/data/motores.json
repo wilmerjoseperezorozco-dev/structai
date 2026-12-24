@@ -12,7 +12,7 @@
    "endpoints": 9,
    "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 72,
+   "pruebas": 76,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -32,7 +32,7 @@
    "endpoints": 0,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": false,
-   "pruebas": 50,
+   "pruebas": 54,
    "despliegue_verificado": false,
    "limites": [
     "Solo compresión axial centrada y pandeo por flexión; sin F.2.5.4 ni F.2.5.7 (packages/motor-columnas/README.md)",
@@ -42,33 +42,38 @@
   {
    "paquete": "motor-analisis",
    "nombre": "Análisis estructural matricial",
-   "que_calcula": "Análisis por rigidez directa de pórticos 2D y 3D con diafragma rígido; fuerza horizontal equivalente 3D con torsión, derivas, combinaciones y envolventes.",
+   "que_calcula": "Análisis por rigidez directa de pórticos 2D (con rótulas de extremo y diagramas N, V, M y deformada) y 3D con diafragma rígido; fuerza horizontal equivalente 3D con torsión, derivas, combinaciones y envolventes; desplazamientos por trabajo virtual con temperatura y errores de fabricación, verificados contra la rigidez y Castigliano, y método de las fuerzas con redundantes declaradas verificado contra la rigidez (#1240 F2); Cross y pendiente-deflexión en pórticos sin ladeo, y líneas de influencia de vigas continuas con carga móvil declarada, verificadas por Müller-Breslau o equilibrio (#1240 F3); cargas de piso (declaradas o del avalúo de motor-cargas) trasladadas a las vigas por áreas aferentes en una o dos direcciones, con traza y combinaciones 1,4D y 1,2D + 1,6L verificadas por equilibrio (#1240 punto 7).",
    "normas": [
     "NSR-10 Título A (FHE, derivas)",
-    "NSR-10 Título B (combinaciones)"
+    "NSR-10 Título B (combinaciones)",
+    "Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal)",
+    "NSR-10 B.2.4.2 (combinaciones gravitacionales de las cargas tributarias)"
    ],
    "estado": "con endpoint",
-   "endpoints": 2,
-   "endpoints_con_salida_declarada": 0,
+   "endpoints": 10,
+   "endpoints_con_salida_declarada": 9,
    "contrato_uniforme": true,
-   "pruebas": 110,
+   "pruebas": 160,
    "despliegue_verificado": false,
    "limites": [
+    "Cargas tributarias: solo gravitacionales (B.2.4-1 y B.2.4-2), losa con D y L uniformes, paneles con líneas a 45°; en dos direcciones quien llama elige uniforme de igual carga total (subestima el momento de tramo) o de igual momento (sobrestima reacciones).",
+    "Cross y pendiente-deflexión solo sin ladeo (se abstiene si algún nudo puede trasladarse); líneas de influencia solo en vigas continuas rectas de hasta 60 elementos; la carga móvil la declara quien llama, sin impacto ni carril de CCP-14.",
+    "Método de las fuerzas solo hasta grado 6 y con redundantes que sean reacciones de apoyo; sin asentamientos. Trabajo virtual sin deformación por cortante.",
     "Indicador R_piso del diafragma rígido (src/diafragma_r_piso.py, #642): CANDIDATA, solo plantas regulares con al menos dos líneas de muros por dirección; en plantas irregulares se abstiene (E3 NO PASA, #644); umbral validado solo en edificios simulados."
    ]
   },
   {
    "paquete": "motor-apu",
    "nombre": "Análisis de precios unitarios",
-   "que_calcula": "Análisis de precios unitarios (APU) con el catálogo Construdata 2026, desglose por insumo, cálculo dinámico y por lotes.",
+   "que_calcula": "Análisis de precios unitarios (APU) con el catálogo de precios StructAI 2026, desglose por insumo, cálculo dinámico y por lotes.",
    "normas": [
-    "Catálogo Construdata 2026 (Barranquilla)"
+    "Catálogo de precios StructAI 2026 (Barranquilla)"
    ],
    "estado": "con endpoint",
    "endpoints": 5,
    "endpoints_con_salida_declarada": 3,
    "contrato_uniforme": true,
-   "pruebas": 81,
+   "pruebas": 87,
    "despliegue_verificado": false,
    "limites": [
     "Los precios son del catálogo de Barranquilla; otras ciudades requieren ajuste.",
@@ -78,7 +83,7 @@
   {
    "paquete": "motor-aquai",
    "nombre": "AquAI — acueducto y alcantarillado",
-   "que_calcula": "Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe de ariete, bombeo), hidrología con datos IDEAM, PTAP, PTAR, lagunas, tarifas CRA y verificación normativa.",
+   "que_calcula": "Proyección de población, caudales, hidráulica (Manning, Hazen-Williams, golpe de ariete, bombeo), hidrología por el método racional (con la curva IDF de la estación que declare el usuario; consulta aparte de estaciones y precipitación del IDEAM), PTAP, PTAR, lagunas, tarifas CRA y verificación normativa.",
    "normas": [
     "Resolución 0330 de 2017 (reemplazó al RAS 2000)",
     "Metodología tarifaria CRA"
@@ -87,28 +92,30 @@
    "endpoints": 19,
    "endpoints_con_salida_declarada": 19,
    "contrato_uniforme": true,
-   "pruebas": 126,
+   "pruebas": 177,
    "despliegue_verificado": false,
    "limites": [
-    "Los coeficientes IDF de ras2000_tablas.py no tienen fuente citable y se marcan como referencia no verificada (CLAUDE.md)."
+    "Las curvas IDF embebidas son ilustrativas, sin fuente citable: el resultado sale NO_DIMENSIONABLE. Con la curva de una estación, la procedencia la declara el usuario y StructAI no la comprueba (#1198).",
+    "Sin K1 y K2 de macromedición o justificados usa los topes del Art. 47 y lo declara escenario preliminar (#1222)."
    ]
   },
   {
    "paquete": "motor-concreto",
    "nombre": "Concreto reforzado y excavación",
-   "que_calcula": "Verificación determinista de elementos de concreto reforzado (vigas, columnas, zapatas) y de taludes de excavación, usada también por el diseño inverso. Viga, columna (uniaxial con detallado y biaxial por compatibilidad de deformaciones), losa maciza en una dirección y placa plana en dos direcciones con punzonamiento, sueltas desde las demandas del ingeniero (#445).",
+   "que_calcula": "Verificación determinista de elementos de concreto reforzado (vigas, columnas, zapatas) y de taludes de excavación, usada también por el diseño inverso. Viga, columna (uniaxial con detallado y biaxial por compatibilidad de deformaciones), losa maciza en una dirección y placa plana en dos direcciones con punzonamiento, sueltas desde las demandas del ingeniero (#445). Muro de contención en voladizo (estándar o con dentellón): dimensiones, estabilidad estática y sísmica y refuerzo.",
    "normas": [
     "NSR-10 Título C",
     "NSR-10 Título H"
    ],
    "estado": "con endpoint",
-   "endpoints": 8,
-   "endpoints_con_salida_declarada": 5,
+   "endpoints": 16,
+   "endpoints_con_salida_declarada": 13,
    "contrato_uniforme": true,
-   "pruebas": 617,
+   "pruebas": 697,
    "despliegue_verificado": false,
    "limites": [
-    "Columna biaxial solo como verificación de resistencia con momentos ya magnificados, sin detallado sísmico; la curva uniaxial interpola sobre una malla de c y puede sobrestimar φMn hasta 1,05 % cerca de εt = 0,002 (#445). Viga de una capa por cara, sin deflexiones (#292). Losa maciza en una dirección por coeficientes de C.13.5.5.3 y placa plana en dos direcciones por diseño directo de C.13.6 (fuera de su dominio no calculan); la losa con vigas o viga de borde, las deflexiones y el refuerzo para cortante siguen pendientes (#445)."
+    "Columna biaxial solo como verificación de resistencia con momentos ya magnificados, sin detallado sísmico; la curva uniaxial interpola sobre una malla de c y puede sobrestimar φMn hasta 1,05 % cerca de εt = 0,002 (#445). Viga de una capa por cara, sin deflexiones (#292). Losa maciza en una dirección por coeficientes de C.13.5.5.3 y placa plana en dos direcciones por diseño directo de C.13.6 (fuera de su dominio no calculan); la losa con vigas o viga de borde, las deflexiones y el refuerzo para cortante siguen pendientes (#445).",
+    "Muro de contención con relleno drenado, sin empuje de agua, estabilidad general, asentamientos ni longitudes de desarrollo; contrafuertes, bandeja y tirantes no tienen entrada en la API."
    ]
   },
   {
@@ -122,7 +129,7 @@
    "endpoints": 1,
    "endpoints_con_salida_declarada": 1,
    "contrato_uniforme": true,
-   "pruebas": 58,
+   "pruebas": 71,
    "despliegue_verificado": false,
    "limites": [
     "Las dimensiones y el material salen de una plantilla por clase detectada; solo la luz es dato (src/clasificador.py).",
@@ -141,7 +148,7 @@
    "endpoints": 0,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 32,
+   "pruebas": 43,
    "despliegue_verificado": false,
    "limites": [
     "Apagado en producción por falta de RAM (AWS Lambda, 2 GB) (ENABLE_ESTRUCTURAL=false en apps/api/main.py)."
@@ -167,7 +174,7 @@
   {
    "paquete": "motor-geopot",
    "nombre": "GeoPot — laboratorio y sísmica",
-   "que_calcula": "Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo, triaxial UU/CU/CD (c, φ, su con su error estándar) y consolidación (Cc, Cr, σ'p, OCR, Cv), con los parámetros listos para geotecnia y pilotes, ensayos de concreto y agregados, y coeficientes sísmicos Aa, Av, Ae y Ad por municipio (NSR-10 Apéndice A-4).",
+   "que_calcula": "Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo, triaxial UU/CU/CD (c, φ, su con su error estándar) y consolidación (Cc, Cr, σ'p, OCR, Cv), con los parámetros listos para geotecnia y pilotes; volumen de tierra en banco, suelto y compactado por masa seca; ensayos de concreto y agregados, y coeficientes sísmicos Aa, Av, Ae y Ad por municipio (NSR-10 Apéndice A-4).",
    "normas": [
     "NSR-10 Título A, Apéndice A-4 (zonificación por municipio)",
     "ACI 318",
@@ -175,16 +182,17 @@
     "ASTM / INV E"
    ],
    "estado": "con endpoint",
-   "endpoints": 16,
-   "endpoints_con_salida_declarada": 16,
+   "endpoints": 17,
+   "endpoints_con_salida_declarada": 17,
    "contrato_uniforme": true,
-   "pruebas": 113,
+   "pruebas": 168,
    "despliegue_verificado": false,
    "limites": [
     "USCS (ASTM D2487) y AASHTO M145 responden 422 si falta un dato que la norma pide (límites de Atterberg, D10–D60, tamices N.º 10 y 40); la condición de orgánico solo se evalúa con el LL secado al horno (src/lab_suelos.py).",
     "/geopot/sismica usa el Apéndice A-4 por municipio; con solo el departamento devuelve el rango y pide el municipio. Guamal sigue sin resolver (#189).",
     "El contrato uniforme cubre /geopot/sismica; los ensayos de laboratorio devuelven su formato propio, salvo corte directo y triaxial, con salida totalmente tipada.",
-    "Corte directo y triaxial (#447): envolvente lineal en el rango ensayado, sin extrapolar; si c sale negativo se informa y se agrega el ajuste por el origen. Consolidación: σ'p por Casagrande sale en mediana 21 % por encima del quiebre de asíntotas en curvas redondeadas (criterio preregistrado NO PASA, 122/200); a los motores pasa el menor entre Casagrande y Pacheco Silva. Falta la prueba ciega de σ'p con curvas reales (src/consolidacion.py)."
+    "Corte directo y triaxial (#447): envolvente lineal en el rango ensayado, sin extrapolar; si c sale negativo se informa y se agrega el ajuste por el origen. Consolidación: σ'p por Casagrande sale en mediana 21 % por encima del quiebre de asíntotas en curvas redondeadas (criterio preregistrado NO PASA, 122/200); a los motores pasa el menor entre Casagrande y Pacheco Silva. Falta la prueba ciega de σ'p con curvas reales (src/consolidacion.py).",
+    "Estados volumétricos (#1460): exige densidades medidas o el Proctor y el grado de compactación del proyecto; no trae factores de esponjamiento típicos ni cuenta pérdidas, descapote o material no apto (src/estados_volumetricos.py)."
    ]
   },
   {
@@ -198,28 +206,30 @@
    "endpoints": 8,
    "endpoints_con_salida_declarada": 8,
    "contrato_uniforme": true,
-   "pruebas": 136,
+   "pruebas": 164,
    "despliegue_verificado": false,
    "limites": []
   },
   {
    "paquete": "motor-gerencia",
    "nombre": "Gerencia de obra",
-   "que_calcula": "Programación de obra por ruta crítica (CPM/PDM con relaciones FC, CC, FF y CF, holguras y fechas con festivos de Colombia), valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, pronóstico, fecha de término y anomalías sobre el avance de obra.",
+   "que_calcula": "Programación de obra por ruta crítica (CPM/PDM con relaciones FC, CC, FF y CF, holguras y fechas con festivos de Colombia), valor ganado (CPI, SPI, EAC) y modelos de aprendizaje automático para riesgo, pronóstico, fecha de término y anomalías sobre el avance de obra. Ingeniería económica (#1244 F1): conversión de tasas nominales, efectivas y anticipadas, factores de interés compuesto, comparación de alternativas (VPN, equivalente anual, TIR, TIR modificada, beneficio/costo y recuperación, con vidas distintas por MCM u horizonte común), sensibilidad y punto de equilibrio, y depreciación. Obra (#1244 F2): flujo de caja sobre el programa con anticipo, actas, retención y deducciones declaradas, capital de trabajo máximo y su costo, curva S temprana y tardía con avance real (SPI, CPI), y nivelación o asignación limitada de recursos revisada relación por relación.",
    "normas": [
     "PMI, Practice Standard for Earned Value Management",
     "Ley 51 de 1983 (festivos)"
    ],
    "estado": "con endpoint",
-   "endpoints": 11,
-   "endpoints_con_salida_declarada": 11,
+   "endpoints": 17,
+   "endpoints_con_salida_declarada": 17,
    "contrato_uniforme": true,
-   "pruebas": 49,
+   "pruebas": 75,
    "despliegue_verificado": false,
    "limites": [
     "QPI y PPI son índices propios, fuera del estándar del PMI (src/contrato_api.py).",
     "El contrato uniforme cubre /gerencia/evm/snapshot; los modelos de /gerencia/ml/* son regresiones y z-score sin validación contra obras reales.",
-    "Programación (#446): días laborables enteros, sin fechas impuestas ni nivelación de recursos; falta validar contra redes de textos publicados y enlazar con APU, EVM y PERT (src/programacion.py)."
+    "Programación (#446): días laborables enteros, sin fechas impuestas; falta validar contra redes de textos publicados y enlazar con APU y PERT (src/programacion.py).",
+    "Ingeniería económica (#1244): todas las tasas las declara el usuario; no da TIR con varios cambios de signo ni compara vidas distintas sin método declarado. No es asesoría financiera ni tributaria (src/economia.py).",
+    "Obra (#1244 F2): costos uniformes en cada actividad, periodos de igual número de días laborables y precios sin reajuste; los recursos se asignan con heurísticas que no garantizan el óptimo (src/obra.py)."
    ]
   },
   {
@@ -230,14 +240,14 @@
     "NSR-10 Títulos J y K",
     "Parámetros NFPA (solo valores numéricos)"
    ],
-   "estado": "sin endpoint",
-   "endpoints": 0,
-   "endpoints_con_salida_declarada": 0,
+   "estado": "con endpoint",
+   "endpoints": 1,
+   "endpoints_con_salida_declarada": 1,
    "contrato_uniforme": true,
-   "pruebas": 97,
+   "pruebas": 123,
    "despliegue_verificado": false,
    "limites": [
-    "Sin endpoint: espera la verificación de la fase F0 por el responsable del proyecto (#336).",
+    "Solo la hidráulica tiene endpoint, con alcance tipado: no incluye la verificación de resistencia al fuego ni la de los Títulos J y K hasta que el responsable del proyecto cierre las 6 celdas pendientes de la fase F0 (#336).",
     "Los precios reales no viajan con el repositorio."
    ]
   },
@@ -270,7 +280,7 @@
    "endpoints": 3,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 66,
+   "pruebas": 82,
    "despliegue_verificado": false,
    "limites": [
     "La fricción negativa y las tablestacas no están implementadas (#118)."
@@ -287,7 +297,7 @@
    "endpoints": 4,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 105,
+   "pruebas": 117,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -305,7 +315,7 @@
    "endpoints": 4,
    "endpoints_con_salida_declarada": 4,
    "contrato_uniforme": true,
-   "pruebas": 40,
+   "pruebas": 43,
    "despliegue_verificado": false,
    "limites": [
     "El endpoint expone solo poligonal cerrada, volúmenes con diagrama de masas y curva circular; el radio mínimo y el SN se piden a /vias (src/contrato_api.py, #357).",
@@ -327,7 +337,7 @@
    "endpoints": 20,
    "endpoints_con_salida_declarada": 20,
    "contrato_uniforme": true,
-   "pruebas": 76,
+   "pruebas": 107,
    "despliegue_verificado": false,
    "limites": [
     "La losa de concreto usa la ecuación AASHTO-93 de pavimento rígido (exige k y S'c), pero los espesores no se han cotejado con los catálogos INVIAS ni los ha validado un ingeniero de pavimentos; no usar el costo paramétrico como diseño (#106)."
@@ -344,7 +354,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
-   "pruebas": 29,
+   "pruebas": 36,
    "despliegue_verificado": false,
    "limites": [
     "El endpoint solo expone presiones de componentes y revestimientos de edificios bajos (h ≤ 18 m), lo validado contra FEMA P-55 Ej. 8.7 (validacion/RESULTADOS_FEMA_P55.md, #292).",
@@ -382,7 +392,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
-   "pruebas": 44,
+   "pruebas": 47,
    "despliegue_verificado": false,
    "limites": [
     "El índice de riesgo por vivienda lo declara el usuario. La calculadora de fragilidad (riesgo.py) está verificada solo analíticamente: ningún caso colombiano publicado fue reproducible (#379).",
@@ -402,11 +412,156 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
-   "pruebas": 11,
+   "pruebas": 14,
    "despliegue_verificado": false,
    "limites": [
     "Los coeficientes de generación y todos los costos los declara el usuario: el E0 (#389) no encontró coeficientes colombianos de demolición ni tarifas de escombrera.",
     "No autoriza demoliciones; distancias en línea recta por un factor de ruta; el transporte del acero y del asbesto va en sus precios."
+   ]
+  },
+  {
+   "paquete": "motor-geometria",
+   "nombre": "Geometría (ángulos, triángulos, semejanza y componentes)",
+   "que_calcula": "Base geométrica de los demás motores (#1282, fases G0 y G1): conversión exacta de ángulos entre grados decimales, grados-minutos-segundos, radianes, grados centesimales, azimut y rumbo; resolución de triángulos LLL, LAL, ALA, AAL y LLA, este con 0, 1 o 2 soluciones declaradas y el intervalo que deja la incertidumbre de la medida; triángulos semejantes; y componentes horizontal, vertical, normal y paralela sobre un plano inclinado. Cada resultado se calcula por dos métodos distintos y la respuesta trae la diferencia; si el problema está mal condicionado, se abstiene.",
+   "normas": [
+    "Geometría y trigonometría plana: ley de senos, ley de cosenos, ley de tangentes, Mollweide, Herón; 360° = 400 gon = 2π rad"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 4,
+   "endpoints_con_salida_declarada": 4,
+   "contrato_uniforme": true,
+   "pruebas": 26,
+   "despliegue_verificado": false,
+   "limites": [
+    "Solo figuras planas: sin curvatura terrestre, declinación magnética, convergencia de meridianos ni reducción de distancias a la horizontal.",
+    "Los intervalos salen de 27 combinaciones de los datos medidos: no son una probabilidad ni una cota garantizada.",
+    "En el caso LLA con dos soluciones no elige cuál es la real. La semejanza de los triángulos la declara quien llama.",
+    "Polígonos y secciones, geometría analítica, curvas viales, topografía, Mohr y cerchas son las fases G2 a G7, sin hacer; los demás motores todavía usan su propia geometría (G8)."
+   ]
+  },
+  {
+   "paquete": "motor-estatica",
+   "nombre": "Estática (cuerpos rígidos, armaduras, cables, secciones y fricción)",
+   "que_calcula": "Primer eslabón de la mecánica (#1238): reacciones de cuerpos rígidos planos unidos por rótulas y de cuerpos rígidos 3D, clasificación isostática/hiperestática/inestable por el rango de la matriz de equilibrio, diagramas N/V/M por secciones, armaduras planas por nudos y por secciones con las barras nulas reconocidas por inspección, armaduras espaciales, cables (concentradas, parábola, catenaria con apoyos a cualquier altura), centroide e inercias de secciones compuestas y fricción seca (deslizar o volcar, banda, cuñas con autobloqueo); cada respuesta trae su chequeo de equilibrio y los pasos.",
+   "normas": [
+    "Estática de cuerpos rígidos (ΣF = 0, ΣM = 0, plano y espacio); método de las secciones y de los nudos (planos y espaciales); teorema general del cable; ejes paralelos; fricción de Coulomb"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 7,
+   "endpoints_con_salida_declarada": 7,
+   "contrato_uniforme": true,
+   "pruebas": 62,
+   "despliegue_verificado": false,
+   "limites": [
+    "Primer orden y cuerpos rígidos, sin material ni deformaciones; las hiperestáticas y los mecanismos se clasifican y se abstiene (hiperestáticas → /analisis).",
+    "Catenaria desnivelada solo con la longitud del cable dada; cuñas con fuerzas concurrentes (sin vuelco del bloque); secciones sin comprobar huecos ni traslapes; armaduras y cables sin verificar resistencia, pandeo ni alargamiento."
+   ]
+  },
+  {
+   "paquete": "motor-dinamica",
+   "nombre": "Dinámica estructural (1 GDL)",
+   "que_calcula": "Fundamento de dinámica (#1241 F1): sistema de un grado de libertad en vibración libre (sin, sub, crítico y sobreamortiguado, decremento logarítmico), respuesta estacionaria a carga armónica y desbalance rotatorio (Rd, Rv, Ra, fase, transmisibilidad) y respuesta a impulso, escalón, rampa, pulso rectangular y carga tabulada por la integral de Duhamel exacta (F1); integración paso a paso por Newmark (aceleración promedio y lineal) y diferencia central con su criterio de estabilidad, y espectro de respuesta Sd/PSv/PSa desde un acelerograma declarado comparado con el espectro de diseño NSR-10 A.2.6 (F2); edificio de cortante de varios GDL con modos, masas efectivas, respuesta espectral SRSS/CQC y superposición modal en el tiempo, y 1 GDL elastoplástico con ductilidad demandada y R–μ–T (F3). Cada respuesta se verifica con el equilibrio dinámico o la integración Runge–Kutta 4 de la ecuación de movimiento.",
+   "normas": [
+    "Dinámica estructural de 1 GDL: m·ü + c·u̇ + k·u = p(t), integral de Duhamel, Newmark; fundamento del espectro NSR-10 A.2 y del análisis modal",
+    "NSR-10 A.2.6 (A.2.6-1 a A.2.6-6) para la comparación del espectro"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 7,
+   "endpoints_con_salida_declarada": 7,
+   "contrato_uniforme": true,
+   "pruebas": 42,
+   "despliegue_verificado": false,
+   "limites": [
+    "Sistema lineal elástico de 1 GDL con amortiguamiento viscoso; m, k y ξ los declara quien llama.",
+    "Cargas generales solo con ξ < 1 y condiciones iniciales nulas; la duración se limita a 200 periodos naturales.",
+    "Espectro: Sd durante el registro (no la vibración libre posterior), pseudoespectros y comparación con A.2.6 solo con ξ = 5 %; un registro sin escalar no es un sismo de diseño.",
+    "Edificio de cortante: losas rígidas, masa por piso, sin torsión; respuesta elástica sin R ni ajuste de A.5.4.5.",
+    "Elastoplástico bilineal con endurecimiento cinemático: sin degradación ni estrangulamiento; R aquí es f0/fy, no el R0 de la NSR-10."
+   ]
+  },
+  {
+   "paquete": "motor-fluidos",
+   "nombre": "Mecánica de fluidos (hidrostática, energía, tuberías, medidores y similitud)",
+   "que_calcula": "Fundamento de fluidos (#1242 F1): presión absoluta y manométrica en un líquido en reposo, fuerza y centro de presión sobre una compuerta rectangular vertical, presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad, y fuerza de pared por cantidad de movimiento 1D; cada respuesta trae su verificación por otro camino (integral de Gauss–Legendre, cargas sumadas término a término o flujos de entrada y salida). Hidrostática completa (#1242 F1): manómetros de varios fluidos (verificados por el recorrido inverso), fuerza y centro de presión sobre placas inclinadas rectangulares, circulares y triangulares (verificados por integración por franjas), compuertas de arco circular (proyecciones en forma cerrada contra la integral de la presión), flotación y metacentro de cajones (GM contra el brazo adrizante exacto a 1°), aceleración lineal y rotación de tanques (con conservación del volumen) fuerza de anclaje de codos y reducciones en 2D (verificada en ejes girados) y fuerza y potencia de chorros libres sobre placas y álabes fijos o móviles (verificada por energía en ejes fijos). Tuberías y medidores (#1242 F2): pérdida, caudal o diámetro por Darcy-Weisbach con flujo laminar o Colebrook-White (verificado con la solución cerrada por la omega de Wright o con el perfil de Poiseuille) y pérdidas menores, comparado con Hazen-Williams; Venturi, boquilla, placa de orificio, orificio de pared, vertederos rectangular, triangular y Cipolletti, y compuerta de fondo con fuerza y chequeo de ahogamiento. Propiedades del agua por temperatura con las formulaciones de IAPWS, grupos adimensionales por el teorema π (exponentes exactos) y escalas modelo–prototipo por Froude o Reynolds (#1242 F3).",
+   "normas": [
+    "Mecánica de fluidos elemental: p = p₀ + ρgh, F = (Δp₀ + ρgh̄)A, y_CP = h̄ + ρgI_G/F, Q = Av, ecuación de energía con h_L, ΣF = ṁ(V₂ − V₁)",
+    "IAPWS SR6-08(2011), SR1-86(1992) y R1-76(2014)",
+    "Teorema π de Buckingham; similitud de Froude y Reynolds",
+    "Darcy-Weisbach, Colebrook-White, Swamee-Jain, Hazen-Williams; Torricelli, Francis y Cipolletti",
+    "Arquímedes y metacentro (GM = KB + BM − KG), equilibrio relativo en tanques acelerados"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 19,
+   "endpoints_con_salida_declarada": 19,
+   "contrato_uniforme": true,
+   "pruebas": 39,
+   "despliegue_verificado": false,
+   "limites": [
+    "Líquido de densidad uniforme, estacionario e incompresible; placas planas rectangulares, circulares o triangulares y arcos circulares; flotación solo de cajones prismáticos con KG declarado y estabilidad inicial; sin bombas ni turbinas.",
+    "Aceleración rígida sin descubrir el fondo; el codo usa velocidades uniformes (β = 1); el chorro, un álabe de una sola salida y movimiento en la dirección del chorro. Las propiedades por temperatura son solo de agua pura entre 0,01 y 99 °C a presión atmosférica; de otro líquido, ρ y μ se declaran con su fuente. Similitud sin distorsión vertical; el teorema π no dice si falta una variable.",
+    "En energía y momento, las pérdidas y las fuerzas distintas de la pared las declara el usuario; en tuberías se declaran ε y K, y en medidores el coeficiente, siempre con su fuente. Solo fluidos newtonianos; en transición (Re 2000–4000) usa Colebrook con advertencia. Vertedero y compuerta solo con descarga libre."
+   ]
+  },
+  {
+   "paquete": "motor-suelos",
+   "nombre": "Mecánica de suelos (fases, esfuerzos, flujo, empujes, consolidación y resistencia)",
+   "que_calcula": "Fundamento de suelos (#1243 F1): porosidad, saturación y pesos unitarios seco, natural, saturado y sumergido desde Gs, e y w, verificados con el diagrama de fases; perfil 1D de esfuerzo total, presión de poros y esfuerzo efectivo en estratos con nivel freático, verificado con pesos unitarios efectivos y con la suma de γᵢhᵢ en la base. Flujo (#1243 F2): permeámetros de carga constante y variable (verificados por Darcy y por integración RK4), permeabilidad equivalente de estratos, filtración vertical con u, σ′ y sifonamiento (verificada por pesos efectivos con fuerza de filtración) y red de flujo 2D bajo tablestaca por Laplace con caudal, gradiente de salida y levantamiento de Terzaghi (verificada por conservación de masa y con una malla de control). Empujes (#1243 F2): Rankine activo, pasivo y en reposo por estratos con freático, sobrecarga y grieta de tracción (verificado con Mohr-Coulomb en cada cota y Simpson), y Coulomb o Mononobe-Okabe con trasdós y relleno inclinados (verificado con la cuña de prueba). Consolidación y resistencia (#1243 F3): asentamiento primario con la curva e–log σ′ (recompresión, virgen o ambos) por subcapas, tiempo de Terzaghi verificado con Crank-Nicolson y consolidación secundaria; trayectorias s′–t y p′–q de triaxiales drenados y no drenados con A y B de Skempton y falla verificada por tangencia con Mohr-Coulomb; envolvente c′, φ′ ajustada a varios ensayos.",
+   "normas": [
+    "Mecánica de suelos elemental: n = e/(1+e), S·e = w·Gs, γd = Gs·γw/(1+e), σ′ = σv − u (Terzaghi)",
+    "Darcy, ecuación de Laplace y levantamiento de Terzaghi",
+    "Rankine, Coulomb, Jaky y Mononobe-Okabe",
+    "Consolidación de Terzaghi, Skempton y Mohr-Coulomb"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 10,
+   "endpoints_con_salida_declarada": 10,
+   "contrato_uniforme": true,
+   "pruebas": 46,
+   "despliegue_verificado": false,
+   "limites": [
+    "Tres fases sin aire ocluido; Gs, e, w y los pesos unitarios los declara el usuario con su fuente (no reemplaza ensayos).",
+    "El perfil de /suelos/perfil es hidrostático, con franja capilar saturada opcional (χ = 1); el flujo vertical va en /suelos/filtracion.",
+    "Red de flujo solo con una tablestaca en un estrato homogéneo (anisótropo) sobre base impermeable; el resultado se corrige por error de malla del lado seguro y se contrasta con la solución exacta por transformación conforme (con anchos distintos, solo el caudal; al gradiente se le suma un margen de 3 %); se abstiene si no converge o si el dominio es muy angosto.",
+    "Coulomb solo con suelo granular seco y homogéneo; pasivo con δ > φ′/3 sobrestima Kp (advertencia); Mononobe-Okabe solo activo con kh y kv declarados.",
+    "Consolidación 1D con cv constante y exceso inicial uniforme; se abstiene si σ′p < σ′0 o Cr ≥ Cc.",
+    "Trayectorias solo de triaxial de compresión con σ3 constante y A constante; la envolvente exige dos o más ensayos (uno solo con c′ = 0 declarado)."
+   ]
+  },
+  {
+   "paquete": "motor-resistencia",
+   "nombre": "Resistencia de materiales (axial, torsión, flexión, esfuerzos y falla)",
+   "que_calcula": "Segundo eslabón de la mecánica (#1239): barras escalonadas con temperatura, hiperestáticas por compatibilidad y holgura; torsión de ejes circulares, rectangulares macizos (St. Venant en serie) y pared delgada (Bredt y abierta); flexión biaxial con axial, cortante VQ/Ib, flujo de cortante y sección transformada; transformación de esfuerzos, Mohr, principales 3D y criterios de falla fijados por el tipo de material; recipientes de pared delgada; propiedades de una curva σ–ε; carga combinada en un punto; pandeo con K teórico, recomendado (AISC C-A-7.1), del nomograma o K = 1 de la NSR-10, resistencia nominal y de diseño del acero (F.2.5.3) y límites de esbeltez del concreto (C.10.10.1) y ejes torsionales hiperestáticos. Cada respuesta trae su chequeo y los pasos.",
+   "normas": [
+    "Mecánica de sólidos elástica lineal: σ = N/A, δ = NL/EA + αΔTL, τ = Tr/J, Bredt, Navier, VQ/Ib, Mohr, Tresca, von Mises, Rankine, Coulomb-Mohr, pr/t",
+    "NSR-10 F.2.3.2, F.2.5.1–F.2.5.3, F.2.21.2.3, C.10.10.1, C.10.10.6.3, C.10.10.7.2; Comentario AISC 360 Tabla C-A-7.1 y ecuaciones del nomograma"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 9,
+   "endpoints_con_salida_declarada": 9,
+   "contrato_uniforme": true,
+   "pruebas": 56,
+   "despliegue_verificado": false,
+   "limites": [
+    "Elástico lineal y prismático: se abstiene sobre fluencia declarada, con pared gruesa (t/r > 0,1) o pared delgada abierta con L/t < 10.",
+    "Sección de rectángulos sin traslapes y con los huecos dentro de su material (lo comprueba). Cortante VQ/Ib solo con Ixy = 0 y material en toda la altura; K recomendado de AISC como referencia (no está en la NSR-10); el concreto solo verifica si se puede ignorar la esbeltez (la magnificación queda en el diseño)."
+   ]
+  },
+  {
+   "paquete": "motor-existentes",
+   "nombre": "Edificaciones existentes (NSR-10 A.10)",
+   "que_calcula": "Índices de sobreesfuerzo y de flexibilidad de una edificación construida antes de la NSR-10: resistencia efectiva con φc·φe, R′ según la información disponible, E = Fs/R′ y límites según el uso y la época de A.10.9.2 (#549 F1).",
+   "normas": [
+    "NSR-10 Capítulo A.10 (A.10.2.2, A.10.4, A.10.9.2)"
+   ],
+   "estado": "con endpoint",
+   "endpoints": 1,
+   "endpoints_con_salida_declarada": 1,
+   "contrato_uniforme": true,
+   "pruebas": 17,
+   "despliegue_verificado": false,
+   "limites": [
+    "Calidad, estado, resistencias existentes y demandas los declara el ingeniero; el Ae de seguridad limitada (Apéndice A-4) no está cargado.",
+    "No dice que una edificación sea segura o habitable; sin caso publicado de validación todavía (HIPÓTESIS); no cubre ampliaciones (A.10.7, A.10.8) ni reparación posterior a sismo (A.10.10)."
    ]
   },
   {
@@ -420,11 +575,31 @@
    "endpoints": 3,
    "endpoints_con_salida_declarada": 3,
    "contrato_uniforme": true,
-   "pruebas": 24,
+   "pruebas": 25,
    "despliegue_verificado": false,
    "limites": [
     "Usa los valores mínimos promedio de las tablas de la NSR-10; el ingeniero verifica los materiales reales (B.3.3). Sin impacto (B.4.4), carga parcial (B.4.3), barandas ni puentes grúa.",
     "Muros y particiones se reparten como carga uniforme por m²; si el sistema de piso no puede tomarlos así, van como cargas lineales. Aún no alimenta al orquestador (F3 de #444)."
+   ]
+  },
+  {
+   "paquete": "motor-topologia",
+   "nombre": "Optimización topológica 2D (SIMP)",
+   "que_calcula": "Distribución óptima de material en 2D (SIMP modificado con criterio de optimalidad y filtro de sensibilidad o de densidad) para proponer la geometría de modelos puntal-tensor en regiones-D (#1195). F1: optimizador validado contra el benchmark MBB publicado. F2a: verificador puntal-tensor de cerchas planas isostáticas y catálogo (viga alta con carga concentrada o repartida, ménsula, extremo rebajado con colgante, con barras inclinadas o combinado, encepado de 2 pilotes) y verificador 3D para el encepado de 4 pilotes. F2b: extrae la cercha de las densidades (Zhang-Suen, grafo, análisis) y la verifica; si no es isostática, se abstiene.",
+   "normas": [
+    "NSR-10 Apéndice C-A (C-A.2.2, C-A.2.5, C-A.3, C-A.4.1, C-A.4.3 y C-A.5)",
+    "NSR-10 C.12.2 y C.12.5 (anclaje de tensores)",
+    "NSR-10 C.11.8 y C.15.5.3 (solo en el catálogo)"
+   ],
+   "estado": "sin endpoint",
+   "endpoints": 0,
+   "endpoints_con_salida_declarada": 0,
+   "contrato_uniforme": false,
+   "pruebas": 60,
+   "despliegue_verificado": false,
+   "limites": [
+    "Solo 2D en esfuerzo plano, elástico lineal, espesor constante y una condición de carga (docs/investigacion/TOPOLOGIA_PUNTAL_TENSOR_F0_2026-12.md §7).",
+    "No diseña: las densidades proponen un camino de cargas; los verificadores solo resuelven cerchas isostáticas (planas o espaciales) y el estado es CANDIDATA sin endpoint hasta la F4 (#1195)."
    ]
   },
   {
@@ -435,10 +610,10 @@
     "NSR-10 (vía los motores que encadena)"
    ],
    "estado": "con endpoint",
-   "endpoints": 3,
-   "endpoints_con_salida_declarada": 0,
+   "endpoints": 7,
+   "endpoints_con_salida_declarada": 4,
    "contrato_uniforme": true,
-   "pruebas": 232,
+   "pruebas": 322,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -453,7 +628,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 42,
+   "pruebas": 43,
    "despliegue_verificado": false,
    "limites": [
     "El DAG todavía no está conectado a todos los motores (docs/REGISTRO_MOTORES.md)."

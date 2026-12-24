@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .topografia import EstandarNivelacion
 
@@ -39,6 +39,13 @@ class DisenoGeometricoResponse(BaseModel):
     resultados: Dict[str, ResultadoMotor]
 
 
+class TransitoDiseno(BaseModel):
+    modo: Literal["esal_declarado", "tpd_con_n_y_r", "tpd_y_factor_proyeccion"] = Field(description="Fuente del ESAL de diseño")
+    esals_millones: float = Field(description="Ejes equivalentes de 8,2 t acumulados (millones) con que se diseñó")
+    factor_acumulado: Optional[float] = Field(description="Años equivalentes de tránsito; null si el ESAL se declaró")
+    fraccion_camiones: Optional[float] = Field(description="Supuesta por banda de TPD; null si el ESAL se declaró")
+
+
 class PavimentoResponse(BaseModel):
     tipo_pavimento: str
     espesor_total: float
@@ -51,6 +58,7 @@ class PavimentoResponse(BaseModel):
     mensaje: str
     restricciones: List[Dict[str, Any]]
     sugerencias: List[str]
+    transito: TransitoDiseno
     resultados: Dict[str, ResultadoMotor]
 
 
@@ -81,6 +89,8 @@ class CierreNivelacionResponse(BaseModel):
 # ── NTC materiales, parte 1 (dicts armados a mano) ──────────────────────────
 
 class _VeredictoNTC(BaseModel):
+    datos_no_evaluados: Dict[str, Any] = Field(description="Datos recibidos que esta verificación no compara con ningún requisito: "
+                                                           "el veredicto no los cubre")
     id: str
     fallas: List[str]
     veredicto: str
@@ -152,6 +162,8 @@ class NTC3493Response(_VeredictoNTC):
 # ── NTC materiales, parte 2 (dataclasses ResultadoVerificacionNTC*) ─────────
 
 class _VerificacionNTC(BaseModel):
+    datos_no_evaluados: Dict[str, Any] = Field(description="Datos recibidos que esta verificación no compara con ningún requisito: "
+                                                           "el veredicto no los cubre")
     cumple: bool
     requisitos: List[Dict[str, Any]]
     mensaje: str
@@ -172,6 +184,11 @@ class NTC4018Response(_VerificacionNTC):
 
 class NTC4024Response(_VerificacionNTC):
     muestra: str
+    alcance: Literal["muestreo_y_registro_de_ensayos"] = Field(
+        "muestreo_y_registro_de_ensayos", description="`cumple` cubre solo muestreo y registro de ensayos (#970)")
+    conformidad_producto: Optional[bool] = Field(
+        None, description="Siempre None: la aceptación del producto es de su norma de producto, no de NTC 4024")
+    nota_conformidad: str = ""
 
 
 class NTC4924Response(_VerificacionNTC):

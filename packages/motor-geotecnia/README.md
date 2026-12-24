@@ -12,7 +12,7 @@ Capacidad portante (incluida la excéntrica), asentamientos inmediatos, por cons
 | Normas y métodos | NSR-10 Título H.4 |
 | Endpoints | 8 (8 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 136 funciones en 5 archivos |
+| Pruebas del paquete | 164 funciones en 9 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | pendiente de re-verificar (ver `docs/registro_motores.json`) |
 
@@ -54,7 +54,7 @@ a H-19).
 |---|---|---|---|
 | `asentamiento_contrato` | `POST /geotecnia/asentamiento` | Consolidación primaria última por estratos y t90 | H.4.8.2, H.4.9.2 |
 | `asentamiento_total_contrato` | `…/asentamiento-total` | Inmediato + consolidación a 20 años + secundario, contra 30 / 15 cm | H.4.8.1–H.4.8.4, H.4.9.2 |
-| `diferencial_contrato` | `…/diferencial` | Δ entre apoyos contiguos contra ℓ/1000, ℓ/500, ℓ/300 o ℓ/160; giro contra ℓ/250 | H.4.9.3 (Tabla H.4.9-1), H.4.9.4 |
+| `diferencial_contrato` | `…/diferencial` | Δ entre apoyos contiguos contra ℓ/1000, ℓ/500, ℓ/300 o ℓ/160 y giro contra ℓ/250, vano por vano: pendiente local y distorsión angular contra el más estricto; informa el vano crítico | H.4.9.3 (Tabla H.4.9-1), H.4.9.4 |
 | `multicapa_contrato` | `…/multicapa` | Consolidación multicapa en el tiempo (volúmenes finitos, solución espectral) | H.4.8.2 |
 | `montecarlo_contrato` | `…/asentamiento-montecarlo` | Percentiles y P(S > límite) con Cc y e0 lognormales | H.4.9.2 |
 | `portante_contrato` | `…/portante` | q_ult de Vesić, carga vertical centrada | H.4.7 (Tabla H.4.7-1) |

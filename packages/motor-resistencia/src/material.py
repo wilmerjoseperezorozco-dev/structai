@@ -1,0 +1,57 @@
+"""Curva σ–ε de un ensayo de tracción (#1239): E, fluencia al 0,2 %, fu, ductilidad, resiliencia y tenacidad.
+
+Ductilidad μ = εrotura/εy con εy = fy/E. Clasificación: dúctil si la deformación a la rotura es ≥ 5 % (criterio
+habitual de los textos de mecánica de materiales, p. ej. Beer & Johnston; no es un valor normativo).
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from .schemas import SolicitudMaterial, ValorMaterial
+
+DESFASE = 0.002
+UMBRAL_DUCTIL = 0.05
+
+
+def resolver(s: SolicitudMaterial) -> ValorMaterial:
+    e = np.array([p.deformacion for p in s.puntos])
+    sg = np.array([p.esfuerzo_mpa for p in s.puntos])
+    if e[0] != 0 or sg[0] != 0:
+        raise ValueError("La curva debe empezar en (0, 0)")
+    if np.any(np.diff(e) <= 0):
+        raise ValueError("Las deformaciones deben ser estrictamente crecientes")
+    fu = float(sg.max())
+    if fu <= 0:
+        raise ValueError("La curva no tiene esfuerzos positivos")
+    tramo = (sg <= 0.5 * fu) & (e > 0)
+    if tramo.sum() >= 1:
+        E = float((e[tramo] * sg[tramo]).sum() / (e[tramo] ** 2).sum())
+        metodo = f"mínimos cuadrados por el origen con los {int(tramo.sum())} punto(s) bajo 0,5·fu"
+    else:
+        E = float(sg[1] / e[1])
+        metodo = "pendiente del primer tramo"
+    g = sg - E * (e - DESFASE)
+    fy = ey_int = None
+    for i in range(len(e) - 1):
+        if g[i] > 0 >= g[i + 1]:
+            t = g[i] / (g[i] - g[i + 1])
+            ey_int = float(e[i] + t * (e[i + 1] - e[i]))
+            fy = float(sg[i] + t * (sg[i + 1] - sg[i]))
+            break
+    tenac = float(np.sum((sg[1:] + sg[:-1]) / 2 * np.diff(e)))
+    erot = float(e[-1])
+    k = int(sg.argmax())
+    pasos = [f"E = {E:.6g} MPa ({metodo}).", f"fu = {fu:.4g} MPa a ε = {e[k]:.4g}; rotura a ε = {erot:.4g}.",
+             f"Tenacidad (área bajo la curva, trapecios) = {tenac:.4g} MJ/m³."]
+    if fy is not None:
+        pasos.insert(1, f"Fluencia al 0,2 %: la recta σ = E(ε − 0,002) corta la curva en ε = {ey_int:.4g}, fy = {fy:.4g} MPa.")
+    else:
+        pasos.insert(1, "La recta paralela al 0,2 % no corta la curva antes de la rotura: no hay fluencia definida "
+                        "(comportamiento frágil).")
+    mu = erot / (fy / E) if fy else None
+    res = fy ** 2 / (2 * E) if fy else None
+    if mu is not None:
+        pasos.append(f"Ductilidad μ = εrot/(fy/E) = {mu:.4g}; módulo de resiliencia fy²/(2E) = {res:.4g} MJ/m³.")
+    return ValorMaterial(e_mpa=E, fy_mpa=fy, deformacion_fluencia=ey_int, fu_mpa=fu, deformacion_fu=float(e[k]),
+                         deformacion_rotura=erot, ductilidad=mu, modulo_resiliencia_mpa=res, tenacidad_mpa=tenac,
+                         clasificacion="ductil" if erot >= UMBRAL_DUCTIL else "fragil", pasos=pasos)

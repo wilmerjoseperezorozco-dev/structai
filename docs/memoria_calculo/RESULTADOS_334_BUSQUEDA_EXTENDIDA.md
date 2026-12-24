@@ -1,5 +1,7 @@
 # Resultados #334: búsqueda de columna extendida en el optimizador 3D
 
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 - **Prerregistro:** [`PRERREGISTRO_334_BUSQUEDA_EXTENDIDA.md`](PRERREGISTRO_334_BUSQUEDA_EXTENDIDA.md), publicado en #334 (comentario 7345483436) antes de correr.
 - **Corrida:** 50 optimizaciones (25 edificios × 2 brazos), 0 errores, 42 min.
 - **Datos:** `data/memorias_sinteticas/f1_334/`. La referencia es `f1_324/`.

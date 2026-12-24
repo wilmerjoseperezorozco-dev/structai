@@ -31,11 +31,15 @@ Estructura mixta real del documento, manejada explícitamente:
 Uso: python scripts/ingesta/interventoria/extract_interventoria.py
 """
 import re
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import raiz_repo  # noqa: E402
+
+ROOT = raiz_repo(__file__)
 RAW_PATH = ROOT / "scripts" / "_interventoria_raw_drive_dump" / "manual_interventoria_2022.txt"
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "gerencia_leyes"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "gerencia_leyes"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 HEADER_FOOTER_RE = re.compile(

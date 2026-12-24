@@ -1,7 +1,7 @@
 """Prepara (sin tocar producción) la re-ingesta de la Resolución 0330/2017 con el texto consolidado del Gestor Normativo de la CRA.
 El texto hoy indexado es una transcripción de IA del PDF escaneado, anterior a las Res. 799 y 908 de 2021.
 Uso: python scripts/ingesta/res0330/preparar_reingesta_consolidada.py
-Entradas : scripts/ingesta/ras_audit/res0330_2017.txt (CRA)  y  packages/construdata/normativa_raw/res0330/res0330.txt (actual)
+Entradas : scripts/ingesta/ras_audit/res0330_2017.txt (CRA)  y  packages/structai/normativa_raw/res0330/res0330.txt (actual)
 Salidas  : scripts/ingesta/res0330/res0330_consolidada.json (chunks listos) y REPORTE_DIFERENCIAS_0330.md"""
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 AQUI = Path(__file__).resolve().parent
 ROOT = AQUI.parents[2]
 CRA = ROOT / "scripts" / "ingesta" / "ras_audit" / "res0330_2017.txt"
-ACTUAL = ROOT / "packages" / "construdata" / "normativa_raw" / "res0330" / "res0330.txt"
+ACTUAL = ROOT / "packages" / "structai" / "normativa_raw" / "res0330" / "res0330.txt"
 SALIDA_JSON = AQUI / "res0330_consolidada.json"
 SALIDA_MD = AQUI / "REPORTE_DIFERENCIAS_0330.md"
 

@@ -53,8 +53,8 @@ def main(
     sync_interval: int = typer.Option(15, "--sync-interval", help="Minutos entre sync delta"),
     initial_sync: bool = typer.Option(True, "--initial-sync/--no-initial-sync", help="Sync al arrancar"),
 ):
-    """Sistema completo BIM Intelligence — Construdata."""
-    console.rule("[bold blue]Construdata BIM Intelligence[/]")
+    """Sistema completo BIM Intelligence — StructAI."""
+    console.rule("[bold blue]StructAI BIM Intelligence[/]")
 
     # 1. Verificar Qdrant
     console.print("\n[cyan]1. Verificando Qdrant...[/]")
@@ -75,8 +75,9 @@ def main(
     if initial_sync:
         console.print("\n[cyan]2. Sincronización inicial...[/]")
         try:
-            from ingest.sync import run_delta_sync, SCAN_ROOTS
-            count = run_delta_sync(SCAN_ROOTS)
+            from ingest.projects import scan_roots
+            from ingest.sync import run_delta_sync
+            count = run_delta_sync(scan_roots())
             console.print(f"[green]{count} archivos actualizados en Qdrant[/]")
         except Exception as e:
             console.print(f"[yellow]Sync inicial omitido: {e}[/]")
@@ -85,7 +86,7 @@ def main(
     if watch:
         console.print("\n[cyan]3. Iniciando file watcher...[/]")
         try:
-            from watcher.file_watcher import run_watcher, WATCH_PATHS
+            from watcher.file_watcher import run_watcher
             import threading
             watcher_thread = threading.Thread(
                 target=run_watcher, daemon=True, name="file-watcher"

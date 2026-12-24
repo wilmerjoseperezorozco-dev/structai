@@ -4,7 +4,7 @@ Corrige el hallazgo real de auditar_tokens_reales_f43_f44_f45.py
 mas de 128 tokens REALES pese a haber "pasado" el splitter por
 caracteres de F.4.2 -- se estaban truncando en silencio al vectorizar,
 exactamente el mismo bug que motivo el fix de F.4.6. Ver
-[[project_construdata_limite_tokens_embeddings]].
+[[project_limite_tokens_embeddings]].
 
 Este script NO re-lee el PDF ni re-transcribe nada -- el texto
 verbatim ya cargado es correcto, solo estaba mal trocheado. Toma cada

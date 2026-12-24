@@ -22,7 +22,7 @@ const CASOS = [
   },
   {
     titulo: "Ver el catálogo de APU",
-    texto: "Lista las actividades con su precio unitario, el intervalo de confianza del 90 % y la norma de referencia. No necesita token ni gasta cupo.",
+    texto: "Lista las actividades con su precio unitario, la banda P5–P95 de la simulación Monte Carlo y la norma de referencia. No necesita token ni gasta cupo.",
     codigo: `curl ${BASE}/apu/list`,
   },
   {
@@ -54,7 +54,7 @@ export default function DesarrolladoresPage() {
           <Code2 size={26} className="text-ink-950" aria-hidden />
         </div>
         <div className="min-w-0">
-          <h1 className="text-lg font-bold text-concrete-50">API</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-900">API</h1>
           <p className="text-xs text-concrete-400">Usa los cálculos de StructAI desde tu código, un script o una hoja de cálculo</p>
         </div>
       </div>

@@ -18,7 +18,7 @@ _MARGEN_NIVEL = 0.10            # a menos de 10 % del recorrido útil de un lím
 
 
 class TanqueRed(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True, extra="forbid")
     id: str = Field(..., min_length=1, max_length=40, description="Debe ser un nudo libre y sin demanda")
     cota_fondo_m: float = Field(..., ge=-500, le=6000, allow_inf_nan=False)
     area_m2: float = Field(..., gt=0, le=1e6, allow_inf_nan=False, description="Tanque cilíndrico: área constante")
@@ -28,6 +28,7 @@ class TanqueRed(BaseModel):
 
 
 class SolicitudPeriodo(SolicitudRed):
+    model_config = ConfigDict(allow_inf_nan=False)
     tanques: list[TanqueRed] = Field(..., min_length=1, max_length=50)
     paso_s: float = Field(..., gt=0, le=86400, allow_inf_nan=False)
     n_pasos: int = Field(..., ge=1, le=2000)
@@ -84,6 +85,9 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
             if nivel - t.nivel_min_m < _MARGEN_NIVEL * recorrido or t.nivel_max_m - nivel < _MARGEN_NIVEL * recorrido:
                 borde = True
     hay_limites = not (s.presion_min_m is None and s.presion_max_m is None and s.velocidad_max_ms is None)
+    # #967: un incumplimiento basta para negar todo el horizonte; que no lo haya solo vale para los pasos simulados.
+    cumple_tramo = (not incumple) if (hay_limites or incumple) else None
+    cumple = None if (cumple_tramo and not sim["completo"]) else cumple_tramo
     supuestos = [
         "Secuencia de estados permanentes: en cada paso se resuelve la red con Hazen-Williams y las demandas del paso; "
         "no hay transitorio hidráulico (inercia del agua) entre pasos.",
@@ -98,18 +102,22 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
         "Los límites de presión y velocidad los fija quien consulta; el motor no asume valores de norma (verificar en RAS 2000 Título B). "
         "Se reporta el peor paso de cada incumplimiento.",
     ] + notas_validez
+    advertencias = []
     if not hay_limites:
         supuestos.append("No se declaró ningún límite de servicio: no se verificó cumplimiento.")
     if not sim["completo"]:
         supuestos.append("La simulación terminó antes de lo pedido: " + "; ".join(sim["eventos"]))
+        advertencias.append(f"Se simularon {pasos[-1]['t_s']:g} s de los {s.paso_s * s.n_pasos:g} s pedidos. 'cumple' no afirma "
+                            "cumplimiento del periodo completo; 'cumple_tramo_simulado' se refiere solo a los pasos calculados.")
     return ResultadoMotor(
         valor={"tiempos_s": [p["t_s"] for p in pasos], "niveles_tanque_m": series, "extremos_nodos": extremos,
                "extremos_elementos": elementos, "eventos": sim["eventos"], "completo": sim["completo"],
                "incumplimientos": incumple, "limites_verificados": hay_limites,
-               "cumple": (not incumple) if (hay_limites or incumple) else None},
+               "cumple": cumple, "cumple_tramo_simulado": cumple_tramo},
         unidad_si="Tiempo en s; nivel, carga y presión en m; caudal en m³/s; velocidad en m/s",
         ecuacion="Σ Q_nudo = demanda·patrón en cada paso (gradiente, Hazen-Williams); A·dh/dt = Q_entrada del tanque (Euler explícito)",
         referencia_normativa="Todini y Pilati (1988) · Rossman (EPANET) · RAS 2000 Título B (límites a cargo del usuario)",
         supuestos=supuestos,
+        advertencias=advertencias,
         en_borde_dominio=bool(borde),
     )

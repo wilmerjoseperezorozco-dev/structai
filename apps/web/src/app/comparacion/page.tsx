@@ -167,7 +167,7 @@ export default function ComparacionPage() {
                 </div>
               ))}
             </div>
-            <p className="border-t border-ink-800 px-4 py-3 text-[11px] text-ink-600">
+            <p className="border-t border-ink-800 px-4 py-3 text-[11px] text-ink-500">
               Cada fila es verificable hoy mismo:{" "}
               <a
                 href={`${(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "")}/data-status`}
@@ -245,7 +245,7 @@ export default function ComparacionPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[10px] uppercase tracking-wide text-ink-600">
+                    <span className="font-mono text-[10px] uppercase tracking-wide text-ink-500">
                       Repite esta pregunta en
                     </span>
                     {ASISTENTES.map((a) => (
@@ -276,7 +276,7 @@ export default function ComparacionPage() {
             })}
           </div>
 
-          <p className="reveal reveal-5 text-center text-[11px] text-ink-600">
+          <p className="reveal reveal-5 text-center text-[11px] text-ink-500">
             Cada enlace intenta pre-cargar la pregunta en ese asistente — si la plataforma no lo
             hace, ya quedó copiada al portapapeles, pégala con Ctrl+V. Latencia, costo y exactitud
             de esos asistentes no se muestran aquí porque no tenemos forma de verificarlos en

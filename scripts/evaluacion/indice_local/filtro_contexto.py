@@ -103,7 +103,7 @@ def main() -> int:
     ap.add_argument("--limite", type=int, default=0)
     a = ap.parse_args()
     clave = _preparar_entorno()
-    sys.path.insert(0, str(API)); sys.path.insert(0, str(RAIZ / "packages" / "construdata"))
+    sys.path.insert(0, str(API)); sys.path.insert(0, str(RAIZ / "packages" / "structai"))
     import rag_multi_norma as rmn  # noqa: E402
 
     SALIDA.mkdir(parents=True, exist_ok=True)

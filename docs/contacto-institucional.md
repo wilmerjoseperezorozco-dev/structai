@@ -48,7 +48,7 @@ StructAI ya cita con atribución explícita. Si representas a AIS, al
 Ministerio de Vivienda, a INVIAS, o a cualquier entidad con interés directo
 en cómo se está usando y citando su normativa, quiero que veas exactamente
 cómo lo hacemos — el código de las reglas de citación es público
-(`packages/construdata/rag_multi_norma.py`), y la cobertura real (no
+(`packages/structai/rag_multi_norma.py`), y la cobertura real (no
 proyectada) es verificable en vivo en [`GET
 /data-status`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status).
 

@@ -92,7 +92,9 @@ def endpoint_evaluar(
     resultado["aviso_responsabilidad"] = AVISO_RESPONSABILIDAD_PROFESIONAL
 
     if req.municipio and _SGC_DISPONIBLE:
-        amenaza = sgc_amenaza_sismica.detectar_municipio_en_texto(req.municipio)
-        resultado["amenaza_sismica_sgc"] = amenaza
+        busqueda = sgc_amenaza_sismica.buscar_municipio_en_texto(req.municipio)
+        resultado["amenaza_sismica_sgc"] = busqueda["registro"] if busqueda else None
+        if busqueda and busqueda["estado"] == "ambiguo":   # #930: homónimo sin departamento
+            resultado["amenaza_sismica_sgc_opciones"] = busqueda["opciones"]
 
     return resultado

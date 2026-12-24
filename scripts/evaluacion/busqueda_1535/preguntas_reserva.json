@@ -1,0 +1,445 @@
+{
+ "_nota": "#1535. Preguntas escritas por Claude leyendo un fragmento sorteado, antes de cambiar el buscador. Sin revisión de un ingeniero.",
+ "preguntas": [
+  {
+   "id": 40,
+   "plantilla": "cortante horizontal cuando la superficie de contacto está limpia pero no rugosa, con estribos mínimos",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "32c7719ac8f889cb",
+     "empieza": "NSR-10 Título C C.17.5.3.2 — Donde se proporciona el mínimo de estribo"
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "plantilla": "requisitos sísmicos para capacidad mínima de disipación de energía",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "99671adae4e1a67c",
+     "empieza": "NSR-10 Título C C.21.1.1.4 — Estructuras asignadas a la capacidad de d"
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "plantilla": "separación mínima entre tornillos en lámina delgada",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "4d5f39b16cdb36fb",
+     "empieza": "F.4.5.4.1 — Espaciamiento mínimo — La distancia entre centros de torni"
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "plantilla": "diámetro interior de doblado de malla electrosoldada para estribos",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "78d954351530d28f",
+     "empieza": "NSR-10 Título C C.7.2.3 — El diámetro interior de doblado en refuerzo "
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "plantilla": "arandelas en uniones empernadas de madera",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "c38236a4b9f4f669",
+     "empieza": "NSR-10 Título G G.6.13.2 – En toda unión empernada que carezca de plat"
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "plantilla": "hasta cuánto puedo reducir la carga viva por área de influencia",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "82ca99eef8def280",
+     "empieza": "B.4.5.1.1 — La carga viva reducida no puede ser menor del 50% de L0 en"
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "plantilla": "tamaño de arandelas para pernos en guadua",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "84668f7f075f30f5",
+     "empieza": "Tabla G.12.11-1 Dimensiones mínimas de arandelas para uniones empernad"
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "plantilla": "acero longitudinal de la viga de confinamiento por la biela del muro",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "e780c739a8b434cb",
+     "empieza": "NSR-10 Título D D.10.7.10 — DISEÑO DEL ACERO LONGITUDINAL DE LA VIGA D"
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "plantilla": "esfuerzo de flexión crítico de vigas de madera por pandeo lateral",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "b8f0e677ec293eb3",
+     "empieza": "* b b d m t F i r F F C C C C C C = min bE 2 B 1.20E F R ′ = (G.3.3-6)"
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "plantilla": "el refuerzo de la mampostería debe quedar embebido en mortero",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "dbcf1f0bbed0f0f7",
+     "empieza": "NSR-10 Título D D.4.2.1 — EMBEBIDO DEL REFUERZO — Todo refuerzo que se"
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "plantilla": "separación máxima entre tendones para retracción y temperatura",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "719dcba0dfa4bd48",
+     "empieza": "NSR-10 Título C, Capítulo C.7 — C.7.12.3.2 — El espaciamiento entre lo"
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "plantilla": "resistencia a la extracción de clavos en madera",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "c2b3dbc77abad900",
+     "empieza": "W 4.4DBdp = (G.6.12-1) en donde: W = carga de extracción en N DB = den"
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "plantilla": "recubrimiento del concreto preesforzado construido en sitio",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "c0d105cd591dab02",
+     "empieza": "NSR-10 Título C C.7.7.2 — Concreto construido en sitio (preesforzado) "
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "plantilla": "deflexión límite de la ventana cuando afecta un panel de yeso",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "d7ea8a98ec86552f",
+     "empieza": "Las luces mayores que 12 m pueden requerir restricciones adicionales y"
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "plantilla": "diseño por torsión cuando el momento torsional es necesario para el equilibrio",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "6cd83764be48e122",
+     "empieza": "NSR-10 Título C C.11.5.2.1 — Si se requiere del momento torsional mayo"
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "plantilla": "longitud mínima de traslapo en tracción",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "3b419b589b93c209",
+     "empieza": "NSR-10 Título C C.12.15.1 — La longitud mínima del empalme por traslap"
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "plantilla": "estribos de las columnetas de confinamiento en zona sísmica alta",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "91c9aa9bb9b8b958",
+     "empieza": "NSR-10 Título D D.10.5.6 — REFUERZO TRANSVERSAL DE CONFINAMIENTO — En "
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "plantilla": "columna con sección más grande que la necesaria, área efectiva para el acero mínimo",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "faddded0836ef751",
+     "empieza": "NSR-10 Título C C.10.8.4 — Límites de la sección Para un elemento a co"
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "plantilla": "ancho mínimo y máximo de la viga en pórticos de lámina delgada",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "bee949bf6f2e95f6",
+     "empieza": "NSR-10 Apéndice F.4-A, F.4.A.5.4: (c) El ancho de la viga no debe ser "
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "plantilla": "separación máxima del refuerzo de temperatura en tanques",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "4c2537ad57476c54",
+     "empieza": "NSR-10 Título C C.23-C.7.12.2.2 — El refuerzo de retracción y temperat"
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "plantilla": "longitud de desarrollo de barras lisas en mampostería",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "a4745e154fd5c9e7",
+     "empieza": "NSR-10 Título D D.4.2.5.2 — Longitud de desarrollo — La longitud de de"
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "plantilla": "cuándo se necesita refuerzo mínimo a torsión",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "2faf79a2ebd2ffa4",
+     "empieza": "NSR-10 Título C C.11.5.5.1 — Debe proporcionarse un área mínima de ref"
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "plantilla": "resistencia de pernos de aluminio aleación 6082 T6",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "19d06c86af108b62",
+     "empieza": "Pernos: aleación 6082 T6, sin condición, diámetro menor o igual a 6 mm"
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "plantilla": "cuantía máxima de las vigas con capacidad moderada de disipación",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "6752d88be4d72822",
+     "empieza": "NSR-10 Título C C.21.3.4.3 — En cualquier sección de la viga el refuer"
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "plantilla": "límite del periodo fundamental calculado con análisis",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "2a974be8cf101b3d",
+     "empieza": "A.4.2.1 — El periodo fundamental T debe obtenerse de las propiedades d"
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "plantilla": "cortante máximo que toma un muro diafragma",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "f89961be733861fe",
+     "empieza": "NSR-10 Título D D.11.4.2 — CORTANTE MÁXIMO — El muro diafragma puede t"
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "plantilla": "límite de fluencia del acero ASTM A588",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "2b96c945b48e418f",
+     "empieza": "NTC 2012 (ASTM A588/A588M-05) Acero estructural de alta resistencia y "
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "plantilla": "porcentaje de aire incorporado según el tamaño del agregado",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "06b69f6dfd23b4a0",
+     "empieza": "NSR-10 Título C Tabla C.4.4.1 — Contenido total de aire (porcentaje) p"
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "plantilla": "resistencia mínima del concreto con fibras de acero",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "f300a632a2ce2ab6",
+     "empieza": "NSR-10 Título C C.5.1.6 — El concreto reforzado con fibra de acero deb"
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "plantilla": "cortante en juntas de prefabricados con afinado de piso",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "47a5d1fdb8e95d53",
+     "empieza": "NSR-10 Título C C.21.11.9.4 — Por encima de las juntas entre elementos"
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "plantilla": "refuerzo mínimo perpendicular a una tubería embebida en el concreto",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "7dbaeddb7764c28b",
+     "empieza": "NSR-10 Título C C.6.3.11 — Debe colocarse refuerzo en dirección normal"
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "plantilla": "cuantía mínima de refuerzo distribuido en muros estructurales especiales",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "72bb57f59d655a77",
+     "empieza": "NSR-10 Título C C.21.9.2.1 — Las cuantías de refuerzo distribuido en e"
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "plantilla": "valor máximo de golpes N que se usa para clasificar el perfil de suelo",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "7d87f7b9bfe975df",
+     "empieza": "donde:\nNi = número de golpes por pié obtenidos en el ensayo de penetra"
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "plantilla": "espesor mínimo de tableros contrachapados clavados",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "6b9239d830109593",
+     "empieza": "NSR-10 Título G, Capítulo G.6 — G.6.7.11 — En uniones clavadas de tabl"
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "plantilla": "extensión del gancho sísmico del estribo",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "f35ff66bb9690802",
+     "empieza": "con una extensión de b 6d pero no menor de 75 mm, que abraza el refuer"
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "plantilla": "cuánta pérdida de preesforzado se acepta por tendones rotos",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "44ccc7a80cd65829",
+     "empieza": "NSR-10 Título C C.18.20.4 — La pérdida total de preesforzado debida al"
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "plantilla": "dimensión mínima de una columna en zona de amenaza sísmica alta",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "8c9e6115a21dd49c",
+     "empieza": "NSR-10 Título C C.21.6.1.1 — La dimensión menor de la sección transver"
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "plantilla": "resistencia al aplastamiento del concreto",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "e3fcc2892cfdbf57",
+     "empieza": "NSR-10 Título C C.10.14.1 — La resistencia de diseño al aplastamiento "
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "plantilla": "coeficiente R0 para estructuras de guadua",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "61741ada30d26914",
+     "empieza": "NSR-10 Título G G.12.6.1.6 – El Coeficiente de capacidad de disipación"
+    }
+   ]
+  },
+  {
+   "id": 79,
+   "plantilla": "cuantía por retracción y temperatura en estructuras impermeables",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "03b2e4d98f2f9909",
+     "empieza": "NSR-10 Título C C.23-C.7.12.2.1 — En elementos expuestos a condiciones"
+    }
+   ]
+  }
+ ]
+}

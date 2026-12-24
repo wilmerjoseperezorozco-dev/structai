@@ -51,8 +51,8 @@ function CopiarComando() {
         {estado === "copiado" ? <Check size={14} className="text-brand-400" /> : <Copy size={14} />}
         {estado === "copiado" ? "Copiado con tu token" : "Copiar con mi token"}
       </button>
-      {estado === "error" && <p role="alert" className="text-xs text-red-300">No se pudo copiar. Revisa los permisos del portapapeles del navegador.</p>}
-      {estado === "sin_sesion" && <p role="alert" className="text-xs text-red-300">Tu sesión expiró. Vuelve a iniciar sesión para copiar el comando.</p>}
+      {estado === "error" && <p role="alert" className="text-xs text-red-800">No se pudo copiar. Revisa los permisos del portapapeles del navegador.</p>}
+      {estado === "sin_sesion" && <p role="alert" className="text-xs text-red-800">Tu sesión expiró. Vuelve a iniciar sesión para copiar el comando.</p>}
     </div>
   );
 }
@@ -101,7 +101,7 @@ export default function IntegracionesPage() {
           <Plug size={26} className="text-ink-950" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-lg font-bold text-concrete-50">Integraciones</h2>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-900">Integraciones</h1>
           <p className="text-xs text-concrete-400">Usa StructAI desde tus propias herramientas de IA</p>
         </div>
       </div>

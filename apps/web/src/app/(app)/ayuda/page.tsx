@@ -52,14 +52,15 @@ const PREGUNTAS: { p: string; r: React.ReactNode }[] = [
   },
   {
     p: "¿De dónde salen los precios de los APU?",
-    r: "Del catálogo Construdata 2026 para Barranquilla. Cada precio trae un intervalo de confianza del 90 %; en otras ciudades conviene ajustarlo a los precios locales.",
+    r: "Del catálogo de precios StructAI 2026 para Barranquilla. Cada precio trae la banda P5–P95 de una simulación Monte Carlo, que muestra cuánto varía el precio si cambian los rendimientos, los precios y las cantidades dentro de rangos supuestos (no es un intervalo de confianza). En otras ciudades conviene ajustarlo a los precios locales.",
   },
   {
     p: "Pagué Pro y sigo en Gratis",
     r: (
       <>
-        Por ahora el plan se activa a mano después de confirmar el pago en Wompi. Si ya pagaste y no ves el cambio, escríbenos
-        con el correo de tu cuenta y el comprobante a{" "}
+        Si pagaste desde tu cuenta, el plan se activa solo cuando Wompi confirma el pago; algunos medios, como PSE, tardan unos
+        minutos. Si pagaste con un link, lo activamos a mano. Si pasa un día y no ves el cambio, escríbenos con el correo de tu
+        cuenta y el comprobante a{" "}
         <a href={SOPORTE} className="text-brand-400 hover:underline">
           {CORREO}
         </a>
@@ -90,7 +91,7 @@ export default function AyudaPage() {
           <LifeBuoy size={26} className="text-ink-950" aria-hidden />
         </div>
         <div className="min-w-0">
-          <h1 className="text-lg font-bold text-concrete-50">Ayuda</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-900">Ayuda</h1>
           <p className="text-xs text-concrete-400">Soporte, preguntas frecuentes y reportes de resultados</p>
         </div>
       </div>

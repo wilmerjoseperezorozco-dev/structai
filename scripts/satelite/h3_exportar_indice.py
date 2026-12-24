@@ -5,7 +5,7 @@ Misma receta validada en H3 (§27), con el historial actualizado a 2019-2024 par
   T = Q10/Q2 de la estación IDEAM más cercana (≤ 50 km; sin estación → rango neutro)
   S = pendiente p90 del DEM municipal
   índice = media de rangos percentiles. Validación (versión 2019-2022 → 2023-2024): AUC 0,75 [0,70; 0,81].
-Salida: packages/construdata/data/indice_hidrico_h3.json (sin datos personales; agregados municipales).
+Salida: packages/structai/data/indice_hidrico_h3.json (sin datos personales; agregados municipales).
 Uso: python -I h3_exportar_indice.py   (entorno con pandas; insumos de h3_descargar_insumos.py)
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 import h3_socavacion_puentes as h3  # noqa: E402
 
-SALIDA = AQUI.parents[1] / "packages" / "construdata" / "data" / "indice_hidrico_h3.json"
+SALIDA = AQUI.parents[1] / "packages" / "structai" / "data" / "indice_hidrico_h3.json"
 
 
 def main() -> None:

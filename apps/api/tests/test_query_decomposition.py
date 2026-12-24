@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
-sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "structai"))
 
 # rag_multi_norma.py lee credenciales de os.environ a nivel de módulo (crea el
 # cliente de Supabase al importar) -- hace falta cargar el .env antes del

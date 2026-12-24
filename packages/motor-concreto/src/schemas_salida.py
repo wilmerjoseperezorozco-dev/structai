@@ -52,7 +52,15 @@ class ValorVigaConcreto(_Valor):
     b_mm: float
     h_mm: float
     nivel: str
-    factible: bool
+    factible: bool = Field(description="Hay al menos un armado que cumple las verificaciones IMPLEMENTADAS (flexión, cortante "
+                                       "ordinario y requisitos de DMO/DES del método de viga esbelta). No es por sí solo un "
+                                       "diseño aplicable: ver alcance y diseno_aplicable (#1051)")
+    alcance: Literal["metodo_ordinario", "fuera_de_alcance_viga_gran_altura"] = Field(
+        description="Si el método de viga ordinaria aplica (ℓn > 4h) o es una viga de gran altura (ℓn ≤ 4h, NSR-10 "
+                    "C.10.7.1), que exige C.11.7 / Apéndice C-A y este motor no cubre")
+    diseno_aplicable: Optional[bool] = Field(
+        description="True/False solo cuando el método ordinario aplica; None en viga de gran altura: los armados listados "
+                    "no validan el diseño (#1051)")
     armados: List[ArmadoViga] = Field(description="Todos los armados que cumplen, de menor a mayor acero longitudinal")
 
 
@@ -136,7 +144,13 @@ class ValorLosaUnaDireccion(_Valor):
     carga_viva_kn_m2: float
     wu_kn_m2: float
     metodo: str
-    factible: bool
+    factible: bool = Field(description="Cumple TODO lo que se verifica: resistencia y, si la tabla de espesor mínimo no "
+                                       "basta, deflexiones. False si la deflexión queda pendiente (#713)")
+    factible_resistencia: Optional[bool] = Field(None, description="Flexión, cortante y punzonamiento implementados; "
+                                                                   "None si no se calculó")
+    estado_deflexion: Literal["cumple_por_espesor_minimo", "pendiente", "no_evaluado"] = Field(
+        "no_evaluado", description="cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; "
+                                   "pendiente = C.9.5 exige calcular deflexiones y el motor no lo hace todavía (#292)")
     motivo_no_factible: Optional[str] = None
     secciones: List[SeccionLosa]
     cortantes: List[CortanteLosa]
@@ -248,7 +262,13 @@ class ValorLosaDosDirecciones(_Valor):
     carga_viva_kn_m2: float
     wu_kn_m2: float
     metodo: str
-    factible: bool
+    factible: bool = Field(description="Cumple TODO lo que se verifica: resistencia y, si la tabla de espesor mínimo no "
+                                       "basta, deflexiones. False si la deflexión queda pendiente (#713)")
+    factible_resistencia: Optional[bool] = Field(None, description="Flexión, cortante y punzonamiento implementados; "
+                                                                   "None si no se calculó")
+    estado_deflexion: Literal["cumple_por_espesor_minimo", "pendiente", "no_evaluado"] = Field(
+        "no_evaluado", description="cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; "
+                                   "pendiente = C.9.5 exige calcular deflexiones y el motor no lo hace todavía (#292)")
     motivo_no_factible: Optional[str] = None
     direccion_capa_exterior: Literal["X", "Y"]
     porticos: List[PorticoDDM]
@@ -286,6 +306,8 @@ class ValorColumnaBiaxial(_Valor):
     ast_mm2: float
     cuantia: float
     cuantia_cumple: bool
+    separacion_libre_mm: Optional[float] = None    # mínima entre barras de una cara (#718)
+    separacion_cumple: bool = True                 # ≥ máx(1,5·db, 40 mm), C.7.6.3
     po_kn: float
     phi_pn_max_kn: float
     phi_pn_traccion_kn: float

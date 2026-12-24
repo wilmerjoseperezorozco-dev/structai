@@ -19,10 +19,10 @@ function CatalogCard({
 }) {
   const incColor =
     item.incertidumbre_pct < 5
-      ? "text-green-400"
+      ? "text-green-800"
       : item.incertidumbre_pct < 10
-      ? "text-yellow-400"
-      : "text-orange-400";
+      ? "text-yellow-800"
+      : "text-orange-800";
 
   return (
     <button
@@ -158,7 +158,7 @@ function DesglosePanel({ d, cantidad, onClose }: { d: APUDesglose; cantidad: num
         </div>
       </div>
 
-      {/* IC90 Monte Carlo */}
+      {/* Banda P5–P95 de la distribución simulada (no es un intervalo de confianza, #751) */}
       <div className="mt-3 bg-concrete-800/60 rounded-xl px-3 py-2 text-xs">
         <p className="text-concrete-400 font-medium mb-1">
           Precio unitario: percentiles 5 y 95 de la simulación Monte Carlo (N = 5000)
@@ -180,14 +180,14 @@ function DesglosePanel({ d, cantidad, onClose }: { d: APUDesglose; cantidad: num
             onClick={copyUUID}
             className="flex items-center gap-1 text-[10px] text-concrete-400 hover:text-brand-300 transition"
           >
-            {copied ? <Check size={10} className="text-green-400" /> : <Copy size={10} />}
+            {copied ? <Check size={10} className="text-green-800" /> : <Copy size={10} />}
             {copied ? "Copiado" : copyError ? "No se pudo copiar" : "Copiar"}
           </button>
         </div>
         <p className="text-[10px] font-mono text-concrete-400 break-all mt-0.5">
           {d.uuid_trazabilidad}
         </p>
-        <p className="text-[10px] font-mono tabular-nums text-concrete-600 mt-0.5">
+        <p className="text-[10px] font-mono tabular-nums text-concrete-500 mt-0.5">
           {formatearFechaColombia(d.timestamp)}
         </p>
       </div>
@@ -303,17 +303,18 @@ export default function APUPanel() {
   return (
     <div className="flex flex-col gap-3 h-full overflow-y-auto px-4 py-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-concrete-300 uppercase tracking-wide flex items-center gap-2">
-          <Calculator size={14} /> Catálogo APU
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-concrete-50">
+          <Calculator size={18} aria-hidden /> Catálogo de actividades
         </h2>
-        <span className="text-xs text-concrete-500">Construdata 2026 · Barranquilla</span>
+        <span className="text-xs text-concrete-500">Catálogo de precios StructAI 2026 · Barranquilla</span>
       </div>
 
       {/* Proyecto (opcional) — agrupa este cálculo en /proyectos */}
-      <div className="flex items-center gap-3 bg-concrete-800 border border-concrete-700 rounded-xl px-3 py-2">
+      <div className="flex items-center gap-3 bg-concrete-800 border border-concrete-700 focus-within:border-brand-500 rounded-xl px-3 py-2">
         <span className="text-xs text-concrete-400 flex-shrink-0">Proyecto:</span>
         <input
           type="text"
+          aria-label="Proyecto"
           placeholder="Sin asignar (opcional)"
           value={proyectoNombre}
           onChange={(e) => setProyectoNombre(e.target.value)}
@@ -322,7 +323,7 @@ export default function APUPanel() {
       </div>
 
       {/* Cantidad multiplicador */}
-      <div className="flex items-center gap-3 bg-concrete-800 border border-concrete-700 rounded-xl px-3 py-2">
+      <div className="flex items-center gap-3 bg-concrete-800 border border-concrete-700 focus-within:border-brand-500 rounded-xl px-3 py-2">
         <span className="text-xs text-concrete-400">Cantidad:</span>
         <input
           type="text"
@@ -333,7 +334,7 @@ export default function APUPanel() {
           onChange={(e) => setCantidadTxt(e.target.value)}
           className={clsx(
             "w-20 bg-transparent text-sm tabular-nums outline-none",
-            cantidadValida ? "text-concrete-50" : "text-red-300"
+            cantidadValida ? "text-concrete-50" : "text-red-800"
           )}
         />
         <span className="text-xs text-concrete-500 ml-auto">
@@ -349,12 +350,12 @@ export default function APUPanel() {
       )}
 
       {errorCatalogo && (
-        <div role="alert" className="flex items-center justify-between gap-3 text-xs text-red-300 bg-red-900/30 border border-red-700 rounded-xl px-3 py-2">
+        <div role="alert" className="flex items-center justify-between gap-3 text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2">
           <span>No se pudo cargar el catálogo: {errorCatalogo}</span>
           <button
             type="button"
             onClick={() => setIntentoCatalogo((i) => i + 1)}
-            className="flex-shrink-0 font-semibold underline underline-offset-2 hover:text-red-100"
+            className="flex-shrink-0 font-semibold underline underline-offset-2 hover:text-red-950"
           >
             Reintentar
           </button>
@@ -376,6 +377,11 @@ export default function APUPanel() {
       {/* Catálogo por capítulos */}
       {!loading && !errorCatalogo && (
         <>
+          {items.length === 0 && (
+            <p className="rounded-xl border border-concrete-700 px-4 py-8 text-center text-sm text-concrete-400">
+              El catálogo llegó sin actividades. Vuelve a cargar la página; si sigue vacío, escríbenos desde Ayuda.
+            </p>
+          )}
           {visibleChapters.map((cap) => (
             <div key={cap}>
               <p className="text-xs font-semibold text-brand-400 uppercase tracking-wide mb-2">
@@ -394,7 +400,7 @@ export default function APUPanel() {
                           </div>
                         )}
                         {errorCalculo && !loadingCalc && (
-                          <p role="alert" className="mt-2 text-xs text-red-300 bg-red-900/30 border border-red-700 rounded-xl px-3 py-2">
+                          <p role="alert" className="mt-2 text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2">
                             {errorCalculo}
                           </p>
                         )}

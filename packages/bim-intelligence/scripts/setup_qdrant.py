@@ -1,5 +1,5 @@
 """
-Inicializa las colecciones Qdrant para Construdata BIM Intelligence.
+Inicializa las colecciones Qdrant para StructAI BIM Intelligence.
 Ejecutar una sola vez antes de la ingesta.
 
     python scripts/setup_qdrant.py

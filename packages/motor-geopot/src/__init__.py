@@ -12,6 +12,7 @@ from .schemas_salida import (  # noqa: F401  (esquemas de salida declarados, #35
 from .sismica import zona_sismica, listar_zonas
 from .espectro import EspectroRequest, EspectroResponse, espectro_diseno  # noqa: F401  (#135)
 from .contrato_api import sismica_con_contrato
+from contrato_motor.procedencia import declara_no_evaluados  # noqa: E402
 from .lab_concreto import CilindroConcreto, EnsayoSlump, AnalisisConcreto
 from .lab_suelos import ClasificadorUSCS, LimitesAtterberg, EnsayoProctor, EnsayoCBR, GranulometriaAgregado
 from .lab_agregados import AgregadoGrueso, AgregadoFino, DisenoMezclaACI
@@ -20,6 +21,8 @@ from .resistencia_corte import (  # noqa: F401  (#447)
 )
 from .schemas_salida import ResultadoCorteDirecto, ResultadoTriaxial, ResultadoConsolidacion  # noqa: F401
 from .consolidacion import SolicitudConsolidacion, consolidacion  # noqa: F401  (#447 F3)
+from .schemas_salida import ResultadoEstadosVolumetricos  # noqa: F401
+from .estados_volumetricos import SolicitudEstadosVolumetricos, estados_volumetricos  # noqa: F401  (#1460)
 
 
 def consultar_zona_sismica(req: ZonaSismicaRequest) -> dict:
@@ -39,6 +42,8 @@ def analizar_concreto(req: ConcretoRequest) -> dict:
         zona_sismica=req.zona_sismica,
         proyecto=req.proyecto,
         elemento=req.elemento,
+        capacidad_disipacion=req.capacidad_disipacion,
+        muros_carga_hasta_3_pisos=req.muros_carga_hasta_3_pisos,
     )
     for c in req.cilindros:
         analisis.agregar_cilindro(CilindroConcreto(**c.model_dump()))
@@ -74,17 +79,16 @@ def analizar_cbr(req: CBRRequest) -> dict:
     cbr = EnsayoCBR(
         id_muestra=req.id_muestra, carga_254_kN=req.carga_254_kN, carga_508_kN=req.carga_508_kN,
         densidad_seca=req.densidad_seca, humedad_pct=req.humedad_pct, condicion=req.condicion,
+        carga_254_repeticion_kN=req.carga_254_repeticion_kN, carga_508_repeticion_kN=req.carga_508_repeticion_kN,
     )
-    resultado = cbr.resumen()
-    if req.esal_millones is not None:
-        resultado["pavimento"] = cbr.espesor_pavimento_cm(req.esal_millones)
-    return resultado
+    return cbr.resumen()   # #1006: sin espesor de pavimento; ese diseño está en /vias/pavimentos
 
 
 def analizar_granulometria(req: GranulometriaRequest) -> dict:
     return GranulometriaAgregado(id_muestra=req.id_muestra, tamices=req.tamices).resumen()
 
 
+@declara_no_evaluados("particulas_alargadas_pct")
 def verificar_agregado_grueso(req: AgregadoGruesoRequest) -> dict:
     agregado = AgregadoGrueso(
         id_muestra=req.id_muestra, origen=req.origen,
@@ -110,6 +114,7 @@ def disenar_mezcla_aci(req: MezclaACIRequest) -> dict:
     diseno = DisenoMezclaACI(
         fc_MPa=req.fc_MPa, tamaño_max_agregado_mm=req.tamaño_max_agregado_mm,
         asentamiento_mm=req.asentamiento_mm, zona_sismica=req.zona_sismica,
+        capacidad_disipacion=req.capacidad_disipacion, muros_carga_hasta_3_pisos=req.muros_carga_hasta_3_pisos,
     )
     return diseno.calcular(densidad_fino=req.densidad_fino, densidad_grueso=req.densidad_grueso)
 
@@ -123,4 +128,5 @@ __all__ = [
     "analizar_granulometria", "verificar_agregado_grueso", "verificar_agregado_fino", "disenar_mezcla_aci",
     "SolicitudCorteDirecto", "SolicitudTriaxial", "corte_directo", "triaxial",
     "ResultadoCorteDirecto", "ResultadoTriaxial", "SolicitudConsolidacion", "consolidacion", "ResultadoConsolidacion",
+    "SolicitudEstadosVolumetricos", "estados_volumetricos", "ResultadoEstadosVolumetricos",
 ]

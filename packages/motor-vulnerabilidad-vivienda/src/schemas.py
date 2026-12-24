@@ -9,13 +9,14 @@ from __future__ import annotations
 
 from typing import Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class EvaluacionVulnerabilidadRequest(BaseModel):
     """Las 15 respuestas del checklist AIS, cada una 1=baja, 2=media o
     3=alta. Usar GET /vulnerabilidad-vivienda/checklist para obtener la
     lista completa de criterios con sus 3 descripciones antes de calificar."""
+    model_config = ConfigDict(extra="forbid")
 
     respuestas: dict[str, int] = Field(
         ...,

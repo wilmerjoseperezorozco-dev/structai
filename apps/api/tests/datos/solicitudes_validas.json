@@ -1,0 +1,637 @@
+{
+"/acero-frio/perfil-c/arrugamiento": [
+  {"Mu_kNm": 3.0, "N_mm": 75.0, "Pu_kN": 5.0, "R_mm": 3.0, "apoyo": "sujeta", "carga": "una_aleta", "perfil": {"B_mm": 63.5, "D_mm": 19.0, "Fu_MPa": 450.0, "Fy_MPa": 345.0, "H_mm": 229.0, "t_mm": 1.5}, "posicion": "extremo"}
+],
+"/acero-frio/perfil-c/compresion": [
+  {"KtLt_mm": 1500.0, "KxLx_mm": 3000.0, "KyLy_mm": 1500.0, "Lm_mm": 1500.0, "perfil": {"B_mm": 63.5, "D_mm": 19.0, "Fu_MPa": 450.0, "Fy_MPa": 345.0, "H_mm": 229.0, "t_mm": 1.5}}
+],
+"/acero-frio/perfil-c/flexion": [
+  {"Cb": 1.0, "KtLt_mm": 3000.0, "KyLy_mm": 3000.0, "Lm_mm": 3000.0, "aleta_comprimida_arriostrada": false, "perfil": {"B_mm": 63.5, "D_mm": 19.0, "Fu_MPa": 450.0, "Fy_MPa": 345.0, "H_mm": 229.0, "t_mm": 1.5}}
+],
+"/acero-frio/perfil-c/flexocompresion": [
+  {"Cb": 1.0, "Cmx": 0.85, "KtLt_mm": 1500.0, "KxLx_mm": 3000.0, "KyLy_mm": 1500.0, "Lm_mm": 1500.0, "Mux_kNm": 3.0, "Pu_kN": 1.0, "aleta_comprimida_arriostrada": false, "perfil": {"B_mm": 63.5, "D_mm": 19.0, "Fu_MPa": 450.0, "Fy_MPa": 345.0, "H_mm": 229.0, "t_mm": 1.5}},
+  {"Cb": 1.0, "Cmx": 0.85, "KtLt_mm": 1500.0, "KxLx_mm": 3000.0, "KyLy_mm": 1500.0, "Lm_mm": 1500.0, "Mux_kNm": 3.0, "Pu_kN": 20.0, "aleta_comprimida_arriostrada": false, "perfil": {"B_mm": 63.5, "D_mm": 19.0, "Fu_MPa": 450.0, "Fy_MPa": 345.0, "H_mm": 229.0, "t_mm": 1.5}},
+  {"Cb": 1.0, "Cmx": 0.85, "KtLt_mm": 4000.0, "KxLx_mm": 3000.0, "KyLy_mm": 4000.0, "Lm_mm": 1500.0, "Mux_kNm": 3.0, "Pu_kN": 20.0, "aleta_comprimida_arriostrada": false, "perfil": {"B_mm": 63.5, "D_mm": 19.0, "Fu_MPa": 450.0, "Fy_MPa": 345.0, "H_mm": 229.0, "t_mm": 1.5}}
+],
+"/acero-frio/perfil-c/flexotension": [
+  {"An_mm2": 400.0, "Lm_mm": 1000.0, "Mux_kNm": 3.0, "Tu_kN": 20.0, "aleta_comprimida_arriostrada": true, "perfil": {"B_mm": 63.5, "D_mm": 19.0, "Fu_MPa": 450.0, "Fy_MPa": 345.0, "H_mm": 229.0, "t_mm": 1.5}}
+],
+"/acero-frio/perfil-c/propiedades": [
+  {"B_mm": 63.5, "D_mm": 0.0, "Fu_MPa": 450.0, "Fy_MPa": 345.0, "H_mm": 229.0, "t_mm": 1.5},
+  {"B_mm": 63.5, "D_mm": 19.0, "Fu_MPa": 450.0, "Fy_MPa": 345.0, "H_mm": 229.0, "t_mm": 1.5}
+],
+"/acero-frio/perfil-c/tension": [
+  {"An_mm2": 400.0, "perfil": {"B_mm": 63.5, "D_mm": 19.0, "Fu_MPa": 450.0, "Fy_MPa": 345.0, "H_mm": 229.0, "t_mm": 1.5}}
+],
+"/acero-frio/perfil-c/viga": [
+  {"Cb": 1.0, "KtLt_mm": 3000.0, "KyLy_mm": 3000.0, "Lm_mm": 3000.0, "Mu_kNm": 4.0, "Vu_kN": 8.0, "aleta_comprimida_arriostrada": false, "perfil": {"B_mm": 63.5, "D_mm": 19.0, "Fu_MPa": 450.0, "Fy_MPa": 345.0, "H_mm": 229.0, "t_mm": 1.5}},
+  {"Cb": 1.0, "KtLt_mm": 800.0, "KyLy_mm": 800.0, "Lm_mm": 3000.0, "Mu_kNm": 4.0, "Vu_kN": 8.0, "aleta_comprimida_arriostrada": false, "perfil": {"B_mm": 63.5, "D_mm": 19.0, "Fu_MPa": 450.0, "Fy_MPa": 345.0, "H_mm": 229.0, "t_mm": 1.5}}
+],
+"/analisis/cargas-tributarias": [
+  {"apoyos": {"0": [true, true, true], "3": [true, true, true]}, "avaluo": {"losa": {"espesor_mm": 120, "tipo": "maciza"}, "no_estructurales": {"altura_entre_pisos_m": 2.6, "modo": "minimos_alternativos", "ocupacion": "residencial.fachada_particiones_mamposteria"}, "uso": "residencial.cuartos_privados_y_corredores"}, "elementos": [{"A": 0.01, "E": 200000000.0, "I": 0.0001, "i": 0, "j": 1}, {"A": 0.01, "E": 200000000.0, "I": 0.0001, "i": 1, "j": 2}, {"A": 0.01, "E": 200000000.0, "I": 0.0001, "i": 3, "j": 2}], "nodos": [[0, 0], [0, 3], [6, 3], [6, 0]], "tributarias": [{"ancho_aferente_m": 4, "elemento": 1, "reparto": "una_direccion"}]},
+  {"apoyos": {"0": [true, true, true], "3": [true, true, true]}, "cargas": {"muerta_kn_m2": 5, "origen": "prueba", "viva_kn_m2": 2}, "elementos": [{"A": 0.01, "E": 200000000.0, "I": 0.0001, "i": 0, "j": 1}, {"A": 0.01, "E": 200000000.0, "I": 0.0001, "i": 1, "j": 2}, {"A": 0.01, "E": 200000000.0, "I": 0.0001, "i": 3, "j": 2}], "nodos": [[0, 0], [0, 3], [6, 3], [6, 0]], "tributarias": [{"ancho_aferente_m": 4, "elemento": 1, "reparto": "una_direccion"}]}
+],
+"/analisis/cross": [
+  {"apoyos": {"0": [true, true, false], "1": [false, true, false], "2": [false, true, false]}, "caso": {"nombre": "w", "uniformes": {"0": 10, "1": 10}}, "elementos": [{"A": 0.01, "E": 200000000.0, "I": 0.0001, "i": 0, "j": 1}, {"A": 0.01, "E": 200000000.0, "I": 0.0001, "i": 1, "j": 2}], "nodos": [[0, 0], [6, 0], [12, 0]]}
+],
+"/analisis/edificio-3d/espectral": [
+  {"deriva_con_I_unitario": false, "edificio": {"apoyos": {"0": [true, true, true, true, true, true], "1": [false, false, true, true, true, false], "2": [true, true, true, true, true, true], "3": [false, false, true, true, true, false], "4": [true, true, true, true, true, true], "5": [false, false, true, true, true, false], "6": [true, true, true, true, true, true], "7": [false, false, true, true, true, false]}, "elementos": [{"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 0, "j": 1}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 2, "j": 3}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 4, "j": 5}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 6, "j": 7}], "nodos": [[0.0, 0.0, 0.0], [0.0, 0.0, 3.0], [0.0, 4.0, 0.0], [0.0, 4.0, 3.0], [6.0, 0.0, 0.0], [6.0, 0.0, 3.0], [6.0, 4.0, 0.0], [6.0, 4.0, 3.0]], "pisos": [{"altura_entrepiso_m": 3.0, "carga_vertical_kn": 1000.0, "dim_x_m": 6.0, "dim_y_m": 4.0, "fs_x_kn": 100.0, "fs_y_kn": 100.0, "nodos": [1, 3, 5, 7], "nombre": "P1", "peso_sismico_kn": 1000.0, "x_cm": 3.0, "y_cm": 2.0}], "secciones_fisuradas": false, "sistema_deriva": "general"}, "otras_irregularidades": false, "peso_base_kn": 0.0, "sitio": {"aa": 0.15, "av": 0.2, "grupo_uso": "I", "perfil": "B", "sistema_periodo": "porticos_concreto"}, "torsion_accidental": false},
+  {"deriva_con_I_unitario": false, "edificio": {"apoyos": {"0": [true, true, true, true, true, true], "2": [true, true, true, true, true, true], "4": [true, true, true, true, true, true], "6": [true, true, true, true, true, true]}, "elementos": [{"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 0, "j": 1}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 2, "j": 3}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 4, "j": 5}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 6, "j": 7}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 1, "j": 3}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 5, "j": 7}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 1, "j": 5}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 3, "j": 7}], "nodos": [[0.0, 0.0, 0.0], [0.0, 0.0, 3.0], [0.0, 4.0, 0.0], [0.0, 4.0, 3.0], [6.0, 0.0, 0.0], [6.0, 0.0, 3.0], [6.0, 4.0, 0.0], [6.0, 4.0, 3.0]], "pisos": [{"altura_entrepiso_m": 3.0, "carga_vertical_kn": 1000.0, "dim_x_m": 6.0, "dim_y_m": 4.0, "fs_x_kn": 100.0, "fs_y_kn": 100.0, "nodos": [1, 3, 5, 7], "nombre": "P1", "peso_sismico_kn": 1000.0, "x_cm": 3.0, "y_cm": 2.0}], "secciones_fisuradas": false, "sistema_deriva": "general"}, "otras_irregularidades": false, "peso_base_kn": 0.0, "sitio": {"aa": 0.15, "av": 0.2, "grupo_uso": "I", "perfil": "B", "sistema_periodo": "porticos_concreto"}, "torsion_accidental": false},
+  {"deriva_con_I_unitario": false, "edificio": {"apoyos": {"0": [true, true, true, true, true, true], "1": [false, false, true, true, true, false], "2": [true, true, true, true, true, true], "3": [false, false, true, true, true, false], "4": [true, true, true, true, true, true], "5": [false, false, true, true, true, false], "6": [true, true, true, true, true, true], "7": [false, false, true, true, true, false]}, "elementos": [{"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 0, "j": 1}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 2, "j": 3}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 4, "j": 5}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 6, "j": 7}], "nodos": [[0.0, 0.0, 0.0], [0.0, 0.0, 3.0], [0.0, 4.0, 0.0], [0.0, 4.0, 3.0], [6.0, 0.0, 0.0], [6.0, 0.0, 3.0], [6.0, 4.0, 0.0], [6.0, 4.0, 3.0]], "pisos": [{"altura_entrepiso_m": 3.0, "carga_vertical_kn": 1000.0, "dim_x_m": 6.0, "dim_y_m": 4.0, "fs_x_kn": 100.0, "fs_y_kn": 100.0, "nodos": [1, 3, 5, 7], "nombre": "P1", "peso_sismico_kn": 1000.0, "x_cm": 3.0, "y_cm": 2.0}], "secciones_fisuradas": false, "sistema_deriva": "general"}, "otras_irregularidades": false, "peso_base_kn": 0.0, "sitio": {"aa": 0.15, "av": 0.2, "grupo_uso": "III", "perfil": "B", "sistema_periodo": "porticos_concreto"}, "torsion_accidental": false}
+],
+"/analisis/edificio-3d/fhe": [
+  {"apoyos": {"0": [true, true, true, true, true, true], "1": [false, false, true, true, true, false], "2": [true, true, true, true, true, true], "3": [false, false, true, true, true, false], "4": [true, true, true, true, true, true], "5": [false, false, true, true, true, false], "6": [true, true, true, true, true, true], "7": [false, false, true, true, true, false]}, "elementos": [{"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 0, "j": 1}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 2, "j": 3}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 4, "j": 5}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 6, "j": 7}], "nodos": [[0.0, 0.0, 0.0], [0.0, 0.0, 3.0], [0.0, 4.0, 0.0], [0.0, 4.0, 3.0], [6.0, 0.0, 0.0], [6.0, 0.0, 3.0], [6.0, 4.0, 0.0], [6.0, 4.0, 3.0]], "pisos": [{"altura_entrepiso_m": 3.0, "carga_vertical_kn": 1000.0, "dim_x_m": 6.0, "dim_y_m": 4.0, "fs_x_kn": 100.0, "fs_y_kn": 100.0, "nodos": [1, 3, 5, 7], "nombre": "P1", "peso_sismico_kn": 1000.0, "x_cm": 3.0, "y_cm": 2.0}], "secciones_fisuradas": false, "sistema_deriva": "general"},
+  {"apoyos": {"0": [true, true, true, true, true, true], "2": [true, true, true, true, true, true], "4": [true, true, true, true, true, true], "6": [true, true, true, true, true, true]}, "elementos": [{"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 0, "j": 1}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 2, "j": 3}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 4, "j": 5}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 6, "j": 7}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 1, "j": 3}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 5, "j": 7}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 1, "j": 5}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 3, "j": 7}], "nodos": [[0.0, 0.0, 0.0], [0.0, 0.0, 3.0], [0.0, 4.0, 0.0], [0.0, 4.0, 3.0], [6.0, 0.0, 0.0], [6.0, 0.0, 3.0], [6.0, 4.0, 0.0], [6.0, 4.0, 3.0]], "pisos": [{"altura_entrepiso_m": 3.0, "carga_vertical_kn": 1000.0, "dim_x_m": 6.0, "dim_y_m": 4.0, "fs_x_kn": 100.0, "fs_y_kn": 100.0, "nodos": [1, 3, 5, 7], "nombre": "P1", "peso_sismico_kn": 1000.0, "x_cm": 3.0, "y_cm": 2.0}], "secciones_fisuradas": false, "sistema_deriva": "general"},
+  {"apoyos": {"0": [true, true, true, true, true, true], "1": [false, false, true, true, true, false], "2": [true, true, true, true, true, true], "3": [false, false, true, true, true, false], "4": [true, true, true, true, true, true], "5": [false, false, true, true, true, false], "6": [true, true, true, true, true, true], "7": [false, false, true, true, true, false]}, "elementos": [{"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 0, "j": 1}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 2, "j": 3}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 4, "j": 5}, {"A": 0.16, "E": 25000000.0, "G": 10000000.0, "Iy": 0.002, "Iz": 0.002, "J": 0.003, "i": 6, "j": 7}], "nodos": [[0.0, 0.0, 0.0], [0.0, 0.0, 3.0], [0.0, 4.0, 0.0], [0.0, 4.0, 3.0], [6.0, 0.0, 0.0], [6.0, 0.0, 3.0], [6.0, 4.0, 0.0], [6.0, 4.0, 3.0]], "pisos": [{"altura_entrepiso_m": 3.0, "carga_vertical_kn": 1000.0, "dim_x_m": 6.0, "dim_y_m": 30.0, "fs_x_kn": 100.0, "fs_y_kn": 100.0, "nodos": [1, 3, 5, 7], "nombre": "P1", "peso_sismico_kn": 1000.0, "x_cm": 3.0, "y_cm": 2.0}], "secciones_fisuradas": false, "sistema_deriva": "general"}
+],
+"/analisis/lineas-influencia": [
+  {"apoyos": {"0": [true, true, false], "1": [false, true, false], "2": [false, true, false]}, "elementos": [{"A": 0.01, "E": 200000000.0, "I": 0.0001, "i": 0, "j": 1}, {"A": 0.01, "E": 200000000.0, "I": 0.0001, "i": 1, "j": 2}], "nodos": [[0, 0], [6, 0], [12, 0]], "respuestas": [{"gdl": "uy", "nudo": 1, "tipo": "reaccion"}]}
+],
+"/analisis/metodo-fuerzas": [
+  {"apoyos": {"0": [true, true, true], "1": [false, true, false]}, "caso": {"nombre": "w", "uniformes": {"0": 10}}, "elementos": [{"A": 0.01, "E": 200000000.0, "I": 0.0001, "i": 0, "j": 1}], "nodos": [[0, 0], [6, 0]], "redundantes": [{"gdl": "uy", "nudo": 1}]}
+],
+"/analisis/portico": [
+  {"apoyos": {"0": [true, true, false], "2": [false, true, false]}, "casos": [{"nombre": "D", "uniformes": {"0": 20.0, "1": 20.0}}], "elementos": [{"A": 0.12, "E": 22000000.0, "I": 0.0016, "i": 0, "j": 1}, {"A": 0.12, "E": 22000000.0, "I": 0.0016, "i": 1, "j": 2}], "nodos": [[0, 0], [3, 0], [6, 0]]}
+],
+"/analisis/r-piso": [
+  {"altura_entrepiso_m": 3.0, "espesor_losa_m": 0.1, "factor_rigidez_losa": 0.5, "fc_mpa": 28.0, "irregularidades_planta": ["1aP"], "largo_x_m": 18.0, "largo_y_m": 6.0, "muros": [{"direccion": "x", "espesor_m": 0.2, "longitud_m": 6.0, "posicion_m": 0.0}, {"direccion": "x", "espesor_m": 0.2, "longitud_m": 6.0, "posicion_m": 6.0}], "n_pisos": 3},
+  {"altura_entrepiso_m": 3.0, "espesor_losa_m": 0.1, "factor_rigidez_losa": 0.5, "fc_mpa": 28.0, "irregularidades_planta": [], "largo_x_m": 18.0, "largo_y_m": 6.0, "muros": [{"direccion": "x", "espesor_m": 0.2, "longitud_m": 6.0, "posicion_m": 0.0}, {"direccion": "x", "espesor_m": 0.2, "longitud_m": 6.0, "posicion_m": 6.0}], "n_pisos": 3}
+],
+"/analisis/trabajo-virtual": [
+  {"apoyos": {"0": [true, true, true]}, "caso": {"nodales": {"1": [0, -10, 0]}, "nombre": "P"}, "elementos": [{"A": 0.01, "E": 200000000.0, "I": 0.0001, "i": 0, "j": 1}], "nodos": [[0, 0], [4, 0]], "objetivo": {"gdl": "uy", "nudo": 1}}
+],
+"/apu/calculate-dinamico": [
+  {"altura_m": 0.5, "base_m": 0.3, "estribos": {"diametro_pulg": "3", "espaciamiento_m": 0.15}, "longitud_m": 5.0, "refuerzo_longitudinal": {"diametro_pulg": "5", "numero_barras": 6}, "tipo": "viga"}
+],
+"/aquai/caudales": [
+  {"altura_msnm": 500.0, "poblacion_diseno": 5000}
+],
+"/aquai/hidraulica": [
+  {"caudal_ls": 10.0, "cota_inicio_m": 100.0, "cota_nodo_salida_m": 70.0, "diametro_mm": 160.0, "longitud_m": 500.0, "material": "PVC", "poblacion_diseno_hab": 5000}
+],
+"/aquai/hidraulica/ariete": [
+  {"altitud_msnm": 100.0, "caudal_ls": 30.0, "diametro_interno_mm": 200.0, "espesor_pared_mm": 10.0, "longitud_m": 1000.0, "material": "PVC", "presion_estatica_m": 40.0, "velocidad_cierre_s": 5.0}
+],
+"/aquai/hidraulica/bombeo": [
+  {"altitud_msnm": 100.0, "altura_eje_sobre_agua_min_m": 1.0, "altura_geometrica_m": 25.0, "caudal_diseno_ls": 30.0, "diametro_descarga_mm": 200.0, "diametro_succion_mm": 250.0, "longitud_descarga_m": 300.0, "longitud_succion_m": 5.0, "npshr_fabricante_m": 3.0, "suma_k_succion": 1.0, "temperatura_agua_c": 25.0}
+],
+"/aquai/hidraulica/manning": [
+  {"caudal_diseno_ls": 20.0, "material": "PVC", "pendiente_m_m": 0.01, "pendiente_terreno_m_m": 0.01},
+  {"caudal_diseno_ls": 200.0, "material": "PVC", "pendiente_m_m": 0.3, "pendiente_terreno_m_m": 0.32}
+],
+"/aquai/hidrologia": [
+  {"area_cuenca_ha": 50.0, "coeficiente_escorrentia": 0.6, "curva_idf": {"c1": 1000.0, "c2": 0.8, "duracion_max_min": 120.0, "duracion_min_min": 5.0, "estacion": "prueba", "fuente": "caso de prueba", "metodo_ajuste": "Gumbel", "periodo_datos": "1990-2020", "periodo_retorno_anos": 10, "x0": 10.0}, "longitud_cauce_m": 1000.0, "pendiente_media": 0.02, "periodo_retorno": 10}
+],
+"/aquai/hidrologia/caudal-regional": [
+  {"area_km2": 100, "periodo_retorno_anios": 10, "region": "Andina"}
+],
+"/aquai/poblacion": [
+  {"anio_censo": 2018, "anio_diseno": 2050, "nivel_complejidad": "medio", "poblacion_censal": 5000, "tasa_crecimiento": 0.015},
+  {"anio_censo": 2018, "anio_diseno": 2050, "nivel_complejidad": "medio", "poblacion_censal": 5000, "tasa_crecimiento": null}
+],
+"/aquai/reporte/memoria": [
+  {"ingeniero": {"nombre": "<img src=\"http://127.0.0.1:9/x.png\"/> Soledad & cía"}, "meta": {"municipio": "<img src=\"http://127.0.0.1:9/x.png\"/> Soledad & cía"}, "modulos": {"caudales": {"altura_msnm": 50, "poblacion_diseno": 13784}}}
+],
+"/aquai/saneamiento/lagunas": [
+  {"alta_turbulencia_atmosferica": false, "area_disponible_m2": null, "borde_libre_m": 0.4, "caudal_medio_m3_dia": 1000.0, "coliformes_afluente_nmp_100ml": 10000000.0, "coliformes_objetivo_nmp_100ml": 1000.0, "cuerpo_receptor": "rio", "dbo5_afluente_mg_l": 300.0, "incluir_anaerobia": true, "poblacion_equivalente": 5000, "profundidad_anaerobia_m": 3.0, "profundidad_facultativa_m": 1.5, "profundidad_maduracion_m": 1.0, "tasa_acumulacion_lodos_m3_hab_ano": 0.04, "temperatura_agua_c": 25.0}
+],
+"/aquai/saneamiento/ptap": [
+  {"caudal_diseno_ls": 32.5, "coagulante": "alumbre", "color_crudo_uc": 15, "nivel_complejidad": "medio_alto", "ph_crudo": 7.0, "temperatura_c": 27, "turbidez_cruda_ntu": 80},
+  {"caudal_diseno_ls": 32.5, "coagulante": "alumbre", "color_crudo_uc": 15, "nivel_complejidad": "medio_alto", "ph_crudo": 5.5, "temperatura_c": 27, "turbidez_cruda_ntu": 400},
+  {"caudal_diseno_ls": 32.5, "coagulante": "alumbre", "color_crudo_uc": 60, "nivel_complejidad": "medio_alto", "ph_crudo": 7.0, "temperatura_c": 27, "turbidez_cruda_ntu": 80}
+],
+"/aquai/saneamiento/ptar": [
+  {"caudal_acueducto_ls": 50.0, "dbo5_cruda_mg_l": 250.0, "factor_retorno": 0.8, "nivel_complejidad": "alto", "poblacion_diseno": 5000, "tecnologia": "lodos_activados", "temperatura_agua_c": 24.0, "tipo_cuerpo_receptor": "rio"},
+  {"caudal_acueducto_ls": 50.0, "dbo5_cruda_mg_l": 250.0, "factor_retorno": 0.8, "poblacion_diseno": 5000, "profundidad_laguna_m": 2.0, "tecnologia": "laguna_facultativa", "temperatura_agua_c": 25.0, "tipo_cuerpo_receptor": "rio"}
+],
+"/aquai/sui/reporte": [
+  {"departamento": "Prueba", "irca_promedio": 2.0, "muestras_no_conformes": 0, "muestras_tomadas": 10, "municipio": "Prueba", "nit_prestador": "900000000-1", "periodo": "2026-01", "recaudo_total_cop": 5000000.0, "servicio": "acueducto", "suscriptores_por_estrato": {"3": 100}, "suscriptores_totales": 100, "tarifa_cargo_consumo_basico_estrato3": 2000.0, "tarifa_cargo_fijo_estrato3": 8000.0, "volumen_facturado_m3": 1500.0, "volumen_producido_m3": 2000.0}
+],
+"/aquai/tarifas/calcular": [
+  {"clima": "calido", "costo_medio_administracion_cma": 6000.0, "costo_medio_inversion_cmi": 800.0, "costo_medio_operacion_cmo": 700.0, "tipo_prestador": "pequeno"}
+],
+"/aquai/verificar/res0330": [
+  {"desnivel_caida_m": 1.0, "diametro_entrada_mm": 300.0, "reduccion_pico_suds_pct": 30.0, "suds_viable": true}
+],
+"/cargas/avaluo": [
+  {"cubierta": {"tipo": "azotea_o_terraza", "usos_resto_edificacion": ["oficinas.oficinas"]}, "elementos": [{"componente": "relleno.concreto_piedra", "espesor_mm": 40}, {"carga_kn_m2": 0.4, "descripcion": "Fachada flotante", "fuente": "caso de prueba"}], "equipos_fijos": [{"carga_kn_m2": 0.5, "descripcion": "Tanque", "fuente": "caso de prueba"}], "losa": {"aligerante_kn_m2": 0.3, "alto_nervio_mm": 300, "ancho_nervio_mm": 100, "direcciones": 1, "fuente_aligerante": "catálogo (caso de prueba)", "loseta_superior_mm": 50, "separacion_nervios_mm": 600, "tipo": "aligerada"}, "no_estructurales": {"area_planta_m2": 100, "modo": "detallado", "verticales": [{"altura_m": 2.4, "componente": "muro.bloque_arcilla_panetado_ambas_caras", "espesor_mm": 150, "longitud_m": 30}]}, "pisos_edificio": 8, "reduccion": {"area_influencia_m2": 144, "pisos_soportados": 1}, "uso": "oficinas.oficinas"},
+  {"losa": {"espesor_mm": 120, "tipo": "maciza"}, "no_estructurales": {"altura_entre_pisos_m": 2.6, "modo": "minimos_alternativos", "ocupacion": "residencial.fachada_particiones_mamposteria"}, "uso": "residencial.cuartos_privados_y_corredores"},
+  {"losa": {"fuente": "caso de prueba", "peso_kn_m2": 15, "tipo": "declarada"}, "pisos_edificio": 3, "reduccion": {"area_influencia_m2": 20, "pisos_soportados": 1}, "uso": "residencial.cuartos_privados_y_corredores"}
+],
+"/concreto/columna": [
+  {"b_mm": 450, "beta_dns": 0.7, "combinaciones": [{"con_sismo": false, "m_gravedad_inf_kn_m": -30, "m_gravedad_sup_kn_m": 40, "pu_kn": 900}, {"con_sismo": true, "m_gravedad_inf_kn_m": -20, "m_gravedad_sup_kn_m": 25, "m_sismo_inf_kn_m": -120, "m_sismo_sup_kn_m": 110, "pu_kn": 700}], "delta_s": 1.0, "h_mm": 450, "k": 1.0, "luz_libre_m": 2.6, "materiales": {"fc_mpa": 21.0, "fy_mpa": 420.0, "fyt_mpa": 420.0}, "nivel": "DES", "nudo": {"interior": true, "pu_columna_superior_kn": [400.0], "suma_mnb_kn_m": 200}, "recubrimiento_mm": 40, "v_max_kn": 80, "v_sismo_kn": 60},
+  {"b_mm": 200, "beta_dns": 0.7, "combinaciones": [{"con_sismo": false, "m_gravedad_inf_kn_m": -30, "m_gravedad_sup_kn_m": 40, "pu_kn": 900}, {"con_sismo": true, "m_gravedad_inf_kn_m": -20, "m_gravedad_sup_kn_m": 25, "m_sismo_inf_kn_m": -120, "m_sismo_sup_kn_m": 110, "pu_kn": 700}], "delta_s": 1.0, "h_mm": 200, "k": 3.0, "luz_libre_m": 20, "materiales": {"fc_mpa": 21.0, "fy_mpa": 420.0, "fyt_mpa": 420.0}, "nivel": "DMI", "recubrimiento_mm": 40, "v_max_kn": 80, "v_sismo_kn": 60},
+  {"b_mm": 450, "beta_dns": 0.7, "combinaciones": [{"con_sismo": false, "m_gravedad_inf_kn_m": -30, "m_gravedad_sup_kn_m": 40, "pu_kn": 900}, {"con_sismo": true, "m_gravedad_inf_kn_m": -20, "m_gravedad_sup_kn_m": 25, "m_sismo_inf_kn_m": -120, "m_sismo_sup_kn_m": 110, "pu_kn": 700}], "delta_s": 1.0, "h_mm": 450, "k": 1.0, "luz_libre_m": 2.6, "materiales": {"fc_mpa": 21.0, "fy_mpa": 420.0, "fyt_mpa": 420.0}, "nivel": "DMI", "recubrimiento_mm": 40, "v_max_kn": 80, "v_sismo_kn": 60},
+  {"b_mm": 450, "beta_dns": 0.7, "combinaciones": [{"con_sismo": false, "m_gravedad_inf_kn_m": 165, "m_gravedad_sup_kn_m": 170, "pu_kn": 1700}, {"con_sismo": true, "m_gravedad_inf_kn_m": -20, "m_gravedad_sup_kn_m": 25, "m_sismo_inf_kn_m": -120, "m_sismo_sup_kn_m": 110, "pu_kn": 700}], "delta_s": 1.0, "h_mm": 450, "k": 1.0, "luz_libre_m": 3.6, "materiales": {"fc_mpa": 21.0, "fy_mpa": 420.0, "fyt_mpa": 420.0}, "nivel": "DES", "nudo": {"interior": true, "pu_columna_superior_kn": [400.0], "suma_mnb_kn_m": 200}, "recubrimiento_mm": 40, "v_max_kn": 80, "v_sismo_kn": 60},
+  {"b_mm": 450, "beta_dns": 0.7, "combinaciones": [{"con_sismo": false, "m_gravedad_inf_kn_m": -30, "m_gravedad_sup_kn_m": 40, "pu_kn": 50}, {"con_sismo": true, "m_gravedad_inf_kn_m": -20, "m_gravedad_sup_kn_m": 25, "m_sismo_inf_kn_m": -120, "m_sismo_sup_kn_m": 110, "pu_kn": 120}], "delta_s": 1.0, "h_mm": 450, "k": 1.0, "luz_libre_m": 2.6, "materiales": {"fc_mpa": 21.0, "fy_mpa": 420.0, "fyt_mpa": 420.0}, "nivel": "DES", "nudo": {"interior": true, "suma_mnb_kn_m": 200}, "recubrimiento_mm": 40, "v_max_kn": 170, "v_sismo_kn": 150}
+],
+"/concreto/columna-biaxial": [
+  {"b_mm": 400, "barra": "11", "barras_cara_b": 3, "barras_cara_h": 4, "combinaciones": [{"mux_kn_m": 180, "muy_kn_m": 90, "pu_kn": 1500}, {"mux_kn_m": 0, "muy_kn_m": 0, "pu_kn": 50000}], "estribo": "4", "fc_mpa": 28, "fy_mpa": 420, "h_mm": 600},
+  {"b_mm": 400, "barra": "7", "barras_cara_b": 3, "barras_cara_h": 4, "combinaciones": [{"mux_kn_m": 180, "muy_kn_m": 90, "pu_kn": 1500}, {"mux_kn_m": 0, "muy_kn_m": 0, "pu_kn": 50000}], "comparar_bresler": true, "fc_mpa": 28, "fy_mpa": 420, "h_mm": 600}
+],
+"/concreto/despiece": [
+  {"barras": [{"barra": "5", "cantidad": 2, "largo_m": 15.0}, {"barra": "5", "cantidad": 2, "largo_m": 15.0, "superior": true}], "fc_mpa": 28, "fy_mpa": 420, "longitudes_comerciales_m": [12.0]},
+  {"barras": [{"barra": "5", "largo_m": 3.0}, {"barra": "5", "largo_m": 2.4}, {"barra": "5", "largo_m": 2.4}, {"barra": "5", "largo_m": 1.8}, {"barra": "5", "largo_m": 1.2}, {"barra": "5", "largo_m": 1.2}], "longitudes_comerciales_m": [6.0], "precio_acero_cop_kg": 4000}
+],
+"/concreto/excavacion-vecinos": [
+  {"clase_suelo": "arena", "columnas_m": [5, 10, 15], "d_cercano_m": 5, "d_lejano_m": 15, "profundidad_m": 10}
+],
+"/concreto/figuras-acero": [
+  {"barra": "5", "fc_mpa": 21, "gancho": {"angulo_deg": 90, "extension_mm": 200}, "traslapo": {"longitud_mm": 1000}}
+],
+"/concreto/losa-dos-direcciones": [
+  {"carga_muerta_adicional_kn_m2": 1.5, "carga_viva_kn_m2": 1.8, "columna_c1_mm": 400, "columna_c2_mm": 400, "fc_mpa": 21, "fy_mpa": 420, "luces_x_m": [6, 6], "luces_y_m": [6, 6, 6]},
+  {"carga_muerta_adicional_kn_m2": 1.5, "carga_viva_kn_m2": 1.8, "columna_c1_mm": 400, "columna_c2_mm": 400, "fc_mpa": 21, "fy_mpa": 420, "luces_x_m": [6, 6, 6], "luces_y_m": [6, 6, 6]}
+],
+"/concreto/losa-una-direccion": [
+  {"apoyo_extremo": "simple", "carga_muerta_adicional_kn_m2": 1.5, "carga_viva_kn_m2": 1.8, "fc_mpa": 21, "fy_mpa": 420, "luces_libres_m": [3.0]}
+],
+"/concreto/muro-contencion": [{"altura_pantalla_m": 3.0, "tipologia": "estandar", "gamma_relleno_kn_m3": 18.0, "phi_relleno_deg": 30.0, "beta_deg": 0.0, "sobrecarga_kpa": 10.0, "phi_apoyo_deg": 28.0, "q_adm_kpa": 150.0, "a_max_g": 0.15, "fc_mpa": 28.0, "fy_mpa": 420.0}, {"altura_pantalla_m": 3.0, "tipologia": "dentellon", "gamma_relleno_kn_m3": 18.0, "phi_relleno_deg": 30.0, "beta_deg": 0.0, "sobrecarga_kpa": 10.0, "phi_apoyo_deg": 28.0, "q_adm_kpa": 150.0, "a_max_g": null, "fc_mpa": 28.0, "fy_mpa": 420.0}],
+"/concreto/pantalla-multinivel": [
+  {"altura_m": 6, "anclajes": [{"aps_mm2": 560, "bulbo_m": 8, "d_perforacion_mm": 150, "d_tendon_mm": 30, "fpu_mpa": 1860, "fraccion_tensor": 0.6, "fs_bulbo": 2.0, "inclinacion_deg": 15, "nivel": 1, "separacion_m": 2.0, "tau_lechada_terreno_kpa": 150, "tau_tendon_lechada_kpa": 2000}], "envolvente": {"tipo": "arena"}, "estratos": [{"c_kpa": 0, "espesor_m": 20, "gamma_kn_m3": 18, "phi_deg": 30}], "etapas": {"factor_longitud": 1.0, "factorizar": "kp", "fs_pasivo": 1.0, "sobreexcavacion_m": 0.5}, "niveles_apoyo_m": [1.5, 4.0]},
+  {"altura_m": 8, "envolvente": {"m": 1.0, "tipo": "arcilla_blanda"}, "estratos": [{"c_kpa": 20, "espesor_m": 20, "gamma_kn_m3": 17, "phi_deg": 0}], "niveles_apoyo_m": [1, 4]},
+  {"altura_m": 6, "anclajes": [{"aps_mm2": 560, "bulbo_m": 8, "d_perforacion_mm": 150, "d_tendon_mm": 30, "fpu_mpa": 1860, "fraccion_tensor": 0.6, "fs_bulbo": 2.0, "inclinacion_deg": 15, "nivel": 1, "separacion_m": 2.0, "tau_lechada_terreno_kpa": 150, "tau_tendon_lechada_kpa": 2000}], "envolvente": {"tipo": "arena"}, "estratos": [{"c_kpa": 0, "espesor_m": 3, "gamma_kn_m3": 18, "phi_deg": 30}, {"c_kpa": 0, "espesor_m": 20, "gamma_kn_m3": 18, "phi_deg": 34}], "etapas": {"factor_longitud": 1.0, "factorizar": "kp", "fs_pasivo": 1.5, "sobreexcavacion_m": 0.5}, "niveles_apoyo_m": [1.5, 4.0]}
+],
+"/concreto/pedestal": [
+  {"altura_libre_mm": 600, "fc_mpa": 21, "h_zapata_mm": 500, "lado_mm": 300, "pu_kn": 2000},
+  {"altura_libre_mm": 600, "fc_mpa": 28, "h_zapata_mm": 600, "lado_mm": 500, "pu_kn": 2000}
+],
+"/concreto/tablestaca": [
+  {"altura_m": 4, "estratos": [{"c_kpa": 30, "espesor_m": 20, "gamma_kn_m3": 17, "gamma_sat_kn_m3": 19, "phi_deg": 0}], "factor_longitud": 1.2, "factorizar": "resistencia", "falla_fondo": {"ancho_m": 10, "su_kpa": 30}, "fs_pasivo": 1.5, "prof_apoyo_m": 0.5, "tipo": "un_apoyo"},
+  {"altura_m": 3, "estratos": [{"c_kpa": 0, "espesor_m": 20, "gamma_kn_m3": 18, "phi_deg": 30}], "factor_longitud": 1.0, "factorizar": "kp", "fs_pasivo": 1.0, "seccion": {"fy_mpa": 250, "material": "acero"}, "tipo": "voladizo"},
+  {"altura_m": 4, "estratos": [{"c_kpa": 0, "espesor_m": 20, "gamma_kn_m3": 18, "gamma_sat_kn_m3": 20, "phi_deg": 30}], "factor_longitud": 1.0, "factorizar": "kp", "fs_pasivo": 1.0, "nf_activo_m": 1.0, "nf_pasivo_m": 4.0, "tipo": "voladizo"},
+  {"altura_m": 3, "estratos": [{"c_kpa": 0, "espesor_m": 2, "gamma_kn_m3": 18, "phi_deg": 30}, {"c_kpa": 0, "espesor_m": 20, "gamma_kn_m3": 18, "phi_deg": 34}], "factor_longitud": 1.0, "factorizar": "kp", "fs_pasivo": 1.0, "seccion": {"fy_mpa": 250, "material": "acero"}, "tipo": "voladizo"}
+],
+"/concreto/talud": [
+  {"altura_m": 5.0, "angulo_deg": 45.0, "c_kpa": 15.0, "estado": "diseno", "gamma_kn_m3": 18.0, "kh": 0.0, "phi_deg": 28.0, "prof_freatico_m": null, "sobrecarga_kpa": 0.0}
+],
+"/concreto/transporte-acero": [
+  {"barra": "4", "km_ida_vuelta": 20, "piezas_m": [3.0], "vehiculo": {"capacidad_kg": 500, "largo_carga_m": 2.0, "nombre": "camioneta", "rendimiento_km_gal": 25}},
+  {"barra": "4", "km_ida_vuelta": 20, "piezas_m": [1.85, 1.85, 1.85, 1.85, 1.85, 1.85, 1.85, 1.85, 1.85, 1.85], "vehiculo": {"capacidad_kg": 500, "largo_carga_m": 2.0, "nombre": "camioneta", "rendimiento_km_gal": 25}}
+],
+"/concreto/viga": [
+  {"b_mm": 300, "columna_c1_mm": 500, "columna_c2_mm": 500, "demanda": {"luz_libre_m": 5.6, "m_neg_apoyo_kn_m": 120, "m_pos_apoyo_kn_m": 70, "m_pos_vano_kn_m": 90, "v_centro_kn": 80, "v_gravedad_kn": 110, "v_max_kn": 110, "w_gravedad_kn_m": 36}, "h_mm": 500, "materiales": {"fc_mpa": 21.0, "fy_mpa": 420.0, "fyt_mpa": 420.0}, "nivel": "DES", "recubrimiento_mm": 40}
+],
+"/concreto/zapata": [
+  {"P_serv": 800.0, "P_u": 1100.0, "asentamiento_max_mm": 25.0, "c1_mm": 400, "c2_mm": 400, "fc_mpa": 21.0, "fy_mpa": 420.0, "ks_kn_m3": null, "peso_unitario_relleno_kn_m3": 17.0, "profundidad_desplante_m": 1.5, "q_adm_kpa": 200.0},
+  {"P_serv": 800.0, "P_u": 1100.0, "asentamiento_max_mm": 25.0, "c1_mm": 400, "c2_mm": 400, "fc_mpa": 21.0, "fy_mpa": 420.0, "ks_kn_m3": 8000.0, "peso_unitario_relleno_kn_m3": 17.0, "profundidad_desplante_m": 1.5, "q_adm_kpa": 200.0}
+],
+"/deform": [
+  {"cargas": [{"magnitud": 10.0, "posicion": 0.5, "tipo": "puntual"}], "clase": "viga", "longitud": 6.0, "run_montecarlo": false}
+],
+"/dinamica/armonica": [
+  {"amplitud_fuerza_n": 1000, "excitacion": "fuerza", "frecuencia_excitacion_rad_s": 10, "sistema": {"masa_kg": 1000, "razon_amortiguamiento": 0.05, "rigidez_n_m": 100000.0}}
+],
+"/dinamica/carga-general": [
+  {"amplitud_n": 1000, "duracion_s": 0.6283185307179586, "puntos": 201, "sistema": {"masa_kg": 1000, "razon_amortiguamiento": 0, "rigidez_n_m": 100000.0}, "tipo": "escalon"}
+],
+"/dinamica/edificio-cortante": [
+  {"masas_kg": [1000, 1000], "nsr10": {"aa": 0.1, "av": 0.1, "coef_importancia": 1.0, "fa": 1.6, "fv": 2.4}, "razon_amortiguamiento": 0.05, "rigideces_n_m": [100000.0, 100000.0]}
+],
+"/dinamica/elastoplastico": [
+  {"acelerograma": {"fuente": "registro sintético de prueba", "paso_s": 0.001, "unidad": "m/s2", "valores": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}, "factor_reduccion": 1.5, "resistencia": "factor_reduccion", "rigidez_post_fluencia_relativa": 0, "sistema": {"masa_kg": 1000, "razon_amortiguamiento": 0, "rigidez_n_m": 100000.0}}
+],
+"/dinamica/espectro": [
+  {"acelerograma": {"fuente": "registro sintético de prueba", "paso_s": 0.01, "unidad": "g", "valores": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]}, "periodos_s": [0.2, 0.5, 1.0], "razon_amortiguamiento": 0}
+],
+"/dinamica/integracion": [
+  {"carga_tabulada": [{"p_n": 1000, "t_s": 0}, {"p_n": 1000, "t_s": 5}], "desplazamiento_inicial_m": 0, "duracion_s": 0.6283185307179586, "excitacion": "fuerza", "metodo": "newmark_promedio", "paso_s": 0.006283185307179587, "sistema": {"masa_kg": 1000, "razon_amortiguamiento": 0, "rigidez_n_m": 100000.0}, "velocidad_inicial_m_s": 0}
+],
+"/dinamica/vibracion-libre": [
+  {"desplazamiento_inicial_m": 0.01, "duracion_s": 1, "puntos": 101, "sistema": {"masa_kg": 1000, "razon_amortiguamiento": 0.05, "rigidez_n_m": 100000.0}, "velocidad_inicial_m_s": 0}
+],
+"/escombros/estrategia": [
+  {"coeficientes": [{"fraccion_acero": 0.05, "fraccion_petreo": 0.8, "fraccion_resto": 0.15, "fuente": "prueba", "m3_por_m2": 0.8, "t_por_m2": 1.2, "tipologia": "t"}], "costos": {"costo_celda_asbesto_t": 1000000.0, "costo_demolicion_m2": 50000.0, "costo_transporte_tkm": 1000.0, "factor_ruta": 1.3, "precio_chatarra_t": 800000.0, "sobrecosto_selectiva_m2": 10000.0}, "edificaciones": [{"area_m2": 100.0, "id": "e1", "tipologia": "t", "x_km": 0.0, "y_km": 0.0, "zona": "z"}], "escombreras": [{"costo_disposicion_t": 20000.0, "id": "b1", "x_km": 10.0, "y_km": 0.0}], "plantas": [{"capacidad_t": 1000.0, "costo_fijo": 1000000.0, "costo_proceso_t": 10000.0, "id": "p1", "rendimiento": 0.8, "valor_agregado_t": 30000.0, "x_km": 5.0, "y_km": 0.0}]},
+  {"coeficientes": [{"fraccion_acero": 0.05, "fraccion_petreo": 0.8, "fraccion_resto": 0.15, "fuente": "prueba", "m3_por_m2": 0.8, "t_por_m2": 1.2, "tipologia": "t"}], "costos": {"costo_celda_asbesto_t": 1000000.0, "costo_demolicion_m2": 50000.0, "costo_transporte_tkm": 1000.0, "factor_ruta": 1.3, "kg_fibrocemento_m2": 15.0, "precio_chatarra_t": 800000.0, "sobrecosto_selectiva_m2": 10000.0}, "edificaciones": [{"area_m2": 100.0, "fibrocemento_m2": 50.0, "id": "e1", "tipologia": "t", "x_km": 0.0, "y_km": 0.0, "zona": "z"}], "escombreras": [{"costo_disposicion_t": 20000.0, "id": "b1", "x_km": 10.0, "y_km": 0.0}], "plantas": [{"capacidad_t": 1000.0, "costo_fijo": 1000000.0, "costo_proceso_t": 10000.0, "id": "p1", "rendimiento": 0.8, "valor_agregado_t": 30000.0, "x_km": 5.0, "y_km": 0.0}]}
+],
+"/estatica/armadura": [
+  {"apoyos": [{"nudo": 0, "tipo": "articulacion"}, {"angulo_grados": 90, "nudo": 1, "tipo": "rodillo"}], "barras": [{"i": 0, "j": 1}, {"i": 0, "j": 2}], "cargas": [{"fx_kn": 0, "fy_kn": -10, "nudo": 2}], "nudos": [{"x": 0, "y": 0}, {"x": 4, "y": 0}, {"x": 2, "y": 2}]},
+  {"apoyos": [{"nudo": 0, "tipo": "articulacion"}, {"angulo_grados": 90, "nudo": 1, "tipo": "rodillo"}], "barras": [{"i": 0, "j": 1}, {"i": 0, "j": 2}, {"i": 1, "j": 2}], "cargas": [{"fx_kn": 0, "fy_kn": -10, "nudo": 2}], "nudos": [{"x": 0, "y": 0}, {"x": 4, "y": 0}, {"x": 2, "y": 2}]}
+],
+"/estatica/armadura-espacial": [
+  {"apoyos": [{"nudo": 0, "tipo": "rotula"}, {"nudo": 1, "tipo": "rotula"}, {"nudo": 2, "tipo": "rotula"}], "barras": [{"i": 0, "j": 3}, {"i": 1, "j": 3}, {"i": 2, "j": 3}], "cargas": [{"fx_kn": 0, "fy_kn": 0, "fz_kn": -12, "nudo": 3}], "nudos": [{"x": 3.0, "y": 0.0, "z": 0}, {"x": -1.4999999999999993, "y": 2.598076211353316, "z": 0}, {"x": -1.5000000000000013, "y": -2.5980762113533156, "z": 0}, {"x": 0, "y": 0, "z": 4}]}
+],
+"/estatica/cable": [
+  {"apoyo_a": {"x": 0, "y": 0}, "apoyo_b": {"x": 100, "y": 0}, "flecha_m": 10, "modo": "parabolico", "w_kn_m": 20},
+  {"apoyo_a": {"x": 0, "y": 0}, "apoyo_b": {"x": 100, "y": 30}, "longitud_m": 130, "modo": "catenaria", "w0_kn_m": 1.5}
+],
+"/estatica/cuerpo-3d": [
+  {"apoyos": [{"id": "E", "punto": {"x": 0, "y": 0, "z": 0}, "tipo": "empotramiento"}], "fuerzas": [{"fuerza_kn": {"x": 0, "y": 0, "z": -10}, "punto": {"x": 2, "y": 1, "z": 0}}]},
+  {"apoyos": [{"id": "E", "punto": {"x": 0, "y": 0, "z": 0.5}, "tipo": "empotramiento"}], "fuerzas": [{"fuerza_kn": {"x": 5, "y": 0, "z": -10}, "punto": {"x": 2, "y": 1, "z": 1}}]}
+],
+"/geometria/angulo": [
+  {"angulo": {"forma": "decimal", "grados": 45.5}, "referencia": "azimut"},
+  {"angulo": {"forma": "gms", "grados": 30, "minutos": 22, "segundos": 12, "negativo": false}, "referencia": "ninguna"},
+  {"angulo": {"forma": "radianes", "radianes": 1.2}, "referencia": "x_antihorario"},
+  {"angulo": {"forma": "centesimal", "gon": 50}, "referencia": "ninguna"},
+  {"angulo": {"forma": "rumbo", "desde": "N", "grados": 30, "minutos": 22, "segundos": 12, "hacia": "E"}}
+],
+"/geometria/triangulo": [
+  {"datos": {"caso": "LLL", "a_m": 6, "b_m": 7, "c_m": 8, "incertidumbre_lado_m": 0.01}},
+  {"datos": {"caso": "LAL", "a_m": 6, "b_m": 7, "C_grados": 50, "incertidumbre_lado_m": 0.01, "incertidumbre_angulo_grados": 0.01}},
+  {"datos": {"caso": "ALA", "A_grados": 50, "B_grados": 60, "c_m": 8, "incertidumbre_lado_m": 0.01, "incertidumbre_angulo_grados": 0.01}},
+  {"datos": {"caso": "AAL", "A_grados": 50, "B_grados": 60, "a_m": 8, "incertidumbre_lado_m": 0.01, "incertidumbre_angulo_grados": 0.01}},
+  {"datos": {"caso": "LLA", "a_m": 6, "b_m": 10, "A_grados": 30, "incertidumbre_lado_m": 0.01, "incertidumbre_angulo_grados": 0.01}}
+],
+"/geometria/semejanza": [
+  {"a_m": 6, "b_m": 7, "c_m": 8, "lado_conocido": "b", "valor_conocido_m": 3}
+],
+"/geometria/componentes": [
+  {"magnitud": 13, "direccion": "normal_al_plano", "plano": {"modo": "pendiente", "horizontal": 12, "vertical": 5}},
+  {"magnitud": 13, "direccion": "vertical", "plano": {"modo": "angulo", "grados": 30}}
+],
+"/estatica/cuerpos-rigidos": [
+  {"apoyos": [{"cuerpo": "AB", "id": "A", "punto": {"x": 0, "y": 0}, "tipo": "empotramiento"}, {"cuerpo": "AB", "id": "B", "punto": {"x": 6, "y": 0}, "tipo": "empotramiento"}], "cuerpos": [{"id": "AB", "puntos": [{"x": 0, "y": 0}, {"x": 6, "y": 0}]}], "distribuidas": [{"angulo_grados": -90, "cuerpo": "AB", "desde": {"x": 0, "y": 0}, "hasta": {"x": 6, "y": 0}, "q_fin_kn_m": 10, "q_inicio_kn_m": 10}]},
+  {"apoyos": [{"cuerpo": "AB", "id": "A", "punto": {"x": 0, "y": 0}, "tipo": "articulacion"}, {"angulo_grados": 90, "cuerpo": "AB", "id": "B", "punto": {"x": 6, "y": 0}, "tipo": "rodillo"}], "cuerpos": [{"id": "AB", "puntos": [{"x": 0, "y": 0}, {"x": 6, "y": 0}]}], "distribuidas": [{"angulo_grados": -90, "cuerpo": "AB", "desde": {"x": 0, "y": 0}, "hasta": {"x": 6, "y": 0}, "q_fin_kn_m": 10, "q_inicio_kn_m": 10}]}
+],
+"/estatica/friccion": [
+  {"altura_fuerza_m": 1.5, "altura_m": 2, "angulo_plano_grados": 0, "base_m": 1, "modo": "bloque", "mu_estatico": 0.4, "peso_kn": 10},
+  {"angulo_cuna_grados": 10, "modo": "cuna", "mu_cuna_bloque": 0, "mu_pared": 0, "mu_piso": 0, "peso_bloque_kn": 10, "peso_cuna_kn": 0},
+  {"angulo_contacto_grados": 180, "modo": "banda", "mu_estatico": 0.3, "tension_floja_kn": 1},
+  {"altura_fuerza_m": 1.5, "altura_m": 2, "angulo_plano_grados": 10, "base_m": 1, "modo": "bloque", "mu_estatico": 0.4, "peso_kn": 10}
+],
+"/estatica/seccion": [
+  {"partes": [{"b_m": 0.3, "centro": {"x": 0, "y": 0}, "forma": "rectangulo", "h_m": 0.5, "hueco": false}]}
+],
+"/existentes/evaluacion": [
+  {"calidad_diseno_construccion": "regular", "elementos": [{"critico_estabilidad": true, "demanda_no_sismica": 60.0, "efecto": "cortante", "fuerza_sismica_fs": 200.0, "id": "C1", "resistencia_existente": 150.0, "unidad": "kN"}], "estado_estructura": "bueno", "fecha_diseno_construccion": "1990-06-01", "grupo_uso": "II", "informacion_diseno_original": "buena", "nivel_seguridad": "equivalente_nueva", "pisos": [{"deriva_calculada": 1.2, "deriva_permitida": 1.0, "piso": "1"}], "r_prima_ingeniero": 4.0, "r_sistema_a3": 5.0, "sistema_estructural": "Pórtico de concreto DMO"}
+],
+"/exploracion/pre-diseno": [
+  {"amenaza_sismica": "baja", "carga_max_servicio_kn": 2500.0, "cimentacion": "zapatas", "niveles": 5, "planta_ancho_m": 15.0, "planta_largo_m": 25.0, "profundidad_excavacion_m": 0.0, "suelo": "desconocido", "terreno": {"fraccion_pendiente_suave_5km": 0.95, "relieve_5km_m": 30.0, "relieve_local_1km_m": 3.0, "ubicacion": "lote"}},
+  {"amenaza_sismica": "baja", "carga_max_servicio_kn": 2500.0, "cimentacion": "zapatas", "niveles": 5, "planta_ancho_m": 15.0, "planta_largo_m": 25.0, "profundidad_excavacion_m": 0.0, "suelo": "desconocido", "terreno": {"fraccion_pendiente_suave_5km": 0.95, "relieve_5km_m": 85.0, "relieve_local_1km_m": 9.5, "ubicacion": "lote"}}
+],
+"/fluidos/aceleracion": [
+  {"aceleracion_horizontal_m_s2": 2.0, "aceleracion_vertical_m_s2": 0.5, "altura_tanque_m": 2.0, "largo_m": 3.0, "profundidad_inicial_m": 1.0, "propiedades": {"densidad_kg_m3": 1000.0, "fuente_propiedades": "caso", "viscosidad_dinamica_pa_s": 0.001}, "tipo": "lineal"},
+  {"altura_tanque_m": 2.0, "profundidad_inicial_m": 1.0, "propiedades": {"densidad_kg_m3": 1000.0, "fuente_propiedades": "caso", "viscosidad_dinamica_pa_s": 0.001}, "radio_m": 0.5, "tipo": "rotacion", "velocidad_angular_rad_s": 5.0}
+],
+"/fluidos/agua": [
+  {"temperatura_c": 25}
+],
+"/fluidos/buckingham": [
+  {"variable_dependiente": "F", "variables": [{"longitud": 1, "masa": 1, "nombre": "F", "temperatura": 0, "tiempo": -2}, {"longitud": -3, "masa": 1, "nombre": "rho", "temperatura": 0, "tiempo": 0}, {"longitud": 1, "masa": 0, "nombre": "V", "temperatura": 0, "tiempo": -1}, {"longitud": 1, "masa": 0, "nombre": "D", "temperatura": 0, "tiempo": 0}, {"longitud": -1, "masa": 1, "nombre": "mu", "temperatura": 0, "tiempo": -1}]}
+],
+"/fluidos/chorro": [
+  {"angulo_desvio_grados": 180, "diametro_chorro_m": 0.05, "propiedades": {"densidad_kg_m3": 1000, "fuente_propiedades": "agua 20 °C", "viscosidad_dinamica_pa_s": 0.001}, "relacion_velocidad_salida": 1, "serie": true, "solido": "alabe", "velocidad_chorro_m_s": 20, "velocidad_solido_m_s": 10}
+],
+"/fluidos/codo": [
+  {"angulo_desvio_grados": 90, "caudal_m3_s": 0.1, "diametro_entrada_m": 0.2, "diametro_salida_m": 0.2, "perdida_carga_m": 0, "presion_entrada_pa": 200000, "propiedades": {"densidad_kg_m3": 1000, "fuente_propiedades": "agua 20 °C", "gravedad_m_s2": 9.81, "viscosidad_dinamica_pa_s": 0.001}}
+],
+"/fluidos/compuerta": [
+  {"alto_m": 2, "ancho_m": 1, "profundidad_borde_superior_m": 0, "propiedades": {"densidad_kg_m3": 1000, "fuente_propiedades": "agua a 20 °C (supuesto)", "viscosidad_dinamica_pa_s": 0.001}}
+],
+"/fluidos/compuerta-fondo": [
+  {"ancho_m": 1, "apertura_m": 0.5, "coeficiente_contraccion": 0.6, "fuente_coeficiente": "caso", "profundidad_aguas_abajo_m": 0.5, "profundidad_aguas_arriba_m": 2, "propiedades": {"densidad_kg_m3": 1000, "fuente_propiedades": "agua 20 °C", "gravedad_m_s2": 9.81, "viscosidad_dinamica_pa_s": 0.001}}
+],
+"/fluidos/energia": [
+  {"continuidad": {"area_1_m2": 0.01, "area_2_m2": 0.02, "caudal_m3_s": 0.01}, "elevacion_1_m": 3, "elevacion_2_m": 1, "perdida_carga_m": 0.5, "presion_1_pa_abs": 200000, "propiedades": {"densidad_kg_m3": 1000, "fuente_propiedades": "agua a 20 °C (supuesto)", "viscosidad_dinamica_pa_s": 0.001}}
+],
+"/fluidos/flotacion": [
+  {"altura_centro_gravedad_m": 1.2, "eslora_m": 10, "manga_m": 4, "peso_n": 400000, "propiedades": {"densidad_kg_m3": 1000, "fuente_propiedades": "agua 20 °C", "gravedad_m_s2": 9.81, "viscosidad_dinamica_pa_s": 0.001}, "puntal_m": 2}
+],
+"/fluidos/manometro": [
+  {"fuente_propiedades": "caso", "gravedad_m_s2": 9.81, "presion_a_pa": 10000.0, "referencia": "manometrica", "tramos": [{"cambio_elevacion_m": -0.5, "densidad_kg_m3": 1000.0, "descripcion": "agua"}, {"cambio_elevacion_m": 0.2, "densidad_kg_m3": 13600.0, "descripcion": "mercurio"}]}
+],
+"/fluidos/medidor-presion": [
+  {"coeficiente_descarga": 0.62, "diametro_garganta_m": 0.1, "diametro_tuberia_m": 0.2, "diferencia_presion_pa": 30000, "fuente_coeficiente": "caso", "presion_entrada_pa_abs": 200000, "presion_vapor_pa_abs": 2339, "propiedades": {"densidad_kg_m3": 1000, "fuente_propiedades": "agua 20 °C", "gravedad_m_s2": 9.81, "viscosidad_dinamica_pa_s": 0.001}, "tipo": "placa_orificio"}
+],
+"/fluidos/momento": [
+  {"caudal_m3_s": 0.01, "densidad_kg_m3": 1000, "fuerzas_no_pared_x_n": 0, "velocidad_1_m_s": 2, "velocidad_2_m_s": -1}
+],
+"/fluidos/orificio": [
+  {"alto_m": 0.1, "carga_centro_m": 2, "coeficiente_descarga": 0.62, "forma": "circular", "fuente_coeficiente": "caso", "gravedad_m_s2": 9.81, "sumergido": false}
+],
+"/fluidos/plano-inclinado": [
+  {"alto_m": 3, "ancho_m": 2, "angulo_con_horizontal_grados": 90, "distancia_borde_superior_m": 1, "forma": "rectangulo", "presion_superficie_pa": 0, "propiedades": {"densidad_kg_m3": 1000, "fuente_propiedades": "agua 20 °C", "gravedad_m_s2": 9.81, "viscosidad_dinamica_pa_s": 0.001}}
+],
+"/fluidos/presion": [
+  {"presion_superficie_pa_abs": 0, "profundidad_m": 2, "propiedades": {"densidad_kg_m3": 1000, "fuente_propiedades": "agua a 20 °C (supuesto)", "viscosidad_dinamica_pa_s": 0.001}}
+],
+"/fluidos/similitud": [
+  {"criterio": "froude", "escala_longitud": 25, "longitud_prototipo_m": 5, "propiedades_modelo": {"densidad_kg_m3": 997.0470133997646, "fuente_propiedades": "IAPWS SR6-08(2011), SR1-86(1992) y R1-76(2014), agua pura a 0,1 MPa, a 25 °C", "gravedad_m_s2": 9.80665, "viscosidad_dinamica_pa_s": 0.000889996773678783}, "propiedades_prototipo": {"densidad_kg_m3": 997.0470133997646, "fuente_propiedades": "IAPWS SR6-08(2011), SR1-86(1992) y R1-76(2014), agua pura a 0,1 MPa, a 25 °C", "gravedad_m_s2": 9.80665, "viscosidad_dinamica_pa_s": 0.000889996773678783}, "que_longitud": "tirante", "superficie_libre": true, "velocidad_prototipo_m_s": 10}
+],
+"/fluidos/superficie-curva": [
+  {"ancho_m": 3.0, "angulo_final_grados": 270.0, "angulo_inicial_grados": 180.0, "centro_x_m": 0.0, "centro_z_m": 0.0, "elevacion_superficie_libre_m": 1.0, "lado_fluido": "concavo", "propiedades": {"densidad_kg_m3": 1000.0, "fuente_propiedades": "caso", "viscosidad_dinamica_pa_s": 0.001}, "radio_m": 2.0}
+],
+"/fluidos/tuberia": [
+  {"caudal_m3_s": 0.05, "coeficiente_hazen_williams": 130, "diametro_m": 0.2, "fluido_newtoniano": true, "fuente_rugosidad": "caso", "incognita": "perdida", "longitud_m": 500.0, "propiedades": {"densidad_kg_m3": 998.2, "fuente_propiedades": "caso", "gravedad_m_s2": 9.80665, "viscosidad_dinamica_pa_s": 0.001002}, "rugosidad_m": 0.0001}
+],
+"/fluidos/vertedero": [
+  {"altura_cresta_m": 1, "ancho_canal_m": 2, "angulo_vertice_grados": 90, "carga_m": 0.25, "coeficiente_descarga": 0.62, "descarga_libre": true, "fuente_coeficiente": "caso", "gravedad_m_s2": 9.81, "tipo": "triangular"}
+],
+"/geopot/espectro": [
+  {"aa": 0.25, "av": 0.25, "grupo_uso": "III", "perfil_suelo": "C"},
+  {"grupo_uso": "I", "municipio": "Bogotá", "perfil_suelo": "D", "periodos_s": [6.0]}
+],
+"/geopot/laboratorio/agregados/fino": [
+  {"id_muestra": "AF-02", "impurezas_organicas": "OSCURO", "masa_frasco_agua": 670.0, "masa_frasco_agua_muestra": 970.0, "masa_seca_g": 470.0, "masa_sss_g": 500.0, "modulo_finura": 3.6}
+],
+"/geopot/laboratorio/agregados/grueso": [
+  {"id_muestra": "AG-02", "masa_seca_g": 1850.0, "masa_sss_g": 2000.0, "masa_sumergida_g": 1100.0, "particulas_alargadas_pct": 30, "particulas_planas_pct": 30, "perdida_LA_pct": 60, "uso": "ASFALTO"}
+],
+"/geopot/laboratorio/concreto": [
+  {"cilindros": [{"carga_kN": 455.0, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-01", "fecha_ensayo": "2026-06-29", "id_cilindro": "C1"}], "elemento": "E1", "fc_diseno_MPa": 21.0, "proyecto": "P1", "slumps": [{"hora_toma": "08:30", "id_muestra": "S1", "slump_mm": 95, "temperatura_C": 28}], "zona_sismica": "ALTA"},
+  {"capacidad_disipacion": "DMI", "cilindros": [{"carga_kN": 344.771, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-01", "fecha_ensayo": "2026-06-29", "id_cilindro": "M0-0", "muestra": "M0"}, {"carga_kN": 344.771, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-01", "fecha_ensayo": "2026-06-29", "id_cilindro": "M0-1", "muestra": "M0"}, {"carga_kN": 353.844, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-02", "fecha_ensayo": "2026-06-30", "id_cilindro": "M1-0", "muestra": "M1"}, {"carga_kN": 353.844, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-02", "fecha_ensayo": "2026-06-30", "id_cilindro": "M1-1", "muestra": "M1"}, {"carga_kN": 362.917, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-03", "fecha_ensayo": "2026-07-01", "id_cilindro": "M2-0", "muestra": "M2"}, {"carga_kN": 362.917, "diametro_mm": 152, "edad_dias": 28, "fecha_colada": "2026-06-03", "fecha_ensayo": "2026-07-01", "id_cilindro": "M2-1", "muestra": "M2"}], "fc_diseno_MPa": 17.5, "zona_sismica": "BAJA"}
+],
+"/geopot/laboratorio/mezcla": [
+  {"asentamiento_mm": 150, "fc_MPa": 35.0, "tamaño_max_agregado_mm": 37.5, "zona_sismica": "BAJA"}
+],
+"/geopot/laboratorio/suelos/aashto": [
+  {"ip": 0, "ll": 0, "pasa_10_pct": 45, "pasa_200_pct": 8, "pasa_40_pct": 30},
+  {"ip": 18, "ll": 42, "pasa_200_pct": 65}
+],
+"/geopot/laboratorio/suelos/cbr": [
+  {"carga_254_kN": 5.2, "carga_508_kN": 7.8, "densidad_seca": 1.9, "humedad_pct": 11.5, "id_muestra": "CBR-01"}
+],
+"/geopot/laboratorio/suelos/consolidacion": [
+  {"e0": 1.0, "escalones_tiempo": [{"altura_drenaje_mm": 10.0, "lecturas": [{"deformacion_mm": 0.0, "t_min": 0}, {"deformacion_mm": 0.11283791670955114, "t_min": 0.1}, {"deformacion_mm": 0.17841241161527707, "t_min": 0.25}, {"deformacion_mm": 0.2523132522020134, "t_min": 0.5}, {"deformacion_mm": 0.3568248106544549, "t_min": 1}, {"deformacion_mm": 0.5045824615202049, "t_min": 2}, {"deformacion_mm": 0.709644260723654, "t_min": 4}, {"deformacion_mm": 0.9530262301119139, "t_min": 8}, {"deformacion_mm": 1.125570741314229, "t_min": 15}, {"deformacion_mm": 1.1943047092630723, "t_min": 30}, {"deformacion_mm": 1.1999666527280992, "t_min": 60}, {"deformacion_mm": 1.1999999988567291, "t_min": 120}, {"deformacion_mm": 1.2, "t_min": 240}, {"deformacion_mm": 1.2, "t_min": 480}, {"deformacion_mm": 1.2, "t_min": 1440}], "sigma_v_kpa": 600}], "id_muestra": "OED-1", "puntos": [{"e": 1.0, "sigma_v_kpa": 25}, {"e": 0.9879588001734407, "sigma_v_kpa": 50}, {"e": 0.9759176003468815, "sigma_v_kpa": 100}, {"e": 0.9688739499846543, "sigma_v_kpa": 150}, {"e": 0.8484619517190618, "sigma_v_kpa": 300}, {"e": 0.7280499534534692, "sigma_v_kpa": 600}, {"e": 0.6076379551878768, "sigma_v_kpa": 1200}, {"e": 0.4872259569222843, "sigma_v_kpa": 2400}, {"e": 0.5172259569222843, "rama": "descarga", "sigma_v_kpa": 600}], "sigma_v0_kpa": 75}
+],
+"/geopot/laboratorio/suelos/corte-directo": [
+  {"probetas": [{"sigma_normal_kpa": 100, "tau_pico_kpa": 70, "tau_residual_kpa": 50}, {"sigma_normal_kpa": 200, "tau_pico_kpa": 125, "tau_residual_kpa": 95}, {"sigma_normal_kpa": 300, "tau_pico_kpa": 185, "tau_residual_kpa": 140}]}
+],
+"/geopot/laboratorio/suelos/granulometria": [
+  {"id_muestra": "G-01", "tamices": [[0.075, 5], [2.36, 80], [9.5, 100]]}
+],
+"/geopot/laboratorio/suelos/proctor": [
+  {"densidad_campo_gcm3": 1.7, "id_muestra": "M-02", "porcentaje_minimo": 98.0, "puntos": [[8.0, 1.82], [10.0, 1.93], [12.0, 1.97]], "tipo": "ESTANDAR"}
+],
+"/geopot/laboratorio/suelos/triaxial": [
+  {"cohesion_nula": true, "ensayos": [{"desviador_falla_kpa": 200, "sigma3_kpa": 100}], "tipo": "CD"},
+  {"ensayos": [{"desviador_falla_kpa": 150, "sigma3_kpa": 100, "u_falla_kpa": 40}, {"desviador_falla_kpa": 260, "sigma3_kpa": 200, "u_falla_kpa": 90}, {"desviador_falla_kpa": 370, "sigma3_kpa": 300, "u_falla_kpa": 140}], "tipo": "CU"}
+],
+"/geopot/laboratorio/suelos/uscs": [
+  {"d10": 0.05, "d30": 0.3, "d60": 0.9, "ip": 10, "ll": 30, "pasa_200_pct": 8, "pasa_4_pct": 90},
+  {"ip": 18, "ll": 42, "ll_secado_horno": 25, "pasa_200_pct": 65, "pasa_4_pct": 95}
+],
+"/geopot/sismica": [
+  {"departamento": "Meta", "municipio": "Villavicencio"}
+],
+"/geopot/tierras/estados-volumetricos": [
+  {"banco": {"desviacion_seca_gcm3": 0.05, "humedad_pct": 17.2, "seca_gcm3": 1.698}, "compactado_proctor": {"densidad_seca_maxima_gcm3": 1.794, "desviacion_grado_pct": 1.5, "desviacion_maxima_gcm3": 0.03, "ensayo": "NORMAL", "grado_compactacion_pct": 95.0}, "estado": "compactado", "gs": 2.7, "suelto": {"desviacion_seca_gcm3": 0.04, "humedad_pct": 17.2, "seca_gcm3": 1.233}, "volumen_m3": 1000.0},
+  {"banco": {"humeda_gcm3": 1.9, "humedad_pct": 20.0}, "estado": "banco", "suelto": {"seca_gcm3": 1.2}, "volumen_m3": 50.0}
+],
+"/geotecnia/asentamiento": [
+  {"B_m": 2.0, "L_m": 3.0, "estratos": [{"cc": 0.3, "cr": 0.03, "cv_m2_dia": 0.002, "e0": 1.0, "espesor_m": 4.0, "hdr_m": 2.0, "sigma0_kpa": 100.0, "sigma_p_kpa": 100.0, "z_medio_m": 4.0}], "metodo": "boussinesq", "q_kpa": 150.0, "tipo_cimentacion": "aislada"},
+  {"B_m": 2.0, "L_m": 3.0, "estratos": [{"cc": 0.3, "cr": 0.03, "cv_m2_dia": 0.002, "e0": 1.0, "espesor_m": 4.0, "hdr_m": 2.0, "sigma0_kpa": 100.0, "sigma_p_kpa": 130.0, "z_medio_m": 4.0}], "metodo": "boussinesq", "q_kpa": 150.0, "tipo_cimentacion": "aislada"}
+],
+"/geotecnia/asentamiento-montecarlo": [
+  {"cc_cv": 0.3, "cc_mediana": 0.3, "cr": 0.05, "delta_kpa": 40.0, "e0_cv": 0.1, "e0_mediana": 1.0, "espesor_m": 4.0, "n": 1000, "rho_cc_e0": 0.5, "semilla": 1, "sigma0_kpa": 60.0, "sigma_p_kpa": 60.0, "tipo_cimentacion": "aislada"},
+  {"cc_cv": 0.3, "cc_mediana": 0.3, "cr": 0.05, "delta_kpa": 40.0, "e0_cv": 0.1, "e0_mediana": 1.0, "espesor_m": 4.0, "n": 1000, "rho_cc_e0": 0.5, "semilla": 1, "sigma0_kpa": 60.0, "sigma_p_kpa": 80.0, "tipo_cimentacion": "aislada"}
+],
+"/geotecnia/asentamiento-total": [
+  {"B_m": 2.0, "L_m": 2.0, "es_kpa": 10000.0, "estratos": [{"c_alfa": 0.01, "cc": 0.3, "cr": 0.03, "cv_m2_dia": 0.002, "e0": 1.0, "espesor_m": 4.0, "hdr_m": 2.0, "sigma0_kpa": 100.0, "sigma_p_kpa": 100.0, "z_medio_m": 4.0}], "metodo": "2a1", "nu": 0.3, "q_kpa": 100.0, "tipo_cimentacion": "aislada"},
+  {"B_m": 2.0, "L_m": 2.0, "es_kpa": 10000.0, "estratos": [{"c_alfa": 0.01, "cc": 0.3, "cr": 0.03, "cv_m2_dia": 0.002, "e0": 1.0, "espesor_m": 4.0, "hdr_m": 2.0, "sigma0_kpa": 100.0, "sigma_p_kpa": 105.0, "z_medio_m": 4.0}], "metodo": "2a1", "nu": 0.3, "q_kpa": 100.0, "tipo_cimentacion": "aislada"}
+],
+"/geotecnia/diferencial": [
+  {"apoyos": [{"asentamiento_mm": 20.0, "x_m": 0.0}, {"asentamiento_mm": 35.0, "x_m": 6.0}], "tipo_construccion": "porticos_concreto"}
+],
+"/geotecnia/multicapa": [
+  {"capas": [{"cv_m2_dia": 0.01, "delta_sigma_kpa": 100.0, "espesor_m": 4.0, "mv_kpa_inv": 0.001}], "drenaje_inferior": false, "drenaje_superior": true, "tiempos_dias": [10.0, 100.0]},
+  {"capas": [{"cv_m2_dia": 0.01, "delta_sigma_kpa": 100.0, "espesor_m": 4.0, "mv_kpa_inv": 0.001}, {"cv_m2_dia": 0.01, "delta_sigma_kpa": 100.0, "espesor_m": 4.0, "mv_kpa_inv": 0.001}, {"cv_m2_dia": 0.01, "delta_sigma_kpa": 100.0, "espesor_m": 4.0, "mv_kpa_inv": 0.001}], "drenaje_inferior": true, "drenaje_superior": true, "tiempos_dias": [1.0, 30.0, 365.0, 7300.0]}
+],
+"/geotecnia/portante": [
+  {"B_m": 2.0, "Df_m": 1.0, "L_m": 2.0, "c_kpa": 10.0, "factor_seguridad": 3.0, "gamma_kn_m3": 18.0, "gamma_sat_kn_m3": 20.0, "nivel_freatico_m": 0.5, "phi_deg": 25.0, "q_aplicada_kpa": 150.0}
+],
+"/geotecnia/portante-excentrica": [
+  {"B_m": 2.0, "Df_m": 1.0, "H_kn": 0.0, "L_m": null, "V_kn": 300.0, "c_kpa": 10.0, "condicion_carga": "muerta_viva_normal", "eB_m": 0.5, "eL_m": 0.0, "factor_seguridad": 3.0, "gamma_kn_m3": 18.0, "nivel_freatico_m": null, "phi_deg": 30.0}
+],
+"/gerencia/economia/alternativas": [
+  {"alternativas": [{"costos": [0, 0, 0], "ingresos": [500, 500, 500], "inversion_inicial": 1000, "nombre": "A", "valor_residual": 0}], "base_precios": "corrientes", "periodo": "anio", "permite_no_hacer": true, "tasa_descuento": 0.1},
+  {"alternativas": [{"costos": [0, 0, 0], "ingresos": [100, 100, 100], "inversion_inicial": 1000, "nombre": "A", "valor_residual": 0}], "base_precios": "corrientes", "periodo": "anio", "permite_no_hacer": true, "tasa_descuento": 0.1}
+],
+"/gerencia/economia/depreciacion": [
+  {"costo": 1000, "metodo": "linea_recta", "valor_residual": 100, "vida_periodos": 5}
+],
+"/gerencia/economia/sensibilidad": [
+  {"alternativa": {"costos": [0, 0, 0], "ingresos": [500, 500, 500], "inversion_inicial": 1000, "nombre": "A", "valor_residual": 0}, "periodo": "anio", "tasa_descuento": 0.1, "variaciones": [-0.1, 0.1]}
+],
+"/gerencia/economia/tasas": [
+  {"numero_periodos": 12, "periodo_objetivo": "mes", "tasa": {"capitalizacion": "mes", "modalidad": "vencida", "periodo": "anio", "tipo": "nominal", "valor": 0.12}}
+],
+"/gerencia/evm/portafolio": [
+  {"projects": [{"bac": 1000.0, "duration_months": 10, "id": "A", "name": "Obra A", "project_type": "vía", "snapshots": [{"ac": 95, "eac_method": "cpi", "ev": 100, "incidents": 1, "period": "Ene", "pv": 100, "quality_pct": 98.0, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 190, "eac_method": "cpi", "ev": 205, "incidents": 1, "period": "Feb", "pv": 200, "quality_pct": 98.0, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 290, "eac_method": "cpi", "ev": 310, "incidents": 1, "period": "Mar", "pv": 300, "quality_pct": 98.0, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 385, "eac_method": "cpi", "ev": 410, "incidents": 1, "period": "Abr", "pv": 400, "quality_pct": 98.0, "resources_actual": 10.0, "resources_planned": 10.0}]}]},
+  {"projects": [{"bac": 1000.0, "duration_months": 10, "id": "A", "name": "Obra A", "project_type": "vía", "snapshots": [{"ac": 385, "eac_method": "cpi", "ev": 410, "incidents": 1, "period": "Abr", "pv": 400, "quality_pct": 98.0, "resources_actual": 10.0, "resources_planned": 10.0}]}]}
+],
+"/gerencia/evm/snapshot": [
+  {"bac": 1000.0, "snapshot": {"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Ene", "pv": 0, "quality_pct": 100, "resources_actual": 0, "resources_planned": 10.0}},
+  {"bac": 1000.0, "snapshot": {"ac": 480, "eac_method": "bac", "ev": 450, "incidents": 1, "period": "May", "pv": 500, "quality_pct": 98.0, "resources_actual": 10.0, "resources_planned": 10.0}}
+],
+"/gerencia/ml/anomalias": [
+  {"anomaly_threshold": 1.0, "kpi": "spi", "n_ahead": 4, "project": {"bac": 1000.0, "duration_months": 10, "id": "C", "name": "Obra C", "project_type": "vía", "snapshots": [{"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Ene", "pv": 0, "quality_pct": 100, "resources_actual": 0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Feb", "pv": 100, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 50, "incidents": 1, "period": "Mar", "pv": 200, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}]}},
+  {"anomaly_threshold": 1.0, "kpi": "qpi", "project": {"bac": 1000.0, "duration_months": 10, "id": "C", "name": "Obra C", "project_type": "vía", "snapshots": [{"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Ene", "pv": 0, "quality_pct": 100, "resources_actual": 0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Feb", "pv": 100, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 50, "incidents": 1, "period": "Mar", "pv": 200, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}]}},
+  {"anomaly_threshold": 1.0, "kpi": "cpi", "project": {"bac": 1000.0, "duration_months": 10, "id": "B", "name": "Obra B", "project_type": "vía", "snapshots": [{"ac": 105, "eac_method": "cpi", "ev": 95, "incidents": 1, "period": "Ene", "pv": 100, "quality_pct": 96, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 210, "eac_method": "cpi", "ev": 170, "incidents": 1, "period": "Feb", "pv": 200, "quality_pct": 90, "resources_actual": 12, "resources_planned": 10.0}, {"ac": 330, "eac_method": "cpi", "ev": 240, "incidents": 1, "period": "Mar", "pv": 300, "quality_pct": 85, "resources_actual": 13, "resources_planned": 10.0}, {"ac": 450, "eac_method": "cpi", "ev": 300, "incidents": 1, "period": "Abr", "pv": 400, "quality_pct": 80, "resources_actual": 14, "resources_planned": 10.0}]}},
+  {"anomaly_threshold": 1.0, "kpi": "spi", "project": {"bac": 1000.0, "duration_months": 10, "id": "B", "name": "Obra B", "project_type": "vía", "snapshots": [{"ac": 105, "eac_method": "cpi", "ev": 95, "incidents": 1, "period": "Ene", "pv": 100, "quality_pct": 96, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 210, "eac_method": "cpi", "ev": 170, "incidents": 1, "period": "Feb", "pv": 200, "quality_pct": 90, "resources_actual": 12, "resources_planned": 10.0}, {"ac": 330, "eac_method": "cpi", "ev": 240, "incidents": 1, "period": "Mar", "pv": 300, "quality_pct": 85, "resources_actual": 13, "resources_planned": 10.0}, {"ac": 450, "eac_method": "cpi", "ev": 300, "incidents": 1, "period": "Abr", "pv": 400, "quality_pct": 80, "resources_actual": 14, "resources_planned": 10.0}]}},
+  {"anomaly_threshold": 1.0, "kpi": "ppi", "project": {"bac": 1000.0, "duration_months": 10, "id": "B", "name": "Obra B", "project_type": "vía", "snapshots": [{"ac": 105, "eac_method": "cpi", "ev": 95, "incidents": 1, "period": "Ene", "pv": 100, "quality_pct": 96, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 210, "eac_method": "cpi", "ev": 170, "incidents": 1, "period": "Feb", "pv": 200, "quality_pct": 90, "resources_actual": 12, "resources_planned": 10.0}, {"ac": 330, "eac_method": "cpi", "ev": 240, "incidents": 1, "period": "Mar", "pv": 300, "quality_pct": 85, "resources_actual": 13, "resources_planned": 10.0}, {"ac": 450, "eac_method": "cpi", "ev": 300, "incidents": 1, "period": "Abr", "pv": 400, "quality_pct": 80, "resources_actual": 14, "resources_planned": 10.0}]}}
+],
+"/gerencia/ml/correlacion": [
+  {"anomaly_threshold": 1.0, "kpi": "spi", "n_ahead": 4, "project": {"bac": 1000.0, "duration_months": 10, "id": "C", "name": "Obra C", "project_type": "vía", "snapshots": [{"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Ene", "pv": 0, "quality_pct": 100, "resources_actual": 0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Feb", "pv": 100, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 50, "incidents": 1, "period": "Mar", "pv": 200, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}]}},
+  {"anomaly_threshold": 1.0, "kpi": "spi", "n_ahead": 4, "project": {"bac": 1000.0, "duration_months": 10, "id": "B", "name": "Obra B", "project_type": "vía", "snapshots": [{"ac": 105, "eac_method": "cpi", "ev": 95, "incidents": 1, "period": "Ene", "pv": 100, "quality_pct": 96, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 210, "eac_method": "cpi", "ev": 170, "incidents": 1, "period": "Feb", "pv": 200, "quality_pct": 90, "resources_actual": 12, "resources_planned": 10.0}, {"ac": 330, "eac_method": "cpi", "ev": 240, "incidents": 1, "period": "Mar", "pv": 300, "quality_pct": 85, "resources_actual": 13, "resources_planned": 10.0}, {"ac": 450, "eac_method": "cpi", "ev": 300, "incidents": 1, "period": "Abr", "pv": 400, "quality_pct": 80, "resources_actual": 14, "resources_planned": 10.0}]}}
+],
+"/gerencia/ml/fecha-termino": [
+  {"anomaly_threshold": 1.0, "kpi": "spi", "n_ahead": 4, "project": {"bac": 1000.0, "duration_months": 10, "id": "C", "name": "Obra C", "project_type": "vía", "snapshots": [{"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Ene", "pv": 0, "quality_pct": 100, "resources_actual": 0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Feb", "pv": 100, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 50, "incidents": 1, "period": "Mar", "pv": 200, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}]}},
+  {"anomaly_threshold": 1.0, "kpi": "spi", "n_ahead": 4, "project": {"bac": 1000.0, "duration_months": 10, "id": "C", "name": "Obra C", "project_type": "vía", "snapshots": [{"ac": 385, "eac_method": "cpi", "ev": 410, "incidents": 1, "period": "Abr", "pv": 400, "quality_pct": 98.0, "resources_actual": 10.0, "resources_planned": 10.0}]}}
+],
+"/gerencia/ml/forecast": [
+  {"anomaly_threshold": 1.0, "kpi": "spi", "n_ahead": 4, "project": {"bac": 1000.0, "duration_months": 10, "id": "C", "name": "Obra C", "project_type": "vía", "snapshots": [{"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Ene", "pv": 0, "quality_pct": 100, "resources_actual": 0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Feb", "pv": 100, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 50, "incidents": 1, "period": "Mar", "pv": 200, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}]}},
+  {"anomaly_threshold": 1.0, "kpi": "spi", "n_ahead": 4, "project": {"bac": 1000.0, "duration_months": 10, "id": "B", "name": "Obra B", "project_type": "vía", "snapshots": [{"ac": 105, "eac_method": "cpi", "ev": 95, "incidents": 1, "period": "Ene", "pv": 100, "quality_pct": 96, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 210, "eac_method": "cpi", "ev": 170, "incidents": 1, "period": "Feb", "pv": 200, "quality_pct": 90, "resources_actual": 12, "resources_planned": 10.0}, {"ac": 330, "eac_method": "cpi", "ev": 240, "incidents": 1, "period": "Mar", "pv": 300, "quality_pct": 85, "resources_actual": 13, "resources_planned": 10.0}, {"ac": 450, "eac_method": "cpi", "ev": 300, "incidents": 1, "period": "Abr", "pv": 400, "quality_pct": 80, "resources_actual": 14, "resources_planned": 10.0}]}}
+],
+"/gerencia/ml/riesgo": [
+  {"anomaly_threshold": 1.0, "kpi": "spi", "n_ahead": 4, "project": {"bac": 1000.0, "duration_months": 10, "id": "C", "name": "Obra C", "project_type": "vía", "snapshots": [{"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Ene", "pv": 0, "quality_pct": 100, "resources_actual": 0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 0, "incidents": 1, "period": "Feb", "pv": 100, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 0, "eac_method": "cpi", "ev": 50, "incidents": 1, "period": "Mar", "pv": 200, "quality_pct": 100, "resources_actual": 10.0, "resources_planned": 10.0}]}},
+  {"anomaly_threshold": 1.0, "kpi": "spi", "n_ahead": 4, "project": {"bac": 1000.0, "duration_months": 10, "id": "B", "name": "Obra B", "project_type": "vía", "snapshots": [{"ac": 105, "eac_method": "cpi", "ev": 95, "incidents": 1, "period": "Ene", "pv": 100, "quality_pct": 96, "resources_actual": 10.0, "resources_planned": 10.0}, {"ac": 210, "eac_method": "cpi", "ev": 170, "incidents": 1, "period": "Feb", "pv": 200, "quality_pct": 90, "resources_actual": 12, "resources_planned": 10.0}, {"ac": 330, "eac_method": "cpi", "ev": 240, "incidents": 1, "period": "Mar", "pv": 300, "quality_pct": 85, "resources_actual": 13, "resources_planned": 10.0}, {"ac": 450, "eac_method": "cpi", "ev": 300, "incidents": 1, "period": "Abr", "pv": 400, "quality_pct": 80, "resources_actual": 14, "resources_planned": 10.0}]}}
+],
+"/gerencia/obra/flujo-caja": [
+  {"costo_indirecto_por_periodo": 0, "desfase_pago_costos_periodos": 0, "dias_laborables_por_periodo": 20, "fechas": "tempranas", "forma_pago": {"anticipo": 0.3, "deducciones": 0, "desfase_actas_periodos": 1, "devolucion_retencion_periodos": 2, "retencion_garantia": 0.1}, "programacion": {"actividades": [{"duracion_dias": 60, "id": "A"}]}, "valores": [{"costo_directo": 240, "id": "A", "valor_contrato": 300}]}
+],
+"/gerencia/obra/recursos": [
+  {"capacidades": [{"capacidad": 4, "recurso": "oficial"}], "demandas": [{"actividad": "A", "cantidad": 3, "recurso": "oficial"}], "modo": "limitada", "programacion": {"actividades": [{"duracion_dias": 60, "id": "A"}]}}
+],
+"/gerencia/programacion/cpm": [
+  {"actividades": [{"duracion_dias": 3, "id": "A", "nombre": "Excavación"}, {"duracion_dias": 4, "id": "B", "predecesoras": [{"predecesora": "A"}]}, {"duracion_dias": 6, "id": "C", "predecesoras": [{"desfase_dias": 1, "predecesora": "A", "tipo": "CC"}]}, {"duracion_dias": 2, "id": "D", "predecesoras": [{"predecesora": "B"}, {"desfase_dias": 1, "predecesora": "C", "tipo": "FF"}]}], "calendario": {"fecha_inicio": "2026-03-16", "festivos_adicionales": ["2026-03-18"]}}
+],
+"/incendios/hidraulica": [
+  {"alimentacion": [0, 0, 0], "fuente_demanda": "ilustrativo (prueba)", "k_lpm_bar05": 80.0, "longitudes_equivalentes": [{"dn": "1in", "largo_m": 0.6, "tipo": "codo90"}, {"dn": "1in", "largo_m": 1.5, "tipo": "te_lateral"}], "operan": [[10, 0, 0]], "p_min_kpa": 50.0, "q_mangueras_lpm": 0.0, "q_min_lpm": 0.0, "tramos": [{"a": [0, 0, 0], "b": [10, 0, 0], "tuberia": {"c_hw": 120.0, "d_int_m": 0.0266, "dn": "1in"}}], "v_max_m_s": 1.5},
+  {"alimentacion": [0, 0, 0], "fuente_demanda": "ilustrativo (prueba)", "k_lpm_bar05": 80.0, "longitudes_equivalentes": [{"dn": "1in", "largo_m": 0.6, "tipo": "codo90"}, {"dn": "1in", "largo_m": 1.5, "tipo": "te_lateral"}], "operan": [[10, 0, 3]], "p_min_kpa": 50.0, "q_mangueras_lpm": 100.0, "q_min_lpm": 0.0, "tramos": [{"a": [0, 0, 0], "b": [0, 0, 3], "tuberia": {"c_hw": 120.0, "d_int_m": 0.0266, "dn": "1in"}}, {"a": [0, 0, 3], "b": [10, 0, 3], "tuberia": {"c_hw": 120.0, "d_int_m": 0.0266, "dn": "1in"}}]}
+],
+"/licuacion/spt": [
+  {"amax_g": 0.3, "estratos": [{"finos_pct": 3.0, "gamma_kn_m3": 18.0, "gamma_sat_kn_m3": 20.0, "n1_60": 15.0, "no_plastico": true, "z_base_m": 10.0, "z_top_m": 0.0}], "metodo": "v1_nceer", "mw": 7.5, "nivel_freatico_m": 2.0}
+],
+"/orquestador/edificio-3d/cimentacion": [
+  {"aa": 0.25, "alturas_piso_m": [3, 3, 3, 3, 3], "av": 0.25, "carga_muerta_kpa": 6, "carga_viva_kpa": 1.8, "columnas_mm": [750, 750, 750, 750, 750], "divipola": "08001", "luces_x_m": [6, 6, 6], "luces_y_m": [5, 5], "perfil_suelo": "D", "q_adm_kpa": 60, "vigas_mm": [[400, 650], [400, 650], [400, 650], [400, 650], [400, 650]]}
+],
+"/orquestador/edificio-3d/diseno": [
+  {"aa": 0.1, "alturas_piso_m": [3, 3], "av": 0.1, "carga_muerta_kpa": 6, "carga_viva_kpa": 1.8, "columnas_mm": [500, 500], "divipola": "08001", "luces_x_m": [6, 6, 6], "luces_y_m": [5, 5], "perfil_suelo": "D", "viento": {"v_m_s": 33}, "vigas_mm": [[300, 500], [300, 500]]}
+],
+"/orquestador/portico-integral": [
+  {"alturas_piso_m": [3.2, 3.0], "b_mm": [250.0, 300.0, 350.0], "calidad_concreto": "3000", "capacidad": "DES", "carga_muerta_kn_m": 22.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400.0, 500.0, 600.0], "departamento": "Risaralda", "fy_mpa": 420.0, "grupo_uso": "I", "h_mm": [500.0, 600.0, 700.0, 800.0], "luces_m": [6.0, 6.0], "municipio": "Pereira", "perfil_suelo": "D", "recubrimiento_mm": 40.0}
+],
+"/orquestador/portico-pareto": [
+  {"alturas_piso_m": [3.2, 3.0], "b_mm": [250.0, 300.0, 350.0], "calidades_concreto": ["3000", "4000"], "capacidad": "DES", "carga_muerta_kn_m": 22.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400.0, 500.0, 600.0], "departamento": "Risaralda", "fy_mpa": 420.0, "grupo_uso": "I", "h_mm": [500.0, 600.0, 700.0], "luces_m": [6.0, 6.0], "municipio": "Pereira", "perfil_suelo": "D", "recubrimiento_mm": 40.0}
+],
+"/orquestador/portico-por-pisos": [
+  {"alturas_piso_m": [3.2, 3.0, 3.0], "alturas_viga_mm": [500, 600, 700], "bases_mm": [300], "capacidad": "DES", "carga_muerta_kn_m": 22.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400, 500, 600], "departamento": "Risaralda", "luces_m": [6.0, 6.0], "municipio": "Pereira", "perfil_suelo": "D"}
+],
+"/orquestador/portico-punta-a-punta": [
+  {"alturas_piso_m": [3.0, 3.0], "alturas_viga_mm": [450, 550], "bases_mm": [300], "calidad_concreto": "4000", "carga_muerta_kn_m": 20.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400, 500], "departamento": "Atlántico", "luces_m": [5.0], "municipio": "Barranquilla", "perfil_suelo": "D", "precio_acero_cop_kg": 5000}
+],
+"/pilotes/asentamiento": [
+  {"ancho_m": 0.4, "carga_permanente_kn": 4000.0, "caso_zapata_equivalente": "b_friccion_arcilla", "columnas": 3, "db_m": 10.0, "ep_mpa": 25000.0, "estratos_compresibles": [{"cc": 0.3, "cr": 0.05, "e0": 0.9, "espesor_m": 4.0, "sigma0_kpa": 150.0, "sigma_p_kpa": 150.0, "z_tope_m": 0.0}], "filas": 3, "longitud_m": 15.0, "seccion": "cuadrada", "separacion_m": 1.2, "suelo_bajo_zapata": "cohesivo", "tipo_cimentacion": "aislada"},
+  {"ancho_m": 0.4, "carga_permanente_kn": 4000.0, "caso_zapata_equivalente": "b_friccion_arcilla", "columnas": 3, "db_m": 10.0, "ep_mpa": 25000.0, "estratos_compresibles": [{"cc": 0.3, "cr": 0.05, "e0": 0.9, "espesor_m": 4.0, "sigma0_kpa": 150.0, "sigma_p_kpa": 200.0, "z_tope_m": 0.0}], "filas": 3, "longitud_m": 15.0, "seccion": "cuadrada", "separacion_m": 1.2, "suelo_bajo_zapata": "cohesivo", "tipo_cimentacion": "aislada"}
+],
+"/pilotes/capacidad": [
+  {"ancho_m": 0.4, "columnas": 3, "combinacion": "cm_cv_normal", "eficiencia_grupo": "ninguna", "estratos": [{"comportamiento": "no_drenado", "espesor_m": 30.0, "gamma_kn_m3": 18.0, "gamma_sat_kn_m3": 19.0, "su_kpa": 50.0}], "filas": 3, "longitud_m": 15.0, "nivel_freatico_m": null, "reaccion_vertical_kn": 2000.0, "seccion": "cuadrada", "separacion_m": 1.2, "tipo": "hincado"},
+  {"ancho_m": 0.4, "columnas": 3, "combinacion": "cm_cv_normal", "eficiencia_grupo": "ninguna", "estratos": [{"comportamiento": "no_drenado", "espesor_m": 30.0, "gamma_kn_m3": 18.0, "gamma_sat_kn_m3": 19.0, "su_kpa": 50.0}], "filas": 3, "longitud_m": 15.0, "nivel_freatico_m": 2.0, "reaccion_vertical_kn": 2000.0, "seccion": "cuadrada", "separacion_m": 1.2, "tipo": "hincado"}
+],
+"/priorizacion/vivienda": [
+  {"grupos": [{"id": "g1", "ocupantes_por_vivienda": 4.0, "opciones": [{"costo_por_vivienda": 10000000.0, "nombre": "refuerzo", "riesgo_residual": 0.1}], "riesgo_base": 0.5, "viviendas": 10, "zona": "z1"}], "presupuesto": 60000000.0}
+],
+"/redes/ariete": [
+  {"carga_embalse_m": 400.0, "caudal_m3s": 0.3, "celeridad_ms": 1000.0, "diametro_m": 0.5, "f_darcy": 0.0, "longitud_m": 1000.0, "t_cierre_s": 0.0, "t_fin_s": 8.0}
+],
+"/redes/periodo": [
+  {"n_pasos": 6, "nodos": [{"cota_m": 40.0, "id": "T"}, {"cota_m": 30.0, "demanda_m3s": 0.01, "id": "N"}], "paso_s": 600.0, "tanques": [{"area_m2": 100.0, "cota_fondo_m": 40.0, "id": "T", "nivel_inicial_m": 5.0, "nivel_max_m": 10.0, "nivel_min_m": 0.5}], "tramos": [{"c_hw": 130.0, "desde": "T", "diametro_m": 0.2, "hasta": "N", "id": "p", "longitud_m": 500.0}]},
+  {"n_pasos": 6, "nodos": [{"cota_m": 30.0, "demanda_m3s": 0.01, "id": "N"}, {"cota_m": 40.0, "id": "T"}], "paso_s": 600.0, "tanques": [{"area_m2": 100.0, "cota_fondo_m": 40.0, "id": "T", "nivel_inicial_m": 5.0, "nivel_max_m": 10.0, "nivel_min_m": 0.5}], "tramos": [{"c_hw": 130.0, "desde": "T", "diametro_m": 0.2, "hasta": "N", "id": "p", "longitud_m": 500.0}]},
+  {"n_pasos": 6, "nodos": [{"cota_m": 40.0, "id": "T"}, {"cota_m": 30.0, "demanda_m3s": 0.01, "id": "N"}], "paso_s": 600.0, "tanques": [{"area_m2": 100.0, "cota_fondo_m": 40.0, "id": "T", "nivel_inicial_m": 5.0, "nivel_max_m": 10.0, "nivel_min_m": 4.6}], "tramos": [{"c_hw": 130.0, "desde": "T", "diametro_m": 0.2, "hasta": "N", "id": "p", "longitud_m": 500.0}]}
+],
+"/redes/permanente": [
+  {"bombas": [{"a_s2m5": 2000.0, "desde": "R", "h0_m": 60.0, "hasta": "B", "id": "bomba"}], "nodos": [{"carga_fija_m": 10.0, "cota_m": 10.0, "id": "R"}, {"cota_m": 10.0, "id": "B"}, {"cota_m": 30.0, "demanda_m3s": 0.03, "id": "N"}], "tramos": [{"c_hw": 120.0, "desde": "B", "diametro_m": 0.25, "hasta": "N", "id": "t", "longitud_m": 800.0}]}
+],
+"/resistencia/axial": [
+  {"apoyos": "empotrado_empotrado", "tramos": [{"alfa_por_c": 1.2e-05, "area_mm2": 100, "delta_t_c": 50, "e_mpa": 200000.0, "longitud_m": 2}]}
+],
+"/resistencia/combinada": [
+  {"material": {"fy_mpa": 250, "tipo": "ductil"}, "mx_knm": 1, "my_knm": 0, "n_kn": 0, "seccion": {"d_mm": 60, "tipo": "circular_maciza"}, "t_knm": 1.5, "vx_kn": 0, "vy_kn": 0, "x_mm": 0, "y_mm": 30},
+  {"material": {"fy_mpa": 250, "tipo": "ductil"}, "mx_knm": 1, "my_knm": 0.5, "n_kn": 0, "seccion": {"d_mm": 60, "tipo": "circular_maciza"}, "t_knm": 1.5, "vx_kn": 0, "vy_kn": 0, "x_mm": 20, "y_mm": 20}
+],
+"/resistencia/eje": [
+  {"apoyos": "empotrado_empotrado", "pares": [{"nudo": 1, "t_knm": 3}], "tramos": [{"g_mpa": 80000.0, "longitud_m": 1, "seccion": {"d_mm": 50, "tipo": "circular_maciza"}}, {"g_mpa": 80000.0, "longitud_m": 2, "seccion": {"d_mm": 50, "tipo": "circular_maciza"}}]}
+],
+"/resistencia/esfuerzos": [
+  {"material": {"fy_mpa": 250, "tipo": "ductil"}, "sigma_x_mpa": 80, "sigma_y_mpa": -40, "tau_xy_mpa": 25}
+],
+"/resistencia/flexion": [
+  {"mx_knm": 50, "my_knm": 0, "n_kn": 0, "rectangulos": [{"b_mm": 200, "h_mm": 400, "hueco": false, "x_mm": 0, "y_mm": 0}], "vy_kn": 100}
+],
+"/resistencia/material": [
+  {"puntos": [{"deformacion": 0, "esfuerzo_mpa": 0}, {"deformacion": 0.00125, "esfuerzo_mpa": 250}, {"deformacion": 0.02, "esfuerzo_mpa": 250}, {"deformacion": 0.15, "esfuerzo_mpa": 400}, {"deformacion": 0.2, "esfuerzo_mpa": 380}]}
+],
+"/resistencia/pandeo": [
+  {"area_mm2": 2000, "criterio_k": "nomograma", "desplazable": true, "e_mpa": 200000.0, "fy_mpa": 250, "g_a": 1, "g_b": 1, "inercia_mm4": 2000000.0, "longitud_m": 3, "material_columna": "acero"},
+  {"apoyos": "articulado_articulado", "area_mm2": 2000, "e_mpa": 200000.0, "fy_mpa": 250, "inercia_mm4": 2000000.0, "longitud_m": 4, "p_kn": 300}
+],
+"/resistencia/recipiente": [
+  {"espesor_mm": 10, "forma": "cilindrico", "presion_mpa": 2, "radio_interior_mm": 50},
+  {"espesor_mm": 3, "forma": "cilindrico", "fy_mpa": 250, "presion_mpa": 2, "radio_interior_mm": 50}
+],
+"/resistencia/torsion": [
+  {"g_mpa": 80000.0, "longitud_m": 1, "seccion": {"b_mm": 100, "h_mm": 50, "tipo": "rectangular_maciza"}, "t_knm": 1},
+  {"g_mpa": 80000.0, "longitud_m": 1, "seccion": {"d_mm": 50, "tipo": "circular_maciza"}, "t_knm": 1}
+],
+"/suelos/consolidacion": [
+  {"coeficiente_consolidacion_m2_s": 1e-07, "drenaje": "doble", "esfuerzo_efectivo_inicial_superior_kn_m2": 100, "espesor_m": 4, "fuente_datos": "caso", "incremento_inferior_kn_m2": 100, "incremento_superior_kn_m2": 100, "indice_compresion": 0.4, "indice_recompresion": 0.05, "indice_vacios_inicial": 1.0, "peso_especifico_sumergido_kn_m3": 0, "preconsolidacion": "constante_ocr", "presion_preconsolidacion_superior_kn_m2": 100, "subcapas": 1, "tiempos_s": [10000000.0]},
+  {"coeficiente_consolidacion_m2_s": 1e-07, "drenaje": "doble", "esfuerzo_efectivo_inicial_superior_kn_m2": 100, "espesor_m": 4, "fuente_datos": "caso", "incremento_inferior_kn_m2": 100, "incremento_superior_kn_m2": 100, "indice_compresion": 0.4, "indice_recompresion": 0.05, "indice_vacios_inicial": 1.0, "peso_especifico_sumergido_kn_m3": 0, "preconsolidacion": "constante_ocr", "presion_preconsolidacion_superior_kn_m2": 150, "subcapas": 1, "tiempos_s": [10000000.0]}
+],
+"/suelos/empuje-coulomb": [
+  {"altura_m": 6, "angulo_friccion_grados": 30, "estado": "activo", "friccion_muro_grados": 20, "fuente_datos": "caso", "inclinacion_relleno_grados": 0, "inclinacion_trasdos_grados": 0, "peso_especifico_kn_m3": 18, "sobrecarga_kn_m2": 0}
+],
+"/suelos/empuje-rankine": [
+  {"estado": "activo", "estratos": [{"angulo_friccion_grados": 30, "cohesion_kn_m2": 0, "espesor_m": 6, "fuente_datos": "caso", "peso_especifico_natural_kn_m3": 18, "peso_especifico_saturado_kn_m3": 18}], "peso_especifico_agua_kn_m3": 9.81, "sobrecarga_kn_m2": 10},
+  {"estado": "activo", "estratos": [{"angulo_friccion_grados": 30, "cohesion_kn_m2": 0, "espesor_m": 6, "fuente_datos": "caso", "peso_especifico_natural_kn_m3": 18, "peso_especifico_saturado_kn_m3": 20}], "peso_especifico_agua_kn_m3": 9.81, "profundidad_freatico_m": 2.0, "sobrecarga_kn_m2": 10}
+],
+"/suelos/envolvente": [
+  {"cohesion_nula_declarada": false, "ensayos": [{"identificador": "a", "sigma1_efectivo_kn_m2": 300.0, "sigma3_efectivo_kn_m2": 100.0}, {"identificador": "b", "sigma1_efectivo_kn_m2": 550.0, "sigma3_efectivo_kn_m2": 200.0}, {"identificador": "c", "sigma1_efectivo_kn_m2": 810.0, "sigma3_efectivo_kn_m2": 300.0}], "fuente_datos": "caso"}
+],
+"/suelos/fases": [
+  {"contenido_agua": 0.2, "fuente_datos": "ejemplo a mano", "gravedad_especifica_solidos": 2.65, "indice_vacios": 0.65, "peso_especifico_agua_kn_m3": 9.81}
+],
+"/suelos/filtracion": [
+  {"carga_piezometrica_base_m": 4.5, "estratos": [{"espesor_m": 2, "fuente_datos": "caso", "permeabilidad_horizontal_m_s": 0.0001, "permeabilidad_vertical_m_s": 0.0001, "peso_especifico_saturado_kn_m3": 20}], "lamina_agua_superior_m": 0, "peso_especifico_agua_kn_m3": 9.81}
+],
+"/suelos/perfil": [
+  {"estratos": [{"espesor_m": 2, "fuente_datos": "ejemplo a mano", "peso_especifico_natural_kn_m3": 18, "peso_especifico_saturado_kn_m3": 20}], "peso_especifico_agua_kn_m3": 9.81, "profundidad_freatico_m": 1, "puntos_profundidad_m": [2], "sobrecarga_superficie_kn_m2": 0}
+],
+"/suelos/permeametro": [
+  {"area_muestra_m2": 0.01, "carga_m": 0.5, "fuente_datos": "lab", "longitud_muestra_m": 0.2, "tiempo_s": 300, "tipo": "carga_constante", "volumen_recogido_m3": 0.0005}
+],
+"/suelos/red-flujo": [
+  {"ancho_aguas_abajo_m": 30, "ancho_aguas_arriba_m": 30, "carga_aguas_abajo_m": 0, "carga_aguas_arriba_m": 4, "espesor_estrato_m": 10, "hincado_m": 5, "permeabilidad_horizontal_m_s": 1e-05, "permeabilidad_vertical_m_s": 1e-05, "peso_especifico_agua_kn_m3": 9.81, "peso_especifico_saturado_kn_m3": 20}
+],
+"/suelos/trayectoria": [
+  {"angulo_friccion_grados": 30, "cohesion_kn_m2": 0, "condicion": "drenado", "esfuerzo_consolidacion_kn_m2": 100, "fuente_datos": "caso"}
+],
+"/topovia/curva-circular": [
+  {"deflexion_deg": 130.0, "intervalo_m": 5.0, "pi_abscisa_m": 1200.0, "radio_m": 60.0}
+],
+"/topovia/poligonal-cerrada": [
+  {"azimut_inicial_deg": 0.0, "este_inicial_m": 1000.0, "metodo": "bowditch", "norte_inicial_m": 1000.0, "orden": "topografico", "vertices": [{"angulo_interior_deg": 90.0, "distancia_al_siguiente_m": 100.0, "id": "V0"}, {"angulo_interior_deg": 90.0, "distancia_al_siguiente_m": 100.0, "id": "V1"}, {"angulo_interior_deg": 90.0, "distancia_al_siguiente_m": 100.0, "id": "V2"}, {"angulo_interior_deg": 90.0, "distancia_al_siguiente_m": 100.0, "id": "V3"}]}
+],
+"/topovia/volumenes": [
+  {"factor_conversion_corte": 1.0, "secciones": [{"abscisa_m": 0.0, "puntos": [[-5.0, 2.0], [5.0, 2.0]]}, {"abscisa_m": 20.0, "puntos": [[-5.0, 2.0], [5.0, 2.0]]}]}
+],
+"/vias/geometrico": [
+  {"peralte": 6.0, "radio_curva": 250, "tipo_via": "primaria", "topografia": "montanoso", "velocidad_diseno": 80, "volumen_transito": 5000},
+  {"pendiente_longitudinal": 15.0, "radio_curva": 20, "tipo_via": "primaria", "topografia": "plano", "velocidad_diseno": 85, "volumen_transito": 5000}
+],
+"/vias/mantenimiento": [
+  {"ancho": 8.0, "deterioro_gravedad": "alta", "deterioro_tipo": "grieta", "indice_condicion": 120.0, "longitud": 30.0, "tipo_mantenimiento": "emergencia", "tipo_via": "terciaria"},
+  {"area_afectada": 1.5, "deterioro_gravedad": "media", "deterioro_tipo": "bache", "profundidad": 4.0, "tipo_mantenimiento": "rutinario", "tipo_via": "primaria"}
+],
+"/vias/ntc/121": [
+  {"densidad_g_cm3": 3.1, "expansion_autoclave_porcentaje": 1.5, "finura_blaine_m2_kg": 250.0, "nombre": "CE-02", "resistencia_compresion_mpa": {"7": 10.0}, "tiempo_fraguado_final_min": 600.0, "tiempo_fraguado_inicial_min": 20.0, "tipo": "UG"}
+],
+"/vias/ntc/1299": [
+  {"aplicaciones": ["concreto autocompactante"], "descripcion": "superplastificante", "nombre": "AQ-01", "tipo": "F"}
+],
+"/vias/ntc/1362": [
+  {"blancura_porcentaje": 60.0, "expansion_autoclave_porcentaje": 1.2, "finura_blaine_m2_kg": 300.0, "nombre": "CB-02", "resistencia_mpa": {"1": 5.0}, "tiempo_fraguado_final_min": 500.0, "tiempo_fraguado_inicial_min": 30.0, "tipo": "III"}
+],
+"/vias/ntc/2017": [
+  {"absorcion_porcentaje": 6.0, "ancho_mm": 100.0, "aplicacion": "vehicular_liviano", "espesor_mm": 80.0, "largo_mm": 200.0, "nombre": "AD-01", "resistencia_flexion_mpa": 5.5, "tipo": "con_bisel"}
+],
+"/vias/ntc/3459": [
+  {"analisis": {"cloruros_mg_l": 2000.0, "ph": 3.0, "solidos_disueltos_mg_l": 50000.0, "solidos_totales_mg_l": 60000.0, "sulfatos_mg_l": 5000.0}, "concreto_preesforzado": true, "fuente": "natural", "nombre": "AG-02"}
+],
+"/vias/ntc/3493": [
+  {"analisis": {"al2o3_porcentaje": 10.0, "fe2o3_porcentaje": 5.0, "perdida_ignicion_porcentaje": 14.0, "retencion_malla_325_porcentaje": 50.0, "sio2_porcentaje": 30.0}, "clase": "N", "nombre": "CV-02", "tolerancia_loi": true}
+],
+"/vias/ntc/3502": [
+  {"contenido_aire_porcentaje": 15.0, "dosificacion_recomendada": "—", "libre_cloruros": false, "nombre": "AI-02", "ph": 2.0, "tipo": "polvo"},
+  {"contenido_aire_porcentaje": 6.0, "dosificacion_recomendada": "150 ml/100kg", "libre_cloruros": true, "nombre": "AI-01", "tipo": "liquido"}
+],
+"/vias/ntc/3760": [
+  {"color": "rojo", "dosificacion_maxima_porcentaje": 5.0, "nombre": "PG-01", "presentacion": "polvo", "resistencia_alcalina": true, "resistencia_intemperie": true, "tipo": "oxido_hierro"}
+],
+"/vias/ntc/4018": [
+  {"analisis": {"contenido_azufre_porcentaje": 1.0, "densidad_g_cm3": 2.9, "finura_blaine_m2_kg": 450.0, "indice_actividad_28dias": 90.0, "indice_actividad_7dias": 80.0}, "grado": 80, "nombre": "ES-01"}
+],
+"/vias/ntc/4024": [
+  {"dimensiones": {"altura_mm": 190.0, "espesor_mm": 140.0, "longitud_mm": 390.0}, "nombre": "PF-01", "numero_especimenes": 6, "resultados": {"absorcion_porcentaje": 8.0, "contenido_humedad_porcentaje": 4.0, "densidad_g_cm3": 2.1, "resistencia_compresion_mpa": 8.0}, "tamano_lote": 5000, "tipo": "bloque"}
+],
+"/vias/ntc/4342": [
+  {"composicion": "poliéster", "nombre": "GT-02", "porcentaje_poliolefinas": 10.0, "retencion_asfaltica_l_m2": 0.2, "tipo": "tejido"}
+],
+"/vias/ntc/4924/agregado": [
+  {"absorcion_porcentaje": 12.0, "densidad_aparente_kg_m3": 800.0, "nombre": "AGL-01", "tipo": "arcilla_expandida"}
+],
+"/vias/ntc/4924/mamposteria": [
+  {"absorcion_porcentaje": 12.0, "agregado": {"absorcion_porcentaje": 12.0, "densidad_aparente_kg_m3": 800.0, "nombre": "AGL-01", "tipo": "arcilla_expandida"}, "densidad_aparente_kg_m3": 800.0, "dimensiones_mm": {"alto": 200, "ancho": 200, "largo": 400}, "nombre": "BLQ-01", "resistencia_compresion_mpa": 8.0, "tipo": "bloque"},
+  {"absorcion_porcentaje": 40.0, "agregado": {"absorcion_porcentaje": 12.0, "densidad_aparente_kg_m3": 2000.0, "nombre": "AGL-01", "tipo": "arcilla_expandida"}, "densidad_aparente_kg_m3": 2200.0, "dimensiones_mm": {"alto": 200, "ancho": 200, "largo": 400}, "nombre": "BLQ-02", "resistencia_compresion_mpa": 1.0, "tipo": "bloque"}
+],
+"/vias/ntc/5147": [
+  {"nombre": "AB-02", "resultados": {"longitud_huella_1_mm": 40.0, "longitud_huella_2_mm": 40.0, "longitud_huella_3_mm": 40.0, "longitud_huella_4_mm": 40.0, "longitud_huella_5_mm": 40.0}, "tipo": "adoquin"}
+],
+"/vias/ntc/6008": [
+  {"termino_busqueda": "drenante"}
+],
+"/vias/pavimentos": [
+  {"cbr_subrasante": 8.0, "esals_millones": 10.0, "espesor_base": 15.0, "espesor_subbase": 15.0, "modulo_reaccion_k": 40.0, "modulo_rotura_concreto": 4.5, "tipo_pavimento": "concreto", "tipo_via": "primaria", "tpd": 8000},
+  {"cbr_subrasante": 8.0, "esals_millones": 0, "espesor_base": 15.0, "espesor_subbase": 15.0, "modulo_reaccion_k": 40.0, "modulo_rotura_concreto": 4.5, "periodo_diseno_anios": 20, "tasa_crecimiento_anual": 0.03, "tipo_pavimento": "concreto", "tipo_via": "primaria", "tpd": 8000}
+],
+"/vias/topografia/cierre": [
+  {"distancia_km": 4.0, "error_medido_mm": 6.0, "estandar": "idu"}
+],
+"/viento/presiones-componentes": [
+  {"altura_media_m": 6.0, "cerramiento": "cerrado", "exposicion": "C", "grupo_uso": "II", "kzt": 1.0, "pendiente_deg": 20.0, "superficies": [{"area_efectiva_m2": 2.0, "tipo": "cubierta", "zona": "3"}, {"area_efectiva_m2": 5.0, "tipo": "muro", "zona": "4"}], "v_m_s": 28.0}
+],
+"/vulnerabilidad-vivienda/evaluar": [
+  {"respuestas": {"amarre_cubiertas": 1, "calidad_juntas_pega": 1, "calidad_materiales": 1, "cantidad_muros_dos_direcciones": 1, "caracteristicas_aberturas": 1, "cimentacion": 1, "detalles_columnas_vigas_confinamiento": 1, "entorno": 1, "entrepiso": 1, "irregularidad_altura": 1, "irregularidad_planta": 1, "muros_confinados_reforzados": 1, "suelos": 1, "tipo_disposicion_unidades": 1, "vigas_amarre_corona": 1}}
+]
+}

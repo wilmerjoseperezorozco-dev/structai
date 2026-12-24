@@ -3,8 +3,8 @@ from .schemas import (
     PoblacionRequest, PoblacionResponse,
     CaudalesRequest, CaudalesResponse,
     HazenWilliamsRequest, HazenWilliamsResponse,
-    HidrologiaRequest, HidrologiaResponse, MetodoConcentracion,
-    RegistroConsultaRequest, RegistroConsultaResponse, VerificacionNormativa,
+    CurvaIDFEstacion, HidrologiaRequest, HidrologiaResponse, MetodoConcentracion,
+    VerificacionNormativa,
     VerificacionRes0330Request, VerificacionRes0330Response,
 )
 from .schemas_hidraulica_avanzada import (
@@ -39,6 +39,7 @@ from .lagunas import SolicitudLagunas, disenar_lagunas
 from .contrato_saneamiento import ptap_contrato, ptar_contrato, lagunas_contrato
 from .tarifario import calcular_tarifa
 from .sui_reporte import generar_reporte_sui
+from .memoria import SolicitudMemoria, calcular_modulos
 
 __all__ = [
     "SolicitudCaudalRegional", "CaudalRegional", "AbstencionCaudal", "caudal_regional",
@@ -46,8 +47,8 @@ __all__ = [
     "PoblacionRequest", "PoblacionResponse",
     "CaudalesRequest", "CaudalesResponse",
     "HazenWilliamsRequest", "HazenWilliamsResponse",
-    "HidrologiaRequest", "HidrologiaResponse", "MetodoConcentracion",
-    "RegistroConsultaRequest", "RegistroConsultaResponse", "VerificacionNormativa",
+    "CurvaIDFEstacion", "HidrologiaRequest", "HidrologiaResponse", "MetodoConcentracion",
+    "VerificacionNormativa",
     "VerificacionRes0330Request", "VerificacionRes0330Response", "verificar_res0330",
     "MaterialTuberia", "TipoFluidoBombeo",
     "ManningRequest", "ManningResponse",
@@ -62,6 +63,6 @@ __all__ = [
     "proyectar_poblacion", "calcular_caudales", "calcular_hazen_williams",
     "calcular_hidrologia", "calcular_manning", "calcular_ariete",
     "calcular_bombeo", "calcular_ptap", "calcular_ptar",
-    "calcular_tarifa", "generar_reporte_sui",
+    "calcular_tarifa", "generar_reporte_sui", "SolicitudMemoria", "calcular_modulos",
     "SolicitudLagunas", "disenar_lagunas", "ptap_contrato", "ptar_contrato", "lagunas_contrato",
 ]

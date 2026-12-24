@@ -12,7 +12,7 @@ Deformación de vigas (Euler-Bernoulli) y pandeo de columnas (Euler y Johnson), 
 | Normas y métodos | Mecánica de materiales (Euler-Bernoulli, Euler, Johnson) |
 | Endpoints | 1 (1 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 58 funciones en 6 archivos |
+| Pruebas del paquete | 71 funciones en 8 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

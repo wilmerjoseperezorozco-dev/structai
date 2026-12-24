@@ -193,25 +193,35 @@ def _mn_viga(d, m) -> tuple[float, float]:
 
 def nudos_des(dv, c: float, mat, h_max_m: float, nx: int) -> float:
     """Mayor utilización Vu/φVn de los nudos del pórtico plano DES (#418); > 1 = no cumple. nx: número de ejes de columna."""
+    return max(r.utilizacion for _t, _c, r in chequeos_nudo_des(dv, c, mat, h_max_m, nx))
+
+
+def chequeos_nudo_des(dv, c: float, mat, h_max_m: float, nx: int) -> list:
+    """[(tipo 'ext'|'int', confinamiento, ResultadoNudo)] de los nudos del pórtico plano DES (#418); los expone la cartilla
+    de punta a punta (#1296)."""
     a = _viga.AREA_MM2[dv.dia]
     as_neg, as_pos = dv.n_sup * a, dv.n_inf * a
     dd = _dv._d(dv.h, dv.dia, dv.estribo_dia, 40.0)
     mpr = [_dv._mn_nominal(x, dv.b, dd, mat.fc, _nudo.FACTOR_FY_PROBABLE * mat.fy)[0] for x in (as_neg, as_pos)]
-    util = 0.0
-    casos = [("ext", "otro")]
+    out = []
+    # #1300: γ sale de la geometría (C.21.7.4.1, regla de ¾ de la cara). En el pórtico plano llegan vigas por las caras
+    # paralelas: una en el nudo exterior, dos opuestas en el interior; las ortogonales no se conocen (lado seguro). Antes se
+    # pasaba solo una etiqueta, que el motor ignora sin `vigas` (#559 N-03): todo nudo interior quedaba con γ = 1,0.
+    casos = [("ext", _nudo.VigasNudo(paralela_1=dv.b))]
     if nx > 2:
-        casos.append(("int", "tres_caras_o_dos_opuestas" if dv.b >= 0.75 * c else "otro"))
-    for tipo, conf in casos:
+        casos.append(("int", _nudo.VigasNudo(paralela_1=dv.b, paralela_2=dv.b)))
+    for tipo, vigas in casos:
+        conf = _nudo.caras_confinadas(c, c, vigas).confinamiento
         if tipo == "int":
             vcol = (mpr[0] + mpr[1]) / h_max_m * 1000 if VCOL_COMPATIBLE else 0.0
-            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, confinamiento=conf,
+            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, vigas=vigas,
                                     as_neg_izq=as_neg, as_pos_izq=as_pos, as_neg_der=as_neg, as_pos_der=as_pos, vcol_n=vcol)
         else:
             vcol = max(mpr) / h_max_m * 1000 if VCOL_COMPATIBLE else 0.0
-            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, confinamiento=conf,
+            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, vigas=vigas,
                                     as_neg_izq=as_neg, as_pos_izq=as_pos, vcol_n=vcol)
-        util = max(util, r.utilizacion)
-    return util
+        out.append((tipo, conf, r))
+    return out
 
 
 def _ks(p, c: float, b_v: float, h_v: float, nx: int, fc: float):
@@ -282,7 +292,7 @@ def demanda_columnas(p: _dp.ProyectoPortico, tpl, lote, q: int, c: float, b_v: f
                 nudos.append((0 < i < nx - 1, p_inf, p_sup))
     gD = float(np.abs(f[:, 0, 0]).sum())
     gL = float(np.abs(f[:, 0, 1]).sum())
-    beta = 1.2 * gD / (1.2 * gD + 1.6 * gL) if (gD + gL) > 0 else 0.0
+    beta = _col.beta_dns_por_combinacion(Cc[:, 0], gD, Cc[:, 0] * gD + Cc[:, 1] * gL, P.shape[1])
     k_lu, lu_min, lu_max = _ks(p, c, b_v, h_v, nx, mat.fc)
     dem = _col.DemandaColumna(P=P.ravel(), M_ns=Mns.reshape(-1, 2), M_s=Ms.reshape(-1, 2), V=float(V), V_sismo=V_sismo,
                               delta_s=delta_s, k_lu_max_m=k_lu, lu_min_m=lu_min, lu_max_m=lu_max, beta_dns=beta,
@@ -370,7 +380,8 @@ def diseno_integral(p: _dp.ProyectoPortico, top: int = 5, *, columnas_mm=COLUMNA
     diag = {"secciones_por_columna": int(b_all.size), "lados_de_columna": len(tuple(columnas_mm)), "combinaciones_evaluadas": evaluadas,
             "pasan_deriva": pasan_deriva, "con_viga_factible": vigas_ok, "factibles_vigas_y_columnas": len(cands),
             "t_vectorizado_s": round(t_vec, 3), "t_total_s": round(t2 - t0, 3), "paridad_escalar_max_dif_rel": paridad}
-    return InformeIntegral(cap, info, cands[0] if cands else None, tuple(cands[:top]), evaluadas, len(cands), basal, diag)
+    sup = SUPUESTOS + ((_dp.supuesto_bodega(p.deposito_o_bodega),) if ctx is not None else ())   # #709
+    return InformeIntegral(cap, info, cands[0] if cands else None, tuple(cands[:top]), evaluadas, len(cands), basal, diag, sup)
 
 
 def _verificar_optimo(po, ctx, o: CandidatoIntegral, verificar: bool):

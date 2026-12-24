@@ -560,6 +560,132 @@
    "evidencia": "512 edificios (L, abertura, núcleo excéntrico, muros asimétricos): AUC 0,571 [0,511; 0,629]; exactitud balanceada 0,683; el cociente A.3.6.7.2(a) con modelo semirrígido tampoco (0,612)",
    "fuente": "packages/motor-analisis/validacion/RESULTADOS_TEORIA_E3.md",
    "issue": 642
+  },
+  {
+   "id": "AB-DVT-EN11-1488",
+   "hipotesis": "DVT-EN11-1488",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "caudal_desde_nivel"
+    ],
+    "curva": [
+     "anterior_a_rotura",
+     "anterior_a_cambio_de_cauce"
+    ]
+   },
+   "mensaje": "No doy el caudal: la curva nivel-caudal es anterior a una rotura o a un cambio del cauce, y el error no se puede acotar. Se necesita un aforo posterior (EN11, Las Varas).",
+   "veredicto": "NO_EVALUABLE",
+   "evidencia": "El 100 % de los caudales de Las Varas posteriores a 2021 usa la curva anterior a la rotura",
+   "fuente": "docs/investigacion/RESULTADOS_MOJANA_POST2021.md",
+   "issue": 1488
+  },
+  {
+   "id": "AB-DVT-EN12-1488",
+   "hipotesis": "DVT-EN12-1488",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "transporte_sedimento"
+    ],
+    "fuente": [
+     "calculado_del_caudal"
+    ]
+   },
+   "mensaje": "No uso ese transporte de sedimento como evidencia aparte: se calculó con el caudal y repite su error (EN12). Se necesitan aforos sólidos.",
+   "veredicto": "NO_EVALUABLE",
+   "evidencia": "El transporte publicado se explica en más de 99,9 % por el caudal: no es una medición independiente",
+   "fuente": "docs/investigacion/RESULTADOS_MOJANA_POST2021.md",
+   "issue": 1488
+  },
+  {
+   "id": "AB-DVT-EN20-1488",
+   "hipotesis": "DVT-EN20-1488",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "tema": [
+     "mancha_inundacion_radar"
+    ],
+    "cobertura": [
+     "urbana",
+     "vegetacion"
+    ]
+   },
+   "mensaje": "El radar no ve bien el agua entre casas ni bajo la vegetación: «sin agua» en esta zona no significa «sin inundación» (EN20).",
+   "veredicto": "EXPLORATORIA",
+   "evidencia": "Interior +3,9 puntos [3,0; 4,9]; Achí +0,2 y Guaranda 0,0, sin cambio visible",
+   "fuente": "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
+   "issue": 1488
+  },
+  {
+   "id": "AB-DVT-EN21-1488",
+   "hipotesis": "DVT-EN21-1488",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "caudal_por_boquete"
+    ],
+    "profundidad": [
+     "desconocida"
+    ]
+   },
+   "mensaje": "No estimo el caudal que entra por el boquete: el ancho y la pendiente de satélite no bastan sin una profundidad medida (EN21).",
+   "veredicto": "DESCRIPTIVA",
+   "evidencia": "Cauca 8,0 m (latitud 8,17) y 6,6 m (8,25) por encima del San Jorge; 2,1 m en Achí",
+   "fuente": "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
+   "issue": 1488
+  },
+  {
+   "id": "AB-DVT-EN22-1488",
+   "hipotesis": "DVT-EN22-1488",
+   "accion": "ABSTENERSE",
+   "cuando": {
+    "tema": [
+     "cambio_del_lecho"
+    ],
+    "fuente": [
+     "ancho_satelital"
+    ]
+   },
+   "mensaje": "No digo si el lecho subió o bajó a partir del ancho del agua: el ancho a igual nivel depende de las orillas, no del fondo sumergido (EN19, EN22). Se necesita batimetría.",
+   "veredicto": "NO_CONFIRMADA",
+   "evidencia": "Achí +9,2 % (p de Holm 0,10); Las Varas +0,6 %; control −6,7 %",
+   "fuente": "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
+   "issue": 1488
+  },
+  {
+   "id": "AB-DVT-SM2-1525",
+   "hipotesis": "DVT-SM2-1525",
+   "accion": "NO_PREDECIR",
+   "cuando": {
+    "tema": [
+     "pronostico_sismo"
+    ]
+   },
+   "mensaje": "No pronostico la fecha, el lugar ni la magnitud de un sismo: los grandes ocurren sin ciclos ni rachas detectables (SM2). Para diseñar rige la amenaza de la NSR-10.",
+   "veredicto": "NO_CONFIRMADA",
+   "evidencia": "n = 636; p = 0,30; p Holm 0,84",
+   "fuente": "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+   "issue": 1525
+  },
+  {
+   "id": "AB-DVT-SM4-1525",
+   "hipotesis": "DVT-SM4-1525",
+   "accion": "NO_PREDECIR",
+   "cuando": {
+    "tema": [
+     "sismos"
+    ],
+    "predictor": [
+     "ONI",
+     "ENSO"
+    ]
+   },
+   "mensaje": "No relaciono El Niño con los sismos: en 50 años de catálogo no hay un cambio detectable del ritmo mundial (SM4).",
+   "veredicto": "NO_EVALUABLE",
+   "evidencia": "+3,1 %; p = 0,28; mínimo detectable 7,7 %",
+   "fuente": "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+   "issue": 1525
   }
  ]
 }

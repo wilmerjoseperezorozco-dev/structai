@@ -5,6 +5,7 @@
 
 import { supabase } from "@/lib/supabase";
 import { mensajeDeError } from "@/lib/error-api";
+import { leerConSupuestos } from "@/lib/supuestos";
 
 const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 
@@ -23,7 +24,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
     throw new Error(mensajeDeError(err, res.status));
   }
-  return res.json() as Promise<T>;
+  return leerConSupuestos<T>(res);
 }
 
 async function post<T>(path: string, body: Record<string, unknown>): Promise<T> {
@@ -51,6 +52,9 @@ export const clasificarAASHTO = (payload: Record<string, unknown>) =>
 
 export const analizarProctor = (payload: Record<string, unknown>) =>
   post<Record<string, unknown>>("/geopot/laboratorio/suelos/proctor", payload);
+
+export const convertirVolumenTierra = (payload: Record<string, unknown>) =>
+  post<Record<string, unknown>>("/geopot/tierras/estados-volumetricos", payload);
 
 export const analizarCBR = (payload: Record<string, unknown>) =>
   post<Record<string, unknown>>("/geopot/laboratorio/suelos/cbr", payload);

@@ -53,11 +53,13 @@ class MotorDeformacion:
         if carga.tipo == TipoCarga.DISTRIBUIDA_GENERAL and carga.funcion is not None:
             w_func = carga.funcion
         elif carga.tipo == TipoCarga.PUNTUAL:
+            # #972: carga puntual exacta (forma cerrada); antes se reemplazaba por un parche de ancho L/400 que no es dato
             a = (carga.posicion if carga.posicion is not None else 0.5) * L
-            ancho = max(L / 400.0, 1e-4)
-
-            def w_func(x: float, _a=a, _P=carga.magnitud, _ancho=ancho) -> float:
-                return _P / _ancho if abs(x - _a) <= _ancho / 2 else 0.0
+            if cond == CondicionApoyo.EMPOTRADA_EMPOTRADA:
+                return beam_theory.empotrada_empotrada_puntual_a(carga.magnitud, a, L, EI)
+            if cond == CondicionApoyo.EMPOTRADA_APOYADA:
+                return beam_theory.empotrada_apoyada_puntual(carga.magnitud, a, L, EI)
+            raise ValueError(f"Carga puntual no soportada para la condición de apoyo {cond}")
         else:
             def w_func(x: float, _w=carga.magnitud) -> float:
                 return _w
@@ -116,6 +118,7 @@ class MotorDeformacion:
             contribuciones = [
                 uncertainty.ContribucionCarga(
                     v_det=r.v(x_star), M_det=r.M(x_m_star), carga_mean=c.magnitud, cov_carga=c.cov_carga,
+                    grupo=c.grupo_correlacion,
                 )
                 for r, c in resultados
             ]
@@ -134,10 +137,14 @@ class MotorDeformacion:
             resultado.esfuerzo_p95 = inc.esfuerzo.p95
             resultado.indice_confiabilidad = inc.indice_confiabilidad_esfuerzo
             resultado.probabilidad_falla = inc.probabilidad_falla_esfuerzo
+            resultado.indice_confiabilidad_deflexion = inc.indice_confiabilidad_deflexion
+            resultado.probabilidad_falla_deflexion = inc.probabilidad_falla_deflexion
             resultado.notas.append(
                 f"IC90% esfuerzo flexión: [{inc.esfuerzo.p05/1e6:.1f}, {inc.esfuerzo.p95/1e6:.1f}] MPa "
                 f"· β={inc.indice_confiabilidad_esfuerzo:.2f} · Pf≈{inc.probabilidad_falla_esfuerzo:.2e}"
             )
+            resultado.supuesto_dependencia_cargas = inc.supuesto_dependencia
+            resultado.notas.append(inc.supuesto_dependencia)
 
         return resultado
 
@@ -212,7 +219,7 @@ class MotorDeformacion:
         """
         Pipeline clasificación → deformación: toma la clase que devolvió el
         detector de visión (/detect) y arma un ElementoEstructural de partida
-        con dimensiones típicas del catálogo Construdata para analizarlo de
+        con dimensiones típicas del catálogo de referencia para analizarlo de
         inmediato. Retorna None si la clase no es analizable estructuralmente.
         """
         elemento = elemento_desde_deteccion(clase_detectada, longitud=longitud)

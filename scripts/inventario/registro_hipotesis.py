@@ -44,6 +44,9 @@ ACCIONES = {
 }
 PATRON_INFORME = re.compile(r"(^|/)(RESULTADOS?_[^/]*|EXPERIMENTO_[^/]*|LINEA_BASE_[^/]*|REOPTIMIZACION_[^/]*)\.md$")
 
+# Un veredicto que concluye algo se publica con el resultado que lo sustenta (#1374).
+VEREDICTOS_CON_EFECTO = {"CONFIRMADA", "NO_CONFIRMADA", "EN_CONTRA"}
+MOTIVO_MIN = 20
 
 def cargar() -> dict:
     return json.loads(REGISTRO.read_text(encoding="utf-8"))
@@ -71,6 +74,8 @@ def validar(reg: dict) -> list[str]:
             err.append(f"{i}: destino {h['destino']!r} no válido")
         if not h["fuentes"]:
             err.append(f"{i}: sin fuentes")
+        if h["veredicto"] in VEREDICTOS_CON_EFECTO and not str(h.get("efecto") or "").strip():
+            err.append(f"{i}: veredicto {h['veredicto']} sin 'efecto' (el resultado que lo sustenta)")
         for f in h["fuentes"]:
             if not (RAIZ / f).exists():
                 err.append(f"{i}: la fuente {f} no existe")
@@ -91,8 +96,20 @@ def validar(reg: dict) -> list[str]:
                 err.append(f"{i}: 'cuando' debe mapear cada clave a una lista no vacía")
             if len(r["mensaje"]) < 40:
                 err.append(f"{i}: mensaje de abstención demasiado corto")
-    citadas = {f for h in reg["hipotesis"] for f in h["fuentes"]} | set(reg.get("fuentes_sin_hipotesis", {}))
-    for f in archivos_versionados():
+    con_hipotesis = {f for h in reg["hipotesis"] for f in h["fuentes"]}
+    versionados = archivos_versionados()
+    excluidas = reg.get("fuentes_sin_hipotesis", {})
+    for f, motivo in excluidas.items():        # #1373: una exclusión también se justifica
+        if f not in versionados:
+            err.append(f"fuentes_sin_hipotesis: {f} no existe o no está versionado")
+        elif not PATRON_INFORME.search(f):
+            err.append(f"fuentes_sin_hipotesis: {f} no es un informe sujeto a esta guarda")
+        if not isinstance(motivo, str) or len(motivo.strip()) < MOTIVO_MIN:
+            err.append(f"fuentes_sin_hipotesis: {f} necesita un motivo de al menos {MOTIVO_MIN} caracteres")
+        if f in con_hipotesis:
+            err.append(f"fuentes_sin_hipotesis: {f} ya es fuente de una hipótesis")
+    citadas = con_hipotesis | set(excluidas)
+    for f in versionados:
         if PATRON_INFORME.search(f) and "node_modules" not in f and f not in citadas:
             err.append(f"informe sin registrar: {f} (agregue la hipótesis o decláralo en fuentes_sin_hipotesis)")
     return err
@@ -123,7 +140,7 @@ def markdown(reg: dict) -> str:
         "<!-- generado por scripts/inventario/registro_hipotesis.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano -->",
         "",
         "Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como "
-        "motor ([protocolo](PROTOCOLO_GRADUACION.md)); las que fallaron se convierten en reglas de abstención para que "
+        "motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que "
         "StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.",
         "",
         f"**{len(hs)} hipótesis** · " + " · ".join(f"{c}: {n}" for c, n in sorted(Counter(h['ciclo'] for h in hs).items())) +
@@ -160,6 +177,9 @@ def markdown(reg: dict) -> str:
     if reg.get("fuentes_sin_hipotesis"):
         lineas += ["", "## Informes sin hipótesis propia", "", "| Archivo | Motivo |", "|---|---|"]
         lineas += [f"| {f} | {_celda(m)} |" for f, m in reg["fuentes_sin_hipotesis"].items()]
+    if reg.get("fuentes_sin_hipotesis"):
+        lineas += ["", "## Informes sin hipótesis", "", "| Informe | Motivo |", "|---|---|"]
+        lineas += [f"| {_celda(f)} | {_celda(m)} |" for f, m in sorted(reg["fuentes_sin_hipotesis"].items())]
     return "\n".join(lineas) + "\n"
 
 

@@ -60,6 +60,10 @@ def test_diametro_pedido_insuficiente_se_reporta_ese_diametro():
     assert r.diametro_nominal_mm == 200
     assert r.estado_seleccion == "capacidad_insuficiente"
     assert any("diámetro pedido" in a for a in r.advertencias)
+    # #818: antes la lámina y la velocidad salían de otro caudal (0,99·Qf) y contradecían Q/Qf
+    assert r.relacion_tirante_d_D == 1.0 and not r.cumple_tirante
+    area = math.pi * (r.diametro_interno_mm / 1000) ** 2 / 4
+    assert r.velocidad_real_ms == pytest.approx(0.5 / area, rel=1e-2)
 
 
 def test_diametro_pedido_con_capacidad_pero_tirante_excedido():
@@ -81,3 +85,19 @@ def test_tope_075_se_cita_como_criterio_heredado_no_como_norma_vigente():
     r = calcular_manning(ManningRequest(**BASE, relacion_tirante_max=0.85))
     aviso = next(a for a in r.advertencias if "supera el 0.75" in a)
     assert "heredado" in aviso and "derogada" in aviso and "no norma vigente" in aviso
+
+
+# ── #1058: un solo estado de velocidad máxima ────────────────────────────────────────────────────────────────────
+def test_concreto_reforzado_sobre_5_ms_sin_excepcion_no_cumple():
+    r = calcular_manning(ManningRequest(caudal_diseno_ls=100.0, pendiente_m_m=0.2, material=MaterialTuberia.CONCRETO_REFORZADO))
+    assert 5.0 < r.velocidad_real_ms <= 6.0
+    assert r.verificaciones_normativas[0].estado == "no_cumple"
+    assert r.cumple_velocidad_max is False
+    assert any("Art. 142" in a for a in r.advertencias)
+
+
+def test_concreto_reforzado_con_excepcion_por_pendiente_no_se_contradice():
+    r = calcular_manning(ManningRequest(caudal_diseno_ls=100.0, pendiente_m_m=0.2, material=MaterialTuberia.CONCRETO_REFORZADO,
+                                        pendiente_terreno_m_m=0.4))
+    assert r.verificaciones_normativas[0].estado == "requiere_criterio"
+    assert r.cumple_velocidad_max is True

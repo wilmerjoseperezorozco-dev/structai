@@ -89,12 +89,18 @@ def test_excentricidad_y_horizontal_reducen_la_carga_ultima():
     assert Q() > Q(eL_m=0.4)
 
 
-@pytest.mark.parametrize("kw,msg", [(dict(eB_m=1.0), "fuera de la base"), (dict(H_kn=900.0), "carga horizontal"),
-                                    (dict(H_kn=-1.0), "negativa"), (dict(eB_m=float("nan")), "finito")])
+@pytest.mark.parametrize("kw,msg", [
+    (dict(eB_m=1.0), "fuera de la base"),
+    (dict(H_kn=900.0), "carga horizontal"),
+    (dict(H_kn=-1.0), "negativa"),
+    (dict(eB_m=float("nan")), "finito"),
+    (dict(nivel_freatico_m=2.0), "peso unitario saturado"),
+    (dict(nivel_freatico_m=2.0, gamma_sat_kn_m3=17.0), "peso unitario saturado"),
+])
 def test_excentrica_rechaza_casos_fuera_de_dominio(kw, msg):
-    base = dict(B_m=2.0, L_m=3.0, V_kn=800.0, H_kn=0.0, eB_m=0.0, eL_m=0.0)
+    base = {**SUELO, "B_m": 2.0, "L_m": 3.0, "V_kn": 800.0, "H_kn": 0.0, "eB_m": 0.0, "eL_m": 0.0}
     with pytest.raises(ValueError, match=msg):
-        capacidad_portante_excentrica_inclinada(**{**base, **kw}, **SUELO)
+        capacidad_portante_excentrica_inclinada(**{**base, **kw})
 
 
 def _sol_exc(**kw):
@@ -167,14 +173,44 @@ def test_arcilla_lenta_solo_cuenta_lo_consolidado_a_20_anios_y_advierte_el_ultim
     v = r.valor
     assert 0 < v["estratos"][0]["grado_20_anios"] < 0.5
     assert v["secundario_20_anios_mm"] == 0.0                     # tp95 > 20 años
-    assert v["asentamiento_total_ultimo_mm"] > v["asentamiento_total_20_anios_mm"]
-    if v["asentamiento_total_ultimo_mm"] > 150 >= v["asentamiento_total_20_anios_mm"]:
+    assert v["total_con_primario_ultimo_mm"] > v["asentamiento_total_20_anios_mm"]
+    if v["total_con_primario_ultimo_mm"] > 150 >= v["asentamiento_total_20_anios_mm"]:
         assert any("último" in a for a in r.advertencias)
 
 
-def test_total_contra_el_limite_de_h492_y_sin_calpha_queda_declarado():
-    r = asentamiento_total_contrato(_total(estratos=[_estrato(c_alfa=None)]))
-    assert r.valor["secundario_20_anios_mm"] == 0.0 and any("Sin Cα" in x for x in r.supuestos)
+def test_secundaria_medida_descartada_o_pendiente():
+    """#1232: los tres casos dan cifras calculables, pero solo dos permiten afirmar que cumple."""
+    medida = asentamiento_total_contrato(_total())
+    descartada = asentamiento_total_contrato(_total(estratos=[_estrato(
+        c_alfa=None, secundaria_no_aplicable="Arcilla inorgánica CL, contenido orgánico de 0,8 % (ensayo 12)")]))
+    pendiente = asentamiento_total_contrato(_total(estratos=[_estrato(c_alfa=None)]))
+    estado = lambda r: r.valor["estratos"][0]["estado_secundaria"]  # noqa: E731
+    assert [estado(r) for r in (medida, descartada, pendiente)] == ["medida", "no_aplicable_declarada", "pendiente"]
+    assert medida.valor["cumple_asentamiento_total"] is True and medida.valor["secundario_20_anios_mm"] > 0
+    assert descartada.valor["cumple_asentamiento_total"] is True and descartada.advertencias == []
+    assert any("ensayo 12" in x for x in descartada.supuestos)
+    assert pendiente.valor["cumple_asentamiento_total"] is None and pendiente.valor["secundaria_pendiente"] is True
+    assert any("PENDIENTE" in x and "sin evaluar" in x for x in pendiente.advertencias)
+    assert pendiente.valor["asentamiento_total_20_anios_mm"] == descartada.valor["asentamiento_total_20_anios_mm"]
+
+
+def test_secundaria_pendiente_no_oculta_un_incumplimiento_ni_un_estrato_que_no_llega_a_secundaria():
+    malo = asentamiento_total_contrato(_total(q_kpa=600.0, es_kpa=1000.0, tipo_cimentacion="medianera",
+                                              estratos=[_estrato(c_alfa=None)]))
+    assert malo.valor["cumple_asentamiento_total"] is False and malo.valor["secundaria_pendiente"] is True
+    lento = asentamiento_total_contrato(_total(estratos=[_estrato(c_alfa=None, cv_m2_dia=1e-5)]))    # tp > 20 años
+    assert lento.valor["estratos"][0]["estado_secundaria"] == "no_inicia_en_20_anios"
+    assert lento.valor["cumple_asentamiento_total"] is True and lento.valor["secundaria_pendiente"] is False
+
+
+@pytest.mark.parametrize("kw", [dict(c_alfa=0.01, secundaria_no_aplicable="Arcilla inorgánica CL, ensayo 12"),
+                                dict(c_alfa=None, secundaria_no_aplicable="no"), dict(c_alfa=None, secundaria_no_aplicable=" " * 20)])
+def test_declaracion_de_secundaria_incoherente_o_vacia_se_rechaza(kw):
+    with pytest.raises(ValueError):
+        _estrato(**kw)
+
+
+def test_total_contra_el_limite_de_h492():
     malo = asentamiento_total_contrato(_total(q_kpa=400.0, es_kpa=2000.0, tipo_cimentacion="medianera"))
     assert malo.valor["cumple_asentamiento_total"] is (malo.valor["asentamiento_total_20_anios_mm"] <= 150.0)
     with pytest.raises(ValueError, match="L ≥ B"):
@@ -194,13 +230,14 @@ def _dif(asent, tipo="porticos_concreto", xs=(0.0, 6.0, 12.0)):
 
 
 def test_diferencial_y_giro_a_mano():
-    """ℓ = 6 m, pórticos: Δmax = 6000/300 = 20 mm. Giro: pendiente de mínimos cuadrados = 30 000/72·10⁶ = 4,1667·10⁻⁴."""
+    """ℓ = 6 m, pórticos: Δmax = 6000/300 = 20 mm. Inclinación global: 30 000/72·10⁶ = 4,1667·10⁻⁴.
+    Giro: la mayor pendiente local, 15/6000 (#686)."""
     r = _dif([20.0, 35.0, 25.0])
     t1, t2 = r.valor["tramos"]
     assert t1["limite_mm"] == pytest.approx(20.0) and t1["diferencial_mm"] == pytest.approx(15.0) and t1["cumple"]
     assert t2["diferencial_mm"] == pytest.approx(10.0)
-    assert r.valor["giro"] == pytest.approx(30000 / 72e6, rel=1e-9)
-    assert r.valor["utilizacion_giro"] == pytest.approx(250 * 30000 / 72e6, rel=1e-9)
+    assert r.valor["inclinacion_global"] == pytest.approx(30000 / 72e6, rel=1e-9)
+    assert r.valor["giro"] == pytest.approx(15 / 6000) and r.valor["utilizacion_giro"] == pytest.approx(250 * 15 / 6000)
     assert r.valor["cumple"] is True and r.valor["asentamiento_maximo_mm"] == 35.0
 
 
@@ -252,3 +289,105 @@ def test_excentrica_banda_df_b_marca_borde_y_avisa():
     fuera = portante_excentrica_contrato(_sol_exc(Df_m=1.0, V_kn=100.0, eB_m=0.0, H_kn=0.0))
     assert dentro.en_borde_dominio is True and AVISO_BANDA_DF_B in dentro.advertencias
     assert fuera.en_borde_dominio is False and AVISO_BANDA_DF_B not in fuera.advertencias
+
+
+# ── Núcleo central con excentricidad biaxial (#1095) ───────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("eB,eL,sin_traccion", [
+    (0.25, 0.375, False),        # cada eje bajo su sexto (0,333 y 0,5) pero 6eB/B + 6eL/L = 0,75 + 0,75 = 1,5
+    (0.1, 0.25, True),           # 0,3 + 0,5 = 0,8 < 1
+    (1.0 / 6.0, 0.25, True),     # 0,5 + 0,5 = 1: presión mínima nula en la esquina, sin tracción
+    (0.17, 0.25, False),         # 0,51 + 0,5 > 1
+    (0.0, 0.5, True),            # uniaxial en el borde L/6
+    (0.34, 0.0, False),          # uniaxial fuera de B/6
+])
+def test_nucleo_central_biaxial_es_un_rombo(eB, eL, sin_traccion):
+    r = capacidad_portante_excentrica_inclinada(B_m=2.0, L_m=3.0, V_kn=500.0, H_kn=0.0, eB_m=eB, eL_m=eL, **SUELO)
+    assert r["sin_traccion"] is sin_traccion
+
+
+def test_presion_minima_lineal_del_contraejemplo_es_traccion():
+    # q_min = V/(BL)·(1 − 6eB/B − 6eL/L) = V/6·(1 − 1,5) < 0 en la esquina menos cargada
+    B, L, eB, eL = 2.0, 3.0, 0.25, 0.375
+    assert 1.0 - 6 * eB / B - 6 * eL / L == pytest.approx(-0.5)
+
+
+def test_contrato_advierte_traccion_biaxial_aunque_cada_eje_cumpla():
+    r = portante_excentrica_contrato(_sol_exc(eB_m=0.25, eL_m=0.375))
+    assert r.valor["sin_traccion"] is False and r.en_borde_dominio is True
+    assert any("6eB/B + 6eL/L > 1" in a for a in r.advertencias)
+
+
+# ── #1096: la corrección freática usa B real, la cota conservadora ─────────────────────────────────────────────────
+def test_correccion_freatica_excentrica_usa_b_real_1096():
+    g, gsat, Df, B, nf, eB = 18.0, 20.0, 1.0, 2.0, 2.0, 0.4          # nf entre Df y Df + B; B' = 1,2 m
+    r = capacidad_portante_excentrica_inclinada(c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+                                                nivel_freatico_m=nf, V_kn=600.0, H_kn=0.0, eB_m=eB, eL_m=0.0,
+                                                gamma_sat_kn_m3=gsat)
+    sum_ = gsat - 9.81
+    con_b = sum_ + (nf - Df) / B * (g - sum_)                      # a mano, con B
+    con_bef = sum_ + min((nf - Df) / (B - 2 * eB), 1.0) * (g - sum_)  # variante con B'
+    assert r["B_ef_m"] == pytest.approx(B - 2 * eB)
+    assert r["gamma_efectivo_kn_m3"] == pytest.approx(con_b, rel=1e-3)
+    assert con_b < con_bef and r["ancho_influencia_freatico_m"] == B
+
+    # #1231: la fracción de agua usa B real. En Df + B_ef aún queda una
+    # fracción de γ' por interpolar; la saturación completa ocurre en Df + B.
+    eps = 1e-6
+    b_ef = B - 2 * eB
+    en_b_ef = capacidad_portante_excentrica_inclinada(
+        c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+        nivel_freatico_m=Df + b_ef, V_kn=600.0, H_kn=0.0, eB_m=eB, eL_m=0.0,
+        gamma_sat_kn_m3=gsat,
+    )
+    gamma_sumergido = gsat - 9.81
+    esperado_en_b_ef = gamma_sumergido + b_ef / B * (g - gamma_sumergido)
+    assert en_b_ef["gamma_efectivo_kn_m3"] == pytest.approx(esperado_en_b_ef, rel=1e-12)
+    assert en_b_ef["gamma_efectivo_kn_m3"] < g
+
+    # Continuidad declarada: tolerancia relativa 1e-6 a ambos lados de los tres umbrales.
+    for frontera in (Df, Df + b_ef, Df + B):
+        centro = capacidad_portante_excentrica_inclinada(
+            c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+            nivel_freatico_m=frontera, V_kn=600.0, H_kn=0.0, eB_m=eB, eL_m=0.0,
+            gamma_sat_kn_m3=gsat,
+        )
+        antes = capacidad_portante_excentrica_inclinada(
+            c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+            nivel_freatico_m=frontera - eps, V_kn=600.0, H_kn=0.0, eB_m=eB, eL_m=0.0,
+            gamma_sat_kn_m3=gsat,
+        )
+        despues = capacidad_portante_excentrica_inclinada(
+            c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+            nivel_freatico_m=frontera + eps, V_kn=600.0, H_kn=0.0, eB_m=eB, eL_m=0.0,
+            gamma_sat_kn_m3=gsat,
+        )
+        for magnitud in ("sobrecarga_kpa", "gamma_efectivo_kn_m3", "q_ult_kpa", "Q_ult_kn"):
+            assert antes[magnitud] == pytest.approx(centro[magnitud], rel=1e-6)
+            assert despues[magnitud] == pytest.approx(centro[magnitud], rel=1e-6)
+
+    # eB = 0: con la misma geometría y freático, el caso excéntrico coincide
+    # con la formulación centrada; solo desaparece la transformación B' = B - 2eB.
+    centro = capacidad_portante_general(
+        c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+        nivel_freatico_m=nf, gamma_sat_kn_m3=gsat,
+    )
+    sin_excentricidad = capacidad_portante_excentrica_inclinada(
+        c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=g, B_m=B, L_m=3.0, Df_m=Df,
+        nivel_freatico_m=nf, V_kn=600.0, H_kn=0.0, eB_m=0.0, eL_m=0.0,
+        gamma_sat_kn_m3=gsat,
+    )
+    assert sin_excentricidad["gamma_efectivo_kn_m3"] == pytest.approx(centro["gamma_efectivo_kn_m3"])
+    assert sin_excentricidad["sobrecarga_kpa"] == pytest.approx(centro["sobrecarga_kpa"])
+    assert sin_excentricidad["q_ult_kpa"] == pytest.approx(centro["q_ult_kpa"], rel=1e-12)
+    assert sin_excentricidad["Q_ult_kn"] == pytest.approx(centro["q_ult_kpa"] * B * 3.0, rel=1e-12)
+
+
+# ── #821: booleanos no son magnitudes en las funciones de dominio ─────────────────────────────────────────────────
+def test_booleanos_rechazados_en_dominio_geotecnico_821():
+    import pytest as _pt
+    from src.inmediato import asentamiento_inmediato_flexible
+    from src.portante import capacidad_portante_general
+    with _pt.raises(ValueError):
+        asentamiento_inmediato_flexible(q_kpa=True, B_m=2.0, L_m=2.0, es_kpa=20000.0, nu=0.3, ubicacion="centro")
+    with _pt.raises(ValueError):
+        capacidad_portante_general(c_kpa=0.0, phi_deg=30.0, gamma_kn_m3=18.0, B_m=True, L_m=None, Df_m=1.0, nivel_freatico_m=None)

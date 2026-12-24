@@ -35,7 +35,7 @@ _H_MIN = {"simple": 20.0, "un_extremo": 24.0, "ambos": 28.0, "voladizo": 10.0}
 
 
 class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
 
 
 class SolicitudLosaUnaDireccion(_Entrada):
@@ -175,10 +175,13 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
         hmins.append(l_cc / _H_MIN[caso] * fy_f)
     h_min = max(hmins)
     h = s.espesor_mm if s.espesor_mm is not None else math.ceil(h_min / 10 - 1e-9) * 10
+    deflexion = "cumple_por_espesor_minimo"
     if s.soporta_particiones_fragiles:
+        deflexion = "pendiente"
         avisos.append("La losa soporta particiones frágiles: la tabla C.9.5(a) no aplica y hay que calcular las "
                       "deflexiones (C.9.5.2.1); el cálculo con Ie está pendiente en #292.")
     elif h < h_min:
+        deflexion = "pendiente"
         avisos.append(f"El espesor {h:.0f} mm es menor que el mínimo de la tabla C.9.5(a) ({h_min:.0f} mm): hay que "
                       "calcular las deflexiones (#292).")
     d_muerta = GAMMA_CONCRETO_KN_M3 * h / 1000 + s.carga_muerta_adicional_kn_m2
@@ -241,8 +244,12 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
     sep_t = _piso10(min(AREA_MM2["3"] * B_MM / as_min, 5 * h, 450))
     retr = sal.RefuerzoRetraccion(cuantia=cuantia_retraccion(s.fy_mpa), as_mm2_m=as_min, barra="3",
                                   separacion_mm=sep_t, as_provista_mm2_m=AREA_MM2["3"] * B_MM / sep_t)
-    valor = sal.ValorLosaUnaDireccion(**base, metodo=metodo, factible=not motivos,
-                                      motivo_no_factible="; ".join(motivos) or None, secciones=secciones,
+    # #713: la resistencia sola no hace factible la losa si C.9.5 exige un cálculo de deflexiones que falta.
+    no_factible = motivos + (["Deflexión pendiente: C.9.5 exige calcularla y el motor no lo hace todavía (#292)."]
+                             if deflexion == "pendiente" else [])
+    valor = sal.ValorLosaUnaDireccion(**base, metodo=metodo, factible=not no_factible,
+                                      factible_resistencia=not motivos, estado_deflexion=deflexion,
+                                      motivo_no_factible="; ".join(no_factible) or None, secciones=secciones,
                                       cortantes=cortantes, refuerzo_retraccion=retr)
     return sal.ResultadoLosaUnaDireccion(
         valor=valor, unidad_si="mm, mm²/m, kN·m/m, kN/m",
@@ -254,5 +261,5 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
                    "apoyo (conservador frente a la sección a d).",
                    "Una capa de barras; separaciones redondeadas hacia abajo a 10 mm.",
                    "Un optimizador propone; el ingeniero firma."],
-        en_borde_dominio=bool(motivos) or any("tabla C.9.5(a)" in a for a in avisos),
+        en_borde_dominio=bool(motivos) or deflexion == "pendiente",
         advertencias=avisos + motivos)

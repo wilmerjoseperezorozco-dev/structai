@@ -2,19 +2,19 @@
 
 <!-- generado por scripts/inventario/registro_hipotesis.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano -->
 
-Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
+Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**94 hipótesis** · DVT: 56 · RVI: 38 · reglas de abstención: 31
+**120 hipótesis** · DVT: 75 · RVI: 45 · reglas de abstención: 38
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 47 |
-| DESCRIPTIVA | 7 |
+| CONFIRMADA | 51 |
+| DESCRIPTIVA | 8 |
 | EN_CONTRA | 7 |
-| EXPLORATORIA | 1 |
-| NO_CONCLUYENTE | 3 |
-| NO_CONFIRMADA | 25 |
-| NO_EVALUABLE | 1 |
+| EXPLORATORIA | 4 |
+| NO_CONCLUYENTE | 6 |
+| NO_CONFIRMADA | 36 |
+| NO_EVALUABLE | 5 |
 | VALIDACION | 3 |
 
 ## Ya es parte de un motor (20)
@@ -27,7 +27,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-292A-VIGAS` | RVI | Margen u_máx = 0,90 solo en vigas de zona baja sube β sin sobrecosto | CONFIRMADA | Δβ mediano +0,65 [0,50; 1,14]; sobrecosto mediano 0 %; 0 de 358 dejan de cumplir | #292 | packages/orquestador/src/diseno_edificio_3d.py | [RESULTADOS_292A_MARGEN_VIGAS.md](../../docs/memoria_calculo/RESULTADOS_292A_MARGEN_VIGAS.md) |
 | `RVI-334-BUSQ` | RVI | Búsqueda de columna extendida en el optimizador 3D | CONFIRMADA | 8 predicciones se cumplen y 2 quedan refutadas | #334 | packages/orquestador | [RESULTADOS_334_BUSQUEDA_EXTENDIDA.md](../../docs/memoria_calculo/RESULTADOS_334_BUSQUEDA_EXTENDIDA.md) |
 | `RVI-HE1-274` | RVI | El periodo del pórtico desnudo supera Cu·Ta con inercias fisuradas | CONFIRMADA | 487 de 500 (97,4 %), T/Cu·Ta mediano 1,23; refutada con inercias brutas | #274 | packages/motor-analisis | [RESULTADOS_HE1_HE3.md](../../packages/motor-analisis/validacion/RESULTADOS_HE1_HE3.md) |
-| `RVI-HE2-274` | RVI | Gobierna el ajuste de A.5.4.5 | CONFIRMADA | — | #274 | packages/motor-analisis | [RESULTADOS_HE1_HE3.md](../../packages/motor-analisis/validacion/RESULTADOS_HE1_HE3.md) |
+| `RVI-HE2-274` | RVI | Gobierna el ajuste de A.5.4.5 | CONFIRMADA | Vt/Vs < 0,80 en 433 de 500 (86,6 %, IC95 [83,3 %; 89,3 %]); mediana de Vt/Vs 0,70 y factor de ajuste mediano 1,14 | #274 | packages/motor-analisis | [RESULTADOS_HE1_HE3.md](../../packages/motor-analisis/validacion/RESULTADOS_HE1_HE3.md) |
 | `RVI-HE3-274` | RVI | Omitir la torsión accidental cambia el diseño | CONFIRMADA | No es exclusivo de plantas flexibles | #274 | packages/motor-analisis | [RESULTADOS_HE1_HE3.md](../../packages/motor-analisis/validacion/RESULTADOS_HE1_HE3.md) |
 | `RVI-HE5-274` | RVI | El diafragma rígido equivale al semirrígido en pórticos | CONFIRMADA | 2 de 162 con error ≥ 5 %; solo pórticos sin muros | #274 | packages/motor-analisis · ADVERTIR | [RESULTADOS_HE5_DIAFRAGMA.md](../../packages/motor-analisis/validacion/RESULTADOS_HE5_DIAFRAGMA.md) |
 | `RVI-HE6-274` | RVI | Qi es raro en pórticos que cumplen la deriva | CONFIRMADA | Raro en la malla con pesos iguales; el subgrupo exploratorio no | #274 | packages/motor-analisis | [RESULTADOS_HE6_QI_DERIVA.md](../../packages/motor-analisis/validacion/RESULTADOS_HE6_QI_DERIVA.md) |
@@ -42,7 +42,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-324-REDIM` | RVI | Redimensionar por viento encuentra diseño en todos los que fallan | CONFIRMADA | 11/11; sobrecosto mediano +8,6 % [+1,5; +18,0] | #324 | packages/orquestador | [RESULTADOS_324_REDIMENSIONAR_VIENTO.md](../../docs/memoria_calculo/RESULTADOS_324_REDIMENSIONAR_VIENTO.md) |
 | `RVI-VIENTO-FEMA` | RVI | motor-viento B.6 frente a FEMA P-55, ejemplos 8.5 y 8.7 | VALIDACION | Pasa, con una corrección declarada del script | #292 | packages/motor-viento | [RESULTADOS_FEMA_P55.md](../../packages/motor-viento/validacion/RESULTADOS_FEMA_P55.md) |
 
-## Candidata a graduarse como motor (6)
+## Candidata a graduarse como motor (7)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -51,9 +51,10 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-AERO-332` | DVT | Techo aeronáutico de Barranquilla frente al POT | CONFIRMADA | Las superficies de SKBQ solo alcanzan el borde sur (221 ha, casi todo bajo la cónica); obstáculos sin poder estadístico | #332 | ADVERTIR | [RESULTADOS_TECHO_AERONAUTICO_BAQ.md](../../scripts/aeronautico/RESULTADOS_TECHO_AERONAUTICO_BAQ.md) |
 | `RVI-F2-275` | RVI | Subrogados entrenados con memorias sintéticas y guardia de reparación | CONFIRMADA | Factibilidad 0,920; costo MAPE 4,6 %; guardia 90,4 % [85,5; 93,8]; 0 diseños inseguros; ~40 veces más rápido | #275 | — | [RESULTADOS_F2_SUBROGADOS.md](../../docs/memoria_calculo/RESULTADOS_F2_SUBROGADOS.md) |
 | `RVI-TEORIA-E-642` | RVI | Teoría E: R_piso (rigidez relativa losa–muro, calculada a mano) decide el error ≥ 5 % del diafragma rígido en sistemas con muros | CONFIRMADA | Held-out nuevo (864 edificios, tw y fe nunca vistos): AUC 0,951 [0,942; 0,960]; exactitud balanceada 0,872 con R* = 0,0107; no inferior al cociente A.3.6.7.2(a) del modelo semirrígido (ΔAUC −0,008 [−0,019; +0,002]) | #642 | packages/motor-analisis/src/diafragma_r_piso.py · ADVERTIR | [RESULTADOS_TEORIA_E.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E.md) |
+| `RVI-FZ3-1509` | RVI | Una compuerta que lee el JSON Schema detiene toda solicitud incompleta o con campos desconocidos antes del motor | CONFIRMADA | 2.029 de 2.029 detenidas; 272 de 272 válidas pasan | #1509 | packages/contrato-motor/contrato_motor/compuerta.py | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
 | `RVI-352-EMB` | RVI | Embeddings sin truncar a 128 tokens recuperan mejor | CONFIRMADA | e5-small R@4 0,375 frente a 0,233; C-todo agrega 5 callejones y no es admisible | #352 | — | [RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md](../../docs/evaluacion/RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md) |
 
-## Enseña a StructAI a decir que no (regla de abstención) (20)
+## Enseña a StructAI a decir que no (regla de abstención) (22)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -73,12 +74,14 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-ACERO-262` | DVT | Pronóstico del precio del acero corrugado (ICOCIV) | NO_CONFIRMADA | Ningún modelo supera al ingenuo de forma preregistrada | #262 | NO_PREDECIR | [RESULTADOS_ACERO_262.md](../../scripts/precios/RESULTADOS_ACERO_262.md) |
 | `DVT-A4-SGC` | DVT | Apéndice A-4 de la NSR-10 frente a la capa del SGC | DESCRIPTIVA | 29 municipios con Aa o Av distinto; no se sabe cuál fuente es la vigente | #135 | ADVERTIR | [RESULTADOS_AUDITORIA_A4_VS_SGC.md](../../scripts/ingesta/nsr10/RESULTADOS_AUDITORIA_A4_VS_SGC.md) |
 | `DVT-INTENSIDAD-A4` | DVT | Capas de intensidad del SGC frente al A-4 | DESCRIPTIVA | Ningún municipio con intensidad ≥ 8 en zona Baja; el PGA del SGC no es comparable con el Aa | — | ABSTENERSE | [RESULTADOS_INTENSIDAD_VS_A4.md](../../scripts/ingesta/nsr10/RESULTADOS_INTENSIDAD_VS_A4.md) |
+| `DVT-SM2-1525` | DVT | Los sismos M ≥ 7 sin réplicas tienen ciclos o rachas | NO_CONFIRMADA | n = 636; p = 0,30; p Holm 0,84 | #1525 | NO_PREDECIR | [RESULTADOS_RITMO_SISMICO.md](../../docs/investigacion/RESULTADOS_RITMO_SISMICO.md) |
+| `DVT-SM4-1525` | DVT | El Niño cambia al menos 5 % el ritmo mundial de sismos M ≥ 5,5 | NO_EVALUABLE | +3,1 %; p = 0,28; mínimo detectable 7,7 % | #1525 | NO_PREDECIR | [RESULTADOS_RITMO_SISMICO.md](../../docs/investigacion/RESULTADOS_RITMO_SISMICO.md) |
 | `DVT-H6-273` | DVT | Vías principales en terreno bajo y vías averiadas por eventos hídricos | CONFIRMADA | ρ parcial +0,12 [+0,03; +0,21], justo encima del umbral; AUC para predecir 0,48 | #273 | NO_PREDECIR | [RESULTADOS_H6_VIAS.md](../../scripts/satelite/RESULTADOS_H6_VIAS.md) |
 | `DVT-INDICE-VIAL` | DVT | Índice geomorfométrico (pendiente + TWI + distancia a drenaje) para vías terciarias | NO_CONFIRMADA | No supera a la pendiente sola (ΔAUC −0,095 [−0,386; +0,091]) | #155 | ABSTENERSE | [RESULTADOS_INDICE_VIAL.md](../../scripts/satelite/RESULTADOS_INDICE_VIAL.md) |
 | `DVT-V1` | DVT | La exposición vial a terreno bajo predice viviendas dañadas fuera del Caribe | NO_CONFIRMADA | ρ = 0,00 en 14 departamentos; no mejora la focalización | — | NO_PREDECIR | [RESULTADOS_V1.md](../../scripts/satelite/RESULTADOS_V1.md) |
 | `RVI-TEORIA-E3-642` | RVI | Teoría E, prueba E3: R_piso decide el error del diafragma rígido también en plantas irregulares y núcleos reales | EN_CONTRA | 512 edificios (L, abertura, núcleo excéntrico, muros asimétricos): AUC 0,571 [0,511; 0,629]; exactitud balanceada 0,683; el cociente A.3.6.7.2(a) con modelo semirrígido tampoco (0,612) | #642 | ABSTENERSE | [RESULTADOS_TEORIA_E3.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E3.md) |
 
-## Límite documentado de un método o motor (14)
+## Límite documentado de un método o motor (16)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -94,10 +97,12 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-HE5B2-607` | RVI | Con métrica normalizada (cortante/basal, deriva/deriva máxima) el diafragma rígido equivale al semirrígido en algún dominio de sistemas con muros | EN_CONTRA | Error ≥ 5 % en 288/486 (muros, IC95 [55 %; 64 %]) y 271/486 (pórtico + muros); held-out nuevo 55 % y 50 %; ningún dominio; no sensible a malla 2×2; todo es deriva | #607 | packages/motor-analisis | [RESULTADOS_HE5B2_MUROS_607.md](../../packages/motor-analisis/validacion/RESULTADOS_HE5B2_MUROS_607.md) |
 | `RVI-TEORIA-E4-642` | RVI | Teoría E, prueba E4: R_piso en plantas irregulares (2P/3P) con al menos dos líneas de muros por dirección | NO_CONFIRMADA | 384 edificios irregulares: AUC 0,915 [0,897; 0,933], exactitud balanceada 0,815 (E4.1 cumple); ΔAUC frente a A.3.6.7.2(a) con semirrígido −0,032 [−0,053; −0,012] (E4.2 no cumple) | #642 | — | [RESULTADOS_TEORIA_E4.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E4.md) |
 | `RVI-328-LIC-M0` | RVI | motor-licuacion v1 frente a 210 casos de Cetin 2018 | NO_CONFIRMADA | Sensibilidad 0,847 con IC superior de no detectados 27 %: no cumple | #328 | — | [RESULTADOS_328_LICUACION_CETIN2018.md](../../docs/memoria_calculo/RESULTADOS_328_LICUACION_CETIN2018.md) |
+| `RVI-GEO-ARCILLAS-NC` | RVI | Costo de suponer normalmente consolidada una arcilla (2.138 registros) | CONFIRMADA | Con 50 kPa el asentamiento sale 4,5 a 8 veces mayor en la mediana; no calibra el motor | #136 | — | [RESULTADOS_ARCILLAS_2026.md](../../packages/motor-geotecnia/validacion/RESULTADOS_ARCILLAS_2026.md) |
+| `RVI-PIL-BRASIL` | RVI | motor-pilotes frente a 168 pruebas de carga de Brasil (SPT) | NO_CONCLUYENTE | Conservador en el centro (1,72), pero depende de la penetración en la capa de punta, que la base no trae | #118 | — | [RESULTADOS_BRASIL_2022.md](../../packages/motor-pilotes/validacion/RESULTADOS_BRASIL_2022.md) |
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (32)
+## Resultado informativo (no cambia el comportamiento) (44)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -106,13 +111,19 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-H3-LOG` | DVT | Variables en logaritmo mejoran la susceptibilidad a movimientos en masa | CONFIRMADA | ΔAUC +0,015 [+0,006; +0,029] | — | — | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
 | `DVT-PA2-629` | DVT | Teoría A, P-A2: la fracción en microcuencas torrenciales explica las crecientes súbitas del Caribe y la pendiente media municipal no | EN_CONTRA | Held-out 2023–24 (26 días-evento): pendiente municipal ΔLL +7,21 [2,30; 12,98]; F_torr +5,53 [1,50; 10,40]; ambas mejoran (Holm); Spearman 0,86 | #629 | — | [RESULTADOS_PA2_ARROYOS_629.md](../../scripts/satelite/RESULTADOS_PA2_ARROYOS_629.md) |
 | `DVT-SIMMA-DET` | DVT | Amenaza por movimientos en masa a mayor detalle con SIMMA | DESCRIPTIVA | Inventario de detalle; sin validación | — | — | [RESULTADOS_SIMMA_DETALLE.md](../../scripts/satelite/RESULTADOS_SIMMA_DETALLE.md) |
+| `DVT-TAMIZ-2026-12-23` | DVT | Suelos, vivienda y Aa frente a la composición municipal de emergencias | EXPLORATORIA | 18 de 19 pares se repiten en departamentos no vistos; 6 conservan un efecto de 0,12 a 0,17 al descontar la pendiente | #1459 | — | [RESULTADOS_TAMIZ_MUNICIPAL_2026-12-23.md](../../docs/investigacion/RESULTADOS_TAMIZ_MUNICIPAL_2026-12-23.md) |
 | `DVT-BARRIDO-CARIBE` | DVT | Barrido exploratorio de relaciones municipales del Caribe | EXPLORATORIA | 39 candidatos y 3 hipótesis para preregistrar | — | — | [RESULTADOS_BARRIDO_CARIBE.md](../../scripts/satelite/RESULTADOS_BARRIDO_CARIBE.md) |
 | `DVT-ESA-CCI` | DVT | Cobertura de la humedad del suelo ESA CCI sobre Colombia | DESCRIPTIVA | Barranquilla 99 % de días con dato; vacíos en selva y relieve sin causa verificada | — | — | [RESULTADOS_ESA_CCI_COBERTURA.md](../../scripts/satelite/RESULTADOS_ESA_CCI_COBERTURA.md) |
+| `DVT-HC1-1398` | DVT | El reporte de emergencias tiene un piso más alto donde hay menos capacidad (HC1a tamaño y HC1b incendios) | NO_CONFIRMADA | HC1a: OR 0,94 [0,85; 1,03] por desviación estándar (no cumple). HC1b: IRR 0,66 [0,57; 0,77] (cumple). Se exigían las dos | #1398 | — | [RESULTADOS_HC1_PISO_REPORTE.md](../../scripts/satelite/RESULTADOS_HC1_PISO_REPORTE.md) |
 | `DVT-SESGO-REP` | DVT | El sesgo de reporte de la UNGRD explica el efecto del Caribe | NO_CONFIRMADA | Atenuación 6 %; descarte débil | — | — | [RESULTADOS_SESGO_REPORTE.md](../../scripts/satelite/RESULTADOS_SESGO_REPORTE.md) |
 | `DVT-VALOR-INFO` | DVT | Valor informativo y costo de los datos (P0-P1) | CONFIRMADA | Las estrategias simples ya logran lo posible; no hace falta un método sofisticado | — | — | [RESULTADOS_VALOR_INFORMATIVO.md](../../scripts/datos/RESULTADOS_VALOR_INFORMATIVO.md) |
 | `DVT-ANOM-COMP` | DVT | Modelos no medidos para anomalías de caudal (AR(2), bosque de aislamiento) | CONFIRMADA | AR(2) gana por 0,001 de AUC: no vale el cambio | — | — | [RESULTADOS_COMPARATIVO.md](../../scripts/datos/RESULTADOS_COMPARATIVO.md) |
 | `DVT-COHERENCIA` | DVT | Coherencia espacio-temporal de anomalías de caudal | DESCRIPTIVA | ≈ 3 estaciones efectivas para el promedio regional mensual | — | — | [RESULTADOS_COHERENCIA.md](../../scripts/hidro/RESULTADOS_COHERENCIA.md) |
 | `DVT-E1-PENDCAUCE` | DVT | La pendiente del cauce principal mejora la regionalización | NO_CONFIRMADA | Solo en pendiente > 30 % y del orden de 1 % | #155 | — | [RESULTADOS_PENDIENTE_CAUCE.md](../../scripts/hidro/RESULTADOS_PENDIENTE_CAUCE.md) |
+| `DVT-EN1-1479` | DVT | El Niño reduce la lluvia anual al menos 5 puntos más en la llanura costera que en la serranía cercana del Caribe | NO_CONFIRMADA | Caribe −0,5 puntos [−2,3; +1,4]; Atlántico +1,2 [−2,5; +5,0]; la sequía es pareja, cerca de −14 % en ambos terrenos | #1479 | — | [RESULTADOS_EN1_NINO_RELIEVE.md](../../docs/investigacion/RESULTADOS_EN1_NINO_RELIEVE.md) |
+| `DVT-EN17-1491` | DVT | El borde de las ciénagas se calienta al menos 1 °C cuando se secan | NO_CONFIRMADA | +0,33 °C [0,20; 0,49] en la mediana de cinco ciénagas | #1491 | — | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
+| `DVT-EN21-1488` | DVT | Perfil SWOT: desnivel del agua entre el Cauca y el San Jorge desde 2023 | DESCRIPTIVA | Cauca 8,0 m (latitud 8,17) y 6,6 m (8,25) por encima del San Jorge; 2,1 m en Achí | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
+| `DVT-EN25-1496` | DVT | Más del 10 % de las estaciones activas y evaluables publica el caudal con una curva sin cambio detectable en 10 años o más | CONFIRMADA | 18 de 64 (28 %) [19 %; 40 %]; unas 56 estaciones del país [36; 87] | #1496 | — | [RESULTADOS_CURVAS_VENCIDAS.md](../../docs/investigacion/RESULTADOS_CURVAS_VENCIDAS.md) |
 | `DVT-H3-TERMICO` | DVT | El régimen térmico (Holdridge) mejora la regionalización de caudales | NO_CONFIRMADA | No mejora fuera de muestra | — | — | [RESULTADOS_REGIMEN_TERMICO.md](../../scripts/hidro/RESULTADOS_REGIMEN_TERMICO.md) |
 | `DVT-H4A-ENSO` | DVT | Efecto de ENSO (ONI) sobre las crecientes máximas, dentro de la muestra | CONFIRMADA | 29,2 % de estaciones con efecto frente a 5 % esperado (p Holm 0,003) | — | — | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
 | `DVT-AGREGADOS-B1` | DVT | El precio de agregados se asocia con canteras ANM | NO_CONFIRMADA | Nulo en 140 provincias | — | — | [RESULTADOS_AGREGADOS_CANTERAS.md](../../scripts/precios/RESULTADOS_AGREGADOS_CANTERAS.md) |
@@ -121,25 +132,40 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-A4-BRECHA-B1` | DVT | Los municipios con brecha A-4/SGC son más vulnerables | NO_CONFIRMADA | B1 no se cumple | #135 | — | [RESULTADOS_BRECHA_NORMATIVA.md](../../scripts/ingesta/nsr10/RESULTADOS_BRECHA_NORMATIVA.md) |
 | `DVT-CATALOGO-A4` | DVT | El catálogo de sismos del SGC concuerda con el Aa | CONFIRMADA | C1 ρ +0,21 [+0,11; +0,34] débil; C2 mal definido | — | — | [RESULTADOS_CATALOGO_SISMOS_VS_A4.md](../../scripts/ingesta/nsr10/RESULTADOS_CATALOGO_SISMOS_VS_A4.md) |
 | `DVT-SISM-HIST` | DVT | El mapa municipal de intensidad máxima se reproduce desde sus puntos | NO_CONFIRMADA | No se reproduce; no implica que el mapa esté mal | — | — | [RESULTADOS_SISMICIDAD_HISTORICA.md](../../scripts/ingesta/nsr10/RESULTADOS_SISMICIDAD_HISTORICA.md) |
+| `DVT-SM1-1525` | DVT | En 2026 hubo más sismos fuertes en el mundo que lo normal | NO_CONFIRMADA | 15 con M ≥ 7 (rango normal 7–22) y 46 con M ≥ 6,5 (25–64) | #1525 | — | [RESULTADOS_RITMO_SISMICO.md](../../docs/investigacion/RESULTADOS_RITMO_SISMICO.md) |
+| `DVT-SM3-1525` | DVT | Al menos el 85 % de los sismos M ≥ 5,5 de 2026 está a menos de 200 km de un límite de placa | NO_CONFIRMADA | 83 %, en una franja que ocupa el 17 % de la Tierra (4,8 veces) | #1525 | — | [RESULTADOS_RITMO_SISMICO.md](../../docs/investigacion/RESULTADOS_RITMO_SISMICO.md) |
+| `DVT-SM5-1525` | DVT | El 10 % de la superficie más activa en el pasado contiene al menos el 80 % de los sismos M ≥ 6 de 2026 | CONFIRMADA | 98 % (134 de 137); 2006–2025: 95 % en promedio, 92 % el peor año | #1525 | — | [RESULTADOS_RITMO_SISMICO.md](../../docs/investigacion/RESULTADOS_RITMO_SISMICO.md) |
+| `DVT-SM6-1525` | DVT | Un sismo M ≥ 7,5 aumenta los sismos a más de 1.500 km en los 3 días siguientes | NO_CONFIRMADA | 0,97 [0,85; 1,11]; p = 0,67 | #1525 | — | [RESULTADOS_RITMO_SISMICO.md](../../docs/investigacion/RESULTADOS_RITMO_SISMICO.md) |
 | `DVT-C1-VIASHAND` | DVT | Exposición de la red vial principal a terreno bajo (HAND) en el Caribe | NO_CONFIRMADA | Mediana +0,029 [−0,001; +0,074]; no se cumple por poco | — | — | [RESULTADOS_VIAS_HAND.md](../../scripts/satelite/RESULTADOS_VIAS_HAND.md) |
 | `DVT-V1-PERU` | DVT | Réplica de V1 en Perú (SINPAD) | NO_CONFIRMADA | RR 1,09 con límite inferior 0,99; costa positiva y sierra negativa | #110 | — | [RESULTADOS_V1_PERU.md](../../scripts/regional/RESULTADOS_V1_PERU.md) |
 | `RVI-F3-275` | RVI | Confiabilidad bajo gravedad de pórticos NSR-10 (β ≥ 3,8) | CONFIRMADA | H-F3a: mediana de β ≥ 3,8 en las tres zonas | #276 | — | [RESULTADOS_F3_CONFIABILIDAD.md](../../docs/memoria_calculo/RESULTADOS_F3_CONFIABILIDAD.md) |
 | `RVI-F3B-275` | RVI | Confiabilidad sin censura: dispersión de β entre zonas y alturas | CONFIRMADA | H-F3b-1/2/3 confirmadas; puerta de calidad 100 % concordancia | #276 | — | [RESULTADOS_F3B_SIN_CENSURA.md](../../docs/memoria_calculo/RESULTADOS_F3B_SIN_CENSURA.md) |
+| `RVI-HL1-1398` | RVI | Un índice a mano de vuelco (λ) anticipa la tracción neta última en la cimentación de pórticos regulares | NO_CONFIRMADA | AUC 0,871 [0,813; 0,921] frente al 0,90 exigido; ventaja de 0,099 [0,008; 0,194] sobre Aa·Fa | #1398 | — | [RESULTADOS_HL1_LEVANTAMIENTO.md](../../scripts/memorias_sinteticas/RESULTADOS_HL1_LEVANTAMIENTO.md) |
 | `RVI-324C-CIM` | RVI | La cimentación de los edificios redimensionados por viento | NO_CONFIRMADA | Predicciones de Wilmer refutadas (+0,24 pp; 0/11 por excentricidad); con 100 kPa de 9-12 pisos no caben zapatas aisladas | #324 | — | [RESULTADOS_324C_CIMENTACION_VIENTO.md](../../docs/memoria_calculo/RESULTADOS_324C_CIMENTACION_VIENTO.md) |
 | `RVI-333-H5H6` | RVI | Costo real de la transición de cimentación | CONFIRMADA | Zapata rectangular resuelve 5/5 con 200 kPa; losa rígida infactible 0/11 con 100 kPa | #333 | — | [RESULTADOS_333_H5_H6.md](../../docs/memoria_calculo/RESULTADOS_333_H5_H6.md) |
 | `RVI-333-H7H8` | RVI | Qué explica que las zapatas no quepan | NO_CONFIRMADA | La regla N ≥ 11 o P > 3.500 kN falla en ambos sentidos | #333 | — | [RESULTADOS_333_H7_H8.md](../../docs/memoria_calculo/RESULTADOS_333_H7_H8.md) |
 | `RVI-617-G2-ADV` | RVI | Búsqueda adversarial de invariantes encuentra violaciones que el muestreo aleatorio no ve | CONFIRMADA | B gana en 2 de 5 funciones (umbral preregistrado: 2); 1 error numérico del motor de pilotes corregido (fuste sobrestimado 0,3 %); 5 propiedades del método documentadas | #617 | — | [RESULTADOS_617_G2_ADVERSARIAL.md](../../scripts/evaluacion/adversarial/RESULTADOS_617_G2_ADVERSARIAL.md) |
+| `RVI-T0-1459` | RVI | El factor típico por clase sobrestima el banco necesario, y la curva de saturación se traslada mejor que la recta con la humedad | EXPLORATORIA | Tabla 14,4 puntos por encima de lo medido (12 de 12 suelos); MAE externo 0,080 frente a 0,140 g/cm³ con n = 5 | #1459 | — | [RESULTADOS_T0_ESTADOS.md](../../docs/investigacion/tierras/RESULTADOS_T0_ESTADOS.md) |
 | `RVI-DOCLING-A2` | RVI | Docling extrae mejor que pypdf las tablas del A.2 | CONFIRMADA | +3,4 puntos (2 de 59 fichas); 32/32 filas de la Tabla A.2.3-2; no decodifica ecuaciones | — | — | [RESULTADOS_DOCLING_A2.md](../../scripts/ingesta/nsr10/RESULTADOS_DOCLING_A2.md) |
 | `DVT-COSTO-PARAM` | RVI | Costo paramétrico de pavimentos y periodo de retorno de alcantarillas | CONFIRMADA | T* = 100 años en 56 de 60 combinaciones; encontró el error de unidades de motor-vias (#103) | #139 | — | [RESULTADOS_COSTO_PARAMETRICO.md](../../scripts/precios/RESULTADOS_COSTO_PARAMETRICO.md) |
 | `RVI-292W-VIENTO` | RVI | El viento B.6 no cambia el refuerzo de pórticos de zona baja con losa | CONFIRMADA | 0/86, IC95 [0; 4,3 %] | #292 | — | [RESULTADOS_292W_VIENTO_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292W_VIENTO_ZONA_BAJA.md) |
 | `RVI-CURADURIA-213` | RVI | Cuántas etiquetas hacen falta para clasificar fisuras | CONFIRMADA | Con 400 etiquetas, típicos 0,767 frente a azar 0,747: la curaduría aporta poco | #213 | — | [RESULTADO_CURADURIA.md](../../docs/forense/RESULTADO_CURADURIA.md) |
 
-## Abierta: falta evaluarla (2)
+## Abierta: falta evaluarla (11)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-F1-FILO` | DVT | Cribado hidroeléctrico a filo de agua | DESCRIPTIVA | 256 cuencas, 68 % con tramo candidato; sin validación externa | #152 | — | [RESULTADOS_F1_FILO_DE_AGUA.md](../../scripts/hidro/RESULTADOS_F1_FILO_DE_AGUA.md) |
+| `DVT-EN11-1488` | DVT | El lecho del Cauca subió aguas abajo de Caregato: para el mismo caudal, el nivel en Las Varas es al menos 0,25 m mayor | NO_EVALUABLE | El 100 % de los caudales de Las Varas posteriores a 2021 usa la curva anterior a la rotura | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
+| `DVT-EN12-1488` | DVT | El sedimento que llega a Las Varas cayó más que el agua después de la rotura de Caregato | NO_EVALUABLE | El transporte publicado se explica en más de 99,9 % por el caudal: no es una medición independiente | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
+| `DVT-EN13-1488` | DVT | Con el río alto, el boquete de Caregato mantiene el nivel al menos 0,10 m más bajo en Las Varas y Achí | NO_CONCLUYENTE | Las Varas 1,96 m [1,31; 2,44] y Achí 1,35 m [1,16; 1,73]; Achí falla el control previo (−0,14 m, límite 0,10) | #1488 | — | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
+| `DVT-EN19-1488` | DVT | A igual nivel, el Cauca cambió de ancho después de 2021 (imágenes ópticas) | NO_EVALUABLE | Las Varas: 2 escenas antes y 0 después; Achí: 7 y 8 | #1488 | — | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
+| `DVT-EN20-1488` | DVT | Con el boquete abierto hay más agua en el interior de La Mojana y menos junto a Achí y Guaranda, a igual río aguas arriba | EXPLORATORIA | Interior +3,9 puntos [3,0; 4,9]; Achí +0,2 y Guaranda 0,0, sin cambio visible | #1488 | ADVERTIR | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
+| `DVT-EN22-1488` | DVT | A igual nivel, el Cauca cambió de ancho después de 2021 (radar) | NO_CONFIRMADA | Achí +9,2 % (p de Holm 0,10); Las Varas +0,6 %; control −6,7 % | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
+| `DVT-EN23-1488` | DVT | El agua de más en el interior de La Mojana persiste al descontar la lluvia y el nivel del San Jorge | NO_CONCLUYENTE | +3,2 puntos [2,0; 4,6]; falla la rotura falsa de 2018 (−1,9) y el rango de Magangué (56 % < 80 %) | #1488 | — | [RESULTADOS_MOJANA_ATRIBUCION.md](../../docs/investigacion/RESULTADOS_MOJANA_ATRIBUCION.md) |
 | `DVT-LIT-CAUDAL` | DVT | Ecuaciones de caudal máximo de la literatura | NO_EVALUABLE | Ninguna evaluable (acceso al texto y rango de validez) | #154 | — | [RESULTADOS_LITERATURA_CAUDALES.md](../../scripts/hidro/RESULTADOS_LITERATURA_CAUDALES.md) |
+| `RVI-FZ1-1507` | RVI | Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx | NO_CONFIRMADA | 585 campos de 110 rutas aceptan true como número; un error 500 corregido; 0 fallos con datos faltantes o no finitos | #1507 | — | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
+| `RVI-FZ2-1506` | RVI | Ningún endpoint de cálculo ignora en silencio un campo desconocido | NO_CONFIRMADA | 134 niveles de 80 rutas; 108 esquemas abiertos | #1506 | — | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
 
 ## Reglas de abstención
 
@@ -178,3 +204,10 @@ Se publican en `packages/contrato-motor/contrato_motor/reglas_abstencion.json` y
 | `AB-DVT-AV2-631` | ADVERTIR | tema ∈ {modelo_territorial_capas} | Antes de agregar una capa a un modelo territorial, identifique qué mecanismo físico nuevo representa: en la región Andina, F_torr no agregó información sobre la pendiente municipal para crecientes súbitas porque mide el mismo mecanismo (teoría A-v2, forma débil, una región). |
 | `AB-RVI-TEORIA-E-642` | ADVERTIR | tema ∈ {diafragma_rigido_r_piso}; planta ∈ {regular} | R_piso es un tamizaje en plantas regulares (teoría E, AUC 0,951 en edificios simulados nuevos): orienta cuándo modelar el diafragma semirrígido, pero no reemplaza la verificación de NSR-10 A.3.6.7.2 (a); entre 1 de cada 8 y 1 de cada 4 casos con error ≥ 5 % quedan bajo el umbral (E1 y control de E4). |
 | `AB-RVI-TEORIA-E3-642` | ABSTENERSE | tema ∈ {diafragma_rigido_r_piso}; planta ∈ {irregular} | En plantas con irregularidades de la Tabla A.3-6 no doy R_piso: en la prueba E3 (512 edificios) no discriminó el error del diafragma rígido (AUC 0,571, #644). Modele el diafragma semirrígido y aplique A.3.6.7.2 (a). |
+| `AB-DVT-EN11-1488` | ABSTENERSE | tema ∈ {caudal_desde_nivel}; curva ∈ {anterior_a_rotura, anterior_a_cambio_de_cauce} | No doy el caudal: la curva nivel-caudal es anterior a una rotura o a un cambio del cauce, y el error no se puede acotar. Se necesita un aforo posterior (EN11, Las Varas). |
+| `AB-DVT-EN12-1488` | ABSTENERSE | tema ∈ {transporte_sedimento}; fuente ∈ {calculado_del_caudal} | No uso ese transporte de sedimento como evidencia aparte: se calculó con el caudal y repite su error (EN12). Se necesitan aforos sólidos. |
+| `AB-DVT-EN20-1488` | ADVERTIR | tema ∈ {mancha_inundacion_radar}; cobertura ∈ {urbana, vegetacion} | El radar no ve bien el agua entre casas ni bajo la vegetación: «sin agua» en esta zona no significa «sin inundación» (EN20). |
+| `AB-DVT-EN21-1488` | ABSTENERSE | tema ∈ {caudal_por_boquete}; profundidad ∈ {desconocida} | No estimo el caudal que entra por el boquete: el ancho y la pendiente de satélite no bastan sin una profundidad medida (EN21). |
+| `AB-DVT-EN22-1488` | ABSTENERSE | tema ∈ {cambio_del_lecho}; fuente ∈ {ancho_satelital} | No digo si el lecho subió o bajó a partir del ancho del agua: el ancho a igual nivel depende de las orillas, no del fondo sumergido (EN19, EN22). Se necesita batimetría. |
+| `AB-DVT-SM2-1525` | NO_PREDECIR | tema ∈ {pronostico_sismo} | No pronostico la fecha, el lugar ni la magnitud de un sismo: los grandes ocurren sin ciclos ni rachas detectables (SM2). Para diseñar rige la amenaza de la NSR-10. |
+| `AB-DVT-SM4-1525` | NO_PREDECIR | tema ∈ {sismos}; predictor ∈ {ONI, ENSO} | No relaciono El Niño con los sismos: en 50 años de catálogo no hay un cambio detectable del ritmo mundial (SM4). |
