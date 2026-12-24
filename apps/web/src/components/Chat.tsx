@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import TextareaAutosize from "react-textarea-autosize";
 import { Escuchar } from "@/components/voz/Escuchar";
 import { Microfono } from "@/components/voz/Microfono";
+import { TecladoMagnitudes } from "@/components/simbolos/TecladoMagnitudes";
+import { insertar, tecladoVisible, type Magnitud } from "@/lib/magnitudes";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -474,6 +476,17 @@ export default function Chat() {
   // pone en el cuadro de texto: el usuario la revisa y decide si la envía, así no se gasta cupo sin querer.
   const searchParams = useSearchParams();
   const [input, setInput] = useState(() => (searchParams.get("pregunta") ?? "").slice(0, 500));
+  const [teclado, setTeclado] = useState(false);
+  const [insertado, setInsertado] = useState("");
+  const cuadro = useRef<HTMLTextAreaElement>(null);
+  const botonTeclado = useRef<HTMLButtonElement>(null);
+  const cerrarTeclado = () => { setTeclado(false); botonTeclado.current?.focus(); };
+  const ponerMagnitud = (m: Magnitud) => {
+    const c = cuadro.current;
+    const r = insertar(input, c?.selectionStart ?? input.length, c?.selectionEnd ?? input.length, m);
+    setInput(r.texto); setTeclado(false); setInsertado(`Se escribió ${m.nombre}`);
+    requestAnimationFrame(() => { c?.focus(); c?.setSelectionRange(r.cursor, r.cursor); });
+  };
   const [loading, setLoading] = useState(false);
   const [offline, setOffline] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -684,9 +697,12 @@ export default function Chat() {
       </div>
 
       {/* Input */}
-      <div className="px-4 pt-2 pb-4">
+      <div className="relative px-4 pt-2 pb-4">
+        {teclado && <TecladoMagnitudes alElegir={ponerMagnitud} alCerrar={cerrarTeclado} />}
+        <p role="status" className="sr-only">{insertado}</p>
         <div className="flex items-end gap-2 bg-concrete-800 border border-concrete-700 focus-within:border-brand-500 rounded-2xl px-4 py-3 transition">
           <TextareaAutosize
+            ref={cuadro}
             aria-label="Tu pregunta"
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -703,6 +719,13 @@ export default function Chat() {
             className="flex-1 bg-transparent text-sm text-concrete-100 placeholder-concrete-500 resize-none outline-none leading-relaxed"
             disabled={loading}
           />
+          {tecladoVisible(process.env.NEXT_PUBLIC_TECLADO_MAGNITUDES) && (
+            <button ref={botonTeclado} type="button" aria-label="Insertar una magnitud" aria-expanded={teclado} disabled={loading}
+              onClick={() => { setInsertado(""); setTeclado((x) => !x); }}
+              className="h-8 min-w-[32px] flex-shrink-0 rounded-xl px-2 text-base text-concrete-200 hover:bg-concrete-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">
+              <span aria-hidden="true">φ</span>
+            </button>
+          )}
           {session && !offline && (
             <Microfono desactivado={loading} alTexto={(t) => setInput((x) => (x.trim() ? `${x.trim()} ${t}` : t))} />
           )}

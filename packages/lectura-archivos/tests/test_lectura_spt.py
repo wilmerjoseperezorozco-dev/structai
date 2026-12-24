@@ -145,16 +145,16 @@ def test_profundidad_que_retrocede_se_senala():
 
 def test_un_ensayo_con_cono_se_senala_y_lo_ignorado_se_declara():
     v = sondeos(random.Random(12))
-    t = [f + (["Tipo (C=cono, S=cuchara)", "Humedad (%)"] if i == 0 else ["C" if i == 2 else "S", 12]) for i, f in enumerate(tabla(v))]
+    t = [f + (["Tipo (C=cono, S=cuchara)", "Color"] if i == 0 else ["C" if i == 2 else "S", 12]) for i, f in enumerate(tabla(v))]
     L = leer_spt(t)
-    assert [p.fila for p in L.problemas if p.campo == "tipo"] == [3] and L.ignoradas == ["Humedad (%)"]
+    assert [p.fila for p in L.problemas if p.campo == "tipo"] == [3] and L.ignoradas == ["Color"]
 
 
 def test_n60_no_se_confunde_con_n_de_campo():
     v = sondeos(random.Random(11))
     t = [[f[0], f[1], f[5]] for f in tabla(v, n="N60")]
     L = leer_spt(t)
-    assert all(e.n_campo is None and e.n60 == b + c for e, (_, _, _, b, c) in zip(L.ensayos, v))
+    assert all(e.n_campo is None and e.n60 == b + c for e, (_, _, _, b, c) in zip(L.ensayos, v)) and L.problemas
 
 
 @pytest.mark.parametrize("t", [[], [["a", "b"], [1, 2]], [["Profundidad (m)", "N", "N"], [1.5, 3, 4]], [["Profundidad (m)", "N"]]])
@@ -163,8 +163,119 @@ def test_lo_que_no_es_una_tabla_se_rechaza(t):
     assert not L.legible and L.problemas
 
 
-def test_limite_declarado_sin_golpes_por_tramo_un_error_no_se_ve():
-    """No es un logro: deja escrito que sin la suma no hay cómo atrapar un N mal copiado."""
-    t = [["Sondeo", "Profundidad (m)", "N"], ["S-1", 1.5, 21]]      # el informe decía 12
+def test_sin_golpes_por_tramo_no_entrega_n():
+    """Sin la suma no hay cómo atrapar un N mal copiado: se abstiene aunque el archivo traiga N."""
+    L = leer_spt([["Sondeo", "Profundidad (m)", "N"], ["S-1", 1.5, 21]])      # el informe decía 12
+    assert L.ensayos[0].n_campo is None and [p.fila for p in L.problemas if p.campo == "n"] == [2]
+
+
+# ─── Formato de los laboratorios colombianos ──────────────────────────────────────────────────────────────────────────
+TITULOS_CO = ["Sondeo", "Muestra", "Profundidad (m)", "0-15 cm", "15-30 cm", "30-45 cm", "N campo", "SUCS", "LL (%)", "LP (%)", "IP (%)", "w (%)"]
+
+
+def suelo(r):
+    """(SUCS, LL, LP, IP, w) posible según la carta de plasticidad. La regla se escribe aquí aparte, sin usar la del lector."""
+    clase = r.choice(("CL", "CH", "MH", "ML", "SM", "SP-SM"))
+    if clase in ("SM", "SP-SM"):
+        return clase, "NP", "NP", "NP", r.randint(5, 30)
+    ll = r.randint(55, 110) if clase in ("CH", "MH") else r.randint(35, 48)
+    a = 73 * (ll - 20) / 100
+    ip = int(a) + r.randint(2, 6) if clase[0] == "C" else int(a) - r.randint(2, 6)
+    return clase, ll, ll - ip, ip, r.randint(10, 90)
+
+
+def tabla_co(r):
+    v = [(*s, *suelo(r)) for s in sondeos(r)]
+    return v, [TITULOS_CO] + [[s, f"M-{i}", p, a, b, c, b + c, u, ll, lp, ip, w] for i, (s, p, a, b, c, u, ll, lp, ip, w) in enumerate(v, 1)]
+
+
+def en_dos_filas(t):
+    """Grupos arriba, detalle abajo, como en el informe impreso."""
+    arriba = ["Sondeo", "Muestra", "Profundidad (m)", "Golpes por tramo", None, None, "N campo", "SUCS", "Límites de Atterberg", None, None, "w (%)"]
+    abajo = [None, None, None, "0-15 cm", "15-30 cm", "30-45 cm", None, None, "LL (%)", "LP (%)", "IP (%)", None]
+    return [arriba, abajo] + t[1:]
+
+
+@pytest.mark.parametrize("forma", [lambda t: t, en_dos_filas])
+def test_formato_colombiano_ida_y_vuelta(forma):
+    for k in range(CASOS):
+        v, t = tabla_co(random.Random(4000 + k))
+        L = leer_spt(forma(t))
+        assert not L.problemas and not L.ignoradas and len(L.ensayos) == len(v)
+        for i, ((s, p, a, b, c, u, ll, lp, ip, w), e) in enumerate(zip(v, L.ensayos), 1):
+            num = [None if x == "NP" else x for x in (ll, lp, ip)]
+            assert (e.sondeo, e.muestra, e.golpes, e.n_campo, e.sucs, e.humedad_pct) == (s, f"M-{i}", (a, b, c), b + c, u, w)
+            assert [e.ll_pct, e.lp_pct, e.ip_pct] == num and e.no_plastico == (ll == "NP") and e.comprobable
+
+
+def _trampa(k, dano):
+    r = random.Random(5000 + k)
+    v, t = tabla_co(r)
+    i = r.randrange(1, len(v) + 1)
+    dano(t[i], r)
     L = leer_spt(t)
-    assert L.ensayos[0].n_campo == 21 and not L.ensayos[0].comprobable and not L.problemas
+    assert {p.fila for p in L.problemas} == {i + 1}         # avisa en esa fila y en ninguna otra
+    assert all(e.n_campo is not None for j, e in enumerate(L.ensayos, 1) if j != i)
+    return L.ensayos[i - 1], {p.campo for p in L.problemas}
+
+
+def _n_no_cuadra(f, r):
+    f[6] += r.choice((-1, 1, 10))
+
+
+def _n_suma_los_tres(f, r):
+    f[6] = f[3] + f[4] + f[5]
+
+
+def _n_suma_los_dos_primeros(f, r):
+    f[5] = f[3] + 1
+    f[6] = f[3] + f[4]
+
+
+def _falta_un_tramo(f, r):
+    f[r.choice((3, 4, 5))] = r.choice((None, "", "-"))
+
+
+def _faltan_todos(f, r):
+    f[3] = f[4] = f[5] = None
+
+
+def _golpes_en_una_celda(f, r):
+    f[3], f[4], f[5] = f"{f[3]}-{f[4]}-{f[5]}", None, None
+
+
+@pytest.mark.parametrize("dano", [_n_no_cuadra, _n_suma_los_tres, _n_suma_los_dos_primeros, _falta_un_tramo, _faltan_todos, _golpes_en_una_celda])
+def test_trampa_en_los_golpes_abstiene_siempre(dano):
+    for k in range(CASOS):
+        e, campos = _trampa(k, dano)
+        assert e.n_campo is None and "n" in campos
+
+
+@pytest.mark.parametrize("clase,ll,lp,ip", [("CH", 35, 15, 20), ("CL", 60, 30, 30), ("MH", 80, 20, 60), ("CL", 45, 40, 5), ("ML", 40, 18, 22), ("CL", "NP", "NP", "NP")])
+def test_clase_que_no_cabe_en_la_carta_no_se_entrega(clase, ll, lp, ip):
+    _, t = tabla_co(random.Random(1))
+    t[1][7:11] = clase, ll, lp, ip
+    L = leer_spt(t)
+    assert L.ensayos[0].sucs is None and [(p.fila, p.campo) for p in L.problemas] == [(2, "sucs")]
+    assert L.ensayos[0].n_campo is not None                 # los golpes estaban bien
+
+
+def test_limites_que_no_restan_no_se_entregan():
+    _, t = tabla_co(random.Random(1))
+    t[1][7:11] = "CL", 40, 20, 12
+    e = leer_spt(t).ensayos[0]
+    assert (e.ll_pct, e.lp_pct, e.ip_pct) == (None, None, None)
+
+
+@pytest.mark.parametrize("col,malo", [(7, "arcilla"), (8, "4O"), (10, -3), (11, 1200)])
+def test_dato_de_laboratorio_ilegible_se_senala(col, malo):
+    _, t = tabla_co(random.Random(1))
+    t[1][col] = malo
+    assert any(p.fila == 2 for p in leer_spt(t).problemas)
+
+
+def test_muestra_sin_spt_no_es_un_n_perdido():
+    _, t = tabla_co(random.Random(1))
+    t[1][3:7] = [None] * 4
+    L = leer_spt(t)
+    assert L.ensayos[0].n_campo is None and L.ensayos[0].sucs and not L.problemas

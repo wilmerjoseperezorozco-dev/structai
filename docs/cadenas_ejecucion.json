@@ -2,7 +2,7 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1119,
- "funciones": 5607,
+ "funciones": 5605,
  "resolucion": {
   "externo": 1515,
   "import": 550,
@@ -19389,7 +19389,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:677",
+     "linea": "packages/structai/indice_local.py:579",
      "norma": false
     },
     {
@@ -19399,7 +19399,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:682",
+     "linea": "packages/structai/indice_local.py:584",
      "norma": false
     },
     {
@@ -19569,7 +19569,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:677",
+     "linea": "packages/structai/indice_local.py:579",
      "norma": false
     },
     {
@@ -19579,7 +19579,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:682",
+     "linea": "packages/structai/indice_local.py:584",
      "norma": false
     },
     {
@@ -19609,7 +19609,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:677",
+     "linea": "packages/structai/indice_local.py:579",
      "norma": false
     },
     {
@@ -19619,7 +19619,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:682",
+     "linea": "packages/structai/indice_local.py:584",
      "norma": false
     },
     {
@@ -19699,7 +19699,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:677",
+     "linea": "packages/structai/indice_local.py:579",
      "norma": false
     },
     {
@@ -19709,7 +19709,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:682",
+     "linea": "packages/structai/indice_local.py:584",
      "norma": false
     }
    ]
