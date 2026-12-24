@@ -346,6 +346,11 @@ _PI2_6 = 1.64493406685
 BM25_K1, BM25_B = 1.2, 0.75
 PESO_LEXICO = 2
 PESO_SIMBOLO = 0.3
+# La obra dice «columna» y la norma «elemento a compresión». Se agregan las palabras de la norma; no se quita ninguna.
+PESO_SINONIMO = 0.4
+SINONIMOS_NORMA = ((re.compile(r"\bcuant[ií]as?\b", re.I), "área de refuerzo"),
+                   (re.compile(r"\bcolumnas?\b", re.I), "elementos a compresión"),
+                   (re.compile(r"\bvigas?\b", re.I), "elementos sometidos a flexión"))
 _NUMERAL = re.compile(r"^(?:NSR-10[^|—]{0,40}\|? ?)?([A-K](?:-[A-Z0-9]+)?(?:\.\d+)+)\s*(?:—|–|-|\|)")
 _NO_SIMBOLO = {"De", "Es", "La", "Se", "Me", "As", "Al", "El", "En", "No", "Si", "Ha", "Le", "Te", "Un"}   # al empezar la frase
 
@@ -383,6 +388,10 @@ def terminos_bm25(texto: str) -> dict[str, float]:
         ds = significados[m.group()]
         for lx, n in Counter(x for d in ds for x in {y for g in consulta_or_colombia(d) for y in g}).items():
             pesos[lx] = max(pesos.get(lx, 0.0), PESO_SIMBOLO * n / len(ds))
+    for palabra, en_la_norma in SINONIMOS_NORMA:
+        if palabra.search(texto):
+            for lx in {x for g in consulta_or_colombia(en_la_norma) for x in g}:
+                pesos[lx] = max(pesos.get(lx, 0.0), PESO_SINONIMO)
     return pesos
 
 
