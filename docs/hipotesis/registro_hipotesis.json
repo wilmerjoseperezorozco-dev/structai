@@ -2017,7 +2017,20 @@
    "efecto": "El 100 % de los caudales de Las Varas posteriores a 2021 usa la curva anterior a la rotura",
    "destino": "ABIERTA",
    "motor": null,
-   "regla": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "caudal_desde_nivel"
+     ],
+     "curva": [
+      "anterior_a_rotura",
+      "anterior_a_cambio_de_cauce"
+     ]
+    },
+    "mensaje": "No doy el caudal: la curva nivel-caudal es anterior a una rotura o a un cambio del cauce, y el error no se puede acotar. Se necesita un aforo posterior (EN11, Las Varas).",
+    "solo_registro": "Ningún motor recibe hoy este dato; queda legible por máquina hasta que uno lo consulte (#593). Pedida por Wilmer el 2026-12-24."
+   },
    "nota": "Requiere aforos directos y batimetría posterior a 2021."
   },
   {
@@ -2035,7 +2048,19 @@
    "efecto": "El transporte publicado se explica en más de 99,9 % por el caudal: no es una medición independiente",
    "destino": "ABIERTA",
    "motor": null,
-   "regla": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "transporte_sedimento"
+     ],
+     "fuente": [
+      "calculado_del_caudal"
+     ]
+    },
+    "mensaje": "No uso ese transporte de sedimento como evidencia aparte: se calculó con el caudal y repite su error (EN12). Se necesitan aforos sólidos.",
+    "solo_registro": "Ningún motor recibe hoy este dato; queda legible por máquina hasta que uno lo consulte (#593). Pedida por Wilmer el 2026-12-24."
+   },
    "nota": "Requiere aforos sólidos; la turbidez satelital solo sería un indicio."
   },
   {
@@ -2107,8 +2132,51 @@
    "efecto": "Interior +3,9 puntos [3,0; 4,9]; Achí +0,2 y Guaranda 0,0, sin cambio visible",
    "destino": "ABIERTA",
    "motor": null,
-   "regla": null,
-   "nota": "Sin control del San Jorge ni de la lluvia local; el radar no ve agua bajo vegetación ni entre casas."
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "mancha_inundacion_radar"
+     ],
+     "cobertura": [
+      "urbana",
+      "vegetacion"
+     ]
+    },
+    "mensaje": "El radar no ve bien el agua entre casas ni bajo la vegetación: «sin agua» en esta zona no significa «sin inundación» (EN20).",
+    "solo_registro": "Ningún motor recibe hoy este dato; queda legible por máquina hasta que uno lo consulte (#593). Pedida por Wilmer el 2026-12-24."
+   },
+   "nota": "EN23 descontó lluvia y San Jorge: +3,2, no concluyente. El radar no ve agua bajo vegetación ni entre casas."
+  },
+  {
+   "id": "DVT-EN21-1488",
+   "titulo": "Perfil SWOT: desnivel del agua entre el Cauca y el San Jorge desde 2023",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_SATELITE_2026-12.md",
+    "scripts/satelite/mojana_satelite_exploratorio.py"
+   ],
+   "veredicto": "DESCRIPTIVA",
+   "efecto": "Cauca 8,0 m (latitud 8,17) y 6,6 m (8,25) por encima del San Jorge; 2,1 m en Achí",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "caudal_por_boquete"
+     ],
+     "profundidad": [
+      "desconocida"
+     ]
+    },
+    "mensaje": "No estimo el caudal que entra por el boquete: el ancho y la pendiente de satélite no bastan sin una profundidad medida (EN21).",
+    "solo_registro": "Ningún motor recibe hoy este dato; queda legible por máquina hasta que uno lo consulte (#593). Pedida por Wilmer el 2026-12-24."
+   },
+   "nota": "Pendiente a unos 54 km en línea recta: no es comparable con los umbrales publicados de avulsión, que miden la ladera junto al cauce."
   },
   {
    "id": "DVT-EN22-1488",
@@ -2125,8 +2193,38 @@
    "efecto": "Achí +9,2 % (p de Holm 0,10); Las Varas +0,6 %; control −6,7 %",
    "destino": "ABIERTA",
    "motor": null,
-   "regla": null,
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "cambio_del_lecho"
+     ],
+     "fuente": [
+      "ancho_satelital"
+     ]
+    },
+    "mensaje": "No digo si el lecho subió o bajó a partir del ancho del agua: el ancho a igual nivel depende de las orillas, no del fondo sumergido (EN19, EN22). Se necesita batimetría.",
+    "solo_registro": "Ningún motor recibe hoy este dato; queda legible por máquina hasta que uno lo consulte (#593). Pedida por Wilmer el 2026-12-24."
+   },
    "nota": "El radar ve la mitad del ancho óptico: medida débil."
+  },
+  {
+   "id": "DVT-EN23-1488",
+   "titulo": "El agua de más en el interior de La Mojana persiste al descontar la lluvia y el nivel del San Jorge",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_ATRIBUCION.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_ATRIBUCION_2026-12.md",
+    "scripts/satelite/mojana_atribucion_en23.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "+3,2 puntos [2,0; 4,6]; falla la rotura falsa de 2018 (−1,9) y el rango de Magangué (56 % < 80 %)",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "No atribuye el aumento a Caregato. Ayapel también subió (+13,5), sin efecto en el veredicto."
   }
  ],
  "fuentes_sin_hipotesis": {}

@@ -4,15 +4,15 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**106 hipótesis** · DVT: 66 · RVI: 40 · reglas de abstención: 31
+**108 hipótesis** · DVT: 68 · RVI: 40 · reglas de abstención: 36
 
 | Veredicto | n |
 |---|---:|
 | CONFIRMADA | 47 |
-| DESCRIPTIVA | 7 |
+| DESCRIPTIVA | 8 |
 | EN_CONTRA | 7 |
 | EXPLORATORIA | 4 |
-| NO_CONCLUYENTE | 4 |
+| NO_CONCLUYENTE | 5 |
 | NO_CONFIRMADA | 30 |
 | NO_EVALUABLE | 4 |
 | VALIDACION | 3 |
@@ -97,7 +97,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (38)
+## Resultado informativo (no cambia el comportamiento) (39)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -117,6 +117,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-E1-PENDCAUCE` | DVT | La pendiente del cauce principal mejora la regionalización | NO_CONFIRMADA | Solo en pendiente > 30 % y del orden de 1 % | #155 | — | [RESULTADOS_PENDIENTE_CAUCE.md](../../scripts/hidro/RESULTADOS_PENDIENTE_CAUCE.md) |
 | `DVT-EN1-1479` | DVT | El Niño reduce la lluvia anual al menos 5 puntos más en la llanura costera que en la serranía cercana del Caribe | NO_CONFIRMADA | Caribe −0,5 puntos [−2,3; +1,4]; Atlántico +1,2 [−2,5; +5,0]; la sequía es pareja, cerca de −14 % en ambos terrenos | #1479 | — | [RESULTADOS_EN1_NINO_RELIEVE.md](../../docs/investigacion/RESULTADOS_EN1_NINO_RELIEVE.md) |
 | `DVT-EN17-1491` | DVT | El borde de las ciénagas se calienta al menos 1 °C cuando se secan | NO_CONFIRMADA | +0,33 °C [0,20; 0,49] en la mediana de cinco ciénagas | #1491 | — | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
+| `DVT-EN21-1488` | DVT | Perfil SWOT: desnivel del agua entre el Cauca y el San Jorge desde 2023 | DESCRIPTIVA | Cauca 8,0 m (latitud 8,17) y 6,6 m (8,25) por encima del San Jorge; 2,1 m en Achí | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
 | `DVT-H3-TERMICO` | DVT | El régimen térmico (Holdridge) mejora la regionalización de caudales | NO_CONFIRMADA | No mejora fuera de muestra | — | — | [RESULTADOS_REGIMEN_TERMICO.md](../../scripts/hidro/RESULTADOS_REGIMEN_TERMICO.md) |
 | `DVT-H4A-ENSO` | DVT | Efecto de ENSO (ONI) sobre las crecientes máximas, dentro de la muestra | CONFIRMADA | 29,2 % de estaciones con efecto frente a 5 % esperado (p Holm 0,003) | — | — | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
 | `DVT-AGREGADOS-B1` | DVT | El precio de agregados se asocia con canteras ANM | NO_CONFIRMADA | Nulo en 140 provincias | — | — | [RESULTADOS_AGREGADOS_CANTERAS.md](../../scripts/precios/RESULTADOS_AGREGADOS_CANTERAS.md) |
@@ -140,17 +141,18 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-292W-VIENTO` | RVI | El viento B.6 no cambia el refuerzo de pórticos de zona baja con losa | CONFIRMADA | 0/86, IC95 [0; 4,3 %] | #292 | — | [RESULTADOS_292W_VIENTO_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292W_VIENTO_ZONA_BAJA.md) |
 | `RVI-CURADURIA-213` | RVI | Cuántas etiquetas hacen falta para clasificar fisuras | CONFIRMADA | Con 400 etiquetas, típicos 0,767 frente a azar 0,747: la curaduría aporta poco | #213 | — | [RESULTADO_CURADURIA.md](../../docs/forense/RESULTADO_CURADURIA.md) |
 
-## Abierta: falta evaluarla (8)
+## Abierta: falta evaluarla (9)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-F1-FILO` | DVT | Cribado hidroeléctrico a filo de agua | DESCRIPTIVA | 256 cuencas, 68 % con tramo candidato; sin validación externa | #152 | — | [RESULTADOS_F1_FILO_DE_AGUA.md](../../scripts/hidro/RESULTADOS_F1_FILO_DE_AGUA.md) |
-| `DVT-EN11-1488` | DVT | El lecho del Cauca subió aguas abajo de Caregato: para el mismo caudal, el nivel en Las Varas es al menos 0,25 m mayor | NO_EVALUABLE | El 100 % de los caudales de Las Varas posteriores a 2021 usa la curva anterior a la rotura | #1488 | — | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
-| `DVT-EN12-1488` | DVT | El sedimento que llega a Las Varas cayó más que el agua después de la rotura de Caregato | NO_EVALUABLE | El transporte publicado se explica en más de 99,9 % por el caudal: no es una medición independiente | #1488 | — | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
+| `DVT-EN11-1488` | DVT | El lecho del Cauca subió aguas abajo de Caregato: para el mismo caudal, el nivel en Las Varas es al menos 0,25 m mayor | NO_EVALUABLE | El 100 % de los caudales de Las Varas posteriores a 2021 usa la curva anterior a la rotura | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
+| `DVT-EN12-1488` | DVT | El sedimento que llega a Las Varas cayó más que el agua después de la rotura de Caregato | NO_EVALUABLE | El transporte publicado se explica en más de 99,9 % por el caudal: no es una medición independiente | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
 | `DVT-EN13-1488` | DVT | Con el río alto, el boquete de Caregato mantiene el nivel al menos 0,10 m más bajo en Las Varas y Achí | NO_CONCLUYENTE | Las Varas 1,96 m [1,31; 2,44] y Achí 1,35 m [1,16; 1,73]; Achí falla el control previo (−0,14 m, límite 0,10) | #1488 | — | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
 | `DVT-EN19-1488` | DVT | A igual nivel, el Cauca cambió de ancho después de 2021 (imágenes ópticas) | NO_EVALUABLE | Las Varas: 2 escenas antes y 0 después; Achí: 7 y 8 | #1488 | — | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
-| `DVT-EN20-1488` | DVT | Con el boquete abierto hay más agua en el interior de La Mojana y menos junto a Achí y Guaranda, a igual río aguas arriba | EXPLORATORIA | Interior +3,9 puntos [3,0; 4,9]; Achí +0,2 y Guaranda 0,0, sin cambio visible | #1488 | — | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
-| `DVT-EN22-1488` | DVT | A igual nivel, el Cauca cambió de ancho después de 2021 (radar) | NO_CONFIRMADA | Achí +9,2 % (p de Holm 0,10); Las Varas +0,6 %; control −6,7 % | #1488 | — | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
+| `DVT-EN20-1488` | DVT | Con el boquete abierto hay más agua en el interior de La Mojana y menos junto a Achí y Guaranda, a igual río aguas arriba | EXPLORATORIA | Interior +3,9 puntos [3,0; 4,9]; Achí +0,2 y Guaranda 0,0, sin cambio visible | #1488 | ADVERTIR | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
+| `DVT-EN22-1488` | DVT | A igual nivel, el Cauca cambió de ancho después de 2021 (radar) | NO_CONFIRMADA | Achí +9,2 % (p de Holm 0,10); Las Varas +0,6 %; control −6,7 % | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
+| `DVT-EN23-1488` | DVT | El agua de más en el interior de La Mojana persiste al descontar la lluvia y el nivel del San Jorge | NO_CONCLUYENTE | +3,2 puntos [2,0; 4,6]; falla la rotura falsa de 2018 (−1,9) y el rango de Magangué (56 % < 80 %) | #1488 | — | [RESULTADOS_MOJANA_ATRIBUCION.md](../../docs/investigacion/RESULTADOS_MOJANA_ATRIBUCION.md) |
 | `DVT-LIT-CAUDAL` | DVT | Ecuaciones de caudal máximo de la literatura | NO_EVALUABLE | Ninguna evaluable (acceso al texto y rango de validez) | #154 | — | [RESULTADOS_LITERATURA_CAUDALES.md](../../scripts/hidro/RESULTADOS_LITERATURA_CAUDALES.md) |
 
 ## Reglas de abstención
@@ -190,3 +192,8 @@ Se publican en `packages/contrato-motor/contrato_motor/reglas_abstencion.json` y
 | `AB-DVT-AV2-631` | ADVERTIR | tema ∈ {modelo_territorial_capas} | Antes de agregar una capa a un modelo territorial, identifique qué mecanismo físico nuevo representa: en la región Andina, F_torr no agregó información sobre la pendiente municipal para crecientes súbitas porque mide el mismo mecanismo (teoría A-v2, forma débil, una región). |
 | `AB-RVI-TEORIA-E-642` | ADVERTIR | tema ∈ {diafragma_rigido_r_piso}; planta ∈ {regular} | R_piso es un tamizaje en plantas regulares (teoría E, AUC 0,951 en edificios simulados nuevos): orienta cuándo modelar el diafragma semirrígido, pero no reemplaza la verificación de NSR-10 A.3.6.7.2 (a); entre 1 de cada 8 y 1 de cada 4 casos con error ≥ 5 % quedan bajo el umbral (E1 y control de E4). |
 | `AB-RVI-TEORIA-E3-642` | ABSTENERSE | tema ∈ {diafragma_rigido_r_piso}; planta ∈ {irregular} | En plantas con irregularidades de la Tabla A.3-6 no doy R_piso: en la prueba E3 (512 edificios) no discriminó el error del diafragma rígido (AUC 0,571, #644). Modele el diafragma semirrígido y aplique A.3.6.7.2 (a). |
+| `AB-DVT-EN11-1488` | ABSTENERSE | tema ∈ {caudal_desde_nivel}; curva ∈ {anterior_a_rotura, anterior_a_cambio_de_cauce} | No doy el caudal: la curva nivel-caudal es anterior a una rotura o a un cambio del cauce, y el error no se puede acotar. Se necesita un aforo posterior (EN11, Las Varas). |
+| `AB-DVT-EN12-1488` | ABSTENERSE | tema ∈ {transporte_sedimento}; fuente ∈ {calculado_del_caudal} | No uso ese transporte de sedimento como evidencia aparte: se calculó con el caudal y repite su error (EN12). Se necesitan aforos sólidos. |
+| `AB-DVT-EN20-1488` | ADVERTIR | tema ∈ {mancha_inundacion_radar}; cobertura ∈ {urbana, vegetacion} | El radar no ve bien el agua entre casas ni bajo la vegetación: «sin agua» en esta zona no significa «sin inundación» (EN20). |
+| `AB-DVT-EN21-1488` | ABSTENERSE | tema ∈ {caudal_por_boquete}; profundidad ∈ {desconocida} | No estimo el caudal que entra por el boquete: el ancho y la pendiente de satélite no bastan sin una profundidad medida (EN21). |
+| `AB-DVT-EN22-1488` | ABSTENERSE | tema ∈ {cambio_del_lecho}; fuente ∈ {ancho_satelital} | No digo si el lecho subió o bajó a partir del ancho del agua: el ancho a igual nivel depende de las orillas, no del fondo sumergido (EN19, EN22). Se necesita batimetría. |
