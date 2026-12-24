@@ -72,6 +72,7 @@ from auth import get_current_user, AuthenticatedUser
 from contrato_motor import ResultadoMotor
 from contrato_motor.huella import huella as _huella_solicitud
 from cache import TTLCache
+from clave_pregunta import clave_pregunta
 from rate_limit import limiter
 import apu_excel
 
@@ -1886,7 +1887,7 @@ _cache_ask = TTLCache(ttl_seconds=6 * 3600, max_size=1000)
 
 
 def _clave_cache_ask(pregunta: str, norma_hint: Optional[str], top_k: int) -> str:
-    return f"{pregunta.strip().lower()}|{(norma_hint or '').strip().lower()}|{top_k}"
+    return f"{clave_pregunta(pregunta)}|{(norma_hint or '').strip().lower()}|{top_k}"
 
 
 @app.post("/ask", response_model=AskResponse, tags=["Normativa"])
@@ -1998,7 +1999,7 @@ def consultar_delegado(request: Request, req: ConsultarRequest):
             detail="Módulo RAG no disponible. Verificar SUPABASE_URL/SUPABASE_SERVICE_KEY y GROQ_API_KEY."
         )
 
-    clave_cache = f"{req.pregunta.strip().lower()}|{req.top_k}"
+    clave_cache = _clave_cache_ask(req.pregunta, None, req.top_k)
     result = _cache_consultar.get(clave_cache)
     cache_hit = result is not None
 

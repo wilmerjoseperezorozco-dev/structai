@@ -37,6 +37,7 @@ import pais_zonificacion
 import plugins_chat
 import alcance_territorial
 import referencia_internacional
+from clave_pregunta import VERSION as VERSION_CLAVE, clave_pregunta
 
 log = logging.getLogger(__name__)
 
@@ -360,8 +361,6 @@ RAG_CACHE_TTL_DIAS = int(os.getenv("RAG_CACHE_TTL_DIAS", "30"))
 # RAG_CACHE_DISABLED=true) -- en producción real sigue activo.
 RAG_CACHE_DISABLED = os.getenv("RAG_CACHE_DISABLED", "false").lower() == "true"
 
-_ESPACIOS_MULTIPLES = re.compile(r"\s+")
-
 # Nivel 1 en memoria del proceso (2026-11-16, descarga de Supabase para seguir en el plan gratuito): Supabase queda como
 # nivel 2, compartido entre instancias y sobreviviente a reinicios. Un acierto de nivel 1 no viaja a Supabase; un acierto
 # de nivel 2 hace UNA lectura (antes eran dos: lectura + UPDATE del contador `hits`, que era el 34 % de las operaciones
@@ -383,10 +382,6 @@ except ImportError:                                  # scripts sueltos sin la AP
     _cache_l1 = None
 
 
-def _normalizar_pregunta_cache(question: str) -> str:
-    return _ESPACIOS_MULTIPLES.sub(" ", question.strip().lower())
-
-
 # #193: la clave lleva la versión de los datos de los que salió la respuesta. Antes era solo ruta|pregunta y una
 # corrección del corpus (Decreto 1711, Supía, B.6) seguía sirviendo la respuesta vieja hasta 30 días. La versión es el
 # hash de contenido del índice local horneado en la imagen (#1061): cambia con cualquier texto o embedding nuevo y deja
@@ -398,7 +393,7 @@ RAG_CACHE_VERSION = os.getenv("RAG_CACHE_VERSION", "1")
 def version_datos_cache() -> str:
     idx = _indice_local()
     hd = (getattr(idx, "manifiesto", None) or {}).get("hash_datos") if idx is not None else None
-    return f"m{RAG_CACHE_VERSION}:" + (f"d{hd[:16]}" if hd else "rpc")
+    return f"k{VERSION_CLAVE}:m{RAG_CACHE_VERSION}:" + (f"d{hd[:16]}" if hd else "rpc")
 
 
 def _hash_cache(ruta: str, pregunta_normalizada: str) -> str:
@@ -435,7 +430,7 @@ def _buscar_en_cache(ruta: str, question: str) -> Optional[dict]:
 
     import datetime
 
-    pregunta_normalizada = _normalizar_pregunta_cache(question)
+    pregunta_normalizada = clave_pregunta(question)
     cache_id = _hash_cache(ruta, pregunta_normalizada)
     ahora = datetime.datetime.now(datetime.timezone.utc)
     if _cache_l1 is not None:
@@ -481,7 +476,7 @@ def _guardar_en_cache(ruta: str, question: str, respuesta: dict) -> None:
 
     import datetime
 
-    pregunta_normalizada = _normalizar_pregunta_cache(question)
+    pregunta_normalizada = clave_pregunta(question)
     cache_id = _hash_cache(ruta, pregunta_normalizada)
     respuesta = {k: v for k, v in respuesta.items() if k not in _CAMPOS_NO_CACHEADOS}
     expira_en = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=RAG_CACHE_TTL_DIAS)
