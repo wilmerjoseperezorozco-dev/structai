@@ -52,6 +52,9 @@ export const clasificarAASHTO = (payload: Record<string, unknown>) =>
 export const analizarProctor = (payload: Record<string, unknown>) =>
   post<Record<string, unknown>>("/geopot/laboratorio/suelos/proctor", payload);
 
+export const convertirVolumenTierra = (payload: Record<string, unknown>) =>
+  post<Record<string, unknown>>("/geopot/tierras/estados-volumetricos", payload);
+
 export const analizarCBR = (payload: Record<string, unknown>) =>
   post<Record<string, unknown>>("/geopot/laboratorio/suelos/cbr", payload);
 
