@@ -2,6 +2,7 @@
  "components": {
   "schemas": {
    "AASHTORequest": {
+    "additionalProperties": false,
     "properties": {
      "ip": {
       "description": "Índice de plasticidad (%); 0 si es no plástico",
@@ -93,6 +94,7 @@
     "type": "object"
    },
    "APUCantidadesRequest": {
+    "additionalProperties": false,
     "properties": {
      "altura_m": {
       "description": "Altura de la sección (m)",
@@ -684,6 +686,7 @@
     "type": "object"
    },
    "AgregadoFinoRequest": {
+    "additionalProperties": false,
     "properties": {
      "id_muestra": {
       "title": "Id Muestra",
@@ -779,6 +782,7 @@
     "type": "object"
    },
    "AgregadoGruesoRequest": {
+    "additionalProperties": false,
     "properties": {
      "id_muestra": {
       "title": "Id Muestra",
@@ -923,6 +927,7 @@
     "type": "object"
    },
    "AgregadoLivianoInput": {
+    "additionalProperties": false,
     "properties": {
      "absorcion_porcentaje": {
       "maximum": 100.0,
@@ -1279,6 +1284,7 @@
     "type": "object"
    },
    "AnalisisAditivoMineralInput": {
+    "additionalProperties": false,
     "properties": {
      "al2o3_porcentaje": {
       "maximum": 100.0,
@@ -1355,6 +1361,7 @@
     "type": "object"
    },
    "AnalisisAguaInput": {
+    "additionalProperties": false,
     "properties": {
      "cloruros_mg_l": {
       "minimum": 0.0,
@@ -1427,6 +1434,7 @@
     "type": "object"
    },
    "AnalisisEscoriaInput": {
+    "additionalProperties": false,
     "properties": {
      "contenido_azufre_porcentaje": {
       "anyOf": [
@@ -2229,6 +2237,7 @@
     "type": "object"
    },
    "ArieteRequest": {
+    "additionalProperties": false,
     "properties": {
      "altitud_msnm": {
       "anyOf": [
@@ -3020,6 +3029,7 @@
     "type": "object"
    },
    "AskRequest": {
+    "additionalProperties": false,
     "properties": {
      "norma_hint": {
       "anyOf": [
@@ -3480,6 +3490,7 @@
     "type": "object"
    },
    "BombeoRequest": {
+    "additionalProperties": false,
     "properties": {
      "altitud_msnm": {
       "default": 1000.0,
@@ -3844,6 +3855,7 @@
     "type": "object"
    },
    "CBRRequest": {
+    "additionalProperties": false,
     "properties": {
      "carga_254_kN": {
       "description": "Carga corregida a 2,54 mm [kN]",
@@ -4332,6 +4344,7 @@
     "type": "object"
    },
    "CapaMulticapa": {
+    "additionalProperties": false,
     "properties": {
      "cv_m2_dia": {
       "exclusiveMinimum": 0.0,
@@ -4449,6 +4462,7 @@
     "type": "object"
    },
    "CargaInput": {
+    "additionalProperties": false,
     "properties": {
      "cov_carga": {
       "default": 0.15,
@@ -4831,6 +4845,7 @@
     "type": "object"
    },
    "CasoIn": {
+    "additionalProperties": false,
     "properties": {
      "nodales": {
       "additionalProperties": {
@@ -5343,6 +5358,7 @@
     "type": "object"
    },
    "CaudalesRequest": {
+    "additionalProperties": false,
     "properties": {
      "altura_msnm": {
       "description": "Altura sobre el nivel del mar de la zona atendida (m). Determina el tope de dotación neta — Res. 0330/2017 Art. 43, Tabla 1.",
@@ -5585,6 +5601,7 @@
     "type": "object"
    },
    "CierreNivelacionRequest": {
+    "additionalProperties": false,
     "properties": {
      "distancia_km": {
       "description": "Longitud K del circuito nivelado (km)",
@@ -5647,6 +5664,7 @@
     "type": "object"
    },
    "CilindroInput": {
+    "additionalProperties": false,
     "properties": {
      "carga_kN": {
       "description": "Carga máxima de rotura (kN)",
@@ -5944,6 +5962,7 @@
     "type": "object"
    },
    "CoeficienteTipologia": {
+    "additionalProperties": false,
     "description": "Generación y composición de escombro por m² construido para una tipología.",
     "properties": {
      "fraccion_acero": {
@@ -6576,6 +6595,7 @@
     "type": "object"
    },
    "ConcretoRequest": {
+    "additionalProperties": false,
     "properties": {
      "capacidad_disipacion": {
       "anyOf": [
@@ -6927,6 +6947,7 @@
     "type": "object"
    },
    "ConsultarRequest": {
+    "additionalProperties": false,
     "properties": {
      "pregunta": {
       "description": "Pregunta en lenguaje natural, de cualquier dominio de ingeniería",
@@ -7319,6 +7340,7 @@
     "type": "object"
    },
    "Costos": {
+    "additionalProperties": false,
     "properties": {
      "costo_celda_asbesto_t": {
       "description": "Retiro, transporte y celda de seguridad por tonelada.",
@@ -7840,6 +7862,7 @@
     "type": "object"
    },
    "DeformRequest": {
+    "additionalProperties": false,
     "properties": {
      "cargas": {
       "items": {
@@ -9403,6 +9426,7 @@
     "type": "object"
    },
    "DimensionesPrefabricadoInput": {
+    "additionalProperties": false,
     "properties": {
      "altura_mm": {
       "exclusiveMinimum": 0.0,
@@ -9545,6 +9569,7 @@
     "type": "object"
    },
    "DisenoGeometricoRequest": {
+    "additionalProperties": false,
     "properties": {
      "ancho_carril": {
       "anyOf": [
@@ -9838,6 +9863,7 @@
     "type": "object"
    },
    "Edificacion": {
+    "additionalProperties": false,
     "properties": {
      "anio_construccion": {
       "anyOf": [
@@ -10111,6 +10137,7 @@
     "type": "object"
    },
    "Elemento3DIn": {
+    "additionalProperties": false,
     "properties": {
      "A": {
       "description": "m²",
@@ -10348,6 +10375,7 @@
     "type": "object"
    },
    "ElementoIn": {
+    "additionalProperties": false,
     "properties": {
      "A": {
       "description": "m²",
@@ -11197,6 +11225,7 @@
     "type": "object"
    },
    "Escombrera": {
+    "additionalProperties": false,
     "properties": {
      "capacidad_t": {
       "anyOf": [
@@ -11247,6 +11276,7 @@
     "type": "object"
    },
    "EscombrosRequest": {
+    "additionalProperties": false,
     "properties": {
      "coeficientes": {
       "items": {
@@ -12464,6 +12494,7 @@
     "type": "object"
    },
    "EstratoArcilla": {
+    "additionalProperties": false,
     "properties": {
      "cc": {
       "exclusiveMinimum": 0.0,
@@ -12604,6 +12635,7 @@
     "type": "object"
    },
    "EstratoCompresible": {
+    "additionalProperties": false,
     "properties": {
      "cc": {
       "exclusiveMinimum": 0.0,
@@ -12708,6 +12740,7 @@
     "type": "object"
    },
    "EstratoEntrada": {
+    "additionalProperties": false,
     "properties": {
      "c_kpa": {
       "anyOf": [
@@ -12997,6 +13030,7 @@
     "type": "object"
    },
    "EstratoSPT": {
+    "additionalProperties": false,
     "properties": {
      "finos_pct": {
       "maximum": 100.0,
@@ -13055,6 +13089,7 @@
     "type": "object"
    },
    "EstratoTotal": {
+    "additionalProperties": false,
     "properties": {
      "c_alfa": {
       "anyOf": [
@@ -13149,6 +13184,7 @@
     "type": "object"
    },
    "EstribosRequest": {
+    "additionalProperties": false,
     "properties": {
      "diametro_pulg": {
       "description": "Clave del diámetro del estribo",
@@ -13364,6 +13400,7 @@
     "type": "object"
    },
    "EvaluacionVulnerabilidadRequest": {
+    "additionalProperties": false,
     "description": "Las 15 respuestas del checklist AIS, cada una 1=baja, 2=media o\n3=alta. Usar GET /vulnerabilidad-vivienda/checklist para obtener la\nlista completa de criterios con sus 3 descripciones antes de calificar.",
     "properties": {
      "municipio": {
@@ -13720,6 +13757,7 @@
     "type": "object"
    },
    "FeedbackRequest": {
+    "additionalProperties": false,
     "properties": {
      "comentario": {
       "anyOf": [
@@ -14948,6 +14986,7 @@
     "type": "integer"
    },
    "GranulometriaRequest": {
+    "additionalProperties": false,
     "properties": {
      "id_muestra": {
       "title": "Id Muestra",
@@ -15191,6 +15230,7 @@
     "type": "object"
    },
    "GrupoVivienda": {
+    "additionalProperties": false,
     "description": "Viviendas parecidas de una misma zona. El índice de riesgo lo define y lo declara quien usa el motor.",
     "properties": {
      "id": {
@@ -15315,6 +15355,7 @@
     "type": "object"
    },
    "HazenWilliamsRequest": {
+    "additionalProperties": false,
     "properties": {
      "caudal_ls": {
       "description": "Caudal de diseño (L/s)",
@@ -15594,6 +15635,7 @@
     "type": "object"
    },
    "HidrologiaRequest": {
+    "additionalProperties": false,
     "properties": {
      "acepta_idf_referencial": {
       "default": false,
@@ -17040,6 +17082,7 @@
     "type": "object"
    },
    "ManningRequest": {
+    "additionalProperties": false,
     "properties": {
      "caudal_diseno_ls": {
       "description": "Caudal de diseño (L/s)",
@@ -17213,6 +17256,7 @@
     "type": "object"
    },
    "MantenimientoRequest": {
+    "additionalProperties": false,
     "properties": {
      "ancho": {
       "anyOf": [
@@ -17720,6 +17764,7 @@
     "type": "string"
    },
    "MezclaACIRequest": {
+    "additionalProperties": false,
     "properties": {
      "asentamiento_mm": {
       "default": 75.0,
@@ -18175,6 +18220,7 @@
     "type": "object"
    },
    "NTC121Request": {
+    "additionalProperties": false,
     "properties": {
      "densidad_g_cm3": {
       "title": "Densidad G Cm3",
@@ -18295,6 +18341,7 @@
     "type": "object"
    },
    "NTC1299Request": {
+    "additionalProperties": false,
     "properties": {
      "aplicaciones": {
       "items": {
@@ -18426,6 +18473,7 @@
     "type": "object"
    },
    "NTC1362Request": {
+    "additionalProperties": false,
     "properties": {
      "blancura_porcentaje": {
       "maximum": 100.0,
@@ -18571,6 +18619,7 @@
     "type": "object"
    },
    "NTC2017Request": {
+    "additionalProperties": false,
     "properties": {
      "absorcion_porcentaje": {
       "maximum": 100.0,
@@ -18700,6 +18749,7 @@
     "type": "object"
    },
    "NTC3459Request": {
+    "additionalProperties": false,
     "properties": {
      "analisis": {
       "$ref": "#/components/schemas/AnalisisAguaInput"
@@ -18806,6 +18856,7 @@
     "type": "object"
    },
    "NTC3493Request": {
+    "additionalProperties": false,
     "properties": {
      "analisis": {
       "$ref": "#/components/schemas/AnalisisAditivoMineralInput"
@@ -18917,6 +18968,7 @@
     "type": "object"
    },
    "NTC3502Request": {
+    "additionalProperties": false,
     "properties": {
      "contenido_aire_porcentaje": {
       "maximum": 100.0,
@@ -19035,6 +19087,7 @@
     "type": "object"
    },
    "NTC3760Request": {
+    "additionalProperties": false,
     "properties": {
      "color": {
       "title": "Color",
@@ -19147,6 +19200,7 @@
     "type": "object"
    },
    "NTC4018Request": {
+    "additionalProperties": false,
     "properties": {
      "analisis": {
       "$ref": "#/components/schemas/AnalisisEscoriaInput"
@@ -19234,6 +19288,7 @@
     "type": "object"
    },
    "NTC4024Request": {
+    "additionalProperties": false,
     "properties": {
      "dimensiones": {
       "$ref": "#/components/schemas/DimensionesPrefabricadoInput"
@@ -19361,6 +19416,7 @@
     "type": "object"
    },
    "NTC4342Request": {
+    "additionalProperties": false,
     "properties": {
      "composicion": {
       "title": "Composicion",
@@ -19454,6 +19510,7 @@
     "type": "object"
    },
    "NTC4924AgregadoRequest": {
+    "additionalProperties": false,
     "properties": {
      "absorcion_porcentaje": {
       "maximum": 100.0,
@@ -19528,6 +19585,7 @@
     "type": "object"
    },
    "NTC4924MamposteriaRequest": {
+    "additionalProperties": false,
     "properties": {
      "absorcion_porcentaje": {
       "maximum": 100.0,
@@ -19631,6 +19689,7 @@
     "type": "object"
    },
    "NTC5147Request": {
+    "additionalProperties": false,
     "properties": {
      "fabricante": {
       "anyOf": [
@@ -19729,6 +19788,7 @@
     "type": "object"
    },
    "NTC6008Request": {
+    "additionalProperties": false,
     "properties": {
      "termino_busqueda": {
       "title": "Termino Busqueda",
@@ -20150,6 +20210,7 @@
     "type": "object"
    },
    "ObraGrupo": {
+    "additionalProperties": false,
     "description": "Una obra que cubre TODAS las viviendas del grupo (p. ej. estabilización de la ladera, drenaje, muro) (#394).",
     "properties": {
      "costo_total": {
@@ -20182,6 +20243,7 @@
     "type": "object"
    },
    "OpcionIntervencion": {
+    "additionalProperties": false,
     "description": "Una intervención posible para las viviendas de un grupo (p. ej. «reforzamiento de muros», «reconstrucción»).",
     "properties": {
      "costo_escombro_por_vivienda": {
@@ -20386,6 +20448,7 @@
     "type": "object"
    },
    "PTAPRequest": {
+    "additionalProperties": false,
     "properties": {
      "caudal_diseno_ls": {
       "description": "Qmd de diseño (L/s) — salida del módulo hidráulico",
@@ -20441,6 +20504,7 @@
     "type": "object"
    },
    "PTARRequest": {
+    "additionalProperties": false,
     "properties": {
      "caudal_acueducto_ls": {
       "description": "Qmd del acueducto (L/s)",
@@ -20956,6 +21020,7 @@
     "type": "object"
    },
    "PavimentosRequest": {
+    "additionalProperties": false,
     "properties": {
      "cbr_subrasante": {
       "description": "CBR de la subrasante (%)",
@@ -21684,6 +21749,7 @@
     "type": "object"
    },
    "PisoIn": {
+    "additionalProperties": false,
     "properties": {
      "altura_entrepiso_m": {
       "exclusiveMinimum": 0.0,
@@ -21831,6 +21897,7 @@
     "type": "object"
    },
    "PlantaCandidata": {
+    "additionalProperties": false,
     "description": "Sitio posible para una planta de trituración temporal.",
     "properties": {
      "capacidad_t": {
@@ -21900,6 +21967,7 @@
     "type": "object"
    },
    "PoblacionRequest": {
+    "additionalProperties": false,
     "properties": {
      "anio_censo": {
       "maximum": 2100.0,
@@ -22049,6 +22117,7 @@
     "type": "object"
    },
    "PortfolioRequest": {
+    "additionalProperties": false,
     "properties": {
      "projects": {
       "items": {
@@ -22173,6 +22242,7 @@
     "type": "string"
    },
    "PriorizacionRequest": {
+    "additionalProperties": false,
     "properties": {
      "grupos": {
       "items": {
@@ -22350,6 +22420,7 @@
     "type": "object"
    },
    "ProctorRequest": {
+    "additionalProperties": false,
     "properties": {
      "densidad_campo_gcm3": {
       "anyOf": [
@@ -22470,6 +22541,7 @@
     "type": "object"
    },
    "ProjectInput": {
+    "additionalProperties": false,
     "properties": {
      "bac": {
       "description": "Budget at Completion",
@@ -22539,6 +22611,7 @@
     "type": "object"
    },
    "ProjectSeriesRequest": {
+    "additionalProperties": false,
     "description": "Serie histórica de una sola obra — usada por los endpoints de ML.",
     "properties": {
      "anomaly_threshold": {
@@ -24430,6 +24503,7 @@
     "type": "object"
    },
    "RefuerzoLongitudinalRequest": {
+    "additionalProperties": false,
     "properties": {
      "diametro_pulg": {
       "description": "Clave del diámetro: 3, 4, 5, 6, 7 u 8 (octavos de pulgada)",
@@ -25133,6 +25207,7 @@
     "type": "object"
    },
    "ReporteSUIRequest": {
+    "additionalProperties": false,
     "properties": {
      "departamento": {
       "title": "Departamento",
@@ -25745,6 +25820,7 @@
     "type": "object"
    },
    "ResultadoAbrasionInput": {
+    "additionalProperties": false,
     "properties": {
      "longitud_huella_1_mm": {
       "title": "Longitud Huella 1 Mm",
@@ -34571,6 +34647,7 @@
     "type": "object"
    },
    "ResultadosEnsayoInput": {
+    "additionalProperties": false,
     "properties": {
      "absorcion_porcentaje": {
       "anyOf": [
@@ -35568,6 +35645,7 @@
     "type": "object"
    },
    "SeccionEntrada": {
+    "additionalProperties": false,
     "properties": {
      "abscisa_m": {
       "maximum": 1000000.0,
@@ -36409,6 +36487,7 @@
     "type": "object"
    },
    "SitioRequest": {
+    "additionalProperties": false,
     "properties": {
      "lat": {
       "description": "Latitud WGS84; se redondea a 0,01° (~1 km)",
@@ -36433,6 +36512,7 @@
     "type": "object"
    },
    "SitioSismico": {
+    "additionalProperties": false,
     "properties": {
      "aa": {
       "exclusiveMinimum": 0.0,
@@ -36489,6 +36569,7 @@
     "type": "object"
    },
    "SlumpInput": {
+    "additionalProperties": false,
     "properties": {
      "hora_toma": {
       "title": "Hora Toma",
@@ -36560,6 +36641,7 @@
     "type": "object"
    },
    "SnapshotInput": {
+    "additionalProperties": false,
     "properties": {
      "ac": {
       "description": "Actual Cost — costo real acumulado",
@@ -36634,6 +36716,7 @@
     "type": "object"
    },
    "SnapshotKPIRequest": {
+    "additionalProperties": false,
     "description": "Cálculo de KPIs para un único snapshot, sin necesidad de historial completo.",
     "properties": {
      "bac": {
@@ -37482,6 +37565,7 @@
     "type": "object"
    },
    "SolicitudAsentamiento": {
+    "additionalProperties": false,
     "properties": {
      "B_m": {
       "exclusiveMinimum": 0.0,
@@ -37544,6 +37628,7 @@
     "type": "object"
    },
    "SolicitudAsentamientoPilotes": {
+    "additionalProperties": false,
     "properties": {
      "ancho_m": {
       "exclusiveMinimum": 0.0,
@@ -37684,6 +37769,7 @@
     "type": "object"
    },
    "SolicitudAsentamientoTotal": {
+    "additionalProperties": false,
     "properties": {
      "B_m": {
       "exclusiveMinimum": 0.0,
@@ -39379,6 +39465,7 @@
     "type": "object"
    },
    "SolicitudCurva": {
+    "additionalProperties": false,
     "properties": {
      "deflexion_deg": {
       "description": "Ángulo de deflexión Δ en el PI",
@@ -39636,6 +39723,7 @@
     "type": "object"
    },
    "SolicitudDiferencial": {
+    "additionalProperties": false,
     "properties": {
      "apoyos": {
       "items": {
@@ -39929,6 +40017,7 @@
     "type": "object"
    },
    "SolicitudDisenoIntegral": {
+    "additionalProperties": false,
     "properties": {
      "alturas_piso_m": {
       "items": {
@@ -40090,6 +40179,7 @@
     "type": "object"
    },
    "SolicitudEdificio3D": {
+    "additionalProperties": false,
     "properties": {
      "apoyos": {
       "additionalProperties": {
@@ -40554,6 +40644,7 @@
     "type": "object"
    },
    "SolicitudEspectral3D": {
+    "additionalProperties": false,
     "properties": {
      "deriva_con_I_unitario": {
       "description": "A.6.2.1.2: para grupos II-IV se permite I = 1,0 en las fuerzas de deriva",
@@ -40859,6 +40950,7 @@
     "type": "object"
    },
    "SolicitudExploracion": {
+    "additionalProperties": false,
     "properties": {
      "amenaza_sismica": {
       "enum": [
@@ -41886,6 +41978,7 @@
     "type": "object"
    },
    "SolicitudLagunas": {
+    "additionalProperties": false,
     "properties": {
      "alta_turbulencia_atmosferica": {
       "description": "Res. 0330 art. 199: cambia el rango del borde libre",
@@ -42043,6 +42136,7 @@
     "type": "object"
    },
    "SolicitudLicuacionSPT": {
+    "additionalProperties": false,
     "properties": {
      "amax_g": {
       "description": "Aceleración máxima en superficie, en g",
@@ -42691,6 +42785,7 @@
     "type": "object"
    },
    "SolicitudMonteCarlo": {
+    "additionalProperties": false,
     "properties": {
      "cc_cv": {
       "maximum": 2.0,
@@ -42785,6 +42880,7 @@
     "type": "object"
    },
    "SolicitudMulticapa": {
+    "additionalProperties": false,
     "properties": {
      "capas": {
       "items": {
@@ -43369,6 +43465,7 @@
     "type": "object"
    },
    "SolicitudParetoPortico": {
+    "additionalProperties": false,
     "properties": {
      "alturas_piso_m": {
       "items": {
@@ -43935,6 +44032,7 @@
     "type": "object"
    },
    "SolicitudPilotes": {
+    "additionalProperties": false,
     "properties": {
      "ancho_m": {
       "exclusiveMinimum": 0.0,
@@ -44123,6 +44221,7 @@
     "type": "object"
    },
    "SolicitudPoligonal": {
+    "additionalProperties": false,
     "properties": {
      "azimut_inicial_deg": {
       "description": "Azimut del lado del primer vértice al segundo",
@@ -44422,6 +44521,7 @@
     "type": "object"
    },
    "SolicitudPortante": {
+    "additionalProperties": false,
     "properties": {
      "B_m": {
       "exclusiveMinimum": 0.0,
@@ -44531,6 +44631,7 @@
     "type": "object"
    },
    "SolicitudPortanteExcentrica": {
+    "additionalProperties": false,
     "properties": {
      "B_m": {
       "exclusiveMinimum": 0.0,
@@ -44651,6 +44752,7 @@
     "type": "object"
    },
    "SolicitudPortico": {
+    "additionalProperties": false,
     "properties": {
      "apoyos": {
       "additionalProperties": {
@@ -44736,6 +44838,7 @@
     "type": "object"
    },
    "SolicitudPresiones": {
+    "additionalProperties": false,
     "properties": {
      "altura_media_m": {
       "description": "Altura media de cubierta h; alcance v1: h ≤ 18 m",
@@ -47508,6 +47611,7 @@
     "type": "object"
    },
    "SolicitudVolumenes": {
+    "additionalProperties": false,
     "properties": {
      "factor_conversion_corte": {
       "description": "Volumen de terraplén compactado que da 1 m³ de corte en banco (lo fija el estudio de suelos)",
@@ -47695,6 +47799,7 @@
     "type": "object"
    },
    "Superficie": {
+    "additionalProperties": false,
     "properties": {
      "area_efectiva_m2": {
       "description": "Área efectiva del elemento (luz × max(ancho aferente, luz/3))",
@@ -47854,6 +47959,7 @@
     "type": "object"
    },
    "TarifaRequest": {
+    "additionalProperties": false,
     "properties": {
      "anio_calculo": {
       "default": 2025,
@@ -48050,6 +48156,7 @@
     "type": "string"
    },
    "TerrenoLote": {
+    "additionalProperties": false,
     "description": "Métricas del lote ya calculadas por /sitio. El motor nunca recibe coordenadas.",
     "properties": {
      "eventos_remocion_5km": {
@@ -49483,6 +49590,7 @@
     "type": "object"
    },
    "USCSRequest": {
+    "additionalProperties": false,
     "properties": {
      "d10": {
       "anyOf": [
@@ -57113,6 +57221,7 @@
     "type": "object"
    },
    "VerificacionRes0330Request": {
+    "additionalProperties": false,
     "description": "Verificación independiente de requisitos de la Res. 0330/2017. Solo se evalúa lo que se informe.",
     "properties": {
      "desnivel_caida_m": {
@@ -57246,6 +57355,7 @@
     "type": "object"
    },
    "VerticeEntrada": {
+    "additionalProperties": false,
     "properties": {
      "angulo_interior_deg": {
       "description": "Ángulo interior en el vértice, grados decimales",
@@ -57958,6 +58068,7 @@
     "type": "object"
    },
    "ZonaSismicaRequest": {
+    "additionalProperties": false,
     "properties": {
      "codigo_dane": {
       "anyOf": [
@@ -58327,6 +58438,7 @@
     "type": "object"
    },
    "motor_geotecnia__contrato_api__Apoyo": {
+    "additionalProperties": false,
     "properties": {
      "asentamiento_mm": {
       "minimum": 0.0,
