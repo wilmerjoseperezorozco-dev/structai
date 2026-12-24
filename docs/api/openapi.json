@@ -375,35 +375,6 @@
     "title": "AbiertaPared",
     "type": "object"
    },
-   "Abstencion": {
-    "additionalProperties": false,
-    "properties": {
-     "motivo": {
-      "title": "Motivo",
-      "type": "string"
-     },
-     "que_hacer": {
-      "title": "Que Hacer",
-      "type": "string"
-     },
-     "regla": {
-      "enum": [
-       "mecanismo",
-       "hiperestatica",
-       "cable_en_compresion"
-      ],
-      "title": "Regla",
-      "type": "string"
-     }
-    },
-    "required": [
-     "regla",
-     "motivo",
-     "que_hacer"
-    ],
-    "title": "Abstencion",
-    "type": "object"
-   },
    "AbstencionResistencia": {
     "additionalProperties": false,
     "properties": {
@@ -1804,6 +1775,168 @@
      "advertencias"
     ],
     "title": "AnclajeOut",
+    "type": "object"
+   },
+   "AnguloCentesimal": {
+    "additionalProperties": false,
+    "properties": {
+     "forma": {
+      "const": "centesimal",
+      "title": "Forma",
+      "type": "string"
+     },
+     "gon": {
+      "description": "Grados centesimales: 400 gon = una vuelta",
+      "maximum": 40000.0,
+      "minimum": -40000.0,
+      "title": "Gon",
+      "type": "number"
+     }
+    },
+    "required": [
+     "forma",
+     "gon"
+    ],
+    "title": "AnguloCentesimal",
+    "type": "object"
+   },
+   "AnguloDecimal": {
+    "additionalProperties": false,
+    "properties": {
+     "forma": {
+      "const": "decimal",
+      "title": "Forma",
+      "type": "string"
+     },
+     "grados": {
+      "maximum": 36000.0,
+      "minimum": -36000.0,
+      "title": "Grados",
+      "type": "number"
+     }
+    },
+    "required": [
+     "forma",
+     "grados"
+    ],
+    "title": "AnguloDecimal",
+    "type": "object"
+   },
+   "AnguloGMS": {
+    "additionalProperties": false,
+    "properties": {
+     "forma": {
+      "const": "gms",
+      "title": "Forma",
+      "type": "string"
+     },
+     "grados": {
+      "maximum": 36000.0,
+      "minimum": 0.0,
+      "title": "Grados",
+      "type": "integer"
+     },
+     "minutos": {
+      "maximum": 59.0,
+      "minimum": 0.0,
+      "title": "Minutos",
+      "type": "integer"
+     },
+     "negativo": {
+      "default": false,
+      "title": "Negativo",
+      "type": "boolean"
+     },
+     "segundos": {
+      "exclusiveMaximum": 60.0,
+      "minimum": 0.0,
+      "title": "Segundos",
+      "type": "number"
+     }
+    },
+    "required": [
+     "forma",
+     "grados",
+     "minutos",
+     "segundos"
+    ],
+    "title": "AnguloGMS",
+    "type": "object"
+   },
+   "AnguloRadianes": {
+    "additionalProperties": false,
+    "properties": {
+     "forma": {
+      "const": "radianes",
+      "title": "Forma",
+      "type": "string"
+     },
+     "radianes": {
+      "maximum": 630.0,
+      "minimum": -630.0,
+      "title": "Radianes",
+      "type": "number"
+     }
+    },
+    "required": [
+     "forma",
+     "radianes"
+    ],
+    "title": "AnguloRadianes",
+    "type": "object"
+   },
+   "AnguloRumbo": {
+    "additionalProperties": false,
+    "properties": {
+     "desde": {
+      "enum": [
+       "N",
+       "S"
+      ],
+      "title": "Desde",
+      "type": "string"
+     },
+     "forma": {
+      "const": "rumbo",
+      "title": "Forma",
+      "type": "string"
+     },
+     "grados": {
+      "maximum": 90.0,
+      "minimum": 0.0,
+      "title": "Grados",
+      "type": "integer"
+     },
+     "hacia": {
+      "enum": [
+       "E",
+       "W"
+      ],
+      "title": "Hacia",
+      "type": "string"
+     },
+     "minutos": {
+      "maximum": 59.0,
+      "minimum": 0.0,
+      "title": "Minutos",
+      "type": "integer"
+     },
+     "segundos": {
+      "exclusiveMaximum": 60.0,
+      "minimum": 0.0,
+      "title": "Segundos",
+      "type": "number"
+     }
+    },
+    "required": [
+     "forma",
+     "desde",
+     "grados",
+     "minutos",
+     "segundos",
+     "hacia"
+    ],
+    "title": "AnguloRumbo",
     "type": "object"
    },
    "AnomaliasResponse": {
@@ -4562,6 +4695,140 @@
     "title": "CargasSuperficie",
     "type": "object"
    },
+   "CasoAAL": {
+    "additionalProperties": false,
+    "properties": {
+     "A_grados": {
+      "description": "grados decimales",
+      "exclusiveMaximum": 180.0,
+      "exclusiveMinimum": 0.0,
+      "title": "A Grados",
+      "type": "number"
+     },
+     "B_grados": {
+      "description": "grados decimales",
+      "exclusiveMaximum": 180.0,
+      "exclusiveMinimum": 0.0,
+      "title": "B Grados",
+      "type": "number"
+     },
+     "a_m": {
+      "description": "Lado opuesto a A",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "A M",
+      "type": "number"
+     },
+     "caso": {
+      "const": "AAL",
+      "title": "Caso",
+      "type": "string"
+     },
+     "incertidumbre_angulo_grados": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "± de cada ángulo medido",
+      "title": "Incertidumbre Angulo Grados"
+     },
+     "incertidumbre_lado_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "± de cada lado medido; con ella se da el intervalo de cada resultado",
+      "title": "Incertidumbre Lado M"
+     }
+    },
+    "required": [
+     "caso",
+     "A_grados",
+     "B_grados",
+     "a_m"
+    ],
+    "title": "CasoAAL",
+    "type": "object"
+   },
+   "CasoALA": {
+    "additionalProperties": false,
+    "properties": {
+     "A_grados": {
+      "description": "grados decimales",
+      "exclusiveMaximum": 180.0,
+      "exclusiveMinimum": 0.0,
+      "title": "A Grados",
+      "type": "number"
+     },
+     "B_grados": {
+      "description": "grados decimales",
+      "exclusiveMaximum": 180.0,
+      "exclusiveMinimum": 0.0,
+      "title": "B Grados",
+      "type": "number"
+     },
+     "c_m": {
+      "description": "Lado comprendido entre A y B",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "C M",
+      "type": "number"
+     },
+     "caso": {
+      "const": "ALA",
+      "title": "Caso",
+      "type": "string"
+     },
+     "incertidumbre_angulo_grados": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "± de cada ángulo medido",
+      "title": "Incertidumbre Angulo Grados"
+     },
+     "incertidumbre_lado_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "± de cada lado medido; con ella se da el intervalo de cada resultado",
+      "title": "Incertidumbre Lado M"
+     }
+    },
+    "required": [
+     "caso",
+     "A_grados",
+     "B_grados",
+     "c_m"
+    ],
+    "title": "CasoALA",
+    "type": "object"
+   },
    "CasoIn": {
     "properties": {
      "nodales": {
@@ -4602,6 +4869,198 @@
      "nombre"
     ],
     "title": "CasoIn",
+    "type": "object"
+   },
+   "CasoLAL": {
+    "additionalProperties": false,
+    "properties": {
+     "C_grados": {
+      "description": "Ángulo comprendido entre a y b",
+      "exclusiveMaximum": 180.0,
+      "exclusiveMinimum": 0.0,
+      "title": "C Grados",
+      "type": "number"
+     },
+     "a_m": {
+      "description": "m",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "A M",
+      "type": "number"
+     },
+     "b_m": {
+      "description": "m",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "B M",
+      "type": "number"
+     },
+     "caso": {
+      "const": "LAL",
+      "title": "Caso",
+      "type": "string"
+     },
+     "incertidumbre_angulo_grados": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "± de cada ángulo medido",
+      "title": "Incertidumbre Angulo Grados"
+     },
+     "incertidumbre_lado_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "± de cada lado medido; con ella se da el intervalo de cada resultado",
+      "title": "Incertidumbre Lado M"
+     }
+    },
+    "required": [
+     "caso",
+     "a_m",
+     "b_m",
+     "C_grados"
+    ],
+    "title": "CasoLAL",
+    "type": "object"
+   },
+   "CasoLLA": {
+    "additionalProperties": false,
+    "properties": {
+     "A_grados": {
+      "description": "Ángulo opuesto a a: puede haber 0, 1 o 2 triángulos",
+      "exclusiveMaximum": 180.0,
+      "exclusiveMinimum": 0.0,
+      "title": "A Grados",
+      "type": "number"
+     },
+     "a_m": {
+      "description": "Lado opuesto al ángulo dado",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "A M",
+      "type": "number"
+     },
+     "b_m": {
+      "description": "m",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "B M",
+      "type": "number"
+     },
+     "caso": {
+      "const": "LLA",
+      "title": "Caso",
+      "type": "string"
+     },
+     "incertidumbre_angulo_grados": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "± de cada ángulo medido",
+      "title": "Incertidumbre Angulo Grados"
+     },
+     "incertidumbre_lado_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "± de cada lado medido; con ella se da el intervalo de cada resultado",
+      "title": "Incertidumbre Lado M"
+     }
+    },
+    "required": [
+     "caso",
+     "a_m",
+     "b_m",
+     "A_grados"
+    ],
+    "title": "CasoLLA",
+    "type": "object"
+   },
+   "CasoLLL": {
+    "additionalProperties": false,
+    "properties": {
+     "a_m": {
+      "description": "m",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "A M",
+      "type": "number"
+     },
+     "b_m": {
+      "description": "m",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "B M",
+      "type": "number"
+     },
+     "c_m": {
+      "description": "m",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "C M",
+      "type": "number"
+     },
+     "caso": {
+      "const": "LLL",
+      "title": "Caso",
+      "type": "string"
+     },
+     "incertidumbre_angulo_grados": {
+      "description": "No aplica: en LLL no se mide ningún ángulo",
+      "title": "Incertidumbre Angulo Grados",
+      "type": "null"
+     },
+     "incertidumbre_lado_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "± de cada lado medido; con ella se da el intervalo de cada resultado",
+      "title": "Incertidumbre Lado M"
+     }
+    },
+    "required": [
+     "caso",
+     "a_m",
+     "b_m",
+     "c_m"
+    ],
+    "title": "CasoLLL",
     "type": "object"
    },
    "CasoPorticoOut": {
@@ -8990,6 +9449,43 @@
      "espesor_mm"
     ],
     "title": "DimensionesPrefabricadoInput",
+    "type": "object"
+   },
+   "Direccion": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo_x_grados": {
+      "description": "[0, 360) desde el este, antihorario",
+      "title": "Angulo X Grados",
+      "type": "number"
+     },
+     "azimut_grados": {
+      "description": "[0, 360) desde el norte, horario",
+      "title": "Azimut Grados",
+      "type": "number"
+     },
+     "proyeccion_este": {
+      "description": "Componente este de un vector unitario",
+      "title": "Proyeccion Este",
+      "type": "number"
+     },
+     "proyeccion_norte": {
+      "title": "Proyeccion Norte",
+      "type": "number"
+     },
+     "rumbo": {
+      "title": "Rumbo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "azimut_grados",
+     "angulo_x_grados",
+     "rumbo",
+     "proyeccion_este",
+     "proyeccion_norte"
+    ],
+    "title": "Direccion",
     "type": "object"
    },
    "DireccionEspectral": {
@@ -14271,6 +14767,41 @@
     "title": "FuerzaRotula",
     "type": "object"
    },
+   "GMS": {
+    "additionalProperties": false,
+    "properties": {
+     "grados": {
+      "title": "Grados",
+      "type": "integer"
+     },
+     "minutos": {
+      "title": "Minutos",
+      "type": "integer"
+     },
+     "negativo": {
+      "title": "Negativo",
+      "type": "boolean"
+     },
+     "segundos": {
+      "description": "Redondeado a 0,01 segundos, con acarreo: nunca 60",
+      "title": "Segundos",
+      "type": "number"
+     },
+     "texto": {
+      "title": "Texto",
+      "type": "string"
+     }
+    },
+    "required": [
+     "negativo",
+     "grados",
+     "minutos",
+     "segundos",
+     "texto"
+    ],
+    "title": "GMS",
+    "type": "object"
+   },
    "GanchoUsuario": {
     "additionalProperties": false,
     "properties": {
@@ -15607,6 +16138,43 @@
      "ancho_nucleo_mm"
     ],
     "title": "IntegridadC13385",
+    "type": "object"
+   },
+   "IntervalosTriangulo": {
+    "additionalProperties": false,
+    "properties": {
+     "A_grados": {
+      "$ref": "#/components/schemas/Rango"
+     },
+     "B_grados": {
+      "$ref": "#/components/schemas/Rango"
+     },
+     "C_grados": {
+      "$ref": "#/components/schemas/Rango"
+     },
+     "a_m": {
+      "$ref": "#/components/schemas/Rango"
+     },
+     "area_m2": {
+      "$ref": "#/components/schemas/Rango"
+     },
+     "b_m": {
+      "$ref": "#/components/schemas/Rango"
+     },
+     "c_m": {
+      "$ref": "#/components/schemas/Rango"
+     }
+    },
+    "required": [
+     "a_m",
+     "b_m",
+     "c_m",
+     "A_grados",
+     "B_grados",
+     "C_grados",
+     "area_m2"
+    ],
+    "title": "IntervalosTriangulo",
     "type": "object"
    },
    "ItemCatalogo": {
@@ -21207,6 +21775,60 @@
     "title": "PisoIn",
     "type": "object"
    },
+   "PlanoPorAngulo": {
+    "additionalProperties": false,
+    "properties": {
+     "grados": {
+      "description": "Inclinación con la horizontal",
+      "exclusiveMaximum": 90.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Grados",
+      "type": "number"
+     },
+     "modo": {
+      "const": "angulo",
+      "title": "Modo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "modo",
+     "grados"
+    ],
+    "title": "PlanoPorAngulo",
+    "type": "object"
+   },
+   "PlanoPorPendiente": {
+    "additionalProperties": false,
+    "properties": {
+     "horizontal": {
+      "description": "Avance horizontal, en la misma unidad que vertical (por ejemplo 12)",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "Horizontal",
+      "type": "number"
+     },
+     "modo": {
+      "const": "pendiente",
+      "title": "Modo",
+      "type": "string"
+     },
+     "vertical": {
+      "description": "Subida vertical (por ejemplo 5)",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "Vertical",
+      "type": "number"
+     }
+    },
+    "required": [
+     "modo",
+     "horizontal",
+     "vertical"
+    ],
+    "title": "PlanoPorPendiente",
+    "type": "object"
+   },
    "PlantaCandidata": {
     "description": "Sitio posible para una planta de trituración temporal.",
     "properties": {
@@ -23166,6 +23788,25 @@
      "motivo"
     ],
     "title": "RPisoDireccion",
+    "type": "object"
+   },
+   "Rango": {
+    "additionalProperties": false,
+    "properties": {
+     "maximo": {
+      "title": "Maximo",
+      "type": "number"
+     },
+     "minimo": {
+      "title": "Minimo",
+      "type": "number"
+     }
+    },
+    "required": [
+     "minimo",
+     "maximo"
+    ],
+    "title": "Rango",
     "type": "object"
    },
    "RangoVolumen": {
@@ -25490,6 +26131,58 @@
     "title": "ResultadoAlternativasMotor",
     "type": "object"
    },
+   "ResultadoAngulo": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorAngulo"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoAngulo",
+    "type": "object"
+   },
    "ResultadoArmadura": {
     "properties": {
      "advertencias": {
@@ -26685,6 +27378,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoCombinada",
+    "type": "object"
+   },
+   "ResultadoComponentes": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorComponentes"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoComponentes",
     "type": "object"
    },
    "ResultadoCompresion": {
@@ -32154,6 +32899,58 @@
     "title": "ResultadoSeccion",
     "type": "object"
    },
+   "ResultadoSemejanza": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorSemejanza"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoSemejanza",
+    "type": "object"
+   },
    "ResultadoSensibilidad": {
     "additionalProperties": false,
     "properties": {
@@ -33040,6 +33837,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoTrayectoriaMotor",
+    "type": "object"
+   },
+   "ResultadoTriangulo": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorTriangulo"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoTriangulo",
     "type": "object"
    },
    "ResultadoTriaxial": {
@@ -36170,6 +37019,57 @@
     "title": "SolicitudAlternativas",
     "type": "object"
    },
+   "SolicitudAngulo": {
+    "additionalProperties": false,
+    "properties": {
+     "angulo": {
+      "discriminator": {
+       "mapping": {
+        "centesimal": "#/components/schemas/AnguloCentesimal",
+        "decimal": "#/components/schemas/AnguloDecimal",
+        "gms": "#/components/schemas/AnguloGMS",
+        "radianes": "#/components/schemas/AnguloRadianes",
+        "rumbo": "#/components/schemas/AnguloRumbo"
+       },
+       "propertyName": "forma"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/AnguloDecimal"
+       },
+       {
+        "$ref": "#/components/schemas/AnguloGMS"
+       },
+       {
+        "$ref": "#/components/schemas/AnguloRadianes"
+       },
+       {
+        "$ref": "#/components/schemas/AnguloCentesimal"
+       },
+       {
+        "$ref": "#/components/schemas/AnguloRumbo"
+       }
+      ],
+      "title": "Angulo"
+     },
+     "referencia": {
+      "default": "ninguna",
+      "description": "Desde dónde se mide, para dar la dirección: azimut = desde el norte, horario; x_antihorario = desde el eje +x (este). Un rumbo ya es una dirección y no la necesita",
+      "enum": [
+       "ninguna",
+       "azimut",
+       "x_antihorario"
+      ],
+      "title": "Referencia",
+      "type": "string"
+     }
+    },
+    "required": [
+     "angulo"
+    ],
+    "title": "SolicitudAngulo",
+    "type": "object"
+   },
    "SolicitudAriete": {
     "additionalProperties": false,
     "properties": {
@@ -38017,6 +38917,53 @@
      "vy_kn"
     ],
     "title": "SolicitudCombinada",
+    "type": "object"
+   },
+   "SolicitudComponentes": {
+    "additionalProperties": false,
+    "properties": {
+     "direccion": {
+      "enum": [
+       "vertical",
+       "horizontal",
+       "normal_al_plano",
+       "paralela_al_plano"
+      ],
+      "title": "Direccion",
+      "type": "string"
+     },
+     "magnitud": {
+      "description": "Fuerza o longitud, en la unidad que use quien llama",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000000000.0,
+      "title": "Magnitud",
+      "type": "number"
+     },
+     "plano": {
+      "discriminator": {
+       "mapping": {
+        "angulo": "#/components/schemas/PlanoPorAngulo",
+        "pendiente": "#/components/schemas/PlanoPorPendiente"
+       },
+       "propertyName": "modo"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/PlanoPorPendiente"
+       },
+       {
+        "$ref": "#/components/schemas/PlanoPorAngulo"
+       }
+      ],
+      "title": "Plano"
+     }
+    },
+    "required": [
+     "magnitud",
+     "direccion",
+     "plano"
+    ],
+    "title": "SolicitudComponentes",
     "type": "object"
    },
    "SolicitudCompresion": {
@@ -44868,6 +45815,58 @@
     "title": "SolicitudSeccion",
     "type": "object"
    },
+   "SolicitudSemejanza": {
+    "additionalProperties": false,
+    "properties": {
+     "a_m": {
+      "description": "Lados del triángulo conocido",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "A M",
+      "type": "number"
+     },
+     "b_m": {
+      "description": "m",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "B M",
+      "type": "number"
+     },
+     "c_m": {
+      "description": "m",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "C M",
+      "type": "number"
+     },
+     "lado_conocido": {
+      "description": "Lado homólogo que se conoce en el triángulo semejante",
+      "enum": [
+       "a",
+       "b",
+       "c"
+      ],
+      "title": "Lado Conocido",
+      "type": "string"
+     },
+     "valor_conocido_m": {
+      "description": "m",
+      "maximum": 1000000000.0,
+      "minimum": 1e-06,
+      "title": "Valor Conocido M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "a_m",
+     "b_m",
+     "c_m",
+     "lado_conocido",
+     "valor_conocido_m"
+    ],
+    "title": "SolicitudSemejanza",
+    "type": "object"
+   },
    "SolicitudSensibilidad": {
     "additionalProperties": false,
     "properties": {
@@ -45748,6 +46747,46 @@
      "fuente_datos"
     ],
     "title": "SolicitudTrayectoria",
+    "type": "object"
+   },
+   "SolicitudTriangulo": {
+    "additionalProperties": false,
+    "properties": {
+     "datos": {
+      "discriminator": {
+       "mapping": {
+        "AAL": "#/components/schemas/CasoAAL",
+        "ALA": "#/components/schemas/CasoALA",
+        "LAL": "#/components/schemas/CasoLAL",
+        "LLA": "#/components/schemas/CasoLLA",
+        "LLL": "#/components/schemas/CasoLLL"
+       },
+       "propertyName": "caso"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/CasoLLL"
+       },
+       {
+        "$ref": "#/components/schemas/CasoLAL"
+       },
+       {
+        "$ref": "#/components/schemas/CasoALA"
+       },
+       {
+        "$ref": "#/components/schemas/CasoAAL"
+       },
+       {
+        "$ref": "#/components/schemas/CasoLLA"
+       }
+      ],
+      "title": "Datos"
+     }
+    },
+    "required": [
+     "datos"
+    ],
+    "title": "SolicitudTriangulo",
     "type": "object"
    },
    "SolicitudTriaxial": {
@@ -48099,6 +49138,81 @@
     "title": "TraslapoUsuario",
     "type": "object"
    },
+   "Triangulo": {
+    "additionalProperties": false,
+    "properties": {
+     "A_grados": {
+      "title": "A Grados",
+      "type": "number"
+     },
+     "B_grados": {
+      "title": "B Grados",
+      "type": "number"
+     },
+     "C_grados": {
+      "title": "C Grados",
+      "type": "number"
+     },
+     "a_m": {
+      "title": "A M",
+      "type": "number"
+     },
+     "area_m2": {
+      "title": "Area M2",
+      "type": "number"
+     },
+     "b_m": {
+      "title": "B M",
+      "type": "number"
+     },
+     "c_m": {
+      "title": "C M",
+      "type": "number"
+     },
+     "intervalos": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/IntervalosTriangulo"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null si no se declaró incertidumbre o si la medida no la soporta"
+     },
+     "perimetro_m": {
+      "title": "Perimetro M",
+      "type": "number"
+     },
+     "tipo": {
+      "enum": [
+       "acutangulo",
+       "rectangulo",
+       "obtusangulo"
+      ],
+      "title": "Tipo",
+      "type": "string"
+     },
+     "verificacion": {
+      "$ref": "#/components/schemas/motor_geometria__schemas__Verificacion"
+     }
+    },
+    "required": [
+     "a_m",
+     "b_m",
+     "c_m",
+     "A_grados",
+     "B_grados",
+     "C_grados",
+     "area_m2",
+     "perimetro_m",
+     "tipo",
+     "verificacion",
+     "intervalos"
+    ],
+    "title": "Triangulo",
+    "type": "object"
+   },
    "Tributaria": {
     "additionalProperties": false,
     "properties": {
@@ -48715,13 +49829,80 @@
     "title": "ValorActividad",
     "type": "object"
    },
+   "ValorAngulo": {
+    "additionalProperties": false,
+    "properties": {
+     "coseno": {
+      "title": "Coseno",
+      "type": "number"
+     },
+     "direccion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Direccion"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null si no se dijo desde dónde se mide el ángulo"
+     },
+     "gms": {
+      "$ref": "#/components/schemas/GMS"
+     },
+     "gon": {
+      "title": "Gon",
+      "type": "number"
+     },
+     "grados_decimales": {
+      "title": "Grados Decimales",
+      "type": "number"
+     },
+     "radianes": {
+      "title": "Radianes",
+      "type": "number"
+     },
+     "seno": {
+      "title": "Seno",
+      "type": "number"
+     },
+     "tangente": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null en 90° y 270°, donde no existe",
+      "title": "Tangente"
+     },
+     "verificacion": {
+      "$ref": "#/components/schemas/motor_geometria__schemas__Verificacion"
+     }
+    },
+    "required": [
+     "grados_decimales",
+     "gms",
+     "radianes",
+     "gon",
+     "seno",
+     "coseno",
+     "tangente",
+     "direccion",
+     "verificacion"
+    ],
+    "title": "ValorAngulo",
+    "type": "object"
+   },
    "ValorArmadura": {
     "additionalProperties": false,
     "properties": {
      "abstencion": {
       "anyOf": [
        {
-        "$ref": "#/components/schemas/Abstencion"
+        "$ref": "#/components/schemas/motor_estatica__schemas__Abstencion"
        },
        {
         "type": "null"
@@ -48841,7 +50022,7 @@
      "abstencion": {
       "anyOf": [
        {
-        "$ref": "#/components/schemas/Abstencion"
+        "$ref": "#/components/schemas/motor_estatica__schemas__Abstencion"
        },
        {
         "type": "null"
@@ -49951,6 +51132,50 @@
     "title": "ValorCombinada",
     "type": "object"
    },
+   "ValorComponentes": {
+    "additionalProperties": false,
+    "properties": {
+     "horizontal": {
+      "title": "Horizontal",
+      "type": "number"
+     },
+     "inclinacion_grados": {
+      "title": "Inclinacion Grados",
+      "type": "number"
+     },
+     "longitud_inclinada_por_metro_horizontal": {
+      "description": "1/cos θ: convierte una carga por metro inclinado en carga por metro de proyección horizontal",
+      "title": "Longitud Inclinada Por Metro Horizontal",
+      "type": "number"
+     },
+     "normal_al_plano": {
+      "title": "Normal Al Plano",
+      "type": "number"
+     },
+     "paralela_al_plano": {
+      "title": "Paralela Al Plano",
+      "type": "number"
+     },
+     "verificacion": {
+      "$ref": "#/components/schemas/motor_geometria__schemas__Verificacion"
+     },
+     "vertical": {
+      "title": "Vertical",
+      "type": "number"
+     }
+    },
+    "required": [
+     "inclinacion_grados",
+     "horizontal",
+     "vertical",
+     "normal_al_plano",
+     "paralela_al_plano",
+     "longitud_inclinada_por_metro_horizontal",
+     "verificacion"
+    ],
+    "title": "ValorComponentes",
+    "type": "object"
+   },
    "ValorCompresion": {
     "additionalProperties": false,
     "properties": {
@@ -50157,7 +51382,7 @@
      "abstencion": {
       "anyOf": [
        {
-        "$ref": "#/components/schemas/Abstencion"
+        "$ref": "#/components/schemas/motor_estatica__schemas__Abstencion"
        },
        {
         "type": "null"
@@ -50212,7 +51437,7 @@
      "abstencion": {
       "anyOf": [
        {
-        "$ref": "#/components/schemas/Abstencion"
+        "$ref": "#/components/schemas/motor_estatica__schemas__Abstencion"
        },
        {
         "type": "null"
@@ -54347,6 +55572,97 @@
     "title": "ValorSeccion",
     "type": "object"
    },
+   "ValorSemejanza": {
+    "additionalProperties": false,
+    "properties": {
+     "a_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "A M"
+     },
+     "abstencion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/motor_geometria__schemas__Abstencion"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "b_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "B M"
+     },
+     "c_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "C M"
+     },
+     "razon": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Razon"
+     },
+     "razon_areas": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Razon Areas"
+     },
+     "verificacion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/motor_geometria__schemas__Verificacion"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "razon",
+     "a_m",
+     "b_m",
+     "c_m",
+     "razon_areas",
+     "verificacion",
+     "abstencion"
+    ],
+    "title": "ValorSemejanza",
+    "type": "object"
+   },
    "ValorTablestaca": {
     "additionalProperties": false,
     "properties": {
@@ -54775,6 +56091,68 @@
      "corte_optimo"
     ],
     "title": "ValorTransporte",
+    "type": "object"
+   },
+   "ValorTriangulo": {
+    "additionalProperties": false,
+    "properties": {
+     "abstencion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/motor_geometria__schemas__Abstencion"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "n_soluciones": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "0, 1 o 2; null si el motor se abstuvo",
+      "title": "N Soluciones"
+     },
+     "numero_condicion": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cuánto se amplifica un error relativo de los datos; null si no es finito (caso tangente o degenerado)",
+      "title": "Numero Condicion"
+     },
+     "pasos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Pasos",
+      "type": "array"
+     },
+     "soluciones": {
+      "items": {
+       "$ref": "#/components/schemas/Triangulo"
+      },
+      "title": "Soluciones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "n_soluciones",
+     "soluciones",
+     "numero_condicion",
+     "pasos",
+     "abstencion"
+    ],
+    "title": "ValorTriangulo",
     "type": "object"
    },
    "ValorTriaxial": {
@@ -56693,6 +58071,35 @@
     "title": "Verificacion",
     "type": "object"
    },
+   "motor_estatica__schemas__Abstencion": {
+    "additionalProperties": false,
+    "properties": {
+     "motivo": {
+      "title": "Motivo",
+      "type": "string"
+     },
+     "que_hacer": {
+      "title": "Que Hacer",
+      "type": "string"
+     },
+     "regla": {
+      "enum": [
+       "mecanismo",
+       "hiperestatica",
+       "cable_en_compresion"
+      ],
+      "title": "Regla",
+      "type": "string"
+     }
+    },
+    "required": [
+     "regla",
+     "motivo",
+     "que_hacer"
+    ],
+    "title": "Abstencion",
+    "type": "object"
+   },
    "motor_estatica__schemas__Apoyo": {
     "additionalProperties": false,
     "properties": {
@@ -56741,6 +58148,66 @@
      "punto"
     ],
     "title": "Apoyo",
+    "type": "object"
+   },
+   "motor_geometria__schemas__Abstencion": {
+    "additionalProperties": false,
+    "properties": {
+     "motivo": {
+      "title": "Motivo",
+      "type": "string"
+     },
+     "regla": {
+      "enum": [
+       "mal_condicionado",
+       "caminos_no_coinciden"
+      ],
+      "title": "Regla",
+      "type": "string"
+     }
+    },
+    "required": [
+     "regla",
+     "motivo"
+    ],
+    "title": "Abstencion",
+    "type": "object"
+   },
+   "motor_geometria__schemas__Verificacion": {
+    "additionalProperties": false,
+    "description": "El mismo resultado por dos métodos distintos y cuánto difieren.",
+    "properties": {
+     "camino_1": {
+      "title": "Camino 1",
+      "type": "string"
+     },
+     "camino_2": {
+      "title": "Camino 2",
+      "type": "string"
+     },
+     "coincide": {
+      "title": "Coincide",
+      "type": "boolean"
+     },
+     "residuo_relativo": {
+      "description": "Mayor diferencia entre los dos caminos: lados sobre el lado mayor, ángulos en radianes",
+      "title": "Residuo Relativo",
+      "type": "number"
+     },
+     "tolerancia": {
+      "description": "Crece con el número de condición del problema",
+      "title": "Tolerancia",
+      "type": "number"
+     }
+    },
+    "required": [
+     "camino_1",
+     "camino_2",
+     "residuo_relativo",
+     "tolerancia",
+     "coincide"
+    ],
+    "title": "Verificacion",
     "type": "object"
    },
    "motor_geopot__consolidacion__SolicitudConsolidacion": {
@@ -61591,6 +63058,170 @@
     "summary": "Caudal de un vertedero rectangular, triangular o Cipolletti, verificado por integración",
     "tags": [
      "Fluidos"
+    ]
+   }
+  },
+  "/geometria/angulo": {
+   "post": {
+    "operationId": "endpoint_angulo_geometria_angulo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAngulo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAngulo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Convierte un ángulo entre grados decimales, grados-minutos-segundos, radianes, gon, azimut y rumbo",
+    "tags": [
+     "Geometría"
+    ]
+   }
+  },
+  "/geometria/componentes": {
+   "post": {
+    "operationId": "endpoint_componentes_geometria_componentes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudComponentes"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoComponentes"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Componentes horizontal, vertical, normal y paralela de una fuerza o longitud sobre un plano inclinado",
+    "tags": [
+     "Geometría"
+    ]
+   }
+  },
+  "/geometria/semejanza": {
+   "post": {
+    "operationId": "endpoint_semejanza_geometria_semejanza_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudSemejanza"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoSemejanza"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Lados de un triángulo semejante a otro conocido, con la razón de lados y de áreas",
+    "tags": [
+     "Geometría"
+    ]
+   }
+  },
+  "/geometria/triangulo": {
+   "post": {
+    "operationId": "endpoint_triangulo_geometria_triangulo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTriangulo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTriangulo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Resuelve un triángulo (LLL, LAL, ALA, AAL o LLA con 0, 1 o 2 soluciones) por dos métodos, con intervalo de medida",
+    "tags": [
+     "Geometría"
     ]
    }
   },
@@ -69538,6 +71169,170 @@
     "summary": "Caudal de un vertedero rectangular, triangular o Cipolletti, verificado por integración",
     "tags": [
      "Fluidos"
+    ]
+   }
+  },
+  "/v1/geometria/angulo": {
+   "post": {
+    "operationId": "endpoint_angulo_v1_geometria_angulo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAngulo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAngulo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Convierte un ángulo entre grados decimales, grados-minutos-segundos, radianes, gon, azimut y rumbo",
+    "tags": [
+     "Geometría"
+    ]
+   }
+  },
+  "/v1/geometria/componentes": {
+   "post": {
+    "operationId": "endpoint_componentes_v1_geometria_componentes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudComponentes"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoComponentes"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Componentes horizontal, vertical, normal y paralela de una fuerza o longitud sobre un plano inclinado",
+    "tags": [
+     "Geometría"
+    ]
+   }
+  },
+  "/v1/geometria/semejanza": {
+   "post": {
+    "operationId": "endpoint_semejanza_v1_geometria_semejanza_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudSemejanza"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoSemejanza"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Lados de un triángulo semejante a otro conocido, con la razón de lados y de áreas",
+    "tags": [
+     "Geometría"
+    ]
+   }
+  },
+  "/v1/geometria/triangulo": {
+   "post": {
+    "operationId": "endpoint_triangulo_v1_geometria_triangulo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudTriangulo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoTriangulo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Resuelve un triángulo (LLL, LAL, ALA, AAL o LLA con 0, 1 o 2 soluciones) por dos métodos, con intervalo de medida",
+    "tags": [
+     "Geometría"
     ]
    }
   },
