@@ -19,6 +19,9 @@ class Asumido(BaseModel):
 
     campo: str
     valor: Any
+    tipo: Literal["por_defecto", "supone", "no_revisa"] = "por_defecto"
+    nombre: str = ""
+    texto: str = ""          # qué supone o qué deja sin revisar, cuando el contrato no lo muestra (#1508)
 
 
 class RevisionInvocacion(BaseModel):
@@ -31,7 +34,8 @@ class RevisionInvocacion(BaseModel):
     asumidos: list[Asumido]
 
 
-Hallazgos = tuple[list[str], list[str], list[tuple[str, Any]], list[Asumido]]  # faltantes, desconocidos, tipo inválido (ruta, valor), asumidos
+# faltantes, desconocidos, tipo inválido (ruta, valor), asumidos, opcionales sin dato ni valor por defecto
+Hallazgos = tuple[list[str], list[str], list[tuple[str, Any]], list[Asumido], list[str]]
 
 
 def _resolver(s: Mapping[str, Any], comp: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -60,7 +64,7 @@ def _tipo_ok(s: Mapping[str, Any], v: Any) -> bool:
 
 def _une(partes: list[Hallazgos]) -> Hallazgos:
     return ([x for p in partes for x in p[0]], [x for p in partes for x in p[1]],
-            [x for p in partes for x in p[2]], [x for p in partes for x in p[3]])
+            [x for p in partes for x in p[2]], [x for p in partes for x in p[3]], [x for p in partes for x in p[4]])
 
 
 def _revisar(s: Mapping[str, Any], v: Any, comp: Mapping[str, Any], ruta: str) -> Hallazgos:
@@ -71,7 +75,7 @@ def _revisar(s: Mapping[str, Any], v: Any, comp: Mapping[str, Any], ruta: str) -
             propio = ruta or "(cuerpo)"
             return min(ramas, key=lambda h: (any(r == propio for r, _ in h[2]), len(h[0]) + len(h[1]) + len(h[2])))
     if not _tipo_ok(s, v):
-        return [], [], [(ruta or "(cuerpo)", v)], []
+        return [], [], [(ruta or "(cuerpo)", v)], [], []
     if isinstance(v, Mapping):
         props, extra = s.get("properties", {}), s.get("additionalProperties")
         pre = f"{ruta}." if ruta else ""
@@ -80,6 +84,7 @@ def _revisar(s: Mapping[str, Any], v: Any, comp: Mapping[str, Any], ruta: str) -
             [pre + str(k) for k in v if k not in props] if props and not extra else [],
             [],
             [Asumido(campo=pre + k, valor=p["default"]) for k, p in props.items() if k not in v and p.get("default") is not None],
+            [pre + k for k, p in props.items() if v.get(k) is None and k not in s.get("required", []) and p.get("default") is None],
         )]
         partes += [_revisar(props[k], x, comp, pre + str(k)) for k, x in v.items() if k in props]
         if isinstance(extra, Mapping):
@@ -88,12 +93,12 @@ def _revisar(s: Mapping[str, Any], v: Any, comp: Mapping[str, Any], ruta: str) -
     if isinstance(v, (list, tuple)):
         prefijo = s.get("prefixItems", [])
         return _une([_revisar(prefijo[i] if i < len(prefijo) else s.get("items", {}), x, comp, f"{ruta}[{i}]") for i, x in enumerate(v)])
-    return [], [], [], []
+    return [], [], [], [], []
 
 
 def revisar_invocacion(esquema: Mapping[str, Any], argumentos: Any, componentes: Mapping[str, Any] | None = None) -> RevisionInvocacion:
     """¿Se puede llamar al motor con estos argumentos? `componentes` son los `components.schemas` del OpenAPI (o `$defs`)."""
-    faltan, sobran, tipo, asumidos = _revisar(esquema, argumentos, componentes or esquema.get("$defs", {}), "")
+    faltan, sobran, tipo, asumidos, _ = _revisar(esquema, argumentos, componentes or esquema.get("$defs", {}), "")
     estado = "RECHAZADA" if sobran or tipo else "FALTAN_DATOS" if faltan else "LISTA"
     return RevisionInvocacion(estado=estado, faltantes=faltan, desconocidos=sobran, tipo_invalido=[r for r, _ in tipo], asumidos=asumidos)
 

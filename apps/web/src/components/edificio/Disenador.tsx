@@ -9,6 +9,7 @@ import {
   MAX_PISOS, MAX_VANOS, PLANTILLAS, aEnlace, cantidadesCompletas, deEnlace, disenar, modeloDe, zonaSismica,
   type Diseno, type Piso, type Proyecto,
 } from "@/lib/edificio-api";
+import SupuestosDelMotor from "@/components/SupuestosDelMotor";
 import { descargarDxf, edificioDxf } from "@/lib/edificio-dxf";
 import { imprimir, memoriaHtml } from "@/lib/memoria-html";
 
@@ -341,6 +342,7 @@ export default function Disenador() {
                     ? "Cantidades de vigas y columnas, sin losas ni cimentación. El acero no incluye traslapos ni desarrollos: cuenta entre 5 y 15 % más."
                     : "Las cantidades aparecen cuando todas las vigas y columnas tienen un diseño que cumple."}
                 </p>
+                {actual && <div className="mt-4"><SupuestosDelMotor datos={actual.diseno} /></div>}
                 {avisos.length > 0 && (
                   <details className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
                     <summary className={clsx("cursor-pointer font-semibold", foco)}>Por revisar: {avisos.length} {avisos.length === 1 ? "advertencia" : "advertencias"} del motor</summary>

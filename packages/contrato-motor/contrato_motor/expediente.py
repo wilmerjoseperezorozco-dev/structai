@@ -18,6 +18,7 @@ from typing import Any, Callable, Literal, Mapping, Optional
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .compuerta import Asumido, revisar_invocacion
+from .supuestos import supuestos_de
 
 PROYECTO = "proyecto"
 SIN_UNIDAD = "-"          # adimensional o dato que no es un número (una clase de suelo, un municipio)
@@ -126,7 +127,7 @@ class Preparacion(_Fijo):
     usados: list[Dato]
     faltantes: list[Faltante]
     por_confirmar: list[Dato]
-    asumidos: list[Asumido] = Field(..., description="Lo que el motor supondría y nadie ha aceptado todavía")
+    asumidos: list[Asumido] = Field(..., description="Lo que el motor supondría o dejaría sin revisar y nadie ha aceptado todavía")
     problemas: list[str]
 
 
@@ -160,7 +161,7 @@ def preparar(h: Herramienta, exp: Expediente, esquema: Mapping[str, Any], compon
     if h.uno_de and not any(all(argumentos.get(f) is not None for f in g) for g in h.uno_de):
         faltan += [declarados[f].model_dump() for f in h.uno_de[0] if argumentos.get(f) is None]
     por_confirmar = [d for d in usados if not d.confirmado]
-    asumidos = [a for a in r.asumidos if a.campo not in acepta_asumidos]
+    asumidos = [a for a in supuestos_de(h.ruta, esquema, argumentos, componentes) if a.campo not in acepta_asumidos]
     estado = "RECHAZADA" if problemas else "FALTAN_DATOS" if faltan else "POR_CONFIRMAR" if por_confirmar or asumidos else "LISTA"
     return Preparacion(herramienta=h.nombre, estado=estado, argumentos=argumentos, usados=usados, faltantes=[Faltante(**f) for f in faltan],
                        por_confirmar=por_confirmar, asumidos=asumidos, problemas=problemas)
