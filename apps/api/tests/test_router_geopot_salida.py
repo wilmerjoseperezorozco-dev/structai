@@ -154,8 +154,23 @@ def test_todos_los_endpoints_de_geopot_tienen_esquema_de_salida():
     probadas = {f"/geopot/{r}" for r, *_ in CASOS} | {"/geopot/salud", "/geopot/sismica/resumen"}
     probadas |= {"/geopot/laboratorio/suelos/corte-directo", "/geopot/laboratorio/suelos/triaxial",
                  "/geopot/laboratorio/suelos/consolidacion",  # #447, su prueba propia
+                 "/geopot/tierras/estados-volumetricos",  # #1460, test_estados_volumetricos_igual_al_motor
                  "/geopot/espectro"}  # #135, test_espectro_igual_a_la_salida_del_motor
     assert {r.path for r in rutas} == probadas
+
+
+def test_estados_volumetricos_igual_al_motor(cliente):
+    """#1460: la respuesta es la del motor; una densidad imposible o un dato que falta dan 422."""
+    limiter.reset()
+    ruta = "/geopot/tierras/estados-volumetricos"
+    entrada = dict(volumen_m3=1000.0, estado="compactado", banco=dict(seca_gcm3=1.698), suelto=dict(seca_gcm3=1.233, humedad_pct=17.2),
+                   compactado_proctor=dict(densidad_seca_maxima_gcm3=1.794, ensayo="NORMAL", grado_compactacion_pct=95.0))
+    r = cliente.post(ruta, json=entrada)
+    assert r.status_code == 200, r.text
+    assert r.json() == mg.estados_volumetricos(mg.SolicitudEstadosVolumetricos(**entrada)).model_dump(mode="json")
+    imposible = cliente.post(ruta, json={**entrada, "gs": 2.7, "banco": dict(seca_gcm3=2.5, humedad_pct=20.0)})
+    assert imposible.status_code == 422 and "saturación" in imposible.json()["detail"]
+    assert cliente.post(ruta, json={**entrada, "suelto": None, "compactado_proctor": None}).status_code == 422
 
 
 def test_salud(cliente):

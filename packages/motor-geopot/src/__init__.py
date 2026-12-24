@@ -21,6 +21,8 @@ from .resistencia_corte import (  # noqa: F401  (#447)
 )
 from .schemas_salida import ResultadoCorteDirecto, ResultadoTriaxial, ResultadoConsolidacion  # noqa: F401
 from .consolidacion import SolicitudConsolidacion, consolidacion  # noqa: F401  (#447 F3)
+from .schemas_salida import ResultadoEstadosVolumetricos  # noqa: F401
+from .estados_volumetricos import SolicitudEstadosVolumetricos, estados_volumetricos  # noqa: F401  (#1460)
 
 
 def consultar_zona_sismica(req: ZonaSismicaRequest) -> dict:
@@ -129,4 +131,5 @@ __all__ = [
     "analizar_granulometria", "verificar_agregado_grueso", "verificar_agregado_fino", "disenar_mezcla_aci",
     "SolicitudCorteDirecto", "SolicitudTriaxial", "corte_directo", "triaxial",
     "ResultadoCorteDirecto", "ResultadoTriaxial", "SolicitudConsolidacion", "consolidacion", "ResultadoConsolidacion",
+    "SolicitudEstadosVolumetricos", "estados_volumetricos", "ResultadoEstadosVolumetricos",
 ]

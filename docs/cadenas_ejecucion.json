@@ -1,13 +1,13 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1087,
- "funciones": 5421,
+ "modulos": 1088,
+ "funciones": 5432,
  "resolucion": {
   "externo": 1500,
   "import": 547,
   "local": 849,
-  "por_nombre": 196
+  "por_nombre": 197
  },
  "cadenas": [
   {
@@ -8364,7 +8364,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/geopot.py:176",
+     "linea": "apps/api/routers/geopot.py:187",
      "norma": true
     }
    ]
@@ -8389,7 +8389,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/geopot.py:170",
+     "linea": "apps/api/routers/geopot.py:181",
      "norma": true
     }
    ]
@@ -8439,7 +8439,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/routers/geopot.py:183",
+     "linea": "apps/api/routers/geopot.py:194",
      "norma": true
     }
    ]
@@ -8666,6 +8666,31 @@
      ],
      "via": "por_nombre",
      "linea": "apps/api/routers/geopot.py:51",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /geopot/tierras/estados-volumetricos",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/geopot.py::endpoint_estados_volumetricos",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-geopot/src/estados_volumetricos.py::estados_volumetricos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "apps/api/routers/geopot.py:171",
      "norma": true
     }
    ]

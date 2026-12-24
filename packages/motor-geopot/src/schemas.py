@@ -101,7 +101,8 @@ class ProctorRequest(BaseModel):
     tipo: str = Field(default="MODIFICADO", description="ESTANDAR | MODIFICADO")
     puntos: list[tuple[float, float]] = Field(..., max_length=100, description="[(humedad_%, densidad_seca_g_cm3), ...], mínimo 3 puntos")
     densidad_campo_gcm3: Optional[float] = Field(None, description="Si se provee, verifica compactación de campo")
-    porcentaje_minimo: float = Field(95.0, ge=0, le=100, allow_inf_nan=False)
+    porcentaje_minimo: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False, description=(
+        "Grado de compactación que exige la especificación del proyecto (%). Sin él se informa el porcentaje, sin veredicto (#1460)"))
 
 
 class CBRRequest(BaseModel):

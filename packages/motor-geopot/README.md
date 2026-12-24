@@ -4,15 +4,15 @@
 
 ## GeoPot — laboratorio y sísmica
 
-Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo, triaxial UU/CU/CD (c, φ, su con su error estándar) y consolidación (Cc, Cr, σ'p, OCR, Cv), con los parámetros listos para geotecnia y pilotes, ensayos de concreto y agregados, y coeficientes sísmicos Aa, Av, Ae y Ad por municipio (NSR-10 Apéndice A-4).
+Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo, triaxial UU/CU/CD (c, φ, su con su error estándar) y consolidación (Cc, Cr, σ'p, OCR, Cv), con los parámetros listos para geotecnia y pilotes; volumen de tierra en banco, suelto y compactado por masa seca; ensayos de concreto y agregados, y coeficientes sísmicos Aa, Av, Ae y Ad por municipio (NSR-10 Apéndice A-4).
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título A, Apéndice A-4 (zonificación por municipio); ACI 318; NTC 174; ASTM / INV E |
-| Endpoints | 16 (16 con salida declarada) |
+| Endpoints | 17 (17 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 152 funciones en 12 archivos |
+| Pruebas del paquete | 167 funciones en 13 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -36,6 +36,7 @@ Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo, triaxial U
 | GET | `/geopot/salud` | — | SaludGeoPot | Salud |
 | POST | `/geopot/sismica` | ZonaSismicaRequest | SismicaMunicipio \| SismicaDepartamento | Zona sísmica NSR-10 por municipio (Apéndice A-4) |
 | GET | `/geopot/sismica/resumen` | — | ResumenZonasResponse | Resumen nacional de zonas sísmicas |
+| POST | `/geopot/tierras/estados-volumetricos` | SolicitudEstadosVolumetricos | ResultadoEstadosVolumetricos | Volumen en banco, suelto y compactado por masa seca, sin factores típicos (#1460) |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 
@@ -45,6 +46,7 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 - /geopot/sismica usa el Apéndice A-4 por municipio; con solo el departamento devuelve el rango y pide el municipio. Guamal sigue sin resolver (#189).
 - El contrato uniforme cubre /geopot/sismica; los ensayos de laboratorio devuelven su formato propio, salvo corte directo y triaxial, con salida totalmente tipada.
 - Corte directo y triaxial (#447): envolvente lineal en el rango ensayado, sin extrapolar; si c sale negativo se informa y se agrega el ajuste por el origen. Consolidación: σ'p por Casagrande sale en mediana 21 % por encima del quiebre de asíntotas en curvas redondeadas (criterio preregistrado NO PASA, 122/200); a los motores pasa el menor entre Casagrande y Pacheco Silva. Falta la prueba ciega de σ'p con curvas reales (src/consolidacion.py).
+- Estados volumétricos (#1460): exige densidades medidas o el Proctor y el grado de compactación del proyecto; no trae factores de esponjamiento típicos ni cuenta pérdidas, descapote o material no apto (src/estados_volumetricos.py).
 
 ### Cómo correr las pruebas
 

@@ -344,6 +344,10 @@
 "/geopot/sismica": [
   {"departamento": "Meta", "municipio": "Villavicencio"}
 ],
+"/geopot/tierras/estados-volumetricos": [
+  {"banco": {"desviacion_seca_gcm3": 0.05, "humedad_pct": 17.2, "seca_gcm3": 1.698}, "compactado_proctor": {"densidad_seca_maxima_gcm3": 1.794, "desviacion_grado_pct": 1.5, "desviacion_maxima_gcm3": 0.03, "ensayo": "NORMAL", "grado_compactacion_pct": 95.0}, "estado": "compactado", "gs": 2.7, "suelto": {"desviacion_seca_gcm3": 0.04, "humedad_pct": 17.2, "seca_gcm3": 1.233}, "volumen_m3": 1000.0},
+  {"banco": {"humeda_gcm3": 1.9, "humedad_pct": 20.0}, "estado": "banco", "suelto": {"seca_gcm3": 1.2}, "volumen_m3": 50.0}
+],
 "/geotecnia/asentamiento": [
   {"B_m": 2.0, "L_m": 3.0, "estratos": [{"cc": 0.3, "cr": 0.03, "cv_m2_dia": 0.002, "e0": 1.0, "espesor_m": 4.0, "hdr_m": 2.0, "sigma0_kpa": 100.0, "sigma_p_kpa": 100.0, "z_medio_m": 4.0}], "metodo": "boussinesq", "q_kpa": 150.0, "tipo_cimentacion": "aislada"},
   {"B_m": 2.0, "L_m": 3.0, "estratos": [{"cc": 0.3, "cr": 0.03, "cv_m2_dia": 0.002, "e0": 1.0, "espesor_m": 4.0, "hdr_m": 2.0, "sigma0_kpa": 100.0, "sigma_p_kpa": 130.0, "z_medio_m": 4.0}], "metodo": "boussinesq", "q_kpa": 150.0, "tipo_cimentacion": "aislada"}

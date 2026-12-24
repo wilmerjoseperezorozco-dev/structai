@@ -312,12 +312,16 @@ class EnsayoProctor:
                 "metodo": "Valor observado (numpy no disponible)"
             }
 
-    def verificar_compactacion(self, densidad_campo_gcm3: float, porcentaje_minimo: float = 95.0) -> dict:
+    def verificar_compactacion(self, densidad_campo_gcm3: float, porcentaje_minimo: Optional[float] = None) -> dict:
         opt = self.optimo
         if "error" in opt:
             return opt
         rdmax = opt["rdmax_gcm3"]
         pct = round(densidad_campo_gcm3 / rdmax * 100, 1)
+        if porcentaje_minimo is None:      # el porcentaje lo fija la especificación del proyecto, no el motor (#1460)
+            return {"densidad_campo_gcm3": densidad_campo_gcm3, "densidad_max_gcm3": rdmax, "compactacion_pct": pct,
+                    "minimo_requerido_pct": None, "cumple": None,
+                    "veredicto": "SIN EVALUAR — falta el porcentaje que exige la especificación del proyecto"}
         return {
             "densidad_campo_gcm3": densidad_campo_gcm3,
             "densidad_max_gcm3": rdmax,

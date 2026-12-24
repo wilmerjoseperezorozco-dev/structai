@@ -5882,6 +5882,91 @@
     "title": "Combinaciones",
     "type": "object"
    },
+   "CompactadoPorProctor": {
+    "additionalProperties": false,
+    "description": "Relleno especificado como porcentaje de la densidad seca máxima de un Proctor.",
+    "properties": {
+     "densidad_seca_maxima_gcm3": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 4.0,
+      "title": "Densidad Seca Maxima Gcm3",
+      "type": "number"
+     },
+     "desviacion_grado_pct": {
+      "anyOf": [
+       {
+        "maximum": 20.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Desviacion Grado Pct"
+     },
+     "desviacion_maxima_gcm3": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Desviacion Maxima Gcm3"
+     },
+     "ensayo": {
+      "description": "NORMAL: INV E-141; MODIFICADO: INV E-142",
+      "enum": [
+       "NORMAL",
+       "MODIFICADO"
+      ],
+      "title": "Ensayo",
+      "type": "string"
+     },
+     "grado_compactacion_pct": {
+      "description": "Grado de compactación que exige la especificación del proyecto",
+      "maximum": 115.0,
+      "minimum": 50.0,
+      "title": "Grado Compactacion Pct",
+      "type": "number"
+     },
+     "humedad_pct": {
+      "anyOf": [
+       {
+        "maximum": 500.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Humedad de colocación (%)",
+      "title": "Humedad Pct"
+     },
+     "sobretamanos": {
+      "default": "NO_DECLARADO",
+      "enum": [
+       "SIN_SOBRETAMANOS",
+       "CORREGIDO_INV_E_143",
+       "NO_DECLARADO"
+      ],
+      "title": "Sobretamanos",
+      "type": "string"
+     }
+    },
+    "required": [
+     "densidad_seca_maxima_gcm3",
+     "ensayo",
+     "grado_compactacion_pct"
+    ],
+    "title": "CompactadoPorProctor",
+    "type": "object"
+   },
    "ComponenteTarifa": {
     "properties": {
      "cargo_consumo_basico_m3": {
@@ -7795,6 +7880,70 @@
      "V_centro"
     ],
     "title": "DemandaVigas",
+    "type": "object"
+   },
+   "DensidadEstado": {
+    "additionalProperties": false,
+    "description": "Densidad de un estado: la seca, o la húmeda con su humedad.",
+    "properties": {
+     "desviacion_seca_gcm3": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Desviación estándar de la densidad seca (g/cm³)",
+      "title": "Desviacion Seca Gcm3"
+     },
+     "humeda_gcm3": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 5.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Densidad húmeda (g/cm³); exige la humedad",
+      "title": "Humeda Gcm3"
+     },
+     "humedad_pct": {
+      "anyOf": [
+       {
+        "maximum": 500.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Humedad gravimétrica (%); con ella se calcula la masa húmeda",
+      "title": "Humedad Pct"
+     },
+     "seca_gcm3": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 4.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Densidad seca (g/cm³)",
+      "title": "Seca Gcm3"
+     }
+    },
+    "title": "DensidadEstado",
     "type": "object"
    },
    "Deriva3D": {
@@ -11580,6 +11729,81 @@
      "anchos_efectivos"
     ],
     "title": "EstadoSeccion",
+    "type": "object"
+   },
+   "EstadoVolumetrico": {
+    "additionalProperties": false,
+    "properties": {
+     "densidad_seca_gcm3": {
+      "title": "Densidad Seca Gcm3",
+      "type": "number"
+     },
+     "estado": {
+      "enum": [
+       "banco",
+       "suelto",
+       "compactado"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "humedad_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Humedad Pct"
+     },
+     "masa_humeda_t": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Masa con agua (t); solo si se dio la humedad del estado",
+      "title": "Masa Humeda T"
+     },
+     "rango_80": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RangoVolumen"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Intervalo central del 80 %; exige las desviaciones estándar"
+     },
+     "saturacion_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Vacíos ocupados por agua (%); exige Gs y la humedad del estado",
+      "title": "Saturacion Pct"
+     },
+     "volumen_m3": {
+      "title": "Volumen M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "estado",
+     "volumen_m3",
+     "densidad_seca_gcm3"
+    ],
+    "title": "EstadoVolumetrico",
     "type": "object"
    },
    "EstadosCompresion": {
@@ -21571,11 +21795,18 @@
       "type": "string"
      },
      "porcentaje_minimo": {
-      "default": 95.0,
-      "maximum": 100.0,
-      "minimum": 0.0,
-      "title": "Porcentaje Minimo",
-      "type": "number"
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Grado de compactación que exige la especificación del proyecto (%). Sin él se informa el porcentaje, sin veredicto (#1460)",
+      "title": "Porcentaje Minimo"
      },
      "puntos": {
       "description": "[(humedad_%, densidad_seca_g_cm3), ...], mínimo 3 puntos",
@@ -22980,6 +23211,25 @@
      "motivo"
     ],
     "title": "RPisoDireccion",
+    "type": "object"
+   },
+   "RangoVolumen": {
+    "additionalProperties": false,
+    "properties": {
+     "maximo_m3": {
+      "title": "Maximo M3",
+      "type": "number"
+     },
+     "minimo_m3": {
+      "title": "Minimo M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "minimo_m3",
+     "maximo_m3"
+    ],
+    "title": "RangoVolumen",
     "type": "object"
    },
    "RazonesArrugamiento": {
@@ -28060,6 +28310,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoEspectro",
+    "type": "object"
+   },
+   "ResultadoEstadosVolumetricos": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorEstadosVolumetricos"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoEstadosVolumetricos",
     "type": "object"
    },
    "ResultadoEvaluacionExistente": {
@@ -39431,6 +39733,91 @@
     "title": "SolicitudEspectro",
     "type": "object"
    },
+   "SolicitudEstadosVolumetricos": {
+    "additionalProperties": false,
+    "properties": {
+     "banco": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DensidadEstado"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Suelo natural antes de excavar (INV E-161 o E-162)"
+     },
+     "compactado": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DensidadEstado"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Relleno medido en campo"
+     },
+     "compactado_proctor": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CompactadoPorProctor"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Relleno según la especificación"
+     },
+     "estado": {
+      "description": "Estado en que se midió el volumen",
+      "enum": [
+       "banco",
+       "suelto",
+       "compactado"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "gs": {
+      "anyOf": [
+       {
+        "maximum": 5.0,
+        "minimum": 2.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Gravedad específica de los sólidos: da el grado de saturación y descarta densidades imposibles",
+      "title": "Gs"
+     },
+     "suelto": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DensidadEstado"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Material excavado, en volqueta o acopio"
+     },
+     "volumen_m3": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000000.0,
+      "title": "Volumen M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "volumen_m3",
+     "estado"
+    ],
+    "title": "SolicitudEstadosVolumetricos",
+    "type": "object"
+   },
    "SolicitudEvaluacionExistente": {
     "additionalProperties": false,
     "properties": {
@@ -50743,6 +51130,87 @@
     "title": "ValorEspectro",
     "type": "object"
    },
+   "ValorEstadosVolumetricos": {
+    "additionalProperties": false,
+    "properties": {
+     "banco_por_m3_compactado": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "m³ en banco por cada m³ de relleno compactado",
+      "title": "Banco Por M3 Compactado"
+     },
+     "estado_medido": {
+      "enum": [
+       "banco",
+       "suelto",
+       "compactado"
+      ],
+      "title": "Estado Medido",
+      "type": "string"
+     },
+     "estados": {
+      "items": {
+       "$ref": "#/components/schemas/EstadoVolumetrico"
+      },
+      "title": "Estados",
+      "type": "array"
+     },
+     "estados_sin_densidad": {
+      "items": {
+       "enum": [
+        "banco",
+        "suelto",
+        "compactado"
+       ],
+       "type": "string"
+      },
+      "title": "Estados Sin Densidad",
+      "type": "array"
+     },
+     "expansion_banco_a_suelto_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Esponjamiento: aumento de volumen al excavar",
+      "title": "Expansion Banco A Suelto Pct"
+     },
+     "masa_seca_t": {
+      "title": "Masa Seca T",
+      "type": "number"
+     },
+     "suelto_por_m3_compactado": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "m³ sueltos por cada m³ de relleno compactado",
+      "title": "Suelto Por M3 Compactado"
+     }
+    },
+    "required": [
+     "estado_medido",
+     "masa_seca_t",
+     "estados",
+     "estados_sin_densidad"
+    ],
+    "title": "ValorEstadosVolumetricos",
+    "type": "object"
+   },
    "ValorEvaluacionExistente": {
     "additionalProperties": false,
     "properties": {
@@ -61792,6 +62260,47 @@
     ]
    }
   },
+  "/geopot/tierras/estados-volumetricos": {
+   "post": {
+    "operationId": "endpoint_estados_volumetricos_geopot_tierras_estados_volumetricos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEstadosVolumetricos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEstadosVolumetricos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Volumen en banco, suelto y compactado por masa seca, sin factores típicos (#1460)",
+    "tags": [
+     "GeoPot"
+    ]
+   }
+  },
   "/geotecnia/asentamiento": {
    "post": {
     "operationId": "endpoint_asentamiento_geotecnia_asentamiento_post",
@@ -69693,6 +70202,47 @@
      }
     },
     "summary": "Resumen nacional de zonas sísmicas",
+    "tags": [
+     "GeoPot"
+    ]
+   }
+  },
+  "/v1/geopot/tierras/estados-volumetricos": {
+   "post": {
+    "operationId": "endpoint_estados_volumetricos_v1_geopot_tierras_estados_volumetricos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEstadosVolumetricos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEstadosVolumetricos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Volumen en banco, suelto y compactado por masa seca, sin factores típicos (#1460)",
     "tags": [
      "GeoPot"
     ]
