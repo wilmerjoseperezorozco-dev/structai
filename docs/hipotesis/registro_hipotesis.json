@@ -2278,7 +2278,7 @@
    "destino": "ABIERTA",
    "motor": null,
    "regla": null,
-   "nota": "Trinquete R23."
+   "nota": "Medido antes de la corrección; los 108 esquemas se cerraron después (#1506, R23)."
   },
   {
    "id": "RVI-FZ3-1509",

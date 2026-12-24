@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class SnapshotInput(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     period: str = Field(..., description="Etiqueta del período, ej. 'Ene', 'Feb'")
     pv: float = Field(..., ge=0, description="Planned Value — valor planificado acumulado")
     ev: float = Field(..., ge=0, description="Earned Value — valor ganado acumulado")
@@ -25,7 +25,7 @@ class SnapshotInput(BaseModel):
 
 
 class ProjectInput(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id: str
     name: str
     project_type: str = ""
@@ -41,18 +41,19 @@ class ProjectInput(BaseModel):
 
 class SnapshotKPIRequest(BaseModel):
     """Cálculo de KPIs para un único snapshot, sin necesidad de historial completo."""
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     bac: float = Field(..., gt=0, description="Presupuesto al término (> 0)")
     snapshot: SnapshotInput
 
 
 class PortfolioRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     projects: list[ProjectInput] = Field(..., min_length=1, max_length=200)
 
 
 class ProjectSeriesRequest(BaseModel):
     """Serie histórica de una sola obra — usada por los endpoints de ML."""
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     project: ProjectInput
     n_ahead: int = Field(default=3, ge=0, le=120, description="Períodos a proyectar (forecast)")
     kpi: str = Field(default="cpi", description="cpi | spi | qpi | ppi — para anomalías")

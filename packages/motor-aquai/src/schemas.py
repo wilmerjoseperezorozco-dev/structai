@@ -58,6 +58,7 @@ class VariableHidro(str, Enum):
 
 class EntradaSinBooleanos(BaseModel):
     """Base de las solicitudes: rechaza `true`/`false` en un campo numérico; Pydantic los convierte en 1 y 0 (#1224)."""
+    model_config = ConfigDict(extra="forbid")
 
     @model_validator(mode="before")
     @classmethod

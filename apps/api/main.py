@@ -1107,6 +1107,7 @@ if ESTRUCTURAL_AVAILABLE:
 # ════════════════════════════════════════════════════════════════════════════════
 
 class AskRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     pregunta: str = Field(..., description="Pregunta en lenguaje natural del ingeniero civil")
     norma_hint: Optional[str] = Field(None, description="Filtro de norma explícito, ej: 'NTC 673'")
     top_k: int = Field(10, ge=1, le=20, description="Chunks a recuperar por norma")
@@ -1149,6 +1150,7 @@ class AskResponse(BaseModel):
 
 
 class ConsultarRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     pregunta: str = Field(..., description="Pregunta en lenguaje natural, de cualquier dominio de ingeniería")
     top_k: int = Field(10, ge=1, le=20, description="Chunks a recuperar")
 
@@ -1205,18 +1207,19 @@ class APUDesglose(BaseModel):
                           "apu_calculations.")
 
 class RefuerzoLongitudinalRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     numero_barras: int = Field(..., gt=0, description="Número de barras longitudinales")
     diametro_pulg: str = Field(..., description="Clave del diámetro: 3, 4, 5, 6, 7 u 8 (octavos de pulgada)")
 
 class EstribosRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     diametro_pulg: str = Field(..., description="Clave del diámetro del estribo")
     espaciamiento_m: float = Field(..., gt=0, description="Separación entre estribos (m)")
     gancho_desarrollo_m: float = Field(0.10, ge=0, description="Longitud extra por los 2 ganchos a 135°")
 
 class APUCantidadesRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     tipo: str = Field(..., description="'columna' o 'viga'")
     base_m: float = Field(..., gt=0, description="Base de la sección (m)")
@@ -1250,7 +1253,7 @@ class DetectResponse(BaseModel):
 
 
 class CargaInput(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     tipo: str = Field(..., description="'puntual' o 'distribuida_uniforme'")
     magnitud: float = Field(..., gt=0, description="N (puntual) o N/m (distribuida)")
     posicion: Optional[float] = Field(None, ge=0, le=1, description="Fracción 0..1 de la luz (solo puntual)")
@@ -1263,7 +1266,7 @@ class CargaInput(BaseModel):
 
 
 class DeformRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     clase: str = Field(..., description="Clase detectada por /detect: columna, viga, placa_aligerada, muro_bloque_15, muro_bloque_10, muro_concreto")
     cargas: list[CargaInput] = Field(..., min_length=1, max_length=100)
     longitud: Optional[float] = Field(None, gt=0, description="Luz/altura libre en metros (si no se envía, usa el valor típico de catálogo)")
@@ -2048,6 +2051,7 @@ def consultar_delegado(request: Request, req: ConsultarRequest):
 # dashboard agregado vive en /admin/feedback más abajo (solo lectura).
 
 class FeedbackRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     util: bool
     comentario: Optional[str] = Field(None, max_length=1000)
 
@@ -2769,7 +2773,7 @@ def amenaza_sismica_municipio(request: Request, municipio: str = Query(..., max_
 # otra vez antes de cualquier consulta externa y nunca la registra.
 
 class SitioRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     lat: float = Field(..., ge=-4.3, le=13.6, description="Latitud WGS84; se redondea a 0,01° (~1 km)")
     lon: float = Field(..., ge=-82.0, le=-66.8, description="Longitud WGS84; se redondea a 0,01° (~1 km)")
 

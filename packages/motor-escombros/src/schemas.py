@@ -17,7 +17,7 @@ AÑO_PROHIBICION_ASBESTO = 2021  # Ley 1968 de 2019: prohibición desde el 1 de 
 
 class CoeficienteTipologia(BaseModel):
     """Generación y composición de escombro por m² construido para una tipología."""
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     tipologia: str = Field(..., **_TEXTO)
     t_por_m2: float = Field(..., gt=0, le=5, description="Toneladas de escombro por m² construido demolido.")
@@ -36,7 +36,7 @@ class CoeficienteTipologia(BaseModel):
 
 
 class Edificacion(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id: str = Field(..., **_TEXTO)
     zona: str = Field(..., **_TEXTO)
     tipologia: str = Field(..., **_TEXTO)
@@ -48,7 +48,7 @@ class Edificacion(BaseModel):
 
 
 class Escombrera(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id: str = Field(..., **_TEXTO)
     x_km: float = Field(..., **_COORD)
     y_km: float = Field(..., **_COORD)
@@ -58,7 +58,7 @@ class Escombrera(BaseModel):
 
 class PlantaCandidata(BaseModel):
     """Sitio posible para una planta de trituración temporal."""
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     id: str = Field(..., **_TEXTO)
     x_km: float = Field(..., **_COORD)
@@ -73,7 +73,7 @@ class PlantaCandidata(BaseModel):
 
 
 class Costos(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     costo_transporte_tkm: float = Field(..., gt=0, le=1e5, description="COP por tonelada-km (p. ej. INVIAS T0100037).")
     factor_ruta: float = Field(..., ge=1, le=3, description="Distancia por vía / distancia en línea recta.")
     costo_demolicion_m2: float = Field(..., ge=0, le=1e8, description="Demolición convencional por m² construido.")
@@ -84,7 +84,7 @@ class Costos(BaseModel):
 
 
 class EscombrosRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     edificaciones: list[Edificacion] = Field(..., min_length=1, max_length=300)
     coeficientes: list[CoeficienteTipologia] = Field(..., min_length=1, max_length=20)
     escombreras: list[Escombrera] = Field(..., min_length=1, max_length=20)

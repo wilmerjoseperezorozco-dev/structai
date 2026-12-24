@@ -14,13 +14,14 @@ _DESC_EXCEPCION = "Estructura hasta de 3 pisos con muros de carga: exenta de los
 
 
 class ZonaSismicaRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     departamento: Optional[str] = Field(None, description="Departamento (o, por compatibilidad, el nombre de un municipio)")
     municipio: Optional[str] = Field(None, description="Municipio tal como aparece en el Apéndice A-4 (tildes opcionales)")
     codigo_dane: Optional[str] = Field(None, pattern=r"^\d{5}$", description="Código DANE de 5 dígitos del municipio")
 
 
 class CilindroInput(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id_cilindro: str
     edad_dias: int = Field(..., ge=1, le=3650, description="3, 7, 14 o 28 días")
     diametro_mm: float = Field(..., gt=0, le=1000, description="Diámetro del cilindro (mm)")
@@ -32,7 +33,7 @@ class CilindroInput(BaseModel):
 
 
 class SlumpInput(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id_muestra: str
     slump_mm: float
     temperatura_C: float
@@ -41,7 +42,7 @@ class SlumpInput(BaseModel):
 
 
 class ConcretoRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     fc_diseno_MPa: float = Field(..., gt=0, allow_inf_nan=False, description="f'c de diseño, MPa (> 0, finito; #710)")
     zona_sismica: str = Field(..., description="BAJA | INTERMEDIA | ALTA (obligatoria: NSR-10 A.2.3)")
     capacidad_disipacion: Optional[Literal["DMI", "DMO", "DES"]] = Field(None, description=_DESC_CAPACIDAD)
@@ -57,7 +58,7 @@ _POS = dict(gt=0, allow_inf_nan=False)
 
 
 class USCSRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     pasa_200_pct: float = Field(..., **_PCT, description="% que pasa el tamiz N.º 200")
     pasa_4_pct: float = Field(..., **_PCT, description="% que pasa el tamiz N.º 4 (≥ el del N.º 200)")
     d10: Optional[float] = Field(None, **_POS, description="mm; obligatorio si los finos son ≤ 12 %")
@@ -81,7 +82,7 @@ class USCSRequest(BaseModel):
 
 
 class AASHTORequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     ll: float = Field(..., ge=0, allow_inf_nan=False, description="Límite líquido (%)")
     ip: float = Field(..., ge=0, allow_inf_nan=False, description="Índice de plasticidad (%); 0 si es no plástico")
     pasa_200_pct: float = Field(..., **_PCT, description="% que pasa el tamiz N.º 200")
@@ -96,7 +97,7 @@ class AASHTORequest(BaseModel):
 
 
 class ProctorRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id_muestra: str
     tipo: str = Field(default="MODIFICADO", description="ESTANDAR | MODIFICADO")
     # Sin cotas, un punto de 1e308 daba 500 en el ajuste cuadrático
@@ -113,7 +114,7 @@ class ProctorRequest(BaseModel):
 
 
 class CBRRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id_muestra: str
     carga_254_kN: float = Field(..., gt=0, allow_inf_nan=False, description="Carga corregida a 2,54 mm [kN]")
     carga_508_kN: float = Field(..., gt=0, allow_inf_nan=False, description="Carga corregida a 5,08 mm [kN]")
@@ -127,13 +128,13 @@ class CBRRequest(BaseModel):
 
 
 class GranulometriaRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id_muestra: str
     tamices: list[tuple[Annotated[float, Field(gt=0, le=1000)], Annotated[float, Field(ge=0, le=100)]]] = Field(..., min_length=2, max_length=100, description="[(abertura_mm, %_que_pasa), ...]")
 
 
 class AgregadoGruesoRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id_muestra: str
     origen: str = Field(default="Triturado", description="Triturado | Rodado | Mixto")
     masa_sss_g: float
@@ -146,7 +147,7 @@ class AgregadoGruesoRequest(BaseModel):
 
 
 class AgregadoFinoRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id_muestra: str
     masa_sss_g: float
     masa_seca_g: float
@@ -157,7 +158,7 @@ class AgregadoFinoRequest(BaseModel):
 
 
 class MezclaACIRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     fc_MPa: float = Field(..., gt=0, allow_inf_nan=False, description="f'c especificado, MPa (> 0, finito; #710)")
     tamaño_max_agregado_mm: float = 19.0
     asentamiento_mm: float = 75.0
