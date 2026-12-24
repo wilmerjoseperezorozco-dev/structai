@@ -3,13 +3,14 @@ import { escaparHtml } from "@/lib/escapar-html";
 
 /** Resultado de un motor listo para leer: lo pinta `VistaInforme` y lo imprime `informeHtml`. */
 export interface Informe {
-  estado: "cumple" | "no_cumple" | "sin_verificar";
+  /** Ausente en los cálculos que no verifican nada, como una conversión de volumen. */
+  estado?: "cumple" | "no_cumple" | "sin_verificar";
   /** La respuesta en una línea: qué construir. */
   titular: string;
   /** Qué falta cuando el estado es «sin verificar». */
   falta?: string;
   cifras: { nombre: string; valor: string }[];
-  dibujo: ReactNode;
+  dibujo?: ReactNode;
   verificaciones: FilaVerificacion[];
   tablas: { titulo: string; cabeza: string[]; filas: string[][] }[];
   advertencias: string[];
@@ -65,7 +66,7 @@ export function informeHtml(titulo: string, proyecto: string, datos: { etiqueta:
     <h1>${esc(titulo)}</h1><p><b>${esc(proyecto)}</b></p>
     <p>Generada por StructAI el ${esc(new Date().toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "long", timeStyle: "short" })).replace(/\.$/, "")}.</p>
     <div class="aviso">${esc(i.aviso)}</div>
-    <h2>Resultado</h2><p class="titular">${esc(i.titular)}</p><p><b>${esc(ESTADO[i.estado])}.</b> ${esc(i.falta ?? "")}</p>${svg}
+    <h2>Resultado</h2><p class="titular">${esc(i.titular)}</p>${i.estado ? `<p><b>${esc(ESTADO[i.estado])}.</b> ${esc(i.falta ?? "")}</p>` : ""}${svg}
     ${tabla(["Dato", "Valor"], i.cifras.map((c) => [c.nombre, c.valor]))}
     <h2>Datos de entrada</h2>${tabla(["Dato", "Valor"], datos.map((d) => [d.etiqueta, d.valor]))}
     ${i.verificaciones.length ? `<h2>Verificaciones</h2>${tabla(["Verificación", "Valor", "Límite", "Norma", "Cumple"], i.verificaciones.map((v) => [v.nombre, v.valor, v.limite, v.norma, v.cumple ? "Sí" : "NO"]))}` : ""}

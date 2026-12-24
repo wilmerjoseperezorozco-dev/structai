@@ -1,0 +1,74 @@
+{
+  "entrada": {
+    "volumen_m3": 1000,
+    "estado": "compactado",
+    "banco": {
+      "seca_gcm3": 1.698
+    },
+    "suelto": {
+      "seca_gcm3": 1.233,
+      "humedad_pct": 17.2
+    },
+    "compactado_proctor": {
+      "densidad_seca_maxima_gcm3": 1.794,
+      "ensayo": "MODIFICADO",
+      "grado_compactacion_pct": 95
+    }
+  },
+  "salida": {
+    "valor": {
+      "estado_medido": "compactado",
+      "masa_seca_t": 1704.3000000000002,
+      "estados": [
+        {
+          "estado": "banco",
+          "volumen_m3": 1003.7102473498235,
+          "densidad_seca_gcm3": 1.698,
+          "humedad_pct": null,
+          "masa_humeda_t": null,
+          "saturacion_pct": null,
+          "rango_80": null
+        },
+        {
+          "estado": "suelto",
+          "volumen_m3": 1382.2384428223845,
+          "densidad_seca_gcm3": 1.233,
+          "humedad_pct": 17.2,
+          "masa_humeda_t": 1997.4396000000002,
+          "saturacion_pct": null,
+          "rango_80": null
+        },
+        {
+          "estado": "compactado",
+          "volumen_m3": 1000.0,
+          "densidad_seca_gcm3": 1.7043000000000001,
+          "humedad_pct": null,
+          "masa_humeda_t": null,
+          "saturacion_pct": null,
+          "rango_80": null
+        }
+      ],
+      "estados_sin_densidad": [],
+      "expansion_banco_a_suelto_pct": 37.712895377128945,
+      "banco_por_m3_compactado": 1.0037102473498234,
+      "suelto_por_m3_compactado": 1.3822384428223844
+    },
+    "unidad_si": "m³",
+    "ecuacion": "V_destino = V_origen·γd_origen/γd_destino; γd = γ/(1 + w); γd_compactado = GC·γd_máx; S = w·Gs/(Gs·ρw/γd − 1)",
+    "referencia_normativa": "Conservación de la masa seca; ensayos INV E-141, E-142, E-143, E-161 y E-162 (2012)",
+    "supuestos": [
+      "la masa seca no cambia entre estados: sin pérdidas ni mezcla con otro material",
+      "las densidades representan todo el volumen indicado",
+      "relleno al 95 % del Proctor modificado (INV E-142)"
+    ],
+    "en_borde_dominio": false,
+    "aviso_responsabilidad_profesional": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+    "advertencias": [
+      "Sin la desviación estándar de las densidades no se da un rango: el volumen es un valor puntual.",
+      "La masa húmeda, que es la que carga la volqueta, solo se calcula en los estados con humedad.",
+      "Sin Gs no se comprobó que las densidades queden por debajo de la saturación completa.",
+      "No se declaró si el material tiene sobretamaños: si los tiene, el Proctor necesita la corrección INV E-143.",
+      "No incluye pérdidas, descapote, material no apto ni asentamiento del relleno."
+    ]
+  }
+}

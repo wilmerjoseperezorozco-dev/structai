@@ -40,15 +40,17 @@ export default function VistaInforme({ informe: i, titulo, proyecto, datos }: {
   datos: { etiqueta: string; valor: string }[];
 }) {
   const dibujo = useRef<HTMLDivElement>(null);
-  const Icono = ICONO[i.estado];
+  const Icono = i.estado && ICONO[i.estado];
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-display text-2xl font-semibold leading-tight text-navy-900">{i.titular}</p>
-          <p className={clsx("mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm font-medium", TONO[i.estado])}>
-            <Icono size={15} aria-hidden /> {ESTADO[i.estado]}
-          </p>
+          {i.estado && Icono && (
+            <p className={clsx("mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm font-medium", TONO[i.estado])}>
+              <Icono size={15} aria-hidden /> {ESTADO[i.estado]}
+            </p>
+          )}
           {i.falta && <p className="mt-1.5 text-sm text-concrete-300">{i.falta}</p>}
         </div>
         <button
@@ -60,7 +62,7 @@ export default function VistaInforme({ informe: i, titulo, proyecto, datos }: {
         </button>
       </div>
 
-      <div ref={dibujo} className="rounded-xl border border-concrete-700 bg-concrete-800 p-3">{i.dibujo}</div>
+      {i.dibujo && <div ref={dibujo} className="rounded-xl border border-concrete-700 bg-concrete-800 p-3">{i.dibujo}</div>}
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
         {i.cifras.map((c) => (
