@@ -182,3 +182,9 @@ Se publican en `packages/contrato-motor/contrato_motor/reglas_abstencion.json` y
 | `AB-DVT-AV2-631` | ADVERTIR | tema ∈ {modelo_territorial_capas} | Antes de agregar una capa a un modelo territorial, identifique qué mecanismo físico nuevo representa: en la región Andina, F_torr no agregó información sobre la pendiente municipal para crecientes súbitas porque mide el mismo mecanismo (teoría A-v2, forma débil, una región). |
 | `AB-RVI-TEORIA-E-642` | ADVERTIR | tema ∈ {diafragma_rigido_r_piso}; planta ∈ {regular} | R_piso es un tamizaje en plantas regulares (teoría E, AUC 0,951 en edificios simulados nuevos): orienta cuándo modelar el diafragma semirrígido, pero no reemplaza la verificación de NSR-10 A.3.6.7.2 (a); entre 1 de cada 8 y 1 de cada 4 casos con error ≥ 5 % quedan bajo el umbral (E1 y control de E4). |
 | `AB-RVI-TEORIA-E3-642` | ABSTENERSE | tema ∈ {diafragma_rigido_r_piso}; planta ∈ {irregular} | En plantas con irregularidades de la Tabla A.3-6 no doy R_piso: en la prueba E3 (512 edificios) no discriminó el error del diafragma rígido (AUC 0,571, #644). Modele el diafragma semirrígido y aplique A.3.6.7.2 (a). |
+
+## Informes sin hipótesis propia
+
+| Archivo | Motivo |
+|---|---|
+| scripts/evaluacion/indice_local/resultados/RESULTADOS_FASE2.md | Evaluación de infraestructura del RAG (#236): índice local frente a RPC con regla de decisión preregistrada en docs/evaluacion/PREREGISTRO_INDICE_LOCAL.md; no es una hipótesis RVI ni DVT. |
