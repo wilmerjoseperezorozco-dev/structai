@@ -2788,6 +2788,10 @@ def _ficha_sitio_o_error(**kwargs):
         ficha = sitio_territorial.ficha_sitio(_uso_sb, **kwargs)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+    if ficha.get("municipio") is None and ficha["estado_fuentes"].get("sgc_municipio") == sitio_territorial.ERROR:
+        raise HTTPException(status_code=503, detail="No se pudo consultar el mapa de municipios del SGC. Intente de nuevo o escoja el municipio")
+    if ficha.get("municipios_candidatos"):          # la celda toca varios municipios (#1102): escoge el usuario
+        return ficha
     if ficha.get("municipio") is None or (ficha.get("punto") is None and ficha.get("sismo_nsr10") is None):
         raise HTTPException(status_code=404, detail="No se encontró un municipio de Colombia para esa ubicación o código")
     return ficha

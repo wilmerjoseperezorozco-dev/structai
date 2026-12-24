@@ -1,8 +1,8 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1111,
- "funciones": 5567,
+ "modulos": 1112,
+ "funciones": 5570,
  "resolucion": {
   "externo": 1515,
   "import": 550,
@@ -5779,7 +5779,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2889",
+     "linea": "apps/api/main.py:2893",
      "norma": false
     },
     {
@@ -5789,7 +5789,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2893",
+     "linea": "apps/api/main.py:2897",
      "norma": false
     },
     {
@@ -5799,7 +5799,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2902",
+     "linea": "apps/api/main.py:2906",
      "norma": false
     },
     {
@@ -5809,7 +5809,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2903",
+     "linea": "apps/api/main.py:2907",
      "norma": false
     }
    ]
@@ -6028,7 +6028,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2861",
+     "linea": "apps/api/main.py:2865",
      "norma": false
     },
     {
@@ -6038,7 +6038,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2864",
+     "linea": "apps/api/main.py:2868",
      "norma": false
     }
    ]
@@ -6281,7 +6281,7 @@
       "bd"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2830",
+     "linea": "apps/api/main.py:2834",
      "norma": false
     }
    ]

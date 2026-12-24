@@ -3,7 +3,7 @@ Ficha territorial de un sitio de Colombia y pre-diseño de la exploración geot�
 
 Dada una coordenada (por ejemplo, el GPS del celular) o un código DIVIPOLA, encadena datos que StructAI ya tiene:
 
-  1. Coordenada → municipio: consulta de punto en polígono al MapServer del SGC «Municipios_Amenaza_NR10»
+  1. Coordenada → municipio: consulta de la celda de 0,01° al MapServer del SGC «Municipios_Amenaza_NR10»
      (devuelve código DIVIPOLA, Aa, Av y zona). Verificado en vivo el 2026-11-18 con un punto de Bogotá → 11001.
   2. Cruce por código DIVIPOLA en Supabase (1.088 municipios coinciden en las cuatro tablas):
        nsr10_apendice_a4_municipios   Aa, Av, Ae, Ad oficiales (NSR-10 Apéndice A-4)
@@ -11,16 +11,17 @@ Dada una coordenada (por ejemplo, el GPS del celular) o un código DIVIPOLA, enc
        ungrd_emergencias              eventos 2019–2024 y daños (viviendas, vías, puentes)
        sisben_vulnerabilidad_...      porcentaje de viviendas con material vulnerable
   3. Proximidad: estación IDEAM de caudal más cercana y movimientos en masa del SGC (SIMMA) a 15 km.
-  4. Microzonificación (Bogotá, Cali, Pereira): las zonas del municipio con el método de cimentación que aplicaría.
-     Ubicar el punto dentro de una zona requiere los polígonos, que aún no están cargados (próximamente).
+  4. Microzonificación (Bogotá, Cali, Pereira): las zonas del municipio, sin decir cuál es la del predio ni qué cimentación
+     lleva (#1132): eso requiere los polígonos, que no están cargados, y el estudio de suelos.
 
 Salida orientativa: NO reemplaza el estudio geotécnico (NSR-10 Título H). Sin sondeo no hay N ni Su.
 
 Privacidad (Ley 1581): la coordenada se redondea a 0,01° (~1 km) antes de cualquier consulta externa y no se registra
 en logs; la ficha solo devuelve la coordenada redondeada.
 
-Ninguna función lanza por fallas de red o de datos: cada fuente que falla queda como `None` y se lista en
-`fuentes_no_disponibles`, igual que el contrato de sgc_amenaza_sismica.py.
+Ninguna función lanza por fallas de red o de datos. `estado_fuentes` dice qué pasó con cada fuente (#1156): con_datos,
+sin_registros (se consultó y no hay), fuera_de_cobertura, parcial (se cortó por tamaño), ambiguo o error. Solo las que
+dieron error salen en `fuentes_no_disponibles`: «no hay registros» no es «no se pudo consultar».
 """
 from __future__ import annotations
 
@@ -44,6 +45,8 @@ LAT_MIN, LAT_MAX, LON_MIN, LON_MAX = -4.3, 13.6, -82.0, -66.8
 RADIO_IDEAM_GRADOS = 0.5
 _PAGINA = 1000
 _MAX_FILAS_IGAC = 10_000
+CON_DATOS, SIN_REGISTROS, FUERA_DE_COBERTURA = "con_datos", "sin_registros", "fuera_de_cobertura"
+PARCIAL, AMBIGUO, ERROR = "parcial", "ambiguo", "error"
 
 CIUDADES_MICROZONIFICACION = {"11001": "Bogotá, D.C.", "76001": "Santiago de Cali", "66001": "Pereira"}
 
@@ -66,28 +69,36 @@ def redondear(lat: float, lon: float) -> tuple[float, float]:
     return round(lat, DECIMALES_PRIVACIDAD), round(lon, DECIMALES_PRIVACIDAD)
 
 
-def municipio_por_coordenada(lat: float, lon: float, *, http_get: Callable = httpx.get) -> Optional[dict]:
-    """Punto en polígono contra el SGC. Recibe la coordenada ya redondeada. None si no hay municipio o falla el servicio."""
+def municipios_en_celda(lat: float, lon: float, *, http_get: Callable = httpx.get) -> Optional[list[dict]]:
+    """Todos los municipios que toca la celda de 0,01° de la coordenada redondeada. `None` si el servicio falla; `[]` si no hay.
+
+    Se consulta la celda y no el punto (#1102): el redondeo mueve el predio hasta 0,005° por eje y cerca de un límite
+    el punto redondeado puede caer en el municipio vecino. Si la celda toca varios, escoge el usuario.
+    """
+    m = 0.5 * 10 ** -DECIMALES_PRIVACIDAD
     try:
         r = http_get(SGC_MUNICIPIOS_URL, params={
-            "geometry": f"{lon},{lat}", "geometryType": "esriGeometryPoint", "inSR": "4326",
-            "spatialRel": "esriSpatialRelIntersects", "returnGeometry": "false", "f": "json",
+            "geometry": f"{lon - m:.3f},{lat - m:.3f},{lon + m:.3f},{lat + m:.3f}", "geometryType": "esriGeometryEnvelope",
+            "inSR": "4326", "spatialRel": "esriSpatialRelIntersects", "returnGeometry": "false", "f": "json",
             "outFields": "NOMBRE_MUNICIPIO,NOMBRE_DEPARTAMENTO,CÓDIGO_MUNICIPIO,AA,AV,ZONA_AMENAZA_SÍSMICA,LATITUD,LONGITUD",
         }, timeout=8.0)
         r.raise_for_status()
         datos = r.json()
-        feats = datos.get("features") or []
-        if "error" in datos or not feats:
-            return None
-        a = feats[0].get("attributes", {})
-        codigo = str(a.get("CÓDIGO_MUNICIPIO") or "").strip().zfill(5)
-        if not codigo.strip("0"):
-            return None
-        return {"codigo_municipio": codigo, "municipio": a.get("NOMBRE_MUNICIPIO"),
+        if "error" in datos:
+            raise ValueError("el servicio respondió con error")
+        hallados: dict[str, dict] = {}
+        for f in datos.get("features") or []:
+            a = f.get("attributes", {})
+            codigo = str(a.get("CÓDIGO_MUNICIPIO") or "").strip().zfill(5)
+            if not codigo.strip("0") or codigo in hallados:
+                continue
+            hallados[codigo] = {
+                "codigo_municipio": codigo, "municipio": a.get("NOMBRE_MUNICIPIO"),
                 "departamento": a.get("NOMBRE_DEPARTAMENTO"), "aa_sgc": a.get("AA"), "av_sgc": a.get("AV"),
                 "zona_amenaza_sgc": a.get("ZONA_AMENAZA_SÍSMICA"),
                 "centroide": ({"lat": a["LATITUD"], "lon": a["LONGITUD"]}
                               if a.get("LATITUD") is not None and a.get("LONGITUD") is not None else None)}
+        return [hallados[c] for c in sorted(hallados)]
     except Exception as e:  # noqa: BLE001 -- contrato: nunca lanza
         log.warning("SGC municipios: servicio no disponible (%s)", type(e).__name__)
         return None
@@ -126,7 +137,7 @@ def suelos_igac(sb, codigo: str) -> Optional[dict]:
         return {k: round(v / total, 3) for k, v in sorted(acc.items(), key=lambda kv: -kv[1])}
 
     drenaje, inund = reparto("drenaje"), reparto("inund")
-    return {"area_ha": round(total), "unidades": len(filas), "textura": reparto("textura"), "drenaje": drenaje,
+    return {"area_ha": round(total), "unidades": len(filas), "truncado": len(filas) >= _MAX_FILAS_IGAC, "textura": reparto("textura"), "drenaje": drenaje,
             "inundabilidad": inund,
             "fraccion_drenaje_deficiente": round(sum(v for k, v in drenaje.items() if k in DRENAJE_DEFICIENTE), 3),
             "fraccion_inundacion_prolongada": round(sum(v for k, v in inund.items() if k in INUNDACION_PROLONGADA), 3),
@@ -172,30 +183,14 @@ def estacion_ideam_cercana(sb, lat: float, lon: float) -> Optional[dict]:
     filas = (sb.table("ideam_estaciones_caudal").select("codigo,nombre,corriente,municipio,estado,latitud,longitud")
              .gte("latitud", lat - r).lte("latitud", lat + r).gte("longitud", lon - r).lte("longitud", lon + r)
              .limit(_PAGINA).execute().data or [])
+    truncado = len(filas) >= _PAGINA
     filas = [f for f in filas if f.get("latitud") is not None and f.get("longitud") is not None]
     if not filas:
         return None
     mejor = min(filas, key=lambda f: distancia_km(lat, lon, f["latitud"], f["longitud"]))
     return {"codigo": mejor["codigo"], "nombre": mejor["nombre"], "corriente": mejor.get("corriente"),
-            "estado": mejor.get("estado"), "distancia_km": round(distancia_km(lat, lon, mejor["latitud"],
+            "estado": mejor.get("estado"), "truncado": truncado, "distancia_km": round(distancia_km(lat, lon, mejor["latitud"],
                                                                                 mejor["longitud"]), 1)}
-
-
-def metodo_por_zona(descripcion: str) -> str:
-    """Método de cimentación profunda que aplicaría según la descripción geológica de la zona (orientativo)."""
-    d = (descripcion or "").lower()
-    if any(k in d for k in ("roca", "cerros")):
-        return "Roca o suelo residual somero: cimentación en roca (NSR-10 H.4.7-4), próximamente en motor-pilotes."
-    if any(k in d for k in ("piedemonte", "coluvial", "bloques", "cantos", "grava", "torrencial")):
-        return ("Gravas con bloques: SPT poco confiable (rechazo); β de grava si N60 ≤ 50, geomaterial intermedio "
-                "próximamente. Pedir exploración con perforación rotativa.")
-    if "lacustre" in d or ("arcilla" in d and "aluvial" not in d):
-        return ("Arcilla blanda: método α de la NSR-10 (validado conservador, λ = 1,48). Pedir ensayos de Su por "
-                "estrato y evaluar fricción negativa y asentamientos.")
-    if any(k in d for k in ("aluvial", "arena", "abanico", "llanura", "licuación")):
-        return ("Perfil aluvial, probablemente mixto arcilla + arena: perfil mixto del motor (SPT del CCP-14 en arena; "
-                "λ = 0,96 con 14 % de pruebas bajo la admisible). Pedir SPT con medición de energía y evaluar licuación.")
-    return "Según exploración: la descripción de la zona no permite anticipar el método."
 
 
 def microzonificacion(sb, codigo: str) -> Optional[dict]:
@@ -205,11 +200,10 @@ def microzonificacion(sb, codigo: str) -> Optional[dict]:
     filas = _filas(sb, "microzonificacion_sismica_local", "zona,descripcion_zona,fa_diseno,fv_diseno,fuente",
                    "ciudad", ciudad, 200)
     return {"ciudad": ciudad,
-            "nota": "Sin polígonos cargados todavía: se listan todas las zonas; ubicar el punto en una zona está "
-                    "próximamente.",
+            "nota": "Se listan todas las zonas de la ciudad. No se sabe en cuál está el predio: consúltelo en el mapa "
+                    "oficial de microzonificación.",
             "zonas": [{"zona": f["zona"], "descripcion": f.get("descripcion_zona"), "fa": f.get("fa_diseno"),
-                       "fv": f.get("fv_diseno"), "metodo_cimentacion_orientativo": metodo_por_zona(
-                           f.get("descripcion_zona") or "")} for f in filas]}
+                       "fv": f.get("fv_diseno")} for f in filas]}
 
 
 # ── 3b. indicador hídrico (H3/H5, #273) ───────────────────────────────────────────────────────────────────────────
@@ -295,18 +289,27 @@ def ficha_sitio(sb, *, lat: Optional[float] = None, lon: Optional[float] = None,
         raise ValueError("Envíe lat y lon juntos")
     if lat is None and not codigo_municipio:
         raise ValueError("Envíe lat/lon o codigo_municipio")
-    no_disponibles: list[str] = []
+    estados: dict[str, str] = {}
     punto = None
     municipio = None
     if lat is not None:
         lat_r, lon_r = redondear(lat, lon)
         punto = {"lat": lat_r, "lon": lon_r, "precision": "0,01° (~1 km), redondeada por privacidad"}
-        municipio = municipio_por_coordenada(lat_r, lon_r, http_get=http_get)
-        if municipio is None:
-            no_disponibles.append("sgc_municipio")
-            if not codigo_municipio:
-                return {"punto": punto, "municipio": None, "fuentes_no_disponibles": no_disponibles,
-                        "recomendaciones": [], "aviso": _AVISO}
+        hallados = municipios_en_celda(lat_r, lon_r, http_get=http_get)
+        pedido = str(codigo_municipio).strip().zfill(5) if codigo_municipio else None
+        if hallados and pedido:
+            municipio = next((m for m in hallados if m["codigo_municipio"] == pedido), None)
+            if municipio is None:
+                raise ValueError("El municipio indicado no contiene la ubicación")
+        elif hallados and len(hallados) == 1:
+            municipio = hallados[0]
+        estados["sgc_municipio"] = (ERROR if hallados is None else SIN_REGISTROS if not hallados
+                                    else CON_DATOS if municipio else AMBIGUO)
+        if municipio is None and not (hallados is None and pedido):
+            candidatos = [{k: m[k] for k in ("codigo_municipio", "municipio", "departamento")} for m in hallados or []]
+            return {"punto": punto, "municipio": None, "municipios_candidatos": candidatos, "estado_fuentes": estados,
+                    "fuentes_no_disponibles": [k for k, v in estados.items() if v == ERROR], "recomendaciones": [],
+                    "aviso": _AVISO}
         codigo_municipio = (municipio or {}).get("codigo_municipio") or codigo_municipio
     codigo = str(codigo_municipio).strip().zfill(5)
     if not (codigo.isdigit() and len(codigo) == 5):
@@ -314,14 +317,14 @@ def ficha_sitio(sb, *, lat: Optional[float] = None, lon: Optional[float] = None,
 
     ficha: dict[str, Any] = {"punto": punto, "municipio": municipio or {"codigo_municipio": codigo}}
 
-    def _fuente(nombre: str, fn: Callable, *args):
+    def _fuente(nombre: str, fn: Callable, *args, vacio: str = SIN_REGISTROS):
+        """Consulta una fuente y anota qué pasó. `vacio`: qué significa que la función devuelva None."""
         try:
             v = fn(*args)
+            estados[nombre] = vacio if v is None else PARCIAL if v.get("truncado") else CON_DATOS
         except Exception as e:  # noqa: BLE001 -- contrato: una fuente caída no tumba la ficha
             log.warning("sitio: fuente %s no disponible (%s)", nombre, type(e).__name__)
-            v = None
-        if v is None:
-            no_disponibles.append(nombre)
+            v, estados[nombre] = None, ERROR
         ficha[nombre] = v
 
     _fuente("sismo_nsr10", sismo_nsr10, sb, codigo)
@@ -331,12 +334,9 @@ def ficha_sitio(sb, *, lat: Optional[float] = None, lon: Optional[float] = None,
     _fuente("suelos_igac", suelos_igac, sb, codigo)
     _fuente("emergencias_ungrd", emergencias_ungrd, sb, codigo)
     _fuente("vulnerabilidad_sisben", vulnerabilidad_sisben, sb, codigo)
-    _fuente("microzonificacion", microzonificacion, sb, codigo)
-    _fuente("indicador_hidrico", indicador_hidrico, codigo)
-    if ficha["microzonificacion"] is None and codigo not in CIUDADES_MICROZONIFICACION:
-        no_disponibles.remove("microzonificacion")          # no es una falla: el municipio no tiene estudio cargado
-    if ficha["indicador_hidrico"] is None and "indicador_hidrico" in no_disponibles and RUTA_INDICE_HIDRICO.exists():
-        no_disponibles.remove("indicador_hidrico")          # fuera de la cobertura del panel (21 departamentos)
+    _fuente("microzonificacion", microzonificacion, sb, codigo, vacio=FUERA_DE_COBERTURA)
+    _fuente("indicador_hidrico", indicador_hidrico, codigo, vacio=FUERA_DE_COBERTURA)
+    if estados["indicador_hidrico"] == FUERA_DE_COBERTURA:
         ficha["indicador_hidrico"] = {"nivel": "sin_dato", "cobertura": _indice_hidrico()["cobertura"]}
     ref = punto or (municipio or {}).get("centroide")
     if ref:
@@ -344,8 +344,9 @@ def ficha_sitio(sb, *, lat: Optional[float] = None, lon: Optional[float] = None,
         if simma is None:
             import sgc_movimientos_masa
             simma = sgc_movimientos_masa.consultar_movimientos_cercanos
-        _fuente("movimientos_masa", simma, ref["lat"], ref["lon"])
-    ficha["fuentes_no_disponibles"] = no_disponibles
+        _fuente("movimientos_masa", simma, ref["lat"], ref["lon"], vacio=ERROR)   # esa consulta devuelve None solo si falla
+    ficha["estado_fuentes"] = estados
+    ficha["fuentes_no_disponibles"] = [k for k, v in estados.items() if v == ERROR]
     ficha["recomendaciones"] = recomendaciones(ficha)
     ficha["aviso"] = _AVISO
     return ficha
