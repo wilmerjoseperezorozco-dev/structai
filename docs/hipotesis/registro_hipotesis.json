@@ -1659,6 +1659,38 @@
    "regla": null,
    "nota": ""
   },
+ {
+   "id": "RVI-PIL-BRASIL",
+   "titulo": "motor-pilotes frente a 168 pruebas de carga de Brasil (SPT)",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 118,
+   "fuentes": [
+    "packages/motor-pilotes/validacion/RESULTADOS_BRASIL_2022.md"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "Conservador en el centro (1,72), pero depende de la penetración en la capa de punta, que la base no trae",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+ {
+   "id": "RVI-GEO-ARCILLAS-NC",
+   "titulo": "Costo de suponer normalmente consolidada una arcilla (2.138 registros)",
+   "ciclo": "RVI",
+   "dominio": "geotecnia",
+   "issue": 136,
+   "fuentes": [
+    "packages/motor-geotecnia/validacion/RESULTADOS_ARCILLAS_2026.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Con 50 kPa el asentamiento sale 4,5 a 8 veces mayor en la mediana; no calibra el motor",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": "El tope de 5 o 10 veces sale de la razón Cr/Cc supuesta"
+  },
   {
    "id": "RVI-PIL-ELDORADO",
    "titulo": "Prueba de realidad de pilotes en El Dorado, Bogotá",
