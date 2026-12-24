@@ -2225,6 +2225,78 @@
    "motor": null,
    "regla": null,
    "nota": "No atribuye el aumento a Caregato. Ayapel también subió (+13,5), sin efecto en el veredicto."
+  },
+  {
+   "id": "DVT-EN25-1496",
+   "titulo": "Más del 10 % de las estaciones activas y evaluables publica el caudal con una curva sin cambio detectable en 10 años o más",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1496,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CURVAS_VENCIDAS.md",
+    "docs/investigacion/PREREGISTRO_CURVAS_VENCIDAS_2026-12.md",
+    "scripts/hidro/curvas_sin_renovar.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "18 de 64 (28 %) [19 %; 40 %]; unas 56 estaciones del país [36; 87]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Curva antigua no es caudal falso. 57 de 121 activas no se pudieron evaluar. Función: contrato_motor.curva_gasto."
+  },
+  {
+   "id": "RVI-FZ1-1507",
+   "titulo": "Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx",
+   "ciclo": "RVI",
+   "dominio": "plataforma",
+   "issue": 1507,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md",
+    "docs/investigacion/PREREGISTRO_FUZZING_CONTRATOS_2026-12.md",
+    "scripts/evaluacion/fuzzing_contratos.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "585 campos de 110 rutas aceptan true como número; un error 500 corregido; 0 fallos con datos faltantes o no finitos",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Un campo dañado a la vez, desde solicitudes válidas grabadas."
+  },
+  {
+   "id": "RVI-FZ2-1506",
+   "titulo": "Ningún endpoint de cálculo ignora en silencio un campo desconocido",
+   "ciclo": "RVI",
+   "dominio": "plataforma",
+   "issue": 1506,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md",
+    "docs/investigacion/PREREGISTRO_FUZZING_CONTRATOS_2026-12.md",
+    "scripts/evaluacion/fuzzing_contratos.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "134 niveles de 80 rutas; 108 esquemas abiertos",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Trinquete R23."
+  },
+  {
+   "id": "RVI-FZ3-1509",
+   "titulo": "Una compuerta que lee el JSON Schema detiene toda solicitud incompleta o con campos desconocidos antes del motor",
+   "ciclo": "RVI",
+   "dominio": "plataforma",
+   "issue": 1509,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md",
+    "docs/investigacion/PREREGISTRO_FUZZING_CONTRATOS_2026-12.md",
+    "scripts/evaluacion/fuzzing_contratos.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "2.029 de 2.029 detenidas; 272 de 272 válidas pasan",
+   "destino": "CANDIDATA_MOTOR",
+   "motor": "packages/contrato-motor/contrato_motor/compuerta.py",
+   "regla": null,
+   "nota": "No está conectada al API. No reconoce un dato inventado con buen formato."
   }
  ],
  "fuentes_sin_hipotesis": {}

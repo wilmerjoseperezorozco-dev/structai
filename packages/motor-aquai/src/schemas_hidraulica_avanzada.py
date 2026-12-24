@@ -152,7 +152,7 @@ class BombeoRequest(EntradaSinBooleanos):
         description="ΣK de las pérdidas locales de la succión con su velocidad: entrada, codos, válvula de pie, "
                     "colador, reducciones (#1059). Sin él la cavitación NO se evalúa y en la TDH se usa solo la "
                     "entrada (K = 0,5). 0 = sin accesorios (también sin entrada).")
-    altitud_msnm: float         = Field(default=1000.0, ge=0,
+    altitud_msnm: float         = Field(default=1000.0, ge=0, le=6000,
                                         description="Altitud de la estación (msnm) — afecta NPSH y presión de vapor")
     tipo_fluido: TipoFluidoBombeo = TipoFluidoBombeo.AGUA_POTABLE
     eficiencia_bomba_pct: float  = Field(default=75.0, ge=40.0, le=95.0,

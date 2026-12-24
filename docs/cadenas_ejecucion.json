@@ -1,13 +1,13 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1102,
- "funciones": 5526,
+ "modulos": 1106,
+ "funciones": 5546,
  "resolucion": {
-  "externo": 1504,
-  "import": 547,
-  "local": 849,
-  "por_nombre": 201
+  "externo": 1512,
+  "import": 550,
+  "local": 852,
+  "por_nombre": 204
  },
  "cadenas": [
   {
@@ -19715,6 +19715,159 @@
    ]
   },
   {
+   "entrada": "scripts/evaluacion/fuzzing_contratos.py",
+   "clase": "pipeline",
+   "familia": "scripts/evaluacion",
+   "funcion": "scripts/evaluacion/fuzzing_contratos.py::main",
+   "pasos": 13,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_norma",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": true,
+   "secuencia": [
+    {
+     "paso": "packages/structai/rag_multi_norma.py::embed_query",
+     "tipo": "cache",
+     "tipos": [
+      "cache"
+     ],
+     "via": "local",
+     "linea": "packages/structai/rag_multi_norma.py:1907",
+     "norma": false
+    },
+    {
+     "paso": "packages/structai/alcance_territorial.py::normas_fuera_de_alcance",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "import",
+     "linea": "packages/structai/rag_multi_norma.py:1908",
+     "norma": true
+    },
+    {
+     "paso": "packages/bim-intelligence/src/mcp/tools/search.py::search_knowledge",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "por_nombre",
+     "linea": "packages/structai/rag_multi_norma.py:1912",
+     "norma": true
+    },
+    {
+     "paso": "sb.rpc().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "packages/structai/rag_multi_norma.py:1916",
+     "norma": false
+    },
+    {
+     "paso": "packages/structai/rag_multi_norma.py::embed_query",
+     "tipo": "cache",
+     "tipos": [
+      "cache"
+     ],
+     "via": "local",
+     "linea": "packages/structai/rag_multi_norma.py:1907",
+     "norma": false
+    },
+    {
+     "paso": "packages/structai/alcance_territorial.py::normas_fuera_de_alcance",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "import",
+     "linea": "packages/structai/rag_multi_norma.py:1908",
+     "norma": true
+    },
+    {
+     "paso": "packages/bim-intelligence/src/mcp/tools/search.py::search_knowledge",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "por_nombre",
+     "linea": "packages/structai/rag_multi_norma.py:1912",
+     "norma": true
+    },
+    {
+     "paso": "sb.rpc().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "packages/structai/rag_multi_norma.py:1916",
+     "norma": false
+    },
+    {
+     "paso": "packages/structai/rag_multi_norma.py::embed_query",
+     "tipo": "cache",
+     "tipos": [
+      "cache"
+     ],
+     "via": "local",
+     "linea": "packages/structai/rag_multi_norma.py:1907",
+     "norma": false
+    },
+    {
+     "paso": "packages/structai/alcance_territorial.py::normas_fuera_de_alcance",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "import",
+     "linea": "packages/structai/rag_multi_norma.py:1908",
+     "norma": true
+    },
+    {
+     "paso": "packages/bim-intelligence/src/mcp/tools/search.py::search_knowledge",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "por_nombre",
+     "linea": "packages/structai/rag_multi_norma.py:1912",
+     "norma": true
+    },
+    {
+     "paso": "sb.rpc().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "packages/structai/rag_multi_norma.py:1916",
+     "norma": false
+    },
+    {
+     "paso": "Path().write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/evaluacion/fuzzing_contratos.py:150",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/precios/agregados_canteras.py",
    "clase": "pipeline",
    "familia": "scripts/precios",
@@ -27684,6 +27837,61 @@
      ],
      "via": "externo",
      "linea": "scripts/evaluacion/fase3c_hidrologia_inundacion.py:113",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/curvas_sin_renovar.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/curvas_sin_renovar.py::main",
+   "pasos": 4,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "urllib.request.Request",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/curvas_sin_renovar.py:32",
+     "norma": false
+    },
+    {
+     "paso": "urllib.request.urlopen",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/curvas_sin_renovar.py:33",
+     "norma": false
+    },
+    {
+     "paso": "urllib.request.Request",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/curvas_sin_renovar.py:32",
+     "norma": false
+    },
+    {
+     "paso": "urllib.request.urlopen",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/curvas_sin_renovar.py:33",
      "norma": false
     }
    ]

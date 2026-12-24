@@ -1,12 +1,12 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-23",
- "total": 108,
- "confirmadas": 47,
- "adversas": 37,
+ "total": 112,
+ "confirmadas": 49,
+ "adversas": 39,
  "por_veredicto": {
-  "CONFIRMADA": 47,
-  "NO_CONFIRMADA": 30,
+  "CONFIRMADA": 49,
+  "NO_CONFIRMADA": 32,
   "DESCRIPTIVA": 8,
   "EN_CONTRA": 7,
   "NO_CONCLUYENTE": 5,
@@ -15,6 +15,38 @@
   "VALIDACION": 3
  },
  "ultimas": [
+  {
+   "id": "RVI-FZ3-1509",
+   "titulo": "Una compuerta que lee el JSON Schema detiene toda solicitud incompleta o con campos desconocidos antes del motor",
+   "veredicto": "CONFIRMADA",
+   "dominio": "plataforma",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1509"
+  },
+  {
+   "id": "RVI-FZ2-1506",
+   "titulo": "Ningún endpoint de cálculo ignora en silencio un campo desconocido",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "plataforma",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1506"
+  },
+  {
+   "id": "RVI-FZ1-1507",
+   "titulo": "Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "plataforma",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1507"
+  },
+  {
+   "id": "DVT-EN25-1496",
+   "titulo": "Más del 10 % de las estaciones activas y evaluables publica el caudal con una curva sin cambio detectable en 10 años o más",
+   "veredicto": "CONFIRMADA",
+   "dominio": "hidrologia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1496"
+  },
   {
    "id": "DVT-EN23-1488",
    "titulo": "El agua de más en el interior de La Mojana persiste al descontar la lluvia y el nivel del San Jorge",
@@ -30,38 +62,6 @@
    "dominio": "hidrologia",
    "adversa": true,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
-  },
-  {
-   "id": "DVT-EN21-1488",
-   "titulo": "Perfil SWOT: desnivel del agua entre el Cauca y el San Jorge desde 2023",
-   "veredicto": "DESCRIPTIVA",
-   "dominio": "hidrologia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
-  },
-  {
-   "id": "DVT-EN20-1488",
-   "titulo": "Con el boquete abierto hay más agua en el interior de La Mojana y menos junto a Achí y Guaranda, a igual río aguas arriba",
-   "veredicto": "EXPLORATORIA",
-   "dominio": "hidrologia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
-  },
-  {
-   "id": "DVT-EN19-1488",
-   "titulo": "A igual nivel, el Cauca cambió de ancho después de 2021 (imágenes ópticas)",
-   "veredicto": "NO_EVALUABLE",
-   "dominio": "hidrologia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
-  },
-  {
-   "id": "DVT-EN17-1491",
-   "titulo": "El borde de las ciénagas se calienta al menos 1 °C cuando se secan",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "hidrologia",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1491"
   }
  ]
 }

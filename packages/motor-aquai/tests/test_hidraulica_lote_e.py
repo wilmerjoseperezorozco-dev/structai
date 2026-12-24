@@ -215,3 +215,10 @@ def test_k_de_succion_usa_el_caudal_de_su_tramo():
 def test_tdh_no_positiva_no_da_potencia_negativa_723():
     with pytest.raises(ValueError, match="gravedad"):
         calcular_bombeo(BombeoRequest(**{**BO, "altura_geometrica_m": -500.0}))
+
+
+def test_bombeo_altitud_fuera_del_modelo_se_rechaza():
+    """FZ1: con 1.500.000 msnm (metros escritos en mm) la presión atmosférica salía compleja y la API daba 500."""
+    BombeoRequest(**{**BO, "altitud_msnm": 6000})
+    with pytest.raises(ValidationError):
+        BombeoRequest(**{**BO, "altitud_msnm": 1_500_000})
