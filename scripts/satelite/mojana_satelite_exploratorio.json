@@ -1,0 +1,143 @@
+{
+ "caida_swot": [
+  {
+   "cauca": "61204300111",
+   "san_jorge": "61202000171",
+   "lat_cauca": 8.169,
+   "n": 83,
+   "distancia_km": 53.5,
+   "caida_m": 8.03,
+   "p10_p90_m": [
+    6.66,
+    9.37
+   ],
+   "pendiente_lateral_cm_km": 15.0,
+   "pendiente_cauca_cm_km": 14.7,
+   "razon": 1.02
+  },
+  {
+   "cauca": "61204300101",
+   "san_jorge": "61202000161",
+   "lat_cauca": 8.251,
+   "n": 73,
+   "distancia_km": 53.4,
+   "caida_m": 6.6,
+   "p10_p90_m": [
+    5.87,
+    8.26
+   ],
+   "pendiente_lateral_cm_km": 12.4,
+   "pendiente_cauca_cm_km": 16.8,
+   "razon": 0.74
+  },
+  {
+   "cauca": "61204300091",
+   "san_jorge": "61202000161",
+   "lat_cauca": 8.27,
+   "n": 101,
+   "distancia_km": 63.0,
+   "caida_m": 4.68,
+   "p10_p90_m": [
+    3.74,
+    6.16
+   ],
+   "pendiente_lateral_cm_km": 7.4,
+   "pendiente_cauca_cm_km": 16.4,
+   "razon": 0.45
+  },
+  {
+   "cauca": "61204300081",
+   "san_jorge": "61202000151",
+   "lat_cauca": 8.356,
+   "n": 83,
+   "distancia_km": 58.1,
+   "caida_m": 4.01,
+   "p10_p90_m": [
+    3.04,
+    4.93
+   ],
+   "pendiente_lateral_cm_km": 6.9,
+   "pendiente_cauca_cm_km": 13.2,
+   "razon": 0.52
+  },
+  {
+   "cauca": "61204300071",
+   "san_jorge": "61202000141",
+   "lat_cauca": 8.471,
+   "n": 67,
+   "distancia_km": 59.9,
+   "caida_m": 2.66,
+   "p10_p90_m": [
+    1.92,
+    3.6
+   ],
+   "pendiente_lateral_cm_km": 4.4,
+   "pendiente_cauca_cm_km": 14.4,
+   "razon": 0.31
+  },
+  {
+   "cauca": "61204300061",
+   "san_jorge": "61202000131",
+   "lat_cauca": 8.545,
+   "n": 65,
+   "distancia_km": 61.1,
+   "caida_m": 2.05,
+   "p10_p90_m": [
+    1.25,
+    3.12
+   ],
+   "pendiente_lateral_cm_km": 3.4,
+   "pendiente_cauca_cm_km": 11.9,
+   "razon": 0.28
+  }
+ ],
+ "interior_en20": {
+  "todo": {
+   "n_despues": 54,
+   "puntos": 3.77,
+   "ic95": [
+    2.43,
+    5.01
+   ]
+  },
+  "sep 2021 - dic 2022 (La Niña)": {
+   "n_despues": 26,
+   "puntos": 1.93,
+   "ic95": [
+    0.34,
+    3.72
+   ]
+  },
+  "2023 - 5 may 2024": {
+   "n_despues": 3,
+   "puntos": 4.26,
+   "ic95": [
+    1.89,
+    5.91
+   ]
+  },
+  "desde 6 may 2024": {
+   "n_despues": 25,
+   "puntos": 4.98,
+   "ic95": [
+    3.69,
+    6.35
+   ]
+  },
+  "media_por_ano_pct": {
+   "2014": 3.23,
+   "2015": 1.05,
+   "2016": 1.36,
+   "2017": 5.24,
+   "2018": 2.74,
+   "2019": 2.62,
+   "2020": 1.4,
+   "2021": 2.9,
+   "2022": 7.64,
+   "2023": 6.79,
+   "2024": 6.79,
+   "2025": 8.54,
+   "2026": 6.77
+  }
+ }
+}
