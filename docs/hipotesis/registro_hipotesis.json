@@ -2001,6 +2001,60 @@
    "motor": null,
    "regla": null,
    "nota": "Escala municipal con CHIRPS: no descarta un contraste local de brisa. De junio a noviembre hay un indicio de −2,2 puntos, solo descriptivo."
+  },
+  {
+   "id": "DVT-EN11-1488",
+   "titulo": "El lecho del Cauca subió aguas abajo de Caregato: para el mismo caudal, el nivel en Las Varas es al menos 0,25 m mayor",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_POST2021.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_POST2021_2026-12.md",
+    "scripts/hidro/mojana_post2021.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "El 100 % de los caudales de Las Varas posteriores a 2021 usa la curva anterior a la rotura",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Requiere aforos directos y batimetría posterior a 2021."
+  },
+  {
+   "id": "DVT-EN12-1488",
+   "titulo": "El sedimento que llega a Las Varas cayó más que el agua después de la rotura de Caregato",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_POST2021.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_POST2021_2026-12.md",
+    "scripts/hidro/mojana_post2021.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "El transporte publicado se explica en más de 99,9 % por el caudal: no es una medición independiente",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Requiere aforos sólidos; la turbidez satelital solo sería un indicio."
+  },
+  {
+   "id": "DVT-EN13-1488",
+   "titulo": "Con el río alto, el boquete de Caregato mantiene el nivel al menos 0,10 m más bajo en Las Varas y Achí",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1488,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MOJANA_POST2021.md",
+    "docs/investigacion/PREREGISTRO_MOJANA_POST2021_2026-12.md",
+    "scripts/hidro/mojana_post2021.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "Las Varas 1,96 m [1,31; 2,44] y Achí 1,35 m [1,16; 1,73]; Achí falla el control previo (−0,14 m, límite 0,10)",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "El salto empieza al día siguiente de la rotura en ambas estaciones (exploratorio)."
   }
  ],
  "fuentes_sin_hipotesis": {}
