@@ -37,6 +37,7 @@ import pais_zonificacion
 import plugins_chat
 import alcance_territorial
 import articulos_fijos
+import complementos_nsr10
 import formulas_texto
 import referencia_internacional
 from clave_pregunta import VERSION as VERSION_CLAVE, clave_pregunta
@@ -694,8 +695,27 @@ def _rerank_chunks(query: str, chunks: list["ChunkResult"], top_k: int) -> list[
 def _seleccionar_contexto(question: str, candidatos: list["ChunkResult"], top_k: int) -> list["ChunkResult"]:
     """Los top_k artículos que llegan al modelo. Se reordena el doble: al unir fragmentos del mismo artículo quedan puestos
     libres para otros."""
-    fijos = _con_articulos_fijos(question, _rerank_chunks(question, candidatos, top_k * 2), top_k * 2)
-    return _articulos_completos(fijos, top_k)
+    propios = _complementos(question)
+    vistos = {c.identidad for c in propios}
+    reordenados = _rerank_chunks(question, [c for c in candidatos if c.identidad not in vistos], top_k * 2)
+    fijos = _con_articulos_fijos(question, propios + reordenados, top_k * 2)
+    salida = _articulos_completos(fijos, top_k)
+    cupo = complementos_nsr10.MAX_FORMULAS
+    for c in salida:                           # al final: así ningún paso anterior confunde la nota con texto de la norma
+        nota = complementos_nsr10.notas(c.norma, c.seccion, c.contenido, cupo)
+        c.contenido += nota
+        cupo -= len(nota)
+    return salida
+
+
+def _complementos(question: str) -> list["ChunkResult"]:
+    """Artículos que la base no tiene o que el buscador deja fuera, cuando la pregunta trata de ellos (#1544)."""
+    propios = [ChunkResult(f"complemento-{n}", norma, n, texto, 1.0, estado_vigencia="vigente")     # como el resto de la NSR-10 en el registro
+               for n, (norma, texto) in complementos_nsr10.ausentes_para(question).items()]
+    idx, numerales = _indice_local(), complementos_nsr10.guardados_para(question)
+    if idx is not None and numerales:
+        propios += [_chunk_de_fila(f) for f in idx.fragmentos_de_numerales(numerales)]
+    return propios
 
 
 # ─── DESCOMPOSICIÓN DE CONSULTAS COMPUESTAS (issue #30) ──────────────────────
