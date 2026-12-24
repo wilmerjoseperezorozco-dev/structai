@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1108,
- "funciones": 5558,
+ "modulos": 1111,
+ "funciones": 5567,
  "resolucion": {
-  "externo": 1512,
+  "externo": 1515,
   "import": 550,
   "local": 852,
   "por_nombre": 204
@@ -37664,6 +37664,52 @@
      ],
      "via": "externo",
      "linea": "scripts/inventario/catalogo_motores.py:364",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/investigacion/ritmo_sismico.py",
+   "clase": "pipeline",
+   "familia": "scripts/investigacion",
+   "funcion": "scripts/investigacion/ritmo_sismico.py::main",
+   "pasos": 3,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "urllib.request.urlopen",
+     "tipo": "red",
+     "tipos": [
+      "red"
+     ],
+     "via": "externo",
+     "linea": "scripts/investigacion/ritmo_sismico.py:33",
+     "norma": false
+    },
+    {
+     "paso": "destino.write_bytes",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/investigacion/ritmo_sismico.py:34",
+     "norma": false
+    },
+    {
+     "paso": "Path().write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/investigacion/ritmo_sismico.py:205",
      "norma": false
     }
    ]
