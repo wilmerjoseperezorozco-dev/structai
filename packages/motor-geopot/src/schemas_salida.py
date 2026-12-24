@@ -459,3 +459,32 @@ class ValorConsolidacion(_ValorCorte):
 
 class ResultadoConsolidacion(ResultadoMotor):
     valor: ValorConsolidacion
+
+# ── Movimiento de tierras: estados volumétricos (#1460) ─────────────────────
+
+class RangoVolumen(_ValorCorte):
+    minimo_m3: float
+    maximo_m3: float
+
+
+class EstadoVolumetrico(_ValorCorte):
+    estado: Literal["banco", "suelto", "compactado"]
+    volumen_m3: float
+    densidad_seca_gcm3: float
+    humedad_pct: Optional[float] = None
+    masa_humeda_t: Optional[float] = Field(None, description="Masa con agua (t); solo si se dio la humedad del estado")
+    rango_80: Optional[RangoVolumen] = Field(None, description="Intervalo central del 80 %; exige las desviaciones estándar")
+
+
+class ValorEstadosVolumetricos(_ValorCorte):
+    estado_medido: Literal["banco", "suelto", "compactado"]
+    masa_seca_t: float
+    estados: List[EstadoVolumetrico]
+    estados_sin_densidad: List[Literal["banco", "suelto", "compactado"]]
+    expansion_banco_a_suelto_pct: Optional[float] = Field(None, description="Esponjamiento: aumento de volumen al excavar")
+    banco_por_m3_compactado: Optional[float] = Field(None, description="m³ en banco por cada m³ de relleno compactado")
+    suelto_por_m3_compactado: Optional[float] = Field(None, description="m³ sueltos por cada m³ de relleno compactado")
+
+
+class ResultadoEstadosVolumetricos(ResultadoMotor):
+    valor: ValorEstadosVolumetricos

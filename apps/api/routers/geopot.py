@@ -162,6 +162,17 @@ def endpoint_consolidacion(request: Request, req: motor_geopot.SolicitudConsolid
     return motor_geopot.consolidacion(req)
 
 
+# ── Movimiento de tierras ─────────────────────────────────────────────────────
+
+@router.post("/tierras/estados-volumetricos", response_model=motor_geopot.ResultadoEstadosVolumetricos, summary="Volumen en banco, suelto y compactado por masa seca, sin factores típicos (#1460)")
+@limiter.limit("30/minute")
+def endpoint_estados_volumetricos(request: Request, req: motor_geopot.SolicitudEstadosVolumetricos, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return motor_geopot.estados_volumetricos(req)
+    except ValueError as e:   # densidad por encima de la saturación completa
+        raise HTTPException(status_code=422, detail=str(e))
+
+
 # ── Laboratorio: agregados y mezcla ──────────────────────────────────────────
 
 @router.post("/laboratorio/agregados/grueso", response_model=motor_geopot.AgregadoGruesoResponse, summary="Verificación de agregado grueso (NTC 174/237/218)")

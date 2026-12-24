@@ -214,7 +214,7 @@
     },
     {
       "id": "motor-geopot", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
-      "endpoints": ["GET /geopot/sismica/resumen", "POST /geopot/espectro", "POST /geopot/laboratorio/agregados/fino", "POST /geopot/laboratorio/agregados/grueso", "POST /geopot/laboratorio/concreto", "POST /geopot/laboratorio/mezcla", "POST /geopot/laboratorio/suelos/aashto", "POST /geopot/laboratorio/suelos/cbr", "POST /geopot/laboratorio/suelos/consolidacion", "POST /geopot/laboratorio/suelos/corte-directo", "POST /geopot/laboratorio/suelos/granulometria", "POST /geopot/laboratorio/suelos/proctor", "POST /geopot/laboratorio/suelos/triaxial", "POST /geopot/laboratorio/suelos/uscs", "POST /geopot/sismica"],
+      "endpoints": ["GET /geopot/sismica/resumen", "POST /geopot/espectro", "POST /geopot/laboratorio/agregados/fino", "POST /geopot/laboratorio/agregados/grueso", "POST /geopot/laboratorio/concreto", "POST /geopot/laboratorio/mezcla", "POST /geopot/laboratorio/suelos/aashto", "POST /geopot/laboratorio/suelos/cbr", "POST /geopot/laboratorio/suelos/consolidacion", "POST /geopot/laboratorio/suelos/corte-directo", "POST /geopot/laboratorio/suelos/granulometria", "POST /geopot/laboratorio/suelos/proctor", "POST /geopot/laboratorio/suelos/triaxial", "POST /geopot/laboratorio/suelos/uscs", "POST /geopot/sismica", "POST /geopot/tierras/estados-volumetricos"],
       "entradas": [
         {"magnitud": "municipio_codigo_dane", "acceso": "paquete", "evidencia": "packages/motor-geopot/src/a4.py::def buscar"}
       ],
