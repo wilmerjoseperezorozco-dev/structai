@@ -5,12 +5,12 @@ import os
 import random
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import ezdxf
 import pytest
 
-from lectura_ejes import leer_ejes
+from src.lectura_ejes import leer_ejes
 
 # Escritas aquí y no importadas: si el lector tuviera mal una equivalencia, una prueba que la copie no lo vería.
 M_POR_UNIDAD = {1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1.0}
