@@ -55,7 +55,7 @@ _EXTRACCION_C = ((re.compile(r"\byt f\b"), "fyt"), (re.compile(r"\byf\b"), "fy")
 
 def simbolos_de_norma(norma: str | None, texto: str | None) -> str | None:
     """El PDF del Título C se extrajo con los subíndices delante («yf» por fy, «cf ′» por f′c)."""
-    if texto and (norma or "").startswith("NSR-10 Título C"):
+    if texto and ((norma or "") == "C" or (norma or "").startswith("NSR-10 Título C")):
         for patron, bien in _EXTRACCION_C:
             texto = patron.sub(bien, texto)
     return texto
