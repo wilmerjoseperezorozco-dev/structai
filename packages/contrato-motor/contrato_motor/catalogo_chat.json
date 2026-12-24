@@ -1,0 +1,123 @@
+{
+ "_nota": "Motores que el chat podrá usar (#1515). Cada campo: [campo del motor, magnitud del expediente, unidad]. Qué es obligatorio, los rangos y las opciones los dice el contrato del API, no este archivo.",
+ "herramientas": [
+  {
+   "nombre": "poblacion_diseno",
+   "ruta": "/aquai/poblacion",
+   "para_que": "Proyecta la población de diseño de un acueducto o alcantarillado.",
+   "campos": [
+    ["poblacion_censal", "poblacion_censal_hab", "hab"],
+    ["anio_censo", "anio_censo", "año"],
+    ["anio_diseno", "anio_diseno", "año"],
+    ["nivel_complejidad", "nivel_complejidad", "-"],
+    ["tasa_crecimiento", "tasa_crecimiento_anual", "-"],
+    ["metodo", "metodo_poblacion", "-"]
+   ]
+  },
+  {
+   "nombre": "caudales_diseno",
+   "ruta": "/aquai/caudales",
+   "para_que": "Calcula los caudales medio, máximo diario y máximo horario de una población.",
+   "campos": [
+    ["poblacion_diseno", "poblacion_diseno_hab", "hab"],
+    ["altura_msnm", "altura_msnm", "m"],
+    ["dotacion_manual", "dotacion_neta_l_hab_dia", "L/hab/día"],
+    ["perdidas_pct", "perdidas_tecnicas_pct", "%"],
+    ["factor_k1", "factor_k1", "-"],
+    ["factor_k2", "factor_k2", "-"],
+    ["origen_factores", "origen_factores_k", "-"],
+    ["respaldo_factores", "respaldo_factores_k", "-"],
+    ["zona_incendio", "zona_incendio", "-"]
+   ]
+  },
+  {
+   "nombre": "espectro_nsr10",
+   "ruta": "/geopot/espectro",
+   "para_que": "Entrega el espectro elástico de diseño de la NSR-10 (A.2.6) para un municipio.",
+   "campos": [
+    ["codigo_dane", "municipio_codigo_dane", "-"],
+    ["municipio", "municipio", "-"],
+    ["departamento", "departamento", "-"],
+    ["aa", "coef_aceleracion_aa", "-"],
+    ["av", "coef_velocidad_av", "-"],
+    ["perfil_suelo", "perfil_suelo_clase", "-"],
+    ["grupo_uso", "grupo_uso", "-"],
+    ["periodos_s", "periodos_consulta_s", "s"]
+   ],
+   "uno_de": [
+    [
+     "municipio"
+    ],
+    [
+     "codigo_dane"
+    ],
+    [
+     "aa",
+     "av"
+    ]
+   ]
+  },
+  {
+   "nombre": "zapata_aislada",
+   "ruta": "/concreto/zapata",
+   "para_que": "Diseña una zapata aislada de concreto con las cargas de la columna y el estudio de suelos.",
+   "campos": [
+    ["P_serv", "carga_servicio_kn", "kN"],
+    ["P_u", "carga_mayorada_kn", "kN"],
+    ["Mx_serv", "momento_x_servicio_knm", "kN*m"],
+    ["My_serv", "momento_y_servicio_knm", "kN*m"],
+    ["Mx_u", "momento_x_mayorado_knm", "kN*m"],
+    ["My_u", "momento_y_mayorado_knm", "kN*m"],
+    ["c1_mm", "columna_lado_1_mm", "mm"],
+    ["c2_mm", "columna_lado_2_mm", "mm"],
+    ["q_adm_kpa", "q_adm_kpa", "kPa"],
+    ["profundidad_desplante_m", "profundidad_desplante_m", "m"],
+    ["peso_unitario_relleno_kn_m3", "peso_unitario_relleno_kn_m3", "kN/m3"],
+    ["ks_kn_m3", "modulo_balasto_kn_m3", "kN/m3"],
+    ["asentamiento_max_mm", "asentamiento_admisible_mm", "mm"],
+    ["asentamiento_geotecnico", "asentamiento_geotecnico", "-"],
+    ["fc_mpa", "fc_mpa", "MPa"],
+    ["fy_mpa", "fy_mpa", "MPa"]
+   ]
+  },
+  {
+   "nombre": "muro_contencion",
+   "ruta": "/concreto/muro-contencion",
+   "para_que": "Diseña un muro de contención en voladizo de concreto.",
+   "campos": [
+    ["altura_pantalla_m", "altura_pantalla_m", "m"],
+    ["tipologia", "tipologia_muro", "-"],
+    ["gamma_relleno_kn_m3", "peso_unitario_relleno_kn_m3", "kN/m3"],
+    ["phi_relleno_deg", "angulo_friccion_relleno_deg", "grados"],
+    ["beta_deg", "inclinacion_relleno_deg", "grados"],
+    ["sobrecarga_kpa", "sobrecarga_relleno_kpa", "kPa"],
+    ["phi_apoyo_deg", "angulo_friccion_apoyo_deg", "grados"],
+    ["c_apoyo_kpa", "adherencia_base_kpa", "kPa"],
+    ["mu_base", "rozamiento_base", "-"],
+    ["q_adm_kpa", "q_adm_kpa", "kPa"],
+    ["a_max_g", "aceleracion_pico_g", "g"],
+    ["fc_mpa", "fc_mpa", "MPa"],
+    ["fy_mpa", "fy_mpa", "MPa"]
+   ]
+  },
+  {
+   "nombre": "pilotes_capacidad",
+   "ruta": "/pilotes/capacidad",
+   "para_que": "Revisa la capacidad de un pilote o de un grupo de pilotes frente a la carga de la columna.",
+   "campos": [
+    ["reaccion_vertical_kn", "carga_servicio_kn", "kN"],
+    ["tipo", "tipo_pilote", "-"],
+    ["seccion", "seccion_pilote", "-"],
+    ["ancho_m", "ancho_pilote_m", "m"],
+    ["longitud_m", "longitud_pilote_m", "m"],
+    ["filas", "filas_pilotes", "und"],
+    ["columnas", "columnas_pilotes", "und"],
+    ["separacion_m", "separacion_pilotes_m", "m"],
+    ["eficiencia_grupo", "eficiencia_grupo", "-"],
+    ["combinacion", "combinacion_h4", "-"],
+    ["nivel_freatico_m", "nivel_freatico_m", "m"],
+    ["estratos", "estratos_pilotes", "-"]
+   ]
+  }
+ ]
+}

@@ -50,8 +50,8 @@ Cada etapa se puede usar sola y no empieza si la anterior no pasó su criterio.
 
 | Etapa | Qué se hace | Criterio para seguir | Necesita de Wilmer |
 |---|---|---|---|
-| **C0. Contratos** | Cerrar los 108 formatos abiertos (este PR). Rechazar «verdadero» como número (#1507) y mostrar los supuestos (#1508) | Fuzzing A1–A4 sin fallos | — |
-| **C1. Catálogo y expediente** | Lista cerrada de motores que el chat puede usar, generada desde el contrato del API; expediente con origen por dato; compuerta en medio. Sin modelo | Ningún cálculo sin origen en todos sus obligatorios | — |
+| **C0. Contratos** | **Hecho:** los 108 formatos abiertos (#1506) y «verdadero» como número (#1507). Falta mostrar los supuestos en cada respuesta (#1508) | Fuzzing A1–A4 sin fallos: **cumplido** | — |
+| **C1. Catálogo y expediente** | **Hecho como librería, sin conectar** (`contrato_motor.expediente`). Lista cerrada de motores que el chat puede usar, generada desde el contrato del API; expediente con origen por dato; compuerta en medio. Sin modelo | Ningún cálculo sin origen en todos sus obligatorios | — |
 | **C2. Territorio como dato** | Coordenada o municipio → Aa, Av, zona, y avisos, dentro del expediente. Reglas de abstención en ejecución (#659) | Municipios de control iguales al Apéndice A-4 | — |
 | **C3. Un cálculo desde el chat** | El modelo propone datos citando la frase; la compuerta decide; el código responde. Empieza con 5 motores | Prueba adversarial preregistrada: 0 datos inventados aceptados en 300 casos o más | 30 preguntas reales escritas sin ver el sistema |
 | **C4. Memoria del caso** | El expediente sigue vivo entre mensajes: «¿y con 200 kPa?» | Mejora en preguntas cortas sin empeorar las completas | Aprobar qué se guarda |
@@ -59,9 +59,13 @@ Cada etapa se puede usar sola y no empieza si la anterior no pasó su criterio.
 | **C6. Presupuesto vivo** | Cantidades del diseño → APU con fecha y fuente; un cambio de sección actualiza el costo | Cantidades iguales a las de la cartilla | Precios que faltan |
 | **C7. Archivos** | En el orden de la sección 5 | Extracción medida por campo contra lectura humana | Archivos reales anonimizados |
 
-**Modo observar.** En C1 y C2 la compuerta registra lo que habría frenado, sin guardar el contenido. Pasar a bloquear lo decide Wilmer.
+**El modo observar ya no hace falta para el API.** Al cerrar los contratos, el API mismo rechaza lo incompleto, lo desconocido y los booleanos; observar daría lo mismo. La decisión que queda es cuándo dejar que un modelo proponga datos (C3).
 
-**Los 5 primeros motores de C3:** población y caudales, espectro sísmico, zapata, muro de contención y pilotes. Ya tienen pantalla, así que se puede comparar el chat con el formulario.
+**Los primeros motores de C3** (`catalogo_chat.json`): población, caudales, espectro sísmico, zapata, muro de contención y pilotes. Todos menos el espectro tienen pantalla, así que se puede comparar el chat con el formulario.
+
+**Reglas que el expediente ya hace cumplir:** la capacidad del suelo de una zapata no se reutiliza en un muro; un valor propuesto no reemplaza uno confirmado; cambiar un dato retira los resultados que salieron de él; una unidad distinta se rechaza, no se convierte.
+
+**Lo que aún no ve:** un opcional que el motor resuelve por dentro con un valor supuesto cuando llega vacío, como el rozamiento de la base del muro (#1508). Y no comprueba que la frase citada exista: eso es C3.
 
 ## 4. Orden de las cadenas
 
@@ -118,5 +122,5 @@ Del repaso de los 1.153 commits y del trinquete R16 (232 piezas que ninguna ruta
 
 1. **30 preguntas reales** con sus datos, y 10 donde falte un dato a propósito, sin ver cómo está hecho el sistema.
 2. **Archivos anonimizados:** un estudio de suelos en PDF, un Excel de sondeo, un DXF y un IFC.
-3. **Decidir** cuándo la compuerta pasa de observar a bloquear.
+3. **Decidir**, con los resultados de C3, si el chat calcula para todos.
 4. **Decidir** si se paga el modelo cuando el cupo gratuito no alcance; C3 dará la cifra.
