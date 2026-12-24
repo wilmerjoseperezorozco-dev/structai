@@ -169,13 +169,13 @@ def indice_rrf(tmp_path):
 
 def test_rrf_no_mezcla_ids_iguales_de_tablas_distintas(indice_rrf):
     r = indice_rrf.search_knowledge([1.0, 0.0, 0.0], "concreto", None, 10, 60)
-    # semántica: nsr10/7 (1), nsr10/8 (2), motor/7 (3), motor/9 (4); léxica ('concret'): nsr10/7 y motor/7 (empatan)
+    # semántica: nsr10/7 (1), nsr10/8 (2), motor/7 (3), motor/9 (4); léxica ('concret'): nsr10/7 y motor/7 (empatan; pesa el doble, #1535)
     # #1377: cada '7' se une solo con el suyo; ninguno hereda el puntaje léxico del otro ni desaparece
     puntajes = sorted((round(x.score, 12) for x in r), reverse=True)
     lexicos = {x.norma: x.score for x in r if x.chunk_id == "7"}
     assert set(lexicos) == {"NSR-10 C.21", "INV E-100"} and len(r) == 4
-    esperado = sorted([float(Fraction(1, 61) + Fraction(1, 61)), float(Fraction(1, 62)),
-                       float(Fraction(1, 63) + Fraction(1, 62)), float(Fraction(1, 64))], reverse=True)
+    esperado = sorted([float(Fraction(1, 61) + Fraction(2, 61)), float(Fraction(1, 62)),
+                       float(Fraction(1, 63) + Fraction(2, 62)), float(Fraction(1, 64))], reverse=True)
     assert puntajes == [round(x, 12) for x in esperado]
     assert {x.chunk_id for x in r} == {"7", "8", "9"}
     # la metadata de vigencia sale de normas_registro (COALESCE(s.norma_id, l.norma_id))
