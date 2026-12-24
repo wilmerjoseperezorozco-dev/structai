@@ -25,6 +25,7 @@ No eran errores de una fórmula aislada. Eran cinco **clases** de error que se r
 | (2026-12-21, #1325) El gradiente de salida bajo tablestaca salía hasta 7 % corto y el factor de seguridad, optimista; la diferencia entre dos mallas era menor que el error real | Error numérico sin acotar | La guarda comparaba el método consigo mismo; la prueba miraba el caudal, no la magnitud de seguridad | R21 |
 | (2026-12-21, #1324) #1242 se cerró como completo sin chorros ni álabes, que estaban en su alcance | Cierre sin cotejar | Nadie comparó punto por punto el alcance con lo entregado | R20 |
 | (2026-12-21, #1199) La memoria PDF de AquAI buscaba campos que los motores no devuelven: casi todas las celdas salían con «—», y afirmaba una calibración del IDEAM inexistente | Consumidor sin actualizar | La prueba solo miraba que el archivo fuera un PDF | R22 |
+| (2026-12-24, #1540) Desde el 2026-09-28 el chat mandaba el 80 % de las preguntas del banco NSR-10 a otro tema y no buscaba en la norma; antes llegaba el 86 % | Pieza buena, camino roto | El cambio se aprobó con 23 casos y uno solo de la NSR-10; las mediciones posteriores llamaban al buscador directamente, sin pasar por el reparto | R26 |
 
 ## 2. Reglas
 
@@ -57,6 +58,7 @@ Cada regla dice cómo se verifica. **Auto** = el CI falla si se rompe. **Revisi�
 | **R23** | **Un contrato de entrada no ignora lo que no entiende.** Todo esquema nuevo declara `extra="forbid"`: un opcional mal escrito no puede convertirse en silencio en el valor por defecto. | **Auto**: `test_compuerta_contratos.py` (0 esquemas abiertos, #1506) y `apps/web/e2e/contratos.spec.ts`, que compara lo que envía cada formulario con el contrato. |
 | **R24** | **Un experimento cerrado deja código.** Lo confirmado pasa a función pura con pruebas; lo no confirmado, solo a abstención o advertencia; y cada error de instrumento, a una guarda que lo impida repetir. | Revisión (ejemplo: `contrato_motor.curva_gasto`; pendientes en #1511). |
 | **R25** | **Lo que el motor supone, se dice.** Un número opcional nuevo sin valor por defecto declara en `supuestos_motor.json` qué valor usa el motor o qué deja de revisar si falta. | **Auto**: `test_supuestos_visibles.py` (trinquete: 282 sin declarar) comprueba que cada declaración sale en la respuesta y que, en cuatro casos, el valor declarado es el que se usa. |
+| **R26** | **Lo que ve el usuario se mide por el camino que recorre el usuario.** Un cambio en el chat se mide con `ask_delegado`, no con el buscador suelto; sus casos incluyen el uso principal (NSR-10) y no solo lo que se quiere mejorar; y se leen al menos cuatro respuestas del modelo real antes de darlo por arreglado. | `test_guarda_reparto_nsr10.py`; lo demás, revisión. |
 
 ## 3. Pasos por tipo de cambio
 
