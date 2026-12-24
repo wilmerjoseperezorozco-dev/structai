@@ -72,6 +72,8 @@ class Expediente(_Fijo):
         anterior = next((d for d in self.datos if d.clave == dato.clave), None)
         if anterior is not None and anterior.confirmado and not dato.confirmado:
             raise ValueError(f"{dato.clave}: ya hay un valor confirmado; uno propuesto no lo reemplaza sin que el ingeniero lo acepte")
+        if anterior is not None and (anterior.valor, anterior.unidad) == (dato.valor, dato.unidad):
+            return Expediente(datos=tuple(dato if d.clave == dato.clave else d for d in self.datos)), []   # solo se confirmó
         # Un dato nuevo de una pieza tapa al del proyecto: lo calculado con aquel para esa pieza tampoco vale ya.
         cambiadas = {dato.clave}
         previo = self.buscar(dato.magnitud, dato.elemento)
@@ -99,7 +101,7 @@ class Herramienta(_Fijo):
     ruta: str
     para_que: str
     campos: tuple[CampoMotor, ...]
-    uno_de: tuple[tuple[str, ...], ...] = Field(default=(), description="Grupos de campos: el motor exige uno completo, aunque el esquema no lo diga")
+    uno_de: tuple[tuple[str, ...], ...] = Field(default=(), description="Alternativas en orden de preferencia: se envía solo la primera completa, aunque el esquema no lo exija")
 
     @model_validator(mode="after")
     def _campos_unicos(self) -> "Herramienta":
@@ -139,9 +141,12 @@ def preparar(h: Herramienta, exp: Expediente, esquema: Mapping[str, Any], compon
     usados: list[Dato] = []
     argumentos: dict[str, Any] = {}
     problemas: list[str] = []
+    hay = {c.campo: d for c in h.campos if (d := exp.buscar(c.magnitud, elemento)) is not None}
+    elegido = next((g for g in h.uno_de if all(hay[f].valor is not None if f in hay else False for f in g)), ())
+    sobran = {f for g in h.uno_de for f in g if f not in elegido} if elegido else set()     # son alternativas: se envía una sola
     for c in h.campos:
-        d = exp.buscar(c.magnitud, elemento)
-        if d is None:
+        d = hay.get(c.campo)
+        if d is None or c.campo in sobran:
             continue
         usados.append(d)
         argumentos[c.campo] = d.valor

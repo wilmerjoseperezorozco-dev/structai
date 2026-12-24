@@ -118,3 +118,18 @@ def test_una_magnitud_tiene_la_misma_unidad_en_todo_el_catalogo():
     for h in catalogo_chat().values():
         for c in h.campos:
             assert unidades.setdefault(c.magnitud, c.unidad) == c.unidad, (h.nombre, c.magnitud)
+
+
+def test_confirmar_el_mismo_valor_no_retira_resultados():
+    area = dato("area_m2", 5.3, "m2", origen="motor", depende_de=(Q.clave,))
+    propuesto = Q.model_copy(update={"confirmado": False})
+    exp, vencidas = Expediente(datos=(P, propuesto, area)).con(Q)
+    assert vencidas == [] and exp.buscar("q_adm_kpa").confirmado and exp.buscar("area_m2") is area
+
+
+def test_de_las_alternativas_se_envia_una_sola():
+    h = Herramienta(nombre="e", ruta="/e", para_que="x", uno_de=(("municipio",), ("aa", "av")),
+                    campos=tuple(CampoMotor(campo=c, magnitud=c, unidad="-") for c in ("municipio", "aa", "av")))
+    libre = {"type": "object", "properties": {c: {} for c in ("municipio", "aa", "av")}, "additionalProperties": False}
+    todos = Expediente(datos=(dato("aa", 0.2, "-"), dato("av", 0.2, "-"), dato("municipio", "Cali", "-")))
+    assert preparar(h, todos, libre).argumentos == {"municipio": "Cali"}

@@ -52,7 +52,7 @@ Cada etapa se puede usar sola y no empieza si la anterior no pasó su criterio.
 |---|---|---|---|
 | **C0. Contratos** | **Hecho:** los 108 formatos abiertos (#1506) y «verdadero» como número (#1507). Falta mostrar los supuestos en cada respuesta (#1508) | Fuzzing A1–A4 sin fallos: **cumplido** | — |
 | **C1. Catálogo y expediente** | **Hecho como librería, sin conectar** (`contrato_motor.expediente`). Lista cerrada de motores que el chat puede usar, generada desde el contrato del API; expediente con origen por dato; compuerta en medio. Sin modelo | Ningún cálculo sin origen en todos sus obligatorios | — |
-| **C2. Territorio como dato** | Coordenada o municipio → Aa, Av, zona, y avisos, dentro del expediente. Reglas de abstención en ejecución (#659) | Municipios de control iguales al Apéndice A-4 | — |
+| **C2. Territorio como dato** | **Hecho como librería, sin conectar** (`territorio_expediente`). Coordenada o municipio → Aa, Av, zona, y avisos, dentro del expediente. Regla de Aa y Av en ejecución; las demás siguen en #659 | Municipios de control iguales al Apéndice A-4: **cumplido en los 1.117** | — |
 | **C3. Un cálculo desde el chat** | El modelo propone datos citando la frase; la compuerta decide; el código responde. Empieza con 5 motores | Prueba adversarial preregistrada: 0 datos inventados aceptados en 300 casos o más | 30 preguntas reales escritas sin ver el sistema |
 | **C4. Memoria del caso** | El expediente sigue vivo entre mensajes: «¿y con 200 kPa?» | Mejora en preguntas cortas sin empeorar las completas | Aprobar qué se guarda |
 | **C5. Cadenas** | Encadenar motores en el orden del grafo (sección 4) | Resultado igual al de correr cada motor a mano | Revisar una cadena completa |

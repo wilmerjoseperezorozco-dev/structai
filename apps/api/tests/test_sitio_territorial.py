@@ -117,7 +117,7 @@ def test_ficha_por_coordenada_redondea_antes_de_salir():
     llamadas, simma = [], []
     f = st.ficha_sitio(_SB(_tablas()), lat=4.609876, lon=-74.081234, http_get=_sgc_bogota(llamadas),
                        simma=lambda la, lo: simma.append((la, lo)) or {"total": 3, "radio_km": 15})
-    assert llamadas[0]["geometry"] == "-74.08,4.61"          # la coordenada exacta nunca sale
+    assert llamadas[0]["geometry"] == "-74.085,4.605,-74.075,4.615"          # sale la celda de 0,01°, nunca la coordenada exacta
     assert simma == [(4.61, -74.08)]
     assert f["punto"]["lat"] == 4.61 and "4.609876" not in str(f)
     assert f["municipio"]["codigo_municipio"] == "11001"
@@ -129,9 +129,9 @@ def test_ficha_por_coordenada_redondea_antes_de_salir():
     assert f["fuentes_no_disponibles"] == []
     temas = [r["tema"] for r in f["recomendaciones"]]
     assert temas == ["sismo", "agua", "socavacion", "ladera", "cimentacion_profunda"]
-    metodos = {z["zona"]: z["metodo_cimentacion_orientativo"] for z in f["microzonificacion"]["zonas"]}
-    assert metodos["Lacustre-200"].startswith("Arcilla blanda")
-    assert metodos["Aluvial-100"].startswith("Perfil aluvial")
+    zonas = f["microzonificacion"]["zonas"]
+    assert {z["zona"] for z in zonas} == {"Lacustre-200", "Aluvial-100"}
+    assert not any("cimentacion" in k for z in zonas for k in z)        # #1132: sin ubicar el predio no se sugiere cimentación
 
 
 def test_paginacion_igac_mas_de_1000_filas():
@@ -155,7 +155,8 @@ def test_sgc_caido_o_sin_municipio():
         raise TimeoutError
     f = st.ficha_sitio(_SB(_tablas()), lat=4.6, lon=-74.08, http_get=caido)
     assert f["municipio"] is None and f["fuentes_no_disponibles"] == ["sgc_municipio"]
-    assert st.municipio_por_coordenada(12.0, -70.0, http_get=lambda *a, **k: _Resp({"features": []})) is None
+    assert st.municipios_en_celda(12.0, -70.0, http_get=lambda *a, **k: _Resp({"features": []})) == []
+    assert st.municipios_en_celda(12.0, -70.0, http_get=lambda *a, **k: _Resp({"error": {}})) is None
 
 
 def test_entradas_invalidas():
@@ -167,12 +168,54 @@ def test_entradas_invalidas():
         st.ficha_sitio(_SB(_tablas()), codigo_municipio="bogota")
 
 
-def test_metodo_por_zona():
-    assert st.metodo_por_zona("Rocas sedimentarias y depósitos de ladera").startswith("Roca")
-    assert st.metodo_por_zona("bloques/cantos/gravas en matriz").startswith("Gravas")
-    assert st.metodo_por_zona("Arcillas lacustres con intercalaciones aluviales").startswith("Arcilla blanda")
-    assert st.metodo_por_zona("Abanico Distal de Cali").startswith("Perfil aluvial")
-    assert st.metodo_por_zona("Zona 3 T0=0.17s").startswith("Según exploración")
+def _sgc(*municipios):
+    return lambda *a, **k: _Resp({"features": [{"attributes": {"CÓDIGO_MUNICIPIO": c, "NOMBRE_MUNICIPIO": n, "AA": 0.1, "AV": 0.1}}
+                                               for c, n in municipios]})
+
+
+def test_cerca_de_un_limite_no_escoge_municipio():
+    """#1102: el redondeo puede pasar el predio al vecino. Si la celda toca dos, se devuelven los dos y ningún dato municipal."""
+    f = st.ficha_sitio(_SB(_tablas()), lat=10.92, lon=-74.79, http_get=_sgc(("08758", "SOLEDAD"), ("08001", "BARRANQUILLA"), ("08758", "SOLEDAD")))
+    assert f["municipio"] is None and f["estado_fuentes"] == {"sgc_municipio": "ambiguo"} and "sismo_nsr10" not in f
+    assert [c["codigo_municipio"] for c in f["municipios_candidatos"]] == ["08001", "08758"]
+
+
+def test_municipio_escogido_debe_estar_entre_los_de_la_ubicacion():
+    dos = _sgc(("08001", "BARRANQUILLA"), ("11001", "BOGOTÁ"))
+    f = st.ficha_sitio(_SB(_tablas()), lat=4.6, lon=-74.08, codigo_municipio="11001", http_get=dos, simma=lambda *_: {"total": 0})
+    assert f["municipio"]["codigo_municipio"] == "11001"
+    with pytest.raises(ValueError, match="no contiene"):
+        st.ficha_sitio(_SB(_tablas()), lat=4.6, lon=-74.08, codigo_municipio="05001", http_get=dos)
+
+
+def test_estado_de_cada_fuente():
+    """#1156: «no hay registros», «fuera de cobertura», «se cortó» y «falló» son respuestas distintas."""
+    tablas = _tablas()
+    tablas["ungrd_emergencias"] = []
+    tablas["ideam_estaciones_caudal"] = [{"codigo": str(i), "nombre": "x", "latitud": 4.62, "longitud": -74.07} for i in range(1000)]
+    del tablas["sisben_vulnerabilidad_vivienda_municipio"]
+    f = st.ficha_sitio(_SB(tablas), lat=4.6, lon=-74.08, http_get=_sgc_bogota([]), simma=lambda *_: None)
+    e = f["estado_fuentes"]
+    assert e["emergencias_ungrd"] == "sin_registros"
+    assert e["vulnerabilidad_sisben"] == e["movimientos_masa"] == "error"
+    assert e["estacion_ideam_cercana"] == "parcial" and e["suelos_igac"] == "con_datos"
+    assert sorted(f["fuentes_no_disponibles"]) == ["movimientos_masa", "vulnerabilidad_sisben"]
+    g = st.ficha_sitio(_SB(tablas), codigo_municipio="05001")
+    assert g["estado_fuentes"]["microzonificacion"] == "fuera_de_cobertura"
+
+
+@pytest.mark.parametrize("http_get,estado", [(None, 503), (_sgc(), 404), (_sgc(("08758", "SOLEDAD"), ("08001", "BARRANQUILLA")), 200)])
+def test_la_ruta_distingue_falla_fuera_y_ambiguo(monkeypatch, http_get, estado):
+    from fastapi.testclient import TestClient
+    import main
+
+    def caido(*_a, **_k):
+        raise TimeoutError
+    monkeypatch.setattr(main, "_uso_sb", _SB(_tablas()))
+    original = st.municipios_en_celda
+    monkeypatch.setattr(main.sitio_territorial, "municipios_en_celda", lambda la, lo, **_: original(la, lo, http_get=http_get or caido))
+    r = TestClient(main.app).post("/sitio", json={"lat": 10.92, "lon": -74.79})
+    assert r.status_code == estado, r.text
 
 
 def test_indicador_hidrico_alto_dispara_recomendacion(monkeypatch):
