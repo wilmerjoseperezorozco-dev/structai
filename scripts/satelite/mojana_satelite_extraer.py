@@ -1,13 +1,14 @@
-"""Extrae las series de EN17, EN19, EN20 y EN21 (La Mojana). Solo extrae; el contraste está en mojana_satelite_analisis.py.
+"""Extrae las series de EN17, EN19, EN20, EN21 y EN22 (La Mojana). Solo extrae; el contraste está en mojana_satelite_analisis.py.
 
 Protocolo: docs/investigacion/PREREGISTRO_MOJANA_SATELITE_2026-12.md
-Uso: python mojana_satelite_extraer.py {en19|en20|en17|en21} DIR
+Uso: python mojana_satelite_extraer.py {en17|en19|en20|en21|en22} DIR
   DIR: sword.json (tramos SWORD v17b con geometría), cienagas.json (OpenStreetMap); ahí se escriben los CSV.
 """
 from __future__ import annotations
 
 import csv
 import json
+import os
 import sys
 import time
 import urllib.parse
@@ -16,20 +17,22 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
-import numpy as np
-import rasterio
-from rasterio.enums import Resampling
-from rasterio.features import geometry_mask
-from rasterio.warp import transform_bounds, transform_geom
-from rasterio.windows import from_bounds
-from scipy import ndimage
-from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box, mapping, shape
-from shapely.ops import polygonize, unary_union
+# Antes de importar rasterio: así la configuración vale en todos los hilos
+os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="1", GDAL_HTTP_TIMEOUT="40", VSI_CACHE="TRUE")
+
+import numpy as np  # noqa: E402
+import rasterio  # noqa: E402
+from rasterio.enums import Resampling  # noqa: E402
+from rasterio.features import geometry_mask  # noqa: E402
+from rasterio.warp import transform_bounds, transform_geom  # noqa: E402
+from rasterio.windows import from_bounds  # noqa: E402
+from scipy import ndimage  # noqa: E402
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box, mapping, shape  # noqa: E402
+from shapely.ops import polygonize, unary_union  # noqa: E402
 
 PC = "https://planetarycomputer.microsoft.com/api"
 D = Path(sys.argv[2])
 KM = 1 / 110.6                                              # grados por km, suficiente a 8° N
-ENT = rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY=4, GDAL_HTTP_RETRY_DELAY=1, GDAL_HTTP_TIMEOUT=40)
 _tok: dict = {}
 
 
@@ -66,7 +69,7 @@ def dentro(geom, sh, t, crs) -> np.ndarray:
     return ~geometry_mask([transform_geom("EPSG:4326", crs, mapping(geom))], sh, t)
 
 
-def correr(f, items, nombre, campos, hilos=14):
+def correr(f, items, nombre, campos, hilos=20):
     t0, filas, err = time.time(), [], 0
 
     def seguro(x):
@@ -99,17 +102,17 @@ def en19() -> None:
         its = [i for i in stac("landsat-c2-l2", "2014-01-01/2026-12-20", bb, {"query": {"eo:cloud_cover": {"lt": 70}, "platform": {"in": ["landsat-8", "landsat-9"]}}})]
 
         def f(it):
-            b = {}
-            for k in ("green", "red", "nir08", "swir16", "qa_pixel"):
-                r = leer(firmar("landsat-c2-l2", it["assets"][k]["href"]), bb)
-                if r is None:
-                    return None
-                b[k], t, crs = r
-            z = dentro(zona, b["green"].shape, t, crs)
-            q = b["qa_pixel"]
-            ok = (q & 0b11111) == 0                          # relleno, nube dilatada, cirro, nube, sombra
-            if (ok & z).sum() < 0.95 * z.sum():
+            def banda(k):
+                return leer(firmar("landsat-c2-l2", it["assets"][k]["href"]), bb)
+            r = banda("qa_pixel")
+            if r is None:
                 return None
+            q, t, crs = r
+            z = dentro(zona, q.shape, t, crs)
+            ok = (q & 0b11111) == 0                          # relleno, nube dilatada, cirro, nube, sombra
+            if (ok & z).sum() < 0.95 * z.sum():              # nublada: no se bajan las otras bandas
+                return None
+            b = {k: banda(k)[0] for k in ("green", "red", "nir08", "swir16")}
             g, r_, n, s = (b[k] * 2.75e-5 - 0.2 for k in ("green", "red", "nir08", "swir16"))
             agua = ((g - s) / (g + s + 1e-9) > 0) & z
             lab, _ = ndimage.label(agua, np.ones((3, 3)))
@@ -162,7 +165,10 @@ def en20() -> None:
     its2 = [i for i in stac("sentinel-1-rtc", "2014-10-01/2026-12-20", list(inter.bounds), {"query": {"sat:relative_orbit": {"eq": orb}}}) if "vv" in i["assets"]]
     partes = {f"interior_{k}": box(-75.12 + .1 * (k % 4), 8.15 + .15 * (k // 4), -75.02 + .1 * (k % 4), 8.30 + .15 * (k // 4)) for k in range(12)}
 
-    def g(it):                                               # cada escena puede cubrir solo parte: se mide por teselas
+    def g(it):                                               # si la escena no cubre todo, se mide por teselas
+        s = hacer(list(inter.bounds), partes, 8)(it)
+        if s is not None:
+            return s
         s = []
         for n, z in partes.items():
             r = hacer(list(z.bounds), {n: z}, 8)(it)
@@ -214,7 +220,7 @@ def en17() -> None:
                 tv.append(round(float(a[v].mean()) * 0.02 - 273.15, 3) if v.sum() >= 0.5 * z.sum() else "")
             sal.append((fecha, n, round(fr, 4), *tv))
         return sal
-    correr(f, claves, "en17", ["fecha", "cienaga", "frac_agua", "t_0_1", "t_1_3", "t_5_15"], 16)
+    correr(f, claves, "en17", ["fecha", "cienaga", "frac_agua", "t_0_1", "t_1_3", "t_5_15"])
 
 
 def en21() -> None:
@@ -234,6 +240,34 @@ def en21() -> None:
     correr(f, ids, "en21", ["tramo", "fecha", "wse", "pendiente", "ancho", "calidad", "crid"], 8)
 
 
+def en22() -> None:
+    F = {str(f["attributes"]["reach_id"]): f for f in json.loads((D / "sword.json").read_text())}
+    for nom, rid in (("varas", "61204300081"), ("achi", "61204300061"), ("margento", "61204500031")):
+        eje = LineString(max(F[rid]["geometry"]["paths"], key=len))
+        largo, zona = float(F[rid]["attributes"]["reach_len"]), eje.buffer(0.7 * KM)
+        bb = list(zona.bounds)
+        its = [i for i in stac("sentinel-1-rtc", "2014-10-01/2026-12-20", bb) if "vv" in i["assets"]]
+        cuenta: dict = {}
+        for i in its:
+            f = i["properties"]["datetime"][:10]
+            cuenta.setdefault(i["properties"]["sat:relative_orbit"], [set(), set()])[f >= "2021-09-01"].add(f)
+        orb = max(cuenta, key=lambda o: min(len(cuenta[o][0]), len(cuenta[o][1])))
+        print(nom, {o: (len(a), len(b)) for o, (a, b) in cuenta.items()}, "→", orb)
+
+        def f(it):
+            r = leer(firmar("sentinel-1-rtc", it["assets"]["vv"]["href"]), bb)
+            if r is None:
+                return None
+            a, t, crs = r
+            z = dentro(zona, a.shape, t, crs)
+            if (z & (a > 0)).sum() < 0.98 * z.sum():
+                return None
+            agua = z & (a > 0) & (ndimage.uniform_filter(np.where(a > 0, a, 1.0), 3) < 10 ** -1.8)
+            lab, _ = ndimage.label(agua, np.ones((3, 3)))
+            tocan = np.unique(lab[dentro(eje.buffer(0.06 * KM), z.shape, t, crs) & agua])
+            return [(it["properties"]["datetime"][:10], it["id"], round(np.isin(lab, tocan[tocan > 0]).sum() * abs(t.a * t.e) / largo, 1))]
+        correr(f, [i for i in its if i["properties"]["sat:relative_orbit"] == orb], f"en22_{nom}", ["fecha", "id", "ancho_m"])
+
+
 if __name__ == "__main__":
-    with ENT:
-        {"en17": en17, "en19": en19, "en20": en20, "en21": en21}[sys.argv[1]]()
+    {"en17": en17, "en19": en19, "en20": en20, "en21": en21, "en22": en22}[sys.argv[1]]()

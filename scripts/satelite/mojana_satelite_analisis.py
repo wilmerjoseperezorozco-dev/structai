@@ -1,4 +1,4 @@
-"""Contrastes de EN17, EN19 y EN20 y descripción de EN21 (La Mojana).
+"""Contrastes de EN17, EN19, EN20 y EN22 y descripción de EN21 (La Mojana).
 
 Protocolo congelado: docs/investigacion/PREREGISTRO_MOJANA_SATELITE_2026-12.md
 Uso: python mojana_satelite_analisis.py DIR_SATELITE DIR_IDEAM
@@ -180,9 +180,42 @@ def en21() -> dict:
     return sal
 
 
+def en22(rng) -> dict:
+    sal = {}
+    for nom, est in (("varas", "0025027200"), ("achi", "0025027160"), ("margento", "0025027050")):
+        nv, f = nivel(est), {}
+        for r in filas(f"en22_{nom}"):
+            if d(r["fecha"]) in nv:
+                f.setdefault(d(r["fecha"]), []).append(float(r["ancho_m"]))
+        t = np.array(sorted(f))
+        h, w = np.array([nv[k] for k in t]), np.array([np.mean(f[k]) for k in t])
+        an, de, bajo = t <= FIN_ANTES, t >= INI_DESPUES, h <= ref(nv, 50)
+        lo, hi = max(h[an & bajo].min(), h[de & bajo].min()), min(h[an & bajo].max(), h[de & bajo].max())
+        u = (an | de) & bajo & (h >= lo) & (h <= hi)
+        q = h[u] - h[u].mean()
+        X, y, g = np.column_stack([np.ones(u.sum()), q, q ** 2, de[u].astype(float)]), w[u], de[u]
+        mes = np.array([date.fromordinal(int(k)).year * 12 + date.fromordinal(int(k)).month for k in t[u]])
+        blo = [[np.flatnonzero((mes == m) & (g == s)) for m in np.unique(mes[g == s])] for s in (False, True)]
+        c = float(np.linalg.lstsq(X, y, rcond=None)[0][3])
+        bs = []
+        for _ in range(B):
+            i = np.concatenate([b[k] for b in blo for k in rng.integers(0, len(b), len(b))])
+            bs.append(np.linalg.lstsq(X[i], y[i], rcond=None)[0][3])
+        bs = np.array(bs)
+        sal[nom] = {"n_antes": int((~g).sum()), "n_despues": int(g.sum()), "rango_m": [float(lo), float(hi)], "ancho_medio_m": float(y.mean()), "d_m": c, "ic95_m": np.percentile(bs, [2.5, 97.5]).tolist(),
+                    "cambio_pct": 100 * c / float(y.mean()), "p": float(min(1, 2 * (1 + min((bs <= 0).sum(), (bs >= 0).sum())) / (B + 1)))}
+    if min(min(v["n_antes"], v["n_despues"]) for v in sal.values()) < 10:
+        return sal | {"veredicto": "NO_EVALUABLE"}
+    a, b = sorted(("varas", "achi"), key=lambda k: sal[k]["p"])
+    sal[a]["p_holm"] = min(1.0, 2 * sal[a]["p"])
+    sal[b]["p_holm"] = max(sal[a]["p_holm"], sal[b]["p"])
+    pasa = [k for k in (a, b) if abs(sal[k]["cambio_pct"]) >= 5 and np.prod(sal[k]["ic95_m"]) > 0 and sal[k]["p_holm"] < 0.05 and abs(sal[k]["cambio_pct"]) > abs(sal["margento"]["cambio_pct"])]
+    return sal | {"pasan": pasa, "veredicto": "CONFIRMADA" if pasa else "NO_CONFIRMADA"}
+
+
 def main() -> None:
     rng = np.random.default_rng(SEMILLA)
-    r = {"EN19": en19(rng), "EN20": en20(rng), "EN17": en17(rng), "EN21": en21(), "calculado": datetime.now().date().isoformat()}
+    r = {"EN19": en19(rng), "EN20": en20(rng), "EN17": en17(rng), "EN21": en21(), "EN22": en22(np.random.default_rng(SEMILLA)), "calculado": datetime.now().date().isoformat()}
     (AQUI / "mojana_satelite_resultados.json").write_text(json.dumps(r, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(r, ensure_ascii=False, indent=1))
 

@@ -57,3 +57,11 @@ Fecha: 2026-12-23. Ciclo DVT. Método propuesto por Wilmer Pérez: medir la resp
 ## 7. Fuentes
 
 Microsoft Planetary Computer (Landsat, Sentinel-1, MODIS), NASA PO.DAAC Hydrocron (SWOT), SWORD v17b, OpenStreetMap (ODbL), IDEAM.
+
+## 8. Adición: EN22, ancho a igual nivel con radar
+
+Escrita el 2026-12-23 **después** de ver que EN19 no es evaluable por nubes (Las Varas: 2 escenas antes y 0 después) y que en Achí, con 7 y 8 escenas, el ancho óptico cambió +1,1 % [IC95 con el 0 dentro]. No se había medido ningún ancho con radar. EN19 conserva su veredicto.
+
+- **Imágenes:** Sentinel-1 RTC a 10 m, VV < −18 dB; por tramo, la órbita con más fechas en su período más pobre. Zona, conexión con el eje, miras, períodos, nivel ≤ mediana, modelo, umbral del 5 %, control de Margento y Holm: iguales a EN19. Mínimo: 10 fechas por período también en el control; si falta, NO_EVALUABLE.
+- **Límite:** la arena seca y lisa también se ve oscura en radar. La medida es «cauce sin vegetación ni oleaje», no agua pura; puede ocultar barras nuevas.
+- **Incertidumbre:** el remuestreo se hace por meses calendario completos, porque las fechas seguidas se parecen.
