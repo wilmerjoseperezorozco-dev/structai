@@ -99,7 +99,7 @@ def sb(monkeypatch):
 def test_guardar_y_repetir_no_vuelve_a_supabase(sb):
     rmn._guardar_en_cache("ask", "¿Qué es Aa?", {"respuesta": "aceleración pico efectiva"})
     assert sb.viajes == ["upsert"]
-    r = rmn._buscar_en_cache("ask", "  ¿qué es   AA? ")                     # misma pregunta normalizada
+    r = rmn._buscar_en_cache("ask", "  ¿qué es   Aa? ")                     # misma pregunta: espacios y primera palabra
     assert r == {"respuesta": "aceleración pico efectiva", "desde_cache": True}
     assert sb.viajes == ["upsert"]                                          # acierto de nivel 1: 0 viajes
 
@@ -150,7 +150,7 @@ def test_version_manual_invalida_sin_redesplegar(sb, monkeypatch):
 
 def test_version_sin_indice_local_es_estable(monkeypatch):
     monkeypatch.setattr(rmn, "_indice_local", lambda: None)
-    assert rmn.version_datos_cache() == rmn.version_datos_cache() == f"m{rmn.RAG_CACHE_VERSION}:rpc"
+    assert rmn.version_datos_cache() == rmn.version_datos_cache() == f"k{rmn.VERSION_CLAVE}:m{rmn.RAG_CACHE_VERSION}:rpc"
     monkeypatch.setattr(rmn, "_indice_local", lambda: _indice_con(None))           # manifiesto anterior a #1061
     assert rmn.version_datos_cache().endswith(":rpc")
 
