@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-09",
+ "actualizado": "2026-12-23",
  "hipotesis": [
   {
    "id": "DVT-H5-273",
@@ -1983,6 +1983,24 @@
    "motor": null,
    "regla": null,
    "nota": "El control por pendiente es post hoc. La pendiente sigue siendo la línea base."
+  },
+  {
+   "id": "DVT-EN1-1479",
+   "titulo": "El Niño reduce la lluvia anual al menos 5 puntos más en la llanura costera que en la serranía cercana del Caribe",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1479,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_EN1_NINO_RELIEVE.md",
+    "docs/investigacion/PREREGISTRO_ENSO_TERRITORIO_2026-12.md",
+    "scripts/satelite/en1_nino_relieve.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Caribe −0,5 puntos [−2,3; +1,4]; Atlántico +1,2 [−2,5; +5,0]; la sequía es pareja, cerca de −14 % en ambos terrenos",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Escala municipal con CHIRPS: no descarta un contraste local de brisa. De junio a noviembre hay un indicio de −2,2 puntos, solo descriptivo."
   }
  ],
  "fuentes_sin_hipotesis": {}
