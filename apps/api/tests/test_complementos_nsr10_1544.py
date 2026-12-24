@@ -19,9 +19,9 @@ C = "NSR-10 Título C"
 
 def test_cada_formula_guardada_esta_bien_formada():
     fs = [f for v in k.formulas().values() for f in v]
-    assert len(fs) >= 670
+    assert len(fs) >= 1700
     assert not [f for f in fs if (f.count("("), f.count("[")) != (f.count(")"), f.count("]"))]
-    a_mano = {f for v in rev.A_MANO.values() for f in v}                         # escritas mirando la página; algunas llevan palabras
+    a_mano = {f for v in rev.A_MANO.values() for f in v} | {c for v in rev.CORRECCIONES.values() for c in v.values()}                         # escritas mirando la página; algunas llevan palabras
     assert not [f for f in fs if f not in a_mano and not fp.bien_formada(f)]
     assert not [f for f in fs if re.search(r"[⎛⎜⎝⎞⎟⎠]|\.\.|\blg\b", f)]
 
@@ -33,6 +33,9 @@ def test_cada_formula_guardada_esta_bien_formada():
     ("B.4.5.1", "0.25 + (4.6/√Ai)"), ("B.6.5.8.1", "^0.63"), ("D.5.8.4.2", "0.33 − 0.13·Mu/(Vu·d)"), ("D.3.7.5", "≤ 0.8·f'cu"),
     ("E.3.6.4", "Mo·Ap/t"), ("G.4.3.6", "Cp·F*c"), ("G.3.3.4.3", "(FbE/F*b)/0.95"), ("H.4.7.2", "0.35 − (2·Su/PA)"),
     ("J.3.5.4.3", "14.74·(W/P)^0.7"), ("K.4.2.8.6.1", "(hp·c2)/(bp·c1)"),
+    ("F.2.5.3", "[0.658^(Fy/Fe)]·Fy"), ("F.2.4.3", "1 − x̄/ℓ"), ("F.2.10.10.2", "(5k + ℓb)·Fyw·tw"), ("F.2.6.10.3", "√(Fy/E)"),
+    ("F.2.7.6", "(D/t)^(5/4)"), ("F.4.3.4.1", "[0.658^(λc²)]·Fy"), ("F.4.3.3.7.1", "25t·[0.0024·(Lst/t) + 0.72]"),
+    ("F.4.2.5.1.1", "(1 + γ·(n + 1))^(1/4)"), ("F.5.4.3.3", "(25·y1/(po·y2))^(1/2)"), ("F.3.6.3.5.2", "imprime 1.5"),
 ])
 def test_formulas_que_la_medicion_encontro_rotas(numeral, trozo):
     assert any(trozo in f for f in k.formulas()[numeral])
@@ -48,6 +51,14 @@ def test_la_nota_va_con_su_articulo_y_no_con_uno_citado():
 def test_las_descartadas_no_vuelven():
     datos = k.formulas()
     assert not [(n, f) for n, fs in rev.DESCARTADAS.items() for f in fs if f in datos.get(n, []) and f not in rev.A_MANO.get(n, [])]
+
+
+def test_las_correcciones_del_titulo_f_se_aplican():
+    datos = k.formulas()
+    for n, c in rev.CORRECCIONES.items():
+        for leida, buena in c.items():
+            assert leida not in datos.get(n, []) or leida == buena, (n, leida)
+            assert buena is None or buena in datos[n], (n, buena)
 
 
 def test_la_norma_guardada_solo_con_la_letra_tambien_recibe_notas():
