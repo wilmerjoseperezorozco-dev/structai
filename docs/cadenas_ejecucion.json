@@ -1,13 +1,13 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1124,
- "funciones": 5644,
+ "modulos": 1126,
+ "funciones": 5645,
  "resolucion": {
-  "externo": 1510,
-  "import": 542,
-  "local": 860,
-  "por_nombre": 196
+  "externo": 1512,
+  "import": 543,
+  "local": 861,
+  "por_nombre": 197
  },
  "cadenas": [
   {
@@ -24896,6 +24896,75 @@
      ],
      "via": "externo",
      "linea": "scripts/satelite/v1_municipal.py:233",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/evaluacion/chat_40/sortear.py",
+   "clase": "pipeline",
+   "familia": "scripts/evaluacion",
+   "funcion": "scripts/evaluacion/chat_40/sortear.py::main",
+   "pasos": 5,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_norma",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": true,
+   "secuencia": [
+    {
+     "paso": "packages/structai/rag_multi_norma.py::embed_query",
+     "tipo": "cache",
+     "tipos": [
+      "cache"
+     ],
+     "via": "local",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
+     "norma": false
+    },
+    {
+     "paso": "packages/structai/alcance_territorial.py::normas_fuera_de_alcance",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "import",
+     "linea": "packages/structai/rag_multi_norma.py:1983",
+     "norma": true
+    },
+    {
+     "paso": "packages/bim-intelligence/src/mcp/tools/search.py::search_knowledge",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "por_nombre",
+     "linea": "packages/structai/rag_multi_norma.py:1987",
+     "norma": true
+    },
+    {
+     "paso": "sb.rpc().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "packages/structai/rag_multi_norma.py:1991",
+     "norma": false
+    },
+    {
+     "paso": "json.dump",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/evaluacion/chat_40/sortear.py:32",
      "norma": false
     }
    ]
