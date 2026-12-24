@@ -652,6 +652,40 @@
    "evidencia": "Achí +9,2 % (p de Holm 0,10); Las Varas +0,6 %; control −6,7 %",
    "fuente": "docs/investigacion/RESULTADOS_MOJANA_SATELITE.md",
    "issue": 1488
+  },
+  {
+   "id": "AB-DVT-SM2-1525",
+   "hipotesis": "DVT-SM2-1525",
+   "accion": "NO_PREDECIR",
+   "cuando": {
+    "tema": [
+     "pronostico_sismo"
+    ]
+   },
+   "mensaje": "No pronostico la fecha, el lugar ni la magnitud de un sismo: los grandes ocurren sin ciclos ni rachas detectables (SM2). Para diseñar rige la amenaza de la NSR-10.",
+   "veredicto": "NO_CONFIRMADA",
+   "evidencia": "n = 636; p = 0,30; p Holm 0,84",
+   "fuente": "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+   "issue": 1525
+  },
+  {
+   "id": "AB-DVT-SM4-1525",
+   "hipotesis": "DVT-SM4-1525",
+   "accion": "NO_PREDECIR",
+   "cuando": {
+    "tema": [
+     "sismos"
+    ],
+    "predictor": [
+     "ONI",
+     "ENSO"
+    ]
+   },
+   "mensaje": "No relaciono El Niño con los sismos: en 50 años de catálogo no hay un cambio detectable del ritmo mundial (SM4).",
+   "veredicto": "NO_EVALUABLE",
+   "evidencia": "+3,1 %; p = 0,28; mínimo detectable 7,7 %",
+   "fuente": "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+   "issue": 1525
   }
  ]
 }

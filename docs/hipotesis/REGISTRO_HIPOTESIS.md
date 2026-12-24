@@ -4,17 +4,17 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**112 hipótesis** · DVT: 69 · RVI: 43 · reglas de abstención: 36
+**118 hipótesis** · DVT: 75 · RVI: 43 · reglas de abstención: 38
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 49 |
+| CONFIRMADA | 50 |
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 7 |
 | EXPLORATORIA | 4 |
 | NO_CONCLUYENTE | 5 |
-| NO_CONFIRMADA | 32 |
-| NO_EVALUABLE | 4 |
+| NO_CONFIRMADA | 36 |
+| NO_EVALUABLE | 5 |
 | VALIDACION | 3 |
 
 ## Ya es parte de un motor (20)
@@ -54,7 +54,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-FZ3-1509` | RVI | Una compuerta que lee el JSON Schema detiene toda solicitud incompleta o con campos desconocidos antes del motor | CONFIRMADA | 2.029 de 2.029 detenidas; 272 de 272 válidas pasan | #1509 | packages/contrato-motor/contrato_motor/compuerta.py | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
 | `RVI-352-EMB` | RVI | Embeddings sin truncar a 128 tokens recuperan mejor | CONFIRMADA | e5-small R@4 0,375 frente a 0,233; C-todo agrega 5 callejones y no es admisible | #352 | — | [RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md](../../docs/evaluacion/RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md) |
 
-## Enseña a StructAI a decir que no (regla de abstención) (20)
+## Enseña a StructAI a decir que no (regla de abstención) (22)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -74,6 +74,8 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-ACERO-262` | DVT | Pronóstico del precio del acero corrugado (ICOCIV) | NO_CONFIRMADA | Ningún modelo supera al ingenuo de forma preregistrada | #262 | NO_PREDECIR | [RESULTADOS_ACERO_262.md](../../scripts/precios/RESULTADOS_ACERO_262.md) |
 | `DVT-A4-SGC` | DVT | Apéndice A-4 de la NSR-10 frente a la capa del SGC | DESCRIPTIVA | 29 municipios con Aa o Av distinto; no se sabe cuál fuente es la vigente | #135 | ADVERTIR | [RESULTADOS_AUDITORIA_A4_VS_SGC.md](../../scripts/ingesta/nsr10/RESULTADOS_AUDITORIA_A4_VS_SGC.md) |
 | `DVT-INTENSIDAD-A4` | DVT | Capas de intensidad del SGC frente al A-4 | DESCRIPTIVA | Ningún municipio con intensidad ≥ 8 en zona Baja; el PGA del SGC no es comparable con el Aa | — | ABSTENERSE | [RESULTADOS_INTENSIDAD_VS_A4.md](../../scripts/ingesta/nsr10/RESULTADOS_INTENSIDAD_VS_A4.md) |
+| `DVT-SM2-1525` | DVT | Los sismos M ≥ 7 sin réplicas tienen ciclos o rachas | NO_CONFIRMADA | n = 636; p = 0,30; p Holm 0,84 | #1525 | NO_PREDECIR | [RESULTADOS_RITMO_SISMICO.md](../../docs/investigacion/RESULTADOS_RITMO_SISMICO.md) |
+| `DVT-SM4-1525` | DVT | El Niño cambia al menos 5 % el ritmo mundial de sismos M ≥ 5,5 | NO_EVALUABLE | +3,1 %; p = 0,28; mínimo detectable 7,7 % | #1525 | NO_PREDECIR | [RESULTADOS_RITMO_SISMICO.md](../../docs/investigacion/RESULTADOS_RITMO_SISMICO.md) |
 | `DVT-H6-273` | DVT | Vías principales en terreno bajo y vías averiadas por eventos hídricos | CONFIRMADA | ρ parcial +0,12 [+0,03; +0,21], justo encima del umbral; AUC para predecir 0,48 | #273 | NO_PREDECIR | [RESULTADOS_H6_VIAS.md](../../scripts/satelite/RESULTADOS_H6_VIAS.md) |
 | `DVT-INDICE-VIAL` | DVT | Índice geomorfométrico (pendiente + TWI + distancia a drenaje) para vías terciarias | NO_CONFIRMADA | No supera a la pendiente sola (ΔAUC −0,095 [−0,386; +0,091]) | #155 | ABSTENERSE | [RESULTADOS_INDICE_VIAL.md](../../scripts/satelite/RESULTADOS_INDICE_VIAL.md) |
 | `DVT-V1` | DVT | La exposición vial a terreno bajo predice viviendas dañadas fuera del Caribe | NO_CONFIRMADA | ρ = 0,00 en 14 departamentos; no mejora la focalización | — | NO_PREDECIR | [RESULTADOS_V1.md](../../scripts/satelite/RESULTADOS_V1.md) |
@@ -98,7 +100,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (40)
+## Resultado informativo (no cambia el comportamiento) (44)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -128,6 +130,10 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-A4-BRECHA-B1` | DVT | Los municipios con brecha A-4/SGC son más vulnerables | NO_CONFIRMADA | B1 no se cumple | #135 | — | [RESULTADOS_BRECHA_NORMATIVA.md](../../scripts/ingesta/nsr10/RESULTADOS_BRECHA_NORMATIVA.md) |
 | `DVT-CATALOGO-A4` | DVT | El catálogo de sismos del SGC concuerda con el Aa | CONFIRMADA | C1 ρ +0,21 [+0,11; +0,34] débil; C2 mal definido | — | — | [RESULTADOS_CATALOGO_SISMOS_VS_A4.md](../../scripts/ingesta/nsr10/RESULTADOS_CATALOGO_SISMOS_VS_A4.md) |
 | `DVT-SISM-HIST` | DVT | El mapa municipal de intensidad máxima se reproduce desde sus puntos | NO_CONFIRMADA | No se reproduce; no implica que el mapa esté mal | — | — | [RESULTADOS_SISMICIDAD_HISTORICA.md](../../scripts/ingesta/nsr10/RESULTADOS_SISMICIDAD_HISTORICA.md) |
+| `DVT-SM1-1525` | DVT | En 2026 hubo más sismos fuertes en el mundo que lo normal | NO_CONFIRMADA | 15 con M ≥ 7 (rango normal 7–22) y 46 con M ≥ 6,5 (25–64) | #1525 | — | [RESULTADOS_RITMO_SISMICO.md](../../docs/investigacion/RESULTADOS_RITMO_SISMICO.md) |
+| `DVT-SM3-1525` | DVT | Al menos el 85 % de los sismos M ≥ 5,5 de 2026 está a menos de 200 km de un límite de placa | NO_CONFIRMADA | 83 %, en una franja que ocupa el 17 % de la Tierra (4,8 veces) | #1525 | — | [RESULTADOS_RITMO_SISMICO.md](../../docs/investigacion/RESULTADOS_RITMO_SISMICO.md) |
+| `DVT-SM5-1525` | DVT | El 10 % de la superficie más activa en el pasado contiene al menos el 80 % de los sismos M ≥ 6 de 2026 | CONFIRMADA | 98 % (134 de 137); 2006–2025: 95 % en promedio, 92 % el peor año | #1525 | — | [RESULTADOS_RITMO_SISMICO.md](../../docs/investigacion/RESULTADOS_RITMO_SISMICO.md) |
+| `DVT-SM6-1525` | DVT | Un sismo M ≥ 7,5 aumenta los sismos a más de 1.500 km en los 3 días siguientes | NO_CONFIRMADA | 0,97 [0,85; 1,11]; p = 0,67 | #1525 | — | [RESULTADOS_RITMO_SISMICO.md](../../docs/investigacion/RESULTADOS_RITMO_SISMICO.md) |
 | `DVT-C1-VIASHAND` | DVT | Exposición de la red vial principal a terreno bajo (HAND) en el Caribe | NO_CONFIRMADA | Mediana +0,029 [−0,001; +0,074]; no se cumple por poco | — | — | [RESULTADOS_VIAS_HAND.md](../../scripts/satelite/RESULTADOS_VIAS_HAND.md) |
 | `DVT-V1-PERU` | DVT | Réplica de V1 en Perú (SINPAD) | NO_CONFIRMADA | RR 1,09 con límite inferior 0,99; costa positiva y sierra negativa | #110 | — | [RESULTADOS_V1_PERU.md](../../scripts/regional/RESULTADOS_V1_PERU.md) |
 | `RVI-F3-275` | RVI | Confiabilidad bajo gravedad de pórticos NSR-10 (β ≥ 3,8) | CONFIRMADA | H-F3a: mediana de β ≥ 3,8 en las tres zonas | #276 | — | [RESULTADOS_F3_CONFIABILIDAD.md](../../docs/memoria_calculo/RESULTADOS_F3_CONFIABILIDAD.md) |
@@ -201,3 +207,5 @@ Se publican en `packages/contrato-motor/contrato_motor/reglas_abstencion.json` y
 | `AB-DVT-EN20-1488` | ADVERTIR | tema ∈ {mancha_inundacion_radar}; cobertura ∈ {urbana, vegetacion} | El radar no ve bien el agua entre casas ni bajo la vegetación: «sin agua» en esta zona no significa «sin inundación» (EN20). |
 | `AB-DVT-EN21-1488` | ABSTENERSE | tema ∈ {caudal_por_boquete}; profundidad ∈ {desconocida} | No estimo el caudal que entra por el boquete: el ancho y la pendiente de satélite no bastan sin una profundidad medida (EN21). |
 | `AB-DVT-EN22-1488` | ABSTENERSE | tema ∈ {cambio_del_lecho}; fuente ∈ {ancho_satelital} | No digo si el lecho subió o bajó a partir del ancho del agua: el ancho a igual nivel depende de las orillas, no del fondo sumergido (EN19, EN22). Se necesita batimetría. |
+| `AB-DVT-SM2-1525` | NO_PREDECIR | tema ∈ {pronostico_sismo} | No pronostico la fecha, el lugar ni la magnitud de un sismo: los grandes ocurren sin ciclos ni rachas detectables (SM2). Para diseñar rige la amenaza de la NSR-10. |
+| `AB-DVT-SM4-1525` | NO_PREDECIR | tema ∈ {sismos}; predictor ∈ {ONI, ENSO} | No relaciono El Niño con los sismos: en 50 años de catálogo no hay un cambio detectable del ritmo mundial (SM4). |

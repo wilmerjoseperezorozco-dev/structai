@@ -1,67 +1,67 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
- "actualizado": "2026-12-23",
- "total": 112,
- "confirmadas": 49,
- "adversas": 39,
+ "actualizado": "2026-12-24",
+ "total": 118,
+ "confirmadas": 50,
+ "adversas": 43,
  "por_veredicto": {
-  "CONFIRMADA": 49,
-  "NO_CONFIRMADA": 32,
+  "CONFIRMADA": 50,
+  "NO_CONFIRMADA": 36,
   "DESCRIPTIVA": 8,
   "EN_CONTRA": 7,
   "NO_CONCLUYENTE": 5,
+  "NO_EVALUABLE": 5,
   "EXPLORATORIA": 4,
-  "NO_EVALUABLE": 4,
   "VALIDACION": 3
  },
  "ultimas": [
   {
-   "id": "RVI-FZ3-1509",
-   "titulo": "Una compuerta que lee el JSON Schema detiene toda solicitud incompleta o con campos desconocidos antes del motor",
+   "id": "DVT-SM6-1525",
+   "titulo": "Un sismo M ≥ 7,5 aumenta los sismos a más de 1.500 km en los 3 días siguientes",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "sismica",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1525"
+  },
+  {
+   "id": "DVT-SM5-1525",
+   "titulo": "El 10 % de la superficie más activa en el pasado contiene al menos el 80 % de los sismos M ≥ 6 de 2026",
    "veredicto": "CONFIRMADA",
-   "dominio": "plataforma",
+   "dominio": "sismica",
    "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1509"
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1525"
   },
   {
-   "id": "RVI-FZ2-1506",
-   "titulo": "Ningún endpoint de cálculo ignora en silencio un campo desconocido",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "plataforma",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1506"
-  },
-  {
-   "id": "RVI-FZ1-1507",
-   "titulo": "Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "plataforma",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1507"
-  },
-  {
-   "id": "DVT-EN25-1496",
-   "titulo": "Más del 10 % de las estaciones activas y evaluables publica el caudal con una curva sin cambio detectable en 10 años o más",
-   "veredicto": "CONFIRMADA",
-   "dominio": "hidrologia",
+   "id": "DVT-SM4-1525",
+   "titulo": "El Niño cambia al menos 5 % el ritmo mundial de sismos M ≥ 5,5",
+   "veredicto": "NO_EVALUABLE",
+   "dominio": "sismica",
    "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1496"
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1525"
   },
   {
-   "id": "DVT-EN23-1488",
-   "titulo": "El agua de más en el interior de La Mojana persiste al descontar la lluvia y el nivel del San Jorge",
-   "veredicto": "NO_CONCLUYENTE",
-   "dominio": "hidrologia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
-  },
-  {
-   "id": "DVT-EN22-1488",
-   "titulo": "A igual nivel, el Cauca cambió de ancho después de 2021 (radar)",
+   "id": "DVT-SM3-1525",
+   "titulo": "Al menos el 85 % de los sismos M ≥ 5,5 de 2026 está a menos de 200 km de un límite de placa",
    "veredicto": "NO_CONFIRMADA",
-   "dominio": "hidrologia",
+   "dominio": "sismica",
    "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1525"
+  },
+  {
+   "id": "DVT-SM2-1525",
+   "titulo": "Los sismos M ≥ 7 sin réplicas tienen ciclos o rachas",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "sismica",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1525"
+  },
+  {
+   "id": "DVT-SM1-1525",
+   "titulo": "En 2026 hubo más sismos fuertes en el mundo que lo normal",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "sismica",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1525"
   }
  ]
 }
