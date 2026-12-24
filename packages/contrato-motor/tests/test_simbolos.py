@@ -17,6 +17,13 @@ CLAVES = sorted(diccionario())
 VALORES = ["32", "0,15", "0.15", "1.250,5", "-3", "−3", "+2", "2,5 × 10⁻⁵", "2.5x10^-5", "1 × 10⁶", "3 · 10⁻³"]
 
 
+def test_la_web_muestra_exactamente_la_lista_curada():
+    """#1531 S5: ni una magnitud más. Los símbolos sin revisar no se muestran nunca."""
+    web = json.loads((RAIZ / "apps/web/src/data/magnitudes.json").read_text(encoding="utf-8"))
+    assert web == [{"clave": m.clave, "nombre": m.nombre, "simbolo": m.simbolo, "formas": list(m.formas), "unidad": m.unidad}
+                   for m in diccionario().values()]
+
+
 # --- S1: cada magnitud existe en un motor; ida y vuelta sin pérdida ------------------------------------------------------
 def test_cada_magnitud_existe_en_un_motor_o_en_la_norma():
     esquemas = json.loads((RAIZ / "docs/api/openapi.json").read_text(encoding="utf-8"))["components"]["schemas"]
