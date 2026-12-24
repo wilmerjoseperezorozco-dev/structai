@@ -3484,6 +3484,7 @@
      "altitud_msnm": {
       "default": 1000.0,
       "description": "Altitud de la estación (msnm) — afecta NPSH y presión de vapor",
+      "maximum": 6000.0,
       "minimum": 0.0,
       "title": "Altitud Msnm",
       "type": "number"
