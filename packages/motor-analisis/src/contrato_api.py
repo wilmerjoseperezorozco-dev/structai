@@ -26,7 +26,7 @@ VALORES_DIAGRAMA_MAX = 100_000   # elementos × casos × puntos
 
 
 class ElementoIn(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     i: int = Field(..., ge=0)
     j: int = Field(..., ge=0)
     E: float = Field(..., gt=0, description="kN/m²")
@@ -37,14 +37,14 @@ class ElementoIn(BaseModel):
 
 
 class CasoIn(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     nombre: str
     nodales: dict[int, tuple[float, float, float]] = Field(default_factory=dict, description="nodo → (fx kN, fy kN, mz kN·m)")
     uniformes: dict[int, float] = Field(default_factory=dict, description="elemento horizontal → w kN/m hacia abajo")
 
 
 class SolicitudPortico(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     nodos: list[tuple[float, float]] = Field(..., min_length=2, max_length=NODOS_MAX, description="(x m, y m)")
     elementos: list[ElementoIn] = Field(..., min_length=1, max_length=ELEMENTOS_MAX)
     apoyos: dict[int, tuple[bool, bool, bool]] = Field(..., description="nodo → (ux, uy, rz) restringidos")

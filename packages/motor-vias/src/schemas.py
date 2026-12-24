@@ -33,7 +33,7 @@ from .ntc_materiales_2 import (
 # ── Diseño geométrico ───────────────────────────────────────────────────────
 
 class DisenoGeometricoRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     tipo_via: TipoViaGeometrico
     velocidad_diseno: float = Field(..., description="km/h, múltiplo de 10 entre 30 y 120")
     topografia: TopografiaGeometrico
@@ -49,7 +49,7 @@ class DisenoGeometricoRequest(BaseModel):
 # ── Pavimentos ───────────────────────────────────────────────────────────────
 
 class PavimentosRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     tipo_pavimento: TipoPavimento
     tipo_via: TipoViaPavimento
     tpd: int = Field(..., gt=0, description="Tránsito Promedio Diario")
@@ -99,7 +99,7 @@ class PavimentosRequest(BaseModel):
 # ── Mantenimiento ────────────────────────────────────────────────────────────
 
 class MantenimientoRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     tipo_via: TipoViaMantenimiento
     tipo_mantenimiento: TipoMantenimiento
     deterioro_tipo: TipoDeterioro
@@ -115,7 +115,7 @@ class MantenimientoRequest(BaseModel):
 # ── Topografía ───────────────────────────────────────────────────────────────
 
 class CierreNivelacionRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     error_medido_mm: float = Field(..., allow_inf_nan=False, description="Error de cierre medido (mm); se usa su valor absoluto")
     distancia_km: float = Field(..., gt=0, allow_inf_nan=False, description="Longitud K del circuito nivelado (km)")
     estandar: EstandarNivelacion = EstandarNivelacion.INVIAS
@@ -124,7 +124,7 @@ class CierreNivelacionRequest(BaseModel):
 # ── NTC 2017 — Adoquines de concreto para pavimentos ─────────────────────────
 
 class NTC2017Request(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     nombre: str
     aplicacion: AplicacionAdoquin
     tipo: TipoAdoquinNTC2017
@@ -139,7 +139,7 @@ class NTC2017Request(BaseModel):
 # ── NTC 4342 — Geotextiles ────────────────────────────────────────────────────
 
 class NTC4342Request(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     nombre: str
     tipo: TipoGeotextil
     retencion_asfaltica_l_m2: float
@@ -151,7 +151,7 @@ class NTC4342Request(BaseModel):
 # ── NTC 121 — Cemento hidráulico ──────────────────────────────────────────────
 
 class NTC121Request(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     nombre: str
     tipo: TipoCemento
     resistencia_compresion_mpa: dict[int, float] = Field(..., description="{edad_dias: resistencia_mpa}")
@@ -166,6 +166,7 @@ class NTC121Request(BaseModel):
 # ── NTC 1299 — Aditivos químicos para concreto ────────────────────────────────
 
 class NTC1299Request(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     nombre: str
     tipo: TipoAditivo
     descripcion: str
@@ -177,7 +178,7 @@ class NTC1299Request(BaseModel):
 # ── NTC 1362 — Cemento hidráulico blanco ──────────────────────────────────────
 
 class NTC1362Request(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     nombre: str
     tipo: TipoCementoBlanco
     resistencia_mpa: dict[int, float] = Field(..., description="{edad_dias: resistencia_mpa}")
@@ -193,7 +194,7 @@ class NTC1362Request(BaseModel):
 # ── NTC 3459 — Agua para elaboración de concreto ──────────────────────────────
 
 class AnalisisAguaInput(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     sulfatos_mg_l: float = Field(..., ge=0, allow_inf_nan=False)            # #912
     cloruros_mg_l: float = Field(..., ge=0, allow_inf_nan=False)
     solidos_totales_mg_l: float = Field(..., ge=0, allow_inf_nan=False)
@@ -205,6 +206,7 @@ class AnalisisAguaInput(BaseModel):
 
 
 class NTC3459Request(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     nombre: str
     fuente: FuenteAgua
     analisis: AnalisisAguaInput
@@ -216,7 +218,7 @@ class NTC3459Request(BaseModel):
 # ── NTC 3493 — Cenizas volantes y puzolanas naturales ─────────────────────────
 
 class AnalisisAditivoMineralInput(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     sio2_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     al2o3_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     fe2o3_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
@@ -228,6 +230,7 @@ class AnalisisAditivoMineralInput(BaseModel):
 
 
 class NTC3493Request(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     nombre: str
     clase: ClaseAditivoMineral
     analisis: AnalisisAditivoMineralInput
@@ -239,7 +242,7 @@ class NTC3493Request(BaseModel):
 # ── NTC 3502 — Aditivos incorporadores de aire ────────────────────────────────
 
 class NTC3502Request(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     nombre: str
     tipo: TipoAditivoAire
     contenido_aire_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
@@ -253,7 +256,7 @@ class NTC3502Request(BaseModel):
 # ── NTC 3760 — Pigmentos para concreto coloreado ──────────────────────────────
 
 class NTC3760Request(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     nombre: str
     tipo: TipoPigmento
     presentacion: PresentacionPigmento
@@ -267,7 +270,7 @@ class NTC3760Request(BaseModel):
 # ── NTC 4018 — Escoria de alto horno ──────────────────────────────────────────
 
 class AnalisisEscoriaInput(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     indice_actividad_7dias: float
     indice_actividad_28dias: float
     finura_blaine_m2_kg: float
@@ -278,6 +281,7 @@ class AnalisisEscoriaInput(BaseModel):
 
 
 class NTC4018Request(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     nombre: str
     grado: GradoEscoria
     analisis: AnalisisEscoriaInput
@@ -288,7 +292,7 @@ class NTC4018Request(BaseModel):
 # ── NTC 4024 — Prefabricados de concreto ──────────────────────────────────────
 
 class DimensionesPrefabricadoInput(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     longitud_mm: float = Field(..., gt=0, allow_inf_nan=False)              # #907
     altura_mm: float = Field(..., gt=0, allow_inf_nan=False)
     espesor_mm: float = Field(..., gt=0, allow_inf_nan=False)
@@ -297,7 +301,7 @@ class DimensionesPrefabricadoInput(BaseModel):
 
 
 class ResultadosEnsayoInput(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     resistencia_compresion_mpa: Optional[float] = None
     absorcion_porcentaje: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
     densidad_g_cm3: Optional[float] = None
@@ -306,6 +310,7 @@ class ResultadosEnsayoInput(BaseModel):
 
 
 class NTC4024Request(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     nombre: str
     tipo: TipoPrefabricado
     dimensiones: DimensionesPrefabricadoInput
@@ -319,7 +324,7 @@ class NTC4024Request(BaseModel):
 # ── NTC 4924 — Agregados livianos y unidades de mampostería ──────────────────
 
 class AgregadoLivianoInput(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     nombre: str
     tipo: TipoAgregadoLiviano
     densidad_aparente_kg_m3: float = Field(..., gt=0, allow_inf_nan=False)   # #910
@@ -335,7 +340,7 @@ class NTC4924AgregadoRequest(AgregadoLivianoInput):
 
 
 class NTC4924MamposteriaRequest(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     nombre: str
     tipo: TipoUnidadMamposteria
     agregado: AgregadoLivianoInput
@@ -349,7 +354,7 @@ class NTC4924MamposteriaRequest(BaseModel):
 # ── NTC 5147 — Resistencia a la abrasión ──────────────────────────────────────
 
 class ResultadoAbrasionInput(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     longitud_huella_1_mm: float
     longitud_huella_2_mm: float
     longitud_huella_3_mm: float
@@ -359,6 +364,7 @@ class ResultadoAbrasionInput(BaseModel):
 
 
 class NTC5147Request(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     nombre: str
     tipo: TipoMaterial
     resultados: ResultadoAbrasionInput
@@ -370,4 +376,5 @@ class NTC5147Request(BaseModel):
 # ── NTC 6008 — Terminología y clasificación ───────────────────────────────────
 
 class NTC6008Request(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     termino_busqueda: str

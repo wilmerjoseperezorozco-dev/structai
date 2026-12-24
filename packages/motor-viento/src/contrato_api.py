@@ -32,7 +32,7 @@ _REF = "NSR-10 B.6.5 (Método 2, procedimiento analítico); validado contra FEMA
 
 
 class Superficie(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False, strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
 
     tipo: Literal["cubierta", "muro", "alero"]
     zona: Literal["1", "2", "3", "4", "5"] = Field(..., description="Cubierta y alero: 1, 2 o 3. Muro: 4 o 5")
@@ -51,7 +51,7 @@ class Superficie(BaseModel):
 
 
 class SolicitudPresiones(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False, strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
 
     v_m_s: Optional[float] = Field(None, gt=0, le=80, allow_inf_nan=False,
                                    description="Velocidad básica V (m/s) leída por el ingeniero en la Fig. B.6.4-1")

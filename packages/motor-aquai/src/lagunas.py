@@ -63,7 +63,7 @@ _EPS = 1e-9
 
 
 class SolicitudLagunas(BaseModel):
-    model_config = ConfigDict(allow_inf_nan=False, strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
 
     caudal_medio_m3_dia: float = Field(..., gt=0, le=500_000, allow_inf_nan=False,
                                        description="Caudal medio de diseño (Res. 0330 art. 164)")

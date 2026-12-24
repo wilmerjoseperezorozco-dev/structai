@@ -10,7 +10,14 @@
 interface ErrorValidacion {
   loc?: (string | number)[];
   msg?: string;
+  type?: string;
 }
+
+/** Los dos que Pydantic da en inglés y el usuario más necesita entender. */
+const PROPIOS: Record<string, string> = {
+  missing: "falta este dato",
+  extra_forbidden: "este cálculo no usa ese dato; revisa el nombre",
+};
 
 export function mensajeDeError(cuerpo: unknown, status: number): string {
   const detail = (cuerpo as { detail?: unknown } | null)?.detail;
@@ -19,7 +26,7 @@ export function mensajeDeError(cuerpo: unknown, status: number): string {
     return detail
       .map((d: ErrorValidacion) => {
         const campo = (d.loc ?? []).filter((x) => x !== "body").join(".");
-        const msg = (d.msg ?? "dato no válido").replace(/^Value error, /, "");
+        const msg = PROPIOS[d.type ?? ""] ?? (d.msg ?? "dato no válido").replace(/^Value error, /, "");
         return campo ? `${campo}: ${msg}` : msg;
       })
       .join(" · ");

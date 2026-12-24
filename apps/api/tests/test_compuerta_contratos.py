@@ -12,8 +12,8 @@ from test_robustez_entradas import CASOS  # antes que contrato_motor: main.py ag
 from contrato_motor.compuerta import revisar_invocacion  # noqa: E402
 
 BASES = sv.cargar()
-# Solo puede bajar: un esquema de entrada nuevo declara extra="forbid" (R23).
-MAX_ESQUEMAS_ABIERTOS = 108
+# Eran 108; se cerraron todos en #1506. Un esquema de entrada nuevo declara extra="forbid" (R23).
+MAX_ESQUEMAS_ABIERTOS = 0
 
 
 def _abiertos() -> set[str]:
