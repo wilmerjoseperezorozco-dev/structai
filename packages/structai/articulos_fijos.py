@@ -18,6 +18,12 @@ ARTICULOS: dict[str, dict[str, str]] = {
                     "D.7.3.1": "muros de mampostería reforzada de perforación vertical",
                     "D.8.3.1": "muros de mampostería parcialmente reforzada"},
 }
+# El texto extraído del PDF trae estas fórmulas desordenadas. Copiadas a mano de la página oficial.
+FORMULAS = {
+    "C.10.5.1": "Fórmula legible (C.10-3): As,mín = 0.25·√f'c / fy · bw·d, pero no menor que 1.4·bw·d / fy (f'c y fy en MPa). "
+                "Como cuantía: ρmín = máx(0.25·√f'c / fy ; 1.4 / fy).",
+    "C.21.9.2.1": "Fórmula legible: la reducción a C.14.3 se permite si Vu no excede 0.083·Acv·λ·√f'c.",
+}
 _TEMA = re.compile(r"\bcuantias?\b|\b(?:acero|refuerzo)(?: longitudinal)? (?:minimo|maximo)\b|\b(?:minimo|maximo) (?:de )?(?:acero|refuerzo)\b")
 _OTRO_TEMA = re.compile(r"\b(?:estribos?|transversal(?:es)?|espiral(?:es)?|torsion|confinamiento|confinad[ao]s?|contencion|pilotes?|"
                         r"zapatas?|puentes?|costos?|precios?|cuestan?)\b|\bno reforzad[ao]s?\b")

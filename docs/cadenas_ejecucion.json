@@ -2,7 +2,7 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1124,
- "funciones": 5638,
+ "funciones": 5641,
  "resolucion": {
   "externo": 1510,
   "import": 542,
@@ -2405,7 +2405,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3358",
+     "linea": "packages/structai/rag_multi_norma.py:3362",
      "norma": true
     },
     {
@@ -2416,7 +2416,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1164",
+     "linea": "packages/structai/rag_multi_norma.py:1168",
      "norma": true
     },
     {
@@ -2449,7 +2449,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1184",
+     "linea": "packages/structai/rag_multi_norma.py:1188",
      "norma": true
     },
     {
@@ -2459,7 +2459,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -2470,7 +2470,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -2481,7 +2481,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -2491,7 +2491,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -2501,7 +2501,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3256",
+     "linea": "packages/structai/rag_multi_norma.py:3260",
      "norma": false
     },
     {
@@ -2511,7 +2511,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3263",
+     "linea": "packages/structai/rag_multi_norma.py:3267",
      "norma": false
     },
     {
@@ -2523,7 +2523,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3264",
+     "linea": "packages/structai/rag_multi_norma.py:3268",
      "norma": true
     },
     {
@@ -2533,7 +2533,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3273",
+     "linea": "packages/structai/rag_multi_norma.py:3277",
      "norma": false
     },
     {
@@ -2543,7 +2543,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3296",
+     "linea": "packages/structai/rag_multi_norma.py:3300",
      "norma": false
     },
     {
@@ -2553,7 +2553,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3335",
+     "linea": "packages/structai/rag_multi_norma.py:3339",
      "norma": false
     },
     {
@@ -2563,7 +2563,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1815",
+     "linea": "packages/structai/rag_multi_norma.py:1819",
      "norma": false
     },
     {
@@ -2573,7 +2573,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1822",
+     "linea": "packages/structai/rag_multi_norma.py:1826",
      "norma": false
     },
     {
@@ -2583,7 +2583,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1869",
+     "linea": "packages/structai/rag_multi_norma.py:1873",
      "norma": false
     },
     {
@@ -2593,7 +2593,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1875",
+     "linea": "packages/structai/rag_multi_norma.py:1879",
      "norma": false
     },
     {
@@ -2643,7 +2643,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:3438",
+     "linea": "packages/structai/rag_multi_norma.py:3442",
      "norma": false
     },
     {
@@ -2653,7 +2653,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3440",
+     "linea": "packages/structai/rag_multi_norma.py:3444",
      "norma": false
     },
     {
@@ -2663,7 +2663,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3444",
+     "linea": "packages/structai/rag_multi_norma.py:3448",
      "norma": false
     },
     {
@@ -2675,7 +2675,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3240",
+     "linea": "packages/structai/rag_multi_norma.py:3244",
      "norma": true
     },
     {
@@ -2687,7 +2687,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3242",
+     "linea": "packages/structai/rag_multi_norma.py:3246",
      "norma": true
     },
     {
@@ -2697,7 +2697,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3243",
+     "linea": "packages/structai/rag_multi_norma.py:3247",
      "norma": false
     },
     {
@@ -2707,7 +2707,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -2718,7 +2718,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -2729,7 +2729,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -2739,7 +2739,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -2751,7 +2751,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2777",
+     "linea": "packages/structai/rag_multi_norma.py:2781",
      "norma": true
     },
     {
@@ -2762,7 +2762,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2783",
+     "linea": "packages/structai/rag_multi_norma.py:2787",
      "norma": false
     },
     {
@@ -2774,7 +2774,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2785",
+     "linea": "packages/structai/rag_multi_norma.py:2789",
      "norma": true
     },
     {
@@ -2784,7 +2784,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2806",
+     "linea": "packages/structai/rag_multi_norma.py:2810",
      "norma": false
     },
     {
@@ -2796,7 +2796,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2810",
+     "linea": "packages/structai/rag_multi_norma.py:2814",
      "norma": true
     },
     {
@@ -2806,7 +2806,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2825",
+     "linea": "packages/structai/rag_multi_norma.py:2829",
      "norma": false
     },
     {
@@ -2818,7 +2818,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2836",
+     "linea": "packages/structai/rag_multi_norma.py:2840",
      "norma": true
     },
     {
@@ -2830,7 +2830,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2838",
+     "linea": "packages/structai/rag_multi_norma.py:2842",
      "norma": false
     },
     {
@@ -2840,7 +2840,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2846",
+     "linea": "packages/structai/rag_multi_norma.py:2850",
      "norma": false
     },
     {
@@ -2850,7 +2850,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2857",
+     "linea": "packages/structai/rag_multi_norma.py:2861",
      "norma": false
     },
     {
@@ -2862,7 +2862,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2939",
+     "linea": "packages/structai/rag_multi_norma.py:2943",
      "norma": false
     },
     {
@@ -2874,7 +2874,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2943",
+     "linea": "packages/structai/rag_multi_norma.py:2947",
      "norma": true
     },
     {
@@ -2886,7 +2886,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:3522",
+     "linea": "packages/structai/rag_multi_norma.py:3526",
      "norma": true
     },
     {
@@ -2896,7 +2896,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1599",
+     "linea": "packages/structai/rag_multi_norma.py:1603",
      "norma": false
     },
     {
@@ -2906,7 +2906,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1603",
+     "linea": "packages/structai/rag_multi_norma.py:1607",
      "norma": false
     },
     {
@@ -2917,7 +2917,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2642",
+     "linea": "packages/structai/rag_multi_norma.py:2646",
      "norma": false
     },
     {
@@ -2927,7 +2927,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2647",
+     "linea": "packages/structai/rag_multi_norma.py:2651",
      "norma": false
     },
     {
@@ -2938,7 +2938,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2650",
+     "linea": "packages/structai/rag_multi_norma.py:2654",
      "norma": false
     },
     {
@@ -2949,7 +2949,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2657",
+     "linea": "packages/structai/rag_multi_norma.py:2661",
      "norma": false
     },
     {
@@ -2959,7 +2959,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2659",
+     "linea": "packages/structai/rag_multi_norma.py:2663",
      "norma": false
     },
     {
@@ -2969,7 +2969,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2662",
+     "linea": "packages/structai/rag_multi_norma.py:2666",
      "norma": false
     },
     {
@@ -2979,7 +2979,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2667",
+     "linea": "packages/structai/rag_multi_norma.py:2671",
      "norma": false
     },
     {
@@ -2989,7 +2989,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2672",
+     "linea": "packages/structai/rag_multi_norma.py:2676",
      "norma": false
     },
     {
@@ -3000,7 +3000,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2677",
+     "linea": "packages/structai/rag_multi_norma.py:2681",
      "norma": false
     },
     {
@@ -3010,7 +3010,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3562",
+     "linea": "packages/structai/rag_multi_norma.py:3566",
      "norma": false
     },
     {
@@ -3020,7 +3020,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3571",
+     "linea": "packages/structai/rag_multi_norma.py:3575",
      "norma": false
     },
     {
@@ -3030,7 +3030,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3575",
+     "linea": "packages/structai/rag_multi_norma.py:3579",
      "norma": false
     },
     {
@@ -3042,7 +3042,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3374",
+     "linea": "packages/structai/rag_multi_norma.py:3378",
      "norma": true
     },
     {
@@ -3698,7 +3698,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2777",
+     "linea": "packages/structai/rag_multi_norma.py:2781",
      "norma": true
     },
     {
@@ -3708,7 +3708,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:438",
+     "linea": "packages/structai/rag_multi_norma.py:439",
      "norma": false
     },
     {
@@ -3718,7 +3718,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:444",
+     "linea": "packages/structai/rag_multi_norma.py:445",
      "norma": false
     },
     {
@@ -3728,7 +3728,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:467",
+     "linea": "packages/structai/rag_multi_norma.py:468",
      "norma": false
     },
     {
@@ -3740,7 +3740,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2785",
+     "linea": "packages/structai/rag_multi_norma.py:2789",
      "norma": true
     },
     {
@@ -3750,7 +3750,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -3760,7 +3760,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -3770,7 +3770,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -3781,7 +3781,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -3792,7 +3792,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -3802,7 +3802,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -3812,7 +3812,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -3823,7 +3823,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -3834,7 +3834,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -3844,7 +3844,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -3854,7 +3854,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -3865,7 +3865,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -3876,7 +3876,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -3886,7 +3886,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -3896,7 +3896,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2825",
+     "linea": "packages/structai/rag_multi_norma.py:2829",
      "norma": false
     },
     {
@@ -3928,7 +3928,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2642",
+     "linea": "packages/structai/rag_multi_norma.py:2646",
      "norma": false
     },
     {
@@ -3938,7 +3938,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2647",
+     "linea": "packages/structai/rag_multi_norma.py:2651",
      "norma": false
     },
     {
@@ -3999,7 +3999,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2659",
+     "linea": "packages/structai/rag_multi_norma.py:2663",
      "norma": false
     },
     {
@@ -4009,7 +4009,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2662",
+     "linea": "packages/structai/rag_multi_norma.py:2666",
      "norma": false
     },
     {
@@ -4019,7 +4019,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2667",
+     "linea": "packages/structai/rag_multi_norma.py:2671",
      "norma": false
     },
     {
@@ -4069,7 +4069,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2846",
+     "linea": "packages/structai/rag_multi_norma.py:2850",
      "norma": false
     },
     {
@@ -4079,7 +4079,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -4089,7 +4089,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -4099,7 +4099,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:485",
+     "linea": "packages/structai/rag_multi_norma.py:486",
      "norma": false
     },
     {
@@ -4110,7 +4110,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:487",
+     "linea": "packages/structai/rag_multi_norma.py:488",
      "norma": false
     },
     {
@@ -4121,7 +4121,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:496",
+     "linea": "packages/structai/rag_multi_norma.py:497",
      "norma": false
     },
     {
@@ -4133,7 +4133,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2943",
+     "linea": "packages/structai/rag_multi_norma.py:2947",
      "norma": true
     },
     {
@@ -10990,7 +10990,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2777",
+     "linea": "packages/structai/rag_multi_norma.py:2781",
      "norma": true
     },
     {
@@ -11000,7 +11000,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:438",
+     "linea": "packages/structai/rag_multi_norma.py:439",
      "norma": false
     },
     {
@@ -11010,7 +11010,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:444",
+     "linea": "packages/structai/rag_multi_norma.py:445",
      "norma": false
     },
     {
@@ -11020,7 +11020,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:467",
+     "linea": "packages/structai/rag_multi_norma.py:468",
      "norma": false
     },
     {
@@ -11032,7 +11032,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2785",
+     "linea": "packages/structai/rag_multi_norma.py:2789",
      "norma": true
     },
     {
@@ -11042,7 +11042,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -11052,7 +11052,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -11062,7 +11062,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -11073,7 +11073,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -11084,7 +11084,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -11094,7 +11094,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -11104,7 +11104,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -11115,7 +11115,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -11126,7 +11126,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -11136,7 +11136,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -11146,7 +11146,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -11157,7 +11157,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -11168,7 +11168,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -11178,7 +11178,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -11188,7 +11188,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2825",
+     "linea": "packages/structai/rag_multi_norma.py:2829",
      "norma": false
     },
     {
@@ -11220,7 +11220,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2642",
+     "linea": "packages/structai/rag_multi_norma.py:2646",
      "norma": false
     },
     {
@@ -11230,7 +11230,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2647",
+     "linea": "packages/structai/rag_multi_norma.py:2651",
      "norma": false
     },
     {
@@ -11291,7 +11291,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2659",
+     "linea": "packages/structai/rag_multi_norma.py:2663",
      "norma": false
     },
     {
@@ -11301,7 +11301,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2662",
+     "linea": "packages/structai/rag_multi_norma.py:2666",
      "norma": false
     },
     {
@@ -11311,7 +11311,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2667",
+     "linea": "packages/structai/rag_multi_norma.py:2671",
      "norma": false
     },
     {
@@ -11361,7 +11361,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2846",
+     "linea": "packages/structai/rag_multi_norma.py:2850",
      "norma": false
     },
     {
@@ -11371,7 +11371,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -11381,7 +11381,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -11391,7 +11391,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:485",
+     "linea": "packages/structai/rag_multi_norma.py:486",
      "norma": false
     },
     {
@@ -11402,7 +11402,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:487",
+     "linea": "packages/structai/rag_multi_norma.py:488",
      "norma": false
     },
     {
@@ -11413,7 +11413,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:496",
+     "linea": "packages/structai/rag_multi_norma.py:497",
      "norma": false
     },
     {
@@ -11425,7 +11425,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2943",
+     "linea": "packages/structai/rag_multi_norma.py:2947",
      "norma": true
     },
     {
@@ -11437,7 +11437,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3358",
+     "linea": "packages/structai/rag_multi_norma.py:3362",
      "norma": true
     },
     {
@@ -11448,7 +11448,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1164",
+     "linea": "packages/structai/rag_multi_norma.py:1168",
      "norma": true
     },
     {
@@ -11481,7 +11481,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1184",
+     "linea": "packages/structai/rag_multi_norma.py:1188",
      "norma": true
     },
     {
@@ -11491,7 +11491,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -11502,7 +11502,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -11513,7 +11513,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -11523,7 +11523,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -11533,7 +11533,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3256",
+     "linea": "packages/structai/rag_multi_norma.py:3260",
      "norma": false
     },
     {
@@ -11543,7 +11543,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3263",
+     "linea": "packages/structai/rag_multi_norma.py:3267",
      "norma": false
     },
     {
@@ -11555,7 +11555,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3264",
+     "linea": "packages/structai/rag_multi_norma.py:3268",
      "norma": true
     },
     {
@@ -11565,7 +11565,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3273",
+     "linea": "packages/structai/rag_multi_norma.py:3277",
      "norma": false
     },
     {
@@ -11575,7 +11575,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3296",
+     "linea": "packages/structai/rag_multi_norma.py:3300",
      "norma": false
     },
     {
@@ -11585,7 +11585,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3335",
+     "linea": "packages/structai/rag_multi_norma.py:3339",
      "norma": false
     },
     {
@@ -11595,7 +11595,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1815",
+     "linea": "packages/structai/rag_multi_norma.py:1819",
      "norma": false
     },
     {
@@ -11605,7 +11605,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1822",
+     "linea": "packages/structai/rag_multi_norma.py:1826",
      "norma": false
     },
     {
@@ -11615,7 +11615,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1869",
+     "linea": "packages/structai/rag_multi_norma.py:1873",
      "norma": false
     },
     {
@@ -11625,7 +11625,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1875",
+     "linea": "packages/structai/rag_multi_norma.py:1879",
      "norma": false
     },
     {
@@ -11675,7 +11675,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:3438",
+     "linea": "packages/structai/rag_multi_norma.py:3442",
      "norma": false
     },
     {
@@ -11685,7 +11685,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3440",
+     "linea": "packages/structai/rag_multi_norma.py:3444",
      "norma": false
     },
     {
@@ -11695,7 +11695,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3444",
+     "linea": "packages/structai/rag_multi_norma.py:3448",
      "norma": false
     },
     {
@@ -11707,7 +11707,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3240",
+     "linea": "packages/structai/rag_multi_norma.py:3244",
      "norma": true
     },
     {
@@ -11719,7 +11719,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3242",
+     "linea": "packages/structai/rag_multi_norma.py:3246",
      "norma": true
     },
     {
@@ -11729,7 +11729,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3243",
+     "linea": "packages/structai/rag_multi_norma.py:3247",
      "norma": false
     },
     {
@@ -11739,7 +11739,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -11750,7 +11750,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -11761,7 +11761,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -11771,7 +11771,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -11783,7 +11783,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2777",
+     "linea": "packages/structai/rag_multi_norma.py:2781",
      "norma": true
     },
     {
@@ -11794,7 +11794,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2783",
+     "linea": "packages/structai/rag_multi_norma.py:2787",
      "norma": false
     },
     {
@@ -11806,7 +11806,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2785",
+     "linea": "packages/structai/rag_multi_norma.py:2789",
      "norma": true
     },
     {
@@ -11816,7 +11816,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2806",
+     "linea": "packages/structai/rag_multi_norma.py:2810",
      "norma": false
     },
     {
@@ -11828,7 +11828,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2810",
+     "linea": "packages/structai/rag_multi_norma.py:2814",
      "norma": true
     },
     {
@@ -11838,7 +11838,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2825",
+     "linea": "packages/structai/rag_multi_norma.py:2829",
      "norma": false
     },
     {
@@ -11850,7 +11850,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2836",
+     "linea": "packages/structai/rag_multi_norma.py:2840",
      "norma": true
     },
     {
@@ -11862,7 +11862,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2838",
+     "linea": "packages/structai/rag_multi_norma.py:2842",
      "norma": false
     },
     {
@@ -11872,7 +11872,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2846",
+     "linea": "packages/structai/rag_multi_norma.py:2850",
      "norma": false
     },
     {
@@ -11882,7 +11882,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2857",
+     "linea": "packages/structai/rag_multi_norma.py:2861",
      "norma": false
     },
     {
@@ -11894,7 +11894,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2939",
+     "linea": "packages/structai/rag_multi_norma.py:2943",
      "norma": false
     },
     {
@@ -11906,7 +11906,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2943",
+     "linea": "packages/structai/rag_multi_norma.py:2947",
      "norma": true
     },
     {
@@ -11918,7 +11918,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:3522",
+     "linea": "packages/structai/rag_multi_norma.py:3526",
      "norma": true
     },
     {
@@ -11928,7 +11928,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1599",
+     "linea": "packages/structai/rag_multi_norma.py:1603",
      "norma": false
     },
     {
@@ -11938,7 +11938,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1603",
+     "linea": "packages/structai/rag_multi_norma.py:1607",
      "norma": false
     },
     {
@@ -11949,7 +11949,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2642",
+     "linea": "packages/structai/rag_multi_norma.py:2646",
      "norma": false
     },
     {
@@ -11959,7 +11959,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2647",
+     "linea": "packages/structai/rag_multi_norma.py:2651",
      "norma": false
     },
     {
@@ -11970,7 +11970,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2650",
+     "linea": "packages/structai/rag_multi_norma.py:2654",
      "norma": false
     },
     {
@@ -11981,7 +11981,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2657",
+     "linea": "packages/structai/rag_multi_norma.py:2661",
      "norma": false
     },
     {
@@ -11991,7 +11991,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2659",
+     "linea": "packages/structai/rag_multi_norma.py:2663",
      "norma": false
     },
     {
@@ -12001,7 +12001,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2662",
+     "linea": "packages/structai/rag_multi_norma.py:2666",
      "norma": false
     },
     {
@@ -12011,7 +12011,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2667",
+     "linea": "packages/structai/rag_multi_norma.py:2671",
      "norma": false
     },
     {
@@ -12021,7 +12021,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2672",
+     "linea": "packages/structai/rag_multi_norma.py:2676",
      "norma": false
     },
     {
@@ -12032,7 +12032,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2677",
+     "linea": "packages/structai/rag_multi_norma.py:2681",
      "norma": false
     },
     {
@@ -12042,7 +12042,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3562",
+     "linea": "packages/structai/rag_multi_norma.py:3566",
      "norma": false
     },
     {
@@ -12052,7 +12052,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3571",
+     "linea": "packages/structai/rag_multi_norma.py:3575",
      "norma": false
     },
     {
@@ -12062,7 +12062,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3575",
+     "linea": "packages/structai/rag_multi_norma.py:3579",
      "norma": false
     },
     {
@@ -12074,7 +12074,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3374",
+     "linea": "packages/structai/rag_multi_norma.py:3378",
      "norma": true
     },
     {
@@ -12114,7 +12114,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2777",
+     "linea": "packages/structai/rag_multi_norma.py:2781",
      "norma": true
     },
     {
@@ -12124,7 +12124,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:438",
+     "linea": "packages/structai/rag_multi_norma.py:439",
      "norma": false
     },
     {
@@ -12134,7 +12134,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:444",
+     "linea": "packages/structai/rag_multi_norma.py:445",
      "norma": false
     },
     {
@@ -12144,7 +12144,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:467",
+     "linea": "packages/structai/rag_multi_norma.py:468",
      "norma": false
     },
     {
@@ -12156,7 +12156,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2785",
+     "linea": "packages/structai/rag_multi_norma.py:2789",
      "norma": true
     },
     {
@@ -12166,7 +12166,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -12176,7 +12176,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -12186,7 +12186,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -12197,7 +12197,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -12208,7 +12208,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -12218,7 +12218,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -12228,7 +12228,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -12239,7 +12239,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -12250,7 +12250,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -12260,7 +12260,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -12270,7 +12270,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -12281,7 +12281,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -12292,7 +12292,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -12302,7 +12302,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -12312,7 +12312,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2825",
+     "linea": "packages/structai/rag_multi_norma.py:2829",
      "norma": false
     },
     {
@@ -12344,7 +12344,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2642",
+     "linea": "packages/structai/rag_multi_norma.py:2646",
      "norma": false
     },
     {
@@ -12354,7 +12354,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2647",
+     "linea": "packages/structai/rag_multi_norma.py:2651",
      "norma": false
     },
     {
@@ -12415,7 +12415,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2659",
+     "linea": "packages/structai/rag_multi_norma.py:2663",
      "norma": false
     },
     {
@@ -12425,7 +12425,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2662",
+     "linea": "packages/structai/rag_multi_norma.py:2666",
      "norma": false
     },
     {
@@ -12435,7 +12435,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2667",
+     "linea": "packages/structai/rag_multi_norma.py:2671",
      "norma": false
     },
     {
@@ -12485,7 +12485,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2846",
+     "linea": "packages/structai/rag_multi_norma.py:2850",
      "norma": false
     },
     {
@@ -12495,7 +12495,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -12505,7 +12505,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -12515,7 +12515,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:485",
+     "linea": "packages/structai/rag_multi_norma.py:486",
      "norma": false
     },
     {
@@ -12526,7 +12526,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:487",
+     "linea": "packages/structai/rag_multi_norma.py:488",
      "norma": false
     },
     {
@@ -12537,7 +12537,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:496",
+     "linea": "packages/structai/rag_multi_norma.py:497",
      "norma": false
     },
     {
@@ -12549,7 +12549,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2943",
+     "linea": "packages/structai/rag_multi_norma.py:2947",
      "norma": true
     },
     {
@@ -12561,7 +12561,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3358",
+     "linea": "packages/structai/rag_multi_norma.py:3362",
      "norma": true
     },
     {
@@ -12572,7 +12572,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1164",
+     "linea": "packages/structai/rag_multi_norma.py:1168",
      "norma": true
     },
     {
@@ -12605,7 +12605,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1184",
+     "linea": "packages/structai/rag_multi_norma.py:1188",
      "norma": true
     },
     {
@@ -12615,7 +12615,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -12626,7 +12626,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -12637,7 +12637,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -12647,7 +12647,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -12657,7 +12657,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3256",
+     "linea": "packages/structai/rag_multi_norma.py:3260",
      "norma": false
     },
     {
@@ -12667,7 +12667,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3263",
+     "linea": "packages/structai/rag_multi_norma.py:3267",
      "norma": false
     },
     {
@@ -12679,7 +12679,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3264",
+     "linea": "packages/structai/rag_multi_norma.py:3268",
      "norma": true
     },
     {
@@ -12689,7 +12689,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3273",
+     "linea": "packages/structai/rag_multi_norma.py:3277",
      "norma": false
     },
     {
@@ -12699,7 +12699,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3296",
+     "linea": "packages/structai/rag_multi_norma.py:3300",
      "norma": false
     },
     {
@@ -12709,7 +12709,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3335",
+     "linea": "packages/structai/rag_multi_norma.py:3339",
      "norma": false
     },
     {
@@ -12719,7 +12719,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1815",
+     "linea": "packages/structai/rag_multi_norma.py:1819",
      "norma": false
     },
     {
@@ -12729,7 +12729,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1822",
+     "linea": "packages/structai/rag_multi_norma.py:1826",
      "norma": false
     },
     {
@@ -12739,7 +12739,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1869",
+     "linea": "packages/structai/rag_multi_norma.py:1873",
      "norma": false
     },
     {
@@ -12749,7 +12749,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1875",
+     "linea": "packages/structai/rag_multi_norma.py:1879",
      "norma": false
     },
     {
@@ -12799,7 +12799,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:3438",
+     "linea": "packages/structai/rag_multi_norma.py:3442",
      "norma": false
     },
     {
@@ -12809,7 +12809,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3440",
+     "linea": "packages/structai/rag_multi_norma.py:3444",
      "norma": false
     },
     {
@@ -12819,7 +12819,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3444",
+     "linea": "packages/structai/rag_multi_norma.py:3448",
      "norma": false
     },
     {
@@ -12831,7 +12831,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3240",
+     "linea": "packages/structai/rag_multi_norma.py:3244",
      "norma": true
     },
     {
@@ -12843,7 +12843,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3242",
+     "linea": "packages/structai/rag_multi_norma.py:3246",
      "norma": true
     },
     {
@@ -12853,7 +12853,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3243",
+     "linea": "packages/structai/rag_multi_norma.py:3247",
      "norma": false
     },
     {
@@ -12863,7 +12863,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -12874,7 +12874,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -12885,7 +12885,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -12895,7 +12895,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -12907,7 +12907,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2777",
+     "linea": "packages/structai/rag_multi_norma.py:2781",
      "norma": true
     },
     {
@@ -12918,7 +12918,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2783",
+     "linea": "packages/structai/rag_multi_norma.py:2787",
      "norma": false
     },
     {
@@ -12930,7 +12930,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2785",
+     "linea": "packages/structai/rag_multi_norma.py:2789",
      "norma": true
     },
     {
@@ -12940,7 +12940,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2806",
+     "linea": "packages/structai/rag_multi_norma.py:2810",
      "norma": false
     },
     {
@@ -12952,7 +12952,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2810",
+     "linea": "packages/structai/rag_multi_norma.py:2814",
      "norma": true
     },
     {
@@ -12962,7 +12962,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2825",
+     "linea": "packages/structai/rag_multi_norma.py:2829",
      "norma": false
     },
     {
@@ -12974,7 +12974,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2836",
+     "linea": "packages/structai/rag_multi_norma.py:2840",
      "norma": true
     },
     {
@@ -12986,7 +12986,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2838",
+     "linea": "packages/structai/rag_multi_norma.py:2842",
      "norma": false
     },
     {
@@ -12996,7 +12996,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2846",
+     "linea": "packages/structai/rag_multi_norma.py:2850",
      "norma": false
     },
     {
@@ -13006,7 +13006,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2857",
+     "linea": "packages/structai/rag_multi_norma.py:2861",
      "norma": false
     },
     {
@@ -13018,7 +13018,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2939",
+     "linea": "packages/structai/rag_multi_norma.py:2943",
      "norma": false
     },
     {
@@ -13030,7 +13030,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2943",
+     "linea": "packages/structai/rag_multi_norma.py:2947",
      "norma": true
     },
     {
@@ -13042,7 +13042,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:3522",
+     "linea": "packages/structai/rag_multi_norma.py:3526",
      "norma": true
     },
     {
@@ -13052,7 +13052,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1599",
+     "linea": "packages/structai/rag_multi_norma.py:1603",
      "norma": false
     },
     {
@@ -13062,7 +13062,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1603",
+     "linea": "packages/structai/rag_multi_norma.py:1607",
      "norma": false
     },
     {
@@ -13073,7 +13073,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2642",
+     "linea": "packages/structai/rag_multi_norma.py:2646",
      "norma": false
     },
     {
@@ -13083,7 +13083,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2647",
+     "linea": "packages/structai/rag_multi_norma.py:2651",
      "norma": false
     },
     {
@@ -13094,7 +13094,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2650",
+     "linea": "packages/structai/rag_multi_norma.py:2654",
      "norma": false
     },
     {
@@ -13105,7 +13105,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2657",
+     "linea": "packages/structai/rag_multi_norma.py:2661",
      "norma": false
     },
     {
@@ -13115,7 +13115,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2659",
+     "linea": "packages/structai/rag_multi_norma.py:2663",
      "norma": false
     },
     {
@@ -13125,7 +13125,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2662",
+     "linea": "packages/structai/rag_multi_norma.py:2666",
      "norma": false
     },
     {
@@ -13135,7 +13135,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2667",
+     "linea": "packages/structai/rag_multi_norma.py:2671",
      "norma": false
     },
     {
@@ -13145,7 +13145,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2672",
+     "linea": "packages/structai/rag_multi_norma.py:2676",
      "norma": false
     },
     {
@@ -13156,7 +13156,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2677",
+     "linea": "packages/structai/rag_multi_norma.py:2681",
      "norma": false
     },
     {
@@ -13166,7 +13166,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3562",
+     "linea": "packages/structai/rag_multi_norma.py:3566",
      "norma": false
     },
     {
@@ -13176,7 +13176,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3571",
+     "linea": "packages/structai/rag_multi_norma.py:3575",
      "norma": false
     },
     {
@@ -13186,7 +13186,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3575",
+     "linea": "packages/structai/rag_multi_norma.py:3579",
      "norma": false
     },
     {
@@ -13198,7 +13198,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3374",
+     "linea": "packages/structai/rag_multi_norma.py:3378",
      "norma": true
     }
    ]
@@ -13228,7 +13228,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2777",
+     "linea": "packages/structai/rag_multi_norma.py:2781",
      "norma": true
     },
     {
@@ -13238,7 +13238,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:438",
+     "linea": "packages/structai/rag_multi_norma.py:439",
      "norma": false
     },
     {
@@ -13248,7 +13248,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:444",
+     "linea": "packages/structai/rag_multi_norma.py:445",
      "norma": false
     },
     {
@@ -13258,7 +13258,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:467",
+     "linea": "packages/structai/rag_multi_norma.py:468",
      "norma": false
     },
     {
@@ -13270,7 +13270,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2785",
+     "linea": "packages/structai/rag_multi_norma.py:2789",
      "norma": true
     },
     {
@@ -13280,7 +13280,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -13290,7 +13290,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -13300,7 +13300,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -13311,7 +13311,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -13322,7 +13322,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -13332,7 +13332,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -13342,7 +13342,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -13353,7 +13353,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -13364,7 +13364,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -13374,7 +13374,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -13384,7 +13384,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -13395,7 +13395,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -13406,7 +13406,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -13416,7 +13416,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -13426,7 +13426,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2825",
+     "linea": "packages/structai/rag_multi_norma.py:2829",
      "norma": false
     },
     {
@@ -13458,7 +13458,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2642",
+     "linea": "packages/structai/rag_multi_norma.py:2646",
      "norma": false
     },
     {
@@ -13468,7 +13468,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2647",
+     "linea": "packages/structai/rag_multi_norma.py:2651",
      "norma": false
     },
     {
@@ -13529,7 +13529,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2659",
+     "linea": "packages/structai/rag_multi_norma.py:2663",
      "norma": false
     },
     {
@@ -13539,7 +13539,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2662",
+     "linea": "packages/structai/rag_multi_norma.py:2666",
      "norma": false
     },
     {
@@ -13549,7 +13549,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2667",
+     "linea": "packages/structai/rag_multi_norma.py:2671",
      "norma": false
     },
     {
@@ -13599,7 +13599,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2846",
+     "linea": "packages/structai/rag_multi_norma.py:2850",
      "norma": false
     },
     {
@@ -13609,7 +13609,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -13619,7 +13619,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -13629,7 +13629,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:485",
+     "linea": "packages/structai/rag_multi_norma.py:486",
      "norma": false
     },
     {
@@ -13640,7 +13640,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:487",
+     "linea": "packages/structai/rag_multi_norma.py:488",
      "norma": false
     },
     {
@@ -13651,7 +13651,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:496",
+     "linea": "packages/structai/rag_multi_norma.py:497",
      "norma": false
     },
     {
@@ -13663,7 +13663,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2943",
+     "linea": "packages/structai/rag_multi_norma.py:2947",
      "norma": true
     },
     {
@@ -13675,7 +13675,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3358",
+     "linea": "packages/structai/rag_multi_norma.py:3362",
      "norma": true
     },
     {
@@ -13686,7 +13686,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1164",
+     "linea": "packages/structai/rag_multi_norma.py:1168",
      "norma": true
     },
     {
@@ -13719,7 +13719,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1184",
+     "linea": "packages/structai/rag_multi_norma.py:1188",
      "norma": true
     },
     {
@@ -13729,7 +13729,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -13740,7 +13740,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -13751,7 +13751,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -13761,7 +13761,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -13771,7 +13771,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3256",
+     "linea": "packages/structai/rag_multi_norma.py:3260",
      "norma": false
     },
     {
@@ -13781,7 +13781,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3263",
+     "linea": "packages/structai/rag_multi_norma.py:3267",
      "norma": false
     },
     {
@@ -13793,7 +13793,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3264",
+     "linea": "packages/structai/rag_multi_norma.py:3268",
      "norma": true
     },
     {
@@ -13803,7 +13803,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3273",
+     "linea": "packages/structai/rag_multi_norma.py:3277",
      "norma": false
     },
     {
@@ -13813,7 +13813,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3296",
+     "linea": "packages/structai/rag_multi_norma.py:3300",
      "norma": false
     },
     {
@@ -13823,7 +13823,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3335",
+     "linea": "packages/structai/rag_multi_norma.py:3339",
      "norma": false
     },
     {
@@ -13833,7 +13833,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1815",
+     "linea": "packages/structai/rag_multi_norma.py:1819",
      "norma": false
     },
     {
@@ -13843,7 +13843,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1822",
+     "linea": "packages/structai/rag_multi_norma.py:1826",
      "norma": false
     },
     {
@@ -13853,7 +13853,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1869",
+     "linea": "packages/structai/rag_multi_norma.py:1873",
      "norma": false
     },
     {
@@ -13863,7 +13863,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1875",
+     "linea": "packages/structai/rag_multi_norma.py:1879",
      "norma": false
     },
     {
@@ -13913,7 +13913,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:3438",
+     "linea": "packages/structai/rag_multi_norma.py:3442",
      "norma": false
     },
     {
@@ -13923,7 +13923,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3440",
+     "linea": "packages/structai/rag_multi_norma.py:3444",
      "norma": false
     },
     {
@@ -13933,7 +13933,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3444",
+     "linea": "packages/structai/rag_multi_norma.py:3448",
      "norma": false
     },
     {
@@ -13945,7 +13945,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3240",
+     "linea": "packages/structai/rag_multi_norma.py:3244",
      "norma": true
     },
     {
@@ -13957,7 +13957,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3242",
+     "linea": "packages/structai/rag_multi_norma.py:3246",
      "norma": true
     },
     {
@@ -13967,7 +13967,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3243",
+     "linea": "packages/structai/rag_multi_norma.py:3247",
      "norma": false
     },
     {
@@ -13977,7 +13977,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -13988,7 +13988,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -13999,7 +13999,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -14009,7 +14009,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -14021,7 +14021,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2777",
+     "linea": "packages/structai/rag_multi_norma.py:2781",
      "norma": true
     },
     {
@@ -14032,7 +14032,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2783",
+     "linea": "packages/structai/rag_multi_norma.py:2787",
      "norma": false
     },
     {
@@ -14044,7 +14044,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2785",
+     "linea": "packages/structai/rag_multi_norma.py:2789",
      "norma": true
     },
     {
@@ -14054,7 +14054,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2806",
+     "linea": "packages/structai/rag_multi_norma.py:2810",
      "norma": false
     },
     {
@@ -14066,7 +14066,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2810",
+     "linea": "packages/structai/rag_multi_norma.py:2814",
      "norma": true
     },
     {
@@ -14076,7 +14076,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2825",
+     "linea": "packages/structai/rag_multi_norma.py:2829",
      "norma": false
     },
     {
@@ -14088,7 +14088,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2836",
+     "linea": "packages/structai/rag_multi_norma.py:2840",
      "norma": true
     },
     {
@@ -14100,7 +14100,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2838",
+     "linea": "packages/structai/rag_multi_norma.py:2842",
      "norma": false
     },
     {
@@ -14110,7 +14110,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2846",
+     "linea": "packages/structai/rag_multi_norma.py:2850",
      "norma": false
     },
     {
@@ -14120,7 +14120,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2857",
+     "linea": "packages/structai/rag_multi_norma.py:2861",
      "norma": false
     },
     {
@@ -14132,7 +14132,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2939",
+     "linea": "packages/structai/rag_multi_norma.py:2943",
      "norma": false
     },
     {
@@ -14144,7 +14144,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2943",
+     "linea": "packages/structai/rag_multi_norma.py:2947",
      "norma": true
     },
     {
@@ -14156,7 +14156,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:3522",
+     "linea": "packages/structai/rag_multi_norma.py:3526",
      "norma": true
     },
     {
@@ -14166,7 +14166,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1599",
+     "linea": "packages/structai/rag_multi_norma.py:1603",
      "norma": false
     },
     {
@@ -14176,7 +14176,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1603",
+     "linea": "packages/structai/rag_multi_norma.py:1607",
      "norma": false
     },
     {
@@ -14187,7 +14187,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2642",
+     "linea": "packages/structai/rag_multi_norma.py:2646",
      "norma": false
     },
     {
@@ -14197,7 +14197,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2647",
+     "linea": "packages/structai/rag_multi_norma.py:2651",
      "norma": false
     },
     {
@@ -14208,7 +14208,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2650",
+     "linea": "packages/structai/rag_multi_norma.py:2654",
      "norma": false
     },
     {
@@ -14219,7 +14219,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2657",
+     "linea": "packages/structai/rag_multi_norma.py:2661",
      "norma": false
     },
     {
@@ -14229,7 +14229,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2659",
+     "linea": "packages/structai/rag_multi_norma.py:2663",
      "norma": false
     },
     {
@@ -14239,7 +14239,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2662",
+     "linea": "packages/structai/rag_multi_norma.py:2666",
      "norma": false
     },
     {
@@ -14249,7 +14249,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2667",
+     "linea": "packages/structai/rag_multi_norma.py:2671",
      "norma": false
     },
     {
@@ -14259,7 +14259,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2672",
+     "linea": "packages/structai/rag_multi_norma.py:2676",
      "norma": false
     },
     {
@@ -14270,7 +14270,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2677",
+     "linea": "packages/structai/rag_multi_norma.py:2681",
      "norma": false
     },
     {
@@ -14280,7 +14280,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3562",
+     "linea": "packages/structai/rag_multi_norma.py:3566",
      "norma": false
     },
     {
@@ -14290,7 +14290,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3571",
+     "linea": "packages/structai/rag_multi_norma.py:3575",
      "norma": false
     },
     {
@@ -14300,7 +14300,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3575",
+     "linea": "packages/structai/rag_multi_norma.py:3579",
      "norma": false
     },
     {
@@ -14312,7 +14312,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:3374",
+     "linea": "packages/structai/rag_multi_norma.py:3378",
      "norma": true
     }
    ]
@@ -16192,7 +16192,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2777",
+     "linea": "packages/structai/rag_multi_norma.py:2781",
      "norma": true
     },
     {
@@ -16202,7 +16202,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:438",
+     "linea": "packages/structai/rag_multi_norma.py:439",
      "norma": false
     },
     {
@@ -16212,7 +16212,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:444",
+     "linea": "packages/structai/rag_multi_norma.py:445",
      "norma": false
     },
     {
@@ -16222,7 +16222,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:467",
+     "linea": "packages/structai/rag_multi_norma.py:468",
      "norma": false
     },
     {
@@ -16234,7 +16234,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2785",
+     "linea": "packages/structai/rag_multi_norma.py:2789",
      "norma": true
     },
     {
@@ -16244,7 +16244,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -16254,7 +16254,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -16264,7 +16264,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -16275,7 +16275,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -16286,7 +16286,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -16296,7 +16296,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -16306,7 +16306,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -16317,7 +16317,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -16328,7 +16328,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -16338,7 +16338,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -16348,7 +16348,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -16359,7 +16359,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -16370,7 +16370,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -16380,7 +16380,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -16390,7 +16390,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2825",
+     "linea": "packages/structai/rag_multi_norma.py:2829",
      "norma": false
     },
     {
@@ -16422,7 +16422,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2642",
+     "linea": "packages/structai/rag_multi_norma.py:2646",
      "norma": false
     },
     {
@@ -16432,7 +16432,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2647",
+     "linea": "packages/structai/rag_multi_norma.py:2651",
      "norma": false
     },
     {
@@ -16493,7 +16493,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2659",
+     "linea": "packages/structai/rag_multi_norma.py:2663",
      "norma": false
     },
     {
@@ -16503,7 +16503,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2662",
+     "linea": "packages/structai/rag_multi_norma.py:2666",
      "norma": false
     },
     {
@@ -16513,7 +16513,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2667",
+     "linea": "packages/structai/rag_multi_norma.py:2671",
      "norma": false
     },
     {
@@ -16563,7 +16563,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2846",
+     "linea": "packages/structai/rag_multi_norma.py:2850",
      "norma": false
     },
     {
@@ -16573,7 +16573,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -16583,7 +16583,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -16593,7 +16593,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:485",
+     "linea": "packages/structai/rag_multi_norma.py:486",
      "norma": false
     },
     {
@@ -16604,7 +16604,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:487",
+     "linea": "packages/structai/rag_multi_norma.py:488",
      "norma": false
     },
     {
@@ -16615,7 +16615,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:496",
+     "linea": "packages/structai/rag_multi_norma.py:497",
      "norma": false
     },
     {
@@ -16627,7 +16627,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2943",
+     "linea": "packages/structai/rag_multi_norma.py:2947",
      "norma": true
     },
     {
@@ -16677,7 +16677,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2777",
+     "linea": "packages/structai/rag_multi_norma.py:2781",
      "norma": true
     },
     {
@@ -16687,7 +16687,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:438",
+     "linea": "packages/structai/rag_multi_norma.py:439",
      "norma": false
     },
     {
@@ -16697,7 +16697,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:444",
+     "linea": "packages/structai/rag_multi_norma.py:445",
      "norma": false
     },
     {
@@ -16707,7 +16707,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:467",
+     "linea": "packages/structai/rag_multi_norma.py:468",
      "norma": false
     },
     {
@@ -16719,7 +16719,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2785",
+     "linea": "packages/structai/rag_multi_norma.py:2789",
      "norma": true
     },
     {
@@ -16729,7 +16729,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -16739,7 +16739,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -16749,7 +16749,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -16760,7 +16760,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -16771,7 +16771,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -16781,7 +16781,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -16791,7 +16791,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -16802,7 +16802,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -16813,7 +16813,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -16823,7 +16823,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -16833,7 +16833,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -16844,7 +16844,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -16855,7 +16855,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -16865,7 +16865,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -16875,7 +16875,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2825",
+     "linea": "packages/structai/rag_multi_norma.py:2829",
      "norma": false
     },
     {
@@ -16907,7 +16907,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2642",
+     "linea": "packages/structai/rag_multi_norma.py:2646",
      "norma": false
     },
     {
@@ -16917,7 +16917,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2647",
+     "linea": "packages/structai/rag_multi_norma.py:2651",
      "norma": false
     },
     {
@@ -16978,7 +16978,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2659",
+     "linea": "packages/structai/rag_multi_norma.py:2663",
      "norma": false
     },
     {
@@ -16988,7 +16988,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2662",
+     "linea": "packages/structai/rag_multi_norma.py:2666",
      "norma": false
     },
     {
@@ -16998,7 +16998,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2667",
+     "linea": "packages/structai/rag_multi_norma.py:2671",
      "norma": false
     },
     {
@@ -17048,7 +17048,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2846",
+     "linea": "packages/structai/rag_multi_norma.py:2850",
      "norma": false
     },
     {
@@ -17058,7 +17058,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -17068,7 +17068,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -17078,7 +17078,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:485",
+     "linea": "packages/structai/rag_multi_norma.py:486",
      "norma": false
     },
     {
@@ -17089,7 +17089,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:487",
+     "linea": "packages/structai/rag_multi_norma.py:488",
      "norma": false
     },
     {
@@ -17100,7 +17100,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:496",
+     "linea": "packages/structai/rag_multi_norma.py:497",
      "norma": false
     },
     {
@@ -17112,7 +17112,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2943",
+     "linea": "packages/structai/rag_multi_norma.py:2947",
      "norma": true
     },
     {
@@ -17162,7 +17162,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2777",
+     "linea": "packages/structai/rag_multi_norma.py:2781",
      "norma": true
     },
     {
@@ -17172,7 +17172,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:438",
+     "linea": "packages/structai/rag_multi_norma.py:439",
      "norma": false
     },
     {
@@ -17182,7 +17182,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:444",
+     "linea": "packages/structai/rag_multi_norma.py:445",
      "norma": false
     },
     {
@@ -17192,7 +17192,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:467",
+     "linea": "packages/structai/rag_multi_norma.py:468",
      "norma": false
     },
     {
@@ -17204,7 +17204,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2785",
+     "linea": "packages/structai/rag_multi_norma.py:2789",
      "norma": true
     },
     {
@@ -17214,7 +17214,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -17224,7 +17224,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -17234,7 +17234,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -17245,7 +17245,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -17256,7 +17256,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -17266,7 +17266,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -17276,7 +17276,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -17287,7 +17287,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -17298,7 +17298,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -17308,7 +17308,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -17318,7 +17318,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -17329,7 +17329,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -17340,7 +17340,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -17350,7 +17350,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -17360,7 +17360,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2825",
+     "linea": "packages/structai/rag_multi_norma.py:2829",
      "norma": false
     },
     {
@@ -17392,7 +17392,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2642",
+     "linea": "packages/structai/rag_multi_norma.py:2646",
      "norma": false
     },
     {
@@ -17402,7 +17402,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2647",
+     "linea": "packages/structai/rag_multi_norma.py:2651",
      "norma": false
     },
     {
@@ -17463,7 +17463,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2659",
+     "linea": "packages/structai/rag_multi_norma.py:2663",
      "norma": false
     },
     {
@@ -17473,7 +17473,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2662",
+     "linea": "packages/structai/rag_multi_norma.py:2666",
      "norma": false
     },
     {
@@ -17483,7 +17483,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2667",
+     "linea": "packages/structai/rag_multi_norma.py:2671",
      "norma": false
     },
     {
@@ -17533,7 +17533,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2846",
+     "linea": "packages/structai/rag_multi_norma.py:2850",
      "norma": false
     },
     {
@@ -17543,7 +17543,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -17553,7 +17553,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -17563,7 +17563,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:485",
+     "linea": "packages/structai/rag_multi_norma.py:486",
      "norma": false
     },
     {
@@ -17574,7 +17574,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:487",
+     "linea": "packages/structai/rag_multi_norma.py:488",
      "norma": false
     },
     {
@@ -17585,7 +17585,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:496",
+     "linea": "packages/structai/rag_multi_norma.py:497",
      "norma": false
     },
     {
@@ -17597,7 +17597,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2943",
+     "linea": "packages/structai/rag_multi_norma.py:2947",
      "norma": true
     },
     {
@@ -18124,7 +18124,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -18135,7 +18135,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -18146,7 +18146,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -18156,7 +18156,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -18166,7 +18166,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -18177,7 +18177,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -18188,7 +18188,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -18198,7 +18198,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -18208,7 +18208,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -18219,7 +18219,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -18230,7 +18230,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -18240,7 +18240,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -18250,7 +18250,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -18261,7 +18261,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -18272,7 +18272,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -18282,7 +18282,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -18292,7 +18292,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -18303,7 +18303,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -18314,7 +18314,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -18324,7 +18324,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -18334,7 +18334,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -18345,7 +18345,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -18356,7 +18356,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -18366,7 +18366,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -18406,7 +18406,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2777",
+     "linea": "packages/structai/rag_multi_norma.py:2781",
      "norma": true
     },
     {
@@ -18416,7 +18416,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:438",
+     "linea": "packages/structai/rag_multi_norma.py:439",
      "norma": false
     },
     {
@@ -18426,7 +18426,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:444",
+     "linea": "packages/structai/rag_multi_norma.py:445",
      "norma": false
     },
     {
@@ -18436,7 +18436,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:467",
+     "linea": "packages/structai/rag_multi_norma.py:468",
      "norma": false
     },
     {
@@ -18448,7 +18448,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2785",
+     "linea": "packages/structai/rag_multi_norma.py:2789",
      "norma": true
     },
     {
@@ -18458,7 +18458,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2806",
+     "linea": "packages/structai/rag_multi_norma.py:2810",
      "norma": false
     },
     {
@@ -18470,7 +18470,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2810",
+     "linea": "packages/structai/rag_multi_norma.py:2814",
      "norma": true
     },
     {
@@ -18480,7 +18480,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2825",
+     "linea": "packages/structai/rag_multi_norma.py:2829",
      "norma": false
     },
     {
@@ -18492,7 +18492,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2836",
+     "linea": "packages/structai/rag_multi_norma.py:2840",
      "norma": true
     },
     {
@@ -18503,7 +18503,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2642",
+     "linea": "packages/structai/rag_multi_norma.py:2646",
      "norma": false
     },
     {
@@ -18513,7 +18513,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2647",
+     "linea": "packages/structai/rag_multi_norma.py:2651",
      "norma": false
     },
     {
@@ -18524,7 +18524,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2650",
+     "linea": "packages/structai/rag_multi_norma.py:2654",
      "norma": false
     },
     {
@@ -18535,7 +18535,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2657",
+     "linea": "packages/structai/rag_multi_norma.py:2661",
      "norma": false
     },
     {
@@ -18545,7 +18545,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2659",
+     "linea": "packages/structai/rag_multi_norma.py:2663",
      "norma": false
     },
     {
@@ -18555,7 +18555,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2662",
+     "linea": "packages/structai/rag_multi_norma.py:2666",
      "norma": false
     },
     {
@@ -18565,7 +18565,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2667",
+     "linea": "packages/structai/rag_multi_norma.py:2671",
      "norma": false
     },
     {
@@ -18575,7 +18575,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2672",
+     "linea": "packages/structai/rag_multi_norma.py:2676",
      "norma": false
     },
     {
@@ -18586,7 +18586,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2677",
+     "linea": "packages/structai/rag_multi_norma.py:2681",
      "norma": false
     },
     {
@@ -18596,7 +18596,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2846",
+     "linea": "packages/structai/rag_multi_norma.py:2850",
      "norma": false
     },
     {
@@ -18606,7 +18606,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2857",
+     "linea": "packages/structai/rag_multi_norma.py:2861",
      "norma": false
     },
     {
@@ -18616,7 +18616,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:485",
+     "linea": "packages/structai/rag_multi_norma.py:486",
      "norma": false
     },
     {
@@ -18627,7 +18627,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:487",
+     "linea": "packages/structai/rag_multi_norma.py:488",
      "norma": false
     },
     {
@@ -18638,7 +18638,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:496",
+     "linea": "packages/structai/rag_multi_norma.py:497",
      "norma": false
     },
     {
@@ -18650,7 +18650,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2943",
+     "linea": "packages/structai/rag_multi_norma.py:2947",
      "norma": true
     },
     {
@@ -18710,7 +18710,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2777",
+     "linea": "packages/structai/rag_multi_norma.py:2781",
      "norma": true
     },
     {
@@ -18720,7 +18720,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:438",
+     "linea": "packages/structai/rag_multi_norma.py:439",
      "norma": false
     },
     {
@@ -18730,7 +18730,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:444",
+     "linea": "packages/structai/rag_multi_norma.py:445",
      "norma": false
     },
     {
@@ -18740,7 +18740,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:467",
+     "linea": "packages/structai/rag_multi_norma.py:468",
      "norma": false
     },
     {
@@ -18752,7 +18752,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2785",
+     "linea": "packages/structai/rag_multi_norma.py:2789",
      "norma": true
     },
     {
@@ -18762,7 +18762,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2806",
+     "linea": "packages/structai/rag_multi_norma.py:2810",
      "norma": false
     },
     {
@@ -18774,7 +18774,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2810",
+     "linea": "packages/structai/rag_multi_norma.py:2814",
      "norma": true
     },
     {
@@ -18784,7 +18784,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2825",
+     "linea": "packages/structai/rag_multi_norma.py:2829",
      "norma": false
     },
     {
@@ -18796,7 +18796,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2836",
+     "linea": "packages/structai/rag_multi_norma.py:2840",
      "norma": true
     },
     {
@@ -18807,7 +18807,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2642",
+     "linea": "packages/structai/rag_multi_norma.py:2646",
      "norma": false
     },
     {
@@ -18817,7 +18817,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2647",
+     "linea": "packages/structai/rag_multi_norma.py:2651",
      "norma": false
     },
     {
@@ -18828,7 +18828,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2650",
+     "linea": "packages/structai/rag_multi_norma.py:2654",
      "norma": false
     },
     {
@@ -18839,7 +18839,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2657",
+     "linea": "packages/structai/rag_multi_norma.py:2661",
      "norma": false
     },
     {
@@ -18849,7 +18849,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2659",
+     "linea": "packages/structai/rag_multi_norma.py:2663",
      "norma": false
     },
     {
@@ -18859,7 +18859,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2662",
+     "linea": "packages/structai/rag_multi_norma.py:2666",
      "norma": false
     },
     {
@@ -18869,7 +18869,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2667",
+     "linea": "packages/structai/rag_multi_norma.py:2671",
      "norma": false
     },
     {
@@ -18879,7 +18879,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2672",
+     "linea": "packages/structai/rag_multi_norma.py:2676",
      "norma": false
     },
     {
@@ -18890,7 +18890,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:2677",
+     "linea": "packages/structai/rag_multi_norma.py:2681",
      "norma": false
     },
     {
@@ -18900,7 +18900,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2846",
+     "linea": "packages/structai/rag_multi_norma.py:2850",
      "norma": false
     },
     {
@@ -18910,7 +18910,7 @@
       "llm"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2857",
+     "linea": "packages/structai/rag_multi_norma.py:2861",
      "norma": false
     },
     {
@@ -18920,7 +18920,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:485",
+     "linea": "packages/structai/rag_multi_norma.py:486",
      "norma": false
     },
     {
@@ -18931,7 +18931,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:487",
+     "linea": "packages/structai/rag_multi_norma.py:488",
      "norma": false
     },
     {
@@ -18942,7 +18942,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:496",
+     "linea": "packages/structai/rag_multi_norma.py:497",
      "norma": false
     },
     {
@@ -18954,7 +18954,7 @@
       "embeddings"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:2943",
+     "linea": "packages/structai/rag_multi_norma.py:2947",
      "norma": true
     },
     {
@@ -19267,7 +19267,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -19278,7 +19278,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -19288,7 +19288,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -19298,7 +19298,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -19309,37 +19309,6 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
-     "norma": true
-    },
-    {
-     "paso": "sb.rpc().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
-     "norma": false
-    },
-    {
-     "paso": "packages/structai/rag_multi_norma.py::embed_query",
-     "tipo": "cache",
-     "tipos": [
-      "cache"
-     ],
-     "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
-     "norma": false
-    },
-    {
-     "paso": "packages/bim-intelligence/src/mcp/tools/search.py::search_knowledge",
-     "tipo": "bd",
-     "tipos": [
-      "bd",
-      "embeddings"
-     ],
-     "via": "por_nombre",
      "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
@@ -19350,7 +19319,38 @@
       "bd"
      ],
      "via": "externo",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
+     "norma": false
+    },
+    {
+     "paso": "packages/structai/rag_multi_norma.py::embed_query",
+     "tipo": "cache",
+     "tipos": [
+      "cache"
+     ],
+     "via": "local",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
+     "norma": false
+    },
+    {
+     "paso": "packages/bim-intelligence/src/mcp/tools/search.py::search_knowledge",
+     "tipo": "bd",
+     "tipos": [
+      "bd",
+      "embeddings"
+     ],
+     "via": "por_nombre",
      "linea": "packages/structai/rag_multi_norma.py:1978",
+     "norma": true
+    },
+    {
+     "paso": "sb.rpc().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -19370,7 +19370,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -19381,7 +19381,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -19391,7 +19391,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     }
    ]
@@ -19584,7 +19584,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -19595,7 +19595,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -19606,7 +19606,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -19616,7 +19616,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -19626,7 +19626,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -19637,7 +19637,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -19648,7 +19648,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -19658,7 +19658,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -19668,7 +19668,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -19679,7 +19679,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -19690,7 +19690,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -19700,7 +19700,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -19883,7 +19883,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -19894,7 +19894,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -19905,7 +19905,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -19915,7 +19915,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -19925,7 +19925,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -19936,7 +19936,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -19947,7 +19947,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -19957,7 +19957,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -20180,7 +20180,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -20191,7 +20191,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -20202,7 +20202,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -20212,7 +20212,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -20222,7 +20222,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -20233,7 +20233,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -20244,7 +20244,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -20254,7 +20254,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -20874,7 +20874,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -20885,7 +20885,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -20896,7 +20896,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -20906,7 +20906,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -20916,7 +20916,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -20927,7 +20927,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -20938,7 +20938,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -20948,7 +20948,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -20985,7 +20985,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1815",
+     "linea": "packages/structai/rag_multi_norma.py:1819",
      "norma": false
     },
     {
@@ -20995,7 +20995,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1599",
+     "linea": "packages/structai/rag_multi_norma.py:1603",
      "norma": false
     },
     {
@@ -21005,7 +21005,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1603",
+     "linea": "packages/structai/rag_multi_norma.py:1607",
      "norma": false
     },
     {
@@ -21015,7 +21015,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1869",
+     "linea": "packages/structai/rag_multi_norma.py:1873",
      "norma": false
     },
     {
@@ -21025,7 +21025,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -21035,7 +21035,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -21082,7 +21082,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1815",
+     "linea": "packages/structai/rag_multi_norma.py:1819",
      "norma": false
     },
     {
@@ -21092,7 +21092,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1599",
+     "linea": "packages/structai/rag_multi_norma.py:1603",
      "norma": false
     },
     {
@@ -21102,7 +21102,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1603",
+     "linea": "packages/structai/rag_multi_norma.py:1607",
      "norma": false
     },
     {
@@ -21112,7 +21112,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1869",
+     "linea": "packages/structai/rag_multi_norma.py:1873",
      "norma": false
     },
     {
@@ -21122,7 +21122,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:195",
+     "linea": "packages/structai/rag_multi_norma.py:196",
      "norma": false
     },
     {
@@ -21132,7 +21132,7 @@
       "llm"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:214",
+     "linea": "packages/structai/rag_multi_norma.py:215",
      "norma": false
     },
     {
@@ -21391,7 +21391,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -21402,7 +21402,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -21413,7 +21413,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -21423,7 +21423,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -21490,7 +21490,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -21501,7 +21501,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -21512,7 +21512,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -21522,7 +21522,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -21761,7 +21761,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -21772,7 +21772,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -21783,7 +21783,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -21793,7 +21793,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -22026,7 +22026,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -22037,7 +22037,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -22048,7 +22048,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -22058,7 +22058,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -22203,7 +22203,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -22214,7 +22214,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -22225,7 +22225,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -22235,7 +22235,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -23684,7 +23684,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -23695,7 +23695,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -23706,7 +23706,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -23716,7 +23716,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -23764,7 +23764,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -23775,7 +23775,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -23786,7 +23786,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -23796,7 +23796,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -24075,7 +24075,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -24086,7 +24086,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -24097,7 +24097,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -24107,7 +24107,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -24154,7 +24154,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -24165,7 +24165,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -24176,7 +24176,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -24186,7 +24186,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -24387,7 +24387,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -24398,7 +24398,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -24409,7 +24409,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -24419,7 +24419,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -24922,7 +24922,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -24933,7 +24933,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -24944,7 +24944,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -24954,7 +24954,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -25866,7 +25866,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -25877,7 +25877,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -25888,7 +25888,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -25898,7 +25898,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -26071,7 +26071,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -26082,7 +26082,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -26093,7 +26093,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -26103,7 +26103,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -26610,7 +26610,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -26621,7 +26621,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -26632,7 +26632,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -26642,7 +26642,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -26679,7 +26679,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -26690,7 +26690,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -26701,7 +26701,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -26711,7 +26711,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     },
     {
@@ -32608,7 +32608,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -32619,7 +32619,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -32630,7 +32630,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -32640,7 +32640,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     }
    ]
@@ -32666,7 +32666,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -32677,7 +32677,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -32688,7 +32688,7 @@
       "embeddings"
      ],
      "via": "por_nombre",
-     "linea": "packages/structai/rag_multi_norma.py:1974",
+     "linea": "packages/structai/rag_multi_norma.py:1978",
      "norma": true
     },
     {
@@ -32698,7 +32698,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     }
    ]
@@ -33072,7 +33072,7 @@
       "cache"
      ],
      "via": "local",
-     "linea": "packages/structai/rag_multi_norma.py:1969",
+     "linea": "packages/structai/rag_multi_norma.py:1973",
      "norma": false
     },
     {
@@ -33083,7 +33083,7 @@
       "embeddings"
      ],
      "via": "import",
-     "linea": "packages/structai/rag_multi_norma.py:1970",
+     "linea": "packages/structai/rag_multi_norma.py:1974",
      "norma": true
     },
     {
@@ -33093,7 +33093,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "packages/structai/rag_multi_norma.py:1978",
+     "linea": "packages/structai/rag_multi_norma.py:1982",
      "norma": false
     }
    ]

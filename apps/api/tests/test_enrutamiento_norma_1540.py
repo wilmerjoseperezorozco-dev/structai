@@ -169,3 +169,10 @@ def test_los_articulos_fijos_van_primero_con_su_continuacion_y_sin_repetir(tmp_p
 def test_el_ejemplo_del_asistente_no_afirma_datos_falsos():
     # Barranquilla está en amenaza sísmica BAJA (Aa = Av = 0,10); el ejemplo anterior decía «alta».
     assert "sísmica alta como Barranquilla" not in " ".join(r.SYSTEM_PROMPT.split())
+
+
+def test_las_formulas_legibles_son_de_articulos_fijos_y_dan_el_minimo_de_vigas():
+    numerales = {n for d in af.ARTICULOS.values() for n in d}
+    assert set(af.FORMULAS) <= numerales
+    assert "0.25·√f'c / fy" in af.FORMULAS["C.10.5.1"] and "1.4 / fy" in af.FORMULAS["C.10.5.1"]
+    assert max(0.25 * 21 ** 0.5 / 420, 1.4 / 420) == pytest.approx(0.00333, abs=1e-5)   # f'c 21, fy 420

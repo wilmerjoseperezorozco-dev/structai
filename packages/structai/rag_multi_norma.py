@@ -37,6 +37,7 @@ import pais_zonificacion
 import plugins_chat
 import alcance_territorial
 import articulos_fijos
+import formulas_texto
 import referencia_internacional
 from clave_pregunta import VERSION as VERSION_CLAVE, clave_pregunta
 
@@ -574,10 +575,13 @@ def _con_articulos_fijos(query: str, chunks: list["ChunkResult"], top_k: int) ->
     numerales = articulos_fijos.numerales_para(query) if idx is not None else {}
     if not numerales:
         return chunks
-    fijos = []
+    fijos, con_formula = [], set()
     for fila in idx.fragmentos_de_numerales(tuple(numerales)):
-        c = _chunk_de_fila(fila)
-        c.contenido = f"[Aplica a: {numerales[fila.metadata['numeral']]}] {c.contenido}"
+        c, num = _chunk_de_fila(fila), fila.metadata["numeral"]
+        c.contenido = f"[Aplica a: {numerales[num]}] {c.contenido}"
+        if num in articulos_fijos.FORMULAS and num not in con_formula:
+            con_formula.add(num)
+            c.contenido += f"\n{articulos_fijos.FORMULAS[num]}"
         fijos.append(c)
     vistos = {c.identidad for c in fijos}
     return (fijos + [c for c in chunks if c.identidad not in vistos])[:max(top_k, len(fijos))]
@@ -2134,8 +2138,8 @@ INSTRUCCIONES:
    que trata [dominio distinto] — puede no aplicar directamente a tu
    pregunta"). Nunca mezcles ese contenido como si respondiera la pregunta
    original sin esa advertencia.
-7. Cuando corresponda a APU, indica que la trazabilidad normativa ya está
-   embebida en el motor APU.
+7. Explicas lo que dice la norma. No afirmes que StructAI ya calculó,
+   revisó o verificó el caso del usuario.
 8. Vigencia: algunos fragmentos traen bajo su encabezado "[norma — sección]"
    una línea de aviso de vigencia (empieza con el símbolo ⚠️). Solo si un
    fragmento que usas la trae, adviértelo al inicio de tu respuesta,
@@ -2281,7 +2285,7 @@ def _generar_respuesta(contexto: str, question: str, system_prompt: Optional[str
         {"role": "user", "content": f"CONTEXTO NORMATIVO:\n{contexto}\n\nPREGUNTA: {question}"}
     ]
     respuesta = _quitar_aviso_vigencia_sin_respaldo(_llamar_llm_con_respaldo(messages, max_tokens_groq=MAX_TOKENS_RESPUESTA), contexto)
-    return _quitar_titulo_inventado(respuesta)
+    return formulas_texto.a_texto(_quitar_titulo_inventado(respuesta))
 
 
 # Aviso de vigencia que _format_chunk_context() pone bajo el encabezado de un fragmento no vigente

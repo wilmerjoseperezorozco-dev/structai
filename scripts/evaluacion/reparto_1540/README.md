@@ -28,3 +28,7 @@ Las 55 preguntas de precios del banco siguen yendo a precios; antes una se desvi
 - «Ahora» se calcula con el reparto nuevo sobre las búsquedas ya corridas por cada camino (`resultado.json`), no con una segunda corrida completa.
 - Las reglas se eligieron viendo estos conjuntos, así que las cifras no son una prueba a ciegas.
 - Mide si llega el fragmento, no si la respuesta es correcta.
+
+## Prueba con el modelo real
+
+Las cuatro preguntas de cuantía se hicieron por el mismo camino del chat (`ask_delegado`, `gpt-oss-120b`), una vez cada una, en un PC y no en producción. Los valores se cotejaron con el PDF oficial: columnas 0,01–0,04; muros 0,0012–0,0015 vertical y 0,0020–0,0025 horizontal; mampostería 0,0007 por dirección y 0,0020 la suma; vigas DES máx(0,25·√f'c/fy ; 1,4/fy) y 0,025. Son cuatro respuestas, no una tasa de acierto.
