@@ -8,6 +8,11 @@ del disco: no hay egress de Supabase por consulta ni al arrancar.
 Diferencia deliberada con producción: la parte semántica es EXACTA. En Postgres, HNSW con ``hnsw.ef_search = 40``
 devolvía solo 40 vecinos aunque la función pidiera 300 (ver docs/DESCARGA_SUPABASE.md); aquí se ordenan todos.
 
+``search_knowledge`` ya no copia el orden léxico de Postgres (#1535): ``ts_rank`` da el mismo peso a «cuantía» que a
+«concreto». Aquí se usa BM25, que pesa la rareza de cada palabra, y cada fragmento de la NSR-10 hereda los títulos de sus
+numerales superiores («Límites del refuerzo de elementos a compresión (columnas)»), porque el texto partido los perdía.
+Perú y Ecuador siguen con el orden anterior. Si el índice falla, la RPC de respaldo también.
+
 La parte léxica emula ``to_tsvector('spanish', ...)`` (analizador ``default`` de Postgres 17 + diccionario Snowball
 español con su lista de palabras vacías) y ``ts_rank`` con pesos por defecto, en float32 como en C. La paridad con
 Postgres se mide sobre el corpus completo (``scripts/rag/verificar_paridad_tsvector.py``); los empates de
@@ -24,6 +29,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import lru_cache
 from pathlib import Path
 from typing import Iterable, Optional
 
@@ -335,6 +341,59 @@ def consulta_or_pais(texto: str) -> list[list[str]]:
 _W_D = np.float32(0.1)   # peso por defecto de las posiciones sin peso (D)
 _PI2_6 = 1.64493406685
 
+# BM25 (#1535). K1 y B son los valores usuales. PESO_LEXICO y PESO_SIMBOLO se eligieron con 40 preguntas de desarrollo
+# (scripts/evaluacion/busqueda_1535), distintas de las que miden el resultado.
+BM25_K1, BM25_B = 1.2, 0.75
+PESO_LEXICO = 2
+PESO_SIMBOLO = 0.3
+# La obra dice «columna» y la norma «elemento a compresión». Se agregan las palabras de la norma; no se quita ninguna.
+PESO_SINONIMO = 0.4
+SINONIMOS_NORMA = ((re.compile(r"\bcuant[ií]as?\b", re.I), "área de refuerzo"),
+                   (re.compile(r"\bcolumnas?\b", re.I), "elementos a compresión"),
+                   (re.compile(r"\bvigas?\b", re.I), "elementos sometidos a flexión"))
+_NUMERAL = re.compile(r"^(?:NSR-10[^|—]{0,40}\|? ?)?([A-K](?:-[A-Z0-9]+)?(?:\.\d+)+)\s*(?:—|–|-|\|)")
+_NO_SIMBOLO = {"De", "Es", "La", "Se", "Me", "As", "Al", "El", "En", "No", "Si", "Ha", "Le", "Te", "Un"}   # al empezar la frase
+
+
+def contextos_nsr10(contenidos: list[Optional[str]]) -> list[str]:
+    """Títulos de los numerales superiores de cada fragmento, en el orden del documento. Un fragmento sin numeral es la
+    continuación del anterior y hereda también su título."""
+    codigos = [m.group(1) if (m := _NUMERAL.match(t or "")) else None for t in contenidos]
+    titulos: dict[str, str] = {}
+    for c, t in zip(codigos, contenidos):
+        if c:
+            partes = re.split(r"\s[—–]\s", t or "", maxsplit=2)
+            titulos.setdefault(c, partes[1][:110] if len(partes) > 1 else "")
+    salida, actual = [], None
+    for c in codigos:
+        actual = c or actual
+        p = actual.split(".") if actual else []
+        salida.append(" ".join(filter(None, (titulos.get(".".join(p[:k])) for k in range(2, len(p) + (0 if c else 1))))))
+    return salida
+
+
+@lru_cache(maxsize=1)
+def _significados() -> tuple[re.Pattern, dict[str, list[str]]]:
+    d = json.loads(Path(__file__).with_name("simbolos_busqueda_nsr10.json").read_text(encoding="utf-8"))["significados"]
+    return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(s) for s in sorted(d, key=len, reverse=True)) + r")(?!\w)"), d
+
+
+def terminos_bm25(texto: str) -> dict[str, float]:
+    """Lexemas de la pregunta con su peso. Un símbolo agrega las palabras de TODOS sus significados, con peso bajo: no elige."""
+    pesos = {x: 1.0 for g in consulta_or_colombia(texto) for x in g}
+    patron, significados = _significados()
+    for m in patron.finditer(texto):
+        if m.start() == 0 and m.group() in _NO_SIMBOLO:
+            continue
+        ds = significados[m.group()]
+        for lx, n in Counter(x for d in ds for x in {y for g in consulta_or_colombia(d) for y in g}).items():
+            pesos[lx] = max(pesos.get(lx, 0.0), PESO_SIMBOLO * n / len(ds))
+    for palabra, en_la_norma in SINONIMOS_NORMA:
+        if palabra.search(texto):
+            for lx in {x for g in consulta_or_colombia(en_la_norma) for x in g}:
+                pesos[lx] = max(pesos.get(lx, 0.0), PESO_SINONIMO)
+    return pesos
+
 
 def _aporte_por_conteo() -> np.ndarray:
     """(wjm + resj - wjm/(jm+1)^2) de calc_rank_or para n posiciones, en float32 como en C."""
@@ -379,6 +438,9 @@ class IndiceLocal:
         self.normas_registro = normas_registro
         self.manifiesto = manifiesto
         self.n = len(ids)
+        self._ctx: Optional[dict[str, tuple[np.ndarray, np.ndarray]]] = None
+        self._largo = np.zeros(self.n)
+        np.add.at(self._largo, post_doc, post_n)
 
     # -- carga ---------------------------------------------------------------------------------------------------------
     @classmethod
@@ -458,6 +520,42 @@ class IndiceLocal:
         res = (res / np.float32(len(items))).astype(np.float32)
         return docs, res
 
+    def _contexto(self) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+        """Lexemas heredados de los títulos superiores: lexema -> (documentos, veces). Se calcula una sola vez."""
+        if self._ctx is None:
+            nsr = np.flatnonzero(self.corpus == 0).tolist()
+            post: dict[str, tuple[list[int], list[int]]] = defaultdict(lambda: ([], []))
+            conteos: dict[str, dict[str, int]] = {}
+            for i, x in zip(nsr, contextos_nsr10([self.contenidos[i] for i in nsr])):
+                if x not in conteos:
+                    conteos[x] = conteos_tsvector(x)
+                for lx, n in conteos[x].items():
+                    post[lx][0].append(i)
+                    post[lx][1].append(n)
+            self._ctx = {lx: (np.array(d, dtype=np.int32), np.array(n, dtype=np.int32)) for lx, (d, n) in post.items()}
+        return self._ctx
+
+    def _bm25(self, terminos: dict[str, float], mascara: np.ndarray, limite: int) -> list[int]:
+        total = int(mascara.sum())
+        if not total or not terminos:
+            return []
+        ctx, puntos = self._contexto(), np.zeros(self.n)
+        norma = BM25_K1 * (1 - BM25_B + BM25_B * self._largo / max(self._largo[mascara].mean(), 1e-9))
+        for lx in sorted(terminos):
+            f = np.zeros(self.n)
+            k = self.vocab.get(lx)
+            if k is not None:
+                a, b = self.post_ptr[k], self.post_ptr[k + 1]
+                f[self.post_doc[a:b]] = self.post_n[a:b]
+            if lx in ctx:
+                f[ctx[lx][0]] += ctx[lx][1]
+            n = int(np.count_nonzero(f[mascara]))
+            if n:
+                puntos += terminos[lx] * np.log(1 + (total - n + 0.5) / (n + 0.5)) * f * (BM25_K1 + 1) / (f + norma)
+        puntos[~mascara] = 0
+        orden = np.argsort(-puntos, kind="stable")[:limite]
+        return [int(i) for i in orden if puntos[i] > 0]
+
     def _metadata(self, i: int) -> dict:
         nid = self.norma_ids[i]
         nr = self.normas_registro.get(nid) if nid else None
@@ -468,7 +566,7 @@ class IndiceLocal:
                 "derogada_por": der.get("nombre_completo") if der else None,
                 "alcance_derogacion": nr.get("alcance_derogacion")}
 
-    def _rrf(self, sem: list[int], lex: list[int], rrf_k: int, limite: int, con_metadata: bool) -> list[Fila]:
+    def _rrf(self, sem: list[int], lex: list[int], rrf_k: int, limite: int, con_metadata: bool, peso_lex: int = 1) -> list[Fila]:
         """FULL OUTER JOIN por (corpus, id) y suma RRF.
 
         #1377: ntc_chunks y motor_chunks numeran por separado, así que el mismo id puede nombrar dos fragmentos. Unir
@@ -483,12 +581,12 @@ class IndiceLocal:
             if pares:
                 usados.add(clave[i])
                 for rl, il in pares:
-                    filas.append((Fraction(1, rrf_k + rs) + Fraction(1, rrf_k + rl), i, il))
+                    filas.append((Fraction(1, rrf_k + rs) + Fraction(peso_lex, rrf_k + rl), i, il))
             else:
                 filas.append((Fraction(1, rrf_k + rs), i, None))
         for r, i in enumerate(lex, 1):
             if clave[i] not in usados:
-                filas.append((Fraction(1, rrf_k + r), i, None))
+                filas.append((Fraction(peso_lex, rrf_k + r), i, None))
         filas.sort(key=lambda t: t[0], reverse=True)
         out = []
         for score, i, il in filas[:limite]:
@@ -508,8 +606,8 @@ class IndiceLocal:
             mascara &= np.array([x not in excluir_normas for x in self.normas], dtype=bool)
         q = np.asarray(query_embedding, dtype=np.float32)
         sem = self._semantica(q, mascara, 300)
-        lex = self._lexica(consulta_or_colombia(query_text or ""), mascara, 300)
-        return self._rrf(sem, lex, rrf_k, match_count, con_metadata=True)
+        lex = self._bm25(terminos_bm25(query_text or ""), mascara, 300)
+        return self._rrf(sem, lex, rrf_k, match_count, con_metadata=True, peso_lex=PESO_LEXICO)
 
     def search_pais(self, pais: str, query_embedding, query_text: str, p_capitulo: Optional[str] = None,
                     match_count: int = 8, rrf_k: int = 60) -> list[Fila]:

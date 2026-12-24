@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1122,
- "funciones": 5619,
+ "modulos": 1119,
+ "funciones": 5610,
  "resolucion": {
-  "externo": 1518,
+  "externo": 1515,
   "import": 550,
   "local": 852,
   "por_nombre": 204
@@ -19389,7 +19389,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:579",
+     "linea": "packages/structai/indice_local.py:677",
      "norma": false
     },
     {
@@ -19399,7 +19399,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:584",
+     "linea": "packages/structai/indice_local.py:682",
      "norma": false
     },
     {
@@ -19569,7 +19569,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:579",
+     "linea": "packages/structai/indice_local.py:677",
      "norma": false
     },
     {
@@ -19579,7 +19579,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:584",
+     "linea": "packages/structai/indice_local.py:682",
      "norma": false
     },
     {
@@ -19609,7 +19609,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:579",
+     "linea": "packages/structai/indice_local.py:677",
      "norma": false
     },
     {
@@ -19619,7 +19619,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:584",
+     "linea": "packages/structai/indice_local.py:682",
      "norma": false
     },
     {
@@ -19699,7 +19699,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:579",
+     "linea": "packages/structai/indice_local.py:677",
      "norma": false
     },
     {
@@ -19709,7 +19709,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "packages/structai/indice_local.py:584",
+     "linea": "packages/structai/indice_local.py:682",
      "norma": false
     }
    ]
@@ -33638,51 +33638,6 @@
      ],
      "via": "externo",
      "linea": "scripts/satelite/rescate_603_eventos.py:80",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/datos/ordenar_suelos_campo.py",
-   "clase": "pipeline",
-   "familia": "scripts/datos",
-   "funcion": "scripts/datos/ordenar_suelos_campo.py::main",
-   "pasos": 3,
-   "puntual": false,
-   "candidata": false,
-   "etiquetas": [
-    "con_efectos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "w.writerows",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/datos/ordenar_suelos_campo.py:35",
-     "norma": false
-    },
-    {
-     "paso": "?.write_bytes",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/datos/ordenar_suelos_campo.py:37",
-     "norma": false
-    },
-    {
-     "paso": "?.write_text",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/datos/ordenar_suelos_campo.py:45",
      "norma": false
     }
    ]
