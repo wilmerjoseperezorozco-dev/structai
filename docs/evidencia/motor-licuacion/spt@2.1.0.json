@@ -1,0 +1,75 @@
+{
+ "motor": "motor-licuacion/spt",
+ "version": "2.1.0",
+ "estado": "CANDIDATA",
+ "hipotesis": "RVI-330-LIC-V2",
+ "codigo": [
+  {
+   "ruta": "packages/motor-licuacion/src/spt.py",
+   "sha256": "483f907e993e2b4e0176fcb63715ba48ca72ad0f9658e8c56346c274ea7a8289"
+  },
+  {
+   "ruta": "packages/motor-licuacion/src/contrato_api.py",
+   "sha256": "f4c72ea2a5f575be911f250dd43fe709cc9085d2bb1b3b613b416312d8e7137c"
+  }
+ ],
+ "datos": [],
+ "config": [
+  {
+   "objeto": "packages/motor-licuacion/src/contrato_api.py:METODO_POR_DEFECTO",
+   "sha256": "98c11cc7735a2dbc251eeb99dcccd50a986073b378e777463d14732f3e84043f"
+  },
+  {
+   "objeto": "packages/motor-licuacion/src/spt.py:FINOS_ADVERTENCIA_PCT",
+   "sha256": "7269310039810b5f32cfdd368b49589df6a44f506af54979167a0e275be23c88"
+  },
+  {
+   "objeto": "packages/motor-licuacion/src/spt.py:N_NO_LICUABLE",
+   "sha256": "8847a68e8990c36cb915a807e23baeeeac7b6fc7b85fb2375539a45332cf921b"
+  },
+  {
+   "objeto": "packages/motor-licuacion/src/spt.py:Z_MAX_M",
+   "sha256": "8847a68e8990c36cb915a807e23baeeeac7b6fc7b85fb2375539a45332cf921b"
+  },
+  {
+   "objeto": "packages/motor-licuacion/src/contrato_api.py:N_CS_BANDA",
+   "sha256": "c2de8e65c2d0b54da34cc03942efb6b358502120f17c521dc1962aff7c58f4aa"
+  }
+ ],
+ "norma": [
+  {
+   "norma": "NSR-10",
+   "numeral": "H.7.4.5",
+   "pagina": 1476
+  },
+  {
+   "norma": "NSR-10",
+   "numeral": "H.10.2.2.2",
+   "pagina": 1499
+  }
+ ],
+ "norma_nota": "La NSR-10 exige evaluar el potencial de licuación con métodos actualizados (H.7.4.5) y describir la amenaza (H.10.2.2.2), pero no fija la ecuación: el método es de literatura (Boulanger e Idriss 2014 sobre la curva CRR de NCEER, Youd et al. 2001). Páginas del PDF local verificadas el 2026-12-07.",
+ "evaluacion": {
+  "informe": {
+   "ruta": "docs/memoria_calculo/RESULTADOS_330_LICUACION_V2_NGL.md",
+   "sha256": "4e7dcbb53dcf06ce2ea42479f4547cfd56fa35b92d7f836d6853a68d4912727a"
+  },
+  "metrica": "sensibilidad y especificidad en 107 sondeos NGL (7 sismos; Chi-Chi y Kocaeli 94 %)",
+  "valor": "sensibilidad 0,965 (82/85), IC95 [0,93; 1,00]; especificidad 0,14 (3/22)",
+  "linea_base": "M0: v1 NCEER (Youd et al. 2001)",
+  "comparacion": "V2 − M0 en sensibilidad: +0,024, IC95 [0; 0,40]; especificidad igual (0,136). Mw < 7 sin medir (n = 2)"
+ },
+ "ambito": {
+  "metodo": "SPT, arenas y limos no plásticos con (N1)60cs < 30",
+  "profundidad": "≤ 30 m",
+  "magnitud": "Mw 5–9,5; Mw < 7 advierte (no medido)",
+  "datos_minimos": "nivel freático y perfil por debajo de él; si faltan, se abstiene"
+ },
+ "sustituye": "motor-licuacion/spt@2.0.0",
+ "notas": [
+  "Integrada a la API como método por defecto en el PR #600 (2026-12-07).",
+  "VIGENTE por la aprobación de Wilmer del 2026-12-07, transcrita en #613 (docs/evidencia/GOBERNANZA.md §4).",
+  "Incluye la banda en_borde_dominio 28 ≤ (N1)60cs ≤ 32 (#617 G2): solo aviso, no cambia el valor.",
+  "2.1.0 (#758): solo cambia la etiqueta textual del estrato evaluado ('no licúa' pasa a 'criterio no activado: FS ≥ 1 …; no descarta licuación'). FS, LPI, clasificación y las métricas de #330 no cambian. Espera revisión humana para pasar a VIGENTE."
+ ]
+}
