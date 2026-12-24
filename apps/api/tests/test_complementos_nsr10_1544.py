@@ -11,6 +11,7 @@ sys.path.insert(0, str(_RAIZ / "scripts" / "ingesta" / "nsr10"))
 import articulos_fijos  # noqa: E402
 import complementos_nsr10 as k  # noqa: E402
 import formulas_pdf as fp  # noqa: E402
+import formulas_revisadas as rev  # noqa: E402
 import rag_multi_norma as r  # noqa: E402
 
 C = "NSR-10 Título C"
@@ -18,13 +19,20 @@ C = "NSR-10 Título C"
 
 def test_cada_formula_guardada_esta_bien_formada():
     fs = [f for v in k.formulas().values() for f in v]
-    assert len(fs) >= 340 and all(fp.bien_formada(re.sub(r" \([BCF]-?\w*[.\-][\d.\-]+\)$", "", f)) for f in fs)
+    assert len(fs) >= 670
+    assert not [f for f in fs if (f.count("("), f.count("[")) != (f.count(")"), f.count("]"))]
+    a_mano = {f for v in rev.A_MANO.values() for f in v}                         # escritas mirando la página; algunas llevan palabras
+    assert not [f for f in fs if f not in a_mano and not fp.bien_formada(f)]
     assert not [f for f in fs if re.search(r"[⎛⎜⎝⎞⎟⎠]|\.\.|\blg\b", f)]
 
 
 @pytest.mark.parametrize("numeral, trozo", [
     ("C.11.11.7.3", "0.33·λ·√f'c"), ("C.11.9.9.4", "0.5·(2.5 − (hw/ℓw))·(ρt − 0.0025)"), ("C.13.5.3.2", "√(b1/b2)"),
     ("C.21.6.4.4", "0.09·((sbc·f'c)/fyt)"), ("C.21.7.4.1", "1.2·√f'c·Aj"), ("F.4.2.1.1.2", "⁴√(100·cf/d)"),
+    ("A.12.3.3", "Sad = 3.0·Ad"), ("A.12.3.2", "Ad·(1.0 + 8·T)"), ("A.2.6.3.1", "0.62Aa·Fa·I·T²"), ("A.3.6.7.1", "δmax/(1.2·δprom)"),
+    ("B.4.5.1", "0.25 + (4.6/√Ai)"), ("B.6.5.8.1", "^0.63"), ("D.5.8.4.2", "0.33 − 0.13·Mu/(Vu·d)"), ("D.3.7.5", "≤ 0.8·f'cu"),
+    ("E.3.6.4", "Mo·Ap/t"), ("G.4.3.6", "Cp·F*c"), ("G.3.3.4.3", "(FbE/F*b)/0.95"), ("H.4.7.2", "0.35 − (2·Su/PA)"),
+    ("J.3.5.4.3", "14.74·(W/P)^0.7"), ("K.4.2.8.6.1", "(hp·c2)/(bp·c1)"),
 ])
 def test_formulas_que_la_medicion_encontro_rotas(numeral, trozo):
     assert any(trozo in f for f in k.formulas()[numeral])
@@ -35,6 +43,23 @@ def test_la_nota_va_con_su_articulo_y_no_con_uno_citado():
     assert "φ·0.33·λ·√f'c" in n and "C.11.2.1.1" not in n
     assert k.notas(C, "C.11.11.7.3", "C.11.11.7.3 — límite", 20) == "" and k.notas("CCP-14", "C.11.11.7.3", "C.11.11.7.3 — x", 1500) == ""
     assert k.notas(C, "C.11.1.1", "C.11.1.1 — Vn = Vc + Vs", 1500) == ""                        # ya estaba bien
+
+
+def test_las_descartadas_no_vuelven():
+    datos = k.formulas()
+    assert not [(n, f) for n, fs in rev.DESCARTADAS.items() for f in fs if f in datos.get(n, []) and f not in rev.A_MANO.get(n, [])]
+
+
+def test_la_norma_guardada_solo_con_la_letra_tambien_recibe_notas():
+    """Unas 2000 filas dicen «A» en vez de «NSR-10 Título A»: se quedaban sin fórmulas y sin el aviso de los 2000 m²."""
+    assert "2000 m²" in k.notas("A", "A.1.3.9", "A.1.3.9 — SUPERVISIÓN TÉCNICA", 1500)
+    assert "Sad = 3.0·Ad" in k.notas("A", "A.12.3", "A.12.3.3 — Para períodos mayores", 1500)
+    assert k.es_nsr10("C", "C") and not k.es_nsr10("C", "A") and not k.es_nsr10("NTC 121") and not k.es_nsr10(None)
+
+
+def test_si_no_caben_todas_van_las_primeras():
+    n = k.notas("NSR-10 Título D", "D.12.5.4", "D.12.5.4 — Esfuerzos admisibles", 300)
+    assert "Fa = 0.20" in n and "0.84" not in n and len(n) <= 300
 
 
 def test_supervision_tecnica_trae_el_umbral_vigente():

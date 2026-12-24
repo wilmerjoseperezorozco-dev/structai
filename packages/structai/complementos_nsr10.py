@@ -64,13 +64,19 @@ def guardados_para(pregunta: str) -> tuple[str, ...]:
     return tuple(n for n, claves in GUARDADOS.items() if _todas(claves, t))
 
 
+def es_nsr10(norma: str | None, titulo: str = "") -> bool:
+    """En la base la NSR-10 aparece como «NSR-10 Título C — …» y, en unas 2000 filas, solo como «C»."""
+    n = norma or ""
+    return n.startswith(f"NSR-10 Título {titulo}" if titulo else "NSR-10") or (n in set("ABCDEFGHIJK") and titulo in ("", n))
+
+
 def _sin_espacios(t: str) -> str:
     return re.sub(r"[\s·()]", "", t)
 
 
 def notas(norma: str | None, seccion: str | None, texto: str, cupo: int) -> str:
     """Lo que hay que agregar a un fragmento: fórmulas oficiales de los artículos que contiene y avisos de vigencia."""
-    if not (norma or "").startswith("NSR-10"):
+    if not es_nsr10(norma):
         return ""
     numerales = dict.fromkeys(_NUMERAL.findall(texto))
     if re.fullmatch(r"[A-K](?:-[A-G])?(?:\.\d+)+", seccion or ""):
@@ -80,9 +86,13 @@ def notas(norma: str | None, seccion: str | None, texto: str, cupo: int) -> str:
         return out
     plano = _sin_espacios(texto)
     for n in numerales:
-        nuevas = [f for f in formulas().get(n, []) if _sin_espacios(f) not in plano]
+        nuevas, usado = [], 110 + len(n)                                         # 110: el rótulo de la línea
+        for f in formulas().get(n, []):
+            if _sin_espacios(f) not in plano and usado + len(f) + 3 <= cupo:
+                nuevas.append(f)
+                usado += len(f) + 3
         linea = f"\n[Fórmulas de {n} leídas de la página oficial; si el texto las trae distintas o incompletas, valen estas: {' ; '.join(nuevas)}]"
-        if nuevas and len(linea) <= cupo:
+        if nuevas:
             out += linea
             cupo -= len(linea)
     return out

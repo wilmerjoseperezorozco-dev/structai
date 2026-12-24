@@ -142,7 +142,7 @@ def _palabras(spans) -> list[dict]:
     out = []
     for s in spans:
         grupo: list = []
-        for c in [*s["chars"], None]:
+        for c in [*sorted(s["chars"], key=lambda q: q["bbox"][0]), None]:       # A.12.3 trae «3.0» escrito de derecha a izquierda
             parte = c is None or not c["c"].strip()
             trozo = c is not None and (c["c"] in PARENTESIS or (grupo and grupo[-1]["c"] in PARENTESIS))     # «)(» y «−(» pueden venir juntos
             if parte or trozo:
