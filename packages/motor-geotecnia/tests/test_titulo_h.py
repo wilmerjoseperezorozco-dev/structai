@@ -173,8 +173,8 @@ def test_arcilla_lenta_solo_cuenta_lo_consolidado_a_20_anios_y_advierte_el_ultim
     v = r.valor
     assert 0 < v["estratos"][0]["grado_20_anios"] < 0.5
     assert v["secundario_20_anios_mm"] == 0.0                     # tp95 > 20 años
-    assert v["asentamiento_total_ultimo_mm"] > v["asentamiento_total_20_anios_mm"]
-    if v["asentamiento_total_ultimo_mm"] > 150 >= v["asentamiento_total_20_anios_mm"]:
+    assert v["total_con_primario_ultimo_mm"] > v["asentamiento_total_20_anios_mm"]
+    if v["total_con_primario_ultimo_mm"] > 150 >= v["asentamiento_total_20_anios_mm"]:
         assert any("último" in a for a in r.advertencias)
 
 

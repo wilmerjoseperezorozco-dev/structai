@@ -76,7 +76,9 @@ class SolicitudTalud(BaseModel):
         ..., ge=0, description="Profundidad del agua en m, positiva hacia abajo desde la corona del talud (superficie del "
                                "terreno arriba); null = sin agua (queda declarado)")
     sobrecarga_kpa: MagnitudFinita = Field(..., ge=0)
-    kh: MagnitudFinita = Field(..., ge=0)
+    kh: MagnitudFinita = Field(..., ge=0, description=(
+        "Coeficiente sísmico horizontal que se aplica tal cual. En construcción la nota (*) de la Tabla H.2.4-1 lo fija en el "
+        "50 % del de diseño: envíelo ya reducido, el motor no lo cambia (#1054)"))
     estado: Literal["diseno", "construccion"]
     prof_estrato_firme_m: Optional[MagnitudFinita] = Field(default=None, gt=0)
     grieta_llena_agua: bool = Field(
@@ -162,6 +164,10 @@ def evaluar_talud_contrato(s: SolicitudTalud) -> ResultadoMotor:
                       "lluvia o escorrentía declare grieta_llena_agua (#1056).")
     supuestos = [sup_grieta, "Agua sin red de flujo; presión de poros acotada a la superficie del terreno."]
     supuestos.append("Sin agua: no se declaró nivel freático." if s.prof_freatico_m is None else f"Nivel freático a {s.prof_freatico_m} m bajo la corona.")
+    if s.kh > 0:
+        supuestos.append(f"Sismo con kh = {s.kh:g}, aplicado tal cual." + (
+            " En construcción debe ser el 50 % del de diseño (nota de la Tabla H.2.4-1): el motor no lo redujo."
+            if s.estado == "construccion" else ""))
     if s.prof_estrato_firme_m is None:
         supuestos.append("Profundidad de la superficie de falla limitada a 1,2·H por defecto de búsqueda (no hay estrato firme declarado): el FS en φ=0 con sismo depende de esa cota.")
     # #824: si el círculo crítico toca el límite de búsqueda, el FS depende de ese límite y puede ser menor fuera de él;

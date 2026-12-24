@@ -97,7 +97,7 @@ def verificar_suds(reduccion_pico_pct: float, viable: bool | None = None) -> Ver
     viable=False significa que la evaluación de viabilidad concluyó que no lo es (debe estar documentada); None = no informado, se exige el porcentaje."""
     m = regla("suds_reduccion_pico").valor
     if viable is False:
-        return _v("suds_reduccion_pico", "cumple", "Se informó que la evaluación de viabilidad de SUDS concluyó que no es viable; debe estar documentada con los seis aspectos del Art. 153.")
+        return _v("suds_reduccion_pico", "requiere_criterio", "Se informó que los SUDS no son viables. El motor no lo comprueba: la evaluación debe estar documentada con los seis aspectos del Art. 153 (#819).")
     if reduccion_pico_pct >= m:
         return _v("suds_reduccion_pico", "cumple", f"Reducción del pico {reduccion_pico_pct:g} % ≥ {m:g} %.")
     return _v("suds_reduccion_pico", "no_cumple", f"Reducción del pico {reduccion_pico_pct:g} % < {m:g} % exigido si los SUDS son viables.")

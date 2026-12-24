@@ -117,7 +117,8 @@ class EstratoAsentamientoTotal(_Valor):
 
 class ValorAsentamientoTotal(_Valor):
     asentamiento_total_20_anios_mm: float
-    asentamiento_total_ultimo_mm: float
+    total_con_primario_ultimo_mm: float = Field(
+        description="Inmediato + primario último + secundario hasta 20 años. No es un asentamiento final: el secundario sigue (#1094)")
     inmediato_mm: float
     primario_20_anios_mm: float
     primario_ultimo_mm: float
@@ -214,7 +215,8 @@ class ValorMonteCarlo(_Valor):
     semilla: int
     prob_exceder_limite: float
     limite_total_mm: float
-    cumple_p95: bool
+    cumple_p95: Optional[bool] = Field(
+        description="false si el primario solo ya supera el límite; null si no, porque faltan el inmediato y la secundaria (#730)")
     rho_latente: float
     correlacion_pearson_inducida: Optional[float]
     correlacion_pearson_muestral: Optional[float]

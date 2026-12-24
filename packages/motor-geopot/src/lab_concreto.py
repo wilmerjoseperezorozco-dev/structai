@@ -136,25 +136,26 @@ class EnsayoSlump:
     hora_toma:     str
     observaciones: str = ""
 
+    # EN 206 tabla 3, con la lectura redondeada a 10 mm. La NTC 396 mide el asentamiento, no define clases (#1009).
     CLASIFICACION = [
-        (0,   25,  "S1 — Seca / Tierra húmeda"),
-        (25,  75,  "S2 — Plástica baja"),
-        (75,  125, "S3 — Plástica media"),
-        (125, 175, "S4 — Fluida"),
-        (175, 220, "S5 — Muy fluida"),
+        (10,  40,  "S1"),
+        (50,  90,  "S2"),
+        (100, 150, "S3"),
+        (160, 210, "S4"),
     ]
 
     @property
     def clasificacion(self) -> str:
-        for lo, hi, nombre in self.CLASIFICACION:
-            if lo <= self.slump_mm < hi:
-                return nombre
-        return "S5+ — Autocompactante / Verificar relación a/c"
+        lectura = math.floor(self.slump_mm / 10 + 0.5) * 10
+        if lectura < 10:
+            return "Menor que S1 (EN 206, informativa)"
+        clase = next((n for lo, hi, n in self.CLASIFICACION if lo <= lectura <= hi), "S5")
+        return f"{clase} (EN 206, informativa)"
 
     def resumen(self) -> dict:
         alerta = ""
         if self.slump_mm > 200:
-            alerta = "⚠️ Slump excesivo — posible exceso de agua"
+            alerta = "⚠️ Asentamiento alto: puede venir de un aditivo o de exceso de agua"
         if self.temperatura_C > 32:
             alerta += " ⚠️ Temperatura alta — riesgo de fraguado acelerado"
         return {
@@ -163,7 +164,7 @@ class EnsayoSlump:
             "clasificacion": self.clasificacion,
             "temperatura_C": self.temperatura_C,
             "hora": self.hora_toma,
-            "alerta": alerta.strip() or "OK",
+            "alerta": (alerta.strip() + " " if alerta else "") + "Compare con el asentamiento especificado de la mezcla: aquí no se verifica.",
         }
 
 
