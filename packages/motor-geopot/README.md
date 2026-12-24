@@ -10,7 +10,7 @@ Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo, triaxial U
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
 | Normas y métodos | NSR-10 Título A, Apéndice A-4 (zonificación por municipio); ACI 318; NTC 174; ASTM / INV E |
-| Endpoints | 16 (16 con salida declarada) |
+| Endpoints | 17 (17 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
 | Pruebas del paquete | 166 funciones en 13 archivos |
 | En el CI (job `test-motores`) | sí |
@@ -36,6 +36,7 @@ Clasificación de suelos (USCS, AASHTO), Proctor, CBR, corte directo, triaxial U
 | GET | `/geopot/salud` | — | SaludGeoPot | Salud |
 | POST | `/geopot/sismica` | ZonaSismicaRequest | SismicaMunicipio \| SismicaDepartamento | Zona sísmica NSR-10 por municipio (Apéndice A-4) |
 | GET | `/geopot/sismica/resumen` | — | ResumenZonasResponse | Resumen nacional de zonas sísmicas |
+| POST | `/geopot/tierras/estados-volumetricos` | SolicitudEstadosVolumetricos | ResultadoEstadosVolumetricos | Volumen en banco, suelto y compactado por masa seca, sin factores típicos (#1460) |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).
 

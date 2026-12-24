@@ -10,8 +10,8 @@ API: **StructAI API v1.17.0**. El contrato completo, legible por máquina, está
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 227 |
-| Con esquema de salida declarado | 194 |
+| Endpoints (sin contar la copia en `/v1`) | 228 |
+| Con esquema de salida declarado | 195 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -42,7 +42,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Estática | 7 | 7 |
 | Exploración geotécnica | 2 | 2 |
 | Fluidos | 19 | 19 |
-| GeoPot | 19 | 16 |
+| GeoPot | 20 | 17 |
 | Geotecnia | 8 | 8 |
 | Gerencia | 17 | 17 |
 | Licuación | 2 | 0 |
@@ -281,6 +281,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | GET | `/geopot/salud` | — | SaludGeoPot | Salud |
 | POST | `/geopot/sismica` | ZonaSismicaRequest | SismicaMunicipio \| SismicaDepartamento · valor libre | Zona sísmica NSR-10 por municipio (Apéndice A-4) |
 | GET | `/geopot/sismica/resumen` | — | ResumenZonasResponse | Resumen nacional de zonas sísmicas |
+| POST | `/geopot/tierras/estados-volumetricos` | SolicitudEstadosVolumetricos | ResultadoEstadosVolumetricos | Volumen en banco, suelto y compactado por masa seca, sin factores típicos (#1460) |
 | GET | `/sitio` | — | — | Sitio Por Municipio |
 | POST | `/sitio` | SitioRequest | — | Sitio Por Coordenada |
 
