@@ -83,6 +83,7 @@ y responden 422 con la norma citada.
 | El Dorado 2008 (CAPWAP, arcilla blanda) | 5 | 1,39 | No pasa el criterio de banda (1/5) | `validacion/RESULTADOS_ELDORADO_2008.md` |
 | CYCU 2025, arcilla | 71 | 1,48 [1,24; 1,78] | Conservador | `validacion/RESULTADOS_CYCU_2025.md` |
 | CYCU 2025, arena (SPT) | 81 | 0,96 [0,78; 1,17], COV 0,63 | Calibrado en promedio, dispersión alta | `validacion/RESULTADOS_CYCU_ARENA_2025.md` |
+| Brasil 2022, granular (SPT) | 22 | 1,72 [1,40; 2,16], COV 0,65 | No concluyente: faltan nivel freático, energía y penetración en la punta | `validacion/RESULTADOS_BRASIL_2022.md` |
 
 La base CYCU (Chen et al., 2025, CC BY 4.0) no se versiona. El asentamiento todavía no tiene validación con pruebas de
 carga: solo pruebas calculadas a mano.
