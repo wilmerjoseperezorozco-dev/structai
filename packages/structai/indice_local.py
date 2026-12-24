@@ -609,6 +609,23 @@ class IndiceLocal:
         lex = self._bm25(terminos_bm25(query_text or ""), mascara, 300)
         return self._rrf(sem, lex, rrf_k, match_count, con_metadata=True, peso_lex=PESO_LEXICO)
 
+    def fragmentos_de_numerales(self, numerales: tuple[str, ...]) -> list[Fila]:
+        """Cada numeral de la NSR-10 con su continuación (los fragmentos siguientes sin numeral propio, hasta dos)."""
+        filas_nsr = np.flatnonzero(self.corpus == CORPUS.index("nsr10"))
+        codigos = [m.group(1) if (m := _NUMERAL.match(self.contenidos[i] or "")) else None for i in filas_nsr]
+        out = []
+        for num in numerales:
+            if num not in codigos:
+                continue
+            k = codigos.index(num)
+            grupo = [k]
+            while len(grupo) < 3 and grupo[-1] + 1 < len(codigos) and codigos[grupo[-1] + 1] is None:
+                grupo.append(grupo[-1] + 1)
+            for i in (int(filas_nsr[g]) for g in grupo):
+                out.append(Fila(chunk_id=self.ids[i], norma=self.normas[i], seccion=self.secciones[i],
+                                contenido=self.contenidos[i], score=1.0, metadata={**self._metadata(i), "numeral": num}))
+        return out
+
     def search_pais(self, pais: str, query_embedding, query_text: str, p_capitulo: Optional[str] = None,
                     match_count: int = 8, rrf_k: int = 60) -> list[Fila]:
         mascara = self._filtro((CORPUS.index(pais),), p_capitulo, None)

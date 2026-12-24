@@ -1,5 +1,7 @@
 # Búsqueda de cuantías en el índice local (#1535)
 
+> **Alcance (2026-12-24):** estas cifras miden solo el buscador. El chat mandaba la mayoría de estas preguntas a otro tema y no llegaban aquí. Ver [reparto_1540](../reparto_1540/README.md).
+
 Porcentaje de preguntas cuyo fragmento correcto queda entre los 8 finales. Sin modelo de lenguaje y sin red.
 
 | Conjunto | Antes | Ahora | Diferencia (IC 95 %) | Ganadas / perdidas |

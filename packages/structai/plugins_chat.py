@@ -516,8 +516,12 @@ def aplicar(resultado: dict, pregunta: str, sb=None, detectar_municipio=None, bl
     return nuevo
 
 
-_RE_PERU = re.compile(r"\bperu\b|\be 030\b|\blima\b|\bcusco\b|\barequipa\b")
-_RE_ECUADOR = re.compile(r"\becuador\b|\bnec se\b|\bquito\b|\bguayaquil\b")
+_RE_PERU = re.compile(r"\bperu\b|\bperuan[oa]s?\b|\be 030\b|\blima\b|\bcusco\b|\barequipa\b")
+_RE_ECUADOR = re.compile(r"\becuador\b|\becuatorian[oa]s?\b|\bnec se\b|\bquito\b|\bguayaquil\b")
+
+
+def nombra_pais(pregunta: str, motor: str) -> bool:
+    return {"peru_e030": _RE_PERU, "ecuador_nec_se_ds": _RE_ECUADOR}[motor].search(_norm(pregunta)) is not None
 
 
 def depurar_motores_extranjeros(pregunta: str, motores: list[str], detectar_municipio=None) -> list[str]:

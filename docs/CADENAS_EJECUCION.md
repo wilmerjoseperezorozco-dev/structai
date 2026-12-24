@@ -2,11 +2,11 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,122 módulos, 5,627 funciones (sin pruebas).
+- Código analizado: 1,124 módulos, 5,638 funciones (sin pruebas).
 - Puntos de entrada: 234 endpoints y 497 pipelines fuera de línea.
 - **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 147** (18 endpoints, 129 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1518, import 550, local 852, por_nombre 204 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1510, import 542, local 860, por_nombre 196 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
@@ -66,7 +66,7 @@ Con caché ya existente en la secuencia: 35 de 147.
 |---|---|---|---|---|
 | `POST /orquestador/portico-punta-a-punta` | 132 | dependiente_de_norma | no | proyecto_por_pisos[motor] → _capacidad[motor] → _ctx_sismico[motor] → evaluar_asignacion[motor] → _analizar_asignacion[motor] → _linealizar[motor] → _resolver_milp[motor] → evaluar_asignacion[motor] → _linealizar[motor] → _texto[motor] → _f[motor] → _texto[motor] → … (+120) |
 | `POST /orquestador/edificio-3d/diseno` | 97 | dependiente_de_norma | no | _masa_nivel[motor] → lados_columna[motor] → _rect[motor] → cargas_nivel[motor] → _area_45[motor] → cargas_nivel[motor] → lados_columna[motor] → modos[motor] → _periodos_dir[motor] → analizar_fhe[motor] → _derivas_piso[motor] → cubierta_liviana[motor] → … (+85) |
-| `POST /consultar` | 71 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | sí | _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → _devolver_cupo[bd] → _cache_consultar.get[cache] → _informe_sitio_directo[bd] → es_urbanismo_local[bd] → embed_query[cache] → _centroides[embeddings] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → sb.rpc().execute[bd] → … (+59) |
+| `POST /consultar` | 67 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | sí | _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → _devolver_cupo[bd] → _cache_consultar.get[cache] → _informe_sitio_directo[bd] → es_urbanismo_local[bd] → embed_query[cache] → _centroides[embeddings] → _suposicion_confirmada[bd] → embed_query[cache] → normas_fuera_de_alcance[bd] → search_knowledge[bd] → … (+55) |
 | `POST /orquestador/edificio-3d/cimentacion` | 55 | dependiente_de_norma | no | _masa_nivel[motor] → lados_columna[motor] → _rect[motor] → cargas_nivel[motor] → _area_45[motor] → cargas_nivel[motor] → lados_columna[motor] → modos[motor] → _periodos_dir[motor] → _resolver_casos[motor] → _casos_viento_general[motor] → kz[motor] → … (+43) |
 | `POST /ask` | 49 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | sí | _plan_usuario[bd] → _uso_sb.rpc().execute[bd] → _devolver_cupo[bd] → _cache_ask.get[cache] → _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → embed_query[cache] → … (+37) |
 | `POST /orquestador/portico-integral` | 34 | dependiente_de_norma | no | _capacidad[motor] → _ctx_sismico[motor] → _tabla_secciones[motor] → _modelo[motor] → construir_plantilla[motor] → alturas_nivel_m[motor] → viva_sismica_kn_m[motor] → pesos_nivel_kn[motor] → parametros_espectro[motor] → peso_base_kn[motor] → fuerzas_vectorizadas[motor] → analizar_lote[motor] → … (+22) |
@@ -89,7 +89,7 @@ Con caché ya existente en la secuencia: 35 de 147.
 
 | Entrada | Pasos | Etiquetas | Secuencia |
 |---|---|---|---|
-| `scripts/evaluacion/indice_local/fase2_generacion.py` | 109 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → … (+102) |
+| `scripts/evaluacion/indice_local/fase2_generacion.py` | 105 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → … (+98) |
 | `scripts/memorias_sinteticas/rect_541.py` | 93 | con_efectos, dependiente_de_norma | _secciones[motor] → _forma_valida[motor] → _secciones[motor] → _largo[motor] → _masa_nivel[motor] → lados_columna[motor] → _rect[motor] → … (+86) |
 | `scripts/memorias_sinteticas/entrenar_f2.py` | 88 | con_efectos, dependiente_de_norma | _secciones[motor] → _masa_nivel[motor] → lados_columna[motor] → _rect[motor] → cargas_nivel[motor] → _area_45[motor] → cargas_nivel[motor] → … (+81) |
 | `scripts/evaluacion/comparar_groq_vs_gemini_vertex.py` | 45 | con_efectos, con_LLM, dependiente_de_norma, dependiente_de_datos | _informe_sitio_directo[bd] → _cache_l1.get[cache] → sb.table().select().eq().limit().execute[bd] → _cache_l1.set[cache] → _con_plugins[bd] → groq_client.chat.completions.create[llm] → openai_client.chat.completions.create[llm] → … (+38) |

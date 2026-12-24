@@ -1,0 +1,2713 @@
+{
+"_columnas": [
+"conjunto",
+"motor elegido antes",
+"cómo se eligió",
+"acierta antes",
+"acierta camino general",
+"acierta motor y normas",
+"pregunta"
+],
+"filas": [
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué factor de reducción de resistencia φ se usa para cortante y torsión en concreto?"
+],
+[
+"tecla",
+"apu_precios",
+"contrastivo",
+0,
+1,
+0,
+"cuantía de refuerzo ρ horizontal mínima para cortante en muros"
+],
+[
+"tecla",
+null,
+"ninguno",
+1,
+1,
+1,
+"resistencia del concreto a compresión f′c mínima en losas compuestas con tablero metálico"
+],
+[
+"tecla",
+"vulnerabilidad_vivienda",
+"contrastivo",
+0,
+1,
+1,
+"fluencia del acero fy mínima del refuerzo longitudinal en casas"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"Capacidad de carga en suelos cohesivos con la cohesión c y el peso del suelo"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"peso unitario γ seco del material del pozo de ensayo"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"relación de Poisson ν del aluminio"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"razón de amortiguamiento ξ efectivo con interacción suelo-estructura"
+],
+[
+"tecla",
+null,
+"ninguno",
+1,
+1,
+1,
+"factor de seguridad FS básico mínimo directo para carga muerta y viva normal"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"deflexión δ máxima por carga viva en entrepisos que no soportan elementos frágiles"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué factor de reducción de resistencia se usa para cortante y torsión en concreto?"
+],
+[
+"palabras",
+"apu_precios",
+"contrastivo",
+0,
+0,
+0,
+"cuantía de refuerzo horizontal mínima para cortante en muros"
+],
+[
+"palabras",
+null,
+"ninguno",
+1,
+1,
+1,
+"resistencia del concreto a compresión mínima en losas compuestas con tablero metálico"
+],
+[
+"palabras",
+"vulnerabilidad_vivienda",
+"contrastivo",
+0,
+1,
+1,
+"fluencia del acero mínima del refuerzo longitudinal en casas"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"Capacidad de carga en suelos cohesivos con la cohesión y el peso del suelo"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"peso unitario seco del material del pozo de ensayo"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"relación de Poisson del aluminio"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"razón de amortiguamiento efectivo con interacción suelo-estructura"
+],
+[
+"palabras",
+null,
+"ninguno",
+1,
+1,
+1,
+"factor de seguridad básico mínimo directo para carga muerta y viva normal"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"deflexión máxima por carga viva en entrepisos que no soportan elementos frágiles"
+],
+[
+"desarrollo",
+null,
+"contrastivo_corregido_estructural",
+1,
+1,
+1,
+"coeficiente R0 de pórticos de acero con cerchas no dúctiles"
+],
+[
+"desarrollo",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"altura mínima de losa para usar estribos contra punzonamiento"
+],
+[
+"desarrollo",
+null,
+"ninguno",
+1,
+1,
+1,
+"recubrimiento de losas presforzadas para resistencia al fuego"
+],
+[
+"desarrollo",
+null,
+"ninguno",
+1,
+1,
+1,
+"alambres y torones que no están en las normas NTC de preesforzado"
+],
+[
+"desarrollo",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"cortante nominal máximo de un muro de mampostería según la relación M/Vd"
+],
+[
+"desarrollo",
+null,
+"ninguno",
+0,
+0,
+0,
+"protección contra la corrosión de pernos en madera húmeda"
+],
+[
+"desarrollo",
+null,
+"contrastivo_corregido_estructural",
+0,
+0,
+0,
+"separación libre mínima entre barras longitudinales de una columna"
+],
+[
+"desarrollo",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"área del refuerzo principal de una ménsula"
+],
+[
+"reserva",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"cortante horizontal cuando la superficie de contacto está limpia pero no rugosa, con estribos mínimos"
+],
+[
+"reserva",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"hasta cuánto puedo reducir la carga viva por área de influencia"
+],
+[
+"reserva",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"separación máxima entre tendones para retracción y temperatura"
+],
+[
+"reserva",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"longitud mínima de traslapo en tracción"
+],
+[
+"reserva",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"longitud de desarrollo de barras lisas en mampostería"
+],
+[
+"reserva",
+"apu_precios",
+"contrastivo",
+0,
+1,
+0,
+"cortante máximo que toma un muro diafragma"
+],
+[
+"reserva",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"refuerzo mínimo perpendicular a una tubería embebida en el concreto"
+],
+[
+"reserva",
+null,
+"ninguno",
+1,
+1,
+1,
+"cuánta pérdida de preesforzado se acepta por tendones rotos"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué personas o entidades se buscan para lograr mayor integración y respaldo comunitario en las decisiones de su competencia?"
+],
+[
+"T",
+"geopot",
+"keyword",
+1,
+1,
+1,
+"¿Con qué consejo se debe garantizar la participación en paralelo con el proceso de concertación del POT?"
+],
+[
+"T",
+"geopot",
+"keyword",
+1,
+1,
+1,
+"¿Qué resolución del Ministerio de Vivienda adopta el modelo de datos LADM-COL-POT para los planes de ordenamiento?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+1,
+1,
+1,
+"¿Qué se exige al contratista en la liquidación del contrato respecto a la garantía de estabilidad de la obra?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+1,
+1,
+1,
+"¿Qué programas promoverán el Ministerio de Educación y las Secretarías de Educación para las competencias ciudadanas?"
+],
+[
+"T",
+null,
+"ninguno",
+1,
+1,
+1,
+"¿Qué decreto expide el Estatuto del Notariado?"
+],
+[
+"T",
+null,
+"ninguno",
+1,
+1,
+1,
+"¿Cómo afecta la cubierta de acero la resistencia lateral de un eje perforado?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cuál es el factor de calibración promedio en el ejemplo del contenido de asfalto de una muestra de ensayo?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué artículo indica el número de pruebas de carga necesarias para la variabilidad del sitio en micropilotes?"
+],
+[
+"T",
+"vias",
+"keyword",
+0,
+1,
+1,
+"¿Qué significa la sigla EALS en la metodología de diseño de pavimentos?"
+],
+[
+"T",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"¿Cómo se redondea la suma 140 000 + 91 460 si 140 000 era un valor redondeado al millar?"
+],
+[
+"T",
+"vias",
+"keyword",
+1,
+1,
+1,
+"¿Qué precaución tiene el ingeniero de pavimentos si logra el peralte de diseño adicionando afirmado o subbase?"
+],
+[
+"T",
+null,
+"ninguno",
+1,
+1,
+1,
+"¿Qué advierte la norma ASTM A500 sobre la tubería estructural en elementos cargados dinámicamente?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué significa PGA en la notación de muros de contención?"
+],
+[
+"T",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"¿Con qué exactitud se determina la masa del agua para calibrar el recipiente de medida?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué agregado gradado de 37.5 mm a 4.75 mm aparece en la tabla de tamaños?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cuál es la variación máxima admisible entre las determinaciones de masa en el embudo y su promedio?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Cómo se lee el espesor de la losa en las cartas de diseño según la calidad del concreto MR?"
+],
+[
+"T",
+"geopot",
+"keyword",
+0,
+1,
+1,
+"¿Qué puede contemplar el diseñador aunque la subrasante alcance módulos superiores a 300 kg/cm²?"
+],
+[
+"T",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué factores que afectan las etapas del agua se deben recopilar para el estudio hidráulico y de socavación?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"¿Cuál es la resistencia mínima especificada a la fluencia de las barras de alta resistencia?"
+],
+[
+"T",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"¿Cuándo se debe hacer una nueva curva de calibración del medidor de humedad?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué gravedad específica se puede usar para cementos que cumplan la especificación ASTM C 150?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cuál es el valor promedio del 10 % de finos de la caliza arcillosa en la tabla de precisión?"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cuál es el factor de reducción de resistencia φ para secciones controladas por tracción?"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"cuantía de refuerzo ρ máxima longitudinal en vigas de pórticos especiales"
+],
+[
+"tecla",
+null,
+"ninguno",
+1,
+1,
+1,
+"Límites de la resistencia del concreto a compresión f′c en secciones compuestas de acero y concreto"
+],
+[
+"tecla",
+null,
+"ninguno",
+0,
+0,
+0,
+"fluencia del acero fy máxima para el diseño del refuerzo a cortante"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"resistencia no drenada Su promedio en los 30 m superiores del perfil"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"Empuje en reposo con esfuerzo de preconsolidación σ′p"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de dilatación térmica α del aluminio"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de importancia I para una edificación indispensable del grupo IV"
+],
+[
+"tecla",
+null,
+"ninguno",
+1,
+1,
+1,
+"factor de seguridad FS en pilotes con pruebas de carga"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"deflexión δ máxima del tablero metálico como formaleta"
+],
+[
+"palabras",
+null,
+"ninguno",
+1,
+1,
+1,
+"¿Cuál es el factor de reducción de resistencia para secciones controladas por tracción?"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"cuantía de refuerzo máxima longitudinal en vigas de pórticos especiales"
+],
+[
+"palabras",
+"vias",
+"contrastivo",
+0,
+0,
+0,
+"Límites de la resistencia del concreto a compresión en secciones compuestas de acero y concreto"
+],
+[
+"palabras",
+null,
+"ninguno",
+0,
+0,
+0,
+"fluencia del acero máxima para el diseño del refuerzo a cortante"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"resistencia no drenada promedio en los 30 m superiores del perfil"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"Empuje en reposo con esfuerzo de preconsolidación"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de dilatación térmica del aluminio"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de importancia para una edificación indispensable del grupo IV"
+],
+[
+"palabras",
+null,
+"ninguno",
+1,
+1,
+1,
+"factor de seguridad en pilotes con pruebas de carga"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"deflexión máxima del tablero metálico como formaleta"
+],
+[
+"desarrollo",
+"vulnerabilidad_vivienda",
+"contrastivo",
+0,
+1,
+1,
+"altura libre máxima de un muro de casa según su espesor"
+],
+[
+"desarrollo",
+null,
+"contrastivo_corregido_estructural",
+1,
+1,
+1,
+"área de los estribos de confinamiento en columnas con capacidad moderada"
+],
+[
+"desarrollo",
+null,
+"contrastivo_corregido_estructural",
+1,
+1,
+1,
+"resistencia al cortante del nudo con concreto liviano"
+],
+[
+"desarrollo",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"límite del valor de R al combinar sistemas estructurales en planta"
+],
+[
+"desarrollo",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"espesor máximo de una losa membrana preesforzada y no preesforzada"
+],
+[
+"desarrollo",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"longitud de desarrollo de malla electrosoldada lisa"
+],
+[
+"desarrollo",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"espesor mínimo de un muro diafragma y tipo de mortero"
+],
+[
+"desarrollo",
+"apu_precios",
+"contrastivo",
+0,
+1,
+0,
+"cantidad mínima de cemento en tanques"
+],
+[
+"reserva",
+null,
+"ninguno",
+0,
+0,
+0,
+"requisitos sísmicos para capacidad mínima de disipación de energía"
+],
+[
+"reserva",
+"apu_precios",
+"contrastivo",
+0,
+1,
+0,
+"tamaño de arandelas para pernos en guadua"
+],
+[
+"reserva",
+null,
+"ninguno",
+0,
+0,
+0,
+"resistencia a la extracción de clavos en madera"
+],
+[
+"reserva",
+"geopot",
+"keyword",
+0,
+1,
+1,
+"estribos de las columnetas de confinamiento en zona sísmica alta"
+],
+[
+"reserva",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"cuándo se necesita refuerzo mínimo a torsión"
+],
+[
+"reserva",
+null,
+"ninguno",
+1,
+1,
+1,
+"límite de fluencia del acero ASTM A588"
+],
+[
+"reserva",
+null,
+"ninguno",
+1,
+1,
+1,
+"cuantía mínima de refuerzo distribuido en muros estructurales especiales"
+],
+[
+"reserva",
+"vulnerabilidad_vivienda",
+"contrastivo",
+0,
+0,
+0,
+"dimensión mínima de una columna en zona de amenaza sísmica alta"
+],
+[
+"T",
+"geopot",
+"keyword",
+1,
+1,
+1,
+"¿Qué se constituye cuando varias autoridades ambientales tienen jurisdicción en un municipio para la concertación ambiental del POT?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+0,
+1,
+1,
+"¿Por qué principios de gestión pública se rige la gestión continuada del riesgo según el principio de gradualidad?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué debe contener el componente urbano sobre la infraestructura del sistema vial y de transporte?"
+],
+[
+"T",
+"gerencia",
+"keyword",
+1,
+1,
+1,
+"¿Qué artículo de la Ley 142 de 1994 extendió a las entidades de servicios públicos el parágrafo del artículo 32 de la Ley 80?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+1,
+1,
+1,
+"¿Qué código debe cumplir el interventor en las actuaciones inherentes al desarrollo del contrato?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+1,
+0,
+1,
+"¿A qué entidad acude el Gobierno Nacional para reglamentar la materia sin tener en cuenta rentabilidad ni utilidades?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Con qué conteo de golpes SPT N60 se considera el material como geomaterial intermedio IGM para la resistencia de punta?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué pH óptimo debe tener la solución ácida para formar el complejo amarillo de silicomolibdato?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cuánto se pueden apartar de un plano las superficies de carga nuevas de la máquina de ensayo?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"¿Dónde se producen las fuerzas de impacto de los vehículos contra la barrera en la losa del voladizo?"
+],
+[
+"T",
+null,
+"ninguno",
+1,
+1,
+1,
+"¿Qué capítulos del Manual for Railway Engineering de AREMA se destacan para puentes ferroviarios?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué condiciones especiales deben evaluarse en la exploración de cimentaciones, como cavidades?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Qué figura muestra el portamuestras circular del ensayo?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Por qué se necesitan trayectorias de carga rígidas del alma a la aleta en los miembros transversales?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Se aplica la reducción de dimensiones equivalentes B′ y L′ en la analogía de zapata equivalente de una cimentación pilotada?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Cuál es el paso máximo de los conectores en elementos a tracción frente a los de compresión?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cómo se clasifica la severidad de la piel de cocodrilo según el tamaño de las mallas?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué se hace hasta lograr transparencia en la solución filtrada?"
+],
+[
+"T",
+null,
+"ninguno",
+1,
+1,
+1,
+"¿Qué prácticas de adquisiciones debe promover un proyecto de infraestructura sostenible?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Cuál es el recubrimiento mínimo de concreto a los lados de los pilotes en una tapa vaciada en el lugar?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cómo se mantiene con mayor facilidad una agitación correcta?"
+],
+[
+"T",
+"apu_precios",
+"contrastivo",
+0,
+1,
+0,
+"¿Cuántos postes posicionan el cilindro, los listones de apoyo y la platina suplementaria?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Con qué aproximación se miden los diámetros de los núcleos de concreto?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Hasta qué porcentaje de sobretamaños mayores de 19.0 mm es válido el método?"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"¿Qué factor de reducción de resistencia φ corresponde al concreto estructural simple?"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"cuantía de refuerzo ρ mínima en muros de mampostería reforzada, suma vertical y horizontal"
+],
+[
+"tecla",
+null,
+"ninguno",
+1,
+1,
+1,
+"resistencia del concreto a compresión f′c mínima en estructuras con capacidad especial de disipación"
+],
+[
+"tecla",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"Coeficiente de presión de tierras en reposo según el ángulo de fricción efectivo φ′"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"Estabilidad del fondo de la excavación con la resistencia no drenada Su"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cómo se define la capacidad admisible del suelo qadm de una cimentación superficial?"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de dilatación térmica α del concreto de peso normal"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+0,
+"¿Qué coeficiente de importancia I uso al evaluar la deriva?"
+],
+[
+"tecla",
+null,
+"contrastivo_corregido_estructural",
+1,
+1,
+1,
+"Resistencia al cortante de un nudo confinado en las cuatro caras con resistencia del concreto a compresión f′c"
+],
+[
+"tecla",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"deformación unitaria ε máxima del concreto en la fibra extrema a compresión"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"¿Qué factor de reducción de resistencia corresponde al concreto estructural simple?"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"cuantía de refuerzo mínima en muros de mampostería reforzada, suma vertical y horizontal"
+],
+[
+"palabras",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"resistencia del concreto a compresión mínima en estructuras con capacidad especial de disipación"
+],
+[
+"palabras",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"Coeficiente de presión de tierras en reposo según el ángulo de fricción efectivo"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"Estabilidad del fondo de la excavación con la resistencia no drenada"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cómo se define la capacidad admisible del suelo de una cimentación superficial?"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de dilatación térmica del concreto de peso normal"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"¿Qué coeficiente de importancia uso al evaluar la deriva?"
+],
+[
+"palabras",
+null,
+"contrastivo_corregido_estructural",
+0,
+0,
+0,
+"Resistencia al cortante de un nudo confinado en las cuatro caras con resistencia del concreto a compresión"
+],
+[
+"palabras",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"deformación unitaria máxima del concreto en la fibra extrema a compresión"
+],
+[
+"desarrollo",
+null,
+"contrastivo_corregido_estructural",
+1,
+1,
+1,
+"ángulo de deriva de piso que debe acomodar la conexión viga-columna de acero"
+],
+[
+"desarrollo",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"espesor mínimo del vidrio que se puede confundir con un paso libre"
+],
+[
+"desarrollo",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"resistencia al cortante de losas con estribos, valor máximo de Vc"
+],
+[
+"desarrollo",
+"vulnerabilidad_vivienda",
+"contrastivo",
+0,
+1,
+1,
+"espesor del vidrio templado en puertas"
+],
+[
+"desarrollo",
+"apu_precios",
+"contrastivo",
+0,
+1,
+0,
+"cantidad de fibras de acero por metro cúbico para resistir cortante"
+],
+[
+"desarrollo",
+"vulnerabilidad_vivienda",
+"contrastivo",
+0,
+0,
+0,
+"momento mayorado en muros esbeltos"
+],
+[
+"desarrollo",
+null,
+"contrastivo_corregido_estructural",
+1,
+1,
+1,
+"número mínimo de torones que pasan por la columna en losas postensadas"
+],
+[
+"desarrollo",
+null,
+"contrastivo_corregido_estructural",
+1,
+1,
+1,
+"qué hacer si el recubrimiento por fuera de los estribos de la columna pasa de 100 mm"
+],
+[
+"reserva",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"separación mínima entre tornillos en lámina delgada"
+],
+[
+"reserva",
+null,
+"contrastivo_corregido_estructural",
+1,
+1,
+1,
+"acero longitudinal de la viga de confinamiento por la biela del muro"
+],
+[
+"reserva",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"recubrimiento del concreto preesforzado construido en sitio"
+],
+[
+"reserva",
+null,
+"contrastivo_corregido_estructural",
+1,
+1,
+1,
+"columna con sección más grande que la necesaria, área efectiva para el acero mínimo"
+],
+[
+"reserva",
+"gerencia",
+"keyword",
+0,
+1,
+1,
+"resistencia de pernos de aluminio aleación 6082 T6"
+],
+[
+"reserva",
+"vias",
+"keyword",
+0,
+1,
+1,
+"porcentaje de aire incorporado según el tamaño del agregado"
+],
+[
+"reserva",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"valor máximo de golpes N que se usa para clasificar el perfil de suelo"
+],
+[
+"reserva",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"resistencia al aplastamiento del concreto"
+],
+[
+"T",
+"geopot",
+"keyword",
+1,
+1,
+1,
+"¿Qué puede conllevar la articulación de esfuerzos interinstitucionales durante la revisión del POT?"
+],
+[
+"T",
+"geopot",
+"keyword",
+1,
+1,
+1,
+"¿Qué establece el principio de diversidad cultural en la gestión del riesgo de desastres?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué dispone la sentencia de expropiación sobre el precio indemnizatorio reconocido por la administración?"
+],
+[
+"T",
+null,
+"ninguno",
+1,
+1,
+1,
+"¿Qué contratación aplica para población vulnerable que requiera capacitación, resocialización y preparación para el trabajo?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+1,
+1,
+1,
+"¿La capacidad jurídica, la experiencia y la capacidad financiera de los proponentes otorgan puntaje?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué son los controles administrativos en la jerarquía de controles del SG-SST?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cuántos pares de cilindros se necesitan para demostrar la conformidad de sistemas de refrentado con tapas no adheridas?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Qué incluye la sección ranurada que ajusta sobre las salientes de la canal para posicionar el miembro vertical?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿A qué tiempos se calcula el valor m estimado con el reómetro de viga a flexión?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué tolerancia en pendiente tiene el cilindro de la máquina de desgaste respecto a su eje de rotación?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cómo se prepara un espécimen remoldeado de suelo para el ensayo?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Con qué aproximación se mide el tiempo de flujo en el viscosímetro de rutina y en el normalizado?"
+],
+[
+"T",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"¿Entre qué valores osciló la absorción de agua de los agregados en el estudio de precisión?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué efecto tiene la acción de pórtico cuando la losa se apoya en vigas cajón?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué valor aproximado del factor de calibración K se usa en el ensayo preliminar de calibración?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué se hace si el recipiente tiene menos de 65 mm de diámetro y la penetración esperada es mayor de 200?"
+],
+[
+"T",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"¿De qué profundidad proviene la mayor parte de una medida típica del contenido de agua?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Qué dimensiones se suponen para las ruedas delanteras en el diseño de tableros ortotrópicos?"
+],
+[
+"T",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"¿A qué altura sobre el borde superior de la copa se pasa la llama de ensayo?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cómo se pueden identificar más ampliamente los suelos orgánicos OL u OH con práctica y experiencia?"
+],
+[
+"T",
+"vias",
+"keyword",
+1,
+1,
+1,
+"¿Qué reporte de AASHTO describe el formato PDDX de intercambio de datos de deflexión del pavimento?"
+],
+[
+"T",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué líquido es adecuado para el baño en las determinaciones de viscosidad a 60 °C?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Qué junta se debe proporcionar para acomodar la traslación diferencial vertical en las juntas de apoyo?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué se anota en el informe si el material para el ensayo del ductilómetro se tamiza?"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué factor de reducción de resistencia φ se usa para aplastamiento en el concreto?"
+],
+[
+"tecla",
+null,
+"contrastivo_corregido_estructural",
+0,
+0,
+0,
+"cuantía de refuerzo ρ longitudinal mínima y máxima en columnas de concreto"
+],
+[
+"tecla",
+null,
+"ninguno",
+1,
+1,
+1,
+"resistencia del concreto a compresión f′c mínima permitida para concreto estructural según el Título C"
+],
+[
+"tecla",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"ángulo de fricción φ de gravas y rellenos de roca"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"Cálculo de la resistencia no drenada Su pico con la veleta de campo"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"profundidad de desplante Df mínima de una cimentación"
+],
+[
+"tecla",
+"vias",
+"contrastivo",
+0,
+0,
+0,
+"razón de amortiguamiento ξ del espectro elástico de diseño"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de aceleración Aa de Barranquilla"
+],
+[
+"tecla",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de rozamiento μ para concreto colocado monolíticamente"
+],
+[
+"tecla",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"Refuerzo mínimo a cortante cuando el cortante mayorado Vu supera la mitad de la resistencia del concreto"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué factor de reducción de resistencia se usa para aplastamiento en el concreto?"
+],
+[
+"palabras",
+null,
+"contrastivo_corregido_estructural",
+0,
+0,
+0,
+"cuantía de refuerzo longitudinal mínima y máxima en columnas de concreto"
+],
+[
+"palabras",
+null,
+"ninguno",
+1,
+1,
+1,
+"resistencia del concreto a compresión mínima permitida para concreto estructural según el Título C"
+],
+[
+"palabras",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"ángulo de fricción de gravas y rellenos de roca"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"Cálculo de la resistencia no drenada pico con la veleta de campo"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"profundidad de desplante mínima de una cimentación"
+],
+[
+"palabras",
+"vias",
+"contrastivo",
+0,
+0,
+0,
+"razón de amortiguamiento del espectro elástico de diseño"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de aceleración de Barranquilla"
+],
+[
+"palabras",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de rozamiento para concreto colocado monolíticamente"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"Refuerzo mínimo a cortante cuando el cortante mayorado supera la mitad de la resistencia del concreto"
+],
+[
+"desarrollo",
+"vias",
+"contrastivo",
+0,
+0,
+0,
+"cortante máximo permitido en un diafragma estructural de concreto"
+],
+[
+"desarrollo",
+"vias",
+"contrastivo",
+0,
+0,
+0,
+"resistencia mínima del concreto en cáscaras"
+],
+[
+"desarrollo",
+"vias",
+"contrastivo",
+0,
+0,
+0,
+"periodo largo TL del espectro de diseño"
+],
+[
+"desarrollo",
+null,
+"contrastivo_corregido_estructural",
+1,
+1,
+1,
+"dimensión de la columna paralela al refuerzo de la viga en concreto liviano"
+],
+[
+"desarrollo",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"momento crítico Me con restricción lateral solo en el punto de momento máximo"
+],
+[
+"desarrollo",
+null,
+"ninguno",
+1,
+1,
+1,
+"cuándo se puede omitir el refuerzo mínimo a cortante"
+],
+[
+"desarrollo",
+null,
+"contrastivo_corregido_estructural",
+0,
+0,
+0,
+"deflexiones a largo plazo en vigas de madera"
+],
+[
+"desarrollo",
+null,
+"contrastivo_corregido_estructural",
+1,
+1,
+1,
+"cómo se transmite la tracción de la columna de guadua a la cimentación"
+],
+[
+"reserva",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"diámetro interior de doblado de malla electrosoldada para estribos"
+],
+[
+"reserva",
+null,
+"contrastivo_corregido_estructural",
+1,
+1,
+1,
+"esfuerzo de flexión crítico de vigas de madera por pandeo lateral"
+],
+[
+"reserva",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"deflexión límite de la ventana cuando afecta un panel de yeso"
+],
+[
+"reserva",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"ancho mínimo y máximo de la viga en pórticos de lámina delgada"
+],
+[
+"reserva",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"cuantía máxima de las vigas con capacidad moderada de disipación"
+],
+[
+"reserva",
+null,
+"ninguno",
+1,
+1,
+1,
+"resistencia mínima del concreto con fibras de acero"
+],
+[
+"reserva",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"espesor mínimo de tableros contrachapados clavados"
+],
+[
+"reserva",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente R0 para estructuras de guadua"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué aspectos mínimos debe incluir un plan parcial o local?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+0,
+1,
+1,
+"¿Con qué prelación se sustancia la solicitud de acción de cumplimiento?"
+],
+[
+"T",
+null,
+"ninguno",
+1,
+1,
+1,
+"¿Qué decreto corresponde al Código Contencioso Administrativo citado con su artículo 25 en el concepto jurídico?"
+],
+[
+"T",
+null,
+"ninguno",
+1,
+1,
+1,
+"¿Con qué artículo de la Ley 1438 de 2011 se sanciona no reportar información al sistema antifraude en salud?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+1,
+1,
+1,
+"¿Qué resolución de 1994 incluyó en su campo de aplicación a los particulares que manejen recursos públicos?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué exige el principio de integración del SG-SST al empleador?"
+],
+[
+"T",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué diámetro tiene el orificio de la tapa del picnómetro por donde sale el agua al llenarlo?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿A cuánto se debe aproximar la razón de desviaciones estándar para detectar la diferencia con probabilidad de 0.93?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Con qué frecuencia se calibra la celda de carga de los dispositivos de deflexión de carga de impacto FWD?"
+],
+[
+"T",
+"geopot",
+"keyword",
+0,
+1,
+1,
+"¿Qué potencia tienen los dos elementos calefactores acoplados en un tanque con dos o tres especímenes en el procedimiento B?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Dónde se incluyen los gráficos de compensación de la posición de los apoyos por temperatura de instalación?"
+],
+[
+"T",
+"gerencia",
+"keyword",
+0,
+1,
+1,
+"¿Para qué luces de nervadura se puede tomar la carga sobre la nervadura como reacción de placa continua sobre nervios rígidos?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+0,
+1,
+1,
+"Si el resultado sigue en discusión, ¿qué ensayo será el definitivo?"
+],
+[
+"T",
+"vulnerabilidad_vivienda",
+"contrastivo",
+0,
+1,
+1,
+"¿Cuándo es económicamente sostenible una infraestructura?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Debe el diseñador enseñarle al contratista cómo se construye un puente?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué valores tiene la abscisa 3+800 en la tabla de cálculo?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Por qué se anula la expansión entre el ensayo de aire en el concreto y el del factor de corrección del agregado?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué se considera para un grupo de ejes además de la resistencia de las capas subyacentes?"
+],
+[
+"T",
+"geopot",
+"keyword",
+0,
+1,
+1,
+"¿Cuál es la ETP corregida de enero en la tabla de evapotranspiración mensual?"
+],
+[
+"T",
+"geopot",
+"keyword",
+0,
+1,
+1,
+"¿Hasta qué diámetro se enrollan los rollos en el ensayo de límite plástico?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Con qué aproximación se indica la lectura del termómetro en la calibración con hielo?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué representa R, la masa de partículas retenidas sobre el tamiz designado?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cómo se determina la resistencia axial nominal de pilotes compuestos sin soporte que se extienden en el aire o el agua?"
+],
+[
+"T",
+"vulnerabilidad_vivienda",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué incertidumbres se incorporan en un análisis probabilístico de amenaza sísmica de sitio específico?"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"factor de reducción de resistencia φ para rotura a cortante en conexiones de lámina delgada"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"cuantía de refuerzo ρ mínima por retracción y temperatura"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"¿Cómo corrijo el espesor mínimo de vigas si la fluencia del acero fy no es 420 MPa?"
+],
+[
+"tecla",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"Fricción del muro como dos tercios del ángulo de fricción φ en presión sísmica pasiva"
+],
+[
+"tecla",
+null,
+"ninguno",
+1,
+1,
+1,
+"Energía del martillo y golpes SPT corregidos a 60 % de energía N₆₀"
+],
+[
+"tecla",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"relación de Poisson ν del concreto en cáscaras"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"razón de amortiguamiento ξ del espectro para el umbral de daño"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de velocidad Av que define la zona de amenaza sísmica intermedia"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de rozamiento μ de superficies Clase A en conexiones de deslizamiento crítico"
+],
+[
+"tecla",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"índice de confiabilidad β usado para los factores de resistencia de cimentaciones"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+0,
+1,
+"factor de reducción de resistencia para rotura a cortante en conexiones de lámina delgada"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"cuantía de refuerzo mínima por retracción y temperatura"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"¿Cómo corrijo el espesor mínimo de vigas si la fluencia del acero no es 420 MPa?"
+],
+[
+"palabras",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"Fricción del muro como dos tercios del ángulo de fricción en presión sísmica pasiva"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"Energía del martillo y golpes SPT corregidos a 60 % de energía"
+],
+[
+"palabras",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"relación de Poisson del concreto en cáscaras"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"razón de amortiguamiento del espectro para el umbral de daño"
+],
+[
+"palabras",
+"vulnerabilidad_vivienda",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de velocidad que define la zona de amenaza sísmica intermedia"
+],
+[
+"palabras",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"coeficiente de rozamiento de superficies Clase A en conexiones de deslizamiento crítico"
+],
+[
+"palabras",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"índice de confiabilidad usado para los factores de resistencia de cimentaciones"
+],
+[
+"desarrollo",
+null,
+"contrastivo_corregido_estructural",
+0,
+0,
+0,
+"momento de la franja de columna que toman las vigas en losas en dos direcciones"
+],
+[
+"desarrollo",
+null,
+"contrastivo_corregido_estructural",
+0,
+0,
+0,
+"cuándo se desprecia la resistencia al cortante del concreto en columnas sísmicas"
+],
+[
+"desarrollo",
+"geopot",
+"contrastivo",
+0,
+0,
+0,
+"área mínima de refuerzo adherido en elementos con tendones no adheridos"
+],
+[
+"desarrollo",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"carga mínima distribuida para seleccionar el tablero metálico"
+],
+[
+"desarrollo",
+null,
+"ninguno",
+1,
+1,
+1,
+"cuantía mínima de pilotes con camisa de acero"
+],
+[
+"desarrollo",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"cómo se escoge el espesor de una lámina de vidrio"
+],
+[
+"desarrollo",
+"geopot",
+"contrastivo",
+0,
+1,
+0,
+"cortante máximo por punzonamiento con cabezas de cortante"
+],
+[
+"desarrollo",
+"gerencia",
+"contrastivo",
+0,
+1,
+1,
+"cuándo no sirven las ecuaciones simplificadas en zonas de anclaje postensado"
+],
+[
+"reserva",
+"vulnerabilidad_vivienda",
+"contrastivo",
+0,
+1,
+1,
+"arandelas en uniones empernadas de madera"
+],
+[
+"reserva",
+"apu_precios",
+"contrastivo",
+0,
+1,
+0,
+"el refuerzo de la mampostería debe quedar embebido en mortero"
+],
+[
+"reserva",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"diseño por torsión cuando el momento torsional es necesario para el equilibrio"
+],
+[
+"reserva",
+"aquai",
+"contrastivo",
+0,
+0,
+0,
+"separación máxima del refuerzo de temperatura en tanques"
+],
+[
+"reserva",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"límite del periodo fundamental calculado con análisis"
+],
+[
+"reserva",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"cortante en juntas de prefabricados con afinado de piso"
+],
+[
+"reserva",
+"ecuador_nec_se_ds",
+"contrastivo",
+0,
+0,
+0,
+"extensión del gancho sísmico del estribo"
+],
+[
+"reserva",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"cuantía por retracción y temperatura en estructuras impermeables"
+],
+[
+"T",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"¿Cómo debe el departamento orientar la localización de la infraestructura física-social en el ordenamiento?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+0,
+1,
+1,
+"¿Qué se hace en caso de necesidad perentoria en la ocupación de un inmueble por la administración?"
+],
+[
+"T",
+"gerencia",
+"keyword",
+1,
+1,
+1,
+"¿Qué busca la interventoría al medir oportunamente los resultados de la ejecución de los proyectos?"
+],
+[
+"T",
+"gerencia",
+"keyword",
+1,
+1,
+1,
+"¿Puede presentarse la oferta en una licitación pública de manera dinámica mediante subasta inversa?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+1,
+1,
+1,
+"¿A costa de quién expiden las autoridades copia de las actuaciones y propuestas recibidas en un proceso de contratación?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cómo se calcula la resistencia nominal de punta de pilotes por el método Nordlund / Thurman?"
+],
+[
+"T",
+"apu_precios",
+"contrastivo",
+0,
+1,
+0,
+"¿Qué cantidad de material corresponde a la carga de 6 kg/m2 en un tamiz de 203 mm de diámetro?"
+],
+[
+"T",
+null,
+"ninguno",
+1,
+1,
+1,
+"¿Qué porcentaje de penetración de la soldadura nervadura-placa se recomienda como meta?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Cómo se minimizan los esfuerzos térmicos en puentes curvos mediante la orientación de los apoyos?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Qué autores dan orientación sobre la distribución de esfuerzos verticales bajo zapatas de geometría compleja?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+1,
+1,
+1,
+"¿Cuáles son los dos mecanismos principales para adquirir los predios de un proyecto?"
+],
+[
+"T",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"¿A qué debe estar conectada la losa de acceso para evitar que ingrese agua detrás del estribo?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+0,
+1,
+1,
+"¿Cómo se obtiene la perpendicularidad del refrentado respecto del eje del cilindro?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Cuál es la composición vehicular típica en vías de bajo tránsito con TPD de 180?"
+],
+[
+"T",
+"peru_e030",
+"contrastivo",
+0,
+0,
+0,
+"¿Qué temperaturas mensuales registra la tabla para el año 2001?"
+],
+[
+"T",
+null,
+"ninguno",
+1,
+1,
+1,
+"¿Qué rangos de radio R se usan para la categoría de fatiga cuando no se remueve el refuerzo de la soldadura?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Cómo se diseñan las zapatas bajo cargas excéntricas cuando no son rectangulares?"
+],
+[
+"T",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"¿Con qué aproximación de aire debe marcar la columna de agua el factor de calibración K?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Por qué hay que tener cuidado en la aplicación inicial de la llama con muestras de bajo punto de inflamación?"
+],
+[
+"T",
+"aquai",
+"contrastivo",
+0,
+1,
+1,
+"¿Hasta qué viscosidad cinemática se emplean los viscosímetros de flujo invertido?"
+],
+[
+"T",
+"geopot",
+"contrastivo",
+0,
+1,
+1,
+"¿Cómo afecta el orificio pre taladrado o perforado la resistencia lateral del pilote?"
+],
+[
+"T",
+"vias",
+"contrastivo",
+1,
+1,
+1,
+"¿Cuál es la fuerza horizontal mínima de diseño de las conexiones en las direcciones restringidas ante un sismo?"
+],
+[
+"T",
+"gerencia",
+"contrastivo",
+0,
+1,
+1,
+"¿Por qué una muestra tomada siempre al comienzo del día o antes de la pausa para el café no es aleatoria?"
+],
+[
+"T",
+null,
+"ninguno",
+1,
+1,
+1,
+"¿Dónde no deben utilizarse acoples de los torones de preesfuerzo?"
+]
+]
+}
