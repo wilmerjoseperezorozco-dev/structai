@@ -1,7 +1,8 @@
-"""Escribe packages/structai/formulas_nsr10.json con las fórmulas de la NSR-10, menos el Título F (#1544, #1550).
+"""Escribe packages/structai/formulas_nsr10.json con las fórmulas de la NSR-10 (#1544, #1550).
 
 formulas_pdf.py las lee de la geometría del PDF; todas se compararon con el recorte de la página oficial. Las que el programa
-no resuelve bien se quitan (QUITAR y formulas_descartadas.json) y se escriben a mano mirando la página (A_MANO).
+no resuelve bien se quitan (QUITAR y formulas_descartadas.json) y se escriben a mano mirando la página (A_MANO;
+en el Título F, formulas_correcciones_f.json, que guarda lo leído y lo corregido). Si la página trae una errata evidente, la fórmula lo dice.
 
 Uso: python formulas_revisadas.py salida_de_formulas_pdf.json"""
 import json
@@ -11,6 +12,7 @@ from pathlib import Path
 
 DESTINO = Path(__file__).resolve().parents[3] / "packages" / "structai" / "formulas_nsr10.json"
 DESCARTADAS = json.loads(Path(__file__).with_name("formulas_descartadas.json").read_text(encoding="utf-8"))["descartadas"]
+CORRECCIONES = json.loads(Path(__file__).with_name("formulas_correcciones_f.json").read_text(encoding="utf-8"))["correcciones"]
 _DEFINICION_R = re.compile(r"^R?'?·?\(?(?:E = F[sSp]/R|R = φa·φp·φr·R0)")          # se repite en 20 artículos; solo sirve en A.3.3.3
 QUITAR = {
     "C.10.10.6.1": ("0.2E",),                 # la página imprime «El» por «E» en Ec·Ig
@@ -96,10 +98,12 @@ def revisar(leidas: dict[str, list[dict]]) -> dict[str, list[str]]:
     for num, fs in leidas.items():
         malas, fuera = QUITAR.get(num, ()), DESCARTADAS.get(num, ())
         fs = [f for f in fs if f["texto"] not in fuera and (num == "A.3.3.3" or not _DEFINICION_R.match(f["texto"]))]
-        buenas = [pulir(f["texto"]) for f in fs if not f["texto"].startswith(malas) and not any(f"= ({m}" in f["texto"] for m in malas)
+        cor = CORRECCIONES.get(num, {})
+        fs = [f for f in fs if cor.get(f["texto"], "") is not None]
+        buenas = [cor.get(f["texto"]) or pulir(f["texto"]) for f in fs if not f["texto"].startswith(malas) and not any(f"= ({m}" in f["texto"] for m in malas)
                   and not (num == "C.10.10.6.1" and "0.2E" in f["texto"])]
         if buenas:
-            out[num] = buenas
+            out[num] = list(dict.fromkeys(buenas))
     for num, fs in A_MANO.items():
         out[num] = out.get(num, []) + fs
     return dict(sorted(out.items()))
