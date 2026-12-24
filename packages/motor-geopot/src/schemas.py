@@ -43,7 +43,7 @@ class SlumpInput(BaseModel):
 
 class ConcretoRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    fc_diseno_MPa: float = Field(..., gt=0, allow_inf_nan=False, description="f'c de diseño, MPa (> 0, finito; #710)")
+    fc_diseno_MPa: float = Field(..., le=150, gt=0, allow_inf_nan=False, description="f'c de diseño, MPa (> 0, finito; #710)")
     zona_sismica: str = Field(..., description="BAJA | INTERMEDIA | ALTA (obligatoria: NSR-10 A.2.3)")
     capacidad_disipacion: Optional[Literal["DMI", "DMO", "DES"]] = Field(None, description=_DESC_CAPACIDAD)
     muros_carga_hasta_3_pisos: bool = Field(False, description=_DESC_EXCEPCION)
@@ -61,12 +61,12 @@ class USCSRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     pasa_200_pct: float = Field(..., **_PCT, description="% que pasa el tamiz N.º 200")
     pasa_4_pct: float = Field(..., **_PCT, description="% que pasa el tamiz N.º 4 (≥ el del N.º 200)")
-    d10: Optional[float] = Field(None, **_POS, description="mm; obligatorio si los finos son ≤ 12 %")
-    d30: Optional[float] = Field(None, **_POS, description="mm; obligatorio si los finos son ≤ 12 %")
-    d60: Optional[float] = Field(None, **_POS, description="mm; obligatorio si los finos son ≤ 12 %")
-    ll: Optional[float] = Field(None, ge=0, allow_inf_nan=False, description="%; obligatorio si los finos son ≥ 5 %")
+    d10: Optional[float] = Field(None, le=75, **_POS, description="mm; obligatorio si los finos son ≤ 12 %")
+    d30: Optional[float] = Field(None, le=75, **_POS, description="mm; obligatorio si los finos son ≤ 12 %")
+    d60: Optional[float] = Field(None, le=75, **_POS, description="mm; obligatorio si los finos son ≤ 12 %")
+    ll: Optional[float] = Field(None, le=1000, ge=0, allow_inf_nan=False, description="%; obligatorio si los finos son ≥ 5 %")
     ip: Optional[float] = Field(None, ge=0, allow_inf_nan=False, description="%; obligatorio si los finos son ≥ 5 %")
-    ll_secado_horno: Optional[float] = Field(None, ge=0, allow_inf_nan=False,
+    ll_secado_horno: Optional[float] = Field(None, le=1000, ge=0, allow_inf_nan=False,
                                              description="LL tras secado al horno (%); con él se evalúa si es orgánico")
 
     @model_validator(mode="after")
@@ -116,10 +116,10 @@ class ProctorRequest(BaseModel):
 class CBRRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id_muestra: str
-    carga_254_kN: float = Field(..., gt=0, allow_inf_nan=False, description="Carga corregida a 2,54 mm [kN]")
-    carga_508_kN: float = Field(..., gt=0, allow_inf_nan=False, description="Carga corregida a 5,08 mm [kN]")
-    densidad_seca: float
-    humedad_pct: float = Field(..., ge=0, allow_inf_nan=False)  # la humedad gravimétrica puede pasar de 100 %
+    carga_254_kN: float = Field(..., le=100, gt=0, allow_inf_nan=False, description="Carga corregida a 2,54 mm [kN]")
+    carga_508_kN: float = Field(..., le=100, gt=0, allow_inf_nan=False, description="Carga corregida a 5,08 mm [kN]")
+    densidad_seca: float = Field(..., gt=0, le=5, allow_inf_nan=False)
+    humedad_pct: float = Field(..., le=2000, ge=0, allow_inf_nan=False)  # la humedad gravimétrica puede pasar de 100 %
     condicion: str = "SATURADO"
     carga_254_repeticion_kN: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description=(
         "Ensayo repetido (INV E-148-13 §9.2), solo si CBR(5,08) > CBR(2,54): carga a 2,54 mm [kN] (#791)"))
@@ -137,9 +137,9 @@ class AgregadoGruesoRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id_muestra: str
     origen: str = Field(default="Triturado", description="Triturado | Rodado | Mixto")
-    masa_sss_g: float
-    masa_seca_g: float
-    masa_sumergida_g: float
+    masa_sss_g: float = Field(..., gt=0, le=100_000, allow_inf_nan=False)
+    masa_seca_g: float = Field(..., gt=0, le=100_000, allow_inf_nan=False)
+    masa_sumergida_g: float = Field(..., gt=0, le=100_000, allow_inf_nan=False)
     perdida_LA_pct: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
     particulas_planas_pct: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
     particulas_alargadas_pct: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
@@ -149,19 +149,19 @@ class AgregadoGruesoRequest(BaseModel):
 class AgregadoFinoRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id_muestra: str
-    masa_sss_g: float
-    masa_seca_g: float
-    masa_frasco_agua: float
-    masa_frasco_agua_muestra: float
-    modulo_finura: float
+    masa_sss_g: float = Field(..., gt=0, le=50_000, allow_inf_nan=False)
+    masa_seca_g: float = Field(..., gt=0, le=50_000, allow_inf_nan=False)
+    masa_frasco_agua: float = Field(..., gt=0, le=50_000, allow_inf_nan=False)
+    masa_frasco_agua_muestra: float = Field(..., gt=0, le=50_000, allow_inf_nan=False)
+    modulo_finura: float = Field(..., ge=0, le=10, allow_inf_nan=False)
     impurezas_organicas: str = Field(default="CLARO", description="CLARO | MÁS CLARO | OSCURO")
 
 
 class MezclaACIRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     fc_MPa: float = Field(..., gt=0, allow_inf_nan=False, description="f'c especificado, MPa (> 0, finito; #710)")
-    tamaño_max_agregado_mm: float = 19.0
-    asentamiento_mm: float = 75.0
+    tamaño_max_agregado_mm: float = Field(19.0, gt=0, le=150, allow_inf_nan=False)
+    asentamiento_mm: float = Field(75.0, ge=0, le=300, allow_inf_nan=False)
     zona_sismica: str = Field(..., description="BAJA | INTERMEDIA | ALTA (obligatoria: NSR-10 A.2.3)")
     capacidad_disipacion: Optional[Literal["DMI", "DMO", "DES"]] = Field(None, description=_DESC_CAPACIDAD)
     muros_carga_hasta_3_pisos: bool = Field(False, description=_DESC_EXCEPCION)

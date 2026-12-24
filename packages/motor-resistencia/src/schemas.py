@@ -45,11 +45,11 @@ class AbstencionResistencia(_Salida):
 class TramoAxial(_Entrada):
     longitud_m: Positivo
     area_mm2: Positivo
-    e_mpa: Positivo
-    alfa_por_c: Optional[Positivo] = Field(None, description="Coeficiente de dilatación térmica (1/°C)")
+    e_mpa: Positivo = Field(..., le=1_500_000, allow_inf_nan=False)
+    alfa_por_c: Optional[Positivo] = Field(None, le=1e-3, description="Coeficiente de dilatación térmica (1/°C)")
     delta_t_c: Optional[Annotated[MagnitudFinita, Field(ge=-300, le=1500)]] = Field(
         None, description="Cambio de temperatura del tramo (°C); de −300 a 1500 °C")
-    fy_mpa: Optional[Positivo] = Field(None, description="Si se da, el motor se abstiene cuando |σ| > fy")
+    fy_mpa: Optional[Positivo] = Field(None, le=10_000, description="Si se da, el motor se abstiene cuando |σ| > fy")
 
     @model_validator(mode="after")
     def _termico(self):
@@ -141,7 +141,7 @@ class SolicitudTorsion(_Entrada):
     seccion: Annotated[Union[CircularMaciza, CircularHueca, RectangularMaciza, CerradaPared, AbiertaPared],
                        Field(discriminator="tipo")]
     t_knm: Momento
-    g_mpa: Positivo
+    g_mpa: Positivo = Field(..., le=600_000, allow_inf_nan=False)
     longitud_m: Positivo
     tau_fluencia_mpa: Optional[Positivo] = Field(None, description="Si se da, se abstiene cuando τmáx > τy")
     densidad_kg_m3: Optional[Annotated[MagnitudFinita, Field(gt=0, le=25000)]] = Field(
@@ -249,7 +249,7 @@ class ResultadoFlexionSeccion(ResultadoMotor):
 # ───────────────────────────── estados de esfuerzo y falla ─────────────────────────────
 class MaterialDuctil(_Entrada):
     tipo: Literal["ductil"]
-    fy_mpa: Positivo
+    fy_mpa: Positivo = Field(..., le=10_000, allow_inf_nan=False)
 
 
 class MaterialFragil(_Entrada):
@@ -308,10 +308,10 @@ class ResultadoEsfuerzos(ResultadoMotor):
 # ───────────────────────────── recipientes ─────────────────────────────
 class SolicitudRecipiente(_Entrada):
     forma: Literal["cilindrico", "esferico"]
-    presion_mpa: Positivo
+    presion_mpa: Positivo = Field(..., le=1000, allow_inf_nan=False)
     radio_interior_mm: Positivo
     espesor_mm: Positivo
-    fy_mpa: Optional[Positivo] = None
+    fy_mpa: Optional[Positivo] = Field(None, le=10_000, allow_inf_nan=False)
 
 
 class ValorRecipiente(_Salida):
