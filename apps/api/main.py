@@ -58,7 +58,7 @@ sys.path.insert(0, str(ROOT / "packages" / "contrato-motor"))
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
-from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile, status
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from openai import APIConnectionError, APIStatusError, InternalServerError, RateLimitError
@@ -867,6 +867,8 @@ async def _lifespan(_app: FastAPI):
 # Versión pública de la API: coincide con el tag del monorepo (docs/VERSIONES.md). Se actualiza en cada release.
 API_VERSION = "1.17.0"
 
+from entrada_estricta import sin_booleanos_como_numero  # noqa: E402
+
 app = FastAPI(
     title="StructAI API",
     version=API_VERSION,
@@ -874,6 +876,7 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
     lifespan=_lifespan,
+    dependencies=[Depends(sin_booleanos_como_numero)],  # en un solo sitio para todas las rutas (#1507)
 )
 
 # allow_origins=["*"] + allow_credentials=True es una combinación insegura

@@ -22,13 +22,15 @@ Fecha: 2026-12-24. Reglas en el [preregistro](PREREGISTRO_FUZZING_CONTRATOS_2026
 
 **Bombeo daba error 500** con una altitud imposible (1.500 m escritos en milímetros): la presión atmosférica salía como número complejo. Ahora se rechaza por encima de 6.000 msnm, igual que en golpe de ariete, con prueba.
 
-**Los 108 esquemas abiertos se cerraron después (#1506).** Repetido el mismo ataque sobre ese código: A2 pasa de 134 a 0 de 387, y A1, A4 y A6 quedan sin fallos ni errores 500. A3 sigue en 585 (#1507). El veredicto de FZ1 y FZ2 no cambia: mide el código anterior.
+**Los 108 esquemas abiertos se cerraron después (#1506).** Repetido el mismo ataque sobre ese código: A2 pasa de 134 a 0 de 387, y A1, A4 y A6 quedan sin fallos ni errores 500. A3 pasó de 585 a 0 de 1.312 con una sola revisión en la entrada del API (#1507). El veredicto de FZ1 y FZ2 no cambia: mide el código anterior.
 
 ## La compuerta
 
 `contrato_motor.compuerta.revisar_invocacion` lee el JSON Schema y responde LISTA, FALTAN_DATOS o RECHAZADA, con el nombre del campo. Detuvo las 2.029 solicitudes de A1 y A2 y dejó pasar las 272 válidas. En una medida no preregistrada, también detuvo las 1.312 de A3.
 
-**No está conectada.** Hoy ningún modelo invoca motores. Tampoco revisa rangos, y **no reconoce un dato inventado con buen formato**: eso exige rastrear cada argumento hasta lo que dijo el usuario (#1509).
+**Un error que apareció al usarla:** ante dos variantes posibles, elegía la que no tenía error de tipo aunque le faltaran y le sobraran campos, y eso escondía un `true` en `/cargas/avaluo`. Ahora compara el total de problemas; tiene prueba.
+
+**No está conectada a ningún modelo.** Hoy ningún modelo invoca motores. Tampoco revisa rangos, y **no reconoce un dato inventado con buen formato**: eso exige rastrear cada argumento hasta lo que dijo el usuario (#1509).
 
 ## Error del instrumento
 
