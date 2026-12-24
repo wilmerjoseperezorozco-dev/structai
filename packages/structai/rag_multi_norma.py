@@ -37,6 +37,7 @@ import pais_zonificacion
 import plugins_chat
 import alcance_territorial
 import articulos_fijos
+import complementos_nsr10
 import formulas_texto
 import referencia_internacional
 from clave_pregunta import VERSION as VERSION_CLAVE, clave_pregunta
@@ -595,6 +596,67 @@ def _con_articulos_fijos(query: str, chunks: list["ChunkResult"], top_k: int) ->
     return (list(fijos.values()) + resto)[:max(top_k, len(fijos))]
 
 
+# Caracteres que se agregan a los top_k fragmentos hallados para completar artículos (#1544). Son unos 900 tokens más por
+# pregunta (3,9 caracteres por token, medido): el plan gratuito de Groq da 8000 por minuto, con la respuesta incluida.
+EXTRA_ARTICULO, EXTRA_TOTAL = 1800, 3500
+AVISO_ARTICULO_PARCIAL = "[Texto parcial: este artículo tiene más condiciones o valores que no están aquí. Dilo al responder.]"
+
+
+def _articulos_completos(chunks: list["ChunkResult"], top_k: int) -> list["ChunkResult"]:
+    """Une los fragmentos de un mismo artículo de la NSR-10 y agrega los que faltan, empezando por el más relevante.
+
+    El corpus parte los artículos por frases: llegaba «90 % en una planta y salidas al exterior» sin el fragmento con las
+    otras dos condiciones, y el modelo respondía que no había más (4 de 16 fallos de la medición). Nunca quita un
+    fragmento hallado; si el artículo no cabe entero, lo avisa. Sin índice local no cambia nada."""
+    idx = _indice_local()
+    if idx is None:
+        return chunks[:top_k]
+    grupos: dict[tuple, tuple[ChunkResult, list[str], set[int]]] = {}
+    fijos: set[tuple[str, str]] = set()
+    salida: list[ChunkResult] = []
+    for c in chunks[:top_k]:
+        clave = (c.norma, c.seccion)
+        if clave in fijos:
+            continue
+        art = None if c.contenido.startswith("[Aplica a: ") else idx.articulo_de(c.chunk_id)
+        if clave in grupos and art:
+            grupos[clave][2].add(art[0])
+            continue
+        if art:
+            grupos[clave] = (c, art[1], {art[0]})
+        elif c.contenido.startswith("[Aplica a: "):
+            fijos.add(clave)
+        salida.append(c)
+    libre = EXTRA_TOTAL
+    for c, partes, hay in grupos.values():
+        if len(partes) == 1:
+            continue
+        cupo = min(EXTRA_ARTICULO, libre)
+        a, b = min(hay), max(hay)
+        orden = [i for i in range(a, b) if i not in hay]                       # primero los huecos, luego hacia los lados
+        for d in range(1, len(partes)):
+            orden += [i for i in (b + d, a - d) if 0 <= i < len(partes)]
+        for i in orden:
+            if len(partes[i]) > cupo:
+                break
+            hay.add(i)
+            cupo -= len(partes[i])
+            libre -= len(partes[i])
+        texto, previo = "", None
+        for i in sorted(hay):
+            texto += ("" if previo is None else " " if i == previo + 1 else " […] ") + partes[i]
+            previo = i
+        c.contenido = formulas_texto.simbolos_de_norma(c.norma, texto) + ("" if len(hay) == len(partes) else f"\n{AVISO_ARTICULO_PARCIAL}")
+    # Los puestos que dejó la unión se llenan con los siguientes candidatos, mientras quepan
+    for c in chunks[top_k:]:
+        if len(salida) == top_k or len(c.contenido) > libre:
+            break
+        if (c.norma, c.seccion) not in grupos and (c.norma, c.seccion) not in fijos:
+            salida.append(c)
+            libre -= len(c.contenido)
+    return salida
+
+
 def _rerank_chunks(query: str, chunks: list["ChunkResult"], top_k: int) -> list["ChunkResult"]:
     """Reordena `chunks` combinando el score original de búsqueda híbrida
     (RRF de KNN + full-text) con el del cross-encoder (relevancia real
@@ -628,6 +690,32 @@ def _rerank_chunks(query: str, chunks: list["ChunkResult"], top_k: int) -> list[
     ]
     reordenados = sorted(zip(chunks, combinados), key=lambda par: par[1], reverse=True)
     return [c for c, _ in reordenados[:top_k]]
+
+
+def _seleccionar_contexto(question: str, candidatos: list["ChunkResult"], top_k: int) -> list["ChunkResult"]:
+    """Los top_k artículos que llegan al modelo. Se reordena el doble: al unir fragmentos del mismo artículo quedan puestos
+    libres para otros."""
+    propios = _complementos(question)
+    vistos = {c.identidad for c in propios}
+    reordenados = _rerank_chunks(question, [c for c in candidatos if c.identidad not in vistos], top_k * 2)
+    fijos = _con_articulos_fijos(question, propios + reordenados, top_k * 2)
+    salida = _articulos_completos(fijos, top_k)
+    cupo = complementos_nsr10.MAX_FORMULAS
+    for c in salida:                           # al final: así ningún paso anterior confunde la nota con texto de la norma
+        nota = complementos_nsr10.notas(c.norma, c.seccion, c.contenido, cupo)
+        c.contenido += nota
+        cupo -= len(nota)
+    return salida
+
+
+def _complementos(question: str) -> list["ChunkResult"]:
+    """Artículos que la base no tiene o que el buscador deja fuera, cuando la pregunta trata de ellos (#1544)."""
+    propios = [ChunkResult(f"complemento-{n}", norma, n, texto, 1.0, estado_vigencia="vigente")     # como el resto de la NSR-10 en el registro
+               for n, (norma, texto) in complementos_nsr10.ausentes_para(question).items()]
+    idx, numerales = _indice_local(), complementos_nsr10.guardados_para(question)
+    if idx is not None and numerales:
+        propios += [_chunk_de_fila(f) for f in idx.fragmentos_de_numerales(numerales)]
+    return propios
 
 
 # ─── DESCOMPOSICIÓN DE CONSULTAS COMPUESTAS (issue #30) ──────────────────────
@@ -2836,7 +2924,7 @@ def ask(question: str, norma_hint: Optional[str] = None, top_k: int = TOP_K_DEFA
     # el objetivo final sigue siendo responder la pregunta tal como la hizo
     # el usuario. Recorta al top_k real que llega al LLM (ver
     # _rerank_chunks/RERANKER_MODEL_NAME).
-    chunks = _con_articulos_fijos(question, _rerank_chunks(question, candidatos, top_k), top_k)
+    chunks = _seleccionar_contexto(question, candidatos, top_k)
 
     # 2. Construir contexto (con advertencia de vigencia por chunk cuando aplica)
     contexto = "\n\n---\n\n".join(_format_chunk_context(c) for c in chunks)
@@ -3254,7 +3342,7 @@ def _buscar_en_motor_y_normas(question: str, motor: str, top_k: int) -> list[Chu
     grupos = [_recuperar_candidatos_normativa(question, None, pool)[1]]
     if motor != "normativa_general":
         grupos.insert(0, search(question, top_k=pool, motor_filter=motor))
-    return _con_articulos_fijos(question, _rerank_chunks(question, _fusionar_candidatos(grupos, limite=60), top_k), top_k)
+    return _seleccionar_contexto(question, _fusionar_candidatos(grupos, limite=60), top_k)
 
 
 def _ask_delegado_compuesto(question: str, motores: list[str], top_k: int) -> dict:

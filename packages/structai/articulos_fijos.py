@@ -40,12 +40,15 @@ _OTRO_TEMA = re.compile(r"\b(?:estribos?|transversal(?:es)?|espiral(?:es)?|torsi
 _ELEMENTO = {"columna": r"\bcolumnas?\b", "viga": r"\bvigas?\b", "muro": r"\bmuros?\b", "mamposteria": r"\bmamposteria\b"}
 
 
+_CONCRETA = re.compile(r"\becuaci[oó]n(?:es)?\b|\b[A-K](?:-[A-G])?\.\d+", re.IGNORECASE)
 REGLA = ("Cada artículo marcado «[Aplica a: …]» vale solo para ese caso. Responde primero con el caso general, completo "
          "(cada dirección o tipo de refuerzo con su valor), y después los casos «solo …», diciendo a cuál corresponden. "
          "No presentes un caso particular como la regla de todos, ni menciones un elemento que no se preguntó.")
 
 def completar(pregunta: str, respuesta: str) -> str:
-    """Agrega los artículos del caso general que la respuesta no cita."""
+    """Agrega los artículos del caso general que la respuesta no cita, salvo si se preguntó por una ecuación o artículo concreto."""
+    if _CONCRETA.search(pregunta):
+        return respuesta
     faltan = [GENERALES[n] for n in numerales_para(pregunta)
               if n in GENERALES and not re.search(re.escape(n) + r"(?!\d|\.\d)", respuesta)]
     return respuesta + "\n\n**También aplica:**\n" + "\n".join(f"- {x}" for x in faltan) if faltan else respuesta

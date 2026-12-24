@@ -439,6 +439,7 @@ class IndiceLocal:
         self.manifiesto = manifiesto
         self.n = len(ids)
         self._ctx: Optional[dict[str, tuple[np.ndarray, np.ndarray]]] = None
+        self._articulos: Optional[dict[str, tuple[int, list[int]]]] = None
         self._largo = np.zeros(self.n)
         np.add.at(self._largo, post_doc, post_n)
 
@@ -625,6 +626,22 @@ class IndiceLocal:
                 out.append(Fila(chunk_id=self.ids[i], norma=self.normas[i], seccion=self.secciones[i],
                                 contenido=self.contenidos[i], score=1.0, metadata={**self._metadata(i), "numeral": num}))
         return out
+
+    def articulo_de(self, chunk_id: str) -> Optional[tuple[int, list[str]]]:
+        """Posición del fragmento y todos los de su artículo (misma norma y sección) en el orden del documento, o None si
+        no es de la NSR-10. El orden sale del número final del id: el alfabético pone r10 antes que r2 (#1544)."""
+        if self._articulos is None:
+            grupos: dict[tuple, list[int]] = defaultdict(list)
+            for i in np.flatnonzero(self.corpus == CORPUS.index("nsr10")):
+                grupos[(self.normas[i], self.secciones[i])].append(int(i))
+            self._articulos = {}
+            for g in grupos.values():
+                g.sort(key=lambda i: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", str(self.ids[i]))])
+                for n, i in enumerate(g):
+                    self._articulos[str(self.ids[i])] = (n, g)
+        if (hallado := self._articulos.get(str(chunk_id))) is None:
+            return None
+        return hallado[0], [self.contenidos[i] or "" for i in hallado[1]]
 
     def search_pais(self, pais: str, query_embedding, query_text: str, p_capitulo: Optional[str] = None,
                     match_count: int = 8, rrf_k: int = 60) -> list[Fila]:
