@@ -2,11 +2,11 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,089 módulos, 5,443 funciones (sin pruebas).
-- Puntos de entrada: 230 endpoints y 490 pipelines fuera de línea.
+- Código analizado: 1,095 módulos, 5,475 funciones (sin pruebas).
+- Puntos de entrada: 234 endpoints y 489 pipelines fuera de línea.
 - **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 145** (18 endpoints, 127 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1501, import 547, local 849, por_nombre 197 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1500, import 547, local 849, por_nombre 201 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
@@ -26,8 +26,8 @@ Con caché ya existente en la secuencia: 34 de 145.
 | Familia | Cadenas | Candidatas | Con LLM | Con efectos |
 |---|---|---|---|---|
 | scripts/ingesta | 241 | 48 | 0 | 234 |
-| motor | 210 | 6 | 0 | 2 |
-| scripts/satelite | 71 | 25 | 0 | 67 |
+| motor | 214 | 6 | 0 | 2 |
+| scripts/satelite | 70 | 25 | 0 | 66 |
 | scripts/evaluacion | 35 | 13 | 10 | 24 |
 | scripts/hidro | 25 | 8 | 0 | 23 |
 | scripts/precios | 19 | 5 | 0 | 18 |
@@ -194,4 +194,4 @@ Un motor futuro que aparece en muchas cadenas desbloquea más flujos al implemen
 
 ## Cadenas cortas (< 4 pasos)
 
-575 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.
+578 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.

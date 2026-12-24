@@ -219,6 +219,27 @@
   {"apoyos": [{"id": "E", "punto": {"x": 0, "y": 0, "z": 0}, "tipo": "empotramiento"}], "fuerzas": [{"fuerza_kn": {"x": 0, "y": 0, "z": -10}, "punto": {"x": 2, "y": 1, "z": 0}}]},
   {"apoyos": [{"id": "E", "punto": {"x": 0, "y": 0, "z": 0.5}, "tipo": "empotramiento"}], "fuerzas": [{"fuerza_kn": {"x": 5, "y": 0, "z": -10}, "punto": {"x": 2, "y": 1, "z": 1}}]}
 ],
+"/geometria/angulo": [
+  {"angulo": {"forma": "decimal", "grados": 45.5}, "referencia": "azimut"},
+  {"angulo": {"forma": "gms", "grados": 30, "minutos": 22, "segundos": 12, "negativo": false}, "referencia": "ninguna"},
+  {"angulo": {"forma": "radianes", "radianes": 1.2}, "referencia": "x_antihorario"},
+  {"angulo": {"forma": "centesimal", "gon": 50}, "referencia": "ninguna"},
+  {"angulo": {"forma": "rumbo", "desde": "N", "grados": 30, "minutos": 22, "segundos": 12, "hacia": "E"}}
+],
+"/geometria/triangulo": [
+  {"datos": {"caso": "LLL", "a_m": 6, "b_m": 7, "c_m": 8, "incertidumbre_lado_m": 0.01}},
+  {"datos": {"caso": "LAL", "a_m": 6, "b_m": 7, "C_grados": 50, "incertidumbre_lado_m": 0.01, "incertidumbre_angulo_grados": 0.01}},
+  {"datos": {"caso": "ALA", "A_grados": 50, "B_grados": 60, "c_m": 8, "incertidumbre_lado_m": 0.01, "incertidumbre_angulo_grados": 0.01}},
+  {"datos": {"caso": "AAL", "A_grados": 50, "B_grados": 60, "a_m": 8, "incertidumbre_lado_m": 0.01, "incertidumbre_angulo_grados": 0.01}},
+  {"datos": {"caso": "LLA", "a_m": 6, "b_m": 10, "A_grados": 30, "incertidumbre_lado_m": 0.01, "incertidumbre_angulo_grados": 0.01}}
+],
+"/geometria/semejanza": [
+  {"a_m": 6, "b_m": 7, "c_m": 8, "lado_conocido": "b", "valor_conocido_m": 3}
+],
+"/geometria/componentes": [
+  {"magnitud": 13, "direccion": "normal_al_plano", "plano": {"modo": "pendiente", "horizontal": 12, "vertical": 5}},
+  {"magnitud": 13, "direccion": "vertical", "plano": {"modo": "angulo", "grados": 30}}
+],
 "/estatica/cuerpos-rigidos": [
   {"apoyos": [{"cuerpo": "AB", "id": "A", "punto": {"x": 0, "y": 0}, "tipo": "empotramiento"}, {"cuerpo": "AB", "id": "B", "punto": {"x": 6, "y": 0}, "tipo": "empotramiento"}], "cuerpos": [{"id": "AB", "puntos": [{"x": 0, "y": 0}, {"x": 6, "y": 0}]}], "distribuidas": [{"angulo_grados": -90, "cuerpo": "AB", "desde": {"x": 0, "y": 0}, "hasta": {"x": 6, "y": 0}, "q_fin_kn_m": 10, "q_inicio_kn_m": 10}]},
   {"apoyos": [{"cuerpo": "AB", "id": "A", "punto": {"x": 0, "y": 0}, "tipo": "articulacion"}, {"angulo_grados": 90, "cuerpo": "AB", "id": "B", "punto": {"x": 6, "y": 0}, "tipo": "rodillo"}], "cuerpos": [{"id": "AB", "puntos": [{"x": 0, "y": 0}, {"x": 6, "y": 0}]}], "distribuidas": [{"angulo_grados": -90, "cuerpo": "AB", "desde": {"x": 0, "y": 0}, "hasta": {"x": 6, "y": 0}, "q_fin_kn_m": 10, "q_inicio_kn_m": 10}]}

@@ -37,6 +37,7 @@ updates:
       - /packages/motor-existentes
       - /packages/motor-exploracion
       - /packages/motor-fluidos
+      - /packages/motor-geometria
       - /packages/motor-geopot
       - /packages/motor-geotecnia
       - /packages/motor-gerencia

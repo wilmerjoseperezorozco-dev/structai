@@ -10,8 +10,8 @@ API: **StructAI API v1.17.0**. El contrato completo, legible por máquina, está
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 228 |
-| Con esquema de salida declarado | 195 |
+| Endpoints (sin contar la copia en `/v1`) | 232 |
+| Con esquema de salida declarado | 199 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
@@ -43,6 +43,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Exploración geotécnica | 2 | 2 |
 | Fluidos | 19 | 19 |
 | GeoPot | 20 | 17 |
+| Geometría | 4 | 4 |
 | Geotecnia | 8 | 8 |
 | Gerencia | 17 | 17 |
 | Licuación | 2 | 0 |
@@ -284,6 +285,15 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/geopot/tierras/estados-volumetricos` | SolicitudEstadosVolumetricos | ResultadoEstadosVolumetricos | Volumen en banco, suelto y compactado por masa seca, sin factores típicos (#1460) |
 | GET | `/sitio` | — | — | Sitio Por Municipio |
 | POST | `/sitio` | SitioRequest | — | Sitio Por Coordenada |
+
+## Geometría
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/geometria/angulo` | SolicitudAngulo | ResultadoAngulo | Convierte un ángulo entre grados decimales, grados-minutos-segundos, radianes, gon, azimut y rumbo |
+| POST | `/geometria/componentes` | SolicitudComponentes | ResultadoComponentes | Componentes horizontal, vertical, normal y paralela de una fuerza o longitud sobre un plano inclinado |
+| POST | `/geometria/semejanza` | SolicitudSemejanza | ResultadoSemejanza | Lados de un triángulo semejante a otro conocido, con la razón de lados y de áreas |
+| POST | `/geometria/triangulo` | SolicitudTriangulo | ResultadoTriangulo | Resuelve un triángulo (LLL, LAL, ALA, AAL o LLA con 0, 1 o 2 soluciones) por dos métodos, con intervalo de medida |
 
 ## Geotecnia
 
