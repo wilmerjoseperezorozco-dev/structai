@@ -22,15 +22,16 @@ La regla que se prueba siempre es la misma: **ningún valor equivocado sin aviso
 
 ## Resultado
 
-- SPT: 1.300 tablas inventadas, 0 errores en silencio.
+- SPT: 2.100 tablas inventadas, 0 errores en silencio. De ellas, 800 imitan el formato colombiano: muestra, golpes por tramo, N de campo, SUCS, límites de Atterberg y humedad, con títulos en una o dos filas.
+- Trampas en los golpes (600 tablas: N que no suma, N con los tres tramos, N con los dos primeros, un tramo vacío, los tres vacíos, los tres en una celda): el lector se abstuvo en todas y no tocó las demás filas.
 - DXF: 1.100 plantas inventadas, 0 errores en silencio después de corregir.
 - Se rompieron los lectores a propósito en 17 puntos. Las pruebas detectaron 15. De los otros dos, uno era una prueba que copiaba la constante del lector (corregida) y el otro una condición sobrante (eliminada).
 - Archivos ajenos: un sondeo real de Escocia (19 ensayos, 8 sin N, todos con cono) y cinco DXF. Se usan en local y no están en el repositorio.
 
 ## Lo que esto no demuestra
 
-- Que lea bien los formatos de los laboratorios colombianos. Solo cubre las variaciones que se nos ocurrieron.
-- Que atrape un N mal copiado cuando el informe no trae los golpes por tramo. Es indetectable, y el lector lo marca con `comprobable = False`.
+- Que lea bien los informes reales de los laboratorios colombianos. El formato se armó a partir de las columnas usuales, sin un archivo real, y solo cubre las variaciones que se nos ocurrieron. Una profundidad escrita como intervalo («1,00 - 1,45») se señala y no se lee.
+- Que sirva con informes que solo traen N. Sin los golpes por tramo un N mal copiado es indetectable, y el lector se abstiene.
 - Que atrape una unidad falsa en un plano sin cotas. Por eso la unidad se confirma siempre.
 - Que lea planos escaneados, columnas, vigas o refuerzo. Solo lee ejes y luces.
 
