@@ -36,6 +36,8 @@ import noticias_colombia
 import pais_zonificacion
 import plugins_chat
 import alcance_territorial
+import articulos_fijos
+import formulas_texto
 import referencia_internacional
 from clave_pregunta import VERSION as VERSION_CLAVE, clave_pregunta
 
@@ -567,6 +569,24 @@ def _cargar_reranker_model():
 PESO_RERANKER = 0.7
 
 
+def _con_articulos_fijos(query: str, chunks: list["ChunkResult"], top_k: int) -> list["ChunkResult"]:
+    """Pone primero los artículos que responden una cuantía y conserva el resto (#1540). Sin índice local no cambia nada."""
+    idx = _indice_local()
+    numerales = articulos_fijos.numerales_para(query) if idx is not None else {}
+    if not numerales:
+        return chunks
+    fijos, con_formula = [], set()
+    for fila in idx.fragmentos_de_numerales(tuple(numerales)):
+        c, num = _chunk_de_fila(fila), fila.metadata["numeral"]
+        c.contenido = f"[Aplica a: {numerales[num]}] {c.contenido}"
+        if num in articulos_fijos.FORMULAS and num not in con_formula:
+            con_formula.add(num)
+            c.contenido += f"\n{articulos_fijos.FORMULAS[num]}"
+        fijos.append(c)
+    vistos = {c.identidad for c in fijos}
+    return (fijos + [c for c in chunks if c.identidad not in vistos])[:max(top_k, len(fijos))]
+
+
 def _rerank_chunks(query: str, chunks: list["ChunkResult"], top_k: int) -> list["ChunkResult"]:
     """Reordena `chunks` combinando el score original de búsqueda híbrida
     (RRF de KNN + full-text) con el del cross-encoder (relevancia real
@@ -1018,6 +1038,15 @@ MOTOR_KEYWORD_MAP = {
 }
 
 
+def _clave_en(clave: str, q: str) -> bool:
+    """La clave debe empezar en una palabra; una sigla de hasta 4 letras debe ser la palabra completa. Antes «spi»
+    aparecía dentro de «hospital», «eac» dentro de «aleación» y «pot» dentro de «potencial» (#1540)."""
+    if clave not in q:
+        return False
+    sigla = len(clave) <= 4 and clave.isalnum()
+    return re.search(r"(?<!\w)" + re.escape(clave) + (r"s?(?!\w)" if sigla else ""), " " + q + " ") is not None
+
+
 def _score_motores(query: str) -> dict[str, int]:
     # Mismo fix de tildes que route_query() (issue #59) -- MOTOR_KEYWORD_MAP
     # ya listaba duplicados con/sin tilde como parche manual para esto, pero
@@ -1027,7 +1056,7 @@ def _score_motores(query: str) -> dict[str, int]:
     scores: dict[str, int] = {}
     for motor, keywords in MOTOR_KEYWORD_MAP.items():
         for kw in keywords:
-            if _sin_tildes(kw.lower()) in q:
+            if _clave_en(_sin_tildes(kw.lower()), q):
                 scores[motor] = scores.get(motor, 0) + (2 if len(kw) > 10 else 1)
     return scores
 
@@ -1063,6 +1092,39 @@ def _es_estructura_de_edificacion(query: str) -> bool:
             and not any(t in q for t in _TERMINOS_VIAS_EXPLICITOS))
 
 
+# #1540. El enrutador por parecido SIEMPRE elige un tema, aunque la pregunta no sea de ninguno: mandaba «cuantía mínima
+# en muros» a precios y 40 de 50 preguntas de la NSR-10 a un motor donde esa norma no está. Es una suposición, no una
+# detección: solo puede sacar la pregunta del camino general si además hay una palabra que lo confirme.
+_INTENCION_PRECIO_RE = re.compile(
+    r"\b(precios?|cuestan?|costar\w*|costos?|val(?:e|en|dria|drian) (?:un|una|el|la|los|las|hoy|hacer|poner|instalar)\b|car[oa]s?|barat[oa]s?|cobran?|"
+    r"cotiz\w+|tarifas?|jornal(?:es)?|proveedor(?:es)?|ferreterias?|apu|pesos|cop|presupuest\w+|sale|valor (?:unitario|comercial|de la mano de obra))\b")
+_CITA_NSR10_RE = re.compile(r"\bnsr\b|\bnsr-?\s?(?:10|98)\b|\btitulo [a-k]\b")
+
+
+_PIDE_PRECIO_RE = re.compile(r"\bprecios? (?:de|del|tienen?|nacional|actual|por|unitarios?|en)\b|\bcuant[oa]s? (?:cuesta|vale|sale|cobra)")
+_OTRA_PREGUNTA_RE = re.compile(r"\?|[,;.]?\s+y\s+(?=(?:cuant|que|cual|como)\w*\b)")
+
+
+def _tiene_otra_mitad(query: str) -> bool:
+    """«¿Cuál es el recubrimiento mínimo y cuánto cuesta el bloque?»: hay una parte que no pide precio."""
+    partes = _OTRA_PREGUNTA_RE.split(_sin_tildes(query.lower()))
+    return len(partes) > 1 and any(len(p.split()) >= 4 and not _INTENCION_PRECIO_RE.search(p) for p in partes)
+
+
+def _cita_nsr10(query: str) -> bool:
+    return _CITA_NSR10_RE.search(_sin_tildes(query.lower())) is not None
+
+
+def _suposicion_confirmada(motor: str, query: str) -> bool:
+    """¿Hay en la pregunta algo que respalde al enrutador por parecido? Los motores técnicos no lo necesitan para
+    responder: el camino general ya busca en sus textos junto con las normas."""
+    if motor == "apu_precios":
+        return _INTENCION_PRECIO_RE.search(_sin_tildes(query.lower())) is not None
+    if motor in ("peru_e030", "ecuador_nec_se_ds"):
+        return plugins_chat.nombra_pais(query, motor)
+    return False
+
+
 def _route_con_metodo(query: str) -> tuple[list[str], str, Optional[float]]:
     """Motor real de route_motores_multiples() -- además del resultado,
     expone QUÉ método decidió (para poder loggear/auditar el enrutamiento en
@@ -1095,8 +1157,13 @@ def _route_con_metodo(query: str) -> tuple[list[str], str, Optional[float]]:
     if estructural and set(scores) == {"vias"}:
         # Solo "peralte" (u otra palabra de vías) en una pregunta de vigas/columnas: es NSR-10.
         return [], "keyword_estructural", None
+    if _cita_nsr10(query) and not {"peru_e030", "ecuador_nec_se_ds"} & set(scores):
+        # Quien cita la NSR-10 pregunta por la norma. Si además pide un precio, se responden las dos partes.
+        return (["apu_precios", "normativa_general"] if "apu_precios" in scores else []), "cita_nsr10", None
     if scores:
         dominios = [m for m, _ in sorted(scores.items(), key=lambda x: -x[1])]
+        if dominios == ["apu_precios"] and _tiene_otra_mitad(query):
+            dominios = ["apu_precios", "normativa_general"]
         return dominios, "keyword", None
     if alcance_territorial.es_urbanismo_local(query):
         return ["geopot"], "norma_local", None
@@ -1116,6 +1183,10 @@ def _route_con_metodo(query: str) -> tuple[list[str], str, Optional[float]]:
         # Vigas y columnas de edificación se parecen a las vigas de puentes del corpus de vías;
         # sin palabras de vías explícitas, la pregunta es de NSR-10 (normativa_general).
         return [], "contrastivo_corregido_estructural", round(score, 4)
+    if motor_contrastivo != "apu_precios" and _PIDE_PRECIO_RE.search(_sin_tildes(query.lower())):
+        return ["apu_precios"], "pide_precio", round(score, 4)
+    if not _suposicion_confirmada(motor_contrastivo, query):
+        return [], "contrastivo_sin_confirmar", round(score, 4)
     return [motor_contrastivo], "contrastivo", round(score, 4)
 
 
@@ -1805,7 +1876,7 @@ def ask_precios(question: str, top_k: int = 8) -> dict:
         {"role": "system", "content": APU_PRECIOS_SYSTEM_PROMPT},
         {"role": "user", "content": f"PRECIOS DISPONIBLES:\n{contexto}\n\nPREGUNTA: {question}"}
     ]
-    respuesta = _llamar_llm_con_respaldo(messages, max_tokens_groq=MAX_TOKENS_RESPUESTA)
+    respuesta = _quitar_titulo_inventado(_llamar_llm_con_respaldo(messages, max_tokens_groq=MAX_TOKENS_RESPUESTA))
 
     return {
         "respuesta": respuesta,
@@ -2038,13 +2109,11 @@ leyendo fragmentos en voz alta.
 - Ejemplo de tono (el número es real y de dominio público, NSR-10 Título C —
   esto ilustra solo el TONO; en cada respuesta real usa siempre los datos
   del contexto que te dieron, nunca los de este ejemplo):
-  Pregunta: "¿Cuál es la resistencia mínima del concreto para una vivienda
-  de 2 pisos en Barranquilla?"
-  Respuesta con el tono correcto: "Para una vivienda de dos pisos en zona
-  de amenaza sísmica alta como Barranquilla, la NSR-10 exige f'c ≥ 21 MPa
-  como mínimo para elementos estructurales — así lo fija el Título C. Si el
-  suelo es blando o hay dudas de capacidad portante, conviene subir esa
-  resistencia; el piso normativo es ese."
+  Pregunta: "¿Qué recubrimiento le dejo a una zapata fundida contra el suelo?"
+  Respuesta con el tono correcto: "Para concreto colocado contra el suelo y
+  expuesto permanentemente a él, la NSR-10 pide 75 mm de recubrimiento —
+  así lo fija C.7.7.1. Es el piso normativo: si el ambiente es agresivo,
+  conviene revisar si necesitas más."
 
 INSTRUCCIONES:
 1. Responde SOLO con base en el contexto normativo proporcionado.
@@ -2069,8 +2138,8 @@ INSTRUCCIONES:
    que trata [dominio distinto] — puede no aplicar directamente a tu
    pregunta"). Nunca mezcles ese contenido como si respondiera la pregunta
    original sin esa advertencia.
-7. Cuando corresponda a APU, indica que la trazabilidad normativa ya está
-   embebida en el motor APU.
+7. Explicas lo que dice la norma. No afirmes que StructAI ya calculó,
+   revisó o verificó el caso del usuario.
 8. Vigencia: algunos fragmentos traen bajo su encabezado "[norma — sección]"
    una línea de aviso de vigencia (empieza con el símbolo ⚠️). Solo si un
    fragmento que usas la trae, adviértelo al inicio de tu respuesta,
@@ -2158,6 +2227,25 @@ def _format_chunk_context(c: ChunkResult) -> str:
         header = f"{header}\n{referencia_internacional.AVISO_CONTEXTO}"
     return f"{header}\n{c.contenido}"
 
+# La NSR-10 va del Título A al K: un «Título II» o «Título 4» de la NSR-10 no existe, el modelo lo inventó (#1540).
+_NSR = r"NSR[\s\u2010-\u2015-]*10"
+_TITULO_FALSO = r"T[ií]tulo\s+(?:II|III|IV|V|VI{1,3}|IX|X[IVX]*|\d+)\b(?:\s*[,;–—-]?\s*cap[ií]tulo\s+\w+(?:\.\w+)*)?"
+_TITULO_FALSO_RE = (
+    (re.compile(rf"({_NSR}\**)\s*\([^()]*{_TITULO_FALSO}[^()]*\)", re.I), r"\1"),
+    (re.compile(rf"(?:\bel\s+)?\**{_TITULO_FALSO}\**\s+de\s+la\s+(?=\**{_NSR})", re.I), "la "),
+    (re.compile(rf"({_NSR}\**)\s*[,:]?\s*{_TITULO_FALSO}", re.I), r"\1"),
+)
+
+
+def _quitar_titulo_inventado(respuesta: str) -> str:
+    limpia = respuesta
+    for patron, nuevo in _TITULO_FALSO_RE:
+        limpia = patron.sub(nuevo, limpia)
+    if limpia != respuesta:
+        log.warning("Se quitó de la respuesta un título de la NSR-10 que no existe")
+    return limpia
+
+
 def _generar_respuesta(contexto: str, question: str, system_prompt: Optional[str] = None) -> str:
     # max_tokens=1500 (valor original) hacía que una respuesta real tomara
     # ~25-27s en producción — verificado end-to-end contra Groq real, no
@@ -2190,11 +2278,14 @@ def _generar_respuesta(contexto: str, question: str, system_prompt: Optional[str
     prompt = system_prompt or SYSTEM_PROMPT
     if referencia_internacional.contexto_tiene_referencia_internacional(contexto):
         prompt = prompt + referencia_internacional.REGLA_PROMPT
+    if "[Aplica a: " in contexto:
+        prompt = prompt + "\n\n" + articulos_fijos.REGLA
     messages = [
         {"role": "system", "content": prompt},
         {"role": "user", "content": f"CONTEXTO NORMATIVO:\n{contexto}\n\nPREGUNTA: {question}"}
     ]
-    return _quitar_aviso_vigencia_sin_respaldo(_llamar_llm_con_respaldo(messages, max_tokens_groq=MAX_TOKENS_RESPUESTA), contexto)
+    respuesta = _quitar_aviso_vigencia_sin_respaldo(_llamar_llm_con_respaldo(messages, max_tokens_groq=MAX_TOKENS_RESPUESTA), contexto)
+    return formulas_texto.a_texto(_quitar_titulo_inventado(respuesta))
 
 
 # Aviso de vigencia que _format_chunk_context() pone bajo el encabezado de un fragmento no vigente
@@ -2735,7 +2826,7 @@ def ask(question: str, norma_hint: Optional[str] = None, top_k: int = TOP_K_DEFA
     # el objetivo final sigue siendo responder la pregunta tal como la hizo
     # el usuario. Recorta al top_k real que llega al LLM (ver
     # _rerank_chunks/RERANKER_MODEL_NAME).
-    chunks = _rerank_chunks(question, candidatos, top_k)
+    chunks = _con_articulos_fijos(question, _rerank_chunks(question, candidatos, top_k), top_k)
 
     # 2. Construir contexto (con advertencia de vigencia por chunk cuando aplica)
     contexto = "\n\n---\n\n".join(_format_chunk_context(c) for c in chunks)
@@ -2966,6 +3057,7 @@ MOTOR_LABEL = {
     "vulnerabilidad_vivienda": "Vulnerabilidad Vivienda (checklist AIS, Título E NSR-10, vivienda de mampostería 1-2 pisos)",
     "vias": "motor-vías (diseño geométrico, pavimentos, mantenimiento vial — INVIAS)",
     "gerencia": "motor-gerencia (EVM y predicción de proyectos)",
+    "normativa_general": "Normas de construcción (NSR-10, NTC y seguridad industrial)",
     "apu_precios": "Precios de construcción (Barranquilla/Atlántico + INVIAS nacional, 140 provincias)",
     "peru_e030": "Norma E.030 — Diseño Sismorresistente (Perú)",
     "ecuador_nec_se_ds": "NEC-SE-DS — Peligro Sísmico, Diseño Sismo Resistente (Ecuador)",
@@ -3145,6 +3237,16 @@ MOTOR_SYSTEM_PROMPT: dict[str, str] = {
 }
 
 
+def _buscar_en_motor_y_normas(question: str, motor: str, top_k: int) -> list[ChunkResult]:
+    """La palabra clave da prioridad al motor, pero no excluye las normas (#1540): en 19 preguntas anotadas que decidía
+    una palabra clave, buscar solo en el motor encontraba el texto en 10; junto con las normas, en las 19."""
+    pool = max(top_k * 3, 20)
+    grupos = [_recuperar_candidatos_normativa(question, None, pool)[1]]
+    if motor != "normativa_general":
+        grupos.insert(0, search(question, top_k=pool, motor_filter=motor))
+    return _con_articulos_fijos(question, _rerank_chunks(question, _fusionar_candidatos(grupos, limite=60), top_k), top_k)
+
+
 def _ask_delegado_compuesto(question: str, motores: list[str], top_k: int) -> dict:
     """Pregunta compuesta detectada (ej. 'precio del cemento + definición de
     dotación neta'): apu_precios y al menos otro dominio puntúan ambos por
@@ -3163,7 +3265,7 @@ def _ask_delegado_compuesto(question: str, motores: list[str], top_k: int) -> di
     # cubren cosas distintas (Orinoquía por provincia vs. Atlántico general).
     if otro_motor == "vias":
         precios = precios + buscar_precios_invias_vias(question, top_k=mitad)
-    chunks = search(question, top_k=mitad, motor_filter=otro_motor) if otro_motor else []
+    chunks = _buscar_en_motor_y_normas(question, otro_motor, mitad) if otro_motor else []
 
     partes = []
     if chunks:
@@ -3374,13 +3476,11 @@ def _ask_delegado_interno(question: str, motores: list[str], top_k: int) -> dict
         # prioridad, no una condición que pueda dejar la pregunta sin
         # candidatos si el texto no calza exacto).
         norma_explicita = detectar_norma_explicita(question)
+        chunks = _buscar_en_motor_y_normas(question, motor, top_k)
         if norma_explicita:
             chunks_norma = search(question, top_k=top_k, motor_filter=motor, norma_filter=norma_explicita)
-            chunks_global = search(question, top_k=top_k, motor_filter=motor)
             seen_ids = {c.identidad for c in chunks_norma}
-            chunks = chunks_norma + [c for c in chunks_global if c.identidad not in seen_ids]
-        else:
-            chunks = search(question, top_k=top_k, motor_filter=motor)
+            chunks = chunks_norma + [c for c in chunks if c.identidad not in seen_ids]
         # Para vias, un precio INVIAS encontrado también cuenta como "sí hay
         # contenido" -- calculado aquí (antes del early-return de abajo) para
         # no descartar la pregunta solo porque motor_chunks no tuvo match,
