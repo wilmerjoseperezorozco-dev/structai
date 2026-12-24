@@ -11781,6 +11781,18 @@
       ],
       "description": "Intervalo central del 80 %; exige las desviaciones estándar"
      },
+     "saturacion_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Vacíos ocupados por agua (%); exige Gs y la humedad del estado",
+      "title": "Saturacion Pct"
+     },
      "volumen_m3": {
       "title": "Volumen M3",
       "type": "number"
@@ -39778,7 +39790,7 @@
         "type": "null"
        }
       ],
-      "description": "Gravedad específica de los sólidos; con ella se descartan densidades imposibles",
+      "description": "Gravedad específica de los sólidos: da el grado de saturación y descarta densidades imposibles",
       "title": "Gs"
      },
      "suelto": {
