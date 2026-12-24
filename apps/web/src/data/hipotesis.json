@@ -1,12 +1,12 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
- "actualizado": "2026-12-09",
- "total": 98,
+ "actualizado": "2026-12-23",
+ "total": 99,
  "confirmadas": 47,
- "adversas": 34,
+ "adversas": 35,
  "por_veredicto": {
   "CONFIRMADA": 47,
-  "NO_CONFIRMADA": 27,
+  "NO_CONFIRMADA": 28,
   "DESCRIPTIVA": 7,
   "EN_CONTRA": 7,
   "EXPLORATORIA": 3,
@@ -15,6 +15,14 @@
   "NO_EVALUABLE": 1
  },
  "ultimas": [
+  {
+   "id": "DVT-EN1-1479",
+   "titulo": "El Niño reduce la lluvia anual al menos 5 puntos más en la llanura costera que en la serranía cercana del Caribe",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "hidrologia",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1479"
+  },
   {
    "id": "DVT-TAMIZ-2026-12-23",
    "titulo": "Suelos, vivienda y Aa frente a la composición municipal de emergencias",
@@ -51,14 +59,6 @@
    "id": "RVI-TEORIA-E4-642",
    "titulo": "Teoría E, prueba E4: R_piso en plantas irregulares (2P/3P) con al menos dos líneas de muros por dirección",
    "veredicto": "NO_CONFIRMADA",
-   "dominio": "estructural",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/642"
-  },
-  {
-   "id": "RVI-TEORIA-E3-642",
-   "titulo": "Teoría E, prueba E3: R_piso decide el error del diafragma rígido también en plantas irregulares y núcleos reales",
-   "veredicto": "EN_CONTRA",
    "dominio": "estructural",
    "adversa": true,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/642"

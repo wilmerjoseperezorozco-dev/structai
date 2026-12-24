@@ -53,9 +53,13 @@ def estratos(cen: dict, costa_km: float = 60.0) -> tuple[list, list]:
     return plano, sierra
 
 
+def _v(d: dict, c: str) -> list:
+    return d["municipios"][c]['precip_mm']
+
+
 def lluvia(carpeta: Path) -> tuple[list, dict]:
     a, b = (json.loads((carpeta / f).read_text(encoding="utf-8")) for f in ("chirps_mensual_colombia_1981_2018.json", "chirps_mensual_colombia.json"))
-    return a["meses"] + b["meses"], {c: np.array(a["municipios"][c] + b["municipios"][c], float) for c in a["municipios"] if c in b["municipios"]}
+    return a["meses"] + b["meses"], {c: np.array(_v(a, c) + _v(b, c), float) for c in a["municipios"] if c in b["municipios"]}
 
 
 def oni_def(ruta: Path) -> dict:

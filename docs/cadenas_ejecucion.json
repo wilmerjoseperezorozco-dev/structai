@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1088,
- "funciones": 5433,
+ "modulos": 1089,
+ "funciones": 5443,
  "resolucion": {
-  "externo": 1500,
+  "externo": 1501,
   "import": 547,
   "local": 849,
   "por_nombre": 197
@@ -41823,6 +41823,31 @@
      ],
      "via": "externo",
      "linea": "scripts/satelite/dem30_variables.py:68",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/satelite/en1_nino_relieve.py",
+   "clase": "pipeline",
+   "familia": "scripts/satelite",
+   "funcion": "scripts/satelite/en1_nino_relieve.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/satelite/en1_nino_relieve.py:128",
      "norma": false
     }
    ]

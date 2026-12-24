@@ -32,7 +32,7 @@ Regla común: IC95 por bloques, Holm dentro de cada issue y línea base simple. 
 
 | Id | Enunciado comprobable | Línea base | Se rechaza si | Datos | Estado |
 |---|---|---|---|---|---|
-| **EN1** | En años El Niño, la lluvia anual cae más en municipios planos costeros que en serranías y piedemontes cercanos (≥ 5 puntos) | Misma caída en ambos | Ver §4 | Copia local de CHIRPS, DEM, ONI | **Se evalúa ya** |
+| **EN1** | En años El Niño, la lluvia anual cae más en municipios planos costeros que en serranías y piedemontes cercanos (≥ 5 puntos) | Misma caída en ambos | Ver §4 | Copia local de CHIRPS, DEM, ONI | Evaluada: [no confirmada](RESULTADOS_EN1_NINO_RELIEVE.md) |
 | **EN2** | En los meses de transición de años El Niño, los días con lluvia caen en proporción más que el percentil 95 de los días lluviosos | Ambos caen igual | El IC de la diferencia de razones incluye 0 | Pluviómetros IDEAM con ≥ 30 años | Falta la serie diaria |
 | **EN2b** | A igual lluvia y suelo, el coeficiente de escorrentía de las tres primeras tormentas tras la sequía es mayor que el de las siguientes | Número de curva con humedad antecedente | Es igual o menor | Infiltrómetro o cuenca aforada | Requiere campo |
 | **EN3** | En arcillas plásticas, el FS del talud vial baja en las primeras lluvias antes de que se sature la superficie, y los eventos por mm de lluvia superan a los de años neutros | Lluvia de 5 días | No supera la línea base, o la superficie se satura primero | SIMMA con fecha, IGAC, grietas y succión medidas | Requiere campo |
