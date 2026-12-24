@@ -81,10 +81,7 @@ def analizar_cbr(req: CBRRequest) -> dict:
         densidad_seca=req.densidad_seca, humedad_pct=req.humedad_pct, condicion=req.condicion,
         carga_254_repeticion_kN=req.carga_254_repeticion_kN, carga_508_repeticion_kN=req.carga_508_repeticion_kN,
     )
-    resultado = cbr.resumen()
-    if req.esal_millones is not None:
-        resultado["pavimento"] = cbr.espesor_pavimento_cm(req.esal_millones)
-    return resultado
+    return cbr.resumen()   # #1006: sin espesor de pavimento; ese diseño está en /vias/pavimentos
 
 
 def analizar_granulometria(req: GranulometriaRequest) -> dict:

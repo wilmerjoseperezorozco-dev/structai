@@ -86,8 +86,8 @@ NoEstructurales = Annotated[Union[NoEstructuralesMinimos, NoEstructuralesDetalla
 
 class ReduccionArea(_Base):
     area_influencia_m2: float = Field(..., gt=0, le=1_000_000,
-                                      description="Aᵢ (B.4.5.1.2): suma de los paneles que tocan el elemento")
-    pisos_soportados: int = Field(..., ge=1, le=200)
+                                      description="Aᵢ (B.4.5.1.2): paneles que tocan el elemento, SUMADOS en todos los pisos que soporta")
+    pisos_soportados: int = Field(..., ge=1, le=200, description="Solo define el tope inferior (50 % o 40 %); no multiplica Aᵢ")
 
 
 class CubiertaViva(_Base):

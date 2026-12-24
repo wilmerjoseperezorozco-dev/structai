@@ -226,7 +226,7 @@ export const GEOPOT_MODULES: ModuleSpec[] = [
     id: "cbr",
     label: "CBR de laboratorio",
     grupo: "Suelos",
-    descripcion: "Relación de soporte californiano y clasificación de subrasante, con estimación referencial de espesor de pavimento.",
+    descripcion: "Relación de soporte californiano y clasificación de subrasante. El espesor del pavimento se calcula en Vías.",
     normaRef: "INV E-148",
     submit: analizarCBR,
     fields: [
@@ -236,7 +236,6 @@ export const GEOPOT_MODULES: ModuleSpec[] = [
       { key: "densidad_seca", label: "Densidad seca (g/cm³)", type: "number", default: 1.9 },
       { key: "humedad_pct", label: "Humedad (%)", type: "number", default: 11.5 },
       { key: "condicion", label: "Condición", type: "select", options: CONDICION_CBR, default: "SATURADO" },
-      { key: "esal_millones", label: "ESAL de diseño (millones)", type: "number", required: false, help: "Si se provee, estima espesor de pavimento AASHTO 93" },
     ],
   },
   {

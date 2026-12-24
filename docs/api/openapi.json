@@ -3758,18 +3758,6 @@
       "title": "Densidad Seca",
       "type": "number"
      },
-     "esal_millones": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "description": "Si se provee, estima espesor de pavimento AASHTO 93",
-      "title": "Esal Millones"
-     },
      "humedad_pct": {
       "minimum": 0.0,
       "title": "Humedad Pct",
@@ -3834,16 +3822,6 @@
      "id": {
       "title": "Id",
       "type": "string"
-     },
-     "pavimento": {
-      "anyOf": [
-       {
-        "$ref": "#/components/schemas/PavimentoReferencial"
-       },
-       {
-        "type": "null"
-       }
-      ]
      },
      "requiere_repeticion": {
       "description": "CBR(5,08) > CBR(2,54) sin ensayo repetido: se usó 2,54 mm (#791)",
@@ -14450,15 +14428,20 @@
        "minItems": 2,
        "prefixItems": [
         {
+         "exclusiveMinimum": 0.0,
+         "maximum": 1000.0,
          "type": "number"
         },
         {
+         "maximum": 100.0,
+         "minimum": 0.0,
          "type": "number"
         }
        ],
        "type": "array"
       },
       "maxItems": 100,
+      "minItems": 2,
       "title": "Tamices",
       "type": "array"
      }
@@ -20321,39 +20304,6 @@
     "title": "Partida",
     "type": "object"
    },
-   "PavimentoReferencial": {
-    "properties": {
-     "Mr_MPa": {
-      "title": "Mr Mpa",
-      "type": "number"
-     },
-     "SN_estimado": {
-      "title": "Sn Estimado",
-      "type": "number"
-     },
-     "cbr_diseno_pct": {
-      "title": "Cbr Diseno Pct",
-      "type": "number"
-     },
-     "espesor_base_cm_ref": {
-      "title": "Espesor Base Cm Ref",
-      "type": "number"
-     },
-     "nota": {
-      "title": "Nota",
-      "type": "string"
-     }
-    },
-    "required": [
-     "cbr_diseno_pct",
-     "Mr_MPa",
-     "SN_estimado",
-     "espesor_base_cm_ref",
-     "nota"
-    ],
-    "title": "PavimentoReferencial",
-    "type": "object"
-   },
    "PavimentoResponse": {
     "properties": {
      "cumple": {
@@ -21815,15 +21765,20 @@
        "minItems": 2,
        "prefixItems": [
         {
+         "maximum": 500.0,
+         "minimum": 0.0,
          "type": "number"
         },
         {
+         "exclusiveMinimum": 0.0,
+         "maximum": 5.0,
          "type": "number"
         }
        ],
        "type": "array"
       },
       "maxItems": 100,
+      "minItems": 3,
       "title": "Puntos",
       "type": "array"
      },
@@ -23615,13 +23570,14 @@
     "additionalProperties": false,
     "properties": {
      "area_influencia_m2": {
-      "description": "Aᵢ (B.4.5.1.2): suma de los paneles que tocan el elemento",
+      "description": "Aᵢ (B.4.5.1.2): paneles que tocan el elemento, SUMADOS en todos los pisos que soporta",
       "exclusiveMinimum": 0.0,
       "maximum": 1000000.0,
       "title": "Area Influencia M2",
       "type": "number"
      },
      "pisos_soportados": {
+      "description": "Solo define el tope inferior (50 % o 40 %); no multiplica Aᵢ",
       "maximum": 200.0,
       "minimum": 1.0,
       "title": "Pisos Soportados",
@@ -45340,6 +45296,7 @@
       "type": "boolean"
      },
      "kh": {
+      "description": "Coeficiente sísmico horizontal que se aplica tal cual. En construcción la nota (*) de la Tabla H.2.4-1 lo fija en el 50 % del de diseño: envíelo ya reducido, el motor no lo cambia (#1054)",
       "minimum": 0.0,
       "title": "Kh",
       "type": "number"
@@ -49178,10 +49135,6 @@
       "title": "Asentamiento Total 20 Anios Mm",
       "type": "number"
      },
-     "asentamiento_total_ultimo_mm": {
-      "title": "Asentamiento Total Ultimo Mm",
-      "type": "number"
-     },
      "cumple_asentamiento_total": {
       "anyOf": [
        {
@@ -49225,6 +49178,11 @@
       "title": "Secundario 20 Anios Mm",
       "type": "number"
      },
+     "total_con_primario_ultimo_mm": {
+      "description": "Inmediato + primario último + secundario hasta 20 años. No es un asentamiento final: el secundario sigue (#1094)",
+      "title": "Total Con Primario Ultimo Mm",
+      "type": "number"
+     },
      "utilizacion": {
       "title": "Utilizacion",
       "type": "number"
@@ -49232,7 +49190,7 @@
     },
     "required": [
      "asentamiento_total_20_anios_mm",
-     "asentamiento_total_ultimo_mm",
+     "total_con_primario_ultimo_mm",
      "inmediato_mm",
      "primario_20_anios_mm",
      "primario_ultimo_mm",
@@ -52694,8 +52652,16 @@
       "title": "Correlacion Pearson Muestral"
      },
      "cumple_p95": {
-      "title": "Cumple P95",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "false si el primario solo ya supera el límite; null si no, porque faltan el inmediato y la secundaria (#730)",
+      "title": "Cumple P95"
      },
      "desv_mm": {
       "title": "Desv Mm",

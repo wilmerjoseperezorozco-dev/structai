@@ -259,7 +259,7 @@ def asentamiento_total_contrato(s: SolicitudAsentamientoTotal) -> ResultadoMotor
     utilizacion = total_20_mm / limite
     advertencias = []
     if total_ult_mm > limite >= total_20_mm:
-        advertencias.append(f"Cumple a 20 años ({total_20_mm:.1f} mm), pero el asentamiento último ({total_ult_mm:.1f} mm) "
+        advertencias.append(f"Cumple a 20 años ({total_20_mm:.1f} mm), pero con el primario último llega a {total_ult_mm:.1f} mm y "
                             f"supera el límite de {limite:.0f} mm: la consolidación sigue después del horizonte de H.4.9.2.")
     supuestos = [
         "Total = inmediato + consolidación primaria + secundaria (H.4.8.4); el asentamiento por sismo (H.4.8) no se calcula.",
@@ -278,7 +278,7 @@ def asentamiento_total_contrato(s: SolicitudAsentamientoTotal) -> ResultadoMotor
                             "aplicable. Los totales no la incluyen y pueden aumentar; H.4.8.3 pide comprobarla en laboratorio."
                             + (" El cumplimiento queda sin evaluar." if dentro else ""))
     return ResultadoMotor(
-        valor={"asentamiento_total_20_anios_mm": total_20_mm, "asentamiento_total_ultimo_mm": total_ult_mm,
+        valor={"asentamiento_total_20_anios_mm": total_20_mm, "total_con_primario_ultimo_mm": total_ult_mm,
                "inmediato_mm": si_m * 1e3, "primario_20_anios_mm": prim_20 * 1e3, "primario_ultimo_mm": prim_ult * 1e3,
                "secundario_20_anios_mm": sec_20 * 1e3, "limite_total_mm": limite, "utilizacion": utilizacion,
                "cumple_asentamiento_total": None if (dentro and pendientes) else dentro,
@@ -465,7 +465,7 @@ def montecarlo_contrato(s: SolicitudMonteCarlo) -> ResultadoMotor:
     corr = {k: r[k] for k in ("rho_latente", "correlacion_pearson_inducida", "correlacion_pearson_muestral")}
     return ResultadoMotor(
         valor={**mm, "n": r["n"], "semilla": r["semilla"], "prob_exceder_limite": r["prob_exceder_limite"],
-               "limite_total_mm": limite_mm, "cumple_p95": p95 <= limite_mm, **corr},
+               "limite_total_mm": limite_mm, "cumple_p95": None if p95 <= limite_mm else False, **corr},
         unidad_si="Asentamientos en mm; probabilidad y correlaciones adimensionales",
         ecuacion="Cc, e0 ~ lognormal(mediana, CV) con cópula gaussiana de ρ latente; S = H/(1+e0)·[Cr·log10(σ'p/σ'0) + Cc·log10(σ'f/σ'p)]",
         referencia_normativa="NSR-10 H.4.8.2 y H.4.9.2 · Terzaghi (1943)",
@@ -474,7 +474,9 @@ def montecarlo_contrato(s: SolicitudMonteCarlo) -> ResultadoMotor:
                    f"ρ = {s.rho_cc_e0:g} es la correlación latente de la cópula; la correlación física Cc–e0 inducida "
                    "se reporta aparte (nula si algún CV es 0).",
                    f"Semilla {s.semilla}: el resultado es reproducible.",
-                   "cumple_p95 es un criterio informativo: la NSR-10 no fija un percentil."],
+                   "cumple_p95 es un criterio informativo: la NSR-10 no fija un percentil.",
+                   "prob_exceder_limite compara solo el primario último con el límite total de H.4.9.2: con el inmediato y la "
+                   "secundaria (H.4.8.4) la probabilidad real es igual o mayor."],
         en_borde_dominio=bool(p95 >= _UTILIZACION_BORDE * limite_mm),
     )
 

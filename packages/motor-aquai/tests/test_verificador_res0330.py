@@ -68,7 +68,7 @@ def test_tabla_20_sobre_900_mm_pide_transicion():
     assert "transición" in verificar_caida(1.0, diametro_entrada_mm=1000).detalle.lower()
 
 
-@pytest.mark.parametrize("red,viable,estado", [(30, True, "cumple"), (45, True, "cumple"), (25, True, "no_cumple"), (29.9, None, "no_cumple"), (0, False, "cumple")])
+@pytest.mark.parametrize("red,viable,estado", [(30, True, "cumple"), (45, True, "cumple"), (25, True, "no_cumple"), (29.9, None, "no_cumple"), (0, False, "requiere_criterio")])
 def test_suds_reduccion_minima_30_pct_si_es_viable(red, viable, estado):
     assert verificar_suds(red, viable).estado == estado
 

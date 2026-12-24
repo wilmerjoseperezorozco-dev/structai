@@ -13,6 +13,8 @@ from enum import Enum
 from typing import Optional
 from pydantic import BaseModel, ConfigDict, Field
 
+from .schemas import EntradaSinBooleanos
+
 
 # ─── Enumeraciones ────────────────────────────────────────────────────────────
 
@@ -42,7 +44,7 @@ class ServicioTarifario(str, Enum):
 
 # ─── Request: cálculo de tarifa ───────────────────────────────────────────────
 
-class TarifaRequest(BaseModel):
+class TarifaRequest(EntradaSinBooleanos):
     model_config = ConfigDict(allow_inf_nan=False)
     tipo_prestador: TipoPrestador
     clima: str = Field(
@@ -109,7 +111,7 @@ class TarifaResponse(BaseModel):
 
 # ─── Request: reporte SUI ─────────────────────────────────────────────────────
 
-class ReporteSUIRequest(BaseModel):
+class ReporteSUIRequest(EntradaSinBooleanos):
     model_config = ConfigDict(allow_inf_nan=False)
     municipio: str
     departamento: str

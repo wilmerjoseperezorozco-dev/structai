@@ -9,7 +9,7 @@ NUNCA se le pide al LLM que calcule — solo que interprete y rutee.
 
 from __future__ import annotations
 from enum import Enum
-from typing import List, Literal, Optional
+from typing import List, Literal, Optional, get_args
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
@@ -56,7 +56,21 @@ class VariableHidro(str, Enum):
 
 # ─── Proyección de población ──────────────────────────────────────────────────
 
-class PoblacionRequest(BaseModel):
+class EntradaSinBooleanos(BaseModel):
+    """Base de las solicitudes: rechaza `true`/`false` en un campo numérico; Pydantic los convierte en 1 y 0 (#1224)."""
+
+    @model_validator(mode="before")
+    @classmethod
+    def _rechazar_booleanos(cls, datos):
+        if isinstance(datos, dict):
+            for nombre, campo in cls.model_fields.items():
+                tipos = get_args(campo.annotation) or (campo.annotation,)
+                if isinstance(datos.get(nombre), bool) and bool not in tipos:
+                    raise ValueError(f"{nombre}: se esperaba un número o un texto, no verdadero/falso")
+        return datos
+
+
+class PoblacionRequest(EntradaSinBooleanos):
     model_config = ConfigDict(allow_inf_nan=False)
     poblacion_censal: int = Field(..., gt=0, description="Población del último censo disponible")
     anio_censo: int       = Field(..., ge=1900, le=2100)
@@ -86,7 +100,7 @@ class PoblacionResponse(BaseModel):
 
 # ─── Dotación y caudales ──────────────────────────────────────────────────────
 
-class CaudalesRequest(BaseModel):
+class CaudalesRequest(EntradaSinBooleanos):
     model_config = ConfigDict(allow_inf_nan=False)
     poblacion_diseno: int          = Field(..., gt=0)
     altura_msnm: float = Field(
@@ -144,7 +158,7 @@ class CaudalesResponse(BaseModel):
 
 # ─── Hidráulica de tuberías ───────────────────────────────────────────────────
 
-class HazenWilliamsRequest(BaseModel):
+class HazenWilliamsRequest(EntradaSinBooleanos):
     model_config = ConfigDict(allow_inf_nan=False)
     caudal_ls: float        = Field(..., gt=0, description="Caudal de diseño (L/s)")
     longitud_m: float       = Field(..., gt=0, description="Longitud del tramo (m)")
@@ -230,7 +244,7 @@ class MetodoConcentracion(str, Enum):
     BRANSBY = "bransby_williams"
 
 
-class CurvaIDFEstacion(BaseModel):
+class CurvaIDFEstacion(EntradaSinBooleanos):
     """Curva IDF de una estación con su procedencia (#1198): I = C1/(D + X0)^C2, D en minutos e I en mm/h."""
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     c1: float = Field(gt=0, le=1e6)
@@ -251,7 +265,7 @@ class CurvaIDFEstacion(BaseModel):
         return self
 
 
-class HidrologiaRequest(BaseModel):
+class HidrologiaRequest(EntradaSinBooleanos):
     model_config = ConfigDict(allow_inf_nan=False)
     area_cuenca_ha: float       = Field(..., gt=0, description="Área de la cuenca en hectáreas")
     longitud_cauce_m: float     = Field(..., gt=0, description="Longitud del cauce principal (m)")
@@ -282,7 +296,7 @@ class HidrologiaRequest(BaseModel):
     )
 
 
-class VerificacionRes0330Request(BaseModel):
+class VerificacionRes0330Request(EntradaSinBooleanos):
     """Verificación independiente de requisitos de la Res. 0330/2017. Solo se evalúa lo que se informe."""
     model_config = ConfigDict(allow_inf_nan=False)
     desnivel_caida_m: Optional[float] = Field(None, ge=0, description="Diferencia de cotas batea en una estructura de conexión (Art. 155).")
