@@ -2,11 +2,11 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,109 módulos, 5,561 funciones (sin pruebas).
-- Puntos de entrada: 234 endpoints y 495 pipelines fuera de línea.
+- Código analizado: 1,112 módulos, 5,570 funciones (sin pruebas).
+- Puntos de entrada: 234 endpoints y 496 pipelines fuera de línea.
 - **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 147** (18 endpoints, 129 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1512, import 550, local 852, por_nombre 204 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1515, import 550, local 852, por_nombre 204 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
@@ -48,6 +48,7 @@ Con caché ya existente en la secuencia: 35 de 147.
 | scripts/excavacion | 2 | 2 | 0 | 2 |
 | scripts/clima | 2 | 1 | 0 | 2 |
 | scripts/_archivo | 2 | 1 | 0 | 2 |
+| scripts/investigacion | 2 | 0 | 0 | 1 |
 | scripts/respaldo | 2 | 0 | 0 | 2 |
 | scripts/medicion | 2 | 0 | 0 | 1 |
 | scripts/surrogate_zapata | 2 | 0 | 0 | 2 |
@@ -57,7 +58,6 @@ Con caché ya existente en la secuencia: 35 de 147.
 | scripts/viento | 1 | 0 | 0 | 1 |
 | scripts/forense | 1 | 0 | 0 | 1 |
 | scripts/demo | 1 | 0 | 0 | 0 |
-| scripts/investigacion | 1 | 0 | 0 | 0 |
 | scripts/tierras | 1 | 0 | 0 | 0 |
 
 ## Endpoints candidatos (los que ve el usuario)
@@ -194,4 +194,4 @@ Un motor futuro que aparece en muchas cadenas desbloquea más flujos al implemen
 
 ## Cadenas cortas (< 4 pasos)
 
-582 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.
+583 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.

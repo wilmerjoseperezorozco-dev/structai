@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-23",
+ "actualizado": "2026-12-24",
  "hipotesis": [
   {
    "id": "DVT-H5-273",
@@ -2297,6 +2297,136 @@
    "motor": "packages/contrato-motor/contrato_motor/compuerta.py",
    "regla": null,
    "nota": "No está conectada al API. No reconoce un dato inventado con buen formato."
+  },
+  {
+   "id": "DVT-SM1-1525",
+   "titulo": "En 2026 hubo más sismos fuertes en el mundo que lo normal",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 1525,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+    "docs/investigacion/PREREGISTRO_RITMO_SISMICO_2026-12.md",
+    "scripts/investigacion/ritmo_sismico.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "15 con M ≥ 7 (rango normal 7–22) y 46 con M ≥ 6,5 (25–64)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El norte de Suramérica y Panamá sí tuvo cuatro M ≥ 7 (máximo previo 1 por año); exploratorio."
+  },
+  {
+   "id": "DVT-SM2-1525",
+   "titulo": "Los sismos M ≥ 7 sin réplicas tienen ciclos o rachas",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 1525,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+    "docs/investigacion/PREREGISTRO_RITMO_SISMICO_2026-12.md",
+    "scripts/investigacion/ritmo_sismico.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "n = 636; p = 0,30; p Holm 0,84",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "NO_PREDECIR",
+    "cuando": {
+     "tema": [
+      "pronostico_sismo"
+     ]
+    },
+    "mensaje": "No pronostico la fecha, el lugar ni la magnitud de un sismo: los grandes ocurren sin ciclos ni rachas detectables (SM2). Para diseñar rige la amenaza de la NSR-10.",
+    "solo_registro": "Ninguna ruta recibe hoy esta pregunta; queda legible por máquina hasta que el chat consulte las reglas (#593)."
+   },
+   "nota": "Tiempos de espera compatibles con una exponencial, 1976–2025."
+  },
+  {
+   "id": "DVT-SM3-1525",
+   "titulo": "Al menos el 85 % de los sismos M ≥ 5,5 de 2026 está a menos de 200 km de un límite de placa",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 1525,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+    "docs/investigacion/PREREGISTRO_RITMO_SISMICO_2026-12.md",
+    "scripts/investigacion/ritmo_sismico.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "83 %, en una franja que ocupa el 17 % de la Tierra (4,8 veces)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Falló el umbral, no la concentración: a 300 km es 93 %."
+  },
+  {
+   "id": "DVT-SM4-1525",
+   "titulo": "El Niño cambia al menos 5 % el ritmo mundial de sismos M ≥ 5,5",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 1525,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+    "docs/investigacion/PREREGISTRO_RITMO_SISMICO_2026-12.md",
+    "scripts/investigacion/ritmo_sismico.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "+3,1 %; p = 0,28; mínimo detectable 7,7 %",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "NO_PREDECIR",
+    "cuando": {
+     "tema": [
+      "sismos"
+     ],
+     "predictor": [
+      "ONI",
+      "ENSO"
+     ]
+    },
+    "mensaje": "No relaciono El Niño con los sismos: en 50 años de catálogo no hay un cambio detectable del ritmo mundial (SM4).",
+    "solo_registro": "Ninguna ruta recibe hoy esta pregunta; queda legible por máquina hasta que el chat consulte las reglas (#593)."
+   },
+   "nota": "Con ONI ≥ 1,5 el cambio es −0,7 % (34 meses)."
+  },
+  {
+   "id": "DVT-SM5-1525",
+   "titulo": "El 10 % de la superficie más activa en el pasado contiene al menos el 80 % de los sismos M ≥ 6 de 2026",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 1525,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+    "docs/investigacion/PREREGISTRO_RITMO_SISMICO_2026-12.md",
+    "scripts/investigacion/ritmo_sismico.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "98 % (134 de 137); 2006–2025: 95 % en promedio, 92 % el peor año",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Dice dónde es habitual, no cuándo. Función: contrato_motor.ritmo_sismico."
+  },
+  {
+   "id": "DVT-SM6-1525",
+   "titulo": "Un sismo M ≥ 7,5 aumenta los sismos a más de 1.500 km en los 3 días siguientes",
+   "ciclo": "DVT",
+   "dominio": "sismica",
+   "issue": 1525,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
+    "docs/investigacion/PREREGISTRO_RITMO_SISMICO_2026-12.md",
+    "scripts/investigacion/ritmo_sismico.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "0,97 [0,85; 1,11]; p = 0,67",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No se refiere a las réplicas cercanas."
   }
  ],
  "fuentes_sin_hipotesis": {}
