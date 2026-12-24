@@ -65,3 +65,11 @@ Escrita el 2026-12-23 **después** de ver que EN19 no es evaluable por nubes (La
 - **Imágenes:** Sentinel-1 RTC a 10 m, VV < −18 dB; por tramo, la órbita con más fechas en su período más pobre. Zona, conexión con el eje, miras, períodos, nivel ≤ mediana, modelo, umbral del 5 %, control de Margento y Holm: iguales a EN19. Mínimo: 10 fechas por período también en el control; si falta, NO_EVALUABLE.
 - **Límite:** la arena seca y lisa también se ve oscura en radar. La medida es «cauce sin vegetación ni oleaje», no agua pura; puede ocultar barras nuevas.
 - **Incertidumbre:** el remuestreo se hace por meses calendario completos, porque las fechas seguidas se parecen.
+
+## 9. Cambios técnicos antes de tener datos de radar
+
+Escritos el 2026-12-23. Las primeras descargas de Sentinel-1 y MODIS se interrumpieron por la red y no dejaron ningún valor.
+
+- **EN20:** la fracción con VV < −18 dB la calcula el servidor de Planetary Computer sobre cada polígono, con lado máximo de 2048 píxeles. El interior se divide en cuatro cuadros. Solo se piden los días con Las Flores sobre su mediana, que son los únicos que usa el contraste.
+- **EN22:** se lee a 20 m (promedio de 2 × 2 píxeles) y solo los días con nivel ≤ mediana.
+- Zonas, umbrales y modelos no cambian.

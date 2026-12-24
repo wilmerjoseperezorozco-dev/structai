@@ -1,7 +1,7 @@
 """Extrae las series de EN17, EN19, EN20, EN21 y EN22 (La Mojana). Solo extrae; el contraste está en mojana_satelite_analisis.py.
 
 Protocolo: docs/investigacion/PREREGISTRO_MOJANA_SATELITE_2026-12.md
-Uso: python mojana_satelite_extraer.py {en17|en19|en20|en21|en22} DIR
+Uso: python mojana_satelite_extraer.py {en17|en19|en20|en21|en22} DIR DIR_IDEAM
   DIR: sword.json (tramos SWORD v17b con geometría), cienagas.json (OpenStreetMap); ahí se escriben los CSV.
 """
 from __future__ import annotations
@@ -10,11 +10,12 @@ import csv
 import json
 import os
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 # Antes de importar rasterio: así la configuración vale en todos los hilos
@@ -34,6 +35,7 @@ PC = "https://planetarycomputer.microsoft.com/api"
 D = Path(sys.argv[2])
 KM = 1 / 110.6                                              # grados por km, suficiente a 8° N
 _tok: dict = {}
+_cerrojo = threading.Lock()
 
 
 def stac(col, dt, bbox, extra=None) -> list:
@@ -48,9 +50,19 @@ def stac(col, dt, bbox, extra=None) -> list:
 
 
 def firmar(col, href) -> str:
-    if col not in _tok or time.time() - _tok[col][1] > 1500:
-        _tok[col] = (json.load(urllib.request.urlopen(f"{PC}/sas/v1/token/{col}", timeout=60))["token"], time.time())
-    return f"{href}?{_tok[col][0]}"
+    """Firma pública de Planetary Computer por contenedor (la firma por colección falla con MODIS)."""
+    cuenta, cont = href.split("/")[2].split(".")[0], href.split("/")[3]
+    with _cerrojo:
+        if (cuenta, cont) not in _tok or time.time() - _tok[cuenta, cont][1] > 1200:
+            for i in range(6):
+                try:
+                    _tok[cuenta, cont] = (json.load(urllib.request.urlopen(f"{PC}/sas/v1/token/{cuenta}/{cont}", timeout=30))["token"], time.time())
+                    break
+                except Exception:  # noqa: BLE001 — red
+                    if i == 5:
+                        raise
+                    time.sleep(2 * (i + 1))
+    return f"{href}?{_tok[cuenta, cont][0]}"
 
 
 def leer(url, bbox, dec=1):
@@ -81,7 +93,9 @@ def correr(f, items, nombre, campos, hilos=20):
                 time.sleep(1 + i)
         return ult
     with ThreadPoolExecutor(hilos) as ex:
-        for r in ex.map(seguro, items):
+        for j, r in enumerate(ex.map(seguro, items), 1):
+            if j % 50 == 0:
+                print(nombre, j, len(items), f"{time.time() - t0:.0f} s", flush=True)
             if isinstance(r, Exception):
                 err += 1
             elif r:
@@ -91,6 +105,24 @@ def correr(f, items, nombre, campos, hilos=20):
         w.writerow(campos)
         w.writerows(sorted(filas))
     print(f"{nombre}: {len(items)} escenas, {len(filas)} filas, {err} errores, {time.time() - t0:.0f} s")
+
+
+def _dias(est, signo, atras) -> set:
+    """Fechas cuyo nivel (o el de `atras` días antes) está sobre (signo 1) o bajo (−1) la mediana 2015-2019."""
+    with open(Path(sys.argv[3]) / f"{est}-NV_MEDIA_D.csv", encoding="utf-8-sig") as g:
+        nv = {date.fromisoformat(r["fechaObservacion"][:10]): float(r["valorObservado"]) for r in csv.DictReader(g) if r["valorObservado"]}
+    p = np.percentile([v for k, v in nv.items() if 2015 <= k.year <= 2019], 50)
+    return {(k + timedelta(days=atras)).isoformat() for k, v in nv.items() if signo * (v - p) >= 0}
+
+
+def _orbita(its, corte) -> int:
+    c: dict = {}
+    for i in its:
+        f = i["properties"]["datetime"][:10]
+        c.setdefault(i["properties"]["sat:relative_orbit"], [set(), set()])[f >= corte].add(f)
+    orb = max(c, key=lambda o: min(len(c[o][0]), len(c[o][1])))
+    print("órbitas (antes, después):", {o: (len(a), len(b)) for o, (a, b) in c.items()}, "→", orb, flush=True)
+    return orb
 
 
 def en19() -> None:
@@ -135,46 +167,25 @@ def en20() -> None:
         partes = sorted(c.geoms, key=lambda g: g.centroid.x) if isinstance(c, MultiPolygon) else [c]
         zonas[n] = c
         zonas[n + "_occidente"] = partes[0] if len(partes) == 1 else unary_union([g for g in partes if g.centroid.x < p[0]] or [partes[0]])
-    inter = box(-75.12, 8.15, -74.72, 8.60)
-    pb = list(unary_union(list(zonas.values())).bounds)
-    its = stac("sentinel-1-rtc", "2014-10-01/2026-12-20", pb)
-    its = [i for i in its if "vv" in i["assets"]]
-    corte, cuenta = "2021-08-27", {}
-    for i in its:
-        o = i["properties"]["sat:relative_orbit"]
-        cuenta.setdefault(o, [set(), set()])[i["properties"]["datetime"][:10] >= corte].add(i["properties"]["datetime"][:10])
-    orb = max(cuenta, key=lambda o: min(len(cuenta[o][0]), len(cuenta[o][1])))
-    print("órbitas (antes, después):", {o: (len(a), len(b)) for o, (a, b) in cuenta.items()}, "→", orb)
-
-    def hacer(bbox, zs, dec):
-        def f(it):
-            r = leer(firmar("sentinel-1-rtc", it["assets"]["vv"]["href"]), bbox, dec)
-            if r is None:
-                return None
-            a, t, crs = r
-            sal = []
-            for n, g in zs.items():
-                z = dentro(g, a.shape, t, crs)
-                v = z & (a > 0)
-                if v.sum() >= 0.98 * z.sum():
-                    sal.append((it["properties"]["datetime"][:10], n, round(float((a[v] < 10 ** -1.8).mean()), 5), int(v.sum())))
-            return sal
-        return f
+    for k in range(4):                                       # el interior, en cuatro cuadros
+        x, y = -75.12 + 0.2 * (k % 2), 8.15 + 0.225 * (k // 2)
+        zonas[f"interior_{k}"] = box(x, y, x + 0.2, y + 0.225)
+    pb = list(unary_union([zonas["guaranda"], zonas["achi"]]).bounds)
+    its = [i for i in stac("sentinel-1-rtc", "2014-10-01/2026-12-20", pb) if "vv" in i["assets"]]
+    orb = _orbita(its, "2021-08-27")
     sel = [i for i in its if i["properties"]["sat:relative_orbit"] == orb]
-    correr(hacer(pb, zonas, 2), sel, "en20_pueblos", ["fecha", "zona", "frac_agua", "n"])
-    its2 = [i for i in stac("sentinel-1-rtc", "2014-10-01/2026-12-20", list(inter.bounds), {"query": {"sat:relative_orbit": {"eq": orb}}}) if "vv" in i["assets"]]
-    partes = {f"interior_{k}": box(-75.12 + .1 * (k % 4), 8.15 + .15 * (k // 4), -75.02 + .1 * (k % 4), 8.30 + .15 * (k // 4)) for k in range(12)}
+    v = {i["id"]: i for i in sel + [i for i in stac("sentinel-1-rtc", "2014-10-01/2026-12-20", [-75.12, 8.15, -74.72, 8.60], {"query": {"sat:relative_orbit": {"eq": orb}}}) if "vv" in i["assets"]]}
+    alto = _dias("0025027270", 1, 1)
+    tareas = [(i, n) for i in v.values() if i["properties"]["datetime"][:10] in alto for n, g in zonas.items() if shape(i["geometry"]).contains(g)]
 
-    def g(it):                                               # si la escena no cubre todo, se mide por teselas
-        s = hacer(list(inter.bounds), partes, 8)(it)
-        if s is not None:
-            return s
-        s = []
-        for n, z in partes.items():
-            r = hacer(list(z.bounds), {n: z}, 8)(it)
-            s += r or []
-        return s
-    correr(g, its2, "en20_interior", ["fecha", "zona", "frac_agua", "n"])
+    def f(x):
+        it, n = x
+        q = urllib.parse.urlencode({"collection": "sentinel-1-rtc", "item": it["id"], "assets": "vv", "asset_as_band": "true", "expression": f"where(vv<{10 ** -1.8:.6f},1,0)", "max_size": 2048})
+        cuerpo = json.dumps({"type": "Feature", "properties": {}, "geometry": mapping(zonas[n].simplify(0.0003))}).encode()
+        r = json.load(urllib.request.urlopen(urllib.request.Request(f"{PC}/data/v1/item/statistics?{q}", cuerpo, {"Content-Type": "application/json"}), timeout=60))
+        s = next(iter(r["properties"]["statistics"].values()))
+        return [(it["properties"]["datetime"][:10], n, round(s["mean"], 5), int(s["valid_pixels"]), round(s["valid_percent"], 1))]
+    correr(f, tareas, "en20", ["fecha", "zona", "frac_agua", "n", "valido_pct"], 12)
 
 
 def _poligono(e) -> Polygon:
@@ -242,20 +253,15 @@ def en21() -> None:
 
 def en22() -> None:
     F = {str(f["attributes"]["reach_id"]): f for f in json.loads((D / "sword.json").read_text())}
-    for nom, rid in (("varas", "61204300081"), ("achi", "61204300061"), ("margento", "61204500031")):
+    for nom, rid, est in (("varas", "61204300081", "0025027200"), ("achi", "61204300061", "0025027160"), ("margento", "61204500031", "0025027050")):
         eje = LineString(max(F[rid]["geometry"]["paths"], key=len))
         largo, zona = float(F[rid]["attributes"]["reach_len"]), eje.buffer(0.7 * KM)
         bb = list(zona.bounds)
         its = [i for i in stac("sentinel-1-rtc", "2014-10-01/2026-12-20", bb) if "vv" in i["assets"]]
-        cuenta: dict = {}
-        for i in its:
-            f = i["properties"]["datetime"][:10]
-            cuenta.setdefault(i["properties"]["sat:relative_orbit"], [set(), set()])[f >= "2021-09-01"].add(f)
-        orb = max(cuenta, key=lambda o: min(len(cuenta[o][0]), len(cuenta[o][1])))
-        print(nom, {o: (len(a), len(b)) for o, (a, b) in cuenta.items()}, "→", orb)
+        orb, bajo = _orbita(its, "2021-09-01"), _dias(est, -1, 0)
 
         def f(it):
-            r = leer(firmar("sentinel-1-rtc", it["assets"]["vv"]["href"]), bb)
+            r = leer(firmar("sentinel-1-rtc", it["assets"]["vv"]["href"]), bb, 2)
             if r is None:
                 return None
             a, t, crs = r
@@ -266,7 +272,7 @@ def en22() -> None:
             lab, _ = ndimage.label(agua, np.ones((3, 3)))
             tocan = np.unique(lab[dentro(eje.buffer(0.06 * KM), z.shape, t, crs) & agua])
             return [(it["properties"]["datetime"][:10], it["id"], round(np.isin(lab, tocan[tocan > 0]).sum() * abs(t.a * t.e) / largo, 1))]
-        correr(f, [i for i in its if i["properties"]["sat:relative_orbit"] == orb], f"en22_{nom}", ["fecha", "id", "ancho_m"])
+        correr(f, [i for i in its if i["properties"]["sat:relative_orbit"] == orb and i["properties"]["datetime"][:10] in bajo], f"en22_{nom}", ["fecha", "id", "ancho_m"], 8)
 
 
 if __name__ == "__main__":

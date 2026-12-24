@@ -91,16 +91,11 @@ def en20(rng) -> dict:
     lf, mg = nivel("0025027270"), nivel("0025027680")
     p50 = ref(lf, 50)
     datos: dict = {}
-    for n in ("en20_pueblos", "en20_interior"):
-        for r in filas(n):
+    for r in filas("en20"):
+        if float(r["valido_pct"]) >= 98:
             datos.setdefault(r["zona"], {}).setdefault(d(r["fecha"]), []).append((float(r["frac_agua"]), int(r["n"])))
-    tes = sorted(z for z in datos if z.startswith("interior_"))
-    comunes = set.intersection(*(set(datos[z]) for z in tes))
-    cubiertas = tes
-    if len(comunes) < 40:                                    # teselas que la órbita sí cubre siempre
-        mx = max(len(datos[z]) for z in tes)
-        cubiertas = [z for z in tes if len(datos[z]) >= 0.8 * mx]
-        comunes = set.intersection(*(set(datos[z]) for z in cubiertas))
+    cubiertas = sorted(z for z in datos if z.startswith("interior_"))
+    comunes = set.intersection(*(set(datos[z]) for z in cubiertas))
     datos["interior"] = {t: [(float(np.average([datos[z][t][0][0] for z in cubiertas], weights=[datos[z][t][0][1] for z in cubiertas])), 1)] for t in comunes}
     sal = {"teselas_interior": cubiertas}
     for z in ("guaranda", "guaranda_occidente", "achi", "achi_occidente", "interior"):
