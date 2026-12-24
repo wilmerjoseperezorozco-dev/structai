@@ -4,15 +4,15 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**118 hipótesis** · DVT: 75 · RVI: 43 · reglas de abstención: 38
+**120 hipótesis** · DVT: 75 · RVI: 45 · reglas de abstención: 38
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 50 |
+| CONFIRMADA | 51 |
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 7 |
 | EXPLORATORIA | 4 |
-| NO_CONCLUYENTE | 5 |
+| NO_CONCLUYENTE | 6 |
 | NO_CONFIRMADA | 36 |
 | NO_EVALUABLE | 5 |
 | VALIDACION | 3 |
@@ -81,7 +81,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-V1` | DVT | La exposición vial a terreno bajo predice viviendas dañadas fuera del Caribe | NO_CONFIRMADA | ρ = 0,00 en 14 departamentos; no mejora la focalización | — | NO_PREDECIR | [RESULTADOS_V1.md](../../scripts/satelite/RESULTADOS_V1.md) |
 | `RVI-TEORIA-E3-642` | RVI | Teoría E, prueba E3: R_piso decide el error del diafragma rígido también en plantas irregulares y núcleos reales | EN_CONTRA | 512 edificios (L, abertura, núcleo excéntrico, muros asimétricos): AUC 0,571 [0,511; 0,629]; exactitud balanceada 0,683; el cociente A.3.6.7.2(a) con modelo semirrígido tampoco (0,612) | #642 | ABSTENERSE | [RESULTADOS_TEORIA_E3.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E3.md) |
 
-## Límite documentado de un método o motor (14)
+## Límite documentado de un método o motor (16)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -97,6 +97,8 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-HE5B2-607` | RVI | Con métrica normalizada (cortante/basal, deriva/deriva máxima) el diafragma rígido equivale al semirrígido en algún dominio de sistemas con muros | EN_CONTRA | Error ≥ 5 % en 288/486 (muros, IC95 [55 %; 64 %]) y 271/486 (pórtico + muros); held-out nuevo 55 % y 50 %; ningún dominio; no sensible a malla 2×2; todo es deriva | #607 | packages/motor-analisis | [RESULTADOS_HE5B2_MUROS_607.md](../../packages/motor-analisis/validacion/RESULTADOS_HE5B2_MUROS_607.md) |
 | `RVI-TEORIA-E4-642` | RVI | Teoría E, prueba E4: R_piso en plantas irregulares (2P/3P) con al menos dos líneas de muros por dirección | NO_CONFIRMADA | 384 edificios irregulares: AUC 0,915 [0,897; 0,933], exactitud balanceada 0,815 (E4.1 cumple); ΔAUC frente a A.3.6.7.2(a) con semirrígido −0,032 [−0,053; −0,012] (E4.2 no cumple) | #642 | — | [RESULTADOS_TEORIA_E4.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E4.md) |
 | `RVI-328-LIC-M0` | RVI | motor-licuacion v1 frente a 210 casos de Cetin 2018 | NO_CONFIRMADA | Sensibilidad 0,847 con IC superior de no detectados 27 %: no cumple | #328 | — | [RESULTADOS_328_LICUACION_CETIN2018.md](../../docs/memoria_calculo/RESULTADOS_328_LICUACION_CETIN2018.md) |
+| `RVI-GEO-ARCILLAS-NC` | RVI | Costo de suponer normalmente consolidada una arcilla (2.138 registros) | CONFIRMADA | Con 50 kPa el asentamiento sale 4,5 a 8 veces mayor en la mediana; no calibra el motor | #136 | — | [RESULTADOS_ARCILLAS_2026.md](../../packages/motor-geotecnia/validacion/RESULTADOS_ARCILLAS_2026.md) |
+| `RVI-PIL-BRASIL` | RVI | motor-pilotes frente a 168 pruebas de carga de Brasil (SPT) | NO_CONCLUYENTE | Conservador en el centro (1,72), pero depende de la penetración en la capa de punta, que la base no trae | #118 | — | [RESULTADOS_BRASIL_2022.md](../../packages/motor-pilotes/validacion/RESULTADOS_BRASIL_2022.md) |
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 

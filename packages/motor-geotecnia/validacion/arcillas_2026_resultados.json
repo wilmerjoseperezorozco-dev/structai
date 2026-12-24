@@ -1,0 +1,121 @@
+{
+ "registros": 2138,
+ "sitios": 333,
+ "gs_fuera_de_rango": 125,
+ "gs_implicito": {
+  "p10": 2.667,
+  "mediana": 2.758,
+  "p90": 2.8
+ },
+ "limites_incoherentes": 506,
+ "rechazados_sigma_p_menor": 101,
+ "ocr": {
+  "p10": 1.069,
+  "mediana": 1.649,
+  "p90": 4.897
+ },
+ "clases": {
+  "H bajo la línea A": 420,
+  "H sobre la línea A": 834,
+  "L bajo la línea A": 55,
+  "L sobre la línea A": 829
+ },
+ "costo_de_suponer_nc": {
+  "Δσ=25 kPa, Cr/Cc=0.1": {
+   "p10": 1.6,
+   "mediana": 10.0,
+   "p90": 10.0,
+   "mediana_entre_sitios": 10.0,
+   "por_clase": {
+    "H bajo la línea A": 10.0,
+    "H sobre la línea A": 10.0,
+    "L bajo la línea A": 10.0,
+    "L sobre la línea A": 10.0
+   }
+  },
+  "Δσ=25 kPa, Cr/Cc=0.2": {
+   "p10": 1.5,
+   "mediana": 5.0,
+   "p90": 5.0,
+   "mediana_entre_sitios": 5.0,
+   "por_clase": {
+    "H bajo la línea A": 5.0,
+    "H sobre la línea A": 5.0,
+    "L bajo la línea A": 5.0,
+    "L sobre la línea A": 5.0
+   }
+  },
+  "Δσ=50 kPa, Cr/Cc=0.1": {
+   "p10": 1.29,
+   "mediana": 8.078,
+   "p90": 10.0,
+   "mediana_entre_sitios": 10.0,
+   "por_clase": {
+    "H bajo la línea A": 2.762,
+    "H sobre la línea A": 3.648,
+    "L bajo la línea A": 10.0,
+    "L sobre la línea A": 10.0
+   }
+  },
+  "Δσ=50 kPa, Cr/Cc=0.2": {
+   "p10": 1.25,
+   "mediana": 4.522,
+   "p90": 5.0,
+   "mediana_entre_sitios": 5.0,
+   "por_clase": {
+    "H bajo la línea A": 2.31,
+    "H sobre la línea A": 2.819,
+    "L bajo la línea A": 5.0,
+    "L sobre la línea A": 5.0
+   }
+  },
+  "Δσ=100 kPa, Cr/Cc=0.1": {
+   "p10": 1.166,
+   "mediana": 2.231,
+   "p90": 10.0,
+   "mediana_entre_sitios": 2.563,
+   "por_clase": {
+    "H bajo la línea A": 1.711,
+    "H sobre la línea A": 1.873,
+    "L bajo la línea A": 7.545,
+    "L sobre la línea A": 4.004
+   }
+  },
+  "Δσ=100 kPa, Cr/Cc=0.2": {
+   "p10": 1.145,
+   "mediana": 1.963,
+   "p90": 5.0,
+   "mediana_entre_sitios": 2.179,
+   "por_clase": {
+    "H bajo la línea A": 1.585,
+    "H sobre la línea A": 1.708,
+    "L bajo la línea A": 4.368,
+    "L sobre la línea A": 3.002
+   }
+  },
+  "Δσ=200 kPa, Cr/Cc=0.1": {
+   "p10": 1.102,
+   "mediana": 1.583,
+   "p90": 10.0,
+   "mediana_entre_sitios": 1.64,
+   "por_clase": {
+    "H bajo la línea A": 1.404,
+    "H sobre la línea A": 1.474,
+    "L bajo la línea A": 2.25,
+    "L sobre la línea A": 2.009
+   }
+  },
+  "Δσ=200 kPa, Cr/Cc=0.2": {
+   "p10": 1.09,
+   "mediana": 1.487,
+   "p90": 5.0,
+   "mediana_entre_sitios": 1.531,
+   "por_clase": {
+    "H bajo la línea A": 1.344,
+    "H sobre la línea A": 1.401,
+    "L bajo la línea A": 1.975,
+    "L sobre la línea A": 1.806
+   }
+  }
+ }
+}
