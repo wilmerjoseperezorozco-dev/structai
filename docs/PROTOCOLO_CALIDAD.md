@@ -56,6 +56,7 @@ Cada regla dice cómo se verifica. **Auto** = el CI falla si se rompe. **Revisi�
 | **R22** | **Un informe se arma desde la salida tipada del motor y se prueba leyendo su contenido.** Nada de nombres de campo copiados a mano ni valores por defecto como «—» para un dato que debería existir. El informe calcula con las entradas; no recibe resultados. La prueba extrae el texto y busca los valores. | Revisión (ejemplo: `test_memoria_1199.py` en `motor-aquai`). |
 | **R23** | **Un contrato de entrada no ignora lo que no entiende.** Todo esquema nuevo declara `extra="forbid"`: un opcional mal escrito no puede convertirse en silencio en el valor por defecto. | **Auto**: `test_compuerta_contratos.py` (0 esquemas abiertos, #1506) y `apps/web/e2e/contratos.spec.ts`, que compara lo que envía cada formulario con el contrato. |
 | **R24** | **Un experimento cerrado deja código.** Lo confirmado pasa a función pura con pruebas; lo no confirmado, solo a abstención o advertencia; y cada error de instrumento, a una guarda que lo impida repetir. | Revisión (ejemplo: `contrato_motor.curva_gasto`; pendientes en #1511). |
+| **R25** | **Lo que el motor supone, se dice.** Un número opcional nuevo sin valor por defecto declara en `supuestos_motor.json` qué valor usa el motor o qué deja de revisar si falta. | **Auto**: `test_supuestos_visibles.py` (trinquete: 282 sin declarar) comprueba que cada declaración sale en la respuesta y que, en cuatro casos, el valor declarado es el que se usa. |
 
 ## 3. Pasos por tipo de cambio
 

@@ -1,6 +1,7 @@
 /** Zapata, muro de contención y pilotes (apps/api/routers/concreto.py y pilotes.py). */
 import { supabase } from "@/lib/supabase";
 import { mensajeDeError } from "@/lib/error-api";
+import { leerConSupuestos } from "@/lib/supuestos";
 
 const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 
@@ -115,7 +116,7 @@ async function post(ruta: string, cuerpo: Record<string, unknown>): Promise<Reco
     body: JSON.stringify(cuerpo),
   });
   if (!res.ok) throw new Error(mensajeDeError(await res.json().catch(() => null), res.status));
-  return res.json();
+  return leerConSupuestos<Record<string, unknown>>(res);
 }
 
 export const disenarZapata = (c: Record<string, unknown>) => post("/concreto/zapata", c);

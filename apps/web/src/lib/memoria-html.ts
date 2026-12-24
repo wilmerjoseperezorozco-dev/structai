@@ -1,5 +1,6 @@
 import { escaparHtml } from "@/lib/escapar-html";
 import { cantidadesCompletas, type Diseno, type LineaMemoria } from "@/lib/edificio-api";
+import { fraseDe, supuestosDe } from "@/lib/supuestos";
 
 /** Memoria de cálculo del motor como documento para imprimir o guardar en PDF (#210). Todo el texto se escapa: el nombre del
  * proyecto lo escribe el usuario. */
@@ -16,6 +17,7 @@ const lineas = (ls: LineaMemoria[]) =>
 const lista = (xs: string[]) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
 
 export function memoriaHtml(nombre: string, lugar: string, d: Diseno, imagen: string | null): string {
+  const supuestos = supuestosDe(d).lista.map((s) => `${s.nombre}: ${fraseDe(s)}`);
   const { memoria: m, cantidades: q, deriva, cumple, fallas } = d.valor;
   const diseno = m.diseno.map((e) => `
     <h3>${esc(e.grupo)}: ${esc(e.seccion)}, ${e.cantidad} ${e.cantidad === 1 ? "elemento" : "elementos"}</h3>
@@ -38,6 +40,7 @@ export function memoriaHtml(nombre: string, lugar: string, d: Diseno, imagen: st
     <h2>Datos de entrada</h2>${lineas(m.datos_entrada)}<h2>Cargas</h2>${lineas(m.cargas)}<h2>Modelación</h2>${lineas(m.modelacion)}
     <h2>Diseño de los elementos</h2>${diseno}
     <h2>Lo que esta memoria no verifica</h2>${lista(m.no_verifica)}
+    ${supuestos.length ? `<h2>Datos que faltaron</h2>${lista(supuestos)}` : ""}
     ${m.advertencias.length ? `<h2>Advertencias</h2>${lista(m.advertencias)}` : ""}
     <h2>Responsable del diseño</h2><p style="margin-top:28pt">Nombre: ______________________________&emsp;Matrícula profesional: ____________________</p><p style="margin-top:18pt">Firma: ______________________________</p>
   </body></html>`;

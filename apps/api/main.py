@@ -867,7 +867,7 @@ async def _lifespan(_app: FastAPI):
 # Versión pública de la API: coincide con el tag del monorepo (docs/VERSIONES.md). Se actualiza en cada release.
 API_VERSION = "1.17.0"
 
-from entrada_estricta import sin_booleanos_como_numero  # noqa: E402
+from entrada_estricta import decir_supuestos, sin_booleanos_como_numero  # noqa: E402
 
 app = FastAPI(
     title="StructAI API",
@@ -876,7 +876,7 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
     lifespan=_lifespan,
-    dependencies=[Depends(sin_booleanos_como_numero)],  # en un solo sitio para todas las rutas (#1507)
+    dependencies=[Depends(sin_booleanos_como_numero), Depends(decir_supuestos)],  # en un solo sitio para todas las rutas (#1507, #1508)
 )
 
 # allow_origins=["*"] + allow_credentials=True es una combinación insegura
@@ -914,7 +914,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["X-StructAI-Huella"],
+    expose_headers=["X-StructAI-Huella", "X-StructAI-Supuestos"],
 )
 
 

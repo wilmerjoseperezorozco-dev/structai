@@ -50,7 +50,7 @@ Cada etapa se puede usar sola y no empieza si la anterior no pasó su criterio.
 
 | Etapa | Qué se hace | Criterio para seguir | Necesita de Wilmer |
 |---|---|---|---|
-| **C0. Contratos** | **Hecho:** los 108 formatos abiertos (#1506) y «verdadero» como número (#1507). Falta mostrar los supuestos en cada respuesta (#1508) | Fuzzing A1–A4 sin fallos: **cumplido** | — |
+| **C0. Contratos** | **Hecho:** los 108 formatos abiertos (#1506) y «verdadero» como número (#1507). Y cada respuesta dice qué supuso o no revisó el motor (#1508); quedan 282 números opcionales sin declarar | Fuzzing A1–A4 sin fallos: **cumplido** | — |
 | **C1. Catálogo y expediente** | **Hecho como librería, sin conectar** (`contrato_motor.expediente`). Lista cerrada de motores que el chat puede usar, generada desde el contrato del API; expediente con origen por dato; compuerta en medio. Sin modelo | Ningún cálculo sin origen en todos sus obligatorios | — |
 | **C2. Territorio como dato** | **Hecho como librería, sin conectar** (`territorio_expediente`). Coordenada o municipio → Aa, Av, zona, y avisos, dentro del expediente. Regla de Aa y Av en ejecución; las demás siguen en #659 | Municipios de control iguales al Apéndice A-4: **cumplido en los 1.117** | — |
 | **C3. Un cálculo desde el chat** | El modelo propone datos citando la frase; la compuerta decide; el código responde. Empieza con 5 motores | Prueba adversarial preregistrada: 0 datos inventados aceptados en 300 casos o más | 30 preguntas reales escritas sin ver el sistema |
@@ -65,7 +65,9 @@ Cada etapa se puede usar sola y no empieza si la anterior no pasó su criterio.
 
 **Reglas que el expediente ya hace cumplir:** la capacidad del suelo de una zapata no se reutiliza en un muro; un valor propuesto no reemplaza uno confirmado; cambiar un dato retira los resultados que salieron de él; una unidad distinta se rechaza, no se convierte.
 
-**Lo que aún no ve:** un opcional que el motor resuelve por dentro con un valor supuesto cuando llega vacío, como el rozamiento de la base del muro (#1508). Y no comprueba que la frase citada exista: eso es C3.
+**Lo que el motor resuelve por dentro** cuando un opcional llega vacío, como el rozamiento de la base del muro, está en `supuestos_motor.json` (#1508). El expediente lo trata como los demás supuestos: no calcula hasta que el ingeniero lo acepta por su nombre.
+
+**Lo que aún no ve:** si la frase citada existe. Eso es C3.
 
 ## 4. Orden de las cadenas
 

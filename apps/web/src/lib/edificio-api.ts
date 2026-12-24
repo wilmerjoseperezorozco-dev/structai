@@ -5,6 +5,7 @@
 import plantillas from "@/data/plantillas_edificio.json";
 import { supabase } from "@/lib/supabase";
 import { mensajeDeError } from "@/lib/error-api";
+import { leerConSupuestos } from "@/lib/supuestos";
 import type { Comprobacion, ModeloEdificio, Nivel } from "@/components/portada/edificio";
 
 const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
@@ -82,7 +83,7 @@ async function post<T>(ruta: string, cuerpo: unknown): Promise<T> {
     const err = await res.json().catch(() => null);
     throw new Error(mensajeDeError(err, res.status));
   }
-  return res.json() as Promise<T>;
+  return leerConSupuestos<T>(res);
 }
 
 export function solicitudDe(p: Proyecto) {

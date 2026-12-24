@@ -5,8 +5,10 @@ import { Fragment, useMemo, useRef, useState } from "react";
 import { Loader2, Save, Check, ChevronDown, ChevronUp } from "lucide-react";
 import clsx from "clsx";
 import ResultView from "@/components/aquai/ResultView";
+import SupuestosDelMotor from "@/components/SupuestosDelMotor";
 import VistaInforme from "@/components/VistaInforme";
 import type { Informe } from "@/lib/informe";
+import { fraseDe, supuestosDe } from "@/lib/supuestos";
 import { supabase } from "@/lib/supabase";
 
 // Panel común de los dominios con formulario por módulo (AquAI, GeoPot, Vías, Gerencia). Antes eran cuatro copias.
@@ -97,6 +99,14 @@ function datosVisibles(mod: ModuloSpec, raw: Record<string, string>): { etiqueta
   return mod.fields
     .filter((f) => campoVisible(f, raw) && (raw[f.key] ?? "").trim() !== "")
     .map((f) => ({ etiqueta: f.label, valor: f.options?.find((o) => o.value === raw[f.key])?.label ?? raw[f.key].replace(".", f.type === "number" ? "," : ".") }));
+}
+
+/** Lo mismo que avisa la pantalla, para que la memoria impresa también lo diga. */
+function datosSupuestos(mod: ModuloSpec, datos: Record<string, unknown>): { etiqueta: string; valor: string }[] {
+  return supuestosDe(datos).lista.map((s) => ({
+    etiqueta: mod.fields.find((f) => f.key === s.campo)?.label ?? s.nombre,
+    valor: `Sin dato: ${fraseDe(s)}`,
+  }));
 }
 
 const ENTRADA =
@@ -255,7 +265,7 @@ export default function PanelModulos({
         nombre_proyecto: nombreProyecto || `${prefijoNombre} · ${modulo.label}`,
         entradas: resultado.entradas,
         resultados: resultado.datos,
-        notas: { modulo: modulo.id, ...(modulo.informe ? { datos: resultado.visibles } : {}) },
+        notas: { modulo: modulo.id, supuestos: supuestosDe(resultado.datos).lista, ...(modulo.informe ? { datos: resultado.visibles } : {}) },
         ...(columnasExtra ? columnasExtra(resultado.datos) : {}),
       });
       if (insertError) throw new Error(insertError.message);
@@ -354,8 +364,9 @@ export default function PanelModulos({
               Si lo guardas, se guardan los datos con que se calculó.
             </p>
           )}
+          <SupuestosDelMotor datos={resultadoVisible.datos} nombres={Object.fromEntries(active.fields.map((f) => [f.key, f.label]))} />
           {active.informe ? (
-            <VistaInforme informe={active.informe(resultadoVisible.datos, resultadoVisible.entradas)} titulo={active.label} proyecto={nombreProyecto || `${prefijoNombre} · ${active.label}`} datos={resultadoVisible.visibles} />
+            <VistaInforme informe={active.informe(resultadoVisible.datos, resultadoVisible.entradas)} titulo={active.label} proyecto={nombreProyecto || `${prefijoNombre} · ${active.label}`} datos={[...resultadoVisible.visibles, ...datosSupuestos(active, resultadoVisible.datos)]} />
           ) : (
             <ResultView data={resultadoVisible.datos} />
           )}

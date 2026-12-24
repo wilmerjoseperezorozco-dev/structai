@@ -114,3 +114,29 @@ test("la memoria lleva datos, dibujo y firma, y escapa el nombre del proyecto", 
   for (const t of ["Zapata de 2,20", "Capacidad admisible (kPa)", "Punzonamiento", "Matrícula profesional", "<svg"]) expect(html).toContain(t);
   expect(html).not.toContain("<b>Casa</b>");
 });
+
+test("lo que el motor supuso o no revisó se ve antes del resultado y va en la memoria", async ({ page, backend }) => {
+  const c = CASOS.muro;
+  const lista = [
+    { campo: "mu_base", nombre: "Rozamiento de la base", tipo: "supone", texto: "un rozamiento igual a tan(2φ/3) (HIPÓTESIS)" },
+    { campo: "otro", nombre: "Otro dato", tipo: "no_revisa", texto: "el giro" },
+    { campo: "fy_mpa", nombre: "fy_mpa", tipo: "por_defecto", texto: "420.0" },
+  ];
+  let conCabecera = true;
+  const ascii = JSON.stringify({ lista, omitidos: 2 }).replace(/[^\x20-\x7e]/g, (x) => "\\u" + x.charCodeAt(0).toString(16).padStart(4, "0"));
+  backend.ruta(`POST ${c.ruta}`, () => ({ json: c.respuesta, ...(conCabecera && { headers: { "X-StructAI-Supuestos": ascii } }) }));
+  await abrir(page, "Muro de contención");
+  await page.getByRole("button", { name: "Llenar con un ejemplo" }).click();
+  await calcular(page);
+  const aviso = page.getByRole("region", { name: "Datos que faltaron" });
+  await expect(aviso).toContainText("se supuso un rozamiento igual a tan(2φ/3) (HIPÓTESIS).");
+  await expect(aviso).toContainText("no se revisó el giro.");
+  await expect(aviso).toContainText("Valores por defecto que se usaron (1)");
+  await expect(aviso).toContainText("Hay 2 más que no se muestran.");
+  await page.getByRole("button", { name: "Imprimir memoria" }).click();
+  await expect(page.locator("#memoria-imprimir")).toHaveAttribute("srcdoc", /Rozamiento de la base[\s\S]*Sin dato: se supuso un rozamiento/);
+  conCabecera = false;
+  await calcular(page);
+  await expect(page.getByText(/^Muro con base de/)).toBeVisible();
+  await expect(aviso).toHaveCount(0);
+});

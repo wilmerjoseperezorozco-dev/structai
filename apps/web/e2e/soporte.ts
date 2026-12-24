@@ -57,7 +57,8 @@ export async function iniciarSesionFalsa(page: Page) {
   ]);
 }
 
-export type Manejador = (req: Request) => { status?: number; json: unknown } | Promise<{ status?: number; json: unknown }>;
+type Respuesta = { status?: number; json: unknown; headers?: Record<string, string> };
+export type Manejador = (req: Request) => Respuesta | Promise<Respuesta>;
 
 interface Backend {
   /** Responde POST /consultar con lo que devuelva `fn`. */
@@ -99,7 +100,9 @@ export const test = base.extend<{ backend: Backend }>({
         const fn = rutas.get(clave);
         if (!fn) return route.fulfill({ status: 404, json: { detail: `Sin fixture para ${clave}` } });
         const r = await fn(req);
-        return route.fulfill({ status: r.status ?? 200, json: r.json });
+        // El backend está en otro origen: sin exponerla, el navegador oculta la cabecera, como en producción.
+        const cors = r.headers && { "access-control-allow-origin": new URL(page.url()).origin, "access-control-allow-credentials": "true", "access-control-expose-headers": Object.keys(r.headers).join(", ") };
+        return route.fulfill({ status: r.status ?? 200, json: r.json, ...(cors && { headers: { ...r.headers, ...cors } }) });
       }
       backend.bloqueadas.push(url.origin);
       return route.abort("blockedbyclient");
