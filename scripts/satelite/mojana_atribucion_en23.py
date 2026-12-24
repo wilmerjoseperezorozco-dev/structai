@@ -10,9 +10,9 @@ import json
 import math
 import os
 import sys
+import time
 import urllib.parse
 from calendar import monthrange
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
@@ -27,24 +27,36 @@ B, SEMILLA = 4000, 20261224
 
 
 def extraer() -> None:
-    os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="5", GDAL_HTTP_RETRY_DELAY="2")
+    os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="0")
     import rasterio
     from rasterio.windows import from_bounds
 
-    def mes(am):
-        try:
-            with rasterio.open(CHIRPS.format(a=am[0], m=am[1])) as r:
-                f = [r.read(1, window=from_bounds(*b, r.transform).round_offsets().round_lengths()) for b in ZONAS.values()]
-        except rasterio.errors.RasterioIOError as e:
-            return (*am, "", "", str(e)[:60])
-        return (*am, *(round(float(z[z >= 0].mean()), 2) for z in f), "")
-    with ThreadPoolExecutor(8) as ex:
-        F = list(ex.map(mes, [(a, m) for a in range(2014, 2027) for m in range(1, 13) if (a, m) <= (2026, 12)]))
-    print("meses sin dato:", [f for f in F if f[4]])
-    with open(S / "en23_lluvia.csv", "w", newline="") as g:
-        w = csv.writer(g)
-        w.writerow(["ano", "mes", *ZONAS])
-        w.writerows(f[:4] for f in F if not f[4])
+    sal = S / "en23_lluvia.csv"                               # reanudable: una conexión y pausas, el servidor limita el ritmo
+    F = {}
+    if sal.exists():
+        with open(sal, encoding="utf-8") as g:
+            F = {(int(r["ano"]), int(r["mes"])): (r["mojana"], r["san_jorge"]) for r in csv.DictReader(g)}
+    falta = [(a, m) for a in range(2014, 2027) for m in range(1, 13) if (a, m) not in F]
+    sin = []
+    for a, m in falta:
+        for i in range(6):
+            try:
+                with rasterio.open(CHIRPS.format(a=a, m=m)) as r:
+                    F[a, m] = tuple(round(float(z[z >= 0].mean()), 2) for z in (r.read(1, window=from_bounds(*b, r.transform).round_offsets().round_lengths()) for b in ZONAS.values()))
+                break
+            except rasterio.errors.RasterioIOError as e:
+                if "404" in str(e):
+                    sin.append((a, m))
+                    break
+                time.sleep(30 * (i + 1))
+        else:
+            raise RuntimeError(f"lluvia {a}-{m}: el servidor no respondió")
+        with open(sal, "w", newline="") as g:
+            w = csv.writer(g)
+            w.writerow(["ano", "mes", *ZONAS])
+            w.writerows((*k, *F[k]) for k in sorted(F))
+        time.sleep(1)
+    print("meses sin publicar:", sin, flush=True)
     # Ayapel, con las mismas funciones de EN20
     sys.argv = ["x", "en23", str(S), str(I)]
     sys.path.insert(0, str(Path(__file__).parent))

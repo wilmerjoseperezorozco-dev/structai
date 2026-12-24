@@ -1,26 +1,42 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-23",
- "total": 106,
+ "total": 108,
  "confirmadas": 47,
  "adversas": 37,
  "por_veredicto": {
   "CONFIRMADA": 47,
   "NO_CONFIRMADA": 30,
-  "DESCRIPTIVA": 7,
+  "DESCRIPTIVA": 8,
   "EN_CONTRA": 7,
+  "NO_CONCLUYENTE": 5,
   "EXPLORATORIA": 4,
-  "NO_CONCLUYENTE": 4,
   "NO_EVALUABLE": 4,
   "VALIDACION": 3
  },
  "ultimas": [
+  {
+   "id": "DVT-EN23-1488",
+   "titulo": "El agua de más en el interior de La Mojana persiste al descontar la lluvia y el nivel del San Jorge",
+   "veredicto": "NO_CONCLUYENTE",
+   "dominio": "hidrologia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
+  },
   {
    "id": "DVT-EN22-1488",
    "titulo": "A igual nivel, el Cauca cambió de ancho después de 2021 (radar)",
    "veredicto": "NO_CONFIRMADA",
    "dominio": "hidrologia",
    "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
+  },
+  {
+   "id": "DVT-EN21-1488",
+   "titulo": "Perfil SWOT: desnivel del agua entre el Cauca y el San Jorge desde 2023",
+   "veredicto": "DESCRIPTIVA",
+   "dominio": "hidrologia",
+   "adversa": false,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
   },
   {
@@ -46,22 +62,6 @@
    "dominio": "hidrologia",
    "adversa": true,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1491"
-  },
-  {
-   "id": "DVT-EN13-1488",
-   "titulo": "Con el río alto, el boquete de Caregato mantiene el nivel al menos 0,10 m más bajo en Las Varas y Achí",
-   "veredicto": "NO_CONCLUYENTE",
-   "dominio": "hidrologia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
-  },
-  {
-   "id": "DVT-EN12-1488",
-   "titulo": "El sedimento que llega a Las Varas cayó más que el agua después de la rotura de Caregato",
-   "veredicto": "NO_EVALUABLE",
-   "dominio": "hidrologia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1488"
   }
  ]
 }
