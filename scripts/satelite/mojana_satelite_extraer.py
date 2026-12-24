@@ -39,9 +39,16 @@ _cerrojo = threading.Lock()
 
 
 def stac(col, dt, bbox, extra=None) -> list:
-    b, n = {"collections": [col], "bbox": bbox, "datetime": dt, "limit": 500, **(extra or {})}, []
+    b, n = {"collections": [col], "bbox": bbox, "datetime": dt, "limit": 200, **(extra or {})}, []
     while True:
-        r = json.load(urllib.request.urlopen(urllib.request.Request(PC + "/stac/v1/search", json.dumps(b).encode(), {"Content-Type": "application/json"}), timeout=90))
+        for i in range(7):
+            try:
+                r = json.load(urllib.request.urlopen(urllib.request.Request(PC + "/stac/v1/search", json.dumps(b).encode(), {"Content-Type": "application/json"}), timeout=60))
+                break
+            except Exception:  # noqa: BLE001 — red
+                if i == 6:
+                    raise
+                time.sleep(3 * (i + 1))
         n += r["features"]
         sig = [x for x in r.get("links", []) if x["rel"] == "next"]
         if not sig:
@@ -81,16 +88,16 @@ def dentro(geom, sh, t, crs) -> np.ndarray:
     return ~geometry_mask([transform_geom("EPSG:4326", crs, mapping(geom))], sh, t)
 
 
-def correr(f, items, nombre, campos, hilos=20):
+def correr(f, items, nombre, campos, hilos=10):
     t0, filas, err = time.time(), [], 0
 
     def seguro(x):
-        for i in range(3):
+        for i in range(5):
             try:
                 return f(x)
             except Exception as e:  # noqa: BLE001 — red: se reintenta y se cuenta
                 ult = e
-                time.sleep(1 + i)
+                time.sleep(2 * (i + 1))
         return ult
     with ThreadPoolExecutor(hilos) as ex:
         for j, r in enumerate(ex.map(seguro, items), 1):
@@ -98,6 +105,8 @@ def correr(f, items, nombre, campos, hilos=20):
                 print(nombre, j, len(items), f"{time.time() - t0:.0f} s", flush=True)
             if isinstance(r, Exception):
                 err += 1
+                if err == 1:
+                    print(nombre, "primer error:", type(r).__name__, str(r)[:160], flush=True)
             elif r:
                 filas += r
     with open(D / f"{nombre}.csv", "w", newline="", encoding="utf-8") as g:
@@ -185,7 +194,7 @@ def en20() -> None:
         r = json.load(urllib.request.urlopen(urllib.request.Request(f"{PC}/data/v1/item/statistics?{q}", cuerpo, {"Content-Type": "application/json"}), timeout=60))
         s = next(iter(r["properties"]["statistics"].values()))
         return [(it["properties"]["datetime"][:10], n, round(s["mean"], 5), int(s["valid_pixels"]), round(s["valid_percent"], 1))]
-    correr(f, tareas, "en20", ["fecha", "zona", "frac_agua", "n", "valido_pct"], 12)
+    correr(f, tareas, "en20", ["fecha", "zona", "frac_agua", "n", "valido_pct"], 10)
 
 
 def _poligono(e) -> Polygon:

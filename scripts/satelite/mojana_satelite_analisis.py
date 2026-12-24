@@ -91,10 +91,14 @@ def en20(rng) -> dict:
     lf, mg = nivel("0025027270"), nivel("0025027680")
     p50 = ref(lf, 50)
     datos: dict = {}
-    for r in filas("en20"):
-        if float(r["valido_pct"]) >= 98:
+    F = filas("en20")                                        # valido_pct es sobre el rectángulo: la cobertura se mide contra la mediana de la zona
+    tipico = {z: np.median([int(r["n"]) for r in F if r["zona"] == z]) for z in {r["zona"] for r in F}}
+    for r in F:
+        if int(r["n"]) >= 0.98 * tipico[r["zona"]]:
             datos.setdefault(r["zona"], {}).setdefault(d(r["fecha"]), []).append((float(r["frac_agua"]), int(r["n"])))
-    cubiertas = sorted(z for z in datos if z.startswith("interior_"))
+    tes = [z for z in sorted(datos) if z.startswith("interior_")]
+    mx = max(len(datos[z]) for z in tes)
+    cubiertas = [z for z in tes if len(datos[z]) >= 0.8 * mx]     # los cuadros que la órbita cubre siempre
     comunes = set.intersection(*(set(datos[z]) for z in cubiertas))
     datos["interior"] = {t: [(float(np.average([datos[z][t][0][0] for z in cubiertas], weights=[datos[z][t][0][1] for z in cubiertas])), 1)] for t in comunes}
     sal = {"teselas_interior": cubiertas}
@@ -104,6 +108,9 @@ def en20(rng) -> dict:
         y = np.array([np.mean([v[0] for v in datos[z][k]]) for k in t]) * 100
         de = t >= INI_DESPUES
         u = x >= p50
+        if min((u & de).sum(), (u & ~de).sum()) < 5:
+            sal[z] = {"n_antes": int((u & ~de).sum()), "n_despues": int((u & de).sum())}
+            continue
         lo, hi = max(x[u & de].min(), x[u & ~de].min()), min(x[u & de].max(), x[u & ~de].max())
         u &= (x >= lo) & (x <= hi)
         q = x[u] - x[u].mean()
