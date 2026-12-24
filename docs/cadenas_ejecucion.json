@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1096,
- "funciones": 5485,
+ "modulos": 1098,
+ "funciones": 5496,
  "resolucion": {
-  "externo": 1501,
+  "externo": 1502,
   "import": 547,
   "local": 849,
   "por_nombre": 201
@@ -40698,6 +40698,31 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/exportar_cuencas_156.py:41",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/mojana_post2021.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/mojana_post2021.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/mojana_post2021.py:188",
      "norma": false
     }
    ]

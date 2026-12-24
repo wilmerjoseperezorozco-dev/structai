@@ -4,7 +4,7 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**99 hipótesis** · DVT: 59 · RVI: 40 · reglas de abstención: 31
+**102 hipótesis** · DVT: 62 · RVI: 40 · reglas de abstención: 31
 
 | Veredicto | n |
 |---|---:|
@@ -12,9 +12,9 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | DESCRIPTIVA | 7 |
 | EN_CONTRA | 7 |
 | EXPLORATORIA | 3 |
-| NO_CONCLUYENTE | 3 |
+| NO_CONCLUYENTE | 4 |
 | NO_CONFIRMADA | 28 |
-| NO_EVALUABLE | 1 |
+| NO_EVALUABLE | 3 |
 | VALIDACION | 3 |
 
 ## Ya es parte de un motor (20)
@@ -139,11 +139,14 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-292W-VIENTO` | RVI | El viento B.6 no cambia el refuerzo de pórticos de zona baja con losa | CONFIRMADA | 0/86, IC95 [0; 4,3 %] | #292 | — | [RESULTADOS_292W_VIENTO_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292W_VIENTO_ZONA_BAJA.md) |
 | `RVI-CURADURIA-213` | RVI | Cuántas etiquetas hacen falta para clasificar fisuras | CONFIRMADA | Con 400 etiquetas, típicos 0,767 frente a azar 0,747: la curaduría aporta poco | #213 | — | [RESULTADO_CURADURIA.md](../../docs/forense/RESULTADO_CURADURIA.md) |
 
-## Abierta: falta evaluarla (2)
+## Abierta: falta evaluarla (5)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-F1-FILO` | DVT | Cribado hidroeléctrico a filo de agua | DESCRIPTIVA | 256 cuencas, 68 % con tramo candidato; sin validación externa | #152 | — | [RESULTADOS_F1_FILO_DE_AGUA.md](../../scripts/hidro/RESULTADOS_F1_FILO_DE_AGUA.md) |
+| `DVT-EN11-1488` | DVT | El lecho del Cauca subió aguas abajo de Caregato: para el mismo caudal, el nivel en Las Varas es al menos 0,25 m mayor | NO_EVALUABLE | El 100 % de los caudales de Las Varas posteriores a 2021 usa la curva anterior a la rotura | #1488 | — | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
+| `DVT-EN12-1488` | DVT | El sedimento que llega a Las Varas cayó más que el agua después de la rotura de Caregato | NO_EVALUABLE | El transporte publicado se explica en más de 99,9 % por el caudal: no es una medición independiente | #1488 | — | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
+| `DVT-EN13-1488` | DVT | Con el río alto, el boquete de Caregato mantiene el nivel al menos 0,10 m más bajo en Las Varas y Achí | NO_CONCLUYENTE | Las Varas 1,96 m [1,31; 2,44] y Achí 1,35 m [1,16; 1,73]; Achí falla el control previo (−0,14 m, límite 0,10) | #1488 | — | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
 | `DVT-LIT-CAUDAL` | DVT | Ecuaciones de caudal máximo de la literatura | NO_EVALUABLE | Ninguna evaluable (acceso al texto y rango de validez) | #154 | — | [RESULTADOS_LITERATURA_CAUDALES.md](../../scripts/hidro/RESULTADOS_LITERATURA_CAUDALES.md) |
 
 ## Reglas de abstención

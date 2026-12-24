@@ -17,9 +17,9 @@ Fecha: 2026-12-23. Ciclo DVT. Ideas de Wilmer Pérez, reformuladas para poder fa
 
 | Id | Enunciado comprobable | Se rechaza si | Datos | Estado |
 |---|---|---|---|---|
-| **EN11** | Para el mismo caudal, el nivel en Las Varas (aguas abajo) subió ≥ 0,25 m después de agosto de 2021, más que en Las Flores (aguas arriba) | Ver §3 | IDEAM diario | **Se evalúa ya** |
-| **EN12** | El sedimento que llega a Las Varas cayó ≥ 10 % más que el agua | Ver §3 | IDEAM mensual | **Se evalúa ya** |
-| **EN13** | Con el río alto, el boquete mantiene el nivel ≥ 0,10 m más bajo en Las Varas y en Achí de lo que tendría con el dique cerrado | Ver §3 | IDEAM diario | **Se evalúa ya** |
+| **EN11** | Para el mismo caudal, el nivel en Las Varas (aguas abajo) subió ≥ 0,25 m después de agosto de 2021, más que en Las Flores (aguas arriba) | Ver §3 | IDEAM diario | Evaluada: [no evaluable](RESULTADOS_MOJANA_POST2021.md) |
+| **EN12** | El sedimento que llega a Las Varas cayó ≥ 10 % más que el agua | Ver §3 | IDEAM mensual | Evaluada: [no evaluable](RESULTADOS_MOJANA_POST2021.md) |
+| **EN13** | Con el río alto, el boquete mantiene el nivel ≥ 0,10 m más bajo en Las Varas y en Achí de lo que tendría con el dique cerrado | Ver §3 | IDEAM diario | Evaluada: [no concluyente](RESULTADOS_MOJANA_POST2021.md) |
 | **EN14** | Las roturas entre Colorado y Las Brisas ocurren sin que el agua pase sobre la corona, y se concentran donde el dique cruza paleocauces arenosos | La mayoría ocurre con agua sobre la corona, o los cruces no superan a la curva externa del meandro | Fecha y sitio de cada rotura, cota de corona, sondeos | Faltan cotas y sondeos |
 | **EN15** | Al sumar cultivos, pesca y ciénagas, el dique retirado con compuertas (5) supera a prolongar hasta Pinillos (3) en ≥ 90 % de los escenarios | Gana en < 90 % | Valores por hectárea, área afectada y costo de obras | Faltan los valores; umbral en §4 |
 | **EN16** | Las vías y los jarillones informales explican más saltos de la mancha de agua que el dique oficial | Su efecto por km es menor o igual | Sentinel-1, relieve, inventario de vías | Falta el inventario |
