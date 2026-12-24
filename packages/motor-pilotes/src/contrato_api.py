@@ -29,7 +29,7 @@ from .axial import ZONA_PUNTA_DIAMETROS as _ZONA_PUNTA_DIAMETROS  # noqa: E402  
 
 class EstratoEntrada(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    espesor_m: MagnitudFinita = Field(..., gt=0)
+    espesor_m: MagnitudFinita = Field(..., le=500, gt=0)
     gamma_kn_m3: MagnitudFinita = Field(..., gt=0, le=30)
     gamma_sat_kn_m3: Optional[MagnitudFinita] = Field(default=None, gt=0, le=30)
     comportamiento: Literal["drenado", "no_drenado", "granular_spt"]
@@ -66,7 +66,7 @@ class SolicitudPilotes(BaseModel):
     tipo: Literal["hincado", "excavado"]
     filas: EnteroEstricto = Field(..., ge=1, le=10)
     columnas: EnteroEstricto = Field(..., ge=1, le=10)
-    separacion_m: Optional[MagnitudFinita] = Field(..., gt=0, description="Entre ejes; null solo para un pilote")
+    separacion_m: Optional[MagnitudFinita] = Field(..., le=100, gt=0, description="Entre ejes; null solo para un pilote")
     combinacion: Literal["cm_cv_normal", "cm_cv_maxima", "cm_cv_sismo"]
     eficiencia_grupo: Literal["converse_labarre", "ninguna"] = Field(
         ..., description="Reducción por eficiencia (H.4.4.1 b-3, «posible»): la decide el ingeniero")
@@ -182,12 +182,12 @@ LIMITES_ASENT_TOTAL_MM = {"aislada": 300.0, "medianera": 150.0}
 class EstratoCompresible(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     z_tope_m: MagnitudFinita = Field(..., ge=0, description="Profundidad del tope bajo la zapata equivalente")
-    espesor_m: MagnitudFinita = Field(..., gt=0)
+    espesor_m: MagnitudFinita = Field(..., le=500, gt=0)
     sigma0_kpa: MagnitudFinita = Field(..., gt=0, description="Esfuerzo efectivo vertical inicial en el punto medio")
-    sigma_p_kpa: MagnitudFinita = Field(..., gt=0, description="Presión de preconsolidación (= σ'0 si es normalmente consolidada)")
-    cc: MagnitudFinita = Field(..., gt=0)
-    cr: MagnitudFinita = Field(..., ge=0)
-    e0: MagnitudFinita = Field(..., gt=0)
+    sigma_p_kpa: MagnitudFinita = Field(..., le=20_000, gt=0, description="Presión de preconsolidación (= σ'0 si es normalmente consolidada)")
+    cc: MagnitudFinita = Field(..., le=20, gt=0)
+    cr: MagnitudFinita = Field(..., le=5, ge=0)
+    e0: MagnitudFinita = Field(..., le=25, gt=0)
 
 
 class SolicitudAsentamientoPilotes(BaseModel):
@@ -199,7 +199,7 @@ class SolicitudAsentamientoPilotes(BaseModel):
     ep_mpa: MagnitudFinita = Field(..., gt=0, le=250000, description="Módulo de elasticidad del pilote (sin valor por defecto)")
     filas: EnteroEstricto = Field(..., ge=1, le=10)
     columnas: EnteroEstricto = Field(..., ge=1, le=10)
-    separacion_m: Optional[MagnitudFinita] = Field(..., gt=0, description="Entre ejes; null solo para un pilote")
+    separacion_m: Optional[MagnitudFinita] = Field(..., le=100, gt=0, description="Entre ejes; null solo para un pilote")
     db_m: MagnitudFinita = Field(..., gt=0, description="Empotramiento en la capa que da el soporte (Fig. 10.7.2.3.1-1)")
     caso_zapata_equivalente: CasoZapata
     suelo_bajo_zapata: Literal["cohesivo", "granular_spt"]

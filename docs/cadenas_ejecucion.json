@@ -4856,7 +4856,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "packages/orquestador/src/contrato_api.py:146",
+     "linea": "packages/orquestador/src/contrato_api.py:148",
      "norma": true
     },
     {
@@ -4866,7 +4866,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "packages/orquestador/src/contrato_api.py:151",
+     "linea": "packages/orquestador/src/contrato_api.py:153",
      "norma": true
     }
    ]

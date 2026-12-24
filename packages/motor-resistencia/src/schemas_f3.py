@@ -168,7 +168,7 @@ class ResultadoPandeo(ResultadoMotor):
 class TramoEje(_Entrada):
     seccion: Annotated[Union[CircularMaciza, CircularHueca, RectangularMaciza], Field(discriminator="tipo")]
     longitud_m: Positivo
-    g_mpa: Positivo
+    g_mpa: Positivo = Field(..., le=600_000, allow_inf_nan=False)
     tau_fluencia_mpa: Optional[Positivo] = None
 
 

@@ -174,7 +174,7 @@ class HazenWilliamsRequest(EntradaSinBooleanos):
                     "fabricante). Hazen-Williams usa el diámetro interior; sin él el cálculo con el nominal es "
                     "PRELIMINAR (#721). Requiere diametro_mm y no puede superarlo."
     )
-    cota_inicio_m: float    = Field(default=0.0, allow_inf_nan=False, description="Cota piezométrica aguas arriba (m)")
+    cota_inicio_m: float    = Field(default=0.0, ge=-500, le=9000, allow_inf_nan=False, description="Cota piezométrica aguas arriba (m)")
     # #842: la presión es carga piezométrica − cota del punto; sin la cota del nodo no se calcula presión
     cota_nodo_salida_m: Optional[float] = Field(
         None, allow_inf_nan=False,
@@ -300,8 +300,8 @@ class HidrologiaRequest(EntradaSinBooleanos):
 class VerificacionRes0330Request(EntradaSinBooleanos):
     """Verificación independiente de requisitos de la Res. 0330/2017. Solo se evalúa lo que se informe."""
     model_config = ConfigDict(allow_inf_nan=False)
-    desnivel_caida_m: Optional[float] = Field(None, ge=0, description="Diferencia de cotas batea en una estructura de conexión (Art. 155).")
-    diametro_entrada_mm: Optional[float] = Field(None, gt=0, description="Diámetro interno real de la tubería de entrada (Tabla 20).")
+    desnivel_caida_m: Optional[float] = Field(None, le=200, ge=0, description="Diferencia de cotas batea en una estructura de conexión (Art. 155).")
+    diametro_entrada_mm: Optional[float] = Field(None, le=15_000, gt=0, description="Diámetro interno real de la tubería de entrada (Tabla 20).")
     reduccion_pico_suds_pct: Optional[float] = Field(None, ge=0, le=100, description="Reducción del caudal pico lograda con SUDS (Art. 153).")
     suds_viable: Optional[bool] = Field(None, description="Resultado documentado de la evaluación de viabilidad de SUDS.")
 

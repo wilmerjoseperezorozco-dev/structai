@@ -54,7 +54,7 @@ class ManningRequest(EntradaSinBooleanos):
                      "un valor mayor queda advertido en la salida, no se acepta en silencio (#1022)")
     )
     pendiente_terreno_m_m: Optional[float] = Field(
-        None, ge=0, strict=True, allow_inf_nan=False,
+        None, le=5, ge=0, strict=True, allow_inf_nan=False,
         description="Pendiente del terreno (m/m). Si supera 0.30, la Res. 0330/2017 Art. 142 permite velocidades > 5 m/s con disipación de energía."
     )
 
@@ -86,16 +86,16 @@ class ManningResponse(BaseModel):
 class ArieteRequest(EntradaSinBooleanos):
     model_config = ConfigDict(allow_inf_nan=False)
     caudal_ls: float            = Field(..., gt=0, description="Caudal circulante (L/s)")
-    diametro_interno_mm: float  = Field(..., gt=0, description="Diámetro interno de la tubería (mm)")
-    longitud_m: float           = Field(..., gt=0, description="Longitud de la línea (m)")
+    diametro_interno_mm: float  = Field(..., le=15_000, gt=0, description="Diámetro interno de la tubería (mm)")
+    longitud_m: float           = Field(..., le=500_000, gt=0, description="Longitud de la línea (m)")
     velocidad_cierre_s: float   = Field(
         ..., gt=0,
         description="Tiempo de cierre de la válvula o paro de bomba (s)"
     )
     material: MaterialTuberia   = MaterialTuberia.PVC
-    espesor_pared_mm: float     = Field(..., gt=0, description="Espesor de pared de la tubería (mm)")
+    espesor_pared_mm: float     = Field(..., le=1000, gt=0, description="Espesor de pared de la tubería (mm)")
     presion_estatica_m: float   = Field(
-        ..., gt=0,
+        ..., le=3000, gt=0,
         description="Presión estática de trabajo (m.c.a.) — necesaria para verificar clase de tubería"
     )
     temperatura_agua_c: float   = Field(default=20.0, ge=0, le=40.0)
@@ -140,8 +140,8 @@ class BombeoRequest(EntradaSinBooleanos):
     altura_geometrica_m: float  = Field(..., description="Hg — diferencia de cotas succión-descarga (m)")
     longitud_succion_m: float   = Field(default=10.0, ge=0, description="Longitud línea de succión (m)")
     longitud_descarga_m: float  = Field(..., gt=0, description="Longitud línea de impulsión (m)")
-    diametro_succion_mm: float  = Field(..., gt=0, description="Diámetro interno tubería succión (mm)")
-    diametro_descarga_mm: float = Field(..., gt=0, description="Diámetro interno tubería impulsión (mm)")
+    diametro_succion_mm: float  = Field(..., le=15_000, gt=0, description="Diámetro interno tubería succión (mm)")
+    diametro_descarga_mm: float = Field(..., le=15_000, gt=0, description="Diámetro interno tubería impulsión (mm)")
     material_succion: MaterialTuberia  = MaterialTuberia.HDPE
     material_descarga: MaterialTuberia = MaterialTuberia.HDPE
     n_accesorios_codos: int     = Field(default=2, ge=0, description="Codos de 90° en la impulsión (K = 0,9 c/u)")

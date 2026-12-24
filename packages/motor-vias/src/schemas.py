@@ -38,8 +38,8 @@ class DisenoGeometricoRequest(BaseModel):
     velocidad_diseno: float = Field(..., description="km/h, múltiplo de 10 entre 30 y 120")
     topografia: TopografiaGeometrico
     volumen_transito: int = Field(..., description="TPD")
-    radio_curva: Optional[float] = Field(None, gt=0, description="metros")
-    pendiente_longitudinal: Optional[float] = Field(None, description="%")
+    radio_curva: Optional[float] = Field(None, le=50_000, gt=0, description="metros")
+    pendiente_longitudinal: Optional[float] = Field(None, ge=-100, le=100, description="%")
     peralte: Optional[float] = Field(None, ge=0, description="%; máximo 8 en primarias y secundarias y 6 en terciarias")
     ancho_carril: Optional[float] = Field(None, gt=0, description="metros")
     bombeo: Optional[float] = Field(None, ge=0, description="%")
@@ -70,7 +70,7 @@ class PavimentosRequest(BaseModel):
     espesor_rodadura: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="cm; si no se da, el mínimo por tránsito")
     # Pavimento rígido (ecuación AASHTO-93): k y S'c son obligatorios para concreto; el motor no los supone (#106)
     modulo_reaccion_k: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="k efectivo sobre el soporte de la losa, MPa/m")
-    modulo_rotura_concreto: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="S'c a 28 días, MPa")
+    modulo_rotura_concreto: Optional[float] = Field(None, le=30, gt=0, allow_inf_nan=False, description="S'c a 28 días, MPa")
     modulo_elastico_concreto: Optional[float] = Field(None, gt=0, allow_inf_nan=False, description="Ec, MPa (por defecto 27 580)")
     coeficiente_transferencia_j: float = Field(3.2, gt=0, allow_inf_nan=False, description="J de AASHTO-93 (3,2 con dovelas)")
     coeficiente_drenaje_cd: float = Field(1.0, gt=0, allow_inf_nan=False, description="Cd de AASHTO-93")
@@ -104,10 +104,10 @@ class MantenimientoRequest(BaseModel):
     tipo_mantenimiento: TipoMantenimiento
     deterioro_tipo: TipoDeterioro
     deterioro_gravedad: GravedadDeterioro
-    area_afectada: Optional[float] = Field(None, description="m²")
-    profundidad: Optional[float] = Field(None, description="cm")
-    longitud: Optional[float] = Field(None, description="m, para grietas")
-    ancho: Optional[float] = Field(None, description="mm, para grietas")
+    area_afectada: Optional[float] = Field(None, ge=0, description="m²")
+    profundidad: Optional[float] = Field(None, ge=0, le=1000, description="cm")
+    longitud: Optional[float] = Field(None, ge=0, description="m, para grietas")
+    ancho: Optional[float] = Field(None, ge=0, le=5000, description="mm, para grietas")
     indice_condicion: Optional[float] = Field(None, description="PCI (%)")
     volumen_transito: Optional[int] = Field(None, description="TPD")
 
@@ -117,7 +117,7 @@ class MantenimientoRequest(BaseModel):
 class CierreNivelacionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     error_medido_mm: float = Field(..., allow_inf_nan=False, description="Error de cierre medido (mm); se usa su valor absoluto")
-    distancia_km: float = Field(..., gt=0, allow_inf_nan=False, description="Longitud K del circuito nivelado (km)")
+    distancia_km: float = Field(..., le=2000, gt=0, allow_inf_nan=False, description="Longitud K del circuito nivelado (km)")
     estandar: EstandarNivelacion = EstandarNivelacion.INVIAS
 
 
@@ -128,10 +128,10 @@ class NTC2017Request(BaseModel):
     nombre: str
     aplicacion: AplicacionAdoquin
     tipo: TipoAdoquinNTC2017
-    largo_mm: float
-    ancho_mm: float
-    espesor_mm: float
-    resistencia_flexion_mpa: float
+    largo_mm: float = Field(..., gt=0, le=2000, allow_inf_nan=False)
+    ancho_mm: float = Field(..., gt=0, le=2000, allow_inf_nan=False)
+    espesor_mm: float = Field(..., gt=0, le=2000, allow_inf_nan=False)
+    resistencia_flexion_mpa: float = Field(..., ge=0, le=50, allow_inf_nan=False)
     absorcion_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     fabricante: Optional[str] = None
 
@@ -142,7 +142,7 @@ class NTC4342Request(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     nombre: str
     tipo: TipoGeotextil
-    retencion_asfaltica_l_m2: float
+    retencion_asfaltica_l_m2: float = Field(..., ge=0, le=10, allow_inf_nan=False)
     composicion: str
     porcentaje_poliolefinas: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     fabricante: Optional[str] = None
@@ -155,11 +155,11 @@ class NTC121Request(BaseModel):
     nombre: str
     tipo: TipoCemento
     resistencia_compresion_mpa: dict[int, float] = Field(..., description="{edad_dias: resistencia_mpa}")
-    tiempo_fraguado_inicial_min: float
-    tiempo_fraguado_final_min: float
+    tiempo_fraguado_inicial_min: float = Field(..., ge=0, le=10_080, allow_inf_nan=False)
+    tiempo_fraguado_final_min: float = Field(..., ge=0, le=10_080, allow_inf_nan=False)
     expansion_autoclave_porcentaje: float = Field(..., ge=-100, le=100, allow_inf_nan=False)
-    finura_blaine_m2_kg: float
-    densidad_g_cm3: float
+    finura_blaine_m2_kg: float = Field(..., gt=0, le=3000, allow_inf_nan=False)
+    densidad_g_cm3: float = Field(..., gt=0, le=5, allow_inf_nan=False)
     fabricante: Optional[str] = None
 
 
@@ -182,10 +182,10 @@ class NTC1362Request(BaseModel):
     nombre: str
     tipo: TipoCementoBlanco
     resistencia_mpa: dict[int, float] = Field(..., description="{edad_dias: resistencia_mpa}")
-    tiempo_fraguado_inicial_min: float
-    tiempo_fraguado_final_min: float
+    tiempo_fraguado_inicial_min: float = Field(..., ge=0, le=10_080, allow_inf_nan=False)
+    tiempo_fraguado_final_min: float = Field(..., ge=0, le=10_080, allow_inf_nan=False)
     expansion_autoclave_porcentaje: float = Field(..., ge=-100, le=100, allow_inf_nan=False)
-    finura_blaine_m2_kg: float
+    finura_blaine_m2_kg: float = Field(..., gt=0, le=3000, allow_inf_nan=False)
     blancura_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     contenido_alcalis_porcentaje: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
     fabricante: Optional[str] = None
@@ -195,10 +195,10 @@ class NTC1362Request(BaseModel):
 
 class AnalisisAguaInput(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    sulfatos_mg_l: float = Field(..., ge=0, allow_inf_nan=False)            # #912
-    cloruros_mg_l: float = Field(..., ge=0, allow_inf_nan=False)
-    solidos_totales_mg_l: float = Field(..., ge=0, allow_inf_nan=False)
-    solidos_disueltos_mg_l: float = Field(..., ge=0, allow_inf_nan=False)
+    sulfatos_mg_l: float = Field(..., le=1_000_000, ge=0, allow_inf_nan=False)            # #912
+    cloruros_mg_l: float = Field(..., le=1_000_000, ge=0, allow_inf_nan=False)
+    solidos_totales_mg_l: float = Field(..., le=1_000_000, ge=0, allow_inf_nan=False)
+    solidos_disueltos_mg_l: float = Field(..., le=1_000_000, ge=0, allow_inf_nan=False)
     ph: float = Field(..., ge=0, le=14, allow_inf_nan=False)
     turbiedad: Optional[float] = None
     iones_comunes_mg_l: Optional[float] = None
@@ -248,7 +248,7 @@ class NTC3502Request(BaseModel):
     contenido_aire_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     dosificacion_recomendada: str
     libre_cloruros: Optional[bool] = Field(None, description="Declaración escrita del fabricante; null = no declarado (no evaluado, #827)")
-    ph: Optional[float] = None
+    ph: Optional[float] = Field(None, ge=0, le=14, allow_inf_nan=False)
     densidad_g_cm3: Optional[float] = None
     fabricante: Optional[str] = None
 
@@ -271,10 +271,10 @@ class NTC3760Request(BaseModel):
 
 class AnalisisEscoriaInput(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    indice_actividad_7dias: float
-    indice_actividad_28dias: float
-    finura_blaine_m2_kg: float
-    densidad_g_cm3: float
+    indice_actividad_7dias: float = Field(..., ge=0, le=300, allow_inf_nan=False)
+    indice_actividad_28dias: float = Field(..., ge=0, le=300, allow_inf_nan=False)
+    finura_blaine_m2_kg: float = Field(..., gt=0, le=3000, allow_inf_nan=False)
+    densidad_g_cm3: float = Field(..., gt=0, le=5, allow_inf_nan=False)
     contenido_azufre_porcentaje: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
     perdida_ignicion_porcentaje: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
     observaciones: Optional[str] = None
@@ -293,19 +293,19 @@ class NTC4018Request(BaseModel):
 
 class DimensionesPrefabricadoInput(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    longitud_mm: float = Field(..., gt=0, allow_inf_nan=False)              # #907
-    altura_mm: float = Field(..., gt=0, allow_inf_nan=False)
-    espesor_mm: float = Field(..., gt=0, allow_inf_nan=False)
+    longitud_mm: float = Field(..., le=5000, gt=0, allow_inf_nan=False)              # #907
+    altura_mm: float = Field(..., le=5000, gt=0, allow_inf_nan=False)
+    espesor_mm: float = Field(..., le=5000, gt=0, allow_inf_nan=False)
     espesor_pared_mm: Optional[float] = Field(None, gt=0, allow_inf_nan=False)
     espesor_tabique_mm: Optional[float] = Field(None, gt=0, allow_inf_nan=False)
 
 
 class ResultadosEnsayoInput(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    resistencia_compresion_mpa: Optional[float] = None
+    resistencia_compresion_mpa: Optional[float] = Field(None, ge=0, le=250, allow_inf_nan=False)
     absorcion_porcentaje: Optional[float] = Field(None, ge=0, le=100, allow_inf_nan=False)
-    densidad_g_cm3: Optional[float] = None
-    contenido_humedad_porcentaje: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
+    densidad_g_cm3: Optional[float] = Field(None, gt=0, le=5, allow_inf_nan=False)
+    contenido_humedad_porcentaje: Optional[float] = Field(None, le=100, ge=0, allow_inf_nan=False)
     observaciones: Optional[str] = None
 
 
@@ -345,8 +345,8 @@ class NTC4924MamposteriaRequest(BaseModel):
     tipo: TipoUnidadMamposteria
     agregado: AgregadoLivianoInput
     dimensiones_mm: dict[str, float] = Field(..., description="largo, ancho, alto")
-    resistencia_compresion_mpa: float
-    densidad_aparente_kg_m3: float = Field(..., gt=0, allow_inf_nan=False)   # #910
+    resistencia_compresion_mpa: float = Field(..., ge=0, le=250, allow_inf_nan=False)
+    densidad_aparente_kg_m3: float = Field(..., le=5000, gt=0, allow_inf_nan=False)   # #910
     absorcion_porcentaje: float = Field(..., ge=0, le=100, allow_inf_nan=False)
     fabricante: Optional[str] = None
 
@@ -355,11 +355,11 @@ class NTC4924MamposteriaRequest(BaseModel):
 
 class ResultadoAbrasionInput(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    longitud_huella_1_mm: float
-    longitud_huella_2_mm: float
-    longitud_huella_3_mm: float
-    longitud_huella_4_mm: float
-    longitud_huella_5_mm: float
+    longitud_huella_1_mm: float = Field(..., ge=0, le=500, allow_inf_nan=False)
+    longitud_huella_2_mm: float = Field(..., ge=0, le=500, allow_inf_nan=False)
+    longitud_huella_3_mm: float = Field(..., ge=0, le=500, allow_inf_nan=False)
+    longitud_huella_4_mm: float = Field(..., ge=0, le=500, allow_inf_nan=False)
+    longitud_huella_5_mm: float = Field(..., ge=0, le=500, allow_inf_nan=False)
     observaciones: Optional[str] = None
 
 

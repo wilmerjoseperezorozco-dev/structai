@@ -26,6 +26,8 @@ Fecha: 2026-12-24. Reglas en el [preregistro](PREREGISTRO_FUZZING_CONTRATOS_2026
 
 **Los supuestos se dicen (#1508).** La cabecera `X-StructAI-Supuestos` trae los valores por defecto del contrato y lo que el motor supone o no revisa cuando falta un dato. De los 78 casos de A7, la respuesta ya lo dice en 48. Los otros 30 son datos administrativos, partes del problema (cargas, eventos) o cálculos adicionales que no se pidieron; siguen contados en un trinquete, no resueltos.
 
+**Lo imposible se rechaza (#1508).** Se pusieron cotas físicas en los motores de concreto, geotecnia, pilotes, laboratorio, vías, acueducto y resistencia. De los 266 casos de A6, 103 dan ahora 422 con el nombre del campo. Los otros 163 siguen pasando: son cálculos genéricos sin escala propia (estática, dinámica, análisis, dimensiones en resistencia de materiales), dinero, o datos donde mil veces más todavía existe (balasto en roca, caudal de una planta grande, cv de un limo). Las cotas son del orden de lo físicamente posible, no de lo recomendable: un valor raro pero real entra.
+
 **Lo más grave que apareció:** en tablestaca y pantalla, con agua y sin peso unitario saturado, el motor usaba el peso húmedo sin decirlo, y el empuje del suelo podía salir menor que el real. El número no cambió; ahora lo advierte.
 
 ## La compuerta

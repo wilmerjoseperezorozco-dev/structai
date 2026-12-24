@@ -57,10 +57,10 @@ class SolicitudZapata(BaseModel):
     q_adm_kpa: MagnitudFinita = Field(..., gt=0, description="Capacidad admisible bruta del estudio geotécnico (NSR-10 H.4.2.3)")
     profundidad_desplante_m: MagnitudFinita = Field(..., gt=0)
     peso_unitario_relleno_kn_m3: MagnitudFinita = Field(..., gt=0)
-    asentamiento_max_mm: MagnitudFinita = Field(..., gt=0)
+    asentamiento_max_mm: MagnitudFinita = Field(..., le=300, gt=0)
     ks_kn_m3: Optional[MagnitudFinita] = Field(..., gt=0, description="Módulo de balasto > 0; null = NO se verifica asentamiento (queda declarado). Con valor, se verifica q_neta,máx/ks ≤ asentamiento_max_mm (#966)")
-    fc_mpa: MagnitudFinita = Field(..., gt=0)
-    fy_mpa: MagnitudFinita = Field(..., gt=0)
+    fc_mpa: MagnitudFinita = Field(..., le=100, gt=0)
+    fy_mpa: MagnitudFinita = Field(..., le=550, gt=0)
     asentamiento_geotecnico: Optional[AsentamientoGeotecnico] = Field(
         default=None, description="Asentamientos del estudio geotécnico; con ellos se verifican H.4.9.2–H.4.9.4 (#677)")
 
