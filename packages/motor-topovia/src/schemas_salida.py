@@ -74,7 +74,9 @@ class ResultadoCoordenadas(ResultadoMotor):
 class SalidaPoligonal(_Valor):
     cierre_angular: ResultadoCierreAngular
     cierre_lineal: ResultadoCierreLineal
-    coordenadas_compensadas: ResultadoCoordenadas
+    coordenadas_compensadas: Optional[ResultadoCoordenadas] = Field(None, description="Solo si el cierre angular y el lineal cumplen (#704)")
+    coordenadas_preliminares: Optional[ResultadoCoordenadas] = Field(
+        None, description="Si algún cierre no cumple: sirven para buscar el error, no para replantear")
 
 
 # ── Volúmenes y diagrama de masas ──────────────────────────────────────────

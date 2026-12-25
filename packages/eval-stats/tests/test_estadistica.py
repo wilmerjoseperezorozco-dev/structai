@@ -33,8 +33,13 @@ def test_resumen_es_reproducible_y_el_ic_contiene_la_media() -> None:
     assert r1["ic_inf"] < r1["media"] < r1["ic_sup"]
 
 
-def test_ic_de_datos_constantes_es_degenerado_no_nan() -> None:
-    assert e.ic_bootstrap_media([0.7, 0.7, 0.7]) == (pytest.approx(0.7), pytest.approx(0.7))
+def test_ic_de_datos_constantes_no_es_estimable() -> None:
+    """Ancho cero se leía como precisión perfecta (#960)."""
+    for datos in ([0.7], [0.7, 0.7], [0.7] * 20):
+        r = e.resumen(datos)
+        assert math.isnan(r["ic_inf"]) and math.isnan(r["ic_sup"]) and r["ic_metodo"] == "no_estimable"
+        assert r["media"] == pytest.approx(0.7)
+    assert e.resumen([0.1, 0.5, 0.9, 0.4])["ic_metodo"] in ("BCa", "percentil")
 
 
 def test_banda_de_sensibilidad_acota_la_media_con_faltantes() -> None:
@@ -54,7 +59,8 @@ def test_wilson_0_de_10_cota_superior_conocida() -> None:
 def test_holm_valores_calculados_a_mano() -> None:
     # ordenados: 0.01*3=0.03, 0.03*2=0.06, 0.04*1=0.04 -> monótono: 0.03, 0.06, 0.06
     assert e.holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
-    assert e.holm([0.01, None, 0.04]) == [pytest.approx(0.02), None, pytest.approx(0.04)]
+    # la hipótesis sin p sigue contando: m = 3 (#988) -> 0.01*3, 0.04*2
+    assert e.holm([0.01, None, 0.04]) == [pytest.approx(0.03), None, pytest.approx(0.08)]
     assert e.holm([0.6, 0.9]) == pytest.approx([1.0, 1.0])  # tope en 1
 
 

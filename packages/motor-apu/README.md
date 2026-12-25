@@ -12,7 +12,7 @@ Análisis de precios unitarios (APU) con el catálogo de precios StructAI 2026, 
 | Normas y métodos | Catálogo de precios StructAI 2026 (Barranquilla) |
 | Endpoints | 5 (3 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 87 funciones en 11 archivos |
+| Pruebas del paquete | 92 funciones en 12 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
