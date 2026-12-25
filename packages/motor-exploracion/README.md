@@ -12,7 +12,7 @@ Pre-diseño del estudio de suelos: categoría de la unidad de construcción, nú
 | Normas y métodos | NSR-10 Título H.3 |
 | Endpoints | 2 (2 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 27 funciones en 1 archivos |
+| Pruebas del paquete | 30 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

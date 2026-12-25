@@ -281,7 +281,7 @@ def evaluar_vulnerabilidad(respuestas: dict[str, int]) -> ResultadoVulnerabilida
         raise ValueError(f"Criterios no reconocidos: {sorted(desconocidos)}")
 
     for criterio_id, nivel in respuestas.items():
-        if nivel not in (1, 2, 3):
+        if type(nivel) is not int or nivel not in (1, 2, 3):                 # True == 1: sin esto un booleano calificaba «baja» (#692)
             raise ValueError(
                 f"El criterio '{criterio_id}' debe calificarse 1 (baja), "
                 f"2 (media) o 3 (alta); recibido: {nivel!r}"

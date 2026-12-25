@@ -7,7 +7,15 @@ La capacidad que se entrega es siempre la de la norma; nada aquí la aumenta.
 from __future__ import annotations
 
 import math
+import sys
+from pathlib import Path
 from typing import Literal, Optional
+
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+
+from contrato_motor.entradas import es_magnitud  # noqa: E402
 
 from .esquemas import ResultadoColumna
 from .secciones import Propiedades
@@ -25,7 +33,7 @@ SUP_GENERAL = "Compresión axial centrada; pandeo por flexión con el mismo K·L
 
 
 def _positivo(nombre: str, v: float) -> None:
-    if not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):
+    if not (es_magnitud(v) and v > 0):
         raise ValueError(f"{nombre} debe ser un número positivo finito, llegó {v!r}")
 
 
@@ -261,7 +269,7 @@ def guadua_modificada(duracion: Literal["permanente", "diez_anos", "dos_meses", 
     if duracion not in CD_GUADUA_COMPRESION:
         raise ValueError(f"duración '{duracion}' no válida: {tuple(CD_GUADUA_COMPRESION)}")
     for n, v in (("CH", ch_pct), ("T", temperatura_c)):
-        if not (isinstance(v, (int, float)) and math.isfinite(v)):
+        if not (es_magnitud(v)):
             raise ValueError(f"{n} debe ser un número finito, llegó {v!r}")
     if ch_pct < 0:
         raise ValueError("CH no puede ser negativo")
