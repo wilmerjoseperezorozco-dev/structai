@@ -11,8 +11,8 @@ Resistencia a compresión axial y pandeo por flexión de columnas de acero lamin
 | Estado | **sin endpoint** |
 | Normas y métodos | NSR-10 F.2.5; NSR-10 F.2.9.2.2; NSR-10 G.4.3; NSR-10 G.12.9.2; NSR-10 C.10.10; NSR-10 B.2.3 y B.2.4 |
 | Endpoints | 0 (0 con salida declarada) |
-| Contrato uniforme `ResultadoMotor` | no |
-| Pruebas del paquete | 54 funciones en 6 archivos |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 56 funciones en 7 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
