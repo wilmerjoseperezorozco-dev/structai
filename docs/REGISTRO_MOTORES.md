@@ -30,12 +30,12 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `licuacion` | `motor-licuacion` | ? | ? | sí | no | 74 / 8 | sí | POST /licuacion/spt |
 | `orquestador_api` | `orquestador` | ? | ? | sí | ? | 322 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto, POST /orquestador/edificio-3d/diseno, POST /orquestador/edificio-3d/cimentacion, POST /orquestador/portico-por-pisos, POST /orquestador/portico-punta-a-punta |
 | `pilotes` | `motor-pilotes` | ? | ? | sí | ? | 82 / 5 | sí | POST /pilotes/capacidad, POST /pilotes/asentamiento |
-| `priorizacion` | `motor-priorizacion` | ? | ? | sí | ? | 47 / 0 | sí | POST /priorizacion/vivienda |
+| `priorizacion` | `motor-priorizacion` | ? | ? | sí | ? | 49 / 0 | sí | POST /priorizacion/vivienda |
 | `proyecto` | `dag-proyecto` | ? | ? | sí | ? | 43 / 8 | sí | POST /proyecto/estructural |
 | `redes` | `motor-redes` | sí | sí | sí | no | 117 / 11 | sí | POST /redes/permanente, POST /redes/periodo, POST /redes/ariete |
 | `resistencia` | `motor-resistencia` | ? | ? | sí | ? | 56 / 12 | sí | POST /resistencia/axial, POST /resistencia/torsion, POST /resistencia/flexion, POST /resistencia/esfuerzos, POST /resistencia/recipiente, POST /resistencia/material, POST /resistencia/combinada, POST /resistencia/pandeo, POST /resistencia/eje |
 | `suelos` | `motor-suelos` | ? | ? | sí | ? | 46 / 6 | sí | POST /suelos/fases, POST /suelos/perfil, POST /suelos/permeametro, POST /suelos/filtracion, POST /suelos/red-flujo, POST /suelos/empuje-rankine, POST /suelos/empuje-coulomb, POST /suelos/consolidacion, POST /suelos/trayectoria, POST /suelos/envolvente |
-| `topovia` | `motor-topovia` | ? | ? | sí | ? | 43 / 11 | sí | POST /topovia/poligonal-cerrada, POST /topovia/volumenes, POST /topovia/curva-circular |
+| `topovia` | `motor-topovia` | ? | ? | sí | ? | 45 / 11 | sí | POST /topovia/poligonal-cerrada, POST /topovia/volumenes, POST /topovia/curva-circular |
 | `vias` | `motor-vias` | ? | ? | no | ? | 107 / 4 | sí | POST /vias/geometrico, POST /vias/pavimentos, POST /vias/mantenimiento, POST /vias/topografia/cierre, POST /vias/ntc/2017, POST /vias/ntc/4342, POST /vias/ntc/121, POST /vias/ntc/1299, POST /vias/ntc/1362, POST /vias/ntc/3459, POST /vias/ntc/3493, POST /vias/ntc/3502, POST /vias/ntc/3760, POST /vias/ntc/4018, POST /vias/ntc/4024, POST /vias/ntc/4924/agregado, POST /vias/ntc/4924/mamposteria, POST /vias/ntc/5147, POST /vias/ntc/6008 |
 | `viento` | `motor-viento` | ? | ? | sí | ? | 39 / 5 | sí | POST /viento/presiones-componentes |
 | `vulnerabilidad_vivienda` | `motor-vulnerabilidad-vivienda` | ? | ? | no | ? | 20 / 0 | sí | GET /vulnerabilidad-vivienda/checklist, POST /vulnerabilidad-vivienda/evaluar |

@@ -870,7 +870,7 @@ def listar_actividades() -> list[dict]:
             "precio_unitario":  r.precio_unitario,
             "ic90_inf":         r.pu_p05,
             "ic90_sup":         r.pu_p95,
-            "incertidumbre_pct":round(r.pu_std/r.pu_mean*100, 1) if r.pu_mean > 0 else 0,
+            "incertidumbre_pct":round(r.pu_std/r.pu_mean*100, 1) if r.pu_mean else r.pu_mean,
             "norma_ref":        r.norma_ref,
         })
     return results

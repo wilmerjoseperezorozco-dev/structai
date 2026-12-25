@@ -154,10 +154,11 @@ class APUResult:
     costo_aiu:       float
     precio_unitario: float
     # Incertidumbre (Monte Carlo)
-    pu_mean:         float = 0.0
-    pu_std:          float = 0.0
-    pu_p05:          float = 0.0    # percentil 5%
-    pu_p95:          float = 0.0    # percentil 95%
+    # None = no se simuló (#973). Un 0,0 es un valor calculado: costo directo nulo.
+    pu_mean:         Optional[float] = None
+    pu_std:          Optional[float] = None
+    pu_p05:          Optional[float] = None    # percentil 5%
+    pu_p95:          Optional[float] = None    # percentil 95%
     # Metadata
     capitulo:        str = ""
     norma_ref:       str = ""       # referencia NSR-10 / NTC

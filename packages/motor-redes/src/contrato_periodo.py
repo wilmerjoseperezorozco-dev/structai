@@ -5,7 +5,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .contrato_api import SolicitudRed, banderas, limites_detalle, notas_banderas, unir_banderas
+from .contrato_api import PRESION_NEGATIVA, SolicitudRed, banderas, limites_detalle, notas_banderas, unir_banderas
 from .periodo import simular_periodo
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
@@ -76,7 +76,7 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
     incumple = [m for _, m in peor.values()]
     bd = unir_banderas(lista_banderas)
     hay_borde_validez, notas_validez = notas_banderas(bd)
-    incumple.extend(f"nudo {nid}: presión negativa en algún paso, inalcanzable sin cavitación o entrada de aire" for nid in bd["presiones_neg"])
+    incumple.extend(f"nudo {nid}: presión manométrica negativa en algún paso; {PRESION_NEGATIVA}" for nid in bd["presiones_neg"])
 
     borde = borde_lim or hay_borde_validez or not sim["completo"]
     for t in s.tanques:

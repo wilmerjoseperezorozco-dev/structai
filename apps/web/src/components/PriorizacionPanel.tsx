@@ -239,7 +239,7 @@ export default function PriorizacionPanel() {
               {Object.values(res.sensibilidad).map((e, k) => (
                 <li key={k}>
                   Si {e.descripcion}: {e.factible
-                    ? `se reduce ${num(e.riesgo_reducido ?? 0)} y el ${num((e.coincidencia_asignacion ?? 0) * 100, 0)} % de la asignación se mantiene.`
+                    ? `se reduce ${num(e.riesgo_reducido ?? 0)} y el ${num((e.coincidencia_asignacion ?? 0) * 100, 0)} % de las viviendas intervenidas conserva la misma decisión.`
                     : "no hay solución que cumpla la equidad."}
                 </li>
               ))}
