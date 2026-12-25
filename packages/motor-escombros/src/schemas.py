@@ -6,8 +6,15 @@ en km, sobre un plano; no hay direcciones ni datos de personas.
 """
 from __future__ import annotations
 
+import sys
+from pathlib import Path
 from typing import Any, Optional
 
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+
+from contrato_motor.entradas import EnteroEstricto, MagnitudFinita  # noqa: E402
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 _TEXTO = dict(min_length=1, max_length=80)
@@ -20,11 +27,11 @@ class CoeficienteTipologia(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     tipologia: str = Field(..., **_TEXTO)
-    t_por_m2: float = Field(..., gt=0, le=5, description="Toneladas de escombro por m² construido demolido.")
-    m3_por_m2: float = Field(..., gt=0, le=5, description="Volumen de escombro por m² construido (solo informativo).")
-    fraccion_petreo: float = Field(..., ge=0, le=1, description="Concreto y mampostería: lo único que puede ir a trituración.")
-    fraccion_acero: float = Field(..., ge=0, le=1)
-    fraccion_resto: float = Field(..., ge=0, le=1, description="Madera, vidrio, plásticos y otros: van a escombrera.")
+    t_por_m2: MagnitudFinita = Field(..., gt=0, le=5, description="Toneladas de escombro por m² construido demolido.")
+    m3_por_m2: MagnitudFinita = Field(..., gt=0, le=5, description="Volumen de escombro por m² construido (solo informativo).")
+    fraccion_petreo: MagnitudFinita = Field(..., ge=0, le=1, description="Concreto y mampostería: lo único que puede ir a trituración.")
+    fraccion_acero: MagnitudFinita = Field(..., ge=0, le=1)
+    fraccion_resto: MagnitudFinita = Field(..., ge=0, le=1, description="Madera, vidrio, plásticos y otros: van a escombrera.")
     fuente: str = Field(..., min_length=3, max_length=300, description="De dónde sale el coeficiente (obligatorio).")
 
     @model_validator(mode="after")
@@ -40,20 +47,20 @@ class Edificacion(BaseModel):
     id: str = Field(..., **_TEXTO)
     zona: str = Field(..., **_TEXTO)
     tipologia: str = Field(..., **_TEXTO)
-    area_m2: float = Field(..., gt=0, le=1e6, description="Área construida que se demuele.")
-    anio_construccion: Optional[int] = Field(None, ge=1800, le=2100, description="Sin dato, se trata como sospechosa de asbesto.")
-    fibrocemento_m2: float = Field(0.0, ge=0, le=1e6, description="Área de fibrocemento inventariada (cubiertas, tanques, ductos).")
-    x_km: float = Field(..., **_COORD)
-    y_km: float = Field(..., **_COORD)
+    area_m2: MagnitudFinita = Field(..., gt=0, le=1e6, description="Área construida que se demuele.")
+    anio_construccion: Optional[EnteroEstricto] = Field(None, ge=1800, le=2100, description="Sin dato, se trata como sospechosa de asbesto.")
+    fibrocemento_m2: MagnitudFinita = Field(0.0, ge=0, le=1e6, description="Área de fibrocemento inventariada (cubiertas, tanques, ductos).")
+    x_km: MagnitudFinita = Field(..., **_COORD)
+    y_km: MagnitudFinita = Field(..., **_COORD)
 
 
 class Escombrera(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id: str = Field(..., **_TEXTO)
-    x_km: float = Field(..., **_COORD)
-    y_km: float = Field(..., **_COORD)
-    costo_disposicion_t: float = Field(..., ge=0, le=1e7, description="COP por tonelada recibida.")
-    capacidad_t: Optional[float] = Field(None, gt=0, le=1e9)
+    x_km: MagnitudFinita = Field(..., **_COORD)
+    y_km: MagnitudFinita = Field(..., **_COORD)
+    costo_disposicion_t: MagnitudFinita = Field(..., ge=0, le=1e7, description="COP por tonelada recibida.")
+    capacidad_t: Optional[MagnitudFinita] = Field(None, gt=0, le=1e9)
 
 
 class PlantaCandidata(BaseModel):
@@ -61,26 +68,26 @@ class PlantaCandidata(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     id: str = Field(..., **_TEXTO)
-    x_km: float = Field(..., **_COORD)
-    y_km: float = Field(..., **_COORD)
-    costo_fijo: float = Field(..., ge=0, le=1e13, description="COP por instalar y operar la planta durante el periodo.")
-    capacidad_t: float = Field(..., gt=0, le=1e9)
-    costo_proceso_t: float = Field(..., ge=0, le=1e7, description="COP por tonelada triturada.")
-    rendimiento: float = Field(..., gt=0, le=1, description="Fracción del pétreo recibido que sale como agregado reciclado; "
+    x_km: MagnitudFinita = Field(..., **_COORD)
+    y_km: MagnitudFinita = Field(..., **_COORD)
+    costo_fijo: MagnitudFinita = Field(..., ge=0, le=1e13, description="COP por instalar y operar la planta durante el periodo.")
+    capacidad_t: MagnitudFinita = Field(..., gt=0, le=1e9)
+    costo_proceso_t: MagnitudFinita = Field(..., ge=0, le=1e7, description="COP por tonelada triturada.")
+    rendimiento: MagnitudFinita = Field(..., gt=0, le=1, description="Fracción del pétreo recibido que sale como agregado reciclado; "
                                "el rechazo va a escombrera.")
-    valor_agregado_t: float = Field(..., ge=0, le=1e7, description="COP por tonelada de agregado: venta o costo evitado de "
+    valor_agregado_t: MagnitudFinita = Field(..., ge=0, le=1e7, description="COP por tonelada de agregado: venta o costo evitado de "
                                     "agregado natural. Solo usos permitidos por la NSR-10 y las NTC.")
 
 
 class Costos(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    costo_transporte_tkm: float = Field(..., gt=0, le=1e5, description="COP por tonelada-km (p. ej. INVIAS T0100037).")
-    factor_ruta: float = Field(..., ge=1, le=3, description="Distancia por vía / distancia en línea recta.")
-    costo_demolicion_m2: float = Field(..., ge=0, le=1e8, description="Demolición convencional por m² construido.")
-    sobrecosto_selectiva_m2: float = Field(..., ge=0, le=1e8, description="Lo que agrega la demolición selectiva por m².")
-    precio_chatarra_t: float = Field(..., ge=0, le=1e8, description="COP por tonelada de acero separado.")
-    costo_celda_asbesto_t: float = Field(..., ge=0, le=1e9, description="Retiro, transporte y celda de seguridad por tonelada.")
-    kg_fibrocemento_m2: Optional[float] = Field(None, gt=0, le=200, description="Obligatorio si alguna edificación declara fibrocemento.")
+    costo_transporte_tkm: MagnitudFinita = Field(..., gt=0, le=1e5, description="COP por tonelada-km (p. ej. INVIAS T0100037).")
+    factor_ruta: MagnitudFinita = Field(..., ge=1, le=3, description="Distancia por vía / distancia en línea recta.")
+    costo_demolicion_m2: MagnitudFinita = Field(..., ge=0, le=1e8, description="Demolición convencional por m² construido.")
+    sobrecosto_selectiva_m2: MagnitudFinita = Field(..., ge=0, le=1e8, description="Lo que agrega la demolición selectiva por m².")
+    precio_chatarra_t: MagnitudFinita = Field(..., ge=0, le=1e8, description="COP por tonelada de acero separado.")
+    costo_celda_asbesto_t: MagnitudFinita = Field(..., ge=0, le=1e9, description="Retiro, transporte y celda de seguridad por tonelada.")
+    kg_fibrocemento_m2: Optional[MagnitudFinita] = Field(None, gt=0, le=200, description="Obligatorio si alguna edificación declara fibrocemento.")
 
 
 class EscombrosRequest(BaseModel):
@@ -90,7 +97,7 @@ class EscombrosRequest(BaseModel):
     escombreras: list[Escombrera] = Field(..., min_length=1, max_length=20)
     plantas: list[PlantaCandidata] = Field(default_factory=list, max_length=15)
     costos: Costos
-    meta_aprovechamiento: Optional[float] = Field(None, ge=0, le=1, description="Meta de la Res. 0472/1257, art. 19, en peso "
+    meta_aprovechamiento: Optional[MagnitudFinita] = Field(None, ge=0, le=1, description="Meta de la Res. 0472/1257, art. 19, en peso "
                                                   "(p. ej. 0,5 en categoría especial desde 2026).")
     exigir_meta: bool = Field(False, description="Si es verdadero, la mina urbana debe cumplir la meta.")
 

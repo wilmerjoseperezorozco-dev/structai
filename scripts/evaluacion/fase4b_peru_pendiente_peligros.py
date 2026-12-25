@@ -64,7 +64,8 @@ from pathlib import Path
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 import httpx
-from scipy.stats import mannwhitneyu
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _efecto import rank_biserial  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _REGIONES_RECOLECTADO = PROJECT_ROOT / "scripts" / "evaluacion" / "fase4b_peru_regiones_recolectado.json"
@@ -112,12 +113,6 @@ def calcular_pendiente_pct(lat: float, lon: float, elevs: dict) -> float | None:
     dz_ns = (norte - sur) / 2
     dz_eo = (este - oeste) / 2
     return math.hypot(dz_ns, dz_eo) / dist_m * 100
-
-
-def rank_biserial(x, y, alternative="two-sided"):
-    u, p = mannwhitneyu(x, y, alternative=alternative)
-    r = 1 - (2 * u) / (len(x) * len(y))
-    return u, p, r
 
 
 def main() -> None:

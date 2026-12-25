@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1131,
- "funciones": 5695,
+ "modulos": 1133,
+ "funciones": 5697,
  "resolucion": {
-  "externo": 1517,
+  "externo": 1518,
   "import": 544,
   "local": 861,
   "por_nombre": 197
@@ -25242,7 +25242,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/hidro/regionalizacion_validacion.py:237",
+     "linea": "scripts/hidro/regionalizacion_validacion.py:239",
      "norma": false
     }
    ]
@@ -27800,7 +27800,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "scripts/evaluacion/fase3c_hidrologia_inundacion.py:53",
+     "linea": "scripts/evaluacion/fase3c_hidrologia_inundacion.py:48",
      "norma": false
     },
     {
@@ -27830,7 +27830,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/evaluacion/fase3c_hidrologia_inundacion.py:113",
+     "linea": "scripts/evaluacion/fase3c_hidrologia_inundacion.py:108",
      "norma": false
     }
    ]
@@ -39028,7 +39028,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "scripts/evaluacion/fase3a_vulnerabilidad_impacto.py:53",
+     "linea": "scripts/evaluacion/fase3a_vulnerabilidad_impacto.py:48",
      "norma": false
     },
     {
@@ -39038,7 +39038,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/evaluacion/fase3a_vulnerabilidad_impacto.py:119",
+     "linea": "scripts/evaluacion/fase3a_vulnerabilidad_impacto.py:114",
      "norma": false
     }
    ]
@@ -39064,7 +39064,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "scripts/evaluacion/fase3b_sismica_ungrd.py:58",
+     "linea": "scripts/evaluacion/fase3b_sismica_ungrd.py:52",
      "norma": false
     },
     {
@@ -39074,7 +39074,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/evaluacion/fase3b_sismica_ungrd.py:108",
+     "linea": "scripts/evaluacion/fase3b_sismica_ungrd.py:102",
      "norma": false
     }
    ]
@@ -39100,7 +39100,7 @@
       "red"
      ],
      "via": "local",
-     "linea": "scripts/evaluacion/fase4b_peru_pendiente_peligros.py:141",
+     "linea": "scripts/evaluacion/fase4b_peru_pendiente_peligros.py:136",
      "norma": false
     },
     {
@@ -39110,7 +39110,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/evaluacion/fase4b_peru_pendiente_peligros.py:183",
+     "linea": "scripts/evaluacion/fase4b_peru_pendiente_peligros.py:178",
      "norma": false
     }
    ]
@@ -40787,7 +40787,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/evaluacion/analisis_estadistico_retroactivo.py:277",
+     "linea": "scripts/evaluacion/analisis_estadistico_retroactivo.py:299",
      "norma": false
     }
    ]
@@ -40813,6 +40813,31 @@
      ],
      "via": "local",
      "linea": "scripts/evaluacion/anotacion_experto.py:69",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/evaluacion/cobertura_clusters_994.py",
+   "clase": "pipeline",
+   "familia": "scripts/evaluacion",
+   "funcion": "scripts/evaluacion/cobertura_clusters_994.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "Path().with_suffix().write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/evaluacion/cobertura_clusters_994.py:39",
      "norma": false
     }
    ]
