@@ -103,6 +103,11 @@ def banda_sensibilidad_faltantes(valores, *, minimo: float = 0.0, maximo: float 
     mejor posible. Si la banda es ancha, el promedio publicado depende de
     cuáles filas casualmente se pudieron calcular."""
     arr = _a_float(valores)
+    obs_fin = arr[~np.isnan(arr)]
+    if not (math.isfinite(minimo) and math.isfinite(maximo) and minimo <= maximo):
+        raise ValueError("la banda exige minimo <= maximo, ambos finitos")
+    if len(obs_fin) and (obs_fin.min() < minimo or obs_fin.max() > maximo):
+        raise ValueError(f"hay valores observados fuera de [{minimo}, {maximo}]: la banda no los acotaría")
     if len(arr) == 0:
         return {"media_observada": math.nan, "media_peor_caso": math.nan, "media_mejor_caso": math.nan}
     falt = np.isnan(arr)
@@ -114,7 +119,9 @@ def banda_sensibilidad_faltantes(valores, *, minimo: float = 0.0, maximo: float 
 
 def ic_wilson(k: int, n: int, *, nivel: float = NIVEL) -> tuple[float, float]:
     """IC de Wilson para una proporción k/n (mejor que el normal con n chico)."""
-    if n <= 0:
+    if k != int(k) or n != int(n) or n < 0 or not 0 <= k <= n:
+        raise ValueError(f"conteo imposible: {k} de {n}")
+    if n == 0:
         return (math.nan, math.nan)
     ci = stats.binomtest(int(k), int(n)).proportion_ci(confidence_level=nivel, method="wilson")
     return (float(ci.low), float(ci.high))
@@ -130,7 +137,13 @@ def bootstrap_por_cluster(valores, clusters, *, nivel: float = NIVEL, n_remuestr
     percentil queda corto: `scripts/evaluacion/cobertura_clusters_994.py` mide cuánto. Por debajo de MIN_CLUSTERS el resultado sale con
     `fiable = False` y una advertencia (#994)."""
     v = _a_float(valores)
-    c = np.asarray(clusters)
+    lista = list(clusters)
+    if v.ndim != 1 or len(lista) != len(v):
+        raise ValueError("valores y clusters deben ser vectores de la misma longitud")
+    # Una etiqueta faltante no es igual ni a sí misma: su clúster quedaba con cero observaciones y el IC podía salir NaN (#872).
+    if any(e is None or e != e for e in lista):
+        raise ValueError("hay etiquetas de clúster faltantes: asígnelas o descarte esas filas antes de remuestrear")
+    c = np.unique(np.array([str(e) for e in lista]), return_inverse=True)[1]
     ok = ~np.isnan(v)
     v, c = v[ok], c[ok]
     etiquetas = np.unique(c)
@@ -225,7 +238,7 @@ def mcnemar_exacto(a, b, *, nivel: float = NIVEL) -> dict:
     preguntas. a, b: 1/True = acierta. n10 = solo a acierta, n01 = solo b acierta.
     Razón de momios = n01/n10 (>1: b gana más veces de las que pierde)."""
     a, b = _a_float(a), _a_float(b)
-    if a.shape != b.shape:
+    if a.shape != b.shape or a.ndim != 1:
         raise ValueError("a y b deben tener la misma longitud (un valor por pregunta)")
     ok = ~(np.isnan(a) | np.isnan(b))
     a, b = a[ok], b[ok]
