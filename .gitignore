@@ -106,3 +106,9 @@ data/memorias_sinteticas/f2/*.txt
 data/memorias_sinteticas/f3/piloto/
 data/memorias_sinteticas/f3b/piloto/
 data/memorias_sinteticas/f3b_292/piloto/
+
+# Corridas de evaluación de precios: reproducen el catálogo, van en _privado/evaluacion_precios
+scripts/evaluacion/*_precios_muestras.jsonl
+scripts/evaluacion/*_precios_scorecard.csv
+scripts/evaluacion/*.log
+scripts/satelite/*.log
