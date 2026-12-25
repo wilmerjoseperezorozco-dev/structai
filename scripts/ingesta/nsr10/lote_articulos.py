@@ -150,6 +150,15 @@ def revisar(filas: list[dict]) -> list[str]:
     return p
 
 
+def _norma_del_capitulo(sb, capitulo: str) -> str:
+    """La fila de `normas_registro` a la que ya apunta el resto del capítulo; sin ella no se sabría si el artículo está vigente."""
+    r = sb.table("nsr10_chunks").select("norma_id").eq("capitulo", capitulo).not_.is_("norma_id", "null").limit(1000).execute().data
+    ids = {f["norma_id"] for f in r}
+    if len(ids) != 1:
+        raise cs.CargaRechazada(f"No se escribió nada: {capitulo} apunta a {len(ids)} normas, se esperaba una")
+    return ids.pop()
+
+
 def cargar(sb, filas: list[dict], escribir: bool, vectorizar=cs._vectorizar) -> bool:
     """Inserta el lote entero o nada nuevo sobre lo que ya hay. True si escribió."""
     if p := revisar(filas):
@@ -158,6 +167,7 @@ def cargar(sb, filas: list[dict], escribir: bool, vectorizar=cs._vectorizar) -> 
     ya = [r["id"] for i in range(0, len(ids), 200) for r in sb.table("nsr10_chunks").select("id").in_("id", ids[i:i + 200]).execute().data]
     if ya:
         raise cs.CargaRechazada(f"No se escribió nada: {len(ya)} fragmentos ya existen (por ejemplo {ya[0]})")
+    norma = {c: _norma_del_capitulo(sb, c) for c in {f["capitulo"] for f in filas}}
     print(f"nsr10_chunks: {len(filas)} filas nuevas de {len({f['seccion'] for f in filas})} artículos; ninguna existente cambia")
     if not escribir:
         print("[simulación] no se escribió nada; para cargar, repita con --escribir")
@@ -166,7 +176,7 @@ def cargar(sb, filas: list[dict], escribir: bool, vectorizar=cs._vectorizar) -> 
     vectores = vectorizar([f["texto"] for f in filas])
     try:
         for i in range(0, len(filas), cs.LOTE):
-            lote = [{**f, "embedding": v} for f, v in zip(filas[i:i + cs.LOTE], vectores[i:i + cs.LOTE], strict=True)]
+            lote = [{**f, "norma_id": norma[f["capitulo"]], "embedding": v} for f, v in zip(filas[i:i + cs.LOTE], vectores[i:i + cs.LOTE], strict=True)]
             hechas += [r["id"] for r in sb.table("nsr10_chunks").insert(lote).execute().data]
     except Exception:
         cs._borrar(sb, "nsr10_chunks", hechas)                              # solo lo que acaba de insertar esta corrida

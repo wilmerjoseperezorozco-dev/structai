@@ -2,9 +2,9 @@
  "umbral": 4,
  "profundidad": 3,
  "modulos": 1131,
- "funciones": 5693,
+ "funciones": 5694,
  "resolucion": {
-  "externo": 1515,
+  "externo": 1517,
   "import": 544,
   "local": 861,
   "por_nombre": 197
@@ -23900,6 +23900,83 @@
    ]
   },
   {
+   "entrada": "scripts/ingesta/nsr10/lote_articulos.py",
+   "clase": "pipeline",
+   "familia": "scripts/ingesta",
+   "funcion": "scripts/ingesta/nsr10/lote_articulos.py::main",
+   "pasos": 6,
+   "puntual": false,
+   "candidata": true,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_datos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "Path().write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/nsr10/lote_articulos.py:195",
+     "norma": false
+    },
+    {
+     "paso": "scripts/ingesta/carga_segura.py::conectar",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "import",
+     "linea": "scripts/ingesta/nsr10/lote_articulos.py:198",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().in_().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/nsr10/lote_articulos.py:167",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/nsr10/lote_articulos.py:155",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().select().eq().not_.is_().limit().execute",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/nsr10/lote_articulos.py:155",
+     "norma": false
+    },
+    {
+     "paso": "sb.table().insert().execute",
+     "tipo": "efecto",
+     "tipos": [
+      "bd",
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/ingesta/nsr10/lote_articulos.py:180",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/ingesta/pavimentos/ingest_pavimentos.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
@@ -32768,63 +32845,6 @@
      ],
      "via": "externo",
      "linea": "packages/structai/rag_multi_norma.py:2079",
-     "norma": false
-    }
-   ]
-  },
-  {
-   "entrada": "scripts/ingesta/nsr10/lote_articulos.py",
-   "clase": "pipeline",
-   "familia": "scripts/ingesta",
-   "funcion": "scripts/ingesta/nsr10/lote_articulos.py::main",
-   "pasos": 4,
-   "puntual": false,
-   "candidata": true,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_datos"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "Path().write_text",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/nsr10/lote_articulos.py:185",
-     "norma": false
-    },
-    {
-     "paso": "scripts/ingesta/carga_segura.py::conectar",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "import",
-     "linea": "scripts/ingesta/nsr10/lote_articulos.py:188",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().select().in_().execute",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/nsr10/lote_articulos.py:158",
-     "norma": false
-    },
-    {
-     "paso": "sb.table().insert().execute",
-     "tipo": "efecto",
-     "tipos": [
-      "bd",
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/ingesta/nsr10/lote_articulos.py:170",
      "norma": false
     }
    ]

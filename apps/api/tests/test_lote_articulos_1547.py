@@ -56,7 +56,12 @@ def test_filas_sin_raya_entre_ellas_se_separan_solo_si_todo_cuadra():
 
 class _Tabla:
     def __init__(self, base): self.b, self.q = base, None
-    def select(self, *_): self.q = ("sel",); return self
+    def select(self, campo): self.q = ("sel", campo); return self
+    def eq(self, _, capitulo): self.cap = capitulo; return self
+    def is_(self, *_): return self
+    def limit(self, _): return self
+    @property
+    def not_(self): return self
     def in_(self, _, ids): self.ids = ids; return self
     def insert(self, filas): self.q = ("ins", filas); return self
     def delete(self): self.q = ("del",); return self
@@ -66,8 +71,11 @@ class _Tabla:
             self.b.lotes += 1
             if self.b.lotes == self.b.falla:
                 raise RuntimeError("red")
+            assert {f["norma_id"] for f in self.q[1]} == {"norma-f"}
             self.b.filas |= {f["id"] for f in self.q[1]}
             datos = [{"id": f["id"]} for f in self.q[1]]
+        elif self.q == ("sel", "norma_id"):
+            datos = [{"norma_id": n} for n in self.b.normas]
         else:
             datos = [{"id": i} for i in self.ids if i in self.b.filas]
             if self.q[0] == "del":
@@ -76,7 +84,7 @@ class _Tabla:
 
 
 class _Base:
-    def __init__(self, filas=(), falla=0): self.filas, self.lotes, self.falla = set(filas), 0, falla
+    def __init__(self, filas=(), falla=0, normas=("norma-f", "norma-f")): self.filas, self.lotes, self.falla, self.normas = set(filas), 0, falla, normas
     def table(self, _): return _Tabla(self)
 
 
@@ -95,6 +103,14 @@ def test_la_carga_simula_por_defecto_y_nunca_toca_lo_que_ya_estaba():
     with pytest.raises(RuntimeError):
         la.cargar(c, _lote(120), True, v)
     assert c.filas == {"vieja"}
+
+
+@pytest.mark.parametrize("normas", [(), ("norma-f", "otra")])
+def test_sin_una_sola_norma_registrada_no_se_carga(normas):
+    b = _Base(normas=normas)
+    with pytest.raises(la.cs.CargaRechazada, match="se esperaba una"):
+        la.cargar(b, _lote(1), True, lambda ts: [[0.0]] * len(ts))
+    assert not b.filas
 
 
 def test_un_lote_con_simbolos_sin_leer_no_se_carga():
