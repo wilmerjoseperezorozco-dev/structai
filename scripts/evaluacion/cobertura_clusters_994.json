@@ -1,0 +1,223 @@
+{
+ "nominal": 0.95,
+ "replicas": 2000,
+ "remuestreos": 999,
+ "resultados": [
+  {
+   "clusters": 2,
+   "tamanos": "iguales",
+   "icc": 0.05,
+   "cobertura": 0.5145
+  },
+  {
+   "clusters": 2,
+   "tamanos": "iguales",
+   "icc": 0.3,
+   "cobertura": 0.506
+  },
+  {
+   "clusters": 2,
+   "tamanos": "desiguales",
+   "icc": 0.05,
+   "cobertura": 0.503
+  },
+  {
+   "clusters": 2,
+   "tamanos": "desiguales",
+   "icc": 0.3,
+   "cobertura": 0.48
+  },
+  {
+   "clusters": 3,
+   "tamanos": "iguales",
+   "icc": 0.05,
+   "cobertura": 0.736
+  },
+  {
+   "clusters": 3,
+   "tamanos": "iguales",
+   "icc": 0.3,
+   "cobertura": 0.7505
+  },
+  {
+   "clusters": 3,
+   "tamanos": "desiguales",
+   "icc": 0.05,
+   "cobertura": 0.752
+  },
+  {
+   "clusters": 3,
+   "tamanos": "desiguales",
+   "icc": 0.3,
+   "cobertura": 0.7285
+  },
+  {
+   "clusters": 5,
+   "tamanos": "iguales",
+   "icc": 0.05,
+   "cobertura": 0.8405
+  },
+  {
+   "clusters": 5,
+   "tamanos": "iguales",
+   "icc": 0.3,
+   "cobertura": 0.8355
+  },
+  {
+   "clusters": 5,
+   "tamanos": "desiguales",
+   "icc": 0.05,
+   "cobertura": 0.8175
+  },
+  {
+   "clusters": 5,
+   "tamanos": "desiguales",
+   "icc": 0.3,
+   "cobertura": 0.816
+  },
+  {
+   "clusters": 8,
+   "tamanos": "iguales",
+   "icc": 0.05,
+   "cobertura": 0.9025
+  },
+  {
+   "clusters": 8,
+   "tamanos": "iguales",
+   "icc": 0.3,
+   "cobertura": 0.8885
+  },
+  {
+   "clusters": 8,
+   "tamanos": "desiguales",
+   "icc": 0.05,
+   "cobertura": 0.8705
+  },
+  {
+   "clusters": 8,
+   "tamanos": "desiguales",
+   "icc": 0.3,
+   "cobertura": 0.8545
+  },
+  {
+   "clusters": 10,
+   "tamanos": "iguales",
+   "icc": 0.05,
+   "cobertura": 0.898
+  },
+  {
+   "clusters": 10,
+   "tamanos": "iguales",
+   "icc": 0.3,
+   "cobertura": 0.9005
+  },
+  {
+   "clusters": 10,
+   "tamanos": "desiguales",
+   "icc": 0.05,
+   "cobertura": 0.8875
+  },
+  {
+   "clusters": 10,
+   "tamanos": "desiguales",
+   "icc": 0.3,
+   "cobertura": 0.877
+  },
+  {
+   "clusters": 15,
+   "tamanos": "iguales",
+   "icc": 0.05,
+   "cobertura": 0.9155
+  },
+  {
+   "clusters": 15,
+   "tamanos": "iguales",
+   "icc": 0.3,
+   "cobertura": 0.9245
+  },
+  {
+   "clusters": 15,
+   "tamanos": "desiguales",
+   "icc": 0.05,
+   "cobertura": 0.899
+  },
+  {
+   "clusters": 15,
+   "tamanos": "desiguales",
+   "icc": 0.3,
+   "cobertura": 0.8915
+  },
+  {
+   "clusters": 20,
+   "tamanos": "iguales",
+   "icc": 0.05,
+   "cobertura": 0.939
+  },
+  {
+   "clusters": 20,
+   "tamanos": "iguales",
+   "icc": 0.3,
+   "cobertura": 0.9285
+  },
+  {
+   "clusters": 20,
+   "tamanos": "desiguales",
+   "icc": 0.05,
+   "cobertura": 0.9065
+  },
+  {
+   "clusters": 20,
+   "tamanos": "desiguales",
+   "icc": 0.3,
+   "cobertura": 0.917
+  },
+  {
+   "clusters": 30,
+   "tamanos": "iguales",
+   "icc": 0.05,
+   "cobertura": 0.9405
+  },
+  {
+   "clusters": 30,
+   "tamanos": "iguales",
+   "icc": 0.3,
+   "cobertura": 0.9295
+  },
+  {
+   "clusters": 30,
+   "tamanos": "desiguales",
+   "icc": 0.05,
+   "cobertura": 0.9275
+  },
+  {
+   "clusters": 30,
+   "tamanos": "desiguales",
+   "icc": 0.3,
+   "cobertura": 0.9235
+  },
+  {
+   "clusters": 50,
+   "tamanos": "iguales",
+   "icc": 0.05,
+   "cobertura": 0.942
+  },
+  {
+   "clusters": 50,
+   "tamanos": "iguales",
+   "icc": 0.3,
+   "cobertura": 0.9365
+  },
+  {
+   "clusters": 50,
+   "tamanos": "desiguales",
+   "icc": 0.05,
+   "cobertura": 0.933
+  },
+  {
+   "clusters": 50,
+   "tamanos": "desiguales",
+   "icc": 0.3,
+   "cobertura": 0.9415
+  }
+ ]
+}
