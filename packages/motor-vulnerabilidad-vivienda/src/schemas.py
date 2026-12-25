@@ -7,8 +7,15 @@ la capa pública __init__.py, mismo patrón que motor-geopot).
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
 from typing import Optional
 
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+
+from contrato_motor.entradas import EnteroEstricto  # noqa: E402
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
@@ -18,7 +25,7 @@ class EvaluacionVulnerabilidadRequest(BaseModel):
     lista completa de criterios con sus 3 descripciones antes de calificar."""
     model_config = ConfigDict(extra="forbid")
 
-    respuestas: dict[str, int] = Field(
+    respuestas: dict[str, EnteroEstricto] = Field(
         ...,
         description="Mapa criterio_id -> nivel (1=baja, 2=media, 3=alta). "
         "Debe incluir exactamente los 15 criterios listados en /checklist.",

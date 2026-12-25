@@ -12,7 +12,7 @@ Red de rociadores y gabinetes: hidráulica Hazen-Williams, verificación de bomb
 | Normas y métodos | NSR-10 Títulos J y K; Parámetros NFPA (solo valores numéricos) |
 | Endpoints | 1 (1 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 123 funciones en 10 archivos |
+| Pruebas del paquete | 124 funciones en 11 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

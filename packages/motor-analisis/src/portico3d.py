@@ -132,14 +132,16 @@ class Portico3D:
         self.nodos, self.elementos, self.apoyos = nodos, elementos, apoyos
         self.diafragmas = list(diafragmas or [])
         n = len(nodos)
+        if not all(math.isfinite(v) for nd in nodos for v in (nd.x, nd.y, nd.z)):    # #682: NaN <= 0 es falso
+            raise ValueError("Las coordenadas de los nodos deben ser finitas")
         for k, r in apoyos.items():
             if not (0 <= k < n) or len(r) != 6:
                 raise ValueError("Cada apoyo debe referir un nodo existente y dar 6 restricciones (ux, uy, uz, rx, ry, rz)")
         for e in elementos:
             if not (0 <= e.i < n and 0 <= e.j < n) or e.i == e.j or self.longitud(e) <= 0:
                 raise ValueError("Elemento con nodos inexistentes o de longitud nula")
-            if min(e.E, e.G, e.A, e.Iy, e.Iz, e.J) <= 0:
-                raise ValueError("E, G, A, Iy, Iz y J deben ser positivos")
+            if not all(0 < v < math.inf for v in (e.E, e.G, e.A, e.Iy, e.Iz, e.J)):
+                raise ValueError("E, G, A, Iy, Iz y J deben ser positivos y finitos")
         self.membranas = list(membranas or [])
         for mb in self.membranas:
             if len(mb.nodos) != 4 or len(set(mb.nodos)) != 4 or not all(0 <= k < n for k in mb.nodos):
