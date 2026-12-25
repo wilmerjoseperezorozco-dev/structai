@@ -114,7 +114,8 @@ class EscenarioSensibilidad(BaseModel):
     descripcion: str
     factible: bool
     riesgo_reducido: Optional[float] = None
-    coincidencia_asignacion: Optional[float] = Field(None, description="Fracción de viviendas que reciben la misma opción que en la base.")
+    coincidencia_asignacion: Optional[float] = Field(None, description="De las viviendas intervenidas en la base o en el "
+                                                      "escenario, fracción que recibe lo mismo en los dos (1 = asignación idéntica; #701).")
 
 
 class PriorizacionResponse(BaseModel):
