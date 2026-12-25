@@ -62,7 +62,7 @@ Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.
 - 51 confirmadas;
 - 36 no confirmadas;
 - 7 con evidencia en contra;
-- el resto descriptivas, de validación o no concluyentes.
+- las demás 26: 8 descriptivas, 6 no concluyentes, 5 no evaluables, 4 exploratorias, 3 de validación.
 
 Cada fila enlaza su protocolo, sus datos y su resultado.
 
@@ -71,7 +71,7 @@ Cada fila enlaza su protocolo, sus datos y su resultado.
 | ¿Se puede saber **a mano**, antes de modelar, si un diafragma rígido es un mal supuesto? (teoría E) | Un indicador de rigidez relativa losa–muro, `R_piso`, logra **AUC 0,951** en plantas regulares y no es inferior a la norma con modelo semirrígido | Corroborada solo en **forma débil**. En plantas irregulares con muros asimétricos **falla** (AUC 0,571), así que el motor se abstiene en ellas. [Resultados](packages/motor-analisis/validacion/RESULTADOS_TEORIA_E.md) |
 | ¿El motor de licuación detecta los casos reales? | Contra la base internacional NGL, **sensibilidad 0,965** [0,93; 1,00] | Especificidad baja (0,14): es conservador y da muchas falsas alarmas. Por debajo de Mw 7 no está medido. [Resultados](docs/memoria_calculo/RESULTADOS_330_LICUACION_V2_NGL.md) |
 | ¿La lluvia satelital (CHIRPS) anticipa los movimientos en masa? | La lluvia acumulada de 5 días da **AUC 0,775** | Detecta el 93 % de los días con evento, pero con 68 % de falsas alarmas. Sirve para tamizar, no para alertas. [Resultados](scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
-| ¿Se puede estimar la creciente en un sitio sin aforo? | Validación ciega en **257 estaciones**: factor de error típico 1,81 y cobertura del IC90 de 0,90 | En el Caribe el error es de factor 3, así que solo da un orden de magnitud y StructAI lo advierte. [Resultados](scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
+| ¿Se puede estimar la creciente en un sitio sin aforo? | Validación ciega en **257 estaciones**: factor de error típico 1,81 y cobertura del IC90 de 0,88 | En el Caribe el error es de factor 3, así que solo da un orden de magnitud y StructAI lo advierte. [Resultados](scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
 | ¿Sirve la susceptibilidad a movimientos en masa por municipio? | AUC 0,775 con pesos de evidencia; 0,830 con cobertura y *gradient boosting* | En el Caribe, el modelo completo **no supera** a la pendiente sola |
 | ¿Están calibradas las crecientes de diseño de cada estación del IDEAM? | **No.** El 44 % de las estaciones muestra tendencia | Por eso no se usa como base de diseño |
 

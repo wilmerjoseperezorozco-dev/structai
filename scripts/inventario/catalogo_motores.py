@@ -257,8 +257,22 @@ _METRICAS = (
     (re.compile(r"(\n- )\d+( confirmadas;)"), "confirmadas"),
     (re.compile(r"(\n- )\d+( no confirmadas;)"), "no_confirmadas"),
     (re.compile(r"(\n- )\d+( con evidencia en contra;)"), "en_contra"),
+    (re.compile(r"(\n- las demás )[^\r\n]*(\.\r?\n)"), "resto"),
     (re.compile(r"(dejaron \*\*)\d+( reglas de abstención registradas\*\*)"), "reglas"),
 )
+
+
+# Los tres primeros veredictos van en su propia línea; los demás se nombran todos, para que las categorías sumen el total.
+_RESTO = {"DESCRIPTIVA": "descriptivas", "NO_CONCLUYENTE": "no concluyentes", "NO_EVALUABLE": "no evaluables",
+          "EXPLORATORIA": "exploratorias", "VALIDACION": "de validación"}
+
+
+def resto_veredictos(hs: List[dict]) -> str:
+    fuera = [h["veredicto"] for h in hs if h["veredicto"] not in ("CONFIRMADA", "NO_CONFIRMADA", "EN_CONTRA")]
+    if sin_nombre := set(fuera) - set(_RESTO):
+        raise SystemExit(f"README.md: veredictos sin nombre público: {sorted(sin_nombre)}")
+    partes = sorted(((fuera.count(v), n) for v, n in _RESTO.items() if v in fuera), key=lambda t: (-t[0], t[1]))
+    return f"{len(fuera)}: " + ", ".join(f"{c} {n}" for c, n in partes)
 
 
 def metricas(cat: List[dict]) -> Dict[str, str]:
@@ -268,6 +282,7 @@ def metricas(cat: List[dict]) -> Dict[str, str]:
             "hipotesis": str(len(hs)),
             **{k: str(sum(1 for h in hs if h["veredicto"] == v)) for k, v in
                (("confirmadas", "CONFIRMADA"), ("no_confirmadas", "NO_CONFIRMADA"), ("en_contra", "EN_CONTRA"))},
+            "resto": resto_veredictos(hs),
             "reglas": str(sum(1 for h in hs if h.get("regla")))}
 
 
