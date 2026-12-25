@@ -29,7 +29,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `incendios` | `motor-incendios` | ? | ? | sí | ? | 124 / 6 | sí | POST /incendios/hidraulica |
 | `licuacion` | `motor-licuacion` | ? | ? | sí | no | 74 / 8 | sí | POST /licuacion/spt |
 | `orquestador_api` | `orquestador` | ? | ? | sí | ? | 322 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto, POST /orquestador/edificio-3d/diseno, POST /orquestador/edificio-3d/cimentacion, POST /orquestador/portico-por-pisos, POST /orquestador/portico-punta-a-punta |
-| `pilotes` | `motor-pilotes` | ? | ? | sí | ? | 82 / 5 | sí | POST /pilotes/capacidad, POST /pilotes/asentamiento |
+| `pilotes` | `motor-pilotes` | ? | ? | sí | ? | 84 / 5 | sí | POST /pilotes/capacidad, POST /pilotes/asentamiento |
 | `priorizacion` | `motor-priorizacion` | ? | ? | sí | ? | 49 / 0 | sí | POST /priorizacion/vivienda |
 | `proyecto` | `dag-proyecto` | ? | ? | sí | ? | 43 / 8 | sí | POST /proyecto/estructural |
 | `redes` | `motor-redes` | sí | sí | sí | no | 117 / 11 | sí | POST /redes/permanente, POST /redes/periodo, POST /redes/ariete |
