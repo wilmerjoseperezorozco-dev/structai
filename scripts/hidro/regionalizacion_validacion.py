@@ -17,6 +17,8 @@ import pandas as pd
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 import cuencas_estaciones as ce  # noqa: E402
+sys.path.insert(0, str(AQUI.parents[1] / "packages" / "eval-stats" / "src"))
+from estadistica import dentro_intervalo  # noqa: E402
 
 warnings.filterwarnings("ignore")
 if sys.stdout.encoding.lower() != "utf-8":
@@ -108,7 +110,7 @@ def validar(d: pd.DataFrame, objetivo: str, buffer_km: float = BUFFER_KM) -> pd.
         for m, (lq, res) in pred.items():
             q05, q95 = (np.percentile(res, [5, 95]) if len(res) > 5 else (np.nan, np.nan))
             filas.append({"i": i, "codigo": te["codigo"], "region": te["region"], "bloque": te["bloque"], "modelo": m,
-                          "eps": lq - math.log(te[objetivo]), "dentro_ic90": bool(lq - q95 <= math.log(te[objetivo]) <= lq - q05) if np.isfinite(q05) else np.nan})
+                          "eps": lq - math.log(te[objetivo]), "dentro_ic90": dentro_intervalo(lq, math.log(te[objetivo]), q05, q95) if np.isfinite(q05) else np.nan})
     return pd.DataFrame(filas)
 
 

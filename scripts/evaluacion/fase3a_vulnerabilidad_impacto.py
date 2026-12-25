@@ -21,7 +21,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / "apps" / "api" / ".env")
 sys.path.insert(0, str(PROJECT_ROOT / "packages" / "structai"))
 import rag_multi_norma as rm
-from scipy.stats import mannwhitneyu
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _efecto import rank_biserial  # noqa: E402
 import statistics
 
 TAM_PAGINA = 1000
@@ -40,12 +41,6 @@ def _paginar(tabla: str, columnas: str, filtro=None) -> list[dict]:
             break
         inicio += TAM_PAGINA
     return filas
-
-
-def rank_biserial(x, y, alternative="two-sided"):
-    u, p = mannwhitneyu(x, y, alternative=alternative)
-    r = 1 - (2 * u) / (len(x) * len(y))
-    return u, p, r
 
 
 def main() -> None:
