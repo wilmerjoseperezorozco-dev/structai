@@ -18,7 +18,7 @@ QUITAR = {
     "C.10.10.6.1": ("0.2E",),                 # la página imprime «El» por «E» en Ec·Ig
     "C.12.2.3": ("(cb + Ktr/db)",),           # impresa en línea sin paréntesis; la ecuación completa ya la trae bien
     "C.13.6.4.2": ("(x/y)",), "C.14.8.3": ("1 − ",), "C.18.6.2.1": ("Ppx = Ppj·e",), "C-A.3.3.1": ("∑",), "C-D.5.2.2": ("Nb = 3.9",),
-    "C-G.4.6": ("k=", "k ="),
+    "C-G.4.6": ("k=", "k ="), "F.2.10.8": ("Pp = ",),         # imprime «AI» por A1
 }
 A_MANO = {
     "A.4.2.1": ["T = 2π·√(Σ(mi·δi²)/Σ(fi·δi)) (A.4.2-1)"],
@@ -71,7 +71,25 @@ A_MANO = {
     "C-A.3.3.1": ["Σ(Asi/(bs·si))·sen αi ≥ 0.003"],
     "C-D.5.2.2": ["Nb = 3.9·λ·√f'c·hef^(5/3) (C-D-8)"],
     "C-G.4.6": ["k = √((n·ρ)² + 2·n·ρ) − n·ρ", "k = √(n²·(ρ + ρ')² + 2·n·(ρ + ρ'·d'/d)) − n·(ρ + ρ')"],
-    "F.4.2.1.1.2": ["wf = √(0.061·t·d·E/fav)·⁴√(100·cf/d) (F.4.2.1-1)"],
+    "F.4.2.1.1.2": ["wf = (0.061·t·d·E/fav)^(1/2)·(100·cf/d)^(1/4) (F.4.2.1-1)"],      # con √ y ⁴√ juntas el modelo ponía ⁴√ en las dos
+    # F.2: las que formulas_pdf.py no arma o arma mal, miradas en la página
+    "C-D.5.2.4": ["ψec,N = 1/(1 + 2e'N/(3hef)) (C-D-9)"],
+    "F.2.3.2.2.2": ["Ni = 0.002Yi (F.2.3.2-1)"], "F.2.3.2.3": ["τb = 1.0 cuando Pu/Py ≤ 0.5 (F.2.3.2-2a)"],
+    "F.2.5.7.1": ["Qs = 0.69E/(Fy·(b/t)²) si b/t ≥ 1.03·√(E/Fy), perfiles laminados (F.2.5.7-6)", "Qs = 0.90E·kc/(Fy·(b/t)²) si b/t > 1.17·√(E·kc/Fy), miembros armados (F.2.5.7-9)",
+                  "Qs = 0.53E/(Fy·(b/t)²) si b/t > 0.91·√(E/Fy), ángulos sencillos (F.2.5.7-12)", "Qs = 0.69E/(Fy·(d/t)²) si d/t > 1.03·√(E/Fy), almas en T (F.2.5.7-15)"],
+    "F.2.7.2.2": ["Ist ≥ b·tw³·j (F.2.7.2-7)"],
+    "F.2.9.2.2.2": ["Pno = Pp, secciones compactas (F.2.9.2-9a)", "Pno = Pp − ((Pp − Py)/(λr − λp)²)·(λ − λp)², secciones no compactas (F.2.9.2-9c)",
+                    "Fcr = 0.72Fy/[(D/t)·(Fy/Es)]^0.2, secciones circulares rellenas (F.2.9.2-11)"],
+    "F.2.9.8.3.3": ["(Qrt/(φt·Qnt))^(5/3) + (Qrv/(φv·Qnv))^(5/3) ≤ 1.0 (F.2.9.8-6)"],
+    "F.2.10.2.4": ["Rnx = ΣFnwix·Awei; Rny = ΣFnwiy·Awei (F.2.10.2-6)"],
+    "F.2.10.8": ["Pp = 0.85f'c·A1 (F.2.10.8-1)", "Pp = 0.85f'c·A1·√(A2/A1) ≤ 1.7f'c·A1 (F.2.10.8-2)"],
+    "F.2.11.3.2": ["Mn·sen θ = Fy·t²·Db·[3.0/(1 − 0.81·β)]·Qf (F.2.11.3-3)", "Pu/(φPn) + Mu-ip/(φMn-ip) + Mu-op/(φMn-op) ≤ 1.0 (F.2.11.3-5)"],
+    "F.2.11.3.3": ["Pu/(φPn) + Mu-ip/(φMn-ip) + Mu-op/(φMn-op) ≤ 1.0 (F.2.11.3-14)"],
+    "F.2.16.1": ["Cp + 0.9Cs ≤ 0.25 (F.2.16.1-1)", "Id ≥ 3940·S⁴ (F.2.16.1-2)"],
+    "F.2.18.2.4.3.2.3": ["Fcr(T) = (Cb·π²·E(T)/(Lb/rts)²)·√(1 + 0.078·(Jc/(Sx·ho))·(Lb/rts)²) (F.2.18.2-4)"],
+    "F.2.20.2.2": ["Pbr = 0.01Pu (F.2.20.2-3)"], "F.2.20.3.2.1": ["βTb = βT/(1 − βT/βsec) (F.2.20.3-6)"],
+    "F.2.21.3.2": ["Ni = 2.1·(Δ/L)·Yil ≥ 0.0042·Yil (F.2.21.3-2)"],
+    "F.2.22.2.1": ["Pe1 = π²·EI*/(K1·L)² (F.2.22.2-4)"],
 }
 
 
@@ -82,6 +100,7 @@ def pulir(t: str) -> str:
     t = re.sub(r"\b(sen²?|cos²?|sin|tan|arco|log(?:10)?)·(?!\()", r"\1 ", t).replace("log10·(", "log10(").replace("log·(", "log(")
     t = re.sub(r"Δ·(?=P)", "Δ", t).replace("300·mm", "300 mm").replace("Rigidez·", "Rigidez ").replace("dcirt", "dcrit").replace("IPnet", "I·Pnet")
     t = re.sub(r"·ITL\b", "·I·TL", re.sub(r"·IT(?=[²·]|$)", "·I·T", re.sub(r"·TI$", "·T·I", t)))                       # espectros de A.2.6
+    t = t.replace("sen^1.5·θ", "sen^1.5 θ").replace("·f·(pi)", "·f(pi)").replace("tDb²", "t·Db²").replace("Mn·(T)", "Mn(T)").replace("D /t≤50", "D/t ≤ 50")
     m = re.match(r"(.*?= )\((.*)\)$", t)
     if m:
         prof = 0
