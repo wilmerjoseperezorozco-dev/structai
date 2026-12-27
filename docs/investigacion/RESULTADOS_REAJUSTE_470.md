@@ -42,12 +42,12 @@ ln Q = a + b ln A + c ln P, con A en km², P en mm/año y Q en m³/s. El interva
 | 25 | −5,064 | 0,588 | 0,943 | 0,28 a 3,47 | 1,93 → 1,61 | 89,8 % | 81,5 % |
 | 50 | −4,236 | 0,544 | 0,893 | 0,25 a 3,84 | 1,99 → 1,65 | 90,2 % | 80,9 % |
 
-Dominio: 7 a 16.997 km² y 768 a 8.813 mm. El intervalo sigue siendo ancho: entre sus límites hay 9 veces. Sirve para una primera estimación, no para diseñar.
+Dominio: 7 a 16.997 km² y 768 a 8.813 mm. El intervalo sigue siendo ancho: entre sus límites hay 8,9 veces. Sirve para una primera estimación, no para diseñar.
 
 ## ¿Fue la limpieza o el modelo?
 
 **La limpieza no es la que hace pasar la prueba.** Con las 494, incluidas las 24 malas, el criterio también se cumpliría (90,3 %; grupo más bajo, 84,4 %). Lo que cambia es el ancho:
-de 11,7 veces a 9. Sin las 151 que no tienen contraste, el resultado es parecido (90,6 %; grupo más bajo, 85,0 %).
+de 11,9 veces a 8,9. Sin las 151 que no tienen contraste, el resultado es parecido (90,6 %; grupo más bajo, 85,0 %).
 
 En la prueba anterior M1 cubrió 36 de 46 andinas nuevas y falló. Aquí, con las mismas 46, cubre 37; sin las de área mala, 34 de 40 (85 %). La mejora en ese grupo es pequeña. El
 criterio pasa en buena parte porque ahora se mide con 265 andinas y no con 46.
