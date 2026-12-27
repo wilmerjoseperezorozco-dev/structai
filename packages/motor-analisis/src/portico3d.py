@@ -167,6 +167,9 @@ class Portico3D:
                 if k in apoyos and any(apoyos[k][g] for g in (0, 1, 5)):
                     raise ValueError("Un nodo de diafragma no puede restringir ux, uy ni rz (los gobierna el maestro)")
                 vistos.add(k)
+        # el modelo no cambia tras construirse (su rigidez ya está ensamblada): cada barra se gira y se arma una sola vez
+        self._giros: dict[tuple, tuple[np.ndarray, np.ndarray]] = {}
+        self._rigideces: dict[tuple, np.ndarray] = {}
         self._C, self._nred, self._maestro_idx = self._restricciones()
         self._K = self._ensamblar()
         self._Kr = self._C.T @ self._K @ self._C
@@ -188,6 +191,34 @@ class Portico3D:
         return math.dist((a.x, a.y, a.z), (b.x, b.y, b.z))
 
     def rotacion(self, e: Elemento3D) -> np.ndarray:
+        return self._giro(e)[0]
+
+    def _T(self, e: Elemento3D) -> np.ndarray:
+        return self._giro(e)[1]
+
+    def _giro(self, e: Elemento3D) -> tuple[np.ndarray, np.ndarray]:
+        """(R 3×3, T 12×12) de la barra, de solo lectura."""
+        clave = (e.i, e.j, None if e.eje_ref is None else tuple(e.eje_ref))
+        if clave not in self._giros:
+            R = self._calcular_rotacion(e)
+            T = np.zeros((12, 12))
+            for b in range(4):
+                T[3 * b:3 * b + 3, 3 * b:3 * b + 3] = R
+            R.setflags(write=False)
+            T.setflags(write=False)
+            self._giros[clave] = (R, T)
+        return self._giros[clave]
+
+    def _k(self, e: Elemento3D) -> np.ndarray:
+        """Rigidez local de la barra, de solo lectura."""
+        clave = (e.i, e.j, e.E, e.G, e.A, e.Iy, e.Iz, e.J)
+        if clave not in self._rigideces:
+            k = self.k_local(e, self.longitud(e))
+            k.setflags(write=False)
+            self._rigideces[clave] = k
+        return self._rigideces[clave]
+
+    def _calcular_rotacion(self, e: Elemento3D) -> np.ndarray:
         a, b = self.nodos[e.i], self.nodos[e.j]
         x = np.array([b.x - a.x, b.y - a.y, b.z - a.z]) / self.longitud(e)
         if e.eje_ref is not None:
@@ -205,13 +236,6 @@ class Portico3D:
             z /= np.linalg.norm(z)
             y = np.cross(z, x)
         return np.vstack([x, y, z])
-
-    def _T(self, e: Elemento3D) -> np.ndarray:
-        R = self.rotacion(e)
-        T = np.zeros((12, 12))
-        for b in range(4):
-            T[3 * b:3 * b + 3, 3 * b:3 * b + 3] = R
-        return T
 
     @staticmethod
     def k_local(e: Elemento3D, L: float) -> np.ndarray:
@@ -245,7 +269,7 @@ class Portico3D:
         for e in self.elementos:
             T = self._T(e)
             g = self._gdl(e)
-            K[np.ix_(g, g)] += T.T @ self.k_local(e, self.longitud(e)) @ T
+            K[np.ix_(g, g)] += T.T @ self._k(e) @ T
         for mb in self.membranas:
             xy = np.array([[self.nodos[k].x, self.nodos[k].y] for k in mb.nodos])
             g = [6 * k + c for k in mb.nodos for c in (0, 1)]
@@ -320,7 +344,7 @@ class Portico3D:
         reac = {k: np.where(np.array(r, bool), R[6 * k:6 * k + 6], 0.0) for k, r in self.apoyos.items()}
         fext = {}
         for idx, e in enumerate(self.elementos):
-            f = self.k_local(e, self.longitud(e)) @ (self._T(e) @ u[self._gdl(e)])
+            f = self._k(e) @ (self._T(e) @ u[self._gdl(e)])
             fext[idx] = f + f0s[idx] if idx in f0s else f
         maes = {nm: (float(ur[a]), float(ur[b]), float(ur[c])) for nm, (a, b, c) in self._maestro_idx.items()}
         return Resultado3D(caso.nombre, u.reshape(n, 6), maes, reac, fext)
