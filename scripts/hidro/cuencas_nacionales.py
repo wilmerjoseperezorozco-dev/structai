@@ -17,7 +17,6 @@ import numpy as np
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parents[1] / "packages" / "contrato-motor"))
-from contrato_motor.balance_hidrico import escorrentia_mm  # noqa: E402
 
 VENTANA = (-80.0, -5.0, -66.0, 13.0)      # oeste, sur, este, norte
 RADIO_KM, PENALIZACION_KM = 5.0, 0.25
@@ -84,6 +83,7 @@ def leer(ruta):
 def delinear(ruta_dir, ruta_camels, ruta_cat, ruta_medios, ruta_lluvia, estaciones):
     """Una fila por estación de `estaciones` (codigo, depto, conjunto) que esté en el catálogo."""
     import rasterio
+    from contrato_motor.balance_hidrico import escorrentia_mm
     from rasterio.windows import from_bounds
     with rasterio.open(ruta_dir) as r:
         w = from_bounds(*VENTANA, r.transform).round_offsets().round_lengths()

@@ -39241,7 +39241,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/hidro/areas_incompatibles.py:80",
+     "linea": "scripts/hidro/areas_incompatibles.py:61",
      "norma": false
     },
     {
@@ -39251,7 +39251,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/hidro/areas_incompatibles.py:87",
+     "linea": "scripts/hidro/areas_incompatibles.py:68",
      "norma": false
     }
    ]
@@ -41100,7 +41100,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/hidro/ic90_regional.py:163",
+     "linea": "scripts/hidro/ic90_regional.py:182",
      "norma": false
     }
    ]

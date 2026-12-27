@@ -30,6 +30,7 @@ PESO_RESTO = 30.0
 PESOS_EXPLORATORIOS = (15.0, 60.0)
 COBERTURA_PUBLICADA = {2: 87.5, 5: 87.2, 10: 87.9, 25: 87.5, 50: 87.5}   # FE_DE_ERRATAS_855.md
 COBERTURA_MIN, COBERTURA_PISO = 0.85, 0.80
+N_BOOT, SEMILLA = 10_000, 1566
 
 
 def distancias_km(lat, lon):
@@ -144,6 +145,24 @@ def imprimir(tabla):
         for k in VARIANTES:
             print(T, f"{k:<4}", "  ".join(f"{r[:4]} n={v['n']} {100 * v['cobertura']:5.1f} [{100 * v['ic95'][0]:.0f};{100 * v['ic95'][1]:.0f}] a={v['ancho_mediano']:.2f} ↓{v['fallan_por_debajo']} ↑{v['fallan_por_encima']} r{v['con_respaldo_nacional']}"
                                           for r, v in tabla[T][k].items()))
+
+
+def constantes(d):
+    out = {}
+    for T in TS:
+        q = float(np.median(d["q"][T] / d["area"]))
+        lo, hi = np.percentile(np.log(d["q"][T] / (q * d["area"])), [5, 95])
+        out[T] = {"q": q, "factor_inferior": float(np.exp(lo)), "factor_superior": float(np.exp(hi))}
+    return out
+
+
+def diferencia(a, b, bloque):
+    """Mediana de a − b con IC 95 % por bloques; negativa = a se equivoca menos."""
+    dif = a - b
+    grupos = [np.where(bloque == k)[0] for k in np.unique(bloque)]
+    rng = np.random.default_rng(SEMILLA)
+    bs = [np.median(dif[np.concatenate([grupos[j] for j in rng.integers(0, len(grupos), len(grupos))])]) for _ in range(N_BOOT)]
+    return {"dif_mediana_abs_ln": float(np.median(dif)), "ic95": [float(x) for x in np.percentile(bs, [2.5, 97.5])]}
 
 
 def main(catalogo):
