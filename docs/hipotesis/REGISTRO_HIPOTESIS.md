@@ -4,11 +4,11 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**131 hipótesis** · DVT: 86 · RVI: 45 · reglas de abstención: 39
+**133 hipótesis** · DVT: 88 · RVI: 45 · reglas de abstención: 39
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 57 |
+| CONFIRMADA | 59 |
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 7 |
 | EXPLORATORIA | 5 |
@@ -159,7 +159,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-292W-VIENTO` | RVI | El viento B.6 no cambia el refuerzo de pórticos de zona baja con losa | CONFIRMADA | 0/86, IC95 [0; 4,3 %] | #292 | — | [RESULTADOS_292W_VIENTO_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292W_VIENTO_ZONA_BAJA.md) |
 | `RVI-CURADURIA-213` | RVI | Cuántas etiquetas hacen falta para clasificar fisuras | CONFIRMADA | Con 400 etiquetas, típicos 0,767 frente a azar 0,747: la curaduría aporta poco | #213 | — | [RESULTADO_CURADURIA.md](../../docs/forense/RESULTADO_CURADURIA.md) |
 
-## Abierta: falta evaluarla (14)
+## Abierta: falta evaluarla (16)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -175,6 +175,8 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-EN23-1488` | DVT | El agua de más en el interior de La Mojana persiste al descontar la lluvia y el nivel del San Jorge | NO_CONCLUYENTE | +3,2 puntos [2,0; 4,6]; falla la rotura falsa de 2018 (−1,9) y el rango de Magangué (56 % < 80 %) | #1488 | — | [RESULTADOS_MOJANA_ATRIBUCION.md](../../docs/investigacion/RESULTADOS_MOJANA_ATRIBUCION.md) |
 | `DVT-LIT-CAUDAL` | DVT | Ecuaciones de caudal máximo de la literatura | NO_EVALUABLE | Ninguna evaluable (acceso al texto y rango de validez) | #154 | — | [RESULTADOS_LITERATURA_CAUDALES.md](../../scripts/hidro/RESULTADOS_LITERATURA_CAUDALES.md) |
 | `DVT-M1LLUVIA-H1-1568` | DVT | El modelo de área y lluvia (M1) se equivoca menos que el caudal específico constante (B0) en estaciones que no se usaron para ajustarlo (T = 10) | CONFIRMADA | Δ media \|ε\| = −0,205 [−0,290; −0,121] en 236; −0,124 [−0,271; +0,021] en las 95 nuevas | #1568 | — | [RESULTADOS_MODELO_LLUVIA.md](../../docs/investigacion/RESULTADOS_MODELO_LLUVIA.md) |
+| `DVT-REAJUSTE-H1-1568` | DVT | Con las 470 estaciones de área revisada, M1 se equivoca menos que B0 en validación ciega por zonas (T = 10) | CONFIRMADA | Δ media \|ε\| = −0,177 [−0,241; −0,120] en 470 | #1568 | — | [RESULTADOS_REAJUSTE_470.md](../../docs/investigacion/RESULTADOS_REAJUSTE_470.md) |
+| `DVT-REAJUSTE-H2-1568` | DVT | El intervalo de M1 reajustado cubre 85 a 97 % en validación ciega por zonas y al menos 80 % por región, tercio de área y tercio de lluvia (T = 10) | CONFIRMADA | 90,2 % (424 de 470); grupo más bajo, Orinoquia 84,4 % | #1568 | — | [RESULTADOS_REAJUSTE_470.md](../../docs/investigacion/RESULTADOS_REAJUSTE_470.md) |
 | `RVI-FZ1-1507` | RVI | Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx | NO_CONFIRMADA | 585 campos de 110 rutas aceptan true como número; un error 500 corregido; 0 fallos con datos faltantes o no finitos | #1507 | — | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
 | `RVI-FZ2-1506` | RVI | Ningún endpoint de cálculo ignora en silencio un campo desconocido | NO_CONFIRMADA | 134 niveles de 80 rutas; 108 esquemas abiertos | #1506 | — | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
 

@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1143,
- "funciones": 5763,
+ "modulos": 1145,
+ "funciones": 5774,
  "resolucion": {
-  "externo": 1529,
+  "externo": 1531,
   "import": 544,
   "local": 862,
   "por_nombre": 197
@@ -41241,6 +41241,56 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/mojana_post2021.py:188",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/reajuste_470.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/reajuste_470.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/reajuste_470.py:120",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/reajuste_470_subgrupos.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/reajuste_470_subgrupos.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/reajuste_470_subgrupos.py:39",
      "norma": false
     }
    ]
