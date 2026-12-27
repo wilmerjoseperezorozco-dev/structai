@@ -49,3 +49,8 @@ Sensibilidad obligatoria: B = 1,0 y 2,5 m; amax = 0,25 g (perfil E); Mw 6,5 y 7,
 - No dice cuánto sube el agua en Barranquilla, Cartagena o Santa Marta, ni qué edificio va a fallar.
 - No incluye asentamientos, subpresión, sal, ni cambios de amax por el agua más alta.
 - La zapata es un caso tipo. En muchas arenas gobierna el asentamiento y no la capacidad.
+
+## Aclaración, también antes de medir
+
+El resumen de Hatanaka y Uchida (1996) da φ = √(20·N1) + 20°, para N1 entre 3,5 y 30. El 15,4 sale de pasar ese N, medido con cerca de 78 % de energía en Japón, a
+60 % (20 × 60/78); el 78 % es una hipótesis que no se verificó en el texto completo. Se añade la forma con 20 a la sensibilidad.
