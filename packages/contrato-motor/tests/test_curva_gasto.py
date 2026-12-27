@@ -5,7 +5,7 @@ import sys
 from datetime import date, timedelta
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from contrato_motor.curva_gasto import edad_curva, revisar_caudal  # noqa: E402
+from contrato_motor.curva_gasto import edad_curva, edad_curva_por_sesgo, revisar_caudal  # noqa: E402
 
 
 def serie(desde: int, hasta: int, coef, ruido=lambda i: 1.0):
@@ -51,3 +51,27 @@ def test_la_rotura_posterior_a_la_curva_obliga_a_abstenerse():
     regla = revisar_caudal(vieja, date(2021, 8, 27))
     assert regla is not None and regla.hipotesis == "DVT-EN11-1488" and regla.accion == "ABSTENERSE"
     assert revisar_caudal(nueva, date(2021, 8, 27)) is None
+
+
+def _crecidas(i):
+    """Caudal medio diario disperso alrededor de la curva, como en un río que sube y baja en horas."""
+    return 1 + 0.09 * math.sin(i * 1.7) + 0.03 * math.sin(i * 0.61)
+
+
+def test_el_metodo_por_sesgo_encuentra_el_cambio_donde_el_diario_no_puede():
+    s = serie(2010, 2024, lambda a: 85 if a < 2018 else 100, _crecidas)
+    assert edad_curva(*s).estado == "NO_EVALUABLE"
+    e = edad_curva_por_sesgo(*s)
+    assert (e.estado, e.sin_cambio_desde, e.ultimo_ano_distinto) == ("EVALUADA", 2018, 2017)
+
+
+def test_el_metodo_por_sesgo_no_inventa_cambios():
+    assert edad_curva_por_sesgo(*serie(2010, 2024, lambda a: 100, _crecidas)).edad_anos == 14
+    limpia = serie(2010, 2024, lambda a: 80 if a < 2018 else 100)
+    assert edad_curva_por_sesgo(*limpia) == edad_curva(*limpia)
+
+
+def test_el_metodo_por_sesgo_se_abstiene_con_demasiada_dispersion():
+    s = serie(2020, 2024, lambda a: 100, lambda i: 1 + 0.6 * math.sin(i * 1.7))
+    assert edad_curva_por_sesgo(*s).estado == "NO_EVALUABLE"
+    assert edad_curva_por_sesgo({}, {}).motivo == "sin nivel y caudal a la vez"
