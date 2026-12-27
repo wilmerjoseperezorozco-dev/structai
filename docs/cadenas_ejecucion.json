@@ -1,12 +1,12 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1138,
- "funciones": 5732,
+ "modulos": 1140,
+ "funciones": 5750,
  "resolucion": {
-  "externo": 1523,
+  "externo": 1522,
   "import": 544,
-  "local": 861,
+  "local": 862,
   "por_nombre": 197
  },
  "cadenas": [
@@ -38372,7 +38372,7 @@
       "bd"
      ],
      "via": "import",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:106",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:68",
      "norma": false
     },
     {
@@ -38382,7 +38382,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:108",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:70",
      "norma": false
     },
     {
@@ -38392,7 +38392,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:203",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:165",
      "norma": false
     }
    ]
@@ -38464,7 +38464,7 @@
       "bd"
      ],
      "via": "import",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:106",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:68",
      "norma": false
     },
     {
@@ -38474,7 +38474,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:108",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:70",
      "norma": false
     },
     {
@@ -38510,7 +38510,7 @@
       "bd"
      ],
      "via": "import",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:106",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:68",
      "norma": false
     },
     {
@@ -38520,7 +38520,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:108",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:70",
      "norma": false
     },
     {
@@ -41019,13 +41019,13 @@
    "cache_existente": false,
    "secuencia": [
     {
-     "paso": "wr.writerows",
+     "paso": "scripts/hidro/cuencas_nacionales.py::guardar",
      "tipo": "efecto",
      "tipos": [
       "efecto"
      ],
-     "via": "externo",
-     "linea": "scripts/hidro/cuencas_nacionales.py:132",
+     "via": "local",
+     "linea": "scripts/hidro/cuencas_nacionales.py:144",
      "norma": false
     }
    ]
