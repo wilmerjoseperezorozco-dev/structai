@@ -1391,7 +1391,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md. Repetida en #307: la parte de altura no se sostiene con edificios al día."
   },
   {
    "id": "RVI-292-UMAX",
@@ -2502,6 +2502,38 @@
    "motor": null,
    "regla": null,
    "nota": "Sesgo optimista de 0,05 en vigas."
+  },
+ {
+   "id": "DVT-F3B2-ZONA-307",
+   "titulo": "Con edificios al día, más β en zona sísmica alta que en baja, y β disperso",
+   "ciclo": "DVT",
+   "dominio": "estructural",
+   "issue": 307,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_307B_CORPUS_Y_FORM.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Alta menos baja +2,41 [2,04; 2,68], variante central",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "H-F3b-1 y H-F3b-2 repetidas; no ciega. Cumplen en las tres variantes."
+  },
+ {
+   "id": "DVT-F3B2-ALTURA-307",
+   "titulo": "Con edificios al día, en zona baja los pórticos altos tienen más β que los bajos",
+   "ciclo": "DVT",
+   "dominio": "estructural",
+   "issue": 307,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_307B_CORPUS_Y_FORM.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "+0,39 [−0,05; 0,79]; en noviembre era +0,93",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "H-F3b-3 repetida. La ventaja venía de secciones sobredimensionadas del optimizador anterior."
   },
   {
    "id": "RVI-FZ1-1507",

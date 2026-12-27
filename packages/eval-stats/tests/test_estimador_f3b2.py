@@ -80,3 +80,12 @@ def test_columna_corregida_contra_direccional():
     r = b._beta_elemento_2(g, var, np.random.default_rng(1))
     pf, cov = e.direccional(lambda u: g(b._x_de_u(var, u)), 7, 60_000, np.random.default_rng(2))
     assert not r["impreciso"] and r["beta"] == pytest.approx(-norm.ppf(pf), abs=0.06)
+
+
+def test_punto_bueno_apenas_sobre_el_techo_no_se_descarta():
+    """Un modo que no converge deja un punto inútil dentro del techo; el del otro modo está en 8,03. Antes se perdía."""
+    falso, bueno = np.array([0, 4.9, 0, 0]), np.array([8.03, 0, 0, 0])
+    g, otro = _plano(0, 8.03), _plano(1, 30.0)
+    e_form = lambda f: (bueno, True) if f is g else (falso, True)  # noqa: E731
+    r = e.beta_elemento([g, otro], 4, e_form, np.random.default_rng(7), **{**P, "techo": 8.0})
+    assert not r["impreciso"] and r["beta"] == 8.0 and len(r["centros"]) == 2

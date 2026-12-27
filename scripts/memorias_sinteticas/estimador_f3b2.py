@@ -14,6 +14,7 @@ from scipy.stats import chi2
 
 import aprendizaje_activo as ak
 
+MARGEN = 1.0                # puntos hasta techo + MARGEN acompañan a los que están dentro del techo
 SEPARACION = 0.5            # dos puntos más cerca que esto cuentan como uno
 
 
@@ -78,6 +79,8 @@ def beta_elemento(modos, dim: int, form, rng, *, techo: float, n: int, n_rep: in
     pts, conv = centros(modos, dim, form)
     segura = float(g(np.zeros((1, dim)))[0]) >= 0
     cerca = [p for p in pts if np.linalg.norm(p) <= techo] if segura else pts
+    if cerca and segura:                                        # con un punto dudoso dentro del techo, el de otro modo apenas afuera
+        cerca = [p for p in pts if np.linalg.norm(p) <= techo + MARGEN]            # puede ser el bueno (columna 237-24 de #307)
     if not cerca:
         if conv:
             return {"beta": techo, "techo": True, "cov": 0.0, "impreciso": False, "form": True, "centros": pts}
