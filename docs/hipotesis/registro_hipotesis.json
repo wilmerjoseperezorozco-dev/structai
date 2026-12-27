@@ -468,7 +468,7 @@
     "scripts/hidro/caudal_especifico_b0.py"
    ],
    "veredicto": "VALIDACION",
-   "efecto": "Validación ciega en 257 estaciones (T = 10): factor de error típico 1,81, cobertura del IC90 0,90; tan bueno como M2 y mejor calibrado",
+   "efecto": "Validación ciega en 257 estaciones (T = 10): factor de error típico 1,81, cobertura del IC90 0,88 (corregida en #855; antes 0,90); tan bueno como M2, sin ventaja de calibración",
    "destino": "MOTOR",
    "motor": "packages/motor-aquai/src/caudal_regional.py",
    "endpoints": [

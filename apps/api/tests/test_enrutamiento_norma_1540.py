@@ -159,7 +159,9 @@ def test_los_articulos_fijos_van_primero_con_su_continuacion_y_sin_repetir(tmp_p
     monkeypatch.setattr(r, "_indice_local", lambda: ix)
     previos = [r._chunk_de_fila(il.Fila(str(i), "NSR-10 Título C", "s", textos[i], .5, {})) for i in (3, 0)]
     d = r._con_articulos_fijos(COLUMNAS, previos, 10)
-    assert [c.chunk_id for c in d] == ["0", "1", "3"]
+    assert [c.chunk_id for c in d] == ["0", "3"]                          # la continuación queda pegada a su artículo
+    assert d[0].contenido.endswith("ni mayor que 0.04Ag")
+    assert d[1].contenido.startswith("[Aplica a: muros de concreto, caso general, refuerzo HORIZONTAL]")
     assert d[0].contenido.startswith("[Aplica a: columnas, caso general] NSR-10")
     assert r._con_articulos_fijos("deriva máxima", previos, 10) is previos
     monkeypatch.setattr(r, "_indice_local", lambda: None)

@@ -1541,6 +1541,9 @@ def evento_programado(request: Request) -> dict:
             estado["indice_local"] = rag._indice_local() is not None
             import motor_router_contrastivo
             motor_router_contrastivo.route_motores_contrastivo("precalentamiento")
+            # El reordenador también: sin esto lo cargaba la primera pregunta de cada contenedor. La memoria no sube:
+            # ese contenedor lo tendría cargado igual tras su primera consulta.
+            rag._reranker_model().predict([("precalentamiento", "precalentamiento")])
             estado["modelos"] = True
         except Exception as e:  # el calentamiento nunca debe tumbar la función
             log.warning(f"Calentamiento incompleto: {e}")

@@ -27,8 +27,8 @@ def esfuerzo_boussinesq_esquina_rect(q_kpa: float, B_m: float, L_m: float, z_m: 
     """Δσz bajo la esquina de un rectángulo B×L con carga uniforme q (Newmark, forma cerrada)."""
     for n, v in (("B", B_m), ("L", L_m), ("z", z_m)):
         _positivo(n, v)
-    if q_kpa < 0:
-        raise ValueError(f"La presión de contacto q no puede ser negativa ({_REF}).")
+    if not (_finito_real(q_kpa) and q_kpa >= 0):                              # #695: NaN < 0 es falso y pasaba
+        raise ValueError(f"La presión de contacto q debe ser finita y no negativa ({_REF}); se recibió {q_kpa!r}.")
     m, n = B_m / z_m, L_m / z_m
     r = math.sqrt(m * m + n * n + 1.0)
     num = 2.0 * m * n * r

@@ -6,13 +6,21 @@ puntos porcentuales frente a las tablas de fabricante, que el ingeniero puede us
 from __future__ import annotations
 
 import math
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Optional
+
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+
+from contrato_motor.entradas import es_magnitud  # noqa: E402
 
 
 def _positivos(**kw: float) -> None:
     for k, v in kw.items():
-        if not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):
+        if not (es_magnitud(v) and v > 0):
             raise ValueError(f"{k} debe ser un número positivo finito, llegó {v!r}")
 
 

@@ -12,7 +12,7 @@ Capacidad axial de pilotes y grupos (α·Su, τL drenado, SPT) y asentamiento de
 | Normas y métodos | NSR-10 Título H.4.4 y H.4.7; CCP-14 §10.7 |
 | Endpoints | 3 (0 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 82 funciones en 8 archivos |
+| Pruebas del paquete | 84 funciones en 9 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

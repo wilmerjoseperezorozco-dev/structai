@@ -11243,7 +11243,7 @@
         "type": "null"
        }
       ],
-      "description": "Fracción de viviendas que reciben la misma opción que en la base.",
+      "description": "De las viviendas intervenidas en la base o en el escenario, fracción que recibe lo mismo en los dos (1 = asignación idéntica; #701).",
       "title": "Coincidencia Asignacion"
      },
      "descripcion": {
@@ -35245,13 +35245,31 @@
       "$ref": "#/components/schemas/ResultadoCierreLineal"
      },
      "coordenadas_compensadas": {
-      "$ref": "#/components/schemas/ResultadoCoordenadas"
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ResultadoCoordenadas"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo si el cierre angular y el lineal cumplen (#704)"
+     },
+     "coordenadas_preliminares": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ResultadoCoordenadas"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si algún cierre no cumple: sirven para buscar el error, no para replantear"
      }
     },
     "required": [
      "cierre_angular",
-     "cierre_lineal",
-     "coordenadas_compensadas"
+     "cierre_lineal"
     ],
     "title": "SalidaPoligonal",
     "type": "object"

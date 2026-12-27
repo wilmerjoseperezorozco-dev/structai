@@ -78,6 +78,8 @@ def test_presion_negativa_es_incumplimiento_aunque_no_haya_limites():
     s = _s(nodos=[dict(id="R", cota_m=50.0, carga_fija_m=60.0), dict(id="N", cota_m=80.0, demanda_m3s=0.05)])
     r = red_permanente_contrato(s)
     assert r.valor["cumple"] is False and any("negativa" in x for x in r.valor["incumplimientos"])
+    # #992: presión bajo la atmosférica no es cavitación; el texto lo aclara y dice qué revisar
+    assert any("No indica por sí sola cavitación" in x and "Revise cotas" in x for x in r.valor["incumplimientos"])
 
 
 def test_diametro_menor_a_50mm_activa_borde():

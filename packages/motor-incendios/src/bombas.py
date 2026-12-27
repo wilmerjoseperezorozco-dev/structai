@@ -65,8 +65,8 @@ class Bomba:
 
     def __post_init__(self):
         for c in (self.curva_kpa, self.npshr_m, self.eficiencia):
-            if list(c) != sorted(c) or len(c) < 2:
-                raise ValueError(f"{self.id}: curva sin ordenar o con menos de 2 puntos")
+            if len(c) < 2 or any(not b[0] > a[0] for a, b in zip(c, c[1:])):      # #978: dos valores para un mismo caudal no son una curva
+                raise ValueError(f"{self.id}: curva sin ordenar, con caudales repetidos o con menos de 2 puntos")
         if self.curva_kpa[0][0] != 0:
             raise ValueError(f"{self.id}: la curva debe empezar en Q = 0 (cierre)")
         for c in (self.curva_kpa, self.npshr_m, self.eficiencia):

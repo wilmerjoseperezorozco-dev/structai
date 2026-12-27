@@ -80,8 +80,10 @@ class MotorAPU:
         pu    = cd * aiu_obj.factor
 
         # ── Monte Carlo ───────────────────────────────────────
-        pu_mean = pu_std = pu_p05 = pu_p95 = 0.0
-        if run_montecarlo and cd > 0:
+        pu_mean = pu_std = pu_p05 = pu_p95 = None                 # #973: sin simular no hay banda, y 0 no la reemplaza
+        if run_montecarlo and cd <= 0:
+            pu_mean = pu_std = pu_p05 = pu_p95 = 0.0              # todo cuesta cero: no hay nada que simular
+        elif run_montecarlo:
             pu_mean, pu_std, pu_p05, pu_p95 = self._monte_carlo(
                 materiales, mano_obra, equipo, aiu_obj
             )
@@ -97,10 +99,8 @@ class MotorAPU:
             aiu              = aiu_obj,
             costo_aiu        = round(costo_aiu, 2),
             precio_unitario  = round(pu,     2),
-            pu_mean          = round(pu_mean, 2),
-            pu_std           = round(pu_std,  2),
-            pu_p05           = round(pu_p05,  2),
-            pu_p95           = round(pu_p95,  2),
+            **{k: (None if v is None else round(v, 2)) for k, v in
+               (("pu_mean", pu_mean), ("pu_std", pu_std), ("pu_p05", pu_p05), ("pu_p95", pu_p95))},
             capitulo         = capitulo,
             norma_ref        = norma_ref,
             fecha            = time.strftime("%Y-%m-%d"),
@@ -180,12 +180,16 @@ class MotorAPU:
         subtotal_det  = 0.0
         subtotal_mean = 0.0
         detalle       = []
+        sin_simular: list[str] = []                              # sus subtotales entran a la media con el valor determinista
 
         for item in items:
             apu: APUResult = item["apu"]
             cant: float    = item["cantidad"]
             det  = round(apu.precio_unitario * cant, 2)
-            mean = round(apu.pu_mean * cant, 2) if apu.pu_mean > 0 else det
+            simulado = apu.pu_mean is not None
+            if not simulado:
+                sin_simular.append(item.get("actividad", apu.descripcion))
+            mean = round(apu.pu_mean * cant, 2) if simulado else det
             subtotal_det  += det
             subtotal_mean += mean
             detalle.append({
@@ -199,9 +203,8 @@ class MotorAPU:
                 "subtotal":        det,
                 "subtotal_mc":     mean,
                 "norma_ref":       apu.norma_ref,
-                "incertidumbre_pct": round(
-                    (apu.pu_std / apu.pu_mean * 100) if apu.pu_mean > 0 else 0, 1
-                ),
+                "incertidumbre_pct": (None if not simulado else
+                                      round(apu.pu_std / apu.pu_mean * 100, 1) if apu.pu_mean > 0 else 0.0),
             })
 
         return {
@@ -211,6 +214,7 @@ class MotorAPU:
             "subtotal_det":    round(subtotal_det,  2),
             "subtotal_mc_mean":round(subtotal_mean, 2),
             "n_actividades":   len(items),
+            "actividades_sin_simular": sin_simular,
         }
 
     def to_dict(self, result: APUResult) -> dict:

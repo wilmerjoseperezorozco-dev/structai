@@ -85,6 +85,7 @@ def poligonal_cerrada(s: SolicitudPoligonal) -> dict[str, ResultadoMotor]:
     adv_ang = [] if r.cumple_angular else ["El error angular supera la tolerancia: repita las lecturas antes de compensar."]
     adv_lin = [] if r.cumple_lineal else ["La precisión lineal no alcanza la del orden pedido: la compensación reparte un "
                                           "error que no debería repartirse."]
+    cierra = bool(r.cumple_angular and r.cumple_lineal)                 # #704: sin cierre no hay coordenadas compensadas
     out = {
         "cierre_angular": ResultadoMotor(
             valor={"suma_observada_deg": round(r.suma_angulos_observados, 6), "suma_teorica_deg": r.suma_angulos_teorica,
@@ -103,13 +104,15 @@ def poligonal_cerrada(s: SolicitudPoligonal) -> dict[str, ResultadoMotor]:
             supuestos=base + ["precision_1_en = null si el error lineal es menor que 0,1 mm: la precisión no es significativa "
                                         "(ruido de punto flotante, #441)"], en_borde_dominio=False,
             advertencias=[_AVISO_TOL] + adv_lin),
-        "coordenadas_compensadas": ResultadoMotor(
+        ("coordenadas_compensadas" if cierra else "coordenadas_preliminares"): ResultadoMotor(
             valor=[{"id": p.id, "norte_m": round(p.norte, 4), "este_m": round(p.este, 4)} for p in r.coordenadas_finales],
             unidad_si="m",
             ecuacion=("Bowditch: c = −e·(d / perímetro) por lado" if s.metodo == "bowditch" else
                       "Tránsito: c = −e·(|Δ| / Σ|Δ|) por lado y por componente"),
             referencia_normativa="Compensación de poligonales por el método de la brújula (Bowditch) o del tránsito",
-            supuestos=base, en_borde_dominio=False, advertencias=adv_ang + adv_lin),
+            supuestos=base, en_borde_dominio=not cierra,
+            advertencias=[] if cierra else ["NO USAR PARA REPLANTEO: el cierre no cumple la tolerancia del orden pedido. Estas coordenadas "
+                                            "reparten un error que hay que buscar en campo."] + adv_ang + adv_lin),
     }
     return out
 

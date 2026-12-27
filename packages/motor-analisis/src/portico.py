@@ -66,7 +66,11 @@ class Portico:
         if not apoyos:
             raise ValueError("El modelo necesita al menos un apoyo")
         self.nodos, self.elementos, self.apoyos = nodos, elementos, apoyos
+        if not all(math.isfinite(v) for nd in nodos for v in (nd.x, nd.y)):          # #682: NaN <= 0 es falso
+            raise ValueError("Las coordenadas de los nodos deben ser finitas")
         for e in elementos:
+            if not (0 < e.E < math.inf and 0 < e.A < math.inf and 0 < e.I < math.inf):
+                raise ValueError("E, A e I deben ser positivos y finitos")
             if e.i == e.j or self.longitud(e) <= 0:
                 raise ValueError("Elemento de longitud nula")
         self._K = self._ensamblar()

@@ -151,7 +151,7 @@ def test_curva_no_decrece_y_termina_en_el_optimo():
 
 def test_coincidencia_identica_es_uno():
     s = resolver(_dos_zonas(), 10 * M)
-    assert coincidencia(s, s) == 1.0
+    assert coincidencia(_dos_zonas(), s, s) == 1.0
 
 
 def _req(**extra):

@@ -38,4 +38,22 @@ def test_readme_usa_las_mismas_cifras_que_el_resumen_mensual():
 def test_una_metrica_sin_su_patron_falla_en_vez_de_quedar_vieja():
     import pytest
     with pytest.raises(SystemExit, match="aparece 0 veces"):
-        cm.aplicar_metricas("README sin badges", {"motores": "1", "pruebas_badge": "1", "hipotesis": "1", "reglas": "1"})
+        cm.aplicar_metricas("README sin badges", {"motores": "1", "pruebas_badge": "1", "hipotesis": "1", "reglas": "1", "resto": "1"})
+
+
+def test_los_veredictos_del_readme_suman_el_total():
+    """#1138: la lista nombra todas las categorías; antes las exploratorias y no evaluables quedaban sin nombrar."""
+    import json
+    import re
+    t = cm.README_RAIZ.read_text(encoding="utf-8")
+    total = int(re.search(r"que lleva (\d+) hipótesis", t).group(1))
+    principales = [int(re.search(rf"\n- (\d+) {x}", t).group(1)) for x in ("confirmadas", "no confirmadas", "con evidencia")]
+    resto, detalle = re.search(r"\n- las demás (\d+): ([^\n]*)\.", t).groups()
+    assert sum(principales) + int(resto) == total == len(json.loads(cm.HIPOTESIS.read_text(encoding="utf-8"))["hipotesis"])
+    assert sum(map(int, re.findall(r"\d+", detalle))) == int(resto)
+
+
+def test_un_veredicto_nuevo_sin_nombre_falla():
+    import pytest
+    with pytest.raises(SystemExit, match="sin nombre"):
+        cm.resto_veredictos([{"veredicto": "OTRO"}])

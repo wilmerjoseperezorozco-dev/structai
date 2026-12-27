@@ -1,0 +1,620 @@
+{
+"nota": "Título F: lo que leyó el programa y lo que dice la página. null = no se guarda (resto de figura, límite de tabla sin su caso, o apéndice sin numeral).",
+"correcciones": {
+"F.2.10.10.2": {
+"Rn = (5k + Ib)·Fyw·tw": "Rn = (5k + ℓb)·Fyw·tw",
+"Rn = (2.5k + Ib)·Fyw·tw": "Rn = (2.5k + ℓb)·Fyw·tw"
+},
+"F.2.10.10.3": {
+"Rn = 0.80tw²·[1 + 3·(Ib/d)·(tw/tf)^1.5]·√((EFyw·tf)/tw)": "Rn = 0.80tw²·[1 + 3·(ℓb/d)·(tw/tf)^1.5]·√((EFyw·tf)/tw)",
+"Ib/d ≤ 0.2": "ℓb/d ≤ 0.2",
+"Rn = 0.40tw²·[1 + 3·(Ib/d)·(tw/tf)^1.5]·√((EFyw·tf)/tw)": "Rn = 0.40tw²·[1 + 3·(ℓb/d)·(tw/tf)^1.5]·√((EFyw·tf)/tw)",
+"Ib/d > 0.2": "ℓb/d > 0.2",
+"Rn = 0.40tw²·[1 + (((4·(Ib))/d) − 0.2)·(tw/tf)^1.5]·√((EFyw·tf)/tw)": "Rn = 0.40tw²·[1 + (((4·(ℓb))/d) − 0.2)·(tw/tf)^1.5]·√((EFyw·tf)/tw)"
+},
+"F.2.10.10.4": {
+"((h/tw)/(I/bf)) > 1.7": "((h/tw)/(ℓ/bf)) > 1.7"
+},
+"F.2.10.2.2.2": {
+"β = 1.2 − 0.002·(I/w) ≤ 1.0": "β = 1.2 − 0.002·(ℓ/w) ≤ 1.0"
+},
+"F.2.10.2.4": {
+"Mn= ∑ [FnwiyAwei·(xi)−FnwixAwei·(yi)]": "Mn = Σ[Fnwiy·Awei·(xi) − Fnwix·Awei·(yi)]",
+"f·(pi) = [pi·(1.9 − 0.9pi)]^0.3": "f(pi) = [pi·(1.9 − 0.9·pi)]^0.3"
+},
+"F.2.10.7": {
+"Rn = 1.2·(Fy − 90)·Ib·d/20": "Rn = 1.2·(Fy − 90)·ℓb·d/20",
+"Rn = 30.2·(Fy − 90)·Ib·√d/20": "Rn = 30.2·(Fy − 90)·ℓb·√d/20"
+},
+"F.2.11.1.2": {
+"U = (Pu/(Ag·Fc)) + (Mu/SFc)": "U = |Pu/(Ag·Fc) + Mu/(S·Fc)|",
+"Mn = 0.8·(Ib)·Rn": "Mn = 0.8·(ℓb)·Rn",
+"Rn = 2Fy·t·[5tp + Ib] ≤ AFy": "Rn = 2Fy·t·[5tp + ℓb] ≤ AFy"
+},
+"F.2.11.1.3": {
+"U = (Pu/(Ag·Fc)) + (Mu/SFc)": "U = |Pu/(Ag·Fc) + Mu/(S·Fc)|",
+"Rn = 2Fy·t·[5k + Ib]": "Rn = 2Fy·t·[5k + ℓb]",
+"Rn = 1.6t²·[1 + ((3·(Ib))/(H − 3t))]·√EFy·Qf": "Rn = 1.6t²·[1 + ((3·(ℓb))/(H − 3t))]·√EFy·Qf",
+"Rnsenθ= ((Fy·t²)/(1− (tp /B)))·[((2·(Ib))/B)+4·√(1− (tp/B))Qf]": "Rnsenθ= ((Fy·t²)/(1− (tp /B)))·[((2·(ℓb))/B)+4·√(1− (tp/B))Qf]",
+"Rn·sen·θ = ((2Fy·t²)/(1 − (tp/B)))·[((2·(Ib))/B) + 4·√(1 − (tp/B))·Qf]": "Rn·sen·θ = ((2Fy·t²)/(1 − (tp/B)))·[((2·(ℓb))/B) + 4·√(1 − (tp/B))·Qf]",
+"Rn = 2Fy·t·[5tp + Ib]": "Rn = 2Fy·t·[5tp + ℓb]",
+"Rn = 1.6t²·[1 + ((6·(Ib))/B)·(t/tp)^1.5]·√(EFy·(tp/t))": "Rn = 1.6t²·[1 + ((6·(ℓb))/B)·(t/tp)^1.5]·√(EFy·(tp/t))"
+},
+"F.2.11.2.1": {
+"Iov/(Ip·x100)": "Ov = (ℓov/ℓp)·100",
+"Ib = Hb/(sen·θ)": "ℓb = Hb/(sen·θ)"
+},
+"F.2.11.2.2": {
+"exp·(x) = e^x": null,
+"(Pn·sen·θ)ramalacompresión = Fy·t²·[2.0 + 11.33·(Dbcomp/D)]·Qg·Qf": "(Pn·sen θ) del ramal a compresión = Fy·t²·[2.0 + 11.33·(Db comp/D)]·Qg·Qf",
+"(Pn·sen·θ)ramalatensión = (Pn·sen·θ)ramalacompresión": "(Pn·sen θ) del ramal a tensión = (Pn·sen θ) del ramal a compresión",
+"Qg = γ^0.2·[1 + ((0.024·γ^1.2)/(exp·((0.5g/t) − 1.33) + 1))]": "Qg = γ^0.2·[1 + (0.024·γ^1.2)/(exp(0.5·g/t − 1.33) + 1)]",
+"U = (Pu/(Ag·Fc)) + (Mu/SFc)": "U = |Pu/(Ag·Fc) + Mu/(S·Fc)|"
+},
+"F.2.11.2.3": {
+"Pn,ramalquetraslapa = Pn,ramalquetraslapa·((Abj·Fybj)/(Abi·Fybi))": "Pn del ramal traslapado = Pn del ramal que traslapa·((Abj·Fybj)/(Abi·Fybi)) (la página imprime «ramal que traslapa» en los dos lados)",
+"βeff = [(Bb + Hb)ramalacompresión + (Bd + Hb)ramalatensión]/4B": "βeff = [(Bb + Hb) del ramal a compresión + (Bb + Hb) del ramal a tensión]/(4B) (la página imprime Bd en el segundo)",
+"U = (Pu/(Ag·Fc)) + (Mu/SFc)": "U = |Pu/(Ag·Fc) + Mu/(S·Fc)|",
+"Pn·sen·θ = 2Fy·t·[5k + Ib]": "Pn·sen·θ = 2Fy·t·[5k + ℓb]",
+"Pn·sen·θ = 1.6t²·[1 + ((3·(Ib))/(H − 3t))]·√EFy·Qf": "Pn·sen·θ = 1.6t²·[1 + ((3·(ℓb))/(H − 3t))]·√EFy·Qf",
+"Pn,ramalquetraslapa = Fybi·tbi·[(Ov/50)·(2Hbi − 4tbi) + beoi + beov]": "Pn del ramal que traslapa = Fybi·tbi·[(Ov/50)·(2Hbi − 4tbi) + beoi + beov]",
+"Pn,ramalquetraslapa = Fybi·tbi·[2Hbi − 4tbi + beoi + beov]": "Pn del ramal que traslapa = Fybi·tbi·[2Hbi − 4tbi + beoi + beov]",
+"Pn,ramalquetraslapa = Fybi·tbi·[2Hbi − 4tbi + Bbi + beov]": "Pn del ramal que traslapa = Fybi·tbi·[2Hbi − 4tbi + Bbi + beov]"
+},
+"F.2.11.3.1": {
+"Ib = Hb/(sen·θ)": "ℓb = Hb/(sen·θ)"
+},
+"F.2.11.3.2": {
+"U = (Pu/(Ag·Fc)) + (Mu/SFc)": "U = |Pu/(Ag·Fc) + Mu/(S·Fc)|"
+},
+"F.2.11.3.3": {
+"Mn = 0.5Fy t·(Hb + 5t)²": "Mn = 0.5·F*y·t·(Hb + 5t)²",
+"Mn = Fyp·[Zb − (1 − (beoi/Bb))·Bb·Hb·tb]": "Mn = Fyb·[Zb − (1 − beoi/Bb)·Bb·Hb·tb] (la página imprime Fyp)",
+"Mn = Fy t·(B − t)·(Hb + 5t)": "Mn = F*y·t·(B − t)·(Hb + 5t)",
+"Mn=2Fyt·[Hbt+ √(BHt·(B + H))]": "Mn = 2·Fy·t·[Hb·t + √(B·H·t·(B + H))]",
+"U = (Pu/(Ag·Fc)) + (Mu/SFc)": "U = |Pu/(Ag·Fc) + Mu/(S·Fc)|",
+"beoi = (10/(B/t))·(Fyt/(Fyb·tb))·Bb ≤ Bb": "beoi = (10/(B/t))·((Fy·t)/(Fyb·tb))·Bb ≤ Bb"
+},
+"F.2.11.4": {
+"Rn = Fnw·tw·Ie": "Rn = Fnw·tw·ℓe",
+"Ie = 2·(10/(B/t))·(Fyt/(Fyp·tp))·Bp ≤ 2Bp": "ℓe = 2·(10/(B/t))·((Fy·t)/(Fyp·tp))·Bp ≤ 2Bp",
+"Ie = (2Hb/(sen·θ)) + 2beoi": "ℓe = (2Hb/(sen·θ)) + 2beoi",
+"beoi = (10/(B/t))·(Fyt/(Fyb·tb))·Bb ≤ Bb": "beoi = (10/(B/t))·((Fy·t)/(Fyb·tb))·Bb ≤ Bb",
+"Ie = ((2·(Hb − 1.2tb))/(sen·θ)) + 2·(Bb − 1.2tb)": "ℓe = ((2·(Hb − 1.2tb))/(sen·θ)) + 2·(Bb − 1.2tb)",
+"beoi = (10/(B/t))·(Fyt/(Fybi·tbi))·Bbi ≤ Bbi": "beoi = (10/(B/t))·((Fy·t)/(Fybi·tbi))·Bbi ≤ Bbi",
+"Ie = (2Hb/(sen·θ)) + 2beoj": "ℓe = (2Hb/(sen·θ)) + 2beoj",
+"Ie = 2·(Hbj − 1.2tbj)/(sen·θj)": "ℓe = 2·(Hbj − 1.2tbj)/(sen·θj)",
+"(2Ov/50)·[(1 − (Ov/100))·(Hbi/(sen·θi)) + (Ov/100)·(Hbi/(sen·(θi + θj)))] + beoi + beov": "ℓe = (2Ov/50)·[(1 − (Ov/100))·(Hbi/(sen·θi)) + (Ov/100)·(Hbi/(sen·(θi + θj)))] + beoi + beov",
+"2·[(1 − (Ov/100))·(Hbi/(sen·θi)) + (Ov/100)·(Hbi/(sen·(θi + θj)))] + beoi + beov": "ℓe = 2·[(1 − (Ov/100))·(Hbi/(sen·θi)) + (Ov/100)·(Hbi/(sen·(θi + θj)))] + beoi + beov"
+},
+"F.2.15.2.3": {
+"Mmid > (M1/M2)/2": "Mmid > (M1 + M2)/2 (la página imprime M1/M2)",
+"Mmid < (M1/M2)/2": "Mmid < (M1 + M2)/2 (la página imprime M1/M2)"
+},
+"F.2.16.1": {
+"CS = (504SLS⁴/IS)": "Cs = 504·S·Ls⁴/Is"
+},
+"F.2.17.3": {
+"FSR = ((Cf·329)/nSR)^0.333 ≥ FTH": "FSR = (Cf·329/nSR)^0.333 ≥ FTH",
+"FSR = ((Cf·x11x10⁴)/nSR)^0.167 ≥ FTH": "FSR = (Cf·11×10⁴/nSR)^0.167 ≥ FTH",
+"FSR = (14.4x10¹¹/nSR)^0.333 ≥ 68.9": "FSR = (14.4×10¹¹/nSR)^0.333 ≥ 68.9",
+"FSR = RPJP·(14.4x10¹¹/nSR)^0.333": "FSR = RPJP·(14.4×10¹¹/nSR)^0.333",
+"FSR = RFIL·(14.4x10¹¹/nSR)^0.333": "FSR = RFIL·(14.4×10¹¹/nSR)^0.333"
+},
+"F.2.17.4": {
+"FSR = (1.28x10¹¹/nSR)^0.333 ≥ 48.0": "FSR = (1.28×10¹¹/nSR)^0.333 ≥ 48.0"
+},
+"F.2.18.2.4.3.2.2": {
+"Fcr(T) = [0.42·√(Fy(T)/Fe(T))]·Fy(T)": "Fcr(T) = [0.42^√(Fy(T)/Fe(T))]·Fy(T) (la página imprime la raíz a la altura del 0.42; va como exponente)"
+},
+"F.2.18.2.4.3.2.3": {
+"Mn(T) = Cb·[Mr(T) + [Mp(T) − Mr(T)·(1 − Lb/Lr(T))^cx]]": "Mn(T) = Cb·[Mr(T) + [Mp(T) − Mr(T)]·(1 − Lb/Lr(T))^cx] (la página imprime mal cerrado el corchete)"
+},
+"F.2.2.4.1.2": {
+"0.56·√(E/Fy)": null,
+"√(kc·E/Fy)": null,
+"0.45·√(E/Fy)": null,
+"0.75·√(E/Fy)": null,
+"1.49·√(E/Fy)": null,
+"1.40·√(E/Fy)": null,
+"0.11E/Fy": null,
+"√(E/Fy)": null,
+"0.95·√(kc·E/FL)": null,
+"0.54·√(E/Fy)": null,
+"0.91·√(E/Fy)": null,
+"0.38·√(E/Fy)": null,
+"1.0·√(E/Fy)": null,
+"0.84·√(E/Fy)": null,
+"1.03·√(E/Fy)": null,
+"3.76·√(E/Fy)": null,
+"5.70·√(E/Fy)": null,
+"((hc/hp)·√(E/Fy))/((0.54·(Mp/My)−0.09)²)": null,
+"1.12·√(E/Fy)": null,
+"2.42·√(E/Fy)": null,
+"0.07E/Fy": null,
+"0.31E/Fy": null
+},
+"F.2.22.2.2": {
+"1 − (∑Ppiso/∑Pepiso)": "B2 = 1/(1 − ΣPpiso/ΣPe piso)",
+"Pepiso = RM·(HL/ΔH)": "Pe piso = RM·(H·L/ΔH)"
+},
+"F.2.3.2.3": {
+"τb = 4·[Pu/(Py·(1 − Pu/Py))]": "τb = 4·(Pu/Py)·(1 − Pu/Py)"
+},
+"F.2.4.3": {
+"x = D/π": null,
+"x = ((B² + 2BH)/(4·(B + H)))": null,
+"x = (B²/(4·(B + H)))": null,
+"bf ≥ 2/3d": null,
+"bf < 2/3d": null,
+"(I·w)/(B·x)": null,
+"U = 1 − x": "U = 1 − x̄/ℓ, con x̄ = D/π (tubo circular), (B² + 2BH)/(4·(B + H)) (tubo rectangular con platina concéntrica única) o B²/(4·(B + H)) (con dos platinas laterales)"
+},
+"F.2.5.3": {
+"Fcr = 0.658^Fy /^Fe·Fy": "Fcr = [0.658^(Fy/Fe)]·Fy"
+},
+"F.2.5.4": {
+"Fcr = ((Fcry + Fcrz)/2H)·[1 − √(1 − ((4Fcry·Fcrz·H)/((F + F)²))crycrz)]": "Fcr = ((Fcry + Fcrz)/(2H))·[1 − √(1 − (4·Fcry·Fcrz·H)/(Fcry + Fcrz)²)]",
+"Fe = ((Fey + Fez)/2H)·[1 − √(1 − ((4Fey·Fez·H)/((F + F)²))eyez)]": "Fe = ((Fey + Fez)/(2H))·[1 − √(1 − (4·Fey·Fez·H)/(Fey + Fez)²)]",
+"ro² = xo² + yo² + ((Ix + Iy)/Ag)": "r̄o² = xo² + yo² + (Ix + Iy)/Ag"
+},
+"F.2.5.5": {
+"4·[(bI/bs)² − 1]": "4·[(bℓ/bs)² − 1]",
+"6·[(bI/bs)² − 1]": "6·[(bℓ/bs)² − 1]"
+},
+"F.2.5.6.1": {
+"(KL/r)m": null,
+"(KL/r)o": null,
+"(KL/r)m = √((KL/r)0² + (α²/(1 +α²))·[0.82·(a/rib)² + 1.65·(AaLib/Ib) + 51.32·(anAi/(Lb·Ab))])": "(KL/r)m = √((KL/r)o² + (α²/(1 + α²))·[0.82·(a/rib)² + 1.65·(Ai·a·Lb)/Ib + 51.32·(a·n·Ai)/(Lb·Ab)])"
+},
+"F.2.5.7": {
+"Fcr = Q·0.658^QFy /^Fe·Fy": "Fcr = Q·[0.658^(Q·Fy/Fe)]·Fy"
+},
+"F.2.6.10.3": {
+"Mn = Fy·Sc·(2.43 − 1.72·(b/t)·√(E/Fy))": "Mn = Fy·Sc·(2.43 − 1.72·(b/t)·√(Fy/E)) (la página imprime √(E/Fy), que daría resistencias negativas)"
+},
+"F.2.6.13.5": {
+"(M1/M2)": null
+},
+"F.2.7.3.3": {
+"(b/t)st": null
+},
+"F.2.7.6": {
+"Fcr = (1.60E/(√(Lv/D)·(D/t)⁵ /⁴))": "Fcr = 1.60·E/(√(Lv/D)·(D/t)^(5/4))",
+"Fcr = (0.78E/((D/t)³ /²))": "Fcr = 0.78·E/(D/t)^(3/2)"
+},
+"F.2.8.1.3": {
+"Muy/(φ·Muy) ≥ 0.05": "Muy/(φ·Mny) ≥ 0.05 (la página imprime φMuy)"
+},
+"F.2.8.2": {
+"φb·Mn/S": null,
+"(fra/Fca) + (frbw/Fcbw) + (frbz/Fcbz) ≤ 1.0": "|fra/Fca + frbw/Fcbw + frbz/Fcbz| ≤ 1.0"
+},
+"F.2.8.3.1": {
+"Fcr = (1.23E/(√(L/D)·(D/t)⁵ /⁴))": "Fcr = 1.23·E/(√(L/D)·(D/t)^(5/4))",
+"Fcr = (0.60E/((D/t)³ /²))": "Fcr = 0.60·E/(D/t)^(3/2)"
+},
+"F.2.9.1.4": {
+"2.26·√(E/Fy)": null,
+"3.0·√(E/Fy)": null,
+"5.0·√(E/Fy)": null,
+"0.15E/Fy": null,
+"0.19E/Fy": null,
+"0.31E/Fy": null,
+"5.70·√(E/Fy)": null,
+"0.09E/Fy": null
+},
+"F.2.9.2.1.2": {
+"Pn = Pno·0.658·(no^P /e^P)": "Pn = Pno·[0.658^(Pno/Pe)]"
+},
+"F.2.9.3.4.2": {
+"Mn=Mp− [Mp−My]·(λ−λp)(λr−λp)": "Mn = Mp − (Mp − My)·((λ − λp)/(λr − λp)) (la página imprime los dos paréntesis sin la raya de fracción)"
+},
+"F.2.9.8.2.1": {
+"wr/hr ≥ 1.5": null,
+"wr/hr < 1.5": null
+},
+"F.2.9.8.2.3": {
+"Qn = 0.3·(tf + 0.5tw)·Ic·√(f'c·Ec)": "Qn = 0.3·(tf + 0.5tw)·ℓc·√(f'c·Ec)"
+},
+"F.3.11.2.7.3": {
+"± 0.8kJ/mm": null
+},
+"F.3.11.3.5.3": {
+"Δb = 0.5·Δbm": null,
+"Δb = 1.5·Δbm": null,
+"Δb = 2·Δbm": null
+},
+"F.3.4.1.1.2": {
+"0.30·√(E/Fy)": null,
+"0.38·√(E/Fy)": null,
+"0.45·√(E/Fy)": null,
+"0.30·√(E/Fy)·[^a]": null,
+"0.55·√(E/Fy)·[^b]": null,
+"0.64·√(E/Fy)·[^c]": null,
+"3.76·√(E /Fy)·(1−2.75Ca)": null,
+"2.45·√(E /Fy)·(1−0.93Ca)": null,
+"1.49·√(E/Fy)": null,
+"0.94·√(E/Fy)": null,
+"0.044E/(Fy·[^e])": null,
+"0.038E/Fy": null,
+"1.4·√(E/ Fy)": null,
+"2.26·√(E/ Fy)": null,
+"0.076E/ Fy": null,
+"0.15E/ Fy": null,
+"0.38·√(E /Fy)": null,
+"0.6·√(E /Fy)": null,
+"1.12·√(E /Fy)": null,
+"2.45·√(E /Fy)": null,
+"3.76·√(E /Fy)": null,
+"0.07E/Fy": null
+},
+"F.3.5.3.4.1": {
+"(∑Mpc/∑Mpb) > 1": "ΣM*pc/ΣM*pb > 1",
+"∑Mpc= ∑Zc·(Fyc−Puc/Ag)": "ΣM*pc = Σ Zc·(Fyc − Puc/Ag)",
+"∑Mpb= ∑ (1.1RyFybZb+Muv)": "ΣM*pb = Σ(1.1·Ry·Fyb·Zb + Muv)",
+"∑Mpb= ∑ (1.1RyFybZRBS+Muv)": "ΣM*pb = Σ(1.1·Ry·Fyb·ZRBS + Muv)"
+},
+"F.3.6.3.5.2": {
+"Pu/Py > 1.5": "Pu/Py > 0.15 (la página imprime 1.5)"
+},
+"F.3.6.5.5.2": {
+"Vn = 0.42Fy·tw·Lcf·sen·2·α": "Vn = 0.42·Fy·tw·Lcf·sen(2α)"
+},
+"F.3.7.3.4.1": {
+"(∑Mpcc/∑Mp,esp) > 1": "ΣM*pcc/ΣM*p,esp > 1",
+"∑Mp,esp= ∑ (1.1Mp,esp+Muv)": "ΣM*p,esp = Σ(1.1·Mp,esp + Muv)"
+},
+"F.4.2.1.1.2": {
+"wf= √(0.061tdE/fav)·⁴√(100cf/d)": null
+},
+"F.4.2.2.1": {
+"(1 − 0.22/λ)/λ": null
+},
+"F.4.2.2.3": {
+"ψ = f2·f1": "ψ = |f2/f1|",
+"b1 = be/(1 + ψ) − b1": "b2 = be/(1 + ψ) − b1 (la página imprime b1 a la izquierda)"
+},
+"F.4.2.3.2": {
+"ψ = f1·f2": "ψ = |f1/f2|"
+},
+"F.4.2.5.1.1": {
+"β = 1 + γ·n + 1": "β = (1 + γ·(n + 1))^(1/4)"
+},
+"F.4.3.3.1.4": {
+"[45·360·(1 −ξweb) + 62160]·(L/ho)² + 448·π² + (ho/L)²·[53 + 3·(1 −ξweb)]·π⁴": null,
+"f1 = − f2": null,
+"Fd = β·((kφfe + kφwe + kφ)/(k \u0004φfg + k \u0004φwg))": "Fd = β·(kφfe + kφwe + kφ)/(k̃φfg + k̃φwg)",
+"Lcr = (((4·π⁴·ho·(1 −μ²))/t³)·(Ixf·(xo − hx)² + Cwf − (Ixyf²/Iyf)·(xo − hx)²) + ((π⁴·ho⁴)/720))¹": "Lcr = ((4·π⁴·ho·(1 − μ²)/t³)·(Ixf·(xo − hx)² + Cwf − (Ixyf²/Iyf)·(xo − hx)²) + π⁴·ho⁴/720)^(1/4)"
+},
+"F.4.3.3.3.1": {
+"(M/M)^n": null,
+"√((M/(φb·Mnxo))² + (V/(φv·Vn))²) ≤ 1.0": "√((M̄/(φb·Mnxo))² + (V̄/(φv·Vn))²) ≤ 1.0",
+"M/(φb·Mnxo) > 0.5": "M̄/(φb·Mnxo) > 0.5",
+"V/(φv·Vn) > 0.7": "V̄/(φv·Vn) > 0.7",
+"0.6·(M/(φb·Mnxo)) + (V/(φv·Vn)) ≤ 1.3": "0.6·(M̄/(φb·Mnxo)) + (V̄/(φv·Vn)) ≤ 1.3"
+},
+"F.4.3.3.4.1": {
+"h/t ≤ 154": null,
+"h/t ≤ 200": null,
+"N/t ≤ 210": null,
+"N/h ≤ 1.0": null,
+"R/t ≤ 5": null,
+"R/t ≤ 3": null,
+"N/h ≤ 2.0": null,
+"R/t ≤ 9": null,
+"R/t ≤ 12": null,
+"R/t ≤ 2": null,
+"R/t ≤ 1": null,
+"R/t ≤ 5.5": null,
+"N/t ≤ 200": null,
+"N/h ≤ 2": null,
+"R/t ≤ 10": null,
+"R/t ≤ 4": null,
+"N/h ≤ 3": null,
+"R/t ≤ 20": null
+},
+"F.4.3.3.5.1": {
+"(P/Pn)·(M/Mnxo)": "0.91·(P̄/Pn) + (M̄/Mnxo) ≤ 1.33·φ"
+},
+"F.4.3.3.7.1": {
+"b1 = 25t·0.0024·(Lst/t) + 0.72 ≤ 25t": "b1 = 25t·[0.0024·(Lst/t) + 0.72] ≤ 25t",
+"b2 = 12t·0.0044·(Lst/t) + 0.83 ≤ 12t": "b2 = 12t·[0.0044·(Lst/t) + 0.83] ≤ 12t"
+},
+"F.4.3.3.7.3": {
+"Y = ((esfuerzo·de·fluencia·del·acero·del·alma)/(esfuerzo·de·fluencia·del·acero·del·rigidizador))": "Y = (esfuerzo de fluencia del acero del alma)/(esfuerzo de fluencia del acero del rigidizador)"
+},
+"F.4.3.4.1": {
+"Fn = (0.658c^λ²)·Fy": "Fn = [0.658^(λc²)]·Fy"
+},
+"F.4.3.4.1.2": {
+"Fe= (1/(2·β))·[(σex+σt)− √((σex + σt)² −βσ·4ex·σt)]": "Fe = (1/(2β))·[(σex + σt) − √((σex + σt)² − 4·β·σex·σt)]"
+},
+"F.4.3.4.2": {
+"Fd = ((kφfe + kφwe + kφ)/(k \u0004φfg + k \u0004φwg))": "Fd = (kφfe + kφwe + kφ)/(k̃φfg + k̃φwg)",
+"Lcr = (((6·π⁴·ho·(1 −μ²))/t³)·(Ixf·(xo − hx)² + Cwf − (Ixyf²/Iyf)·(xo − hx)²))": "Lcr = ((6·π⁴·ho·(1 − μ²)/t³)·(Ixf·(xo − hx)² + Cwf − (Ixyf²/Iyf)·(xo − hx)²))^(1/4)",
+"(Lm·Lcr)^ln·(m^L /cr^L)": "(Lm/Lcr)^(ln(Lm/Lcr)) para Lm < Lcr"
+},
+"F.4.3.5.1.1": {
+"(Mx/(φb·Mnxt)) + (My/(φb·Mnyt)) + (T/(φt·Tn)) ≤ 1.0": "(M̄x/(φb·Mnxt)) + (M̄y/(φb·Mnyt)) + (T̄/(φt·Tn)) ≤ 1.0",
+"(Mx/(φb·Mnx)) + (My/(φb·Mny)) − (T/(φt·Tn)) ≤ 1.0": "(M̄x/(φb·Mnx)) + (M̄y/(φb·Mny)) − (T̄/(φt·Tn)) ≤ 1.0"
+},
+"F.4.3.5.2.1": {
+"(P/(φc·Pn)) + ((Cmx·Mx)/(φb·Mnx·αx)) + ((Cmy·My)/(φb·Mny·αy)) ≤ 1.0": "(P̄/(φc·Pn)) + ((Cmx·M̄x)/(φb·Mnx·αx)) + ((Cmy·M̄y)/(φb·Mny·αy)) ≤ 1.0",
+"(P/(φc·Pno)) + (Mx/(φb·Mnx)) + (My/(φb·Mny)) ≤ 1.0": "(P̄/(φc·Pno)) + (M̄x/(φb·Mnx)) + (M̄y/(φb·Mny)) ≤ 1.0",
+"P/(φc·Pn) ≤ 0.15": "P̄/(φc·Pn) ≤ 0.15",
+"(P/(φc·Pn)) + (Mx/(φb·Mnx)) + (My/(φb·Mny)) ≤ 1.0": "(P̄/(φc·Pn)) + (M̄x/(φb·Mnx)) + (M̄y/(φb·Mny)) ≤ 1.0"
+},
+"F.4.4.1.2": {
+"(KL/r)m": null,
+"(KL/r)o": null
+},
+"F.4.4.3.2.1": {
+"PL1 = 1.5·Wy·K' − (Wx/2) + (Mz/d)": "PL1 = 1.5·[Wy·K' − (Wx/2) + (Mz/d)]",
+"PL2 = 1.5·Wy·K' − (Wx/2) − (Mz/d)": "PL2 = 1.5·[Wy·K' − (Wx/2) − (Mz/d)]",
+"PL2 = Py·K' − (Px/2) + (Mz/d)": "PL2 = Py·K' − (Px/2) − (Mz/d) (la página imprime + Mz/d; el signo contrario es el que corresponde con F.4.4.3 para carga distribuida)",
+"1.4·(1 − I/a)": "1.4·(1 − ℓ/a)"
+},
+"F.4.4.6.1.1": {
+"2.8 ≤ altura/(ancho·del·ala) ≤ 4.5": "2.8 ≤ altura/ancho del ala ≤ 4.5",
+"16 ≤ ancho·plano/(espesor·del·ala) ≤ 43": "16 ≤ ancho plano/espesor del ala ≤ 43"
+},
+"F.4.4.6.1.3": {
+"70 ≤ ancho·plano·del·ala/t ≤ 50": null,
+"10·300·N/m/m": null,
+"Pn = C1·C2·C3·AE/(29·500)": "Pn = C1·C2·C3·A·E/29500"
+},
+"F.4.4.6.1.4": {
+"16 ≤ ancho·plano·del·ala/t < 50": "16 ≤ ancho plano del ala/t < 50"
+},
+"F.4.4.6.3.1": {
+"(C5/(1·000))·(Np)·(ELt²/d²)": "(C5/1000)·(Np)·(E·L·t²/d²)",
+"Kreq = (1/φ)·((20·∑i=P1Pi^N)/d)": "Kreq = (1/φ)·(20·|Σ(i = 1 a Np) Pi|/d)"
+},
+"F.4.5.2.2.1.1": {
+"emin = (P/(φ·Fu·t))": "emin = (P̄/(φ·Fu·t))"
+},
+"F.4.5.2.7": {
+"U = 1.0 − 1.20x/L < 0.9": "U = 1.0 − 1.20x̄/L < 0.9",
+"U = 1.0 − 0.36x/L < 0.90": "U = 1.0 − 0.36x̄/L < 0.90"
+},
+"F.4.5.3.2": {
+"An=0.90·[Ag−nbdht+ (∑'s2/4g)t]": "An = 0.90·[Ag − nb·dh·t + (Σs'²/(4g))·t]",
+"U = 1.0 − 1.20x/L < 0.9": "U = 1.0 − 1.20x̄/L < 0.9",
+"U = 1.0 − 0.36x/L < 0.9": "U = 1.0 − 0.36x̄/L < 0.9"
+},
+"F.4.5.3.3.1": {
+"d/t < 10": null,
+"10 ≤ d/t ≤ 22": null,
+"d/t > 22": null,
+"4 − 0.1·(d/t)": "C = 4 − 0.1·(d/t) si 10 ≤ d/t ≤ 22; C = 3.0 si d/t < 10"
+},
+"F.4.5.4.5": {
+"(Q/Pns) + 0.71·(T/Pnov) ≤ 1.10·φ": "(Q̄/Pns) + 0.71·(T̄/Pnov) ≤ 1.10·φ"
+},
+"F.4.7.5.6.3": {
+"Ns·Fy·As·Awebs/(2·Abf)/(142.58·fc·Ec)": "Ns = Fy·(As − Awebs/2 − Abf)/(142.58·(f'c·Ec)^(1/2))"
+},
+"F.4.7.5.8.2": {
+"√((M/(φb·Mn))² + (V/(φv·Vn))²) ≤ 1.0": "√((M̄/(φb·Mn))² + (V̄/(φv·Vn))²) ≤ 1.0"
+},
+"F.4.7.7.4": {
+"be=bm+ (4/3)(1−x/L)x": "be = bm + (4/3)·(1 − x/L)·x"
+},
+"F.4.8.4.2.7.3": {
+"0.11·(α2)(e0.5/t1.5)+5.5α≤S": "wdt = 0.11·(α²)·(e^0.5/t^1.5) + 5.5·α ≤ S"
+},
+"F.4.8.4.3.2.1.3": {
+"(M/R)^x": null,
+"(P/Pno) + (Mx/Mnxo) + (R/Rn) ≤ 1.49·φ": "(P̄/Pno) + (M̄x/Mnxo) + (R̄/Rn) ≤ 1.49·φ"
+},
+"F.4.8.4.3.2.3": {
+"(RP/(φc·Pn)) + ((Cmy·RPe)/(φb·Mny·αy)) ≤ 1.0": "(R·P̄/(φc·Pn)) + ((Cmy·R·P̄e)/(φb·Mny·αy)) ≤ 1.0"
+},
+"F.5": {
+"pa = 0.5·(f0.2 + fu)": null,
+"po = 1.28f0.2 − 0.2fu": null,
+"paz = k'z·pa": null,
+"pm = kL·po": null,
+"MRS = φ·Mu": null,
+"Mu = Mus + ((βo −β)/(β −β1o))·(Muf − Mus)": null,
+"z = δ·α·η·zo": null,
+"δ = ((1.5 + 1.3L/zo)/(3 + L/zo))": null,
+"α = 0.75 + 0.005A": null,
+"α = 0.5 + To/T1": null,
+"α = 2To/T1": null,
+"z = 0.5·(XA + XB)": null,
+"0.50po6/po": null,
+"0.55pa6/pa": null,
+"0.6po6/po": null,
+"0.6pa6/pa": null,
+"0.8po6/po": null,
+"0.8pa6/pa": null,
+"J= (1/3)·∑bt³": null,
+"J= ∑ {(p+qN)t}+⁴·(1/3)·∑bt³": null,
+"Ip = Ix + Iy = Ag²": null,
+"bd·(a − c/6)": null,
+"2aP − bd·(a − c/6)": null,
+"bt {2aP − bd·(a − c/6)}": null,
+"e = ((1.05·x·10⁹)/(2.35·x·10⁷)) = 45": null,
+"b²·d²/3": null,
+"P² − bdP + b²·d²/3": null,
+"bt·(P² − bdP + b²·d²/3)": null,
+"H = (2·x·2.80·x·10¹⁰) − (45·x·1.05·x·10⁹) = 8.7·x·10⁹": null,
+"bt·(P − bd/2)": null,
+"K = ((− 2·x·150000)/560) = − 535.7": null,
+"bt·[{(P + K)(P + K − bd)} + (b²·d²/3)]": null,
+"H = (2·x·80.5·x·10⁶) = 161·x·10⁶": null,
+"Iuu = 8.24·x·10⁴": null,
+"Ivv = 1.22·x·10⁴": null,
+"A = 1·969": null,
+"bd·(au /2−cu /12)": null,
+"bd·(av /2−cv /12)": null,
+"bt·(auP)− {bd·(au /2−au /12)}": null,
+"bt·(avP)− {bd·(av /2−av /12)}": null,
+"U=− ((∑ (bt·[(avP)− [bd·(av/2−cv/12)]]))/Iuu)=− (338.3/8.24)=−41.1": null,
+"V= ((∑ (bt·[(auP)− [bd·(au/2−cu/12)]]))/Ivv)= (60.7/1.22)=49.8": null,
+"g = (U² + V²)¹² = 64.5": null,
+"bt·(''P−bd /2)": null,
+"('K= ((∑ [bt·(''P−bd/2)])/A)=− ((3.663·x·10⁶)/1969)=)/((''P−K)('''P−K−bd))": null,
+"e= (3b/(F + 6))": null,
+"e= ((a²·b²·t)/Ix)·((1/4)+ (c/2b)− (2c³/(3a²·b)))": null,
+"F= ((at·F1 +)/bt2)": null,
+"H= ((b²·t)/6)·(4c3+6ac2+3a2c+a2b)−e2Ix": null,
+"e= ((a²·b²·t)/Ix)·((1/4)+ (c/2b)− (2c²/(3a²·b)))": null,
+"H= ((a²·Iy)/4)": null,
+"H= ((b²·t)/6)·(4c3−6ac2+3a2c+a2b)−e2Ix": null,
+"e= ((y1·I1 − y2·I2)/Iy)": null,
+"H= ((a²·Iy)/4)+cbt²²·((a/2)+ (c/3))": null,
+"H= ((a²·I1·I2)/Iy)": null,
+"H= ((b²·t)/(12·(2b + a + 2c)))x·[a2·(b2+2ba+4bc+6ac)+4c2·(3ba+3a2+4bc+2ac+c2)]": null,
+"H= ((a²·b³·t2)/12)·((2a + b)/(a + 2b))": null,
+"λ = π·(ES/Mcr)": null,
+"λ = k·λt": null,
+"s = λs/λt": null,
+"X = Ig/Ip": null,
+"λ = (Q/(X¹ /²))·λt": null,
+"(1 − u²/rp²) + (1 − v²/rp²)·γ": null,
+"x³ − 3x² + Ax − B = 0": null,
+"B = ((27X²·γ·sv²)/((C + sv²)³))": null,
+"(T0/T1)>1": null
+},
+"F.5.2.2.1": {
+"5.65·(S0)1 /2": "5.65·(S0)^(1/2)"
+},
+"F.5.4.11": {
+"k= [(2Xs²/(1 + s² − {(1 + s²) − 4Xs²}¹²))]¹": null
+},
+"F.5.4.12": {
+"1.0≥ (a/d)≥0.5": null
+},
+"F.5.4.2": {
+"g=0.65+0.35yo /yc": null,
+"1 ≥ yo/yc ≥ 0": null,
+"g=0.65+0.30yo /yc": null,
+"0 ≥ yo/yc ≥− 1": null,
+"g=0.7/ (1−yo /yc)": null,
+"yo/yc ≤− 1": null
+},
+"F.5.4.3.2": {
+"β = ((b/t)/([1 + (0.006b⁴/(R²·t²))]¹ /²))": "β = (b/t)/[1 + 0.006·b⁴/(R²·t²)]^(1/2)",
+"β = 3·(D·t)¹ /²": "β = 3·(D/t)^(1/2)"
+},
+"F.5.4.3.3": {
+"ε= (25 /po)¹²": "ε = (25/po)^(1/2)",
+"ε = (25y1/(po·y2))": "ε = (25·y1/(po·y2))^(1/2)"
+},
+"F.5.4.4": {
+"h= {1+0.1·(c /t−1)2}^−12": null,
+"h= {1+2.5·(c /t−1)²/(b /t)}^−12": null,
+"c/t ≥ 1": null,
+"h= {1+4.5·(c /t−1)²/(b /t)}^−12": null
+},
+"F.5.4.4.2": {
+"f = 0.9 + 0.1·[n − 1/2]": "f = 0.9 + 0.1·[(n − 1)/2]^(1/2)",
+"f = 0.8 + 0.2·[n − 1/29]": "f = 0.8 + 0.2·[(n − 1)/29]^(1/2) (tal como está impresa)"
+},
+"F.5.4.4.3": {
+"zo = 3.0tB²·tA": "zo = 3.0·tB²/tA (la página imprime sin la raya de división)"
+},
+"F.5.4.5": {
+"kL=11 /x−28 /x²": null,
+"kL=105 /x²": null,
+"kL=10 /x−24 /x²": null,
+"kL=32 /x−220 /x²": null,
+"kL=29 /x−198 /x²": null,
+"kL=1034 /x²": null,
+"x = β/ε": null
+},
+"F.5.4.5.2": {
+"ε = (25y1/(po·y2))": "ε = (25·y1/(po·y2))^(1/2)"
+},
+"F.5.4.5.3": {
+"VRS = φ·((34·000Nt³)/d) ≤ φ·pv·Av": "VRS = φ·(34000·N·t³/d) ≤ φ·pv·Av"
+},
+"F.5.4.5.6": {
+"λ = λy = (I/ry)": "λ = λy = ℓ/ry",
+"λ = π·(ES/Mcr)": "λ = π·(E·S/Mcr)^(1/2)",
+"M = 0.6M1 + 0.4M2": "M̄ = 0.6·M1 + 0.4·M2"
+},
+"F.5.4.6.1": {
+"H= ∑Ah− (∑xt²/4y)": "H = ΣAh − Σ(x²·t/(4y))"
+},
+"F.5.4.7.3": {
+"λ = I/r": "λ = ℓ/r"
+},
+"F.5.4.7.4": {
+"s·(1.4·(λu/λ0))": null,
+"λ = π·(EA/Pcr)": "λ = π·(E·A/Pcr)^(1/2)",
+"λ0 = λ8 = (B·t) {4.4 + 1.1·(D·B)²} − 0.7·ρ^1.5·(B·t) /2¹": "λ0 = λ8 = (B/t)·{4.4 + 1.1·(D/B)²} − 0.7·ρ^1.5·(B/t)^(1/2)",
+"X·0.35D/(B·0.04·D)/B": "X = 0.35·D/B − 0.04·(D/B)²"
+},
+"F.5.4.7.5": {
+"S = 0.6 + 0.5·(^−0.02λ) ≤ 1.0": "S = 0.6 + 0.5^(−0.02·λ) ≤ 1.0 (tal como está impresa; dudosa, porque siempre daría 1.0)"
+},
+"F.5.4.8.4": {
+"(P/PRx) + (Mx/MRSx) + (PMx/(2PRx·MRSx)) ≤ 1.0": "(P/PRx) + (M̄x/MRSx) + (P·M̄x/(2PRx·MRSx)) ≤ 1.0",
+"(P/PRy) + (Mx/MRx) ≤ 1.0": "(P/PRy) + (M̄x/MRx) ≤ 1.0",
+"(P/PRy) + (My/MRSy) + (PMy/(2PRy·MRSy)) ≤ 1.0": "(P/PRy) + (M̄y/MRSy) + (P·M̄y/(2PRy·MRSy)) ≤ 1.0",
+"(Mx/MRx) + (My/MRSy) ≤ 1.0": "(M̄x/MRx) + (M̄y/MRSy) ≤ 1.0",
+"(Mx/MRPx) + (My/MRPy) ≤ 1.0": "(M̄x/MRPx) + (M̄y/MRPy) ≤ 1.0"
+},
+"F.5.5.2.1": {
+"ε = (25/po)": "ε = (25/po)^(1/2)"
+},
+"F.5.5.2.2": {
+"ε = (25/po)": "ε = (25/po)^(1/2)"
+},
+"F.5.5.2.4": {
+"ε = (15/pv)": "ε = (15/pv)^(1/2)"
+},
+"F.5.5.3.4": {
+"ε = (15/pv)": "ε = (15/pv)^(1/2)"
+},
+"F.5.5.4": {
+"2.5≥ (a/d)>1.0": null
+},
+"F.5.5.4.2": {
+"ε = (15/Pv)": "ε = (15/pv)^(1/2)"
+},
+"F.5.5.4.4": {
+"ε = (15·pv)¹ /²": "ε = (15/pv)^(1/2)",
+"I = (d/([1.6 − (0.4a/d)]¹ /²))": "ℓ = d/[1.6 − (0.4·a/d)]^(1/2)",
+"Vep = 0.6pv·dt·[1 − v1·((q/(Pv − v1))/v2)]": "Vep = 0.6·pv·d·t·[1 − v1·((q/(pv − v1))/v2)]^(1/2)"
+},
+"F.5.5.5": {
+"υ2=3Qsenθ¹²²·[cotθ− (a/d)]": null,
+"1.0≥ ((a·d)/d)≥0.5": null
+},
+"F.5.5.6": {
+"υ3 = 2·(3¹²)·Q¹²·sen·θ": null
+},
+"F.5.5.7": {
+"m1=Q¹²·(a/d)senθ": null
+},
+"F.5.6.4.4": {
+"BRF = φ·df·t2pf": "BRF = φ·df·t·2pf"
+},
+"F.5.6.4.5": {
+"(P/PRT)²·(V/VRS)²": "(P/PRT)² + (V/VRS)² ≤ 1"
+},
+"F.5.6.9.1": {
+"PRB = φ·pw·Ie·te": "PRB = φ·pw·ℓe·te",
+"PRB = φ·((pw·Ie·te)/√3)": "PRB = φ·((pw·ℓe·te)/√3)"
+},
+"F.5.6.9.2": {
+"PRF = φ·((0.85pw·Ie·gt)/√2)": "PRF = φ·((0.85pw·ℓe·gt)/√2)",
+"PRF = φ·((0.85pw·If·gt)/√3)": "PRF = φ·((0.85pw·ℓf·gt)/√3)"
+},
+"F.5.7.3": {
+"vida·estimada = ((vida·de·diseño·mayorada)/(∑n/N))": "vida estimada = (vida de diseño mayorada)/Σ(n/N)"
+},
+"F.5.8.4.5": {
+"(Na/F) ≥ vida·de·diseño·mayorada": "Na/F ≥ vida de diseño mayorada"
+},
+"F.7": {
+"λt = (λo/((1 + 26H/Jl²)¹ /²))": null,
+"5.14·(Ip/J)": null
+}
+}
+}

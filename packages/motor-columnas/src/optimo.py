@@ -11,9 +11,16 @@ una sección con KL/r > 200, que F.2.5.2 pide preferiblemente no exceder.
 from __future__ import annotations
 
 import math
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Callable, Iterator, List, Literal, Optional
 
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+
+from contrato_motor.entradas import MagnitudFinita, es_magnitud  # noqa: E402
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import concreto as _co
@@ -34,17 +41,17 @@ Forma = Literal["perfil_i", "tubo_rectangular", "tubo_circular", "rectangular", 
 class Materiales(BaseModel):
     """Propiedades que fija el ingeniero; nada se asume por defecto salvo lo que dice cada campo."""
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    fy: float = Field(350.0, gt=0, le=700, description="MPa, acero estructural")
-    fc: float = Field(28.0, gt=0, description="MPa, concreto")
-    fy_barras: float = Field(420.0, gt=0, description="MPa, refuerzo de concreto")
-    wc: float = Field(2300.0, ge=1500, le=2500, description="kg/m³, concreto")
-    fc_madera: Optional[float] = Field(None, gt=0, description="Fc* (MPa), madera: obligatorio para madera")
-    e_min_madera: Optional[float] = Field(None, gt=0, description="E'min (MPa), madera")
-    densidad_madera: Optional[float] = Field(None, gt=0, description="kg/m³, madera")
+    fy: MagnitudFinita = Field(350.0, gt=0, le=700, description="MPa, acero estructural")
+    fc: MagnitudFinita = Field(28.0, gt=0, description="MPa, concreto")
+    fy_barras: MagnitudFinita = Field(420.0, gt=0, description="MPa, refuerzo de concreto")
+    wc: MagnitudFinita = Field(2300.0, ge=1500, le=2500, description="kg/m³, concreto")
+    fc_madera: Optional[MagnitudFinita] = Field(None, gt=0, description="Fc* (MPa), madera: obligatorio para madera")
+    e_min_madera: Optional[MagnitudFinita] = Field(None, gt=0, description="E'min (MPa), madera")
+    densidad_madera: Optional[MagnitudFinita] = Field(None, gt=0, description="kg/m³, madera")
     tipo_madera: Literal["aserrada", "rolliza", "laminada"] = "aserrada"
-    fc_guadua: Optional[float] = Field(None, gt=0, description="F'c (MPa), guadua")
-    e05_guadua: Optional[float] = Field(None, gt=0, description="E0,05 (MPa), guadua")
-    densidad_guadua: Optional[float] = Field(None, gt=0, description="kg/m³, guadua")
+    fc_guadua: Optional[MagnitudFinita] = Field(None, gt=0, description="F'c (MPa), guadua")
+    e05_guadua: Optional[MagnitudFinita] = Field(None, gt=0, description="E0,05 (MPa), guadua")
+    densidad_guadua: Optional[MagnitudFinita] = Field(None, gt=0, description="kg/m³, guadua")
 
 
 def materiales_guadua_nsr10(densidad_kg_m3: float, duracion: str = "diez_anos", ch_pct: float = 12.0,
@@ -205,7 +212,7 @@ def _arreglos(de: float):
 
 
 def demanda(familia: Familia, d_kN: float, l_kN: float) -> tuple[float, Literal["LRFD", "ASD"]]:
-    if not (math.isfinite(d_kN) and math.isfinite(l_kN)):
+    if not (es_magnitud(d_kN) and es_magnitud(l_kN)):
         raise ValueError("cargas D y L deben ser números finitos")          # #559 lote 2a C-01: NaN/inf daban "ninguna resiste"
     if d_kN < 0 or l_kN < 0 or d_kN + l_kN <= 0:
         raise ValueError("cargas D y L no negativas y no ambas nulas")

@@ -33,8 +33,8 @@ import math
 from dataclasses import dataclass
 from typing import Literal, Optional, Sequence
 
-from .axial import (FS_FRICCION_DRENADO, FS_PUNTA, Combinacion, Pilote, _tramos, _validar_nivel_freatico, punta_gobernante,
-                    _validar_pilote, es_magnitud, exigir)
+from .axial import (FS_FRICCION_DRENADO, FS_PUNTA, Combinacion, Pilote, _tramos, _validar_nivel_freatico, _validar_peso_saturado,
+                    _validar_pilote, es_magnitud, exigir, punta_gobernante)
 
 _REF = "CCP-14 §10.4.6.2.4 / §10.7.3.8.6g / §10.8.3.5.2"
 CN_MAX = 2.0
@@ -91,8 +91,7 @@ def _validar(estratos: Sequence[EstratoSPT], pilote: Pilote) -> None:
             v = getattr(e, nombre)
             if not (es_magnitud(v) and v > 0):                   # #1021: True no es 1
                 _falla(f"Estrato {i}: {nombre} debe ser positivo; se recibió {v!r}")
-        if e.gamma_sat_kn_m3 is not None and not es_magnitud(e.gamma_sat_kn_m3):
-            _falla(f"Estrato {i}: gamma_sat_kn_m3 debe ser un número finito (no booleano); se recibió {e.gamma_sat_kn_m3!r}")
+        _validar_peso_saturado(e, i)
         if e.suelo not in ("arena", "limo_no_plastico", "grava"):
             _falla(f"Estrato {i}: suelo '{e.suelo}' no reconocido (arena, limo_no_plastico o grava)")
         if pilote.tipo == "excavado" and e.suelo == "limo_no_plastico":

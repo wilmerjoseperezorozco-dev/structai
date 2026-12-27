@@ -2,33 +2,33 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,124 módulos, 5,641 funciones (sin pruebas).
-- Puntos de entrada: 234 endpoints y 497 pipelines fuera de línea.
-- **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 147** (18 endpoints, 129 pipelines).
+- Código analizado: 1,133 módulos, 5,700 funciones (sin pruebas).
+- Puntos de entrada: 234 endpoints y 500 pipelines fuera de línea.
+- **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 149** (18 endpoints, 131 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1510, import 542, local 860, por_nombre 196 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1518, import 544, local 861, por_nombre 197 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
 | Etiqueta | Candidatas | Qué permite |
 |---|---|---|
-| `con_efectos` | 130 | llave de idempotencia (no caché) |
+| `con_efectos` | 132 | llave de idempotencia (no caché) |
 | `con_LLM` | 8 | caché por hash de prompt + modelo + contexto, con aviso |
-| `dependiente_de_norma` | 47 | caché con la versión de la norma en la llave (#193) |
-| `dependiente_de_datos` | 132 | caché con la versión/fecha del dato (catálogo, tabla) en la llave |
+| `dependiente_de_norma` | 48 | caché con la versión de la norma en la llave (#193) |
+| `dependiente_de_datos` | 134 | caché con la versión/fecha del dato (catálogo, tabla) en la llave |
 | `pura` | 1 | caché directa |
 | `sin_clasificar` | 0 | revisar a mano |
 
-Con caché ya existente en la secuencia: 35 de 147.
+Con caché ya existente en la secuencia: 36 de 149.
 
 ## Por familia
 
 | Familia | Cadenas | Candidatas | Con LLM | Con efectos |
 |---|---|---|---|---|
-| scripts/ingesta | 241 | 48 | 0 | 234 |
+| scripts/ingesta | 242 | 49 | 0 | 235 |
 | motor | 214 | 6 | 0 | 2 |
 | scripts/satelite | 73 | 25 | 0 | 69 |
-| scripts/evaluacion | 36 | 14 | 10 | 25 |
+| scripts/evaluacion | 38 | 15 | 10 | 27 |
 | scripts/hidro | 27 | 9 | 0 | 24 |
 | scripts/precios | 19 | 5 | 0 | 18 |
 | scripts/inventario | 19 | 3 | 0 | 14 |
@@ -85,7 +85,7 @@ Con caché ya existente en la secuencia: 35 de 147.
 
 ## Pipelines recurrentes candidatos (fuera de línea)
 
-129 pipelines recurrentes llegan al umbral; 165 scripts puntuales (prefijo `_`, fecha en el nombre, fix/parche/reintento) no cuentan como candidatos. Los 25 más largos:
+131 pipelines recurrentes llegan al umbral; 165 scripts puntuales (prefijo `_`, fecha en el nombre, fix/parche/reintento) no cuentan como candidatos. Los 25 más largos:
 
 | Entrada | Pasos | Etiquetas | Secuencia |
 |---|---|---|---|
@@ -117,9 +117,9 @@ Con caché ya existente en la secuencia: 35 de 147.
 
 | Carpeta | Pipelines candidatos | Con efectos | Con LLM |
 |---|---|---|---|
-| `scripts/ingesta` | 48 | 46 | 0 |
+| `scripts/ingesta` | 49 | 47 | 0 |
 | `scripts/satelite` | 25 | 25 | 0 |
-| `scripts/evaluacion` | 14 | 13 | 6 |
+| `scripts/evaluacion` | 15 | 14 | 6 |
 | `scripts/hidro` | 9 | 8 | 0 |
 | `scripts/precios` | 5 | 5 | 0 |
 | `scripts/secop` | 4 | 4 | 0 |
@@ -194,4 +194,4 @@ Un motor futuro que aparece en muchas cadenas desbloquea más flujos al implemen
 
 ## Cadenas cortas (< 4 pasos)
 
-584 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.
+585 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.

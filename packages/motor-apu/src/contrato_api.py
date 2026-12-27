@@ -30,6 +30,8 @@ _ADV_CATALOGO = ["Los precios son del catálogo de Barranquilla; otras ciudades 
 
 
 def _nota_banda(r: APUResult) -> str:
+    if r.pu_std is None:
+        return "Sin simulación Monte Carlo: la banda P05–P95 no se calculó (null); no significa que la incertidumbre sea nula."
     n = MotorAPU.N_SIMULATIONS
     return NOTA_BANDA_P05_P95.format(n=n, emc=r.pu_std / n ** 0.5)
 
@@ -41,7 +43,9 @@ def resultados_con_contrato(r: APUResult, cantidad: float) -> dict[str, Resultad
             f"precios {r.fuente_precios}, {r.ciudad}" + (f", fecha {r.fecha}" if r.fecha else "")]
     a = r.aiu
     aiu_txt = f"A = {a.administracion:.0%}, I = {a.imprevistos:.0%}, U = {a.utilidad:.0%}"
-    ic_ancho = (r.pu_p95 - r.pu_p05) / r.precio_unitario if r.precio_unitario > 0 else 0.0
+    simulado = r.pu_p05 is not None and r.pu_p95 is not None
+    ic_ancho = (r.pu_p95 - r.pu_p05) / r.precio_unitario if simulado and r.precio_unitario > 0 else 0.0
+    banda = "; banda P05–P95 de la distribución simulada (Monte Carlo)" if simulado else ""
     return {
         "costo_directo": ResultadoMotor(
             valor={"materiales_cop": round(r.costo_materiales * cantidad, 2),
@@ -51,8 +55,9 @@ def resultados_con_contrato(r: APUResult, cantidad: float) -> dict[str, Resultad
             unidad_si="COP", ecuacion="CD = (materiales + mano de obra + equipo) × cantidad",
             referencia_normativa=ref, supuestos=base, en_borde_dominio=False, advertencias=list(_ADV_CATALOGO)),
         "precio_unitario": ResultadoMotor(
-            valor={"pu_cop": round(r.precio_unitario, 2), "p05_cop": round(r.pu_p05, 2), "p95_cop": round(r.pu_p95, 2)},
-            unidad_si=f"COP/{unidad}", ecuacion=f"PU = CD unitario × (1 + A + I + U); {aiu_txt}; banda P05–P95 de la distribución simulada (Monte Carlo)",
+            valor={"pu_cop": round(r.precio_unitario, 2), "p05_cop": round(r.pu_p05, 2) if simulado else None,
+                   "p95_cop": round(r.pu_p95, 2) if simulado else None},
+            unidad_si=f"COP/{unidad}", ecuacion=f"PU = CD unitario × (1 + A + I + U); {aiu_txt}{banda}",
             referencia_normativa=ref, supuestos=base + [f"AIU por defecto del motor: {aiu_txt}", _nota_banda(r)],
             en_borde_dominio=ic_ancho > 0.5,
             advertencias=list(_ADV_CATALOGO) + ["El AIU real depende del contrato; el del motor es un valor por defecto."]

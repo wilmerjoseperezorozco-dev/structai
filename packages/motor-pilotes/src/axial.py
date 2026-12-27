@@ -99,12 +99,26 @@ def _validar_pilote(pilote: Pilote) -> None:
             _falla(f"El pilote: {nombre} debe ser un número finito y positivo; se recibió {v!r}")
 
 
+def _validar_peso_saturado(e, i: int) -> None:
+    """γsat > γw, o el peso sumergido no es positivo y σ'v deja de crecer con la profundidad; y γsat ≥ γ, porque llenar de
+    agua los poros del mismo suelo no puede volverlo más liviano (#1004). Aplica también si el estrato está en seco."""
+    g = e.gamma_sat_kn_m3
+    if g is None:
+        return
+    if not es_magnitud(g):
+        _falla(f"Estrato {i}: gamma_sat_kn_m3 debe ser un número finito (no booleano); se recibió {g!r}")
+    if not (g > GAMMA_W and g >= e.gamma_kn_m3):
+        _falla(f"Estrato {i}: gamma_sat_kn_m3 debe ser mayor que el peso del agua ({GAMMA_W} kN/m³) y no menor que "
+               f"gamma_kn_m3 ({e.gamma_kn_m3}); se recibió {g!r}")
+
+
 def _validar_estrato(e: Estrato, i: int) -> None:
     for nombre in ("espesor_m", "gamma_kn_m3"):
         v = getattr(e, nombre)
         if not (es_magnitud(v) and v > 0):                       # #1021: True no es 1
             _falla(f"Estrato {i}: {nombre} debe ser positivo; se recibió {v!r}")
-    for nombre in ("gamma_sat_kn_m3", "su_kpa", "c_kpa", "phi_deg", "k_lateral", "qp_ult_kpa"):
+    _validar_peso_saturado(e, i)
+    for nombre in ("su_kpa", "c_kpa", "phi_deg", "k_lateral", "qp_ult_kpa"):
         v = getattr(e, nombre)
         if v is not None and not es_magnitud(v):
             _falla(f"Estrato {i}: {nombre} debe ser un número finito (no booleano); se recibió {v!r}")

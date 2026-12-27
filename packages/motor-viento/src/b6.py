@@ -24,7 +24,15 @@ como en ASCE 7-05 Fig. 6-11B y en las Figs. 8C/8D de la misma NSR-10.
 from __future__ import annotations
 
 import math
+import sys
 from dataclasses import dataclass
+from pathlib import Path
+
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+
+from contrato_motor.entradas import es_magnitud  # noqa: E402
 
 # Tabla B.6.5-2: α, Zg (m)
 EXPOSICION = {"B": (7.0, 365.8), "C": (9.5, 274.3), "D": (11.5, 213.4)}
@@ -47,8 +55,16 @@ IMPORTANCIA = {"I": 0.87, "II": 1.00, "III": 1.15, "IV": 1.15}
 IMPORTANCIA_HURACAN_V45 = {"I": 0.77, "II": 1.00, "III": 1.15, "IV": 1.15}
 
 
+def _finitos(**valores) -> None:
+    """NaN, ±inf y booleanos se rechazan antes de comparar (#725, #1001): NaN <= 0 es falso y cp_muros(NaN) devolvía −0,2."""
+    for nombre, v in valores.items():
+        if not es_magnitud(v):
+            raise ValueError(f"{nombre} debe ser un número real finito (no booleano); se recibió {v!r}")
+
+
 def importancia(grupo: str, v_m_s: float, propensa_huracanes: bool) -> float:
     """Factor I de la Tabla B.6.5-1: con huracanes y V > 45 m/s el grupo I baja a 0,77."""
+    _finitos(v_m_s=v_m_s)
     tabla = IMPORTANCIA_HURACAN_V45 if propensa_huracanes and v_m_s > 45.0 else IMPORTANCIA
     if grupo not in tabla:
         raise ValueError(f"grupo de uso {grupo!r}: use I, II, III o IV (NSR-10 Tabla B.6.5-1)")
@@ -62,6 +78,7 @@ def kz(z_m: float, exposicion: str, caso: int = 1) -> float:
         raise ValueError(f"exposición {exposicion!r}: use B, C o D")
     if caso not in (1, 2):
         raise ValueError("caso debe ser 1 o 2")
+    _finitos(z_m=z_m)
     if z_m <= 0:
         raise ValueError("z debe ser positiva")
     alfa, zg = EXPOSICION[exposicion]
@@ -72,6 +89,7 @@ def kz(z_m: float, exposicion: str, caso: int = 1) -> float:
 
 def qz(v_m_s: float, kz_: float, kzt: float = 1.0, kd: float = KD_EDIFICIOS, importancia: float = 1.0) -> float:
     """Presión por velocidad en N/m² (ec. B.6.5-13)."""
+    _finitos(v_m_s=v_m_s, kz=kz_, kzt=kzt, kd=kd, importancia=importancia)
     if v_m_s <= 0 or kz_ <= 0 or kzt <= 0 or kd <= 0 or importancia <= 0:
         raise ValueError("V, Kz, Kzt, Kd e I deben ser positivos")
     return 0.613 * kz_ * kzt * kd * v_m_s ** 2 * importancia
@@ -93,6 +111,7 @@ def gcpf(zona: str, theta_deg: float) -> float:
     """GCpf de la Fig. B.6.5-7 (viento perpendicular a la cumbrera), interpolado linealmente en θ."""
     if zona not in _ZONAS_GCPF:
         raise ValueError(f"zona {zona!r}: use una de {_ZONAS_GCPF}")
+    _finitos(theta_deg=theta_deg)
     if not 0.0 <= theta_deg <= 90.0:
         raise ValueError("θ debe estar entre 0° y 90°")
     k = _ZONAS_GCPF.index(zona)
@@ -137,6 +156,7 @@ def _curva(puntos, area):
 
 
 def figura_cubierta(theta_deg: float) -> str:
+    _finitos(theta_deg=theta_deg)
     if not 0.0 <= theta_deg <= 45.0:
         raise ValueError("cubiertas a dos aguas: θ entre 0° y 45° (Figs. B.6.5-8B a 8D)")
     return "8B" if theta_deg <= 7.0 else ("8C" if theta_deg <= 27.0 else "8D")
@@ -145,6 +165,7 @@ def figura_cubierta(theta_deg: float) -> str:
 def gcp_cubierta(zona: str, area_m2: float, theta_deg: float, signo: str = "-", alero: bool = False) -> float:
     """GCp de componentes de cubierta a dos aguas. zona '1', '2' o '3'; signo '-' (succión) o '+' (presión).
     En el alero, la Fig. da la zona 2 y la 3 (la zona 1 del alero se toma como la 2) y ya incluye las dos caras."""
+    _finitos(area_m2=area_m2)
     if area_m2 <= 0:
         raise ValueError("el área efectiva debe ser positiva")
     if zona not in ("1", "2", "3") or signo not in ("-", "+"):
@@ -159,6 +180,7 @@ def gcp_cubierta(zona: str, area_m2: float, theta_deg: float, signo: str = "-", 
 
 def gcp_muro(zona: str, area_m2: float, signo: str = "-", theta_deg: float = 20.0) -> float:
     """GCp de muros (Fig. B.6.5-8A), zonas '4' y '5'; se reduce 10 % si θ ≤ 10° (nota 5)."""
+    _finitos(area_m2=area_m2, theta_deg=theta_deg)
     if area_m2 <= 0 or zona not in ("4", "5") or signo not in ("-", "+"):
         raise ValueError("zona 4/5, signo '-' o '+' y área positiva")
     g = _curva(_CYR["muro"][zona + signo], area_m2)
@@ -167,6 +189,7 @@ def gcp_muro(zona: str, area_m2: float, signo: str = "-", theta_deg: float = 20.
 
 def presiones_netas(q: float, gcp: float, gcpi: float) -> tuple[float, float]:
     """p = q·(GCp − (±GCpi)) en N/m². Devuelve (la más positiva, la más negativa) de las dos combinaciones."""
+    _finitos(q=q, gcp=gcp, gcpi=gcpi)
     a, b = q * (gcp - gcpi), q * (gcp + gcpi)
     return max(a, b), min(a, b)
 
@@ -200,6 +223,8 @@ def levantamiento_cubierta(q_h: float, theta_deg: float, luz_m: float, alero_m: 
       - Reacción factorada = factor_w·(viento) − factor_d·(muerta). Por defecto B.2.4-6 de la NSR-10 (0,9D + 1,6W).
     Devuelve reacciones con + hacia arriba (levantamiento neto si > 0).
     """
+    _finitos(q_h=q_h, theta_deg=theta_deg, luz_m=luz_m, alero_m=alero_m, carga_muerta_pa=carga_muerta_pa, gcpi=gcpi, factor_d=factor_d,
+             factor_w=factor_w, cp_inferior_alero=cp_inferior_alero, g_rafaga=g_rafaga)
     if luz_m <= 0 or alero_m < 0 or q_h <= 0 or carga_muerta_pa < 0:
         raise ValueError("luz y q positivas; alero y carga muerta no negativos")
     e = "E" if borde else ""
@@ -241,6 +266,7 @@ G_Q = G_V = 3.4
 def cp_muros(L_sobre_B: float) -> tuple[float, float, float]:
     """(barlovento, sotavento, laterales) de la Fig. B.6.5-3; sotavento interpolado en L/B (0–1: −0,5; 2: −0,3; ≥4: −0,2).
     L = dimensión paralela al viento, B = perpendicular."""
+    _finitos(L_sobre_B=L_sobre_B)
     if L_sobre_B <= 0:
         raise ValueError("L/B positiva")
     r = L_sobre_B
@@ -258,6 +284,9 @@ def factor_rafaga(h: float, B: float, L: float, exposicion: str, v_m_s: float, n
                   amortiguamiento: float = 0.02) -> dict:
     """Factor de efecto ráfaga (B.6.5.8). Rígido (n1 ≥ 1 Hz o sin n1): G de B.6.5-2. Flexible (n1 < 1 Hz): Gf de
     B.6.5-6 con R de B.6.5-8 a B.6.5-11. B y L como en B.6.3 (B perpendicular al viento). Devuelve el detalle."""
+    _finitos(h=h, B=B, L=L, v_m_s=v_m_s, amortiguamiento=amortiguamiento, **({} if n1_hz is None else {"n1_hz": n1_hz}))
+    if n1_hz is not None and n1_hz <= 0:
+        raise ValueError("n1 debe ser positiva")
     if min(h, B, L, v_m_s) <= 0 or exposicion not in RAFAGA:
         raise ValueError("h, B, L y V positivos; exposición B, C o D")
     z, iz, lz = _iz_lz(h, exposicion)
@@ -293,6 +322,9 @@ def fuerzas_por_nivel(v_m_s: float, exposicion: str, alturas_piso_m, B: float, L
     torsionales ni de carga parcial (Fig. B.6.5-6)."""
     alts = list(alturas_piso_m)
     n = len(alts)
+    _finitos(**{f"altura del piso {i}": a for i, a in enumerate(alts, 1)})
+    if not alts or min(alts) <= 0:
+        raise ValueError("cada altura de piso debe ser positiva")
     h = float(sum(alts))
     g = factor_rafaga(h, B, L, exposicion, v_m_s, n1_hz, amortiguamiento)
     cw, cl, _ = cp_muros(L / B)
@@ -314,6 +346,7 @@ def cp_cubierta_general(dist_m: float, h: float, L: float) -> float:
     h/L ≤ 0,5: 0–h/2 y h/2–h −0,9; h–2h −0,5; > 2h −0,3. h/L ≥ 1,0: 0–h/2 −1,3 (sin reducción por área, conservador);
     > h/2 −0,7. Interpolación lineal en h/L entre 0,5 y 1,0. Solo el valor de succión (el −0,18 alterno no gobierna
     el levantamiento)."""
+    _finitos(dist_m=dist_m, h=h, L=L)
     if dist_m < 0 or h <= 0 or L <= 0:
         raise ValueError("distancia no negativa; h y L positivas")
     bajo = -0.9 if dist_m <= h else (-0.5 if dist_m <= 2 * h else -0.3)

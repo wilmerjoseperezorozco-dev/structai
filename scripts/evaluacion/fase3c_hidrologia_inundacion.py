@@ -9,6 +9,7 @@ categorico simple (cuantas estaciones existen), no requiere agregacion
 temporal ni sufre el problema de completitud que bloqueo la precipitacion."""
 import io
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
@@ -20,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rag_multi_norma as rm
 import ideam_client
 from _utils_zona_muda import construir_universos, grupo_alto_top_n
-from scipy.stats import mannwhitneyu
+from _efecto import rank_biserial  # noqa: E402
 import statistics
 
 TAM_PAGINA = 1000
@@ -40,12 +41,6 @@ def _paginar(tabla: str, columnas: str, filtro=None) -> list[dict]:
             break
         inicio += TAM_PAGINA
     return filas
-
-
-def rank_biserial(x, y, alternative="two-sided"):
-    u, p = mannwhitneyu(x, y, alternative=alternative)
-    r = 1 - (2 * u) / (len(x) * len(y))
-    return u, p, r
 
 
 def main() -> None:
