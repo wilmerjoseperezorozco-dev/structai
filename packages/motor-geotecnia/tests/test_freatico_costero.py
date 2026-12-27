@@ -53,3 +53,9 @@ def test_veredicto_y_remuestreo_por_sitio():
     sitio, x = np.repeat(np.arange(40), 5), np.repeat(np.arange(40) % 2, 5).astype(float)
     lo, hi = fc.ic_sitios(sitio, x)
     assert lo < 0.36 and hi > 0.64      # con sondeos sueltos el intervalo saldría más angosto
+
+
+def test_la_perdida_salta_cuando_el_agua_pasa_la_base():
+    """Zapata a 1,0 m: el mismo ascenso de 0,5 m cuesta poco bajo la base y mucho sobre ella."""
+    perdida = {nf: fc.evaluar(sondeo(nf=nf))[0.5]["perdida"] for nf in (1.0, 1.5, 2.5, 3.0)}
+    assert perdida[1.0] > 0.20 and 0.03 < perdida[1.5] < 0.05 and 0.03 < perdida[2.5] < 0.05 and abs(perdida[3.0]) < 1e-12
