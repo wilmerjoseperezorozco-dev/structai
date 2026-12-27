@@ -5315,11 +5315,12 @@
       "type": "array"
      },
      "caudal_especifico_m3s_km2": {
+      "description": "Valor central dividido por el área",
       "title": "Caudal Especifico M3S Km2",
       "type": "number"
      },
      "caudal_m3s": {
-      "description": "Valor central q_T·A (mediana)",
+      "description": "Valor central del modelo de área y lluvia",
       "title": "Caudal M3S",
       "type": "number"
      },
@@ -5343,6 +5344,18 @@
       "description": "exp(mediana |ln Q̂ − ln Q|) en validación ciega",
       "title": "Factor Error Tipico Validacion",
       "type": "number"
+     },
+     "fraccion_lluvia_que_sale": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Escorrentía media / lluvia media, si se dio el caudal medio. Lo normal ronda 0,6",
+      "title": "Fraccion Lluvia Que Sale"
      },
      "ic90_inferior_m3s": {
       "title": "Ic90 Inferior M3S",
@@ -38325,10 +38338,31 @@
     "additionalProperties": false,
     "properties": {
      "area_km2": {
-      "description": "Área de la cuenca en km². Rango de validez de las 257 cuencas calibradas: 5,05 a 18 624 km²",
-      "maximum": 18623.81215539128,
-      "minimum": 5.053477966089574,
+      "description": "Área de la cuenca en km². Rango de las 470 cuencas calibradas: 7 a 16 997 km²",
+      "maximum": 16997.02,
+      "minimum": 7.02,
       "title": "Area Km2",
+      "type": "number"
+     },
+     "caudal_medio_m3s": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 100000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Caudal medio del río en el sitio, en m³/s, si se conoce. Permite detectar ríos captados o áreas equivocadas",
+      "title": "Caudal Medio M3S"
+     },
+     "lluvia_media_anual_mm": {
+      "description": "Lluvia media anual sobre la cuenca (no solo en el punto), en mm. Se calibró con CHIRPS 1991-2020",
+      "maximum": 8813.0,
+      "minimum": 768.0,
+      "title": "Lluvia Media Anual Mm",
       "type": "number"
      },
      "periodo_retorno_anios": {
@@ -38358,6 +38392,7 @@
     },
     "required": [
      "area_km2",
+     "lluvia_media_anual_mm",
      "region"
     ],
     "title": "SolicitudCaudalRegional",
@@ -60303,7 +60338,7 @@
   },
   "/aquai/hidrologia/caudal-regional": {
    "post": {
-    "description": "Orden de magnitud para cuencas de 5,05 a 18 624 km² sin aforo: Q_T = q_T·A con su IC90 de validación ciega en 257 estaciones del IDEAM. No es un caudal de diseño. En la Amazonía se abstiene (422) porque no hay estaciones calibradas. Para áreas < 80 ha use /aquai/hidrologia (método racional, Res. 0330 Art. 135).",
+    "description": "Orden de magnitud para cuencas de 7 a 16 997 km² sin aforo, a partir del área y la lluvia media anual, con su IC90 de validación ciega en 470 estaciones del IDEAM. No es un caudal de diseño. Se abstiene (422) en la Amazonía, donde las curvas de dos periodos se cruzan y en ríos a los que les falta agua. Para áreas < 80 ha use /aquai/hidrologia (método racional, Res. 0330 Art. 135).",
     "operationId": "endpoint_caudal_regional_aquai_hidrologia_caudal_regional_post",
     "requestBody": {
      "content": {
@@ -60337,7 +60372,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Caudal máximo de TAMIZAJE en sitios sin aforo (caudal específico regional, #151)",
+    "summary": "Caudal máximo de TAMIZAJE en sitios sin aforo (área y lluvia de la cuenca, #1562)",
     "tags": [
      "AquAI"
     ]
@@ -68414,7 +68449,7 @@
   },
   "/v1/aquai/hidrologia/caudal-regional": {
    "post": {
-    "description": "Orden de magnitud para cuencas de 5,05 a 18 624 km² sin aforo: Q_T = q_T·A con su IC90 de validación ciega en 257 estaciones del IDEAM. No es un caudal de diseño. En la Amazonía se abstiene (422) porque no hay estaciones calibradas. Para áreas < 80 ha use /aquai/hidrologia (método racional, Res. 0330 Art. 135).",
+    "description": "Orden de magnitud para cuencas de 7 a 16 997 km² sin aforo, a partir del área y la lluvia media anual, con su IC90 de validación ciega en 470 estaciones del IDEAM. No es un caudal de diseño. Se abstiene (422) en la Amazonía, donde las curvas de dos periodos se cruzan y en ríos a los que les falta agua. Para áreas < 80 ha use /aquai/hidrologia (método racional, Res. 0330 Art. 135).",
     "operationId": "endpoint_caudal_regional_v1_aquai_hidrologia_caudal_regional_post",
     "requestBody": {
      "content": {
@@ -68448,7 +68483,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Caudal máximo de TAMIZAJE en sitios sin aforo (caudal específico regional, #151)",
+    "summary": "Caudal máximo de TAMIZAJE en sitios sin aforo (área y lluvia de la cuenca, #1562)",
     "tags": [
      "AquAI"
     ]
