@@ -4,11 +4,11 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**138 hipótesis** · DVT: 93 · RVI: 45 · reglas de abstención: 39
+**140 hipótesis** · DVT: 95 · RVI: 45 · reglas de abstención: 39
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 62 |
+| CONFIRMADA | 64 |
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 7 |
 | EXPLORATORIA | 5 |
@@ -104,7 +104,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (55)
+## Resultado informativo (no cambia el comportamiento) (57)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -133,6 +133,8 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-EN25B-H2-1512` | DVT | Lo mismo en las 935 estaciones, sumando con el método por sesgo las que el nivel diario no permite evaluar | NO_EVALUABLE | El método no pasó su compuerta: acierto 89 % (exigido 90 %) y 15 % de curvas nuevas dadas por antiguas (tope 5 %) | #1512 | — | [RESULTADOS_CENSO_CURVAS.md](../../docs/investigacion/RESULTADOS_CENSO_CURVAS.md) |
 | `DVT-EN25C-1512` | DVT | Entre las 162 estaciones que el nivel diario no permitió evaluar, más del 10 % de las evaluables con datos horarios usa una curva sin cambio detectable en 10 años o más | NO_EVALUABLE | El método horario no pasó su compuerta: coincidió 85 % con el diario (exigido 90 %) y dio por antiguas al 21 % de las nuevas (tope 5 %) | #1512 | — | [RESULTADOS_CURVAS_HORARIAS.md](../../docs/investigacion/RESULTADOS_CURVAS_HORARIAS.md) |
 | `DVT-EN25D-H5-1512` | DVT | El método horario acierta en 90 % o más cuando se le esconden las horas anteriores al último año | CONFIRMADA | 111 de 116 (96 %); 2,8 % de curvas nuevas dadas por antiguas. Estimación del país: 108 de 347 (31 %) [26 %; 36 %] | #1512 | — | [RESULTADOS_VALIDACION_HORARIA.md](../../docs/investigacion/RESULTADOS_VALIDACION_HORARIA.md) |
+| `DVT-EN25E-H6-1582` | DVT | Al renovar la curva nivel–caudal, el caudal de aguas altas para el mismo nivel cambia más del 10 % en la estación mediana | CONFIRMADA | 18 % [15 %; 22 %] en 191 estaciones; aguas bajas, 36 % | #1582 | — | [RESULTADOS_SALTO_CURVAS.md](../../docs/investigacion/RESULTADOS_SALTO_CURVAS.md) |
+| `DVT-EN25E-H7-1582` | DVT | El cambio de caudal al renovar la curva crece con los años que duró la anterior | CONFIRMADA | ρ = 0,19 (p = 0,0005) en 314 renovaciones; efecto débil | #1582 | — | [RESULTADOS_SALTO_CURVAS.md](../../docs/investigacion/RESULTADOS_SALTO_CURVAS.md) |
 | `DVT-H3-TERMICO` | DVT | El régimen térmico (Holdridge) mejora la regionalización de caudales | NO_CONFIRMADA | No mejora fuera de muestra | — | — | [RESULTADOS_REGIMEN_TERMICO.md](../../scripts/hidro/RESULTADOS_REGIMEN_TERMICO.md) |
 | `DVT-H4A-ENSO` | DVT | Efecto de ENSO (ONI) sobre las crecientes máximas, dentro de la muestra | CONFIRMADA | 29,2 % de estaciones con efecto frente a 5 % esperado (p Holm 0,003) | — | — | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
 | `DVT-IC90-H1-1566` | DVT | El intervalo del 90 % del caudal específico nacional cubre menos de 80 % en el Caribe (T = 10) | CONFIRMADA | 74,6 % [62; 89], n = 59 | #1566 | — | [RESULTADOS_IC90_REGIONAL.md](../../docs/investigacion/RESULTADOS_IC90_REGIONAL.md) |
