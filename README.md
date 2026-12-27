@@ -11,7 +11,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 ![Motores](https://img.shields.io/badge/motores%20catalogados-33-b45309)
 ![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20241-15803d)
-![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-136-7c3aed)
+![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-138-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
 
@@ -58,8 +58,8 @@ Los dos marcos que sostienen el proyecto:
 
 ## Hallazgos que se pueden reproducir
 
-Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 136 hipótesis evaluadas:
-- 60 confirmadas;
+Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 138 hipótesis evaluadas:
+- 62 confirmadas;
 - 39 no confirmadas;
 - 7 con evidencia en contra;
 - las demás 30: 8 descriptivas, 8 no evaluables, 6 no concluyentes, 5 exploratorias, 3 de validación.

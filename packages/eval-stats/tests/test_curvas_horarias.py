@@ -46,3 +46,20 @@ def test_serie_corta_no_se_cuenta_como_nueva():
 def test_se_abstiene_sin_curva_unica_o_sin_datos_recientes():
     assert clasificar(*rio(2012, 2024, lambda a: 50, ruido=0.2))["clase"] == "NO_EVALUABLE"
     assert clasificar(*rio(2005, 2020, lambda a: 50))["motivo"] == "sin pares horarios desde 2023"
+
+
+def test_a_ciegas_llega_a_la_misma_respuesta_y_solo_usa_el_ultimo_ano_de_horas():
+    from validar_horario import a_ciegas
+    for coef, clase in ((lambda a: 50, "ANTIGUA"), (lambda a: 45 if a < 2019 else 50, "NUEVA")):
+        real, ciega = a_ciegas(*rio(2010, 2024, coef))
+        assert real["clase"] == ciega["clase"] == clase
+        assert not real["via_diaria"] and ciega["via_diaria"]
+
+
+def test_puntuar_exige_muestra_y_castiga_las_falsas_antiguas():
+    from validar_horario import puntuar
+    A, N = "ANTIGUA", "NUEVA"
+    assert puntuar([(A, A)] * 20 + [(N, N)] * 20)["veredicto"] == "CONFIRMADA"
+    assert puntuar([(A, A)] * 20 + [(N, N)] * 18 + [(N, A)] * 2)["veredicto"] == "NO_CONFIRMADA"
+    assert puntuar([(A, A)] * 35 + [(N, N)] * 5)["veredicto"] == "NO_EVALUABLE"
+    assert puntuar([("SIN_ANOS", A)] * 50)["respuesta_conocida"] == 0

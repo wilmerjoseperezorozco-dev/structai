@@ -2330,6 +2330,43 @@
    "regla": null,
    "nota": "Exploratorio: en los 9 desacuerdos falló el método diario; 18 de 39 años que dio por distintos no eran un cambio. Falta confirmarlo en estaciones no vistas."
   },
+ {
+   "id": "DVT-EN25D-H4-1512",
+   "titulo": "Más del 20 % de los años que el método diario da por distintos cumple la curva actual hora por hora",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1512,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_VALIDACION_HORARIA.md",
+    "docs/investigacion/PREREGISTRO_VALIDACION_HORARIA_2026-12.md",
+    "scripts/hidro/validar_horario.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "41 de 97 (42 %) [32 %; 54 %]",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": "edad_curva da una edad mínima con promedios diarios; avisado en su documentación."
+  },
+ {
+   "id": "DVT-EN25D-H5-1512",
+   "titulo": "El método horario acierta en 90 % o más cuando se le esconden las horas anteriores al último año",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1512,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_VALIDACION_HORARIA.md",
+    "docs/investigacion/PREREGISTRO_VALIDACION_HORARIA_2026-12.md",
+    "scripts/hidro/validar_horario.py",
+    "scripts/hidro/curvas_horarias.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "111 de 116 (96 %); 2,8 % de curvas nuevas dadas por antiguas. Estimación del país: 108 de 347 (31 %) [26 %; 36 %]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El total del país es descriptivo: la compuerta se fijó después de ver el conteo de las 162. Curva antigua no es caudal falso."
+  },
   {
    "id": "RVI-FZ1-1507",
    "titulo": "Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx",
