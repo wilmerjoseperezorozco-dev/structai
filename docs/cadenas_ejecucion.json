@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1133,
- "funciones": 5700,
+ "modulos": 1136,
+ "funciones": 5720,
  "resolucion": {
-  "externo": 1518,
+  "externo": 1521,
   "import": 544,
   "local": 861,
   "por_nombre": 197
@@ -39222,6 +39222,41 @@
    ]
   },
   {
+   "entrada": "scripts/hidro/areas_imposibles.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/areas_imposibles.py::main",
+   "pasos": 2,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "w.writerow",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/areas_imposibles.py:80",
+     "norma": false
+    },
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/areas_imposibles.py:87",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/hidro/comparar_pacifico_156.py",
    "clase": "pipeline",
    "familia": "scripts/hidro",
@@ -41016,6 +41051,31 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/exportar_cuencas_156.py:41",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/ic90_regional.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/ic90_regional.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/ic90_regional.py:163",
      "norma": false
     }
    ]

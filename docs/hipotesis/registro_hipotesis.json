@@ -455,7 +455,7 @@
    "destino": "LIMITE",
    "motor": null,
    "regla": null,
-   "nota": "No se gradúa (regla 3 del protocolo): no supera al caudal específico constante B0, −0,044 [−0,199; +0,069]; la pendiente sale con signo no interpretable. Se graduó B0 (DVT-REG-B0)."
+   "nota": "No se gradúa (regla 3 del protocolo): no supera al caudal específico constante B0, −0,044 [−0,199; +0,069]; la pendiente sale con signo no interpretable. Se graduó B0 (DVT-REG-B0). Por repetir: usa las cuencas de #151 y 48 de 257 tienen un área imposible (#1566)."
   },
   {
    "id": "DVT-REG-B0",
@@ -486,7 +486,7 @@
     },
     "mensaje": "No doy un caudal de tamizaje en la Amazonía: ninguna de las 257 estaciones calibradas está en esa región (#151)."
    },
-   "nota": "Primer motor graduado con PROTOCOLO_GRADUACION.md (2026-12-07)."
+   "nota": "Primer motor graduado con PROTOCOLO_GRADUACION.md (2026-12-07). Por repetir: usa las cuencas de #151 y 48 de 257 tienen un área imposible (#1566)."
   },
   {
    "id": "DVT-REG-PEND",
@@ -503,7 +503,7 @@
    "destino": "LIMITE",
    "motor": null,
    "regla": null,
-   "nota": "Preregistrado en #602 (comentario 7526732010). El p90 no estratifica: 90 % de la calibración es montaña. En validación interna ME ≈ B0-E (1,66 vs 1,73): la ventaja del held-out puede venir de su menor calidad (rep > 0,10). B0 se queda."
+   "nota": "Preregistrado en #602 (comentario 7526732010). El p90 no estratifica: 90 % de la calibración es montaña. En validación interna ME ≈ B0-E (1,66 vs 1,73): la ventaja del held-out puede venir de su menor calidad (rep > 0,10). B0 se queda. Por repetir: usa las cuencas de #151 y 48 de 257 tienen un área imposible (#1566)."
   },
   {
    "id": "DVT-NOEST",
@@ -530,7 +530,7 @@
     },
     "mensaje": "El modelo de caudales no se transfiere bien al Caribe (error de factor 3): tómelo solo como orden de magnitud y busque aforos."
    },
-   "nota": ""
+   "nota": "Por repetir: usa las cuencas de #151 y 48 de 257 tienen un área imposible (#1566)."
   },
   {
    "id": "DVT-E1-PENDCAUCE",
@@ -562,7 +562,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Por repetir: usa las cuencas de #151 y 48 de 257 tienen un área imposible (#1566)."
   },
   {
    "id": "DVT-CHIRPS-B",
@@ -2459,6 +2459,92 @@
    "motor": null,
    "regla": null,
    "nota": "No se refiere a las réplicas cercanas."
+  },
+ {
+   "id": "DVT-IC90-H1-1566",
+   "titulo": "El intervalo del 90 % del caudal específico nacional cubre menos de 80 % en el Caribe (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1566,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_IC90_REGIONAL.md",
+    "docs/investigacion/PREREGISTRO_IC90_REGIONAL_2026-12.md",
+    "scripts/hidro/ic90_regional.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "74,6 % [62; 89], n = 59",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "La causa son cuencas mal delineadas, no la región: ver DVT-IC90-AREAS-1566."
+  },
+ {
+   "id": "DVT-IC90-H2-1566",
+   "titulo": "Un intervalo que mezcla residuos de la región y del país cubre al menos 85 % en Andina, Caribe y Pacífica (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1566,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_IC90_REGIONAL.md",
+    "docs/investigacion/PREREGISTRO_IC90_REGIONAL_2026-12.md",
+    "scripts/hidro/ic90_regional.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "89,5 / 88,1 / 97,1 %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No se adopta: ensancharía el intervalo para tapar áreas erróneas."
+  },
+ {
+   "id": "DVT-IC90-H3-1566",
+   "titulo": "El intervalo mixto es más angosto que el puramente regional",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1566,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_IC90_REGIONAL.md",
+    "docs/investigacion/PREREGISTRO_IC90_REGIONAL_2026-12.md",
+    "scripts/hidro/ic90_regional.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Sí en Caribe y Pacífica; en la Andina es más ancho (3,87 frente a 3,44 en ln)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+ {
+   "id": "DVT-IC90-AREAS-1566",
+   "titulo": "Parte de las 257 cuencas de #151 es físicamente imposible: sale más agua de la que llueve",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1566,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_IC90_REGIONAL.md",
+    "docs/investigacion/PREREGISTRO_IC90_REGIONAL_2026-12.md",
+    "scripts/hidro/areas_imposibles.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "48 de 257 (35 de 59 en el Caribe). Sin ellas el límite superior a 10 años baja de 25,3 a 3,8 veces el valor central y el central baja 15 %",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "caudal_especifico_regional"
+     ],
+     "region": [
+      "andina",
+      "caribe",
+      "pacifica",
+      "orinoquia"
+     ]
+    },
+    "mensaje": "Calibración en revisión: 48 de las 257 cuencas usadas tienen un área imposible. El valor central puede estar alto cerca de un 15 % y el límite superior, varias veces por encima de lo real. Tómelo solo como orden de magnitud (#1566)."
+   },
+   "nota": "Posterior a los datos (enmienda 1). Guarda: contrato_motor.balance_hidrico. Las constantes del motor esperan la versión 1.1.0 (#1562)."
   }
  ],
  "fuentes_sin_hipotesis": {}
