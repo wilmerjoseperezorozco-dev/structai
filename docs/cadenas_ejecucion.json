@@ -39222,10 +39222,10 @@
    ]
   },
   {
-   "entrada": "scripts/hidro/areas_imposibles.py",
+   "entrada": "scripts/hidro/areas_incompatibles.py",
    "clase": "pipeline",
    "familia": "scripts/hidro",
-   "funcion": "scripts/hidro/areas_imposibles.py::main",
+   "funcion": "scripts/hidro/areas_incompatibles.py::main",
    "pasos": 2,
    "puntual": false,
    "candidata": false,
@@ -39241,7 +39241,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/hidro/areas_imposibles.py:80",
+     "linea": "scripts/hidro/areas_incompatibles.py:80",
      "norma": false
     },
     {
@@ -39251,7 +39251,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/hidro/areas_imposibles.py:87",
+     "linea": "scripts/hidro/areas_incompatibles.py:87",
      "norma": false
     }
    ]

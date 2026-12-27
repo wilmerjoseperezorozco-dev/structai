@@ -1,8 +1,8 @@
-"""Cuencas de #151 cuya área es físicamente imposible y qué cambia al quitarlas (#1566, enmienda 1; posterior a los datos).
+"""Cuencas de #151 cuyo caudal medio no cabe en la lluvia que reciben, y qué cambia al quitarlas (#1566, enmienda 1; posterior a los datos).
 
-Uso: python scripts/hidro/areas_imposibles.py CATALOGO.csv MEDIOS.csv
+Uso: python scripts/hidro/areas_incompatibles.py CATALOGO.csv MEDIOS.csv
 MEDIOS.csv: codigo, q_medio_m3s (media multianual del IDEAM ponderada por días del mes).
-Salidas: areas_imposibles.csv (una fila por estación) y areas_imposibles_resultados.json.
+Salidas: areas_incompatibles.csv (una fila por estación) y areas_incompatibles_resultados.json.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 sys.path.insert(0, str(AQUI.parents[1] / "packages" / "contrato-motor"))
 import ic90_regional as ic  # noqa: E402
-from contrato_motor.balance_hidrico import MARGEN_LLUVIA, area_imposible, escorrentia_mm  # noqa: E402
+from contrato_motor.balance_hidrico import MARGEN_LLUVIA, area_incompatible, escorrentia_mm  # noqa: E402
 
 MARGENES = (1.0, MARGEN_LLUVIA, 1.5)
 MIN_REGION = 30
@@ -74,17 +74,17 @@ def main(catalogo, medios):
         qm = {r["codigo"]: float(r["q_medio_m3s"]) for r in csv.DictReader(f)}
     qm = np.array([qm[c] for c in d["codigo"]])
     escor = np.array([escorrentia_mm(q, a) for q, a in zip(qm, d["area"])])
-    mal = {m: np.array([area_imposible(q, a, p, m) for q, a, p in zip(qm, d["area"], d["lluvia"])]) for m in MARGENES}
-    with open(AQUI / "areas_imposibles.csv", "w", encoding="utf-8", newline="") as f:
+    mal = {m: np.array([area_incompatible(q, a, p, m) for q, a, p in zip(qm, d["area"], d["lluvia"])]) for m in MARGENES}
+    with open(AQUI / "areas_incompatibles.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["codigo", "region", "area_km2", "q_medio_m3s", "escorrentia_mm", "lluvia_mm", "area_imposible"])
+        w.writerow(["codigo", "region", "area_km2", "q_medio_m3s", "escorrentia_mm", "lluvia_mm", "area_incompatible"])
         for i in range(len(qm)):
             w.writerow([d["codigo"][i], d["region"][i], f"{d['area'][i]:.2f}", f"{qm[i]:.3f}", f"{escor[i]:.0f}", f"{d['lluvia'][i]:.0f}", int(mal[MARGEN_LLUVIA][i])])
     R = {"enmienda": "docs/investigacion/PREREGISTRO_IC90_REGIONAL_2026-12.md#enmienda-1", "posterior_a_los_datos": True,
          "excluidas": {str(m): {r: int((v & (d["region"] == r)).sum()) for r in (*ic.DECIDEN, "Orinoquia")} for m, v in mal.items()},
          "original": {k: v for k, v in analizar(d).items() if k not in ("por_periodo", "valor_central")},
          "depurado": {str(m): analizar(recortar(d, ~v)) for m, v in mal.items()}}
-    (AQUI / "areas_imposibles_resultados.json").write_text(json.dumps(R, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (AQUI / "areas_incompatibles_resultados.json").write_text(json.dumps(R, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print("excluidas", R["excluidas"])
     for nombre, a in (("original", R["original"]), *R["depurado"].items()):
         print("==", nombre, a["n"], a["cobertura_nacional"], a["regiones_que_deciden"], a["decision"], a["factor_tipico_T10"], a["M2_menos_B0_T10"])

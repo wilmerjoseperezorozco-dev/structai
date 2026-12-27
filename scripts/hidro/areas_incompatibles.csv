@@ -1,4 +1,4 @@
-codigo,region,area_km2,q_medio_m3s,escorrentia_mm,lluvia_mm,area_imposible
+codigo,region,area_km2,q_medio_m3s,escorrentia_mm,lluvia_mm,area_incompatible
 0029037360,Caribe,42.76,478.844,353423,1236,1
 0023207050,Caribe,1995.57,1104.525,17467,1945,1
 0025027200,Caribe,1976.08,2245.325,35857,4213,1

@@ -455,7 +455,7 @@
    "destino": "LIMITE",
    "motor": null,
    "regla": null,
-   "nota": "No se gradúa (regla 3 del protocolo): no supera al caudal específico constante B0, −0,044 [−0,199; +0,069]; la pendiente sale con signo no interpretable. Se graduó B0 (DVT-REG-B0). Por repetir: usa las cuencas de #151 y 48 de 257 tienen un área imposible (#1566)."
+   "nota": "No se gradúa (regla 3 del protocolo): no supera al caudal específico constante B0, −0,044 [−0,199; +0,069]; la pendiente sale con signo no interpretable. Se graduó B0 (DVT-REG-B0). Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
   },
   {
    "id": "DVT-REG-B0",
@@ -486,7 +486,7 @@
     },
     "mensaje": "No doy un caudal de tamizaje en la Amazonía: ninguna de las 257 estaciones calibradas está en esa región (#151)."
    },
-   "nota": "Primer motor graduado con PROTOCOLO_GRADUACION.md (2026-12-07). Por repetir: usa las cuencas de #151 y 48 de 257 tienen un área imposible (#1566)."
+   "nota": "Primer motor graduado con PROTOCOLO_GRADUACION.md (2026-12-07). Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
   },
   {
    "id": "DVT-REG-PEND",
@@ -503,7 +503,7 @@
    "destino": "LIMITE",
    "motor": null,
    "regla": null,
-   "nota": "Preregistrado en #602 (comentario 7526732010). El p90 no estratifica: 90 % de la calibración es montaña. En validación interna ME ≈ B0-E (1,66 vs 1,73): la ventaja del held-out puede venir de su menor calidad (rep > 0,10). B0 se queda. Por repetir: usa las cuencas de #151 y 48 de 257 tienen un área imposible (#1566)."
+   "nota": "Preregistrado en #602 (comentario 7526732010). El p90 no estratifica: 90 % de la calibración es montaña. En validación interna ME ≈ B0-E (1,66 vs 1,73): la ventaja del held-out puede venir de su menor calidad (rep > 0,10). B0 se queda. Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
   },
   {
    "id": "DVT-NOEST",
@@ -530,7 +530,7 @@
     },
     "mensaje": "El modelo de caudales no se transfiere bien al Caribe (error de factor 3): tómelo solo como orden de magnitud y busque aforos."
    },
-   "nota": "Por repetir: usa las cuencas de #151 y 48 de 257 tienen un área imposible (#1566)."
+   "nota": "Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
   },
   {
    "id": "DVT-E1-PENDCAUCE",
@@ -562,7 +562,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": "Por repetir: usa las cuencas de #151 y 48 de 257 tienen un área imposible (#1566)."
+   "nota": "Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
   },
   {
    "id": "DVT-CHIRPS-B",
@@ -2516,17 +2516,17 @@
   },
  {
    "id": "DVT-IC90-AREAS-1566",
-   "titulo": "Parte de las 257 cuencas de #151 es físicamente imposible: sale más agua de la que llueve",
+   "titulo": "En parte de las 257 cuencas de #151 sale más agua de la que llueve: el área está mal medida o la lluvia se queda corta",
    "ciclo": "DVT",
    "dominio": "hidrologia",
    "issue": 1566,
    "fuentes": [
     "docs/investigacion/RESULTADOS_IC90_REGIONAL.md",
     "docs/investigacion/PREREGISTRO_IC90_REGIONAL_2026-12.md",
-    "scripts/hidro/areas_imposibles.py"
+    "scripts/hidro/areas_incompatibles.py"
    ],
    "veredicto": "EXPLORATORIA",
-   "efecto": "48 de 257 (35 de 59 en el Caribe). Sin ellas el límite superior a 10 años baja de 25,3 a 3,8 veces el valor central y el central baja 15 %",
+   "efecto": "48 de 257 (35 de 59 en el Caribe); frente a CAMELS-COL, de 12 comparables 9 tienen el área mal y 3 bien. Sin ellas el límite superior a 10 años baja de 25,3 a 3,8 veces el valor central y el central baja 15 %",
    "destino": "ABSTENCION",
    "motor": null,
    "regla": {
@@ -2542,7 +2542,7 @@
       "orinoquia"
      ]
     },
-    "mensaje": "Calibración en revisión: 48 de las 257 cuencas usadas tienen un área imposible. El valor central puede estar alto cerca de un 15 % y el límite superior, varias veces por encima de lo real. Tómelo solo como orden de magnitud (#1566)."
+    "mensaje": "Calibración en revisión: 48 de las 257 cuencas usadas no cuadran con la lluvia que reciben, la mayoría por un área mal medida. El valor central puede estar alto cerca de un 15 % y el límite superior, varias veces por encima de lo real. Tómelo solo como orden de magnitud (#1566)."
    },
    "nota": "Posterior a los datos (enmienda 1). Guarda: contrato_motor.balance_hidrico. Las constantes del motor esperan la versión 1.1.0 (#1562)."
   }

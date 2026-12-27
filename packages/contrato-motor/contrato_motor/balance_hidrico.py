@@ -1,7 +1,9 @@
-"""Balance de agua de una cuenca: ¿el área delineada es físicamente posible? (#1566).
+"""Balance de agua de una cuenca: ¿el área delineada cuadra con la lluvia? (#1566).
 
 De una cuenca no puede salir en promedio más agua que la que llueve en ella. Si el caudal medio pasa ese tope, el área está mal
-(ajuste a un cauce vecino, terreno cortado) o hay trasvase. Pasar la prueba NO demuestra que el área esté bien.
+(ajuste a un cauce vecino, terreno cortado), hay un trasvase o la lluvia
+satelital se queda corta. Cerca del margen puede ser cualquiera de las tres: en 3 de 12 casos comparados con CAMELS-COL el área
+estaba bien. Pasar la prueba tampoco demuestra que el área esté bien.
 """
 from __future__ import annotations
 
@@ -18,8 +20,8 @@ def escorrentia_mm(caudal_medio_m3s: float, area_km2: float) -> float:
     return caudal_medio_m3s * MM_ANIO / area_km2
 
 
-def area_imposible(caudal_medio_m3s: float, area_km2: float, lluvia_mm: float, margen: float = MARGEN_LLUVIA) -> bool:
-    """True si la escorrentía media supera margen × lluvia media anual: el área es demasiado pequeña para ese río."""
+def area_incompatible(caudal_medio_m3s: float, area_km2: float, lluvia_mm: float, margen: float = MARGEN_LLUVIA) -> bool:
+    """True si la escorrentía media supera margen × lluvia media anual: hay que revisar el área antes de usarla."""
     if not (math.isfinite(lluvia_mm) and lluvia_mm > 0 and math.isfinite(margen) and margen >= 1):
         raise ValueError("la lluvia debe ser finita y positiva, y el margen al menos 1")
     return escorrentia_mm(caudal_medio_m3s, area_km2) > margen * lluvia_mm
