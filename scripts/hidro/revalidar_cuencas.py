@@ -10,7 +10,7 @@ import numpy as np
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 import ic90_regional as ic  # noqa: E402
-from areas_incompatibles import constantes, diferencia  # noqa: E402
+from ic90_regional import constantes, diferencia  # noqa: E402
 from cuencas_nacionales import AREA_MAX, AREA_MIN, leer  # noqa: E402
 from estadistica import bootstrap_por_cluster  # noqa: E402
 
