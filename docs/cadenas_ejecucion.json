@@ -1,13 +1,13 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1149,
- "funciones": 5821,
+ "modulos": 1150,
+ "funciones": 5825,
  "resolucion": {
-  "externo": 1533,
+  "externo": 1534,
   "import": 544,
   "local": 866,
-  "por_nombre": 197
+  "por_nombre": 198
  },
  "cadenas": [
   {
@@ -39487,6 +39487,42 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/f1_filo_de_agua_analisis.py:130",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/validar_horario.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/validar_horario.py::main",
+   "pasos": 2,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos",
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-escombros/src/modelo.py::estimar",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "por_nombre",
+     "linea": "scripts/hidro/validar_horario.py:76",
+     "norma": true
+    },
+    {
+     "paso": "Path().write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/validar_horario.py:79",
      "norma": false
     }
    ]
