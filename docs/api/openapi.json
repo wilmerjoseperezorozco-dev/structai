@@ -20413,7 +20413,7 @@
     "additionalProperties": false,
     "properties": {
      "busqueda_completa": {
-      "description": "True si la cota del MILP cerró antes del presupuesto, del tiempo y de las iteraciones; aun así NO demuestra el óptimo global",
+      "description": "True si la cota de costo cerró sin apoyarse en la deriva linealizada, antes del presupuesto, del tiempo y de las iteraciones; aun así NO demuestra el óptimo global",
       "title": "Busqueda Completa",
       "type": "boolean"
      },
