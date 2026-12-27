@@ -86,7 +86,7 @@ def main(catalogo):
                                   and AREA_MIN <= float(r["area_auto_km2"]) <= AREA_MAX
                                   and float(r["escorrentia_mm"]) * float(r["area_km2"]) <= 1.5 * float(r["lluvia_mm"]) * float(r["area_auto_km2"]), "area_auto_km2"),
         "margen_1.2": correr(lambda r: limpia(r) and float(r["escorrentia_mm"]) <= 1.2 * float(r["lluvia_mm"])),
-        "sin_tope_de_area": correr(lambda r: r["motivo_exclusion"] in ("", "area_mayor_20000km2"))}}
+        "sin_tope_de_area": correr(lambda r: r["motivo_exclusion"] in ("", "area_mayor_20000km2") and float(r["lluvia_mm"]) > 0)}}
     (AQUI / "revalidar_cuencas_resultados.json").write_text(json.dumps(R, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     for n, a in (("PRINCIPAL", R["principal"]), *R["sensibilidad"].items()):
         print("==", n, a["n_calibracion"], a["n_aparte"], "bloques", a["bloques"], a["veredictos"], "M1-B0", a["M1_menos_B0_T10"])

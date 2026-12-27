@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1136,
- "funciones": 5720,
+ "modulos": 1138,
+ "funciones": 5732,
  "resolucion": {
-  "externo": 1521,
+  "externo": 1523,
   "import": 544,
   "local": 861,
   "por_nombre": 197
@@ -41006,6 +41006,31 @@
    ]
   },
   {
+   "entrada": "scripts/hidro/cuencas_nacionales.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/cuencas_nacionales.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "wr.writerows",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/cuencas_nacionales.py:132",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/hidro/diagnosticar_exclusiones_156.py",
    "clase": "pipeline",
    "familia": "scripts/hidro",
@@ -41126,6 +41151,31 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/rescate_602_analisis.py:148",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/revalidar_cuencas.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/revalidar_cuencas.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/revalidar_cuencas.py:90",
      "norma": false
     }
    ]

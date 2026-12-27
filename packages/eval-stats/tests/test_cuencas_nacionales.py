@@ -55,3 +55,14 @@ def test_veredictos_en_los_bordes():
     ap["por_region"]["Andina"]["cobertura"] = 0.79
     v = rv.veredictos(ap, 8, 1.70, {"n": 30, "cobertura": 0.84}, [-0.2, 0.0])
     assert set(v.values()) == {"NO_CONFIRMADA"}
+
+
+def test_los_veredictos_publicados_salen_de_las_cifras_publicadas():
+    import json
+    p = json.loads((rv.AQUI / "revalidar_cuencas_resultados.json").read_text(encoding="utf-8"))["principal"]
+    c = p["ciega"]["10"]
+    assert p["veredictos"] == rv.veredictos(p["aparte"]["10"], p["constantes"]["10"]["factor_superior"], c["factor_tipico"],
+                                            c["por_region"]["Caribe"], p["M1_menos_B0_T10"]["ic95"])
+    assert p["veredictos"]["H1"] == "NO_CONFIRMADA" and round(p["aparte"]["10"]["cobertura"] * p["n_aparte"]) == 121
+    utiles = [r for r in cn.leer(rv.AQUI / "cuencas_nacionales.csv") if not r["motivo_exclusion"]]
+    assert len(utiles) == p["n_calibracion"] + p["n_aparte"] == 398

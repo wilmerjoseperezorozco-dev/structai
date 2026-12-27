@@ -2542,9 +2542,99 @@
       "orinoquia"
      ]
     },
-    "mensaje": "Calibración en revisión: 48 de las 257 cuencas usadas no cuadran con la lluvia que reciben, la mayoría por un área mal medida. El valor central puede estar alto cerca de un 15 % y el límite superior, varias veces por encima de lo real. Tómelo solo como orden de magnitud (#1566)."
+    "mensaje": "Calibración en revisión: 48 de las 257 cuencas usadas no cuadran con la lluvia que reciben, la mayoría por un área mal medida. Eso infla el límite superior del intervalo; el valor central casi no cambia al corregirlas. Tómelo solo como orden de magnitud (#1566, #1568)."
    },
-   "nota": "Posterior a los datos (enmienda 1). Guarda: contrato_motor.balance_hidrico. Las constantes del motor esperan la versión 1.1.0 (#1562)."
+   "nota": "Posterior a los datos (enmienda 1). La baja del central no se sostuvo al corregir las áreas (#1568). Guarda: contrato_motor.balance_hidrico. Las constantes del motor esperan la versión 1.1.0 (#1562)."
+  },
+ {
+   "id": "DVT-CUENCAS-H1-1568",
+   "titulo": "El intervalo nacional de B0 con cuencas corregidas cubre entre 85 y 97 % de estaciones aparte (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md",
+    "docs/investigacion/PREREGISTRO_CUENCAS_NACIONALES_2026-12.md",
+    "scripts/hidro/revalidar_cuencas.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "84,0 % (121 de 144)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No se proponen constantes nuevas para el motor."
+  },
+ {
+   "id": "DVT-CUENCAS-H2-1568",
+   "titulo": "Con cuencas corregidas el límite superior del intervalo queda por debajo de 8 veces el valor central (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md",
+    "docs/investigacion/PREREGISTRO_CUENCAS_NACIONALES_2026-12.md",
+    "scripts/hidro/revalidar_cuencas.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "3,9 veces; antes 25,3",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+ {
+   "id": "DVT-CUENCAS-H3-1568",
+   "titulo": "Con cuencas corregidas el factor de error típico de B0 baja de 1,70 (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md",
+    "docs/investigacion/PREREGISTRO_CUENCAS_NACIONALES_2026-12.md",
+    "scripts/hidro/revalidar_cuencas.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "1,65 en validación ciega; antes 1,81",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "En las estaciones aparte es 2,06."
+  },
+ {
+   "id": "DVT-CUENCAS-H4-1568",
+   "titulo": "Con cuencas corregidas el intervalo nacional cubre al menos 85 % en el Caribe (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md",
+    "docs/investigacion/PREREGISTRO_CUENCAS_NACIONALES_2026-12.md",
+    "scripts/hidro/revalidar_cuencas.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "82,1 % con 28 estaciones; se exigían 30",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+ {
+   "id": "DVT-CUENCAS-H5-1568",
+   "titulo": "Área y lluvia (M1) estiman mejor la creciente que el caudal específico constante (B0)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md",
+    "docs/investigacion/PREREGISTRO_CUENCAS_NACIONALES_2026-12.md",
+    "scripts/hidro/revalidar_cuencas.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Δ mediana |ε| = −0,076 [−0,194; −0,012]",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Contradice la conclusión de #151, hecha con cuencas mal delineadas. M1 no se gradúa aquí."
   }
  ],
  "fuentes_sin_hipotesis": {}

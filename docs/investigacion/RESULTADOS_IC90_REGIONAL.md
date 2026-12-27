@@ -3,6 +3,9 @@
 Preregistro y enmienda: [`PREREGISTRO_IC90_REGIONAL_2026-12.md`](PREREGISTRO_IC90_REGIONAL_2026-12.md). El preregistro se subió antes de
 calcular (commit b83a9709) y la enmienda antes de depurar (commit c708be96).
 
+> **Corregido después (#1568):** con las áreas corregidas, el valor central casi no cambia; el 15 % de abajo venía de quitar cuencas. Ver
+> [`RESULTADOS_CUENCAS_NACIONALES.md`](RESULTADOS_CUENCAS_NACIONALES.md).
+
 ## Resumen
 
 1. **Lo preregistrado se cumple.** A 10 años el intervalo nacional cubre 74,6 % en el Caribe, no 90 %. Un intervalo que
