@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1155,
- "funciones": 5875,
+ "modulos": 1158,
+ "funciones": 5886,
  "resolucion": {
-  "externo": 1538,
+  "externo": 1540,
   "import": 544,
   "local": 866,
   "por_nombre": 197
@@ -40096,7 +40096,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/memorias_sinteticas/confiabilidad_f3.py:348",
+     "linea": "scripts/memorias_sinteticas/confiabilidad_f3.py:349",
      "norma": false
     },
     {
@@ -40106,7 +40106,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/memorias_sinteticas/confiabilidad_f3.py:362",
+     "linea": "scripts/memorias_sinteticas/confiabilidad_f3.py:363",
      "norma": false
     }
    ]
@@ -40131,7 +40131,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/memorias_sinteticas/confiabilidad_f3b.py:331",
+     "linea": "scripts/memorias_sinteticas/confiabilidad_f3b.py:362",
      "norma": false
     },
     {
@@ -40141,7 +40141,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/memorias_sinteticas/confiabilidad_f3b.py:346",
+     "linea": "scripts/memorias_sinteticas/confiabilidad_f3b.py:379",
      "norma": false
     }
    ]
@@ -42206,6 +42206,31 @@
    ]
   },
   {
+   "entrada": "scripts/memorias_sinteticas/comparar_corpus_307.py",
+   "clase": "pipeline",
+   "familia": "scripts/memorias_sinteticas",
+   "funcion": "scripts/memorias_sinteticas/comparar_corpus_307.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "a.salida.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/memorias_sinteticas/comparar_corpus_307.py:58",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/memorias_sinteticas/hl1_levantamiento.py",
    "clase": "pipeline",
    "familia": "scripts/memorias_sinteticas",
@@ -42226,6 +42251,31 @@
      ],
      "via": "externo",
      "linea": "scripts/memorias_sinteticas/hl1_levantamiento.py:88",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/memorias_sinteticas/verificar_columnas_307.py",
+   "clase": "pipeline",
+   "familia": "scripts/memorias_sinteticas",
+   "funcion": "scripts/memorias_sinteticas/verificar_columnas_307.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "a.salida.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/memorias_sinteticas/verificar_columnas_307.py:77",
      "norma": false
     }
    ]

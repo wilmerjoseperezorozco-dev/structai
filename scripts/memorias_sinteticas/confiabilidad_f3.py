@@ -322,10 +322,11 @@ def main():
     ap.add_argument("--piloto", type=int, default=0, help="solo los primeros k edificios ok (verificar que corre)")
     ap.add_argument("--hilos", type=int, default=6)
     ap.add_argument("--hasta", default=None, help="HH:MM: se detiene a esa hora (reanudable)")
+    ap.add_argument("--corpus", default=str(RAIZ / "data" / "memorias_sinteticas" / "corpus.csv"))
     ap.add_argument("--salida", default=str(RAIZ / "data" / "memorias_sinteticas" / "f3"))
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    with (RAIZ / "data" / "memorias_sinteticas" / "corpus.csv").open(encoding="utf-8") as f:
+    with Path(a.corpus).open(encoding="utf-8") as f:
         casos = [r for r in csv.DictReader(f) if r["estado"] == "ok"]
     if a.piloto:
         casos = casos[:a.piloto]
