@@ -10,8 +10,8 @@
 [![CI](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 ![Motores](https://img.shields.io/badge/motores%20catalogados-33-b45309)
-![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20228-15803d)
-![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-120-7c3aed)
+![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20232-15803d)
+![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-124-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
 
@@ -22,7 +22,7 @@
 StructAI es una plataforma de ingeniería civil desarrollada en Colombia, con una agenda de investigación para Sudamérica. Hace tres cosas que casi nunca aparecen juntas:
 
 1. **Calcula con motores deterministas.** Cada número sale de código con ecuación, unidades, supuestos y el numeral de la norma que lo exige. Nunca sale del modelo de lenguaje.
-2. **Sabe cuándo no responder.** Cuando falta un dato, StructAI lo pide en vez de inventarlo, y cuando el método se sale de su rango de validez, lo advierte. Las hipótesis que fallaron dejaron **38 reglas de abstención registradas**. Hoy **3 se aplican en los motores** (caudal regional, licuación con Mw < 7 y R_piso) y el resto está en integración ([#656](https://github.com/wilmerjoseperezorozco-dev/structai/issues/656)).
+2. **Sabe cuándo no responder.** Cuando falta un dato, StructAI lo pide en vez de inventarlo, y cuando el método se sale de su rango de validez, lo advierte. Las hipótesis que fallaron dejaron **39 reglas de abstención registradas**. Hoy **3 se aplican en los motores** (caudal regional, licuación con Mw < 7 y R_piso) y el resto está en integración ([#656](https://github.com/wilmerjoseperezorozco-dev/structai/issues/656)).
 3. **Investiga el territorio con datos satelitales y abiertos.** Las hipótesis confirmatorias se preregistran antes de mirar los datos y se validan fuera de muestra; las exploratorias y descriptivas se marcan como tales en el registro. Los resultados negativos se publican igual que los positivos.
 
 > **Piloto en producción.** StructAI orienta la evaluación de alternativas y la revisión técnica. La verificación y la firma del diseño corresponden al profesional responsable.
@@ -58,11 +58,11 @@ Los dos marcos que sostienen el proyecto:
 
 ## Hallazgos que se pueden reproducir
 
-Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 120 hipótesis evaluadas:
-- 51 confirmadas;
-- 36 no confirmadas;
+Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 124 hipótesis evaluadas:
+- 53 confirmadas;
+- 37 no confirmadas;
 - 7 con evidencia en contra;
-- las demás 26: 8 descriptivas, 6 no concluyentes, 5 no evaluables, 4 exploratorias, 3 de validación.
+- las demás 27: 8 descriptivas, 6 no concluyentes, 5 exploratorias, 5 no evaluables, 3 de validación.
 
 Cada fila enlaza su protocolo, sus datos y su resultado.
 
@@ -71,7 +71,7 @@ Cada fila enlaza su protocolo, sus datos y su resultado.
 | ¿Se puede saber **a mano**, antes de modelar, si un diafragma rígido es un mal supuesto? (teoría E) | Un indicador de rigidez relativa losa–muro, `R_piso`, logra **AUC 0,951** en plantas regulares y no es inferior a la norma con modelo semirrígido | Corroborada solo en **forma débil**. En plantas irregulares con muros asimétricos **falla** (AUC 0,571), así que el motor se abstiene en ellas. [Resultados](packages/motor-analisis/validacion/RESULTADOS_TEORIA_E.md) |
 | ¿El motor de licuación detecta los casos reales? | Contra la base internacional NGL, **sensibilidad 0,965** [0,93; 1,00] | Especificidad baja (0,14): es conservador y da muchas falsas alarmas. Por debajo de Mw 7 no está medido. [Resultados](docs/memoria_calculo/RESULTADOS_330_LICUACION_V2_NGL.md) |
 | ¿La lluvia satelital (CHIRPS) anticipa los movimientos en masa? | La lluvia acumulada de 5 días da **AUC 0,775** | Detecta el 93 % de los días con evento, pero con 68 % de falsas alarmas. Sirve para tamizar, no para alertas. [Resultados](scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
-| ¿Se puede estimar la creciente en un sitio sin aforo? | Validación ciega en **257 estaciones**: factor de error típico 1,81 y cobertura del IC90 de 0,88 | En el Caribe el error es de factor 3, así que solo da un orden de magnitud y StructAI lo advierte. [Resultados](scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
+| ¿Se puede estimar la creciente en un sitio sin aforo? | Validación ciega en **257 estaciones**: factor de error típico 1,81 y cobertura del IC90 de 0,88 | **En revisión:** 48 de esas cuencas no cuadran con la lluvia que reciben (35 en el Caribe), la mayoría por un área mal medida, así que las cifras cambiarán. Solo da un orden de magnitud y StructAI lo advierte. [Hallazgo](docs/investigacion/RESULTADOS_IC90_REGIONAL.md) · [Resultados](scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
 | ¿Sirve la susceptibilidad a movimientos en masa por municipio? | AUC 0,775 con pesos de evidencia; 0,830 con cobertura y *gradient boosting* | En el Caribe, el modelo completo **no supera** a la pendiente sola |
 | ¿Están calibradas las crecientes de diseño de cada estación del IDEAM? | **No.** El 44 % de las estaciones muestra tendencia | Por eso no se usa como base de diseño |
 
@@ -123,7 +123,7 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Columnas multimaterial (compresión axial)](packages/motor-columnas/README.md) | NSR-10 F.2.5; NSR-10 F.2.9.2.2; NSR-10 G.4.3; NSR-10 G.12.9.2; NSR-10 C.10.10; NSR-10 B.2.3 y B.2.4 | 0 | sí | 56 | sin endpoint |
 | [Análisis estructural matricial](packages/motor-analisis/README.md) | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones); Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal); NSR-10 B.2.4.2 (combinaciones gravitacionales de las cargas tributarias) | 10 | sí | 162 | con endpoint |
 | [Análisis de precios unitarios](packages/motor-apu/README.md) | Catálogo de precios StructAI 2026 (Barranquilla) | 5 | sí | 92 | con endpoint |
-| [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 19 | sí | 177 | con endpoint |
+| [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 19 | sí | 181 | con endpoint |
 | [Concreto reforzado y excavación](packages/motor-concreto/README.md) | NSR-10 Título C; NSR-10 Título H | 16 | sí | 697 | con endpoint |
 | [Deformación y pandeo](packages/motor-deformacion/README.md) | Mecánica de materiales (Euler-Bernoulli, Euler, Johnson) | 1 | sí | 71 | con endpoint |
 | [Motor estructural (BIM)](packages/motor-estructural/README.md) | NSR-10 | 0 | sí | 43 | apagado en producción |

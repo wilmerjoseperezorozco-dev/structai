@@ -1,0 +1,1578 @@
+{
+ "preregistro": "docs/investigacion/PREREGISTRO_IC90_REGIONAL_2026-12.md",
+ "control_cobertura_nacional": {
+  "2": 87.5,
+  "5": 87.2,
+  "10": 87.9,
+  "25": 87.5,
+  "50": 87.5
+ },
+ "H1": "CONFIRMADA",
+ "H2": "CONFIRMADA",
+ "H3": {
+  "Andina": false,
+  "Caribe": true,
+  "Pacifica": true
+ },
+ "decision": {
+  "admisibles": {
+   "R": 5.703378183893179,
+   "C": 5.0724041548672565
+  },
+  "ganador": "C"
+ },
+ "por_periodo": {
+  "2": {
+   "N": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.9078947368421053,
+     "ic95": [
+      0.8375618654822334,
+      0.9751552795031055
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.214844993738014,
+     "fallan_por_debajo": 13,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.711864406779661,
+     "ic95": [
+      0.5686163101604279,
+      0.8666666666666667
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.141680826657098,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 16,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.217596610486541,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.209341760240962,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "R": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.868421052631579,
+     "ic95": [
+      0.8,
+      0.9389312977099237
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 3.654592799988157,
+     "fallan_por_debajo": 12,
+     "fallan_por_encima": 8,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.9152542372881356,
+     "ic95": [
+      0.8333333333333334,
+      0.9811408106219426
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 9.05708060673108,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 2,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9428571428571428,
+     "ic95": [
+      0.8787878787878788,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.285675154431168,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.209341760240962,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 11
+    }
+   },
+   "C": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.8881578947368421,
+     "ic95": [
+      0.818680606957809,
+      0.9558846651868295
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.2498518546488295,
+     "fallan_por_debajo": 13,
+     "fallan_por_encima": 4,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.864406779661017,
+     "ic95": [
+      0.7441860465116279,
+      0.9466666666666667
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 7.074791299767397,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 5,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.249975252632839,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 7.082384429459147,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "C15": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.8881578947368421,
+     "ic95": [
+      0.8205128205128205,
+      0.954954954954955
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.066999429061717,
+     "fallan_por_debajo": 12,
+     "fallan_por_encima": 5,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.8813559322033898,
+     "ic95": [
+      0.7843137254901961,
+      0.9523809523809523
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 7.4085295156355,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 4,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9428571428571428,
+     "ic95": [
+      0.8787878787878788,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.753198964571707,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 8.115381850908971,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "C60": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.9078947368421053,
+     "ic95": [
+      0.8375618654822334,
+      0.9751552795031055
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.238151962516875,
+     "fallan_por_debajo": 13,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.864406779661017,
+     "ic95": [
+      0.7543859649122807,
+      0.9491525423728814
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.852623555386162,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 7,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.611112221079759,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.281941735650783,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   }
+  },
+  "5": {
+   "N": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.8947368421052632,
+     "ic95": [
+      0.8258064516129032,
+      0.963302752293578
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.053675455284432,
+     "fallan_por_debajo": 15,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.7288135593220338,
+     "ic95": [
+      0.59375,
+      0.8703703703703703
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.007356004201846,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 15,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.056297029087878,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.050538086963749,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "R": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.881578947368421,
+     "ic95": [
+      0.8159509202453987,
+      0.946969696969697
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 3.5447360748706416,
+     "fallan_por_debajo": 10,
+     "fallan_por_encima": 8,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.9152542372881356,
+     "ic95": [
+      0.8333333333333334,
+      0.9811408106219426
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 8.730680137800979,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 2,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9428571428571428,
+     "ic95": [
+      0.8787878787878788,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.202498834712911,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.050538086963749,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 11
+    }
+   },
+   "C": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.8947368421052632,
+     "ic95": [
+      0.8323699421965318,
+      0.9561419515943143
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.0363690622412,
+     "fallan_por_debajo": 12,
+     "fallan_por_encima": 4,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.8813559322033898,
+     "ic95": [
+      0.7843137254901961,
+      0.9523809523809523
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.760771836969442,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 4,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.01116329423411,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.772829647102759,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "C15": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.8947368421052632,
+     "ic95": [
+      0.8345299919005194,
+      0.954954954954955
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 3.7435930731319074,
+     "fallan_por_debajo": 11,
+     "fallan_por_encima": 5,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.8813559322033898,
+     "ic95": [
+      0.7843137254901961,
+      0.9523809523809523
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 7.102192353882929,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 4,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9428571428571428,
+     "ic95": [
+      0.8787878787878788,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.452520120748148,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 7.483018580018068,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "C60": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.9144736842105263,
+     "ic95": [
+      0.8529411764705882,
+      0.9751552795031055
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.866446789356551,
+     "fallan_por_debajo": 12,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.847457627118644,
+     "ic95": [
+      0.7380952380952381,
+      0.9322033898305084
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.554056523825988,
+     "fallan_por_debajo": 2,
+     "fallan_por_encima": 7,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.099970457075919,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.752384633361558,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   }
+  },
+  "10": {
+   "N": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.9013157894736842,
+     "ic95": [
+      0.84,
+      0.963302752293578
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.954075139397795,
+     "fallan_por_debajo": 14,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.7457627118644068,
+     "ic95": [
+      0.6153846153846154,
+      0.8867924528301887
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.9238135922538815,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 15,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.9633425422818025,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.949441437955791,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "R": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.8947368421052632,
+     "ic95": [
+      0.8297872340425532,
+      0.9556976027780889
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 3.4394696667357816,
+     "fallan_por_debajo": 8,
+     "fallan_por_encima": 8,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.9152542372881356,
+     "ic95": [
+      0.8333333333333334,
+      0.9811408106219426
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 8.557048743521152,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 2,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9428571428571428,
+     "ic95": [
+      0.8787878787878788,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.1136161414226,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.949441437955791,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 11
+    }
+   },
+   "C": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.8947368421052632,
+     "ic95": [
+      0.8343186813186814,
+      0.9533372093023256
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 3.8689309145010693,
+     "fallan_por_debajo": 12,
+     "fallan_por_encima": 4,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.8813559322033898,
+     "ic95": [
+      0.7843137254901961,
+      0.9523809523809523
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.59710846509603,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 4,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.75117308500467,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.47799642577373,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "C15": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.8947368421052632,
+     "ic95": [
+      0.8365953654188949,
+      0.9530201342281879
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 3.651644066758801,
+     "fallan_por_debajo": 11,
+     "fallan_por_encima": 5,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.8813559322033898,
+     "ic95": [
+      0.7843137254901961,
+      0.9523809523809523
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.936391509032051,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 4,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9428571428571428,
+     "ic95": [
+      0.8787878787878788,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.2559645564091095,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 7.237193795081396,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "C60": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.9144736842105263,
+     "ic95": [
+      0.8562864895209581,
+      0.9719642507025684
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.712312576372151,
+     "fallan_por_debajo": 12,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.864406779661017,
+     "ic95": [
+      0.7804878048780488,
+      0.9375
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.316431339071686,
+     "fallan_por_debajo": 2,
+     "fallan_por_encima": 6,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.983110140220997,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.633517394628781,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   }
+  },
+  "25": {
+   "N": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.9013157894736842,
+     "ic95": [
+      0.8342849250197316,
+      0.9694656488549618
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.7082464183760075,
+     "fallan_por_debajo": 14,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.7457627118644068,
+     "ic95": [
+      0.6363636363636364,
+      0.8679245283018868
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.680662449084417,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 14,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9428571428571428,
+     "ic95": [
+      0.8571428571428571,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.7082464183760075,
+     "fallan_por_debajo": 2,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.698881600336727,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "R": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.868421052631579,
+     "ic95": [
+      0.8051948051948052,
+      0.9300699300699301
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 3.501758263462607,
+     "fallan_por_debajo": 11,
+     "fallan_por_encima": 9,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.9152542372881356,
+     "ic95": [
+      0.8333333333333334,
+      0.9811408106219426
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 8.177258424385892,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 2,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9428571428571428,
+     "ic95": [
+      0.8787878787878788,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.998268389355849,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.698881600336727,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 11
+    }
+   },
+   "C": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.9013157894736842,
+     "ic95": [
+      0.8424242424242424,
+      0.9583333333333334
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.057449017005991,
+     "fallan_por_debajo": 12,
+     "fallan_por_encima": 3,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.8813559322033898,
+     "ic95": [
+      0.7843137254901961,
+      0.9523809523809523
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.403633402639748,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 4,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.770284847191721,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.371744255191599,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "C15": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.881578947368421,
+     "ic95": [
+      0.8239974842767296,
+      0.9387755102040817
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 3.6514134136089478,
+     "fallan_por_debajo": 12,
+     "fallan_por_encima": 6,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.8813559322033898,
+     "ic95": [
+      0.7843137254901961,
+      0.9523809523809523
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.563075029362702,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 4,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.498250009893162,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 7.06352374072604,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "C60": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.9144736842105263,
+     "ic95": [
+      0.8562864895209581,
+      0.9719642507025684
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.770284847191721,
+     "fallan_por_debajo": 12,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.8813559322033898,
+     "ic95": [
+      0.804337169650469,
+      0.9411764705882353
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.189097634404211,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 6,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.914446493770248,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.558916907620682,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   }
+  },
+  "50": {
+   "N": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.9078947368421053,
+     "ic95": [
+      0.8461538461538461,
+      0.9698806504212337
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.019223154542075,
+     "fallan_por_debajo": 13,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.7288135593220338,
+     "ic95": [
+      0.6111111111111112,
+      0.8571428571428571
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.747994669451511,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 15,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9428571428571428,
+     "ic95": [
+      0.8571428571428571,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.055201765225808,
+     "fallan_por_debajo": 2,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.982570884336601,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "R": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.875,
+     "ic95": [
+      0.817566334582758,
+      0.935064935064935
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 3.604422942361884,
+     "fallan_por_debajo": 11,
+     "fallan_por_encima": 8,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.9152542372881356,
+     "ic95": [
+      0.8333333333333334,
+      0.9811408106219426
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 8.070127019426602,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 2,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9428571428571428,
+     "ic95": [
+      0.8787878787878788,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.916860631043552,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.982570884336601,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 11
+    }
+   },
+   "C": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.9078947368421053,
+     "ic95": [
+      0.8561137453673425,
+      0.9602649006622517
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.423121691360354,
+     "fallan_por_debajo": 11,
+     "fallan_por_encima": 3,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.8983050847457628,
+     "ic95": [
+      0.8135328389830512,
+      0.9649122807017544
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.228788892409774,
+     "fallan_por_debajo": 2,
+     "fallan_por_encima": 4,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.9120421642349275,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.248951671272543,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "C15": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.8947368421052632,
+     "ic95": [
+      0.8466234890360201,
+      0.9454576376004947
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 3.8931802596319067,
+     "fallan_por_debajo": 11,
+     "fallan_por_encima": 5,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.8813559322033898,
+     "ic95": [
+      0.7843137254901961,
+      0.9523809523809523
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.4591630538047475,
+     "fallan_por_debajo": 3,
+     "fallan_por_encima": 4,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.786616587602538,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.950021589899625,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   },
+   "C60": {
+    "Andina": {
+     "n": 152,
+     "bloques": 26,
+     "cobertura": 0.9210526315789473,
+     "ic95": [
+      0.869281045751634,
+      0.9735142906936214
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 4.884324168257345,
+     "fallan_por_debajo": 11,
+     "fallan_por_encima": 1,
+     "con_respaldo_nacional": 0
+    },
+    "Caribe": {
+     "n": 59,
+     "bloques": 14,
+     "cobertura": 0.8813559322033898,
+     "ic95": [
+      0.804337169650469,
+      0.9411764705882353
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 6.113601805294088,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 6,
+     "con_respaldo_nacional": 0
+    },
+    "Pacifica": {
+     "n": 35,
+     "bloques": 10,
+     "cobertura": 0.9714285714285714,
+     "ic95": [
+      0.9302223582211343,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.249096894427616,
+     "fallan_por_debajo": 1,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    },
+    "Orinoquia": {
+     "n": 11,
+     "bloques": 5,
+     "cobertura": 1.0,
+     "ic95": [
+      1.0,
+      1.0
+     ],
+     "ic95_fiable": false,
+     "ancho_mediano": 5.4069652026213095,
+     "fallan_por_debajo": 0,
+     "fallan_por_encima": 0,
+     "con_respaldo_nacional": 0
+    }
+   }
+  }
+ },
+ "valor_central": {
+  "2": {
+   "Andina": {
+    "factor_tipico": 1.6365204946376963,
+    "obs_sobre_pred_mediana": 0.8767336855074633
+   },
+   "Caribe": {
+    "factor_tipico": 3.3329332657520614,
+    "obs_sobre_pred_mediana": 2.765155766382663
+   },
+   "Pacifica": {
+    "factor_tipico": 1.7595580613275796,
+    "obs_sobre_pred_mediana": 0.9482865153067452
+   },
+   "Orinoquia": {
+    "factor_tipico": 1.245936398075576,
+    "obs_sobre_pred_mediana": 0.9675031657260016
+   }
+  },
+  "5": {
+   "Andina": {
+    "factor_tipico": 1.621335675155273,
+    "obs_sobre_pred_mediana": 0.8694378371725903
+   },
+   "Caribe": {
+    "factor_tipico": 3.01182342941895,
+    "obs_sobre_pred_mediana": 2.9296665596501463
+   },
+   "Pacifica": {
+    "factor_tipico": 1.685359913451039,
+    "obs_sobre_pred_mediana": 0.8520464662804966
+   },
+   "Orinoquia": {
+    "factor_tipico": 1.4068135163278115,
+    "obs_sobre_pred_mediana": 0.7575955028583756
+   }
+  },
+  "10": {
+   "Andina": {
+    "factor_tipico": 1.645095537887909,
+    "obs_sobre_pred_mediana": 0.8800100721863509
+   },
+   "Caribe": {
+    "factor_tipico": 3.6438042461273183,
+    "obs_sobre_pred_mediana": 2.9585248041256214
+   },
+   "Pacifica": {
+    "factor_tipico": 1.6189285729150853,
+    "obs_sobre_pred_mediana": 0.826872886401936
+   },
+   "Orinoquia": {
+    "factor_tipico": 1.5973822171894727,
+    "obs_sobre_pred_mediana": 0.6653534558094354
+   }
+  },
+  "25": {
+   "Andina": {
+    "factor_tipico": 1.6852282171806705,
+    "obs_sobre_pred_mediana": 0.8623210036282706
+   },
+   "Caribe": {
+    "factor_tipico": 3.994440224090969,
+    "obs_sobre_pred_mediana": 3.3884668592482643
+   },
+   "Pacifica": {
+    "factor_tipico": 1.7953988801695853,
+    "obs_sobre_pred_mediana": 0.7745050433517785
+   },
+   "Orinoquia": {
+    "factor_tipico": 1.9445699893108361,
+    "obs_sobre_pred_mediana": 0.531060687692198
+   }
+  },
+  "50": {
+   "Andina": {
+    "factor_tipico": 1.7703424823889626,
+    "obs_sobre_pred_mediana": 0.8828785435208051
+   },
+   "Caribe": {
+    "factor_tipico": 3.6635953394414673,
+    "obs_sobre_pred_mediana": 3.4852737105105662
+   },
+   "Pacifica": {
+    "factor_tipico": 1.8243554819978083,
+    "obs_sobre_pred_mediana": 0.6934818790420516
+   },
+   "Orinoquia": {
+    "factor_tipico": 2.155496782697006,
+    "obs_sobre_pred_mediana": 0.46393017518160123
+   }
+  }
+ }
+}

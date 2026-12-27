@@ -686,6 +686,27 @@
    "evidencia": "+3,1 %; p = 0,28; mínimo detectable 7,7 %",
    "fuente": "docs/investigacion/RESULTADOS_RITMO_SISMICO.md",
    "issue": 1525
+  },
+  {
+   "id": "AB-DVT-IC90-AREAS-1566",
+   "hipotesis": "DVT-IC90-AREAS-1566",
+   "accion": "ADVERTIR",
+   "cuando": {
+    "tema": [
+     "caudal_especifico_regional"
+    ],
+    "region": [
+     "andina",
+     "caribe",
+     "pacifica",
+     "orinoquia"
+    ]
+   },
+   "mensaje": "Calibración en revisión: 48 de las 257 cuencas usadas no cuadran con la lluvia que reciben, la mayoría por un área mal medida. El valor central puede estar alto cerca de un 15 % y el límite superior, varias veces por encima de lo real. Tómelo solo como orden de magnitud (#1566).",
+   "veredicto": "EXPLORATORIA",
+   "evidencia": "48 de 257 (35 de 59 en el Caribe); frente a CAMELS-COL, de 12 comparables 9 tienen el área mal y 3 bien. Sin ellas el límite superior a 10 años baja de 25,3 a 3,8 veces el valor central y el central baja 15 %",
+   "fuente": "docs/investigacion/RESULTADOS_IC90_REGIONAL.md",
+   "issue": 1566
   }
  ]
 }
