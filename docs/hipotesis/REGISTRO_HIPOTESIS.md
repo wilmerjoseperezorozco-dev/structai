@@ -4,16 +4,16 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**142 hipótesis** · DVT: 97 · RVI: 45 · reglas de abstención: 39
+**146 hipótesis** · DVT: 101 · RVI: 45 · reglas de abstención: 39
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 64 |
+| CONFIRMADA | 65 |
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 7 |
 | EXPLORATORIA | 5 |
 | NO_CONCLUYENTE | 8 |
-| NO_CONFIRMADA | 39 |
+| NO_CONFIRMADA | 42 |
 | NO_EVALUABLE | 8 |
 | VALIDACION | 3 |
 
@@ -104,7 +104,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (59)
+## Resultado informativo (no cambia el comportamiento) (63)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -119,6 +119,10 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-HC1-1398` | DVT | El reporte de emergencias tiene un piso más alto donde hay menos capacidad (HC1a tamaño y HC1b incendios) | NO_CONFIRMADA | HC1a: OR 0,94 [0,85; 1,03] por desviación estándar (no cumple). HC1b: IRR 0,66 [0,57; 0,77] (cumple). Se exigían las dos | #1398 | — | [RESULTADOS_HC1_PISO_REPORTE.md](../../scripts/satelite/RESULTADOS_HC1_PISO_REPORTE.md) |
 | `DVT-SESGO-REP` | DVT | El sesgo de reporte de la UNGRD explica el efecto del Caribe | NO_CONFIRMADA | Atenuación 6 %; descarte débil | — | — | [RESULTADOS_SESGO_REPORTE.md](../../scripts/satelite/RESULTADOS_SESGO_REPORTE.md) |
 | `DVT-VALOR-INFO` | DVT | Valor informativo y costo de los datos (P0-P1) | CONFIRMADA | Las estrategias simples ya logran lo posible; no hace falta un método sofisticado | — | — | [RESULTADOS_VALOR_INFORMATIVO.md](../../scripts/datos/RESULTADOS_VALOR_INFORMATIVO.md) |
+| `DVT-AK-H1-307` | DVT | El kriging con aprendizaje activo da β a ±0,05 en 95 % de los pórticos | NO_CONFIRMADA | 82 de 98 (84 %) [75; 90]; los otros 16 no convergen | #307 | — | [RESULTADOS_307_APRENDIZAJE_ACTIVO.md](../../docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md) |
+| `DVT-AK-H2-307` | DVT | El kriging usa 10 veces menos llamadas al estado límite | CONFIRMADA | 1.136 veces menos [1.117; 1.158] | #307 | — | [RESULTADOS_307_APRENDIZAJE_ACTIVO.md](../../docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md) |
+| `DVT-AK-H3-307` | DVT | El kriging usa 10 veces menos procesador | NO_CONFIRMADA | 0,048 [0,046; 0,049]: unas 21 veces más lento | #307 | — | [RESULTADOS_307_APRENDIZAJE_ACTIVO.md](../../docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md) |
+| `DVT-AK-H4-307` | DVT | FORM solo da β a ±0,05 en 95 % de los pórticos | NO_CONFIRMADA | 42 de 98 (43 %) [34; 53] | #307 | — | [RESULTADOS_307_APRENDIZAJE_ACTIVO.md](../../docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md) |
 | `DVT-FREATICO-H1-432` | DVT | Con el agua 0,5 m más arriba, la capacidad portante de una zapata en arena baja 10 % o más en la mayoría de los sondeos | NO_CONCLUYENTE | 53 % [35 %; 72 %] de 58 sondeos en 31 sitios | #432 | — | [RESULTADOS_FREATICO_COSTERO.md](../../docs/investigacion/RESULTADOS_FREATICO_COSTERO.md) |
 | `DVT-FREATICO-H2-432` | DVT | Con el agua 0,5 m más arriba, empeoran por licuación más sondeos de los que dejan de cumplir por capacidad portante | NO_CONCLUYENTE | 17 % frente a 33 %; diferencia [−44; +6] puntos | #432 | — | [RESULTADOS_FREATICO_COSTERO.md](../../docs/investigacion/RESULTADOS_FREATICO_COSTERO.md) |
 | `DVT-ANOM-COMP` | DVT | Modelos no medidos para anomalías de caudal (AR(2), bosque de aislamiento) | CONFIRMADA | AR(2) gana por 0,001 de AUC: no vale el cambio | — | — | [RESULTADOS_COMPARATIVO.md](../../scripts/datos/RESULTADOS_COMPARATIVO.md) |
