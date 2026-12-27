@@ -137,14 +137,15 @@ def _beta_elemento(g, var, rng) -> dict:
 
 
 # ---------------------------------------------------------------- por edificio
-def evaluar(c: dict) -> dict:
+def elementos_de(c: dict) -> tuple[dict, list]:
+    """Diseña el edificio y arma las funciones de estado límite de sus secciones críticas: (fila, [(g, tipo, nivel)])."""
     sys.path.insert(0, str(RAIZ / "packages" / "orquestador"))
     from src import diseno_edificio_3d as de
     p = f3._proyecto(de, c)
     inf = de.disenar_edificio(p)
     fila = {k: c[k] for k in ("id", "N", "zona", "perfil", "uso", "grupo_uso", "fc_mpa", "aa", "capacidad")}
     if not inf.cumple:
-        return {**fila, "estado": "no_reproduce", "motivo": "; ".join(inf.fallas[:2])[:200]}
+        return {**fila, "estado": "no_reproduce", "motivo": "; ".join(inf.fallas[:2])[:200]}, []
     m = de.construir_modelo(p)
     sis = de.analisis_sismico(p, m)
     der = de._s3.analizar_fhe(m.portico, m.pisos, sis["x"]["Fs_deriva_kn"], sis["y"]["Fs_deriva_kn"], "general", True)
@@ -168,7 +169,13 @@ def evaluar(c: dict) -> dict:
             tablas[clave] = f3._tabla_col(de._col, d, rec, fc_nom, fy_nom)
         for PD, PL, (mxD, mxL), (myD, myL) in f3._columnas_criticas(m, F, piso):
             elementos.append((_g_col(tablas[clave], PD, PL, mxD, mxL, myD, myL, fc_nom, fy_nom), "columna", fcol["piso"]))
-    sal = {**fila, "estado": "ok", "n_elementos": len(elementos)}
+    return {**fila, "estado": "ok", "n_elementos": len(elementos)}, elementos
+
+
+def evaluar(c: dict) -> dict:
+    sal, elementos = elementos_de(c)
+    if sal["estado"] != "ok":
+        return sal
     for iv, (nom_var, var) in enumerate(VARIANTES.items()):
         res = []
         for ie, (g, tipo, nivel) in enumerate(elementos):
