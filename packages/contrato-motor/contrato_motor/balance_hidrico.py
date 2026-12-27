@@ -25,3 +25,13 @@ def area_incompatible(caudal_medio_m3s: float, area_km2: float, lluvia_mm: float
     if not (math.isfinite(lluvia_mm) and lluvia_mm > 0 and math.isfinite(margen) and margen >= 1):
         raise ValueError("la lluvia debe ser finita y positiva, y el margen al menos 1")
     return escorrentia_mm(caudal_medio_m3s, area_km2) > margen * lluvia_mm
+
+
+def falta_agua(caudal_medio_m3s: float, area_km2: float, lluvia_mm: float, minimo: float = 0.10) -> bool:
+    """¿Sale menos de `minimo` de la lluvia? El área puede ser demasiado grande, o el agua se capta o se desvía antes de la estación.
+
+    Contra 337 áreas de CAMELS-COL, el 10 % detecta 7 de 18 áreas infladas más de 2 veces, con 4 falsas alarmas en 305 buenas (#1568).
+    """
+    if not (math.isfinite(lluvia_mm) and lluvia_mm > 0):
+        raise ValueError("la lluvia debe ser finita y positiva")
+    return escorrentia_mm(caudal_medio_m3s, area_km2) < minimo * lluvia_mm

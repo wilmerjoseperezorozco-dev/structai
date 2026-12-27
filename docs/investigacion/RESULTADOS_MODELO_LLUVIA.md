@@ -36,10 +36,25 @@ Las dos predicciones acertaron. A H2 le faltó una estación andina: con 37 de 4
 
 Solo T = 10 decide. El intervalo de M1 es además más angosto: entre sus límites hay 10,5 veces, y en B0 hay 21,6.
 
-## La falla del intervalo
+## La falla del intervalo: falta agua, no años de datos
 
-Con 20 años de registro o más, el intervalo cubre 90,9 % de 66 estaciones, y 90,3 % de las 31 andinas. Eso apunta al ruido de los registros de 15 a 19 años.
-**Es una lectura posterior y no cambia el veredicto.** Para afirmarlo hace falta otra prueba escrita antes.
+Exploratorio y posterior al resultado; **no cambia el veredicto** (`causa_falla_intervalo.py`).
+
+**El ruido de los registros cortos no la explica.** Fue la primera sospecha, porque con 20 años o más el intervalo cubre 90,3 % de las andinas. Pero simulando
+series del mismo largo, ese ruido es solo el 5 % del error. Un intervalo que lo sume no recupera ninguna estación.
+
+**La pista fuerte es el agua que falta.** De las 10 fallas andinas, 8 tienen crecientes muy por debajo de lo estimado. En esas 8 sale por el río menos del 20 %
+de la lluvia; en las 36 que acertaron, ninguna baja de ahí. En cuencas con el área bien medida lo normal es 58 %. Hay dos explicaciones posibles, sin separar:
+
+- el área está inflada, por ajuste a un río más grande;
+- el agua se capta o se desvía antes de la estación. Tres de las ocho tienen el área de CAMELS-COL, así que el área sola no lo explica todo.
+
+La prueba de balance de #1566 solo miraba el exceso de agua, no la falta. La función nueva `falta_agua` cubre ese lado: contra 337 áreas de CAMELS-COL detecta 7
+de 18 áreas infladas, con 4 falsas alarmas en 305 buenas. No se usa todavía para excluir nada. Con ese umbral quedarían marcadas 8 estaciones de calibración,
+1 aparte y 6 nuevas.
+
+**Cuidado con la circularidad.** Un río al que le falta agua también tiene crecientes menores. Quitar esas estaciones sube la cobertura casi por construcción.
+Solo es legítimo si una revisión independiente muestra área equivocada o captación, y el intervalo diría entonces «no vale en ríos con captaciones».
 
 ## Estaciones
 
@@ -49,11 +64,11 @@ aparte quedaron 141 dentro del dominio.
 ## Qué sigue
 
 - En esta fuente ya no quedan estaciones sin usar con cuenca utilizable y registro suficiente. Otra prueba del intervalo necesita años nuevos, otra fuente u otro país.
-- Una salida honesta es que el intervalo incluya el ruido propio de los registros cortos. Requiere su propio preregistro.
+- Revisar una por una las 15 estaciones a las que les falta agua, con evidencia distinta de sus crecientes. Después, preregistrar el nuevo ajuste.
 - #1562 sigue sin constantes que revisar.
 
 ## Límites
 
 Máximo horario, no pico instantáneo. Lluvia media anual, no la de la tormenta. No se probó causalidad. No sustituye el estudio hidrológico de un proyecto.
 
-Datos: `scripts/hidro/cuencas_sin_usar.csv`, `modelo_lluvia_congelado.json`, `modelo_lluvia_resultados.json`.
+Datos: `scripts/hidro/cuencas_sin_usar.csv`, `modelo_lluvia_congelado.json`, `modelo_lluvia_resultados.json`, `causa_falla_intervalo_resultados.json`.

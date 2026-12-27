@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1140,
- "funciones": 5750,
+ "modulos": 1141,
+ "funciones": 5755,
  "resolucion": {
-  "externo": 1522,
+  "externo": 1523,
   "import": 544,
   "local": 862,
   "por_nombre": 197
@@ -40951,6 +40951,31 @@
      ],
      "via": "externo",
      "linea": "scripts/evaluacion/indice_local/filtro_contexto.py:157",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/causa_falla_intervalo.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/causa_falla_intervalo.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/causa_falla_intervalo.py:69",
      "norma": false
     }
    ]

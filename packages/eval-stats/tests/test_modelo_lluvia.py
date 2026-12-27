@@ -75,3 +75,18 @@ def test_los_veredictos_publicados_salen_de_las_cifras_publicadas():
     andina = n["cobertura_M1"]["por_region"]["Andina"]
     assert (u["n"], n["n"], round(andina["cobertura"] * andina["n"]), andina["n"]) == (236, 95, 36, 46)
     assert n["ic95"][1] > 0     # la mejora no es concluyente en las nuevas solas: hay que decirlo
+
+
+def test_contraste_de_areas_con_un_caso_a_mano():
+    import causa_falla_intervalo as cf
+    f = {"motivo_exclusion": "", "lluvia_mm": "2000", "escorrentia_mm": "1000", "area_km2": "100"}
+    # A: área automática 10 veces mayor, el coeficiente aparente cae de 0,5 a 0,05. B: área correcta. C: no está en la referencia.
+    r = cf.contraste_areas([{**f, "codigo": "A", "area_auto_km2": "1000"}, {**f, "codigo": "B", "area_auto_km2": "100"},
+                            {**f, "codigo": "C", "area_auto_km2": "100"}], {"A": 100.0, "B": 100.0})
+    assert (r["comparables"], r["infladas"], r["infladas_detectadas"], r["buenas"], r["falsas_alarmas"]) == (2, 1, 1, 1, 0)
+
+
+def test_el_ruido_baja_con_mas_anios():
+    import causa_falla_intervalo as cf
+    x = np.random.default_rng(2).gumbel(100, 30, 200)
+    assert cf.ruido_ln_q10((x, 1)) < 0.6 * cf.ruido_ln_q10((x[:15], 1))
