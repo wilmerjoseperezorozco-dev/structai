@@ -105,13 +105,14 @@ def main() -> None:
     if not control:
         h1["veredicto"] = h2["veredicto"] = "NO_EVALUABLE"
     der = [r["deriva_cm"] for r in R if r.get("a") is not None and r["a"] >= 10 and r["deriva_cm"] is not None]
-    red = {f["codigo"] for f in csv.DictReader((AQUI / "revision_red.csv").open(encoding="utf-8"))}
+    with (AQUI / "revision_area_estaciones.csv").open(encoding="utf-8") as f:
+        red = {r["codigo"] for r in csv.DictReader(f) if r["clase"] not in ("area_ajena", "dudosa")}  # las 470 de reajuste_470.py
     enred = [r for r in R if r["est"] in red and r.get("a") is not None]
     out = {"control": {"Las Varas": va, "Las Flores": fl, "pasa": control}, "H1_635_nuevas_metodo_A": h1, "compuerta_B": puerta, "H2_935_metodos_A_y_B": h2,
            "descriptivo_935_metodo_A": resumen(R, lambda r: r.get("a")), "descriptivo_300_ya_vistas": resumen([r for r in R if r["est"] in vistas], lambda r: r.get("a")),
            "motivos_no_evaluable_A": dict(Counter(r["motivo"] for r in R if r["activa"] and r.get("a") is None)),
            "exploratorio": {"antiguas_A_con_tendencia": len(der), "nivel_bajo_baja_30cm_o_mas": sum(x <= -30 for x in der), "nivel_bajo_sube_30cm_o_mas": sum(x >= 30 for x in der),
-                            "en_la_red_de_1568": len(enred), "de_ellas_10_anos_o_mas": sum(r["a"] >= 10 for r in enred)}}
+                            "red_de_crecientes": len(red), "de_ellas_evaluadas": len(enred), "de_ellas_10_anos_o_mas": sum(r["a"] >= 10 for r in enred)}}
     s = json.dumps(out, ensure_ascii=False, indent=1)
     if len(sys.argv) > 2:
         Path(sys.argv[2]).write_text(s + "\n", encoding="utf-8", newline="\n")

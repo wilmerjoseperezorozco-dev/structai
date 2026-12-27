@@ -104,7 +104,11 @@ def _razones(c: Curva, pares: list[tuple[float, float]], corte: float) -> tuple[
 
 
 def edad_curva_por_sesgo(niveles_cm: Mapping[date, float], caudales_m3s: Mapping[date, float]) -> EdadCurva:
-    """Como `edad_curva`, para ríos que cambian en horas: no exige cada día, mira si el sesgo mediano cambia (EN25b, método B)."""
+    """Como `edad_curva`, para ríos que cambian en horas: no exige cada día, mira si el sesgo mediano cambia (EN25b, método B).
+
+    NO PASÓ su compuerta (acierto 89 %, exigido 90 %; 15 % de curvas nuevas dadas por antiguas, tope 5 %). Queda para
+    repetir el censo: ningún motor debe decidir con ella.
+    """
     dias = sorted(set(niveles_cm) & set(caudales_m3s))
     if not dias:
         return EdadCurva(estado="NO_EVALUABLE", motivo="sin nivel y caudal a la vez")
