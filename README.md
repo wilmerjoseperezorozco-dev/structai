@@ -10,8 +10,8 @@
 [![CI](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 ![Motores](https://img.shields.io/badge/motores%20catalogados-33-b45309)
-![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20241-15803d)
-![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-140-7c3aed)
+![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20247-15803d)
+![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-142-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
 
@@ -58,11 +58,11 @@ Los dos marcos que sostienen el proyecto:
 
 ## Hallazgos que se pueden reproducir
 
-Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 140 hipótesis evaluadas:
+Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 142 hipótesis evaluadas:
 - 64 confirmadas;
 - 39 no confirmadas;
 - 7 con evidencia en contra;
-- las demás 30: 8 descriptivas, 8 no evaluables, 6 no concluyentes, 5 exploratorias, 3 de validación.
+- las demás 32: 8 descriptivas, 8 no concluyentes, 8 no evaluables, 5 exploratorias, 3 de validación.
 
 Cada fila enlaza su protocolo, sus datos y su resultado.
 
@@ -129,7 +129,7 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Motor estructural (BIM)](packages/motor-estructural/README.md) | NSR-10 | 0 | sí | 43 | apagado en producción |
 | [Exploración geotécnica](packages/motor-exploracion/README.md) | NSR-10 Título H.3 | 2 | sí | 30 | con endpoint |
 | [GeoPot — laboratorio y sísmica](packages/motor-geopot/README.md) | NSR-10 Título A, Apéndice A-4 (zonificación por municipio); ACI 318; NTC 174; ASTM / INV E | 17 | sí | 168 | con endpoint |
-| [Cimentaciones superficiales](packages/motor-geotecnia/README.md) | NSR-10 Título H.4 | 8 | sí | 166 | con endpoint |
+| [Cimentaciones superficiales](packages/motor-geotecnia/README.md) | NSR-10 Título H.4 | 8 | sí | 172 | con endpoint |
 | [Gerencia de obra](packages/motor-gerencia/README.md) | PMI, Practice Standard for Earned Value Management; Ley 51 de 1983 (festivos) | 17 | sí | 75 | con endpoint |
 | [Protección contra incendios](packages/motor-incendios/README.md) | NSR-10 Títulos J y K; Parámetros NFPA (solo valores numéricos) | 1 | sí | 124 | con endpoint |
 | [Potencial de licuación](packages/motor-licuacion/README.md) | NSR-10 Título H; Procedimiento simplificado NCEER con SPT; LPI de Iwasaki | 2 | sí | 74 | con endpoint |
