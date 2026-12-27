@@ -1,0 +1,57 @@
+"""Drenaje, ubicación y criterios de #1568, con casos resueltos a mano."""
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "scripts", "hidro"))
+
+import cuencas_nacionales as cn
+import revalidar_cuencas as rv
+
+
+def test_acumular_confluencia_y_pesos():
+    # Dos afluentes bajan a la celda central, que sale por el sur; la esquina es «sin dato».
+    d = np.array([[2, 255, 8], [1, 4, 16], [255, 0, 255]], dtype=np.uint8)
+    uno, dos = cn.acumular(d, np.ones((3, 3)), np.full((3, 3), 2.0))
+    assert uno.tolist() == [[1, 0, 1], [1, 5, 1], [0, 6, 0]]
+    assert (dos == 2 * uno).all()
+
+
+def test_acumular_conserva_el_area_en_una_red_al_azar():
+    # Todas bajan una fila (S, SE u SO): lo que llega a la última fila es el total que no salió por los lados.
+    rng = np.random.default_rng(1)
+    d = rng.choice([2, 4, 8], size=(30, 20)).astype(np.uint8)
+    d[:, 0], d[:, -1], d[-1] = 4, 4, 0
+    a, = cn.acumular(d, np.ones(d.shape))
+    assert a[-1].sum() == d.size
+
+
+def test_un_ciclo_no_cuelga():
+    a, = cn.acumular(np.array([[1, 16]], dtype=np.uint8), np.ones((1, 2)))
+    assert a.shape == (1, 2)
+
+
+def test_ubicar_prefiere_el_rio_grande_solo_si_esta_cerca():
+    assert cn.ubicar([10, 10_000], [0.1, 1.0]) == 1        # 1.000 veces más grande a 0,9 km
+    assert cn.ubicar([10, 40], [0.1, 1.0]) == 0
+    assert cn.ubicar([10, 1e9], [0.1, 5.1]) == 0           # fuera del radio
+
+
+def test_celda_en_el_ecuador():
+    alto, ancho = cn.tamano_celda(0.0)
+    assert abs(alto - 110.574) < 0.01 and abs(ancho - 111.320) < 0.01
+
+
+def test_rio_repartido():
+    assert cn.rio_repartido("MAGDALENA (LOBA)", "BOLIVAR") and cn.rio_repartido("CAÑO CORREA", "BOLIVAR")
+    assert not cn.rio_repartido("CAÑO CAMOA", "META") and not cn.rio_repartido("MAGDALENA", "HUILA")
+
+
+def test_veredictos_en_los_bordes():
+    ap = {"cobertura": 0.90, "por_region": {"Andina": {"n": 30, "cobertura": 0.80}, "Caribe": {"n": 5, "cobertura": 0.2}}}
+    v = rv.veredictos(ap, 7.9, 1.69, {"n": 29, "cobertura": 1.0}, [-0.2, -0.01])
+    assert v == {"H1": "CONFIRMADA", "H2": "CONFIRMADA", "H3": "CONFIRMADA", "H4": "NO_EVALUABLE", "H5": "CONFIRMADA"}
+    ap["por_region"]["Andina"]["cobertura"] = 0.79
+    v = rv.veredictos(ap, 8, 1.70, {"n": 30, "cobertura": 0.84}, [-0.2, 0.0])
+    assert set(v.values()) == {"NO_CONFIRMADA"}
