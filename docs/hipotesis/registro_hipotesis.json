@@ -2312,6 +2312,24 @@
    "regla": null,
    "nota": "Función edad_curva_por_sesgo: solo para repetir el censo, ningún motor decide con ella."
   },
+ {
+   "id": "DVT-EN25C-1512",
+   "titulo": "Entre las 162 estaciones que el nivel diario no permitió evaluar, más del 10 % de las evaluables con datos horarios usa una curva sin cambio detectable en 10 años o más",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1512,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CURVAS_HORARIAS.md",
+    "docs/investigacion/PREREGISTRO_CURVAS_HORARIAS_2026-12.md",
+    "scripts/hidro/curvas_horarias.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "El método horario no pasó su compuerta: coincidió 85 % con el diario (exigido 90 %) y dio por antiguas al 21 % de las nuevas (tope 5 %)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Exploratorio: en los 9 desacuerdos falló el método diario; 18 de 39 años que dio por distintos no eran un cambio. Falta confirmarlo en estaciones no vistas."
+  },
   {
    "id": "RVI-FZ1-1507",
    "titulo": "Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx",

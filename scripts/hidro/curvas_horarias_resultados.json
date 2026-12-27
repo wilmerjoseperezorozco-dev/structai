@@ -1,0 +1,54 @@
+{
+ "compuerta": {
+  "clasificadas": 59,
+  "acierto": 0.8475,
+  "nuevas_dadas_por_antiguas": 0.2143,
+  "tabla_A_C": {
+   "A nueva / C nueva": 33,
+   "A nueva / C antigua": 9,
+   "A antigua / C antigua": 17
+  },
+  "pasa": false
+ },
+ "control": {
+  "clases": {
+   "NUEVA": 33,
+   "ANTIGUA": 26,
+   "SIN_ANOS": 1
+  },
+  "motivos": {
+   "la serie no llega a 10 años": 1
+  },
+  "con_via_diaria": 25
+ },
+ "faltantes": {
+  "clases": {
+   "SIN_ANOS": 13,
+   "NUEVA": 115,
+   "ANTIGUA": 31,
+   "NO_EVALUABLE": 3
+  },
+  "motivos": {
+   "la vía diaria no sirve": 8,
+   "el nivel horario no reproduce el caudal": 2,
+   "la serie no llega a 10 años": 5,
+   "pocos días recientes": 1
+  },
+  "con_via_diaria": 32
+ },
+ "H3": {
+  "evaluadas": 146,
+  "antiguas": 31,
+  "proporcion": 0.2123,
+  "ic95": [
+   0.1538,
+   0.2856
+  ],
+  "veredicto": "NO_EVALUABLE"
+ },
+ "exploratorio_ano_distinto_de_A": {
+  "la_hora_dice_misma_curva": 18,
+  "la_hora_confirma_el_cambio": 21,
+  "sin_horas_para_ver": 21
+ }
+}

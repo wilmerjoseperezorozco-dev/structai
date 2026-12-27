@@ -4,7 +4,7 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**135 hipótesis** · DVT: 90 · RVI: 45 · reglas de abstención: 39
+**136 hipótesis** · DVT: 91 · RVI: 45 · reglas de abstención: 39
 
 | Veredicto | n |
 |---|---:|
@@ -14,7 +14,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | EXPLORATORIA | 5 |
 | NO_CONCLUYENTE | 6 |
 | NO_CONFIRMADA | 39 |
-| NO_EVALUABLE | 7 |
+| NO_EVALUABLE | 8 |
 | VALIDACION | 3 |
 
 ## Ya es parte de un motor (20)
@@ -103,7 +103,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (53)
+## Resultado informativo (no cambia el comportamiento) (54)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -130,6 +130,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-EN25-1496` | DVT | Más del 10 % de las estaciones activas y evaluables publica el caudal con una curva sin cambio detectable en 10 años o más | CONFIRMADA | 18 de 64 (28 %) [19 %; 40 %]; unas 56 estaciones del país [36; 87] | #1496 | — | [RESULTADOS_CURVAS_VENCIDAS.md](../../docs/investigacion/RESULTADOS_CURVAS_VENCIDAS.md) |
 | `DVT-EN25B-1512` | DVT | En las 635 estaciones no vistas en EN25, más del 10 % de las activas y evaluables publica el caudal con una curva sin cambio detectable en 10 años o más | CONFIRMADA | 37 de 145 (26 %) [18 %; 34 %]; censo del país: 55 de 209 evaluadas | #1512 | — | [RESULTADOS_CENSO_CURVAS.md](../../docs/investigacion/RESULTADOS_CENSO_CURVAS.md) |
 | `DVT-EN25B-H2-1512` | DVT | Lo mismo en las 935 estaciones, sumando con el método por sesgo las que el nivel diario no permite evaluar | NO_EVALUABLE | El método no pasó su compuerta: acierto 89 % (exigido 90 %) y 15 % de curvas nuevas dadas por antiguas (tope 5 %) | #1512 | — | [RESULTADOS_CENSO_CURVAS.md](../../docs/investigacion/RESULTADOS_CENSO_CURVAS.md) |
+| `DVT-EN25C-1512` | DVT | Entre las 162 estaciones que el nivel diario no permitió evaluar, más del 10 % de las evaluables con datos horarios usa una curva sin cambio detectable en 10 años o más | NO_EVALUABLE | El método horario no pasó su compuerta: coincidió 85 % con el diario (exigido 90 %) y dio por antiguas al 21 % de las nuevas (tope 5 %) | #1512 | — | [RESULTADOS_CURVAS_HORARIAS.md](../../docs/investigacion/RESULTADOS_CURVAS_HORARIAS.md) |
 | `DVT-H3-TERMICO` | DVT | El régimen térmico (Holdridge) mejora la regionalización de caudales | NO_CONFIRMADA | No mejora fuera de muestra | — | — | [RESULTADOS_REGIMEN_TERMICO.md](../../scripts/hidro/RESULTADOS_REGIMEN_TERMICO.md) |
 | `DVT-H4A-ENSO` | DVT | Efecto de ENSO (ONI) sobre las crecientes máximas, dentro de la muestra | CONFIRMADA | 29,2 % de estaciones con efecto frente a 5 % esperado (p Holm 0,003) | — | — | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
 | `DVT-IC90-H1-1566` | DVT | El intervalo del 90 % del caudal específico nacional cubre menos de 80 % en el Caribe (T = 10) | CONFIRMADA | 74,6 % [62; 89], n = 59 | #1566 | — | [RESULTADOS_IC90_REGIONAL.md](../../docs/investigacion/RESULTADOS_IC90_REGIONAL.md) |
