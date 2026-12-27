@@ -2671,6 +2671,42 @@
    "motor": null,
    "regla": null,
    "nota": "El intervalo de M1 no se publica. Las 8 fallas andinas por debajo son ríos donde sale menos del 20 % de la lluvia (exploratorio); el ruido de los registros cortos no lo explica."
+  },
+ {
+   "id": "DVT-REAJUSTE-H1-1568",
+   "titulo": "Con las 470 estaciones de área revisada, M1 se equivoca menos que B0 en validación ciega por zonas (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_REAJUSTE_470.md",
+    "docs/investigacion/PREREGISTRO_REAJUSTE_470_2026-12.md",
+    "scripts/hidro/reajuste_470.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Δ media |ε| = −0,177 [−0,241; −0,120] en 470",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Datos reutilizados: no es una confirmación independiente."
+  },
+ {
+   "id": "DVT-REAJUSTE-H2-1568",
+   "titulo": "El intervalo de M1 reajustado cubre 85 a 97 % en validación ciega por zonas y al menos 80 % por región, tercio de área y tercio de lluvia (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_REAJUSTE_470.md",
+    "docs/investigacion/PREREGISTRO_REAJUSTE_470_2026-12.md",
+    "scripts/hidro/reajuste_470.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "90,2 % (424 de 470); grupo más bajo, Orinoquia 84,4 %",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Datos reutilizados. En ríos donde sale menos del 20 % de la lluvia cubre 6 de 20 (exploratorio). Se propone para la evidencia 1.1.0 (#1562); el motor no cambia sin revisión humana."
   }
  ],
  "fuentes_sin_hipotesis": {}

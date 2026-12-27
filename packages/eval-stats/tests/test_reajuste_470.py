@@ -61,3 +61,14 @@ def test_veredictos():
     assert rj.veredictos(si, cob(0.90, A=(40, 0.80), B=(29, 0.10))) == {"H1": "CONFIRMADA", "H2": "CONFIRMADA"}
     assert rj.veredictos(no, cob(0.90, A=(30, 0.79))) == {"H1": "NO_CONFIRMADA", "H2": "NO_CONFIRMADA"}
     assert rj.veredictos(si, cob(0.84))["H2"] == "NO_CONFIRMADA" and rj.veredictos(si, cob(0.98))["H2"] == "NO_CONFIRMADA"
+
+
+def test_resultados_publicados_siguen_el_criterio():
+    import json
+    R = json.loads((RAIZ / "scripts/hidro/reajuste_470_resultados.json").read_text(encoding="utf-8"))
+    p = R["principal"]["10"]
+    assert R["n"] == p["n"] == 470 and R["control"] == 0.0
+    assert R["veredictos"] == rj.veredictos(p, p["cobertura_M1"]) == {"H1": "CONFIRMADA", "H2": "CONFIRMADA"}
+    s = json.loads((RAIZ / "scripts/hidro/reajuste_470_subgrupos_resultados.json").read_text(encoding="utf-8"))["470"]
+    assert s["poca_agua"] == {"n": 20, "dentro": 6} and s["poca_agua"]["n"] + s["resto"]["n"] == 470
+    assert round((s["poca_agua"]["dentro"] + s["resto"]["dentro"]) / 470, 6) == round(p["cobertura_M1"]["cobertura"], 6)
