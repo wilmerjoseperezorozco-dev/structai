@@ -71,14 +71,14 @@ def validar(area, q, region, entrena, variantes):
     return out, err
 
 
-def decidir(tabla):
+def decidir(tabla, deciden=DECIDEN):
     """Aplica el criterio preregistrado. tabla[T][clave][region] = {cobertura, ancho_mediano}."""
     admisibles = {}
     for k in ("N", "R", "C"):
-        ok = all(tabla[T_PRIMARIO][k][r]["cobertura"] >= COBERTURA_MIN for r in DECIDEN) and \
-            all(tabla[T][k][r]["cobertura"] >= COBERTURA_PISO for T in TS for r in DECIDEN)
+        ok = all(tabla[T_PRIMARIO][k][r]["cobertura"] >= COBERTURA_MIN for r in deciden) and \
+            all(tabla[T][k][r]["cobertura"] >= COBERTURA_PISO for T in TS for r in deciden)
         if ok:
-            admisibles[k] = float(np.mean([tabla[T_PRIMARIO][k][r]["ancho_mediano"] for r in DECIDEN]))
+            admisibles[k] = float(np.mean([tabla[T_PRIMARIO][k][r]["ancho_mediano"] for r in deciden]))
     return {"admisibles": admisibles, "ganador": min(admisibles, key=admisibles.get) if admisibles else None}
 
 
@@ -98,24 +98,30 @@ def cargar(catalogo):
     if len(filas) != 257:
         raise SystemExit(f"se esperaban 257 estaciones y hay {len(filas)}")
     c = [cat[r["codigo"]] for r in filas]
-    return {"area": np.array([float(r["area_km2"]) for r in filas]), "region": np.array([REGION[r["depto"]] for r in filas]),
+    return {"codigo": np.array([r["codigo"] for r in filas]), "lluvia": np.array([float(r["lluvia_media_mm"]) for r in filas]),
+            "pendiente": np.array([float(r["pend_media_pct"]) for r in filas]), "area": np.array([float(r["area_km2"]) for r in filas]), "region": np.array([REGION[r["depto"]] for r in filas]),
             "lat": np.array([float(x["latitud"]) for x in c]), "lon": np.array([float(x["longitud"]) for x in c]),
             "rio": np.array([(x["corriente"] or "").strip().upper() for x in c]),
             "q": {T: np.array([float(fq[r["codigo"]]["q_gev"][str(T)]) for r in filas]) for T in TS}}
 
 
-def main(catalogo):
-    d = cargar(catalogo)
-    region = d["region"]
+VARIANTES = {"N": ("N", 0.0), "R": ("R", 0.0), "C": ("C", PESO_RESTO), **{f"C{p:.0f}": ("C", p) for p in PESOS_EXPLORATORIOS}}
+
+
+def particion(d):
+    """(bloques de 1°, matriz de entrenamiento): sin la propia estación, sin las de < 50 km y sin las de la misma corriente."""
     bloque = np.array([f"{math.floor(a)}_{math.floor(b)}" for a, b in zip(d["lat"], d["lon"])])
-    mismo_rio = (d["rio"][:, None] == d["rio"]) & (d["rio"] != "")
-    entrena = (distancias_km(d["lat"], d["lon"]) >= BUFFER_KM) & ~mismo_rio
+    entrena = (distancias_km(d["lat"], d["lon"]) >= BUFFER_KM) & ~((d["rio"][:, None] == d["rio"]) & (d["rio"] != ""))
     np.fill_diagonal(entrena, False)
-    variantes = {"N": ("N", 0.0), "R": ("R", 0.0), "C": ("C", PESO_RESTO), **{f"C{p:.0f}": ("C", p) for p in PESOS_EXPLORATORIOS}}
-    val = {T: validar(d["area"], d["q"][T], region, entrena, variantes) for T in TS}
-    nacional = {T: round(100 * float(val[T][0]["N"]["dentro"].mean()), 1) for T in TS}
-    if nacional != COBERTURA_PUBLICADA:
-        raise SystemExit(f"control del instrumento: {nacional} no reproduce {COBERTURA_PUBLICADA}; no se lee nada por región")
+    return bloque, entrena
+
+
+def cobertura_nacional(val):
+    return {T: round(100 * float(val[T][0]["N"]["dentro"].mean()), 1) for T in TS}
+
+
+def tabular(val, region, bloque):
+    """Cobertura, ancho y lado de la falla por periodo, intervalo y región, más el error del valor central."""
     tabla, central = {}, {}
     for T in TS:
         out, err = val[T]
@@ -130,6 +136,24 @@ def main(catalogo):
                     "ic95_fiable": b["fiable"], "ancho_mediano": float(np.median(o["ancho"][m])),
                     "fallan_por_debajo": int(o["bajo"][m].sum()), "fallan_por_encima": int((~o["dentro"][m] & ~o["bajo"][m]).sum()),
                     "con_respaldo_nacional": int(o["respaldo"][m].sum())}
+    return tabla, central
+
+
+def imprimir(tabla):
+    for T in TS:
+        for k in VARIANTES:
+            print(T, f"{k:<4}", "  ".join(f"{r[:4]} n={v['n']} {100 * v['cobertura']:5.1f} [{100 * v['ic95'][0]:.0f};{100 * v['ic95'][1]:.0f}] a={v['ancho_mediano']:.2f} ↓{v['fallan_por_debajo']} ↑{v['fallan_por_encima']} r{v['con_respaldo_nacional']}"
+                                          for r, v in tabla[T][k].items()))
+
+
+def main(catalogo):
+    d = cargar(catalogo)
+    bloque, entrena = particion(d)
+    val = {T: validar(d["area"], d["q"][T], d["region"], entrena, VARIANTES) for T in TS}
+    nacional = cobertura_nacional(val)
+    if nacional != COBERTURA_PUBLICADA:
+        raise SystemExit(f"control del instrumento: {nacional} no reproduce {COBERTURA_PUBLICADA}; no se lee nada por región")
+    tabla, central = tabular(val, d["region"], bloque)
     p = tabla[T_PRIMARIO]
     R = {"preregistro": "docs/investigacion/PREREGISTRO_IC90_REGIONAL_2026-12.md", "control_cobertura_nacional": nacional,
          "H1": veredicto_h1(p["N"]["Caribe"]),
@@ -138,11 +162,7 @@ def main(catalogo):
          "decision": decidir(tabla), "por_periodo": tabla, "valor_central": central}
     (AQUI / "ic90_regional_resultados.json").write_text(json.dumps(R, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print("control", nacional, "| H1", R["H1"], "| H2", R["H2"], "| H3", R["H3"], "|", R["decision"])
-    for T in TS:
-        for k in variantes:
-            print(T, f"{k:<4}", "  ".join(f"{r[:4]} {100 * v['cobertura']:5.1f} [{100 * v['ic95'][0]:.0f};{100 * v['ic95'][1]:.0f}] a={v['ancho_mediano']:.2f} ↓{v['fallan_por_debajo']} ↑{v['fallan_por_encima']} r{v['con_respaldo_nacional']}"
-                                          for r, v in tabla[T][k].items()))
-    print("central T10", central[T_PRIMARIO])
+    imprimir(tabla)
 
 
 if __name__ == "__main__":

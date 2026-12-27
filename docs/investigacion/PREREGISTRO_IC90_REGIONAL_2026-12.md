@@ -74,3 +74,32 @@ Peso del resto del país en 15 y 60; por qué lado falla el intervalo; error tí
 
 Nada todavía. `caudal_regional.py` está atado por huella a su paquete de evidencia: cualquier cambio entra en la versión 1.1.0,
 con revisión humana (#1562).
+
+---
+
+## Enmienda 1 (2026-12-27): áreas de cuenca imposibles
+
+Escrita **después** de ver el resultado preregistrado y **antes** de recalcular nada con datos depurados. Todo lo de esta enmienda es
+posterior a los datos y se rotula como tal: orienta, no confirma.
+
+**Qué se vio.** El Caribe falla por arriba: 15 de 59 estaciones superan el límite superior. Al listar sus cuencas aparecieron
+estaciones del río Magdalena con áreas de 9, 14 y 83 km², y del Sinú con 8 y 12 km². El ajuste a la red de 1.500 m tomó un cauce
+vecino, o el modelo de terreno departamental cortó la cuenca aguas arriba. El Q/A alto no es de la región: es del área mal medida.
+
+**Regla de depuración.** Se excluye la estación cuya escorrentía media supera a la lluvia de su cuenca con un margen de 20 %:
+
+    Q̄ · 31.557,6 / A > 1,2 · P        (Q̄ en m³/s, A en km², ambos lados en mm/año)
+
+- Q̄ es el caudal medio multianual del IDEAM (promedio de los doce meses, ponderado por días). P es la lluvia de la cuenca ya calculada en #151.
+- El margen cubre el error de la lluvia por satélite. Sensibilidad: 1,0 y 1,5.
+- No usa las crecientes, así que no elige estaciones por el resultado que se evalúa. Sí está correlacionada con ellas.
+- Solo detecta áreas **imposibles por pequeñas**. Un área mal medida por un factor de 2, o demasiado grande, puede pasar.
+
+**Qué se calcula y qué espero.**
+
+- E1. Cuántas estaciones caen y en qué región. *Espero entre 20 y 40, la mayoría del Caribe.*
+- E2. Cobertura de N por región con las que quedan, y el mismo criterio de decisión. *Espero que N suba de 85 % en el Caribe.* Si allí
+  quedan menos de 30 estaciones, el Caribe deja de decidir y se declara sin datos suficientes.
+- E3. Cuánto cambian las constantes del motor (q_T y los límites). *Espero que q_T baje menos de 15 % y que el límite superior baje a la mitad o más.*
+- E4. Si la conclusión de #151 «M2 no supera a B0» se mantiene a 10 años: diferencia de medianas de |error| con IC 95 % por bloques.
+  *No tengo una predicción firme.*
