@@ -21,7 +21,7 @@ Cada archivo `docs/evidencia/<paquete>/<módulo>@<versión>.json` sigue el esque
 ## Reglas
 - `python scripts/inventario/paquete_evidencia.py --verificar` corre en el CI. Falla en estos casos:
   - cambió un archivo o una constante sin cambiar de versión;
-  - la hipótesis no tiene destino MOTOR en el registro;
+  - la hipótesis no tiene destino MOTOR en el registro (salvo en una versión RETIRADA);
   - una sustitución apunta a un paquete que no existe o forma un ciclo;
   - hay dos versiones VIGENTES del mismo motor.
 - `--actualizar <archivo>` recalcula hashes **solo** de un paquete BORRADOR o CANDIDATA. La evidencia de una versión ya revisada no se reescribe: se crea una versión nueva.

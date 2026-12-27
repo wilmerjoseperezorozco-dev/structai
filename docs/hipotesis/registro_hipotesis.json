@@ -469,24 +469,10 @@
    ],
    "veredicto": "VALIDACION",
    "efecto": "Validación ciega en 257 estaciones (T = 10): factor de error típico 1,81, cobertura del IC90 0,88 (corregida en #855; antes 0,90); tan bueno como M2, sin ventaja de calibración",
-   "destino": "MOTOR",
-   "motor": "packages/motor-aquai/src/caudal_regional.py",
-   "endpoints": [
-    "POST /aquai/hidrologia/caudal-regional"
-   ],
-   "regla": {
-    "accion": "ABSTENERSE",
-    "cuando": {
-     "tema": [
-      "caudal_especifico_regional"
-     ],
-     "region": [
-      "amazonia"
-     ]
-    },
-    "mensaje": "No doy un caudal de tamizaje en la Amazonía: ninguna de las 257 estaciones calibradas está en esa región (#151)."
-   },
-   "nota": "Primer motor graduado con PROTOCOLO_GRADUACION.md (2026-12-07). Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Primer motor graduado con PROTOCOLO_GRADUACION.md (2026-12-07); lo sustituye la versión 2.0.0 (#1562). Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
   },
   {
    "id": "DVT-REG-PEND",
@@ -2527,24 +2513,10 @@
    ],
    "veredicto": "EXPLORATORIA",
    "efecto": "48 de 257 (35 de 59 en el Caribe); frente a CAMELS-COL, de 12 comparables 9 tienen el área mal y 3 bien. Sin ellas el límite superior a 10 años baja de 25,3 a 3,8 veces el valor central y el central baja 15 %",
-   "destino": "ABSTENCION",
+   "destino": "INFORMATIVA",
    "motor": null,
-   "regla": {
-    "accion": "ADVERTIR",
-    "cuando": {
-     "tema": [
-      "caudal_especifico_regional"
-     ],
-     "region": [
-      "andina",
-      "caribe",
-      "pacifica",
-      "orinoquia"
-     ]
-    },
-    "mensaje": "Calibración en revisión: 48 de las 257 cuencas usadas no cuadran con la lluvia que reciben, la mayoría por un área mal medida. Eso infla el límite superior del intervalo; el valor central casi no cambia al corregirlas. Tómelo solo como orden de magnitud (#1566, #1568)."
-   },
-   "nota": "Posterior a los datos (enmienda 1). La baja del central no se sostuvo al corregir las áreas (#1568). Guarda: contrato_motor.balance_hidrico. Las constantes del motor esperan la versión 1.1.0 (#1562)."
+   "regla": null,
+   "nota": "Posterior a los datos (enmienda 1). La baja del central no se sostuvo al corregir las áreas (#1568). Guarda: contrato_motor.balance_hidrico. El aviso del motor se retiró con la versión 2.0.0, que usa otras cuencas (#1562)."
   },
  {
    "id": "DVT-CUENCAS-H1-1568",
@@ -2703,10 +2675,24 @@
    ],
    "veredicto": "CONFIRMADA",
    "efecto": "90,2 % (424 de 470); grupo más bajo, Orinoquia 84,4 %",
-   "destino": "ABIERTA",
-   "motor": null,
-   "regla": null,
-   "nota": "Datos reutilizados. En ríos donde sale menos del 20 % de la lluvia cubre 6 de 20 (exploratorio). Se propone para la evidencia 1.1.0 (#1562); el motor no cambia sin revisión humana."
+   "destino": "MOTOR",
+   "motor": "packages/motor-aquai/src/caudal_regional.py",
+   "endpoints": [
+    "POST /aquai/hidrologia/caudal-regional"
+   ],
+   "regla": {
+    "accion": "ABSTENERSE",
+    "cuando": {
+     "tema": [
+      "caudal_area_lluvia"
+     ],
+     "region": [
+      "amazonia"
+     ]
+    },
+    "mensaje": "No doy un caudal de tamizaje en la Amazonía: solo hay 20 estaciones de esa región y el error del modelo no se pudo medir allí (#1568)."
+   },
+   "nota": "Datos reutilizados. En ríos donde sale menos del 20 % de la lluvia cubre 6 de 20 (exploratorio). Motor caudal_regional@2.0.0, CANDIDATA hasta la revisión humana (#1562)."
   }
  ],
  "fuentes_sin_hipotesis": {}

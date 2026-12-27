@@ -9,7 +9,7 @@ Reglas que verifica:
   2. sha256 de código, datos, informe y configuración publicada coinciden con el repositorio. Si no coinciden en un
      paquete VIGENTE, SUSPENDIDA o RETIRADA, hace falta una versión nueva (no se reescribe la evidencia de una versión
      ya revisada).
-  3. La hipótesis existe en el registro con destino MOTOR.
+  3. La hipótesis existe en el registro con destino MOTOR (salvo en una versión RETIRADA, que ya no es motor).
   4. sustituye / sustituido_por apuntan a paquetes existentes, sin ciclos; a lo sumo un paquete VIGENTE por motor.
 Los hashes de texto se calculan con finales de línea normalizados a LF (iguales en Windows y Linux).
 """
@@ -136,7 +136,7 @@ def verificar() -> list[str]:
         h = registro.get(p.hipotesis)
         if h is None:
             errs.append(f"{rel}: la hipótesis {p.hipotesis} no está en el registro")
-        elif h.get("destino") != "MOTOR":
+        elif h.get("destino") != "MOTOR" and p.estado != "RETIRADA":        # una versión retirada ya no es motor
             errs.append(f"{rel}: la hipótesis {p.hipotesis} no tiene destino MOTOR")
         for campo in ("sustituye", "sustituido_por"):
             ref = getattr(p, campo)

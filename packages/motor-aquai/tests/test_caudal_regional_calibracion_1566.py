@@ -1,27 +1,14 @@
-"""#1566: el motor avisa que su calibración está en revisión, y las cifras del aviso salen de la tabla publicada."""
+"""#1566: las cifras del error de calibración de la versión 1 salen de la tabla publicada."""
 import csv
 import os
 import sys
 from pathlib import Path
 
-import pytest
-
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from src.caudal_regional import AbstencionCaudal, SolicitudCaudalRegional, caudal_regional  # noqa: E402
+import src.caudal_regional  # noqa: E402,F401  (pone contrato_motor en la ruta)
 from contrato_motor.balance_hidrico import area_incompatible  # noqa: E402
 
 TABLA = Path(__file__).resolve().parents[3] / "scripts" / "hidro" / "areas_incompatibles.csv"
-
-
-@pytest.mark.parametrize("region", ["Andina", "Caribe", "Pacifica", "Orinoquia"])
-def test_avisa_en_toda_region_con_estaciones(region):
-    r = caudal_regional(SolicitudCaudalRegional(area_km2=100, region=region))
-    assert any("Calibración en revisión: 48 de las 257" in a for a in r.advertencias)
-
-
-def test_en_la_amazonia_se_sigue_absteniendo_con_su_motivo():
-    with pytest.raises(AbstencionCaudal, match="Amazonía"):
-        caudal_regional(SolicitudCaudalRegional(area_km2=100, region="Amazonia"))
 
 
 def test_las_48_cuencas_salen_de_la_tabla():

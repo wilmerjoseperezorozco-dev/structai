@@ -66,7 +66,7 @@ _spec.loader.exec_module(motor_aquai)
 
 import importlib as _imp  # noqa: E402
 sal = _imp.import_module("motor_aquai.schemas_salida")  # esquemas de salida (#356)
-cr = _imp.import_module("motor_aquai.caudal_regional")  # primer motor graduado, VIGENTE (#151, #598, #613)
+cr = _imp.import_module("motor_aquai.caudal_regional")  # primer motor graduado; versión 2 (#1562, #613)
 
 router = APIRouter(prefix="/aquai", tags=["AquAI"])
 
@@ -113,10 +113,10 @@ def endpoint_hidrologia(request: Request, req: motor_aquai.HidrologiaRequest, us
 
 
 @router.post("/hidrologia/caudal-regional", response_model=cr.CaudalRegional,
-             summary="Caudal máximo de TAMIZAJE en sitios sin aforo (caudal específico regional, #151)",
-             description="Orden de magnitud para cuencas de 5,05 a 18 624 km² sin aforo: Q_T = q_T·A con su IC90 de validación "
-                         "ciega en 257 estaciones del IDEAM. No es un caudal de diseño. En la Amazonía se abstiene (422) "
-                         "porque no hay estaciones calibradas. Para áreas < 80 ha use /aquai/hidrologia (método racional, "
+             summary="Caudal máximo de TAMIZAJE en sitios sin aforo (área y lluvia de la cuenca, #1562)",
+             description="Orden de magnitud para cuencas de 7 a 16 997 km² sin aforo, a partir del área y la lluvia media anual, con su "
+                         "IC90 de validación ciega en 470 estaciones del IDEAM. No es un caudal de diseño. Se abstiene (422) en la "
+                         "Amazonía, donde las curvas de dos periodos se cruzan y en ríos a los que les falta agua. Para áreas < 80 ha use /aquai/hidrologia (método racional, "
                          "Res. 0330 Art. 135).")
 @limiter.limit("30/minute")
 def endpoint_caudal_regional(request: Request, req: cr.SolicitudCaudalRegional,

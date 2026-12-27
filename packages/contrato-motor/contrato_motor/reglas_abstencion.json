@@ -226,24 +226,6 @@
    "issue": null
   },
   {
-   "id": "AB-DVT-REG-B0",
-   "hipotesis": "DVT-REG-B0",
-   "accion": "ABSTENERSE",
-   "cuando": {
-    "tema": [
-     "caudal_especifico_regional"
-    ],
-    "region": [
-     "amazonia"
-    ]
-   },
-   "mensaje": "No doy un caudal de tamizaje en la Amazonía: ninguna de las 257 estaciones calibradas está en esa región (#151).",
-   "veredicto": "VALIDACION",
-   "evidencia": "Validación ciega en 257 estaciones (T = 10): factor de error típico 1,81, cobertura del IC90 0,88 (corregida en #855; antes 0,90); tan bueno como M2, sin ventaja de calibración",
-   "fuente": "scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md",
-   "issue": 151
-  },
-  {
    "id": "AB-DVT-NOEST",
    "hipotesis": "DVT-NOEST",
    "accion": "ADVERTIR",
@@ -688,25 +670,22 @@
    "issue": 1525
   },
   {
-   "id": "AB-DVT-IC90-AREAS-1566",
-   "hipotesis": "DVT-IC90-AREAS-1566",
-   "accion": "ADVERTIR",
+   "id": "AB-DVT-REAJUSTE-H2-1568",
+   "hipotesis": "DVT-REAJUSTE-H2-1568",
+   "accion": "ABSTENERSE",
    "cuando": {
     "tema": [
-     "caudal_especifico_regional"
+     "caudal_area_lluvia"
     ],
     "region": [
-     "andina",
-     "caribe",
-     "pacifica",
-     "orinoquia"
+     "amazonia"
     ]
    },
-   "mensaje": "Calibración en revisión: 48 de las 257 cuencas usadas no cuadran con la lluvia que reciben, la mayoría por un área mal medida. Eso infla el límite superior del intervalo; el valor central casi no cambia al corregirlas. Tómelo solo como orden de magnitud (#1566, #1568).",
-   "veredicto": "EXPLORATORIA",
-   "evidencia": "48 de 257 (35 de 59 en el Caribe); frente a CAMELS-COL, de 12 comparables 9 tienen el área mal y 3 bien. Sin ellas el límite superior a 10 años baja de 25,3 a 3,8 veces el valor central y el central baja 15 %",
-   "fuente": "docs/investigacion/RESULTADOS_IC90_REGIONAL.md",
-   "issue": 1566
+   "mensaje": "No doy un caudal de tamizaje en la Amazonía: solo hay 20 estaciones de esa región y el error del modelo no se pudo medir allí (#1568).",
+   "veredicto": "CONFIRMADA",
+   "evidencia": "90,2 % (424 de 470); grupo más bajo, Orinoquia 84,4 %",
+   "fuente": "docs/investigacion/RESULTADOS_REAJUSTE_470.md",
+   "issue": 1568
   }
  ]
 }

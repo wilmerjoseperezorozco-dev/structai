@@ -1,0 +1,94 @@
+{
+ "motor": "motor-aquai/caudal_regional",
+ "version": "2.0.0",
+ "estado": "CANDIDATA",
+ "hipotesis": "DVT-REAJUSTE-H2-1568",
+ "codigo": [
+  {
+   "ruta": "packages/motor-aquai/src/caudal_regional.py",
+   "sha256": "7411024ca2aeb4c98e1222488508fe91c619965837af0cbc5299fafd5274e29c"
+  },
+  {
+   "ruta": "scripts/hidro/reajuste_470.py",
+   "sha256": "d26b4cea7aa7f387635bae4c64b45855af22608b18242953c9866f8213fdd4a0"
+  },
+  {
+   "ruta": "packages/contrato-motor/contrato_motor/balance_hidrico.py",
+   "sha256": "3e8c3f23eec7d2c9da7f325ec72728cf973258f98ff1dd4328dbcb85e33cc0c7"
+  }
+ ],
+ "datos": [
+  {
+   "ruta": "scripts/satelite/frecuencia_crecientes_ideam.json",
+   "sha256": "44bd852da816b38aa589634d69d98b8b2071af09151b742bf358aba58ea4c50d"
+  },
+  {
+   "ruta": "scripts/hidro/crecientes_estaciones_nuevas.csv",
+   "sha256": "ab68d92d0532a3938a5da5b4776cebe9b0504b11d98913a94b371fe2cd523482"
+  },
+  {
+   "ruta": "scripts/hidro/cuencas_nacionales.csv",
+   "sha256": "c617e15e4b8cdc46d1a526b31f0f121400ccf5fddb8e42d9a876272e3218df27"
+  },
+  {
+   "ruta": "scripts/hidro/cuencas_sin_usar.csv",
+   "sha256": "7a49b253e089541071e3ccb78ef84af7488fa1b4a598514d8a1940873e8cff85"
+  },
+  {
+   "ruta": "scripts/hidro/revision_area_estaciones.csv",
+   "sha256": "0a8c75b70bfa27f49c883fe5e97cd101b54fcab9f5535ca5bc82767468e9912a"
+  },
+  {
+   "ruta": "scripts/hidro/reajuste_470_resultados.json",
+   "sha256": "bbc862ab4eee7b074283759370c31bfb1f7712bfcbb878bdcb06da98043830ad"
+  },
+  {
+   "ruta": "scripts/hidro/reajuste_470_subgrupos_resultados.json",
+   "sha256": "5b998612b58f340dd73f26aa0789dbf461d22fa54419553690b62fbfc959554b"
+  }
+ ],
+ "config": [
+  {
+   "objeto": "packages/motor-aquai/src/caudal_regional.py:COEFICIENTES",
+   "sha256": "1d87daf4bf88e01c671a0c5df8e98120bab112e9260603bcea67281573be7220"
+  },
+  {
+   "objeto": "packages/motor-aquai/src/caudal_regional.py:ESTACIONES_POR_REGION",
+   "sha256": "ca4c523a0da48042cd18f67ce7019de8d73565eae1fa623acb3cb0f9934244ce"
+  },
+  {
+   "objeto": "packages/motor-aquai/src/caudal_regional.py:FRACCION_MINIMA_LLUVIA",
+   "sha256": "10bc5b531aad39c3e0fd9d39a5ee42c5c0ac8ae526692a806aa6995c3bdec961"
+  }
+ ],
+ "norma": [],
+ "norma_nota": "Tamizaje regional, no es un método normativo: la Res. 0330 de 2017 no lo prevé. Para diseño se exige estudio hidrológico.",
+ "evaluacion": {
+  "informe": {
+   "ruta": "docs/investigacion/RESULTADOS_REAJUSTE_470.md",
+   "sha256": "ce0766d91708fb78068123d71a0a6f61579235f45188dafbdca030e99078a180"
+  },
+  "metrica": "cobertura del IC90 y factor de error típico exp(mediana |ln Q̂ − ln Q|), validación ciega por zonas en 470 estaciones y 57 bloques espaciales (T = 10)",
+  "valor": "cobertura 90,2 %, con 84,4 % en el grupo más bajo (Orinoquia, IC95 56–100 %); factor 1,55",
+  "linea_base": "B0, caudal específico constante, con las mismas estaciones y la misma validación: factor 1,81",
+  "comparacion": "M1 frente a B0: −0,177, IC95 [−0,241; −0,120] en la media de |error|"
+ },
+ "ambito": {
+  "region": "Andina, Caribe, Pacífica, Orinoquía (32 estaciones: advierte); Amazonía: se abstiene",
+  "escala": "cuenca de 7 a 16 997 km²",
+  "lluvia": "768 a 8 813 mm/año, media 1991-2020 de CHIRPS sobre la cuenca",
+  "periodo_retorno": "2, 5, 10, 25, 50 años; se abstiene donde las curvas de dos periodos se cruzan",
+  "rios": "no vale donde sale menos del 20 % de la lluvia; se abstiene si se da el caudal medio y advierte si no",
+  "uso": "tamizaje, no diseño"
+ },
+ "sustituye": "motor-aquai/caudal_regional@1.0.0",
+ "notas": [
+  "CANDIDATA: falta la revisión humana, que no escribe un agente (docs/evidencia/GOBERNANZA.md §4).",
+  "Versión mayor y no 1.1.0, como pedía #1562: la solicitud exige un dato nuevo, la lluvia media anual de la cuenca.",
+  "Validada con datos reutilizados. En la prueba anterior, con 95 estaciones sin usar, M1 mejoró a B0 en el conjunto de 236 pero su intervalo no pasó en la Andina: 78,3 %, y se exigía 80 % (docs/investigacion/RESULTADOS_MODELO_LLUVIA.md).",
+  "En los 20 ríos donde sale menos del 20 % de la lluvia el intervalo acierta 6 (exploratorio).",
+  "7 de las 470 estaciones caen donde las curvas se cruzan. La guarda es posterior al preregistro y no se quitaron de las cifras publicadas.",
+  "El área de 151 estaciones no tiene con qué contrastarse, y las 24 excluidas las eligió un modelo de lenguaje (Claude) leyendo fichas.",
+  "Los coeficientes se reproducen con archivos del repositorio. El intervalo necesita además las coordenadas del catálogo público del IDEAM."
+ ]
+}

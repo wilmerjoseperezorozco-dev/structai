@@ -1,7 +1,7 @@
 {
  "motor": "motor-aquai/caudal_regional",
  "version": "1.0.0",
- "estado": "VIGENTE",
+ "estado": "RETIRADA",
  "hipotesis": "DVT-REG-B0",
  "codigo": [
   {
@@ -21,16 +21,6 @@
   {
    "ruta": "scripts/hidro/cuencas_estaciones.csv",
    "sha256": "c08ad140943098289a0adb977fef66c85baed1dba600c59cc9ffeb583d8a9a75"
-  }
- ],
- "config": [
-  {
-   "objeto": "packages/motor-aquai/src/caudal_regional.py:COEFICIENTES",
-   "sha256": "17c9745ae7320b9b2c5d2fa25df11accd83c43b0c53fa66b3080b6b300adcc08"
-  },
-  {
-   "objeto": "packages/motor-aquai/src/caudal_regional.py:ESTACIONES_POR_REGION",
-   "sha256": "68b3fa084fe55935fcc639eb794a03834bb8376d6042d738e218a363d5251d40"
   }
  ],
  "norma": [],
@@ -57,9 +47,13 @@
   "enlace": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/613#issuecomment-7500817107",
   "alcance": "Paquete con hashes, informe #151 (B0 frente a M2 en validación ciega con 257 estaciones) y ámbito de tamizaje"
  },
+ "git_ref": "18e525f3",
+ "sustituido_por": "motor-aquai/caudal_regional@2.0.0",
  "notas": [
   "Graduado en el PR #592 por PROTOCOLO_GRADUACION.md.",
   "VIGENTE por la aprobación de Wilmer del 2026-12-07, transcrita en #613 (docs/evidencia/GOBERNANZA.md §4).",
-  "Endpoint pendiente en #598."
+  "Endpoint pendiente en #598.",
+  "Retirada en #1562: 48 de sus 257 cuencas no cuadraban con la lluvia que reciben (#1566) y su intervalo no se sostuvo (#1568). La revisión humana de arriba vale solo para esta versión.",
+  "Evidencia congelada en 18e525f3."
  ]
 }
