@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1150,
- "funciones": 5825,
+ "modulos": 1151,
+ "funciones": 5837,
  "resolucion": {
-  "externo": 1534,
+  "externo": 1535,
   "import": 544,
   "local": 866,
   "por_nombre": 198
@@ -41467,6 +41467,31 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/revalidar_cuencas.py:90",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/salto_curvas.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/salto_curvas.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "Path().write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/salto_curvas.py:150",
      "norma": false
     }
    ]

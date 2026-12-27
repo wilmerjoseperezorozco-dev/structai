@@ -2367,6 +2367,42 @@
    "regla": null,
    "nota": "El total del país es descriptivo: la compuerta se fijó después de ver el conteo de las 162. Curva antigua no es caudal falso."
   },
+ {
+   "id": "DVT-EN25E-H6-1582",
+   "titulo": "Al renovar la curva nivel–caudal, el caudal de aguas altas para el mismo nivel cambia más del 10 % en la estación mediana",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1582,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_SALTO_CURVAS.md",
+    "docs/investigacion/PREREGISTRO_SALTO_CURVAS_2026-12.md",
+    "scripts/hidro/salto_curvas.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "18 % [15 %; 22 %] en 191 estaciones; aguas bajas, 36 %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No es el error de las curvas sin renovar: las curvas se cambian cuando los aforos se apartan."
+  },
+ {
+   "id": "DVT-EN25E-H7-1582",
+   "titulo": "El cambio de caudal al renovar la curva crece con los años que duró la anterior",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1582,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_SALTO_CURVAS.md",
+    "docs/investigacion/PREREGISTRO_SALTO_CURVAS_2026-12.md",
+    "scripts/hidro/salto_curvas.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "ρ = 0,19 (p = 0,0005) en 314 renovaciones; efecto débil",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "La predicción era que no pasaría. Sin las curvas de un solo año, ρ = 0,10 (p = 0,08): no permite calcular un error por año."
+  },
   {
    "id": "RVI-FZ1-1507",
    "titulo": "Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx",
