@@ -64,7 +64,8 @@ aparte quedaron 141 dentro del dominio.
 ## Qué sigue
 
 - En esta fuente ya no quedan estaciones sin usar con cuenca utilizable y registro suficiente. Otra prueba del intervalo necesita años nuevos, otra fuente u otro país.
-- Revisar una por una las 15 estaciones a las que les falta agua, con evidencia distinta de sus crecientes. Después, preregistrar el nuevo ajuste.
+- Las 15 estaciones a las que les falta agua ya se revisaron: en 9 el área es de otro río ([revisión](REVISION_ESTACIONES_SIN_AGUA.md)). Falta revisar igual
+  todas las demás en uso y después preregistrar el nuevo ajuste.
 - #1562 sigue sin constantes que revisar.
 
 ## Límites

@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1141,
- "funciones": 5755,
+ "modulos": 1142,
+ "funciones": 5758,
  "resolucion": {
-  "externo": 1523,
+  "externo": 1526,
   "import": 544,
   "local": 862,
   "por_nombre": 197
@@ -33953,6 +33953,51 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/perfiles_extraer.py:104",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/revision_ubicacion.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/revision_ubicacion.py::main",
+   "pasos": 3,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "w.writerow",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/revision_ubicacion.py:61",
+     "norma": false
+    },
+    {
+     "paso": "w.writerows",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/revision_ubicacion.py:62",
+     "norma": false
+    },
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/revision_ubicacion.py:63",
      "norma": false
     }
    ]

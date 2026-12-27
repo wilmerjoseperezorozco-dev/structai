@@ -66,3 +66,24 @@ def test_los_veredictos_publicados_salen_de_las_cifras_publicadas():
     assert p["veredictos"]["H1"] == "NO_CONFIRMADA" and round(p["aparte"]["10"]["cobertura"] * p["n_aparte"]) == 121
     utiles = [r for r in cn.leer(rv.AQUI / "cuencas_nacionales.csv") if not r["motivo_exclusion"]]
     assert len(utiles) == p["n_calibracion"] + p["n_aparte"] == 398
+
+
+def test_revision_de_ubicacion():
+    import revision_ubicacion as ru
+    assert ru.al_minuto(2.8333, -75.3167) and not ru.al_minuto(9.4339, -75.4314)
+    lat, lon = np.array([2.90, 2.91, 2.92, 5.0]), np.full(4, -75.0)
+    pares = ru.gemelas(lat, lon, np.array(["MICOS", "CEIBAS", "CEIBAS", "OTRO"]), np.array([225.0, 218.0, 100.0, 225.0]))
+    assert pares == [(0, 1), (1, 0)]       # ni la misma corriente, ni otra área, ni la lejana
+
+
+def test_la_revision_cubre_justo_las_estaciones_en_uso_sin_agua():
+    from collections import Counter
+    rev = cn.leer(cn.AQUI / "revision_falta_agua.csv")
+    fila = {r["codigo"]: r for a in ("cuencas_nacionales.csv", "cuencas_sin_usar.csv") for r in cn.leer(cn.AQUI / a)}
+    for r in rev:
+        f = fila[r["codigo"]]
+        assert not f["motivo_exclusion"] and f["conjunto"] == r["conjunto"]
+        assert abs(float(f["escorrentia_mm"]) / float(f["lluvia_mm"]) - float(r["coeficiente"])) < 0.002
+    viejas = {k for k, f in fila.items() if f["conjunto"] != "nueva" and not f["motivo_exclusion"] and float(f["escorrentia_mm"]) < 0.1 * float(f["lluvia_mm"])}
+    assert viejas == {r["codigo"] for r in rev if r["conjunto"] != "nueva"}
+    assert Counter(r["clase"] for r in rev) == {"area_de_otro_rio": 9, "agua_regulada_o_captada": 2, "registro_contradictorio": 1, "sin_resolver": 3}
