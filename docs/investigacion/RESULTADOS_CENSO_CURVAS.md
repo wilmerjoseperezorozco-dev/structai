@@ -48,5 +48,6 @@ nuevas, 37 de 250 (15 %; 10,5–20,5 %).
 - La tolerancia es de 2 %: un ajuste menor no se detecta.
 - **Aviso posterior (EN25c).** Con [datos horarios](RESULTADOS_CURVAS_HORARIAS.md), 18 de 39 años que el método A dio por distintos en una muestra de
   60 estaciones no eran un cambio. El método A acorta edades: estos conteos son un piso.
+  [EN25d](RESULTADOS_VALIDACION_HORARIA.md) lo confirmó en otras 149 estaciones y estima 108 de 347.
 - El intervalo trata a las evaluadas como muestra de un conjunto mayor. No cubre el posible sesgo de las 162 que no se evaluaron.
 - No se publican códigos de estación.

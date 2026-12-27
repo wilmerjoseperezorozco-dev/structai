@@ -36,6 +36,8 @@ Una segunda cuenta, escrita aparte y sin interpolar, dio 18 cambios falsos y 20 
 
 ## Qué falta
 
+**Hecho en [EN25d](RESULTADOS_VALIDACION_HORARIA.md):** la validación en las 149 estaciones pasó. Lo que sigue se conserva como estaba.
+
 El método horario no se ajustó con estos datos. Para validarlo hay que comparar cada vía con una respuesta directa, no con el método diario,
 en estaciones no vistas: quedan 149 evaluadas con datos horarios, unos 537 MB.
 
