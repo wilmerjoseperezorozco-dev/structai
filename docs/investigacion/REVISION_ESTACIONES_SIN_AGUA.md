@@ -27,7 +27,8 @@ Dos estaciones vecinas pueden tener áreas parecidas sin que ninguna esté mal. 
 ## Qué falta antes de volver a ajustar
 
 Estas 15 se eligieron porque les falta agua, y eso está ligado a crecientes bajas. Corregir solo estas favorecería al modelo. Hay que revisar con el mismo
-criterio **todas** las estaciones en uso, sin mirar el error de cada una, y después escribir el preregistro.
+criterio **todas** las estaciones en uso, sin mirar el error de cada una, y después escribir el preregistro. La revisión completa ya está en
+[`REVISION_RED_ESTACIONES.md`](REVISION_RED_ESTACIONES.md).
 
 ## Fuentes
 

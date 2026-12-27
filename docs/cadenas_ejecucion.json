@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1142,
- "funciones": 5758,
+ "modulos": 1143,
+ "funciones": 5763,
  "resolucion": {
-  "externo": 1526,
+  "externo": 1529,
   "import": 544,
   "local": 862,
   "por_nombre": 197
@@ -33953,6 +33953,51 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/perfiles_extraer.py:104",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/revision_red.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/revision_red.py::main",
+   "pasos": 3,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "w.writerow",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/revision_red.py:123",
+     "norma": false
+    },
+    {
+     "paso": "w.writerows",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/revision_red.py:124",
+     "norma": false
+    },
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/revision_red.py:125",
      "norma": false
     }
    ]

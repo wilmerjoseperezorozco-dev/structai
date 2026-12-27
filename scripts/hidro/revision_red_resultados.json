@@ -1,0 +1,41 @@
+{
+ "estaciones": 952,
+ "utiles": 678,
+ "utiles_por_marca": {
+  "canal_ajeno": 17,
+  "canal_disputado": 41,
+  "paso_a_rio_mayor": 83,
+  "menor_grande": 13,
+  "salto_lejano": 113
+ },
+ "contraste_camels_col": {
+  "todas": {
+   "n": 343,
+   "area_mal": 26
+  },
+  "canal_ajeno": {
+   "n": 4,
+   "area_mal": 3
+  },
+  "canal_disputado": {
+   "n": 19,
+   "area_mal": 2
+  },
+  "paso_a_rio_mayor": {
+   "n": 39,
+   "area_mal": 5
+  },
+  "menor_grande": {
+   "n": 3,
+   "area_mal": 3
+  },
+  "salto_lejano": {
+   "n": 34,
+   "area_mal": 4
+  },
+  "sin_marca": {
+   "n": 257,
+   "area_mal": 15
+  }
+ }
+}
