@@ -2635,6 +2635,42 @@
    "motor": null,
    "regla": null,
    "nota": "Contradice la conclusión de #151, hecha con cuencas mal delineadas. M1 no se gradúa aquí."
+  },
+ {
+   "id": "DVT-M1LLUVIA-H1-1568",
+   "titulo": "El modelo de área y lluvia (M1) se equivoca menos que el caudal específico constante (B0) en estaciones que no se usaron para ajustarlo (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MODELO_LLUVIA.md",
+    "docs/investigacion/PREREGISTRO_MODELO_LLUVIA_2026-12.md",
+    "scripts/hidro/modelo_lluvia.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Δ media |ε| = −0,205 [−0,290; −0,121] en 236; −0,124 [−0,271; +0,021] en las 95 nuevas",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "En las nuevas solas la mejora no es concluyente. Línea base nueva; el motor no cambia porque H2 falla."
+  },
+ {
+   "id": "DVT-M1LLUVIA-H2-1568",
+   "titulo": "El intervalo de M1 cubre entre 85 y 97 % de las estaciones nuevas y al menos 80 % por región (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MODELO_LLUVIA.md",
+    "docs/investigacion/PREREGISTRO_MODELO_LLUVIA_2026-12.md",
+    "scripts/hidro/modelo_lluvia.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "85,3 % (81 de 95); Andina 78,3 % (36 de 46)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El intervalo de M1 no se publica."
   }
  ],
  "fuentes_sin_hipotesis": {}

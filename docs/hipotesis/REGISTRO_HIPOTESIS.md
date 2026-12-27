@@ -4,16 +4,16 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**129 hipótesis** · DVT: 84 · RVI: 45 · reglas de abstención: 39
+**131 hipótesis** · DVT: 86 · RVI: 45 · reglas de abstención: 39
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 56 |
+| CONFIRMADA | 57 |
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 7 |
 | EXPLORATORIA | 5 |
 | NO_CONCLUYENTE | 6 |
-| NO_CONFIRMADA | 38 |
+| NO_CONFIRMADA | 39 |
 | NO_EVALUABLE | 6 |
 | VALIDACION | 3 |
 
@@ -103,7 +103,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (50)
+## Resultado informativo (no cambia el comportamiento) (51)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -133,6 +133,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-IC90-H1-1566` | DVT | El intervalo del 90 % del caudal específico nacional cubre menos de 80 % en el Caribe (T = 10) | CONFIRMADA | 74,6 % [62; 89], n = 59 | #1566 | — | [RESULTADOS_IC90_REGIONAL.md](../../docs/investigacion/RESULTADOS_IC90_REGIONAL.md) |
 | `DVT-IC90-H2-1566` | DVT | Un intervalo que mezcla residuos de la región y del país cubre al menos 85 % en Andina, Caribe y Pacífica (T = 10) | CONFIRMADA | 89,5 / 88,1 / 97,1 % | #1566 | — | [RESULTADOS_IC90_REGIONAL.md](../../docs/investigacion/RESULTADOS_IC90_REGIONAL.md) |
 | `DVT-IC90-H3-1566` | DVT | El intervalo mixto es más angosto que el puramente regional | NO_CONFIRMADA | Sí en Caribe y Pacífica; en la Andina es más ancho (3,87 frente a 3,44 en ln) | #1566 | — | [RESULTADOS_IC90_REGIONAL.md](../../docs/investigacion/RESULTADOS_IC90_REGIONAL.md) |
+| `DVT-M1LLUVIA-H2-1568` | DVT | El intervalo de M1 cubre entre 85 y 97 % de las estaciones nuevas y al menos 80 % por región (T = 10) | NO_CONFIRMADA | 85,3 % (81 de 95); Andina 78,3 % (36 de 46) | #1568 | — | [RESULTADOS_MODELO_LLUVIA.md](../../docs/investigacion/RESULTADOS_MODELO_LLUVIA.md) |
 | `DVT-AGREGADOS-B1` | DVT | El precio de agregados se asocia con canteras ANM | NO_CONFIRMADA | Nulo en 140 provincias | — | — | [RESULTADOS_AGREGADOS_CANTERAS.md](../../scripts/precios/RESULTADOS_AGREGADOS_CANTERAS.md) |
 | `DVT-P3P4` | DVT | Transmisión TRM/WTI e intervalo Monte Carlo del costo (ICOCIV) | CONFIRMADA | Cobertura 0,79 del intervalo 80 % a 6 meses; costo en riesgo 6-8 %; transmisión no significativa | #113 | — | [RESULTADOS_P3_P4.md](../../scripts/precios/RESULTADOS_P3_P4.md) |
 | `DVT-REGIMEN-ACERO` | DVT | Régimen del precio del acero con cadenas de Markov | NO_CONFIRMADA | Resultado nulo | #266 | — | [RESULTADOS_REGIMEN_ACERO.md](../../scripts/precios/RESULTADOS_REGIMEN_ACERO.md) |
@@ -158,7 +159,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-292W-VIENTO` | RVI | El viento B.6 no cambia el refuerzo de pórticos de zona baja con losa | CONFIRMADA | 0/86, IC95 [0; 4,3 %] | #292 | — | [RESULTADOS_292W_VIENTO_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292W_VIENTO_ZONA_BAJA.md) |
 | `RVI-CURADURIA-213` | RVI | Cuántas etiquetas hacen falta para clasificar fisuras | CONFIRMADA | Con 400 etiquetas, típicos 0,767 frente a azar 0,747: la curaduría aporta poco | #213 | — | [RESULTADO_CURADURIA.md](../../docs/forense/RESULTADO_CURADURIA.md) |
 
-## Abierta: falta evaluarla (13)
+## Abierta: falta evaluarla (14)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -173,6 +174,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-EN22-1488` | DVT | A igual nivel, el Cauca cambió de ancho después de 2021 (radar) | NO_CONFIRMADA | Achí +9,2 % (p de Holm 0,10); Las Varas +0,6 %; control −6,7 % | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
 | `DVT-EN23-1488` | DVT | El agua de más en el interior de La Mojana persiste al descontar la lluvia y el nivel del San Jorge | NO_CONCLUYENTE | +3,2 puntos [2,0; 4,6]; falla la rotura falsa de 2018 (−1,9) y el rango de Magangué (56 % < 80 %) | #1488 | — | [RESULTADOS_MOJANA_ATRIBUCION.md](../../docs/investigacion/RESULTADOS_MOJANA_ATRIBUCION.md) |
 | `DVT-LIT-CAUDAL` | DVT | Ecuaciones de caudal máximo de la literatura | NO_EVALUABLE | Ninguna evaluable (acceso al texto y rango de validez) | #154 | — | [RESULTADOS_LITERATURA_CAUDALES.md](../../scripts/hidro/RESULTADOS_LITERATURA_CAUDALES.md) |
+| `DVT-M1LLUVIA-H1-1568` | DVT | El modelo de área y lluvia (M1) se equivoca menos que el caudal específico constante (B0) en estaciones que no se usaron para ajustarlo (T = 10) | CONFIRMADA | Δ media \|ε\| = −0,205 [−0,290; −0,121] en 236; −0,124 [−0,271; +0,021] en las 95 nuevas | #1568 | — | [RESULTADOS_MODELO_LLUVIA.md](../../docs/investigacion/RESULTADOS_MODELO_LLUVIA.md) |
 | `RVI-FZ1-1507` | RVI | Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx | NO_CONFIRMADA | 585 campos de 110 rutas aceptan true como número; un error 500 corregido; 0 fallos con datos faltantes o no finitos | #1507 | — | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
 | `RVI-FZ2-1506` | RVI | Ningún endpoint de cálculo ignora en silencio un campo desconocido | NO_CONFIRMADA | 134 niveles de 80 rutas; 108 esquemas abiertos | #1506 | — | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
 

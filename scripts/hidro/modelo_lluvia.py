@@ -18,7 +18,7 @@ sys.path[:0] = [str(AQUI), str(AQUI.parent / "satelite")]
 import cuencas_nacionales as cn  # noqa: E402
 import ic90_regional as ic  # noqa: E402
 import revalidar_cuencas as rv  # noqa: E402
-from areas_incompatibles import constantes  # noqa: E402
+from ic90_regional import constantes  # noqa: E402
 from estadistica import cuantiles_conformes  # noqa: E402
 
 T0, MIN_ANIOS, MAX_REP = ic.T_PRIMARIO, 15, 0.10

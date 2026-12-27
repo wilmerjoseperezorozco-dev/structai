@@ -65,3 +65,13 @@ def test_las_estaciones_nuevas_no_estaban_en_ningun_ajuste():
     fq = json.loads((ml.AQUI.parent / "satelite" / "frecuencia_crecientes_ideam.json").read_text(encoding="utf-8"))
     nuevas = {r["codigo"] for r in ml.cn.leer(ml.AQUI / "cuencas_sin_usar.csv")}
     assert nuevas and not nuevas & {e["codigo"] for e in fq}
+
+
+def test_los_veredictos_publicados_salen_de_las_cifras_publicadas():
+    import json
+    r = json.loads((ml.AQUI / "modelo_lluvia_resultados.json").read_text(encoding="utf-8"))
+    u, n = r["union"]["10"], r["nuevas"]["10"]
+    assert r["veredictos"] == ml.veredictos(u, n, n["cobertura_M1"]) == {"H1": "CONFIRMADA", "H2": "NO_CONFIRMADA"}
+    andina = n["cobertura_M1"]["por_region"]["Andina"]
+    assert (u["n"], n["n"], round(andina["cobertura"] * andina["n"]), andina["n"]) == (236, 95, 36, 46)
+    assert n["ic95"][1] > 0     # la mejora no es concluyente en las nuevas solas: hay que decirlo
