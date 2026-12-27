@@ -27,3 +27,11 @@ def test_el_margen_se_aplica_justo():
 def test_rechaza_entradas_imposibles(a):
     with pytest.raises(ValueError):
         area_incompatible(*a)
+
+
+def test_falta_agua():
+    from contrato_motor.balance_hidrico import falta_agua
+    # 1 m³/s sobre 100 km² son 315,6 mm al año
+    assert falta_agua(1.0, 100.0, 3200.0) and not falta_agua(1.0, 100.0, 3100.0)
+    with pytest.raises(ValueError):
+        falta_agua(1.0, 100.0, 0.0)

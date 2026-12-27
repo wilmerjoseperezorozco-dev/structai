@@ -80,7 +80,8 @@ def leer(ruta):
         return list(csv.DictReader(f))
 
 
-def main(ruta_dir, ruta_camels, ruta_cat, ruta_medios, ruta_lluvia):
+def delinear(ruta_dir, ruta_camels, ruta_cat, ruta_medios, ruta_lluvia, estaciones):
+    """Una fila por estación de `estaciones` (codigo, depto, conjunto) que esté en el catálogo."""
     import rasterio
     from contrato_motor.balance_hidrico import escorrentia_mm
     from rasterio.windows import from_bounds
@@ -102,13 +103,12 @@ def main(ruta_dir, ruta_camels, ruta_cat, ruta_medios, ruta_lluvia):
     camels = {r["codigo"]: float(r["area_km2"]) for r in leer(ruta_camels)}
     cat = {r["codigo"]: r for r in leer(ruta_cat)}
     qm = {r["codigo"]: float(r["q_medio_m3s"]) for r in leer(ruta_medios) if int(r["meses"]) == 12}
-    fq = json.loads((AQUI.parent / "satelite" / "frecuencia_crecientes_ideam.json").read_text(encoding="utf-8"))
     filas = []
-    for e in sorted((e for e in fq if e["n"] >= 30 and e["codigo"] in cat), key=lambda e: e["codigo"]):
+    for e in sorted((e for e in estaciones if e["codigo"] in cat), key=lambda e: e["codigo"]):
         k, est = e["codigo"], cat[e["codigo"]]
         la, lo = float(est["latitud"]), float(est["longitud"])
         i, j, m = int((tr.f - la) / h), int((lo - tr.c) / h), int(RADIO_KM / 0.4) + 2
-        fila = {"codigo": k, "region": REGION[e["depto"]], "conjunto": "calibracion" if e["rep"] <= 0.10 else "aparte"}
+        fila = {"codigo": k, "region": REGION[e["depto"]], "conjunto": e["conjunto"]}
         if not (m <= i < dirs.shape[0] - m and m <= j < dirs.shape[1] - m):
             filas.append({**fila, "motivo_exclusion": "fuera_de_ventana"})
             continue
@@ -125,14 +125,23 @@ def main(ruta_dir, ruta_camels, ruta_cat, ruta_medios, ruta_lluvia):
                   "no_cuadra_con_lluvia" if esc > MARGEN * lluvia else "")
         filas.append({**fila, "metodo": "camels_col" if k in camels else "hydrosheds", "area_km2": f"{final:.2f}", "area_auto_km2": f"{auto:.2f}",
                       "dist_km": f"{dist.ravel()[x]:.2f}", "lluvia_mm": f"{lluvia:.0f}", "escorrentia_mm": f"{esc:.0f}", "motivo_exclusion": motivo})
+    return filas
+
+
+def guardar(filas, ruta):
     campos = ["codigo", "region", "conjunto", "metodo", "area_km2", "area_auto_km2", "dist_km", "lluvia_mm", "escorrentia_mm", "motivo_exclusion"]
-    with open(AQUI / "cuencas_nacionales.csv", "w", encoding="utf-8", newline="") as g:
+    with open(ruta, "w", encoding="utf-8", newline="") as g:
         wr = csv.DictWriter(g, campos, lineterminator="\n")
         wr.writeheader()
         wr.writerows(filas)
     from collections import Counter
     for (conj, mot), n in sorted(Counter((r["conjunto"], r["motivo_exclusion"]) for r in filas).items()):
         print(conj, mot or "UTILIZABLE", n, dict(Counter(r["region"] for r in filas if (r["conjunto"], r["motivo_exclusion"]) == (conj, mot))))
+
+
+def main(*rutas):
+    fq = json.loads((AQUI.parent / "satelite" / "frecuencia_crecientes_ideam.json").read_text(encoding="utf-8"))
+    guardar(delinear(*rutas, [{**e, "conjunto": "calibracion" if e["rep"] <= 0.10 else "aparte"} for e in fq if e["n"] >= 30]), AQUI / "cuencas_nacionales.csv")
 
 
 if __name__ == "__main__":

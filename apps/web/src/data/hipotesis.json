@@ -1,12 +1,12 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-24",
- "total": 129,
- "confirmadas": 56,
- "adversas": 45,
+ "total": 131,
+ "confirmadas": 57,
+ "adversas": 46,
  "por_veredicto": {
-  "CONFIRMADA": 56,
-  "NO_CONFIRMADA": 38,
+  "CONFIRMADA": 57,
+  "NO_CONFIRMADA": 39,
   "DESCRIPTIVA": 8,
   "EN_CONTRA": 7,
   "NO_CONCLUYENTE": 6,
@@ -15,6 +15,22 @@
   "VALIDACION": 3
  },
  "ultimas": [
+  {
+   "id": "DVT-M1LLUVIA-H2-1568",
+   "titulo": "El intervalo de M1 cubre entre 85 y 97 % de las estaciones nuevas y al menos 80 % por región (T = 10)",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "hidrologia",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-M1LLUVIA-H1-1568",
+   "titulo": "El modelo de área y lluvia (M1) se equivoca menos que el caudal específico constante (B0) en estaciones que no se usaron para ajustarlo (T = 10)",
+   "veredicto": "CONFIRMADA",
+   "dominio": "hidrologia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
   {
    "id": "DVT-CUENCAS-H5-1568",
    "titulo": "Área y lluvia (M1) estiman mejor la creciente que el caudal específico constante (B0)",
@@ -46,22 +62,6 @@
    "dominio": "hidrologia",
    "adversa": false,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-CUENCAS-H1-1568",
-   "titulo": "El intervalo nacional de B0 con cuencas corregidas cubre entre 85 y 97 % de estaciones aparte (T = 10)",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "hidrologia",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
-  },
-  {
-   "id": "DVT-IC90-AREAS-1566",
-   "titulo": "En parte de las 257 cuencas de #151 sale más agua de la que llueve: el área está mal medida o la lluvia se queda corta",
-   "veredicto": "EXPLORATORIA",
-   "dominio": "hidrologia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1566"
   }
  ]
 }

@@ -1,12 +1,12 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1138,
- "funciones": 5732,
+ "modulos": 1143,
+ "funciones": 5763,
  "resolucion": {
-  "externo": 1523,
+  "externo": 1529,
   "import": 544,
-  "local": 861,
+  "local": 862,
   "por_nombre": 197
  },
  "cadenas": [
@@ -33958,6 +33958,96 @@
    ]
   },
   {
+   "entrada": "scripts/hidro/revision_red.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/revision_red.py::main",
+   "pasos": 3,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "w.writerow",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/revision_red.py:123",
+     "norma": false
+    },
+    {
+     "paso": "w.writerows",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/revision_red.py:124",
+     "norma": false
+    },
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/revision_red.py:125",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/revision_ubicacion.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/revision_ubicacion.py::main",
+   "pasos": 3,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "w.writerow",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/revision_ubicacion.py:61",
+     "norma": false
+    },
+    {
+     "paso": "w.writerows",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/revision_ubicacion.py:62",
+     "norma": false
+    },
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/revision_ubicacion.py:63",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/ingesta/generar_baseline_cobertura.py",
    "clase": "pipeline",
    "familia": "scripts/ingesta",
@@ -38372,7 +38462,7 @@
       "bd"
      ],
      "via": "import",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:106",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:68",
      "norma": false
     },
     {
@@ -38382,7 +38472,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:108",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:70",
      "norma": false
     },
     {
@@ -38392,7 +38482,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:203",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:165",
      "norma": false
     }
    ]
@@ -38464,7 +38554,7 @@
       "bd"
      ],
      "via": "import",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:106",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:68",
      "norma": false
     },
     {
@@ -38474,7 +38564,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:108",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:70",
      "norma": false
     },
     {
@@ -38510,7 +38600,7 @@
       "bd"
      ],
      "via": "import",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:106",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:68",
      "norma": false
     },
     {
@@ -38520,7 +38610,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:108",
+     "linea": "scripts/satelite/frecuencia_crecientes_ideam.py:70",
      "norma": false
     },
     {
@@ -40956,6 +41046,31 @@
    ]
   },
   {
+   "entrada": "scripts/hidro/causa_falla_intervalo.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/causa_falla_intervalo.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/causa_falla_intervalo.py:69",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/hidro/comparativo_detectores.py",
    "clase": "pipeline",
    "familia": "scripts/hidro",
@@ -41019,13 +41134,13 @@
    "cache_existente": false,
    "secuencia": [
     {
-     "paso": "wr.writerows",
+     "paso": "scripts/hidro/cuencas_nacionales.py::guardar",
      "tipo": "efecto",
      "tipos": [
       "efecto"
      ],
-     "via": "externo",
-     "linea": "scripts/hidro/cuencas_nacionales.py:132",
+     "via": "local",
+     "linea": "scripts/hidro/cuencas_nacionales.py:144",
      "norma": false
     }
    ]
