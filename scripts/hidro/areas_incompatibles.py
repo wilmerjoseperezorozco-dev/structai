@@ -18,25 +18,15 @@ AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 sys.path.insert(0, str(AQUI.parents[1] / "packages" / "contrato-motor"))
 import ic90_regional as ic  # noqa: E402
+from ic90_regional import constantes, diferencia  # noqa: E402
 from contrato_motor.balance_hidrico import MARGEN_LLUVIA, area_incompatible, escorrentia_mm  # noqa: E402
 
 MARGENES = (1.0, MARGEN_LLUVIA, 1.5)
 MIN_REGION = 30
-N_BOOT = 10_000
-SEMILLA = 1566
 
 
 def recortar(d, m):
     return {k: ({T: v[m] for T, v in x.items()} if k == "q" else x[m]) for k, x in d.items()}
-
-
-def constantes(d):
-    out = {}
-    for T in ic.TS:
-        q = float(np.median(d["q"][T] / d["area"]))
-        lo, hi = np.percentile(np.log(d["q"][T] / (q * d["area"])), [5, 95])
-        out[T] = {"q": q, "factor_inferior": float(np.exp(lo)), "factor_superior": float(np.exp(hi))}
-    return out
 
 
 def errores_m2(d, entrena, T):
@@ -44,15 +34,6 @@ def errores_m2(d, entrena, T):
     X = np.column_stack([np.ones(len(d["area"])), np.log(d["area"]), np.log(d["lluvia"]), np.log(d["pendiente"])])
     y = np.log(d["q"][T])
     return np.array([abs(y[i] - X[i] @ np.linalg.lstsq(X[entrena[i]], y[entrena[i]], rcond=None)[0]) for i in range(len(y))])
-
-
-def diferencia(a, b, bloque):
-    """Mediana de a − b con IC 95 % por bloques; negativa = a se equivoca menos."""
-    dif = a - b
-    grupos = [np.where(bloque == k)[0] for k in np.unique(bloque)]
-    rng = np.random.default_rng(SEMILLA)
-    bs = [np.median(dif[np.concatenate([grupos[j] for j in rng.integers(0, len(grupos), len(grupos))])]) for _ in range(N_BOOT)]
-    return {"dif_mediana_abs_ln": float(np.median(dif)), "ic95": [float(x) for x in np.percentile(bs, [2.5, 97.5])]}
 
 
 def analizar(d):

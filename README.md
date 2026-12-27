@@ -11,7 +11,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 ![Motores](https://img.shields.io/badge/motores%20catalogados-33-b45309)
 ![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20232-15803d)
-![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-124-7c3aed)
+![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-129-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
 
@@ -58,11 +58,11 @@ Los dos marcos que sostienen el proyecto:
 
 ## Hallazgos que se pueden reproducir
 
-Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 124 hipótesis evaluadas:
-- 53 confirmadas;
-- 37 no confirmadas;
+Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 129 hipótesis evaluadas:
+- 56 confirmadas;
+- 38 no confirmadas;
 - 7 con evidencia en contra;
-- las demás 27: 8 descriptivas, 6 no concluyentes, 5 exploratorias, 5 no evaluables, 3 de validación.
+- las demás 28: 8 descriptivas, 6 no concluyentes, 6 no evaluables, 5 exploratorias, 3 de validación.
 
 Cada fila enlaza su protocolo, sus datos y su resultado.
 
@@ -71,7 +71,7 @@ Cada fila enlaza su protocolo, sus datos y su resultado.
 | ¿Se puede saber **a mano**, antes de modelar, si un diafragma rígido es un mal supuesto? (teoría E) | Un indicador de rigidez relativa losa–muro, `R_piso`, logra **AUC 0,951** en plantas regulares y no es inferior a la norma con modelo semirrígido | Corroborada solo en **forma débil**. En plantas irregulares con muros asimétricos **falla** (AUC 0,571), así que el motor se abstiene en ellas. [Resultados](packages/motor-analisis/validacion/RESULTADOS_TEORIA_E.md) |
 | ¿El motor de licuación detecta los casos reales? | Contra la base internacional NGL, **sensibilidad 0,965** [0,93; 1,00] | Especificidad baja (0,14): es conservador y da muchas falsas alarmas. Por debajo de Mw 7 no está medido. [Resultados](docs/memoria_calculo/RESULTADOS_330_LICUACION_V2_NGL.md) |
 | ¿La lluvia satelital (CHIRPS) anticipa los movimientos en masa? | La lluvia acumulada de 5 días da **AUC 0,775** | Detecta el 93 % de los días con evento, pero con 68 % de falsas alarmas. Sirve para tamizar, no para alertas. [Resultados](scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
-| ¿Se puede estimar la creciente en un sitio sin aforo? | Validación ciega en **257 estaciones**: factor de error típico 1,81 y cobertura del IC90 de 0,88 | **En revisión:** 48 de esas cuencas no cuadran con la lluvia que reciben (35 en el Caribe), la mayoría por un área mal medida, así que las cifras cambiarán. Solo da un orden de magnitud y StructAI lo advierte. [Hallazgo](docs/investigacion/RESULTADOS_IC90_REGIONAL.md) · [Resultados](scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
+| ¿Se puede estimar la creciente en un sitio sin aforo? | Validación ciega en **257 estaciones**: factor de error típico 1,81 y cobertura del IC90 de 0,88 | **En revisión:** 48 de esas cuencas no cuadran con la lluvia que reciben, la mayoría por un área mal medida. Al corregirlas el intervalo se estrecha, pero cubre 84 % de las estaciones aparte y se exigía 85 %, así que el motor no cambia y lo advierte. [Corrección](docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md) · [Hallazgo](docs/investigacion/RESULTADOS_IC90_REGIONAL.md) · [Resultados](scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
 | ¿Sirve la susceptibilidad a movimientos en masa por municipio? | AUC 0,775 con pesos de evidencia; 0,830 con cobertura y *gradient boosting* | En el Caribe, el modelo completo **no supera** a la pendiente sola |
 | ¿Están calibradas las crecientes de diseño de cada estación del IDEAM? | **No.** El 44 % de las estaciones muestra tendencia | Por eso no se usa como base de diseño |
 

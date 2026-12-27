@@ -1,20 +1,60 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-24",
- "total": 124,
- "confirmadas": 53,
- "adversas": 44,
+ "total": 129,
+ "confirmadas": 56,
+ "adversas": 45,
  "por_veredicto": {
-  "CONFIRMADA": 53,
-  "NO_CONFIRMADA": 37,
+  "CONFIRMADA": 56,
+  "NO_CONFIRMADA": 38,
   "DESCRIPTIVA": 8,
   "EN_CONTRA": 7,
   "NO_CONCLUYENTE": 6,
+  "NO_EVALUABLE": 6,
   "EXPLORATORIA": 5,
-  "NO_EVALUABLE": 5,
   "VALIDACION": 3
  },
  "ultimas": [
+  {
+   "id": "DVT-CUENCAS-H5-1568",
+   "titulo": "Área y lluvia (M1) estiman mejor la creciente que el caudal específico constante (B0)",
+   "veredicto": "CONFIRMADA",
+   "dominio": "hidrologia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-CUENCAS-H4-1568",
+   "titulo": "Con cuencas corregidas el intervalo nacional cubre al menos 85 % en el Caribe (T = 10)",
+   "veredicto": "NO_EVALUABLE",
+   "dominio": "hidrologia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-CUENCAS-H3-1568",
+   "titulo": "Con cuencas corregidas el factor de error típico de B0 baja de 1,70 (T = 10)",
+   "veredicto": "CONFIRMADA",
+   "dominio": "hidrologia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-CUENCAS-H2-1568",
+   "titulo": "Con cuencas corregidas el límite superior del intervalo queda por debajo de 8 veces el valor central (T = 10)",
+   "veredicto": "CONFIRMADA",
+   "dominio": "hidrologia",
+   "adversa": false,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
+  {
+   "id": "DVT-CUENCAS-H1-1568",
+   "titulo": "El intervalo nacional de B0 con cuencas corregidas cubre entre 85 y 97 % de estaciones aparte (T = 10)",
+   "veredicto": "NO_CONFIRMADA",
+   "dominio": "hidrologia",
+   "adversa": true,
+   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1568"
+  },
   {
    "id": "DVT-IC90-AREAS-1566",
    "titulo": "En parte de las 257 cuencas de #151 sale más agua de la que llueve: el área está mal medida o la lluvia se queda corta",
@@ -22,46 +62,6 @@
    "dominio": "hidrologia",
    "adversa": false,
    "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1566"
-  },
-  {
-   "id": "DVT-IC90-H3-1566",
-   "titulo": "El intervalo mixto es más angosto que el puramente regional",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "hidrologia",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1566"
-  },
-  {
-   "id": "DVT-IC90-H2-1566",
-   "titulo": "Un intervalo que mezcla residuos de la región y del país cubre al menos 85 % en Andina, Caribe y Pacífica (T = 10)",
-   "veredicto": "CONFIRMADA",
-   "dominio": "hidrologia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1566"
-  },
-  {
-   "id": "DVT-IC90-H1-1566",
-   "titulo": "El intervalo del 90 % del caudal específico nacional cubre menos de 80 % en el Caribe (T = 10)",
-   "veredicto": "CONFIRMADA",
-   "dominio": "hidrologia",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1566"
-  },
-  {
-   "id": "DVT-SM6-1525",
-   "titulo": "Un sismo M ≥ 7,5 aumenta los sismos a más de 1.500 km en los 3 días siguientes",
-   "veredicto": "NO_CONFIRMADA",
-   "dominio": "sismica",
-   "adversa": true,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1525"
-  },
-  {
-   "id": "DVT-SM5-1525",
-   "titulo": "El 10 % de la superficie más activa en el pasado contiene al menos el 80 % de los sismos M ≥ 6 de 2026",
-   "veredicto": "CONFIRMADA",
-   "dominio": "sismica",
-   "adversa": false,
-   "issue": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/1525"
   }
  ]
 }
