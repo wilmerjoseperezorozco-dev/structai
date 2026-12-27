@@ -175,6 +175,12 @@ de secciones distintas (columna / viga).
 - **Hallazgo durante la construcción**: la razón deriva/cortante medida en pórticos uniformes es muy pesimista para el piso
   superior (un pórtico uniforme de vigas débiles amplifica la rotación de los nudos de abajo) y descartaba el óptimo real; por eso
   la deriva del MILP se linealiza alrededor del mejor verificado y no se usa el pórtico uniforme como cota.
+- **Corrección de la búsqueda (2026-12-27, #1574)**: la razón deriva/cortante se reemplazó por una linealización de la deriva de
+  todos los pisos, corregida con cada medición. La razón subía con cada falla y no bajaba, y vetaba secciones que sí servían con
+  otros vecinos. Con el mismo presupuesto (2000 unidades), en 36 pórticos sintéticos no usados para corregir (3 a 10 pisos, un tercio
+  con tope de 2 secciones): de los 30 con diseño en ambas versiones, 24 bajan de costo, 5 quedan igual y 1 sube 0,7 %; mediana
+  −3,7 %, máximo −25 %. Los pórticos sin diseño pasan de 6 a 5. En 12 pórticos pequeños (405 o 640 asignaciones) coincide con la
+  enumeración exacta. Tarda más: cerca de 28 s sin otra carga en el peor caso medido antes de cobrar el MILP dentro del presupuesto.
 - **Límites**: el costo del MILP viene de pórticos uniformes (la cota lleva tolerancia); la monotonía de la deriva respecto de c, b,
   h se supone en el corte de dominancia; nudo de la base sin verificar; mismos límites normativos del diseño integral.
 

@@ -3,8 +3,8 @@
 Decisión de Wilmer (2026-12-16): se expone «incorporando en la respuesta una advertencia explícita y tipada de que el
 optimizador entrega una solución factible acotada». Por eso `valor.optimalidad` tiene campos literales
 (`optimo_global_demostrado` es siempre False) además del texto: la asignación que sale es la mejor VERIFICADA entre las
-exploradas dentro del tiempo y la biblioteca dados, no un óptimo global demostrado (la rigidez del MILP es un sustituto
-del tipo edificio de cortante; ver `diseno_por_pisos.__doc__`).
+exploradas dentro del tiempo y la biblioteca dados, no un óptimo global demostrado (la deriva del MILP es una
+linealización; ver `diseno_por_pisos.__doc__`).
 
 Límites para que quepa en la función (Lambda, 120 s): biblioteca de hasta 4 columnas × 3 bases × 4 alturas de viga,
 hasta MAX_PISOS pisos y 4 vanos, y la búsqueda MILP acotada a LIMITE_BUSQUEDA_S.
@@ -77,8 +77,8 @@ def _f(x) -> Optional[float]:
 class Optimalidad(_Valor):
     tipo: Literal["solucion_factible_acotada"] = "solucion_factible_acotada"
     optimo_global_demostrado: Literal[False] = False
-    busqueda_completa: bool = Field(description="True si la cota del MILP cerró antes del presupuesto, del tiempo y de las "
-                                                "iteraciones; "
+    busqueda_completa: bool = Field(description="True si la cota de costo cerró sin apoyarse en la deriva linealizada, antes del "
+                                                "presupuesto, del tiempo y de las iteraciones; "
                                                 "aun así NO demuestra el óptimo global")
     tiempo_agotado: bool
     iteraciones: int
