@@ -122,6 +122,19 @@ def una(x: tuple[str, str, str]) -> dict:
     return clasificar(leer(Path(hor) / f"{e}-NIVEL_H.csv"), leer(Path(hor) / f"{e}-CAUDAL_H.csv"), leer(Path(dia) / f"{e}-Q_MEDIA_D.csv"))
 
 
+def ano_distinto(x: tuple[str, str, str]) -> bool | None:
+    """Exploratorio, posterior a ver la compuerta: el año que el método A dio por distinto, ¿cumple la curva hora por hora?"""
+    from censo_curvas import edad_curva, serie
+    e, hor, dia = x
+    a = edad_curva(serie(Path(dia) / f"{e}-NV_MEDIA_D.csv"), serie(Path(dia) / f"{e}-Q_MEDIA_D.csv")).ultimo_ano_distinto
+    n, q = leer(Path(hor) / f"{e}-NIVEL_H.csv"), leer(Path(hor) / f"{e}-CAUDAL_H.csv")
+    t, i, j = np.intersect1d(n[0], q[0], assume_unique=True, return_indices=True)
+    if a is None or not len(t):
+        return None
+    ref, m = t > t[-1] - np.timedelta64(365, "D"), _anos(t) == a
+    return misma_horaria(curva(n[1][i][ref], q[1][j][ref]), t[m], n[1][i][m], q[1][j][m])
+
+
 def main() -> None:
     from censo_curvas import una as metodo_a
     hor, dia, plan = sys.argv[1], sys.argv[2], json.loads(Path(sys.argv[3]).read_text())
@@ -130,6 +143,7 @@ def main() -> None:
         A = ex.map(metodo_a, [(e, dia) for e in plan["control60"]], chunksize=4)
         R = list(ex.map(una, [(e, hor, dia) for e in est], chunksize=3))
         A = [r["a"] for r in A]
+        ex_a = list(ex.map(ano_distinto, [(e, hor, dia) for e in plan["control60"]], chunksize=4))
     n0 = len(plan["control60"])
     ctl, fal = R[:n0], R[n0:]
     pares = [(a >= ANTIGUA, r["clase"] == "ANTIGUA") for a, r in zip(A, ctl) if r["clase"] in ("ANTIGUA", "NUEVA")]
@@ -143,7 +157,8 @@ def main() -> None:
 
     def cuenta(rs: list[dict]) -> dict:
         return {"clases": dict(Counter(r["clase"] for r in rs)), "motivos": dict(Counter(r["motivo"] for r in rs if r["motivo"])), "con_via_diaria": sum(r.get("via_diaria", False) for r in rs)}
-    out = {"compuerta": puerta, "control": cuenta(ctl), "faltantes": cuenta(fal), "H3": {"evaluadas": n, "antiguas": k, "proporcion": round(k / n, 4) if n else None, "ic95": ic, "veredicto": ver}}
+    out = {"compuerta": puerta, "control": cuenta(ctl), "faltantes": cuenta(fal), "H3": {"evaluadas": n, "antiguas": k, "proporcion": round(k / n, 4) if n else None, "ic95": ic, "veredicto": ver},
+           "exploratorio_ano_distinto_de_A": {"la_hora_dice_misma_curva": sum(v is True for v in ex_a), "la_hora_confirma_el_cambio": sum(v is False for v in ex_a), "sin_horas_para_ver": sum(v is None for v in ex_a)}}
     s = json.dumps(out, ensure_ascii=False, indent=1)
     if len(sys.argv) > 4:
         Path(sys.argv[4]).write_text(s + "\n", encoding="utf-8", newline="\n")

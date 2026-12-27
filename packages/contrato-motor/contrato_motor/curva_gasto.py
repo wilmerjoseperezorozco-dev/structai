@@ -79,7 +79,11 @@ def _recorrer(por_ano: Mapping[int, list[tuple[float, float]]], ultimo: int, mis
 
 
 def edad_curva(niveles_cm: Mapping[date, float], caudales_m3s: Mapping[date, float]) -> EdadCurva:
-    """Años que lleva sin cambio detectable la curva usada en los últimos 365 días con nivel y caudal."""
+    """Años que lleva sin cambio detectable la curva usada en los últimos 365 días con nivel y caudal.
+
+    La edad es un mínimo. Con promedios diarios, un año puede salir distinto sin que la curva cambiara: en EN25c pasó en 18 de 39
+    años revisados hora por hora. Un `ultimo_ano_distinto` no prueba que la curva se renovó.
+    """
     dias = sorted(set(niveles_cm) & set(caudales_m3s))
     if not dias:
         return EdadCurva(estado="NO_EVALUABLE", motivo="sin nivel y caudal a la vez")

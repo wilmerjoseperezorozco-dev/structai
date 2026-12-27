@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1148,
- "funciones": 5808,
+ "modulos": 1149,
+ "funciones": 5821,
  "resolucion": {
-  "externo": 1532,
+  "externo": 1533,
   "import": 544,
   "local": 866,
   "por_nombre": 197
@@ -41206,6 +41206,31 @@
      ],
      "via": "local",
      "linea": "scripts/hidro/cuencas_nacionales.py:144",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/curvas_horarias.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/curvas_horarias.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "Path().write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/curvas_horarias.py:164",
      "norma": false
     }
    ]
