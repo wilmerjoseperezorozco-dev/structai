@@ -71,3 +71,22 @@ def test_costo_de_equilibrio():
     assert ak.costo_de_equilibrio(1.0, 3.0, 1000, 0) == pytest.approx(0.002)
     assert ak.costo_de_equilibrio(1.0, 3.0, 10, 20) is None
     assert ak.costo_de_equilibrio(3.0, 1.0, 1000, 0) == 0.0
+
+
+def test_form_amortiguado_exacto_en_plano():
+    d = np.array([0.6, 0.8, 0.0])
+    u, ok, _ = ak.form_amortiguado(lambda x: 7 - 2 * x @ d, 3)
+    assert ok and u == pytest.approx(3.5 * d, abs=1e-6)
+
+
+def test_form_amortiguado_dos_modos():
+    """Si basta un modo, halla el más cercano. Si deben darse los dos, la arista lo frena: no declara convergencia y termina."""
+    u, ok, _ = ak.form_amortiguado(lambda x: np.minimum(4 - x[:, 0], 3 - x[:, 1]), 2)
+    assert ok and u == pytest.approx([0.0, 3.0], abs=1e-6)
+    _, ok, n = ak.form_amortiguado(lambda x: np.maximum(4 - x[:, 0], 3 - x[:, 1]), 2)
+    assert not ok and n < 500
+
+
+def test_form_amortiguado_no_inventa_si_g_es_constante():
+    u, ok, _ = ak.form_amortiguado(lambda x: np.ones(len(x)), 2)
+    assert not ok and not u.any()

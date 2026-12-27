@@ -111,6 +111,41 @@ def estimar(g, poblacion: np.ndarray, pesos: np.ndarray, *, n_inicial: int, max_
     return Resultado(pf, float(-ndtri(min(pf, 1 - 1e-16))), cov, len(idx), True, u_min)
 
 
+def form_amortiguado(g, dim: int, *, h: float = 1e-4, max_iter: int = 100, radio: float = 24.0) -> tuple[np.ndarray, bool, int]:
+    """Punto de diseño con paso HL-RF recortado hasta que baje ½|u|² + c|g| (idea de Zhang y Der Kiureghian): (u*, convergió, llamadas).
+
+    El paso completo puede oscilar sin fin cuando g es el mínimo de dos modos de falla. En una arista así puede volver
+    `convergió = False` con un punto útil: quien lo use para muestrear debe juzgarlo por el CoV del muestreo."""
+    u, n, escala = np.zeros(dim), 0, 1.0
+    for k in range(max_iter):
+        gv = np.asarray(g(np.vstack([u, u + h * np.eye(dim)])), float)
+        n += dim + 1
+        g0, grad = float(gv[0]), (gv[1:] - gv[0]) / h
+        n2 = float(grad @ grad)
+        if n2 == 0 or not math.isfinite(n2):
+            return u, False, n
+        if k == 0:
+            escala = abs(g0) or 1.0
+        paso = (grad @ u - g0) / n2 * grad - u
+        en_borde = abs(g0) < 1e-3 * escala
+        if np.linalg.norm(paso) < 1e-3 and en_borde:
+            return u, True, n
+        c = 2 * max(np.linalg.norm(u), np.linalg.norm(u + paso)) / math.sqrt(n2)
+        actual, s = 0.5 * u @ u + c * abs(g0), 1.0
+        while s > 1e-4:
+            v = u + s * paso
+            n += 1
+            if 0.5 * v @ v + c * abs(float(np.asarray(g(v[None]))[0])) < actual:
+                break
+            s /= 2
+        else:
+            return u, False, n
+        u = v
+        if np.linalg.norm(u) > radio:
+            return u, False, n
+    return u, False, n
+
+
 def costo_de_equilibrio(cpu_ref: float, cpu_ak: float, llamadas_ref: float, llamadas_ak: float) -> float | None:
     """Segundos por llamada a partir de los cuales el kriging cuesta menos que la referencia. None si no ahorra llamadas."""
     if llamadas_ref <= llamadas_ak:

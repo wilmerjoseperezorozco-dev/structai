@@ -1,13 +1,13 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1152,
- "funciones": 5850,
+ "modulos": 1155,
+ "funciones": 5872,
  "resolucion": {
-  "externo": 1535,
+  "externo": 1538,
   "import": 544,
   "local": 866,
-  "por_nombre": 198
+  "por_nombre": 197
  },
  "cadenas": [
   {
@@ -38114,6 +38114,51 @@
    ]
   },
   {
+   "entrada": "scripts/memorias_sinteticas/ak_307.py",
+   "clase": "pipeline",
+   "familia": "scripts/memorias_sinteticas",
+   "funcion": "scripts/memorias_sinteticas/ak_307.py::main",
+   "pasos": 3,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/memorias_sinteticas/ak_307.py:195",
+     "norma": false
+    },
+    {
+     "paso": "w.writerows",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/memorias_sinteticas/ak_307.py:210",
+     "norma": false
+    },
+    {
+     "paso": "?.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/memorias_sinteticas/ak_307.py:212",
+     "norma": false
+    }
+   ]
+  },
+  {
    "entrada": "scripts/precios/periodo_retorno_alcantarilla.py",
    "clase": "pipeline",
    "familia": "scripts/precios",
@@ -39492,42 +39537,6 @@
    ]
   },
   {
-   "entrada": "scripts/hidro/validar_horario.py",
-   "clase": "pipeline",
-   "familia": "scripts/hidro",
-   "funcion": "scripts/hidro/validar_horario.py::main",
-   "pasos": 2,
-   "puntual": false,
-   "candidata": false,
-   "etiquetas": [
-    "con_efectos",
-    "dependiente_de_norma"
-   ],
-   "cache_existente": false,
-   "secuencia": [
-    {
-     "paso": "packages/motor-escombros/src/modelo.py::estimar",
-     "tipo": "motor",
-     "tipos": [
-      "motor"
-     ],
-     "via": "por_nombre",
-     "linea": "scripts/hidro/validar_horario.py:76",
-     "norma": true
-    },
-    {
-     "paso": "Path().write_text",
-     "tipo": "efecto",
-     "tipos": [
-      "efecto"
-     ],
-     "via": "externo",
-     "linea": "scripts/hidro/validar_horario.py:79",
-     "norma": false
-    }
-   ]
-  },
-  {
    "entrada": "scripts/hidro/verificar_cauces_156.py",
    "clase": "pipeline",
    "familia": "scripts/hidro",
@@ -40122,7 +40131,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/memorias_sinteticas/confiabilidad_f3b.py:324",
+     "linea": "scripts/memorias_sinteticas/confiabilidad_f3b.py:331",
      "norma": false
     },
     {
@@ -40132,7 +40141,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/memorias_sinteticas/confiabilidad_f3b.py:339",
+     "linea": "scripts/memorias_sinteticas/confiabilidad_f3b.py:346",
      "norma": false
     }
    ]
@@ -41492,6 +41501,31 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/salto_curvas.py:150",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/validar_horario.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/validar_horario.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "Path().write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/validar_horario.py:79",
      "norma": false
     }
    ]

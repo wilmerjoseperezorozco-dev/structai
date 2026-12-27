@@ -2439,6 +2439,70 @@
    "regla": null,
    "nota": "Suelos de otros países; faltan perfiles del Caribe (#329)."
   },
+ {
+   "id": "DVT-AK-H1-307",
+   "titulo": "El kriging con aprendizaje activo da β a ±0,05 en 95 % de los pórticos",
+   "ciclo": "DVT",
+   "dominio": "estructural",
+   "issue": 307,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "82 de 98 (84 %) [75; 90]; los otros 16 no convergen",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Cuando converge, error máximo 0,025. Los 28 elementos sin converger son columnas."
+  },
+ {
+   "id": "DVT-AK-H2-307",
+   "titulo": "El kriging usa 10 veces menos llamadas al estado límite",
+   "ciclo": "DVT",
+   "dominio": "estructural",
+   "issue": 307,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "1.136 veces menos [1.117; 1.158]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Frente a FORM con muestreo por importancia de 200.000 puntos."
+  },
+ {
+   "id": "DVT-AK-H3-307",
+   "titulo": "El kriging usa 10 veces menos procesador",
+   "ciclo": "DVT",
+   "dominio": "estructural",
+   "issue": 307,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "0,048 [0,046; 0,049]: unas 21 veces más lento",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El estado límite es una fórmula. No se probó con análisis costosos."
+  },
+ {
+   "id": "DVT-AK-H4-307",
+   "titulo": "FORM solo da β a ±0,05 en 95 % de los pórticos",
+   "ciclo": "DVT",
+   "dominio": "estructural",
+   "issue": 307,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "42 de 98 (43 %) [34; 53]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Sesgo optimista de 0,05 en vigas."
+  },
   {
    "id": "RVI-FZ1-1507",
    "titulo": "Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx",

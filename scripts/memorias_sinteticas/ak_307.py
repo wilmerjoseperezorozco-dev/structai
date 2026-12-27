@@ -1,7 +1,7 @@
 """#307: kriging con aprendizaje activo frente a FORM + muestreo por importancia (F3b) en los mismos elementos.
 
 Ver docs/memoria_calculo/PREREGISTRO_307_APRENDIZAJE_ACTIVO.md.
-Uso:  python scripts/memorias_sinteticas/ak_307.py --piloto | [--hilos 8]
+Uso:  python scripts/memorias_sinteticas/ak_307.py --piloto | --exploratorio | [--hilos 8]
 Salida: data/memorias_sinteticas/ak307/{elementos.csv, resultados_307.json}
 """
 from __future__ import annotations
@@ -80,6 +80,25 @@ def evaluar(c: dict) -> list[dict]:
             for i, (g, tipo, nivel) in enumerate(elementos)]
 
 
+def _explorar(a) -> list[dict]:
+    """Exploratorio (después de medir): repite con FORM amortiguado los elementos donde el kriging no dio respuesta."""
+    c, filas = a
+    _, elementos = f3b.elementos_de(c)
+    sal = []
+    for f in filas:
+        g, i = elementos[int(f["elem"])][0], int(f["elem"])
+        u, conv, n = ak.form_amortiguado(lambda x: g(f3b._x_de_u(VAR, x)), len(f3b.VARS))
+        pf, cov = f3b._is(g, VAR, u, f3b.N_IS, np.random.default_rng([SEMILLA, int(c["id"]), i, 2]))
+        rng = np.random.default_rng([SEMILLA, int(c["id"]), i, 3])
+        z = rng.standard_normal((N_POBLACION, len(u)))
+        r = ak.estimar(lambda x: g(f3b._x_de_u(VAR, x)), u + z, np.exp(-z @ u - 0.5 * float(u @ u)), n_inicial=N_INICIAL,
+                       max_llamadas=MAX_LLAMADAS, rng=rng)
+        sal.append({"id": c["id"], "elem": i, "tipo": f["tipo"], "beta_ref": float(f["beta_ref"]), "cov_ref": float(f["cov_ref"]),
+                    "beta_form2": float(np.linalg.norm(u)), "form2_convergio": conv, "llamadas_form2": n,
+                    "beta_is2": float(-ak.ndtri(pf)) if pf > 0 else None, "cov_is2": cov if pf > 0 else None, "beta_ak2": r.beta})
+    return sal
+
+
 CAMPOS = ["id", "N", "zona", "estado", "cpu_diseno", "elem", "tipo", "nivel", "muestreado", "form", "techo", "impreciso", "beta_ref",
           "cov_ref", "beta_form", "beta_ak", "ak_convergio", "llamadas_ref", "llamadas_form", "llamadas_ak", "cpu_ref", "cpu_form", "cpu_ak"]
 
@@ -150,6 +169,7 @@ def resumir(filas: list[dict]) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--piloto", action="store_true")
+    ap.add_argument("--exploratorio", action="store_true")
     ap.add_argument("--hilos", type=int, default=8)
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
@@ -162,6 +182,20 @@ def main():
                 print(r[0]["id"], len(r), "elementos;", len(m), "muestreados; sin converger", sum(not f["ak_convergio"] for f in m),
                       *(f"{k} {sum(f[k] for f in r):.4g}" for k in ("llamadas_ref", "llamadas_ak", "cpu_ref", "cpu_ak")),
                       f"diseño {r[0]['cpu_diseno']:.1f} s", flush=True)
+        return
+    if a.exploratorio:
+        out = f3b.RAIZ / "data" / "memorias_sinteticas" / "ak307"
+        grupos: dict[str, list[dict]] = {}
+        with (out / "elementos.csv").open(encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["ak_convergio"] == "False":
+                    grupos.setdefault(r["id"], []).append(r)
+        with Pool(a.hilos) as pool:
+            sal = [f for r in pool.imap(_explorar, [(casos[i], g) for i, g in grupos.items()]) for f in r]
+        (out / "exploratorio_form.json").write_text(json.dumps(sal, indent=1) + "\n", encoding="utf-8", newline="\n")
+        c1, c2 = [f["cov_ref"] for f in sal], [f["cov_is2"] or math.inf for f in sal]
+        print(len(sal), "elementos; CoV antes", np.median(c1), max(c1), "ahora", np.median(c2), max(c2), "kriging converge",
+              sum(f["beta_ak2"] is not None for f in sal), "mayor cambio de beta", max(abs((f["beta_is2"] or 0) - f["beta_ref"]) for f in sal))
         return
     ids = sorted((i for i in casos if i not in PILOTO), key=int)
     eleg = [ids[k] for k in np.random.default_rng(SEMILLA).choice(len(ids), N_EDIFICIOS, replace=False)]

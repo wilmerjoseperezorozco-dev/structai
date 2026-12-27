@@ -2,11 +2,11 @@
 
 Generado por `scripts/inventario/cadenas_ejecucion.py`; no editar a mano. Análisis **estático** (AST + imports): dice qué pasos hay y de qué tipo, **no cuánto tardan**. El orden de trabajo lo da latencia × frecuencia medidas (fase 1, paso 2), nunca este conteo solo. Ver el docstring para la definición de paso, tipo y etiqueta.
 
-- Código analizado: 1,152 módulos, 5,850 funciones (sin pruebas).
-- Puntos de entrada: 234 endpoints y 513 pipelines fuera de línea.
+- Código analizado: 1,155 módulos, 5,872 funciones (sin pruebas).
+- Puntos de entrada: 234 endpoints y 514 pipelines fuera de línea.
 - **Candidatas a flujo atómico (≥ 4 pasos secuenciales): 149** (18 endpoints, 131 pipelines).
 - Cadenas futuras con ≥ 4 motores que pasan por un motor planificado o bloqueado: **66** (solo nodos declarados en `docs/coherencia_motores.json`).
-- Resolución de los pasos: externo 1535, import 544, local 866, por_nombre 198 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
+- Resolución de los pasos: externo 1538, import 544, local 866, por_nombre 197 (`por_nombre` = función única en el repo con ese nombre; revisar si un paso parece fuera de lugar).
 
 ## Etiquetas de las candidatas
 
@@ -32,7 +32,7 @@ Con caché ya existente en la secuencia: 36 de 149.
 | scripts/evaluacion | 38 | 15 | 10 | 27 |
 | scripts/precios | 19 | 5 | 0 | 18 |
 | scripts/inventario | 19 | 3 | 0 | 14 |
-| scripts/memorias_sinteticas | 16 | 2 | 0 | 16 |
+| scripts/memorias_sinteticas | 17 | 2 | 0 | 17 |
 | scripts/mantenimiento | 10 | 3 | 0 | 8 |
 | orquestador | 9 | 6 | 0 | 0 |
 | scripts/regional | 9 | 2 | 0 | 6 |
@@ -194,4 +194,4 @@ Un motor futuro que aparece en muchas cadenas desbloquea más flujos al implemen
 
 ## Cadenas cortas (< 4 pasos)
 
-598 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.
+599 cadenas no llegan al umbral. No se descartan: una de 3 pasos con un LLM puede pesar más que una de 6 en CPU. Están completas en el JSON.
