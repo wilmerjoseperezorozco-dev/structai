@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1147,
- "funciones": 5797,
+ "modulos": 1148,
+ "funciones": 5808,
  "resolucion": {
-  "externo": 1531,
+  "externo": 1532,
   "import": 544,
   "local": 866,
   "por_nombre": 197
@@ -41106,6 +41106,31 @@
      ],
      "via": "externo",
      "linea": "scripts/hidro/causa_falla_intervalo.py:69",
+     "norma": false
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/hidro/censo_curvas.py",
+   "clase": "pipeline",
+   "familia": "scripts/hidro",
+   "funcion": "scripts/hidro/censo_curvas.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "Path().write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/hidro/censo_curvas.py:118",
      "norma": false
     }
    ]

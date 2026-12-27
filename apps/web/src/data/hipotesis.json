@@ -1,16 +1,16 @@
 {
  "_nota": "Generado por scripts/inventario/hipotesis_web.py desde docs/hipotesis/registro_hipotesis.json; no editar a mano.",
  "actualizado": "2026-12-24",
- "total": 133,
- "confirmadas": 59,
+ "total": 135,
+ "confirmadas": 60,
  "adversas": 46,
  "por_veredicto": {
-  "CONFIRMADA": 59,
+  "CONFIRMADA": 60,
   "NO_CONFIRMADA": 39,
   "DESCRIPTIVA": 8,
   "EN_CONTRA": 7,
+  "NO_EVALUABLE": 7,
   "NO_CONCLUYENTE": 6,
-  "NO_EVALUABLE": 6,
   "EXPLORATORIA": 5,
   "VALIDACION": 3
  },

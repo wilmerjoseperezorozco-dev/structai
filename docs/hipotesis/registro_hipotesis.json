@@ -2276,6 +2276,42 @@
    "regla": null,
    "nota": "Curva antigua no es caudal falso. 57 de 121 activas no se pudieron evaluar. Función: contrato_motor.curva_gasto."
   },
+ {
+   "id": "DVT-EN25B-1512",
+   "titulo": "En las 635 estaciones no vistas en EN25, más del 10 % de las activas y evaluables publica el caudal con una curva sin cambio detectable en 10 años o más",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1512,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CENSO_CURVAS.md",
+    "docs/investigacion/PREREGISTRO_CENSO_CURVAS_2026-12.md",
+    "scripts/hidro/censo_curvas.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "37 de 145 (26 %) [18 %; 34 %]; censo del país: 55 de 209 evaluadas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Curva antigua no es caudal falso. 162 de 371 activas no se pudieron evaluar; con todas en el denominador, 15 % [11 %; 19 %]."
+  },
+ {
+   "id": "DVT-EN25B-H2-1512",
+   "titulo": "Lo mismo en las 935 estaciones, sumando con el método por sesgo las que el nivel diario no permite evaluar",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1512,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CENSO_CURVAS.md",
+    "docs/investigacion/PREREGISTRO_CENSO_CURVAS_2026-12.md",
+    "scripts/hidro/censo_curvas.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "El método no pasó su compuerta: acierto 89 % (exigido 90 %) y 15 % de curvas nuevas dadas por antiguas (tope 5 %)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Función edad_curva_por_sesgo: solo para repetir el censo, ningún motor decide con ella."
+  },
   {
    "id": "RVI-FZ1-1507",
    "titulo": "Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx",
