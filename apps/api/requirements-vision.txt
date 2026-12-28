@@ -14,5 +14,5 @@
 # Ver Dockerfile (ARG INSTALL_VISION) para habilitarlo en el build de
 # producción (AWS Lambda desde el 2026-12-09; antes Cloud Run y DigitalOcean).
 
-onnxruntime==1.31.1
+onnxruntime==1.32.0
 opencv-python-headless==4.10.0.84
