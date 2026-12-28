@@ -65,5 +65,5 @@ MERCADO = [
     (("SOLDADURA 60.13 DE 1/8",), (I26, "Soldadura 6013"), "soldadura", "Elementos metálicos", 1),
     (("SOLDADURA PVC NTC 576 (1/8 GL.)",), (I26, "Soldadura en PVC 1/8 de galón (anclajes)"), "soldadura PVC", "Materiales", 1),
     (("VIBRADOR DE CONCRETO A GASOLINA",), ("fuentes", "VIB_DIA"), "equipo", "Equipo", 1),
-    (("MEZCLADORA A GASOLINA",), (I26, "Mezcladora de concreto tipo trompo"), "equipo", "Equipo", 8),
+    (("MEZCLADORA A GASOLINA",), (I26, "Mezcladora de concreto tipo trompo"), "equipo", "Equipo", 1 / 8),   # enmienda 1: el de 2018 es por día y el de INVIAS por hora
 ]
