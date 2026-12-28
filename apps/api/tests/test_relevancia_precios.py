@@ -57,3 +57,9 @@ def test_buscar_precios_consulta_el_nucleo_y_reordena(monkeypatch):
     r = rag.buscar_precios_apu(PREGUNTA)
     assert [x.precio for x in r] == [274_571, 57_743]
     assert all("cuesta" not in q.lower() and "Barranquilla" not in q for q in pedidas)
+
+
+@pytest.mark.parametrize("pregunta", ["precio del ACPM por galón en Barranquilla", "cuánto cuesta el galón de diésel", "precio del A.C.P.M."])
+def test_la_sigla_con_puntos_es_la_misma_palabra(pregunta):
+    s = rp.mapa_sinonimos(rag.SINONIMOS_CONSTRUCCION)
+    assert rp.relevancia(pregunta, "A.C.P.M. BARRANQUILLA", s) > 0.5 > rp.relevancia(pregunta, "Pintura Trafico Amarillo - Galón.", s)

@@ -17,11 +17,21 @@ RELLENO = CONECTORES | frozenset(
 UNIDADES = frozenset("metro metros cuadrado cuadrados cubico cubicos lineal lineales m2 m3 m² m³ ml kilo kilos kilogramo kg bulto saco unidad unidades pulgada pulgadas "
                      "galon litro dia dias hora horas mes tonelada amperios milimetros centimetros psi mpa".split())
 _FILA_MAL_LEIDA = re.compile(r"(\d[\d.,]*\s+){3}|(\b\w ){6}")
+_SIGLA = re.compile(r"\b(?:[a-zñ]\.\s?){2,}(?:[a-zñ]\b\.?)?", re.IGNORECASE)
 _RAIZ = 5
 
 
 def sin_tildes(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", s.lower()) if not unicodedata.combining(c))
+
+
+def es_sigla_con_puntos(t: str) -> bool:
+    return bool(_SIGLA.fullmatch(t))
+
+
+def _unir_siglas(t: str) -> str:
+    """«A.C.P.M. BARRANQUILLA» → «ACPM BARRANQUILLA»."""
+    return _SIGLA.sub(lambda m: re.sub(r"[.\s]", "", m.group()) + " ", t)
 
 
 def nucleo(pregunta: str) -> str:
@@ -33,7 +43,7 @@ def nucleo(pregunta: str) -> str:
 def _fichas(texto: str, grupos: dict[str, str]) -> list[str]:
     """Raíces de las palabras y números enteros («3000», «1/2», «10x20x40»); los sinónimos quedan con la misma ficha."""
     fichas: list[str] = []
-    for t in re.findall(r"[a-zñ]+(?:-?\d+)?|\d+(?:[./:x]\d+)*", sin_tildes(texto).replace("ñ", "n")):
+    for t in re.findall(r"[a-zñ]+(?:-?\d+)?|\d+(?:[./:x]\d+)*", sin_tildes(_unir_siglas(texto)).replace("ñ", "n")):
         if t in CONECTORES or t in UNIDADES or (t.isalpha() and len(t) < 3):
             continue
         ficha = grupos.get(t) or grupos.get(t[:_RAIZ]) or (t[:_RAIZ] if t.isalpha() else t.replace("-", ""))
@@ -44,7 +54,7 @@ def _fichas(texto: str, grupos: dict[str, str]) -> list[str]:
 
 def mapa_sinonimos(grupos: list[list[str]]) -> dict[str, str]:
     """Primera palabra de cada sinónimo → ficha común del grupo."""
-    return {sin_tildes(t).split()[0][:_RAIZ]: f"<{i}>" for i, grupo in enumerate(grupos) for t in grupo}
+    return {sin_tildes(_unir_siglas(t)).split()[0][:_RAIZ]: f"<{i}>" for i, grupo in enumerate(grupos) for t in grupo}
 
 
 def palabra_principal(pregunta: str) -> Optional[str]:

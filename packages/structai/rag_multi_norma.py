@@ -1438,6 +1438,7 @@ SINONIMOS_CONSTRUCCION: list[list[str]] = [
     ["puntilla", "clavo"],
     ["interventor", "supervisor técnico", "fiscalizador"],
     ["maestro de obra", "capataz"],
+    ["A.C.P.M.", "ACPM", "diésel"],
 ]
 
 
@@ -1538,6 +1539,8 @@ def buscar_precios_apu(query: str, top_k: int = 8) -> list[PrecioResult]:
     principal = relevancia_precios.palabra_principal(query)
     if principal and len(nucleo.split()) > 1 and principal not in sueltas:
         sueltas.append(principal)
+    # La base escribe algunas siglas con puntos, y para ella «ACPM» y «A.C.P.M.» no se parecen en nada.
+    sueltas += [t for grupo in grupos for t in grupo if relevancia_precios.es_sigla_con_puntos(t)]
     vistos = {(f["tipo"], f["nombre"].strip().lower(), f.get("precio")) for f in filas}
     for palabra in sueltas:
         for f in sb.rpc("buscar_precios_apu", {"p_query": palabra, "p_limit": 10 if palabra == principal else 5}).execute().data:

@@ -24,3 +24,6 @@ Aciertos entre las primeras 8 filas, antes y después de `packages/structai/rele
 Se cumple la regla y se adopta. Cuesta una consulta corta más a la base, cerca de 0,3 s. Los grupos I, A y N usan el nombre exacto: son más fáciles que
 una pregunta real. Las preguntas de M las escribió quien hizo el cambio, y tres ya se sabía que fallaban o acertaban. «Demoler un andén de concreto» sigue
 sin encontrarse.
+
+**Corrección posterior (2026-12-27).** Una prueba real mostró que «precio del ACPM» no traía nada: la base escribe «A.C.P.M.». Se unen las siglas con puntos y se
+agrega ese sinónimo. El examen repetido da los mismos aciertos en las dos mitades. No sirve como prueba nueva: ya se habían visto.
