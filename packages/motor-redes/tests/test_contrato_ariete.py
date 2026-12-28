@@ -74,3 +74,27 @@ def test_altitud_omitida_se_declara_y_la_indicada_no():
     r = ariete_contrato(_s(altitud_m=2600.0))
     assert not any("Altitud no indicada" in x for x in r.supuestos)
     assert r.valor["h_vapor_m"] > ariete_contrato(_s(altitud_m=0.0)).valor["h_vapor_m"]
+
+
+def _umbral(**kw):
+    """Tubería de 1500 m con 10 tramos: el pico cambia 0,04 % con la malla doble y la cavitación, no siempre igual (#1000)."""
+    return ariete_contrato(_s(longitud_m=1500.0, diametro_m=0.2, f_darcy=0.03, caudal_m3s=0.03, t_cierre_s=1.5, t_fin_s=12.0,
+                              n_tramos=10, **kw))
+
+
+def test_la_cavitacion_que_depende_de_la_malla_no_es_concluyente_1000():
+    r = _umbral(carga_embalse_m=77.63)
+    m = r.valor["malla"]
+    assert m["diferencia_relativa"] < 0.001 and r.valor["cavitacion"] != m["cavitacion_malla_doble"]
+    assert r.en_borde_dominio and any("no es concluyente" in x for x in r.supuestos)
+
+
+def test_minimo_dentro_del_error_de_la_malla_no_descarta_cavitacion_1000():
+    r = _umbral(carga_embalse_m=77.706)
+    assert not r.valor["cavitacion"] and not r.valor["malla"]["cavitacion_malla_doble"]
+    assert r.en_borde_dominio and any("no se puede descartar la cavitación" in x for x in r.supuestos)
+
+
+def test_lejos_del_vapor_no_hay_aviso_de_cavitacion_1000():
+    r = _umbral(carga_embalse_m=200.0)
+    assert not any("cavitación no es" in x or "descartar la cavitación" in x for x in r.supuestos)

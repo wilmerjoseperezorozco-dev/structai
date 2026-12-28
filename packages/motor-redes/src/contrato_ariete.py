@@ -82,7 +82,20 @@ def ariete_contrato(s: SolicitudAriete) -> ResultadoMotor:
         r2 = simular_ariete(**kw, n_tramos=2 * s.n_tramos)
         pico, pico2 = r["valvula"]["h_max_m"], r2["valvula"]["h_max_m"]
         dif = abs(pico2 - pico) / max(abs(pico2), 1e-9)
-        malla = {"pico_malla_doble_m": pico2, "diferencia_relativa": dif}
+        # #1000: el mínimo de toda la tubería también decide, porque de él sale el aviso de cavitación.
+        minimo, minimo2 = min(r["envolvente"]["h_min_m"]), min(r2["envolvente"]["h_min_m"])
+        dif_min = abs(minimo2 - minimo)
+        malla = {"pico_malla_doble_m": pico2, "diferencia_relativa": dif, "minimo_malla_doble_m": minimo2,
+                 "diferencia_minimo_m": dif_min, "cavitacion_malla_doble": r2["cavitacion"],
+                 "t_cavitacion_malla_doble_s": r2["primera_cavitacion"]["t_s"] if r2["cavitacion"] else None}
+        if r["cavitacion"] != r2["cavitacion"]:
+            borde = True
+            notas.append(f"La cavitación no es concluyente: con {s.n_tramos} tramos {'sí' if r['cavitacion'] else 'no'} aparece y con "
+                         f"{2 * s.n_tramos} {'sí' if r2['cavitacion'] else 'no'}. Trátela como posible y repita con más tramos.")
+        elif not r["cavitacion"] and min(minimo, minimo2) - h_vapor <= dif_min:
+            borde = True
+            notas.append(f"La carga mínima ({min(minimo, minimo2):.2f} m) queda a menos del error de la malla ({dif_min:.2f} m) de la de vapor "
+                         f"({h_vapor:.2f} m): no se puede descartar la cavitación.")
         if dif > _TOL_MALLA:
             borde = True
             notas.append(f"El pico cambia {dif * 100:.1f} % al duplicar los tramos: la discretización no es suficiente, use más tramos.")
