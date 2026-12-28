@@ -10,11 +10,11 @@ API: **StructAI API v1.17.0**. El contrato completo, legible por máquina, está
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 242 |
-| Con esquema de salida declarado | 209 |
+| Endpoints (sin contar la copia en `/v1`) | 243 |
+| Con esquema de salida declarado | 210 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
-| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
+| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 10 |
 | Máximo permitido con valor libre (trinquete, solo baja) | 9 |
 
 Un endpoint sin esquema de salida obliga a leer el código para saber qué devuelve, y un cambio en el motor puede
@@ -25,7 +25,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Grupo | Endpoints | Con salida tipada |
 |---|---:|---:|
-| APU | 5 | 3 |
+| APU | 6 | 4 |
 | Acero formado en frío | 9 | 9 |
 | Admin | 2 | 0 |
 | Análisis estructural | 10 | 9 |
@@ -73,6 +73,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/apu/calculate-batch` | — | — | Apu Calculate Batch |
 | POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose · valor libre | Apu Calculate Dinamico |
 | GET | `/apu/list` | — | APUItem[] | Apu List |
+| POST | `/apu/losa-aligerada` | APULosaAligeradaRequest | APULosaAligerada · valor libre | Apu Losa Aligerada |
 | GET | `/apu/plantilla` | — | — | Apu Plantilla |
 
 ## Acero formado en frío
