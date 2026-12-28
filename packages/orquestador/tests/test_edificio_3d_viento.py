@@ -69,8 +69,9 @@ def test_losa_de_concreto_con_viento_de_region_5_no_cambia_la_cubierta(con_y_sin
 
 
 def test_levantamiento_extremo_sube_el_momento_negativo_de_la_cubierta(con_y_sin):
+    """100 m/s: con la losa como triángulo (#1588) la gravedad en la cara sube 18 % y a 80 m/s todavía gobierna."""
     sin, _ = con_y_sin
-    fuerte = de.disenar_edificio(proyecto(viento=de.VientoB6(v_m_s=80.0, exposicion="D")))
+    fuerte = de.disenar_edificio(proyecto(viento=de.VientoB6(v_m_s=100.0, exposicion="D")))
     assert fuerte.vigas[-1]["demanda"]["M_neg_apoyo"] > sin.vigas[-1]["demanda"]["M_neg_apoyo"]
 
 

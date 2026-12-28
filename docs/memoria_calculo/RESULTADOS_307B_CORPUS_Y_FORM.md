@@ -68,6 +68,7 @@ Solo comparan dos versiones del motor; no son costos de obra. Las causas no se m
 
 ## Qué no prueba
 
+- **Calculado antes de #1588**, con la losa a las vigas como uniforme de igual total: el momento de gravedad de las vigas quedó corto (8 % en la mediana del máximo). No se ha repetido.
 - Corpus sintético sin ponderar, distribuciones supuestas, β por elemento y no del edificio como sistema; solo carga gravitacional.
 - **Los demás experimentos con el corpus viejo no se repitieron** (subrogados, viento, cimentación): ver [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
 

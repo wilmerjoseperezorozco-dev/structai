@@ -2535,6 +2535,24 @@
    "regla": null,
    "nota": "H-F3b-3 repetida. La ventaja venía de secciones sobredimensionadas del optimizador anterior."
   },
+ {
+   "id": "DVT-EDIFICIO-FEMA451-1588",
+   "titulo": "El motor 3D reproduce las nueve etapas del edificio de 12 pisos de FEMA 451 (cap. 6) dentro de tolerancias fijadas antes de calcular",
+   "ciclo": "DVT",
+   "dominio": "estructuras",
+   "issue": 1588,
+   "fuentes": [
+    "docs/validacion_edificio/RESULTADOS_EDIFICIO_FEMA451.md",
+    "docs/validacion_edificio/PREREGISTRO_EDIFICIO_FEMA451.md",
+    "scripts/validacion/edificio_fema451.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Seis de nueve etapas completas. Fallan la carga de la losa en vigas (−67 y −38 %, defecto corregido), una deriva de 12 (−10,5 %) y la separación por Ash (−3,6 %, lado seguro)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Un solo edificio y de otra norma. El defecto de la losa se corrigió en #1589; el veredicto es el de la primera corrida."
+  },
   {
    "id": "RVI-FZ1-1507",
    "titulo": "Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx",
