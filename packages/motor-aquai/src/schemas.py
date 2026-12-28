@@ -335,6 +335,10 @@ class HidrologiaResponse(BaseModel):
     estado_idf: Literal["NO_DIMENSIONABLE", "FUENTE_DECLARADA"] = Field(
         description="NO_DIMENSIONABLE: curva ilustrativa sin fuente verificable; el caudal no sirve para diseñar. "
                     "FUENTE_DECLARADA: curva de estación con procedencia completa, declarada por el usuario (#1198)")
+    estado_diseno: Literal["NO_APTO", "INCOMPLETO", "APTO_CONDICIONADO"] = Field(
+        description="Si el caudal sirve para diseñar (#1613). NO_APTO: curva ilustrativa, área fuera del método racional o período de retorno bajo "
+                    "el mínimo. INCOMPLETO: falta tipo_tramo. APTO_CONDICIONADO: pasa esas reglas, sujeto a comprobar la curva declarada")
+    razones_estado_diseno: list[str] = Field(description="Por qué el caudal quedó en ese estado")
     fuente_idf: str = Field(description="Procedencia de la curva usada")
     advertencias: list[str] = Field(description="Todas las que el diseñador debe leer antes de usar el caudal")
     caudal_diseno_m3s: float        = Field(description="Caudal de diseño Q (m³/s) — Método Racional")

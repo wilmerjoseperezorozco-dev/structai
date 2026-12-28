@@ -101,7 +101,8 @@
   {"anio_censo": 2018, "anio_diseno": 2050, "nivel_complejidad": "medio", "poblacion_censal": 5000, "tasa_crecimiento": null}
 ],
 "/aquai/reporte/memoria": [
-  {"ingeniero": {"nombre": "<img src=\"http://127.0.0.1:9/x.png\"/> Soledad & cía"}, "meta": {"municipio": "<img src=\"http://127.0.0.1:9/x.png\"/> Soledad & cía"}, "modulos": {"caudales": {"altura_msnm": 50, "poblacion_diseno": 13784}}}
+  {"ingeniero": {"nombre": "<img src=\"http://127.0.0.1:9/x.png\"/> Soledad & cía"}, "meta": {"municipio": "<img src=\"http://127.0.0.1:9/x.png\"/> Soledad & cía"}, "modulos": {"caudales": {"altura_msnm": 50, "poblacion_diseno": 13784}}},
+  {"modulos": {"tarifas": {"clima": "calido", "costo_medio_administracion_cma": 6000.0, "costo_medio_inversion_cmi": 800.0, "costo_medio_operacion_cmo": 700.0, "tipo_prestador": "pequeno"}}}
 ],
 "/aquai/saneamiento/lagunas": [
   {"alta_turbulencia_atmosferica": false, "area_disponible_m2": null, "borde_libre_m": 0.4, "caudal_medio_m3_dia": 1000.0, "coliformes_afluente_nmp_100ml": 10000000.0, "coliformes_objetivo_nmp_100ml": 1000.0, "cuerpo_receptor": "rio", "dbo5_afluente_mg_l": 300.0, "incluir_anaerobia": true, "poblacion_equivalente": 5000, "profundidad_anaerobia_m": 3.0, "profundidad_facultativa_m": 1.5, "profundidad_maduracion_m": 1.0, "tasa_acumulacion_lodos_m3_hab_ano": 0.04, "temperatura_agua_c": 25.0}
@@ -116,10 +117,12 @@
   {"caudal_acueducto_ls": 50.0, "dbo5_cruda_mg_l": 250.0, "factor_retorno": 0.8, "poblacion_diseno": 5000, "profundidad_laguna_m": 2.0, "tecnologia": "laguna_facultativa", "temperatura_agua_c": 25.0, "tipo_cuerpo_receptor": "rio"}
 ],
 "/aquai/sui/reporte": [
-  {"departamento": "Prueba", "irca_promedio": 2.0, "muestras_no_conformes": 0, "muestras_tomadas": 10, "municipio": "Prueba", "nit_prestador": "900000000-1", "periodo": "2026-01", "recaudo_total_cop": 5000000.0, "servicio": "acueducto", "suscriptores_por_estrato": {"3": 100}, "suscriptores_totales": 100, "tarifa_cargo_consumo_basico_estrato3": 2000.0, "tarifa_cargo_fijo_estrato3": 8000.0, "volumen_facturado_m3": 1500.0, "volumen_producido_m3": 2000.0}
+  {"departamento": "Prueba", "irca_promedio": 2.0, "muestras_no_conformes": 0, "muestras_tomadas": 10, "municipio": "Prueba", "nit_prestador": "900000000-1", "periodo": "2026-01", "recaudo_total_cop": 5000000.0, "servicio": "acueducto", "suscriptores_por_estrato": {"3": 100}, "suscriptores_totales": 100, "tarifa_cargo_consumo_basico_estrato3": 2000.0, "tarifa_cargo_fijo_estrato3": 8000.0, "volumen_facturado_m3": 1500.0, "volumen_producido_m3": 2000.0},
+  {"departamento": "Prueba", "irca_promedio": 2.0, "muestras_tomadas": 10, "municipio": "Prueba", "nit_prestador": "900000000-1", "periodo": "2026-01", "recaudo_total_cop": 5000000.0, "servicio": "acueducto", "suscriptores_por_estrato": {"3": 100}, "suscriptores_totales": 100, "tarifa_cargo_consumo_basico_estrato3": 2000.0, "tarifa_cargo_fijo_estrato3": 8000.0, "volumen_facturado_m3": 1500.0, "volumen_producido_m3": 2000.0}
 ],
 "/aquai/tarifas/calcular": [
-  {"clima": "calido", "costo_medio_administracion_cma": 6000.0, "costo_medio_inversion_cmi": 800.0, "costo_medio_operacion_cmo": 700.0, "tipo_prestador": "pequeno"}
+  {"clima": "calido", "costo_medio_administracion_cma": 6000.0, "costo_medio_inversion_cmi": 800.0, "costo_medio_operacion_cmo": 700.0, "tipo_prestador": "pequeno"},
+  {"altitud_msnm": 100.0, "base_costos": "m3_producido", "clima": "calido", "costo_medio_administracion_cma": 6000.0, "costo_medio_inversion_cmi": 800.0, "costo_medio_operacion_cmo": 700.0, "costo_medio_tasas_cmt": 50.0, "factor_perdidas": 0.2, "factores_municipales": {"acuerdo": "Acuerdo 1 de 2026", "aporte_comercial": 0.5, "aporte_estrato_5": 0.5, "aporte_estrato_6": 0.6, "aporte_industrial": 0.3, "subsidio_estrato_1": 0.5, "subsidio_estrato_2": 0.3, "subsidio_estrato_3": 0.1, "vigencia": "2026-2030"}, "tipo_prestador": "pequeno"}
 ],
 "/aquai/verificar/res0330": [
   {"desnivel_caida_m": 1.0, "diametro_entrada_mm": 300.0, "reduccion_pico_suds_pct": 30.0, "suds_viable": true}

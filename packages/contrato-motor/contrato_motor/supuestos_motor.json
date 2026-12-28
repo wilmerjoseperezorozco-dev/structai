@@ -79,6 +79,30 @@
     "texto": "una tasa de crecimiento de referencia según el nivel de complejidad (entre 2,5 % y 4 % anual); no es la del municipio"
    }
   },
+  "/aquai/sui/reporte": {
+   "irca_promedio": {
+    "nombre": "IRCA promedio",
+    "tipo": "no_revisa",
+    "texto": "el riesgo de calidad del agua (IRCA)"
+   },
+   "muestras_no_conformes": {
+    "nombre": "Muestras no conformes",
+    "tipo": "no_revisa",
+    "texto": "el porcentaje de muestras conformes"
+   },
+   "muestras_tomadas": {
+    "nombre": "Muestras tomadas",
+    "tipo": "no_revisa",
+    "texto": "el porcentaje de muestras conformes"
+   }
+  },
+  "/aquai/tarifas/calcular": {
+   "altitud_msnm": {
+    "nombre": "Altitud del municipio",
+    "tipo": "no_revisa",
+    "texto": "el rango de consumo elegido contra la altitud promedio del municipio"
+   }
+  },
   "/aquai/saneamiento/lagunas": {
    "periodo_min_remocion_lodos_anos": {
     "nombre": "Período mínimo de remoción de lodos",
