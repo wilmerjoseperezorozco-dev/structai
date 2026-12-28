@@ -77,7 +77,7 @@
    "s_extremos": 400.0,
    "s_centro": 400.0,
    "lo": 0.0,
-   "p_max": 1881.0,
+   "p_max": 1888.0,
    "verificaciones": [
     {
      "nombre": "Carga axial y flexión biaxial",
@@ -85,7 +85,7 @@
      "capacidad": 1.0,
      "unidad": "",
      "norma": "C.10.3",
-     "u": 0.968
+     "u": 0.971
     },
     {
      "nombre": "Cortante",
@@ -97,7 +97,7 @@
     }
    ],
    "comprobadas": 5,
-   "u": 0.968
+   "u": 0.971
   },
   {
    "piso": 2,
@@ -111,15 +111,15 @@
    "s_extremos": 450.0,
    "s_centro": 450.0,
    "lo": 0.0,
-   "p_max": 1498.0,
+   "p_max": 1504.0,
    "verificaciones": [
     {
      "nombre": "Carga axial y flexión biaxial",
-     "demanda": 0.9,
+     "demanda": 0.92,
      "capacidad": 1.0,
      "unidad": "",
      "norma": "C.10.3",
-     "u": 0.904
+     "u": 0.923
     },
     {
      "nombre": "Cortante",
@@ -131,7 +131,7 @@
     }
    ],
    "comprobadas": 5,
-   "u": 0.904
+   "u": 0.923
   },
   {
    "piso": 3,
@@ -145,15 +145,15 @@
    "s_extremos": 450.0,
    "s_centro": 450.0,
    "lo": 0.0,
-   "p_max": 1121.0,
+   "p_max": 1127.0,
    "verificaciones": [
     {
      "nombre": "Carga axial y flexión biaxial",
-     "demanda": 0.94,
+     "demanda": 0.96,
      "capacidad": 1.0,
      "unidad": "",
      "norma": "C.10.3",
-     "u": 0.943
+     "u": 0.961
     },
     {
      "nombre": "Cortante",
@@ -165,7 +165,7 @@
     }
    ],
    "comprobadas": 5,
-   "u": 0.943
+   "u": 0.961
   },
   {
    "piso": 4,
@@ -179,15 +179,15 @@
    "s_extremos": 450.0,
    "s_centro": 450.0,
    "lo": 0.0,
-   "p_max": 749.0,
+   "p_max": 753.0,
    "verificaciones": [
     {
      "nombre": "Carga axial y flexión biaxial",
-     "demanda": 0.88,
+     "demanda": 0.91,
      "capacidad": 1.0,
      "unidad": "",
      "norma": "C.10.3",
-     "u": 0.878
+     "u": 0.906
     },
     {
      "nombre": "Cortante",
@@ -199,7 +199,7 @@
     }
    ],
    "comprobadas": 5,
-   "u": 0.878
+   "u": 0.906
   },
   {
    "piso": 5,
@@ -213,27 +213,27 @@
    "s_extremos": 400.0,
    "s_centro": 400.0,
    "lo": 0.0,
-   "p_max": 383.0,
+   "p_max": 387.0,
    "verificaciones": [
     {
      "nombre": "Carga axial y flexión biaxial",
-     "demanda": 0.91,
+     "demanda": 0.97,
      "capacidad": 1.0,
      "unidad": "",
      "norma": "C.10.3",
-     "u": 0.912
+     "u": 0.974
     },
     {
      "nombre": "Cortante",
-     "demanda": 59.6,
+     "demanda": 66.9,
      "capacidad": 127.6,
      "unidad": "kN",
      "norma": "C.11.2.1.1 / C.11.4.7.2",
-     "u": 0.467
+     "u": 0.525
     }
    ],
    "comprobadas": 5,
-   "u": 0.912
+   "u": 0.974
   }
  ],
  "vigas": [
@@ -251,71 +251,71 @@
    "verificaciones": [
     {
      "nombre": "Flexión en el apoyo",
-     "demanda": 198.4,
+     "demanda": 217.3,
      "capacidad": 219.2,
      "unidad": "kN·m",
      "norma": "C.10.2 / C.9.3.2.1",
-     "u": 0.905
+     "u": 0.991
     },
     {
      "nombre": "Flexión en el vano",
-     "demanda": 150.5,
+     "demanda": 147.5,
      "capacidad": 178.5,
      "unidad": "kN·m",
      "norma": "C.10.2 / C.9.3.2.1",
-     "u": 0.843
+     "u": 0.826
     },
     {
      "nombre": "Cortante",
-     "demanda": 133.5,
+     "demanda": 139.8,
      "capacidad": 202.6,
      "unidad": "kN",
      "norma": "C.11.2.1.1 / C.11.4.7.2",
-     "u": 0.659
+     "u": 0.69
     }
    ],
    "comprobadas": 11,
-   "u": 0.905
+   "u": 0.991
   },
   {
    "nivel": 2,
    "cantidad": 17,
    "b": 350.0,
    "h": 500.0,
-   "superiores": 5,
-   "inferiores": 4,
-   "barra": "6",
+   "superiores": 4,
+   "inferiores": 3,
+   "barra": "7",
    "estribo": "3",
    "s_extremos": 200.0,
    "s_centro": 200.0,
    "verificaciones": [
     {
      "nombre": "Flexión en el apoyo",
-     "demanda": 213.4,
-     "capacidad": 219.2,
+     "demanda": 230.8,
+     "capacidad": 234.3,
      "unidad": "kN·m",
      "norma": "C.10.2 / C.9.3.2.1",
-     "u": 0.974
+     "u": 0.985
     },
     {
      "nombre": "Flexión en el vano",
-     "demanda": 164.6,
-     "capacidad": 178.5,
+     "demanda": 161.5,
+     "capacidad": 180.0,
      "unidad": "kN·m",
      "norma": "C.10.2 / C.9.3.2.1",
-     "u": 0.922
+     "u": 0.897
     },
     {
      "nombre": "Cortante",
-     "demanda": 137.5,
-     "capacidad": 202.6,
+     "demanda": 143.8,
+     "capacidad": 201.9,
      "unidad": "kN",
      "norma": "C.11.2.1.1 / C.11.4.7.2",
-     "u": 0.679
+     "u": 0.712
     }
    ],
    "comprobadas": 11,
-   "u": 0.974
+   "u": 0.985
   },
   {
    "nivel": 3,
@@ -331,31 +331,31 @@
    "verificaciones": [
     {
      "nombre": "Flexión en el apoyo",
-     "demanda": 196.5,
+     "demanda": 213.5,
      "capacidad": 219.2,
      "unidad": "kN·m",
      "norma": "C.10.2 / C.9.3.2.1",
-     "u": 0.896
+     "u": 0.974
     },
     {
      "nombre": "Flexión en el vano",
-     "demanda": 140.8,
+     "demanda": 137.8,
      "capacidad": 178.5,
      "unidad": "kN·m",
      "norma": "C.10.2 / C.9.3.2.1",
-     "u": 0.789
+     "u": 0.772
     },
     {
      "nombre": "Cortante",
-     "demanda": 131.4,
+     "demanda": 137.2,
      "capacidad": 202.6,
      "unidad": "kN",
      "norma": "C.11.2.1.1 / C.11.4.7.2",
-     "u": 0.649
+     "u": 0.677
     }
    ],
    "comprobadas": 11,
-   "u": 0.896
+   "u": 0.974
   },
   {
    "nivel": 4,
@@ -371,38 +371,38 @@
    "verificaciones": [
     {
      "nombre": "Flexión en el apoyo",
-     "demanda": 163.0,
+     "demanda": 180.2,
      "capacidad": 185.8,
      "unidad": "kN·m",
      "norma": "C.10.2 / C.9.3.2.1",
-     "u": 0.877
+     "u": 0.97
     },
     {
      "nombre": "Flexión en el vano",
-     "demanda": 95.7,
+     "demanda": 92.6,
      "capacidad": 96.3,
      "unidad": "kN·m",
      "norma": "C.10.2 / C.9.3.2.1",
-     "u": 0.994
+     "u": 0.962
     },
     {
      "nombre": "Cortante",
-     "demanda": 118.7,
+     "demanda": 124.2,
      "capacidad": 203.3,
      "unidad": "kN",
      "norma": "C.11.2.1.1 / C.11.4.7.2",
-     "u": 0.584
+     "u": 0.611
     }
    ],
    "comprobadas": 11,
-   "u": 0.994
+   "u": 0.97
   },
   {
    "nivel": 5,
    "cantidad": 17,
    "b": 350.0,
    "h": 500.0,
-   "superiores": 6,
+   "superiores": 7,
    "inferiores": 5,
    "barra": "4",
    "estribo": "3",
@@ -411,31 +411,31 @@
    "verificaciones": [
     {
      "nombre": "Flexión en el apoyo",
-     "demanda": 120.5,
-     "capacidad": 122.1,
+     "demanda": 140.7,
+     "capacidad": 141.4,
      "unidad": "kN·m",
      "norma": "C.10.2 / C.9.3.2.1",
-     "u": 0.987
+     "u": 0.995
     },
     {
      "nombre": "Flexión en el vano",
-     "demanda": 68.6,
+     "demanda": 93.8,
      "capacidad": 102.5,
      "unidad": "kN·m",
      "norma": "C.10.2 / C.9.3.2.1",
-     "u": 0.669
+     "u": 0.915
     },
     {
      "nombre": "Cortante",
-     "demanda": 112.2,
+     "demanda": 119.8,
      "capacidad": 204.0,
      "unidad": "kN",
      "norma": "C.11.2.1.1 / C.11.4.7.2",
-     "u": 0.55
+     "u": 0.587
     }
    ],
    "comprobadas": 11,
-   "u": 0.987
+   "u": 0.995
   }
  ],
  "sismo": {
@@ -559,7 +559,7 @@
  },
  "cantidades": {
   "concreto_m3": 115.2,
-  "acero_kg": 17615.0,
+  "acero_kg": 17923.0,
   "area_m2": 900.0
  }
 }

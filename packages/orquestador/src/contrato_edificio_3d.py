@@ -78,6 +78,9 @@ class SolicitudDisenoEdificio3D(_Entrada):
     divipola: Optional[str] = Field(None, pattern=r"^\d{5}$", description="Código DIVIPOLA del municipio; nunca coordenadas")
     divisiones_fragiles: bool = True
     perfil_diseno: Literal["confiabilidad_optima", "norma_estricta"] = "confiabilidad_optima"
+    losa: Optional[Literal["dos_direcciones", "una_x", "una_y"]] = Field(None, description=(
+        "Cómo lleva la losa la carga a las vigas. una_x: viguetas paralelas a x, que cargan las vigas en y; una_y: al revés. "
+        "Sin declararla se supone maciza en dos direcciones y se advierte"))
     viento: Optional[VientoIn] = Field(None, description="Sin viento, queda en NO VERIFICA")
 
     def proyecto(self) -> de.ProyectoEdificio3D:

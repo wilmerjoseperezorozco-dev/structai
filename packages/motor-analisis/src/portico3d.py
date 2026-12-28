@@ -113,6 +113,18 @@ class Caso3D:
     nodales: dict[int, tuple[float, float, float, float, float, float]] = field(default_factory=dict)
     maestros: dict[str, tuple[float, float, float]] = field(default_factory=dict)   # diafragma → (Fx, Fy, Mz)
     uniformes: dict[int, tuple[float, float, float]] = field(default_factory=dict)   # elemento → (wx, wy, wz) kN/m global
+    # elemento → ((wz pico kN/m, rampa a en m), ...): sube de 0 al pico en a, se mantiene y baja a 0 en los últimos a metros.
+    # a = L/2 es un triángulo y a = 0 una uniforme (#1588: carga de una losa en dos direcciones)
+    trapecios: dict[int, tuple[tuple[float, float], ...]] = field(default_factory=dict)
+
+
+def integrales_trapecio(x, L: float, a: float):
+    """(∫q, ∬q) de 0 a x para un trapecio simétrico de pico 1 y rampa a: cortante y momento que quita la carga."""
+    if a == 0.0:
+        return x, x**2 / 2
+    r = lambda t, n: np.maximum(t, 0.0) ** n  # noqa: E731
+    return ((r(x, 2) - r(x - a, 2) - r(x - (L - a), 2)) / (2 * a),
+            (r(x, 3) - r(x - a, 3) - r(x - (L - a), 3)) / (6 * a))
 
 
 @dataclass(frozen=True)
@@ -316,6 +328,19 @@ class Portico3D:
         f[2], f[4], f[8], f[10] = -qz * L / 2, qz * L**2 / 12, -qz * L / 2, -qz * L**2 / 12
         return f
 
+    def _f0_trapecio(self, e: Elemento3D, pico: float, a: float) -> np.ndarray:
+        """Empotramiento por un trapecio simétrico vertical: el de la uniforme de igual total, con los momentos por
+        (1 − 2r² + r³)/(1 − r), r = a/L. Triángulo (r = 1/2): 1,25, es decir 5·W·L/48 en vez de W·L/12."""
+        L = self.longitud(e)
+        if abs(self.nodos[e.i].z - self.nodos[e.j].z) > 1e-9:
+            raise ValueError("Las cargas trapezoidales solo se admiten en elementos horizontales")
+        if not (math.isfinite(pico) and math.isfinite(a) and 0.0 <= a <= L / 2 + 1e-9):
+            raise ValueError("Trapecio: pico finito y rampa entre 0 y L/2")
+        r = a / L
+        f = self._f0(e, (0.0, 0.0, pico * (1 - r)))
+        f[[4, 5, 10, 11]] *= (1 - 2 * r**2 + r**3) / (1 - r)
+        return f
+
     # ---- solución -------------------------------------------------------------
     def resolver(self, caso: Caso3D) -> Resultado3D:
         n = len(self.nodos)
@@ -329,6 +354,13 @@ class Portico3D:
             e = self.elementos[idx]
             f0 = self._f0(e, w)
             f0s[idx] = f0
+            F[self._gdl(e)] -= self._T(e).T @ f0
+        for idx, partes in caso.trapecios.items():
+            if not partes:
+                continue
+            e = self.elementos[idx]
+            f0 = sum(self._f0_trapecio(e, pico, a) for pico, a in partes)
+            f0s[idx] = f0s[idx] + f0 if idx in f0s else f0
             F[self._gdl(e)] -= self._T(e).T @ f0
         Fr = self._C.T @ F
         for nombre, (fx, fy, mz) in caso.maestros.items():
