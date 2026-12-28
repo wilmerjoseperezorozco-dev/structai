@@ -87,6 +87,7 @@
 ],
 "/aquai/hidraulica/manning": [
   {"caudal_diseno_ls": 20.0, "material": "PVC", "pendiente_m_m": 0.01, "pendiente_terreno_m_m": 0.01},
+  {"caudal_diseno_ls": 20.0, "diametro_interior_mm": 191.0, "diametro_nominal_mm": 200.0, "material": "PVC", "pendiente_m_m": 0.01, "referencia_diametro_interior": "Ficha del fabricante"},
   {"caudal_diseno_ls": 200.0, "material": "PVC", "pendiente_m_m": 0.3, "pendiente_terreno_m_m": 0.32}
 ],
 "/aquai/hidrologia": [
