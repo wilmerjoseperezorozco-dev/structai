@@ -46,8 +46,12 @@ ANIOS_HASTA_HISTORICO = 2                 # más viejo que esto frente a la carg
 # (2026, MinEnergia/CREG via prensa): ACPM Barranquilla ~$10.951 (ene) a
 # ~$11.291 (nov); gasolina corriente ~$16.126 (ene). Revisar cada ano.
 PISO_COMBUSTIBLE_COP_GL = 8_000.0
+# Precio de referencia publicado para diciembre de 2026 (MinEnergia, sin cambio frente a noviembre; Circular CREG 381 de
+# 2026). Sin el, el chat decia que el dato guardado no servia y no daba ninguno. Lleva su fecha: revisar cada mes.
+REFERENCIA_ACPM = "$11.291/gl en Barranquilla, precio de referencia de diciembre de 2026"
+_RE_ACPM = re.compile(r"\b(a\.?\s?c\.?\s?p\.?\s?m\.?|di[eé]sel)(?!\w)", re.IGNORECASE)
 
-_RE_COMBUSTIBLE = re.compile(r"\b(a\.?\s?c\.?\s?p\.?\s?m\.?|d[ií]esel|gasolina)\b", re.IGNORECASE)
+_RE_COMBUSTIBLE = re.compile(r"\b(a\.?\s?c\.?\s?p\.?\s?m\.?|di[eé]sel|gasolina)\b", re.IGNORECASE)
 _RE_UNIDAD_GALON = re.compile(r"^(gl|gal|galon|galón|galones)\.?$", re.IGNORECASE)
 
 
@@ -80,8 +84,9 @@ def advertencia_plausibilidad(nombre: str, unidad: Optional[str], precio: Option
     if precio is None or not unidad or not _RE_UNIDAD_GALON.match(unidad.strip()):
         return None
     if _RE_COMBUSTIBLE.search(nombre) and precio < PISO_COMBUSTIBLE_COP_GL:
+        referencia = f". Usar en su lugar: {REFERENCIA_ACPM}; cambia por ciudad y estacion" if _RE_ACPM.search(nombre) else ""
         return (f"precio de combustible por debajo de ${PISO_COMBUSTIBLE_COP_GL:,.0f}/gl, claramente "
-                "desactualizado; NO usarlo. El precio vigente lo publican MinEnergia y la CREG")
+                f"desactualizado; NO usarlo. El precio vigente lo publican MinEnergia y la CREG{referencia}")
     return None
 
 

@@ -1,5 +1,6 @@
 import { abrirChat, expect, iniciarSesionFalsa, preguntar, test } from "./soporte";
 import * as fx from "./fixtures";
+import { textoHablado } from "../src/lib/texto-hablado";
 import { SUPABASE_FALSO } from "./constantes";
 
 /**
@@ -113,6 +114,19 @@ test.describe("con sesión", () => {
     await expect(page.getByText("❌ El servicio de consulta no está disponible")).toBeVisible();
     await expect(page.locator(".animate-spin")).toHaveCount(0);
     await expect(page.getByRole("textbox")).toBeEnabled();
+  });
+
+  test("Los productos no se borran como cursiva y el número va en la línea de su texto", async ({ page, backend }) => {
+    backend.consultar(() => ({ json: fx.productosYLista }));
+    await abrirChat(page);
+    await preguntar(page, "Período de un pórtico de 5 pisos");
+
+    await expect(page.getByText("Ta = 0.1×N, donde N es el número de pisos: Ta = 0.1×5 = 0.5 s y no pasa de Cu×Ta.")).toBeVisible();
+    await expect(page.locator("em")).toHaveText(["revísala"]);
+    await expect(page.locator("code")).toHaveText("a*b");
+    // Con el marcador por dentro, un <p> en el <li> dejaba «1.» solo en su línea.
+    expect(await page.locator("ol").first().evaluate((e) => getComputedStyle(e).listStylePosition)).toBe("outside");
+    expect(textoHablado("Ta = 0.1*5 y Cu * Ta, **ojo**")).toBe("Ta = 0.1 por 5 y Cu por Ta, ojo");
   });
 
   test("Un link javascript: de la respuesta no se convierte en enlace", async ({ page, backend }) => {
