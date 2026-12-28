@@ -8838,6 +8838,69 @@
     "title": "CvEscalon",
     "type": "object"
    },
+   "DatosDeflexion": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_entrepiso_m": {
+      "description": "De losa a losa; da la rigidez de las columnas",
+      "maximum": 12.0,
+      "minimum": 2.0,
+      "title": "Altura Entrepiso M",
+      "type": "number"
+     },
+     "columnas_siguen_arriba": {
+      "description": "False en la cubierta: solo frena la columna de abajo",
+      "title": "Columnas Siguen Arriba",
+      "type": "boolean"
+     },
+     "elementos_apoyados": {
+      "description": "Tabiques, enchapes o vidrios ligados a la losa",
+      "enum": [
+       "ninguno",
+       "no_fragiles",
+       "fragiles"
+      ],
+      "title": "Elementos Apoyados",
+      "type": "string"
+     },
+     "fraccion_viva_permanente": {
+      "description": "Parte de la viva que siempre está: la decide el ingeniero",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Fraccion Viva Permanente",
+      "type": "number"
+     },
+     "meses_hasta_colocarlos": {
+      "description": "Desde el descimbrado; 0 si no hay o no se sabe",
+      "enum": [
+       0,
+       3,
+       6,
+       12
+      ],
+      "title": "Meses Hasta Colocarlos",
+      "type": "integer"
+     },
+     "uso": {
+      "enum": [
+       "cubierta",
+       "entrepiso"
+      ],
+      "title": "Uso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "fraccion_viva_permanente",
+     "altura_entrepiso_m",
+     "columnas_siguen_arriba",
+     "uso",
+     "elementos_apoyados",
+     "meses_hasta_colocarlos"
+    ],
+    "title": "DatosDeflexion",
+    "type": "object"
+   },
    "DatosProyecto": {
     "additionalProperties": false,
     "properties": {
@@ -9009,6 +9072,106 @@
      "deflexion_permitida"
     ],
     "title": "DeflexionEvaluada",
+    "type": "object"
+   },
+   "DeflexionPanel": {
+    "additionalProperties": false,
+    "properties": {
+     "comprobaciones": {
+      "items": {
+       "$ref": "#/components/schemas/Comprobacion"
+      },
+      "title": "Comprobaciones",
+      "type": "array"
+     },
+     "diferida_mm": {
+      "description": "Flujo plástico y retracción, a 5 años o más",
+      "title": "Diferida Mm",
+      "type": "number"
+     },
+     "inmediata_muerta_mm": {
+      "description": "En el centro del panel",
+      "title": "Inmediata Muerta Mm",
+      "type": "number"
+     },
+     "inmediata_viva_mm": {
+      "title": "Inmediata Viva Mm",
+      "type": "number"
+     },
+     "luz_comparada_m": {
+      "description": "La luz menor del panel, entre ejes: criterio propio, del lado seguro",
+      "title": "Luz Comparada M",
+      "type": "number"
+     },
+     "panel_x": {
+      "title": "Panel X",
+      "type": "integer"
+     },
+     "panel_y": {
+      "title": "Panel Y",
+      "type": "integer"
+     },
+     "razon_inercia_minima": {
+      "description": "Menor Ie/Ig de los pórticos del panel con D + L; 1 = sin fisurar",
+      "title": "Razon Inercia Minima",
+      "type": "number"
+     },
+     "total_mm": {
+      "description": "Muerta + viva + diferida",
+      "title": "Total Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "panel_x",
+     "panel_y",
+     "luz_comparada_m",
+     "inmediata_muerta_mm",
+     "inmediata_viva_mm",
+     "diferida_mm",
+     "total_mm",
+     "razon_inercia_minima",
+     "comprobaciones"
+    ],
+    "title": "DeflexionPanel",
+    "type": "object"
+   },
+   "DeflexionPlacaPlana": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "cumple_con_fisuracion_temprana": {
+      "description": "El mismo cálculo con 2/3 del momento de fisuración (ACI 318-19): no es de la NSR-10, solo advierte",
+      "title": "Cumple Con Fisuracion Temprana",
+      "type": "boolean"
+     },
+     "panel_critico_x": {
+      "title": "Panel Critico X",
+      "type": "integer"
+     },
+     "panel_critico_y": {
+      "title": "Panel Critico Y",
+      "type": "integer"
+     },
+     "paneles": {
+      "items": {
+       "$ref": "#/components/schemas/DeflexionPanel"
+      },
+      "title": "Paneles",
+      "type": "array"
+     }
+    },
+    "required": [
+     "cumple",
+     "cumple_con_fisuracion_temprana",
+     "panel_critico_x",
+     "panel_critico_y",
+     "paneles"
+    ],
+    "title": "DeflexionPlacaPlana",
     "type": "object"
    },
    "DeformRequest": {
@@ -46234,6 +46397,17 @@
       "title": "Columna C2 Mm",
       "type": "number"
      },
+     "deflexiones": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DatosDeflexion"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Datos para calcular la flecha (C.9.5.3.4). Sin ellos, con un espesor bajo la tabla C.9.5(c) la flecha queda pendiente y la losa no sale factible"
+     },
      "espesor_mm": {
       "anyOf": [
        {
@@ -58539,6 +58713,17 @@
       "title": "Carga Viva Kn M2",
       "type": "number"
      },
+     "deflexiones": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DeflexionPlacaPlana"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Presente si se dieron los datos de `deflexiones` y hay armado"
+     },
      "direccion_capa_exterior": {
       "enum": [
        "X",
@@ -58557,11 +58742,13 @@
      },
      "estado_deflexion": {
       "default": "no_evaluado",
-      "description": "cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; pendiente = C.9.5 exige calcular deflexiones y el motor no lo hace todavía (#292)",
+      "description": "cumple_por_espesor_minimo = espesor ≥ tabla C.9.5(c); cumple/no_cumple_calculada = espesor menor y flecha calculada (C.9.5.3.4); pendiente = hay que calcularla y faltan los datos de `deflexiones` (#713)",
       "enum": [
        "cumple_por_espesor_minimo",
        "pendiente",
-       "no_evaluado"
+       "no_evaluado",
+       "cumple_calculada",
+       "no_cumple_calculada"
       ],
       "title": "Estado Deflexion",
       "type": "string"
