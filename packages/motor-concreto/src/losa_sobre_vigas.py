@@ -304,5 +304,5 @@ def losa_sobre_vigas(s: SolicitudLosaSobreVigas) -> ResultadoLosaSobreVigas:
                    "αf con la viga rectangular, sin el ala de la losa (conservador).",
                    "Reticular: el espesor mínimo se compara con el macizo de igual inercia bruta (HIPÓTESIS conservadora; C.9.5.3.3 no "
                    "dice cómo tratar los nervios).",
-                   "No cubre losa sobre columnas sin vigas, voladizos, aberturas ni cargas concentradas.", lc.FIRMA],
+                   "No cubre losa sobre columnas sin vigas, voladizos ni cargas concentradas. Con aberturas, use /concreto/losa-placa.", lc.FIRMA],
         en_borde_dominio=bool(motivos), advertencias=avisos + motivos)

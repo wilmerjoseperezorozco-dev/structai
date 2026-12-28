@@ -46,6 +46,9 @@ from motor_concreto.losa_nervada import ResultadoLosaNervada, SolicitudLosaNerva
 from motor_concreto.losa_sobre_vigas import ResultadoLosaSobreVigas, SolicitudLosaSobreVigas, losa_sobre_vigas  # noqa: E402
 from motor_concreto.clasificacion_losa import ResultadoClasificacionLosa, SolicitudClasificacionLosa, clasificar_losa  # noqa: E402
 from motor_concreto.flecha_losa import ResultadoFlechaLosa, SolicitudFlechaLosa, flecha_losa  # noqa: E402
+from motor_concreto.losa_placa import (  # noqa: E402
+    ResultadoAberturaRapida, ResultadoLosaPlaca, SolicitudAberturaRapida, SolicitudLosaPlaca, abertura_rapida, losa_placa,
+)
 from motor_concreto.losa_colaborante import ResultadoLosaColaborante, SolicitudLosaColaborante, losa_colaborante  # noqa: E402
 from motor_concreto.embebidos import ResultadoEmbebidos, SolicitudEmbebidos, revisar_embebidos  # noqa: E402
 from motor_concreto.contrato_muro import ResultadoMuro, SolicitudMuro, muro_contrato  # noqa: E402
@@ -267,6 +270,26 @@ def endpoint_losa_clasificacion(request: Request, req: SolicitudClasificacionLos
 def endpoint_losa_flecha(request: Request, req: SolicitudFlechaLosa, user: AuthenticatedUser = Depends(get_current_user)):
     try:
         return flecha_losa(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/losa-abertura", response_model=ResultadoAberturaRapida,
+             summary="¿Se puede abrir este hueco en la losa sin un análisis especial? Regla rápida (NSR-10 C.13.4.2)")
+@limiter.limit("20/minute")
+def endpoint_losa_abertura(request: Request, req: SolicitudAberturaRapida, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return abertura_rapida(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/losa-placa", response_model=ResultadoLosaPlaca,
+             summary="Losa maciza con aberturas, sobre vigas, muros o columnas, por elementos finitos (NSR-10 C.13.4.1 y C.11.11.6)")
+@limiter.limit("10/minute")
+def endpoint_losa_placa(request: Request, req: SolicitudLosaPlaca, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return losa_placa(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
 

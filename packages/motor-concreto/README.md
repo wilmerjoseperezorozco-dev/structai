@@ -12,7 +12,7 @@ Verificación determinista de elementos de concreto reforzado (vigas, columnas, 
 | Normas y métodos | NSR-10 Título C; NSR-10 Título H |
 | Endpoints | 22 (19 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 739 funciones en 86 archivos |
+| Pruebas del paquete | 754 funciones en 87 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

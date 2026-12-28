@@ -18,7 +18,7 @@ from routers.concreto import router  # noqa: E402
 
 CASOS = json.loads((Path(__file__).parent / "datos" / "solicitudes_validas.json").read_text(encoding="utf8"))
 RUTAS = ["/concreto/losa-nervada", "/concreto/losa-sobre-vigas", "/concreto/losa-colaborante", "/concreto/embebidos",
-         "/concreto/losa-clasificacion", "/concreto/losa-flecha"]
+         "/concreto/losa-clasificacion", "/concreto/losa-flecha", "/concreto/losa-placa", "/concreto/losa-abertura"]
 
 
 @pytest.fixture(scope="module")
@@ -36,7 +36,7 @@ def test_casos_validos_cumplen(cliente, ruta):
         assert r.status_code == 200, r.text
         v = r.json()["valor"]
         if ruta != "/concreto/losa-clasificacion":            # esa clasifica; no aprueba ni rechaza
-            assert v.get("factible", v.get("cumple")) is True, v
+            assert next(v[k] for k in ("factible", "cumple", "factible_resistencia", "permitida_sin_analisis") if k in v) is True, v
         assert r.json()["referencia_normativa"].startswith("NSR-10")
 
 
