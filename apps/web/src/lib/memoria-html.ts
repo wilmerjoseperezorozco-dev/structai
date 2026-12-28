@@ -1,6 +1,6 @@
 import { escaparHtml } from "@/lib/escapar-html";
 import { cantidadesCompletas, type Diseno, type LineaMemoria } from "@/lib/edificio-api";
-import { fraseDe, supuestosDe } from "@/lib/supuestos";
+import { filasDeSupuestos } from "@/lib/supuestos";
 
 /** Memoria de cálculo del motor como documento para imprimir o guardar en PDF (#210). Todo el texto se escapa: el nombre del
  * proyecto lo escribe el usuario. */
@@ -17,7 +17,7 @@ const lineas = (ls: LineaMemoria[]) =>
 const lista = (xs: string[]) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
 
 export function memoriaHtml(nombre: string, lugar: string, d: Diseno, imagen: string | null): string {
-  const supuestos = supuestosDe(d).lista.map((s) => `${s.nombre}: ${fraseDe(s)}`);
+  const supuestos = filasDeSupuestos(d).map((s) => `${s.etiqueta}: ${s.valor.replace(/^Sin dato: /, "")}`);
   const { memoria: m, cantidades: q, deriva, cumple, fallas } = d.valor;
   const diseno = m.diseno.map((e) => `
     <h3>${esc(e.grupo)}: ${esc(e.seccion)}, ${e.cantidad} ${e.cantidad === 1 ? "elemento" : "elementos"}</h3>

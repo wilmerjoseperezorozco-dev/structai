@@ -151,3 +151,61 @@ test("PTAP: el Qmd no trae un número de muestra, se trae del módulo de caudale
   await campo.fill("30");
   await expect(page.getByText(/cambió después de traer/)).toHaveCount(0);
 });
+
+test("no calcula con un valor traído de un módulo que cambió, salvo que se fije a propósito (#1612)", async ({ page, backend }) => {
+  await iniciarSesionFalsa(page);
+  const guardados: { notas: { origenes: Record<string, { valor: string; fijado?: string; entradas: { poblacion_diseno: number } }> } }[] = [];
+  const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+  await page.route("**/rest/v1/aquai_proyectos**", (r) => {
+    if (r.request().method() === "POST") guardados.push(r.request().postDataJSON());
+    return r.fulfill({ status: r.request().method() === "OPTIONS" ? 204 : 201, headers: cors, json: [] });
+  });
+  backend.ruta("POST /aquai/caudales", () => ({ json: { Qp_ls: 25.52, Qmd_ls: 33.18, Qmh_ls: 53.09 } })); // siempre el mismo número
+  backend.ruta("POST /aquai/saneamiento/ptap", () => ({ json: { caudal_diseno_ls: 33.18 } }));
+  await page.goto("/aquai");
+  const modulo = (nombre: string) => page.getByRole("button", { name: nombre, exact: true }).click();
+  const calcular = () => page.getByRole("button", { name: "Calcular", exact: true }).click();
+  const envios = () => backend.peticiones.filter((p) => p.ruta === "/aquai/saneamiento/ptap").length;
+  const alerta = page.getByRole("alert").filter({ hasText: "Tráelo otra vez o elige seguir" });
+  await page.getByRole("button", { name: "Ver todos" }).click();
+  await modulo("2. Caudales");
+  await calcular();
+  await expect(page.getByText("Resultado — 2. Caudales")).toBeVisible();
+  await modulo("8. PTAP");
+  await page.getByRole("button", { name: /^Traer 33,18/ }).click();
+
+  // Cambian los datos de origen y no se recalcula.
+  await modulo("2. Caudales");
+  await page.getByLabel("Población de diseño").fill("20000");
+  await modulo("8. PTAP");
+  await calcular();
+  await expect(alerta).toContainText("«2. Caudales», que cambió");
+  expect(envios()).toBe(0);
+
+  // Se recalcula y da el mismo número: sigue siendo de otros datos.
+  await modulo("2. Caudales");
+  await calcular();
+  await expect(page.getByText("Resultado — 2. Caudales")).toBeVisible();
+  await modulo("8. PTAP");
+  await calcular();
+  await expect(alerta).toBeVisible();
+  expect(envios()).toBe(0);
+  await page.getByRole("button", { name: /^Traer 33,18/ }).click();
+  await calcular();
+  await expect(page.getByText("Resultado — 8. PTAP")).toBeVisible();
+  await page.getByRole("button", { name: "Guardar en Proyectos" }).click();
+  await expect.poll(() => guardados.length).toBe(1);
+  expect(Object.values(guardados[0].notas.origenes)[0]).toMatchObject({ valor: "33.18", entradas: { poblacion_diseno: 20000 } });
+
+  // Fijarlo es una decisión del usuario y queda escrita con su fecha.
+  await modulo("2. Caudales");
+  await page.getByLabel("Población de diseño").fill("30000");
+  await modulo("8. PTAP");
+  await page.getByRole("button", { name: "Seguir con 33,18 como dato fijo" }).click();
+  await expect(page.getByText(/33,18 quedó fijo/)).toBeVisible();
+  await calcular();
+  await expect(page.getByText("Resultado — 8. PTAP")).toBeVisible();
+  await page.getByRole("button", { name: "Guardar en Proyectos" }).click();
+  await expect.poll(() => guardados.length).toBe(2);
+  expect(Object.values(guardados[1].notas.origenes)[0]).toMatchObject({ valor: "33.18", fijado: expect.stringMatching(/^\d{4}-/), entradas: { poblacion_diseno: 20000 } });
+});

@@ -65,6 +65,8 @@ def resultados_con_contrato(r: ResultadoDeformacion, e: ElementoEstructural, cla
 
     if e.tipo_elemento == TipoElemento.COLUMNA:
         pcr = _finito(r.carga_critica_pandeo)
+        base.append("todas las cargas dadas actúan a la vez: las axiales se suman y los momentos también; para combinaciones "
+                    "alternativas, un cálculo por cada una")
         adv = list(adv_plantilla)
         if concreto:
             adv.append("En concreto la carga de pandeo elástica no reemplaza la verificación de columnas esbeltas de "

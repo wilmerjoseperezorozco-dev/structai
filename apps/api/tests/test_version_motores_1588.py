@@ -24,6 +24,17 @@ def test_el_grupo_incluye_los_paquetes_que_su_motor_importa():
         assert usados <= set(paquetes), (grupo, usados)
 
 
+def test_cada_calculo_dice_con_que_version_se_hizo():
+    """#1608: en la misma respuesta y legible desde el navegador; /health aparte puede contestarla otro despliegue."""
+    import json
+
+    from fastapi.testclient import TestClient
+    import main
+    r = TestClient(main.app).post("/vias/topografia/cierre", json={}, headers={"Origin": "http://localhost:3000"})
+    assert json.loads(r.headers["X-StructAI-Motores"]) == v.versiones()
+    assert "X-StructAI-Motores" in r.headers.get("access-control-expose-headers", "")
+
+
 def test_health_la_publica():
     from fastapi.testclient import TestClient
     import main

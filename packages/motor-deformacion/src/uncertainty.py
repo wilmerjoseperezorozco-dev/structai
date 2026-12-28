@@ -180,7 +180,7 @@ def propagar_pandeo(
     Pcr_det: float, esbeltez: float, regimen: str,
     E_mean: float, cov_E: float, fy_mean: float, cov_fy: float,
     A_mean: float, cov_dimension: float,
-    carga_aplicada_mean: float, cov_carga: float,
+    cargas: list[tuple[float, float, Optional[str]]],
     N: int = N_SIMULATIONS,
 ) -> ResultadoIncertidumbrePandeo:
     """
@@ -188,12 +188,21 @@ def propagar_pandeo(
     El régimen se decide en CADA muestra (#684) con λ_i = λ/d_i frente a λc_i = √(2π²E_i/fy_i): Euler σcr = π²E/λ² o
     parábola de Johnson. Con el régimen nominal para todas, cerca de la transición una muestra podía quedar por encima
     de su curva real. `regimen` es el nominal, solo se valida.
+    `cargas`: (axial en N, COV, grupo) de TODAS las acciones simultáneas (#1622); las de un mismo grupo comparten el factor.
     """
     rng = _rng()
     factor_dim = muestrear_normal(1.0, cov_dimension, N, rng)
     E_s = muestrear_normal(E_mean, cov_E, N, rng)
     fy_s = muestrear_normal(fy_mean, cov_fy, N, rng)
-    carga_s = muestrear_normal(carga_aplicada_mean, cov_carga, N, rng)
+    carga_s = np.zeros(N)
+    z_grupo: dict[str, np.ndarray] = {}
+    for media, cov, grupo in cargas:
+        if grupo:
+            if grupo not in z_grupo:
+                z_grupo[grupo] = rng.standard_normal(N)
+            carga_s += media * np.maximum(1.0 + cov * z_grupo[grupo], PISO_RELATIVO)
+        else:
+            carga_s += media * muestrear_normal(1.0, cov, N, rng)
     A_s = A_mean * factor_dim
 
     if regimen not in ("euler", "johnson"):

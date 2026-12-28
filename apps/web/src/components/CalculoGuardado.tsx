@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import ResultView from "@/components/aquai/ResultView";
+import SupuestosDelMotor from "@/components/SupuestosDelMotor";
 import VistaInforme from "@/components/VistaInforme";
 import type { Informe } from "@/lib/informe";
 import { formatearFechaColombia } from "@/lib/fecha";
 import { borrarGuardado, type Guardado } from "@/lib/guardados";
+import { SUPUESTOS_SIN_REGISTRO, supuestosDe } from "@/lib/supuestos";
 
 /** Un resultado guardado con una versión anterior del motor puede no tener lo que pide el dibujo: entonces se listan los campos. */
 function informeDe(c: Guardado): Informe | null {
@@ -49,6 +51,8 @@ export default function CalculoGuardado({ c, onBorrado }: { c: Guardado; onBorra
           {(c.version === "anterior" || c.version === "sin_registro") && (
             <p role="note" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">{AVISO[c.version]}</p>
           )}
+          <SupuestosDelMotor datos={c.resultados} nombres={c.nombres} />
+          {supuestosDe(c.resultados).estado === "sin_cabecera" && <p className="text-xs text-concrete-400">{SUPUESTOS_SIN_REGISTRO}</p>}
           {informe ? (
             <VistaInforme informe={informe} titulo={c.modulo} proyecto={c.nombre} datos={c.datos} />
           ) : (

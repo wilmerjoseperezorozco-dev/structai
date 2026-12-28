@@ -5020,6 +5020,7 @@
      },
      "descripcion": {
       "default": "",
+      "description": "Texto libre. En una columna, «momento» indica que la magnitud es un momento en N·m; las demás cargas son axiales de compresión simultáneas y se suman (#1622)",
       "title": "Descripcion",
       "type": "string"
      },

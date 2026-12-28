@@ -19,7 +19,7 @@ async function simular(page: import("@playwright/test").Page, tablas: Record<str
       return r.fulfill({ headers: cors, json: [{ id: "v1" }] });
     }
     if (req.method() === "POST") {
-      (tablas[tabla] ??= []).push({ id: "nuevo", created_at: "2026-12-23T12:00:00Z", ...(req.postDataJSON() as object) });
+      (tablas[tabla] ??= []).push({ id: `nuevo${tablas[tabla].length}`, created_at: "2026-12-23T12:00:00Z", ...(req.postDataJSON() as object) });
       return r.fulfill({ status: 201, headers: cors, json: [] });
     }
     return r.fulfill({ headers: cors, json: tablas[tabla] ?? [] });
@@ -62,11 +62,14 @@ test("una zapata guardada se abre con su dibujo y su memoria; una incompleta lis
   await expect(page.locator("#memoria-imprimir")).toHaveAttribute("srcdoc", /Capacidad admisible \(kPa\)/);
   await vieja.locator("summary").first().click();
   await expect(vieja.getByText("Datos con que se calculó")).toBeVisible();
+  await expect(vieja.getByText("no registra si el motor supuso")).toBeVisible();
 });
 
 test("avisa de un cálculo hecho con otra versión del motor, y guarda la versión de los nuevos", async ({ page, backend }) => {
   backend.ruta("GET /health", () => ({ json: { status: "ok", motores: { vias: "nueva", geopot: "g1", concreto: "c2" } } }));
-  backend.ruta("POST /vias/topografia/cierre", () => ({ json: { cumple: true, error_permitido_mm: 19 } }));
+  // La respuesta la dio otro despliegue que el que contesta /health: vale la suya (#1608).
+  let motores: Record<string, string> | undefined = { "X-StructAI-Motores": JSON.stringify({ vias: "la-que-calculo" }) };
+  backend.ruta("POST /vias/topografia/cierre", () => ({ json: { cumple: true, error_permitido_mm: 19 }, headers: motores }));
   const con = (id: string, nombre: string, modulo: string, version_motor?: string) => ({ ...fila(id, nombre, modulo, "2026-12-02T00:00:00Z"), notas: { modulo, version_motor } });
   const tablas: Record<string, unknown[]> = {
     vias_proyectos: [con("v1", "Vieja", "cierre_nivelacion", "vieja"), con("v2", "Al día", "cierre_nivelacion", "nueva"), con("v3", "Sin registro", "cierre_nivelacion")],
@@ -91,7 +94,63 @@ test("avisa de un cálculo hecho con otra versión del motor, y guarda la versi�
   await page.getByLabel("Nombre del proyecto").fill("Reciente");
   await page.getByRole("button", { name: "Guardar en Proyectos" }).click();
   await expect(page.getByRole("link", { name: "Verlo en Proyectos" })).toBeVisible();
-  expect((tablas.vias_proyectos.at(-1) as { notas: object }).notas).toMatchObject({ version_motor: "nueva" });
+  const notas = () => (tablas.vias_proyectos.at(-1) as { notas: object }).notas;
+  expect(notas()).toMatchObject({ version_motor: "la-que-calculo" });
+
+  motores = undefined; // sin versión en la respuesta no se inventa una
+  await page.getByRole("button", { name: "Calcular" }).click();
+  await expect(page.getByRole("button", { name: "Guardar en Proyectos" })).toBeVisible();
+  await page.getByRole("button", { name: "Guardar en Proyectos" }).click();
+  await expect(page.getByRole("link", { name: "Verlo en Proyectos" })).toBeVisible();
+  expect(tablas.vias_proyectos).toHaveLength(5);
+  expect(notas()).not.toHaveProperty("version_motor");
+});
+
+test("un cálculo reabierto conserva lo que el motor supuso, también en la memoria (#1610)", async ({ page, backend }) => {
+  await simular(page, {});
+  const c = JSON.parse(readFileSync(join(__dirname, "datos", "cimentaciones.json"), "utf-8")).zapata;
+  const supuestos = { lista: [{ campo: "x_raro", nombre: "Nivel freatico", tipo: "no_revisa", texto: "la subpresion" }], omitidos: 2 };
+  let cabecera = JSON.stringify(supuestos);
+  backend.ruta(`POST ${c.ruta}`, () => ({ json: c.respuesta, headers: { "X-StructAI-Supuestos": cabecera } }));
+  await page.goto("/cimentaciones");
+  const calcular = async (nombre: string) => {
+    await page.getByRole("button", { name: "Llenar con un ejemplo" }).click();
+    await page.getByRole("button", { name: "Calcular", exact: true }).click();
+    await page.getByLabel("Nombre del proyecto").fill(nombre);
+    await page.getByRole("button", { name: "Guardar en Proyectos" }).click();
+    await expect(page.getByRole("link", { name: "Verlo en Proyectos" })).toBeVisible();
+  };
+  await calcular("Completo");
+  cabecera = cabecera.slice(0, 40); // cortada en el camino
+  await calcular("Cortado");
+  await page.goto("/proyectos");
+  const region = (n: string) => page.getByRole("region", { name: n, exact: true });
+  await region("Completo").locator("summary").first().click({ timeout: 30_000 });
+  await expect(region("Completo").getByText("no se revisó la subpresion")).toBeVisible();
+  await expect(region("Completo").getByText("Hay 2 más que no se muestran")).toBeVisible();
+  await region("Completo").getByRole("button", { name: "Imprimir memoria" }).click();
+  await expect(page.locator("#memoria-imprimir")).toHaveAttribute("srcdoc", /no se revisó la subpresion[\s\S]*Hay 2 más/);
+  await region("Cortado").locator("summary").first().click();
+  await expect(region("Cortado").getByText(/No se pudo leer qué supuso el motor/)).toBeVisible();
+});
+
+test("trae todos los cálculos aunque la base corte cada respuesta, y no muestra una lista a medias (#1611)", async ({ page }) => {
+  const todas = Array.from({ length: 5 }, (_, i) => fila(`v${i}`, `Obra ${i}`, "x", "2026-12-02T00:00:00Z"));
+  let falla = false;
+  await simular(page, {});
+  await page.route("**/rest/v1/vias_proyectos**", (r) => {
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+    const desde = Number(new URL(r.request().url()).searchParams.get("offset") ?? 0);
+    if (falla && desde > 0) return r.fulfill({ status: 500, headers: cors, json: { message: "caída" } });
+    const parte = todas.slice(desde, desde + 2); // la base solo entrega dos por vez
+    return r.fulfill({ status: 206, headers: { ...cors, "access-control-expose-headers": "content-range", "content-range": `${desde}-${desde + parte.length - 1}/5` }, json: parte });
+  });
+  await page.goto("/proyectos");
+  await expect(page.getByRole("region")).toHaveCount(5, { timeout: 30_000 });
+  falla = true;
+  await page.reload();
+  await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toContainText("No se pudo cargar: Vías", { timeout: 30_000 });
+  await expect(page.getByRole("region")).toHaveCount(0);
 });
 
 test("APU y cálculos con el mismo nombre quedan en un solo proyecto", async ({ page }) => {
