@@ -72,6 +72,7 @@ from auth import get_current_user, AuthenticatedUser
 from contrato_motor import ResultadoMotor
 from contrato_motor.huella import huella as _huella_solicitud
 from cache import TTLCache
+from version_motores import versiones as _versiones_motores
 from clave_pregunta import clave_pregunta
 from rate_limit import limiter
 import apu_excel
@@ -1716,6 +1717,7 @@ def health(request: Request, deep: bool = False):
         "status": "ok",
         "version": API_VERSION,
         "modulos": modulos,
+        "motores": _versiones_motores(),
         "apu_count": len(CATALOGO_APU) if APU_AVAILABLE else 0,
     }
 

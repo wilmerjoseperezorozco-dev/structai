@@ -10,8 +10,8 @@
 [![CI](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 ![Motores](https://img.shields.io/badge/motores%20catalogados-33-b45309)
-![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20251-15803d)
-![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-148-7c3aed)
+![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20260-15803d)
+![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-149-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
 
@@ -58,9 +58,9 @@ Los dos marcos que sostienen el proyecto:
 
 ## Hallazgos que se pueden reproducir
 
-Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 148 hipótesis evaluadas:
+Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 149 hipótesis evaluadas:
 - 66 confirmadas;
-- 43 no confirmadas;
+- 44 no confirmadas;
 - 7 con evidencia en contra;
 - las demás 32: 8 descriptivas, 8 no concluyentes, 8 no evaluables, 5 exploratorias, 3 de validación.
 
@@ -150,7 +150,7 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Edificaciones existentes (NSR-10 A.10)](packages/motor-existentes/README.md) | NSR-10 Capítulo A.10 (A.10.2.2, A.10.4, A.10.9.2) | 1 | sí | 17 | con endpoint |
 | [Avalúo de cargas](packages/motor-cargas/README.md) | NSR-10 Título B, capítulos B.2.4, B.3 y B.4 | 3 | sí | 28 | con endpoint |
 | [Optimización topológica 2D (SIMP)](packages/motor-topologia/README.md) | NSR-10 Apéndice C-A (C-A.2.2, C-A.2.5, C-A.3, C-A.4.1, C-A.4.3 y C-A.5); NSR-10 C.12.2 y C.12.5 (anclaje de tensores); NSR-10 C.11.8 y C.15.5.3 (solo en el catálogo) | 0 | no | 60 | sin endpoint |
-| [Orquestador y diseño inverso](packages/orquestador/README.md) | NSR-10 (vía los motores que encadena) | 7 | sí | 326 | con endpoint |
+| [Orquestador y diseño inverso](packages/orquestador/README.md) | NSR-10 (vía los motores que encadena) | 7 | sí | 335 | con endpoint |
 | [Grafo del proyecto](packages/dag-proyecto/README.md) | No aplica (infraestructura de trazabilidad) | 2 | sí | 43 | con endpoint |
 
 33 motores; 32 entregan el contrato uniforme. Los límites conocidos de cada uno están en su ficha y en [`docs/motores.json`](docs/motores.json).

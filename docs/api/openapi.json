@@ -38629,6 +38629,23 @@
       "title": "Incluir Transicion",
       "type": "boolean"
      },
+     "losa": {
+      "anyOf": [
+       {
+        "enum": [
+         "dos_direcciones",
+         "una_x",
+         "una_y"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cómo lleva la losa la carga a las vigas. una_x: viguetas paralelas a x, que cargan las vigas en y; una_y: al revés. Sin declararla se supone maciza en dos direcciones y se advierte",
+      "title": "Losa"
+     },
      "luces_x_m": {
       "items": {
        "exclusiveMinimum": 0.0,
@@ -40056,6 +40073,23 @@
       ],
       "title": "Grupo Uso",
       "type": "string"
+     },
+     "losa": {
+      "anyOf": [
+       {
+        "enum": [
+         "dos_direcciones",
+         "una_x",
+         "una_y"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Cómo lleva la losa la carga a las vigas. una_x: viguetas paralelas a x, que cargan las vigas en y; una_y: al revés. Sin declararla se supone maciza en dos direcciones y se advierte",
+      "title": "Losa"
      },
      "luces_x_m": {
       "items": {
