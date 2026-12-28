@@ -65,6 +65,13 @@
     "texto": "en distribución, el mínimo de presión del Art. 61, que depende de la población"
    }
   },
+  "/aquai/hidraulica/manning": {
+   "diametro_interior_mm": {
+    "nombre": "Diámetro interior real",
+    "tipo": "supone",
+    "texto": "un interior estimado: el nominal por un factor según el material (por ejemplo, 0,955 en PVC)"
+   }
+  },
   "/aquai/poblacion": {
    "tasa_crecimiento": {
     "nombre": "Tasa de crecimiento",
