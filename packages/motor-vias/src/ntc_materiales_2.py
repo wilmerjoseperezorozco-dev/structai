@@ -1596,10 +1596,10 @@ class Adoquin:
     referencia_normativa: str = "NTC 6008 / NTC 2017"
 @dataclass
 class ResultadoVerificacionNTC6008:
-    """Resultado de la verificación de terminología según NTC 6008"""
+    """Resultado de una búsqueda en el glosario. Hallar un término no dice nada sobre la conformidad de un producto (#906)."""
     termino: str
-    cumple: bool
-    definicion: str
+    encontrado: bool
+    explicacion: str
     mensaje: str
     timestamp: str
 # ============================================================================
@@ -1615,15 +1615,15 @@ class ConocimientoNTC6008:
         self._cargar_clasificacion()
         self._cargar_normas_relacionadas()
     def _cargar_terminos(self):
-        """Términos definidos en NTC 6008"""
+        """Explicaciones de StructAI, en palabras propias. No son las definiciones de la norma ni las reemplazan (#906)."""
         self.terminos = [
             TerminoNTC6008(
                 termino="Adoquín de concreto",
-                definicion="Elemento constructivo versátil y resistente, fabricado con precisión para garantizar alta durabilidad y bajo mantenimiento. Solución ideal para pavimentar áreas de alto tránsito"
+                definicion="Unidad prefabricada de concreto que se usa como capa superficial de un pavimento articulado"
             ),
             TerminoNTC6008(
                 termino="Adoquín especial",
-                definicion="Pieza maestra de ingeniería, diseñada a medida para adaptarse a cualquier entorno y resistir las pruebas del tiempo. Combina estética y funcionalidad de manera excepcional"
+                definicion="Unidad acordada entre el cliente y el fabricante que no satisface alguno de los requisitos generales. No indica una calidad superior"
             ),
             TerminoNTC6008(
                 termino="Superficie de referencia",
@@ -1651,7 +1651,7 @@ class ConocimientoNTC6008:
             ),
             TerminoNTC6008(
                 termino="Adoquín drenante",
-                definicion="Adoquín diseñado para permitir el paso del agua a través de la superficie"
+                definicion="Adoquín cuya forma o separadores dejan juntas más anchas, y por ellas pasa el agua. No significa que el concreto de la unidad sea permeable"
             )
         ]
     def _cargar_clasificacion(self):
@@ -1671,7 +1671,7 @@ class ConocimientoNTC6008:
             "por_acabado": {
                 "normal": "Acabado estándar",
                 "texturizado": "Superficie con textura",
-                "especial": "Diseño a medida"
+                "especial": "Acordado entre cliente y fabricante"
             }
         }
     def _cargar_normas_relacionadas(self):
@@ -1703,8 +1703,8 @@ class MotorVerificacionNTC6008:
             if termino_busqueda in termino.termino.lower():
                 return ResultadoVerificacionNTC6008(
                     termino=termino.termino,
-                    cumple=True,
-                    definicion=termino.definicion,
+                    encontrado=True,
+                    explicacion=termino.definicion,
                     mensaje=(f"Término '{termino.termino}' encontrado en el glosario interno de StructAI sobre NTC 6008. "
                              "La descripción es REFERENCIAL, no el texto literal de la norma: cotejar con la edición "
                              "vigente antes de citarla (#906)"),
@@ -1712,9 +1712,10 @@ class MotorVerificacionNTC6008:
                 )
         return ResultadoVerificacionNTC6008(
             termino=termino_busqueda,
-            cumple=False,
-            definicion="Término no encontrado en NTC 6008",
-            mensaje=f"El término '{termino_busqueda}' no está definido en NTC 6008",
+            encontrado=False,
+            explicacion="",
+            mensaje=(f"El término '{termino_busqueda}' no está en el glosario interno de StructAI. Puede estar definido en NTC 6008: "
+                     "consulte la edición vigente"),
             timestamp=datetime.now().isoformat()
         )
     def obtener_todos_terminos(self) -> List[TerminoNTC6008]:

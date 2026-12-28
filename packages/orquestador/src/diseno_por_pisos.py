@@ -289,8 +289,10 @@ def _analizar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], ctx
     elif p.fuerzas_laterales_kn:
         fe = tuple(p.fuerzas_laterales_kn)
     modelo, vigas_p, w_pp, nid, nx, ny = _modelo_pisos(p, asign)
+    w_col = _sp.pesos_columna_kn(p.alturas_piso_m, [(s.c, s.c) for s in asign])
     casos = {} if solo_lateral and fe is not None else {
-        "D": _pt.Caso("D", uniformes={k: p.carga_muerta_kn_m + w_pp[j] for j in range(n) for k in vigas_p[j]}),
+        "D": _pt.Caso("D", uniformes={k: p.carga_muerta_kn_m + w_pp[j] for j in range(n) for k in vigas_p[j]},
+                      nodales={nid(i, j + 1): (0.0, -w_col[j], 0.0) for j in range(n) for i in range(nx)}),
         "L": _pt.Caso("L", uniformes={k: p.carga_viva_kn_m for j in range(n) for k in vigas_p[j]})}
     if fe is not None:
         casos["E"] = _pt.Caso("E", nodales={nid(i, j): (fe[j - 1] / nx, 0.0, 0.0) for j in range(1, ny) for i in range(nx)})

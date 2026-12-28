@@ -137,6 +137,13 @@
     "texto": "la distorsión entre las columnas del vecino"
    }
   },
+  "/concreto/losa-colaborante": {
+   "luz_sin_apuntalar_catalogo_m": {
+    "nombre": "Luz sin apuntalar del catálogo",
+    "tipo": "supone",
+    "texto": "solo la luz calculada para el vaciado, que puede pasar hasta 16 % la del fabricante"
+   }
+  },
   "/concreto/losa-dos-direcciones": {
    "espesor_mm": {
     "nombre": "Espesor",
@@ -149,7 +156,19 @@
     "texto": "la menor barra con separación de al menos 100 mm"
    }
   },
+  "/concreto/losa-nervada": {
+   "fraccion_viva_permanente": {
+    "nombre": "Parte de la carga viva que es permanente",
+    "tipo": "no_revisa",
+    "texto": "la flecha, si el espesor no alcanza el mínimo de la tabla C.9.5(a): queda pendiente"
+   }
+  },
   "/concreto/losa-una-direccion": {
+   "fraccion_viva_permanente": {
+    "nombre": "Parte de la carga viva que es permanente",
+    "tipo": "no_revisa",
+    "texto": "la flecha, si el espesor no alcanza el mínimo de la tabla C.9.5(a): queda pendiente"
+   },
    "espesor_mm": {
     "nombre": "Espesor",
     "tipo": "supone",
@@ -347,6 +366,11 @@
    }
   },
   "/orquestador/portico-por-pisos": {
+   "max_columnas_distintas": {
+    "nombre": "Secciones de columna distintas",
+    "tipo": "supone",
+    "texto": "la práctica de obra: una sola sección de columna hasta 5 pisos y, con más pisos, un cambio cada 3"
+   },
    "deposito_o_bodega": {
     "nombre": "Uso como depósito o bodega",
     "tipo": "supone",
@@ -354,6 +378,11 @@
    }
   },
   "/orquestador/portico-punta-a-punta": {
+   "max_columnas_distintas": {
+    "nombre": "Secciones de columna distintas",
+    "tipo": "supone",
+    "texto": "la práctica de obra: una sola sección de columna hasta 5 pisos y, con más pisos, un cambio cada 3"
+   },
    "deposito_o_bodega": {
     "nombre": "Uso como depósito o bodega",
     "tipo": "supone",

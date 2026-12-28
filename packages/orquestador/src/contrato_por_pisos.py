@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .contrato_api import _Positiva  # agrega contrato-motor al path
 from contrato_motor import ResultadoMotor  # noqa: E402
 
+from . import constructibilidad as _obra  # noqa: E402
 from . import diseno_por_pisos as pp  # noqa: E402
 from .diseno_portico import ProyectoPortico  # noqa: E402
 
@@ -58,7 +59,9 @@ class SolicitudPorPisos(BaseModel):
     empalmes_mecanicos: bool = Field(
         False, description="En DES, usar empalmes mecánicos tipo 2 (C.21.1.6) en las columnas cuyo traslapo no cabe en la "
                            "mitad central del piso (C.21.6.3.2). Su costo no entra en el diseño (sin precio verificado)")
-    max_columnas_distintas: Optional[int] = Field(None, ge=1, le=MAX_PISOS)
+    max_columnas_distintas: Optional[int] = Field(None, ge=1, le=MAX_PISOS, description=(
+        "Secciones de columna distintas en la altura. Sin declararlo rige la práctica de obra: una sola hasta 5 pisos y, con más, un cambio "
+        "cada 3 pisos (la formaleta cuesta más que el concreto ahorrado). Para no limitarlo, use el número de pisos"))
     max_vigas_distintas: Optional[int] = Field(None, ge=1, le=MAX_PISOS)
     columna_no_crece: bool = Field(True, description="La columna no crece hacia arriba (regla constructiva)")
 
@@ -173,8 +176,9 @@ def disenar_por_pisos_contrato(s: SolicitudPorPisos) -> ResultadoPorPisos:
 def ejecutar_por_pisos(s: SolicitudPorPisos):
     """(proyecto, informe interno con los diseños de cada piso, resultado del contrato). Lo usa el flujo de punta a punta (#1269)."""
     p = proyecto_por_pisos(s)
+    max_col = _obra.columnas_distintas_por_obra(len(s.alturas_piso_m)) if s.max_columnas_distintas is None else s.max_columnas_distintas
     inf = pp.diseno_por_pisos(p, columnas_mm=tuple(s.columnas_mm), bases_mm=tuple(s.bases_mm),
-                              alturas_mm=tuple(s.alturas_viga_mm), max_columnas_distintas=s.max_columnas_distintas,
+                              alturas_mm=tuple(s.alturas_viga_mm), max_columnas_distintas=max_col,
                               max_vigas_distintas=s.max_vigas_distintas, columna_no_crece=s.columna_no_crece,
                               limite_tiempo_s=LIMITE_BUSQUEDA_S, presupuesto_trabajo=PRESUPUESTO_BUSQUEDA)
     d = inf.diagnostico
@@ -213,6 +217,13 @@ def ejecutar_por_pisos(s: SolicitudPorPisos):
                    "asignación optimizada por piso. Reduzca la biblioteca (columnas_mm, bases_mm, alturas_viga_mm).")
     if inf.optimo is None:
         adv.append("Ninguna asignación de la biblioteca cumple: ampliar la biblioteca de secciones o reducir las cargas.")
+    if inf.optimo is not None:
+        e = inf.optimo.pisos
+        adv += _obra.avisos([x.seccion.c for x in e], [x.seccion.h for x in e], s.luces_m,
+                            [(x.piso + 1, x.columna.separacion_libre(p.recubrimiento_mm), x.columna.n_barras) for x in e])
+    supuestos = list(inf.supuestos)
+    origen = "por práctica de obra (#528); max_columnas_distintas lo cambia" if s.max_columnas_distintas is None else "declarado en la solicitud"
+    supuestos.append(f"Máximo {max_col} sección(es) de columna distinta(s) en {len(s.alturas_piso_m)} piso(s), {origen}.")
     return p, inf, ResultadoPorPisos(
         valor=valor,
         unidad_si="secciones en mm, cortante en kN, costos en COP (APU), deriva y estabilidad adimensionales",
@@ -220,6 +231,6 @@ def ejecutar_por_pisos(s: SolicitudPorPisos):
                  "de secciones distintas; cada asignación se verifica con el análisis matricial del pórtico real",
         referencia_normativa="NSR-10 A.4 (FHE), A.6.4 (deriva), C.10.10.5.2 (estabilidad), C.21.6.2 (columna fuerte–viga "
                              "débil), C.21.7 y C.11.10 (nudos)",
-        supuestos=list(inf.supuestos),
+        supuestos=supuestos,
         en_borde_dominio=bool(agotado or not d["busqueda_completa"] or inf.optimo is None),
         advertencias=adv)

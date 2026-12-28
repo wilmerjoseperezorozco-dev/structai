@@ -63,6 +63,16 @@
 "/apu/calculate-dinamico": [
   {"altura_m": 0.5, "base_m": 0.3, "estribos": {"diametro_pulg": "3", "espaciamiento_m": 0.15}, "longitud_m": 5.0, "refuerzo_longitudinal": {"diametro_pulg": "5", "numero_barras": 6}, "tipo": "viga"}
 ],
+"/apu/losa-aligerada": [
+  {"aligerante": {"material": "icopor"}, "calidad_concreto": "3000", "espesor_total_m": 0.6, "volumen_caseton_m3_m2": 0.4},
+  {"aligerante": {"material": "triplex", "precio_compra_cop_m3": 120000, "usos": 5}, "espesor_total_m": 0.6, "volumen_caseton_m3_m2": 0.4},
+  {"aligerante": {"material": "guadua"}, "espesor_total_m": 0.5, "volumen_caseton_m3_m2": 0.3},
+  {"aligerante": {"alquiler_cop_m2": 9000, "material": "plastico"}, "espesor_total_m": 0.5, "volumen_caseton_m3_m2": 0.3}
+],
+"/apu/parejas-criticas": [
+  {"formaleta": {"area_contacto_m2": 100, "tablero_cop_m2_uso": 10000, "area_apuntalada_m2": 100, "soporte_cop_m2_mes": 20000, "dias_soporte": 21}, "excavacion": {"volumen_banco_m3": 100, "expansion_pct": 25, "transporte_cop_m3_suelto": 30000}, "acero": {"kg_plano": 850, "incluye_ganchos_y_traslapos": false, "ganchos_y_traslapos_pct": 14, "origen": "cortado_en_obra", "acero_cop_kg": 5000, "alambre_pct": 1.5, "alambre_cop_kg": 8500}, "concreto": {"volumen_plano_m3": 20, "origen": "premezclado", "concreto_cop_m3": 500000, "bombeo": {"tarifa_cop_m3": 25000, "minimo_cop_despacho": 900000, "despachos": 4}}, "mano_obra": {"cantidad": 80, "rendimiento_piso_1": 8, "jornal_basico_cuadrilla_cop_dia": 120000, "factor_prestacional": 1.55, "piso": 3, "transporte_vertical": false}, "compuesto": {"cantidad": 2, "merma_pct": 10, "precio_catalogo_cop": 400000, "ingredientes": [{"nombre": "cemento", "consumo_por_unidad": 360, "precio_cop": 780}, {"nombre": "arena", "consumo_por_unidad": 1.1, "precio_cop": 95000}]}},
+  {"concreto": {"volumen_plano_m3": 50, "origen": "mezclado_en_obra", "concreto_cop_m3": 450000, "bombeo": {"tarifa_cop_m3": 25000, "minimo_cop_despacho": 100000, "despachos": 1}}}
+],
 "/aquai/caudales": [
   {"altura_msnm": 500.0, "poblacion_diseno": 5000}
 ],
@@ -132,6 +142,45 @@
 "/concreto/despiece": [
   {"barras": [{"barra": "5", "cantidad": 2, "largo_m": 15.0}, {"barra": "5", "cantidad": 2, "largo_m": 15.0, "superior": true}], "fc_mpa": 28, "fy_mpa": 420, "longitudes_comerciales_m": [12.0]},
   {"barras": [{"barra": "5", "largo_m": 3.0}, {"barra": "5", "largo_m": 2.4}, {"barra": "5", "largo_m": 2.4}, {"barra": "5", "largo_m": 1.8}, {"barra": "5", "largo_m": 1.2}, {"barra": "5", "largo_m": 1.2}], "longitudes_comerciales_m": [6.0], "precio_acero_cop_kg": 4000}
+],
+"/concreto/embebidos": [
+  {"elemento": {"tipo": "losa_nervada", "expuesto": false, "altura_total_mm": 300, "loseta_superior_mm": 50}, "tuberias": [{"uso": "electrica", "diametro_exterior_mm": 21.3, "separacion_ejes_mm": 200, "material": "pvc"}]},
+  {"elemento": {"tipo": "columna", "expuesto": false, "lado_1_mm": 400, "lado_2_mm": 400}, "tuberias": [{"uso": "sanitaria", "diametro_exterior_mm": 60, "separacion_ejes_mm": 300, "material": "pvc"}]}
+],
+"/concreto/losa-clasificacion": [
+  {"luz_x_m": 4, "luz_y_m": 5, "sistema": "maciza", "borde_izquierdo": "viga", "borde_derecho": "viga", "borde_inferior": "viga", "borde_superior": "viga", "carga_mayorada_kn_m2": 10},
+  {"luz_x_m": 5, "luz_y_m": 5, "sistema": "nervada_una_direccion", "nervios_paralelos_a": "x", "borde_izquierdo": "viga", "borde_derecho": "viga", "borde_inferior": "viga", "borde_superior": "libre", "carga_mayorada_kn_m2": 10}
+],
+"/concreto/losa-flecha": [
+  {"seccion": {"tipo": "maciza", "espesor_mm": 150}, "luces_m": [4, 4], "acero_inferior_mm2": [450, 450], "acero_superior_mm2": [500], "recubrimiento_a_centro_barra_mm": 26, "carga_muerta_kn_m2": 5.1, "carga_viva_kn_m2": 1.8, "fraccion_viva_permanente": 0.25, "uso": "entrepiso", "elementos_apoyados": "fragiles", "meses_hasta_colocarlos": 3, "fc_mpa": 21},
+  {"seccion": {"tipo": "nervada", "altura_total_mm": 400, "loseta_superior_mm": 50, "ancho_nervio_mm": 120, "separacion_nervios_mm": 800}, "luces_m": [6], "acero_inferior_mm2": [400], "acero_superior_mm2": [], "recubrimiento_a_centro_barra_mm": 30, "carga_muerta_kn_m2": 5.5, "carga_viva_kn_m2": 1.8, "fraccion_viva_permanente": 0.25, "uso": "cubierta", "elementos_apoyados": "ninguno", "meses_hasta_colocarlos": 0, "fc_mpa": 21}
+],
+"/numerico/caso": [
+  {"problema": {"familia": "elementos_finitos", "luz_x_m": 5, "luz_y_m": 6, "espesor_mm": 150, "modulo_elasticidad_mpa": 21500, "poisson": 0.2, "carga_kn_m2": 8, "balasto_kn_m3": 0}},
+  {"problema": {"familia": "volumenes_finitos", "nivel_aguas_arriba_m": 4, "nivel_aguas_abajo_m": 1, "longitud_canal_m": 400, "tiempo_s": 10}},
+  {"problema": {"familia": "sin_malla", "nivel_aguas_arriba_m": 4, "nivel_aguas_abajo_m": 1, "longitud_canal_m": 400, "tiempo_s": 10}},
+  {"problema": {"familia": "diferencias_finitas", "espesor_m": 6, "cv_m2_ano": 2, "drenaje": "dos_caras", "tiempo_anos": 1, "exceso_inicial_kpa": 50, "numero_difusion": 0.25}},
+  {"problema": {"familia": "elementos_discretos", "pendiente_grados": 35, "friccion": 0.5, "radio_m": 0.4, "recorrido_m": 30}},
+  {"problema": {"familia": "elementos_contorno", "largo_paralelo_al_flujo_m": 4, "ancho_transversal_m": 1.5, "velocidad_m_s": 2}},
+  {"problema": {"familia": "lattice_boltzmann", "fraccion_solida": 0.1, "diametro_m": 0.001}}
+],
+"/concreto/losa-colaborante": [
+  {"luz_m": 1.8, "vanos_formaleta": 3, "apuntalada": false, "concreto_sobre_cresta_mm": 60, "fc_mpa": 21, "pernos_19mm_por_m": 0, "carga_muerta_adicional_kn_m2": 1.5, "carga_viva_kn_m2": 1.8, "lamina": {"altura_mm": 55, "paso_mm": 200, "ancho_medio_valle_mm": 90, "espesor_base_mm": 0.76, "fy_mpa": 255, "peso_kn_m2": 0.073, "as_mm2_m": 903, "centroide_mm": 28.4, "inercia_mm4_m": 368900, "s_positivo_mm3_m": 11460, "s_negativo_mm3_m": 12810, "area_almas_mm2_m": 316, "area_aleta_inferior_mm2_m": 270, "fuente": "Catálogo de fabricante"}}
+],
+"/concreto/losa-abertura": [
+  {"sistema": "sin_vigas", "luz_x_m": 6, "luz_y_m": 8, "abertura": {"x0_m": 2, "y0_m": 2, "ancho_x_m": 2, "ancho_y_m": 4}, "as_x_mm2_m": 500, "as_y_mm2_m": 400},
+  {"sistema": "sin_vigas", "luz_x_m": 6, "luz_y_m": 6.4, "abertura": {"x0_m": 0.5, "y0_m": 3, "ancho_x_m": 0.7, "ancho_y_m": 0.8}, "as_x_mm2_m": 500, "as_y_mm2_m": 400}
+],
+"/concreto/losa-placa": [
+  {"largo_x_m": 5, "largo_y_m": 6, "espesor_mm": 170, "apoyos": [{"x0_m": 0, "y0_m": 0, "x1_m": 5, "y1_m": 0}, {"x0_m": 0, "y0_m": 6, "x1_m": 5, "y1_m": 6}, {"x0_m": 0, "y0_m": 0, "x1_m": 0, "y1_m": 6}, {"x0_m": 5, "y0_m": 0, "x1_m": 5, "y1_m": 6}], "columnas": [], "altura_columnas_m": 3, "aberturas": [{"x0_m": 2, "y0_m": 2, "ancho_x_m": 1, "ancho_y_m": 2}], "carga_muerta_kn_m2": 6, "carga_viva_kn_m2": 1.8, "fraccion_viva_permanente": 0.25, "elementos_apoyados": "fragiles", "luz_para_flecha_m": 5, "fc_mpa": 21, "fy_mpa": 420, "recubrimiento_a_centro_barra_mm": 32},
+  {"largo_x_m": 10.5, "largo_y_m": 10.5, "espesor_mm": 250, "apoyos": [], "columnas": [{"x_m": 0.25, "y_m": 0.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 0.25, "y_m": 5.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 0.25, "y_m": 10.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 5.25, "y_m": 0.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 5.25, "y_m": 5.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 5.25, "y_m": 10.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 10.25, "y_m": 0.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 10.25, "y_m": 5.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 10.25, "y_m": 10.25, "lado_x_mm": 500, "lado_y_mm": 500}], "altura_columnas_m": 3, "aberturas": [{"x0_m": 2, "y0_m": 2, "ancho_x_m": 1, "ancho_y_m": 1.5}], "carga_muerta_kn_m2": 7.5, "carga_viva_kn_m2": 1.8, "fraccion_viva_permanente": 0.25, "elementos_apoyados": "no_fragiles", "luz_para_flecha_m": 5, "fc_mpa": 28, "fy_mpa": 420, "recubrimiento_a_centro_barra_mm": 32}
+],
+"/concreto/losa-nervada": [
+  {"luces_libres_m": [5, 5, 5], "apoyo_extremo": "viga_borde", "altura_total_mm": 300, "loseta_superior_mm": 50, "ancho_nervio_mm": 120, "separacion_nervios_mm": 600, "aligeramiento": "removible_o_liviano", "aligerante_kn_m2": 0.1, "carga_muerta_adicional_kn_m2": 2.5, "carga_viva_kn_m2": 1.8, "fc_mpa": 21, "fy_mpa": 420}
+],
+"/concreto/losa-sobre-vigas": [
+  {"luz_corta_m": 5, "luz_larga_m": 6, "bordes_continuos_luz_corta": 1, "bordes_continuos_luz_larga": 1, "seccion": {"tipo": "maciza", "espesor_mm": 150}, "viga_ancho_mm": 300, "viga_altura_mm": 500, "carga_muerta_adicional_kn_m2": 2, "carga_viva_kn_m2": 1.8, "fc_mpa": 21, "fy_mpa": 420},
+  {"luz_corta_m": 5, "luz_larga_m": 6, "bordes_continuos_luz_corta": 1, "bordes_continuos_luz_larga": 1, "seccion": {"tipo": "reticular", "altura_total_mm": 300, "loseta_superior_mm": 60, "ancho_nervio_mm": 120, "separacion_nervios_mm": 700, "aligeramiento": "removible_o_liviano", "aligerante_kn_m2": 0}, "viga_ancho_mm": 500, "viga_altura_mm": 650, "carga_muerta_adicional_kn_m2": 2, "carga_viva_kn_m2": 1.8, "fc_mpa": 21, "fy_mpa": 420}
 ],
 "/concreto/excavacion-vecinos": [
   {"clase_suelo": "arena", "columnas_m": [5, 10, 15], "d_cercano_m": 5, "d_lejano_m": 15, "profundidad_m": 10}
@@ -467,7 +516,8 @@
   {"alturas_piso_m": [3.2, 3.0], "b_mm": [250.0, 300.0, 350.0], "calidades_concreto": ["3000", "4000"], "capacidad": "DES", "carga_muerta_kn_m": 22.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400.0, 500.0, 600.0], "departamento": "Risaralda", "fy_mpa": 420.0, "grupo_uso": "I", "h_mm": [500.0, 600.0, 700.0], "luces_m": [6.0, 6.0], "municipio": "Pereira", "perfil_suelo": "D", "recubrimiento_mm": 40.0}
 ],
 "/orquestador/portico-por-pisos": [
-  {"alturas_piso_m": [3.2, 3.0, 3.0], "alturas_viga_mm": [500, 600, 700], "bases_mm": [300], "capacidad": "DES", "carga_muerta_kn_m": 22.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400, 500, 600], "departamento": "Risaralda", "luces_m": [6.0, 6.0], "municipio": "Pereira", "perfil_suelo": "D"}
+  {"alturas_piso_m": [3.2, 3.0, 3.0], "alturas_viga_mm": [500, 600, 700], "bases_mm": [300], "capacidad": "DES", "carga_muerta_kn_m": 22.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400, 500, 600], "departamento": "Risaralda", "luces_m": [6.0, 6.0], "municipio": "Pereira", "perfil_suelo": "D"},
+  {"alturas_piso_m": [3.2, 3.0, 3.0], "alturas_viga_mm": [500, 600, 700], "bases_mm": [300], "capacidad": "DES", "carga_muerta_kn_m": 22.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400, 500, 600], "max_columnas_distintas": 3, "departamento": "Risaralda", "luces_m": [6.0, 6.0], "municipio": "Pereira", "perfil_suelo": "D"}
 ],
 "/orquestador/portico-punta-a-punta": [
   {"alturas_piso_m": [3.0, 3.0], "alturas_viga_mm": [450, 550], "bases_mm": [300], "calidad_concreto": "4000", "carga_muerta_kn_m": 20.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400, 500], "departamento": "Atlántico", "luces_m": [5.0], "municipio": "Barranquilla", "perfil_suelo": "D", "precio_acero_cop_kg": 5000}

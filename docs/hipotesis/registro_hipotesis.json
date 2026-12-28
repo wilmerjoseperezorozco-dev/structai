@@ -2984,7 +2984,27 @@
    "motor": null,
    "regla": null,
    "nota": "Datos reutilizados. En ríos donde sale menos del 20 % de la lluvia cubre 6 de 20 (exploratorio). Se propone para la evidencia 1.1.0 (#1562); el motor no cambia sin revisión humana."
+  },
+ {
+   "id": "DVT-PRECIOS-2018-528",
+   "titulo": "El índice del DANE por insumo con nivel corregido actualiza los precios de 2018 con menos error que dejarlos quietos o usar 1,82",
+   "ciclo": "DVT",
+   "dominio": "precios",
+   "issue": 528,
+   "fuentes": [
+    "scripts/precios/actualizacion_2018/RESULTADOS_ACTUALIZACION_2018.md",
+    "scripts/precios/actualizacion_2018/PREREGISTRO_ACTUALIZACION_2018.md",
+    "scripts/precios/actualizacion_2018/evaluar.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "Error típico 0,168 frente a 0,626 sin actualizar y 0,156 con 1,82 (empate); rango del 80 %: multiplicar o dividir por 1,48",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "19 parejas de mercado, 12 ya vistas. 1,82 no se descarta. Tubería, accesorios y acabados sin comprobar. Falta muestra nueva de Barranquilla."
   }
  ],
- "fuentes_sin_hipotesis": {}
+ "fuentes_sin_hipotesis": {
+  "scripts/evaluacion/indice_local/resultados/RESULTADOS_FASE2.md": "Evaluación de infraestructura del RAG (#236): índice local frente a RPC con regla de decisión preregistrada en docs/evaluacion/PREREGISTRO_INDICE_LOCAL.md; no es una hipótesis RVI ni DVT."
+ }
 }

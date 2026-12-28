@@ -31,6 +31,7 @@ def test_equilibrio_vertical_de_la_carga_muerta():
     p = dp.ProyectoPortico(**BASE, capacidad="DMI")
     modelo, vigas, res, w_pp = dp._analizar(p, 250.0, 600.0)
     esperado = len(p.alturas_piso_m) * sum(p.luces_m) * (18.0 + w_pp)
+    esperado += dp.PESO_UNIT_KN_M3 * p.columna_mm[0] * p.columna_mm[1] / 1e6 * sum(p.alturas_piso_m) * (len(p.luces_m) + 1)
     assert sum(r[1] for r in res["D"].reacciones.values()) == pytest.approx(esperado)
 
 

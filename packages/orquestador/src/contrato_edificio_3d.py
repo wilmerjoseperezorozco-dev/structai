@@ -27,6 +27,7 @@ if _RUTA not in sys.path:
 from contrato_motor import ResultadoMotor  # noqa: E402
 from contrato_motor.memoria_calculo import MemoriaCalculo  # noqa: E402
 
+from . import constructibilidad as _obra  # noqa: E402
 from . import diseno_edificio_3d as de  # noqa: E402
 
 MAX_PISOS, MAX_VANOS = 10, 6
@@ -423,6 +424,10 @@ def disenar_edificio_3d_contrato(s: SolicitudDisenoEdificio3D) -> ResultadoDisen
         cantidades=CantidadesEdificio(**inf.cantidades), memoria=inf.memoria,
         desplazamientos=_desplazamientos(p, inf.sismo, inf.deriva["Ax"]))
     adv = list(inf.advertencias)
+    lados = [max(x, y) for x, y in zip(p.columnas_mm, p.columnas_y_mm or p.columnas_mm)]
+    adv += _obra.avisos(lados, [v[1] for v in p.vigas_mm], [*p.luces_x_m, *p.luces_y_m],
+                        [(j + 1, f["diseno"].separacion_libre(p.recubrimiento_mm), f["diseno"].n_barras)
+                         for j, f in enumerate(inf.columnas) if f.get("diseno") is not None])
     if p.viento is None:
         adv.append("Viento no evaluado: queda en NO VERIFICA. Declárelo (velocidad básica de la Fig. B.6.4-1) para incluirlo.")
     return ResultadoDisenoEdificio3D(

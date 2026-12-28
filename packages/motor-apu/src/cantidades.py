@@ -324,6 +324,12 @@ class ItemsObra:
         return P["ACE_FIG_KG"] if self.precio_acero_cop_kg is None else self.precio_acero_cop_kg
 
 
+# Desperdicio según cómo llega el material (#528, datos de campo de Wilmer, 2026-12-27). Premezclado 3–4 % y acero figurado en planta 2–3 %:
+# se conserva el 3 % que ya usaba el APU, que está dentro de los dos rangos. Los demás son el punto medio de 7–8 % y de 8–12 %.
+DESPERDICIO_CONCRETO = {"premezclado": 0.03, "mezclado_en_obra": 0.075}
+DESPERDICIO_ACERO = {"figurado_en_planta": 0.03, "cortado_en_obra": 0.10}
+
+
 def calcular_apu_dinamico(
     geo: GeometriaElementoConcreto,
     calidad_concreto: str = "3000",
@@ -331,6 +337,8 @@ def calcular_apu_dinamico(
     run_montecarlo: bool = True,
     mano_obra_acero: Optional[ManoObraAcero] = None,
     items_obra: Optional[ItemsObra] = None,
+    concreto_origen: str = "premezclado",
+    acero_origen: str = "figurado_en_planta",
 ) -> APUResult:
     """Calcula el APU completo (materiales + mano de obra + equipo +
     Monte Carlo) de una columna o viga de concreto reforzado a partir de
@@ -343,13 +351,17 @@ def calcular_apu_dinamico(
         disponibles = ", ".join(sorted(CALIDAD_CONCRETO_A_CLAVE_PRECIO))
         raise ValueError(f"calidad_concreto '{calidad_concreto}' no reconocida. Disponibles: {disponibles}")
 
+    if concreto_origen not in DESPERDICIO_CONCRETO or acero_origen not in DESPERDICIO_ACERO:
+        raise ValueError(f"concreto_origen debe ser uno de {sorted(DESPERDICIO_CONCRETO)} y acero_origen uno de {sorted(DESPERDICIO_ACERO)}")
+    if items_obra is not None and (concreto_origen, acero_origen) != ("premezclado", "figurado_en_planta"):
+        raise ValueError("Con items_obra, el desperdicio se declara en items_obra, no con concreto_origen ni acero_origen")
     cant = calcular_cantidades(geo)
     precio_concreto = P[CALIDAD_CONCRETO_A_CLAVE_PRECIO[calidad_concreto]]
 
     materiales = [
         MaterialItem(
             "CTO", f"Concreto {calidad_concreto} PSI", UnidadMedida.M3,
-            cant.volumen_concreto_m3, precio_concreto, desperdicio=0.03 if items_obra is None else items_obra.desperdicio_concreto,
+            cant.volumen_concreto_m3, precio_concreto, desperdicio=DESPERDICIO_CONCRETO[concreto_origen] if items_obra is None else items_obra.desperdicio_concreto,
         ),
     ]
     if cant.peso_acero_total_kg > 0:
@@ -358,7 +370,7 @@ def calcular_apu_dinamico(
                 "ACE", "Acero corrugado figurado (long. + estribos)", UnidadMedida.KG,
                 cant.peso_acero_total_kg,
                 P["ACE_FIG_KG"] if items_obra is None else items_obra.precio_acero,
-                desperdicio=0.03 if items_obra is None else items_obra.desperdicio_acero,
+                desperdicio=DESPERDICIO_ACERO[acero_origen] if items_obra is None else items_obra.desperdicio_acero,
             )
         )
         materiales.append(

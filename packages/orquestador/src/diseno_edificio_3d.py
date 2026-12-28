@@ -246,6 +246,40 @@ TEXTO_LOSA = {
     "dos_direcciones": "dos direcciones: triángulos y trapecios a 45°",
     "una_x": "una dirección, viguetas paralelas a x: uniforme sobre las vigas en y; las vigas en x solo llevan su peso",
     "una_y": "una dirección, viguetas paralelas a y: uniforme sobre las vigas en x; las vigas en y solo llevan su peso"}
+
+
+def avisos_direccion_losa(p) -> list[str]:
+    """Contrasta la losa declarada con C.13.1.6 panel por panel (#1591). Usa luces libres entre vigas; no cambia el reparto."""
+    paneles = []
+    for i, lx in enumerate(p.luces_x_m):
+        for j, ly in enumerate(p.luces_y_m):
+            b = p.vigas_mm[0][0] / 1000
+            nx, ny = lx - b, ly - b
+            paneles.append((i, j, lx, ly, max(nx, ny) / min(nx, ny)))
+    largos = [q for q in paneles if q[4] > 2 + 1e-9]
+    out = []
+    def lista(ps):
+        return ", ".join(f"{lx:g} × {ly:g} m" for lx, ly in sorted({(q[2], q[3]) for q in ps}))
+    if p.losa in (None, "dos_direcciones"):
+        if largos:
+            out.append(f"NSR-10 C.13.1.6.2: {len(largos)} de {len(paneles)} paneles ({lista(largos)}) tienen más de 2 veces de largo que de ancho y "
+                       "trabajan en UNA dirección. El reparto a 45° ya les da la mayor parte a las vigas largas, pero la losa se diseña "
+                       "como de una dirección.")
+        return out
+    cortos = [q for q in paneles if q[4] <= 2 + 1e-9]
+    d = p.losa[-1]
+    if cortos:
+        out.append(f"Declaró la losa en una dirección ({d}), pero {len(cortos)} de {len(paneles)} paneles ({lista(cortos)}) no pasan de 2 a 1. Solo es "
+                   "correcto si es nervada o con lámina colaborante (C.13.1.6.3); una losa maciza apoyada en los cuatro lados trabaja ahí en DOS "
+                   "direcciones: declare `dos_direcciones`.")
+    alreves = [q for q in largos if (q[2] > q[3]) == (d == "x")]
+    if alreves:
+        out.append(f"En {len(alreves)} paneles ({lista(alreves)}) la losa declarada va por la luz LARGA. Una maciza llevaría la carga por la corta.")
+    out.append(f"Las vigas paralelas a {d} se calcularon sin carga de losa. En la práctica la losa se apoya algo en ellas: ponga acero superior "
+               "perpendicular a la viga, cada 5 espesores o 450 mm como máximo (C.8.12.5).")
+    return out
+
+
 U_MAX_ZONA_BAJA = 0.90       # adoptado 2026-11-21 (RESULTADOS_292A_MARGEN_VIGAS.md), solo en vigas
 PERFILES_DISENO = ("confiabilidad_optima", "norma_estricta")
 
@@ -1145,6 +1179,7 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
         inf.fallas.append(f"Deriva: usa el {100 * der['uso_max_limite']:.0f} % del límite (A.6.4); aumente secciones")
     if p.losa is None:
         inf.advertencias.append(ADVERTENCIA_LOSA)                    # #1588
+    inf.advertencias += avisos_direccion_losa(p)
     if cubierta_liviana(p):
         inf.advertencias.append("Cubierta liviana: el modelo mantiene diafragma rígido en el último nivel (A.3.6.7.2); sin losa "
                                 "el diafragma es flexible y la distribución lateral real puede diferir. Las correas, el "
