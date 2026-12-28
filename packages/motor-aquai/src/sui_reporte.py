@@ -42,7 +42,7 @@ def calcular_indicadores(req: ReporteSUIRequest) -> list[IndicadorSUI]:
         valor=round(ianc, 2),
         unidad="%",
         rango_aceptable="≤ 25% (Ley 373/1997 + RAS Res. 0330/2017)",
-        cumple=ianc <= 25,
+        cumple=ianc <= 25 if ianc >= 0 else None,
     ))
 
     # 2. Cobertura (asumida del % de suscriptores respecto a la población)
@@ -126,8 +126,14 @@ def generar_reporte_sui(req: ReporteSUIRequest) -> ReporteSUIResponse:
             "La SSPD puede ordenar intervención o medida de seguridad (Ley 142/1994 Art. 79)."
         )
 
+    if req.muestras_tomadas == 0:
+        alertas.append("No se tomaron muestras de calidad en el período: la conformidad del agua no es evaluable.")
+    elif req.muestras_tomadas is not None and req.muestras_no_conformes is None:
+        alertas.append("Hay muestras tomadas, pero no se dijo cuántas no cumplen: la conformidad del agua no se evaluó.")
+    if ianc < 0:
+        alertas.append("El volumen facturado es mayor que el producido: revise las mediciones o el período antes de reportar.")
+
     # Estructura campos SUI (campos principales del formulario mensual)
-    anio, mes = req.periodo.split("-")
     campos_sui = {
         "_instrucciones": "Copiar estos valores en los formularios del portal SUI (sui.superservicios.gov.co)",
         "PERIODO_REPORTE":         req.periodo,

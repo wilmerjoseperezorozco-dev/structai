@@ -16,6 +16,7 @@ Uso:
 from __future__ import annotations
 import html
 import os
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -188,9 +189,18 @@ _TILDES = {"diseno": "diseño", "poblacion": "población", "periodo": "período"
            "anio": "año", "anos": "años", "categoria": "categoría", "metodologia": "metodología", "mitigacion": "mitigación"}
 
 
+_SUB = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
+_SUP = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻", "0123456789-")
+
+
 def _txt(v) -> str:
-    """Texto seguro para ReportLab: el marcado que venga en los datos se imprime tal cual, nunca se interpreta."""
-    return html.escape(str(v), quote=False)
+    """Texto seguro para ReportLab: el marcado que venga en los datos se imprime tal cual, nunca se interpreta.
+
+    Helvetica no trae subíndices, el signo menos volado ni ⚠: salían como un cuadro negro (DBO₅, s⁻¹)."""
+    t = html.escape(str(v), quote=False)
+    t = re.sub("[₀-₉]+", lambda m: f"<sub>{m.group().translate(_SUB)}</sub>", t)
+    t = re.sub("[⁰¹²³⁴-⁹⁻]*[⁰⁴-⁹⁻][⁰¹²³⁴-⁹⁻]*", lambda m: f"<super>{m.group().translate(_SUP)}</super>", t)
+    return re.sub("⚠\ufe0f? ?", "", t)
 
 
 def _rotulo(campo: str) -> str:
@@ -260,7 +270,12 @@ def _bloque_modulo(n: int, titulo: str, req, resp, e) -> tuple[list, list[str]]:
     story.append(Paragraph("Datos de entrada", e["subseccion"]))
     story += _tabla_modelo(req, set(), e)
     story.append(Paragraph("Resultados", e["subseccion"]))
-    story += _tabla_modelo(resp, {c for c in type(resp).model_fields if _es_advertencia(c)}, e)
+    aparte = {"supuestos", "borde_dominio"}
+    story += _tabla_modelo(resp, {c for c in type(resp).model_fields if _es_advertencia(c)} | aparte, e)
+    for campo, rotulo in (("supuestos", "Supuestos del cálculo"), ("borde_dominio", "En el borde del dominio de validez")):
+        if lista := getattr(resp, campo, None):
+            story.append(Paragraph(rotulo, e["subseccion"]))
+            story += [Paragraph(f"• {_txt(x)}", e["normal"]) for x in lista]
     if avisos:
         story.append(Paragraph("Advertencias de este cálculo", e["subseccion"]))
         story += [Paragraph(f"• {_txt(a)}", e["advertencia"]) for a in avisos]

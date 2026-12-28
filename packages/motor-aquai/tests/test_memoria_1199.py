@@ -11,7 +11,7 @@ from reportlab import rl_config
 
 from src import CaudalesRequest, HidrologiaRequest, SolicitudMemoria, calcular_caudales, calcular_hidrologia
 from src.memoria import MODULOS, ModulosMemoria, calcular_modulos
-from src.pdf_memoria import _rotulo, _valor, generar_memoria_pdf
+from src.pdf_memoria import _rotulo, _txt, _valor, generar_memoria_pdf
 
 CUENCA = dict(area_cuenca_ha=45, longitud_cauce_m=850, pendiente_media=0.05, periodo_retorno=25,
               coeficiente_escorrentia=0.55)
@@ -143,3 +143,29 @@ def test_marcado_se_imprime_como_texto(texto_pdf):
 def test_rotulos():
     assert _rotulo("caudal_diseno_ls") == "Caudal diseño (L/s)" and _rotulo("Qmd_ls") == "Qmd (L/s)"
     assert _rotulo("intensidad_mm_h") == "Intensidad (mm/h)" and _valor(True) == "Sí"
+
+
+@pytest.mark.parametrize("modulo, datos, contrato", [
+    ("ptar", dict(caudal_acueducto_ls=50, poblacion_diseno=5000, factor_retorno=0.8, temperatura_agua_c=24, tecnologia="uasb", tipo_cuerpo_receptor="rio"), "ptar_contrato"),
+    ("ptar", dict(caudal_acueducto_ls=50, poblacion_diseno=5000, factor_retorno=0.8, tecnologia="laguna_facultativa", tipo_cuerpo_receptor="rio", dbo5_cruda_mg_l=250,
+                  temperatura_agua_c=25, profundidad_laguna_m=2), "ptar_contrato"),
+    ("ptap", dict(caudal_diseno_ls=32.5, turbidez_cruda_ntu=80, color_crudo_uc=15, ph_crudo=7, temperatura_c=27), "ptap_contrato")])
+def test_memoria_lleva_los_supuestos_del_contrato(texto_pdf, modulo, datos, contrato):
+    """#1614: el PDF imprime cada supuesto y cada borde de dominio que devuelve la API."""
+    import src.contrato_saneamiento as cs
+    m = ModulosMemoria(**{modulo: datos})
+    c = getattr(cs, contrato)(getattr(m, modulo))
+    def plano(x):                                   # el PDF pasa los subíndices y exponentes a cifras en otro tamaño
+        return re.sub(r"\s+", "", x.translate(str.maketrans("₂₃₄₅⁻¹²³", "2345-123")))
+    t = plano(texto_pdf({modulo: datos}))
+    assert c.supuestos and plano("Supuestos del cálculo") in t
+    for x in list(c.supuestos) + list(c.valor["borde_dominio"]):
+        assert plano(" ".join(x.split()[:5])) in t, x
+    estimada = any("DBO5 estimada" in x for x in c.supuestos)
+    assert estimada == (modulo == "ptar" and "dbo5_cruda_mg_l" not in datos) and estimada == ("DBO5estimada" in t)
+
+
+def test_simbolos_que_helvetica_no_tiene():
+    """Salían como un cuadro negro. Los datos con marcado siguen impresos como texto."""
+    assert _txt("DBO₅ a 20 d⁻¹ < 5 m³") == "DBO<sub>5</sub> a 20 d<super>-1</super> &lt; 5 m³"
+    assert _txt("⚠ Área") == "Área" and _txt("10⁻³") == "10<super>-3</super>" and _txt("<b>x</b>") == "&lt;b&gt;x&lt;/b&gt;"

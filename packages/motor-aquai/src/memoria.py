@@ -13,13 +13,12 @@ from .bombeo import calcular_bombeo
 from .caudales import calcular_caudales
 from .hidraulica import calcular_hazen_williams
 from .hidrologia import calcular_hidrologia
+from .contrato_saneamiento import ptap_contrato, ptar_contrato
 from .manning import calcular_manning
 from .poblacion import proyectar_poblacion
-from .ptap import calcular_ptap
-from .ptar import calcular_ptar
 from .schemas import CaudalesRequest, HazenWilliamsRequest, HidrologiaRequest, PoblacionRequest
 from .schemas_hidraulica_avanzada import ArieteRequest, BombeoRequest, ManningRequest
-from .schemas_saneamiento import PTAPRequest, PTARRequest
+from .schemas_saneamiento import PTAPRequest, PTAPResponse, PTARRequest, PTARResponse
 from .schemas_tarifario import ReporteSUIRequest, TarifaRequest
 from .sui_reporte import generar_reporte_sui
 from .tarifario import calcular_tarifa
@@ -73,14 +72,37 @@ class SolicitudMemoria(_Cerrado):
     ingeniero: Ingeniero = Field(default_factory=Ingeniero)
 
 
+class _Traza(BaseModel):
+    """Lo que el contrato de la API trae además de la respuesta: sin esto el PDF no decía qué supuso el motor (#1614)."""
+    referencia_normativa: str
+    ecuacion: str
+    borde_dominio: list[str]
+    supuestos: list[str]
+
+
+class _PTAPMemoria(PTAPResponse, _Traza):
+    pass
+
+
+class _PTARMemoria(PTARResponse, _Traza):
+    pass
+
+
+def _desde_contrato(contrato, modelo):
+    def motor(req):
+        c = contrato(req)
+        return modelo(**c.valor, referencia_normativa=c.referencia_normativa, ecuacion=c.ecuacion, supuestos=c.supuestos)
+    return motor
+
+
 # clave → (título, motor)
 MODULOS = {
     "poblacion": ("Proyección de población", proyectar_poblacion),
     "caudales": ("Dotación y caudales de diseño", calcular_caudales),
     "hidraulica": ("Tubería a presión (Hazen-Williams)", calcular_hazen_williams),
     "hidrologia": ("Hidrología: caudal por el método racional", calcular_hidrologia),
-    "ptap": ("Planta de tratamiento de agua potable (PTAP)", calcular_ptap),
-    "ptar": ("Planta de tratamiento de aguas residuales (PTAR)", calcular_ptar),
+    "ptap": ("Planta de tratamiento de agua potable (PTAP)", _desde_contrato(ptap_contrato, _PTAPMemoria)),
+    "ptar": ("Planta de tratamiento de aguas residuales (PTAR)", _desde_contrato(ptar_contrato, _PTARMemoria)),
     "manning": ("Alcantarillado a gravedad (Manning)", calcular_manning),
     "ariete": ("Golpe de ariete", calcular_ariete),
     "bombeo": ("Estación de bombeo", calcular_bombeo),

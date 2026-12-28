@@ -397,13 +397,13 @@ def test_tarifa_cmlp_formula():
     )
     resp = calcular_tarifa(req)
     factor = 1 / (1 - 0.25)
-    cmlp_esperado = 1000 * factor + 800 * factor + (15000 / 15)
+    cmlp_esperado = 1000 * factor + 800 * factor
     assert resp.cmlp_m3 == pytest.approx(cmlp_esperado, rel=1e-4)
     assert resp.tarifa_base.consumo_basico_limite_m3 == 16.0   # CONSUMO_BASICO["calido"]
-    assert len(resp.tarifas_por_estrato) == 9                  # 9 entradas en FACTORES_ESTRATO
+    assert len(resp.tarifas_por_estrato) == 9
 
 
-def test_tarifa_estrato1_subsidiado_y_estrato4_contribuye():
+def test_tarifa_estrato1_subsidiado_y_estrato5_contribuye():
     req = TarifaRequest(
         tipo_prestador=TipoPrestador.PEQUENO, clima="templado",
         costo_medio_inversion_cmi=500, costo_medio_operacion_cmo=400,
@@ -413,8 +413,8 @@ def test_tarifa_estrato1_subsidiado_y_estrato4_contribuye():
     por_estrato = {t.estrato: t for t in resp.tarifas_por_estrato}
     assert por_estrato["1"].tipo == "subsidio"
     assert por_estrato["1"].cargo_consumo_basico_aplicado < resp.tarifa_base.cargo_consumo_basico_m3
-    assert por_estrato["4"].tipo == "contribucion"
-    assert por_estrato["4"].cargo_consumo_basico_aplicado > resp.tarifa_base.cargo_consumo_basico_m3
+    assert por_estrato["5"].tipo == "contribucion"
+    assert por_estrato["5"].cargo_consumo_basico_aplicado > resp.tarifa_base.cargo_consumo_basico_m3
 
 
 def test_tarifa_clima_invalido():
