@@ -56,11 +56,11 @@ def test_mano_de_obra_con_prestaciones_y_altura(piso, vertical, perdida):
 
 
 def test_un_compuesto_no_puede_costar_menos_que_sus_ingredientes():
-    """Mortero con 360 kg de cemento a 780 y 1,1 m³ de arena a 95.000: 385.300 COP/m³. El catálogo dice 35.000."""
+    """Mortero con 360 kg de cemento a 780 y 1,1 m³ de arena a 95.000: 385.300 COP/m³. El catálogo decía 35.000."""
     c = dict(cantidad=2, merma_pct=10, ingredientes=[dict(nombre="cemento", consumo_por_unidad=360, precio_cop=780),
                                                       dict(nombre="arena", consumo_por_unidad=1.1, precio_cop=95_000)])
     assert _una(compuesto=c).costo_cop == pytest.approx(2 * 385_300 * 1.1)
-    assert "revise la unidad" in _una(compuesto=dict(c, precio_catalogo_cop=cat.P["MOR_1_4"])).avisos[0]
+    assert "revise la unidad" in _una(compuesto=dict(c, precio_catalogo_cop=35_000)).avisos[0]
 
 
 def test_las_lineas_suman_el_costo_y_el_total_suma_las_parejas():

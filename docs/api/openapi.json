@@ -21676,12 +21676,12 @@
    },
    "NTC6008Response": {
     "properties": {
-     "cumple": {
-      "title": "Cumple",
+     "encontrado": {
+      "title": "Encontrado",
       "type": "boolean"
      },
-     "definicion": {
-      "title": "Definicion",
+     "explicacion": {
+      "title": "Explicacion",
       "type": "string"
      },
      "mensaje": {
@@ -21699,8 +21699,8 @@
     },
     "required": [
      "termino",
-     "cumple",
-     "definicion",
+     "encontrado",
+     "explicacion",
      "mensaje",
      "timestamp"
     ],

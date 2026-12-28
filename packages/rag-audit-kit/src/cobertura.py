@@ -8,8 +8,8 @@ contra Título I que encontró un caso real no cubierto por la regla
 original, ver abajo):
 
 1. Match exacto.
-2. El valor cubierto EMPIEZA con el numeral seguido de un límite no
-   numérico -- la columna `seccion` real trae a veces texto extra pegado
+2. El valor cubierto EMPIEZA con el numeral y lo que sigue no lo
+   continúa: ni otro dígito ni «.dígito» ("A.1.1.1" no cubre "A.1.1", #851) -- la columna `seccion` real trae a veces texto extra pegado
    ("J.3.3.2 (Tabla J.3.3-1)").
 3. El valor cubierto es un RANGO explícito en texto libre ("I.2.1 a
    I.2.3", mismo convenio real usado en varios chunks de Título I) --
@@ -42,6 +42,9 @@ _PATRON_RANGO = re.compile(
 )
 
 
+_CONTINUA_EL_NUMERAL = re.compile(r"\.?\d")
+
+
 def _en_rango(numeral: str, inicio: str, fin: str) -> bool:
     """True si `numeral` cae dentro de [inicio, fin] -- solo cuando los tres
     comparten el mismo prefijo padre (todo menos el último componente) y el
@@ -64,8 +67,7 @@ def _cubierto(numeral: str, valores_cubiertos: list[str]) -> bool:
         if v == numeral:
             return True
         if v.startswith(numeral):
-            siguiente = v[len(numeral) : len(numeral) + 1]
-            if not siguiente.isdigit():
+            if not _CONTINUA_EL_NUMERAL.match(v[len(numeral):]):
                 return True
         rango = _PATRON_RANGO.match(v)
         if rango and _en_rango(numeral, rango.group(1), rango.group(2)):

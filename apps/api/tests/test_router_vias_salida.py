@@ -160,12 +160,16 @@ def test_los_casos_cubren_cumple_y_no_cumple():
     """Cada endpoint se prueba con al menos una entrada que cumple y otra que no.
 
     Excepciones: NTC 1299 solo falla con un tipo de aditivo fuera de su tabla, y la API lo rechaza antes con 422 (enum).
+    NTC 6008 es un glosario: dice si halló el término, no si algo cumple (#906).
     NTC 4924 mampostería no puede declararse conforme: el mínimo de resistencia de NTC 4026 no está incorporado (#909)."""
     for ruta, funcion, solicitud, entradas in CASOS:
         if ruta == "ntc/1299":
             continue
         if ruta == "ntc/4924/mamposteria":
             assert all(funcion(solicitud(**e))["cumple"] is False for e in entradas), ruta
+            continue
+        if ruta == "ntc/6008":
+            assert [funcion(solicitud(**e))["encontrado"] for e in entradas] == [True, False]
             continue
         veredictos = set()
         for e in entradas:
