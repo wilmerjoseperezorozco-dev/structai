@@ -131,10 +131,10 @@ Revisar después de cada despliegue y una vez al mes. Si algo de la lista está 
 
 | Parte | Qué hace | Guardas automáticas | Hueco que queda |
 |---|---|---|---|
-| 21 motores de cálculo (`packages/motor-*`) | Cálculo determinista con norma citada | Pruebas por paquete, `ResultadoMotor`, catálogo y fichas verificados, robustez R3/R5 | 127 campos sin límite (trinquete); revisión adversaria pendiente en varios motores (`docs/registro_motores.json`) |
-| API (`apps/api`) | 125 endpoints, autenticación, límites de tasa | Contrato OpenAPI, trinquete de salida tipada, robustez, pruebas de routers | Los GET con parámetros y los endpoints de RAG/Supabase no pasan por la prueba de robustez |
+| Motores de cálculo (`packages/motor-*`; lista en `docs/registro_motores.json`) | Cálculo determinista con norma citada | Pruebas por paquete, `ResultadoMotor`, catálogo y fichas verificados, robustez R3/R5 | Campos sin límite: la cifra es la de R3 (§2), atada por prueba a su trinquete; revisión adversaria pendiente en varios motores (`docs/registro_motores.json`) |
+| API (`apps/api`) | Endpoints del contrato (`docs/api/openapi.json`), autenticación, límites de tasa | Contrato OpenAPI, trinquete de salida tipada, robustez, pruebas de routers | Los GET con parámetros y los endpoints de RAG/Supabase no pasan por la prueba de robustez |
 | RAG (`/ask`, `/consultar`) | Respuesta con fuentes normativas | Baterías de regresión NSR-10 y motores, detector de alucinación numérica, cobertura de ingesta | Generador de respaldo sin crédito; benchmark del enrutador (#169) |
-| Web (`apps/web`) | Portada, herramientas, app privada | Lint, build, E2E del chat, SEO (R7) | Solo el chat tiene E2E; los formularios de geopot, vías, aquai y gerencia no |
+| Web (`apps/web`) | Portada, herramientas, app privada | Lint, build, E2E (`apps/web/e2e`), SEO (R7) | Los E2E de los paneles cubren casos sueltos, no todos los formularios |
 | Datos y normas | Corpus NSR-10, NTC, A-4, precios | Cobertura de ingesta, vigencia de normas (`vigencia-normas.yml`), licencias | Auditoría completa de anexos A-4 (#189) |
 | Configuración y despliegue | AWS Lambda (`infra/aws/desplegar.sh`), Vercel, Supabase | `.env.example` verificado (R8), escaneo de secretos | La lista de §4 es manual |
 

@@ -216,9 +216,10 @@ def test_trinquete_campos_numericos_sin_limite():
                   if not _tiene(t, "minimum", "exclusiveMinimum", "maximum", "exclusiveMaximum", "enum", "const")]  # un enum está acotado
     protocolo = (API_DIR.parents[1] / "docs" / "PROTOCOLO_CALIDAD.md").read_text(encoding="utf-8")
     assert protocolo.count(f"({MAX_NUMERICOS_SIN_LIMITE} y solo puede bajar") == 1, "PROTOCOLO_CALIDAD.md (R3) cita otra cifra"
-    assert len(sin_limite) <= MAX_NUMERICOS_SIN_LIMITE, (
-        f"{len(sin_limite)} campos numéricos de entrada sin límite (máximo {MAX_NUMERICOS_SIN_LIMITE}). "
-        "Declara ge/gt/le/lt en el campo nuevo; si bajaste la cifra, baja también el trinquete.")
+    # Igualdad, no «≤»: la cifra del protocolo es siempre la medida (#920)
+    assert len(sin_limite) == MAX_NUMERICOS_SIN_LIMITE, (
+        f"{len(sin_limite)} campos numéricos de entrada sin límite; el trinquete y el protocolo dicen {MAX_NUMERICOS_SIN_LIMITE}. "
+        "Si subió, declara ge/gt/le/lt en el campo nuevo; si bajó, baja el trinquete y la cifra de R3.")
 
 
 def test_todo_porcentaje_tiene_maximo():
