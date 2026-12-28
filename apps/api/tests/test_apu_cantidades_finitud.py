@@ -47,3 +47,33 @@ def test_endpoint_dinamico_rechaza_valores_no_finitos(valor, ruta, campo, envolv
         headers={"content-type": "application/json"},
     )
     assert respuesta.status_code == 422
+
+
+def test_el_origen_del_material_cambia_el_desperdicio_y_no_acepta_otro_valor():
+    base = {"tipo": "columna", "base_m": 0.30, "altura_m": 0.30, "longitud_m": 3.0,
+            "refuerzo_longitudinal": {"numero_barras": 4, "diametro_pulg": "5"}}
+    c = main.APUCantidadesRequest(**base)
+    assert (c.concreto_origen, c.acero_origen) == ("premezclado", "figurado_en_planta")
+    r = TestClient(main.app).post("/apu/calculate-dinamico", json={**base, "acero_origen": "reciclado"})
+    assert r.status_code == 422 and "acero_origen" in r.text
+
+
+def test_el_caseton_se_cobra_segun_como_se_consigue_y_descuenta_el_mismo_concreto():
+    from auth import AuthenticatedUser
+    def pedir(**aligerante):
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(main, "get_current_user", lambda request: AuthenticatedUser(id="u-prueba", email=None))
+            mp.setattr(main, "verificar_limite_proyectos", lambda *a: None)
+            mp.setattr(main, "verificar_limite_apu_mes", lambda *a: None)
+            mp.setattr(main, "registrar_apu_calculo", lambda *a: None)
+            return TestClient(main.app).post("/apu/losa-aligerada", json={"espesor_total_m": 0.6, "volumen_caseton_m3_m2": 0.4, "aligerante": aligerante})
+    casos = {"compra_un_uso": (dict(material="icopor"), 46_746), "alquiler": (dict(material="plastico", alquiler_cop_m2=9_000), 9_000),
+             "compra_amortizada": (dict(material="guadua"), 13_356)}
+    for modalidad, (cuerpo, esperado) in casos.items():
+        r = pedir(**cuerpo)
+        assert r.status_code == 200, r.text
+        a = r.json()["aligerante"]
+        assert (a["modalidad"], a["volumen_concreto_m3_m2"]) == (modalidad, 0.2) and a["costo_aligerante_cop_m2"] == pytest.approx(esperado)
+        assert any("icopor" in x for x in a["advertencias"]) == (modalidad == "compra_amortizada")
+    assert pedir(material="plastico").status_code == 422                  # sin tarifa no se inventa una
+    assert pedir(material="icopor", usos=4).status_code == 422

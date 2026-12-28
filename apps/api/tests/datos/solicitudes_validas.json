@@ -63,6 +63,12 @@
 "/apu/calculate-dinamico": [
   {"altura_m": 0.5, "base_m": 0.3, "estribos": {"diametro_pulg": "3", "espaciamiento_m": 0.15}, "longitud_m": 5.0, "refuerzo_longitudinal": {"diametro_pulg": "5", "numero_barras": 6}, "tipo": "viga"}
 ],
+"/apu/losa-aligerada": [
+  {"aligerante": {"material": "icopor"}, "calidad_concreto": "3000", "espesor_total_m": 0.6, "volumen_caseton_m3_m2": 0.4},
+  {"aligerante": {"material": "triplex", "precio_compra_cop_m3": 120000, "usos": 5}, "espesor_total_m": 0.6, "volumen_caseton_m3_m2": 0.4},
+  {"aligerante": {"material": "guadua"}, "espesor_total_m": 0.5, "volumen_caseton_m3_m2": 0.3},
+  {"aligerante": {"alquiler_cop_m2": 9000, "material": "plastico"}, "espesor_total_m": 0.5, "volumen_caseton_m3_m2": 0.3}
+],
 "/aquai/caudales": [
   {"altura_msnm": 500.0, "poblacion_diseno": 5000}
 ],
@@ -506,7 +512,8 @@
   {"alturas_piso_m": [3.2, 3.0], "b_mm": [250.0, 300.0, 350.0], "calidades_concreto": ["3000", "4000"], "capacidad": "DES", "carga_muerta_kn_m": 22.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400.0, 500.0, 600.0], "departamento": "Risaralda", "fy_mpa": 420.0, "grupo_uso": "I", "h_mm": [500.0, 600.0, 700.0], "luces_m": [6.0, 6.0], "municipio": "Pereira", "perfil_suelo": "D", "recubrimiento_mm": 40.0}
 ],
 "/orquestador/portico-por-pisos": [
-  {"alturas_piso_m": [3.2, 3.0, 3.0], "alturas_viga_mm": [500, 600, 700], "bases_mm": [300], "capacidad": "DES", "carga_muerta_kn_m": 22.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400, 500, 600], "departamento": "Risaralda", "luces_m": [6.0, 6.0], "municipio": "Pereira", "perfil_suelo": "D"}
+  {"alturas_piso_m": [3.2, 3.0, 3.0], "alturas_viga_mm": [500, 600, 700], "bases_mm": [300], "capacidad": "DES", "carga_muerta_kn_m": 22.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400, 500, 600], "departamento": "Risaralda", "luces_m": [6.0, 6.0], "municipio": "Pereira", "perfil_suelo": "D"},
+  {"alturas_piso_m": [3.2, 3.0, 3.0], "alturas_viga_mm": [500, 600, 700], "bases_mm": [300], "capacidad": "DES", "carga_muerta_kn_m": 22.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400, 500, 600], "max_columnas_distintas": 3, "departamento": "Risaralda", "luces_m": [6.0, 6.0], "municipio": "Pereira", "perfil_suelo": "D"}
 ],
 "/orquestador/portico-punta-a-punta": [
   {"alturas_piso_m": [3.0, 3.0], "alturas_viga_mm": [450, 550], "bases_mm": [300], "calidad_concreto": "4000", "carga_muerta_kn_m": 20.0, "carga_viva_kn_m": 8.0, "columnas_mm": [400, 500], "departamento": "Atlántico", "luces_m": [5.0], "municipio": "Barranquilla", "perfil_suelo": "D", "precio_acero_cop_kg": 5000}

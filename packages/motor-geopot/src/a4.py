@@ -21,7 +21,7 @@ RUTA = Path(__file__).resolve().parents[1] / "data" / "nsr10_a4_municipios.json"
 CAPACIDAD_MINIMA = {"Baja": "DMI", "Intermedia": "DMO", "Alta": "DES"}
 
 
-class MunicipioNoEncontrado(LookupError):
+class MunicipioNoEncontrado(LookupError, ValueError):   # ValueError: es un dato inválido de la solicitud, y así cada router responde 422
     pass
 
 

@@ -1,4 +1,5 @@
 """#1269: /orquestador/portico-punta-a-punta encadena diseño por pisos, análisis final, cartilla y despiece."""
+import json
 import os
 import sys
 
@@ -11,6 +12,7 @@ os.environ.setdefault("SUPABASE_URL", "http://localhost:54321")  # valores de pr
 os.environ.setdefault("SUPABASE_JWT_SECRET", "secreto-de-prueba-local")
 
 from auth import AuthenticatedUser, get_current_user  # noqa: E402
+from rate_limit import limiter  # noqa: E402
 from routers.orquestador_api import router  # noqa: E402
 
 RUTA = "/orquestador/portico-punta-a-punta"
@@ -44,3 +46,13 @@ def test_punta_a_punta_completo_con_cartilla_y_compra(cliente):
                                     {"alturas_piso_m": [3.0] * 11}, {"campo_inventado": 1}])
 def test_punta_a_punta_422(cliente, cambio):
     assert cliente.post(RUTA, json={**PORT, **cambio}).status_code == 422
+
+
+@pytest.mark.parametrize("ruta", ["portico-integral", "portico-pareto", "portico-por-pisos", "portico-punta-a-punta"])
+def test_un_municipio_mal_escrito_dice_cual_es_el_error(cliente, ruta):
+    """Antes respondía 500 «Error interno del servidor»: MunicipioNoEncontrado no era ValueError."""
+    with open(os.path.join(os.path.dirname(__file__), "datos", "solicitudes_validas.json"), encoding="utf-8") as f:
+        datos = json.load(f)
+    limiter.reset()
+    r = cliente.post(f"/orquestador/{ruta}", json={**datos[f"/orquestador/{ruta}"][0], "municipio": "Pereiraa"})
+    assert r.status_code == 422 and "Pereiraa" in r.text

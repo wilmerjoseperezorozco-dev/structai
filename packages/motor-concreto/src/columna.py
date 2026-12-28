@@ -320,6 +320,10 @@ class DisenoColumna:
     def n_barras(self) -> int:
         return 4 * self.n_cara - 4
 
+    def separacion_libre(self, recubrimiento: float) -> float:
+        """Distancia libre mínima entre barras del perímetro (mm)."""
+        return SeccionColumna(self.h, self.b, self.n_cara, self.dia, self.estribo, recubrimiento).separacion_libre
+
     @property
     def ganchos_por_estribo(self) -> int:
         """Ganchos suplementarios por juego de estribos: el diseño supone una rama en cada barra del perímetro (Av = n·Ab y hx,

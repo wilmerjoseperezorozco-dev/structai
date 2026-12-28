@@ -20,6 +20,7 @@ import time
 from dataclasses import dataclass
 from typing import Optional
 
+from . import constructibilidad as _obra
 from . import diseno_integral as _di
 from . import diseno_por_pisos as pp
 from . import diseno_portico as _dp
@@ -266,7 +267,8 @@ def remediar_diseno(p, columnas, bases, alturas) -> list[Remedio]:
                                    f"{C_MAX_MM:.0f} mm y vigas de hasta {H_MAX_MM:.0f} mm: revise luces, cargas o sistema estructural"))
                for r in out]
     if v is not None:
-        out.append(v)
+        aviso = _obra.tamano_poco_usual(n, v.seccion_mm[0], v.seccion_mm[2], max(p.luces_m))
+        out.append(dataclasses.replace(v, mensaje=f"{v.mensaje} {aviso}") if aviso else v)
     elif not out:
         out.append(Remedio("diseno_por_pisos", "ninguna sección de la biblioteca cumple", None, "seccion_uniforme", "mm",
                            None, None, False, "-", f"Ni ampliando la biblioteca hasta {EVALUACIONES_MAX} evaluaciones se halló un "

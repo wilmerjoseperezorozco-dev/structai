@@ -29,7 +29,7 @@ Generado por `scripts/inventario/registro_motores.py`; no editar a mano. Criteri
 | `incendios` | `motor-incendios` | ? | ? | sí | ? | 124 / 6 | sí | POST /incendios/hidraulica |
 | `licuacion` | `motor-licuacion` | ? | ? | sí | no | 74 / 8 | sí | POST /licuacion/spt |
 | `numerico` | `motor-numerico` | ? | ? | no | ? | 16 / 2 | sí | GET /numerico/familias, POST /numerico/caso |
-| `orquestador_api` | `orquestador` | ? | ? | sí | ? | 342 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto, POST /orquestador/edificio-3d/diseno, POST /orquestador/edificio-3d/cimentacion, POST /orquestador/portico-por-pisos, POST /orquestador/portico-punta-a-punta |
+| `orquestador_api` | `orquestador` | ? | ? | sí | ? | 348 / 9 | sí | POST /orquestador/portico-integral, POST /orquestador/portico-pareto, POST /orquestador/edificio-3d/diseno, POST /orquestador/edificio-3d/cimentacion, POST /orquestador/portico-por-pisos, POST /orquestador/portico-punta-a-punta |
 | `pilotes` | `motor-pilotes` | ? | ? | sí | ? | 89 / 5 | sí | POST /pilotes/capacidad, POST /pilotes/asentamiento |
 | `priorizacion` | `motor-priorizacion` | ? | ? | sí | ? | 49 / 0 | sí | POST /priorizacion/vivienda |
 | `proyecto` | `dag-proyecto` | ? | ? | sí | ? | 46 / 8 | sí | POST /proyecto/estructural |
