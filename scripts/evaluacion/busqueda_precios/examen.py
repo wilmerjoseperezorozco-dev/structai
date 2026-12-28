@@ -61,16 +61,23 @@ def preguntas(carpeta: str) -> list[tuple[str, str, str]]:
 
 
 def main():
+    import httpx
     import rag_multi_norma as rag
     todas = preguntas(sys.argv[1])
     mitad = {"pares": todas[::2], "impares": todas[1::2], "todas": todas}[sys.argv[2]]
 
     def uno(caso):
         grupo, pregunta, patron = caso
-        nombres = [norm(p.nombre) for p in rag.buscar_precios_apu(pregunta, top_k=8)]
+        for intento in range(3):                    # el servidor corta a veces la conexión compartida
+            try:
+                nombres = [norm(p.nombre) for p in rag.buscar_precios_apu(pregunta, top_k=8)]
+                break
+            except httpx.TransportError:
+                if intento == 2:
+                    raise
         return grupo, pregunta, next((i for i, n in enumerate(nombres, 1) if re.search(patron, n)), 0), nombres[:3]
 
-    with ThreadPoolExecutor(6) as ex:
+    with ThreadPoolExecutor(3) as ex:
         filas = list(ex.map(uno, mitad))
     for g in "MIAN":
         r = [f[2] for f in filas if f[0] == g]

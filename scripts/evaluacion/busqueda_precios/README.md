@@ -9,3 +9,18 @@ Mide si `buscar_precios_apu` encuentra la fila correcta, sin modelo de lenguaje.
 - **Regla fijada antes:** se adopta el cambio si en la mitad de prueba M sube y ningún otro grupo baja más de una pregunta.
 
 Uso: `python examen.py CARPETA_PARQUET pares|impares|todas`. Consulta la base real con `SUPABASE_*` del entorno.
+
+## Resultado (2026-12-27)
+
+Aciertos entre las primeras 8 filas, antes y después de `packages/structai/relevancia_precios.py`:
+
+| Grupo | Ajuste, antes | Ajuste, después | Prueba, antes | Prueba, después |
+|---|---|---|---|---|
+| M, escritas a mano | 11 de 13 | 12 de 13 | 11 de 13 | 13 de 13 |
+| I, insumos | 18 de 20 | 20 de 20 | 19 de 20 | 20 de 20 |
+| A, actividades | 12 de 15 | 15 de 15 | 15 de 15 | 15 de 15 |
+| N, nacional | 15 de 15 | 15 de 15 | 15 de 15 | 15 de 15 |
+
+Se cumple la regla y se adopta. Cuesta una consulta corta más a la base, cerca de 0,3 s. Los grupos I, A y N usan el nombre exacto: son más fáciles que
+una pregunta real. Las preguntas de M las escribió quien hizo el cambio, y tres ya se sabía que fallaban o acertaban. «Demoler un andén de concreto» sigue
+sin encontrarse.
