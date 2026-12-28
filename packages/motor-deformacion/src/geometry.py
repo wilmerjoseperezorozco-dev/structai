@@ -193,6 +193,21 @@ def seccion_circular_hueca(r_ext: float, r_int: float, cov_dimension: float = 0.
     )
 
 
+def seccion_aligerada(b: float, h: float, loseta: float = 0.05, ancho_nervio: float = 0.10, separacion: float = 0.60,
+                      cov_dimension: float = 0.02) -> SeccionTransversal:
+    """Losa nervada en una dirección, reducida a una T con los nervios que caben en el ancho b (m).
+
+    Las medidas del nervio son las mínimas habituales de C.8.13 (loseta de 5 cm, nervio de 10 cm cada 60 cm): HIPÓTESIS para
+    cuando solo se conoce el espesor. Por debajo de 10 cm de altura no hay aligerada posible y se rechaza.
+    """
+    if h < 2 * loseta:
+        raise ValueError("Una losa aligerada necesita al menos el doble del espesor de su loseta.")
+    alma = b * ancho_nervio / separacion
+    y0, y1, w = h - loseta, h, b / 2
+    v = [(-alma / 2, 0.0), (alma / 2, 0.0), (alma / 2, y0), (w, y0), (w, y1), (-w, y1), (-w, y0), (-alma / 2, y0)]
+    return seccion_desde_poligono(f"Losa aligerada {b*100:.0f}×{h*100:.0f} cm", v, cov_dimension)
+
+
 def seccion_I(b_ala: float, t_ala: float, h_alma: float, t_alma: float, cov_dimension: float = 0.02) -> SeccionTransversal:
     """
     Perfil I/H simétrico compuesto por 3 rectángulos (ala sup, alma, ala inf).

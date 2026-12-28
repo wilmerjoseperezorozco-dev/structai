@@ -15,7 +15,7 @@ conozcan, porque la geometría real es el mayor factor de incertidumbre.
 from typing import Optional
 
 from .models import CondicionApoyo, ElementoEstructural, TipoElemento
-from .geometry import seccion_rectangular
+from .geometry import seccion_aligerada, seccion_rectangular
 from .catalogue import MATERIALES
 
 # clase_detectada → (tipo_elemento, fabricante_seccion, condicion_apoyo_tipica, longitud_defecto_m)
@@ -42,11 +42,14 @@ def elemento_desde_deteccion(
     if plantilla is None:
         return None
 
+    ancho, alto = b or plantilla["b"], h or plantilla["h"]
+    # Una aligerada no es maciza: con la sección llena de 200 mm la rigidez salía 3 veces la real y la flecha, un tercio
+    seccion = (seccion_aligerada(ancho, alto) if clase == "placa_aligerada" else seccion_rectangular(b=ancho, h=alto))
     return ElementoEstructural(
         id=elemento_id or f"{clase}-auto",
         tipo_elemento=plantilla["tipo"],
         material=MATERIALES[plantilla["material"]],
-        seccion=seccion_rectangular(b=b or plantilla["b"], h=h or plantilla["h"]),
+        seccion=seccion,
         longitud=longitud or plantilla["longitud"],
         condicion_apoyo=plantilla["apoyo"],
     )

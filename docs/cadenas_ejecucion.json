@@ -1,11 +1,11 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1161,
- "funciones": 5901,
+ "modulos": 1166,
+ "funciones": 5931,
  "resolucion": {
   "externo": 1540,
-  "import": 545,
+  "import": 549,
   "local": 885,
   "por_nombre": 197
  },
@@ -7082,7 +7082,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:88",
+     "linea": "apps/api/routers/concreto.py:92",
      "norma": true
     }
    ]
@@ -7107,7 +7107,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:126",
+     "linea": "apps/api/routers/concreto.py:130",
      "norma": true
     }
    ]
@@ -7132,7 +7132,32 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:137",
+     "linea": "apps/api/routers/concreto.py:141",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /concreto/embebidos",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/concreto.py::endpoint_embebidos",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-concreto/src/embebidos.py::revisar_embebidos",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "apps/api/routers/concreto.py:257",
      "norma": true
     }
    ]
@@ -7157,7 +7182,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:182",
+     "linea": "apps/api/routers/concreto.py:186",
      "norma": true
     }
    ]
@@ -7182,7 +7207,32 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:202",
+     "linea": "apps/api/routers/concreto.py:206",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /concreto/losa-colaborante",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/concreto.py::endpoint_losa_colaborante",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-concreto/src/losa_colaborante.py::losa_colaborante",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "apps/api/routers/concreto.py:247",
      "norma": true
     }
    ]
@@ -7207,7 +7257,57 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:115",
+     "linea": "apps/api/routers/concreto.py:119",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /concreto/losa-nervada",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/concreto.py::endpoint_losa_nervada",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-concreto/src/losa_nervada.py::losa_nervada",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "apps/api/routers/concreto.py:227",
+     "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "POST /concreto/losa-sobre-vigas",
+   "clase": "endpoint",
+   "familia": "motor",
+   "funcion": "apps/api/routers/concreto.py::endpoint_losa_sobre_vigas",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "dependiente_de_norma"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "packages/motor-concreto/src/losa_sobre_vigas.py::losa_sobre_vigas",
+     "tipo": "motor",
+     "tipos": [
+      "motor"
+     ],
+     "via": "import",
+     "linea": "apps/api/routers/concreto.py:237",
      "norma": true
     }
    ]
@@ -7232,7 +7332,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:99",
+     "linea": "apps/api/routers/concreto.py:103",
      "norma": true
     }
    ]
@@ -7257,7 +7357,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:160",
+     "linea": "apps/api/routers/concreto.py:164",
      "norma": true
     }
    ]
@@ -7282,7 +7382,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:171",
+     "linea": "apps/api/routers/concreto.py:175",
      "norma": true
     }
    ]
@@ -7308,7 +7408,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:192",
+     "linea": "apps/api/routers/concreto.py:196",
      "norma": true
     }
    ]
@@ -7333,7 +7433,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:149",
+     "linea": "apps/api/routers/concreto.py:153",
      "norma": true
     }
    ]
@@ -7358,7 +7458,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:68",
+     "linea": "apps/api/routers/concreto.py:72",
      "norma": true
     }
    ]
@@ -7384,7 +7484,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:213",
+     "linea": "apps/api/routers/concreto.py:217",
      "norma": true
     }
    ]
@@ -7409,7 +7509,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:78",
+     "linea": "apps/api/routers/concreto.py:82",
      "norma": true
     }
    ]
@@ -7434,7 +7534,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/routers/concreto.py:59",
+     "linea": "apps/api/routers/concreto.py:63",
      "norma": true
     }
    ]

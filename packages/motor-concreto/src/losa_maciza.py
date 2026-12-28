@@ -23,6 +23,7 @@ PHI_FLEXION = 0.90                  # C.9.3.2.1
 PHI_CORTANTE = 0.75                 # C.9.3.2.3
 EPS_T_MIN = 0.005                   # sección controlada por tracción
 RAZON_VANOS_MAX = 1.2               # C.13.5.5.3 (b)
+VOLADIZO_MAX = 0.4                  # del vano extremo; más largo exige análisis
 L_SOBRE_D_MAX = 3.0                 # C.13.5.5.3 (d)
 BARRAS_LOSA = ["3", "4", "5", "6"]
 SEPARACION_PREFERIDA_MM = 100
@@ -43,6 +44,7 @@ class SolicitudLosaUnaDireccion(_Entrada):
                                         description="Luz libre ℓn de cada vano, de izquierda a derecha (m)")
     apoyo_extremo: Apoyo = Field(..., description="simple: extremo no restringido (p. ej. sobre muro de mampostería); "
                                                   "viga_borde o columna: monolítico con el apoyo")
+    voladizo_m: float = Field(0.0, ge=0, le=4, description="Voladizo libre en un extremo; 0 si no hay")
     ancho_apoyos_mm: float = Field(300, ge=100, le=1500, allow_inf_nan=False,
                                    description="Para la luz centro a centro de la tabla C.9.5(a)")
     espesor_mm: Optional[float] = Field(None, ge=60, le=500, allow_inf_nan=False,
@@ -173,6 +175,8 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
         else:
             caso = "ambos"
         hmins.append(l_cc / _H_MIN[caso] * fy_f)
+    if s.voladizo_m > 0:
+        hmins.append(s.voladizo_m * 1000 / _H_MIN["voladizo"] * fy_f)
     h_min = max(hmins)
     h = s.espesor_mm if s.espesor_mm is not None else math.ceil(h_min / 10 - 1e-9) * 10
     deflexion = "cumple_por_espesor_minimo"
@@ -199,6 +203,9 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
             en_borde_dominio=True, advertencias=avisos + [motivo])
 
     # Dominio del método
+    if s.voladizo_m > VOLADIZO_MAX * min(ln[0], ln[-1]) + 1e-12:
+        return no_calcula(f"El voladizo pasa de {VOLADIZO_MAX:g} veces el vano extremo: puede levantarlo o invertir su momento. "
+                          "Use un análisis elástico.")
     if n == 1:
         if s.apoyo_extremo != "simple":
             return no_calcula("Un solo vano monolítico con sus apoyos: los coeficientes de C.13.5.5.3 exigen dos o más "
@@ -222,6 +229,11 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
         cortes = [("vano 1, cara izquierda", 1.0, ln[0]), ("vano 1, cara derecha", 1.0, ln[0])]
     else:
         demandas, cortes = momentos_coeficientes(ln, s.apoyo_extremo)
+    if s.voladizo_m > 0:                                # wu·ℓ²/2 y wu·ℓ en la cara del apoyo
+        demandas = demandas + [("voladizo, negativo", 2.0, s.voladizo_m)]
+        cortes = cortes + [("voladizo, cara del apoyo", 2.0, s.voladizo_m)]
+        avisos.append("Voladizo con carga uniforme: la baranda, los muros en la punta y las cargas concentradas no están incluidos. "
+                      "Su acero superior debe anclarse dentro del vano vecino.")
     secciones, motivos = [], []
     for ubic, den, l_ in demandas:
         mu = wu * l_ * l_ / den
