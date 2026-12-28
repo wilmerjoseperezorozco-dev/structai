@@ -410,7 +410,8 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
         "el momento de C.13-7 puede ir en cualquier sentido y se toma con |c|. |Mux| y |Muy| se combinan a la vez "
         "en el vértice crítico de bo (tablero en damero, C.13.7.6.2; combinación sísmica 100 % + 30 %).",
         "Jc calculado por segmentos de la sección crítica (comentario ACI R11.11.7.2; la NSR-10 no lo da).",
-        "Pendientes en v1: cortante en una dirección, deflexiones (C.9.5.3.4), aberturas, ábacos, pernos con cabeza.",
+        "Pendientes en v1: cortante en una dirección, deflexiones (C.9.5.3.4), ábacos, pernos con cabeza. "
+        "Las aberturas van en /concreto/losa-abertura (regla rápida) o /concreto/losa-placa (análisis).",
     ]
     if s.refuerzo_punzonamiento == "estribos":
         supuestos.append(

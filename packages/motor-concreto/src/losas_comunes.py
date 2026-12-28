@@ -8,6 +8,7 @@ from typing import List, Optional, Tuple
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import schemas_salida as sal
+from .schemas_salida import Comprobacion
 from .viga import AREA_MM2, DIAMETRO_MM, GAMMA_CONCRETO_REFORZADO_KN_M3, cuantia_minima_retraccion
 
 GAMMA = GAMMA_CONCRETO_REFORZADO_KN_M3
@@ -26,16 +27,6 @@ FIRMA = "Un optimizador propone; el ingeniero firma."
 
 class Entrada(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-
-
-class Comprobacion(sal._Valor):
-    nombre: str
-    valor: float
-    limite: float
-    unidad: str
-    sentido: str = Field(description="«min»: el valor debe ser al menos el límite; «max»: a lo sumo el límite")
-    cumple: bool
-    norma: str
 
 
 class RefuerzoNervio(sal._Valor):

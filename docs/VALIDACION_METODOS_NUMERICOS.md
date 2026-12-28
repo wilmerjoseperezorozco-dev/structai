@@ -63,6 +63,20 @@ Se leyó contra qué comparan sus pruebas; no se volvió a medir el error en los
 | `motor-columnas` | Cálculo a mano y un caso publicado de madera; acero y compuestas sin caso publicado |
 | `motor-pilotes` | Cálculo a mano e integración independiente del fuste |
 
+## Losa con aberturas y columnas (`motor-concreto`, `losa_placa`)
+
+Placa delgada por elementos finitos, C.13.4.1 de la NSR-10. Las pruebas están en `test_losa_aberturas.py`.
+
+| Caso | Contra qué se compara | Diferencia aceptada |
+|---|---|---|
+| Cuatro, tres y dos bordes apoyados | Coeficientes de Timoshenko | 0,5 % en flecha; 2,5 % en momento |
+| Placa sobre columnas, paño interior | Coeficiente de Timoshenko | 3 % en flecha |
+| Hueco central de 0,2 y 0,4 del lado | Otro elemento, el triángulo de Morley, con dos mallas y extrapolación | 2 % en flecha |
+| Corte completo de una losa sobre nueve columnas | Equilibrio de carga y reacciones | 2 % en momento |
+
+Los momentos junto a una esquina de abertura crecen sin límite al refinar la malla. Por eso se promedian en 1 m, un criterio de
+StructAI que no viene de la norma. Falta comparar el acero resultante con un ejemplo de diseño publicado.
+
 ## Lo que falta
 
 - Golpe de ariete con fricción: comparado con otro método; falta un caso medido o publicado.

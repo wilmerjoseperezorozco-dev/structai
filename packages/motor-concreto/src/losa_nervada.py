@@ -12,6 +12,7 @@ from pydantic import Field
 
 from . import losas_comunes as lc
 from . import schemas_salida as sal
+from .flecha_losa import ValorFlechaLosa, flecha_del_diseno
 from .losa_maciza import L_SOBRE_D_MAX, RAZON_VANOS_MAX, VOLADIZO_MAX, Apoyo, momentos_coeficientes
 
 _H_MIN = {"simple": 16.0, "un_extremo": 18.5, "ambos": 21.0, "voladizo": 8.0}      # Tabla C.9.5(a), losas nervadas
@@ -38,6 +39,8 @@ class SolicitudLosaNervada(lc.Entrada):
     fy_mpa: float = Field(..., ge=240, le=550)
     recubrimiento_mm: float = Field(20, ge=20, le=75, description="Libre hasta la barra longitudinal; con estribo, súmele su diámetro")
     soporta_particiones_fragiles: bool = Field(False, description="Si es True la tabla C.9.5(a) no basta (C.9.5.2.1)")
+    fraccion_viva_permanente: Optional[float] = Field(None, ge=0, le=1, description="Si la da y la tabla C.9.5(a) no basta, se "
+                                                      "calcula la flecha (C.9.5.2)")
 
 
 class Riostras(sal._Valor):
@@ -52,7 +55,10 @@ class ValorLosaNervada(sal._Valor):
     motivos_no_factible: List[str]
     altura_total_mm: float
     altura_minima_tabla_mm: float
-    estado_deflexion: Literal["cumple_por_espesor_minimo", "pendiente"]
+    estado_deflexion: Literal["cumple_por_espesor_minimo", "pendiente", "cumple_calculada", "no_cumple_calculada"]
+    flecha: Optional[ValorFlechaLosa] = Field(None, description="Solo si hizo falta calcularla")
+    concreto_m3_m2: float = Field(description="Por m² de losa, sin vigas ni desperdicio")
+    aligerante_m3_m2: float = Field(description="Volumen de bloque o casetón por m², descontando los nervios")
     peso_propio_kn_m2: float
     carga_muerta_kn_m2: float
     wu_kn_m2: float
@@ -119,9 +125,6 @@ def losa_nervada(s: SolicitudLosaNervada) -> ResultadoLosaNervada:
     deflexion = "cumple_por_espesor_minimo"
     if s.soporta_particiones_fragiles or h < h_min - 1e-9:
         deflexion = "pendiente"
-        motivos.append(f"Deflexión pendiente: altura {h:.0f} mm, mínima de tabla {h_min:.0f} mm"
-                       + (", y soporta particiones frágiles" if s.soporta_particiones_fragiles else "")
-                       + "; C.9.5.2 exige calcularla y el motor no lo hace todavía.")
 
     # Ala efectiva C.8.12.2: 1/4 de la luz, 8 veces la loseta a cada lado y mitad de la distancia libre
     ln_min = min(ln) * 1000
@@ -156,13 +159,28 @@ def losa_nervada(s: SolicitudLosaNervada) -> ResultadoLosaNervada:
                              s.fc_mpa, min(s.fy_mpa, 420.0))
     if los.malla_diametro_mm is None:
         motivos.append(f"Loseta: {los.gobierna}.")
+    detalle = None
+    if deflexion == "pendiente" and s.fraccion_viva_permanente is not None and s.voladizo_m == 0 and all(f.as_provista_mm2 for f in flex):
+        detalle = flecha_del_diseno(
+            {"tipo": "nervada", "altura_total_mm": h, "loseta_superior_mm": s.loseta_superior_mm, "ancho_nervio_mm": s.ancho_nervio_mm,
+             "separacion_nervios_mm": s.separacion_nervios_mm}, [x + s.ancho_apoyos_mm / 1000 for x in ln],
+            [f.as_provista_mm2 for f in flex if "positivo" in f.ubicacion], [f.as_provista_mm2 for f in flex if "interior), negativo" in f.ubicacion],
+            h - d_v, d_m, s.carga_viva_kn_m2, s.fraccion_viva_permanente, s.soporta_particiones_fragiles, s.fc_mpa).valor
+        deflexion = "cumple_calculada" if detalle.cumple else "no_cumple_calculada"
+    if deflexion == "pendiente":
+        motivos.append(f"Deflexión pendiente: altura {h:.0f} mm, mínima de tabla {h_min:.0f} mm"
+                       + (", y soporta particiones frágiles" if s.soporta_particiones_fragiles else "")
+                       + "; C.9.5.2 exige calcularla: dé fraccion_viva_permanente (con voladizo, aparte).")
+    elif deflexion == "no_cumple_calculada":
+        motivos.append(f"Deflexión: no cumple la Tabla C.9.5(b) en el vano {detalle.vano_critico}.")
     s_r = min(10 * h, 4000.0)
     cant = [max(0, math.ceil((x * 1000 + s.ancho_nervio_mm) / (s_r + s.ancho_nervio_mm) - 1e-9) - 1) for x in ln]
     rios = Riostras(separacion_libre_maxima_mm=s_r, cantidad_por_vano=cant,
                     carga_mayorada_sobre_apoyo_kn=2 * w * max(ln))
     valor = ValorLosaNervada(
         factible=not motivos, motivos_no_factible=motivos, altura_total_mm=h, altura_minima_tabla_mm=h_min,
-        estado_deflexion=deflexion, peso_propio_kn_m2=pp, carga_muerta_kn_m2=d_m, wu_kn_m2=wu, wu_nervio_kn_m=w, geometria=geo,
+        estado_deflexion=deflexion, flecha=detalle, concreto_m3_m2=(pp - s.aligerante_kn_m2) / lc.GAMMA,
+        aligerante_m3_m2=(h - s.loseta_superior_mm) * (1 - s.ancho_nervio_mm / s.separacion_nervios_mm) / 1000, peso_propio_kn_m2=pp, carga_muerta_kn_m2=d_m, wu_kn_m2=wu, wu_nervio_kn_m=w, geometria=geo,
         flexion=flex, cortante=cortes, loseta=los, riostras=rios,
         conducto_maximo_en_loseta_mm=max(0.0, min(s.loseta_superior_mm - 25, h / 3)))
     return ResultadoLosaNervada(

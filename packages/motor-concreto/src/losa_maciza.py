@@ -58,6 +58,8 @@ class SolicitudLosaUnaDireccion(_Entrada):
                                     description="Libre hasta la barra; 20 mm es el de losas no expuestas")
     barra: Optional[Literal["3", "4", "5", "6"]] = Field(None, description="Si se omite, la menor con s ≥ 100 mm")
     soporta_particiones_fragiles: bool = Field(False, description="Si es True la tabla C.9.5(a) no aplica (C.9.5.2.1)")
+    fraccion_viva_permanente: Optional[float] = Field(None, ge=0, le=1, description="Si la da y la tabla C.9.5(a) no basta, se "
+                                                      "calcula la flecha (C.9.5.2)")
 
 
 def beta1(fc: float) -> float:
@@ -183,11 +185,11 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
     if s.soporta_particiones_fragiles:
         deflexion = "pendiente"
         avisos.append("La losa soporta particiones frágiles: la tabla C.9.5(a) no aplica y hay que calcular las "
-                      "deflexiones (C.9.5.2.1) con /concreto/losa-flecha.")
+                      "deflexiones (C.9.5.2.1): dé fraccion_viva_permanente o use /concreto/losa-flecha.")
     elif h < h_min:
         deflexion = "pendiente"
         avisos.append(f"El espesor {h:.0f} mm es menor que el mínimo de la tabla C.9.5(a) ({h_min:.0f} mm): hay que "
-                      "calcular las deflexiones con /concreto/losa-flecha.")
+                      "calcular las deflexiones: dé fraccion_viva_permanente o use /concreto/losa-flecha.")
     d_muerta = GAMMA_CONCRETO_KN_M3 * h / 1000 + s.carga_muerta_adicional_kn_m2
     wu = max(1.4 * d_muerta, 1.2 * d_muerta + 1.6 * s.carga_viva_kn_m2)
     base = dict(espesor_mm=h, espesor_minimo_tabla_mm=h_min, carga_muerta_kn_m2=d_muerta,
@@ -257,10 +259,22 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
     retr = sal.RefuerzoRetraccion(cuantia=cuantia_retraccion(s.fy_mpa), as_mm2_m=as_min, barra="3",
                                   separacion_mm=sep_t, as_provista_mm2_m=AREA_MM2["3"] * B_MM / sep_t)
     # #713: la resistencia sola no hace factible la losa si C.9.5 exige un cálculo de deflexiones que falta.
-    no_factible = motivos + (["Deflexión pendiente: C.9.5 exige calcularla y el motor no lo hace todavía (#292)."]
-                             if deflexion == "pendiente" else [])
+    detalle = None
+    con_acero = {x.ubicacion: x for x in secciones if x.as_provista_mm2_m is not None}
+    if deflexion == "pendiente" and s.fraccion_viva_permanente is not None and s.voladizo_m == 0 and len(con_acero) == len(secciones):
+        from .flecha_losa import flecha_del_diseno
+        d_ = min(x.d_mm for x in secciones)
+        detalle = flecha_del_diseno({"tipo": "maciza", "espesor_mm": h}, [x + s.ancho_apoyos_mm / 1000 for x in ln],
+                                    [x.as_provista_mm2_m for x in secciones if "positivo" in x.ubicacion],
+                                    [x.as_provista_mm2_m for x in secciones if "interior), negativo" in x.ubicacion], h - d_, d_muerta,
+                                    s.carga_viva_kn_m2, s.fraccion_viva_permanente, s.soporta_particiones_fragiles, s.fc_mpa).valor
+        deflexion = "cumple_calculada" if detalle.cumple else "no_cumple_calculada"
+        avisos = [a for a in avisos if "fraccion_viva_permanente" not in a]
+    no_factible = motivos + (["Deflexión pendiente: C.9.5 exige calcularla (dé fraccion_viva_permanente; con voladizo, aparte)."]
+                             if deflexion == "pendiente" else [f"Deflexión: no cumple la Tabla C.9.5(b) en el vano {detalle.vano_critico}."]
+                             if deflexion == "no_cumple_calculada" else [])
     valor = sal.ValorLosaUnaDireccion(**base, metodo=metodo, factible=not no_factible,
-                                      factible_resistencia=not motivos, estado_deflexion=deflexion,
+                                      factible_resistencia=not motivos, estado_deflexion=deflexion, flecha=detalle,
                                       motivo_no_factible="; ".join(no_factible) or None, secciones=secciones,
                                       cortantes=cortantes, refuerzo_retraccion=retr)
     return sal.ResultadoLosaUnaDireccion(

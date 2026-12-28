@@ -157,6 +157,14 @@
 "/concreto/losa-colaborante": [
   {"luz_m": 1.8, "vanos_formaleta": 3, "apuntalada": false, "concreto_sobre_cresta_mm": 60, "fc_mpa": 21, "pernos_19mm_por_m": 0, "carga_muerta_adicional_kn_m2": 1.5, "carga_viva_kn_m2": 1.8, "lamina": {"altura_mm": 55, "paso_mm": 200, "ancho_medio_valle_mm": 90, "espesor_base_mm": 0.76, "fy_mpa": 255, "peso_kn_m2": 0.073, "as_mm2_m": 903, "centroide_mm": 28.4, "inercia_mm4_m": 368900, "s_positivo_mm3_m": 11460, "s_negativo_mm3_m": 12810, "area_almas_mm2_m": 316, "area_aleta_inferior_mm2_m": 270, "fuente": "Catálogo de fabricante"}}
 ],
+"/concreto/losa-abertura": [
+  {"sistema": "sin_vigas", "luz_x_m": 6, "luz_y_m": 8, "abertura": {"x0_m": 2, "y0_m": 2, "ancho_x_m": 2, "ancho_y_m": 4}, "as_x_mm2_m": 500, "as_y_mm2_m": 400},
+  {"sistema": "sin_vigas", "luz_x_m": 6, "luz_y_m": 6.4, "abertura": {"x0_m": 0.5, "y0_m": 3, "ancho_x_m": 0.7, "ancho_y_m": 0.8}, "as_x_mm2_m": 500, "as_y_mm2_m": 400}
+],
+"/concreto/losa-placa": [
+  {"largo_x_m": 5, "largo_y_m": 6, "espesor_mm": 170, "apoyos": [{"x0_m": 0, "y0_m": 0, "x1_m": 5, "y1_m": 0}, {"x0_m": 0, "y0_m": 6, "x1_m": 5, "y1_m": 6}, {"x0_m": 0, "y0_m": 0, "x1_m": 0, "y1_m": 6}, {"x0_m": 5, "y0_m": 0, "x1_m": 5, "y1_m": 6}], "columnas": [], "altura_columnas_m": 3, "aberturas": [{"x0_m": 2, "y0_m": 2, "ancho_x_m": 1, "ancho_y_m": 2}], "carga_muerta_kn_m2": 6, "carga_viva_kn_m2": 1.8, "fraccion_viva_permanente": 0.25, "elementos_apoyados": "fragiles", "luz_para_flecha_m": 5, "fc_mpa": 21, "fy_mpa": 420, "recubrimiento_a_centro_barra_mm": 32},
+  {"largo_x_m": 10.5, "largo_y_m": 10.5, "espesor_mm": 250, "apoyos": [], "columnas": [{"x_m": 0.25, "y_m": 0.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 0.25, "y_m": 5.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 0.25, "y_m": 10.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 5.25, "y_m": 0.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 5.25, "y_m": 5.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 5.25, "y_m": 10.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 10.25, "y_m": 0.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 10.25, "y_m": 5.25, "lado_x_mm": 500, "lado_y_mm": 500}, {"x_m": 10.25, "y_m": 10.25, "lado_x_mm": 500, "lado_y_mm": 500}], "altura_columnas_m": 3, "aberturas": [{"x0_m": 2, "y0_m": 2, "ancho_x_m": 1, "ancho_y_m": 1.5}], "carga_muerta_kn_m2": 7.5, "carga_viva_kn_m2": 1.8, "fraccion_viva_permanente": 0.25, "elementos_apoyados": "no_fragiles", "luz_para_flecha_m": 5, "fc_mpa": 28, "fy_mpa": 420, "recubrimiento_a_centro_barra_mm": 32}
+],
 "/concreto/losa-nervada": [
   {"luces_libres_m": [5, 5, 5], "apoyo_extremo": "viga_borde", "altura_total_mm": 300, "loseta_superior_mm": 50, "ancho_nervio_mm": 120, "separacion_nervios_mm": 600, "aligeramiento": "removible_o_liviano", "aligerante_kn_m2": 0.1, "carga_muerta_adicional_kn_m2": 2.5, "carga_viva_kn_m2": 1.8, "fc_mpa": 21, "fy_mpa": 420}
 ],

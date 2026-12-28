@@ -352,6 +352,43 @@
     "title": "APUItem",
     "type": "object"
    },
+   "Abertura": {
+    "additionalProperties": false,
+    "properties": {
+     "ancho_x_m": {
+      "maximum": 20.0,
+      "minimum": 0.05,
+      "title": "Ancho X M",
+      "type": "number"
+     },
+     "ancho_y_m": {
+      "maximum": 20.0,
+      "minimum": 0.05,
+      "title": "Ancho Y M",
+      "type": "number"
+     },
+     "x0_m": {
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "X0 M",
+      "type": "number"
+     },
+     "y0_m": {
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Y0 M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x0_m",
+     "y0_m",
+     "ancho_x_m",
+     "ancho_y_m"
+    ],
+    "title": "Abertura",
+    "type": "object"
+   },
    "AbiertaPared": {
     "additionalProperties": false,
     "properties": {
@@ -2191,6 +2228,43 @@
     "title": "Apoyo3D",
     "type": "object"
    },
+   "ApoyoLineal": {
+    "additionalProperties": false,
+    "properties": {
+     "x0_m": {
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "X0 M",
+      "type": "number"
+     },
+     "x1_m": {
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "X1 M",
+      "type": "number"
+     },
+     "y0_m": {
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Y0 M",
+      "type": "number"
+     },
+     "y1_m": {
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Y1 M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x0_m",
+     "y0_m",
+     "x1_m",
+     "y1_m"
+    ],
+    "title": "ApoyoLineal",
+    "type": "object"
+   },
    "ApoyoNudo": {
     "additionalProperties": false,
     "properties": {
@@ -3934,6 +4008,47 @@
      "advertencias"
     ],
     "title": "BombeoResponse",
+    "type": "object"
+   },
+   "BordeAbertura": {
+    "additionalProperties": false,
+    "properties": {
+     "a_cada_lado_x_mm2": {
+      "description": "Mitad arriba y mitad abajo de la abertura, paralelas a x",
+      "title": "A Cada Lado X Mm2",
+      "type": "number"
+     },
+     "a_cada_lado_y_mm2": {
+      "title": "A Cada Lado Y Mm2",
+      "type": "number"
+     },
+     "abertura": {
+      "title": "Abertura",
+      "type": "integer"
+     },
+     "as_interrumpida_x_mm2": {
+      "description": "Barras paralelas a x que corta la abertura, abajo, con el refuerzo máximo de la losa",
+      "title": "As Interrumpida X Mm2",
+      "type": "number"
+     },
+     "as_interrumpida_y_mm2": {
+      "title": "As Interrumpida Y Mm2",
+      "type": "number"
+     },
+     "momento_maximo_junto_al_borde_kn_m_m": {
+      "title": "Momento Maximo Junto Al Borde Kn M M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "abertura",
+     "as_interrumpida_x_mm2",
+     "as_interrumpida_y_mm2",
+     "a_cada_lado_x_mm2",
+     "a_cada_lado_y_mm2",
+     "momento_maximo_junto_al_borde_kn_m_m"
+    ],
+    "title": "BordeAbertura",
     "type": "object"
    },
    "CBRRequest": {
@@ -6242,6 +6357,44 @@
      "lado_2_mm"
     ],
     "title": "ColumnaE",
+    "type": "object"
+   },
+   "ColumnaPlaca": {
+    "additionalProperties": false,
+    "properties": {
+     "lado_x_mm": {
+      "maximum": 2000.0,
+      "minimum": 200.0,
+      "title": "Lado X Mm",
+      "type": "number"
+     },
+     "lado_y_mm": {
+      "maximum": 2000.0,
+      "minimum": 200.0,
+      "title": "Lado Y Mm",
+      "type": "number"
+     },
+     "x_m": {
+      "description": "Centro",
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "X M",
+      "type": "number"
+     },
+     "y_m": {
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Y M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x_m",
+     "y_m",
+     "lado_x_mm",
+     "lado_y_mm"
+    ],
+    "title": "ColumnaPlaca",
     "type": "object"
    },
    "CombinacionBiaxial": {
@@ -24846,6 +24999,52 @@
     "title": "PuntoTrayectoria",
     "type": "object"
    },
+   "Punzonamiento": {
+    "additionalProperties": false,
+    "properties": {
+     "columna": {
+      "title": "Columna",
+      "type": "integer"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "perimetro_efectivo_mm": {
+      "description": "Sin la parte que tapan las aberturas vistas desde la columna (C.11.11.6.1)",
+      "title": "Perimetro Efectivo Mm",
+      "type": "number"
+     },
+     "perimetro_mm": {
+      "title": "Perimetro Mm",
+      "type": "number"
+     },
+     "phi_vc_mpa": {
+      "title": "Phi Vc Mpa",
+      "type": "number"
+     },
+     "reaccion_kn": {
+      "title": "Reaccion Kn",
+      "type": "number"
+     },
+     "vu_mpa": {
+      "description": "Con el momento que pasa a la columna",
+      "title": "Vu Mpa",
+      "type": "number"
+     }
+    },
+    "required": [
+     "columna",
+     "reaccion_kn",
+     "perimetro_mm",
+     "perimetro_efectivo_mm",
+     "vu_mpa",
+     "phi_vc_mpa",
+     "cumple"
+    ],
+    "title": "Punzonamiento",
+    "type": "object"
+   },
    "PunzonamientoColumna": {
     "additionalProperties": false,
     "properties": {
@@ -26249,6 +26448,66 @@
     "title": "RefuerzoVigaPiso",
     "type": "object"
    },
+   "RefuerzoZona": {
+    "additionalProperties": false,
+    "properties": {
+     "as_mm2_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Nulo si el espesor no alcanza",
+      "title": "As Mm2 M"
+     },
+     "barras_paralelas_a": {
+      "enum": [
+       "x",
+       "y"
+      ],
+      "title": "Barras Paralelas A",
+      "type": "string"
+     },
+     "cara": {
+      "enum": [
+       "abajo",
+       "arriba"
+      ],
+      "title": "Cara",
+      "type": "string"
+     },
+     "gobierna_minimo": {
+      "title": "Gobierna Minimo",
+      "type": "boolean"
+     },
+     "mu_kn_m_m": {
+      "description": "Con la torsión incluida (Wood–Armer), promedio en 1 m",
+      "title": "Mu Kn M M",
+      "type": "number"
+     },
+     "x_m": {
+      "title": "X M",
+      "type": "number"
+     },
+     "y_m": {
+      "title": "Y M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "cara",
+     "barras_paralelas_a",
+     "mu_kn_m_m",
+     "x_m",
+     "y_m",
+     "gobierna_minimo"
+    ],
+    "title": "RefuerzoZona",
+    "type": "object"
+   },
    "ReglaEvaluada": {
     "additionalProperties": false,
     "properties": {
@@ -27214,6 +27473,58 @@
      "error_integracion_directa"
     ],
     "title": "RespuestaTiempo",
+    "type": "object"
+   },
+   "ResultadoAberturaRapida": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorAberturaRapida"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoAberturaRapida",
     "type": "object"
    },
    "ResultadoAbrasionInput": {
@@ -32159,6 +32470,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoLosaNervada",
+    "type": "object"
+   },
+   "ResultadoLosaPlaca": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorLosaPlaca"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoLosaPlaca",
     "type": "object"
    },
    "ResultadoLosaSobreVigas": {
@@ -38922,6 +39285,59 @@
     "title": "SnapshotKPIResponse",
     "type": "object"
    },
+   "SolicitudAberturaRapida": {
+    "additionalProperties": false,
+    "properties": {
+     "abertura": {
+      "$ref": "#/components/schemas/Abertura"
+     },
+     "as_x_mm2_m": {
+      "description": "Refuerzo paralelo a x donde va la abertura, en una cara",
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "As X Mm2 M",
+      "type": "number"
+     },
+     "as_y_mm2_m": {
+      "maximum": 20000.0,
+      "minimum": 0.0,
+      "title": "As Y Mm2 M",
+      "type": "number"
+     },
+     "luz_x_m": {
+      "description": "Paño entre ejes de columnas; una columna en cada esquina, la primera en (0, 0)",
+      "maximum": 15.0,
+      "minimum": 2.0,
+      "title": "Luz X M",
+      "type": "number"
+     },
+     "luz_y_m": {
+      "maximum": 15.0,
+      "minimum": 2.0,
+      "title": "Luz Y M",
+      "type": "number"
+     },
+     "sistema": {
+      "enum": [
+       "sin_vigas",
+       "con_vigas",
+       "una_direccion"
+      ],
+      "title": "Sistema",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sistema",
+     "luz_x_m",
+     "luz_y_m",
+     "abertura",
+     "as_x_mm2_m",
+     "as_y_mm2_m"
+    ],
+    "title": "SolicitudAberturaRapida",
+    "type": "object"
+   },
    "SolicitudAceleracion": {
     "additionalProperties": false,
     "properties": {
@@ -43448,7 +43864,7 @@
        "maximum": 20000.0,
        "type": "number"
       },
-      "maxItems": 12,
+      "maxItems": 20,
       "title": "Acero Inferior Mm2",
       "type": "array"
      },
@@ -43459,14 +43875,14 @@
        "maximum": 20000.0,
        "type": "number"
       },
-      "maxItems": 12,
+      "maxItems": 20,
       "title": "Acero Superior Mm2",
       "type": "array"
      },
      "carga_muerta_kn_m2": {
       "description": "Total de servicio, CON el peso propio",
       "exclusiveMinimum": 0.0,
-      "maximum": 60.0,
+      "maximum": 100.0,
       "title": "Carga Muerta Kn M2",
       "type": "number"
      },
@@ -43488,7 +43904,7 @@
      },
      "fc_mpa": {
       "maximum": 56.0,
-      "minimum": 21.0,
+      "minimum": 17.0,
       "title": "Fc Mpa",
       "type": "number"
      },
@@ -43502,11 +43918,11 @@
      "luces_m": {
       "description": "Entre ejes",
       "items": {
-       "maximum": 15.0,
-       "minimum": 1.0,
+       "maximum": 16.0,
+       "minimum": 0.5,
        "type": "number"
       },
-      "maxItems": 12,
+      "maxItems": 20,
       "minItems": 1,
       "title": "Luces M",
       "type": "array"
@@ -44927,6 +45343,20 @@
       "title": "Fc Mpa",
       "type": "number"
      },
+     "fraccion_viva_permanente": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si la da y la tabla C.9.5(a) no basta, se calcula la flecha (C.9.5.2)",
+      "title": "Fraccion Viva Permanente"
+     },
      "fy_mpa": {
       "maximum": 550.0,
       "minimum": 240.0,
@@ -45004,6 +45434,135 @@
      "fy_mpa"
     ],
     "title": "SolicitudLosaNervada",
+    "type": "object"
+   },
+   "SolicitudLosaPlaca": {
+    "additionalProperties": false,
+    "properties": {
+     "aberturas": {
+      "items": {
+       "$ref": "#/components/schemas/Abertura"
+      },
+      "maxItems": 20,
+      "title": "Aberturas",
+      "type": "array"
+     },
+     "altura_columnas_m": {
+      "description": "Entrepiso; sin columnas no influye",
+      "maximum": 12.0,
+      "minimum": 1.0,
+      "title": "Altura Columnas M",
+      "type": "number"
+     },
+     "apoyos": {
+      "description": "Vigas rígidas o muros; lista vacía si la losa va solo sobre columnas",
+      "items": {
+       "$ref": "#/components/schemas/ApoyoLineal"
+      },
+      "maxItems": 40,
+      "title": "Apoyos",
+      "type": "array"
+     },
+     "carga_muerta_kn_m2": {
+      "description": "De servicio, CON el peso propio",
+      "exclusiveMinimum": 0.0,
+      "maximum": 60.0,
+      "title": "Carga Muerta Kn M2",
+      "type": "number"
+     },
+     "carga_viva_kn_m2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Carga Viva Kn M2",
+      "type": "number"
+     },
+     "columnas": {
+      "description": "Columnas sin viga; lista vacía si no hay",
+      "items": {
+       "$ref": "#/components/schemas/ColumnaPlaca"
+      },
+      "maxItems": 40,
+      "title": "Columnas",
+      "type": "array"
+     },
+     "elementos_apoyados": {
+      "description": "Tabiques y acabados sobre la losa",
+      "enum": [
+       "no_fragiles",
+       "fragiles"
+      ],
+      "title": "Elementos Apoyados",
+      "type": "string"
+     },
+     "espesor_mm": {
+      "maximum": 600.0,
+      "minimum": 80.0,
+      "title": "Espesor Mm",
+      "type": "number"
+     },
+     "fc_mpa": {
+      "maximum": 56.0,
+      "minimum": 21.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fraccion_viva_permanente": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Fraccion Viva Permanente",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "largo_x_m": {
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Largo X M",
+      "type": "number"
+     },
+     "largo_y_m": {
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Largo Y M",
+      "type": "number"
+     },
+     "luz_para_flecha_m": {
+      "description": "Luz con la que se compara la flecha: la del paño mayor",
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Luz Para Flecha M",
+      "type": "number"
+     },
+     "recubrimiento_a_centro_barra_mm": {
+      "description": "Hasta el centro de la capa más metida: las barras van cruzadas",
+      "maximum": 100.0,
+      "minimum": 15.0,
+      "title": "Recubrimiento A Centro Barra Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "largo_x_m",
+     "largo_y_m",
+     "espesor_mm",
+     "apoyos",
+     "columnas",
+     "altura_columnas_m",
+     "aberturas",
+     "carga_muerta_kn_m2",
+     "carga_viva_kn_m2",
+     "fraccion_viva_permanente",
+     "elementos_apoyados",
+     "luz_para_flecha_m",
+     "fc_mpa",
+     "fy_mpa",
+     "recubrimiento_a_centro_barra_mm"
+    ],
+    "title": "SolicitudLosaPlaca",
     "type": "object"
    },
    "SolicitudLosaSobreVigas": {
@@ -45194,6 +45753,20 @@
       "minimum": 17.0,
       "title": "Fc Mpa",
       "type": "number"
+     },
+     "fraccion_viva_permanente": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Si la da y la tabla C.9.5(a) no basta, se calcula la flecha (C.9.5.2)",
+      "title": "Fraccion Viva Permanente"
      },
      "fy_mpa": {
       "maximum": 550.0,
@@ -52808,6 +53381,44 @@
     "title": "ValidationError",
     "type": "object"
    },
+   "ValorAberturaRapida": {
+    "additionalProperties": false,
+    "properties": {
+     "agregar_a_cada_lado_x_mm2": {
+      "description": "Barras paralelas a x: la mitad de lo cortado, a cada lado, en esa cara",
+      "title": "Agregar A Cada Lado X Mm2",
+      "type": "number"
+     },
+     "agregar_a_cada_lado_y_mm2": {
+      "title": "Agregar A Cada Lado Y Mm2",
+      "type": "number"
+     },
+     "explicacion": {
+      "title": "Explicacion",
+      "type": "string"
+     },
+     "permitida_sin_analisis": {
+      "title": "Permitida Sin Analisis",
+      "type": "boolean"
+     },
+     "zonas": {
+      "items": {
+       "$ref": "#/components/schemas/ZonaAbertura"
+      },
+      "title": "Zonas",
+      "type": "array"
+     }
+    },
+    "required": [
+     "permitida_sin_analisis",
+     "explicacion",
+     "zonas",
+     "agregar_a_cada_lado_x_mm2",
+     "agregar_a_cada_lado_y_mm2"
+    ],
+    "title": "ValorAberturaRapida",
+    "type": "object"
+   },
    "ValorActividad": {
     "additionalProperties": false,
     "properties": {
@@ -56842,6 +57453,11 @@
    "ValorLosaNervada": {
     "additionalProperties": false,
     "properties": {
+     "aligerante_m3_m2": {
+      "description": "Volumen de bloque o casetón por m², descontando los nervios",
+      "title": "Aligerante M3 M2",
+      "type": "number"
+     },
      "altura_minima_tabla_mm": {
       "title": "Altura Minima Tabla Mm",
       "type": "number"
@@ -56852,6 +57468,11 @@
      },
      "carga_muerta_kn_m2": {
       "title": "Carga Muerta Kn M2",
+      "type": "number"
+     },
+     "concreto_m3_m2": {
+      "description": "Por m² de losa, sin vigas ni desperdicio",
+      "title": "Concreto M3 M2",
       "type": "number"
      },
      "conducto_maximo_en_loseta_mm": {
@@ -56869,7 +57490,9 @@
      "estado_deflexion": {
       "enum": [
        "cumple_por_espesor_minimo",
-       "pendiente"
+       "pendiente",
+       "cumple_calculada",
+       "no_cumple_calculada"
       ],
       "title": "Estado Deflexion",
       "type": "string"
@@ -56878,6 +57501,17 @@
       "description": "Cumple geometría, flexión, cortante, loseta y espesor mínimo por deflexión",
       "title": "Factible",
       "type": "boolean"
+     },
+     "flecha": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ValorFlechaLosa"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo si hizo falta calcularla"
      },
      "flexion": {
       "items": {
@@ -56932,6 +57566,8 @@
      "altura_total_mm",
      "altura_minima_tabla_mm",
      "estado_deflexion",
+     "concreto_m3_m2",
+     "aligerante_m3_m2",
      "peso_propio_kn_m2",
      "carga_muerta_kn_m2",
      "wu_kn_m2",
@@ -56943,6 +57579,111 @@
      "conducto_maximo_en_loseta_mm"
     ],
     "title": "ValorLosaNervada",
+    "type": "object"
+   },
+   "ValorLosaPlaca": {
+    "additionalProperties": false,
+    "properties": {
+     "aumento_por_aberturas": {
+      "description": "Momento máximo abajo con aberturas entre el de la misma losa sin ellas",
+      "title": "Aumento Por Aberturas",
+      "type": "number"
+     },
+     "bordes": {
+      "items": {
+       "$ref": "#/components/schemas/BordeAbertura"
+      },
+      "title": "Bordes",
+      "type": "array"
+     },
+     "cambio_al_refinar_porcentaje": {
+      "description": "Diferencia de la flecha entre dos mallas: error numérico",
+      "title": "Cambio Al Refinar Porcentaje",
+      "type": "number"
+     },
+     "elementos": {
+      "title": "Elementos",
+      "type": "integer"
+     },
+     "estado_flecha": {
+      "enum": [
+       "cumple",
+       "no_cumple",
+       "pendiente"
+      ],
+      "title": "Estado Flecha",
+      "type": "string"
+     },
+     "factible_resistencia": {
+      "description": "Flexión y punzonamiento; no incluye la flecha ni el cortante en una dirección",
+      "title": "Factible Resistencia",
+      "type": "boolean"
+     },
+     "flecha_despues_de_tabiques_max_mm": {
+      "description": "Diferida más viva, toda la losa tan fisurada como la sección más cargada; igual a la mínima si ninguna se fisura",
+      "title": "Flecha Despues De Tabiques Max Mm",
+      "type": "number"
+     },
+     "flecha_despues_de_tabiques_min_mm": {
+      "description": "Diferida más viva, sección sin fisurar",
+      "title": "Flecha Despues De Tabiques Min Mm",
+      "type": "number"
+     },
+     "flecha_sin_fisurar_mm": {
+      "description": "Inmediata, D + L",
+      "title": "Flecha Sin Fisurar Mm",
+      "type": "number"
+     },
+     "limite_flecha_mm": {
+      "title": "Limite Flecha Mm",
+      "type": "number"
+     },
+     "motivos_no_factible": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Motivos No Factible",
+      "type": "array"
+     },
+     "punzonamiento": {
+      "items": {
+       "$ref": "#/components/schemas/Punzonamiento"
+      },
+      "title": "Punzonamiento",
+      "type": "array"
+     },
+     "reaccion_apoyos_kn": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Reaccion Apoyos Kn",
+      "type": "array"
+     },
+     "refuerzo": {
+      "items": {
+       "$ref": "#/components/schemas/RefuerzoZona"
+      },
+      "title": "Refuerzo",
+      "type": "array"
+     }
+    },
+    "required": [
+     "factible_resistencia",
+     "motivos_no_factible",
+     "estado_flecha",
+     "flecha_sin_fisurar_mm",
+     "flecha_despues_de_tabiques_min_mm",
+     "flecha_despues_de_tabiques_max_mm",
+     "limite_flecha_mm",
+     "refuerzo",
+     "aumento_por_aberturas",
+     "bordes",
+     "punzonamiento",
+     "reaccion_apoyos_kn",
+     "cambio_al_refinar_porcentaje",
+     "elementos"
+    ],
+    "title": "ValorLosaPlaca",
     "type": "object"
    },
    "ValorLosaSobreVigas": {
@@ -57104,11 +57845,13 @@
      },
      "estado_deflexion": {
       "default": "no_evaluado",
-      "description": "cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; pendiente = C.9.5 exige calcular deflexiones y el motor no lo hace todavía (#292)",
+      "description": "cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; pendiente = falta la fracción de viva permanente; *_calculada = con C.9.5.2",
       "enum": [
        "cumple_por_espesor_minimo",
        "pendiente",
-       "no_evaluado"
+       "no_evaluado",
+       "cumple_calculada",
+       "no_cumple_calculada"
       ],
       "title": "Estado Deflexion",
       "type": "string"
@@ -57129,6 +57872,17 @@
       ],
       "description": "Flexión, cortante y punzonamiento implementados; None si no se calculó",
       "title": "Factible Resistencia"
+     },
+     "flecha": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ValorFlechaLosa"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo si hizo falta calcularla"
      },
      "metodo": {
       "title": "Metodo",
@@ -61473,6 +62227,38 @@
     "title": "ZapataMedida",
     "type": "object"
    },
+   "ZonaAbertura": {
+    "additionalProperties": false,
+    "properties": {
+     "comprobaciones": {
+      "items": {
+       "$ref": "#/components/schemas/Comprobacion"
+      },
+      "title": "Comprobaciones",
+      "type": "array"
+     },
+     "norma": {
+      "title": "Norma",
+      "type": "string"
+     },
+     "zona": {
+      "enum": [
+       "dos_franjas_centrales",
+       "dos_franjas_de_columna",
+       "franja_de_columna_y_central"
+      ],
+      "title": "Zona",
+      "type": "string"
+     }
+    },
+    "required": [
+     "zona",
+     "norma",
+     "comprobaciones"
+    ],
+    "title": "ZonaAbertura",
+    "type": "object"
+   },
    "ZonaIncendio": {
     "description": "Tipo de zona servida, para determinar el número de hidrantes en uso\nsimultáneo exigido por el Art. 70 de la Res. 0330/2017.",
     "enum": [
@@ -64617,6 +65403,47 @@
     ]
    }
   },
+  "/concreto/losa-abertura": {
+   "post": {
+    "operationId": "endpoint_losa_abertura_concreto_losa_abertura_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAberturaRapida"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAberturaRapida"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "¿Se puede abrir este hueco en la losa sin un análisis especial? Regla rápida (NSR-10 C.13.4.2)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/concreto/losa-clasificacion": {
    "post": {
     "operationId": "endpoint_losa_clasificacion_concreto_losa_clasificacion_post",
@@ -64817,6 +65644,47 @@
      }
     },
     "summary": "Losa aligerada en una dirección: geometría C.8.13, nervio, loseta, cortante y riostras",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/concreto/losa-placa": {
+   "post": {
+    "operationId": "endpoint_losa_placa_concreto_losa_placa_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudLosaPlaca"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoLosaPlaca"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Losa maciza con aberturas, sobre vigas, muros o columnas, por elementos finitos (NSR-10 C.13.4.1 y C.11.11.6)",
     "tags": [
      "Concreto y excavación"
     ]
@@ -73036,6 +73904,47 @@
     ]
    }
   },
+  "/v1/concreto/losa-abertura": {
+   "post": {
+    "operationId": "endpoint_losa_abertura_v1_concreto_losa_abertura_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudAberturaRapida"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoAberturaRapida"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "¿Se puede abrir este hueco en la losa sin un análisis especial? Regla rápida (NSR-10 C.13.4.2)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/v1/concreto/losa-clasificacion": {
    "post": {
     "operationId": "endpoint_losa_clasificacion_v1_concreto_losa_clasificacion_post",
@@ -73236,6 +74145,47 @@
      }
     },
     "summary": "Losa aligerada en una dirección: geometría C.8.13, nervio, loseta, cortante y riostras",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/v1/concreto/losa-placa": {
+   "post": {
+    "operationId": "endpoint_losa_placa_v1_concreto_losa_placa_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudLosaPlaca"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoLosaPlaca"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Losa maciza con aberturas, sobre vigas, muros o columnas, por elementos finitos (NSR-10 C.13.4.1 y C.11.11.6)",
     "tags": [
      "Concreto y excavación"
     ]

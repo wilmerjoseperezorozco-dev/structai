@@ -13,7 +13,7 @@ import numpy as np
 from pydantic import Field, model_validator
 
 from . import losas_comunes as lc
-from . import schemas_salida as sal
+from .schemas_salida import FlechaVano, ResultadoFlechaLosa, ValorFlechaLosa
 
 ES = 200000.0
 _XI = {0: 0.0, 3: 1.0, 6: 1.2, 12: 1.4}                          # C.9.5.2.5; 5 años o más: 2,0
@@ -35,19 +35,19 @@ class SeccionNervada(lc.Entrada):
 
 class SolicitudFlechaLosa(lc.Entrada):
     seccion: Annotated[Union[SeccionMaciza, SeccionNervada], Field(discriminator="tipo")]
-    luces_m: List[Annotated[float, Field(ge=1, le=15, allow_inf_nan=False)]] = Field(..., min_length=1, max_length=12, description="Entre ejes")
+    luces_m: List[Annotated[float, Field(ge=0.5, le=16, allow_inf_nan=False)]] = Field(..., min_length=1, max_length=20, description="Entre ejes")
     acero_inferior_mm2: List[Annotated[float, Field(gt=0, le=20000, allow_inf_nan=False)]] = Field(
-        ..., max_length=12, description="En el centro de cada vano: por metro en la maciza, por nervio en la nervada")
+        ..., max_length=20, description="En el centro de cada vano: por metro en la maciza, por nervio en la nervada")
     acero_superior_mm2: List[Annotated[float, Field(gt=0, le=20000, allow_inf_nan=False)]] = Field(
-        ..., max_length=12, description="En cada apoyo interior, con la misma base; lista vacía con un solo vano")
+        ..., max_length=20, description="En cada apoyo interior, con la misma base; lista vacía con un solo vano")
     recubrimiento_a_centro_barra_mm: float = Field(..., ge=15, le=100, description="De la cara al centro de la barra, arriba y abajo")
-    carga_muerta_kn_m2: float = Field(..., gt=0, le=60, description="Total de servicio, CON el peso propio")
+    carga_muerta_kn_m2: float = Field(..., gt=0, le=100, description="Total de servicio, CON el peso propio")
     carga_viva_kn_m2: float = Field(..., gt=0, le=50)
     fraccion_viva_permanente: float = Field(..., ge=0, le=1, description="Parte de la viva que siempre está: la decide el ingeniero")
     uso: Literal["cubierta", "entrepiso"]
     elementos_apoyados: Literal["ninguno", "no_fragiles", "fragiles"] = Field(..., description="Tabiques, enchapes o vidrios ligados a la losa")
     meses_hasta_colocarlos: Literal[0, 3, 6, 12] = Field(..., description="Desde el descimbrado; 0 si no hay o no se sabe")
-    fc_mpa: float = Field(..., ge=21, le=56)
+    fc_mpa: float = Field(..., ge=17, le=56)
 
     @model_validator(mode="after")
     def _listas(self):
@@ -61,32 +61,6 @@ class SolicitudFlechaLosa(lc.Entrada):
         if self.carga_muerta_kn_m2 < pp - 1e-6:
             raise ValueError(f"La carga muerta ({self.carga_muerta_kn_m2:g} kN/m²) es menor que el peso propio del concreto ({pp:.2f} kN/m²).")
         return self
-
-
-class FlechaVano(sal._Valor):
-    vano: int
-    luz_m: float
-    ma_centro_kn_m: float = Field(description="Momento de servicio D + L en el centro, por franja")
-    mcr_kn_m: float
-    inercia_bruta_mm4: float
-    inercia_fisurada_mm4: float
-    inercia_efectiva_mm4: float = Field(description="Con D + L; promedio de centro y apoyos interiores (C.9.5.2.4)")
-    inmediata_muerta_mm: float
-    inmediata_viva_mm: float
-    diferida_mm: float = Field(description="Flujo plástico y retracción, a 5 años o más")
-    total_mm: float = Field(description="Muerta + viva + diferida")
-    comprobaciones: List[lc.Comprobacion]
-
-
-class ValorFlechaLosa(sal._Valor):
-    cumple: bool
-    franja: Literal["un_metro", "un_nervio"]
-    vanos: List[FlechaVano]
-    vano_critico: int
-
-
-class ResultadoFlechaLosa(sal.ResultadoMotor):
-    valor: ValorFlechaLosa
 
 
 def _medidas(s):
@@ -196,3 +170,12 @@ def flecha_losa(s: SolicitudFlechaLosa) -> ResultadoFlechaLosa:
                    "Ec = 4700·√f'c y fr = 0,62·√f'c. Con agregados de rigidez baja el Ec real es menor y la flecha, mayor.",
                    "No incluye voladizos ni la flecha de las vigas de apoyo.", lc.FIRMA],
         en_borde_dominio=False, advertencias=avisos)
+
+
+def flecha_del_diseno(seccion: dict, luces_m: List[float], positivos: List[float], negativos: List[float], recubrimiento_centro: float, muerta: float,
+                      viva: float, fraccion: float, fragiles: bool, fc: float) -> ResultadoFlechaLosa:
+    """La flecha de una losa ya diseñada (#713): entrepiso con tabiques desde el descimbrado, que es lo más exigente."""
+    return flecha_losa(SolicitudFlechaLosa(
+        seccion=seccion, luces_m=luces_m, acero_inferior_mm2=positivos, acero_superior_mm2=negativos, recubrimiento_a_centro_barra_mm=recubrimiento_centro,
+        carga_muerta_kn_m2=muerta, carga_viva_kn_m2=viva, fraccion_viva_permanente=fraccion, uso="entrepiso",
+        elementos_apoyados="fragiles" if fragiles else "no_fragiles", meses_hasta_colocarlos=0, fc_mpa=fc))

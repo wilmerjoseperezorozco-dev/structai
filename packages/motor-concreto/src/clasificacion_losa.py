@@ -216,7 +216,7 @@ def clasificar_losa(s: SolicitudClasificacionLosa) -> ResultadoClasificacionLosa
         valor=valor, unidad_si="m, m², kN, kN/m",
         ecuacion="C.13.1.6; una dirección: A = L·B/2; dos direcciones a 45°: a²/4 y a(2b − a)/4; luz corta: b⁴/(a⁴ + b⁴)",
         referencia_normativa="NSR-10 C.13.1.5, C.13.1.6, C.13.6.1.2, C.13.9.3 y C.13.9.10",
-        supuestos=["Panel rectangular con carga uniforme y sin aberturas grandes.",
+        supuestos=["Panel rectangular con carga uniforme y sin aberturas grandes; con ellas, use /concreto/losa-placa.",
                    "La relación usa luces libres; C.13.1.6.2 no dice cuál tomar.",
                    "Un borde con viga cuenta como apoyado si la viga es bastante más rígida que la losa: compruébelo con αf (C.13.9.1.1).",
                    "Las áreas son de este panel; sume las del panel vecino en cada viga.", lc.FIRMA],
