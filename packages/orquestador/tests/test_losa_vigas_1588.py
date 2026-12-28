@@ -96,3 +96,14 @@ def test_la_carga_a_45_da_mas_momento_que_la_uniforme_de_igual_total():
         return r[5], -r[5] + r[1] * 3.0 + de._q_casos(mod, k, xs, 2, ())[1][0, 0]
     (n0, p0), (n1, p1) = momentos(uni), momentos(m)
     assert 1.15 < n1 / n0 < 1.25 and p1 / p0 > 1.2
+
+
+def test_avisa_si_la_direccion_declarada_contradice_la_norma():
+    """C.13.1.6: 3 × 8 m trabaja en una dirección; 6 × 6 m maciza, en dos (#1591)."""
+    def avisos(losa, lx, ly):
+        return " ".join(de.avisos_direccion_losa(_proyecto(losa=losa, luces_x_m=[lx] * 3, luces_y_m=[ly] * 3)))
+    assert avisos("dos_direcciones", 6.0, 6.0) == ""
+    assert "C.13.1.6.2" in avisos("dos_direcciones", 3.0, 8.0) and "C.13.1.6.2" in avisos(None, 3.0, 8.0)
+    assert "C.13.1.6.3" in avisos("una_x", 6.0, 6.0) and "C.8.12.5" in avisos("una_x", 6.0, 6.0)
+    assert "LARGA" not in avisos("una_x", 3.0, 8.0) and "LARGA" in avisos("una_y", 3.0, 8.0)
+    assert "C.13.1.6.3" not in avisos("una_x", 3.0, 8.0)
