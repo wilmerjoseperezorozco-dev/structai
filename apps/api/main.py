@@ -3035,7 +3035,7 @@ def admin_listar_usuarios(request: Request):
 
 @app.get("/admin/feedback", tags=["Admin"])
 @app.get("/v1/admin/feedback", tags=["Admin"])
-def admin_feedback(request: Request, limite: int = 50):
+def admin_feedback(request: Request, limite: int = Query(50, ge=1, le=500, description="Preguntas por página")):
     """Preguntas con feedback negativo (más recientes primero) + conteo
     agregado util/no-útil/sin-feedback. Requiere profiles.role = 'admin'."""
     require_admin(request)
@@ -3046,7 +3046,7 @@ def admin_feedback(request: Request, limite: int = 50):
         .select("id, pregunta, respuesta, normas_citadas, norma_hint, created_at, feedback_comentario") \
         .eq("feedback_util", False) \
         .order("created_at", desc=True) \
-        .limit(max(1, min(limite, 500))) \
+        .limit(limite) \
         .execute()
 
     # count="exact" con head=True -- pide solo el conteo (HEAD request, cero

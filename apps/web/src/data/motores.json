@@ -167,7 +167,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
-   "pruebas": 31,
+   "pruebas": 33,
    "despliegue_verificado": false,
    "limites": [
     "H.3.2.5 puede incluir criterios adicionales de profundidad que no están transcritos en el corpus (src/contrato_api.py)."
@@ -299,7 +299,7 @@
    "endpoints": 4,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 117,
+   "pruebas": 120,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -414,7 +414,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 2,
    "contrato_uniforme": true,
-   "pruebas": 15,
+   "pruebas": 18,
    "despliegue_verificado": false,
    "limites": [
     "Los coeficientes de generación y todos los costos los declara el usuario: el E0 (#389) no encontró coeficientes colombianos de demolición ni tarifas de escombrera.",

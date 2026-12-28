@@ -12,7 +12,7 @@ Pre-diseño del estudio de suelos: categoría de la unidad de construcción, nú
 | Normas y métodos | NSR-10 Título H.3 |
 | Endpoints | 2 (2 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 31 funciones en 2 archivos |
+| Pruebas del paquete | 33 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -46,7 +46,7 @@ Pre-diseño del estudio geotécnico: antes de contratar el estudio de suelos, di
 |---|---|---|
 | `categoria` | Categoría de la unidad de construcción: la más desfavorable entre la de niveles y la de carga | NSR-10 H.3.1.1, Tabla H.3.1-1 |
 | `exploracion_minima` | Número mínimo de sondeos y profundidad | Tabla H.3.2-1 y H.3.2.5, con Δσ = 10 % por Boussinesq (`motor-geotecnia`) |
-| `nivel_freatico` | Alarma de nivel somero: solo con el punto del lote y en llanura de Hammond | H2, H2b, H2c y H8 de #273, validados en la Orinoquía |
+| `nivel_freatico` | Alarma de nivel somero: solo con el punto del lote, en llanura de Hammond y en Casanare, Guainía, Guaviare o Meta. En otro departamento, o sin él, responde `sin_validar` y pide medir (#708) | H2, H2b, H2c y H8 de #273, validados en esos cuatro departamentos |
 | `recomendaciones` | Piezómetro, prueba de carga estática, licuación y estabilidad de taludes | H1 y H7 de #273; NSR-10 H.4.7.3, H.10.2.1 y A.2.4 |
 
 **Privacidad:**

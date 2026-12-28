@@ -12,7 +12,7 @@ Escombro por edificación (toneladas, composición y sospecha de asbesto) y dón
 | Normas y métodos | Res. 0472 de 2017 modificada por la Res. 1257 de 2021; Ley 1968 de 2019 (asbesto) |
 | Endpoints | 2 (2 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 15 funciones en 2 archivos |
+| Pruebas del paquete | 18 funciones en 2 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -90,8 +90,8 @@ s.a. Σ_d f[b,d] = pétreo_b                (y resto_b solo a escombreras)
 
 3. **Salida:**
    - el costo total y su desglose por estrategia: demolición, transporte, disposición, proceso, crédito del agregado, crédito de la chatarra, asbesto y costo fijo de las plantas;
-   - el aprovechamiento en peso frente a la meta y las plantas abiertas;
-   - los flujos en toneladas;
+   - el aprovechamiento en peso frente a la meta y las plantas abiertas. El asbesto cuenta en el total de RCD; también se da la cifra sin él (#707);
+   - los flujos en toneladas, incluido el asbesto a la celda de seguridad;
    - una sensibilidad de ±20 % en la generación y de +20 % en el transporte. Si la estrategia más barata cambia, se advierte.
 
 ## Cómo se verifica
