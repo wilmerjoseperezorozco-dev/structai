@@ -62,7 +62,8 @@ m² y vaciado: fuera de ese rango se avisa, y sin tarifa no se calcula.
 
 ## Precios del catálogo: fuente, fecha y sesgo de 2018
 
-Muchos precios venían de 2018 multiplicados por 1,82. Ese factor no sirve igual para todo: con la malla daba 235.000 COP y en 2026 vale unos
+Muchos precios venían de 2018 multiplicados por 1,82. En promedio acierta (19 insumos, sesgo de 3 %; ver
+`scripts/precios/actualizacion_2018/RESULTADOS_ACTUALIZACION_2018.md`), pero no sirve igual para cada insumo: con la malla daba 235.000 COP y en 2026 vale unos
 184.000; con el desencofrante daba 498.000 y vale unos 162.000. Desde el 2026-12-27 cada precio se compara con fuentes de 2026
 (`packages/motor-apu/data/precios_fuentes.json`) y solo cambia si queda fuera de su rango. Los que no tienen fuente están en la lista `pendientes`,
 y una prueba impide que crezca. Los jornales salen del salario mínimo de 2027 (Decreto 1985 de 2026) por los múltiplos de INVIAS 2026-1:

@@ -30,6 +30,7 @@ import igac_client
 import ideam_client
 import ideam_deforestacion_client
 import microzonificacion_local
+import actualizacion_precios
 import precio_vigencia
 import vigencia_evidencia
 import noticias_colombia
@@ -1367,6 +1368,10 @@ def _fuente_display(tipo_fuente: str) -> str:
     return FUENTE_DISPLAY.get(tipo_fuente, "Base de precios StructAI")
 
 
+def _mayuscula_inicial(s: str) -> str:
+    return s[:1].upper() + s[1:]
+
+
 @dataclass
 class PrecioResult:
     tipo: str          # 'actividad' | 'insumo' | 'proveedor'
@@ -1392,6 +1397,13 @@ class PrecioResult:
     @property
     def fuente_display(self) -> str:
         return _fuente_display(self.tipo_fuente)
+
+    @property
+    def fecha_y_estimado(self) -> str:
+        """Año del precio y, si es de 2018, su estimación a hoy. La base conserva el valor original (#528)."""
+        etiqueta = precio_vigencia.etiqueta_fecha(self.tipo_fuente, self.fecha_captura)
+        e = actualizacion_precios.estimar(self.nombre, self.unidad, self.precio, self.tipo_fuente, self.tipo)
+        return f"{etiqueta}; {actualizacion_precios.texto(e)}" if e else etiqueta
 
 
 # Sinónimos regionales de construcción para AMPLIAR la búsqueda SQL de
@@ -1751,7 +1763,7 @@ def _format_precio_context(p: PrecioResult, incluir_desglose: bool = False) -> s
     if p.region:
         partes.append(f"región: {p.region}")
     partes.append(f"fuente: {p.fuente_display}")
-    partes.append(precio_vigencia.etiqueta_fecha(p.tipo_fuente, p.fecha_captura))
+    partes.append(p.fecha_y_estimado)
     if p.advertencia:
         partes.append(f"ADVERTENCIA: {p.advertencia}")
     if p.categoria_fuente and "rango $" in p.categoria_fuente:
@@ -1949,7 +1961,7 @@ def ask_precios(question: str, top_k: int = 8) -> dict:
                 if p.precio is not None else p.nombre
             ),
             "contenido": (
-                precio_vigencia.etiqueta_fecha(p.tipo_fuente, p.fecha_captura).capitalize()
+                _mayuscula_inicial(p.fecha_y_estimado)
                 + (f" · Región: {p.region}" if p.region else "")
             ),
             "score": p.score,
@@ -3408,7 +3420,7 @@ def _ask_delegado_compuesto(question: str, motores: list[str], top_k: int) -> di
                 if p.precio is not None else p.nombre
             ),
             "contenido": (
-                precio_vigencia.etiqueta_fecha(p.tipo_fuente, p.fecha_captura).capitalize()
+                _mayuscula_inicial(p.fecha_y_estimado)
                 + (f" · Región: {p.region}" if p.region else "")
             ),
             "score": p.score,
