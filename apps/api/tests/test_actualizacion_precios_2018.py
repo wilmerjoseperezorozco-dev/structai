@@ -76,3 +76,7 @@ def test_el_chat_muestra_el_ano_y_el_estimado_sin_cambiar_el_precio():
 def test_un_combustible_no_se_estima(nombre):
     """El chat advierte «NO usarlo»: dar además una cifra estimada, la mitad de la real, lo contradice."""
     assert ap.estimar(nombre, "gl", 3732, "catalogo_structai") is None
+
+
+def test_un_equipo_a_gasolina_si_se_estima():
+    assert ap.estimar("VIBRADOR A GASOLINA", "d", 32_900, "catalogo_structai").comprobado

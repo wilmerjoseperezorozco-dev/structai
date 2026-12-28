@@ -30,7 +30,8 @@ _COMPROBADO = tuple((re.compile(patron, re.IGNORECASE), indice) for patron, indi
 ))
 _FUERA_DE_RANGO = re.compile(r"^(cemento (gris|blanco)|soldadura 60|desencofrante)", re.IGNORECASE)
 # Precio regulado: subió por decisión del Gobierno, no con los materiales. El ACPM daría $5.500 y está sobre $11.000.
-_COMBUSTIBLE = re.compile(r"\b(a\.?\s?c\.?\s?p\.?\s?m\b|di[eé]sel|gasolina)", re.IGNORECASE)
+# Solo el producto: «Vibrador a gasolina» es un equipo y sí se estima.
+_COMBUSTIBLE = re.compile(r"^(combustible|a\.?\s?c\.?\s?p\.?\s?m\b|di[eé]sel|gasolina)", re.IGNORECASE)
 _MANO_DE_OBRA = re.compile(r"^(mano de obra|hora (cuadrilla|ayudante|oficial)|ayudante|oficial|maestro)\b", re.IGNORECASE)
 _EQUIPO = re.compile(r"^(alquiler|andamio|bulldozer|cargador|compresor|formaleta|paral|retroexcavadora|vibrocompactador|volqueta)\b", re.IGNORECASE)
 
@@ -50,7 +51,7 @@ def estimar(nombre: str, unidad: Optional[str], precio: Optional[float], tipo_fu
         return None
     indices, texto = _F["indices"], nombre.strip()
     if tipo != "actividad":
-        if _FUERA_DE_RANGO.match(texto) or _COMBUSTIBLE.search(texto):
+        if _FUERA_DE_RANGO.match(texto) or _COMBUSTIBLE.match(texto):
             return None
         for patron, clave in _COMPROBADO:
             if patron.match(texto):
