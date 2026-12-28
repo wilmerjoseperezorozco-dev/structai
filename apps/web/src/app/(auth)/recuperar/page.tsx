@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { HardHat, Loader2, MailCheck, ArrowLeft } from "lucide-react";
+import { Loader2, MailCheck, ArrowLeft } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
+import { LogoSimbolo } from "@/components/Marca";
 
 export default function RecuperarPage() {
   const [email, setEmail] = useState("");
@@ -37,10 +38,8 @@ export default function RecuperarPage() {
       <div className="w-full max-w-sm">
 
         <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-brand-600 flex items-center justify-center mx-auto mb-4">
-            <HardHat size={28} className="text-ink-950" />
-          </div>
-          <h1 className="text-2xl font-bold text-white">Recuperar contraseña</h1>
+          <LogoSimbolo size={56} className="mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-concrete-50">Recuperar contraseña</h1>
           <p className="text-concrete-400 text-sm mt-1">
             Te enviamos un enlace para crear una nueva
           </p>
@@ -58,21 +57,23 @@ export default function RecuperarPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="text-xs text-concrete-400 font-medium block mb-1.5">
+                <label htmlFor="correo" className="text-xs text-concrete-400 font-medium block mb-1.5">
                   Correo electrónico
                 </label>
                 <input
+                  id="correo"
+                  autoComplete="email"
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="ingeniero@email.com"
-                  className="w-full bg-concrete-900 border border-concrete-700 rounded-xl px-3 py-3 text-sm text-white placeholder:text-concrete-600 outline-none focus:border-brand-500 transition"
+                  className="w-full bg-concrete-900 border border-concrete-700 rounded-xl px-3 py-3 text-sm text-concrete-50 placeholder:text-concrete-600 outline-none focus:border-brand-500 transition"
                 />
               </div>
 
               {error && (
-                <p className="text-xs text-red-400 bg-red-900/30 border border-red-700/50 rounded-xl px-3 py-2">
+                <p role="alert" className="text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2">
                   {error}
                 </p>
               )}

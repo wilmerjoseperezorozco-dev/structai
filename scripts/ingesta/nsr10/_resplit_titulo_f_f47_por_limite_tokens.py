@@ -4,7 +4,7 @@ _ingest_titulo_f_f47_verbatim.py) en piezas mas chicas -- CON
 verificacion real de tokens (no solo estimacion por caracteres), el
 metodo correcto establecido tras el hallazgo de auditoria en
 F.4.3/F.4.4/F.4.5 (ver memoria privada del usuario,
-project_construdata_limite_tokens_embeddings). Reusa
+project_limite_tokens_embeddings). Reusa
 split_texto()/TARGET_CHARS de F.4.2 como primer paso (agrupa por
 parrafo/oracion) y _sub_particionar_por_tokens_reales de F.4.6 como
 segundo paso obligatorio (mide con el tokenizer real y sub-particiona

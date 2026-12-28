@@ -2,7 +2,7 @@
 
 ## Versiones con soporte
 
-Solo la rama `master` y lo que sirve producción (`structai.online` y la API en Cloud Run). No se mantienen versiones anteriores.
+Solo la rama `master` y lo que sirve producción (`structai.online` y la API en AWS Lambda). No se mantienen versiones anteriores.
 
 ## Cómo reportar una vulnerabilidad
 

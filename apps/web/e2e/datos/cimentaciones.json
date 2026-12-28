@@ -1,0 +1,1830 @@
+{
+ "zapata": {
+  "ruta": "/concreto/zapata",
+  "solicitud": {
+   "P_serv": 800,
+   "P_u": 1100,
+   "c1_mm": 400,
+   "c2_mm": 400,
+   "q_adm_kpa": 200,
+   "profundidad_desplante_m": 1.5,
+   "peso_unitario_relleno_kn_m3": 17,
+   "ks_kn_m3": 8000,
+   "asentamiento_max_mm": 25,
+   "fc_mpa": 21,
+   "fy_mpa": 420
+  },
+  "respuesta": {
+   "valor": {
+    "Lx_m": 2.2,
+    "Ly_m": 2.2,
+    "h_mm": 450.0,
+    "d_mm": 365.0,
+    "barras_x": "9#5 c/250 mm",
+    "barras_y": "9#5 c/250 mm",
+    "q_max_serv_kpa": 193.7232561983471,
+    "q_min_serv_kpa": 193.7232561983471,
+    "q_min_ult_kpa": 252.86332727272722,
+    "volumen_concreto_m3": 2.1780000000000004,
+    "masa_acero_kg": 57.51487137892192,
+    "cumple": true,
+    "cumple_verificaciones_ejecutadas": true,
+    "recubrimiento_mm": 75.0,
+    "estado_asentamiento": "estimado_balasto",
+    "utilizacion_maxima": 0.9686162809917355,
+    "verificaciones": [
+     {
+      "norma": "C.15.2.2",
+      "nombre": "q máx de servicio ≤ q_adm",
+      "demanda": 193.7232561983471,
+      "capacidad": 200.0,
+      "unidad": "kPa",
+      "cumple": true,
+      "sentido": "maximo"
+     },
+     {
+      "norma": "H.4 (contacto)",
+      "nombre": "q mín ≥ 0 (sin despegue)",
+      "demanda": 193.7232561983471,
+      "capacidad": 0.0,
+      "unidad": "kPa",
+      "cumple": true,
+      "sentido": "minimo"
+     },
+     {
+      "norma": "H.4.9 (servicio)",
+      "nombre": "Asentamiento q_neta,máx/ks ≤ límite del proyecto",
+      "demanda": 21.027907024793386,
+      "capacidad": 25.0,
+      "unidad": "mm",
+      "cumple": true,
+      "sentido": "maximo"
+     },
+     {
+      "norma": "C.15.4 (contacto)",
+      "nombre": "q mín con cargas últimas ≥ 0 (contacto parcial no modelado)",
+      "demanda": 252.86332727272722,
+      "capacidad": 0.0,
+      "unidad": "kPa",
+      "cumple": true,
+      "sentido": "minimo"
+     },
+     {
+      "norma": "C.15.7",
+      "nombre": "d ≥ 150 mm sobre el suelo",
+      "demanda": 345.9,
+      "capacidad": 150.0,
+      "unidad": "mm",
+      "cumple": true,
+      "sentido": "minimo"
+     },
+     {
+      "norma": "C.15.4.2/C.9.3.2.1",
+      "nombre": "Flexión dir. x: As provisto ≥ requerido",
+      "demanda": 1787.00858719658,
+      "capacidad": 1782.0,
+      "unidad": "mm²",
+      "cumple": true,
+      "sentido": "minimo"
+     },
+     {
+      "norma": "C.15.10.4/C.10.5.4",
+      "nombre": "As mín dir. x",
+      "demanda": 1787.00858719658,
+      "capacidad": 1782.0,
+      "unidad": "mm²",
+      "cumple": true,
+      "sentido": "minimo"
+     },
+     {
+      "norma": "C.15.4.2/C.9.3.2.1",
+      "nombre": "Flexión dir. y: As provisto ≥ requerido",
+      "demanda": 1787.00858719658,
+      "capacidad": 1782.0,
+      "unidad": "mm²",
+      "cumple": true,
+      "sentido": "minimo"
+     },
+     {
+      "norma": "C.15.10.4/C.10.5.4",
+      "nombre": "As mín dir. y",
+      "demanda": 1787.00858719658,
+      "capacidad": 1782.0,
+      "unidad": "mm²",
+      "cumple": true,
+      "sentido": "minimo"
+     },
+     {
+      "norma": "C.11.2.1.1/C.11.1.3.1",
+      "nombre": "Cortante como viga dir. x",
+      "demanda": 267.49999999999994,
+      "capacidad": 469.17555608881634,
+      "unidad": "kN",
+      "cumple": true,
+      "sentido": "maximo"
+     },
+     {
+      "norma": "C.11.2.1.1/C.11.1.3.1",
+      "nombre": "Cortante como viga dir. y",
+      "demanda": 277.05,
+      "capacidad": 444.6241776743056,
+      "unidad": "kN",
+      "cumple": true,
+      "sentido": "maximo"
+     },
+     {
+      "norma": "C.11.11.2.1",
+      "nombre": "Punzonamiento",
+      "demanda": 970.2943857954546,
+      "capacidad": 1218.22942742003,
+      "unidad": "kN",
+      "cumple": true,
+      "sentido": "maximo"
+     }
+    ]
+   },
+   "unidad_si": "Lx, Ly en m; h, d en mm; presiones en kPa; volumen en m³; masa en kg",
+   "ecuacion": "Presión de contacto q = P/A ± M/S ≤ q_adm; flexión As por bloque rectangular de Whitney; cortante en una y dos direcciones; barrido de lados y espesores con menor volumen equivalente (concreto + acero/7850)",
+   "referencia_normativa": "NSR-10 Título C (C.11, C.15) y Título H (H.4)",
+   "supuestos": [
+    "q_adm proviene del estudio geotécnico (H.4.2.3); el Título H no da fórmula de capacidad portante.",
+    "Longitud de desarrollo (C.15.6/C.12) NO verificada: se informa solo el largo disponible desde la cara de la columna.",
+    "Recubrimiento contra el suelo: 75 mm verificado en C.7.7.1(a) (valor por defecto); separación libre de barras (C.7.6) NO verificada en el corpus.",
+    "Punzonamiento con momento no balanceado (C.11.11.7) NO modelado: con momento se usa la presión mínima de la zapata (conservador, no normativo).",
+    "Zapata concéntrica sobre columna de concreto; sin pedestal; sin cabezal de pilotes.",
+    "Requiere revisión y firma de un ingeniero estructural (issue #18).",
+    "Asentamiento estimado por balasto (Winkler) con la presión neta máxima de servicio: q_neta/ks. Es una cota de diseño, no un cálculo de consolidación; el valor de proyecto lo da el estudio geotécnico (H.4.9)."
+   ],
+   "en_borde_dominio": true,
+   "aviso_responsabilidad_profesional": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+   "advertencias": [
+    "Aplastamiento φPn = 1856 kN (sin bonificación A2/A1); exceso 0 kN a dovelas (C.15.8.1.2, φ 0,65 supuesto).",
+    "Dovelas: As mínima a través de la interfaz = 800 mm² (máx. de 0,005 Ag, C.15.8.2.1, y el exceso por aplastamiento).",
+    "Largo disponible para desarrollo en x: 825 mm; ld NO verificada (C.12)."
+   ]
+  }
+ },
+ "muro": {
+  "ruta": "/concreto/muro-contencion",
+  "solicitud": {
+   "altura_pantalla_m": 3,
+   "tipologia": "estandar",
+   "gamma_relleno_kn_m3": 18,
+   "phi_relleno_deg": 30,
+   "beta_deg": 0,
+   "sobrecarga_kpa": 10,
+   "phi_apoyo_deg": 28,
+   "c_apoyo_kpa": 0,
+   "q_adm_kpa": 150,
+   "a_max_g": 0.15,
+   "fc_mpa": 28,
+   "fy_mpa": 420
+  },
+  "respuesta": {
+   "valor": {
+    "cumple": true,
+    "tipologia": "estandar",
+    "sismo_revisado": true,
+    "geometria": {
+     "altura_pantalla_m": 3.0,
+     "espesor_zapata_m": 0.3,
+     "ancho_base_m": 3.45,
+     "puntera_m": 0.1,
+     "talon_m": 3.05,
+     "espesor_corona_m": 0.25,
+     "espesor_base_m": 0.3,
+     "dentellon_profundidad_m": 0.0,
+     "dentellon_ancho_m": 0.0,
+     "desplante_m": 1.0,
+     "desnivel_m": 2.3,
+     "contorno": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       3.45,
+       0.0
+      ],
+      [
+       3.45,
+       0.3
+      ],
+      [
+       0.4,
+       0.3
+      ],
+      [
+       0.3987,
+       0.375
+      ],
+      [
+       0.3975,
+       0.45
+      ],
+      [
+       0.3962,
+       0.525
+      ],
+      [
+       0.395,
+       0.6
+      ],
+      [
+       0.3938,
+       0.675
+      ],
+      [
+       0.3925,
+       0.75
+      ],
+      [
+       0.3912,
+       0.825
+      ],
+      [
+       0.39,
+       0.9
+      ],
+      [
+       0.3888,
+       0.975
+      ],
+      [
+       0.3875,
+       1.05
+      ],
+      [
+       0.3862,
+       1.125
+      ],
+      [
+       0.385,
+       1.2
+      ],
+      [
+       0.3838,
+       1.275
+      ],
+      [
+       0.3825,
+       1.35
+      ],
+      [
+       0.3812,
+       1.425
+      ],
+      [
+       0.38,
+       1.5
+      ],
+      [
+       0.3788,
+       1.575
+      ],
+      [
+       0.3775,
+       1.65
+      ],
+      [
+       0.3762,
+       1.725
+      ],
+      [
+       0.375,
+       1.8
+      ],
+      [
+       0.3738,
+       1.875
+      ],
+      [
+       0.3725,
+       1.95
+      ],
+      [
+       0.3712,
+       2.025
+      ],
+      [
+       0.37,
+       2.1
+      ],
+      [
+       0.3688,
+       2.175
+      ],
+      [
+       0.3675,
+       2.25
+      ],
+      [
+       0.3662,
+       2.325
+      ],
+      [
+       0.365,
+       2.4
+      ],
+      [
+       0.3638,
+       2.475
+      ],
+      [
+       0.3625,
+       2.55
+      ],
+      [
+       0.3612,
+       2.625
+      ],
+      [
+       0.36,
+       2.7
+      ],
+      [
+       0.3588,
+       2.775
+      ],
+      [
+       0.3575,
+       2.85
+      ],
+      [
+       0.3562,
+       2.925
+      ],
+      [
+       0.355,
+       3.0
+      ],
+      [
+       0.3538,
+       3.075
+      ],
+      [
+       0.3525,
+       3.15
+      ],
+      [
+       0.3512,
+       3.225
+      ],
+      [
+       0.35,
+       3.3
+      ],
+      [
+       0.1,
+       3.3
+      ],
+      [
+       0.1,
+       0.3
+      ],
+      [
+       0.0,
+       0.3
+      ]
+     ]
+    },
+    "ka": 0.3333333333333334,
+    "mu_base": 0.33783302303832125,
+    "kh": 0.12,
+    "empuje_kn_m": 43.670000000000016,
+    "verificaciones": [
+     {
+      "condicion": "estatica",
+      "nombre": "Volcamiento",
+      "norma": "Tabla H.6.9-1",
+      "valor": 6.733093349603412,
+      "limite": 3.0,
+      "sentido": "minimo",
+      "unidad": "FS",
+      "cumple": true
+     },
+     {
+      "condicion": "estatica",
+      "nombre": "Deslizamiento",
+      "norma": "Tabla H.6.9-1",
+      "valor": 1.6230002816802214,
+      "limite": 1.6,
+      "sentido": "minimo",
+      "unidad": "FS",
+      "cumple": true
+     },
+     {
+      "condicion": "estatica",
+      "nombre": "Excentricidad de la resultante",
+      "norma": "Tabla H.6.9-1",
+      "valor": 0.19264904243072656,
+      "limite": 0.575,
+      "sentido": "maximo",
+      "unidad": "m",
+      "cumple": true
+     },
+     {
+      "condicion": "estatica",
+      "nombre": "Presión máxima en el suelo",
+      "norma": "H.4.2.3",
+      "valor": 93.18096534341532,
+      "limite": 150.0,
+      "sentido": "maximo",
+      "unidad": "kPa",
+      "cumple": true
+     },
+     {
+      "condicion": "sismica",
+      "nombre": "Volcamiento",
+      "norma": "Tabla H.6.9-1",
+      "valor": 3.9836089765772336,
+      "limite": 2.0,
+      "sentido": "minimo",
+      "unidad": "FS",
+      "cumple": true
+     },
+     {
+      "condicion": "sismica",
+      "nombre": "Deslizamiento",
+      "norma": "Tabla H.6.9-1",
+      "valor": 1.0833037782754635,
+      "limite": 1.05,
+      "sentido": "minimo",
+      "unidad": "FS",
+      "cumple": true
+     },
+     {
+      "condicion": "sismica",
+      "nombre": "Excentricidad de la resultante",
+      "norma": "Tabla H.6.9-1",
+      "valor": 0.4249111183468399,
+      "limite": 0.8624999999999999,
+      "sentido": "maximo",
+      "unidad": "m",
+      "cumple": true
+     },
+     {
+      "condicion": "sismica",
+      "nombre": "Presión máxima en el suelo",
+      "norma": "H.4.2.3 · 2·q_adm (HIPÓTESIS)",
+      "valor": 105.74848286227382,
+      "limite": 300.0,
+      "sentido": "maximo",
+      "unidad": "kPa",
+      "cumple": true
+     }
+    ],
+    "refuerzo": [
+     {
+      "elemento": "pantalla",
+      "cara": "vertical, cara del relleno",
+      "barra": "#6",
+      "separacion_mm": 350.0,
+      "as_requerido_mm2_m": 760.56992202014,
+      "as_provisto_mm2_m": 818.6317256829234,
+      "as_minimo_mm2_m": 801.4999999999999,
+      "mu_knm_m": 67.19892000021602,
+      "vu_kn_m": 59.200000000000024,
+      "phi_vc_kn_m": 162.22358020009762,
+      "cumple": true
+     },
+     {
+      "elemento": "puntera",
+      "cara": "inferior",
+      "barra": "#6",
+      "separacion_mm": 390.0,
+      "as_requerido_mm2_m": 7.125377856991032,
+      "as_provisto_mm2_m": 734.6694974077518,
+      "as_minimo_mm2_m": 718.1666666666665,
+      "mu_knm_m": 0.5801221489615265,
+      "vu_kn_m": 0.0,
+      "phi_vc_kn_m": 145.35691559206083,
+      "cumple": true
+     },
+     {
+      "elemento": "talon",
+      "cara": "superior",
+      "barra": "#6",
+      "separacion_mm": 190.0,
+      "as_requerido_mm2_m": 1503.1973760144097,
+      "as_provisto_mm2_m": 1508.0058104685431,
+      "as_minimo_mm2_m": 801.4999999999999,
+      "mu_knm_m": 129.08932139531967,
+      "vu_kn_m": 24.921082024523038,
+      "phi_vc_kn_m": 162.22358020009762,
+      "cumple": true
+     }
+    ],
+    "acero_horizontal_pantalla": "#4 c/450 mm × 2 capa(s)",
+    "acero_vertical_frontal_pantalla": "#4 c/450 mm × 2 capa(s)",
+    "cantidades": {
+     "concreto_m3_m": 1.8599999999999997,
+     "acero_kg_m": 117.29245887937587,
+     "encofrado_m2_m": 6.850416637735499
+    }
+   },
+   "unidad_si": "Dimensiones en m; fuerzas en kN/m; momentos en kN·m/m; presiones en kPa; acero en mm²/m; cantidades por metro de muro",
+   "ecuacion": "Ka de Rankine; FS volcamiento = ΣM estabilizante/ΣM volcante; FS deslizamiento = (ΣV·μ + c·B)/ΣH; q = ΣV/B·(1 ± 6e/B); flexión y cortante por franja de 1 m con 1,2D + 1,6H + 1,6L",
+   "referencia_normativa": "NSR-10 H.6.5, H.6.7, H.6.8, Tabla H.6.9-1, B.2.4.2, C.7.7.1, C.10.5.1, C.11.2.1.1, C.14.3",
+   "supuestos": [
+    "Combinaciones A (B.2.4-2) y S (B.2.4-7) leídas; la combinación B (0,9D+1,6H) es un chequeo adicional conservador; E×1,4 en S es HIPÓTESIS.",
+    "Longitud de desarrollo, empalmes y ganchos (C.12) NO verificados; sin corte de barras en la pantalla (conservador en cantidad de acero).",
+    "Cortante de la pantalla en cada sección sin reducción a d; cortante del talón en la cara de la pantalla; de la puntera a d de la cara.",
+    "El relleno sobre la puntera, el peso del dentellón y el de la bandeja no se descuentan en la flexión de la zapata.",
+    "Sin fisuración, juntas, drenaje, estabilidad general ni asentamientos.",
+    "Empuje activo de Rankine en el plano vertical del extremo del talón (HIPÓTESIS); con sismo, Mononobe-Okabe con el incremento a 0,6 h (H.6.8, HIPÓTESIS).",
+    "Desplante supuesto de 1 m (mínimo de H.6.7); el suelo delante del muro no se cuenta como resistencia.",
+    "Rozamiento de la base: tan(2φ/3) (HIPÓTESIS).",
+    "Dimensiones por búsqueda local en pasos de 50 mm con precios de referencia del proyecto: es una solución que cumple, no el óptimo global.",
+    "Espesor de corona fijo de 0.25 m por construcción."
+   ],
+   "en_borde_dominio": false,
+   "aviso_responsabilidad_profesional": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+   "advertencias": [
+    "Relleno drenado: no se incluye empuje de agua. Exige drenaje detrás del muro (H.6.5)."
+   ]
+  }
+ },
+ "pilotes": {
+  "ruta": "/pilotes/capacidad",
+  "solicitud": {
+   "reaccion_vertical_kn": 2000,
+   "combinacion": "cm_cv_normal",
+   "tipo": "hincado",
+   "seccion": "cuadrada",
+   "ancho_m": 0.4,
+   "longitud_m": 15,
+   "filas": 3,
+   "columnas": 3,
+   "separacion_m": 1.2,
+   "eficiencia_grupo": "ninguna",
+   "nivel_freatico_m": 2,
+   "estratos": [
+    {
+     "comportamiento": "no_drenado",
+     "espesor_m": 30,
+     "gamma_kn_m3": 18,
+     "gamma_sat_kn_m3": 19,
+     "su_kpa": 50
+    }
+   ]
+  },
+  "respuesta": {
+   "valor": {
+    "capacidad_pilote_kn": 439.42253893703844,
+    "capacidad_grupo_kn": 3954.802850433346,
+    "razon_demanda_capacidad": 0.5057142101990876,
+    "cumple": true,
+    "estado_verificacion": "cumple",
+    "modos_no_evaluados": [],
+    "gobierna": "suma_individuales",
+    "eficiencia_grupo": null,
+    "individual": {
+     "qs_ult_kn": 747.7605700866691,
+     "qs_adm_kn": 415.42253893703844,
+     "qp_ult_kn": 72.00000000000001,
+     "qp_adm_kn": 24.000000000000004,
+     "q_ult_kn": 819.7605700866691,
+     "q_adm_kn": 439.42253893703844,
+     "fs_punta": 3.0,
+     "estrato_punta": 0,
+     "qp_unitaria_kpa": 450.0,
+     "qp_unitaria_estrato_apoyo_kpa": 450.0,
+     "estrato_punta_gobierna": 0,
+     "estratos_zona_punta": [],
+     "estratos_zona_punta_sin_evaluar": [],
+     "zona_punta_m": 1.2000000000000002,
+     "zona_punta_cubierta": true,
+     "punta_reducida_por_capa_debil": false,
+     "sigma_v_ef_punta_kpa": 155.47,
+     "distancia_punta_a_base_estrato_m": 15.0,
+     "qs_ult_por_estrato_kn": {
+      "0": 747.7605700866691
+     },
+     "metodo_punta": "9·Su (Skempton)",
+     "tramos": [
+      {
+       "estrato": 0,
+       "metodo": "α NSR-10 H.4.7-3",
+       "z0_m": 0.0,
+       "z1_m": 2.0,
+       "sigma_v_ef_medio_kpa": 18.0,
+       "alfa": 0.6231338084055575,
+       "tau_l_kpa": 31.156690420277876,
+       "fs_friccion": 1.8,
+       "qs_ult_kn": 99.70140934488921
+      },
+      {
+       "estrato": 0,
+       "metodo": "α NSR-10 H.4.7-3",
+       "z0_m": 2.0,
+       "z1_m": 15.0,
+       "sigma_v_ef_medio_kpa": 95.735,
+       "alfa": 0.6231338084055575,
+       "tau_l_kpa": 31.156690420277876,
+       "fs_friccion": 1.8,
+       "qs_ult_kn": 648.0591607417799
+      }
+     ]
+    },
+    "modos_adm_kn": {
+     "suma_individuales": 3954.802850433346,
+     "bloque": 5842.666666666667
+    },
+    "modos_ult_kn": {
+     "suma_individuales": 7377.8451307800215,
+     "bloque": 11928.0
+    },
+    "bloque": {
+     "q_ult_kn": 11928.0,
+     "q_adm_kn": 5842.666666666667,
+     "fuste_kn": 8400.0,
+     "base_kn": 3527.9999999999995,
+     "nc": 9.0,
+     "bg_m": 2.8,
+     "lg_m": 2.8
+    }
+   },
+   "unidad_si": "Fuerzas en kN; esfuerzos en kPa; longitudes en m",
+   "ecuacion": "Qadm = Σ τL·p·Δz / F_SL + qp·Ap / F_SICP; τL = 2/3(c' + K·σ'v·tanφ') o α·Su, α = 0.2 + 0.8·exp[0.35 − 2Su/PA] ≤ 1; con SPT: qs = 0.0019·N1_60 MPa (hincado) o β·σ'v ≤ 0.19 MPa (excavado), qp = 0.038·N1_60·Db/D ≤ 0.4·N1_60 MPa o 0.057·N60 ≤ 3 MPa; grupo = mín(Σ individuales, bloque, E·Σ individuales)",
+   "referencia_normativa": "NSR-10 Título H (H.4.4.1, H.4.7.1, H.4.7.2, Tablas H.4.7-1 y H.2.4-1) · Skempton (1951) · CCP-14 §10.4.6.2.4, §10.7.3.8.6g y §10.8.3.5.2 · Terzaghi y Peck · Converse-Labarre",
+   "supuestos": [
+    "Solo compresión axial: no se considera la tracción (H.4.4.1), la carga lateral, la excentricidad ni la fricción negativa.",
+    "Fricción y punta con factores de seguridad separados (H.4.4.1): F_SL = F_SB de la Tabla H.2.4-1 y F_SICP de la Tabla H.4.7-1, valores mínimos de diseño.",
+    "En arcilla con Su se usa FSBUM (H.2.4.2), que no se permite en análisis seudo-estático: con sismo hay que analizar en esfuerzos efectivos.",
+    "τL = 2/3·τF en suelo drenado (H.4.7-2) y τL = α·Su en arcilla (H.4.7-3); K del fuste lo da el estudio geotécnico.",
+    "Punta: el mínimo entre el estrato de apoyo y los estratos dentro de 3·D bajo la punta (#729; en granulares con SPT, su resistencia límite); hipótesis conservadora sin interpolar por el espesor de la capa fuerte.",
+    "Punta en arcilla qp = 9·Su (Skempton, 1951); en suelo drenado con K, qp viene del estudio geotécnico; en estratos granulares con SPT, CCP-14 §10.7.3.8.6g (hincado, Meyerhof) o §10.8.3.5.2 (excavado, β), con las erratas del CCP-14 corregidas.",
+    "Perfil mixto: cada estrato con su método y su factor de seguridad; en Meyerhof, Db es la penetración dentro del estrato granular de apoyo. El CCP-14 es LRFD: aquí se usan los FS de la NSR-10.",
+    "N60 lo entrega el usuario ya corregido por energía; el motor no asume la relación de energía del equipo.",
+    "Nordlund/Thurman (CCP-14 §10.7.3.8.6f) y geomateriales intermedios (N60 > 50 en excavadas): próximamente.",
+    "La cabeza del pilote está en la superficie del perfil (z = 0); no se descuenta el peso propio del pilote ni del encepado.",
+    "No se demuestra que los F_SB directos equivalentes cumplan la Tabla H.2.4-1 (H.4.7.1); eso queda al ingeniero.",
+    "Eficiencia de grupo: ninguna (Converse-Labarre si se pide). El bloque en arcilla es el de Terzaghi y Peck con Nc de Skempton; la NSR-10 no fija fórmulas.",
+    "Los asentamientos (H.4.4.2) van en /pilotes/asentamiento; no se verifica la resistencia estructural del pilote.",
+    "Tipo 'hincado': en estratos con SPT elige el método del CCP-14; en estratos con K y qp la diferencia entra a través del estudio.",
+    "Se reporta el perfil de entrada tal como se recibe; las correlaciones SPT → Su/φ' están próximamente.",
+    "Nivel freático a 2 m bajo la superficie del terreno, el mismo cero que los estratos y la cabeza del pilote (docs/DATUM_NIVEL_FREATICO.md)."
+   ],
+   "en_borde_dominio": false,
+   "aviso_responsabilidad_profesional": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+   "advertencias": []
+  }
+ },
+ "pilotes_mixto": {
+  "ruta": "/pilotes/capacidad",
+  "solicitud": {
+   "reaccion_vertical_kn": 900,
+   "combinacion": "cm_cv_normal",
+   "tipo": "excavado",
+   "seccion": "circular",
+   "ancho_m": 0.6,
+   "longitud_m": 14,
+   "filas": 2,
+   "columnas": 2,
+   "separacion_m": 1.8,
+   "eficiencia_grupo": "converse_labarre",
+   "nivel_freatico_m": null,
+   "estratos": [
+    {
+     "comportamiento": "no_drenado",
+     "espesor_m": 8,
+     "gamma_kn_m3": 17,
+     "gamma_sat_kn_m3": null,
+     "su_kpa": 40
+    },
+    {
+     "comportamiento": "granular_spt",
+     "espesor_m": 20,
+     "gamma_kn_m3": 19,
+     "gamma_sat_kn_m3": null,
+     "suelo_spt": "arena",
+     "n60": 25
+    }
+   ]
+  },
+  "respuesta": {
+   "valor": {
+    "capacidad_pilote_kn": 1369.4854660046833,
+    "capacidad_grupo_kn": 4355.8798871506515,
+    "razon_demanda_capacidad": 0.20661726753643903,
+    "cumple": null,
+    "estado_verificacion": "no_verificado",
+    "modos_no_evaluados": [
+     "bloque"
+    ],
+    "gobierna": "eficiencia",
+    "eficiencia_grupo": 0.7951672353008665,
+    "individual": {
+     "qs_ult_kn": 1924.700149078266,
+     "qs_adm_kn": 1235.1823800637196,
+     "qp_ult_kn": 402.909257822891,
+     "qp_adm_kn": 134.30308594096365,
+     "q_ult_kn": 2327.609406901157,
+     "q_adm_kn": 1369.4854660046833,
+     "fs_punta": 3.0,
+     "estrato_punta": 1,
+     "qp_unitaria_kpa": 1425.0,
+     "qp_unitaria_estrato_apoyo_kpa": 1425.0,
+     "estrato_punta_gobierna": 1,
+     "estratos_zona_punta": [],
+     "estratos_zona_punta_sin_evaluar": [],
+     "zona_punta_m": 1.7999999999999998,
+     "zona_punta_cubierta": true,
+     "punta_reducida_por_capa_debil": false,
+     "sigma_v_ef_punta_kpa": 250.0,
+     "distancia_punta_a_base_estrato_m": 14.0,
+     "qs_ult_por_estrato_kn": {
+      "0": 431.5594738961199,
+      "1": 1493.1406751821455
+     },
+     "metodo_punta": "CCP-14 10.8.3.5.2c-1",
+     "limitada": false,
+     "tramos": [
+      {
+       "estrato": 0,
+       "metodo": "α NSR-10 H.4.7-3",
+       "z0_m": 0.0,
+       "z1_m": 8.0,
+       "sigma_v_ef_medio_kpa": 68.0,
+       "alfa": 0.7154669115490131,
+       "tau_l_kpa": 28.618676461960526,
+       "fs_friccion": 1.8,
+       "qs_ult_kn": 431.5594738961199
+      },
+      {
+       "estrato": 1,
+       "z0_m": 8.0,
+       "z1_m": 8.1,
+       "sigma_v_ef_kpa": 136.95000000000002,
+       "qs_kpa": 110.81202427224238,
+       "qs_ult_kn": 20.887574482985357,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.809142199870335,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 8.1,
+       "z1_m": 8.200000000000001,
+       "sigma_v_ef_kpa": 138.85,
+       "qs_kpa": 111.75542217843184,
+       "qs_ult_kn": 21.06540079887554,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.8048644017171901,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 8.200000000000001,
+       "z1_m": 8.3,
+       "sigma_v_ef_kpa": 140.75,
+       "qs_kpa": 112.68624712463973,
+       "qs_ult_kn": 21.240857167642254,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.8006127682034795,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 8.3,
+       "z1_m": 8.4,
+       "sigma_v_ef_kpa": 142.65000000000003,
+       "qs_kpa": 113.60458058965408,
+       "qs_ult_kn": 21.413958947676335,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7963868250238629,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 8.4,
+       "z1_m": 8.5,
+       "sigma_v_ef_kpa": 144.54999999999998,
+       "qs_kpa": 114.51050249426402,
+       "qs_ult_kn": 21.584721203691252,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7921861120322659,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 8.5,
+       "z1_m": 8.6,
+       "sigma_v_ef_kpa": 146.45000000000002,
+       "qs_kpa": 115.40409125012985,
+       "qs_ult_kn": 21.753158715936767,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7880101826570832,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 8.6,
+       "z1_m": 8.700000000000001,
+       "sigma_v_ef_kpa": 148.35,
+       "qs_kpa": 116.28542380653879,
+       "qs_ult_kn": 21.919285989012185,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7838586033470765,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 8.700000000000001,
+       "z1_m": 8.8,
+       "sigma_v_ef_kpa": 150.25,
+       "qs_kpa": 117.15457569516394,
+       "qs_ult_kn": 22.083117260301304,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7797309530460163,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 8.8,
+       "z1_m": 8.9,
+       "sigma_v_ef_kpa": 152.15000000000003,
+       "qs_kpa": 118.01162107293305,
+       "qs_ult_kn": 22.244666508056856,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.775626822694269,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 8.9,
+       "z1_m": 9.0,
+       "sigma_v_ef_kpa": 154.04999999999998,
+       "qs_kpa": 118.8566327631089,
+       "qs_ult_kn": 22.403947459140092,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7715458147556568,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 9.0,
+       "z1_m": 9.1,
+       "sigma_v_ef_kpa": 155.95000000000002,
+       "qs_kpa": 119.68968229467629,
+       "qs_ult_kn": 22.560973596447003,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7674875427680428,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 9.1,
+       "z1_m": 9.200000000000001,
+       "sigma_v_ef_kpa": 157.85000000000002,
+       "qs_kpa": 120.51083994012279,
+       "qs_ult_kn": 22.715758166029833,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7634516309162038,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 9.200000000000001,
+       "z1_m": 9.3,
+       "sigma_v_ef_kpa": 159.75,
+       "qs_kpa": 121.32017475169809,
+       "qs_ult_kn": 22.868314183929797,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7594377136256532,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 9.3,
+       "z1_m": 9.4,
+       "sigma_v_ef_kpa": 161.65000000000003,
+       "qs_kpa": 122.11775459622821,
+       "qs_ult_kn": 23.018654442743422,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7554454351761719,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 9.4,
+       "z1_m": 9.5,
+       "sigma_v_ef_kpa": 163.54999999999998,
+       "qs_kpa": 122.90364618855804,
+       "qs_ult_kn": 23.166791517922306,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7514744493338921,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 9.5,
+       "z1_m": 9.600000000000001,
+       "sigma_v_ef_kpa": 165.45000000000002,
+       "qs_kpa": 123.67791512369156,
+       "qs_ult_kn": 23.312737773833817,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7475244190008555,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 9.600000000000001,
+       "z1_m": 9.700000000000001,
+       "sigma_v_ef_kpa": 167.35000000000005,
+       "qs_kpa": 124.44062590769252,
+       "qs_ult_kn": 23.45650536958327,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7435950158810426,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 9.700000000000001,
+       "z1_m": 9.8,
+       "sigma_v_ef_kpa": 169.25,
+       "qs_kpa": 125.19184198740788,
+       "qs_ult_kn": 23.598106264620807,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7396859201619372,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 9.8,
+       "z1_m": 9.9,
+       "sigma_v_ef_kpa": 171.15000000000003,
+       "qs_kpa": 125.93162577906996,
+       "qs_ult_kn": 23.737552224128628,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7357968202107504,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 9.9,
+       "z1_m": 10.0,
+       "sigma_v_ef_kpa": 173.04999999999998,
+       "qs_kpa": 126.66003869583096,
+       "qs_ult_kn": 23.8748548242132,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7319274122844899,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 10.0,
+       "z1_m": 10.100000000000001,
+       "sigma_v_ef_kpa": 174.95000000000002,
+       "qs_kpa": 127.3771411742813,
+       "qs_ult_kn": 24.01002545690387,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7280774002531083,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 10.100000000000001,
+       "z1_m": 10.200000000000001,
+       "sigma_v_ef_kpa": 176.85000000000005,
+       "qs_kpa": 128.0829926999982,
+       "qs_ult_kn": 24.14307533496648,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7242464953350193,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 10.200000000000001,
+       "z1_m": 10.3,
+       "sigma_v_ef_kpa": 178.75,
+       "qs_kpa": 128.77765183217065,
+       "qs_ult_kn": 24.2740154965494,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7204344158443113,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 10.3,
+       "z1_m": 10.4,
+       "sigma_v_ef_kpa": 180.65000000000003,
+       "qs_kpa": 129.46117622734258,
+       "qs_ult_kn": 24.402856809654693,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7166408869490315,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 10.4,
+       "z1_m": 10.5,
+       "sigma_v_ef_kpa": 182.54999999999998,
+       "qs_kpa": 130.13362266231402,
+       "qs_ult_kn": 24.52960997645703,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7128656404399564,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 10.5,
+       "z1_m": 10.600000000000001,
+       "sigma_v_ef_kpa": 184.45000000000002,
+       "qs_kpa": 130.7950470562396,
+       "qs_ult_kn": 24.65428553746917,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7091084145092957,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 10.600000000000001,
+       "z1_m": 10.700000000000001,
+       "sigma_v_ef_kpa": 186.35000000000005,
+       "qs_kpa": 131.44550449195793,
+       "qs_ult_kn": 24.776893875560265,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7053689535388136,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 10.700000000000001,
+       "z1_m": 10.8,
+       "sigma_v_ef_kpa": 188.25,
+       "qs_kpa": 132.08504923658816,
+       "qs_ult_kn": 24.897445219842602,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.7016470078968827,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 10.8,
+       "z1_m": 10.9,
+       "sigma_v_ef_kpa": 190.15000000000003,
+       "qs_kpa": 132.7137347614241,
+       "qs_ult_kn": 25.01594964941717,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.697942333744013,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 10.9,
+       "z1_m": 11.0,
+       "sigma_v_ef_kpa": 192.04999999999998,
+       "qs_kpa": 133.33161376115697,
+       "qs_ult_kn": 25.132417096999262,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6942546928464305,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 11.0,
+       "z1_m": 11.100000000000001,
+       "sigma_v_ef_kpa": 193.95000000000002,
+       "qs_kpa": 133.93873817245586,
+       "qs_ult_kn": 25.246857352420804,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6905838523972975,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 11.100000000000001,
+       "z1_m": 11.200000000000001,
+       "sigma_v_ef_kpa": 195.85000000000005,
+       "qs_kpa": 134.53515919193228,
+       "qs_ult_kn": 25.359280066014374,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6869295848451992,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 11.200000000000001,
+       "z1_m": 11.3,
+       "sigma_v_ef_kpa": 197.75,
+       "qs_kpa": 135.12092729351605,
+       "qs_ult_kn": 25.469694751892945,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6832916677295375,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 11.3,
+       "z1_m": 11.4,
+       "sigma_v_ef_kpa": 199.65000000000003,
+       "qs_kpa": 135.69609224526576,
+       "qs_ult_kn": 25.578110791114096,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.679669883522493,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 11.4,
+       "z1_m": 11.5,
+       "sigma_v_ef_kpa": 201.54999999999998,
+       "qs_kpa": 136.26070312563795,
+       "qs_ult_kn": 25.684537434748943,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6760640194772412,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 11.5,
+       "z1_m": 11.600000000000001,
+       "sigma_v_ef_kpa": 203.45000000000002,
+       "qs_kpa": 136.81480833923732,
+       "qs_ult_kn": 25.788983806850975,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6724738674821199,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 11.600000000000001,
+       "z1_m": 11.700000000000001,
+       "sigma_v_ef_kpa": 205.35000000000002,
+       "qs_kpa": 137.35845563206817,
+       "qs_ult_kn": 25.8914589073286,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6688992239204682,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 11.700000000000001,
+       "z1_m": 11.8,
+       "sigma_v_ef_kpa": 207.25,
+       "qs_kpa": 137.89169210630828,
+       "qs_ult_kn": 25.991971614734535,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6653398895358662,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 11.8,
+       "z1_m": 11.9,
+       "sigma_v_ef_kpa": 209.15000000000003,
+       "qs_kpa": 138.41456423462336,
+       "qs_ult_kn": 26.090530688959426,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6617956693025261,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 11.9,
+       "z1_m": 12.0,
+       "sigma_v_ef_kpa": 211.04999999999998,
+       "qs_kpa": 138.92711787404065,
+       "qs_ult_kn": 26.187144773849266,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6582663723005954,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 12.0,
+       "z1_m": 12.100000000000001,
+       "sigma_v_ef_kpa": 212.95000000000002,
+       "qs_kpa": 139.42939827939892,
+       "qs_ult_kn": 26.281822399740673,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6547518115961443,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 12.100000000000001,
+       "z1_m": 12.200000000000001,
+       "sigma_v_ef_kpa": 214.85000000000002,
+       "qs_kpa": 139.92145011639133,
+       "qs_ult_kn": 26.374571985917047,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6512518041256287,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 12.200000000000001,
+       "z1_m": 12.3,
+       "sigma_v_ef_kpa": 216.75,
+       "qs_kpa": 140.40331747421678,
+       "qs_ult_kn": 26.465401842998,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6477661705846218,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 12.3,
+       "z1_m": 12.4,
+       "sigma_v_ef_kpa": 218.65000000000003,
+       "qs_kpa": 140.87504387785455,
+       "qs_ult_kn": 26.55432017524836,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6442947353206244,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 12.4,
+       "z1_m": 12.5,
+       "sigma_v_ef_kpa": 220.54999999999998,
+       "qs_kpa": 141.33667229997712,
+       "qs_ult_kn": 26.641335082826075,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6408373262297762,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 12.5,
+       "z1_m": 12.600000000000001,
+       "sigma_v_ef_kpa": 222.45,
+       "qs_kpa": 141.7882451725139,
+       "qs_ult_kn": 26.72645456396187,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6373937746572889,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 12.600000000000001,
+       "z1_m": 12.700000000000001,
+       "sigma_v_ef_kpa": 224.35000000000002,
+       "qs_kpa": 142.22980439787952,
+       "qs_ult_kn": 26.8096865170734,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6339639153014465,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 12.700000000000001,
+       "z1_m": 12.8,
+       "sigma_v_ef_kpa": 226.25,
+       "qs_kpa": 142.66139135987885,
+       "qs_ult_kn": 26.891038742825533,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6305475861210115,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 12.8,
+       "z1_m": 12.9,
+       "sigma_v_ef_kpa": 228.15000000000003,
+       "qs_kpa": 143.08304693430054,
+       "qs_ult_kn": 26.970518946122436,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6271446282458931,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 12.9,
+       "z1_m": 13.0,
+       "sigma_v_ef_kpa": 230.05,
+       "qs_kpa": 143.4948114992107,
+       "qs_ult_kn": 27.048134738050255,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6237548858909397,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 13.0,
+       "z1_m": 13.100000000000001,
+       "sigma_v_ef_kpa": 231.95,
+       "qs_kpa": 143.89672494495707,
+       "qs_ult_kn": 27.12389363776288,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6203782062727186,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 13.100000000000001,
+       "z1_m": 13.200000000000001,
+       "sigma_v_ef_kpa": 233.85000000000002,
+       "qs_kpa": 144.2888266838945,
+       "qs_ult_kn": 27.197803074312738,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6170144395291619,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 13.200000000000001,
+       "z1_m": 13.3,
+       "sigma_v_ef_kpa": 235.75,
+       "qs_kpa": 144.67115565984136,
+       "qs_ult_kn": 27.269870388438086,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6136634386419569,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 13.3,
+       "z1_m": 13.4,
+       "sigma_v_ef_kpa": 237.65000000000003,
+       "qs_kpa": 145.04375035727628,
+       "qs_ult_kn": 27.34010283429177,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6103250593615664,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 13.4,
+       "z1_m": 13.5,
+       "sigma_v_ef_kpa": 239.55,
+       "qs_kpa": 145.406648810285,
+       "qs_ult_kn": 27.408507581130042,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6069991601347735,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 13.5,
+       "z1_m": 13.600000000000001,
+       "sigma_v_ef_kpa": 241.45,
+       "qs_kpa": 145.75988861126459,
+       "qs_ult_kn": 27.475091714953315,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6036856020346432,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 13.600000000000001,
+       "z1_m": 13.700000000000001,
+       "sigma_v_ef_kpa": 243.35000000000002,
+       "qs_kpa": 146.10350691939527,
+       "qs_ult_kn": 27.53986224010056,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.6003842486928098,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 13.700000000000001,
+       "z1_m": 13.8,
+       "sigma_v_ef_kpa": 245.25,
+       "qs_kpa": 146.43754046888597,
+       "qs_ult_kn": 27.602826080808512,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.5970949662339897,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 13.8,
+       "z1_m": 13.9,
+       "sigma_v_ef_kpa": 247.15000000000003,
+       "qs_kpa": 146.76202557700248,
+       "qs_ult_kn": 27.663990082719998,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.5938176232126339,
+       "fs_friccion": 1.5
+      },
+      {
+       "estrato": 1,
+       "z0_m": 13.9,
+       "z1_m": 14.0,
+       "sigma_v_ef_kpa": 249.05,
+       "qs_kpa": 147.0769981518849,
+       "qs_ult_kn": 27.723361014359977,
+       "metodo": "β CCP-14 10.8.3.5.2b",
+       "beta": 0.5905520905516358,
+       "fs_friccion": 1.5
+      }
+     ]
+    },
+    "modos_adm_kn": {
+     "suma_individuales": 5477.941864018733,
+     "eficiencia": 4355.8798871506515
+    },
+    "modos_ult_kn": {
+     "suma_individuales": 9310.437627604628,
+     "eficiencia": 7403.35494778353
+    },
+    "bloque": {
+     "no_evaluado": "Falla en bloque implementada solo en arcilla no drenada en toda la longitud y en la punta; en suelo drenado está próximamente (NSR-10 H.4.4 / H.4.7)."
+    }
+   },
+   "unidad_si": "Fuerzas en kN; esfuerzos en kPa; longitudes en m",
+   "ecuacion": "Qadm = Σ τL·p·Δz / F_SL + qp·Ap / F_SICP; τL = 2/3(c' + K·σ'v·tanφ') o α·Su, α = 0.2 + 0.8·exp[0.35 − 2Su/PA] ≤ 1; con SPT: qs = 0.0019·N1_60 MPa (hincado) o β·σ'v ≤ 0.19 MPa (excavado), qp = 0.038·N1_60·Db/D ≤ 0.4·N1_60 MPa o 0.057·N60 ≤ 3 MPa; grupo = mín(Σ individuales, bloque, E·Σ individuales)",
+   "referencia_normativa": "NSR-10 Título H (H.4.4.1, H.4.7.1, H.4.7.2, Tablas H.4.7-1 y H.2.4-1) · Skempton (1951) · CCP-14 §10.4.6.2.4, §10.7.3.8.6g y §10.8.3.5.2 · Terzaghi y Peck · Converse-Labarre",
+   "supuestos": [
+    "Solo compresión axial: no se considera la tracción (H.4.4.1), la carga lateral, la excentricidad ni la fricción negativa.",
+    "Fricción y punta con factores de seguridad separados (H.4.4.1): F_SL = F_SB de la Tabla H.2.4-1 y F_SICP de la Tabla H.4.7-1, valores mínimos de diseño.",
+    "En arcilla con Su se usa FSBUM (H.2.4.2), que no se permite en análisis seudo-estático: con sismo hay que analizar en esfuerzos efectivos.",
+    "τL = 2/3·τF en suelo drenado (H.4.7-2) y τL = α·Su en arcilla (H.4.7-3); K del fuste lo da el estudio geotécnico.",
+    "Punta: el mínimo entre el estrato de apoyo y los estratos dentro de 3·D bajo la punta (#729; en granulares con SPT, su resistencia límite); hipótesis conservadora sin interpolar por el espesor de la capa fuerte.",
+    "Punta en arcilla qp = 9·Su (Skempton, 1951); en suelo drenado con K, qp viene del estudio geotécnico; en estratos granulares con SPT, CCP-14 §10.7.3.8.6g (hincado, Meyerhof) o §10.8.3.5.2 (excavado, β), con las erratas del CCP-14 corregidas.",
+    "Perfil mixto: cada estrato con su método y su factor de seguridad; en Meyerhof, Db es la penetración dentro del estrato granular de apoyo. El CCP-14 es LRFD: aquí se usan los FS de la NSR-10.",
+    "N60 lo entrega el usuario ya corregido por energía; el motor no asume la relación de energía del equipo.",
+    "Nordlund/Thurman (CCP-14 §10.7.3.8.6f) y geomateriales intermedios (N60 > 50 en excavadas): próximamente.",
+    "La cabeza del pilote está en la superficie del perfil (z = 0); no se descuenta el peso propio del pilote ni del encepado.",
+    "No se demuestra que los F_SB directos equivalentes cumplan la Tabla H.2.4-1 (H.4.7.1); eso queda al ingeniero.",
+    "Eficiencia de grupo: converse_labarre (Converse-Labarre si se pide). El bloque en arcilla es el de Terzaghi y Peck con Nc de Skempton; la NSR-10 no fija fórmulas.",
+    "Los asentamientos (H.4.4.2) van en /pilotes/asentamiento; no se verifica la resistencia estructural del pilote.",
+    "Tipo 'excavado': en estratos con SPT elige el método del CCP-14; en estratos con K y qp la diferencia entra a través del estudio.",
+    "Se reporta el perfil de entrada tal como se recibe; las correlaciones SPT → Su/φ' están próximamente.",
+    "Sin nivel freático: σ'v = σv en todo el perfil."
+   ],
+   "en_borde_dominio": true,
+   "aviso_responsabilidad_profesional": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+   "advertencias": [
+    "Estratos granulares con SPT (CCP-14): en la validación CYCU (#118, n = 81) el método queda calibrado en promedio (λ = 0,96) pero con COV 0,63; con los FS de la NSR-10, en el 14 % de las pruebas la capacidad medida quedó por debajo de la admisible. Se recomienda prueba de carga.",
+    "NO VERIFICADO: la falla en bloque (H.4.4.1 b-2) no se evaluó porque hay estratos drenados (solo está implementada en arcilla no drenada). La capacidad del grupo es el mínimo de los modos evaluados y puede sobrestimar la real; no se certifica cumplimiento."
+   ]
+  }
+ },
+ "muro_dentellon": {
+  "ruta": "/concreto/muro-contencion",
+  "solicitud": {
+   "altura_pantalla_m": 4.5,
+   "tipologia": "dentellon",
+   "gamma_relleno_kn_m3": 18,
+   "phi_relleno_deg": 30,
+   "beta_deg": 15,
+   "sobrecarga_kpa": 10,
+   "phi_apoyo_deg": 28,
+   "c_apoyo_kpa": 0,
+   "q_adm_kpa": 220,
+   "a_max_g": null,
+   "fc_mpa": 28,
+   "fy_mpa": 420
+  },
+  "respuesta": {
+   "valor": {
+    "cumple": true,
+    "tipologia": "dentellon",
+    "sismo_revisado": false,
+    "geometria": {
+     "altura_pantalla_m": 4.5,
+     "espesor_zapata_m": 0.3,
+     "ancho_base_m": 7.1,
+     "puntera_m": 0.5,
+     "talon_m": 6.2,
+     "espesor_corona_m": 0.25,
+     "espesor_base_m": 0.4,
+     "dentellon_profundidad_m": 0.4,
+     "dentellon_ancho_m": 0.4,
+     "desplante_m": 1.0,
+     "desnivel_m": 3.8,
+     "contorno": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.5,
+       0.0
+      ],
+      [
+       0.5,
+       -0.4
+      ],
+      [
+       0.9,
+       -0.4
+      ],
+      [
+       0.9,
+       0.0
+      ],
+      [
+       7.1,
+       0.0
+      ],
+      [
+       7.1,
+       0.3
+      ],
+      [
+       0.9,
+       0.3
+      ],
+      [
+       0.8962,
+       0.4125
+      ],
+      [
+       0.8925,
+       0.525
+      ],
+      [
+       0.8888,
+       0.6375
+      ],
+      [
+       0.885,
+       0.75
+      ],
+      [
+       0.8813,
+       0.8625
+      ],
+      [
+       0.8775,
+       0.975
+      ],
+      [
+       0.8738,
+       1.0875
+      ],
+      [
+       0.87,
+       1.2
+      ],
+      [
+       0.8662,
+       1.3125
+      ],
+      [
+       0.8625,
+       1.425
+      ],
+      [
+       0.8588,
+       1.5375
+      ],
+      [
+       0.855,
+       1.65
+      ],
+      [
+       0.8513,
+       1.7625
+      ],
+      [
+       0.8475,
+       1.875
+      ],
+      [
+       0.8438,
+       1.9875
+      ],
+      [
+       0.84,
+       2.1
+      ],
+      [
+       0.8362,
+       2.2125
+      ],
+      [
+       0.8325,
+       2.325
+      ],
+      [
+       0.8287,
+       2.4375
+      ],
+      [
+       0.825,
+       2.55
+      ],
+      [
+       0.8213,
+       2.6625
+      ],
+      [
+       0.8175,
+       2.775
+      ],
+      [
+       0.8137,
+       2.8875
+      ],
+      [
+       0.81,
+       3.0
+      ],
+      [
+       0.8063,
+       3.1125
+      ],
+      [
+       0.8025,
+       3.225
+      ],
+      [
+       0.7988,
+       3.3375
+      ],
+      [
+       0.795,
+       3.45
+      ],
+      [
+       0.7913,
+       3.5625
+      ],
+      [
+       0.7875,
+       3.675
+      ],
+      [
+       0.7837,
+       3.7875
+      ],
+      [
+       0.78,
+       3.9
+      ],
+      [
+       0.7762,
+       4.0125
+      ],
+      [
+       0.7725,
+       4.125
+      ],
+      [
+       0.7688,
+       4.2375
+      ],
+      [
+       0.765,
+       4.35
+      ],
+      [
+       0.7612,
+       4.4625
+      ],
+      [
+       0.7575,
+       4.575
+      ],
+      [
+       0.7537,
+       4.6875
+      ],
+      [
+       0.75,
+       4.8
+      ],
+      [
+       0.5,
+       4.8
+      ],
+      [
+       0.5,
+       0.3
+      ],
+      [
+       0.0,
+       0.3
+      ]
+     ]
+    },
+    "ka": 0.3729498583707376,
+    "mu_base": 0.3492712600366846,
+    "kh": null,
+    "empuje_kn_m": 166.1259069438399,
+    "verificaciones": [
+     {
+      "condicion": "estatica",
+      "nombre": "Volcamiento",
+      "norma": "Tabla H.6.9-1",
+      "valor": 8.059295454518796,
+      "limite": 3.0,
+      "sentido": "minimo",
+      "unidad": "FS",
+      "cumple": true
+     },
+     {
+      "condicion": "estatica",
+      "nombre": "Deslizamiento",
+      "norma": "Tabla H.6.9-1",
+      "valor": 1.6036644885425304,
+      "limite": 1.6,
+      "sentido": "minimo",
+      "unidad": "FS",
+      "cumple": true
+     },
+     {
+      "condicion": "estatica",
+      "nombre": "Excentricidad de la resultante",
+      "norma": "Tabla H.6.9-1",
+      "valor": 0.05289682759679337,
+      "limite": 1.183333333333334,
+      "sentido": "maximo",
+      "unidad": "m",
+      "cumple": true
+     },
+     {
+      "condicion": "estatica",
+      "nombre": "Presión máxima en el suelo",
+      "norma": "H.4.2.3",
+      "valor": 117.75254585458251,
+      "limite": 220.0,
+      "sentido": "maximo",
+      "unidad": "kPa",
+      "cumple": true
+     }
+    ],
+    "refuerzo": [
+     {
+      "elemento": "pantalla",
+      "cara": "vertical, cara del relleno",
+      "barra": "#6",
+      "separacion_mm": 160.0,
+      "as_requerido_mm2_m": 1757.964089695668,
+      "as_provisto_mm2_m": 1790.7568999313949,
+      "as_minimo_mm2_m": 1134.8333333333333,
+      "mu_knm_m": 215.92505568196827,
+      "vu_kn_m": 130.9839548804126,
+      "phi_vc_kn_m": 229.69023863224467,
+      "cumple": true
+     },
+     {
+      "elemento": "puntera",
+      "cara": "inferior",
+      "barra": "#6",
+      "separacion_mm": 390.0,
+      "as_requerido_mm2_m": 210.48227226456981,
+      "as_provisto_mm2_m": 734.6694974077518,
+      "as_minimo_mm2_m": 718.1666666666665,
+      "mu_knm_m": 16.99393447678523,
+      "vu_kn_m": 38.69147877657542,
+      "phi_vc_kn_m": 145.35691559206083,
+      "cumple": true
+     },
+     {
+      "elemento": "talon",
+      "cara": "superior",
+      "barra": "#4",
+      "separacion_mm": 90.0,
+      "as_requerido_mm2_m": 1387.512135237034,
+      "as_provisto_mm2_m": 1407.520775270827,
+      "as_minimo_mm2_m": 845.5,
+      "mu_knm_m": 126.6131726392461,
+      "vu_kn_m": 12.915655931513562,
+      "phi_vc_kn_m": 171.12917911314102,
+      "cumple": true
+     },
+     {
+      "elemento": "dentellon",
+      "cara": "vertical, cara de la puntera",
+      "barra": "#6",
+      "separacion_mm": 270.0,
+      "as_requerido_mm2_m": 13.153644502914643,
+      "as_provisto_mm2_m": 1061.1892740334192,
+      "as_minimo_mm2_m": 1051.4999999999998,
+      "mu_knm_m": 1.5678648187612625,
+      "vu_kn_m": 7.839324093806312,
+      "phi_vc_kn_m": 212.8235740242079,
+      "cumple": true
+     }
+    ],
+    "acero_horizontal_pantalla": "#4 c/380 mm × 2 capa(s)",
+    "acero_vertical_frontal_pantalla": "#4 c/450 mm × 2 capa(s)",
+    "cantidades": {
+     "concreto_m3_m": 3.7525000000000017,
+     "acero_kg_m": 261.7976298979692,
+     "encofrado_m2_m": 9.85249930594109
+    }
+   },
+   "unidad_si": "Dimensiones en m; fuerzas en kN/m; momentos en kN·m/m; presiones en kPa; acero en mm²/m; cantidades por metro de muro",
+   "ecuacion": "Ka de Rankine; FS volcamiento = ΣM estabilizante/ΣM volcante; FS deslizamiento = (ΣV·μ + c·B)/ΣH; q = ΣV/B·(1 ± 6e/B); flexión y cortante por franja de 1 m con 1,2D + 1,6H + 1,6L",
+   "referencia_normativa": "NSR-10 H.6.5, H.6.7, H.6.8, Tabla H.6.9-1, B.2.4.2, C.7.7.1, C.10.5.1, C.11.2.1.1, C.14.3",
+   "supuestos": [
+    "Combinaciones A (B.2.4-2) y S (B.2.4-7) leídas; la combinación B (0,9D+1,6H) es un chequeo adicional conservador; E×1,4 en S es HIPÓTESIS.",
+    "Longitud de desarrollo, empalmes y ganchos (C.12) NO verificados; sin corte de barras en la pantalla (conservador en cantidad de acero).",
+    "Cortante de la pantalla en cada sección sin reducción a d; cortante del talón en la cara de la pantalla; de la puntera a d de la cara.",
+    "El relleno sobre la puntera, el peso del dentellón y el de la bandeja no se descuentan en la flexión de la zapata.",
+    "Dentellón: fuerza de diseño = déficit de la fricción simple tan(2φ/3) para el FS exigido; la fricción plena tan φ con dentellón ≥ 0,30 m es HIPÓTESIS.",
+    "Sin fisuración, juntas, drenaje, estabilidad general ni asentamientos.",
+    "Empuje activo de Rankine en el plano vertical del extremo del talón (HIPÓTESIS); con sismo, Mononobe-Okabe con el incremento a 0,6 h (H.6.8, HIPÓTESIS).",
+    "Desplante supuesto de 1 m (mínimo de H.6.7); el suelo delante del muro no se cuenta como resistencia.",
+    "Rozamiento de la base: tan(2φ/3) (HIPÓTESIS).",
+    "Dimensiones por búsqueda local en pasos de 50 mm con precios de referencia del proyecto: es una solución que cumple, no el óptimo global.",
+    "Espesor de corona fijo de 0.25 m por construcción."
+   ],
+   "en_borde_dominio": false,
+   "aviso_responsabilidad_profesional": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+   "advertencias": [
+    "Relleno drenado: no se incluye empuje de agua. Exige drenaje detrás del muro (H.6.5).",
+    "Sismo NO revisado: no se entregó a_max_g (H.6.8)."
+   ]
+  }
+ }
+}

@@ -9,7 +9,7 @@ terminar en una obra, así que estas reglas existen por seguridad, no por estilo
 
 ## 1. Producción
 
-- **Nada se despliega ni se escribe en producción** (Cloud Run, Supabase, Vercel) sin resultados medidos y la
+- **Nada se despliega ni se escribe en producción** (AWS Lambda, Supabase, Vercel) sin resultados medidos y la
   aprobación explícita del dueño del repo en ese momento.
 - Supabase se usa **solo en lectura** desde agentes. Las migraciones se aplican a mano y verificadas
   (ver la cabecera de `.github/workflows/ci.yml`).

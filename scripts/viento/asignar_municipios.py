@@ -2,7 +2,7 @@
 
 Entrada:
   - data/viento/regiones_b641.geojson (digitalizar_fig_b641.py);
-  - DIVIPOLA del DANE (datos.gov.co, recurso gdxc-w37w, el mismo que usa packages/construdata/divipola.py), con la
+  - DIVIPOLA del DANE (datos.gov.co, recurso gdxc-w37w, el mismo que usa packages/structai/divipola.py), con la
     coordenada de la cabecera municipal.
 Regla (v1, por cabecera; el polígono municipal del MGN sería una v2):
   - v_cabecera: V de la cara que contiene la cabecera (si cae fuera del contorno, por ejemplo en la costa, la cara más
@@ -10,7 +10,8 @@ Regla (v1, por cabecera; el polígono municipal del MGN sería una v2):
   - v_asignada = V máxima dentro de R_ASIGNA grados de la cabecera (conservador frente al error de digitalización y a
     que el municipio no es un punto);
   - frontera = hay otra V dentro de R_FRONTERA grados, o la cara es ambigua o astilla → "verificar en la figura";
-  - San Andrés y Providencia (departamento 88): región 5, 36 m/s (recuadro de la figura).
+  - San Andrés y Providencia (departamento 88): regiones 6 (San Andrés, 44 m/s) y 7 (Providencia, 49 m/s) de la
+    Fig. B.6.4-1 modificada por el Decreto 1711 de 2021 (antes, región 5 del recuadro: 36 m/s).
 Salida: data/viento/v_municipio.csv. Solo códigos, nombres oficiales y la coordenada pública de la cabecera del DANE.
 
 Uso: python -I scripts/viento/asignar_municipios.py   (entorno con shapely)
@@ -29,7 +30,8 @@ RAIZ = Path(__file__).resolve().parents[2]
 URL = "https://www.datos.gov.co/resource/gdxc-w37w.json?$limit=1200"
 R_ASIGNA = 0.10        # grados (~11 km)
 R_FRONTERA = 0.15      # grados (~17 km)
-V_SAN_ANDRES = 36.0
+# Decreto 1711 de 2021, columna de las combinaciones B.2.3: región 6 = San Andrés, región 7 = Providencia.
+V_ARCHIPIELAGO = {"88001": (44.0, "región 6, Decreto 1711 de 2021"), "88564": (49.0, "región 7, Decreto 1711 de 2021")}
 
 
 def _num(s) -> float:
@@ -49,9 +51,9 @@ def main():
         cod, dep = f["cod_mpio"], f["cod_dpto"]
         base = {"divipola": cod, "municipio": f["nom_mpio"], "departamento": f["dpto"]}
         if dep == "88":
-            out.append(base | {"lon": "", "lat": "", "v_cabecera": V_SAN_ANDRES, "v_asignada": V_SAN_ANDRES,
-                               "v_en_radio_frontera": str(V_SAN_ANDRES), "frontera": False,
-                               "estado": "recuadro San Andrés y Providencia (región 5)"})
+            v, estado = V_ARCHIPIELAGO[cod]
+            out.append(base | {"lon": "", "lat": "", "v_cabecera": v, "v_asignada": v,
+                               "v_en_radio_frontera": str(v), "frontera": False, "estado": estado})
             continue
         p = Point(_num(f["longitud"]), _num(f["latitud"]))
         dentro = [(c, pr) for c, pr in caras if c.contains(p)]

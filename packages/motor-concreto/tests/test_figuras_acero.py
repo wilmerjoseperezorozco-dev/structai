@@ -16,9 +16,47 @@ def test_diametro_doblado_estribo_y_barra():
     assert diametro_doblado_mm("5") == pytest.approx(6 * 15.9)
 
 
-def test_barra_mayor_que_8_no_soportada():
+def test_barra_inexistente_no_soportada():
     with pytest.raises(ValueError):
-        diametro_doblado_mm("9")
+        diametro_doblado_mm("12")
+
+
+def test_doblado_tabla_c_7_2_barras_grandes():
+    """#460 F2: 8db para #9–#11 y 10db para #14 y #18 (Tabla C.7.2)."""
+    assert diametro_doblado_mm("9") == pytest.approx(8 * 28.7)        # 229,6 mm
+    assert diametro_doblado_mm("11") == pytest.approx(8 * 35.8)
+    assert diametro_doblado_mm("18") == pytest.approx(10 * 57.3)      # 573 mm
+    assert verificar_diametro_doblado("10", 6 * 32.3).cumple is False and verificar_diametro_doblado("10", 8 * 32.3).cumple
+
+
+def test_ganchos_estandar_y_ld_sin_limite_de_tamano():
+    """C.7.1.2 (90° + 12db), C.12.2.2 (#7 y mayores) y C.12.5 (ldh) aplican también a #9–#18."""
+    assert verificar_gancho("11", 90, 12 * 35.8).cumple and not verificar_gancho("11", 90, 400).cumple   # 429,6 mm
+    assert longitud_desarrollo_traccion_mm("10", 28, 420) == pytest.approx(420 / (1.1 * math.sqrt(28)) * 32.3)   # 2330,6 mm
+    assert longitud_gancho_ldh_mm("14", 28, 420) == pytest.approx(0.24 * 420 / math.sqrt(28) * 43.0)
+    assert dovela("9", 0.6, 0.8).longitud_corte_m > 0
+
+
+def test_estribos_solo_hasta_8_c_7_1_3():
+    for f in (lambda: estribo_cerrado("9", 500, 500), lambda: gancho_suplementario("9", 400), lambda: extension_135_mm("10"),
+              lambda: diametro_doblado_mm("9", estribo=True)):
+        with pytest.raises(ValueError, match="C.7.1.3"):
+            f()
+    h = verificar_gancho("9", 135, 500, estribo=True)
+    assert not h.cumple and h.norma == "C.7.1.3"
+    assert estribo_cerrado("8", 500, 500).longitud_corte_m > 0
+
+
+def test_sin_traslapo_de_14_y_18_c_12_14_2_1_y_c_12_16_2():
+    for dia in ("14", "18"):
+        with pytest.raises(ValueError, match="C.12.14.2.1"):
+            traslapo_traccion_mm(dia, 28, 420)
+        with pytest.raises(ValueError, match="C.12.16.2"):
+            traslapo_compresion_mm(dia, 28, 420)
+        t, c = verificar_traslapo(dia, 5000, 28, 420), verificar_traslapo(dia, 5000, 28, 420, compresion=True)
+        assert (t.cumple, t.norma, t.valor_recomendado) == (False, "C.12.14.2.1", None)
+        assert (c.cumple, c.norma) == (False, "C.12.16.2")
+    assert traslapo_traccion_mm("11", 28, 420) == pytest.approx(1.3 * longitud_desarrollo_traccion_mm("11", 28, 420))
 
 
 def test_barra_L_descuenta_un_doblez_de_90():
@@ -83,3 +121,13 @@ def test_escenarios_orden_esperado():
     assert esc["C"].comprada_m <= esc["B"].comprada_m + 1e-9
     assert esc["C"].comprada_m <= esc["D"].comprada_m + 1e-9
     assert esc["E"].comprada_m <= esc["C"].comprada_m + 1e-9
+
+
+def test_psi_t_de_barras_superiores_c_12_2_4_a():
+    """#1299: #5, f'c = 28, fy = 420, caso 'otros': ℓd = 420/(1,4·√28)·15,9 = 901,5 mm; superior ×1,3."""
+    from src.figuras_acero import longitud_desarrollo_traccion_mm, traslapo_traccion_mm
+    ld = 420 / (1.4 * math.sqrt(28)) * 15.9
+    assert longitud_desarrollo_traccion_mm("5", 28, 420) == pytest.approx(ld)
+    assert longitud_desarrollo_traccion_mm("5", 28, 420, superior=True) == pytest.approx(1.3 * ld)
+    assert traslapo_traccion_mm("5", 28, 420, "B") == pytest.approx(1.3 * ld)
+    assert traslapo_traccion_mm("5", 28, 420, "B", superior=True) == pytest.approx(1.3 * 1.3 * ld)

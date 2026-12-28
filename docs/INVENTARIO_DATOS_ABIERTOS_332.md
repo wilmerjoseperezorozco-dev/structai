@@ -30,7 +30,7 @@
    - El *Aviso de derechos de autor 2024*, que menciona CC BY 4.0, rige las **publicaciones de sus autores**
      (revistas, libros), no los datos de los servicios ArcGIS.
    - **Qué afecta en StructAI hoy:**
-     - `packages/construdata/sgc_amenaza_sismica.py`, con la copia en la tabla `sgc_amenaza_sismica_municipios`;
+     - `packages/structai/sgc_amenaza_sismica.py`, con la copia en la tabla `sgc_amenaza_sismica_municipios`;
      - `sgc_movimientos_masa.py` (SIMMA);
      - `sitio_territorial.py` y los scripts de `scripts/satelite/` que bajan el mapa de amenaza por movimientos en masa
        1:100.000. Ese mapa es justo el producto que nombra la plantilla de licencia del SGC.

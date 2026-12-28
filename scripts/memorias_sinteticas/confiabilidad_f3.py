@@ -93,10 +93,10 @@ def _vigas_criticas(de, p, m, F, nivel: int):
         if t[0] not in ("vx", "vy") or t[1] != nivel:
             continue
         L = m.portico.longitud(m.portico.elementos[k])
-        wD, wL = m.w_viga[k]
         xs = np.concatenate([[c / 2, L - c / 2], np.linspace(c / 2, L - c / 2, 21)[1:-1]])
-        md = -F[0, k, 5] + F[0, k, 1] * xs - wD * xs ** 2 / 2
-        ml = -F[1, k, 5] + F[1, k, 1] * xs - wL * xs ** 2 / 2
+        q2 = de._q_casos(m, k, xs, 2, ())[1]
+        md = -F[0, k, 5] + F[0, k, 1] * xs + q2[0]
+        ml = -F[1, k, 5] + F[1, k, 1] * xs + q2[1]
         tot = md + ml
         i_neg, i_pos = int(np.argmin(tot)), int(np.argmax(tot))
         if -tot[i_neg] > mejor["neg"][0]:
@@ -322,10 +322,11 @@ def main():
     ap.add_argument("--piloto", type=int, default=0, help="solo los primeros k edificios ok (verificar que corre)")
     ap.add_argument("--hilos", type=int, default=6)
     ap.add_argument("--hasta", default=None, help="HH:MM: se detiene a esa hora (reanudable)")
+    ap.add_argument("--corpus", default=str(RAIZ / "data" / "memorias_sinteticas" / "corpus.csv"))
     ap.add_argument("--salida", default=str(RAIZ / "data" / "memorias_sinteticas" / "f3"))
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    with (RAIZ / "data" / "memorias_sinteticas" / "corpus.csv").open(encoding="utf-8") as f:
+    with Path(a.corpus).open(encoding="utf-8") as f:
         casos = [r for r in csv.DictReader(f) if r["estado"] == "ok"]
     if a.piloto:
         casos = casos[:a.piloto]

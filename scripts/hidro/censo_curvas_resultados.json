@@ -1,0 +1,130 @@
+{
+ "control": {
+  "Las Varas": 2020,
+  "Las Flores": 2022,
+  "pasa": true
+ },
+ "H1_635_nuevas_metodo_A": {
+  "estaciones": 635,
+  "activas": 250,
+  "evaluadas": 145,
+  "edad_minima": {
+   "2": 104,
+   "5": 67,
+   "10": 37,
+   "15": 14,
+   "20": 5,
+   "30": 1
+  },
+  "proporcion_10": 0.2552,
+  "ic_97_5": [
+   0.1832,
+   0.3436
+  ],
+  "veredicto": "CONFIRMADA",
+  "sensibilidad_todas_las_activas": {
+   "proporcion": 0.148,
+   "ic_97_5": [
+    0.1046,
+    0.2053
+   ]
+  }
+ },
+ "compuerta_B": {
+  "evaluadas_por_a": 209,
+  "tambien_por_b": 209,
+  "acierto": 0.89,
+  "nuevas_marcadas_antiguas": 0.1494,
+  "pasa": false
+ },
+ "H2_935_metodos_A_y_B": {
+  "estaciones": 935,
+  "activas": 371,
+  "evaluadas": 357,
+  "edad_minima": {
+   "2": 279,
+   "5": 188,
+   "10": 81,
+   "15": 32,
+   "20": 14,
+   "30": 4
+  },
+  "proporcion_10": 0.2269,
+  "ic_97_5": [
+   0.1812,
+   0.2802
+  ],
+  "veredicto": "NO_EVALUABLE",
+  "sensibilidad_todas_las_activas": {
+   "proporcion": 0.2183,
+   "ic_97_5": [
+    0.1742,
+    0.27
+   ]
+  }
+ },
+ "descriptivo_935_metodo_A": {
+  "estaciones": 935,
+  "activas": 371,
+  "evaluadas": 209,
+  "edad_minima": {
+   "2": 156,
+   "5": 103,
+   "10": 55,
+   "15": 18,
+   "20": 6,
+   "30": 1
+  },
+  "proporcion_10": 0.2632,
+  "ic_97_5": [
+   0.201,
+   0.3364
+  ],
+  "veredicto": "CONFIRMADA",
+  "sensibilidad_todas_las_activas": {
+   "proporcion": 0.1482,
+   "ic_97_5": [
+    0.1116,
+    0.1943
+   ]
+  }
+ },
+ "descriptivo_300_ya_vistas": {
+  "estaciones": 300,
+  "activas": 121,
+  "evaluadas": 64,
+  "edad_minima": {
+   "2": 52,
+   "5": 36,
+   "10": 18,
+   "15": 4,
+   "20": 1,
+   "30": 0
+  },
+  "proporcion_10": 0.2812,
+  "ic_97_5": [
+   0.1748,
+   0.4195
+  ],
+  "veredicto": "CONFIRMADA",
+  "sensibilidad_todas_las_activas": {
+   "proporcion": 0.1488,
+   "ic_97_5": [
+    0.0903,
+    0.2352
+   ]
+  }
+ },
+ "motivos_no_evaluable_A": {
+  "el nivel diario no reproduce el caudal": 161,
+  "pocos días recientes": 1
+ },
+ "exploratorio": {
+  "antiguas_A_con_tendencia": 48,
+  "nivel_bajo_baja_30cm_o_mas": 11,
+  "nivel_bajo_sube_30cm_o_mas": 16,
+  "red_de_crecientes": 470,
+  "de_ellas_evaluadas": 112,
+  "de_ellas_10_anos_o_mas": 19
+ }
+}

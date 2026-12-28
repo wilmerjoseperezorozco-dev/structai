@@ -11,14 +11,14 @@ Análisis estructural a partir de modelos BIM con verificación NSR-10.
 | Estado | **apagado en producción** |
 | Normas y métodos | NSR-10 |
 | Endpoints | 0 (0 con salida declarada) |
-| Contrato uniforme `ResultadoMotor` | no |
-| Pruebas del paquete | 18 funciones en 1 archivos |
+| Contrato uniforme `ResultadoMotor` | sí |
+| Pruebas del paquete | 43 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Límites conocidos
 
-- Apagado en producción por falta de RAM en Cloud Run (ENABLE_ESTRUCTURAL=false en apps/api/main.py).
+- Apagado en producción por falta de RAM (AWS Lambda, 2 GB) (ENABLE_ESTRUCTURAL=false en apps/api/main.py).
 
 ### Cómo correr las pruebas
 

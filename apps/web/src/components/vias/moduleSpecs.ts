@@ -41,6 +41,8 @@ export interface FieldSpec {
   step?: number;
   required?: boolean;
   help?: string;
+  /** Si existe y devuelve false, el campo no se muestra ni se exige (ver PanelModulos). */
+  visibleSi?: (raw: Record<string, string>) => boolean;
 }
 
 export interface ModuleSpec {
@@ -52,6 +54,7 @@ export interface ModuleSpec {
   fields: FieldSpec[];
   submit: (payload: Record<string, unknown>) => Promise<Record<string, unknown>>;
   transform?: (raw: Record<string, string>) => Record<string, unknown>;
+  validar?: (raw: Record<string, string>) => string | null;
 }
 
 const TIPO_VIA: FieldOption[] = [
@@ -174,6 +177,15 @@ const BOOL_OPTIONS: FieldOption[] = [
   { value: "false", label: "No" },
 ];
 
+// #827 / #911: una propiedad sin informe de ensayo ni declaración del fabricante queda "no declarado" (null): el
+// backend la marca no evaluada en vez de asumir que cumple.
+const EVIDENCIA_OPTIONS: FieldOption[] = [
+  { value: "", label: "No declarado (sin ensayo o certificado)" },
+  { value: "true", label: "Sí (con ensayo o certificado)" },
+  { value: "false", label: "No" },
+];
+const evidencia = (v: unknown): boolean | null => (v === "true" ? true : v === "false" ? false : null);
+
 const TIPO_ADITIVO_AIRE: FieldOption[] = [
   { value: "liquido", label: "Líquido" },
   { value: "polvo", label: "Polvo" },
@@ -233,15 +245,21 @@ const TIPO_MATERIAL_ABRASION: FieldOption[] = [
 /** Convierte texto multilínea "edad,resistencia" por línea en {edad: resistencia}. */
 function parseEdadResistencia(text: string): Record<string, number> {
   const result: Record<string, number> = {};
-  text
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .forEach((l) => {
-      const [edad, valor] = l.split(",").map((v) => Number(v.trim()));
-      if (Number.isFinite(edad) && Number.isFinite(valor)) result[String(edad)] = valor;
-    });
+  const errores: number[] = [];
+  text.split("\n").forEach((linea, i) => {
+    const l = linea.trim();
+    if (!l) return;
+    const partes = l.split(",").map((v) => v.trim());
+    const [edad, valor] = partes.map(Number);
+    if (partes.length !== 2 || partes.some((p) => p === "") || !Number.isFinite(edad) || !Number.isFinite(valor)) errores.push(i + 1);
+    else result[String(edad)] = valor;
+  });
+  if (errores.length) throw new Error(`Cada línea debe ser «edad,resistencia». Revisa la línea ${errores.join(", ")}.`);
   return result;
+}
+
+function esConcreto(raw: Record<string, string>): boolean {
+  return raw.tipo_pavimento === "concreto";
 }
 
 function numOrUndef(v?: string): number | undefined {
@@ -304,7 +322,19 @@ export const VIAS_MODULES: ModuleSpec[] = [
       { key: "espesor_base", label: "Espesor de base (cm)", type: "number", default: 20, required: false },
       { key: "modulo_subbase", label: "Módulo resiliente de subbase (MPa)", type: "number", required: false },
       { key: "modulo_base", label: "Módulo resiliente de base (MPa)", type: "number", required: false },
+      // Pavimento rígido (ecuación AASHTO-93): el motor exige k y S'c y no los supone (#106).
+      { key: "modulo_reaccion_k", label: "k — módulo de reacción sobre el soporte (MPa/m)", type: "number", required: false, visibleSi: esConcreto, help: "Ensayo de placa (INV E-168) o correlación justificada. Obligatorio para concreto." },
+      { key: "modulo_rotura_concreto", label: "S'c — módulo de rotura a 28 días (MPa)", type: "number", required: false, visibleSi: esConcreto, help: "Ensayo de flexión en vigas (INV E-414). Obligatorio para concreto." },
+      { key: "modulo_elastico_concreto", label: "Ec — módulo elástico del concreto (MPa)", type: "number", required: false, visibleSi: esConcreto, help: "Vacío: 27 580 MPa." },
+      { key: "coeficiente_transferencia_j", label: "J — transferencia de carga", type: "number", default: 3.2, visibleSi: esConcreto, help: "3,2 con dovelas y berma no ligada; 3,8 sin dovelas; 2,7 con berma de concreto ligada." },
+      { key: "coeficiente_drenaje_cd", label: "Cd — coeficiente de drenaje", type: "number", default: 1.0, visibleSi: esConcreto },
+      { key: "confiabilidad", label: "Confiabilidad R (%)", type: "number", required: false, visibleSi: esConcreto, help: "Entre 50 y 99,9. Vacío: la del tipo de vía." },
+      { key: "serviciabilidad_final", label: "pt — serviciabilidad final", type: "number", default: 2.5, visibleSi: esConcreto, help: "p0 = 4,5." },
     ],
+    validar: (raw) =>
+      esConcreto(raw) && (!raw.modulo_reaccion_k?.trim() || !raw.modulo_rotura_concreto?.trim())
+        ? "Para pavimento de concreto escribe k y S'c: la ecuación AASHTO-93 los necesita y el motor no los supone."
+        : null,
   },
   {
     id: "mantenimiento",
@@ -539,7 +569,7 @@ export const VIAS_MODULES: ModuleSpec[] = [
       { key: "tipo", label: "Tipo de aditivo", type: "select", options: TIPO_ADITIVO_AIRE, default: "liquido" },
       { key: "contenido_aire_porcentaje", label: "Contenido de aire incorporado (%)", type: "number", default: 5.5 },
       { key: "dosificacion_recomendada", label: "Dosificación recomendada", type: "text", default: "150-300 ml/100kg cemento" },
-      { key: "libre_cloruros", label: "¿Libre de cloruros?", type: "select", options: BOOL_OPTIONS, default: "true" },
+      { key: "libre_cloruros", label: "¿Libre de cloruros?", type: "select", options: EVIDENCIA_OPTIONS, default: "" },
       { key: "ph", label: "pH", type: "number", default: 7, required: false },
       { key: "densidad_g_cm3", label: "Densidad (g/cm³)", type: "number", default: 1.02, required: false },
       { key: "fabricante", label: "Fabricante", type: "text", required: false },
@@ -549,7 +579,7 @@ export const VIAS_MODULES: ModuleSpec[] = [
       tipo: raw.tipo,
       contenido_aire_porcentaje: raw.contenido_aire_porcentaje,
       dosificacion_recomendada: raw.dosificacion_recomendada,
-      libre_cloruros: raw.libre_cloruros === "true",
+      libre_cloruros: evidencia(raw.libre_cloruros),
       ph: raw.ph,
       densidad_g_cm3: raw.densidad_g_cm3,
       fabricante: raw.fabricante,
@@ -568,8 +598,8 @@ export const VIAS_MODULES: ModuleSpec[] = [
       { key: "presentacion", label: "Presentación", type: "select", options: PRESENTACION_PIGMENTO, default: "polvo" },
       { key: "dosificacion_maxima_porcentaje", label: "Dosificación máxima (% del peso del cemento)", type: "number", default: 6 },
       { key: "color", label: "Color", type: "text", default: "Rojo óxido" },
-      { key: "resistencia_alcalina", label: "¿Resistente a la alcalinidad?", type: "select", options: BOOL_OPTIONS, default: "true" },
-      { key: "resistencia_intemperie", label: "¿Resistente a la intemperie?", type: "select", options: BOOL_OPTIONS, default: "true" },
+      { key: "resistencia_alcalina", label: "¿Resistente a la alcalinidad?", type: "select", options: EVIDENCIA_OPTIONS, default: "" },
+      { key: "resistencia_intemperie", label: "¿Resistente a la intemperie?", type: "select", options: EVIDENCIA_OPTIONS, default: "" },
       { key: "fabricante", label: "Fabricante", type: "text", required: false },
     ],
     transform: (raw) => ({
@@ -578,8 +608,8 @@ export const VIAS_MODULES: ModuleSpec[] = [
       presentacion: raw.presentacion,
       dosificacion_maxima_porcentaje: raw.dosificacion_maxima_porcentaje,
       color: raw.color,
-      resistencia_alcalina: raw.resistencia_alcalina === "true",
-      resistencia_intemperie: raw.resistencia_intemperie === "true",
+      resistencia_alcalina: evidencia(raw.resistencia_alcalina),
+      resistencia_intemperie: evidencia(raw.resistencia_intemperie),
       fabricante: raw.fabricante,
     }),
   },
@@ -623,7 +653,7 @@ export const VIAS_MODULES: ModuleSpec[] = [
     id: "ntc4024",
     label: "Prefabricados de concreto (NTC 4024)",
     grupo: "NTC Materiales",
-    descripcion: "Verifica número de especímenes según tamaño de lote, ensayos realizados y dimensiones de un prefabricado de concreto.",
+    descripcion: "Revisa el muestreo (especímenes según el lote) y que estén registrados los ensayos y las dimensiones. No evalúa la conformidad del producto: esa la da su norma de producto (p. ej. NTC 4026, NTC 2017).",
     normaRef: "NTC 4024",
     submit: verificarNTC4024,
     fields: [

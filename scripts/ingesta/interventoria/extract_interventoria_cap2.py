@@ -11,11 +11,15 @@ MEPI-FR-1 versión 1, 24 páginas, texto nativo.
 Uso: python scripts/ingesta/interventoria/extract_interventoria_cap2.py
 """
 import re
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from carga_segura import raiz_repo  # noqa: E402
+
+ROOT = raiz_repo(__file__)
 RAW_PATH = ROOT / "scripts" / "_interventoria_raw_drive_dump" / "capitulo2_supervision.txt"
-OUT_DIR = ROOT / "packages" / "construdata" / "normativa_raw" / "gerencia_leyes"
+OUT_DIR = ROOT / "packages" / "structai" / "normativa_raw" / "gerencia_leyes"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 PAGE_BLOCK_RE = re.compile(

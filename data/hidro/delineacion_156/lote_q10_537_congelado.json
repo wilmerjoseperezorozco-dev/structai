@@ -1,0 +1,77 @@
+{
+  "issue": 537,
+  "lote": "156/PR539",
+  "alcance": "Solo filtrado de elegibilidad para evaluación. Conserva la muestra previa y requiere predictores compatibles antes de puntuar.",
+  "referencias": {
+    "decision": "https://github.com/wilmerjoseperezorozco-dev/structai/issues/537#issuecomment-7466018083",
+    "verificacion": "https://github.com/wilmerjoseperezorozco-dev/structai/pull/539",
+    "sha256_verificacion_sgc": "0e3e1d0bd35c04a160e0ff9d24ff81fb72c6b4a47bed67a02140b0a2ff6d6d5a"
+  },
+  "estaciones": [
+    {
+      "codigo": "0011027030",
+      "corriente_ideam": "ATRATO",
+      "area_radio_0_km2": 193.34694363411276,
+      "area_radio_500_km2": 194.62815196343792,
+      "area_radio_1500_km2": 199.15523792814878,
+      "variacion_area_500_1500": 0.02273144312852141,
+      "advertencias": []
+    },
+    {
+      "codigo": "0047017070",
+      "corriente_ideam": "PUTUMAYO",
+      "area_radio_0_km2": 0.025754217958762874,
+      "area_radio_500_km2": 474.19201659104846,
+      "area_radio_1500_km2": 512.5149080497613,
+      "variacion_area_500_1500": 0.07477419848047029,
+      "advertencias": [
+        "La celda de la coordenada oficial sin ajuste acumula 0,03 km²."
+      ]
+    }
+  ],
+  "excluidas": [
+    {
+      "codigo": "0021057020",
+      "corriente_ideam": "BEDON",
+      "motivos": [
+        "cauce_no_identificado_sin_ambiguedad_en_los_tres_radios",
+        "misma_componente_no_demostrada"
+      ]
+    },
+    {
+      "codigo": "0035197030",
+      "corriente_ideam": "UNETE",
+      "motivos": [
+        "cauce_no_identificado_sin_ambiguedad_en_los_tres_radios",
+        "misma_componente_no_demostrada"
+      ]
+    },
+    {
+      "codigo": "0035197040",
+      "corriente_ideam": "CHARTE",
+      "motivos": [
+        "cauce_no_identificado_sin_ambiguedad_en_los_tres_radios",
+        "misma_componente_no_demostrada"
+      ]
+    },
+    {
+      "codigo": "0046037010",
+      "corriente_ideam": "ESMERALDA",
+      "motivos": [
+        "cauce_no_identificado_sin_ambiguedad_en_los_tres_radios",
+        "misma_componente_no_demostrada",
+        "area_500_1500_no_cumple",
+        "borde_nodata_o_area_menor_en_500_1500"
+      ]
+    },
+    {
+      "codigo": "0047017150",
+      "corriente_ideam": "GUINEO",
+      "motivos": [
+        "cauce_no_identificado_sin_ambiguedad_en_los_tres_radios",
+        "misma_componente_no_demostrada",
+        "area_500_1500_no_cumple"
+      ]
+    }
+  ]
+}

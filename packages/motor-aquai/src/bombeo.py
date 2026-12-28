@@ -6,7 +6,7 @@ Curva del sistema:
   H_sistema = Hg + hf_succion + hf_descarga + hf_menores
 
 Pérdidas por fricción — Hazen-Williams (líneas a presión):
-  hf = 10.67 · L · Q^1.852 / (C^1.852 · D^4.87)
+  hf = 10.67 · L · Q^1.852 / (C^1.852 · D^4.871)
 
 Pérdidas menores (codos, válvulas):
   hf_menor = K · V² / (2g)   con K estimado por accesorios
@@ -19,17 +19,21 @@ Potencia:
   P_freno      = P_hid / η_bomba      (W)
   P_instalada  = P_freno / η_motor    (W)
 
-NPSH disponible:
-  NPSHd = (P_atm - P_vapor) / (ρ·g) + Z_succion - hf_succion
+NPSH disponible (#722), misma convención que motor-incendios:
+  NPSHa = (P_atm(altitud) - P_vapor(T)) / (ρ·g) - (z_eje - z_agua,mín) - hf_succion - ΣK_suc·V_suc²/(2g)
+  Se evalúa solo con NPSHr del fabricante, cota del eje sobre el agua, temperatura y ΣK de la succión (#1059);
+  si falta alguno, el estado es "no_evaluable" (no hay regla universal de NPSHr ni de margen).
+  Las pérdidas locales de la succión van una sola vez en la TDH, con el caudal y el diámetro de la succión.
 
-  Si Z_succion < 0 (bomba sobre el nivel del agua): NPSHd disminuye.
-  Regla práctica: NPSHd ≥ NPSHr + 0.5 m de margen (Hydraulic Institute).
+Bombas en paralelo (#756): cada tubería usa el caudal que realmente lleva, Q/n en un ramal por bomba y
+Q total en un colector común; la topología se declara, no se infiere.
 """
 
 import math
 from .schemas_hidraulica_avanzada import (
     BombeoRequest, BombeoResponse, MaterialTuberia, TipoFluidoBombeo
 )
+from .hidraulica import _hazen_perdida_total
 from .ariete import presion_vapor_pa, presion_atmosferica_pa
 
 G   = 9.81
@@ -59,22 +63,26 @@ def _hf_hw(Q_m3s: float, L: float, D_mm: float, C: int) -> float:
     D_m = D_mm / 1000.0
     if D_m <= 0 or Q_m3s <= 0:
         return 0.0
-    return 10.67 * L * Q_m3s**1.852 / (C**1.852 * D_m**4.87)
+    return _hazen_perdida_total(Q_m3s, C, D_m, L)
+
+
+def _carga_velocidad(Q_m3s: float, D_mm: float) -> float:
+    """V²/2g (m) en una tubería circular llena."""
+    D_m = D_mm / 1000.0
+    A   = math.pi * D_m**2 / 4.0
+    V   = Q_m3s / A if A > 0 else 0
+    return V**2 / (2 * G)
 
 
 def _hf_menores(Q_m3s: float, D_mm: float,
                 n_codos: int, n_valvulas: int) -> float:
-    """Pérdidas menores acumuladas (m)."""
-    D_m = D_mm / 1000.0
-    A   = math.pi * D_m**2 / 4.0
-    V   = Q_m3s / A if A > 0 else 0
+    """Pérdidas menores de la impulsión (m): codos, válvulas y salida. La entrada es de la succión (#1059)."""
     K_total = (
         n_codos    * K_CODO_90
       + n_valvulas * (K_VALVULA_CH + K_VALVULA_CO)
-      + K_ENTRADA
       + K_SALIDA
     )
-    return K_total * V**2 / (2 * G)
+    return K_total * _carga_velocidad(Q_m3s, D_mm)
 
 
 def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
@@ -85,22 +93,34 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
     n_res = 1
     Q_total_m3s = req.caudal_diseno_ls / 1000.0
     Q_bomba     = Q_total_m3s / n_op     # caudal por bomba
+    # #756: caudal de cada tubería según la topología declarada (con una sola bomba ambos son Q total)
+    Q_suc = Q_total_m3s if (n_op == 1 or req.tramo_succion == "colector_comun") else Q_bomba
+    Q_des = Q_total_m3s if (n_op == 1 or req.tramo_descarga == "colector_comun") else Q_bomba
 
     C_suc = C_HW[req.material_succion]
     C_des = C_HW[req.material_descarga]
 
     # ── Pérdidas de fricción ────────────────────────────────────────────────
-    hf_suc = _hf_hw(Q_bomba, req.longitud_succion_m,
+    hf_suc = _hf_hw(Q_suc, req.longitud_succion_m,
                     req.diametro_succion_mm, C_suc)
-    hf_des = _hf_hw(Q_bomba, req.longitud_descarga_m,
+    hf_des = _hf_hw(Q_des, req.longitud_descarga_m,
                     req.diametro_descarga_mm, C_des)
 
-    # ── Pérdidas menores (solo en descarga — la succión se computa en NPSH)
-    hf_men = _hf_menores(Q_bomba, req.diametro_descarga_mm,
+    # ── Pérdidas locales: las de la succión con su caudal y diámetro (#1059), las de la impulsión con los suyos
+    k_suc = K_ENTRADA if req.suma_k_succion is None else req.suma_k_succion
+    hl_suc = k_suc * _carga_velocidad(Q_suc, req.diametro_succion_mm)
+    if req.suma_k_succion is None:
+        advertencias.append(
+            "ΣK de la succión no declarada: en la TDH se usa solo la entrada (K = 0,5). Codos, válvula de pie y "
+            "colador pueden sumar varias veces eso; declare suma_k_succion para evaluar la cavitación (#1059).")
+    hf_men = _hf_menores(Q_des, req.diametro_descarga_mm,
                          req.n_accesorios_codos, req.n_accesorios_valvulas)
 
-    hf_total = hf_suc + hf_des + hf_men
+    hf_total = hf_suc + hl_suc + hf_des + hf_men
     TDH      = req.altura_geometrica_m + hf_total
+    if not TDH > 0:                                              # #723: daba potencia y costo de energía negativos
+        raise ValueError(f"TDH = {TDH:.2f} m ≤ 0: el desnivel a favor supera las pérdidas y la línea fluye por gravedad; no hay "
+                         "bomba que dimensionar para este caudal")
 
     # ── Potencias ────────────────────────────────────────────────────────────
     eta_b = req.eficiencia_bomba_pct / 100.0
@@ -124,31 +144,31 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
     horas_dia = 20.0   # bombeo típico 20 h/día en Colombia
     kwh_mes   = (P_instalada_final / 1000.0) * horas_dia * 30 * n_op
 
-    # ── NPSH disponible ───────────────────────────────────────────────────────
-    T_agua    = 20.0   # temperatura nominal
-    P_atm     = presion_atmosferica_pa(req.altitud_msnm)
-    P_vap     = presion_vapor_pa(T_agua)
-
-    # Altura de aspiración: convención positiva si bomba SOBRE el agua
-    # Para NPSHd: Z_s positiva = bomba sobre agua (reduce NPSHd)
-    # Asumimos que la altura geométrica de succión = longitud_succion * sin(ángulo)
-    # Aproximación conservadora: Z_s = longitud_succion * 0.3 (ángulo 17°)
-    Z_succion  = req.longitud_succion_m * 0.3   # m — estimado
-
-    NPSHd = (P_atm - P_vap) / (RHO * G) - Z_succion - hf_suc
-
-    # NPSHr típico para bombas centrífugas domésticas: 2–4 m
-    # NPSHr de diseño conservador: TDH/10 (aproximación Hydraulic Institute)
-    NPSHr_min = max(2.0, TDH / 10.0)
-    alerta_cav = NPSHd < (NPSHr_min + 0.5)
-
-    if alerta_cav:
-        advertencias.append(
-            f"⚠ NPSHd={NPSHd:.2f} m < NPSHr_mín+0.5={NPSHr_min+0.5:.2f} m: "
-            "riesgo de cavitación. Reducir la altura de aspiración, usar bomba sumergible "
-            "o aumentar la presión en la entrada (RAS B.8.6)."
-        )
-
+    # ── NPSH (#722): sin NPSHr del fabricante, cota del eje ni temperatura no hay veredicto ──────────────
+    P_atm = presion_atmosferica_pa(req.altitud_msnm)
+    geometria = (req.altura_eje_sobre_agua_min_m is not None and req.temperatura_agua_c is not None
+                 and req.suma_k_succion is not None)
+    NPSHd = ((P_atm - presion_vapor_pa(req.temperatura_agua_c)) / (RHO * G) - req.altura_eje_sobre_agua_min_m
+             - hf_suc - hl_suc if geometria else None)
+    NPSHr_min = None if req.npshr_fabricante_m is None else req.npshr_fabricante_m + req.margen_npsh_m
+    if NPSHd is None or NPSHr_min is None:
+        estado_cav, alerta_cav = "no_evaluable", None
+        faltan = [n for n, v in (("npshr_fabricante_m", req.npshr_fabricante_m),
+                                 ("altura_eje_sobre_agua_min_m", req.altura_eje_sobre_agua_min_m),
+                                 ("temperatura_agua_c", req.temperatura_agua_c),
+                                 ("suma_k_succion", req.suma_k_succion)) if v is None]
+        advertencias.append(f"Cavitación NO evaluada: faltan {', '.join(faltan)}. NPSHr es propio de la bomba "
+                            "elegida (curva del fabricante) y NPSHa depende de cotas reales, no de la longitud (#722).")
+    else:
+        alerta_cav = NPSHd < NPSHr_min
+        estado_cav = "riesgo_cavitacion" if alerta_cav else "margen_suficiente"
+        if alerta_cav:
+            advertencias.append(
+                f"⚠ NPSHa={NPSHd:.2f} m < NPSHr {req.npshr_fabricante_m:g} m + margen {req.margen_npsh_m:g} m: "
+                "riesgo de cavitación. Bajar la bomba respecto del agua, reducir pérdidas de succión o elegir "
+                "otra bomba.")
+        if req.margen_npsh_m == 0:
+            advertencias.append("Margen NPSH = 0: verifique el margen recomendado para la aplicación (ANSI/HI 9.6.1).")
     if req.altitud_msnm > 2000:
         advertencias.append(
             f"Altitud {req.altitud_msnm:.0f} msnm: P_atm reducida a "
@@ -171,6 +191,7 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
     return BombeoResponse(
         caudal_por_bomba_ls=round(Q_bomba * 1000, 3),
         perdidas_friccion_succion_m=round(hf_suc, 3),
+        perdidas_locales_succion_m=round(hl_suc, 3),
         perdidas_friccion_descarga_m=round(hf_des, 3),
         perdidas_menores_m=round(hf_men, 3),
         perdidas_totales_m=round(hf_total, 3),
@@ -179,16 +200,19 @@ def calcular_bombeo(req: BombeoRequest) -> BombeoResponse:
         potencia_al_freno_kw=round(P_freno / 1000, 3),
         potencia_instalada_kw=round(P_instalada_final / 1000, 2),
         consumo_kwh_mes=round(kwh_mes, 1),
-        npsh_disponible_m=round(NPSHd, 2),
-        npsh_recomendado_min_m=round(NPSHr_min, 2),
+        caudal_succion_ls=round(Q_suc * 1000, 3),
+        caudal_descarga_ls=round(Q_des * 1000, 3),
+        npsh_disponible_m=None if NPSHd is None else round(NPSHd, 2),
+        npsh_recomendado_min_m=None if NPSHr_min is None else round(NPSHr_min, 2),
+        estado_cavitacion=estado_cav,
         alerta_cavitacion=alerta_cav,
         n_bombas_operacion=n_op,
         n_bombas_reserva=n_res,
         configuracion=config,
         normas_aplicadas=[
-            "RAS 2000 Título B Sección B.8 — Estaciones de bombeo",
-            "RAS 2000 Título B Sección B.7 — Líneas de impulsión",
-            "Hydraulic Institute Standards — NPSHd / NPSHr",
+            "RAS 2000 Título B Sección B.8 — Estaciones de bombeo (método histórico; Res. 1096/2000 derogada por Res. 0330/2017 Art. 258)",
+            "RAS 2000 Título B Sección B.7 — Líneas de impulsión (método histórico; Res. 1096/2000 derogada por Res. 0330/2017 Art. 258)",
+            "Hydraulic Institute — NPSHa / NPSHr (NPSHr del fabricante; margen adoptado por el ingeniero)",
             "NTC-IEC 60034 — Motores eléctricos",
         ],
         advertencias=advertencias,

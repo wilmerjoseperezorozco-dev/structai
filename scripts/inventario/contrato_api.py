@@ -32,7 +32,15 @@ PREFIJO_DUPLICADO = "/v1/"
 METODOS = ("get", "post", "put", "patch", "delete")
 
 # Línea base del 28 nov 2026: 100 de 117 endpoints sin esquema de respuesta. Solo puede bajar.
-MAX_SIN_SALIDA_TIPADA = 100
+# 2 dic 2026: Vías tipado (20 endpoints, #356) → 80; GeoPot (12) → 68; 3 dic: Gerencia → 59, Acero → 50, AquAI → 42,
+# Geotecnia (8, con valor tipado) → 34.
+MAX_SIN_SALIDA_TIPADA = 33
+
+# Segundo trinquete (3 dic 2026, #356): endpoints cuya salida alcanza el `ResultadoMotor` genérico, cuyo `valor` es
+# `Any`. Declaran esquema, pero un cliente no sabe qué trae `valor` sin leer el código. Se tipan con una subclase por
+# resultado (ver packages/motor-geotecnia/src/schemas_salida.py). Solo puede bajar.
+MAX_VALOR_LIBRE = 7  # 23 → 15 acero-frío (8) → 12 AquAI saneamiento (3) → 9 TopoVía (3) → 7 APU (2, #528)
+GENERICO = "ResultadoMotor"
 
 _FICTICIAS = {
     "SUPABASE_URL": "http://localhost:9",
@@ -67,7 +75,46 @@ def _ref(esquema: dict) -> str:
     adicional = esquema.get("additionalProperties")
     if esquema.get("type") == "object" and isinstance(adicional, dict) and "$ref" in adicional:
         return "Dict[str, " + adicional["$ref"].rsplit("/", 1)[-1] + "]"
+    # Unión de esquemas declarados (p. ej. sísmica por municipio o por departamento): cuenta como salida tipada solo
+    # si todas sus ramas tienen esquema.
+    ramas = esquema.get("anyOf") or esquema.get("oneOf") or []
+    nombres = [_ref(r) for r in ramas]
+    if nombres and all(nombres):
+        return " | ".join(nombres)
     return ""
+
+
+def salida_200(op: dict) -> str:
+    """Esquema de la respuesta 200: el $ref JSON si está tipado; si la respuesta es un archivo declarado (PDF, imagen,
+    CSV…) y no JSON, «archivo <tipo>»; si no, "". Misma regla que catalogo_motores.salida_200 (#356)."""
+    contenido = op.get("responses", {}).get("200", {}).get("content", {})
+    if "application/json" in contenido:
+        return _ref(contenido["application/json"].get("schema", {}))
+    binarios = [t for t in contenido if t != "application/json"]
+    return f"archivo {binarios[0]}" if len(binarios) == 1 else ""
+
+
+def _componentes(spec: dict, esquema, vistos: set) -> set:
+    """Nombres de los componentes alcanzables desde un esquema (recorre $ref, anyOf, items, propiedades…)."""
+    if isinstance(esquema, dict):
+        ref = esquema.get("$ref")
+        if ref:
+            nombre = ref.rsplit("/", 1)[-1]
+            if nombre not in vistos:
+                vistos.add(nombre)
+                _componentes(spec, spec.get("components", {}).get("schemas", {}).get(nombre, {}), vistos)
+        for v in esquema.values():
+            _componentes(spec, v, vistos)
+    elif isinstance(esquema, list):
+        for v in esquema:
+            _componentes(spec, v, vistos)
+    return vistos
+
+
+def valor_libre(spec: dict, op: dict) -> bool:
+    """True si la salida 200 alcanza el ResultadoMotor genérico (valor: Any)."""
+    esquema = op.get("responses", {}).get("200", {}).get("content", {}).get("application/json", {}).get("schema", {})
+    return GENERICO in _componentes(spec, esquema, set())
 
 
 def endpoints(spec: dict) -> List[Dict[str, str]]:
@@ -81,13 +128,13 @@ def endpoints(spec: dict) -> List[Dict[str, str]]:
             if not op:
                 continue
             cuerpo = op.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema", {})
-            resp = op.get("responses", {}).get("200", {}).get("content", {}).get("application/json", {}).get("schema", {})
             out.append({
                 "metodo": metodo.upper(),
                 "ruta": ruta,
                 "grupo": (op.get("tags") or ["(sin grupo)"])[0],
                 "entrada": _ref(cuerpo),
-                "salida": _ref(resp),
+                "salida": salida_200(op),
+                "valor_libre": valor_libre(spec, op),
                 "resumen": (op.get("summary") or "").strip(),
             })
     return sorted(out, key=lambda e: (e["grupo"], e["ruta"], e["metodo"]))
@@ -122,9 +169,12 @@ def render_md(spec: dict, eps: List[Dict[str, str]]) -> str:
         f"| Con esquema de salida declarado | {len(eps) - len(sin)} |",
         f"| Sin esquema de salida (devuelven un `dict` libre) | {len(sin)} |",
         f"| Máximo permitido sin esquema (trinquete, solo baja) | {MAX_SIN_SALIDA_TIPADA} |",
+        f"| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | {sum(e['valor_libre'] for e in eps)} |",
+        f"| Máximo permitido con valor libre (trinquete, solo baja) | {MAX_VALOR_LIBRE} |",
         "",
         "Un endpoint sin esquema de salida obliga a leer el código para saber qué devuelve, y un cambio en el motor puede",
-        "romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356).",
+        "romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356). La meta final es que ninguno",
+        "tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «valor libre»).",
         "",
         "## Por grupo",
         "",
@@ -136,7 +186,8 @@ def render_md(spec: dict, eps: List[Dict[str, str]]) -> str:
     for g, filas in por_grupo.items():
         lin += ["", f"## {g}", "", "| Método | Ruta | Entrada | Salida | Resumen |", "|---|---|---|---|---|"]
         for e in filas:
-            lin.append(f"| {e['metodo']} | `{e['ruta']}` | {_celda(e['entrada'])} | {_celda(e['salida'])} | "
+            salida = _celda(e["salida"]) + (" · valor libre" if e["valor_libre"] else "")
+            lin.append(f"| {e['metodo']} | `{e['ruta']}` | {_celda(e['entrada'])} | {salida} | "
                        f"{_celda(e['resumen'])} |")
     return "\n".join(lin) + "\n"
 
@@ -153,7 +204,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     eps = endpoints(spec)
     nuevo_json, nuevo_md = serializar(spec), render_md(spec, eps)
     sin = sum(1 for e in eps if not e["salida"])
+    libres = sum(1 for e in eps if e["valor_libre"])
     errores = []
+    if libres > MAX_VALOR_LIBRE:
+        errores.append(f"{libres} endpoints devuelven ResultadoMotor con valor libre; el máximo es {MAX_VALOR_LIBRE}. "
+                       "Declare una subclase con valor tipado (como motor-geotecnia/src/schemas_salida.py).")
     if sin > MAX_SIN_SALIDA_TIPADA:
         nuevos = [f"{e['metodo']} {e['ruta']}" for e in eps if not e["salida"]]
         errores.append(f"{sin} endpoints sin esquema de salida; el máximo es {MAX_SIN_SALIDA_TIPADA}. Agrega "
@@ -167,11 +222,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         if sin < MAX_SIN_SALIDA_TIPADA:
             errores.append(f"Bien: ahora hay {sin} endpoints sin esquema. Baja MAX_SIN_SALIDA_TIPADA a {sin} en "
                            "scripts/inventario/contrato_api.py para que el trinquete no retroceda.")
+        if libres < MAX_VALOR_LIBRE:
+            errores.append(f"Bien: ahora hay {libres} endpoints con valor libre. Baja MAX_VALOR_LIBRE a {libres}.")
     else:
         SALIDA.mkdir(parents=True, exist_ok=True)
         OPENAPI.write_text(nuevo_json, encoding="utf-8", newline="\n")
         ENDPOINTS.write_text(nuevo_md, encoding="utf-8", newline="\n")
-        print(f"Escrito docs/api/: {len(eps)} endpoints, {len(eps) - sin} con salida tipada, {sin} sin esquema.")
+        print(f"Escrito docs/api/: {len(eps)} endpoints, {len(eps) - sin} con salida tipada, {sin} sin esquema, "
+              f"{libres} con valor libre.")
     for e in errores:
         print(f"ERROR: {e}", file=sys.stderr)
     return 1 if errores else 0

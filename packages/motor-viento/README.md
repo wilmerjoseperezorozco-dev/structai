@@ -12,9 +12,9 @@ Velocidad básica por municipio, Kz, qz, coeficientes de presión de muros y cub
 | Normas y métodos | NSR-10 Título B.6 |
 | Endpoints | 2 (2 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 25 funciones en 3 archivos |
+| Pruebas del paquete | 39 funciones en 4 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

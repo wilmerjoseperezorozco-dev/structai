@@ -5,7 +5,7 @@ texto verbatim real, numeral por numeral (mismo estándar que Título G).
 
 Sub-trochea cada artículo al límite real de 128 tokens del modelo de
 embeddings (paraphrase-multilingual-MiniLM-L12-v2 trunca en silencio más
-allá de eso — ver [[project_construdata_limite_tokens_embeddings]] en la
+allá de eso — ver [[project_limite_tokens_embeddings]] en la
 memoria del proyecto) usando la misma función `_dividir_en_subchunks` ya
 probada en la ingesta de Ecuador/Perú (párrafo -> oración -> fragmento por
 coma, en ese orden, nunca corta a la mitad de una palabra).
@@ -28,7 +28,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 NSR10_DIR = Path(__file__).resolve().parent
 ROOT = NSR10_DIR.parents[2]
-CHUNKS_PATH = ROOT / "packages" / "construdata" / "normativa_raw" / "nsr10" / "titulo_c_chunks.jsonl"
+CHUNKS_PATH = ROOT / "packages" / "structai" / "normativa_raw" / "nsr10" / "titulo_c_chunks.jsonl"
 
 from dotenv import load_dotenv
 load_dotenv(ROOT / "apps" / "api" / ".env")

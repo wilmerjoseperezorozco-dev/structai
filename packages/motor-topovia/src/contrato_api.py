@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 import sys
 from pathlib import Path
-from typing import List, Literal
+from typing import Annotated, List, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -42,7 +42,7 @@ _AVISO_TOL = ("Las tolerancias por orden son parámetros del paquete (models.py)
 # ── Poligonal cerrada ────────────────────────────────────────────────────────────────────────────────────────────────
 
 class VerticeEntrada(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
 
     id: str = Field(..., min_length=1, max_length=40)
     angulo_interior_deg: float = Field(..., gt=0, lt=360, allow_inf_nan=False,
@@ -52,7 +52,7 @@ class VerticeEntrada(BaseModel):
 
 
 class SolicitudPoligonal(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
 
     vertices: List[VerticeEntrada] = Field(..., min_length=3, max_length=200)
     azimut_inicial_deg: float = Field(..., ge=0, lt=360, allow_inf_nan=False,
@@ -85,6 +85,7 @@ def poligonal_cerrada(s: SolicitudPoligonal) -> dict[str, ResultadoMotor]:
     adv_ang = [] if r.cumple_angular else ["El error angular supera la tolerancia: repita las lecturas antes de compensar."]
     adv_lin = [] if r.cumple_lineal else ["La precisión lineal no alcanza la del orden pedido: la compensación reparte un "
                                           "error que no debería repartirse."]
+    cierra = bool(r.cumple_angular and r.cumple_lineal)                 # #704: sin cierre no hay coordenadas compensadas
     out = {
         "cierre_angular": ResultadoMotor(
             valor={"suma_observada_deg": round(r.suma_angulos_observados, 6), "suma_teorica_deg": r.suma_angulos_teorica,
@@ -100,15 +101,18 @@ def poligonal_cerrada(s: SolicitudPoligonal) -> dict[str, ResultadoMotor]:
                    "precision_requerida_1_en": round(r.precision_requerida), "cumple": bool(r.cumple_lineal)},
             unidad_si="m", ecuacion="e = √(ΣΔN² + ΣΔE²); precisión = 1 : (perímetro / e)",
             referencia_normativa="Cierre lineal de poligonal cerrada (topografía clásica); precisión por orden: models.py",
-            supuestos=base + ["precision_1_en = null si el cierre es exacto"], en_borde_dominio=False,
+            supuestos=base + ["precision_1_en = null si el error lineal es menor que 0,1 mm: la precisión no es significativa "
+                                        "(ruido de punto flotante, #441)"], en_borde_dominio=False,
             advertencias=[_AVISO_TOL] + adv_lin),
-        "coordenadas_compensadas": ResultadoMotor(
+        ("coordenadas_compensadas" if cierra else "coordenadas_preliminares"): ResultadoMotor(
             valor=[{"id": p.id, "norte_m": round(p.norte, 4), "este_m": round(p.este, 4)} for p in r.coordenadas_finales],
             unidad_si="m",
             ecuacion=("Bowditch: c = −e·(d / perímetro) por lado" if s.metodo == "bowditch" else
                       "Tránsito: c = −e·(|Δ| / Σ|Δ|) por lado y por componente"),
             referencia_normativa="Compensación de poligonales por el método de la brújula (Bowditch) o del tránsito",
-            supuestos=base, en_borde_dominio=False, advertencias=adv_ang + adv_lin),
+            supuestos=base, en_borde_dominio=not cierra,
+            advertencias=[] if cierra else ["NO USAR PARA REPLANTEO: el cierre no cumple la tolerancia del orden pedido. Estas coordenadas "
+                                            "reparten un error que hay que buscar en campo."] + adv_ang + adv_lin),
     }
     return out
 
@@ -116,10 +120,10 @@ def poligonal_cerrada(s: SolicitudPoligonal) -> dict[str, ResultadoMotor]:
 # ── Volúmenes y diagrama de masas ────────────────────────────────────────────────────────────────────────────────────
 
 class SeccionEntrada(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
 
     abscisa_m: float = Field(..., ge=0, le=1_000_000, allow_inf_nan=False)
-    puntos: List[List[float]] = Field(
+    puntos: List[Annotated[List[float], Field(max_length=2)]] = Field(
         ..., min_length=2, max_length=200,
         description="(distancia al eje m, terreno − plantilla m); positivo = corte, negativo = relleno. La plantilla "
                     "incluye corona y taludes de diseño")
@@ -137,7 +141,7 @@ class SeccionEntrada(BaseModel):
 
 
 class SolicitudVolumenes(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
 
     secciones: List[SeccionEntrada] = Field(..., min_length=2, max_length=2000)
     factor_conversion_corte: float = Field(
@@ -191,8 +195,11 @@ def volumenes_masas(s: SolicitudVolumenes) -> dict[str, ResultadoMotor]:
 
 # ── Curva circular simple ────────────────────────────────────────────────────────────────────────────────────────────
 
+MAX_ESTACAS = 5000
+
+
 class SolicitudCurva(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
 
     radio_m: float = Field(..., gt=0, le=10_000, allow_inf_nan=False)
     deflexion_deg: float = Field(..., gt=0, lt=180, allow_inf_nan=False, description="Ángulo de deflexión Δ en el PI")
@@ -203,6 +210,9 @@ class SolicitudCurva(BaseModel):
     def _pc_no_negativo(self):
         if self.pi_abscisa_m - self.radio_m * math.tan(math.radians(self.deflexion_deg) / 2) < 0:
             raise ValueError("La tangente es mayor que la abscisa del PI: el PC quedaría en abscisa negativa.")
+        n = self.radio_m * math.radians(self.deflexion_deg) / self.intervalo_m
+        if n > MAX_ESTACAS:                                      # #737: un intervalo diminuto pedía hasta 1e14 puntos
+            raise ValueError(f"El intervalo pide {n:,.0f} estacas y el máximo es {MAX_ESTACAS}: aumente intervalo_m.")
         return self
 
 

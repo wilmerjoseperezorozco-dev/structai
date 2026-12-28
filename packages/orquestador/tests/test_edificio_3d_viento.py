@@ -69,8 +69,9 @@ def test_losa_de_concreto_con_viento_de_region_5_no_cambia_la_cubierta(con_y_sin
 
 
 def test_levantamiento_extremo_sube_el_momento_negativo_de_la_cubierta(con_y_sin):
+    """100 m/s: con la losa como triángulo (#1588) la gravedad en la cara sube 18 % y a 80 m/s todavía gobierna."""
     sin, _ = con_y_sin
-    fuerte = de.disenar_edificio(proyecto(viento=de.VientoB6(v_m_s=80.0, exposicion="D")))
+    fuerte = de.disenar_edificio(proyecto(viento=de.VientoB6(v_m_s=100.0, exposicion="D")))
     assert fuerte.vigas[-1]["demanda"]["M_neg_apoyo"] > sin.vigas[-1]["demanda"]["M_neg_apoyo"]
 
 
@@ -248,3 +249,11 @@ def test_advierte_la_sensibilidad_de_gf_a_beta_solo_si_es_flexible():  # #323, r
     assert flex.viento["rafaga"]["x"] == "flexible" or flex.viento["rafaga"]["y"] == "flexible"
     assert any("#323" in a and "β = 0,02," in a for a in flex.advertencias)
     assert not any("#323" in a for a in rig.advertencias)
+
+
+def test_las_cifras_de_viento_dicen_con_que_masa_se_midieron_1361():
+    from pathlib import Path
+    for aviso in (de.ADVERTENCIA_VIENTO_ALTO, de.ADVERTENCIA_GF_BETA.format(beta="0,02")):
+        assert "masa sísmica anterior al 2026-12-21" in aviso and "no se ha vuelto a medir" in aviso
+    raiz = Path(__file__).resolve().parents[3]
+    assert "#1353" in (raiz / "docs" / "memoria_calculo" / "VERSION_MASA_SISMICA.md").read_text(encoding="utf-8")

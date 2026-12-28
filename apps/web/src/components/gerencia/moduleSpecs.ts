@@ -57,27 +57,35 @@ const SNAPSHOTS_DEFAULT =
 const SNAPSHOTS_HELP =
   "Una línea por período: period,pv,ev,ac,quality_pct,resources_planned,resources_actual,incidents";
 
-/** Parsea "period,pv,ev,ac,quality_pct,resources_planned,resources_actual,incidents" por línea. */
+const COLUMNAS_SNAPSHOT = ["pv", "ev", "ac", "quality_pct", "resources_planned", "resources_actual"] as const;
+
+/** Parsea "period,pv,ev,ac,quality_pct,resources_planned,resources_actual,incidents" por línea.
+ *  Una línea incompleta o con un valor no numérico detiene el cálculo y dice cuál es: no se descarta ni se vuelve 0. */
 function parseSnapshots(text: string): Record<string, unknown>[] {
-  return text
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((l) => {
-      const parts = l.split(",").map((v) => v.trim());
-      const [period, pv, ev, ac, quality_pct, resources_planned, resources_actual, incidents] = parts;
-      return {
-        period,
-        pv: Number(pv),
-        ev: Number(ev),
-        ac: Number(ac),
-        quality_pct: Number(quality_pct),
-        resources_planned: Number(resources_planned),
-        resources_actual: Number(resources_actual),
-        incidents: Number(incidents || 0),
-      };
-    })
-    .filter((s) => s.period && Number.isFinite(s.pv) && Number.isFinite(s.ev) && Number.isFinite(s.ac));
+  const errores: string[] = [];
+  const filas: Record<string, unknown>[] = [];
+  text.split("\n").forEach((linea, i) => {
+    const l = linea.trim();
+    if (!l) return;
+    const [period, ...resto] = l.split(",").map((v) => v.trim());
+    const fila: Record<string, unknown> = { period };
+    const malos: string[] = [];
+    if (!period) malos.push("period");
+    COLUMNAS_SNAPSHOT.forEach((col, k) => {
+      const v = resto[k];
+      if (v === undefined || v === "" || !Number.isFinite(Number(v))) malos.push(col);
+      else fila[col] = Number(v);
+    });
+    const incidentes = resto[COLUMNAS_SNAPSHOT.length];
+    if (incidentes === undefined || incidentes === "") fila.incidents = 0; // columna opcional: sin incidentes declarados
+    else if (!Number.isFinite(Number(incidentes))) malos.push("incidents");
+    else fila.incidents = Number(incidentes);
+    if (malos.length) errores.push(`línea ${i + 1} (${malos.join(", ")})`);
+    else filas.push(fila);
+  });
+  if (errores.length) throw new Error(`Revisa los snapshots: falta un número o no es válido en ${errores.join("; ")}.`);
+  if (filas.length === 0) throw new Error("Escribe al menos un snapshot por período.");
+  return filas;
 }
 
 const PROJECT_FIELDS: FieldSpec[] = [

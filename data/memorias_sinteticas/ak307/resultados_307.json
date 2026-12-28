@@ -1,0 +1,69 @@
+{
+ "n_edificios": 160,
+ "n_ok": 122,
+ "n_en_el_techo": 24,
+ "H1_kriging": {
+  "n": 98,
+  "aciertos": 82,
+  "fraccion": 0.8367346938775511,
+  "ic95": [
+   0.7511341635568153,
+   0.8969319651592712
+  ],
+  "sin_converger": 16,
+  "mediana_dif": 0.003735247789681484,
+  "max_dif": 0.013629663085620969,
+  "veredicto": "NO_CONFIRMADA"
+ },
+ "H2_llamadas": {
+  "mediana": 1136.464048299934,
+  "ic95": [
+   1117.1224947847497,
+   1157.8148505303761
+  ],
+  "veredicto": "CONFIRMADA"
+ },
+ "H3_cpu": {
+  "mediana": 0.04763598184650816,
+  "ic95": [
+   0.04595588235294118,
+   0.04914106213801904
+  ],
+  "veredicto": "NO_CONFIRMADA"
+ },
+ "H4_form": {
+  "n": 98,
+  "aciertos": 42,
+  "fraccion": 0.42857142857142855,
+  "ic95": [
+   0.3351157894744641,
+   0.5274156377675782
+  ],
+  "sin_converger": 0,
+  "mediana_dif": 0.05190577232354876,
+  "max_dif": 4.6269842509052355,
+  "veredicto": "NO_CONFIRMADA"
+ },
+ "elementos": {
+  "muestreados": 575,
+  "sin_converger": 28,
+  "frac_dif_hasta_0_05": 1.0,
+  "p99_dif": 0.018208377120662075,
+  "max_dif": 0.024537574026481046,
+  "promedios": {
+   "llamadas_ref": 245341.6052173913,
+   "llamadas_ak": 197.63130434782607,
+   "cpu_ref": 0.16605978260869564,
+   "cpu_ak": 3.931657608695652
+  },
+  "llamadas_form": 123.21391304347826
+ },
+ "cpu_s": {
+  "diseno": 429.4375,
+  "referencia": 326.453125,
+  "kriging_solo_muestreados": 2260.703125,
+  "referencia_solo_muestreados": 95.484375,
+  "ahorro_total_si_el_estimador_fuera_gratis": 0.43187878537321456
+ },
+ "equilibrio_s_por_llamada": 1.5360760315579588e-05
+}

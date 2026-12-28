@@ -23,7 +23,7 @@ from openai import APIStatusError, APITimeoutError, InternalServerError, RateLim
 
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
-sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "structai"))
 load_dotenv(API_DIR / ".env")
 
 import politica_llm as pol  # noqa: E402
@@ -53,9 +53,9 @@ def error_estado(estado: int) -> APIStatusError:
     return APIStatusError("rechazo", response=_http(estado), body=None)
 
 
-def respuesta(texto: str, entrada: int = 100, salida: int = 50):
+def respuesta(texto: str, entrada: int = 100, salida: int = 50, fin: str = "stop"):
     uso = SimpleNamespace(prompt_tokens=entrada, completion_tokens=salida, total_tokens=entrada + salida)
-    return SimpleNamespace(usage=uso, choices=[SimpleNamespace(message=SimpleNamespace(content=texto))])
+    return SimpleNamespace(usage=uso, choices=[SimpleNamespace(message=SimpleNamespace(content=texto), finish_reason=fin)])
 
 
 class ClienteDoble:
@@ -97,6 +97,7 @@ def entorno(monkeypatch):
     monkeypatch.setattr(pol, "REINTENTOS_GROQ", 2)
     monkeypatch.setattr(pol, "ESPERA_BASE_SEGUNDOS", 0.5)
     monkeypatch.setattr(pol, "ESPERA_MAXIMA_SEGUNDOS", 4.0)
+    monkeypatch.setattr(pol, "ESPERA_SIN_RESPALDO_SEGUNDOS", 12.0)
     monkeypatch.setattr(pol, "PLAZO_SOLICITUD_SEGUNDOS", 25.0)
     monkeypatch.setattr(pol, "TOPE_COSTO_DIARIO_USD", 1.0)
     monkeypatch.setattr(pol, "_uso", pol._UsoDia())
@@ -143,6 +144,25 @@ def test_retry_after_corto_se_respeta(entorno):
     reloj = entorno(groq, openai)
     assert r._llamar_llm_con_respaldo(MENSAJES) == "de groq"
     assert reloj.esperas[0] >= 2.0
+
+
+def test_sin_respaldo_espera_el_limite_por_minuto(entorno):
+    """Groq pidió 7,8 s (tokens por minuto) en una pregunta real de precios y el chat devolvió error (2026-12-27)."""
+    groq = ClienteDoble(error_429(retry_after="7.8"), respuesta("de groq"))
+    reloj = entorno(groq, None)
+    assert r._llamar_llm_con_respaldo(MENSAJES) == "de groq"
+    assert reloj.esperas == [7.8]
+
+
+def test_con_respaldo_no_hace_esperar_al_usuario(entorno):
+    groq, openai = ClienteDoble(error_429(retry_after="7.8")), ClienteDoble(respuesta("de openai"))
+    reloj = entorno(groq, openai)
+    assert r._llamar_llm_con_respaldo(MENSAJES) == "de openai" and reloj.esperas == []
+
+
+def test_respuesta_de_groq_recortada_lleva_aviso(entorno):
+    entorno(ClienteDoble(respuesta("a medias", fin="length")), None)
+    assert r._llamar_llm_con_respaldo(MENSAJES).endswith(r.AVISO_RESPUESTA_RECORTADA)
 
 
 def test_413_va_directo_al_respaldo(entorno):

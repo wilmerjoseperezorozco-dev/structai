@@ -33,14 +33,18 @@ import math
 from dataclasses import dataclass
 from typing import Literal, Optional, Sequence
 
-from .axial import FS_FRICCION_DRENADO, FS_PUNTA, Combinacion, Pilote, _tramos, exigir
+from .axial import (FS_FRICCION_DRENADO, FS_PUNTA, Combinacion, Pilote, _tramos, _validar_nivel_freatico, _validar_peso_saturado,
+                    _validar_pilote, es_magnitud, exigir, punta_gobernante)
 
 _REF = "CCP-14 §10.4.6.2.4 / §10.7.3.8.6g / §10.8.3.5.2"
 CN_MAX = 2.0
 QS_MAX_BETA_KPA = 190.0
 QP_MAX_EXCAVADO_KPA = 3000.0
 N60_MAX_EXCAVADO = 50.0
-SUBTRAMO_M = 0.5          # el fuste se integra en subtramos de ≤ 0.5 m: CN y β no son lineales en z
+SUBTRAMO_M = 0.1          # el fuste se integra en una malla FIJA de 0.1 m en profundidad absoluta: CN y β no son
+                          # lineales en z. Con la malla fija, alargar el pilote solo agrega subtramos (monotonía en L);
+                          # la malla de 0.5 m que se reacomodaba con L sobrestimaba el fuste ~0,3 % y lo hacía
+                          # no monótono (hallazgo de la búsqueda adversarial G2, #617).
 SueloSPT = Literal["arena", "limo_no_plastico", "grava"]
 
 
@@ -66,6 +70,10 @@ def cn_ccp14(sigma_v_ef_kpa: float) -> float:
 
 def beta_ccp14(z_m: float, n60: float, suelo: SueloSPT) -> float:
     """β del método de las pilas excavadas (10.8.3.5.2b), z a mitad del tramo en m."""
+    if not (math.isfinite(z_m) and z_m >= 0):                       # #559: antes devolvía β acotado en silencio
+        _falla(f"z debe ser finito y >= 0; se recibió {z_m!r}")
+    if not (math.isfinite(n60) and n60 > 0):
+        _falla(f"N60 debe ser finito y positivo; se recibió {n60!r}")
     z_mm = z_m * 1000.0
     if suelo == "grava":
         return min(1.8, max(0.25, 2.0 - 0.00082 * z_mm ** 0.75))
@@ -81,22 +89,25 @@ def _validar(estratos: Sequence[EstratoSPT], pilote: Pilote) -> None:
     for i, e in enumerate(estratos):
         for nombre in ("espesor_m", "gamma_kn_m3", "n60"):
             v = getattr(e, nombre)
-            if not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):
+            if not (es_magnitud(v) and v > 0):                   # #1021: True no es 1
                 _falla(f"Estrato {i}: {nombre} debe ser positivo; se recibió {v!r}")
+        _validar_peso_saturado(e, i)
         if e.suelo not in ("arena", "limo_no_plastico", "grava"):
             _falla(f"Estrato {i}: suelo '{e.suelo}' no reconocido (arena, limo_no_plastico o grava)")
         if pilote.tipo == "excavado" and e.suelo == "limo_no_plastico":
             _falla(f"Estrato {i}: el método β del CCP-14 §10.8.3.5.2 es para arena y grava; limo próximamente")
-    if not (pilote.ancho_m > 0 and pilote.longitud_m > pilote.ancho_m):
+    _validar_pilote(pilote)
+    if not pilote.longitud_m > pilote.ancho_m:
         _falla("Se requiere longitud > ancho > 0")
 
 
 def fuste_tramo_spt(e: EstratoSPT, pilote: Pilote, z0: float, z1: float, s0: float, s1: float) -> list[dict]:
-    """Fricción última de un tramo con σ'v lineal, integrada en subtramos de ≤ 0.5 m (CN y β no son lineales)."""
+    """Fricción última de un tramo con σ'v lineal, integrada por punto medio en la malla fija de SUBTRAMO_M (CN y β no
+    son lineales): los cortes caen en múltiplos de SUBTRAMO_M en profundidad absoluta, más z0 y z1."""
     out = []
-    n = max(1, math.ceil((z1 - z0) / SUBTRAMO_M - 1e-9))
-    for k in range(n):
-        a, b = z0 + (z1 - z0) * k / n, z0 + (z1 - z0) * (k + 1) / n
+    k0, k1 = math.floor(z0 / SUBTRAMO_M + 1e-9) + 1, math.ceil(z1 / SUBTRAMO_M - 1e-9)
+    cortes = [z0] + [k * SUBTRAMO_M for k in range(k0, k1) if z0 + 1e-9 < k * SUBTRAMO_M < z1 - 1e-9] + [z1]
+    for a, b in zip(cortes, cortes[1:]):
         zm = 0.5 * (a + b)
         sm = s0 + (s1 - s0) * (zm - z0) / (z1 - z0)
         if pilote.tipo == "hincado":
@@ -124,12 +135,19 @@ def punta_spt(ep: EstratoSPT, pilote: Pilote, s_punta_kpa: float, db_m: float) -
     return qp_unit, {"metodo_punta": "CCP-14 10.8.3.5.2c-1", "limitada": qp_unit >= QP_MAX_EXCAVADO_KPA}
 
 
+def qp_limite_spt(e: EstratoSPT, pilote: Pilote, s_punta_kpa: float) -> float:
+    """#729: resistencia de punta LÍMITE de un estrato granular bajo la punta (Db no aplica: la punta no lo penetra).
+    Es la cota superior de lo que esa capa puede dar; sirve para la regla del mínimo de `punta_gobernante`."""
+    if pilote.tipo == "hincado":
+        return (300.0 if e.suelo == "limo_no_plastico" else 400.0) * cn_ccp14(s_punta_kpa) * e.n60
+    return min(57.0 * e.n60, QP_MAX_EXCAVADO_KPA)
+
+
 def capacidad_spt(estratos: Sequence[EstratoSPT], pilote: Pilote, *, nivel_freatico_m: Optional[float],
                   combinacion: Combinacion) -> dict:
     """Capacidad última y admisible a compresión (kN) de un pilote individual en suelo granular con SPT."""
     _validar(estratos, pilote)
-    if nivel_freatico_m is not None and nivel_freatico_m < 0:
-        _falla("El nivel freático no puede ser negativo (z medido desde la superficie)")
+    _validar_nivel_freatico(nivel_freatico_m)
     fs_punta = exigir(combinacion, FS_PUNTA, "NSR-10 Tabla H.4.7-1", "Combinación de carga")
     fs_fuste = exigir(combinacion, FS_FRICCION_DRENADO, "NSR-10 Tabla H.2.4-1 (FSBM)", "Combinación de carga")
     L, D, p = pilote.longitud_m, pilote.ancho_m, pilote.perimetro_m
@@ -144,13 +162,16 @@ def capacidad_spt(estratos: Sequence[EstratoSPT], pilote: Pilote, *, nivel_freat
     i_punta, _, _, _, s_punta = tramos[-1]
     ep = estratos[i_punta]
     z_techo = sum(e.espesor_m for e in estratos[:i_punta])
-    qp_unit, punta = punta_spt(ep, pilote, s_punta, L - z_techo)
+    qp_apoyo, punta = punta_spt(ep, pilote, s_punta, L - z_techo)
+    zona = punta_gobernante(estratos, L, D, i_punta,
+                            lambda i: qp_apoyo if i == i_punta else qp_limite_spt(estratos[i], pilote, s_punta))
+    qp_unit = zona["qp_unitaria_kpa"]
     qp_ult = qp_unit * pilote.area_punta_m2
 
     return {"metodo_fuste": ("Meyerhof SPT (CCP-14 10.7.3.8.6g-2)" if pilote.tipo == "hincado"
                              else "β (CCP-14 10.8.3.5.2b)"),
             "qs_ult_kn": qs_ult, "qs_adm_kn": qs_ult / fs_fuste, "qp_ult_kn": qp_ult, "qp_adm_kn": qp_ult / fs_punta,
             "q_ult_kn": qs_ult + qp_ult, "q_adm_kn": qs_ult / fs_fuste + qp_ult / fs_punta,
-            "fs_friccion": fs_fuste, "fs_punta": fs_punta, "qp_unitaria_kpa": qp_unit, "estrato_punta": i_punta,
+            "fs_friccion": fs_fuste, "fs_punta": fs_punta, "estrato_punta": i_punta, **zona,
             "sigma_v_ef_punta_kpa": s_punta,
             "distancia_punta_a_base_estrato_m": z_techo + ep.espesor_m - L, **punta, "tramos": detalle}

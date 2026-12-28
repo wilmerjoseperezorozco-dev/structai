@@ -4,7 +4,9 @@ Qué sale de dónde:
   * docs/motores.json (escrito a mano): qué calcula, normas, rutas y límites conocidos, cada límite con su fuente.
   * El código, siempre recalculado: endpoints y si declaran su salida (docs/api/openapi.json), archivos y funciones de
     prueba del paquete, si el paquete usa el contrato uniforme (`contrato_motor`) y si está en el CI (ci.yml).
-  * docs/registro_motores.json: si el despliegue en Cloud Run está atestado con evidencia. Sin atestar = «sin atestar».
+  * README.md de la raíz: la tabla del catálogo y las cifras de los badges (motores catalogados, pruebas de motores,
+    hipótesis y reglas de abstención) se recalculan aquí, y --verificar falla si no coinciden (#1220, #1138).
+  * docs/registro_motores.json: si el despliegue en producción (AWS Lambda) está atestado con evidencia. Sin atestar = «sin atestar».
 
 La ficha va entre dos marcas en el README. Lo que esté fuera de las marcas (texto escrito a mano) no se toca; si el
 README no existe, se crea solo con la ficha.
@@ -12,7 +14,8 @@ README no existe, se crea solo con la ficha.
 Uso:
     python scripts/inventario/catalogo_motores.py             # reescribe las fichas
     python scripts/inventario/catalogo_motores.py --verificar # falla si una ficha está desactualizada, si falta un
-                                                              # motor en el catálogo o si una ruta no existe en la API
+                                                              # motor en el catálogo, si una ruta no existe en la API o
+                                                              # si una ruta de la API no tiene dueño declarado (#1330)
 """
 from __future__ import annotations
 
@@ -34,6 +37,7 @@ FIN = "<!-- ficha-catalogo:fin -->"
 README_RAIZ = RAIZ / "README.md"
 INICIO_RAIZ = "<!-- catalogo-motores:inicio (generado por scripts/inventario/catalogo_motores.py; no editar a mano) -->"
 FIN_RAIZ = "<!-- catalogo-motores:fin -->"
+WEB = RAIZ / "apps" / "web" / "src" / "data" / "motores.json"  # tarjetas de structai.online/motores (#359)
 EXTRA = {"orquestador", "dag-proyecto"}  # no se llaman motor-* pero se catalogan como motores
 METODOS = ("get", "post", "put", "patch", "delete")
 _RE_TEST = re.compile(r"^\s*def (test_\w+)", re.M)
@@ -53,7 +57,21 @@ def _ref(esquema: dict) -> str:
     ad = esquema.get("additionalProperties")
     if esquema.get("type") == "object" and isinstance(ad, dict) and "$ref" in ad:
         return "Dict[str, " + ad["$ref"].rsplit("/", 1)[-1] + "]"
+    # Unión de esquemas (misma regla que contrato_api.py): tipada solo si todas sus ramas lo están.
+    nombres = [_ref(r) for r in esquema.get("anyOf") or esquema.get("oneOf") or []]
+    if nombres and all(nombres):
+        return " | ".join(nombres)
     return ""
+
+
+def salida_200(op: dict) -> str:
+    """Esquema de la respuesta 200: el $ref JSON si está tipado; si la respuesta es un archivo declarado (PDF, imagen,
+    CSV…) y no JSON, «archivo <tipo>»; si no, "". La misma regla está en contrato_api.py (#356)."""
+    contenido = op.get("responses", {}).get("200", {}).get("content", {})
+    if "application/json" in contenido:
+        return _ref(contenido["application/json"].get("schema", {}))
+    binarios = [t for t in contenido if t != "application/json"]
+    return f"archivo {binarios[0]}" if len(binarios) == 1 else ""
 
 
 def endpoints_por_ruta(spec: dict, rutas: List[str]) -> List[Dict[str, str]]:
@@ -64,11 +82,30 @@ def endpoints_por_ruta(spec: dict, rutas: List[str]) -> List[Dict[str, str]]:
         for m in METODOS:
             op = ops.get(m)
             if op:
-                resp = op.get("responses", {}).get("200", {}).get("content", {}).get("application/json", {})
                 cuerpo = op.get("requestBody", {}).get("content", {}).get("application/json", {})
-                out.append({"metodo": m.upper(), "ruta": ruta, "salida": _ref(resp.get("schema", {})),
+                out.append({"metodo": m.upper(), "ruta": ruta, "salida": salida_200(op),
                             "entrada": _ref(cuerpo.get("schema", {})), "resumen": (op.get("summary") or "").strip()})
     return sorted(out, key=lambda e: (e["ruta"], e["metodo"]))
+
+
+def problemas_de_propiedad(spec: dict, cat: List[dict], sin_motor: Dict[str, str]) -> List[str]:
+    """Cada ruta de la API tiene exactamente un motor dueño o está en `rutas_sin_motor` con su motivo (#1330).
+
+    `/v1/...` repite las mismas rutas: solo se exige que cada una tenga su gemela sin versión."""
+    rutas = set(spec.get("paths", {}))
+    errores = [f"{r}: alias /v1 sin su ruta base" for r in sorted(rutas) if r.startswith("/v1/") and r[3:] not in rutas]
+    for r in sorted(r for r in rutas if not r.startswith("/v1/")):
+        duenos = sorted({m["paquete"] for m in cat for p in m.get("rutas", []) if r == p or r.startswith(p + "/")})
+        if r in sin_motor and duenos:
+            errores.append(f"{r}: está en rutas_sin_motor y también es de {', '.join(duenos)}")
+        elif len(duenos) > 1:
+            errores.append(f"{r}: tiene varios dueños en docs/motores.json: {', '.join(duenos)}")
+        elif not duenos and r not in sin_motor:
+            errores.append(f"{r}: no tiene motor dueño; agréguela a «rutas» de su motor o a «rutas_sin_motor» con el motivo")
+    errores += [f"{a}: está en rutas_apagadas de {m['paquete']} pero la API la publica; pásela a «rutas»"
+                for m in cat for a in m.get("rutas_apagadas", []) if any(r == a or r.startswith(a + "/") for r in rutas)]
+    errores += [f"{r}: está en rutas_sin_motor pero la API no la tiene" for r in sorted(set(sin_motor) - rutas)]
+    return errores + [f"{r}: falta el motivo en rutas_sin_motor" for r, v in sin_motor.items() if not v.strip()]
 
 
 def _archivos_py(paquete: str):
@@ -102,7 +139,8 @@ def despliegue(paquete: str, registro: dict) -> str:
         if isinstance(c4, dict) and c4.get("valor") is True:
             return "sí, atestado en `docs/registro_motores.json`"
         if isinstance(c4, dict) and c4.get("valor") is False:
-            return "no (comprobado)"
+            # Tras una mudanza la atestación vieja pasa a «historial»: el motor sigue desplegado, falta la llamada real.
+            return "pendiente de re-verificar (ver `docs/registro_motores.json`)" if c4.get("historial") else "no (comprobado)"
     return "sin atestar"
 
 
@@ -136,7 +174,7 @@ def ficha(m: dict, spec: dict, registro: dict) -> str:
            f"| Contrato uniforme `ResultadoMotor` | {_si_no(usa_contrato(p))} |",
            f"| Pruebas del paquete | {n_func} funciones en {n_arch} archivos |",
            f"| En el CI (job `test-motores`) | {_si_no(en_ci(p))} |",
-           f"| Despliegue en Cloud Run | {desp} |", ""]
+           f"| Despliegue en producción | {desp} |", ""]
     if eps:
         lin += ["### Endpoints", "", "| Método | Ruta | Entrada | Salida | Resumen |", "|---|---|---|---|---|"]
         lin += [f"| {e['metodo']} | `{e['ruta']}` | {_celda(e['entrada'])} | "
@@ -160,6 +198,34 @@ def _estado(m: dict, eps: list, desp: str) -> str:
     return "con endpoint" + (", despliegue verificado" if desp.startswith("sí") else "")
 
 
+def catalogo_web(cat: List[dict], spec: dict, registro: dict) -> str:
+    """Catálogo para las tarjetas de structai.online/motores (#359): mismos datos y mismo estado que el README.
+
+    Solo hechos que salen del catálogo o del código. No hay cifras de uso ni de usuarios."""
+    salida = []
+    for m in cat:
+        p = m["paquete"]
+        eps = endpoints_por_ruta(spec, m["rutas"])
+        desp = despliegue(p, registro)
+        _, n_func = pruebas(p)
+        salida.append({
+            "paquete": p,
+            "nombre": m["nombre"],
+            "que_calcula": m["que_calcula"],
+            "normas": m["normas"],
+            "estado": _estado(m, eps, desp),
+            "endpoints": len(eps),
+            "endpoints_con_salida_declarada": sum(1 for e in eps if e["salida"]),
+            "contrato_uniforme": usa_contrato(p),
+            "pruebas": n_func,
+            "despliegue_verificado": desp.startswith("sí"),
+            "limites": [x.replace("`", "") for x in m["limites"]],
+        })
+    doc = {"_nota": "Generado por scripts/inventario/catalogo_motores.py desde docs/motores.json y el código; "
+                    "no editar a mano.", "motores": salida}
+    return json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+
+
 def tabla_raiz(cat: List[dict], spec: dict, registro: dict) -> str:
     """Tabla del catálogo para el README de la raíz: un renglón por motor, enlazado a su ficha."""
     lin = [INICIO_RAIZ, "", "| Motor | Normas y métodos | Endpoints | Contrato `ResultadoMotor` | Pruebas | Estado |",
@@ -176,6 +242,56 @@ def tabla_raiz(cat: List[dict], spec: dict, registro: dict) -> str:
     lin += ["", f"{len(cat)} motores; {con_contrato} entregan el contrato uniforme. Los límites conocidos de cada "
             "uno están en su ficha y en [`docs/motores.json`](docs/motores.json).", "", FIN_RAIZ]
     return "\n".join(lin)
+
+
+HIPOTESIS = RAIZ / "docs" / "hipotesis" / "registro_hipotesis.json"
+# Métricas del README de la raíz (#1220, #1138). Definiciones:
+#  * motores catalogados = paquetes de docs/motores.json que existen en packages/ (incluye orquestador y dag-proyecto);
+#  * pruebas de motores  = funciones test_* distintas por archivo en esos paquetes (la misma cuenta de las fichas);
+#  * hipótesis           = entradas de docs/hipotesis/registro_hipotesis.json; reglas = las que tienen «regla».
+_METRICAS = (
+    (re.compile(r"(badge/motores(?:%20catalogados)?-)\d+(-)"), "motores"),
+    (re.compile(r"(badge/pruebas%20de%20motores-)[\d%20]+(-)"), "pruebas_badge"),
+    (re.compile(r"(badge/hip%C3%B3tesis%20registradas-)\d+(-)"), "hipotesis"),
+    (re.compile(r"(registro central\]\(docs/hipotesis/REGISTRO_HIPOTESIS\.md\), que lleva )\d+( hipótesis)"), "hipotesis"),
+    (re.compile(r"(\n- )\d+( confirmadas;)"), "confirmadas"),
+    (re.compile(r"(\n- )\d+( no confirmadas;)"), "no_confirmadas"),
+    (re.compile(r"(\n- )\d+( con evidencia en contra;)"), "en_contra"),
+    (re.compile(r"(\n- las demás )[^\r\n]*(\.\r?\n)"), "resto"),
+    (re.compile(r"(dejaron \*\*)\d+( reglas de abstención registradas\*\*)"), "reglas"),
+)
+
+
+# Los tres primeros veredictos van en su propia línea; los demás se nombran todos, para que las categorías sumen el total.
+_RESTO = {"DESCRIPTIVA": "descriptivas", "NO_CONCLUYENTE": "no concluyentes", "NO_EVALUABLE": "no evaluables",
+          "EXPLORATORIA": "exploratorias", "VALIDACION": "de validación"}
+
+
+def resto_veredictos(hs: List[dict]) -> str:
+    fuera = [h["veredicto"] for h in hs if h["veredicto"] not in ("CONFIRMADA", "NO_CONFIRMADA", "EN_CONTRA")]
+    if sin_nombre := set(fuera) - set(_RESTO):
+        raise SystemExit(f"README.md: veredictos sin nombre público: {sorted(sin_nombre)}")
+    partes = sorted(((fuera.count(v), n) for v, n in _RESTO.items() if v in fuera), key=lambda t: (-t[0], t[1]))
+    return f"{len(fuera)}: " + ", ".join(f"{c} {n}" for c, n in partes)
+
+
+def metricas(cat: List[dict]) -> Dict[str, str]:
+    n_pruebas = sum(pruebas(m["paquete"])[1] for m in cat)
+    hs = json.loads(HIPOTESIS.read_text(encoding="utf-8"))["hipotesis"]
+    return {"motores": str(len(cat)), "pruebas_badge": f"{n_pruebas:,}".replace(",", "%20"),
+            "hipotesis": str(len(hs)),
+            **{k: str(sum(1 for h in hs if h["veredicto"] == v)) for k, v in
+               (("confirmadas", "CONFIRMADA"), ("no_confirmadas", "NO_CONFIRMADA"), ("en_contra", "EN_CONTRA"))},
+            "resto": resto_veredictos(hs),
+            "reglas": str(sum(1 for h in hs if h.get("regla")))}
+
+
+def aplicar_metricas(texto: str, valores: Dict[str, str]) -> str:
+    for patron, clave in _METRICAS:
+        texto, n = patron.subn(lambda m, v=valores[clave]: m.group(1) + v + m.group(2), texto)
+        if n != 1:
+            raise SystemExit(f"README.md: la métrica «{clave}» aparece {n} veces con el patrón {patron.pattern!r}")
+    return texto
 
 
 def aplicar_raiz(texto: str, bloque: str) -> str:
@@ -209,11 +325,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--verificar", action="store_true")
     args = ap.parse_args(argv)
-    cat = json.loads(CATALOGO.read_text(encoding="utf-8"))["motores"]
+    catalogo = json.loads(CATALOGO.read_text(encoding="utf-8"))
+    cat = catalogo["motores"]
     spec = json.loads(OPENAPI.read_text(encoding="utf-8"))
     registro = json.loads(REGISTRO.read_text(encoding="utf-8"))
     existentes = paquetes_motor()
-    errores = []
+    errores = problemas_de_propiedad(spec, cat, catalogo.get("rutas_sin_motor", {}))
     en_cat = [m["paquete"] for m in cat]
     for falta in sorted(set(existentes) - set(en_cat)):
         errores.append(f"{falta} existe en packages/ pero no está en docs/motores.json")
@@ -243,14 +360,24 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"escrito {ruta.relative_to(RAIZ)}")
     raiz = leer(README_RAIZ)
     if raiz is not None and INICIO_RAIZ in raiz:
-        nueva = aplicar_raiz(raiz, tabla_raiz([m for m in cat if m["paquete"] in existentes], spec, registro))
+        vigentes = [m for m in cat if m["paquete"] in existentes]
+        nueva = aplicar_metricas(aplicar_raiz(raiz, tabla_raiz(vigentes, spec, registro)), metricas(vigentes))
         if nueva != raiz:
             if args.verificar:
-                errores.append("README.md: la tabla del catálogo está desactualizada: corre "
+                errores.append("README.md: la tabla del catálogo o sus métricas (motores, pruebas, hipótesis, reglas) "
+                               "están desactualizadas: corre "
                                "`python scripts/inventario/catalogo_motores.py`")
             else:
                 README_RAIZ.write_text(nueva, encoding="utf-8", newline="\n")
                 print("escrito README.md (catálogo de motores)")
+    web = catalogo_web([m for m in cat if m["paquete"] in existentes], spec, registro)
+    if leer(WEB) != web:
+        if args.verificar:
+            errores.append(f"{WEB.relative_to(RAIZ)} está desactualizado: corre "
+                           "`python scripts/inventario/catalogo_motores.py`")
+        else:
+            WEB.write_text(web, encoding="utf-8", newline="\n")
+            print(f"escrito {WEB.relative_to(RAIZ)}")
     for e in errores:
         print(f"ERROR: {e}", file=sys.stderr)
     return 1 if errores else 0

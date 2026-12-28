@@ -1,5 +1,7 @@
 # Resultados #292: margen de utilización u_máx = 0,90 bajo gravedad en zona baja
 
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 Corrida única según [`PRERREGISTRO_292_RESERVA_ZONA_BAJA.md`](PRERREGISTRO_292_RESERVA_ZONA_BAJA.md), 2026-11-20.
 
 - **Edificios:** 358 pares (control y tratamiento) de zona baja.

@@ -6,10 +6,10 @@ Arranca el MCP server BIM en modo stdio para Claude Code.
 Agregar a ~/.claude/settings.json:
 {
   "mcpServers": {
-    "construdata-bim": {
+    "structai-bim": {
       "command": "python",
       "args": ["scripts/start_mcp.py"],
-      "cwd": "C:/Users/HP/Desktop/optimizacion para negocios en el atlantico/tubara/construdata/packages/bim-intelligence"
+      "cwd": "<ruta del repositorio>/packages/bim-intelligence"
     }
   }
 }

@@ -12,6 +12,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.datum import DATUM_NIVEL_FREATICO  # noqa: E402
 
 from . import alertas, sondeos  # noqa: E402
 from . import categoria as cat_mod  # noqa: E402
@@ -22,7 +23,7 @@ Suelo = Literal["cohesivo", "granular", "mixto", "desconocido"]
 
 class TerrenoLote(BaseModel):
     """Métricas del lote ya calculadas por /sitio. El motor nunca recibe coordenadas."""
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
 
     ubicacion: Literal["lote", "municipio"] = Field(..., description="'municipio' si el usuario no dio el punto del lote")
     relieve_local_1km_m: Optional[float] = Field(None, ge=0, le=5000, allow_inf_nan=False,
@@ -31,7 +32,8 @@ class TerrenoLote(BaseModel):
                                                           description="Fracción de la vecindad de 5 km con pendiente < 8 %")
     relieve_5km_m: Optional[float] = Field(None, ge=0, le=9000, allow_inf_nan=False,
                                            description="Máximo − mínimo en la vecindad de 5 km")
-    nivel_freatico_medido_m: Optional[float] = Field(None, ge=0, le=200, allow_inf_nan=False)
+    nivel_freatico_medido_m: Optional[float] = Field(
+        None, ge=0, le=200, allow_inf_nan=False, description=DATUM_NIVEL_FREATICO + ", en el punto donde se midió")
     eventos_remocion_5km: Optional[int] = Field(None, ge=0, le=100000)
 
     @model_validator(mode="after")
@@ -44,7 +46,7 @@ class TerrenoLote(BaseModel):
 
 
 class SolicitudExploracion(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
 
     niveles: int = Field(..., ge=1, le=200, description="Total de niveles, incluidos sótanos, terrazas y pisos técnicos")
     carga_max_servicio_kn: float = Field(..., gt=0, le=1e6, allow_inf_nan=False,

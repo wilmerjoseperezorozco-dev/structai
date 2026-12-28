@@ -39,35 +39,33 @@ TABLAS = [
 ]
 
 
-def _max_len_paginado(sb, tabla: str, columna: str) -> tuple[int, str]:
-    """Recorre toda la tabla en paginas de 1000 (limite de PostgREST) y
-    devuelve (longitud maxima, id de la fila mas larga)."""
-    max_len, max_id = 0, None
-    inicio = 0
-    PAGE = 1000
-    while True:
-        r = sb.table(tabla).select(f"id,{columna}").range(inicio, inicio + PAGE - 1).execute()
-        for row in r.data:
-            largo = len(row[columna] or "")
-            if largo > max_len:
-                max_len, max_id = largo, row["id"]
-        if len(r.data) < PAGE:
-            break
-        inicio += PAGE
-    return max_len, max_id
+def _filas_largas(sb, tabla: str, columna: str, umbral: int) -> list:
+    """Ids de las filas con más de `umbral` caracteres. El filtro corre en la base («_» de LIKE es un carácter):
+    bajar el texto completo en cada CI gastaba el cupo de transferencia de Supabase (2026-12-23)."""
+    return [f["id"] for f in sb.table(tabla).select("id").like(columna, "_" * (umbral + 1) + "%").limit(20).execute().data]
 
 
+@pytest.mark.servicio
 @pytest.mark.parametrize("tabla,columna", TABLAS)
 def test_ningun_chunk_supera_el_umbral_seguro(tabla: str, columna: str) -> None:
     from supabase import create_client
 
     sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
-    max_len, max_id = _max_len_paginado(sb, tabla, columna)
+    largas = _filas_largas(sb, tabla, columna, UMBRAL_CHARS)
 
-    assert max_len <= UMBRAL_CHARS, (
-        f"{tabla}.id={max_id} tiene {max_len} caracteres (> {UMBRAL_CHARS}). "
+    assert not largas, (
+        f"{tabla}: filas con más de {UMBRAL_CHARS} caracteres: {largas}. "
         f"Esto puede causar un 413 de Groq (límite de tokens por minuto) al "
         f"combinarse con otros chunks en el contexto de una pregunta. "
         f"Correr scripts/mantenimiento/rechunk_chunks_sobredimensionados.py "
         f"--tabla {tabla} para dividirlo."
     )
+
+
+@pytest.mark.servicio
+def test_el_filtro_si_encuentra_filas_largas() -> None:
+    """Control: con un umbral bajo el mismo filtro devuelve filas. Sin esto, un filtro roto pasaría en silencio."""
+    from supabase import create_client
+
+    sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
+    assert _filas_largas(sb, "motor_chunks", "contenido", 1000)

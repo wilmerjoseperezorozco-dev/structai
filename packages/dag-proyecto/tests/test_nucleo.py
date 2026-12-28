@@ -137,3 +137,16 @@ def test_un_artefacto_alterado_en_disco_se_detecta(tmp_path):
 def test_el_aviso_de_responsabilidad_viaja_en_cada_artefacto():
     arts = _cadena(dict(a=0, b=0, c=0)).ejecutar({"x": 3, "y": 4})
     assert all(a.resultado["aviso_responsabilidad_profesional"] for a in arts.values())
+
+
+def test_volver_a_los_datos_anteriores_devuelve_resultados_vigentes(tmp_path):
+    """A → B → A: el resultado de A sale del almacén sin recalcular, y rige otra vez; el de B queda obsoleto."""
+    cnt = dict(a=0, b=0, c=0)
+    o = _cadena(cnt)
+    o.almacen = AlmacenJSON(tmp_path)
+    o.ejecutar({"x": 3, "y": 4})
+    b = o.ejecutar({"x": 4, "y": 4})
+    a2 = o.ejecutar({"x": 3, "y": 4})
+    assert {v.estado for v in a2.values()} == {"vigente"} and cnt == dict(a=2, b=2, c=2)
+    assert all(o.almacen.obtener(v.id).estado == "vigente" for v in a2.values())
+    assert all(o.almacen.obtener(v.id).estado == "obsoleto" for v in b.values())

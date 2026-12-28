@@ -1,5 +1,5 @@
 """
-Esquemas de colecciones Qdrant para Construdata BIM Intelligence.
+Esquemas de colecciones Qdrant para StructAI BIM Intelligence.
 
 Colecciones:
   bim_elements   — Elementos IFC con embedding semántico + coordenadas
@@ -27,7 +27,7 @@ COLLECTIONS: dict[str, dict] = {
         "payload_indexes": ["ifc_type", "storey", "project_id"],
     },
     "knowledge_base": {
-        "description": "Normas NSR-10, NTC, RAS 2000, APU",
+        "description": "Normas NSR-10, NTC, RAS, APU",
         "payload_indexes": ["norm_type", "section", "title"],
     },
     "conversations": {

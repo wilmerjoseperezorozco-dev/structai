@@ -18,7 +18,7 @@ from pathlib import Path
 
 import httpx
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2].parent / "packages" / "construdata"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2].parent / "packages" / "structai"))
 import invias_apu_client as invias  # noqa: E402
 
 BASE_DESCARGA = "https://hermes2.invias.gov.co/APUs/Provincias"

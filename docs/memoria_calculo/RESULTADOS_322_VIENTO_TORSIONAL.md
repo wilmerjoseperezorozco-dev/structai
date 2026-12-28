@@ -1,5 +1,7 @@
 # Resultados #322: efecto de los casos 2–4 de viento (Fig. B.6.5-6)
 
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 - **Prerregistro:** [`PRERREGISTRO_322_VIENTO_TORSIONAL.md`](PRERREGISTRO_322_VIENTO_TORSIONAL.md), publicado en [#322](https://github.com/wilmerjoseperezorozco-dev/structai/issues/322#issuecomment-7149825876) antes de correr.
 - **Corrida:** 1.088 diseños (272 edificios × 4 brazos), 0 errores, 7 min.
 - **Datos:** `data/memorias_sinteticas/f1_322/` (no versionados).

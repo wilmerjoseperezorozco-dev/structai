@@ -1,4 +1,4 @@
-"""IP real para el rate limit detrás de Cloud Run (#403)."""
+"""IP real para el rate limit detrás del proxy de producción: AWS Lambda y, antes, Cloud Run (#403, #664)."""
 import pytest
 from starlette.requests import Request
 
@@ -31,9 +31,20 @@ def test_dos_saltos_toma_la_penultima(monkeypatch):
     assert mod.ip_cliente(_req("1.1.1.1, 203.0.113.7, 35.191.0.1")) == "203.0.113.7"
 
 
+def test_lambda_sin_variable_toma_la_ultima_entrada(monkeypatch):
+    """#664: la Function URL de AWS deja en X-Forwarded-For solo la IP real del cliente (verificado en producción el
+    2026-12-09 con un encabezado falsificado: 1 entrada). Lambda define AWS_LAMBDA_FUNCTION_NAME sola, así que sin
+    XFF_SALTOS_CONFIABLES igual se usa esa IP y no la 127.0.0.1 del adaptador, que juntaría a todos los anónimos."""
+    monkeypatch.delenv("XFF_SALTOS_CONFIABLES", raising=False)
+    monkeypatch.delenv("K_SERVICE", raising=False)
+    monkeypatch.setenv("AWS_LAMBDA_FUNCTION_NAME", "structai-api")
+    assert mod.ip_cliente(_req("203.0.113.7", conexion="127.0.0.1")) == "203.0.113.7"
+
+
 def test_fuera_de_cloud_run_ignora_el_encabezado(monkeypatch):
     monkeypatch.delenv("XFF_SALTOS_CONFIABLES", raising=False)
     monkeypatch.delenv("K_SERVICE", raising=False)
+    monkeypatch.delenv("AWS_LAMBDA_FUNCTION_NAME", raising=False)
     assert mod.ip_cliente(_req("1.1.1.1", conexion="127.0.0.1")) == "127.0.0.1"
 
 

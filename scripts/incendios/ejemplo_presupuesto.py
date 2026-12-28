@@ -54,7 +54,7 @@ def main(ruta_precios: str, ruta_salida: str) -> None:
     dem = h.Demanda(80.0, 50.0, 0.0, 380.0, fuente="ilustrativo")
     cat = [dm.Opcion(h.Tuberia(dn, d, 120.0), base[("tubo", dn)][1]) for dn, (d, _) in A795.items()]
     le = {(a, dn): v for dn in A795 for a, v in (("codo90", 1.5), ("te_lateral", 3.0))}
-    tq = dm.Tanque(60.0, -3.0, None, base[("tanque_m3",)][1], 10.0, fuente="ilustrativo; costo m³ Construdata")
+    tq = dm.Tanque(60.0, -3.0, None, base[("tanque_m3",)][1], 10.0, fuente="ilustrativo; costo m³ de referencia")
     sol = dm.optimizar(red.tramos(), alim, operan, dem, cat, le, tq,
                        dm.Restricciones(4.0, None, True, fuente="ilustrativo"), iteraciones=1500)
     res = h.calcular(sol.tramos, alim, operan, dem, sol.tuberias(), le)

@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from .numeros import es_finito, _sin_booleanos
 from .ancho_efectivo import E_ACERO_MPA, K_RIGIDIZADO, MU_ACERO, ancho_efectivo
 from .elementos import H_T_MAX_ALMA, aleta_con_pestana, no_rigidizado_uniforme
 from .seccion import GeometriaC
@@ -17,7 +18,7 @@ LAMBDA_C_LIMITE = 1.5     # F.4.3.4-2 / -3
 
 
 def _pos(nombre: str, v: float, norma: str) -> None:
-    if not (v > 0 and math.isfinite(v)):
+    if not (v > 0 and es_finito(v)):
         raise ValueError(f"{nombre} = {v} inválido: debe ser positivo y finito ({norma}).")
 
 
@@ -92,6 +93,7 @@ def esfuerzo_nominal_compresion(Fy: float, Fe: float) -> tuple[float, float]:
     return Fn, lam
 
 
+@_sin_booleanos
 def fe_flexo_torsional(sigma_ex: float, sigma_t: float, xo: float, ro: float) -> float:
     """F.4.3.4-6, con β = 1 − (xo/ro)² (F.4.3.4-8). Sección de simetría sencilla con x como eje de simetría."""
     for nombre, v in (("σex", sigma_ex), ("σt", sigma_t), ("ro", ro)):
@@ -119,6 +121,7 @@ class ResultadoCompresion:
     esbeltez_max: float
 
 
+@_sin_booleanos
 def area_efectiva_compresion_c(g: GeometriaC, f: float, E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> float:
     """Ae bajo compresión uniforme f: alma rigidizada k = 4 (F.4.2.2.1), aletas con pestaña (F.4.2.4) y pestañas
     no rigidizadas k = 0.43 (F.4.2.3.1). Para C sin pestaña, aletas no rigidizadas (F.4.2.3.1)."""
@@ -133,6 +136,7 @@ def area_efectiva_compresion_c(g: GeometriaC, f: float, E: float = E_ACERO_MPA, 
     return g.propiedades().A - perdida * t
 
 
+@_sin_booleanos
 def resistencia_compresion_c(g: GeometriaC, Fy: float, KxLx: float, KyLy: float, KtLt: float,
                              E: float = E_ACERO_MPA, mu: float = MU_ACERO) -> ResultadoCompresion:
     """Pn = Ae·Fn (F.4.3.4-1). Fe = mínimo entre pandeo flector alrededor del eje débil (F.4.3.4-5) y pandeo

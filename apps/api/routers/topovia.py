@@ -10,10 +10,8 @@ packages/motor-topovia/src/contrato_api.py.
 
 import sys
 from pathlib import Path
-from typing import Dict, List
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel
 
 from auth import AuthenticatedUser, get_current_user
 from rate_limit import limiter
@@ -31,20 +29,12 @@ from motor_topovia.contrato_api import (  # noqa: E402
     SolicitudCurva, SolicitudPoligonal, SolicitudVolumenes, curva_circular, poligonal_cerrada, volumenes_masas,
 )
 
-sys.path.insert(0, str(ROOT / "packages" / "contrato-motor"))
-from contrato_motor import ResultadoMotor  # noqa: E402
+import motor_topovia.schemas_salida as sal  # noqa: E402
 
 router = APIRouter(prefix="/topovia", tags=["TopoVía"])
 
 
-class SaludTopovia(BaseModel):
-    estado: str
-    motor: str
-    metodos: List[str]
-    no_expuesto: List[str]
-
-
-@router.get("/salud", response_model=SaludTopovia)
+@router.get("/salud", response_model=sal.SaludTopovia)
 def salud():
     return {"estado": "ok", "motor": "TopoVía (topografía vial)",
             "metodos": ["poligonal cerrada: cierre angular y lineal, compensación Bowditch o Tránsito",
@@ -61,21 +51,21 @@ def _llamar(funcion, req):
         raise HTTPException(status_code=422, detail=str(e))
 
 
-@router.post("/poligonal-cerrada", response_model=Dict[str, ResultadoMotor],
+@router.post("/poligonal-cerrada", response_model=sal.SalidaPoligonal, response_model_exclude_unset=True,
              summary="Cierre y compensación de una poligonal cerrada (Bowditch o Tránsito)")
 @limiter.limit("20/minute")
 def endpoint_poligonal(request: Request, req: SolicitudPoligonal, user: AuthenticatedUser = Depends(get_current_user)):
     return _llamar(poligonal_cerrada, req)
 
 
-@router.post("/volumenes", response_model=Dict[str, ResultadoMotor],
+@router.post("/volumenes", response_model=sal.SalidaVolumenes, response_model_exclude_unset=True,
              summary="Volúmenes de corte y relleno por áreas medias y diagrama de masas")
 @limiter.limit("20/minute")
 def endpoint_volumenes(request: Request, req: SolicitudVolumenes, user: AuthenticatedUser = Depends(get_current_user)):
     return _llamar(volumenes_masas, req)
 
 
-@router.post("/curva-circular", response_model=Dict[str, ResultadoMotor],
+@router.post("/curva-circular", response_model=sal.SalidaCurva, response_model_exclude_unset=True,
              summary="Elementos y replanteo por deflexiones de una curva circular simple")
 @limiter.limit("20/minute")
 def endpoint_curva(request: Request, req: SolicitudCurva, user: AuthenticatedUser = Depends(get_current_user)):

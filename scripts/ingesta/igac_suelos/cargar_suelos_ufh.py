@@ -4,7 +4,7 @@ nueva del dataset) del catálogo nacional de Unidades Físicas Homogéneas
 (UFH) de suelo a Supabase -- igac_suelos_ufh (ver
 infra/supabase/migrations/20260822170000_crear_tabla_igac_suelos_ufh.sql).
 
-Por qué esto existe además de packages/construdata/igac_client.py: ese
+Por qué esto existe además de packages/structai/igac_client.py: ese
 módulo consulta datos.gov.co (Socrata) EN VIVO en cada pregunta del chat.
 El dato en sí es esencialmente estático (taxonomía de suelo no cambia con
 el tiempo, a diferencia del caudal del IDEAM) -- cargarlo una vez a

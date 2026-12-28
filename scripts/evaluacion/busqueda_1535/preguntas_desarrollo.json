@@ -1,0 +1,445 @@
+{
+ "_nota": "#1535. Preguntas escritas por Claude leyendo un fragmento sorteado, antes de cambiar el buscador. Sin revisión de un ingeniero.",
+ "preguntas": [
+  {
+   "id": 0,
+   "plantilla": "coeficiente R0 de pórticos de acero con cerchas no dúctiles",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "894f1c5bfafbc231",
+     "empieza": "NSR-10 Tabla A.3-3, fila 3.e — 3. Pórticos resistentes a momentos con "
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "plantilla": "altura libre máxima de un muro de casa según su espesor",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "79eb70f134c4d79d",
+     "empieza": "E.3.5.1 — DEBIDO A LA ALTURA LIBRE — para muros estructurales la dista"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "plantilla": "ángulo de deriva de piso que debe acomodar la conexión viga-columna de acero",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "bc797e8c6808b9d7",
+     "empieza": "F.3.5.2.6.2 Requisitos de conexiones viga-columna del SRS: (1) capaz d"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "plantilla": "cortante máximo permitido en un diafragma estructural de concreto",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "ce8375dbe8f91736",
+     "empieza": "NSR-10 Título C C.21.11.9.2 — El n V de diafragmas estructurales no de"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "plantilla": "momento de la franja de columna que toman las vigas en losas en dos direcciones",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "94c51a153fad136d",
+     "empieza": "NSR-10 Título C C.13.6.5.2 — Para valores de ( ) f1 2 1 α A A entre 1."
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "plantilla": "altura mínima de losa para usar estribos contra punzonamiento",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "c4b7e9cebd7c5ba3",
+     "empieza": "NSR-10 Título C C.11.11.3 — Se permite emplear refuerzo de cortante co"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "plantilla": "área de los estribos de confinamiento en columnas con capacidad moderada",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "c9e6c7a7cfb569e9",
+     "empieza": "NSR-10 Título C C.21.3.5.7 — El área total de la sección transversal d"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "plantilla": "espesor mínimo del vidrio que se puede confundir con un paso libre",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "5ea74a0d982c9b37",
+     "empieza": "NSR-10 Título K | K.4.3.9.5.2 | K.4.3.9.5.2 — Cuando la altura del van"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "plantilla": "resistencia mínima del concreto en cáscaras",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "79bccb46f003d31d",
+     "empieza": "NSR-10 Título C C.19.3.1 — La resistencia especificada a la compresión"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "plantilla": "cuándo se desprecia la resistencia al cortante del concreto en columnas sísmicas",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "c6f6b014b5d1f651",
+     "empieza": "representa la mitad o más de la resistencia máxima al cortante requeri"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "plantilla": "recubrimiento de losas presforzadas para resistencia al fuego",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "ebd3dad0c978e3e3",
+     "empieza": "Livianos — restringida 20/20/20/20/20, no restringida 20/20/20/30/30. "
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "plantilla": "resistencia al cortante del nudo con concreto liviano",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "5717f42eb490daa2",
+     "empieza": "NSR-10 Título C C.21.7.4.2 — Para concreto con agregado liviano, la re"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "plantilla": "resistencia al cortante de losas con estribos, valor máximo de Vc",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "ef75d1efd262378b",
+     "empieza": "NSR-10 Título C C.11.11.3.1 — n V debe calcularse con la ecuación (11-"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "plantilla": "periodo largo TL del espectro de diseño",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "60c28b62694c4b75",
+     "empieza": "el valor de Sa no puede ser menor que el dado por la ecuación A.2.6-5."
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "plantilla": "área mínima de refuerzo adherido en elementos con tendones no adheridos",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "a710c60449aa939c",
+     "empieza": "NSR-10 Título C C.18.9.2 — Con excepción de lo dispuesto en C.18.9.3, "
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "plantilla": "alambres y torones que no están en las normas NTC de preesforzado",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "76c2634c89afb920",
+     "empieza": "NSR-10 Título C C.3.5.6.2 — Los alambres, los torones y las barras que"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "plantilla": "límite del valor de R al combinar sistemas estructurales en planta",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "e2b0ac98fabb8c3b",
+     "empieza": "el valor a emplear no puede ser mayor que 1.25 veces el valor de R del"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "plantilla": "espesor del vidrio templado en puertas",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "a108518dbc013b95",
+     "empieza": "NSR-10 Título K | K.4.3.9.2.1 | El ancho de las caras de los travesaño"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "plantilla": "dimensión de la columna paralela al refuerzo de la viga en concreto liviano",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "a99c05af65389a4f",
+     "empieza": "Para concretos livianos, la dimensión no debe ser menor que 26 veces e"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "plantilla": "carga mínima distribuida para seleccionar el tablero metálico",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "d16f5387d5664f54",
+     "empieza": "El tablero metálico debe ser seleccionado para soportar una carga míni"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "plantilla": "cortante nominal máximo de un muro de mampostería según la relación M/Vd",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "42e2e62332b43e56",
+     "empieza": "Tabla D.5.8-3 Valores máximos para el cortante nominal n V u u M V d m"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "plantilla": "espesor máximo de una losa membrana preesforzada y no preesforzada",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "44d82625f32c72f3",
+     "empieza": "NSR-10 Título C C.23-C.15.14.3.3 — El máximo espesor para losas- membr"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "plantilla": "cantidad de fibras de acero por metro cúbico para resistir cortante",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "0a1ff4983507b0c8",
+     "empieza": "NSR-10 Título C C.5.6.6.2 — El concreto reforzado con fibra de acero s"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "plantilla": "momento crítico Me con restricción lateral solo en el punto de momento máximo",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "f4676664b23af521",
+     "empieza": "Con restricción contra pandeo lateral-torsional en el punto de momento"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "plantilla": "cuantía mínima de pilotes con camisa de acero",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "5369f01f83729c51",
+     "empieza": "NSR-10 Título C C.15.11.5.2 — Cuantías mínimas y longitudes mínimas de"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "plantilla": "protección contra la corrosión de pernos en madera húmeda",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "7cb64e31ca7e66d7",
+     "empieza": "NSR-10 Título G G.6.13.4 – Todos los elementos metálicos utilizados en"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "plantilla": "longitud de desarrollo de malla electrosoldada lisa",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "229374e6a7af806a",
+     "empieza": "Sin embargo, d A no debe ser menor que: y b d c f A 3.3 s f ⎛ ⎞ ⎛ ⎞⎜ ⎟"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "plantilla": "momento mayorado en muros esbeltos",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "9f5b76e0d0a67b7a",
+     "empieza": "o con la ecuación (C.14-6) ( ) ua u 2 u c c cr M M 5P 1 0.75 48E I = −"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "plantilla": "cuándo se puede omitir el refuerzo mínimo a cortante",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "9efa72cb9aa58f66",
+     "empieza": "NSR-10 Título C C.11.4.6.2 — Se permite que los requisitos mínimos de "
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "plantilla": "cómo se escoge el espesor de una lámina de vidrio",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "64856e35c34e8174",
+     "empieza": "Índice de refracción medio en el espectro visible (380 nm a 780 nm), n"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "plantilla": "separación libre mínima entre barras longitudinales de una columna",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "27bfd184164333fa",
+     "empieza": "NSR-10 Título C C.7.6.3 — En elementos a compresión reforzados con esp"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "plantilla": "espesor mínimo de un muro diafragma y tipo de mortero",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "79f2e22988580ad3",
+     "empieza": "NSR-10 Título D D.11.1.4 — ESPESOR MÍNIMO, APAREJO Y MORTERO — Los req"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "plantilla": "número mínimo de torones que pasan por la columna en losas postensadas",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "b423f7ec4bb66f57",
+     "empieza": "NSR-10 Título C C.18.12.6 — Excepto lo permitido en C.18.12.7, en losa"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "plantilla": "deflexiones a largo plazo en vigas de madera",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "9b0e781ead05f297",
+     "empieza": "NSR-10 Título G G.3.2.7 – DEFLEXIONES DIFERIDAS — Si se desea conocer "
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "plantilla": "cortante máximo por punzonamiento con cabezas de cortante",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "328645f0ee7dd2f8",
+     "empieza": "NSR-10 Título C C.11.11.4.8 — n V no debe tomarse mayor que c o 0.33 f"
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "plantilla": "área del refuerzo principal de una ménsula",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "666a4ac34021360a",
+     "empieza": "NSR-10 Título C C.11.8.3.5 — El área del refuerzo principal de tracció"
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "plantilla": "cantidad mínima de cemento en tanques",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "94e42f9758ed7334",
+     "empieza": "NSR-10 Título C C.23-C.4.1.3 — Contenido mínimo de materiales cementan"
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "plantilla": "qué hacer si el recubrimiento por fuera de los estribos de la columna pasa de 100 mm",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "26df2833b034fdf9",
+     "empieza": "NSR-10 Título C C.21.6.4.7 — Si el recubrimiento de concreto fuera del"
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "plantilla": "cómo se transmite la tracción de la columna de guadua a la cimentación",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "4d17207938ce56eb",
+     "empieza": "NSR-10 Título E E.8.5.2.1 — Las fuerzas de compresión deben transmitir"
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "plantilla": "cuándo no sirven las ecuaciones simplificadas en zonas de anclaje postensado",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "2c48389ea88c37a9",
+     "empieza": "NSR-10 Título C C.18.13.5.2 — No deben usarse las ecuaciones simplific"
+    }
+   ]
+  }
+ ]
+}

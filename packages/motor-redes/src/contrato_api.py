@@ -22,7 +22,7 @@ _C_HW_RANGO = (60.0, 160.0)    # rango práctico de Hazen-Williams; fuera de él
 
 
 class NudoRed(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True, extra="forbid")
     id: str = Field(..., min_length=1, max_length=40)
     cota_m: float = Field(..., ge=-500, le=6000, allow_inf_nan=False)
     demanda_m3s: float = Field(default=0.0, ge=0, le=100, allow_inf_nan=False)
@@ -31,7 +31,7 @@ class NudoRed(BaseModel):
 
 
 class TramoRed(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True, extra="forbid")
     id: str = Field(..., min_length=1, max_length=40)
     desde: str = Field(..., min_length=1, max_length=40)
     hasta: str = Field(..., min_length=1, max_length=40)
@@ -41,7 +41,7 @@ class TramoRed(BaseModel):
 
 
 class BombaRed(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True, extra="forbid")
     id: str = Field(..., min_length=1, max_length=40)
     desde: str = Field(..., min_length=1, max_length=40)
     hasta: str = Field(..., min_length=1, max_length=40)
@@ -50,7 +50,7 @@ class BombaRed(BaseModel):
 
 
 class ValvulaRed(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True, extra="forbid")
     id: str = Field(..., min_length=1, max_length=40)
     desde: str = Field(..., min_length=1, max_length=40)
     hasta: str = Field(..., min_length=1, max_length=40)
@@ -59,7 +59,7 @@ class ValvulaRed(BaseModel):
 
 
 class SolicitudRed(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True, extra="forbid")
     nodos: list[NudoRed] = Field(..., min_length=2, max_length=2000)
     tramos: list[TramoRed] = Field(..., min_length=1, max_length=4000)
     bombas: list[BombaRed] = Field(default_factory=list, max_length=200)
@@ -117,6 +117,11 @@ def banderas(s: SolicitudRed, res: dict, excluir_nudos=()) -> dict:
     }
 
 
+# #992: por debajo de la atmosférica no es lo mismo que en la presión de vapor; la cavitación se evalúa en contrato_ariete.
+PRESION_NEGATIVA = ("la red no puede entregar esas demandas con esa presión (el cálculo las impone fijas). Revise cotas, "
+                    "fuente, diámetros y demandas. No indica por sí sola cavitación: eso exige la presión absoluta y la de vapor")
+
+
 def unir_banderas(lista: list) -> dict:
     claves = ("fuera_c", "presiones_neg", "finos", "lentos", "lejos")
     return {k: sorted({x for b in lista for x in b[k]}) for k in claves}
@@ -128,7 +133,7 @@ def notas_banderas(b: dict):
     if b["fuera_c"]:
         notas.append(f"Coeficiente C fuera de {_C_HW_RANGO[0]:g}–{_C_HW_RANGO[1]:g} en los tramos {b['fuera_c']}: revisar material y edad de la tubería.")
     if b["presiones_neg"]:
-        notas.append(f"Presión negativa en {b['presiones_neg']}: no es alcanzable sin cavitación o entrada de aire.")
+        notas.append(f"Presión manométrica negativa en {b['presiones_neg']}: {PRESION_NEGATIVA}.")
     if b["lejos"]:
         notas.append(f"Bombas {b['lejos']} operan sobre el {_FRAC_CURVA_BOMBA * 100:g} % del caudal de carga nula de su parábola: ajuste poco fiable.")
     if b["finos"]:
@@ -144,7 +149,7 @@ def red_permanente_contrato(s: SolicitudRed) -> ResultadoMotor:
                        valvulas=[v.model_dump() for v in s.valvulas])
     incumple, borde = _verificar_limites(res, s)
     bd = banderas(s, res)
-    incumple.extend(f"nudo {nid}: presión negativa ({res['nodos'][nid]['presion_m']:.2f} m), inalcanzable sin cavitación o entrada de aire"
+    incumple.extend(f"nudo {nid}: presión manométrica negativa ({res['nodos'][nid]['presion_m']:.2f} m); {PRESION_NEGATIVA}"
                     for nid in bd["presiones_neg"])
     hay_borde, notas = notas_banderas(bd)
     borde = borde or hay_borde

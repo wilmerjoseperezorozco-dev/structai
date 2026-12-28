@@ -6,11 +6,12 @@ from pathlib import Path
 for k, v in {"SUPABASE_URL": "http://localhost:54321", "SUPABASE_SERVICE_KEY": "x", "GROQ_API_KEY": "x",
              "OPENAI_API_KEY": "x"}.items():
     os.environ.setdefault(k, v)
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "construdata"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "structai"))
 
 import pytest  # noqa: E402
 
-import rag_multi_norma as rmn  # noqa: E402
+import rag_multi_norma as rmn
+import vigencia_evidencia  # noqa: E402
 
 
 def chunk(estado, derogada_por=None, alcance=None):
@@ -18,10 +19,18 @@ def chunk(estado, derogada_por=None, alcance=None):
                            estado_vigencia=estado, derogada_por=derogada_por, alcance_derogacion=alcance)
 
 
-def test_vigente_y_sin_vincular_no_llevan_aviso():
+def test_vigente_no_lleva_aviso():
     assert rmn.aviso_vigencia(chunk("vigente")) is None
-    assert rmn.aviso_vigencia(chunk(None)) is None
     assert "⚠️" not in rmn._format_chunk_context(chunk("vigente"))
+
+
+def test_sin_vincular_es_vigencia_no_confirmada_867():
+    # Sin estado en el registro no se afirma vigencia (corpus sin vincular, Perú/Ecuador)
+    c = chunk(None)
+    assert c.vigente is False
+    assert rmn.aviso_vigencia(c) == "⚠️ VIGENCIA NO CONFIRMADA EN EL REGISTRO"
+    assert "VIGENCIA NO CONFIRMADA" in rmn._format_chunk_context(c)
+    assert vigencia_evidencia.estado_publicable(None) == "desconocido"
 
 
 def test_derogada_total_con_reemplazo_se_avisa():

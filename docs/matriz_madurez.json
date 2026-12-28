@@ -8,15 +8,15 @@
         "rag-audit-kit",
         "eval-stats"
       ],
-      "datos_en_vivo": "https://structai-api-235651108862.us-east1.run.app/data-status",
+      "datos_en_vivo": "https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status",
       "trl": {
         "valor": 6,
-        "evidencia": "Piloto en producción (structai.online, Cloud Run) con métricas medidas y publicadas: RAGAS n = 278, 88,2 % de citas con soporte en el contexto, abstención cuando no hay base; auditoría de cobertura por título con línea base en CI.",
+        "evidencia": "Piloto en producción (structai.online, AWS Lambda) con métricas medidas y publicadas: RAGAS n = 278, 88,2 % de citas con soporte en el contexto, abstención cuando no hay base; auditoría de cobertura por título con línea base en CI.",
         "limite": "No se declara TRL 7: falta uso por terceros medido y la revisión técnica independiente de la extracción normativa; los Títulos A y B tienen cierre verbatim parcial (45,6 % y 41,9 %)."
       },
       "operacion": {
         "estado": "en producción",
-        "evidencia": "Cloud Run structai-api (us-east1), despliegue manual con verificación previa al tráfico (infra/gcp/desplegar.sh), /health y /data-status públicos, límites de tasa."
+        "evidencia": "AWS Lambda structai-api (us-east-2) desde el 2026-12-09, despliegue manual con prueba local de la imagen, verificación en producción y reversión automática (infra/aws/desplegar.sh), /health y /data-status públicos, límites de tasa."
       },
       "ci_extra": "job test-api de integración (RAG, límites de tasa, salud)",
       "cobertura_alcance": "solo rag-audit-kit y eval-stats; el pipeline RAG y apps/api no se miden"
@@ -38,7 +38,7 @@
       "trl": {
         "valor": 4,
         "evidencia": "REGLAS_MOTORES_DE_CALCULO.md declara que cumple las condiciones 1–3 en su primer corte (atestación heredada, no re-verificada aquí).",
-        "limite": "Sin desplegar en producción; imagen de Cloud Run anterior a este motor."
+        "limite": "Desplegado en AWS Lambda desde el 2026-12-09 (la imagen incluye todo master); falta la llamada real contra esa versión (condición 4 pendiente, #664)."
       }
     },
     {
@@ -62,7 +62,7 @@
   "limites_trl_8_9": [
     {
       "titulo": "Despliegue manual",
-      "hecho": "El despliegue a Cloud Run es manual; `infra/gcp/desplegar.sh` verifica la revisión antes de mover el tráfico, pero no hay despliegue continuo."
+      "hecho": "El despliegue a AWS Lambda es manual con un comando; `infra/aws/desplegar.sh` prueba la imagen en local, verifica producción y revierte si falla, pero no hay despliegue continuo."
     },
     {
       "titulo": "Cobertura normativa incompleta",

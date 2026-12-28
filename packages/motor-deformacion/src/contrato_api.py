@@ -58,7 +58,8 @@ def resultados_con_contrato(r: ResultadoDeformacion, e: ElementoEstructural, cla
             f"apoyo {e.condicion_apoyo.value}",
             "material elástico-lineal e isótropo"]
     adv_plantilla = ["Las dimensiones salen de una plantilla de catálogo, no del elemento real: mida la sección."]
-    mc = (["Incertidumbre por Monte Carlo (N = 5000) sobre E, fy, dimensiones y cargas"] if run_montecarlo
+    mc = (["Incertidumbre por Monte Carlo (N = 5000) sobre E, fy, dimensiones y cargas"]
+          + ([r.supuesto_dependencia_cargas] if r.supuesto_dependencia_cargas else []) if run_montecarlo
           else ["Sin Monte Carlo"])
     out: dict[str, ResultadoMotor] = {}
 

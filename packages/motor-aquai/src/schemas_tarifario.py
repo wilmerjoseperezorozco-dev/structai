@@ -11,7 +11,9 @@ Referencia normativa:
 from __future__ import annotations
 from enum import Enum
 from typing import Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+from .schemas import EntradaSinBooleanos
 
 
 # ─── Enumeraciones ────────────────────────────────────────────────────────────
@@ -42,7 +44,8 @@ class ServicioTarifario(str, Enum):
 
 # ─── Request: cálculo de tarifa ───────────────────────────────────────────────
 
-class TarifaRequest(BaseModel):
+class TarifaRequest(EntradaSinBooleanos):
+    model_config = ConfigDict(allow_inf_nan=False)
     tipo_prestador: TipoPrestador
     clima: str = Field(
         ...,
@@ -72,7 +75,8 @@ class TarifaRequest(BaseModel):
         default=0.25, ge=0, le=0.60,
         description="Fracción de agua no contabilizada (IANC). RAS recomienda ≤25% para sistema nuevo."
     )
-    anio_calculo: int = Field(default=2025, ge=2021, le=2030)
+    anio_calculo: int = Field(default=2025, ge=2021, le=2030, description=(
+        "Año de los pesos en que se declaran los costos. No indexa por inflación ni elige la resolución"))
 
 
 # ─── Response: tarifa calculada ───────────────────────────────────────────────
@@ -107,7 +111,8 @@ class TarifaResponse(BaseModel):
 
 # ─── Request: reporte SUI ─────────────────────────────────────────────────────
 
-class ReporteSUIRequest(BaseModel):
+class ReporteSUIRequest(EntradaSinBooleanos):
+    model_config = ConfigDict(allow_inf_nan=False)
     municipio: str
     departamento: str
     nit_prestador: str          = Field(..., description="NIT del prestador registrado en SUI")

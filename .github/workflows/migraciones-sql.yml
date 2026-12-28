@@ -1,0 +1,24 @@
+name: Pruebas SQL
+
+on:
+  pull_request:
+    paths: ["infra/supabase/**", ".github/workflows/migraciones-sql.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  pagos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # El Postgres que ya trae la imagen del runner: sin servicios ni imágenes extra.
+      - run: sudo systemctl start postgresql
+      - run: sudo -u postgres createuser -s "$USER" && createdb prueba
+      - run: psql -X -q -d prueba -f infra/supabase/pruebas/pagos_wompi.sql
+      # Los roles son del servidor, no de la base: cada prueba los crea si faltan.
+      - run: createdb bitacora && psql -X -q -d bitacora -f infra/supabase/pruebas/bitacora_voz.sql
+      - run: createdb fotos && psql -X -q -d fotos -f infra/supabase/pruebas/bitacora_fotos.sql

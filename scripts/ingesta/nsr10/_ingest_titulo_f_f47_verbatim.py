@@ -29,7 +29,7 @@ final con VERIFICACION REAL de tokens (no solo estimacion por
 caracteres) via _resplit_titulo_f_f47_por_limite_tokens.py -- mismo
 metodo que F.4.6, el unico confiable segun el hallazgo de auditoria
 de F.4.3/F.4.4/F.4.5 (ver memoria privada del usuario,
-project_construdata_limite_tokens_embeddings).
+project_limite_tokens_embeddings).
 
 Fuente: NSR-10-982-1082.pdf (Drive id 1Mr7auE8pwQ3IiQaZmLgVY5-Xdu7psmze),
 pagina F-401 (ultima pagina de ese PDF); y NSR-10-1083-1182.pdf (Drive

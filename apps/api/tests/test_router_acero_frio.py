@@ -100,3 +100,44 @@ def test_arrugamiento_con_la_tabla_de_la_norma(cliente):
     sin = cliente.post("/acero-frio/perfil-c/arrugamiento",
                        json={**base, "posicion": "extremo", "perfil": {**PERFIL, "D_mm": 0.0}})
     assert sin.status_code == 422 and "F.4.3.3-2" in sin.json()["detail"]
+
+
+# ── Salida declarada (#356): el response_model no pierde ni cambia ningún campo ─────────────────────────
+
+from routers import acero_frio as _af  # noqa: E402
+
+_LTB = dict(Lm_mm=3000.0, KyLy_mm=3000.0, KtLt_mm=3000.0, Cb=1.0, aleta_comprimida_arriostrada=False)
+_SALIDA = [
+    ("propiedades", None, PERFIL),
+    ("flexion", _af.SolicitudFlexion, dict(perfil=PERFIL, **_LTB)),
+    ("flexion", _af.SolicitudFlexion, dict(perfil=PERFIL, Lm_mm=1000.0, aleta_comprimida_arriostrada=True)),
+    ("viga", _af.SolicitudViga, dict(perfil=PERFIL, Mu_kNm=4.0, Vu_kN=8.0, **_LTB)),
+    ("viga", _af.SolicitudViga, dict(perfil=PERFIL, Mu_kNm=40.0, Vu_kN=80.0, **_LTB)),
+    ("compresion", _af.SolicitudCompresion, dict(perfil=PERFIL, KxLx_mm=3000.0, KyLy_mm=1500.0, KtLt_mm=1500.0,
+                                                 Lm_mm=1500.0)),
+    ("tension", _af.SolicitudTension, dict(perfil=PERFIL, An_mm2=400.0)),
+    ("flexocompresion", _af.SolicitudFlexocompresion,
+     dict(perfil=PERFIL, Pu_kN=20.0, Mux_kNm=3.0, KxLx_mm=3000.0, KyLy_mm=1500.0, KtLt_mm=1500.0, Cmx=0.85,
+          aleta_comprimida_arriostrada=False, Cb=1.0, Lm_mm=1500.0)),
+    ("flexotension", _af.SolicitudFlexotension,
+     dict(perfil=PERFIL, Tu_kN=20.0, Mux_kNm=3.0, An_mm2=400.0, aleta_comprimida_arriostrada=True, Lm_mm=1000.0)),
+    ("arrugamiento", _af.SolicitudArrugamiento,
+     dict(perfil=PERFIL, Pu_kN=5.0, N_mm=75.0, R_mm=3.0, apoyo="sujeta", carga="una_aleta", posicion="extremo",
+          Mu_kNm=3.0)),
+]
+
+
+@pytest.mark.parametrize("ruta,solicitud,cuerpo", _SALIDA)
+def test_salida_declarada_igual_a_la_del_motor(cliente, ruta, solicitud, cuerpo):
+    import json
+    from fastapi.encoders import jsonable_encoder
+    crudo = (_af.propiedades_perfil_c(_af.PerfilC(**cuerpo)) if solicitud is None
+             else solicitud(**cuerpo).ejecutar())
+    r = cliente.post(f"/acero-frio/perfil-c/{ruta}", json=cuerpo)
+    assert r.status_code == 200, r.text
+    assert r.json() == json.loads(json.dumps(jsonable_encoder(crudo)))
+
+
+def test_salud_declarada(cliente):
+    j = cliente.get("/acero-frio/salud").json()
+    assert set(j) == {"estado", "motor", "estados_limite"} and len(j["estados_limite"]) == 8

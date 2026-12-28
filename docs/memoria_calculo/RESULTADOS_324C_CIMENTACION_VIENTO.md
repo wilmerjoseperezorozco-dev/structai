@@ -1,5 +1,7 @@
 # Resultados #324-C: cimentación de los edificios que se redimensionan por viento
 
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 - **Prerregistro:** [`PRERREGISTRO_324C_CIMENTACION_VIENTO.md`](PRERREGISTRO_324C_CIMENTACION_VIENTO.md), publicado en #324 antes de correr.
 - **Corrida:** 22 diseños × 3 estratos de q_adm, 0 errores, 0 zapatas sin solución, 28 s.
 
@@ -52,3 +54,7 @@
 - **Con 200 kPa, la zapata rectangular resuelve los 5 edificios que no cabían.** La razón cimentación / superestructura pasa de 16,8 % a 18,6 %.
 
 Ver `RESULTADOS_333_H5_H6.md`.
+
+## Nota del 2026-12-02 (#334)
+
+Con la búsqueda extendida, 1729 se resuelve con columna (700/550/600) y no con viga. Los "resueltos solo con viga" quedan en 2 (1290 y 1762). H3 era exploratoria con n = 3; con n = 2 no se puede leer nada. Ver [`RESULTADOS_334_BUSQUEDA_EXTENDIDA.md`](RESULTADOS_334_BUSQUEDA_EXTENDIDA.md).

@@ -28,6 +28,13 @@ def test_peso_barra_se_deriva_de_geometria():
     assert peso_barra_kg_m("4") == pytest.approx(0.994, abs=0.01)
 
 
+def test_barras_9_a_18_con_diametros_de_la_tabla_c_3_5_3_2():
+    """#460 F3: #9–#18 con el diámetro de la NSR-10 Tabla C.3.5.3-2; #9: π/4·0,0287²·7850 ≈ 5,078 kg/m."""
+    assert {k: DIAMETRO_BARRA_M[k] for k in ("9", "10", "11", "14", "18")} == {
+        "9": 0.0287, "10": 0.0323, "11": 0.0358, "14": 0.0430, "18": 0.0573}
+    assert peso_barra_kg_m("9") == pytest.approx(5.078, abs=0.001)
+
+
 def test_diametro_no_reconocido_falla_explicito():
     with pytest.raises(ValueError):
         peso_barra_kg_m("99")
@@ -56,12 +63,32 @@ def test_volumen_escala_linealmente_con_longitud():
     c2 = calcular_cantidades(geo_larga)
     assert c2.volumen_concreto_m3 == pytest.approx(c1.volumen_concreto_m3 * 2, rel=1e-6)
 
+    geometria_desbordada = GeometriaElementoConcreto(
+        tipo=TipoElementoConcreto.COLUMNA, base_m=1e308, altura_m=1e308,
+        longitud_m=1.0, recubrimiento_m=0.04,
+    )
+    with pytest.raises(ValueError, match="volumen_concreto_m3 calculado debe ser finito"):
+        calcular_cantidades(geometria_desbordada)
+
 
 def test_dimensiones_no_positivas_fallan():
     with pytest.raises(ValueError):
         GeometriaElementoConcreto(tipo=TipoElementoConcreto.COLUMNA, base_m=0, altura_m=0.3, longitud_m=1.0)
     with pytest.raises(ValueError):
         GeometriaElementoConcreto(tipo=TipoElementoConcreto.VIGA, base_m=0.3, altura_m=0.3, longitud_m=-1.0)
+
+    for campo in ("base_m", "altura_m", "longitud_m", "recubrimiento_m"):
+        for valor in (math.nan, math.inf, -math.inf):
+            dimensiones = {
+                "tipo": TipoElementoConcreto.COLUMNA,
+                "base_m": 0.30,
+                "altura_m": 0.30,
+                "longitud_m": 3.0,
+                "recubrimiento_m": 0.04,
+            }
+            dimensiones[campo] = valor
+            with pytest.raises(ValueError, match="finito"):
+                GeometriaElementoConcreto(**dimensiones)
 
 
 def test_recubrimiento_excesivo_falla():
@@ -100,6 +127,18 @@ def test_estribos_mas_espaciamiento_da_menos_estribos():
     c2 = calcular_cantidades(holgado)
     assert c1.numero_estribos > c2.numero_estribos
     assert c1.peso_acero_estribos_kg > c2.peso_acero_estribos_kg
+
+    for campo in ("espaciamiento_m", "gancho_desarrollo_m", "longitud_ganchos_m"):
+        for valor in (math.nan, math.inf, -math.inf):
+            dimensiones = {
+                "diametro_pulg": "3",
+                "espaciamiento_m": 0.15,
+                "gancho_desarrollo_m": 0.10,
+                "longitud_ganchos_m": 0.0,
+            }
+            dimensiones[campo] = valor
+            with pytest.raises(ValueError, match="finito"):
+                Estribos(**dimensiones)
 
 
 def test_formaleta_columna_cuatro_caras():
