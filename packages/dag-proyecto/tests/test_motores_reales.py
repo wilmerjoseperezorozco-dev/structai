@@ -80,3 +80,36 @@ def test_parametro_ausente_falla_citando_la_clave():
 
 def test_los_parametros_declarados_cubren_el_proyecto():
     assert set(PARAMETROS_REQUERIDOS) <= set(PROYECTO)
+
+
+def test_la_zapata_recibe_el_peso_de_vigas_y_columnas(corrida):
+    """Equilibrio a mano: las reacciones D suman (D + viga)·luz por piso + las columnas; y la zapata avisa que no lleva sismo."""
+    _o, a = corrida
+    s, p = a["orquestador"].resultado["valor"], PROYECTO
+    r = a["analisis"].resultado["valor"]["casos"]["D"]["reacciones"]
+    gamma = 2400 * 9.8 / 1000                              # B.3.2: concreto reforzado, 2400 kg/m³
+    c, w_viga = s["c_mm"] / 1000, gamma * s["b_mm"] * s["h_mm"] / 1e6
+    luz, nx, n = sum(p["luces_m"]), len(p["luces_m"]) + 1, len(p["alturas_piso_m"])
+    esperado = (p["carga_muerta_kn_m"] + w_viga) * luz * n + gamma * c * c * sum(p["alturas_piso_m"]) * nx
+    assert sum(x[1] for x in r.values()) == pytest.approx(esperado, rel=1e-6)
+    assert any("no la use como zapata definitiva" in x.lower() for x in a["zapata"].resultado["advertencias"])
+
+
+def test_la_version_del_nodo_es_la_huella_de_su_codigo(monkeypatch, tmp_path):
+    """Un motor corregido no puede seguir sirviendo el artefacto guardado con el código viejo."""
+    from dag_proyecto import motores as m
+    antes = m.version_nodo("zapata")
+    assert antes != m.version_nodo("analisis") and len(antes) == 24
+    raiz = tmp_path / "packages"
+    for sub in (*m._FUENTES["zapata"], "contrato-motor/contrato_motor"):
+        (raiz / sub).mkdir(parents=True)
+    f = raiz / "motor-concreto" / "src" / "zapata.py"
+    f.write_text("K = 1\n", encoding="utf-8")
+    monkeypatch.setattr(m, "_PAQUETES", raiz)
+    m.version_nodo.cache_clear()
+    v1 = m.version_nodo("zapata")
+    f.write_text("K = 2\n", encoding="utf-8")
+    m.version_nodo.cache_clear()
+    v2 = m.version_nodo("zapata")
+    m.version_nodo.cache_clear()
+    assert v1 != v2
