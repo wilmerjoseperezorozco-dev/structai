@@ -27,7 +27,7 @@ def _errores(reg):
 
 def test_informe_sin_declarar_falla_y_con_motivo_pasa(registro):
     assert any(INFORME in e for e in _errores(registro))
-    registro["fuentes_sin_hipotesis"] = {INFORME: MOTIVO}
+    registro["fuentes_sin_hipotesis"][INFORME] = MOTIVO
     assert _errores(registro) == []
     assert f"| {INFORME} | {MOTIVO} |" in rh.markdown(registro)
 
@@ -51,6 +51,6 @@ def test_exclusion_de_un_informe_ya_registrado_falla(registro):
 
 
 def test_veredicto_que_concluye_exige_efecto(registro):
-    registro["fuentes_sin_hipotesis"] = {INFORME: MOTIVO}
+    registro["fuentes_sin_hipotesis"][INFORME] = MOTIVO
     next(h for h in registro["hipotesis"] if h["veredicto"] == "CONFIRMADA")["efecto"] = " "
     assert any("sin 'efecto'" in e for e in _errores(registro))
