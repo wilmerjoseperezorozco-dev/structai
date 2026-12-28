@@ -13,6 +13,8 @@ de la NSR-10:
 - Jc no está en el texto de la NSR-10; se calcula por segmentos de la sección crítica, igual que el comentario
   ACI R11.11.7.2.
 
+- Flecha con espesor bajo la tabla: C.9.5.3.4, por franjas del pórtico equivalente (`flecha_placa_plana.py`, #713).
+
 Alcance v1: placa plana sin vigas, sin viga de borde y sin ábacos. Un optimizador propone; el ingeniero firma.
 """
 from __future__ import annotations
@@ -22,6 +24,7 @@ from typing import Annotated, Dict, List, Literal, Optional, Tuple
 
 from pydantic import ConfigDict, Field
 
+from . import flecha_placa_plana as fp
 from . import schemas_salida as sal
 from .losa_maciza import (GAMMA_CONCRETO_KN_M3, PHI_CORTANTE, _diseno_seccion, _Entrada, cuantia_retraccion)
 from .viga import DIAMETRO_MM
@@ -84,6 +87,9 @@ class SolicitudLosaDosDirecciones(_Entrada):
     nucleo_columna_mm: float = Field(
         60, ge=30, le=150, allow_inf_nan=False,
         description="Cara de la columna al centro de sus barras longitudinales; define la región de C.13.3.8.5")
+    deflexiones: Optional[fp.DatosDeflexion] = Field(
+        None, description="Datos para calcular la flecha (C.9.5.3.4). Sin ellos, con un espesor bajo la tabla C.9.5(c) la flecha queda "
+                          "pendiente y la losa no sale factible")
 
 
 def _interp_fy(fy: float, valores: Tuple[float, float, float]) -> float:
@@ -388,6 +394,45 @@ def _no_calcula(motivo: str, h: float, h_tabla: float, d_kn: float, l_kn: float,
         supuestos=supuestos, advertencias=avisos + [motivo], en_borde_dominio=True)
 
 
+_SUPUESTOS_FLECHA = [
+    "Flecha: pórtico equivalente con columna equivalente (C.13.7) y franjas; en el centro del panel se suman la franja de columna de una dirección "
+    "y la central de la otra. Aproximación usual, no un análisis fisurado de placa; no cuenta el alivio de los vanos vecinos.",
+    "Flecha: viva en el panel estudiado y en los alternos; Ie = promedio de centro y apoyos interiores (C.9.5.2.4); ρ′ = 0. Se compara con la "
+    "luz menor del panel (criterio propio, del lado seguro).",
+    "Flecha: columnas con el mismo concreto de la losa, sin fisurar y empotradas en el extremo lejano.",
+]
+
+
+def _flecha(s: SolicitudLosaDosDirecciones, h: float, d_kn: float, l_kn: float,
+            armado: Dict[Tuple[str, int, str, str], Tuple[float, float, float]]) -> Optional[sal.DeflexionPlacaPlana]:
+    """C.9.5.3.4 con el armado colocado; None si a alguna franja con ancho le falta armado."""
+    ec = 4700 * math.sqrt(s.fc_mpa)
+    n_col = 2 if s.deflexiones.columnas_siguen_arriba else 1
+
+    def porticos(direc, luces, trans, c1, c2):
+        n, nt, out = len(luces), len(trans), []
+        for j in range(nt + 1):
+            lados = [trans[j - 1] if j else None, trans[j] if j < nt else None]
+            l2 = sum(v / 2 if v is not None else c2 / 2000 for v in lados)
+
+            def icr(ubic):
+                return fp.inercia_fisurada_franjas([armado[(direc, j, ubic, f)] for f in ("columna", "central")], h, ec)
+            kec = fp.rigidez_columna_equivalente(ec, ec, h, c1, c2, lados, s.deflexiones.altura_entrepiso_m, n_col)
+            ext, inte, pos = (FRACCION_COLUMNA[k] for k in ("negativo_exterior", "negativo_interior", "positivo"))
+            out.append(fp.Portico(
+                luces=tuple(luces), l2=l2, anchos_columna=tuple(_anchos_franja(l1, lados, c2 / 1000)[0] for l1 in luces),
+                ldf_columna=tuple(((ext if i in (0, n - 1) else inte) + inte) / 4 + pos / 2 for i in range(n)),
+                icr_pos=tuple(icr(f"vano {i + 1}") for i in range(n)), icr_neg=tuple(icr(f"apoyo {k + 1}") for k in range(n + 1)),
+                kec=(kec,) * (n + 1)))
+        return out
+    try:
+        px = porticos("X", s.luces_x_m, s.luces_y_m, s.columna_c1_mm, s.columna_c2_mm)
+        py = porticos("Y", s.luces_y_m, s.luces_x_m, s.columna_c2_mm, s.columna_c1_mm)
+    except KeyError:
+        return None
+    return fp.deflexion_placa(s.deflexiones, px, py, h, s.fc_mpa, d_kn, l_kn)
+
+
 def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDosDirecciones:
     lx, ly = s.luces_x_m, s.luces_y_m
     nx, ny = len(lx), len(ly)
@@ -410,7 +455,7 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
         "el momento de C.13-7 puede ir en cualquier sentido y se toma con |c|. |Mux| y |Muy| se combinan a la vez "
         "en el vértice crítico de bo (tablero en damero, C.13.7.6.2; combinación sísmica 100 % + 30 %).",
         "Jc calculado por segmentos de la sección crítica (comentario ACI R11.11.7.2; la NSR-10 no lo da).",
-        "Pendientes en v1: cortante en una dirección, deflexiones (C.9.5.3.4), ábacos, pernos con cabeza. "
+        "Pendientes en v1: cortante en una dirección, ábacos, pernos con cabeza. "
         "Las aberturas van en /concreto/losa-abertura (regla rápida) o /concreto/losa-placa (análisis).",
     ]
     if s.refuerzo_punzonamiento == "estribos":
@@ -433,7 +478,7 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
         deflexion = "pendiente"
         avisos.append(f"El espesor dado ({s.espesor_mm:.0f} mm) es menor que el mínimo de la tabla C.9.5(c) "
                       f"({h_tabla:.0f} mm): solo se admite si las deflexiones calculadas cumplen la tabla C.9.5(b) "
-                      "(C.9.5.3.4), que este motor no calcula todavía.")
+                      "(C.9.5.3.4)." + ("" if s.deflexiones else " Dé los datos de `deflexiones` para calcularlas."))
     d_kn = GAMMA_CONCRETO_KN_M3 * h / 1000 + s.carga_muerta_adicional_kn_m2
     l_kn = s.carga_viva_kn_m2
     if 1.4 * d_kn >= 1.2 * d_kn + 1.6 * l_kn:
@@ -455,6 +500,7 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
     db_ext_max = 0.0                         # mayor barra de la capa exterior (L-02) y de cada capa (L-01)
     db_int_max = 0.0
     positivo_col: Dict[Tuple[str, int, int], Tuple[Optional[str], Optional[float]]] = {}  # (dir., eje, vano) → barra, s
+    armado: Dict[Tuple[str, int, str, str], Tuple[float, float, float]] = {}   # (dir., eje, ubicación, franja) → ancho m, As/m, d
     orden = (("X", lx, ly, c1_m, c2_m), ("Y", ly, lx, c2_m, c1_m))
     if capa_ext == "Y":
         orden = orden[::-1]                  # la capa exterior se diseña primero: su barra fija el d de la interior
@@ -492,6 +538,8 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
                             db_ext_max = max(db_ext_max, DIAMETRO_MM[b])
                     if mot:
                         motivos.append(f"Pórtico {direc}{j + 1}, {ubic}, franja {franja}: {mot}")
+                    if as_prov is not None and dd is not None:
+                        armado[(direc, j, ubic.split(",")[0].split(" (")[0], franja)] = (ancho, as_prov, dd)
                     if clave == "positivo" and idx_f == 0:
                         positivo_col[(direc, j, caras[0][3])] = (None, None) if mot else (b, sep)
                     secciones.append(sal.SeccionFranjaDDM(
@@ -617,14 +665,32 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
                 relacion_capacidad=phi_v / peor[0], cumple=cumple, refuerzo=refuerzo, integridad=integridad))
 
     factible_resistencia = not motivos
+    flecha = None
+    if s.deflexiones is not None:
+        flecha = _flecha(s, h, d_kn, l_kn, armado)
+        if flecha is None:
+            avisos.append("La flecha no se calculó: alguna franja se quedó sin armado que cumpla.")
+        else:
+            supuestos += _SUPUESTOS_FLECHA
+            if deflexion == "pendiente":
+                deflexion = "cumple_calculada" if flecha.cumple else "no_cumple_calculada"
+            elif not flecha.cumple:
+                avisos.append("El espesor cumple la tabla C.9.5(c), que basta para la norma, pero la flecha calculada pasa del límite de la "
+                              f"tabla C.9.5(b) en el panel ({flecha.panel_critico_x}, {flecha.panel_critico_y}): revísela si hay acabados delicados.")
+            if flecha.cumple and not flecha.cumple_con_fisuracion_temprana:
+                avisos.append("La flecha cumple con la fisuración de la NSR-10, pero no si la losa se fisura antes, con 2/3 del momento de fisuración "
+                              "(criterio de ACI 318-19). La carga de los puntales y la retracción suelen fisurarla en obra: considere más espesor.")
     if deflexion == "pendiente":                                # #713: no hay factible global con deflexión pendiente
-        motivos.append("Deflexión pendiente: espesor bajo la tabla C.9.5(c) y el motor no calcula C.9.5.3.4 todavía.")
+        motivos.append("Deflexión pendiente: espesor bajo la tabla C.9.5(c); dé los datos de `deflexiones` para calcular C.9.5.3.4."
+                       if s.deflexiones is None else "Deflexión pendiente: sin armado completo no se puede calcular C.9.5.3.4.")
+    elif deflexion == "no_cumple_calculada":
+        motivos.append(f"Deflexión: no cumple la tabla C.9.5(b) en el panel ({flecha.panel_critico_x}, {flecha.panel_critico_y}).")
     factible = not motivos
     return sal.ResultadoLosaDosDirecciones(
         valor=sal.ValorLosaDosDirecciones(
             espesor_mm=h, espesor_minimo_tabla_mm=h_tabla, carga_muerta_kn_m2=d_kn, carga_viva_kn_m2=l_kn,
             wu_kn_m2=wu, metodo="diseño directo C.13.6", factible=factible,
-            factible_resistencia=factible_resistencia, estado_deflexion=deflexion,
+            factible_resistencia=factible_resistencia, estado_deflexion=deflexion, deflexiones=flecha,
             motivo_no_factible=None if factible else " | ".join(motivos[:5]) + (
                 f" | y {len(motivos) - 5} más" if len(motivos) > 5 else ""),
             direccion_capa_exterior=capa_ext, porticos=porticos, punzonamiento=punz),
