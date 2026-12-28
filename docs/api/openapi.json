@@ -4678,6 +4678,26 @@
     "title": "CargaPuntual",
     "type": "object"
    },
+   "CargaViga": {
+    "additionalProperties": false,
+    "properties": {
+     "carga_mayorada_kn_m": {
+      "description": "Uniforme equivalente que este panel pone sobre la viga (C.13.9.10)",
+      "title": "Carga Mayorada Kn M",
+      "type": "number"
+     },
+     "viga": {
+      "title": "Viga",
+      "type": "string"
+     }
+    },
+    "required": [
+     "viga",
+     "carga_mayorada_kn_m"
+    ],
+    "title": "CargaViga",
+    "type": "object"
+   },
    "CargasApoyosOut": {
     "additionalProperties": false,
     "properties": {
@@ -6067,6 +6087,41 @@
     "title": "CoeficienteTipologia",
     "type": "object"
    },
+   "ColumnaE": {
+    "additionalProperties": false,
+    "properties": {
+     "expuesto": {
+      "description": "Superficie a la intemperie o en contacto con el suelo",
+      "title": "Expuesto",
+      "type": "boolean"
+     },
+     "lado_1_mm": {
+      "maximum": 3000.0,
+      "minimum": 200.0,
+      "title": "Lado 1 Mm",
+      "type": "number"
+     },
+     "lado_2_mm": {
+      "maximum": 3000.0,
+      "minimum": 200.0,
+      "title": "Lado 2 Mm",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "columna",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "expuesto",
+     "tipo",
+     "lado_1_mm",
+     "lado_2_mm"
+    ],
+    "title": "ColumnaE",
+    "type": "object"
+   },
    "CombinacionBiaxial": {
     "additionalProperties": false,
     "properties": {
@@ -6634,6 +6689,51 @@
      "puntos_tramo_virgen"
     ],
     "title": "CompresibilidadConsolidacion",
+    "type": "object"
+   },
+   "Comprobacion": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "limite": {
+      "title": "Limite",
+      "type": "number"
+     },
+     "nombre": {
+      "title": "Nombre",
+      "type": "string"
+     },
+     "norma": {
+      "title": "Norma",
+      "type": "string"
+     },
+     "sentido": {
+      "description": "«min»: el valor debe ser al menos el límite; «max»: a lo sumo el límite",
+      "title": "Sentido",
+      "type": "string"
+     },
+     "unidad": {
+      "title": "Unidad",
+      "type": "string"
+     },
+     "valor": {
+      "title": "Valor",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nombre",
+     "valor",
+     "limite",
+     "unidad",
+     "sentido",
+     "cumple",
+     "norma"
+    ],
+    "title": "Comprobacion",
     "type": "object"
    },
    "ConcretoRequest": {
@@ -7290,6 +7390,53 @@
      "cumple"
     ],
     "title": "CortanteLosa",
+    "type": "object"
+   },
+   "CortanteNervio": {
+    "additionalProperties": false,
+    "properties": {
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "cumple_sin_estribos": {
+      "title": "Cumple Sin Estribos",
+      "type": "boolean"
+     },
+     "estribo_3_dos_ramas_cada_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Separación si hacen falta estribos #3; nulo si no",
+      "title": "Estribo 3 Dos Ramas Cada Mm"
+     },
+     "phi_vc_kn": {
+      "title": "Phi Vc Kn",
+      "type": "number"
+     },
+     "ubicacion": {
+      "title": "Ubicacion",
+      "type": "string"
+     },
+     "vu_kn": {
+      "description": "Por nervio, a la distancia d de la cara del apoyo (C.11.1.3)",
+      "title": "Vu Kn",
+      "type": "number"
+     }
+    },
+    "required": [
+     "ubicacion",
+     "vu_kn",
+     "phi_vc_kn",
+     "cumple_sin_estribos",
+     "cumple"
+    ],
+    "title": "CortanteNervio",
     "type": "object"
    },
    "CorteArmadura": {
@@ -14477,6 +14624,68 @@
     "title": "FormaPago",
     "type": "object"
    },
+   "FranjaMaciza": {
+    "additionalProperties": false,
+    "properties": {
+     "as_provista_mm2_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Provista Mm2 M"
+     },
+     "barra": {
+      "title": "Barra",
+      "type": "string"
+     },
+     "d_mm": {
+      "title": "D Mm",
+      "type": "number"
+     },
+     "mu_kn_m_por_m": {
+      "title": "Mu Kn M Por M",
+      "type": "number"
+     },
+     "phi_mn_kn_m_por_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phi Mn Kn M Por M"
+     },
+     "separacion_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Separacion Mm"
+     },
+     "ubicacion": {
+      "title": "Ubicacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ubicacion",
+     "mu_kn_m_por_m",
+     "barra",
+     "d_mm"
+    ],
+    "title": "FranjaMaciza",
+    "type": "object"
+   },
    "FriccionBanda": {
     "additionalProperties": false,
     "properties": {
@@ -16513,6 +16722,118 @@
     "title": "LagunaMaduracion",
     "type": "object"
    },
+   "Lamina": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_mm": {
+      "maximum": 120.0,
+      "minimum": 20.0,
+      "title": "Altura Mm",
+      "type": "number"
+     },
+     "ancho_medio_valle_mm": {
+      "description": "Ancho medio del concreto dentro del valle",
+      "maximum": 400.0,
+      "minimum": 30.0,
+      "title": "Ancho Medio Valle Mm",
+      "type": "number"
+     },
+     "area_aleta_inferior_mm2_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 4000.0,
+      "title": "Area Aleta Inferior Mm2 M",
+      "type": "number"
+     },
+     "area_almas_mm2_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 4000.0,
+      "title": "Area Almas Mm2 M",
+      "type": "number"
+     },
+     "as_mm2_m": {
+      "exclusiveMinimum": 100.0,
+      "maximum": 4000.0,
+      "title": "As Mm2 M",
+      "type": "number"
+     },
+     "centroide_mm": {
+      "description": "Desde el fondo de la lámina",
+      "exclusiveMinimum": 0.0,
+      "maximum": 120.0,
+      "title": "Centroide Mm",
+      "type": "number"
+     },
+     "espesor_base_mm": {
+      "description": "Acero sin galvanizado (F.4.7.2)",
+      "maximum": 2.0,
+      "minimum": 0.71,
+      "title": "Espesor Base Mm",
+      "type": "number"
+     },
+     "fuente": {
+      "description": "Catálogo o ensayo de donde salen las propiedades",
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Fuente",
+      "type": "string"
+     },
+     "fy_mpa": {
+      "maximum": 550.0,
+      "minimum": 230.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "inercia_mm4_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000000.0,
+      "title": "Inercia Mm4 M",
+      "type": "number"
+     },
+     "paso_mm": {
+      "description": "Distancia entre valles",
+      "maximum": 500.0,
+      "minimum": 80.0,
+      "title": "Paso Mm",
+      "type": "number"
+     },
+     "peso_kn_m2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.5,
+      "title": "Peso Kn M2",
+      "type": "number"
+     },
+     "s_negativo_mm3_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 200000.0,
+      "title": "S Negativo Mm3 M",
+      "type": "number"
+     },
+     "s_positivo_mm3_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 200000.0,
+      "title": "S Positivo Mm3 M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "altura_mm",
+     "paso_mm",
+     "ancho_medio_valle_mm",
+     "espesor_base_mm",
+     "fy_mpa",
+     "peso_kn_m2",
+     "as_mm2_m",
+     "centroide_mm",
+     "inercia_mm4_m",
+     "s_positivo_mm3_m",
+     "s_negativo_mm3_m",
+     "area_almas_mm2_m",
+     "area_aleta_inferior_mm2_m",
+     "fuente"
+    ],
+    "title": "Lamina",
+    "type": "object"
+   },
    "LecturaTiempo": {
     "additionalProperties": false,
     "properties": {
@@ -16939,6 +17260,34 @@
     "title": "LosaAligerada",
     "type": "object"
    },
+   "LosaColaboranteE": {
+    "additionalProperties": false,
+    "properties": {
+     "concreto_sobre_cresta_mm": {
+      "maximum": 300.0,
+      "minimum": 30.0,
+      "title": "Concreto Sobre Cresta Mm",
+      "type": "number"
+     },
+     "expuesto": {
+      "description": "Superficie a la intemperie o en contacto con el suelo",
+      "title": "Expuesto",
+      "type": "boolean"
+     },
+     "tipo": {
+      "const": "losa_colaborante",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "expuesto",
+     "tipo",
+     "concreto_sobre_cresta_mm"
+    ],
+    "title": "LosaColaboranteE",
+    "type": "object"
+   },
    "LosaDeclarada": {
     "additionalProperties": false,
     "properties": {
@@ -16989,6 +17338,34 @@
      "espesor_mm"
     ],
     "title": "LosaMaciza",
+    "type": "object"
+   },
+   "LosaMacizaE": {
+    "additionalProperties": false,
+    "properties": {
+     "espesor_mm": {
+      "maximum": 1000.0,
+      "minimum": 50.0,
+      "title": "Espesor Mm",
+      "type": "number"
+     },
+     "expuesto": {
+      "description": "Superficie a la intemperie o en contacto con el suelo",
+      "title": "Expuesto",
+      "type": "boolean"
+     },
+     "tipo": {
+      "const": "losa_maciza",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "expuesto",
+     "tipo",
+     "espesor_mm"
+    ],
+    "title": "LosaMacizaE",
     "type": "object"
    },
    "LosaMedida": {
@@ -17148,6 +17525,41 @@
      "motivo"
     ],
     "title": "LosaMedida",
+    "type": "object"
+   },
+   "LosaNervadaE": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_total_mm": {
+      "maximum": 1000.0,
+      "minimum": 100.0,
+      "title": "Altura Total Mm",
+      "type": "number"
+     },
+     "expuesto": {
+      "description": "Superficie a la intemperie o en contacto con el suelo",
+      "title": "Expuesto",
+      "type": "boolean"
+     },
+     "loseta_superior_mm": {
+      "maximum": 300.0,
+      "minimum": 30.0,
+      "title": "Loseta Superior Mm",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "losa_nervada",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "expuesto",
+     "tipo",
+     "altura_total_mm",
+     "loseta_superior_mm"
+    ],
+    "title": "LosaNervadaE",
     "type": "object"
    },
    "ManningRequest": {
@@ -18257,6 +18669,34 @@
      "rigidez_directa_knm"
     ],
     "title": "MomentosElemento",
+    "type": "object"
+   },
+   "MuroE": {
+    "additionalProperties": false,
+    "properties": {
+     "espesor_mm": {
+      "maximum": 1000.0,
+      "minimum": 80.0,
+      "title": "Espesor Mm",
+      "type": "number"
+     },
+     "expuesto": {
+      "description": "Superficie a la intemperie o en contacto con el suelo",
+      "title": "Expuesto",
+      "type": "boolean"
+     },
+     "tipo": {
+      "const": "muro",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "expuesto",
+     "tipo",
+     "espesor_mm"
+    ],
+    "title": "MuroE",
     "type": "object"
    },
    "MuroIn": {
@@ -24635,6 +25075,54 @@
     "title": "RefuerzoLongitudinalRequest",
     "type": "object"
    },
+   "RefuerzoLoseta": {
+    "additionalProperties": false,
+    "properties": {
+     "as_requerida_mm2_m": {
+      "title": "As Requerida Mm2 M",
+      "type": "number"
+     },
+     "gobierna": {
+      "title": "Gobierna",
+      "type": "string"
+     },
+     "malla_as_mm2_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Malla As Mm2 M"
+     },
+     "malla_diametro_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Malla cuadrada de alambres cada 150 mm; nulo si ninguna alcanza",
+      "title": "Malla Diametro Mm"
+     },
+     "mu_kn_m_por_m": {
+      "description": "Flexión de la loseta entre nervios, wu·c²/12",
+      "title": "Mu Kn M Por M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "mu_kn_m_por_m",
+     "as_requerida_mm2_m",
+     "gobierna"
+    ],
+    "title": "RefuerzoLoseta",
+    "type": "object"
+   },
    "RefuerzoMuro": {
     "additionalProperties": false,
     "properties": {
@@ -24703,6 +25191,114 @@
      "cumple"
     ],
     "title": "RefuerzoMuro",
+    "type": "object"
+   },
+   "RefuerzoNervio": {
+    "additionalProperties": false,
+    "properties": {
+     "as_minima_mm2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Minima Mm2"
+     },
+     "as_provista_mm2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Provista Mm2"
+     },
+     "as_requerida_mm2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Requerida Mm2"
+     },
+     "barra": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Barra"
+     },
+     "d_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "D Mm"
+     },
+     "motivo_no_factible": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motivo No Factible"
+     },
+     "mu_kn_m": {
+      "description": "Por nervio",
+      "title": "Mu Kn M",
+      "type": "number"
+     },
+     "n_barras": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "N Barras"
+     },
+     "phi_mn_kn_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phi Mn Kn M"
+     },
+     "ubicacion": {
+      "title": "Ubicacion",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ubicacion",
+     "mu_kn_m"
+    ],
+    "title": "RefuerzoNervio",
     "type": "object"
    },
    "RefuerzoNudos": {
@@ -28821,6 +29417,58 @@
     "title": "ResultadoElementosCurva",
     "type": "object"
    },
+   "ResultadoEmbebidos": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorEmbebidos"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoEmbebidos",
+    "type": "object"
+   },
    "ResultadoEnergia": {
     "additionalProperties": false,
     "properties": {
@@ -30563,6 +31211,58 @@
     "title": "ResultadoLagunas",
     "type": "object"
    },
+   "ResultadoLosaColaborante": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorLosaColaborante"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoLosaColaborante",
+    "type": "object"
+   },
    "ResultadoLosaDosDirecciones": {
     "properties": {
      "advertencias": {
@@ -30613,6 +31313,110 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoLosaDosDirecciones",
+    "type": "object"
+   },
+   "ResultadoLosaNervada": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorLosaNervada"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoLosaNervada",
+    "type": "object"
+   },
+   "ResultadoLosaSobreVigas": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorLosaSobreVigas"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoLosaSobreVigas",
     "type": "object"
    },
    "ResultadoLosaUnaDireccion": {
@@ -35058,6 +35862,43 @@
     "title": "ResumenZonasResponse",
     "type": "object"
    },
+   "RevisionTuberia": {
+    "additionalProperties": false,
+    "properties": {
+     "comprobaciones": {
+      "items": {
+       "$ref": "#/components/schemas/Comprobacion"
+      },
+      "title": "Comprobaciones",
+      "type": "array"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "diametro_exterior_mm": {
+      "title": "Diametro Exterior Mm",
+      "type": "number"
+     },
+     "recomendacion": {
+      "title": "Recomendacion",
+      "type": "string"
+     },
+     "uso": {
+      "title": "Uso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "uso",
+     "diametro_exterior_mm",
+     "comprobaciones",
+     "cumple",
+     "recomendacion"
+    ],
+    "title": "RevisionTuberia",
+    "type": "object"
+   },
    "RiesgoResponse": {
     "properties": {
      "factors": {
@@ -35155,6 +35996,35 @@
      "xi_web"
     ],
     "title": "RigidecesDistorsionalFlexion",
+    "type": "object"
+   },
+   "Riostras": {
+    "additionalProperties": false,
+    "properties": {
+     "cantidad_por_vano": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Cantidad Por Vano",
+      "type": "array"
+     },
+     "carga_mayorada_sobre_apoyo_kn": {
+      "description": "Carga aferente sobre la viga donde llega la riostra: el doble de la carga total de un nervio típico (C.8.13.3.3), en el vano mayor",
+      "title": "Carga Mayorada Sobre Apoyo Kn",
+      "type": "number"
+     },
+     "separacion_libre_maxima_mm": {
+      "description": "C.8.13.3.1: 10 veces el espesor total, sin pasar de 4 m",
+      "title": "Separacion Libre Maxima Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "separacion_libre_maxima_mm",
+     "cantidad_por_vano",
+     "carga_mayorada_sobre_apoyo_kn"
+    ],
+    "title": "Riostras",
     "type": "object"
    },
    "RociadorOut": {
@@ -36071,6 +36941,96 @@
      "as_minima_mm2_m"
     ],
     "title": "SeccionLosa",
+    "type": "object"
+   },
+   "SeccionMaciza": {
+    "additionalProperties": false,
+    "properties": {
+     "espesor_mm": {
+      "maximum": 500.0,
+      "minimum": 80.0,
+      "title": "Espesor Mm",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "maciza",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "espesor_mm"
+    ],
+    "title": "SeccionMaciza",
+    "type": "object"
+   },
+   "SeccionReticular": {
+    "additionalProperties": false,
+    "properties": {
+     "aligeramiento": {
+      "enum": [
+       "removible_o_liviano",
+       "arcilla_o_concreto"
+      ],
+      "title": "Aligeramiento",
+      "type": "string"
+     },
+     "aligerante_kn_m2": {
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Aligerante Kn M2",
+      "type": "number"
+     },
+     "altura_total_mm": {
+      "maximum": 1000.0,
+      "minimum": 120.0,
+      "title": "Altura Total Mm",
+      "type": "number"
+     },
+     "ancho_nervio_mm": {
+      "maximum": 500.0,
+      "minimum": 60.0,
+      "title": "Ancho Nervio Mm",
+      "type": "number"
+     },
+     "loseta_inferior_mm": {
+      "default": 0.0,
+      "description": "Solo peso",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Loseta Inferior Mm",
+      "type": "number"
+     },
+     "loseta_superior_mm": {
+      "maximum": 200.0,
+      "minimum": 30.0,
+      "title": "Loseta Superior Mm",
+      "type": "number"
+     },
+     "separacion_nervios_mm": {
+      "description": "Entre ejes, igual en las dos direcciones",
+      "maximum": 2000.0,
+      "minimum": 200.0,
+      "title": "Separacion Nervios Mm",
+      "type": "number"
+     },
+     "tipo": {
+      "const": "reticular",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tipo",
+     "altura_total_mm",
+     "loseta_superior_mm",
+     "ancho_nervio_mm",
+     "separacion_nervios_mm",
+     "aligeramiento",
+     "aligerante_kn_m2"
+    ],
+    "title": "SeccionReticular",
     "type": "object"
    },
    "SecuenciaOut": {
@@ -40641,6 +41601,60 @@
     "title": "SolicitudElastoplastico",
     "type": "object"
    },
+   "SolicitudEmbebidos": {
+    "additionalProperties": false,
+    "properties": {
+     "elemento": {
+      "discriminator": {
+       "mapping": {
+        "columna": "#/components/schemas/ColumnaE",
+        "losa_colaborante": "#/components/schemas/LosaColaboranteE",
+        "losa_maciza": "#/components/schemas/LosaMacizaE",
+        "losa_nervada": "#/components/schemas/LosaNervadaE",
+        "muro": "#/components/schemas/MuroE",
+        "viga": "#/components/schemas/VigaE"
+       },
+       "propertyName": "tipo"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/LosaMacizaE"
+       },
+       {
+        "$ref": "#/components/schemas/LosaNervadaE"
+       },
+       {
+        "$ref": "#/components/schemas/LosaColaboranteE"
+       },
+       {
+        "$ref": "#/components/schemas/MuroE"
+       },
+       {
+        "$ref": "#/components/schemas/VigaE"
+       },
+       {
+        "$ref": "#/components/schemas/ColumnaE"
+       }
+      ],
+      "title": "Elemento"
+     },
+     "tuberias": {
+      "items": {
+       "$ref": "#/components/schemas/Tuberia"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Tuberias",
+      "type": "array"
+     }
+    },
+    "required": [
+     "elemento",
+     "tuberias"
+    ],
+    "title": "SolicitudEmbebidos",
+    "type": "object"
+   },
    "SolicitudEnergia": {
     "additionalProperties": false,
     "properties": {
@@ -42383,6 +43397,94 @@
     "title": "SolicitudLicuacionSPT",
     "type": "object"
    },
+   "SolicitudLosaColaborante": {
+    "additionalProperties": false,
+    "properties": {
+     "apuntalada": {
+      "description": "Con un puntal en el centro de cada vano durante el vaciado",
+      "title": "Apuntalada",
+      "type": "boolean"
+     },
+     "carga_muerta_adicional_kn_m2": {
+      "maximum": 30.0,
+      "minimum": 0.0,
+      "title": "Carga Muerta Adicional Kn M2",
+      "type": "number"
+     },
+     "carga_viva_kn_m2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Carga Viva Kn M2",
+      "type": "number"
+     },
+     "concreto_sobre_cresta_mm": {
+      "maximum": 250.0,
+      "minimum": 30.0,
+      "title": "Concreto Sobre Cresta Mm",
+      "type": "number"
+     },
+     "fc_mpa": {
+      "maximum": 56.0,
+      "minimum": 21.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "lamina": {
+      "$ref": "#/components/schemas/Lamina"
+     },
+     "luz_m": {
+      "description": "Entre ejes de vigas de apoyo",
+      "maximum": 8.0,
+      "minimum": 0.5,
+      "title": "Luz M",
+      "type": "number"
+     },
+     "luz_sin_apuntalar_catalogo_m": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 10.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "La del fabricante para esta lámina, espesor y número de vanos; si se da, rige la menor",
+      "title": "Luz Sin Apuntalar Catalogo M"
+     },
+     "pernos_19mm_por_m": {
+      "description": "Conectores de cortante por metro de ancho; 0 si no hay",
+      "maximum": 20.0,
+      "minimum": 0.0,
+      "title": "Pernos 19Mm Por M",
+      "type": "number"
+     },
+     "vanos_formaleta": {
+      "description": "Vanos continuos de cada lámina durante el vaciado",
+      "enum": [
+       1,
+       2,
+       3
+      ],
+      "title": "Vanos Formaleta",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "luz_m",
+     "vanos_formaleta",
+     "apuntalada",
+     "lamina",
+     "concreto_sobre_cresta_mm",
+     "fc_mpa",
+     "pernos_19mm_por_m",
+     "carga_muerta_adicional_kn_m2",
+     "carga_viva_kn_m2"
+    ],
+    "title": "SolicitudLosaColaborante",
+    "type": "object"
+   },
    "SolicitudLosaDosDirecciones": {
     "additionalProperties": false,
     "properties": {
@@ -42551,6 +43653,271 @@
     "title": "SolicitudLosaDosDirecciones",
     "type": "object"
    },
+   "SolicitudLosaNervada": {
+    "additionalProperties": false,
+    "properties": {
+     "aligeramiento": {
+      "description": "removible_o_liviano: icopor, guadua, casetón o formaleta (C.8.13.6); arcilla_o_concreto: bloque permanente con resistencia ≥ f'c (C.8.13.5)",
+      "enum": [
+       "removible_o_liviano",
+       "arcilla_o_concreto"
+      ],
+      "title": "Aligeramiento",
+      "type": "string"
+     },
+     "aligerante_kn_m2": {
+      "description": "Peso del aligerante por m² de planta; 0 si se retira",
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Aligerante Kn M2",
+      "type": "number"
+     },
+     "altura_total_mm": {
+      "description": "Loseta más nervio, sin la torta inferior de acabado",
+      "maximum": 1000.0,
+      "minimum": 120.0,
+      "title": "Altura Total Mm",
+      "type": "number"
+     },
+     "ancho_apoyos_mm": {
+      "default": 300,
+      "maximum": 1500.0,
+      "minimum": 100.0,
+      "title": "Ancho Apoyos Mm",
+      "type": "number"
+     },
+     "ancho_nervio_mm": {
+      "description": "El menor ancho del nervio",
+      "maximum": 500.0,
+      "minimum": 60.0,
+      "title": "Ancho Nervio Mm",
+      "type": "number"
+     },
+     "apoyo_extremo": {
+      "description": "simple: no restringido; viga_borde o columna: monolítico con el apoyo",
+      "enum": [
+       "simple",
+       "viga_borde",
+       "columna"
+      ],
+      "title": "Apoyo Extremo",
+      "type": "string"
+     },
+     "carga_muerta_adicional_kn_m2": {
+      "description": "Acabados y muros, sin el peso propio",
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Carga Muerta Adicional Kn M2",
+      "type": "number"
+     },
+     "carga_viva_kn_m2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Carga Viva Kn M2",
+      "type": "number"
+     },
+     "fc_mpa": {
+      "maximum": 56.0,
+      "minimum": 21.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "loseta_inferior_mm": {
+      "default": 0.0,
+      "description": "Torta inferior: solo cuenta como peso, no como resistencia",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Loseta Inferior Mm",
+      "type": "number"
+     },
+     "loseta_superior_mm": {
+      "maximum": 200.0,
+      "minimum": 30.0,
+      "title": "Loseta Superior Mm",
+      "type": "number"
+     },
+     "luces_libres_m": {
+      "description": "Luz libre de cada vano en la dirección de los nervios (m)",
+      "items": {
+       "maximum": 15.0,
+       "minimum": 1.0,
+       "type": "number"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Luces Libres M",
+      "type": "array"
+     },
+     "recubrimiento_mm": {
+      "default": 20,
+      "description": "Libre hasta la barra longitudinal; con estribo, súmele su diámetro",
+      "maximum": 75.0,
+      "minimum": 20.0,
+      "title": "Recubrimiento Mm",
+      "type": "number"
+     },
+     "separacion_nervios_mm": {
+      "description": "Entre ejes",
+      "maximum": 3000.0,
+      "minimum": 200.0,
+      "title": "Separacion Nervios Mm",
+      "type": "number"
+     },
+     "soporta_particiones_fragiles": {
+      "default": false,
+      "description": "Si es True la tabla C.9.5(a) no basta (C.9.5.2.1)",
+      "title": "Soporta Particiones Fragiles",
+      "type": "boolean"
+     },
+     "voladizo_m": {
+      "default": 0.0,
+      "description": "Voladizo libre en un extremo; 0 si no hay",
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Voladizo M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "luces_libres_m",
+     "apoyo_extremo",
+     "altura_total_mm",
+     "loseta_superior_mm",
+     "ancho_nervio_mm",
+     "separacion_nervios_mm",
+     "aligeramiento",
+     "aligerante_kn_m2",
+     "carga_muerta_adicional_kn_m2",
+     "carga_viva_kn_m2",
+     "fc_mpa",
+     "fy_mpa"
+    ],
+    "title": "SolicitudLosaNervada",
+    "type": "object"
+   },
+   "SolicitudLosaSobreVigas": {
+    "additionalProperties": false,
+    "properties": {
+     "bordes_continuos_luz_corta": {
+      "description": "De los dos extremos de la franja CORTA, cuántos tienen losa al otro lado o viga muy rígida a torsión",
+      "enum": [
+       0,
+       1,
+       2
+      ],
+      "title": "Bordes Continuos Luz Corta",
+      "type": "integer"
+     },
+     "bordes_continuos_luz_larga": {
+      "description": "Lo mismo para la franja LARGA",
+      "enum": [
+       0,
+       1,
+       2
+      ],
+      "title": "Bordes Continuos Luz Larga",
+      "type": "integer"
+     },
+     "carga_muerta_adicional_kn_m2": {
+      "maximum": 50.0,
+      "minimum": 0.0,
+      "title": "Carga Muerta Adicional Kn M2",
+      "type": "number"
+     },
+     "carga_viva_kn_m2": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Carga Viva Kn M2",
+      "type": "number"
+     },
+     "fc_mpa": {
+      "maximum": 56.0,
+      "minimum": 21.0,
+      "title": "Fc Mpa",
+      "type": "number"
+     },
+     "fy_mpa": {
+      "maximum": 550.0,
+      "minimum": 240.0,
+      "title": "Fy Mpa",
+      "type": "number"
+     },
+     "luz_corta_m": {
+      "description": "ℓna, luz libre corta del panel, entre caras de vigas",
+      "maximum": 15.0,
+      "minimum": 1.0,
+      "title": "Luz Corta M",
+      "type": "number"
+     },
+     "luz_larga_m": {
+      "description": "ℓnb, luz libre larga",
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Luz Larga M",
+      "type": "number"
+     },
+     "recubrimiento_mm": {
+      "default": 20,
+      "description": "Libre hasta la barra",
+      "maximum": 75.0,
+      "minimum": 20.0,
+      "title": "Recubrimiento Mm",
+      "type": "number"
+     },
+     "seccion": {
+      "discriminator": {
+       "mapping": {
+        "maciza": "#/components/schemas/SeccionMaciza",
+        "reticular": "#/components/schemas/SeccionReticular"
+       },
+       "propertyName": "tipo"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/SeccionMaciza"
+       },
+       {
+        "$ref": "#/components/schemas/SeccionReticular"
+       }
+      ],
+      "title": "Seccion"
+     },
+     "viga_altura_mm": {
+      "maximum": 3000.0,
+      "minimum": 150.0,
+      "title": "Viga Altura Mm",
+      "type": "number"
+     },
+     "viga_ancho_mm": {
+      "description": "La viga menos rígida del panel",
+      "maximum": 2000.0,
+      "minimum": 150.0,
+      "title": "Viga Ancho Mm",
+      "type": "number"
+     }
+    },
+    "required": [
+     "luz_corta_m",
+     "luz_larga_m",
+     "bordes_continuos_luz_corta",
+     "bordes_continuos_luz_larga",
+     "seccion",
+     "viga_ancho_mm",
+     "viga_altura_mm",
+     "carga_muerta_adicional_kn_m2",
+     "carga_viva_kn_m2",
+     "fc_mpa",
+     "fy_mpa"
+    ],
+    "title": "SolicitudLosaSobreVigas",
+    "type": "object"
+   },
    "SolicitudLosaUnaDireccion": {
     "additionalProperties": false,
     "properties": {
@@ -42654,6 +44021,14 @@
       "description": "Si es True la tabla C.9.5(a) no aplica (C.9.5.2.1)",
       "title": "Soporta Particiones Fragiles",
       "type": "boolean"
+     },
+     "voladizo_m": {
+      "default": 0.0,
+      "description": "Voladizo libre en un extremo; 0 si no hay",
+      "maximum": 4.0,
+      "minimum": 0.0,
+      "title": "Voladizo M",
+      "type": "number"
      }
     },
     "required": [
@@ -49609,6 +50984,61 @@
     "title": "Tributaria",
     "type": "object"
    },
+   "Tuberia": {
+    "additionalProperties": false,
+    "properties": {
+     "cantidad": {
+      "default": 1,
+      "maximum": 50.0,
+      "minimum": 1.0,
+      "title": "Cantidad",
+      "type": "integer"
+     },
+     "diametro_exterior_mm": {
+      "description": "Exterior, no el nominal: un PVC sanitario de 4 pulgadas mide 114 mm",
+      "exclusiveMinimum": 0.0,
+      "maximum": 600.0,
+      "title": "Diametro Exterior Mm",
+      "type": "number"
+     },
+     "material": {
+      "enum": [
+       "pvc",
+       "acero",
+       "cobre",
+       "aluminio"
+      ],
+      "title": "Material",
+      "type": "string"
+     },
+     "separacion_ejes_mm": {
+      "description": "Al ducto vecino más cercano, entre ejes; si va solo, la distancia a la que esté el siguiente",
+      "exclusiveMinimum": 0.0,
+      "maximum": 20000.0,
+      "title": "Separacion Ejes Mm",
+      "type": "number"
+     },
+     "uso": {
+      "enum": [
+       "agua",
+       "sanitaria",
+       "electrica",
+       "gas",
+       "otra"
+      ],
+      "title": "Uso",
+      "type": "string"
+     }
+    },
+    "required": [
+     "uso",
+     "diametro_exterior_mm",
+     "separacion_ejes_mm",
+     "material"
+    ],
+    "title": "Tuberia",
+    "type": "object"
+   },
    "TuberiaApi": {
     "additionalProperties": false,
     "properties": {
@@ -52404,6 +53834,63 @@
     "title": "ValorElementosCurva",
     "type": "object"
    },
+   "ValorEmbebidos": {
+    "additionalProperties": false,
+    "properties": {
+     "area_ocupada_porcentaje": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo columnas",
+      "title": "Area Ocupada Porcentaje"
+     },
+     "cumple": {
+      "title": "Cumple",
+      "type": "boolean"
+     },
+     "diametro_maximo_mm": {
+      "description": "Mayor diámetro exterior de un ducto que cumple en este elemento",
+      "title": "Diametro Maximo Mm",
+      "type": "number"
+     },
+     "elemento": {
+      "title": "Elemento",
+      "type": "string"
+     },
+     "refuerzo_normal_mm2_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "C.6.3.11: 0,002 veces el área de concreto, cruzando el ducto; nulo en columnas",
+      "title": "Refuerzo Normal Mm2 M"
+     },
+     "tuberias": {
+      "items": {
+       "$ref": "#/components/schemas/RevisionTuberia"
+      },
+      "title": "Tuberias",
+      "type": "array"
+     }
+    },
+    "required": [
+     "cumple",
+     "elemento",
+     "diametro_maximo_mm",
+     "tuberias"
+    ],
+    "title": "ValorEmbebidos",
+    "type": "object"
+   },
    "ValorEsfuerzos": {
     "additionalProperties": false,
     "properties": {
@@ -53752,6 +55239,117 @@
     "title": "ValorLagunas",
     "type": "object"
    },
+   "ValorLosaColaborante": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_total_mm": {
+      "title": "Altura Total Mm",
+      "type": "number"
+     },
+     "apuntalamiento": {
+      "enum": [
+       "no_requerido",
+       "requerido",
+       "declarado"
+      ],
+      "title": "Apuntalamiento",
+      "type": "string"
+     },
+     "as_retraccion_mm2_m": {
+      "title": "As Retraccion Mm2 M",
+      "type": "number"
+     },
+     "carga_sobreimpuesta_admisible_kn_m2": {
+      "description": "Carga viva de servicio que agota la flexión, el cortante o la deflexión, con la muerta adicional declarada",
+      "title": "Carga Sobreimpuesta Admisible Kn M2",
+      "type": "number"
+     },
+     "compuesta": {
+      "items": {
+       "$ref": "#/components/schemas/Comprobacion"
+      },
+      "title": "Compuesta",
+      "type": "array"
+     },
+     "conducto_maximo_mm": {
+      "title": "Conducto Maximo Mm",
+      "type": "number"
+     },
+     "factible": {
+      "title": "Factible",
+      "type": "boolean"
+     },
+     "formaleta": {
+      "items": {
+       "$ref": "#/components/schemas/Comprobacion"
+      },
+      "title": "Formaleta",
+      "type": "array"
+     },
+     "inercia_fisurada_mm4_m": {
+      "description": "En acero equivalente",
+      "title": "Inercia Fisurada Mm4 M",
+      "type": "number"
+     },
+     "inercia_no_fisurada_mm4_m": {
+      "title": "Inercia No Fisurada Mm4 M",
+      "type": "number"
+     },
+     "luz_maxima_sin_apuntalar_m": {
+      "title": "Luz Maxima Sin Apuntalar M",
+      "type": "number"
+     },
+     "motivos_no_factible": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Motivos No Factible",
+      "type": "array"
+     },
+     "pernos_requeridos_por_m": {
+      "title": "Pernos Requeridos Por M",
+      "type": "number"
+     },
+     "peso_propio_kn_m2": {
+      "title": "Peso Propio Kn M2",
+      "type": "number"
+     },
+     "phi_mn_con_pernos_kn_m_por_m": {
+      "title": "Phi Mn Con Pernos Kn M Por M",
+      "type": "number"
+     },
+     "phi_mn_kn_m_por_m": {
+      "description": "Interpolado según los pernos colocados frente a los requeridos",
+      "title": "Phi Mn Kn M Por M",
+      "type": "number"
+     },
+     "phi_mn_sin_pernos_kn_m_por_m": {
+      "title": "Phi Mn Sin Pernos Kn M Por M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "factible",
+     "motivos_no_factible",
+     "altura_total_mm",
+     "peso_propio_kn_m2",
+     "luz_maxima_sin_apuntalar_m",
+     "apuntalamiento",
+     "formaleta",
+     "compuesta",
+     "phi_mn_sin_pernos_kn_m_por_m",
+     "phi_mn_con_pernos_kn_m_por_m",
+     "phi_mn_kn_m_por_m",
+     "pernos_requeridos_por_m",
+     "inercia_fisurada_mm4_m",
+     "inercia_no_fisurada_mm4_m",
+     "carga_sobreimpuesta_admisible_kn_m2",
+     "as_retraccion_mm2_m",
+     "conducto_maximo_mm"
+    ],
+    "title": "ValorLosaColaborante",
+    "type": "object"
+   },
    "ValorLosaDosDirecciones": {
     "additionalProperties": false,
     "properties": {
@@ -53855,6 +55453,242 @@
      "punzonamiento"
     ],
     "title": "ValorLosaDosDirecciones",
+    "type": "object"
+   },
+   "ValorLosaNervada": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_minima_tabla_mm": {
+      "title": "Altura Minima Tabla Mm",
+      "type": "number"
+     },
+     "altura_total_mm": {
+      "title": "Altura Total Mm",
+      "type": "number"
+     },
+     "carga_muerta_kn_m2": {
+      "title": "Carga Muerta Kn M2",
+      "type": "number"
+     },
+     "conducto_maximo_en_loseta_mm": {
+      "description": "C.8.13.7: la loseta debe medir al menos 25 mm más que el conducto (interior, no expuesto)",
+      "title": "Conducto Maximo En Loseta Mm",
+      "type": "number"
+     },
+     "cortante": {
+      "items": {
+       "$ref": "#/components/schemas/CortanteNervio"
+      },
+      "title": "Cortante",
+      "type": "array"
+     },
+     "estado_deflexion": {
+      "enum": [
+       "cumple_por_espesor_minimo",
+       "pendiente"
+      ],
+      "title": "Estado Deflexion",
+      "type": "string"
+     },
+     "factible": {
+      "description": "Cumple geometría, flexión, cortante, loseta y espesor mínimo por deflexión",
+      "title": "Factible",
+      "type": "boolean"
+     },
+     "flexion": {
+      "items": {
+       "$ref": "#/components/schemas/RefuerzoNervio"
+      },
+      "title": "Flexion",
+      "type": "array"
+     },
+     "geometria": {
+      "items": {
+       "$ref": "#/components/schemas/Comprobacion"
+      },
+      "title": "Geometria",
+      "type": "array"
+     },
+     "loseta": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RefuerzoLoseta"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "motivos_no_factible": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Motivos No Factible",
+      "type": "array"
+     },
+     "peso_propio_kn_m2": {
+      "title": "Peso Propio Kn M2",
+      "type": "number"
+     },
+     "riostras": {
+      "$ref": "#/components/schemas/Riostras"
+     },
+     "wu_kn_m2": {
+      "title": "Wu Kn M2",
+      "type": "number"
+     },
+     "wu_nervio_kn_m": {
+      "title": "Wu Nervio Kn M",
+      "type": "number"
+     }
+    },
+    "required": [
+     "factible",
+     "motivos_no_factible",
+     "altura_total_mm",
+     "altura_minima_tabla_mm",
+     "estado_deflexion",
+     "peso_propio_kn_m2",
+     "carga_muerta_kn_m2",
+     "wu_kn_m2",
+     "wu_nervio_kn_m",
+     "geometria",
+     "flexion",
+     "cortante",
+     "riostras",
+     "conducto_maximo_en_loseta_mm"
+    ],
+    "title": "ValorLosaNervada",
+    "type": "object"
+   },
+   "ValorLosaSobreVigas": {
+    "additionalProperties": false,
+    "properties": {
+     "alfa_f_minimo": {
+      "description": "Rigidez viga/losa menor del panel, con la viga rectangular (conservador)",
+      "title": "Alfa F Minimo",
+      "type": "number"
+     },
+     "cargas_vigas": {
+      "items": {
+       "$ref": "#/components/schemas/CargaViga"
+      },
+      "title": "Cargas Vigas",
+      "type": "array"
+     },
+     "caso_tabla": {
+      "title": "Caso Tabla",
+      "type": "integer"
+     },
+     "cortante_nervios": {
+      "items": {
+       "$ref": "#/components/schemas/CortanteNervio"
+      },
+      "title": "Cortante Nervios",
+      "type": "array"
+     },
+     "espesor_equivalente_mm": {
+      "description": "En reticular, el macizo con la misma inercia bruta por metro",
+      "title": "Espesor Equivalente Mm",
+      "type": "number"
+     },
+     "espesor_minimo_mm": {
+      "title": "Espesor Minimo Mm",
+      "type": "number"
+     },
+     "factible": {
+      "title": "Factible",
+      "type": "boolean"
+     },
+     "fraccion_luz_corta": {
+      "title": "Fraccion Luz Corta",
+      "type": "number"
+     },
+     "geometria": {
+      "items": {
+       "$ref": "#/components/schemas/Comprobacion"
+      },
+      "title": "Geometria",
+      "type": "array"
+     },
+     "longitud_refuerzo_esquina_m": {
+      "description": "C.13.3.6.3: un quinto de la luz larga, en esquinas exteriores",
+      "title": "Longitud Refuerzo Esquina M",
+      "type": "number"
+     },
+     "loseta": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RefuerzoLoseta"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "m": {
+      "description": "ℓna/ℓnb",
+      "title": "M",
+      "type": "number"
+     },
+     "momentos_kn_m_por_m": {
+      "description": "Demanda y capacidad por metro de ancho en la franja central",
+      "items": {
+       "$ref": "#/components/schemas/VerificacionSalida"
+      },
+      "title": "Momentos Kn M Por M",
+      "type": "array"
+     },
+     "motivos_no_factible": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Motivos No Factible",
+      "type": "array"
+     },
+     "peso_propio_kn_m2": {
+      "title": "Peso Propio Kn M2",
+      "type": "number"
+     },
+     "refuerzo_macizo": {
+      "items": {
+       "$ref": "#/components/schemas/FranjaMaciza"
+      },
+      "title": "Refuerzo Macizo",
+      "type": "array"
+     },
+     "refuerzo_nervios": {
+      "items": {
+       "$ref": "#/components/schemas/RefuerzoNervio"
+      },
+      "title": "Refuerzo Nervios",
+      "type": "array"
+     },
+     "wu_kn_m2": {
+      "title": "Wu Kn M2",
+      "type": "number"
+     }
+    },
+    "required": [
+     "factible",
+     "motivos_no_factible",
+     "m",
+     "caso_tabla",
+     "alfa_f_minimo",
+     "espesor_minimo_mm",
+     "espesor_equivalente_mm",
+     "peso_propio_kn_m2",
+     "wu_kn_m2",
+     "fraccion_luz_corta",
+     "geometria",
+     "momentos_kn_m_por_m",
+     "refuerzo_macizo",
+     "refuerzo_nervios",
+     "cortante_nervios",
+     "cargas_vigas",
+     "longitud_refuerzo_esquina_m"
+    ],
+    "title": "ValorLosaSobreVigas",
     "type": "object"
    },
    "ValorLosaUnaDireccion": {
@@ -57953,6 +59787,41 @@
     "title": "VientoIn",
     "type": "object"
    },
+   "VigaE": {
+    "additionalProperties": false,
+    "properties": {
+     "altura_mm": {
+      "maximum": 3000.0,
+      "minimum": 150.0,
+      "title": "Altura Mm",
+      "type": "number"
+     },
+     "ancho_mm": {
+      "maximum": 2000.0,
+      "minimum": 100.0,
+      "title": "Ancho Mm",
+      "type": "number"
+     },
+     "expuesto": {
+      "description": "Superficie a la intemperie o en contacto con el suelo",
+      "title": "Expuesto",
+      "type": "boolean"
+     },
+     "tipo": {
+      "const": "viga",
+      "title": "Tipo",
+      "type": "string"
+     }
+    },
+    "required": [
+     "expuesto",
+     "tipo",
+     "ancho_mm",
+     "altura_mm"
+    ],
+    "title": "VigaE",
+    "type": "object"
+   },
    "XY": {
     "additionalProperties": false,
     "properties": {
@@ -61126,6 +62995,47 @@
     ]
    }
   },
+  "/concreto/embebidos": {
+   "post": {
+    "operationId": "endpoint_embebidos_concreto_embebidos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEmbebidos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEmbebidos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "¿Cabe la tubería en la losa, viga, muro o columna? Hidráulica, sanitaria y eléctrica (NSR-10 C.6.3 y C.8.13.7)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/concreto/excavacion-vecinos": {
    "post": {
     "description": "Envolvente empírica (FHWA GEC 4), no una predicción: orienta la instrumentación y el monitoreo.",
@@ -61209,6 +63119,47 @@
     ]
    }
   },
+  "/concreto/losa-colaborante": {
+   "post": {
+    "operationId": "endpoint_losa_colaborante_concreto_losa_colaborante_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudLosaColaborante"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoLosaColaborante"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Losa con lámina colaborante (metaldeck): vaciado, sección compuesta, pernos y flecha (NSR-10 F.4.7)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/concreto/losa-dos-direcciones": {
    "post": {
     "operationId": "endpoint_losa_dos_direcciones_concreto_losa_dos_direcciones_post",
@@ -61245,6 +63196,88 @@
      }
     },
     "summary": "Placa plana maciza en dos direcciones: diseño directo por franjas y punzonamiento (NSR-10 C.13.6, C.11.11)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/concreto/losa-nervada": {
+   "post": {
+    "operationId": "endpoint_losa_nervada_concreto_losa_nervada_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudLosaNervada"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoLosaNervada"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Losa aligerada en una dirección: geometría C.8.13, nervio, loseta, cortante y riostras",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/concreto/losa-sobre-vigas": {
+   "post": {
+    "operationId": "endpoint_losa_sobre_vigas_concreto_losa_sobre_vigas_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudLosaSobreVigas"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoLosaSobreVigas"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Losa maciza o reticular (waffle) en dos direcciones sobre vigas rígidas o muros (NSR-10 C.13.9)",
     "tags": [
      "Concreto y excavación"
     ]
@@ -69237,6 +71270,47 @@
     ]
    }
   },
+  "/v1/concreto/embebidos": {
+   "post": {
+    "operationId": "endpoint_embebidos_v1_concreto_embebidos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudEmbebidos"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoEmbebidos"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "¿Cabe la tubería en la losa, viga, muro o columna? Hidráulica, sanitaria y eléctrica (NSR-10 C.6.3 y C.8.13.7)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/v1/concreto/excavacion-vecinos": {
    "post": {
     "description": "Envolvente empírica (FHWA GEC 4), no una predicción: orienta la instrumentación y el monitoreo.",
@@ -69320,6 +71394,47 @@
     ]
    }
   },
+  "/v1/concreto/losa-colaborante": {
+   "post": {
+    "operationId": "endpoint_losa_colaborante_v1_concreto_losa_colaborante_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudLosaColaborante"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoLosaColaborante"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Losa con lámina colaborante (metaldeck): vaciado, sección compuesta, pernos y flecha (NSR-10 F.4.7)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
   "/v1/concreto/losa-dos-direcciones": {
    "post": {
     "operationId": "endpoint_losa_dos_direcciones_v1_concreto_losa_dos_direcciones_post",
@@ -69356,6 +71471,88 @@
      }
     },
     "summary": "Placa plana maciza en dos direcciones: diseño directo por franjas y punzonamiento (NSR-10 C.13.6, C.11.11)",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/v1/concreto/losa-nervada": {
+   "post": {
+    "operationId": "endpoint_losa_nervada_v1_concreto_losa_nervada_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudLosaNervada"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoLosaNervada"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Losa aligerada en una dirección: geometría C.8.13, nervio, loseta, cortante y riostras",
+    "tags": [
+     "Concreto y excavación"
+    ]
+   }
+  },
+  "/v1/concreto/losa-sobre-vigas": {
+   "post": {
+    "operationId": "endpoint_losa_sobre_vigas_v1_concreto_losa_sobre_vigas_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudLosaSobreVigas"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoLosaSobreVigas"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Losa maciza o reticular (waffle) en dos direcciones sobre vigas rígidas o muros (NSR-10 C.13.9)",
     "tags": [
      "Concreto y excavación"
     ]
