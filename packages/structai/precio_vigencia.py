@@ -26,6 +26,20 @@ from typing import Optional
 # tiene la fecha de carga.
 _PREFIJOS_FECHA_REAL = ("invias_regional", "catalogo_iad_mipymes", "proveedor_")
 
+# Año del PRECIO, no de la carga, para las fuentes en que se conoce (#528). El catálogo base es de 2018 y sin actualizar:
+# de 2018 a 2026 los insumos no subieron parejo, así que un solo factor también sesga.
+ANIO_PRECIO = {
+    "catalogo_structai": 2018,
+    "referencia_nacional": 2018,
+    "contrato_real_pto_colombia_2016": 2016,
+    "contrato_real_triple_a_acometidas": 2017,
+    "contrato_real_pto_colombia_calle15": 2019,
+    "historico_mano_obra_medidores_2019": 2019,
+    "cotizacion_real_cerca_seguridad": 2024,
+    "contrato_real_mano_obra_atlantico": 2026,
+}
+ANIOS_HASTA_HISTORICO = 2                 # más viejo que esto frente a la carga: se presenta como histórico
+
 # Piso de plausibilidad para combustibles, en COP por galon. Es un PISO, no un
 # precio: el nominal de los combustibles en Colombia solo ha subido, asi que
 # cualquier valor por debajo es dato desactualizado. Referencias verificadas
@@ -48,6 +62,11 @@ def fecha_es_de_carga(tipo_fuente: Optional[str]) -> bool:
 def etiqueta_fecha(tipo_fuente: Optional[str], fecha: Optional[str]) -> str:
     """Texto de fecha honesto para el contexto del LLM y para la tarjeta de
     fuentes. Nunca presenta una fecha de carga como fecha del precio."""
+    anio = ANIO_PRECIO.get(tipo_fuente or "")
+    if anio is not None:
+        if fecha and int(fecha[:4]) - anio <= ANIOS_HASTA_HISTORICO:
+            return f"precio de {anio}"
+        return f"precio de {anio}, histórico: para presupuestar hace falta una cotización vigente"
     if not fecha:
         return "fecha del precio: no registrada"
     if fecha_es_de_carga(tipo_fuente):
