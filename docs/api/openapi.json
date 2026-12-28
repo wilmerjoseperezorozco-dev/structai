@@ -266,17 +266,13 @@
      "resultados": {
       "anyOf": [
        {
-        "additionalProperties": {
-         "$ref": "#/components/schemas/ResultadoMotor"
-        },
-        "type": "object"
+        "$ref": "#/components/schemas/ResultadosAPU"
        },
        {
         "type": "null"
        }
       ],
-      "description": "Costo directo y precio unitario con contrato uniforme (fuente de precios, AIU, IC90 y advertencias). Los campos de arriba se mantienen por compatibilidad. No se guarda en apu_calculations.",
-      "title": "Resultados"
+      "description": "Costo directo y precio unitario con contrato uniforme (fuente de precios, AIU, IC90 y advertencias). Los campos de arriba se mantienen por compatibilidad. No se guarda en apu_calculations."
      },
      "timestamp": {
       "title": "Timestamp",
@@ -441,17 +437,13 @@
      "resultados": {
       "anyOf": [
        {
-        "additionalProperties": {
-         "$ref": "#/components/schemas/ResultadoMotor"
-        },
-        "type": "object"
+        "$ref": "#/components/schemas/ResultadosAPU"
        },
        {
         "type": "null"
        }
       ],
-      "description": "Costo directo y precio unitario con contrato uniforme (fuente de precios, AIU, IC90 y advertencias). Los campos de arriba se mantienen por compatibilidad. No se guarda en apu_calculations.",
-      "title": "Resultados"
+      "description": "Costo directo y precio unitario con contrato uniforme (fuente de precios, AIU, IC90 y advertencias). Los campos de arriba se mantienen por compatibilidad. No se guarda en apu_calculations."
      },
      "timestamp": {
       "title": "Timestamp",
@@ -30036,6 +30028,58 @@
     "title": "ResultadoCorteDirecto",
     "type": "object"
    },
+   "ResultadoCostoDirecto": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorCostoDirecto"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoCostoDirecto",
+    "type": "object"
+   },
    "ResultadoCoulomb": {
     "additionalProperties": false,
     "properties": {
@@ -34639,6 +34683,58 @@
     "title": "ResultadoPortico",
     "type": "object"
    },
+   "ResultadoPrecioUnitario": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorPrecioUnitario"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoPrecioUnitario",
+    "type": "object"
+   },
    "ResultadoPresionMotor": {
     "properties": {
      "advertencias": {
@@ -37153,6 +37249,23 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoVolumenes",
+    "type": "object"
+   },
+   "ResultadosAPU": {
+    "additionalProperties": false,
+    "properties": {
+     "costo_directo": {
+      "$ref": "#/components/schemas/ResultadoCostoDirecto"
+     },
+     "precio_unitario": {
+      "$ref": "#/components/schemas/ResultadoPrecioUnitario"
+     }
+    },
+    "required": [
+     "costo_directo",
+     "precio_unitario"
+    ],
+    "title": "ResultadosAPU",
     "type": "object"
    },
    "ResultadosEnsayoInput": {
@@ -55413,6 +55526,35 @@
     "title": "ValorCorteDirecto",
     "type": "object"
    },
+   "ValorCostoDirecto": {
+    "additionalProperties": false,
+    "properties": {
+     "equipo_cop": {
+      "title": "Equipo Cop",
+      "type": "number"
+     },
+     "mano_obra_cop": {
+      "title": "Mano Obra Cop",
+      "type": "number"
+     },
+     "materiales_cop": {
+      "title": "Materiales Cop",
+      "type": "number"
+     },
+     "total_cop": {
+      "title": "Total Cop",
+      "type": "number"
+     }
+    },
+    "required": [
+     "materiales_cop",
+     "mano_obra_cop",
+     "equipo_cop",
+     "total_cop"
+    ],
+    "title": "ValorCostoDirecto",
+    "type": "object"
+   },
    "ValorCross": {
     "additionalProperties": false,
     "properties": {
@@ -59835,6 +59977,44 @@
      "numero_condicion"
     ],
     "title": "ValorPortico",
+    "type": "object"
+   },
+   "ValorPrecioUnitario": {
+    "additionalProperties": false,
+    "properties": {
+     "p05_cop": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P05 Cop"
+     },
+     "p95_cop": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P95 Cop"
+     },
+     "pu_cop": {
+      "title": "Pu Cop",
+      "type": "number"
+     }
+    },
+    "required": [
+     "pu_cop",
+     "p05_cop",
+     "p95_cop"
+    ],
+    "title": "ValorPrecioUnitario",
     "type": "object"
    },
    "ValorProgramacion": {

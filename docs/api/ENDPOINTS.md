@@ -14,8 +14,8 @@ API: **StructAI API v1.17.0**. El contrato completo, legible por máquina, está
 | Con esquema de salida declarado | 210 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
-| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 10 |
-| Máximo permitido con valor libre (trinquete, solo baja) | 9 |
+| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 7 |
+| Máximo permitido con valor libre (trinquete, solo baja) | 7 |
 
 Un endpoint sin esquema de salida obliga a leer el código para saber qué devuelve, y un cambio en el motor puede
 romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356). La meta final es que ninguno
@@ -69,11 +69,11 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/apu/calculate` | — | APUDesglose · valor libre | Apu Calculate |
+| POST | `/apu/calculate` | — | APUDesglose | Apu Calculate |
 | POST | `/apu/calculate-batch` | — | — | Apu Calculate Batch |
-| POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose · valor libre | Apu Calculate Dinamico |
+| POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose | Apu Calculate Dinamico |
 | GET | `/apu/list` | — | APUItem[] | Apu List |
-| POST | `/apu/losa-aligerada` | APULosaAligeradaRequest | APULosaAligerada · valor libre | Apu Losa Aligerada |
+| POST | `/apu/losa-aligerada` | APULosaAligeradaRequest | APULosaAligerada | Apu Losa Aligerada |
 | GET | `/apu/plantilla` | — | — | Apu Plantilla |
 
 ## Acero formado en frío
