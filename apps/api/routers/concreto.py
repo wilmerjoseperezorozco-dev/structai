@@ -44,6 +44,8 @@ from motor_concreto.contrato_contencion import (  # noqa: E402
 )
 from motor_concreto.losa_nervada import ResultadoLosaNervada, SolicitudLosaNervada, losa_nervada  # noqa: E402
 from motor_concreto.losa_sobre_vigas import ResultadoLosaSobreVigas, SolicitudLosaSobreVigas, losa_sobre_vigas  # noqa: E402
+from motor_concreto.clasificacion_losa import ResultadoClasificacionLosa, SolicitudClasificacionLosa, clasificar_losa  # noqa: E402
+from motor_concreto.flecha_losa import ResultadoFlechaLosa, SolicitudFlechaLosa, flecha_losa  # noqa: E402
 from motor_concreto.losa_colaborante import ResultadoLosaColaborante, SolicitudLosaColaborante, losa_colaborante  # noqa: E402
 from motor_concreto.embebidos import ResultadoEmbebidos, SolicitudEmbebidos, revisar_embebidos  # noqa: E402
 from motor_concreto.contrato_muro import ResultadoMuro, SolicitudMuro, muro_contrato  # noqa: E402
@@ -245,6 +247,26 @@ def endpoint_losa_sobre_vigas(request: Request, req: SolicitudLosaSobreVigas, us
 def endpoint_losa_colaborante(request: Request, req: SolicitudLosaColaborante, user: AuthenticatedUser = Depends(get_current_user)):
     try:
         return losa_colaborante(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/losa-clasificacion", response_model=ResultadoClasificacionLosa,
+             summary="¿La losa trabaja en una o en dos direcciones? Regla que manda, áreas aferentes y con qué cálculo seguir (NSR-10 C.13.1.6)")
+@limiter.limit("20/minute")
+def endpoint_losa_clasificacion(request: Request, req: SolicitudClasificacionLosa, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return clasificar_losa(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/losa-flecha", response_model=ResultadoFlechaLosa,
+             summary="Flecha inmediata y a largo plazo de una losa en una dirección, maciza o nervada (NSR-10 C.9.5.2)")
+@limiter.limit("20/minute")
+def endpoint_losa_flecha(request: Request, req: SolicitudFlechaLosa, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return flecha_losa(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
 

@@ -183,11 +183,11 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
     if s.soporta_particiones_fragiles:
         deflexion = "pendiente"
         avisos.append("La losa soporta particiones frágiles: la tabla C.9.5(a) no aplica y hay que calcular las "
-                      "deflexiones (C.9.5.2.1); el cálculo con Ie está pendiente en #292.")
+                      "deflexiones (C.9.5.2.1) con /concreto/losa-flecha.")
     elif h < h_min:
         deflexion = "pendiente"
         avisos.append(f"El espesor {h:.0f} mm es menor que el mínimo de la tabla C.9.5(a) ({h_min:.0f} mm): hay que "
-                      "calcular las deflexiones (#292).")
+                      "calcular las deflexiones con /concreto/losa-flecha.")
     d_muerta = GAMMA_CONCRETO_KN_M3 * h / 1000 + s.carga_muerta_adicional_kn_m2
     wu = max(1.4 * d_muerta, 1.2 * d_muerta + 1.6 * s.carga_viva_kn_m2)
     base = dict(espesor_mm=h, espesor_minimo_tabla_mm=h_min, carga_muerta_kn_m2=d_muerta,

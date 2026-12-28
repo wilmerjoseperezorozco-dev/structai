@@ -25,6 +25,21 @@ Un método numérico no se valida comparándolo consigo mismo: dos mallas del mi
 
 P-Delta: el motor aplica la norma tal como está escrita. La diferencia sale de la curvatura de cada columna (efecto P-δ), que Q no incluye. Con vigas flexibles pesa menos. Por encima de Q = 0,30 el motor no da factor; la carga crítica exacta de ese entrepiso está en Q = 0,82.
 
+### Las siete familias de `motor-numerico`
+
+Un caso por familia, con tres divisiones cada vez más finas. Error medido en todo el dominio de entrada, no solo en el ejemplo
+(`motor-numerico/tests/test_motor_numerico.py`).
+
+| Familia | Caso | Referencia ajena al método | Tolerancia de la API |
+|---|---|---|---|
+| Elementos finitos | Placa apoyada, con o sin suelo elástico | Serie de Navier | 1,5 % en flecha |
+| Volúmenes finitos | Rotura de presa | Ritter (1892) y Stoker (1957) | 2 % en lámina media; el frente seco queda corto y se avisa |
+| Diferencias finitas | Consolidación | Serie de Terzaghi | 1 %; con r > 0,5 se declara inestable |
+| Elementos discretos | Roca en una ladera | Dinámica del sólido rígido | 0,5 % en velocidad |
+| Elementos de contorno | Pila elíptica | Flujo potencial exacto | 1 % en velocidad máxima |
+| Sin malla (SPH) | Rotura de presa | Las mismas de volúmenes finitos | 2 % en lámina media; igual aviso del frente |
+| Lattice Boltzmann | Cilindros en malla cuadrada | Drummond y Tahir (1984) | 5 % en permeabilidad |
+
 ### Taludes: factor de seguridad antes y después de la corrección
 
 | Altura y ángulo | Antes | Ahora |
