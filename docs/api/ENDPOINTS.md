@@ -10,8 +10,8 @@ API: **StructAI API v1.17.0**. El contrato completo, legible por máquina, está
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 243 |
-| Con esquema de salida declarado | 210 |
+| Endpoints (sin contar la copia en `/v1`) | 244 |
+| Con esquema de salida declarado | 211 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
 | Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 7 |
@@ -25,7 +25,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Grupo | Endpoints | Con salida tipada |
 |---|---:|---:|
-| APU | 6 | 4 |
+| APU | 7 | 5 |
 | Acero formado en frío | 9 | 9 |
 | Admin | 2 | 0 |
 | Análisis estructural | 10 | 9 |
@@ -74,6 +74,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose | Apu Calculate Dinamico |
 | GET | `/apu/list` | — | APUItem[] | Apu List |
 | POST | `/apu/losa-aligerada` | APULosaAligeradaRequest | APULosaAligerada | Apu Losa Aligerada |
+| POST | `/apu/parejas-criticas` | SolicitudParejasCriticas | ResultadoParejasCriticas | Geometría frente a cobro: formaleta, excavación, acero, concreto, mano de obra y materiales compuestos |
 | GET | `/apu/plantilla` | — | — | Apu Plantilla |
 
 ## Acero formado en frío
