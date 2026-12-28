@@ -33,7 +33,11 @@ export type Proyecto = {
   fc_mpa: number;
   /** Velocidad básica del viento (Fig. B.6.4-1), m/s; null = no se evalúa. */
   viento_m_s: number | null;
+  /** Cómo lleva la losa la carga a las vigas (#1588). Sin definir, el motor la supone en dos direcciones y lo advierte. */
+  losa?: Losa | null;
 };
+export const LOSAS = { dos_direcciones: "Maciza, en dos direcciones", una_x: "Viguetas paralelas a X", una_y: "Viguetas paralelas a Y" } as const;
+export type Losa = keyof typeof LOSAS;
 
 /** Puntos de partida que cumplen: test_plantillas_edificio_210.py (orquestador) los pasa por el motor. */
 export const PLANTILLAS = plantillas as { id: string; nombre: string; proyecto: Proyecto }[];
@@ -94,6 +98,7 @@ export function solicitudDe(p: Proyecto) {
     carga_muerta_kpa: p.carga_muerta_kpa, carga_viva_kpa: p.carga_viva_kpa, aa: p.aa, av: p.av, perfil_suelo: p.perfil_suelo,
     capacidad: p.capacidad, fc_mpa: p.fc_mpa,
     viento: p.viento_m_s === null ? null : { v_m_s: p.viento_m_s, exposicion: "C" },
+    ...(p.losa ? { losa: p.losa } : {}),
   };
 }
 
@@ -169,7 +174,7 @@ export function deEnlace(texto: string): Proyecto | null {
       (p.divipola === null || /^\d{5}$/.test(p.divipola)) &&
       [p.aa, p.av, p.carga_muerta_kpa, p.carga_viva_kpa, p.fc_mpa].every(esNum) && (p.viento_m_s === null || esNum(p.viento_m_s)) &&
       uno(p.capacidad, ["DES", "DMO", "DMI"]) && uno(p.perfil_suelo, ["A", "B", "C", "D", "E"]) && uno(p.grupo_uso, ["I", "II", "III", "IV"]) &&
-      luces(p.luces_x_m) && luces(p.luces_y_m) && Array.isArray(p.pisos) && p.pisos.length >= 1 && p.pisos.length <= MAX_PISOS &&
+      (p.losa == null || Object.hasOwn(LOSAS, p.losa)) && luces(p.luces_x_m) && luces(p.luces_y_m) && Array.isArray(p.pisos) && p.pisos.length >= 1 && p.pisos.length <= MAX_PISOS &&
       p.pisos.every((q) => [q.altura_m, q.columna_mm, q.viga_b_mm, q.viga_h_mm].every(esNum));
     if (!bien) return null;
     // Solo los campos conocidos: un enlace no puede meter otros en la solicitud.
@@ -177,7 +182,7 @@ export function deEnlace(texto: string): Proyecto | null {
       nombre: p.nombre, municipio: p.municipio, departamento: p.departamento, divipola: p.divipola, aa: p.aa, av: p.av, capacidad: p.capacidad,
       perfil_suelo: p.perfil_suelo, grupo_uso: p.grupo_uso, luces_x_m: p.luces_x_m, luces_y_m: p.luces_y_m,
       pisos: p.pisos.map(({ altura_m, columna_mm, viga_b_mm, viga_h_mm }) => ({ altura_m, columna_mm, viga_b_mm, viga_h_mm })),
-      carga_muerta_kpa: p.carga_muerta_kpa, carga_viva_kpa: p.carga_viva_kpa, fc_mpa: p.fc_mpa, viento_m_s: p.viento_m_s,
+      carga_muerta_kpa: p.carga_muerta_kpa, carga_viva_kpa: p.carga_viva_kpa, fc_mpa: p.fc_mpa, viento_m_s: p.viento_m_s, losa: p.losa ?? null,
     };
   } catch {
     return null;

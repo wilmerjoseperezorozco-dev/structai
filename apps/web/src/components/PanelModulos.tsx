@@ -10,6 +10,7 @@ import VistaInforme from "@/components/VistaInforme";
 import type { Informe } from "@/lib/informe";
 import { fraseDe, supuestosDe } from "@/lib/supuestos";
 import { supabase } from "@/lib/supabase";
+import { grupoMotor, versionesMotores } from "@/lib/version-motores";
 
 // Panel común de los dominios con formulario por módulo (AquAI, GeoPot, Vías, Gerencia). Antes eran cuatro copias.
 
@@ -151,6 +152,8 @@ interface Resultado {
   visibles: { etiqueta: string; valor: string }[];
   entradas: Record<string, unknown>;
   datos: Record<string, unknown>;
+  /** Versión del motor al calcular; null si no se supo. */
+  version: Promise<string | null>;
 }
 
 export default function PanelModulos({
@@ -237,10 +240,12 @@ export default function PanelModulos({
     }
     const visibles = datosVisibles(modulo, values);
     setLoading(true);
+    // Se pide al calcular y no al guardar: entre las dos cosas el motor puede haberse actualizado.
+    const version = versionesMotores().then((v) => v?.[grupoMotor(tabla, modulo.id)] ?? null);
     try {
       const datos = await modulo.submit(entradas);
       if (id !== peticion.current) return;
-      setResultado({ moduloId: modulo.id, entradas, datos, visibles });
+      setResultado({ moduloId: modulo.id, entradas, datos, visibles, version });
     } catch (e: unknown) {
       if (id !== peticion.current) return;
       setError(e instanceof Error ? e.message : "Error calculando el módulo");
@@ -255,6 +260,7 @@ export default function PanelModulos({
     setSaving(true);
     setSaveError(null);
     try {
+      const version = await resultado.version;
       const { data: session } = await supabase.auth.getSession();
       const userId = session.session?.user.id;
       if (!userId) throw new Error("Debes iniciar sesión para guardar en Proyectos.");
@@ -265,7 +271,7 @@ export default function PanelModulos({
         nombre_proyecto: nombreProyecto || `${prefijoNombre} · ${modulo.label}`,
         entradas: resultado.entradas,
         resultados: resultado.datos,
-        notas: { modulo: modulo.id, supuestos: supuestosDe(resultado.datos).lista, ...(modulo.informe ? { datos: resultado.visibles } : {}) },
+        notas: { modulo: modulo.id, supuestos: supuestosDe(resultado.datos).lista, ...(version ? { version_motor: version } : {}), ...(modulo.informe ? { datos: resultado.visibles } : {}) },
         ...(columnasExtra ? columnasExtra(resultado.datos) : {}),
       });
       if (insertError) throw new Error(insertError.message);
