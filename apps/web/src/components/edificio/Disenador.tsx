@@ -6,8 +6,8 @@ import clsx from "clsx";
 import { VisorEdificio } from "@/components/portada/Edificio3D";
 import type { Escena } from "@/components/portada/escena3d";
 import {
-  MAX_PISOS, MAX_VANOS, PLANTILLAS, aEnlace, cantidadesCompletas, deEnlace, disenar, modeloDe, zonaSismica,
-  type Diseno, type Piso, type Proyecto,
+  LOSAS, MAX_PISOS, MAX_VANOS, PLANTILLAS, aEnlace, cantidadesCompletas, deEnlace, disenar, modeloDe, zonaSismica,
+  type Diseno, type Losa, type Piso, type Proyecto,
 } from "@/lib/edificio-api";
 import SupuestosDelMotor from "@/components/SupuestosDelMotor";
 import { descargarDxf, edificioDxf } from "@/lib/edificio-dxf";
@@ -292,6 +292,13 @@ export default function Disenador() {
               <Numero etiqueta="f'c" unidad="MPa" valor={p.fc_mpa} min={17} max={56} alCambiar={(fc_mpa) => cambiar({ fc_mpa })} />
               {p.viento_m_s !== null && <Numero etiqueta="Viento" unidad="m/s" valor={p.viento_m_s} min={1} max={80} alCambiar={(viento_m_s) => cambiar({ viento_m_s })} />}
             </div>
+            <label className="block text-xs text-concrete-400">Losa
+              <select className={clsx(caja, "mt-1")} value={p.losa ?? ""} onChange={(e) => cambiar({ losa: (e.target.value || null) as Losa | null })}>
+                <option value="">Sin definir</option>
+                {Object.entries(LOSAS).map(([k, nombre]) => <option key={k} value={k}>{nombre}</option>)}
+              </select>
+            </label>
+            <p className="text-xs text-concrete-500">Las viguetas cargan solo las vigas perpendiculares a ellas. Sin definir, se supone maciza en dos direcciones.</p>
             <p className="text-xs text-concrete-500">La carga muerta incluye losa, acabados y muros; el peso de vigas y columnas lo suma el motor.</p>
             <label className="flex min-h-8 items-center gap-2 text-sm text-concrete-300">
               <input type="checkbox" className="h-4 w-4 accent-[#13294B]" checked={p.viento_m_s !== null} onChange={(e) => cambiar({ viento_m_s: e.target.checked ? 36 : null })} />

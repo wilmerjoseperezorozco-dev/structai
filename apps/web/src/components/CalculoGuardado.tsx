@@ -17,6 +17,11 @@ function informeDe(c: Guardado): Informe | null {
   }
 }
 
+const AVISO = {
+  anterior: "El motor cambió después de este cálculo y el resultado puede ser otro. Vuelve a calcularlo antes de usarlo.",
+  sin_registro: "Este cálculo no dice con qué versión del motor se hizo. Vuelve a calcularlo antes de usarlo.",
+};
+
 /** Un cálculo guardado desde un panel: se abre para ver datos y resultado, y se puede borrar con confirmación. */
 export default function CalculoGuardado({ c, onBorrado }: { c: Guardado; onBorrado: () => void }) {
   const [abierto, setAbierto] = useState(false);
@@ -35,11 +40,15 @@ export default function CalculoGuardado({ c, onBorrado }: { c: Guardado; onBorra
         <span className="min-w-0">
           <span className="block text-sm text-concrete-100">{c.modulo}</span>
           <span className="block text-xs text-concrete-400">{c.area}</span>
+          {c.version === "anterior" && <span className="block text-xs text-amber-800">Calculado con una versión anterior</span>}
         </span>
         <span className="shrink-0 text-xs text-concrete-400">{formatearFechaColombia(c.creado, { dateStyle: "medium" })}</span>
       </summary>
       {abierto && (
         <div className="space-y-4 border-t border-concrete-700 p-3">
+          {(c.version === "anterior" || c.version === "sin_registro") && (
+            <p role="note" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">{AVISO[c.version]}</p>
+          )}
           {informe ? (
             <VistaInforme informe={informe} titulo={c.modulo} proyecto={c.nombre} datos={c.datos} />
           ) : (

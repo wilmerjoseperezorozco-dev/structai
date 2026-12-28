@@ -5,6 +5,7 @@ import { GEOPOT_MODULES } from "@/components/geopot/moduleSpecs";
 import { GERENCIA_MODULES } from "@/components/gerencia/moduleSpecs";
 import { VIAS_MODULES } from "@/components/vias/moduleSpecs";
 import { supabase } from "@/lib/supabase";
+import { estadoVersion, grupoMotor, versionesMotores, type EstadoVersion } from "@/lib/version-motores";
 
 /** Cálculos que los paneles guardan con «Guardar en Proyectos». Cada panel escribe en su tabla; la página Proyectos los lee todos. */
 export interface Guardado {
@@ -19,6 +20,8 @@ export interface Guardado {
   /** Con qué se dibuja el resultado y los datos como se leían en el formulario. Sin esto se listan los campos. */
   informe?: ModuloSpec["informe"];
   datos: { etiqueta: string; valor: string }[];
+  /** Frente al motor de hoy; null si no se pudo consultar. */
+  version: EstadoVersion | null;
 }
 
 type Modulo = Pick<ModuloSpec, "id" | "label" | "informe">;
@@ -32,6 +35,7 @@ const TABLAS: { tabla: string; area: string; modulos: readonly Modulo[] }[] = [
 const objeto = (x: unknown): Record<string, unknown> => (x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
 
 export async function cargarGuardados(userId: string): Promise<{ calculos: Guardado[]; fallaron: string[] }> {
+  const hoy = versionesMotores();
   const partes = await Promise.all(
     TABLAS.map(async ({ tabla, area, modulos }) => {
       const { data, error } = await supabase
@@ -40,6 +44,7 @@ export async function cargarGuardados(userId: string): Promise<{ calculos: Guard
         .eq("user_id", userId)
         .order("created_at", { ascending: false });
       if (error) return { calculos: [], fallo: area };
+      const versiones = await hoy;
       const calculos = (data ?? []).map((f): Guardado => {
         const notas = objeto(f.notas), mod = modulos.find((m) => m.id === notas.modulo);
         return {
@@ -47,6 +52,7 @@ export async function cargarGuardados(userId: string): Promise<{ calculos: Guard
           modulo: mod?.label ?? "Cálculo", // un módulo retirado conserva su resultado
           entradas: objeto(f.entradas), resultados: objeto(f.resultados),
           informe: mod?.informe,
+          version: estadoVersion(notas.version_motor, versiones?.[grupoMotor(tabla, String(notas.modulo))]),
           datos: Array.isArray(notas.datos) ? notas.datos.map((d) => ({ etiqueta: String(objeto(d).etiqueta ?? ""), valor: String(objeto(d).valor ?? "") })) : [],
         };
       });
