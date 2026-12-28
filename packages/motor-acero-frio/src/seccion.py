@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Sequence
 
 import numpy as np
+from .numeros import es_finito
 
 
 @dataclass(frozen=True)
@@ -58,7 +59,7 @@ def _int2(fi: float, fj: float, gi: float, gj: float, l: float, t: float) -> flo
 
 def propiedades_brutas(nodos: Sequence[tuple[float, float]], t: float) -> Propiedades:
     """Propiedades de la línea poligonal `nodos` (mm) con espesor t (mm). Falla si la geometría es degenerada."""
-    if not (t > 0 and math.isfinite(t)):
+    if not (t > 0 and es_finito(t)):
         raise ValueError(f"Espesor t = {t} inválido: debe ser positivo (NSR-10 F.4.3.1).")
     if len(nodos) < 2:
         raise ValueError("Se necesitan al menos 2 nodos para definir la sección (NSR-10 F.4.3.1).")
@@ -111,9 +112,9 @@ class GeometriaC:
 
     def __post_init__(self) -> None:
         for nombre, v in (("H", self.H), ("B", self.B), ("t", self.t)):
-            if not (v > 0 and math.isfinite(v)):
+            if not (v > 0 and es_finito(v)):
                 raise ValueError(f"{nombre} = {v} inválido: debe ser positivo (NSR-10 F.4.3.1).")
-        if not (self.D >= 0 and math.isfinite(self.D)):
+        if not (self.D >= 0 and es_finito(self.D)):
             raise ValueError(f"D = {self.D} inválido: 0 para C sin pestaña o positivo (NSR-10 F.4.2.4).")
         if self.H <= 2 * self.t or self.B <= 2 * self.t:
             raise ValueError("H y B deben exceder 2t para que existan anchos planos (NSR-10 F.4.2).")

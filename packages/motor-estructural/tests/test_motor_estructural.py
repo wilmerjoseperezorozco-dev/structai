@@ -1,4 +1,4 @@
-"""Tests motor-estructural (InfraCortex) — IFC → PINN → NSR-10 Títulos A/B/C.
+"""Tests motor-estructural (InfraCortex) — IFC → topología → chequeo determinista NSR-10 Títulos A/B/C.
 
 Mismo patrón que el resto de motores: cada aserción verifica contra el
 valor real observado al correr el motor, no un número supuesto. Los
@@ -271,3 +271,59 @@ def test_calcular_separaciones_ordena_por_y_no_por_orden_de_llegada():
     resultados = sensor.calcular_separaciones(detecciones_desordenadas)
 
     assert [r.separacion_mm for r in resultados] == pytest.approx([70.0, 70.0])
+
+
+def test_l2c07_t0_a_mano_ecuacion_a266():
+    # L2c-07 (#559): T0 = 0,1·Av·Fv/(Aa·Fa) (A.2.6-6, pág. 70). Atlántico: Aa·Fa = 0,45/2,5 = 0,18; Av·Fv = 0,432/1,2 = 0,36.
+    # T0 = 0,1·0,36/0,18 = 0,20 s (el código invertido daba 0,05 s).
+    assert _espectro(ZONA_SISMICA_ATLANTICO)["T0"] == pytest.approx(0.20, abs=1e-9)
+
+
+def test_l2c05_un_piso_sin_viva_gobierna_14d_a_mano():
+    # L2c-05 (#559), B.2.4-1 (pág. 225). CM = (4,80 + 1,50)·4,00·1000 = 25 200 N → 1,4D = 35 280 N,
+    # mayor que 1,2D + 1,0E = 30 240 + Ve (Ve ≈ 2 268 N) = 32 508 N.
+    cargas = {**CARGAS_GRAVEDAD_DEFAULT, "numero_pisos": 1, "carga_viva_piso": 0.0}
+    r = calcular_demanda_cortante_nudo(cargas, ZONA_SISMICA_ATLANTICO, altura_piso_mm=3000.0)
+    assert r["CM_N"] == pytest.approx(25200.0)
+    assert r["Vu_14D_N"] == pytest.approx(35280.0)
+    assert r["Vu_sismo_N"] == pytest.approx(32508.0, abs=1.0)
+    assert r["combinacion_governa"] == "1.4D" and r["Vu_diseno_N"] == pytest.approx(35280.0)
+
+
+@pytest.mark.parametrize("campo, valor", [("tributaria_viga", -1.0), ("tributaria_viga", 0.0), ("tributaria_viga", float("nan")),
+                                          ("tributaria_viga", float("inf")), ("carga_viva_piso", -2.0),
+                                          ("peso_propio_losa", float("nan")), ("numero_pisos", 0)])
+def test_l2c06_cargas_invalidas_fallan_nombrando_el_campo(campo, valor):
+    with pytest.raises(ValueError, match=campo):
+        calcular_demanda_cortante_nudo({**CARGAS_GRAVEDAD_DEFAULT, campo: valor}, ZONA_SISMICA_ATLANTICO, altura_piso_mm=3000.0)
+
+
+# ── #746: exponente k de A.4.3.2 ──────────────────────────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("T,k", [(0.3, 1.0), (0.5, 1.0), (0.51, 1.005), (1.0, 1.25), (2.5, 2.0), (2.51, 2.0), (4.0, 2.0)])
+def test_exponente_k_por_tramos_a432(T, k):
+    from src.load_engine import exponente_k_a432
+    assert exponente_k_a432(T) == pytest.approx(k)
+
+
+def test_exponente_k_rechaza_periodo_invalido():
+    from src.load_engine import exponente_k_a432
+    for T in (0.0, -1.0, float("nan")):
+        with pytest.raises(ValueError):
+            exponente_k_a432(T)
+
+
+def test_reparto_con_k_suma_el_basal_y_coincide_con_a433():
+    from src.load_engine import exponente_k_a432
+    # Ec. A.4.3-3 a mano: 4 pisos iguales de 3 m, T = 1,5 s → k = 1,5
+    k = exponente_k_a432(1.5)
+    h = [3.0, 6.0, 9.0, 12.0]
+    cvx = [x ** k / sum(y ** k for y in h) for x in h]
+    assert sum(cvx) == pytest.approx(1.0) and all(c >= 0 for c in cvx)
+    assert cvx[-1] > 4 / 10                     # con k = 1 el último piso tomaría 12/30 = 0,40
+
+
+@pytest.mark.parametrize("extra", [dict(xi_pct=-5.0), dict(xi_pct=0.0), dict(xi_pct=float("nan")), dict(xi_pct=150.0),
+                                   dict(metodo_amortiguamiento="asce-fema")])
+def test_amortiguamiento_invalido_se_rechaza_794(extra):
+    with pytest.raises(ValueError, match="amortiguamiento"):
+        calcular_demanda_cortante_nudo(CARGAS_GRAVEDAD_DEFAULT, ZONA_SISMICA_ATLANTICO, **extra)

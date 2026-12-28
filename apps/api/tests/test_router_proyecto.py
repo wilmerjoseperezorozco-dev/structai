@@ -97,4 +97,6 @@ def test_si_supabase_falla_se_calcula_igual_y_se_declara(cliente, monkeypatch):
             raise RuntimeError("sin conexión")
     monkeypatch.setattr(rp, "_cliente_supabase", lambda: Roto())
     j = cliente.post("/proyecto/estructural", json=SOL).json()
-    assert j["persistido"] is False and j["artefactos"]["zapata"]["resultado"]["valor"]["cumple"] is True
+    zap = j["artefactos"]["zapata"]["resultado"]["valor"]
+    assert j["persistido"] is False and zap["cumple_verificaciones_ejecutadas"] is True
+    assert zap["cumple"] is None and zap["estado_asentamiento"] == "no_evaluado"   # #677: sin ks ni geotecnia

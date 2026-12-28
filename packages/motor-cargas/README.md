@@ -12,9 +12,9 @@ Carga muerta y viva por m² de entrepiso o cubierta: peso propio de losa maciza 
 | Normas y métodos | NSR-10 Título B, capítulos B.2.4, B.3 y B.4 |
 | Endpoints | 3 (3 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 22 funciones en 2 archivos |
+| Pruebas del paquete | 29 funciones en 3 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 

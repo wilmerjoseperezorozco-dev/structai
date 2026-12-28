@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "bim-intelligence"
 version = "0.1.0"
-description = "Motor BIM: IfcOpenShell + MCP server + Qdrant para Construdata"
+description = "Motor BIM: IfcOpenShell + MCP server + Qdrant para StructAI"
 requires-python = ">=3.11"
 dependencies = [
     # IFC / BIM

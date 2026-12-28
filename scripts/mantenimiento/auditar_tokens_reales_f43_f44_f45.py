@@ -5,7 +5,7 @@ que solo ESTIMA tokens por caracteres (~4.5 chars/token) y nunca
 verifica con el tokenizer real -- a diferencia de F.4.6, que ya
 incorpora el segundo paso de verificacion real
 (_resplit_titulo_f_f46_por_limite_tokens.py). Ver
-[[project_construdata_limite_tokens_embeddings]] para el hallazgo
+[[project_limite_tokens_embeddings]] para el hallazgo
 completo.
 
 Este script NO re-trochea nada -- solo AUDITA: trae todos los chunks

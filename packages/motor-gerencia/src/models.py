@@ -41,10 +41,25 @@ class Snapshot:
         return self.quality_pct / 100
 
     @property
-    def ppi(self) -> float:
-        base = self.ev / self.ac if self.ac else 0.0
-        factor = self.resources_planned / self.resources_actual if self.resources_actual else 1.0
-        return base * factor
+    def ppi(self) -> Optional[float]:
+        """PPI = CPI · (recursos planeados / recursos reales). #705: None si no está definido; nunca se sustituye un
+        denominador nulo por 1 (eso reportaba desempeño "normal" sin base):
+          - AC = 0: el CPI no está definido;
+          - recursos reales = 0: la razón de productividad no está definida (con trabajo ganado es una inconsistencia
+            del reporte; sin ejecución, aún no hay índice);
+          - recursos planeados = 0: no hay línea base de recursos con qué comparar."""
+        return None if self.ppi_motivo else (self.ev / self.ac) * (self.resources_planned / self.resources_actual)
+
+    @property
+    def ppi_motivo(self) -> Optional[str]:
+        if not self.ac:
+            return "PPI no definido: costo real AC = 0 (CPI indefinido)."
+        if not self.resources_actual:
+            return ("PPI no definido: recursos reales = 0 con valor ganado reportado; revise el reporte de recursos."
+                    if self.ev else "PPI no definido: recursos reales = 0 (sin ejecución todavía).")
+        if not self.resources_planned:
+            return "PPI no definido: recursos planeados = 0 (sin línea base de recursos)."
+        return None
 
     @property
     def sv(self) -> float:
@@ -80,7 +95,7 @@ class Snapshot:
             "period": self.period,
             "pv": self.pv, "ev": self.ev, "ac": self.ac,
             "cpi": round(self.cpi, 4), "spi": round(self.spi, 4),
-            "qpi": round(self.qpi, 4), "ppi": round(self.ppi, 4),
+            "qpi": round(self.qpi, 4), "ppi": (round(self.ppi, 4) if self.ppi is not None else None),
             "sv": round(self.sv, 2), "cv": round(self.cv, 2), "tcpi": round(self.tcpi, 4),
             "eac": (round(self.eac_o_none, 2) if self.eac_o_none is not None else None), "percent_complete": self.percent_complete,
             "quality_pct": self.quality_pct, "incidents": self.incidents,

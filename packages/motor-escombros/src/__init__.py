@@ -4,7 +4,7 @@ Mismo patrón que motor-priorizacion: recibe el Request Pydantic y devuelve dict
 """
 from __future__ import annotations
 
-from .contrato_api import AVISO_ESCOMBROS, resultados_con_contrato
+from .contrato_api import AVISO_ESCOMBROS, procedencias, resultados_con_contrato
 from .modelo import estimar, resolver_estrategia, sensibilidad, _ganadora
 from .schemas import (CoeficienteTipologia, Costos, Edificacion, Escombrera, EscombrosRequest, EscombrosResponse,
                       PlantaCandidata, SaludEscombros)
@@ -35,7 +35,8 @@ def calcular_escombros(req: EscombrosRequest) -> dict:
         "ahorro_mina_urbana": ahorro,
         "sensibilidad": sens,
         "aviso_escombros": AVISO_ESCOMBROS,
-        "resultados": {k: v.model_dump() for k, v in resultados_con_contrato(masas, conv, mina, sens, req.meta_aprovechamiento).items()},
+        "resultados": {k: v.model_dump() for k, v in resultados_con_contrato(
+            masas, conv, mina, sens, req.meta_aprovechamiento, procedencias(req)).items()},
         "metodologia": ("Estimación por edificación con coeficientes declarados por tipología; localización de plantas de "
                         "trituración con capacidad y asignación de flujos a planta o escombrera por programación entera mixta "
                         "(scipy.optimize.milp / HiGHS), comparada con la estrategia convencional."),

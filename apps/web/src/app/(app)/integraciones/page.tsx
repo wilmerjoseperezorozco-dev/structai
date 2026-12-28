@@ -10,32 +10,49 @@ import { supabase } from "@/lib/supabase";
 // quede activo, ver apps/api/mcp_server.py para el detalle técnico
 // completo). Esta página es el único lugar donde un usuario real puede
 // encontrar y configurar esto — antes solo vivía en el código.
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 const MCP_URL = `${BASE}/mcp`;
 
 type EstadoMCP = "verificando" | "disponible" | "no_disponible";
 
-function CopyBlock({ texto }: { texto: string }) {
-  const [copiado, setCopiado] = useState(false);
+// El comando se muestra con un marcador y se copia con el token vigente al momento de copiar.
+const comando = (token: string) =>
+  `claude mcp add --transport http structai ${MCP_URL} --header "Authorization: Bearer ${token}"`;
 
-  const copiar = () => {
-    navigator.clipboard.writeText(texto);
-    setCopiado(true);
-    setTimeout(() => setCopiado(false), 2000);
+function CopiarComando() {
+  const [estado, setEstado] = useState<"listo" | "copiado" | "error" | "sin_sesion">("listo");
+
+  const copiar = async () => {
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) {
+        setEstado("sin_sesion");
+        return;
+      }
+      await navigator.clipboard.writeText(comando(token));
+      setEstado("copiado");
+      setTimeout(() => setEstado("listo"), 2000);
+    } catch {
+      setEstado("error");
+    }
   };
 
   return (
-    <div className="relative">
-      <pre className="bg-ink-950 border border-concrete-700 rounded-xl p-3 pr-11 text-xs text-concrete-200 overflow-x-auto whitespace-pre-wrap break-all">
-        {texto}
+    <div className="space-y-2">
+      <pre className="bg-ink-950 border border-concrete-700 rounded-xl p-3 text-xs text-concrete-200 overflow-x-auto whitespace-pre-wrap break-all">
+        {comando("<tu-token-de-sesión>")}
       </pre>
       <button
+        type="button"
         onClick={copiar}
-        aria-label="Copiar"
-        className="absolute top-2 right-2 p-1.5 rounded-lg bg-concrete-800 hover:bg-concrete-700 text-concrete-300 hover:text-white transition"
+        className="flex items-center gap-2 rounded-lg bg-concrete-700 px-3 py-1.5 text-xs font-medium text-concrete-50 transition hover:bg-concrete-600"
       >
-        {copiado ? <Check size={14} className="text-brand-400" /> : <Copy size={14} />}
+        {estado === "copiado" ? <Check size={14} className="text-brand-400" /> : <Copy size={14} />}
+        {estado === "copiado" ? "Copiado con tu token" : "Copiar con mi token"}
       </button>
+      {estado === "error" && <p role="alert" className="text-xs text-red-800">No se pudo copiar. Revisa los permisos del portapapeles del navegador.</p>}
+      {estado === "sin_sesion" && <p role="alert" className="text-xs text-red-800">Tu sesión expiró. Vuelve a iniciar sesión para copiar el comando.</p>}
     </div>
   );
 }
@@ -47,7 +64,7 @@ function Paso({ numero, titulo, children }: { numero: number; titulo: string; ch
         {numero}
       </div>
       <div className="min-w-0 flex-1 space-y-2">
-        <p className="text-sm font-semibold text-white">{titulo}</p>
+        <p className="text-sm font-semibold text-concrete-50">{titulo}</p>
         {children}
       </div>
     </div>
@@ -56,20 +73,16 @@ function Paso({ numero, titulo, children }: { numero: number; titulo: string; ch
 
 export default function IntegracionesPage() {
   const [estado, setEstado] = useState<EstadoMCP>("verificando");
-  const [token, setToken] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelado = false;
 
     async function verificar() {
-      const { data } = await supabase.auth.getSession();
-      if (!cancelado) setToken(data.session?.access_token ?? null);
-
       try {
-        // GET a /mcp confirma si ENABLE_MCP está activo en este backend —
-        // sin esto, la página mostraría pasos que no funcionan todavía.
+        // GET a /mcp confirma si ENABLE_MCP está activo en este backend. 404 = no montado; 5xx = montado pero caído.
+        // Cualquier otra respuesta (200, 401, 405…) indica que el servidor MCP está respondiendo.
         const res = await fetch(MCP_URL, { method: "GET" });
-        if (!cancelado) setEstado(res.status === 404 ? "no_disponible" : "disponible");
+        if (!cancelado) setEstado(res.status === 404 || res.status >= 500 ? "no_disponible" : "disponible");
       } catch {
         if (!cancelado) setEstado("no_disponible");
       }
@@ -81,10 +94,6 @@ export default function IntegracionesPage() {
     };
   }, []);
 
-  const comandoClaudeCode = token
-    ? `claude mcp add --transport http structai ${MCP_URL} --header "Authorization: Bearer ${token}"`
-    : `claude mcp add --transport http structai ${MCP_URL} --header "Authorization: Bearer <tu-token-de-sesión>"`;
-
   return (
     <div className="flex flex-col gap-6 px-4 py-6">
       <div className="flex items-center gap-3">
@@ -92,7 +101,7 @@ export default function IntegracionesPage() {
           <Plug size={26} className="text-ink-950" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-lg font-bold text-white">Integraciones</h2>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-900">Integraciones</h1>
           <p className="text-xs text-concrete-400">Usa StructAI desde tus propias herramientas de IA</p>
         </div>
       </div>
@@ -100,7 +109,7 @@ export default function IntegracionesPage() {
       <div className="bg-concrete-800 border border-concrete-700 rounded-2xl p-4 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold text-white">StructAI para IA (MCP)</h3>
+            <h3 className="text-sm font-semibold text-concrete-50">StructAI para IA (MCP)</h3>
             <p className="text-xs text-concrete-400 mt-1">
               Consulta NSR-10, NTC y precios de construcción directamente desde Claude, sin salir de tu
               editor o terminal — mismos datos y trazabilidad normativa que el chat web.
@@ -127,12 +136,13 @@ export default function IntegracionesPage() {
         )}
 
         <div className="space-y-4 pt-2 border-t border-concrete-700">
-          <Paso numero={1} titulo="Con Claude Code (disponible hoy)">
+          <Paso numero={1} titulo={estado === "disponible" ? "Con Claude Code" : "Con Claude Code (cuando se active)"}>
             <p className="text-xs text-concrete-400">
-              Copia y pega este comando en tu terminal. Usa el token de tu sesión actual de StructAI —
-              no compartas este comando con nadie más, funciona como tu contraseña.
+              El botón copia el comando con el token de tu sesión actual. No lo compartas: funciona como tu
+              contraseña mientras la sesión esté vigente. El token vence con la sesión, por lo general en una hora;
+              cuando deje de funcionar, vuelve a copiarlo desde aquí.
             </p>
-            <CopyBlock texto={comandoClaudeCode} />
+            <CopiarComando />
           </Paso>
 
           <Paso numero={2} titulo="Con claude.ai o Claude Desktop (próximamente)">

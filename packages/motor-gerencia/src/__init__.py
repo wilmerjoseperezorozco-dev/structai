@@ -7,13 +7,22 @@ from .evm import (
     forecast_eac, cross_project_summary,
 )
 from .ml_engine import (
-    linear_regression, predict_values, detect_anomalies,
+    linear_regression, predict_values, detect_anomalies, z_maximo_posible,
     predict_completion_date, risk_score, forecast_kpis,
     pearson_correlation, kpi_correlation_matrix,
 )
 
 
 from .contrato_api import resultados_con_contrato  # noqa: E402
+from .economia import (  # noqa: E402,F401  (#1244)
+    ResultadoAlternativasMotor, ResultadoDepreciacionMotor, ResultadoSensibilidadMotor, ResultadoTasasMotor,
+    SolicitudAlternativas, SolicitudDepreciacion, SolicitudSensibilidad, SolicitudTasas,
+    alternativas_contrato, depreciacion_contrato, sensibilidad_contrato, tasas_contrato,
+)
+from .obra import (  # noqa: E402,F401  (#1244 F2)
+    ResultadoFlujoObraMotor, ResultadoRecursosMotor, SolicitudFlujoObra, SolicitudRecursos,
+    flujo_obra_contrato, recursos_contrato,
+)
 from .programacion import SolicitudProgramacion, programar, festivos_respuesta  # noqa: E402,F401  (#446)
 
 def _snapshot_from_input(s: SnapshotInput, bac: float) -> Snapshot:
@@ -78,8 +87,18 @@ def detectar_anomalias(req: ProjectSeriesRequest) -> dict:
     if req.kpi not in ("cpi", "spi", "qpi", "ppi"):
         return {"error": f"KPI inválido: {req.kpi}"}
     series = [getattr(s, req.kpi) for s in proj.snapshots]
+    faltan = [s for s, v in zip(proj.snapshots, series) if v is None]
+    if faltan:                                                  # #705: no se buscan anomalías en una serie con huecos
+        return {"error": f"{req.kpi.upper()} no definido en {len(faltan)} períodos: "
+                         + "; ".join(f"{s.period}: {s.ppi_motivo}" for s in faltan)}
     idx = detect_anomalies(series, threshold=req.anomaly_threshold)
+    zmax = z_maximo_posible(len(series))
+    evaluable = zmax > req.anomaly_threshold
     return {
+        "evaluable": evaluable,
+        "nota": None if evaluable else (
+            f"Con {len(series)} períodos |z| no puede pasar de {zmax:.2f} y el umbral es {req.anomaly_threshold:g}: ningún valor "
+            "se marcaría aunque fuera extremo. La lista vacía NO significa que no haya anomalías; agregue períodos."),
         "kpi": req.kpi,
         "indices_anomalos": idx,
         "periodos_anomalos": [proj.snapshots[i].period for i in idx],

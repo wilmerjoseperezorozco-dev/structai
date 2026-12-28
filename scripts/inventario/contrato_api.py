@@ -34,12 +34,12 @@ METODOS = ("get", "post", "put", "patch", "delete")
 # Línea base del 28 nov 2026: 100 de 117 endpoints sin esquema de respuesta. Solo puede bajar.
 # 2 dic 2026: Vías tipado (20 endpoints, #356) → 80; GeoPot (12) → 68; 3 dic: Gerencia → 59, Acero → 50, AquAI → 42,
 # Geotecnia (8, con valor tipado) → 34.
-MAX_SIN_SALIDA_TIPADA = 34
+MAX_SIN_SALIDA_TIPADA = 33
 
 # Segundo trinquete (3 dic 2026, #356): endpoints cuya salida alcanza el `ResultadoMotor` genérico, cuyo `valor` es
 # `Any`. Declaran esquema, pero un cliente no sabe qué trae `valor` sin leer el código. Se tipan con una subclase por
 # resultado (ver packages/motor-geotecnia/src/schemas_salida.py). Solo puede bajar.
-MAX_VALOR_LIBRE = 9  # 23 → 15 acero-frío (8) → 12 AquAI saneamiento (3) → 9 TopoVía (3)
+MAX_VALOR_LIBRE = 7  # 23 → 15 acero-frío (8) → 12 AquAI saneamiento (3) → 9 TopoVía (3) → 7 APU (2, #528)
 GENERICO = "ResultadoMotor"
 
 _FICTICIAS = {

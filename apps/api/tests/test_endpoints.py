@@ -1,5 +1,5 @@
 """
-Tests de integración end-to-end para la API de Construdata.
+Tests de integración end-to-end para la API de StructAI.
 
 Cubre lo que existe de verdad en este backend (no ChromaDB/FAISS ni un
 endpoint de carga de PDF en runtime — el corpus normativo se ingesta con
@@ -63,6 +63,12 @@ def _mock_jwks(monkeypatch):
     """Todos los tests usan la clave pública ES256 de prueba en vez de golpear el JWKS real."""
     fake_key = SimpleNamespace(key=_TEST_PRIVATE_KEY.public_key())
     monkeypatch.setattr(auth_module._jwks_client, "get_signing_key_from_jwt", lambda token: fake_key)
+
+
+@pytest.fixture(autouse=True)
+def _con_cupo_de_chat(monkeypatch):
+    """El usuario de prueba no existe en la base: el cupo se simula disponible (su lógica se prueba en test_freemium_limite)."""
+    monkeypatch.setattr(main_module, "_reservar_cupo_estricto", lambda user_id, recurso, cantidad: None)
 
 
 def _bearer_token(user_id: str = TEST_USER_ID, email: str = "ingeniero@test.com", expired: bool = False) -> str:
@@ -193,7 +199,8 @@ async def test_ask_timeout_llm_externo(client: AsyncClient):
         res = await client.post("/ask", json={"pregunta": "¿Qué dice la NSR-10 sobre columnas?"})
 
     assert res.status_code == 500
-    assert "Error en RAG" in res.json()["detail"]
+    assert "Error interno" in res.json()["detail"]
+    assert "Groq" not in res.json()["detail"]  # el detalle de la excepción queda en el log, no en la respuesta
 
 
 @pytest.mark.asyncio
@@ -410,7 +417,7 @@ async def test_rate_limit_ask_bloquea_tras_10_por_minuto(client: AsyncClient):
 
 @pytest.mark.asyncio
 async def test_rate_limit_cuenta_la_ip_real_detras_de_cloud_run(monkeypatch):
-    """#403: sin JWT, en Cloud Run el cupo es por la IP que agrega el proxy (la última de X-Forwarded-For).
+    """#403: sin JWT, detrás del proxy de producción el cupo es por la IP que agrega el proxy (la última de X-Forwarded-For).
     Otra IP real tiene su propio cupo, y una IP inventada a la izquierda no da cupo nuevo.
     App mínima con la misma key_func de producción (auth.rate_limit_key), para no depender de RAG."""
     from fastapi import FastAPI
@@ -495,3 +502,21 @@ async def test_apu_calculate_agrega_resultados_con_contrato(client: AsyncClient,
     assert res.status_code == 200, res.text
     cuerpo = res.json()
     assert cuerpo["resultados"]["costo_directo"]["valor"]["total_cop"] == pytest.approx(cuerpo["costo_directo"])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("ruta", ["/ask", "/consultar"])
+async def test_chat_en_pausa_si_no_se_puede_contar_el_cupo(client: AsyncClient, monkeypatch, ruta):
+    """#1378: sin contador se responde 503 y no se llama al modelo, que se paga por uso."""
+    if not main_module.RAG_AVAILABLE:
+        pytest.skip("RAG_AVAILABLE=False en este entorno")
+
+    def _caido(*_):
+        raise main_module.CupoNoVerificable("Supabase caído")
+    monkeypatch.setattr(main_module, "_reservar_cupo_estricto", _caido)
+    with patch("main.rag_ask") as modelo, patch("main.ask_delegado") as delegado:
+        res = await client.post(ruta, json={"pregunta": "¿Qué dice la NSR-10 sobre columnas?"})
+    assert res.status_code == 503
+    assert "en pausa" in res.json()["detail"]
+    modelo.assert_not_called()
+    delegado.assert_not_called()

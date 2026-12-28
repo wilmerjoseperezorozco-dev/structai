@@ -81,8 +81,9 @@ def test_hx_maximo_350_en_des_c_21_6_4_2():
 @pytest.mark.parametrize("nivel,k1,k2", [("DES", 0.3, 0.09), ("DMO", 0.2, 0.06)])
 def test_ash_ecuaciones_c_21_6_4_4_y_c_21_3_5_7(nivel, k1, k2):
     sec = SeccionColumna(500, 500, 3, "7", "4", 40.0)
-    bc = 500 - 2 * 40 - DIAMETRO_MM["4"]
+    bc = 500 - 2 * 40            # #716: entre bordes externos del estribo, como Ach (NSR-10 C.2)
     ag, ach = 500 * 500, (500 - 80) ** 2
+    assert bc ** 2 == ach
     esperado = max(k1 * 100 * bc * M.fc / M.fyt * (ag / ach - 1), k2 * 100 * bc * M.fc / M.fyt)
     assert ash_requerido(sec, 100, M, nivel) == pytest.approx(esperado)
     for d in _disenos(nivel):

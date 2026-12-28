@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from .viga import (AREA_MM2, DIAMETRO_MM, PHI_CORTANTE, PHI_FLEXION, Materiales, Verificacion, beta1,
-                   verificar_fc_capacidad)
+                   momento_nominal_doble, verificar_fc_capacidad)
 
 NIVELES = ("DMI", "DMO", "DES")
 RHO_MAX = 0.025                      # C.21.3.4.3 y C.21.5.2.1
@@ -43,9 +43,18 @@ class DemandaViga:
     M_pos_apoyo: float       # kN·m, sagging máximo en la cara del apoyo (inversión por sismo)
     M_pos_vano: float        # kN·m, sagging máximo en la luz
     V_max: float             # kN, |V| máximo de las combinaciones del análisis en la cara del apoyo
-    V_gravedad: float        # kN, |V| de 1.2D+1.0L en la cara (para Ve por capacidad)
+    V_gravedad: float        # kN, |V| de 1.2D+1.0L en la cara; Ve usa máx(este, w_grav·ln/2) (#559 P-01)
     w_grav: float            # kN/m, 1.2D+1.0L sobre la viga (para Ve por capacidad)
     V_centro: float          # kN, |V| máximo del análisis a 2h de la cara (zona central)
+
+    def __post_init__(self) -> None:
+        """#559 lote 2b (D-03): con NaN la comparación devolvía armados que 'cumplían'."""
+        if not (math.isfinite(self.luz_libre_m) and self.luz_libre_m > 0):
+            raise ValueError("luz_libre_m debe ser finita y positiva")
+        for n in ("M_neg_apoyo", "M_pos_apoyo", "M_pos_vano", "V_max", "V_gravedad", "w_grav", "V_centro"):
+            x = getattr(self, n)
+            if not (math.isfinite(x) and x >= 0):
+                raise ValueError(f"{n} debe ser finito y no negativo (magnitud; recibido {x!r})")
 
 
 @dataclass(frozen=True)
@@ -101,8 +110,28 @@ def _n_min_para(M: float, b: float, d: float, dia: str, m: Materiales, n_hasta: 
     return None
 
 
+def cortante_por_capacidad(mpr_a_kn_m: float, mpr_b_kn_m: float, ln_m: float, w_grav_kn_m: float,
+                           v_gravedad_kn: float = 0.0) -> tuple[float, float, float]:
+    """Ve de C.21.5.4.1 (DES, con Mpr) o C.21.3.3 (DMO, con Mn): (Ve, V sísmico, V gravedad), en kN.
+
+    V sísmico = (Mpr⁻ + Mpr⁺)/ln. V gravedad = máx(wu·ln/2; V_gravedad del análisis) (#559 P-01). Antes solo entraba
+    wu·ln/2 y el campo V_gravedad no influía en nada; con cargas no uniformes la reacción del análisis puede ser mayor
+    que wu·ln/2, y se toma la mayor (lado seguro). Ve crece linealmente con V gravedad, pendiente 1."""
+    v_sismo = (mpr_a_kn_m + mpr_b_kn_m) / ln_m
+    v_g = max(w_grav_kn_m * ln_m / 2, v_gravedad_kn)
+    return v_sismo + v_g, v_sismo, v_g
+
+
+def separacion_requerida_mm(v_kn: float, vc_kn: float, av_mm2: float, fyt_mpa: float, d_mm: float) -> float:
+    """s que exige el cortante: Vs = V/φ − Vc, s = Av·fyt·d/Vs (C.11.4.7.2, φ = 0,75); inf si Vs ≤ 0."""
+    vs = max(0.0, v_kn / PHI_CORTANTE - vc_kn)
+    return math.inf if vs == 0 else av_mm2 * fyt_mpa * d_mm / (vs * 1000)
+
+
 def _s_redondeo(s: float) -> float:
-    return max(S_MIN, math.floor(s / PASO_S) * PASO_S)
+    """Redondea hacia abajo al paso de 25 mm. Si el resultado queda bajo S_MIN el llamador descarta el armado: antes
+    se imponía max(S_MIN, ·) y un estribo a 50 mm se publicaba aunque la norma exigiera 34 mm (#559 lote 2b, D-01)."""
+    return math.floor(s / PASO_S) * PASO_S
 
 
 def barras_con_gancho(b: float, n: int, dia: str, est: str, rec: float) -> int:
@@ -156,9 +185,16 @@ def disenar(b: float, h: float, dem: DemandaViga, nivel: str, m: Materiales, *, 
     """Diseños factibles (uno por diámetro de barra y estribo viable) para la sección b×h; vacío si ninguno cumple.
 
     columna_c1: dimensión de la columna paralela a la viga; columna_c2: perpendicular (para C.21.5.1.4).
+    En DES, sin c1/c2 NO se verifican C.21.5.1.4 ni C.21.7.2.3: el contrato público las exige (#559 lote 2b, D-04) y el
+    orquestador siempre las pasa; omitirlas solo es admisible en llamadas internas que verifican el nudo por otra vía.
     """
     if nivel not in NIVELES:
         raise ValueError(f"nivel '{nivel}' no válido: {NIVELES}")
+    for nombre, x in (("b", b), ("h", h)):
+        if not (math.isfinite(x) and x > 0):
+            raise ValueError(f"{nombre} debe ser finito y positivo")
+    if not (math.isfinite(recubrimiento) and recubrimiento >= 0):
+        raise ValueError("recubrimiento debe ser finito y no negativo")
     verificar_fc_capacidad(m.fc, nivel)
     sismico = nivel in ("DMO", "DES")
     ln_mm = dem.luz_libre_m * 1000
@@ -205,16 +241,19 @@ def disenar(b: float, h: float, dem: DemandaViga, nivel: str, m: Materiales, *, 
             Av = 2 * AREA_MM2[est]
             raiz = math.sqrt(m.fc)
             vc = 0.17 * raiz * b * d / 1000
-            if nivel == "DES":
-                fy_pr = FACTOR_MPR * m.fy
-                m_a = _mn_nominal(n_sup * A1, b, d, m.fc, fy_pr)[0]
-                m_b = _mn_nominal(n_inf * A1, b, d, m.fc, fy_pr)[0]
-            elif nivel == "DMO":
-                m_a, m_b = _mn_nominal(n_sup * A1, b, d, m.fc, m.fy)[0], _mn_nominal(n_inf * A1, b, d, m.fc, m.fy)[0]
+            if sismico:
+                # #559 lote 2b (S-05): cada momento con su cara traccionada y la otra capa a compresión (C.10.2).
+                # Sin la segunda capa Mpr (DES) y Mn (DMO) quedaban subestimados y con ellos la demanda Ve.
+                fy_cap = FACTOR_MPR * m.fy if nivel == "DES" else m.fy
+                dp = h - d
+                m_a = momento_nominal_doble(n_sup * A1, n_inf * A1, b, d, dp, m.fc, fy_cap)
+                m_b = momento_nominal_doble(n_inf * A1, n_sup * A1, b, d, dp, m.fc, fy_cap)
             else:
                 m_a = m_b = 0.0
-            v_sismo = (m_a + m_b) / dem.luz_libre_m if sismico else 0.0
-            ve = v_sismo + dem.w_grav * dem.luz_libre_m / 2 if sismico else dem.V_max
+            if sismico:
+                ve, v_sismo, _ = cortante_por_capacidad(m_a, m_b, dem.luz_libre_m, dem.w_grav, dem.V_gravedad)
+            else:
+                ve, v_sismo = dem.V_max, 0.0
             v_diseno_ext = max(ve, dem.V_max)
             vc_ext = 0.0 if (nivel == "DES" and v_sismo >= 0.5 * ve) else vc
             vs_req_ext = max(0.0, v_diseno_ext / PHI_CORTANTE - vc_ext)
@@ -268,6 +307,8 @@ def disenar(b: float, h: float, dem: DemandaViga, nivel: str, m: Materiales, *, 
 
 def _verificaciones(b, h, d, dia, est, n_sup, n_inf, s_conf, s_centro, dem, nivel, m, ve, v_sismo, vc_ext, vc, Av, sismico):
     A1 = AREA_MM2[dia]
+    raiz = math.sqrt(m.fc)
+    vs_max = 0.66 * raiz * b * d / 1000                           # C.11.4.7.9: la capacidad publicada no acredita más Vs (D-02)
     v: list[Verificacion] = []
     for nombre, n, M in (("superior", n_sup, dem.M_neg_apoyo), ("inferior", n_inf, max(dem.M_pos_vano, dem.M_pos_apoyo))):
         mn, eps = _mn_nominal(n * A1, b, d, m.fc, m.fy)
@@ -297,16 +338,21 @@ def _verificaciones(b, h, d, dia, est, n_sup, n_inf, s_conf, s_centro, dem, nive
                               "C.21.5.3.2 / C.21.3.4.6"))
         fi = "C.21.5.4.1/.2" if nivel == "DES" else "C.21.3.3"
         nota = "Mpr=1,25fy con φ=1,0 (verificado en la notación C.2); φ cortante=0,75 (C.9.3.2.3)" if nivel == "DES" else "C.21.3.3(a)/(b) recuperado en el corpus (etapa 1); se usa Mn"
-        s_cap = Av * m.fyt_cortante * d / s_conf / 1000
+        s_cap = min(Av * m.fyt_cortante * d / s_conf / 1000, vs_max)
         phi_vn = PHI_CORTANTE * (vc_ext + s_cap)
         v.append(Verificacion("Cortante por capacidad φ(Vc+Vs) ≥ Ve (zona de confinamiento)", max(ve, dem.V_max), phi_vn, "kN",
                               phi_vn >= max(ve, dem.V_max), fi, nota))
-        s_cap_c = Av * m.fyt_cortante * d / s_centro / 1000
+        s_cap_c = min(Av * m.fyt_cortante * d / s_centro / 1000, vs_max)
         v_centro = max(dem.V_centro, ve - dem.w_grav * 2 * h / 1000)
         phi_vn_c = PHI_CORTANTE * (vc + s_cap_c)
         v.append(Verificacion("Cortante zona central φ(Vc+Vs) ≥ Vu", v_centro, phi_vn_c, "kN", phi_vn_c >= v_centro, "C.11.2.1.1 / C.11.4.7.2"))
         v.append(Verificacion("s zona central ≤ d/2", s_centro, d / 2, "mm", s_centro <= d / 2 + 1e-9, "C.21.3.4.8 / C.11.4.5.1"))
     else:
-        phi_vn = PHI_CORTANTE * (vc + Av * m.fyt_cortante * d / s_centro / 1000)
-        v.append(Verificacion("Cortante φ(Vc+Vs) ≥ Vu", dem.V_max, phi_vn, "kN", phi_vn >= dem.V_max, "C.11.2.1.1 / C.11.4.7.2"))
+        vs_prov = min(Av * m.fyt_cortante * d / s_centro / 1000, vs_max)
+        phi_vn = PHI_CORTANTE * (vc + vs_prov)
+        v.append(Verificacion("Cortante φ(Vc+Vs) ≥ Vu", dem.V_max, phi_vn, "kN", phi_vn >= dem.V_max, "C.11.2.1.1 / C.11.4.7.2",
+                              "Vs limitado a 0,66√f'c·b·d (C.11.4.7.9)"))
+        vs_req = max(0.0, dem.V_max / PHI_CORTANTE - vc)
+        s_max = min(d / 2, 600.0) if vs_req <= 0.33 * raiz * b * d / 1000 else min(d / 4, 300.0)
+        v.append(Verificacion("Separación de estribos s ≤ s,máx", s_centro, s_max, "mm", s_centro <= s_max + 1e-9, "C.11.4.5.1"))
     return v

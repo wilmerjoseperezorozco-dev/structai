@@ -64,6 +64,10 @@ SUPUESTOS = _dp.SUPUESTOS[:1] + (
     "costo de columnas incluye por defecto un traslapo clase B en tracción por barra y por piso (C.12.15.1, C.21.6.3.2; "
     "traslapo_columnas=False lo quita) y admite un recargo para barras #9 en adelante (factor_precio_barra_grande); "
     "no incluye conectores mecánicos ni el traslapo de las vigas.",
+    "Mano de obra: cuadrilla por ml de elemento (formaleta, concreto y vibrado); el acero se cobra aparte solo si se da "
+    "mano_obra_acero (#528: destajo COP/kg o jornal con rendimiento kg/día, reportados en campo, no medidos).",
+    "items_obra (#528 F2: formaleta COP/m², concreto COP/m³ y desperdicios de una sola fuente de campo; reemplaza la "
+    "cuadrilla por ml; apagado por defecto).",
 ) + _dp.SUPUESTOS[-1:]
 
 
@@ -98,7 +102,8 @@ class InformeIntegral:
 
 
 @lru_cache(maxsize=4096)
-def _costo_col_cache(c: float, n_barras: int, dia: str, est: str, n_est: int, hp_mm: float, calidad: str, rec: float) -> float:
+def _costo_col_cache(c: float, n_barras: int, dia: str, est: str, n_est: int, hp_mm: float, calidad: str, rec: float,
+                     mo=None, items=None) -> float:
     # ganchos suplementarios: n_cara − 2 por dirección en cada estribo, los que el diseño supone (C.7.10.5.3, #488)
     n_cara = (n_barras + 4) // 4
     l_gan = 2 * max(n_cara - 2, 0) * n_est * _cc.longitud_gancho_m(c, rec, est)
@@ -106,7 +111,8 @@ def _costo_col_cache(c: float, n_barras: int, dia: str, est: str, n_est: int, hp
         tipo=_cant.TipoElementoConcreto.COLUMNA, base_m=c / 1000, altura_m=c / 1000, longitud_m=hp_mm / 1000,
         recubrimiento_m=rec / 1000, refuerzo_longitudinal=_cant.RefuerzoLongitudinal(n_barras, dia),
         estribos=_cant.Estribos(est, hp_mm / 1000 / max(n_est - 1, 1), longitud_ganchos_m=l_gan))
-    return _cant.calcular_apu_dinamico(geo, calidad_concreto=calidad, run_montecarlo=False).costo_directo
+    return _cant.calcular_apu_dinamico(geo, calidad_concreto=calidad, run_montecarlo=False, mano_obra_acero=mo,
+                                     items_obra=items).costo_directo
 
 
 DESPERDICIO_ACERO = 0.03                 # el mismo del renglón de acero del APU (motor-apu `calcular_apu_dinamico`)
@@ -122,12 +128,17 @@ def costo_acero_extra_columna(p: _dp.ProyectoPortico, d, hp_m: float) -> float:
     f = p.factor_precio_barra_grande if int(d.dia) >= 9 else 1.0
     if f == 1.0 and not p.traslapo_columnas:
         return 0.0
+    # #528 F1: los kg del traslapo también se figuran y se instalan; el recargo de barra grande es del material, no de la mano de obra
     kg_m = _cant.peso_barra_kg_m(d.dia) * d.n_barras
-    precio = _cant.P["ACE_FIG_KG"] * (1.0 + DESPERDICIO_ACERO)
+    io = p.items_obra   # #528 F2: con ítems de obra, el precio y el desperdicio del acero son los del ítem
+    precio = (_cant.P["ACE_FIG_KG"] * (1.0 + DESPERDICIO_ACERO) if io is None
+              else io.precio_acero * (1.0 + io.desperdicio_acero))
     extra = (f - 1.0) * kg_m * hp_m * precio
     if p.traslapo_columnas:
         lap_m = _fig.traslapo_traccion_mm(d.dia, FC_MPA_POR_CALIDAD[p.calidad_concreto], p.fy_mpa, "B") / 1000.0
         extra += f * kg_m * lap_m * precio
+        if p.mano_obra_acero is not None:
+            extra += _cant.costo_mano_obra_acero(_cant.TipoElementoConcreto.COLUMNA, kg_m * lap_m, 0.0, d.dia, p.mano_obra_acero)
     return extra
 
 
@@ -135,7 +146,8 @@ def costo_columnas(p: _dp.ProyectoPortico, d, nx: int, juegos_nudo: int = 0) -> 
     """Costo directo de todas las columnas: nx por entrepiso, con la altura de cada entrepiso. juegos_nudo: estribos
     dentro del nudo de la cabeza de cada entrepiso (C.21.7.3, #418), que el conteo en la luz libre no incluye."""
     return sum(nx * (_costo_col_cache(d.h, d.n_barras, d.dia, d.estribo, d.n_estribos + juegos_nudo, hp * 1000,
-                                      p.calidad_concreto, p.recubrimiento_mm) + costo_acero_extra_columna(p, d, hp))
+                                      p.calidad_concreto, p.recubrimiento_mm, p.mano_obra_acero, p.items_obra)
+                     + costo_acero_extra_columna(p, d, hp))
                for hp in p.alturas_piso_m)
 
 
@@ -181,25 +193,35 @@ def _mn_viga(d, m) -> tuple[float, float]:
 
 def nudos_des(dv, c: float, mat, h_max_m: float, nx: int) -> float:
     """Mayor utilización Vu/φVn de los nudos del pórtico plano DES (#418); > 1 = no cumple. nx: número de ejes de columna."""
+    return max(r.utilizacion for _t, _c, r in chequeos_nudo_des(dv, c, mat, h_max_m, nx))
+
+
+def chequeos_nudo_des(dv, c: float, mat, h_max_m: float, nx: int) -> list:
+    """[(tipo 'ext'|'int', confinamiento, ResultadoNudo)] de los nudos del pórtico plano DES (#418); los expone la cartilla
+    de punta a punta (#1296)."""
     a = _viga.AREA_MM2[dv.dia]
     as_neg, as_pos = dv.n_sup * a, dv.n_inf * a
     dd = _dv._d(dv.h, dv.dia, dv.estribo_dia, 40.0)
     mpr = [_dv._mn_nominal(x, dv.b, dd, mat.fc, _nudo.FACTOR_FY_PROBABLE * mat.fy)[0] for x in (as_neg, as_pos)]
-    util = 0.0
-    casos = [("ext", "otro")]
+    out = []
+    # #1300: γ sale de la geometría (C.21.7.4.1, regla de ¾ de la cara). En el pórtico plano llegan vigas por las caras
+    # paralelas: una en el nudo exterior, dos opuestas en el interior; las ortogonales no se conocen (lado seguro). Antes se
+    # pasaba solo una etiqueta, que el motor ignora sin `vigas` (#559 N-03): todo nudo interior quedaba con γ = 1,0.
+    casos = [("ext", _nudo.VigasNudo(paralela_1=dv.b))]
     if nx > 2:
-        casos.append(("int", "tres_caras_o_dos_opuestas" if dv.b >= 0.75 * c else "otro"))
-    for tipo, conf in casos:
+        casos.append(("int", _nudo.VigasNudo(paralela_1=dv.b, paralela_2=dv.b)))
+    for tipo, vigas in casos:
+        conf = _nudo.caras_confinadas(c, c, vigas).confinamiento
         if tipo == "int":
             vcol = (mpr[0] + mpr[1]) / h_max_m * 1000 if VCOL_COMPATIBLE else 0.0
-            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, confinamiento=conf,
+            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, vigas=vigas,
                                     as_neg_izq=as_neg, as_pos_izq=as_pos, as_neg_der=as_neg, as_pos_der=as_pos, vcol_n=vcol)
         else:
             vcol = max(mpr) / h_max_m * 1000 if VCOL_COMPATIBLE else 0.0
-            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, confinamiento=conf,
+            r = _nudo.chequear_nudo(nivel="DES", fc=mat.fc, fy=mat.fy, hc=c, bc=c, bw=dv.b, vigas=vigas,
                                     as_neg_izq=as_neg, as_pos_izq=as_pos, vcol_n=vcol)
-        util = max(util, r.utilizacion)
-    return util
+        out.append((tipo, conf, r))
+    return out
 
 
 def _ks(p, c: float, b_v: float, h_v: float, nx: int, fc: float):
@@ -270,7 +292,7 @@ def demanda_columnas(p: _dp.ProyectoPortico, tpl, lote, q: int, c: float, b_v: f
                 nudos.append((0 < i < nx - 1, p_inf, p_sup))
     gD = float(np.abs(f[:, 0, 0]).sum())
     gL = float(np.abs(f[:, 0, 1]).sum())
-    beta = 1.2 * gD / (1.2 * gD + 1.6 * gL) if (gD + gL) > 0 else 0.0
+    beta = _col.beta_dns_por_combinacion(Cc[:, 0], gD, Cc[:, 0] * gD + Cc[:, 1] * gL, P.shape[1])
     k_lu, lu_min, lu_max = _ks(p, c, b_v, h_v, nx, mat.fc)
     dem = _col.DemandaColumna(P=P.ravel(), M_ns=Mns.reshape(-1, 2), M_s=Ms.reshape(-1, 2), V=float(V), V_sismo=V_sismo,
                               delta_s=delta_s, k_lu_max_m=k_lu, lu_min_m=lu_min, lu_max_m=lu_max, beta_dns=beta,
@@ -358,7 +380,8 @@ def diseno_integral(p: _dp.ProyectoPortico, top: int = 5, *, columnas_mm=COLUMNA
     diag = {"secciones_por_columna": int(b_all.size), "lados_de_columna": len(tuple(columnas_mm)), "combinaciones_evaluadas": evaluadas,
             "pasan_deriva": pasan_deriva, "con_viga_factible": vigas_ok, "factibles_vigas_y_columnas": len(cands),
             "t_vectorizado_s": round(t_vec, 3), "t_total_s": round(t2 - t0, 3), "paridad_escalar_max_dif_rel": paridad}
-    return InformeIntegral(cap, info, cands[0] if cands else None, tuple(cands[:top]), evaluadas, len(cands), basal, diag)
+    sup = SUPUESTOS + ((_dp.supuesto_bodega(p.deposito_o_bodega),) if ctx is not None else ())   # #709
+    return InformeIntegral(cap, info, cands[0] if cands else None, tuple(cands[:top]), evaluadas, len(cands), basal, diag, sup)
 
 
 def _verificar_optimo(po, ctx, o: CandidatoIntegral, verificar: bool):

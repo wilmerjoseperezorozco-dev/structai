@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(RAIZ / "packages" / "construdata"))
+sys.path.insert(0, str(RAIZ / "packages" / "structai"))
 import hashlib  # noqa: E402
 
 import numpy as np  # noqa: E402

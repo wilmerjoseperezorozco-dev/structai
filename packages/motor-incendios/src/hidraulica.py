@@ -1,7 +1,7 @@
 """Cálculo hidráulico de la red de rociadores (#336 F5).
 
 Física (no normativa):
-  - Hazen-Williams en SI: h_f [m] = 10,67 · L · Q^1,852 / (C^1,852 · d^4,8704), con Q en m³/s y d interior en m.
+  - Hazen-Williams en SI: h_f [m] = 10,67 · L · Q^1,852 / (C^1,852 · d^4,871), con Q en m³/s y d interior en m.
   - Presión estática: ΔP = γ · Δz, con γ = 9,81 kPa/m (agua; dato declarable).
   - Rociador: Q = K · √P, con K en L/(min·√bar) y P en bar. Internamente P está en kPa (1 bar = 100 kPa).
 Datos del proyecto, sin valores por defecto:
@@ -26,13 +26,28 @@ equilibrio por ramales con factor K equivalente (no hace falta: la solución es 
 from __future__ import annotations
 
 import math
+import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Optional, Union
 
 import numpy as np
 
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+from contrato_motor import hazen_williams as _hw  # noqa: E402
+
 GAMMA_AGUA_KPA_M = 9.81
+
+
+def _finito_positivo(nombre: str, v, *, cero: bool = False) -> float:
+    """#711: NaN e infinito no satisfacen `<= 0`, así que pasaban la validación y un diámetro o C infinito anulaba
+    la pérdida por fricción (no conservador). Se exige un número finito y > 0 (o ≥ 0 si `cero`)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0 or (v == 0 and not cero):
+        raise ValueError(f"{nombre} debe ser finito y {'≥' if cero else '>'} 0; se recibió {v!r}")
+    return float(v)
 
 
 @dataclass(frozen=True)
@@ -42,8 +57,8 @@ class Tuberia:
     c_hw: float                 # coeficiente de Hazen-Williams declarado
 
     def __post_init__(self):
-        if self.d_int_m <= 0 or self.c_hw <= 0:
-            raise ValueError(f"tubería incoherente: {self}")
+        _finito_positivo(f"diámetro interior de {self.dn}", self.d_int_m)
+        _finito_positivo(f"C de Hazen-Williams de {self.dn}", self.c_hw)
 
 
 @dataclass(frozen=True)
@@ -57,8 +72,10 @@ class Demanda:
     def __post_init__(self):
         if not self.fuente.strip():
             raise ValueError("declare la fuente de la demanda (norma, edición, numeral)")
-        if self.k_lpm_bar05 <= 0 or self.p_min_kpa <= 0 or self.q_min_lpm < 0 or self.q_mangueras_lpm < 0:
-            raise ValueError(f"demanda incoherente: {self}")
+        _finito_positivo("factor K", self.k_lpm_bar05)
+        _finito_positivo("presión mínima del rociador", self.p_min_kpa)
+        _finito_positivo("caudal mínimo por rociador", self.q_min_lpm, cero=True)
+        _finito_positivo("caudal de mangueras", self.q_mangueras_lpm, cero=True)
 
     @property
     def p_requerida_kpa(self) -> float:
@@ -70,7 +87,7 @@ class Demanda:
 
 def perdida_hw_kpa(q_lpm: float, d_m: float, c: float, largo_m: float, gamma: float = GAMMA_AGUA_KPA_M) -> float:
     q = abs(q_lpm) / 60000.0
-    return gamma * 10.67 * largo_m * q ** 1.852 / (c ** 1.852 * d_m ** 4.8704)
+    return gamma * _hw.perdida_m(q, largo_m, c, d_m)
 
 
 @dataclass
@@ -132,6 +149,18 @@ def calcular(tramos: list, alimentacion: tuple, operan: list, demanda: Demanda,
     """tramos: [(p, q)] de Red.tramos(). operan: rociadores del área de diseño (puntos que son nodos de la red).
     tuberias: una Tuberia para toda la red o un dict {frozenset((p, q)): Tuberia}.
     long_equivalente: {(tipo, dn): m}, con tipo "codo90" o "te_lateral"; si falta una entrada que se necesita, error."""
+    _finito_positivo("gamma", gamma)
+    _finito_positivo("tolerancia", tol_kpa)
+    if isinstance(max_iter, bool) or not isinstance(max_iter, int) or max_iter < 1:
+        raise ValueError(f"max_iter debe ser un entero ≥ 1; se recibió {max_iter!r}")
+    for (acc, dn), le in long_equivalente.items():
+        _finito_positivo(f"longitud equivalente de {acc} en {dn}", le, cero=True)
+    for p, q in tramos:
+        for c in (*p, *q):
+            if isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c):
+                raise ValueError(f"coordenada no finita en el tramo {p}–{q}")
+    if len(operan) != len(set(operan)):
+        raise ValueError("operan contiene puntos de rociador duplicados")
     orden, ady = _orientar(tramos, alimentacion)
     padre = {b: a for a, b in orden}
     ops = set(operan)
@@ -194,7 +223,7 @@ def calcular(tramos: list, alimentacion: tuple, operan: list, demanda: Demanda,
             nF = float(np.max(np.abs(F)))
             if nF < tol_kpa:
                 return x, p, it
-            dh = np.array([1.852 * t.dp_friccion_kpa / t.q_lpm if t.q_lpm > 0 else 0.0 for t in th])
+            dh = np.array([_hw.N_CAUDAL * t.dp_friccion_kpa / t.q_lpm if t.q_lpm > 0 else 0.0 for t in th])
             dq = np.array([demanda.k_lpm_bar05 / (200.0 * math.sqrt(Pj / 100.0)) if Pj > 1e-9 else 0.0 for Pj in x[:m]])
             J = np.zeros((m + 1, m + 1))
             J[:m, :m] = np.eye(m) + (A * dh) @ A.T * dq
@@ -238,6 +267,15 @@ def verificar(res: Resultado, demanda: Demanda, v_max_m_s: Optional[float] = Non
     """Revisión independiente: requisito en cada rociador, balance de caudal en cada nodo, energía tramo a tramo y,
     si se declara, la velocidad máxima."""
     err = []
+    nodos_rociadores = [n for n, _, _ in res.rociadores]
+    if len(nodos_rociadores) != len(set(nodos_rociadores)):
+        err.append("la salida contiene puntos de rociador duplicados")
+    caudal_rociadores_salida = sum(Q for _, _, Q in res.rociadores)
+    if abs(res.q_rociadores_lpm - caudal_rociadores_salida) > tol:
+        err.append(
+            f"caudal de rociadores no concilia: declarado {res.q_rociadores_lpm:.6g} L/min, "
+            f"suma de puntos {caudal_rociadores_salida:.6g} L/min"
+        )
     pres = {n: P for n, P, _ in res.rociadores}
     for n, P, Q in res.rociadores:
         if P < demanda.p_requerida_kpa - tol:

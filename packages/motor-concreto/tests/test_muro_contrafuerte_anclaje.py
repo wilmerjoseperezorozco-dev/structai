@@ -104,8 +104,11 @@ def test_el_tirante_mejora_deslizamiento_y_volcamiento_de_forma_monotona():
     assert all(a.fs_deslizamiento < b.fs_deslizamiento and a.fs_volcamiento < b.fs_volcamiento for a, b in zip(fs[:-1], fs[1:]))
 
 
-def test_tirante_muy_fuerte_deja_volcamiento_infinito_sin_dividir_por_cero():
-    assert math.isinf(verificar_estabilidad(_ancla(200.0, 2.9, 5.0), R, S).fs_volcamiento)
+def test_tirante_muy_fuerte_no_cumple_ni_reporta_volcamiento_infinito():
+    # #765: antes devolvía FS infinito y cumple=True con la resultante fuera de la base
+    v = verificar_estabilidad(_ancla(200.0, 2.9, 5.0), R, S)
+    assert not v.cumple and v.fs_volcamiento == 0.0
+    assert any("fuera de la base" in m for m in v.motivos) and any("hacia el relleno" in m for m in v.motivos)
 
 
 def test_dimensionamiento_del_anclaje_longitudes_y_cordones():

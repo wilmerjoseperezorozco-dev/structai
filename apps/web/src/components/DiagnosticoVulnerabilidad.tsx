@@ -147,7 +147,7 @@ export default function DiagnosticoVulnerabilidad() {
         </div>
 
         <div className="bg-concrete-950 border border-concrete-800 rounded-xl p-3 flex gap-2">
-          <AlertTriangle size={14} className="text-amber-400 flex-shrink-0 mt-0.5" />
+          <AlertTriangle size={14} className="text-amber-800 flex-shrink-0 mt-0.5" />
           <p className="text-[11px] text-concrete-500 leading-relaxed">
             Este diagnóstico es un tamizaje orientativo, no un peritaje estructural. No reemplaza la
             evaluación presencial de un ingeniero civil matriculado. StructAI no se hace responsable por
@@ -168,7 +168,7 @@ export default function DiagnosticoVulnerabilidad() {
   return (
     <div className="flex flex-col gap-3 h-full overflow-y-auto px-4 py-4 max-w-xl mx-auto w-full">
       <div>
-        <h2 className="text-lg font-bold text-white">Diagnóstico de vulnerabilidad sísmica</h2>
+        <h2 className="text-lg font-bold text-concrete-50">Diagnóstico de vulnerabilidad sísmica</h2>
         <p className="text-xs text-concrete-400 mt-1 leading-relaxed">
           10 preguntas en lenguaje sencillo, sin necesidad de conocimientos técnicos. Pensado para
           autoconstrucción y vivienda informal — la vulnerabilidad más documentada en los daños del

@@ -29,7 +29,7 @@ def test_monte_carlo_genera_incertidumbre():
     assert result.pu_std  > 0
     assert result.pu_p05  < result.pu_mean
     assert result.pu_p95  > result.pu_mean
-    # IC 90% razonable: no más del 50% de variación
+    # Banda P05–P95 de la distribución simulada (no es un IC, #751): no más del 50 % de variación
     variacion = (result.pu_p95 - result.pu_p05) / result.pu_mean
     assert variacion < 0.5
 

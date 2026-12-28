@@ -14,14 +14,14 @@ BASE = dict(nivel="DES", h=500, b=500, n_cara=4, dia="6", estribo="3", fc=28, fy
 
 def _ash_por_mm():
     """Cuenta a mano de C-21-7/-8 (C.21.6.4.4(b)) para la columna 500×500, rec. 40, estribo #3."""
-    bc = 500 - 2 * (40 + 9.5 / 2)
+    bc = 500 - 2 * 40        # #716: bc entre bordes externos del estribo (NSR-10 C.2), igual que Ach
     return max(0.3 * bc * 28 / 420 * (250_000 / 420**2 - 1), 0.09 * bc * 28 / 420)
 
 
 def test_caso_a_completo_c_21_7_3_1():
     r = refuerzo_transversal_nudo(**BASE, cuatro_caras=False)
     assert r.ash_prov_mm2 == pytest.approx(4 * math.pi / 4 * 9.5**2)
-    assert r.ash_prov_mm2 / _ash_por_mm() == pytest.approx(82.77, abs=0.01)     # s por Ash, publicado en el issue
+    assert r.ash_prov_mm2 / _ash_por_mm() == pytest.approx(82.77 * 410.5 / 420, abs=0.01)  # 80,90: el 82,77 del issue usaba bc = 410,5 (#716)
     assert r.s_mm == 75 and r.n_juegos == 8                                     # límite C.21.6.4.3 = 114,6 mm
     assert r.ash_req_mm2 == pytest.approx(_ash_por_mm() * 75)
     assert r.cumple and not r.reducido
@@ -29,7 +29,7 @@ def test_caso_a_completo_c_21_7_3_1():
 
 def test_caso_a_cuatro_caras_c_21_7_3_2():
     r = refuerzo_transversal_nudo(**BASE, cuatro_caras=True)
-    assert r.s_mm == 150 and r.n_juegos == 4                                    # mitad de Ash → 165,5; tope 150 mm
+    assert r.s_mm == 150 and r.n_juegos == 4                                    # mitad de Ash → 161,8 (#716); tope 150 mm
     assert r.ash_req_mm2 == pytest.approx(0.5 * _ash_por_mm() * 150)
     assert r.reducido and r.cumple
 

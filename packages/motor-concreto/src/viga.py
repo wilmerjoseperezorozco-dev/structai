@@ -90,8 +90,15 @@ def verificar_fc_capacidad(fc: float, nivel: Optional[str]) -> None:
 FYT_MAX_CORTANTE_MPA = 420.0  # C.11.4.2 (cotejado con el PDF oficial, pág. 392): fy y fyt en cortante ≤ 420 MPa (#475)
 
 
+def _finito_positivo(nombre: str, x: float) -> None:
+    """#559 lote 2b (V-03): rechaza cero, negativos, NaN e infinitos en magnitudes físicas."""
+    if not (isinstance(x, (int, float)) and math.isfinite(x) and x > 0):
+        raise ValueError(f"{nombre} debe ser un número finito y positivo (recibido {x!r})")
+
+
 def beta1(fc: float) -> float:
     """C.10.2.7.3."""
+    _finito_positivo("f'c", fc)
     return min(0.85, max(0.65, 0.85 - 0.05 * (fc - 28.0) / 7.0))
 
 
@@ -100,6 +107,10 @@ class Materiales:
     fc: float = 21.0     # MPa
     fy: float = 420.0    # MPa longitudinal
     fyt: float = 420.0   # MPa estribos
+
+    def __post_init__(self) -> None:
+        for n, x in (("fc", self.fc), ("fy", self.fy), ("fyt", self.fyt)):
+            _finito_positivo(n, x)
 
     @property
     def fyt_cortante(self) -> float:
@@ -121,6 +132,16 @@ class Seccion:
     recubrimiento: float = 40.0   # mm libres al estribo (C.7.7)
     barras_sup_n: int = 0         # barras superiores del mismo diámetro (diseño sísmico: refuerzo simétrico); solo afecta cantidades/costo y separación
 
+    def __post_init__(self) -> None:
+        for n, x in (("b", self.b), ("h", self.h), ("estribo_s", self.estribo_s)):
+            _finito_positivo(n, x)
+        if not (math.isfinite(self.recubrimiento) and self.recubrimiento >= 0):
+            raise ValueError("recubrimiento debe ser finito y no negativo")
+        if self.barras_n < 1 or self.ramas < 1:
+            raise ValueError("barras_n y ramas deben ser ≥ 1")
+        if self.d <= 0:
+            raise ValueError("la sección no tiene peralte efectivo (d ≤ 0)")
+
     @property
     def d(self) -> float:
         return self.h - self.recubrimiento - DIAMETRO_MM[self.estribo_dia] - DIAMETRO_MM[self.barras_dia] / 2
@@ -140,6 +161,12 @@ class Cargas:
     muerta: float
     viva: float
     luz_m: float
+
+    def __post_init__(self) -> None:
+        _finito_positivo("luz_m", self.luz_m)
+        for n, x in (("muerta", self.muerta), ("viva", self.viva)):
+            if not (math.isfinite(x) and x >= 0):
+                raise ValueError(f"carga {n} debe ser finita y no negativa (recibido {x!r})")
 
 
 @dataclass(frozen=True)
@@ -169,14 +196,22 @@ class Resultado:
         return [v for v in self.verificaciones if not v.cumple]
 
 
+def factor_fy_altura_minima(fy: float) -> float:
+    """Tabla C.9.5(a), nota: para fy distinto de 420 MPa los valores se multiplican por (0,4 + fy/700).
+    #559 lote 2b (V-02): la ruta de viga lo omitía (con fy = 550 exigía 387,5 mm en vez de 459,5 mm para 6,2 m)."""
+    return 0.4 + fy / 700.0
+
+
 def peso_propio_kn_m(b_mm: float, h_mm: float) -> float:
     return PESO_UNIT_CONCRETO_KN_M3 * b_mm / 1000 * h_mm / 1000
 
 
 def combinacion_ultima(c: Cargas, b_mm: float, h_mm: float) -> tuple[float, float, float]:
-    """wu = 1,2 D + 1,6 L (B.2.4-2), D incluye el peso propio. Devuelve (wu, Mu, V en el eje del apoyo)."""
+    """wu = máx(1,4 D; 1,2 D + 1,6 L) (B.2.4-1 y B.2.4-2), D incluye el peso propio. Devuelve (wu, Mu, V en el eje del apoyo).
+
+    #559 lote 2b (V-01): antes solo 1,2D + 1,6L; con L pequeña gobierna 1,4D."""
     D = c.muerta + peso_propio_kn_m(b_mm, h_mm)
-    wu = 1.2 * D + 1.6 * c.viva
+    wu = max(1.4 * D, 1.2 * D + 1.6 * c.viva)
     return wu, wu * c.luz_m**2 / 8, wu * c.luz_m / 2
 
 
@@ -187,6 +222,39 @@ def momento_nominal(s: Seccion, m: Materiales) -> tuple[float, float, float]:
     c = a / beta1(m.fc)
     eps_t = EPS_CU * (s.d - c) / c if c > 0 else math.inf
     return PHI_FLEXION * Mn, a, eps_t
+
+
+ES_MPA = 200_000.0           # C.8.5.2
+
+
+def momento_nominal_doble(As: float, As_comp: float, b: float, d: float, d_prima: float, fc: float, fy: float) -> float:
+    """Mn (kN·m) de una sección con acero a tracción As (fluyendo a fy) y acero a compresión As_comp en d', por
+    equilibrio y compatibilidad (C.10.2): fs' = Es·0,003·(c − d')/c acotado a ±fy, descontando el concreto desplazado
+    cuando la barra queda dentro del bloque. fy puede ser 1,25·fy para Mpr. #559 lote 2b (S-05): sin la segunda capa
+    Mpr y la demanda por capacidad quedaban subestimados (≈ 1 %)."""
+    for nombre, x in (("As", As), ("b", b), ("d", d), ("f'c", fc), ("fy", fy)):
+        _finito_positivo(nombre, x)
+    if not (math.isfinite(As_comp) and As_comp >= 0 and math.isfinite(d_prima) and 0 <= d_prima < d):
+        raise ValueError("As' ≥ 0 y 0 ≤ d' < d")
+    b1 = beta1(fc)
+    T = As * fy
+
+    def fuerzas(c: float) -> tuple[float, float, float]:
+        a = b1 * c
+        fs = max(-fy, min(fy, ES_MPA * EPS_CU * (c - d_prima) / c))
+        desplazado = 0.85 * fc if a > d_prima else 0.0
+        return 0.85 * fc * b * a, As_comp * (fs - desplazado), a
+
+    lo, hi = 1e-9 * d, d
+    for _ in range(200):                                  # C(c) crece con c: bisección hasta el equilibrio
+        mid = 0.5 * (lo + hi)
+        cc, cs, _ = fuerzas(mid)
+        if cc + cs < T:
+            lo = mid
+        else:
+            hi = mid
+    cc, cs, a = fuerzas(0.5 * (lo + hi))
+    return (cc * (d - a / 2) + cs * (d - d_prima)) / 1e6
 
 
 def as_minimo(s: Seccion, m: Materiales) -> float:
@@ -230,7 +298,8 @@ def verificar(s: Seccion, m: Materiales, c: Cargas) -> Resultado:
         av_min = max(0.062 * raiz * s.b * s.estribo_s / m.fyt_cortante, 0.35 * s.b * s.estribo_s / m.fyt_cortante)   # C.11.4.6.3
         v.append(Verificacion("Av ≥ Av,mín", av_min, s.Av, "mm²", s.Av >= av_min, "C.11.4.6.3"))
 
-    h_min = c.luz_m * 1000 / ALTURA_MIN_SIMPLE_L_SOBRE
+    h_min = c.luz_m * 1000 / ALTURA_MIN_SIMPLE_L_SOBRE * factor_fy_altura_minima(m.fy)
     v.append(Verificacion("Altura mínima h ≥ l/16 (sin verificar deflexiones)", h_min, s.h, "mm", s.h >= h_min,
-                          "Tabla C.9.5(a)", "l/16 vigas simplemente apoyadas, fy=420 MPa (verificado en el corpus)"))
+                          "Tabla C.9.5(a)", "l/16 vigas simplemente apoyadas, multiplicado por (0,4 + fy/700) cuando "
+                          "fy ≠ 420 MPa (nota de la tabla)"))
     return Resultado(all(x.cumple for x in v), wu, Mu, Vu, tuple(v))

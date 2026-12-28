@@ -52,7 +52,15 @@ class ValorVigaConcreto(_Valor):
     b_mm: float
     h_mm: float
     nivel: str
-    factible: bool
+    factible: bool = Field(description="Hay al menos un armado que cumple las verificaciones IMPLEMENTADAS (flexión, cortante "
+                                       "ordinario y requisitos de DMO/DES del método de viga esbelta). No es por sí solo un "
+                                       "diseño aplicable: ver alcance y diseno_aplicable (#1051)")
+    alcance: Literal["metodo_ordinario", "fuera_de_alcance_viga_gran_altura"] = Field(
+        description="Si el método de viga ordinaria aplica (ℓn > 4h) o es una viga de gran altura (ℓn ≤ 4h, NSR-10 "
+                    "C.10.7.1), que exige C.11.7 / Apéndice C-A y este motor no cubre")
+    diseno_aplicable: Optional[bool] = Field(
+        description="True/False solo cuando el método ordinario aplica; None en viga de gran altura: los armados listados "
+                    "no validan el diseño (#1051)")
     armados: List[ArmadoViga] = Field(description="Todos los armados que cumplen, de menor a mayor acero longitudinal")
 
 
@@ -129,6 +137,42 @@ class RefuerzoRetraccion(_Valor):
     as_provista_mm2_m: float
 
 
+class Comprobacion(_Valor):
+    nombre: str
+    valor: float
+    limite: float
+    unidad: str
+    sentido: str = Field(description="«min»: el valor debe ser al menos el límite; «max»: a lo sumo el límite")
+    cumple: bool
+    norma: str
+
+
+class FlechaVano(_Valor):
+    vano: int
+    luz_m: float
+    ma_centro_kn_m: float = Field(description="Momento de servicio D + L en el centro, por franja")
+    mcr_kn_m: float
+    inercia_bruta_mm4: float
+    inercia_fisurada_mm4: float
+    inercia_efectiva_mm4: float = Field(description="Con D + L; promedio de centro y apoyos interiores (C.9.5.2.4)")
+    inmediata_muerta_mm: float
+    inmediata_viva_mm: float
+    diferida_mm: float = Field(description="Flujo plástico y retracción, a 5 años o más")
+    total_mm: float = Field(description="Muerta + viva + diferida")
+    comprobaciones: List[Comprobacion]
+
+
+class ValorFlechaLosa(_Valor):
+    cumple: bool
+    franja: Literal["un_metro", "un_nervio"]
+    vanos: List[FlechaVano]
+    vano_critico: int
+
+
+class ResultadoFlechaLosa(ResultadoMotor):
+    valor: ValorFlechaLosa
+
+
 class ValorLosaUnaDireccion(_Valor):
     espesor_mm: float
     espesor_minimo_tabla_mm: float
@@ -136,7 +180,14 @@ class ValorLosaUnaDireccion(_Valor):
     carga_viva_kn_m2: float
     wu_kn_m2: float
     metodo: str
-    factible: bool
+    factible: bool = Field(description="Cumple TODO lo que se verifica: resistencia y, si la tabla de espesor mínimo no "
+                                       "basta, deflexiones. False si la deflexión queda pendiente (#713)")
+    factible_resistencia: Optional[bool] = Field(None, description="Flexión, cortante y punzonamiento implementados; "
+                                                                   "None si no se calculó")
+    estado_deflexion: Literal["cumple_por_espesor_minimo", "pendiente", "no_evaluado", "cumple_calculada", "no_cumple_calculada"] = Field(
+        "no_evaluado", description="cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; "
+                                   "pendiente = falta la fracción de viva permanente; *_calculada = con C.9.5.2")
+    flecha: Optional[ValorFlechaLosa] = Field(None, description="Solo si hizo falta calcularla")
     motivo_no_factible: Optional[str] = None
     secciones: List[SeccionLosa]
     cortantes: List[CortanteLosa]
@@ -182,6 +233,39 @@ class PorticoDDM(_Valor):
     secciones: List[SeccionFranjaDDM]
 
 
+class RefuerzoPunzonamiento(_Valor):
+    """#574 F1: estribos de una o varias ramas como refuerzo para cortante en losas (C.11.11.3, C.11.11.7.2 (b))."""
+    barra: str
+    d_mm: float
+    vc_mpa: float = Field(description="Vc/(bo·d) limitado a 0,17·λ·√f'c (C.11.11.3.1)")
+    vs_mpa: float = Field(description="Vs/(bo·d) con Av de una línea periférica (C.11-15)")
+    phi_vn_mpa: float = Field(description="φ(Vc + Vs)/(bo·d), C.11-39")
+    phi_vn_max_mpa: float = Field(description="φ·0,5·√f'c, tope de C.11.11.3.2")
+    s0_mm: float = Field(description="Cara de la columna a la primera línea (≤ d/2, C.11.11.3.3)")
+    s_mm: float = Field(description="Separación entre líneas (≤ d/2, C.11.11.3.3)")
+    ramas_por_linea: int
+    av_mm2: float = Field(description="Área de todas las ramas de una línea periférica")
+    separacion_ramas_max_mm: float = Field(description="2d a lo largo de la primera línea (C.11.11.3.3)")
+    n_lineas: int
+    extension_mm: float = Field(description="Cara de la columna a la última línea")
+    bo_exterior_mm: float = Field(description="Sección crítica a d/2 de la última línea (C.11.11.7.2 (b))")
+    vu_exterior_mpa: float
+    phi_v_exterior_mpa: float = Field(description="φ·0,17·λ·√f'c en la sección exterior")
+    cumple: bool
+    motivo: Optional[str] = None
+
+
+class IntegridadC13385(_Valor):
+    """#574 F4: barras inferiores de integridad que pasan por el núcleo de la columna (C.13.3.8.5)."""
+    direccion: Literal["X", "Y"]
+    barra: Optional[str] = None
+    separacion_mm: Optional[float] = Field(None, description="La mayor de las franjas de columna positivas adyacentes")
+    ancho_nucleo_mm: float = Field(description="Ancho entre las barras longitudinales de la columna, perpendicular a las barras")
+    barras_garantizadas: Optional[int] = Field(None, description="piso(ancho del núcleo / separación)")
+    barras_adicionales: Optional[int] = Field(None, description="Para llegar a 2 barras dentro del núcleo")
+    cumple_con_separacion: Optional[bool] = None
+
+
 class PunzonamientoColumna(_Valor):
     eje_x: int
     eje_y: int
@@ -202,8 +286,10 @@ class PunzonamientoColumna(_Valor):
     vu_max_mpa: float
     phi_vc_mpa: float
     ecuacion_vc: str
-    relacion_capacidad: float = Field(description="φvn / vu máx; < 1 no cumple")
-    cumple: bool
+    relacion_capacidad: float = Field(description="φvc / vu máx, solo concreto (C.11-38); < 1 no cumple sin refuerzo")
+    cumple: bool = Field(description="Con el refuerzo para cortante si se pidió y resolvió la columna")
+    refuerzo: Optional[RefuerzoPunzonamiento] = Field(None, description="#574 F1, solo si se pidió y el concreto no basta")
+    integridad: Optional[List[IntegridadC13385]] = Field(None, description="#574 F4, solo si se pidió")
 
 
 class ValorLosaDosDirecciones(_Valor):
@@ -213,7 +299,13 @@ class ValorLosaDosDirecciones(_Valor):
     carga_viva_kn_m2: float
     wu_kn_m2: float
     metodo: str
-    factible: bool
+    factible: bool = Field(description="Cumple TODO lo que se verifica: resistencia y, si la tabla de espesor mínimo no "
+                                       "basta, deflexiones. False si la deflexión queda pendiente (#713)")
+    factible_resistencia: Optional[bool] = Field(None, description="Flexión, cortante y punzonamiento implementados; "
+                                                                   "None si no se calculó")
+    estado_deflexion: Literal["cumple_por_espesor_minimo", "pendiente", "no_evaluado"] = Field(
+        "no_evaluado", description="cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; "
+                                   "pendiente = C.9.5 exige calcular deflexiones y el motor no lo hace todavía (#292)")
     motivo_no_factible: Optional[str] = None
     direccion_capa_exterior: Literal["X", "Y"]
     porticos: List[PorticoDDM]
@@ -251,6 +343,8 @@ class ValorColumnaBiaxial(_Valor):
     ast_mm2: float
     cuantia: float
     cuantia_cumple: bool
+    separacion_libre_mm: Optional[float] = None    # mínima entre barras de una cara (#718)
+    separacion_cumple: bool = True                 # ≥ máx(1,5·db, 40 mm), C.7.6.3
     po_kn: float
     phi_pn_max_kn: float
     phi_pn_traccion_kn: float

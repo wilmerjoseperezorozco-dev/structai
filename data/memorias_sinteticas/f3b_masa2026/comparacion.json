@@ -1,0 +1,66 @@
+{
+ "n": 1348,
+ "cumplen_en_ambas": 1054,
+ "ya_no_cumplen": 294,
+ "ya_no_cumplen_por_zona": {
+  "baja": [
+   9,
+   358
+  ],
+  "intermedia": [
+   157,
+   401
+  ],
+  "alta": [
+   128,
+   589
+  ]
+ },
+ "primer_motivo": {
+  "deriva": 147,
+  "gancho en nudo exterior": 97,
+  "refuerzo de columna": 35,
+  "refuerzo de viga": 15
+ },
+ "variantes": {
+  "central": {
+   "mediana_antes": 6.1251,
+   "mediana_ahora": 6.24805,
+   "menor_3_8_antes": 0.07115749525616698,
+   "menor_3_8_ahora": 0.028462998102466792,
+   "mediana_cambio": 0.019199999999999662,
+   "p5_p95_cambio": [
+    -0.17173499999999975,
+    0.5856199999999996
+   ],
+   "sin_cambio_0_05": 0.7039848197343453,
+   "mediana_antes_de_los_que_ya_no_cumplen": 6.05755
+  },
+  "baja": {
+   "mediana_antes": 8.0,
+   "mediana_ahora": 8.0,
+   "menor_3_8_antes": 0.0,
+   "menor_3_8_ahora": 0.0,
+   "mediana_cambio": 0.0,
+   "p5_p95_cambio": [
+    0.0,
+    0.6667999999999973
+   ],
+   "sin_cambio_0_05": 0.8263757115749526,
+   "mediana_antes_de_los_que_ya_no_cumplen": 8.0
+  },
+  "alta": {
+   "mediana_antes": 3.8171999999999997,
+   "mediana_ahora": 3.9027000000000003,
+   "menor_3_8_antes": 0.4971537001897533,
+   "menor_3_8_ahora": 0.47438330170777987,
+   "mediana_cambio": 0.01584999999999992,
+   "p5_p95_cambio": [
+    -0.11961000000000015,
+    0.4167400000000001
+   ],
+   "sin_cambio_0_05": 0.6328273244781784,
+   "mediana_antes_de_los_que_ya_no_cumplen": 3.7708
+  }
+ }
+}

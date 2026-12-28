@@ -17,7 +17,7 @@ sys.path.insert(0, str(RAIZ / "packages" / "motor-concreto"))
 from src.transporte_acero import KG_CO2_GAL  # noqa: E402
 from src.excavacion_apuntalada import dimensionar_apuntalada  # noqa: E402
 from src.excavacion_contencion import dimensionar_voladizo  # noqa: E402
-from src.excavacion_estabilidad import SueloExc, angulo_maximo_seguro, factor_seguridad_requerido, perfil_talud  # noqa: E402
+from src.excavacion_estabilidad import SueloExc, angulo_maximo_con_fs, factor_seguridad_requerido, perfil_talud  # noqa: E402
 from src.excavacion_metricas import costo_riesgo_geotecnico, indice_eficiencia_geometrica, intensidad_energetica  # noqa: E402
 
 SINTETICO = {
@@ -53,7 +53,7 @@ def evaluar(nombre: str, angulo: float, bermas: tuple, d: dict) -> dict:
 
 def evaluar_contencion(d: dict) -> dict:
     s = SueloExc(**d["suelo"])
-    pan = dimensionar_voladizo(s, d["altura_m"], d["sobrecarga_kpa"], d["fs_pasivo"], d["h_max_voladizo_m"], d["empotramiento_min_m"], factor_longitud=d["factor_longitud_pantalla"])
+    pan = dimensionar_voladizo(s, d["altura_m"], d["sobrecarga_kpa"], d["fs_pasivo"], d["h_max_voladizo_m"], d["empotramiento_min_m"], factorizar="kp", factor_longitud=d["factor_longitud_pantalla"])
     if pan.requiere_apoyos:
         return {"alternativa": "contención temporal en voladizo", "nota": "excede la altura máxima de voladizo: requiere apoyos (no dimensionado)"}
     area_proy, area = d["ancho_fondo_m"] * d["altura_m"], (d["ancho_fondo_m"] + d["holgura_trabajo_m"]) * d["altura_m"]
@@ -69,7 +69,7 @@ def evaluar_contencion(d: dict) -> dict:
 
 def evaluar_apuntalada(d: dict) -> dict:
     s = SueloExc(**d["suelo"])
-    pan = dimensionar_apuntalada(s, d["altura_m"], d["prof_apoyo_m"], d["sobrecarga_kpa"], d["fs_pasivo"], factor_longitud=d["factor_longitud_pantalla"])
+    pan = dimensionar_apuntalada(s, d["altura_m"], d["prof_apoyo_m"], d["sobrecarga_kpa"], d["fs_pasivo"], factorizar="kp", factor_longitud=d["factor_longitud_pantalla"])
     if pan.sin_solucion:
         return {"alternativa": "pantalla apoyada (1 nivel)", "nota": "sin solución con estos parámetros"}
     area_proy, area = d["ancho_fondo_m"] * d["altura_m"], (d["ancho_fondo_m"] + d["holgura_trabajo_m"]) * d["altura_m"]
@@ -98,7 +98,7 @@ def main() -> None:
     d = SINTETICO
     s = SueloExc(**d["suelo"])
     req = factor_seguridad_requerido("construccion", False, "efectivo")
-    amax = angulo_maximo_seguro(d["altura_m"], s, req, sobrecarga_kpa=d["sobrecarga_kpa"], grieta_traccion=True)
+    amax = angulo_maximo_con_fs(d["altura_m"], s, req, sobrecarga_kpa=d["sobrecarga_kpa"], grieta_traccion=True)
     filas = [evaluar("talud al máximo seguro (FS construcción 1,25)", amax, (), d)]
     for ang in (45.0, 35.0):
         filas.append(evaluar(f"talud {ang:.0f}°", ang, (), d))

@@ -37,7 +37,7 @@ class Criterios:
     def __post_init__(self):
         if not self.fuente.strip():
             raise ValueError("declare la fuente de los criterios (norma, edición, numeral)")
-        if not (0 < self.s_min_m <= self.s_max_m and 0 <= self.d_muro_min_m <= self.d_muro_max_m
+        if not (0 < self.s_min_m <= self.s_max_m and 0 <= self.d_muro_min_m <= self.d_muro_max_m and self.d_muro_max_m > 0
                 and self.area_max_m2 > 0 and self.deflector_m >= 0):
             raise ValueError(f"criterios incoherentes: {self}")
 
@@ -97,6 +97,8 @@ def _n_validos(L: float, c: Criterios) -> list[int]:
 
 def malla(pano: Pano, c: Criterios) -> tuple[Optional[Malla], str]:
     """Malla uniforme con el menor número de rociadores que cumple los criterios, o (None, motivo)."""
+    if pano.z_techo - c.deflector_m <= pano.z_piso:               # #979
+        return None, f"paño {pano.id}: el deflector a {c.deflector_m:g} m del techo queda en el piso o por debajo"
     nxs, nys = _n_validos(pano.lx, c), _n_validos(pano.ly, c)
     if not nxs or not nys:
         eje = "x" if not nxs else "y"

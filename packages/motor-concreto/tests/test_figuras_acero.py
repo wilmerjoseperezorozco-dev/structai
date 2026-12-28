@@ -121,3 +121,13 @@ def test_escenarios_orden_esperado():
     assert esc["C"].comprada_m <= esc["B"].comprada_m + 1e-9
     assert esc["C"].comprada_m <= esc["D"].comprada_m + 1e-9
     assert esc["E"].comprada_m <= esc["C"].comprada_m + 1e-9
+
+
+def test_psi_t_de_barras_superiores_c_12_2_4_a():
+    """#1299: #5, f'c = 28, fy = 420, caso 'otros': ℓd = 420/(1,4·√28)·15,9 = 901,5 mm; superior ×1,3."""
+    from src.figuras_acero import longitud_desarrollo_traccion_mm, traslapo_traccion_mm
+    ld = 420 / (1.4 * math.sqrt(28)) * 15.9
+    assert longitud_desarrollo_traccion_mm("5", 28, 420) == pytest.approx(ld)
+    assert longitud_desarrollo_traccion_mm("5", 28, 420, superior=True) == pytest.approx(1.3 * ld)
+    assert traslapo_traccion_mm("5", 28, 420, "B") == pytest.approx(1.3 * ld)
+    assert traslapo_traccion_mm("5", 28, 420, "B", superior=True) == pytest.approx(1.3 * 1.3 * ld)

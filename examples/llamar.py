@@ -2,7 +2,7 @@
 Llama a la API de StructAI con un ejemplo y compara la respuesta con la esperada.
 
     export STRUCTAI_TOKEN="<tu token de sesión de Supabase>"
-    export STRUCTAI_API="https://structai-api-235651108862.us-east1.run.app"   # opcional
+    export STRUCTAI_API="https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws"   # opcional
     python examples/llamar.py examples/redes-hazen-williams
 
 El token es el de tu sesión en la web (no lo pegues en el código ni lo
@@ -20,7 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from comparar import comparar, leer  # noqa: E402
 
-API = os.environ.get("STRUCTAI_API", "https://structai-api-235651108862.us-east1.run.app").rstrip("/")
+API = os.environ.get("STRUCTAI_API", "https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws").rstrip("/")
 
 
 def main() -> int:

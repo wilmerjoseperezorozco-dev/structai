@@ -40,7 +40,7 @@ def concreto(lado: float, n_cara: int, dia: str, fc: float, fy: float, k: float,
              recubrimiento: float = 40.0) -> ResultadoColumna:
     """Mayor Pu (kN) que resiste una columna cuadrada con estribos, sin desplazamiento lateral."""
     col = _mc()
-    if not 0 <= beta_dns < 1:
+    if not 0 <= beta_dns <= 1:                 # C.10.10.6.2 admite 1,0: toda la carga es sostenida (#680)
         raise ValueError("βdns debe estar entre 0 y 1")
     for n, v in (("lado", lado), ("f'c", fc), ("fy", fy), ("K", k), ("L", l_mm)):
         if not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):

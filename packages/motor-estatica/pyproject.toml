@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "motor-estatica"
+version = "0.1.0"
+description = "Estática: equilibrio de cuerpos rígidos 2D, reacciones, determinación y estabilidad, diagramas N/V/M y armaduras planas por nudos (#1238 F1-F2)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pydantic>=2.9.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.3"]

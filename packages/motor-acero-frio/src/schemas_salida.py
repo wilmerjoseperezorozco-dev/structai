@@ -322,7 +322,7 @@ class ValorArrugamiento(_Valor):
     phi_Pn_kN: float
     Pn_kN: float
     phi_w: float
-    alfa_voladizo: float = Field(description="F.4.3.3-58; 1 si no aplica el voladizo")
+    alfa_voladizo: float = Field(description="Pnc/Pn: F.4.3.3-58 limitado por la resistencia a carga interior (F.4.3.3.4.1); 1 si no aplica el voladizo")
     relaciones: RelacionesArrugamiento
     fila_tabla: str = Field(description="Fila citada de la Tabla F.4.3.3-2")
     razones: RazonesArrugamiento

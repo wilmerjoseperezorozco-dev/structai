@@ -110,6 +110,11 @@ const METODO_TC: FieldOption[] = [
   { value: "bransby_williams", label: "Bransby-Williams" },
 ];
 
+const TRAMO_BOMBEO: FieldOption[] = [
+  { value: "ramal_por_bomba", label: "Ramal de cada bomba (Q/n)" },
+  { value: "colector_comun", label: "Colector común (Q total)" },
+];
+
 const TIPO_FLUIDO: FieldOption[] = [
   { value: "agua_potable", label: "Agua potable" },
   { value: "agua_cruda", label: "Agua cruda" },
@@ -162,7 +167,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "1. Población",
     grupo: "Demanda",
     descripcion: "Proyección de población de diseño por método aritmético, geométrico o exponencial.",
-    normaRef: "RAS 2000 Título B.2",
+    normaRef: "RAS 2000 Título B.2 (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
     submit: proyectarPoblacion,
     fields: [
       { key: "poblacion_censal", label: "Población censal", type: "number", default: 8000 },
@@ -186,6 +191,17 @@ export const AQUAI_MODULES: ModuleSpec[] = [
       { key: "zona_incendio", label: "Tipo de zona (hidrantes)", type: "select", options: ZONA_INCENDIO, default: "unifamiliar", help: "Determina hidrantes simultáneos exigidos para el caudal contra incendio (Art. 70)." },
       { key: "dotacion_manual", label: "Dotación manual (L/hab/día)", type: "number", required: false, help: "Si se provee, omite la tabla normativa (debe sustentarse en datos históricos reales de consumo)." },
       { key: "perdidas_pct", label: "Pérdidas en la red (%)", type: "number", default: 25, max: 25, help: "Tope legal 25% (Art. 44, Parágrafo)." },
+      { key: "factor_k1", label: "Factor de día máximo K1", type: "number", step: 0.01, required: false, help: "De la macromedición o justificado (Art. 47). Si lo omite se usa el tope y el resultado es preliminar. Llene los cuatro campos de factores o ninguno." },
+      { key: "factor_k2", label: "Factor de hora máxima K2", type: "number", step: 0.01, required: false },
+      {
+        key: "origen_factores", label: "Origen de K1 y K2", type: "select", required: false, default: "",
+        options: [
+          { value: "", label: "No los declaro (escenario preliminar)" },
+          { value: "macromedicion", label: "Registros de macromedición" },
+          { value: "seleccion_justificada", label: "Valor justificado: no hay registros" },
+        ],
+      },
+      { key: "respaldo_factores", label: "Respaldo de K1 y K2", type: "text", required: false, help: "Macromedición: período, cobertura y método. Valor justificado: por qué no hay registros y de dónde sale." },
     ],
   },
   {
@@ -193,15 +209,26 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "3. Hazen-Williams",
     grupo: "Hidráulica",
     descripcion: "Diámetro, velocidad y pérdida de carga en tuberías de conducción/distribución.",
-    normaRef: "RAS 2000 Título B.6.4",
+    normaRef: "RAS 2000 Título B.6.4 (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
     submit: calcularHazenWilliams,
     fields: [
       { key: "caudal_ls", label: "Caudal de diseño (L/s)", type: "number", default: 32.5 },
       { key: "longitud_m", label: "Longitud del tramo (m)", type: "number", default: 500 },
       { key: "diametro_mm", label: "Diámetro nominal (mm)", type: "number", required: false, help: "Si se omite, el motor calcula el mínimo que cumple." },
+      { key: "diametro_interior_mm", label: "Diámetro interior real (mm)", type: "number", required: false, help: "Del fabricante, según material y clase/SDR. Sin él el resultado es preliminar (se usa el nominal como interior)." },
       { key: "cota_inicio_m", label: "Cota piezométrica aguas arriba (m)", type: "number", default: 0 },
-      { key: "presion_minima_mca", label: "Presión mínima requerida (m.c.a.)", type: "number", default: 10 },
-      { key: "presion_maxima_mca", label: "Presión máxima permitida (m.c.a.)", type: "number", default: 60 },
+      { key: "cota_nodo_salida_m", label: "Cota de la tubería en la entrega (m)", type: "number", required: false, help: "Sin ella solo se reporta la carga piezométrica; la presión es carga piezométrica menos esta cota." },
+      { key: "cota_estatica_m", label: "Nivel sin flujo, p. ej. lámina del tanque (m)", type: "number", required: false, help: "Permite verificar la presión estática máxima de 50 m.c.a. (Res. 0330/2017 Art. 62)." },
+      {
+        key: "componente", label: "Componente", type: "select", default: "distribucion",
+        options: [
+          { value: "distribucion", label: "Red de distribución (Art. 61)" },
+          { value: "aduccion_conduccion", label: "Aducción o conducción (Art. 56)" },
+        ],
+      },
+      { key: "poblacion_diseno_hab", label: "Población de diseño (hab.)", type: "number", required: false, help: "En distribución fija el mínimo: 10 m.c.a. hasta 12.500 hab., 15 m.c.a. por encima." },
+      { key: "presion_minima_mca", label: "Presión mínima del proyecto (m.c.a.)", type: "number", required: false, help: "Opcional; nunca baja el mínimo normativo." },
+      { key: "presion_maxima_mca", label: "Presión dinámica máxima del proyecto (m.c.a.)", type: "number", required: false, help: "Criterio propio; no es el límite estático del Art. 62." },
       { key: "material", label: "Material", type: "select", options: MATERIAL_HAZEN, default: "PVC" },
     ],
   },
@@ -210,7 +237,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "4. Hidrología",
     grupo: "Hidrología",
     descripcion: "Caudal de diseño por el Método Racional usando curvas IDF regionales.",
-    normaRef: "RAS 2000 Título D.4 · Res. 0330/2017",
+    normaRef: "Vigente: Res. 0330/2017 Art. 135 · Método: RAS 2000 Título D.4 (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
     submit: calcularHidrologia,
     fields: [
       { key: "area_cuenca_ha", label: "Área de la cuenca (ha)", type: "number", default: 45 },
@@ -226,7 +253,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
           { value: "false", label: "No: exijo la curva oficial del IDEAM" },
           { value: "true", label: "Sí: reconozco que son ilustrativas y no dimensionables" },
         ],
-        help: "Las curvas IDF embebidas no tienen cita verificable a un estudio IDEAM. Sin este reconocimiento el cálculo se rechaza (RAS 2000 Título D).",
+        help: "Las curvas IDF embebidas no tienen cita verificable a un estudio IDEAM. Sin este reconocimiento el cálculo se rechaza (método histórico RAS 2000 Título D).",
       },
     ],
   },
@@ -235,14 +262,15 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "5. Manning (alcantarillado)",
     grupo: "Hidráulica",
     descripcion: "Verificación hidráulica a flujo parcial en tuberías de alcantarillado a gravedad.",
-    normaRef: "RAS 2000 Título D.3",
+    normaRef: "Vigente: Res. 0330/2017 Arts. 142 y 150 · Método: RAS 2000 Título D.3 (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
     submit: calcularManning,
     fields: [
       { key: "caudal_diseno_ls", label: "Caudal de diseño (L/s)", type: "number", default: 18 },
       { key: "pendiente_m_m", label: "Pendiente longitudinal (m/m)", type: "number", step: 0.001, default: 0.008 },
       { key: "material", label: "Material", type: "select", options: MATERIAL_TUBERIA, default: "PVC" },
       { key: "diametro_nominal_mm", label: "Diámetro nominal (mm)", type: "number", required: false, help: "Si se omite, el motor selecciona el mínimo." },
-      { key: "relacion_tirante_max", label: "Relación tirante máxima d/D", type: "number", step: 0.05, default: 0.75 },
+      { key: "relacion_tirante_max", label: "Relación tirante máxima d/D", type: "number", step: 0.05, default: 0.75,
+        help: "0,75 es un criterio heredado del RAS 2000 D.3.4 (derogado), no norma vigente. Un valor mayor se acepta con advertencia: justifique el límite que aplique." },
     ],
   },
   {
@@ -250,7 +278,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "6. Golpe de ariete",
     grupo: "Hidráulica",
     descripcion: "Sobrepresión transitoria (Joukowski) y riesgo de cavitación ante cierre de válvula.",
-    normaRef: "RAS 2000 Título B",
+    normaRef: "RAS 2000 Título B (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
     submit: calcularAriete,
     fields: [
       { key: "caudal_ls", label: "Caudal circulante (L/s)", type: "number", default: 32.5 },
@@ -261,6 +289,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
       { key: "espesor_pared_mm", label: "Espesor de pared (mm)", type: "number", default: 6 },
       { key: "presion_estatica_m", label: "Presión estática de trabajo (m.c.a.)", type: "number", default: 45 },
       { key: "temperatura_agua_c", label: "Temperatura del agua (°C)", type: "number", default: 20 },
+      { key: "altitud_msnm", label: "Altitud del punto de presión mínima (msnm)", type: "number", required: false, help: "Sin ella no se evalúa la cavitación: el límite depende de la presión atmosférica y de vapor." },
     ],
   },
   {
@@ -268,7 +297,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "7. Estación de bombeo",
     grupo: "Hidráulica",
     descripcion: "TDH, potencia y NPSH disponible para configurar la estación de bombeo.",
-    normaRef: "RAS 2000 Título B.8",
+    normaRef: "RAS 2000 Título B.8 (método histórico: Res. 1096/2000 derogada por Res. 0330/2017 Art. 258; no sustenta cumplimiento)",
     submit: calcularBombeo,
     fields: [
       { key: "caudal_diseno_ls", label: "Caudal de diseño (L/s)", type: "number", default: 32.5 },
@@ -279,13 +308,20 @@ export const AQUAI_MODULES: ModuleSpec[] = [
       { key: "diametro_descarga_mm", label: "Diámetro descarga (mm)", type: "number", default: 150 },
       { key: "material_succion", label: "Material succión", type: "select", options: MATERIAL_TUBERIA, default: "HDPE" },
       { key: "material_descarga", label: "Material descarga", type: "select", options: MATERIAL_TUBERIA, default: "HDPE" },
-      { key: "n_accesorios_codos", label: "N° codos", type: "number", default: 2 },
-      { key: "n_accesorios_valvulas", label: "N° válvulas", type: "number", default: 2 },
+      { key: "n_accesorios_codos", label: "N° codos en la impulsión", type: "number", default: 2 },
+      { key: "n_accesorios_valvulas", label: "N° juegos de válvulas en la impulsión", type: "number", default: 2, help: "Cada juego: cheque + compuerta." },
+      { key: "suma_k_succion", label: "ΣK de la succión", type: "number", required: false, help: "Entrada, codos, válvula de pie y colador de la succión. Sin él no se evalúa la cavitación." },
       { key: "altitud_msnm", label: "Altitud de la estación (msnm)", type: "number", default: 15 },
       { key: "tipo_fluido", label: "Tipo de fluido", type: "select", options: TIPO_FLUIDO, default: "agua_potable" },
       { key: "eficiencia_bomba_pct", label: "Eficiencia hidráulica bomba (%)", type: "number", default: 75 },
       { key: "eficiencia_motor_pct", label: "Eficiencia motor eléctrico (%)", type: "number", default: 92 },
       { key: "n_bombas_paralelo", label: "N° bombas en paralelo", type: "number", default: 1 },
+      { key: "tramo_succion", label: "Tubería de succión dada", type: "select", options: TRAMO_BOMBEO, required: false, help: "Obligatorio con 2 o más bombas." },
+      { key: "tramo_descarga", label: "Tubería de impulsión dada", type: "select", options: TRAMO_BOMBEO, required: false, help: "Obligatorio con 2 o más bombas." },
+      { key: "npshr_fabricante_m", label: "NPSHr del fabricante (m)", type: "number", required: false, help: "En el punto de operación de la bomba elegida. Sin él no se evalúa la cavitación." },
+      { key: "altura_eje_sobre_agua_min_m", label: "Eje de bomba sobre nivel mínimo del agua (m)", type: "number", required: false, help: "Negativo si la bomba está ahogada." },
+      { key: "temperatura_agua_c", label: "Temperatura del agua (°C)", type: "number", required: false },
+      { key: "margen_npsh_m", label: "Margen NPSH adoptado (m)", type: "number", default: 0, help: "Según la aplicación (ANSI/HI 9.6.1)." },
     ],
   },
   {

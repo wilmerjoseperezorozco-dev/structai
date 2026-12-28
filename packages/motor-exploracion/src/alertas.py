@@ -22,7 +22,8 @@ EVID_H7_HINCADO = ("H7: en pilotes hincados suponer NF = 0 dejó el 7-18 % de lo
                    "importa para licuación e hinca.")
 EVID_H1 = {
     "cohesivo": ("evaluar", "H1: en arcilla blanda la prueba estática ahorra en promedio 34 % [24; 42] del costo de "
-                 "los pilotes (30 pilotes, INVIAS 2026-1); se paga desde 1-5 pilotes."),
+                 "los pilotes (30 pilotes, INVIAS 2026-1); se paga desde 1-5 pilotes. Supone que el pilote de prueba "
+                 "representa todo el lote: si la resistencia varía, otros pilotes pueden quedar cortos (#308)."),
     "mixto": ("no_concluyente", "H1: en perfil mixto el ahorro es 12 % [3; 20]: no concluyente."),
     "granular": ("por_seguridad", "H1: en arena la prueba no ahorra en promedio (−0,5 % [−16; +13]), pero en el 42 % "
                  "de los sitios la capacidad real fue < 0,8 de la predicha: se justifica por seguridad, no por costo."),
@@ -39,7 +40,7 @@ def es_llanura(frac_pendiente_suave: float, relieve_5km_m: float) -> bool:
 def nivel_freatico(ubicacion: str, relieve_1km_m, frac_suave_5km, relieve_5km_m, nivel_medido_m) -> dict:
     if nivel_medido_m is not None:
         return {"estado": "medido", "nivel_m": nivel_medido_m,
-                "mensaje": f"Nivel freático medido: {nivel_medido_m:g} m. Use el medido y confirme su variación "
+                "mensaje": f"Nivel freático medido: {nivel_medido_m:g} m bajo la superficie del terreno. Use el medido y confirme su variación "
                            "estacional (H.10.2.1)."}
     if ubicacion == "municipio":
         return {"estado": "sin_dato_lote",

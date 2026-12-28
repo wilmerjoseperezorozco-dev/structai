@@ -4,17 +4,17 @@
 
 ## Análisis de precios unitarios
 
-Análisis de precios unitarios (APU) con el catálogo Construdata 2026, desglose por insumo, cálculo dinámico y por lotes.
+Análisis de precios unitarios (APU) con el catálogo de precios StructAI 2026, desglose por insumo, cálculo dinámico y por lotes.
 
 | Ficha | |
 |---|---|
 | Estado | **con endpoint, despliegue sin verificar** |
-| Normas y métodos | Catálogo Construdata 2026 (Barranquilla) |
-| Endpoints | 5 (3 con salida declarada) |
+| Normas y métodos | Catálogo de precios StructAI 2026 (Barranquilla) |
+| Endpoints | 7 (5 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 65 funciones en 6 archivos |
+| Pruebas del paquete | 108 funciones en 14 archivos |
 | En el CI (job `test-motores`) | sí |
-| Despliegue en Cloud Run | sin atestar |
+| Despliegue en producción | sin atestar |
 
 ### Endpoints
 
@@ -24,6 +24,8 @@ Análisis de precios unitarios (APU) con el catálogo Construdata 2026, desglose
 | POST | `/apu/calculate-batch` | — | sin esquema | Apu Calculate Batch |
 | POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose | Apu Calculate Dinamico |
 | GET | `/apu/list` | — | APUItem[] | Apu List |
+| POST | `/apu/losa-aligerada` | APULosaAligeradaRequest | APULosaAligerada | Apu Losa Aligerada |
+| POST | `/apu/parejas-criticas` | SolicitudParejasCriticas | ResultadoParejasCriticas | Geometría frente a cobro: formaleta, excavación, acero, concreto, mano de obra y materiales compuestos |
 | GET | `/apu/plantilla` | — | sin esquema | Apu Plantilla |
 
 Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs/api/ENDPOINTS.md`](../../docs/api/ENDPOINTS.md).

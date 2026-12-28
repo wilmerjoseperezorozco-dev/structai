@@ -25,6 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from scipy.optimize import brentq
 
 from . import schemas_salida as sal
+from contrato_motor.entradas import EnteroEstricto, MagnitudFinita  # noqa: E402  (#714: rechaza true/false, NaN y ±inf)
 from .columna import (EPS_CU, ES, FACTOR_PN_MAX, PHI_COMPRESION, PHI_TRACCION, phi_de_eps_t,
                       RHO_MAX, RHO_MIN)
 from .viga import AREA_MM2, DIAMETRO_MM, admite_traslapo, beta1, estribo_minimo_columna
@@ -38,21 +39,21 @@ class _Entrada(BaseModel):
 
 
 class CombinacionBiaxial(_Entrada):
-    pu_kn: float = Field(..., ge=-50_000, le=100_000, description="Pu, compresión positiva")
-    mux_kn_m: float = Field(..., ge=-20_000, le=20_000, description="Momento alrededor del eje x (flexiona a lo largo de h), ya magnificado")
-    muy_kn_m: float = Field(..., ge=-20_000, le=20_000, description="Momento alrededor del eje y (flexiona a lo largo de b), ya magnificado")
+    pu_kn: MagnitudFinita = Field(..., ge=-50_000, le=100_000, description="Pu, compresión positiva")
+    mux_kn_m: MagnitudFinita = Field(..., ge=-20_000, le=20_000, description="Momento alrededor del eje x (flexiona a lo largo de h), ya magnificado")
+    muy_kn_m: MagnitudFinita = Field(..., ge=-20_000, le=20_000, description="Momento alrededor del eje y (flexiona a lo largo de b), ya magnificado")
 
 
 class SolicitudColumnaBiaxial(_Entrada):
-    b_mm: float = Field(..., ge=200, le=2500, description="Lado en x")
-    h_mm: float = Field(..., ge=200, le=2500, description="Lado en y")
-    barras_cara_b: int = Field(..., ge=2, le=15, description="Barras en cada cara paralela a b (incluye las esquinas)")
-    barras_cara_h: int = Field(..., ge=2, le=15, description="Barras en cada cara paralela a h (incluye las esquinas)")
+    b_mm: MagnitudFinita = Field(..., ge=200, le=2500, description="Lado en x")
+    h_mm: MagnitudFinita = Field(..., ge=200, le=2500, description="Lado en y")
+    barras_cara_b: EnteroEstricto = Field(..., ge=2, le=15, description="Barras en cada cara paralela a b (incluye las esquinas)")
+    barras_cara_h: EnteroEstricto = Field(..., ge=2, le=15, description="Barras en cada cara paralela a h (incluye las esquinas)")
     barra: Literal["5", "6", "7", "8", "9", "10", "11", "14", "18"]
     estribo: Literal["3", "4"] = "3"
-    recubrimiento_mm: float = Field(40, ge=20, le=100, description="Libre hasta el estribo")
-    fc_mpa: float = Field(..., ge=17, le=56)
-    fy_mpa: float = Field(..., ge=240, le=550)
+    recubrimiento_mm: MagnitudFinita = Field(40, ge=20, le=100, description="Libre hasta el estribo")
+    fc_mpa: MagnitudFinita = Field(..., ge=17, le=56)
+    fy_mpa: MagnitudFinita = Field(..., ge=240, le=550)
     combinaciones: List[CombinacionBiaxial] = Field(..., min_length=1, max_length=200)
     comparar_bresler: bool = Field(False, description="Agrega la carga recíproca de Bresler y el valor exacto sobre la "
                                                       "misma excentricidad (más lento; solo comparación)")
@@ -141,11 +142,18 @@ class Seccion:
         return self.b + self.h
 
     def c_para_phi_pn(self, theta: float, pu: float) -> float:
-        """c tal que φPn(θ, c) = Pu (φPn crece con c)."""
+        """c tal que φPn(θ, c) = Pu (φPn crece con c salvo el escalón de B-03).
+
+        #559 B-03: con barras puntuales (C.10.2, igual que columna.py) cada barra descuenta 0,85f'c·Ab completo en
+        cuanto δ ≤ a; al cruzar una fila φPn cae de golpe (hasta 67 kN con #14) y para ese Pu hay dos raíces de c.
+        Se conserva la idealización puntual para no separar la ruta biaxial de la uniaxial; las dos raíces difieren
+        < 1 % en φMn (prueba test_b03_raices_multiples_difieren_menos_de_1_pct)."""
         def g(c):
             pn, _, _, _, phi = self.resultante(theta, c)
             return phi * pn - pu
         lo, hi = 1e-6 * self.profundidad_max, 1e3 * self.profundidad_max
+        if g(lo) >= 0:      # #559 B-01: Pu en (o a redondeo de) la tracción pura φ·fy·Ast; antes brentq sin cambio de signo
+            return lo
         return brentq(g, lo, hi, xtol=1e-9 * self.profundidad_max, rtol=1e-12, maxiter=200)
 
     def punto_contorno(self, theta: float, pu: float):
@@ -230,12 +238,18 @@ def columna_biaxial(s: SolicitudColumnaBiaxial) -> sal.ResultadoColumnaBiaxial:
     phi_pn_max = FACTOR_PN_MAX * PHI_COMPRESION * sec.po
     phi_pn_traccion = -PHI_TRACCION * s.fy_mpa * sec.ast / 1e3
     avisos: List[str] = []
-    if sec.xs.min() >= sec.xs.max() - 1e-9 or sec.ys.min() >= sec.ys.max() - 1e-9:
-        raise ValueError("El recubrimiento y las barras no caben en la sección.")
     sep_b = (s.b_mm - 2 * sec.d_borde) / (s.barras_cara_b - 1) - DIAMETRO_MM[s.barra]
     sep_h = (s.h_mm - 2 * sec.d_borde) / (s.barras_cara_h - 1) - DIAMETRO_MM[s.barra]
-    if min(sep_b, sep_h) < max(1.5 * DIAMETRO_MM[s.barra], 40):
-        avisos.append(f"Separación libre entre barras {min(sep_b, sep_h):.0f} mm menor que 1,5·db y 40 mm (C.7.6.3).")
+    # #559 B-02: con 2·d_borde > b las filas se invertían y min(xs) < max(xs) seguía siendo cierto; además una
+    # separación libre negativa (barras superpuestas) se reportaba solo como aviso con cumple=True.
+    if s.b_mm - 2 * sec.d_borde <= 0 or s.h_mm - 2 * sec.d_borde <= 0 or min(sep_b, sep_h) < 0:
+        raise ValueError(f"El recubrimiento y las barras no caben en la sección (separación libre "
+                         f"{min(sep_b, sep_h):.0f} mm).")
+    sep_min = max(1.5 * DIAMETRO_MM[s.barra], 40)
+    sep_ok = min(sep_b, sep_h) >= sep_min - 1e-9            # #718: incumplir C.7.6.3 hace la columna no conforme, no un aviso
+    if not sep_ok:
+        avisos.append(f"Separación libre entre barras {min(sep_b, sep_h):.0f} mm menor que {sep_min:.0f} mm = máx(1,5·db, "
+                      "40 mm) (C.7.6.3): la columna NO cumple; reduzca barras por cara o use barras mayores.")
     notas: List[str] = []      # avisos de detallado que no ponen el resultado en el borde del dominio
     if not admite_traslapo(s.barra):
         notas.append(f"Barra No. {s.barra}: no se permiten empalmes por traslapo (C.12.14.2.1); usar empalmes mecánicos "
@@ -272,15 +286,16 @@ def columna_biaxial(s: SolicitudColumnaBiaxial) -> sal.ResultadoColumnaBiaxial:
     valor = sal.ValorColumnaBiaxial(
         b_mm=s.b_mm, h_mm=s.h_mm, n_barras=len(sec.xs), ast_mm2=sec.ast, cuantia=rho, cuantia_cumple=rho_ok,
         po_kn=sec.po, phi_pn_max_kn=phi_pn_max, phi_pn_traccion_kn=phi_pn_traccion,
-        relacion_maxima=max(rel) if rel else None, cumple=cumple and rho_ok, combinaciones=salidas)
+        relacion_maxima=max(rel) if rel else None, cumple=cumple and rho_ok and sep_ok, combinaciones=salidas,
+        separacion_libre_mm=min(sep_b, sep_h), separacion_cumple=sep_ok)
     return sal.ResultadoColumnaBiaxial(
         valor=valor, unidad_si="mm, mm², kN, kN·m",
         ecuacion="Compatibilidad de deformaciones con eje neutro inclinado (C.10.2); φ de C.9.3.2.2; φPn,max = 0,75·φ·Po (C.10-2)",
         referencia_normativa="NSR-10 C.9.3.2.2, C.10.2, C.10.3.6.2, C.10.3.7, C.10.9.1",
         supuestos=["Sección rectangular con barras perimetrales iguales; recubrimiento libre hasta el estribo.",
                    "Momentos ya magnificados por esbeltez (C.10.10) por el ingeniero o por la ruta uniaxial.",
-                   "Bloque de Whitney recortado exactamente sobre el rectángulo; barras dentro del bloque descuentan "
-                   "0,85f'c.",
+                   "Bloque de Whitney recortado exactamente sobre el rectángulo; barras puntuales dentro del bloque "
+                   "descuentan 0,85f'c (cerca de una fila puede haber dos ejes neutros para el mismo Pu; difieren < 1 %).",
                    "La NSR-10 no trae método biaxial explícito; Bresler (comentario ACI) solo se reporta como "
                    "comparación.",
                    "Sin detallado sísmico (DES/DMO) ni cortante: use la ruta /concreto/columna para eso.",

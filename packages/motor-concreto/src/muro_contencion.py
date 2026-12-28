@@ -15,10 +15,11 @@ Combinación: servicio (sin mayorar), como exigen los factores indirectos de la 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 
 import numpy as np
 
+from .validacion import exigir_finitos
 from .viga import GAMMA_CONCRETO_REFORZADO_KN_M3
 
 # Tabla H.6.9-1 (NSR-10), condición estática.
@@ -78,6 +79,7 @@ class GeometriaMuro:
         return t_c + (self.t_base - t_c) * (1.0 - np.asarray(y) / self.h_pantalla) ** n
 
     def validar(self) -> None:
+        exigir_finitos("geometría del muro", **_numericos(self))
         for nombre in ("h_pantalla", "h_zapata", "t_corona", "t_base", "b_puntera", "b_talon"):
             if getattr(self, nombre) <= 0:
                 raise ValueError(f"{nombre} debe ser > 0")
@@ -289,22 +291,46 @@ def _resolver(g, r, s, gamma_c, pesos, fuerzas_h, pv, kh, con_sobrecarga, lim) -
     ph = sum(f for f, _ in fuerzas_h) + sum(f for f, _ in inercia)
     m_vuelco = sum(f * a for f, a in fuerzas_h) + sum(f * a for f, a in inercia)
     v_b, m_b = v_est + q_tal, m_est + q_tal * (x_top + (B - x_top) / 2.0)
+    motivos = []
+    if v_b <= 0:
+        # #765: sin compresión neta en la base no hay distribución de contacto que calcular
+        motivos.append("carga vertical neta en la base <= 0: levantamiento; estabilidad no evaluable (#765)")
+        vol, enc = _encofrado_y_volumen(g, pesos, gamma_c)
+        return ResultadoEstabilidad(False, tuple(motivos), coeficiente_activo_rankine(r.phi_deg, r.beta_deg), ph,
+                                    0.0, 0.0, 0.0, math.inf, math.inf, 0.0, v_est, vol, enc, 0.0, kh, 0.0, ph)
     x_r = (m_b - m_vuelco) / v_b
     e = B / 2.0 - x_r
-    q_max, q_min = v_b / B * (1.0 + 6.0 * e / B), v_b / B * (1.0 - 6.0 * e / B)
+    # #765: la presión se calcula con |e| (el anclaje puede llevar la resultante hacia el talón). Fuera del tercio medio
+    # el suelo no toma tracción: contacto parcial triangular de ancho 3·(B/2 − |e|); fuera de la base no hay equilibrio.
+    if abs(e) <= B / 6.0:
+        q_max, q_min = v_b / B * (1.0 + 6.0 * abs(e) / B), v_b / B * (1.0 - 6.0 * abs(e) / B)
+    elif abs(e) < B / 2.0:
+        q_max, q_min = 2.0 * v_b / (3.0 * (B / 2.0 - abs(e))), 0.0
+    else:
+        q_max, q_min = math.inf, 0.0
+        lado = "hacia la punta" if e > 0 else "hacia el talón"
+        motivos.append(f"resultante fuera de la base {lado} (|e| = {abs(e):.3f} m >= B/2 = {B / 2.0:.3f} m): sin equilibrio de contacto (#765)")
     q_punta = v_b / B * (1.0 + 12.0 * e * (B / 2.0 - (g.dentellon_x_efectivo + g.dentellon_ancho / 2.0)) / B**2)
     d_punta, r_pasivo = resistencia_dentellon(g, r, s, q_punta)
     resistencia = v_est * s.mu + s.c_kpa * B + d_punta + r_pasivo
     mu = (resistencia - s.c_kpa * B) / v_est
     fs_v = m_est / m_vuelco if m_vuelco > 0 else math.inf
     fs_d = resistencia / ph if ph > 0 else math.inf
-    motivos = []
-    if fs_v < lim["vol"]:
+    if m_vuelco < 0:
+        # #765: el momento neto empuja hacia el relleno; el volcamiento alrededor de la punta no es el mecanismo y el
+        # giro alrededor del talón no está modelado. No se reporta FS infinito por un signo no evaluado.
+        fs_v = 0.0
+        motivos.append(f"momento neto hacia el relleno ({-m_vuelco:.1f} kN·m/m, anclaje): volcamiento hacia el talón NO evaluado (#765)")
+    if ph < 0:
+        fs_d = 0.0
+        motivos.append(f"fuerza horizontal neta hacia el relleno ({-ph:.1f} kN/m, anclaje): deslizamiento en ese sentido NO evaluado (#765)")
+    if fs_v < lim["vol"] and m_vuelco >= 0:
         motivos.append(f"volcamiento {fs_v:.2f} < {lim['vol']} (H.6.9-1)")
-    if fs_d < lim["des"]:
+    if fs_d < lim["des"] and ph >= 0:
         motivos.append(f"deslizamiento {fs_d:.2f} < {lim['des']} (H.6.9-1)")
-    if e > lim["exc"] * B:
-        motivos.append(f"excentricidad {e:.3f} m > {lim['exc'] * B:.3f} m (H.6.9-1)")
+    if abs(e) > lim["exc"] * B:
+        lado = "hacia la punta" if e > 0 else "hacia el talón"
+        motivos.append(f"excentricidad {abs(e):.3f} m {lado} > {lim['exc'] * B:.3f} m (H.6.9-1)")
     if q_max > s.q_adm_kpa * lim["q"]:
         motivos.append(f"presión máxima {q_max:.1f} kPa > {s.q_adm_kpa * lim['q']:.1f} kPa")
     if g.desplante < DESPLANTE_MIN_M:
@@ -319,9 +345,25 @@ LIM_ESTATICO = {"vol": FS_VOLCAMIENTO_MIN, "des": FS_DESLIZAMIENTO_MIN, "exc": E
 LIM_SISMICO = {"vol": 2.0, "des": 1.05, "exc": 0.25, "q": 2.0}
 
 
+def _numericos(obj) -> dict:
+    """Campos no textuales de un dataclass: deben ser magnitudes finitas (o None si son opcionales)."""
+    return {f.name: getattr(obj, f.name) for f in fields(obj) if not isinstance(getattr(obj, f.name), str)}
+
+
+def _validar_datos(g: GeometriaMuro, r: Relleno, s: SueloApoyo, **extra) -> None:
+    """#764: NaN o ±inf en el suelo o en la sismicidad volvían falsas las comparaciones de incumplimiento y el muro
+    salía «cumple». Se rechaza antes de calcular, con el nombre del dato."""
+    g.validar()
+    exigir_finitos("relleno", **_numericos(r))
+    exigir_finitos("suelo de apoyo", **_numericos(s))
+    exigir_finitos("muro", **extra)
+    if not 0.0 <= s.eta_pasivo_dentellon <= 1.0:                # #903: es una fracción; con η > 1 se movilizaba más del 100 % del pasivo
+        raise ValueError(f"eta_pasivo_dentellon = {s.eta_pasivo_dentellon:g}: es una fracción del empuje pasivo y va de 0 a 1")
+
+
 def verificar_estabilidad(g: GeometriaMuro, r: Relleno, s: SueloApoyo, *, gamma_concreto: float = GAMMA_CONCRETO_KN_M3) -> ResultadoEstabilidad:
     """Verificación de estabilidad externa estática en servicio. Devuelve los factores y las razones de incumplimiento."""
-    g.validar()
+    _validar_datos(g, r, s, gamma_concreto=gamma_concreto)
     ka, h, pa_s, pa_q, br_s, br_q = _empuje_estatico(g, r)
     beta = math.radians(r.beta_deg)
     pesos = _piezas(g, r, gamma_concreto)
@@ -334,7 +376,7 @@ def verificar_estabilidad_sismica(g: GeometriaMuro, r: Relleno, s: SueloApoyo, a
                                   gamma_concreto: float = GAMMA_CONCRETO_KN_M3) -> ResultadoEstabilidad:
     """Seudoestático: K_ST = ratio_kst·a_max (H.5.2.5/H.6.8; 0,80 mínimo para suelos sin análisis de amplificación), empuje de Mononobe-Okabe con
     incremento dinámico a 0,6 h (Seed y Whitman), inercia kh·W de concreto y relleno del talón. Sin sobrecarga viva simultánea (HIPÓTESIS)."""
-    g.validar()
+    _validar_datos(g, r, s, gamma_concreto=gamma_concreto, a_max_g=a_max_g, ratio_kst=ratio_kst)
     kh = ratio_kst * a_max_g
     ka, h, pa_s, _, br_s, _ = _empuje_estatico(g, r)
     kae = coeficiente_activo_mononobe_okabe(r.phi_deg, r.beta_deg, kh)

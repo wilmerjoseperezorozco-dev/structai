@@ -23,6 +23,7 @@ PHI_FLEXION = 0.90                  # C.9.3.2.1
 PHI_CORTANTE = 0.75                 # C.9.3.2.3
 EPS_T_MIN = 0.005                   # sección controlada por tracción
 RAZON_VANOS_MAX = 1.2               # C.13.5.5.3 (b)
+VOLADIZO_MAX = 0.4                  # del vano extremo; más largo exige análisis
 L_SOBRE_D_MAX = 3.0                 # C.13.5.5.3 (d)
 BARRAS_LOSA = ["3", "4", "5", "6"]
 SEPARACION_PREFERIDA_MM = 100
@@ -35,7 +36,7 @@ _H_MIN = {"simple": 20.0, "un_extremo": 24.0, "ambos": 28.0, "voladizo": 10.0}
 
 
 class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
 
 
 class SolicitudLosaUnaDireccion(_Entrada):
@@ -43,6 +44,7 @@ class SolicitudLosaUnaDireccion(_Entrada):
                                         description="Luz libre ℓn de cada vano, de izquierda a derecha (m)")
     apoyo_extremo: Apoyo = Field(..., description="simple: extremo no restringido (p. ej. sobre muro de mampostería); "
                                                   "viga_borde o columna: monolítico con el apoyo")
+    voladizo_m: float = Field(0.0, ge=0, le=4, description="Voladizo libre en un extremo; 0 si no hay")
     ancho_apoyos_mm: float = Field(300, ge=100, le=1500, allow_inf_nan=False,
                                    description="Para la luz centro a centro de la tabla C.9.5(a)")
     espesor_mm: Optional[float] = Field(None, ge=60, le=500, allow_inf_nan=False,
@@ -56,6 +58,8 @@ class SolicitudLosaUnaDireccion(_Entrada):
                                     description="Libre hasta la barra; 20 mm es el de losas no expuestas")
     barra: Optional[Literal["3", "4", "5", "6"]] = Field(None, description="Si se omite, la menor con s ≥ 100 mm")
     soporta_particiones_fragiles: bool = Field(False, description="Si es True la tabla C.9.5(a) no aplica (C.9.5.2.1)")
+    fraccion_viva_permanente: Optional[float] = Field(None, ge=0, le=1, description="Si la da y la tabla C.9.5(a) no basta, se "
+                                                      "calcula la flecha (C.9.5.2)")
 
 
 def beta1(fc: float) -> float:
@@ -109,17 +113,25 @@ def momentos_coeficientes(ln: List[float], apoyo: str) -> Tuple[List[Tuple[str, 
     return mom, cort
 
 
-def _diseno_seccion(mu: float, h: float, s, as_min: float, s_max: float, capa_interior: bool = False):
+def _diseno_seccion(mu: float, h: float, s, as_min: float, s_max: float, capa_interior: bool = False,
+                    db_exterior: Optional[float] = None):
     """Devuelve (barra, d, as_req, separación, as_prov, φMn, motivo_no_factible).
 
-    `s` aporta barra, recubrimiento, f'c y fy. En losas en dos direcciones la capa interior queda una barra más
-    adentro: d = h − cc − 1,5·db.
+    `s` aporta barra, recubrimiento, f'c y fy. En losas en dos direcciones la capa interior queda debajo de la barra de
+    la capa exterior: d = h − cc − db_exterior − db/2. Si no se da db_exterior se supone la misma barra (h − cc − 1,5·db).
+    #559 lote 2b (L-02): con #5 exterior y #3 interior se descontaba 1,5·db de la barra interior y d quedaba
+    sobrestimado (225,75 frente a 219,35 mm).
     """
     barras = [s.barra] if s.barra else BARRAS_LOSA
     elegido = None
     for b in barras:
         db = DIAMETRO_MM[b]
-        d = h - s.recubrimiento_mm - (1.5 if capa_interior else 0.5) * db
+        if capa_interior:
+            d = h - s.recubrimiento_mm - (db_exterior if db_exterior is not None else db) - 0.5 * db
+        else:
+            d = h - s.recubrimiento_mm - 0.5 * db
+        if d <= 0:                                      # #559 lote 2b (L-05): antes ZeroDivisionError
+            return b, d, None, None, None, None, "La sección no tiene peralte efectivo (d ≤ 0): aumente el espesor."
         rn = mu * 1e6 / (PHI_FLEXION * B_MM * d * d)
         disc = 1 - 2 * rn / (0.85 * s.fc_mpa)
         if disc < 0:
@@ -165,14 +177,19 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
         else:
             caso = "ambos"
         hmins.append(l_cc / _H_MIN[caso] * fy_f)
+    if s.voladizo_m > 0:
+        hmins.append(s.voladizo_m * 1000 / _H_MIN["voladizo"] * fy_f)
     h_min = max(hmins)
     h = s.espesor_mm if s.espesor_mm is not None else math.ceil(h_min / 10 - 1e-9) * 10
+    deflexion = "cumple_por_espesor_minimo"
     if s.soporta_particiones_fragiles:
+        deflexion = "pendiente"
         avisos.append("La losa soporta particiones frágiles: la tabla C.9.5(a) no aplica y hay que calcular las "
-                      "deflexiones (C.9.5.2.1); el cálculo con Ie está pendiente en #292.")
+                      "deflexiones (C.9.5.2.1): dé fraccion_viva_permanente o use /concreto/losa-flecha.")
     elif h < h_min:
+        deflexion = "pendiente"
         avisos.append(f"El espesor {h:.0f} mm es menor que el mínimo de la tabla C.9.5(a) ({h_min:.0f} mm): hay que "
-                      "calcular las deflexiones (#292).")
+                      "calcular las deflexiones: dé fraccion_viva_permanente o use /concreto/losa-flecha.")
     d_muerta = GAMMA_CONCRETO_KN_M3 * h / 1000 + s.carga_muerta_adicional_kn_m2
     wu = max(1.4 * d_muerta, 1.2 * d_muerta + 1.6 * s.carga_viva_kn_m2)
     base = dict(espesor_mm=h, espesor_minimo_tabla_mm=h_min, carga_muerta_kn_m2=d_muerta,
@@ -188,6 +205,9 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
             en_borde_dominio=True, advertencias=avisos + [motivo])
 
     # Dominio del método
+    if s.voladizo_m > VOLADIZO_MAX * min(ln[0], ln[-1]) + 1e-12:
+        return no_calcula(f"El voladizo pasa de {VOLADIZO_MAX:g} veces el vano extremo: puede levantarlo o invertir su momento. "
+                          "Use un análisis elástico.")
     if n == 1:
         if s.apoyo_extremo != "simple":
             return no_calcula("Un solo vano monolítico con sus apoyos: los coeficientes de C.13.5.5.3 exigen dos o más "
@@ -205,11 +225,17 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
     as_min = cuantia_retraccion(s.fy_mpa) * B_MM * h
     s_max = _piso10(min(3 * h, 450, separacion_fisuracion_mm(s.fy_mpa, s.recubrimiento_mm)))
     if n == 1:
-        l_ef = ln[0] + h / 1000
+        # C.8.9.1: ℓn + h, sin exceder la distancia entre centros de apoyo (#559 lote 2b, L-07)
+        l_ef = min(ln[0] + h / 1000, ln[0] + s.ancho_apoyos_mm / 1000)
         demandas = [("vano 1, positivo", 8.0, l_ef)]
         cortes = [("vano 1, cara izquierda", 1.0, ln[0]), ("vano 1, cara derecha", 1.0, ln[0])]
     else:
         demandas, cortes = momentos_coeficientes(ln, s.apoyo_extremo)
+    if s.voladizo_m > 0:                                # wu·ℓ²/2 y wu·ℓ en la cara del apoyo
+        demandas = demandas + [("voladizo, negativo", 2.0, s.voladizo_m)]
+        cortes = cortes + [("voladizo, cara del apoyo", 2.0, s.voladizo_m)]
+        avisos.append("Voladizo con carga uniforme: la baranda, los muros en la punta y las cargas concentradas no están incluidos. "
+                      "Su acero superior debe anclarse dentro del vano vecino.")
     secciones, motivos = [], []
     for ubic, den, l_ in demandas:
         mu = wu * l_ * l_ / den
@@ -232,8 +258,24 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
     sep_t = _piso10(min(AREA_MM2["3"] * B_MM / as_min, 5 * h, 450))
     retr = sal.RefuerzoRetraccion(cuantia=cuantia_retraccion(s.fy_mpa), as_mm2_m=as_min, barra="3",
                                   separacion_mm=sep_t, as_provista_mm2_m=AREA_MM2["3"] * B_MM / sep_t)
-    valor = sal.ValorLosaUnaDireccion(**base, metodo=metodo, factible=not motivos,
-                                      motivo_no_factible="; ".join(motivos) or None, secciones=secciones,
+    # #713: la resistencia sola no hace factible la losa si C.9.5 exige un cálculo de deflexiones que falta.
+    detalle = None
+    con_acero = {x.ubicacion: x for x in secciones if x.as_provista_mm2_m is not None}
+    if deflexion == "pendiente" and s.fraccion_viva_permanente is not None and s.voladizo_m == 0 and len(con_acero) == len(secciones):
+        from .flecha_losa import flecha_del_diseno
+        d_ = min(x.d_mm for x in secciones)
+        detalle = flecha_del_diseno({"tipo": "maciza", "espesor_mm": h}, [x + s.ancho_apoyos_mm / 1000 for x in ln],
+                                    [x.as_provista_mm2_m for x in secciones if "positivo" in x.ubicacion],
+                                    [x.as_provista_mm2_m for x in secciones if "interior), negativo" in x.ubicacion], h - d_, d_muerta,
+                                    s.carga_viva_kn_m2, s.fraccion_viva_permanente, s.soporta_particiones_fragiles, s.fc_mpa).valor
+        deflexion = "cumple_calculada" if detalle.cumple else "no_cumple_calculada"
+        avisos = [a for a in avisos if "fraccion_viva_permanente" not in a]
+    no_factible = motivos + (["Deflexión pendiente: C.9.5 exige calcularla (dé fraccion_viva_permanente; con voladizo, aparte)."]
+                             if deflexion == "pendiente" else [f"Deflexión: no cumple la Tabla C.9.5(b) en el vano {detalle.vano_critico}."]
+                             if deflexion == "no_cumple_calculada" else [])
+    valor = sal.ValorLosaUnaDireccion(**base, metodo=metodo, factible=not no_factible,
+                                      factible_resistencia=not motivos, estado_deflexion=deflexion, flecha=detalle,
+                                      motivo_no_factible="; ".join(no_factible) or None, secciones=secciones,
                                       cortantes=cortantes, refuerzo_retraccion=retr)
     return sal.ResultadoLosaUnaDireccion(
         valor=valor, unidad_si="mm, mm²/m, kN·m/m, kN/m",
@@ -245,5 +287,5 @@ def losa_una_direccion(s: SolicitudLosaUnaDireccion) -> sal.ResultadoLosaUnaDire
                    "apoyo (conservador frente a la sección a d).",
                    "Una capa de barras; separaciones redondeadas hacia abajo a 10 mm.",
                    "Un optimizador propone; el ingeniero firma."],
-        en_borde_dominio=bool(motivos) or any("tabla C.9.5(a)" in a for a in avisos),
+        en_borde_dominio=bool(motivos) or deflexion == "pendiente",
         advertencias=avisos + motivos)

@@ -110,18 +110,26 @@ def gancho_suplementario(dia: str, tramo_mm: float) -> Figura:
                   ("extensión del gancho de 90° tomada como 6db (hipótesis; no recuperada del corpus)",))
 
 
-def longitud_desarrollo_traccion_mm(dia: str, fc: float, fy: float, buenas_condiciones: bool = False) -> float:
-    """ld de C.12.2.2 con ψt = ψe = λ = 1 (barra inferior sin epóxico, concreto normal). Por defecto el caso 'otros' (más largo, del lado seguro)."""
+PSI_T_SUPERIOR = 1.3     # C.12.2.4(a): más de 300 mm de concreto fresco debajo del desarrollo o del empalme
+
+
+def longitud_desarrollo_traccion_mm(dia: str, fc: float, fy: float, buenas_condiciones: bool = False,
+                                    superior: bool = False) -> float:
+    """ld de C.12.2.2 con ψe = λ = 1 (sin epóxico, concreto normal). ψt = 1,3 si `superior` (C.12.2.4(a)), si no 1,0.
+    Por defecto el caso 'otros' (más largo, del lado seguro). ψt·ψe = 1,3 ≤ 1,7."""
     den = {True: (2.1, 1.7), False: (1.4, 1.1)}[buenas_condiciones][0 if dia in ("3", "4", "5", "6") else 1]
-    return max(fy / (den * math.sqrt(fc)) * _db(dia), 300.0)
+    psi_t = PSI_T_SUPERIOR if superior else 1.0
+    return max(psi_t * fy / (den * math.sqrt(fc)) * _db(dia), 300.0)
 
 
-def traslapo_traccion_mm(dia: str, fc: float, fy: float, clase: str = "B", buenas_condiciones: bool = False) -> float:
+def traslapo_traccion_mm(dia: str, fc: float, fy: float, clase: str = "B", buenas_condiciones: bool = False,
+                         superior: bool = False) -> float:
     if not admite_traslapo(dia):
         raise ValueError(f"barra #{dia}: C.12.14.2.1 no permite empalmes por traslapo de #14 y #18 en tracción (usar empalme mecánico o soldado)")
     if clase not in ("A", "B"):
         raise ValueError("clase 'A' o 'B'")
-    return max((1.0 if clase == "A" else 1.3) * longitud_desarrollo_traccion_mm(dia, fc, fy, buenas_condiciones), MIN_TRASLAPO_MM)
+    return max((1.0 if clase == "A" else 1.3) * longitud_desarrollo_traccion_mm(dia, fc, fy, buenas_condiciones, superior),
+               MIN_TRASLAPO_MM)
 
 
 def traslapo_compresion_mm(dia: str, fc: float, fy: float) -> float:

@@ -61,7 +61,11 @@ def test_asentamiento_monotono_en_la_carga_de_la_zapata():
 def test_asentamiento_contra_el_limite_de_nsr10_h49():
     r = asentamiento_contrato(_asent(q_kpa=600.0, estratos=[_estrato(espesor_m=10.0, z_medio_m=5.0)]))
     assert r.valor["limite_total_mm"] == 300.0
-    assert r.valor["cumple_asentamiento_total"] == (r.valor["asentamiento_total_mm"] <= 300.0)
+    assert r.valor["asentamiento_total_mm"] > 300.0 and r.valor["cumple_asentamiento_total"] is False
+    assert r.advertencias == []
+    chico = asentamiento_contrato(_asent())             # #1232: la primaria sola no alcanza para afirmar el total de H.4.9.2
+    assert chico.valor["asentamiento_total_mm"] <= 300.0 and chico.valor["cumple_asentamiento_total"] is None
+    assert any("asentamiento-total" in x for x in chico.advertencias)
     assert any("H.4.9" in s for s in r.supuestos) or "H.4.9" in r.referencia_normativa
 
 
@@ -178,3 +182,17 @@ def test_asentamiento_2a1_en_zapata_corrida_funciona_y_boussinesq_se_rechaza():
 def test_asentamiento_declara_la_condicion_de_h492_y_la_presion_neta():
     s = " ".join(asentamiento_contrato(_asent()).supuestos)
     assert "neta" in s and "funcionalidad" in s and "20 años" in s
+
+
+@pytest.mark.parametrize("df_m, en_banda", [(1.88, False), (1.90, True), (2.00, True), (2.10, True), (2.12, False)])
+def test_banda_df_b_marca_borde_sin_cambiar_el_valor(df_m, en_banda):
+    # #617 G2: discontinuidad de los factores de profundidad en Df = B. B = 2 m → banda 0,95·2 = 1,90 a 1,05·2 = 2,10 m.
+    # Carga pequeña (utilización baja) y φ = 25° para que solo la banda pueda activar el borde.
+    from src.contrato_api import AVISO_BANDA_DF_B
+    from src.portante import capacidad_portante_general
+    r = portante_contrato(_portante(Df_m=df_m, q_aplicada_kpa=10.0))
+    assert r.en_borde_dominio is en_banda
+    assert (AVISO_BANDA_DF_B in r.advertencias) is en_banda
+    directo = capacidad_portante_general(c_kpa=10.0, phi_deg=25.0, gamma_kn_m3=18.0, B_m=2.0, L_m=2.0, Df_m=df_m,
+                                         nivel_freatico_m=None, gamma_sat_kn_m3=None)
+    assert r.valor["q_ult_kpa"] == directo["q_ult_kpa"]   # el aviso no altera el valor calculado

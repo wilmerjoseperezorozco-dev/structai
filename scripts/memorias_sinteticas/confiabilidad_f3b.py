@@ -4,6 +4,7 @@ Misma física que la F3 (se importa de confiabilidad_f3.py): mismas secciones cr
 variantes. Solo cambia el estimador de Pf: punto de diseño u* (HL-RF) y muestreo por importancia centrado en u*.
 
 Uso:  python -I scripts/memorias_sinteticas/confiabilidad_f3b.py [--piloto 3] [--hilos 6] [--hasta 22:45]
+      F3b-2 (#307, estimador corregido y corpus de diciembre de 2026): --estimador 2 --corpus CSV --salida CARPETA
 Salida: data/memorias_sinteticas/f3b/{beta_por_edificio.csv, resultados_f3b.json}
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ import json
 import math
 import sys
 import time
+from functools import partial
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -27,6 +29,7 @@ from scipy.special import log_ndtr, ndtri
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import confiabilidad_f3 as f3  # noqa: E402
+import estimador_f3b2 as e2  # noqa: E402
 
 RAIZ = f3.RAIZ
 SEMILLA = f3.SEMILLA
@@ -81,6 +84,11 @@ def _g_col(tabla, PD, PL, mxD, mxL, myD, myL, fc_nom, fy_nom):
         with np.errstate(divide="ignore", invalid="ignore"):
             g_m = np.where(Mn > 0, 1.0 - (Mx + My) / np.where(Mn > 0, Mn, 1.0), g_ax - 1.0)   # Mn ≤ 0 → falla
         return np.minimum(g_m, g_ax)
+
+    def g_axial(x):
+        P = x["thS"] * (x["D"] * PD + x["L"] * PL)
+        return 1.0 - P / ((0.85 * fc_nom * x["fc"] * (d.h * d.b - ast) + fy_nom * x["fy"] * ast) / 1e3)
+    g.modos = (g, g_axial)
     return g
 
 
@@ -136,15 +144,30 @@ def _beta_elemento(g, var, rng) -> dict:
             "form": convergio, "alpha2": alpha2}
 
 
+def _beta_elemento_2(g, var, rng) -> dict:
+    """Estimador corregido (#307): un punto de diseño por modo de falla y muestreo de la mezcla. Mismas salidas que `_beta_elemento`."""
+    en_u = {id(m): (lambda u, m=m: m(_x_de_u(var, u))) for m in getattr(g, "modos", (g,))}
+    original = {id(f): m for m, f in zip(getattr(g, "modos", (g,)), en_u.values())}
+    r = e2.beta_elemento(list(en_u.values()), len(VARS), lambda f: _form(original[id(f)], var), rng, techo=BETA_TECHO, n=N_IS,
+                         n_rep=N_IS_REPETICION, cov_max=COV_MAX)
+    u = min(r.pop("centros"), key=np.linalg.norm, default=np.zeros(len(VARS)))
+    nu = float(np.linalg.norm(u))
+    return {**r, "alpha2": (u / nu) ** 2 if nu > 0 else np.zeros(len(VARS))}
+
+
+ESTIMADORES = {1: _beta_elemento, 2: _beta_elemento_2}
+
+
 # ---------------------------------------------------------------- por edificio
-def evaluar(c: dict) -> dict:
+def elementos_de(c: dict) -> tuple[dict, list]:
+    """Diseña el edificio y arma las funciones de estado límite de sus secciones críticas: (fila, [(g, tipo, nivel)])."""
     sys.path.insert(0, str(RAIZ / "packages" / "orquestador"))
     from src import diseno_edificio_3d as de
     p = f3._proyecto(de, c)
     inf = de.disenar_edificio(p)
     fila = {k: c[k] for k in ("id", "N", "zona", "perfil", "uso", "grupo_uso", "fc_mpa", "aa", "capacidad")}
     if not inf.cumple:
-        return {**fila, "estado": "no_reproduce", "motivo": "; ".join(inf.fallas[:2])[:200]}
+        return {**fila, "estado": "no_reproduce", "motivo": "; ".join(inf.fallas[:2])[:200]}, []
     m = de.construir_modelo(p)
     sis = de.analisis_sismico(p, m)
     der = de._s3.analizar_fhe(m.portico, m.pisos, sis["x"]["Fs_deriva_kn"], sis["y"]["Fs_deriva_kn"], "general", True)
@@ -168,12 +191,18 @@ def evaluar(c: dict) -> dict:
             tablas[clave] = f3._tabla_col(de._col, d, rec, fc_nom, fy_nom)
         for PD, PL, (mxD, mxL), (myD, myL) in f3._columnas_criticas(m, F, piso):
             elementos.append((_g_col(tablas[clave], PD, PL, mxD, mxL, myD, myL, fc_nom, fy_nom), "columna", fcol["piso"]))
-    sal = {**fila, "estado": "ok", "n_elementos": len(elementos)}
+    return {**fila, "estado": "ok", "n_elementos": len(elementos)}, elementos
+
+
+def evaluar(c: dict, estimador: int = 1) -> dict:
+    sal, elementos = elementos_de(c)
+    if sal["estado"] != "ok":
+        return sal
     for iv, (nom_var, var) in enumerate(VARIANTES.items()):
         res = []
         for ie, (g, tipo, nivel) in enumerate(elementos):
             rng = np.random.default_rng([SEMILLA, int(c["id"]), iv, ie])
-            res.append((_beta_elemento(g, var, rng), tipo, nivel))
+            res.append((ESTIMADORES[estimador](g, var, rng), tipo, nivel))
         r, tipo, nivel = min(res, key=lambda t: t[0]["beta"])
         sal[f"beta_{nom_var}"] = round(r["beta"], 4)
         sal[f"techo_{nom_var}"] = r["techo"]
@@ -225,9 +254,9 @@ def _desc(b):
             "frac_menor_3_8": float((b < BETA_REFERENCIA).mean())} if len(b) else {"n": 0}
 
 
-def calidad(filas: list[dict]) -> dict:
+def calidad(filas: list[dict], ruta_f3: Path | None = None, q3: dict | None = None) -> dict:
     """Q1: concordancia con el Monte Carlo de la F3 donde tuvo ≥ 100 fallas; Q2: fracción de elementos imprecisos."""
-    ruta_f3 = RAIZ / "data" / "memorias_sinteticas" / "f3" / "beta_por_edificio.csv"
+    ruta_f3 = ruta_f3 or RAIZ / "data" / "memorias_sinteticas" / "f3" / "beta_por_edificio.csv"
     mc = {r["id"]: r for r in f3._leer(ruta_f3)}
     umbral = float(-ndtri(100 / f3.N_MC))                          # β_MC con 100 fallas en 10⁶ ≈ 3,72
     dif = []
@@ -246,14 +275,16 @@ def calidad(filas: list[dict]) -> dict:
     q1["cumple"] = bool(len(dif) and q1["frac_dif_menor_0_10"] >= 0.95 and q1["mediana_dif"] <= 0.03)
     q2 = {"elementos": n_elem, "imprecisos": int(impr), "frac": impr / max(1, n_elem)}
     q2["cumple"] = q2["frac"] <= 0.01
+    if q3 is not None:                                             # solo F3b-2: columnas contra un método que no usa FORM
+        return {"Q1": q1, "Q2": q2, "Q3": q3, "cumple": q1["cumple"] and q2["cumple"] and q3["cumple"]}
     return {"Q1": q1, "Q2": q2, "cumple": q1["cumple"] and q2["cumple"]}
 
 
-def resumir(filas: list[dict]) -> dict:
+def resumir(filas: list[dict], ruta_f3: Path | None = None, q3: dict | None = None) -> dict:
     ok = [f for f in filas if f["estado"] == "ok"]
     out = {"prerregistro": "docs/memoria_calculo/PRERREGISTRO_F3B_SIN_CENSURA.md", "n_edificios": len(filas),
            "n_ok": len(ok), "no_reproduce": [f["id"] for f in filas if f["estado"] != "ok"],
-           "N_IS": N_IS, "beta_techo": BETA_TECHO, "variantes": VARIANTES, "calidad": calidad(filas)}
+           "N_IS": N_IS, "beta_techo": BETA_TECHO, "variantes": VARIANTES, "calidad": calidad(filas, ruta_f3, q3)}
     if not out["calidad"]["cumple"]:
         out["veredicto"] = "NO EVALUADO: falla la puerta de calidad"
         return out
@@ -298,10 +329,17 @@ def main():
     ap.add_argument("--piloto", type=int, default=0)
     ap.add_argument("--hilos", type=int, default=6)
     ap.add_argument("--hasta", default=None, help="HH:MM: se detiene a esa hora (reanudable)")
+    ap.add_argument("--f3", type=Path, default=None, help="beta_por_edificio.csv de la F3 con el mismo corpus (puerta Q1)")
+    ap.add_argument("--q3", type=Path, default=None, help="salida de verificar_columnas_307.py (puerta Q3; obligatoria con --estimador 2)")
+    ap.add_argument("--estimador", type=int, choices=(1, 2), default=1)
+    ap.add_argument("--corpus", default=str(RAIZ / "data" / "memorias_sinteticas" / "corpus.csv"))
     ap.add_argument("--salida", default=str(RAIZ / "data" / "memorias_sinteticas" / "f3b"))
     a = ap.parse_args()
+    if a.estimador == 2 and not a.piloto and not (a.f3 and a.q3):
+        ap.error("--estimador 2 exige --f3 y --q3: sin sus puertas de calidad no se evalúan hipótesis")
+    ruta_f3, q3 = a.f3, json.loads(a.q3.read_text(encoding="utf-8")) if a.q3 else None
     sys.stdout.reconfigure(encoding="utf-8")
-    with (RAIZ / "data" / "memorias_sinteticas" / "corpus.csv").open(encoding="utf-8") as f:
+    with Path(a.corpus).open(encoding="utf-8") as f:
         casos = [r for r in csv.DictReader(f) if r["estado"] == "ok"]
     if a.piloto:
         casos = casos[:a.piloto]
@@ -320,7 +358,7 @@ def main():
             w = csv.DictWriter(f, fieldnames=CAMPOS, extrasaction="ignore")
             if not hechos:
                 w.writeheader()
-            for k, fila in enumerate(pool.imap_unordered(evaluar, pendientes, chunksize=1), 1):
+            for k, fila in enumerate(pool.imap_unordered(partial(evaluar, estimador=a.estimador), pendientes, chunksize=1), 1):
                 w.writerow(fila)
                 f.flush()
                 if k % 25 == 0 or a.piloto:
@@ -331,10 +369,12 @@ def main():
                     return
     filas = _leer(ruta)
     if a.piloto:                     # el piloto solo verifica que corre y la puerta de calidad; no mira hipótesis
-        print(json.dumps({"piloto": len(filas), "segundos": round(time.time() - t0), "calidad": calidad(filas)},
+        print(json.dumps({"piloto": len(filas), "segundos": round(time.time() - t0), "calidad": calidad(filas, ruta_f3, q3)},
                          ensure_ascii=False))
         return
-    res = resumir(filas)
+    res = resumir(filas, ruta_f3, q3)
+    if a.estimador == 2:
+        res["prerregistro"] = "docs/memoria_calculo/PREREGISTRO_307B_CORPUS_Y_FORM.md"
     res["segundos"] = round(time.time() - t0, 1)
     (out / "resultados_f3b.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({"calidad": res["calidad"]["cumple"], "veredicto": res["veredicto"]}, ensure_ascii=False))

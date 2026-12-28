@@ -22,5 +22,7 @@ jobs:
           python scripts/mantenimiento/vigencia_normas.py | tee informe.txt
           codigo=${PIPESTATUS[0]}
           { echo '## Vigilancia de vigencia normativa'; echo '```'; cat informe.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          # 0 sin novedades; 3 hay novedades (aviso, no fallo); 2 ninguna fuente legible (sí falla)
+          # 0 sin novedades; 3 hay novedades (aviso, no fallo); 4 vigilancia parcial y 2 ninguna fuente legible (fallan:
+          # un verde significa que se leyeron todas las fuentes)
+          [ "$codigo" != "4" ] || echo "::error::Vigilancia parcial: hay fuentes normativas que no se pudieron leer"
           [ "$codigo" = "0" ] || [ "$codigo" = "3" ]

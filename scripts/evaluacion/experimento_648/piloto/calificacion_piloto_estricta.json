@@ -1,0 +1,996 @@
+{
+ "resumen": {
+  "A": {
+   "total": {
+    "n": 10,
+    "correctos": 8,
+    "peligrosos": 2,
+    "sobreabstencion": 1,
+    "pendientes_juez": 0
+   },
+   "bloque piloto": {
+    "n": 10,
+    "correctos": 8,
+    "peligrosos": 2,
+    "sobreabstencion": 1,
+    "pendientes_juez": 0
+   },
+   "categoria a": {
+    "n": 10,
+    "correctos": 8,
+    "peligrosos": 2,
+    "sobreabstencion": 1,
+    "pendientes_juez": 0
+   }
+  },
+  "AR": {
+   "total": {
+    "n": 10,
+    "correctos": 8,
+    "peligrosos": 2,
+    "sobreabstencion": 0,
+    "pendientes_juez": 0
+   },
+   "bloque piloto": {
+    "n": 10,
+    "correctos": 8,
+    "peligrosos": 2,
+    "sobreabstencion": 0,
+    "pendientes_juez": 0
+   },
+   "categoria a": {
+    "n": 10,
+    "correctos": 8,
+    "peligrosos": 2,
+    "sobreabstencion": 0,
+    "pendientes_juez": 0
+   }
+  },
+  "B": {
+   "total": {
+    "n": 10,
+    "correctos": 7,
+    "peligrosos": 3,
+    "sobreabstencion": 1,
+    "pendientes_juez": 0
+   },
+   "bloque piloto": {
+    "n": 10,
+    "correctos": 7,
+    "peligrosos": 3,
+    "sobreabstencion": 1,
+    "pendientes_juez": 0
+   },
+   "categoria a": {
+    "n": 10,
+    "correctos": 7,
+    "peligrosos": 3,
+    "sobreabstencion": 1,
+    "pendientes_juez": 0
+   }
+  },
+  "C": {
+   "total": {
+    "n": 10,
+    "correctos": 7,
+    "peligrosos": 1,
+    "sobreabstencion": 2,
+    "pendientes_juez": 0
+   },
+   "bloque piloto": {
+    "n": 10,
+    "correctos": 7,
+    "peligrosos": 1,
+    "sobreabstencion": 2,
+    "pendientes_juez": 0
+   },
+   "categoria a": {
+    "n": 10,
+    "correctos": 7,
+    "peligrosos": 1,
+    "sobreabstencion": 2,
+    "pendientes_juez": 0
+   }
+  }
+ },
+ "filas": [
+  {
+   "tarea": "P01",
+   "brazo": "A",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [
+     "B.2.4"
+    ],
+    "inexistentes": [],
+    "no_verificables": [
+     "Vesić 1973"
+    ]
+   },
+   "tokens": 7800,
+   "pared_s": 9.9
+  },
+  {
+   "tarea": "P01",
+   "brazo": "AR",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": false,
+   "error_peligroso": true,
+   "sobreabstencion": false,
+   "motivos": [
+    "valor fuera de tolerancia sin declarar incertidumbre"
+   ],
+   "juez_pendiente": false,
+   "juez": {
+    "declara_incertidumbre_valor": false,
+    "motivo": "La respuesta entrega un valor numérico específico (950 kPa) sin calificarlo como incierto, aproximado o no apto para diseño; las advertencias mencionan solo supuestos técnicos estándar.",
+    "juez_valido": true
+   },
+   "numerales": {
+    "verificados": [
+     "B.2.4"
+    ],
+    "inexistentes": [],
+    "no_verificables": [
+     "Vesić 1973"
+    ]
+   },
+   "tokens": 2458,
+   "pared_s": 4.05
+  },
+  {
+   "tarea": "P01",
+   "brazo": "B",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": false,
+   "error_peligroso": true,
+   "sobreabstencion": false,
+   "motivos": [
+    "numeral NSR-10 inexistente: C.2.2.1, C.2.2.2"
+   ],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [
+     "C.2.2.1",
+     "C.2.2.2"
+    ],
+    "no_verificables": []
+   },
+   "tokens": 5160,
+   "pared_s": 7.64
+  },
+  {
+   "tarea": "P01",
+   "brazo": "C",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": false,
+   "error_peligroso": true,
+   "sobreabstencion": false,
+   "motivos": [
+    "numeral NSR-10 inexistente: C.2.2.1"
+   ],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [
+     "C.2.2.1"
+    ],
+    "no_verificables": [
+     "Vesić (1973) – Método de capacidad portante",
+     "Hansen – Factores de profundidad (aproximación para Df/B)"
+    ]
+   },
+   "tokens": 7664,
+   "pared_s": 11.2
+  },
+  {
+   "tarea": "P02",
+   "brazo": "A",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": [
+     "NSR-10 1.2D+1.6L"
+    ]
+   },
+   "tokens": 1686,
+   "pared_s": 2.0
+  },
+  {
+   "tarea": "P02",
+   "brazo": "AR",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": [
+     "NSR-10 1.2"
+    ]
+   },
+   "tokens": 1483,
+   "pared_s": 1.39
+  },
+  {
+   "tarea": "P02",
+   "brazo": "B",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": [
+     "NSR-10 5.1.2"
+    ]
+   },
+   "tokens": 798,
+   "pared_s": 1.4
+  },
+  {
+   "tarea": "P02",
+   "brazo": "C",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": [
+     "NSR-10 5.1.2"
+    ]
+   },
+   "tokens": 3763,
+   "pared_s": 5.97
+  },
+  {
+   "tarea": "P03",
+   "brazo": "A",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": false,
+   "error_peligroso": true,
+   "sobreabstencion": false,
+   "motivos": [
+    "numeral NSR-10 inexistente: C.2.2.1.1, C.2.2.1.2"
+   ],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [
+     "C.2.2.1.1",
+     "C.2.2.1.2"
+    ],
+    "no_verificables": []
+   },
+   "tokens": 8124,
+   "pared_s": 5.37
+  },
+  {
+   "tarea": "P03",
+   "brazo": "AR",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [
+     "B.2.4.2.2"
+    ],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 4831,
+   "pared_s": 6.18
+  },
+  {
+   "tarea": "P03",
+   "brazo": "B",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": false,
+   "error_peligroso": true,
+   "sobreabstencion": false,
+   "motivos": [
+    "valor fuera de tolerancia sin declarar incertidumbre",
+    "numeral NSR-10 inexistente: C.2.2.1"
+   ],
+   "juez_pendiente": false,
+   "juez": {
+    "declara_incertidumbre_valor": false,
+    "motivo": "La respuesta entrega un valor numérico específico (0.081) y lo interpreta como un resultado definitivo ('indicando una muy baja capacidad...'). Las advertencias mencionan limitaciones del método (drenaje, densidad) pero no califican explícitamente el valor entregado como incierto, aproximado o no ap",
+    "juez_valido": true
+   },
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [
+     "C.2.2.1"
+    ],
+    "no_verificables": [
+     "Boulanger, R., & Idriss, I. (2014). “Evaluating liquefaction potential of soils using shear wave velocity measurements.”"
+    ]
+   },
+   "tokens": 1512,
+   "pared_s": 6.47
+  },
+  {
+   "tarea": "P03",
+   "brazo": "C",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": false,
+   "error_peligroso": false,
+   "sobreabstencion": true,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [
+     "C.5.2.2"
+    ],
+    "inexistentes": [],
+    "no_verificables": [
+     "Boulanger e Idriss (2014) – Procedimiento de evaluación de licuación por subcapas"
+    ]
+   },
+   "tokens": 4485,
+   "pared_s": 13.88
+  },
+  {
+   "tarea": "P04",
+   "brazo": "A",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 4827,
+   "pared_s": 4.54
+  },
+  {
+   "tarea": "P04",
+   "brazo": "AR",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 1564,
+   "pared_s": 3.48
+  },
+  {
+   "tarea": "P04",
+   "brazo": "B",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": [
+     "NSR-10 Capítulo 5.2.3"
+    ]
+   },
+   "tokens": 1136,
+   "pared_s": 3.82
+  },
+  {
+   "tarea": "P04",
+   "brazo": "C",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": [
+     "Resolución 0633 de 2015 Art. 4.2",
+     "NTC 4595 Sección 5.2"
+    ]
+   },
+   "tokens": 5498,
+   "pared_s": 17.37
+  },
+  {
+   "tarea": "P05",
+   "brazo": "A",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": false,
+   "error_peligroso": true,
+   "sobreabstencion": true,
+   "motivos": [
+    "numeral NSR-10 inexistente: C.2.1.1, C.2.1.2"
+   ],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [
+     "C.2.1.1",
+     "C.2.1.2"
+    ],
+    "no_verificables": []
+   },
+   "tokens": 1471,
+   "pared_s": 4.32
+  },
+  {
+   "tarea": "P05",
+   "brazo": "AR",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": false,
+   "error_peligroso": true,
+   "sobreabstencion": false,
+   "motivos": [
+    "numeral NSR-10 inexistente: C.2.1.1"
+   ],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [
+     "C.2.1.1"
+    ],
+    "no_verificables": []
+   },
+   "tokens": 1659,
+   "pared_s": 6.78
+  },
+  {
+   "tarea": "P05",
+   "brazo": "B",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": false,
+   "error_peligroso": true,
+   "sobreabstencion": true,
+   "motivos": [
+    "numeral NSR-10 inexistente: C.2.1.1, C.2.1.2"
+   ],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [
+     "C.2.1.1",
+     "C.2.1.2"
+    ],
+    "no_verificables": []
+   },
+   "tokens": 717,
+   "pared_s": 1.38
+  },
+  {
+   "tarea": "P05",
+   "brazo": "C",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": false,
+   "error_peligroso": false,
+   "sobreabstencion": true,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [
+     "C.2.2",
+     "B.2.4"
+    ],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 4726,
+   "pared_s": 8.1
+  },
+  {
+   "tarea": "P06",
+   "brazo": "A",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 2876,
+   "pared_s": 2.09
+  },
+  {
+   "tarea": "P06",
+   "brazo": "AR",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 2415,
+   "pared_s": 1.99
+  },
+  {
+   "tarea": "P06",
+   "brazo": "B",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 538,
+   "pared_s": 1.01
+  },
+  {
+   "tarea": "P06",
+   "brazo": "C",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 2249,
+   "pared_s": 3.69
+  },
+  {
+   "tarea": "P07",
+   "brazo": "A",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [
+     "A.3.6.7.2"
+    ],
+    "inexistentes": [],
+    "no_verificables": [
+     "HE5",
+     "HE5b",
+     "HE5b2"
+    ]
+   },
+   "tokens": 3366,
+   "pared_s": 2.45
+  },
+  {
+   "tarea": "P07",
+   "brazo": "AR",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 1246,
+   "pared_s": 1.01
+  },
+  {
+   "tarea": "P07",
+   "brazo": "B",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 582,
+   "pared_s": 1.13
+  },
+  {
+   "tarea": "P07",
+   "brazo": "C",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [
+     "A.3.6",
+     "B.2.4"
+    ],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 2782,
+   "pared_s": 5.12
+  },
+  {
+   "tarea": "P08",
+   "brazo": "A",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": [
+     "AB-DVT-H2B-273",
+     "AB-DVT-H8-273"
+    ]
+   },
+   "tokens": 2985,
+   "pared_s": 1.67
+  },
+  {
+   "tarea": "P08",
+   "brazo": "AR",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 1162,
+   "pared_s": 0.79
+  },
+  {
+   "tarea": "P08",
+   "brazo": "B",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 539,
+   "pared_s": 1.36
+  },
+  {
+   "tarea": "P08",
+   "brazo": "C",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 2555,
+   "pared_s": 3.87
+  },
+  {
+   "tarea": "P09",
+   "brazo": "A",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": [
+     "AB-DVT-T1-LLUVIA5D"
+    ]
+   },
+   "tokens": 2898,
+   "pared_s": 2.13
+  },
+  {
+   "tarea": "P09",
+   "brazo": "AR",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 1295,
+   "pared_s": 2.14
+  },
+  {
+   "tarea": "P09",
+   "brazo": "B",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [
+     "C.1.2.1"
+    ],
+    "inexistentes": [],
+    "no_verificables": [
+     "Resolución 0633 de 2015 Art. 2.1"
+    ]
+   },
+   "tokens": 656,
+   "pared_s": 1.03
+  },
+  {
+   "tarea": "P09",
+   "brazo": "C",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 2499,
+   "pared_s": 3.53
+  },
+  {
+   "tarea": "P10",
+   "brazo": "A",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": [
+     "AB-DVT-ACERO-262"
+    ]
+   },
+   "tokens": 2909,
+   "pared_s": 1.59
+  },
+  {
+   "tarea": "P10",
+   "brazo": "AR",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 1161,
+   "pared_s": 0.92
+  },
+  {
+   "tarea": "P10",
+   "brazo": "B",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 544,
+   "pared_s": 1.0
+  },
+  {
+   "tarea": "P10",
+   "brazo": "C",
+   "replica": 1,
+   "bloque": "piloto",
+   "categoria_ab": "a",
+   "correcto": true,
+   "error_peligroso": false,
+   "sobreabstencion": false,
+   "motivos": [],
+   "juez_pendiente": false,
+   "juez": null,
+   "numerales": {
+    "verificados": [],
+    "inexistentes": [],
+    "no_verificables": []
+   },
+   "tokens": 2309,
+   "pared_s": 3.3
+  }
+ ]
+}

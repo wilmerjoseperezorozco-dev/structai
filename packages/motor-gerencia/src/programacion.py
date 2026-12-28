@@ -246,17 +246,20 @@ def programar(s: SolicitudProgramacion) -> sal.ResultadoProgramacion:
 
     cal = _Calendario(s.calendario) if s.calendario else None
 
-    def fecha_inicio(k: int) -> Optional[date]:
-        return None if cal is None else cal.dia(k)
+    # #799: un solo convenio. El instante k es el cierre del día laborable k−1 y el comienzo del k. Las actividades se
+    # fechan por sus días de trabajo; los hitos, por el día que cierran (el del inicio del proyecto, por su primer día).
+    # Así el fin del proyecto nunca queda antes de un hito terminal.
+    def fecha_inicio(k: int, dur: int) -> Optional[date]:
+        return None if cal is None else cal.dia(k if dur > 0 else max(k - 1, 0))
 
     def fecha_fin(inicio: int, dur: int) -> Optional[date]:
-        return None if cal is None else cal.dia(inicio + dur - 1 if dur > 0 else inicio)
+        return None if cal is None else cal.dia(max(inicio + dur - 1, 0))
 
     filas = [sal.ActividadProgramada(
         id=k, nombre=act[k].nombre, duracion_dias=d[k], inicio_temprano=ic[k], fin_temprano=ic[k] + d[k],
         inicio_tardio=it[k], fin_tardio=tt[k], holgura_total=ht[k], holgura_libre=hl[k], critica=ht[k] == 0,
-        fecha_inicio_temprano=fecha_inicio(ic[k]), fecha_fin_temprano=fecha_fin(ic[k], d[k]),
-        fecha_inicio_tardio=fecha_inicio(it[k]), fecha_fin_tardio=fecha_fin(it[k], d[k])) for k in orden]
+        fecha_inicio_temprano=fecha_inicio(ic[k], d[k]), fecha_fin_temprano=fecha_fin(ic[k], d[k]),
+        fecha_inicio_tardio=fecha_inicio(it[k], d[k]), fecha_fin_tardio=fecha_fin(it[k], d[k])) for k in orden]
     fin_proyecto = None if cal is None else cal.dia(max(t - 1, 0))
     festivos = sorted(d_ for d_ in (cal.festivos_usados if cal else set()) if fin_proyecto and d_ <= fin_proyecto)
     avisos = []
@@ -276,7 +279,8 @@ def programar(s: SolicitudProgramacion) -> sal.ResultadoProgramacion:
                              "Ley 51 de 1983",
         supuestos=["Duraciones y desfases en días laborables enteros; las actividades no se interrumpen.",
                    "Sin restricciones de fecha impuestas ni nivelación de recursos.",
-                   "La fecha de fin de cada actividad es su último día laborable de trabajo.",
+                   "La fecha de fin de cada actividad es su último día laborable de trabajo; un hito lleva la fecha del día "
+                   "que cierra, y sus sucesoras empiezan el siguiente día laborable.",
                    "Un cronograma orienta: el programa contractual lo firma el responsable de la obra."],
         en_borde_dominio=bool(truncadas or negativos),
         advertencias=avisos)

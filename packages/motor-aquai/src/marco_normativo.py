@@ -5,7 +5,7 @@ Registro de las reglas de la Resolución 0330/2017 que el motor verifica, con fu
 FUENTE DE LA NUMERACIÓN: texto consolidado del Gestor Normativo de la CRA (265 artículos, con las modificaciones y
 correcciones de las Resoluciones 799 y 908 de 2021 marcadas en el propio texto), copia en
 scripts/ingesta/ras_audit/res0330_2017.txt (descargada 2026-08-08).
-ATENCIÓN: el texto indexado para el RAG (packages/construdata/normativa_raw/res0330/res0330.txt, 255 artículos) es anterior a esas
+ATENCIÓN: el texto indexado para el RAG (packages/structai/normativa_raw/res0330/res0330.txt, 255 artículos) es anterior a esas
 modificaciones y numera distinto (p. ej. SUDS es el Art. 151 allí y el Art. 153 aquí; derogatoria Art. 255 allí y Art. 258 aquí).
 Un valor sin verificar en texto no entra al registro: va en NO_VERIFICADO.
 """

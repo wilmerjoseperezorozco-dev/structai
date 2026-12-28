@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
 import localFont from "next/font/local";
 import "./globals.css";
+import AvisoMantenimiento from "@/components/AvisoMantenimiento";
 
 // Fuentes servidas desde el repositorio (src/app/fonts, SIL OFL 1.1; ver fonts/FUENTES.md) en vez de
 // next/font/google: la descarga desde Google en cada compilación fallaba de forma intermitente en Vercel.
@@ -31,9 +32,9 @@ const fraunces = localFont({
   display: "swap",
 });
 
-const TITULO = "StructAI — Cálculos con trazabilidad normativa";
+const TITULO = "StructAI: calcula estructuras y consulta normas";
 const DESCRIPCION =
-  "NSR-10, NTC y SGSST citados con norma, título y sección exacta. Precios unitarios, estructuras, acueducto, geotecnia, vías y gerencia de obra para ingeniería civil en Colombia.";
+  "Diseña pórticos de concreto, verifica vigas y pregunta por la NSR-10. Cada cálculo muestra la ecuación, las unidades y la norma, y se abstiene fuera de lo que sabe resolver.";
 
 export const metadata: Metadata = {
   // metadataBase resuelve las URLs relativas de openGraph/twitter (og:image,
@@ -81,7 +82,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   // Sin maximumScale ni userScalable: bloquear el zoom impide ampliar el texto (WCAG 1.4.4).
-  themeColor: "#0A0E14",
+  themeColor: "#FFFFFF",
 };
 
 // Datos estructurados (schema.org) -- le dicen a Google explícitamente que
@@ -134,6 +135,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="h-full font-sans">
+        <AvisoMantenimiento />
         {children}
         <Analytics />
         {UMAMI_ID && UMAMI_SRC ? (

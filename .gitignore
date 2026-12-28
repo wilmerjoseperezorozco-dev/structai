@@ -40,7 +40,7 @@ Thumbs.db
 .idea/
 
 # ── Normativa fuente cruda (privada, no redistribuible) ───────────
-packages/construdata/normativa_raw/
+packages/structai/normativa_raw/
 scripts/_normas_ensayo_raw_drive_dump/
 scripts/ingesta/*/raw/
 scripts/ingesta/sgsst_raw/
@@ -94,7 +94,7 @@ scripts/ingesta/*/_privado/
 scripts/ingesta/*/salida/
 
 # Instantánea del corpus RAG para la búsqueda en memoria (scripts/rag/construir_indice_local.py): lleva el texto de
-# las normas, que no va a un repositorio público. SÍ viaja en la imagen: ver .gcloudignore.
+# las normas, que no va a un repositorio público. SÍ viaja en la imagen: .dockerignore no la excluye (infra/aws/desplegar.sh la construye).
 apps/api/datos_indice/
 
 # Secretos y datos privados locales (claves de evaluación, tokens de prueba, APU de colegas)
@@ -102,6 +102,7 @@ apps/api/datos_indice/
 
 # memorias sintéticas de #275 (regenerables con scripts/memorias_sinteticas/generar.py)
 data/memorias_sinteticas/memorias/
+data/memorias_sinteticas/corpus_2026_12/memorias/
 data/memorias_sinteticas/f2/*.txt
 data/memorias_sinteticas/f3/piloto/
 data/memorias_sinteticas/f3b/piloto/

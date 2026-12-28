@@ -282,19 +282,19 @@ class MotorValidacion:
 
         self._validar_velocidad(params, restricciones_aplicadas)
 
-        if params.radio_curva:
+        if params.radio_curva is not None:              # #780: un 0 explícito es un dato inválido, no «no informado»
             self._validar_radio_curva(params, restricciones_aplicadas)
 
-        if params.peralte:
+        if params.peralte is not None:
             self._validar_peralte(params, restricciones_aplicadas)
 
-        if params.pendiente_longitudinal:
+        if params.pendiente_longitudinal is not None:
             self._validar_pendiente(params, restricciones_aplicadas)
 
-        if params.ancho_carril:
+        if params.ancho_carril is not None:
             self._validar_ancho_carril(params, restricciones_aplicadas)
 
-        if params.bombeo:
+        if params.bombeo is not None:
             self._validar_bombeo(params, restricciones_aplicadas)
 
         sugerencias = self._generar_sugerencias(params)
@@ -353,18 +353,20 @@ class MotorValidacion:
 
     def _validar_peralte(self, params: ParametrosDiseno, restricciones: List[Dict[str, Any]]):
         """Valida que el peralte no exceda el máximo permitido."""
-        peralte_max = self.manual.restricciones["peralte_maximo"].valor_maximo
-        cumple = params.peralte <= peralte_max
+        # #779: el máximo depende del tipo de vía (3.1.3.2: 8 % primarias y secundarias, 6 % terciarias), el mismo con que se
+        # calcula el radio mínimo. Antes se comparaba siempre contra 8 %.
+        peralte_max = float(self.manual.peralte_maximo_por_tipo_via[params.tipo_via])
+        cumple = 0 <= params.peralte <= peralte_max
 
         if not cumple:
-            self._errores.append(f"Peralte {params.peralte:.1f}% excede el máximo {peralte_max}%")
+            self._errores.append(f"Peralte {params.peralte:.1f}% fuera de 0 a {peralte_max:g}% para vía {params.tipo_via.value}")
 
         restricciones.append({
             "nombre": "Peralte máximo",
             "valor": params.peralte,
             "maximo": peralte_max,
             "cumple": cumple,
-            "referencia": "Capítulo 3",
+            "referencia": "Capítulo 3 - 3.1.3.2",
         })
 
     def _validar_pendiente(self, params: ParametrosDiseno, restricciones: List[Dict[str, Any]]):

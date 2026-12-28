@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Dict, List, Literal, Optional, Tuple, Union
+from typing import Any, Dict, List, Literal, Optional, Tuple, Union
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -139,9 +139,24 @@ class EnsayoResistencia(BaseModel):
     fc_MPa: float
 
 
+class CriterioFcMin(BaseModel):
+    """f'c mínimo NSR-10 con la cláusula aplicada (#1008)."""
+    fc_min_MPa: float
+    numeral: str
+    capacidad_disipacion: Literal["DMI", "DMO", "DES"]
+    capacidad_declarada: bool = Field(description="False = se usó la mínima que la zona permite (Tabla A.3-3)")
+    motivo: str
+    depende_de_capacidad: bool = Field(description="True = el mínimo depende de la capacidad sin declarar (zona baja: 17 o "
+                                                   "21 MPa) (#1162)")
+    excepcion_muros_declarada_por_usuario: bool = Field(description="La excepción de C.21.1.4.2 para muros de carga "
+                                                                    "hasta 3 pisos es declaración del usuario, no "
+                                                                    "verificada por el motor")
+
+
 class Conformidad(BaseModel):
     fc_diseno_MPa: float
     fc_min_nsr10_MPa: float
+    criterio_fc_min: CriterioFcMin
     zona_sismica: str
     cilindros_28d: int
     ensayos: List[EnsayoResistencia] = Field(default_factory=list)
@@ -150,6 +165,10 @@ class Conformidad(BaseModel):
     fallas: List[str]
     notas: List[str] = Field(default_factory=list)
     proyeccion_28d: Proyeccion28d
+    aceptacion_ensayos_c5633: Literal["cumple", "no_cumple", "no_evaluable"] = Field(
+        description="Solo la aceptación de los ensayos (C.5.6.3.3), sin el mínimo normativo de f'c (#1162)")
+    estado_minimo_nsr10: Literal["cumple", "no_cumple", "no_evaluable"] = Field(
+        description="f'c de diseño frente al mínimo C.5.1.1 / C.21.1.4.2; no_evaluable sin capacidad en zona baja")
     veredicto: str
 
 
@@ -210,6 +229,8 @@ class OptimoProctor(BaseModel):
     wopt_pct: Optional[float] = Field(None, alias="wopt_%")
     rdmax_gcm3: Optional[float] = None
     metodo: Optional[str] = None
+    maximo_definido: Optional[bool] = Field(None, description="False si los puntos no encierran un máximo (#789)")
+    advertencia: Optional[str] = None
     error: Optional[str] = None
 
 
@@ -231,24 +252,19 @@ class ProctorResponse(BaseModel):
     verificacion_campo: Optional[VerificacionCampo] = None
 
 
-class PavimentoReferencial(BaseModel):
-    cbr_diseno_pct: float
-    Mr_MPa: float
-    SN_estimado: float
-    espesor_base_cm_ref: float
-    nota: str
-
-
 class CBRResponse(BaseModel):
     id: str
     cbr_254_pct: float = Field(..., alias="cbr_2.54mm_%")
     cbr_508_pct: float = Field(..., alias="cbr_5.08mm_%")
     cbr_diseno_pct: float = Field(..., alias="cbr_diseno_%")
+    criterio_cbr: Literal["2.54mm", "2.54mm_requiere_repeticion", "5.08mm_confirmado_por_repeticion",
+                          "2.54mm_repeticion_no_confirma"] = Field(
+        description="INV E-148-13 §9.2: penetración que define el CBR de diseño (#791)")
+    requiere_repeticion: bool = Field(description="CBR(5,08) > CBR(2,54) sin ensayo repetido: se usó 2,54 mm (#791)")
     clasificacion: str
     densidad_seca: float
     humedad_pct: float = Field(..., alias="humedad_%")
     condicion: str
-    pavimento: Optional[PavimentoReferencial] = None
 
 
 class GranulometriaResponse(BaseModel):
@@ -265,6 +281,8 @@ class GranulometriaResponse(BaseModel):
 # ── Agregados y mezcla ─────────────────────────────────────────────────────
 
 class AgregadoGruesoResponse(BaseModel):
+    datos_no_evaluados: Dict[str, Any] = Field(description="Datos recibidos que esta verificación no compara con ningún requisito: "
+                                                           "el veredicto no los cubre")
     id: str
     uso: str
     densidad_sss_gcm3: float
@@ -305,6 +323,9 @@ class MezclaACIResponse(BaseModel):
     fcr_MPa: float = Field(description="Resistencia promedio requerida sin historial, Tabla C.5.3.2.2 (#524 F0)")
     zona_sismica: str
     nota_nsr10: str
+    criterio_fc_min: CriterioFcMin
+    estado_minimo_nsr10: Literal["cumple", "no_cumple", "no_evaluable"] = Field(
+        description="Mínimo de f'c del valor dosificado; no_evaluable = la mezcla no implica conformidad estructural")
     relacion_a_c: float
     slump_mm: float
     tma_mm: float
@@ -429,3 +450,33 @@ class ValorConsolidacion(_ValorCorte):
 
 class ResultadoConsolidacion(ResultadoMotor):
     valor: ValorConsolidacion
+
+# ── Movimiento de tierras: estados volumétricos (#1460) ─────────────────────
+
+class RangoVolumen(_ValorCorte):
+    minimo_m3: float
+    maximo_m3: float
+
+
+class EstadoVolumetrico(_ValorCorte):
+    estado: Literal["banco", "suelto", "compactado"]
+    volumen_m3: float
+    densidad_seca_gcm3: float
+    humedad_pct: Optional[float] = None
+    masa_humeda_t: Optional[float] = Field(None, description="Masa con agua (t); solo si se dio la humedad del estado")
+    saturacion_pct: Optional[float] = Field(None, description="Vacíos ocupados por agua (%); exige Gs y la humedad del estado")
+    rango_80: Optional[RangoVolumen] = Field(None, description="Intervalo central del 80 %; exige las desviaciones estándar")
+
+
+class ValorEstadosVolumetricos(_ValorCorte):
+    estado_medido: Literal["banco", "suelto", "compactado"]
+    masa_seca_t: float
+    estados: List[EstadoVolumetrico]
+    estados_sin_densidad: List[Literal["banco", "suelto", "compactado"]]
+    expansion_banco_a_suelto_pct: Optional[float] = Field(None, description="Esponjamiento: aumento de volumen al excavar")
+    banco_por_m3_compactado: Optional[float] = Field(None, description="m³ en banco por cada m³ de relleno compactado")
+    suelto_por_m3_compactado: Optional[float] = Field(None, description="m³ sueltos por cada m³ de relleno compactado")
+
+
+class ResultadoEstadosVolumetricos(ResultadoMotor):
+    valor: ValorEstadosVolumetricos

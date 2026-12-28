@@ -242,7 +242,7 @@ def test_e_viga_limites_por_norma():
     """Diferencias preregistradas por constantes NSR-10 frente a ACI 318-14 (medido):
     φVn +1,13 % (Vc 0,17 frente a 0,166·√f'c), As mín +1,59 % (1,4/fy frente a 200 psi/fy),
     (Av/s) mín +1,53 % (0,35 frente a 50 psi), Vs máx −0,64 % (0,66 frente a 8√f'c psi). s máx y h mín coinciden."""
-    s, _, _, v = _viga_e()
+    s, m, _, v = _viga_e()
     phi_vn = v["Cortanteφ(Vc+Vs)"].capacidad / KIP
     assert abs(_rel(phi_vn, 41.79)) <= 0.02 and _rel(phi_vn, 41.79) == pytest.approx(0.0113, abs=0.002)
     as_min = v["As≥"].demanda / IN**2
@@ -252,7 +252,11 @@ def test_e_viga_limites_por_norma():
     vs_max = v["Vs≤"].capacidad / KIP
     assert abs(_rel(vs_max, 111.19)) <= 0.02 and _rel(vs_max, 111.19) == pytest.approx(-0.0064, abs=0.002)
     assert abs(_rel(v["Separaciónde"].capacidad / IN, 8.78)) <= 0.002
-    assert abs(_rel(v["Alturamínima"].demanda / IN, 18.75)) <= 0.002
+    # h mín: ACI tabula para 60 ksi = 413,7 MPa; la NSR-10 tabula para 420 MPa y multiplica por (0,4 + fy/700) cuando
+    # fy ≠ 420 (#559 lote 2b, V-02). Con 413,7 MPa el factor es 0,991: la diferencia (−0,9 %) es de la base de la tabla.
+    f = viga.factor_fy_altura_minima(m.fy)
+    assert f == pytest.approx(0.991, abs=0.001)
+    assert abs(_rel(v["Alturamínima"].demanda / IN / f, 18.75)) <= 0.002
 
 
 # ---------------------------------------------------------------- F. zapata cuadrada 11,17 ft, h = 32 in

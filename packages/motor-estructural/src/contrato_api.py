@@ -30,8 +30,8 @@ _REF_ESPECTRO = ("NSR-10 A.2.6 (espectro elástico de diseño), A.4.2 (periodo a
 _REF_NUDO = "NSR-10 C.21.7.2.1 (fuerzas en el nudo), C.21.7.4.1 (resistencia del nudo), C.9.3.4(c) (φ en nudos)"
 _ADV_DEMANDA = ("Esta demanda de plantilla (cargas tributarias de una columna) no es el cortante del nudo: el nudo se "
                 "verifica con 1.25·fy·As de las vigas (C.21.7.2.1).")
-_ADV_CONFINAMIENTO = ("γ depende del confinamiento que usted declara: una cara confina solo si la viga cubre al menos 3/4 "
-                      "de ella (C.21.7.4.1). Declarar más caras de las reales sobrestima la resistencia.")
+_ADV_CONFINAMIENTO = ("γ se clasifica con los anchos de las vigas que usted da: una cara confina solo si la viga cubre al "
+                      "menos 3/4 de ella (C.21.7.4.1). Sin vigas ortogonales esas caras cuentan como no confinadas.")
 _ADV_FIRMA = "La verificación orienta y no autoriza: el diseño del nudo lo hace y lo firma el ingeniero."
 _ADV_ZONA = ("Amenaza sísmica fija del Atlántico (Aa = 0.15, Av = 0.20) y un solo perfil de suelo: no use este "
              "resultado en otro municipio ni sin el estudio de suelos.")
@@ -41,14 +41,16 @@ def _r(x: float, n: int = 2) -> float:
     return round(float(x), n)
 
 
-def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str, ResultadoMotor]:
+def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int, altura_piso_mm: float | None = None) -> dict[str, ResultadoMotor]:
     """Contrato de /estructural/analizar-nudo a partir de calcular_demanda_cortante_nudo y de nudo_c217.verificar_nudo
     (los mismos números que la respuesta). e: la EntradaNudo usada."""
     esp = demanda["espectro"]
     xi = demanda["xi_pct"]
     base = [f"{num_pisos} piso(s) con cargas de gravedad de plantilla (losa, muerta adicional, viva, área tributaria)",
+            *([f"altura de entrepiso {altura_piso_mm:g} mm dada por el usuario (altura total {num_pisos} × {altura_piso_mm:g} mm para Ta); "
+               "no se deriva de la cota del nudo en el IFC (#771)"] if altura_piso_mm is not None else []),
             "zona sísmica fija: Atlántico (Aa = 0.15, Av = 0.20, Fa = 1.20, Fv = 1.80, I = 1.00, R = 5.0)",
-            "distribución vertical lineal (k = 1) con pesos iguales por piso"]
+            "distribución vertical A.4.3.2 con k según T (1 hasta 0,5 s; 0,75 + 0,5T hasta 2,5 s; 2 después) y pesos iguales por piso; el cortante del nudo es el basal (ΣFx = Vs)"]
     adv_xi = []
     if xi != 5.0:
         base.append(f"amortiguamiento ξ = {xi:g} % ajustado con el método «{demanda['metodo_amortiguamiento']}» "
@@ -56,9 +58,12 @@ def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str
         adv_xi = ["Amortiguamiento distinto de 5 %: solo con un estudio de aislamiento o disipación que lo respalde."]
     sup_nudo = [f"f'c = {e.fc:g} MPa (peso normal), fy = {e.fy:g} MPa, fyt = {e.fyt:g} MPa",
                 f"columna {e.hc:g} × {e.bc:g} mm (hc paralela a la viga), viga bw = {e.bw:g} mm, h = {e.h_viga:g} mm",
-                f"confinamiento declarado: {e.confinamiento}",
+                "vigas por cara (bw, mm): " + ", ".join(
+                    f"{n} {'—' if v is None else f'{v:g}'}" for n, v in (("otro lado", e.bw_otro_lado),
+                                                                       ("ortogonal 1", e.bw_ortogonal_1),
+                                                                       ("ortogonal 2", e.bw_ortogonal_2))),
                 "viga centrada en la columna" if e.x_mm is None else f"eje de la viga a {e.x_mm:g} mm del lado de la columna",
-                f"Vcol = {e.vcol_kn:g} kN dado por el usuario" + (" (0: lado seguro)" if e.vcol_kn == 0 else "")]
+                f"Vcol = {e.vcol_kn:g} kN dado por el usuario" + (" (se adoptó Vcol = 0 kN: no se descuenta cortante de columna)" if e.vcol_kn == 0 else "")]
 
     out: dict[str, ResultadoMotor] = {}
     out["aceleracion_espectral"] = ResultadoMotor(
@@ -98,9 +103,9 @@ def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str
             referencia_normativa="NSR-10 C.21.7.3.1, C.21.7.3.2, C.21.7.3.3, C.21.6.4.2, C.21.6.4.3, C.21.6.4.4(b), C.21.6.4.7",
             supuestos=[f"estribo #{e.estribo_col} de la columna con una rama en cada una de las {e.n_cara} barras #{e.dia_col} "
                        "por cara", f"recubrimiento libre {e.recubrimiento:g} mm",
-                       "la reducción de C.21.7.3.2 se aplica solo si el confinamiento declarado es «cuatro_caras»"],
+                       "la reducción de C.21.7.3.2 se aplica solo si la geometría muestra vigas en las cuatro caras con bw ≥ 3/4 de la columna"],
             en_borde_dominio=False,
-            advertencias=["Los juegos se cuentan dentro de la altura de la viga menos alta, del lado seguro.", _ADV_FIRMA])
+            advertencias=["Los juegos se cuentan dentro de la altura de la viga menos alta (criterio que exige más juegos).", _ADV_FIRMA])
     else:
         out["refuerzo_transversal_nudo"] = ResultadoMotor(
             valor={"s_mm": chequeo["s_nudo_mm"], "juegos_en_nudo": chequeo["juegos_en_nudo"],
@@ -129,7 +134,7 @@ def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str
             supuestos=[f"barra #{e.dia_viga} de la viga con gancho estándar de 90° en concreto de peso normal",
                        "nudo exterior (no hay viga en la cara opuesta): las barras terminan en el nudo",
                        f"gancho dentro del núcleo de la columna: disponible = hc − {e.recubrimiento:g} mm"]
-                      + ([] if des else ["sin los factores de reducción de C.12.5.3 (lado seguro)"]),
+                      + ([] if des else ["sin los factores de reducción de C.12.5.3 (se adopta la longitud sin reducir, que es mayor)"]),
             en_borde_dominio=False,
             advertencias=["Barras rectas que terminan en el nudo (C.21.7.5.2/.3) no se verifican.", _ADV_FIRMA])
     return out
@@ -150,11 +155,15 @@ def resultados_estribos(separaciones: Iterable, s_max_diseno_mm: float, escala_m
         ecuacion="s_i = |y(i+1) − y(i)|·escala; cumple si s_i ≤ s_max de diseño",
         referencia_normativa="NSR-10 Título C, zona de confinamiento (separación de estribos según el diseño)",
         supuestos=[f"escala {escala_mm_por_px:g} mm/px dada por el usuario, sin corrección de perspectiva",
-                   "posiciones de estribos dadas o detectadas en la imagen, ordenadas en vertical",
+                   "posiciones de estribos MARCADAS por el usuario (procedencia manual), ordenadas en vertical; la imagen "
+                   "no se analiza ni hay detección automática (#726)",
                    "límite = separación de diseño del modelo, no el límite normativo calculado"],
         en_borde_dominio=bool(s_medida is not None and s_max_diseno_mm > 0
                               and 0.9 <= s_medida / s_max_diseno_mm <= 1.1),
-        advertencias=["El motor no calcula el límite normativo de separación en la zona confinada: compare además "
+        advertencias=["Medición manual: el veredicto depende solo de las posiciones y la escala declaradas, no de la foto (#726).",
+                      "Una escala única mm/px no corrige una foto oblicua: tome la foto perpendicular al plano de los "
+                      "estribos con una referencia de longitud en ese plano.",
+                      "El motor no calcula el límite normativo de separación en la zona confinada: compare además "
                       "con el diseño firmado.",
                       "Una foto no mide la separación con precisión de obra: confirme con cinta las separaciones "
                       "cercanas al límite."])}

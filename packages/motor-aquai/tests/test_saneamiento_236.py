@@ -256,9 +256,45 @@ def test_lagunas_poblacion_incoherente_con_la_carga_falla():
         lagunas_contrato(_lagunas(poblacion_equivalente=100_000))
 
 
-def test_lagunas_lodos_en_menos_de_un_ano_falla():
-    with pytest.raises(ValueError, match="art. 216"):
-        lagunas_contrato(_lagunas(tasa_acumulacion_lodos_m3_hab_ano=0.2, poblacion_equivalente=6000))
+def test_lagunas_lodos_en_menos_de_un_ano_es_escenario_no_rechazo_754():
+    """#754: la Res. 0330 no fija un intervalo mínimo entre remociones; un periodo < 1 año ya no rechaza el diseño."""
+    r = lagunas_contrato(_lagunas(tasa_acumulacion_lodos_m3_hab_ano=0.2, poblacion_equivalente=6000))
+    lodos = r.valor["lodos"]
+    assert lodos["periodo_remocion_anos"] < 1.0 and lodos["cumple_criterio_proyecto"] is None
+    assert "218" in lodos["criterio"] and not any("216" in a for a in r.advertencias)
+
+
+def test_lagunas_criterio_del_proyecto_advierte_sin_rechazar_754():
+    r = lagunas_contrato(_lagunas(tasa_acumulacion_lodos_m3_hab_ano=0.2, poblacion_equivalente=6000,
+                                  periodo_min_remocion_lodos_anos=1.0, tipo_laguna_tasa_lodos="anaerobia"))
+    lodos = r.valor["lodos"]
+    assert lodos["cumple_criterio_proyecto"] is False and lodos["estado"] == "escenario_planificacion"
+    assert any("criterio del proyecto" in a for a in r.advertencias)
+
+
+def test_lagunas_tasa_de_otro_tipo_de_laguna_falla_754():
+    with pytest.raises(ValueError, match="receptora de lodos"):
+        lagunas_contrato(_lagunas(tipo_laguna_tasa_lodos="facultativa"))           # receptora = anaerobia
+    r = lagunas_contrato(_lagunas(incluir_anaerobia=False, profundidad_anaerobia_m=None, tipo_laguna_tasa_lodos="facultativa"))
+    assert r.valor["lodos"]["laguna_receptora"] == "facultativa"
+
+
+def test_lagunas_sin_tipo_de_tasa_es_escenario_sin_trazabilidad_754():
+    r = lagunas_contrato(_lagunas())
+    assert r.valor["lodos"]["estado"] == "escenario_sin_trazabilidad"
+    assert r.valor["lodos"]["origen_tasa"] == "bibliografica"
+    assert any("tipo_laguna_tasa_lodos" in a for a in r.advertencias)
+    assert any("218 num. 1" in a and "5 años" in a for a in r.advertencias)
+
+
+def test_lagunas_periodo_de_lodos_comprobado_a_mano_754():
+    """Comprobación independiente (unidades a mano, sin las salidas intermedias del motor): 50 % de Va / (P · tasa)."""
+    r = lagunas_contrato(_lagunas(tipo_laguna_tasa_lodos="anaerobia"))
+    an = r.valor["lagunas"][0]
+    va_m3 = an["area_m2"] * an["profundidad_m"]                  # m² · m = m³
+    acum_m3_ano = 5000 * 0.04                                    # hab · m³/(hab·año) = 200 m³/año
+    assert r.valor["lodos"]["acumulacion_m3_ano"] == pytest.approx(200.0)
+    assert r.valor["lodos"]["periodo_remocion_anos"] == pytest.approx(0.5 * va_m3 / acum_m3_ano, rel=1e-3)
 
 
 def test_filtro_percolador_diluido_falla_en_vez_de_violar_la_tabla_38():
@@ -298,3 +334,32 @@ def test_dbo_cruda_no_positiva_se_rechaza():
         _ptar(dbo5_cruda_mg_l=0.0)
     with pytest.raises(Exception):
         _ptar(nivel_complejidad="Bajo")
+
+
+# ─── #753: la PTAR proyecta, no demuestra cumplimiento ─────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("tec", list(TecnologiaPTAR))
+def test_ptar_sin_caracterizacion_es_proyeccion_con_afluente_estimado(tec):
+    v = ptar_contrato(_ptar(tecnologia=tec, dbo5_cruda_mg_l=None, sst_crudo_mg_l=None, profundidad_laguna_m=2.0)).valor
+    assert v["estado_res0631"] == "proyeccion_condicional_afluente_estimado"
+    assert v["procedencia"]["dbo5_afluente"] == v["procedencia"]["sst_afluente"] == "estimada_per_capita"
+    assert v["procedencia"]["eficiencia_dbo"] != "medida" and v["procedencia"]["eficiencia_sst"] != "medida"
+
+
+def test_ptar_con_afluente_medido_sigue_siendo_condicional():
+    r = ptar_contrato(_ptar(dbo5_cruda_mg_l=250.0, sst_crudo_mg_l=220.0))
+    assert r.valor["estado_res0631"] == "proyeccion_condicional_afluente_caracterizado"
+    assert r.valor["procedencia"]["dbo5_afluente"] == "medida"
+    assert any("no cumplimiento demostrado" in s for s in r.supuestos)
+
+
+def test_ptar_solo_dbo_medida_no_cuenta_como_caracterizada():
+    v = ptar_contrato(_ptar(dbo5_cruda_mg_l=250.0, sst_crudo_mg_l=None)).valor
+    assert v["estado_res0631"] == "proyeccion_condicional_afluente_estimado"
+
+
+@pytest.mark.parametrize("caudal", [float("inf"), float("nan"), -1.0, 0.0])
+def test_ptar_rechaza_caudal_no_finito_o_no_positivo(caudal):
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError):
+        _ptar(caudal_acueducto_ls=caudal)

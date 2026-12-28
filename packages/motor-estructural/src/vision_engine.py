@@ -1,10 +1,15 @@
 """
-InfracortexVisionSensor — Inspección de estribos con YOLO
-Valida separación real contra NSR-10 C.21.4.4
-Unidades: px (imagen), mm (espaciado real)
+InfracortexVisionSensor — separación de estribos a partir de posiciones MARCADAS por el usuario.
+
+#726: este módulo NO ejecuta ningún detector (no hay modelo YOLO entrenado ni validado en el repositorio) y no analiza
+los píxeles de la foto: convierte diferencias de coordenadas declaradas a mm con una escala única declarada. Cada
+posición lleva su procedencia ("manual"); la confianza queda en None porque no hay inferencia que la produzca.
+Unidades: px (imagen), mm (espaciado).
 """
 from __future__ import annotations
 from dataclasses import dataclass
+from typing import Optional
+
 import numpy as np
 import cv2
 
@@ -15,7 +20,8 @@ class DeteccionEstribo:
     y_centro_px:  float
     x1_px:        float
     x2_px:        float
-    confianza:    float
+    confianza:    Optional[float] = None   # None: sin inferencia (#726); no se inventa un score
+    procedencia:  str = "manual"           # manual | anotacion_validada | inferencia
 
 
 @dataclass(frozen=True)
@@ -28,20 +34,18 @@ class ResultadoEspaciado:
 
 
 class InfracortexVisionSensor:
-    """
-    Sensor óptico Edge-AI para inspección de armadura en obra.
-
-    En producción: inferencia con YOLOv8 entrenado en dataset civil
-    (dataset rebar/stirrup en Roboflow).
-    En desarrollo: acepta posiciones Y de estribos ya conocidas
-    (imagen sintética / ground truth anotado).
-    """
+    """Separación de estribos desde posiciones Y marcadas a mano (#726). No hay detector: la foto solo sirve de
+    soporte para dibujar las marcas."""
 
     def __init__(
         self,
         s_max_diseno_mm: float = 75.0,
         escala_mm_por_px: float = 1.0,
     ) -> None:
+        import math
+        for nombre, x in (("s_max_diseno_mm", s_max_diseno_mm), ("escala_mm_por_px", escala_mm_por_px)):
+            if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x) or x <= 0:
+                raise ValueError(f"{nombre} debe ser finito y > 0; se recibió {x!r}")
         self.s_max_mm = s_max_diseno_mm
         self.escala   = escala_mm_por_px
 
@@ -50,9 +54,7 @@ class InfracortexVisionSensor:
         imagen: np.ndarray,
         posiciones_y_px: list[float],
     ) -> list[DeteccionEstribo]:
-        """
-        Acepta posiciones Y en píxeles (ground truth o inferencia YOLO).
-        """
+        """Registra posiciones Y marcadas por el usuario (px). No detecta nada: confianza None, procedencia manual."""
         w = imagen.shape[1]
         return [
             DeteccionEstribo(
@@ -60,7 +62,8 @@ class InfracortexVisionSensor:
                 y_centro_px=float(y),
                 x1_px=10.0,
                 x2_px=float(w - 10),
-                confianza=0.92,
+                confianza=None,
+                procedencia="manual",
             )
             for i, y in enumerate(posiciones_y_px)
         ]

@@ -23,22 +23,50 @@ def por_nombre(vs, prefijo):
     return next(v for v in vs if v.nombre.startswith(prefijo))
 
 
+def _mpr_doble_a_mano(As, As2, b, d, dp, fc, fy):
+    """Solución cerrada (cuadrática en c) con el acero a compresión elástico y dentro del bloque:
+    0,85·f'c·b·β1·c + As'·(Es·0,003·(c − d')/c − 0,85·f'c) = As·fy  ⇒  A·c² + B·c + C = 0."""
+    b1 = 0.85                                    # f'c = 21 MPa
+    A = 0.85 * fc * b * b1
+    B = As2 * (600.0 - 0.85 * fc) - As * fy
+    C = -As2 * 600.0 * dp
+    c = (-B + math.sqrt(B * B - 4 * A * C)) / (2 * A)
+    fs2 = 600.0 * (c - dp) / c
+    assert -fy < fs2 < fy and b1 * c > dp          # la rama supuesta es la correcta
+    a = b1 * c
+    return (0.85 * fc * b * a * (d - a / 2) + As2 * (fs2 - 0.85 * fc) * (d - dp)) / 1e6
+
+
 def test_momento_probable_a_mano():
-    """C.21.7.2.1: 1,25·fy."""
+    """C.21.7.2.1: 1,25·fy; con la capa superior a compresión (#559 lote 2b, S-05)."""
     s = sec()
     As = 3 * math.pi / 4 * 19.1**2
     fy = 525.0
     a = As * fy / (0.85 * 21 * 250)
-    assert momento_probable(s, M) == pytest.approx(As * fy * (s.d - a / 2) / 1e6)
+    una_capa = As * fy * (s.d - a / 2) / 1e6
+    esperado = _mpr_doble_a_mano(As, As, 250, s.d, s.h - s.d, 21.0, fy)
+    assert momento_probable(s, M) == pytest.approx(esperado, rel=1e-9)
+    assert esperado > una_capa                      # la segunda capa sube Mpr y con él Ve (lado de la demanda)
+
+
+def test_mpr_por_cara_con_armado_asimetrico_559():
+    """#559 lote 2b, S-04: Mpr⁻ usa las barras superiores; antes ambos extremos usaban las inferiores."""
+    s = sec(barras_n=3, barras_sup_n=6)
+    A1 = math.pi / 4 * 19.1**2
+    assert momento_probable(s, M, "inferior") == pytest.approx(_mpr_doble_a_mano(3 * A1, 6 * A1, 250, s.d, s.h - s.d, 21.0, 525.0), rel=1e-9)
+    assert momento_probable(s, M, "superior") > 1.8 * momento_probable(s, M, "inferior")
 
 
 def test_cortante_por_capacidad_a_mano():
     """C.21.5.4.1: Ve con Mpr."""
     vs = verificar_sismico(sec(), M, CARGAS, DemandaSismica(5.6))
     v = por_nombre(vs, "Cortante por capacidad")
-    # Mpr = 266.4 kN.m ; 2*Mpr/ln = 95.1 ; wu_grav=1.2*(18+4.2)+10=36.64 -> 102.6 ; Ve=197.7 con γc = 24 (pp 4,2 = 24·0,175).
-    # Con γc de B.3.2 (#463) el peso propio baja 0,175·(24 − γc) y Ve baja 1,2 × eso × ln/2.
-    assert v.demanda == pytest.approx(197.74 - 1.2 * 0.175 * (24 - GAMMA_CONCRETO_REFORZADO_KN_M3) * 5.6 / 2, abs=0.1)
+    # Ve = (Mpr⁺ + Mpr⁻)/ln + wu_grav·ln/2, con Mpr de dos capas (S-05); armado simétrico ⇒ Mpr⁺ = Mpr⁻.
+    s = sec()
+    A1 = math.pi / 4 * 19.1**2
+    mpr = _mpr_doble_a_mano(3 * A1, 3 * A1, 250, s.d, s.h - s.d, 21.0, 525.0)
+    wu = 1.2 * (18.0 + GAMMA_CONCRETO_REFORZADO_KN_M3 * 0.25 * 0.70) + 10.0
+    assert v.demanda == pytest.approx(2 * mpr / 5.6 + wu * 5.6 / 2, rel=1e-9)
     assert v.cumple
 
 
@@ -87,3 +115,22 @@ def test_momento_de_apoyo_del_analisis_se_verifica_solo_si_se_entrega():
     con = verificar_sismico(sec(), M, CARGAS, DemandaSismica(5.6, momento_apoyo_kn_m=400.0))
     assert not any(v.nombre.startswith("Flexión en el apoyo") for v in sin)
     assert not por_nombre(con, "Flexión en el apoyo").cumple
+
+
+def test_s04_flexion_de_apoyo_usa_las_barras_superiores_559():
+    """Caso de Codex: 5 inferiores y 2 superiores, envolvente de 130 kN·m en la cara. Antes se publicaba φMn de las
+    inferiores (≈ 155 kN·m) y pasaba; con las 2 superiores φMn ≈ 65 kN·m y no cumple."""
+    from dataclasses import replace
+    from src.viga import momento_nominal
+    s = Seccion(300, 500, 5, "5", "3", 100, barras_sup_n=2)
+    m = Materiales(28.0)
+    v = por_nombre(verificar_sismico(s, m, Cargas(2, 2, 5), DemandaSismica(5, 130)), "Flexión en el apoyo")
+    assert v.capacidad == pytest.approx(momento_nominal(replace(s, barras_n=2), m)[0], rel=1e-12)
+    assert v.capacidad < 70 and not v.cumple
+
+
+@pytest.mark.parametrize("ln,m_apoyo", [(0.0, None), (-1.0, None), (math.nan, None), (5.0, -1000.0), (5.0, math.nan)])
+def test_s06_luz_nula_o_envolvente_negativa_se_rechaza_559(ln, m_apoyo):
+    """Antes: ln = 0 terminaba en ZeroDivisionError y −1000 kN·m pasaba frente a cualquier capacidad."""
+    with pytest.raises(ValueError):
+        DemandaSismica(ln, m_apoyo)

@@ -28,11 +28,11 @@ export default function SeguridadPage() {
           <ShieldCheck size={14} className="text-bronze-400" />
           <span className="text-xs font-medium text-bronze-300">Seguridad</span>
         </div>
-        <h1 className="mb-6 text-3xl font-bold text-white">Cómo reportar una vulnerabilidad</h1>
+        <h1 className="mb-6 text-3xl font-bold text-concrete-50">Cómo reportar una vulnerabilidad</h1>
 
         <div className="space-y-6 rounded-2xl border border-ink-800 bg-ink-900/60 p-6 text-sm leading-relaxed text-ink-300">
           <section>
-            <h2 className="mb-2 font-semibold text-white">No abra un issue público</h2>
+            <h2 className="mb-2 font-semibold text-concrete-50">No abra un issue público</h2>
             <p>
               Use el{" "}
               <a href={REPORTE} target="_blank" rel="noopener noreferrer" className="text-bronze-300 hover:underline">
@@ -45,7 +45,7 @@ export default function SeguridadPage() {
           </section>
 
           <section>
-            <h2 className="mb-2 font-semibold text-white">Qué esperar</h2>
+            <h2 className="mb-2 font-semibold text-concrete-50">Qué esperar</h2>
             <p>
               El proyecto lo mantiene una sola persona: la respuesta es de mejor esfuerzo, sin plazo garantizado. Se
               acusa recibo, se evalúa la gravedad y se corrige antes de publicar los detalles.
@@ -53,7 +53,7 @@ export default function SeguridadPage() {
           </section>
 
           <section>
-            <h2 className="mb-2 font-semibold text-white">Qué cuenta como vulnerabilidad</h2>
+            <h2 className="mb-2 font-semibold text-concrete-50">Qué cuenta como vulnerabilidad</h2>
             <ul className="list-disc space-y-1 pl-5">
               <li>Saltarse la autenticación o los límites de tasa.</li>
               <li>Inyección, ejecución de código o lectura de archivos.</li>
@@ -67,7 +67,7 @@ export default function SeguridadPage() {
           </section>
 
           <section>
-            <h2 className="mb-2 font-semibold text-white">Política completa</h2>
+            <h2 className="mb-2 font-semibold text-concrete-50">Política completa</h2>
             <p>
               Las versiones con soporte y las alertas conocidas sin corrección, con su razón y su exposición, están en{" "}
               <a href={POLITICA} target="_blank" rel="noopener noreferrer" className="text-bronze-300 hover:underline">

@@ -6,12 +6,21 @@ puntos porcentuales frente a las tablas de fabricante, que el ingeniero puede us
 from __future__ import annotations
 
 import math
+import sys
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Optional
+
+_RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
+if _RUTA not in sys.path:
+    sys.path.insert(0, _RUTA)
+
+from contrato_motor.entradas import es_magnitud  # noqa: E402
 
 
 def _positivos(**kw: float) -> None:
     for k, v in kw.items():
-        if not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):
+        if not (es_magnitud(v) and v > 0):
             raise ValueError(f"{k} debe ser un número positivo finito, llegó {v!r}")
 
 
@@ -20,6 +29,8 @@ class Propiedades:
     area: float
     i_min: float
     i_max: float
+    j: Optional[float] = None       # constante torsional de St. Venant, mm⁴ (solo perfil I, #559 C-02)
+    cw: Optional[float] = None      # constante de alabeo, mm⁶ (solo perfil I)
 
     @property
     def r_min(self) -> float:
@@ -58,7 +69,11 @@ def tubo_rectangular(b: float, h: float, t: float) -> Propiedades:
 
 
 def perfil_i(d: float, bf: float, tf: float, tw: float) -> Propiedades:
-    """Perfil I de simetría doble (aletas iguales), sin filetes."""
+    """Perfil I de simetría doble (aletas iguales), sin filetes.
+
+    J y Cw por placas delgadas (#559 C-02): J = (2·bf·tf³ + hw·tw³)/3 y Cw = Iy·h0²/4 con h0 = d − tf (distancia entre
+    centroides de aletas; Seaburg y Carter, AISC Design Guide 9, 1997, para perfiles I de simetría doble). Sin filetes,
+    J queda algo por debajo del de las tablas de fabricante: del lado seguro para F.2.5.4."""
     _positivos(d=d, bf=bf, tf=tf, tw=tw)
     if 2 * tf >= d or tw >= bf:
         raise ValueError("dimensiones de perfil I inconsistentes")
@@ -66,7 +81,9 @@ def perfil_i(d: float, bf: float, tf: float, tw: float) -> Propiedades:
     area = 2 * bf * tf + hw * tw
     ix = (bf * d ** 3 - (bf - tw) * hw ** 3) / 12
     iy = 2 * tf * bf ** 3 / 12 + hw * tw ** 3 / 12
-    return Propiedades(area, min(ix, iy), max(ix, iy))
+    j = (2 * bf * tf ** 3 + hw * tw ** 3) / 3
+    cw = iy * (d - tf) ** 2 / 4
+    return Propiedades(area, min(ix, iy), max(ix, iy), j, cw)
 
 
 def culmos(de: float, t: float, centros: list[tuple[float, float]], unidos: bool) -> Propiedades:

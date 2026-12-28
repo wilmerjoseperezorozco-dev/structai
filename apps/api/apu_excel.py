@@ -13,6 +13,8 @@ Dos modos por fila (columna `modo`):
 from __future__ import annotations
 
 import io
+import math
+import zipfile
 from typing import Any, Optional
 
 from openpyxl import Workbook, load_workbook
@@ -20,6 +22,18 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.worksheet.datavalidation import DataValidation
 
 MAX_FILAS = 200
+# Última fila con contenido o formato que se admite en la hoja (la plantilla usa hasta MAX_FILAS).
+MAX_FILA_HOJA = 5000
+# Un .xlsx es un zip: 5 MB comprimidos pueden expandirse a gigas. La plantilla real ocupa unos cientos de KB descomprimida.
+MAX_BYTES_DESCOMPRIMIDOS = 10 * 1024 * 1024
+
+
+def _escribir(ws, row: int, column: int, valor: Any) -> None:
+    """Escribe un valor del usuario como dato. openpyxl guarda como fórmula todo texto que empiece por '=';
+    aquí se fuerza el tipo texto para que el Excel de resultado muestre lo que el usuario escribió y no lo ejecute."""
+    celda = ws.cell(row=row, column=column, value=valor)
+    if isinstance(valor, str) and valor.startswith("="):
+        celda.data_type = "s"
 
 COLUMNAS_ENTRADA = [
     "modo", "actividad_id", "cantidad", "tipo", "base_m", "altura_m",
@@ -51,7 +65,13 @@ def _bool_desde_celda(valor: Any) -> bool:
 def _num_desde_celda(valor: Any) -> Optional[float]:
     if valor is None or valor == "":
         return None
-    return float(valor)
+    try:
+        numero = float(valor)
+    except (TypeError, ValueError):
+        raise ValueError(f"Se esperaba un número y la celda contiene '{str(valor)[:60]}'") from None
+    if not math.isfinite(numero):
+        raise ValueError("Las celdas numéricas deben tener un valor finito")
+    return numero
 
 
 # ── Generar plantilla ─────────────────────────────────────────────────────────
@@ -172,18 +192,28 @@ def leer_filas(file_bytes: bytes) -> list[dict]:
     """Lee la hoja 'Calculo' de un .xlsx subido. Devuelve filas en bruto
     (sin validar reglas de negocio — eso lo hace main.py contra el motor real).
     Lanza ValueError con el número de fila si falta 'modo' o el modo es inválido."""
-    wb = load_workbook(io.BytesIO(file_bytes), data_only=True)
+    with zipfile.ZipFile(io.BytesIO(file_bytes)) as z:
+        if sum(i.file_size for i in z.infolist()) > MAX_BYTES_DESCOMPRIMIDOS:
+            raise ValueError("El archivo descomprimido es demasiado grande para una plantilla de cálculo.")
+    try:
+        wb = load_workbook(io.BytesIO(file_bytes), data_only=True)
+    except Exception as e:   # zip válido que no es un libro de Excel, o XML dañado: es un error del archivo, no de la API
+        raise ValueError("El archivo no se pudo leer como .xlsx — descargue la plantilla y vuelva a llenarla.") from e
     if "Calculo" not in wb.sheetnames:
         raise ValueError("El archivo no tiene una hoja llamada 'Calculo' — use la plantilla descargada, no la edite de estructura.")
     ws = wb["Calculo"]
 
-    header = [c.value for c in ws[1]]
-    if header[: len(COLUMNAS_ENTRADA)] != COLUMNAS_ENTRADA:
+    if ws.max_row > MAX_FILA_HOJA:
+        raise ValueError(f"La hoja 'Calculo' tiene contenido o formato más allá de la fila {MAX_FILA_HOJA}: borre las filas "
+                         "sobrantes o use una plantilla nueva.")
+    n_col = len(COLUMNAS_ENTRADA)
+    header = [c.value for c in next(ws.iter_rows(min_row=1, max_row=1, max_col=n_col))]
+    if header != COLUMNAS_ENTRADA:
         raise ValueError("Los encabezados de la hoja 'Calculo' no coinciden con la plantilla — descargue una plantilla nueva.")
 
     filas: list[dict] = []
-    for row_idx, row in enumerate(ws.iter_rows(min_row=2, values_only=False), start=2):
-        valores = [c.value for c in row[: len(COLUMNAS_ENTRADA)]]
+    for row_idx, row in enumerate(ws.iter_rows(min_row=2, max_col=n_col), start=2):
+        valores = [c.value for c in row]
         if all(v is None or v == "" for v in valores):
             continue
         if len(filas) >= MAX_FILAS:
@@ -260,10 +290,10 @@ def generar_resultado(filas: list[dict], resultados: list[dict]) -> bytes:
     for row_idx, (fila, resultado) in enumerate(zip(filas, resultados), start=2):
         col = 1
         for nombre in COLUMNAS_ENTRADA:
-            ws.cell(row=row_idx, column=col, value=fila.get(nombre) if nombre != "modo" else fila.get("modo"))
+            _escribir(ws, row_idx, col, fila.get(nombre))
             col += 1
         for nombre in COLUMNAS_SALIDA:
-            ws.cell(row=row_idx, column=col, value=resultado.get(nombre))
+            _escribir(ws, row_idx, col, resultado.get(nombre))
             col += 1
         estado = resultado.get("estado")
         if estado == "ERROR":

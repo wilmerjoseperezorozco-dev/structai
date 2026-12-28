@@ -67,8 +67,12 @@ def capacidad_grupo(estratos: Sequence[Estrato], pilote: Pilote, *, filas: int, 
     ingeniero. En arcilla, Converse-Labarre suele quedar por debajo del bloque y lo vuelve irrelevante."""
     if eficiencia not in METODOS_EFICIENCIA:
         _falla(f"Método de eficiencia '{eficiencia}' no reconocido; válidos: {', '.join(METODOS_EFICIENCIA)}")
-    ind = capacidad_mixta(estratos, pilote, nivel_freatico_m=nivel_freatico_m, combinacion=combinacion)
     n = filas * columnas
+    if n > 1 and not separacion_m >= pilote.ancho_m:
+        # #792: con s < D los pilotes se interpenetran; no es una cimentación que se pueda calcular
+        _falla(f"Separación entre ejes {separacion_m:g} m menor que el ancho del pilote {pilote.ancho_m:g} m: los pilotes "
+               "se superponen.")
+    ind = capacidad_mixta(estratos, pilote, nivel_freatico_m=nivel_freatico_m, combinacion=combinacion)
     e = eficiencia_converse_labarre(filas, columnas, separacion_m, pilote.ancho_m) if eficiencia == "converse_labarre" else None
     modos_adm = {"suma_individuales": n * ind["q_adm_kn"]}
     modos_ult = {"suma_individuales": n * ind["q_ult_kn"]}
@@ -87,6 +91,8 @@ def capacidad_grupo(estratos: Sequence[Estrato], pilote: Pilote, *, filas: int, 
             modos_adm["bloque"] = bloque["q_adm_kn"]
             modos_ult["bloque"] = bloque["q_ult_kn"]
     gobierna = min(modos_adm, key=modos_adm.get)
-    return {"n_pilotes": n, "eficiencia": e, "individual": ind, "bloque": bloque, "modos_adm_kn": modos_adm,
+    # #745/#823: H.4.4.1(b) exige el menor de los tres modos; si el bloque no se evaluó, el mínimo es solo parcial
+    no_evaluados = ["bloque"] if (bloque is not None and "no_evaluado" in bloque) else []
+    return {"modos_no_evaluados": no_evaluados, "n_pilotes": n, "eficiencia": e, "individual": ind, "bloque": bloque, "modos_adm_kn": modos_adm,
             "modos_ult_kn": modos_ult, "q_adm_grupo_kn": modos_adm[gobierna], "gobierna": gobierna,
             "separacion_relativa": separacion_m / pilote.ancho_m if n > 1 else None}

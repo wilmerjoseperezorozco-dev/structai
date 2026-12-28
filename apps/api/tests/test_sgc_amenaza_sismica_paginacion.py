@@ -1,5 +1,5 @@
 """
-Regresión de packages/construdata/sgc_amenaza_sismica.py — paginación.
+Regresión de packages/structai/sgc_amenaza_sismica.py — paginación.
 
 Hallazgo real (2026-09-03, mismo audit que encontró el bug gemelo en
 pais_zonificacion.py para Perú): `_cargar_desde_supabase()` usaba
@@ -18,10 +18,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
 
-PACKAGES_DIR = API_DIR.parents[1] / "packages" / "construdata"
+PACKAGES_DIR = API_DIR.parents[1] / "packages" / "structai"
 sys.path.insert(0, str(PACKAGES_DIR))
 
 from dotenv import load_dotenv
@@ -31,6 +33,7 @@ load_dotenv(API_DIR / ".env")
 import sgc_amenaza_sismica as sgc  # noqa: E402
 
 
+@pytest.mark.servicio
 def test_carga_mas_de_1000_municipios() -> None:
     """La tabla real tiene 1.121 municipios -- si el cache se queda en
     <=1000, `.select('*').execute()` volvió a truncarse en silencio
@@ -43,6 +46,7 @@ def test_carga_mas_de_1000_municipios() -> None:
     )
 
 
+@pytest.mark.servicio
 def test_bogota_sin_sufijo_dc_resuelve() -> None:
     """Bug real encontrado 2026-09-30 investigando la integración de
     microzonificación local (issue #76): el nombre oficial del SGC es

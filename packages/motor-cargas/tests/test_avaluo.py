@@ -121,6 +121,20 @@ def test_cubierta():
     assert v.carga_viva_cubierta_kn_m2 == 5.0 and len(v.coeficientes_reduccion_pisos) == 6
 
 
+def test_nota_1_tambien_en_jardin_o_reuniones():
+    """#796: los 5,0 kN/m² de la tabla son un piso; manda la mayor viva usada en el resto (12,0 en almacenamiento pesado)."""
+    jardin = "jardin_o_reuniones"
+    assert carga_viva_cubierta(jardin, ["almacenamiento.pesado"]) == 12.0
+    assert carga_viva_cubierta(jardin, ["oficinas.oficinas"]) == 5.0
+    assert carga_viva_cubierta(jardin, ["oficinas.oficinas"], cargas_usadas=(7.5,)) == 7.5     # carga adoptada, no la mínima
+    assert carga_viva_cubierta(jardin, ["oficinas.oficinas", "almacenamiento.pesado"]) == 12.0
+    for liviana, w in (("inclinada_mas_15_grados_liviana", 0.35), ("inclinada_hasta_15_grados_liviana", 0.50)):
+        assert carga_viva_cubierta(liviana, ["almacenamiento.pesado"]) == w                    # excepción física de su fila
+    v = _v({**CASO_A, "carga_viva_esperada_kn_m2": 9.0,
+            "cubierta": dict(tipo=jardin, usos_resto_edificacion=["oficinas.oficinas"])})
+    assert v.carga_viva_cubierta_kn_m2 == 9.0
+
+
 def test_gobierna_1_4d_con_carga_muerta_alta():
     v = _v(dict(losa=dict(tipo="declarada", peso_kn_m2=15, fuente="caso de prueba"),
                 uso="residencial.cuartos_privados_y_corredores"))
@@ -196,3 +210,33 @@ def test_catalogo_cubre_todas_las_tablas():
     assert set(T.MUROS_POR_ESPESOR) <= set(c.elementos_verticales)
     assert c.cubiertas["azotea_o_terraza"].valor is None
     assert len(c.usos_carga_viva) == 32 and len(c.minimos_alternativos) == 13
+
+
+def test_l2c04_azotea_toma_la_carga_viva_usada_no_solo_el_minimo():
+    # L2c-04 (#559), Tabla B.4.2.1-2 Nota 1 (pág. 235): la azotea no baja del máximo de las cargas vivas USADAS.
+    # Oficina con carga esperada de 4 kN/m² (mínimo de tabla 2) → la azotea es 4, no 2.
+    v = _v({**CASO_A, "uso": "oficinas.oficinas", "carga_viva_esperada_kn_m2": 4.0,
+            "cubierta": dict(tipo="azotea_o_terraza", usos_resto_edificacion=["oficinas.oficinas"])})
+    assert v.carga_viva_kn_m2 == 4.0 and v.carga_viva_cubierta_kn_m2 == 4.0
+
+
+def test_l2c09_cubierta_liviana_exige_material_y_declaracion():
+    from pydantic import ValidationError
+    base = {**CASO_A, "cubierta": dict(tipo="inclinada_mas_15_grados_liviana", usos_resto_edificacion=["oficinas.oficinas"])}
+    with pytest.raises(ValidationError, match="imposibilidad"):
+        SolicitudAvaluo(**base)
+    with pytest.raises(ValidationError, match="imposibilidad"):
+        SolicitudAvaluo(**{**base, "cubierta": {**base["cubierta"], "estructura": "otra", "imposibilidad_fisica_declarada": True}})
+    ok = {**base, "cubierta": {**base["cubierta"], "estructura": "madera", "imposibilidad_fisica_declarada": True}}
+    assert _v(ok).carga_viva_cubierta_kn_m2 == 0.35
+
+
+def test_aligerada_fuera_de_c_8_13_avisa_sin_cambiar_el_peso():
+    base = dict(tipo="aligerada", direcciones=1, loseta_superior_mm=50, alto_nervio_mm=250, ancho_nervio_mm=120, separacion_nervios_mm=600,
+                aligerante_kn_m2=0, fuente_aligerante="casetón recuperable")
+    avisos = lambda **c: [a for a in avaluo(SolicitudAvaluo(losa={**base, **c}, uso="oficinas.oficinas")).advertencias if "geometría" in a]  # noqa: E731
+    assert avisos() == []
+    for cambio, art in (({"ancho_nervio_mm": 80}, "C.8.13.2"), ({"alto_nervio_mm": 650}, "C.8.13.2"), ({"separacion_nervios_mm": 800}, "C.8.13.3"),
+                        ({"loseta_superior_mm": 40}, "C.21.11.6"), ({"direcciones": 2, "separacion_nervios_mm": 900}, "C.8.13.6.1")):
+        a = avisos(**cambio)
+        assert len(a) == 1 and art in a[0], (cambio, a)

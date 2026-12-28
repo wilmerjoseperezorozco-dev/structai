@@ -16,6 +16,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest
+from src.viga import DIAMETRO_MM
 from pydantic import ValidationError
 
 from src import schemas_salida as sal
@@ -133,6 +134,9 @@ def test_propiedades_300_secciones():
         ptr = -0.9 * 420 * sec.ast / 1e3
         pu = rnd.uniform(0.98 * ptr, 0.98 * pmax)
         psi = rnd.uniform(-math.pi, math.pi)
+        sep = min((s.b_mm - 2 * sec.d_borde) / (s.barras_cara_b - 1), (s.h_mm - 2 * sec.d_borde) / (s.barras_cara_h - 1))
+        if sep < DIAMETRO_MM[s.barra]:      # barras superpuestas: geometría imposible, el motor la rechaza (#559 B-02)
+            continue
         theta, c, mx, my, eps_t, phi, phi_pn = capacidad_en_direccion(sec, pu, psi)
         assert abs(phi_pn - pu) <= 1e-3 * sec.po
         dif = (math.atan2(mx, my) - psi + math.pi) % (2 * math.pi) - math.pi
@@ -184,3 +188,23 @@ def test_salida_tipada_rechaza_claves_no_declaradas():
     d["valor"]["combinaciones"][0]["campo_nuevo"] = 1
     with pytest.raises(ValidationError):
         sal.ResultadoColumnaBiaxial.model_validate(d)
+
+
+# ── #718: separación libre por debajo de C.7.6.3 no cumple ──────────────────────────────────────────────────────
+def _caso_718(**kw):
+    base = dict(b_mm=800, h_mm=200, barras_cara_b=15, barras_cara_h=2, barra="5", estribo="3", recubrimiento_mm=40,
+                fc_mpa=28, fy_mpa=420, combinaciones=[CombinacionBiaxial(pu_kn=1000, mux_kn_m=0, muy_kn_m=0)])
+    base.update(kw)
+    return columna_biaxial(SolicitudColumnaBiaxial(**base))
+
+
+def test_separacion_insuficiente_no_cumple_718():
+    r = _caso_718()
+    assert r.valor.separacion_libre_mm < 40 and r.valor.separacion_cumple is False
+    assert r.valor.cumple is False and r.en_borde_dominio is True
+    assert any("C.7.6.3" in a and "NO cumple" in a for a in r.advertencias)
+
+
+def test_separacion_suficiente_cumple_718():
+    r = _caso_718(barras_cara_b=8)
+    assert r.valor.separacion_libre_mm >= 40 and r.valor.separacion_cumple is True

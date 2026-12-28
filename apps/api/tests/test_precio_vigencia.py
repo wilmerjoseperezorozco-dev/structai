@@ -12,7 +12,7 @@ from pathlib import Path
 
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
-PACKAGES_DIR = API_DIR.parents[1] / "packages" / "construdata"
+PACKAGES_DIR = API_DIR.parents[1] / "packages" / "structai"
 sys.path.insert(0, str(PACKAGES_DIR))
 
 import pytest
@@ -38,7 +38,7 @@ def test_otros_insumos_y_otras_unidades_no_se_tocan() -> None:
     assert pv.advertencia_plausibilidad("A.C.P.M.", "m3", 100.0) is None
 
 
-@pytest.mark.parametrize("tipo", ["catalogo_construdata", "contrato_real_triple_a_acometidas", None, ""])
+@pytest.mark.parametrize("tipo", ["catalogo_structai", "contrato_real_triple_a_acometidas", None, ""])
 def test_fecha_de_archivos_cargados_es_fecha_de_carga(tipo) -> None:
     txt = pv.etiqueta_fecha(tipo, "2026-08-08")
     assert "cargado en StructAI" in txt and "NO esta registrada" in txt
@@ -57,6 +57,7 @@ def test_precio_cero_no_es_precio() -> None:
     assert pv.precio_utilizable(None, 120000.0)   # solo mano de obra si es un dato
 
 
+@pytest.mark.servicio
 def test_contexto_real_acpm_barranquilla_advierte_y_sin_filas_en_cero() -> None:
     import rag_multi_norma as rm
 
