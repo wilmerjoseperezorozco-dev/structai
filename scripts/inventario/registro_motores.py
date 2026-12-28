@@ -181,6 +181,8 @@ def validar_atestaciones(motores: List[dict], atest: Dict[str, dict]) -> List[st
                 continue
             if e.get("valor") not in (True, False):
                 problemas.append(f"{mid}.{c}: «valor» debe ser true o false")
+            elif e.get("estado") not in (None, "pendiente") or (e.get("estado") and e["valor"] is True):
+                problemas.append(f"{mid}.{c}: «estado» solo admite «pendiente», y con «valor» false")
             elif e["valor"] is True and not e.get("evidencia"):
                 problemas.append(f"{mid}.{c}: un «sí» exige evidencia (archivo, commit o issue)")
         c4 = a.get("condicion_4")
@@ -191,7 +193,9 @@ def validar_atestaciones(motores: List[dict], atest: Dict[str, dict]) -> List[st
 
 def _celda(a: Optional[dict], c: str) -> str:
     e = (a or {}).get(c)
-    return "?" if e is None else ("sí" if e["valor"] else "no")
+    if e is None:
+        return "?"
+    return "sí" if e["valor"] else ("pendiente" if e.get("estado") == "pendiente" else "no")
 
 
 def renderizar(motores: List[dict], atest: Dict[str, dict]) -> str:
@@ -229,7 +233,7 @@ def renderizar(motores: List[dict], atest: Dict[str, dict]) -> str:
         "decorar la función del endpoint y el 422 debe lanzarse en ella o en una función del mismo router que llama; comentarios y "
         "docstrings no cuentan, y la validación automática del esquema tampoco. No se ejecuta la ruta. Las condiciones 1, 2 y 4 no se pueden "
         "deducir: se atestiguan con evidencia en [registro_motores.json](registro_motores.json). «?» significa sin atestar, "
-        "**no** que cumpla; «no» significa que se comprobó que no cumple.",
+        "**no** que cumpla; «no» significa que se comprobó que no cumple; «pendiente», que falta comprobarlo en la versión vigente (#1180).",
         "",
         # #1092: el total sale del inventario; UMBRAL_DAG es el mínimo para conectar el DAG, no el universo auditado
         f"**Estado: {len(completos)} de {len(motores)} motores inventariados cumplen las cuatro condiciones.** "

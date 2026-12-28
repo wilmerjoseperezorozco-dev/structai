@@ -28,7 +28,7 @@
       "trl": {
         "valor": 4,
         "evidencia": "Validado en laboratorio contra Hardy-Cross, soluciones cerradas, scipy y casos de EPANET (Net1, todinitest); golpe de ariete contra Joukowsky; dos revisiones adversarias corregidas.",
-        "limite": "Es validación frente a otro solver y casos analíticos, no contra datos medidos; sin desplegar en producción."
+        "limite": "Es validación frente a otro solver y casos analíticos, no contra datos medidos; desplegado en AWS Lambda, pero falta la llamada real contra la versión vigente (condición 4 pendiente, #664)."
       }
     },
     {

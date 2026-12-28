@@ -41,6 +41,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 import _datos_caribe as dc  # noqa: E402
+from _rugosidad import rugosidad  # noqa: E402
 
 SIMMA = "https://services1.arcgis.com/Og2nrTKe5bptW02d/arcgis/rest/services/Inventario_de_movimientos_en_masa/FeatureServer/0/query"
 RAZON_FONDO = 5
@@ -78,13 +79,7 @@ def variables_dem(path: Path):
     gy, gx = np.gradient(z, py, px)
     pend = np.degrees(np.arctan(np.hypot(gx, gy)))
     lap = (np.roll(z, 1, 0) + np.roll(z, -1, 0) + np.roll(z, 1, 1) + np.roll(z, -1, 1) - 4 * z) / (px * py)
-    # rugosidad: desviacion estandar de la pendiente en 5x5 (calculada por bloques deslizantes simples)
-    p2, p = np.nan_to_num(pend) ** 2, np.nan_to_num(pend)
-    k = 5
-    s1 = sum(np.roll(np.roll(p, i, 0), j, 1) for i in range(-2, 3) for j in range(-2, 3)) / k ** 2
-    s2 = sum(np.roll(np.roll(p2, i, 0), j, 1) for i in range(-2, 3) for j in range(-2, 3)) / k ** 2
-    rug = np.sqrt(np.maximum(s2 - s1 ** 2, 0))
-    return z, pend, rug, lap, tr
+    return z, pend, rugosidad(pend), lap, tr       # DE de la pendiente en 5x5, sin contar celdas sin dato (#836)
 
 
 def main() -> None:
@@ -102,12 +97,16 @@ def main() -> None:
         pp = prep(poly)
         z, pend, rug, lap, tr = variables_dem(tif)
         H, W = z.shape
+        excluidos = [0]
 
         def muestrear(x, y):
             c, r = ~tr * (x, y)
             r, c = int(r), int(c)
             if 1 <= r < H - 1 and 1 <= c < W - 1 and not np.isnan(z[r, c]) and not np.isnan(pend[r, c]):
-                return [pend[r, c], z[r, c], rug[r, c], lap[r, c]]
+                v = [pend[r, c], z[r, c], rug[r, c], lap[r, c]]
+                if all(np.isfinite(v)):
+                    return v
+                excluidos[0] += 1                 # vecindad con demasiadas celdas sin dato (costa o hueco del DEM)
             return None
 
         pres = [muestrear(x, y) for x, y, _ in pts if pp.contains(Point(x, y))]
@@ -121,7 +120,7 @@ def main() -> None:
                 if v is not None:
                     fondo.append(v)
         resumen[d] = (nombre, len(pres))
-        print(f"  {d} {nombre}: {len(pres)} presencias, {len(fondo)} fondo")
+        print(f"  {d} {nombre}: {len(pres)} presencias, {len(fondo)} fondo; {excluidos[0]} muestras excluidas por vecindad sin dato")
         filas += [(d, 1, v) for v in pres] + [(d, 0, v) for v in fondo]
 
     dep = np.array([f[0] for f in filas])

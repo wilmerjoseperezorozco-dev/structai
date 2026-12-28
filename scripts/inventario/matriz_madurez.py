@@ -48,6 +48,17 @@ def _cobertura(paquetes: List[str], medida: dict, alcance: str = "") -> str:
     return texto + (f" ({alcance})" if alcance else "")
 
 
+def _operacion(c4: Optional[dict]) -> str:
+    """Estar desplegado y tener una llamada real comprobada son hechos distintos (#1180)."""
+    if c4 is None:
+        return "?"
+    if c4["valor"]:
+        return "en producción verificado"
+    if c4.get("desplegado"):
+        return "desplegado, sin verificar con llamada real"
+    return "despliegue sin comprobar" if c4.get("estado") == "pendiente" else "no desplegado"
+
+
 def filas(motores: List[dict], atest_reg: Dict[str, dict], datos: dict, deps: List[Dict[str, str]], medida: dict) -> List[Dict[str, str]]:
     por_id = {m["id"]: m for m in motores}
     resultado = []
@@ -60,8 +71,7 @@ def filas(motores: List[dict], atest_reg: Dict[str, dict], datos: dict, deps: Li
         en_ci = all(p in EN_MATRIZ for p in paquetes) if paquetes else False
         if m:
             ids_atestados.add(m["id"])
-            c4 = (atest_reg.get(m["id"], {}).get("condicion_4") or {}).get("valor")
-            operacion = "en producción verificado" if c4 is True else ("no desplegado" if c4 is False else "?")
+            operacion = _operacion(atest_reg.get(m["id"], {}).get("condicion_4"))
             calidad = f"{pruebas} pruebas · CI {'sí' if en_ci else 'no'} · contrato/422/límite {'sí' if m['condicion_3'] else 'no'}"
         else:
             op = s.get("operacion")
@@ -112,7 +122,8 @@ def renderizar() -> str:
         f"- **Cobertura de líneas**: medida con `pytest-cov` el {medida['medido_el']} ([cobertura_medida.json](cobertura_medida.json), "
         "`scripts/inventario/cobertura.py`; CI la mide y la muestra en el resumen de cada corrida, sin umbral). Dice qué líneas ejecutan las "
         "pruebas, **no** si el cálculo es correcto: la corrección sale de la referencia independiente (condición 1 del registro).",
-        "- **Operación**: «en producción verificado» exige la versión desplegada (digest en Lambda) y la llamada real registradas (ver [REGISTRO_MOTORES.md](REGISTRO_MOTORES.md)).",
+        "- **Operación**: «en producción verificado» exige la versión desplegada (digest en Lambda) y la llamada real registradas (ver [REGISTRO_MOTORES.md](REGISTRO_MOTORES.md)). «Desplegado, sin verificar» "
+        "dice que la versión vigente sirve sus rutas, no que su cálculo se haya comprobado allí.",
         "- **Licencias**: la peor clasificación entre las dependencias directas del subsistema ([LICENCIAS_DEPENDENCIAS.md](LICENCIAS_DEPENDENCIAS.md)).",
         "",
         *tabla,
