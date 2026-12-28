@@ -15,6 +15,7 @@ Fuentes:
 ══════════════════════════════════════════════════════════════
 """
 from .models import MaterialItem, ManoObraItem, EquipoItem, UnidadMedida, CategoriaObrero, AIU
+from .aligerante import Aligerante, Icopor, cobro, volumen_concreto_m3_m2
 from .engine import MotorAPU
 
 engine = MotorAPU(aiu=AIU(administracion=0.10, imprevistos=0.05, utilidad=0.08))
@@ -244,15 +245,25 @@ def apu_zapata_120x120x45():
         norma_ref="NSR-10 C.15 — Cimentaciones superficiales | Catálogo de precios StructAI B/QUILLA (base 2018 ×1.82)"
     )
 
-def apu_placa_aligerada():
-    """Placa aligerada casetón icopor recuperable — entrepiso (m²)
-    ref. 2018 B/QUILLA $142,102/m² × 1.82 = $258,626/m²"""
+ESPESOR_PLACA_ALIG_M, VOLUMEN_CASETON_ALIG_M3_M2 = 0.60, 0.40   # 0,20 m³ de concreto + 0,40 m³ de casetón por m²
+
+
+def apu_placa_aligerada(espesor_m: float = ESPESOR_PLACA_ALIG_M, volumen_caseton_m3_m2: float = VOLUMEN_CASETON_ALIG_M3_M2,
+                        calidad_concreto: str = "3000", aligerante: Aligerante = Icopor()):
+    """Placa aligerada — entrepiso (m²). ref. 2018 B/QUILLA $142,102/m² × 1.82 = $258,626/m²
+
+    El concreto sale de la geometría y el casetón se cobra según cómo se consigue (aligerante.py, #528). Acero, madera y mano de obra
+    son los del catálogo para la placa de 60 cm: no cambian con el espesor."""
+    if f"CTO_{calidad_concreto}" not in P:
+        raise ValueError(f"calidad_concreto '{calidad_concreto}' no reconocida")
+    mat_caseton, eq_caseton = cobro(aligerante, volumen_caseton_m3_m2)
     materiales = [
-        MaterialItem("CTO",   "Concreto CTE. Grava Común 3000 PSI", UnidadMedida.M3, 0.20, P["CTO_3000"], desperdicio=0.03),
+        MaterialItem("CTO",   f"Concreto CTE. Grava Común {calidad_concreto} PSI", UnidadMedida.M3,
+                     volumen_concreto_m3_m2(espesor_m, volumen_caseton_m3_m2), P[f"CTO_{calidad_concreto}"], desperdicio=0.03),
         MaterialItem("ACE",   "Acero figurado 60000 PSI",            UnidadMedida.KG, 1.0,  P["ACE_FIG_KG"], desperdicio=0.03),
         MaterialItem("ALM",   "Alambre negro #18 recocido",          UnidadMedida.KG, 0.50, P["ALM_18_KG"], desperdicio=0.05),
         MaterialItem("BARR",  "Barra corrugada G-60 3/8\"×6m",       UnidadMedida.UN, 3.36, P["BARR_38_6M"], desperdicio=0.02),
-        MaterialItem("CASET", "Casetón icopor recuperable",           UnidadMedida.M3, 0.40, 111_300, desperdicio=0.05),
+        *mat_caseton,
         MaterialItem("DESENC","Desencofrante emulsionado 16 kg",      UnidadMedida.UN, 0.03, P["DESENC_LT"]),
         MaterialItem("D14",   "Distanciador CP-30 clip pinza 1/4\"", UnidadMedida.UN, 4.0,  P["DIST_14"]),
         MaterialItem("DURN",  "Durmiente 4×4cm×2.9m",                UnidadMedida.UN, 3.50, P["DURMIENTE_4CM"], desperdicio=0.10),
@@ -269,10 +280,11 @@ def apu_placa_aligerada():
     equipo = [
         EquipoItem("VIB",  "Vibrador concreto a gasolina", UnidadMedida.DIA, 0.08, 1.0,  P["VIB_DIA"]),
         EquipoItem("PAR",  "Paral metálico hasta 3.30m",   UnidadMedida.UN,  0.5,  1.0,  P["PARAL_3M"]),
+        *eq_caseton,
     ]
     return engine.calcular_apu(
         actividad_id="C.PLA.ALIG",
-        descripcion="Placa aligerada casetón icopor recuperable — entrepiso",
+        descripcion=f"Placa aligerada de {espesor_m * 100:.0f} cm — {(mat_caseton or eq_caseton)[0].descripcion.lower()}",
         unidad=UnidadMedida.M2,
         materiales=materiales, mano_obra=mano_obra, equipo=equipo,
         capitulo="C — Concreto Estructural (Placas)",

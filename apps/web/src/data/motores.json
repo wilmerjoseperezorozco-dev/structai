@@ -70,10 +70,10 @@
     "Catálogo de precios StructAI 2026 (Barranquilla)"
    ],
    "estado": "con endpoint",
-   "endpoints": 5,
-   "endpoints_con_salida_declarada": 3,
+   "endpoints": 6,
+   "endpoints_con_salida_declarada": 4,
    "contrato_uniforme": true,
-   "pruebas": 92,
+   "pruebas": 99,
    "despliegue_verificado": false,
    "limites": [
     "Los precios son del catálogo de Barranquilla; otras ciudades requieren ajuste.",
@@ -631,7 +631,7 @@
    "endpoints": 7,
    "endpoints_con_salida_declarada": 4,
    "contrato_uniforme": true,
-   "pruebas": 342,
+   "pruebas": 348,
    "despliegue_verificado": false,
    "limites": []
   },

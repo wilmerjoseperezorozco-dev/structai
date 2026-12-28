@@ -366,6 +366,11 @@
    }
   },
   "/orquestador/portico-por-pisos": {
+   "max_columnas_distintas": {
+    "nombre": "Secciones de columna distintas",
+    "tipo": "supone",
+    "texto": "la práctica de obra: una sola sección de columna hasta 5 pisos y, con más pisos, un cambio cada 3"
+   },
    "deposito_o_bodega": {
     "nombre": "Uso como depósito o bodega",
     "tipo": "supone",
@@ -373,6 +378,11 @@
    }
   },
   "/orquestador/portico-punta-a-punta": {
+   "max_columnas_distintas": {
+    "nombre": "Secciones de columna distintas",
+    "tipo": "supone",
+    "texto": "la práctica de obra: una sola sección de columna hasta 5 pisos y, con más pisos, un cambio cada 3"
+   },
    "deposito_o_bodega": {
     "nombre": "Uso como depósito o bodega",
     "tipo": "supone",
