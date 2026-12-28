@@ -23,11 +23,11 @@ AÑO_PROHIBICION_ASBESTO = 2021  # Ley 1968 de 2019: prohibición desde el 1 de 
 
 
 class CoeficienteTipologia(BaseModel):
-    """Generación y composición de escombro por m² construido para una tipología."""
+    """Generación y composición de escombro por m² construido para una tipología, sin contar el fibrocemento (va aparte)."""
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     tipologia: str = Field(..., **_TEXTO)
-    t_por_m2: MagnitudFinita = Field(..., gt=0, le=5, description="Toneladas de escombro por m² construido demolido.")
+    t_por_m2: MagnitudFinita = Field(..., gt=0, le=5, description="Toneladas de escombro por m² construido demolido, sin el fibrocemento.")
     m3_por_m2: MagnitudFinita = Field(..., gt=0, le=5, description="Volumen de escombro por m² construido (solo informativo).")
     fraccion_petreo: MagnitudFinita = Field(..., ge=0, le=1, description="Concreto y mampostería: lo único que puede ir a trituración.")
     fraccion_acero: MagnitudFinita = Field(..., ge=0, le=1)
@@ -49,7 +49,8 @@ class Edificacion(BaseModel):
     tipologia: str = Field(..., **_TEXTO)
     area_m2: MagnitudFinita = Field(..., gt=0, le=1e6, description="Área construida que se demuele.")
     anio_construccion: Optional[EnteroEstricto] = Field(None, ge=1800, le=2100, description="Sin dato, se trata como sospechosa de asbesto.")
-    fibrocemento_m2: MagnitudFinita = Field(0.0, ge=0, le=1e6, description="Área de fibrocemento inventariada (cubiertas, tanques, ductos).")
+    fibrocemento_m2: MagnitudFinita = Field(0.0, ge=0, le=1e6, description="Área de fibrocemento inventariada (cubiertas, tanques, ductos). "
+                                        "Es adicional a los coeficientes: no la incluya también en ellos.")
     x_km: MagnitudFinita = Field(..., **_COORD)
     y_km: MagnitudFinita = Field(..., **_COORD)
 
@@ -138,7 +139,9 @@ class Estrategia(BaseModel):
     factible: bool
     costo_total: Optional[float] = None
     desglose: dict[str, float] = Field(default_factory=dict)
-    aprovechamiento: Optional[float] = Field(None, description="Fracción en peso de RCD aprovechado (agregado + acero).")
+    aprovechamiento: Optional[float] = Field(None, description="Fracción en peso de RCD aprovechado (agregado + acero) sobre todo "
+                                             "el RCD generado, asbesto incluido. Con ella se mide la meta.")
+    aprovechamiento_sin_asbesto: Optional[float] = Field(None, description="La misma fracción sin el asbesto en el divisor; informativa.")
     cumple_meta: Optional[bool] = None
     plantas_abiertas: list[str] = Field(default_factory=list)
     flujos: list[dict[str, Any]] = Field(default_factory=list)
@@ -146,7 +149,9 @@ class Estrategia(BaseModel):
 
 class EscombrosResponse(BaseModel):
     edificaciones: list[EdificacionSalida]
-    toneladas_totales: float
+    toneladas_totales: float = Field(..., description="Escombro sin asbesto.")
+    toneladas_asbesto: float = Field(..., description="Fibrocemento sospechoso, a celda de seguridad.")
+    toneladas_rcd: float = Field(..., description="Todo el RCD generado: toneladas_totales + toneladas_asbesto.")
     convencional: Estrategia
     mina_urbana: Estrategia
     ahorro_mina_urbana: Optional[float]

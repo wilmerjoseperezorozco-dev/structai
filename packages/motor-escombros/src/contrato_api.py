@@ -24,7 +24,8 @@ _SUPUESTOS = [
     "distancias en línea recta sobre coordenadas locales (km) multiplicadas por factor_ruta",
     "convencional: todo el escombro mezclado a escombrera, el acero no se vende; mina urbana: demolición selectiva, acero a chatarra y pétreo a planta o escombrera",
     "el fibrocemento de edificaciones anteriores a 2021 (o sin año) se trata como asbesto: va a celda de seguridad y nunca a una planta",
-    "aprovechamiento = (agregado producido + acero vendido) / escombro total, en peso, sin contar el asbesto",
+    "aprovechamiento = (agregado producido + acero vendido) / total de RCD generado, en peso y con el asbesto en el divisor: la Res. 0472 (art. 2) cuenta los contaminados con peligrosos como RCD no aprovechables y la meta (art. 19) solo descuenta la excavación",
+    "el fibrocemento inventariado es adicional a los coeficientes; en edificaciones desde 2021 va con el resto a escombrera",
     "el transporte del acero y del asbesto no se modela por separado (va en sus precios declarados)",
 ]
 
@@ -50,12 +51,15 @@ def resultados_con_contrato(masas: list[Masa], conv: ResultadoEstrategia, mina: 
         adv.append("La estrategia convencional no es factible: las escombreras no tienen capacidad para todo el escombro.")
     if not mina.factible:
         adv.append("La mina urbana no es factible con estas capacidades" + (" y la meta exigida." if meta is not None else "."))
+    if meta is not None and mina.factible and not mina.cumple_meta and mina.aprovechamiento_sin_asbesto + 1e-9 >= meta:
+        adv.append(f"El veredicto de la meta depende del asbesto: sin contarlo el aprovechamiento sería del "
+                   f"{mina.aprovechamiento_sin_asbesto:.1%}. Consulte a la autoridad ambiental cómo se cuenta.")
     if meta is not None and mina.factible and not mina.cumple_meta:
-        adv.append(f"La mina urbana aprovecha el {mina.aprovechamiento:.0%}, por debajo de la meta del {meta:.0%}.")
+        adv.append(f"La mina urbana aprovecha el {mina.aprovechamiento:.1%}, por debajo de la meta del {meta:.1%}.")
 
     def _est(e: ResultadoEstrategia) -> dict:
         return {"factible": e.factible, "costo_total_cop": e.costo_total, "desglose_cop": e.desglose,
-                "aprovechamiento": e.aprovechamiento, "cumple_meta": e.cumple_meta, "plantas_abiertas": e.plantas_abiertas}
+                "aprovechamiento": e.aprovechamiento, "aprovechamiento_sin_asbesto": e.aprovechamiento_sin_asbesto, "cumple_meta": e.cumple_meta, "plantas_abiertas": e.plantas_abiertas}
 
     return {
         "comparacion": ResultadoMotor(
@@ -70,6 +74,6 @@ def resultados_con_contrato(masas: list[Masa], conv: ResultadoEstrategia, mina: 
                     "acero_t": m.acero_t, "resto_t": m.resto_t, "asbesto_t": m.asbesto_t, "sospecha_asbesto": m.sospecha_asbesto}
                    for m in masas],
             unidad_si="toneladas (t); metros cúbicos (m³)",
-            ecuacion="M = t_por_m2·área;  pétreo, acero y resto = M·fracción;  asbesto = fibrocemento_m2·kg_m2/1000 si año < 2021",
+            ecuacion="M = t_por_m2·área;  pétreo, acero y resto = M·fracción;  fibrocemento = m2·kg_m2/1000: asbesto si año < 2021 o sin año, si no resto",
             referencia_normativa=_REF, supuestos=[*_SUPUESTOS, *fuentes], en_borde_dominio=False, advertencias=adv),
     }

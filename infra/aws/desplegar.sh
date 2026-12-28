@@ -152,6 +152,12 @@ if ! verificar "$URL_API"; then
 fi
 # Condición 4 de docs/REGLAS_MOTORES_DE_CALCULO.md (llamadas reales contra un cálculo a mano). Sin TOKEN_PRUEBA (JWT de
 # Supabase) el script lo dice y no afirma la condición.
-PYTHONIOENCODING=utf-8 "$PY" infra/aws/llamadas_reales.py "$URL_API" || echo "  ! Una llamada real no coincide con el cálculo a mano: revisar antes de atestar la condición 4."
-echo "OK Desplegado $SHA ($DIGEST)."
+# #1060: un cálculo que no coincide deja el despliegue en rojo. No se revierte solo: lo decide una persona con el comando de abajo.
+REAL=0; PYTHONIOENCODING=utf-8 "$PY" infra/aws/llamadas_reales.py "$URL_API" || REAL=$?
+case "$REAL" in
+  0) echo "OK Desplegado $SHA ($DIGEST); llamadas reales correctas.";;
+  3) echo "OK Desplegado $SHA ($DIGEST), SIN VERIFICAR los cálculos en producción (condición 4).";;
+  *) echo "X $SHA ($DIGEST) quedó en producción, pero una llamada real falló o no coincide con el cálculo a mano.";;
+esac
 echo "Para revertir: \"$AWS\" lambda update-function-code --region $REGION --function-name $FUNCION --image-uri $ANTERIOR"
+case "$REAL" in 0|3) ;; *) exit 1;; esac

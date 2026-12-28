@@ -15,7 +15,7 @@ __all__ = ["AVISO_ESCOMBROS", "CoeficienteTipologia", "Costos", "Edificacion", "
 
 def _estrategia(e) -> dict:
     return {"nombre": e.nombre, "factible": e.factible, "costo_total": e.costo_total, "desglose": e.desglose,
-            "aprovechamiento": e.aprovechamiento, "cumple_meta": e.cumple_meta, "plantas_abiertas": e.plantas_abiertas,
+            "aprovechamiento": e.aprovechamiento, "aprovechamiento_sin_asbesto": e.aprovechamiento_sin_asbesto, "cumple_meta": e.cumple_meta, "plantas_abiertas": e.plantas_abiertas,
             "flujos": e.flujos}
 
 
@@ -24,12 +24,13 @@ def calcular_escombros(req: EscombrosRequest) -> dict:
     conv = resolver_estrategia(req, masas, mina=False)
     mina = resolver_estrategia(req, masas, mina=True)
     sens = sensibilidad(req)
+    comunes, asbesto = sum(m.petreo_t + m.acero_t + m.resto_t for m in masas), sum(m.asbesto_t for m in masas)
     ahorro = conv.costo_total - mina.costo_total if conv.factible and mina.factible else None
     return {
         "edificaciones": [{"id": m.id, "zona": m.zona, "toneladas": m.toneladas, "volumen_m3": m.volumen_m3, "petreo_t": m.petreo_t,
                            "acero_t": m.acero_t, "resto_t": m.resto_t, "asbesto_t": m.asbesto_t, "sospecha_asbesto": m.sospecha_asbesto}
                           for m in masas],
-        "toneladas_totales": sum(m.petreo_t + m.acero_t + m.resto_t for m in masas),
+        "toneladas_totales": comunes, "toneladas_asbesto": asbesto, "toneladas_rcd": comunes + asbesto,
         "convencional": _estrategia(conv),
         "mina_urbana": _estrategia(mina),
         "ahorro_mina_urbana": ahorro,

@@ -6740,7 +6740,7 @@
    },
    "CoeficienteTipologia": {
     "additionalProperties": false,
-    "description": "Generación y composición de escombro por m² construido para una tipología.",
+    "description": "Generación y composición de escombro por m² construido para una tipología, sin contar el fibrocemento (va aparte).",
     "properties": {
      "fraccion_acero": {
       "maximum": 1.0,
@@ -6777,7 +6777,7 @@
       "type": "number"
      },
      "t_por_m2": {
-      "description": "Toneladas de escombro por m² construido demolido.",
+      "description": "Toneladas de escombro por m² construido demolido, sin el fibrocemento.",
       "exclusiveMinimum": 0.0,
       "maximum": 5.0,
       "title": "T Por M2",
@@ -11044,7 +11044,7 @@
      },
      "fibrocemento_m2": {
       "default": 0.0,
-      "description": "Área de fibrocemento inventariada (cubiertas, tanques, ductos).",
+      "description": "Área de fibrocemento inventariada (cubiertas, tanques, ductos). Es adicional a los coeficientes: no la incluya también en ellos.",
       "maximum": 1000000.0,
       "minimum": 0.0,
       "title": "Fibrocemento M2",
@@ -12554,7 +12554,18 @@
       "title": "Sensibilidad",
       "type": "object"
      },
+     "toneladas_asbesto": {
+      "description": "Fibrocemento sospechoso, a celda de seguridad.",
+      "title": "Toneladas Asbesto",
+      "type": "number"
+     },
+     "toneladas_rcd": {
+      "description": "Todo el RCD generado: toneladas_totales + toneladas_asbesto.",
+      "title": "Toneladas Rcd",
+      "type": "number"
+     },
      "toneladas_totales": {
+      "description": "Escombro sin asbesto.",
       "title": "Toneladas Totales",
       "type": "number"
      }
@@ -12562,6 +12573,8 @@
     "required": [
      "edificaciones",
      "toneladas_totales",
+     "toneladas_asbesto",
+     "toneladas_rcd",
      "convencional",
      "mina_urbana",
      "ahorro_mina_urbana",
@@ -13547,8 +13560,20 @@
         "type": "null"
        }
       ],
-      "description": "Fracción en peso de RCD aprovechado (agregado + acero).",
+      "description": "Fracción en peso de RCD aprovechado (agregado + acero) sobre todo el RCD generado, asbesto incluido. Con ella se mide la meta.",
       "title": "Aprovechamiento"
+     },
+     "aprovechamiento_sin_asbesto": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "La misma fracción sin el asbesto en el divisor; informativa.",
+      "title": "Aprovechamiento Sin Asbesto"
      },
      "costo_total": {
       "anyOf": [
@@ -52565,6 +52590,20 @@
     "additionalProperties": false,
     "description": "Métricas del lote ya calculadas por /sitio. El motor nunca recibe coordenadas.",
     "properties": {
+     "departamento": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Departamento del lote (lo da /sitio). Sin él, o fuera de donde se validó, la regla de relieve no emite alarma",
+      "title": "Departamento"
+     },
      "eventos_remocion_5km": {
       "anyOf": [
        {
@@ -64696,11 +64735,15 @@
     "operationId": "admin_feedback_admin_feedback_get",
     "parameters": [
      {
+      "description": "Preguntas por página",
       "in": "query",
       "name": "limite",
       "required": false,
       "schema": {
        "default": 50,
+       "description": "Preguntas por página",
+       "maximum": 500,
+       "minimum": 1,
        "title": "Limite",
        "type": "integer"
       }
@@ -73280,11 +73323,15 @@
     "operationId": "admin_feedback_v1_admin_feedback_get",
     "parameters": [
      {
+      "description": "Preguntas por página",
       "in": "query",
       "name": "limite",
       "required": false,
       "schema": {
        "default": 50,
+       "description": "Preguntas por página",
+       "maximum": 500,
+       "minimum": 1,
        "title": "Limite",
        "type": "integer"
       }

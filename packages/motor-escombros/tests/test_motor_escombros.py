@@ -278,3 +278,39 @@ def test_sin_estrategia_factible_no_hay_mas_barata_777():
     r = calcular_escombros(_caso(escombreras=media))                       # solo cabe el rechazo de la mina urbana
     c = r["resultados"]["comparacion"]
     assert not r["convencional"]["factible"] and c["valor"]["mas_barata"] == "mina urbana"
+
+
+# ─── Balance del asbesto (#707) ─────────────────────────────
+
+def _con_fibrocemento(anio, m2=500, **extra):
+    # 500 m² a 20 kg/m² = 10 t, aparte de las 50 t de los coeficientes.
+    return _caso(costos=dict(COSTOS, kg_fibrocemento_m2=20), edificaciones=[
+        {"id": "e1", "zona": "z", "tipologia": "mamposteria", "area_m2": 100, "anio_construccion": anio, "fibrocemento_m2": m2,
+         "x_km": 0, "y_km": 0}], **extra)
+
+
+def test_el_asbesto_pesa_en_el_total_de_rcd_707():
+    # A mano: agregado 36 + acero 1 = 37 t útiles. Sobre 60 t generadas, 0,6167; sobre las 50 t sin asbesto, 0,74.
+    r = calcular_escombros(_con_fibrocemento(1990, meta_aprovechamiento=0.7))
+    m = r["mina_urbana"]
+    assert (r["toneladas_totales"], r["toneladas_asbesto"], r["toneladas_rcd"]) == pytest.approx((50, 10, 60))
+    assert m["aprovechamiento"] == pytest.approx(37 / 60) and m["aprovechamiento_sin_asbesto"] == pytest.approx(0.74)
+    assert m["cumple_meta"] is False
+    assert any("depende del asbesto" in a for a in r["resultados"]["comparacion"]["advertencias"])
+
+
+def test_exigir_la_meta_usa_el_total_con_asbesto_707():
+    assert calcular_escombros(_con_fibrocemento(1990, meta_aprovechamiento=0.7, exigir_meta=True))["mina_urbana"]["factible"] is False
+    assert calcular_escombros(_con_fibrocemento(1990, meta_aprovechamiento=0.6, exigir_meta=True))["mina_urbana"]["cumple_meta"] is True
+
+
+@pytest.mark.parametrize("anio", [1990, None, 2023])
+def test_cada_tonelada_llega_una_vez_a_un_destino_707(anio):
+    r = calcular_escombros(_con_fibrocemento(anio))
+    assert r["toneladas_rcd"] == pytest.approx(60)
+    for nombre, vendido in (("convencional", 0.0), ("mina_urbana", 1.0)):          # 1 t de acero va a chatarra
+        fl = r[nombre]["flujos"]
+        assert sum(f["toneladas"] for f in fl if f["origen"] == "e1") + vendido == pytest.approx(60)
+        celda = [f for f in fl if f["destino"] == "celda de seguridad"]
+        assert sum(f["toneladas"] for f in celda) == pytest.approx(0 if anio == 2023 else 10)
+        assert sum(f["toneladas"] for f in fl if f["destino"] == "P") <= 45 + 1e-9  # a la planta solo entra pétreo
