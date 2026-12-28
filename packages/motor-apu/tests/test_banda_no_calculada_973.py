@@ -20,15 +20,15 @@ def _apu(precio=1000.0, **kw):
 def test_sin_simular_la_banda_es_null_y_se_dice():
     r = _apu(run_montecarlo=False)
     assert (r.pu_mean, r.pu_std, r.pu_p05, r.pu_p95) == (None,) * 4 and r.precio_unitario > 0
-    s = resultados_con_contrato(r, 1.0)["precio_unitario"]
-    assert s.valor["p05_cop"] is None and s.valor["p95_cop"] is None
+    s = resultados_con_contrato(r, 1.0).precio_unitario
+    assert s.valor.p05_cop is None and s.valor.p95_cop is None
     assert "Monte Carlo" not in s.ecuacion and any("no se calculó" in x for x in s.supuestos)
 
 
 def test_simulado_da_banda():
     r = _apu()
-    s = resultados_con_contrato(r, 1.0)["precio_unitario"]
-    assert 0 < s.valor["p05_cop"] < s.valor["p95_cop"] and "Monte Carlo" in s.ecuacion
+    s = resultados_con_contrato(r, 1.0).precio_unitario
+    assert 0 < s.valor.p05_cop < s.valor.p95_cop and "Monte Carlo" in s.ecuacion
 
 
 def test_costo_nulo_es_un_cero_calculado():

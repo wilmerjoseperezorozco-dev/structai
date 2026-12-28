@@ -13,7 +13,7 @@ from src.engine import MotorAPU
 
 def test_contrato_no_llama_ic90_a_la_banda_y_declara_su_alcance():
     r = apu_concreto_columna_3000psi()
-    pu = resultados_con_contrato(r, 1.0)["precio_unitario"]
+    pu = resultados_con_contrato(r, 1.0).precio_unitario
     texto = pu.ecuacion + " ".join(pu.supuestos)
     assert "IC90" not in texto
     nota = next(s for s in pu.supuestos if s.startswith("P05–P95"))

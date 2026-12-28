@@ -500,7 +500,7 @@ try:
     sys.modules["motor_apu"] = motor_apu
     _spec_apu.loader.exec_module(motor_apu)
     get_apu = motor_apu.get_apu
-    from motor_apu.contrato_api import resultados_con_contrato as _apu_con_contrato
+    from motor_apu.contrato_api import ResultadosAPU as _ResultadosAPU, resultados_con_contrato as _apu_con_contrato
     listar_actividades = motor_apu.listar_actividades
     CATALOGO_APU = motor_apu.CATALOGO_APU
     from motor_apu.cantidades import (
@@ -516,6 +516,7 @@ try:
     log.info(f"✓ motor-apu cargado — {len(CATALOGO_APU)} APUs en catálogo")
 except Exception as e:
     APU_AVAILABLE = False
+    _ResultadosAPU = dict
     log.warning(f"✗ motor-apu no disponible: {e}")
 
 try:
@@ -1220,7 +1221,7 @@ class APUDesglose(BaseModel):
     norma_ref: Optional[str] = None
     uuid_trazabilidad: str
     timestamp: str
-    resultados: Optional[Dict[str, ResultadoMotor]] = Field(
+    resultados: Optional[_ResultadosAPU] = Field(
         None, description="Costo directo y precio unitario con contrato uniforme (fuente de precios, AIU, IC90 y "
                           "advertencias). Los campos de arriba se mantienen por compatibilidad. No se guarda en "
                           "apu_calculations.")
