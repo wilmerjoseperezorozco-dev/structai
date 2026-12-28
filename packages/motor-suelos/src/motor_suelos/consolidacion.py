@@ -200,6 +200,9 @@ def resolver_consolidacion(s: SolicitudConsolidacion) -> ResultadoConsolidacion:
         sf = s0 + ds
         sk, tramo = _s_formula(s.indice_recompresion, s.indice_compresion, e0, h, s0, sp, sf)
         e_f = _e_curva(e0, s.indice_recompresion, s.indice_compresion, s0, sp, sf)
+        if e_f < 0:                                     # #1243: el volumen de vacíos no puede ser negativo
+            raise ValueError(f"Abstención: a {z:.3g} m la curva e–log σ′ da un índice de vacíos final de {e_f:.3g}. Con estos "
+                             "índices y este incremento de esfuerzo la recta se sale de su rango: revise Cc, e0 y Δσ.")
         por_curva += (e0 - e_f) / (1 + e0) * h
         ef += e_f * h / H
         total += sk

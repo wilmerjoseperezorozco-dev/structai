@@ -11,6 +11,7 @@ Límite: la prueba es un texto. Que la frase citada exista de verdad en lo que e
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any, Callable, Literal, Mapping, Optional
@@ -129,6 +130,7 @@ class Preparacion(_Fijo):
     por_confirmar: list[Dato]
     asumidos: list[Asumido] = Field(..., description="Lo que el motor supondría o dejaría sin revisar y nadie ha aceptado todavía")
     problemas: list[str]
+    sello: str = Field("", description="Huella de la ruta y los argumentos revisados; `ejecutar` la vuelve a calcular (#1517)")
 
 
 class Ejecucion(_Fijo):
@@ -154,7 +156,8 @@ def preparar(h: Herramienta, exp: Expediente, esquema: Mapping[str, Any], compon
         if d.unidad != c.unidad:
             problemas.append(f"{c.campo}: el dato está en «{d.unidad}» y el motor lo pide en «{c.unidad}»")
     r = revisar_invocacion(esquema, argumentos, componentes)
-    problemas += [f"{x}: el motor no conoce este campo" for x in r.desconocidos] + [f"{x}: tipo de dato no válido" for x in r.tipo_invalido]
+    problemas += [f"{x}: el motor no conoce este campo" for x in r.desconocidos] + [f"{x}: tipo de dato no válido" for x in r.tipo_invalido] \
+        + [f"{x}: fuera del límite que admite el motor" for x in r.fuera_de_limite]
 
     declarados = {c.campo: c for c in h.campos}
     faltan = [declarados[x].model_dump() if x in declarados else {"campo": x, "magnitud": x, "unidad": SIN_UNIDAD} for x in r.faltantes]
@@ -164,13 +167,21 @@ def preparar(h: Herramienta, exp: Expediente, esquema: Mapping[str, Any], compon
     asumidos = [a for a in supuestos_de(h.ruta, esquema, argumentos, componentes) if a.campo not in acepta_asumidos]
     estado = "RECHAZADA" if problemas else "FALTAN_DATOS" if faltan else "POR_CONFIRMAR" if por_confirmar or asumidos else "LISTA"
     return Preparacion(herramienta=h.nombre, estado=estado, argumentos=argumentos, usados=usados, faltantes=[Faltante(**f) for f in faltan],
-                       por_confirmar=por_confirmar, asumidos=asumidos, problemas=problemas)
+                       por_confirmar=por_confirmar, asumidos=asumidos, problemas=problemas,
+                       sello=_sello(h, argumentos))
+
+
+def _sello(h: Herramienta, argumentos: Mapping[str, Any]) -> str:
+    return hashlib.sha256(json.dumps([h.nombre, h.ruta, argumentos], sort_keys=True, default=str).encode()).hexdigest()
 
 
 def ejecutar(p: Preparacion, h: Herramienta, invocar: Callable[[str, dict[str, Any]], Any]) -> Ejecucion:
     """Llama a `invocar(ruta, argumentos)` solo si la preparación está LISTA y es de esta herramienta."""
     if p.herramienta != h.nombre:
         raise ValueError(f"la preparación es de «{p.herramienta}», no de «{h.nombre}»")
+    # `frozen` no congela lo que hay dentro del diccionario: cambiar 10 por −10 después de confirmar llegaba al motor.
+    if p.sello != _sello(h, p.argumentos):
+        raise ValueError("los argumentos o la ruta cambiaron después de la revisión: hay que preparar de nuevo")
     return Ejecucion(preparacion=p, resultado=invocar(h.ruta, p.argumentos) if p.estado == "LISTA" else None)
 
 

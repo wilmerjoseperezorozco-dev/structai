@@ -82,3 +82,23 @@ def test_el_error_que_informa_la_integracion_es_el_real(metodo, cota):
             assert 3.5 < anterior / real < 4.5                 # segundo orden
         anterior = real
         print(metodo, n, real)
+
+
+def test_el_maximo_incluye_la_vibracion_libre_tras_el_registro_1241():
+    """Pulso triangular corto: el pico llega después de la última muestra. Referencia analítica √(u² + (v/ω)²) con ξ = 0."""
+    import math
+
+    from src.espectro import sd_exacto, sd_rk4
+    w = 2 * math.pi / 4.0
+    n = 20000                                              # u y v al final del pulso por la integral de Duhamel
+    h = 0.2 / n
+    ag = lambda t: t / 0.1 if t < 0.1 else (0.2 - t) / 0.1  # noqa: E731
+    ts = [(i + 0.5) * h for i in range(n)]
+    u = -sum(ag(t) * math.sin(w * (0.2 - t)) for t in ts) * h / w
+    v = -sum(ag(t) * math.cos(w * (0.2 - t)) for t in ts) * h
+    ref = math.hypot(u, v / w)
+    assert abs(ref - 0.0635) < 1e-4
+    for f in (sd_exacto, sd_rk4):
+        assert abs(f([0.0, 1.0, 0.0], 0.1, 4.0, 0.0) / ref - 1) < 1e-4
+    a, b = (f([0.0, 1.0, 0.0], 0.1, 4.0, 0.05) for f in (sd_exacto, sd_rk4))
+    assert a < ref and abs(a / b - 1) < 1e-4

@@ -160,3 +160,16 @@ def test_salida_tipada_rechaza_claves_no_declaradas():
     d["valor"]["campo_nuevo"] = 1
     with pytest.raises(ValidationError):
         sal.ResultadoTriaxial.model_validate(d)
+
+
+def test_cd_no_mezcla_contrapresion_medida_con_ausente_y_avisa_si_falta_559():
+    import pytest as _pt
+    from pydantic import ValidationError
+
+    from src.resistencia_corte import SolicitudTriaxial, triaxial
+    e = lambda s3, d, **u: dict(sigma3_kpa=s3, desviador_falla_kpa=d, **u)  # noqa: E731
+    with _pt.raises(ValidationError, match="todos los ensayos"):
+        SolicitudTriaxial(tipo="CD", ensayos=[e(200, 200, u_falla_kpa=100), e(300, 400), e(400, 600, u_falla_kpa=100)])
+    sin = triaxial(SolicitudTriaxial(tipo="CD", ensayos=[e(200, 200), e(300, 400), e(400, 600)]))
+    con = triaxial(SolicitudTriaxial(tipo="CD", ensayos=[e(200, 200, u_falla_kpa=0), e(300, 400, u_falla_kpa=0), e(400, 600, u_falla_kpa=0)]))
+    assert any("contrapresión" in a for a in sin.advertencias) and not any("sin contrapresión" in a for a in con.advertencias)

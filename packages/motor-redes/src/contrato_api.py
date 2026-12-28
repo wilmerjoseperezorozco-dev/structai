@@ -70,6 +70,16 @@ class SolicitudRed(BaseModel):
     velocidad_max_ms: Optional[float] = Field(default=None, gt=0, le=20, allow_inf_nan=False)
 
 
+def limites_evaluados(s: SolicitudRed) -> tuple[bool, list[str]]:
+    """Si algún límite declarado tuvo dónde medirse, y el aviso del que no (#138). La presión se mide en nudos libres: con solo
+    embalses, declarar una presión mínima no verificaba nada y aun así salía «cumple»."""
+    presion = s.presion_min_m is not None or s.presion_max_m is not None
+    libres = any(n.carga_fija_m is None for n in s.nodos)
+    aviso = ["Se declaró un límite de presión, pero la red no tiene nudos libres: ese límite no se verificó."] \
+        if presion and not libres else []
+    return s.velocidad_max_ms is not None or (presion and libres), aviso
+
+
 def limites_detalle(res: dict, s: SolicitudRed):
     """Incumplimientos como (clave, exceso relativo, mensaje) y marca de cercanía a un límite. Verifica presión en nudos libres
     y velocidad en tuberías y válvulas."""
@@ -153,7 +163,7 @@ def red_permanente_contrato(s: SolicitudRed) -> ResultadoMotor:
                     for nid in bd["presiones_neg"])
     hay_borde, notas = notas_banderas(bd)
     borde = borde or hay_borde
-    hay_limites = not (s.presion_min_m is None and s.presion_max_m is None and s.velocidad_max_ms is None)
+    hay_limites, sin_medir = limites_evaluados(s)
     supuestos = [
         "Estado permanente con demandas constantes en los nudos; sin tanques de nivel variable ni periodo extendido.",
         "Pérdidas por fricción de Hazen-Williams en SI (h = 10,67·L·Q^1,852/(C^1,852·D^4,871)); sin pérdidas menores (accesorios).",
@@ -169,7 +179,7 @@ def red_permanente_contrato(s: SolicitudRed) -> ResultadoMotor:
         "Resolución numérica: caudales cuya pérdida de carga queda bajo ~1e-12 m (redondeo de una carga de decenas de metros) no se distinguen de cero.",
         "Método del gradiente (Todini y Pilati, 1988) con Newton-Raphson y reducción de paso; si no converge falla con error.",
     ]
-    if not hay_limites:
+    if not hay_limites and not sin_medir:
         supuestos.append("No se declaró ningún límite de servicio: no se verificó cumplimiento.")
     supuestos.extend(notas)
     return ResultadoMotor(
@@ -179,5 +189,6 @@ def red_permanente_contrato(s: SolicitudRed) -> ResultadoMotor:
         ecuacion="h = r·Q·|Q|^0,852, r = 10,67·L/(C^1,852·D^4,871); continuidad ΣQ = demanda en cada nudo libre; Σh = 0 en cada malla",
         referencia_normativa="Todini y Pilati (1988) · Hazen-Williams · RAS 2000 Título B (límites a cargo del usuario)",
         supuestos=supuestos,
+        advertencias=sin_medir,
         en_borde_dominio=bool(borde),
     )

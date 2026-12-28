@@ -110,7 +110,7 @@ def test_hidrologia_con_tipo_de_tramo_verifica_periodo_de_retorno():
 
 
 def test_manning_pendiente_de_terreno_fuerte_habilita_criterio_en_vez_de_incumplir():
-    base = dict(caudal_diseno_ls=60, pendiente_m_m=0.30, material=MaterialTuberia.CONCRETO)
+    base = dict(caudal_diseno_ls=60, pendiente_m_m=0.30, material=MaterialTuberia.CONCRETO, diametro_nominal_mm=200)
     sin_dato = calcular_manning(ManningRequest(**base))
     con_dato = calcular_manning(ManningRequest(pendiente_terreno_m_m=0.35, **base))
     assert sin_dato.velocidad_real_ms > 5.0, "el caso de prueba debe superar 5 m/s"

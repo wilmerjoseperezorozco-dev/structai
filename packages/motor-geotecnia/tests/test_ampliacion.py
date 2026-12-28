@@ -236,3 +236,13 @@ def test_mc_correlacion_inducida_en_los_extremos(rho):
 def test_mc_correlacion_no_definida_si_un_cv_es_cero():
     r = _mc(e0_cv=0.0, rho_cc_e0=0.5)
     assert r["correlacion_pearson_inducida"] is None and r["correlacion_pearson_muestral"] is None
+
+
+def test_nc_es_continuo_cuando_phi_tiende_a_cero_136():
+    import math
+
+    from src.portante import factores_capacidad
+    for phi in (1e-16, 1e-14, 1e-9, 1e-4):
+        nc, nq, _ = factores_capacidad(phi)
+        assert abs(nc - (math.pi + 2)) < 1e-3 and nq >= 1
+    assert abs(factores_capacidad(30)[0] - 30.1396) < 1e-3 and abs(factores_capacidad(30)[1] - 18.4011) < 1e-3

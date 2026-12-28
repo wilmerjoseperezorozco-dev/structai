@@ -229,6 +229,6 @@ def verificar_red(ed: Edificio, red: Red, par: ParametrosTrazado) -> list[str]:
     for p, q in red.aristas:
         padre[raiz(p)] = raiz(q)
     conectados = [t for t in red.terminales if t not in red.no_conectados]
-    if red.aristas and len({raiz(t) if t in padre else ("suelto", t) for t in conectados}) > 1:
+    if len({raiz(t) if t in padre else ("suelto", t) for t in conectados}) > 1:     # también sin aristas (#336)
         errores.append("hay terminales en componentes separadas")
     return errores

@@ -82,3 +82,10 @@ def test_la_api_dice_que_las_cargas_se_suman():
     assert out["factor_seguridad_pandeo"].valor == una["factor_seguridad_pandeo"].valor
     supuestos = " ".join(out["factor_seguridad_pandeo"].supuestos)
     assert "a la vez" in supuestos and "independientes" in supuestos
+
+
+def test_probabilidad_de_falla_no_se_anula_en_la_cola_882():
+    from src.uncertainty import probabilidad_falla
+    for beta, pf in ((8, 6.22096e-16), (9, 1.12859e-19), (10, 7.61985e-24)):
+        assert abs(probabilidad_falla(beta) / pf - 1) < 1e-5
+    assert abs(probabilidad_falla(-3) + probabilidad_falla(3) - 1) < 1e-15 and probabilidad_falla(0) == 0.5

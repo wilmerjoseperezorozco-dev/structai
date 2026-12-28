@@ -5,7 +5,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .contrato_api import PRESION_NEGATIVA, SolicitudRed, banderas, limites_detalle, notas_banderas, unir_banderas
+from .contrato_api import PRESION_NEGATIVA, SolicitudRed, banderas, limites_detalle, limites_evaluados, notas_banderas, unir_banderas
 from .periodo import simular_periodo
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
@@ -84,7 +84,7 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
         for nivel in series[t.id]:
             if nivel - t.nivel_min_m < _MARGEN_NIVEL * recorrido or t.nivel_max_m - nivel < _MARGEN_NIVEL * recorrido:
                 borde = True
-    hay_limites = not (s.presion_min_m is None and s.presion_max_m is None and s.velocidad_max_ms is None)
+    hay_limites, sin_medir = limites_evaluados(sin_tanques)
     # #967: un incumplimiento basta para negar todo el horizonte; que no lo haya solo vale para los pasos simulados.
     cumple_tramo = (not incumple) if (hay_limites or incumple) else None
     cumple = None if (cumple_tramo and not sim["completo"]) else cumple_tramo
@@ -102,8 +102,8 @@ def periodo_extendido_contrato(s: SolicitudPeriodo) -> ResultadoMotor:
         "Los límites de presión y velocidad los fija quien consulta; el motor no asume valores de norma (verificar en RAS 2000 Título B). "
         "Se reporta el peor paso de cada incumplimiento.",
     ] + notas_validez
-    advertencias = []
-    if not hay_limites:
+    advertencias = list(sin_medir)
+    if not hay_limites and not sin_medir:
         supuestos.append("No se declaró ningún límite de servicio: no se verificó cumplimiento.")
     if not sim["completo"]:
         supuestos.append("La simulación terminó antes de lo pedido: " + "; ".join(sim["eventos"]))

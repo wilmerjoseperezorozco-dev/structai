@@ -26,6 +26,7 @@ diseño: entrega una propuesta que el ingeniero revisa.
 """
 from __future__ import annotations
 
+import itertools
 import math
 import random
 from dataclasses import dataclass, field
@@ -38,6 +39,9 @@ from . import hidraulica as h
 class Opcion:
     tuberia: h.Tuberia
     costo_m: float                      # COP/m (o la moneda declarada), instalado según el APU que se use
+
+    def __post_init__(self):
+        h._finito_positivo(f"costo por metro de {self.tuberia.dn}", self.costo_m, cero=True)
 
 
 @dataclass(frozen=True)
@@ -52,9 +56,13 @@ class Tanque:
     def __post_init__(self):
         if not self.fuente.strip():
             raise ValueError("declare la fuente de los datos del tanque")
-        if self.duracion_min <= 0 or self.costo_m3 < 0 or self.perdidas_succion_kpa < 0 or \
-                (self.volumen_util_m3 is not None and self.volumen_util_m3 <= 0):
-            raise ValueError(f"tanque incoherente: {self}")
+        h._finito_positivo("duración del tanque", self.duracion_min)
+        h._finito_positivo("costo por m³ de tanque", self.costo_m3, cero=True)
+        h._finito_positivo("pérdidas de succión", self.perdidas_succion_kpa, cero=True)
+        if self.volumen_util_m3 is not None:
+            h._finito_positivo("volumen útil del tanque", self.volumen_util_m3)
+        if not math.isfinite(self.z_agua_min_m):
+            raise ValueError("la cota mínima del agua debe ser finita")
 
 
 @dataclass(frozen=True)
@@ -67,8 +75,9 @@ class Restricciones:
     def __post_init__(self):
         if not self.fuente.strip():
             raise ValueError("declare la fuente de las restricciones")
-        if self.v_max_m_s <= 0:
-            raise ValueError("v_max debe ser positiva")
+        h._finito_positivo("v_max", self.v_max_m_s)          # NaN pasaba el «<= 0» y dejaba de limitar (#336)
+        if self.p_bomba_max_kpa is not None:
+            h._finito_positivo("presión máxima de la bomba", self.p_bomba_max_kpa)
 
 
 @dataclass
@@ -188,9 +197,22 @@ def optimizar(tramos: list, alimentacion: tuple, operan: list, demanda: h.Demand
     asig = [top] * n
     ev = pb.evaluar(tuple(asig))
     if not ev.factible:
-        sol.evaluaciones = len(pb.cache)
-        sol.motivo = f"infactible aun con el diámetro mayor del catálogo: {ev.violaciones}"
-        return sol
+        # Más diámetro baja las pérdidas, pero sube la descarga de los demás rociadores: con un tanque existente puede caber
+        # una red más estrecha (#336). Se busca un arranque: primero los uniformes; en redes pequeñas, todas las combinaciones.
+        arranque = [pb.evaluar((i,) * n) for i in range(top - 1, -1, -1)]
+        completa = (top + 1) ** n <= 4096
+        if completa and not any(e.factible for e in arranque):
+            arranque = [pb.evaluar(a) for a in itertools.product(range(top + 1), repeat=n)]
+        factibles = [e for e in arranque if e.factible]
+        if not factibles:
+            sol.evaluaciones = len(pb.cache)
+            sol.motivo = (f"infactible: ninguna de las {(top + 1) ** n} combinaciones del catálogo cumple; con el diámetro mayor: "
+                          f"{ev.violaciones}" if completa else
+                          "no se encontró una asignación que cumpla (se probaron los diámetros uniformes; no demuestra que no "
+                          f"exista); con el diámetro mayor: {ev.violaciones}")
+            return sol
+        ev = min(factibles, key=lambda e: e.costo)
+        asig = list(ev.asignacion)
     while True:
         mejor_mov = None
         for k in range(n):
@@ -231,7 +253,6 @@ def optimizar(tramos: list, alimentacion: tuple, operan: list, demanda: h.Demand
 
 def exhaustivo(tramos, alimentacion, operan, demanda, catalogo, long_equivalente, tanque, restricciones):
     """Óptimo por enumeración completa (solo para redes pequeñas: |catálogo|^n evaluaciones). Sirve de referencia."""
-    import itertools
     pb = _Problema(tramos, alimentacion, operan, demanda, catalogo, long_equivalente, tanque, restricciones)
     mejor = None
     for asig in itertools.product(range(len(pb.cat)), repeat=len(pb.tramos)):

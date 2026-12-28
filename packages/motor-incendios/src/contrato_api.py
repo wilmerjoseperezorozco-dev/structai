@@ -242,6 +242,11 @@ def hidraulica_contrato(s: SolicitudHidraulica) -> ResultadoHidraulica:
     adv = [TEXTO_ALCANCE, *adv_v]
     if s.v_max_m_s is None:
         adv.append("No se declaró velocidad máxima: no se verificó.")
+    vacio = res.p_alimentacion_kpa < 0
+    if vacio:                                # #336: la energía cierra, pero la red no trabaja llena y a presión
+        adv.append(f"La presión de alimentación sale negativa ({res.p_alimentacion_kpa:.1f} kPa manométricos): los rociadores "
+                   "quedan muy por debajo de la alimentación y el modelo de tubería llena a presión no representa ese caso. "
+                   "Cerca de −100 kPa el agua se evapora. No use este resultado para elegir la bomba.")
     return ResultadoHidraulica(
         valor=v, unidad_si="kPa, L/min, m/s, m", ecuacion=_ECU_HW, referencia_normativa=_REF,
         supuestos=[f"demanda declarada: K = {s.k_lpm_bar05:g} L/(min·√bar), P_min = {s.p_min_kpa:g} kPa, "
@@ -249,4 +254,4 @@ def hidraulica_contrato(s: SolicitudHidraulica) -> ResultadoHidraulica:
                    f"{len(s.operan)} rociadores operan: el área de diseño la eligió el diseñador",
                    "red en árbol; γ = 9,81 kPa/m; codo90 en cambios de dirección y te_lateral en ramales",
                    "C y diámetros interiores declarados por el proyecto"],
-        en_borde_dominio=bool(adv_v), advertencias=adv)
+        en_borde_dominio=bool(adv_v) or vacio, advertencias=adv)
