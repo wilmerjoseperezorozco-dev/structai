@@ -46,16 +46,17 @@ export STRUCTAI_LLM_LOCAL="$MODELO" STRUCTAI_NUM_CTX="${STRUCTAI_NUM_CTX:-16384}
 [ -f "$RAG_INDICE_LOCAL_RUTA" ] || registrar "aviso: no existe el índice local $RAG_INDICE_LOCAL_RUTA; se usan las RPC"
 
 # Desde el 2026-11-27 hay un solo Ollama (el de WSL). Si no responde desde Windows, se despierta la distro y, si
-# sigue sin responder, se reinicia WSL (a esta hora no debería haber nada corriendo en él).
+# sigue sin responder, se reinicia SOLO esa distro: `wsl --shutdown` apagaría también Docker Desktop y lo que tenga corriendo.
 if ! curl -s -m 5 http://127.0.0.1:11434/api/version >/dev/null; then
   wsl.exe -d Ubuntu -- sleep 90 >/dev/null 2>&1 &
   sleep 25
   if ! curl -s -m 5 http://127.0.0.1:11434/api/version >/dev/null; then
-    registrar "Ollama no responde desde Windows: reinicio WSL (wsl --shutdown)"
-    wsl.exe --shutdown; sleep 10
+    registrar "Ollama no responde desde Windows: reinicio la distro Ubuntu"
+    wsl.exe --terminate Ubuntu; sleep 10
   fi
 fi
 COMMIT="$(git -C "$RAIZ" rev-parse --short HEAD)"
+registrar "ventana num_ctx=$STRUCTAI_NUM_CTX; índice sha256=$(sha256sum "$RAG_INDICE_LOCAL_RUTA" 2>/dev/null | cut -c1-64)"
 registrar "inicio CI nocturno: modelo=$MODELO commit=$COMMIT ($(git -C "$RAIZ" log -1 --format=%s | cut -c1-80))"
 
 # pytest -m llm (el conftest mantiene WSL despierto, impide la suspensión y espera a Ollama)
@@ -68,7 +69,7 @@ registrar "pytest -m llm terminó con código $CODIGO: $RESUMEN"
 {
   echo "# CI nocturno local — $FECHA"
   echo
-  echo "- Modelo: \`$MODELO\` (ventana ${STRUCTAI_NUM_CTX}); master en \`$COMMIT\`."
+  echo "- Modelo: \`$MODELO\` (ventana ${STRUCTAI_NUM_CTX}); master en \`$COMMIT\`; índice \`$(sha256sum "$RAG_INDICE_LOCAL_RUTA" 2>/dev/null | cut -c1-12)\`."
   echo "- **pytest -m llm:** ${RESUMEN:-sin resumen (ver log)} (código $CODIGO)."
   echo
   echo "Fallos:"

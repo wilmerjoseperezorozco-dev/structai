@@ -72,3 +72,17 @@ baterías de StructAI, con la misma recuperación, los mismos prompts y el mismo
 - La calificación por subcadena no mide si el resto de la respuesta es correcto ni si cita bien.
 - Las baterías las escribió el equipo, así que no son una muestra del uso real.
 - El proyector de visión de qwen3.5 no se usa: las preguntas son solo texto.
+
+## Enmienda 1 (2026-12-27), antes de generar respuestas
+
+No existe ninguna respuesta de qwen3.5:9b: la carpeta de registros del CI nocturno no tiene corridas de ese modelo. La
+pregunta, la batería, el análisis y las reglas de decisión no cambian.
+
+- **`num_ctx` 16384.** El valor estaba fijado aquí, pero `apps/api/tests/conftest.py` de master enviaba 8192. El cambio a
+  16384 vivía en otra rama (#346) y entra con el mismo PR que esta enmienda. Se puede cambiar con `STRUCTAI_NUM_CTX`: en
+  E3b no se define en ninguno de los dos brazos.
+- **Qué queda escrito en cada corrida:** el SHA de master, el valor efectivo de `num_ctx` y el SHA-256 del archivo
+  `indice_rag.npz`. Los dos brazos deben tener el mismo SHA y el mismo índice; si no, no se comparan.
+- **Primer intento y reintento.** El análisis principal es el éxito por caso con hasta un reintento, como ya estaba. El
+  informe añade, por caso y modelo, el resultado del primer intento, si hubo reintento y si el fallo fue de infraestructura.
+  Esa tabla es descriptiva y no decide nada.
