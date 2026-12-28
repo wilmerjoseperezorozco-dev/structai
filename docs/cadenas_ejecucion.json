@@ -2584,7 +2584,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:312",
+     "linea": "apps/api/main.py:313",
      "norma": false
     },
     {
@@ -2594,7 +2594,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:315",
+     "linea": "apps/api/main.py:316",
      "norma": false
     },
     {
@@ -2604,7 +2604,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2086",
+     "linea": "apps/api/main.py:2090",
      "norma": false
     },
     {
@@ -2614,7 +2614,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2093",
+     "linea": "apps/api/main.py:2097",
      "norma": false
     },
     {
@@ -3273,7 +3273,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2114",
+     "linea": "apps/api/main.py:2118",
      "norma": false
     },
     {
@@ -3284,7 +3284,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2118",
+     "linea": "apps/api/main.py:2122",
      "norma": false
     }
    ]
@@ -3917,7 +3917,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:312",
+     "linea": "apps/api/main.py:313",
      "norma": false
     },
     {
@@ -3927,7 +3927,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:315",
+     "linea": "apps/api/main.py:316",
      "norma": false
     },
     {
@@ -3937,7 +3937,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2002",
+     "linea": "apps/api/main.py:2006",
      "norma": false
     },
     {
@@ -3947,7 +3947,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2009",
+     "linea": "apps/api/main.py:2013",
      "norma": false
     },
     {
@@ -4404,7 +4404,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2034",
+     "linea": "apps/api/main.py:2038",
      "norma": false
     },
     {
@@ -4415,7 +4415,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2038",
+     "linea": "apps/api/main.py:2042",
      "norma": false
     }
    ]
@@ -5343,7 +5343,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:259",
+     "linea": "apps/api/main.py:260",
      "norma": false
     },
     {
@@ -5353,7 +5353,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:262",
+     "linea": "apps/api/main.py:263",
      "norma": false
     },
     {
@@ -5363,7 +5363,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:312",
+     "linea": "apps/api/main.py:313",
      "norma": false
     },
     {
@@ -5373,7 +5373,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:315",
+     "linea": "apps/api/main.py:316",
      "norma": false
     },
     {
@@ -5383,7 +5383,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2610",
+     "linea": "apps/api/main.py:2614",
      "norma": false
     },
     {
@@ -5393,7 +5393,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2627",
+     "linea": "apps/api/main.py:2631",
      "norma": true
     },
     {
@@ -5403,7 +5403,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2628",
+     "linea": "apps/api/main.py:2632",
      "norma": false
     },
     {
@@ -5413,7 +5413,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2629",
+     "linea": "apps/api/main.py:2633",
      "norma": false
     },
     {
@@ -5423,7 +5423,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2637",
+     "linea": "apps/api/main.py:2641",
      "norma": true
     },
     {
@@ -5434,7 +5434,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2642",
+     "linea": "apps/api/main.py:2646",
      "norma": true
     }
    ]
@@ -5566,7 +5566,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:259",
+     "linea": "apps/api/main.py:260",
      "norma": false
     },
     {
@@ -5576,7 +5576,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:262",
+     "linea": "apps/api/main.py:263",
      "norma": false
     },
     {
@@ -5586,7 +5586,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:312",
+     "linea": "apps/api/main.py:313",
      "norma": false
     },
     {
@@ -5596,7 +5596,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:315",
+     "linea": "apps/api/main.py:316",
      "norma": false
     },
     {
@@ -5606,7 +5606,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2443",
+     "linea": "apps/api/main.py:2447",
      "norma": false
     },
     {
@@ -5616,7 +5616,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2450",
+     "linea": "apps/api/main.py:2454",
      "norma": false
     },
     {
@@ -5626,7 +5626,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2452",
+     "linea": "apps/api/main.py:2456",
      "norma": false
     },
     {
@@ -5636,7 +5636,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2477",
+     "linea": "apps/api/main.py:2481",
      "norma": true
     },
     {
@@ -5647,7 +5647,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2484",
+     "linea": "apps/api/main.py:2488",
      "norma": true
     }
    ]
@@ -5769,7 +5769,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:259",
+     "linea": "apps/api/main.py:260",
      "norma": false
     },
     {
@@ -5779,7 +5779,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:262",
+     "linea": "apps/api/main.py:263",
      "norma": false
     },
     {
@@ -5789,7 +5789,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:312",
+     "linea": "apps/api/main.py:313",
      "norma": false
     },
     {
@@ -5799,7 +5799,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:315",
+     "linea": "apps/api/main.py:316",
      "norma": false
     },
     {
@@ -5809,7 +5809,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2511",
+     "linea": "apps/api/main.py:2515",
      "norma": false
     },
     {
@@ -5819,7 +5819,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2553",
+     "linea": "apps/api/main.py:2557",
      "norma": true
     },
     {
@@ -5829,7 +5829,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2566",
+     "linea": "apps/api/main.py:2570",
      "norma": true
     },
     {
@@ -5840,7 +5840,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2567",
+     "linea": "apps/api/main.py:2571",
      "norma": true
     }
    ]
@@ -5926,7 +5926,7 @@
       "red"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2916",
+     "linea": "apps/api/main.py:2920",
      "norma": false
     }
    ]
@@ -5951,21 +5951,11 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1901",
+     "linea": "apps/api/main.py:1905",
      "norma": false
     },
     {
      "paso": "apps/api/main.py::_ultima_fila",
-     "tipo": "bd",
-     "tipos": [
-      "bd"
-     ],
-     "via": "local",
-     "linea": "apps/api/main.py:1902",
-     "norma": false
-    },
-    {
-     "paso": "apps/api/main.py::_contar_filas",
      "tipo": "bd",
      "tipos": [
       "bd"
@@ -5975,17 +5965,17 @@
      "norma": false
     },
     {
-     "paso": "apps/api/main.py::_ultima_fila",
+     "paso": "apps/api/main.py::_contar_filas",
      "tipo": "bd",
      "tipos": [
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1907",
+     "linea": "apps/api/main.py:1910",
      "norma": false
     },
     {
-     "paso": "apps/api/main.py::_contar_filas",
+     "paso": "apps/api/main.py::_ultima_fila",
      "tipo": "bd",
      "tipos": [
       "bd"
@@ -5995,13 +5985,23 @@
      "norma": false
     },
     {
+     "paso": "apps/api/main.py::_contar_filas",
+     "tipo": "bd",
+     "tipos": [
+      "bd"
+     ],
+     "via": "local",
+     "linea": "apps/api/main.py:1915",
+     "norma": false
+    },
+    {
      "paso": "apps/api/main.py::_ultima_fila",
      "tipo": "bd",
      "tipos": [
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1912",
+     "linea": "apps/api/main.py:1916",
      "norma": false
     },
     {
@@ -6011,7 +6011,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1919",
+     "linea": "apps/api/main.py:1923",
      "norma": false
     }
    ]
@@ -6038,7 +6038,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:312",
+     "linea": "apps/api/main.py:313",
      "norma": false
     },
     {
@@ -6048,7 +6048,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:315",
+     "linea": "apps/api/main.py:316",
      "norma": false
     },
     {
@@ -6058,7 +6058,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2665",
+     "linea": "apps/api/main.py:2669",
      "norma": false
     },
     {
@@ -6068,7 +6068,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2711",
+     "linea": "apps/api/main.py:2715",
      "norma": true
     },
     {
@@ -6078,7 +6078,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2869",
+     "linea": "apps/api/main.py:2873",
      "norma": false
     },
     {
@@ -6089,7 +6089,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2870",
+     "linea": "apps/api/main.py:2874",
      "norma": false
     }
    ]
@@ -6190,7 +6190,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:3041",
+     "linea": "apps/api/main.py:3045",
      "norma": false
     },
     {
@@ -6200,7 +6200,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:3045",
+     "linea": "apps/api/main.py:3049",
      "norma": false
     },
     {
@@ -6210,7 +6210,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:3054",
+     "linea": "apps/api/main.py:3058",
      "norma": false
     },
     {
@@ -6220,7 +6220,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:3055",
+     "linea": "apps/api/main.py:3059",
      "norma": false
     }
    ]
@@ -6246,7 +6246,7 @@
       "cache"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:1624",
+     "linea": "apps/api/main.py:1628",
      "norma": false
     },
     {
@@ -6303,7 +6303,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2401",
+     "linea": "apps/api/main.py:2405",
      "norma": false
     },
     {
@@ -6313,7 +6313,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2406",
+     "linea": "apps/api/main.py:2410",
      "norma": true
     },
     {
@@ -6323,7 +6323,7 @@
       "cache"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2412",
+     "linea": "apps/api/main.py:2416",
      "norma": false
     }
    ]
@@ -6439,7 +6439,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:3013",
+     "linea": "apps/api/main.py:3017",
      "norma": false
     },
     {
@@ -6449,7 +6449,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:3016",
+     "linea": "apps/api/main.py:3020",
      "norma": false
     }
    ]
@@ -6511,7 +6511,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:1803",
+     "linea": "apps/api/main.py:1807",
      "norma": true
     },
     {
@@ -6521,7 +6521,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:1810",
+     "linea": "apps/api/main.py:1814",
      "norma": true
     }
    ]
@@ -6618,7 +6618,7 @@
       "bd"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:312",
+     "linea": "apps/api/main.py:313",
      "norma": false
     },
     {
@@ -6628,7 +6628,7 @@
       "bd"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:315",
+     "linea": "apps/api/main.py:316",
      "norma": false
     }
    ]
@@ -6653,7 +6653,7 @@
       "motor"
      ],
      "via": "por_nombre",
-     "linea": "apps/api/main.py:2771",
+     "linea": "apps/api/main.py:2775",
      "norma": true
     }
    ]
@@ -6704,7 +6704,7 @@
       "bd"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2982",
+     "linea": "apps/api/main.py:2986",
      "norma": false
     }
    ]
@@ -7988,7 +7988,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "apps/api/main.py:2164",
+     "linea": "apps/api/main.py:2168",
      "norma": false
     }
    ]
@@ -8013,7 +8013,7 @@
       "motor"
      ],
      "via": "import",
-     "linea": "apps/api/main.py:2337",
+     "linea": "apps/api/main.py:2341",
      "norma": true
     }
    ]
@@ -8038,7 +8038,7 @@
       "motor"
      ],
      "via": "local",
-     "linea": "apps/api/main.py:2268",
+     "linea": "apps/api/main.py:2272",
      "norma": true
     }
    ]

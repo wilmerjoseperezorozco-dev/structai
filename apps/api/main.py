@@ -31,6 +31,7 @@ Wiring:
 
 import asyncio
 import io
+import json
 import math
 import os
 # #1268: OpenBLAS reparte cada solve entre todos los núcleos; con los sistemas pequeños de los pórticos (decenas a cientos de
@@ -935,7 +936,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["X-StructAI-Huella", "X-StructAI-Supuestos"],
+    expose_headers=["X-StructAI-Huella", "X-StructAI-Motores", "X-StructAI-Supuestos"],
 )
 
 
@@ -964,6 +965,8 @@ async def huella_middleware(request: Request, call_next):
     cuerpo = await request.body()
     response = await call_next(request)
     response.headers["X-StructAI-Huella"] = _huella_solicitud(request.method, request.url.path, API_VERSION, cuerpo)
+    # #1608: la versión sale del mismo proceso que calculó; preguntarla aparte a /health podía responderla otro despliegue.
+    response.headers["X-StructAI-Motores"] = json.dumps(_versiones_motores(), separators=(",", ":"))
     return response
 
 # ── Rate limiting por usuario (o IP si no hay sesión) ────────────────────────
@@ -1350,7 +1353,8 @@ class CargaInput(BaseModel):
         None, min_length=1, max_length=40,
         description="Cargas con el mismo grupo comparten el factor aleatorio en Monte Carlo (correlación perfecta, "
                     "ρ = 1). Sin grupo, la carga es independiente de las demás (#783).")
-    descripcion: str = ""
+    descripcion: str = Field("", description="Texto libre. En una columna, «momento» indica que la magnitud es un momento en N·m; "
+                             "las demás cargas son axiales de compresión simultáneas y se suman (#1622)")
 
 
 class DeformRequest(BaseModel):

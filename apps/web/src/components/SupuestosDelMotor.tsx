@@ -1,9 +1,9 @@
-import { fraseDe, supuestosDe, type Supuesto } from "@/lib/supuestos";
+import { fraseDe, SUPUESTOS_ILEGIBLES, supuestosDe, type Supuesto } from "@/lib/supuestos";
 
 /** Qué usó o dejó de revisar el motor porque faltaba un dato. No muestra nada si no supuso nada. */
 export default function SupuestosDelMotor({ datos, nombres = {} }: { datos: object; nombres?: Record<string, string> }) {
-  const { lista, omitidos } = supuestosDe(datos);
-  if (lista.length === 0) return null;
+  const { lista, omitidos, estado } = supuestosDe(datos);
+  if (lista.length === 0 && omitidos === 0 && estado !== "ilegible") return null;
   const de = (t: Supuesto["tipo"]) => lista.filter((s) => s.tipo === t);
   const nombre = (s: Supuesto) => nombres[s.campo] ?? s.nombre;
   const [delMotor, defecto] = [[...de("supone"), ...de("no_revisa")], de("por_defecto")];
@@ -23,6 +23,7 @@ export default function SupuestosDelMotor({ datos, nombres = {} }: { datos: obje
           </ul>
         </details>
       )}
+      {estado === "ilegible" && <p className="mt-1.5">{SUPUESTOS_ILEGIBLES}</p>}
       {omitidos > 0 && <p className="mt-1.5">Hay {omitidos} más que no se muestran.</p>}
     </section>
   );

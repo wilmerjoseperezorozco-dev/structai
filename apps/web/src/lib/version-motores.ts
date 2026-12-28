@@ -20,6 +20,26 @@ export async function versionesMotores(): Promise<Versiones | null> {
   }
 }
 
+const porResultado = new WeakMap<object, Versiones>();
+
+/** La versión que mandó la API con este mismo resultado (#1608). Preguntarla aparte podía responderla otro despliegue. */
+export function recordarVersion(res: Response, datos: unknown): void {
+  const crudo = res.headers.get("X-StructAI-Motores");
+  if (!crudo || !datos || typeof datos !== "object") return;
+  try {
+    const v: unknown = JSON.parse(crudo);
+    if (v && typeof v === "object" && !Array.isArray(v)) porResultado.set(datos, v as Versiones);
+  } catch {
+    // Ilegible: el cálculo se guarda sin versión y Proyectos lo dice.
+  }
+}
+
+/** null si la respuesta no la trajo: no se reemplaza por la de /health. */
+export function versionDe(datos: object, grupo: string): string | null {
+  const v = porResultado.get(datos)?.[grupo];
+  return typeof v === "string" && v ? v : null;
+}
+
 const POR_MODULO: Record<string, string> = { zapata: "concreto", muro: "concreto", pilotes: "pilotes" };
 
 /** Grupo de motores (apps/api/version_motores.py) con que calcula un módulo guardado en `tabla`. */
