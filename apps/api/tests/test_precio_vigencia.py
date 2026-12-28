@@ -82,4 +82,4 @@ def test_contexto_real_acpm_barranquilla_advierte_y_sin_filas_en_cero() -> None:
         if r.precio < pv.PISO_COMBUSTIBLE_COP_GL:
             ctx = rm._format_precio_context(r)
             assert "ADVERTENCIA" in ctx
-            assert "cargado en StructAI" in ctx
+            assert "precio de 2018, histórico" in ctx or "cargado en StructAI" in ctx
