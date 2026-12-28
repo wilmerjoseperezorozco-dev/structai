@@ -57,6 +57,12 @@ def pesos_nivel_kn(luces_m, alturas_piso_m, nx: int, carga_muerta_kn_m: float, c
     return np.stack(pesos, axis=-1)
 
 
+def pesos_columna_kn(alturas_piso_m, columnas_mm) -> tuple[float, ...]:
+    """Peso propio (kN) de UNA columna de cada piso; `columnas_mm`: (c1, c2) por piso. En el caso D va como carga vertical en la
+    cabeza de la columna, igual que el análisis carga la columna entera a su pie."""
+    return tuple(PESO_UNIT_KN_M3 * c1 / 1000 * c2 / 1000 * hp for hp, (c1, c2) in zip(alturas_piso_m, columnas_mm, strict=True))
+
+
 def peso_base_kn(altura_primer_piso_m: float, nx: int, columna_mm) -> float:
     """Mitad inferior de las columnas del primer piso: pesa y carga la base, pero no pertenece a ningún nivel (A.4.3, #1352)."""
     return 0.5 * PESO_UNIT_KN_M3 * columna_mm[0] / 1000 * columna_mm[1] / 1000 * altura_primer_piso_m * nx

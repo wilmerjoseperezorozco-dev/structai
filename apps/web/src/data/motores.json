@@ -615,7 +615,7 @@
    "endpoints": 7,
    "endpoints_con_salida_declarada": 4,
    "contrato_uniforme": true,
-   "pruebas": 335,
+   "pruebas": 341,
    "despliegue_verificado": false,
    "limites": []
   },
@@ -630,7 +630,7 @@
    "endpoints": 2,
    "endpoints_con_salida_declarada": 0,
    "contrato_uniforme": true,
-   "pruebas": 43,
+   "pruebas": 46,
    "despliegue_verificado": false,
    "limites": [
     "El DAG todavía no está conectado a todos los motores (docs/REGISTRO_MOTORES.md)."

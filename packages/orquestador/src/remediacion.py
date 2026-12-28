@@ -34,6 +34,9 @@ PASO_MM = 50.0
 C_MAX_MM, B_MAX_MM, H_MAX_MM = 1200.0, 800.0, 1200.0      # los topes de la biblioteca de la API
 LIMITE_S = 20.0                                          # freno de reloj: el flujo entero debe caber en la Lambda (120 s)
 EVALUACIONES_MAX = 9                                     # presupuesto de la búsqueda verificada
+CRECE_MAX = 1.25                                         # cada paso crece a lo sumo un 25 %
+EVALUACIONES_LAZO = 30                                   # y de la que crece según lo que mide, si la malla no halla nada
+_VER = "vea la sugerencia verificada"
 
 
 @dataclass(frozen=True)
@@ -181,8 +184,43 @@ def _uniforme_verificado(p, cap, ctx, mat, bases, alturas, c_desde: float, t0: f
                    f"Verificado: con columnas de {c:.0f} mm y vigas de {b0:.0f}×{h:.0f} mm en todos los pisos el pórtico "
                    f"cumple (deriva, vigas, columnas y nudos), costo {costo:,.0f} COP; es la más barata de "
                    f"{evaluadas} combinaciones evaluadas" + (f" (búsqueda cortada a los {LIMITE_S:.0f} s)" if truncada else "")
-                   + ". Agregue {c:.0f} a columnas_mm y {h:.0f} a alturas_viga_mm "
+                   + f". Agregue {c:.0f} a columnas_mm y {h:.0f} a alturas_viga_mm "
                    "para que el diseño por pisos la tenga en cuenta (y pueda variarla por piso).")
+
+
+def _crecer_hasta_cumplir(p, cap, ctx, mat, b: float, c: float, h: float, t0: float) -> Optional[Remedio]:
+    """Lazo cerrado: evalúa el pórtico completo, mira qué falló y corrige eso. Si falla la deriva crece la menor de las dos,
+    viga o columna: una viga mucho mayor que la columna incumple columna fuerte–viga débil y el nudo, y una columna muy sobrada no
+    halla armado; si no cabe el traslapo, pasa a empalmes mecánicos; si falla otra cosa, crece la
+    columna. Devuelve la primera sección que cumple, que no es necesariamente la más barata."""
+    n = len(p.alturas_piso_m)
+    mecanico = False
+    for k in range(EVALUACIONES_LAZO):
+        if time.perf_counter() - t0 > LIMITE_S:
+            return None
+        ev = pp.evaluar_asignacion(p, (pp.Seccion(c, b, h),) * n, cap, ctx, mat)
+        if ev.factible:
+            extra = " Hacen falta empalmes mecánicos tipo 2: repita con empalmes_mecanicos = true." if mecanico else ""
+            return Remedio("diseno_por_pisos", "ninguna sección de la biblioteca cumple", None, "seccion_uniforme", "mm", None, c, True,
+                           "A.6.4, C.21", seccion_mm=(c, b, h), mensaje=
+                           f"Verificado: con columnas de {c:.0f} mm y vigas de {b:.0f}×{h:.0f} mm en todos los pisos el pórtico cumple "
+                           f"(deriva, vigas, columnas y nudos), costo {ev.costo:,.0f} COP. Es la primera que cumple al crecer las secciones, "
+                           f"no la más barata.{extra} Agregue {c:.0f} a columnas_mm y {h:.0f} a alturas_viga_mm.")
+        antes = (c, h, mecanico)
+        motivos = [x.motivo for x in ev.pisos if x.motivo]
+        if not mecanico and any(pp.RECHAZO_TRASLAPO in m for m in motivos):
+            p, mecanico = dataclasses.replace(p, empalme_mecanico_columnas=True), True
+        if not ev.deriva_ok:
+            exceso = max(x.deriva for x in ev.pisos) * p.factor_deriva_fisurada / _dp.DERIVA_MAX
+            if h <= c or c >= C_MAX_MM:
+                h = min(max(h + PASO_MM, _arriba(h * min(exceso ** (1 / 3), CRECE_MAX))), H_MAX_MM)     # I de la viga ~ h³
+            else:
+                c = min(max(c + PASO_MM, _arriba(c * min(exceso ** 0.25, CRECE_MAX))), C_MAX_MM)        # I de la columna ~ c⁴
+        elif any(pp.RECHAZO_TRASLAPO not in m for m in motivos):
+            c = min(c + PASO_MM, C_MAX_MM)
+        if (c, h, mecanico) == antes:
+            return None                                    # en los topes: no hay más que crecer
+    return None
 
 
 def remediar_diseno(p, columnas, bases, alturas) -> list[Remedio]:
@@ -221,6 +259,12 @@ def remediar_diseno(p, columnas, bases, alturas) -> list[Remedio]:
             c_desde = max(c_desde, r.valor_sugerido)
     v = _uniforme_verificado(p, cap, ctx, mat, bases, alturas,
                              min(max(sec.c + PASO_MM, c_desde - PASO_MM), C_MAX_MM), t0)    # malla centrada en la estimación
+    if v is None:
+        v = _crecer_hasta_cumplir(p, cap, ctx, mat, sec.b, sec.c, sec.h, t0)
+    if v is None:                                          # no prometer una sugerencia que no existe
+        out = [dataclasses.replace(r, mensaje=r.mensaje.replace(_VER, "la búsqueda no halló una sección uniforme que cumpla con columnas de hasta "
+                                   f"{C_MAX_MM:.0f} mm y vigas de hasta {H_MAX_MM:.0f} mm: revise luces, cargas o sistema estructural"))
+               for r in out]
     if v is not None:
         out.append(v)
     elif not out:
