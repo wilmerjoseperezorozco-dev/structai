@@ -511,7 +511,7 @@ try:
         calcular_apu_dinamico,
     )
     from motor_apu import aligerante as _alig
-    from motor_apu.catalogue import apu_placa_aligerada
+    from motor_apu.catalogue import P as _PRECIOS_APU, apu_placa_aligerada
     APU_AVAILABLE = True
     log.info(f"✓ motor-apu cargado — {len(CATALOGO_APU)} APUs en catálogo")
 except Exception as e:
@@ -606,6 +606,13 @@ try:
 except Exception as e:
     ESCOMBROS_AVAILABLE = False
     log.warning(f"✗ motor-escombros no disponible: {e}")
+
+try:
+    from routers.apu_parejas import router as apu_parejas_router
+    APU_PAREJAS_AVAILABLE = True
+except Exception as e:
+    APU_PAREJAS_AVAILABLE = False
+    log.warning(f"✗ parejas críticas del APU no disponibles: {e}")
 
 try:
     from routers.numerico import router as numerico_router
@@ -1044,6 +1051,9 @@ if EXISTENTES_AVAILABLE:
     app.include_router(existentes_router)
     app.include_router(existentes_router, prefix="/v1")
 
+if APU_PAREJAS_AVAILABLE:
+    app.include_router(apu_parejas_router)
+    app.include_router(apu_parejas_router, prefix="/v1")
 if NUMERICO_AVAILABLE:
     app.include_router(numerico_router)
     app.include_router(numerico_router, prefix="/v1")
@@ -1271,12 +1281,15 @@ class CasetonGuadua(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     material: Literal["guadua"]
-    usos: float = Field(3.5, ge=1, le=20, description="Losas en que se reparte la compra. En obra, 3 o 4")
-    precio_compra_cop_m3: float = Field(111_300, gt=0, le=10_000_000, description="Por defecto, el del catálogo de precios StructAI")
+    usos: float = Field(4.0, ge=1, le=20, description="Losas en que se reparte la compra. En obra, de 3 a 5")
+    precio_compra_cop_m3: float = Field(141_250, gt=0, le=10_000_000, description="Por m³ de casetón. Equivale a 56.500 COP/m² de losa con 0,40 m³/m²")
+    mantenimiento: float = Field(0.0, ge=0, le=1, description="Desmoldante y reparación, como fracción de la cuota de cada uso")
 
 class CasetonTriplex(CasetonGuadua):
     material: Literal["triplex"]
     usos: float = Field(6.0, ge=1, le=20, description="Losas en que se reparte la compra. En obra, de 5 a 7")
+    precio_compra_cop_m3: float = Field(281_250, gt=0, le=10_000_000, description="Por m³ de casetón. Equivale a 112.500 COP/m² de losa con 0,40 m³/m²")
+    mantenimiento: float = Field(0.10, ge=0, le=1, description="Desmoldante y reparación, como fracción de la cuota de cada uso")
 
 class CasetonPlastico(BaseModel):
     """Se alquila por vaciado: entra como equipo."""
@@ -1388,7 +1401,7 @@ class DeformResponse(BaseModel):
 CLASE_APU_MAP: dict[str, tuple[str, str]] = {
     "columna":          ("C.COL.40X30",  "Columna estructural 40×30 cm"),
     "viga":             ("C.VIG.30X40",  "Viga estructural 30×40 cm"),
-    "placa_aligerada":  ("C.PLA.ALIG",   "Placa aligerada h=20 cm"),
+    "placa_aligerada":  ("C.PLA.ALIG",   "Placa aligerada h=60 cm"),
     "muro_bloque_15":   ("D.MUR.BLQ15",  "Muro bloque concreto e=15 cm"),
     "muro_bloque_10":   ("D.MUR.BLQ10",  "Muro bloque concreto e=10 cm"),
     "muro_concreto":    ("C.MUR.10",     "Muro concreto 10 cm"),
@@ -2599,12 +2612,15 @@ def apu_losa_aligerada(request: Request, body: APULosaAligeradaRequest):
         if isinstance(a, CasetonIcopor):
             elegido, modalidad, usos = _alig.Icopor(), "compra_un_uso", 1.0
         elif isinstance(a, CasetonGuadua):
-            elegido = _alig.Madera(a.material, a.usos, a.precio_compra_cop_m3)
-            modalidad, usos = "compra_amortizada", elegido.usos_cobrados
+            elegido = _alig.Madera(a.material, a.usos, a.precio_compra_cop_m3, a.mantenimiento)
+            modalidad, usos = "compra_amortizada", elegido.usos
             if "precio_compra_cop_m3" not in a.model_fields_set:
-                avisos.append("El precio de compra es el del catálogo, que lo rotula como casetón de icopor: declare el de la madera si lo tiene.")
+                avisos.append("Precio de compra de referencia de la costa Caribe (criterio de obra, 2026): declare el suyo si lo tiene.")
         else:
             elegido, modalidad, usos = _alig.PlasticoAlquilado(a.alquiler_cop_m2), "alquiler", None
+            bajo, alto = _alig.ALQUILER_PLASTICO_COP_M2
+            if not bajo <= a.alquiler_cop_m2 <= alto:
+                avisos.append(f"El alquiler suele estar entre {bajo} y {alto} COP por m² y vaciado: revise la tarifa o su unidad (por mes o por ciclo).")
         result = apu_placa_aligerada(body.espesor_total_m, v, body.calidad_concreto, elegido)
         concreto = _alig.volumen_concreto_m3_m2(body.espesor_total_m, v)
         materiales, equipos = _alig.cobro(elegido, v)
@@ -2617,7 +2633,7 @@ def apu_losa_aligerada(request: Request, body: APULosaAligeradaRequest):
         raise HTTPException(status_code=500, detail="Error interno al calcular. Ya quedó registrado; intenta de nuevo.")
     desglose = APULosaAligerada(**_campos_desglose(result), aligerante=CobroAligerante(
         volumen_concreto_m3_m2=concreto, volumen_caseton_m3_m2=v,
-        concreto_ahorrado_cop_m2=round(v * 1.03 * motor_apu.catalogue.P[f"CTO_{body.calidad_concreto}"], 2),
+        concreto_ahorrado_cop_m2=round(v * 1.03 * _PRECIOS_APU[f"CTO_{body.calidad_concreto}"], 2),
         modalidad=modalidad, usos=usos, costo_aligerante_cop_m2=round(sum(x.subtotal for x in [*materiales, *equipos]), 2),
         advertencias=avisos))
     registrar_apu_calculo(user.id, result.actividad_id, 1.0, desglose, body.proyecto_nombre)

@@ -69,6 +69,10 @@
   {"aligerante": {"material": "guadua"}, "espesor_total_m": 0.5, "volumen_caseton_m3_m2": 0.3},
   {"aligerante": {"alquiler_cop_m2": 9000, "material": "plastico"}, "espesor_total_m": 0.5, "volumen_caseton_m3_m2": 0.3}
 ],
+"/apu/parejas-criticas": [
+  {"formaleta": {"area_contacto_m2": 100, "tablero_cop_m2_uso": 10000, "area_apuntalada_m2": 100, "soporte_cop_m2_mes": 20000, "dias_soporte": 21}, "excavacion": {"volumen_banco_m3": 100, "expansion_pct": 25, "transporte_cop_m3_suelto": 30000}, "acero": {"kg_plano": 850, "incluye_ganchos_y_traslapos": false, "ganchos_y_traslapos_pct": 14, "origen": "cortado_en_obra", "acero_cop_kg": 5000, "alambre_pct": 1.5, "alambre_cop_kg": 8500}, "concreto": {"volumen_plano_m3": 20, "origen": "premezclado", "concreto_cop_m3": 500000, "bombeo": {"tarifa_cop_m3": 25000, "minimo_cop_despacho": 900000, "despachos": 4}}, "mano_obra": {"cantidad": 80, "rendimiento_piso_1": 8, "jornal_basico_cuadrilla_cop_dia": 120000, "factor_prestacional": 1.55, "piso": 3, "transporte_vertical": false}, "compuesto": {"cantidad": 2, "merma_pct": 10, "precio_catalogo_cop": 400000, "ingredientes": [{"nombre": "cemento", "consumo_por_unidad": 360, "precio_cop": 780}, {"nombre": "arena", "consumo_por_unidad": 1.1, "precio_cop": 95000}]}},
+  {"concreto": {"volumen_plano_m3": 50, "origen": "mezclado_en_obra", "concreto_cop_m3": 450000, "bombeo": {"tarifa_cop_m3": 25000, "minimo_cop_despacho": 100000, "despachos": 1}}}
+],
 "/aquai/caudales": [
   {"altura_msnm": 500.0, "poblacion_diseno": 5000}
 ],

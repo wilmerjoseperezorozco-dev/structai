@@ -245,6 +245,7 @@ def apu_zapata_120x120x45():
         norma_ref="NSR-10 C.15 — Cimentaciones superficiales | Catálogo de precios StructAI B/QUILLA (base 2018 ×1.82)"
     )
 
+KG_BARRA_38_6M = 0.560 * 6.0   # barra de 3/8" × 6 m: 3,36 kg
 ESPESOR_PLACA_ALIG_M, VOLUMEN_CASETON_ALIG_M3_M2 = 0.60, 0.40   # 0,20 m³ de concreto + 0,40 m³ de casetón por m²
 
 
@@ -555,7 +556,7 @@ def apu_acero_barra_38_instalada():
         descripcion='Barra corrugada G-60 3/8" (9.5 mm) figurada e instalada',
         unidad=UnidadMedida.KG,
         materiales=[
-            MaterialItem("BARR", 'Barra corrugada G-60 3/8"x6m', UnidadMedida.UN, 0.015, P["BARR_38_6M"], desperdicio=0.03),
+            MaterialItem("BARR", 'Barra corrugada G-60 3/8"x6m', UnidadMedida.UN, round(1 / KG_BARRA_38_6M, 4), P["BARR_38_6M"], desperdicio=0.03),
             MaterialItem("ALM",  "Alambre negro #18",             UnidadMedida.KG, 0.006, P["ALM_18_KG"],  desperdicio=0.05),
         ],
         mano_obra=[
@@ -644,7 +645,7 @@ def apu_columna_confinamiento():
         descripcion="Columna confinamiento 20x12 cm concreto f'c=17.5 MPa + acero",
         unidad=UnidadMedida.ML,
         materiales=[
-            MaterialItem("CTO",  "Concreto 2500 PSI premezclado",        UnidadMedida.M3, 0.0024, P["CTO_2500"], desperdicio=0.04),
+            MaterialItem("CTO",  "Concreto 2500 PSI premezclado",        UnidadMedida.M3, 0.20 * 0.12, P["CTO_2500"], desperdicio=0.04),
             MaterialItem("ACE",  "Acero corrugado G-60 3/8",             UnidadMedida.KG, 1.8,   P["ACE_G60_KG"], desperdicio=0.03),
             MaterialItem("FORM", "Formaleta columna confinamiento",       UnidadMedida.M2, 0.08,  P["FORM_M2"] * 5),
         ],

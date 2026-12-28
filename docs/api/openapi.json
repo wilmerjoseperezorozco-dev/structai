@@ -724,6 +724,69 @@
     "title": "Acelerograma",
     "type": "object"
    },
+   "Acero": {
+    "additionalProperties": false,
+    "properties": {
+     "acero_cop_kg": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "Acero Cop Kg",
+      "type": "number"
+     },
+     "alambre_cop_kg": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "Alambre Cop Kg",
+      "type": "number"
+     },
+     "alambre_pct": {
+      "default": 2.0,
+      "description": "Alambre recocido, en % del peso del acero",
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Alambre Pct",
+      "type": "number"
+     },
+     "ganchos_y_traslapos_pct": {
+      "default": 15.0,
+      "description": "Parte del peso REAL que omite una cuantía. Usual: 12 a 18 %",
+      "maximum": 40.0,
+      "minimum": 0.0,
+      "title": "Ganchos Y Traslapos Pct",
+      "type": "number"
+     },
+     "incluye_ganchos_y_traslapos": {
+      "description": "True si viene de una cartilla; False si viene de una cuantía teórica",
+      "title": "Incluye Ganchos Y Traslapos",
+      "type": "boolean"
+     },
+     "kg_plano": {
+      "description": "Peso del plano, la cartilla o la cuantía",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000000.0,
+      "title": "Kg Plano",
+      "type": "number"
+     },
+     "origen": {
+      "description": "Fija la merma por corte: 3 % o 10 %",
+      "enum": [
+       "figurado_en_planta",
+       "cortado_en_obra"
+      ],
+      "title": "Origen",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kg_plano",
+     "incluye_ganchos_y_traslapos",
+     "origen",
+     "acero_cop_kg",
+     "alambre_cop_kg"
+    ],
+    "title": "Acero",
+    "type": "object"
+   },
    "Actividad": {
     "additionalProperties": false,
     "properties": {
@@ -3846,6 +3909,38 @@
     "title": "BombaRed",
     "type": "object"
    },
+   "Bombeo": {
+    "additionalProperties": false,
+    "properties": {
+     "despachos": {
+      "description": "Días o viajes de bomba en que se reparte el concreto",
+      "maximum": 10000.0,
+      "minimum": 1.0,
+      "title": "Despachos",
+      "type": "integer"
+     },
+     "minimo_cop_despacho": {
+      "description": "Lo que cobra la bomba aunque el despacho sea pequeño",
+      "maximum": 1000000000000.0,
+      "minimum": 0.0,
+      "title": "Minimo Cop Despacho",
+      "type": "number"
+     },
+     "tarifa_cop_m3": {
+      "maximum": 10000000.0,
+      "minimum": 0.0,
+      "title": "Tarifa Cop M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "tarifa_cop_m3",
+     "minimo_cop_despacho",
+     "despachos"
+    ],
+    "title": "Bombeo",
+    "type": "object"
+   },
    "BombeoRequest": {
     "additionalProperties": false,
     "properties": {
@@ -5185,22 +5280,30 @@
     "additionalProperties": false,
     "description": "Se compra y se reutiliza: a cada losa le toca precio / usos.",
     "properties": {
+     "mantenimiento": {
+      "default": 0.0,
+      "description": "Desmoldante y reparación, como fracción de la cuota de cada uso",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Mantenimiento",
+      "type": "number"
+     },
      "material": {
       "const": "guadua",
       "title": "Material",
       "type": "string"
      },
      "precio_compra_cop_m3": {
-      "default": 111300,
-      "description": "Por defecto, el del catálogo de precios StructAI",
+      "default": 141250,
+      "description": "Por m³ de casetón. Equivale a 56.500 COP/m² de losa con 0,40 m³/m²",
       "exclusiveMinimum": 0.0,
       "maximum": 10000000.0,
       "title": "Precio Compra Cop M3",
       "type": "number"
      },
      "usos": {
-      "default": 3.5,
-      "description": "Losas en que se reparte la compra. En obra, 3 o 4",
+      "default": 4.0,
+      "description": "Losas en que se reparte la compra. En obra, de 3 a 5",
       "maximum": 20.0,
       "minimum": 1.0,
       "title": "Usos",
@@ -5256,14 +5359,22 @@
    "CasetonTriplex": {
     "additionalProperties": false,
     "properties": {
+     "mantenimiento": {
+      "default": 0.1,
+      "description": "Desmoldante y reparación, como fracción de la cuota de cada uso",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Mantenimiento",
+      "type": "number"
+     },
      "material": {
       "const": "triplex",
       "title": "Material",
       "type": "string"
      },
      "precio_compra_cop_m3": {
-      "default": 111300,
-      "description": "Por defecto, el del catálogo de precios StructAI",
+      "default": 281250,
+      "description": "Por m³ de casetón. Equivale a 112.500 COP/m² de losa con 0,40 m³/m²",
       "exclusiveMinimum": 0.0,
       "maximum": 10000000.0,
       "title": "Precio Compra Cop M3",
@@ -7376,6 +7487,99 @@
      "norma"
     ],
     "title": "Comprobacion",
+    "type": "object"
+   },
+   "Compuesto": {
+    "additionalProperties": false,
+    "properties": {
+     "cantidad": {
+      "description": "Cantidad geométrica de mortero, pañete u otra mezcla",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000000.0,
+      "title": "Cantidad",
+      "type": "number"
+     },
+     "ingredientes": {
+      "items": {
+       "$ref": "#/components/schemas/Ingrediente"
+      },
+      "maxItems": 15,
+      "minItems": 1,
+      "title": "Ingredientes",
+      "type": "array"
+     },
+     "merma_pct": {
+      "description": "Lo que se cae, se fragua o rellena irregularidades",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Merma Pct",
+      "type": "number"
+     },
+     "precio_catalogo_cop": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 1000000000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Precio del compuesto ya hecho, para contrastarlo",
+      "title": "Precio Catalogo Cop"
+     }
+    },
+    "required": [
+     "cantidad",
+     "ingredientes",
+     "merma_pct"
+    ],
+    "title": "Compuesto",
+    "type": "object"
+   },
+   "Concreto": {
+    "additionalProperties": false,
+    "properties": {
+     "bombeo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Bombeo"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Solo si se bombea"
+     },
+     "concreto_cop_m3": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000000.0,
+      "title": "Concreto Cop M3",
+      "type": "number"
+     },
+     "origen": {
+      "description": "Fija la merma: 3 % o 7,5 %",
+      "enum": [
+       "premezclado",
+       "mezclado_en_obra"
+      ],
+      "title": "Origen",
+      "type": "string"
+     },
+     "volumen_plano_m3": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000000.0,
+      "title": "Volumen Plano M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "volumen_plano_m3",
+     "origen",
+     "concreto_cop_m3"
+    ],
+    "title": "Concreto",
     "type": "object"
    },
    "ConcretoRequest": {
@@ -14400,6 +14604,39 @@
     "title": "EvaluacionVulnerabilidadRequest",
     "type": "object"
    },
+   "Excavacion": {
+    "additionalProperties": false,
+    "properties": {
+     "expansion_pct": {
+      "description": "Aumento de volumen al soltarse. Usual: 20 a 35 % según el suelo",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Expansion Pct",
+      "type": "number"
+     },
+     "transporte_cop_m3_suelto": {
+      "description": "Tarifa de la volqueta por m³ suelto",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000000.0,
+      "title": "Transporte Cop M3 Suelto",
+      "type": "number"
+     },
+     "volumen_banco_m3": {
+      "description": "Volumen del plano, suelo sin excavar",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000000.0,
+      "title": "Volumen Banco M3",
+      "type": "number"
+     }
+    },
+    "required": [
+     "volumen_banco_m3",
+     "expansion_pct",
+     "transporte_cop_m3_suelto"
+    ],
+    "title": "Excavacion",
+    "type": "object"
+   },
    "ExponenteGrupo": {
     "additionalProperties": false,
     "properties": {
@@ -15551,6 +15788,55 @@
      "devolucion_retencion_periodos"
     ],
     "title": "FormaPago",
+    "type": "object"
+   },
+   "Formaleta": {
+    "additionalProperties": false,
+    "properties": {
+     "area_apuntalada_m2": {
+      "description": "Área en planta sobre tacos, cerchas o camillas; 0 si no lleva",
+      "maximum": 1000000.0,
+      "minimum": 0.0,
+      "title": "Area Apuntalada M2",
+      "type": "number"
+     },
+     "area_contacto_m2": {
+      "description": "Superficie de concreto que toca el tablero",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "Area Contacto M2",
+      "type": "number"
+     },
+     "dias_soporte": {
+      "description": "Días hasta descimbrar. En losas, de 14 a 21",
+      "maximum": 365.0,
+      "minimum": 0.0,
+      "title": "Dias Soporte",
+      "type": "number"
+     },
+     "soporte_cop_m2_mes": {
+      "description": "Alquiler del soporte por m² de planta y por mes",
+      "maximum": 10000000.0,
+      "minimum": 0.0,
+      "title": "Soporte Cop M2 Mes",
+      "type": "number"
+     },
+     "tablero_cop_m2_uso": {
+      "description": "Precio del tablero por m² de contacto y por uso",
+      "exclusiveMinimum": 0.0,
+      "maximum": 10000000.0,
+      "title": "Tablero Cop M2 Uso",
+      "type": "number"
+     }
+    },
+    "required": [
+     "area_contacto_m2",
+     "tablero_cop_m2_uso",
+     "area_apuntalada_m2",
+     "soporte_cop_m2_mes",
+     "dias_soporte"
+    ],
+    "title": "Formaleta",
     "type": "object"
    },
    "FranjaMaciza": {
@@ -17307,6 +17593,37 @@
     "title": "Ingeniero",
     "type": "object"
    },
+   "Ingrediente": {
+    "additionalProperties": false,
+    "properties": {
+     "consumo_por_unidad": {
+      "description": "Consumo por unidad de material compuesto",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "Consumo Por Unidad",
+      "type": "number"
+     },
+     "nombre": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Nombre",
+      "type": "string"
+     },
+     "precio_cop": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000000000.0,
+      "title": "Precio Cop",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nombre",
+     "consumo_por_unidad",
+     "precio_cop"
+    ],
+    "title": "Ingrediente",
+    "type": "object"
+   },
    "IntegridadC13385": {
     "additionalProperties": false,
     "description": "#574 F4: barras inferiores de integridad que pasan por el núcleo de la columna (C.13.3.8.5).",
@@ -17810,49 +18127,6 @@
      "DQO"
     ],
     "title": "LimitesRes0631",
-    "type": "object"
-   },
-   "Linea": {
-    "properties": {
-     "concepto": {
-      "title": "Concepto",
-      "type": "string"
-     },
-     "ecuacion": {
-      "default": "",
-      "title": "Ecuacion",
-      "type": "string"
-     },
-     "estado": {
-      "enum": [
-       "ENTRADA",
-       "NSR-10 (leído)",
-       "CALCULADO",
-       "HIPÓTESIS"
-      ],
-      "title": "Estado",
-      "type": "string"
-     },
-     "referencia": {
-      "default": "",
-      "title": "Referencia",
-      "type": "string"
-     },
-     "unidad": {
-      "default": "",
-      "title": "Unidad",
-      "type": "string"
-     },
-     "valor": {
-      "title": "Valor"
-     }
-    },
-    "required": [
-     "concepto",
-     "valor",
-     "estado"
-    ],
-    "title": "Linea",
     "type": "object"
    },
    "LineaInfluencia": {
@@ -18702,6 +18976,59 @@
     "title": "ManningResponse",
     "type": "object"
    },
+   "ManoObra": {
+    "additionalProperties": false,
+    "properties": {
+     "cantidad": {
+      "description": "Unidades de la actividad (m², m³, kg…)",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000000.0,
+      "title": "Cantidad",
+      "type": "number"
+     },
+     "factor_prestacional": {
+      "default": 1.6084,
+      "maximum": 3.0,
+      "minimum": 1.0,
+      "title": "Factor Prestacional",
+      "type": "number"
+     },
+     "jornal_basico_cuadrilla_cop_dia": {
+      "description": "Suma de jornales básicos, sin prestaciones",
+      "exclusiveMinimum": 0.0,
+      "maximum": 100000000.0,
+      "title": "Jornal Basico Cuadrilla Cop Dia",
+      "type": "number"
+     },
+     "piso": {
+      "maximum": 100.0,
+      "minimum": 1.0,
+      "title": "Piso",
+      "type": "integer"
+     },
+     "rendimiento_piso_1": {
+      "description": "Unidades por día de la cuadrilla en el piso 1",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000.0,
+      "title": "Rendimiento Piso 1",
+      "type": "number"
+     },
+     "transporte_vertical": {
+      "description": "True si hay pluma, malacate o torre grúa",
+      "title": "Transporte Vertical",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "cantidad",
+     "rendimiento_piso_1",
+     "jornal_basico_cuadrilla_cop_dia",
+     "piso",
+     "transporte_vertical"
+    ],
+    "title": "ManoObra",
+    "type": "object"
+   },
    "MantenimientoRequest": {
     "additionalProperties": false,
     "properties": {
@@ -19096,14 +19423,14 @@
      },
      "cargas": {
       "items": {
-       "$ref": "#/components/schemas/Linea"
+       "$ref": "#/components/schemas/contrato_motor__memoria_calculo__Linea"
       },
       "title": "Cargas",
       "type": "array"
      },
      "datos_entrada": {
       "items": {
-       "$ref": "#/components/schemas/Linea"
+       "$ref": "#/components/schemas/contrato_motor__memoria_calculo__Linea"
       },
       "title": "Datos Entrada",
       "type": "array"
@@ -19137,7 +19464,7 @@
      },
      "modelacion": {
       "items": {
-       "$ref": "#/components/schemas/Linea"
+       "$ref": "#/components/schemas/contrato_motor__memoria_calculo__Linea"
       },
       "title": "Modelacion",
       "type": "array"
@@ -22424,6 +22751,66 @@
      "tipo"
     ],
     "title": "ParSedimentador",
+    "type": "object"
+   },
+   "ParejaRevisada": {
+    "additionalProperties": false,
+    "properties": {
+     "avisos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Avisos",
+      "type": "array"
+     },
+     "costo_cop": {
+      "title": "Costo Cop",
+      "type": "number"
+     },
+     "costo_directo_del_plano_cop": {
+      "description": "Cantidad del plano × precio, sin separar cobro de geometría",
+      "title": "Costo Directo Del Plano Cop",
+      "type": "number"
+     },
+     "faltante_cop": {
+      "title": "Faltante Cop",
+      "type": "number"
+     },
+     "faltante_pct": {
+      "description": "Sobre el costo separado: qué parte se dejaría de presupuestar",
+      "title": "Faltante Pct",
+      "type": "number"
+     },
+     "lineas": {
+      "items": {
+       "$ref": "#/components/schemas/motor_apu__parejas_criticas__Linea"
+      },
+      "title": "Lineas",
+      "type": "array"
+     },
+     "pareja": {
+      "enum": [
+       "formaleta",
+       "excavacion",
+       "acero",
+       "concreto",
+       "mano_obra",
+       "compuesto"
+      ],
+      "title": "Pareja",
+      "type": "string"
+     }
+    },
+    "required": [
+     "pareja",
+     "costo_directo_del_plano_cop",
+     "costo_cop",
+     "faltante_cop",
+     "faltante_pct",
+     "lineas",
+     "avisos"
+    ],
+    "title": "ParejaRevisada",
     "type": "object"
    },
    "ParteSalida": {
@@ -34092,6 +34479,58 @@
      "en_borde_dominio"
     ],
     "title": "ResultadoPantallaMultinivel",
+    "type": "object"
+   },
+   "ResultadoParejasCriticas": {
+    "properties": {
+     "advertencias": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advertencias",
+      "type": "array"
+     },
+     "aviso_responsabilidad_profesional": {
+      "default": "Resultado de apoyo al diseño: no sustituye el criterio, la verificación ni la firma de un ingeniero matriculado responsable del proyecto (Ley 400 de 1997; NSR-10, Título A).",
+      "title": "Aviso Responsabilidad Profesional",
+      "type": "string"
+     },
+     "ecuacion": {
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "en_borde_dominio": {
+      "title": "En Borde Dominio",
+      "type": "boolean"
+     },
+     "referencia_normativa": {
+      "title": "Referencia Normativa",
+      "type": "string"
+     },
+     "supuestos": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Supuestos",
+      "type": "array"
+     },
+     "unidad_si": {
+      "title": "Unidad Si",
+      "type": "string"
+     },
+     "valor": {
+      "$ref": "#/components/schemas/ValorParejasCriticas"
+     }
+    },
+    "required": [
+     "valor",
+     "unidad_si",
+     "ecuacion",
+     "referencia_normativa",
+     "supuestos",
+     "en_borde_dominio"
+    ],
+    "title": "ResultadoParejasCriticas",
     "type": "object"
    },
    "ResultadoPedestal": {
@@ -47340,6 +47779,73 @@
     "title": "SolicitudPantallaMultinivel",
     "type": "object"
    },
+   "SolicitudParejasCriticas": {
+    "additionalProperties": false,
+    "properties": {
+     "acero": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Acero"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "compuesto": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Compuesto"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "concreto": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Concreto"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "excavacion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Excavacion"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "formaleta": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Formaleta"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "mano_obra": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ManoObra"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "title": "SolicitudParejasCriticas",
+    "type": "object"
+   },
    "SolicitudParetoPortico": {
     "additionalProperties": false,
     "properties": {
@@ -59521,6 +60027,38 @@
     "title": "ValorPantallaMultinivel",
     "type": "object"
    },
+   "ValorParejasCriticas": {
+    "additionalProperties": false,
+    "properties": {
+     "costo_cop": {
+      "title": "Costo Cop",
+      "type": "number"
+     },
+     "costo_directo_del_plano_cop": {
+      "title": "Costo Directo Del Plano Cop",
+      "type": "number"
+     },
+     "faltante_cop": {
+      "title": "Faltante Cop",
+      "type": "number"
+     },
+     "parejas": {
+      "items": {
+       "$ref": "#/components/schemas/ParejaRevisada"
+      },
+      "title": "Parejas",
+      "type": "array"
+     }
+    },
+    "required": [
+     "parejas",
+     "costo_directo_del_plano_cop",
+     "costo_cop",
+     "faltante_cop"
+    ],
+    "title": "ValorParejasCriticas",
+    "type": "object"
+   },
    "ValorPedestal": {
     "additionalProperties": false,
     "properties": {
@@ -62997,6 +63535,49 @@
     "title": "ZonaSismicaRequest",
     "type": "object"
    },
+   "contrato_motor__memoria_calculo__Linea": {
+    "properties": {
+     "concepto": {
+      "title": "Concepto",
+      "type": "string"
+     },
+     "ecuacion": {
+      "default": "",
+      "title": "Ecuacion",
+      "type": "string"
+     },
+     "estado": {
+      "enum": [
+       "ENTRADA",
+       "NSR-10 (leído)",
+       "CALCULADO",
+       "HIPÓTESIS"
+      ],
+      "title": "Estado",
+      "type": "string"
+     },
+     "referencia": {
+      "default": "",
+      "title": "Referencia",
+      "type": "string"
+     },
+     "unidad": {
+      "default": "",
+      "title": "Unidad",
+      "type": "string"
+     },
+     "valor": {
+      "title": "Valor"
+     }
+    },
+    "required": [
+     "concepto",
+     "valor",
+     "estado"
+    ],
+    "title": "Linea",
+    "type": "object"
+   },
    "contrato_motor__memoria_calculo__Verificacion": {
     "properties": {
      "capacidad": {
@@ -63038,6 +63619,40 @@
      "referencia"
     ],
     "title": "Verificacion",
+    "type": "object"
+   },
+   "motor_apu__parejas_criticas__Linea": {
+    "additionalProperties": false,
+    "properties": {
+     "cantidad": {
+      "title": "Cantidad",
+      "type": "number"
+     },
+     "concepto": {
+      "title": "Concepto",
+      "type": "string"
+     },
+     "costo_cop": {
+      "title": "Costo Cop",
+      "type": "number"
+     },
+     "precio_cop": {
+      "title": "Precio Cop",
+      "type": "number"
+     },
+     "unidad": {
+      "title": "Unidad",
+      "type": "string"
+     }
+    },
+    "required": [
+     "concepto",
+     "cantidad",
+     "unidad",
+     "precio_cop",
+     "costo_cop"
+    ],
+    "title": "Linea",
     "type": "object"
    },
    "motor_concreto__flecha_losa__SeccionMaciza": {
@@ -64757,6 +65372,47 @@
      }
     },
     "summary": "Apu Losa Aligerada",
+    "tags": [
+     "APU"
+    ]
+   }
+  },
+  "/apu/parejas-criticas": {
+   "post": {
+    "operationId": "endpoint_parejas_criticas_apu_parejas_criticas_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudParejasCriticas"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoParejasCriticas"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Geometría frente a cobro: formaleta, excavación, acero, concreto, mano de obra y materiales compuestos",
     "tags": [
      "APU"
     ]
@@ -73300,6 +73956,47 @@
      }
     },
     "summary": "Apu Losa Aligerada",
+    "tags": [
+     "APU"
+    ]
+   }
+  },
+  "/v1/apu/parejas-criticas": {
+   "post": {
+    "operationId": "endpoint_parejas_criticas_v1_apu_parejas_criticas_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SolicitudParejasCriticas"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultadoParejasCriticas"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Geometría frente a cobro: formaleta, excavación, acero, concreto, mano de obra y materiales compuestos",
     "tags": [
      "APU"
     ]
