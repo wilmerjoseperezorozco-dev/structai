@@ -187,7 +187,12 @@ def _caso_1574(luces, alturas, D, L, ciudad, depto, suelo):
     (_caso_1574((6.3, 7.2, 4.9, 5.3), (3.2, 3.0, 3.0, 3.0, 3.0), 23.1, 9.3, "Cali", "Valle del Cauca", "D"), 111.68e6, 0.85),
     (_caso_1574((4.7, 5.8, 5.1), (4.0, 3.0, 3.0), 19.2, 5.0, "Cali", "Valle del Cauca", "C"), 32.46e6, 0.96),
 ])
-def test_1574_una_seccion_que_falla_con_unos_vecinos_no_queda_vetada(caso, antes, tope):
+def test_1574_una_seccion_que_falla_con_unos_vecinos_no_queda_vetada(monkeypatch, caso, antes, tope):
+    """`antes` se midió con los precios de entonces: los dos costos se comparan con esos mismos precios (#528)."""
+    from motor_apu import cantidades
+    for tabla, valores in ((cantidades.P, {"DESENC_LT": 16_000}), (cantidades.S, {"OFICIAL": 72_000, "AYUDANTE": 48_000})):
+        for clave, valor in valores.items():
+            monkeypatch.setitem(tabla, clave, valor)
     r = pp.diseno_por_pisos(caso, presupuesto_trabajo=2000, limite_tiempo_s=1e6)
     assert r.optimo.factible and r.optimo.costo <= tope * antes
     assert r.diagnostico["busqueda_completa"] is False              # la deriva linealizada descartó opciones: no se declara completa
