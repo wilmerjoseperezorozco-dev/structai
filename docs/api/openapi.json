@@ -15805,8 +15805,15 @@
       "type": "number"
      },
      "tcpi": {
-      "title": "Tcpi",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tcpi"
      },
      "type": {
       "title": "Type",
@@ -38270,6 +38277,17 @@
       ],
       "title": "N Projects"
      },
+     "n_sin_eac": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "N Sin Eac"
+     },
      "n_sin_ppi": {
       "anyOf": [
        {
@@ -40619,8 +40637,15 @@
       "type": "number"
      },
      "tcpi": {
-      "title": "Tcpi",
-      "type": "number"
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tcpi"
      }
     },
     "required": [
