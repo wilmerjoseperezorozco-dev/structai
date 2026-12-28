@@ -12,6 +12,12 @@
       },
       "condicion_4": {
         "valor": false,
+        "estado": "pendiente",
+        "desplegado": {
+          "commit": "c817ab3c",
+          "fecha": "2026-12-28",
+          "evidencia": "Despliegue 52287178978 de GitHub Actions; el OpenAPI de producción publica las mismas 488 rutas (método y camino) que ese commit."
+        },
         "evidencia": "Pendiente de re-verificar en AWS Lambda (#664): la llamada real anterior fue contra una revisión de Cloud Run que ya no sirve tráfico.",
         "historial": [
           {
@@ -34,6 +40,12 @@
       },
       "condicion_4": {
         "valor": false,
+        "estado": "pendiente",
+        "desplegado": {
+          "commit": "c817ab3c",
+          "fecha": "2026-12-28",
+          "evidencia": "Despliegue 52287178978 de GitHub Actions; el OpenAPI de producción publica las mismas 488 rutas (método y camino) que ese commit."
+        },
         "evidencia": "Pendiente de re-verificar en AWS Lambda (#664): la llamada real anterior fue contra una revisión de Cloud Run que ya no sirve tráfico.",
         "historial": [
           {
@@ -48,6 +60,12 @@
     "licuacion": {
       "condicion_4": {
         "valor": false,
+        "estado": "pendiente",
+        "desplegado": {
+          "commit": "c817ab3c",
+          "fecha": "2026-12-28",
+          "evidencia": "Despliegue 52287178978 de GitHub Actions; el OpenAPI de producción publica las mismas 488 rutas (método y camino) que ese commit."
+        },
         "evidencia": "Pendiente de re-verificar en AWS Lambda (#664): la llamada real anterior fue contra una revisión de Cloud Run que ya no sirve tráfico. Además, la licuación usa por defecto el método v2 (Boulanger e Idriss 2014) desde el 2026-12-07 (#600): la llamada de 2026-11-16 fue con v1.",
         "historial": [
           {
@@ -62,6 +80,12 @@
     "aquai": {
       "condicion_4": {
         "valor": false,
+        "estado": "pendiente",
+        "desplegado": {
+          "commit": "c817ab3c",
+          "fecha": "2026-12-28",
+          "evidencia": "Despliegue 52287178978 de GitHub Actions; el OpenAPI de producción publica las mismas 488 rutas (método y camino) que ese commit."
+        },
         "evidencia": "Pendiente de re-verificar en AWS Lambda (#664): la llamada real anterior fue contra una revisión de Cloud Run que ya no sirve tráfico.",
         "historial": [
           {

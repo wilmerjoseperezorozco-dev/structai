@@ -116,10 +116,14 @@ def anonimizar(nombre_ds: str, fila: dict, k: bytes) -> dict:
     return fila
 
 
+def bytes_en_disco(carpeta: Path = RAW) -> int:
+    """Tamaño real de los CSV, contado una vez. Antes, al reanudar, el archivo a medias se sumaba dos veces (#834)."""
+    return sum(f.stat().st_size for f in carpeta.glob("*.csv"))
+
+
 def main() -> None:
     RAW.mkdir(parents=True, exist_ok=True)
     k = clave()
-    total = sum(f.stat().st_size for f in RAW.glob("*.csv"))
     cliente = httpx.Client(timeout=300, headers={"User-Agent": "structai-datos-abiertos/1.0"})
     for ds in DATASETS:
         destino = RAW / f"{ds['nombre']}.csv"
@@ -162,19 +166,17 @@ def main() -> None:
                 escritos += len(filas)
                 offset += PAGINA
                 fh.flush()
-                tam = total + destino.stat().st_size
+                tam = bytes_en_disco(RAW)
                 print(f"  {ds['nombre']}: {escritos:,} filas, acumulado {tam / 1e6:.0f} MB", flush=True)
                 if tam > TOPE_BYTES:
                     print("TOPE DE 1 GB ALCANZADO: se detiene la descarga", flush=True)
-                    total = tam
                     return
                 if len(filas) < PAGINA:
                     break
                 time.sleep(1.5)
-        total += destino.stat().st_size
         completo.write_text(str(escritos))
         print(f"{ds['nombre']}: {escritos:,} filas, {destino.stat().st_size / 1e6:.1f} MB", flush=True)
-    print(f"TOTAL en raw/: {total / 1e6:.0f} MB (tope {TOPE_BYTES / 1e6:.0f} MB)")
+    print(f"TOTAL en raw/: {bytes_en_disco(RAW) / 1e6:.0f} MB (tope {TOPE_BYTES / 1e6:.0f} MB)")
 
 
 if __name__ == "__main__":

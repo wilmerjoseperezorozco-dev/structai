@@ -1,8 +1,8 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1195,
- "funciones": 6072,
+ "modulos": 1196,
+ "funciones": 6078,
  "resolucion": {
   "externo": 1528,
   "import": 564,
@@ -33851,7 +33851,7 @@
       "efecto"
      ],
      "via": "local",
-     "linea": "scripts/ingesta/secop_sgr/descargar.py:121",
+     "linea": "scripts/ingesta/secop_sgr/descargar.py:126",
      "norma": false
     },
     {
@@ -33861,7 +33861,7 @@
       "red"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/secop_sgr/descargar.py:123",
+     "linea": "scripts/ingesta/secop_sgr/descargar.py:127",
      "norma": false
     },
     {
@@ -33871,7 +33871,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/secop_sgr/descargar.py:161",
+     "linea": "scripts/ingesta/secop_sgr/descargar.py:165",
      "norma": false
     },
     {
@@ -33881,7 +33881,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/ingesta/secop_sgr/descargar.py:175",
+     "linea": "scripts/ingesta/secop_sgr/descargar.py:177",
      "norma": false
     }
    ]
@@ -34302,7 +34302,7 @@
       "red"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:60",
+     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:61",
      "norma": false
     },
     {
@@ -34312,7 +34312,7 @@
       "red"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:60",
+     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:61",
      "norma": false
     },
     {
@@ -34322,7 +34322,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:66",
+     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:67",
      "norma": false
     },
     {
@@ -34358,7 +34358,7 @@
       "red"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:60",
+     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:61",
      "norma": false
     },
     {
@@ -34368,7 +34368,7 @@
       "red"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:60",
+     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:61",
      "norma": false
     },
     {
@@ -34378,7 +34378,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:66",
+     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:67",
      "norma": false
     },
     {
@@ -39707,7 +39707,7 @@
       "red"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:60",
+     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:61",
      "norma": false
     },
     {
@@ -39717,7 +39717,7 @@
       "red"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:60",
+     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:61",
      "norma": false
     },
     {
@@ -39727,7 +39727,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:66",
+     "linea": "scripts/satelite/piloto_deslizamientos_caribe.py:67",
      "norma": false
     }
    ]
@@ -43010,7 +43010,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/matriz_madurez.py:148",
+     "linea": "scripts/inventario/matriz_madurez.py:159",
      "norma": false
     }
    ]
@@ -43060,7 +43060,7 @@
       "efecto"
      ],
      "via": "externo",
-     "linea": "scripts/inventario/registro_motores.py:267",
+     "linea": "scripts/inventario/registro_motores.py:271",
      "norma": false
     }
    ]
