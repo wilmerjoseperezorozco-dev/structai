@@ -140,6 +140,14 @@ export const precios: ConsultarResponse = {
   aviso_responsabilidad: null,
 };
 
+export const productosYLista: ConsultarResponse = {
+  ...base,
+  dominio: "normativa_general",
+  dominio_label: "Normativa general (NSR-10 / NTC)",
+  respuesta: "1.\n\n   **Período**: Ta = 0.1*N, donde N es el número de pisos: Ta = 0.1*5 = 0.5 s y no pasa de Cu*Ta.\n\n2.\n\n   **Deriva**: *revísala* con `a*b`.",
+  aviso_responsabilidad: AVISO_RESPONSABILIDAD,
+};
+
 export const linkPeligroso: ConsultarResponse = {
   ...base,
   dominio: "normativa_general",

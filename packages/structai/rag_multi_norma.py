@@ -39,6 +39,7 @@ import pais_zonificacion
 import plugins_chat
 import politica_llm
 import alcance_territorial
+import calculo_chat
 import articulos_fijos
 import complementos_nsr10
 import formulas_texto
@@ -2882,7 +2883,7 @@ def ask(question: str, norma_hint: Optional[str] = None, top_k: int = TOP_K_DEFA
     # contenido desactualizado sin que nadie se entere. norma_hint entra en
     # la clave (vía `ruta`) porque la MISMA pregunta con un hint distinto
     # puede recuperar contexto distinto.
-    directo = _informe_sitio_directo(question)
+    directo = _informe_sitio_directo(question) or calculo_chat.respuesta_directa(question)
     if directo is not None:
         return directo
     usa_cache = not _quiere_actualidad(question)
@@ -3467,6 +3468,9 @@ def ask_delegado(question: str, top_k: int = TOP_K_DEFAULT_RAG) -> dict:
     if directo is not None:
         directo.setdefault("metodo_enrutamiento", "informe_sitio")
         return directo
+    calculo = calculo_chat.respuesta_directa(question)
+    if calculo is not None:
+        return {**calculo, "metodo_enrutamiento": "calculo_directo"}
     motores, metodo_enrutamiento, score_enrutamiento = _route_con_metodo(question)
     motores = plugins_chat.depurar_motores_extranjeros(question, motores, sgc_amenaza_sismica.detectar_municipio_en_texto)
     try:
