@@ -219,3 +219,12 @@ def test_los_motores_sin_declarar_solo_pueden_bajar_1338(datos, monkeypatch):
     assert any(uno in p and "pendiente" in p for p in mc.validar_global(datos))
     monkeypatch.setattr(mc, "SIN_DECLARAR", todos | {"motor-concreto"})
     assert mc.validar_global(datos) == ["motor-concreto ya tiene la declaración completa: quítelo de SIN_DECLARAR"]
+
+
+def test_una_salida_condicional_no_forma_arista_1099():
+    import matriz_coherencia as mc
+    a = {"id": "a", "estado": "implementado", "declaracion": "completa", "entradas": [], "salidas": [{"magnitud": "x", "acceso": "endpoint"}]}
+    b = {"id": "b", "estado": "implementado", "declaracion": "completa", "entradas": [{"magnitud": "x", "acceso": "endpoint"}], "salidas": []}
+    assert len(mc.aristas([a, b])) == 1
+    a["salidas"][0]["condicion"] = "solo si se midió"
+    assert mc.aristas([a, b]) == []

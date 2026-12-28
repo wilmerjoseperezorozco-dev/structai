@@ -201,7 +201,7 @@ class NTC5147Response(_VerificacionNTC):
 
 class NTC6008Response(BaseModel):
     termino: str
-    cumple: bool
-    definicion: str
+    encontrado: bool
+    explicacion: str
     mensaje: str
     timestamp: str

@@ -805,7 +805,7 @@ export const VIAS_MODULES: ModuleSpec[] = [
     id: "ntc6008",
     label: "Terminología de adoquines (NTC 6008)",
     grupo: "NTC Materiales",
-    descripcion: "Busca definiciones de terminología y clasificación de adoquines y losetas de concreto en NTC 6008.",
+    descripcion: "Explica en palabras de StructAI términos de adoquines y losetas de concreto. Las definiciones oficiales están en NTC 6008.",
     normaRef: "NTC 6008",
     submit: buscarTerminoNTC6008,
     fields: [

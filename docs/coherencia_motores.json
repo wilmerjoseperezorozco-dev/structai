@@ -273,7 +273,7 @@
         {"magnitud": "cortante_basal_kn", "acceso": "endpoint", "evidencia": "packages/motor-estructural/src/contrato_api.py::Vs_basal_kN"}
       ]
     },
-    {"id": "motor-exploracion", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /exploracion/pre-diseno"], "entradas": [{"magnitud": "nivel_freatico_m", "acceso": "endpoint", "evidencia": "packages/motor-exploracion/src/contrato_api.py::nivel_freatico_medido_m"}], "salidas": [{"magnitud": "nivel_freatico_m", "acceso": "endpoint", "evidencia": "packages/motor-exploracion/src/contrato_api.py::r_nf"}]},
+    {"id": "motor-exploracion", "tipo": "motor", "estado": "implementado", "declaracion": "completa", "endpoints": ["POST /exploracion/pre-diseno"], "entradas": [{"magnitud": "nivel_freatico_m", "acceso": "endpoint", "evidencia": "packages/motor-exploracion/src/contrato_api.py::nivel_freatico_medido_m"}], "salidas": [{"magnitud": "nivel_freatico_m", "acceso": "endpoint", "evidencia": "packages/motor-exploracion/src/contrato_api.py::r_nf", "condicion": "Solo si el usuario dio un nivel medido (estado «medido»): el motor lo devuelve igual. La alarma de relieve no produce una profundidad."}]},
     {
       "id": "motor-pilotes", "tipo": "motor", "estado": "implementado", "declaracion": "completa",
       "endpoints": ["POST /pilotes/capacidad", "POST /pilotes/asentamiento"],

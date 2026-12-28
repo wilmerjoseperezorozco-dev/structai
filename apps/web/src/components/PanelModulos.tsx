@@ -26,6 +26,8 @@ export interface CampoSpec {
   help?: string;
   /** Título bajo el que se agrupa; se escribe una vez, donde empieza el grupo. */
   seccion?: string;
+  /** Resultado de otro módulo del mismo panel que puede llenar este campo. */
+  desde?: { modulo: string; resultado: string };
   /** Si existe y devuelve false, el campo no se muestra ni se exige. */
   visibleSi?: (raw: Record<string, string>) => boolean;
 }
@@ -145,12 +147,44 @@ function Campo({ field, value, onChange }: { field: CampoSpec; value: string; on
   );
 }
 
+function TraerDeOtroModulo({ etiqueta, origen, disponible, onTraer }: { etiqueta: string; origen?: Origen; disponible: unknown; onTraer: () => void }) {
+  const hay = typeof disponible === "number";
+  if (origen && hay && String(disponible) === origen.valor) return <p role="status" className="mt-1 text-xs text-green-800">Traído de «{etiqueta}».</p>;
+  return (
+    <div className="mt-1 text-xs text-concrete-400">
+      {origen && <p role="alert" className="text-amber-800">«{etiqueta}» cambió después de traer este valor. Recalcúlalo y tráelo otra vez.</p>}
+      {hay ? (
+        <button type="button" onClick={onTraer} className="min-h-10 text-left text-navy-600 underline underline-offset-2 hover:text-navy-900">
+          Traer {String(disponible).replace(".", ",")} de «{etiqueta}»
+        </button>
+      ) : (
+        !origen && <p>Escríbelo, o calcula «{etiqueta}» y tráelo de allí.</p>
+      )}
+    </div>
+  );
+}
+
+/** De dónde salió un dato: sin registro, lo escribió el usuario. */
+interface Origen {
+  modulo: string;
+  resultado: string;
+  valor: string;
+  entradas: Record<string, unknown>;
+}
+
+interface Calculado {
+  crudas: Record<string, string>;
+  entradas: Record<string, unknown>;
+  datos: Record<string, unknown>;
+}
+
 interface Resultado {
   moduloId: string;
   /** Los datos como se leían en el formulario, para la memoria. */
   visibles: { etiqueta: string; valor: string }[];
   entradas: Record<string, unknown>;
   datos: Record<string, unknown>;
+  origenes: Record<string, Origen | "manual">;
 }
 
 export default function PanelModulos({
@@ -194,17 +228,37 @@ export default function PanelModulos({
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const values = formState[activeId];
+  // Último cálculo de cada módulo, para llevar un resultado a otro sin copiarlo a mano.
+  const [calculados, setCalculados] = useState<Record<string, Calculado>>({});
+  const [origenes, setOrigenes] = useState<Record<string, Record<string, Origen>>>({});
+  const vigente = (id: string): Calculado | null => {
+    const c = calculados[id];
+    return c && JSON.stringify(c.crudas) === JSON.stringify(formState[id]) ? c : null;
+  };
   // Un guardado que termina tarde solo marca «Guardado» si su resultado sigue en pantalla.
   const enPantalla = useRef<Resultado | null>(null);
   enPantalla.current = resultado;
 
   const handleField = (key: string, v: string) => {
     setFormState((prev) => ({ ...prev, [activeId]: { ...prev[activeId], [key]: v } }));
+    setOrigenes((prev) => {
+      const resto = { ...prev[activeId] };
+      delete resto[key];
+      return { ...prev, [activeId]: resto };
+    });
     // También mientras calcula: la respuesta será de los datos que se enviaron, no de los que se ven.
     if (resultado || loading) setDesactualizado(true);
   };
 
+  const traer = (campo: CampoSpec, c: Calculado) => {
+    const { modulo, resultado: nombre } = campo.desde!;
+    const valor = String(c.datos[nombre]);
+    handleField(campo.key, valor);
+    setOrigenes((prev) => ({ ...prev, [activeId]: { ...prev[activeId], [campo.key]: { modulo, resultado: nombre, valor, entradas: c.entradas } } }));
+  };
+
   const cargarEjemplo = () => {
+    setOrigenes((prev) => ({ ...prev, [activeId]: {} }));
     setFormState((prev) => ({ ...prev, [activeId]: { ...defaultsFor(active.fields), ...active.ejemplo } }));
     if (resultado || loading) setDesactualizado(true);
   };
@@ -236,11 +290,13 @@ export default function PanelModulos({
       return;
     }
     const visibles = datosVisibles(modulo, values);
+    const deDonde = Object.fromEntries(modulo.fields.filter((f) => f.desde).map((f) => [f.key, origenes[modulo.id]?.[f.key] ?? ("manual" as const)]));
     setLoading(true);
     try {
       const datos = await modulo.submit(entradas);
       if (id !== peticion.current) return;
-      setResultado({ moduloId: modulo.id, entradas, datos, visibles });
+      setResultado({ moduloId: modulo.id, entradas, datos, visibles, origenes: deDonde });
+      setCalculados((prev) => ({ ...prev, [modulo.id]: { crudas: values, entradas, datos } }));
     } catch (e: unknown) {
       if (id !== peticion.current) return;
       setError(e instanceof Error ? e.message : "Error calculando el módulo");
@@ -265,7 +321,7 @@ export default function PanelModulos({
         nombre_proyecto: nombreProyecto || `${prefijoNombre} · ${modulo.label}`,
         entradas: resultado.entradas,
         resultados: resultado.datos,
-        notas: { modulo: modulo.id, supuestos: supuestosDe(resultado.datos).lista, ...(modulo.informe ? { datos: resultado.visibles } : {}) },
+        notas: { modulo: modulo.id, supuestos: supuestosDe(resultado.datos).lista, ...(Object.keys(resultado.origenes).length ? { origenes: resultado.origenes } : {}), ...(modulo.informe ? { datos: resultado.visibles } : {}) },
         ...(columnasExtra ? columnasExtra(resultado.datos) : {}),
       });
       if (insertError) throw new Error(insertError.message);
@@ -337,6 +393,14 @@ export default function PanelModulos({
             )}
             <div className={f.type === "pairs" || (f.type === "select" && f.options && f.options.length > 3) ? "col-span-2" : ""}>
               <Campo field={f} value={values[f.key] ?? ""} onChange={(v) => handleField(f.key, v)} />
+              {f.desde && (
+                <TraerDeOtroModulo
+                  etiqueta={modulos.find((m) => m.id === f.desde!.modulo)?.label ?? f.desde.modulo}
+                  origen={origenes[activeId]?.[f.key]}
+                  disponible={vigente(f.desde.modulo)?.datos[f.desde.resultado]}
+                  onTraer={() => traer(f, vigente(f.desde!.modulo)!)}
+                />
+              )}
             </div>
             </Fragment>
           ))}
