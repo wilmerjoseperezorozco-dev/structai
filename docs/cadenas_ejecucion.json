@@ -1,10 +1,10 @@
 {
  "umbral": 4,
  "profundidad": 3,
- "modulos": 1193,
- "funciones": 6061,
+ "modulos": 1194,
+ "funciones": 6068,
  "resolucion": {
-  "externo": 1527,
+  "externo": 1528,
   "import": 564,
   "local": 925,
   "por_nombre": 199
@@ -41987,6 +41987,31 @@
      "via": "local",
      "linea": "scripts/evaluacion/experimento_648/arnes.py:368",
      "norma": true
+    }
+   ]
+  },
+  {
+   "entrada": "scripts/evaluacion/indice_local/analizar_fase2.py",
+   "clase": "pipeline",
+   "familia": "scripts/evaluacion",
+   "funcion": "scripts/evaluacion/indice_local/analizar_fase2.py::main",
+   "pasos": 1,
+   "puntual": false,
+   "candidata": false,
+   "etiquetas": [
+    "con_efectos"
+   ],
+   "cache_existente": false,
+   "secuencia": [
+    {
+     "paso": "salida.write_text",
+     "tipo": "efecto",
+     "tipos": [
+      "efecto"
+     ],
+     "via": "externo",
+     "linea": "scripts/evaluacion/indice_local/analizar_fase2.py:131",
+     "norma": false
     }
    ]
   },

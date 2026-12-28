@@ -3004,5 +3004,7 @@
    "nota": "19 parejas de mercado, 12 ya vistas. 1,82 no se descarta. Tubería, accesorios y acabados sin comprobar. Falta muestra nueva de Barranquilla."
   }
  ],
- "fuentes_sin_hipotesis": {}
+ "fuentes_sin_hipotesis": {
+  "scripts/evaluacion/indice_local/resultados/RESULTADOS_FASE2.md": "Evaluación de infraestructura del RAG (#236): índice local frente a RPC con regla de decisión preregistrada en docs/evaluacion/PREREGISTRO_INDICE_LOCAL.md; no es una hipótesis RVI ni DVT."
+ }
 }
