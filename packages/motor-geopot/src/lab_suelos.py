@@ -67,8 +67,8 @@ class ClasificadorUSCS:
             base = "Grava" if es_grava else "Arena"
             cu = cc = None
             if d10 and d30 and d60:
-                cu = round(d60 / d10, 2)
-                cc = round((d30 ** 2) / (d60 * d10), 2)
+                cu = d60 / d10                      # sin redondear: 3,996 no alcanza el mínimo de 4 (#790)
+                cc = (d30 ** 2) / (d60 * d10)
 
             def gradacion() -> str:
                 if cu is None:
@@ -103,7 +103,8 @@ class ClasificadorUSCS:
             return {
                 "tipo": "SUELO GRUESO", "simbolo_uscs": simbolo, "nombre": nombre,
                 "finos_pct": round(finos, 1), "gravas_pct": round(gravas, 1), "arenas_pct": round(arenas, 1),
-                "cu": cu, "cc": cc, "ll": ll, "ip": ip, "norma": "ASTM D2487",
+                "cu": None if cu is None else round(cu, 2), "cc": None if cc is None else round(cc, 2),
+                "ll": ll, "ip": ip, "norma": "ASTM D2487",
             }
 
         # ── SUELOS FINOS (≥ 50 % pasa el N.º 200) ───────────────────────────
@@ -256,6 +257,11 @@ class EnsayoProctor:
 
     @property
     def optimo(self) -> dict:
+        """Óptimo redondeado para el informe; los veredictos usan `_optimo_exacto`."""
+        o = self._optimo_exacto()
+        return o if "error" in o else {**o, "wopt_%": round(o["wopt_%"], 1), "rdmax_gcm3": round(o["rdmax_gcm3"], 3)}
+
+    def _optimo_exacto(self) -> dict:
         """
         Encuentra el punto de densidad máxima seca por interpolación cuadrática.
         """
@@ -281,8 +287,8 @@ class EnsayoProctor:
                 # No hay máximo real — tomar el máximo observado
                 idx_max = rds.index(max(rds))
                 return {
-                    "wopt_%": round(ws[idx_max], 1),
-                    "rdmax_gcm3": round(rds[idx_max], 3),
+                    "wopt_%": ws[idx_max],
+                    "rdmax_gcm3": rds[idx_max],
                     "metodo": "Valor observado (sin máximo cuadrático)",
                     "maximo_definido": False,
                     "advertencia": _ADV_SIN_MAXIMO,
@@ -291,33 +297,34 @@ class EnsayoProctor:
             if not min(ws) <= wopt <= max(ws):          # #789: el vértice extrapolado no es un óptimo ensayado
                 idx_max = rds.index(max(rds))
                 return {
-                    "wopt_%": round(ws[idx_max], 1),
-                    "rdmax_gcm3": round(rds[idx_max], 3),
+                    "wopt_%": ws[idx_max],
+                    "rdmax_gcm3": rds[idx_max],
                     "metodo": "Valor observado (el máximo cuadrático cae fuera de las humedades ensayadas)",
                     "maximo_definido": False,
                     "advertencia": _ADV_SIN_MAXIMO,
                 }
             rdmax = a * wopt**2 + b * wopt + c
             return {
-                "wopt_%": round(wopt, 1),
-                "rdmax_gcm3": round(rdmax, 3),
+                "wopt_%": wopt,
+                "rdmax_gcm3": rdmax,
                 "metodo": "Ajuste cuadrático",
                 "maximo_definido": True,
             }
         except ImportError:
             idx_max = rds.index(max(rds))
             return {
-                "wopt_%": round(ws[idx_max], 1),
-                "rdmax_gcm3": round(rds[idx_max], 3),
+                "wopt_%": ws[idx_max],
+                "rdmax_gcm3": rds[idx_max],
                 "metodo": "Valor observado (numpy no disponible)"
             }
 
     def verificar_compactacion(self, densidad_campo_gcm3: float, porcentaje_minimo: Optional[float] = None) -> dict:
-        opt = self.optimo
+        opt = self._optimo_exacto()
         if "error" in opt:
             return opt
-        rdmax = opt["rdmax_gcm3"]
-        pct = round(densidad_campo_gcm3 / rdmax * 100, 1)
+        exacto = densidad_campo_gcm3 / opt["rdmax_gcm3"] * 100      # se decide con este; 94,96 % no llega a 95 % (#559)
+        rdmax, pct = round(opt["rdmax_gcm3"], 3), round(exacto, 2)
+        llega = porcentaje_minimo is not None and exacto >= porcentaje_minimo - 1e-9
         if porcentaje_minimo is None:      # el porcentaje lo fija la especificación del proyecto, no el motor (#1460)
             return {"densidad_campo_gcm3": densidad_campo_gcm3, "densidad_max_gcm3": rdmax, "compactacion_pct": pct,
                     "minimo_requerido_pct": None, "cumple": None,
@@ -329,9 +336,9 @@ class EnsayoProctor:
             "minimo_requerido_pct": porcentaje_minimo,
             # Sin máximo definido la densidad máxima real es mayor o igual que la observada: no llegar ya es NO CONFORME, pero
             # llegar no demuestra conformidad (#789).
-            "cumple": (pct >= porcentaje_minimo) if opt.get("maximo_definido", True) or pct < porcentaje_minimo else None,
+            "cumple": llega if opt.get("maximo_definido", True) or not llega else None,
             "veredicto": ("SIN EVALUAR — el ensayo no define la densidad máxima" if not opt.get("maximo_definido", True)
-                          and pct >= porcentaje_minimo else "CONFORME") if pct >= porcentaje_minimo else f"NO CONFORME — Falta {round(porcentaje_minimo - pct, 1)}% de compactación",
+                          and llega else "CONFORME") if llega else f"NO CONFORME — Falta {round(porcentaje_minimo - exacto, 2)}% de compactación",
         }
 
     def resumen(self) -> dict:
@@ -517,16 +524,11 @@ class GranulometriaAgregado:
         Suma de % retenido acumulado en tamices: 9.5, 4.75, 2.36, 1.18, 0.6, 0.3, 0.15 mm
         """
         tamices_mf = [9.5, 4.75, 2.36, 1.18, 0.6, 0.3, 0.15]
-        suma = 0
-        conteo = 0
-        for t_obj in tamices_mf:
-            p = self._pasa_en(t_obj)
-            if p is not None:
-                suma += 100 - p
-                conteo += 1
-        if conteo < 5:
-            return None
-        return round(suma / 100, 2)
+        # Un tamiz ausente no es retenido 0: sumaba de menos y bajaba el módulo (#559). Solo se deduce cuando otro igual o
+        # más fino ya deja pasar el 100 %.
+        todo_pasa = min((a for a, p in self.tamices if p >= 100), default=math.inf)
+        pasan = [p if (p := self._pasa_en(t)) is not None else 100.0 if t >= todo_pasa else None for t in tamices_mf]
+        return None if None in pasan else round(sum(100 - p for p in pasan) / 100, 2)
 
     def resumen(self) -> dict:
         return {

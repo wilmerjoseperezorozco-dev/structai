@@ -71,7 +71,7 @@ def probabilidad_falla(beta: float) -> float:
     """Pf ≈ Φ(−β), aproximación normal estándar de la probabilidad de falla."""
     if math.isinf(beta):
         return 0.0 if beta > 0 else 1.0
-    return 0.5 * (1.0 - math.erf(beta / math.sqrt(2.0)))
+    return 0.5 * math.erfc(beta / math.sqrt(2.0))      # 1 − erf perdía precisión y daba 0 desde β ≈ 8,3 (#882)
 
 
 @dataclass
@@ -188,6 +188,7 @@ def propagar_pandeo(
     El régimen se decide en CADA muestra (#684) con λ_i = λ/d_i frente a λc_i = √(2π²E_i/fy_i): Euler σcr = π²E/λ² o
     parábola de Johnson. Con el régimen nominal para todas, cerca de la transición una muestra podía quedar por encima
     de su curva real. `regimen` es el nominal, solo se valida.
+    `cov_dimension` es el del canto con el ancho fijo (A ∝ d, r ∝ d, I ∝ d³), la misma hipótesis de la flexión (S ∝ d²).
     `cargas`: (axial en N, COV, grupo) de TODAS las acciones simultáneas (#1622); las de un mismo grupo comparten el factor.
     """
     rng = _rng()

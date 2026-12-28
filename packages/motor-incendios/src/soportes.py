@@ -37,6 +37,8 @@ import math
 from dataclasses import dataclass, field
 from typing import Optional
 
+from .hidraulica import _finito_positivo
+
 G = 9.81
 AP = {"tuberia_incendio": 2.5, "bomba": 1.0}                               # Tabla A.9.6-1
 GRADO_MINIMO = {"I": "bajo", "II": "bueno", "III": "superior", "IV": "superior"}   # Tabla A.9.2-1
@@ -137,6 +139,8 @@ class CapacidadAnclaje:
             raise ValueError("declare la fuente de las resistencias del anclaje")
         if self.ruta_cd33 not in ("acero_ductil", "factor_04"):
             raise ValueError("ruta C-D.3.3 no implementada (C-D.3.3.5 se verifica aparte)")
+        for nombre in ("phi_nsa_kn", "phi_nc_kn", "phi_vsa_kn", "phi_vc_kn"):
+            _finito_positivo(nombre, getattr(self, nombre))
 
 
 def resistencia_diseno(c: CapacidadAnclaje, s: Sismo) -> tuple:
@@ -177,6 +181,11 @@ class CriteriosSoporte:
             raise ValueError("declare la fuente de los criterios de soporte")
         if not 0 < self.angulo_riostra_desde_vertical_deg < 90:
             raise ValueError("ángulo de riostra fuera de (0, 90)")
+        for nombre in ("s_lateral_max_m", "s_longitudinal_max_m", "s_colgador_max_m"):
+            _finito_positivo(nombre, getattr(self, nombre))
+        _finito_positivo("d_min_arriostrar_m", self.d_min_arriostrar_m, cero=True)
+        for dn, kg in self.masa_tuberia_kg_m.items():        # #336: una masa negativa daba «cumple» con peso negativo
+            _finito_positivo(f"masa de la tubería {dn}", kg)
 
 
 @dataclass

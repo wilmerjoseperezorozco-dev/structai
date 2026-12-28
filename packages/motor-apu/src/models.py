@@ -62,7 +62,8 @@ class MaterialItem:
     variacion_cant:   float = 0.03  # ±3% variación en medición
 
     def __post_init__(self) -> None:
-        _dominio(f"material {self.codigo}", {}, {"cantidad": self.cantidad, "precio_unit": self.precio_unit, "desperdicio": self.desperdicio})
+        _dominio(f"material {self.codigo}", {}, {"cantidad": self.cantidad, "precio_unit": self.precio_unit, "desperdicio": self.desperdicio,
+                                                    "variacion_precio": self.variacion_precio, "variacion_cant": self.variacion_cant})
 
     @property
     def subtotal(self) -> float:
@@ -88,7 +89,8 @@ class ManoObraItem:
 
     def __post_init__(self) -> None:
         _dominio("mano de obra", {"rendimiento": self.rendimiento},
-                 {"cantidad_cuadrilla": self.cantidad_cuadrilla, "jornal_dia": self.jornal_dia, "factor_prestaciones": self.factor_prestaciones})
+                 {"cantidad_cuadrilla": self.cantidad_cuadrilla, "jornal_dia": self.jornal_dia, "factor_prestaciones": self.factor_prestaciones,
+                  "variacion_rend": self.variacion_rend})
 
     @property
     def costo_cuadrilla_dia(self) -> float:
@@ -115,7 +117,7 @@ class EquipoItem:
 
     def __post_init__(self) -> None:
         _dominio(f"equipo {self.codigo}", {"rendimiento": self.rendimiento, "horas_dia": self.horas_dia},
-                 {"cantidad": self.cantidad, "valor_hora": self.valor_hora})
+                 {"cantidad": self.cantidad, "valor_hora": self.valor_hora, "variacion_rend": self.variacion_rend})
 
     @property
     def subtotal(self) -> float:
@@ -129,6 +131,9 @@ class AIU:
     administracion: float = 0.10   # 10% sobre costos directos
     imprevistos:    float = 0.05   # 5%
     utilidad:       float = 0.08   # 8%
+
+    def __post_init__(self) -> None:      # #688: un AIU de −200 % daba un precio negativo
+        _dominio("AIU", {}, {"administracion": self.administracion, "imprevistos": self.imprevistos, "utilidad": self.utilidad})
 
     @property
     def total_pct(self) -> float:

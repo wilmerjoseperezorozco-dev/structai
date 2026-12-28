@@ -115,3 +115,18 @@ def test_capilaridad_en_el_perfil():
     with pytest.raises(ValidationError, match="franja capilar"):
         SolicitudPerfil(estratos=(est,), puntos_profundidad_m=(1,), profundidad_freatico_m=1, peso_especifico_agua_kn_m3=9.81,
                         sobrecarga_superficie_kn_m2=0, altura_capilar_m=2)
+
+
+def test_se_abstiene_si_la_curva_da_vacios_negativos_1243():
+    import pytest as _pt
+
+    from motor_suelos.consolidacion import SolicitudConsolidacion, resolver_consolidacion
+    base = dict(espesor_m=10, subcapas=1, indice_vacios_inicial=0.2, indice_compresion=0.5, indice_recompresion=0.05,
+                esfuerzo_efectivo_inicial_superior_kn_m2=10, peso_especifico_sumergido_kn_m3=1e-6, preconsolidacion="constante_ocr",
+                presion_preconsolidacion_superior_kn_m2=10, fuente_datos="caso",
+                incremento_superior_kn_m2=1000, incremento_inferior_kn_m2=1000)
+    campos = SolicitudConsolidacion.model_fields
+    assert set(base) <= set(campos), set(base) - set(campos)
+    with _pt.raises(ValueError, match="vacíos final"):
+        resolver_consolidacion(SolicitudConsolidacion(**base))
+    assert resolver_consolidacion(SolicitudConsolidacion(**{**base, "indice_vacios_inicial": 1.5})).indice_vacios_final > 0

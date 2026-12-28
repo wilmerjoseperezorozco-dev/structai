@@ -82,7 +82,7 @@ class SolicitudTriaxial(_Entrada):
         for e in self.ensayos:
             if e.u_falla_kpa is not None and e.u_falla_kpa > e.sigma3_kpa:
                 raise ValueError("La presión de poros en la falla no puede superar la presión de cámara (σ'3 < 0).")
-        if self.tipo == "CU" and any(e.u_falla_kpa is None for e in self.ensayos) and \
+        if self.tipo in ("CU", "CD") and any(e.u_falla_kpa is None for e in self.ensayos) and \
                 any(e.u_falla_kpa is not None for e in self.ensayos):
             raise ValueError("En CU la presión de poros va en todos los ensayos o en ninguno.")
         return self
@@ -305,6 +305,9 @@ def triaxial(s: SolicitudTriaxial) -> sal.ResultadoTriaxial:
             ef, ef_origen = _ajuste_pq(efectivos, s.cohesion_nula, "Efectivos")
             valor["envolvente_efectiva"], valor["envolvente_efectiva_por_origen"] = ef, ef_origen
             avisos += _avisos_envolvente(ef, "Efectivos")
+            if not tiene_u:
+                avisos.append("CD sin contrapresión declarada: se tomó u = 0, o sea que σ3 ya es efectivo. Si el ensayo usó "
+                              "contrapresión, declárela en `u_falla_kpa` de cada probeta: cambia c'.")
         else:
             avisos.append("CU sin presión de poros: solo hay envolvente en totales; para c' y φ' mida u en la falla.")
         if len(s.ensayos) < 3:

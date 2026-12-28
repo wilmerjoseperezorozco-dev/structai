@@ -182,6 +182,7 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
             "(criterio de diseño heredado del RAS 2000 D.3.4 (Res. 1096/2000, derogada por la Res. 0330/2017 Art. 258), no norma vigente). Justifique el límite de diseño aplicable; el motor no lo valida como norma."
         )
 
+    primero = None                     # el menor que cumple capacidad y tirante, aunque su velocidad se pase
     for D_nom_mm in candidatos:
         D_int_mm = _diametro_interior_mm(req, D_nom_mm)
         Qf, Vf, q_qf, d_D, V_real = _estado_hidraulico(Q_m3s, D_int_mm, S, n_mann)
@@ -191,6 +192,13 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
 
         if d_D > req.relacion_tirante_max:
             continue   # tirante excedido
+
+        # #818: se elige el menor que además respeta la velocidad máxima. Si ninguno la respeta, vale el primero, con su aviso.
+        if not req.diametro_nominal_mm and (
+                V_real > V_MAX[req.material] or verificar_velocidad(
+                    V_real, req.pendiente_terreno_m_m, D_nom_mm, req.caudal_diseno_ls).estado == "no_cumple"):
+            primero = primero or (D_nom_mm, (D_int_mm, Qf, Vf, q_qf, d_D, V_real))
+            continue
 
         # Diámetro mínimo RAS D.3.3
         if D_nom_mm < 200:
@@ -202,6 +210,13 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
         diametro_elegido  = D_nom_mm
         resultado_elegido = (D_int_mm, Qf, Vf, q_qf, d_D, V_real)
         break
+
+    if primero and diametro_elegido is not None:
+        advertencias.append(
+            f"Con {primero[0]:g} mm alcanzan la capacidad y el tirante, pero la velocidad sería {primero[1][5]:.2f} m/s, sobre "
+            f"el máximo: se pasó a {diametro_elegido:g} mm. Con menos pendiente podría servir el menor.")
+    elif primero:
+        diametro_elegido, resultado_elegido = primero
 
     estado = "cumple_capacidad_y_tirante"
     if diametro_elegido is None:

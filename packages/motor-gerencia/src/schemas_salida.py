@@ -52,7 +52,7 @@ class SnapshotKPIResponse(BaseModel):
     ppi: Optional[float]
     sv: float
     cv: float
-    tcpi: float
+    tcpi: Optional[float]
     eac: Optional[float]
     percent_complete: float
     quality_pct: float
@@ -74,7 +74,7 @@ class FilaPortafolio(BaseModel):
     ppi_motivo: Optional[str] = None
     sv: float
     cv: float
-    tcpi: float
+    tcpi: Optional[float]
     eac: Optional[float]
     percent_complete: float
     score: Optional[float]
@@ -103,6 +103,7 @@ class ResumenPortafolio(BaseModel):
     worst_spi: Optional[str] = None
     total_bac: Optional[float] = None
     total_eac: Optional[float] = None
+    n_sin_eac: Optional[int] = None
     total_cv: Optional[float] = None
     total_sv: Optional[float] = None
 

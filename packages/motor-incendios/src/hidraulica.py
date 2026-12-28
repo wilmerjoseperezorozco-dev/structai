@@ -112,6 +112,7 @@ class Resultado:
     tramos: list                        # [TramoH]
     gobernante: tuple
     iteraciones: int
+    gamma_kpa_m: float = GAMMA_AGUA_KPA_M
 
     @property
     def v_max_m_s(self) -> float:
@@ -260,7 +261,7 @@ def calcular(tramos: list, alimentacion: tuple, operan: list, demanda: Demanda,
     roc = [(n, p[n], demanda.caudal_lpm(p[n])) for n in operan]
     q_roc = sum(r[2] for r in roc)
     gob = min(roc, key=lambda r: r[1])[0]
-    return Resultado(hi, q_roc, q_roc + demanda.q_mangueras_lpm, roc, th, gob, it)
+    return Resultado(hi, q_roc, q_roc + demanda.q_mangueras_lpm, roc, th, gob, it, gamma)
 
 
 def verificar(res: Resultado, demanda: Demanda, v_max_m_s: Optional[float] = None, tol: float = 1e-3) -> list[str]:
@@ -280,6 +281,10 @@ def verificar(res: Resultado, demanda: Demanda, v_max_m_s: Optional[float] = Non
     for n, P, Q in res.rociadores:
         if P < demanda.p_requerida_kpa - tol:
             err.append(f"rociador {n}: {P:.2f} kPa < requerida {demanda.p_requerida_kpa:.2f}")
+        if abs(Q - demanda.caudal_lpm(P)) > tol:              # #336: sin esto, una salida con caudal cero pasaba
+            err.append(f"rociador {n}: Q = {Q:.4g} L/min no es K·√P = {demanda.caudal_lpm(P):.4g}")
+    if abs(res.q_total_lpm - res.q_rociadores_lpm - demanda.q_mangueras_lpm) > tol:
+        err.append("el caudal total no es rociadores + mangueras")
     sale: dict = defaultdict(float)
     entra: dict = {}
     for t in res.tramos:
@@ -291,8 +296,8 @@ def verificar(res: Resultado, demanda: Demanda, v_max_m_s: Optional[float] = Non
             err.append(f"balance de caudal no cierra en {n}")
     p = {res.tramos[0].a: res.p_alimentacion_kpa}
     for t in res.tramos:
-        p[t.b] = p[t.a] - perdida_hw_kpa(t.q_lpm, t.tuberia.d_int_m, t.tuberia.c_hw, t.largo_m + t.largo_eq_m) \
-                 - GAMMA_AGUA_KPA_M * (t.b[2] - t.a[2])
+        p[t.b] = p[t.a] - perdida_hw_kpa(t.q_lpm, t.tuberia.d_int_m, t.tuberia.c_hw, t.largo_m + t.largo_eq_m, res.gamma_kpa_m) \
+                 - res.gamma_kpa_m * (t.b[2] - t.a[2])
     for n, P in pres.items():
         if abs(p[n] - P) > 1e-2:
             err.append(f"energía no cierra en {n}: {p[n]:.3f} vs {P:.3f}")

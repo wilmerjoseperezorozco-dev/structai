@@ -389,3 +389,37 @@ def test_ppi_indefinido_en_series_ml_705():
     m = kpi_correlation_matrix(serie)
     assert m["cpi"]["ppi"] is not None                        # 4 períodos con ambos definidos
     assert m["cpi"]["spi"] is not None
+
+
+def _snap(**k):
+    from src.models import Snapshot
+    return Snapshot(**{**dict(period="1", pv=100, ev=80, ac=100, quality_pct=100, resources_planned=1, resources_actual=1,
+                              incidents=0, bac=100), **k})
+
+
+def test_semaforo_sin_huecos_entre_bandas_773():
+    assert classify_kpi("cpi", 0.9995) == "🟡" and classify_kpi("tcpi", 1.0505) == "🟡" and classify_kpi("sv", -0.5) == "🟡"
+    assert [classify_kpi("cpi", x) for x in (1.0, 0.9, 0.8999, float("nan"))] == ["🟢", "🟡", "🔴", "⚪"]
+
+
+def test_tcpi_no_existe_sin_presupuesto_restante_773():
+    for ac in (100, 130):
+        assert _snap(ac=ac).tcpi is None and classify_kpi("tcpi", _snap(ac=ac).tcpi) == "⚪"
+    assert _snap(ac=90).tcpi == pytest.approx(2.0)
+
+
+def test_cartera_no_publica_un_costo_final_parcial_773():
+    from src.evm import cross_project_summary
+    from src.models import Project
+    a, b = Project(id="a", name="a", snapshots=[_snap()]), Project(id="b", name="b", snapshots=[_snap(ev=0, ac=0)])
+    c = cross_project_summary([a, b])["portfolio"]
+    assert c["total_eac"] is None and c["n_sin_eac"] == 1
+    assert cross_project_summary([a])["portfolio"]["total_eac"] == pytest.approx(125)
+
+
+def test_el_valor_ganado_no_supera_el_presupuesto_773():
+    from pydantic import ValidationError
+    s = dict(period="1", pv=100, ev=300, ac=10, quality_pct=100, resources_planned=1, resources_actual=1)
+    with pytest.raises(ValidationError, match="supera el BAC"):
+        SnapshotKPIRequest(bac=100, snapshot=s)
+    assert SnapshotKPIRequest(bac=300, snapshot=s).bac == 300

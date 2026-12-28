@@ -12,7 +12,7 @@ Diseño geométrico, pavimentos AASHTO-93, mantenimiento, topografía y verifica
 | Normas y métodos | INVIAS 2008; AASHTO-93; NTC de materiales |
 | Endpoints | 20 (20 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 108 funciones en 5 archivos |
+| Pruebas del paquete | 110 funciones en 5 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 

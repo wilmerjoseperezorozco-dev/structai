@@ -314,6 +314,8 @@ def convertir(valor: float, de: str, a: str, **datos) -> Resultado:
 
 def expansion_suelo(volumen_banco_m3: float, factor_expansion: float) -> Resultado:
     """m³ en banco → m³ suelto (el material excavado ocupa más). El factor depende del suelo: es un dato con fuente."""
+    if not (math.isfinite(volumen_banco_m3) and math.isfinite(factor_expansion)) or volumen_banco_m3 < 0 or factor_expansion < 1:
+        raise ValueError(f"volumen ≥ 0 y factor de expansión ≥ 1 (suelto/banco); se recibió {volumen_banco_m3!r} y {factor_expansion!r}")
     v = volumen_banco_m3 * factor_expansion
     return Resultado(v, "m3", f"{formatear(volumen_banco_m3)} m³ en banco × factor {formatear(factor_expansion)} = "
                               f"{formatear(v)} m³ sueltos", datos={"factor_expansion": factor_expansion},
@@ -349,10 +351,12 @@ def regla_de_tres(a: float, b: float, c: float, *, costo_fijo: float | None = No
     x = b * c / a
     formula = f"X = {formatear(b)} × {formatear(c)} ÷ {formatear(a)} = {formatear(x)} {unidad_x}".strip()
     if costo_fijo:
-        variable = (b - costo_fijo) * c / a + costo_fijo
-        adv.append(f"hay un costo fijo de {formatear(costo_fijo)}: no escala con la cantidad; X corregido = "
-                   f"{formatear(variable)}")
-        x = variable
+        proporcional = x
+        x = (b - costo_fijo) * c / a + costo_fijo
+        formula = (f"X = ({formatear(b)} − {formatear(costo_fijo)}) × {formatear(c)} ÷ {formatear(a)} + {formatear(costo_fijo)} = "
+                   f"{formatear(x)} {unidad_x}").strip()       # la fórmula mostrada es la que da el valor (#207)
+        adv.append(f"hay un costo fijo de {formatear(costo_fijo)}: no escala con la cantidad; la regla de tres directa daría "
+                   f"{formatear(proporcional)}")
     if indivisible:
         adv.append("unidades indivisibles (bultos, tubos): redondear hacia arriba al comprar")
     if anios_distintos:

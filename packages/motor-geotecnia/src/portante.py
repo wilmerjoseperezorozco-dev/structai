@@ -35,8 +35,10 @@ def factores_capacidad(phi_deg: float) -> tuple[float, float, float]:
     """(Nc, Nq, Nγ) de Vesić. Nc → π+2 cuando φ → 0."""
     _requerir(_finito_real(phi_deg) and 0.0 <= phi_deg <= PHI_MAX_DEG, f"El ángulo de fricción debe estar en [0°, {PHI_MAX_DEG}°]; se recibió {phi_deg}")
     phi = math.radians(phi_deg)
-    nq = math.exp(math.pi * math.tan(phi)) * math.tan(math.pi / 4 + phi / 2) ** 2
-    nc = math.pi + 2.0 if phi_deg == 0.0 else (nq - 1.0) / math.tan(phi)
+    # Nq − 1 con expm1: restar 1 a un Nq casi igual a 1 daba Nc negativo con φ diminuto (#136). tan²(45+φ/2) = e^(2·atanh(sen φ)).
+    nq1 = math.expm1(math.pi * math.tan(phi) + 2.0 * math.atanh(math.sin(phi)))
+    nq = nq1 + 1.0
+    nc = math.pi + 2.0 if phi_deg == 0.0 else nq1 / math.tan(phi)
     ng = 2.0 * (nq + 1.0) * math.tan(phi)
     return nc, nq, ng
 
