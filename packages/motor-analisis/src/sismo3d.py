@@ -57,7 +57,20 @@ class Piso:
     altura_entrepiso_m: float          # hpi
     dim_x_m: float                     # dimensión de la planta en X (para la excentricidad de las fuerzas en Y)
     dim_y_m: float                     # dimensión de la planta en Y (para las fuerzas en X)
-    carga_vertical_kn: float           # carga muerta + viva del piso (para Pi de A.6.2-2)
+    carga_vertical_kn: float           # Pi de A.6.2-2: muerta + viva del piso, sin mayorar por encima de 1 (A.13)
+    peso_sismico_kn: float | None = None   # peso de la masa M (A.5.2.2): muerta, y 25 % de la viva en depósitos o bodegas (#1234)
+
+
+def exigir_pesos_coherentes(p: Piso) -> None:
+    """La masa sísmica lleva toda la muerta y a lo sumo una fracción de la viva: no puede pesar más que Pi = D + L (#1234)."""
+    if p.peso_sismico_kn is None:
+        return
+    if not (math.isfinite(p.peso_sismico_kn) and p.peso_sismico_kn > 0):
+        raise ValueError(f"Piso {p.diafragma}: el peso sísmico debe ser positivo (A.5.2.2)")
+    if p.peso_sismico_kn > p.carga_vertical_kn * (1 + 1e-9):
+        raise ValueError(f"Piso {p.diafragma}: el peso sísmico ({p.peso_sismico_kn:g} kN) supera la carga vertical muerta + viva "
+                         f"({p.carga_vertical_kn:g} kN). La masa incluye la muerta y solo parte de la viva (NSR-10 A.13): revise "
+                         "carga_vertical_kn, que define Pi en P-Delta (A.6.2-2)")
 
 
 def _ejes(modelo: Portico3D, pisos: list[Piso]) -> list[list[tuple[int, int | None]]]:
@@ -122,6 +135,7 @@ def analizar_fhe(modelo: Portico3D, pisos: list[Piso], fx: list[float], fy: list
     for p in pisos:
         if min(p.altura_entrepiso_m, p.dim_x_m, p.dim_y_m) <= 0 or p.carga_vertical_kn < 0:
             raise ValueError("Altura de entrepiso y dimensiones de planta deben ser positivas")
+        exigir_pesos_coherentes(p)
     pares = _ejes(modelo, pisos)
     n = len(pisos)
     ax = {"x": [1.0] * n, "y": [1.0] * n}

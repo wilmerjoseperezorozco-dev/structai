@@ -2,8 +2,7 @@
 
 Un `response_model` de FastAPI descarta en silencio los campos que no declara, y con campos opcionales puede agregar
 `null` donde antes no había clave. Por eso cada endpoint se llama con entradas que recorren sus variantes de salida
-(municipio o departamento, suelo grueso o fino, Proctor con y sin verificación de campo o con muy pocos puntos, CBR con y
-sin pavimento, concreto con cilindros de 28 días o con proyección) y su respuesta se compara con la salida cruda de la
+(municipio o departamento, suelo grueso o fino, Proctor con y sin verificación de campo, concreto con cilindros de 28 días o con proyección) y su respuesta se compara con la salida cruda de la
 función del motor. Deben ser idénticas, salvo `fecha_informe`, que es la hora de cada llamada.
 """
 import json
@@ -58,10 +57,9 @@ CASOS = [
         dict(id_muestra="M-01", tipo="MODIFICADO", puntos=PUNTOS, densidad_campo_gcm3=1.95),
         dict(id_muestra="M-02", tipo="ESTANDAR", puntos=PUNTOS[:3], densidad_campo_gcm3=1.70, porcentaje_minimo=98.0),
         dict(id_muestra="M-03", puntos=PUNTOS),
-        dict(id_muestra="M-04", puntos=PUNTOS[:2], densidad_campo_gcm3=1.9),
     ]),
     ("laboratorio/suelos/cbr", mg.analizar_cbr, mg.CBRRequest, [
-        dict(id_muestra="CBR-01", carga_254_kN=5.2, carga_508_kN=7.8, densidad_seca=1.90, humedad_pct=11.5, esal_millones=5.0),
+        dict(id_muestra="CBR-01", carga_254_kN=5.2, carga_508_kN=7.8, densidad_seca=1.90, humedad_pct=11.5),
         dict(id_muestra="CBR-02", carga_254_kN=0.5, carga_508_kN=0.6, densidad_seca=1.6, humedad_pct=20),
     ]),
     ("laboratorio/suelos/granulometria", mg.analizar_granulometria, mg.GranulometriaRequest, [
@@ -133,8 +131,6 @@ def test_los_casos_recorren_las_variantes_de_salida():
     proctor = salidas("laboratorio/suelos/proctor")
     assert any("verificacion_campo" not in x for x in proctor)
     assert any(x.get("verificacion_campo", {}).get("cumple") is False for x in proctor)
-    assert any("error" in x["optimo"] for x in proctor)
-    assert {"pavimento" in x for x in salidas("laboratorio/suelos/cbr")} == {True, False}
     concreto = salidas("laboratorio/concreto")
     assert any(x["conformidad"]["proyeccion_28d"] for x in concreto)
     assert any(x["conformidad"]["fallas"] for x in concreto)
@@ -154,8 +150,23 @@ def test_todos_los_endpoints_de_geopot_tienen_esquema_de_salida():
     probadas = {f"/geopot/{r}" for r, *_ in CASOS} | {"/geopot/salud", "/geopot/sismica/resumen"}
     probadas |= {"/geopot/laboratorio/suelos/corte-directo", "/geopot/laboratorio/suelos/triaxial",
                  "/geopot/laboratorio/suelos/consolidacion",  # #447, su prueba propia
+                 "/geopot/tierras/estados-volumetricos",  # #1460, test_estados_volumetricos_igual_al_motor
                  "/geopot/espectro"}  # #135, test_espectro_igual_a_la_salida_del_motor
     assert {r.path for r in rutas} == probadas
+
+
+def test_estados_volumetricos_igual_al_motor(cliente):
+    """#1460: la respuesta es la del motor; una densidad imposible o un dato que falta dan 422."""
+    limiter.reset()
+    ruta = "/geopot/tierras/estados-volumetricos"
+    entrada = dict(volumen_m3=1000.0, estado="compactado", banco=dict(seca_gcm3=1.698), suelto=dict(seca_gcm3=1.233, humedad_pct=17.2),
+                   compactado_proctor=dict(densidad_seca_maxima_gcm3=1.794, ensayo="NORMAL", grado_compactacion_pct=95.0))
+    r = cliente.post(ruta, json=entrada)
+    assert r.status_code == 200, r.text
+    assert r.json() == mg.estados_volumetricos(mg.SolicitudEstadosVolumetricos(**entrada)).model_dump(mode="json")
+    imposible = cliente.post(ruta, json={**entrada, "gs": 2.7, "banco": dict(seca_gcm3=2.5, humedad_pct=20.0)})
+    assert imposible.status_code == 422 and "saturación" in imposible.json()["detail"]
+    assert cliente.post(ruta, json={**entrada, "suelto": None, "compactado_proctor": None}).status_code == 422
 
 
 def test_salud(cliente):
@@ -167,11 +178,48 @@ def test_salud(cliente):
 def test_espectro_igual_a_la_salida_del_motor(cliente):
     """#135: la respuesta del endpoint es la del motor, y los errores salen 404 (municipio) y 422 (entrada)."""
     limiter.reset()
-    for entrada in (dict(municipio="Bogotá", perfil_suelo="D", periodos_s=[6.0]),
+    for entrada in (dict(municipio="Bogotá", perfil_suelo="D", grupo_uso="I", periodos_s=[6.0]),
                     dict(aa=0.25, av=0.25, perfil_suelo="C", grupo_uso="III")):
         r = cliente.post("/geopot/espectro", json=entrada)
         assert r.status_code == 200, r.text
         assert r.json() == _json(mg.espectro_diseno(mg.EspectroRequest(**entrada)).model_dump())
-    assert cliente.post("/geopot/espectro", json=dict(codigo_dane="99999", perfil_suelo="D")).status_code == 404
-    assert cliente.post("/geopot/espectro", json=dict(municipio="Cali", perfil_suelo="F")).status_code == 422
+    assert cliente.post("/geopot/espectro", json=dict(codigo_dane="99999", perfil_suelo="D", grupo_uso="I")).status_code == 404
+    assert cliente.post("/geopot/espectro", json=dict(municipio="Cali", perfil_suelo="F", grupo_uso="I")).status_code == 422
+    assert cliente.post("/geopot/espectro", json=dict(municipio="Cali", perfil_suelo="D")).status_code == 422  # #869
     assert cliente.post("/geopot/espectro", json=dict(perfil_suelo="D")).status_code == 422
+
+
+def _lote_1162(cap):
+    import math as _m
+    area = _m.pi * 76.0 ** 2
+    cils = [dict(CIL, id_cilindro=f"M{k}-{j}", carga_kN=round(f * area / 1000.0, 3), muestra=f"M{k}",
+                 fecha_colada=f"2026-06-0{k + 1}", fecha_ensayo=f"2026-06-{29 + k}" if k < 2 else "2026-07-01")
+            for k, f in enumerate((19.0, 19.5, 20.0)) for j in range(2)]
+    cuerpo = dict(fc_diseno_MPa=17.5, zona_sismica="BAJA", cilindros=cils)
+    if cap:
+        cuerpo["capacidad_disipacion"] = cap
+    return cuerpo
+
+
+@pytest.mark.parametrize("cap, aceptacion, minimo, prefijo", [
+    (None, "cumple", "no_evaluable", "ENSAYOS CONFORMES"),
+    ("DMO", "cumple", "no_cumple", "NO CONFORME"),
+    ("DES", "cumple", "no_cumple", "NO CONFORME"),
+    ("DMI", "cumple", "cumple", "CONFORME"),
+])
+def test_contrato_conformidad_separa_ensayos_de_minimo_1162(cliente, cap, aceptacion, minimo, prefijo):
+    """#1162 criterio 5: el contrato verifica la cadena `veredicto`, no solo fc_min y la nota."""
+    limiter.reset()
+    r = cliente.post("/geopot/laboratorio/concreto", json=_lote_1162(cap))
+    assert r.status_code == 200, r.text
+    conf = r.json()["conformidad"]
+    assert conf["aceptacion_ensayos_c5633"] == aceptacion and conf["estado_minimo_nsr10"] == minimo
+    assert conf["veredicto"].startswith(prefijo)
+
+
+def test_contrato_fc_no_positivo_es_422_710(cliente):
+    limiter.reset()
+    for fc in (-5.0, 0.0):
+        assert cliente.post("/geopot/laboratorio/mezcla", json=dict(fc_MPa=fc, zona_sismica="BAJA")).status_code == 422
+        assert cliente.post("/geopot/laboratorio/concreto",
+                            json=dict(fc_diseno_MPa=fc, zona_sismica="BAJA", cilindros=[CIL])).status_code == 422

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -17,11 +17,21 @@ from .portico3d import Diafragma, Elemento3D, Nodo3D, Portico3D  # noqa: E402
 from .sismo3d import Piso, analizar_fhe  # noqa: E402
 
 _COND_BORDE = 1e10
+NODOS_MAX = 1000       # la rigidez se ensambla densa: 6 GDL por nodo → 6000² y el costo crece con el cubo
+ELEMENTOS_MAX = 4000
 _POS = dict(gt=0, allow_inf_nan=False)
+
+# #1202: los modelos son estrictos (un "3" no pasa por 3.0, ni un 1 por True), pero un JSON no tiene tuplas ni claves
+# enteras. Solo el contenedor se valida en modo laxo (lista → tupla, "0" → 0); cada elemento sigue estricto.
+_Coord = Annotated[float, Field(strict=True, allow_inf_nan=False)]
+_Bool = Annotated[bool, Field(strict=True)]
+_Terna = Annotated[tuple[_Coord, _Coord, _Coord], Field(strict=False)]
+_Apoyo = Annotated[tuple[_Bool, _Bool, _Bool, _Bool, _Bool, _Bool], Field(strict=False)]
+_Indice = Annotated[int, Field(strict=False, ge=0)]
 
 
 class Elemento3DIn(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
     i: int = Field(..., ge=0)
     j: int = Field(..., ge=0)
     E: float = Field(..., le=1e9, description="kN/m²", **_POS)
@@ -30,28 +40,32 @@ class Elemento3DIn(BaseModel):
     Iy: float = Field(..., le=1e4, description="m⁴", **_POS)
     Iz: float = Field(..., le=1e4, description="m⁴", **_POS)
     J: float = Field(..., le=1e4, description="m⁴", **_POS)
-    eje_ref: Optional[tuple[float, float, float]] = None
+    eje_ref: Optional[_Terna] = None
 
 
 class PisoIn(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
     nombre: str = Field(..., min_length=1, max_length=40)
-    nodos: list[int] = Field(..., min_length=1)
+    nodos: list[int] = Field(..., min_length=1, max_length=NODOS_MAX)
     x_cm: float = Field(..., allow_inf_nan=False)
     y_cm: float = Field(..., allow_inf_nan=False)
     altura_entrepiso_m: float = Field(..., le=50, **_POS)
     dim_x_m: float = Field(..., le=1000, **_POS)
     dim_y_m: float = Field(..., le=1000, **_POS)
-    carga_vertical_kn: float = Field(..., ge=0, le=1e8, allow_inf_nan=False)
+    carga_vertical_kn: float = Field(..., ge=0, le=1e8, allow_inf_nan=False, description=(
+        "Carga vertical muerta + viva del piso, sin mayorar por encima de 1: define Pi en P-Delta (A.6.2-2). No es la masa"))
+    peso_sismico_kn: Optional[float] = Field(None, gt=0, le=1e8, allow_inf_nan=False, description=(
+        "Peso de la masa sísmica del piso (A.5.2.2): la muerta con muros, particiones y equipos, más el 25 % de la viva en "
+        "depósitos o bodegas. Obligatorio en el análisis espectral; en fuerza horizontal equivalente la masa ya viene en Fs"))
     fs_x_kn: float = Field(..., ge=0, le=1e8, allow_inf_nan=False, description="Fuerza sísmica del piso Fs (sin dividir por R)")
     fs_y_kn: float = Field(..., ge=0, le=1e8, allow_inf_nan=False)
 
 
 class SolicitudEdificio3D(BaseModel):
-    model_config = ConfigDict(strict=True)
-    nodos: list[tuple[float, float, float]] = Field(..., min_length=2, max_length=20000)
-    elementos: list[Elemento3DIn] = Field(..., min_length=1, max_length=40000)
-    apoyos: dict[int, tuple[bool, bool, bool, bool, bool, bool]]
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
+    nodos: list[_Terna] = Field(..., min_length=2, max_length=NODOS_MAX)
+    elementos: list[Elemento3DIn] = Field(..., min_length=1, max_length=ELEMENTOS_MAX)
+    apoyos: dict[_Indice, _Apoyo]
     pisos: list[PisoIn] = Field(..., min_length=1, max_length=200, description="De abajo hacia arriba")
     sistema_deriva: Literal["general", "mamposteria_cortante"] = Field(
         ..., description="Tabla A.6.4-1: 'general' = concreto, acero, madera o mampostería que falla por flexión")
@@ -76,7 +90,7 @@ def edificio_3d_fhe_contrato(s: SolicitudEdificio3D) -> ResultadoMotor:
                        [Elemento3D(e.i, e.j, e.E, e.G, e.A, e.Iy, e.Iz, e.J, e.eje_ref) for e in s.elementos],
                        {k: v for k, v in s.apoyos.items()},
                        [Diafragma(p.nombre, tuple(p.nodos), p.x_cm, p.y_cm) for p in s.pisos])
-    pisos = [Piso(p.nombre, p.altura_entrepiso_m, p.dim_x_m, p.dim_y_m, p.carga_vertical_kn) for p in s.pisos]
+    pisos = [Piso(p.nombre, p.altura_entrepiso_m, p.dim_x_m, p.dim_y_m, p.carga_vertical_kn, p.peso_sismico_kn) for p in s.pisos]
     r = analizar_fhe(modelo, pisos, [p.fs_x_kn for p in s.pisos], [p.fs_y_kn for p in s.pisos],
                      s.sistema_deriva, s.secciones_fisuradas, particiones_acomodan_deriva=s.particiones_acomodan_deriva)
     cond = modelo.numero_condicion()
@@ -123,7 +137,7 @@ def _geopot():
 
 
 class SitioSismico(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
     aa: float = Field(..., gt=0, le=0.6, allow_inf_nan=False)
     av: float = Field(..., gt=0, le=0.6, allow_inf_nan=False)
     perfil: Literal["A", "B", "C", "D", "E"]
@@ -132,12 +146,25 @@ class SitioSismico(BaseModel):
 
 
 class SolicitudEspectral3D(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
     edificio: SolicitudEdificio3D = Field(..., description="fs_x_kn/fs_y_kn se ignoran: se recalculan con el periodo del modelo")
     sitio: SitioSismico
+    peso_base_kn: float = Field(..., ge=0, le=1e8, allow_inf_nan=False, description=(
+        "Peso de la estructura que no está en ningún piso, como la mitad inferior de las columnas del primero: entra en la masa "
+        "total del cortante basal (A.4.3). Use 0 solo si ya lo incluyó en los pisos"))
     otras_irregularidades: bool = Field(..., description="Irregularidades en altura o en planta distintas de la torsional (Tabla A.3-6/A.3-7)")
     torsion_accidental: bool = Field(..., description="A.3.6.7: opcional en análisis dinámico; se modela corriendo el centro de masa ±5 %")
     deriva_con_I_unitario: bool = Field(..., description="A.6.2.1.2: para grupos II-IV se permite I = 1,0 en las fuerzas de deriva")
+
+
+def _masa_no_uniforme(modelo: Portico3D, pisos: list[PisoIn]) -> list[str]:
+    """Pisos cuyo centro de masa se aparta más de 5 % de la planta del centro de sus nudos."""
+    fuera = []
+    for p in pisos:
+        xs, ys = [modelo.nodos[k].x for k in p.nodos], [modelo.nodos[k].y for k in p.nodos]
+        if (abs(p.x_cm - (min(xs) + max(xs)) / 2) > 0.05 * p.dim_x_m or abs(p.y_cm - (min(ys) + max(ys)) / 2) > 0.05 * p.dim_y_m):
+            fuera.append(p.nombre)
+    return fuera
 
 
 def edificio_3d_espectral_contrato(s: SolicitudEspectral3D) -> dict[str, ResultadoMotor]:
@@ -147,39 +174,50 @@ def edificio_3d_espectral_contrato(s: SolicitudEspectral3D) -> dict[str, Resulta
     modelo = Portico3D([Nodo3D(*n) for n in e.nodos],
                        [Elemento3D(x.i, x.j, x.E, x.G, x.A, x.Iy, x.Iz, x.J, x.eje_ref) for x in e.elementos],
                        dict(e.apoyos), [Diafragma(p.nombre, tuple(p.nodos), p.x_cm, p.y_cm) for p in e.pisos])
-    pisos = [Piso(p.nombre, p.altura_entrepiso_m, p.dim_x_m, p.dim_y_m, p.carga_vertical_kn) for p in e.pisos]
-    if any(p.carga_vertical_kn <= 0 for p in pisos):
-        raise ValueError("Cada piso necesita carga vertical positiva: es su masa sísmica (A.5.2.2)")
+    pisos = [Piso(p.nombre, p.altura_entrepiso_m, p.dim_x_m, p.dim_y_m, p.carga_vertical_kn, p.peso_sismico_kn) for p in e.pisos]
     fa, fv = gp.coef_fa(st.aa, st.perfil), gp.coef_fv(st.av, st.perfil)
     I = 1.0 if s.deriva_con_I_unitario else gp.COEF_IMPORTANCIA[st.grupo_uso]
     sa = lambda T: gp.sa_espectro(T, st.aa, st.av, fa, fv, I)  # noqa: E731
     alturas = list(__import__("itertools").accumulate(p.altura_entrepiso_m for p in pisos))
     ta = gp.periodo_aproximado(alturas[-1], st.sistema_periodo)
     cuta = gp.cu(st.av, fv) * ta
-    md = modos(modelo, masas_piso(pisos))
-    W = sum(p.carga_vertical_kn for p in pisos)
+    masas = masas_piso(pisos)
+    md = modos(modelo, masas)
+    W = sum(p.peso_sismico_kn for p in pisos) + s.peso_base_kn     # A.4.3: M es la masa total de la estructura
     T_dir, vs, fs = [], [], []
     for j in (0, 1):
         T_mod = float(md.periodos[int(md.masa_efectiva[:, j].argmax())])
         T = min(T_mod, cuta)                                       # A.4.2.1: T del análisis, sin pasar de Cu·Ta
         T_dir.append({"T_modelo_s": T_mod, "Ta_s": ta, "CuTa_s": cuta, "T_usado_s": T})
         vs.append(sa(T) * W)
-        fs.append(list(gp.distribuir_fuerzas(vs[-1], tuple(p.carga_vertical_kn for p in pisos), tuple(alturas), T)))
+        fs.append(list(gp.distribuir_fuerzas(vs[-1], tuple(p.peso_sismico_kn for p in pisos), tuple(alturas), T)))
     fhe = analizar_fhe(modelo, pisos, fs[0], fs[1], e.sistema_deriva, e.secciones_fisuradas)
     regular = fhe["irregularidad_torsional"] == "ninguna" and not s.otras_irregularidades
     din = espectral(modelo, pisos, sa, (vs[0], vs[1]), "regular" if regular else "irregular", e.sistema_deriva,
                     e.secciones_fisuradas, s.torsion_accidental)
     uso = din["uso_max_punto"] if not regular else din["uso_max_cm"]
     sup = ["Masas concentradas en el centro de masa de cada diafragma: m = W/g e inercia de planta rectangular uniforme.",
+           "La masa sale de peso_sismico_kn y Pi de carga_vertical_kn; el motor no reparte D y L: que el peso sísmico lleve la "
+           "muerta completa y el 25 % de la viva en depósitos o bodegas (A.13) lo declara quien consulta.",
+           f"Vs usa la masa total: {W - s.peso_base_kn:g} kN en los pisos + {s.peso_base_kn:g} kN bajo el primero (A.4.3).",
            "Espectro elástico de A.2.6 (motor-geopot), 5 % de amortiguamiento; combinación CQC.",
            "Vs con T = mín(T del modelo, Cu·Ta) en cada dirección (A.4.2)."]
     adv = []
     if not s.torsion_accidental:
         adv.append("Sin torsión accidental (A.3.6.7 lo deja a opción del diseñador en análisis dinámico).")
+    corridos = _masa_no_uniforme(modelo, e.pisos)
+    if corridos:
+        adv.append(f"Pisos {corridos}: el centro de masa declarado se aparta más del 5 % del centro de sus nudos, así que la masa "
+                   "no es uniforme en la planta y la inercia rotacional m·(a² + b²)/12 no la representa (A.5.2.2). Los periodos "
+                   "y las derivas con torsión son aproximados.")
     adv += _advertencias_p_delta(din["estado_p_delta"])
     cumple_din = None if din["estado_p_delta"] == "inestable_no_verificado" else uso <= 1.0
     r_mod = ResultadoMotor(
-        valor={"periodos_s": din["periodos_s"], "masa_participante": din["masa_participante"], "periodo_por_direccion": T_dir},
+        valor={"periodos_s": din["periodos_s"], "masa_participante": din["masa_participante"], "periodo_por_direccion": T_dir,
+               "peso_base_kn": s.peso_base_kn, "peso_total_kn": W,
+               "masa_por_piso": [{"piso": p.diafragma, "peso_sismico_kn": p.peso_sismico_kn,
+                                  "carga_vertical_kn": p.carga_vertical_kn, "masa_mg": m_, "inercia_rotacional_mg_m2": j_}
+                                 for p, (m_, j_) in zip(pisos, masas)]},
         unidad_si="s; fracción de la masa total", ecuacion="det(K* − ω²M) = 0 con K* condensada a los maestros; M̄mj = Γ²",
         referencia_normativa="NSR-10 A.5.2.1.1, A.5.4.2 (A.5.4-1, A.5.4-2), A.4.2", supuestos=sup,
         en_borde_dominio=min(din["masa_participante"].values()) < 0.95)

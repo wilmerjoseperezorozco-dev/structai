@@ -41,14 +41,16 @@ def _r(x: float, n: int = 2) -> float:
     return round(float(x), n)
 
 
-def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int) -> dict[str, ResultadoMotor]:
+def resultados_nudo(demanda: dict, chequeo: dict, e, num_pisos: int, altura_piso_mm: float | None = None) -> dict[str, ResultadoMotor]:
     """Contrato de /estructural/analizar-nudo a partir de calcular_demanda_cortante_nudo y de nudo_c217.verificar_nudo
     (los mismos números que la respuesta). e: la EntradaNudo usada."""
     esp = demanda["espectro"]
     xi = demanda["xi_pct"]
     base = [f"{num_pisos} piso(s) con cargas de gravedad de plantilla (losa, muerta adicional, viva, área tributaria)",
+            *([f"altura de entrepiso {altura_piso_mm:g} mm dada por el usuario (altura total {num_pisos} × {altura_piso_mm:g} mm para Ta); "
+               "no se deriva de la cota del nudo en el IFC (#771)"] if altura_piso_mm is not None else []),
             "zona sísmica fija: Atlántico (Aa = 0.15, Av = 0.20, Fa = 1.20, Fv = 1.80, I = 1.00, R = 5.0)",
-            "distribución vertical lineal (k = 1) con pesos iguales por piso"]
+            "distribución vertical A.4.3.2 con k según T (1 hasta 0,5 s; 0,75 + 0,5T hasta 2,5 s; 2 después) y pesos iguales por piso; el cortante del nudo es el basal (ΣFx = Vs)"]
     adv_xi = []
     if xi != 5.0:
         base.append(f"amortiguamiento ξ = {xi:g} % ajustado con el método «{demanda['metodo_amortiguamiento']}» "
@@ -153,11 +155,15 @@ def resultados_estribos(separaciones: Iterable, s_max_diseno_mm: float, escala_m
         ecuacion="s_i = |y(i+1) − y(i)|·escala; cumple si s_i ≤ s_max de diseño",
         referencia_normativa="NSR-10 Título C, zona de confinamiento (separación de estribos según el diseño)",
         supuestos=[f"escala {escala_mm_por_px:g} mm/px dada por el usuario, sin corrección de perspectiva",
-                   "posiciones de estribos dadas o detectadas en la imagen, ordenadas en vertical",
+                   "posiciones de estribos MARCADAS por el usuario (procedencia manual), ordenadas en vertical; la imagen "
+                   "no se analiza ni hay detección automática (#726)",
                    "límite = separación de diseño del modelo, no el límite normativo calculado"],
         en_borde_dominio=bool(s_medida is not None and s_max_diseno_mm > 0
                               and 0.9 <= s_medida / s_max_diseno_mm <= 1.1),
-        advertencias=["El motor no calcula el límite normativo de separación en la zona confinada: compare además "
+        advertencias=["Medición manual: el veredicto depende solo de las posiciones y la escala declaradas, no de la foto (#726).",
+                      "Una escala única mm/px no corrige una foto oblicua: tome la foto perpendicular al plano de los "
+                      "estribos con una referencia de longitud en ese plano.",
+                      "El motor no calcula el límite normativo de separación en la zona confinada: compare además "
                       "con el diseño firmado.",
                       "Una foto no mide la separación con precisión de obra: confirme con cinta las separaciones "
                       "cercanas al límite."])}

@@ -120,3 +120,10 @@ def test_cargas_no_finitas_se_rechazan_559(d, l):
         op.demanda("concreto", d, l)
     with pytest.raises(ValueError, match="finitos"):
         op.optimo("concreto", "rectangular", 3.0, 1.0, d, l, op.Materiales())
+
+
+def test_tope_de_la_rejilla_se_nombra_787():
+    chico = op.optimo("acero_laminado", "tubo_circular", 3.0, 1.0, 600, 300, M)
+    assert "diámetro" not in chico.parametros_en_tope
+    grande = next(o for p in range(20000, 1000, -500) if (o := op.optimo("acero_laminado", "tubo_circular", 6.0, 1.0, p, p, M)))
+    assert "diámetro" in grande.parametros_en_tope or "espesor" in grande.parametros_en_tope

@@ -387,3 +387,15 @@ def test_f01_punzonamiento_interior_3x3_valores_literales():
     assert c.vu_max_mpa == pytest.approx(1.2253, abs=1e-4)
     assert c.phi_vc_mpa == pytest.approx(1.1342, abs=1e-4)
     assert not c.cumple and c.relacion_capacidad == pytest.approx(0.9256, abs=1e-4)
+
+
+def test_espesor_bajo_tabla_c95c_no_da_factible_global_713():
+    """#713 (mismo patrón en dos direcciones): resistencia suficiente con espesor bajo la tabla C.9.5(c) → deflexión
+    pendiente (C.9.5.3.4) y factible = False."""
+    base = SolicitudLosaDosDirecciones(luces_x_m=[5, 5, 5], luces_y_m=[5, 5, 5], **BASE)
+    h_tabla = losa_dos_direcciones(base).valor.espesor_minimo_tabla_mm
+    v = losa_dos_direcciones(base.model_copy(update={"espesor_mm": h_tabla - 10})).valor
+    assert v.estado_deflexion == "pendiente" and not v.factible
+    assert "Deflexión pendiente" in v.motivo_no_factible
+    ok = losa_dos_direcciones(base).valor
+    assert ok.estado_deflexion == "cumple_por_espesor_minimo" and ok.factible == ok.factible_resistencia

@@ -6,7 +6,7 @@ const GeoPotPanel = dynamic(() => import("@/components/GeoPotPanel"), { ssr: fal
 
 export default function GeoPotPage() {
   return (
-    <div className="h-full min-h-[calc(100vh-80px)]">
+    <div>
       <GeoPotPanel />
     </div>
   );

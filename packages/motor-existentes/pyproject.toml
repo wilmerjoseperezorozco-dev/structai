@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "motor-existentes"
+version = "0.1.0"
+description = "Evaluación de edificaciones existentes, NSR-10 A.10: calidad y estado, R′, resistencia efectiva e índices de sobreesfuerzo y flexibilidad (#549 F1)"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.9.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.3"]

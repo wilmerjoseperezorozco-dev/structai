@@ -5,7 +5,7 @@ docs/coherencia_motores.json y cada una apunta a su evidencia («ruta::texto»):
 
 Qué cuenta y qué no:
   * Una conexión «coherente» dice que las magnitudes coinciden, NO que la cadena esté probada. Solo figuran como probadas las
-    cadenas con una prueba que las ejecuta (`cadenas_probadas`).
+    cadenas con una prueba de CI que las ejecuta y declara sus nodos (`cadenas_probadas`, #1369).
   * Los motores futuros (planificado, bloqueado) se cuentan aparte y nunca como funcionando.
   * Un motor con declaración «pendiente» aparece en la matriz pero no genera conexiones: no se infiere nada de lo no declarado.
 
@@ -18,8 +18,10 @@ Uso normal:
     python scripts/inventario/matriz_coherencia.py                           # reescribe docs/MATRIZ_COHERENCIA.md
 """
 import argparse
+import ast
 import json
 import math
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -33,7 +35,7 @@ RAIZ = reg.RAIZ
 ENTRADA = RAIZ / "docs" / "coherencia_motores.json"
 SALIDA = RAIZ / "docs" / "MATRIZ_COHERENCIA.md"
 PAQUETES = RAIZ / "packages"
-NO_MOTORES = {"contrato-motor", "dag-proyecto", "rag-audit-kit", "eval-stats", "shared-types", "knowledge", "logs", "construdata",
+NO_MOTORES = {"contrato-motor", "lectura-archivos", "dag-proyecto", "rag-audit-kit", "eval-stats", "shared-types", "knowledge", "logs", "structai",
               "bim-intelligence", "ai-gateway", "ve", "yolo"}
 DOMINIOS = {"positivo", "no_negativo", "real", "categoria", "compuesto"}
 ACCESOS = {"endpoint": 0, "adaptador": 1, "paquete": 2}
@@ -41,6 +43,9 @@ ESTADOS = {"implementado", "planificado", "bloqueado"}
 TIPOS = {"motor", "dato"}
 DECLARACIONES = {"completa", "pendiente"}
 LONGITUDES = (2, 3, 4)
+# Motores con endpoints cuyas magnitudes de entrada y salida nadie ha declarado todavía. Estaban ocultos porque el inventario no veía
+# sus routers (#1338). La lista solo puede bajar: un motor nuevo se declara completo, y uno que se complete sale de aquí.
+SIN_DECLARAR = {"motor-cargas", "motor-escombros", "motor-existentes", "motor-gerencia", "motor-priorizacion", "motor-vias", "motor-vulnerabilidad-vivienda"}
 
 
 # --------------------------------------------------------------------------- validación
@@ -54,6 +59,40 @@ def validar_evidencia(evidencia: str, raiz: Path = RAIZ) -> Optional[str]:
     if ancla and ancla not in archivo.read_text(encoding="utf-8", errors="replace"):
         return f"«{ancla}» no aparece en {ruta}"
     return None
+
+
+_RE_PRUEBA = re.compile(r"packages/([a-z0-9-]+)/tests/(?:[\w-]+/)*test_\w+\.py")
+
+
+def validar_prueba_de_cadena(evidencia: str, nodos: List[str], raiz: Path = RAIZ, en_ci: Optional[Set[str]] = None) -> Optional[str]:
+    """None si la evidencia es una prueba que el CI ejecuta y que declara recorrer exactamente esta cadena (#1369); si no, el motivo.
+
+    Se exige `packages/<paquete>/tests/test_*.py::test_nombre`, el paquete en la matriz de CI (que corre `pytest tests/` completo),
+    la función a nivel de módulo, sin `skip` ni `xfail`, y la marca `@pytest.mark.cadena(...)` con los mismos nodos en orden."""
+    ruta, _, nombre = evidencia.partition("::")
+    m = _RE_PRUEBA.fullmatch(ruta)
+    if not m:
+        return f"{ruta} no es un archivo de pruebas (packages/<paquete>/tests/test_*.py)"
+    if not re.fullmatch(r"test_\w+", nombre):
+        return f"«{nombre}» no es el nombre de una prueba (ruta::test_nombre)"
+    if m.group(1) not in (reg.paquetes_en_matriz() if en_ci is None else en_ci):
+        return f"el CI no ejecuta las pruebas de {m.group(1)}"
+    archivo = raiz / ruta
+    if not archivo.is_file():
+        return f"no existe el archivo {ruta}"
+    arbol = ast.parse(archivo.read_text(encoding="utf-8"))
+    fn = next((n for n in arbol.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == nombre), None)
+    if fn is None:
+        return f"la prueba {nombre} no existe en {ruta}"
+    marcas_modulo = [n.value for n in arbol.body if isinstance(n, ast.Assign)
+                     and any(isinstance(t, ast.Name) and t.id == "pytestmark" for t in n.targets)]
+    if any(re.search(r"\bmark\.(skip|skipif|xfail)\b", ast.unparse(d)) for d in fn.decorator_list + marcas_modulo):
+        return f"la prueba {nombre} puede omitirse (skip o xfail): no demuestra que la cadena se ejecute"
+    for d in fn.decorator_list:
+        if isinstance(d, ast.Call) and ast.unparse(d.func) == "pytest.mark.cadena":
+            declarados = [a.value if isinstance(a, ast.Constant) else None for a in d.args]
+            return None if declarados == list(nodos) else f"la prueba {nombre} declara la cadena {declarados}, no {list(nodos)}"
+    return f"la prueba {nombre} no declara qué cadena recorre (@pytest.mark.cadena)"
 
 
 def validar_vocabulario(magnitudes: Dict[str, dict]) -> List[str]:
@@ -132,7 +171,10 @@ def validar_global(datos: dict, raiz: Path = RAIZ) -> List[str]:
         if nodo is None:
             continue
         reales = {f"{e['metodo']} {m['prefijo']}{e['ruta']}" for e in m["endpoints"]}
-        if nodo.get("declaracion") != "completa":
+        if nodo.get("declaracion") == "completa":
+            if m["paquete"] in SIN_DECLARAR:
+                problemas.append(f"{m['paquete']} ya tiene la declaración completa: quítelo de SIN_DECLARAR")
+        elif m["paquete"] not in SIN_DECLARAR:
             problemas.append(f"{m['paquete']} tiene contrato y endpoints: su declaración no puede quedar pendiente")
         if set(nodo.get("endpoints", [])) != reales:
             problemas.append(f"{m['paquete']}: endpoints declarados {sorted(nodo.get('endpoints', []))} difieren de los del router {sorted(reales)}")
@@ -152,7 +194,7 @@ def validar_cadenas(datos: dict, por_id: Dict[str, dict], raiz: Path = RAIZ) -> 
         for a, b in zip(ids, ids[1:]):
             if (a, b) not in pares:
                 problemas.append(f"cadena probada {' -> '.join(ids)}: no hay conexión declarada {a} -> {b}")
-        motivo = validar_evidencia(c.get("evidencia", ""), raiz) if c.get("evidencia") else "falta la evidencia (la prueba que la ejecuta)"
+        motivo = validar_prueba_de_cadena(c["evidencia"], ids, raiz) if c.get("evidencia") else "falta la evidencia (la prueba que la ejecuta)"
         if motivo:
             problemas.append(f"cadena probada {' -> '.join(ids)}: {motivo}")
     return problemas
@@ -265,7 +307,8 @@ def renderizar(datos: dict) -> str:
         "",
         "Generado por `scripts/inventario/matriz_coherencia.py` desde [coherencia_motores.json](coherencia_motores.json); no editar a mano. "
         "Dos nodos se conectan cuando una magnitud que produce uno (con su unidad) es una que consume el otro. "
-        "**Coherente no significa probado**: solo las cadenas de la sección «Cadenas probadas» tienen una prueba que las ejecuta.",
+        "**Coherente no significa probado**: una conexión coherente dice que la magnitud y la unidad coinciden; una cadena probada tiene "
+        "una prueba, ejecutada en CI, que pasa el resultado de un motor al siguiente.",
         "",
         f"- Motores implementados: {len(impl)}; con declaración completa: {len(impl) - len(pend)}; **pendientes de declarar: {len(pend)}** "
         f"({', '.join('`' + p + '`' for p in pend) or 'ninguno'}). Lo no declarado no genera conexiones: no se infiere nada.",
@@ -315,8 +358,8 @@ def renderizar(datos: dict) -> str:
         "## Qué se valida hacia el futuro",
         "",
         "- `--verificar` (en CI) falla si el documento está desactualizado, si una evidencia («ruta::texto») ya no existe en el código, "
-        "si aparece un paquete `motor-*` sin figurar aquí, si un motor con contrato queda «pendiente» o sus endpoints difieren de los del router, "
-        "o si una cadena probada pierde su prueba.",
+        "si aparece un paquete `motor-*` sin figurar aquí, si un motor con endpoints queda «pendiente» sin estar en la lista `SIN_DECLARAR` (que solo puede bajar) o sus endpoints difieren de los del router, "
+        "o si una cadena probada no apunta a una prueba que el CI ejecuta y que declara esos mismos nodos (`@pytest.mark.cadena`).",
         "- `--validar-declaracion` revisa la declaración de un motor o dato nuevo antes de añadirlo: magnitudes del vocabulario, accesos y evidencia vigente.",
         "- `--validar-valores` (y la función `validar_valor`) rechaza datos fuera del dominio físico de su magnitud: negativos donde no cabe, "
         "no finitos, por encima del máximo (p. ej. aceleración pico > 2 g, ángulo de fricción > 90°).",

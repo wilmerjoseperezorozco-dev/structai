@@ -1,4 +1,5 @@
 """Requisitos NSR-10 J (#336 F1), casos calculados a mano con las tablas transcritas en src/tablas_j.py."""
+import math
 import os
 import sys
 
@@ -46,7 +47,11 @@ def test_fabril_por_potencial_combustible():
 
 
 def test_exenciones_j333():
-    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 900.0)).valor is True      # ≤ 2 pisos, 450 m²/piso
+    # #977: 900 m² en 2 pisos sin el área del piso mayor no basta (520 + 380 promedia 450 y el de 520 excede)
+    r = rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 900.0))
+    assert r.valor is None and "area_max_piso_m2" in r.motivo
+    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 900.0, area_max_piso_m2=450.0)).valor is True
+    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 900.0, area_max_piso_m2=520.0)).valor is False
     assert rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 1200.0)).valor is False    # 600 m²/piso
     assert rq.exento_cuantificacion(rq.Edificacion("R-2", 3, 8.4, 2000.0)).numeral == "J.3.3.3.3"
 
@@ -121,3 +126,133 @@ def test_grupo_sin_numeral_propio_lo_dice():
 
 def test_hay_celdas_pendientes_de_verificar():
     assert len(T.VERIFICAR) >= 4 and T.J33_1["C-2"][1][2] is None
+
+
+# --- #977: límite por piso, no por promedio
+def test_j333_area_total_menor_al_limite_basta_sin_detalle():
+    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 480.0)).numeral == "J.3.3.3.1"
+
+
+def test_j333_un_piso_usa_el_area_total():
+    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 1, 3.5, 520.0)).valor is False
+    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 1, 3.5, 500.0)).valor is True
+
+
+def test_j3336_grupo_f_igual_regla():
+    assert rq.exento_cuantificacion(rq.Edificacion("F-2", 2, 8.0, 1800.0)).valor is None
+    assert rq.exento_cuantificacion(rq.Edificacion("F-2", 2, 8.0, 1800.0, area_max_piso_m2=1000.0)).numeral == "J.3.3.3.6"
+    assert rq.exento_cuantificacion(rq.Edificacion("F-2", 2, 8.0, 1800.0, area_max_piso_m2=1100.0)).valor is False
+
+
+def test_j333_otra_exencion_se_concede_aunque_falte_el_area_por_piso():
+    e = rq.Edificacion("C-1", 2, 7.0, 900.0, estructura_incombustible=True, cc_mj_m2=200.0)
+    assert rq.exento_cuantificacion(e).numeral == "J.3.3.3.8"
+
+
+@pytest.mark.parametrize("a_max", [300.0, 1000.0, 0.0, float("nan")])
+def test_j333_area_max_piso_incoherente_falla(a_max):
+    with pytest.raises(ValueError, match="area_max_piso_m2"):
+        rq.exento_cuantificacion(rq.Edificacion("C-1", 2, 7.0, 900.0, area_max_piso_m2=a_max))
+
+
+@pytest.mark.parametrize("pisos", [0, -1, True, False, 1.5, 2.0])
+def test_pisos_invalidos_se_rechazan_750(pisos):
+    """#750: antes pisos=0 se recortaba a la columna de un piso y C-1 de 400 m² salía exenta (J.3.3.3.1)."""
+    with pytest.raises(ValueError, match="pisos"):
+        rq.Edificacion("C-1", pisos, 3.0, 400.0)
+    with pytest.raises(ValueError, match="pisos"):
+        rq.categoria_riesgo("C-1", pisos, 400.0)
+
+
+@pytest.mark.parametrize("campo, valor", [("altura_m", 0.0), ("altura_m", float("nan")), ("area_total_m2", -1.0),
+                                          ("area_total_m2", float("inf")), ("pisos_bajo_calle", -1),
+                                          ("pisos_bajo_calle", 0.5), ("area_piso_bajo_calle_m2", -3.0),
+                                          ("aislamiento_m", float("nan")), ("cc_mj_m2", -10.0)])
+def test_magnitudes_invalidas_se_rechazan_750(campo, valor):
+    base = dict(subgrupo="C-1", pisos=2, altura_m=7.0, area_total_m2=900.0)
+    base[campo] = valor
+    with pytest.raises(ValueError, match=campo):
+        rq.Edificacion(**base)
+
+
+def test_validos_conservan_su_fila_750():
+    assert rq.exento_cuantificacion(rq.Edificacion("C-1", 1, 3.5, 500.0)).valor is True
+    assert rq.categoria_riesgo("C-1", 1, 1200.0).valor == rq.categoria_riesgo("C-1", 1, 1200.0).valor
+    assert rq.categoria_riesgo("C-1", 8, 5000.0).valor == rq.categoria_riesgo("C-1", 7, 5000.0).valor   # "7 o más"
+    assert rq.Edificacion("C-1", 2, 7.0, 900.0).aislamiento_m is None                              # #980: no informado
+
+
+# ── #981: pisos bajo calle no informados ≠ cero ──────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("sub, sistema, numeral", [("I-3", "rociadores", "J.4.3.4.1(e)"),
+                                                   ("I-1", "tomas_fijas_mangueras", "J.4.3.4.2(b)"),
+                                                   ("L-2", "tomas_fijas_mangueras", "J.4.3.5.2(b)")])
+def test_bajo_calle_omitido_es_indeterminado_981(sub, sistema, numeral):
+    x = _ex(rq.sistemas_exigidos(rq.Edificacion(sub, 2, 6.0, 800.0)), sistema)
+    assert x.exigido is None and x.estado == "indeterminado" and numeral in x.nota
+    cero = _ex(rq.sistemas_exigidos(rq.Edificacion(sub, 2, 6.0, 800.0, pisos_bajo_calle=0)), sistema)
+    assert cero.exigido is False and cero.estado == "no_exigido"                # declarado 0: sí se concluye
+    n = 2 if sub.startswith("L") else 1
+    si = _ex(rq.sistemas_exigidos(rq.Edificacion(sub, 2, 6.0, 800.0, pisos_bajo_calle=n)), sistema)
+    assert si.exigido is True and numeral in si.numerales
+
+
+def test_c2_bajo_calle_omitido_solo_si_el_resto_de_la_regla_se_cumple_981():
+    base = dict(subgrupo="C-2", pisos=1, altura_m=4.0, area_total_m2=900.0)
+    con = rq.Edificacion(**base, area_piso_bajo_calle_m2=300.0, mercancia_combustible_bajo_calle=True)
+    assert _ex(rq.sistemas_exigidos(con), "rociadores").exigido is None
+    sin_mercancia = rq.Edificacion(**base, area_piso_bajo_calle_m2=300.0)
+    assert _ex(rq.sistemas_exigidos(sin_mercancia), "rociadores").exigido is False   # la conjunción ya es falsa
+
+
+def test_otra_regla_cumplida_gana_sobre_el_dato_faltante_981():
+    x = _ex(rq.sistemas_exigidos(rq.Edificacion("I-3", 2, 6.0, 2500.0)), "rociadores")
+    assert x.exigido is True and "J.4.3.4.1(c)" in x.numerales                     # área ≥ 2000 m²
+
+
+# ── #982: catálogo K.2 ──────────────────────────────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("sub", ["I-99", "C-3", "R-4", "X", "c-1", "", "A-7"])
+def test_subgrupo_fuera_de_k2_se_rechaza_982(sub):
+    with pytest.raises(ValueError, match="K.2"):
+        rq.Edificacion(sub, 2, 6.0, 400.0)
+    with pytest.raises(ValueError, match="K.2"):
+        rq.categoria_riesgo(sub, 2, 400.0)
+
+
+def test_usos_mixtos_invalidos_se_rechazan_982():
+    with pytest.raises(ValueError, match="K.2"):
+        rq.Edificacion("M", 3, 9.0, 900.0, usos_mixtos=("C-2", "I-99"))
+    with pytest.raises(ValueError, match="no puede contener M"):
+        rq.Edificacion("M", 3, 9.0, 900.0, usos_mixtos=("M",))
+
+
+@pytest.mark.parametrize("sub", ["I-4", "I-5"])
+def test_i4_i5_rociadores_requieren_criterio_982(sub):
+    x = _ex(rq.sistemas_exigidos(rq.Edificacion(sub, 2, 6.0, 800.0, pisos_bajo_calle=0)), "rociadores")
+    assert x.exigido is None and "J.4.3.4.1(f)" in x.nota
+
+
+def test_subgrupo_valido_sin_numeral_es_indeterminado_982():
+    xs = rq.sistemas_exigidos(rq.Edificacion("E", 2, 6.0, 400.0))
+    assert all(x.exigido is None and x.estado == "indeterminado" for x in xs)
+
+
+def test_grupo_m_propaga_lo_indeterminado_982():
+    xs = rq.sistemas_exigidos(rq.Edificacion("M", 2, 6.0, 800.0, usos_mixtos=("C-1", "I-3")))
+    assert _ex(xs, "rociadores").exigido is None                    # I-3 sin pisos bajo calle informados
+    xs2 = rq.sistemas_exigidos(rq.Edificacion("M", 2, 6.0, 800.0, usos_mixtos=("C-1", "I-3"), pisos_bajo_calle=1))
+    assert _ex(xs2, "rociadores").exigido is True
+
+
+# ── #980: aislamiento no informado ≠ sin vecinos ─────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("sub, numeral", [("A-1", "J.4.3.1.1(c)"), ("F-1", "J.4.3.3.1(d)")])
+def test_aislamiento_no_informado_queda_pendiente_980(sub, numeral):
+    def roc(**k):
+        e = rq.Edificacion(sub, 1, 4.0, 300.0, pisos_bajo_calle=0, **k)
+        return next(x for x in rq._por_subgrupo(e, sub) if x.sistema == "rociadores")
+    assert (numeral, "aislamiento_m") in roc().pendientes
+    assert numeral in roc(aislamiento_m=10.0).numerales
+    libre = roc(aislamiento_m=math.inf)
+    assert numeral not in libre.numerales and not libre.pendientes

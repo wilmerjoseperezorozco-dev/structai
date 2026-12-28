@@ -20,16 +20,19 @@ import { supabase } from "@/lib/supabase";
 function ElementoCard({
   el,
   onCalcular,
+  simulado,
 }: {
   el: DeteccionElemento;
   onCalcular: (id: string) => void;
+  // Detección de prueba (el backend no tiene el modelo): no se ofrece calcular un APU sobre algo que no se detectó.
+  simulado: boolean;
 }) {
   const confianzaColor =
     el.confianza > 0.8
-      ? "text-green-400"
+      ? "text-green-800"
       : el.confianza > 0.6
-      ? "text-yellow-400"
-      : "text-orange-400";
+      ? "text-yellow-800"
+      : "text-orange-800";
 
   return (
     <div className="bg-concrete-800 border border-concrete-700 rounded-xl p-3">
@@ -50,7 +53,7 @@ function ElementoCard({
       </div>
 
       {el.alerta_seguridad && (
-        <div className="mt-2 flex items-start gap-2 rounded-lg px-3 py-2 text-xs bg-amber-900/30 border border-amber-700/50 text-amber-200">
+        <div className="mt-2 flex items-start gap-2 rounded-lg px-3 py-2 text-xs bg-amber-50 border border-amber-300 text-amber-800">
           <AlertTriangle size={14} className="flex-shrink-0 mt-0.5" />
           <div>
             <p>{el.alerta_seguridad}</p>
@@ -63,10 +66,10 @@ function ElementoCard({
         </div>
       )}
 
-      {el.apu_sugerido_id && (
+      {el.apu_sugerido_id && !simulado && (
         <button
           onClick={() => onCalcular(el.apu_sugerido_id!)}
-          className="mt-2 w-full text-xs bg-brand-700/40 hover:bg-brand-700/70 border border-brand-600/50 text-brand-200 rounded-lg px-3 py-1.5 transition"
+          className="mt-2 w-full text-xs bg-brand-900 hover:bg-brand-800 border border-brand-600/50 text-brand-200 rounded-lg px-3 py-1.5 transition"
         >
           Calcular APU →
         </button>
@@ -130,6 +133,8 @@ export default function DetectUpload() {
   // Ref (no state) solo para poder revocar la URL vigente al desmontar sin
   // depender de `preview` en el efecto ni disparar un setState en cleanup.
   const previewRef = useRef<string | null>(null);
+  // Cada análisis lleva un número: si la foto cambia o se quita mientras se analiza, la respuesta vieja se descarta.
+  const ultimoAnalisis = useRef(0);
 
   // Fuga de memoria real encontrada en el repaso general 2026-08-26:
   // URL.createObjectURL(f) nunca se liberaba con revokeObjectURL(), ni al
@@ -141,6 +146,8 @@ export default function DetectUpload() {
       setError("Solo se aceptan imágenes JPG/PNG/WebP");
       return;
     }
+    ultimoAnalisis.current++;
+    setLoadingDetect(false);
     setFile(f);
     setResult(null);
     setApuResults({});
@@ -179,13 +186,14 @@ export default function DetectUpload() {
     setNeedsAuth(false);
     setLoadingDetect(true);
     setError(null);
+    const n = ++ultimoAnalisis.current;
     try {
       const res = await detectImage(file);
-      setResult(res);
+      if (n === ultimoAnalisis.current) setResult(res);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Error en detección");
+      if (n === ultimoAnalisis.current) setError(e instanceof Error ? e.message : "Error en detección");
     } finally {
-      setLoadingDetect(false);
+      if (n === ultimoAnalisis.current) setLoadingDetect(false);
     }
   };
 
@@ -207,6 +215,8 @@ export default function DetectUpload() {
   };
 
   const reset = () => {
+    ultimoAnalisis.current++;
+    setLoadingDetect(false);
     if (previewRef.current) {
       URL.revokeObjectURL(previewRef.current);
       previewRef.current = null;
@@ -254,7 +264,7 @@ export default function DetectUpload() {
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); cameraInputRef.current?.click(); }}
-              className="flex items-center gap-2 bg-brand-700/50 hover:bg-brand-700 border border-brand-600 text-brand-200 text-xs px-4 py-2 rounded-xl transition"
+              className="flex items-center gap-2 bg-brand-900 hover:bg-brand-800 border border-brand-600 text-brand-200 text-xs px-4 py-2 rounded-xl transition"
             >
               <Camera size={14} /> Cámara
             </button>
@@ -269,8 +279,10 @@ export default function DetectUpload() {
             className="w-full object-cover max-h-52 rounded-2xl"
           />
           <button
+            type="button"
+            aria-label="Quitar la foto"
             onClick={reset}
-            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-concrete-900/80 hover:bg-red-800 flex items-center justify-center transition"
+            className="absolute top-2 right-2 w-11 h-11 rounded-full bg-concrete-900/80 hover:bg-red-50 flex items-center justify-center transition"
           >
             <X size={14} className="text-concrete-50" />
           </button>
@@ -283,7 +295,7 @@ export default function DetectUpload() {
 
       {/* Error */}
       {error && (
-        <div className="flex items-center gap-2 bg-red-900/30 border border-red-700 rounded-xl px-3 py-2 text-xs text-red-300">
+        <div className="flex items-center gap-2 bg-red-50 border border-red-300 rounded-xl px-3 py-2 text-xs text-red-800">
           <AlertCircle size={14} />
           {error}
         </div>
@@ -328,12 +340,19 @@ export default function DetectUpload() {
             <span className={clsx(
               "text-[10px] px-2 py-0.5 rounded-full font-mono",
               result.modo === "onnx"
-                ? "bg-green-900/40 text-green-400 border border-green-700"
-                : "bg-yellow-900/40 text-yellow-400 border border-yellow-700"
+                ? "bg-green-50 text-green-800 border border-green-300"
+                : "bg-yellow-50 text-yellow-800 border border-yellow-300"
             )}>
-              {result.modo === "onnx" ? "YOLO ONNX" : "STUB (dev)"}
+              {result.modo === "onnx" ? "Modelo ONNX" : "Prueba, sin modelo"}
             </span>
           </div>
+
+          {result.modo !== "onnx" && (
+            <p role="alert" className="mb-2 rounded-xl border border-yellow-300 bg-yellow-50 px-3 py-2 text-xs text-yellow-800">
+              El modelo de detección no está cargado en este servidor: estos elementos son de prueba, no salen de tu foto.
+              Por eso no se ofrece calcular su APU.
+            </p>
+          )}
 
           {result.elementos_detectados.length === 0 ? (
             <p className="text-concrete-400 text-sm text-center py-4">
@@ -345,6 +364,7 @@ export default function DetectUpload() {
                 <div key={i}>
                   <ElementoCard
                     el={el}
+                    simulado={result.modo !== "onnx"}
                     onCalcular={(id) => {
                       if (loadingApu === id) return;
                       calcularAPU(id);

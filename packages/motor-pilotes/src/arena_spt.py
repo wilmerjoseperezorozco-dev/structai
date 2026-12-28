@@ -33,8 +33,8 @@ import math
 from dataclasses import dataclass
 from typing import Literal, Optional, Sequence
 
-from .axial import (FS_FRICCION_DRENADO, FS_PUNTA, Combinacion, Pilote, _tramos, _validar_nivel_freatico,
-                    _validar_pilote, es_magnitud, exigir)
+from .axial import (FS_FRICCION_DRENADO, FS_PUNTA, Combinacion, Pilote, _tramos, _validar_nivel_freatico, _validar_peso_saturado,
+                    _validar_pilote, es_magnitud, exigir, punta_gobernante)
 
 _REF = "CCP-14 §10.4.6.2.4 / §10.7.3.8.6g / §10.8.3.5.2"
 CN_MAX = 2.0
@@ -91,8 +91,7 @@ def _validar(estratos: Sequence[EstratoSPT], pilote: Pilote) -> None:
             v = getattr(e, nombre)
             if not (es_magnitud(v) and v > 0):                   # #1021: True no es 1
                 _falla(f"Estrato {i}: {nombre} debe ser positivo; se recibió {v!r}")
-        if e.gamma_sat_kn_m3 is not None and not es_magnitud(e.gamma_sat_kn_m3):
-            _falla(f"Estrato {i}: gamma_sat_kn_m3 debe ser un número finito (no booleano); se recibió {e.gamma_sat_kn_m3!r}")
+        _validar_peso_saturado(e, i)
         if e.suelo not in ("arena", "limo_no_plastico", "grava"):
             _falla(f"Estrato {i}: suelo '{e.suelo}' no reconocido (arena, limo_no_plastico o grava)")
         if pilote.tipo == "excavado" and e.suelo == "limo_no_plastico":
@@ -136,6 +135,14 @@ def punta_spt(ep: EstratoSPT, pilote: Pilote, s_punta_kpa: float, db_m: float) -
     return qp_unit, {"metodo_punta": "CCP-14 10.8.3.5.2c-1", "limitada": qp_unit >= QP_MAX_EXCAVADO_KPA}
 
 
+def qp_limite_spt(e: EstratoSPT, pilote: Pilote, s_punta_kpa: float) -> float:
+    """#729: resistencia de punta LÍMITE de un estrato granular bajo la punta (Db no aplica: la punta no lo penetra).
+    Es la cota superior de lo que esa capa puede dar; sirve para la regla del mínimo de `punta_gobernante`."""
+    if pilote.tipo == "hincado":
+        return (300.0 if e.suelo == "limo_no_plastico" else 400.0) * cn_ccp14(s_punta_kpa) * e.n60
+    return min(57.0 * e.n60, QP_MAX_EXCAVADO_KPA)
+
+
 def capacidad_spt(estratos: Sequence[EstratoSPT], pilote: Pilote, *, nivel_freatico_m: Optional[float],
                   combinacion: Combinacion) -> dict:
     """Capacidad última y admisible a compresión (kN) de un pilote individual en suelo granular con SPT."""
@@ -155,13 +162,16 @@ def capacidad_spt(estratos: Sequence[EstratoSPT], pilote: Pilote, *, nivel_freat
     i_punta, _, _, _, s_punta = tramos[-1]
     ep = estratos[i_punta]
     z_techo = sum(e.espesor_m for e in estratos[:i_punta])
-    qp_unit, punta = punta_spt(ep, pilote, s_punta, L - z_techo)
+    qp_apoyo, punta = punta_spt(ep, pilote, s_punta, L - z_techo)
+    zona = punta_gobernante(estratos, L, D, i_punta,
+                            lambda i: qp_apoyo if i == i_punta else qp_limite_spt(estratos[i], pilote, s_punta))
+    qp_unit = zona["qp_unitaria_kpa"]
     qp_ult = qp_unit * pilote.area_punta_m2
 
     return {"metodo_fuste": ("Meyerhof SPT (CCP-14 10.7.3.8.6g-2)" if pilote.tipo == "hincado"
                              else "β (CCP-14 10.8.3.5.2b)"),
             "qs_ult_kn": qs_ult, "qs_adm_kn": qs_ult / fs_fuste, "qp_ult_kn": qp_ult, "qp_adm_kn": qp_ult / fs_punta,
             "q_ult_kn": qs_ult + qp_ult, "q_adm_kn": qs_ult / fs_fuste + qp_ult / fs_punta,
-            "fs_friccion": fs_fuste, "fs_punta": fs_punta, "qp_unitaria_kpa": qp_unit, "estrato_punta": i_punta,
+            "fs_friccion": fs_fuste, "fs_punta": fs_punta, "estrato_punta": i_punta, **zona,
             "sigma_v_ef_punta_kpa": s_punta,
             "distancia_punta_a_base_estrato_m": z_techo + ep.espesor_m - L, **punta, "tramos": detalle}

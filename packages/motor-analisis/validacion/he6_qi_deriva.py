@@ -103,7 +103,7 @@ def evaluar(N, L, aa, perfil, gp, metodo):
         vs = sa(T) * sum(pesos)
         if metodo == "espectral":
             # masas sísmicas = D; carga vertical para Pi = D + L: se pasa la masa por la carga de los pisos
-            pis_m = [Piso(p.diafragma, H, p.dim_x_m, p.dim_y_m, w) for p, w in zip(pisos, pesos)]
+            pis_m = [Piso(p.diafragma, H, p.dim_x_m, p.dim_y_m, w, w) for p, w in zip(pisos, pesos)]
             r = espectral(m, pis_m, sa, (vs, vs), "regular", "general", True, torsion_accidental=True)
             uso = r["uso_max_cm"]
             Pfac = (D_KPA + L_KPA) / D_KPA                 # Qi con P = D + L (A.6.0) y Δ, V de la masa D

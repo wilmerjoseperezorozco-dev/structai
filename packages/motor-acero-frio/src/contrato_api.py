@@ -18,6 +18,7 @@ if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.entradas import MagnitudFinita  # noqa: E402
 
 from .ancho_efectivo import E_ACERO_MPA, MU_ACERO  # noqa: E402
 from .elementos import D_W_MAX_TABLA, H_T_MAX_ALMA, W_T_MAX_ALETA_PESTANA, W_T_MAX_NO_RIGIDIZADO  # noqa: E402
@@ -55,15 +56,15 @@ BORDE = 0.95   # fracción del límite normativo a partir de la cual se informa 
 
 class PerfilC(BaseModel):
     """Perfil C formado en frío, dimensiones externas."""
-    model_config = ConfigDict(strict=True, extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, strict=True, extra="forbid")
 
-    H_mm: float = Field(..., gt=0, le=1000, allow_inf_nan=False, description="Altura total")
-    B_mm: float = Field(..., gt=0, le=500, allow_inf_nan=False, description="Ancho total de la aleta")
-    D_mm: float = Field(..., ge=0, le=200, allow_inf_nan=False, description="Longitud total de la pestaña; 0 = C sin pestaña")
-    t_mm: float = Field(..., gt=0, le=25.4, allow_inf_nan=False, description="Espesor")
-    Fy_MPa: float = Field(..., gt=0, le=700, allow_inf_nan=False, description="Esfuerzo de fluencia de diseño (F.4.1.6.1)")
-    Fu_MPa: float = Field(..., gt=0, le=900, allow_inf_nan=False, description="Resistencia a tensión (F.4.1.2)")
-    E_MPa: float = Field(E_ACERO_MPA, gt=0, allow_inf_nan=False, description="203 000 MPa según F.4.4.6.1.3")
+    H_mm: MagnitudFinita = Field(..., gt=0, le=1000, allow_inf_nan=False, description="Altura total")
+    B_mm: MagnitudFinita = Field(..., gt=0, le=500, allow_inf_nan=False, description="Ancho total de la aleta")
+    D_mm: MagnitudFinita = Field(..., ge=0, le=200, allow_inf_nan=False, description="Longitud total de la pestaña; 0 = C sin pestaña")
+    t_mm: MagnitudFinita = Field(..., gt=0, le=25.4, allow_inf_nan=False, description="Espesor")
+    Fy_MPa: MagnitudFinita = Field(..., gt=0, le=700, allow_inf_nan=False, description="Esfuerzo de fluencia de diseño (F.4.1.6.1)")
+    Fu_MPa: MagnitudFinita = Field(..., gt=0, le=900, allow_inf_nan=False, description="Resistencia a tensión (F.4.1.2)")
+    E_MPa: MagnitudFinita = Field(E_ACERO_MPA, gt=0, allow_inf_nan=False, description="203 000 MPa según F.4.4.6.1.3")
 
     @model_validator(mode="after")
     def _coherencia(self):
@@ -422,7 +423,9 @@ def arrugamiento_perfil_c(perfil: PerfilC, Pu_kN: float, N_mm: float, R_mm: floa
     coef = coeficientes_tabla(apoyo, "rigidizada" if g.con_pestana else "no_rigidizada", carga, posicion)
     if Lo_mm is not None and (carga, posicion) != ("una_aleta", "extremo"):
         raise ValueError("F.4.3.3-57 (voladizo Lo) solo aplica a carga de extremo sobre una aleta.")
-    r = arrugamiento_alma(g.w_alma, g.t, perfil.Fy_MPa, N_mm, R_mm, coef, Lo=Lo_mm)
+    interior = (coeficientes_tabla(apoyo, "rigidizada" if g.con_pestana else "no_rigidizada", carga, "interior")
+                if Lo_mm is not None else None)
+    r = arrugamiento_alma(g.w_alma, g.t, perfil.Fy_MPa, N_mm, R_mm, coef, Lo=Lo_mm, coef_interior=interior)
     phi_Pn = coef.phi_w * r.Pn
     razones = {"arrugamiento": Pu_kN * 1e3 / phi_Pn}
     valor = {"phi_Pn_kN": phi_Pn / 1e3, "Pn_kN": r.Pn / 1e3, "phi_w": coef.phi_w, "alfa_voladizo": r.alfa,

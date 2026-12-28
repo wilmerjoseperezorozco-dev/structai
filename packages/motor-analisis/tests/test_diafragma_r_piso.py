@@ -112,3 +112,45 @@ def test_rechaza_campos_extra_y_muro_fuera():
 
 def test_ec():
     assert ec_kn_m2(28.0) == pytest.approx(4700 * 28**0.5 * 1000)
+
+
+# ── #1139: apoyos en sus coordenadas reales, no proyectados al nodo más cercano ─────────────────────────────────
+
+def _muros_cercanos(a, b, L=6.0):
+    return [MuroIn(direccion="x", posicion_m=a, longitud_m=L, espesor_m=0.2),
+            MuroIn(direccion="x", posicion_m=b, longitud_m=L, espesor_m=0.2),
+            MuroIn(direccion="y", posicion_m=0.0, longitud_m=L, espesor_m=0.2),
+            MuroIn(direccion="y", posicion_m=18.0, longitud_m=L, espesor_m=0.2)]
+
+
+def test_apoyos_a_menos_de_un_elemento_ya_no_son_singulares_1139():
+    """S = 6 m, malla de 0,025 m: 2,00 y 2,01 m caían en el nodo 80 → LinAlgError → HTTP 500. Ahora son dos apoyos."""
+    s = SolicitudRPiso(largo_x_m=18.0, largo_y_m=6.0, espesor_losa_m=0.10, fc_mpa=28.0, factor_rigidez_losa=0.5,
+                       n_pisos=6, altura_entrepiso_m=3.0, muros=_muros_cercanos(2.00, 2.01), irregularidades_planta=[])
+    r, lineas = r_piso(s, "x")
+    assert lineas == 2 and r is not None and r > 0
+    v = {d.direccion_carga: d for d in verificar_r_piso(s).direcciones}["x"]
+    assert v.r_piso == pytest.approx(r) and v.resolucion_malla_m == pytest.approx(6.0 / 240)
+
+
+def test_un_solo_apoyo_es_valueerror_y_no_500_1139():
+    with pytest.raises(ValueError, match="dos apoyos"):
+        flecha_viga(6.0, 18.0, 0.10, 1.0e7, [2.0, 2.0])
+
+
+@pytest.mark.parametrize("b", [2.0 + 0.5 * 6.0 / 240 - 1e-6, 2.0 + 0.5 * 6.0 / 240 + 1e-6, 2.10, 4.0137])
+def test_a_ambos_lados_del_limite_de_resolucion_converge_1139(b):
+    """A ambos lados de medio elemento el resultado es continuo y converge al refinar (antes: salto de ~50 %)."""
+    S, B, t, E = 6.0, 18.0, 0.10, 1.0e7
+    assert flecha_viga(S, B, t, E, [2.0, b]) == pytest.approx(flecha_viga(S, B, t, E, [2.0, b], n=2400), rel=1e-6)
+
+
+def test_apoyos_fuera_de_nodos_contra_solucion_analitica_1139():
+    """Viga con voladizos iguales a (fuera de los nodos de la malla de 240), carga w = 1 en todo el largo. Centro del
+    vano L = S − 2a, Euler-Bernoulli más cortante de Timoshenko (independiente del motor):
+    δ = w·L²·(5L² − 24a²)/(384·EI) + w·L²/(8·κGA)."""
+    S, B, t, E, a = 18.0, 24.0, 0.10, 1.0e7, 0.0137
+    EI, kGA = E * t * B**3 / 12, 5 / 6 * E / 2.4 * t * B
+    L = S - 2 * a
+    a_mano = L**2 * (5 * L**2 - 24 * a**2) / (384 * EI) + L**2 / (8 * kGA)
+    assert flecha_viga(S, B, t, E, [a, S - a]) == pytest.approx(a_mano, rel=1e-3)

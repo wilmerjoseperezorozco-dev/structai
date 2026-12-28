@@ -53,6 +53,10 @@
 
 - La base CYCU es de Taiwán.
 - Un λ por sitio ignora la variabilidad dentro del sitio.
+  - **Medido después (2026-12-27, #308, exploratorio, no cambia el veredicto):** en un lote de 30 pilotes en arcilla, con una prueba en
+    el centro y λ = 1,45, el ahorro en longitud baja de 40 % a 35-38 % si el COV de Su dentro del lote es 10 %, y a 23-31 % si es 30 %.
+    Con COV de 30 %, entre 2 y 10 % de los pilotes tiene menos del 80 % de la capacidad que mostró el de prueba.
+    El detalle está en `docs/investigacion/MARGEN_SONDEOS_ADAPTATIVOS_2026-12.md`.
 - Los perfiles son idealizados.
 - El precio de la prueba no escala con la carga.
 - La tabla H.4.7-2 (número de pruebas exigidas) no está verificada.

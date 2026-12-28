@@ -1,0 +1,610 @@
+{
+ "_nota": "#1531 S4. Fragmentos correctos elegidos leyendo el corpus, antes de correr la búsqueda. Los anotó Claude; falta la revisión de un ingeniero.",
+ "preguntas": [
+  {
+   "id": 1,
+   "plantilla": "¿Qué {factor_reduccion_resistencia} se usa para cortante y torsión en concreto?",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "452d52c033294e22",
+     "empieza": "NSR-10 Título C, Capítulo C.9 — C.9.3.2 — El factor de reducción de re"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "plantilla": "¿Cuál es el {factor_reduccion_resistencia} para secciones controladas por tracción?",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "86325f6b49d21c14",
+     "empieza": "NSR-10 Título C C.9.3.2.1 — El factor de reducción de resistencia, φ ,"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "plantilla": "¿Qué {factor_reduccion_resistencia} corresponde al concreto estructural simple?",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "795cd0ef5c0e806d",
+     "empieza": "NSR-10 Título C C.9.3.5 — En el Capítulo C.22, φ deben ser 0.60 para f"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "plantilla": "¿Qué {factor_reduccion_resistencia} se usa para aplastamiento en el concreto?",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "9b321aefd4415eaa",
+     "empieza": "NSR-10 Título C C.9.3.2.4 — El factor de reducción de resistencia, φ ,"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "plantilla": "{factor_reduccion_resistencia} para rotura a cortante en conexiones de lámina delgada",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "1c05c871eec0cd4a",
+     "empieza": "F.4.5.5 — ROTURA. F.4.5.5.1 — Rotura a cortante — En conexiones de ext"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "plantilla": "{cuantia} horizontal mínima para cortante en muros",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "f137570aedcf20bd",
+     "empieza": "NSR-10 Título C C.11.9.9.2 — La cuantía de refuerzo horizontal para co"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "plantilla": "{cuantia} máxima longitudinal en vigas de pórticos especiales",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "34a80396d0359c5c",
+     "empieza": "NSR-10 Título C C.21.5.2.1 — En cualquier sección de un elemento a fle"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "plantilla": "{cuantia} mínima en muros de mampostería reforzada, suma vertical y horizontal",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "1d26ea70f0ed4e65",
+     "empieza": "La suma de las cuantías vertical y horizontal no puede ser inferior a "
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "plantilla": "{cuantia} longitudinal mínima y máxima en columnas de concreto",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "d4e777e09428e23a",
+     "empieza": "NSR-10 Título C C.10.9.1 — El área de refuerzo longitudinal, st A , pa"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "plantilla": "{cuantia} mínima por retracción y temperatura",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "0a2c671781052e89",
+     "empieza": "NSR-10 Título C C.7.12.2.1 — El refuerzo corrugado, que cumpla con C.3"
+    },
+    {
+     "corpus": "nsr10",
+     "huella": "5b601adcfe7ca080",
+     "empieza": "pero no menos que 0.0014: (a) En losas donde se empleen barras corruga"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "plantilla": "{resistencia_concreto} mínima en losas compuestas con tablero metálico",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "379d37e5314eccb5",
+     "empieza": "La resistencia mínima a compresión, f'c, será de 21 MPa o lo que se re"
+    },
+    {
+     "corpus": "nsr10",
+     "huella": "7a06607e862faf10",
+     "empieza": "As = área transversal del tablero metálico. a = AsFy/(0.85f'c·b) (F.4."
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "plantilla": "Límites de la {resistencia_concreto} en secciones compuestas de acero y concreto",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "38ad30dedd1cd03f",
+     "empieza": "Para secciones irregulares o acero sin comportamiento elasto-plástico,"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "plantilla": "{resistencia_concreto} mínima en estructuras con capacidad especial de disipación",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "6cf6406604f1b2b7",
+     "empieza": "NSR-10 Título C C.21.1.4.2 — La resistencia especificada a la compresi"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "plantilla": "{resistencia_concreto} mínima permitida para concreto estructural según el Título C",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "24451075246c08b0",
+     "empieza": "NSR-10 Título C C.1.1.1 — El Título C proporciona los requisitos mínim"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "plantilla": "¿Cómo corrijo el espesor mínimo de vigas si la {fluencia_acero} no es 420 MPa?",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "6da5e8db4189c6d2",
+     "empieza": "Para otras condiciones, los valores deben modificarse como sigue: (a) "
+    },
+    {
+     "corpus": "nsr10",
+     "huella": "e92ed652e89683bc",
+     "empieza": "Para otras condiciones, los valores deben modificarse como sigue: (a) "
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "plantilla": "{fluencia_acero} mínima del refuerzo longitudinal en casas",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "3f178575e4fcbb2d",
+     "empieza": "(b) Acero de refuerzo — longitudinal liso o corrugado, límite de fluen"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "plantilla": "{fluencia_acero} máxima para el diseño del refuerzo a cortante",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "561a84bbd44f59a5",
+     "empieza": "NSR-10 Título C C.11.4.2 — Los valores de yf y yt f usados en el diseñ"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "plantilla": "Coeficiente de presión de tierras en reposo según el {angulo_friccion_efectivo}",
+   "correctos": [
+    {
+     "corpus": "motor",
+     "huella": "8468dddd6dd07286",
+     "empieza": "CCP-14 Sección 03 Cargas y Factores de Carga. 3.11.5.2 Coeficiente de "
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "plantilla": "{angulo_friccion} de gravas y rellenos de roca",
+   "correctos": [
+    {
+     "corpus": "motor",
+     "huella": "2ef6ff64b90f0aac",
+     "empieza": "CCP-14 Sección 10 Cimentaciones. 10.4.6.3 Deformación del suelo — Los "
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "plantilla": "Fricción del muro como dos tercios del {angulo_friccion} en presión sísmica pasiva",
+   "correctos": [
+    {
+     "corpus": "motor",
+     "huella": "ce73a61937ca9ba9",
+     "empieza": "CCP-14 Sección 11 Muros, Estribos y Pilas. 11.6.5.5 Cálculo de la pres"
+    },
+    {
+     "corpus": "motor",
+     "huella": "7d9d06926f522ad4",
+     "empieza": "CCP-14 Sección 11 Muros, Estribos y Pilas. 11.8.6.3 Presión sísmica la"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "plantilla": "Capacidad de carga en suelos cohesivos con la {cohesion} y el peso del suelo",
+   "correctos": [
+    {
+     "corpus": "motor",
+     "huella": "77e76063e444a86d",
+     "empieza": "Excepto lo indicado a continuación, la capacidad de carga nomnal de un"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "plantilla": "{resistencia_no_drenada} promedio en los 30 m superiores del perfil",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "f477ea37c26eaadd",
+     "empieza": "A.2.4.3.3 — Resistencia media al corte — Para la resistencia al corte "
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "plantilla": "Estabilidad del fondo de la excavación con la {resistencia_no_drenada}",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "dc3da0308ca41d5c",
+     "empieza": "S_u = resistencia no drenada (cohesión aparente) del material bajo el "
+    },
+    {
+     "corpus": "nsr10",
+     "huella": "8c15bf13a028145d",
+     "empieza": "donde: S_u = resistencia no drenada (cohesión aparente) del material b"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "plantilla": "Cálculo de la {resistencia_no_drenada} pico con la veleta de campo",
+   "correctos": [
+    {
+     "corpus": "motor",
+     "huella": "2f43531de3a11062",
+     "empieza": "INV E-170 8.2 Resistencia al corte pico no drenada (Su)fv – Se calcula"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "plantilla": "Energía del martillo y {spt_n60}",
+   "correctos": [
+    {
+     "corpus": "motor",
+     "huella": "26ddd97a09e8cfba",
+     "empieza": "INV E-111 6.4.2.4 El operador deberá levantar y dejar caer el martillo"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "plantilla": "{peso_unitario} seco del material del pozo de ensayo",
+   "correctos": [
+    {
+     "corpus": "motor",
+     "huella": "21d12264aefd305f",
+     "empieza": "INV E-166 10.8 Si se desea, se calcula el peso unitario seco (γd) del "
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "plantilla": "Empuje en reposo con {esfuerzo_preconsolidacion}",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "39703c28aa60608e",
+     "empieza": "H.6.4.3.2 — Suelo preconsolidado — cuando el suelo está pre consolidad"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "plantilla": "¿Cómo se define la {capacidad_admisible} de una cimentación superficial?",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "3aa4066ef29c4e64",
+     "empieza": "H.4.2.3 — CAPACIDAD ADMISIBLE — La capacidad admisible de diseño para "
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "plantilla": "{profundidad_desplante} mínima de una cimentación",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "8981e435d0d08f0b",
+     "empieza": "H.4.6 — PROFUNDIDAD DE CIMENTACIÓN — La profundidad mínima de cimentac"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "plantilla": "{poisson} del concreto en cáscaras",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "07afca72d5520e32",
+     "empieza": "NSR-10 Título C C.19.2.1 — El comportamiento elástico puede ser una ba"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "plantilla": "{poisson} del aluminio",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "a08558f8af54f5dd",
+     "empieza": "Coeficiente de expansión térmica 23×10⁻⁶ por °C. Coeficiente de Poisso"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "plantilla": "{dilatacion_termica} del aluminio",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "a08558f8af54f5dd",
+     "empieza": "Coeficiente de expansión térmica 23×10⁻⁶ por °C. Coeficiente de Poisso"
+    },
+    {
+     "corpus": "motor",
+     "huella": "01cac485abf3dd4d",
+     "empieza": "CCP-14 Sección 07 Estructuras de Aluminio. 7.4.2 Láminas, planchas y p"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "plantilla": "{dilatacion_termica} del concreto de peso normal",
+   "correctos": [
+    {
+     "corpus": "motor",
+     "huella": "619518508bf95c86",
+     "empieza": "CCP-14 Sección 05 Estructuras de Concreto. 5.4.2.2 Coeficiente de expa"
+    },
+    {
+     "corpus": "motor",
+     "huella": "89ece6649905eff9",
+     "empieza": "CCP-14 Sección 05 Estructuras de Concreto. [Comentario] C5.4.2.2 El co"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "plantilla": "{amortiguamiento} del espectro elástico de diseño",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "fd4689bc41970c18",
+     "empieza": "Nota del gráfico: este espectro está definido para un coeficiente de a"
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "plantilla": "{amortiguamiento} del espectro para el umbral de daño",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "3c312be52de2c5d7",
+     "empieza": "Nota: este espectro está definido para un coeficiente de amortiguamien"
+    },
+    {
+     "corpus": "nsr10",
+     "huella": "a8dd051998b9656b",
+     "empieza": "A.12.3.1 — Los parámetros para determinar el espectro de aceleraciones"
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "plantilla": "{amortiguamiento} efectivo con interacción suelo-estructura",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "86718f1d41621395",
+     "empieza": "NSR-10 — Apéndice A-2 — Recomendaciones para el cálculo de los efectos"
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "plantilla": "{coeficiente_importancia} para una edificación indispensable del grupo IV",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "5881856a2673523f",
+     "empieza": "Tabla A.2.5-1 — Valores del coeficiente de importancia, I\n\nGrupo de Us"
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "plantilla": "¿Qué {coeficiente_importancia} uso al evaluar la deriva?",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "c42dfe1a3d7ddf1e",
+     "empieza": "A.6.2.1.2 — En las edificaciones pertenecientes a los grupos de uso II"
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "plantilla": "{aceleracion_aa} de Barranquilla",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "af9992cdd3f3718d",
+     "empieza": "Ciudad | Aa | Av | Zona de Amenaza Sísmica\nArauca | 0.15 | 0.15 | Inte"
+    },
+    {
+     "corpus": "nsr10",
+     "huella": "6b5f4e9582ef2080",
+     "empieza": "Respuesta segun NSR-10 Tabla A.2.3-2: para BARRANQUILLA (capital del d"
+    },
+    {
+     "corpus": "nsr10",
+     "huella": "3189678c64a4da0a",
+     "empieza": "A.2.3.3 — ZONA ALTA: Aa o Av (o ambos) >0.20. Tabla A.2.3-2 valores de"
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "plantilla": "{velocidad_av} que define la zona de amenaza sísmica intermedia",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "66b925bb369da58c",
+     "empieza": "Véase la tabla A.2.3-1.\n\nA.2.3.2 — ZONA DE AMENAZA SÍSMICA INTERMEDIA "
+    },
+    {
+     "corpus": "nsr10",
+     "huella": "324dabbce8a11378",
+     "empieza": "A.2.2.1 — los movimientos sismicos de diseño se definen por Aa (aceler"
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "plantilla": "{factor_seguridad} básico mínimo directo para carga muerta y viva normal",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "50433087b3387006",
+     "empieza": "Tabla H.2.4-1 Factores de Seguridad Básicos Mínimos Directos: Carga Mu"
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "plantilla": "{factor_seguridad} en pilotes con pruebas de carga",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "8a9f6840898ec85a",
+     "empieza": "H.4.7.3 — CAPACIDAD PORTANTE POR PRUEBAS DE CARGA Y FACTORES DE SEGURI"
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "plantilla": "Resistencia al cortante de un nudo confinado en las cuatro caras con {resistencia_concreto}",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "fe1e0c535387cd5e",
+     "empieza": "c j 1.7 f A ′ Para nudos confinados en tres caras o en dos caras opues"
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "plantilla": "{coeficiente_friccion} para concreto colocado monolíticamente",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "124146dda1aefd50",
+     "empieza": "NSR-10 Título C C.11.6.4.3 — El coeficiente de fricción μ en las ecuac"
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "plantilla": "{coeficiente_friccion} de superficies Clase A en conexiones de deslizamiento crítico",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "9624e1784a7bcd8b",
+     "empieza": "Resistencia nominal:\n  Rn = mu * Du * hf * Tb * ns  (ecuación F.2.10.3"
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "plantilla": "{deflexion} máxima por carga viva en entrepisos que no soportan elementos frágiles",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "fad248e6a7f49735",
+     "empieza": "Entrepisos que no soporten ni estén ligados a elementos no estructural"
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "plantilla": "{deflexion} máxima del tablero metálico como formaleta",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "b818b38619745f8d",
+     "empieza": "F.4.7.3.3 — Deflexiones — Las deflexiones teóricas calculadas para el "
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "plantilla": "{deformacion_unitaria} máxima del concreto en la fibra extrema a compresión",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "9d834da7d63ee052",
+     "empieza": "NSR-10 Título C C.10.2.3 — La máxima deformación unitaria utilizable e"
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "plantilla": "Refuerzo mínimo a cortante cuando el {cortante_mayorado} supera la mitad de la resistencia del concreto",
+   "correctos": [
+    {
+     "corpus": "nsr10",
+     "huella": "ab8f6d28f8c8f575",
+     "empieza": "NSR-10 Título C C.11.4.6.1 — Debe colocarse un área mínima de refuerzo"
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "plantilla": "{indice_confiabilidad} usado para los factores de resistencia de cimentaciones",
+   "correctos": [
+    {
+     "corpus": "motor",
+     "huella": "a49f7e63634a7705",
+     "empieza": "CCP-14 Sección 10 Cimentaciones. [Comentario] C10.5.5.2.1 Los valores "
+    }
+   ]
+  }
+ ]
+}

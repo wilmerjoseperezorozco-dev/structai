@@ -58,3 +58,18 @@ def test_trinquete_no_sube_y_obliga_a_bajar():
 
 def test_repositorio_actual_pasa():
     assert i.verificar(i.medir()) == []
+
+
+def test_r16_cierre_por_nombre_sigue_llamadas_y_deja_fuera_lo_que_nadie_nombra():
+    defs = {("m", "a", "calcular"): (3, "def calcular():\n    return ayuda()"),
+            ("m", "a", "ayuda"): (2, "def ayuda():\n    return Tabla()"),
+            ("m", "b", "Tabla"): (2, "class Tabla: pass"),
+            ("m", "c", "perdida"): (10, "def perdida():\n    return 1"),
+            ("m", "c", "_privada"): (4, "def _privada(): pass")}
+    sin = i.definiciones_sin_api(defs, "from a import calcular\ncalcular()")
+    assert sin == [("m", "c", "perdida", 10)]             # la privada no cuenta; la cadena calcular→ayuda→Tabla sí llega
+
+
+def test_r16_un_nombre_dentro_de_otra_palabra_no_cuenta_como_llamada():
+    defs = {("m", "a", "viga"): (2, "def viga(): pass")}
+    assert i.definiciones_sin_api(defs, "diseno_viga()") == [("m", "a", "viga", 2)]

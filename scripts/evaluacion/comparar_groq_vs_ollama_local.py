@@ -54,7 +54,7 @@ from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / "apps" / "api" / ".env")
-sys.path.insert(0, str(PROJECT_ROOT / "packages" / "construdata"))
+sys.path.insert(0, str(PROJECT_ROOT / "packages" / "structai"))
 sys.path.insert(0, str(PROJECT_ROOT / "apps" / "api"))
 
 from openai import OpenAI  # noqa: E402

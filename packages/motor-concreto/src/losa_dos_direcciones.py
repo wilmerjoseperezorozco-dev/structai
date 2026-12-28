@@ -20,7 +20,7 @@ from __future__ import annotations
 import math
 from typing import Annotated, Dict, List, Literal, Optional, Tuple
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from . import schemas_salida as sal
 from .losa_maciza import (GAMMA_CONCRETO_KN_M3, PHI_CORTANTE, _diseno_seccion, _Entrada, cuantia_retraccion)
@@ -41,6 +41,9 @@ COEF_INTERIOR = {"negativo": 0.65, "positivo": 0.35}
 # C.13.6.4 con αf = 0 y βt = 0
 FRACCION_COLUMNA = {"negativo_interior": 0.75, "negativo_exterior": 1.00, "positivo": 0.60}
 ALFA_S = {"interior": 40.0, "borde": 30.0, "esquina": 20.0}    # C.11-32
+LIMITE_SISMICO = ("Solo carga vertical. Una placa sin vigas que además resista el sismo es un pórtico losa-columna: la NSR-10 no lo permite en "
+                  "amenaza alta y limita su altura en intermedia y baja (Tabla A.3-3). Con otro sistema sísmico, revise la conexión con la "
+                  "deriva (C.21.13.6).")
 BARRA_PUNZONAMIENTO_DEFECTO = "4"
 UNIDADES = "mm, m, kN, kN·m, kN·m/m, mm²/m, MPa"
 ECUACION = ("Mo = qu·ℓ2·ℓn²/8 (C.13-4); vu = Vu/(bo·d) + γv·Mu·c/Jc ≤ φ·mín(C.11-31, C.11-32, C.11-33)")
@@ -51,6 +54,7 @@ Luz = Annotated[float, Field(ge=1.5, le=12, allow_inf_nan=False)]
 
 
 class SolicitudLosaDosDirecciones(_Entrada):
+    model_config = ConfigDict(allow_inf_nan=False)
     luces_x_m: List[Luz] = Field(..., min_length=1, max_length=15,
                                  description="Luces centro a centro de columnas en X, de izquierda a derecha (m)")
     luces_y_m: List[Luz] = Field(..., min_length=1, max_length=15,
@@ -406,7 +410,8 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
         "el momento de C.13-7 puede ir en cualquier sentido y se toma con |c|. |Mux| y |Muy| se combinan a la vez "
         "en el vértice crítico de bo (tablero en damero, C.13.7.6.2; combinación sísmica 100 % + 30 %).",
         "Jc calculado por segmentos de la sección crítica (comentario ACI R11.11.7.2; la NSR-10 no lo da).",
-        "Pendientes en v1: cortante en una dirección, deflexiones (C.9.5.3.4), aberturas, ábacos, pernos con cabeza.",
+        "Pendientes en v1: cortante en una dirección, deflexiones (C.9.5.3.4), ábacos, pernos con cabeza. "
+        "Las aberturas van en /concreto/losa-abertura (regla rápida) o /concreto/losa-placa (análisis).",
     ]
     if s.refuerzo_punzonamiento == "estribos":
         supuestos.append(
@@ -423,7 +428,9 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
             f"coordinar con la columna caben piso(ancho/s); núcleo a {s.nucleo_columna_mm:.0f} mm de cada cara.")
     h_tabla = espesor_minimo_mm(lx, ly, c1, c2, s.fy_mpa)
     h = s.espesor_mm if s.espesor_mm is not None else math.ceil(h_tabla / 10 - 1e-9) * 10
+    deflexion = "cumple_por_espesor_minimo"
     if s.espesor_mm is not None and s.espesor_mm < h_tabla - 1e-9:
+        deflexion = "pendiente"
         avisos.append(f"El espesor dado ({s.espesor_mm:.0f} mm) es menor que el mínimo de la tabla C.9.5(c) "
                       f"({h_tabla:.0f} mm): solo se admite si las deflexiones calculadas cumplen la tabla C.9.5(b) "
                       "(C.9.5.3.4), que este motor no calcula todavía.")
@@ -609,13 +616,17 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
                 gamma_f_aumentado=aumentado, jc_x_mm4=jx, jc_y_mm4=jy, vu_max_mpa=peor[0], phi_vc_mpa=phi_v, ecuacion_vc=ec,
                 relacion_capacidad=phi_v / peor[0], cumple=cumple, refuerzo=refuerzo, integridad=integridad))
 
+    factible_resistencia = not motivos
+    if deflexion == "pendiente":                                # #713: no hay factible global con deflexión pendiente
+        motivos.append("Deflexión pendiente: espesor bajo la tabla C.9.5(c) y el motor no calcula C.9.5.3.4 todavía.")
     factible = not motivos
     return sal.ResultadoLosaDosDirecciones(
         valor=sal.ValorLosaDosDirecciones(
             espesor_mm=h, espesor_minimo_tabla_mm=h_tabla, carga_muerta_kn_m2=d_kn, carga_viva_kn_m2=l_kn,
             wu_kn_m2=wu, metodo="diseño directo C.13.6", factible=factible,
+            factible_resistencia=factible_resistencia, estado_deflexion=deflexion,
             motivo_no_factible=None if factible else " | ".join(motivos[:5]) + (
                 f" | y {len(motivos) - 5} más" if len(motivos) > 5 else ""),
             direccion_capa_exterior=capa_ext, porticos=porticos, punzonamiento=punz),
         unidad_si=UNIDADES, ecuacion=ECUACION, referencia_normativa=REFERENCIA,
-        supuestos=supuestos, advertencias=avisos, en_borde_dominio=bool(avisos))
+        supuestos=supuestos + [LIMITE_SISMICO], advertencias=avisos, en_borde_dominio=bool(avisos))

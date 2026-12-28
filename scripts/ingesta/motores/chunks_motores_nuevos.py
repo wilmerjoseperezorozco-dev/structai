@@ -503,6 +503,7 @@ VIENTO_CHUNKS: list[dict] = [
             "NSR-10 no fija: StructAI lo trata como hipótesis declarada. En mediciones propias con 272 pórticos de zona "
             "baja, V = 36 m/s y exposición D, pasar de β = 0,02 a 0,01 subió la relación viento/sismo 4,9 % en la "
             "mediana y cambió el refuerzo del 10,7 % de los edificios."
+            " Estas cifras son de la versión anterior al 2026-12-21, con menos masa sísmica; no se han vuelto a medir."
         ),
     },
     {
@@ -517,6 +518,7 @@ VIENTO_CHUNKS: list[dict] = [
             "1,6W/E crece aproximadamente con H^0,9. Por eso, en un edificio de más de 20 m en zona baja sin viento "
             "evaluado, StructAI advierte que conviene declarar la V del sitio. Son resultados de un corpus sintético con "
             "supuestos declarados, no reemplazan el análisis de cada proyecto."
+            " Estas cifras son de la versión anterior al 2026-12-21, con menos masa sísmica; no se han vuelto a medir."
         ),
     },
 ]

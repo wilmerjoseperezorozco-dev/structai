@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -94,7 +94,8 @@ class EspectroDiseno(BaseModel):
 
 
 class AnalisisNudoResponse(BaseModel):
-    posicion_nudo_mm:    list[float]
+    posicion_nudo_mm:    list[float] = Field(description="Posición GLOBAL del nudo en mm, convertida desde la unidad de longitud del IFC (#770)")
+    altura_entrepiso_mm: Optional[float] = Field(None, description="Altura de entrepiso usada para el período (dato de entrada, #771)")
     matriz_T12_shape:    list[int]
     matriz_T12_columna_shape: list[int]
     periodo_T_seg:       float
@@ -119,7 +120,10 @@ class ResultadoEstriboItem(BaseModel):
 
 
 class InspeccionEstribosResponse(BaseModel):
-    estribos_detectados: int
+    estribos_detectados: int = Field(..., description="Nombre histórico: número de posiciones MARCADAS por el usuario; "
+                                                      "no hay detección automática (#726)")
+    procedencia_posiciones: Literal["manual"] = Field(
+        "manual", description="Las posiciones las marca el usuario; la imagen no se analiza (#726)")
     s_max_diseno_mm:     float
     resultados:          list[ResultadoEstriboItem]
     fallos:              int

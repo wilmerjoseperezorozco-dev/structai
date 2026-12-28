@@ -79,7 +79,7 @@ def get_current_user(request: Request) -> AuthenticatedUser:
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expirado")
     except (jwt.InvalidTokenError, jwt.PyJWKClientError) as e:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=f"Token inválido: {e}")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token inválido") from e
 
     user_id = payload.get("sub")
     if not user_id:

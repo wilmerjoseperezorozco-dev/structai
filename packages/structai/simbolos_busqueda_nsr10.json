@@ -1,0 +1,2783 @@
+{
+"_nota": "#1535. Extraído por un programa de las listas de símbolos de la NSR-10 (títulos A-D y F-H). SIN REVISIÓN HUMANA. Solo amplía la búsqueda con peso bajo: no se muestra, no se cita y no elige el significado de un símbolo.",
+"significados": {
+"A1": [
+"área cargada",
+"luz en la dirección en que se",
+"área de concreto sobre la cual se",
+"área de acero que se apoya concéntricamente"
+],
+"A2": [
+"el área de la base inferior del",
+"área máxima de una zona de la"
+],
+"AA": [
+"área total del refuerzo longitudinal para resistir",
+"tph cot"
+],
+"AA,min": [
+"área mínima de refuerzo longitudinal para resistir"
+],
+"AB": [
+"área de la edificación en su base"
+],
+"ABM": [
+"área de la sección transversal del metal"
+],
+"ACRIT": [
+"área en la sección transversal critica"
+],
+"ANc": [
+"área de falla proyectada del concreto en"
+],
+"ANco": [
+"área de falla proyectada del concreto en"
+],
+"AVc": [
+"área proyectada de falla del concreto de"
+],
+"AVco": [
+"área proyectada de falla del concreto de"
+],
+"Aa": [
+"coeficiente que representa la aceleración horizontal pico",
+"coeficiente de aceleración pico efectiva",
+"coeficiente que representa la aceleración pico efectiva",
+"longitud de anclaje adicional más allá del"
+],
+"Ab": [
+"área de una barra alambre individual",
+"para ángulos dobles distanciados con conectores soldados",
+"área nominal"
+],
+"Abi": [
+"área de la sección transversal del ramal"
+],
+"Abj": [
+"área de la sección transversal del ramal"
+],
+"Abrg": [
+"área de apoyo de la cabeza de"
+],
+"Ac": [
+"distancia horizontal entre columnas de confinamiento",
+"área de la sección de concreto que",
+"longitud del elemento en compresión en un",
+"área del concreto"
+],
+"Acf": [
+"mayor área transversal bruta perteneciente las franjas"
+],
+"Ach": [
+"área de la sección transversal de un"
+],
+"Aci": [
+"área de la sección de la columna"
+],
+"Acp": [
+"área encerrada por el perímetro exterior de",
+"área de la sección transversal de un"
+],
+"Acs": [
+"área de la sección de un puntal"
+],
+"Act": [
+"área total de las columnas de confinamiento",
+"área de aquella parte de la sección"
+],
+"Acv": [
+"área bruta de la sección de concreto"
+],
+"Acw": [
+"área de la sección de concreto de"
+],
+"Ad": [
+"coeficiente que representa la aceleración pico efectiva",
+"longitud de desarrollo en tracción para barras"
+],
+"Adc": [
+"longitud de desarrollo de las barras corrugadas"
+],
+"Adh": [
+"longitud de desarrollo en tracción de barras"
+],
+"Adt": [
+"longitud de desarrollo en tracción de barras"
+],
+"Ae": [
+"área efectiva de la sección de mampostería",
+"coeficiente que representa la aceleración pico efectiva",
+"longitud de apoyo de la carga de",
+"hef para anclajes de rigidez constante en"
+],
+"Aex": [
+"longitud efectiva de pandeo de la sección"
+],
+"Af": [
+"área de un edificio otra estructura abierta",
+"área del acero de refuerzo en una"
+],
+"Afc": [
+"área de la aleta compresión"
+],
+"Afg": [
+"área bruta de la aleta tensión"
+],
+"Afn": [
+"área neta de la aleta tensión"
+],
+"Aft": [
+"área de la aleta tensión"
+],
+"Ag": [
+"área bruta la cual hace referencia ao",
+"área bruta de la pared sólida libre",
+"área bruta de la sección de concreto",
+"área bruta del miembro"
+],
+"Agi": [
+"la suma de las áreas brutas de"
+],
+"Agv": [
+"área bruta sometida cortante"
+],
+"Ah": [
+"área total de refuerzo para cortante paralelo"
+],
+"Ai": [
+"para ángulos dobles distanciados con conectores soldados"
+],
+"Aj": [
+"área efectiva de la sección transversal dentro"
+],
+"Am": [
+"área mínima de los muros del piso"
+],
+"Amd": [
+"área efectiva de mampostería para verificación por"
+],
+"Amv": [
+"área efectiva para determinar esfuerzos cortantes"
+],
+"An": [
+"área de refuerzo en una ménsula cartela",
+"luz libre medida entre caras de los",
+"área neta de un miembro",
+"área de los elementos conectados directamente"
+],
+"Ana": [
+"luz libre en la dirección corta medida"
+],
+"Anb": [
+"luz libre en la dirección larga medida"
+],
+"Ane": [
+"área neta en el extremo del poste"
+],
+"Ant": [
+"área neta sometida tensión"
+],
+"Anv": [
+"área neta sometida cortante"
+],
+"Anz": [
+"área de una cara de una zona"
+],
+"Ao": [
+"área de la cimentación",
+"área total de aberturas en una pared",
+"área bruta encerrada por la trayectoria del"
+],
+"Aog": [
+"área total de aberturas en toda la"
+],
+"Aoh": [
+"área encerrada por el eje del refuerzo"
+],
+"Aoi": [
+"la suma del área de aberturas de"
+],
+"Ap": [
+"área del piso en el nivel considerado"
+],
+"Apb": [
+"área de apoyo en proyección"
+],
+"Aps": [
+"área de acero preesforzado en la zona"
+],
+"Apx": [
+"distancia desde el extremo del gato de"
+],
+"As": [
+"aceleración máxima en la superficie del suelo",
+"área de refuerzo longitudinal no preesforzado tracción",
+"área del refuerzo",
+"área de la sección transversal de un"
+],
+"As,min": [
+"área mínima de refuerzo de flexión"
+],
+"As1": [
+"área del refuerzo tracción equilibrado por la"
+],
+"As2": [
+"área del refuerzo tracción equilibrado por el"
+],
+"Asc": [
+"área de refuerzo principal tracción en una",
+"área de la sección transversal de un"
+],
+"Ase": [
+"área efectiva de refuerzo en tracción"
+],
+"Ase,N": [
+"área efectiva de la sección transversal del"
+],
+"Ase,V": [
+"área efectiva de la sección transversal del"
+],
+"Asf": [
+"área de cortante para la trayectoria de"
+],
+"Ash": [
+"área total de refuerzo transversal"
+],
+"Asi": [
+"área total del refuerzo superficial con un"
+],
+"Asr": [
+"área de las barras de refuerzo continuo",
+"área del acero de refuerzo longitudinal desarrollado"
+],
+"Ast": [
+"área total de acero de refuerzo en",
+"área total de refuerzo longitudinal no preesforzado",
+"área total del acero de refuerzo longitudinal",
+"área del refuerzo longitudinal del elemento"
+],
+"Asx": [
+"área del perfil tubo estructural de acero"
+],
+"As′": [
+"área del refuerzo compresión"
+],
+"At": [
+"área de una rama de un estribo",
+"luz del elemento sometido la prueba de",
+"área neta tensión"
+],
+"Atp": [
+"área de acero preesforzado en un tensor"
+],
+"Atr": [
+"área total de todo el refuerzo transversal"
+],
+"Ats": [
+"área de refuerzo no preesforzado en un"
+],
+"Au": [
+"longitud sin soporte lateral de un elemento",
+"longitud no soportada lateralmente de una viga"
+],
+"Av": [
+"coeficiente de aceleración que representa la velocidad",
+"coeficiente que representa la velocidad horizontal pico",
+"área de refuerzo de cortante con un",
+"longitud del brazo de la cabeza de"
+],
+"Av,min": [
+"área mínima de refuerzo para cortante con"
+],
+"Avd": [
+"área total de refuerzo en cada grupo"
+],
+"Avf": [
+"área de refuerzo de cortante por fricción"
+],
+"Aw": [
+"longitud horizontal del muro",
+"longitud del muro completo longitud del segmento",
+"longitud horizontal total del muro",
+"área del alma"
+],
+"Awe": [
+"área efectiva de una soldadura"
+],
+"Awei": [
+"área efectiva en el plano de la"
+],
+"Awi": [
+"área mínima de cortante de la sección",
+"longitud medida horizontalmente"
+],
+"Ax": [
+"coeficiente de amplificación de la torsión accidental"
+],
+"B1,B2": [
+"coeficientes usados para determinar mu"
+],
+"Bb": [
+"ancho total de un ramal en pte"
+],
+"Bbi": [
+"ancho total del ramal que traslapa"
+],
+"Bbj": [
+"ancho total del ramal traslapado"
+],
+"Bn": [
+"resistencia nominal al aplastamiento"
+],
+"Bp": [
+"ancho de una platina"
+],
+"Bu": [
+"carga mayorada de aplastamiento"
+],
+"C1": [
+"coeficiente para calcular la rigidez efectiva de"
+],
+"C3": [
+"coeficiente para calcular la rigidez efectiva de"
+],
+"CA": [
+"coeficiente de modificación por longitud"
+],
+"CAc": [
+"coeficiente de modificación por longitud para compresión"
+],
+"CAt": [
+"coeficiente de modificación por longitud para tensión"
+],
+"CD": [
+"coeficiente de modificación por duración de la"
+],
+"CDG": [
+"coeficiente por desviación al grano"
+],
+"CF": [
+"coeficiente de modificación por forma"
+],
+"CH(%)": [
+"contenido de humedad en porcentaje"
+],
+"CHS(%)": [
+"contenido de humedad de madera seca"
+],
+"CL": [
+"coeficiente de estabilidad lateral en vigas"
+],
+"CN": [
+"coeficiente de presión neta usarse en el"
+],
+"COVE": [
+"coeficiente de variación para modulo de elasticidad"
+],
+"COVi": [
+"coeficiente de variación para esfuerzos"
+],
+"CT": [
+"coeficiente de modificación por rigidez al pandeo"
+],
+"Ca,j": [
+"coeficiente para los momentos en la dirección"
+],
+"Cb": [
+"factor de modificación para pandeo lateral torsional",
+"coeficiente de modificación por longitud de soporte"
+],
+"Cb,j": [
+"coeficiente para los momentos en la dirección"
+],
+"Cc": [
+"coeficiente de cortante"
+],
+"Cc1": [
+"coeficiente de curvatura en vigas de madera"
+],
+"CcA": [
+"coeficiente por carga longitud en vigas laminadas"
+],
+"Cct": [
+"coeficiente por concentración de tensiones"
+],
+"Cd": [
+"coeficiente que relaciona la rigidez de un",
+"coeficiente de modificación por altura"
+],
+"Cf": [
+"coeficiente de fuerza usarse en el cálculo",
+"constante de la tabla",
+"coeficiente de flexibilidad en columnas espaciadas"
+],
+"Cfu": [
+"coeficiente de modificación por uso en cara"
+],
+"Cg": [
+"coeficiente por grupo en uniones empernadas"
+],
+"Cin": [
+"coeficiente de modificación por incisión"
+],
+"Ckd": [
+"coeficiente de modificación por desbastamiento alisadura"
+],
+"Cm": [
+"factor que relaciona el diagrama real de",
+"coeficiente asociado una condición sin traslación lateral",
+"coeficiente de modificación por contenido de humedad"
+],
+"Cn": [
+"coeficiente por número de piezas en columnas"
+],
+"Cp": [
+"coeficiente de presión externa usarse en el",
+"para análisis de empozamiento",
+"coeficiente de estabilidad en columnas"
+],
+"Cp1": [
+"coeficiente por penetración en uniones clavadas"
+],
+"CpL": [
+"coeficiente por uso de platinas en uniones"
+],
+"Cpv": [
+"coeficiente de preservación"
+],
+"Cr": [
+"constante para pandeo lateral del alma",
+"coeficiente de modificación por acción conjunta"
+],
+"Cs": [
+"coeficiente de flexibilidad de empozamiento para miembros"
+],
+"Ct": [
+"coeficiente utilizado para calcular el período de",
+"coeficiente de modificación por temperatura"
+],
+"Ctq": [
+"coeficiente de por tratamiento químico"
+],
+"Cu": [
+"coeficiente utilizado para calcular el período máximo"
+],
+"Cv": [
+"coeficiente de cortante en el alma",
+"coeficiente de modificación por volumen"
+],
+"Cw": [
+"constante de alabeo"
+],
+"DB": [
+"densidad básica"
+],
+"Db": [
+"diámetro exterior de un ramal en pte"
+],
+"Dn": [
+"diámetro neto de la sección transversal circular"
+],
+"Ds": [
+"profundidad del estrato blando"
+],
+"Du": [
+"para conexiones de deslizamiento crítico"
+],
+"D′": [
+"profundidad de elementos sobresalientes como nervaduras cornisas"
+],
+"E(T)": [
+"módulo de elasticidad del acero temperaturas elevadas"
+],
+"E0.5": [
+"módulo de elasticidad promedio longitudinal en mpa"
+],
+"E1": [
+"grupo de madera"
+],
+"E2": [
+"grupo de madera"
+],
+"E3": [
+"grupo de madera"
+],
+"E4": [
+"grupo de madera"
+],
+"E5": [
+"grupo de madera"
+],
+"EI": [
+"rigidez la flexión de un elemento en"
+],
+"EIeff": [
+"rigidez efectiva de una sección compuesta"
+],
+"ELP": [
+"esfuerzo en el límite de proporcionalidad"
+],
+"ER": [
+"esfuerzo de rotura"
+],
+"ES": [
+"grupo de madera"
+],
+"Ec": [
+"módulo de elasticidad del concreto"
+],
+"Ec(T)": [
+"módulo de elasticidad del concreto temperaturas elevadas"
+],
+"Ecb": [
+"módulo de elasticidad del concreto de la"
+],
+"Ecre": [
+"módulo de elasticidad del mortero de revoque"
+],
+"Ecs": [
+"módulo de elasticidad del concreto de la"
+],
+"Ed": [
+"fuerzas sísmicas del umbral de daño",
+"fuerza sísmica del umbral de daño"
+],
+"Em": [
+"módulo de elasticidad de la mampostería"
+],
+"Emin": [
+"módulo de elasticidad mínimo"
+],
+"Ep": [
+"módulo de elasticidad del acero de preesfuerzo",
+"modulo de elasticidad perpendicular al grano en"
+],
+"Er": [
+"módulo de elasticidad del mortero de relleno"
+],
+"Es": [
+"módulo de elasticidad del acero de refuerzo",
+"módulo de elasticidad del refuerzo del acero",
+"módulo de elasticidad del refuerzo",
+"módulo de elasticidad del acero"
+],
+"Eymin": [
+"modulo de elasticidad mínimo"
+],
+"E′": [
+"modulo de elasticidad promedio longitudinal modificado en",
+"módulo de elasticidad mínimo longitudinal modificado en",
+"modulo de elasticidad mínimo modificado",
+"modulo de elasticidad perpendicular al grano modificado"
+],
+"F0.5": [
+"esfuerzo promedio"
+],
+"FC": [
+"factor de calidad para reducción de esfuerzos"
+],
+"FCE": [
+"esfuerzo crítico de pandeo para miembros de"
+],
+"FCE1": [
+"esfuerzo de compresión crítico"
+],
+"FCE2": [
+"esfuerzo crítico de pandeo para miembros compresión"
+],
+"FDC": [
+"factor de duración de la carga"
+],
+"FEXX": [
+"resistencia de clasificación del metal de aporte"
+],
+"FL": [
+"valor del esfuerzo de flexión en la"
+],
+"FRi": [
+"factor de reducciónde esfuerzos"
+],
+"FS": [
+"factor de seguridad"
+],
+"FSB": [
+"factor de seguridad básico"
+],
+"FSBM": [
+"factores de seguridad básicos mínimos directos",
+"factores de seguridad mínimos"
+],
+"FSICP": [
+"factores de seguridad indirectos mínimos"
+],
+"FSR": [
+"rango de esfuerzos de diseño"
+],
+"FTH": [
+"umbral del rango de esfuerzos"
+],
+"Fa": [
+"coeficiente de amplificación que afecta la aceleración",
+"carga debida inundación",
+"esfuerzo admisible de compresión debido carga axial",
+"fuerzas actuantes"
+],
+"Fb": [
+"esfuerzo admisible de flexión",
+"esfuerzo admisible de compresión debido flexión",
+"esfuerzo admisible flexión"
+],
+"Fb1": [
+"esfuerzo admisible de flexión"
+],
+"Fb2": [
+"esfuerzo admisible de flexión"
+],
+"FbE": [
+"esfuerzo crítico de pandeo"
+],
+"Fc": [
+"esfuerzo admisible compresión paralela en mpa",
+"esfuerzo de compresión admisible paralelo al grano"
+],
+"Fca": [
+"resistencia de diseño esfuerzos axiales en el"
+],
+"Fcbw,Fcbz": [
+"resistencia de diseño esfuerzos de flexión en"
+],
+"Fcr": [
+"esfuerzo crítico",
+"esfuerzo crítico de pandeo lateral torsional para"
+],
+"Fcry": [
+"esfuerzo crítico de pandeo por flexión alrededor"
+],
+"Fcrz": [
+"esfuerzo crítico para pandeo por torsión"
+],
+"Fd": [
+"factor de altura"
+],
+"Fe": [
+"esfuerzo de pandeo elástico"
+],
+"Fe(T)": [
+"esfuerzo de pandeo elástico temperaturas elevadas"
+],
+"Fex": [
+"esfuerzo de pandeo elástico por flexión alrededor"
+],
+"Fey": [
+"esfuerzo de pandeo elástico por flexión alrededor"
+],
+"Fez": [
+"esfuerzo de pandeo elástico por torsión"
+],
+"Fi": [
+"parte del cortante sísmico en la base",
+"esfuerzo admisible para la solicitación"
+],
+"Fi,Fx": [
+"fuerzas sísmicas horizontales en los niveles respectivamente"
+],
+"Fin": [
+"resistencia nominal de adherencia por unidad de"
+],
+"Fn": [
+"resistencia nominal de un puntal",
+"resistencia nominal por unidad de área",
+"resistencia nominal tensión por unidad de área"
+],
+"FnBM": [
+"resistencia nominal del metal base por unidad"
+],
+"Fnn": [
+"resistencia nominal de una cara de una"
+],
+"Fns": [
+"resistencia nominal de un puntal"
+],
+"Fnt": [
+"resistencia nominal de un tensor",
+"resistencia nominal tensión por unidad de área"
+],
+"Fnt′": [
+"resistencia nominal tensión por unidad de área"
+],
+"Fnv": [
+"resistencia nominal cortante por unidad de área"
+],
+"Fnw": [
+"resistencia nominal del metal de la soldadura"
+],
+"Fnwi": [
+"resistencia nominal por unidad de área en"
+],
+"Fnwix": [
+"componente de la resistencia nominal fnwi"
+],
+"Fnwiy": [
+"componente de la resistencia nominal fnwi"
+],
+"Fp": [
+"fuerza horizontal sobre un elemento estructural que",
+"fuerza sísmica horizontal sobre el elemento no",
+"esfuerzo admisible compresión perpendicular la fibra"
+],
+"Fp(T)": [
+"límite de proporcionalidad temperaturas elevadas"
+],
+"Fr": [
+"fuerzas resistentes"
+],
+"Frt": [
+"esfuerzo de tensión radial en madera laminada"
+],
+"Fs": [
+"fuerzas sísmicas",
+"factor de seguridad",
+"fuerzas sísmicas equivalentes",
+"fuerzas sísmicas calculadas de acuerdo con los"
+],
+"Ft": [
+"esfuerzo admisible de tracción debida flexión",
+"esfuerzo admisible tensión paralela la fibra"
+],
+"Fu": [
+"fuerza mayorada que actúa en un puntal",
+"resistencia tensión mínima especificada"
+],
+"Fu(T)": [
+"resistencia tensión mínima especificada del acero temperaturas"
+],
+"Fv": [
+"coeficiente de amplificación que afecta la aceleración",
+"esfuerzo admisible de cortante",
+"esfuerzo admisible cortante paralelo la fibra"
+],
+"Fvef": [
+"flujo de cortante efectivo en"
+],
+"Fxm": [
+"parte del cortante sísmico modal vm que"
+],
+"Fy": [
+"esfuerzo de fluencia mínimo especificado"
+],
+"F′": [
+"esfuerzo admisible modificado flexión",
+"esfuerzo admisible compresión paralela",
+"esfuerzo admisible modificado para la solicitación",
+"esfuerzo básico promedio"
+],
+"GCp": [
+"producto del coeficiente de presión externa el"
+],
+"GCpf": [
+"producto del coeficiente equivalente de presión externa"
+],
+"GCpi": [
+"producto del coeficiente de presión interna el"
+],
+"GCpn": [
+"coeficiente de presión combinada para un parapeto"
+],
+"Gf": [
+"factor de efecto ráfaga para el sprfv"
+],
+"Gm": [
+"módulo de cortante de la mampostería"
+],
+"Gr": [
+"módulo de cortante del mortero de relleno"
+],
+"Gs": [
+"gravedad específica del suelo"
+],
+"HRA": [
+"humedad relativa del aire en porcentaje"
+],
+"Hb": [
+"peralte de un ramal en pte rectangular"
+],
+"Hbi": [
+"peralte del ramal que traslapa"
+],
+"Hi": [
+"espesor de la capa del suelo potencialmente"
+],
+"IP": [
+"índice de plasticidad"
+],
+"Ib": [
+"para ángulos dobles distanciados con conectores soldados"
+],
+"Ic": [
+"momento de inercia de la sección de"
+],
+"Ict": [
+"momento de inercia de las columnas de"
+],
+"Id": [
+"momento de inercia"
+],
+"Ie": [
+"momento de inercia efectivo para el cálculo"
+],
+"Ig": [
+"momento de inercia de la sección bruta"
+],
+"Io": [
+"momento de inercia de la cimentación con"
+],
+"Ip": [
+"momento de inercia de los miembros principales"
+],
+"Is": [
+"momento de inercia de la sección bruta",
+"momento de inercia de los miembros secundarios",
+"momento de inercia del perfil de acero"
+],
+"Ise": [
+"momento de inercia del refuerzo con respecto"
+],
+"Isr": [
+"momento de inercia de las barras de"
+],
+"Ist": [
+"momento de inercia de los rigidizadores transversales"
+],
+"Ist1": [
+"mínimo momento de inercia requerido de los"
+],
+"Ist2": [
+"mínimo momento de inercia requerido de los"
+],
+"Isx": [
+"momento de inercia de un perfil tubo"
+],
+"Ix,Iy": [
+"momentos de inercia alrededor de los ejes"
+],
+"Iy": [
+"momento de inercia para flexión por fuera"
+],
+"Iyc": [
+"momento de inercia de la aleta compresión"
+],
+"Iz": [
+"momento de inercia para el eje principal"
+],
+"K1,K2,K3": [
+"factores de multiplicación en la fig"
+],
+"KA": [
+"coeficiente de presión de tierras"
+],
+"KM": [
+"coeficiente de humedad para paneles"
+],
+"KT": [
+"coeficiente de reducción al quinto percentil"
+],
+"Kd": [
+"factor de direccionalidad de viento"
+],
+"Ke": [
+"coeficiente de longitud efectiva"
+],
+"Kf": [
+"coeficiente de material para columnas armadas"
+],
+"Kh": [
+"coeficiente de presión de tierras para fuerzas"
+],
+"Kl": [
+"factor de longitud efectiva en el plano"
+],
+"Ko": [
+"coeficiente de presión de tierras en reposo"
+],
+"Koh": [
+"coeficiente de presión de tierras horizontal"
+],
+"Kp": [
+"coeficiente de presión de tierras"
+],
+"Kr": [
+"factor de esfuerzo radial"
+],
+"Ks": [
+"coeficiente para anillos partidos platinas de cortante"
+],
+"Ktr": [
+"índice de refuerzo transversal"
+],
+"Kx": [
+"factor de longitud efectiva para pandeo flexional",
+"coeficiente para columnas espaciadas"
+],
+"Ky": [
+"rigidez lateral de la cimentación de la",
+"factor de longitud efectiva para pandeo flexional"
+],
+"Kz": [
+"factor de longitud efectiva para pandeo por"
+],
+"Kzt": [
+"factor topográfico"
+],
+"Kθ": [
+"rigidez rotacional"
+],
+"L0": [
+"carga viva sin reducir"
+],
+"LL": [
+"límite líquido en porcentaje"
+],
+"Lb": [
+"longitud no arriostrada",
+"para ángulos dobles distanciados con conectores soldados",
+"mayor distancia sin arriostramiento lateral para cualquiera"
+],
+"Le": [
+"carga de empozamiento de agua",
+"cargas por empozamiento de agua"
+],
+"Lh": [
+"distancia viento arriba de la cresta de"
+],
+"Lm": [
+"máxima longitud sin arriostramiento lateral para la"
+],
+"Lo": [
+"longitud total de la cimentación en la"
+],
+"Lp": [
+"máxima longitud sin arriostramiento lateral para cual",
+"longitud de los miembros principales"
+],
+"Lpd": [
+"máxima longitud no arriostrada lateralmente para cual"
+],
+"Lr": [
+"carga viva sobre la cubierta",
+"dimensión horizontal de esquina de retorno para",
+"cargas vivas de cubierta",
+"máxima longitud sin arriostramiento lateral para la"
+],
+"Ls": [
+"longitud de los miembros secundarios"
+],
+"Lt": [
+"distancia libre"
+],
+"Lv": [
+"distancia entre los puntos de fuerza cortante"
+],
+"Lz": [
+"longitud integral escala de la turbulencia"
+],
+"M1": [
+"el menor momento mayorado de uno de"
+],
+"M2": [
+"el mayor momento mayorado en los extremos",
+"momento extremo de mayor magnitud sobre la"
+],
+"MA": [
+"valor absoluto del momento un cuarto de"
+],
+"MB": [
+"valor absoluto del momento en el punto"
+],
+"MC": [
+"valor absoluto del momento los tres cuartos"
+],
+"MOR": [
+"módulo de rotura"
+],
+"Ma": [
+"momento máximo debido cargas de servicio presente",
+"momento actuante de flexión en mm"
+],
+"Mas": [
+"momento mayorado en la dirección de la"
+],
+"Mbs": [
+"momento mayorado en la dirección de la"
+],
+"Mc": [
+"momento mayorado amplificado por los efectos de"
+],
+"Mcr": [
+"momento de agrietamiento del muro de mampostería",
+"momento de fisuración"
+],
+"Mcre": [
+"momento que produce fisuración por flexión en"
+],
+"Mcx": [
+"resistencia de diseño flexión sobre el eje"
+],
+"Mcx,Mcy": [
+"resistencia de diseño flexión calculada de acuerdo"
+],
+"Me": [
+"momento de pandeo lateral torsional elástico"
+],
+"Mj": [
+"masa actuante total de la edificación en"
+],
+"Ml": [
+"momento extremo de menor magnitud sobre la"
+],
+"Mlj": [
+"masa participante de la edificación"
+],
+"Mlo": [
+"momento de vuelco en la base de"
+],
+"Mlt": [
+"momento asociado con el desplazamiento lateral del"
+],
+"Mm": [
+"masa efectiva modal del modo",
+"momento mayorado modificado para tener en cuenta",
+"mu nu"
+],
+"Mmax": [
+"máximo momento mayorado en la sección debido",
+"valor absoluto del momento máximo en el"
+],
+"Mmid": [
+"momento en el punto medio de la"
+],
+"Mn": [
+"resistencia nominal flexión",
+"resistencia nominal flexión en la sección",
+"momento resistente nominal del muro"
+],
+"Mnb": [
+"resistencia nominal flexión de la viga"
+],
+"Mnc": [
+"resistencia nominal flexión de la columna que"
+],
+"Mnt": [
+"momento obtenido de un análisis de primer"
+],
+"Mo": [
+"momento de vuelco en la base de",
+"momento estático total mayorado"
+],
+"Mp": [
+"masa de un elemento componente",
+"masa de un elemento estructural que no",
+"masa del elemento no estructural",
+"momento plástico resistente requerido en la sección"
+],
+"Mpr": [
+"resistencia probable la flexión de los elementos"
+],
+"Mr": [
+"resistencia requerida flexión",
+"resistencia requerida flexión por un análisis de"
+],
+"Mrb": [
+"restricción momento que el arriostramiento debe ser"
+],
+"Mrx": [
+"resistencia requerida flexión en una sección que"
+],
+"Mr−ip": [
+"resistencia requerida flexión en el plano para"
+],
+"Mr−op": [
+"resistencia requerida flexión fuera del plano para"
+],
+"Ms": [
+"momento mayorado debido cargas que producen un"
+],
+"Mslab": [
+"fracción del momento mayorado de la losa"
+],
+"Mu": [
+"momento mayorado solicitado de diseño del muro",
+"momento mayorado en la sección",
+"resistencia solicitada de diseño flexión",
+"resistencia requerida flexión"
+],
+"Mua": [
+"momento media altura del muro debido las"
+],
+"Mv": [
+"resistencia momento contribuida por la cabeza de"
+],
+"My": [
+"momento correspondiente la fluencia de la fibra"
+],
+"Myc": [
+"momento correspondiente la fluencia de la fibra"
+],
+"Myt": [
+"momento correspondiente la fluencia de la fibra"
+],
+"N1": [
+"frecuencia reducida de la ec"
+],
+"Nb": [
+"resistencia básica al arrancamiento del concreto en"
+],
+"Nc": [
+"fuerza de tracción en el concreto debida",
+"coeficiente de capacidad de carga que depende"
+],
+"Ncb": [
+"resistencia nominal al arrancamiento del concreto en"
+],
+"Ncbg": [
+"resistencia nominal al arrancamiento del concreto en"
+],
+"Nef": [
+"resistencia efectiva"
+],
+"Nex": [
+"resistencia existente"
+],
+"Ni": [
+"número de golpes por píe obtenido en",
+"carga lateral adicional",
+"carga lateral ficticia aplicada en el nivel"
+],
+"Nn": [
+"resistencia nominal en tracción"
+],
+"Np": [
+"resistencia la extracción por deslizamiento por tracción"
+],
+"Npn": [
+"resistencia nominal la extracción por deslizamiento por"
+],
+"Nsa": [
+"resistencia nominal de un solo anclaje de"
+],
+"Nsb": [
+"resistencia al desprendimiento lateral de un solo"
+],
+"Nsbg": [
+"resistencia al desprendimiento lateral de un grupo"
+],
+"Nu": [
+"carga axial mayorada normal la sección transversal"
+],
+"Nua": [
+"fuerza mayorada de tracción aplicada un anclaje"
+],
+"Nuc": [
+"fuerza horizontal de tracción mayorada que actúa"
+],
+"Ov": [
+"relación de traslapo en una conexión"
+],
+"PA": [
+"presión atmosférica"
+],
+"Pa": [
+"fuerza axial de compresión admisible",
+"fuerza axial de compresión paralela la fibra"
+],
+"Pb": [
+"carga axial nominal balanceada",
+"resistencia axial nominal en condiciones de deformación"
+],
+"Pc": [
+"carga crítica pandeo"
+],
+"Pe": [
+"carga crítica de pandeo elástico calculada de"
+],
+"Pel": [
+"carga crítica de pandeo elástico del miembro"
+],
+"Pev": [
+"carga crítica de pandeo elástico para pandeo"
+],
+"Pex": [
+"empuje lateral debido cargas externas",
+"presión de expansión probable en el campo"
+],
+"Ph": [
+"empuje lateral"
+],
+"Ph′": [
+"empuje efectivo debido al suelo"
+],
+"Pi": [
+"suma de la carga vertical total"
+],
+"Plt": [
+"fuerza axial obtenida de un análisis de"
+],
+"Pmf": [
+"para un piso"
+],
+"Pn": [
+"resistencia nominal carga axial",
+"resistencia axial nominal de la sección transversal",
+"resistencia nominal fuerza axial",
+"resistencia nominal compresión"
+],
+"Pn,max": [
+"máximo valor permitido de pn"
+],
+"Pnc": [
+"fuerza axial resistente nominal en compresión sobre"
+],
+"Pnd": [
+"fuerza axial resistente nominal la compresión de"
+],
+"Pnt": [
+"fuerza axial resistente nominal en tracción sobre",
+"fuerza axial obtenida de un análisis de"
+],
+"Po": [
+"máxima resistencia axial teórica",
+"resistencia axial nominal para una excentricidad igual"
+],
+"Pp": [
+"resistencia nominal para cargas apoyadas directamente sobre"
+],
+"Ppj": [
+"fuerza de preesforzado en el extremo del"
+],
+"Ppu": [
+"fuerza mayorada de preesforzado en el dispositivo"
+],
+"Ppx": [
+"fuerza de preesforzado evaluada una distancia apx"
+],
+"Pr": [
+"carga externa aplicada que se requiere transferir"
+],
+"Prb": [
+"resistencia requerida del arriostramiento"
+],
+"Pro": [
+"para construcción con pte"
+],
+"Ps": [
+"carga axial no mayorada en la sección"
+],
+"Pu": [
+"fuerza axial mayorada",
+"fuerza axial de diseño solicitada sobre el",
+"resistencia solicitada de diseño carga axial",
+"fuerza axial de diseño solicitada en compresión"
+],
+"Puc": [
+"fuerza axial de diseño solicitada en compresión"
+],
+"Pud": [
+"fuerza axial que actúa sobre la biela"
+],
+"Put": [
+"fuerza axial de diseño solicitada en tracción"
+],
+"Pv": [
+"presión vertical total actuante en el suelo"
+],
+"Pw": [
+"empuje debido al agua"
+],
+"Py": [
+"resistencia de un miembro la fluencia bajo"
+],
+"Qa": [
+"factor de reducción para una sección"
+],
+"Qct": [
+"resistencia de diseño tensión"
+],
+"Qcv": [
+"resistencia de diseño cortante"
+],
+"Qf": [
+"parámetro de interacción de esfuerzos en un"
+],
+"Qi": [
+"índice de estabilidad",
+"índice de estabilidad del piso utilizado en"
+],
+"Qn": [
+"resistencia nominal de un conector tipo espigo"
+],
+"Qnt": [
+"resistencia nominal tensión de un conector tipo"
+],
+"Qnv": [
+"resistencia nominal cortante de un conector tipo"
+],
+"Qrt": [
+"resistencia requerida tensión"
+],
+"Qrv": [
+"resistencia requerida cortante"
+],
+"Qs": [
+"factor de reducción para una sección"
+],
+"R0": [
+"coeficiente de capacidad de disipación de energía",
+"coeficiente básico de capacidad de disipación de"
+],
+"RB": [
+"parámetro de esbeltez de vigas"
+],
+"RB,Rh,RL": [
+"valores de la ec"
+],
+"RC": [
+"coeficiente de capacidad de disipación de energía"
+],
+"RFIL": [
+"factor de reducción para juntas donde se"
+],
+"RM": [
+"coeficiente que tiene en cuenta la influencia"
+],
+"RPJP": [
+"factor de reducción para soldaduras acanaladas de"
+],
+"RSC": [
+"relación de sobre consolidación"
+],
+"Re": [
+"coeficiente utilizado para tener en cuenta los",
+"coeficiente utilizado para temer en cuenta el"
+],
+"Rg": [
+"coeficiente que tiene en cuenta el efecto"
+],
+"Ri": [
+"factor de reducción de la ec"
+],
+"Rm": [
+"parámetro de monosimetría de la sección transversal"
+],
+"Rn": [
+"resistencia nominal",
+"resistencia nominal para el estado límite de"
+],
+"Rnw1": [
+"resistencia nominal total de las soldaduras de"
+],
+"Rnwt": [
+"resistencia nominal total de las soldaduras de"
+],
+"Rnx": [
+"componente horizontal de la resistencia nominal de"
+],
+"Rny": [
+"componente vertical de la resistencia nominal de"
+],
+"Rp": [
+"coeficiente de capacidad de disipación de energía",
+"factor que tiene en cuenta el efecto"
+],
+"Rpc": [
+"factor de plastificación del alma"
+],
+"Rpg": [
+"factor de reducción de la resistencia flexión"
+],
+"Rpt": [
+"factor de plastificación del alma correspondiente al"
+],
+"Ru": [
+"resistencia requerida"
+],
+"R′": [
+"coeficiente de capacidad de disipación de energía"
+],
+"Sa": [
+"valor del espectro de aceleraciones de diseño",
+"valor de la aceleración espectral de diseño"
+],
+"Sad": [
+"valor del espectro sísmico del umbral de"
+],
+"Sal": [
+"valor del espectro de aceleraciones de diseño"
+],
+"Sam": [
+"valor del espectro de aceleraciones de diseño"
+],
+"Sc": [
+"módulo de sección elástico para el borde"
+],
+"Sd": [
+"valor del espectro de desplazamientos de diseño",
+"coeficiente de durabilidad ambiental"
+],
+"Se": [
+"módulo de sección efectivo para el eje"
+],
+"Sip": [
+"módulo de sección elástico efectivo de las"
+],
+"Sm": [
+"módulo elástico de la sección"
+],
+"Smin": [
+"menor módulo de sección elástico relativo al"
+],
+"Sn": [
+"resistencia nominal la flexión"
+],
+"So": [
+"grado de saturación inicial"
+],
+"Sop": [
+"módulo de sección elástico efectivo de las"
+],
+"Su": [
+"resistencia no drenada"
+],
+"Sv": [
+"valor del espectro de velocidades de diseño"
+],
+"Sx": [
+"módulo de sección elástico alrededor del eje"
+],
+"Sxc": [
+"módulo de sección elástico referido la aleta"
+],
+"Sxt": [
+"módulo de sección elástico referido la aleta"
+],
+"Sy": [
+"resistencia la fluencia de la conexión",
+"módulo de sección elástico alrededor del eje"
+],
+"T0": [
+"período de vibración al cual inicia la"
+],
+"TC": [
+"período de vibración"
+],
+"TCd": [
+"período de vibración"
+],
+"TL": [
+"período de vibración"
+],
+"TLd": [
+"período de vibración"
+],
+"Ta": [
+"período de vibración fundamental aproximado",
+"fuerza axial de tensión paralela la fibra"
+],
+"Tb": [
+"tensión mínima del perno"
+],
+"Tl": [
+"valor del período fundamental del edificio"
+],
+"Tm": [
+"período de vibración correspondiente al modo de"
+],
+"Tn": [
+"resistencia nominal torsión"
+],
+"Tr": [
+"resistencia requerida torsión"
+],
+"Ts": [
+"período de vibración fundamental"
+],
+"Tu": [
+"torsión mayorada en la sección",
+"fuerza de tensión debida combinaciones de cargas"
+],
+"UF": [
+"presión de fluidos presión de poros"
+],
+"Ua": [
+"presión de gas"
+],
+"Ubs": [
+"coeficiente de reducción usado en el cálculo"
+],
+"Up": [
+"índice de esfuerzo por empozamiento para miembros"
+],
+"Us": [
+"índice de esfuerzo por empozamiento para miembros"
+],
+"Uw": [
+"presión de líquido"
+],
+"VR": [
+"valor de referencia"
+],
+"Vb": [
+"resistencia básica al arrancamiento por cortante de"
+],
+"Vc": [
+"resistencia nominal al cortante proporcionada por el",
+"resistencia de diseño cortante"
+],
+"Vc2": [
+"la menor entre las resistencias de diseño"
+],
+"Vcb": [
+"resistencia nominal al arrancamiento del concreto por"
+],
+"Vcbg": [
+"resistencia nominal al arrancamiento del concreto al"
+],
+"Vci": [
+"resistencia nominal al cortante proporcionada por el"
+],
+"Vcl": [
+"la menor entre las resistencias de diseño"
+],
+"Vcp": [
+"resistencia nominal al desprendimiento del concreto por"
+],
+"Vcpg": [
+"resistencia nominal al desprendimiento del concreto por"
+],
+"Vcw": [
+"resistencia nominal cortante proporcionada por el concreto"
+],
+"Vd": [
+"fuerza cortante en la sección debido la",
+"fuerza cortante en"
+],
+"Ve": [
+"fuerza cortante de diseño correspondiente al desarrollo"
+],
+"Vi": [
+"fuerza cortante del piso",
+"volumen interno sin particiones",
+"fuerza cortante mayorada en la sección"
+],
+"Vi,Vx": [
+"fuerza cortante del piso"
+],
+"Vlj": [
+"cortante sísmico de diseño en la base"
+],
+"Vm": [
+"resistencia nominal para fuerza cortante contribuida por"
+],
+"Vmj": [
+"cortante sísmico en la base correspondiente al"
+],
+"Vn": [
+"resistencia nominal cortante",
+"fuerza cortante resistente nominal del muro",
+"resistencia nominal para fuerza cortante"
+],
+"Vnc": [
+"fuerza cortante resistente nominal para una sección"
+],
+"Vnh": [
+"resistencia nominal cortante horizontal"
+],
+"Vp": [
+"componente vertical de la fuerza efectiva de"
+],
+"Vr": [
+"la mayor entre las resistencias requeridas cortante",
+"resistencia requerida cortante",
+"fuerza cortante ajustada"
+],
+"Vr′": [
+"fuerza cortante que deben transferir los conectores"
+],
+"Vs": [
+"cortante sísmico de diseño en la base",
+"resistencia nominal para fuerza cortante contribuida por",
+"cortante sísmico en la base",
+"cortante sísmico en la base de la"
+],
+"Vsa": [
+"resistencia nominal cortante de un solo anclaje"
+],
+"Vsd": [
+"cortante sísmico en la base"
+],
+"Vtj": [
+"cortante sísmico en la base total en",
+"cortante sísmico total en la base en"
+],
+"Vu": [
+"fuerza cortante mayorada solicitada de diseño del",
+"fuerza cortante mayorada en la sección",
+"resistencia solicitada de diseño de fuerza cortante"
+],
+"Vua": [
+"fuerza cortante mayorada aplicada un anclaje solo"
+],
+"Vuc": [
+"fuerza cortante mayorada solicitada de diseño que"
+],
+"Vug": [
+"fuerza cortante mayorada en la sección crítica"
+],
+"Vus": [
+"cortante horizontal mayorado en un piso"
+],
+"Vx": [
+"fuerza cortante sísmica en el nivel"
+],
+"Vz": [
+"velocidad de viento promedia por hora una"
+],
+"V′": [
+"cortante sísmico en la base de la"
+],
+"WN": [
+"humedad natural"
+],
+"WΔi": [
+"carga para cálculo de la deflexión inmediata"
+],
+"Yi": [
+"carga gravitacional aplicada al nivel en la"
+],
+"Zb": [
+"módulo de sección plástico del ramal en"
+],
+"Zx": [
+"módulo de sección plástico alrededor del eje"
+],
+"Zy": [
+"módulo de sección plástico alrededor del eje"
+],
+"ab": [
+"profundidad del bloque equivalente de compresión en"
+],
+"ai": [
+"aceleración en el nivel"
+],
+"ap": [
+"coeficiente de amplificación dinámica del elemento no"
+],
+"av": [
+"luz de cortante"
+],
+"aw": [
+"relación entre el doble del área de"
+],
+"ax": [
+"aceleración horizontal"
+],
+"a′": [
+"longitud de soldadura lo largo de ambos"
+],
+"b1": [
+"dimensión de la sección crítica bo medida"
+],
+"bc": [
+"dimensión transversal del núcleo del elemento medida"
+],
+"bcf": [
+"ancho de la aleta de una columna"
+],
+"be": [
+"ancho efectivo reducido para un elemento",
+"para miembros tensión conectados con pasadores"
+],
+"beoi": [
+"ancho efectivo de la cara del ramal"
+],
+"beov": [
+"ancho efectivo de la cara del ramal"
+],
+"bf": [
+"ancho de la aleta"
+],
+"bfc": [
+"ancho de la aleta compresión"
+],
+"bft": [
+"ancho de la aleta tensión"
+],
+"bl": [
+"longitud de la aleta mayor de un"
+],
+"bo": [
+"perímetro de la sección crítica para cortante"
+],
+"bs": [
+"ancho de un puntal",
+"longitud de la aleta menor de un",
+"ancho de un rigidizador"
+],
+"bt": [
+"ancho de la parte de la sección"
+],
+"bv": [
+"ancho de la sección transversal en la"
+],
+"bw": [
+"ancho del alma diámetro de la sección",
+"ancho del alma del elemento"
+],
+"c1": [
+"dimensión de una columna rectangular rectangular equivalente"
+],
+"c2": [
+"dimensión de una columna rectangular rectangular equivalente"
+],
+"ca,máx": [
+"máxima distancia medida desde el centro del"
+],
+"ca,mín": [
+"mínima distancia medida desde el centro del"
+],
+"ca1": [
+"distancia medida desde el centro del fuste"
+],
+"cac": [
+"distancia crítica al borde requerida para desarrollar"
+],
+"cb": [
+"la menor de"
+],
+"cc": [
+"recubrimiento libre del refuerzo"
+],
+"ct": [
+"distancia desde la cara interior de la"
+],
+"cw": [
+"coeficiente de hidroconsolidación"
+],
+"c′": [
+"intercepto de cohesión efectiva"
+],
+"d1,d2": [
+"dimensiones de la sección transversal rectangular en"
+],
+"dT": [
+"diferencia de altura en vigas curvas sección"
+],
+"da": [
+"diámetro exterior de un anclaje diámetro del"
+],
+"da′": [
+"valor que se sustituye por da cuando"
+],
+"db": [
+"diámetro nominal de una barra",
+"diámetro de la barra",
+"peralte de una viga",
+"diámetro nominal de un perno en la"
+],
+"dc": [
+"peralte de una columna",
+"altura específica en uso de anillos partidos"
+],
+"de": [
+"altura específica en uso de anillos partidos"
+],
+"di": [
+"espesor del estrato"
+],
+"dmax": [
+"máxima dimensión para la cara considerada en"
+],
+"dmin": [
+"mínima dimensión para la cara considerada en"
+],
+"dn": [
+"altura neta"
+],
+"dondeγ": [
+"carga no mayorada cortante que es llevada"
+],
+"dp": [
+"distancia desde la fibra extrema en compresión"
+],
+"dpile": [
+"diámetro del pilote medido en la base"
+],
+"dt": [
+"distancia desde la fibra extrema en compresión"
+],
+"dεw": [
+"derivada del potencial de hidrocolapso"
+],
+"d′": [
+"distancia desde el centroide del refuerzo en",
+"distancia desde la fibra extrema en compresión",
+"distancia de la fibra extrema en compresión"
+],
+"eh": [
+"distancia desde la superficie interna del fuste"
+],
+"emid−ht": [
+"distancia entre el borde del vástago de"
+],
+"e′": [
+"distancia que se extiende desde el borde"
+],
+"e′N": [
+"distancia entre la resultante de tracción en"
+],
+"e′V": [
+"distancia entre la carga resultante de cortante"
+],
+"fa": [
+"esfuerzo causado por la fuerza axial calculado"
+],
+"fb": [
+"esfuerzo de compresión causado por la flexión",
+"esfuerzo calculado flexión"
+],
+"fc": [
+"esfuerzo de compresión en la fibra extrema",
+"esfuerzo calculado compresión paralela la fibra"
+],
+"fce": [
+"resistencia efectiva la compresión del concreto en"
+],
+"fci′": [
+"resistencia especificada la compresión del concreto al",
+"raíz cuadrada de la resistencia especificada la"
+],
+"fcm′": [
+"resistencia compresión para el concreto temperaturas elevadas"
+],
+"fcp′": [
+"resistencia especificada la compresión del mortero de"
+],
+"fcre′": [
+"resistencia especificada la compresión del mortero de"
+],
+"fcr′": [
+"resistencia promedio la compresión requerida del concreto",
+"resistencia la compresión del mortero de relleno"
+],
+"fct": [
+"resistencia promedio la tracción por hendimiento del"
+],
+"fcu′": [
+"resistencia especificada la compresión de la unidad",
+"resistencia la compresión de la unidad de"
+],
+"fc′": [
+"resistencia especificada la compresión del concreto de",
+"resistencia especificada la compresión del concreto",
+"raíz cuadrada de la resistencia especificada la",
+"resistencia nominal del concreto la compresión"
+],
+"fd": [
+"esfuerzo debido la carga muerta no mayorada"
+],
+"fdc": [
+"esfuerzo de descompresión"
+],
+"fi": [
+"fuerza sísmica horizontal en el nivel para"
+],
+"fm′": [
+"resistencia la compresión de la mampostería",
+"raíz cuadrada de la resistencia la compresión",
+"resistencia nominal la compresión de la mampostería",
+"resistencia especificada la compresión de la mampostería"
+],
+"fp": [
+"esfuerzo calculado compresión perpendicular la fibra en"
+],
+"fpc": [
+"esfuerzo de compresión en el concreto"
+],
+"fpe": [
+"esfuerzo de compresión en el concreto debido"
+],
+"fps": [
+"esfuerzo en el acero de preesfuerzo en"
+],
+"fpu": [
+"resistencia especificada la tracción del acero de"
+],
+"fpy": [
+"resistencia especificada la fluencia del acero de"
+],
+"fr": [
+"módulo de ruptura de la mampostería",
+"módulo de ruptura del concreto",
+"esfuerzo radial en vigas laminadas"
+],
+"fra": [
+"resistencia requerida esfuerzos axiales en el punto"
+],
+"frbw,frbz": [
+"resistencia requerida esfuerzos de flexión en un"
+],
+"fs": [
+"esfuerzo en el refuerzo calculado para las",
+"esfuerzo de tracción en el acero de"
+],
+"fse": [
+"esfuerzo efectivo en el acero de preesfuerzo"
+],
+"fs′": [
+"esfuerzo en el refuerzo compresión bajo cargas",
+"esfuerzo de compresión en el acero de"
+],
+"ft": [
+"esfuerzo en la fibra extrema por tracción",
+"esfuerzo calculado tensión paralela la fibra"
+],
+"futa": [
+"resistencia especificada la tracción del acero del"
+],
+"fv": [
+"esfuerzo cortante solicitado",
+"resistencia requerida cortante por unidad de área",
+"esfuerzo calculado cortante paralelo la fibra"
+],
+"fx": [
+"esfuerzo de flexión en vigas rebajadas"
+],
+"fxy": [
+"esfuerzo cortante horizontal en vigas rebajadas"
+],
+"fy": [
+"resistencia la fluencia del acero de refuerzo",
+"resistencia especificada la fluencia del refuerzo",
+"resistencia nominal la fluencia en el acero",
+"esfuerzo nominal de fluencia del refuerzo"
+],
+"fya": [
+"resistencia especificada la fluencia en el acero"
+],
+"fyt": [
+"resistencia especificada la fluencia fydel refuerzo transversal"
+],
+"f′cp": [
+"resistencia especificada la compresión del mortero de"
+],
+"f′cr": [
+"resistencia especificada la compresión del mortero de"
+],
+"f′cu": [
+"resistencia especificada la compresión de la unidad"
+],
+"f′m": [
+"resistencia especificada la compresión de la mampostería",
+"raíz cuadrada de la resistencia la compresión"
+],
+"gQ": [
+"factor pico para respuesta del entorno en"
+],
+"gR": [
+"factor pico para respuesta de resonancia en"
+],
+"gν": [
+"factor pico para respuesta de viento en"
+],
+"ha": [
+"espesor de un elemento en el que"
+],
+"hc": [
+"para perfiles laminados"
+],
+"he": [
+"altura de la cornisa en una determinada"
+],
+"hef": [
+"profundidad efectiva de embebido del anclaje"
+],
+"heq": [
+"altura equivalente del sistema de un grado"
+],
+"hi": [
+"altura en metros"
+],
+"hi,hx": [
+"altura en metros"
+],
+"hn": [
+"altura en metros"
+],
+"ho": [
+"distancia entre centroides de aletas"
+],
+"hp": [
+"altura del piso localizado por encima del",
+"altura del piso medida desde la superficie",
+"altura del piso",
+"dos veces la distancia desde el eje"
+],
+"hpi": [
+"altura del piso"
+],
+"hr": [
+"factor nominal de la nervadura"
+],
+"hv": [
+"altura de la sección transversal de una"
+],
+"hw": [
+"altura total de un muro medida desde",
+"altura piezométrica en el lecho inferior de"
+],
+"hwi": [
+"altura del muro medida desde la base"
+],
+"hx": [
+"altura en metros",
+"altura medida desde la base del nivel",
+"espaciamiento máximo horizontal"
+],
+"h′": [
+"altura efectiva del elemento para evaluar efectos",
+"longitud de la diagonal del paño de",
+"altura efectiva del muro columna"
+],
+"kc": [
+"coeficiente para la resistencia básica al arrancamiento",
+"coeficiente para elementos no atiesados esbeltos",
+"factor de esfuerzo radial en vigas laminadas"
+],
+"kcp": [
+"coeficiente para la resistencia al desprendimiento por"
+],
+"kp": [
+"factor de corrección por absorción de la"
+],
+"kr": [
+"factor de corrección por absorción de la"
+],
+"ksc": [
+"coeficiente para tensión cortante combinados en una"
+],
+"kv": [
+"coeficiente de pandeo del alma cortante"
+],
+"lb": [
+"momento de inercia de la sección bruta",
+"longitud de apoyo"
+],
+"lc": [
+"longitud de un conector en canal"
+],
+"lcr": [
+"momento de inercia de la sección fisurada"
+],
+"le": [
+"longitud efectiva total de soldaduras acanaladas de"
+],
+"lov": [
+"longitud del traslapo entre dos ramales"
+],
+"lp": [
+"longitud proyectada del ramal que traslapa sobre"
+],
+"lz": [
+"intensidad de turbulencia de la ec"
+],
+"mi": [
+"parte de que está colocada en el"
+],
+"mi,mx": [
+"parte de que está colocada en el"
+],
+"n1": [
+"frecuencia natural del edificio"
+],
+"nSR": [
+"número de ciclos de carga durante la"
+],
+"nb": [
+"número de pernos que soportan la tensión"
+],
+"ns": [
+"número de planos sobre los cuales se"
+],
+"nw": [
+"número de muros de la edificación efectivos"
+],
+"pL": [
+"presión de viento actuando en la cara"
+],
+"pcp": [
+"perímetro exterior de la sección transversal de"
+],
+"ph": [
+"perímetro del eje del refuerzo transversal cerrado"
+],
+"pi": [
+"relación entre la deformación del elemento su"
+],
+"pnet": [
+"presión neta de viento de diseño de"
+],
+"ps": [
+"presión neta de viento de diseño de"
+],
+"pw": [
+"presión de viento actuando en la cara"
+],
+"qDu": [
+"carga muerta mayorada por unidad de área"
+],
+"qLu": [
+"carga viva mayorada por unidad de área"
+],
+"qi": [
+"presión por velocidad para la determinación de"
+],
+"qp": [
+"presión por velocidad en la parte superior"
+],
+"qu": [
+"carga mayorada por unidad de área"
+],
+"ra": [
+"longitud característica de la cimentación"
+],
+"rcr": [
+"distancia desde el centro instantáneo de rotación"
+],
+"ri": [
+"radio mínimo de giro de un componente",
+"distancia desde el centro instantáneo de rotación"
+],
+"rm": [
+"longitud característica de la cimentación"
+],
+"ro": [
+"radio polar de giro alrededor del centro"
+],
+"rt": [
+"radio de giro efectivo para pandeo lateral"
+],
+"rts": [
+"radio efectivo de giro usado en el"
+],
+"rx": [
+"radio de giro alrededor del eje",
+"radio de giro alrededor del eje geométrico"
+],
+"ry": [
+"radio de giro alrededor del eje"
+],
+"rz": [
+"radio de giro para el eje principal"
+],
+"s2": [
+"espaciamiento centro centro del refuerzo longitudinal de"
+],
+"si": [
+"espaciamiento centro centro del refuerzo en la"
+],
+"so": [
+"espaciamiento centro centro del refuerzo transversal dentro"
+],
+"ss": [
+"desviación estándar de la muestra"
+],
+"sui": [
+"es la resistencia al corte no drenado"
+],
+"tb": [
+"espesor de diseño de la pared de"
+],
+"tbi": [
+"espesor del ramal que traslapa"
+],
+"tbj": [
+"espesor del ramal traslapado"
+],
+"tcf": [
+"espesor de la aleta de una columna"
+],
+"tf": [
+"espesor de la aleta",
+"para el estado límite de flexión local",
+"espesor de la aleta de un conector"
+],
+"tfc": [
+"espesor de la aleta compresión"
+],
+"tp": [
+"espesor de una platina",
+"espesor de una platina tensión"
+],
+"tst": [
+"espesor de un rigidizador del alma"
+],
+"tw": [
+"espesor del alma",
+"mínima garganta efectiva de la soldadura alrededor",
+"espesor del alma de un conector en"
+],
+"vn": [
+"esfuerzo resistente nominal de cortante"
+],
+"vsi": [
+"velocidad media de la onda de cortante"
+],
+"vso": [
+"velocidad promedio de la onda de cortante"
+],
+"wA": [
+"límite líquido en fracción decimal"
+],
+"wc": [
+"peso del concreto por unidad de volumen"
+],
+"weq": [
+"humedad de equilibrio"
+],
+"wr": [
+"ancho promedio del capitel nervadura de concreto"
+],
+"wu": [
+"carga mayorada por unidad de longitud de"
+],
+"xi": [
+"distancia de la columna de confinamiento al",
+"componente de ri"
+],
+"xo,yo": [
+"coordenadas del centro de cortante medidas desde"
+],
+"yi": [
+"componente de ri"
+],
+"yt": [
+"distancia desde el eje que pasa por"
+],
+"zg": [
+"altura nominal de la capa atmosférica limite"
+],
+"zmin": [
+"altura mínima de exposición de la tabla"
+],
+"Δ": [
+"deriva del piso",
+"deriva del piso en la dirección principal",
+"deriva de piso de primer orden debida"
+],
+"Δ1": [
+"deflexión máxima medida durante la primera prueba"
+],
+"Δ2": [
+"deflexión máxima medida durante la segunda prueba"
+],
+"ΔC": [
+"acortamiento en dirección paralela la fibra"
+],
+"ΔH": [
+"deriva de piso debida las cargas laterales"
+],
+"ΔPui": [
+"valor absoluto del incremento de la fuerza"
+],
+"ΔVlj": [
+"reducción en el cortante sísmico de diseño"
+],
+"ΔVs": [
+"reducción en el cortante sísmico de diseño"
+],
+"Δcm,ji": [
+"deriva del piso"
+],
+"Δcr": [
+"deflexión fuera del plano"
+],
+"Δd": [
+"deformación en dirección perpendicular la fibra"
+],
+"Δf": [
+"deflexión diferida en mm"
+],
+"Δfp": [
+"aumento en el esfuerzo en los aceros"
+],
+"Δfps": [
+"esfuerzo en el acero de preesforzado bajo"
+],
+"Δi": [
+"deformación de los elementos de soldadura niveles",
+"deflexión inmediata en mm"
+],
+"Δij": [
+"deriva del piso en la dirección principal"
+],
+"Δmax": [
+"deriva máxima de diseño para cualquier punto"
+],
+"Δmaxi": [
+"deriva máxima para cualquier punto del piso"
+],
+"Δmi": [
+"deformación de un elemento de soldadura para"
+],
+"Δn": [
+"deflexión fuera del plano calculada media altura"
+],
+"Δo": [
+"desplazamiento lateral relativo"
+],
+"Δr": [
+"diferencia entre las deflexiones inicial final"
+],
+"Δs": [
+"máxima deflexión fuera del plano calculada en"
+],
+"Δu": [
+"deflexión calculada media altura del muro debida"
+],
+"Δui": [
+"deformación de un elemento de soldadura para"
+],
+"Ω0": [
+"coeficiente de sobrerresistencia",
+"coeficiente de sobreresistencia"
+],
+"α": [
+"exponente para ser utilizado en el cálculo",
+"coeficiente para ser empleado en la ecuación",
+"parámetro que describe la densidad relativa de",
+"exponente para la ley potencial de la"
+],
+"αc": [
+"coeficiente que define la contribución relativa de"
+],
+"αf": [
+"relación entre la rigidez flexión de una"
+],
+"αfm": [
+"valor promedio de para todas las vigas"
+],
+"αi": [
+"ángulo entre el eje de un puntal"
+],
+"αpx": [
+"cambio angular total de la trayectoria del"
+],
+"αs": [
+"constante usada para calcular vc en losas"
+],
+"αv": [
+"relación de rigidez la flexión entre el"
+],
+"αˆ": [
+"inversa de de la tabla"
+],
+"αθ": [
+"modificador de la rigidez dinámica de la"
+],
+"β": [
+"coeficiente de amortiguamiento crítico del sistema estructural",
+"coeficiente de amortiguamiento",
+"relación de la dimensión larga corta",
+"factor de reducción para soldaduras longitudinales de"
+],
+"β1": [
+"factor que relaciona la profundidad de bloque"
+],
+"βT": [
+"rigidez total del arriostramiento"
+],
+"βTb": [
+"rigidez torsional requerida de un arriostramiento nodal"
+],
+"βb": [
+"relación entre el área del refuerzo suspendido"
+],
+"βbr": [
+"rigidez requerida del arriostramiento"
+],
+"βdns": [
+"relación utilizada para calcular la reducción de"
+],
+"βds": [
+"relación utilizada para calcular la reducción de"
+],
+"βeff": [
+"relación de anchos efectiva"
+],
+"βeop": [
+"parámetro de punzonamiento exterior efectivo"
+],
+"βn": [
+"factor para calcular el efecto del anclaje"
+],
+"βo": [
+"coeficiente de amortiguamiento crítico de la cimentación"
+],
+"βp": [
+"factor usado para calcular vc en losas"
+],
+"βs": [
+"factor para tener en cuenta el efecto"
+],
+"βsec": [
+"rigidez la distorsión del alma"
+],
+"βt": [
+"relación entre la rigidez torsión de la"
+],
+"βw": [
+"propiedad de la sección para perfiles angulares"
+],
+"γ": [
+"masa unitaria promedio del suelo",
+"relación de esbeltez de la pared del"
+],
+"γd": [
+"peso unitario seco"
+],
+"γdcrit": [
+"peso unitario crítico como identificación de la"
+],
+"γf": [
+"factor utilizado para determinar el momento no"
+],
+"γp": [
+"factor por tipo de acero de preesforzado"
+],
+"γs": [
+"factor utilizado para determinar la porción del"
+],
+"γt": [
+"peso unitario total del suelo entre el",
+"peso unitario total"
+],
+"γv": [
+"factor que se utiliza para determinar el"
+],
+"γw": [
+"peso unitario del agua"
+],
+"δ": [
+"desplazamiento horizontal",
+"desplazamiento horizontal adicional",
+"desplazamiento total horizontal",
+"factor de amplificación de momento para tener"
+],
+"δcm,ji": [
+"desplazamiento horizontal"
+],
+"δi": [
+"desplazamiento horizontal del nivel con respecto la"
+],
+"δit,j": [
+"desplazamiento horizontal adicional causado por efectos de"
+],
+"δitot,j": [
+"desplazamiento total horizontal"
+],
+"δlx": [
+"deflexión horizontal en el nivel de la"
+],
+"δmax": [
+"desplazamiento horizontal máximo en el nivel"
+],
+"δpd,ji": [
+"desplazamiento horizontal adicional"
+],
+"δprom": [
+"promedio de los desplazamientos horizontales en puntos"
+],
+"δs": [
+"factor de amplificación del momento en pórticos"
+],
+"δu": [
+"desplazamiento de diseño"
+],
+"δw": [
+"asentamiento por hidroconsolidación"
+],
+"δx": [
+"deflexión horizontal en el nivel de la"
+],
+"ε": [
+"coeficiente de área sólida vs área bruta",
+"exponente para la ley potencial de la"
+],
+"εmu": [
+"máxima deformación unitaria permisible de compresión en"
+],
+"εt": [
+"deformación unitaria neta de tracción en el"
+],
+"εw": [
+"potencial de hidrocolapso",
+"deformación potencial de hidrocolapso"
+],
+"εy": [
+"deformación unitaria de fluencia del acero de"
+],
+"ζ": [
+"relación de separación"
+],
+"η": [
+"valor usado en la ec",
+"factor de eficiencia del refuerzo horizontal",
+"parámetro de longitud de carga"
+],
+"θ": [
+"ángulo de inclinación de la cubierta",
+"ángulo entre el eje de un puntal",
+"ángulo de aplicación de la carga",
+"ángulo agudo entre el ramal el miembro"
+],
+"θi": [
+"rotación alrededor de un eje vertical que",
+"ángulo de aplicación de la carga"
+],
+"κpf": [
+"parámetro de esbeltez límite para una aleta"
+],
+"λ": [
+"factor de ajuste por altura exposición del",
+"factor de modificación que tiene en cuenta",
+"parámetro de esbeltez",
+"parámetro de esbeltez de columnas"
+],
+"λp": [
+"parámetro de esbeltez límite para un elemento"
+],
+"λpd": [
+"parámetro de esbeltez límite para diseño plástico"
+],
+"λpw": [
+"parámetro de esbeltez límite para un alma"
+],
+"λr": [
+"parámetro de esbeltez límite para un elemento"
+],
+"λrf": [
+"parámetro de esbeltez límite para una aleta"
+],
+"λrw": [
+"parámetro de esbeltez límite para un alma"
+],
+"λΔ": [
+"factor para deflexiones adicionales debidas efectos de"
+],
+"μ": [
+"coeficiente de fricción",
+"coeficiente promedio de fricción para superficies clase"
+],
+"μp": [
+"coeficiente de fricción por curvatura en postensado"
+],
+"ξ": [
+"factor que depende del tiempo para cargas",
+"porcentaje de amortiguamiento con respecto al crítico"
+],
+"ρ": [
+"cuantía de refuerzo tracción por flexión",
+"cuantía del refuerzo as evaluada sobre el",
+"cuantía del refuerzo no preesforzado en tracción"
+],
+"ρA": [
+"relación entre el área de refuerzo longitudinal"
+],
+"ρb": [
+"cuantía correspondiente las condiciones de flexión balanceada",
+"cuantía de refuerzo as evaluada sobre el"
+],
+"ρn": [
+"cuantía de refuerzo horizontal que resiste cortante"
+],
+"ρp": [
+"cuantía de refuerzo aps evaluada sobre el"
+],
+"ρs": [
+"relación entre el volumen de refuerzo en"
+],
+"ρsr": [
+"cuantía mínima para el refuerzo longitudinal"
+],
+"ρt": [
+"cuantía del área de refuerzo transversal distribuido"
+],
+"ρv": [
+"relación entre el área de estribos el"
+],
+"ρw": [
+"cuantía del área de refuerzo as evaluada"
+],
+"ρ′": [
+"cuantía del refuerzoas evaluada sobre el área",
+"cuantía del refuerzo compresión"
+],
+"σ": [
+"esfuerzo normal total",
+"esfuerzo normal al cual tiene lugar la"
+],
+"σ1′": [
+"esfuerzo efectivo principal"
+],
+"σc": [
+"resistencia compresión simple del material rocoso del"
+],
+"σh′": [
+"esfuerzo efectivo horizontal"
+],
+"σt": [
+"umbral de esfuerzo de colapso"
+],
+"σv": [
+"esfuerzo vertical total"
+],
+"σ′": [
+"esfuerzo normal efectivo"
+],
+"σ′3": [
+"esfuerzo efectivo secundario menor"
+],
+"σ′v": [
+"esfuerzo efectivo vertical"
+],
+"τA": [
+"esfuerzo actuante"
+],
+"τF": [
+"esfuerzo cortante la falla"
+],
+"τR": [
+"esfuerzo resistente"
+],
+"τb": [
+"parámetro de reducción de la rigidez flexión"
+],
+"φ": [
+"coeficiente de reducción de resistencia",
+"amplitud de desplazamiento del nivel",
+"amplitud de desplazamiento del nivel de la",
+"factor de reducción de resistencia"
+],
+"φB": [
+"coeficiente de reducción de resistencia para apoyo"
+],
+"φT": [
+"coeficiente de reducción de resistencia para torsión"
+],
+"φa": [
+"coeficiente de reducción de la capacidad de"
+],
+"φb": [
+"coeficiente de reducción de resistencia para flexión"
+],
+"φc": [
+"coeficiente de reducción de resistencia por calidad",
+"coeficiente de reducción de resistencia para compresión",
+"coeficiente de reducción de resistencia para columnas"
+],
+"φe": [
+"coeficiente de reducción de resistencia por estado"
+],
+"φp": [
+"coeficiente de reducción de la capacidad de"
+],
+"φr": [
+"coeficiente de reducción de la capacidad de"
+],
+"φs": [
+"coeficiente de reducción de resistencia para conectores"
+],
+"φsf": [
+"coeficiente de reducción de resistencia para cortante"
+],
+"φt": [
+"coeficiente de reducción de resistencia para tensión"
+],
+"φv": [
+"coeficiente de reducción de resistencia para cortante",
+"coeficiente de reducción de resistencia para conectores"
+],
+"ψc,N": [
+"factor de modificación para la resistencia tracción"
+],
+"ψc,P": [
+"factor de modificación para la resistencia la"
+],
+"ψc,V": [
+"factor de modificación para resistencia cortante de"
+],
+"ψcp,N": [
+"factor de modificación para la resistencia tracción",
+"si ca"
+],
+"ψe": [
+"factor de modificación para la longitud de"
+],
+"ψec,N": [
+"factor de modificación para la resistencia tracción"
+],
+"ψec,V": [
+"factor de modificación para la resistencia cortante"
+],
+"ψed,N": [
+"factor de modificación para la resistencia tracción"
+],
+"ψed,V": [
+"factor de modificación para la resistencia cortante"
+],
+"ψs": [
+"factor de modificación para la longitud de"
+],
+"ψt": [
+"factor de modificación para la longitud de"
+],
+"ψw": [
+"factor de modificación para la longitud de"
+],
+"ω": [
+"índice del refuerzo tracción"
+],
+"ωN": [
+"humedad natural en fracción decimal"
+],
+"ωeq": [
+"humedad de equilibrio en porcentaje"
+],
+"ωp": [
+"índice de acero de preesfuerzo"
+],
+"ωpw": [
+"índice de acero de preesfuerzo para secciones"
+],
+"ωw": [
+"índice de refuerzo tracción para secciones con"
+],
+"ω′": [
+"índice del refuerzo compresión"
+],
+"ω′w": [
+"índice de refuerzo compresión para secciones con"
+],
+"′φ": [
+"ángulo de fricción efectivo",
+"ángulo de fricción interna"
+],
+"∑Mnb": [
+"suma de los momentos resistentes nominales flexión"
+],
+"∑Mnc": [
+"suma de los momentos nominales de flexión"
+],
+"∑q": [
+"sobrecargas superficiales"
+]
+}
+}

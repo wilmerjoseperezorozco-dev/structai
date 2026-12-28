@@ -1,0 +1,87 @@
+{
+ "estaciones": 371,
+ "con_anos_comparables": 371,
+ "pares_de_anos": 4077,
+ "renovaciones": 552,
+ "corrimientos_del_cero": 16,
+ "H6": {
+  "estaciones": 191,
+  "mediana": 0.1775,
+  "ic97_5": [
+   0.1504,
+   0.2161
+  ],
+  "p25_p75_p90": [
+   0.0892,
+   0.3522,
+   0.8312
+  ],
+  "veredicto": "CONFIRMADA"
+ },
+ "aguas_bajas": {
+  "estaciones": 182,
+  "mediana": 0.3611,
+  "ic97_5": [
+   0.28,
+   0.4694
+  ],
+  "p25_p75_p90": [
+   0.1655,
+   0.8243,
+   1.8177
+  ]
+ },
+ "H7": {
+  "renovaciones": 314,
+  "veredicto": "CONFIRMADA",
+  "estaciones": 84,
+  "rho": 0.191,
+  "p": 0.0005,
+  "mediana_por_duracion": {
+   "1": [
+    109,
+    0.0988
+   ],
+   "2 a 4": [
+    136,
+    0.1949
+   ],
+   "5 o más": [
+    69,
+    0.267
+   ]
+  }
+ },
+ "signo_en_aguas_altas": {
+  "sube": 219,
+  "baja": 245
+ },
+ "sensibilidad": {
+  "con_corrimientos": {
+   "estaciones": 196,
+   "mediana": 0.1759,
+   "ic97_5": [
+    0.146,
+    0.2133
+   ],
+   "p25_p75_p90": [
+    0.085,
+    0.3513,
+    0.846
+   ]
+  },
+  "umbral_5_por_ciento": {
+   "estaciones": 168,
+   "mediana": 0.195,
+   "ic97_5": [
+    0.1631,
+    0.2513
+   ],
+   "p25_p75_p90": [
+    0.1059,
+    0.4458,
+    0.8719
+   ]
+  }
+ }
+}

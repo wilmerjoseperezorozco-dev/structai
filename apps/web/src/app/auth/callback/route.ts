@@ -25,7 +25,9 @@ import { createServerClient } from "@supabase/ssr";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/dashboard";
+  // `next` debe ser una ruta relativa del sitio; si no, se usa /dashboard.
+  const pedido = searchParams.get("next") ?? "/dashboard";
+  const next = /^\/(?![\/\\])/.test(pedido) ? pedido : "/dashboard";
 
   if (!code) {
     return NextResponse.redirect(`${origin}/login?error=enlace_invalido`);

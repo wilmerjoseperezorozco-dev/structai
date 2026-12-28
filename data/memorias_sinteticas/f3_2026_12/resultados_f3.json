@@ -1,0 +1,276 @@
+{
+ "prerregistro": "docs/memoria_calculo/PRERREGISTRO_F3_CONFIABILIDAD.md",
+ "n_edificios": 1413,
+ "n_ok": 1413,
+ "no_reproduce": [],
+ "N_MC": 1000000,
+ "beta_censura": 4.5,
+ "variantes": {
+  "central": {
+   "fc": [
+    1.2,
+    0.15
+   ],
+   "fy": [
+    1.13,
+    0.05
+   ],
+   "D": [
+    1.05,
+    0.1
+   ],
+   "L": [
+    1.0,
+    0.18
+   ],
+   "thR_flex": [
+    1.02,
+    0.06
+   ],
+   "thR_col": [
+    1.0,
+    0.08
+   ],
+   "thS": [
+    1.0,
+    0.1
+   ]
+  },
+  "baja": {
+   "fc": [
+    1.3,
+    0.1
+   ],
+   "fy": [
+    1.15,
+    0.03
+   ],
+   "D": [
+    1.03,
+    0.08
+   ],
+   "L": [
+    0.95,
+    0.15
+   ],
+   "thR_flex": [
+    1.05,
+    0.05
+   ],
+   "thR_col": [
+    1.02,
+    0.06
+   ],
+   "thS": [
+    1.0,
+    0.08
+   ]
+  },
+  "alta": {
+   "fc": [
+    1.1,
+    0.2
+   ],
+   "fy": [
+    1.1,
+    0.08
+   ],
+   "D": [
+    1.08,
+    0.12
+   ],
+   "L": [
+    1.05,
+    0.25
+   ],
+   "thR_flex": [
+    1.0,
+    0.1
+   ],
+   "thR_col": [
+    0.98,
+    0.12
+   ],
+   "thS": [
+    1.0,
+    0.15
+   ]
+  }
+ },
+ "hipotesis": {
+  "central": {
+   "mediana_beta": 4.5,
+   "censurados": 1212,
+   "frac_beta_menor_3": 0.0,
+   "frac_beta_menor_3_8": 0.021231422505307854,
+   "H-F3a": {
+    "mediana": 4.5,
+    "ic95": [
+     4.5,
+     4.5
+    ],
+    "cumple": true
+   },
+   "H-F3b": {
+    "diferencia_alta_menos_baja": 0.0,
+    "ic95": [
+     0.0,
+     0.0
+    ],
+    "n": [
+     577,
+     431
+    ],
+    "cumple": false
+   },
+   "H-F3c": {
+    "diferencia_bajos_menos_altos": 0.0,
+    "ic95": [
+     0.0,
+     0.0
+    ],
+    "n": [
+     128,
+     171
+    ],
+    "cumple": false
+   },
+   "critico_columna_frac": 0.009907997169143666,
+   "mediana_por_zona": {
+    "baja": 4.5,
+    "intermedia": 4.5,
+    "alta": 4.5
+   },
+   "mediana_por_perfil": {
+    "C": 4.5,
+    "D": 4.5,
+    "E": 4.5
+   },
+   "mediana_por_fc": {
+    "21.0": 4.5,
+    "28.0": 4.5,
+    "35.0": 4.5
+   }
+  },
+  "baja": {
+   "mediana_beta": 4.5,
+   "censurados": 1413,
+   "frac_beta_menor_3": 0.0,
+   "frac_beta_menor_3_8": 0.0,
+   "H-F3a": {
+    "mediana": 4.5,
+    "ic95": [
+     4.5,
+     4.5
+    ],
+    "cumple": true
+   },
+   "H-F3b": {
+    "diferencia_alta_menos_baja": 0.0,
+    "ic95": [
+     0.0,
+     0.0
+    ],
+    "n": [
+     577,
+     431
+    ],
+    "cumple": false
+   },
+   "H-F3c": {
+    "diferencia_bajos_menos_altos": 0.0,
+    "ic95": [
+     0.0,
+     0.0
+    ],
+    "n": [
+     128,
+     171
+    ],
+    "cumple": false
+   },
+   "critico_columna_frac": 0.0,
+   "mediana_por_zona": {
+    "baja": 4.5,
+    "intermedia": 4.5,
+    "alta": 4.5
+   },
+   "mediana_por_perfil": {
+    "C": 4.5,
+    "D": 4.5,
+    "E": 4.5
+   },
+   "mediana_por_fc": {
+    "21.0": 4.5,
+    "28.0": 4.5,
+    "35.0": 4.5
+   }
+  },
+  "alta": {
+   "mediana_beta": 3.8461,
+   "censurados": 509,
+   "frac_beta_menor_3": 0.23213021939136588,
+   "frac_beta_menor_3_8": 0.4876150035385704,
+   "H-F3a": {
+    "mediana": 3.8461,
+    "ic95": [
+     3.7510575,
+     3.9385
+    ],
+    "cumple": true
+   },
+   "H-F3b": {
+    "diferencia_alta_menos_baja": 1.3325999999999998,
+    "ic95": [
+     1.2210999999999999,
+     1.4607999999999999
+    ],
+    "n": [
+     577,
+     431
+    ],
+    "cumple": true
+   },
+   "H-F3c": {
+    "diferencia_bajos_menos_altos": -0.25780000000000003,
+    "ic95": [
+     -0.5763625,
+     0.027277499999999687
+    ],
+    "n": [
+     128,
+     171
+    ],
+    "cumple": false
+   },
+   "critico_columna_frac": 0.02689313517338995,
+   "mediana_por_zona": {
+    "baja": 3.1674,
+    "intermedia": 3.6582,
+    "alta": 4.5
+   },
+   "mediana_por_perfil": {
+    "C": 3.4446,
+    "D": 3.9056,
+    "E": 4.5
+   },
+   "mediana_por_fc": {
+    "21.0": 3.9161,
+    "28.0": 3.7911,
+    "35.0": 3.8265
+   }
+  }
+ },
+ "veredicto": {
+  "H-F3a": "CONFIRMADA",
+  "H-F3b": "REFUTADA",
+  "H-F3c": "REFUTADA"
+ },
+ "deriva": {
+  "mediana_P_excede": 0.41632,
+  "frac_P_excede_mayor_10": 0.886765746638358,
+  "frac_gobierna_CuTa": 0.8662420382165605,
+  "mediana_Sa_Tmodelo_sobre_Sa_diseno_si_CuTa": 0.90625
+ },
+ "segundos": 4661.0
+}

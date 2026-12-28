@@ -1,6 +1,6 @@
 # Verificador dimensional (#577)
 
-`packages/construdata/verificador_dimensional.py` revisa las respuestas del RAG en dos frentes:
+`packages/structai/verificador_dimensional.py` revisa las respuestas del RAG en dos frentes:
 - **Coherencia símbolo–unidad**, por ejemplo `Vu = 358 kN·m`.
 - **Respaldo con conversión contra el contexto.** Un mismo valor en otra unidad cuenta como respaldado. El mismo número con otra dimensión o con otro prefijo se marca como **cambio de unidad**.
 

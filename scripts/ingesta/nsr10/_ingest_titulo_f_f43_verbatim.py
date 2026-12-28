@@ -19,7 +19,7 @@ CHUNKS escritos directamente en piezas chicas (~100 tokens, ~450 chars)
 desde el principio -- aprendido de F.4.2 (donde se escribieron 6 chunks
 grandes por numeral y hubo que re-trocearlos despues al descubrir que
 el modelo de embeddings trunca a 128 tokens, ver
-[[project_construdata_limite_tokens_embeddings]]).
+[[project_limite_tokens_embeddings]]).
 
 Fuente: NSR-10-982-1082.pdf (Drive id 1Mr7auE8pwQ3IiQaZmLgVY5-Xdu7psmze),
 paginas internas F-329 a F-358 (paginas PDF 29-58), leidas visualmente

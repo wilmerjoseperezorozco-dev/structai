@@ -2,6 +2,71 @@
  "_nota": "Generado por scripts/inventario/changelog_web.py desde CHANGELOG.md; no editar a mano.",
  "versiones": [
   {
+   "version": "1.17.0",
+   "titulo": "Fundamentos de ingeniería, salida tipada en todos los motores y API en AWS",
+   "periodo": "9 de noviembre – 19 de diciembre de 2026. Son 539 commits desde la v1.16.0 (cca89c0). Aquí va lo principal; el detalle está en los PR enlazados en cada issue",
+   "secciones": [
+    {
+     "titulo": "Agregado",
+     "items": [
+      "Fundamentos de ingeniería civil (épica #1237): ningún motor se salta un fundamento. - motor-estatica (#1238, F1–F3): cuerpos rígidos 2D y 3D, determinación y estabilidad, armaduras, cables, secciones compuestas y fricción seca. - motor-resistencia (#1239, F1–F3): axial, torsión (incluidas las secciones rectangulares macizas, con la serie de St. Venant), flexión, cortante, esfuerzos combinados y círculo de Mohr, pandeo con los factores K de diseño, resistencia por F.2.5.3 y ejes torsionales hiperestáticos. - motor-analisis (#1240 F1): rótulas de extremo por condensación estática; diagramas N, V y M y deformada, con los puntos notables exactos. - Verificación en cada respuesta (#1245): residuo de equilibrio global del pórtico. Idempotencia (#1246): la misma solicitud da el mismo resultado.",
+      "Salida totalmente tipada: los motores pasaron a contrato uniforme con valor tipado (extra=forbid), sin resultados genéricos (#356, #357). El contrato de la API está versionado y vigilado por el CI.",
+      "Estructuras de concreto (NSR-10 C): - Avalúo de cargas B.3 y B.4 (#444), losas maciza y placa plana con punzonamiento, y columna biaxial. - Nudo DES y DMO (C.21.7, C.11.10), barras #9–#18, traslapos C.12.15 y despiece (POST /concreto/despiece). - Estribos de punzonamiento (#574), inactivos en la API hasta tener un ejemplo publicado.",
+      "Columnas multimaterial (#490), con concreto, acero, madera y guadua, y el óptimo de menor masa.",
+      "Edificio 3D: análisis modal y espectral, diseño (/orquestador/edificio-3d/diseno), columnas rectangulares, costo por ítems de obra, viento B.6 completo, deflexiones C.9.5 y carga viva alternada.",
+      "Pórtico por pisos con optimalidad acotada y declarada (#1202).",
+      "Topología a puntal-tensor (#1195, #1203): SIMP 2D validado contra el MBB publicado, verificador NSR-10 Apéndice C-A, catálogo (viga alta, ménsula, extremo rebajado, encepados) y anclaje de tensores.",
+      "Contención y excavaciones (#547): tablestacas y pantallas con estratos y agua, falla de fondo y sifonamiento, varios niveles de apoyo y anclajes, y asentamientos y riesgo de los vecinos.",
+      "Más motores: - geotecnia completa del Título H, pilotes H.4 y CCP-14, exploración geotécnica H.3 y licuación v2 (Boulanger e Idriss, medida contra NGL); - redes de agua (gradiente, bombas, válvulas, periodo extendido y golpe de ariete); - acero formado en frío F.4, PTAP, PTAR y lagunas, programación de obra CPM y PDM, escombros y priorización de vivienda; - edificaciones existentes A.10 (#549 F0 y F1), sin desplegar.",
+      "Incendios: solo la hidráulica de rociadores, con alcance tipado (#336, #1221). La resistencia al fuego no está incluida.",
+      "Gobernanza RVI y DVT (#578): registro central de hipótesis, reglas de abstención, protocolo de Graduación, paquete de evidencia verificado en el CI y perfiles de diseño confiabilidad_optima / norma_estricta.",
+      "Integridad (#656): reglas R12–R19, entre ellas que ningún código probado quede sin endpoint (trinquete R16).",
+      "Web (#210, en pausa): portada generada desde el repositorio, calculadora de vigas en WebAssembly, páginas de motores, changelog y seguridad, ayuda y ajustes.",
+      "Demo sísmica (#1265): un mismo sismo sobre tres pórticos, con El Centro 1940 y un sintético compatible con el espectro NSR-10, en scripts/demo/ y en el README."
+     ]
+    },
+    {
+     "titulo": "Corregido",
+     "items": [
+      "Auditoría sistémica (#933, #559, #573): más de 150 hallazgos confirmados y corregidos por lotes, con reproducción antes de cada arreglo. Algunos ejemplos: - el exponente k de A.4.3.2; - la presión dinámica igual a la carga piezométrica menos la cota del nodo; - un solo peso unitario del concreto, 23,52 kN/m³; - εy = fy/Es en el límite de compresión controlada; - la exención de deriva de A.6.4.1.5 condicionada; - f'c mínimo por capacidad de disipación.",
+      "Entradas: todos los núcleos rechazan NaN, infinitos, booleanos usados como magnitud y claves desconocidas, con límites de dominio declarados.",
+      "Conformidad: ningún motor declara «cumple» sin evidencia. La memoria de cálculo distingue CUMPLE, NO CUMPLE y NO EVALUABLE.",
+      "Pavimentos (#106): pavimento rígido con la ecuación AASHTO-93 (k y S'c), sin la conversión desde el SN.",
+      "Por pisos (#1266): sin análisis redundantes; declara si la búsqueda por pisos llegó a correr."
+     ]
+    },
+    {
+     "titulo": "Investigación (preregistrada; los resultados negativos se publican)",
+     "items": [
+      "Teoría E del diafragma: R_piso corroborado en forma débil en plantas regulares; E3 (plantas irregulares) NO PASA.",
+      "Arroyos del Caribe y teoría A (#629, #631): A-v2 corroborada en forma débil en la región Andina.",
+      "Rescate de reglas de abstención (#601): #602, #603 y #607 NO PASAN.",
+      "Formas de columna (#541): H1 NO PASA.",
+      "Mano de obra real (#528): H2 NO PASA, +16 %.",
+      "Tiempo de punta a punta de StructAI (#1264): H1 NO PASA. La mediana local fue 132 s y la búsqueda por pisos no alcanzaba a correr. Ver la sección Corregido.",
+      "Experimento controlado #648: preregistrado (#653) y en curso. Sus resultados no se miran hasta que termine."
+     ]
+    },
+    {
+     "titulo": "Cambiado",
+     "items": [
+      "La API de producción pasó de Cloud Run a AWS Lambda (2026-12-09). Se despliega con GitHub Actions y OIDC, con aprobación manual, y tiene un arranque en frío reducido (#1040).",
+      "Supabase dentro del plan gratuito, con un índice RAG local.",
+      "Zenodo: .zenodo.json tenía la versión fija en «0.1.0» desde julio y la descripción de la v1.0, así que las 17 versiones archivadas salieron con esos datos. Ahora lleva la versión del release y una descripción vigente. changelog.py --fijar-version lo escribe y --verificar-release falla si no coincide con el tag."
+     ]
+    },
+    {
+     "titulo": "Limitaciones documentadas",
+     "items": [
+      "Producción no incluye todo este release: - Lo desplegado es b31e4cf (2026-12-17). - Lo mergeado después sigue sin desplegar: motor-estatica, motor-resistencia, rótulas y diagramas, y el arreglo de por pisos. El despliegue está previsto para el 2026-12-20 (#1267).",
+      "Por pisos: en un pórtico de 5 pisos la búsqueda por pisos aún no alcanza a correr dentro de los 40 s. La respuesta lo declara y entrega el pórtico uniforme verificado (#1268).",
+      "Desactivados hasta medir: el verificador dimensional (#577) y los estribos de punzonamiento.",
+      "Sin validación externa: ningún motor tiene todavía la validación de un ingeniero externo. El protocolo de etiquetado está en #1273."
+     ]
+    }
+   ]
+  },
+  {
    "version": "1.16.0",
    "titulo": "Precios y costos de obra, plugins del chat y comparación de métodos",
    "periodo": "7–8 de noviembre de 2026",
@@ -9,7 +74,7 @@
     {
      "titulo": "Agregado",
      "items": [
-      "Plugins determinísticos del chat (packages/construdata/plugins_chat.py, issue #104): fase de ENSO por región, vigencia de normas, revisión de un precio, insumos de una actividad INVIAS, susceptibilidad a movimientos en masa por municipio e informe de sitio (reúne los datos oficiales del municipio, la susceptibilidad, el contexto de ENSO y los títulos de la NSR-10 a consultar). El modelo de lenguaje solo explica; cada plugin lleva su fuente, su fecha y sus límites, y nunca rompe el chat. 70 pruebas.",
+      "Plugins determinísticos del chat (packages/structai/plugins_chat.py, issue #104): fase de ENSO por región, vigencia de normas, revisión de un precio, insumos de una actividad INVIAS, susceptibilidad a movimientos en masa por municipio e informe de sitio (reúne los datos oficiales del municipio, la susceptibilidad, el contexto de ENSO y los títulos de la NSR-10 a consultar). El modelo de lenguaje solo explica; cada plugin lleva su fuente, su fecha y sus límites, y nunca rompe el chat. 70 pruebas.",
       "Modo degradado: si Groq y OpenAI no están disponibles y algún plugin respondió, se devuelve esa respuesta verificada en lugar de un error. El informe de sitio se entrega sin pasar por el modelo de lenguaje.",
       "Susceptibilidad municipal: mapa oficial del SGC más un índice relativo de StructAI validado contra él; se omite en las regiones donde no concuerda (Andina ρ = 0,10; Pacífica ρ = −0,26).",
       "Revisión de precios y recomendador de insumos (motor-apu): tamizaje robusto frente al catálogo IAD con umbral conforme, y sugerencia de insumos por vecinos.",

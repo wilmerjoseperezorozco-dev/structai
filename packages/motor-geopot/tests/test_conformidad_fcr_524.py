@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import pytest
 
 from src.lab_agregados import DisenoMezclaACI, fcr_sin_historial
-from src.lab_concreto import FC_MIN_NSR10, AnalisisConcreto, CilindroConcreto
+from src.lab_concreto import FC_MIN_GENERAL_MPA, AnalisisConcreto, CilindroConcreto
 
 D150 = 150.0
 AREA150 = math.pi * 75.0 ** 2
@@ -89,7 +89,7 @@ def test_sin_muestra_agrupa_por_fecha_de_colada_y_lo_declara():
 
 
 def test_fc_minimo_17_mpa_c_5_1_1():
-    assert FC_MIN_NSR10["BAJA"] == 17.0
+    assert FC_MIN_GENERAL_MPA == 17.0
 
 
 def test_mezcla_se_dosifica_para_fcr_c_5_3_2():

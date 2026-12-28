@@ -80,8 +80,12 @@ def _patrones(longitudes: Sequence[int], cap: int, maxima: list[int]) -> list[tu
     return res
 
 
-def resolver_ilp(piezas_m: Iterable[float], comerciales_m: Sequence[float]) -> tuple[dict[float, int], bool]:
-    """({longitud comercial: cantidad}, óptimo_probado) con mínima longitud comprada."""
+def resolver_ilp(piezas_m: Iterable[float], comerciales_m: Sequence[float],
+                 tiempo_max_s: float | None = None) -> tuple[dict[float, int], bool]:
+    """({longitud comercial: cantidad}, óptimo_probado) con mínima longitud comprada.
+
+    `tiempo_max_s` acota el MILP (la API corre con tiempo limitado): si se agota con una solución factible, la devuelve
+    con óptimo_probado = False; si no hay ninguna, error."""
     unidades = lambda x: int(math.ceil(x / RESOLUCION_M - 1e-9))        # noqa: E731
     demanda = Counter(unidades(p) for p in piezas_m)
     comerc = sorted({unidades(c) for c in comerciales_m})
@@ -96,8 +100,9 @@ def resolver_ilp(piezas_m: Iterable[float], comerciales_m: Sequence[float]) -> t
                 cols.append(p); costo.append(cap); origen.append(cap)
     a = np.array(cols, dtype=float).T
     res = milp(c=np.array(costo, dtype=float), constraints=LinearConstraint(a, lb=np.array(dem, dtype=float)),
-               integrality=np.ones(len(cols)), bounds=Bounds(0, np.inf))
-    if not res.success:
+               integrality=np.ones(len(cols)), bounds=Bounds(0, np.inf),
+               options={"time_limit": tiempo_max_s} if tiempo_max_s else None)
+    if res.x is None or (not res.success and res.status != 1):        # status 1: límite de tiempo o de iteraciones
         raise RuntimeError(f"ILP sin solución: {res.message}")
     x = np.rint(res.x).astype(int)
     barras: Counter = Counter()
@@ -112,7 +117,8 @@ def _traslapo_m(dia: str, traslapo_diametros: float, traslapo_m: dict[str, float
 
 
 def despiece_por_diametro(barras: Iterable[tuple[str, float]], comerciales_m: Sequence[float],
-                          traslapo_diametros: float = 40.0, traslapo_m: dict[str, float] | None = None) -> list[ResultadoDiametro]:
+                          traslapo_diametros: float = 40.0, traslapo_m: dict[str, float] | None = None,
+                          tiempo_max_s: float | None = None) -> list[ResultadoDiametro]:
     """`barras` = (diámetro "4".."8", longitud continua en m) de todos los elementos del proyecto.
 
     `traslapo_m` (m por diámetro, p. ej. de `figuras_acero.traslapo_traccion_mm`) reemplaza a la hipótesis de 40·db.
@@ -126,7 +132,7 @@ def despiece_por_diametro(barras: Iterable[tuple[str, float]], comerciales_m: Se
     for dia in sorted(por_dia):
         p = por_dia[dia]
         ffd = corte_1d(p, comerciales_m)
-        barras_ilp, ok = resolver_ilp(p, comerciales_m)
+        barras_ilp, ok = resolver_ilp(p, comerciales_m, tiempo_max_s)
         comprada = sum(l * n for l, n in barras_ilp.items())
         salida.append(ResultadoDiametro(dia, sum(p), ffd.longitud_comprada_m, comprada, barras_ilp, ok))
     return salida

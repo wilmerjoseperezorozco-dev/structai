@@ -78,7 +78,7 @@ class NudoColumna(_Base):
     interior: bool = Field(..., description="Nudo interior (vigas a ambos lados) o exterior")
     suma_mnb_kn_m: MagnitudFinita = Field(..., gt=0, le=50_000, description="ΣMnb de las vigas que llegan al nudo (C.21.6.2.2)")
     pu_columna_superior_kn: Optional[List[Annotated[MagnitudFinita, Field(ge=-50_000, le=100_000)]]] = Field(
-        None, description="Pu de la columna de arriba en las mismas combinaciones con sismo; ausente en el último piso")
+        None, max_length=500, description="Pu de la columna de arriba en las mismas combinaciones con sismo; ausente en el último piso")
 
 
 class SolicitudColumnaConcreto(_Base):
@@ -155,13 +155,22 @@ def viga_contrato(s: SolicitudVigaConcreto) -> sal.ResultadoVigaConcreto:
                               estribo=x.estribo_dia, s_confinamiento_mm=x.s_conf, s_centro_mm=x.s_centro,
                               n_estribos=x.n_estribos, ganchos_por_estribo=x.ganchos_por_estribo, n_ganchos=x.n_ganchos,
                               verificaciones=_verifs(x.verificaciones)) for x in disenos]
-    avisos = [] if disenos else ["Ningún armado de una capa (barras #4 a #8, estribos #3 o #4) cumple con esta "
-                                 "sección y nivel: aumente b o h, o revise las demandas."]
-    if s.demanda.luz_libre_m * 1000 <= 4 * s.h_mm:
-        avisos = ["Con luz libre ℓn ≤ 4h es una viga de gran altura (NSR-10 C.10.7.1): su cortante se diseña con C.11.7 "
-                  "(puntal-tensor), que este motor no cubre. Reduzca h o use otro método."]
+    gran_altura = s.demanda.luz_libre_m * 1000 <= 4 * s.h_mm
+    avisos = []
+    if gran_altura:
+        # #1051: los armados (si los hay) solo pasan las verificaciones de viga ordinaria; no se emite diseño aplicable
+        avisos.append("Con luz libre ℓn ≤ 4h es una viga de gran altura (NSR-10 C.10.7.1): se diseña con análisis no "
+                      "lineal o el Apéndice C-A (puntal-tensor) y su cortante con C.11.7, que este motor no cubre. "
+                      + ("Los armados listados solo pasan las verificaciones de viga ordinaria: NO validan el diseño. "
+                         if disenos else "") + "Reduzca h o use otro método.")
+    if not disenos:
+        avisos.append("Ningún armado de una capa (barras #4 a #8, estribos #3 o #4) cumple las verificaciones de viga "
+                      "ordinaria con esta sección y nivel" + (": revise las demandas." if gran_altura
+                                                              else ": aumente b o h, o revise las demandas."))
     return sal.ResultadoVigaConcreto(
-        valor=sal.ValorVigaConcreto(b_mm=s.b_mm, h_mm=s.h_mm, nivel=s.nivel, factible=bool(disenos), armados=armados),
+        valor=sal.ValorVigaConcreto(b_mm=s.b_mm, h_mm=s.h_mm, nivel=s.nivel, factible=bool(disenos), armados=armados,
+                                    alcance="fuera_de_alcance_viga_gran_altura" if gran_altura else "metodo_ordinario",
+                                    diseno_aplicable=None if gran_altura else bool(disenos)),
         unidad_si="mm, mm², kN, kN·m",
         ecuacion="φMn = φ·As·fy·(d − a/2) ≥ Mu; φ(Vc + Vs) ≥ Ve, Ve por capacidad en DMO/DES",
         referencia_normativa="NSR-10 C.9.3, C.10.2–C.10.5, C.11.4, C.21.3.4, C.21.5",
@@ -173,9 +182,12 @@ def viga_contrato(s: SolicitudVigaConcreto) -> sal.ResultadoVigaConcreto:
                    "En DES no verifica el nudo viga-columna (refuerzo transversal y cortante del nudo, C.21.7.3 y C.21.7.4; #418).",
                    "En DMO/DES el acero debe cumplir NTC 2289 (A706) con los límites de C.21.1.5.2; el motor no lo verifica.",
                    "Se supone la viga centrada en el apoyo: excentricidad entre ejes de viga y columna ≤ 25 % del ancho "
-                   "del apoyo (C.21.3.4.2 en DMO); el motor no la verifica."]
+                   "del apoyo (C.21.3.4.2 en DMO); el motor no la verifica.",
+                   "Viga de gran altura solo por ℓn ≤ 4h (C.10.7.1 a): el caso de cargas concentradas a menos de 2h de "
+                   "la cara del apoyo (C.10.7.1 b) no se clasifica porque la solicitud no trae su ubicación; con esas "
+                   "cargas, verifique C.10.7 aparte (#1051)."]
                   + _nota_fyt(s.materiales),
-        en_borde_dominio=bool(disenos) and _utilizacion(disenos[0].verificaciones) >= _UTILIZACION_BORDE,
+        en_borde_dominio=gran_altura or (bool(disenos) and _utilizacion(disenos[0].verificaciones) >= _UTILIZACION_BORDE),
         advertencias=avisos)
 
 

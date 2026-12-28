@@ -1,0 +1,28 @@
+{
+ "estaciones": 952,
+ "utiles": 678,
+ "utiles_al_minuto": 146,
+ "utiles_gemelas": 78,
+ "contraste_camels_col": {
+  "al_minuto": {
+   "n": 26,
+   "mal_mas_de_2_veces": 3
+  },
+  "precisa": {
+   "n": 317,
+   "mal_mas_de_2_veces": 23
+  },
+  "gemela": {
+   "n": 26,
+   "mal_mas_de_2_veces": 1
+  },
+  "no_gemela": {
+   "n": 317,
+   "mal_mas_de_2_veces": 25
+  },
+  "ninguna_marca": {
+   "n": 297,
+   "mal_mas_de_2_veces": 23
+  }
+ }
+}

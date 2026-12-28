@@ -256,9 +256,45 @@ def test_lagunas_poblacion_incoherente_con_la_carga_falla():
         lagunas_contrato(_lagunas(poblacion_equivalente=100_000))
 
 
-def test_lagunas_lodos_en_menos_de_un_ano_falla():
-    with pytest.raises(ValueError, match="art. 216"):
-        lagunas_contrato(_lagunas(tasa_acumulacion_lodos_m3_hab_ano=0.2, poblacion_equivalente=6000))
+def test_lagunas_lodos_en_menos_de_un_ano_es_escenario_no_rechazo_754():
+    """#754: la Res. 0330 no fija un intervalo mínimo entre remociones; un periodo < 1 año ya no rechaza el diseño."""
+    r = lagunas_contrato(_lagunas(tasa_acumulacion_lodos_m3_hab_ano=0.2, poblacion_equivalente=6000))
+    lodos = r.valor["lodos"]
+    assert lodos["periodo_remocion_anos"] < 1.0 and lodos["cumple_criterio_proyecto"] is None
+    assert "218" in lodos["criterio"] and not any("216" in a for a in r.advertencias)
+
+
+def test_lagunas_criterio_del_proyecto_advierte_sin_rechazar_754():
+    r = lagunas_contrato(_lagunas(tasa_acumulacion_lodos_m3_hab_ano=0.2, poblacion_equivalente=6000,
+                                  periodo_min_remocion_lodos_anos=1.0, tipo_laguna_tasa_lodos="anaerobia"))
+    lodos = r.valor["lodos"]
+    assert lodos["cumple_criterio_proyecto"] is False and lodos["estado"] == "escenario_planificacion"
+    assert any("criterio del proyecto" in a for a in r.advertencias)
+
+
+def test_lagunas_tasa_de_otro_tipo_de_laguna_falla_754():
+    with pytest.raises(ValueError, match="receptora de lodos"):
+        lagunas_contrato(_lagunas(tipo_laguna_tasa_lodos="facultativa"))           # receptora = anaerobia
+    r = lagunas_contrato(_lagunas(incluir_anaerobia=False, profundidad_anaerobia_m=None, tipo_laguna_tasa_lodos="facultativa"))
+    assert r.valor["lodos"]["laguna_receptora"] == "facultativa"
+
+
+def test_lagunas_sin_tipo_de_tasa_es_escenario_sin_trazabilidad_754():
+    r = lagunas_contrato(_lagunas())
+    assert r.valor["lodos"]["estado"] == "escenario_sin_trazabilidad"
+    assert r.valor["lodos"]["origen_tasa"] == "bibliografica"
+    assert any("tipo_laguna_tasa_lodos" in a for a in r.advertencias)
+    assert any("218 num. 1" in a and "5 años" in a for a in r.advertencias)
+
+
+def test_lagunas_periodo_de_lodos_comprobado_a_mano_754():
+    """Comprobación independiente (unidades a mano, sin las salidas intermedias del motor): 50 % de Va / (P · tasa)."""
+    r = lagunas_contrato(_lagunas(tipo_laguna_tasa_lodos="anaerobia"))
+    an = r.valor["lagunas"][0]
+    va_m3 = an["area_m2"] * an["profundidad_m"]                  # m² · m = m³
+    acum_m3_ano = 5000 * 0.04                                    # hab · m³/(hab·año) = 200 m³/año
+    assert r.valor["lodos"]["acumulacion_m3_ano"] == pytest.approx(200.0)
+    assert r.valor["lodos"]["periodo_remocion_anos"] == pytest.approx(0.5 * va_m3 / acum_m3_ano, rel=1e-3)
 
 
 def test_filtro_percolador_diluido_falla_en_vez_de_violar_la_tabla_38():

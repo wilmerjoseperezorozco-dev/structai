@@ -43,3 +43,16 @@ def test_la_tabla_cubre_cumple_y_no_cumple_y_av_minimo_ausente():
     assert {c["cumple"] for c in casos} == {True, False}
     assert any(c["verificaciones"][7] is None for c in casos)          # Vu ≤ φVc/2: sin Av,mín
     assert any(c["verificaciones"][3][1] is None for c in casos)       # una sola barra: separación libre infinita
+
+
+def test_tabla_cubre_las_fronteras_de_la_auditoria_f0():
+    """Casos que pidió la auditoría de Codex sobre F0 (#210): Av,mín a ambos lados de Vu = φVc/2, un caso que falla
+    solo por estribo mínimo y el de flexión que falla por 0,011 kN·m (parecía empatar al redondear)."""
+    casos = json.loads((WASM / "paridad_viga.json").read_text(encoding="utf-8"))["casos"]
+    av = [c["verificaciones"][7] for c in casos]
+    assert any(v is None for v in av) and any(v is not None and v[2] for v in av)
+    assert any(c["verificaciones"][7] is not None and not c["verificaciones"][7][2]
+               and all(v is None or v[2] for k, v in enumerate(c["verificaciones"]) if k != 7) for c in casos)
+    casi = [c for c in casos if c["entrada"][11:] == [3, 5, 7.9]]
+    assert casi and not casi[0]["verificaciones"][0][2]
+    assert 0 < casi[0]["verificaciones"][0][0] - casi[0]["verificaciones"][0][1] < 0.05

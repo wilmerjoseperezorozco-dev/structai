@@ -10,9 +10,9 @@ citas normativas que ya existen y están verificadas en el motor de cálculo,
 no contenido inventado ni un documento normativo aparte.
 
 Carga GeoPot, Vías y Gerencia, y los motores de chunks_motores_nuevos.py (geotecnia, pilotes,
-acero frío, incendios). AquAI usa scripts/ingesta/ras2000/ingest_ras2000.py, que
-extrae texto oficial real (Resolución 1096 de 2000) en vez de chunks
-redactados a mano.
+acero frío, incendios). El corpus de AquAI es la Resolución 0330 de 2017, las
+resoluciones CRA y la NTC 1500, con sus propios cargadores; el del RAS 2000
+está archivado (#1380).
 
 Uso:
   python scripts/ingesta/motores/ingest_motor_chunks.py            # simula (solo lee)
@@ -38,7 +38,7 @@ from dotenv import load_dotenv
 load_dotenv(ROOT / "apps" / "api" / ".env")
 
 
-# AquAI ya no se carga desde este archivo: scripts/ingesta/ras2000/ingest_ras2000.py reemplazó
+# AquAI ya no se carga desde este archivo: ingest_ras2000.py (archivado, #1380) reemplazó
 # estos 13 chunks redactados a mano por 303 chunks reales extraídos artículo
 # por artículo del texto oficial de la Resolución 1096 de 2000 (RAS 2000
 # Títulos A-H), con la misma trazabilidad que NSR-10/NTC/SGSST. Ver ese
@@ -750,7 +750,7 @@ def main(argv: list[str] | None = None, sb=None, model=None):
         from supabase import create_client
         sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
 
-    # AquAI se carga aparte con scripts/ingesta/ras2000/ingest_ras2000.py (corpus real RAS 2000)
+    # AquAI se carga aparte: Res. 0330, resoluciones CRA y NTC 1500 (el cargador del RAS 2000 está archivado, #1380)
     planes = [(planificar(sb, m, MOTORES[m]), MOTORES[m]) for m in motores if MOTORES[m]]
     for plan, _ in planes:
         imprimir_plan(plan)

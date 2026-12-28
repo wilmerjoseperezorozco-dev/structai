@@ -53,6 +53,27 @@ def peso_propio_losa(losa) -> tuple[float, list[Partida]]:
                                      referencia=losa.fuente, origen="declarado")]
 
 
+def avisos_geometria(losa) -> list[str]:
+    """Medidas de una aligerada fuera de NSR-10 C.8.13: el peso sale igual, pero la losa no se podría diseñar como nervada."""
+    if not isinstance(losa, LosaAligerada):
+        return []
+    s, b, hn, t = losa.separacion_nervios_mm, losa.ancho_nervio_mm, losa.alto_nervio_mm, losa.loseta_superior_mm
+    veces, tope = (2.5, 1200.0) if losa.direcciones == 1 else (3.5, 1500.0)
+    sep_max = min(veces * (t + hn), tope)
+    fallas = []
+    if b < 100:
+        fallas.append(f"nervio de {b:g} mm, mínimo 100 (C.8.13.2)")
+    if hn > 5 * b:
+        fallas.append(f"nervio de {hn:g} mm de alto, máximo 5 veces su ancho (C.8.13.2)")
+    if s > sep_max:
+        fallas.append(f"nervios cada {s:g} mm, máximo {sep_max:g} (C.8.13.3)")
+    if t < 50:
+        fallas.append(f"loseta de {t:g} mm, mínimo 50 como diafragma sísmico (C.21.11.6)")
+    elif t < (s - b) / 12:
+        fallas.append(f"loseta de {t:g} mm, mínimo {(s - b) / 12:.0f} si el aligerante no es arcilla o concreto (C.8.13.6.1)")
+    return [f"El peso es correcto, pero la geometría no cumple la norma: {'; '.join(fallas)}."] if fallas else []
+
+
 def _por_tabla(valor: float, por_mm: bool, espesor_mm, clave: str, ref: str) -> float:
     if por_mm:
         if espesor_mm is None:
@@ -157,18 +178,22 @@ def coeficientes_por_pisos(n: int) -> list[CoeficientePiso]:
 
 
 def carga_viva_cubierta(tipo: str, usos_resto: list[str], cargas_usadas: tuple[float, ...] = ()) -> float:
-    """Tabla B.4.2.1-2 (pág. 235). Azotea o terraza, Nota 1: no menor que el máximo de las cargas vivas USADAS en el resto
-    de la edificación. `cargas_usadas` lleva las adoptadas (p. ej. una carga esperada mayor que el mínimo); L2c-04 (#559)."""
+    """Tabla B.4.2.1-2 (pág. 235). Nota 1: no menor que el máximo de las cargas vivas USADAS en el resto de la edificación.
+    `cargas_usadas` lleva las adoptadas (p. ej. una carga esperada mayor que el mínimo); L2c-04 (#559).
+
+    La tabla llama a la Nota 1 desde la fila de azoteas, pero su texto habla de «la cubierta» sin distinguir filas: se aplica
+    también a jardines y reuniones, donde los 5,0 kN/m² son un piso (#796). Las livianas inclinadas quedan fuera porque su
+    propia fila exige la imposibilidad física de recibir cargas mayores."""
     valor = exigir(tipo, T.CUBIERTA_VIVA, "NSR-10 Tabla B.4.2.1-2", "Tipo de cubierta")
-    if valor is not None:
+    if valor is not None and tipo not in T.CUBIERTA_CON_NOTA_1:
         return valor
-    return max([exigir(u, T.CARGA_VIVA, "NSR-10 Tabla B.4.2.1-1", "Uso") for u in usos_resto] + list(cargas_usadas))
+    return max([valor or 0.0] + [exigir(u, T.CARGA_VIVA, "NSR-10 Tabla B.4.2.1-1", "Uso") for u in usos_resto] + list(cargas_usadas))
 
 
 # ── Avalúo completo ─────────────────────────────────────────────────────────
 
 def avaluo(req: SolicitudAvaluo) -> ResultadoAvaluo:
-    avisos: list[str] = []
+    avisos: list[str] = avisos_geometria(req.losa)
     w_losa, partidas = peso_propio_losa(req.losa)
     horizontales = [_horizontal(e) for e in req.elementos]
     hay_piso = any(isinstance(e, ElementoTabla) and e.componente.startswith(("piso.", "relleno."))
@@ -213,6 +238,9 @@ def avaluo(req: SolicitudAvaluo) -> ResultadoAvaluo:
         "puede tomarlos así; si no, van como cargas lineales o concentradas.",
         "Las combinaciones son por m² con L₀ sin reducir (B.2.4); la reducción por área es por elemento.",
     ]
+    if req.reduccion is not None and req.reduccion.pisos_soportados > 1:
+        supuestos.append(f"Aᵢ = {req.reduccion.area_influencia_m2:g} m² se toma como la suma de los {req.reduccion.pisos_soportados} "
+                         "pisos soportados (B.4.5.1.2); el motor no la multiplica.")
     if declaradas:
         avisos.append(f"{len(declaradas)} partida(s) usan valores declarados fuera de las tablas: verifique su fuente.")
     return ResultadoAvaluo(

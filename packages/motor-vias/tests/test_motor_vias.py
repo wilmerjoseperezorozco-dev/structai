@@ -325,24 +325,34 @@ def test_indice_condicion_critico_fuerza_prioridad_critica():
     assert r.prioridad == PrioridadIntervencion.CRITICO.value
 
 
-def test_prioridad_por_tpd_hallazgo_comparacion_lexicografica():
-    """
-    Hallazgo real (no un bug que se corrige aquí, solo se documenta el
-    comportamiento real): _determinar_prioridad compara `prioridad.value <
-    "alto"` como STRING, no por severidad. "bajo" < "alto" es False
-    lexicográficamente (b > a), así que el TPD > 5000 nunca sube una
-    prioridad ya en "bajo" directo a "alto" -- cae al elif de "medio"
-    en su lugar porque "bajo" < "medio" sí es True lexicográficamente.
-    Se verifica el comportamiento real tal como está, no el que "debería" ser.
-    """
-    diag = _diagnosticador()
-    params = ParametrosMantenimiento(
-        tipo_via=TipoViaM.PRIMARIA, tipo_mantenimiento=TipoMantenimiento.RUTINARIO,
-        deterioro_tipo=TipoDeterioro.GRIETA, deterioro_gravedad=GravedadDeterioro.BAJA,
-        volumen_transito=6000,   # > umbral "alto" (5000)
-    )
-    r = diag.diagnosticar(params)
-    assert r.prioridad == PrioridadIntervencion.MEDIO.value   # no "alto", por el hallazgo de arriba
+@pytest.mark.parametrize("gravedad,tpd,pci,esperada", [
+    ("BAJA", None, None, "bajo"), ("BAJA", 3000, None, "medio"), ("BAJA", 6000, None, "alto"), ("BAJA", 20000, None, "critico"),
+    ("MEDIA", 6000, None, "alto"), ("ALTA", 3000, None, "alto"), ("CRITICA", 3000, None, "critico"), ("CRITICA", 6000, None, "critico"),
+    ("BAJA", None, 40, "alto"), ("CRITICA", None, 40, "critico"), ("BAJA", None, 20, "critico"),
+])
+def test_el_transito_y_el_pci_solo_suben_la_prioridad(gravedad, tpd, pci, esperada):
+    """#1356: se comparaba el texto ("critico" < "medio"), y 3.000 veh/día bajaban un daño crítico a prioridad media."""
+    r = _diagnosticador().diagnosticar(ParametrosMantenimiento(
+        tipo_via=TipoViaM.PRIMARIA, tipo_mantenimiento=TipoMantenimiento.RUTINARIO, deterioro_tipo=TipoDeterioro.GRIETA,
+        deterioro_gravedad=GravedadDeterioro[gravedad], volumen_transito=tpd, indice_condicion=pci))
+    assert r.prioridad == esperada
+
+
+def test_avisa_si_las_medidas_indican_mas_gravedad_que_la_declarada():
+    def sugerencias(**k):
+        return " ".join(_diagnosticador().diagnosticar(ParametrosMantenimiento(
+            tipo_via=TipoViaM.PRIMARIA, tipo_mantenimiento=TipoMantenimiento.RUTINARIO, deterioro_tipo=TipoDeterioro.BACHE,
+            deterioro_gravedad=GravedadDeterioro.BAJA, **k)).sugerencias)
+    assert "corresponden a critica" in sugerencias(profundidad=12.0)
+    assert "corresponden a" not in sugerencias(profundidad=2.0)
+    assert "corresponden a" not in sugerencias(ancho=500.0)                 # el bache no tiene umbral de ancho
+
+
+def test_el_veredicto_ntc_lista_lo_que_no_evaluo():
+    r = verificar_ntc121(NTC121Request(
+        nombre="CE", tipo="UG", resistencia_compresion_mpa={3: 13.0, 7: 20.0, 28: 29.0}, tiempo_fraguado_inicial_min=120.0,
+        tiempo_fraguado_final_min=9000.0, expansion_autoclave_porcentaje=0.3, finura_blaine_m2_kg=1.0, densidad_g_cm3=3.15))
+    assert r["datos_no_evaluados"] == {"tiempo_fraguado_final_min": 9000.0, "finura_blaine_m2_kg": 1.0, "densidad_g_cm3": 3.15}
 
 
 def test_actividades_no_duplicadas_y_no_vacias():
@@ -466,7 +476,8 @@ def test_ntc3459_agua_cloruros_preesforzado_mas_estricto():
     ag = MuestraAgua(nombre="AG-01", fuente=FuenteAgua.NATURAL, analisis=analisis)
     r_normal = ag.verificar_ntc3459(concreto_preesforzado=False)   # límite 1000 -> cumple
     r_preesf = ag.verificar_ntc3459(concreto_preesforzado=True)    # límite 500 -> no cumple
-    assert r_normal["veredicto"] == "CUMPLE NTC 3459"
+    assert r_normal["veredicto"].startswith("PENDIENTE")   # #912: fuente NATURAL pasa los límites pero exige ensayo adicional
+    assert not r_normal["fallas"]
     assert r_preesf["veredicto"].startswith("NO CUMPLE")
     assert r_normal["requiere_ensayo_adicional"] is True   # fuente NATURAL
 
@@ -504,10 +515,10 @@ def test_ntc3760_pigmento_dosificacion_excede_maximo():
 
 def test_ntc4018_escoria_grado80_indice_actividad_tabla_real():
     analisis = AnalisisEscoria(indice_actividad_7dias=70.0, indice_actividad_28dias=80.0,
-                                finura_blaine_m2_kg=400.0, densidad_g_cm3=2.9)
+                                finura_blaine_m2_kg=400.0, densidad_g_cm3=2.9, contenido_azufre_porcentaje=1.0)
     escoria = EscoriaAltoHorno(nombre="ESC-01", grado=GradoEscoria.GRADO_80, analisis=analisis)
     r = MotorVerificacionNTC4018().verificar_escoria(escoria)
-    assert r.cumple is True   # exactamente en el mínimo Grado 80 (70/80)
+    assert r.cumple is True   # exactamente en el mínimo Grado 80 (70/80), con azufre medido (#905)
 
 
 def test_ntc4018_escoria_grado120_no_cumple_con_indices_de_grado80():
@@ -667,7 +678,9 @@ def test_wrapper_ntc4924_mamposteria_con_agregado_anidado():
         resistencia_compresion_mpa=8.0, densidad_aparente_kg_m3=800.0, absorcion_porcentaje=12.0,
     )
     r = verificar_ntc4924_mamposteria(req)
-    assert r["cumple"] is True
+    # #909: el agregado pasa, pero la resistencia de la unidad no se compara con NTC 4026 → no se declara conformidad
+    assert r["cumple"] is False and "falta evidencia" in r["mensaje"]
+    assert any(q.get("estado") == "no_evaluado" for q in r["requisitos"])
 
 
 # ---- Regresión del issue #103 (2026-11-08): los coeficientes estructurales a_i de AASHTO-93 son POR PULGADA y el motor los multiplicaba por espesores en cm.
@@ -798,3 +811,103 @@ def test_pavimento_agrega_estructura_con_contrato():
     est = r["resultados"]["estructura"]
     assert est["valor"]["numero_estructural"] == r["numero_estructural"]
     assert all(c in est for c in _CAMPOS)
+
+
+# ── Tanda D: sin evidencia no hay conformidad (#905–#912, #827, #828) ─────────────────────────────────────────────
+from pydantic import ValidationError as _VE  # noqa: E402
+
+from src.ntc_materiales_1 import AnalisisAgua as _AA, MuestraAgua as _MA, FuenteAgua as _FA  # noqa: E402
+
+
+def _escoria(azufre):
+    a = AnalisisEscoria(indice_actividad_7dias=75.0, indice_actividad_28dias=85.0, finura_blaine_m2_kg=400.0,
+                        densidad_g_cm3=2.9, contenido_azufre_porcentaje=azufre)
+    return MotorVerificacionNTC4018().verificar_escoria(EscoriaAltoHorno(nombre="E", grado=GradoEscoria.GRADO_80, analisis=a))
+
+
+def test_4018_sin_azufre_no_se_declara_conformidad_905():
+    r = _escoria(None)
+    assert r.cumple is False and "falta evidencia" in r.mensaje
+    assert _escoria(1.0).cumple is True
+    astm = [q for q in r.requisitos if q["parametro"] == "Equivalencia internacional"]
+    assert astm and astm[0]["cumple"] is None and astm[0]["estado"] == "informativo"
+
+
+def _aditivo(cloruros):
+    return MotorVerificacionNTC3502().verificar_aditivo(AditivoIncorporadorAire(
+        nombre="A", tipo=TipoAditivoAire.LIQUIDO, contenido_aire_porcentaje=5.0, dosificacion_recomendada="0,1 %",
+        libre_cloruros=cloruros))
+
+
+def test_3502_cloruros_no_declarados_no_se_asumen_827():
+    r = _aditivo(None)
+    assert r.cumple is False and "falta evidencia" in r.mensaje
+    assert _aditivo(True).cumple is True
+    assert NTC3502Request.model_fields["libre_cloruros"].default is None
+
+
+def test_3760_resistencias_sin_ensayo_no_evaluadas_911():
+    base = dict(nombre="P", tipo=list(TipoPigmento)[0], presentacion=list(PresentacionPigmento)[0],
+                dosificacion_maxima_porcentaje=5.0, color="rojo")
+    r = MotorVerificacionNTC3760().verificar_pigmento(PigmentoConcreto(**base))
+    estados = {q["parametro"]: q.get("estado") for q in r.requisitos}
+    assert r.cumple is False and list(estados.values()).count("no_evaluado") == 2
+
+
+def test_5147_equipo_es_referencia_no_evidencia_908_828():
+    req = MotorVerificacionNTC5147()._verificar_equipo()
+    assert req["cumple"] is None and req["estado"] == "informativo" and "no certifica" in req["mensaje"]
+
+
+def _muestra4024(**kw):
+    dim = kw.pop("dim", DimensionesPrefabricado(longitud_mm=400.0, altura_mm=200.0, espesor_mm=150.0))
+    res = ResultadosEnsayo(resistencia_compresion_mpa=10.0, absorcion_porcentaje=8.0, densidad_g_cm3=2.1,
+                           contenido_humedad_porcentaje=3.0)
+    return MuestraPrefabricado(nombre="M", tipo=TipoPrefabricado.BLOQUE, dimensiones=dim, resultados=res,
+                               **{"tamano_lote": 500, "numero_especimenes": 12, **kw})
+
+
+@pytest.mark.parametrize("kw", [dict(tamano_lote=0), dict(tamano_lote=-5), dict(numero_especimenes=0),
+                                dict(tamano_lote=True)])
+def test_4024_cantidades_invalidas_se_rechazan_907(kw):
+    with pytest.raises(ValueError):
+        MotorVerificacionNTC4024().verificar_muestra(_muestra4024(**kw))
+
+
+def test_4024_dimension_nan_no_es_valida_907():
+    r = MotorVerificacionNTC4024().verificar_muestra(
+        _muestra4024(dim=DimensionesPrefabricado(longitud_mm=math.nan, altura_mm=200.0, espesor_mm=150.0)))
+    dims = [q for q in r.requisitos if q["parametro"] == "Dimensiones"][0]
+    assert dims["cumple"] is False and r.cumple is False
+
+
+def test_4924_densidad_negativa_se_rechaza_910():
+    with pytest.raises(ValueError, match="densidad"):
+        MotorVerificacionNTC4924().verificar_agregado(AgregadoLiviano(
+            nombre="G", tipo=TipoAgregadoLiviano.ARCILLA_EXPANDIDA, densidad_aparente_kg_m3=-1.0, absorcion_porcentaje=10.0))
+    with pytest.raises(_VE):
+        NTC4924AgregadoRequest(nombre="G", tipo="arcilla_expandida", densidad_aparente_kg_m3=-1.0, absorcion_porcentaje=10.0)
+
+
+def test_4924_unidad_con_resistencia_minima_no_se_aprueba_909():
+    ag = AgregadoLiviano(nombre="G", tipo=TipoAgregadoLiviano.ARCILLA_EXPANDIDA, densidad_aparente_kg_m3=800.0,
+                         absorcion_porcentaje=12.0)
+    u = UnidadMamposteria(nombre="U", tipo=TipoUnidadMamposteria.BLOQUE, agregado=ag,
+                          dimensiones_mm={"largo": 400, "ancho": 200, "alto": 200}, resistencia_compresion_mpa=0.001,
+                          densidad_aparente_kg_m3=800.0, absorcion_porcentaje=12.0)
+    r = MotorVerificacionNTC4924().verificar_unidad_mamposteria(u)
+    assert r.cumple is False and "NTC 4026" in [q for q in r.requisitos if q.get("estado") == "no_evaluado"][0]["mensaje"]
+
+
+@pytest.mark.parametrize("campo,valor", [("sulfatos_mg_l", -10.0), ("cloruros_mg_l", math.nan), ("ph", 15.0),
+                                         ("solidos_totales_mg_l", math.inf)])
+def test_3459_concentraciones_no_fisicas_se_rechazan_912(campo, valor):
+    base = dict(sulfatos_mg_l=100.0, cloruros_mg_l=100.0, solidos_totales_mg_l=500.0, solidos_disueltos_mg_l=400.0, ph=7.0)
+    with pytest.raises(ValueError):
+        _MA(nombre="W", fuente=_FA.POTABLE if hasattr(_FA, "POTABLE") else list(_FA)[0],
+            analisis=_AA(**{**base, campo: valor})).verificar_ntc3459()
+
+
+def test_6008_definicion_marcada_como_referencial_906():
+    r = MotorVerificacionNTC6008().buscar_termino("adoqu")
+    assert "REFERENCIAL" in r.mensaje

@@ -134,10 +134,39 @@ def test_cadena_probada_rota_o_con_futuro_hace_fallar(datos):
     d = copy.deepcopy(datos)
     d["cadenas_probadas"] = [{"nodos": ["motor-geotecnia", "motor-licuacion"], "evidencia": "scripts/inventario/matriz_coherencia.py"},
                              {"nodos": ["motor-analisis", "futuro-columna-circular"], "evidencia": "scripts/inventario/matriz_coherencia.py"},
-                             {"nodos": ["motor-analisis", "motor-concreto"], "evidencia": "no/existe.py"}]
+                             {"nodos": ["motor-analisis", "motor-concreto"], "evidencia": "packages/dag-proyecto/tests/test_no_existe.py::test_x"}]
     p = " | ".join(mc.validar_global(d))
     assert "no hay conexión declarada motor-geotecnia -> motor-licuacion" in p
-    assert "no está implementado" in p and "no existe el archivo no/existe.py" in p
+    assert "no está implementado" in p and "no existe el archivo packages/dag-proyecto/tests/test_no_existe.py" in p
+    assert p.count("no es un archivo de pruebas") == 2                  # un script no prueba una cadena (#1369)
+
+
+_PRUEBA = "packages/p/tests/test_c.py"
+
+
+@pytest.mark.parametrize("codigo,evidencia,motivo", [
+    ('@pytest.mark.cadena("A", "B")\ndef test_ok(): ...', f"{_PRUEBA}::test_ok", None),
+    ('@pytest.mark.cadena("A", "C")\ndef test_ok(): ...', f"{_PRUEBA}::test_ok", "declara la cadena"),
+    ('@pytest.mark.cadena("B", "A")\ndef test_ok(): ...', f"{_PRUEBA}::test_ok", "declara la cadena"),
+    ("def test_ok(): ...", f"{_PRUEBA}::test_ok", "no declara qué cadena"),
+    ('"""def test_ok"""\n# def test_ok(): ...', f"{_PRUEBA}::test_ok", "no existe en"),
+    ('@pytest.mark.skip\n@pytest.mark.cadena("A", "B")\ndef test_ok(): ...', f"{_PRUEBA}::test_ok", "puede omitirse"),
+    ('pytestmark = pytest.mark.skipif(True, reason="x")\n@pytest.mark.cadena("A", "B")\ndef test_ok(): ...', f"{_PRUEBA}::test_ok", "puede omitirse"),
+    ("", _PRUEBA, "no es el nombre de una prueba"),
+    ("", f"{_PRUEBA}::def test_ok", "no es el nombre de una prueba"),
+    ("", "README.md::test_ok", "no es un archivo de pruebas"),
+    ("", "packages/p/src/test_c.py::test_ok", "no es un archivo de pruebas"),
+])
+def test_la_evidencia_de_una_cadena_es_una_prueba_que_la_declara_1369(tmp_path, codigo, evidencia, motivo):
+    f = tmp_path / _PRUEBA
+    f.parent.mkdir(parents=True)
+    f.write_text(codigo, encoding="utf-8")
+    r = mc.validar_prueba_de_cadena(evidencia, ["A", "B"], tmp_path, {"p"})
+    assert r is None if motivo is None else motivo in r
+
+
+def test_una_prueba_de_un_paquete_que_el_ci_no_ejecuta_no_sirve_1369(tmp_path):
+    assert "el CI no ejecuta" in mc.validar_prueba_de_cadena(f"{_PRUEBA}::test_ok", ["A", "B"], tmp_path, {"otro"})
 
 
 def test_un_motor_con_contrato_no_puede_quedar_pendiente(datos):
@@ -180,3 +209,13 @@ def test_cli_validar_declaracion(tmp_path):
     nuevo["salidas"][0]["magnitud"] = "magnitud_inventada"
     f.write_text(json.dumps(nuevo), encoding="utf-8")
     assert mc.main(["--validar-declaracion", str(f)]) == 1
+
+
+def test_los_motores_sin_declarar_solo_pueden_bajar_1338(datos, monkeypatch):
+    todos = set(mc.SIN_DECLARAR)
+    assert len(todos) <= 7
+    uno = sorted(todos)[0]
+    monkeypatch.setattr(mc, "SIN_DECLARAR", todos - {uno})
+    assert any(uno in p and "pendiente" in p for p in mc.validar_global(datos))
+    monkeypatch.setattr(mc, "SIN_DECLARAR", todos | {"motor-concreto"})
+    assert mc.validar_global(datos) == ["motor-concreto ya tiene la declaración completa: quítelo de SIN_DECLARAR"]

@@ -6,13 +6,14 @@ import sys
 from pathlib import Path
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 _RUTA = str(Path(__file__).resolve().parents[2] / "contrato-motor")
 if _RUTA not in sys.path:
     sys.path.insert(0, _RUTA)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
+from contrato_motor.datum import DATUM_NIVEL_FREATICO, declarar_nivel_freatico  # noqa: E402
 from contrato_motor.entradas import EnteroEstricto, MagnitudFinita  # noqa: E402
 
 from .arena_spt import EstratoSPT  # noqa: E402
@@ -23,11 +24,12 @@ from .grupo import SEPARACION_MIN_REL, capacidad_grupo  # noqa: E402
 _UTILIZACION_BORDE = 0.95
 _PHI_BORDE_DEG = 40.0
 _L_SOBRE_D_MIN = 10.0
-_ZONA_PUNTA_DIAMETROS = 3.0
+from .axial import ZONA_PUNTA_DIAMETROS as _ZONA_PUNTA_DIAMETROS  # noqa: E402  (#729: una sola fuente)
 
 
 class EstratoEntrada(BaseModel):
-    espesor_m: MagnitudFinita = Field(..., gt=0)
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    espesor_m: MagnitudFinita = Field(..., le=500, gt=0)
     gamma_kn_m3: MagnitudFinita = Field(..., gt=0, le=30)
     gamma_sat_kn_m3: Optional[MagnitudFinita] = Field(default=None, gt=0, le=30)
     comportamiento: Literal["drenado", "no_drenado", "granular_spt"]
@@ -53,15 +55,18 @@ class EstratoEntrada(BaseModel):
 
 
 class SolicitudPilotes(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     estratos: list[EstratoEntrada] = Field(..., min_length=1, max_length=30)
-    nivel_freatico_m: Optional[MagnitudFinita] = Field(..., ge=0, description="null = sin nivel freático (queda declarado)")
+    nivel_freatico_m: Optional[MagnitudFinita] = Field(
+        ..., ge=0, description=DATUM_NIVEL_FREATICO + ", el mismo cero que los estratos y la longitud del pilote; "
+                               "null = sin nivel freático (queda declarado)")
     seccion: Literal["circular", "cuadrada"]
     ancho_m: MagnitudFinita = Field(..., gt=0, le=3.0)
     longitud_m: MagnitudFinita = Field(..., gt=0, le=80.0)
     tipo: Literal["hincado", "excavado"]
     filas: EnteroEstricto = Field(..., ge=1, le=10)
     columnas: EnteroEstricto = Field(..., ge=1, le=10)
-    separacion_m: Optional[MagnitudFinita] = Field(..., gt=0, description="Entre ejes; null solo para un pilote")
+    separacion_m: Optional[MagnitudFinita] = Field(..., le=100, gt=0, description="Entre ejes; null solo para un pilote")
     combinacion: Literal["cm_cv_normal", "cm_cv_maxima", "cm_cv_sismo"]
     eficiencia_grupo: Literal["converse_labarre", "ninguna"] = Field(
         ..., description="Reducción por eficiencia (H.4.4.1 b-3, «posible»): la decide el ingeniero")
@@ -86,10 +91,18 @@ def pilotes_contrato(s: SolicitudPilotes) -> ResultadoMotor:
     razon = s.reaccion_vertical_kn / g["q_adm_grupo_kn"]
 
     advertencias, borde = [], razon >= _UTILIZACION_BORDE
-    if ind["distancia_punta_a_base_estrato_m"] < _ZONA_PUNTA_DIAMETROS * s.ancho_m:
+    # #729: la punta ya toma el estrato más débil de la zona [L, L + 3·D]; aquí se informa y se bloquea el veredicto
+    # cuando esa zona no está modelada o tiene capas sin datos para evaluarla.
+    punta_sin_verificar = []
+    if ind["punta_reducida_por_capa_debil"]:
         borde = True
-        advertencias.append(f"La punta queda a menos de {_ZONA_PUNTA_DIAMETROS:g}·D de la base de su estrato: un estrato "
-                            "más blando debajo reduce la resistencia por punta y el motor no lo considera.")
+        advertencias.append(f"Punta limitada por el estrato {ind['estrato_punta_gobierna']}, más débil, dentro de "
+                            f"{_ZONA_PUNTA_DIAMETROS:g}·D bajo la punta: qp = {ind['qp_unitaria_kpa']:.0f} kPa en vez de "
+                            f"{ind['qp_unitaria_estrato_apoyo_kpa']:.0f} kPa del estrato de apoyo (regla del mínimo, hipótesis #729).")
+    if not ind["zona_punta_cubierta"]:
+        punta_sin_verificar.append(f"el perfil termina antes de {_ZONA_PUNTA_DIAMETROS:g}·D = {ind['zona_punta_m']:.2f} m bajo la punta")
+    if ind["estratos_zona_punta_sin_evaluar"]:
+        punta_sin_verificar.append(f"los estratos {ind['estratos_zona_punta_sin_evaluar']} bajo la punta son drenados sin qp_ult_kpa")
     if any(e.comportamiento == "drenado" and e.phi_deg >= _PHI_BORDE_DEG for e in s.estratos):
         borde = True
         advertencias.append(f"φ' ≥ {_PHI_BORDE_DEG:g}° en algún estrato: fuera del rango usual de los métodos.")
@@ -107,6 +120,12 @@ def pilotes_contrato(s: SolicitudPilotes) -> ResultadoMotor:
     # el modo faltante solo podría bajar la capacidad, así que el «no cumple» sí es concluyente.
     if razon > 1.0:
         estado = "no_cumple"
+    elif punta_sin_verificar:
+        estado = "no_verificado"
+        borde = True
+        advertencias.append("NO VERIFICADO: la zona de influencia bajo la punta no se pudo evaluar ("
+                            + "; ".join(punta_sin_verificar) + "): una capa más débil ahí reduciría la punta (#729). "
+                            "Extienda el perfil o dé qp_ult_kpa de esos estratos; no se certifica cumplimiento.")
     elif g["modos_no_evaluados"]:
         estado = "no_verificado"
         borde = True
@@ -121,6 +140,7 @@ def pilotes_contrato(s: SolicitudPilotes) -> ResultadoMotor:
         "Fricción y punta con factores de seguridad separados (H.4.4.1): F_SL = F_SB de la Tabla H.2.4-1 y F_SICP de la Tabla H.4.7-1, valores mínimos de diseño.",
         "En arcilla con Su se usa FSBUM (H.2.4.2), que no se permite en análisis seudo-estático: con sismo hay que analizar en esfuerzos efectivos.",
         "τL = 2/3·τF en suelo drenado (H.4.7-2) y τL = α·Su en arcilla (H.4.7-3); K del fuste lo da el estudio geotécnico.",
+        f"Punta: el mínimo entre el estrato de apoyo y los estratos dentro de {_ZONA_PUNTA_DIAMETROS:g}·D bajo la punta (#729; en granulares con SPT, su resistencia límite); hipótesis conservadora sin interpolar por el espesor de la capa fuerte.",
         "Punta en arcilla qp = 9·Su (Skempton, 1951); en suelo drenado con K, qp viene del estudio geotécnico; en estratos granulares con SPT, CCP-14 §10.7.3.8.6g (hincado, Meyerhof) o §10.8.3.5.2 (excavado, β), con las erratas del CCP-14 corregidas.",
         "Perfil mixto: cada estrato con su método y su factor de seguridad; en Meyerhof, Db es la penetración dentro del estrato granular de apoyo. El CCP-14 es LRFD: aquí se usan los FS de la NSR-10.",
         "N60 lo entrega el usuario ya corregido por energía; el motor no asume la relación de energía del equipo.",
@@ -134,6 +154,8 @@ def pilotes_contrato(s: SolicitudPilotes) -> ResultadoMotor:
     ]
     if s.nivel_freatico_m is None:
         supuestos.append("Sin nivel freático: σ'v = σv en todo el perfil.")
+    else:
+        supuestos.append(declarar_nivel_freatico(s.nivel_freatico_m, "los estratos y la cabeza del pilote"))
     return ResultadoMotor(
         valor={"capacidad_pilote_kn": ind["q_adm_kn"], "capacidad_grupo_kn": g["q_adm_grupo_kn"],
                "razon_demanda_capacidad": razon, "cumple": {"cumple": True, "no_cumple": False}.get(estado),
@@ -158,16 +180,18 @@ LIMITES_ASENT_TOTAL_MM = {"aislada": 300.0, "medianera": 150.0}
 
 
 class EstratoCompresible(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     z_tope_m: MagnitudFinita = Field(..., ge=0, description="Profundidad del tope bajo la zapata equivalente")
-    espesor_m: MagnitudFinita = Field(..., gt=0)
+    espesor_m: MagnitudFinita = Field(..., le=500, gt=0)
     sigma0_kpa: MagnitudFinita = Field(..., gt=0, description="Esfuerzo efectivo vertical inicial en el punto medio")
-    sigma_p_kpa: MagnitudFinita = Field(..., gt=0, description="Presión de preconsolidación (= σ'0 si es normalmente consolidada)")
-    cc: MagnitudFinita = Field(..., gt=0)
-    cr: MagnitudFinita = Field(..., ge=0)
-    e0: MagnitudFinita = Field(..., gt=0)
+    sigma_p_kpa: MagnitudFinita = Field(..., le=20_000, gt=0, description="Presión de preconsolidación (= σ'0 si es normalmente consolidada)")
+    cc: MagnitudFinita = Field(..., le=20, gt=0)
+    cr: MagnitudFinita = Field(..., le=5, ge=0)
+    e0: MagnitudFinita = Field(..., le=25, gt=0)
 
 
 class SolicitudAsentamientoPilotes(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     carga_permanente_kn: MagnitudFinita = Field(..., gt=0, description="Carga permanente de servicio sobre el grupo (§10.7.2.3.1)")
     seccion: Literal["circular", "cuadrada"]
     ancho_m: MagnitudFinita = Field(..., gt=0, le=3.0)
@@ -175,7 +199,7 @@ class SolicitudAsentamientoPilotes(BaseModel):
     ep_mpa: MagnitudFinita = Field(..., gt=0, le=250000, description="Módulo de elasticidad del pilote (sin valor por defecto)")
     filas: EnteroEstricto = Field(..., ge=1, le=10)
     columnas: EnteroEstricto = Field(..., ge=1, le=10)
-    separacion_m: Optional[MagnitudFinita] = Field(..., gt=0, description="Entre ejes; null solo para un pilote")
+    separacion_m: Optional[MagnitudFinita] = Field(..., le=100, gt=0, description="Entre ejes; null solo para un pilote")
     db_m: MagnitudFinita = Field(..., gt=0, description="Empotramiento en la capa que da el soporte (Fig. 10.7.2.3.1-1)")
     caso_zapata_equivalente: CasoZapata
     suelo_bajo_zapata: Literal["cohesivo", "granular_spt"]
@@ -196,6 +220,11 @@ class SolicitudAsentamientoPilotes(BaseModel):
             raise ValueError("Suelo cohesivo: faltan estratos_compresibles con Cc, Cr, e0, σ'0 y σ'p (CCP-14 §10.7.2.3.2).")
         if self.suelo_bajo_zapata == "granular_spt" and self.n1_60_bajo_zapata is None:
             raise ValueError("Suelo granular: falta n1_60_bajo_zapata (CCP-14 Ec. 10.7.2.3.2-1).")
+        orden = sorted(self.estratos_compresibles or [], key=lambda e: e.z_tope_m)
+        for a, b in zip(orden, orden[1:]):                        # #689: un tramo repetido sumaba su asentamiento dos veces
+            if a.z_tope_m + a.espesor_m > b.z_tope_m + 1e-9:
+                raise ValueError(f"Los estratos compresibles se solapan: uno va de {a.z_tope_m:g} a {a.z_tope_m + a.espesor_m:g} m y "
+                                 f"otro empieza en {b.z_tope_m:g} m.")
         return self
 
 

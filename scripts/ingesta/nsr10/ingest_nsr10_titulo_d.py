@@ -23,7 +23,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 NSR10_DIR = Path(__file__).resolve().parent
 ROOT = NSR10_DIR.parents[2]
-CHUNKS_PATH = ROOT / "packages" / "construdata" / "normativa_raw" / "nsr10" / "titulo_d_chunks.jsonl"
+CHUNKS_PATH = ROOT / "packages" / "structai" / "normativa_raw" / "nsr10" / "titulo_d_chunks.jsonl"
 
 from dotenv import load_dotenv
 load_dotenv(ROOT / "apps" / "api" / ".env")

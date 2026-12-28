@@ -23,7 +23,24 @@ motor_licuacion = _ilu.module_from_spec(_spec)
 sys.modules["motor_licuacion"] = motor_licuacion
 _spec.loader.exec_module(motor_licuacion)
 
-from motor_licuacion.contrato_api import SolicitudLicuacionSPT, licuacion_spt_contrato  # noqa: E402
+from pydantic import ConfigDict, Field  # noqa: E402
+
+from motor_licuacion.contrato_api import EstratoSPT as _EstratoSPT  # noqa: E402
+from motor_licuacion.contrato_api import SolicitudLicuacionSPT as _SolicitudLicuacionSPT  # noqa: E402
+from motor_licuacion.contrato_api import licuacion_spt_contrato  # noqa: E402
+
+
+# El contrato del motor está fijado por su paquete de evidencia (docs/evidencia/motor-licuacion): los campos desconocidos se
+# rechazan aquí (#1506), sin cambiar ese archivo.
+class EstratoSPT(_EstratoSPT):
+    model_config = ConfigDict(extra="forbid")
+
+
+class SolicitudLicuacionSPT(_SolicitudLicuacionSPT):
+    model_config = ConfigDict(extra="forbid")
+
+    estratos: list[EstratoSPT] = Field(..., min_length=1, max_length=40)
+
 
 router = APIRouter(prefix="/licuacion", tags=["Licuación"])
 

@@ -28,6 +28,7 @@ from .viga import (AREA_MM2, DIAMETRO_MM, GAMMA_CONCRETO_REFORZADO_KN_M3, PHI_CO
 
 PHI_APLASTAMIENTO = 0.65
 PESO_CONCRETO_KN_M3 = GAMMA_CONCRETO_REFORZADO_KN_M3   # B.3.2, una sola constante (#463)
+RECUBRIMIENTO_SUELO_MM = 75.0            # C.7.7.1(a): concreto colocado contra el suelo
 H_MIN_D_MM = 150.0
 SEP_MAX_ABS_MM = 450.0
 LIMITES_ASENT_TOTAL_MM = {"aislada": 300.0, "medianera": 150.0}          # H.4.9.2 (20 años)
@@ -62,8 +63,23 @@ class Suelo:
     q_adm_kpa: float                    # capacidad admisible BRUTA del informe geotécnico
     profundidad_desplante_m: float = 1.5
     peso_unitario_relleno_kn_m3: float = 17.0
-    ks_kn_m3: float = 0.0               # módulo de balasto; 0 = no se verifica asentamiento
+    ks_kn_m3: Optional[float] = None    # módulo de balasto; None = no se verifica asentamiento (única forma de omitirlo, #966)
     asentamiento_max_mm: float = 25.0   # límite de servicio (valor de referencia SIN fuente en el corpus; parámetro del proyecto)
+
+    def __post_init__(self) -> None:
+        # #966: antes ks = 0 o negativo apagaba en silencio la verificación de asentamiento
+        if self.ks_kn_m3 is not None and (isinstance(self.ks_kn_m3, bool) or not isinstance(self.ks_kn_m3, (int, float))
+                                          or not math.isfinite(self.ks_kn_m3) or self.ks_kn_m3 <= 0):
+            raise ValueError(f"ks_kn_m3 debe ser finito y > 0, o None para no verificar asentamiento; se recibió {self.ks_kn_m3!r}")
+        if not (isinstance(self.asentamiento_max_mm, (int, float)) and not isinstance(self.asentamiento_max_mm, bool)
+                and math.isfinite(self.asentamiento_max_mm) and self.asentamiento_max_mm > 0):
+            raise ValueError(f"asentamiento_max_mm debe ser finito y > 0; se recibió {self.asentamiento_max_mm!r}")
+
+
+def asentamiento_balasto_mm(q_kpa: float, suelo: Suelo) -> float:
+    """w = q_neta / ks con q_neta = q − γ_relleno·Df (misma regla que zapata_troncopiramidal). Estimación de Winkler,
+    no un cálculo de consolidación: el asentamiento de proyecto lo da el estudio geotécnico (H.4.9)."""
+    return max(q_kpa - suelo.peso_unitario_relleno_kn_m3 * suelo.profundidad_desplante_m, 0.0) / suelo.ks_kn_m3 * 1000
 
 
 @dataclass(frozen=True)
@@ -74,6 +90,7 @@ class Verif:
     capacidad: float
     unidad: str
     cumple: bool
+    minimo: bool = False      # True: la «demanda» es lo provisto y debe ser ≥ «capacidad» (As, d, contacto)
 
 
 @dataclass(frozen=True)
@@ -93,6 +110,8 @@ class DisenoZapata:
     verificaciones: tuple
     advertencias: tuple
     cumple: bool = field(default=False)
+    q_min_ult: float = 0.0          # presión mínima con cargas últimas (kPa, #1057); < 0 = despegue, no se diseña
+    recubrimiento_mm: float = 75.0  # recubrimiento libre con que se colocó el refuerzo (C.7.7.1(a))
 
 
 def _lado_equivalente(c1: float, c2: float, circular: bool) -> tuple[float, float]:
@@ -144,13 +163,23 @@ def _momento_cara(p_prom_kpa: float, pendiente_kpa_m: float, L: float, B: float,
     return mejor
 
 
-def _barras(As_req: float, ancho_mm: float, h: float, fy: float, sep_max: float) -> Optional[tuple[str, float, int]]:
-    """Menor área de acero que cumple separación máx y mínima práctica (≥ max(db, 25) + db). Devuelve (texto, As, n)."""
+def _exigir_recubrimiento(recubrimiento_mm: float, ancho_min_mm: float) -> None:
+    """C.7.7.1(a): el concreto colocado contra el suelo pide 75 mm; la zapata no admite menos (#766)."""
+    if not (math.isfinite(recubrimiento_mm) and recubrimiento_mm >= RECUBRIMIENTO_SUELO_MM):
+        raise ValueError(f"El recubrimiento contra el suelo debe ser ≥ {RECUBRIMIENTO_SUELO_MM:g} mm (NSR-10 C.7.7.1(a)); "
+                         f"se recibió {recubrimiento_mm!r}")
+    if 2 * recubrimiento_mm >= ancho_min_mm:
+        raise ValueError(f"El recubrimiento de {recubrimiento_mm:g} mm no deja ancho para el refuerzo en {ancho_min_mm:g} mm")
+
+
+def _barras(As_req: float, ancho_mm: float, sep_max: float, recubrimiento_mm: float) -> Optional[tuple[str, float, int]]:
+    """Menor área de acero que cumple separación máx y mínima práctica (≥ max(db, 25) + db). Devuelve (texto, As, n).
+    El recubrimiento es libre: el eje de la primera y la última barra queda a recubrimiento + db/2 del borde (#766)."""
     mejor = None
     for dia in ("4", "5", "6", "7", "8"):
         a1, db = AREA_MM2[dia], DIAMETRO_MM[dia]
         n = max(math.ceil(As_req / a1), math.ceil(ancho_mm / sep_max) + 1)
-        sep = (ancho_mm - 150.0) / (n - 1) if n > 1 else ancho_mm
+        sep = (ancho_mm - 2 * recubrimiento_mm - db) / (n - 1) if n > 1 else ancho_mm
         if sep < max(db, 25.0) + db:
             continue
         cand = (n * a1, f"{n}#{dia} c/{int(sep // 10 * 10)} mm", n)
@@ -164,13 +193,19 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
     """Diseña el refuerzo mínimo que cumple y verifica todo para una geometría dada."""
     if not (cargas.P_serv > 0 and cargas.P_u > 0):
         raise ValueError("P_serv y P_u deben ser > 0 (#767: mismo contrato que disenar)")
+    _exigir_recubrimiento(recubrimiento_mm, min(Lx_m, Ly_m) * 1000)
     c1, c2 = _lado_equivalente(c1_mm, c2_mm, columna_circular)
     fc, fy = m.fc, m.fy
     adv: list[str] = []
     ver: list[Verif] = []
     qmax, qmin = presiones_servicio(cargas, suelo, Lx_m, Ly_m, h_mm / 1000)
     ver.append(Verif("C.15.2.2", "q máx de servicio ≤ q_adm", qmax, suelo.q_adm_kpa, "kPa", qmax <= suelo.q_adm_kpa))
-    ver.append(Verif("H.4 (contacto)", "q mín ≥ 0 (sin despegue)", qmin, 0.0, "kPa", qmin >= 0.0))
+    ver.append(Verif("H.4 (contacto)", "q mín ≥ 0 (sin despegue)", qmin, 0.0, "kPa", qmin >= 0.0, minimo=True))
+    if suelo.ks_kn_m3 is not None:
+        # #966: antes ks se recibía pero zapata.verificar nunca lo usaba (cumple=True con cualquier ks)
+        w_mm = asentamiento_balasto_mm(qmax, suelo)
+        ver.append(Verif("H.4.9 (servicio)", "Asentamiento q_neta,máx/ks ≤ límite del proyecto", w_mm,
+                         suelo.asentamiento_max_mm, "mm", w_mm <= suelo.asentamiento_max_mm))
 
     A = Lx_m * Ly_m
     p0 = cargas.P_u / A
@@ -178,11 +213,18 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
     ky = 12 * cargas.Mx_u / (Ly_m**3 * Lx_m)
     Lx, Ly = Lx_m * 1000, Ly_m * 1000
     tiene_mom = abs(cargas.Mx_u) + abs(cargas.My_u) > 0
+    # #1057: contacto con cargas últimas (C.15.4). La interfaz no transmite tracción y no hay modelo validado de contacto
+    # parcial: con q mín < 0 la distribución lineal recortada a 0 no cumple equilibrio, así que el caso NO es factible.
+    # Peso propio y relleno con factor 0,9 (cota favorable mínima: se ignora cualquier factor mayor de la combinación).
+    peso_ext = PESO_CONCRETO_KN_M3 * h_mm / 1000 + suelo.peso_unitario_relleno_kn_m3 * max(suelo.profundidad_desplante_m - h_mm / 1000, 0.0)
+    q_min_u = p0 + 0.9 * peso_ext - (abs(kx) * Lx_m / 2 + abs(ky) * Ly_m / 2)
+    ver.append(Verif("C.15.4 (contacto)", "q mín con cargas últimas ≥ 0 (contacto parcial no modelado)", q_min_u, 0.0, "kPa",
+                     q_min_u >= 0.0, minimo=True))
 
     # d efectivo con la capa inferior más cercana al suelo; la segunda capa se descuenta 1 diámetro (aprox. #6)
     d_x = h_mm - recubrimiento_mm - 10.0
     d_y = d_x - 19.1
-    ver.append(Verif("C.15.7", "d ≥ 150 mm sobre el suelo", min(d_x, d_y), H_MIN_D_MM, "mm", min(d_x, d_y) >= H_MIN_D_MM))
+    ver.append(Verif("C.15.7", "d ≥ 150 mm sobre el suelo", min(d_x, d_y), H_MIN_D_MM, "mm", min(d_x, d_y) >= H_MIN_D_MM, minimo=True))
 
     # --- flexión
     Mx_cara = _momento_cara(p0, kx, Lx_m, Ly_m, c1 / 1000)         # refuerzo paralelo a x, ancho Ly
@@ -197,10 +239,13 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
         if math.isinf(as_nec):
             res[eje] = None
             continue
-        res[eje] = _barras(as_nec, ancho, h_mm, fy, sep_max) or ("sin arreglo", math.inf, 0)
+        res[eje] = _barras(as_nec, ancho, sep_max, recubrimiento_mm) or ("sin arreglo", math.inf, 0)
+        if res[eje][2] == 0:                 # #685: sin arreglo, As = inf «cumplía» y la zapata salía factible con cero barras
+            ver.append(Verif("C.7.6.1", f"Flexión dir. {eje}: ningún arreglo de barras #4 a #8 cabe en el ancho", 0.0, as_nec, "mm²", False, minimo=True))
+            continue
         ver.append(Verif("C.15.4.2/C.9.3.2.1", f"Flexión dir. {eje}: As provisto ≥ requerido", res[eje][1], max(as_req, as_min), "mm²",
-                         res[eje][1] >= max(as_req, as_min) * 0.9999))
-        ver.append(Verif("C.15.10.4/C.10.5.4", f"As mín dir. {eje}", res[eje][1], as_min, "mm²", res[eje][1] >= as_min * 0.9999))
+                         res[eje][1] >= max(as_req, as_min) * 0.9999, minimo=True))
+        ver.append(Verif("C.15.10.4/C.10.5.4", f"As mín dir. {eje}", res[eje][1], as_min, "mm²", res[eje][1] >= as_min * 0.9999, minimo=True))
     if res["x"] is None or res["y"] is None:
         ver.append(Verif("C.9.3.2.1", "Sección a flexión insuficiente (aumentar h)", 1.0, 0.0, "-", False))
         res = {k: v or ("-", math.inf, 0) for k, v in res.items()}
@@ -247,10 +292,11 @@ def verificar(Lx_m: float, Ly_m: float, h_mm: float, c1_mm: float, c2_mm: float,
     adv.append(f"Largo disponible para desarrollo en x: {ldisp:.0f} mm; ld NO verificada (C.12).")
 
     vol = Lx_m * Ly_m * h_mm / 1000
-    long_x, long_y = Lx - 2 * 75.0, Ly - 2 * 75.0
+    long_x, long_y = Lx - 2 * recubrimiento_mm, Ly - 2 * recubrimiento_mm
     masa = 7850e-9 * (res["x"][1] * long_x + res["y"][1] * long_y) if math.isfinite(res["x"][1] + res["y"][1]) else math.inf
     ok = all(v.cumple for v in ver)
-    return DisenoZapata(Lx, Ly, h_mm, d_x, res["x"][0], res["y"][0], res["x"][1], res["y"][1], qmax, qmin, vol, masa, tuple(ver), tuple(adv), ok)
+    return DisenoZapata(Lx, Ly, h_mm, d_x, res["x"][0], res["y"][0], res["x"][1], res["y"][1], qmax, qmin, vol, masa, tuple(ver), tuple(adv), ok, q_min_u,
+                        recubrimiento_mm)
 
 
 def disenar(c1_mm: float, c2_mm: float, cargas: CargasZapata, suelo: Suelo, m: Materiales, *, columna_circular: bool = False,

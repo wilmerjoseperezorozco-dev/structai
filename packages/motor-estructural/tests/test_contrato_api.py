@@ -135,3 +135,4 @@ def test_los_modelos_de_respuesta_aceptan_el_contrato_y_lo_dejan_opcional():
     assert InspeccionEstribosResponse.model_fields["resultados_contrato"].default is None
     from src.models import ResultadoMotor
     assert all(isinstance(x, ResultadoMotor) for x in r.values())
+

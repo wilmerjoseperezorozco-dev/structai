@@ -17,9 +17,12 @@ PRECIOS = {
 }
 # SUPUESTO sin fuente verificada: dosificación kg por m3 de concreto.
 MEZCLA = {21.0: {"cemento": 350, "grueso": 1000, "fino": 800, "agua": 190}, 28.0: {"cemento": 420, "grueso": 980, "fino": 780, "agua": 190}}
-FE = {"grueso": 0.0020, "fino": 0.0080, "agua": 0.0013}      # Pardo 2022 Tabla 2 (secundaria)
-FE_CEMENTO = {"bajo_0.892": 0.892, "alto_1.010": 1.010}       # Pardo 2022 / EPD 857 Argos Cartagena
-FE_ACERO = 1.322                                              # Pardo 2022 (secundaria); Paz del Río 0.850 NO verificado
+sys.path.insert(0, str(RAIZ / "packages" / "motor-concreto"))
+from src import economia_concreto as _ec  # noqa: E402  (#1381: factores del registro, no copiados aquí)
+
+FE = {k: _ec.FE[k] for k in ("grueso", "fino", "agua")}
+FE_CEMENTO = {f"bajo_{_ec.FE_CEMENTO_BAJO:.3f}": _ec.FE_CEMENTO_BAJO, f"alto_{_ec.FE_CEMENTO:.3f}": _ec.FE_CEMENTO}
+FE_ACERO = _ec.FE["acero"]
 
 
 def co2_m3(fc: float, fe_cem: float) -> float:
@@ -40,8 +43,8 @@ for f in filas:
     for nc, fe in FE_CEMENTO.items():
         a, b = evaluar(f["prisma"], f["fc"], fe, PRECIOS["encofrado_cop_m2"]["bajo"]), evaluar(f["tronco"], f["fc"], fe, PRECIOS["encofrado_cop_m2"]["bajo"])
         esc[nc] = {"prisma": a, "tronco": b, "ahorro_co2_pct": 100 * (1 - b["co2_kg"] / a["co2_kg"])}
-    ab = {k: evaluar(f["prisma"], f["fc"], 1.01, v) for k, v in PRECIOS["encofrado_cop_m2"].items()}
-    tb = {k: evaluar(f["tronco"], f["fc"], 1.01, v) for k, v in PRECIOS["encofrado_cop_m2"].items()}
+    ab = {k: evaluar(f["prisma"], f["fc"], _ec.FE_CEMENTO, v) for k, v in PRECIOS["encofrado_cop_m2"].items()}
+    tb = {k: evaluar(f["tronco"], f["fc"], _ec.FE_CEMENTO, v) for k, v in PRECIOS["encofrado_cop_m2"].items()}
     res.append({"P_serv": f["P_serv"], "q_adm": f["q_adm"], "fc": f["fc"], "co2": esc,
                 "ahorro_cop_pct": {k: 100 * (1 - tb[k]["cop"] / ab[k]["cop"]) for k in ab}, "cop_prisma_bajo": ab["bajo"]["cop"],
                 "cop_tronco_bajo": tb["bajo"]["cop"], "co2_kg_prisma_alto": esc["alto_1.010"]["prisma"]["co2_kg"]})

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Calculator, ChevronDown, ChevronUp, Copy, Check, Loader2 } from "lucide-react";
 import clsx from "clsx";
@@ -19,10 +19,10 @@ function CatalogCard({
 }) {
   const incColor =
     item.incertidumbre_pct < 5
-      ? "text-green-400"
+      ? "text-green-800"
       : item.incertidumbre_pct < 10
-      ? "text-yellow-400"
-      : "text-orange-400";
+      ? "text-yellow-800"
+      : "text-orange-800";
 
   return (
     <button
@@ -54,14 +54,24 @@ function CatalogCard({
 
 // ── Desglose completo ─────────────────────────────────────────────────────────
 
-function DesglosePanel({ d, onClose }: { d: APUDesglose; onClose: () => void }) {
+// La API devuelve materiales, mano de obra, equipo, costo directo y AIU YA multiplicados por la cantidad, y el precio
+// unitario por unidad. Por eso cada cifra se rotula con lo que es, y se muestra el valor de la partida.
+function DesglosePanel({ d, cantidad, onClose }: { d: APUDesglose; cantidad: number; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
 
-  const copyUUID = () => {
-    navigator.clipboard.writeText(d.uuid_trazabilidad);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  // «Copiado» solo después de que el portapapeles confirma la escritura.
+  const copyUUID = async () => {
+    try {
+      await navigator.clipboard.writeText(d.uuid_trazabilidad);
+      setCopyError(false);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopyError(true);
+    }
   };
+  const cantidadTxt = cantidad.toLocaleString("es-CO");
 
   const rows = [
     { label: "Materiales",    value: d.costo_materiales, pct: (d.costo_materiales / d.costo_directo) * 100 },
@@ -103,6 +113,9 @@ function DesglosePanel({ d, onClose }: { d: APUDesglose; onClose: () => void }) 
       </div>
 
       {/* Tabla desglose */}
+      <p className="text-xs text-concrete-500 mb-1.5">
+        Costos para {cantidadTxt} {d.unidad}
+      </p>
       <div className="space-y-1.5 text-sm">
         {rows.map((r) => (
           <div key={r.label} className="flex justify-between items-center">
@@ -131,17 +144,24 @@ function DesglosePanel({ d, onClose }: { d: APUDesglose; onClose: () => void }) 
         </div>
 
         <div className="border-t border-brand-700/50 pt-2 flex justify-between items-center">
-          <span className="font-bold text-concrete-50">Precio Unitario</span>
+          <span className="font-bold text-concrete-50">Valor de la partida ({cantidadTxt} {d.unidad})</span>
+          <span className="font-bold text-concrete-50 tabular-nums">
+            {formatCOP(d.costo_directo + d.aiu)}
+          </span>
+        </div>
+
+        <div className="flex justify-between items-center">
+          <span className="font-bold text-concrete-50">Precio unitario (por {d.unidad})</span>
           <span className="font-bold text-brand-300 text-base tabular-nums">
             {formatCOP(d.precio_unitario)}
           </span>
         </div>
       </div>
 
-      {/* IC90 Monte Carlo */}
+      {/* Banda P5–P95 de la distribución simulada (no es un intervalo de confianza, #751) */}
       <div className="mt-3 bg-concrete-800/60 rounded-xl px-3 py-2 text-xs">
         <p className="text-concrete-400 font-medium mb-1">
-          Intervalo de confianza 90% (Monte Carlo N=5000)
+          Precio unitario: percentiles 5 y 95 de la simulación Monte Carlo (N = 5000)
         </p>
         <div className="flex justify-between text-concrete-300 tabular-nums font-mono">
           <span>P5: {formatCOP(d.pu_p05)}</span>
@@ -160,14 +180,14 @@ function DesglosePanel({ d, onClose }: { d: APUDesglose; onClose: () => void }) 
             onClick={copyUUID}
             className="flex items-center gap-1 text-[10px] text-concrete-400 hover:text-brand-300 transition"
           >
-            {copied ? <Check size={10} className="text-green-400" /> : <Copy size={10} />}
-            {copied ? "Copiado" : "Copiar"}
+            {copied ? <Check size={10} className="text-green-800" /> : <Copy size={10} />}
+            {copied ? "Copiado" : copyError ? "No se pudo copiar" : "Copiar"}
           </button>
         </div>
         <p className="text-[10px] font-mono text-concrete-400 break-all mt-0.5">
           {d.uuid_trazabilidad}
         </p>
-        <p className="text-[10px] font-mono tabular-nums text-concrete-600 mt-0.5">
+        <p className="text-[10px] font-mono tabular-nums text-concrete-500 mt-0.5">
           {formatearFechaColombia(d.timestamp)}
         </p>
       </div>
@@ -181,36 +201,65 @@ export default function APUPanel() {
   const router = useRouter();
   const [items, setItems] = useState<APUItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // Dos errores distintos: si falla el catálogo se ofrece reintentar; si falla un cálculo, el catálogo sigue visible y
+  // el error aparece bajo la actividad que falló.
+  const [errorCatalogo, setErrorCatalogo] = useState<string | null>(null);
+  const [errorCalculo, setErrorCalculo] = useState<string | null>(null);
+  const [intentoCatalogo, setIntentoCatalogo] = useState(0);
   const [needsAuth, setNeedsAuth] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
-  const [desglose, setDesglose] = useState<APUDesglose | null>(null);
+  // El desglose guarda la actividad y la cantidad con las que se calculó: una respuesta tardía nunca se muestra bajo
+  // otra actividad ni con otra cantidad.
+  const [desglose, setDesglose] = useState<{ id: string; cantidad: number; d: APUDesglose } | null>(null);
   const [loadingCalc, setLoadingCalc] = useState(false);
+  const ultimaSolicitud = useRef(0);
   const [showAll, setShowAll] = useState(false);
-  const [cantidad, setCantidad] = useState(1);
-  // Persistido en localStorage (no en Supabase) — es solo comodidad para no
-  // reescribirlo en cada cálculo dentro de la misma sesión de trabajo, el
-  // nombre real que cuenta para el límite freemium y el agrupamiento en
-  // /proyectos es el que viaja al backend en cada llamada.
-  const [proyectoNombre, setProyectoNombre] = useState(() =>
-    typeof window === "undefined" ? "" : window.localStorage.getItem("structai_proyecto_actual") ?? ""
-  );
+  // La cantidad se guarda como texto: un campo vacío o inválido no se convierte en silencio en 0,01.
+  const [cantidadTxt, setCantidadTxt] = useState("1");
+  const cantidad = Number(cantidadTxt.replace(",", "."));
+  const cantidadValida = cantidadTxt.trim() !== "" && Number.isFinite(cantidad) && cantidad > 0;
+  // Nombre de proyecto recordado por cuenta en este navegador; el que cuenta es el que viaja a la API.
+  const [userId, setUserId] = useState<string | null>(null);
+  const [proyectoNombre, setProyectoNombre] = useState("");
 
   useEffect(() => {
-    window.localStorage.setItem("structai_proyecto_actual", proyectoNombre);
-  }, [proyectoNombre]);
+    window.localStorage.removeItem("structai_proyecto_actual");
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        const uid = data.session?.user.id ?? null;
+        setUserId(uid);
+        if (uid) setProyectoNombre(window.localStorage.getItem(`structai_proyecto_actual_${uid}`) ?? "");
+      })
+      .catch(() => setUserId(null));
+  }, []);
 
   useEffect(() => {
+    if (userId) window.localStorage.setItem(`structai_proyecto_actual_${userId}`, proyectoNombre);
+  }, [proyectoNombre, userId]);
+
+  useEffect(() => {
+    setLoading(true);
+    setErrorCatalogo(null);
     listAPU()
       .then(setItems)
-      .catch((e) => setError(e.message))
+      .catch((e) => setErrorCatalogo(e instanceof Error ? e.message : "No se pudo cargar el catálogo"))
       .finally(() => setLoading(false));
-  }, []);
+  }, [intentoCatalogo]);
 
   const handleSelect = async (id: string) => {
     if (selected === id) {
+      ultimaSolicitud.current++;
       setSelected(null);
       setDesglose(null);
+      setErrorCalculo(null);
+      setLoadingCalc(false);
+      return;
+    }
+    if (!cantidadValida) {
+      setSelected(id);
+      setDesglose(null);
+      setErrorCalculo("Escribe una cantidad mayor que cero antes de calcular.");
       return;
     }
 
@@ -226,14 +275,17 @@ export default function APUPanel() {
     setNeedsAuth(false);
     setSelected(id);
     setDesglose(null);
+    setErrorCalculo(null);
     setLoadingCalc(true);
+    const n = ++ultimaSolicitud.current;
+    const cant = cantidad;
     try {
-      const res = await calculateAPU(id, cantidad, proyectoNombre.trim() || undefined);
-      setDesglose(res);
+      const res = await calculateAPU(id, cant, proyectoNombre.trim() || undefined);
+      if (n === ultimaSolicitud.current) setDesglose({ id, cantidad: cant, d: res });
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Error");
+      if (n === ultimaSolicitud.current) setErrorCalculo(e instanceof Error ? e.message : "No se pudo calcular el APU");
     } finally {
-      setLoadingCalc(false);
+      if (n === ultimaSolicitud.current) setLoadingCalc(false);
     }
   };
 
@@ -251,17 +303,18 @@ export default function APUPanel() {
   return (
     <div className="flex flex-col gap-3 h-full overflow-y-auto px-4 py-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-concrete-300 uppercase tracking-wide flex items-center gap-2">
-          <Calculator size={14} /> Catálogo APU
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-concrete-50">
+          <Calculator size={18} aria-hidden /> Catálogo de actividades
         </h2>
-        <span className="text-xs text-concrete-500">Construdata 2026 · Barranquilla</span>
+        <span className="text-xs text-concrete-500">Catálogo de precios StructAI 2026 · Barranquilla</span>
       </div>
 
       {/* Proyecto (opcional) — agrupa este cálculo en /proyectos */}
-      <div className="flex items-center gap-3 bg-concrete-800 border border-concrete-700 rounded-xl px-3 py-2">
+      <div className="flex items-center gap-3 bg-concrete-800 border border-concrete-700 focus-within:border-brand-500 rounded-xl px-3 py-2">
         <span className="text-xs text-concrete-400 flex-shrink-0">Proyecto:</span>
         <input
           type="text"
+          aria-label="Proyecto"
           placeholder="Sin asignar (opcional)"
           value={proyectoNombre}
           onChange={(e) => setProyectoNombre(e.target.value)}
@@ -270,15 +323,19 @@ export default function APUPanel() {
       </div>
 
       {/* Cantidad multiplicador */}
-      <div className="flex items-center gap-3 bg-concrete-800 border border-concrete-700 rounded-xl px-3 py-2">
+      <div className="flex items-center gap-3 bg-concrete-800 border border-concrete-700 focus-within:border-brand-500 rounded-xl px-3 py-2">
         <span className="text-xs text-concrete-400">Cantidad:</span>
         <input
-          type="number"
-          min={0.01}
-          step={0.5}
-          value={cantidad}
-          onChange={(e) => setCantidad(Math.max(0.01, Number(e.target.value)))}
-          className="w-20 bg-transparent text-sm text-concrete-50 tabular-nums outline-none"
+          type="text"
+          inputMode="decimal"
+          aria-label="Cantidad"
+          aria-invalid={!cantidadValida}
+          value={cantidadTxt}
+          onChange={(e) => setCantidadTxt(e.target.value)}
+          className={clsx(
+            "w-20 bg-transparent text-sm tabular-nums outline-none",
+            cantidadValida ? "text-concrete-50" : "text-red-800"
+          )}
         />
         <span className="text-xs text-concrete-500 ml-auto">
           (multiplica Mat + MO + Equipo)
@@ -292,9 +349,16 @@ export default function APUPanel() {
         </div>
       )}
 
-      {error && (
-        <div className="text-xs text-red-300 bg-red-900/30 border border-red-700 rounded-xl px-3 py-2">
-          {error}
+      {errorCatalogo && (
+        <div role="alert" className="flex items-center justify-between gap-3 text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2">
+          <span>No se pudo cargar el catálogo: {errorCatalogo}</span>
+          <button
+            type="button"
+            onClick={() => setIntentoCatalogo((i) => i + 1)}
+            className="flex-shrink-0 font-semibold underline underline-offset-2 hover:text-red-950"
+          >
+            Reintentar
+          </button>
         </div>
       )}
 
@@ -311,8 +375,13 @@ export default function APUPanel() {
       )}
 
       {/* Catálogo por capítulos */}
-      {!loading && !error && (
+      {!loading && !errorCatalogo && (
         <>
+          {items.length === 0 && (
+            <p className="rounded-xl border border-concrete-700 px-4 py-8 text-center text-sm text-concrete-400">
+              El catálogo llegó sin actividades. Vuelve a cargar la página; si sigue vacío, escríbenos desde Ayuda.
+            </p>
+          )}
           {visibleChapters.map((cap) => (
             <div key={cap}>
               <p className="text-xs font-semibold text-brand-400 uppercase tracking-wide mb-2">
@@ -330,10 +399,16 @@ export default function APUPanel() {
                             Calculando con Monte Carlo…
                           </div>
                         )}
-                        {desglose && !loadingCalc && (
+                        {errorCalculo && !loadingCalc && (
+                          <p role="alert" className="mt-2 text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2">
+                            {errorCalculo}
+                          </p>
+                        )}
+                        {desglose && desglose.id === item.id && !loadingCalc && (
                           <DesglosePanel
-                            d={desglose}
-                            onClose={() => { setSelected(null); setDesglose(null); }}
+                            d={desglose.d}
+                            cantidad={desglose.cantidad}
+                            onClose={() => { ultimaSolicitud.current++; setSelected(null); setDesglose(null); }}
                           />
                         )}
                       </>

@@ -61,3 +61,16 @@ def test_malla_fina_con_cierre_lento_converge_sin_borde_por_malla():
 def test_carga_insuficiente_es_valueerror():
     with pytest.raises(ValueError, match="carga"):
         ariete_contrato(_s(f_darcy=0.05, carga_embalse_m=1.0))
+
+
+# ── #1085: altitud mal escrita se rechaza; omitida se declara ────────────────────────────────────────────────────
+def test_altitud_mal_escrita_se_rechaza():
+    with pytest.raises(ValidationError, match="altitud_snm"):
+        _s(altitud_snm=2600.0)
+
+
+def test_altitud_omitida_se_declara_y_la_indicada_no():
+    assert any("Altitud no indicada" in x for x in ariete_contrato(_s()).supuestos)
+    r = ariete_contrato(_s(altitud_m=2600.0))
+    assert not any("Altitud no indicada" in x for x in r.supuestos)
+    assert r.valor["h_vapor_m"] > ariete_contrato(_s(altitud_m=0.0)).valor["h_vapor_m"]

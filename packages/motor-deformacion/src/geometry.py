@@ -115,15 +115,12 @@ def _primer_momento_max_generico(vertices_centrados: list[Punto], cy_ref: float 
     polígono con cada franja (caso general de "cortes" de sección).
     """
     ys = [p[1] for p in vertices_centrados]
-    y_min, y_max = min(ys), max(ys)
-    h = (y_max - y_min) / n_franjas
+    # #748: las franjas van del eje neutro (y = 0) a la fibra extrema. Antes empezaban a media altura y, en secciones
+    # asimétricas, faltaba el tramo entre ambos.
+    h = max(ys) / n_franjas
     q = 0.0
-    for k in range(n_franjas // 2, n_franjas):  # desde el eje neutro (y=0) hacia arriba
-        y0 = y_min + k * h
-        y1 = y0 + h
-        y_mid = (y0 + y1) / 2.0
-        if y_mid < 0:
-            continue
+    for k in range(n_franjas):
+        y_mid = (k + 0.5) * h
         ancho = _ancho_en_y(vertices_centrados, y_mid)
         q += ancho * h * y_mid
     return abs(q)
@@ -194,6 +191,21 @@ def seccion_circular_hueca(r_ext: float, r_int: float, cov_dimension: float = 0.
         area=area, Ix=I, Iy=I, Ixy=0.0, c_sup=r_ext, c_inf=r_ext,
         ancho_alma=2 * (r_ext - r_int), Q_max=q_max, cov_dimension=cov_dimension,
     )
+
+
+def seccion_aligerada(b: float, h: float, loseta: float = 0.05, ancho_nervio: float = 0.10, separacion: float = 0.60,
+                      cov_dimension: float = 0.02) -> SeccionTransversal:
+    """Losa nervada en una dirección, reducida a una T con los nervios que caben en el ancho b (m).
+
+    Las medidas del nervio son las mínimas habituales de C.8.13 (loseta de 5 cm, nervio de 10 cm cada 60 cm): HIPÓTESIS para
+    cuando solo se conoce el espesor. Por debajo de 10 cm de altura no hay aligerada posible y se rechaza.
+    """
+    if h < 2 * loseta:
+        raise ValueError("Una losa aligerada necesita al menos el doble del espesor de su loseta.")
+    alma = b * ancho_nervio / separacion
+    y0, y1, w = h - loseta, h, b / 2
+    v = [(-alma / 2, 0.0), (alma / 2, 0.0), (alma / 2, y0), (w, y0), (w, y1), (-w, y1), (-w, y0), (-alma / 2, y0)]
+    return seccion_desde_poligono(f"Losa aligerada {b*100:.0f}×{h*100:.0f} cm", v, cov_dimension)
 
 
 def seccion_I(b_ala: float, t_ala: float, h_alma: float, t_alma: float, cov_dimension: float = 0.02) -> SeccionTransversal:

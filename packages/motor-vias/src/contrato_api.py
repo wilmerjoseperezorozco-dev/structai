@@ -59,10 +59,14 @@ def geometrico_con_contrato(resultado: dict, req) -> dict[str, ResultadoMotor]:
                           "Manual de Diseño Geométrico de Carreteras INVIAS 2008 (bombeo según actualización 2025)", sup)
 
 
+_MODO_TRANSITO = {"esal_declarado": "declarado", "tpd_con_n_y_r": "estimado desde el TPD con n y r",
+                  "tpd_y_factor_proyeccion": "estimado desde el TPD con factor de proyección"}
+
+
 def pavimento_con_contrato(resultado: dict, req) -> dict[str, ResultadoMotor]:
     tipo = str(resultado.get("tipo_pavimento", ""))
     rigido = "concreto" in tipo.lower() or "rigido" in _clave(tipo)
-    sup = [f"pavimento {tipo}", f"ESAL = {req.esals_millones:g} millones; CBR subrasante = {req.cbr_subrasante:g} %",
+    sup = [f"pavimento {tipo}", f"ESAL = {resultado['transito']['esals_millones']:.6g} millones ({_MODO_TRANSITO[resultado['transito']['modo']]}); CBR subrasante = {req.cbr_subrasante:g} %",
            ("confiabilidad por defecto según el tipo de vía" if req.confiabilidad is None else f"confiabilidad {req.confiabilidad:g} %") + f"; serviciabilidad final {req.serviciabilidad_final:g}"]
     adv = (["Pavimento rígido: la conversión SN/0,39 y los espesores mínimos por tránsito no están verificados contra "
             "el Manual de INVIAS (#106)."] if rigido else [])

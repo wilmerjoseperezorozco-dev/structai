@@ -143,3 +143,12 @@ def test_contrato_multicapa_rechaza_booleanos(cambio):
     campos = set(SolicitudMulticapa.model_fields)
     with pytest.raises(ValidationError):
         SolicitudMulticapa.model_validate({k: v for k, v in {**base, **cambio}.items() if k in campos})
+
+
+def test_factores_de_capacidad_rechazan_booleano_821():
+    """#821: True entraba como φ = 1° en la llamada directa."""
+    from src.portante import factores_capacidad
+    for b in (True, False):
+        with pytest.raises(ValueError):
+            factores_capacidad(b)
+    assert factores_capacidad(1)[1] > 1

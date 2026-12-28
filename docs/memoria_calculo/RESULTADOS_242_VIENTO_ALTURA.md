@@ -1,5 +1,7 @@
 # Resultados #242: viento B.6 (método general) en los edificios de zona baja que no son "edificios bajos"
 
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 - **Prerregistro:** [`PRERREGISTRO_242_VIENTO_ALTURA.md`](PRERREGISTRO_242_VIENTO_ALTURA.md), commit `6da0af1`, publicado en [#242](https://github.com/wilmerjoseperezorozco-dev/structai/issues/242#issuecomment-7148671299) antes de correr.
 - **Corrida:** `scripts/memorias_sinteticas/viento_242.py` sin cambios.
   - 816 diseños (272 edificios × 3 brazos), 0 errores, 161 s.

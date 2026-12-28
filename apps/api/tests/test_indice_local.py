@@ -1,4 +1,4 @@
-"""Índice RAG local (packages/construdata/indice_local.py) y su respaldo a la RPC de Supabase (2026-11-16).
+"""Índice RAG local (packages/structai/indice_local.py) y su respaldo a la RPC de Supabase (2026-11-16).
 
 Sin red ni Supabase. Los valores esperados de to_tsvector('spanish', ...) y de ts_rank salieron de Postgres 17
 (proyecto de producción, consulta de solo lectura sobre textos sintéticos), así que estas pruebas fijan la paridad del
@@ -7,6 +7,7 @@ La paridad sobre el corpus real se mide aparte con scripts/rag/verificar_paridad
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 from fractions import Fraction
@@ -17,7 +18,7 @@ import pytest
 
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
-sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "structai"))
 for k, v in {"SUPABASE_URL": "http://localhost:54321", "SUPABASE_SERVICE_KEY": "clave-de-prueba-local",
              "SUPABASE_JWT_SECRET": "secreto-de-prueba-local", "GROQ_API_KEY": "clave-de-prueba-local"}.items():
     os.environ.setdefault(k, v)
@@ -150,7 +151,7 @@ def test_ilike_como_postgres():
 
 @pytest.fixture()
 def indice_rrf(tmp_path):
-    """Ids que chocan entre tablas ('7' en nsr10 y en motor), como en producción: search_knowledge une por id en texto."""
+    """Ids que chocan entre tablas ('7' en nsr10 y en motor), como ocurre en producción entre ntc_chunks y motor_chunks."""
     filas = [
         _fila("nsr10", "7", "viga de concreto", [1.0, 0.0, 0.0], norma="NSR-10 C.21", norma_id="nid-1"),
         _fila("nsr10", "8", "columna de acero", [0.9, 0.1, 0.0], norma="NSR-10 F.2"),
@@ -166,18 +167,28 @@ def indice_rrf(tmp_path):
     return il.IndiceLocal.cargar(ruta)
 
 
-def test_rrf_full_join_por_id_texto(indice_rrf):
+def test_rrf_no_mezcla_ids_iguales_de_tablas_distintas(indice_rrf):
     r = indice_rrf.search_knowledge([1.0, 0.0, 0.0], "concreto", None, 10, 60)
-    # semántica: nsr10/7 (1), nsr10/8 (2), motor/7 (3), motor/9 (4); léxica ('concret'): nsr10/7 y motor/7 (empatan)
-    # nsr10/7 semántico se une con AMBOS '7' léxicos (FULL JOIN por texto): dos filas con 1/61 + 1/61 y 1/61 + 1/62
+    # semántica: nsr10/7 (1), nsr10/8 (2), motor/7 (3), motor/9 (4); léxica ('concret'): nsr10/7 y motor/7 (empatan; pesa el doble, #1535)
+    # #1377: cada '7' se une solo con el suyo; ninguno hereda el puntaje léxico del otro ni desaparece
     puntajes = sorted((round(x.score, 12) for x in r), reverse=True)
-    esperado = sorted([float(Fraction(1, 61) + Fraction(1, 61)), float(Fraction(1, 61) + Fraction(1, 62)),
-                       float(Fraction(1, 62)), float(Fraction(1, 63) + Fraction(1, 61)),
-                       float(Fraction(1, 63) + Fraction(1, 62)), float(Fraction(1, 64))], reverse=True)
+    lexicos = {x.norma: x.score for x in r if x.chunk_id == "7"}
+    assert set(lexicos) == {"NSR-10 C.21", "INV E-100"} and len(r) == 4
+    esperado = sorted([float(Fraction(1, 61) + Fraction(2, 61)), float(Fraction(1, 62)),
+                       float(Fraction(1, 63) + Fraction(2, 62)), float(Fraction(1, 64))], reverse=True)
     assert puntajes == [round(x, 12) for x in esperado]
     assert {x.chunk_id for x in r} == {"7", "8", "9"}
     # la metadata de vigencia sale de normas_registro (COALESCE(s.norma_id, l.norma_id))
     assert r[0].metadata == {"estado_vigencia": "vigente", "derogada_por": None, "alcance_derogacion": None}
+
+
+def test_la_fusion_no_descarta_un_fragmento_por_tener_el_id_de_otro():
+    import rag_multi_norma as rag
+    ntc = rag.ChunkResult("37", "NTC 121", "NTC121_10", "cemento", 0.4)
+    motor = rag.ChunkResult("37", "ACI 211.1", "Diseño de mezcla", "mezcla", 0.3)
+    repetido = rag.ChunkResult("37", "NTC 121", "NTC121_10", "cemento", 0.6)
+    r = rag._fusionar_candidatos([[ntc, motor], [repetido]])
+    assert [(c.norma, c.score) for c in r] == [("NTC 121", 0.6), ("ACI 211.1", 0.3)]
 
 
 def test_filtros_motor_y_norma(indice_rrf):
@@ -308,3 +319,141 @@ def test_estado_carga_el_indice_sin_consulta_previa(rag, tmp_path):
     rag.setattr(rmn, "RAG_INDICE_LOCAL_RUTA", ruta)
     assert rmn._indice["cargado"] is False
     assert rmn.estado_indice_local()["activo"] is True
+
+
+# ── #1061: --si-cambio detecta cambios in situ ─────────────────────────────────────────────────────────────────────
+def _cil():
+    sys.path.insert(0, str(API_DIR.parents[1] / "scripts" / "rag"))
+    import construir_indice_local as cil
+    return cil
+
+
+@pytest.fixture
+def falso(monkeypatch, tmp_path):
+    cil = _cil()
+    datos = {t: [] for t, *_ in cil.TABLAS.values()}
+    datos["nsr10_chunks"] = [
+        {"id": 1, "capitulo": "B", "seccion": "B.6", "texto": "velocidad del viento región 6", "embedding": "[" + ",".join(["0.1"] * 384) + "]", "norma_id": None},
+        {"id": 2, "capitulo": "F", "seccion": "F.4", "texto": "madera R0 tres", "embedding": "[" + ",".join(["0.2"] * 384) + "]", "norma_id": None},
+    ]
+    datos["normas_registro"] = [{"id": "nsr10", "nombre_completo": "NSR-10", "estado_vigencia": "vigente",
+                                 "derogada_por": None, "alcance_derogacion": None}]
+    monkeypatch.setattr(cil, "_cliente", lambda env: (None, "http://x"))
+    monkeypatch.setattr(cil, "huella", lambda cli, url: {t: {"filas": len(datos[t]), "ultimo": "2026-12-15"} for t, *_ in cil.TABLAS.values()})
+    # Huella de mentira que cambia con el contenido, como la de la base
+    monkeypatch.setattr(cil, "huella_bd", lambda cli, url: {t: {"md5": json.dumps(f)} for t, f in datos.items()})
+    monkeypatch.setattr(cil, "_leer", lambda cli, url, tabla, cols: [
+        {k: v for k, v in d.items() if k in cols.split(",")} for d in datos[tabla]])
+    return cil, datos, tmp_path / "indice_rag.npz"
+
+
+def test_si_cambio_sin_cambios_conserva_el_indice_y_su_sha(falso):
+    cil, datos, destino = falso
+    m1 = cil.construir(Path("x"), destino, si_cambio=True)
+    assert m1 is not None and m1["version_huella"] == cil.VERSION_HUELLA and len(m1["hash_datos"]) == 64
+    assert cil.construir(Path("x"), destino, si_cambio=True) is None
+    man = destino.with_suffix(".manifiesto.json")
+    assert json.loads(man.read_text(encoding="utf-8"))["sha256"] == m1["sha256"]
+
+
+@pytest.mark.parametrize("cambio", ["texto", "embedding", "seccion", "borrado_e_insercion", "norma"])
+def test_si_cambio_detecta_cambios_con_el_mismo_conteo(falso, cambio):
+    cil, datos, destino = falso
+    m1 = cil.construir(Path("x"), destino, si_cambio=True)
+    filas = datos["nsr10_chunks"]
+    if cambio == "texto":
+        filas[0]["texto"] = "velocidad del viento región 7"            # UPDATE in situ: mismo id, mismo conteo
+    elif cambio == "embedding":
+        filas[1]["embedding"] = "[" + ",".join(["0.3"] * 384) + "]"
+    elif cambio == "seccion":
+        filas[1]["seccion"] = "F.4.A"
+    elif cambio == "borrado_e_insercion":
+        filas[1] = {**filas[1], "id": 3}
+    else:
+        datos["normas_registro"][0]["estado_vigencia"] = "derogada"
+    m2 = cil.construir(Path("x"), destino, si_cambio=True)
+    assert m2 is not None and m2["hash_datos"] != m1["hash_datos"]
+
+
+def test_hash_no_depende_del_orden_de_lectura(falso):
+    cil, datos, destino = falso
+    m1 = cil.construir(Path("x"), destino, si_cambio=True)
+    datos["nsr10_chunks"].reverse()
+    assert cil.construir(Path("x"), destino, si_cambio=True) is None and m1 is not None
+
+
+def test_manifiesto_de_otra_version_no_se_da_por_al_dia(falso):
+    cil, datos, destino = falso
+    cil.construir(Path("x"), destino, si_cambio=True)
+    man = destino.with_suffix(".manifiesto.json")
+    m = json.loads(man.read_text(encoding="utf-8"))
+    m.pop("version_huella")
+    man.write_text(json.dumps(m), encoding="utf-8")
+    assert cil.construir(Path("x"), destino, si_cambio=True) is not None
+
+
+# ── Huella de la base: sin cambios no se descarga nada (cupo de transferencia de Supabase, 2026-12-23) ─────────────────
+def _prohibir_lectura(monkeypatch, cil):
+    def leer(*a):
+        raise AssertionError("descargó una tabla")
+    monkeypatch.setattr(cil, "_leer", leer)
+
+
+def test_misma_huella_no_descarga(falso, monkeypatch):
+    cil, _, destino = falso
+    m1 = cil.construir(Path("x"), destino, si_cambio=True)
+    _prohibir_lectura(monkeypatch, cil)
+    assert cil.construir(Path("x"), destino, si_cambio=True) is None
+    assert "huella_bd" in m1
+
+
+def test_otro_analizador_rehace_el_indice_sin_descargar(falso, monkeypatch):
+    cil, _, destino = falso
+    m1 = cil.construir(Path("x"), destino, si_cambio=True)
+    _prohibir_lectura(monkeypatch, cil)
+    monkeypatch.setattr(cil, "codigo", lambda: "otro")
+    m2 = cil.construir(Path("x"), destino, si_cambio=True)
+    assert m2["codigo"] == "otro" and m2["huella_bd"] == m1["huella_bd"] and m2["hash_datos"] == m1["hash_datos"]
+    assert il.IndiceLocal.cargar(destino).contenidos == ["velocidad del viento región 6", "madera R0 tres"]
+
+
+def test_archivo_alterado_no_se_reutiliza(falso):
+    cil, _, destino = falso
+    cil.construir(Path("x"), destino, si_cambio=True)
+    destino.write_bytes(destino.read_bytes() + b"x")
+    assert cil.construir(Path("x"), destino, si_cambio=True) is not None
+
+
+def test_indice_anterior_sin_huella_la_adopta(falso):
+    """El primer despliegue parte de un índice sin huella: descarga una vez, conserva el sha y queda listo."""
+    cil, _, destino = falso
+    m1 = cil.construir(Path("x"), destino, si_cambio=True)
+    man = destino.with_suffix(".manifiesto.json")
+    man.write_text(json.dumps({k: v for k, v in m1.items() if k != "huella_bd"}), encoding="utf-8")
+    assert cil.construir(Path("x"), destino, si_cambio=True) is None
+    m2 = json.loads(man.read_text(encoding="utf-8"))
+    assert m2["sha256"] == m1["sha256"] and m2["huella_bd"] == m1["huella_bd"]
+
+
+def test_sin_la_funcion_se_leen_las_tablas(falso, monkeypatch):
+    cil, datos, destino = falso
+    monkeypatch.setattr(cil, "huella_bd", lambda cli, url: None)
+    m1 = cil.construir(Path("x"), destino, si_cambio=True)
+    assert "huella_bd" not in m1 and cil.construir(Path("x"), destino, si_cambio=True) is None
+    datos["nsr10_chunks"][0]["texto"] = "otro"
+    assert cil.construir(Path("x"), destino, si_cambio=True) is not None
+
+
+def test_cambio_durante_la_lectura_no_guarda_huella(falso, monkeypatch):
+    cil, _, destino = falso
+    huellas = iter([{"a": 1}, {"a": 2}])
+    monkeypatch.setattr(cil, "huella_bd", lambda cli, url: next(huellas))
+    assert "huella_bd" not in cil.construir(Path("x"), destino, si_cambio=True)
+
+
+@pytest.mark.servicio
+def test_la_base_da_la_huella_de_todas_las_tablas() -> None:
+    cil = _cil()
+    cli, url = cil._cliente(API_DIR / ".env")
+    h = cil.huella_bd(cli, url)
+    assert h and h["motor_chunks"]["filas"] > 1000 and len({v["md5"] for v in h.values()}) == 6

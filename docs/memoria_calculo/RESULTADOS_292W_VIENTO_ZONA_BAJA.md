@@ -1,5 +1,7 @@
 # Resultados #292-W: el viento B.6 en el corpus F1 de zona baja
 
+> Corrido con la masa sísmica anterior al 2026-12-21. Qué cambió y cómo leer estas cifras: [VERSION_MASA_SISMICA.md](VERSION_MASA_SISMICA.md).
+
 - **Prerregistro:** [`PRERREGISTRO_292W_VIENTO_ZONA_BAJA.md`](PRERREGISTRO_292W_VIENTO_ZONA_BAJA.md), commit `1f2990d`, publicado en #292 antes de correr.
 - **Corrida:** `scripts/memorias_sinteticas/viento_292.py` sin cambios: 258 diseños, 0 errores, 27 s.
 - **Salida:** `data/memorias_sinteticas/f1_292w/`.

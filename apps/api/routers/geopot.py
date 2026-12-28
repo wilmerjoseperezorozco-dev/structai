@@ -126,13 +126,19 @@ def endpoint_proctor(request: Request, req: motor_geopot.ProctorRequest, user: A
 @router.post("/laboratorio/suelos/cbr", response_model=motor_geopot.CBRResponse, response_model_exclude_unset=True, summary="CBR de laboratorio (INV E-148) + espesor referencial de pavimento")
 @limiter.limit("30/minute")
 def endpoint_cbr(request: Request, req: motor_geopot.CBRRequest, user: AuthenticatedUser = Depends(get_current_user)):
-    return motor_geopot.analizar_cbr(req)
+    try:
+        return motor_geopot.analizar_cbr(req)
+    except ValueError as e:   # #791: repetición incompleta (una sola carga) u otra entrada no física
+        raise HTTPException(status_code=422, detail=str(e))
 
 
 @router.post("/laboratorio/suelos/granulometria", response_model=motor_geopot.GranulometriaResponse, summary="Granulometría por tamizado (INV E-123 / NTC 77)")
 @limiter.limit("30/minute")
 def endpoint_granulometria(request: Request, req: motor_geopot.GranulometriaRequest, user: AuthenticatedUser = Depends(get_current_user)):
-    return motor_geopot.analizar_granulometria(req)
+    try:
+        return motor_geopot.analizar_granulometria(req)
+    except ValueError as e:   # #790: curva no física (abertura <= 0, % fuera de [0, 100], % que baja, tamiz repetido)
+        raise HTTPException(status_code=422, detail=str(e))
 
 
 @router.post("/laboratorio/suelos/corte-directo", response_model=motor_geopot.ResultadoCorteDirecto, summary="Corte directo: envolvente de Mohr-Coulomb, c y φ de pico y residual (INV E-154)")
@@ -154,6 +160,17 @@ def endpoint_triaxial(request: Request, req: motor_geopot.SolicitudTriaxial, use
 @limiter.limit("30/minute")
 def endpoint_consolidacion(request: Request, req: motor_geopot.SolicitudConsolidacion, user: AuthenticatedUser = Depends(get_current_user)):
     return motor_geopot.consolidacion(req)
+
+
+# ── Movimiento de tierras ─────────────────────────────────────────────────────
+
+@router.post("/tierras/estados-volumetricos", response_model=motor_geopot.ResultadoEstadosVolumetricos, summary="Volumen en banco, suelto y compactado por masa seca, sin factores típicos (#1460)")
+@limiter.limit("30/minute")
+def endpoint_estados_volumetricos(request: Request, req: motor_geopot.SolicitudEstadosVolumetricos, user: AuthenticatedUser = Depends(get_current_user)):
+    try:
+        return motor_geopot.estados_volumetricos(req)
+    except ValueError as e:   # densidad por encima de la saturación completa
+        raise HTTPException(status_code=422, detail=str(e))
 
 
 # ── Laboratorio: agregados y mezcla ──────────────────────────────────────────

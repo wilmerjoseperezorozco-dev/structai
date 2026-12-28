@@ -32,9 +32,9 @@ const fraunces = localFont({
   display: "swap",
 });
 
-const TITULO = "StructAI — RVI + DVT, ingeniería verificable";
+const TITULO = "StructAI: calcula estructuras y consulta normas";
 const DESCRIPCION =
-  "Razonamiento Verificable de Ingeniería y Descubrimiento Verificable del Territorio: motores deterministas que muestran ecuación, unidades y supuestos, se abstienen fuera de su dominio y prueban sus hipótesis contra datos.";
+  "Diseña pórticos de concreto, verifica vigas y pregunta por la NSR-10. Cada cálculo muestra la ecuación, las unidades y la norma, y se abstiene fuera de lo que sabe resolver.";
 
 export const metadata: Metadata = {
   // metadataBase resuelve las URLs relativas de openGraph/twitter (og:image,

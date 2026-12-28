@@ -1,4 +1,4 @@
-// La calculadora en C++ (public/wasm/viga.wasm) da lo mismo que el motor Python de vigas en los 72 casos de
+// La calculadora en C++ (public/wasm/viga.wasm) da lo mismo que el motor Python de vigas en todos los casos de
 // wasm/paridad_viga.json, y el .wasm publicado se compiló desde la versión actual de wasm/viga.cpp. Corre con
 // `npm run test:wasm` y en el CI de la web. La otra mitad, que la tabla sigue saliendo del motor Python, la comprueba
 // packages/motor-concreto/tests/test_paridad_viga_wasm.py.
@@ -34,7 +34,7 @@ test("el .wasm publicado se compiló desde la versión actual de viga.cpp", () =
 
 test("el WebAssembly da lo mismo que el motor Python en toda la tabla", async () => {
   const calcular = await cargar();
-  assert.equal(tabla.casos.length, 72);
+  assert.ok(tabla.casos.length >= 77, `la tabla tiene ${tabla.casos.length} casos`);
   tabla.casos.forEach((caso, i) => {
     const r = calcular(caso.entrada);
     cerca(r[0], caso.wu, `caso ${i} wu`);

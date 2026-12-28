@@ -24,7 +24,7 @@ from shapely.strtree import STRtree
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
-sys.path.insert(0, str(AQUI.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(AQUI.parents[1] / "packages" / "structai"))
 import calcular_hand_caribe as ch  # noqa: E402
 import _datos_caribe as dc  # noqa: E402
 import divipola  # noqa: E402

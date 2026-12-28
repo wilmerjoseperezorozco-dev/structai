@@ -153,8 +153,39 @@ def test_viga_de_gran_altura_avisa_c_10_7_1():
     """C.10.7.1 (#505): con ℓn ≤ 4h no hay armado y el aviso nombra la viga de gran altura, no "aumente h"."""
     corta = {**VIGA, "demanda": {**VIGA["demanda"], "luz_libre_m": 2.0}}     # 4h = 2,0 m
     r = viga_contrato(SolicitudVigaConcreto(**corta))
-    assert not r.valor.factible and len(r.advertencias) == 1
-    assert "gran altura" in r.advertencias[0] and "C.10.7.1" in r.advertencias[0] and "aumente" not in r.advertencias[0]
+    assert not r.valor.factible and len(r.advertencias) == 2          # #1051: ambas razones se conservan
+    assert "gran altura" in r.advertencias[0] and "C.10.7.1" in r.advertencias[0]
+    assert "Ningún armado" in r.advertencias[1] and not any("aumente" in a for a in r.advertencias)
+    assert r.valor.alcance == "fuera_de_alcance_viga_gran_altura" and r.valor.diseno_aplicable is None
+
+
+def _viga_corta_liviana(luz_m):
+    return {**VIGA, "demanda": dict(luz_libre_m=luz_m, m_neg_apoyo_kn_m=40, m_pos_apoyo_kn_m=0, m_pos_vano_kn_m=30,
+                                    v_max_kn=40, v_gravedad_kn=40, w_gravedad_kn_m=20, v_centro_kn=20)}
+
+
+def test_viga_gran_altura_con_demanda_liviana_tampoco_da_armado_1051():
+    """#1051: con ℓn ≤ 4h, aun con demandas que una viga ordinaria resolvería, ningún armado pasa (la verificación
+    geométrica «No es viga de gran altura», C.10.7.1, los descarta) y el diseño no se declara aplicable."""
+    r = viga_contrato(SolicitudVigaConcreto(**_viga_corta_liviana(2.0)))   # ℓn = 4h exacto
+    assert r.valor.factible is False and r.valor.armados == []
+    assert r.valor.alcance == "fuera_de_alcance_viga_gran_altura"
+    assert r.valor.diseno_aplicable is None and r.en_borde_dominio
+    assert "gran altura" in r.advertencias[0]
+
+
+def test_viga_justo_sobre_4h_usa_metodo_ordinario_1051():
+    r = viga_contrato(SolicitudVigaConcreto(**_viga_corta_liviana(2.01)))
+    assert r.valor.alcance == "metodo_ordinario" and r.valor.diseno_aplicable is r.valor.factible is True
+    assert not any("gran altura" in a for a in r.advertencias)
+    assert any("C.10.7.1 b" in x for x in r.supuestos)                       # cargas concentradas: limitación declarada
+
+
+def test_viga_ordinaria_sin_armado_diseno_no_aplicable_es_false():
+    r = viga_contrato(SolicitudVigaConcreto(**{**VIGA, "b_mm": 200, "h_mm": 300}))
+    assert r.valor.alcance == "metodo_ordinario"
+    assert r.valor.factible is False and r.valor.diseno_aplicable is False
+    assert any("aumente b o h" in a for a in r.advertencias)
 
 
 def test_des_sin_nudo_se_rechaza():

@@ -26,7 +26,7 @@ from scipy.linalg import eigh
 
 from .portico3d import Diafragma, Portico3D
 from .sismo3d import (EXCENTRICIDAD_ACCIDENTAL, FACTOR_FISURADA, LIMITE_DERIVA, Q_INESTABLE, Q_PDELTA, Piso,
-                      _estado_p_delta, factor_p_delta)
+                      _estado_p_delta, exigir_pesos_coherentes, factor_p_delta)
 
 G = 9.8                      # m/s², A.5.0
 AMORTIGUAMIENTO = 0.05       # el espectro de A.2.6 es para 5 % del crítico
@@ -45,8 +45,14 @@ class Modos:
 
 
 def masas_piso(pisos: list[Piso]) -> list[tuple[float, float]]:
-    """(m, Jm) por piso: m = W/g; inercia rotacional de una planta rectangular uniforme m·(a² + b²)/12."""
-    return [(p.carga_vertical_kn / G, p.carga_vertical_kn / G * (p.dim_x_m**2 + p.dim_y_m**2) / 12.0) for p in pisos]
+    """(m, Jm) por piso: m = peso sísmico/g; inercia rotacional de una planta rectangular uniforme m·(a² + b²)/12.
+    Nunca toma carga_vertical_kn: esa es Pi, de P-Delta (#1234)."""
+    for p in pisos:
+        if p.peso_sismico_kn is None:
+            raise ValueError(f"Piso {p.diafragma}: falta peso_sismico_kn, el peso de la masa sísmica (NSR-10 A.5.2.2). No se "
+                             "toma de carga_vertical_kn, que es la muerta + viva de P-Delta (A.6.2-2)")
+        exigir_pesos_coherentes(p)
+    return [(p.peso_sismico_kn / G, p.peso_sismico_kn / G * (p.dim_x_m**2 + p.dim_y_m**2) / 12.0) for p in pisos]
 
 
 def modos(modelo: Portico3D, masas: list[tuple[float, float]]) -> Modos:
@@ -122,6 +128,25 @@ def _con_cm_corrido(modelo: Portico3D, pisos: list[Piso], dx: float, dy: float) 
     return Portico3D(modelo.nodos, modelo.elementos, modelo.apoyos, nuevos)
 
 
+def combinar_variantes_piso(P_i: float, h_m: float, casos: list[tuple[str, float, float, float]]) -> dict:
+    """#786: índice de estabilidad de un piso con varias variantes torsionales. `casos`: (nombre, Δcm, V, Δpunto) de la MISMA
+    respuesta. Qi = P·Δcm/(V·h) (A.6.2-2) se forma dentro de cada caso y gobierna el máximo; δpd = Δcm·Qi/(1−Qi) (A.6.2-3) se
+    suma al Δ del mismo caso antes de la envolvente (A.6.2-4). Nunca se divide el máximo Δcm de un caso por el máximo V de otro."""
+    filas = []
+    for nombre, cm, v, pt in casos:
+        q = P_i * cm / (v * h_m) if v > 0 else 0.0
+        pd = cm * q / (1.0 - q) if Q_PDELTA < q <= Q_INESTABLE else 0.0
+        filas.append({"caso": nombre, "Qi": float(q), "cm": float(cm), "v": float(v), "pt": float(pt), "pd": float(pd)})
+    gob = max(filas, key=lambda c: c["Qi"])
+    Q = gob["Qi"]
+    return {"deriva_cm_m": max(c["cm"] + c["pd"] for c in filas), "deriva_punto_m": max(c["pt"] + c["pd"] for c in filas),
+            "cortante_kn": max(c["v"] for c in filas), "Qi": Q, "deriva_p_delta_m": gob["pd"],
+            "caso_Qi": gob["caso"], "deriva_cm_caso_Qi_m": gob["cm"], "cortante_caso_Qi_kn": gob["v"],
+            "carga_vertical_acumulada_kn": float(P_i), "altura_entrepiso_m": float(h_m),
+            "factor_fuerzas_p_delta": factor_p_delta(Q),
+            "p_delta": "inestable" if Q > Q_INESTABLE else ("incluido" if Q > Q_PDELTA else "no")}
+
+
 def espectral(modelo: Portico3D, pisos: list[Piso], sa: Callable[[float], float], vs: tuple[float, float],
               regularidad: str, sistema: str, secciones_fisuradas: bool, torsion_accidental: bool = False) -> dict:
     """Análisis dinámico elástico espectral (A.5.4) con ajuste A.5.4.5 y derivas A.6."""
@@ -151,26 +176,25 @@ def espectral(modelo: Portico3D, pisos: list[Piso], sa: Callable[[float], float]
     for j, nombre in ((0, "x"), (1, "y")):
         vt = cqc(_respuestas(modelo, pisos, md0, sa, j, pares)["vbase"], md0.omega)
         factor = max(1.0, AJUSTE[regularidad] * vs[j] / vt) if vt > 0 else 1.0
-        peor_punto = np.zeros(n)
-        peor_cm = np.zeros(n)
-        cort = np.zeros(n)
-        for _, mod in variantes:
+        # #786: Qi = P·Δcm/(V·h) se forma DENTRO de cada variante torsional (mismo Δcm y mismo V); luego se toma el máximo
+        # de Qi con el caso que gobierna. Antes se dividía el máximo Δcm de una variante por el máximo V de otra.
+        por_variante = []
+        for nom_v, mod in variantes:
             md = md0 if mod is modelo else modos(mod, masas)
             r = _respuestas(mod, pisos, md, sa, j, _ejes(mod, pisos))
             cm = factor * cqc(r["deriva_cm"], md.omega)
-            cort = np.maximum(cort, factor * cqc(r["cortante"], md.omega))
+            v = factor * cqc(r["cortante"], md.omega)
             pt = np.array([factor * np.max(np.hypot(*cqc(r["puntos"][i], md.omega).T)) for i in range(n)])
-            peor_cm, peor_punto = np.maximum(peor_cm, cm), np.maximum(peor_punto, pt)
+            por_variante.append((nom_v, cm, v, pt))
         filas = []
         for i, p in enumerate(pisos):
-            Q = P[i] * peor_cm[i] / (cort[i] * p.altura_entrepiso_m) if cort[i] > 0 else 0.0
-            pd = peor_cm[i] * Q / (1.0 - Q) if Q_PDELTA < Q <= Q_INESTABLE else 0.0      # #747: A.6.2-3 y A.6.2-4
-            filas.append({"piso": p.diafragma, "deriva_cm_m": float(peor_cm[i] + pd), "deriva_punto_m": float(peor_punto[i] + pd),
-                          "uso_limite_cm": float(fis * (peor_cm[i] + pd) / p.altura_entrepiso_m / limite),
-                          "uso_limite_punto": float(fis * (peor_punto[i] + pd) / p.altura_entrepiso_m / limite),
-                          "cortante_kn": float(cort[i]), "Qi": float(Q), "deriva_p_delta_m": float(pd),
-                          "factor_fuerzas_p_delta": factor_p_delta(Q),
-                          "p_delta": "inestable" if Q > Q_INESTABLE else ("incluido" if Q > Q_PDELTA else "no")})
+            fila = combinar_variantes_piso(float(P[i]), p.altura_entrepiso_m,
+                                           [(nom_v, cm[i], v[i], pt[i]) for nom_v, cm, v, pt in por_variante])
+            h = p.altura_entrepiso_m
+            fila.update({"piso": p.diafragma,
+                         "uso_limite_cm": float(fis * fila["deriva_cm_m"] / h / limite),
+                         "uso_limite_punto": float(fis * fila["deriva_punto_m"] / h / limite)})
+            filas.append(fila)
         out_dir[nombre] = {"Vt_sin_ajuste_kn": float(vt), "Vs_kn": float(vs[j]), "razon_Vt_Vs": float(vt / vs[j]),
                            "factor_ajuste": float(factor), "pisos": filas}
     return {"periodos_s": md0.periodos.tolist(),

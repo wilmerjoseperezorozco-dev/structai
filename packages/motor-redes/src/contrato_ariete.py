@@ -18,7 +18,7 @@ _BANDA_CRITICA = (0.8, 1.25)   # Tc cerca de 2L/a: la transición cierre rápido
 
 
 class SolicitudAriete(BaseModel):
-    model_config = ConfigDict(strict=True)
+    model_config = ConfigDict(allow_inf_nan=False, strict=True, extra="forbid")
 
     longitud_m: float = Field(..., ge=1e-2, le=200000, allow_inf_nan=False)
     diametro_m: float = Field(..., ge=1e-3, le=5, allow_inf_nan=False)
@@ -63,8 +63,11 @@ def ariete_contrato(s: SolicitudAriete) -> ResultadoMotor:
     borde, notas = False, []
     if r["cavitacion"]:
         borde = True
-        notas.append(f"Cavitación: la carga mínima ({min(r['envolvente']['h_min_m']):.1f} m) baja de la carga de "
-                     f"vapor ({r['h_vapor_m']:.1f} m): el modelo no simula separación de columna y los resultados posteriores no son válidos.")
+        pc = r["primera_cavitacion"]
+        notas.append(f"Cavitación: la carga llega a la de vapor ({r['h_vapor_m']:.1f} m) en t = {pc['t_s']:.3f} s, a "
+                     f"x = {pc['x_m']:.0f} m del embalse. El modelo no simula separación de columna: la simulación se detiene "
+                     "ahí, la envolvente y las series valen solo hasta ese instante y el pico reportado es una COTA INFERIOR "
+                     "(el colapso de la cavidad puede producir una sobrepresión mayor; #968).")
     if _BANDA_CRITICA[0] * r["tiempo_critico_s"] <= s.t_cierre_s <= _BANDA_CRITICA[1] * r["tiempo_critico_s"]:
         borde = True
         notas.append("El tiempo de cierre está cerca del tiempo crítico 2L/a: el pico depende mucho de la ley de cierre real.")
@@ -100,6 +103,9 @@ def ariete_contrato(s: SolicitudAriete) -> ResultadoMotor:
         "Es una verificación de análisis, no una norma: el diseño de protección contra transitorios requiere criterio profesional y las "
         "presiones de trabajo y de prueba de la tubería.",
     ] + notas
+    if "altitud_m" not in s.model_fields_set:
+        supuestos.append("Altitud no indicada: se asumió nivel del mar (0 m). En altura la presión atmosférica es menor y la "
+                         "cavitación empieza antes; indique altitud_m del sitio (#1085).")
     if s.celeridad_ms is None:
         supuestos.append(f"Celeridad calculada con Korteweg (anclaje «{s.anclaje}», ν = {s.poisson:g}): {a:.0f} m/s.")
     return ResultadoMotor(

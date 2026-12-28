@@ -12,17 +12,20 @@ import clsx from "clsx";
 const API = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 const RUTA = "/v1/concreto/viga";
 
-type Lenguaje = { id: string; nombre: string; codigo: string };
+type Caso = "cumple" | "abstiene";
 
-const LENGUAJES: Lenguaje[] = [
-  {
-    id: "py",
-    nombre: "Python",
-    codigo: `import os, requests
+// Un solo programa para los dos casos; solo cambian el nivel de disipación y f'c. Así lo que se copia es exactamente lo
+// que produce la respuesta mostrada (auditoría de Codex sobre F0). El 422 se comprobó con el mismo cuerpo en la API.
+const CASOS: Record<Caso, { etiqueta: string; nivel: string; fc: string }> = {
+  cumple: { etiqueta: "DMI, f'c 21 MPa", nivel: "DMI", fc: "21" },
+  abstiene: { etiqueta: "DMO, f'c 17,5 MPa", nivel: "DMO", fc: "17.5" },
+};
+
+const codigo = (c: Caso) => `import os, requests
 
 viga = {
-    "b_mm": 300, "h_mm": 500, "nivel": "DMI", "recubrimiento_mm": 40,
-    "materiales": {"fc_mpa": 21, "fy_mpa": 420, "fyt_mpa": 420},
+    "b_mm": 300, "h_mm": 500, "nivel": "${CASOS[c].nivel}", "recubrimiento_mm": 40,
+    "materiales": {"fc_mpa": ${CASOS[c].fc}, "fy_mpa": 420, "fyt_mpa": 420},
     "demanda": {"luz_libre_m": 5.6, "m_neg_apoyo_kn_m": 120,
                 "m_pos_apoyo_kn_m": 0, "m_pos_vano_kn_m": 90,
                 "v_max_kn": 110, "v_gravedad_kn": 110,
@@ -30,12 +33,13 @@ viga = {
 }
 r = requests.post("${API}${RUTA}", json=viga,
                   headers={"Authorization": f"Bearer {os.environ['STRUCTAI_TOKEN']}"})
-for v in r.json()["valor"]["armados"][0]["verificaciones"]:
-    print("✓" if v["cumple"] else "✗", v["nombre"], v["norma"])`,
-  },
-];
+if r.status_code == 422:  # el motor se abstiene y dice por qué
+    print(r.json()["detail"][0]["msg"])
+else:
+    for v in r.json()["valor"]["armados"][0]["verificaciones"]:
+        print("✓" if v["cumple"] else "✗", v["nombre"], v["norma"])`;
 
-// Respuesta real del motor para este ejemplo (primer armado: 4 barras n.º 5 arriba, 3 abajo, estribos n.º 3).
+// Extracto de la respuesta real del motor (commit 677ff83) para el caso DMI: primer armado, 4 de sus verificaciones.
 const RESPUESTA = [
   { nombre: "Flexión superior φMn ≥ Mu", demanda: "120", capacidad: "123,5", unidad: "kN·m", norma: "C.10.2" },
   { nombre: "Flexión inferior φMn ≥ Mu", demanda: "90", capacidad: "94,4", unidad: "kN·m", norma: "C.10.2" },
@@ -73,12 +77,13 @@ function Resaltado({ codigo }: { codigo: string }) {
 }
 
 export function CodigoApi() {
-  const [caso, setCaso] = useState<"cumple" | "abstiene">("cumple");
+  const [caso, setCaso] = useState<Caso>("cumple");
   const [copiado, setCopiado] = useState(false);
-  const actual = LENGUAJES[0];
+  const fuente = codigo(caso);
+  const ids = ["cumple", "abstiene"] as const;
 
   const copiar = () => {
-    navigator.clipboard?.writeText(actual.codigo).then(() => {
+    navigator.clipboard?.writeText(fuente).then(() => {
       setCopiado(true);
       setTimeout(() => setCopiado(false), 1600);
     });
@@ -86,9 +91,38 @@ export function CodigoApi() {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[#1E3A66] bg-[#0B1A30] text-[#DCE6F5] shadow-[0_30px_60px_-30px_rgba(19,41,75,0.55)]">
-      {/* Pestañas de lenguaje */}
-      <div className="flex items-center justify-between gap-2 border-b border-[#1E3A66] px-2">
-        <p className="px-2 py-2.5 text-xs font-medium text-white">Python</p>
+      {/* Encabezado y selector del caso: cambia a la vez el cuerpo, el código que se copia y la respuesta */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E3A66] px-2 py-1.5">
+        <p className="px-2 text-xs font-medium text-white">
+          Python <span className="font-normal text-[#8FA3C2]">· diseño de viga de pórtico</span>
+        </p>
+        <div role="tablist" aria-label="Caso del ejemplo" className="flex rounded-md bg-[#081325] p-0.5 text-[11px]"
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+            e.preventDefault();
+            const otro = caso === "cumple" ? "abstiene" : "cumple";
+            setCaso(otro);
+            document.getElementById(`pestana-${otro}`)?.focus();
+          }}>
+          {ids.map((id) => (
+            <button
+              key={id}
+              id={`pestana-${id}`}
+              role="tab"
+              type="button"
+              aria-selected={caso === id}
+              aria-controls="panel-caso"
+              tabIndex={caso === id ? 0 : -1}
+              onClick={() => setCaso(id)}
+              className={clsx(
+                "rounded px-2 py-0.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F5B97F]",
+                caso === id ? "bg-[#1E3A66] text-white" : "text-[#8FA3C2] hover:text-white"
+              )}
+            >
+              {CASOS[id].etiqueta}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           onClick={copiar}
@@ -99,40 +133,19 @@ export function CodigoApi() {
         </button>
       </div>
 
+      <div id="panel-caso" role="tabpanel" aria-labelledby={`pestana-${caso}`}>
       {/* Código */}
       <pre className="max-h-[19rem] overflow-auto px-4 py-3 font-mono text-[11.5px] leading-[1.6]">
         <code>
-          <Resaltado codigo={actual.codigo} />
+          <Resaltado codigo={fuente} />
         </code>
       </pre>
 
       {/* Respuesta real del motor */}
       <div className="border-t border-[#1E3A66] bg-[#081325] px-4 py-3">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <p className="text-[11px] font-medium text-[#8FA3C2]">Respuesta del motor</p>
-          <div role="tablist" aria-label="Caso de la respuesta" className="flex rounded-md bg-[#0B1A30] p-0.5 text-[11px]">
-            {(
-              [
-                ["cumple", "f'c 21 MPa"],
-                ["abstiene", "f'c 17,5 MPa en DMO"],
-              ] as const
-            ).map(([id, etiqueta]) => (
-              <button
-                key={id}
-                role="tab"
-                type="button"
-                aria-selected={caso === id}
-                onClick={() => setCaso(id)}
-                className={clsx(
-                  "rounded px-2 py-0.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F5B97F]",
-                  caso === id ? "bg-[#1E3A66] text-white" : "text-[#8FA3C2] hover:text-white"
-                )}
-              >
-                {etiqueta}
-              </button>
-            ))}
-          </div>
-        </div>
+        <p className="mb-2 text-[11px] font-medium text-[#8FA3C2]">
+          {caso === "cumple" ? "Respuesta del motor (extracto)" : "Respuesta del motor: HTTP 422"}
+        </p>
 
         {caso === "cumple" ? (
           <ul className="space-y-1 font-mono text-[11px]">
@@ -155,6 +168,7 @@ export function CodigoApi() {
             </p>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

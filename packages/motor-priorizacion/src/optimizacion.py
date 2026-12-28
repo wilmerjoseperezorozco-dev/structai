@@ -137,6 +137,9 @@ def _factible(m: _Modelo, v: np.ndarray) -> bool:
     lb, ub = np.asarray(m.lb, float), np.asarray(m.ub, float)
     tol_l = 1e-6 * np.maximum(1.0, np.abs(np.where(np.isfinite(lb), lb, 0.0)))
     tol_u = 1e-6 * np.maximum(1.0, np.abs(np.where(np.isfinite(ub), ub, 0.0)))
+    # #749: la fila 0 es el presupuesto en pesos; con la tolerancia relativa se admitían hasta 100 millones de más en 1e14 COP.
+    # Solo se tolera el redondeo de la suma en coma flotante.
+    tol_u[0] = max(0.01, 1e-12 * abs(ub[0]))
     return bool(np.all(ax >= lb - tol_l) and np.all(ax <= ub + tol_u))
 
 
@@ -150,8 +153,10 @@ def _heuristica(m: _Modelo, grupos: list[GrupoVivienda], presupuesto: float):
     n = len(m.tipo)
     lp = milp(-m.beneficio, integrality=np.zeros(n), bounds=Bounds(np.zeros(n), m.cota),
               constraints=LinearConstraint(m.A, m.lb, m.ub))
-    if lp.status != 0 or lp.x is None:
+    if lp.status == 2:                                           # demostrado: ni la relajación lineal tiene solución
         return None, None
+    if lp.status != 0 or lp.x is None:                           # #733: fallo del optimizador, que no demuestra inviabilidad
+        return None, float(m.beneficio @ m.cota)                 # cota superior trivial: todo intervenido
     v = np.floor(lp.x + 1e-9)
     obra: dict[int, int] = {}  # grupo → rama de la obra elegida (sin entrada = sin obra)
 
@@ -198,7 +203,7 @@ def resolver(grupos: list[GrupoVivienda], presupuesto: float, reduccion_minima_p
         r = milp(-m.beneficio, integrality=np.ones(n), bounds=Bounds(np.zeros(n), m.cota),
                  constraints=LinearConstraint(m.A, m.lb, m.ub),
                  options={"mip_rel_gap": 0.0, "presolve": True, "time_limit": LIMITE_SEGUNDOS})
-        if r.status == 0:
+        if r.status == 0 and _factible(m, np.rint(r.x)):
             v, exacta = np.rint(r.x), True
         elif r.status == 2:  # el optimizador demostró que no hay solución
             infactible = True
@@ -266,14 +271,35 @@ def _conteos(s: Solucion) -> dict[tuple[str, str], int]:
     return {(a.grupo, a.opcion): a.viviendas for a in s.asignaciones}
 
 
-def coincidencia(a: Solucion, b: Solucion) -> float:
-    """Fracción de viviendas intervenidas en `a` que reciben la misma opción en `b` (1 = asignación idéntica)."""
-    ca, cb = _conteos(a), _conteos(b)
-    total = sum(ca.values())
-    if total == 0:
-        return 1.0 if not cb else 0.0
-    # Una pareja (grupo, opción) que no aparece en `b` no tiene viviendas allí: no suma coincidencia.
-    return sum(min(v, cb[k]) for k, v in ca.items() if k in cb) / total
+_SIN = ("", "")                                             # (obra, opción): la vivienda no recibe nada
+
+
+def _estados(grupos: list[GrupoVivienda], s: Solucion) -> dict[str, dict[tuple[str, str], int]]:
+    """grupo → {(obra del grupo, opción por vivienda): viviendas}. Cada vivienda cuenta una sola vez (#701)."""
+    obra = {x.grupo: x.opcion for x in s.asignaciones if x.tipo == "grupo"}
+    salida = {}
+    for g in grupos:
+        k = obra[g.id] if g.id in obra else ""
+        e = {(k, x.opcion): x.viviendas for x in s.asignaciones if x.grupo == g.id and x.tipo != "grupo" and x.viviendas > 0}
+        resto = g.viviendas - sum(e.values())
+        if resto > 0:
+            e[(k, "")] = resto
+        salida[g.id] = e
+    return salida
+
+
+def coincidencia(grupos: list[GrupoVivienda], a: Solucion, b: Solucion) -> float:
+    """De las viviendas que `a` o `b` intervienen, fracción que recibe lo mismo en las dos (#701): 1 = asignación idéntica,
+    0 = ninguna coincide. Es simétrica. «Lo mismo» es la pareja (obra del grupo, opción por vivienda). Las viviendas que
+    ninguna de las dos interviene no cuentan: en una cartera grande con poco presupuesto taparían un cambio total."""
+    ea, eb = _estados(grupos, a), _estados(grupos, b)
+    iguales = total = 0
+    for g in grupos:
+        comunes = {k: min(ea[g.id][k], eb[g.id][k]) for k in ea[g.id].keys() & eb[g.id].keys()}
+        ninguna = comunes.pop(_SIN) if _SIN in comunes else 0
+        iguales += sum(comunes.values())
+        total += g.viviendas - ninguna
+    return iguales / total if total else 1.0
 
 
 def sensibilidad(grupos: list[GrupoVivienda], presupuesto: float, reduccion_minima_por_zona: float, base: Solucion,
@@ -287,7 +313,7 @@ def sensibilidad(grupos: list[GrupoVivienda], presupuesto: float, reduccion_mini
         try:
             s = resolver(grupos, presupuesto, reduccion_minima_por_zona, fe, fc, exacto=exacto)
             salida[nombre] = {"descripcion": ESCENARIOS_SENSIBILIDAD[nombre], "factible": True,
-                              "riesgo_reducido": s.riesgo_reducido_total, "coincidencia_asignacion": coincidencia(base, s)}
+                              "riesgo_reducido": s.riesgo_reducido_total, "coincidencia_asignacion": coincidencia(grupos, base, s)}
         except SinSolucion:
             salida[nombre] = {"descripcion": ESCENARIOS_SENSIBILIDAD[nombre], "factible": False,
                               "riesgo_reducido": None, "coincidencia_asignacion": None}

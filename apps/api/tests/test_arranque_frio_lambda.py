@@ -23,7 +23,7 @@ from httpx import ASGITransport, AsyncClient
 os.environ.setdefault("SUPABASE_JWT_SECRET", "test-secret-solo-para-pytest-no-es-real")
 API_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(API_DIR))
-sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "structai"))
 
 import main as main_module  # noqa: E402
 import rag_multi_norma as rag  # noqa: E402

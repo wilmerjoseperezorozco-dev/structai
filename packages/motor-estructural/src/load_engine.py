@@ -146,6 +146,17 @@ def _sa(T: float, esp: dict, xi_pct: float = 5.0, metodo_amortiguamiento: str = 
     return factor * esp["SD1"] * esp["TL"] / T**2
 
 
+METODOS_AMORTIGUAMIENTO = ("eurocodigo", "asce_fema")
+
+
+def _validar_amortiguamiento(xi_pct: float, metodo: str) -> None:
+    """#794: ξ = −5 dividía por cero y un método mal escrito aplicaba el del Eurocódigo sin decirlo."""
+    if isinstance(xi_pct, bool) or not isinstance(xi_pct, (int, float)) or not 0 < xi_pct <= 100:
+        raise ValueError(f"xi_pct = {xi_pct!r}: el amortiguamiento debe estar en (0, 100] % del crítico")
+    if metodo not in METODOS_AMORTIGUAMIENTO:
+        raise ValueError(f"metodo_amortiguamiento {metodo!r} no reconocido: use {' o '.join(METODOS_AMORTIGUAMIENTO)}")
+
+
 def _periodo(p: dict, h_mm: float) -> float:
     return p["Ct"] * ((h_mm / 1000.0) ** p["alpha"])
 
@@ -170,6 +181,15 @@ def _validar_cargas(cargas: dict) -> None:
         raise ValueError(f"'numero_pisos' debe ser un entero ≥ 1 ({cargas['numero_pisos']!r}).")
 
 
+def exponente_k_a432(T: float) -> float:
+    """NSR-10 A.4.3.2: exponente de la distribución vertical de la fuerza sísmica según el período T (s)."""
+    if not math.isfinite(T) or T <= 0:
+        raise ValueError("El período T debe ser finito y positivo")
+    if T <= 0.5:
+        return 1.0
+    return 0.75 + 0.5 * T if T <= 2.5 else 2.0
+
+
 def calcular_demanda_cortante_nudo(
     cargas: dict,
     zona: dict,
@@ -190,6 +210,7 @@ def calcular_demanda_cortante_nudo(
     Ver docstring de _sa().
     """
     _validar_cargas(cargas)
+    _validar_amortiguamiento(xi_pct, metodo_amortiguamiento)
     At    = cargas["tributaria_viga"]
     CM    = (cargas["peso_propio_losa"] + cargas["carga_muerta_adicional"]) * At * 1000
     CV    = cargas["carga_viva_piso"] * At * 1000
@@ -201,11 +222,14 @@ def calcular_demanda_cortante_nudo(
     Sa    = _sa(T, esp, xi_pct, metodo_amortiguamiento)
     Vs    = (Sa / zona["R"]) * W
 
-    # Distribución vertical k=1 (T<0.5s — típico Atlántico)
+    # Distribución vertical A.4.3.2 (Ec. A.4.3-2/-3) con k según T (#746): k = 1 (T ≤ 0,5 s), 0,75 + 0,5·T (hasta 2,5 s),
+    # 2 (T > 2,5 s). Pisos de igual masa y altura (aproximación). ΣFx = Vs para cualquier k: el cortante del nudo que se
+    # devuelve es el basal, el máximo de los cortantes de piso, así que k no cambia Vu; sí cambia el reparto reportado.
+    k       = exponente_k_a432(T)
     alturas = [(i + 1) * (altura_piso_mm / 1000.0) for i in range(n)]
     pesos   = [W / n] * n
-    den     = sum(w * h for w, h in zip(pesos, alturas))
-    fuerzas = [Vs * w * h / den for w, h in zip(pesos, alturas)]
+    den     = sum(w * h ** k for w, h in zip(pesos, alturas))
+    fuerzas = [Vs * w * h ** k / den for w, h in zip(pesos, alturas)]
     Ve      = sum(fuerzas)
 
     # B.2.4.2 (pág. 225): B.2.4-1 (1,4D), B.2.4-2 (1,2D + 1,6L) y B.2.4-5 (1,2D + 1,0E + 1,0L). L2c-05 (#559): faltaba 1,4D.
@@ -228,6 +252,8 @@ def calcular_demanda_cortante_nudo(
         "eta_amortiguamiento":   _eta_amortiguamiento(xi_pct),
         "factor_B_amortiguamiento": _factor_B_amortiguamiento(xi_pct),
         "Vs_basal_N":    Vs,
+        "k_distribucion": k,
+        "fuerzas_piso_N": fuerzas,
         "Ve_nudo_N":     Ve,
         "Vu_14D_N":      Vu_14D,
         "Vu_gravedad_N": Vu_grav,
