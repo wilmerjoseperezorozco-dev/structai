@@ -30,11 +30,14 @@ import igac_client
 import ideam_client
 import ideam_deforestacion_client
 import microzonificacion_local
+import actualizacion_precios
 import precio_vigencia
+import relevancia_precios
 import vigencia_evidencia
 import noticias_colombia
 import pais_zonificacion
 import plugins_chat
+import politica_llm
 import alcance_territorial
 import articulos_fijos
 import complementos_nsr10
@@ -140,8 +143,9 @@ groq_client = OpenAI(
 # ocasional como respaldo, no como motor principal.
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 _openai_api_key = os.getenv("OPENAI_API_KEY")
+OPENAI_TIMEOUT_SEGUNDOS = 20.0
 openai_client = (
-    OpenAI(api_key=_openai_api_key, timeout=20.0, max_retries=0)
+    OpenAI(api_key=_openai_api_key, timeout=OPENAI_TIMEOUT_SEGUNDOS, max_retries=0)
     if _openai_api_key else None
 )
 AVISO_SIN_RESPALDO = ("OPENAI_API_KEY no configurada: la cadena es Groq -> OpenAI y falta el respaldo. Si Groq falla, el chat responde que la IA no está disponible.")
@@ -180,6 +184,18 @@ def _con_aviso_si_recortada(contenido: str, finish_reason: Optional[str]) -> str
     return contenido
 
 
+def _llamar_groq(messages: list, max_tokens: int, timeout: float) -> Optional[str]:
+    response = groq_client.chat.completions.create(
+        model=GROQ_MODEL, messages=messages, temperature=0.1,
+        max_tokens=max_tokens, extra_body={"reasoning_effort": "low"}, timeout=timeout,
+    )
+    if response.usage is not None:
+        _registrar_uso_groq(response.usage.total_tokens)
+        politica_llm.registrar_uso("groq", response.usage.prompt_tokens or 0, response.usage.completion_tokens or 0)
+    contenido = response.choices[0].message.content
+    return _con_aviso_si_recortada(contenido, response.choices[0].finish_reason) if contenido else contenido
+
+
 def _llamar_llm_con_respaldo(messages: list, max_tokens_groq: int = 700) -> str:
     """Intenta Groq, luego OpenAI, en ese orden -- el respaldo solo se
     prueba si Groq falló por capacidad/red/tamaño (nunca por un bug propio
@@ -189,35 +205,51 @@ def _llamar_llm_con_respaldo(messages: list, max_tokens_groq: int = 700) -> str:
     sitios. Lanza RespuestaIAIndisponibleError solo si ambos fallan o
     OpenAI no está configurado.
 
+    #255: ante 429, red/timeout o 5xx, Groq se reintenta con espera exponencial y jitter
+    (politica_llm), salvo que pida esperar demasiado (cuota diaria agotada). Toda la solicitud
+    tiene un plazo total: cada llamada recibe como timeout lo que queda, sin pasar de su propio
+    límite. El 413 no se reintenta: el mismo contexto volvería a ser demasiado grande.
+
     Si LLM_FORZAR_OPENAI está activo (solo CI, ver issue #53), Groq ni
     siquiera se llama -- va directo a OpenAI, para no gastar la cuota
     compartida con producción."""
+    plazo = politica_llm.Plazo()
     if not LLM_FORZAR_OPENAI:
-        try:
-            response = groq_client.chat.completions.create(
-                model=GROQ_MODEL, messages=messages, temperature=0.1,
-                max_tokens=max_tokens_groq, extra_body={"reasoning_effort": "low"},
-            )
-            if response.usage is not None:
-                _registrar_uso_groq(response.usage.total_tokens)
-            contenido = response.choices[0].message.content
-            if contenido:
-                return _con_aviso_si_recortada(contenido, response.choices[0].finish_reason)
-            log.warning("Groq devolvió respuesta vacía, intentando respaldo OpenAI.")
-        except (RateLimitError, APIConnectionError, InternalServerError) as e:
-            log.warning(f"Groq no disponible ({type(e).__name__}), intentando respaldo OpenAI: {e}")
-        except APIStatusError as e:
-            if e.status_code != 413:
-                raise
-            log.warning(f"Groq rechazó la petición por tamaño de contexto (413), intentando respaldo OpenAI: {e}")
+        intento = 0
+        while True:
+            timeout = plazo.timeout_para(GROQ_TIMEOUT_SEGUNDOS)
+            if timeout is None:
+                log.warning("Sin plazo para otro intento de Groq, intentando respaldo OpenAI.")
+                break
+            try:
+                contenido = _llamar_groq(messages, max_tokens_groq, timeout)
+                if contenido:
+                    return contenido
+                log.warning("Groq devolvió respuesta vacía, intentando respaldo OpenAI.")
+                break
+            except (RateLimitError, APIConnectionError, InternalServerError) as e:
+                espera = politica_llm.espera_antes_de_reintentar(intento, e, plazo, hay_respaldo=openai_client is not None)
+                if espera is None:
+                    log.warning(f"Groq no disponible ({type(e).__name__}) tras {intento + 1} intento(s), intentando respaldo OpenAI: {e}")
+                    break
+                log.info(f"Groq no disponible ({type(e).__name__}), reintento {intento + 1} en {espera:.2f} s.")
+                politica_llm.dormir(espera)
+                intento += 1
+            except APIStatusError as e:
+                if e.status_code != 413:
+                    raise
+                log.warning(f"Groq rechazó la petición por tamaño de contexto (413), intentando respaldo OpenAI: {e}")
+                break
 
-    if openai_client is not None:
+    timeout = plazo.timeout_para(OPENAI_TIMEOUT_SEGUNDOS)
+    if openai_client is not None and timeout is not None:
         try:
             response = openai_client.chat.completions.create(
-                model=OPENAI_MODEL, messages=messages, temperature=0.1, max_tokens=max_tokens_groq,
+                model=OPENAI_MODEL, messages=messages, temperature=0.1, max_tokens=max_tokens_groq, timeout=timeout,
             )
             if response.usage is not None:
                 _registrar_uso_openai(response.usage.prompt_tokens, response.usage.completion_tokens)
+                politica_llm.registrar_uso("openai", response.usage.prompt_tokens, response.usage.completion_tokens)
             contenido = response.choices[0].message.content
             if contenido:
                 log.info(f"Respuesta generada con respaldo OpenAI ({OPENAI_MODEL}) porque Groq no estaba disponible.")
@@ -1367,6 +1399,10 @@ def _fuente_display(tipo_fuente: str) -> str:
     return FUENTE_DISPLAY.get(tipo_fuente, "Base de precios StructAI")
 
 
+def _mayuscula_inicial(s: str) -> str:
+    return s[:1].upper() + s[1:]
+
+
 @dataclass
 class PrecioResult:
     tipo: str          # 'actividad' | 'insumo' | 'proveedor'
@@ -1392,6 +1428,13 @@ class PrecioResult:
     @property
     def fuente_display(self) -> str:
         return _fuente_display(self.tipo_fuente)
+
+    @property
+    def fecha_y_estimado(self) -> str:
+        """Año del precio y, si es de 2018, su estimación a hoy. La base conserva el valor original (#528)."""
+        etiqueta = precio_vigencia.etiqueta_fecha(self.tipo_fuente, self.fecha_captura)
+        e = actualizacion_precios.estimar(self.nombre, self.unidad, self.precio, self.tipo_fuente, self.tipo)
+        return f"{etiqueta}; {actualizacion_precios.texto(e)}" if e else etiqueta
 
 
 # Sinónimos regionales de construcción para AMPLIAR la búsqueda SQL de
@@ -1425,6 +1468,7 @@ SINONIMOS_CONSTRUCCION: list[list[str]] = [
     ["puntilla", "clavo"],
     ["interventor", "supervisor técnico", "fiscalizador"],
     ["maestro de obra", "capataz"],
+    ["A.C.P.M.", "ACPM", "diésel"],
 ]
 
 
@@ -1465,33 +1509,6 @@ def _expandir_sinonimos_precios(query: str) -> str:
     return query + " " + " ".join(dict.fromkeys(extra))
 
 
-def _nombre_coincide_con_sinonimo(nombre: str, terminos: list[str]) -> bool:
-    """True si `nombre` (una fila candidata de buscar_precios_apu) coincide
-    con alguno de los `terminos` de SINONIMOS_CONSTRUCCION ya detectados en
-    la consulta, en cualquiera de las dos direcciones -- substring de uno
-    dentro del otro, insensible a tildes/mayúsculas. Cubre tanto un
-    catálogo que abrevia el término completo (insumo "Maestro" vs. término
-    inyectado "maestro de obra": "maestro" es substring de "maestro de
-    obra") como un nombre largo que contiene el término literal (actividad
-    "Construcción de andén vehicular..." vs. término "andén"). Usado para
-    REORDENAR (no filtrar) el resultado de buscar_precios_apu(),
-    priorizando una coincidencia exacta de vocabulario de construcción
-    conocido por delante de la similitud parcial de trigram/texto completo
-    de una palabra común -- causa raíz real confirmada con SQL directo de
-    que "Maestro" ($4.377.262,50 COP) nunca aparecía en el top_k para
-    "capataz de obra" pese a que la expansión de sinónimos sí agrega
-    "maestro de obra" a la consulta (similarity('Maestro', <pregunta
-    larga>) = 0.138, muy por debajo de competidores sin relación real)."""
-    nombre_norm = _sin_tildes(nombre.lower()).strip()
-    if not nombre_norm:
-        return False
-    for termino in terminos:
-        termino_norm = _sin_tildes(termino.lower()).strip()
-        if termino_norm and (termino_norm in nombre_norm or nombre_norm in termino_norm):
-            return True
-    return False
-
-
 _CONECTORES_ES = frozenset({"de", "del", "la", "el", "los", "las", "en", "con", "por", "para", "y"})
 
 
@@ -1526,6 +1543,10 @@ def _palabras_clave(terminos: list[str]) -> list[str]:
     return palabras
 
 
+def _relevancia_precio(pregunta: str, nombre: str) -> float:
+    return relevancia_precios.relevancia(pregunta, nombre, relevancia_precios.mapa_sinonimos(SINONIMOS_CONSTRUCCION))
+
+
 def buscar_precios_apu(query: str, top_k: int = 8) -> list[PrecioResult]:
     """Busca en la base de precios APU Barranquilla/Atlántico vía RPC
     buscar_precios_apu (texto completo español + trigram), ampliando antes
@@ -1533,52 +1554,35 @@ def buscar_precios_apu(query: str, top_k: int = 8) -> list[PrecioResult]:
     SINONIMOS_CONSTRUCCION) para no perder resultados guardados con un
     término equivalente distinto al que escribió el usuario.
 
-    Cuando la consulta activó algún grupo de SINONIMOS_CONSTRUCCION: (1) se
-    le pide al RPC un pool más grande que top_k con la consulta completa
-    ampliada; (2) además, se busca cada palabra clave de esos términos por
-    separado (ver _palabras_clave) con un p_limit chico, para encontrar
-    catálogos cortos (ej. el insumo "Maestro") que el ranking híbrido de
-    buscar_precios_apu() no puntúa competitivamente frente a una pregunta
-    larga en lenguaje natural, ni siquiera buscando la frase completa del
-    sinónimo (verificado con SQL directo, ver _palabras_clave). El
-    resultado combinado se reordena priorizando una coincidencia EXACTA de
-    los términos originales (ver _nombre_coincide_con_sinonimo) por delante
-    del score híbrido normal, y se trunca a top_k. Ver migración
-    20260913023000 (se intentó primero en SQL con word_similarity(),
-    revertido por subir también nombres de actividad corruptos en
-    apu_precios_referencia)."""
-    query_ampliada = _expandir_sinonimos_precios(query)
+    La pregunta va sin palabras de relleno («cuánto cuesta», «Barranquilla»),
+    porque la base ordena por parecido de letras y esas palabras tapaban el
+    producto. Además se busca sola la palabra principal, y cada palabra clave
+    de los sinónimos (ver _palabras_clave), con un límite chico: los nombres
+    cortos ("Maestro") no compiten frente a una pregunta larga. El conjunto se
+    reordena con relevancia_precios.relevancia() y se quitan los casi
+    duplicados antes de truncar a top_k."""
+    nucleo = relevancia_precios.nucleo(query)
     grupos = _grupos_sinonimos_detectados(query)
-    terminos_sinonimo = [t for grupo in grupos for t in grupo]
+    filas = list(sb.rpc("buscar_precios_apu", {"p_query": _expandir_sinonimos_precios(nucleo), "p_limit": max(top_k, 30)}).execute().data)
 
-    pool = max(top_k, 30) if grupos else top_k
-    result = sb.rpc("buscar_precios_apu", {"p_query": query_ampliada, "p_limit": pool}).execute()
-    filas = list(result.data)
-
-    if grupos:
-        vistos = {(f["tipo"], f["nombre"].strip().lower(), f.get("precio")) for f in filas}
-        for palabra in _palabras_clave(terminos_sinonimo):
-            extra = sb.rpc("buscar_precios_apu", {"p_query": palabra, "p_limit": 5}).execute()
-            for f in extra.data:
-                clave = (f["tipo"], f["nombre"].strip().lower(), f.get("precio"))
-                if clave not in vistos:
-                    vistos.add(clave)
-                    filas.append(f)
-        # Sube el score REAL (no solo la posición) de las filas con
-        # coincidencia exacta -- no alcanza con reordenar `filas` aquí:
-        # ask_precios() combina este resultado con
-        # buscar_precios_invias_vias() y vuelve a ordenar por p.score crudo
-        # antes de armar el contexto para el LLM (bug real encontrado en la
-        # re-corrida de RAGAS post-fix -- "Maestro" volvía a hundirse ahí
-        # pese a haber quedado primero en `filas`, porque su score crudo
-        # 0.137931 seguía siendo bajo). 0.95 es más alto que cualquier
-        # score crudo típico visto en este dataset (tope ~0.3-0.7 salvo
-        # coincidencia exacta de un término corto) pero deja margen bajo un
-        # 1.0 real.
-        for f in filas:
-            if _nombre_coincide_con_sinonimo(f["nombre"], terminos_sinonimo):
-                f["score"] = max(float(f.get("score") or 0.0), 0.95)
-        filas = sorted(filas, key=lambda r: r.get("score") or 0.0, reverse=True)
+    sueltas = _palabras_clave([t for grupo in grupos for t in grupo])
+    principal = relevancia_precios.palabra_principal(query)
+    if principal and len(nucleo.split()) > 1 and principal not in sueltas:
+        sueltas.append(principal)
+    # La base escribe algunas siglas con puntos, y para ella «ACPM» y «A.C.P.M.» no se parecen en nada.
+    sueltas += [t for grupo in grupos for t in grupo if relevancia_precios.es_sigla_con_puntos(t)]
+    vistos = {(f["tipo"], f["nombre"].strip().lower(), f.get("precio")) for f in filas}
+    for palabra in sueltas:
+        for f in sb.rpc("buscar_precios_apu", {"p_query": palabra, "p_limit": 10 if palabra == principal else 5}).execute().data:
+            clave = (f["tipo"], f["nombre"].strip().lower(), f.get("precio"))
+            if clave not in vistos:
+                vistos.add(clave)
+                filas.append(f)
+    # Se cambia el score, no solo el orden: ask_precios() mezcla estas filas con las de INVIAS y ordena por score.
+    for f in filas:
+        f["score"] = _relevancia_precio(query, f["nombre"])
+    filas.sort(key=lambda f: -f["score"])
+    filas = relevancia_precios.sin_casi_duplicados(filas)
     # Un precio 0 no es un precio (filas placeholder, ver precio_vigencia.py).
     filas = [f for f in filas if precio_vigencia.precio_utilizable(f.get("precio"), f.get("precio_solo_mano_obra"))]
     filas = filas[:top_k]
@@ -1751,7 +1755,7 @@ def _format_precio_context(p: PrecioResult, incluir_desglose: bool = False) -> s
     if p.region:
         partes.append(f"región: {p.region}")
     partes.append(f"fuente: {p.fuente_display}")
-    partes.append(precio_vigencia.etiqueta_fecha(p.tipo_fuente, p.fecha_captura))
+    partes.append(p.fecha_y_estimado)
     if p.advertencia:
         partes.append(f"ADVERTENCIA: {p.advertencia}")
     if p.categoria_fuente and "rango $" in p.categoria_fuente:
@@ -1921,6 +1925,8 @@ def ask_precios(question: str, top_k: int = 8) -> dict:
     # puede coincidir con un numeral INVIAS aunque no use vocabulario vial.
     resultados_invias = buscar_precios_invias_vias(question, top_k=top_k)
     if resultados_invias:
+        for p in resultados_invias:
+            p.score = _relevancia_precio(question, p.nombre)
         resultados = sorted(resultados + resultados_invias, key=lambda p: -p.score)[:top_k]
     if not resultados:
         return {
@@ -1949,7 +1955,7 @@ def ask_precios(question: str, top_k: int = 8) -> dict:
                 if p.precio is not None else p.nombre
             ),
             "contenido": (
-                precio_vigencia.etiqueta_fecha(p.tipo_fuente, p.fecha_captura).capitalize()
+                _mayuscula_inicial(p.fecha_y_estimado)
                 + (f" · Región: {p.region}" if p.region else "")
             ),
             "score": p.score,
@@ -3408,7 +3414,7 @@ def _ask_delegado_compuesto(question: str, motores: list[str], top_k: int) -> di
                 if p.precio is not None else p.nombre
             ),
             "contenido": (
-                precio_vigencia.etiqueta_fecha(p.tipo_fuente, p.fecha_captura).capitalize()
+                _mayuscula_inicial(p.fecha_y_estimado)
                 + (f" · Región: {p.region}" if p.region else "")
             ),
             "score": p.score,

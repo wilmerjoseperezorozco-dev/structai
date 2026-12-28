@@ -51,14 +51,23 @@ cotizar una losa de 20 o 25 cm; para esa se declara su propia geometría.
 
 | Material | Cobro por m² con 0,40 m³ | Precio unitario de la placa |
 |---|---|---|
-| Icopor, un uso | 0,40 × 1,05 × 111.300 = 46.746 | 389.807 (el mismo de antes) |
-| Guadua, 4 usos | 56.500 / 4 = 14.125 | 349.683 |
-| Tríplex, 6 usos | 112.500 / 6 × 1,10 = 20.625 | 357.678 |
+| Icopor, un uso | 0,40 × 1,05 × 111.300 = 46.746 | 455.237 |
+| Guadua, 4 usos | 56.500 / 4 = 14.125 | 415.113 |
+| Tríplex, 6 usos | 112.500 / 6 × 1,10 = 20.625 | 423.108 |
 | Plástico | Alquiler declarado, en equipo | Sin tarifa en el catálogo |
 
 Precios de compra de la madera, costa Caribe (Wilmer, 2026-12-27): tríplex 95.000–130.000 y guadua 48.000–65.000 COP por m² de losa. El precio
 del icopor (111.300 COP/m³) es de un bloque de un solo uso y no sirve para la madera. El alquiler del plástico suele ir de 9.500 a 15.000 COP por
 m² y vaciado: fuera de ese rango se avisa, y sin tarifa no se calcula.
+
+## Precios del catálogo: fuente, fecha y sesgo de 2018
+
+Muchos precios venían de 2018 multiplicados por 1,82. En promedio acierta (19 insumos, sesgo de 3 %; ver
+`scripts/precios/actualizacion_2018/RESULTADOS_ACTUALIZACION_2018.md`), pero no sirve igual para cada insumo: con la malla daba 235.000 COP y en 2026 vale unos
+184.000; con el desencofrante daba 498.000 y vale unos 162.000. Desde el 2026-12-27 cada precio se compara con fuentes de 2026
+(`packages/motor-apu/data/precios_fuentes.json`) y solo cambia si queda fuera de su rango. Los que no tienen fuente están en la lista `pendientes`,
+y una prueba impide que crezca. Los jornales salen del salario mínimo de 2027 (Decreto 1985 de 2026) por los múltiplos de INVIAS 2026-1:
+1,05 el ayudante, 1,70 el oficial y 2,50 el maestro. El concreto no se cambió: 504.700 COP/m³ cae dentro del precio de obra de la costa.
 
 ## Parejas críticas: lo que da el plano y lo que se paga
 

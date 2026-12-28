@@ -10,8 +10,8 @@
 [![CI](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml/badge.svg)](https://github.com/wilmerjoseperezorozco-dev/structai/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21851529.svg)](https://doi.org/10.5281/zenodo.21851529)
 ![Motores](https://img.shields.io/badge/motores%20catalogados-34-b45309)
-![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20370-15803d)
-![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-149-7c3aed)
+![Pruebas](https://img.shields.io/badge/pruebas%20de%20motores-3%20377-15803d)
+![Hipótesis](https://img.shields.io/badge/hip%C3%B3tesis%20registradas-150-7c3aed)
 
 **[Probar StructAI](https://www.structai.online)** · [Ver un cálculo verificable](examples/README.md) · [Registro de hipótesis](docs/hipotesis/REGISTRO_HIPOTESIS.md) · [Líneas de investigación](docs/LINEAS_DE_INVESTIGACION.md)
 
@@ -58,11 +58,11 @@ Los dos marcos que sostienen el proyecto:
 
 ## Hallazgos que se pueden reproducir
 
-Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 149 hipótesis evaluadas:
+Este es un subconjunto del [registro central](docs/hipotesis/REGISTRO_HIPOTESIS.md), que lleva 150 hipótesis evaluadas:
 - 66 confirmadas;
 - 44 no confirmadas;
 - 7 con evidencia en contra;
-- las demás 32: 8 descriptivas, 8 no concluyentes, 8 no evaluables, 5 exploratorias, 3 de validación.
+- las demás 33: 8 descriptivas, 8 no concluyentes, 8 no evaluables, 6 exploratorias, 3 de validación.
 
 Cada fila enlaza su protocolo, sus datos y su resultado.
 
@@ -122,12 +122,12 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Acero formado en frío](packages/motor-acero-frio/README.md) | NSR-10 Título F.4 | 9 | sí | 76 | con endpoint |
 | [Columnas multimaterial (compresión axial)](packages/motor-columnas/README.md) | NSR-10 F.2.5; NSR-10 F.2.9.2.2; NSR-10 G.4.3; NSR-10 G.12.9.2; NSR-10 C.10.10; NSR-10 B.2.3 y B.2.4 | 0 | sí | 56 | sin endpoint |
 | [Análisis estructural matricial](packages/motor-analisis/README.md) | NSR-10 Título A (FHE, derivas); NSR-10 Título B (combinaciones); Trabajos virtuales, Castigliano y método de las fuerzas (análisis estructural lineal); NSR-10 B.2.4.2 (combinaciones gravitacionales de las cargas tributarias) | 10 | sí | 167 | con endpoint |
-| [Análisis de precios unitarios](packages/motor-apu/README.md) | Catálogo de precios StructAI 2026 (Barranquilla) | 7 | sí | 108 | con endpoint |
+| [Análisis de precios unitarios](packages/motor-apu/README.md) | Catálogo de precios StructAI 2026 (Barranquilla) | 7 | sí | 113 | con endpoint |
 | [AquAI — acueducto y alcantarillado](packages/motor-aquai/README.md) | Resolución 0330 de 2017 (reemplazó al RAS 2000); Metodología tarifaria CRA | 19 | sí | 181 | con endpoint |
 | [Concreto reforzado y excavación](packages/motor-concreto/README.md) | NSR-10 Título C; NSR-10 Título H | 24 | sí | 754 | con endpoint |
 | [Deformación y pandeo](packages/motor-deformacion/README.md) | Mecánica de materiales (Euler-Bernoulli, Euler, Johnson) | 1 | sí | 74 | con endpoint |
 | [Motor estructural (BIM)](packages/motor-estructural/README.md) | NSR-10 | 0 | sí | 43 | apagado en producción |
-| [Exploración geotécnica](packages/motor-exploracion/README.md) | NSR-10 Título H.3 | 2 | sí | 30 | con endpoint |
+| [Exploración geotécnica](packages/motor-exploracion/README.md) | NSR-10 Título H.3 | 2 | sí | 31 | con endpoint |
 | [GeoPot — laboratorio y sísmica](packages/motor-geopot/README.md) | NSR-10 Título A, Apéndice A-4 (zonificación por municipio); ACI 318; NTC 174; ASTM / INV E | 17 | sí | 168 | con endpoint |
 | [Cimentaciones superficiales](packages/motor-geotecnia/README.md) | NSR-10 Título H.4 | 8 | sí | 172 | con endpoint |
 | [Gerencia de obra](packages/motor-gerencia/README.md) | PMI, Practice Standard for Earned Value Management; Ley 51 de 1983 (festivos) | 17 | sí | 75 | con endpoint |
@@ -136,7 +136,7 @@ La tabla se genera desde [`docs/motores.json`](docs/motores.json) y el código, 
 | [Cimentaciones profundas](packages/motor-pilotes/README.md) | NSR-10 Título H.4.4 y H.4.7; CCP-14 §10.7 | 3 | sí | 89 | con endpoint |
 | [Redes hidráulicas](packages/motor-redes/README.md) | Resolución 0330 de 2017 | 4 | sí | 117 | con endpoint |
 | [TopoVía — topografía vial](packages/motor-topovia/README.md) | Topografía clásica (poligonales, áreas medias, Brückner); MAGNA-SIRGAS / IGAC; INVIAS; AASHTO-93 | 4 | sí | 45 | con endpoint |
-| [Diseño vial INVIAS](packages/motor-vias/README.md) | INVIAS 2008; AASHTO-93; NTC de materiales | 20 | sí | 107 | con endpoint |
+| [Diseño vial INVIAS](packages/motor-vias/README.md) | INVIAS 2008; AASHTO-93; NTC de materiales | 20 | sí | 108 | con endpoint |
 | [Cargas de viento](packages/motor-viento/README.md) | NSR-10 Título B.6 | 2 | sí | 39 | con endpoint |
 | [Vulnerabilidad de vivienda](packages/motor-vulnerabilidad-vivienda/README.md) | NSR-10 Título E; AIS (2004), manual de evaluación de vivienda | 3 | sí | 20 | con endpoint |
 | [Priorización de vivienda](packages/motor-priorizacion/README.md) | Sin norma que fije el método (literatura de carteras de reforzamiento) | 2 | sí | 49 | con endpoint |

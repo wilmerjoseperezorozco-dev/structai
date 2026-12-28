@@ -1,0 +1,17 @@
+{
+ "nota": "Variaciones anuales en %. ICCV: tabla 1 de los boletines de diciembre 2019, 2020 y 2021. ICOCED: gráfico de grupos de los boletines de diciembre 2022 a 2025 y año corrido a octubre 2026. Nacional.",
+ "grupos": {
+  "Total":        {"2019": 2.84, "2020": 4.38, "2021": 6.87, "2022": 9.95, "2023": 7.30, "2024": 4.07, "2025": 3.61, "2026-10": 7.15},
+  "Materiales":   {"2019": 2.52, "2020": 5.09, "2021": 9.12, "2022": 9.43, "2023": 6.97, "2024": 1.61, "2025": 1.89, "2026-10": 3.34},
+  "Mano de obra": {"2019": 3.71, "2020": 3.43, "2021": 3.02, "2022": 5.69, "2023": 11.21, "2024": 8.17, "2025": 7.86, "2026-10": 14.20},
+  "Equipo":       {"2019": 1.43, "2020": 1.05, "2021": 1.56, "2022": 5.98, "2023": 7.41, "2024": 8.00, "2025": 4.99, "2026-10": 5.78}
+ },
+ "insumos_iccv": {
+  "nota": "Solo los que el boletín nombra; el año que falta usa el grupo Materiales.",
+  "Cemento": {"2019": 14.29},
+  "Acero corrugado": {"2020": 12.74, "2021": 22.86},
+  "Malla": {"2021": 23.93},
+  "Alambre": {"2020": 11.63, "2021": 28.34}
+ },
+ "serie_icoced_barranquilla": {"Alambre": "Elementos metálicos"}
+}

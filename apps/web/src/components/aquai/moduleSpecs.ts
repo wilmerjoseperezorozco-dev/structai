@@ -37,6 +37,8 @@ export interface FieldSpec {
   max?: number;
   required?: boolean; // default true — si es false y queda vacío, se omite del payload
   help?: string;
+  /** Resultado de otro módulo que puede llenar este campo (ver PanelModulos). */
+  desde?: { modulo: string; resultado: string };
 }
 
 export interface ModuleSpec {
@@ -332,7 +334,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     normaRef: "Res. 0330/2017 Título C · Res. 2115/2007",
     submit: calcularPTAP,
     fields: [
-      { key: "caudal_diseno_ls", label: "Caudal de diseño Qmd (L/s)", type: "number", default: 32.5 },
+      { key: "caudal_diseno_ls", label: "Caudal de diseño Qmd (L/s)", type: "number", desde: { modulo: "caudales", resultado: "Qmd_ls" } },
       { key: "turbidez_cruda_ntu", label: "Turbidez agua cruda (NTU)", type: "number", default: 80 },
       { key: "color_crudo_uc", label: "Color aparente agua cruda (UC)", type: "number", default: 15 },
       { key: "ph_crudo", label: "pH agua cruda", type: "number", step: 0.1, default: 7 },
@@ -350,7 +352,7 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     submit: calcularPTAR,
     fields: [
       { key: "poblacion_diseno", label: "Población de diseño", type: "number", default: 13784 },
-      { key: "caudal_acueducto_ls", label: "Caudal acueducto Qmd (L/s)", type: "number", default: 32.5 },
+      { key: "caudal_acueducto_ls", label: "Caudal acueducto Qmd (L/s)", type: "number", desde: { modulo: "caudales", resultado: "Qmd_ls" } },
       { key: "factor_retorno", label: "Factor de retorno", type: "number", step: 0.01, default: 0.8 },
       { key: "dbo5_cruda_mg_l", label: "DBO₅ cruda (mg/L)", type: "number", required: false, help: "Si se omite, se estima per cápita." },
       { key: "sst_crudo_mg_l", label: "SST crudo (mg/L)", type: "number", required: false },
