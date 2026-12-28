@@ -12,7 +12,7 @@ Encadena motores en cascada (análisis, concreto, geotecnia, APU) y busca el dis
 | Normas y métodos | NSR-10 (vía los motores que encadena) |
 | Endpoints | 7 (4 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 336 funciones en 37 archivos |
+| Pruebas del paquete | 342 funciones en 38 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
