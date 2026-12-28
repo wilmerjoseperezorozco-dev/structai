@@ -4,17 +4,17 @@
 
 Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las confirmadas pueden graduarse como motor ([protocolo](PROTOCOLO_GRADUACION.md)); varias de las que fallaron se convierten en reglas de abstención para que StructAI sepa decir que no. El CI falla si aparece un informe de resultados sin registrar.
 
-**120 hipótesis** · DVT: 75 · RVI: 45 · reglas de abstención: 38
+**150 hipótesis** · DVT: 105 · RVI: 45 · reglas de abstención: 39
 
 | Veredicto | n |
 |---|---:|
-| CONFIRMADA | 51 |
+| CONFIRMADA | 66 |
 | DESCRIPTIVA | 8 |
 | EN_CONTRA | 7 |
-| EXPLORATORIA | 4 |
-| NO_CONCLUYENTE | 6 |
-| NO_CONFIRMADA | 36 |
-| NO_EVALUABLE | 5 |
+| EXPLORATORIA | 6 |
+| NO_CONCLUYENTE | 8 |
+| NO_CONFIRMADA | 44 |
+| NO_EVALUABLE | 8 |
 | VALIDACION | 3 |
 
 ## Ya es parte de un motor (20)
@@ -54,7 +54,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-FZ3-1509` | RVI | Una compuerta que lee el JSON Schema detiene toda solicitud incompleta o con campos desconocidos antes del motor | CONFIRMADA | 2.029 de 2.029 detenidas; 272 de 272 válidas pasan | #1509 | packages/contrato-motor/contrato_motor/compuerta.py | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
 | `RVI-352-EMB` | RVI | Embeddings sin truncar a 128 tokens recuperan mejor | CONFIRMADA | e5-small R@4 0,375 frente a 0,233; C-todo agrega 5 callejones y no es admisible | #352 | — | [RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md](../../docs/evaluacion/RESULTADOS_352_EMBEDDINGS_TRUNCADOS.md) |
 
-## Enseña a StructAI a decir que no (regla de abstención) (22)
+## Enseña a StructAI a decir que no (regla de abstención) (23)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -70,6 +70,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-CHIRPS-H1` | DVT | Las normales de CHIRPS concuerdan con las del IDEAM | CONFIRMADA | Correlación 0,98, demasiado buena para ser independiente | — | ADVERTIR | [RESULTADOS_NORMALES_CHIRPS.md](../../scripts/hidro/RESULTADOS_NORMALES_CHIRPS.md) |
 | `DVT-CUENCAS-156` | DVT | Delineación automática de cuencas IDEAM con DSM de 30 m y admisión por cauce | CONFIRMADA | El filtro de admisión funciona: 7 de 26 con cobertura y solo Atrato y Putumayo admitidas; sin ajuste Putumayo daba 0,03 km² | #156 | ABSTENERSE | [RESULTADOS_DELINEACION_CUENCAS_156.md](../../docs/investigacion/RESULTADOS_DELINEACION_CUENCAS_156.md) |
 | `DVT-H4B-ENSO` | DVT | ENSO (ONI) mejora el pronóstico de crecientes fuera de muestra | EN_CONTRA | La candidata gana solo en 43,1 % de estaciones: significativo, pero peor que el azar | — | NO_PREDECIR | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
+| `DVT-IC90-AREAS-1566` | DVT | En parte de las 257 cuencas de #151 sale más agua de la que llueve: el área está mal medida o la lluvia se queda corta | EXPLORATORIA | 48 de 257 (35 de 59 en el Caribe); frente a CAMELS-COL, de 12 comparables 9 tienen el área mal y 3 bien. Sin ellas el límite superior a 10 años baja de 25,3 a 3,8 veces el valor central y el central baja 15 % | #1566 | ADVERTIR | [RESULTADOS_IC90_REGIONAL.md](../../docs/investigacion/RESULTADOS_IC90_REGIONAL.md) |
 | `DVT-NOEST` | DVT | Un modelo de caudales por región natural supera al nacional | NO_CONFIRMADA | Δ mediana \|ε\| = 0,000 [−0,067; 0,000]; el nacional no se transfiere al Caribe (factor 3) | #151 | ADVERTIR | [RESULTADOS_NO_ESTACIONARIEDAD.md](../../scripts/hidro/RESULTADOS_NO_ESTACIONARIEDAD.md) |
 | `DVT-ACERO-262` | DVT | Pronóstico del precio del acero corrugado (ICOCIV) | NO_CONFIRMADA | Ningún modelo supera al ingenuo de forma preregistrada | #262 | NO_PREDECIR | [RESULTADOS_ACERO_262.md](../../scripts/precios/RESULTADOS_ACERO_262.md) |
 | `DVT-A4-SGC` | DVT | Apéndice A-4 de la NSR-10 frente a la capa del SGC | DESCRIPTIVA | 29 municipios con Aa o Av distinto; no se sabe cuál fuente es la vigente | #135 | ADVERTIR | [RESULTADOS_AUDITORIA_A4_VS_SGC.md](../../scripts/ingesta/nsr10/RESULTADOS_AUDITORIA_A4_VS_SGC.md) |
@@ -81,13 +82,14 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-V1` | DVT | La exposición vial a terreno bajo predice viviendas dañadas fuera del Caribe | NO_CONFIRMADA | ρ = 0,00 en 14 departamentos; no mejora la focalización | — | NO_PREDECIR | [RESULTADOS_V1.md](../../scripts/satelite/RESULTADOS_V1.md) |
 | `RVI-TEORIA-E3-642` | RVI | Teoría E, prueba E3: R_piso decide el error del diafragma rígido también en plantas irregulares y núcleos reales | EN_CONTRA | 512 edificios (L, abertura, núcleo excéntrico, muros asimétricos): AUC 0,571 [0,511; 0,629]; exactitud balanceada 0,683; el cociente A.3.6.7.2(a) con modelo semirrígido tampoco (0,612) | #642 | ABSTENERSE | [RESULTADOS_TEORIA_E3.md](../../packages/motor-analisis/validacion/RESULTADOS_TEORIA_E3.md) |
 
-## Límite documentado de un método o motor (16)
+## Límite documentado de un método o motor (17)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-RESCATE-603` | DVT | En el Caribe, el máximo diario con humedad antecedente de 15 días (L1A) supera a la lluvia de 5 días para movimientos en masa | NO_CONFIRMADA | Held-out UNGRD 2023–24 (38 eventos): AUC L1A 0,724 frente a L5 0,754; ΔAUC −0,030 [−0,067; +0,002]; p = 0,97; cumple solo falsas alarmas (0,47) | #603 | — | [RESULTADOS_RESCATE_603.md](../../scripts/satelite/RESULTADOS_RESCATE_603.md) |
 | `DVT-SGC-UNGRD` | DVT | El mapa de amenaza del SGC ordena los municipios como los eventos de la UNGRD | CONFIRMADA | AUC 0,76 [0,68; 0,85]; la pendiente p90 sola da 0,78; Caribe 0,59 | — | ADVERTIR | [RESULTADOS_SGC_VS_UNGRD.md](../../scripts/satelite/RESULTADOS_SGC_VS_UNGRD.md) |
 | `DVT-H2-273` | DVT | Índice de saturación con IGAC + estación IDEAM + cota para nivel freático ≤ 2 m | NO_CONCLUYENTE | La cadena completa no mejora al relieve solo: ΔAUC −0,06 [−0,12; +0,01]; el IGAC municipal resta | #273 | — | [RESULTADOS_H2_SATURACION.md](../../scripts/satelite/RESULTADOS_H2_SATURACION.md) |
+| `DVT-EN25D-H4-1512` | DVT | Más del 20 % de los años que el método diario da por distintos cumple la curva actual hora por hora | CONFIRMADA | 41 de 97 (42 %) [32 %; 54 %] | #1512 | — | [RESULTADOS_VALIDACION_HORARIA.md](../../docs/investigacion/RESULTADOS_VALIDACION_HORARIA.md) |
 | `DVT-REG-CAUDAL` | DVT | Caudal de diseño en sitio sin aforo por regionalización (área, lluvia, pendiente) | CONFIRMADA | Validación ciega: factor de error típico 1,75 frente a 1,88 del área sola | #151 | — | [RESULTADOS_REGIONALIZACION_CAUDALES.md](../../scripts/hidro/RESULTADOS_REGIONALIZACION_CAUDALES.md) |
 | `DVT-REG-PEND` | DVT | Caudal regional por régimen de pendiente (p90): ln Q = ln a + b ln A + c ln P en montaña supera a B0 | NO_CONFIRMADA | Held-out montaña T = 10 (n = 138): factor 1,55 frente a 2,04 (B0-E) y 1,97 (B0); IC95 > 0 pero p = 0,0072 y 0,0021 no sobreviven a Holm (0,05/28) | #602 | — | [RESULTADOS_RESCATE_602.md](../../scripts/hidro/RESULTADOS_RESCATE_602.md) |
 | `RVI-ESCOMBROS-E0` | DVT | Costos y coeficientes publicados para escombros | DESCRIPTIVA | Varias cifras no encontradas (escombrera, demolición de alto riesgo, asbesto, bahareque) | #389 | — | [ESCOMBROS_E0_DATOS_2026-11.md](../../docs/investigacion/ESCOMBROS_E0_DATOS_2026-11.md) |
@@ -102,7 +104,7 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-PIL-CYCU-ARENA` | RVI | motor-pilotes frente a la base CYCU (suelo granular) | NO_CONCLUYENTE | La cola baja no se puede atribuir con estos datos | #118 | — | [RESULTADOS_CYCU_ARENA_2025.md](../../packages/motor-pilotes/validacion/RESULTADOS_CYCU_ARENA_2025.md) |
 | `RVI-323-GF` | RVI | El factor de ráfaga Gf es poco sensible al amortiguamiento y al periodo | NO_CONFIRMADA | Más sensible de lo previsto al amortiguamiento: 29/272 cambian con β = 0,01 | #323 | — | [RESULTADOS_323_SENSIBILIDAD_GF.md](../../docs/memoria_calculo/RESULTADOS_323_SENSIBILIDAD_GF.md) |
 
-## Resultado informativo (no cambia el comportamiento) (44)
+## Resultado informativo (no cambia el comportamiento) (67)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
@@ -117,17 +119,40 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-HC1-1398` | DVT | El reporte de emergencias tiene un piso más alto donde hay menos capacidad (HC1a tamaño y HC1b incendios) | NO_CONFIRMADA | HC1a: OR 0,94 [0,85; 1,03] por desviación estándar (no cumple). HC1b: IRR 0,66 [0,57; 0,77] (cumple). Se exigían las dos | #1398 | — | [RESULTADOS_HC1_PISO_REPORTE.md](../../scripts/satelite/RESULTADOS_HC1_PISO_REPORTE.md) |
 | `DVT-SESGO-REP` | DVT | El sesgo de reporte de la UNGRD explica el efecto del Caribe | NO_CONFIRMADA | Atenuación 6 %; descarte débil | — | — | [RESULTADOS_SESGO_REPORTE.md](../../scripts/satelite/RESULTADOS_SESGO_REPORTE.md) |
 | `DVT-VALOR-INFO` | DVT | Valor informativo y costo de los datos (P0-P1) | CONFIRMADA | Las estrategias simples ya logran lo posible; no hace falta un método sofisticado | — | — | [RESULTADOS_VALOR_INFORMATIVO.md](../../scripts/datos/RESULTADOS_VALOR_INFORMATIVO.md) |
+| `DVT-AK-H1-307` | DVT | El kriging con aprendizaje activo da β a ±0,05 en 95 % de los pórticos | NO_CONFIRMADA | 82 de 98 (84 %) [75; 90]; los otros 16 no convergen | #307 | — | [RESULTADOS_307_APRENDIZAJE_ACTIVO.md](../../docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md) |
+| `DVT-AK-H2-307` | DVT | El kriging usa 10 veces menos llamadas al estado límite | CONFIRMADA | 1.136 veces menos [1.117; 1.158] | #307 | — | [RESULTADOS_307_APRENDIZAJE_ACTIVO.md](../../docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md) |
+| `DVT-AK-H3-307` | DVT | El kriging usa 10 veces menos procesador | NO_CONFIRMADA | 0,048 [0,046; 0,049]: unas 21 veces más lento | #307 | — | [RESULTADOS_307_APRENDIZAJE_ACTIVO.md](../../docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md) |
+| `DVT-AK-H4-307` | DVT | FORM solo da β a ±0,05 en 95 % de los pórticos | NO_CONFIRMADA | 42 de 98 (43 %) [34; 53] | #307 | — | [RESULTADOS_307_APRENDIZAJE_ACTIVO.md](../../docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md) |
+| `DVT-F3B2-ALTURA-307` | DVT | Con edificios al día, en zona baja los pórticos altos tienen más β que los bajos | NO_CONFIRMADA | +0,39 [−0,05; 0,79]; en noviembre era +0,93 | #307 | — | [RESULTADOS_307B_CORPUS_Y_FORM.md](../../docs/memoria_calculo/RESULTADOS_307B_CORPUS_Y_FORM.md) |
+| `DVT-F3B2-ZONA-307` | DVT | Con edificios al día, más β en zona sísmica alta que en baja, y β disperso | CONFIRMADA | Alta menos baja +2,41 [2,04; 2,68], variante central | #307 | — | [RESULTADOS_307B_CORPUS_Y_FORM.md](../../docs/memoria_calculo/RESULTADOS_307B_CORPUS_Y_FORM.md) |
+| `DVT-EDIFICIO-FEMA451-1588` | DVT | El motor 3D reproduce las nueve etapas del edificio de 12 pisos de FEMA 451 (cap. 6) dentro de tolerancias fijadas antes de calcular | NO_CONFIRMADA | Seis de nueve etapas completas. Fallan la carga de la losa en vigas (−67 y −38 %, defecto corregido), una deriva de 12 (−10,5 %) y la separación por Ash (−3,6 %, lado seguro) | #1588 | — | [RESULTADOS_EDIFICIO_FEMA451.md](../../docs/validacion_edificio/RESULTADOS_EDIFICIO_FEMA451.md) |
+| `DVT-FREATICO-H1-432` | DVT | Con el agua 0,5 m más arriba, la capacidad portante de una zapata en arena baja 10 % o más en la mayoría de los sondeos | NO_CONCLUYENTE | 53 % [35 %; 72 %] de 58 sondeos en 31 sitios | #432 | — | [RESULTADOS_FREATICO_COSTERO.md](../../docs/investigacion/RESULTADOS_FREATICO_COSTERO.md) |
+| `DVT-FREATICO-H2-432` | DVT | Con el agua 0,5 m más arriba, empeoran por licuación más sondeos de los que dejan de cumplir por capacidad portante | NO_CONCLUYENTE | 17 % frente a 33 %; diferencia [−44; +6] puntos | #432 | — | [RESULTADOS_FREATICO_COSTERO.md](../../docs/investigacion/RESULTADOS_FREATICO_COSTERO.md) |
 | `DVT-ANOM-COMP` | DVT | Modelos no medidos para anomalías de caudal (AR(2), bosque de aislamiento) | CONFIRMADA | AR(2) gana por 0,001 de AUC: no vale el cambio | — | — | [RESULTADOS_COMPARATIVO.md](../../scripts/datos/RESULTADOS_COMPARATIVO.md) |
 | `DVT-COHERENCIA` | DVT | Coherencia espacio-temporal de anomalías de caudal | DESCRIPTIVA | ≈ 3 estaciones efectivas para el promedio regional mensual | — | — | [RESULTADOS_COHERENCIA.md](../../scripts/hidro/RESULTADOS_COHERENCIA.md) |
+| `DVT-CUENCAS-H1-1568` | DVT | El intervalo nacional de B0 con cuencas corregidas cubre entre 85 y 97 % de estaciones aparte (T = 10) | NO_CONFIRMADA | 84,0 % (121 de 144) | #1568 | — | [RESULTADOS_CUENCAS_NACIONALES.md](../../docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md) |
+| `DVT-CUENCAS-H2-1568` | DVT | Con cuencas corregidas el límite superior del intervalo queda por debajo de 8 veces el valor central (T = 10) | CONFIRMADA | 3,9 veces; antes 25,3 | #1568 | — | [RESULTADOS_CUENCAS_NACIONALES.md](../../docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md) |
+| `DVT-CUENCAS-H3-1568` | DVT | Con cuencas corregidas el factor de error típico de B0 baja de 1,70 (T = 10) | CONFIRMADA | 1,65 en validación ciega; antes 1,81 | #1568 | — | [RESULTADOS_CUENCAS_NACIONALES.md](../../docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md) |
 | `DVT-E1-PENDCAUCE` | DVT | La pendiente del cauce principal mejora la regionalización | NO_CONFIRMADA | Solo en pendiente > 30 % y del orden de 1 % | #155 | — | [RESULTADOS_PENDIENTE_CAUCE.md](../../scripts/hidro/RESULTADOS_PENDIENTE_CAUCE.md) |
 | `DVT-EN1-1479` | DVT | El Niño reduce la lluvia anual al menos 5 puntos más en la llanura costera que en la serranía cercana del Caribe | NO_CONFIRMADA | Caribe −0,5 puntos [−2,3; +1,4]; Atlántico +1,2 [−2,5; +5,0]; la sequía es pareja, cerca de −14 % en ambos terrenos | #1479 | — | [RESULTADOS_EN1_NINO_RELIEVE.md](../../docs/investigacion/RESULTADOS_EN1_NINO_RELIEVE.md) |
 | `DVT-EN17-1491` | DVT | El borde de las ciénagas se calienta al menos 1 °C cuando se secan | NO_CONFIRMADA | +0,33 °C [0,20; 0,49] en la mediana de cinco ciénagas | #1491 | — | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
 | `DVT-EN21-1488` | DVT | Perfil SWOT: desnivel del agua entre el Cauca y el San Jorge desde 2023 | DESCRIPTIVA | Cauca 8,0 m (latitud 8,17) y 6,6 m (8,25) por encima del San Jorge; 2,1 m en Achí | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
 | `DVT-EN25-1496` | DVT | Más del 10 % de las estaciones activas y evaluables publica el caudal con una curva sin cambio detectable en 10 años o más | CONFIRMADA | 18 de 64 (28 %) [19 %; 40 %]; unas 56 estaciones del país [36; 87] | #1496 | — | [RESULTADOS_CURVAS_VENCIDAS.md](../../docs/investigacion/RESULTADOS_CURVAS_VENCIDAS.md) |
+| `DVT-EN25B-1512` | DVT | En las 635 estaciones no vistas en EN25, más del 10 % de las activas y evaluables publica el caudal con una curva sin cambio detectable en 10 años o más | CONFIRMADA | 37 de 145 (26 %) [18 %; 34 %]; censo del país: 55 de 209 evaluadas | #1512 | — | [RESULTADOS_CENSO_CURVAS.md](../../docs/investigacion/RESULTADOS_CENSO_CURVAS.md) |
+| `DVT-EN25B-H2-1512` | DVT | Lo mismo en las 935 estaciones, sumando con el método por sesgo las que el nivel diario no permite evaluar | NO_EVALUABLE | El método no pasó su compuerta: acierto 89 % (exigido 90 %) y 15 % de curvas nuevas dadas por antiguas (tope 5 %) | #1512 | — | [RESULTADOS_CENSO_CURVAS.md](../../docs/investigacion/RESULTADOS_CENSO_CURVAS.md) |
+| `DVT-EN25C-1512` | DVT | Entre las 162 estaciones que el nivel diario no permitió evaluar, más del 10 % de las evaluables con datos horarios usa una curva sin cambio detectable en 10 años o más | NO_EVALUABLE | El método horario no pasó su compuerta: coincidió 85 % con el diario (exigido 90 %) y dio por antiguas al 21 % de las nuevas (tope 5 %) | #1512 | — | [RESULTADOS_CURVAS_HORARIAS.md](../../docs/investigacion/RESULTADOS_CURVAS_HORARIAS.md) |
+| `DVT-EN25D-H5-1512` | DVT | El método horario acierta en 90 % o más cuando se le esconden las horas anteriores al último año | CONFIRMADA | 111 de 116 (96 %); 2,8 % de curvas nuevas dadas por antiguas. Estimación del país: 108 de 347 (31 %) [26 %; 36 %] | #1512 | — | [RESULTADOS_VALIDACION_HORARIA.md](../../docs/investigacion/RESULTADOS_VALIDACION_HORARIA.md) |
+| `DVT-EN25E-H6-1582` | DVT | Al renovar la curva nivel–caudal, el caudal de aguas altas para el mismo nivel cambia más del 10 % en la estación mediana | CONFIRMADA | 18 % [15 %; 22 %] en 191 estaciones; aguas bajas, 36 % | #1582 | — | [RESULTADOS_SALTO_CURVAS.md](../../docs/investigacion/RESULTADOS_SALTO_CURVAS.md) |
+| `DVT-EN25E-H7-1582` | DVT | El cambio de caudal al renovar la curva crece con los años que duró la anterior | CONFIRMADA | ρ = 0,19 (p = 0,0005) en 314 renovaciones; efecto débil | #1582 | — | [RESULTADOS_SALTO_CURVAS.md](../../docs/investigacion/RESULTADOS_SALTO_CURVAS.md) |
 | `DVT-H3-TERMICO` | DVT | El régimen térmico (Holdridge) mejora la regionalización de caudales | NO_CONFIRMADA | No mejora fuera de muestra | — | — | [RESULTADOS_REGIMEN_TERMICO.md](../../scripts/hidro/RESULTADOS_REGIMEN_TERMICO.md) |
 | `DVT-H4A-ENSO` | DVT | Efecto de ENSO (ONI) sobre las crecientes máximas, dentro de la muestra | CONFIRMADA | 29,2 % de estaciones con efecto frente a 5 % esperado (p Holm 0,003) | — | — | [RESULTADOS_UMBRALES_Y_FORMULAS.md](../../scripts/satelite/RESULTADOS_UMBRALES_Y_FORMULAS.md) |
+| `DVT-IC90-H1-1566` | DVT | El intervalo del 90 % del caudal específico nacional cubre menos de 80 % en el Caribe (T = 10) | CONFIRMADA | 74,6 % [62; 89], n = 59 | #1566 | — | [RESULTADOS_IC90_REGIONAL.md](../../docs/investigacion/RESULTADOS_IC90_REGIONAL.md) |
+| `DVT-IC90-H2-1566` | DVT | Un intervalo que mezcla residuos de la región y del país cubre al menos 85 % en Andina, Caribe y Pacífica (T = 10) | CONFIRMADA | 89,5 / 88,1 / 97,1 % | #1566 | — | [RESULTADOS_IC90_REGIONAL.md](../../docs/investigacion/RESULTADOS_IC90_REGIONAL.md) |
+| `DVT-IC90-H3-1566` | DVT | El intervalo mixto es más angosto que el puramente regional | NO_CONFIRMADA | Sí en Caribe y Pacífica; en la Andina es más ancho (3,87 frente a 3,44 en ln) | #1566 | — | [RESULTADOS_IC90_REGIONAL.md](../../docs/investigacion/RESULTADOS_IC90_REGIONAL.md) |
+| `DVT-M1LLUVIA-H2-1568` | DVT | El intervalo de M1 cubre entre 85 y 97 % de las estaciones nuevas y al menos 80 % por región (T = 10) | NO_CONFIRMADA | 85,3 % (81 de 95); Andina 78,3 % (36 de 46) | #1568 | — | [RESULTADOS_MODELO_LLUVIA.md](../../docs/investigacion/RESULTADOS_MODELO_LLUVIA.md) |
 | `DVT-AGREGADOS-B1` | DVT | El precio de agregados se asocia con canteras ANM | NO_CONFIRMADA | Nulo en 140 provincias | — | — | [RESULTADOS_AGREGADOS_CANTERAS.md](../../scripts/precios/RESULTADOS_AGREGADOS_CANTERAS.md) |
 | `DVT-P3P4` | DVT | Transmisión TRM/WTI e intervalo Monte Carlo del costo (ICOCIV) | CONFIRMADA | Cobertura 0,79 del intervalo 80 % a 6 meses; costo en riesgo 6-8 %; transmisión no significativa | #113 | — | [RESULTADOS_P3_P4.md](../../scripts/precios/RESULTADOS_P3_P4.md) |
+| `DVT-PRECIOS-2018-528` | DVT | El índice del DANE por insumo con nivel corregido actualiza los precios de 2018 con menos error que dejarlos quietos o usar 1,82 | EXPLORATORIA | Error típico 0,168 frente a 0,626 sin actualizar y 0,156 con 1,82 (empate); rango del 80 %: multiplicar o dividir por 1,48 | #528 | — | [RESULTADOS_ACTUALIZACION_2018.md](../../scripts/precios/actualizacion_2018/RESULTADOS_ACTUALIZACION_2018.md) |
 | `DVT-REGIMEN-ACERO` | DVT | Régimen del precio del acero con cadenas de Markov | NO_CONFIRMADA | Resultado nulo | #266 | — | [RESULTADOS_REGIMEN_ACERO.md](../../scripts/precios/RESULTADOS_REGIMEN_ACERO.md) |
 | `DVT-A4-BRECHA-B1` | DVT | Los municipios con brecha A-4/SGC son más vulnerables | NO_CONFIRMADA | B1 no se cumple | #135 | — | [RESULTADOS_BRECHA_NORMATIVA.md](../../scripts/ingesta/nsr10/RESULTADOS_BRECHA_NORMATIVA.md) |
 | `DVT-CATALOGO-A4` | DVT | El catálogo de sismos del SGC concuerda con el Aa | CONFIRMADA | C1 ρ +0,21 [+0,11; +0,34] débil; C2 mal definido | — | — | [RESULTADOS_CATALOGO_SISMOS_VS_A4.md](../../scripts/ingesta/nsr10/RESULTADOS_CATALOGO_SISMOS_VS_A4.md) |
@@ -151,11 +176,13 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `RVI-292W-VIENTO` | RVI | El viento B.6 no cambia el refuerzo de pórticos de zona baja con losa | CONFIRMADA | 0/86, IC95 [0; 4,3 %] | #292 | — | [RESULTADOS_292W_VIENTO_ZONA_BAJA.md](../../docs/memoria_calculo/RESULTADOS_292W_VIENTO_ZONA_BAJA.md) |
 | `RVI-CURADURIA-213` | RVI | Cuántas etiquetas hacen falta para clasificar fisuras | CONFIRMADA | Con 400 etiquetas, típicos 0,767 frente a azar 0,747: la curaduría aporta poco | #213 | — | [RESULTADO_CURADURIA.md](../../docs/forense/RESULTADO_CURADURIA.md) |
 
-## Abierta: falta evaluarla (11)
+## Abierta: falta evaluarla (16)
 
 | Id | Ciclo | Hipótesis | Veredicto | Efecto | Issue | Motor o regla | Fuente |
 |---|---|---|---|---|---|---|---|
 | `DVT-F1-FILO` | DVT | Cribado hidroeléctrico a filo de agua | DESCRIPTIVA | 256 cuencas, 68 % con tramo candidato; sin validación externa | #152 | — | [RESULTADOS_F1_FILO_DE_AGUA.md](../../scripts/hidro/RESULTADOS_F1_FILO_DE_AGUA.md) |
+| `DVT-CUENCAS-H4-1568` | DVT | Con cuencas corregidas el intervalo nacional cubre al menos 85 % en el Caribe (T = 10) | NO_EVALUABLE | 82,1 % con 28 estaciones; se exigían 30 | #1568 | — | [RESULTADOS_CUENCAS_NACIONALES.md](../../docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md) |
+| `DVT-CUENCAS-H5-1568` | DVT | Área y lluvia (M1) estiman mejor la creciente que el caudal específico constante (B0) | CONFIRMADA | Δ mediana \|ε\| = −0,076 [−0,194; −0,012] | #1568 | — | [RESULTADOS_CUENCAS_NACIONALES.md](../../docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md) |
 | `DVT-EN11-1488` | DVT | El lecho del Cauca subió aguas abajo de Caregato: para el mismo caudal, el nivel en Las Varas es al menos 0,25 m mayor | NO_EVALUABLE | El 100 % de los caudales de Las Varas posteriores a 2021 usa la curva anterior a la rotura | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
 | `DVT-EN12-1488` | DVT | El sedimento que llega a Las Varas cayó más que el agua después de la rotura de Caregato | NO_EVALUABLE | El transporte publicado se explica en más de 99,9 % por el caudal: no es una medición independiente | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
 | `DVT-EN13-1488` | DVT | Con el río alto, el boquete de Caregato mantiene el nivel al menos 0,10 m más bajo en Las Varas y Achí | NO_CONCLUYENTE | Las Varas 1,96 m [1,31; 2,44] y Achí 1,35 m [1,16; 1,73]; Achí falla el control previo (−0,14 m, límite 0,10) | #1488 | — | [RESULTADOS_MOJANA_POST2021.md](../../docs/investigacion/RESULTADOS_MOJANA_POST2021.md) |
@@ -164,6 +191,9 @@ Cada hipótesis preregistrada de StructAI, con su veredicto y su destino. Las co
 | `DVT-EN22-1488` | DVT | A igual nivel, el Cauca cambió de ancho después de 2021 (radar) | NO_CONFIRMADA | Achí +9,2 % (p de Holm 0,10); Las Varas +0,6 %; control −6,7 % | #1488 | ABSTENERSE | [RESULTADOS_MOJANA_SATELITE.md](../../docs/investigacion/RESULTADOS_MOJANA_SATELITE.md) |
 | `DVT-EN23-1488` | DVT | El agua de más en el interior de La Mojana persiste al descontar la lluvia y el nivel del San Jorge | NO_CONCLUYENTE | +3,2 puntos [2,0; 4,6]; falla la rotura falsa de 2018 (−1,9) y el rango de Magangué (56 % < 80 %) | #1488 | — | [RESULTADOS_MOJANA_ATRIBUCION.md](../../docs/investigacion/RESULTADOS_MOJANA_ATRIBUCION.md) |
 | `DVT-LIT-CAUDAL` | DVT | Ecuaciones de caudal máximo de la literatura | NO_EVALUABLE | Ninguna evaluable (acceso al texto y rango de validez) | #154 | — | [RESULTADOS_LITERATURA_CAUDALES.md](../../scripts/hidro/RESULTADOS_LITERATURA_CAUDALES.md) |
+| `DVT-M1LLUVIA-H1-1568` | DVT | El modelo de área y lluvia (M1) se equivoca menos que el caudal específico constante (B0) en estaciones que no se usaron para ajustarlo (T = 10) | CONFIRMADA | Δ media \|ε\| = −0,205 [−0,290; −0,121] en 236; −0,124 [−0,271; +0,021] en las 95 nuevas | #1568 | — | [RESULTADOS_MODELO_LLUVIA.md](../../docs/investigacion/RESULTADOS_MODELO_LLUVIA.md) |
+| `DVT-REAJUSTE-H1-1568` | DVT | Con las 470 estaciones de área revisada, M1 se equivoca menos que B0 en validación ciega por zonas (T = 10) | CONFIRMADA | Δ media \|ε\| = −0,177 [−0,241; −0,120] en 470 | #1568 | — | [RESULTADOS_REAJUSTE_470.md](../../docs/investigacion/RESULTADOS_REAJUSTE_470.md) |
+| `DVT-REAJUSTE-H2-1568` | DVT | El intervalo de M1 reajustado cubre 85 a 97 % en validación ciega por zonas y al menos 80 % por región, tercio de área y tercio de lluvia (T = 10) | CONFIRMADA | 90,2 % (424 de 470); grupo más bajo, Orinoquia 84,4 % | #1568 | — | [RESULTADOS_REAJUSTE_470.md](../../docs/investigacion/RESULTADOS_REAJUSTE_470.md) |
 | `RVI-FZ1-1507` | RVI | Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx | NO_CONFIRMADA | 585 campos de 110 rutas aceptan true como número; un error 500 corregido; 0 fallos con datos faltantes o no finitos | #1507 | — | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
 | `RVI-FZ2-1506` | RVI | Ningún endpoint de cálculo ignora en silencio un campo desconocido | NO_CONFIRMADA | 134 niveles de 80 rutas; 108 esquemas abiertos | #1506 | — | [RESULTADOS_FUZZING_CONTRATOS.md](../../docs/investigacion/RESULTADOS_FUZZING_CONTRATOS.md) |
 
@@ -211,3 +241,16 @@ Se publican en `packages/contrato-motor/contrato_motor/reglas_abstencion.json` y
 | `AB-DVT-EN22-1488` | ABSTENERSE | tema ∈ {cambio_del_lecho}; fuente ∈ {ancho_satelital} | No digo si el lecho subió o bajó a partir del ancho del agua: el ancho a igual nivel depende de las orillas, no del fondo sumergido (EN19, EN22). Se necesita batimetría. |
 | `AB-DVT-SM2-1525` | NO_PREDECIR | tema ∈ {pronostico_sismo} | No pronostico la fecha, el lugar ni la magnitud de un sismo: los grandes ocurren sin ciclos ni rachas detectables (SM2). Para diseñar rige la amenaza de la NSR-10. |
 | `AB-DVT-SM4-1525` | NO_PREDECIR | tema ∈ {sismos}; predictor ∈ {ONI, ENSO} | No relaciono El Niño con los sismos: en 50 años de catálogo no hay un cambio detectable del ritmo mundial (SM4). |
+| `AB-DVT-IC90-AREAS-1566` | ADVERTIR | tema ∈ {caudal_especifico_regional}; region ∈ {andina, caribe, pacifica, orinoquia} | Calibración en revisión: 48 de las 257 cuencas usadas no cuadran con la lluvia que reciben, la mayoría por un área mal medida. Eso infla el límite superior del intervalo; el valor central casi no cambia al corregirlas. Tómelo solo como orden de magnitud (#1566, #1568). |
+
+## Informes sin hipótesis propia
+
+| Archivo | Motivo |
+|---|---|
+| scripts/evaluacion/indice_local/resultados/RESULTADOS_FASE2.md | Evaluación de infraestructura del RAG (#236): índice local frente a RPC con regla de decisión preregistrada en docs/evaluacion/PREREGISTRO_INDICE_LOCAL.md; no es una hipótesis RVI ni DVT. |
+
+## Informes sin hipótesis
+
+| Informe | Motivo |
+|---|---|
+| scripts/evaluacion/indice_local/resultados/RESULTADOS_FASE2.md | Evaluación de infraestructura del RAG (#236): índice local frente a RPC con regla de decisión preregistrada en docs/evaluacion/PREREGISTRO_INDICE_LOCAL.md; no es una hipótesis RVI ni DVT. |

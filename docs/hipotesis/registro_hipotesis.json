@@ -455,7 +455,7 @@
    "destino": "LIMITE",
    "motor": null,
    "regla": null,
-   "nota": "No se gradúa (regla 3 del protocolo): no supera al caudal específico constante B0, −0,044 [−0,199; +0,069]; la pendiente sale con signo no interpretable. Se graduó B0 (DVT-REG-B0)."
+   "nota": "No se gradúa (regla 3 del protocolo): no supera al caudal específico constante B0, −0,044 [−0,199; +0,069]; la pendiente sale con signo no interpretable. Se graduó B0 (DVT-REG-B0). Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
   },
   {
    "id": "DVT-REG-B0",
@@ -486,7 +486,7 @@
     },
     "mensaje": "No doy un caudal de tamizaje en la Amazonía: ninguna de las 257 estaciones calibradas está en esa región (#151)."
    },
-   "nota": "Primer motor graduado con PROTOCOLO_GRADUACION.md (2026-12-07)."
+   "nota": "Primer motor graduado con PROTOCOLO_GRADUACION.md (2026-12-07). Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
   },
   {
    "id": "DVT-REG-PEND",
@@ -503,7 +503,7 @@
    "destino": "LIMITE",
    "motor": null,
    "regla": null,
-   "nota": "Preregistrado en #602 (comentario 7526732010). El p90 no estratifica: 90 % de la calibración es montaña. En validación interna ME ≈ B0-E (1,66 vs 1,73): la ventaja del held-out puede venir de su menor calidad (rep > 0,10). B0 se queda."
+   "nota": "Preregistrado en #602 (comentario 7526732010). El p90 no estratifica: 90 % de la calibración es montaña. En validación interna ME ≈ B0-E (1,66 vs 1,73): la ventaja del held-out puede venir de su menor calidad (rep > 0,10). B0 se queda. Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
   },
   {
    "id": "DVT-NOEST",
@@ -530,7 +530,7 @@
     },
     "mensaje": "El modelo de caudales no se transfiere bien al Caribe (error de factor 3): tómelo solo como orden de magnitud y busque aforos."
    },
-   "nota": ""
+   "nota": "Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
   },
   {
    "id": "DVT-E1-PENDCAUCE",
@@ -562,7 +562,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": ""
+   "nota": "Por repetir: usa las cuencas de #151 y 48 de 257 no cuadran con la lluvia que reciben (#1566)."
   },
   {
    "id": "DVT-CHIRPS-B",
@@ -1391,7 +1391,7 @@
    "destino": "INFORMATIVA",
    "motor": null,
    "regla": null,
-   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md."
+   "nota": "Corrido con la masa sísmica anterior a #1353: ver docs/memoria_calculo/VERSION_MASA_SISMICA.md. Repetida en #307: la parte de altura no se sostiene con edificios al día."
   },
   {
    "id": "RVI-292-UMAX",
@@ -2276,6 +2276,283 @@
    "regla": null,
    "nota": "Curva antigua no es caudal falso. 57 de 121 activas no se pudieron evaluar. Función: contrato_motor.curva_gasto."
   },
+ {
+   "id": "DVT-EN25B-1512",
+   "titulo": "En las 635 estaciones no vistas en EN25, más del 10 % de las activas y evaluables publica el caudal con una curva sin cambio detectable en 10 años o más",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1512,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CENSO_CURVAS.md",
+    "docs/investigacion/PREREGISTRO_CENSO_CURVAS_2026-12.md",
+    "scripts/hidro/censo_curvas.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "37 de 145 (26 %) [18 %; 34 %]; censo del país: 55 de 209 evaluadas",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Curva antigua no es caudal falso. 162 de 371 activas no se pudieron evaluar; con todas en el denominador, 15 % [11 %; 19 %]."
+  },
+ {
+   "id": "DVT-EN25B-H2-1512",
+   "titulo": "Lo mismo en las 935 estaciones, sumando con el método por sesgo las que el nivel diario no permite evaluar",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1512,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CENSO_CURVAS.md",
+    "docs/investigacion/PREREGISTRO_CENSO_CURVAS_2026-12.md",
+    "scripts/hidro/censo_curvas.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "El método no pasó su compuerta: acierto 89 % (exigido 90 %) y 15 % de curvas nuevas dadas por antiguas (tope 5 %)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Función edad_curva_por_sesgo: solo para repetir el censo, ningún motor decide con ella."
+  },
+ {
+   "id": "DVT-EN25C-1512",
+   "titulo": "Entre las 162 estaciones que el nivel diario no permitió evaluar, más del 10 % de las evaluables con datos horarios usa una curva sin cambio detectable en 10 años o más",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1512,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CURVAS_HORARIAS.md",
+    "docs/investigacion/PREREGISTRO_CURVAS_HORARIAS_2026-12.md",
+    "scripts/hidro/curvas_horarias.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "El método horario no pasó su compuerta: coincidió 85 % con el diario (exigido 90 %) y dio por antiguas al 21 % de las nuevas (tope 5 %)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Exploratorio: en los 9 desacuerdos falló el método diario; 18 de 39 años que dio por distintos no eran un cambio. Falta confirmarlo en estaciones no vistas."
+  },
+ {
+   "id": "DVT-EN25D-H4-1512",
+   "titulo": "Más del 20 % de los años que el método diario da por distintos cumple la curva actual hora por hora",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1512,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_VALIDACION_HORARIA.md",
+    "docs/investigacion/PREREGISTRO_VALIDACION_HORARIA_2026-12.md",
+    "scripts/hidro/validar_horario.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "41 de 97 (42 %) [32 %; 54 %]",
+   "destino": "LIMITE",
+   "motor": null,
+   "regla": null,
+   "nota": "edad_curva da una edad mínima con promedios diarios; avisado en su documentación."
+  },
+ {
+   "id": "DVT-EN25D-H5-1512",
+   "titulo": "El método horario acierta en 90 % o más cuando se le esconden las horas anteriores al último año",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1512,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_VALIDACION_HORARIA.md",
+    "docs/investigacion/PREREGISTRO_VALIDACION_HORARIA_2026-12.md",
+    "scripts/hidro/validar_horario.py",
+    "scripts/hidro/curvas_horarias.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "111 de 116 (96 %); 2,8 % de curvas nuevas dadas por antiguas. Estimación del país: 108 de 347 (31 %) [26 %; 36 %]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El total del país es descriptivo: la compuerta se fijó después de ver el conteo de las 162. Curva antigua no es caudal falso."
+  },
+ {
+   "id": "DVT-EN25E-H6-1582",
+   "titulo": "Al renovar la curva nivel–caudal, el caudal de aguas altas para el mismo nivel cambia más del 10 % en la estación mediana",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1582,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_SALTO_CURVAS.md",
+    "docs/investigacion/PREREGISTRO_SALTO_CURVAS_2026-12.md",
+    "scripts/hidro/salto_curvas.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "18 % [15 %; 22 %] en 191 estaciones; aguas bajas, 36 %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No es el error de las curvas sin renovar: las curvas se cambian cuando los aforos se apartan."
+  },
+ {
+   "id": "DVT-EN25E-H7-1582",
+   "titulo": "El cambio de caudal al renovar la curva crece con los años que duró la anterior",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1582,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_SALTO_CURVAS.md",
+    "docs/investigacion/PREREGISTRO_SALTO_CURVAS_2026-12.md",
+    "scripts/hidro/salto_curvas.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "ρ = 0,19 (p = 0,0005) en 314 renovaciones; efecto débil",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "La predicción era que no pasaría. Sin las curvas de un solo año, ρ = 0,10 (p = 0,08): no permite calcular un error por año."
+  },
+ {
+   "id": "DVT-FREATICO-H1-432",
+   "titulo": "Con el agua 0,5 m más arriba, la capacidad portante de una zapata en arena baja 10 % o más en la mayoría de los sondeos",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 432,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_FREATICO_COSTERO.md",
+    "docs/investigacion/PREREGISTRO_FREATICO_COSTERO_2026-12.md",
+    "packages/motor-geotecnia/validacion/freatico_costero.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "53 % [35 %; 72 %] de 58 sondeos en 31 sitios",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Cálculo con motores, no medición. La pérdida salta cuando el agua sobrepasa la base de la zapata (visto después)."
+  },
+ {
+   "id": "DVT-FREATICO-H2-432",
+   "titulo": "Con el agua 0,5 m más arriba, empeoran por licuación más sondeos de los que dejan de cumplir por capacidad portante",
+   "ciclo": "DVT",
+   "dominio": "geotecnia",
+   "issue": 432,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_FREATICO_COSTERO.md",
+    "docs/investigacion/PREREGISTRO_FREATICO_COSTERO_2026-12.md",
+    "packages/motor-geotecnia/validacion/freatico_costero.py"
+   ],
+   "veredicto": "NO_CONCLUYENTE",
+   "efecto": "17 % frente a 33 %; diferencia [−44; +6] puntos",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Suelos de otros países; faltan perfiles del Caribe (#329)."
+  },
+ {
+   "id": "DVT-AK-H1-307",
+   "titulo": "El kriging con aprendizaje activo da β a ±0,05 en 95 % de los pórticos",
+   "ciclo": "DVT",
+   "dominio": "estructural",
+   "issue": 307,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "82 de 98 (84 %) [75; 90]; los otros 16 no convergen",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Cuando converge, error máximo 0,025. Los 28 elementos sin converger son columnas."
+  },
+ {
+   "id": "DVT-AK-H2-307",
+   "titulo": "El kriging usa 10 veces menos llamadas al estado límite",
+   "ciclo": "DVT",
+   "dominio": "estructural",
+   "issue": 307,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "1.136 veces menos [1.117; 1.158]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Frente a FORM con muestreo por importancia de 200.000 puntos."
+  },
+ {
+   "id": "DVT-AK-H3-307",
+   "titulo": "El kriging usa 10 veces menos procesador",
+   "ciclo": "DVT",
+   "dominio": "estructural",
+   "issue": 307,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "0,048 [0,046; 0,049]: unas 21 veces más lento",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El estado límite es una fórmula. No se probó con análisis costosos."
+  },
+ {
+   "id": "DVT-AK-H4-307",
+   "titulo": "FORM solo da β a ±0,05 en 95 % de los pórticos",
+   "ciclo": "DVT",
+   "dominio": "estructural",
+   "issue": 307,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_307_APRENDIZAJE_ACTIVO.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "42 de 98 (43 %) [34; 53]",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Sesgo optimista de 0,05 en vigas."
+  },
+ {
+   "id": "DVT-F3B2-ZONA-307",
+   "titulo": "Con edificios al día, más β en zona sísmica alta que en baja, y β disperso",
+   "ciclo": "DVT",
+   "dominio": "estructural",
+   "issue": 307,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_307B_CORPUS_Y_FORM.md"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Alta menos baja +2,41 [2,04; 2,68], variante central",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "H-F3b-1 y H-F3b-2 repetidas; no ciega. Cumplen en las tres variantes."
+  },
+ {
+   "id": "DVT-F3B2-ALTURA-307",
+   "titulo": "Con edificios al día, en zona baja los pórticos altos tienen más β que los bajos",
+   "ciclo": "DVT",
+   "dominio": "estructural",
+   "issue": 307,
+   "fuentes": [
+    "docs/memoria_calculo/RESULTADOS_307B_CORPUS_Y_FORM.md"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "+0,39 [−0,05; 0,79]; en noviembre era +0,93",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "H-F3b-3 repetida. La ventaja venía de secciones sobredimensionadas del optimizador anterior."
+  },
+ {
+   "id": "DVT-EDIFICIO-FEMA451-1588",
+   "titulo": "El motor 3D reproduce las nueve etapas del edificio de 12 pisos de FEMA 451 (cap. 6) dentro de tolerancias fijadas antes de calcular",
+   "ciclo": "DVT",
+   "dominio": "estructuras",
+   "issue": 1588,
+   "fuentes": [
+    "docs/validacion_edificio/RESULTADOS_EDIFICIO_FEMA451.md",
+    "docs/validacion_edificio/PREREGISTRO_EDIFICIO_FEMA451.md",
+    "scripts/validacion/edificio_fema451.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Seis de nueve etapas completas. Fallan la carga de la losa en vigas (−67 y −38 %, defecto corregido), una deriva de 12 (−10,5 %) y la separación por Ash (−3,6 %, lado seguro)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "Un solo edificio y de otra norma. El defecto de la losa se corrigió en #1589; el veredicto es el de la primera corrida."
+  },
   {
    "id": "RVI-FZ1-1507",
    "titulo": "Ningún endpoint de cálculo acepta un dato faltante, booleano o no finito, ni responde 5xx",
@@ -2459,7 +2736,275 @@
    "motor": null,
    "regla": null,
    "nota": "No se refiere a las réplicas cercanas."
+  },
+ {
+   "id": "DVT-IC90-H1-1566",
+   "titulo": "El intervalo del 90 % del caudal específico nacional cubre menos de 80 % en el Caribe (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1566,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_IC90_REGIONAL.md",
+    "docs/investigacion/PREREGISTRO_IC90_REGIONAL_2026-12.md",
+    "scripts/hidro/ic90_regional.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "74,6 % [62; 89], n = 59",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "La causa son cuencas mal delineadas, no la región: ver DVT-IC90-AREAS-1566."
+  },
+ {
+   "id": "DVT-IC90-H2-1566",
+   "titulo": "Un intervalo que mezcla residuos de la región y del país cubre al menos 85 % en Andina, Caribe y Pacífica (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1566,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_IC90_REGIONAL.md",
+    "docs/investigacion/PREREGISTRO_IC90_REGIONAL_2026-12.md",
+    "scripts/hidro/ic90_regional.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "89,5 / 88,1 / 97,1 %",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No se adopta: ensancharía el intervalo para tapar áreas erróneas."
+  },
+ {
+   "id": "DVT-IC90-H3-1566",
+   "titulo": "El intervalo mixto es más angosto que el puramente regional",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1566,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_IC90_REGIONAL.md",
+    "docs/investigacion/PREREGISTRO_IC90_REGIONAL_2026-12.md",
+    "scripts/hidro/ic90_regional.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "Sí en Caribe y Pacífica; en la Andina es más ancho (3,87 frente a 3,44 en ln)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+ {
+   "id": "DVT-IC90-AREAS-1566",
+   "titulo": "En parte de las 257 cuencas de #151 sale más agua de la que llueve: el área está mal medida o la lluvia se queda corta",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1566,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_IC90_REGIONAL.md",
+    "docs/investigacion/PREREGISTRO_IC90_REGIONAL_2026-12.md",
+    "scripts/hidro/areas_incompatibles.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "48 de 257 (35 de 59 en el Caribe); frente a CAMELS-COL, de 12 comparables 9 tienen el área mal y 3 bien. Sin ellas el límite superior a 10 años baja de 25,3 a 3,8 veces el valor central y el central baja 15 %",
+   "destino": "ABSTENCION",
+   "motor": null,
+   "regla": {
+    "accion": "ADVERTIR",
+    "cuando": {
+     "tema": [
+      "caudal_especifico_regional"
+     ],
+     "region": [
+      "andina",
+      "caribe",
+      "pacifica",
+      "orinoquia"
+     ]
+    },
+    "mensaje": "Calibración en revisión: 48 de las 257 cuencas usadas no cuadran con la lluvia que reciben, la mayoría por un área mal medida. Eso infla el límite superior del intervalo; el valor central casi no cambia al corregirlas. Tómelo solo como orden de magnitud (#1566, #1568)."
+   },
+   "nota": "Posterior a los datos (enmienda 1). La baja del central no se sostuvo al corregir las áreas (#1568). Guarda: contrato_motor.balance_hidrico. Las constantes del motor esperan la versión 1.1.0 (#1562)."
+  },
+ {
+   "id": "DVT-CUENCAS-H1-1568",
+   "titulo": "El intervalo nacional de B0 con cuencas corregidas cubre entre 85 y 97 % de estaciones aparte (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md",
+    "docs/investigacion/PREREGISTRO_CUENCAS_NACIONALES_2026-12.md",
+    "scripts/hidro/revalidar_cuencas.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "84,0 % (121 de 144)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "No se proponen constantes nuevas para el motor."
+  },
+ {
+   "id": "DVT-CUENCAS-H2-1568",
+   "titulo": "Con cuencas corregidas el límite superior del intervalo queda por debajo de 8 veces el valor central (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md",
+    "docs/investigacion/PREREGISTRO_CUENCAS_NACIONALES_2026-12.md",
+    "scripts/hidro/revalidar_cuencas.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "3,9 veces; antes 25,3",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+ {
+   "id": "DVT-CUENCAS-H3-1568",
+   "titulo": "Con cuencas corregidas el factor de error típico de B0 baja de 1,70 (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md",
+    "docs/investigacion/PREREGISTRO_CUENCAS_NACIONALES_2026-12.md",
+    "scripts/hidro/revalidar_cuencas.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "1,65 en validación ciega; antes 1,81",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "En las estaciones aparte es 2,06."
+  },
+ {
+   "id": "DVT-CUENCAS-H4-1568",
+   "titulo": "Con cuencas corregidas el intervalo nacional cubre al menos 85 % en el Caribe (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md",
+    "docs/investigacion/PREREGISTRO_CUENCAS_NACIONALES_2026-12.md",
+    "scripts/hidro/revalidar_cuencas.py"
+   ],
+   "veredicto": "NO_EVALUABLE",
+   "efecto": "82,1 % con 28 estaciones; se exigían 30",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": ""
+  },
+ {
+   "id": "DVT-CUENCAS-H5-1568",
+   "titulo": "Área y lluvia (M1) estiman mejor la creciente que el caudal específico constante (B0)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_CUENCAS_NACIONALES.md",
+    "docs/investigacion/PREREGISTRO_CUENCAS_NACIONALES_2026-12.md",
+    "scripts/hidro/revalidar_cuencas.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Δ mediana |ε| = −0,076 [−0,194; −0,012]",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Contradice la conclusión de #151, hecha con cuencas mal delineadas. M1 no se gradúa aquí."
+  },
+ {
+   "id": "DVT-M1LLUVIA-H1-1568",
+   "titulo": "El modelo de área y lluvia (M1) se equivoca menos que el caudal específico constante (B0) en estaciones que no se usaron para ajustarlo (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MODELO_LLUVIA.md",
+    "docs/investigacion/PREREGISTRO_MODELO_LLUVIA_2026-12.md",
+    "scripts/hidro/modelo_lluvia.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Δ media |ε| = −0,205 [−0,290; −0,121] en 236; −0,124 [−0,271; +0,021] en las 95 nuevas",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "En las nuevas solas la mejora no es concluyente. Línea base nueva; el motor no cambia porque H2 falla."
+  },
+ {
+   "id": "DVT-M1LLUVIA-H2-1568",
+   "titulo": "El intervalo de M1 cubre entre 85 y 97 % de las estaciones nuevas y al menos 80 % por región (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_MODELO_LLUVIA.md",
+    "docs/investigacion/PREREGISTRO_MODELO_LLUVIA_2026-12.md",
+    "scripts/hidro/modelo_lluvia.py"
+   ],
+   "veredicto": "NO_CONFIRMADA",
+   "efecto": "85,3 % (81 de 95); Andina 78,3 % (36 de 46)",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "El intervalo de M1 no se publica. Las 8 fallas andinas por debajo son ríos donde sale menos del 20 % de la lluvia (exploratorio); el ruido de los registros cortos no lo explica."
+  },
+ {
+   "id": "DVT-REAJUSTE-H1-1568",
+   "titulo": "Con las 470 estaciones de área revisada, M1 se equivoca menos que B0 en validación ciega por zonas (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_REAJUSTE_470.md",
+    "docs/investigacion/PREREGISTRO_REAJUSTE_470_2026-12.md",
+    "scripts/hidro/reajuste_470.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "Δ media |ε| = −0,177 [−0,241; −0,120] en 470",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Datos reutilizados: no es una confirmación independiente."
+  },
+ {
+   "id": "DVT-REAJUSTE-H2-1568",
+   "titulo": "El intervalo de M1 reajustado cubre 85 a 97 % en validación ciega por zonas y al menos 80 % por región, tercio de área y tercio de lluvia (T = 10)",
+   "ciclo": "DVT",
+   "dominio": "hidrologia",
+   "issue": 1568,
+   "fuentes": [
+    "docs/investigacion/RESULTADOS_REAJUSTE_470.md",
+    "docs/investigacion/PREREGISTRO_REAJUSTE_470_2026-12.md",
+    "scripts/hidro/reajuste_470.py"
+   ],
+   "veredicto": "CONFIRMADA",
+   "efecto": "90,2 % (424 de 470); grupo más bajo, Orinoquia 84,4 %",
+   "destino": "ABIERTA",
+   "motor": null,
+   "regla": null,
+   "nota": "Datos reutilizados. En ríos donde sale menos del 20 % de la lluvia cubre 6 de 20 (exploratorio). Se propone para la evidencia 1.1.0 (#1562); el motor no cambia sin revisión humana."
+  },
+ {
+   "id": "DVT-PRECIOS-2018-528",
+   "titulo": "El índice del DANE por insumo con nivel corregido actualiza los precios de 2018 con menos error que dejarlos quietos o usar 1,82",
+   "ciclo": "DVT",
+   "dominio": "precios",
+   "issue": 528,
+   "fuentes": [
+    "scripts/precios/actualizacion_2018/RESULTADOS_ACTUALIZACION_2018.md",
+    "scripts/precios/actualizacion_2018/PREREGISTRO_ACTUALIZACION_2018.md",
+    "scripts/precios/actualizacion_2018/evaluar.py"
+   ],
+   "veredicto": "EXPLORATORIA",
+   "efecto": "Error típico 0,168 frente a 0,626 sin actualizar y 0,156 con 1,82 (empate); rango del 80 %: multiplicar o dividir por 1,48",
+   "destino": "INFORMATIVA",
+   "motor": null,
+   "regla": null,
+   "nota": "19 parejas de mercado, 12 ya vistas. 1,82 no se descarta. Tubería, accesorios y acabados sin comprobar. Falta muestra nueva de Barranquilla."
   }
  ],
- "fuentes_sin_hipotesis": {}
+ "fuentes_sin_hipotesis": {
+  "scripts/evaluacion/indice_local/resultados/RESULTADOS_FASE2.md": "Evaluación de infraestructura del RAG (#236): índice local frente a RPC con regla de decisión preregistrada en docs/evaluacion/PREREGISTRO_INDICE_LOCAL.md; no es una hipótesis RVI ni DVT."
+ }
 }

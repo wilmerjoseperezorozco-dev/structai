@@ -6,14 +6,16 @@ y reglas constructivas (la columna no crece hacia arriba; máximo de secciones d
 
 Por qué no es un MILP "puro": la rigidez de un piso depende de los vecinos, así que la deriva no es separable. Se resuelve así:
   1. Biblioteca: cada sección candidata se analiza y diseña como pórtico UNIFORME (ruta escalar de referencia, `Portico.resolver`),
-     lo que da, por piso, su costo, su deriva y su razón deriva/cortante de piso (rigidez efectiva).
-  2. MILP (scipy/HiGHS): x[j,s] binaria; un candidato por piso; deriva por piso con la razón de la biblioteca y el cortante del
-     paso anterior; columna no creciente; tope de secciones distintas; cortes que excluyen asignaciones ya evaluadas.
-  3. Verificación EXACTA de la asignación (análisis matricial del pórtico real con secciones por piso, diseño por piso de arriba
-     hacia abajo con la columna fuerte–viga débil contra la columna superior real). Si falla o mejora, se actualiza la razón
-     deriva/cortante con lo medido, se añade un corte y se vuelve a resolver.
-  El resultado es la mejor asignación VERIFICADA entre las exploradas; no se afirma optimalidad global (la rigidez del MILP es
-  un sustituto del tipo edificio de cortante). El ahorro se mide contra el mejor pórtico uniforme de la MISMA biblioteca.
+     lo que da, por piso, su costo.
+  2. MILP (scipy/HiGHS): x[j,s] binaria; un candidato por piso; deriva de cada piso linealizada alrededor de la mejor asignación
+     verificada, con el efecto de cambiar la sección de CUALQUIER piso (#1574); columna no creciente; tope de secciones
+     distintas; cortes que excluyen asignaciones ya evaluadas. Si ningún uniforme cumple, se linealiza alrededor del de menor
+     deriva.
+  3. Verificación EXACTA de la asignación: primero la deriva (un análisis lateral) y, si cumple, análisis matricial del pórtico
+     real con secciones por piso y diseño por piso de arriba hacia abajo, con la columna fuerte–viga débil contra la columna
+     superior real. Lo medido corrige la linealización; si mejora, se vuelve a linealizar alrededor de lo hallado.
+  El resultado es la mejor asignación VERIFICADA entre las exploradas; no se afirma optimalidad global (la deriva
+  del MILP es una linealización). El ahorro se mide contra el mejor pórtico uniforme de la MISMA biblioteca.
 
 Supuestos adicionales: ancho de nudo para la cara de la viga = menor de las dos columnas adyacentes (conservador en momento);
 ΣMnb de los vigas del piso j contra la columna j y la columna j+1; el nudo de la base (cimentación) no se verifica.
@@ -50,12 +52,20 @@ LIMITE_TIEMPO_S = 60.0          # tope de la búsqueda MILP+verificación; si se
 # respuesta en cualquier máquina (#1246). Unidad = un análisis solo lateral (caso E) del pórtico; una evaluación completa
 # (D, L, E y diseño de cada piso) cuesta PESO_EVALUACION unidades (medido: ~0,46 s frente a ~0,03 s en el caso de #1264).
 PESO_EVALUACION = 15
+# Resolver el MILP también cuesta y crece con los pisos: se cobra n unidades (2n con topes de secciones distintas) para que el
+# presupuesto acote el tiempo (#1574). Aproximado: medido entre 0,1 y 1 s por MILP.
+# Con la deriva dentro, el MILP se corta por brecha y por nodos (determinista), no por reloj: la deriva ya es aproximada y
+# demostrar el último 0,1 % llegó a costar minutos (#1574). Clave: ¿se minimiza el exceso de deriva?
+LIMITES_MILP = {False: {"mip_rel_gap": 2e-3, "node_limit": 300}, True: {"mip_rel_gap": 0.3, "node_limit": 1}}
+MAX_BUSCAR_PARTIDA = 10         # intentos de hallar un primer diseño minimizando la deriva; después se abstiene
+FALLOS_PARA_RELINEALIZAR = 12   # sin ningún diseño que cumpla, tras estos fallos se linealiza alrededor del de menor deriva
+RESERVA_EVALUACIONES = 8        # solo se vuelve a linealizar si después alcanza para evaluar al menos estas asignaciones
 PISO_TOLERANCIA = 0.03          # tolerancia mínima de la cota aun con costos calibrados
 TOLERANCIA_COTA = 0.05          # el costo del MILP viene de pórticos uniformes: puede sobreestimar el real hasta ~esta fracción
 
 SUPUESTOS = (
     "Cada piso tiene su propia sección de columna cuadrada y de viga; dentro del piso todas iguales.",
-    "El MILP usa la razón deriva/cortante de piso medida en pórticos uniformes (sustituto de cortante) y la corrige con lo medido en cada verificación; el resultado es la mejor asignación verificada, no un óptimo global demostrado.",
+    "El MILP usa la deriva de cada piso linealizada alrededor de la mejor asignación verificada y la corrige con lo medido en cada verificación; el resultado es la mejor asignación verificada, no un óptimo global demostrado.",
     "Verificación exacta con análisis matricial del pórtico real; diseño por piso de arriba hacia abajo, la columna fuerte–viga débil se verifica contra la columna superior ya diseñada. El nudo de la base no se verifica.",
     "Cara de la viga: ancho de nudo = menor de las dos columnas adyacentes (conservador en momento).",
     "Nudo DES de la cabeza del piso j (#418) con la columna del piso j: cortante (C.21.7.4.1) y refuerzo transversal "
@@ -265,7 +275,7 @@ def _analizar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], ctx
     """Análisis matricial exacto de una asignación: fuerzas sísmicas, D/L/E, fuerzas de columna y derivas por piso.
 
     solo_lateral=True resuelve solo el caso E: las derivas y las fuerzas sísmicas son las mismas (no dependen de D ni de L),
-    pero `res` y `f` traen solo E. Lo usan la linealización y la razón optimista, que solo leen derivas y fe (#1268)."""
+    pero `res` y `f` traen solo E. Lo usan la linealización y el filtro de deriva, que solo leen derivas (#1268)."""
     n = len(p.alturas_piso_m)
     if len(asign) != n:
         raise ValueError("Una sección por piso")
@@ -279,8 +289,10 @@ def _analizar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], ctx
     elif p.fuerzas_laterales_kn:
         fe = tuple(p.fuerzas_laterales_kn)
     modelo, vigas_p, w_pp, nid, nx, ny = _modelo_pisos(p, asign)
+    w_col = _sp.pesos_columna_kn(p.alturas_piso_m, [(s.c, s.c) for s in asign])
     casos = {} if solo_lateral and fe is not None else {
-        "D": _pt.Caso("D", uniformes={k: p.carga_muerta_kn_m + w_pp[j] for j in range(n) for k in vigas_p[j]}),
+        "D": _pt.Caso("D", uniformes={k: p.carga_muerta_kn_m + w_pp[j] for j in range(n) for k in vigas_p[j]},
+                      nodales={nid(i, j + 1): (0.0, -w_col[j], 0.0) for j in range(n) for i in range(nx)}),
         "L": _pt.Caso("L", uniformes={k: p.carga_viva_kn_m for j in range(n) for k in vigas_p[j]})}
     if fe is not None:
         casos["E"] = _pt.Caso("E", nodales={nid(i, j): (fe[j - 1] / nx, 0.0, 0.0) for j in range(1, ny) for i in range(nx)})
@@ -391,8 +403,11 @@ def evaluar_asignacion(p: _dp.ProyectoPortico, asign: tuple[Seccion, ...], cap: 
 
 
 # --------------------------------------------------------------------- MILP
-def _resolver_milp(costos, permitido, secciones, n, tope_col, tope_viga, no_crecer, cortes):
-    """costos[j][s] (nan = no disponible), permitido[j][s] bool. → lista de índices por piso o None."""
+def _resolver_milp(costos, permitido, secciones, n, tope_col, tope_viga, no_crecer, cortes, derivas=None):
+    """costos[j][s] (nan = no disponible), permitido[j][s] bool. → lista de índices por piso o None.
+
+    derivas = (base[i], cambio[i][j][s], limite, elastico): deriva del piso i ≈ base[i] + Σ_j cambio[i][j][s_j] ≤ limite (#1574).
+    Con elastico=True se minimiza el exceso de deriva y el costo solo desempata: sirve para hallar un punto de partida."""
     var = {}
     for j in range(n):
         for s in range(len(secciones)):
@@ -405,10 +420,14 @@ def _resolver_milp(costos, permitido, secciones, n, tope_col, tope_viga, no_crec
     viga_keys = sorted({(secciones[s].b, secciones[s].h) for (_j, s) in var})
     ny_c = len(col_keys) if tope_col else 0
     ny_v = len(viga_keys) if tope_viga else 0
-    N = nv + ny_c + ny_v
+    elastico = derivas is not None and derivas[3]
+    N = nv + ny_c + ny_v + (1 if elastico else 0)          # la última variable es el exceso relativo de deriva
     obj = np.zeros(N)
     for (j, s), k in var.items():
         obj[k] = costos[j][s]
+    if elastico:
+        obj *= 1e-3 / max(float(obj.max()) * n, 1e-12)
+        obj[N - 1] = 1.0
     filas, lb, ub = [], [], []
 
     def nueva(coefs, lo, hi):
@@ -418,6 +437,13 @@ def _resolver_milp(costos, permitido, secciones, n, tope_col, tope_viga, no_crec
 
     for j in range(n):
         nueva({k: 1.0 for (jj, s), k in var.items() if jj == j}, 1.0, 1.0)
+    if derivas is not None:
+        base, cambio, lim, _e = derivas
+        for i in range(n):
+            coefs = {k: float(cambio[i][j][s]) / lim for (j, s), k in var.items()}
+            if elastico:
+                coefs[N - 1] = -1.0
+            nueva(coefs, -np.inf, 1.0 - float(base[i]) / lim)
     if no_crecer:
         # c_j ≥ c_{j+1}  ⇔  para todo umbral v:  Σ_{c_t ≥ v} x[j+1,t]  ≤  Σ_{c_s ≥ v} x[j,s]
         for j in range(n - 1):
@@ -432,30 +458,17 @@ def _resolver_milp(costos, permitido, secciones, n, tope_col, tope_viga, no_crec
                 if coefs:
                     nueva(coefs, -np.inf, 0.0)
     if tope_col:
-        for (j, s), k in var.items():
-            nueva({k: 1.0, nv + col_keys.index(secciones[s].c): -1.0}, -np.inf, 0.0)
+        for j in range(n):                             # agregada por piso: misma región entera, relajación más ajustada (#1574)
+            for q, c in enumerate(col_keys):
+                nueva({**{k: 1.0 for (jj, s), k in var.items() if jj == j and secciones[s].c == c}, nv + q: -1.0}, -np.inf, 0.0)
         nueva({nv + i: 1.0 for i in range(ny_c)}, 0.0, float(tope_col))
     if tope_viga:
-        for (j, s), k in var.items():
-            nueva({k: 1.0, nv + ny_c + viga_keys.index((secciones[s].b, secciones[s].h)): -1.0}, -np.inf, 0.0)
+        for j in range(n):
+            for q, bh in enumerate(viga_keys):
+                nueva({**{k: 1.0 for (jj, s), k in var.items() if jj == j and (secciones[s].b, secciones[s].h) == bh},
+                       nv + ny_c + q: -1.0}, -np.inf, 0.0)
         nueva({nv + ny_c + i: 1.0 for i in range(ny_v)}, 0.0, float(tope_viga))
     for corte in cortes:
-        if corte and corte[0] == "dom":
-            # corte de dominancia: la sección del piso j fallaba la deriva con todos los demás pisos iguales o MÁS blandos
-            # (c, b, h menores o iguales) → cualquier asignación en esa situación también falla
-            _t, j0, asig = corte
-            coefs = {}
-            for (j, s), k in var.items():
-                a = secciones[asig[j]]
-                t = secciones[s]
-                if j == j0:
-                    if s == asig[j]:
-                        coefs[k] = 1.0
-                elif t.c <= a.c and t.b <= a.b and t.h <= a.h:
-                    coefs[k] = 1.0
-            if (j0, asig[j0]) in var:
-                nueva(coefs, -np.inf, float(n - 1))
-            continue
         coefs = {var[(j, s)]: 1.0 for j, s in enumerate(corte) if (j, s) in var}
         if len(coefs) == len(corte):
             nueva(coefs, -np.inf, float(n - 1))
@@ -467,27 +480,43 @@ def _resolver_milp(costos, permitido, secciones, n, tope_col, tope_viga, no_crec
             vals.append(v)
     A = coo_matrix((vals, (rows, cols)), shape=(len(filas), N)).tocsr()
     integ = np.ones(N)
-    r = milp(obj, constraints=LinearConstraint(A, lb, ub), integrality=integ, bounds=Bounds(0, 1))
-    if not r.success:
+    sup = np.ones(N)
+    if elastico:
+        integ[N - 1], sup[N - 1] = 0, np.inf
+    r = milp(obj, constraints=LinearConstraint(A, lb, ub), integrality=integ, bounds=Bounds(0, sup),
+             options=None if derivas is None else LIMITES_MILP[elastico])
+    if r.x is None:
         return None, None
     elegido = [None] * n
     for (j, s), k in var.items():
         if r.x[k] > 0.5:
             elegido[j] = s
-    return elegido, float(r.fun)
+    return elegido, float(r.fun if r.success else r.mip_dual_bound)      # cortado por nodos: lo que acota es la cota dual
 
 
-def _linealizar(p, ctx, secciones, ref: tuple[Seccion, ...]) -> list[list[float]]:
-    """Razón deriva/cortante del piso j al cambiar SOLO ese piso de la asignación de referencia a cada sección de la biblioteca
-    (exacta para un cambio; aproximación local para varios)."""
+def _linealizar(p, ctx, secciones, ref: tuple[Seccion, ...]):
+    """(base[i], cambio[i][j][s]): deriva de cada piso i con la asignación `ref` y lo que cambia al poner la sección s en el piso
+    j. Exacta para UN cambio; para varios se suman los cambios. Se guarda la deriva de TODOS los pisos: rigidizar o ablandar uno
+    altera la de los vecinos, y mirar solo la propia descartaba asignaciones que sí cumplen (#1574). Cuesta n·S análisis laterales."""
     n = len(ref)
-    out = [[math.nan] * len(secciones) for _ in range(n)]
+    base = np.array(_analizar_asignacion(p, ref, ctx, solo_lateral=True)["derivas"])
+    cambio = np.zeros((n, n, len(secciones)))
     for j in range(n):
-        for s_, sec in enumerate(secciones):
-            a = _analizar_asignacion(p, tuple(sec if jj == j else ref[jj] for jj in range(n)), ctx, solo_lateral=True)
-            v = float(sum(a["fe"][j:]))
-            out[j][s_] = a["derivas"][j] / v if v > 0 else math.nan
-    return out
+        for s, sec in enumerate(secciones):
+            if sec != ref[j]:
+                a = _analizar_asignacion(p, ref[:j] + (sec,) + ref[j + 1:], ctx, solo_lateral=True)
+                cambio[:, j, s] = np.array(a["derivas"]) - base
+    return base, cambio
+
+
+def _corregir(base, cambio, ref, secciones, sel, medida) -> None:
+    """Ajusta el modelo para que sea exacto en la asignación recién medida: reparte el error entre los pisos que cambiaron.
+    La corrección va en los dos sentidos y se borra al volver a linealizar; no castiga una sección para siempre (#1574)."""
+    pisos = [j for j, s in enumerate(sel) if secciones[s] != ref[j]]
+    if pisos:
+        error = medida - base - sum(cambio[:, j, sel[j]] for j in pisos)
+        for j in pisos:
+            cambio[:, j, sel[j]] += error / len(pisos)
 
 
 def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_mm=BASES_MM, alturas_mm=ALTURAS_MM,
@@ -512,39 +541,28 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
     cabe = lambda u: presupuesto_trabajo is None or usado + u <= presupuesto_trabajo
     # 1. biblioteca (pórticos uniformes)
     costo = [[math.nan] * S for _ in range(n)]
-    razon = [[math.nan] * S for _ in range(n)]
-    deriva_u = [[math.nan] * S for _ in range(n)]
+    deriva_u = [math.inf] * S
     uniformes: list[tuple[int, Evaluacion]] = []
     for s, sec in enumerate(secciones):
         ev = evaluar_asignacion(p, (sec,) * n, cap, ctx, mat)
         usado += PESO_EVALUACION
         for j, pj in enumerate(ev.pisos):
-            deriva_u[j][s] = pj.deriva
             if pj.factible:
                 costo[j][s] = pj.costo
-            if ctx is not None and pj.cortante_diseno_kn > 0:
-                razon[j][s] = pj.deriva / pj.cortante_diseno_kn
+        deriva_u[s] = max(x.deriva for x in ev.pisos)
         if ev.factible:
             uniformes.append((s, ev))
     uniforme = min((e for _s, e in uniformes), key=lambda e: e.costo, default=None)
-    if ctx is not None and uniforme is None:   # razón OPTIMISTA (piso j con s, el resto con la más rígida); con un uniforme
-        # verificado se re-linealiza abajo alrededor de él y esta razón se sobrescribiría sin usarse (#1264: 240 análisis)
-        rig = Seccion(max(x.c for x in secciones), max(x.b for x in secciones), max(x.h for x in secciones))
-        usado += n * S
-        for j in range(n):
-            for s, sec in enumerate(secciones):
-                a = _analizar_asignacion(p, tuple(sec if jj == j else rig for jj in range(n)), ctx, solo_lateral=True)
-                v = float(sum(a["fe"][j:]))
-                razon[j][s] = a["derivas"][j] / v if v > 0 else math.nan
     t_bib = time.perf_counter() - t0
     # 2-3. MILP + verificación
     limite = _dp.DERIVA_MAX / max(p.factor_deriva_fisurada, 1e-9)
-    v_star = ([pj.cortante_diseno_kn for pj in uniforme.pisos] if uniforme is not None
-              else [0.0] * n)
     presupuesto_agotado = False
-    if ctx is not None and uniforme is not None:       # re-linealiza la deriva alrededor del mejor verificado (incumbente)
+    ref = modelo = None        # asignación alrededor de la que se linealiza la deriva
+    if ctx is not None:
+        # sin uniforme que cumpla se parte del de menor deriva: la búsqueda puede hallar uno con secciones distintas (#1574)
+        ref = uniforme.asignacion if uniforme is not None else (secciones[min(range(S), key=lambda s: deriva_u[s])],) * n
         if cabe(n * S):
-            razon = _linealizar(p, ctx, secciones, uniforme.asignacion)
+            modelo = _linealizar(p, ctx, secciones, ref)
             usado += n * S
         else:
             presupuesto_agotado = True
@@ -555,8 +573,11 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
     sobreestima = 0.0          # mayor sobreestimación observada del costo del MILP frente al exacto (cota calibrada)
     observado = False
     milp_iteraciones = 0
+    peso_milp = n * (2 if max_columnas_distintas or max_vigas_distintas else 1)
+    libre = [[True] * S for _ in range(n)]
+    fallos, partidas, menor_exceso = 0, 0, (math.inf, None)
     for it in range(max_iter):
-        if presupuesto_agotado or not cabe(PESO_EVALUACION):
+        if presupuesto_agotado or not cabe(peso_milp + 1 + PESO_EVALUACION):
             log.append({"iteracion": it, "estado": "presupuesto de trabajo agotado"})
             presupuesto_agotado, completa = True, False
             break
@@ -564,47 +585,64 @@ def diseno_por_pisos(p: _dp.ProyectoPortico, *, columnas_mm=COLUMNAS_MM, bases_m
             log.append({"iteracion": it, "estado": "tiempo agotado"})
             completa = False
             break
-        permitido = [[True] * S for _ in range(n)]
-        if ctx is not None:
-            for j in range(n):
-                for s in range(S):
-                    r = razon[j][s]
-                    permitido[j][s] = (not math.isnan(r)) and r * v_star[j] <= limite * (1 + 1e-9)
         milp_iteraciones += 1
-        sel, obj = _resolver_milp(costo, permitido, secciones, n, max_columnas_distintas, max_vigas_distintas,
-                                  columna_no_crece, cortes)
+        usado += peso_milp
+        resolver = lambda derivas: _resolver_milp(costo, libre, secciones, n, max_columnas_distintas, max_vigas_distintas,
+                                                  columna_no_crece, cortes, derivas)
+        sel, obj = resolver(None if modelo is None else (*modelo, limite, False))
+        aproximado = False                             # ¿la asignación viene de minimizar la deriva y no el costo?
+        if sel is None and modelo is not None and mejor is None and partidas < MAX_BUSCAR_PARTIDA:
+            partidas += 1
+            sel, obj = resolver((*modelo, limite, True))
+            aproximado = True
         if sel is None:
+            completa = modelo is None or resolver(None)[0] is None
             log.append({"iteracion": it, "estado": "MILP infactible: no quedan asignaciones"})
             break
         tol = max(PISO_TOLERANCIA, 1.5 * sobreestima) if observado else tolerancia_cota
         if mejor is not None and obj * (1 - tol) >= mejor.costo:
+            if modelo is not None:                     # la deriva del MILP es aproximada: solo es completa si la cota cierra sin ella
+                _s, cota = resolver(None)
+                completa = cota is None or cota * (1 - tol) >= mejor.costo
             log.append({"iteracion": it, "estado": "cota del MILP (con tolerancia) ya no puede mejorar el mejor verificado", "cota": obj})
             break
         asign = tuple(secciones[s] for s in sel)
+        cortes.append(tuple(sel))
+        if modelo is not None:                         # filtro barato: un análisis lateral antes del diseño completo
+            medida = np.array(_analizar_asignacion(p, asign, ctx, solo_lateral=True)["derivas"])
+            usado += 1
+            _corregir(*modelo, ref, secciones, sel, medida)
+            if medida.max() > limite:
+                fallos += 1
+                log.append({"iteracion": it, "asignacion": [(a.c, a.b, a.h) for a in asign], "costo_milp": None if aproximado else obj,
+                            "factible": False, "costo_exacto": None, "motivos": ["deriva"]})
+                if medida.max() < menor_exceso[0]:
+                    menor_exceso = (float(medida.max()), asign)
+                if mejor is None and fallos >= FALLOS_PARA_RELINEALIZAR and menor_exceso[1] not in (None, ref) and cabe(n * S):
+                    ref, fallos = menor_exceso[1], 0
+                    modelo = _linealizar(p, ctx, secciones, ref)
+                    usado += n * S
+                continue
+        if not cabe(PESO_EVALUACION):
+            log.append({"iteracion": it, "estado": "presupuesto de trabajo agotado"})
+            presupuesto_agotado, completa = True, False
+            break
         ev = evaluar_asignacion(p, asign, cap, ctx, mat, descartar_por_deriva=True)
         usado += PESO_EVALUACION
-        cortes.append(tuple(sel))
-        entrada = {"iteracion": it, "asignacion": [(a.c, a.b, a.h) for a in asign], "costo_milp": obj,
+        entrada = {"iteracion": it, "asignacion": [(a.c, a.b, a.h) for a in asign], "costo_milp": None if aproximado else obj,
                    "factible": ev.factible, "costo_exacto": ev.costo if ev.factible else None}
         if ev.factible:
-            observado = True
-            sobreestima = max(sobreestima, (obj - ev.costo) / obj)
+            if not aproximado:
+                observado = True
+                sobreestima = max(sobreestima, (obj - ev.costo) / obj)
             if mejor is None or ev.costo < mejor.costo:
                 mejor = ev
-                if ctx is not None:
-                    v_star = [pj.cortante_diseno_kn for pj in ev.pisos]
-                    if cabe(n * S):                # sin presupuesto se conserva la linealización anterior (determinista)
-                        razon = _linealizar(p, ctx, secciones, ev.asignacion)
-                        usado += n * S
+                if modelo is not None and cabe(n * S + RESERVA_EVALUACIONES * PESO_EVALUACION):
+                    ref = ev.asignacion            # sin presupuesto se conserva el modelo ya corregido (determinista)
+                    modelo = _linealizar(p, ctx, secciones, ref)
+                    usado += n * S
         else:
             entrada["motivos"] = [pj.motivo for pj in ev.pisos if pj.motivo] + ([] if ev.deriva_ok else ["deriva"])
-            if ctx is not None:
-                for j, pj in enumerate(ev.pisos):
-                    if pj.deriva * p.factor_deriva_fisurada > _dp.DERIVA_MAX:
-                        cortes.append(("dom", j, tuple(sel)))
-            for j, pj in enumerate(ev.pisos):
-                if ctx is not None and pj.cortante_diseno_kn > 0 and not math.isnan(pj.deriva):
-                    razon[j][sel[j]] = max(razon[j][sel[j]], pj.deriva / pj.cortante_diseno_kn)
         for j, pj in enumerate(ev.pisos):               # costo exacto en contexto: se adopta el menor (estimación optimista)
             if pj.factible and not (costo[j][sel[j]] <= pj.costo):
                 costo[j][sel[j]] = pj.costo

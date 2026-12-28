@@ -44,7 +44,7 @@ import zipfile
 from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Dict, Literal, Optional
+from typing import Annotated, Dict, Literal, Optional, Union
 
 # OpenCV acepta por defecto imágenes de hasta 2^30 píxeles (unos 3 GB decodificada a color). Una foto de obra cabe
 # holgada en 100 MP; el tope se fija antes de que cualquier módulo importe cv2.
@@ -72,6 +72,7 @@ from auth import get_current_user, AuthenticatedUser
 from contrato_motor import ResultadoMotor
 from contrato_motor.huella import huella as _huella_solicitud
 from cache import TTLCache
+from version_motores import versiones as _versiones_motores
 from clave_pregunta import clave_pregunta
 from rate_limit import limiter
 import apu_excel
@@ -452,6 +453,7 @@ try:
     from rag_multi_norma import RespuestaIAIndisponibleError
     from rag_multi_norma import uso_groq_hoy as _uso_groq_hoy_fn
     from rag_multi_norma import uso_openai_hoy as _uso_openai_hoy_fn
+    from politica_llm import uso_hoy as _uso_llm_hoy_fn
     from rag_multi_norma import uso_cache_hoy as _uso_cache_hoy_fn
     from rag_multi_norma import estado_indice_local as _estado_indice_local_fn
     from rag_multi_norma import AVISO_RESPONSABILIDAD_PROFESIONAL, aviso_responsabilidad_para_dominio
@@ -499,7 +501,7 @@ try:
     sys.modules["motor_apu"] = motor_apu
     _spec_apu.loader.exec_module(motor_apu)
     get_apu = motor_apu.get_apu
-    from motor_apu.contrato_api import resultados_con_contrato as _apu_con_contrato
+    from motor_apu.contrato_api import ResultadosAPU as _ResultadosAPU, resultados_con_contrato as _apu_con_contrato
     listar_actividades = motor_apu.listar_actividades
     CATALOGO_APU = motor_apu.CATALOGO_APU
     from motor_apu.cantidades import (
@@ -509,10 +511,13 @@ try:
         TipoElementoConcreto,
         calcular_apu_dinamico,
     )
+    from motor_apu import aligerante as _alig
+    from motor_apu.catalogue import P as _PRECIOS_APU, apu_placa_aligerada
     APU_AVAILABLE = True
     log.info(f"✓ motor-apu cargado — {len(CATALOGO_APU)} APUs en catálogo")
 except Exception as e:
     APU_AVAILABLE = False
+    _ResultadosAPU = dict
     log.warning(f"✗ motor-apu no disponible: {e}")
 
 try:
@@ -602,6 +607,21 @@ try:
 except Exception as e:
     ESCOMBROS_AVAILABLE = False
     log.warning(f"✗ motor-escombros no disponible: {e}")
+
+try:
+    from routers.apu_parejas import router as apu_parejas_router
+    APU_PAREJAS_AVAILABLE = True
+except Exception as e:
+    APU_PAREJAS_AVAILABLE = False
+    log.warning(f"✗ parejas críticas del APU no disponibles: {e}")
+
+try:
+    from routers.numerico import router as numerico_router
+    NUMERICO_AVAILABLE = True
+    log.info("✓ motor-numerico cargado")
+except Exception as e:
+    NUMERICO_AVAILABLE = False
+    log.warning(f"✗ motor-numerico no disponible: {e}")
 
 try:
     from routers.existentes import router as existentes_router
@@ -1031,6 +1051,13 @@ if ESCOMBROS_AVAILABLE:
 if EXISTENTES_AVAILABLE:
     app.include_router(existentes_router)
     app.include_router(existentes_router, prefix="/v1")
+
+if APU_PAREJAS_AVAILABLE:
+    app.include_router(apu_parejas_router)
+    app.include_router(apu_parejas_router, prefix="/v1")
+if NUMERICO_AVAILABLE:
+    app.include_router(numerico_router)
+    app.include_router(numerico_router, prefix="/v1")
 if GEOMETRIA_AVAILABLE:
     app.include_router(geometria_router)
     app.include_router(geometria_router, prefix="/v1")
@@ -1205,7 +1232,7 @@ class APUDesglose(BaseModel):
     norma_ref: Optional[str] = None
     uuid_trazabilidad: str
     timestamp: str
-    resultados: Optional[Dict[str, ResultadoMotor]] = Field(
+    resultados: Optional[_ResultadosAPU] = Field(
         None, description="Costo directo y precio unitario con contrato uniforme (fuente de precios, AIU, IC90 y "
                           "advertencias). Los campos de arriba se mantienen por compatibilidad. No se guarda en "
                           "apu_calculations.")
@@ -1236,7 +1263,64 @@ class APUCantidadesRequest(BaseModel):
     incluye_cara_superior_formaleta: bool = Field(
         False, description="True si la viga es aislada (se forman las 4 caras)"
     )
+    concreto_origen: Literal["premezclado", "mezclado_en_obra"] = Field(
+        "premezclado", description="Fija el desperdicio del concreto: premezclado 3 %, mezclado en obra 7,5 %. No cambia el precio del m³"
+    )
+    acero_origen: Literal["figurado_en_planta", "cortado_en_obra"] = Field(
+        "figurado_en_planta", description="Fija el desperdicio del acero: figurado en planta 3 %, cortado a mano en obra 10 %. No cambia el precio del kg"
+    )
     proyecto_nombre: Optional[str] = Field(None, description="Nombre opcional del proyecto para agrupar en /proyectos")
+
+class CasetonIcopor(BaseModel):
+    """Se compra y se pierde en una sola losa: se cobra entero."""
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    material: Literal["icopor"]
+
+class CasetonGuadua(BaseModel):
+    """Se compra y se reutiliza: a cada losa le toca precio / usos."""
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    material: Literal["guadua"]
+    usos: float = Field(4.0, ge=1, le=20, description="Losas en que se reparte la compra. En obra, de 3 a 5")
+    precio_compra_cop_m3: float = Field(141_250, gt=0, le=10_000_000, description="Por m³ de casetón. Equivale a 56.500 COP/m² de losa con 0,40 m³/m²")
+    mantenimiento: float = Field(0.0, ge=0, le=1, description="Desmoldante y reparación, como fracción de la cuota de cada uso")
+
+class CasetonTriplex(CasetonGuadua):
+    material: Literal["triplex"]
+    usos: float = Field(6.0, ge=1, le=20, description="Losas en que se reparte la compra. En obra, de 5 a 7")
+    precio_compra_cop_m3: float = Field(281_250, gt=0, le=10_000_000, description="Por m³ de casetón. Equivale a 112.500 COP/m² de losa con 0,40 m³/m²")
+    mantenimiento: float = Field(0.10, ge=0, le=1, description="Desmoldante y reparación, como fracción de la cuota de cada uso")
+
+class CasetonPlastico(BaseModel):
+    """Se alquila por vaciado: entra como equipo."""
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    material: Literal["plastico"]
+    alquiler_cop_m2: float = Field(..., gt=0, le=1_000_000, description="Tarifa por m² de losa y por vaciado. El catálogo no la trae")
+
+class APULosaAligeradaRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    espesor_total_m: float = Field(..., ge=0.12, le=1.0, description="Espesor total de la losa, con la torta y el casetón")
+    volumen_caseton_m3_m2: float = Field(..., gt=0, lt=1.0, description="Volumen geométrico del casetón por m² de losa. Descuenta concreto; no fija el cobro")
+    calidad_concreto: Literal["2000", "2500", "3000", "4000"] = Field("3000", description="PSI")
+    aligerante: Annotated[Union[CasetonIcopor, CasetonGuadua, CasetonTriplex, CasetonPlastico], Field(discriminator="material")]
+    proyecto_nombre: Optional[str] = Field(None, description="Nombre opcional del proyecto para agrupar en /proyectos")
+
+class CobroAligerante(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    volumen_concreto_m3_m2: float = Field(..., description="Espesor total − volumen del casetón")
+    volumen_caseton_m3_m2: float
+    concreto_ahorrado_cop_m2: float = Field(..., description="Volumen del casetón × precio del concreto con su desperdicio")
+    modalidad: Literal["compra_un_uso", "compra_amortizada", "alquiler"]
+    usos: Optional[float] = Field(None, description="Losas en que se reparte la compra; null si se alquila")
+    costo_aligerante_cop_m2: float
+    advertencias: list[str]
+
+class APULosaAligerada(APUDesglose):
+    aligerante: CobroAligerante
 
 class DeteccionElemento(BaseModel):
     clase: str
@@ -1318,7 +1402,7 @@ class DeformResponse(BaseModel):
 CLASE_APU_MAP: dict[str, tuple[str, str]] = {
     "columna":          ("C.COL.40X30",  "Columna estructural 40×30 cm"),
     "viga":             ("C.VIG.30X40",  "Viga estructural 30×40 cm"),
-    "placa_aligerada":  ("C.PLA.ALIG",   "Placa aligerada h=20 cm"),
+    "placa_aligerada":  ("C.PLA.ALIG",   "Placa aligerada h=60 cm"),
     "muro_bloque_15":   ("D.MUR.BLQ15",  "Muro bloque concreto e=15 cm"),
     "muro_bloque_10":   ("D.MUR.BLQ10",  "Muro bloque concreto e=10 cm"),
     "muro_concreto":    ("C.MUR.10",     "Muro concreto 10 cm"),
@@ -1716,6 +1800,7 @@ def health(request: Request, deep: bool = False):
         "status": "ok",
         "version": API_VERSION,
         "modulos": modulos,
+        "motores": _versiones_motores(),
         "apu_count": len(CATALOGO_APU) if APU_AVAILABLE else 0,
     }
 
@@ -1739,6 +1824,8 @@ def health(request: Request, deep: bool = False):
         "memoria": memoria_check,
         "uso_groq_hoy": uso_groq,
         "uso_openai_hoy": uso_openai,
+        # #255: llamadas, tokens y costo por proveedor, con el tope diario.
+        "uso_llm_hoy": _uso_llm_hoy_fn() if RAG_AVAILABLE else {"error": "rag_multi_norma no disponible"},
         "uso_cache_hoy": uso_cache,
         # Búsqueda híbrida en memoria (2026-11-16): fecha y tamaño de la instantánea que viaja en la imagen.
         "indice_rag_local": _estado_indice_local_fn() if RAG_AVAILABLE else {"error": "rag_multi_norma no disponible"},
@@ -2463,7 +2550,8 @@ def apu_calculate_dinamico(request: Request, body: APUCantidadesRequest):
             estribos=estribos,
             incluye_cara_superior_formaleta=body.incluye_cara_superior_formaleta,
         )
-        result = calcular_apu_dinamico(geo, calidad_concreto=body.calidad_concreto)
+        result = calcular_apu_dinamico(geo, calidad_concreto=body.calidad_concreto,
+                                       concreto_origen=body.concreto_origen, acero_origen=body.acero_origen)
     except ValueError as e:
         _devolver_cupo(reservado, user.id, "apu")
         raise HTTPException(status_code=422, detail=str(e))
@@ -2475,8 +2563,14 @@ def apu_calculate_dinamico(request: Request, body: APUCantidadesRequest):
         _devolver_cupo(reservado, user.id, "apu")
         raise HTTPException(status_code=500, detail="Error interno al calcular. Ya quedó registrado; intenta de nuevo.")
 
+    desglose = APUDesglose(**_campos_desglose(result))
+    registrar_apu_calculo(user.id, result.actividad_id, 1.0, desglose, body.proyecto_nombre)
+    return desglose
+
+
+def _campos_desglose(result) -> dict:
     import datetime
-    desglose = APUDesglose(
+    return dict(
         actividad_id=result.actividad_id,
         descripcion=result.descripcion,
         unidad=result.unidad.value,
@@ -2495,6 +2589,56 @@ def apu_calculate_dinamico(request: Request, body: APUCantidadesRequest):
         timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
         resultados=_apu_con_contrato(result, 1.0),
     )
+
+
+# ── /apu/losa-aligerada — geometría y cobro del casetón por separado (#528) ──
+
+@app.post("/apu/losa-aligerada", response_model=APULosaAligerada, tags=["APU"])
+@app.post("/v1/apu/losa-aligerada", response_model=APULosaAligerada, tags=["APU"])
+@limiter.limit("20/minute")
+def apu_losa_aligerada(request: Request, body: APULosaAligeradaRequest):
+    """
+    Precio por m² de una losa aligerada.
+
+    El volumen del casetón solo descuenta concreto (espesor − casetón). El casetón se cobra según cómo se consigue: el icopor entero en
+    una losa, la madera repartida en sus usos y el plástico como alquiler por vaciado, dentro de equipo.
+    """
+    user = get_current_user(request)
+    verificar_limite_proyectos(user.id, body.proyecto_nombre)
+    reservado = verificar_limite_apu_mes(user.id)
+    if not APU_AVAILABLE:
+        _devolver_cupo(reservado, user.id, "apu")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Módulo motor-apu no disponible.")
+    a, v = body.aligerante, body.volumen_caseton_m3_m2
+    avisos = ["Acero, madera de apoyo y mano de obra son los del catálogo para la placa de 60 cm: no cambian con el espesor."]
+    try:
+        if isinstance(a, CasetonIcopor):
+            elegido, modalidad, usos = _alig.Icopor(), "compra_un_uso", 1.0
+        elif isinstance(a, CasetonGuadua):
+            elegido = _alig.Madera(a.material, a.usos, a.precio_compra_cop_m3, a.mantenimiento)
+            modalidad, usos = "compra_amortizada", elegido.usos
+            if "precio_compra_cop_m3" not in a.model_fields_set:
+                avisos.append("Precio de compra de referencia de la costa Caribe (criterio de obra, 2026): declare el suyo si lo tiene.")
+        else:
+            elegido, modalidad, usos = _alig.PlasticoAlquilado(a.alquiler_cop_m2), "alquiler", None
+            bajo, alto = _alig.ALQUILER_PLASTICO_COP_M2
+            if not bajo <= a.alquiler_cop_m2 <= alto:
+                avisos.append(f"El alquiler suele estar entre {bajo} y {alto} COP por m² y vaciado: revise la tarifa o su unidad (por mes o por ciclo).")
+        result = apu_placa_aligerada(body.espesor_total_m, v, body.calidad_concreto, elegido)
+        concreto = _alig.volumen_concreto_m3_m2(body.espesor_total_m, v)
+        materiales, equipos = _alig.cobro(elegido, v)
+    except ValueError as e:
+        _devolver_cupo(reservado, user.id, "apu")
+        raise HTTPException(status_code=422, detail=str(e))
+    except Exception as e:
+        log.error(f"Error calculando la losa aligerada: {e}", exc_info=True, extra={"user_id": user.id, "endpoint": "/apu/losa-aligerada"})
+        _devolver_cupo(reservado, user.id, "apu")
+        raise HTTPException(status_code=500, detail="Error interno al calcular. Ya quedó registrado; intenta de nuevo.")
+    desglose = APULosaAligerada(**_campos_desglose(result), aligerante=CobroAligerante(
+        volumen_concreto_m3_m2=concreto, volumen_caseton_m3_m2=v,
+        concreto_ahorrado_cop_m2=round(v * 1.03 * _PRECIOS_APU[f"CTO_{body.calidad_concreto}"], 2),
+        modalidad=modalidad, usos=usos, costo_aligerante_cop_m2=round(sum(x.subtotal for x in [*materiales, *equipos]), 2),
+        advertencias=avisos))
     registrar_apu_calculo(user.id, result.actividad_id, 1.0, desglose, body.proyecto_nombre)
     return desglose
 

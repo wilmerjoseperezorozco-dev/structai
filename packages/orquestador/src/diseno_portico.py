@@ -128,6 +128,7 @@ class InformePortico:
 
 SUPUESTOS = (
     "Una sola sección para todas las vigas, diseñada con la peor demanda de cualquier viga (conservador).",
+    "El caso D suma el peso propio de vigas y columnas; el de cada columna entra completo en su cabeza (conservador en la carga axial).",
     "Columnas dadas, no diseñadas; sin columna fuerte-viga débil (C.21.6.2) ni nudos (C.21.7).",
     "Inercias agrietadas viga 0,35·Ig y columna 0,70·Ig (C.10.10.4.1 verificado en el corpus). Ec = 4700√f'c (C.8.5.1).",
     "Con perfil_suelo, E se deriva del espectro NSR-10 (Fa/Fv, Sa, Ta, Vs=Sa·W, Cvx, R=R0 de la Tabla A.3-3 con φ=1): estructura regular y redundante, sin torsión, sin P-Delta, peso sísmico = muerta + peso propio (+ 0,25·L solo en depósitos o bodegas, #709), T = Ta. Sin perfil_suelo, E llega como dato (ya reducida por R).",
@@ -191,8 +192,10 @@ def _modelo(p: ProyectoPortico, b: float, h: float):
 
 def _analizar(p: ProyectoPortico, b: float, h: float, fuerzas=None):
     modelo, vigas, w_pp, nid, nx, ny = _modelo(p, b, h)
+    w_col = _sp.pesos_columna_kn(p.alturas_piso_m, [p.columna_mm] * (ny - 1))
     casos = {
-        "D": _pt.Caso("D", uniformes={k: p.carga_muerta_kn_m + w_pp for k in vigas}),
+        "D": _pt.Caso("D", uniformes={k: p.carga_muerta_kn_m + w_pp for k in vigas},
+                      nodales={nid(i, j + 1): (0.0, -w, 0.0) for j, w in enumerate(w_col) for i in range(nx)}),
         "L": _pt.Caso("L", uniformes={k: p.carga_viva_kn_m for k in vigas}),
     }
     laterales = fuerzas if fuerzas is not None else p.fuerzas_laterales_kn
@@ -358,7 +361,8 @@ def _lote_vectorizado(p: ProyectoPortico, ctx, b_all: np.ndarray, h_all: np.ndar
     lote = _gv.analizar_lote(tpl, b_mm=b_all, h_mm=h_all, Ec=Ec, factor_i_viga=FACTOR_I_VIGA, carga_muerta=p.carga_muerta_kn_m,
                              carga_viva=p.carga_viva_kn_m, peso_unit=PESO_UNIT_KN_M3, c1_m=p.columna_mm[0] / 1000,
                              fuerzas_e=fuerzas, alturas_piso_m=p.alturas_piso_m, combinaciones=_cb.COMBINACIONES_NSR10,
-                             r_deriva=r_deriva, nx=nx, pesos=pesos, con_columnas=con_columnas)
+                             r_deriva=r_deriva, nx=nx, pesos=pesos, con_columnas=con_columnas,
+                             pesos_columna=_sp.pesos_columna_kn(p.alturas_piso_m, [p.columna_mm] * n_lev))
     return lote, tpl, nid, nx, ny, pesos, fuerzas
 
 

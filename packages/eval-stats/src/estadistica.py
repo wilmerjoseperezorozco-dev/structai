@@ -274,6 +274,31 @@ def dentro_intervalo(prediccion: float, observado: float, q_inf: float, q_sup: f
     return bool(prediccion + q_inf <= observado <= prediccion + q_sup)
 
 
+def cuantiles_conformes(residuos, *, nivel: float = 0.90, pesos=None) -> tuple[float, float] | None:
+    """Límites (q_inf, q_sup) de un intervalo conforme de dos colas a partir de residuos observado − predicho.
+
+    Deja (1 − nivel)/2 en cada cola y cuenta la observación nueva con peso 1, así que corrige por el tamaño de muestra: con 19
+    residuos y nivel 0,90 usa el mínimo y el máximo. Si no alcanzan devuelve None: el límite sería infinito, no un número.
+    `pesos` (≥ 0) permite dar menos peso a residuos de otra población, p. ej. otras regiones (#1566)."""
+    if not 0.0 < nivel < 1.0:
+        raise ValueError("nivel debe estar entre 0 y 1")
+    r = _a_float(residuos)
+    w = np.ones(len(r)) if pesos is None else _a_float(pesos)
+    if r.ndim != 1 or w.shape != r.shape or np.isnan(r).any() or np.isnan(w).any() or (w < 0).any():
+        raise ValueError("residuos y pesos deben ser vectores iguales, sin faltantes y con pesos no negativos")
+    r, w = r[w > 0], w[w > 0]
+    if len(r) == 0:
+        return None
+    orden = np.argsort(r, kind="stable")
+    r, w = r[orden], w[orden]
+    meta = (1 + nivel) / 2 * (w.sum() + 1) - 1e-9
+    if w.sum() < meta:
+        return None
+    sup = r[np.searchsorted(np.cumsum(w), meta)] if np.cumsum(w)[-1] >= meta else r[-1]
+    inf = r[::-1][np.searchsorted(np.cumsum(w[::-1]), meta)] if np.cumsum(w[::-1])[-1] >= meta else r[0]
+    return float(inf), float(sup)
+
+
 def rango_biserial(x, y) -> float:
     """Correlación biserial de rangos de dos muestras independientes: P(x > y) − P(x < y), entre −1 y 1.
 

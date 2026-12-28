@@ -279,21 +279,23 @@ def test_api_acepta_10_pisos_y_no_11():
         p2p.SolicitudPuntaAPunta(alturas_piso_m=[3.0] * 11, **base)
 
 
+# Entrepisos de 2,4 m con una sola columna de 800 mm: el traslapo no cabe en la mitad central. Antes se usaban 12 pisos de 3 m, pero
+# con la búsqueda corregida (#1574) esos sí tienen un diseño que cumple sin empalmes mecánicos.
+SEIS_PISOS_BAJOS = dict(luces_m=[6.0, 6.0], alturas_piso_m=[2.8] + [2.4] * 5, carga_muerta_kn_m=24.0, carga_viva_kn_m=9.0,
+                        calidad_concreto="4000", perfil_suelo="D", municipio="Pereira", departamento="Risaralda",
+                        columnas_mm=[800.0], bases_mm=[400.0], alturas_viga_mm=[650.0, 800.0])
+
+
 @pytest.fixture(scope="module")
-def doce_pisos_mecanicos():
-    base = dict(luces_m=[6.0, 6.0], alturas_piso_m=[3.4] + [3.0] * 11, carga_muerta_kn_m=24.0, carga_viva_kn_m=9.0,
-                calidad_concreto="4000", perfil_suelo="D", municipio="Pereira", departamento="Risaralda",
-                columnas_mm=[500.0, 650.0, 800.0, 950.0], bases_mm=[300.0, 400.0, 500.0],
-                alturas_viga_mm=[500.0, 650.0, 800.0, 950.0])
-    d = p2p.SolicitudPuntaAPunta(**{**base, "alturas_piso_m": [3.4, 3.0]}).model_dump()
-    d.update(base, empalmes_mecanicos=True)          # 12 pisos: por encima del tope de la API
-    return p2p.punta_a_punta_contrato(p2p.SolicitudPuntaAPunta.model_construct(**d)), d
+def seis_pisos_mecanicos():
+    d = {**SEIS_PISOS_BAJOS, "empalmes_mecanicos": True}
+    return p2p.punta_a_punta_contrato(p2p.SolicitudPuntaAPunta(**d)), d
 
 
-def test_doce_pisos_con_empalmes_mecanicos_solo_donde_el_traslapo_no_cabe(doce_pisos_mecanicos):
+def test_empalmes_mecanicos_solo_donde_el_traslapo_no_cabe(seis_pisos_mecanicos):
     """El empalme mecánico aparece solo donde ningún traslapo cabe: cada piso con mecánico tiene traslapo > hp/2 del de
     arriba y hp mínima = 2·traslapo; los demás traslapan dentro de hp/2. El conteo = líneas × barras."""
-    res, d = doce_pisos_mecanicos
+    res, d = seis_pisos_mecanicos
     v = res.valor
     assert v.completo
     hp = [h * 1000 for h in d["alturas_piso_m"]]
@@ -310,13 +312,7 @@ def test_doce_pisos_con_empalmes_mecanicos_solo_donde_el_traslapo_no_cabe(doce_p
     assert any("empalmes mecánicos tipo 2" in a for a in res.advertencias)
 
 
-def test_doce_pisos_sin_empalmes_mecanicos_se_abstiene_y_lo_propone():
-    base = dict(luces_m=[6.0, 6.0], alturas_piso_m=[3.4] + [3.0] * 11, carga_muerta_kn_m=24.0, carga_viva_kn_m=9.0,
-                calidad_concreto="4000", perfil_suelo="D", municipio="Pereira", departamento="Risaralda",
-                columnas_mm=[500.0, 650.0, 800.0, 950.0], bases_mm=[300.0, 400.0, 500.0],
-                alturas_viga_mm=[500.0, 650.0, 800.0, 950.0])
-    d = p2p.SolicitudPuntaAPunta(**{**base, "alturas_piso_m": [3.4, 3.0]}).model_dump()
-    d.update(base)
-    v = p2p.punta_a_punta_contrato(p2p.SolicitudPuntaAPunta.model_construct(**d)).valor
+def test_sin_empalmes_mecanicos_se_abstiene_y_lo_propone():
+    v = p2p.punta_a_punta_contrato(p2p.SolicitudPuntaAPunta(**SEIS_PISOS_BAJOS)).valor
     assert not v.completo and v.fase_detenida == "diseno_por_pisos"
     assert any(r.parametro == "empalme" and "empalmes_mecanicos = true" in r.mensaje for r in v.remedios)

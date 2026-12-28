@@ -29,32 +29,39 @@ def informe():
 
 
 def test_reparto_45_conserva_la_carga_del_panel():
-    for a, b in ((6.0, 5.0), (4.0, 7.0), (5.0, 5.0)):
-        assert de._area_45(a, b) * 2 + de._area_45(b, a) * 2 == pytest.approx(a * b)
+    """En las tres formas de trabajar la losa, las vigas reciben toda la carga del piso (#1588)."""
+    for losa in (None, *de.LOSAS):
+        p = proyecto(luces_x_m=(6.0, 4.0), luces_y_m=(5.0, 7.0), losa=losa)
+        total = sum(w * (p.luces_x_m[i] - r) for i in range(2) for j in range(3) for *_, w, r in de.aportes_losa(p, "vx", i, j))
+        total += sum(w * (p.luces_y_m[j] - r) for i in range(3) for j in range(2) for *_, w, r in de.aportes_losa(p, "vy", i, j))
+        assert total == pytest.approx(10.0 * 12.0)
 
 
 def test_equilibrio_vertical_bajo_carga_muerta():
     p = proyecto()
     m = de.construir_modelo(p)
-    r = m.portico.resolver(de._p3.Caso3D("D", uniformes=m.cargas_d))
+    r = m.portico.resolver(m.caso_d())
     reac = sum(v[2] for v in r.reacciones.values())
-    carga = sum(-w[2] * m.portico.longitud(m.portico.elementos[k]) for k, w in m.cargas_d.items())
+    L = {k: m.portico.longitud(m.portico.elementos[k]) for k in m.cargas_d}
+    carga = sum(-w[2] * L[k] for k, w in m.cargas_d.items()) + sum(-w * (L[k] - a) for k, t in m.losa_d.items() for w, a in t)
     assert reac == pytest.approx(carga, rel=1e-9)
     losa = p.carga_muerta_kpa * 18.0 * 10.0 * 5
     assert carga > losa                                     # losa + peso propio de vigas y columnas
 
 
 def test_momento_reconstruido_coincide_con_el_extremo_j():
-    """M(x) = −Mz,i + Vy,i·x + q·x²/2 debe dar Mz,j en x = L (equilibrio del elemento con carga uniforme)."""
+    """M(x) = −Mz,i + Vy,i·x + ∬q debe dar Mz,j en x = L (equilibrio del elemento con la carga de la losa)."""
     p = proyecto()
     m = de.construir_modelo(p)
-    r = m.portico.resolver(de._p3.Caso3D("D", uniformes=m.cargas_d))
+    r = m.portico.resolver(m.caso_d())
     for k, t in enumerate(m.meta):
         if t[0] not in ("vx", "vy"):
             continue
         f, L, w = r.f_extremos[k], m.portico.longitud(m.portico.elementos[k]), m.w_viga[k][0]
-        assert -f[5] + f[1] * L - w * L**2 / 2 == pytest.approx(f[11], abs=1e-6 * max(1.0, abs(f[11])))
-        assert f[1] - w * L == pytest.approx(-f[7], abs=1e-6)
+        q1, q2 = (q[0, 0] for q in de._q_casos(m, k, np.array([L]), 2, ()))
+        assert -f[5] + f[1] * L + q2 == pytest.approx(f[11], abs=1e-6 * max(1.0, abs(f[11])))
+        assert f[1] + q1 == pytest.approx(-f[7], abs=1e-6)
+        assert q1 == pytest.approx(-w * L)                              # w_viga es la uniforme de igual total
 
 
 def test_combinaciones_b242_con_ortogonal():
@@ -141,7 +148,7 @@ def test_cargas_distribuidas_y_momentos_coinciden_con_pynite():
                  vigas_mm=((400, 400), (400, 400)))
     m = de.construir_modelo(p)
     pt = de._p3.Portico3D(m.portico.nodos, m.portico.elementos, m.portico.apoyos)
-    r = pt.resolver(de._p3.Caso3D("D", uniformes=m.cargas_d))
+    r = pt.resolver(m.caso_d())
     f = Pynite.FEModel3D()
     e0 = pt.elementos[0]
     f.add_material("c", e0.E, e0.G, 0.2, 0.0)
@@ -155,6 +162,12 @@ def test_cargas_distribuidas_y_momentos_coinciden_con_pynite():
         f.add_member(f"M{t}", f"N{e.i}", f"N{e.j}", "c", f"S{t}")
         w = m.cargas_d[t][2]
         f.add_member_dist_load(f"M{t}", "FZ", w, w)
+        for pico, a in m.losa_d.get(t, ()):                             # triángulo o trapecio de la losa, por tramos
+            L = pt.longitud(e)
+            f.add_member_dist_load(f"M{t}", "FZ", 0.0, pico, 0.0, a)
+            if L - 2 * a > 1e-9:
+                f.add_member_dist_load(f"M{t}", "FZ", pico, pico, a, L - a)
+            f.add_member_dist_load(f"M{t}", "FZ", pico, 0.0, L - a, L)
     f.analyze_linear()
     for k in range(len(pt.nodos)):
         n = f.nodes[f"N{k}"]
@@ -163,10 +176,10 @@ def test_cargas_distribuidas_y_momentos_coinciden_con_pynite():
     for t, tipo in enumerate(m.meta):
         if tipo[0] == "col":
             continue
-        fe, L, w = r.f_extremos[t], pt.longitud(pt.elementos[t]), m.w_viga[t][0]
+        fe, L = r.f_extremos[t], pt.longitud(pt.elementos[t])
         mb = f.members[f"M{t}"]
         xs = (0.0, 0.25, 0.5 * L, 0.8 * L, L)
-        mios = [-fe[5] + fe[1] * x - w * x**2 / 2 for x in xs]
+        mios = [-fe[5] + fe[1] * x + q for x, q in zip(xs, de._q_casos(m, t, np.array(xs), 2, ())[1][0])]
         comp = {c: [mb.moment(c, x) for x in xs] for c in ("My", "Mz")}
         refs = max(comp.values(), key=lambda v: max(abs(z) for z in v))   # componente en el plano vertical
         escala = max(abs(v) for v in mios)

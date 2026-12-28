@@ -10,12 +10,12 @@ API: **StructAI API v1.17.0**. El contrato completo, legible por máquina, está
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 232 |
-| Con esquema de salida declarado | 199 |
+| Endpoints (sin contar la copia en `/v1`) | 244 |
+| Con esquema de salida declarado | 211 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
-| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
-| Máximo permitido con valor libre (trinquete, solo baja) | 9 |
+| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 7 |
+| Máximo permitido con valor libre (trinquete, solo baja) | 7 |
 
 Un endpoint sin esquema de salida obliga a leer el código para saber qué devuelve, y un cambio en el motor puede
 romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356). La meta final es que ninguno
@@ -25,13 +25,13 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Grupo | Endpoints | Con salida tipada |
 |---|---:|---:|
-| APU | 5 | 3 |
+| APU | 7 | 5 |
 | Acero formado en frío | 9 | 9 |
 | Admin | 2 | 0 |
 | Análisis estructural | 10 | 9 |
 | AquAI | 19 | 19 |
 | Cargas | 3 | 3 |
-| Concreto y excavación | 16 | 13 |
+| Concreto y excavación | 24 | 21 |
 | Debug | 1 | 0 |
 | Deformación | 1 | 1 |
 | Detección | 1 | 1 |
@@ -47,6 +47,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Geotecnia | 8 | 8 |
 | Gerencia | 17 | 17 |
 | Licuación | 2 | 0 |
+| Modelos numéricos | 2 | 2 |
 | Normativa | 3 | 2 |
 | Noticias | 1 | 0 |
 | Pagos | 2 | 2 |
@@ -68,10 +69,12 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/apu/calculate` | — | APUDesglose · valor libre | Apu Calculate |
+| POST | `/apu/calculate` | — | APUDesglose | Apu Calculate |
 | POST | `/apu/calculate-batch` | — | — | Apu Calculate Batch |
-| POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose · valor libre | Apu Calculate Dinamico |
+| POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose | Apu Calculate Dinamico |
 | GET | `/apu/list` | — | APUItem[] | Apu List |
+| POST | `/apu/losa-aligerada` | APULosaAligeradaRequest | APULosaAligerada | Apu Losa Aligerada |
+| POST | `/apu/parejas-criticas` | SolicitudParejasCriticas | ResultadoParejasCriticas | Geometría frente a cobro: formaleta, excavación, acero, concreto, mano de obra y materiales compuestos |
 | GET | `/apu/plantilla` | — | — | Apu Plantilla |
 
 ## Acero formado en frío
@@ -149,9 +152,17 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/concreto/columna` | SolicitudColumnaConcreto | ResultadoColumnaConcreto | Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21) |
 | POST | `/concreto/columna-biaxial` | SolicitudColumnaBiaxial | ResultadoColumnaBiaxial | Columna rectangular a flexo-compresión biaxial por compatibilidad de deformaciones (NSR-10 C.10.2, C.10.3) |
 | POST | `/concreto/despiece` | SolicitudDespiece | ResultadoDespiece | Despiece del acero del proyecto: traslapos C.12.15 y compra de mínima longitud (ILP) por diámetro |
+| POST | `/concreto/embebidos` | SolicitudEmbebidos | ResultadoEmbebidos | ¿Cabe la tubería en la losa, viga, muro o columna? Hidráulica, sanitaria y eléctrica (NSR-10 C.6.3 y C.8.13.7) |
 | POST | `/concreto/excavacion-vecinos` | SolicitudVecinos | ResultadoVecinos | Asentamiento del vecino de una excavación: envolvente empírica, tamizado y distorsión (NSR-10 H.5.1.3.2) |
 | POST | `/concreto/figuras-acero` | SolicitudFiguras | ResultadoFiguras | Longitudes normativas de una barra (ld, traslapos, ldh, ganchos, doblado) y verificación del detalle |
+| POST | `/concreto/losa-abertura` | SolicitudAberturaRapida | ResultadoAberturaRapida | ¿Se puede abrir este hueco en la losa sin un análisis especial? Regla rápida (NSR-10 C.13.4.2) |
+| POST | `/concreto/losa-clasificacion` | SolicitudClasificacionLosa | ResultadoClasificacionLosa | ¿La losa trabaja en una o en dos direcciones? Regla que manda, áreas aferentes y con qué cálculo seguir (NSR-10 C.13.1.6) |
+| POST | `/concreto/losa-colaborante` | SolicitudLosaColaborante | ResultadoLosaColaborante | Losa con lámina colaborante (metaldeck): vaciado, sección compuesta, pernos y flecha (NSR-10 F.4.7) |
 | POST | `/concreto/losa-dos-direcciones` | SolicitudLosaDosDirecciones | ResultadoLosaDosDirecciones | Placa plana maciza en dos direcciones: diseño directo por franjas y punzonamiento (NSR-10 C.13.6, C.11.11) |
+| POST | `/concreto/losa-flecha` | SolicitudFlechaLosa | ResultadoFlechaLosa | Flecha inmediata y a largo plazo de una losa en una dirección, maciza o nervada (NSR-10 C.9.5.2) |
+| POST | `/concreto/losa-nervada` | SolicitudLosaNervada | ResultadoLosaNervada | Losa aligerada en una dirección: geometría C.8.13, nervio, loseta, cortante y riostras |
+| POST | `/concreto/losa-placa` | SolicitudLosaPlaca | ResultadoLosaPlaca | Losa maciza con aberturas, sobre vigas, muros o columnas, por elementos finitos (NSR-10 C.13.4.1 y C.11.11.6) |
+| POST | `/concreto/losa-sobre-vigas` | SolicitudLosaSobreVigas | ResultadoLosaSobreVigas | Losa maciza o reticular (waffle) en dos direcciones sobre vigas rígidas o muros (NSR-10 C.13.9) |
 | POST | `/concreto/losa-una-direccion` | SolicitudLosaUnaDireccion | ResultadoLosaUnaDireccion | Losa maciza en una dirección: espesor, momentos por coeficientes, refuerzo y cortante (NSR-10 C.9.5, C.13.5.5.3) |
 | POST | `/concreto/muro-contencion` | SolicitudMuro | ResultadoMuro | Muro de contención en voladizo: dimensiones, estabilidad, sismo y refuerzo (NSR-10 H.6 y Título C) |
 | POST | `/concreto/pantalla-multinivel` | SolicitudPantallaMultinivel | ResultadoPantallaMultinivel | Pantalla con varios apoyos: envolvente aparente, cargas en puntales o anclajes, etapas y anclaje (NSR-10 H.5.1.2) |
@@ -336,6 +347,13 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 |---|---|---|---|---|
 | GET | `/licuacion/salud` | — | — | Salud |
 | POST | `/licuacion/spt` | SolicitudLicuacionSPT | — | Licuación por SPT: CSR, CRR, FS por estrato y LPI |
+
+## Modelos numéricos
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/numerico/caso` | SolicitudModeloNumerico | ResultadoModeloNumerico | Resuelve un caso con la familia elegida y mide su error contra una solución independiente |
+| GET | `/numerico/familias` | — | CatalogoNumerico | Tabla de las siete familias: para qué sirve cada una, cuándo no usarla y qué tiene ya StructAI |
 
 ## Normativa
 

@@ -22,7 +22,8 @@ EVID_H7_HINCADO = ("H7: en pilotes hincados suponer NF = 0 dejó el 7-18 % de lo
                    "importa para licuación e hinca.")
 EVID_H1 = {
     "cohesivo": ("evaluar", "H1: en arcilla blanda la prueba estática ahorra en promedio 34 % [24; 42] del costo de "
-                 "los pilotes (30 pilotes, INVIAS 2026-1); se paga desde 1-5 pilotes."),
+                 "los pilotes (30 pilotes, INVIAS 2026-1); se paga desde 1-5 pilotes. Supone que el pilote de prueba "
+                 "representa todo el lote: si la resistencia varía, otros pilotes pueden quedar cortos (#308)."),
     "mixto": ("no_concluyente", "H1: en perfil mixto el ahorro es 12 % [3; 20]: no concluyente."),
     "granular": ("por_seguridad", "H1: en arena la prueba no ahorra en promedio (−0,5 % [−16; +13]), pero en el 42 % "
                  "de los sitios la capacidad real fue < 0,8 de la predicha: se justifica por seguridad, no por costo."),

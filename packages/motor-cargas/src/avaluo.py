@@ -53,6 +53,27 @@ def peso_propio_losa(losa) -> tuple[float, list[Partida]]:
                                      referencia=losa.fuente, origen="declarado")]
 
 
+def avisos_geometria(losa) -> list[str]:
+    """Medidas de una aligerada fuera de NSR-10 C.8.13: el peso sale igual, pero la losa no se podría diseñar como nervada."""
+    if not isinstance(losa, LosaAligerada):
+        return []
+    s, b, hn, t = losa.separacion_nervios_mm, losa.ancho_nervio_mm, losa.alto_nervio_mm, losa.loseta_superior_mm
+    veces, tope = (2.5, 1200.0) if losa.direcciones == 1 else (3.5, 1500.0)
+    sep_max = min(veces * (t + hn), tope)
+    fallas = []
+    if b < 100:
+        fallas.append(f"nervio de {b:g} mm, mínimo 100 (C.8.13.2)")
+    if hn > 5 * b:
+        fallas.append(f"nervio de {hn:g} mm de alto, máximo 5 veces su ancho (C.8.13.2)")
+    if s > sep_max:
+        fallas.append(f"nervios cada {s:g} mm, máximo {sep_max:g} (C.8.13.3)")
+    if t < 50:
+        fallas.append(f"loseta de {t:g} mm, mínimo 50 como diafragma sísmico (C.21.11.6)")
+    elif t < (s - b) / 12:
+        fallas.append(f"loseta de {t:g} mm, mínimo {(s - b) / 12:.0f} si el aligerante no es arcilla o concreto (C.8.13.6.1)")
+    return [f"El peso es correcto, pero la geometría no cumple la norma: {'; '.join(fallas)}."] if fallas else []
+
+
 def _por_tabla(valor: float, por_mm: bool, espesor_mm, clave: str, ref: str) -> float:
     if por_mm:
         if espesor_mm is None:
@@ -172,7 +193,7 @@ def carga_viva_cubierta(tipo: str, usos_resto: list[str], cargas_usadas: tuple[f
 # ── Avalúo completo ─────────────────────────────────────────────────────────
 
 def avaluo(req: SolicitudAvaluo) -> ResultadoAvaluo:
-    avisos: list[str] = []
+    avisos: list[str] = avisos_geometria(req.losa)
     w_losa, partidas = peso_propio_losa(req.losa)
     horizontales = [_horizontal(e) for e in req.elementos]
     hay_piso = any(isinstance(e, ElementoTabla) and e.componente.startswith(("piso.", "relleno."))
