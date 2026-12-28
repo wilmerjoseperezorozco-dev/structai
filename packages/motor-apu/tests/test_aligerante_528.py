@@ -19,8 +19,11 @@ def test_el_icopor_se_cobra_entero_y_el_precio_del_catalogo_no_cambia():
     assert get_apu("C.PLA.ALIG").precio_unitario == pytest.approx(389_807.09, abs=0.01)
 
 
-@pytest.mark.parametrize("madera, esperado", [(Madera("guadua"), 13_356), (Madera("triplex"), 7_791), (Madera("triplex", usos=5), 9_349.2)])
+@pytest.mark.parametrize("madera, esperado", [
+    (Madera("guadua"), 14_125), (Madera("triplex"), 20_625), (Madera("triplex", usos=5), 24_750),
+    (Madera("triplex", precio_compra_cop_m3=95_000 / 0.40), 17_416.67), (Madera("triplex", precio_compra_cop_m3=130_000 / 0.40), 23_833.33)])
 def test_la_madera_reparte_la_compra_en_sus_usos(madera, esperado):
+    """Cuentas de Wilmer: tríplex 95.000–130.000 COP/m² ÷ 6 usos + 10 % = 17.500–24.000; guadua, unos 14.000."""
     r = apu_placa_aligerada(aligerante=madera)
     assert r.costo_materiales == pytest.approx(SIN_CASETON + esperado, abs=0.02)
 
