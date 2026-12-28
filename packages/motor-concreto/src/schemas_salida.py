@@ -292,6 +292,27 @@ class PunzonamientoColumna(_Valor):
     integridad: Optional[List[IntegridadC13385]] = Field(None, description="#574 F4, solo si se pidió")
 
 
+class DeflexionPanel(_Valor):
+    panel_x: int
+    panel_y: int
+    luz_comparada_m: float = Field(description="La luz menor del panel, entre ejes: criterio propio, del lado seguro")
+    inmediata_muerta_mm: float = Field(description="En el centro del panel")
+    inmediata_viva_mm: float
+    diferida_mm: float = Field(description="Flujo plástico y retracción, a 5 años o más")
+    total_mm: float = Field(description="Muerta + viva + diferida")
+    razon_inercia_minima: float = Field(description="Menor Ie/Ig de los pórticos del panel con D + L; 1 = sin fisurar")
+    comprobaciones: List[Comprobacion]
+
+
+class DeflexionPlacaPlana(_Valor):
+    cumple: bool
+    cumple_con_fisuracion_temprana: bool = Field(description="El mismo cálculo con 2/3 del momento de fisuración (ACI 318-19): no es de la NSR-10, "
+                                                             "solo advierte")
+    panel_critico_x: int
+    panel_critico_y: int
+    paneles: List[DeflexionPanel]
+
+
 class ValorLosaDosDirecciones(_Valor):
     espesor_mm: float
     espesor_minimo_tabla_mm: float
@@ -303,9 +324,10 @@ class ValorLosaDosDirecciones(_Valor):
                                        "basta, deflexiones. False si la deflexión queda pendiente (#713)")
     factible_resistencia: Optional[bool] = Field(None, description="Flexión, cortante y punzonamiento implementados; "
                                                                    "None si no se calculó")
-    estado_deflexion: Literal["cumple_por_espesor_minimo", "pendiente", "no_evaluado"] = Field(
-        "no_evaluado", description="cumple_por_espesor_minimo = espesor ≥ tabla C.9.5 sin particiones frágiles; "
-                                   "pendiente = C.9.5 exige calcular deflexiones y el motor no lo hace todavía (#292)")
+    estado_deflexion: Literal["cumple_por_espesor_minimo", "pendiente", "no_evaluado", "cumple_calculada", "no_cumple_calculada"] = Field(
+        "no_evaluado", description="cumple_por_espesor_minimo = espesor ≥ tabla C.9.5(c); cumple/no_cumple_calculada = espesor menor y "
+                                   "flecha calculada (C.9.5.3.4); pendiente = hay que calcularla y faltan los datos de `deflexiones` (#713)")
+    deflexiones: Optional[DeflexionPlacaPlana] = Field(None, description="Presente si se dieron los datos de `deflexiones` y hay armado")
     motivo_no_factible: Optional[str] = None
     direccion_capa_exterior: Literal["X", "Y"]
     porticos: List[PorticoDDM]

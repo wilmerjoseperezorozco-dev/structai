@@ -189,6 +189,7 @@
   {"barra": "5", "fc_mpa": 21, "gancho": {"angulo_deg": 90, "extension_mm": 200}, "traslapo": {"longitud_mm": 1000}}
 ],
 "/concreto/losa-dos-direcciones": [
+  {"carga_muerta_adicional_kn_m2": 1.5, "carga_viva_kn_m2": 1.8, "columna_c1_mm": 600.0, "columna_c2_mm": 600.0, "deflexiones": {"altura_entrepiso_m": 3.0, "columnas_siguen_arriba": true, "elementos_apoyados": "fragiles", "fraccion_viva_permanente": 0.25, "meses_hasta_colocarlos": 3, "uso": "entrepiso"}, "espesor_mm": 170.0, "fc_mpa": 21, "fy_mpa": 420, "luces_x_m": [6.0, 6.0, 6.0], "luces_y_m": [6.0, 6.0, 6.0]},
   {"carga_muerta_adicional_kn_m2": 1.5, "carga_viva_kn_m2": 1.8, "columna_c1_mm": 400, "columna_c2_mm": 400, "fc_mpa": 21, "fy_mpa": 420, "luces_x_m": [6, 6], "luces_y_m": [6, 6, 6]},
   {"carga_muerta_adicional_kn_m2": 1.5, "carga_viva_kn_m2": 1.8, "columna_c1_mm": 400, "columna_c2_mm": 400, "fc_mpa": 21, "fy_mpa": 420, "luces_x_m": [6, 6, 6], "luces_y_m": [6, 6, 6]}
 ],

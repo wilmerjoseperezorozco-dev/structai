@@ -31,7 +31,7 @@ const barrasZapata = (t: string) => t.replace(/^(\d+)#(\d+) c\/([\d.,]+) mm$/, "
 function informeZapata(datos: Record<string, unknown>, e: Record<string, unknown>): Informe {
   const r = datos as unknown as ResultadoMotor<ValorZapata>, v = r.valor;
   return {
-    estado: !v.cumple_verificaciones_ejecutadas ? "no_cumple" : v.cumple === null ? "sin_verificar" : "cumple",
+    estado: !v.cumple_verificaciones_ejecutadas || v.cumple === false ? "no_cumple" : v.cumple === null ? "sin_verificar" : "cumple",
     falta: v.cumple === null ? "No se revisó el asentamiento: escribe el módulo de balasto del estudio de suelos y recalcula." : undefined,
     titular: `Zapata de ${m2(v.Lx_m)} × ${m2(v.Ly_m)} m, espesor ${cifra(v.h_mm / 10)} cm`,
     cifras: [
