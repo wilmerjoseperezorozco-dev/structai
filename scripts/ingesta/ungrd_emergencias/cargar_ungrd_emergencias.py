@@ -178,7 +178,7 @@ def main():
     import httpx
     from dotenv import load_dotenv
     load_dotenv(PROJECT_ROOT / "apps" / "api" / ".env")
-    sys.path.insert(0, str(PROJECT_ROOT / "packages" / "construdata"))
+    sys.path.insert(0, str(PROJECT_ROOT / "packages" / "structai"))
     import divipola
     from supabase import create_client
 

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "construdata"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "structai"))
 
 from verificador_dimensional import (  # noqa: E402
     AREA, CAUDAL, ESFUERZO, FUERZA, MOMENTO, PESO_UNITARIO, extraer, verificar,

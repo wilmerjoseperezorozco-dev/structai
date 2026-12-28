@@ -154,6 +154,8 @@ CUBIERTA_VIVA: dict[str, float | None] = {
     "inclinada_mas_15_grados_liviana": 0.35,
     "inclinada_hasta_15_grados_liviana": 0.50,
 }
+# Cubiertas a las que se aplica la Nota 1 (no menor que la mayor viva usada en el resto de la edificación).
+CUBIERTA_CON_NOTA_1 = frozenset({"azotea_o_terraza", "jardin_o_reuniones"})
 
 # B.4.5.1: reducción por área de influencia.
 REDUCCION_AREA_MIN_M2 = 35.0

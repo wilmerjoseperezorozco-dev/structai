@@ -9,8 +9,8 @@ NUNCA se le pide al LLM que calcule — solo que interprete y rutee.
 
 from __future__ import annotations
 from enum import Enum
-from typing import List, Literal, Optional
-from pydantic import BaseModel, Field, model_validator
+from typing import List, Literal, Optional, get_args
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 # ─── Enumeraciones RAS 2000 ───────────────────────────────────────────────────
@@ -56,7 +56,23 @@ class VariableHidro(str, Enum):
 
 # ─── Proyección de población ──────────────────────────────────────────────────
 
-class PoblacionRequest(BaseModel):
+class EntradaSinBooleanos(BaseModel):
+    """Base de las solicitudes: rechaza `true`/`false` en un campo numérico; Pydantic los convierte en 1 y 0 (#1224)."""
+    model_config = ConfigDict(extra="forbid")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _rechazar_booleanos(cls, datos):
+        if isinstance(datos, dict):
+            for nombre, campo in cls.model_fields.items():
+                tipos = get_args(campo.annotation) or (campo.annotation,)
+                if isinstance(datos.get(nombre), bool) and bool not in tipos:
+                    raise ValueError(f"{nombre}: se esperaba un número o un texto, no verdadero/falso")
+        return datos
+
+
+class PoblacionRequest(EntradaSinBooleanos):
+    model_config = ConfigDict(allow_inf_nan=False)
     poblacion_censal: int = Field(..., gt=0, description="Población del último censo disponible")
     anio_censo: int       = Field(..., ge=1900, le=2100)
     anio_diseno: int      = Field(..., ge=1900, le=2100)
@@ -85,7 +101,8 @@ class PoblacionResponse(BaseModel):
 
 # ─── Dotación y caudales ──────────────────────────────────────────────────────
 
-class CaudalesRequest(BaseModel):
+class CaudalesRequest(EntradaSinBooleanos):
+    model_config = ConfigDict(allow_inf_nan=False)
     poblacion_diseno: int          = Field(..., gt=0)
     altura_msnm: float = Field(
         ..., ge=0, le=6000,
@@ -103,6 +120,22 @@ class CaudalesRequest(BaseModel):
         default=25.0, ge=0, le=25,
         description="% de pérdidas técnicas máximas para diseño — tope legal 25% (Res. 0330/2017 Art. 44, Parágrafo)"
     )
+    factor_k1: Optional[float] = Field(None, ge=1, le=5, allow_inf_nan=False,
+                                       description="Día máximo / día promedio, de macromedición o justificado (Art. 47, #1222)")
+    factor_k2: Optional[float] = Field(None, ge=1, le=5, allow_inf_nan=False,
+                                       description="Hora máxima / promedio del día máximo, de macromedición o justificado")
+    origen_factores: Optional[Literal["macromedicion", "seleccion_justificada"]] = Field(
+        None, description="Obligatorio con factor_k1 y factor_k2")
+    respaldo_factores: Optional[str] = Field(
+        None, min_length=15, max_length=600,
+        description="Macromedición: período, cobertura y método. Selección: por qué no hay registros y de dónde sale el valor")
+
+    @model_validator(mode="after")
+    def _factores(self):
+        dados = [x is not None for x in (self.factor_k1, self.factor_k2, self.origen_factores, self.respaldo_factores)]
+        if any(dados) and not all(dados):
+            raise ValueError("factor_k1, factor_k2, origen_factores y respaldo_factores van juntos (Art. 47, parágrafo 2)")
+        return self
 
 class CaudalesResponse(BaseModel):
     dotacion_lhd: float            = Field(description="Dotación neta L/hab/día (Res. 0330/2017 Art. 43, Tabla 1)")
@@ -114,6 +147,9 @@ class CaudalesResponse(BaseModel):
     fmd: float                     = Field(description="Factor día máximo K1 usado — Res. 0330/2017 Art. 47")
     fmh: float                     = Field(description="Factor hora máxima K2 usado — Res. 0330/2017 Art. 47")
     norma_ref: str                 = Field(description="Referencia normativa aplicada")
+    origen_factores: Literal["tope_normativo", "macromedicion", "seleccion_justificada"] = Field(
+        description="De dónde salieron K1 y K2. tope_normativo: escenario preliminar (#1222)")
+    respaldo_factores: Optional[str] = Field(default=None, description="El que declaró el usuario")
     origen_dotacion: Literal["tope_normativo", "dato_del_usuario"] = Field(
         description="De dónde salió la dotación neta: el tope de la Tabla 1 del Art. 43 (valor por defecto cuando no se "
                     "da `dotacion_manual`) o el valor que dio el usuario (#435)")
@@ -123,7 +159,8 @@ class CaudalesResponse(BaseModel):
 
 # ─── Hidráulica de tuberías ───────────────────────────────────────────────────
 
-class HazenWilliamsRequest(BaseModel):
+class HazenWilliamsRequest(EntradaSinBooleanos):
+    model_config = ConfigDict(allow_inf_nan=False)
     caudal_ls: float        = Field(..., gt=0, description="Caudal de diseño (L/s)")
     longitud_m: float       = Field(..., gt=0, description="Longitud del tramo (m)")
     diametro_mm: Optional[float] = Field(
@@ -137,7 +174,7 @@ class HazenWilliamsRequest(BaseModel):
                     "fabricante). Hazen-Williams usa el diámetro interior; sin él el cálculo con el nominal es "
                     "PRELIMINAR (#721). Requiere diametro_mm y no puede superarlo."
     )
-    cota_inicio_m: float    = Field(default=0.0, allow_inf_nan=False, description="Cota piezométrica aguas arriba (m)")
+    cota_inicio_m: float    = Field(default=0.0, ge=-500, le=9000, allow_inf_nan=False, description="Cota piezométrica aguas arriba (m)")
     # #842: la presión es carga piezométrica − cota del punto; sin la cota del nodo no se calcula presión
     cota_nodo_salida_m: Optional[float] = Field(
         None, allow_inf_nan=False,
@@ -208,7 +245,29 @@ class MetodoConcentracion(str, Enum):
     BRANSBY = "bransby_williams"
 
 
-class HidrologiaRequest(BaseModel):
+class CurvaIDFEstacion(EntradaSinBooleanos):
+    """Curva IDF de una estación con su procedencia (#1198): I = C1/(D + X0)^C2, D en minutos e I en mm/h."""
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    c1: float = Field(gt=0, le=1e6)
+    x0: float = Field(ge=0, le=500, description="min")
+    c2: float = Field(gt=0, le=3)
+    periodo_retorno_anos: int = Field(ge=2, le=1000, description="Al que corresponden C1, X0 y C2")
+    duracion_min_min: float = Field(gt=0, le=1440, description="Menor duración con la que se ajustó la curva")
+    duracion_max_min: float = Field(gt=0, le=1440)
+    estacion: str = Field(min_length=3, max_length=120, description="Nombre y código de la estación")
+    periodo_datos: str = Field(min_length=4, max_length=60, description="P. ej. 1985-2015")
+    metodo_ajuste: str = Field(min_length=3, max_length=160, description="P. ej. Gumbel, regresión por mínimos cuadrados")
+    fuente: str = Field(min_length=5, max_length=240, description="Documento o entidad, con versión o fecha")
+
+    @model_validator(mode="after")
+    def _rango(self):
+        if self.duracion_max_min <= self.duracion_min_min:
+            raise ValueError("duracion_max_min debe ser mayor que duracion_min_min")
+        return self
+
+
+class HidrologiaRequest(EntradaSinBooleanos):
+    model_config = ConfigDict(allow_inf_nan=False)
     area_cuenca_ha: float       = Field(..., gt=0, description="Área de la cuenca en hectáreas")
     longitud_cauce_m: float     = Field(..., gt=0, description="Longitud del cauce principal (m)")
     pendiente_media: float      = Field(..., gt=0, le=1.0, description="Pendiente media del cauce (m/m)")
@@ -222,9 +281,11 @@ class HidrologiaRequest(BaseModel):
         ..., ge=0.05, le=1.0,
         description="Coeficiente C de escorrentía. Ver tabla RAS D.3 según uso del suelo."
     )
-    region_idf: str             = Field(
-        ...,
-        description="Región IDF Colombia: 'caribe', 'andina_norte', 'andina_sur', 'pacifico', 'orinoquia', 'amazonia'"
+    curva_idf: Optional[CurvaIDFEstacion] = Field(
+        default=None, description="Curva de la estación representativa, con su procedencia. Reemplaza a region_idf (#1198)")
+    region_idf: Optional[str]   = Field(
+        default=None,
+        description="Solo sin curva_idf: curva ilustrativa, no dimensionable. Región IDF Colombia: 'caribe', 'andina_norte', 'andina_sur', 'pacifico', 'orinoquia', 'amazonia'"
     )
     metodo_tc: MetodoConcentracion = Field(
         default=MetodoConcentracion.KIRPICH,
@@ -236,10 +297,11 @@ class HidrologiaRequest(BaseModel):
     )
 
 
-class VerificacionRes0330Request(BaseModel):
+class VerificacionRes0330Request(EntradaSinBooleanos):
     """Verificación independiente de requisitos de la Res. 0330/2017. Solo se evalúa lo que se informe."""
-    desnivel_caida_m: Optional[float] = Field(None, ge=0, description="Diferencia de cotas batea en una estructura de conexión (Art. 155).")
-    diametro_entrada_mm: Optional[float] = Field(None, gt=0, description="Diámetro interno real de la tubería de entrada (Tabla 20).")
+    model_config = ConfigDict(allow_inf_nan=False)
+    desnivel_caida_m: Optional[float] = Field(None, le=200, ge=0, description="Diferencia de cotas batea en una estructura de conexión (Art. 155).")
+    diametro_entrada_mm: Optional[float] = Field(None, le=15_000, gt=0, description="Diámetro interno real de la tubería de entrada (Tabla 20).")
     reduccion_pico_suds_pct: Optional[float] = Field(None, ge=0, le=100, description="Reducción del caudal pico lograda con SUDS (Art. 153).")
     suds_viable: Optional[bool] = Field(None, description="Resultado documentado de la evaluación de viabilidad de SUDS.")
 
@@ -270,6 +332,11 @@ class HidrologiaResponse(BaseModel):
         default="no_evaluada", description="Tabla 16 (Res. 0330 Art. 135): no_evaluada si no se dio tipo_tramo (#742)")
     periodo_retorno_aplicado_anos: Optional[int] = Field(default=None, description="TR de la curva IDF realmente usada: el tabulado igual o inmediato superior (#843)")
     criterio_periodo_retorno: Optional[str] = Field(default=None, description="Regla de selección cuando el TR aplicado difiere del solicitado (#843)")
+    estado_idf: Literal["NO_DIMENSIONABLE", "FUENTE_DECLARADA"] = Field(
+        description="NO_DIMENSIONABLE: curva ilustrativa sin fuente verificable; el caudal no sirve para diseñar. "
+                    "FUENTE_DECLARADA: curva de estación con procedencia completa, declarada por el usuario (#1198)")
+    fuente_idf: str = Field(description="Procedencia de la curva usada")
+    advertencias: list[str] = Field(description="Todas las que el diseñador debe leer antes de usar el caudal")
     caudal_diseno_m3s: float        = Field(description="Caudal de diseño Q (m³/s) — Método Racional")
     caudal_diseno_ls: float
     metodo_tc_usado: str
@@ -278,23 +345,3 @@ class HidrologiaResponse(BaseModel):
     notas_region: str
     verificaciones_normativas: list[VerificacionNormativa] = Field(default_factory=list, description="Verificación frente a la Res. 0330/2017 (Art. 135)")
     sensibilidad_tc: dict = Field(default_factory=dict, description="Caudal con Tc mínimo de 3 y de 10 min (Art. 135); el caudal principal no cambia")
-
-
-# ─── Bucle ↻ — registro de consulta ─────────────────────────────────────────
-
-class RegistroConsultaRequest(BaseModel):
-    municipio_id: Optional[str]   = None
-    tipo_consulta: str             = Field(..., description="hidraulico | hidrologico | normativa | sui")
-    pregunta: str
-    respuesta: str
-    normas_citadas: list[str]      = Field(default_factory=list, description="Lista de UUIDs de normas.id")
-    parametros_calculo: dict       = Field(
-        default_factory=dict,
-        description="Inputs y outputs del cálculo: {caudal_diseno_ls: 42.3, metodo: 'racional', ...}"
-    )
-
-
-class RegistroConsultaResponse(BaseModel):
-    consulta_id: str
-    guardado: bool
-    mensaje: str

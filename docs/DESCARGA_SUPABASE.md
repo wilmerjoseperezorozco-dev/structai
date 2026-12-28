@@ -58,7 +58,7 @@ de abajo quedó en **263,1 MB**. Cada número se midió en producción con consu
   revisión candidata exige que `/health?deep=true` diga `indice_rag_local.activo = true`; si no, no mueve el tráfico.
   `SIN_INDICE_RAG=1` despliega sin índice.
 - En cada arranque en frío Lambda carga el índice desde el disco de la imagen, sin egress de Supabase.
-- La API (`packages/construdata/indice_local.py`) replica `search_knowledge` y `search_knowledge_<país>`:
+- La API (`packages/structai/indice_local.py`) replica `search_knowledge` y `search_knowledge_<país>`:
   - semántica exacta (coseno sobre todos los vectores, sin el truncado a 40 de HNSW);
   - `to_tsvector('spanish')` emulado con el parser por defecto de Postgres y `snowballstemmer==2.2.0`, el mismo de PG17;
   - `ts_rank` en float32;

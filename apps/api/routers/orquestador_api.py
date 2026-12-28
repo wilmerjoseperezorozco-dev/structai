@@ -37,6 +37,8 @@ from orquestador.contrato_cimentacion_3d import (  # noqa: E402
     ResultadoCimentacion3D, SolicitudCimentacionEdificio3D, medir_cimentacion_3d_contrato)
 from orquestador.contrato_por_pisos import (  # noqa: E402
     ResultadoPorPisos, SolicitudPorPisos, disenar_por_pisos_contrato)
+from orquestador.contrato_punta_a_punta import (  # noqa: E402
+    ResultadoPuntaAPunta, SolicitudPuntaAPunta, punta_a_punta_contrato)
 
 from contrato_motor import ResultadoMotor  # noqa: E402
 from dag_proyecto.flujo import AlmacenAcotado, Flujo, Paso, huella_de_archivos  # noqa: E402
@@ -46,7 +48,8 @@ from dag_proyecto.flujo import AlmacenAcotado, Flujo, Paso, huella_de_archivos  
 # caché deja de responder con resultados viejos (#193). Caché del proceso, acotada; compartida entre instancias es otra decisión.
 _P = ROOT / "packages"
 VERSION_MOTORES = huella_de_archivos(_P / "orquestador" / "src", _P / "motor-concreto" / "src", _P / "motor-apu" / "src",
-                                     _P / "motor-geopot" / "src", _P / "contrato-motor" / "contrato_motor")
+                                     _P / "motor-geopot" / "src", _P / "motor-analisis" / "src",
+                                     _P / "contrato-motor" / "contrato_motor")
 VERSION_NORMA = huella_de_archivos(_P / "motor-geopot" / "data", _P / "motor-apu" / "data", patron="*.json")
 CACHE_PORTICO = AlmacenAcotado(max_artefactos=128)
 
@@ -135,5 +138,19 @@ def endpoint_portico_por_pisos(request: Request, req: SolicitudPorPisos,
     no un óptimo global demostrado. Búsqueda acotada en tiempo para caber en la función."""
     try:
         return disenar_por_pisos_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/portico-punta-a-punta", response_model=ResultadoPuntaAPunta,
+             summary="Pórtico de punta a punta: diseño por pisos, equilibrio del pórtico final, cartilla de hierros y despiece")
+@limiter.limit("3/minute")
+def endpoint_portico_punta_a_punta(request: Request, req: SolicitudPuntaAPunta,
+                                   user: AuthenticatedUser = Depends(get_current_user)):
+    """#1269. Las fases se encadenan y el flujo se detiene en la primera que se abstiene: `valor.fase_detenida` y
+    `valor.fases` lo declaran (con el tiempo de cada fase). Una abstención es una respuesta 200 con `completo` = false;
+    una solicitud inválida es 422."""
+    try:
+        return punta_a_punta_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))

@@ -26,7 +26,7 @@ from scipy.linalg import eigh
 
 from .portico3d import Diafragma, Portico3D
 from .sismo3d import (EXCENTRICIDAD_ACCIDENTAL, FACTOR_FISURADA, LIMITE_DERIVA, Q_INESTABLE, Q_PDELTA, Piso,
-                      _estado_p_delta, factor_p_delta)
+                      _estado_p_delta, exigir_pesos_coherentes, factor_p_delta)
 
 G = 9.8                      # m/s², A.5.0
 AMORTIGUAMIENTO = 0.05       # el espectro de A.2.6 es para 5 % del crítico
@@ -45,8 +45,14 @@ class Modos:
 
 
 def masas_piso(pisos: list[Piso]) -> list[tuple[float, float]]:
-    """(m, Jm) por piso: m = W/g; inercia rotacional de una planta rectangular uniforme m·(a² + b²)/12."""
-    return [(p.carga_vertical_kn / G, p.carga_vertical_kn / G * (p.dim_x_m**2 + p.dim_y_m**2) / 12.0) for p in pisos]
+    """(m, Jm) por piso: m = peso sísmico/g; inercia rotacional de una planta rectangular uniforme m·(a² + b²)/12.
+    Nunca toma carga_vertical_kn: esa es Pi, de P-Delta (#1234)."""
+    for p in pisos:
+        if p.peso_sismico_kn is None:
+            raise ValueError(f"Piso {p.diafragma}: falta peso_sismico_kn, el peso de la masa sísmica (NSR-10 A.5.2.2). No se "
+                             "toma de carga_vertical_kn, que es la muerta + viva de P-Delta (A.6.2-2)")
+        exigir_pesos_coherentes(p)
+    return [(p.peso_sismico_kn / G, p.peso_sismico_kn / G * (p.dim_x_m**2 + p.dim_y_m**2) / 12.0) for p in pisos]
 
 
 def modos(modelo: Portico3D, masas: list[tuple[float, float]]) -> Modos:

@@ -32,7 +32,7 @@ _H_MAX_MM = 1000.0
 
 class AsentamientoGeotecnico(BaseModel):
     """#677: asentamientos calculados por el geotecnista (H.4.9). El motor no los calcula: solo los compara."""
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
     total_mm: MagnitudFinita = Field(..., ge=0, description="Asentamiento total calculado a 20 años (H.4.9.2), mm")
     diferencial_mm: MagnitudFinita = Field(..., ge=0, description="Asentamiento diferencial entre apoyos vecinos (H.4.9.3), mm")
     luz_entre_apoyos_m: MagnitudFinita = Field(..., gt=0, description="Luz entre los apoyos del diferencial, m (Tabla H.4.9-1)")
@@ -45,7 +45,7 @@ class AsentamientoGeotecnico(BaseModel):
 
 
 class SolicitudZapata(BaseModel):
-    model_config = ConfigDict(extra="forbid")   # #1083: un campo mal escrito (Mx_ser) no puede quedar en 0 sin avisar
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")   # #1083: un campo mal escrito (Mx_ser) no puede quedar en 0 sin avisar
     c1_mm: MagnitudFinita = Field(..., gt=0)
     c2_mm: MagnitudFinita = Field(..., gt=0)
     P_serv: MagnitudFinita = Field(..., gt=0, description="kN, compresión positiva")
@@ -57,24 +57,28 @@ class SolicitudZapata(BaseModel):
     q_adm_kpa: MagnitudFinita = Field(..., gt=0, description="Capacidad admisible bruta del estudio geotécnico (NSR-10 H.4.2.3)")
     profundidad_desplante_m: MagnitudFinita = Field(..., gt=0)
     peso_unitario_relleno_kn_m3: MagnitudFinita = Field(..., gt=0)
-    asentamiento_max_mm: MagnitudFinita = Field(..., gt=0)
+    asentamiento_max_mm: MagnitudFinita = Field(..., le=300, gt=0)
     ks_kn_m3: Optional[MagnitudFinita] = Field(..., gt=0, description="Módulo de balasto > 0; null = NO se verifica asentamiento (queda declarado). Con valor, se verifica q_neta,máx/ks ≤ asentamiento_max_mm (#966)")
-    fc_mpa: MagnitudFinita = Field(..., gt=0)
-    fy_mpa: MagnitudFinita = Field(..., gt=0)
+    fc_mpa: MagnitudFinita = Field(..., le=100, gt=0)
+    fy_mpa: MagnitudFinita = Field(..., le=550, gt=0)
     asentamiento_geotecnico: Optional[AsentamientoGeotecnico] = Field(
         default=None, description="Asentamientos del estudio geotécnico; con ellos se verifican H.4.9.2–H.4.9.4 (#677)")
 
 
 class SolicitudTalud(BaseModel):
-    model_config = ConfigDict(extra="forbid")   # #1083: un campo mal escrito (Mx_ser) no puede quedar en 0 sin avisar
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")   # #1083: un campo mal escrito (Mx_ser) no puede quedar en 0 sin avisar
     altura_m: MagnitudFinita = Field(..., gt=0)
     angulo_deg: MagnitudFinita = Field(..., gt=0, le=90)
     gamma_kn_m3: MagnitudFinita = Field(..., gt=0)
     c_kpa: MagnitudFinita = Field(..., ge=0)
     phi_deg: MagnitudFinita = Field(..., ge=0, lt=60)
-    prof_freatico_m: Optional[MagnitudFinita] = Field(..., ge=0, description="null = sin agua (queda declarado)")
+    prof_freatico_m: Optional[MagnitudFinita] = Field(
+        ..., ge=0, description="Profundidad del agua en m, positiva hacia abajo desde la corona del talud (superficie del "
+                               "terreno arriba); null = sin agua (queda declarado)")
     sobrecarga_kpa: MagnitudFinita = Field(..., ge=0)
-    kh: MagnitudFinita = Field(..., ge=0)
+    kh: MagnitudFinita = Field(..., ge=0, description=(
+        "Coeficiente sísmico horizontal que se aplica tal cual. En construcción la nota (*) de la Tabla H.2.4-1 lo fija en el "
+        "50 % del de diseño: envíelo ya reducido, el motor no lo cambia (#1054)"))
     estado: Literal["diseno", "construccion"]
     prof_estrato_firme_m: Optional[MagnitudFinita] = Field(default=None, gt=0)
     grieta_llena_agua: bool = Field(
@@ -94,8 +98,11 @@ def disenar_zapata_contrato(s: SolicitudZapata) -> ResultadoMotor:
             "capítulos 11 y 15, y Título H, H.4): aumentar q_adm, mejorar el suelo o usar cimentación profunda."
         )
     z = sols[0]
-    utilizacion = max((v.demanda / v.capacidad for v in z.verificaciones if v.capacidad > 0), default=0.0)
-    borde = utilizacion >= _UTILIZACION_BORDE or z.h >= _H_MAX_MM or max(z.Lx, z.Ly) >= _LADO_MAX_M
+    # Solo las verificaciones con tope (demanda ≤ capacidad). En las de mínimo (As, d) «demanda» es lo provisto: su cociente
+    # daba 2,3 en una zapata que cumple.
+    utilizacion = max((v.demanda / v.capacidad for v in z.verificaciones if v.capacidad > 0 and not v.minimo), default=0.0)
+    lx_m, ly_m = z.Lx / 1000.0, z.Ly / 1000.0        # DisenoZapata guarda los lados en mm
+    borde = utilizacion >= _UTILIZACION_BORDE or z.h >= _H_MAX_MM or max(lx_m, ly_m) >= _LADO_MAX_M
     supuestos = list(SUPUESTOS_ZAPATA)
     advertencias = list(z.advertencias)
     verifs = list(z.verificaciones)
@@ -123,12 +130,13 @@ def disenar_zapata_contrato(s: SolicitudZapata) -> ResultadoMotor:
     cumple_ejec = all(v.cumple for v in verifs)
     cumple_global = cumple_ejec if estado_asent != "no_evaluado" else None
     return ResultadoMotor(
-        valor={"Lx_m": z.Lx, "Ly_m": z.Ly, "h_mm": z.h, "d_mm": z.d, "barras_x": z.barras_x, "barras_y": z.barras_y,
+        valor={"Lx_m": lx_m, "Ly_m": ly_m, "h_mm": z.h, "d_mm": z.d, "barras_x": z.barras_x, "barras_y": z.barras_y,
                "q_max_serv_kpa": z.q_max_serv, "q_min_serv_kpa": z.q_min_serv, "q_min_ult_kpa": z.q_min_ult, "volumen_concreto_m3": z.volumen_concreto_m3,
                "masa_acero_kg": z.masa_acero_kg, "cumple": cumple_global, "cumple_verificaciones_ejecutadas": cumple_ejec,
-               "estado_asentamiento": estado_asent, "utilizacion_maxima": utilizacion,
+               "recubrimiento_mm": z.recubrimiento_mm, "estado_asentamiento": estado_asent, "utilizacion_maxima": utilizacion,
                "verificaciones": [{"norma": v.norma, "nombre": v.nombre, "demanda": v.demanda, "capacidad": v.capacidad,
-                                   "unidad": v.unidad, "cumple": v.cumple} for v in verifs]},
+                                   "unidad": v.unidad, "cumple": v.cumple,
+                                   "sentido": "minimo" if v.minimo else "maximo"} for v in verifs]},
         unidad_si="Lx, Ly en m; h, d en mm; presiones en kPa; volumen en m³; masa en kg",
         ecuacion="Presión de contacto q = P/A ± M/S ≤ q_adm; flexión As por bloque rectangular de Whitney; cortante en una y dos direcciones; "
                  "barrido de lados y espesores con menor volumen equivalente (concreto + acero/7850)",
@@ -156,6 +164,10 @@ def evaluar_talud_contrato(s: SolicitudTalud) -> ResultadoMotor:
                       "lluvia o escorrentía declare grieta_llena_agua (#1056).")
     supuestos = [sup_grieta, "Agua sin red de flujo; presión de poros acotada a la superficie del terreno."]
     supuestos.append("Sin agua: no se declaró nivel freático." if s.prof_freatico_m is None else f"Nivel freático a {s.prof_freatico_m} m bajo la corona.")
+    if s.kh > 0:
+        supuestos.append(f"Sismo con kh = {s.kh:g}, aplicado tal cual." + (
+            " En construcción debe ser el 50 % del de diseño (nota de la Tabla H.2.4-1): el motor no lo redujo."
+            if s.estado == "construccion" else ""))
     if s.prof_estrato_firme_m is None:
         supuestos.append("Profundidad de la superficie de falla limitada a 1,2·H por defecto de búsqueda (no hay estrato firme declarado): el FS en φ=0 con sismo depende de esa cota.")
     # #824: si el círculo crítico toca el límite de búsqueda, el FS depende de ese límite y puede ser menor fuera de él;
@@ -165,7 +177,7 @@ def evaluar_talud_contrato(s: SolicitudTalud) -> ResultadoMotor:
         estado = "no_evaluable_borde_busqueda"
         advertencias.append(
             "El círculo crítico toca el límite de la búsqueda (radio máximo o profundidad de 1,2·H sin estrato firme "
-            "declarado): el FS depende de ese límite y puede ser menor. No se aprueba el talud; declare "
+            "declarado), o uno más profundo daría menos: el FS depende de ese límite y puede ser menor. No se aprueba el talud; declare "
             "prof_estrato_firme_m con el dato del estudio geotécnico.")
     else:
         estado = "cumple" if res.fs >= fs_req else "no_cumple"

@@ -54,6 +54,15 @@ class PrioridadIntervencion(Enum):
     CRITICO = "critico"
 
 
+# Orden de urgencia. Comparar `.value` compara texto ("critico" < "medio") y bajaba la prioridad de un daño crítico (#1356).
+_ORDEN_PRIORIDAD = list(PrioridadIntervencion)
+_ORDEN_GRAVEDAD = list(GravedadDeterioro)
+
+
+def _al_menos(actual: PrioridadIntervencion, minima: PrioridadIntervencion) -> PrioridadIntervencion:
+    return max(actual, minima, key=_ORDEN_PRIORIDAD.index)
+
+
 # ─── Dataclasses ────────────────────────────────────────────────────────────
 
 @dataclass
@@ -306,7 +315,12 @@ class DiagnosticadorMantenimiento:
 
         self._validar_parametros(params, errores, sugerencias)
 
-        gravedad = self._determinar_gravedad(params)
+        gravedad = params.deterioro_gravedad
+        medida = self._gravedad_por_mediciones(params)
+        if medida is not None and _ORDEN_GRAVEDAD.index(medida) > _ORDEN_GRAVEDAD.index(gravedad):
+            sugerencias.append(
+                f"Las medidas enviadas superan los umbrales de gravedad {gravedad.value} y corresponden a {medida.value}: revise "
+                "la gravedad declarada, que es la que usa el diagnóstico.")
         restricciones.append({
             "nombre": "Gravedad del deterioro",
             "valor": gravedad.value,
@@ -329,6 +343,11 @@ class DiagnosticadorMantenimiento:
             "cumple": True,
             "referencia": "Manual de Mantenimiento - Clasificación",
         })
+
+        if params.tipo_mantenimiento != tipo_mantenimiento:
+            sugerencias.append(
+                f"Se declaró mantenimiento {params.tipo_mantenimiento.value}; por la gravedad y la prioridad se recomienda "
+                f"{tipo_mantenimiento.value}. El diagnóstico usa el recomendado.")
 
         intervencion = self._obtener_intervencion(params.deterioro_tipo, gravedad)
         restricciones.append({
@@ -377,43 +396,18 @@ class DiagnosticadorMantenimiento:
         if params.volumen_transito and params.volumen_transito > 5000:
             sugerencias.append("Alto volumen de tránsito. Priorizar mantenimiento para evitar afectación a usuarios")
 
-    def _determinar_gravedad(self, params: ParametrosMantenimiento) -> GravedadDeterioro:
-        """Determina la gravedad del deterioro según los parámetros."""
-        deterioro = params.deterioro_tipo
-        defecto = self.manual.defectologia.get(deterioro)
-
-        if not defecto:
-            return GravedadDeterioro.MEDIA
-
-        # Si el usuario ya especificó gravedad, usarla
-        if params.deterioro_gravedad:
-            return params.deterioro_gravedad
-
-        # Determinar basado en mediciones
-        for g in GravedadDeterioro:
-            umbrales = defecto["gravedad"].get(g, {})
-            cumple = True
-
-            if params.profundidad is not None and "profundidad_max" in umbrales:
-                if params.profundidad > umbrales["profundidad_max"]:
-                    cumple = False
-
-            if params.area_afectada is not None and "area_max" in umbrales:
-                if params.area_afectada > umbrales["area_max"]:
-                    cumple = False
-
-            if params.longitud is not None and "longitud_max" in umbrales:
-                if params.longitud > umbrales["longitud_max"]:
-                    cumple = False
-
-            if params.ancho is not None and "ancho_max" in umbrales:
-                if params.ancho > umbrales["ancho_max"]:
-                    cumple = False
-
-            if cumple:
+    def _gravedad_por_mediciones(self, params: ParametrosMantenimiento) -> Optional[GravedadDeterioro]:
+        """La menor gravedad cuyos umbrales no se superan; None si ninguna medida enviada tiene umbral para ese deterioro."""
+        niveles = self.manual.defectologia.get(params.deterioro_tipo, {}).get("gravedad", {})
+        medidas = {"profundidad_max": params.profundidad, "area_max": params.area_afectada,
+                   "longitud_max": params.longitud, "ancho_max": params.ancho}
+        medidas = {k: v for k, v in medidas.items() if v is not None and any(k in u for u in niveles.values())}
+        if not medidas:
+            return None
+        for g in _ORDEN_GRAVEDAD:
+            if g in niveles and all(v <= niveles[g].get(k, float("inf")) for k, v in medidas.items()):
                 return g
-
-        return GravedadDeterioro.MEDIA
+        return _ORDEN_GRAVEDAD[-1]
 
     def _determinar_prioridad(
         self, params: ParametrosMantenimiento, gravedad: GravedadDeterioro
@@ -433,17 +427,17 @@ class DiagnosticadorMantenimiento:
             umbrales = self.manual.umbrales_intervencion["prioridad_por_tpd"]
             if params.volumen_transito > umbrales["critico"]:
                 prioridad = PrioridadIntervencion.CRITICO
-            elif params.volumen_transito > umbrales["alto"] and prioridad.value < "alto":
-                prioridad = PrioridadIntervencion.ALTO
-            elif params.volumen_transito > umbrales["medio"] and prioridad.value < "medio":
-                prioridad = PrioridadIntervencion.MEDIO
+            elif params.volumen_transito > umbrales["alto"]:
+                prioridad = _al_menos(prioridad, PrioridadIntervencion.ALTO)
+            elif params.volumen_transito > umbrales["medio"]:
+                prioridad = _al_menos(prioridad, PrioridadIntervencion.MEDIO)
 
         # Ajustar por índice de condición
         if params.indice_condicion is not None:
             if params.indice_condicion < 30:
                 prioridad = PrioridadIntervencion.CRITICO
-            elif params.indice_condicion < 50 and prioridad.value < "alto":
-                prioridad = PrioridadIntervencion.ALTO
+            elif params.indice_condicion < 50:
+                prioridad = _al_menos(prioridad, PrioridadIntervencion.ALTO)
 
         return prioridad
 

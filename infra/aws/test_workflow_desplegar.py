@@ -46,3 +46,11 @@ def test_dependencias_fijadas_como_la_api():
     for paquete in ("httpx==", "python-dotenv==", "numpy==", "snowballstemmer=="):
         assert paquete in req, paquete                         # el índice RAG importa snowballstemmer
     assert "apps/api/requirements.txt" in TEXTO and "snowballstemmer" in TEXTO
+
+
+def test_la_imagen_no_lleva_herramientas_de_prueba():
+    """#1384: pruebas y carga van en requirements-dev.txt; los Dockerfile instalan solo requirements.txt."""
+    lineas = [x.split("#")[0].strip().lower() for x in (RAIZ / "apps/api/requirements.txt").read_text(encoding="utf-8").splitlines()]
+    assert not [x for x in lineas if x.startswith(("pytest", "locust", "-r"))]
+    for nombre in ("Dockerfile", "Dockerfile.lambda"):
+        assert "requirements-dev" not in (RAIZ / "apps/api" / nombre).read_text(encoding="utf-8"), nombre

@@ -55,7 +55,14 @@ class CableCatenaria(_Entrada):
     apoyo_a: Punto
     apoyo_b: Punto
     w0_kn_m: Positivo = Field(..., description="Peso propio por metro de LONGITUD del cable")
-    flecha_m: Positivo = Field(..., description="Flecha a mitad de luz (apoyos a la misma altura)")
+    flecha_m: Optional[Positivo] = Field(None, description="Flecha a mitad de luz; solo con apoyos a la misma altura")
+    longitud_m: Optional[Positivo] = Field(None, description="Longitud del cable; obligatoria con apoyos desnivelados")
+
+    @model_validator(mode="after")
+    def _uno(self):
+        if (self.flecha_m is None) == (self.longitud_m is None):
+            raise ValueError("Catenaria: declare flecha_m o longitud_m, uno solo")
+        return self
 
 
 SolicitudCable = Annotated[Union[CableConcentradas, CableParabolico, CableCatenaria], Field(discriminator="modo")]
@@ -244,11 +251,29 @@ class FriccionBanda(_Entrada):
     angulo_contacto_grados: Annotated[MagnitudFinita, Field(gt=0, le=36000)]
 
 
-SolicitudFriccion = Annotated[Union[FriccionBloque, FriccionBanda], Field(discriminator="modo")]
+class FriccionCuna(_Entrada):
+    """Bloque guiado por una pared vertical, apoyado en la cara inclinada de una cuña que se empuja en horizontal
+    sobre el piso. Fricción en las tres superficies: pared–bloque, cuña–bloque y piso–cuña."""
+    modo: Literal["cuna"]
+    peso_bloque_kn: Positivo
+    peso_cuna_kn: Annotated[MagnitudFinita, Field(ge=0)]
+    angulo_cuna_grados: Annotated[MagnitudFinita, Field(gt=0, lt=60)]
+    mu_pared: Annotated[MagnitudFinita, Field(ge=0, le=2)]
+    mu_cuna_bloque: Annotated[MagnitudFinita, Field(ge=0, le=2)]
+    mu_piso: Annotated[MagnitudFinita, Field(ge=0, le=2)]
+
+
+SolicitudFriccion = Annotated[Union[FriccionBloque, FriccionBanda, FriccionCuna], Field(discriminator="modo")]
+
+
+class NormalesCuna(_Salida):
+    pared_kn: float
+    cuna_bloque_kn: float
+    piso_kn: float
 
 
 class ValorFriccion(_Salida):
-    modo: Literal["bloque", "banda"]
+    modo: Literal["bloque", "banda", "cuna"]
     p_deslizamiento_kn: Optional[float] = Field(None, description="P que inicia el deslizamiento hacia arriba")
     p_vuelco_kn: Optional[float] = Field(None, description="P que inicia el vuelco sobre la arista de arriba")
     p_critica_kn: Optional[float] = None
@@ -260,6 +285,12 @@ class ValorFriccion(_Salida):
     se_vuelca_sin_fuerza: Optional[bool] = None
     tension_tensa_kn: Optional[float] = Field(None, description="Banda: T2 = T1·e^(μβ)")
     razon_tensiones: Optional[float] = None
+    p_subir_kn: Optional[float] = Field(None, description="Cuña: empuje que inicia la subida del bloque")
+    p_bajar_kn: Optional[float] = Field(None, description="Cuña: fuerza en la cuña con la bajada inminente; ≤ 0 "
+                                                          "significa que hay que tirar de ella (autobloqueante)")
+    autobloqueante: Optional[bool] = Field(None, description="Cuña: sin empuje, el bloque no la expulsa")
+    normales_subir: Optional[NormalesCuna] = None
+    residuo_equilibrio: Optional[float] = Field(None, description="Cuña: residuo del equilibrio del conjunto")
     pasos: List[str]
 
 

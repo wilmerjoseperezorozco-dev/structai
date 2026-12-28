@@ -111,9 +111,10 @@ function ContenidoCatalogo() {
   const visibles = grupos.reduce((s, g) => s + g.motores.length, 0);
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-6">
+    <div className="flex flex-col gap-6 px-4 py-6 lg:px-8">
       <div>
-        <h1 className="text-xl font-bold text-concrete-50">Motores</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-900">Catálogo de motores</h1>
+        <p className="mt-1 text-sm text-concrete-300">Qué calcula cada motor, qué normas usa y dónde no sirve.</p>
         <p className="mt-1 text-xs leading-relaxed text-concrete-400">
           {MOTORES.length} motores de cálculo con {fmtEntero(PRUEBAS)} pruebas automáticas. {hipotesis.confirmadas} de{" "}
           {hipotesis.total} hipótesis registradas se confirmaron; {hipotesis.adversas} no se confirmaron o salieron en

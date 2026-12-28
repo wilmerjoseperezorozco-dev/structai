@@ -357,6 +357,8 @@ def _validar_datos(g: GeometriaMuro, r: Relleno, s: SueloApoyo, **extra) -> None
     exigir_finitos("relleno", **_numericos(r))
     exigir_finitos("suelo de apoyo", **_numericos(s))
     exigir_finitos("muro", **extra)
+    if not 0.0 <= s.eta_pasivo_dentellon <= 1.0:                # #903: es una fracción; con η > 1 se movilizaba más del 100 % del pasivo
+        raise ValueError(f"eta_pasivo_dentellon = {s.eta_pasivo_dentellon:g}: es una fracción del empuje pasivo y va de 0 a 1")
 
 
 def verificar_estabilidad(g: GeometriaMuro, r: Relleno, s: SueloApoyo, *, gamma_concreto: float = GAMMA_CONCRETO_KN_M3) -> ResultadoEstabilidad:

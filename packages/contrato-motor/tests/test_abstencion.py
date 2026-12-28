@@ -68,3 +68,19 @@ def test_reglas_en_sincronia_con_el_registro():
     con_regla = {h["id"] for h in json.loads(registro.read_text(encoding="utf-8"))["hipotesis"] if h.get("regla")}
     publicadas = {r["hipotesis"] for r in json.loads(ARCHIVO_REGLAS.read_text(encoding="utf-8"))["reglas"]}
     assert con_regla == publicadas
+
+
+def test_reglas_de_rios_mojana():
+    """EN11-EN22: sin curva vigente, profundidad o batimetría no hay caudal ni juicio sobre el lecho."""
+    casos = [
+        ({"tema": "caudal_desde_nivel", "curva": "anterior_a_rotura"}, "DVT-EN11-1488", "ABSTENERSE"),
+        ({"tema": "transporte_sedimento", "fuente": "calculado_del_caudal"}, "DVT-EN12-1488", "ABSTENERSE"),
+        ({"tema": "cambio_del_lecho", "fuente": "ancho_satelital"}, "DVT-EN22-1488", "ABSTENERSE"),
+        ({"tema": "caudal_por_boquete", "profundidad": "desconocida"}, "DVT-EN21-1488", "ABSTENERSE"),
+        ({"tema": "mancha_inundacion_radar", "cobertura": "vegetación"}, "DVT-EN20-1488", "ADVERTIR"),
+    ]
+    for contexto, hipotesis, accion in casos:
+        rs = reglas_aplicables(contexto)
+        assert [(r.hipotesis, r.accion) for r in rs] == [(hipotesis, accion)], contexto
+    assert debe_abstenerse({"tema": "caudal_desde_nivel", "curva": "vigente"}) is None
+    assert debe_abstenerse({"tema": "caudal_por_boquete", "profundidad": "medida"}) is None

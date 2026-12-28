@@ -55,7 +55,8 @@ def evaluacion_contrato(s: SolicitudEvaluacionExistente) -> ResultadoEvaluacionE
         unidad_si="Índices adimensionales; demandas y resistencias en la unidad que declara cada fila",
         ecuacion="Nef = φc·φe·Nex (A.10-1); Su = D_no_sísmica + Fs/R′ (A.10.4.2.8); IS = Su/Nef; IF = Δ/Δ_permitida",
         referencia_normativa=f"{N.REFERENCIA}; criterio aplicado: {numeral}",
-        supuestos=list(_SUPUESTOS),
+        supuestos=[f"Sistema estructural declarado: {s.sistema_estructural}, con R = {s.r_sistema_a3:g}. El motor no comprueba que ese R "
+                   "corresponda al sistema en A.3.", *_SUPUESTOS],
         en_borde_dominio=en_borde,
         advertencias=adv,
     )

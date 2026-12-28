@@ -10,6 +10,7 @@ import math
 import numpy as np
 
 from .equilibrio3d import equilibrio_3d
+from .cuerpos import sensibilidad
 from .schemas import Abstencion, Determinacion
 from .schemas_f3 import Reaccion3D, SolicitudCuerpo3D, ValorCuerpo3D
 
@@ -67,7 +68,6 @@ def resolver(s: SolicitudCuerpo3D) -> tuple[ValorCuerpo3D, float]:
     n = A.shape[1]
     sv = np.linalg.svd(A, compute_uv=False)
     rango = int(np.sum(sv > TOL_RANGO * sv.max()))
-    cond = float(sv.max() / sv[rango - 1]) if rango else math.inf
     pasos = [f"DCL: {len(s.apoyos)} apoyo(s) con {n} incógnita(s); 6 ecuaciones (ΣF = 0, ΣM = 0); rango {rango}."]
     if rango < 6:
         expl = ("Mecanismo: faltan restricciones." if n < 6 else
@@ -79,7 +79,7 @@ def resolver(s: SolicitudCuerpo3D) -> tuple[ValorCuerpo3D, float]:
                                                          explicacion=expl),
                              abstencion=Abstencion(regla="mecanismo", motivo=expl,
                                                    que_hacer="Restrinja las 3 traslaciones y los 3 giros con apoyos "
-                                                             "que no corten todos un mismo eje."), pasos=pasos), cond
+                                                             "que no corten todos un mismo eje."), pasos=pasos), 0.0
     if n > 6:
         expl = f"Hiperestático de grado {n - 6}: la estática sola no reparte las reacciones."
         pasos.append(expl)
@@ -89,8 +89,10 @@ def resolver(s: SolicitudCuerpo3D) -> tuple[ValorCuerpo3D, float]:
                              abstencion=Abstencion(regla="hiperestatica", motivo=expl,
                                                    que_hacer="Quite restricciones redundantes o use un análisis por "
                                                              "rigidez (POST /analisis/edificio-3d/fhe para pórticos)."),
-                             pasos=pasos), cond
+                             pasos=pasos), 0.0
     x = np.linalg.solve(A, b)
+    l_real = float(np.ptp(todos, axis=0).max())
+    kappa = sensibilidad(A, range(3, 6), lc / l_real if l_real > 0 else 1.0)
     det = Determinacion(clasificacion="isostatica", incognitas=6, ecuaciones=6, rango_matriz_equilibrio=6,
                         grado_hiperestaticidad=0, explicacion="Isostático: 6 incógnitas y rango completo.")
     reac, acc = [], []
@@ -109,7 +111,7 @@ def resolver(s: SolicitudCuerpo3D) -> tuple[ValorCuerpo3D, float]:
             pasos.append(expl)
             return ValorCuerpo3D(determinacion=det, abstencion=Abstencion(
                 regla="cable_en_compresion", motivo=expl, que_hacer="Use una biela o revise geometría y cargas."),
-                pasos=pasos), cond
+                pasos=pasos), kappa
         reac.append(Reaccion3D(apoyo=a.id, tipo=a.tipo, fuerza_kn=[float(v) for v in F], momento_knm=[float(v) for v in Mo],
                                axial_kn=ax))
         acc.append((np.array([a.punto.x, a.punto.y, a.punto.z]), F, Mo))
@@ -122,4 +124,4 @@ def resolver(s: SolicitudCuerpo3D) -> tuple[ValorCuerpo3D, float]:
     pasos.append(f"Chequeo independiente: residuo relativo {eq.residuo_relativo:.1e}.")
     if not eq.cierra:
         raise ValueError(f"Abstención: el equilibrio no cierra (residuo {eq.residuo_relativo:.2e})")
-    return ValorCuerpo3D(determinacion=det, reacciones=reac, equilibrio=eq, pasos=pasos), cond
+    return ValorCuerpo3D(determinacion=det, reacciones=reac, equilibrio=eq, pasos=pasos), kappa

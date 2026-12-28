@@ -118,7 +118,7 @@ def _edificio_un_piso(fs=100.0):
             apoyos[str(k0 + 1)] = [False, False, True, True, True, False]
             cab.append(k0 + 1)
     piso = dict(nombre="P1", nodos=cab, x_cm=3.0, y_cm=2.0, altura_entrepiso_m=3.0, dim_x_m=6.0, dim_y_m=4.0,
-                carga_vertical_kn=1000.0, fs_x_kn=fs, fs_y_kn=fs)
+                carga_vertical_kn=1000.0, peso_sismico_kn=1000.0, fs_x_kn=fs, fs_y_kn=fs)
     return dict(nodos=nodos, elementos=els, apoyos=apoyos, pisos=[piso], sistema_deriva="general",
                 secciones_fisuradas=False)
 
@@ -148,7 +148,7 @@ def test_edificio_3d_espectral_un_piso_contra_mano(cliente):
     entre T0 = 0,1·Av/Aa = 0,133 s y TC = 0,48·Av/Aa = 0,64 s (A.2.6). Un piso: un modo por dirección con toda la masa,
     T = 2π√(m/k). Ta = 0,047·3^0,9 (A.4.2-3, pórticos de concreto); Cu = 1,75 − 1,2·Av = 1,51."""
     import math
-    sol = {"edificio": _edificio_un_piso(), "otras_irregularidades": False, "torsion_accidental": False,
+    sol = {"edificio": _edificio_un_piso(), "peso_base_kn": 0.0, "otras_irregularidades": False, "torsion_accidental": False,
            "deriva_con_I_unitario": False,
            "sitio": {"aa": 0.15, "av": 0.20, "perfil": "B", "grupo_uso": "I", "sistema_periodo": "porticos_concreto"}}
     r = cliente.post("/analisis/edificio-3d/espectral", json=sol)
@@ -192,3 +192,58 @@ def test_portico_que_no_equilibra_se_abstiene(cliente, monkeypatch):
     monkeypatch.setattr(p.Portico, "resolver", resolver_saboteado)
     r = cliente.post("/analisis/portico", json=VIGA)
     assert r.status_code == 422 and "equilibrio global" in r.json()["detail"]
+
+
+def test_trabajo_virtual_y_metodo_fuerzas(cliente):
+    el = {"i": 0, "j": 1, "E": 2e8, "A": 1e-2, "I": 1e-4}
+    r = cliente.post("/analisis/trabajo-virtual", json={
+        "nodos": [[0, 0], [4, 0]], "elementos": [el], "apoyos": {"0": [True, True, True]},
+        "caso": {"nombre": "P", "nodales": {"1": [0, -10, 0]}}, "objetivo": {"nudo": 1, "gdl": "uy"}})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["desplazamiento"] == pytest.approx(-10 * 64 / (3 * 2e4))
+    r = cliente.post("/analisis/metodo-fuerzas", json={
+        "nodos": [[0, 0], [6, 0]], "elementos": [el], "apoyos": {"0": [True, True, True], "1": [False, True, False]},
+        "caso": {"nombre": "w", "uniformes": {"0": 10}}, "redundantes": [{"nudo": 1, "gdl": "uy"}]})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["redundantes"][0]["metodo_fuerzas"] == pytest.approx(22.5)
+    r = cliente.post("/analisis/metodo-fuerzas", json={
+        "nodos": [[0, 0], [6, 0]], "elementos": [el], "apoyos": {"0": [True, True, True], "1": [False, True, False]},
+        "caso": {"nombre": "w", "uniformes": {"0": 10}}, "redundantes": [{"nudo": 1, "gdl": "ux"}]})
+    assert r.status_code == 422
+
+
+def test_cross_y_lineas_de_influencia(cliente):
+    el = lambda i, j: {"i": i, "j": j, "E": 2e8, "A": 1e-2, "I": 1e-4}  # noqa: E731
+    base = {"nodos": [[0, 0], [6, 0], [12, 0]], "elementos": [el(0, 1), el(1, 2)],
+            "apoyos": {"0": [True, True, False], "1": [False, True, False], "2": [False, True, False]}}
+    r = cliente.post("/analisis/cross", json={**base, "caso": {"nombre": "w", "uniformes": {"0": 10, "1": 10}}})
+    assert r.status_code == 200, r.text
+    assert abs(r.json()["valor"]["momentos"][0]["cross_knm"][1]) == pytest.approx(45)
+    r = cliente.post("/analisis/lineas-influencia", json={**base, "respuestas": [{"tipo": "reaccion", "nudo": 1, "gdl": "uy"}]})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["lineas"][0]["maximo"] == pytest.approx(1.0)
+    ladeo = {"nodos": [[0, 0], [0, 4], [6, 4], [6, 0]], "elementos": [el(0, 1), el(1, 2), el(3, 2)],
+             "apoyos": {"0": [True, True, True], "3": [True, True, True]}, "caso": {"nombre": "w", "uniformes": {"1": 10}}}
+    assert cliente.post("/analisis/cross", json=ladeo).status_code == 422
+
+
+def test_cargas_tributarias_declaradas_y_desde_avaluo(cliente):
+    el = lambda i, j: {"i": i, "j": j, "E": 2e8, "A": 1e-2, "I": 1e-4}  # noqa: E731
+    base = {"nodos": [[0, 0], [0, 3], [6, 3], [6, 0]], "elementos": [el(0, 1), el(1, 2), el(3, 2)],
+            "apoyos": {"0": [True, True, True], "3": [True, True, True]},
+            "tributarias": [{"elemento": 1, "reparto": "una_direccion", "ancho_aferente_m": 4}]}
+    r = cliente.post("/analisis/cargas-tributarias",
+                     json={**base, "cargas": {"muerta_kn_m2": 5, "viva_kn_m2": 2, "origen": "prueba"}})
+    assert r.status_code == 200, r.text
+    assert r.json()["valor"]["aportes"][0]["muerta_kn_m"] == pytest.approx(20)
+    avaluo = {"losa": {"tipo": "maciza", "espesor_mm": 120},
+              "no_estructurales": {"modo": "minimos_alternativos", "ocupacion": "residencial.fachada_particiones_mamposteria",
+                                   "altura_entre_pisos_m": 2.6},
+              "uso": "residencial.cuartos_privados_y_corredores"}
+    r = cliente.post("/analisis/cargas-tributarias", json={**base, "avaluo": avaluo})
+    assert r.status_code == 200, r.text
+    v = r.json()["valor"]
+    assert v["origen_cargas"].startswith("/cargas/avaluo")
+    assert v["aportes"][0]["viva_kn_m"] == pytest.approx(1.8 * 4)        # L₀ = 1,8 kN/m² residencial
+    r = cliente.post("/analisis/cargas-tributarias", json=base)
+    assert r.status_code == 422

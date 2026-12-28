@@ -25,7 +25,9 @@ from contrato_motor import ResultadoMotor  # noqa: E402
 
 from . import figuras_acero as fa  # noqa: E402
 from . import pedestal as pd  # noqa: E402
+from . import factores_emision as _fe  # noqa: E402
 from . import transporte_acero as ta  # noqa: E402
+from .economia_concreto import FE  # noqa: E402
 from .viga import admite_traslapo  # noqa: E402
 
 Barra = Literal["3", "4", "5", "6", "7", "8", "9", "10", "11", "14", "18"]
@@ -168,7 +170,7 @@ class ValorFiguras(_Valor):
     barra: str
     normativas: LongitudesNormativas
     hallazgos: List[HallazgoOut]
-    cumple_todo: bool
+    cumple_todo: Optional[bool] = Field(description="None si no se envió ningún detalle que verificar (#815)")
 
 
 class ResultadoFiguras(ResultadoMotor):
@@ -207,10 +209,12 @@ def figuras_contrato(s: SolicitudFiguras) -> ResultadoFiguras:
         hall.append(HallazgoOut(verificacion="doblado", cumple=h.cumple, norma=h.norma, mensaje=h.mensaje,
                                 valor_recomendado_mm=_f(h.valor_recomendado)))
     adv = [f"NO CUMPLE {x.norma}: {x.mensaje}" for x in hall if not x.cumple]
+    if not hall:
+        adv.append("No se envió traslapo, gancho ni doblado: solo se entregan las longitudes normativas y no se verificó ningún detalle.")
     if not admite_traslapo(d):
         adv.append(f"#{d}: sin empalme por traslapo en tracción (C.12.14.2.1); use empalme mecánico o soldado.")
     return ResultadoFiguras(
-        valor=ValorFiguras(barra=f"#{d}", normativas=norm, hallazgos=hall, cumple_todo=all(x.cumple for x in hall)),
+        valor=ValorFiguras(barra=f"#{d}", normativas=norm, hallazgos=hall, cumple_todo=all(x.cumple for x in hall) if hall else None),
         unidad_si="mm",
         ecuacion="ld = fy·db/(k·√f'c) ≥ 300 mm; traslapo A = 1,0·ld y B = 1,3·ld ≥ 300 mm; compresión 0,071·fy·db ≥ 300 mm; "
                  "ldh = máx(0,24·fy·db/√f'c; 8db; 150 mm)",
@@ -275,6 +279,8 @@ def transporte_contrato(s: SolicitudTransporte) -> ResultadoTransporte:
         referencia_normativa="NSR-10 C.12.15.1 (traslapo clase B), C.12.14.2.1; factores de CO₂ FECOC 2016 / EPA",
         supuestos=[f"Vehículo declarado por quien llama ({s.vehiculo.fuente}): largo, capacidad y rendimiento sin valores por defecto.",
                    "Corte de las varillas por ILP (mínima longitud comprada).",
-                   "Los empalmes, si se aceptan, los aprueba el diseñador (ubicación y escalonamiento)."],
+                   "Los empalmes, si se aceptan, los aprueba el diseñador (ubicación y escalonamiento).",
+                   f"Acero extra: {FE['acero']:g} kg CO₂e/kg («{_fe.ACERO}», {_fe.registro().factor(_fe.ACERO).nivel}), registro de factores "
+                   f"{_fe.registro().edicion}, huella {_fe.registro().huella[:16]}."],
         en_borde_dominio=bool(p.estrategia == "inviable" or not p.corte_optimo),
         advertencias=list(p.advertencias))

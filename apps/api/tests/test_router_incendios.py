@@ -22,7 +22,7 @@ LE = [{"tipo": "codo90", "dn": "1in", "largo_m": 0.6}, {"tipo": "te_lateral", "d
 
 def _hw_kpa(q_lpm, largo, d=0.0266, c=120.0):
     q = q_lpm / 60000.0
-    return 10.67 * largo * q ** 1.852 / (c ** 1.852 * d ** 4.8704) * 9.81
+    return 10.67 * largo * q ** 1.852 / (c ** 1.852 * d ** 4.871) * 9.81
 
 
 @pytest.fixture(scope="module")
@@ -42,7 +42,7 @@ def _sol(tramos, operan, **kw):
 
 
 def test_un_rociador_a_mano(cliente):
-    """Q = 80·√0,5 = 56,57 L/min; P_alim = 50 + h_f(10 m) = 67,27 kPa; v = Q/(π·0,0266²/4) = 1,697 m/s."""
+    """Q = 80·√0,5 = 56,57 L/min; P_alim = 50 + h_f(10 m) = 67,31 kPa; v = Q/(π·0,0266²/4) = 1,697 m/s."""
     r = cliente.post("/incendios/hidraulica", json=_sol([([0, 0, 0], [10, 0, 0])], [[10, 0, 0]]))
     assert r.status_code == 200, r.text
     v = r.json()["valor"]

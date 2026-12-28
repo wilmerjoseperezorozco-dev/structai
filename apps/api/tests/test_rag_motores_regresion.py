@@ -38,7 +38,7 @@ sys.path.insert(0, str(API_DIR))
 # fraseo distintas). Reintentar 1 vez filtra ese ruido sin ocultar una
 # regresión real de contenido, que fallaría en ambos intentos.
 pytestmark = [pytest.mark.flaky(reruns=1, reruns_delay=3), pytest.mark.llm]
-sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(API_DIR.parents[1] / "packages" / "structai"))
 
 # rag_multi_norma.py lee credenciales de os.environ a nivel de módulo — igual
 # que en test_rag_nsr10_regresion.py, hay que cargar el .env explícito porque
@@ -166,7 +166,7 @@ CASOS_VIAS = [
         # con el marco simplificado StructAI (ESALs/CBR, chunk id=41) y otro
         # con la ecuación cruda del Manual INVIAS (Zr/So/ΔPSI/Mr/N80, chunk
         # id=2871, limpiado 2026-08-09 de una extracción de PDF corrupta —
-        # ver project_construdata_limite_tokens_embeddings.md). Cuál de los
+        # ver project_limite_tokens_embeddings.md). Cuál de los
         # dos gana el ranking varía levemente entre corridas; ambas
         # respuestas son correctas y citan la fuente real, así que se
         # aceptan variantes de los dos marcos en vez de forzar una sola

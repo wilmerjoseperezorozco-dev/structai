@@ -1,11 +1,11 @@
-"""Construye packages/construdata/data/enso_regiones.json para el plugin de ENSO del chat.
+"""Construye packages/structai/data/enso_regiones.json para el plugin de ENSO del chat.
 Fuente: scripts/hidro/coherencia_resultados.json (C2, confirmatorio) y las cifras exploratorias de anomalías bajas de RESULTADOS_COHERENCIA.md.
 Uso: python construir_enso_regiones.py"""
 import json
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-SALIDA = AQUI.parents[1] / "packages" / "construdata" / "data" / "enso_regiones.json"
+SALIDA = AQUI.parents[1] / "packages" / "structai" / "data" / "enso_regiones.json"
 # Exploratorio (sin ajuste por múltiples pruebas): El Niño (ONI >= 0,5) frente a neutral, % de estaciones en anomalía baja por mes (RESULTADOS_COHERENCIA.md).
 BAJAS = {"Amazonia": (4.2, 4.6), "Andina": (5.3, 3.3), "Caribe": (9.3, 3.5), "Orinoquia": (5.3, 4.5), "Pacifica": (5.8, 3.1)}
 DEPTOS = {"ANTIOQUIA": "Andina", "BOYACA": "Andina", "CUNDINAMARCA": "Andina", "SANTANDER": "Andina", "NORTE DE SANTANDER": "Andina", "TOLIMA": "Andina",

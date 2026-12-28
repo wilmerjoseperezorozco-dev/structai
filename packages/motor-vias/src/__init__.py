@@ -24,6 +24,7 @@ from . import ntc_materiales_2 as ntc2
 # ── Diseño geométrico ───────────────────────────────────────────────────────
 
 from .contrato_api import geometrico_con_contrato, pavimento_con_contrato  # noqa: E402
+from contrato_motor.procedencia import declara_no_evaluados  # noqa: E402
 
 def validar_diseno_geometrico(req: DisenoGeometricoRequest) -> dict:
     manual = dg.ManualINVIAS2008()
@@ -86,6 +87,7 @@ def verificar_cierre_nivelacion(req: CierreNivelacionRequest) -> dict:
 
 # ── NTC materiales — parte 1 (ya retornan dict) ───────────────────────────────
 
+@declara_no_evaluados("tipo", "largo_mm", "ancho_mm", "fabricante")
 def verificar_ntc2017(req: NTC2017Request) -> dict:
     adoquin = ntc1.Adoquin(
         nombre=req.nombre, aplicacion=req.aplicacion, tipo=req.tipo,
@@ -96,6 +98,7 @@ def verificar_ntc2017(req: NTC2017Request) -> dict:
     return adoquin.verificar_ntc2017()
 
 
+@declara_no_evaluados("composicion", "fabricante")
 def verificar_ntc4342(req: NTC4342Request) -> dict:
     geotextil = ntc1.Geotextil(
         nombre=req.nombre, tipo=req.tipo, retencion_asfaltica_l_m2=req.retencion_asfaltica_l_m2,
@@ -105,6 +108,7 @@ def verificar_ntc4342(req: NTC4342Request) -> dict:
     return geotextil.verificar_ntc4342()
 
 
+@declara_no_evaluados("tiempo_fraguado_final_min", "finura_blaine_m2_kg", "densidad_g_cm3", "fabricante")
 def verificar_ntc121(req: NTC121Request) -> dict:
     cemento = ntc1.Cemento(
         nombre=req.nombre, tipo=req.tipo, resistencia_compresion_mpa=req.resistencia_compresion_mpa,
@@ -117,6 +121,7 @@ def verificar_ntc121(req: NTC121Request) -> dict:
     return cemento.verificar_ntc121()
 
 
+@declara_no_evaluados("descripcion", "aplicaciones", "dosificacion_recomendada", "fabricante")
 def verificar_ntc1299(req: NTC1299Request) -> dict:
     aditivo = ntc1.Aditivo(
         nombre=req.nombre, tipo=req.tipo, descripcion=req.descripcion, aplicaciones=req.aplicaciones,
@@ -125,6 +130,7 @@ def verificar_ntc1299(req: NTC1299Request) -> dict:
     return aditivo.verificar_ntc1299()
 
 
+@declara_no_evaluados("tiempo_fraguado_final_min", "finura_blaine_m2_kg", "contenido_alcalis_porcentaje", "fabricante")
 def verificar_ntc1362(req: NTC1362Request) -> dict:
     cb = ntc1.CementoBlanco(
         nombre=req.nombre, tipo=req.tipo, resistencia_mpa=req.resistencia_mpa,
@@ -137,6 +143,7 @@ def verificar_ntc1362(req: NTC1362Request) -> dict:
     return cb.verificar_ntc1362()
 
 
+@declara_no_evaluados("analisis.turbiedad", "analisis.observaciones", "fecha_muestreo", "laboratorio")
 def verificar_ntc3459(req: NTC3459Request) -> dict:
     analisis = ntc1.AnalisisAgua(**req.analisis.model_dump())
     muestra = ntc1.MuestraAgua(
@@ -146,6 +153,7 @@ def verificar_ntc3459(req: NTC3459Request) -> dict:
     return muestra.verificar_ntc3459(req.concreto_preesforzado)
 
 
+@declara_no_evaluados("analisis.finura_blaine_m2_kg", "analisis.densidad_g_cm3", "analisis.observaciones", "fabricante", "origen")
 def verificar_ntc3493(req: NTC3493Request) -> dict:
     analisis = ntc1.AnalisisAditivoMineral(**req.analisis.model_dump())
     aditivo = ntc1.AditivoMineral(
@@ -157,6 +165,7 @@ def verificar_ntc3493(req: NTC3493Request) -> dict:
 
 # ── NTC materiales — parte 2 (retornan dataclass Resultado*) ─────────────────
 
+@declara_no_evaluados("dosificacion_recomendada", "ph", "densidad_g_cm3", "fabricante")
 def verificar_ntc3502(req: NTC3502Request) -> dict:
     aditivo = ntc2.AditivoIncorporadorAire(
         nombre=req.nombre, tipo=req.tipo, contenido_aire_porcentaje=req.contenido_aire_porcentaje,
@@ -167,6 +176,7 @@ def verificar_ntc3502(req: NTC3502Request) -> dict:
     return dataclasses.asdict(resultado)
 
 
+@declara_no_evaluados("tipo", "color", "fabricante")
 def verificar_ntc3760(req: NTC3760Request) -> dict:
     pigmento = ntc2.PigmentoConcreto(
         nombre=req.nombre, tipo=req.tipo, presentacion=req.presentacion,
@@ -178,6 +188,7 @@ def verificar_ntc3760(req: NTC3760Request) -> dict:
     return dataclasses.asdict(resultado)
 
 
+@declara_no_evaluados("analisis.densidad_g_cm3", "analisis.perdida_ignicion_porcentaje", "analisis.observaciones", "fabricante", "origen")
 def verificar_ntc4018(req: NTC4018Request) -> dict:
     analisis = ntc2.AnalisisEscoria(**req.analisis.model_dump())
     escoria = ntc2.EscoriaAltoHorno(
@@ -188,6 +199,7 @@ def verificar_ntc4018(req: NTC4018Request) -> dict:
     return dataclasses.asdict(resultado)
 
 
+@declara_no_evaluados("resultados.resistencia_compresion_mpa", "resultados.absorcion_porcentaje", "resultados.densidad_g_cm3", "resultados.contenido_humedad_porcentaje", "resultados.observaciones", "fabricante", "fecha_muestreo")
 def verificar_ntc4024(req: NTC4024Request) -> dict:
     dimensiones = ntc2.DimensionesPrefabricado(**req.dimensiones.model_dump())
     resultados = ntc2.ResultadosEnsayo(**req.resultados.model_dump())
@@ -200,6 +212,7 @@ def verificar_ntc4024(req: NTC4024Request) -> dict:
     return dataclasses.asdict(resultado)
 
 
+@declara_no_evaluados("tamano_maximo_mm", "modulo_finura", "fabricante")
 def verificar_ntc4924_agregado(req: NTC4924AgregadoRequest) -> dict:
     agregado = ntc2.AgregadoLiviano(
         nombre=req.nombre, tipo=req.tipo, densidad_aparente_kg_m3=req.densidad_aparente_kg_m3,
@@ -212,6 +225,7 @@ def verificar_ntc4924_agregado(req: NTC4924AgregadoRequest) -> dict:
     return dataclasses.asdict(resultado)
 
 
+@declara_no_evaluados("tipo", "dimensiones_mm", "densidad_aparente_kg_m3", "absorcion_porcentaje", "agregado.tamano_maximo_mm", "agregado.modulo_finura", "agregado.fabricante", "fabricante")
 def verificar_ntc4924_mamposteria(req: NTC4924MamposteriaRequest) -> dict:
     agregado = ntc2.AgregadoLiviano(**req.agregado.model_dump())
     unidad = ntc2.UnidadMamposteria(
@@ -224,6 +238,7 @@ def verificar_ntc4924_mamposteria(req: NTC4924MamposteriaRequest) -> dict:
     return dataclasses.asdict(resultado)
 
 
+@declara_no_evaluados("resultados.observaciones", "fecha_ensayo", "laboratorio", "fabricante")
 def verificar_ntc5147(req: NTC5147Request) -> dict:
     resultados = ntc2.ResultadoAbrasion(**req.resultados.model_dump())
     muestra = ntc2.MuestraAbrasion(

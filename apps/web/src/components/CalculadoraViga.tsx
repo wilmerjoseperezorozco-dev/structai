@@ -90,9 +90,9 @@ function Control({
 }) {
   return (
     <label className="block">
-      <span className="flex items-baseline justify-between text-xs">
+      <span className="flex items-baseline justify-between gap-3 text-xs">
         <span className="text-concrete-300">{etiqueta}</span>
-        <span className="font-mono tabular-nums text-concrete-50">
+        <span className="shrink-0 whitespace-nowrap font-mono tabular-nums text-concrete-50">
           {fmt(valor, paso < 1 ? 1 : 0)} {unidad}
         </span>
       </span>
@@ -210,11 +210,12 @@ export function CalculadoraViga({ compacta = false }: { compacta?: boolean }) {
         )}
       </div>
 
-      <div className={clsx("grid gap-6 rounded-2xl border border-concrete-700 bg-concrete-800", compacta ? "p-4 md:grid-cols-[15rem_1fr]" : "p-5 lg:grid-cols-[17rem_1fr]")}>
-        <div className="space-y-4">
+      <div className={clsx("grid gap-6 rounded-2xl border border-concrete-700 bg-concrete-800", compacta ? "p-4 lg:grid-cols-[17rem_1fr]" : "p-5 lg:grid-cols-[17rem_1fr]")}>
+        {/* En el celular: dibujo, controles y comprobaciones, para ver qué cambia al mover cada control. */}
+        <div className="order-2 space-y-4 lg:order-none">
           <Control etiqueta="Luz" valor={luz} min={2} max={10} paso={0.1} unidad="m" onChange={setLuz} />
-          <Control etiqueta="Carga muerta de servicio, sin peso propio" valor={muerta} min={0} max={60} paso={1} unidad="kN/m" onChange={setMuerta} />
-          <Control etiqueta="Carga viva de servicio" valor={viva} min={0} max={40} paso={1} unidad="kN/m" onChange={setViva} />
+          <Control etiqueta="Carga muerta adicional" valor={muerta} min={0} max={60} paso={1} unidad="kN/m" onChange={setMuerta} />
+          <Control etiqueta="Carga viva" valor={viva} min={0} max={40} paso={1} unidad="kN/m" onChange={setViva} />
           <Control etiqueta="Ancho b" valor={b} min={200} max={500} paso={25} unidad="mm" onChange={setB} />
           <Control etiqueta="Altura h" valor={h} min={300} max={900} paso={25} unidad="mm" onChange={setH} />
           <Control etiqueta="Barras inferiores" valor={n} min={2} max={8} paso={1} unidad="" onChange={setN} />
@@ -235,12 +236,12 @@ export function CalculadoraViga({ compacta = false }: { compacta?: boolean }) {
             </label>
           </div>
           <p className="text-[11px] leading-snug text-concrete-500">
-            Fijos: estribos n.º 3 cada 150 mm, recubrimiento 40 mm, fy = 420 MPa. El motor suma el peso propio y
+            Las cargas son de servicio. Fijos: estribos n.º 3 cada 150 mm, recubrimiento 40 mm, fy = 420 MPa. El motor suma el peso propio y
             toma la mayor de 1,4D y 1,2D + 1,6L. No incluye sismo, torsión ni deflexiones a largo plazo.
           </p>
         </div>
 
-        <div className="min-w-0">
+        <div className={clsx("min-w-0", r && !error ? "contents lg:block" : "order-1 lg:order-none")}>
           {error ? (
             <div role="alert" className="py-16 text-center text-sm text-concrete-400">
               <p>No se pudo cargar el motor de cálculo.</p>
@@ -253,6 +254,7 @@ export function CalculadoraViga({ compacta = false }: { compacta?: boolean }) {
             <p className="py-16 text-center text-sm text-concrete-500">{calcular ? "Revisa las entradas." : "Cargando el motor…"}</p>
           ) : (
             <>
+              <div className="order-1 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p aria-live="polite" className={clsx("rounded-full px-3 py-1 text-xs font-semibold",
                   r[4] === 1 ? "bg-[#E3F2E9] text-[#1F5E3A]" : "bg-[#FBE4E1] text-[#8E2A1F]")}>
@@ -265,6 +267,8 @@ export function CalculadoraViga({ compacta = false }: { compacta?: boolean }) {
                 </p>
               </div>
               <Dibujo luz={luz} wu={r[0]} Mu={r[1]} phiMn={r[7]} b={b} h={h} n={n} dBarra={dBarra} cumpleFlexion={r[8] === 1} />
+              </div>
+              <div className="order-3 min-w-0">
               <p className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 text-[11px] text-concrete-500 sm:grid-cols-[auto_1fr_auto]">
                 <span className="w-[13px]" aria-hidden="true" />
                 <span>Comprobación</span>
@@ -299,6 +303,7 @@ export function CalculadoraViga({ compacta = false }: { compacta?: boolean }) {
                   );
                 })}
               </ul>
+              </div>
             </>
           )}
         </div>

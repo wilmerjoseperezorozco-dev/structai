@@ -57,6 +57,11 @@ NOTA_INDICE_SPI = ("indice_spi_pct = min(100, SPI·100): heurística del desempe
                    "de terminar a tiempo. No está calibrada contra obras terminadas ni considera la duración restante "
                    "ni la variabilidad del SPI.")
 
+def z_maximo_posible(n: int) -> float:
+    """Cota de |z| con media y desviación de la misma serie de n datos: (n − 1)/√n (#889)."""
+    return (n - 1) / math.sqrt(n) if n >= 2 else 0.0
+
+
 # ── Predicción de fecha de término ────────────────────────────────────────────
 
 def predict_completion_date(
@@ -74,7 +79,19 @@ def predict_completion_date(
         return {}
     latest = snapshots[-1]
     n_done = len(snapshots)
-    spi = latest.spi if latest.spi > 0 else 1.0
+    if not latest.spi > 0:
+        # #706: con avance ganado 0 se suponía SPI = 1 y salía «índice 100 %, 0 meses de retraso». Sin avance no hay ritmo que
+        # extrapolar; y sin valor planeado el SPI ni siquiera existe.
+        planeado = latest.pv > 0
+        return {
+            "planned_duration": total_months, "revised_duration": None, "months_elapsed": n_done,
+            "months_remaining_revised": None, "delay_months": None,
+            "indice_spi_pct": 0.0 if planeado else None,
+            "nota_indice_spi": ("Valor ganado 0 con valor planeado mayor que 0: no hay ritmo de avance con que estimar la fecha de término."
+                                if planeado else "Valor planeado 0: el SPI no está definido y no se puede estimar la fecha de término."),
+            "spi_definido": planeado,
+        }
+    spi = latest.spi
 
     # Duración revisada
     revised_duration = total_months / spi
@@ -89,7 +106,7 @@ def predict_completion_date(
         "delay_months": round(delay_months, 1),
         "indice_spi_pct": round(min(100, max(0, spi * 100)), 1),
         "nota_indice_spi": NOTA_INDICE_SPI,
-        "spi_definido": latest.spi > 0,
+        "spi_definido": True,
     }
 
 
@@ -183,17 +200,18 @@ def forecast_kpis(snapshots, n_ahead: int = 3) -> Dict[str, List[float]]:
 
 # ── Análisis de correlación entre KPIs ────────────────────────────────────────
 
-def pearson_correlation(x: List[float], y: List[float]) -> float:
-    """Coeficiente de correlación de Pearson."""
+def pearson_correlation(x: List[float], y: List[float]) -> Optional[float]:
+    """Coeficiente de correlación de Pearson; None si no es estimable (n < 2 o una serie constante), que no es «sin
+    correlación» (#887)."""
     n = len(x)
     if n < 2:
-        return 0.0
+        return None
     mx, my = statistics.mean(x), statistics.mean(y)
     num = sum((xi - mx)*(yi - my) for xi, yi in zip(x, y))
     dx  = math.sqrt(sum((xi - mx)**2 for xi in x))
     dy  = math.sqrt(sum((yi - my)**2 for yi in y))
-    if dx == 0 or dy == 0:
-        return 0.0
+    if dx <= 1e-12 * max(1.0, abs(mx)) or dy <= 1e-12 * max(1.0, abs(my)):       # constante salvo redondeo
+        return None
     return round(num / (dx * dy), 3)
 
 

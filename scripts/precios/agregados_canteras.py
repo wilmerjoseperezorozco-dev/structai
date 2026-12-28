@@ -14,7 +14,7 @@ from scipy.stats import rankdata, spearmanr
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 AQUI = Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI.parents[1] / "packages" / "construdata"))
+sys.path.insert(0, str(AQUI.parents[1] / "packages" / "structai"))
 import divipola  # noqa: E402
 
 RNG = np.random.default_rng(20261108)

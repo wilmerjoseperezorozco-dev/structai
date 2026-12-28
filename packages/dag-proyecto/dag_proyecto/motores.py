@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib
 import importlib.util
 import sys
+from functools import lru_cache
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Mapping, Optional
@@ -15,6 +16,7 @@ from typing import Any, Mapping, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import Artefacto, Nodo
+from .flujo import huella_de_archivos
 
 _PAQUETES = Path(__file__).resolve().parents[2]
 if str(_PAQUETES / "contrato-motor") not in sys.path:
@@ -22,7 +24,14 @@ if str(_PAQUETES / "contrato-motor") not in sys.path:
 
 from contrato_motor import ResultadoMotor  # noqa: E402
 
-VERSION_NODO = "1.0"
+# Código y datos de los que sale cada resultado. Su huella es la versión del nodo: al corregir un motor, los artefactos guardados
+# con el código anterior dejan de servirse.
+_FUENTES = {
+    "orquestador": ("orquestador/src", "motor-concreto/src", "motor-apu/src", "motor-geopot/src", "motor-analisis/src"),
+    "analisis": ("motor-analisis/src", "orquestador/src"),
+    "zapata": ("motor-concreto/src",),
+}
+_DATOS = {"orquestador": ("motor-geopot/data", "motor-apu/data")}
 _CAMPOS_ORQUESTADOR = ("luces_m", "alturas_piso_m", "carga_muerta_kn_m", "carga_viva_kn_m", "calidad_concreto", "fy_mpa",
                        "recubrimiento_mm", "municipio", "departamento", "perfil_suelo", "grupo_uso", "capacidad",
                        "columnas_mm", "b_mm", "h_mm")
@@ -30,12 +39,14 @@ _CAMPOS_ANALISIS = ("luces_m", "alturas_piso_m", "carga_muerta_kn_m", "carga_viv
 _CAMPOS_ZAPATA = ("q_adm_kpa", "profundidad_desplante_m", "peso_unitario_relleno_kn_m3", "asentamiento_max_mm",
                   "ks_kn_m3", "fc_mpa", "fy_mpa")
 PARAMETROS_REQUERIDOS = tuple(dict.fromkeys(_CAMPOS_ORQUESTADOR + _CAMPOS_ANALISIS + _CAMPOS_ZAPATA))
+AVISO_SIN_SISMO = ("Zapata dimensionada solo con carga vertical: el diseño de vigas y columnas sí incluye el sismo, pero el momento y la carga "
+                   "axial que el sismo lleva a la base NO están aquí. No la use como zapata definitiva.")
 _FACTOR_CM, _FACTOR_CV = 1.2, 1.6      # NSR-10 B.2.4.2, combinación 1,2D + 1,6L
 
 
 class SolicitudProyectoEstructural(BaseModel):
     """Proyecto de entrada del DAG estructural. Sin valores por defecto físicos; rejilla acotada como en el orquestador."""
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(allow_inf_nan=False, extra="forbid")
     luces_m: list[float] = Field(..., min_length=1, max_length=6)
     alturas_piso_m: list[float] = Field(..., min_length=1, max_length=8)
     carga_muerta_kn_m: float = Field(..., ge=0)
@@ -58,6 +69,14 @@ class SolicitudProyectoEstructural(BaseModel):
     asentamiento_max_mm: float = Field(..., gt=0)
     ks_kn_m3: Optional[float] = Field(...)
     fc_mpa: float = Field(..., gt=0)
+
+
+@lru_cache(maxsize=None)
+def version_nodo(nombre: str) -> str:
+    comunes = (_PAQUETES / "contrato-motor" / "contrato_motor", Path(__file__))
+    h = huella_de_archivos(*(_PAQUETES / r for r in _FUENTES[nombre]), *comunes)
+    datos = [_PAQUETES / r for r in _DATOS.get(nombre, ())]
+    return h[:24] + (huella_de_archivos(*datos, patron="*.json")[:8] if datos else "")
 
 
 def _cargar(carpeta: str, alias: str) -> ModuleType:
@@ -103,12 +122,20 @@ def _malla(luces: list[float], alturas: list[float], c_m: float, b_m: float, h_m
 
 
 def _analisis_fn(p: Mapping[str, Any], ent: Mapping[str, Artefacto]) -> ResultadoMotor:
+    # La carga muerta declarada no trae el peso propio (el diseño integral lo suma aparte): aquí se suma también, o la zapata
+    # recibe menos carga de la que el diseño usó.
+    _cargar("motor-concreto", "motor_concreto")
+    _cargar("orquestador", "orquestador")
+    gamma = importlib.import_module("orquestador.diseno_portico").PESO_UNIT_KN_M3
     _cargar("motor-analisis", "motor_analisis")
     api = importlib.import_module("motor_analisis.contrato_api")
     sec = ent["orquestador"].resultado["valor"]
     nodos, elementos, vigas, apoyos = _malla(list(p["luces_m"]), list(p["alturas_piso_m"]), sec["c_mm"] / 1000.0,
                                              sec["b_mm"] / 1000.0, sec["h_mm"] / 1000.0, p["E_mpa"] * 1000.0)
-    casos = [dict(nombre="D", uniformes={k: p["carga_muerta_kn_m"] for k in vigas}),
+    c_m, nx = sec["c_mm"] / 1000.0, len(p["luces_m"]) + 1
+    w_viga = gamma * sec["b_mm"] * sec["h_mm"] / 1e6
+    columnas = {(j + 1) * nx + i: (0.0, -gamma * c_m ** 2 * hp, 0.0) for j, hp in enumerate(p["alturas_piso_m"]) for i in range(nx)}
+    casos = [dict(nombre="D", uniformes={k: p["carga_muerta_kn_m"] + w_viga for k in vigas}, nodales=columnas),
              dict(nombre="L", uniformes={k: p["carga_viva_kn_m"] for k in vigas})]
     r = api.resolver_portico_contrato(api.SolicitudPortico(nodos=nodos, elementos=elementos, apoyos=apoyos, casos=casos))
     v = r.valor.model_dump()
@@ -118,6 +145,7 @@ def _analisis_fn(p: Mapping[str, Any], ent: Mapping[str, Artefacto]) -> Resultad
         "valor": {**v, "reaccion_base_max_kn": base},
         "supuestos": list(r.supuestos) + [
             "Solo cargas gravitacionales D y L sobre todas las vigas; sin sismo ni viento.",
+            f"D incluye el peso propio de vigas y columnas ({gamma:g} kN/m³); el de cada columna se aplica en su cabeza.",
             "Sección bruta (sin agrietamiento) con las dimensiones óptimas del diseño integral; bases empotradas.",
             "Reacción vertical máxima entre apoyos, tomada como carga de la zapata más cargada."]})
 
@@ -134,12 +162,13 @@ def _zapata_fn(p: Mapping[str, Any], ent: Mapping[str, Artefacto]) -> ResultadoM
         "valor": {**r.valor, "P_serv_kn": p_serv, "P_u_kn": p_u},
         "supuestos": list(r.supuestos) + [
             "Carga axial tomada de la reacción del análisis (artefacto aguas arriba); sin momentos en la base.",
-            "Combinación 1,2D + 1,6L (NSR-10 B.2.4.2); sin sismo."]})
+            "Combinación 1,2D + 1,6L (NSR-10 B.2.4.2); sin sismo."],
+        "advertencias": list(r.advertencias) + [AVISO_SIN_SISMO]})
 
 
 def nodos_estructurales() -> list[Nodo]:
     return [
-        Nodo("orquestador", VERSION_NODO, (), _CAMPOS_ORQUESTADOR, _orquestador_fn),
-        Nodo("analisis", VERSION_NODO, ("orquestador",), _CAMPOS_ANALISIS, _analisis_fn),
-        Nodo("zapata", VERSION_NODO, ("orquestador", "analisis"), _CAMPOS_ZAPATA, _zapata_fn),
+        Nodo("orquestador", version_nodo("orquestador"), (), _CAMPOS_ORQUESTADOR, _orquestador_fn),
+        Nodo("analisis", version_nodo("analisis"), ("orquestador",), _CAMPOS_ANALISIS, _analisis_fn),
+        Nodo("zapata", version_nodo("zapata"), ("orquestador", "analisis"), _CAMPOS_ZAPATA, _zapata_fn),
     ]

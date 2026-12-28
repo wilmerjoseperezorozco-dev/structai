@@ -272,7 +272,8 @@ def calcular_ptar_detalle(req: PTARRequest) -> tuple[PTARResponse, list[str], li
     limites = vertimientos.limites_art8(carga_dbo_kg_dia, req.tipo_cuerpo_receptor.value)
     if vertimientos.en_borde_de_tramo(carga_dbo_kg_dia):
         borde.append("carga de DBO5 a menos del 5 % de un cambio de tramo de la Res. 0631 art. 8")
-    supuestos.append("Tramo de la Res. 0631 art. 8 elegido con la carga de DBO5 del afluente crudo.")
+    supuestos.append("Tramo de la Res. 0631 art. 8 elegido con la carga de DBO5 del afluente crudo. Cuerpo receptor declarado: "
+                     f"{req.tipo_cuerpo_receptor.value}; entre aguas superficiales el motor aplica los mismos límites.")
     efic_req = 1.0 - limites["DBO5"] / dbo_mg_l
     if req.eficiencia_requerida_dbo_pct is not None:
         efic_req = max(efic_req, req.eficiencia_requerida_dbo_pct / 100.0)

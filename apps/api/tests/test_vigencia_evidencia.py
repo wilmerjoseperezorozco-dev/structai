@@ -6,7 +6,7 @@ from pathlib import Path
 for k, v in {"SUPABASE_URL": "http://localhost:54321", "SUPABASE_SERVICE_KEY": "x", "GROQ_API_KEY": "x",
              "OPENAI_API_KEY": "x"}.items():
     os.environ.setdefault(k, v)
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "construdata"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "structai"))
 
 import pytest  # noqa: E402
 

@@ -27,6 +27,7 @@ if _RUTA not in sys.path:
 from contrato_motor import ResultadoMotor  # noqa: E402
 from contrato_motor.memoria_calculo import MemoriaCalculo  # noqa: E402
 
+from . import constructibilidad as _obra  # noqa: E402
 from . import diseno_edificio_3d as de  # noqa: E402
 
 MAX_PISOS, MAX_VANOS = 10, 6
@@ -78,6 +79,9 @@ class SolicitudDisenoEdificio3D(_Entrada):
     divipola: Optional[str] = Field(None, pattern=r"^\d{5}$", description="Código DIVIPOLA del municipio; nunca coordenadas")
     divisiones_fragiles: bool = True
     perfil_diseno: Literal["confiabilidad_optima", "norma_estricta"] = "confiabilidad_optima"
+    losa: Optional[Literal["dos_direcciones", "una_x", "una_y"]] = Field(None, description=(
+        "Cómo lleva la losa la carga a las vigas. una_x: viguetas paralelas a x, que cargan las vigas en y; una_y: al revés. "
+        "Sin declararla se supone maciza en dos direcciones y se advierte"))
     viento: Optional[VientoIn] = Field(None, description="Sin viento, queda en NO VERIFICA")
 
     def proyecto(self) -> de.ProyectoEdificio3D:
@@ -242,7 +246,8 @@ class Sismo3D(_Valor):
     Ta_s: float
     CuTa_s: float
     R: float
-    W_kn: float
+    W_kn: float = Field(description="Masa total de la edificación (A.4.3): niveles más la mitad inferior de las columnas del primer piso")
+    W_niveles_kn: float = Field(description="Suma de los pesos de los niveles")
     periodos_modales_s: List[float]
     x: SismoDireccion
     y: SismoDireccion
@@ -263,6 +268,27 @@ class Deriva3D(_Valor):
     Ax: dict[str, List[float]]
     cumple: Optional[bool]
     por_piso: List[DerivaPiso]
+
+
+class DesplazamientoNivel(_Valor):
+    ux: float = Field(description="mm, centro de masa del nivel")
+    uy: float = Field(description="mm")
+    rz: float = Field(description="mrad, giro del diafragma")
+    dux: float = Field(description="mrad, pendiente media dux/dz de los nudos del nivel")
+    duy: float = Field(description="mrad, pendiente media duy/dz de los nudos del nivel")
+
+
+class CasosDesplazamiento(_Valor):
+    x: List[DesplazamientoNivel] = Field(description="Sismo en x con excentricidad accidental positiva")
+    y: List[DesplazamientoNivel] = Field(description="Sismo en y con excentricidad accidental positiva")
+
+
+class DesplazamientosSismo(_Valor):
+    """Forma desplazada para dibujar, base incluida, con las fuerzas de deriva (sin dividir por R, A.6.2.1) y secciones
+    fisuradas, sin el 0,7 que A.6.4.1.1 permite al comparar con el límite. La verificación
+    de deriva es la de `deriva`, que envuelve todos los casos."""
+    centros: List[List[float]] = Field(description="Centro de masa (x, y) de cada nivel, m")
+    casos: CasosDesplazamiento
 
 
 class XYFloat(_Valor):
@@ -318,6 +344,7 @@ class ValorDisenoEdificio3D(_Valor):
     columnas: List[PisoColumnas]
     cantidades: CantidadesEdificio
     memoria: MemoriaCalculo
+    desplazamientos: DesplazamientosSismo
 
 
 class ResultadoDisenoEdificio3D(ResultadoMotor):
@@ -356,6 +383,24 @@ def _columna(f: dict) -> PisoColumnas:
         diseno=arm, cantidades=_cant(f.get("cantidades")))
 
 
+def _desplazamientos(p: de.ProyectoEdificio3D, sis: dict, Ax: dict) -> DesplazamientosSismo:
+    m = de.construir_modelo(p)
+    por_nivel = len(m.xs) * len(m.ys)
+    out = {}
+    for nombre, _direccion, caso in de._s3._casos(m.pisos, sis["x"]["Fs_deriva_kn"], sis["y"]["Fs_deriva_kn"], Ax):
+        if nombre not in ("Ex+e", "Ey+e"):
+            continue
+        r = m.portico.resolver(caso)
+        niveles = [DesplazamientoNivel(ux=0.0, uy=0.0, rz=0.0, dux=0.0, duy=0.0)]
+        for nv in range(1, len(p.alturas_piso_m) + 1):
+            ux, uy, rz = r.maestros[f"P{nv}"]
+            giros = r.u[nv * por_nivel:(nv + 1) * por_nivel]
+            niveles.append(DesplazamientoNivel(ux=ux * 1e3, uy=uy * 1e3, rz=rz * 1e3, dux=giros[:, 4].mean() * 1e3,
+                                               duy=-giros[:, 3].mean() * 1e3))
+        out[nombre[1]] = niveles
+    return DesplazamientosSismo(centros=[[float(x), float(y)] for x, y in m.cm], casos=CasosDesplazamiento(**out))
+
+
 def disenar_edificio_3d_contrato(s: SolicitudDisenoEdificio3D) -> ResultadoDisenoEdificio3D:
     n = len(s.alturas_piso_m)
     if len(s.columnas_mm) != n or len(s.vigas_mm) != n or (s.columnas_y_mm is not None and len(s.columnas_y_mm) != n):
@@ -376,8 +421,13 @@ def disenar_edificio_3d_contrato(s: SolicitudDisenoEdificio3D) -> ResultadoDisen
         cumple=inf.cumple, fallas=list(inf.fallas), perfil_diseno=p.perfil_diseno, u_max_gravedad=p.u_max_gravedad,
         sismo=Sismo3D(**inf.sismo), deriva=Deriva3D(**der), viento=Viento3D(**vw) if vw is not None else None,
         vigas=[_viga(f) for f in inf.vigas], columnas=[_columna(f) for f in inf.columnas],
-        cantidades=CantidadesEdificio(**inf.cantidades), memoria=inf.memoria)
+        cantidades=CantidadesEdificio(**inf.cantidades), memoria=inf.memoria,
+        desplazamientos=_desplazamientos(p, inf.sismo, inf.deriva["Ax"]))
     adv = list(inf.advertencias)
+    lados = [max(x, y) for x, y in zip(p.columnas_mm, p.columnas_y_mm or p.columnas_mm)]
+    adv += _obra.avisos(lados, [v[1] for v in p.vigas_mm], [*p.luces_x_m, *p.luces_y_m],
+                        [(j + 1, f["diseno"].separacion_libre(p.recubrimiento_mm), f["diseno"].n_barras)
+                         for j, f in enumerate(inf.columnas) if f.get("diseno") is not None])
     if p.viento is None:
         adv.append("Viento no evaluado: queda en NO VERIFICA. Declárelo (velocidad básica de la Fig. B.6.4-1) para incluirlo.")
     return ResultadoDisenoEdificio3D(

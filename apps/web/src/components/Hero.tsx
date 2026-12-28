@@ -5,11 +5,14 @@ import { Marca, EnlacesProyecto } from "@/components/Marca";
 import { CodigoApi } from "@/components/CodigoApi";
 import { CalculadoraViga } from "@/components/CalculadoraViga";
 import { OBRAS } from "@/lib/obras";
+import { Edificio3D } from "@/components/portada/Edificio3D";
 import {
   SeccionCatalogo,
   SeccionCierre,
   SeccionComprobacion,
+  SeccionDisenador,
   SeccionHipotesis,
+  SeccionMetodo,
   SeccionReproducir,
 } from "@/components/portada/Secciones";
 
@@ -32,34 +35,15 @@ export function Hero() {
             </div>
           </header>
 
-          {/* Hero: RVI + DVT a la izquierda, una viga calculada desde Python a la derecha */}
-          <div className="grid items-start gap-10 px-5 pb-12 pt-8 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
-            <div>
-              <h1 className="font-display text-[3.4rem] font-semibold leading-none tracking-tight text-navy-900 sm:text-7xl">
-                RVI <span className="text-[#B4530C]" aria-hidden="true">+</span><span className="sr-only">y</span> DVT
+          {/* Qué hace el producto y, al lado, un edificio diseñado por el motor, en 3D */}
+          <div className="grid items-start gap-10 px-5 pb-12 pt-8 sm:pt-14 lg:grid-cols-[1fr_1.35fr] lg:gap-12">
+            <div className="min-w-0">
+              <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-navy-900 sm:text-5xl lg:text-[3.4rem]">
+                Calcula estructuras y consulta normas
               </h1>
-
-              <dl className="mt-6 space-y-3 border-l-2 border-navy-200 pl-4">
-                <div>
-                  <dt className="text-sm font-semibold text-concrete-50">Razonamiento Verificable de Ingeniería</dt>
-                  <dd className="text-sm text-concrete-400">En cada cálculo de un motor: la ecuación, las unidades y los supuestos a la vista, o una abstención.</dd>
-                </div>
-                <div>
-                  <dt className="text-sm font-semibold text-concrete-50">Descubrimiento Verificable del Territorio</dt>
-                  <dd className="text-sm text-concrete-400">Hipótesis sobre suelo, agua y riesgo, registradas antes de medirlas.</dd>
-                </div>
-              </dl>
-
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-concrete-300">
-                Preguntas en lenguaje natural. El asistente busca en las normas indexadas y cita la fuente; cuando la
-                pregunta es un cálculo que cubre uno de los motores, el motor determinista hace la cuenta, deja a la
-                vista la ecuación, las unidades y los supuestos, y se niega a responder si el caso cae fuera de lo que
-                sabe resolver. Lo que todavía no está demostrado queda escrito como hipótesis antes de tocar los datos, y
-                solo entra al producto cuando los datos lo sostienen.
-              </p>
-
-              <p className="mt-5 font-display text-lg text-navy-700">
-                El lenguaje propone, la ecuación verifica, el ingeniero firma.
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-concrete-300 sm:text-lg">
+                Diseña pórticos de concreto, verifica vigas y pregunta por la NSR-10. Cada cálculo muestra la ecuación,
+                las unidades y la norma que aplica.
               </p>
 
               {/* Un solo botón principal por pantalla; lo demás es secundario */}
@@ -86,7 +70,7 @@ export function Hero() {
               </div>
             </div>
 
-            <CodigoApi />
+            <Edificio3D />
           </div>
         </div>
       </div>
@@ -120,6 +104,22 @@ export function Hero() {
         </figcaption>
       </figure>
 
+      <SeccionDisenador />
+
+      <section aria-labelledby="titulo-python" className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 sm:py-20 lg:grid-cols-[1fr_1.35fr] lg:gap-12">
+        <div>
+          <h2 id="titulo-python" className="font-display text-3xl font-semibold tracking-tight text-navy-900 sm:text-4xl">
+            El mismo cálculo, desde tu programa
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-concrete-300">
+            Los motores responden por una API. Aquí, una viga: cambia el caso y mira cómo el motor la calcula o se niega
+            y dice por qué.
+          </p>
+        </div>
+        <CodigoApi />
+      </section>
+
+      <SeccionMetodo />
       <SeccionComprobacion />
 
       <CalculadoraViga />

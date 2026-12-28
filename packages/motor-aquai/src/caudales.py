@@ -65,7 +65,20 @@ def calcular_caudales(req: CaudalesRequest) -> CaudalesResponse:
     Qp = (dot_bruta * req.poblacion_diseno) / _SEG_POR_DIA
 
     # 4. Factores de mayoración K1/K2 y caudales máximos (Art. 47, Parágrafo 2)
-    fmd, fmh = factores_consumo_maximos(req.poblacion_diseno)
+    tope_k1, tope_k2 = factores_consumo_maximos(req.poblacion_diseno)
+    if req.factor_k1 is None:
+        fmd, fmh, origen_k = tope_k1, tope_k2, "tope_normativo"
+        advertencias.append(
+            f"ESCENARIO PRELIMINAR: se usaron los TOPES K1 = {tope_k1:g} y K2 = {tope_k2:g} porque no se declararon factores. "
+            "El Art. 47 (parágrafo 2) de la Res. 0330 de 2017 pide calcularlos con registros de macromedición o, si no "
+            "existen, justificar el valor. Declárelos en `factor_k1` y `factor_k2` con su respaldo.")
+    else:
+        fmd, fmh, origen_k = req.factor_k1, req.factor_k2, req.origen_factores
+        for nombre, v, tope in (("K1", fmd, tope_k1), ("K2", fmh, tope_k2)):
+            if v > tope:
+                advertencias.append(
+                    f"{nombre} = {v:g} supera el máximo de {tope:g} del Art. 47 (parágrafo 2) para {req.poblacion_diseno} "
+                    "habitantes: revise la macromedición o el valor adoptado.")
     Qmd = Qp * fmd
     Qmh = Qmd * fmh
 
@@ -81,6 +94,8 @@ def calcular_caudales(req: CaudalesRequest) -> CaudalesResponse:
         Qci_ls=Qci,
         fmd=fmd,
         fmh=fmh,
+        origen_factores=origen_k,
+        respaldo_factores=req.respaldo_factores,
         norma_ref=norma_ref,
         origen_dotacion=origen,
         advertencias=advertencias,

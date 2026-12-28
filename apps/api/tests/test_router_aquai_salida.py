@@ -15,7 +15,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "construdata"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "packages" / "structai"))
 os.environ.setdefault("SUPABASE_URL", "http://localhost:54321")  # valores de prueba locales: no se contacta ningún servicio
 os.environ.setdefault("SUPABASE_JWT_SECRET", "secreto-de-prueba-local")
 
@@ -95,9 +95,12 @@ def test_saneamiento_igual_a_la_salida_del_motor(cliente, ruta, funcion, solicit
     assert r.json() == _crudo(crudo)
 
 
+CAUDALES = {"poblacion_diseno": 13784, "altura_msnm": 50}
+
+
 def test_memoria_pdf_declarada_como_archivo(cliente):
-    r = cliente.post("/aquai/reporte/memoria", json={"meta": {"municipio": "Soledad"}, "modulos": {}, "ingeniero": {}})
-    assert r.status_code == 200
+    r = cliente.post("/aquai/reporte/memoria", json={"meta": {"municipio": "Soledad"}, "modulos": {"caudales": CAUDALES}})
+    assert r.status_code == 200, r.text
     assert r.headers["content-type"] == "application/pdf" and r.content[:4] == b"%PDF"
     esquema = FastAPI()
     esquema.include_router(ra.router)
@@ -105,17 +108,16 @@ def test_memoria_pdf_declarada_como_archivo(cliente):
     assert list(contenido) == ["application/pdf"]
 
 
-def test_memoria_pdf_imprime_el_marcado_como_texto_y_sanea_el_nombre(cliente):
-    """Un texto con etiquetas de ReportLab se imprime tal cual: el servidor nunca intenta cargar el recurso."""
+def test_memoria_pdf_sanea_el_nombre_y_rechaza_lo_que_no_calcula(cliente):
     marcado = '<img src="http://127.0.0.1:9/x.png"/> Soledad & cía'
     r = cliente.post("/aquai/reporte/memoria", json={
-        "meta": {"municipio": marcado}, "modulos": {"notas": [marcado]}, "ingeniero": {"nombre": marcado},
-    })
+        "meta": {"municipio": marcado}, "modulos": {"caudales": CAUDALES}, "ingeniero": {"nombre": marcado}})
     assert r.status_code == 200 and r.content[:4] == b"%PDF"
     nombre = r.headers["content-disposition"].split("filename=")[1]
     assert "<" not in nombre and '"' not in nombre.strip('"') and "/" not in nombre
+    # #1199: ni memoria vacía, ni resultados sueltos, ni un módulo que se abstiene
+    hidro = {"area_cuenca_ha": 45, "longitud_cauce_m": 850, "pendiente_media": 0.05, "coeficiente_escorrentia": 0.5,
+             "region_idf": "caribe"}
+    for modulos in ({}, {"caudales": {"Qmd_ls": 99}}, {"hidrologia": hidro}):
+        assert cliente.post("/aquai/reporte/memoria", json={"modulos": modulos}).status_code == 422, modulos
 
-
-def test_texto_sin_marcado_escapa_claves_y_listas_anidadas():
-    limpio = ra._texto_sin_marcado({"a<b": ["<i>x</i>", {"c": "&"}], "n": 3})
-    assert limpio == {"a&lt;b": ["&lt;i&gt;x&lt;/i&gt;", {"c": "&amp;"}], "n": 3}

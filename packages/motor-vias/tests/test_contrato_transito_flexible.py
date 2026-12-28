@@ -125,3 +125,26 @@ def test_fuera_de_catalogo_emite_advertencia_y_no_cumple(motor, esals):
     assert "fuera de rango del catálogo" in texto
     assert salida.cumple is False
 
+
+# ── #1201: una sola fuente de proyección, y la respuesta dice cuál se usó ───────────────────────────────────────────
+@pytest.mark.parametrize("extra", [dict(periodo_diseno_anios=20, tasa_crecimiento_anual=0.025), dict(periodo_diseno_anios=20),
+                                   dict(tasa_crecimiento_anual=0.025)])
+@pytest.mark.parametrize("esals", [0, 2.0])
+def test_factor_junto_a_n_o_r_se_rechaza_en_contrato_y_motor(extra, esals):
+    comun = {**BASE, "esals_millones": esals, "factor_proyeccion": 40.0, "periodo_diseno_anios": None, "tasa_crecimiento_anual": None, **extra}
+    with pytest.raises(ValidationError, match="solo una"):
+        PavimentosRequest(**comun)
+    with pytest.raises(ValueError, match="solo una"):
+        parametros(**{"esals_millones": esals, "factor_proyeccion": 40.0, "periodo_diseno_anios": None, "tasa_crecimiento_anual": None, **extra})
+
+
+@pytest.mark.parametrize("cambios,modo,factor", [
+    (dict(), "tpd_con_n_y_r", 25.544657611615865),
+    (dict(periodo_diseno_anios=None, tasa_crecimiento_anual=None, factor_proyeccion=30.0), "tpd_y_factor_proyeccion", 30.0),
+    (dict(esals_millones=2.0), "esal_declarado", None)])
+def test_la_respuesta_identifica_la_fuente_del_transito(motor, cambios, modo, factor):
+    r = motor.disenar(parametros(**cambios))
+    assert r.transito["modo"] == modo and r.transito["factor_acumulado"] == (None if factor is None else pytest.approx(factor))
+    if factor is not None:                                                  # TPD 1000: fracción de camiones 0,15
+        assert r.transito["esals_millones"] == pytest.approx(1000 * 365 * factor * 0.15 / 1e6)
+    assert any("no se usaron para calcularlo" in s for s in r.sugerencias) == (modo == "esal_declarado")

@@ -74,3 +74,33 @@ def test_viga_mide_fondo_y_dos_costados():
 def test_parametros_invalidos_se_rechazan(kw):
     with pytest.raises(ValueError):
         ItemsObra(**kw)
+
+
+def _columna_grande(lado, n, dia, s):
+    ganchos = 2 * (n // 4 - 1)                               # uno por barra intermedia y dirección
+    juegos = int(3.0 / s) + 1
+    return GeometriaElementoConcreto(
+        tipo=TipoElementoConcreto.COLUMNA, base_m=lado, altura_m=lado, longitud_m=3.0, refuerzo_longitudinal=RefuerzoLongitudinal(n, dia),
+        estribos=Estribos("3", s, longitud_ganchos_m=juegos * ganchos * (lado - 0.08 + 0.20) / 2))
+
+
+@pytest.mark.parametrize("lado, n, dia, s, minimo, maximo", [
+    (0.50, 12, "6", 0.10, 520_000, 650_000), (0.50, 12, "7", 0.08, 520_000, 650_000),
+    (0.60, 16, "7", 0.10, 740_000, 920_000), (0.60, 16, "7", 0.08, 740_000, 920_000)])
+def test_fuera_de_muestra_columnas_de_50_y_60(lado, n, dia, s, minimo, maximo):
+    """Precio de obra de Wilmer (2026-12-27) a costo directo por metro. Los ítems se calibraron el 2026-12-06 con la de 30×30."""
+    f2 = _apu(_columna_grande(lado, n, dia, s), items_obra=ItemsObra(),
+              mano_obra_acero=ManoObraAcero(tarifa_longitudinal_cop_kg=900, tarifa_estribos_cop_kg=900))
+    assert minimo <= f2.costo_directo / 3 <= maximo
+
+
+def test_desperdicio_segun_el_origen_del_material():
+    geo = _columna_wilmer()
+    base = _apu(geo)
+    obra = _apu(geo, concreto_origen="mezclado_en_obra", acero_origen="cortado_en_obra")
+    esperado = 0.27 * P["CTO_3000"] * 0.045 + 30.18 * P["ACE_FIG_KG"] * 0.07
+    assert obra.costo_materiales - base.costo_materiales == pytest.approx(esperado, abs=2)
+    assert obra.costo_mano_obra == base.costo_mano_obra
+    for kw in (dict(concreto_origen="otro"), dict(acero_origen="otro"), dict(items_obra=ItemsObra(), acero_origen="cortado_en_obra")):
+        with pytest.raises(ValueError):
+            _apu(geo, **kw)

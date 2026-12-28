@@ -60,7 +60,7 @@ def test_catenaria():
 
 
 def test_cable_entradas_invalidas():
-    with pytest.raises(ValueError, match="distinta altura"):
+    with pytest.raises(ValueError, match="longitud_m"):
         cable(modo="catenaria", apoyo_a=P(0, 0), apoyo_b=P(100, 5), w0_kn_m=2, flecha_m=10)
     with pytest.raises(ValueError, match="sobre la cuerda"):
         cable(modo="concentradas", apoyo_a=P(0, 0), apoyo_b=P(12, 0), punto_conocido=P(4, 1), cargas=[dict(x_m=4, p_kn=10)])
@@ -110,7 +110,7 @@ def test_triangulo_rectangulo_con_producto_de_inercia():
 
 
 def test_hueco_mayor_que_la_seccion_es_error():
-    with pytest.raises(ValueError, match="área neta"):
+    with pytest.raises(ValueError, match="sale de la parte sólida"):
         seccion(dict(forma="rectangulo", centro=P(0, 0), b_m=0.1, h_m=0.1, hueco=False),
                 dict(forma="circulo", centro=P(0, 0), radio_m=0.2, hueco=True))
 

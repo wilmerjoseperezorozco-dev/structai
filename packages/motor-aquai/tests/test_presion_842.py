@@ -10,7 +10,7 @@ BASE = dict(caudal_ls=20.0, longitud_m=500.0, cota_inicio_m=60.0, material="PVC"
 
 def _hf():
     q, d, c = 0.020, 0.141, COEF_HAZEN_WILLIAMS["PVC"]
-    return 10.67 * 500 * q ** 1.852 / (c ** 1.852 * d ** 4.87)
+    return 10.67 * 500 * q ** 1.852 / (c ** 1.852 * d ** 4.871)
 
 
 def _r(**kw):

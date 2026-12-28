@@ -138,3 +138,9 @@ def test_se_detiene_en_la_primera_cavitacion_968():
 def test_sin_cavitacion_la_envolvente_vale_todo_el_horizonte_968():
     s = simular_ariete(**_caso(carga_embalse_m=400.0, detener_en_cavitacion=True))
     assert s["primera_cavitacion"] is None and s["envolvente_valida_hasta_s"] == pytest.approx(8.0, abs=0.1)
+
+
+@pytest.mark.parametrize("t_fin", [8.0, 8.01, 8.019])
+def test_no_se_simula_mas_alla_del_horizonte_795(t_fin):
+    s = simular_ariete(**_caso(longitud_m=1000.0, celeridad_ms=1000.0, n_tramos=50, t_fin_s=t_fin, detener_en_cavitacion=False))
+    assert t_fin - 0.02 < s["tiempos_s"][-1] <= t_fin + 1e-9

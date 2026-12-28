@@ -137,6 +137,8 @@ class MotorDeformacion:
             resultado.esfuerzo_p95 = inc.esfuerzo.p95
             resultado.indice_confiabilidad = inc.indice_confiabilidad_esfuerzo
             resultado.probabilidad_falla = inc.probabilidad_falla_esfuerzo
+            resultado.indice_confiabilidad_deflexion = inc.indice_confiabilidad_deflexion
+            resultado.probabilidad_falla_deflexion = inc.probabilidad_falla_deflexion
             resultado.notas.append(
                 f"IC90% esfuerzo flexión: [{inc.esfuerzo.p05/1e6:.1f}, {inc.esfuerzo.p95/1e6:.1f}] MPa "
                 f"· β={inc.indice_confiabilidad_esfuerzo:.2f} · Pf≈{inc.probabilidad_falla_esfuerzo:.2e}"
@@ -217,7 +219,7 @@ class MotorDeformacion:
         """
         Pipeline clasificación → deformación: toma la clase que devolvió el
         detector de visión (/detect) y arma un ElementoEstructural de partida
-        con dimensiones típicas del catálogo Construdata para analizarlo de
+        con dimensiones típicas del catálogo de referencia para analizarlo de
         inmediato. Retorna None si la clase no es analizable estructuralmente.
         """
         elemento = elemento_desde_deteccion(clase_detectada, longitud=longitud)

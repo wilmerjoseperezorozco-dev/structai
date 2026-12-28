@@ -237,14 +237,25 @@ def test_cbr_clasificacion_subrasante_limites():
     assert "EXCELENTE" in cbr_con(13.34 * 0.35).clasificacion_subrasante    # cbr ~35 >= 30
 
 
-def test_cbr_espesor_pavimento_formula():
-    cbr = EnsayoCBR(id_muestra="CBR-01", carga_254_kN=5.2, carga_508_kN=7.8, densidad_seca=1.90, humedad_pct=11.5)
-    resp = cbr.espesor_pavimento_cm(esal_millones=5.0)
-    cbr_val = cbr.cbr_diseno
-    mr_esperado = round(10.33 * (cbr_val ** 0.65), 1)
-    sn_esperado = 0.38 * (5.0 ** 0.2) * (1 / (cbr_val ** 0.2))
-    assert resp["Mr_MPa"] == pytest.approx(mr_esperado)
-    assert resp["SN_estimado"] == pytest.approx(round(sn_esperado, 2))
+def test_cbr_no_da_espesor_de_pavimento():
+    """#1006: con CBR 8 % y 5 millones de ejes respondía 3 cm de base y lo llamaba AASHTO 93."""
+    assert "esal_millones" not in CBRRequest.model_fields and "pavimento" not in EnsayoCBR(
+        id_muestra="X", carga_254_kN=1.1, carga_508_kN=1.6, densidad_seca=1.8, humedad_pct=12).resumen()
+
+
+@pytest.mark.parametrize("puntos", [[(8.0, 1.8), (10.0, 1.9)], [(8.0, 1.8), (10.0, 1.9), (12.0, 1e308)], [(-1.0, 1.8), (10.0, 1.9), (12.0, 1.8)],
+                                    [(0.0, 1.8), (0.0, 1.9), (0.0, 1.8)]])
+def test_proctor_exige_tres_puntos_posibles(puntos):
+    with pytest.raises(ValueError):
+        ProctorRequest(id_muestra="M", puntos=puntos)
+
+
+@pytest.mark.parametrize("mm,clase", [(4, "Menor que S1"), (10, "S1"), (44, "S1"), (45, "S2"), (94, "S2"), (95, "S3"),
+                                      (154, "S3"), (155, "S4"), (214, "S4"), (215, "S5"), (260, "S5")])
+def test_clases_de_asentamiento_en_206(mm, clase):
+    """Límites de EN 206 tabla 3 con redondeo a 10 mm (#1009); S5 no significa autocompactante."""
+    c = EnsayoSlump(id_muestra="S", slump_mm=mm, temperatura_C=25, hora_toma="08:00").clasificacion
+    assert c.startswith(clase) and "utocompactante" not in c
 
 
 def test_granulometria_interpolacion_y_derivados():
@@ -277,12 +288,12 @@ def test_cilindro_resistencia_formula():
 
 def test_slump_clasificacion_y_alertas():
     s_media = EnsayoSlump(id_muestra="S-1", slump_mm=95, temperatura_C=28, hora_toma="08:30")
-    assert s_media.clasificacion == "S3 — Plástica media"
-    assert s_media.resumen()["alerta"] == "OK"
+    assert s_media.clasificacion == "S3 (EN 206, informativa)"
+    assert "aquí no se verifica" in s_media.resumen()["alerta"] and "⚠️" not in s_media.resumen()["alerta"]
 
     s_excesivo = EnsayoSlump(id_muestra="S-2", slump_mm=210, temperatura_C=35, hora_toma="09:00")
     r = s_excesivo.resumen()
-    assert "Slump excesivo" in r["alerta"]
+    assert "Asentamiento alto" in r["alerta"]
     assert "Temperatura alta" in r["alerta"]
 
 
@@ -459,15 +470,6 @@ def test_wrapper_analizar_proctor_con_verificacion_campo():
     r = analizar_proctor(req)
     assert "verificacion_campo" in r
     assert "cumple" in r["verificacion_campo"]
-
-
-def test_wrapper_analizar_cbr_con_pavimento():
-    req = CBRRequest(
-        id_muestra="CBR-01", carga_254_kN=5.2, carga_508_kN=7.8,
-        densidad_seca=1.90, humedad_pct=11.5, esal_millones=5.0,
-    )
-    r = analizar_cbr(req)
-    assert "pavimento" in r
 
 
 def test_wrapper_analizar_granulometria():

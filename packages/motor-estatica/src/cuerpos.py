@@ -23,7 +23,32 @@ from contrato_motor.equilibrio import equilibrio_2d  # noqa: E402  (schemas pone
 
 TOL_RANGO = 1e-9          # valor singular relativo bajo el cual una dirección se considera sin restricción
 TOL_RESIDUO = 1e-6        # misma tolerancia que contrato_motor.equilibrio
-COND_BORDE = 1e10
+SENSIBILIDAD_AVISO = 1e3   # criterio de ingeniería: una carga unitaria puede dar fuerzas 1000 veces mayores
+
+
+def sensibilidad(A: np.ndarray, filas_momento=(), l_ref: float = 1.0) -> float:
+    """Mayor fuerza que una carga unitaria puede producir en una isostática: máx |A⁻¹| con la matriz adimensional (#1321).
+
+    `l_ref`: factor que lleva las filas de momento a M/L, con L el tamaño real del conjunto. Las incógnitas que son momentos
+    (columnas sin fuerza) también se expresan como M/L. Así no depende de las unidades ni de la escala. El rango separa lo
+    estable del mecanismo; esto mide lo cerca que está un conjunto estable de serlo: crece como 1/(distancia al mecanismo)."""
+    M = A.copy()
+    filas_momento = list(filas_momento)
+    if filas_momento:
+        M[filas_momento, :] *= l_ref
+        fuerza = np.setdiff1d(np.arange(M.shape[0]), filas_momento)
+        for j in range(M.shape[1]):
+            if not np.any(M[fuerza, j]):
+                M[:, j] /= np.abs(M[:, j]).max()
+    return float(np.abs(np.linalg.inv(M)).max())
+
+
+def aviso_sensibilidad(kappa: float) -> list[str]:
+    if kappa <= SENSIBILIDAD_AVISO:
+        return []
+    return [f"Geometría casi inestable: una carga puede producir fuerzas hasta {kappa:.2g} veces mayores, y un error pequeño "
+            "en la posición o el ángulo de un apoyo cambia mucho el resultado. Reubique los apoyos o las barras; no diseñe "
+            "con estas fuerzas."]
 
 
 def _u(grados: float) -> np.ndarray:
@@ -197,7 +222,6 @@ def resolver(sol: SolicitudCuerpos) -> tuple[ValorCuerpos, float]:
     nunk = A.shape[1]
     sv = np.linalg.svd(A, compute_uv=False) if nunk else np.zeros(0)
     rango = int(np.sum(sv > TOL_RANGO * (sv.max() if sv.size else 1.0)))
-    cond = float(sv.max() / sv[rango - 1]) if rango else math.inf
     grado = nunk - neq
     pasos.append(f"DCL: {len(ids)} cuerpo(s) rígido(s), {len(sol.apoyos)} apoyo(s), "
                  f"{len(sol.articulaciones_internas)} rótula(s) interna(s).")
@@ -217,7 +241,7 @@ def resolver(sol: SolicitudCuerpos) -> tuple[ValorCuerpos, float]:
         ab = Abstencion(regla="mecanismo", motivo=expl,
                         que_hacer="Agregue o reubique apoyos para restringir los 3 movimientos de cada cuerpo (dos "
                                   "traslaciones y el giro) sin que las reacciones sean concurrentes ni paralelas.")
-        return ValorCuerpos(determinacion=det, abstencion=ab, pasos=pasos), cond
+        return ValorCuerpos(determinacion=det, abstencion=ab, pasos=pasos), 0.0
     if nunk > neq:
         expl = (f"Hiperestática de grado {grado}: hay {grado} incógnita(s) más que ecuaciones de equilibrio. "
                 "La estática no reparte las reacciones; hace falta la compatibilidad de deformaciones.")
@@ -227,9 +251,11 @@ def resolver(sol: SolicitudCuerpos) -> tuple[ValorCuerpos, float]:
         ab = Abstencion(regla="hiperestatica", motivo=expl,
                         que_hacer="Resuélvala con rigidez (POST /analisis/portico, que pide E, A e I) o con el método de "
                                   "las fuerzas (#1240). Si quería una isostática, revise el tipo de cada apoyo.")
-        return ValorCuerpos(determinacion=det, abstencion=ab, pasos=pasos), cond
+        return ValorCuerpos(determinacion=det, abstencion=ab, pasos=pasos), 0.0
 
     x = np.linalg.solve(A, b)
+    l_real = float(np.ptp(todos, axis=0).max())
+    kappa = sensibilidad(A, range(2, neq, 3), lc / l_real if l_real > 0 else 1.0)
     det = Determinacion(clasificacion="isostatica", incognitas=nunk, ecuaciones=neq, rango_matriz_equilibrio=rango,
                         grado_hiperestaticidad=0,
                         explicacion="Isostática: tantas incógnitas como ecuaciones y la matriz de equilibrio tiene rango "
@@ -254,7 +280,7 @@ def resolver(sol: SolicitudCuerpos) -> tuple[ValorCuerpos, float]:
                 return ValorCuerpos(determinacion=det, abstencion=Abstencion(
                     regla="cable_en_compresion", motivo=expl,
                     que_hacer="Cambie el cable por una biela (barra que resiste compresión) o revise la geometría y "
-                              "las cargas."), pasos=pasos), cond
+                              "las cargas."), pasos=pasos), kappa
             reacciones.append(Reaccion(apoyo=a.id, tipo=a.tipo, rx_kn=float(f[0]), ry_kn=float(f[1]), m_knm=0.0,
                                        axial_kn=val if a.tipo != "rodillo" else None))
             mz = 0.0
@@ -290,7 +316,7 @@ def resolver(sol: SolicitudCuerpos) -> tuple[ValorCuerpos, float]:
                  for cid in ids]
     valor = ValorCuerpos(determinacion=det, reacciones=reacciones, fuerzas_rotulas=fuerzas_rot or None,
                          diagramas=diagramas, equilibrio=eq, residuo_por_cuerpo_max=residuo_cuerpo, pasos=pasos)
-    return valor, cond
+    return valor, kappa
 
 
 def _diagrama(cid: str, eje: _Eje, acc: list[_Accion], dist: list[_Distribuida], npt: int, tol: float) -> DiagramaCuerpo:

@@ -187,7 +187,10 @@ def calcular_manning(req: ManningRequest) -> ManningResponse:
         D_int_m   = D_int_mm / 1000.0
         Qf, Vf    = _hidraulica_seccion_llena(D_int_m, S, n_mann)
         q_qf       = Q_m3s / Qf
-        d_D, V_real = _relaciones_seccion_parcial(min(Q_m3s, Qf * 0.99), Qf, Vf, D_int_m)
+        # #818: d/D, V y Q/Qf salen del mismo caudal. Si no cabe, el tubo va lleno y a presión: d/D = 1 y V = Q/A.
+        d_D, V_real = _relaciones_seccion_parcial(Q_m3s, Qf, Vf, D_int_m)
+        if q_qf > 1.0:
+            V_real = Vf * q_qf
         diametro_elegido  = D_nom_mm
         resultado_elegido = (D_int_mm, Qf, Vf, q_qf, d_D, V_real)
         if q_qf > 1.0:

@@ -176,17 +176,19 @@ class ResultadoDeformacion:
     deflexion_admisible: float = 0.0
     cumple_deflexion: bool = False
     cumple_esfuerzo: bool = False
-    # Incertidumbre (Monte Carlo, N=5000)
-    deflexion_mean: float = 0.0
-    deflexion_std: float = 0.0
-    deflexion_p05: float = 0.0
-    deflexion_p95: float = 0.0
-    esfuerzo_mean: float = 0.0
-    esfuerzo_std: float = 0.0
-    esfuerzo_p05: float = 0.0
-    esfuerzo_p95: float = 0.0
-    indice_confiabilidad: float = 0.0     # β (FOSM) — mayor es más seguro
-    probabilidad_falla: float = 0.0       # P[esfuerzo > fy] aprox. Φ(-β)
+    # Incertidumbre (Monte Carlo, N=5000). None = no se simuló; 0 sería «sin incertidumbre» (#883)
+    deflexion_mean: Optional[float] = None
+    deflexion_std: Optional[float] = None
+    deflexion_p05: Optional[float] = None
+    deflexion_p95: Optional[float] = None
+    esfuerzo_mean: Optional[float] = None
+    esfuerzo_std: Optional[float] = None
+    esfuerzo_p05: Optional[float] = None
+    esfuerzo_p95: Optional[float] = None
+    indice_confiabilidad: Optional[float] = None     # β (FOSM) de resistencia; None si no se simuló (#883)
+    probabilidad_falla: Optional[float] = None       # P[esfuerzo > fy] (o P > Pcr en columnas) aprox. Φ(-β)
+    indice_confiabilidad_deflexion: Optional[float] = None    # vigas: margen de deflexión (#884)
+    probabilidad_falla_deflexion: Optional[float] = None
     # Metadata
     supuesto_dependencia_cargas: str = ""   # #783: independencia o grupos con factor común
     notas: list[str] = field(default_factory=list)

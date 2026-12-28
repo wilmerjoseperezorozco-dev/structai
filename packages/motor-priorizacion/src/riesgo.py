@@ -61,6 +61,8 @@ def perdida_anual_esperada(curva: list[tuple[float, float]], fragilidades: list[
         raise ValueError("la curva de amenaza necesita al menos dos puntos")
     ims = [a for a, _ in curva]
     tasas = [t for _, t in curva]
+    if not all(math.isfinite(t) for t in tasas):                 # #702: NaN pasaba las comparaciones
+        raise ValueError("las tasas de excedencia deben ser finitas")
     if any(b <= a for a, b in zip(ims, ims[1:])) or any(b > a for a, b in zip(tasas, tasas[1:])) or any(t < 0 for t in tasas):
         raise ValueError("la curva de amenaza debe tener IM creciente y tasa de excedencia no creciente y no negativa")
     perdidas = [razon_perdida_esperada(a, fragilidades, razones) for a in ims]

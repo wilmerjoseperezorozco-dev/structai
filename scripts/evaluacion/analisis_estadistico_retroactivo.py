@@ -84,7 +84,7 @@ def _limpio(obj):
         return int(obj)
     if isinstance(obj, (np.floating, float)):
         f = float(obj)
-        return None if (math.isnan(f) or math.isinf(f)) else round(f, 6)
+        return None if (math.isnan(f) or math.isinf(f)) else float(f"{f:.6g}")            # 6 cifras significativas: round(f, 6) guardaba p = 0 (#864)
     if isinstance(obj, (np.bool_,)):
         return bool(obj)
     return obj
@@ -140,6 +140,20 @@ def parte2_por_grupo(df: pd.DataFrame) -> dict:
     return out
 
 
+def p_permutacion(grupo: pd.Series, falta: pd.Series, n: int = 9999) -> float:
+    """p del ji cuadrado barajando los faltantes entre preguntas: no necesita celdas esperadas grandes (#864)."""
+    filas = np.unique(grupo.to_numpy(), return_inverse=True)[1]
+    y = falta.to_numpy().astype(float)
+    tam = np.bincount(filas).astype(float)
+    tasa = y.mean()
+
+    def chi2(v):
+        return float((((np.bincount(filas, weights=v) - tam * tasa) ** 2) / (tam * tasa * (1 - tasa))).sum())
+    rng = np.random.default_rng(est.SEMILLA)
+    obs = chi2(y)
+    return (1 + sum(chi2(rng.permutation(y)) >= obs - 1e-9 for _ in range(n))) / (n + 1)
+
+
 def parte3_faltantes(df: pd.DataFrame) -> dict:
     print("\n=== 3. ¿Los faltantes son aleatorios? ===")
     out = {}
@@ -152,7 +166,7 @@ def parte3_faltantes(df: pd.DataFrame) -> dict:
         n = tabla.values.sum()
         v = math.sqrt(chi2 / (n * (min(tabla.shape) - 1)))
         tasas = (tabla[True] / tabla.sum(axis=1) * 100).round(0).to_dict()
-        out[m] = {"tasa_falta_pct_por_tipo": tasas, "chi2": chi2, "gl": gl, "p": p, "cramer_v": v,
+        out[m] = {"tasa_falta_pct_por_tipo": tasas, "chi2": chi2, "gl": gl, "p": p, "p_permutacion": p_permutacion(df.tipo, falta), "cramer_v": v,
                   "celdas_esperadas_menores_a_5": int((esperadas < 5).sum()), "n_faltantes": int(falta.sum())}
         print(f"{m:<18} faltan {int(falta.sum()):>3}  por tipo %: {tasas}  chi2={chi2:.1f} gl={gl} p={p:.3g} V={v:.2f}"
               f"{'  (celdas esperadas <5: p aproximado)' if (esperadas < 5).any() else ''}")
@@ -168,6 +182,14 @@ def parte3_faltantes(df: pd.DataFrame) -> dict:
                              "p": float(u.pvalue), "r_biserial": rb}
         print(f"   mediana answer_relevancy: sin faithfulness={a.median():.3f} (n={len(a)}) vs con={b.median():.3f} (n={len(b)});"
               f" Mann-Whitney p={u.pvalue:.3g}, r={rb:+.2f} (negativo = las filas sin faithfulness tienden a tener MENOR answer_relevancy)")
+    # Las pruebas de esta parte son una sola familia y son exploratorias. Con celdas esperadas < 5 cuenta el p de permutación.
+    claves = list(out)
+    usados = [out[c]["p_permutacion"] if out[c].get("celdas_esperadas_menores_a_5") else out[c]["p"] for c in claves]
+    print("\nHolm sobre las pruebas de faltantes (exploratorias):")
+    for c, p, h in zip(claves, usados, est.holm(usados)):
+        out[c]["p_usado"], out[c]["p_holm"] = p, h
+        print(f"   {c:<18} p={p:.3g}  p_holm={h:.3g}")
+    out["nota"] = "Pruebas exploratorias. p_usado es el de permutación si hay celdas esperadas menores de 5, y el asintótico si no."
     return out
 
 

@@ -28,7 +28,11 @@ test.describe("con sesión", () => {
     await expect(panel).toBeVisible();
     await panel.click();
     await expect(page.getByText("§ A-4 Sucre")).toBeVisible();
-    await expect(page.getByText("91%")).toBeVisible();
+    // Cada fuente dice su vigencia y su referencia; el score no se muestra como porcentaje (#1371).
+    await expect(page.getByText("Vigente según el registro de normas")).toBeVisible();
+    await expect(page.getByText("VIGENCIA NO CONFIRMADA EN EL REGISTRO")).toBeVisible();
+    await expect(page.getByText("Referencia del fragmento: 0123456789abcdef")).toBeVisible();
+    await expect(page.getByText("91%")).toHaveCount(0);
 
     // Lo que se le mandó al backend es exactamente la pregunta.
     const consulta = backend.peticiones.find((p) => p.ruta === "/consultar");

@@ -2,8 +2,8 @@
 ══════════════════════════════════════════════════════════════
 ESTÁTICA ROUTER — primer eslabón de la secuencia de mecánica (#1238, épica #1237):
 equilibrio de cuerpos rígidos planos unidos por rótulas, determinación y estabilidad,
-reacciones, diagramas N/V/M por secciones, armaduras planas por nudos, cables, secciones
-compuestas, cuerpo rígido 3D y fricción seca. Cada respuesta
+reacciones, diagramas N/V/M por secciones, armaduras planas (nudos y secciones) y espaciales,
+cables (catenaria desnivelada incluida), secciones compuestas, cuerpo rígido 3D y fricción seca (cuñas). Cada respuesta
 trae su chequeo independiente de equilibrio (#1245) y los pasos para el modo paso a paso.
 Montado bajo /estatica. Mismo patrón que routers/existentes.py.
 ══════════════════════════════════════════════════════════════
@@ -58,6 +58,20 @@ def endpoint_armadura(
 ):
     try:
         return motor_estatica.armadura_contrato(req)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@router.post("/armadura-espacial", response_model=motor_estatica.ResultadoArmadura3D,
+             summary="Armadura espacial por el método de los nudos: determinación 3j, reacciones, fuerzas y barras nulas")
+@limiter.limit("30/minute")
+def endpoint_armadura_espacial(
+    request: Request,
+    req: motor_estatica.SolicitudArmadura3D,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
+    try:
+        return motor_estatica.armadura3d_contrato(req)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
 

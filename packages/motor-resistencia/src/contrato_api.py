@@ -140,8 +140,16 @@ def pandeo_contrato(s: SolicitudPandeo) -> ResultadoPandeo:
         adv.append("Sin material de columna no se calcula la resistencia de diseño: Pcr es la carga crítica teórica de "
                    "una columna perfecta, no una resistencia (use material_columna = acero para F.2.5.3).")
     if s.material_columna == "concreto":
-        adv.append("Concreto: Euler/Johnson con E y fy declarados es solo referencia; el diseño usa EI efectivo y la "
-                   "magnificación de momentos de C.10.10.6/C.10.10.7 con cargas mayoradas.")
+        adv.append("Concreto: solo el tamiz de esbeltez de C.10.10.1. Si no se pueden ignorar los efectos de esbeltez, el "
+                   "diseño exige análisis de segundo orden o la magnificación de momentos de C.10.10.6/C.10.10.7 (EI "
+                   "efectivo, Cm, 0,75Pc, momento mínimo, cargas mayoradas), que este motor no hace.")
+    ra = v.resistencia_acero
+    if ra is not None and ra.alcance == "solo_pandeo_por_flexion":
+        adv.append("Acero: φcPn es solo el pandeo por flexión (F.2.5.3); F.2.5.1 exige el menor de los estados límite "
+                   "aplicables y faltan: " + "; ".join(ra.estados_limite_sin_verificar) + ". No es la resistencia de "
+                   "diseño de la sección.")
+    if ra is not None and ra.motivo_sin_veredicto:
+        adv.append("Sin veredicto de compresión: " + ra.motivo_sin_veredicto)
     return ResultadoPandeo(valor=v, unidad_si="fuerzas en kN, esfuerzos en MPa, dimensiones en mm, longitud en m",
                            ecuacion="Pcr = π²EI/(KL)²; Johnson σcr = fy[1 − fy(KL/r)²/(4π²E)] si KL/r ≤ π√(2E/fy)",
                            referencia_normativa=_REF + "; NSR-10 F.2.3.2, F.2.5.1–F.2.5.3, F.2.21.2.3, C.10.10.1, "
@@ -149,7 +157,8 @@ def pandeo_contrato(s: SolicitudPandeo) -> ResultadoPandeo:
                                                        "ecuaciones C-A-7-1/C-A-7-2 (nomograma)",
                            supuestos=["Columna recta, prismática, carga centrada, pandeo por flexión en el plano de la "
                                       "inercia dada.", "Teoría de columnas de motor-deformacion (Euler y Johnson)."],
-                           en_borde_dominio=bool(abs(v.esbeltez - v.esbeltez_transicion) < 0.05 * v.esbeltez_transicion),
+                           en_borde_dominio=bool(v.esbeltez_transicion is not None and
+                                                 abs(v.esbeltez - v.esbeltez_transicion) < 0.05 * v.esbeltez_transicion),
                            advertencias=adv)
 
 

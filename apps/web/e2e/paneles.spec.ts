@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, iniciarSesionFalsa, test } from "./soporte";
 
 /**
@@ -56,6 +58,17 @@ test("una respuesta que llega después de cambiar de módulo no se muestra", asy
   await expect(page.getByText(/^Resultado — /)).toHaveCount(0);
 });
 
+test("si se cambia un dato mientras calcula, el resultado avisa que es del dato anterior", async ({ page, backend }) => {
+  backend.ruta("POST /vias/topografia/cierre", async () => {
+    await new Promise((r) => setTimeout(r, 1000));
+    return { json: { cumple: true } };
+  });
+  await abrirVias(page, "Cierre de nivelación");
+  await page.getByRole("button", { name: "Calcular" }).click();
+  await page.getByLabel("Error de cierre medido (mm)").fill("99");
+  await expect(page.getByText(/este resultado es del cálculo anterior/)).toBeVisible();
+});
+
 test("una bandera se muestra como Sí/No y solo «cumple» como veredicto", async ({ page, backend }) => {
   backend.ruta("POST /vias/topografia/cierre", () => ({ json: { cumple: false, requiere_municipio: true } }));
   await abrirVias(page, "Cierre de nivelación");
@@ -71,4 +84,35 @@ test("priorización: borrar «riesgo después» no lo convierte en 0", async ({ 
   await page.getByRole("button", { name: "Priorizar" }).click();
   await expect(page.getByText(/Completa estos datos: .*riesgo después/)).toBeVisible();
   expect(backend.peticiones.filter((p) => p.ruta === "/priorizacion/vivienda")).toHaveLength(0);
+});
+
+test("cortes y rellenos: pide las densidades que faltan y envía lo que espera el motor", async ({ page, backend }) => {
+  // Salida real de estados_volumetricos() para esta entrada (#1460).
+  const caso = JSON.parse(readFileSync(join(__dirname, "datos", "tierras.json"), "utf-8"));
+  backend.ruta("POST /geopot/tierras/estados-volumetricos", () => ({ json: caso.salida }));
+  await page.goto("/geopot");
+  await page.getByRole("button", { name: "Cortes y rellenos (esponjamiento)", exact: true }).click();
+  const alerta = page.getByRole("alert").filter({ hasText: /\S/ });
+  const calcular = page.getByRole("button", { name: "Calcular", exact: true });
+
+  await calcular.click();
+  await expect(alerta).toContainText("Falta la densidad del estado");
+  await page.getByLabel(/^Densidad seca máxima del Proctor/).fill("1.794");
+  await calcular.click();
+  await expect(alerta).toContainText("la compactación exigida");
+  await page.getByLabel(/^Compactación exigida/).fill("95");
+  await calcular.click();
+  await expect(alerta).toContainText("otro estado");
+  expect(backend.peticiones.filter((p) => p.ruta === "/geopot/tierras/estados-volumetricos")).toHaveLength(0);
+
+  await page.getByLabel(/^Densidad seca en banco/).fill("1.698");
+  await page.getByLabel(/^Densidad seca suelta/).fill("1.233");
+  await page.getByLabel(/^Humedad del material suelto/).fill("17.2");
+  await calcular.click();
+  await expect(page.getByText("Resultado — Cortes y rellenos (esponjamiento)")).toBeVisible();
+  await expect(page.getByText("1.000 m³ compactados equivalen a 1.004 m³ en banco y 1.382 m³ sueltos")).toBeVisible();
+  await expect(page.getByRole("row", { name: /^Suelto/ })).toContainText("1.997 t");
+  await expect(page.getByText("Falta una verificación")).toHaveCount(0); // una conversión no lleva veredicto
+  const envio = backend.peticiones.find((p) => p.ruta === "/geopot/tierras/estados-volumetricos");
+  expect(envio?.cuerpo).toEqual(caso.entrada);
 });

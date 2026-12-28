@@ -212,6 +212,20 @@ def _hipotesis_ts() -> List[str]:
             .split("\n- ") if l.strip()]
 
 
+def _aviso_peso_saturado(caso) -> List[str]:
+    """#1508: bajo el agua y sin γsat el cálculo usa el γ húmedo, y el peso efectivo que empuja sale menor que el real."""
+    niveles = [n for n in (caso.nf_activo_m, caso.nf_pasivo_m) if n is not None]
+    if not niveles:
+        return []
+    z, sin_dato = 0.0, []
+    for i, e in enumerate(caso.estratos, 1):
+        z += e.espesor_m
+        if z > min(niveles) and e.gamma_sat is None:
+            sin_dato.append(str(i))
+    return [f"Estrato(s) {', '.join(sin_dato)} bajo el agua sin peso unitario saturado: se usó el peso húmedo, que es menor, y el "
+            "empuje del suelo puede salir menor que el real. Declare gamma_sat_kn_m3."] if sin_dato else []
+
+
 def tablestaca_contrato(s: SolicitudTablestaca) -> ResultadoTablestaca:
     caso = s.caso()
     if s.tipo == "voladizo":
@@ -220,7 +234,7 @@ def tablestaca_contrato(s: SolicitudTablestaca) -> ResultadoTablestaca:
     else:
         r = ts.dimensionar_un_apoyo(caso, s.prof_apoyo_m, s.fs_pasivo, factorizar=s.factorizar,
                                     factor_longitud=s.factor_longitud)
-    adv: List[str] = []
+    adv: List[str] = _aviso_peso_saturado(caso)
     sa = sc = None
     if s.seccion is not None and not r.sin_solucion:
         if s.seccion.material == "acero":
@@ -405,7 +419,7 @@ def pantalla_multinivel_contrato(s: SolicitudPantallaMultinivel) -> ResultadoPan
     env, extra = _envolvente(s, caso)
     niv = tuple(s.niveles_apoyo_m)
     ca = pm.cargas_apoyos(env, niv)
-    adv: List[str] = []
+    adv: List[str] = _aviso_peso_saturado(caso)
     sec = None
     if s.etapas is not None:
         q = s.etapas

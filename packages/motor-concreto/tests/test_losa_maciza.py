@@ -112,7 +112,7 @@ def test_espesor_insuficiente_y_particiones_avisan():
     assert any("menor que el mínimo" in a for a in r.advertencias) and r.en_borde_dominio
     r = losa_una_direccion(SolicitudLosaUnaDireccion(luces_libres_m=[4.0, 4.0], soporta_particiones_fragiles=True,
                                                      **BASE))
-    assert any("#292" in a for a in r.advertencias)
+    assert any("losa-flecha" in a for a in r.advertencias)
 
 
 @pytest.mark.parametrize("cambio", [

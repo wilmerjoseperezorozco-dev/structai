@@ -7,9 +7,9 @@ coherencia al publicar: la versión del tag, la sección del CHANGELOG y `API_VE
 Uso:
     python scripts/mantenimiento/changelog.py --borrador [--desde REF]        # imprime un borrador agrupado por tipo
     python scripts/mantenimiento/changelog.py --notas 1.16.0                  # imprime la sección de esa versión
-    python scripts/mantenimiento/changelog.py --verificar-release v1.16.0     # falla si tag, CHANGELOG, API_VERSION y CITATION.cff no coinciden
+    python scripts/mantenimiento/changelog.py --verificar-release v1.16.0     # falla si tag, CHANGELOG, API_VERSION, CITATION.cff y .zenodo.json no coinciden
     python scripts/mantenimiento/changelog.py --siguiente                     # sugiere la siguiente versión según los commits
-    python scripts/mantenimiento/changelog.py --fijar-version 1.17.0          # escribe la versión en API_VERSION y CITATION.cff
+    python scripts/mantenimiento/changelog.py --fijar-version 1.17.0          # escribe la versión en API_VERSION, CITATION.cff y .zenodo.json
 Sin --desde, el borrador y la sugerencia parten del último tag vX.Y.Z.
 
 Fuente única de versión (#360): `API_VERSION` en apps/api/main.py. CITATION.cff se escribe desde ella con --fijar-version y
@@ -26,6 +26,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 CHANGELOG = RAIZ / "CHANGELOG.md"
 MAIN = RAIZ / "apps" / "api" / "main.py"
 CITATION = RAIZ / "CITATION.cff"
+ZENODO = RAIZ / ".zenodo.json"
 _TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 _ASUNTO = re.compile(r"^(?P<tipo>[a-z]+)(?:\((?P<scope>[^)]+)\))?(?P<rompe>!)?:\s*(?P<desc>.+)$")
 _TIPOS = {"feat": "Agregado", "fix": "Corregido", "perf": "Cambiado", "refactor": "Cambiado", "revert": "Cambiado",
@@ -110,12 +111,26 @@ def fijar_version(version: str, fecha: str, texto_main: str, texto_cff: str) -> 
     return main, cff
 
 
+def version_zenodo(texto_zenodo: str) -> Optional[str]:
+    m = re.search(r'^\s*"version":\s*"([^"]+)"', texto_zenodo, re.M)
+    return m.group(1) if m else None
+
+
+def fijar_version_zenodo(version: str, texto_zenodo: str) -> str:
+    """.zenodo.json con la versión nueva. Zenodo toma de aquí la versión del archivo; estuvo fija en «0.1.0» de julio a diciembre de 2026."""
+    nuevo, n = re.subn(r'^(\s*"version":\s*)"[^"]+"', rf'\g<1>"{version}"', texto_zenodo, count=1, flags=re.M)
+    if n != 1:
+        raise ValueError(".zenodo.json no tiene el campo version")
+    return nuevo
+
+
 def version_api(texto_main: str) -> Optional[str]:
     m = re.search(r'^API_VERSION\s*=\s*"([^"]+)"', texto_main, re.M)
     return m.group(1) if m else None
 
 
-def verificar_release(tag: str, texto_changelog: str, texto_main: str, texto_cff: Optional[str] = None) -> List[str]:
+def verificar_release(tag: str, texto_changelog: str, texto_main: str, texto_cff: Optional[str] = None,
+                      texto_zenodo: Optional[str] = None) -> List[str]:
     """Problemas que impiden publicar; lista vacía si tag, CHANGELOG, API_VERSION y CITATION.cff coinciden."""
     m = _TAG.match(tag)
     if not m:
@@ -132,6 +147,9 @@ def verificar_release(tag: str, texto_changelog: str, texto_main: str, texto_cff
         problemas.append(f"API_VERSION es «{api}» y el tag es {version}: actualizar apps/api/main.py")
     if texto_cff is not None and version_citation(texto_cff) != version:
         problemas.append(f"CITATION.cff dice «{version_citation(texto_cff)}» y el tag es {version}: "
+                         f"corre `changelog.py --fijar-version {version}`")
+    if texto_zenodo is not None and version_zenodo(texto_zenodo) != version:
+        problemas.append(f".zenodo.json dice «{version_zenodo(texto_zenodo)}» y el tag es {version}: "
                          f"corre `changelog.py --fijar-version {version}`")
     return problemas
 
@@ -181,7 +199,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                                       CITATION.read_text(encoding="utf-8"))
         MAIN.write_text(main_n, encoding="utf-8", newline="\n")
         CITATION.write_text(cff_n, encoding="utf-8", newline="\n")
-        print(f"API_VERSION y CITATION.cff en {args.fijar_version} ({fecha})")
+        if ZENODO.exists():
+            ZENODO.write_text(fijar_version_zenodo(args.fijar_version, ZENODO.read_text(encoding="utf-8")),
+                              encoding="utf-8", newline="\n")
+        print(f"API_VERSION, CITATION.cff y .zenodo.json en {args.fijar_version} ({fecha})")
         return 0
     if args.notas:
         sec = seccion(texto, args.notas)
@@ -191,7 +212,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(sec[1])
         return 0
     problemas = verificar_release(args.verificar_release, texto, MAIN.read_text(encoding="utf-8"),
-                                  CITATION.read_text(encoding="utf-8"))
+                                  CITATION.read_text(encoding="utf-8"),
+                                  ZENODO.read_text(encoding="utf-8") if ZENODO.exists() else None)
     for p in problemas:
         print("X " + p, file=sys.stderr)
     return 1 if problemas else 0

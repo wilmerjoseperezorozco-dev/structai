@@ -87,3 +87,23 @@ def test_entradas_invalidas_son_422(cliente, cuerpo):
 def test_exceso_de_barras_es_422(cliente):
     r = cliente.post(RUTA, json={"barras": [{"barra": "5", "largo_m": 5, "cantidad": 1000}] * 5})
     assert r.status_code == 422 and "4000" in r.text
+
+
+def test_traslapo_superior_usa_psi_t_1_3(cliente):
+    """#1299 (C.12.2.4(a)): misma barra #5 de 15 m, inferior y superior. Clase B: 1,3·ℓd contra 1,3·1,3·ℓd."""
+    ld = 420 / (1.4 * math.sqrt(28)) * 15.9 / 1000
+    r = cliente.post(RUTA, json={"barras": [{"barra": "5", "largo_m": 15.0, "cantidad": 2},
+                                            {"barra": "5", "largo_m": 15.0, "cantidad": 2, "superior": True}],
+                                 "longitudes_comerciales_m": [12.0], "fc_mpa": 28, "fy_mpa": 420})
+    assert r.status_code == 200, r.text
+    d = r.json()["valor"]["por_diametro"][0]
+    assert d["traslapo_m"] == pytest.approx(1.3 * ld) and d["traslapo_superior_m"] == pytest.approx(1.69 * ld)
+    # 4 barras de 15 m con un empalme cada una: 12 + (3 + t) con t según su posición
+    assert d["longitud_util_m"] == pytest.approx(4 * 15 + 2 * 1.3 * ld + 2 * 1.69 * ld)
+    assert d["piezas"] == 8
+
+
+def test_sin_barras_superiores_advierte(cliente):
+    r = cliente.post(RUTA, json={"barras": [{"barra": "5", "largo_m": 5.0}]})
+    assert r.status_code == 200 and r.json()["valor"]["por_diametro"][0]["traslapo_superior_m"] is None
+    assert any("ψt = 1,3" in a for a in r.json()["advertencias"])

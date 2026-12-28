@@ -57,10 +57,12 @@ export default function RecuperarPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="text-xs text-concrete-400 font-medium block mb-1.5">
+                <label htmlFor="correo" className="text-xs text-concrete-400 font-medium block mb-1.5">
                   Correo electrónico
                 </label>
                 <input
+                  id="correo"
+                  autoComplete="email"
                   type="email"
                   required
                   value={email}
@@ -71,7 +73,7 @@ export default function RecuperarPage() {
               </div>
 
               {error && (
-                <p className="text-xs text-red-400 bg-red-900/30 border border-red-700/50 rounded-xl px-3 py-2">
+                <p role="alert" className="text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2">
                   {error}
                 </p>
               )}

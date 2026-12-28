@@ -201,11 +201,18 @@ class CargaNudo(_Entrada):
     fy_kn: MagnitudFinita
 
 
+class CorteArmadura(_Entrada):
+    barras: List[int] = Field(..., min_length=1, max_length=3, description="Barras que corta la sección (hasta 3, las "
+                                                                            "incógnitas de ΣFx, ΣFy y ΣM)")
+    nudos_lado: List[int] = Field(..., min_length=1, max_length=300, description="Nudos del lado que se aísla")
+
+
 class SolicitudArmadura(_Entrada):
     nudos: List[Punto] = Field(..., min_length=2, max_length=300)
     barras: List[Barra] = Field(..., min_length=1, max_length=600)
     apoyos: List[ApoyoNudo] = Field(..., min_length=1, max_length=50)
     cargas: List[CargaNudo] = Field(default_factory=list, max_length=300)
+    corte: Optional[CorteArmadura] = Field(None, description="Si se da, resuelve también por el método de las secciones")
 
 
 class FuerzaBarra(_Salida):
@@ -223,12 +230,35 @@ class ReaccionNudo(_Salida):
     ry_kn: float
 
 
+class BarraNulaInspeccion(_Salida):
+    barra: int
+    nudo: int
+    regla: Literal["dos_barras_no_colineales", "tres_barras_dos_colineales"] = Field(
+        description="Nudo sin carga ni apoyo con 2 barras no colineales (las dos son nulas) o con 3 barras de las que 2 "
+                    "son colineales (la tercera es nula)")
+
+
+class FuerzaCorte(_Salida):
+    barra: int
+    fuerza_kn: float = Field(description="> 0 tracción")
+
+
+class SeccionArmadura(_Salida):
+    barras: List[FuerzaCorte]
+    diferencia_max_con_nudos_kn: float = Field(description="Diferencia con el método de los nudos (comprobación cruzada)")
+    residuo_relativo: float = Field(description="Residuo de ΣFx, ΣFy, ΣM del lado aislado")
+    pasos: List[str]
+
+
 class ValorArmadura(_Salida):
     determinacion: Determinacion
     abstencion: Optional[Abstencion] = None
     barras: Optional[List[FuerzaBarra]] = None
     reacciones: Optional[List[ReaccionNudo]] = None
     barras_fuerza_nula: Optional[List[int]] = None
+    fuerza_nula_por_inspeccion: Optional[List[BarraNulaInspeccion]] = Field(
+        None, description="Las que se reconocen sin resolver, por las dos reglas de nudo (subconjunto de barras_fuerza_nula)")
+    seccion: Optional[SeccionArmadura] = None
     equilibrio: Optional[EquilibrioGlobal2D] = None
     residuo_nudos_max: Optional[float] = Field(None, description="Máximo residuo relativo de ΣFx, ΣFy en los nudos")
     pasos: List[str]

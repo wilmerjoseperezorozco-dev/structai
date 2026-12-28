@@ -13,7 +13,7 @@ Cada fila de la tabla es verificable por cualquiera, hoy mismo:
 
 - Las cifras de cobertura, en vivo, sin necesidad de confiar en este documento: [`GET /data-status`](https://ilofixetp2wmovcv7lo45v7ww40hqpvy.lambda-url.us-east-2.on.aws/data-status).
 - El comportamiento ante una pregunta sin contenido cargado, probando el chat en [structai.online](https://www.structai.online).
-- El código de las reglas de citación y de bloqueo de alucinación, público, en [`packages/construdata/rag_multi_norma.py`](../packages/construdata/rag_multi_norma.py).
+- El código de las reglas de citación y de bloqueo de alucinación, público, en [`packages/structai/rag_multi_norma.py`](../packages/structai/rag_multi_norma.py).
 
 ## Tabla comparativa
 

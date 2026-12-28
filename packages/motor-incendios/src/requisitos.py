@@ -123,7 +123,7 @@ class Edificacion:
     area_piso_bajo_calle_m2: float = 0.0          # C-2: piso bajo calle con mercancías combustibles
     mercancia_combustible_bajo_calle: bool = False
     area_sin_muros_cortafuego_m2: float = 0.0     # A-1 y F-1
-    aislamiento_m: float = math.inf               # a áreas de uso público y linderos (A-1 y F-1)
+    aislamiento_m: Optional[float] = None         # a áreas de uso público y linderos (A-1 y F-1). #980: None = no informado; inf = sin vecinos
     acceso_publico: bool = False                  # grupo A
     volumen_llantas_m3: float = 0.0               # grupo A
     confinamiento: bool = False                   # I-1
@@ -155,7 +155,8 @@ class Edificacion:
         for nombre in ("area_piso_bajo_calle_m2", "area_sin_muros_cortafuego_m2", "volumen_llantas_m3",
                        "distancia_max_acceso_bomberos_m", "espacio_libre_perimetral_m"):
             _magnitud(nombre, getattr(self, nombre), positiva=False)
-        _magnitud("aislamiento_m", self.aislamiento_m, positiva=False, admite_inf=True)   # inf = sin vecinos declarados
+        if self.aislamiento_m is not None:
+            _magnitud("aislamiento_m", self.aislamiento_m, positiva=False, admite_inf=True)   # inf = sin vecinos declarados
         if self.cc_mj_m2 is not None:
             _magnitud("cc_mj_m2", self.cc_mj_m2, positiva=False)
 
@@ -313,6 +314,10 @@ def _y(*conds) -> Optional[bool]:
     return None if any(c is None for c in conds) else True
 
 
+def _aislamiento_menor(e: "Edificacion", limite_m: float) -> Optional[bool]:
+    return None if e.aislamiento_m is None else e.aislamiento_m < limite_m
+
+
 def _bajo_calle(e: "Edificacion", n: int) -> Optional[bool]:
     return None if e.pisos_bajo_calle is None else e.pisos_bajo_calle >= n
 
@@ -346,7 +351,7 @@ def _por_subgrupo(e: Edificacion, s: str) -> list[Exigencia]:
         a1 = s == "A-1"
         r(a1 and _supera(e, 3, 9.0), "J.4.3.1.1(a)")
         r(a1 and e.area_sin_muros_cortafuego_m2 > 1000, "J.4.3.1.1(b)")
-        r(a1 and e.aislamiento_m < 18, "J.4.3.1.1(c)")
+        r(_y(a1, _aislamiento_menor(e, 18.0)), "J.4.3.1.1(c)", falta="aislamiento_m")
         r(a1 and e.area_total_m2 > 2200, "J.4.3.1.1(d)")
         r(e.acceso_publico, "J.4.3.1.1(e)")
         r(e.volumen_llantas_m3 > 500, "J.4.3.1.1(f)")
@@ -364,7 +369,7 @@ def _por_subgrupo(e: Edificacion, s: str) -> list[Exigencia]:
         r(s == "F-1" and _supera(e, 3, 9.0), "J.4.3.3.1(a)")
         r(s == "F-1" and e.area_sin_muros_cortafuego_m2 > 1000, "J.4.3.3.1(b)")
         r(s == "F-2" and e.area_total_m2 > 2200, "J.4.3.3.1(c)")
-        r(s == "F-1" and e.aislamiento_m < 18, "J.4.3.3.1(d)")
+        r(_y(s == "F-1", _aislamiento_menor(e, 18.0)), "J.4.3.3.1(d)", falta="aislamiento_m")
         r(s == "F-2" and _supera(e, 6, 18.0), "J.4.3.3.1(e)")
         t(True, "J.4.3.3.2")
         ext.exigido, ext.numerales = True, ["J.4.3.3.3"]

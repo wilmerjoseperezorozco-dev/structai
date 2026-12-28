@@ -23,10 +23,17 @@ SEMILLA = 20261106
 N_REMUESTREOS = 10_000
 NIVEL = 0.95
 ALFA_NORMALIDAD = 0.05
+# Desde 30 clústeres el IC 95 % percentil cubre ≥ 0,92 en todas las simulaciones; con 10 cubre 0,88–0,90 y con 5, 0,82–0,84
+# (scripts/evaluacion/cobertura_clusters_994.json, #994).
+MIN_CLUSTERS = 30
 
 
 def _a_float(valores) -> np.ndarray:
-    return np.asarray(valores, dtype=float)
+    """NaN es «faltante»; ±inf no es una observación y se rechaza (#872)."""
+    arr = np.asarray(valores, dtype=float)
+    if np.isinf(arr).any():
+        raise ValueError("hay valores infinitos: no son observaciones ni faltantes")
+    return arr
 
 
 def _validos(valores) -> np.ndarray:
@@ -34,15 +41,17 @@ def _validos(valores) -> np.ndarray:
     return arr[~np.isnan(arr)]
 
 
-def _bootstrap_ic(v: np.ndarray, *, nivel: float, n_remuestreos: int, semilla: int) -> tuple[float, float]:
+def _bootstrap_ic(v: np.ndarray, *, nivel: float, n_remuestreos: int, semilla: int) -> tuple[float, float, str]:
     """IC bootstrap de la media. BCa; si BCa no es calculable (muestra muy
-    chica o degenerada) cae a percentil -- nunca devuelve NaN en silencio."""
+    chica o degenerada) cae a percentil. Devuelve (inf, sup, método): "BCa", "percentil" o "no_estimable".
+
+    Con un solo valor, o con todos iguales, no hay variabilidad que remuestrear: el IC es NaN con método "no_estimable".
+    Antes salía (media, media), un ancho cero que se leía como precisión perfecta (#960)."""
     n = len(v)
     if n == 0:
-        return (math.nan, math.nan)
-    media = float(v.mean())
+        return (math.nan, math.nan, "no_estimable")
     if n < 2 or float(np.ptp(v)) == 0.0:
-        return (media, media)
+        return (math.nan, math.nan, "no_estimable")
     for metodo in ("BCa", "percentile"):
         try:
             r = stats.bootstrap(
@@ -51,15 +60,15 @@ def _bootstrap_ic(v: np.ndarray, *, nivel: float, n_remuestreos: int, semilla: i
             )
             lo, hi = float(r.confidence_interval.low), float(r.confidence_interval.high)
             if math.isfinite(lo) and math.isfinite(hi):
-                return (lo, hi)
+                return (lo, hi, "BCa" if metodo == "BCa" else "percentil")
         except Exception:
             continue
-    return (math.nan, math.nan)
+    return (math.nan, math.nan, "no_estimable")
 
 
 def ic_bootstrap_media(valores, *, nivel: float = NIVEL, n_remuestreos: int = N_REMUESTREOS,
                        semilla: int = SEMILLA) -> tuple[float, float]:
-    return _bootstrap_ic(_validos(valores), nivel=nivel, n_remuestreos=n_remuestreos, semilla=semilla)
+    return _bootstrap_ic(_validos(valores), nivel=nivel, n_remuestreos=n_remuestreos, semilla=semilla)[:2]
 
 
 def resumen(valores, *, nivel: float = NIVEL, n_remuestreos: int = N_REMUESTREOS,
@@ -75,16 +84,16 @@ def resumen(valores, *, nivel: float = NIVEL, n_remuestreos: int = N_REMUESTREOS
         "n_faltantes": n_total - n,
         "pct_faltante": (100.0 * (n_total - n) / n_total) if n_total else math.nan,
         "media": math.nan, "de": math.nan, "mediana": math.nan,
-        "ic_inf": math.nan, "ic_sup": math.nan,
+        "ic_inf": math.nan, "ic_sup": math.nan, "ic_metodo": "no_estimable",
     }
     if n == 0:
         return out
-    lo, hi = _bootstrap_ic(v, nivel=nivel, n_remuestreos=n_remuestreos, semilla=semilla)
+    lo, hi, metodo = _bootstrap_ic(v, nivel=nivel, n_remuestreos=n_remuestreos, semilla=semilla)
     out.update(
         media=float(v.mean()),
         de=float(v.std(ddof=1)) if n > 1 else math.nan,
         mediana=float(np.median(v)),
-        ic_inf=lo, ic_sup=hi,
+        ic_inf=lo, ic_sup=hi, ic_metodo=metodo,
     )
     return out
 
@@ -94,6 +103,11 @@ def banda_sensibilidad_faltantes(valores, *, minimo: float = 0.0, maximo: float 
     mejor posible. Si la banda es ancha, el promedio publicado depende de
     cuáles filas casualmente se pudieron calcular."""
     arr = _a_float(valores)
+    obs_fin = arr[~np.isnan(arr)]
+    if not (math.isfinite(minimo) and math.isfinite(maximo) and minimo <= maximo):
+        raise ValueError("la banda exige minimo <= maximo, ambos finitos")
+    if len(obs_fin) and (obs_fin.min() < minimo or obs_fin.max() > maximo):
+        raise ValueError(f"hay valores observados fuera de [{minimo}, {maximo}]: la banda no los acotaría")
     if len(arr) == 0:
         return {"media_observada": math.nan, "media_peor_caso": math.nan, "media_mejor_caso": math.nan}
     falt = np.isnan(arr)
@@ -105,7 +119,9 @@ def banda_sensibilidad_faltantes(valores, *, minimo: float = 0.0, maximo: float 
 
 def ic_wilson(k: int, n: int, *, nivel: float = NIVEL) -> tuple[float, float]:
     """IC de Wilson para una proporción k/n (mejor que el normal con n chico)."""
-    if n <= 0:
+    if k != int(k) or n != int(n) or n < 0 or not 0 <= k <= n:
+        raise ValueError(f"conteo imposible: {k} de {n}")
+    if n == 0:
         return (math.nan, math.nan)
     ci = stats.binomtest(int(k), int(n)).proportion_ci(confidence_level=nivel, method="wilson")
     return (float(ci.low), float(ci.high))
@@ -115,16 +131,27 @@ def bootstrap_por_cluster(valores, clusters, *, nivel: float = NIVEL, n_remuestr
                           semilla: int = SEMILLA) -> dict:
     """IC de la media remuestreando CLÚSTERES completos (p. ej. títulos de la
     norma): las preguntas de un mismo título no son independientes, y un
-    bootstrap por pregunta subestima la incertidumbre."""
+    bootstrap por pregunta subestima la incertidumbre.
+
+    El estimando es la media PONDERADA POR OBSERVACIONES (no la media de medias). Con pocos clústeres el intervalo
+    percentil queda corto: `scripts/evaluacion/cobertura_clusters_994.py` mide cuánto. Por debajo de MIN_CLUSTERS el resultado sale con
+    `fiable = False` y una advertencia (#994)."""
     v = _a_float(valores)
-    c = np.asarray(clusters)
+    lista = list(clusters)
+    if v.ndim != 1 or len(lista) != len(v):
+        raise ValueError("valores y clusters deben ser vectores de la misma longitud")
+    # Una etiqueta faltante no es igual ni a sí misma: su clúster quedaba con cero observaciones y el IC podía salir NaN (#872).
+    if any(e is None or e != e for e in lista):
+        raise ValueError("hay etiquetas de clúster faltantes: asígnelas o descarte esas filas antes de remuestrear")
+    c = np.unique(np.array([str(e) for e in lista]), return_inverse=True)[1]
     ok = ~np.isnan(v)
     v, c = v[ok], c[ok]
     etiquetas = np.unique(c)
     k = len(etiquetas)
     if k < 2:
         return {"media": float(v.mean()) if len(v) else math.nan, "ic_inf": math.nan, "ic_sup": math.nan,
-                "n_clusters": k, "n_validos": len(v)}
+                "n_clusters": k, "n_validos": len(v), "tamano_cluster_min_max": [len(v), len(v)] if k else None,
+                "medias_distintas": 0, "fiable": False, "advertencia": "Menos de dos clústeres: el IC no es estimable."}
     sumas = np.array([v[c == e].sum() for e in etiquetas])
     cuentas = np.array([(c == e).sum() for e in etiquetas], dtype=float)
     rng = np.random.default_rng(semilla)
@@ -133,7 +160,10 @@ def bootstrap_por_cluster(valores, clusters, *, nivel: float = NIVEL, n_remuestr
     alfa = (1 - nivel) / 2
     lo, hi = np.quantile(medias, [alfa, 1 - alfa])
     return {"media": float(v.mean()), "ic_inf": float(lo), "ic_sup": float(hi),
-            "n_clusters": k, "n_validos": len(v)}
+            "n_clusters": k, "n_validos": len(v), "tamano_cluster_min_max": [int(cuentas.min()), int(cuentas.max())],
+            "medias_distintas": int(len(np.unique(np.round(medias, 12)))), "fiable": k >= MIN_CLUSTERS,
+            "advertencia": None if k >= MIN_CLUSTERS else
+            f"Solo {k} clústeres (< {MIN_CLUSTERS}): el intervalo cubre menos del {nivel:.0%} nominal; no lo use para decidir."}
 
 
 def comparar_pareado(a, b, *, nivel: float = NIVEL, alfa_normalidad: float = ALFA_NORMALIDAD,
@@ -157,13 +187,14 @@ def comparar_pareado(a, b, *, nivel: float = NIVEL, alfa_normalidad: float = ALF
         res["prueba"] = "insuficiente"
         return res
     d = b - a
+    d[np.abs(d) < 1e-12] = 0.0                  # 0,1 + 0,2 − 0,3 no es una mejora: un residuo de redondeo es un empate
     res.update(
         media_a=float(a.mean()), media_b=float(b.mean()),
         diff_media=float(d.mean()), diff_de=float(d.std(ddof=1)),
         n_mejoran=int((d > 0).sum()), n_empeoran=int((d < 0).sum()), n_iguales=int((d == 0).sum()),
     )
-    lo, hi = _bootstrap_ic(d, nivel=nivel, n_remuestreos=n_remuestreos, semilla=semilla)
-    res["diff_ic_inf"], res["diff_ic_sup"] = lo, hi
+    res["diff_ic_inf"], res["diff_ic_sup"], res["diff_ic_metodo"] = _bootstrap_ic(
+        d, nivel=nivel, n_remuestreos=n_remuestreos, semilla=semilla)
 
     degenerada = float(np.ptp(d)) == 0.0
     shapiro_p = None if degenerada else float(stats.shapiro(d).pvalue)
@@ -207,10 +238,13 @@ def mcnemar_exacto(a, b, *, nivel: float = NIVEL) -> dict:
     preguntas. a, b: 1/True = acierta. n10 = solo a acierta, n01 = solo b acierta.
     Razón de momios = n01/n10 (>1: b gana más veces de las que pierde)."""
     a, b = _a_float(a), _a_float(b)
-    if a.shape != b.shape:
+    if a.shape != b.shape or a.ndim != 1:
         raise ValueError("a y b deben tener la misma longitud (un valor por pregunta)")
     ok = ~(np.isnan(a) | np.isnan(b))
-    a, b = a[ok] > 0.5, b[ok] > 0.5
+    a, b = a[ok], b[ok]
+    if not (np.isin(a, (0.0, 1.0)).all() and np.isin(b, (0.0, 1.0)).all()):                                   # #872
+        raise ValueError("McNemar compara clasificadores binarios: los valores deben ser 0 o 1")
+    a, b = a > 0.5, b > 0.5
     n = len(a)
     n11 = int((a & b).sum()); n10 = int((a & ~b).sum()); n01 = int((~a & b).sum()); n00 = n - n11 - n10 - n01
     disc = n01 + n10
@@ -232,11 +266,61 @@ def mcnemar_exacto(a, b, *, nivel: float = NIVEL) -> dict:
     return res
 
 
-def holm(pvalores) -> list:
-    """Corrección de Holm-Bonferroni. Los None se ignoran y se devuelven como None."""
+def dentro_intervalo(prediccion: float, observado: float, q_inf: float, q_sup: float) -> bool:
+    """¿Lo observado cae en el intervalo de la predicción? Los cuantiles son de residuos definidos como observado − predicho,
+    así que los límites son predicho + q_inf y predicho + q_sup. Restarlos los cruza y solo da igual si son simétricos (#855)."""
+    if not q_inf <= q_sup:
+        raise ValueError("q_inf no puede ser mayor que q_sup")
+    return bool(prediccion + q_inf <= observado <= prediccion + q_sup)
+
+
+def cuantiles_conformes(residuos, *, nivel: float = 0.90, pesos=None) -> tuple[float, float] | None:
+    """Límites (q_inf, q_sup) de un intervalo conforme de dos colas a partir de residuos observado − predicho.
+
+    Deja (1 − nivel)/2 en cada cola y cuenta la observación nueva con peso 1, así que corrige por el tamaño de muestra: con 19
+    residuos y nivel 0,90 usa el mínimo y el máximo. Si no alcanzan devuelve None: el límite sería infinito, no un número.
+    `pesos` (≥ 0) permite dar menos peso a residuos de otra población, p. ej. otras regiones (#1566)."""
+    if not 0.0 < nivel < 1.0:
+        raise ValueError("nivel debe estar entre 0 y 1")
+    r = _a_float(residuos)
+    w = np.ones(len(r)) if pesos is None else _a_float(pesos)
+    if r.ndim != 1 or w.shape != r.shape or np.isnan(r).any() or np.isnan(w).any() or (w < 0).any():
+        raise ValueError("residuos y pesos deben ser vectores iguales, sin faltantes y con pesos no negativos")
+    r, w = r[w > 0], w[w > 0]
+    if len(r) == 0:
+        return None
+    orden = np.argsort(r, kind="stable")
+    r, w = r[orden], w[orden]
+    meta = (1 + nivel) / 2 * (w.sum() + 1) - 1e-9
+    if w.sum() < meta:
+        return None
+    sup = r[np.searchsorted(np.cumsum(w), meta)] if np.cumsum(w)[-1] >= meta else r[-1]
+    inf = r[::-1][np.searchsorted(np.cumsum(w[::-1]), meta)] if np.cumsum(w[::-1])[-1] >= meta else r[0]
+    return float(inf), float(sup)
+
+
+def rango_biserial(x, y) -> float:
+    """Correlación biserial de rangos de dos muestras independientes: P(x > y) − P(x < y), entre −1 y 1.
+
+    Positiva = x tiende a ser MAYOR que y, la misma dirección de `mannwhitneyu(x, y, alternative="greater")`. SciPy
+    devuelve la U de x, así que r = 2U/(n_x·n_y) − 1; escribirla como 1 − 2U/(n_x·n_y) invierte el signo (#880)."""
+    x, y = _validos(x), _validos(y)
+    if len(x) == 0 or len(y) == 0:
+        return math.nan
+    return float(2 * stats.mannwhitneyu(x, y).statistic / (len(x) * len(y)) - 1)
+
+
+def holm(pvalores, *, m: int | None = None) -> list:
+    """Corrección de Holm-Bonferroni. Una hipótesis sin p (None o NaN) se devuelve como None, pero sigue contando en la
+    familia (#988): quitarla volvería más fácil declarar significativas a las demás. `m` fija otro tamaño de familia
+    (el preregistrado); por defecto es el número de hipótesis recibidas."""
     p = list(pvalores)
     idx = [i for i, x in enumerate(p) if x is not None and not (isinstance(x, float) and math.isnan(x))]
-    m = len(idx)
+    if any(not 0.0 <= p[i] <= 1.0 for i in idx):                                                             # #872
+        raise ValueError("los p-valores deben estar entre 0 y 1")
+    m = len(p) if m is None else m
+    if m < len(idx):
+        raise ValueError(f"la familia (m = {m}) no puede ser menor que los p-valores disponibles ({len(idx)})")
     ajustados = [None] * len(p)
     orden = sorted(idx, key=lambda i: p[i])
     maximo = 0.0

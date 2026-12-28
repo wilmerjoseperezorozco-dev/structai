@@ -76,7 +76,7 @@ def licencia_npm(nombre: str) -> Optional[str]:
 def recolectar() -> List[Dict[str, str]]:
     filas: List[Dict[str, str]] = []
     vistos = set()
-    fuentes = [("apps/api", RAIZ / "apps" / "api" / "requirements.txt")] + \
+    fuentes = [("apps/api", RAIZ / "apps" / "api" / n) for n in ("requirements.txt", "requirements-dev.txt")] + \
               [(f"packages/{p.parent.name}", p) for p in sorted((RAIZ / "packages").glob("*/requirements.txt"))]
     for origen, ruta in fuentes:
         for n in leer_requirements(ruta):

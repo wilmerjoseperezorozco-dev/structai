@@ -98,3 +98,20 @@ def test_destino_no_vacio_detiene(tmp_path):
     (tmp_path / "algo.txt").write_text("x", encoding="utf-8")
     r = _armar(tmp_path)
     assert r.returncode != 0 and "vacía" in r.stderr
+
+
+# ── #1345: desplegar sin índice lo deja fuera de la imagen, no lo borra del equipo ──────────────────────────────────
+def test_sin_indice_lo_omite_y_conserva_el_archivo_local(tmp_path):
+    _indice_falso(tmp_path / "indice")
+    antes = {p.name: p.read_bytes() for p in (tmp_path / "indice").iterdir()}
+    destino = tmp_path / "ctx"
+    destino.mkdir()
+    r = _armar(destino, INDICE_DIR=(tmp_path / "indice").as_posix(), SIN_INDICE_RAG="1")
+    assert r.returncode == 0, r.stderr
+    assert "omitido" in r.stdout and not (destino / "apps/api/datos_indice/indice_rag.npz").exists()
+    assert {p.name: p.read_bytes() for p in (tmp_path / "indice").iterdir()} == antes
+
+
+def test_el_despliegue_no_borra_el_indice_local():
+    texto = (RAIZ / "infra" / "aws" / "desplegar.sh").read_text(encoding="utf-8")
+    assert [l for l in texto.splitlines() if "rm " in l and "INDICE" in l] == []

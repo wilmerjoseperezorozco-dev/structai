@@ -76,10 +76,21 @@ class PeriodoDireccion(_Valor):
     T_usado_s: float = Field(description="mín(T del modelo, Cu·Ta), A.4.2.1")
 
 
+class MasaPiso(_Valor):
+    piso: str
+    peso_sismico_kn: float
+    carga_vertical_kn: float = Field(description="Muerta + viva: define Pi en P-Delta, no la masa")
+    masa_mg: float
+    inercia_rotacional_mg_m2: float = Field(description="Planta rectangular uniforme: m·(a² + b²)/12")
+
+
 class ValorModal3D(_Valor):
     periodos_s: List[float]
     masa_participante: XY = Field(description="Fracción acumulada de la masa en cada dirección (A.5.4.2: ≥ 0,90)")
     periodo_por_direccion: List[PeriodoDireccion]
+    peso_base_kn: float
+    peso_total_kn: float
+    masa_por_piso: List[MasaPiso]
 
 
 class ResultadoModal3D(ResultadoMotor):

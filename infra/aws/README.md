@@ -48,7 +48,7 @@ El script hace siete pasos y se detiene en el primero que falle:
 
 1. Verifica requisitos y que el árbol esté limpio en `origin/master`.
 2. Corre las pruebas mínimas.
-3. Actualiza el índice RAG local con una lectura de **solo lectura** a Supabase, y solo si las tablas cambiaron. Después verifica su sha256.
+3. Actualiza el índice RAG local. En una máquina nueva parte del que trae la imagen de producción (`indice_desde_ecr.py`). La base calcula una huella del contenido (`huella_indice_rag`) y solo si cambió se descargan las tablas, unos 70 MB comprimidos del cupo de transferencia. Después verifica su sha256.
 4. Construye la imagen.
 5. **La prueba en local** con sistema de archivos de solo lectura y usuario sin privilegios, igual que en Lambda.
 6. La sube a ECR y actualiza la función.

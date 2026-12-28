@@ -27,7 +27,7 @@ def _pvap(t):
 
 
 def _hw(q_m3s, l_m, d_m, c):
-    return 10.67 * l_m * q_m3s ** 1.852 / (c ** 1.852 * d_m ** 4.87)
+    return 10.67 * l_m * q_m3s ** 1.852 / (c ** 1.852 * d_m ** 4.871)
 
 
 # ── #721 ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -95,6 +95,31 @@ def test_ariete_frontera_de_vapor_a_ambos_lados():
     abajo = calcular_ariete(ArieteRequest(**AR, presion_estatica_m=dh + lim - 0.05, altitud_msnm=2600))
     assert arriba.riesgo_cavitacion is False and arriba.estado_cavitacion == "sobre_presion_de_vapor"
     assert abajo.riesgo_cavitacion is True and abajo.estado_cavitacion == "presion_llega_a_vapor"
+
+
+@pytest.mark.parametrize("altitud_ft, publicado_ft", [(0.0, -33.4), (5332.0, -27.4)])
+def test_ariete_limite_de_vapor_contra_usace(altitud_ft, publicado_ft):
+    """USACE EM 1110-2-1602 §2-15(b): agua a 60 °F, carga manométrica de cavitación al nivel del mar y en Denver.
+    Tolerancia 1 %: el manual da tres cifras y otra atmósfera estándar."""
+    r = calcular_ariete(ArieteRequest(**{**AR, "temperatura_agua_c": (60 - 32) / 1.8}, presion_estatica_m=50,
+                                      altitud_msnm=altitud_ft * 0.3048))
+    assert r.carga_vapor_manometrica_m == pytest.approx(publicado_ft * 0.3048, rel=0.01)
+
+
+def test_ariete_la_advertencia_de_velocidad_llega_a_la_respuesta():
+    # V = 0,06/(π·0,15²/4) = 3,40 m/s; antes se calculaba el aviso y se perdía
+    assert any("3.40 m/s" in a for a in calcular_ariete(ArieteRequest(**{**AR, "caudal_ls": 60}, presion_estatica_m=50)).advertencias)
+
+
+def test_ariete_presion_fisica_no_baja_del_vapor():
+    bajo = calcular_ariete(ArieteRequest(**AR, presion_estatica_m=5, altitud_msnm=0))
+    assert bajo.presion_minima_m < bajo.carga_vapor_manometrica_m
+    assert bajo.presion_minima_fisica_m == pytest.approx((_pvap(20) - _patm(0)) / (RHO * G), abs=0.006)
+    assert any("MAYOR que presion_maxima_total_m" in a for a in bajo.advertencias)
+    dh = 5 - bajo.presion_minima_m
+    alto = calcular_ariete(ArieteRequest(**AR, presion_estatica_m=dh + 20, altitud_msnm=0))
+    assert alto.presion_minima_fisica_m == alto.presion_minima_m == pytest.approx(20, abs=0.02)
+    assert calcular_ariete(ArieteRequest(**AR, presion_estatica_m=5)).presion_minima_fisica_m is None
 
 
 # ── #722 ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -185,3 +210,15 @@ def test_k_de_succion_usa_el_caudal_de_su_tramo():
     comun = calcular_bombeo(BombeoRequest(**BO, **par, tramo_succion="colector_comun"))
     # V² escala con Q²: el colector lleva 2 veces el caudal del ramal
     assert comun.perdidas_locales_succion_m == pytest.approx(4 * ramal.perdidas_locales_succion_m, rel=0.02)
+
+
+def test_tdh_no_positiva_no_da_potencia_negativa_723():
+    with pytest.raises(ValueError, match="gravedad"):
+        calcular_bombeo(BombeoRequest(**{**BO, "altura_geometrica_m": -500.0}))
+
+
+def test_bombeo_altitud_fuera_del_modelo_se_rechaza():
+    """FZ1: con 1.500.000 msnm (metros escritos en mm) la presión atmosférica salía compleja y la API daba 500."""
+    BombeoRequest(**{**BO, "altitud_msnm": 6000})
+    with pytest.raises(ValidationError):
+        BombeoRequest(**{**BO, "altitud_msnm": 1_500_000})

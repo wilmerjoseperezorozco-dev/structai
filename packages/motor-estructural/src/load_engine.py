@@ -146,6 +146,17 @@ def _sa(T: float, esp: dict, xi_pct: float = 5.0, metodo_amortiguamiento: str = 
     return factor * esp["SD1"] * esp["TL"] / T**2
 
 
+METODOS_AMORTIGUAMIENTO = ("eurocodigo", "asce_fema")
+
+
+def _validar_amortiguamiento(xi_pct: float, metodo: str) -> None:
+    """#794: ξ = −5 dividía por cero y un método mal escrito aplicaba el del Eurocódigo sin decirlo."""
+    if isinstance(xi_pct, bool) or not isinstance(xi_pct, (int, float)) or not 0 < xi_pct <= 100:
+        raise ValueError(f"xi_pct = {xi_pct!r}: el amortiguamiento debe estar en (0, 100] % del crítico")
+    if metodo not in METODOS_AMORTIGUAMIENTO:
+        raise ValueError(f"metodo_amortiguamiento {metodo!r} no reconocido: use {' o '.join(METODOS_AMORTIGUAMIENTO)}")
+
+
 def _periodo(p: dict, h_mm: float) -> float:
     return p["Ct"] * ((h_mm / 1000.0) ** p["alpha"])
 
@@ -199,6 +210,7 @@ def calcular_demanda_cortante_nudo(
     Ver docstring de _sa().
     """
     _validar_cargas(cargas)
+    _validar_amortiguamiento(xi_pct, metodo_amortiguamiento)
     At    = cargas["tributaria_viga"]
     CM    = (cargas["peso_propio_losa"] + cargas["carga_muerta_adicional"]) * At * 1000
     CV    = cargas["carga_viva_piso"] * At * 1000

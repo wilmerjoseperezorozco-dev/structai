@@ -240,6 +240,10 @@ class LimitesAtterberg:
 
 # ─── PROCTOR ──────────────────────────────────────────────────────────────────
 
+_ADV_SIN_MAXIMO = ("Los puntos no encierran un máximo: la densidad máxima real puede ser mayor que la observada. Ensaye más humedades "
+                   "a ambos lados del óptimo.")
+
+
 @dataclass
 class EnsayoProctor:
     """
@@ -279,14 +283,26 @@ class EnsayoProctor:
                 return {
                     "wopt_%": round(ws[idx_max], 1),
                     "rdmax_gcm3": round(rds[idx_max], 3),
-                    "metodo": "Valor observado (sin máximo cuadrático)"
+                    "metodo": "Valor observado (sin máximo cuadrático)",
+                    "maximo_definido": False,
+                    "advertencia": _ADV_SIN_MAXIMO,
                 }
             wopt = -b / (2 * a)
+            if not min(ws) <= wopt <= max(ws):          # #789: el vértice extrapolado no es un óptimo ensayado
+                idx_max = rds.index(max(rds))
+                return {
+                    "wopt_%": round(ws[idx_max], 1),
+                    "rdmax_gcm3": round(rds[idx_max], 3),
+                    "metodo": "Valor observado (el máximo cuadrático cae fuera de las humedades ensayadas)",
+                    "maximo_definido": False,
+                    "advertencia": _ADV_SIN_MAXIMO,
+                }
             rdmax = a * wopt**2 + b * wopt + c
             return {
                 "wopt_%": round(wopt, 1),
                 "rdmax_gcm3": round(rdmax, 3),
-                "metodo": "Ajuste cuadrático"
+                "metodo": "Ajuste cuadrático",
+                "maximo_definido": True,
             }
         except ImportError:
             idx_max = rds.index(max(rds))
@@ -296,19 +312,26 @@ class EnsayoProctor:
                 "metodo": "Valor observado (numpy no disponible)"
             }
 
-    def verificar_compactacion(self, densidad_campo_gcm3: float, porcentaje_minimo: float = 95.0) -> dict:
+    def verificar_compactacion(self, densidad_campo_gcm3: float, porcentaje_minimo: Optional[float] = None) -> dict:
         opt = self.optimo
         if "error" in opt:
             return opt
         rdmax = opt["rdmax_gcm3"]
         pct = round(densidad_campo_gcm3 / rdmax * 100, 1)
+        if porcentaje_minimo is None:      # el porcentaje lo fija la especificación del proyecto, no el motor (#1460)
+            return {"densidad_campo_gcm3": densidad_campo_gcm3, "densidad_max_gcm3": rdmax, "compactacion_pct": pct,
+                    "minimo_requerido_pct": None, "cumple": None,
+                    "veredicto": "SIN EVALUAR — falta el porcentaje que exige la especificación del proyecto"}
         return {
             "densidad_campo_gcm3": densidad_campo_gcm3,
             "densidad_max_gcm3": rdmax,
             "compactacion_pct": pct,
             "minimo_requerido_pct": porcentaje_minimo,
-            "cumple": pct >= porcentaje_minimo,
-            "veredicto": "CONFORME" if pct >= porcentaje_minimo else f"NO CONFORME — Falta {round(porcentaje_minimo - pct, 1)}% de compactación",
+            # Sin máximo definido la densidad máxima real es mayor o igual que la observada: no llegar ya es NO CONFORME, pero
+            # llegar no demuestra conformidad (#789).
+            "cumple": (pct >= porcentaje_minimo) if opt.get("maximo_definido", True) or pct < porcentaje_minimo else None,
+            "veredicto": ("SIN EVALUAR — el ensayo no define la densidad máxima" if not opt.get("maximo_definido", True)
+                          and pct >= porcentaje_minimo else "CONFORME") if pct >= porcentaje_minimo else f"NO CONFORME — Falta {round(porcentaje_minimo - pct, 1)}% de compactación",
         }
 
     def resumen(self) -> dict:
@@ -390,25 +413,6 @@ class EnsayoCBR:
         if cbr < 20:  return "S3 — SUBRASANTE BUENA"
         if cbr < 30:  return "S4 — SUBRASANTE MUY BUENA"
         return "S5 — SUBRASANTE EXCELENTE"
-
-    def espesor_pavimento_cm(self, esal_millones: float) -> dict:
-        """
-        Estimación simplificada de espesores por método AASHTO 93.
-        Solo referencial — diseño final requiere análisis completo.
-        """
-        cbr = self.cbr_diseno
-        mr_mpa = round(10.33 * (cbr ** 0.65), 1)   # Correlación Mr = 10.33*CBR^0.65 (AASHTO)
-
-        # Número estructural simplificado
-        sn_requerido = 0.38 * (esal_millones ** 0.2) * (1 / (cbr ** 0.2))
-
-        return {
-            "cbr_diseno_pct": cbr,
-            "Mr_MPa": mr_mpa,
-            "SN_estimado": round(sn_requerido, 2),
-            "espesor_base_cm_ref": round(sn_requerido * 10, 0),
-            "nota": "Diseño referencial — verificar con método AASHTO 93 completo (INVIAS Manual de Diseño Geométrico)",
-        }
 
     def resumen(self) -> dict:
         return {
@@ -574,4 +578,3 @@ if __name__ == "__main__":
         humedad_pct=11.5,
     )
     print(json.dumps(cbr.resumen(), ensure_ascii=False, indent=2))
-    print("Pavimento:", json.dumps(cbr.espesor_pavimento_cm(esal_millones=5.0), ensure_ascii=False, indent=2))

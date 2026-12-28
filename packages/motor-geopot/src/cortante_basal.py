@@ -175,11 +175,14 @@ class CortanteBasal:
 
 
 def cortante_basal(*, aa: float, av: float, perfil: str, capacidad: str, pesos_nivel_kn: tuple[float, ...],
-                   alturas_nivel_m: tuple[float, ...], grupo_uso: str, phi_a: float = 1.0, phi_p: float = 1.0,
+                   alturas_nivel_m: tuple[float, ...], grupo_uso: str, peso_base_kn: float, phi_a: float = 1.0, phi_p: float = 1.0,
                    phi_r: float = 1.0, sistema: str = "porticos_concreto") -> CortanteBasal:
     """Vs, fuerzas por nivel y E de diseño. T = Ta (A.4.2.2); `alturas_nivel_m[-1]` es hn.
 
     pesos_nivel_kn: peso sísmico de cada nivel (kN) = masa·g, de abajo hacia arriba.
+    peso_base_kn: peso de la estructura que no pertenece a ningún nivel (la mitad inferior de las columnas y muros del primer
+    piso). A.4.3 define M como la masa total de la estructura, así que entra en Vs; A.4.3-2/-3 reparte Vs entre los niveles
+    por su propia masa. Es obligatorio: 0 solo si los pesos por nivel ya suman toda la estructura (#1352).
     """
     if grupo_uso not in COEF_IMPORTANCIA:
         raise ValueError(f"grupo de uso '{grupo_uso}' no válido: {tuple(COEF_IMPORTANCIA)}")
@@ -199,7 +202,8 @@ def cortante_basal(*, aa: float, av: float, perfil: str, capacidad: str, pesos_n
     tc, tl = periodos_espectro(aa, av, fa, fv)
     sa = sa_espectro(T, aa, av, fa, fv, I)
     r = r_reducido(capacidad, phi_a=phi_a, phi_p=phi_p, phi_r=phi_r)
-    w = float(sum(pesos_nivel_kn))
+    exigir_magnitud(peso_base_kn, "peso_base_kn", minimo=0.0, minimo_incluido=True)
+    w = float(sum(pesos_nivel_kn)) + peso_base_kn
     vs = sa * w                                   # Vs = Sa·g·M = Sa·W
     fx = distribuir_fuerzas(vs, pesos_nivel_kn, alturas_nivel_m, T)
     return CortanteBasal(aa, av, perfil.upper(), grupo_uso, capacidad, fa, fv, I, T, cu(av, fv) * T, tc, tl, sa,

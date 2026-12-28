@@ -34,7 +34,7 @@ from . import hidraulica as h  # noqa: E402
 from .tablas_j import VERIFICAR  # noqa: E402
 
 Punto = Tuple[float, float, float]
-_ECU_HW = "h_f = 10,67·L·Q^1,852/(C^1,852·d^4,8704) (Hazen-Williams, SI); ΔP = γ·Δz; Q = K·√P"
+_ECU_HW = "h_f = 10,67·L·Q^1,852/(C^1,852·d^4,871) (Hazen-Williams, SI); ΔP = γ·Δz; Q = K·√P"
 _REF = ("Física de tuberías (Hazen-Williams) con parámetros del proyecto; la demanda viene de la fuente declarada "
         "(NSR-10 J/K o parámetros NFPA como números). No es una verificación de cumplimiento normativo (#336).")
 
@@ -75,12 +75,14 @@ class SolicitudHidraulica(BaseModel):
     q_min_lpm: float = Field(..., ge=0, le=2000, allow_inf_nan=False, description="Densidad × área de cobertura; 0 si no aplica")
     q_mangueras_lpm: float = Field(..., ge=0, le=10000, allow_inf_nan=False)
     fuente_demanda: str = Field(..., min_length=3, description="Norma, edición y numeral de K, P_min y q_min")
-    longitudes_equivalentes: List[AccesorioIn] = Field(default_factory=list)
+    longitudes_equivalentes: List[AccesorioIn] = Field(default_factory=list, max_length=200)
     v_max_m_s: Optional[float] = Field(None, gt=0, le=15, allow_inf_nan=False,
                                        description="Velocidad máxima declarada; si se da, se verifica")
 
     @model_validator(mode="after")
-    def _accesorios_unicos(self):
+    def _entradas_unicas(self):
+        if len(self.operan) != len(set(self.operan)):
+            raise ValueError("La lista operan contiene puntos de rociador duplicados.")
         claves = [(x.tipo, x.dn) for x in self.longitudes_equivalentes]
         if len(claves) != len(set(claves)):
             raise ValueError("Longitud equivalente repetida para el mismo (tipo, dn).")
@@ -142,7 +144,7 @@ class _Salida(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
 
-_LAXO = ConfigDict(strict=False, extra="forbid")
+_LAXO = ConfigDict(allow_inf_nan=False, strict=False, extra="forbid")
 
 
 class TuberiaApi(TuberiaIn):
@@ -162,7 +164,7 @@ class SolicitudHidraulicaApi(SolicitudHidraulica):
     """La misma solicitud por JSON: sin modo estricto (los puntos llegan como listas) y sin campos extra."""
     model_config = _LAXO
     tramos: List[TramoApi] = Field(..., min_length=1, max_length=2000)
-    longitudes_equivalentes: List[AccesorioApi] = Field(default_factory=list)
+    longitudes_equivalentes: List[AccesorioApi] = Field(default_factory=list, max_length=200)
 
 
 class AlcanceHidraulica(_Salida):

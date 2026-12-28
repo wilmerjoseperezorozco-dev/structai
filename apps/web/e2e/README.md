@@ -7,7 +7,7 @@ falta secretos:
   `fixtures.ts`; cualquier otro host se aborta y queda registrado en `backend.bloqueadas`.
 - La sesión es una cookie falsa de `@supabase/ssr` apuntando a un host inexistente (`getSession()` no hace red).
 - Los textos fijos de los fixtures (aviso de responsabilidad, etiquetas de dominio, aviso de vigencia de Supía) se
-  copian de `packages/construdata/rag_multi_norma.py`: si cambian allá, actualízalos acá.
+  copian de `packages/structai/rag_multi_norma.py`: si cambian allá, actualízalos acá.
 
 ```bash
 npm run test:e2e                         # escritorio + celular (Pixel 7)

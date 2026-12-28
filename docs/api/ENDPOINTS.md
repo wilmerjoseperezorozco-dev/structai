@@ -3,19 +3,19 @@
 > Archivo **generado** por `scripts/inventario/contrato_api.py` desde `main.app.openapi()`. No lo edites a mano:
 > cambia el router y regenera. El CI falla si este archivo y el código no coinciden.
 
-API: **Construdata API v1.16.0**. El contrato completo, legible por máquina, está en
+API: **StructAI API v1.17.0**. El contrato completo, legible por máquina, está en
 [`openapi.json`](openapi.json). Cada ruta existe además con el prefijo `/v1` (mismo comportamiento).
 
 ## Resumen
 
 | Indicador | Valor |
 |---|---:|
-| Endpoints (sin contar la copia en `/v1`) | 174 |
-| Con esquema de salida declarado | 141 |
+| Endpoints (sin contar la copia en `/v1`) | 244 |
+| Con esquema de salida declarado | 211 |
 | Sin esquema de salida (devuelven un `dict` libre) | 33 |
 | Máximo permitido sin esquema (trinquete, solo baja) | 33 |
-| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 9 |
-| Máximo permitido con valor libre (trinquete, solo baja) | 9 |
+| Con esquema, pero con `ResultadoMotor.valor` libre (`Any`) | 7 |
+| Máximo permitido con valor libre (trinquete, solo baja) | 7 |
 
 Un endpoint sin esquema de salida obliga a leer el código para saber qué devuelve, y un cambio en el motor puede
 romper la web sin que ninguna prueba avise. Tiparlos es la meta de F1 (#356). La meta final es que ninguno
@@ -25,27 +25,32 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Grupo | Endpoints | Con salida tipada |
 |---|---:|---:|
-| APU | 5 | 3 |
+| APU | 7 | 5 |
 | Acero formado en frío | 9 | 9 |
 | Admin | 2 | 0 |
-| Análisis estructural | 5 | 4 |
+| Análisis estructural | 10 | 9 |
 | AquAI | 19 | 19 |
 | Cargas | 3 | 3 |
-| Concreto y excavación | 15 | 12 |
+| Concreto y excavación | 24 | 21 |
 | Debug | 1 | 0 |
 | Deformación | 1 | 1 |
 | Detección | 1 | 1 |
-| Diseño integral | 6 | 3 |
+| Dinámica | 7 | 7 |
+| Diseño integral | 7 | 4 |
 | Edificaciones existentes | 1 | 1 |
 | Escombros | 2 | 2 |
-| Estática | 6 | 6 |
+| Estática | 7 | 7 |
 | Exploración geotécnica | 2 | 2 |
-| GeoPot | 19 | 16 |
+| Fluidos | 19 | 19 |
+| GeoPot | 20 | 17 |
+| Geometría | 4 | 4 |
 | Geotecnia | 8 | 8 |
-| Gerencia | 11 | 11 |
+| Gerencia | 17 | 17 |
 | Licuación | 2 | 0 |
+| Modelos numéricos | 2 | 2 |
 | Normativa | 3 | 2 |
 | Noticias | 1 | 0 |
+| Pagos | 2 | 2 |
 | Pilotes | 3 | 0 |
 | Priorización de vivienda | 2 | 2 |
 | Protección contra incendios | 1 | 1 |
@@ -53,8 +58,10 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Redes hidráulicas | 4 | 0 |
 | Resistencia de materiales | 9 | 9 |
 | Sistema | 2 | 0 |
+| Suelos | 10 | 10 |
 | TopoVía | 4 | 4 |
 | Viento | 2 | 2 |
+| Voz | 1 | 1 |
 | Vulnerabilidad Vivienda | 3 | 0 |
 | Vías | 20 | 20 |
 
@@ -62,10 +69,12 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
-| POST | `/apu/calculate` | — | APUDesglose · valor libre | Apu Calculate |
+| POST | `/apu/calculate` | — | APUDesglose | Apu Calculate |
 | POST | `/apu/calculate-batch` | — | — | Apu Calculate Batch |
-| POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose · valor libre | Apu Calculate Dinamico |
+| POST | `/apu/calculate-dinamico` | APUCantidadesRequest | APUDesglose | Apu Calculate Dinamico |
 | GET | `/apu/list` | — | APUItem[] | Apu List |
+| POST | `/apu/losa-aligerada` | APULosaAligeradaRequest | APULosaAligerada | Apu Losa Aligerada |
+| POST | `/apu/parejas-criticas` | SolicitudParejasCriticas | ResultadoParejasCriticas | Geometría frente a cobro: formaleta, excavación, acero, concreto, mano de obra y materiales compuestos |
 | GET | `/apu/plantilla` | — | — | Apu Plantilla |
 
 ## Acero formado en frío
@@ -93,11 +102,16 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/analisis/cargas-tributarias` | SolicitudTributariasApi | ResultadoTributarias | Cargas de piso (declaradas o del avalúo de motor-cargas) trasladadas a las vigas del pórtico por áreas aferentes, con traza y combinaciones gravitacionales verificadas por equilibrio |
+| POST | `/analisis/cross` | SolicitudCross | ResultadoCross | Distribución de momentos de Cross y pendiente-deflexión en pórticos sin ladeo, verificados contra la rigidez directa |
 | POST | `/analisis/edificio-3d/espectral` | SolicitudEspectral3D | RespuestaEspectral3D | Edificio 3D por análisis dinámico elástico espectral (A.5.4): modos, ajuste A.5.4.5 y derivas |
 | POST | `/analisis/edificio-3d/fhe` | SolicitudEdificio3D | ResultadoFHE3D | Edificio 3D por fuerza horizontal equivalente: torsión accidental, irregularidad torsional y derivas |
+| POST | `/analisis/lineas-influencia` | SolicitudInfluencia | ResultadoInfluencia | Líneas de influencia de reacciones, cortante y momento en vigas continuas, con carga móvil declarada; verificadas por Müller-Breslau o equilibrio |
+| POST | `/analisis/metodo-fuerzas` | SolicitudMetodoFuerzas | ResultadoMetodoFuerzas | Método de las fuerzas (flexibilidad) con las redundantes declaradas, verificado contra la rigidez directa |
 | POST | `/analisis/portico` | SolicitudPortico | ResultadoPortico | Pórtico plano por rigidez directa, con verificación de equilibrio global (ΣF = 0, ΣM = 0) |
 | POST | `/analisis/r-piso` | SolicitudRPiso | VerificacionRPiso | Indicador R_piso: ¿el diafragma rígido equivocará en 5 % o más? (CANDIDATA, tamizaje) |
 | GET | `/analisis/salud` | — | — | Salud |
+| POST | `/analisis/trabajo-virtual` | SolicitudTrabajoVirtual | ResultadoTrabajoVirtual | Desplazamiento o giro de un nudo por trabajo virtual (carga unitaria), con temperatura y errores de fabricación; verificado contra la rigidez directa y Castigliano |
 
 ## AquAI
 
@@ -114,7 +128,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | GET | `/aquai/hidrologia/estaciones-ideam` | — | EstacionesIdeamResponse | Estaciones IDEAM cercanas al proyecto (dato real de referencia) |
 | GET | `/aquai/hidrologia/precipitacion-ideam` | — | PrecipitacionIdeamResponse | Observaciones recientes de precipitación IDEAM (dato real, sin validar) |
 | POST | `/aquai/poblacion` | PoblacionRequest | PoblacionResponse | Proyección de población de diseño |
-| POST | `/aquai/reporte/memoria` | — | archivo application/pdf | Generar memoria de cálculo en PDF |
+| POST | `/aquai/reporte/memoria` | SolicitudMemoria | archivo application/pdf | Generar memoria de cálculo en PDF |
 | GET | `/aquai/salud` | — | SaludAquAI | Salud |
 | POST | `/aquai/saneamiento/lagunas` | SolicitudLagunas | ResultadoLagunas | Sistema lagunar en serie: anaerobia, facultativa y maduración óptimas (Res. 0330) |
 | POST | `/aquai/saneamiento/ptap` | PTAPRequest | ResultadoPTAP | Dimensionar PTAP (contrato ResultadoMotor; detalle en `valor`) |
@@ -138,10 +152,19 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/concreto/columna` | SolicitudColumnaConcreto | ResultadoColumnaConcreto | Diseño de una columna a flexo-compresión uniaxial (NSR-10 C.10, C.21) |
 | POST | `/concreto/columna-biaxial` | SolicitudColumnaBiaxial | ResultadoColumnaBiaxial | Columna rectangular a flexo-compresión biaxial por compatibilidad de deformaciones (NSR-10 C.10.2, C.10.3) |
 | POST | `/concreto/despiece` | SolicitudDespiece | ResultadoDespiece | Despiece del acero del proyecto: traslapos C.12.15 y compra de mínima longitud (ILP) por diámetro |
+| POST | `/concreto/embebidos` | SolicitudEmbebidos | ResultadoEmbebidos | ¿Cabe la tubería en la losa, viga, muro o columna? Hidráulica, sanitaria y eléctrica (NSR-10 C.6.3 y C.8.13.7) |
 | POST | `/concreto/excavacion-vecinos` | SolicitudVecinos | ResultadoVecinos | Asentamiento del vecino de una excavación: envolvente empírica, tamizado y distorsión (NSR-10 H.5.1.3.2) |
 | POST | `/concreto/figuras-acero` | SolicitudFiguras | ResultadoFiguras | Longitudes normativas de una barra (ld, traslapos, ldh, ganchos, doblado) y verificación del detalle |
+| POST | `/concreto/losa-abertura` | SolicitudAberturaRapida | ResultadoAberturaRapida | ¿Se puede abrir este hueco en la losa sin un análisis especial? Regla rápida (NSR-10 C.13.4.2) |
+| POST | `/concreto/losa-clasificacion` | SolicitudClasificacionLosa | ResultadoClasificacionLosa | ¿La losa trabaja en una o en dos direcciones? Regla que manda, áreas aferentes y con qué cálculo seguir (NSR-10 C.13.1.6) |
+| POST | `/concreto/losa-colaborante` | SolicitudLosaColaborante | ResultadoLosaColaborante | Losa con lámina colaborante (metaldeck): vaciado, sección compuesta, pernos y flecha (NSR-10 F.4.7) |
 | POST | `/concreto/losa-dos-direcciones` | SolicitudLosaDosDirecciones | ResultadoLosaDosDirecciones | Placa plana maciza en dos direcciones: diseño directo por franjas y punzonamiento (NSR-10 C.13.6, C.11.11) |
+| POST | `/concreto/losa-flecha` | SolicitudFlechaLosa | ResultadoFlechaLosa | Flecha inmediata y a largo plazo de una losa en una dirección, maciza o nervada (NSR-10 C.9.5.2) |
+| POST | `/concreto/losa-nervada` | SolicitudLosaNervada | ResultadoLosaNervada | Losa aligerada en una dirección: geometría C.8.13, nervio, loseta, cortante y riostras |
+| POST | `/concreto/losa-placa` | SolicitudLosaPlaca | ResultadoLosaPlaca | Losa maciza con aberturas, sobre vigas, muros o columnas, por elementos finitos (NSR-10 C.13.4.1 y C.11.11.6) |
+| POST | `/concreto/losa-sobre-vigas` | SolicitudLosaSobreVigas | ResultadoLosaSobreVigas | Losa maciza o reticular (waffle) en dos direcciones sobre vigas rígidas o muros (NSR-10 C.13.9) |
 | POST | `/concreto/losa-una-direccion` | SolicitudLosaUnaDireccion | ResultadoLosaUnaDireccion | Losa maciza en una dirección: espesor, momentos por coeficientes, refuerzo y cortante (NSR-10 C.9.5, C.13.5.5.3) |
+| POST | `/concreto/muro-contencion` | SolicitudMuro | ResultadoMuro | Muro de contención en voladizo: dimensiones, estabilidad, sismo y refuerzo (NSR-10 H.6 y Título C) |
 | POST | `/concreto/pantalla-multinivel` | SolicitudPantallaMultinivel | ResultadoPantallaMultinivel | Pantalla con varios apoyos: envolvente aparente, cargas en puntales o anclajes, etapas y anclaje (NSR-10 H.5.1.2) |
 | POST | `/concreto/pedestal` | SolicitudPedestal | ResultadoPedestal | Pedestal cuadrado bajo columna: refuerzo mínimo que cumple compresión, aplastamiento, esbeltez y cortante por fricción |
 | GET | `/concreto/salud` | — | — | Salud |
@@ -169,6 +192,18 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 |---|---|---|---|---|
 | POST | `/detect` | — | DetectResponse | Detect Structural |
 
+## Dinámica
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/dinamica/armonica` | SolicitudArmonica | ResultadoArmonica | Respuesta estacionaria a carga armónica o desbalance rotatorio: Rd, fase y transmisibilidad |
+| POST | `/dinamica/carga-general` | SolicitudCargaGeneral | ResultadoCargaGeneral | Respuesta a impulso, escalón, rampa, pulso rectangular o carga tabulada (Duhamel exacta) |
+| POST | `/dinamica/edificio-cortante` | SolicitudEdificioCortante | ResultadoEdificioCortante | Edificio de cortante de varios GDL: modos, masas efectivas, respuesta espectral NSR-10 (SRSS y CQC) y superposición modal en el tiempo |
+| POST | `/dinamica/elastoplastico` | SolicitudElastoplastico | ResultadoElastoplastico | 1 GDL elastoplástico bilineal ante un acelerograma: ductilidad demandada, R–μ–T y balance de energía |
+| POST | `/dinamica/espectro` | SolicitudEspectro | ResultadoEspectro | Espectro de respuesta (Sd, PSv, PSa) desde un acelerograma declarado, comparado con NSR-10 A.2.6 |
+| POST | `/dinamica/integracion` | SolicitudIntegracion | ResultadoIntegracion | Integración paso a paso de 1 GDL: Newmark (aceleración promedio o lineal) o diferencia central, con criterio de estabilidad |
+| POST | `/dinamica/vibracion-libre` | SolicitudVibracionLibre | ResultadoVibracionLibre | Vibración libre de 1 GDL (sin, sub, crítico y sobreamortiguado), decremento logarítmico |
+
 ## Diseño integral
 
 | Método | Ruta | Entrada | Salida | Resumen |
@@ -178,6 +213,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/orquestador/portico-integral` | SolicitudDisenoIntegral | — | Diseño integral de pórtico: mínimo costo sobre una rejilla acotada |
 | POST | `/orquestador/portico-pareto` | SolicitudParetoPortico | — | Optimizador de pórtico: frontera de Pareto exacta (costo, acero, concreto, CO₂e, deriva, D/C) |
 | POST | `/orquestador/portico-por-pisos` | SolicitudPorPisos | ResultadoPorPisos | Pórtico con secciones por piso (MILP + verificación exacta): solución factible acotada, no óptimo global |
+| POST | `/orquestador/portico-punta-a-punta` | SolicitudPuntaAPunta | ResultadoPuntaAPunta | Pórtico de punta a punta: diseño por pisos, equilibrio del pórtico final, cartilla de hierros y despiece |
 | GET | `/orquestador/salud` | — | — | Salud |
 
 ## Edificaciones existentes
@@ -198,10 +234,11 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | POST | `/estatica/armadura` | SolicitudArmadura | ResultadoArmadura | Fuerzas en las barras y reacciones de una armadura plana por el método de los nudos |
+| POST | `/estatica/armadura-espacial` | SolicitudArmadura3D | ResultadoArmadura3D | Armadura espacial por el método de los nudos: determinación 3j, reacciones, fuerzas y barras nulas |
 | POST | `/estatica/cable` | CableConcentradas \| CableParabolico \| CableCatenaria | ResultadoCable | Cables con cargas concentradas, carga uniforme horizontal (parábola) o peso propio (catenaria): tensión horizontal, tensiones máximas, geometría y longitud |
 | POST | `/estatica/cuerpo-3d` | SolicitudCuerpo3D | ResultadoCuerpo3D | Reacciones y determinación de un cuerpo rígido en el espacio (6 ecuaciones de equilibrio) |
 | POST | `/estatica/cuerpos-rigidos` | SolicitudCuerpos | ResultadoCuerpos | Reacciones, determinación (isostática, hiperestática, inestable) y diagramas N/V/M de cuerpos rígidos planos unidos por rótulas |
-| POST | `/estatica/friccion` | FriccionBloque \| FriccionBanda | ResultadoFriccion | Fricción seca: bloque que desliza o vuelca sobre un plano, y banda sobre tambor |
+| POST | `/estatica/friccion` | FriccionBloque \| FriccionBanda \| FriccionCuna | ResultadoFriccion | Fricción seca: bloque que desliza o vuelca sobre un plano, y banda sobre tambor |
 | POST | `/estatica/seccion` | SolicitudSeccion | ResultadoSeccion | Centroide, inercias centroidales, ejes principales, radios de giro y módulos de una sección compuesta |
 
 ## Exploración geotécnica
@@ -210,6 +247,30 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 |---|---|---|---|---|
 | POST | `/exploracion/pre-diseno` | SolicitudExploracion | Dict[str, ResultadoMotor] · valor libre | Pre-diseño del estudio geotécnico: categoría, sondeos y profundidad (NSR-10 H.3) |
 | GET | `/exploracion/salud` | — | SaludMotor | Salud |
+
+## Fluidos
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/fluidos/aceleracion` | SolicitudAceleracion | ResultadoAceleracionMotor | Superficie libre y presión en un tanque con aceleración lineal o rotación, conservando el volumen |
+| POST | `/fluidos/agua` | SolicitudAgua | ResultadoAguaMotor | Densidad, viscosidad, tensión superficial y presión de vapor del agua por temperatura (IAPWS) |
+| POST | `/fluidos/buckingham` | SolicitudBuckingham | ResultadoBuckinghamMotor | Grupos adimensionales por el teorema π, verificados con un cambio de unidades |
+| POST | `/fluidos/chorro` | SolicitudChorro | ResultadoChorroMotor | Fuerza y potencia de un chorro libre sobre una placa o un álabe, fijos o móviles, verificadas por energía |
+| POST | `/fluidos/codo` | SolicitudCodo | ResultadoCodoMotor | Fuerza de anclaje de un codo o reducción por cantidad de movimiento 2D, verificada en ejes girados |
+| POST | `/fluidos/compuerta` | FuerzaHidrostatica | ResultadoCompuertaMotor | Fuerza hidrostática y centro de presión sobre una compuerta rectangular vertical |
+| POST | `/fluidos/compuerta-fondo` | SolicitudCompuertaFondo | ResultadoCompuertaFondoMotor | Caudal y fuerza en una compuerta de fondo con descarga libre, con chequeo de ahogamiento |
+| POST | `/fluidos/energia` | SolicitudEnergia | ResultadoEnergiaMotor | Presión aguas abajo por la ecuación de energía con pérdida declarada y continuidad |
+| POST | `/fluidos/flotacion` | SolicitudFlotacion | ResultadoFlotacionMotor | Calado, metacentro y estabilidad inicial de un cajón flotante, verificados con el brazo adrizante exacto |
+| POST | `/fluidos/manometro` | SolicitudManometro | ResultadoManometroMotor | Presión al final de un manómetro de varios fluidos, verificada por el recorrido inverso |
+| POST | `/fluidos/medidor-presion` | SolicitudMedidorPresion | ResultadoMedidorPresionMotor | Caudal de un Venturi, boquilla o placa de orificio con el coeficiente declarado, verificado por energía |
+| POST | `/fluidos/momento` | SolicitudMomento | ResultadoMomentoMotor | Fuerza de la pared sobre el fluido por cantidad de movimiento 1D |
+| POST | `/fluidos/orificio` | SolicitudOrificio | ResultadoOrificioMotor | Caudal por un orificio de pared libre o sumergido, comparado con la integral de la velocidad |
+| POST | `/fluidos/plano-inclinado` | SolicitudPlanoInclinado | ResultadoPlanoInclinadoMotor | Fuerza y centro de presión sobre una placa inclinada (rectángulo, círculo o triángulo), verificados por integración |
+| POST | `/fluidos/presion` | EstadoHidrostatico | ResultadoPresionMotor | Presión absoluta y manométrica a una profundidad en un líquido en reposo |
+| POST | `/fluidos/similitud` | SolicitudSimilitud | ResultadoSimilitudMotor | Escalas modelo–prototipo por Froude o Reynolds, con los dos números en ambos |
+| POST | `/fluidos/superficie-curva` | SolicitudSuperficieCurva | ResultadoSuperficieCurvaMotor | Fuerza sobre una compuerta de arco circular, con proyecciones verificadas por integración de la presión |
+| POST | `/fluidos/tuberia` | SolicitudTuberia | ResultadoTuberiaMotor | Pérdida, caudal o diámetro de una tubería por Darcy-Weisbach (laminar o Colebrook) con pérdidas menores, comparado con Hazen-Williams |
+| POST | `/fluidos/vertedero` | SolicitudVertedero | ResultadoVertederoMotor | Caudal de un vertedero rectangular, triangular o Cipolletti, verificado por integración |
 
 ## GeoPot
 
@@ -223,7 +284,7 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/geopot/laboratorio/mezcla` | MezclaACIRequest | MezclaACIResponse | Diseño de mezcla de concreto (ACI 211.1, referencial) |
 | POST | `/geopot/laboratorio/suelos/aashto` | AASHTORequest | AASHTOResponse | Clasificación AASHTO M145 |
 | POST | `/geopot/laboratorio/suelos/cbr` | CBRRequest | CBRResponse | CBR de laboratorio (INV E-148) + espesor referencial de pavimento |
-| POST | `/geopot/laboratorio/suelos/consolidacion` | SolicitudConsolidacion | ResultadoConsolidacion | Consolidación unidimensional: Cc, Cr, σ'p (Casagrande y Pacheco Silva), OCR y Cv (Taylor y Casagrande) (INV E-151) |
+| POST | `/geopot/laboratorio/suelos/consolidacion` | motor_geopot__consolidacion__SolicitudConsolidacion | motor_geopot__schemas_salida__ResultadoConsolidacion | Consolidación unidimensional: Cc, Cr, σ'p (Casagrande y Pacheco Silva), OCR y Cv (Taylor y Casagrande) (INV E-151) |
 | POST | `/geopot/laboratorio/suelos/corte-directo` | SolicitudCorteDirecto | ResultadoCorteDirecto | Corte directo: envolvente de Mohr-Coulomb, c y φ de pico y residual (INV E-154) |
 | POST | `/geopot/laboratorio/suelos/granulometria` | GranulometriaRequest | GranulometriaResponse | Granulometría por tamizado (INV E-123 / NTC 77) |
 | POST | `/geopot/laboratorio/suelos/proctor` | ProctorRequest | ProctorResponse | Compactación Proctor (INV E-141/142) |
@@ -232,8 +293,18 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | GET | `/geopot/salud` | — | SaludGeoPot | Salud |
 | POST | `/geopot/sismica` | ZonaSismicaRequest | SismicaMunicipio \| SismicaDepartamento · valor libre | Zona sísmica NSR-10 por municipio (Apéndice A-4) |
 | GET | `/geopot/sismica/resumen` | — | ResumenZonasResponse | Resumen nacional de zonas sísmicas |
+| POST | `/geopot/tierras/estados-volumetricos` | SolicitudEstadosVolumetricos | ResultadoEstadosVolumetricos | Volumen en banco, suelto y compactado por masa seca, sin factores típicos (#1460) |
 | GET | `/sitio` | — | — | Sitio Por Municipio |
 | POST | `/sitio` | SitioRequest | — | Sitio Por Coordenada |
+
+## Geometría
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/geometria/angulo` | SolicitudAngulo | ResultadoAngulo | Convierte un ángulo entre grados decimales, grados-minutos-segundos, radianes, gon, azimut y rumbo |
+| POST | `/geometria/componentes` | SolicitudComponentes | ResultadoComponentes | Componentes horizontal, vertical, normal y paralela de una fuerza o longitud sobre un plano inclinado |
+| POST | `/geometria/semejanza` | SolicitudSemejanza | ResultadoSemejanza | Lados de un triángulo semejante a otro conocido, con la razón de lados y de áreas |
+| POST | `/geometria/triangulo` | SolicitudTriangulo | ResultadoTriangulo | Resuelve un triángulo (LLL, LAL, ALA, AAL o LLA con 0, 1 o 2 soluciones) por dos métodos, con intervalo de medida |
 
 ## Geotecnia
 
@@ -252,6 +323,10 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
+| POST | `/gerencia/economia/alternativas` | SolicitudAlternativas | ResultadoAlternativasMotor | VPN, CAUE, TIR, TIR modificada, beneficio/costo y recuperación, con vidas distintas |
+| POST | `/gerencia/economia/depreciacion` | SolicitudDepreciacion | ResultadoDepreciacionMotor | Depreciación en línea recta, saldo decreciente o unidades de producción |
+| POST | `/gerencia/economia/sensibilidad` | SolicitudSensibilidad | ResultadoSensibilidadMotor | Sensibilidad del VPN y punto de equilibrio por variable |
+| POST | `/gerencia/economia/tasas` | SolicitudTasas | ResultadoTasasMotor | Conversión de tasas (nominal, efectiva, anticipada) y factores de interés compuesto |
 | POST | `/gerencia/evm/portafolio` | PortfolioRequest | PortafolioResponse | Trazabilidad cruzada multi-obra: rankings, agregados y alertas |
 | POST | `/gerencia/evm/snapshot` | SnapshotKPIRequest | SnapshotKPIResponse · valor libre | KPIs EVM (CPI/SPI/QPI/PPI/SV/CV/TCPI/EAC) de un único período |
 | GET | `/gerencia/glosario` | — | Dict[str, MetaKPI] | Metadatos de los KPIs EVM (fórmula, unidad, rangos) |
@@ -260,6 +335,8 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | POST | `/gerencia/ml/fecha-termino` | ProjectSeriesRequest | FechaTerminoResponse | Estimación de fecha de término revisada según SPI actual |
 | POST | `/gerencia/ml/forecast` | ProjectSeriesRequest | ForecastResponse | Proyección de KPIs para los próximos N períodos (regresión lineal) |
 | POST | `/gerencia/ml/riesgo` | ProjectSeriesRequest | RiesgoResponse | Score de riesgo compuesto 0-100 basado en tendencias de CPI/SPI/QPI/PPI |
+| POST | `/gerencia/obra/flujo-caja` | SolicitudFlujoObra | ResultadoFlujoObraMotor | Flujo de caja de obra con anticipo, actas y retención, capital de trabajo, curva S y avance real |
+| POST | `/gerencia/obra/recursos` | SolicitudRecursos | ResultadoRecursosMotor | Nivelación de recursos en las holguras o asignación con capacidad limitada |
 | POST | `/gerencia/programacion/cpm` | SolicitudProgramacion | ResultadoProgramacion | Programación de obra: ruta crítica CPM/PDM (FC, CC, FF, CF con desfases), holguras y fechas con festivos de Colombia |
 | GET | `/gerencia/programacion/festivos/{anio}` | — | FestivosColombia | Festivos de Colombia de un año (Ley 51 de 1983) |
 | GET | `/gerencia/salud` | — | SaludGerencia | Salud |
@@ -270,6 +347,13 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 |---|---|---|---|---|
 | GET | `/licuacion/salud` | — | — | Salud |
 | POST | `/licuacion/spt` | SolicitudLicuacionSPT | — | Licuación por SPT: CSR, CRR, FS por estrato y LPI |
+
+## Modelos numéricos
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/numerico/caso` | SolicitudModeloNumerico | ResultadoModeloNumerico | Resuelve un caso con la familia elegida y mide su error contra una solución independiente |
+| GET | `/numerico/familias` | — | CatalogoNumerico | Tabla de las siete familias: para qué sirve cada una, cuándo no usarla y qué tiene ya StructAI |
 
 ## Normativa
 
@@ -284,6 +368,13 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | Método | Ruta | Entrada | Salida | Resumen |
 |---|---|---|---|---|
 | GET | `/noticias` | — | — | Noticias |
+
+## Pagos
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/pagos/checkout` | SolicitudPago | CobroFirmado | Crea el cobro del plan Pro y devuelve la página de pago |
+| POST | `/pagos/wompi/eventos` | — | AvisoRecibido | Recibe el aviso firmado de Wompi |
 
 ## Pilotes
 
@@ -343,6 +434,21 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 | GET | `/data-status` | — | — | Data Status |
 | GET | `/health` | — | — | Health |
 
+## Suelos
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/suelos/consolidacion` | motor_suelos__consolidacion__SolicitudConsolidacion | ResultadoConsolidacionMotor | Asentamiento por consolidación (e–log σ′), tiempo de Terzaghi verificado con Crank-Nicolson y secundaria |
+| POST | `/suelos/empuje-coulomb` | SolicitudCoulomb | ResultadoCoulombMotor | Empuje de Coulomb o Mononobe-Okabe con trasdós y relleno inclinados, verificado con la cuña de prueba |
+| POST | `/suelos/empuje-rankine` | SolicitudRankine | ResultadoRankineMotor | Empuje de Rankine activo, pasivo o en reposo por estratos, con agua, sobrecarga y grieta; verificado con Mohr-Coulomb |
+| POST | `/suelos/envolvente` | SolicitudEnvolvente | ResultadoEnvolventeMotor | Envolvente de Mohr-Coulomb (c′, φ′) ajustada a varios ensayos de falla |
+| POST | `/suelos/fases` | EntradaFases | ResultadoFasesMotor | Relaciones de fase (n, S, γd, γ, γsat, γ′) desde Gs, e y w, verificadas con el diagrama de fases |
+| POST | `/suelos/filtracion` | SolicitudFiltracion | ResultadoFiltracionMotor | Flujo vertical en estratos: k equivalentes, pérdidas, u y σ′ con filtración, sifonamiento |
+| POST | `/suelos/perfil` | SolicitudPerfil | ResultadoPerfilMotor | Perfil 1D de σv, u y σ′ en estratos con nivel freático, condición hidrostática |
+| POST | `/suelos/permeametro` | SolicitudPermeametro | ResultadoPermeametroMotor | Permeabilidad por permeámetro de carga constante o variable, verificada por Darcy o integración RK4 |
+| POST | `/suelos/red-flujo` | SolicitudRedFlujo | ResultadoRedFlujoMotor | Red de flujo 2D bajo tablestaca (Laplace): caudal, gradiente de salida, sifonamiento y levantamiento |
+| POST | `/suelos/trayectoria` | SolicitudTrayectoria | ResultadoTrayectoriaMotor | Trayectoria de esfuerzos s′–t y p′–q de un triaxial drenado o no drenado (Skempton), con la falla en Mohr-Coulomb |
+
 ## TopoVía
 
 | Método | Ruta | Entrada | Salida | Resumen |
@@ -358,6 +464,12 @@ tenga el `valor` libre: cada resultado declara sus campos (marcados abajo con «
 |---|---|---|---|---|
 | POST | `/viento/presiones-componentes` | SolicitudPresiones | Dict[str, ResultadoMotor] · valor libre | Presiones de viento en componentes y revestimientos de edificios bajos (NSR-10 B.6.5) |
 | GET | `/viento/salud` | — | SaludViento | Salud |
+
+## Voz
+
+| Método | Ruta | Entrada | Salida | Resumen |
+|---|---|---|---|---|
+| POST | `/voz/transcribir` | — | Transcripcion | Convierte una nota de voz en texto |
 
 ## Vulnerabilidad Vivienda
 

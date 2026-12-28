@@ -17,6 +17,9 @@ Presiones resultantes:
 
 Cavitación / separación de columna (#755): la presión ABSOLUTA mínima llega a la presión de vapor,
   H_min ≤ (p_vapor(T) − p_atm(altitud)) / (ρ·g)   (carga manométrica). Sin altitud no se evalúa.
+  Límite cotejado con USACE EM 1110-2-1602 §2-15(b): −33,4 ft al nivel del mar y −27,4 ft en Denver, a 60 °F.
+  Al llegar al vapor la presión deja de bajar: H_min es teórica y se informa aparte la mínima física.
+  No simula el cierre de la cavidad, cuyo pico puede superar H_max.
   No verifica el colapso de la tubería por vacío (exige material, geometría y apoyo).
 """
 
@@ -142,6 +145,11 @@ def calcular_ariete(req: ArieteRequest) -> ArieteResponse:
             f"{req.altitud_msnm:g} msnm): separación de columna potencial. Instalar válvula de admisión de aire (VAC) "
             "o aumentar la presión mínima de operación; el colapso por vacío de la tubería se verifica aparte."
         )
+        advertencias.append(
+            f"Con cavidad de vapor la presión no baja de {h_vapor:.2f} m.c.a.; H_min = {H_min:.1f} es teórica. Al cerrarse la "
+            "cavidad puede haber un pico MAYOR que presion_maxima_total_m, que este cálculo no estima: la clase de tubería "
+            "recomendada no lo cubre. Hace falta un análisis de transitorios con separación de columna."
+        )
     if req.material == MaterialTuberia.HDPE:
         medidas.append(
             "HDPE: celeridad de onda baja (~200–400 m/s) — el ariete es menor que en PVC/acero. "
@@ -162,11 +170,13 @@ def calcular_ariete(req: ArieteRequest) -> ArieteResponse:
         sobrepresion_maxima_m=round(delta_H, 2),
         presion_maxima_total_m=round(H_max, 2),
         presion_minima_m=round(H_min, 2),
+        presion_minima_fisica_m=None if h_vapor is None else round(max(H_min, h_vapor), 2),
         carga_vapor_manometrica_m=None if h_vapor is None else round(h_vapor, 3),
         estado_cavitacion=estado_cav,
         riesgo_cavitacion=riesgo_cavitacion,
         clase_presion_recomendada=clase,
         medidas_mitigacion=medidas,
+        advertencias=advertencias,
         normas_aplicadas=[
             "RAS 2000 Título B Sección B.7 — Transitorios hidráulicos (método histórico; Res. 1096/2000 derogada por Res. 0330/2017 Art. 258)",
             "Joukowski (1898) — Teoría del golpe de ariete",

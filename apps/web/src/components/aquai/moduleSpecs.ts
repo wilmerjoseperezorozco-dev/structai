@@ -191,6 +191,17 @@ export const AQUAI_MODULES: ModuleSpec[] = [
       { key: "zona_incendio", label: "Tipo de zona (hidrantes)", type: "select", options: ZONA_INCENDIO, default: "unifamiliar", help: "Determina hidrantes simultáneos exigidos para el caudal contra incendio (Art. 70)." },
       { key: "dotacion_manual", label: "Dotación manual (L/hab/día)", type: "number", required: false, help: "Si se provee, omite la tabla normativa (debe sustentarse en datos históricos reales de consumo)." },
       { key: "perdidas_pct", label: "Pérdidas en la red (%)", type: "number", default: 25, max: 25, help: "Tope legal 25% (Art. 44, Parágrafo)." },
+      { key: "factor_k1", label: "Factor de día máximo K1", type: "number", step: 0.01, required: false, help: "De la macromedición o justificado (Art. 47). Si lo omite se usa el tope y el resultado es preliminar. Llene los cuatro campos de factores o ninguno." },
+      { key: "factor_k2", label: "Factor de hora máxima K2", type: "number", step: 0.01, required: false },
+      {
+        key: "origen_factores", label: "Origen de K1 y K2", type: "select", required: false, default: "",
+        options: [
+          { value: "", label: "No los declaro (escenario preliminar)" },
+          { value: "macromedicion", label: "Registros de macromedición" },
+          { value: "seleccion_justificada", label: "Valor justificado: no hay registros" },
+        ],
+      },
+      { key: "respaldo_factores", label: "Respaldo de K1 y K2", type: "text", required: false, help: "Macromedición: período, cobertura y método. Valor justificado: por qué no hay registros y de dónde sale." },
     ],
   },
   {

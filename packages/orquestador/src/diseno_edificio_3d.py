@@ -3,7 +3,8 @@
 
 Cadena:
   1. Modelo 3D (motor-analisis.portico3d) con diafragma rígido por nivel, inercias fisuradas 0,70·Ig (columnas) y 0,35·Ig (vigas).
-  2. Cargas D y L de la losa repartidas a las vigas por líneas a 45° (resultante igual, uniforme equivalente) + peso propio.
+  2. Cargas D y L de la losa repartidas a las vigas como triángulos y trapecios a 45° (dos direcciones), o como uniforme sobre
+     las vigas perpendiculares a las viguetas (una dirección, `losa`), + peso propio (#1588).
   3. Periodo modal por dirección (modal3d), T = mín(T_modelo, Cu·Ta) (A.4.2.1); FHE (A.4.3) con Sa e I (A.2.6, A.2.5).
   4. Derivas con Fs y torsión accidental con Ax (sismo3d.analizar_fhe, A.6, A.3.6.7).
   5. E = Fs/R (B.2.4.2.1, A.3.3), casos ±e; efectos ortogonales 100 % + 30 % (A.3.6.3); combinaciones B.2.4.2.
@@ -19,7 +20,7 @@ import importlib
 import itertools
 import math
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Optional
 
@@ -197,6 +198,8 @@ class ProyectoEdificio3D:
     columnas_y_mm: Optional[tuple[float, ...]] = None
     # #541 paso 3: costo por ítems de obra. None = costo de solo material (el de siempre).
     costo_obra: Optional[CostoObra3D] = None
+    # #1588: cómo lleva la losa la carga. None = no declarado: dos direcciones y una advertencia.
+    losa: Optional[str] = None
 
     def __post_init__(self):
         exigir_magnitudes_finitas(self)          # #1047
@@ -219,6 +222,8 @@ class ProyectoEdificio3D:
         _viga_mod.verificar_fc_capacidad(self.fc_mpa, self.capacidad)   # C.21.1.4.2 (#474)
         if self.margen_en not in ("todo", "vigas"):
             raise ValueError("margen_en: 'todo' o 'vigas'")
+        if self.losa is not None and self.losa not in LOSAS:
+            raise ValueError(f"losa: {', '.join(LOSAS)}")
         if self.perfil_diseno not in PERFILES_DISENO:
             raise ValueError(f"perfil_diseno: {' o '.join(PERFILES_DISENO)}")
         if self.perfil_diseno == "norma_estricta":
@@ -229,6 +234,50 @@ class ProyectoEdificio3D:
             object.__setattr__(self, "u_max_gravedad", u_max_recomendado(self))
         if not 0.5 <= self.u_max_gravedad <= 1.0:
             raise ValueError("u_max_gravedad entre 0,5 y 1,0 (1,0 = límite de la NSR-10, sin margen)")
+
+
+# "una_x": viguetas (o franja de losa) paralelas a x, que cargan las vigas en y; "una_y": al revés.
+LOSAS = ("dos_direcciones", "una_x", "una_y")
+ADVERTENCIA_LOSA = (
+    "No se declaró cómo trabaja la losa: se supuso maciza en dos direcciones. Si es aligerada o trabaja en una dirección, "
+    "las vigas que reciben las viguetas llevan hasta el doble de losa en paneles cuadrados y aún más en su lado corto: declare `losa` "
+    "y repita el diseño.")
+TEXTO_LOSA = {
+    "dos_direcciones": "dos direcciones: triángulos y trapecios a 45°",
+    "una_x": "una dirección, viguetas paralelas a x: uniforme sobre las vigas en y; las vigas en x solo llevan su peso",
+    "una_y": "una dirección, viguetas paralelas a y: uniforme sobre las vigas en x; las vigas en y solo llevan su peso"}
+
+
+def avisos_direccion_losa(p) -> list[str]:
+    """Contrasta la losa declarada con C.13.1.6 panel por panel (#1591). Usa luces libres entre vigas; no cambia el reparto."""
+    paneles = []
+    for i, lx in enumerate(p.luces_x_m):
+        for j, ly in enumerate(p.luces_y_m):
+            b = p.vigas_mm[0][0] / 1000
+            nx, ny = lx - b, ly - b
+            paneles.append((i, j, lx, ly, max(nx, ny) / min(nx, ny)))
+    largos = [q for q in paneles if q[4] > 2 + 1e-9]
+    out = []
+    def lista(ps):
+        return ", ".join(f"{lx:g} × {ly:g} m" for lx, ly in sorted({(q[2], q[3]) for q in ps}))
+    if p.losa in (None, "dos_direcciones"):
+        if largos:
+            out.append(f"NSR-10 C.13.1.6.2: {len(largos)} de {len(paneles)} paneles ({lista(largos)}) tienen más de 2 veces de largo que de ancho y "
+                       "trabajan en UNA dirección. El reparto a 45° ya les da la mayor parte a las vigas largas, pero la losa se diseña "
+                       "como de una dirección.")
+        return out
+    cortos = [q for q in paneles if q[4] <= 2 + 1e-9]
+    d = p.losa[-1]
+    if cortos:
+        out.append(f"Declaró la losa en una dirección ({d}), pero {len(cortos)} de {len(paneles)} paneles ({lista(cortos)}) no pasan de 2 a 1. Solo es "
+                   "correcto si es nervada o con lámina colaborante (C.13.1.6.3); una losa maciza apoyada en los cuatro lados trabaja ahí en DOS "
+                   "direcciones: declare `dos_direcciones`.")
+    alreves = [q for q in largos if (q[2] > q[3]) == (d == "x")]
+    if alreves:
+        out.append(f"En {len(alreves)} paneles ({lista(alreves)}) la losa declarada va por la luz LARGA. Una maciza llevaría la carga por la corta.")
+    out.append(f"Las vigas paralelas a {d} se calcularon sin carga de losa. En la práctica la losa se apoya algo en ellas: ponga acero superior "
+               "perpendicular a la viga, cada 5 espesores o 450 mm como máximo (C.8.12.5).")
+    return out
 
 
 U_MAX_ZONA_BAJA = 0.90       # adoptado 2026-11-21 (RESULTADOS_292A_MARGEN_VIGAS.md), solo en vigas
@@ -260,9 +309,20 @@ class Modelo:
     meta: list[tuple]                 # por elemento: ("col", piso, i, j) | ("vx"/"vy", nivel, i, j)
     pisos: list                       # sismo3d.Piso (carga vertical D + L)
     pesos: list[float]                # peso sísmico por nivel (D + peso propio [+ 0,25·L en bodegas, #709]), kN
-    cargas_d: dict[int, tuple]
-    cargas_l: dict[int, tuple]
-    w_viga: dict[int, tuple[float, float]]    # elemento viga → (wD, wL) kN/m hacia abajo
+    peso_base: float                  # mitad inferior de las columnas del primer piso: entra en M (A.4.3), sin nivel (#1049)
+    cm: list[tuple[float, float]]     # centro de masa de cada nivel, nodo maestro del diafragma (A.5.2.1.1, #1050)
+    inercia_m2: list[float]           # radio de giro² de la masa del nivel respecto a su CM (J = m·este valor)
+    cargas_d: dict[int, tuple]                # uniformes: peso propio de vigas y columnas
+    w_viga: dict[int, tuple[float, float]]    # elemento viga → (wD, wL) medios, kN/m hacia abajo (total / luz)
+    losa_d: dict[int, tuple] = field(default_factory=dict)    # viga → trapecios de la losa (Caso3D.trapecios), D
+    losa_l: dict[int, tuple] = field(default_factory=dict)    # ídem, L
+
+    def caso_d(self):
+        return _p3.Caso3D("D", uniformes=self.cargas_d, trapecios=self.losa_d)
+
+    def caso_l(self, vigas=None, nombre: str = "L"):
+        """Carga viva en todas las vigas o solo en las indicadas."""
+        return _p3.Caso3D(nombre, trapecios=self.losa_l if vigas is None else {k: self.losa_l[k] for k in vigas})
 
 
 @dataclass
@@ -303,10 +363,56 @@ def _rect(b, h):
     return b * h, b * h**3 / 12, h * b**3 / 12, J
 
 
-def _area_45(a: float, b: float) -> float:
-    """Área de losa que llega al lado de longitud a de un panel a×b con líneas de rotura a 45°."""
-    s = min(a, b)
-    return s * s / 4 if a <= b else a * b / 2 - b * b / 4
+def aportes_losa(p, tipo: str, i: int, j: int) -> list[tuple[int, int, float, float]]:
+    """Paneles que cargan una viga: (ii, jj, pico por kN/m² en m, rampa en m), como en Caso3D.trapecios (#1588).
+
+    Dos direcciones: líneas a 45°, pico = rampa = mitad del lado menor. Una dirección: media luz de las viguetas, uniforme,
+    solo sobre las vigas perpendiculares a ellas."""
+    if tipo == "vx":
+        a, vecinos = p.luces_x_m[i], [(i, jj, p.luces_y_m[jj]) for jj in (j - 1, j) if 0 <= jj < len(p.luces_y_m)]
+    else:
+        a, vecinos = p.luces_y_m[j], [(ii, j, p.luces_x_m[ii]) for ii in (i - 1, i) if 0 <= ii < len(p.luces_x_m)]
+    if p.losa in ("una_x", "una_y"):
+        carga = (p.losa == "una_x") == (tipo == "vy")
+        return [(ii, jj, b / 2, 0.0) for ii, jj, b in vecinos] if carga else []
+    return [(ii, jj, min(a, b) / 2, min(a, b) / 2) for ii, jj, b in vecinos]
+
+
+def _media(trapecios, L: float) -> float:
+    """Uniforme de igual total."""
+    return sum(w * (L - a) for w, a in trapecios) / L
+
+
+def _masa_nivel(p, xs, ys, piso: int) -> tuple[float, float, float, float]:
+    """(W, x_cm, y_cm, J/m) del nivel `piso`: losa uniforme, vigas en sus ejes y media columna de arriba y de abajo en cada
+    nudo. J con los ejes paralelos: cada parte aporta su inercia propia más W·d² (#1050)."""
+    lx, ly = xs[-1], ys[-1]
+    n = len(p.alturas_piso_m)
+    b, h = (v / 1000 for v in p.vigas_mm[piso])
+    qD, qL = cargas_nivel(p, piso + 1)
+    if p.deposito_o_bodega and piso + 1 < n:            # #709: depósito o bodega, 25 % de la viva de piso (no la cubierta)
+        qD += 0.25 * qL
+    col = lambda s: GAMMA_CONCRETO * math.prod(lados_columna(p, s)) / 1e6 * p.alturas_piso_m[s]  # noqa: E731
+    wc = 0.5 * col(piso) + (0.5 * col(piso + 1) if piso + 1 < n else 0.0)
+    pv = GAMMA_CONCRETO * b * h
+    partes = [(qD * lx * ly, lx / 2, ly / 2, (lx ** 2 + ly ** 2) / 12)]              # (W, x, y, J propia / m)
+    partes += [(pv * lx, lx / 2, y, lx ** 2 / 12) for y in ys] + [(pv * ly, x, ly / 2, ly ** 2 / 12) for x in xs]
+    partes += [(wc, x, y, 0.0) for x in xs for y in ys]
+    W = math.fsum(w for w, *_ in partes)
+    xc, yc = math.fsum(w * x for w, x, _, _ in partes) / W, math.fsum(w * y for w, _, y, _ in partes) / W
+    return W, xc, yc, math.fsum(w * (j + (x - xc) ** 2 + (y - yc) ** 2) for w, x, y, j in partes) / W
+
+
+def _al_centro_de_masa(casos, m) -> list:
+    """Las fuerzas de viento se calculan en el centro geométrico de la planta; el nodo maestro está en el centro de masa.
+    Trasladarlas agrega Mz = (xg − xcm)·Fy − (yg − ycm)·Fx (#1050). Devuelve casos nuevos: varios comparten el mismo
+    diccionario de fuerzas y modificarlo en su sitio sumaría el momento más de una vez."""
+    gx, gy = m.xs[-1] / 2, m.ys[-1] / 2
+
+    def mover(nombre, f):
+        xc, yc = m.cm[int(nombre[1:]) - 1]
+        return f[0], f[1], f[2] + (gx - xc) * f[1] - (gy - yc) * f[0]
+    return [(nom, replace(caso, maestros={k: mover(k, f) for k, f in caso.maestros.items()}), w) for nom, caso, w in casos]
 
 
 def construir_modelo(p: ProyectoEdificio3D) -> Modelo:
@@ -315,7 +421,8 @@ def construir_modelo(p: ProyectoEdificio3D) -> Modelo:
     xs = [0.0] + list(itertools.accumulate(p.luces_x_m))
     ys = [0.0] + list(itertools.accumulate(p.luces_y_m))
     nodos, els, meta, apoyos, dia = [], [], [], {}, []
-    cd, cl, wv = {}, {}, {}
+    cd, wv, losa_d, losa_l = {}, {}, {}, {}
+    masas_nivel = [_masa_nivel(p, xs, ys, piso) for piso in range(len(p.alturas_piso_m))]
     prev = None
     for nv in range(len(p.alturas_piso_m) + 1):
         z = sum(p.alturas_piso_m[:nv])
@@ -342,40 +449,37 @@ def construir_modelo(p: ProyectoEdificio3D) -> Modelo:
             for j in range(len(ys)):
                 for i in range(len(xs) - 1):
                     a = p.luces_x_m[i]
-                    area = sum(_area_45(a, p.luces_y_m[jj]) for jj in (j - 1, j) if 0 <= jj < len(p.luces_y_m))
-                    wD, wL = qD * area / a + pp, qL * area / a
+                    ap = aportes_losa(p, "vx", i, j)
                     k = len(els)
                     els.append(_p3.Elemento3D(fila[(i, j)], fila[(i + 1, j)], ec, gc, Av, FI_VIGA * Ivd, FI_VIGA * Ivf, Jv))
                     meta.append(("vx", nv, i, j))
-                    cd[k], cl[k], wv[k] = (0.0, 0.0, -wD), (0.0, 0.0, -wL), (wD, wL)
+                    cd[k] = (0.0, 0.0, -pp)
+                    losa_d[k], losa_l[k] = (tuple((-q * w, r) for *_, w, r in ap) for q in (qD, qL))
+                    wv[k] = (pp - _media(losa_d[k], a), -_media(losa_l[k], a))
             for i in range(len(xs)):
                 for j in range(len(ys) - 1):
                     a = p.luces_y_m[j]
-                    area = sum(_area_45(a, p.luces_x_m[ii]) for ii in (i - 1, i) if 0 <= ii < len(p.luces_x_m))
-                    wD, wL = qD * area / a + pp, qL * area / a
+                    ap = aportes_losa(p, "vy", i, j)
                     k = len(els)
                     els.append(_p3.Elemento3D(fila[(i, j)], fila[(i, j + 1)], ec, gc, Av, FI_VIGA * Ivd, FI_VIGA * Ivf, Jv))
                     meta.append(("vy", nv, i, j))
-                    cd[k], cl[k], wv[k] = (0.0, 0.0, -wD), (0.0, 0.0, -wL), (wD, wL)
-            dia.append(_p3.Diafragma(f"P{nv}", tuple(fila.values()), xs[-1] / 2, ys[-1] / 2))
+                    cd[k] = (0.0, 0.0, -pp)
+                    losa_d[k], losa_l[k] = (tuple((-q * w, r) for *_, w, r in ap) for q in (qD, qL))
+                    wv[k] = (pp - _media(losa_d[k], a), -_media(losa_l[k], a))
+            dia.append(_p3.Diafragma(f"P{nv}", tuple(fila.values()), *masas_nivel[nv - 1][1:3]))
         prev = fila
     lx, ly = xs[-1], ys[-1]
     area = lx * ly
-    n = len(p.alturas_piso_m)
-    nnod = len(xs) * len(ys)
-    long_vigas = len(ys) * lx + len(xs) * ly
     pesos, pisos = [], []
-    for piso in range(n):
-        b, h = (v / 1000 for v in p.vigas_mm[piso])
-        col = lambda s: GAMMA_CONCRETO * math.prod(lados_columna(p, s)) / 1e6 * p.alturas_piso_m[s] * nnod  # noqa: E731
-        qD, qL = cargas_nivel(p, piso + 1)
-        w = qD * area + GAMMA_CONCRETO * b * h * long_vigas + 0.5 * col(piso) + (0.5 * col(piso + 1) if piso + 1 < n else 0.0)
-        if p.deposito_o_bodega and piso + 1 < n:        # #709: depósito o bodega, 25 % de la viva de piso (no la cubierta)
-            w += 0.25 * qL * area
+    for piso, (w, *_) in enumerate(masas_nivel):
+        _, qL = cargas_nivel(p, piso + 1)
         pesos.append(w)
-        pisos.append(_s3.Piso(f"P{piso + 1}", p.alturas_piso_m[piso], lx, ly, w + qL * area))
+        en_masa = 0.25 if p.deposito_o_bodega and piso + 1 < len(masas_nivel) else 0.0     # viva que w ya lleva (_masa_nivel)
+        pisos.append(_s3.Piso(f"P{piso + 1}", p.alturas_piso_m[piso], lx, ly, w + (1.0 - en_masa) * qL * area, w))   # Pi = D + L
+    base = 0.5 * GAMMA_CONCRETO * math.prod(lados_columna(p, 0)) / 1e6 * p.alturas_piso_m[0] * len(xs) * len(ys)
     mod = _p3.Portico3D(nodos, els, apoyos, dia)
-    return Modelo(mod, xs, ys, meta, pisos, pesos, cd, cl, wv)
+    return Modelo(mod, xs, ys, meta, pisos, pesos, base, [(x, y) for _, x, y, _ in masas_nivel],
+                  [j for *_, j in masas_nivel], cd, wv, losa_d, losa_l)
 
 
 # ---------------------------------------------------------------------------------------------------- sismo
@@ -390,18 +494,21 @@ def analisis_sismico(p: ProyectoEdificio3D, m: Modelo) -> dict:
     alturas = tuple(itertools.accumulate(p.alturas_piso_m))
     ta = _gp.periodo_aproximado(alturas[-1], "porticos_concreto")
     cuta = _gp.cu(p.av, fv) * ta
-    masas = [(w / _gp.G, w / _gp.G * (q.dim_x_m**2 + q.dim_y_m**2) / 12) for w, q in zip(m.pesos, m.pisos)]
+    masas = [(w / _gp.G, w / _gp.G * j) for w, j in zip(m.pesos, m.inercia_m2)]
     md = _m3.modos(m.portico, masas)
     tx, ty = _periodos_dir(md)
     r = _gp.r_reducido(p.capacidad)
-    out = {"fa": fa, "fv": fv, "I": I, "Ta_s": ta, "CuTa_s": cuta, "R": r, "W_kn": sum(m.pesos),
+    # #1049: A.4.3 define M como «la masa total de la estructura más…»: el cortante basal usa también la mitad inferior de las
+    # columnas del primer piso, que no pertenece a ningún nivel. A.4.3-2 lo reparte entre los niveles por su propia masa.
+    W = sum(m.pesos) + m.peso_base
+    out = {"fa": fa, "fv": fv, "I": I, "Ta_s": ta, "CuTa_s": cuta, "R": r, "W_kn": W, "W_niveles_kn": sum(m.pesos),
            "periodos_modales_s": md.periodos[:6].tolist()}
     for d, t in (("x", tx), ("y", ty)):
         T = min(t, cuta)
         sa, sa_d = _gp.sa_espectro(T, p.aa, p.av, fa, fv, I), _gp.sa_espectro(T, p.aa, p.av, fa, fv, 1.0)
-        fs = _gp.distribuir_fuerzas(sa * sum(m.pesos), tuple(m.pesos), alturas, T)
-        fs_d = _gp.distribuir_fuerzas(sa_d * sum(m.pesos), tuple(m.pesos), alturas, T)
-        out[d] = {"T_modelo_s": t, "T_s": T, "gobierna_CuTa": t > cuta, "Sa": sa, "Vs_kn": sa * sum(m.pesos),
+        fs = _gp.distribuir_fuerzas(sa * W, tuple(m.pesos), alturas, T)
+        fs_d = _gp.distribuir_fuerzas(sa_d * W, tuple(m.pesos), alturas, T)
+        out[d] = {"T_modelo_s": t, "T_s": T, "gobierna_CuTa": t > cuta, "Sa": sa, "Vs_kn": sa * W,
                   "Fs_kn": list(fs), "Fs_deriva_kn": list(fs_d), "E_kn": [f / r for f in fs], "k": _gp.exponente_k(T)}
     return out
 
@@ -409,8 +516,7 @@ def analisis_sismico(p: ProyectoEdificio3D, m: Modelo) -> dict:
 # ---------------------------------------------------------------------------------------------------- fuerzas
 def _resolver_casos(p, m: Modelo, sis: dict, ax: dict) -> np.ndarray:
     """F[c, elemento, 12] para los casos D, L, Ex±e, Ey±e (E = Fs/R, momento torsor con Ax)."""
-    res = [m.portico.resolver(_p3.Caso3D("D", uniformes=m.cargas_d)),
-           m.portico.resolver(_p3.Caso3D("L", uniformes=m.cargas_l))]
+    res = [m.portico.resolver(m.caso_d()), m.portico.resolver(m.caso_l())]
     casos = _s3._casos(m.pisos, sis["x"]["E_kn"], sis["y"]["E_kn"], ax)
     orden = {"Ex+e": 0, "Ex-e": 1, "Ey+e": 2, "Ey-e": 3}
     resE = [None] * 4
@@ -442,7 +548,7 @@ def _resolver_patrones(m: Modelo, pats) -> np.ndarray:
     ne = len(m.portico.elementos)
     out = []
     for nom, s in pats:
-        r = m.portico.resolver(_p3.Caso3D(f"L {nom}", uniformes={k: m.cargas_l[k] for k in s}))
+        r = m.portico.resolver(m.caso_l(s, f"L {nom}"))
         out.append([r.f_extremos[k] for k in range(ne)])
     return np.array(out).reshape(len(pats), ne, 12)
 
@@ -485,21 +591,25 @@ def combinaciones() -> tuple[list[str], np.ndarray, np.ndarray]:
 
 # ---------------------------------------------------------------------------------------------------- viento
 H_ADVERTENCIA_VIENTO = 20.0
+# #1361: estas cifras se midieron antes de corregir la masa sísmica (#1353). Se quitan de aquí cuando se repitan los experimentos (#1360).
+NOTA_MASA_ANTERIOR = ("Cifras medidas con la masa sísmica anterior al 2026-12-21, que era menor; con la actual el viento puede gobernar en "
+                      "menos casos y no se ha vuelto a medir (docs/memoria_calculo/VERSION_MASA_SISMICA.md).")
+
 ADVERTENCIA_VIENTO_ALTO = ("Viento no evaluado en un edificio de más de 20 m en zona sísmica baja: en el corpus de #242 el "
                            "viento B.6 cambió el refuerzo del 9 % de estos edificios con V = 36 m/s y exposición D, y el 4 % "
-                           "dejó de cumplir. Declare VientoB6 con la V de la Fig. B.6.4-1 del sitio (#320, #321).")
+                           "dejó de cumplir. Declare VientoB6 con la V de la Fig. B.6.4-1 del sitio (#320, #321). " + NOTA_MASA_ANTERIOR)
 
 ADVERTENCIA_GF_BETA = ("Gf de estructura flexible depende del amortiguamiento β, que la NSR-10 no fija (aquí β = {beta}, "
                        "HIPÓTESIS). Sensibilidad medida en #323 (272 pórticos de zona baja, V = 36 m/s, exposición D): con "
                        "β = 0,01 en lugar de 0,02, ρ = 1,6W/E sube 4,9 % (mediana) y cambia el refuerzo del 10,7 % de los "
-                       "edificios (29/272); 3 más dejan de cumplir. Justifique β para el sistema estructural del proyecto.")
+                       "edificios (29/272); 3 más dejan de cumplir. Justifique β para el sistema estructural del proyecto. " + NOTA_MASA_ANTERIOR)
 
 
 def _casos_viento(p, m: Modelo, sis: Optional[dict] = None):
     """Casos W de B.6 (Método 2, edificios bajos, Fig. B.6.5-7 con θ = 0 por cubierta plana): viento en ±X y ±Y, cada
     uno con GCpi = ±valor. Por caso: fuerza lateral por nivel (zonas 1−4 y 1E−4E sobre el ancho, altura aferente) en el
-    centro del diafragma y succión de la cubierta (zonas 2/3 y 2E/3E, nota 8) repartida a las vigas del último nivel por
-    líneas a 45°. Devuelve ([(nombre, Caso3D, {viga: w hacia arriba kN/m})], info)."""
+    centro del diafragma y succión de la cubierta (zonas 2/3 y 2E/3E, nota 8) repartida a las vigas del último nivel como
+    la losa (`aportes_losa`). Devuelve ([(nombre, Caso3D, {viga: w hacia arriba kN/m})], info)."""
     v = p.viento
     h = float(sum(p.alturas_piso_m))
     lx, ly = m.xs[-1], m.ys[-1]
@@ -556,21 +666,16 @@ def _casos_viento(p, m: Modelo, sis: Optional[dict] = None):
                     xc, yc = (m.xs[ii] + m.xs[ii + 1]) / 2, (m.ys[jj] + m.ys[jj + 1]) / 2
                     z, fac = zona(xc, yc)
                     return -qh * fac * (_b6.gcpf(z, 0.0) - si * gcpi)   # + hacia arriba
-                ws, unif = {}, {}
+                ws, trap = {}, {}
                 for k, (tipo, _nv, i, j) in techo.items():
-                    if tipo == "vx":
-                        L = p.luces_x_m[i]
-                        w = sum(w_panel(i, jj) * _area_45(L, p.luces_y_m[jj]) for jj in (j - 1, j) if 0 <= jj < len(p.luces_y_m)) / L
-                    else:
-                        L = p.luces_y_m[j]
-                        w = sum(w_panel(ii, j) * _area_45(L, p.luces_x_m[ii]) for ii in (i - 1, i) if 0 <= ii < len(p.luces_x_m)) / L
-                    ws[k], unif[k] = w, (0.0, 0.0, w)
+                    trap[k] = tuple((w_panel(ii, jj) * w, r) for ii, jj, w, r in aportes_losa(p, tipo, i, j))
+                    ws[k] = _media(trap[k], p.luces_x_m[i] if tipo == "vx" else p.luces_y_m[j])
                 nom = f"W{dirn}{'+' if sg > 0 else '-'}{'' if esq is None else f',T{esq}'},GCpi{'+' if si > 0 else '-'}"
-                casos.append((nom, _p3.Caso3D(nom, maestros=maes, uniformes=unif), ws))
+                casos.append((nom, _p3.Caso3D(nom, maestros=maes, trapecios=trap), ws))
     info = {"evaluado": True, "V_m_s": v.v_m_s, "exposicion": v.exposicion, "Kz": kz, "Kzt": v.kzt, "Kd": _b6.KD_EDIFICIOS,
             "I": imp, "qh_kpa": qh, "a_m": a, "GCpi": gcpi, "h_m": h, "torsion_bajos": torsion,
             "succion_max_vigas_kn_m": max(max(w.values()) for _, _, w in casos) if techo else 0.0}
-    return casos, info
+    return _al_centro_de_masa(casos, m), info
 
 
 F_TORSION_BAJOS = 0.25    # Fig. B.6.5-7, nota 5: zonas 1T–4T al 25 % de la presión total de diseño
@@ -624,7 +729,7 @@ def _casos_viento_general(p, m: Modelo, sis: Optional[dict]):
     """Casos W del SPRFV de cualquier altura (B.6.5.12.2.1, #242): p = q·G·Cp − qi·GCpi. Muros: barlovento qz·G·0,8
     (Kz caso 2, integrado en la altura aferente) y sotavento qh·G·Cp(L/B), aplicados en el centro del diafragma (la
     presión interna se cancela en la resultante lateral). G rígido o Gf flexible con n1 = 1/T_modelo de la dirección
-    (B.6.5.8). Cubierta plana: qh·(G·Cp(distancia al borde de barlovento) − ±GCpi) repartida por líneas a 45°.
+    (B.6.5.8). Cubierta plana: qh·(G·Cp(distancia al borde de barlovento) − ±GCpi) repartida como la losa (`aportes_losa`).
     Además, los casos 2–4 de la Fig. B.6.5-6 (B.6.5.12.3, #322) sobre el SPRFV lateral; ver _casos_viento_parciales.
     Mismo formato de salida que _casos_viento."""
     v = p.viento
@@ -650,17 +755,12 @@ def _casos_viento_general(p, m: Modelo, sis: Optional[dict]):
                 s_ = xc if dirn == "x" else yc
                 dist = s_ if sg > 0 else largo - s_
                 return -qh * (g * _b6.cp_cubierta_general(dist, h, largo) - si * gcpi)   # + hacia arriba
-            ws, unif = {}, {}
+            ws, trap = {}, {}
             for k, (tipo, _nv, i, j) in techo.items():
-                if tipo == "vx":
-                    L = p.luces_x_m[i]
-                    w = sum(w_panel(i, jj) * _area_45(L, p.luces_y_m[jj]) for jj in (j - 1, j) if 0 <= jj < len(p.luces_y_m)) / L
-                else:
-                    L = p.luces_y_m[j]
-                    w = sum(w_panel(ii, j) * _area_45(L, p.luces_x_m[ii]) for ii in (i - 1, i) if 0 <= ii < len(p.luces_x_m)) / L
-                ws[k], unif[k] = w, (0.0, 0.0, w)
+                trap[k] = tuple((w_panel(ii, jj) * w, r) for ii, jj, w, r in aportes_losa(p, tipo, i, j))
+                ws[k] = _media(trap[k], p.luces_x_m[i] if tipo == "vx" else p.luces_y_m[j])
             nom = f"W{dirn}{'+' if sg > 0 else '-'},GCpi{'+' if si > 0 else '-'}"
-            casos.append((nom, _p3.Caso3D(nom, maestros=maes, uniformes=unif), ws))
+            casos.append((nom, _p3.Caso3D(nom, maestros=maes, trapecios=trap), ws))
     rx, ry = por_dir["x"], por_dir["y"]
     succion = max(max(w.values()) for _, _, w in casos) if techo else 0.0
     if v.casos_parciales:
@@ -673,7 +773,7 @@ def _casos_viento_general(p, m: Modelo, sis: Optional[dict]):
             "fuerzas_kn": {"x": rx["fuerzas_kn"], "y": ry["fuerzas_kn"]},
             "cortante_basal_kn": {"x": rx["cortante_basal_kn"], "y": ry["cortante_basal_kn"]},
             "succion_max_vigas_kn_m": succion, "casos_fig_b656": (1, 2, 3, 4) if v.casos_parciales else (1,), "excentricidad_rel": EXC_VIENTO}
-    return casos, info
+    return _al_centro_de_masa(casos, m), info
 
 
 def _extender_viento(nombres, C, es_e, nombres_w):
@@ -694,16 +794,25 @@ def _extender_viento(nombres, C, es_e, nombres_w):
 
 
 # ---------------------------------------------------------------------------------------------------- vigas
-def _q_casos(k, wD, wL, ncasos, pats, qw=None) -> np.ndarray:
-    """Carga distribuida local y por caso (y local = vertical hacia arriba): D, L, sismo (0), patrones de L y viento
-    (qw: columna del caso → {viga: w hacia arriba})."""
-    q = np.zeros(ncasos)
-    q[0], q[1] = -wD, -wL
+def _q_casos(m: Modelo, k: int, xs: np.ndarray, ncasos: int, pats, qw=None) -> tuple[np.ndarray, np.ndarray]:
+    """(∫q, ∬q) de 0 a x de la carga vertical (+ hacia arriba) por caso y punto: D, L, sismo (0), patrones de L y viento
+    (qw: columna del caso → {viga: trapecios}). V(x) = Vi + ∫q y M(x) = −Mi + Vi·x + ∬q."""
+    L = m.portico.longitud(m.portico.elementos[k])
+    q1, q2 = np.zeros((ncasos, len(xs))), np.zeros((ncasos, len(xs)))
+
+    def sumar(col, trapecios):
+        for w, a in trapecios:
+            i1, i2 = _p3.integrales_trapecio(xs, L, a)
+            q1[col] += w * i1
+            q2[col] += w * i2
+    sumar(0, ((m.cargas_d[k][2], 0.0), *m.losa_d[k]))
+    sumar(1, m.losa_l[k])
     for i, (_nom, s) in enumerate(pats):
-        q[N_CASOS_BASE + i] = -wL if k in s else 0.0
+        if k in s:
+            q1[N_CASOS_BASE + i], q2[N_CASOS_BASE + i] = q1[1], q2[1]
     for col, w in (qw or {}).items():
-        q[col] = w.get(k, 0.0)
-    return q
+        sumar(col, w.get(k, ()))
+    return q1, q2
 
 
 def _demanda_vigas(p, m: Modelo, F, C, nivel: int, pats=(), qw=None, es_w=None):
@@ -718,15 +827,15 @@ def _demanda_vigas(p, m: Modelo, F, C, nivel: int, pats=(), qw=None, es_w=None):
     for k in vigas:
         L = m.portico.longitud(m.portico.elementos[k])
         wD, wL = m.w_viga[k]
-        q = _q_casos(k, wD, wL, len(F), pats, qw)
         c = cx if m.meta[k][0] == "vx" else cy                       # lado de la columna paralelo a la viga (#541)
         xf = (c / 2, L - c / 2)
         x2h = (min(c / 2 + 2 * h, L / 2), max(L - c / 2 - 2 * h, L / 2))
         xin = np.linspace(c / 2, L - c / 2, 21)[1:-1]
         xs = np.array([*xf, *x2h, *xin])
         Fi = F[:, k, :]                                              # (6, 12)
-        Mc = -Fi[:, 5][:, None] + Fi[:, 1][:, None] * xs[None, :] + q[:, None] * xs[None, :] ** 2 / 2   # (6, npts)
-        Vc = Fi[:, 1][:, None] + q[:, None] * xs[None, :]
+        q1, q2 = _q_casos(m, k, xs, len(F), pats, qw)
+        Mc = -Fi[:, 5][:, None] + Fi[:, 1][:, None] * xs[None, :] + q2   # (6, npts)
+        Vc = Fi[:, 1][:, None] + q1
         M, V = C @ Mc, C @ Vc                                        # (K, npts)
         m_neg = max(m_neg, float(-M[:, :2].min()))
         if es_w is not None and es_w.any():                          # levantamiento: tracción arriba en el vano, la toman
@@ -885,10 +994,8 @@ def _deflexiones(p, m: Modelo, F, vigas, d, nivel: int, pats, mat):
     peor = None
     for k in vigas:
         L = m.portico.longitud(m.portico.elementos[k])
-        wD, wL = m.w_viga[k]
         xs = np.linspace(0.0, L, 41)
-        q = _q_casos(k, wD, wL, len(F), pats)
-        Mc = -F[:, k, 5][:, None] + F[:, k, 1][:, None] * xs[None, :] + q[:, None] * xs[None, :] ** 2 / 2
+        Mc = -F[:, k, 5][:, None] + F[:, k, 1][:, None] * xs[None, :] + _q_casos(m, k, xs, len(F), pats)[1]
         MD = Mc[0]
         MLs = [Mc[1]] + [Mc[N_CASOS_BASE + i] for i in range(len(pats)) if k in pats[i][1]]
         ML = max(MLs, key=lambda x: float(x[len(xs) // 2]))              # disposición con mayor momento en el centro
@@ -1002,18 +1109,18 @@ def _demanda_columnas(p, m: Modelo, F, C, es_e, res, piso: int, mat, sis: dict, 
             p_sup = np.einsum("kc,c->k", C[es_e], F[:, arriba, 0])
         nudos.append((0 < i < len(m.xs) - 1, Pe[:, ic_], p_sup))
         nudos.append((0 < j < len(m.ys) - 1, Pe[:, ic_], p_sup))
-    gD, gL = float(np.abs(Fc[0, :, 0]).sum()), float(np.abs(Fc[1, :, 0]).sum())
-    beta = 1.2 * gD / (1.2 * gD + 1.6 * gL) if gD + gL > 0 else 0.0
+    # la axial de gravedad sale de D, L y los patrones de L de cada combinación
+    beta = _col.beta_dns_por_combinacion(C[:, 0], float(Fc[0, :, 0].sum()), np.einsum("kc,cn->k", Cg, Fc[:, :, 0]), P.shape[1])
     lu = p.alturas_piso_m[piso] - p.vigas_mm[piso][1] / 1000
-    base = dict(V=V, V_sismo=V_s, delta_s=ds, k_lu_max_m=_klu(p, m, piso), lu_min_m=lu, lu_max_m=lu, beta_dns=beta)
-    dem = _col.DemandaColumna(P=np.concatenate(P_all), M_ns=np.concatenate(Mns_all), M_s=np.concatenate(Ms_all),
+    base = dict(V=V, V_sismo=V_s, delta_s=ds, k_lu_max_m=_klu(p, m, piso), lu_min_m=lu, lu_max_m=lu)
+    dem = _col.DemandaColumna(P=np.concatenate(P_all), M_ns=np.concatenate(Mns_all), M_s=np.concatenate(Ms_all), beta_dns=np.tile(beta, 2),
                               nudos=tuple(nudos), P_sismo=np.tile(Pe.ravel(), 2) if es_e.any() else None,
                               pu_max_por_columna=P.max(axis=0), **base)         # alcance C.21.3.2 / C.21.6.1 (#487)
     cx, cy = lados_columna(p, piso)
     if cx == cy:
-        por_eje = {e: _col.DemandaColumna(P=v[0], M_ns=v[1], M_s=v[2], nudos=(), **base) for e, v in dems.items()}
+        por_eje = {e: _col.DemandaColumna(P=v[0], M_ns=v[1], M_s=v[2], beta_dns=beta, nudos=(), **base) for e, v in dems.items()}
     else:   # #541: demanda completa por eje (nudos de esa dirección, k·ℓu con la inercia de ese eje) para diseñar cada eje
-        por_eje = {e: _col.DemandaColumna(P=v[0], M_ns=v[1], M_s=v[2], nudos=tuple(nudos[(0 if e == "x" else 1)::2]),
+        por_eje = {e: _col.DemandaColumna(P=v[0], M_ns=v[1], M_s=v[2], beta_dns=beta, nudos=tuple(nudos[(0 if e == "x" else 1)::2]),
                                           P_sismo=Pe.ravel() if es_e.any() else None, pu_max_por_columna=P.max(axis=0),
                                           **dict(base, k_lu_max_m=_klu(p, m, piso, e)))
                    for e, v in dems.items()}
@@ -1070,6 +1177,9 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
                                      "cumple": der["cumple_deriva"], "por_piso": _derivas_piso(der, m)})
     if not der["cumple_deriva"]:
         inf.fallas.append(f"Deriva: usa el {100 * der['uso_max_limite']:.0f} % del límite (A.6.4); aumente secciones")
+    if p.losa is None:
+        inf.advertencias.append(ADVERTENCIA_LOSA)                    # #1588
+    inf.advertencias += avisos_direccion_losa(p)
     if cubierta_liviana(p):
         inf.advertencias.append("Cubierta liviana: el modelo mantiene diafragma rígido en el último nivel (A.3.6.7.2); sin losa "
                                 "el diafragma es flexible y la distribución lateral real puede diferir. Las correas, el "
@@ -1095,7 +1205,7 @@ def disenar_edificio(p: ProyectoEdificio3D) -> InformeEdificio3D:
                 r = m.portico.resolver(caso)
                 Fw.append([r.f_extremos[k] for k in range(ne)])
             F = np.concatenate([F, np.array(Fw).reshape(len(cw), ne, 12)])
-            qw = {i_w + i: w for i, (_n, _c, w) in enumerate(cw)}
+            qw = {i_w + i: c.trapecios for i, (_n, c, _w) in enumerate(cw)}
             nombres, C, es_e, es_w = _extender_viento(nombres, C, es_e, [nm for nm, _c, _w in cw])
         else:
             inf.advertencias.append(inf.viento["motivo"])
@@ -1276,9 +1386,11 @@ def memoria(inf: InformeEdificio3D, m: Modelo, nombres_comb: list[str]):
              unidad="kN/m²", referencia="B.3, Tabla B.4.2.1-2", estado="ENTRADA")]
           if (p.carga_muerta_cubierta_kpa is not None or p.carga_viva_cubierta_kpa is not None) else []),
         L(concepto="Peso propio de vigas y columnas", valor=GAMMA_CONCRETO, unidad="kN/m³", referencia="B.3", estado="HIPÓTESIS"),
-        L(concepto="Reparto de la losa a las vigas", valor="líneas de rotura a 45°, uniforme equivalente con la misma resultante", estado="HIPÓTESIS"),
+        L(concepto="Reparto de la losa a las vigas", valor=TEXTO_LOSA[p.losa or "dos_direcciones"], estado="HIPÓTESIS" if p.losa is None else "ENTRADA"),
         L(concepto="Peso sísmico total W (D + peso propio" + (" + 0,25·L de pisos, depósito o bodega)" if p.deposito_o_bodega else ")"),
-          valor=s["W_kn"], unidad="kN", referencia="A.4.2; Título A, definición de M", estado="CALCULADO"),
+          valor=s["W_kn"], unidad="kN", referencia="A.4.3; Título A, definición de M", estado="CALCULADO"),
+        L(concepto="Peso de los niveles (W sin la mitad inferior de las columnas del primer piso, que carga directo a la base)",
+          valor=s["W_niveles_kn"], unidad="kN", referencia="A.4.3-2/-3, #1049", estado="CALCULADO"),
         L(concepto="Uso como depósito o bodega (25 % de la masa de la carga viva)",
           valor={True: "sí: incluido", False: "no (declarado)", None: "NO declarado: no se incluye"}[p.deposito_o_bodega],
           referencia="Título A, definición de M (#709)", estado="ENTRADA" if p.deposito_o_bodega is not None else "HIPÓTESIS"),
@@ -1422,7 +1534,9 @@ def memoria(inf: InformeEdificio3D, m: Modelo, nombres_comb: list[str]):
     q = inf.cantidades
     cant = mc.Cantidades(concreto_m3=q["concreto_m3"], acero_kg=q["acero_kg"], encofrado_m2=q["encofrado_m2"],
                          costo_cop=q["costo_cop"], co2_kg=q["co2_kg"], area_construida_m2=q["area_construida_m2"],
-                         fuente_precios="motor-concreto.Economia (línea base 2026-11; solo vigas y columnas, costo directo)")
+                         fuente_precios="motor-concreto.Economia (línea base 2026-11; solo vigas y columnas, costo directo)",
+                         factores_co2=_cc.Economia().procedencia_co2(),
+                         co2_kg_segun_factor_cemento=_cc.sensibilidad_cemento(q["co2_kg"], q["concreto_m3"], p.fc_mpa, _cc.Economia().fe_cemento))
     resultados = {"cumple_deriva": bool(d["cumple"]), "deriva_por_piso": d["por_piso"],
                   "periodos_modales_s": s["periodos_modales_s"], "Vs_kn": {"x": s["x"]["Vs_kn"], "y": s["y"]["Vs_kn"]},
                   "fallas": list(inf.fallas)}

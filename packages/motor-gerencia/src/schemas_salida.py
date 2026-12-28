@@ -141,11 +141,11 @@ class ForecastResponse(BaseModel):
 
 class FechaTerminoResponse(BaseModel):
     planned_duration: int
-    revised_duration: float
+    revised_duration: Optional[float] = Field(..., description="null si no hay ritmo de avance (SPI = 0 o sin definir)")
     months_elapsed: int
-    months_remaining_revised: float
-    delay_months: float
-    indice_spi_pct: float = Field(..., description="min(100, SPI·100): heurística, NO probabilidad calibrada (#706)")
+    months_remaining_revised: Optional[float]
+    delay_months: Optional[float]
+    indice_spi_pct: Optional[float] = Field(..., description="min(100, SPI·100): heurística, NO probabilidad calibrada (#706)")
     nota_indice_spi: str
     spi_definido: bool
 
@@ -154,11 +154,13 @@ class AnomaliasResponse(BaseModel):
     kpi: str
     indices_anomalos: List[int]
     periodos_anomalos: List[str]
+    evaluable: bool = Field(..., description="False si con tan pocos períodos el umbral es inalcanzable (#889)")
+    nota: Optional[str] = None
     valores: List[float]
 
 
 class CorrelacionResponse(BaseModel):
-    """Matriz de Pearson: cada KPI contra cpi, spi, qpi y ppi."""
+    """Matriz de Pearson: cada KPI contra cpi, spi, qpi y ppi. null = no estimable (serie constante o menos de 3 pares)."""
     cpi: Dict[str, Optional[float]]
     spi: Dict[str, Optional[float]]
     qpi: Dict[str, Optional[float]]
@@ -183,14 +185,14 @@ class ActividadProgramada(_ValorProg):
     holgura_libre: int
     critica: bool
     fecha_inicio_temprano: Optional[date] = None
-    fecha_fin_temprano: Optional[date] = Field(None, description="Último día laborable de trabajo")
+    fecha_fin_temprano: Optional[date] = Field(None, description="Último día laborable de trabajo; en un hito, el día que cierra")
     fecha_inicio_tardio: Optional[date] = None
     fecha_fin_tardio: Optional[date] = None
 
 
 class ValorProgramacion(_ValorProg):
     duracion_proyecto_dias: int
-    fecha_fin_proyecto: Optional[date] = None
+    fecha_fin_proyecto: Optional[date] = Field(None, description="Último día laborable; nunca antes de un hito terminal")
     actividades: List[ActividadProgramada] = Field(description="En orden topológico")
     rutas_criticas: List[List[str]]
     rutas_truncadas: bool

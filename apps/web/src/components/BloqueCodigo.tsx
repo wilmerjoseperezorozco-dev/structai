@@ -49,12 +49,12 @@ export default function BloqueCodigo({ codigo, conToken = false }: { codigo: str
         {estado === "copiado" ? "Copiado" : usaToken ? "Copiar con mi token" : "Copiar"}
       </button>
       {estado === "error" && (
-        <p role="alert" className="text-xs text-red-300">
+        <p role="alert" className="text-xs text-red-800">
           No se pudo copiar. Revisa los permisos del portapapeles del navegador.
         </p>
       )}
       {estado === "sin_sesion" && (
-        <p role="alert" className="text-xs text-red-300">
+        <p role="alert" className="text-xs text-red-800">
           Tu sesión expiró. Vuelve a iniciar sesión para copiar el ejemplo.
         </p>
       )}

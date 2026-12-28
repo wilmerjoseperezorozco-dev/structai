@@ -60,6 +60,10 @@ def test_diametro_pedido_insuficiente_se_reporta_ese_diametro():
     assert r.diametro_nominal_mm == 200
     assert r.estado_seleccion == "capacidad_insuficiente"
     assert any("diámetro pedido" in a for a in r.advertencias)
+    # #818: antes la lámina y la velocidad salían de otro caudal (0,99·Qf) y contradecían Q/Qf
+    assert r.relacion_tirante_d_D == 1.0 and not r.cumple_tirante
+    area = math.pi * (r.diametro_interno_mm / 1000) ** 2 / 4
+    assert r.velocidad_real_ms == pytest.approx(0.5 / area, rel=1e-2)
 
 
 def test_diametro_pedido_con_capacidad_pero_tirante_excedido():

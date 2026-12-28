@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -102,3 +103,30 @@ def test_tipos_de_investigacion_tienen_seccion():
     assert c.clasificar("research(licuacion): NGL")[0] == "Investigación"
     assert c.clasificar("eval(rag): fase 2")[0] == "Investigación"
     assert c.clasificar("datos: SECOP")[0] == "Datos"
+
+
+ZEN = '{\n  "title": "StructAI",\n  "version": "1.16.0",\n  "upload_type": "software"\n}\n'
+
+
+def test_fijar_version_zenodo():
+    import json
+    nuevo = c.fijar_version_zenodo("1.17.0", ZEN)
+    assert json.loads(nuevo)["version"] == "1.17.0"
+    assert c.version_zenodo(nuevo) == "1.17.0"
+    with pytest.raises(ValueError):
+        c.fijar_version_zenodo("1.17.0", '{"title": "x"}')
+
+
+def test_verificar_release_exige_zenodo_igual():
+    cff = CFF.replace("1.0.0", "1.16.0")
+    assert c.verificar_release("v1.16.0", CHANGELOG, MAIN, cff, ZEN) == []
+    assert any(".zenodo.json" in x for x in c.verificar_release("v1.17.0", CHANGELOG, MAIN, cff, ZEN))
+
+
+def test_zenodo_json_del_repositorio_coincide_con_la_api():
+    """El .zenodo.json versionado es JSON válido y lleva la misma versión que API_VERSION."""
+    import json
+    texto = c.ZENODO.read_text(encoding="utf-8")
+    datos = json.loads(texto)
+    assert datos["upload_type"] == "software" and datos["creators"]
+    assert c.version_zenodo(texto) == c.version_api(c.MAIN.read_text(encoding="utf-8"))

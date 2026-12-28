@@ -36,9 +36,9 @@ ROUTERS = RAIZ / "apps" / "api" / "routers"
 
 # Trinquetes medidos el 2026-12-09 (#656). Solo pueden bajar.
 MAX_MOTOR_SIN_ENDPOINT = 3       # optimizador 3D (324, 334: 73 s, no cabe en Lambda sin trabajo asíncrono) y zapata troncopiramidal (#1202)
-MAX_REGLAS_SIN_CONSUMIDOR = 26     # de 30; consumidas: caudal regional, licuación Mw<7 y las 2 de R_piso
+MAX_REGLAS_SIN_CONSUMIDOR = 25     # consumidas: caudal regional, licuación Mw<7, las 2 de R_piso y Aa municipal (#1516)
 MAX_ROUTERS_SIN_PRUEBA = 3       # escombros, priorizacion, vulnerabilidad_vivienda (estructural con prueba desde #726)
-MAX_DEFINICIONES_SIN_API = 239     # 2026-12-18: −1 porque /resistencia/pandeo usa carga_critica_euler de motor-deformacion (#1239)
+MAX_DEFINICIONES_SIN_API = 229     # 2026-12-21: −1 con el flujo de motor-suelos (#1243 F2); antes −4 por /orquestador/portico-punta-a-punta (#1269)
 
 METODOS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
 CLAVES_ACTIVACION = ("tema", "uso")
@@ -52,6 +52,8 @@ PAQUETES_SIN_API_A_PROPOSITO = {
     "shared-types": "tipos TypeScript generados del contrato",
     "bim-intelligence": "servidor MCP local de desarrollo (Qdrant, vigilante de archivos); no atiende al API. "
                         "Su extractor IFC se evalúa aparte para BIM (#934)",
+    "lectura-archivos": "lectores de SPT y DXF en validación (#1517); se conectan al expediente en la etapa C3. "
+                        "Al conectarlos hay que quitar esta línea",
 }
 # Rutas que existen pero no salen en el OpenAPI, con su motivo. Agregar aquí exige justificarlo en el PR.
 RUTAS_FUERA_DE_OPENAPI = {

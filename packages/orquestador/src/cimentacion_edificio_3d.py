@@ -4,7 +4,9 @@
 Es una herramienta de MEDICIÓN, no de diseño de cimentaciones:
   - zapata aislada cuadrada por columna; si no cabe entre columnas vecinas se marca (haría falta zapata combinada, losa
     o pilotes, que aquí no se diseñan);
-  - criterio del motor: sin despegue en servicio (q_min ≥ 0, resultante en el núcleo central) y q_máx ≤ q_adm;
+  - criterio del motor: sin despegue en servicio (q_min ≥ 0, resultante en el núcleo central) ni con cargas últimas
+    (C.15.4, con 0,9 del peso propio y del relleno), y q_máx ≤ q_adm;
+  - una columna que no queda comprimida en alguna combinación, de servicio o última, deja su zapata sin evaluar;
   - E = Fs/R de la FHE del edificio (sin Ω0 ni reducción especial para cimentaciones);
   - momentos de la reacción en el apoyo empotrado, sin el cortante por la altura del pedestal;
   - q_adm es un DATO del estudio de suelos que el corpus no tiene: se recorre como estrato declarado.
@@ -89,9 +91,12 @@ class Zapata:
     acero_kg: float = 0.0
     encofrado_m2: float = 0.0
     L_portante_mm: float = math.nan     # menor L con q_máx ≤ q_adm en todas las combinaciones
-    L_nucleo_mm: float = math.nan       # menor L con q_mín ≥ 0 (sin despegue) en todas las combinaciones
+    L_nucleo_mm: float = math.nan       # menor L sin despegue (q_mín ≥ 0 y q_mín,u ≥ 0) en todas las combinaciones
     gobierna: str = ""                  # "portante" | "excentricidad" | "estructural"
-    traccion_neta: bool = False         # alguna combinación de servicio con P < 0 (levantamiento)
+    traccion_neta: bool = False         # alguna combinación de servicio con P ≤ 0 (levantamiento)
+    traccion_ultima: bool = False       # alguna combinación última con P_u ≤ 0 (#1385)
+    comb_traccion: str = ""             # la combinación con el menor P (servicio o última) entre las que levantan
+    p_traccion_kn: float = math.nan     # ese P, con su signo (negativo = tracción)
     comb_gobierna: str = ""
     motivo: str = ""
 
@@ -105,9 +110,38 @@ class ResultadoCimentacion:
     sin_solucion: int = 0
 
 
+def cargas_de_columna(combs: list, r: dict, k: int) -> tuple[list, list[str], list[tuple[float, str, str]]]:
+    """(cargas, nombres, levantamientos) de la columna k. Una combinación con P ≤ 0 en servicio o en estado último NO se
+    recorta ni se salta (#1385): va a `levantamientos` como (P, "servicio" | "última", nombre) y la zapata aislada queda
+    sin evaluar, porque aquí no hay modelo de contacto parcial ni de anclaje."""
+    cargas, nombres, lev = [], [], []
+    for nom, cs, cu in combs:
+        s, u = _comb(r, cs, k), _comb(r, cu, k)
+        if s[0] <= 0:
+            lev.append((float(s[0]), "servicio", nom))
+        if u[0] <= 0:
+            lev.append((float(u[0]), "última", nom))
+        if s[0] > 0 and u[0] > 0:
+            cargas.append(_zp.CargasZapata(P_serv=float(s[0]), P_u=float(u[0]), Mx_serv=float(s[1]), My_serv=float(s[2]),
+                                           Mx_u=float(u[1]), My_u=float(u[2])))
+            nombres.append(nom)
+    return cargas, nombres, lev
+
+
 def _l_minimo(cargas: list, suelo, h_med_m: float, cond) -> float:
     for L in np.arange(500.0, 12000.0 + 1, PASO_MM):
         if all(cond(_zp.presiones_servicio(c, suelo, L / 1000, L / 1000, h_med_m)) for c in cargas):
+            return float(L)
+    return math.inf
+
+
+def _l_contacto_ultimo(cargas: list, suelo, h_med_m: float) -> float:
+    """Menor L con q_mín,u ≥ 0 en todas las combinaciones (C.15.4), con 0,9 del peso propio y del relleno (#1385)."""
+    peso = 0.9 * (_zp.PESO_CONCRETO_KN_M3 * h_med_m
+                  + suelo.peso_unitario_relleno_kn_m3 * max(suelo.profundidad_desplante_m - h_med_m, 0.0))
+    for L in np.arange(500.0, 12000.0 + 1, PASO_MM):
+        a = L / 1000
+        if all(c.P_u / a ** 2 + peso - 6 * (abs(c.Mx_u) + abs(c.My_u)) / a ** 3 >= 0 for c in cargas):
             return float(L)
     return math.inf
 
@@ -158,23 +192,24 @@ def disenar_zapatas(p: de.ProyectoEdificio3D, q_adm_kpa: float, *, desplante_m: 
     out = ResultadoCimentacion(q_adm_kpa)
     for nd in nodos:
         k = nd["k"]
-        cargas, nombres = [], []
         z = Zapata(k, nd["x"], nd["y"], False)
-        for nom, cs, cu in combs:
-            s, u = _comb(r, cs, k), _comb(r, cu, k)
-            if s[0] <= 0:
-                z.traccion_neta = True
-                continue
-            cargas.append(_zp.CargasZapata(P_serv=float(s[0]), P_u=float(max(u[0], 1e-6)), Mx_serv=float(s[1]),
-                                           My_serv=float(s[2]), Mx_u=float(u[1]), My_u=float(u[2])))
-            nombres.append(nom)
+        cargas, nombres, lev = cargas_de_columna(combs, r, k)
+        if lev:
+            z.traccion_neta = any(t == "servicio" for _p, t, _n in lev)
+            z.traccion_ultima = any(t == "última" for _p, t, _n in lev)
+            z.p_traccion_kn, tipo, z.comb_traccion = min(lev)
+            z.motivo = (f"no evaluable: la columna no queda comprimida (P = {z.p_traccion_kn:.1f} kN, carga {tipo}, en "
+                        f"{z.comb_traccion}); hace falta un análisis de levantamiento con contacto parcial o anclaje")
+            out.sin_solucion += 1
+            out.zapatas.append(z)
+            continue
         # espacio disponible: mitad de la distancia a cada vecino, menos la holgura
         dx = [abs(x - nd["x"]) for x in xs if x != nd["x"]]
         dy = [abs(y - nd["y"]) for y in ys if y != nd["y"]]
         espacio = min(min(dx, default=math.inf), min(dy, default=math.inf)) * 1000 - SEPARACION_MIN_MM
         # gobierno geométrico con un espesor de referencia (h_med = 0,6 m); el diseño final lo recalcula
         z.L_portante_mm = _l_minimo(cargas, suelo, 0.6, lambda qq: qq[0] <= q_adm_kpa)
-        z.L_nucleo_mm = _l_minimo(cargas, suelo, 0.6, lambda qq: qq[1] >= 0)
+        z.L_nucleo_mm = max(_l_minimo(cargas, suelo, 0.6, lambda qq: qq[1] >= 0), _l_contacto_ultimo(cargas, suelo, 0.6))
         L0 = max(z.L_portante_mm, z.L_nucleo_mm, c_mm + 200.0)
         mejor = None
         activas = _representativas(cargas, suelo, L0) if math.isfinite(L0) else []

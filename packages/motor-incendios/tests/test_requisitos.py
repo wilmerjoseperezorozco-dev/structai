@@ -1,4 +1,5 @@
 """Requisitos NSR-10 J (#336 F1), casos calculados a mano con las tablas transcritas en src/tablas_j.py."""
+import math
 import os
 import sys
 
@@ -178,7 +179,7 @@ def test_validos_conservan_su_fila_750():
     assert rq.exento_cuantificacion(rq.Edificacion("C-1", 1, 3.5, 500.0)).valor is True
     assert rq.categoria_riesgo("C-1", 1, 1200.0).valor == rq.categoria_riesgo("C-1", 1, 1200.0).valor
     assert rq.categoria_riesgo("C-1", 8, 5000.0).valor == rq.categoria_riesgo("C-1", 7, 5000.0).valor   # "7 o más"
-    assert rq.Edificacion("C-1", 2, 7.0, 900.0).aislamiento_m == float("inf")                      # por defecto válido
+    assert rq.Edificacion("C-1", 2, 7.0, 900.0).aislamiento_m is None                              # #980: no informado
 
 
 # ── #981: pisos bajo calle no informados ≠ cero ──────────────────────────────────────────────────────────────────
@@ -242,3 +243,16 @@ def test_grupo_m_propaga_lo_indeterminado_982():
     assert _ex(xs, "rociadores").exigido is None                    # I-3 sin pisos bajo calle informados
     xs2 = rq.sistemas_exigidos(rq.Edificacion("M", 2, 6.0, 800.0, usos_mixtos=("C-1", "I-3"), pisos_bajo_calle=1))
     assert _ex(xs2, "rociadores").exigido is True
+
+
+# ── #980: aislamiento no informado ≠ sin vecinos ─────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("sub, numeral", [("A-1", "J.4.3.1.1(c)"), ("F-1", "J.4.3.3.1(d)")])
+def test_aislamiento_no_informado_queda_pendiente_980(sub, numeral):
+    def roc(**k):
+        e = rq.Edificacion(sub, 1, 4.0, 300.0, pisos_bajo_calle=0, **k)
+        return next(x for x in rq._por_subgrupo(e, sub) if x.sistema == "rociadores")
+    assert (numeral, "aislamiento_m") in roc().pendientes
+    assert numeral in roc(aislamiento_m=10.0).numerales
+    libre = roc(aislamiento_m=math.inf)
+    assert numeral not in libre.numerales and not libre.pendientes

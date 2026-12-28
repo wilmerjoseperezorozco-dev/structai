@@ -34,9 +34,9 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(r"C:\Users\HP\Desktop\optimizacion para negocios en el atlantico\tubara\construdata")
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "apps" / "api"))
-sys.path.insert(0, str(ROOT / "packages" / "construdata"))
+sys.path.insert(0, str(ROOT / "packages" / "structai"))
 sys.path.insert(0, str(ROOT / "scripts" / "evaluacion"))
 
 from dotenv import load_dotenv

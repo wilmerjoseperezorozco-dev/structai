@@ -134,3 +134,11 @@ def test_contrato_granular_advierte_sobreprediccion():
 def test_contrato_rechaza_datos_faltantes(cambio):
     with pytest.raises(ValidationError):
         SolicitudAsentamientoPilotes(**dict(SOL, **cambio))
+
+
+def test_estratos_compresibles_solapados_se_rechazan_689():
+    e = SOL["estratos_compresibles"][0]
+    with pytest.raises(ValidationError, match="solapan"):
+        SolicitudAsentamientoPilotes(**dict(SOL, estratos_compresibles=[e, e]))
+    debajo = dict(e, z_tope_m=e["z_tope_m"] + e["espesor_m"])
+    SolicitudAsentamientoPilotes(**dict(SOL, estratos_compresibles=[debajo, e]))       # contiguos, en cualquier orden

@@ -101,8 +101,73 @@ def parabolico(s: CableParabolico) -> ValorCable:
 def catenaria(s: CableCatenaria) -> ValorCable:
     a, b = s.apoyo_a, s.apoyo_b
     L, m = _span(a, b)
-    if abs(b.y - a.y) > 1e-9 * max(L, 1):
-        raise ValueError("Catenaria con apoyos a distinta altura: no está implementada (use apoyos a la misma altura)")
+    if abs(b.y - a.y) > 1e-9 * max(L, 1) and s.longitud_m is None:
+        raise ValueError("Catenaria con apoyos a distinta altura: declare longitud_m (la flecha a mitad de luz no fija "
+                         "la curva)")
+    if s.flecha_m is not None:
+        return _catenaria_simetrica(s, L)
+    return _catenaria_longitud(s, L)
+
+
+def _biseccion(g, lo: float, hi: float) -> float:
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if g(mid) > 0 else (lo, mid)
+    return (lo + hi) / 2
+
+
+def _catenaria_longitud(s: CableCatenaria, L: float) -> ValorCable:
+    """Apoyos a cualquier altura con la longitud S dada: √(S² − h²) = 2c·senh(L/2c); x0 = xm − c·atanh(h/S)."""
+    a, b, w0, S = s.apoyo_a, s.apoyo_b, s.w0_kn_m, s.longitud_m
+    h = b.y - a.y
+    cuerda = math.hypot(L, h)
+    if S <= cuerda * (1 + 1e-9):
+        raise ValueError(f"La longitud del cable ({S:g} m) debe superar la cuerda entre apoyos ({cuerda:.6g} m)")
+    obj = math.sqrt(S * S - h * h)
+
+    def g(c):                                        # > 0 mientras c sea pequeño (curva demasiado larga)
+        return 2 * c * math.sinh(L / (2 * c)) - obj
+    lo, hi = L / 2 / 700, 1.0
+    while g(hi) > 0:
+        hi *= 2
+    c = _biseccion(g, lo, hi)
+    xm = a.x + L / 2
+    x0 = xm - c * math.atanh(h / S)
+    k = a.y - c * math.cosh((a.x - x0) / c)
+    y = lambda x: c * math.cosh((x - x0) / c) + k  # noqa: E731
+    ua, ub = (a.x - x0) / c, (b.x - x0) / c
+    H = w0 * c
+    ra_ = ReaccionCable(rx_kn=-H, ry_kn=-H * math.sinh(ua), tension_kn=H * math.cosh(ua))
+    rb_ = ReaccionCable(rx_kn=H, ry_kn=H * math.sinh(ub), tension_kn=H * math.cosh(ub))
+    tmax = max(ra_.tension_kn, rb_.tension_kn)
+    pend = h / L
+    xd = min(max(x0 + c * math.asinh(pend), a.x), b.x)
+    flecha = a.y + pend * (xd - a.x) - y(xd)
+    # Chequeos independientes por integración numérica (Simpson): longitud y abscisa del centro de gravedad.
+    n = 2000
+    xs = np.linspace(a.x, b.x, n + 1)
+    ds = np.cosh((xs - x0) / c)
+    wsim = np.ones(n + 1); wsim[1:-1:2] = 4; wsim[2:-1:2] = 2
+    largo_num = float((wsim * ds).sum() * (L / n) / 3)
+    xg = float((wsim * ds * xs).sum() * (L / n) / 3) / largo_num
+    if abs(largo_num - S) > 1e-6 * S:
+        raise ValueError(f"Abstención: la longitud integrada ({largo_num:.6g} m) no coincide con la declarada")
+    geo = [Punto(x=float(x), y=float(y(x))) for x in np.linspace(a.x, b.x, 21)]
+    h_par = (w0 * S / L) * L ** 2 / (8 * flecha) if flecha > 0 else None
+    acc = [(v3(xg, 0), v3(0, -w0 * S), v3(0, 0)), (v3(a.x, a.y), v3(ra_.rx_kn, ra_.ry_kn), v3(0, 0)),
+           (v3(b.x, b.y), v3(rb_.rx_kn, rb_.ry_kn), v3(0, 0))]
+    pasos = [f"y = c·cosh((x − x0)/c) + k. Luz L = {L:g} m, desnivel h = {h:g} m, longitud S = {S:g} m.",
+             f"√(S² − h²) = 2c·senh(L/2c) → c = {c:.6g} m (bisección); x0 = xm − c·atanh(h/S) = {x0:.6g} m.",
+             f"H = w0·c = {H:.4g} kN; T = H·cosh((x − x0)/c): TA = {ra_.tension_kn:.4g} kN, TB = {rb_.tension_kn:.4g} kN.",
+             f"Flecha máxima bajo la cuerda en x = {xd:.4g} m (donde y' = pendiente de la cuerda): {flecha:.4g} m.",
+             f"Integración numérica: longitud {largo_num:.6g} m y centro de gravedad en x = {xg:.6g} m."]
+    return _cerrar(ValorCable(modo="catenaria", tension_horizontal_kn=H, tension_max_kn=tmax, reaccion_a=ra_,
+                              reaccion_b=rb_, longitud_m=S, flecha_max_bajo_cuerda_m=flecha, geometria=geo,
+                              parabola_equivalente_h_kn=h_par, equilibrio=equilibrio_3d(acc), pasos=pasos))
+
+
+def _catenaria_simetrica(s: CableCatenaria, L: float) -> ValorCable:
+    a, b = s.apoyo_a, s.apoyo_b
     w0, d = s.w0_kn_m, s.flecha_m
 
     def g(c):
@@ -110,10 +175,7 @@ def catenaria(s: CableCatenaria) -> ValorCable:
     lo, hi = L / 2 / 700, 1.0                       # cosh(700) es el límite del punto flotante
     while g(hi) > 0:
         hi *= 2
-    for _ in range(200):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if g(mid) > 0 else (lo, mid)
-    c = (lo + hi) / 2
+    c = _biseccion(g, lo, hi)
     h = w0 * c
     largo = 2 * c * math.sinh(L / (2 * c))
     tmax = w0 * (c + d)

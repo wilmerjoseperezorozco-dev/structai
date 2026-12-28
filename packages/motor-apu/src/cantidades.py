@@ -87,8 +87,8 @@ class RefuerzoLongitudinal:
     diametro_pulg: str  # clave de DIAMETRO_BARRA_M
 
     def __post_init__(self) -> None:
-        if self.numero_barras <= 0:
-            raise ValueError("numero_barras debe ser positivo")
+        if isinstance(self.numero_barras, bool) or self.numero_barras != int(self.numero_barras) or self.numero_barras <= 0:   # #775
+            raise ValueError("numero_barras debe ser un entero positivo")
 
 
 @dataclass
@@ -105,8 +105,13 @@ class Estribos:
     longitud_ganchos_m: float = 0.0
 
     def __post_init__(self) -> None:
+        for nombre in ("espaciamiento_m", "gancho_desarrollo_m", "longitud_ganchos_m"):
+            if not math.isfinite(getattr(self, nombre)):
+                raise ValueError(f"{nombre} debe ser finito")
         if self.espaciamiento_m <= 0:
             raise ValueError("espaciamiento_m debe ser positivo")
+        if self.gancho_desarrollo_m < 0:
+            raise ValueError("gancho_desarrollo_m no puede ser negativa")
         if self.longitud_ganchos_m < 0:
             raise ValueError("longitud_ganchos_m no puede ser negativa")
 
@@ -127,8 +132,13 @@ class GeometriaElementoConcreto:
     incluye_cara_superior_formaleta: bool = False
 
     def __post_init__(self) -> None:
+        for nombre in ("base_m", "altura_m", "longitud_m", "recubrimiento_m"):
+            if not math.isfinite(getattr(self, nombre)):
+                raise ValueError(f"{nombre} debe ser finito")
         if self.base_m <= 0 or self.altura_m <= 0 or self.longitud_m <= 0:
             raise ValueError("base_m, altura_m y longitud_m deben ser positivos")
+        if self.recubrimiento_m <= 0:
+            raise ValueError("recubrimiento_m debe ser positivo")
         if self.recubrimiento_m * 2 >= min(self.base_m, self.altura_m):
             raise ValueError("El recubrimiento es demasiado grande para esta sección")
 
@@ -161,7 +171,10 @@ def calcular_cantidades(geo: GeometriaElementoConcreto) -> CantidadesConcreto:
     numero_estribos = 0
     if geo.estribos is not None:
         est = geo.estribos
-        numero_estribos = math.floor(geo.longitud_m / est.espaciamiento_m) + 1
+        razon_estribos = geo.longitud_m / est.espaciamiento_m
+        if not math.isfinite(razon_estribos):
+            raise ValueError("La razón longitud/espaciamiento de estribos debe ser finita")
+        numero_estribos = math.floor(razon_estribos) + 1
         perimetro_estribo = 2 * (
             (geo.base_m - 2 * geo.recubrimiento_m) + (geo.altura_m - 2 * geo.recubrimiento_m)
         )
@@ -179,6 +192,17 @@ def calcular_cantidades(geo: GeometriaElementoConcreto) -> CantidadesConcreto:
         if geo.incluye_cara_superior_formaleta:
             caras_m += geo.base_m
         area_formaleta = caras_m * geo.longitud_m
+
+    magnitudes = {
+        "volumen_concreto_m3": volumen,
+        "peso_acero_longitudinal_kg": peso_longitudinal,
+        "peso_acero_estribos_kg": peso_estribos,
+        "peso_acero_total_kg": peso_longitudinal + peso_estribos,
+        "area_formaleta_m2": area_formaleta,
+    }
+    for nombre, valor in magnitudes.items():
+        if not math.isfinite(valor):
+            raise ValueError(f"{nombre} calculado debe ser finito")
 
     return CantidadesConcreto(
         volumen_concreto_m3=round(volumen, 4),
@@ -300,6 +324,12 @@ class ItemsObra:
         return P["ACE_FIG_KG"] if self.precio_acero_cop_kg is None else self.precio_acero_cop_kg
 
 
+# Desperdicio según cómo llega el material (#528, datos de campo de Wilmer, 2026-12-27). Premezclado 3–4 % y acero figurado en planta 2–3 %:
+# se conserva el 3 % que ya usaba el APU, que está dentro de los dos rangos. Los demás son el punto medio de 7–8 % y de 8–12 %.
+DESPERDICIO_CONCRETO = {"premezclado": 0.03, "mezclado_en_obra": 0.075}
+DESPERDICIO_ACERO = {"figurado_en_planta": 0.03, "cortado_en_obra": 0.10}
+
+
 def calcular_apu_dinamico(
     geo: GeometriaElementoConcreto,
     calidad_concreto: str = "3000",
@@ -307,6 +337,8 @@ def calcular_apu_dinamico(
     run_montecarlo: bool = True,
     mano_obra_acero: Optional[ManoObraAcero] = None,
     items_obra: Optional[ItemsObra] = None,
+    concreto_origen: str = "premezclado",
+    acero_origen: str = "figurado_en_planta",
 ) -> APUResult:
     """Calcula el APU completo (materiales + mano de obra + equipo +
     Monte Carlo) de una columna o viga de concreto reforzado a partir de
@@ -319,13 +351,17 @@ def calcular_apu_dinamico(
         disponibles = ", ".join(sorted(CALIDAD_CONCRETO_A_CLAVE_PRECIO))
         raise ValueError(f"calidad_concreto '{calidad_concreto}' no reconocida. Disponibles: {disponibles}")
 
+    if concreto_origen not in DESPERDICIO_CONCRETO or acero_origen not in DESPERDICIO_ACERO:
+        raise ValueError(f"concreto_origen debe ser uno de {sorted(DESPERDICIO_CONCRETO)} y acero_origen uno de {sorted(DESPERDICIO_ACERO)}")
+    if items_obra is not None and (concreto_origen, acero_origen) != ("premezclado", "figurado_en_planta"):
+        raise ValueError("Con items_obra, el desperdicio se declara en items_obra, no con concreto_origen ni acero_origen")
     cant = calcular_cantidades(geo)
     precio_concreto = P[CALIDAD_CONCRETO_A_CLAVE_PRECIO[calidad_concreto]]
 
     materiales = [
         MaterialItem(
             "CTO", f"Concreto {calidad_concreto} PSI", UnidadMedida.M3,
-            cant.volumen_concreto_m3, precio_concreto, desperdicio=0.03 if items_obra is None else items_obra.desperdicio_concreto,
+            cant.volumen_concreto_m3, precio_concreto, desperdicio=DESPERDICIO_CONCRETO[concreto_origen] if items_obra is None else items_obra.desperdicio_concreto,
         ),
     ]
     if cant.peso_acero_total_kg > 0:
@@ -334,7 +370,7 @@ def calcular_apu_dinamico(
                 "ACE", "Acero corrugado figurado (long. + estribos)", UnidadMedida.KG,
                 cant.peso_acero_total_kg,
                 P["ACE_FIG_KG"] if items_obra is None else items_obra.precio_acero,
-                desperdicio=0.03 if items_obra is None else items_obra.desperdicio_acero,
+                desperdicio=DESPERDICIO_ACERO[acero_origen] if items_obra is None else items_obra.desperdicio_acero,
             )
         )
         materiales.append(

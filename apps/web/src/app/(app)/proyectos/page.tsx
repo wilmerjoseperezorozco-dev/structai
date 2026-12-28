@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FolderOpen, Calculator, Loader2, AlertCircle } from "lucide-react";
+import { FolderOpen, Loader2, AlertCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { formatCOP } from "@/lib/api";
+import CalculoGuardado from "@/components/CalculoGuardado";
+import { cargarGuardados, type Guardado } from "@/lib/guardados";
 
 interface ApuCalculo {
   id: string;
@@ -24,8 +26,35 @@ interface ApuCalculo {
 // exista un análisis de planos real, se reactiva mostrando la tabla real
 // detrás en vez de una promesa vacía.
 
+const SIN_PROYECTO = "Sin proyecto";
+
+interface Grupo {
+  nombre: string;
+  apus: ApuCalculo[];
+  calculos: Guardado[];
+  reciente: string;
+}
+
+/** Un proyecto reúne lo guardado con el mismo nombre, venga de APU o de cualquier panel. Los APU sin nombre van al final. */
+function agrupar(apus: ApuCalculo[], calculos: Guardado[]): Grupo[] {
+  const m = new Map<string, Grupo>();
+  const de = (nombre: string | null, fecha: string) => {
+    const k = nombre?.trim() || SIN_PROYECTO;
+    const g = m.get(k) ?? { nombre: k, apus: [], calculos: [], reciente: fecha };
+    if (fecha > g.reciente) g.reciente = fecha;
+    m.set(k, g);
+    return g;
+  };
+  for (const a of apus) de(a.proyecto_nombre, a.created_at).apus.push(a);
+  for (const c of calculos) de(c.nombre, c.creado).calculos.push(c);
+  return Array.from(m.values()).sort(
+    (a, b) => Number(a.nombre === SIN_PROYECTO) - Number(b.nombre === SIN_PROYECTO) || b.reciente.localeCompare(a.reciente)
+  );
+}
+
 export default function ProyectosPage() {
   const [apus, setApus] = useState<ApuCalculo[]>([]);
+  const [calculos, setCalculos] = useState<Guardado[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,19 +88,22 @@ export default function ProyectosPage() {
         return;
       }
 
-      const { data, error: apuError } = await supabase
-        .from("apu_calculations")
-        .select("id, actividad_id, descripcion, precio_unitario, cantidad, proyecto_nombre, created_at")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false });
+      const [{ data, error: apuError }, guardados] = await Promise.all([
+        supabase
+          .from("apu_calculations")
+          .select("id, actividad_id, descripcion, precio_unitario, cantidad, proyecto_nombre, created_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false }),
+        cargarGuardados(userId),
+      ]);
 
       if (cancelled) return;
 
-      if (apuError) {
-        setError(apuError.message);
-      } else {
-        setApus(data ?? []);
-      }
+      setApus(data ?? []);
+      setCalculos(guardados.calculos);
+      // Lo que sí cargó se muestra; de lo que falló se dice el nombre, para que nadie crea que se perdió.
+      const fallaron = [...(apuError ? ["APU"] : []), ...guardados.fallaron];
+      if (fallaron.length) setError(`No se pudo cargar: ${fallaron.join(", ")}. Lo guardado sigue ahí; recarga la página.`);
       setLoading(false);
     }
 
@@ -81,26 +113,14 @@ export default function ProyectosPage() {
     };
   }, []);
 
-  const vacio = !loading && !error && apus.length === 0;
-
-  // Agrupa por nombre de proyecto, en el orden del APU más reciente de cada uno; los que no tienen nombre (por
-  // ejemplo, los del lote Excel) van juntos al final.
-  const SIN_PROYECTO = "Sin proyecto";
-  const grupos = Array.from(
-    apus.reduce((m, a) => {
-      const k = a.proyecto_nombre?.trim() || SIN_PROYECTO;
-      m.set(k, [...(m.get(k) ?? []), a]);
-      return m;
-    }, new Map<string, ApuCalculo[]>())
-  ).sort(([a], [b]) => (a === SIN_PROYECTO ? 1 : 0) - (b === SIN_PROYECTO ? 1 : 0));
+  const vacio = !loading && !error && apus.length === 0 && calculos.length === 0;
+  const grupos = agrupar(apus, calculos);
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-6">
+    <div className="flex flex-col gap-6 px-4 py-6 lg:px-8">
       <div>
-        <h2 className="text-xl font-bold text-concrete-50 flex items-center gap-2">
-          <FolderOpen size={20} className="text-green-400" /> Mis proyectos
-        </h2>
-        <p className="text-xs text-concrete-400 mt-0.5">APU guardados, agrupados por proyecto</p>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-navy-900">Mis proyectos</h1>
+        <p className="mt-1 text-sm text-concrete-400">Tus APU y los cálculos que guardaste, agrupados por proyecto</p>
       </div>
 
       {loading && (
@@ -111,30 +131,35 @@ export default function ProyectosPage() {
       )}
 
       {error && (
-        <div className="flex items-center gap-2 text-xs text-red-300 bg-red-900/30 border border-red-700 rounded-xl px-3 py-2">
+        <div role="alert" className="flex items-center gap-2 text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3 py-2">
           <AlertCircle size={14} /> {error}
         </div>
       )}
 
       {vacio && (
-        <div className="text-center py-16 text-concrete-500 text-sm">
-          Todavía no tienes APU calculados.
-          <br />
-          <Link href="/apu" className="text-brand-400 underline underline-offset-4 hover:text-brand-300">
-            Calcula tu primer APU
-          </Link>{" "}
-          y ponle un nombre de proyecto para agruparlo aquí.
+        <div className="max-w-md rounded-xl border border-concrete-700 p-6">
+          <FolderOpen size={22} className="text-navy-500" aria-hidden />
+          <p className="mt-3 text-base font-semibold text-concrete-50">Todavía no has guardado nada</p>
+          <p className="mt-1 text-sm text-concrete-400">Calcula un APU o guarda el resultado de cualquier módulo, con el nombre de tu proyecto, y aparecerá aquí.</p>
+          <Link href="/apu" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-bronze-500 px-5 text-sm font-semibold text-white transition hover:bg-bronze-600">
+            Calcular mi primer APU
+          </Link>
         </div>
       )}
 
-      {grupos.map(([proyecto, filas]) => (
+      {grupos.map(({ nombre: proyecto, apus: filas, calculos: suyos }) => (
         <section key={proyecto} className="space-y-2" aria-label={proyecto}>
           <div className="flex items-baseline justify-between gap-2">
-            <p className="text-xs font-semibold text-brand-400 uppercase tracking-wide">{proyecto}</p>
-            <p className="text-xs text-concrete-400 tabular-nums">
-              {filas.length} APU · total {formatCOP(filas.reduce((t, a) => t + a.precio_unitario * a.cantidad, 0))}
-            </p>
+            <h2 className="text-base font-semibold text-navy-700">{proyecto}</h2>
+            {filas.length > 0 && (
+              <p className="shrink-0 text-xs text-concrete-400 tabular-nums">
+                {filas.length} APU, total {formatCOP(filas.reduce((t, a) => t + a.precio_unitario * a.cantidad, 0))}
+              </p>
+            )}
           </div>
+          {suyos.map((c) => (
+            <CalculoGuardado key={c.id} c={c} onBorrado={() => setCalculos((v) => v.filter((x) => x.id !== c.id))} />
+          ))}
           {filas.map((a) => (
             <div key={a.id} className="bg-concrete-800 border border-concrete-700 rounded-xl p-3">
               <div className="flex items-start justify-between gap-2">
