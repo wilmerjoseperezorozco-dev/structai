@@ -67,10 +67,11 @@ const ZONA_INCENDIO: FieldOption[] = [
   { value: "densa_multifamiliar_comercial_industrial", label: "Densa / multifamiliar / comercial / industrial" },
 ];
 
-const CLIMA: FieldOption[] = [
-  { value: "frio", label: "Frío (< 12°C)" },
-  { value: "templado", label: "Templado (12–24°C)" },
-  { value: "calido", label: "Cálido (> 24°C)" },
+
+const ALTITUD: FieldOption[] = [
+  { value: "frio", label: "Más de 2.000 m s. n. m." },
+  { value: "templado", label: "De 1.000 a 2.000 m s. n. m." },
+  { value: "calido", label: "Menos de 1.000 m s. n. m." },
 ];
 
 const METODO_POBLACION: FieldOption[] = [
@@ -397,14 +398,20 @@ export const AQUAI_MODULES: ModuleSpec[] = [
     label: "10. Tarifas CRA",
     grupo: "Tarifario",
     descripcion: "Cargo fijo y cargo por consumo por estrato según metodología tarifaria CRA.",
-    normaRef: "CRA 688/2014 · CRA 825/2017 · Ley 142/1994",
+    normaRef: "CRA 688/2014 · CRA 825/2017 · CRA 750/2016 · Ley 1450/2011, art. 125",
     submit: calcularTarifa,
     fields: [
       { key: "tipo_prestador", label: "Tipo de prestador", type: "select", options: TIPO_PRESTADOR, default: "pequeno" },
-      { key: "clima", label: "Clima", type: "select", options: CLIMA, default: "calido" },
+      { key: "clima", label: "Altitud del municipio", type: "select", options: ALTITUD, default: "calido", help: "Define el consumo básico: 11, 13 o 16 m³ al mes" },
       { key: "servicio", label: "Servicio", type: "select", options: SERVICIO, default: "acueducto" },
       { key: "costo_medio_inversion_cmi", label: "CMI — costo medio inversión ($/m³)", type: "number", default: 1800 },
       { key: "costo_medio_operacion_cmo", label: "CMO — costo medio operación ($/m³)", type: "number", default: 900 },
+      { key: "costo_medio_tasas_cmt", label: "CMT — tasas ambientales ($/m³ facturado)", type: "number", default: 0 },
+      {
+        key: "base_costos", label: "CMI y CMO están por", type: "select", default: "m3_producido",
+        options: [{ value: "m3_producido", label: "m³ producido" }, { value: "m3_facturado", label: "m³ facturado" }],
+        help: "Si ya están por m³ facturado, las pérdidas no se suman otra vez",
+      },
       { key: "costo_medio_administracion_cma", label: "CMA — costo medio admin. ($/suscriptor/mes)", type: "number", default: 4500 },
       { key: "consumo_medio_facturado_m3", label: "Consumo medio facturado (m³/mes)", type: "number", default: 15 },
       { key: "factor_perdidas", label: "Factor de pérdidas (IANC)", type: "number", step: 0.01, default: 0.25 },
@@ -431,6 +438,9 @@ export const AQUAI_MODULES: ModuleSpec[] = [
       { key: "estrato_4", label: "Suscriptores estrato 4", type: "number", default: 150 },
       { key: "estrato_5", label: "Suscriptores estrato 5", type: "number", default: 30 },
       { key: "estrato_6", label: "Suscriptores estrato 6", type: "number", default: 20 },
+      { key: "comercial", label: "Suscriptores comerciales", type: "number", default: 0 },
+      { key: "industrial", label: "Suscriptores industriales", type: "number", default: 0 },
+      { key: "oficial", label: "Suscriptores oficiales", type: "number", default: 0 },
       { key: "volumen_producido_m3", label: "Volumen producido en el período (m³)", type: "number", default: 42000 },
       { key: "volumen_facturado_m3", label: "Volumen facturado (m³)", type: "number", default: 31500 },
       { key: "recaudo_total_cop", label: "Recaudo total (COP)", type: "number", default: 45000000 },
@@ -448,9 +458,12 @@ export const AQUAI_MODULES: ModuleSpec[] = [
         "4": Number(raw.estrato_4 || 0),
         "5": Number(raw.estrato_5 || 0),
         "6": Number(raw.estrato_6 || 0),
+        comercial: Number(raw.comercial || 0),
+        industrial: Number(raw.industrial || 0),
+        oficial: Number(raw.oficial || 0),
       };
-      const { estrato_1, estrato_2, estrato_3, estrato_4, estrato_5, estrato_6, ...rest } = raw;
-      void estrato_1; void estrato_2; void estrato_3; void estrato_4; void estrato_5; void estrato_6;
+      const { estrato_1, estrato_2, estrato_3, estrato_4, estrato_5, estrato_6, comercial, industrial, oficial, ...rest } = raw;
+      void estrato_1; void estrato_2; void estrato_3; void estrato_4; void estrato_5; void estrato_6; void comercial; void industrial; void oficial;
       return { ...rest, suscriptores_por_estrato };
     },
   },

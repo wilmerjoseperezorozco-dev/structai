@@ -60,6 +60,16 @@ test("muro sin sismo: no dice que cumple, dice que falta el sismo", async ({ pag
   if (process.env.CAPTURAS) await page.locator("main svg[role=img]").screenshot({ path: `${process.env.CAPTURAS}/dentellon-${info.project.name}.png` });
 });
 
+test("zapata que no cumple en conjunto: nunca sale en verde", async ({ page, backend }) => {
+  const c = CASOS.zapata;
+  backend.ruta(`POST ${c.ruta}`, () => ({ json: { ...c.respuesta, valor: { ...c.respuesta.valor, cumple: false, cumple_verificaciones_ejecutadas: true } } }));
+  await abrir(page, "Zapata aislada");
+  await page.getByRole("button", { name: "Llenar con un ejemplo" }).click();
+  await calcular(page);
+  await expect(page.getByText("No cumple", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Cumple lo que se verificó", { exact: true })).toHaveCount(0);
+});
+
 test("zapata sin módulo de balasto: queda pendiente el asentamiento", async ({ page, backend }) => {
   const c = CASOS.zapata;
   backend.ruta(`POST ${c.ruta}`, () => ({ json: { ...c.respuesta, valor: { ...c.respuesta.valor, cumple: null, estado_asentamiento: "no_evaluado" } } }));

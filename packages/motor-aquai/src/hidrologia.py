@@ -226,7 +226,7 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
                                "variacion_caudal_pct": round((q_s / Q_m3s - 1.0) * 100.0, 2)}
 
     verificaciones = [verificar_metodo_racional(A_ha)]
-    v_tr = verificar_periodo_retorno(TR, req.tipo_tramo)          # #742: siempre presente, «no_evaluado» sin tramo
+    v_tr = verificar_periodo_retorno(TR_aplicado, req.tipo_tramo)          # #742: siempre presente, «no_evaluado» sin tramo
     verificaciones.append(v_tr)
     conformidad_tr = {"cumple": "cumple", "no_cumple": "no_cumple"}.get(v_tr.estado, "no_evaluada")
 
@@ -240,7 +240,16 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
         fuente_idf = (f"Estación {curva.estacion}; datos {curva.periodo_datos}; ajuste: {curva.metodo_ajuste}; {curva.fuente}; "
                       f"válida de {curva.duracion_min_min:g} a {curva.duracion_max_min:g} min")
         adv_idf = ["La procedencia de la curva IDF la declaró el usuario; StructAI no la comprobó contra la fuente."]
-    advertencias = adv_idf + ([advertencia_cuenca] if advertencia_cuenca else []) + adv_tc
+    razones = ["Curva IDF ilustrativa, sin fuente verificable."] if curva is None else []
+    razones += [v.detalle for v in verificaciones if v.estado == "no_cumple"]
+    if razones:
+        estado_diseno = "NO_APTO"
+    elif v_tr.estado == "no_evaluado":
+        estado_diseno, razones = "INCOMPLETO", [v_tr.detalle]
+    else:
+        estado_diseno, razones = "APTO_CONDICIONADO", ["Falta comprobar la curva declarada contra su fuente."]
+    adv_norma = [f"NO USAR PARA DISEÑAR: {v.detalle}" for v in verificaciones if v.estado == "no_cumple"]
+    advertencias = adv_norma + adv_idf + ([advertencia_cuenca] if advertencia_cuenca else []) + adv_tc
     advertencias += [x for x in (criterio_tc, criterio_tr) if x]
 
     nota_region = NOTAS_REGIONALES.get(region, "")
@@ -259,6 +268,8 @@ def calcular_hidrologia(req: HidrologiaRequest) -> HidrologiaResponse:
         periodo_retorno_aplicado_anos=TR_aplicado,
         criterio_periodo_retorno=criterio_tr,
         estado_idf=estado_idf,
+        estado_diseno=estado_diseno,
+        razones_estado_diseno=razones,
         fuente_idf=fuente_idf,
         advertencias=advertencias,
         caudal_diseno_m3s=round(Q_m3s, 5),
