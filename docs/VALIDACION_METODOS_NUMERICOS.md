@@ -25,6 +25,21 @@ Un método numérico no se valida comparándolo consigo mismo: dos mallas del mi
 
 P-Delta: el motor aplica la norma tal como está escrita. La diferencia sale de la curvatura de cada columna (efecto P-δ), que Q no incluye. Con vigas flexibles pesa menos. Por encima de Q = 0,30 el motor no da factor; la carga crítica exacta de ese entrepiso está en Q = 0,82.
 
+### Las siete familias de `motor-numerico`
+
+Un caso por familia, con tres divisiones cada vez más finas. Error medido en todo el dominio de entrada, no solo en el ejemplo
+(`motor-numerico/tests/test_motor_numerico.py`).
+
+| Familia | Caso | Referencia ajena al método | Tolerancia de la API |
+|---|---|---|---|
+| Elementos finitos | Placa apoyada, con o sin suelo elástico | Serie de Navier | 1,5 % en flecha |
+| Volúmenes finitos | Rotura de presa | Ritter (1892) y Stoker (1957) | 2 % en lámina media; el frente seco queda corto y se avisa |
+| Diferencias finitas | Consolidación | Serie de Terzaghi | 1 %; con r > 0,5 se declara inestable |
+| Elementos discretos | Roca en una ladera | Dinámica del sólido rígido | 0,5 % en velocidad |
+| Elementos de contorno | Pila elíptica | Flujo potencial exacto | 1 % en velocidad máxima |
+| Sin malla (SPH) | Rotura de presa | Las mismas de volúmenes finitos | 2 % en lámina media; igual aviso del frente |
+| Lattice Boltzmann | Cilindros en malla cuadrada | Drummond y Tahir (1984) | 5 % en permeabilidad |
+
 ### Taludes: factor de seguridad antes y después de la corrección
 
 | Altura y ángulo | Antes | Ahora |
@@ -47,6 +62,20 @@ Se leyó contra qué comparan sus pruebas; no se volvió a medir el error en los
 | `motor-topologia`, SIMP | Viga MBB publicada (Andreassen et al., 2011), error de 1 % o menos |
 | `motor-columnas` | Cálculo a mano y un caso publicado de madera; acero y compuestas sin caso publicado |
 | `motor-pilotes` | Cálculo a mano e integración independiente del fuste |
+
+## Losa con aberturas y columnas (`motor-concreto`, `losa_placa`)
+
+Placa delgada por elementos finitos, C.13.4.1 de la NSR-10. Las pruebas están en `test_losa_aberturas.py`.
+
+| Caso | Contra qué se compara | Diferencia aceptada |
+|---|---|---|
+| Cuatro, tres y dos bordes apoyados | Coeficientes de Timoshenko | 0,5 % en flecha; 2,5 % en momento |
+| Placa sobre columnas, paño interior | Coeficiente de Timoshenko | 3 % en flecha |
+| Hueco central de 0,2 y 0,4 del lado | Otro elemento, el triángulo de Morley, con dos mallas y extrapolación | 2 % en flecha |
+| Corte completo de una losa sobre nueve columnas | Equilibrio de carga y reacciones | 2 % en momento |
+
+Los momentos junto a una esquina de abertura crecen sin límite al refinar la malla. Por eso se promedian en 1 m, un criterio de
+StructAI que no viene de la norma. Falta comparar el acero resultante con un ejemplo de diseño publicado.
 
 ## Lo que falta
 

@@ -224,6 +224,13 @@ def tributarias_contrato(s: SolicitudTributarias) -> ResultadoTributarias:
     sin = [k for k in range(m) if k not in {a.elemento for a in aportes}]
     if sin:
         adv.append(f"Elementos sin carga tributaria: {sin} (columnas o vigas sin losa).")
+    largos = sorted({(p.lado_corto_m, p.lado_largo_m) for t in s.tributarias for p in t.paneles or [] if p.lado_largo_m > 2 * p.lado_corto_m})
+    if largos:
+        adv.append("Paneles con más de 2 veces de largo que de ancho (" + ", ".join(f"{a:g} × {b:g} m" for a, b in largos) + "): la losa trabaja en "
+                   "UNA dirección, la corta (C.13.1.6.2). El reparto a 45° sigue siendo válido para las vigas, pero diseñe la losa como de una dirección.")
+    if any(t.reparto == "una_direccion" for t in s.tributarias):
+        adv.append("Declaró reparto en una dirección: solo vale si la losa es nervada o colaborante, tiene libres los otros dos bordes o su largo pasa "
+                   "de 2 veces su ancho (C.13.1.6). Compruébelo con /concreto/losa-clasificacion.")
     pasos = [f"Cargas de superficie: D = {D:g} kN/m², L = {L:g} kN/m² ({s.cargas.origen}).",
              f"Áreas aferentes de {len(aportes)} vigas; en dos direcciones, líneas a 45° y Σ bordes = a·b por panel.",
              "w = q · área aferente / longitud + cargas lineales declaradas.",

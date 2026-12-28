@@ -17,7 +17,8 @@ from auth import AuthenticatedUser, get_current_user  # noqa: E402
 from routers.concreto import router  # noqa: E402
 
 CASOS = json.loads((Path(__file__).parent / "datos" / "solicitudes_validas.json").read_text(encoding="utf8"))
-RUTAS = ["/concreto/losa-nervada", "/concreto/losa-sobre-vigas", "/concreto/losa-colaborante", "/concreto/embebidos"]
+RUTAS = ["/concreto/losa-nervada", "/concreto/losa-sobre-vigas", "/concreto/losa-colaborante", "/concreto/embebidos",
+         "/concreto/losa-clasificacion", "/concreto/losa-flecha", "/concreto/losa-placa", "/concreto/losa-abertura"]
 
 
 @pytest.fixture(scope="module")
@@ -34,7 +35,8 @@ def test_casos_validos_cumplen(cliente, ruta):
         r = cliente.post(ruta, json=caso)
         assert r.status_code == 200, r.text
         v = r.json()["valor"]
-        assert v.get("factible", v.get("cumple")) is True, v
+        if ruta != "/concreto/losa-clasificacion":            # esa clasifica; no aprueba ni rechaza
+            assert next(v[k] for k in ("factible", "cumple", "factible_resistencia", "permitida_sin_analisis") if k in v) is True, v
         assert r.json()["referencia_normativa"].startswith("NSR-10")
 
 
@@ -55,3 +57,10 @@ def test_fuera_de_dominio_422(cliente):
     caso = CASOS[RUTAS[0]][0]
     r = cliente.post(RUTAS[0], json={**caso, "luces_libres_m": [5, 8]})
     assert r.status_code == 422 and "C.13.5.5.3" in r.text
+
+
+def test_la_misma_losa_cuadrada_cambia_de_direccion_con_los_apoyos(cliente):
+    caso = {**CASOS["/concreto/losa-clasificacion"][0], "luz_y_m": 4}
+    dos = cliente.post("/concreto/losa-clasificacion", json=caso).json()["valor"]
+    una = cliente.post("/concreto/losa-clasificacion", json={**caso, "borde_izquierdo": "libre", "borde_derecho": "libre"}).json()["valor"]
+    assert (dos["trabaja_en"], una["trabaja_en"], una["direccion_principal"]) == ("dos_direcciones", "una_direccion", "y")

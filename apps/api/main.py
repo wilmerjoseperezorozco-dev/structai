@@ -605,6 +605,14 @@ except Exception as e:
     log.warning(f"✗ motor-escombros no disponible: {e}")
 
 try:
+    from routers.numerico import router as numerico_router
+    NUMERICO_AVAILABLE = True
+    log.info("✓ motor-numerico cargado")
+except Exception as e:
+    NUMERICO_AVAILABLE = False
+    log.warning(f"✗ motor-numerico no disponible: {e}")
+
+try:
     from routers.existentes import router as existentes_router
     EXISTENTES_AVAILABLE = True
     log.info("✓ motor-existentes cargado")
@@ -1032,6 +1040,10 @@ if ESCOMBROS_AVAILABLE:
 if EXISTENTES_AVAILABLE:
     app.include_router(existentes_router)
     app.include_router(existentes_router, prefix="/v1")
+
+if NUMERICO_AVAILABLE:
+    app.include_router(numerico_router)
+    app.include_router(numerico_router, prefix="/v1")
 if GEOMETRIA_AVAILABLE:
     app.include_router(geometria_router)
     app.include_router(geometria_router, prefix="/v1")
