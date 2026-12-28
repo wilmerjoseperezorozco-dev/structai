@@ -12,7 +12,7 @@ Verificación determinista de elementos de concreto reforzado (vigas, columnas, 
 | Normas y métodos | NSR-10 Título C; NSR-10 Título H |
 | Endpoints | 16 (13 con salida declarada) |
 | Contrato uniforme `ResultadoMotor` | sí |
-| Pruebas del paquete | 697 funciones en 83 archivos |
+| Pruebas del paquete | 725 funciones en 84 archivos |
 | En el CI (job `test-motores`) | sí |
 | Despliegue en producción | sin atestar |
 
@@ -41,7 +41,9 @@ Todas las rutas existen también con el prefijo `/v1`. Contrato completo: [`docs
 
 ### Límites conocidos
 
-- Columna biaxial solo como verificación de resistencia con momentos ya magnificados, sin detallado sísmico; la curva uniaxial interpola sobre una malla de c y puede sobrestimar φMn hasta 1,05 % cerca de εt = 0,002 (#445). Viga de una capa por cara, sin deflexiones (#292). Losa maciza en una dirección por coeficientes de C.13.5.5.3 y placa plana en dos direcciones por diseño directo de C.13.6 (fuera de su dominio no calculan); la losa con vigas o viga de borde, las deflexiones y el refuerzo para cortante siguen pendientes (#445).
+- Columna biaxial solo como verificación de resistencia con momentos ya magnificados, sin detallado sísmico; la curva uniaxial interpola sobre una malla de c y puede sobrestimar φMn hasta 1,05 % cerca de εt = 0,002 (#445). Viga de una capa por cara, sin deflexiones (#292). Losa maciza en una dirección por coeficientes de C.13.5.5.3 y placa plana en dos direcciones por diseño directo de C.13.6 (fuera de su dominio no calculan); las deflexiones calculadas siguen pendientes (#713).
+- Aligerada en una dirección por coeficientes, sin muros pesados paralelos al nervio; losa maciza o reticular solo SOBRE vigas rígidas o muros (C.13.9): el reticular celulado sobre columnas, con ábacos o capiteles, no se calcula. Losa colaborante con la lámina que declara quien consulta, sin arrugamiento del alma, incendio ni cargas concentradas.
+- Tuberías embebidas a lo largo del elemento (C.6.3); los pases que atraviesan vigas y las aberturas de losa (C.13.4) no se verifican.
 - Muro de contención con relleno drenado, sin empuje de agua, estabilidad general, asentamientos ni longitudes de desarrollo; contrafuertes, bandeja y tirantes no tienen entrada en la API.
 
 ### Cómo correr las pruebas

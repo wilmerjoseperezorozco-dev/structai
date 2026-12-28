@@ -133,6 +133,20 @@
   {"barras": [{"barra": "5", "cantidad": 2, "largo_m": 15.0}, {"barra": "5", "cantidad": 2, "largo_m": 15.0, "superior": true}], "fc_mpa": 28, "fy_mpa": 420, "longitudes_comerciales_m": [12.0]},
   {"barras": [{"barra": "5", "largo_m": 3.0}, {"barra": "5", "largo_m": 2.4}, {"barra": "5", "largo_m": 2.4}, {"barra": "5", "largo_m": 1.8}, {"barra": "5", "largo_m": 1.2}, {"barra": "5", "largo_m": 1.2}], "longitudes_comerciales_m": [6.0], "precio_acero_cop_kg": 4000}
 ],
+"/concreto/embebidos": [
+  {"elemento": {"tipo": "losa_nervada", "expuesto": false, "altura_total_mm": 300, "loseta_superior_mm": 50}, "tuberias": [{"uso": "electrica", "diametro_exterior_mm": 21.3, "separacion_ejes_mm": 200, "material": "pvc"}]},
+  {"elemento": {"tipo": "columna", "expuesto": false, "lado_1_mm": 400, "lado_2_mm": 400}, "tuberias": [{"uso": "sanitaria", "diametro_exterior_mm": 60, "separacion_ejes_mm": 300, "material": "pvc"}]}
+],
+"/concreto/losa-colaborante": [
+  {"luz_m": 1.8, "vanos_formaleta": 3, "apuntalada": false, "concreto_sobre_cresta_mm": 60, "fc_mpa": 21, "pernos_19mm_por_m": 0, "carga_muerta_adicional_kn_m2": 1.5, "carga_viva_kn_m2": 1.8, "lamina": {"altura_mm": 55, "paso_mm": 200, "ancho_medio_valle_mm": 90, "espesor_base_mm": 0.76, "fy_mpa": 255, "peso_kn_m2": 0.073, "as_mm2_m": 903, "centroide_mm": 28.4, "inercia_mm4_m": 368900, "s_positivo_mm3_m": 11460, "s_negativo_mm3_m": 12810, "area_almas_mm2_m": 316, "area_aleta_inferior_mm2_m": 270, "fuente": "Catálogo de fabricante"}}
+],
+"/concreto/losa-nervada": [
+  {"luces_libres_m": [5, 5, 5], "apoyo_extremo": "viga_borde", "altura_total_mm": 300, "loseta_superior_mm": 50, "ancho_nervio_mm": 120, "separacion_nervios_mm": 600, "aligeramiento": "removible_o_liviano", "aligerante_kn_m2": 0.1, "carga_muerta_adicional_kn_m2": 2.5, "carga_viva_kn_m2": 1.8, "fc_mpa": 21, "fy_mpa": 420}
+],
+"/concreto/losa-sobre-vigas": [
+  {"luz_corta_m": 5, "luz_larga_m": 6, "bordes_continuos_luz_corta": 1, "bordes_continuos_luz_larga": 1, "seccion": {"tipo": "maciza", "espesor_mm": 150}, "viga_ancho_mm": 300, "viga_altura_mm": 500, "carga_muerta_adicional_kn_m2": 2, "carga_viva_kn_m2": 1.8, "fc_mpa": 21, "fy_mpa": 420},
+  {"luz_corta_m": 5, "luz_larga_m": 6, "bordes_continuos_luz_corta": 1, "bordes_continuos_luz_larga": 1, "seccion": {"tipo": "reticular", "altura_total_mm": 300, "loseta_superior_mm": 60, "ancho_nervio_mm": 120, "separacion_nervios_mm": 700, "aligeramiento": "removible_o_liviano", "aligerante_kn_m2": 0}, "viga_ancho_mm": 500, "viga_altura_mm": 650, "carga_muerta_adicional_kn_m2": 2, "carga_viva_kn_m2": 1.8, "fc_mpa": 21, "fy_mpa": 420}
+],
 "/concreto/excavacion-vecinos": [
   {"clase_suelo": "arena", "columnas_m": [5, 10, 15], "d_cercano_m": 5, "d_lejano_m": 15, "profundidad_m": 10}
 ],

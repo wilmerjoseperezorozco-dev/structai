@@ -41,6 +41,9 @@ COEF_INTERIOR = {"negativo": 0.65, "positivo": 0.35}
 # C.13.6.4 con αf = 0 y βt = 0
 FRACCION_COLUMNA = {"negativo_interior": 0.75, "negativo_exterior": 1.00, "positivo": 0.60}
 ALFA_S = {"interior": 40.0, "borde": 30.0, "esquina": 20.0}    # C.11-32
+LIMITE_SISMICO = ("Solo carga vertical. Una placa sin vigas que además resista el sismo es un pórtico losa-columna: la NSR-10 no lo permite en "
+                  "amenaza alta y limita su altura en intermedia y baja (Tabla A.3-3). Con otro sistema sísmico, revise la conexión con la "
+                  "deriva (C.21.13.6).")
 BARRA_PUNZONAMIENTO_DEFECTO = "4"
 UNIDADES = "mm, m, kN, kN·m, kN·m/m, mm²/m, MPa"
 ECUACION = ("Mo = qu·ℓ2·ℓn²/8 (C.13-4); vu = Vu/(bo·d) + γv·Mu·c/Jc ≤ φ·mín(C.11-31, C.11-32, C.11-33)")
@@ -625,4 +628,4 @@ def losa_dos_direcciones(s: SolicitudLosaDosDirecciones) -> sal.ResultadoLosaDos
                 f" | y {len(motivos) - 5} más" if len(motivos) > 5 else ""),
             direccion_capa_exterior=capa_ext, porticos=porticos, punzonamiento=punz),
         unidad_si=UNIDADES, ecuacion=ECUACION, referencia_normativa=REFERENCIA,
-        supuestos=supuestos, advertencias=avisos, en_borde_dominio=bool(avisos))
+        supuestos=supuestos + [LIMITE_SISMICO], advertencias=avisos, en_borde_dominio=bool(avisos))

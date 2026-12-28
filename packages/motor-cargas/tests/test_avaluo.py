@@ -229,3 +229,14 @@ def test_l2c09_cubierta_liviana_exige_material_y_declaracion():
         SolicitudAvaluo(**{**base, "cubierta": {**base["cubierta"], "estructura": "otra", "imposibilidad_fisica_declarada": True}})
     ok = {**base, "cubierta": {**base["cubierta"], "estructura": "madera", "imposibilidad_fisica_declarada": True}}
     assert _v(ok).carga_viva_cubierta_kn_m2 == 0.35
+
+
+def test_aligerada_fuera_de_c_8_13_avisa_sin_cambiar_el_peso():
+    base = dict(tipo="aligerada", direcciones=1, loseta_superior_mm=50, alto_nervio_mm=250, ancho_nervio_mm=120, separacion_nervios_mm=600,
+                aligerante_kn_m2=0, fuente_aligerante="casetón recuperable")
+    avisos = lambda **c: [a for a in avaluo(SolicitudAvaluo(losa={**base, **c}, uso="oficinas.oficinas")).advertencias if "geometría" in a]  # noqa: E731
+    assert avisos() == []
+    for cambio, art in (({"ancho_nervio_mm": 80}, "C.8.13.2"), ({"alto_nervio_mm": 650}, "C.8.13.2"), ({"separacion_nervios_mm": 800}, "C.8.13.3"),
+                        ({"loseta_superior_mm": 40}, "C.21.11.6"), ({"direcciones": 2, "separacion_nervios_mm": 900}, "C.8.13.6.1")):
+        a = avisos(**cambio)
+        assert len(a) == 1 and art in a[0], (cambio, a)
