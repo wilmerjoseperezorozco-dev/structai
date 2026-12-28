@@ -37,9 +37,9 @@ class SolicitudFlechaLosa(lc.Entrada):
     seccion: Annotated[Union[SeccionMaciza, SeccionNervada], Field(discriminator="tipo")]
     luces_m: List[Annotated[float, Field(ge=1, le=15, allow_inf_nan=False)]] = Field(..., min_length=1, max_length=12, description="Entre ejes")
     acero_inferior_mm2: List[Annotated[float, Field(gt=0, le=20000, allow_inf_nan=False)]] = Field(
-        ..., description="En el centro de cada vano: por metro en la maciza, por nervio en la nervada")
+        ..., max_length=12, description="En el centro de cada vano: por metro en la maciza, por nervio en la nervada")
     acero_superior_mm2: List[Annotated[float, Field(gt=0, le=20000, allow_inf_nan=False)]] = Field(
-        ..., description="En cada apoyo interior, con la misma base; lista vacía con un solo vano")
+        ..., max_length=12, description="En cada apoyo interior, con la misma base; lista vacía con un solo vano")
     recubrimiento_a_centro_barra_mm: float = Field(..., ge=15, le=100, description="De la cara al centro de la barra, arriba y abajo")
     carga_muerta_kn_m2: float = Field(..., gt=0, le=60, description="Total de servicio, CON el peso propio")
     carga_viva_kn_m2: float = Field(..., gt=0, le=50)
